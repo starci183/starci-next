@@ -305,6 +305,7 @@ export const detailOf = (params: DetailParams): CourseCaseDetailView => {
                 : undefined,
         timeline: timelineOf(item, params.trace, words, locale),
         beforeAfter: beforeAfterOf(item),
+        isStory: item.kind === "unhappy",
         predict: predictOf(params),
     }
 }

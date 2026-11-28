@@ -148,6 +148,8 @@ export type CourseCaseDetailView = {
     readonly reset: CourseResetView | undefined
     /** The case before and after its fix; undefined for a case without one (every happy case), and nothing extra is drawn then. */
     readonly beforeAfter: CourseCaseBeforeAfterView | undefined
+    /** True for an unhappy case: its first part is titled "what happens" (the story) even while its before-and-after block is held back. */
+    readonly isStory?: boolean | undefined
     /** What happened in the newest red run; undefined for a case that is not red, a run with no timeline yet, and every green case (nothing extra is drawn). */
     readonly timeline: CourseRunTimelineView | undefined
     /** The question asked before the case's first run; undefined for a case that asks none, or once it is skipped. */

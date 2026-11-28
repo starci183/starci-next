@@ -234,7 +234,7 @@ describe("lessonViewOf", () => {
         expect(lessonViewOf(record(), "abc123", [], "vi").terms).toEqual([])
     })
 
-    it("hands out a case's before half from the start, its after half, fix and idea only once green or its solution opened", () => {
+    it("hands out a case's before half once the case ran, its after half, fix and idea only once green or its solution opened", () => {
         const fixture = labRecordFixture()
         const beforeAfter = {
             before: { steps: ["một", "hai"], result: "hỏng", damage: "mất tiền" },
@@ -249,15 +249,19 @@ describe("lessonViewOf", () => {
         if (!checked.ok) throw new Error(checked.refusal)
         const id = checked.record.unhappy[0]?.id ?? ""
 
-        const open = lessonViewOf(checked.record, "abc123", [], "vi").unhappy[0]?.beforeAfter
+        // Before any stored run the block is the outcome the prediction asks to guess: nothing leaves the server (owner 2026-11-29).
+        const ran = new Set([id])
+        expect(lessonViewOf(checked.record, "abc123", [], "vi").unhappy[0]?.beforeAfter).toBeNull()
+        expect(lessonViewOf(checked.record, "abc123", [], "vi", new Set(["other"])).unhappy[0]?.beforeAfter).toBeNull()
+        const open = lessonViewOf(checked.record, "abc123", [], "vi", ran).unhappy[0]?.beforeAfter
         expect(open).toEqual({ before: beforeAfter.before, after: null, fix: null, idea: null })
-        const done = lessonViewOf(checked.record, "abc123", green(id), "vi").unhappy[0]?.beforeAfter
+        const done = lessonViewOf(checked.record, "abc123", green(id), "vi", ran).unhappy[0]?.beforeAfter
         expect(done).toEqual(beforeAfter)
         const solved = [mark(id, { solutionOpened: true })]
-        expect(lessonViewOf(checked.record, "abc123", solved, "vi").unhappy[0]?.beforeAfter).toEqual(beforeAfter)
+        expect(lessonViewOf(checked.record, "abc123", solved, "vi", ran).unhappy[0]?.beforeAfter).toEqual(beforeAfter)
         // Every hint level opened no longer reveals the fix (owner 2026-11-28): only green once or the solution pressed.
         const hinted = [mark(id, { hintsOpened: 3 })]
-        expect(lessonViewOf(checked.record, "abc123", hinted, "vi").unhappy[0]?.beforeAfter).toEqual({
+        expect(lessonViewOf(checked.record, "abc123", hinted, "vi", ran).unhappy[0]?.beforeAfter).toEqual({
             before: beforeAfter.before,
             after: null,
             fix: null,
@@ -265,7 +269,7 @@ describe("lessonViewOf", () => {
         })
         // The solution of another case reveals nothing here.
         const elsewhere = [mark("other", { solutionOpened: true })]
-        expect(lessonViewOf(checked.record, "abc123", elsewhere, "vi").unhappy[0]?.beforeAfter?.after).toBeNull()
+        expect(lessonViewOf(checked.record, "abc123", elsewhere, "vi", ran).unhappy[0]?.beforeAfter?.after).toBeNull()
         expect(lessonViewOf(record(), "abc123", [], "vi").happy[0]?.beforeAfter).toBeNull()
     })
 
