@@ -48,7 +48,7 @@ const run = (caseId: string, status: CaseRun["status"]): CaseRun => ({
     failed:
         status === "green"
             ? null
-            : { invariant: "wallet-restored", message: "wallet is 3.8m", expected: "5000000", actual: "3800000" },
+            : { invariant: "wallet-restored", invariants: ["wallet-restored"], message: "wallet is 3.8m", expected: "5000000", actual: "3800000" },
 })
 
 describe("caseOrderOf and unlockedIdsOf", () => {
