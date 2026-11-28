@@ -134,12 +134,22 @@ const lockedNoteOf = (words: CourseLoopWords, kind: CourseLoopKind, isFirst: boo
     return isFirst ? words.lockedNote.firstQuestion : words.lockedNote.question
 }
 
-/** Where the last run left one check of a case: not run when the case never ran, broken when the run names it as the one that failed, else held. */
+/**
+ * The invariant ids the newest run reported broken: the ONE list every mark of a case is drawn from (its conditions, the rail's summary).
+ * A run stored before the relay listed them all names only its first, which still counts.
+ */
+export const failedIdsOf = (item: CourseCase): ReadonlyArray<string> => {
+    const failed = item.mark?.lastRun?.failed
+    if (failed === null || failed === undefined) return []
+    if (failed.invariants.length > 0) return failed.invariants
+    return failed.invariant === null || failed.invariant === undefined ? [] : [failed.invariant]
+}
+
+/** Where the last run left one check of a case: not run when the case never ran, broken when the run reported it broken, else held. */
 const checkStateOf = (item: CourseCase, invariant: string): "done" | "error" | "notRun" => {
     const run = item.mark?.lastRun
     if (run === null || run === undefined) return "notRun"
-    // A run reports its first broken check; every other check of a red run is counted as held.
-    return run.failed?.invariant === invariant ? "error" : "done"
+    return failedIdsOf(item).includes(invariant) ? "error" : "done"
 }
 
 /** The case-state word each check state borrows: held reads like a passed case, broken like a red one, not run like an open one. */
@@ -353,6 +363,8 @@ export type LabCaseResult = {
     readonly title: string
     readonly status: LabCaseStatus
     readonly invariant: string
+    /** Every condition the run reported broken, in words, in the order the run reported them. */
+    readonly invariants: ReadonlyArray<string>
     readonly expected: string
     readonly actual: string
 }
@@ -377,6 +389,7 @@ export const caseResultOf = (
         title: localized(item.spec.title, locale),
         status,
         invariant: isRed && failed ? invariantWordsOf(lesson, failed.invariant, locale) || failed.message : "",
+        invariants: isRed ? failedIdsOf(item).flatMap((id) => invariantWordsOf(lesson, id, locale) || []) : [],
         expected: isRed ? (failed?.expected ?? "") : "",
         actual: isRed ? (failed?.actual ?? "") : "",
     }

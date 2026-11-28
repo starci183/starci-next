@@ -18,6 +18,7 @@ import {
     ValidateNested,
 } from "class-validator"
 import {
+    CASE_INVARIANTS_MAX,
     CASE_KINDS,
     CASE_MESSAGE_MAX,
     CASE_STATUSES,
@@ -87,6 +88,15 @@ export class RelayLabCaseFailureInput {
     @IsString()
     @Matches(SLUG)
     invariant?: string | null
+
+    /** Every invariant id the run reported broken, in report order. */
+    @Field(() => [String], { nullable: true })
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(CASE_INVARIANTS_MAX)
+    @IsString({ each: true })
+    @Matches(SLUG, { each: true })
+    invariants?: Array<string> | null
 
     /** The assertion message. */
     @Field(() => String)

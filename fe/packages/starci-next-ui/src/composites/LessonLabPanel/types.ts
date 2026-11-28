@@ -92,6 +92,8 @@ export type LabCaseResultView = {
     readonly stateLabel: string
     /** The invariant that failed, in words; empty unless the case is red. */
     readonly invariant: string
+    /** Every broken condition, in words, as the last run reported them; empty unless the case is red. */
+    readonly invariants: ReadonlyArray<string>
     /** What the invariant expected; empty unless the case is red. */
     readonly expected: string
     /** What was found; empty unless the case is red. */

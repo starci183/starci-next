@@ -81,18 +81,30 @@ const Files = (props: LabWorkProps) => (
 )
 
 /** The failed invariant of a red case: what it says, what was expected and what was found. */
-const Failure = (props: { readonly result: LabCaseResultView; readonly labels: LabCaseLabels }) => (
-    <Stack gap="row">
-        <Alert tone="negative" title={props.labels.invariant} description={props.result.invariant} />
-        <DescriptionList
-            isDivided
-            items={[
-                { id: "expected", term: props.labels.expected, description: props.result.expected },
-                { id: "actual", term: props.labels.actual, description: props.result.actual },
-            ]}
-        />
-    </Stack>
-)
+const Failure = (props: { readonly result: LabCaseResultView; readonly labels: LabCaseLabels }) => {
+    const { result, labels } = props
+    // Every broken condition of the run, one line each; a result without the list falls back to its one condition.
+    const broken = result.invariants.length > 0 ? result.invariants : result.invariant === "" ? [] : [result.invariant]
+    // Expected and actual describe the first failing check; with neither there is nothing to put under a heading.
+    const details = [
+        { id: "expected", term: labels.expected, description: result.expected },
+        { id: "actual", term: labels.actual, description: result.actual },
+    ].filter((item) => item.description !== "")
+    return (
+        <Stack gap="row">
+            {broken.length === 0 ? null : (
+                <Section title={labels.invariant} headingLevel={4}>
+                    <Stack gap="row">
+                        {broken.map((text) => (
+                            <Alert key={text} tone="negative" title={text} />
+                        ))}
+                    </Stack>
+                </Section>
+            )}
+            {details.length === 0 ? null : <DescriptionList isDivided items={details} />}
+        </Stack>
+    )
+}
 
 /** The result of the current case the page passes in: its state in words and, when red, the invariant that failed. */
 const CaseResult = (props: { readonly result: LabCaseResultView | undefined; readonly labels: LabCaseLabels }) => {

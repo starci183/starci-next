@@ -59,7 +59,7 @@ export interface CourseCaseRunRow {
     /** When the relay stored the run (the server's clock, the one hints are timed by). */
     created_at: Date
     /** Why it failed, or null. */
-    failed: { invariant: string | null; message: string; expected?: string; actual?: string } | null
+    failed: { invariant: string | null; invariants?: Array<string>; message: string; expected?: string; actual?: string } | null
 }
 
 /** One stored course version as the reads return it. */
