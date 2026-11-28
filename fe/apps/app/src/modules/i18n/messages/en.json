@@ -2585,6 +2585,17 @@
         "unhappyIntro": "Each case is a follow-up an interviewer would throw at you. Run it, see what is not right yet, edit your file and run it again until it passes. The next case opens when the one before it passes.",
         "happyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open When things fail",
         "unhappyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the recap",
+        "timeline": {
+          "title": "What just happened",
+          "kind": {
+            "request": "request",
+            "response": "response",
+            "chaos": "injected fault",
+            "db": "database"
+          },
+          "failed": "Condition broke",
+          "noResponse": "no response"
+        },
         "hintLocked": "Run again after your fix to open the next hint",
         "predict": {
           "skip": "Skip",

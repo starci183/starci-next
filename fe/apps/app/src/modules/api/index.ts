@@ -80,6 +80,8 @@ export type {
     SyncProjectPracticeInput,
     SyncProjectPracticeMutation,
     UpdateProjectInput,
+    CourseCaseTraceInput,
+    CourseCaseTraceQuery,
     CourseCasesInput,
     CourseCatalogInput,
     CourseQuery,

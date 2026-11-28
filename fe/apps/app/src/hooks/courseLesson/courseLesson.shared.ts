@@ -42,6 +42,7 @@ import {
     PLACEHOLDER_ARCHITECTURE,
     productionViewOf,
     type CourseCase,
+    type CourseCaseTraceRecord,
     type CourseLessonRecord,
     type CourseLoopWords,
     type CoursePage,
@@ -284,6 +285,8 @@ export type CourseViewParams = {
     readonly shell: CourseShellLabels
     readonly loopWords: CourseLoopWords
     readonly pages: CoursePageLabels
+    /** The timeline of the selected case's newest red run, once its own read answered. */
+    readonly trace?: CourseCaseTraceRecord | null | undefined
 }
 
 /** The lesson as the page draws it: the band, the view of each page and what the lab panel beside a loop is handed. */
@@ -322,6 +325,7 @@ export const viewOf = (params: CourseViewParams): CourseLessonView => {
             locale,
             words: params.loopWords,
             opened: params.hints.opened,
+            trace: params.trace,
             opening: params.hints.opening,
             predictions: params.predictions,
             predicting: params.predict.predicting,

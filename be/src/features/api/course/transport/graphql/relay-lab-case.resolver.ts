@@ -4,11 +4,16 @@ import { Credential, CurrentCredential, type CredentialPrincipal } from "@module
 import { InjectCommandBus } from "@modules/platform/cqrs"
 import { UploadCourseCaseCommand } from "../../application/upload-course-case.command"
 import { CourseCaseUploadType } from "./dto/course-case-upload.type"
-import { RelayLabCaseHintInput, RelayLabCaseResetInput, RelayLabCaseResultInput } from "./dto/relay-lab-case.input"
-import { toCaseHintParams, toCaseResetParams, toCaseResultParams } from "./relay-lab-case.mapper"
+import {
+    RelayLabCaseHintInput,
+    RelayLabCaseResetInput,
+    RelayLabCaseResultInput,
+    RelayLabCaseTraceInput,
+} from "./dto/relay-lab-case.input"
+import { toCaseHintParams, toCaseResetParams, toCaseResultParams, toCaseTraceParams } from "./relay-lab-case.mapper"
 
 @Resolver()
-/** The case upload doors of a paired device (bearer device token): `case.result`, `case.hint` and `case.reset` of the relay protocol, idempotent per client event id. */
+/** The case upload doors of a paired device (bearer device token): `case.result`, `case.hint`, `case.reset` and `case.trace` of the relay protocol, idempotent per client event id. */
 export class RelayLabCaseResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 
@@ -40,5 +45,15 @@ export class RelayLabCaseResolver {
         @Args("input") input: RelayLabCaseResetInput,
     ): Promise<CourseCaseUploadType> {
         return this.commandBus.execute(new UploadCourseCaseCommand(toCaseResetParams(credential, input)))
+    }
+
+    /** Stores the timeline of a run that was not green: what happened across the lab's services, for the lesson page to tell. */
+    @Mutation(() => CourseCaseUploadType, { name: "relayLabCaseTrace" })
+    @Credential({ kind: "tool-token" })
+    async relayLabCaseTrace(
+        @CurrentCredential() credential: CredentialPrincipal,
+        @Args("input") input: RelayLabCaseTraceInput,
+    ): Promise<CourseCaseUploadType> {
+        return this.commandBus.execute(new UploadCourseCaseCommand(toCaseTraceParams(credential, input)))
     }
 }

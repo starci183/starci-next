@@ -258,6 +258,8 @@ export type {
     CourseHintLevelView,
     CoursePredictView,
     CourseResetView,
+    CourseRunTimelineView,
+    CourseTimelineEventView,
 } from "./composites/CourseCaseLoop"
 export { CourseArchitecture } from "./composites/CourseArchitecture"
 export { CourseAudit, CourseAuditRail } from "./composites/CourseAudit"

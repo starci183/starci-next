@@ -97,6 +97,28 @@ export type CoursePredictView = {
     readonly why: string
 }
 
+/** One line of "Chuyện vừa xảy ra": what one service logged (or the condition that broke), with the figures beside it. */
+export type CourseTimelineEventView = {
+    readonly id: string
+    /** The service that logged it (drawn as code); empty on the line where the case's condition broke. */
+    readonly service: string
+    /** What happened, in the lab's words. */
+    readonly text: string
+    /** The small line under it: when, what kind, the money and the status, already in words. */
+    readonly meta: string
+    /** True on the line where the case's condition broke: drawn in the danger tone. */
+    readonly isFailed: boolean
+}
+
+/**
+ * The timeline of the learner's newest red run of a case ("Chuyện vừa xảy ra", owner 2026-11-28: like Maelstrom's message diagrams): the requests,
+ * responses, injected faults and database writes the lab logged across its services, in time order, ending on the condition that broke.
+ */
+export type CourseRunTimelineView = {
+    readonly title: string
+    readonly events: ReadonlyArray<CourseTimelineEventView>
+}
+
 export type CourseCaseDetailView = {
     readonly id: string
     readonly status: CourseCaseStatus
@@ -126,6 +148,8 @@ export type CourseCaseDetailView = {
     readonly reset: CourseResetView | undefined
     /** The case before and after its fix; undefined for a case without one (every happy case), and nothing extra is drawn then. */
     readonly beforeAfter: CourseCaseBeforeAfterView | undefined
+    /** What happened in the newest red run; undefined for a case that is not red, a run with no timeline yet, and every green case (nothing extra is drawn). */
+    readonly timeline: CourseRunTimelineView | undefined
     /** The question asked before the case's first run; undefined for a case that asks none, or once it is skipped. */
     readonly predict: CoursePredictView | undefined
 }

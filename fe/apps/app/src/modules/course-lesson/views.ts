@@ -5,6 +5,7 @@ import type {
     CourseCommandView,
     CourseHintLevelView,
     CoursePredictView,
+    CourseRunTimelineView,
 } from "@starci-next/ui"
 import {
     assistedCountOf,
@@ -13,6 +14,7 @@ import {
     isGreenNow,
     loopOf,
     type CourseCase,
+    type CourseCaseTraceRecord,
     type CourseLessonRecord,
     type CourseLoopKind,
     type CoursePredictionsRecord,
@@ -97,6 +99,8 @@ export type DetailParams = {
     readonly predicting: string | undefined
     /** True for the first case of its loop: a locked first unhappy case waits on the normal cases, not on a question before it. */
     readonly isFirst?: boolean
+    /** The timeline of the selected case's newest red run, once its own read answered; drawn only while it is the run on screen. */
+    readonly trace?: CourseCaseTraceRecord | null | undefined
 }
 
 /** The hint ladder of a case: each level with its text when opened, and the one level that may be opened now. */
@@ -192,6 +196,53 @@ const predictOf = (params: DetailParams): CoursePredictView | undefined => {
     return found.skipped ? undefined : { ...base, mode: "ask", summary: "", why: "" }
 }
 
+/** How long after the first event a line of the timeline stands: milliseconds under a second, then seconds with one decimal. */
+const atWordsOf = (atMs: number, locale: string): string =>
+    atMs < 1000
+        ? `+${String(atMs)} ms`
+        : `+${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(atMs / 1000)} s`
+
+/** The money of a step, in dong: `1.200.000đ`, grouped the Vietnamese way whatever the page's language. */
+const moneyWordsOf = (amount: number): string => `${new Intl.NumberFormat("vi-VN").format(amount)}đ`
+
+/** The kind of an event; a word the back end does not name reads as a request. */
+const kindOf = (kind: string): "request" | "response" | "chaos" | "db" =>
+    kind === "response" || kind === "chaos" || kind === "db" ? kind : "request"
+
+/**
+ * "Chuyện vừa xảy ra" of the case on screen: its newest red run's timeline, only while the stored timeline is the one of that very run
+ * (the case's `lastRun.ranAt`) and the case is red. An older run's timeline, a green case and a case that never ran draw nothing.
+ */
+const timelineOf = (
+    item: CourseCase,
+    trace: CourseCaseTraceRecord | null | undefined,
+    words: CourseLoopWords,
+    locale: string,
+): CourseRunTimelineView | undefined => {
+    const run = item.mark?.lastRun
+    const isRed = item.state === "red" || item.state === "error"
+    if (!isRed || run === null || run === undefined || trace === null || trace === undefined) return undefined
+    if (new Date(trace.ranAt).getTime() !== new Date(run.ranAt).getTime() || trace.events.length === 0) return undefined
+    const { timeline } = words
+    return {
+        title: timeline.title,
+        events: trace.events.map((event, index) => ({
+            id: `${String(index)}-${String(event.atMs)}`,
+            service: event.failed ? "" : event.service,
+            text: event.text,
+            meta: [
+                event.failed ? timeline.failed : atWordsOf(event.atMs, locale),
+                event.failed ? "" : timeline.kind[kindOf(event.kind)],
+                event.amount === null ? "" : moneyWordsOf(event.amount),
+                event.status === null ? "" : event.status === 0 ? timeline.noResponse : String(event.status),
+            ]
+                .filter((part) => part !== "")
+                .join(" · "),
+            isFailed: event.failed,
+        })),
+    }
+}
+
 /** The case on screen: a locked case says when it opens, any other shows what it asks and what the learner can do next. */
 export const detailOf = (params: DetailParams): CourseCaseDetailView => {
     const { item, words, lesson, locale } = params
@@ -212,6 +263,7 @@ export const detailOf = (params: DetailParams): CourseCaseDetailView => {
             diff: undefined,
             reset: undefined,
             beforeAfter: undefined,
+            timeline: undefined,
             predict: undefined,
         }
     }
@@ -251,6 +303,7 @@ export const detailOf = (params: DetailParams): CourseCaseDetailView => {
                       warning: words.resetWarning(item.id),
                   }
                 : undefined,
+        timeline: timelineOf(item, params.trace, words, locale),
         beforeAfter: beforeAfterOf(item),
         predict: predictOf(params),
     }

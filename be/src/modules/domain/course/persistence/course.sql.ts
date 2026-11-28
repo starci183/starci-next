@@ -53,6 +53,22 @@ ON CONFLICT (learner_id, event_id) DO NOTHING
 RETURNING event_id`
 
 /**
+ * Keeps the timeline of the newest red run of a case for a learner: one row, replaced only by a run that is not older, so a late
+ * or resent upload of an earlier run never covers a newer one ($1 learner, $2 lesson, $3 case, $4 ran at, $5 events, $6 now).
+ */
+export const UPSERT_CASE_TRACE: ReturnType<typeof sql> = sql`INSERT INTO course_case_traces
+    (learner_id, lesson_id, case_id, ran_at, events, created_at)
+VALUES ($1::uuid, $2::text, $3::text, $4::timestamptz, $5::jsonb, $6::timestamptz)
+ON CONFLICT (learner_id, lesson_id, case_id) DO UPDATE SET
+    ran_at = excluded.ran_at, events = excluded.events, created_at = excluded.created_at
+WHERE course_case_traces.ran_at <= excluded.ran_at
+RETURNING case_id`
+
+/** The stored timeline of one case for a learner ($1 learner, $2 lesson, $3 case). */
+export const SELECT_CASE_TRACE: ReturnType<typeof sql> = sql`SELECT case_id, ran_at, events
+FROM course_case_traces WHERE learner_id = $1::uuid AND lesson_id = $2::text AND case_id = $3::text`
+
+/**
  * Remembers that a case was green ($1 learner, $2 lesson, $3 case, $4 now). The first green decides `assisted`: true when the solution was
  * opened before it, and a later green never changes it (SET reads the row as it was, so `ever_green` is the value before this green).
  */

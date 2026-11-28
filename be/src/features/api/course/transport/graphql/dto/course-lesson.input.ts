@@ -43,6 +43,17 @@ export class OpenCourseHintInput extends CourseLessonInput {
 }
 
 @InputType()
+/** The case whose last red run's timeline the learner reads ("Chuyện vừa xảy ra"). */
+export class CourseCaseTraceInput extends CourseCasesInput {
+    /** The case id, a lowercase slug. */
+    @Field(() => String)
+    @IsString()
+    @MaxLength(100)
+    @Matches(SLUG)
+    caseId!: string
+}
+
+@InputType()
 /** The case whose solution the learner opens ("Kẹt quá? Xem lời giải"). */
 export class OpenCourseSolutionInput extends CourseCasesInput {
     /** The case id, a lowercase slug. */

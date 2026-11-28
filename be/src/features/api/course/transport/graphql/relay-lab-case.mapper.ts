@@ -6,6 +6,7 @@ import type {
     RelayLabCaseHintInput,
     RelayLabCaseResetInput,
     RelayLabCaseResultInput,
+    RelayLabCaseTraceInput,
 } from "./dto/relay-lab-case.input"
 
 /** The device the tool-token credential proved: its learner is the workspace. */
@@ -75,4 +76,26 @@ export const toCaseResetParams = (
         caseId: input.caseId,
         stashedBranch: input.stashedBranch,
         at: input.at,
+    })
+
+/** The `case.trace` upload as the relay protocol writes it: a GraphQL null of an optional field becomes an absent field, and `failed` is only ever true. */
+export const toCaseTraceParams = (
+    credential: CredentialPrincipal,
+    input: RelayLabCaseTraceInput,
+): PublicExecuteParams<UploadCourseCaseRequest> =>
+    paramsOf(credential, "relayLabCaseTrace", {
+        eventId: input.eventId,
+        taskId: input.taskId,
+        lessonId: input.lessonId,
+        caseId: input.caseId,
+        ranAt: input.ranAt,
+        events: input.events.map((each) => ({
+            atMs: each.atMs,
+            service: each.service,
+            kind: each.kind,
+            text: each.text,
+            ...(each.amount == null ? {} : { amount: each.amount }),
+            ...(each.status == null ? {} : { status: each.status }),
+            ...(each.failed === true ? { failed: true } : {}),
+        })),
     })

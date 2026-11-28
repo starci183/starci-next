@@ -1,3 +1,5 @@
+export { QUERY_COURSE_CASE_TRACE_SWR_KEY, useQueryCourseCaseTraceSwr } from "./useQueryCourseCaseTraceSwr"
+export type { CourseCaseTraceRead } from "./useQueryCourseCaseTraceSwr"
 export { QUERY_INCIDENTS_SWR_KEY, useQueryIncidentsSwr } from "./useQueryIncidentsSwr"
 export type { IncidentRows } from "./useQueryIncidentsSwr"
 export { QUERY_LEARNER_HUB_SWR_KEY, useQueryLearnerHubSwr } from "./useQueryLearnerHubSwr"

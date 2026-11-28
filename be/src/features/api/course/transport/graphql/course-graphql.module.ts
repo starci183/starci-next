@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common"
 import { CourseApiModule } from "../../course.module"
+import { GetCourseCaseTraceResolver } from "./get-course-case-trace.resolver"
 import { GetCourseCasesResolver } from "./get-course-cases.resolver"
 import { GetCourseResolver } from "./get-course.resolver"
 import { GetCoursesResolver } from "./get-courses.resolver"
@@ -17,6 +18,7 @@ import { ConfigurableModuleClass } from "./course-graphql.module-definition"
     providers: [
         GetCourseLessonResolver,
         GetCoursesResolver,
+        GetCourseCaseTraceResolver,
         GetCourseResolver,
         GetCourseCasesResolver,
         GetCoursePredictionsResolver,

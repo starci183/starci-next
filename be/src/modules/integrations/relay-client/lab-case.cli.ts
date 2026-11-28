@@ -1,6 +1,7 @@
 import { CASE_STASH_BRANCH_PREFIX } from "@modules/platform/relay-protocol"
 import type { CheckRun, CliIo } from "./relay-client.contracts"
 import { sendCaseEvent, type CaseEventSent } from "./lab-case-upload.cli"
+import { caseTraceEventOf } from "./lab-case-trace.policy"
 import { caseResultEventOf, caseStatusesOf, type CasesRunFacts, type LabCaseStatus } from "./lab-case.policy"
 import {
     caseOf,
@@ -14,7 +15,7 @@ import {
 } from "./lab-manifest.policy"
 import { installDeps } from "./lab-install.cli"
 import { fetchDiffRung, fetchResetRung, type RungFetch } from "./lab-rung.client"
-import { labWorkspaceOf, readLabReport, withScratchFiles, writeLabFile } from "./lab-workspace.adapter"
+import { labWorkspaceOf, readLabCaseEvents, readLabReport, withScratchFiles, writeLabFile } from "./lab-workspace.adapter"
 
 /**
  * The ladder case commands of a lab@2 lab: `case list`, `case run <id>`, `case diff <id>` and `case reset-to <id>`. They run in the
@@ -135,7 +136,11 @@ export const runCases = async (
     }
 }
 
-/** Runs a case, then uploads its `case.result`; the run's answer does not wait on StarCi beyond one flush of the queue. */
+/**
+ * Runs a case, then uploads its `case.result`; the run's answer does not wait on StarCi beyond one flush of the queue. A run that was not
+ * green also uploads the lab's timeline of it (`case.trace`, "Chuyện vừa xảy ra") right behind the result, so the page can tell what
+ * happened beside which conditions broke; a green run uploads nothing extra, and a lab that wrote no timeline sends none.
+ */
 export const runCaseAndReport = async (
     io: CliIo,
     root: string,
@@ -145,6 +150,10 @@ export const runCaseAndReport = async (
 ): Promise<CasesRun & { readonly upload: CaseEventSent }> => {
     const run = await runCases(io, root, manifest, item.id, quiet)
     const upload = await sendCaseEvent(io, manifest, caseResultEventOf(manifest, item, run))
+    if (run.statuses.find((status) => status.id === item.id)?.state !== "green") {
+        const trace = caseTraceEventOf(manifest, item, run.ranAt, readLabCaseEvents(root, manifest, new Date(run.ranAt)))
+        if (trace !== null) await sendCaseEvent(io, manifest, trace)
+    }
     return { ...run, upload }
 }
 

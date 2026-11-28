@@ -4,6 +4,7 @@ import { dirname, join, resolve } from "node:path"
 import { configPathOf } from "./device-settings.adapter"
 import { isRecord, jsonOf } from "./json.mapper"
 import type { HintLedger } from "./lab-case.policy"
+import { CASE_EVENTS_FILE } from "./lab-case-trace.policy"
 import { LAB_MANIFEST_FILE } from "./lab-manifest.schema"
 import { courseOf, labManifestOf, type LabManifest, type LabManifestRead } from "./lab-manifest.policy"
 import type { ConfigEnv } from "./relay-client.config"
@@ -50,6 +51,16 @@ export const readLabReport = (
     const path = join(root, manifest.test.report)
     if (!existsSync(path) || !statSync(path).isFile()) return null
     return { xml: readFileSync(path, "utf8"), writtenAt: statSync(path).mtime.toISOString() }
+}
+
+/**
+ * The timeline file of the run that just ended (`case-events.json`, beside the JUnit report), or null when the lab wrote none or it is
+ * older than the run: a file left by an earlier run must never be sent as this run's story.
+ */
+export const readLabCaseEvents = (root: string, manifest: LabManifest, notBefore: Date): string | null => {
+    const path = join(root, dirname(manifest.test.report), CASE_EVENTS_FILE)
+    if (!existsSync(path) || !statSync(path).isFile() || statSync(path).mtime < notBefore) return null
+    return readFileSync(path, "utf8")
 }
 
 /** The settings folder of one lab on this machine, beside the relay's config: `labs/<course>/<lesson>`. */

@@ -5,10 +5,12 @@ import { z } from "zod"
  * ends so they can never drift. The relay CLI (`be/src/modules/integrations/relay-client`) builds and uploads them; the core's relay
  * door (`be/src/modules/domain/relay`, `be/src/features/api/relay-feed`) validates and stores them with the same schemas.
  *
- * Three events:
+ * Four events:
  * - `case.result`: one case was run (with every case before it); its status, the cases it ran up to, and why it failed.
  * - `case.hint`: the learner opened a hint level of a case (levels open in order; the count goes with a submission).
  * - `case.reset`: the learner, stuck, reset the learner file to the case's reference rung; their own work was kept on a branch.
+ * - `case.trace`: what happened during a red run, as a timeline of request, response, chaos and db events across the lab's services
+ *   (what the lesson page draws as "Chuyện vừa xảy ra"); sent right after the `case.result` of the same run, and only for a run that was not green.
  *
  * On the wire each event is the `input` of one upload mutation (`CASE_EVENT_MUTATIONS`), through the relay's offline upload queue,
  * with the queue's envelope: `eventId` (a client UUID, so a resend never counts twice) and `taskId` (`course:<course>/<lesson>`).
@@ -96,8 +98,50 @@ export const CASE_RESET_EVENT = z.object({
     at: INSTANT,
 })
 
+/** The kinds of a timeline event: a request sent, a response (or its absence), a fault the lab injected, a write to a database. */
+export const TRACE_KINDS = ["request", "response", "chaos", "db"] as const
+
+/** The kind of a timeline event. */
+export type TraceKind = (typeof TRACE_KINDS)[number]
+
+/** The most events a stored timeline holds; the lab squashes and cuts its own to fewer. */
+export const TRACE_EVENTS_MAX = 100
+
+/** The longest text of one timeline event. */
+export const TRACE_TEXT_MAX = 200
+
+/** One event of a run's timeline: what the lab logged, `atMs` after the first event of the scenario. */
+export const TRACE_EVENT = z.object({
+    atMs: z.number().int().min(0).max(86_400_000),
+    /** The service that logged it (`orders`, `payments-2`), or `frontend` (the user), `lab` (a switch turned on) or `check` (the broken condition). */
+    service: SLUG,
+    kind: z.enum(TRACE_KINDS),
+    text: z.string().min(1).max(TRACE_TEXT_MAX),
+    /** The money of the step, in dong, when it moved some. */
+    amount: z.number().int().min(0).max(1_000_000_000_000).optional(),
+    /** The HTTP status of the step, 0 when no response came back. */
+    status: z.number().int().min(0).max(999).optional(),
+    /** True on the line where the case's condition broke. */
+    failed: z.literal(true).optional(),
+})
+
+/** `case.trace`: the timeline of the run `ranAt` of a case that was not green. */
+export const CASE_TRACE_EVENT = z.object({
+    type: z.literal("case.trace"),
+    lessonId: SLUG,
+    caseId: SLUG,
+    /** The `ranAt` of the `case.result` this timeline belongs to. */
+    ranAt: INSTANT,
+    events: z.array(TRACE_EVENT).min(1).max(TRACE_EVENTS_MAX),
+})
+
 /** Any lab case event. */
-export const CASE_EVENT = z.discriminatedUnion("type", [CASE_RESULT_EVENT, CASE_HINT_EVENT, CASE_RESET_EVENT])
+export const CASE_EVENT = z.discriminatedUnion("type", [
+    CASE_RESULT_EVENT,
+    CASE_HINT_EVENT,
+    CASE_RESET_EVENT,
+    CASE_TRACE_EVENT,
+])
 
 /** A `case.result` event. */
 export type CaseResultEvent = z.infer<typeof CASE_RESULT_EVENT>
@@ -105,6 +149,10 @@ export type CaseResultEvent = z.infer<typeof CASE_RESULT_EVENT>
 export type CaseHintEvent = z.infer<typeof CASE_HINT_EVENT>
 /** A `case.reset` event. */
 export type CaseResetEvent = z.infer<typeof CASE_RESET_EVENT>
+/** A `case.trace` event. */
+export type CaseTraceEvent = z.infer<typeof CASE_TRACE_EVENT>
+/** One event of a timeline. */
+export type TraceEvent = z.infer<typeof TRACE_EVENT>
 /** Any lab case event. */
 export type CaseEvent = z.infer<typeof CASE_EVENT>
 /** The type tag of a case event. */
@@ -115,6 +163,7 @@ export const CASE_EVENT_MUTATIONS = {
     "case.result": "relayLabCaseResult",
     "case.hint": "relayLabCaseHint",
     "case.reset": "relayLabCaseReset",
+    "case.trace": "relayLabCaseTrace",
 } as const satisfies Readonly<Record<CaseEventType, string>>
 
 /** The name of a case upload mutation. */
@@ -125,6 +174,7 @@ export const CASE_EVENT_INPUT_TYPES = {
     relayLabCaseResult: "RelayLabCaseResultInput",
     relayLabCaseHint: "RelayLabCaseHintInput",
     relayLabCaseReset: "RelayLabCaseResetInput",
+    relayLabCaseTrace: "RelayLabCaseTraceInput",
 } as const satisfies Readonly<Record<CaseEventMutation, string>>
 
 /** The task id of a lab's uploads, the same one the lab's signed manifests carry: `course:<course>/<lesson>`. */
@@ -181,7 +231,14 @@ export const caseEventOfInput = (mutation: CaseEventMutation, input: Readonly<Re
           )
         : chaos
     const candidate = { type, ...rest, ...(chaos === undefined ? {} : { chaos: chaosRecord }) }
-    const schema = type === "case.result" ? CASE_RESULT_EVENT : type === "case.hint" ? CASE_HINT_EVENT : CASE_RESET_EVENT
+    const schema =
+        type === "case.result"
+            ? CASE_RESULT_EVENT
+            : type === "case.hint"
+              ? CASE_HINT_EVENT
+              : type === "case.trace"
+                ? CASE_TRACE_EVENT
+                : CASE_RESET_EVENT
     const checked = schema.strict().safeParse(candidate)
     return checked.success
         ? { kind: "event", event: checked.data, eventId, taskId }

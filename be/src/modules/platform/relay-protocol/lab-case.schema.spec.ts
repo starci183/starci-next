@@ -6,6 +6,7 @@ import {
     type CaseHintEvent,
     type CaseResetEvent,
     type CaseResultEvent,
+    type CaseTraceEvent,
 } from "./lab-case.schema"
 
 const RESULT: CaseResultEvent = {
@@ -42,11 +43,44 @@ const RESET: CaseResetEvent = {
     at: "2026-11-25T08:02:00.000Z",
 }
 
+const TRACE: CaseTraceEvent = {
+    type: "case.trace",
+    lessonId: "saga-compensation",
+    caseId: "flaky-undo",
+    ranAt: RESULT.ranAt,
+    events: [
+        { atMs: 0, service: "frontend", kind: "request", text: "POST /checkout → orders", amount: 1_200_000 },
+        { atMs: 120, service: "payments", kind: "db", text: "wallet c-minh: 5.000.000đ → 3.800.000đ", amount: 1_200_000 },
+        { atMs: 125, service: "orders", kind: "response", text: "stock.reserve trả 409", status: 409 },
+        { atMs: 126, service: "check", kind: "db", text: "wallet còn 3.800.000đ, cần 5.000.000đ", failed: true },
+    ],
+}
+
 const ENVELOPE = { eventId: "6f1c1d1e-0000-4000-8000-000000000001", taskId: caseTaskIdOf("shop-giay", "saga-compensation") }
 
 describe("the lab case events of the relay protocol", () => {
-    it("accepts each of the three events as the relay builds them", () => {
-        expect([RESULT, HINT, RESET].map((event) => CASE_EVENT.safeParse(event).success)).toEqual([true, true, true])
+    it("accepts each of the four events as the relay builds them", () => {
+        expect([RESULT, HINT, RESET, TRACE].map((event) => CASE_EVENT.safeParse(event).success)).toEqual([
+            true,
+            true,
+            true,
+            true,
+        ])
+    })
+
+    it("bounds a timeline: at least one event, at most a hundred, a known kind, a bounded text and a failed flag that is only ever true", () => {
+        const first = TRACE.events[0]
+        expect(CASE_EVENT.safeParse({ ...TRACE, events: [] }).success).toBe(false)
+        expect(CASE_EVENT.safeParse({ ...TRACE, events: Array.from({ length: 101 }, () => first) }).success).toBe(false)
+        expect(CASE_EVENT.safeParse({ ...TRACE, events: [{ ...first, kind: "log" }] }).success).toBe(false)
+        expect(CASE_EVENT.safeParse({ ...TRACE, events: [{ ...first, text: "x".repeat(201) }] }).success).toBe(false)
+        expect(CASE_EVENT.safeParse({ ...TRACE, events: [{ ...first, failed: false }] }).success).toBe(false)
+    })
+
+    it("carries a timeline as the relayLabCaseTrace upload and reads it back unchanged", () => {
+        const upload = caseEventInputOf(TRACE, ENVELOPE)
+        expect(upload.mutation).toBe("relayLabCaseTrace")
+        expect(caseEventOfInput(upload.mutation, upload.input)).toEqual({ kind: "event", event: TRACE, ...ENVELOPE })
     })
 
     it("refuses a hint level outside 1 to 3, a stash branch without its prefix and a commit that is not 40 hex", () => {

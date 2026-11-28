@@ -4,6 +4,7 @@ import { useLocale } from "next-intl"
 import { navigation } from "@starci-next/i18n/navigation"
 import { useSession } from "@/hooks/auth"
 import { slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { useQueryCourseCaseTraceSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { lessonAuditEnabled } from "@/modules/config"
 import { assistedCountOf, casesOf, coursePagesOf, greenCountOf, loopOf, pageOf, selectedCaseOf } from "@/modules/course-lesson"
@@ -41,6 +42,16 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
     const { lesson } = reads
     const cases = lesson === undefined ? [] : casesOf(lesson, reads.marks)
     const selected = selectedCaseOf(loopOf(cases, kind), route.caseId, reads.marks?.currentCaseId)
+    // "Chuyện vừa xảy ra" has its own read (the lesson query is at the API's field cap): only the selected case, only while it is red on a loop
+    // page, and again for each new run (its `ranAt` is part of the key), so the newest run's timeline is the one on screen.
+    const lastRun = selected?.mark?.lastRun
+    const isRedOnLoop = (page === "happy" || page === "unhappy") && (selected?.state === "red" || selected?.state === "error")
+    const trace = useQueryCourseCaseTraceSwr(
+        route.lessonId,
+        selected?.id ?? "",
+        lastRun?.ranAt ?? "",
+        session.status === "signed-in" && isRedOnLoop && lastRun !== undefined && lastRun !== null,
+    )
     const isReady = lesson !== undefined && reads.marks !== undefined
     const view = isReady
         ? viewOf({
@@ -58,6 +69,7 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
               shell,
               loopWords: loops.words,
               pages,
+              trace: trace.data,
           })
         : undefined
     useDocumentTitle(view?.title)

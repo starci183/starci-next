@@ -31,6 +31,7 @@ export class UploadCourseCaseHandler extends ICQRSHandler<UploadCourseCaseComman
         const { event, eventId } = read
         if (event.type === "case.result") await this.cases.recordCaseResult(learnerId, eventId, event)
         else if (event.type === "case.hint") await this.cases.recordHint(learnerId, event)
+        else if (event.type === "case.trace") await this.cases.recordCaseTrace(learnerId, event)
         else await this.cases.recordReset(learnerId, event)
         return { eventId, accepted: true }
     }

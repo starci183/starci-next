@@ -2585,6 +2585,17 @@
         "unhappyIntro": "Mỗi ca là một câu hỏi đào sâu mà Thầy StarCi hay hỏi tiếp. Bạn chạy ca, xem điều kiện nào chưa đạt, sửa file rồi chạy lại cho tới khi qua. Qua ca này thì ca sau mới mở.",
         "happyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì mở Unhappy path",
         "unhappyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì mở Tổng kết",
+        "timeline": {
+          "title": "Chuyện vừa xảy ra",
+          "kind": {
+            "request": "request",
+            "response": "response",
+            "chaos": "sự cố giả",
+            "db": "database"
+          },
+          "failed": "Điều kiện hỏng",
+          "noResponse": "không có response"
+        },
         "hintLocked": "Chạy lại sau khi sửa để mở gợi ý tiếp",
         "predict": {
           "skip": "Bỏ qua",

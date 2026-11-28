@@ -19,6 +19,8 @@ export type {
     CourseInvariantView,
     CoursePredictView,
     CourseResetView,
+    CourseRunTimelineView,
+    CourseTimelineEventView,
 } from "./types"
 
 /** The state of a case as Grammar's mark reads it. */
