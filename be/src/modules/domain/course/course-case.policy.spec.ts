@@ -269,6 +269,34 @@ describe("lessonViewOf", () => {
         expect(lessonViewOf(record(), "abc123", [], "vi").happy[0]?.beforeAfter).toBeNull()
     })
 
+    it("keeps a happy case's damage and idea (the predict answer) on the server until the case ran, red or green", () => {
+        const fixture = labRecordFixture()
+        const checked = courseLabCheckOf("saga-compensation", {
+            ...fixture,
+            happy: (fixture.happy as Array<Record<string, unknown>>).map((each) => ({
+                ...each,
+                beforeAfter: { before: { damage: "order vẫn pending" }, idea: "response 200 chưa đủ" },
+            })),
+        })
+        if (!checked.ok) throw new Error(checked.refusal)
+        const id = checked.record.happy[0]?.id ?? ""
+        expect(lessonViewOf(checked.record, "abc123", [], "vi").happy[0]?.beforeAfter).toBeNull()
+        expect(lessonViewOf(checked.record, "abc123", [], "vi", new Set(["other"])).happy[0]?.beforeAfter).toBeNull()
+        expect(lessonViewOf(checked.record, "abc123", [], "vi", new Set([id])).happy[0]?.beforeAfter).toEqual({
+            before: { steps: [], result: "", damage: "order vẫn pending" },
+            after: null,
+            fix: null,
+            idea: "response 200 chưa đủ",
+        })
+        // A malformed short block drops itself alone and never refuses the lesson.
+        const bad = courseLabCheckOf("saga-compensation", {
+            ...fixture,
+            happy: (fixture.happy as Array<Record<string, unknown>>).map((each) => ({ ...each, beforeAfter: { idea: "" } })),
+        })
+        if (!bad.ok) throw new Error(bad.refusal)
+        expect(bad.record.happy[0]?.beforeAfter).toBeUndefined()
+    })
+
     it("reveals a case once it was green or its solution was opened, never by hints alone (caseRevealedOf)", () => {
         expect(caseRevealedOf(undefined)).toBe(false)
         expect(caseRevealedOf({ everGreen: false, solutionOpened: false })).toBe(false)

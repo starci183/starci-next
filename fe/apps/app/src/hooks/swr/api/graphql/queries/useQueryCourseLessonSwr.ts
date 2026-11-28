@@ -56,8 +56,11 @@ export const useQueryCourseLessonAuditSwr = (
 /** Cache identity of the lesson's before-and-after read. */
 export const QUERY_COURSE_LESSON_BEFORE_AFTER_SWR_KEY = "QUERY_COURSE_LESSON_BEFORE_AFTER_SWR"
 
-/** The before-and-after block of every unhappy case of one lesson, as the back end answers it. */
-export type CourseLessonBeforeAfterRead = CourseLessonBeforeAfterQuery["courseLesson"]["unhappy"]
+/** The before-and-after block of every case of one lesson that has one, as the back end answers it (happy cases first). */
+export type CourseLessonBeforeAfterRead = ReadonlyArray<
+    | CourseLessonBeforeAfterQuery["courseLesson"]["unhappy"][number]
+    | CourseLessonBeforeAfterQuery["courseLesson"]["happy"][number]
+>
 
 /**
  * Reads the before-and-after block of every unhappy case of one lesson; `isEnabled` is true only on a loop page. `progressKey` names where
@@ -76,7 +79,7 @@ export const useQueryCourseLessonBeforeAfterSwr = (
         async () => {
             const { data } = await failing(() => queryCourseLessonBeforeAfter({ request: { lessonId, locale } }))
             if (data === undefined) throw new Error("courseLesson answered no before-and-after data")
-            return data.courseLesson.unhappy
+            return [...data.courseLesson.happy, ...data.courseLesson.unhappy]
         },
     )
 }
