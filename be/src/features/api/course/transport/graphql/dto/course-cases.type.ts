@@ -7,6 +7,10 @@ export class CourseFailureType {
     @Field(() => String, { nullable: true })
     invariant!: string | null
 
+    /** Every invariant id the run reported broken (empty when none was named). */
+    @Field(() => [String])
+    invariants!: ReadonlyArray<string>
+
     /** The message the run printed. */
     @Field(() => String)
     message!: string

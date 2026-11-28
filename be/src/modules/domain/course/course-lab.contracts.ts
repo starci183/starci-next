@@ -474,6 +474,8 @@ export interface CourseLessonView {
 export interface CourseFailure {
     /** The invariant id, or null when the run did not name one. */
     readonly invariant: string | null
+    /** Every invariant the run reported broken, in report order: the one list a case's conditions are marked red by. */
+    readonly invariants: ReadonlyArray<string>
     /** The message the run printed. */
     readonly message: string
     /** What was expected, when the run says. */

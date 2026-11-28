@@ -100,6 +100,8 @@ export type CourseLabCaseResult = {
     readonly title: string
     readonly status: LabCaseState
     readonly invariant: string
+    /** Every broken condition in words; the panel lists these and falls back to `invariant` when empty. */
+    readonly invariants: ReadonlyArray<string>
     readonly expected: string
     readonly actual: string
 }
@@ -303,6 +305,7 @@ const caseViewOf = (result: CourseLabCaseResult | undefined, words: CourseLabWor
               state: result.status,
               stateLabel: words.caseState(result.status),
               invariant: result.status === "failed" ? result.invariant : "",
+              invariants: result.status === "failed" ? result.invariants : [],
               expected: result.status === "failed" ? result.expected : "",
               actual: result.status === "failed" ? result.actual : "",
           }

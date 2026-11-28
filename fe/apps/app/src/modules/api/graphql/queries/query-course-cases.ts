@@ -24,6 +24,7 @@ const query1: TypedDocumentNode<CourseCasesQuery, CourseCasesQueryVariables> = g
                     learnerCommit
                     failed {
                         invariant
+                        invariants
                         message
                         expected
                         actual

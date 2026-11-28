@@ -40,6 +40,8 @@ export const latestRunsOf = async (
                 ? null
                 : {
                       invariant: row.failed.invariant,
+                      // A run stored before the relay listed every failed condition names only its first one.
+                      invariants: row.failed.invariants ?? (row.failed.invariant === null ? [] : [row.failed.invariant]),
                       message: row.failed.message,
                       expected: row.failed.expected ?? null,
                       actual: row.failed.actual ?? null,

@@ -43,6 +43,7 @@ export const toCaseResultParams = (
             : {
                   failed: {
                       invariant: input.failed.invariant ?? null,
+                      ...(input.failed.invariants == null ? {} : { invariants: input.failed.invariants }),
                       message: input.failed.message,
                       ...(input.failed.expected == null ? {} : { expected: input.failed.expected }),
                       ...(input.failed.actual == null ? {} : { actual: input.failed.actual }),

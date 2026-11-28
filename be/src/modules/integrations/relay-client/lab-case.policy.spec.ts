@@ -41,6 +41,20 @@ describe("caseStatusOf", () => {
         })
     })
 
+    it("lists every invariant the failing tests named, once each and in report order, not only the first", () => {
+        const many = scenarioCasesOf(
+            reportXml([
+                { name: "[case:out-of-stock] [invariant:checkout-rejected] answers 409", failure: "boom" },
+                { name: "[case:out-of-stock] [invariant:wallet-untouched] wallet is back", failure: "boom" },
+                { name: "[case:out-of-stock] [invariant:order-cancelled] order is cancelled" },
+                { name: "[case:out-of-stock] [invariant:refund-before-cancel] refund first", failure: "[invariant:refund-before-cancel] late" },
+            ]),
+        )
+        const status = caseStatusOf(many, "out-of-stock")
+        expect(status.invariant).toBe("checkout-rejected")
+        expect(status.invariants).toEqual(["checkout-rejected", "wallet-untouched", "refund-before-cancel"])
+    })
+
     it("tells a green case from one the report does not name", () => {
         expect(caseStatusOf(tests, "checkout-in-stock")).toMatchObject({
             state: "green",

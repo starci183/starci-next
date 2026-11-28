@@ -42,12 +42,17 @@ export type CaseKind = (typeof CASE_KINDS)[number]
 /** The longest failure message a result carries; the rest of a stack trace teaches nothing on the lesson page. */
 export const CASE_MESSAGE_MAX = 1000
 
+/** The most failed invariants a result lists; a case checks a handful. */
+export const CASE_INVARIANTS_MAX = 30
+
 /** The longest expected or actual value a result carries. */
 export const CASE_VALUE_MAX = 300
 
 /** Why a case failed: the invariant that broke and the assertion's words. */
 export const CASE_FAILURE = z.object({
     invariant: SLUG.nullable(),
+    /** Every invariant a failing test of the run named, in report order; absent from a relay that reports only the first. */
+    invariants: z.array(SLUG).max(CASE_INVARIANTS_MAX).optional(),
     message: z.string().max(CASE_MESSAGE_MAX),
     expected: z.string().max(CASE_VALUE_MAX).optional(),
     actual: z.string().max(CASE_VALUE_MAX).optional(),

@@ -20,6 +20,8 @@ export interface LabCaseStatus {
     readonly failing: ReadonlyArray<string>
     /** The first invariant a failing test named (`[invariant:<id>]`), or null when none did. */
     readonly invariant: string | null
+    /** Every invariant the failing tests named, in report order, once each: what the lesson page marks red (the first one is `invariant`). */
+    readonly invariants: ReadonlyArray<string>
     /** What the failing assertion expected, as Jest prints it (`Expected: …`), or null. */
     readonly expected: string | null
     /** What it got instead (`Received: …`), or null. */
@@ -37,6 +39,10 @@ const TAGS = /\s*\[(?:case|invariant):[a-z0-9-]+\]\s*/gu
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "gu")
 const EXPECTED = /^\s*Expected(?: value)?:\s*(.+)$/mu
 const RECEIVED = /^\s*Received(?: value)?:\s*(.+)$/mu
+
+/** The invariant id a test names, in its name first and then in its failure message; null when it names none. */
+const invariantOfTest = (test: ScenarioCase): string | null =>
+    INVARIANT.exec(test.name)?.[1] ?? INVARIANT.exec(test.message ?? "")?.[1] ?? null
 
 /** The test name without its case and invariant tags. */
 const plainNameOf = (name: string): string => name.replaceAll(TAGS, " ").replaceAll(/\s+/gu, " ").trim()
@@ -65,6 +71,7 @@ export const caseStatusOf = (tests: ReadonlyArray<ScenarioCase>, id: string): La
         state: mine.length === 0 ? "not-run" : failed.length === 0 ? "green" : "red",
         failing: failed.map((test) => plainNameOf(test.name)),
         invariant,
+        invariants: [...new Set(failed.flatMap((test) => invariantOfTest(test) ?? []))],
         expected: message === null ? null : (EXPECTED.exec(message)?.[1]?.trim() ?? null),
         actual: message === null ? null : (RECEIVED.exec(message)?.[1]?.trim() ?? null),
         message,
@@ -182,6 +189,7 @@ export const caseResultEventOf = (manifest: LabManifest, item: LabCase, facts: C
             : {
                   failed: {
                       invariant: status?.invariant ?? null,
+                      ...(status === undefined || status.invariants.length === 0 ? {} : { invariants: [...status.invariants] }),
                       message: (status?.message ?? `No test of the report is tagged [case:${item.id}].`).slice(
                           0,
                           CASE_MESSAGE_MAX,
