@@ -28,12 +28,12 @@ ON CONFLICT (lesson_id, version) DO NOTHING
 RETURNING lesson_id`
 
 /** What the learner has done with every case of one lab ($1 learner, $2 lesson). */
-export const SELECT_CASE_MARKS: ReturnType<typeof sql> = sql`SELECT case_id, hints_opened, ever_green, solution_opened
+export const SELECT_CASE_MARKS: ReturnType<typeof sql> = sql`SELECT case_id, hints_opened, ever_green, solution_opened, predicted_option, hint_opened_at, assisted
 FROM course_case_marks WHERE learner_id = $1::uuid AND lesson_id = $2::text`
 
 /** The newest run of every case of one lab for the learner ($1 learner, $2 lesson). */
 export const SELECT_LATEST_CASE_RUNS: ReturnType<typeof sql> = sql`SELECT DISTINCT ON (case_id)
-    case_id, status, ran_at, duration_ms, learner_commit, failed
+    case_id, status, ran_at, duration_ms, learner_commit, failed, created_at
 FROM course_case_runs WHERE learner_id = $1::uuid AND lesson_id = $2::text
 ORDER BY case_id, ran_at DESC, created_at DESC`
 
@@ -52,17 +52,28 @@ VALUES ($1::uuid, $2::text, $3::text, $4::text, $5::text, $6::timestamptz, $7::i
 ON CONFLICT (learner_id, event_id) DO NOTHING
 RETURNING event_id`
 
-/** Remembers that a case was green ($1 learner, $2 lesson, $3 case, $4 now). */
+/**
+ * Remembers that a case was green ($1 learner, $2 lesson, $3 case, $4 now). The first green decides `assisted`: true when the solution was
+ * opened before it, and a later green never changes it (SET reads the row as it was, so `ever_green` is the value before this green).
+ */
 export const MARK_CASE_GREEN: ReturnType<typeof sql> = sql`INSERT INTO course_case_marks
-    (learner_id, lesson_id, case_id, ever_green, updated_at)
-VALUES ($1::uuid, $2::text, $3::text, true, $4::timestamptz)
-ON CONFLICT (learner_id, lesson_id, case_id) DO UPDATE SET ever_green = true, updated_at = excluded.updated_at`
-
-/** Records the hint levels opened for a case; a level never goes down ($1 learner, $2 lesson, $3 case, $4 level, $5 now). */
-export const MARK_CASE_HINT: ReturnType<typeof sql> = sql`INSERT INTO course_case_marks
-    (learner_id, lesson_id, case_id, hints_opened, updated_at)
-VALUES ($1::uuid, $2::text, $3::text, $4::int, $5::timestamptz)
+    (learner_id, lesson_id, case_id, ever_green, assisted, updated_at)
+VALUES ($1::uuid, $2::text, $3::text, true, false, $4::timestamptz)
 ON CONFLICT (learner_id, lesson_id, case_id) DO UPDATE SET
+    ever_green = true,
+    assisted = CASE WHEN course_case_marks.ever_green THEN course_case_marks.assisted ELSE course_case_marks.solution_opened END,
+    updated_at = excluded.updated_at`
+
+/**
+ * Records the hint levels opened for a case; a level never goes down, and the time of the newest level moves only when a new level opens
+ * ($1 learner, $2 lesson, $3 case, $4 level, $5 now).
+ */
+export const MARK_CASE_HINT: ReturnType<typeof sql> = sql`INSERT INTO course_case_marks
+    (learner_id, lesson_id, case_id, hints_opened, hint_opened_at, updated_at)
+VALUES ($1::uuid, $2::text, $3::text, $4::int, $5::timestamptz, $5::timestamptz)
+ON CONFLICT (learner_id, lesson_id, case_id) DO UPDATE SET
+    hint_opened_at = CASE WHEN excluded.hints_opened > course_case_marks.hints_opened THEN excluded.hint_opened_at
+        ELSE course_case_marks.hint_opened_at END,
     hints_opened = GREATEST(course_case_marks.hints_opened, excluded.hints_opened), updated_at = excluded.updated_at`
 
 /** Remembers that the learner opened a case's solution; a second press changes nothing but the time ($1 learner, $2 lesson, $3 case, $4 now). */
@@ -70,6 +81,15 @@ export const MARK_CASE_SOLUTION: ReturnType<typeof sql> = sql`INSERT INTO course
     (learner_id, lesson_id, case_id, solution_opened, updated_at)
 VALUES ($1::uuid, $2::text, $3::text, true, $4::timestamptz)
 ON CONFLICT (learner_id, lesson_id, case_id) DO UPDATE SET solution_opened = true, updated_at = excluded.updated_at`
+
+/** Stores what the learner predicted before the first run of a case, "" for a skip; the first answer stays ($1 learner, $2 lesson, $3 case, $4 option, $5 now). */
+export const MARK_CASE_PREDICTION: ReturnType<typeof sql> = sql`INSERT INTO course_case_marks
+    (learner_id, lesson_id, case_id, predicted_option, predicted_at, updated_at)
+VALUES ($1::uuid, $2::text, $3::text, $4::text, $5::timestamptz, $5::timestamptz)
+ON CONFLICT (learner_id, lesson_id, case_id) DO UPDATE SET
+    predicted_option = coalesce(course_case_marks.predicted_option, excluded.predicted_option),
+    predicted_at = coalesce(course_case_marks.predicted_at, excluded.predicted_at),
+    updated_at = excluded.updated_at`
 
 /** Records a reset to the reference step ($1 learner, $2 lesson, $3 case, $4 stashed branch, $5 reset at, $6 now). */
 export const MARK_CASE_RESET: ReturnType<typeof sql> = sql`INSERT INTO course_case_marks

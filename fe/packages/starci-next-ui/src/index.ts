@@ -256,6 +256,7 @@ export type {
     CourseCommandView,
     CourseCopyLabels,
     CourseHintLevelView,
+    CoursePredictView,
     CourseResetView,
 } from "./composites/CourseCaseLoop"
 export { CourseArchitecture } from "./composites/CourseArchitecture"

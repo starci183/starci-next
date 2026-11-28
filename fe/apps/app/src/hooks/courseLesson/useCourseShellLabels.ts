@@ -19,6 +19,7 @@ export type CourseShellLabels = {
         readonly happy: number
         readonly unhappy: number
         readonly green: number
+        readonly assisted: number
         readonly total: number
     }) => string
     readonly breadcrumbs: string

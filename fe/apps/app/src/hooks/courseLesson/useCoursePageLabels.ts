@@ -109,7 +109,7 @@ export const useCoursePageLabels = (): CoursePageLabels => {
                 outcomeCase: (title) => t("intro.outcomeCase", { title }),
                 explainerAlt: (title) => t("intro.explainerAlt", { title }),
                 labTitle: t("intro.labTitle"),
-                labFigure: (green, total) => t("intro.labFigure", { green, total }),
+                labFigure: (green, total, assisted) => t("intro.labFigure", { green, total, assisted }),
                 labMeta: (counts) => t("intro.labMeta", counts),
                 labMore: (count) => t("intro.labMore", { count }),
                 labStart: t("intro.labStart"),

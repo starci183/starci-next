@@ -25,6 +25,7 @@ import {
     COURSE_PAGES,
     EMPTY_AUDIT,
     caseResultOf,
+    assistedCountOf,
     conceptBriefOf,
     hintsOpenedOf,
     introLabViewOf,
@@ -44,11 +45,13 @@ import {
     type CourseLessonRecord,
     type CourseLoopWords,
     type CoursePage,
+    type CoursePredictionsRecord,
     type LabCaseResult,
 } from "@/modules/course-lesson"
 import type { CourseRead } from "@/hooks/swr"
 import { staticsBase } from "@/modules/config"
 import type { CourseHintFailure, CourseHints } from "./useCourseHints"
+import type { CoursePredict } from "./useCoursePredictions"
 import type { CoursePageLabels } from "./useCoursePageLabels"
 import type { CourseNoticeWords, CourseShellLabels } from "./useCourseShellLabels"
 
@@ -144,6 +147,8 @@ export type CourseLessonActions = {
     readonly openHint: (caseId: string, level: number) => void
     /** Records that the learner opened a case's solution, the first time its "Kẹt quá? Xem lời giải" expands. */
     readonly openSolution: (caseId: string) => void
+    /** Stores the learner's answer to a case's prediction question (an option id), or the skip (null). */
+    readonly predict: (caseId: string, optionId: string | null) => void
     readonly dismissHint: () => void
     readonly openPlans: () => void
 }
@@ -272,6 +277,9 @@ export type CourseViewParams = {
     /** True when the newest submission of the learner's code passed the hidden grader. */
     readonly isPassed: boolean
     readonly hints: CourseHints
+    readonly predict: CoursePredict
+    /** The prediction questions of the cases; empty while their own read has not answered. */
+    readonly predictions: CoursePredictionsRecord
     readonly spentMs: number
     readonly shell: CourseShellLabels
     readonly loopWords: CourseLoopWords
@@ -298,6 +306,7 @@ export const viewOf = (params: CourseViewParams): CourseLessonView => {
             happy: lesson.happy.length,
             unhappy: lesson.unhappy.length,
             green: cases.filter(isGreenNow).length,
+            assisted: assistedCountOf(cases),
             total: cases.length,
         }),
         next: next === undefined ? undefined : { label: next, page: pageAfter(route.page) ?? route.page },
@@ -314,6 +323,8 @@ export const viewOf = (params: CourseViewParams): CourseLessonView => {
             words: params.loopWords,
             opened: params.hints.opened,
             opening: params.hints.opening,
+            predictions: params.predictions,
+            predicting: params.predict.predicting,
         }),
         loopKind: kind,
         pattern: patternViewOf(lesson, cases, pages.pattern.words, locale),

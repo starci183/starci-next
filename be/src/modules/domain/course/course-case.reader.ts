@@ -15,6 +15,9 @@ export const caseMarksOf = async (
         hintsOpened: row.hints_opened,
         everGreen: row.ever_green,
         solutionOpened: row.solution_opened === true,
+        predictedOption: row.predicted_option ?? null,
+        hintOpenedAt: row.hint_opened_at ? row.hint_opened_at.toISOString() : null,
+        assisted: row.assisted === true,
     }))
 }
 
@@ -29,6 +32,7 @@ export const latestRunsOf = async (
         caseId: row.case_id,
         status: row.status,
         ranAt: row.ran_at.toISOString(),
+        storedAt: row.created_at.toISOString(),
         durationMs: row.duration_ms,
         learnerCommit: row.learner_commit,
         failed:

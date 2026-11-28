@@ -26,6 +26,12 @@ export interface CourseCaseMarkRow {
     ever_green: boolean
     /** Whether the learner opened the case's solution. */
     solution_opened: boolean
+    /** The option chosen before the first run, "" for a skip, null before. */
+    predicted_option: string | null
+    /** When the newest hint level was opened, or null. */
+    hint_opened_at: Date | null
+    /** Whether the case first turned green after the solution was opened. */
+    assisted: boolean
 }
 
 /** The newest run of one case. */
@@ -40,6 +46,8 @@ export interface CourseCaseRunRow {
     duration_ms: number
     /** The learner's commit, or null. */
     learner_commit: string | null
+    /** When the relay stored the run (the server's clock, the one hints are timed by). */
+    created_at: Date
     /** Why it failed, or null. */
     failed: { invariant: string | null; message: string; expected?: string; actual?: string } | null
 }

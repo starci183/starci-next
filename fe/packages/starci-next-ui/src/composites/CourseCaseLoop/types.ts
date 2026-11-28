@@ -34,6 +34,8 @@ export type CourseHintLevelView = {
     readonly isNext: boolean
     /** True while the level is being opened. */
     readonly isOpening: boolean
+    /** The line that stands in place of the button while the level waits for a run after the level below ("Chạy lại sau khi sửa…"); empty otherwise. */
+    readonly lockedNote: string
 }
 
 /** The reset to the reference step: its command and the line that says where the learner's file is kept. */
@@ -73,6 +75,22 @@ export type CourseCaseBeforeAfterView = {
     readonly idea: string
 }
 
+/**
+ * The question a case asks before its first run (owner 2026-11-28, PRIMM): `ask` shows it with its options before the learner chose,
+ * `chosen` the one line of what they chose until the run, `told` the guess against the real outcome with one sentence on why.
+ */
+export type CoursePredictView = {
+    readonly mode: "ask" | "chosen" | "told"
+    readonly question: string
+    readonly options: ReadonlyArray<{ readonly id: string; readonly label: string }>
+    /** True while a choice is being stored. */
+    readonly isPending: boolean
+    /** The line of `chosen` ("Em đoán: …") and `told` ("Em đoán … · Thực tế …"); empty while asking. */
+    readonly summary: string
+    /** One sentence on why the code gave the real outcome, inline marks; empty until told. */
+    readonly why: string
+}
+
 export type CourseCaseDetailView = {
     readonly id: string
     readonly status: CourseCaseStatus
@@ -102,6 +120,8 @@ export type CourseCaseDetailView = {
     readonly reset: CourseResetView | undefined
     /** The case before and after its fix; undefined for a case without one (every happy case), and nothing extra is drawn then. */
     readonly beforeAfter: CourseCaseBeforeAfterView | undefined
+    /** The question asked before the case's first run; undefined for a case that asks none, or once it is skipped. */
+    readonly predict: CoursePredictView | undefined
 }
 
 /** What a loop page draws: the cases in order and the one selected. */
@@ -141,6 +161,8 @@ export type CourseCaseLoopLabels = {
     readonly noChaos: string
     readonly hintsTitle: string
     readonly openHint: (level: number) => string
+    /** The quiet command that skips the prediction question. */
+    readonly predictSkip: string
     readonly copy: CourseCopyLabels
     /** The words of a case's before-and-after parts. */
     readonly beforeAfter: CourseBeforeAfterLabels

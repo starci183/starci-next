@@ -1,5 +1,21 @@
-export { casesOf, greenCountOf, hintsOpenedOf, isEverGreen, isGreenNow, loopOf, selectedCaseOf } from "./lesson"
-export type { CourseCase, CourseCasesRecord, CourseLessonRecord, CourseLoopKind } from "./lesson"
+export {
+    assistedCountOf,
+    casesOf,
+    greenCountOf,
+    hintsOpenedOf,
+    isAssisted,
+    isEverGreen,
+    isGreenNow,
+    loopOf,
+    selectedCaseOf,
+} from "./lesson"
+export type {
+    CourseCase,
+    CourseCasesRecord,
+    CourseLessonRecord,
+    CourseLoopKind,
+    CoursePredictionsRecord,
+} from "./lesson"
 export { AUDIT_PAGE, COURSE_PAGES, coursePagesOf, pageAfter, pageOf } from "./pages"
 export type { CoursePage } from "./pages"
 export { keepSpentMs, spentMsOf } from "./spent"

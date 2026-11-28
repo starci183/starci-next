@@ -508,6 +508,10 @@ export interface CourseCaseStateView {
     readonly hintsOpened: number
     /** Whether the learner opened the case's solution ("Kẹt quá? Xem lời giải"): with green once, what reveals its fix. */
     readonly solutionOpened: boolean
+    /** Whether the case first turned green after its solution was opened: passed with help, shown "Đạt · có trợ giúp", never mastered. */
+    readonly assisted: boolean
+    /** Whether the next hint level waits for a run: a level is open and no run was stored after it, so the learner must fix and run again. */
+    readonly hintLocked: boolean
     /** Whether the diff against the reference is available: only once the case was green, for a case with a reference rung. */
     readonly diffAvailable: boolean
     /** Whether the learner may reset to the reference step: any case that has one (a happy case the starter breaks included). */
@@ -522,6 +526,48 @@ export interface CourseCasesView {
     readonly currentCaseId: string | null
     /** Happy cases in order, then unhappy cases in order. */
     readonly cases: ReadonlyArray<CourseCaseStateView>
+}
+
+/** One option of a case's prediction question. */
+export interface CoursePredictOptionView {
+    /** The option id, a slug. */
+    readonly id: string
+    /** The option in the asked locale. */
+    readonly text: string
+}
+
+/** The prediction of one case for one learner: what it asks, what the learner chose and, once the case ran, the real outcome. */
+export interface CoursePredictionView {
+    /** The case id. */
+    readonly caseId: string
+    /** The question in the asked locale. */
+    readonly question: string
+    /** The options in the order the record gives them. */
+    readonly options: ReadonlyArray<CoursePredictOptionView>
+    /** The option the learner chose, or null before they chose or when they skipped. */
+    readonly chosen: string | null
+    /** Whether the learner skipped the question. */
+    readonly skipped: boolean
+    /** Whether the case ran (and is open): the outcome below is told from then on, never before. */
+    readonly revealed: boolean
+    /** The real outcome's option id; null until the case ran. */
+    readonly answer: string | null
+    /** One sentence on why the code gave that outcome; null until the case ran. */
+    readonly why: string | null
+}
+
+/** What the prediction door answers: the predictions of the cases that ask one, in the lab's order. */
+export interface CoursePredictionsView {
+    /** One entry per case that asks a prediction. */
+    readonly predictions: ReadonlyArray<CoursePredictionView>
+}
+
+/** The prediction a learner just stored: the case and the option kept ("" for a skip is never shown: null then). */
+export interface CoursePredicted {
+    /** The case id. */
+    readonly caseId: string
+    /** The option the learner chose, or null when they skipped. */
+    readonly chosen: string | null
 }
 
 /** The solution a learner opened: the case, and whether its fix is now revealed (always true once the press is stored). */

@@ -3,6 +3,7 @@
 import { useCallback, useMemo } from "react"
 import { useSession } from "@/hooks/auth"
 import {
+    useQueryCourseCasePredictionsSwr,
     useQueryCourseCasesSwr,
     useQueryCourseLabSwr,
     useQueryCourseLessonAuditSwr,
@@ -12,7 +13,7 @@ import {
     type CourseLessonBeforeAfterRead,
     type CourseRead,
 } from "@/hooks/swr"
-import type { CourseCasesRecord, CourseLessonRecord } from "@/modules/course-lesson"
+import type { CourseCasesRecord, CourseLessonRecord, CoursePredictionsRecord } from "@/modules/course-lesson"
 
 /** What the lesson page reads: the record, where the learner stands in each case and how far the lab on their machine is. */
 export type CourseLessonReads = {
@@ -20,6 +21,8 @@ export type CourseLessonReads = {
     /** The course of the catalog the lesson belongs to; undefined while it is read or when the catalog does not answer. */
     readonly course: CourseRead | undefined
     readonly marks: CourseCasesRecord | undefined
+    /** The prediction questions of the cases; undefined until their own read answers (or when it fails: the lesson never waits on it). */
+    readonly predictions: CoursePredictionsRecord | undefined
     /** The phase of the lab on the learner's machine; undefined until it is read (or when the plan lacks the lab). */
     readonly labPhase: string | undefined
     /** True when the newest submission of the learner's code passed the hidden grader. */
@@ -29,6 +32,8 @@ export type CourseLessonReads = {
     readonly isValidating: boolean
     /** Reads the record and the cases again. */
     readonly refresh: () => void
+    /** Reads the prediction questions again, once an answer was stored. */
+    readonly refreshPredictions: () => void
 }
 
 /** The lesson with each unhappy case's before-and-after block merged in by case id, once its own read answered. */
@@ -77,17 +82,31 @@ export const useCourseLessonReads = (
         isSignedIn && isOnLoop && casesRead.data !== undefined,
     )
     const lesson = useMemo(() => withBeforeAfter(record, beforeAfterRead.data), [record, beforeAfterRead.data])
+    // The predictions have their own query too: the question and options at once, the real outcome once a case ran, so the read starts
+    // again when a case gets a new run (its time is part of the key) and never on every poll of the cases.
+    const ranKey = (casesRead.data?.cases ?? []).map((each) => `${each.caseId}:${each.lastRun?.ranAt ?? ""}`).join(",")
+    const predictionsRead = useQueryCourseCasePredictionsSwr(
+        lessonId,
+        locale,
+        ranKey,
+        isSignedIn && isOnLoop && casesRead.data !== undefined,
+    )
     const labRead = useQueryCourseLabSwr(lesson?.lab ?? "", lessonId, isSignedIn && lesson !== undefined, false)
     const { mutate: refreshLesson } = lessonRead
     const { mutate: refreshCases } = casesRead
+    const { mutate: refreshPredictionsRead } = predictionsRead
     const refresh = useCallback((): void => {
         void refreshLesson()
         void refreshCases()
     }, [refreshLesson, refreshCases])
+    const refreshPredictions = useCallback((): void => {
+        void refreshPredictionsRead()
+    }, [refreshPredictionsRead])
     return {
         lesson,
         course,
         marks: casesRead.data,
+        predictions: predictionsRead.data,
         labPhase: labRead.data?.phase,
         isPassed: labRead.data?.latestSubmission?.passed === true,
         error: lessonRead.error ?? casesRead.error,
@@ -95,5 +114,6 @@ export const useCourseLessonReads = (
             lessonRead.isLoading || (lesson !== undefined && casesRead.data === undefined && casesRead.isLoading),
         isValidating: lessonRead.isValidating || casesRead.isValidating,
         refresh,
+        refreshPredictions,
     }
 }

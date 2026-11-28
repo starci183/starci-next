@@ -16,11 +16,21 @@ export type CourseLoopWords = {
     /** The one-line warning that says where the learner's file is kept before the reset. */
     readonly resetWarning: (caseId: string) => string
     readonly hintTitle: (level: number) => string
+    /** The status of a green case that passed with its solution open ("Đạt · có trợ giúp"). */
+    readonly assistedLabel: string
+    /** The line in place of the next hint's button while it waits for a run after the level below. */
+    readonly hintLocked: string
+    /** The lines of a case's prediction: what the learner chose, and the guess against the real outcome. */
+    readonly predict: {
+        readonly guessed: (guess: string) => string
+        readonly told: (guess: string, actual: string) => string
+        readonly toldOnly: (actual: string) => string
+    }
     /** What a loop is, one line above its cases. */
     readonly happyIntro: string
     readonly unhappyIntro: string
     /** The line under a loop's cases: how many pass and the page that opens once all do. */
-    readonly progress: (kind: CourseLoopKind, green: number, total: number) => string
+    readonly progress: (kind: CourseLoopKind, green: number, total: number, assisted: number) => string
     /** Who narrates and who asks (lessons.md §9). */
     readonly narration: CourseNarrationWords
 }
@@ -39,7 +49,7 @@ export type CourseIntroWords = {
     readonly explainerAlt: (title: string) => string
     /** The lab card beside the intro: its title, the passed figure, the shape line, the cases not listed, the command and what it leads to. */
     readonly labTitle: string
-    readonly labFigure: (green: number, total: number) => string
+    readonly labFigure: (green: number, total: number, assisted: number) => string
     readonly labMeta: (counts: { readonly services: number; readonly happy: number; readonly unhappy: number }) => string
     readonly labMore: (count: number) => string
     readonly labStart: string

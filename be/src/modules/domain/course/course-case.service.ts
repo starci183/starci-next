@@ -10,7 +10,9 @@ import {
     caseRunsOfUpload,
     casesViewOf,
     hintDecisionOf,
+    hintLockedOf,
     hintTextOf,
+    predictionsViewOf,
     unlockedIdsOf,
     type CaseMark,
     type CaseRef,
@@ -21,6 +23,8 @@ import type {
     CourseCasesView,
     CourseHintOpened,
     CourseLocale,
+    CoursePredicted,
+    CoursePredictionsView,
     CourseSolutionOpened,
     CourseUploadReceipt,
 } from "./course-lab.contracts"
@@ -30,6 +34,7 @@ import {
     LOCK_COURSE_LAB,
     MARK_CASE_GREEN,
     MARK_CASE_HINT,
+    MARK_CASE_PREDICTION,
     MARK_CASE_RESET,
     MARK_CASE_SOLUTION,
 } from "./persistence/course.sql"
@@ -102,7 +107,47 @@ export class CourseCaseService {
         return casesViewOf(caseOrderOf(lab.record), marks, runs)
     }
 
-    /** Opens hint `level` of a case: only on an open case and only after the level below; an open level answers again unchanged. */
+    /** The prediction of every case that asks one: the question and options now, the real outcome once the case ran. */
+    async predictions(learnerId: string, lessonId: string, locale: CourseLocale): Promise<CoursePredictionsView> {
+        const lab = await this.labs.readable(learnerId, lessonId)
+        const [marks, runs] = await Promise.all([
+            caseMarksOf(this.entityManager, learnerId, lessonId),
+            latestRunsOf(this.entityManager, learnerId, lessonId),
+        ])
+        return predictionsViewOf(caseOrderOf(lab.record), marks, runs, locale)
+    }
+
+    /**
+     * Stores what the learner predicted before the first run of an open case: one of the case's option ids, or null to skip the question.
+     * The first answer stays (a second call answers it again, unchanged), and a case that already ran refuses: the prediction is made
+     * before the result is seen. Never blocks a run: the run command does not read it.
+     */
+    async predict(
+        learnerId: string,
+        lessonId: string,
+        caseId: string,
+        optionId: string | null,
+    ): Promise<CoursePredicted> {
+        const lab = await this.labs.readable(learnerId, lessonId)
+        const order = caseOrderOf(lab.record)
+        const ref = refOf(order, caseId)
+        const { predict } = ref
+        if (predict === undefined || (optionId !== null && !predict.options.some((each) => each.id === optionId)))
+            throw new CourseError({ code: CourseErrorCode.PredictNotFound })
+        return this.entityManager.transaction(async (manager) => {
+            await manager.query(LOCK_COURSE_LAB, [learnerId, lessonId])
+            const marks = await caseMarksOf(manager, learnerId, lessonId)
+            if (!unlockedIdsOf(order, marks).has(ref.caseId)) throw new CourseError({ code: CourseErrorCode.CaseLocked })
+            const kept = marks.find((mark) => mark.caseId === ref.caseId)?.predictedOption ?? null
+            if (kept !== null) return { caseId, chosen: kept === "" ? null : kept }
+            const runs = await latestRunsOf(manager, learnerId, lessonId)
+            if (runs.some((run) => run.caseId === ref.caseId)) throw new CourseError({ code: CourseErrorCode.PredictClosed })
+            await manager.query(MARK_CASE_PREDICTION, [learnerId, lessonId, ref.caseId, optionId ?? "", this.clock.now()])
+            return { caseId, chosen: optionId }
+        })
+    }
+
+    /** Opens hint `level` of a case: only on an open case, after the level below and after a run made since it; an open level answers again unchanged. */
     async openHint(
         learnerId: string,
         lessonId: string,
@@ -177,7 +222,15 @@ export class CourseCaseService {
                     )
                 if (run.status !== "green" || !unlockedIdsOf(order, marks).has(run.caseId)) continue
                 await manager.query(MARK_CASE_GREEN, [learnerId, event.lessonId, run.caseId, now])
-                marks.push({ caseId: run.caseId, hintsOpened: 0, everGreen: true, solutionOpened: false })
+                marks.push({
+                    caseId: run.caseId,
+                    hintsOpened: 0,
+                    everGreen: true,
+                    solutionOpened: false,
+                    predictedOption: null,
+                    hintOpenedAt: null,
+                    assisted: false,
+                })
             }
             return { recorded: true }
         })
@@ -189,16 +242,22 @@ export class CourseCaseService {
         const ref = refOf(caseOrderOf(lab.record), event.caseId)
         return this.entityManager.transaction(async (manager) => {
             await manager.query(LOCK_COURSE_LAB, [learnerId, event.lessonId])
-            const opened = await this.openLevel(
-                manager,
-                learnerId,
-                event.lessonId,
-                lab,
-                ref,
-                event.level,
-                CourseErrorCode.PayloadInvalid,
-            )
-            return { recorded: opened }
+            try {
+                const opened = await this.openLevel(
+                    manager,
+                    learnerId,
+                    event.lessonId,
+                    lab,
+                    ref,
+                    event.level,
+                    CourseErrorCode.PayloadInvalid,
+                )
+                return { recorded: opened }
+            } catch (error: unknown) {
+                // A level the learner has not earned by running again is not stored; the device's upload is answered, never retried for ever.
+                if (error instanceof CourseError && error.code === CourseErrorCode.HintNeedsRun) return { recorded: false }
+                throw error
+            }
         })
     }
 
@@ -248,6 +307,13 @@ export class CourseCaseService {
         if (decision === "missing") throw new CourseError({ code: missing })
         if (decision === "out-of-order") throw new CourseError({ code: CourseErrorCode.HintOutOfOrder })
         if (decision === "already-open") return false
+        if (level > 1) {
+            // Level N+1 opens only after a run stored since level N opened (owner 2026-11-28): a hint follows an attempt.
+            const runs = await latestRunsOf(manager, learnerId, lessonId)
+            const mark = marks.find((each) => each.caseId === ref.caseId)
+            if (hintLockedOf(mark, runs.find((run) => run.caseId === ref.caseId), ref.hints.length))
+                throw new CourseError({ code: CourseErrorCode.HintNeedsRun })
+        }
         await manager.query(MARK_CASE_HINT, [learnerId, lessonId, ref.caseId, level, this.clock.now()])
         return true
     }

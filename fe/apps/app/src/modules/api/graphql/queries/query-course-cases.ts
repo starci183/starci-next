@@ -14,6 +14,8 @@ const query1: TypedDocumentNode<CourseCasesQuery, CourseCasesQueryVariables> = g
                 everGreen
                 hintsOpened
                 solutionOpened
+                assisted
+                hintLocked
                 diffAvailable
                 resetAvailable
                 lastRun {

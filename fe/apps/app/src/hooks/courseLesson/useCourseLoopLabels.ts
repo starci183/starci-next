@@ -9,7 +9,7 @@ import { useCourseNarrationWords } from "./useCourseNarrationWords"
 export type CourseLoopLabels = {
     readonly words: CourseLoopWords
     /** The labels of one loop, with how many of its cases are green. */
-    readonly labelsOf: (kind: CourseLoopKind, green: number, total: number) => CourseCaseLoopLabels
+    readonly labelsOf: (kind: CourseLoopKind, green: number, total: number, assisted: number) => CourseCaseLoopLabels
 }
 
 /** Resolves every word of the happy and unhappy loops once. */
@@ -37,15 +37,27 @@ export const useCourseLoopLabels = (): CourseLoopLabels => {
         resetNote: t("loop.resetNote"),
         resetWarning: (caseId) => t("loop.resetWarning", { caseId }),
         hintTitle: (level) => t("loop.hintTitle", { level }),
+        assistedLabel: t("status.assisted"),
+        hintLocked: t("loop.hintLocked"),
+        predict: {
+            guessed: (guess) => t("loop.predict.guessed", { guess }),
+            told: (guess, actual) => t("loop.predict.told", { guess, actual }),
+            toldOnly: (actual) => t("loop.predict.toldOnly", { actual }),
+        },
         happyIntro: t("loop.happyIntro"),
         unhappyIntro: t("loop.unhappyIntro"),
-        progress: (kind, green, total) =>
-            kind === "happy" ? t("loop.happyProgress", { green, total }) : t("loop.unhappyProgress", { green, total }),
+        progress: (kind, green, total, assisted) =>
+            kind === "happy"
+                ? t("loop.happyProgress", { green, total, assisted })
+                : t("loop.unhappyProgress", { green, total, assisted }),
         narration,
     }
-    const labelsOf = (kind: CourseLoopKind, green: number, total: number): CourseCaseLoopLabels => ({
-        listTitle: kind === "happy" ? t("loop.happyTitle", { green, total }) : t("loop.unhappyTitle", { green, total }),
-        countLine: t("loop.countLine", { green, total }),
+    const labelsOf = (kind: CourseLoopKind, green: number, total: number, assisted: number): CourseCaseLoopLabels => ({
+        listTitle:
+            kind === "happy"
+                ? t("loop.happyTitle", { green, total, assisted })
+                : t("loop.unhappyTitle", { green, total, assisted }),
+        countLine: t("loop.countLine", { green, total, assisted }),
         empty: t("loop.empty"),
         situationTitle: t("loop.situationTitle"),
         checkTitle: t("loop.checkTitle"),
@@ -56,6 +68,7 @@ export const useCourseLoopLabels = (): CourseLoopLabels => {
         noChaos: t("loop.noChaos"),
         hintsTitle: t("loop.hintsTitle"),
         openHint: (level) => t("loop.openHint", { level }),
+        predictSkip: t("loop.predict.skip"),
         copy: { copy: t("copy.copy"), copied: t("copy.copied"), copyFailed: t("copy.failed") },
         beforeAfter: {
             storyTitle: t("loop.beforeAfter.storyTitle"),
