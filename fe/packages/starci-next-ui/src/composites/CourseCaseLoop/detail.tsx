@@ -1,5 +1,5 @@
 import { Button, Cluster, Code, CopyField, Disclosure, Grid, IconTile, RadioGroup, Stack, Text, TextAction } from "@starci/grammar/common"
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { ITEM_TILE } from "../../leaves/Icon"
 import { InterviewerQuote, NarrationText, narrationTermsOf, type NarrationTerm } from "../Narration"
 import type {
@@ -231,33 +231,38 @@ const PredictBlock = (props: PredictBlockProps) => {
  * 20 step tile (its order; the danger tone on the line where the condition broke), then the service as code and what happened; the small
  * line under it carries the time, the kind, the money and the status. Collapsible, open by default: it is what the red run teaches.
  */
-const RunTimeline = (props: { readonly view: CourseRunTimelineView }) => (
-    <Disclosure
-        kind="quiet"
-        headingLevel={4}
-        defaultExpanded
-        title={props.view.title}
-        body={
-            <Stack gap="inline">
-                {props.view.events.map((event, index) => (
-                    <Cluster key={event.id} gap="inline" align="start" wrap={false}>
-                        <IconTile step={index + 1} tone={event.isFailed ? "danger" : "neutral"} {...ITEM_TILE} />
-                        <Stack gap="identity">
-                            <Text as="p" isStrong={event.isFailed}>
-                                {event.service === "" ? null : <Code>{event.service}</Code>}
-                                {event.service === "" ? "" : " "}
-                                {event.text}
-                            </Text>
-                            <Text as="p" role="caption" tone="muted">
-                                {event.meta}
-                            </Text>
-                        </Stack>
-                    </Cluster>
-                ))}
-            </Stack>
-        }
-    />
-)
+const RunTimeline = (props: { readonly view: CourseRunTimelineView }) => {
+    // Controlled and open at first: the story is what a red run teaches, and the learner may fold it.
+    const [isExpanded, setExpanded] = useState(true)
+    return (
+        <Disclosure
+            kind="quiet"
+            headingLevel={4}
+            isExpanded={isExpanded}
+            onExpandedChange={setExpanded}
+            title={props.view.title}
+            body={
+                <Stack gap="inline">
+                    {props.view.events.map((event, index) => (
+                        <Cluster key={event.id} gap="inline" align="start" wrap={false}>
+                            <IconTile step={index + 1} tone={event.isFailed ? "danger" : "neutral"} {...ITEM_TILE} />
+                            <Stack gap="identity">
+                                <Text as="p" isStrong={event.isFailed}>
+                                    {event.service === "" ? null : <Code>{event.service}</Code>}
+                                    {event.service === "" ? "" : " "}
+                                    {event.text}
+                                </Text>
+                                <Text as="p" role="caption" tone="muted">
+                                    {event.meta}
+                                </Text>
+                            </Stack>
+                        </Cluster>
+                    ))}
+                </Stack>
+            }
+        />
+    )
+}
 
 /** What the hint ladder needs. */
 type HintLadderProps = {
