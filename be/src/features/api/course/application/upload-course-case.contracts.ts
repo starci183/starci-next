@@ -4,7 +4,7 @@ import type { CaseEventMutation } from "@modules/platform/relay-protocol"
 export interface UploadCourseCaseRequest {
     /** The learner the device belongs to. */
     readonly learnerId: string
-    /** The upload mutation that carried the input (`relayLabCaseResult`, `relayLabCaseHint` or `relayLabCaseReset`). */
+    /** The upload mutation that carried the input (`relayLabCaseResult`, `relayLabCaseHint`, `relayLabCaseReset` or `relayLabCaseTrace`). */
     readonly mutation: CaseEventMutation
     /** The mutation's input: the queue envelope (`eventId`, `taskId`) and the event's fields. */
     readonly input: Readonly<Record<string, unknown>>

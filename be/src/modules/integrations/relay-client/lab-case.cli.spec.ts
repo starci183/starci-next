@@ -180,6 +180,47 @@ describe("the case commands of a lab@2 lab", () => {
         expect(lab.envs[0]).toMatchObject({ COMPOSE_PROJECT_NAME: "starci-shop-giay-saga-compensation" })
     })
 
+    it("uploads the timeline the lab wrote for a red run right behind its result, and nothing extra for a green one", async () => {
+        const lab = labOf()
+        const written = lab.io.runCommand
+        const timeline = {
+            caseId: "out-of-stock",
+            events: [
+                { at_ms: 0, service: "frontend", kind: "request", text: "POST /checkout → orders", amount: 1_200_000 },
+                { at_ms: 126, service: "check", kind: "db", text: "wallet còn 3.800.000đ, cần 5.000.000đ", failed: true },
+            ],
+        }
+        const io: CliIo = {
+            ...lab.io,
+            runCommand: async (command, cwd, timeout, env, quiet) => {
+                if (!command.startsWith("git ")) write(cwd, "reports/case-events.json", JSON.stringify(timeline))
+                return written(command, cwd, timeout, env, quiet)
+            },
+        }
+        lab.green.add("checkout-in-stock").add("checkout-slow-net")
+
+        await caseRunCommand(io, lab.root, "out-of-stock")
+
+        const sent = lab.world.sent.map((each) => (each.query.includes("relayLabCaseTrace(") ? "trace" : each.query.includes("relayLabCaseResult(") ? "result" : "other"))
+        expect(sent.filter((kind) => kind !== "other")).toEqual(["result", "trace"])
+        const upload = lab.world.sent.find((each) => each.query.includes("relayLabCaseTrace("))
+        expect(upload?.variables.input).toMatchObject({
+            taskId: "course:shop-giay/saga-compensation",
+            caseId: "out-of-stock",
+            events: [
+                { atMs: 0, service: "frontend", kind: "request", amount: 1_200_000 },
+                { atMs: 126, service: "check", kind: "db", failed: true },
+            ],
+        })
+        expect(readQueue(lab.io.env)).toEqual([])
+
+        // The same file left behind by that run is never a green run's story.
+        lab.green.add("out-of-stock")
+        lab.world.sent.length = 0
+        await caseRunCommand(io, lab.root, "out-of-stock")
+        expect(lab.world.sent.some((each) => each.query.includes("relayLabCaseTrace("))).toBe(false)
+    })
+
     it("shows a case's reference diff, fetched from StarCi, only once StarCi recorded the case green", async () => {
         const lab = labOf()
 

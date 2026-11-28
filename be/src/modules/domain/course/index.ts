@@ -29,6 +29,8 @@ export type {
     CourseCaseSpecView,
     CourseCaseStateView,
     CourseCaseStatus,
+    CourseCaseTraceEventView,
+    CourseCaseTraceView,
     CourseChaosView,
     CourseDepView,
     CourseFailure,

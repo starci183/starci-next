@@ -7,7 +7,7 @@ import { CourseError, CourseErrorCode } from "./errors/course.error"
 import { CourseCaseService } from "./course-case.service"
 import { CourseLabService } from "./course-lab.service"
 import { caseRunEventIdOf } from "./course-case.policy"
-import type { CaseHintEvent, CaseResetEvent, CaseResultEvent } from "@modules/platform/relay-protocol"
+import type { CaseHintEvent, CaseResetEvent, CaseResultEvent, CaseTraceEvent } from "@modules/platform/relay-protocol"
 import { labRecordFixture } from "./course-lab.testing"
 import { courseLabCheckOf } from "./course-lab-record.policy"
 import {
@@ -19,7 +19,9 @@ import {
     MARK_CASE_RESET,
     MARK_CASE_SOLUTION,
     SELECT_CASE_MARKS,
+    SELECT_CASE_TRACE,
     SELECT_LATEST_CASE_RUNS,
+    UPSERT_CASE_TRACE,
 } from "./persistence/course.sql"
 
 const NOW = "2026-11-25T02:00:00.000Z"
@@ -594,5 +596,67 @@ describe("CourseCaseService predictions", () => {
         const view = await service.predictions(LEARNER, LESSON, "vi")
 
         expect(view.predictions[0]).toMatchObject({ chosen: "a", revealed: true, answer: "b", why: "Code chưa gọi confirm." })
+    })
+})
+
+const traceOf = (over: Partial<CaseTraceEvent> = {}): CaseTraceEvent => ({
+    type: "case.trace",
+    lessonId: LESSON,
+    caseId: "h1",
+    ranAt: NOW,
+    events: [
+        { atMs: 0, service: "frontend", kind: "request", text: "POST /checkout → orders", amount: 1_200_000 },
+        { atMs: 126, service: "check", kind: "db", text: "wallet còn 3.800.000đ, cần 5.000.000đ", failed: true },
+    ],
+    ...over,
+})
+
+describe("CourseCaseService timelines", () => {
+    it("keeps the timeline of a red run as the case's one row, and says it recorded", async () => {
+        const { service } = await world([[UPSERT_CASE_TRACE, [{ case_id: "h1" }]]])
+
+        const receipt = await service.recordCaseTrace(LEARNER, traceOf())
+
+        expect(receipt).toEqual({ recorded: true })
+    })
+
+    it("says nothing was recorded when a newer run already holds the row", async () => {
+        const { service } = await world([[UPSERT_CASE_TRACE, []]])
+
+        expect(await service.recordCaseTrace(LEARNER, traceOf())).toEqual({ recorded: false })
+    })
+
+    it("refuses a timeline of a case the lab does not have", async () => {
+        const { service } = await world()
+
+        await expect(service.recordCaseTrace(LEARNER, traceOf({ caseId: "no-such-case" }))).rejects.toEqual(
+            code(CourseErrorCode.CaseNotFound),
+        )
+    })
+
+    it("reads the stored timeline with nulls for what a line does not carry, and null when none was uploaded", async () => {
+        const stored = {
+            case_id: "h1",
+            ran_at: new Date(NOW),
+            events: [
+                { atMs: 0, service: "frontend", kind: "request", text: "POST /checkout → orders", amount: 1_200_000 },
+                { atMs: 126, service: "check", kind: "db", text: "wallet sai", failed: true },
+            ],
+        }
+        const { service, labs } = await world([[SELECT_CASE_TRACE, [stored]]])
+
+        const view = await service.caseTrace(LEARNER, LESSON, "h1")
+
+        expect(labs.readable).toHaveBeenCalledWith(LEARNER, LESSON)
+        expect(view).toEqual({
+            caseId: "h1",
+            ranAt: NOW,
+            events: [
+                { atMs: 0, service: "frontend", kind: "request", text: "POST /checkout → orders", amount: 1_200_000, status: null, failed: false },
+                { atMs: 126, service: "check", kind: "db", text: "wallet sai", amount: null, status: null, failed: true },
+            ],
+        })
+        const empty = await world([[SELECT_CASE_TRACE, []]])
+        expect(await empty.service.caseTrace(LEARNER, LESSON, "h1")).toBeNull()
     })
 })

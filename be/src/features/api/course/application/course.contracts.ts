@@ -14,6 +14,12 @@ export interface GetCourseCasesRequest {
     readonly lessonId: string
 }
 
+/** The case whose last red run's timeline the learner reads. */
+export interface GetCourseCaseTraceRequest extends GetCourseCasesRequest {
+    /** The case id, a lowercase slug. */
+    readonly caseId: string
+}
+
 /** The hint level the learner opens on one case. */
 export interface OpenCourseHintRequest extends GetCourseLessonRequest {
     /** The case id, a lowercase slug. */

@@ -34,6 +34,16 @@ export interface CourseCaseMarkRow {
     assisted: boolean
 }
 
+/** The stored timeline of one case. */
+export interface CourseCaseTraceRow {
+    /** The case id. */
+    case_id: string
+    /** The `ranAt` of the run it belongs to. */
+    ran_at: Date
+    /** The events as stored (checked with the relay protocol's schema when written). */
+    events: Array<{ atMs: number; service: string; kind: string; text: string; amount?: number; status?: number; failed?: true }>
+}
+
 /** The newest run of one case. */
 export interface CourseCaseRunRow {
     /** The case id. */

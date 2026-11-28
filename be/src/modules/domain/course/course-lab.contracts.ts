@@ -570,6 +570,34 @@ export interface CoursePredicted {
     readonly chosen: string | null
 }
 
+/** One event of the timeline of a red run, as the learner reads it. */
+export interface CourseCaseTraceEventView {
+    /** Milliseconds after the first event of the scenario. */
+    readonly atMs: number
+    /** The service that logged it, or `frontend`, `lab` or `check`. */
+    readonly service: string
+    /** request, response, chaos or db. */
+    readonly kind: string
+    /** What happened, in the lab's words. */
+    readonly text: string
+    /** The money of the step in dong, or null. */
+    readonly amount: number | null
+    /** The HTTP status of the step (0: no response came back), or null. */
+    readonly status: number | null
+    /** Whether the case's condition broke on this line. */
+    readonly failed: boolean
+}
+
+/** The timeline of the newest red run of one case. */
+export interface CourseCaseTraceView {
+    /** The case id. */
+    readonly caseId: string
+    /** When the run ran on the machine, ISO 8601: the page draws it only while it is the case's newest run. */
+    readonly ranAt: string
+    /** The events in time order. */
+    readonly events: ReadonlyArray<CourseCaseTraceEventView>
+}
+
 /** The solution a learner opened: the case, and whether its fix is now revealed (always true once the press is stored). */
 export interface CourseSolutionOpened {
     /** The case id. */

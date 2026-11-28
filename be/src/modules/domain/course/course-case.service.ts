@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectPrimaryEntityManager } from "@modules/platform/database"
-import type { CaseHintEvent, CaseResetEvent, CaseResultEvent } from "@modules/platform/relay-protocol"
+import type { CaseHintEvent, CaseResetEvent, CaseResultEvent, CaseTraceEvent } from "@modules/platform/relay-protocol"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
 import {
     caseOrderOf,
@@ -21,6 +21,7 @@ import {
 import { caseMarksOf, latestRunsOf } from "./course-case.reader"
 import type {
     CourseCasesView,
+    CourseCaseTraceView,
     CourseHintOpened,
     CourseLocale,
     CoursePredicted,
@@ -37,7 +38,10 @@ import {
     MARK_CASE_PREDICTION,
     MARK_CASE_RESET,
     MARK_CASE_SOLUTION,
+    SELECT_CASE_TRACE,
+    UPSERT_CASE_TRACE,
 } from "./persistence/course.sql"
+import type { CourseCaseTraceRow } from "./persistence/course.rows"
 
 /** The case of a lab a request names, or CASE_NOT_FOUND. */
 const refOf = (order: ReadonlyArray<CaseRef>, caseId: string): CaseRef => {
@@ -105,6 +109,31 @@ export class CourseCaseService {
             latestRunsOf(this.entityManager, learnerId, lessonId),
         ])
         return casesViewOf(caseOrderOf(lab.record), marks, runs)
+    }
+
+    /**
+     * The timeline of the newest red run of one case, or null when the machine uploaded none. It is its own read (never part of the lesson
+     * door), and it only answers for a case of the lab the learner may read; the page shows it only while its `ranAt` is the case's newest run.
+     */
+    async caseTrace(learnerId: string, lessonId: string, caseId: string): Promise<CourseCaseTraceView | null> {
+        const lab = await this.labs.readable(learnerId, lessonId)
+        refOf(caseOrderOf(lab.record), caseId)
+        const rows: Array<CourseCaseTraceRow> = await this.entityManager.query(SELECT_CASE_TRACE, [learnerId, lessonId, caseId])
+        const row = rows[0]
+        if (row === undefined) return null
+        return {
+            caseId: row.case_id,
+            ranAt: row.ran_at.toISOString(),
+            events: row.events.map((event) => ({
+                atMs: event.atMs,
+                service: event.service,
+                kind: event.kind,
+                text: event.text,
+                amount: event.amount ?? null,
+                status: event.status ?? null,
+                failed: event.failed === true,
+            })),
+        }
     }
 
     /** The prediction of every case that asks one: the question and options now, the real outcome once the case ran. */
@@ -278,6 +307,24 @@ export class CourseCaseService {
             ])
         })
         return { recorded: true }
+    }
+
+    /**
+     * Records a `case.trace`: the timeline of a run that was not green, kept as the case's one row for the learner. The case must be one
+     * of the lab; a run older than the stored one changes nothing (a late or resent upload never covers a newer timeline).
+     */
+    async recordCaseTrace(learnerId: string, event: CaseTraceEvent): Promise<CourseUploadReceipt> {
+        const lab = await this.liveOf(event.lessonId)
+        refOf(caseOrderOf(lab.record), event.caseId)
+        const rows: Array<{ case_id: string }> = await this.entityManager.query(UPSERT_CASE_TRACE, [
+            learnerId,
+            event.lessonId,
+            event.caseId,
+            event.ranAt,
+            JSON.stringify(event.events),
+            this.clock.now(),
+        ])
+        return { recorded: rows.length > 0 }
     }
 
     /** The live lab an upload names; an upload for a lesson without a lab is refused as not found. */

@@ -11,6 +11,7 @@ export {
 } from "./lesson"
 export type {
     CourseCase,
+    CourseCaseTraceRecord,
     CourseCasesRecord,
     CourseLessonRecord,
     CourseLoopKind,

@@ -1,4 +1,5 @@
 import type {
+    CourseCaseTraceQuery,
     CourseCasePredictionsQuery,
     CourseCasesQuery,
     CourseLessonAuditQuery,
@@ -8,6 +9,9 @@ import type {
 
 /** The before-and-after block of one unhappy case, as its own query answers it; null when the record has none. */
 export type CourseBeforeAfterRecord = CourseLessonBeforeAfterQuery["courseLesson"]["unhappy"][number]["beforeAfter"]
+
+/** The timeline of a case's newest red run, as its own query answers it (non-null: the run on screen is matched by its `ranAt`). */
+export type CourseCaseTraceRecord = NonNullable<CourseCaseTraceQuery["courseCaseTrace"]>
 
 /** One case as the lesson query declares it. */
 type CourseCaseRead = CourseLessonQuery["courseLesson"]["happy"][number]

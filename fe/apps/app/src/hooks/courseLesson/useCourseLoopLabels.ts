@@ -37,6 +37,17 @@ export const useCourseLoopLabels = (): CourseLoopLabels => {
         resetNote: t("loop.resetNote"),
         resetWarning: (caseId) => t("loop.resetWarning", { caseId }),
         hintTitle: (level) => t("loop.hintTitle", { level }),
+        timeline: {
+            title: t("loop.timeline.title"),
+            kind: {
+                request: t("loop.timeline.kind.request"),
+                response: t("loop.timeline.kind.response"),
+                chaos: t("loop.timeline.kind.chaos"),
+                db: t("loop.timeline.kind.db"),
+            },
+            failed: t("loop.timeline.failed"),
+            noResponse: t("loop.timeline.noResponse"),
+        },
         assistedLabel: t("status.assisted"),
         hintLocked: t("loop.hintLocked"),
         predict: {

@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common"
+import { GetCourseCaseTraceHandler } from "./application/get-course-case-trace.handler"
 import { GetCourseCasesHandler } from "./application/get-course-cases.handler"
 import { GetCourseHandler } from "./application/get-course.handler"
 import { GetCoursesHandler } from "./application/get-courses.handler"
@@ -16,6 +17,7 @@ import { ConfigurableModuleClass } from "./course.module-definition"
     providers: [
         GetCourseLessonHandler,
         GetCoursesHandler,
+        GetCourseCaseTraceHandler,
         GetCourseHandler,
         GetCourseCasesHandler,
         GetCoursePredictionsHandler,

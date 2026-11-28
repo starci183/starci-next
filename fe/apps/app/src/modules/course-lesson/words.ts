@@ -16,6 +16,13 @@ export type CourseLoopWords = {
     /** The one-line warning that says where the learner's file is kept before the reset. */
     readonly resetWarning: (caseId: string) => string
     readonly hintTitle: (level: number) => string
+    /** The words of "Chuyện vừa xảy ra": its title, the kind of each event, the line where the condition broke and how a step with no response reads. */
+    readonly timeline: {
+        readonly title: string
+        readonly kind: Readonly<Record<"request" | "response" | "chaos" | "db", string>>
+        readonly failed: string
+        readonly noResponse: string
+    }
     /** The status of a green case that passed with its solution open ("Đạt · có trợ giúp"). */
     readonly assistedLabel: string
     /** The line in place of the next hint's button while it waits for a run after the level below. */
