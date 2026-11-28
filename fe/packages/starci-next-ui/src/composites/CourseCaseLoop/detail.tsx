@@ -1,3 +1,5 @@
+"use client"
+
 import { Button, Cluster, Code, CopyField, Disclosure, Grid, IconTile, RadioGroup, Stack, Text, TextAction } from "@starci/grammar/common"
 import { useState, type ReactNode } from "react"
 import { ITEM_TILE } from "../../leaves/Icon"
