@@ -139,12 +139,13 @@ const firstSentenceOf = (text: string): string => {
 
 /**
  * The fault a case runs under, for the paths table: the lesson's chaos switches of the case in words (the lab's own labels, joined by
- * ` · `), else the first sentence of the situation the audit read; a happy case usually has no switch, so it reads as its situation.
+ * ` · `); a happy case has no switch and reads "no fault"; an unhappy one without a switch reads the first sentence of the situation.
  */
-const faultOf = (lesson: CourseLessonRecord, item: CourseAuditCaseRecord, locale: string): string => {
+const faultOf = (lesson: CourseLessonRecord, item: CourseAuditCaseRecord, words: CourseAuditWords, locale: string): string => {
     const spec = [...lesson.happy, ...lesson.unhappy].find((each) => each.id === item.id)
     const chaos = (spec?.chaos ?? []).map((each) => chaosWordsOf(lesson, each.key, each.value, locale))
-    return chaos.length > 0 ? chaos.join(" · ") : firstSentenceOf(item.now.situation)
+    if (chaos.length > 0) return chaos.join(" · ")
+    return item.kind === "happy" ? words.pathNoFault : firstSentenceOf(item.now.situation)
 }
 
 /**
@@ -168,7 +169,7 @@ const pathsOf = (
                 title: `${item.id} · ${item.title}`,
                 kind,
                 kindLabel: words.pathKind[kind],
-                fault: faultOf(lesson, item, locale),
+                fault: faultOf(lesson, item, words, locale),
                 proves: item.thinking.learns,
                 shift: item.thinking.shift,
                 impact,
