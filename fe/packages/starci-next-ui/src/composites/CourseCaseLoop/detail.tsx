@@ -1,7 +1,7 @@
 "use client"
 
 import { Button, Cluster, Code, CopyField, Disclosure, Grid, IconTile, RadioGroup, Stack, Text, TextAction } from "@starci/grammar/common"
-import { useEffect, useState, type ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import { ITEM_TILE } from "../../leaves/Icon"
 import { InterviewerQuote, NarrationText, narrationTermsOf, type NarrationTerm } from "../Narration"
 import type {
@@ -234,18 +234,15 @@ const PredictBlock = (props: PredictBlockProps) => {
  * line under it carries the time, the kind, the money and the status. Collapsible, open by default: it is what the red run teaches.
  */
 const RunTimeline = (props: { readonly view: CourseRunTimelineView }) => {
-    // Open by itself right after it mounts (so the panel measures its body and animates open, which a panel mounted open inside the case's
-    // own animated panel does not): the story is what a red run teaches, and the learner may fold it.
-    const [isExpanded, setExpanded] = useState(false)
-    useEffect(() => setExpanded(true), [])
+    // Open at first: the story is what a red run teaches. The title folds it; its events are drawn only while it is open (a Disclosure
+    // mounted inside the case's own animated panel never measured its body, so the story stayed at zero height).
+    const [isOpen, setOpen] = useState(true)
     return (
-        <Disclosure
-            kind="quiet"
-            headingLevel={4}
-            isExpanded={isExpanded}
-            onExpandedChange={setExpanded}
-            title={props.view.title}
-            body={
+        <Stack gap="inline" align="start">
+            <TextAction appearance="muted" size="sm" onPress={() => setOpen((open) => !open)}>
+                {props.view.title}
+            </TextAction>
+            {isOpen ? (
                 <Stack gap="inline">
                     {props.view.events.map((event, index) => (
                         <Cluster key={event.id} gap="inline" align="start" wrap={false}>
@@ -263,8 +260,8 @@ const RunTimeline = (props: { readonly view: CourseRunTimelineView }) => {
                         </Cluster>
                     ))}
                 </Stack>
-            }
-        />
+            ) : null}
+        </Stack>
     )
 }
 
