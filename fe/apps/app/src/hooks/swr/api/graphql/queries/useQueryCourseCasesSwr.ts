@@ -19,6 +19,12 @@ const LOOP_POLL_MS = 3000
 const IDLE_POLL_MS = 15_000
 
 /**
+ * The app-wide SWR default collapses equal reads for a minute, and a timed refresh counts as a duplicate inside that window, so a poll of
+ * three seconds would really fire once a minute. Under the poll interval, every tick reads (owner 2026-11-28: a run shows without a reload).
+ */
+const POLL_DEDUPE_MS = 1000
+
+/**
  * Reads where the learner stands in each case. `isOnLoop` is true while a loop page is on screen: the read then follows the relay every
  * three seconds, so a case turns red or green without a reload.
  */
@@ -35,6 +41,6 @@ export const useQueryCourseCasesSwr = (
             if (data === undefined) throw new Error("courseCases answered no data")
             return data.courseCases
         },
-        { refreshInterval: isOnLoop ? LOOP_POLL_MS : IDLE_POLL_MS },
+        { refreshInterval: isOnLoop ? LOOP_POLL_MS : IDLE_POLL_MS, dedupingInterval: POLL_DEDUPE_MS },
     )
 }
