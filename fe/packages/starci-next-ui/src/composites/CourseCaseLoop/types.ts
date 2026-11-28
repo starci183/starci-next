@@ -73,6 +73,12 @@ export type CourseCaseBeforeAfterView = {
     readonly after: CourseCaseSideView | undefined
     /** The one idea the case proves; empty until the case is revealed. */
     readonly idea: string
+    /**
+     * True for a happy case's short block (owner 2026-11-28): no steps and no fix, only what the starter code costs (`before.outcome`) and
+     * the idea the case proves, both told after the case's first run because they give away its prediction. The page then draws "Chưa sửa
+     * thì hỏng" and "Ca này chứng minh" and no before-and-after comparison.
+     */
+    readonly isShort?: boolean
 }
 
 /**

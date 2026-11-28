@@ -48,6 +48,22 @@ export const beforeAfterSchema = z.looseObject({
 })
 
 /**
+ * What a happy case tells after its first run (owner 2026-11-28): the damage the starter code does and the one idea the case proves. They
+ * are the answer of the case's prediction, so they stay on the server until the case ran. A malformed one drops itself alone.
+ */
+export const afterRunSchema = z.looseObject({
+    before: z.looseObject({ damage: z.string().min(1) }),
+    idea: z.string().min(1),
+})
+
+/** The full before and after of a case, its type. */
+export type FullBeforeAfter = z.infer<typeof beforeAfterSchema>
+
+/** True for the full before and after (it has an "after" half), false for a happy case's short block. */
+export const isFullBeforeAfter = (value: z.infer<typeof beforeAfterSchema> | z.infer<typeof afterRunSchema>): value is FullBeforeAfter =>
+    "after" in value
+
+/**
  * The question a case asks before its first run (owner 2026-11-28, PRIMM): what will the run show with the code the learner has now. The
  * options are plain choices, `answer` names the real outcome and `why` says in one sentence what the code does. Server-only until the case
  * ran. A malformed one drops itself alone (`withoutBadPredict`).
@@ -82,8 +98,8 @@ const happyCase = z.looseObject({
     focus: focus.optional(),
     /** The situation the case creates, one line of narration (inline markdown, lessons.md §9). */
     situation: flexText.optional(),
-    /** The case before and after the fix; absent means the case page draws no such block. */
-    beforeAfter: beforeAfterSchema.optional(),
+    /** The case before and after the fix, or only its damage and idea after the first run; absent means the case page draws no such block. */
+    beforeAfter: z.union([beforeAfterSchema, afterRunSchema]).optional(),
     /** The multiple-choice question before the case's first run; absent means none is asked. */
     predict: predictSchema.optional(),
 })
@@ -461,12 +477,12 @@ const withoutBadAudit = (value: unknown): unknown => {
 }
 
 /** One case list of a record with every malformed `beforeAfter` taken off its case; a list that is not an array is left to the schema. */
-const casesWithoutBadBeforeAfter = (cases: unknown): unknown =>
+const casesWithoutBadBeforeAfter = (cases: unknown, isWellFormed: (value: unknown) => boolean): unknown =>
     Array.isArray(cases)
         ? cases.map((each: unknown) => {
               if (typeof each !== "object" || each === null || !("beforeAfter" in each)) return each
               const { beforeAfter: written, ...rest } = each as Readonly<Record<string, unknown>>
-              return written === undefined || beforeAfterSchema.safeParse(written).success ? each : rest
+              return written === undefined || isWellFormed(written) ? each : rest
           })
         : cases
 
@@ -477,7 +493,12 @@ const casesWithoutBadBeforeAfter = (cases: unknown): unknown =>
 const withoutBadBeforeAfter = (value: unknown): unknown => {
     if (typeof value !== "object" || value === null) return value
     const record = value as Readonly<Record<string, unknown>>
-    return { ...record, happy: casesWithoutBadBeforeAfter(record.happy), unhappy: casesWithoutBadBeforeAfter(record.unhappy) }
+    // A happy case may carry the short block read after its first run instead of the full before and after.
+    return {
+        ...record,
+        happy: casesWithoutBadBeforeAfter(record.happy, (written) => beforeAfterSchema.safeParse(written).success || afterRunSchema.safeParse(written).success),
+        unhappy: casesWithoutBadBeforeAfter(record.unhappy, (written) => beforeAfterSchema.safeParse(written).success),
+    }
 }
 
 /** One case list of a record with every malformed `predict` taken off its case; a list that is not an array is left to the schema. */

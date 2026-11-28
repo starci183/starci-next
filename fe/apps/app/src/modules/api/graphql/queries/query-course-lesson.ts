@@ -389,14 +389,31 @@ export const queryCourseLessonAudit = async ({
 }
 
 /**
- * The before-and-after block of every unhappy case of one lesson, its own query (owner 2026-11-28): the lesson query stands at the API's
- * field cap (GRAPHQL_FIELDS_MAX 300), so the block is read apart, only on the loop pages. The server hands the fix, the "after" side and
- * the idea only once a case is revealed (green once, or every hint opened); happy cases carry no block.
+ * The before-and-after block of every case of one lesson, its own query (owner 2026-11-28): the lesson query stands at the API's
+ * field cap (GRAPHQL_FIELDS_MAX 300), so the block is read apart, only on the loop pages. The server hands an unhappy case's fix, "after"
+ * side and idea only once it is revealed (green once, or the solution opened); a happy case's block is its damage and idea, sent once it ran.
  */
 const query3: TypedDocumentNode<CourseLessonBeforeAfterQuery, CourseLessonBeforeAfterQueryVariables> = gql`
     query CourseLessonBeforeAfter($input: CourseLessonInput!) {
         courseLesson(input: $input) {
             lessonId
+            happy {
+                id
+                beforeAfter {
+                    before {
+                        steps
+                        result
+                        damage
+                    }
+                    after {
+                        steps
+                        result
+                        gain
+                    }
+                    fix
+                    idea
+                }
+            }
             unhappy {
                 id
                 beforeAfter {

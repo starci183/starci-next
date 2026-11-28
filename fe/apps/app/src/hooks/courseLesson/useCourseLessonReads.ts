@@ -45,6 +45,7 @@ const withBeforeAfter = (
     const blockOf = new Map(blocks.map((each) => [each.id, each.beforeAfter] as const))
     return {
         ...lesson,
+        happy: lesson.happy.map((each) => (blockOf.has(each.id) ? { ...each, beforeAfter: blockOf.get(each.id) ?? null } : each)),
         unhappy: lesson.unhappy.map((each) => (blockOf.has(each.id) ? { ...each, beforeAfter: blockOf.get(each.id) ?? null } : each)),
     }
 }
@@ -71,9 +72,10 @@ export const useCourseLessonReads = (
     )
     const casesRead = useQueryCourseCasesSwr(lessonId, isSignedIn && record !== undefined, isOnLoop)
     // The before-and-after block has its own query too (the lesson query is at the field cap), read only on a loop page and again each
-    // time a case turns green or its solution is opened, the moments the server reveals a fix (owner 2026-11-28).
+    // time a case turns green, its solution is opened or it gets a run, the moments the server reveals a fix or a happy case's damage and
+    // idea (owner 2026-11-28).
     const progressKey = (casesRead.data?.cases ?? [])
-        .map((each) => `${each.caseId}:${each.everGreen ? "1" : "0"}:${each.solutionOpened ? "1" : "0"}`)
+        .map((each) => `${each.caseId}:${each.everGreen ? "1" : "0"}:${each.solutionOpened ? "1" : "0"}:${each.lastRun?.ranAt ?? ""}`)
         .join(",")
     const beforeAfterRead = useQueryCourseLessonBeforeAfterSwr(
         lessonId,

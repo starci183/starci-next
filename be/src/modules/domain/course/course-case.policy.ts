@@ -22,7 +22,7 @@ import {
     type CourseFocusView,
     type CourseBeforeAfterView,
 } from "./course-lab.contracts"
-import type { CourseLabRecord } from "./course-lab-record.policy"
+import { isFullBeforeAfter, type CourseLabRecord } from "./course-lab-record.policy"
 import { recordReferenceViewOf, referenceViewOf } from "./course-reference.policy"
 
 /** One case in the order the learner meets it: every happy case in order, then every unhappy case in order. */
@@ -307,15 +307,22 @@ export const caseRevealedOf = (mark: Pick<CaseMark, "everGreen" | "solutionOpene
  * The before-and-after block of a case as the web may read it, or null when the record has none. The "after" half, the fix and the idea
  * name the fix, so they stay on the server until the case is revealed (`caseRevealedOf`: green once or the solution opened, conventions rule 4).
  */
-export const beforeAfterViewOf = (value: RecordBeforeAfter | undefined, revealed: boolean): CourseBeforeAfterView | null =>
-    value === undefined
-        ? null
-        : {
-              before: { steps: [...value.before.steps], result: value.before.result, damage: value.before.damage },
-              after: revealed ? { steps: [...value.after.steps], result: value.after.result, gain: value.after.gain } : null,
-              fix: revealed ? (value.fix ?? null) : null,
-              idea: revealed ? value.idea : null,
-          }
+export const beforeAfterViewOf = (
+    value: RecordBeforeAfter | undefined,
+    revealed: boolean,
+    hasRun = false,
+): CourseBeforeAfterView | null => {
+    if (value === undefined) return null
+    // A happy case's short block (damage and idea) is the answer of its prediction: it leaves the server once the case ran, green or red.
+    if (!isFullBeforeAfter(value))
+        return hasRun ? { before: { steps: [], result: "", damage: value.before.damage }, after: null, fix: null, idea: value.idea } : null
+    return {
+        before: { steps: [...value.before.steps], result: value.before.result, damage: value.before.damage },
+        after: revealed ? { steps: [...value.after.steps], result: value.after.result, gain: value.after.gain } : null,
+        fix: revealed ? (value.fix ?? null) : null,
+        idea: revealed ? value.idea : null,
+    }
+}
 
 /** The record's architecture, its type. */
 type RecordArchitecture = NonNullable<CourseLabRecord["architecture"]>
@@ -456,6 +463,7 @@ export const lessonViewOf = (
     version: string,
     marks: ReadonlyArray<CaseMark>,
     locale: CourseLocale,
+    ranIds: ReadonlySet<string> = new Set(),
 ): CourseLessonView => {
     const openedOf = new Map(marks.map((mark) => [mark.caseId, mark.hintsOpened]))
     const markOf = new Map(marks.map((mark) => [mark.caseId, mark]))
@@ -474,7 +482,7 @@ export const lessonViewOf = (
         recap: null,
         focus: focusViewOf(each.focus),
         situation: optionalTextOf(each.situation),
-        beforeAfter: beforeAfterViewOf(each.beforeAfter, caseRevealedOf(markOf.get(each.id))),
+        beforeAfter: beforeAfterViewOf(each.beforeAfter, caseRevealedOf(markOf.get(each.id)), ranIds.has(each.id)),
     }))
     const unhappy: Array<CourseCaseSpecView> = record.unhappy.map((each) => ({
         id: each.id,

@@ -301,6 +301,7 @@ export const CaseDetail = (props: CaseDetailProps) => {
     const beforeAfter = detail.beforeAfter
     // The parts are numbered in the order they stand: a case with a before-and-after block has two more (owner 2026-11-28).
     const extra = beforeAfter === undefined ? 0 : 1
+    const isShort = beforeAfter?.isShort === true
     return (
         <Stack gap="section">
             {/* A case reads like a happy one (owner 2026-11-28: "ghép mặt thầy vào làm gì? làm như happy path"): no mentor head; the
@@ -327,7 +328,14 @@ export const CaseDetail = (props: CaseDetailProps) => {
             <Part n={2 + extra} title={labels.invariantsTitle} state="notRun">
                 <Checks empty={labels.noInvariants} checks={detail.invariants} />
             </Part>
-            {beforeAfter === undefined ? null : (
+            {beforeAfter === undefined ? null : isShort ? (
+                // A happy case after its first run: the idea it proves, plain, in the part where an unhappy case tells its fix.
+                <Part n={4} title={labels.beforeAfter.ideaTitle} state="done">
+                    <Text as="p">
+                        <NarrationText text={beforeAfter.idea} terms={[]} />
+                    </Text>
+                </Part>
+            ) : (
                 <Part n={4} title={labels.beforeAfter.fixTitle} state={beforeAfter.after === undefined ? "notRun" : "done"}>
                     <FixBody view={beforeAfter} labels={labels.beforeAfter} />
                 </Part>

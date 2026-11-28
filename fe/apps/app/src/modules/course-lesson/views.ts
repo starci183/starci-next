@@ -142,13 +142,17 @@ const checkStateOf = (item: CourseCase, invariant: string): "done" | "error" | "
 const CHECK_WORD = { done: "green", error: "red", notRun: "open" } as const
 
 /**
- * The before-and-after block of an unhappy case as the case page draws it, or undefined when the case has none (every happy case, a case
- * whose record carries none, or before its own read answered). The fix, the "after" side and the idea arrive from the server only once the
+ * The before-and-after block of a case as the case page draws it, or undefined when the case has none (a happy case before its first run,
+ * a case whose record carries none, or before its own read answered). The fix, the "after" side and the idea arrive from the server only once the
  * case is revealed (green once, or its solution opened); until then the "after" side is undefined and the page shows when it opens.
  */
 const beforeAfterOf = (item: CourseCase): CourseCaseBeforeAfterView | undefined => {
     const block = item.spec.beforeAfter
-    if (item.kind !== "unhappy" || block === undefined || block === null) return undefined
+    if (block === undefined || block === null) return undefined
+    // A happy case's block is the short one (damage and idea), sent only once the case ran: no steps, no fix, no comparison.
+    if (item.kind === "happy")
+        return { before: { steps: [], result: "", outcome: block.before.damage }, fix: "", after: undefined, idea: block.idea ?? "", isShort: true }
+    if (item.kind !== "unhappy") return undefined
     return {
         before: { steps: block.before.steps, result: block.before.result, outcome: block.before.damage },
         fix: block.after === null ? "" : (block.fix ?? ""),

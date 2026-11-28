@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectPrimaryEntityManager } from "@modules/platform/database"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
-import { caseMarksOf } from "./course-case.reader"
+import { caseMarksOf, latestRunsOf } from "./course-case.reader"
 import { lessonViewOf } from "./course-case.policy"
 import type { CourseLessonView, CourseLocale } from "./course-lab.contracts"
 import { courseIdValid, courseLabCheckOf, type CourseLabRecord } from "./course-lab-record.policy"
@@ -52,7 +52,10 @@ export class CourseLabService {
     /** The lab as the web may see it, with the hint texts of the levels this learner opened and no others. */
     async lessonView(learnerId: string, lessonId: string, locale: CourseLocale): Promise<CourseLessonView> {
         const lab = await this.readable(learnerId, lessonId)
-        const marks = await caseMarksOf(this.entityManager, learnerId, lessonId)
-        return lessonViewOf(lab.record, lab.version, marks, locale)
+        const [marks, runs] = await Promise.all([
+            caseMarksOf(this.entityManager, learnerId, lessonId),
+            latestRunsOf(this.entityManager, learnerId, lessonId),
+        ])
+        return lessonViewOf(lab.record, lab.version, marks, locale, new Set(runs.map((run) => run.caseId)))
     }
 }

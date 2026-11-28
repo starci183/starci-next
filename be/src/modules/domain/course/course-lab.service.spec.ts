@@ -5,7 +5,7 @@ import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
 import { CourseErrorCode } from "./errors/course.error"
 import { CourseLabService } from "./course-lab.service"
 import { labRecordFixture } from "./course-lab.testing"
-import { SELECT_CASE_MARKS, SELECT_PUBLISHED_LAB } from "./persistence/course.sql"
+import { SELECT_CASE_MARKS, SELECT_LATEST_CASE_RUNS, SELECT_PUBLISHED_LAB } from "./persistence/course.sql"
 
 const LEARNER = "b8099f0e-58c7-4685-8292-f3a49ec994b1"
 const LESSON = "saga-compensation"
@@ -17,6 +17,7 @@ const world = async (live: ReadonlyArray<unknown>, marks: ReadonlyArray<unknown>
         query: [
             [SELECT_PUBLISHED_LAB, live],
             [SELECT_CASE_MARKS, marks],
+            [SELECT_LATEST_CASE_RUNS, []],
         ],
     })
     const moduleRef = await Test.createTestingModule({
