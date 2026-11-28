@@ -78,13 +78,10 @@ type PartProps = {
  */
 const Part = (props: PartProps) => (
     <Cluster gap="row" align="start" wrap={false}>
-        {/* A part of the case sits under the case's own row (40): one size down, the round 20 (owner 2026-11-28: "ô trong phải nhỏ hơn"). */}
-        {props.state === "done" ? (
-            <IconTile state="done" {...ITEM_TILE} />
-        ) : (
-            // The number as Grammar's step tile at 20 (its numeral at the caption size, readable), amber for the part the learner is on.
-            <IconTile step={props.n} tone={props.state === "waiting" ? "warning" : "neutral"} {...ITEM_TILE} />
-        )}
+        {/* A part of the case sits under the case's own row (40): one size down, the round 20 (owner 2026-11-28: "ô trong phải nhỏ hơn").
+            Every part keeps its number so they read 1…N (owner 2026-11-29); the state shows in the tone: success once the part holds, amber
+            for the part the learner is on. */}
+        <IconTile step={props.n} tone={props.state === "done" ? "success" : props.state === "waiting" ? "warning" : "neutral"} {...ITEM_TILE} />
         <Stack gap="inline">
             <Text as="p" role="label.item">
                 {props.title}
@@ -333,14 +330,16 @@ export const CaseDetail = (props: CaseDetailProps) => {
     const marks = new Map(opened.map((each, index) => [each.level, hintMarks[index] ?? []] as const))
     const checkState = detail.status === "green" ? ("done" as const) : ("waiting" as const)
     const beforeAfter = detail.beforeAfter
-    // The parts are numbered in the order they stand: a case with a before-and-after block has two more (owner 2026-11-28).
-    const extra = beforeAfter === undefined ? 0 : 1
     const isShort = beforeAfter?.isShort === true
+    // The parts are numbered in the order they stand, 1…N with none skipped: a case with a before-and-after block has two more (owner 2026-11-28).
+    // An unhappy case holds its block back until it has a run, so before the first run it tells only the story, the conditions and the check.
+    const extra = beforeAfter === undefined ? 0 : 1
+    const isStory = beforeAfter !== undefined || detail.isStory === true
     return (
         <Stack gap="section">
             {/* A case reads like a happy one (owner 2026-11-28: "ghép mặt thầy vào làm gì? làm như happy path"): no mentor head; the
                 question the case answers opens its situation as a quote. */}
-            <Part n={1} title={beforeAfter === undefined ? labels.situationTitle : labels.beforeAfter.storyTitle} state="notRun">
+            <Part n={1} title={isStory ? labels.beforeAfter.storyTitle : labels.situationTitle} state="notRun">
                 {detail.question === "" ? null : <InterviewerQuote quote={detail.question} />}
                 {detail.situation === "" ? null : (
                     <Text as="p">

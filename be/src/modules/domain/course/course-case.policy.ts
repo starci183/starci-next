@@ -316,6 +316,9 @@ export const beforeAfterViewOf = (
     // A happy case's short block (damage and idea) is the answer of its prediction: it leaves the server once the case ran, green or red.
     if (!isFullBeforeAfter(value))
         return hasRun ? { before: { steps: [], result: "", damage: value.before.damage }, after: null, fix: null, idea: value.idea } : null
+    // An unhappy case's full block (steps, result, damage) is the outcome its prediction asks to guess (owner 2026-11-28): it leaves the
+    // server only once the case has a stored run, red or green.
+    if (!hasRun) return null
     return {
         before: { steps: [...value.before.steps], result: value.before.result, damage: value.before.damage },
         after: revealed ? { steps: [...value.after.steps], result: value.after.result, gain: value.after.gain } : null,
@@ -499,7 +502,7 @@ export const lessonViewOf = (
                 : null,
         focus: focusViewOf(each.focus),
         situation: optionalTextOf(each.situation),
-        beforeAfter: beforeAfterViewOf(each.beforeAfter, caseRevealedOf(markOf.get(each.id))),
+        beforeAfter: beforeAfterViewOf(each.beforeAfter, caseRevealedOf(markOf.get(each.id)), ranIds.has(each.id)),
     }))
     return {
         lessonId: record.lessonId,
