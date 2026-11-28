@@ -15,7 +15,7 @@ export class OpenCourseHintResolver {
     @Mutation(() => CourseHintOpenedType, {
         name: "openCourseHint",
         description:
-            "Opens one hint level (1 to 3) of a case: only after the level below, only on an open case. COURSE_HINT_OUT_OF_ORDER, COURSE_CASE_LOCKED, COURSE_CASE_NOT_FOUND, COURSE_HINT_NOT_FOUND, COURSE_PREMIUM_REQUIRED.",
+            "Opens one hint level (1 to 3) of a case: only after the level below and a run made since it, only on an open case. COURSE_HINT_OUT_OF_ORDER, COURSE_HINT_NEEDS_RUN, COURSE_CASE_LOCKED, COURSE_CASE_NOT_FOUND, COURSE_HINT_NOT_FOUND, COURSE_PREMIUM_REQUIRED.",
     })
     async openCourseHint(
         @CurrentPrincipal() identity: IdentityPrincipal,

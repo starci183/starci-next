@@ -28,6 +28,22 @@ export class CourseCaseMarkEntity {
     @Column({ name: "solution_opened", type: "boolean" })
     solutionOpened!: boolean
 
+    /** The option the learner chose before the case's first run, "" when they skipped the question, null before. */
+    @Column({ name: "predicted_option", type: "text", nullable: true })
+    predictedOption!: string | null
+
+    /** When the prediction (or the skip) was stored, or null. */
+    @Column({ name: "predicted_at", type: "timestamptz", nullable: true })
+    predictedAt!: Date | null
+
+    /** When the newest hint level was opened, or null before any (and for a hint opened before this column existed). */
+    @Column({ name: "hint_opened_at", type: "timestamptz", nullable: true })
+    hintOpenedAt!: Date | null
+
+    /** Whether the case first turned green after the learner opened its solution: passed with help, never counted as mastered. */
+    @Column({ name: "assisted", type: "boolean" })
+    assisted!: boolean
+
     /** When the learner last reset to the reference step, or null. */
     @Column({ name: "last_reset_at", type: "timestamptz", nullable: true })
     lastResetAt!: Date | null

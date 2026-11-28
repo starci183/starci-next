@@ -1,4 +1,5 @@
 import type {
+    CourseCasePredictionsQuery,
     CourseCasesQuery,
     CourseLessonAuditQuery,
     CourseLessonBeforeAfterQuery,
@@ -24,6 +25,12 @@ export type CourseLessonRecord = Omit<CourseLessonQuery["courseLesson"], "happy"
     /** The stored audit, read by its own query on the dev-only Audit tab; absent elsewhere and before it arrives. */
     readonly audit?: CourseLessonAuditQuery["courseLesson"]["audit"]
 }
+
+/** The prediction questions of a lesson's cases, as their own query answers them. */
+export type CoursePredictionsRecord = CourseCasePredictionsQuery["courseCasePredictions"]["predictions"]
+
+/** The prediction of one case. */
+export type CoursePredictionRecord = CoursePredictionsRecord[number]
 
 /** Where the learner stands in every case of a lesson. */
 export type CourseCasesRecord = CourseCasesQuery["courseCases"]
@@ -80,6 +87,16 @@ export const isEverGreen = (each: CourseCase): boolean => each.mark?.everGreen =
  * submit gate counts it, so the counts the learner reads never promise a submission the server refuses.
  */
 export const isGreenNow = (each: CourseCase): boolean => each.state === "green"
+
+/**
+ * True when the case is green and first turned green after the learner opened its solution (owner 2026-11-28): it passes, but it is not
+ * counted as mastered, so the page says "Đạt · có trợ giúp".
+ */
+export const isAssisted = (each: CourseCase): boolean => each.state === "green" && each.mark?.assisted === true
+
+/** How many green cases passed with the solution open: of a loop, or of the whole lesson when no loop is named. */
+export const assistedCountOf = (cases: ReadonlyArray<CourseCase>, kind?: CourseLoopKind): number =>
+    cases.filter((each) => (kind === undefined || each.kind === kind) && isAssisted(each)).length
 
 /** How many cases of a loop are green on their newest run. */
 export const greenCountOf = (cases: ReadonlyArray<CourseCase>, kind: CourseLoopKind): number =>

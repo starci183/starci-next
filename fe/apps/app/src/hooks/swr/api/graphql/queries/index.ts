@@ -87,4 +87,9 @@ export {
 } from "./useQueryCourseLessonSwr"
 export type { CourseLessonAuditRead, CourseLessonBeforeAfterRead, CourseLessonRead } from "./useQueryCourseLessonSwr"
 export { QUERY_COURSE_CASES_SWR_KEY, useQueryCourseCasesSwr } from "./useQueryCourseCasesSwr"
+export {
+    QUERY_COURSE_CASE_PREDICTIONS_SWR_KEY,
+    useQueryCourseCasePredictionsSwr,
+} from "./useQueryCourseCasePredictionsSwr"
+export type { CourseCasePredictionsRead } from "./useQueryCourseCasePredictionsSwr"
 export type { CourseCasesRead } from "./useQueryCourseCasesSwr"

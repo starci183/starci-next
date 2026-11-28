@@ -58,6 +58,8 @@ export {
     useQueryCoursesSwr,
     useQueryCourseSwr,
     useQueryCourseCasesSwr,
+    useQueryCourseCasePredictionsSwr,
+    useMutatePredictCourseCaseSwr,
     useMutateOpenCourseHintSwr,
     useMutateOpenCourseSolutionSwr,
     useMutateStartCourseLabSwr,
@@ -129,6 +131,7 @@ export type {
     RelayPairing,
     McpConnection,
     CreatedMcpToken,
+    CourseCasePredictionsRead,
     CourseCasesRead,
     CourseLessonBeforeAfterRead,
     CourseLessonRead,
@@ -136,5 +139,6 @@ export type {
     CourseRead,
     OpenedCourseHint,
     OpenedCourseSolution,
+    PredictedCourseCase,
 } from "./api"
 export type { GraphQLResponse } from "@/modules/api"

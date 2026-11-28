@@ -47,6 +47,24 @@ export const beforeAfterSchema = z.looseObject({
     idea: z.string().min(1),
 })
 
+/**
+ * The question a case asks before its first run (owner 2026-11-28, PRIMM): what will the run show with the code the learner has now. The
+ * options are plain choices, `answer` names the real outcome and `why` says in one sentence what the code does. Server-only until the case
+ * ran. A malformed one drops itself alone (`withoutBadPredict`).
+ */
+export const predictSchema = z.looseObject({
+    question: flexText,
+    options: z.array(z.looseObject({ id: slug, text: flexText })).min(2).max(5),
+    answer: slug,
+    why: flexText,
+})
+
+/** True when a parsed prediction is usable: its option ids are unique and its answer is one of them. */
+const predictConsistent = (value: z.infer<typeof predictSchema>): boolean => {
+    const ids = value.options.map((each) => each.id)
+    return new Set(ids).size === ids.length && ids.includes(value.answer)
+}
+
 const happyCase = z.looseObject({
     id: slug,
     title: localized,
@@ -66,6 +84,8 @@ const happyCase = z.looseObject({
     situation: flexText.optional(),
     /** The case before and after the fix; absent means the case page draws no such block. */
     beforeAfter: beforeAfterSchema.optional(),
+    /** The multiple-choice question before the case's first run; absent means none is asked. */
+    predict: predictSchema.optional(),
 })
 
 const unhappyCase = z.looseObject({
@@ -87,6 +107,8 @@ const unhappyCase = z.looseObject({
     situation: flexText.optional(),
     /** The case before and after the fix; absent means the case page draws no such block. */
     beforeAfter: beforeAfterSchema.optional(),
+    /** The multiple-choice question before the case's first run; absent means none is asked. */
+    predict: predictSchema.optional(),
 })
 
 /**
@@ -458,12 +480,34 @@ const withoutBadBeforeAfter = (value: unknown): unknown => {
     return { ...record, happy: casesWithoutBadBeforeAfter(record.happy), unhappy: casesWithoutBadBeforeAfter(record.unhappy) }
 }
 
+/** One case list of a record with every malformed `predict` taken off its case; a list that is not an array is left to the schema. */
+const casesWithoutBadPredict = (cases: unknown): unknown =>
+    Array.isArray(cases)
+        ? cases.map((each: unknown) => {
+              if (typeof each !== "object" || each === null || !("predict" in each)) return each
+              const { predict: written, ...rest } = each as Readonly<Record<string, unknown>>
+              if (written === undefined) return each
+              const checked = predictSchema.safeParse(written)
+              return checked.success && predictConsistent(checked.data) ? each : rest
+          })
+        : cases
+
+/**
+ * The record with a malformed `predict` dropped from the case that carries it (owner 2026-11-28): the question is a learning aid beside
+ * the case, so a typo in it drops that question alone and never refuses the lesson. A well-formed one is kept as written.
+ */
+const withoutBadPredict = (value: unknown): unknown => {
+    if (typeof value !== "object" || value === null) return value
+    const record = value as Readonly<Record<string, unknown>>
+    return { ...record, happy: casesWithoutBadPredict(record.happy), unhappy: casesWithoutBadPredict(record.unhappy) }
+}
+
 /**
  * Judges the record a seed standard carries for one lab: the shape of lab@2, the key equal to the lesson id (a mismatch is refused,
  * never renamed), unique case ids and no case that names an invariant the record does not declare.
  */
 export const courseLabCheckOf = (key: string, value: unknown): CourseLabCheck => {
-    const parsed = labRecord.safeParse(withoutBadBeforeAfter(withoutBadAudit(value)))
+    const parsed = labRecord.safeParse(withoutBadPredict(withoutBadBeforeAfter(withoutBadAudit(value))))
     if (!parsed.success || !consistent(parsed.data)) return { ok: false, refusal: "COURSE_LAB_RECORD_INVALID" }
     if (parsed.data.lessonId !== key) return { ok: false, refusal: "COURSE_LAB_KEY_MISMATCH" }
     return { ok: true, record: parsed.data }

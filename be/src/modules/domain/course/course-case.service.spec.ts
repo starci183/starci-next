@@ -15,6 +15,7 @@ import {
     LOCK_COURSE_LAB,
     MARK_CASE_GREEN,
     MARK_CASE_HINT,
+    MARK_CASE_PREDICTION,
     MARK_CASE_RESET,
     MARK_CASE_SOLUTION,
     SELECT_CASE_MARKS,
@@ -100,6 +101,7 @@ describe("CourseCaseService cases", () => {
                             case_id: "h1",
                             status: "red",
                             ran_at: new Date(NOW),
+                            created_at: new Date(NOW),
                             duration_ms: 700,
                             learner_commit: "d".repeat(40),
                             failed: { invariant: "order-cancelled", message: "still pending", expected: "cancelled" },
@@ -464,5 +466,133 @@ describe("CourseCaseService recordReset", () => {
         await expect(service.recordReset(LEARNER, reset("u3"))).rejects.toEqual(code(CourseErrorCode.PayloadInvalid))
         await expect(service.recordReset(LEARNER, reset("nope"))).rejects.toEqual(code(CourseErrorCode.CaseNotFound))
         expect(writes(tx)).toEqual([])
+    })
+})
+
+describe("CourseCaseService hint gating", () => {
+    const opened = "2026-11-25T01:00:00.000Z"
+    const hinted = [
+        { case_id: "h1", hints_opened: 0, ever_green: true, solution_opened: false },
+        { case_id: "h2", hints_opened: 0, ever_green: true, solution_opened: false },
+        { case_id: "u1", hints_opened: 1, ever_green: false, solution_opened: false, hint_opened_at: new Date(opened) },
+    ]
+    const runAt = (created: string) => [
+        {
+            case_id: "u1",
+            status: "red",
+            ran_at: new Date(created),
+            duration_ms: 500,
+            learner_commit: null,
+            failed: null,
+            created_at: new Date(created),
+        },
+    ]
+
+    it("refuses level 2 until a run was stored after level 1 opened", async () => {
+        const never = await world([], hinted)
+        await expect(never.service.openHint(LEARNER, LESSON, "u1", 2, "vi")).rejects.toEqual(code(CourseErrorCode.HintNeedsRun))
+        expect(writes(never.tx)).toEqual([])
+
+        const before = await world([[SELECT_LATEST_CASE_RUNS, runAt("2026-11-25T00:59:00.000Z")]], hinted)
+        await expect(before.service.openHint(LEARNER, LESSON, "u1", 2, "vi")).rejects.toEqual(code(CourseErrorCode.HintNeedsRun))
+    })
+
+    it("opens level 2 once a run was stored after level 1 opened", async () => {
+        const { service, tx } = await world([[SELECT_LATEST_CASE_RUNS, runAt("2026-11-25T01:05:00.000Z")]], hinted)
+
+        await expect(service.openHint(LEARNER, LESSON, "u1", 2, "vi")).resolves.toMatchObject({ level: 2, text: "gợi ý 2" })
+        expect(writes(tx)).toEqual([MARK_CASE_HINT])
+    })
+
+    it("answers a device hint upload of a level not earned yet as not recorded, never as a failure", async () => {
+        const { service, tx } = await world([], hinted)
+        const event: CaseHintEvent = { type: "case.hint", lessonId: LESSON, caseId: "u1", level: 2, at: NOW }
+
+        await expect(service.recordHint(LEARNER, event)).resolves.toEqual({ recorded: false })
+        expect(writes(tx)).toEqual([])
+    })
+})
+
+describe("CourseCaseService predictions", () => {
+    const withPredict = (() => {
+        const raw = labRecordFixture()
+        const happy = raw.happy as Array<Record<string, unknown>>
+        happy[0] = {
+            ...happy[0],
+            predict: {
+                question: "Em đoán order thế nào?",
+                options: [
+                    { id: "a", text: "confirmed" },
+                    { id: "b", text: "vẫn pending" },
+                ],
+                answer: "b",
+                why: "Code chưa gọi confirm.",
+            },
+        }
+        const parsed = courseLabCheckOf(LESSON, raw)
+        if (!parsed.ok) throw new Error(parsed.refusal)
+        return { version: "abc123def456", record: parsed.record }
+    })()
+    const predicting = async (query: ReadonlyArray<readonly [string, unknown]> = [], rows: unknown = []): Promise<World> => {
+        const built = await world([[MARK_CASE_PREDICTION, []], ...query], rows)
+        built.labs.readable.mockResolvedValue(withPredict)
+        return built
+    }
+    const ran = [
+        { case_id: "h1", status: "red", ran_at: new Date(NOW), duration_ms: 500, learner_commit: null, failed: null, created_at: new Date(NOW) },
+    ]
+
+    it("answers the question without the outcome before the case ran", async () => {
+        const { service } = await predicting()
+
+        const view = await service.predictions(LEARNER, LESSON, "vi")
+
+        expect(view.predictions).toEqual([
+            expect.objectContaining({ caseId: "h1", chosen: null, revealed: false, answer: null, why: null }),
+        ])
+    })
+
+    it("stores the option chosen before the first run", async () => {
+        const { service, tx } = await predicting()
+
+        await expect(service.predict(LEARNER, LESSON, "h1", "a")).resolves.toEqual({ caseId: "h1", chosen: "a" })
+
+        expect(writes(tx)).toEqual([MARK_CASE_PREDICTION])
+        expect(tx.committedWrites[0]?.args[1]).toEqual([LEARNER, LESSON, "h1", "a", expect.anything()])
+    })
+
+    it("stores a skip as the empty option and answers it as no choice", async () => {
+        const { service, tx } = await predicting()
+
+        await expect(service.predict(LEARNER, LESSON, "h1", null)).resolves.toEqual({ caseId: "h1", chosen: null })
+        expect(tx.committedWrites[0]?.args[1]).toEqual([LEARNER, LESSON, "h1", "", expect.anything()])
+    })
+
+    it("keeps the first answer: asking again stores nothing", async () => {
+        const rows = [{ case_id: "h1", hints_opened: 0, ever_green: false, solution_opened: false, predicted_option: "b" }]
+        const { service, tx } = await predicting([], rows)
+
+        await expect(service.predict(LEARNER, LESSON, "h1", "a")).resolves.toEqual({ caseId: "h1", chosen: "b" })
+        expect(writes(tx)).toEqual([])
+    })
+
+    it("refuses a prediction once the case ran, an option that is not the case's and a case that asks none", async () => {
+        const closed = await predicting([[SELECT_LATEST_CASE_RUNS, ran]])
+        await expect(closed.service.predict(LEARNER, LESSON, "h1", "a")).rejects.toEqual(code(CourseErrorCode.PredictClosed))
+        expect(writes(closed.tx)).toEqual([])
+
+        const open = await predicting()
+        await expect(open.service.predict(LEARNER, LESSON, "h1", "z")).rejects.toEqual(code(CourseErrorCode.PredictNotFound))
+        await expect(open.service.predict(LEARNER, LESSON, "h2", "a")).rejects.toEqual(code(CourseErrorCode.PredictNotFound))
+        await expect(open.service.predict(LEARNER, LESSON, "nope", "a")).rejects.toEqual(code(CourseErrorCode.CaseNotFound))
+    })
+
+    it("tells the outcome once the case ran", async () => {
+        const rows = [{ case_id: "h1", hints_opened: 0, ever_green: false, solution_opened: false, predicted_option: "a" }]
+        const { service } = await predicting([[SELECT_LATEST_CASE_RUNS, ran]], rows)
+
+        const view = await service.predictions(LEARNER, LESSON, "vi")
+
+        expect(view.predictions[0]).toMatchObject({ chosen: "a", revealed: true, answer: "b", why: "Code chưa gọi confirm." })
     })
 })

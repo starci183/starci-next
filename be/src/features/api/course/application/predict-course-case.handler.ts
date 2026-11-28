@@ -1,0 +1,21 @@
+import { CommandHandler } from "@nestjs/cqrs"
+import { CourseCaseService, type CoursePredicted } from "@modules/domain/course"
+import { ICQRSHandler } from "@modules/platform/cqrs"
+import { InjectLogger, type Logger } from "@modules/platform/logging"
+import { PredictCourseCaseCommand } from "./predict-course-case.command"
+
+@CommandHandler(PredictCourseCaseCommand)
+/** Stores the learner's prediction of an open case that has not run yet; asking again keeps the first answer. */
+export class PredictCourseCaseHandler extends ICQRSHandler<PredictCourseCaseCommand, CoursePredicted> {
+    constructor(
+        @InjectLogger() logger: Logger,
+        private readonly cases: CourseCaseService,
+    ) {
+        super(logger)
+    }
+
+    protected override process(command: PredictCourseCaseCommand): Promise<CoursePredicted> {
+        const { lessonId, caseId, optionId } = command.params.request
+        return this.cases.predict(command.params.principal.id, lessonId, caseId, optionId)
+    }
+}

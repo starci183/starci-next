@@ -17,6 +17,7 @@ export type {
     CourseCopyLabels,
     CourseHintLevelView,
     CourseInvariantView,
+    CoursePredictView,
     CourseResetView,
 } from "./types"
 
@@ -39,6 +40,8 @@ type CourseCaseLoopProps = {
     readonly onHint: (caseId: string, level: number) => void
     /** Called when the learner expands a case's "Kẹt quá? Xem lời giải" (the app records it; the fix then unlocks). */
     readonly onSolution?: (caseId: string) => void
+    /** Called when the learner answers a case's prediction question (an option id) or skips it (null). */
+    readonly onPredict?: (caseId: string, optionId: string | null) => void
 }
 
 /**
@@ -91,7 +94,7 @@ export const CourseCaseLoop = (props: CourseCaseLoopProps) => {
                             ),
                             content:
                                 row.isSelected && view.selected !== undefined ? (
-                                    <CaseDetail detail={view.selected} labels={labels} onHint={props.onHint} onSolution={props.onSolution} />
+                                    <CaseDetail detail={view.selected} labels={labels} onHint={props.onHint} onSolution={props.onSolution} onPredict={props.onPredict} />
                                 ) : null,
                         }))}
                     />

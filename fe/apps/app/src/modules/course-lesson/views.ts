@@ -4,14 +4,18 @@ import type {
     CourseCaseLoopView,
     CourseCommandView,
     CourseHintLevelView,
+    CoursePredictView,
 } from "@starci-next/ui"
 import {
+    assistedCountOf,
+    isAssisted,
     isEverGreen,
     isGreenNow,
     loopOf,
     type CourseCase,
     type CourseLessonRecord,
     type CourseLoopKind,
+    type CoursePredictionsRecord,
 } from "./lesson"
 import type { CourseLoopWords } from "./words"
 import { askerOf, termsOf } from "./narration"
@@ -87,6 +91,10 @@ export type DetailParams = {
     readonly words: CourseLoopWords
     readonly opened: OpenedHints
     readonly opening: OpeningHint
+    /** The prediction questions of the lesson's cases, once their own read answered (empty before). */
+    readonly predictions: CoursePredictionsRecord
+    /** The case whose prediction is being stored right now. */
+    readonly predicting: string | undefined
     /** True for the first case of its loop: a locked first unhappy case waits on the normal cases, not on a question before it. */
     readonly isFirst?: boolean
 }
@@ -107,6 +115,8 @@ const hintLevelsOf = (params: DetailParams): ReadonlyArray<CourseHintLevelView> 
             isOpen,
             isNext: spec.level === openCount + 1,
             isOpening: params.opening?.caseId === item.id && params.opening.level === spec.level,
+            // The next level waits for a run made after the one below it (the server holds the same line).
+            lockedNote: spec.level === openCount + 1 && item.mark?.hintLocked === true ? words.hintLocked : "",
         }
     })
 }
@@ -147,6 +157,37 @@ const beforeAfterOf = (item: CourseCase): CourseCaseBeforeAfterView | undefined 
     }
 }
 
+/**
+ * The question a case asks before its first run, in the state the learner is in (owner 2026-11-28, PRIMM). Before the choice the question
+ * and its options; after it one line until the run; after the run the guess against the real outcome. A skipped question, a case that ran
+ * before its outcome was read and a case that asks none draw nothing.
+ */
+const predictOf = (params: DetailParams): CoursePredictView | undefined => {
+    const { item, words } = params
+    const found = params.predictions.find((each) => each.caseId === item.id)
+    if (found === undefined) return undefined
+    const optionText = (id: string | null): string => found.options.find((each) => each.id === id)?.text ?? ""
+    const base = {
+        question: found.question,
+        options: found.options.map((each) => ({ id: each.id, label: each.text })),
+        isPending: params.predicting === item.id,
+    }
+    const guess = optionText(found.chosen)
+    if (found.revealed) {
+        const actual = optionText(found.answer)
+        return {
+            ...base,
+            mode: "told",
+            summary: guess === "" ? words.predict.toldOnly(actual) : words.predict.told(guess, actual),
+            why: found.why ?? "",
+        }
+    }
+    // The case ran but its outcome is not read yet, or the learner skipped: nothing to ask or tell.
+    if (item.mark?.lastRun !== null && item.mark?.lastRun !== undefined) return undefined
+    if (found.chosen !== null) return { ...base, mode: "chosen", summary: words.predict.guessed(guess), why: "" }
+    return found.skipped ? undefined : { ...base, mode: "ask", summary: "", why: "" }
+}
+
 /** The case on screen: a locked case says when it opens, any other shows what it asks and what the learner can do next. */
 export const detailOf = (params: DetailParams): CourseCaseDetailView => {
     const { item, words, lesson, locale } = params
@@ -167,6 +208,7 @@ export const detailOf = (params: DetailParams): CourseCaseDetailView => {
             diff: undefined,
             reset: undefined,
             beforeAfter: undefined,
+            predict: undefined,
         }
     }
     // Every case may carry hints: the code starts wrong in the normal cases too (owner 2026-11-27).
@@ -206,6 +248,7 @@ export const detailOf = (params: DetailParams): CourseCaseDetailView => {
                   }
                 : undefined,
         beforeAfter: beforeAfterOf(item),
+        predict: predictOf(params),
     }
 }
 
@@ -223,13 +266,19 @@ export const loopViewOf = (params: LoopParams): CourseCaseLoopView => {
     const selected = loop.find((each) => each.id === params.selectedId)
     return {
         intro: params.kind === "happy" ? words.happyIntro : words.unhappyIntro,
-        progress: words.progress(params.kind, loop.filter((each) => each.state === "green").length, loop.length),
+        progress: words.progress(
+            params.kind,
+            loop.filter((each) => each.state === "green").length,
+            loop.length,
+            assistedCountOf(params.cases, params.kind),
+        ),
         cases: loop.map((each) => ({
             id: each.id,
             // The row's round tile numbers it (owner 2026-11-28): the title is the case's own words, never "1. …" again.
             title: localized(each.spec.title, locale),
             status: each.state,
-            statusLabel: words.status[each.state],
+            // A green case that passed with its solution open says so: it passes, it is not mastered.
+            statusLabel: isAssisted(each) ? words.assistedLabel : words.status[each.state],
             isSelected: each.id === params.selectedId,
         })),
         selected: selected === undefined ? undefined : detailOf({ ...params, item: selected, isFirst: loop[0]?.id === selected.id }),

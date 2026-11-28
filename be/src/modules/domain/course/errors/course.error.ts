@@ -12,8 +12,14 @@ export enum CourseErrorCode {
     CaseLocked = "COURSE_CASE_LOCKED",
     /** A hint level was asked for before the level below it was opened. */
     HintOutOfOrder = "COURSE_HINT_OUT_OF_ORDER",
+    /** A hint level was asked for before the learner ran the case again after opening the level below. */
+    HintNeedsRun = "COURSE_HINT_NEEDS_RUN",
     /** The case has no hint at this level. */
     HintNotFound = "COURSE_HINT_NOT_FOUND",
+    /** The case asks no prediction, or the option is none of its own. */
+    PredictNotFound = "COURSE_PREDICT_NOT_FOUND",
+    /** The case already ran, so its prediction can no longer be given. */
+    PredictClosed = "COURSE_PREDICT_CLOSED",
     /** An upload from the learner's machine is not well formed or names a case the lab does not have. */
     PayloadInvalid = "COURSE_PAYLOAD_INVALID",
     /** The diff of a case was asked before the server recorded the case green for this learner. */
@@ -31,7 +37,10 @@ export const COURSE_ERROR_KINDS: Record<CourseErrorCode, ErrorKind> = {
     [CourseErrorCode.CaseNotFound]: "not-found",
     [CourseErrorCode.CaseLocked]: "forbidden",
     [CourseErrorCode.HintOutOfOrder]: "conflict",
+    [CourseErrorCode.HintNeedsRun]: "conflict",
     [CourseErrorCode.HintNotFound]: "not-found",
+    [CourseErrorCode.PredictNotFound]: "not-found",
+    [CourseErrorCode.PredictClosed]: "conflict",
     [CourseErrorCode.PayloadInvalid]: "invalid",
     [CourseErrorCode.RungLocked]: "forbidden",
     [CourseErrorCode.RungNotFound]: "not-found",

@@ -241,9 +241,11 @@ type CourseCaseSpecType {
 }
 
 type CourseCaseStateType {
+  assisted: Boolean!
   caseId: String!
   diffAvailable: Boolean!
   everGreen: Boolean!
+  hintLocked: Boolean!
   hintsOpened: Int!
   kind: String!
   lastRun: CourseLastRunType
@@ -514,6 +516,31 @@ type CourseNestMapType {
 type CourseOutcomeType {
   can: CourseTextType!
   caseId: String
+}
+
+type CoursePredictOptionType {
+  id: String!
+  text: String!
+}
+
+type CoursePredictedType {
+  caseId: String!
+  chosen: String
+}
+
+type CoursePredictionType {
+  answer: String
+  caseId: String!
+  chosen: String
+  options: [CoursePredictOptionType!]!
+  question: String!
+  revealed: Boolean!
+  skipped: Boolean!
+  why: String
+}
+
+type CoursePredictionsType {
+  predictions: [CoursePredictionType!]!
 }
 
 type CourseProductionFileType {
@@ -1760,13 +1787,17 @@ type Mutation {
   markLessonSectionRead(input: MarkLessonSectionReadInput!): [String!]!
   markNotificationsRead(input: MarkNotificationsReadInput!): Int!
   """
-  Opens one hint level (1 to 3) of a case: only after the level below, only on an open case. COURSE_HINT_OUT_OF_ORDER, COURSE_CASE_LOCKED, COURSE_CASE_NOT_FOUND, COURSE_HINT_NOT_FOUND, COURSE_PREMIUM_REQUIRED.
+  Opens one hint level (1 to 3) of a case: only after the level below and a run made since it, only on an open case. COURSE_HINT_OUT_OF_ORDER, COURSE_HINT_NEEDS_RUN, COURSE_CASE_LOCKED, COURSE_CASE_NOT_FOUND, COURSE_HINT_NOT_FOUND, COURSE_PREMIUM_REQUIRED.
   """
   openCourseHint(input: OpenCourseHintInput!): CourseHintOpenedType!
   """
   Records that the learner opened the solution of an open case, so courseLesson reveals its fix, after half and idea; idempotent. COURSE_CASE_LOCKED, COURSE_CASE_NOT_FOUND, COURSE_PREMIUM_REQUIRED.
   """
   openCourseSolution(input: OpenCourseSolutionInput!): CourseSolutionOpenedType!
+  """
+  Stores the learner's prediction of an open case before its first run (optionId left out skips the question); idempotent, the first answer stays. COURSE_CASE_LOCKED, COURSE_CASE_NOT_FOUND, COURSE_PREDICT_NOT_FOUND, COURSE_PREDICT_CLOSED, COURSE_PREMIUM_REQUIRED.
+  """
+  predictCourseCase(input: PredictCourseCaseInput!): CoursePredictedType!
   registerRelayDeviceKey(input: RegisterRelayDeviceKeyInput!): RelayDeviceKeyType!
   relayCheckResult(input: RelayCheckResultInput!): RelayUploadType!
   relayCheckStarted(input: RelayCheckStartedInput!): RelayUploadType!
@@ -2103,6 +2134,12 @@ type PracticeTestSummaryType {
   passed: Boolean!
   status: String!
   timeMs: Int
+}
+
+input PredictCourseCaseInput {
+  caseId: String! @inputBounds(maxLength: 100)
+  lessonId: String! @inputBounds(maxLength: 100)
+  optionId: String @inputBounds(maxLength: 100)
 }
 
 input PremiumOrderInput {
@@ -2544,6 +2581,10 @@ type Query {
   """
   course(input: CourseCatalogInput!): CourseCatalogDetailType!
   """
+  The prediction of each case of a lab that asks one: question, options and the learner's choice; answer and why only once that case ran. COURSE_LESSON_NOT_FOUND, COURSE_PREMIUM_REQUIRED.
+  """
+  courseCasePredictions(input: CourseLessonInput!): CoursePredictionsType!
+  """
   Every case of a lab in order (happy, then unhappy) with status locked|open|red|green|error, everGreen, hintsOpened, diffAvailable, resetAvailable and the last run; currentCaseId is the first open case never green. COURSE_LESSON_NOT_FOUND, COURSE_PREMIUM_REQUIRED.
   """
   courseCases(input: CourseCasesInput!): CourseCasesType!
@@ -2553,7 +2594,7 @@ type Query {
   """
   courseLesson(input: CourseLessonInput!): CourseLessonType!
   """
-  The course catalog: every course {courseId, title, summary, lessons[{lessonId, concept, conceptTerm, title, available}]}; free for every signed-in learner (the lab doors keep their Premium gate).
+  The course catalog in the concept graph's teaching order: every course {courseId, title, summary, description, order, lessons[{lessonId, concept, conceptTerm, title, available}]}; free for every signed-in learner (the lab doors keep their Premium gate).
   """
   courses: [CourseCatalogType!]!
   experienceReviewers: [ReviewerType!]!

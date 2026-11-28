@@ -4,6 +4,7 @@ import {
     COURSE_HINT_LEVELS,
     type CourseCaseKind,
     type CourseCasesView,
+    type CoursePredictionsView,
     type CourseCaseSpecView,
     type CourseCaseStateView,
     type CourseCaseStatus,
@@ -34,6 +35,20 @@ export interface CaseRef {
     readonly hasReference: boolean
     /** The hint texts of the case, one per level; empty for a happy case that declares none. */
     readonly hints: ReadonlyArray<{ readonly vi: string; readonly en?: string | undefined }>
+    /** The question the case asks before its first run, or undefined when it asks none. */
+    readonly predict?: CasePredict | undefined
+}
+
+/** A text of the record in both languages, the English one optional. */
+type RecordText = { readonly vi: string; readonly en?: string | undefined }
+
+/** The question a case asks before its first run, as the record declares it. */
+export interface CasePredict {
+    readonly question: RecordText
+    readonly options: ReadonlyArray<{ readonly id: string; readonly text: RecordText }>
+    /** The id of the real outcome's option. */
+    readonly answer: string
+    readonly why: RecordText
 }
 
 /** What a learner has done with one case. */
@@ -46,6 +61,12 @@ export interface CaseMark {
     readonly everGreen: boolean
     /** Whether the learner opened the case's solution ("Kẹt quá? Xem lời giải"). */
     readonly solutionOpened: boolean
+    /** The option chosen before the first run, "" for a skip, null before. */
+    readonly predictedOption: string | null
+    /** When the newest hint level was opened, ISO 8601, or null. */
+    readonly hintOpenedAt: string | null
+    /** Whether the case first turned green after the solution was opened. */
+    readonly assisted: boolean
 }
 
 /** The newest stored run of one case. */
@@ -56,6 +77,8 @@ export interface CaseRun {
     readonly status: CourseRunStatus
     /** When it ran, ISO 8601. */
     readonly ranAt: string
+    /** When the relay stored it, ISO 8601: the server's clock, the one a hint is timed by. */
+    readonly storedAt: string
     /** How long it took, in milliseconds. */
     readonly durationMs: number
     /** The learner's commit it ran on, or null. */
@@ -71,12 +94,14 @@ export const caseOrderOf = (record: CourseLabRecord): ReadonlyArray<CaseRef> => 
         kind: "happy" as const,
         hasReference: each.hasReference === true && each.ref !== undefined,
         hints: (each.hints ?? []).slice(0, COURSE_HINT_LEVELS),
+        predict: each.predict,
     })),
     ...record.unhappy.map((each) => ({
         caseId: each.id,
         kind: "unhappy" as const,
         hasReference: each.hasReference,
         hints: each.hints.slice(0, COURSE_HINT_LEVELS),
+        predict: each.predict,
     })),
 ]
 
@@ -143,6 +168,16 @@ const lastRunViewOf = (run: CaseRun | undefined): CourseLastRunView | null =>
         : { ranAt: run.ranAt, durationMs: run.durationMs, learnerCommit: run.learnerCommit, failed: run.failed }
 
 /**
+ * True while the learner must run the case again before the next hint opens (owner 2026-11-28: a hint helps after an attempt, so level N+1
+ * opens only after a run made after level N was opened). It holds when a level is open, the case has a level left, and no run was stored
+ * after the newest level opened. A level opened before the time was kept (no `hintOpenedAt`) never locks the next.
+ */
+export const hintLockedOf = (mark: CaseMark | undefined, run: CaseRun | undefined, count: number): boolean => {
+    if (mark === undefined || mark.hintsOpened < 1 || mark.hintsOpened >= count || mark.hintOpenedAt === null) return false
+    return run === undefined || Date.parse(run.storedAt) <= Date.parse(mark.hintOpenedAt)
+}
+
+/**
  * Where the learner stands on every case: its status, whether it was ever green, the hints opened, the diff (only once green, and only
  * for a case with a reference rung), the reset (any case with a reference rung, happy ones the starter breaks included) and the newest run. The current case is the first unlocked case never green.
  */
@@ -165,6 +200,8 @@ export const casesViewOf = (
             everGreen,
             hintsOpened: mark?.hintsOpened ?? 0,
             solutionOpened: mark?.solutionOpened === true,
+            assisted: mark?.assisted === true,
+            hintLocked: hintLockedOf(mark, runOf.get(each.caseId), each.hints.length),
             diffAvailable: everGreen && each.hasReference,
             resetAvailable: each.hasReference,
             lastRun: lastRunViewOf(runOf.get(each.caseId)),
@@ -176,6 +213,46 @@ export const casesViewOf = (
 
 /** What opening hint level `level` of a case does, given the levels opened and the levels the case has. */
 export type HintDecision = "open" | "already-open" | "out-of-order" | "missing"
+
+/** The text of a record text in the asked locale: the English text when the record has it, Vietnamese otherwise. */
+const recordTextOf = (value: RecordText, locale: CourseLocale): string =>
+    locale === "en" ? (value.en ?? value.vi) : value.vi
+
+/**
+ * What every case that asks a prediction shows one learner (owner 2026-11-28, PRIMM). The question and its options are open from the
+ * start; the real outcome (`answer`) and its `why` leave the server only once the case is open and was run, so an unrun case never
+ * tells its own answer (conventions rule 4). A case without a stored run for a learner who never chose still tells it after the run.
+ */
+export const predictionsViewOf = (
+    order: ReadonlyArray<CaseRef>,
+    marks: ReadonlyArray<CaseMark>,
+    runs: ReadonlyArray<CaseRun>,
+    locale: CourseLocale,
+): CoursePredictionsView => {
+    const unlocked = unlockedIdsOf(order, marks)
+    const markOf = new Map(marks.map((mark) => [mark.caseId, mark]))
+    const ran = new Set(runs.map((run) => run.caseId))
+    return {
+        predictions: order.flatMap((each) => {
+            const { predict } = each
+            if (predict === undefined) return []
+            const chosen = markOf.get(each.caseId)?.predictedOption ?? null
+            const revealed = unlocked.has(each.caseId) && ran.has(each.caseId)
+            return [
+                {
+                    caseId: each.caseId,
+                    question: recordTextOf(predict.question, locale),
+                    options: predict.options.map((option) => ({ id: option.id, text: recordTextOf(option.text, locale) })),
+                    chosen: chosen === null || chosen === "" ? null : chosen,
+                    skipped: chosen === "",
+                    revealed,
+                    answer: revealed ? predict.answer : null,
+                    why: revealed ? recordTextOf(predict.why, locale) : null,
+                },
+            ]
+        }),
+    }
+}
 
 /** A level opens only when the level below is open; an open level answers again unchanged; a level the case lacks is missing. */
 export const hintDecisionOf = (opened: number, level: number, count: number): HintDecision => {

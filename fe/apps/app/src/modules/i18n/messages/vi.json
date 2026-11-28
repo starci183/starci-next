@@ -2508,7 +2508,7 @@
       "pageTitle": "Bài lab",
       "shell": {
         "title": "Lab {lab}",
-        "meta": "{services} service · {happy} ca happy path · {unhappy} ca unhappy path · {green} trên {total} ca đã qua",
+        "meta": "{services} service · {happy} ca happy path · {unhappy} ca unhappy path · {green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
         "breadcrumbs": "Đường dẫn",
         "essentials": "Essentials",
         "tabsLabel": "Bảy trang của bài lab",
@@ -2537,7 +2537,7 @@
         "outcomeCase": "Ca: {title}",
         "explainerAlt": "Sơ đồ giải thích {title}",
         "labTitle": "Bài lab trên máy bạn",
-        "labFigure": "{green} / {total} ca qua",
+        "labFigure": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
         "labMeta": "{services} service · {happy} ca happy path · {unhappy} ca unhappy path",
         "labMore": "+ {count} ca",
         "labStart": "Bắt đầu cài đặt",
@@ -2557,9 +2557,9 @@
         "empty": "Chưa có nội dung."
       },
       "loop": {
-        "happyTitle": "Happy path · {green} trên {total} ca đã qua",
-        "unhappyTitle": "Unhappy path · {green} trên {total} ca đã qua",
-        "countLine": "{green} trên {total} ca đã qua",
+        "happyTitle": "Happy path · {green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
+        "unhappyTitle": "Unhappy path · {green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
+        "countLine": "{green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
         "empty": "Bài này chưa có ca nào.",
         "situationTitle": "Tình huống",
         "checkTitle": "Kiểm tra",
@@ -2583,8 +2583,15 @@
         "resetWarning": "File của bạn không mất: relay cất nó sang nhánh cua-toi-luu-{caseId} trước khi đổi.",
         "happyIntro": "Code ban đầu còn sai vài chỗ nhỏ, kể cả ở happy path. Chạy từng ca, xem điều nào còn đỏ, sửa nhỏ trong file của bạn rồi chạy lại tới khi cả hai ca qua.",
         "unhappyIntro": "Mỗi ca là một câu hỏi đào sâu mà Thầy StarCi hay hỏi tiếp. Bạn chạy ca, xem điều kiện nào chưa đạt, sửa file rồi chạy lại cho tới khi qua. Qua ca này thì ca sau mới mở.",
-        "happyProgress": "{green} / {total} ca qua · qua cả {total} ca thì mở Unhappy path",
-        "unhappyProgress": "{green} / {total} ca qua · qua cả {total} ca thì mở Tổng kết",
+        "happyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì mở Unhappy path",
+        "unhappyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì mở Tổng kết",
+        "hintLocked": "Chạy lại sau khi sửa để mở gợi ý tiếp",
+        "predict": {
+          "skip": "Bỏ qua",
+          "guessed": "Em đoán: {guess}",
+          "told": "Em đoán: {guess} · Thực tế: {actual}",
+          "toldOnly": "Thực tế: {actual}"
+        },
         "beforeAfter": {
           "storyTitle": "Chuyện xảy ra",
           "brokenTitle": "Chưa sửa thì hỏng",
@@ -2599,6 +2606,7 @@
       },
       "status": {
         "green": "Đạt",
+        "assisted": "Đạt · có trợ giúp",
         "red": "Không đạt",
         "error": "Lỗi khi chạy",
         "open": "Chưa chạy",

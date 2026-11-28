@@ -7,7 +7,9 @@ import {
     caseStatusOf,
     casesViewOf,
     hintDecisionOf,
+    hintLockedOf,
     hintTextOf,
+    predictionsViewOf,
     architectureViewOf,
     lessonViewOf,
     unlockedIdsOf,
@@ -22,13 +24,25 @@ const record = (): CourseLabRecord => {
     return checked.record
 }
 
-const green = (...caseIds: Array<string>): Array<CaseMark> =>
-    caseIds.map((caseId) => ({ caseId, hintsOpened: 0, everGreen: true, solutionOpened: false }))
+/** A mark of a case with what the learner did; every part not named is untouched. */
+const mark = (caseId: string, over: Partial<CaseMark> = {}): CaseMark => ({
+    caseId,
+    hintsOpened: 0,
+    everGreen: false,
+    solutionOpened: false,
+    predictedOption: null,
+    hintOpenedAt: null,
+    assisted: false,
+    ...over,
+})
+
+const green = (...caseIds: Array<string>): Array<CaseMark> => caseIds.map((caseId) => mark(caseId, { everGreen: true }))
 
 const run = (caseId: string, status: CaseRun["status"]): CaseRun => ({
     caseId,
     status,
     ranAt: "2026-11-25T02:00:00.000Z",
+    storedAt: "2026-11-25T02:00:01.000Z",
     durationMs: 1200,
     learnerCommit: "a".repeat(40),
     failed:
@@ -160,7 +174,7 @@ describe("hintTextOf", () => {
 })
 
 describe("lessonViewOf", () => {
-    const marks: Array<CaseMark> = [{ caseId: "u1", hintsOpened: 2, everGreen: false, solutionOpened: false }]
+    const marks: Array<CaseMark> = [mark("u1", { hintsOpened: 2 })]
 
     it("releases the text of the opened hint levels only", () => {
         const view = lessonViewOf(record(), "abc123", marks, "vi")
@@ -239,10 +253,10 @@ describe("lessonViewOf", () => {
         expect(open).toEqual({ before: beforeAfter.before, after: null, fix: null, idea: null })
         const done = lessonViewOf(checked.record, "abc123", green(id), "vi").unhappy[0]?.beforeAfter
         expect(done).toEqual(beforeAfter)
-        const solved = [{ caseId: id, hintsOpened: 0, everGreen: false, solutionOpened: true }]
+        const solved = [mark(id, { solutionOpened: true })]
         expect(lessonViewOf(checked.record, "abc123", solved, "vi").unhappy[0]?.beforeAfter).toEqual(beforeAfter)
         // Every hint level opened no longer reveals the fix (owner 2026-11-28): only green once or the solution pressed.
-        const hinted = [{ caseId: id, hintsOpened: 3, everGreen: false, solutionOpened: false }]
+        const hinted = [mark(id, { hintsOpened: 3 })]
         expect(lessonViewOf(checked.record, "abc123", hinted, "vi").unhappy[0]?.beforeAfter).toEqual({
             before: beforeAfter.before,
             after: null,
@@ -250,7 +264,7 @@ describe("lessonViewOf", () => {
             idea: null,
         })
         // The solution of another case reveals nothing here.
-        const elsewhere = [{ caseId: "other", hintsOpened: 0, everGreen: false, solutionOpened: true }]
+        const elsewhere = [mark("other", { solutionOpened: true })]
         expect(lessonViewOf(checked.record, "abc123", elsewhere, "vi").unhappy[0]?.beforeAfter?.after).toBeNull()
         expect(lessonViewOf(record(), "abc123", [], "vi").happy[0]?.beforeAfter).toBeNull()
     })
@@ -528,5 +542,101 @@ describe("architectureViewOf", () => {
             excerpt: { from: 1, to: 4, code: null },
             marks: [],
         })
+    })
+})
+
+describe("hint gating, assisted and predictions", () => {
+    const opened = "2026-11-25T02:00:00.000Z"
+    const stored = (storedAt: string): CaseRun => ({ ...run("u1", "red"), storedAt })
+
+    it("locks the next hint level until a run is stored after the newest level opened", () => {
+        const one = mark("u1", { hintsOpened: 1, hintOpenedAt: opened })
+        expect(hintLockedOf(one, undefined, 3)).toBe(true)
+        expect(hintLockedOf(one, stored("2026-11-25T01:59:59.000Z"), 3)).toBe(true)
+        expect(hintLockedOf(one, stored("2026-11-25T02:00:00.000Z"), 3)).toBe(true)
+        expect(hintLockedOf(one, stored("2026-11-25T02:00:01.000Z"), 3)).toBe(false)
+    })
+
+    it("never locks when no level is open, every level is open, or the level was opened before the time was kept", () => {
+        expect(hintLockedOf(undefined, undefined, 3)).toBe(false)
+        expect(hintLockedOf(mark("u1"), undefined, 3)).toBe(false)
+        expect(hintLockedOf(mark("u1", { hintsOpened: 3, hintOpenedAt: opened }), undefined, 3)).toBe(false)
+        expect(hintLockedOf(mark("u1", { hintsOpened: 1 }), undefined, 3)).toBe(false)
+    })
+
+    it("shows hintLocked and assisted on the case state", () => {
+        const view = casesViewOf(
+            caseOrderOf(record()),
+            [...green("h1", "h2"), mark("u1", { hintsOpened: 1, hintOpenedAt: opened, assisted: true })],
+            [stored("2026-11-25T01:00:00.000Z")],
+        )
+        const u1 = view.cases.find((each) => each.caseId === "u1")
+        expect(u1).toMatchObject({ hintLocked: true, assisted: true })
+        expect(view.cases.find((each) => each.caseId === "h1")).toMatchObject({ hintLocked: false, assisted: false })
+    })
+
+    const predicting = (): CourseLabRecord => {
+        const raw = labRecordFixture()
+        const happy = raw.happy as Array<Record<string, unknown>>
+        happy[0] = {
+            ...happy[0],
+            predict: {
+                question: "Chạy ca này, em đoán order thế nào?",
+                options: [
+                    { id: "a", text: "confirmed" },
+                    { id: "b", text: { vi: "vẫn pending", en: "still pending" } },
+                ],
+                answer: "b",
+                why: "Code chưa gọi `orders.confirm`.",
+            },
+        }
+        const checked = courseLabCheckOf("saga-compensation", raw)
+        if (!checked.ok) throw new Error(checked.refusal)
+        return checked.record
+    }
+
+    it("tells the outcome of a prediction only once its open case ran", () => {
+        const order = caseOrderOf(predicting())
+        const before = predictionsViewOf(order, [], [], "vi").predictions
+        expect(before).toEqual([
+            {
+                caseId: "h1",
+                question: "Chạy ca này, em đoán order thế nào?",
+                options: [
+                    { id: "a", text: "confirmed" },
+                    { id: "b", text: "vẫn pending" },
+                ],
+                chosen: null,
+                skipped: false,
+                revealed: false,
+                answer: null,
+                why: null,
+            },
+        ])
+        const chose = predictionsViewOf(order, [mark("h1", { predictedOption: "a" })], [{ ...run("h1", "red") }], "en").predictions[0]
+        expect(chose).toMatchObject({ chosen: "a", revealed: true, answer: "b", why: "Code chưa gọi `orders.confirm`." })
+        expect(chose?.options[1]?.text).toBe("still pending")
+        const skipped = predictionsViewOf(order, [mark("h1", { predictedOption: "" })], [], "vi").predictions[0]
+        expect(skipped).toMatchObject({ chosen: null, skipped: true, revealed: false, answer: null })
+    })
+
+    it("keeps a run of a locked case from revealing its outcome", () => {
+        const raw = labRecordFixture()
+        const happy = raw.happy as Array<Record<string, unknown>>
+        happy[1] = { ...happy[1], predict: { question: "q", options: [{ id: "a", text: "x" }, { id: "b", text: "y" }], answer: "a", why: "w" } }
+        const checked = courseLabCheckOf("saga-compensation", raw)
+        if (!checked.ok) throw new Error(checked.refusal)
+        const view = predictionsViewOf(caseOrderOf(checked.record), [], [run("h2", "red")], "vi")
+        expect(view.predictions[0]).toMatchObject({ caseId: "h2", revealed: false, answer: null })
+    })
+
+    it("drops a malformed prediction alone: the answer is no option, or an option id repeats", () => {
+        const raw = labRecordFixture()
+        const happy = raw.happy as Array<Record<string, unknown>>
+        happy[0] = { ...happy[0], predict: { question: "q", options: [{ id: "a", text: "x" }, { id: "b", text: "y" }], answer: "z", why: "w" } }
+        happy[1] = { ...happy[1], predict: { question: "q", options: [{ id: "a", text: "x" }, { id: "a", text: "y" }], answer: "a", why: "w" } }
+        const checked = courseLabCheckOf("saga-compensation", raw)
+        if (!checked.ok) throw new Error(checked.refusal)
+        expect(caseOrderOf(checked.record).every((each) => each.predict === undefined)).toBe(true)
     })
 })

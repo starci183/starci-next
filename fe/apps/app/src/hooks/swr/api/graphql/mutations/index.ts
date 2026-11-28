@@ -103,5 +103,7 @@ export { MUTATE_OPEN_COURSE_HINT_SWR_KEY, useMutateOpenCourseHintSwr } from "./u
 export type { OpenedCourseHint } from "./useMutateOpenCourseHintSwr"
 export { MUTATE_OPEN_COURSE_SOLUTION_SWR_KEY, useMutateOpenCourseSolutionSwr } from "./useMutateOpenCourseSolutionSwr"
 export type { OpenedCourseSolution } from "./useMutateOpenCourseSolutionSwr"
+export { MUTATE_PREDICT_COURSE_CASE_SWR_KEY, useMutatePredictCourseCaseSwr } from "./useMutatePredictCourseCaseSwr"
+export type { PredictedCourseCase } from "./useMutatePredictCourseCaseSwr"
 export { MUTATE_ISSUE_RELAY_PAIR_CODE_SWR_KEY, useMutateIssueRelayPairCodeSwr } from "./useMutateIssueRelayPairCodeSwr"
 export type { IssuedRelayPairCode } from "./useMutateIssueRelayPairCodeSwr"

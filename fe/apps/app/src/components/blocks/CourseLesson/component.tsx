@@ -245,6 +245,7 @@ const loopBodyOf = (props: CourseLessonBaseProps, view: CourseLessonView, isLoad
                 onSelect={props.on.selectCase}
                 onHint={props.on.openHint}
                 onSolution={props.on.openSolution}
+                onPredict={props.on.predict}
                 />
             </Stack>,
         )}

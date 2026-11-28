@@ -6,12 +6,13 @@ import { useSession } from "@/hooks/auth"
 import { slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useDocumentTitle } from "@/hooks/title"
 import { lessonAuditEnabled } from "@/modules/config"
-import { casesOf, coursePagesOf, greenCountOf, loopOf, pageOf, selectedCaseOf } from "@/modules/course-lesson"
+import { assistedCountOf, casesOf, coursePagesOf, greenCountOf, loopOf, pageOf, selectedCaseOf } from "@/modules/course-lesson"
 import { APP_ROUTES, courseLessonPath, signInRedirectHref } from "@/modules/routes"
 import { PLACEHOLDER_VIEW, viewOf, type CourseLessonRoute, type CourseLessonScreen } from "./courseLesson.shared"
 import { useCourseHints } from "./useCourseHints"
 import { useCourseLessonReads } from "./useCourseLessonReads"
 import { useCourseLoopLabels } from "./useCourseLoopLabels"
+import { useCoursePredict } from "./useCoursePredictions"
 import { useCoursePageLabels } from "./useCoursePageLabels"
 import { useCourseShellLabels } from "./useCourseShellLabels"
 import { useCourseSpent } from "./useCourseSpent"
@@ -31,6 +32,7 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
     const kind = page === "happy" ? "happy" : "unhappy"
     const reads = useCourseLessonReads(route.courseId, route.lessonId, locale, page === "happy" || page === "unhappy", page === "audit")
     const hints = useCourseHints({ lessonId: route.lessonId, locale, onOpened: reads.refresh })
+    const predict = useCoursePredict({ lessonId: route.lessonId, onStored: reads.refreshPredictions })
     const spentMs = useCourseSpent(route.lessonId)
     const shell = useCourseShellLabels()
     const loops = useCourseLoopLabels()
@@ -50,6 +52,8 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
               labPhase: reads.labPhase,
               isPassed: reads.isPassed,
               hints,
+              predict,
+              predictions: reads.predictions ?? [],
               spentMs,
               shell,
               loopWords: loops.words,
@@ -87,7 +91,7 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
                 architecture: pages.architecture.labels,
                 production: pages.production.labels,
                 audit: pages.audit.labels,
-                loop: loops.labelsOf(kind, greenCountOf(cases, kind), loopOf(cases, kind).length),
+                loop: loops.labelsOf(kind, greenCountOf(cases, kind), loopOf(cases, kind).length, assistedCountOf(cases, kind)),
             },
             catalogHref: APP_ROUTES.essentials,
             plansHref: APP_ROUTES.premium,
@@ -103,6 +107,7 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
             selectCase: (caseId) => router.replace(courseLessonPath(route.courseId, route.lessonId, page, caseId)),
             openHint: hints.open,
             openSolution: hints.openSolution,
+            predict: predict.choose,
             dismissHint: hints.dismiss,
             openPlans: () => router.push(APP_ROUTES.premium),
         },

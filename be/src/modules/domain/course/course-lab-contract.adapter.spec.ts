@@ -41,6 +41,7 @@ const latestRows = (...red: Array<string>) =>
         case_id,
         status: red.includes(case_id) ? "red" : "green",
         ran_at: new Date("2026-11-25T02:00:00.000Z"),
+        created_at: new Date("2026-11-25T02:00:01.000Z"),
         duration_ms: 900,
         learner_commit: "a".repeat(40),
         failed: red.includes(case_id) ? { invariant: null, message: "red again" } : null,

@@ -1,5 +1,5 @@
 import { Field, InputType, Int } from "@nestjs/graphql"
-import { IsIn, IsInt, IsString, Matches, Max, MaxLength, Min } from "class-validator"
+import { IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from "class-validator"
 import { COURSE_HINT_LEVELS, type CourseLocale } from "@modules/domain/course"
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/u
@@ -51,4 +51,23 @@ export class OpenCourseSolutionInput extends CourseCasesInput {
     @MaxLength(100)
     @Matches(SLUG)
     caseId!: string
+}
+
+@InputType()
+/** The option the learner chose for the question of one case before its first run, or none to skip it. */
+export class PredictCourseCaseInput extends CourseCasesInput {
+    /** The case id, a lowercase slug. */
+    @Field(() => String)
+    @IsString()
+    @MaxLength(100)
+    @Matches(SLUG)
+    caseId!: string
+
+    /** The option id chosen, a lowercase slug; left out to skip the question. */
+    @Field(() => String, { nullable: true })
+    @IsOptional()
+    @IsString()
+    @MaxLength(100)
+    @Matches(SLUG)
+    optionId?: string | null
 }

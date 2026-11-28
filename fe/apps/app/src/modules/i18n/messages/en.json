@@ -2508,7 +2508,7 @@
       "pageTitle": "Lab lesson",
       "shell": {
         "title": "Lab {lab}",
-        "meta": "{services} services · {happy} normal cases · {unhappy} failure cases · {green} of {total} cases passed",
+        "meta": "{services} services · {happy} normal cases · {unhappy} failure cases · {green} of {total} cases passed{assisted, plural, =0 {} other { · # with help}}",
         "breadcrumbs": "Breadcrumb",
         "essentials": "Essentials",
         "tabsLabel": "The seven pages of the lab",
@@ -2537,7 +2537,7 @@
         "outcomeCase": "Case: {title}",
         "explainerAlt": "Diagram explaining {title}",
         "labTitle": "The lab on your machine",
-        "labFigure": "{green} / {total} cases pass",
+        "labFigure": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}}",
         "labMeta": "{services} services · {happy} normal cases · {unhappy} failure cases",
         "labMore": "+ {count} cases",
         "labStart": "Start the setup",
@@ -2557,9 +2557,9 @@
         "empty": "Nothing here yet."
       },
       "loop": {
-        "happyTitle": "Normal cases · {green} of {total} passed",
-        "unhappyTitle": "Unhappy path · {green} of {total} cases passed",
-        "countLine": "{green} of {total} cases passed",
+        "happyTitle": "Normal cases · {green} of {total} passed{assisted, plural, =0 {} other { · # with help}}",
+        "unhappyTitle": "Unhappy path · {green} of {total} cases passed{assisted, plural, =0 {} other { · # with help}}",
+        "countLine": "{green} of {total} cases passed{assisted, plural, =0 {} other { · # with help}}",
         "empty": "This lesson has no cases yet.",
         "situationTitle": "Situation",
         "checkTitle": "Check",
@@ -2583,8 +2583,15 @@
         "resetWarning": "Your file is not lost: the relay keeps it on the branch cua-toi-luu-{caseId} before it changes anything.",
         "happyIntro": "The starting code is wrong in a few small places, the normal cases included. Run each case, see which check is still red, make a small fix in your file and run again until both cases pass.",
         "unhappyIntro": "Each case is a follow-up an interviewer would throw at you. Run it, see what is not right yet, edit your file and run it again until it passes. The next case opens when the one before it passes.",
-        "happyProgress": "{green} / {total} cases pass · pass all {total} to open When things fail",
-        "unhappyProgress": "{green} / {total} cases pass · pass all {total} to open the recap",
+        "happyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open When things fail",
+        "unhappyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the recap",
+        "hintLocked": "Run again after your fix to open the next hint",
+        "predict": {
+          "skip": "Skip",
+          "guessed": "You guessed: {guess}",
+          "told": "You guessed: {guess} · Actual: {actual}",
+          "toldOnly": "Actual: {actual}"
+        },
         "beforeAfter": {
           "storyTitle": "What happens",
           "brokenTitle": "What breaks before the fix",
@@ -2599,6 +2606,7 @@
       },
       "status": {
         "green": "Passed",
+        "assisted": "Passed with help",
         "red": "Not passed",
         "error": "Run failed",
         "open": "Not run",

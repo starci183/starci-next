@@ -6,7 +6,7 @@ import {
     type CourseProductionView,
 } from "@starci-next/ui"
 import { diagramOf } from "./diagram"
-import { isGreenNow, loopOf, termOf, type CourseCase, type CourseLessonRecord } from "./lesson"
+import { assistedCountOf, isGreenNow, loopOf, termOf, type CourseCase, type CourseLessonRecord } from "./lesson"
 import { askerOf, conceptBriefOf, termsOf } from "./narration"
 import { localized, unquoted, type LocalizedText } from "./views"
 import type { CourseIntroWords, CourseLoopWords, CoursePatternWords, CourseProductionWords } from "./words"
@@ -111,7 +111,7 @@ const labCardOf = (
     const total = cases.length
     return {
         title: card.title,
-        figure: intro.labFigure(green, total),
+        figure: intro.labFigure(green, total, assistedCountOf(cases)),
         percent: total === 0 ? 0 : Math.round((green / total) * 100),
         meta: intro.labMeta({ services: lesson.stack.services.length, happy: lesson.happy.length, unhappy: lesson.unhappy.length }),
         rows: card.rows,

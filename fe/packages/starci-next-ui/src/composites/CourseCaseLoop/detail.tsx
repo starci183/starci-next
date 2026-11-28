@@ -1,4 +1,4 @@
-import { Button, Cluster, CopyField, Disclosure, Grid, IconTile, Stack, Text } from "@starci/grammar/common"
+import { Button, Cluster, CopyField, Disclosure, Grid, IconTile, RadioGroup, Stack, Text, TextAction } from "@starci/grammar/common"
 import type { ReactNode } from "react"
 import { ITEM_TILE } from "../../leaves/Icon"
 import { InterviewerQuote, NarrationText, narrationTermsOf, type NarrationTerm } from "../Narration"
@@ -12,6 +12,7 @@ import type {
     CourseCopyLabels,
     CourseHintLevelView,
     CourseInvariantView,
+    CoursePredictView,
 } from "./types"
 
 /** What one command line needs. */
@@ -180,6 +181,53 @@ const FixBody = (props: { readonly view: CourseCaseBeforeAfterView; readonly lab
     )
 }
 
+/** What the prediction of a case needs. */
+type PredictBlockProps = {
+    readonly predict: CoursePredictView
+    readonly skip: string
+    readonly onPick: (optionId: string) => void
+    readonly onSkip: () => void
+}
+
+/**
+ * The question a case asks before its first run: the options as rows (choosing one stores it at once) and a quiet "Bỏ qua" that never
+ * blocks the run command under it. Once chosen it is one line, and after the run the guess against the real outcome with its why.
+ */
+const PredictBlock = (props: PredictBlockProps) => {
+    const { predict } = props
+    if (predict.mode !== "ask") {
+        return (
+            <Stack gap="identity">
+                <Text as="p">{predict.summary}</Text>
+                {predict.why === "" ? null : (
+                    <Text as="p" tone="muted">
+                        <NarrationText text={predict.why} terms={[]} />
+                    </Text>
+                )}
+            </Stack>
+        )
+    }
+    return (
+        <Stack gap="inline">
+            <Text as="p">{predict.question}</Text>
+            <RadioGroup
+                label={predict.question}
+                isLabelHidden
+                appearance="rows"
+                isDisabled={predict.isPending}
+                options={predict.options.map((option) => ({ value: option.id, label: option.label }))}
+                value={null}
+                onValueChange={props.onPick}
+            />
+            <Stack gap="identity" align="start">
+                <TextAction appearance="muted" size="sm" isDisabled={predict.isPending} onPress={props.onSkip}>
+                    {props.skip}
+                </TextAction>
+            </Stack>
+        </Stack>
+    )
+}
+
 /** What the hint ladder needs. */
 type HintLadderProps = {
     readonly levels: ReadonlyArray<CourseHintLevelView>
@@ -210,12 +258,15 @@ const HintLadder = (props: HintLadderProps) => {
                         }
                     />
                 ))}
-            {next === undefined ? null : (
+            {next === undefined ? null : next.lockedNote === "" ? (
                 <Stack gap="identity" align="start">
                     <Button variant="border" size="sm" isPending={next.isOpening} onPress={() => props.onOpen(next.level)}>
                         {props.labels.openHint(next.level)}
                     </Button>
                 </Stack>
+            ) : (
+                // A hint helps after an attempt (owner 2026-11-28): the next level waits for a run made after the one before it.
+                <Text tone="muted">{next.lockedNote}</Text>
             )}
         </Stack>
     )
@@ -227,6 +278,8 @@ type CaseDetailProps = {
     readonly labels: CourseCaseLoopLabels
     readonly onHint: (caseId: string, level: number) => void
     readonly onSolution?: ((caseId: string) => void) | undefined
+    /** Called when the learner answers the case's prediction: an option id, or null to skip it. */
+    readonly onPredict?: ((caseId: string, optionId: string | null) => void) | undefined
 }
 
 /**
@@ -280,6 +333,14 @@ export const CaseDetail = (props: CaseDetailProps) => {
                 </Part>
             )}
             <Part n={3 + 2 * extra} title={labels.checkTitle} state={checkState}>
+                {detail.predict === undefined ? null : (
+                    <PredictBlock
+                        predict={detail.predict}
+                        skip={labels.predictSkip}
+                        onPick={(optionId) => props.onPredict?.(detail.id, optionId)}
+                        onSkip={() => props.onPredict?.(detail.id, null)}
+                    />
+                )}
                 {detail.run === undefined ? null : <CommandLine command={detail.run} copy={labels.copy} />}
                 {detail.hints === undefined ? null : (
                     <HintLadder

@@ -67,6 +67,14 @@ export class CourseCaseStateType {
     @Field(() => Boolean)
     solutionOpened!: boolean
 
+    /** Whether the case first turned green after its solution was opened: passed with help, never counted as mastered. */
+    @Field(() => Boolean)
+    assisted!: boolean
+
+    /** Whether the next hint level waits for a run: a level is open and no run was stored after it. */
+    @Field(() => Boolean)
+    hintLocked!: boolean
+
     /** Whether the diff against the reference is available (the case was green). */
     @Field(() => Boolean)
     diffAvailable!: boolean
