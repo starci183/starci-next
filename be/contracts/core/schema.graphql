@@ -351,6 +351,7 @@ type CourseFailureType {
   actual: String
   expected: String
   invariant: String
+  invariants: [String!]!
   message: String!
 }
 
@@ -2933,6 +2934,7 @@ input RelayLabCaseFailureInput {
   actual: String @inputBounds(maxLength: 300)
   expected: String @inputBounds(maxLength: 300)
   invariant: String
+  invariants: [String!] @inputBounds(maxItems: 30)
   message: String! @inputBounds(maxLength: 1000)
 }
 
