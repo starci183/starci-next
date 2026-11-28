@@ -2734,6 +2734,7 @@
           "happy": "Happy",
           "unhappy": "Unhappy"
         },
+        "pathNoFault": "No fault",
         "pathImpact": {
           "high": "high",
           "medium": "medium",

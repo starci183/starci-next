@@ -136,6 +136,8 @@ export type CourseAuditWords = {
     /** The paths table's words: the kind of a case in one word (`Happy`) and its impact in one word (`cao`). */
     readonly pathKind: { readonly happy: string; readonly unhappy: string }
     readonly pathImpact: { readonly high: string; readonly medium: string; readonly low: string }
+    /** The fault cell of a happy case, which has no chaos switch (`Không có sự cố`). */
+    readonly pathNoFault: string
     /** The caution of a rote fix; its text is the record's `mechanicalWhy`, else this line. */
     readonly mechanicalTitle: string
     readonly mechanicalText: string

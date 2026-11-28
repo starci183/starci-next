@@ -62,6 +62,7 @@ export const useCoursePageLabels = (): CoursePageLabels => {
                 impact: { high: t("audit.impact.high"), medium: t("audit.impact.medium"), low: t("audit.impact.low") },
                 caseKind: { happy: t("audit.caseKind.happy"), unhappy: t("audit.caseKind.unhappy") },
                 pathKind: { happy: t("audit.pathKind.happy"), unhappy: t("audit.pathKind.unhappy") },
+                pathNoFault: t("audit.pathNoFault"),
                 pathImpact: {
                     high: t("audit.pathImpact.high"),
                     medium: t("audit.pathImpact.medium"),
