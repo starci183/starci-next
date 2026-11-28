@@ -1,7 +1,7 @@
 "use client"
 
 import { Button, Cluster, Code, CopyField, Disclosure, Grid, IconTile, RadioGroup, Stack, Text, TextAction } from "@starci/grammar/common"
-import { useState, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { ITEM_TILE } from "../../leaves/Icon"
 import { InterviewerQuote, NarrationText, narrationTermsOf, type NarrationTerm } from "../Narration"
 import type {
@@ -233,37 +233,35 @@ const PredictBlock = (props: PredictBlockProps) => {
  * 20 step tile (its order; the danger tone on the line where the condition broke), then the service as code and what happened; the small
  * line under it carries the time, the kind, the money and the status. Collapsible, open by default: it is what the red run teaches.
  */
-const RunTimeline = (props: { readonly view: CourseRunTimelineView }) => {
-    // Open at first: the story is what a red run teaches. The title folds it; its events are drawn only while it is open (a Disclosure
-    // mounted inside the case's own animated panel never measured its body, so the story stayed at zero height).
-    const [isOpen, setOpen] = useState(true)
-    return (
-        <Stack gap="inline" align="start">
-            <TextAction appearance="muted" size="sm" onPress={() => setOpen((open) => !open)}>
-                {props.view.title}
-            </TextAction>
-            {isOpen ? (
-                <Stack gap="inline">
-                    {props.view.events.map((event, index) => (
-                        <Cluster key={event.id} gap="inline" align="start" wrap={false}>
-                            <IconTile step={index + 1} tone={event.isFailed ? "danger" : "neutral"} {...ITEM_TILE} />
-                            <Stack gap="identity">
-                                <Text as="p" isStrong={event.isFailed}>
-                                    {event.service === "" ? null : <Code>{event.service}</Code>}
-                                    {event.service === "" ? "" : " "}
-                                    {event.text}
-                                </Text>
-                                <Text as="p" role="caption" tone="muted">
-                                    {event.meta}
-                                </Text>
-                            </Stack>
-                        </Cluster>
-                    ))}
-                </Stack>
-            ) : null}
-        </Stack>
-    )
-}
+const RunTimeline = (props: { readonly view: CourseRunTimelineView }) => (
+    // Open at first: the story is what a red run teaches; the learner may fold it. (A Disclosure inside the case’s Accordion panel stayed
+    // shut until Grammar 0.64.12 stood it outside the Accordion’s group state; the dev overlay carries that, prod needs the public release.)
+    <Disclosure
+        kind="quiet"
+        headingLevel={4}
+        defaultExpanded
+        title={props.view.title}
+        body={
+            <Stack gap="inline">
+                {props.view.events.map((event, index) => (
+                    <Cluster key={event.id} gap="inline" align="start" wrap={false}>
+                        <IconTile step={index + 1} tone={event.isFailed ? "danger" : "neutral"} {...ITEM_TILE} />
+                        <Stack gap="identity">
+                            <Text as="p" isStrong={event.isFailed}>
+                                {event.service === "" ? null : <Code>{event.service}</Code>}
+                                {event.service === "" ? "" : " "}
+                                {event.text}
+                            </Text>
+                            <Text as="p" role="caption" tone="muted">
+                                {event.meta}
+                            </Text>
+                        </Stack>
+                    </Cluster>
+                ))}
+            </Stack>
+        }
+    />
+)
 
 /** What the hint ladder needs. */
 type HintLadderProps = {
