@@ -43,6 +43,8 @@ export const useQueryCourseLabSwr = (
             return data.courseLab
         },
         {
+            // The app default dedupes a timed refresh for a minute; under the shortest poll every tick must read.
+            dedupingInterval: 1000,
             refreshInterval: (lab) => {
                 if (isRequested || isBusy(lab)) return BUSY_POLL_MS
                 return lab === undefined || lab.device !== "online" ? WAITING_POLL_MS : IDLE_POLL_MS
