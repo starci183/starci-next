@@ -142,10 +142,13 @@ const EXPLAINER_IDS = [
     "transaction-acid",
 ] as const
 
+/** Explainers redrawn under a new file name, because the old URL is cached by the CDN: concept to file stem. */
+const EXPLAINER_FILES: Readonly<Record<string, string>> = { saga: "saga-v2" }
+
 /** The explainer of a concept, 1672 by 941, or undefined for a concept that has none yet: its intro page then shows no picture. */
 export const explainerArt = (concept: string): ArtAsset | undefined =>
     (EXPLAINER_IDS as readonly string[]).includes(concept)
-        ? { key: `art/explainers/${concept}.webp`, width: 1672, height: 941 }
+        ? { key: `art/explainers/${EXPLAINER_FILES[concept] ?? concept}.webp`, width: 1672, height: 941 }
         : undefined
 
 /** The picture of an Essentials topic by its id; a topic without one gets the essentials hero. */
