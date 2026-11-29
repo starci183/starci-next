@@ -878,32 +878,28 @@
         "create": "Tạo dự án",
         "emptyTitle": "Bạn chưa có dự án nào",
         "emptyText": "Mang dự án đầu tiên của bạn vào: đề tài nào, ngôn ngữ nào cũng được, rồi thêm thư mục starci/ bằng một lệnh.",
-        "listLabel": "Dự án của bạn",
+        "listLabel": "Dự án",
         "progressLabel": "Concept đã chứng minh",
         "ribbonLabel": "Tổng quan dự án",
         "figures": {
           "proved": "Concept đã chứng minh",
+          "practising": "Concept đang luyện",
           "milestones": "Milestone xong",
-          "cv": "Dòng CV xác minh",
-          "practising": "Concept đang luyện"
-        },
-        "columns": {
-          "project": "Dự án",
-          "kind": "Loại",
-          "milestone": "Milestone hiện tại",
-          "progress": "Tiến độ",
-          "ci": "CI"
+          "cv": "Dòng CV xác minh"
         },
         "noMilestone": "Chưa có",
         "progress": "{proved}/{count}",
-        "note": "Không có dự án mẫu: dự án nào cũng là code của chính bạn, mọi chủ đề, mọi ngôn ngữ.",
         "ci": {
           "none": "Chưa nối CI",
           "passed": "Xanh",
           "failed": "Đỏ"
         },
         "addTitle": "Mang repo tiếp theo",
-        "addText": "Một lệnh thêm thư mục starci/"
+        "addText": "Một lệnh thêm thư mục starci/",
+        "addCommandLabel": "Lệnh thêm thư mục starci/",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép",
+        "copyFailed": "Chưa sao chép được"
       },
       "new": {
         "title": "Tạo dự án",
