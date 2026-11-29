@@ -81,18 +81,8 @@ const catalogTitleOf = (params: CourseViewParams): string => {
     return entry === undefined ? params.shell.title(params.lesson.lab) : localized(entry.title, params.locale)
 }
 
-/**
- * The title of the page. The first four pages must not name the lesson's concept (the REF rule: the learner has not met it yet), and the
- * catalog's title may, so they carry the title the record's hook gives (a plain-words title of the situation); the naming and submit pages
- * carry the catalog's. A record with no hook title falls back to the catalog's.
- */
-const lessonTitleOf = (params: CourseViewParams): string => {
-    const hookTitle = params.lesson.hook?.title
-    // The dev-only audit is the editors' page: it carries the catalog's title, like the naming and submit pages.
-    const isBeforeNaming = params.route.page !== "pattern" && params.route.page !== "submit" && params.route.page !== "audit"
-    if (isBeforeNaming && hookTitle !== undefined && hookTitle !== null) return localized(hookTitle, params.locale)
-    return catalogTitleOf(params)
-}
+/** The title of every page of the lesson: the catalog's, the concept's English name (lessons.md section 1, the title is the concept name, 100% English). */
+const lessonTitleOf = (params: CourseViewParams): string => catalogTitleOf(params)
 
 /** The lesson as the page draws it: the band, the pages' views and what the lab panel beside a loop is handed. */
 export type CourseLessonView = {

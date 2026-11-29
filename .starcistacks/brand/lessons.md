@@ -15,7 +15,7 @@ không để góp ý chỉ nằm trong chat.
   "đôi cuối") hay bất cứ chi tiết bán lẻ nào kể chuyện thay cho dữ liệu. Ví dụ: "user `c-minh` đặt order `ord-001` cho product
   `sku-42` giá 1.200.000đ", tên ca "Checkout một order, mọi chặng đều thông". (2026-11-29: "không giày dép, là đơn hàng…
   ngôn ngữ IT nó thế".)
-- Tiêu đề bài là **tên khái niệm**: "Idempotency key", "Saga", "Transaction (ACID)". Không dùng một câu chuyện làm
+- Tiêu đề bài là **tên khái niệm bằng tiếng Anh**, 100%, giống nhau ở danh sách và ở mọi trang của bài: "Idempotency key", "Saga", "Transaction (ACID)" (2026-11-29: "title 100% eng"). Không dùng một câu chuyện làm
   tiêu đề. Dòng mô tả một câu, nói khái niệm làm được gì, cũng bằng tên kỹ thuật.
   (2026-11-27: "không ghi shop, tiêu đề phải là Idempotency key".)
 - Giọng vẫn là người dẫn dắt nói với "bạn", mở bằng câu phỏng vấn học viên hôm nay chưa trả lời được
