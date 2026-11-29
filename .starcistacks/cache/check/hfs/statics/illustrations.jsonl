@@ -1,0 +1,14 @@
+{"data":{},"findings":[],"hash":"21202402590ff5920d7174ca55fa6ed3897b33f50aac065f72b524e26ff9cedf","path":"statics/illustrations/empty/essentials-empty.png","step":"file-rules"}
+{"data":{},"findings":[],"hash":"8399634ff7ffb492d1f47ce1b891c5ddf4704fd194a51511f22cd728b824beb7","path":"statics/illustrations/empty/essentials-empty.prompt.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"65b262c9b96192c8ed700174f085902ee50ab4cb018bd3386264a78e7432236f","path":"statics/illustrations/empty/hoc-first-visit.png","step":"file-rules"}
+{"data":{},"findings":[],"hash":"4570df44531468fe24a605c1a93b41f88b176a6db46b62d0d02806b07f4ed844","path":"statics/illustrations/empty/hoc-first-visit.prompt.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"483a1fedd9ded10c296a488ecd273e18b3ff241c7b3a017f9602974e903546b5","path":"statics/illustrations/empty/kich-ban-no-machine.png","step":"file-rules"}
+{"data":{},"findings":[],"hash":"fce6cd143262d8e77859df4f2f61f348838e81c120169187b9cf682b8eb9e0c1","path":"statics/illustrations/empty/kich-ban-no-machine.prompt.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"be147b0e87beab6620f8d4d92cb8cc8c6378e19ecbfbbd7e0d97f9070cc2ce98","path":"statics/illustrations/errors/not-found.png","step":"file-rules"}
+{"data":{},"findings":[],"hash":"a96abb535f2493fa45d4df291fd6a3c3182778a9384d57b3bd0f14d993c5a098","path":"statics/illustrations/errors/not-found.prompt.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ab5254725963f7b810e02894594a47cae95b5bff679298628c04597108d6ab80","path":"statics/illustrations/errors/server-error.png","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ee0be70397868761b80320b61f9a13099ea400a8ab1aa0a2a27add7643f12fc9","path":"statics/illustrations/errors/server-error.prompt.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f6175ee45e0ea203c2dcba19a46d5b6a416fcbd94cbfd083483b9d3d108c6f04","path":"statics/illustrations/states/premium-activated.png","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f0185771cd6f26d998b572cada44098f4f79a705c6c1efc0d35724c7e10401c7","path":"statics/illustrations/states/premium-activated.prompt.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"17dc8fb434825ba081122fdbd9dc7089be2ba8bad2840dc5d94197487fc40df8","path":"statics/illustrations/states/projects-paywall.png","step":"file-rules"}
+{"data":{},"findings":[],"hash":"de822bce80558c396af175e7a542afb9910f32709b2dfb2bca4f5444dd4e4fa6","path":"statics/illustrations/states/projects-paywall.prompt.yaml","step":"file-rules"}

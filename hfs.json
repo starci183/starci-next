@@ -1,5 +1,12 @@
 {
   "deps": { "devAllowsLocalRegistry": true },
+  "db": {
+    "destructiveRulings": [
+      { "migration": "db/migrations/20261124070000_relay-events-slot-bugs.sql", "objects": ["public.relay_events.ck_relay_events_slot"], "reason": "the same guarded block drops the check and adds it again with the wider slot list (bugs and the harness slots); every row the old check admitted passes the new one, so no data is lost and the previous release keeps working", "date": "2026-11-29" },
+      { "migration": "db/migrations/20261128150000_course-case-traces.sql", "objects": ["course_case_traces_app_be_all"], "reason": "drop policy if exists before create policy on the table this same migration creates: a re-run guard, no policy existed before it", "date": "2026-11-29" },
+      { "migration": "db/migrations/20261129100000_course-concept-graphs.sql", "objects": ["course_concept_graphs_app_be_all"], "reason": "drop policy if exists before create policy on the table this same migration creates: a re-run guard, no policy existed before it", "date": "2026-11-29" }
+    ]
+  },
   "hfs": 3,
   "kind": "app",
   "project": "starci-next",

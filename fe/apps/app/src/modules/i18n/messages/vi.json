@@ -2496,7 +2496,6 @@
         "meta": "{services} service · {happy} ca happy path · {unhappy} ca unhappy path · {green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
         "breadcrumbs": "Đường dẫn",
         "essentials": "Essentials",
-        "tabsLabel": "Bảy trang của bài lab",
         "upgrade": "Xem Premium",
         "signIn": "Đăng nhập",
         "forbiddenGuest": "Đăng nhập để học bài lab này.",
