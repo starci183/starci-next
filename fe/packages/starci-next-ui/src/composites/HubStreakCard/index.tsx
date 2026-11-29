@@ -1,4 +1,4 @@
-import { Cluster, Divider, Progress, Section, Stack, StatusDot, Text } from "@starci/grammar/common"
+import { Cluster, Meter, Stack, StatusDot, SurfaceCard, Text } from "@starci/grammar/common"
 import { HubGoalEditor, type HubGoalEditorLabels, type HubGoalEditorState } from "../HubGoalEditor"
 
 /** One of the seven days of the strip. */
@@ -18,17 +18,21 @@ export type HubStreakView = {
     readonly currentUnit: string
     /** The one 12 muted line: the best run and the freezes left. */
     readonly line: string
-    readonly weekTitle: string
+    /** The days studied this week and the weekly goal, as stored. */
+    readonly weekDone: number
+    readonly weekGoal: number
+    /** The week in words ("3/4 days"). */
     readonly weekLabel: string
-    /** The share of the weekly goal reached, 0 to 100. */
-    readonly weekPercent: number
     readonly days: ReadonlyArray<HubDayView>
 }
 
-/** The fixed words of the streak sections. */
+/** The fixed words of the streak card. */
 export type HubStreakLabels = {
+    /** The card's name ("Study streak"). */
     readonly title: string
-    readonly goalBar: string
+    /** The name of the week meter ("This week"). */
+    readonly weekTitle: string
+    /** The accessible name of the seven-day strip. */
     readonly dayStripLabel: string
 }
 
@@ -59,39 +63,10 @@ const Day = (props: DayProps) => (
     </Stack>
 )
 
-/** What the streak section is given. */
-type HubStreakSectionProps = {
+/** What the streak card is given. */
+type HubStreakCardProps = {
     readonly view: HubStreakView
     readonly labels: HubStreakLabels
-    readonly isLoading?: boolean
-}
-
-/** The streak section of the aside: the run as a figure with its unit, the best run, and the seven days. */
-const HubStreakSection = (props: HubStreakSectionProps) => (
-    <Section title={props.labels.title} headingLevel={2} {...(props.isLoading === true ? { isLoading: true } : {})}>
-        <Stack gap="inline">
-            <Cluster gap="identity" align="baseline">
-                <Text as="p" role="figure">
-                    {props.view.currentFigure}
-                </Text>
-                <Text role="figure" tone="muted">
-                    {props.view.currentUnit}
-                </Text>
-            </Cluster>
-            <Text role="caption">{props.view.line}</Text>
-            <Cluster gap="identity" label={props.labels.dayStripLabel} justify="between">
-                {props.view.days.map((day) => (
-                    <Day key={day.id} day={day} />
-                ))}
-            </Cluster>
-        </Stack>
-    </Section>
-)
-
-/** What the weekly goal section is given. */
-type HubGoalSectionProps = {
-    readonly view: HubStreakView
-    readonly goalBar: string
     readonly goalState: HubGoalEditorState
     readonly goalLabels: HubGoalEditorLabels
     readonly onGoalOpenChange: (isOpen: boolean) => void
@@ -100,39 +75,45 @@ type HubGoalSectionProps = {
     readonly isLoading?: boolean
 }
 
-/** The weekly goal section of the aside: the days reached (a chip beside the title), the bar and the command that changes the goal. */
-const HubGoalSection = (props: HubGoalSectionProps) => (
-    <Section
-        title={props.view.weekTitle}
-        headingLevel={2}
-        fact={props.view.weekLabel}
-        {...(props.isLoading === true ? { isLoading: true } : {})}
-    >
-        <Stack gap="inline">
-            <Progress label={props.goalBar} value={props.view.weekPercent} valueText={props.view.weekLabel} />
-            <HubGoalEditor
-                state={props.goalState}
-                labels={props.goalLabels}
-                onOpenChange={props.onGoalOpenChange}
-                onChoose={props.onGoalChoose}
-                onSave={props.onGoalSave}
-            />
-        </Stack>
-    </Section>
-)
-
-/** What the streak card is given. */
-type HubStreakCardProps = HubStreakSectionProps & Omit<HubGoalSectionProps, "view" | "isLoading" | "goalBar">
-
-/** The streak and the weekly goal as the two first sections of the aside, a divider between them. */
+/**
+ * The streak as ONE card of the aside: the current run as a figure with its unit, the best run and the freezes left, the seven-day
+ * strip, then (a section step below, inside the same card) the week: its meter of days done over the goal with the words "3/4 days", and the
+ * secondary command that opens the weekly-goal editor.
+ */
 export const HubStreakCard = (props: HubStreakCardProps) => (
-    <>
-        <HubStreakSection
-            view={props.view}
-            labels={props.labels}
-            {...(props.isLoading === true ? { isLoading: true } : {})}
-        />
-        <Divider semantics="presentation" />
-        <HubGoalSection {...props} goalBar={props.labels.goalBar} />
-    </>
+    <SurfaceCard label={props.labels.title} headingLevel={2} {...(props.isLoading === true ? { isLoading: true } : {})}>
+        <Stack gap="section">
+            <Stack gap="inline">
+                <Cluster gap="identity" align="baseline">
+                    <Text as="p" role="figure">
+                        {props.view.currentFigure}
+                    </Text>
+                    <Text role="figure" tone="muted">
+                        {props.view.currentUnit}
+                    </Text>
+                </Cluster>
+                <Text role="caption">{props.view.line}</Text>
+                <Cluster gap="identity" label={props.labels.dayStripLabel} justify="between">
+                    {props.view.days.map((day) => (
+                        <Day key={day.id} day={day} />
+                    ))}
+                </Cluster>
+            </Stack>
+            <Stack gap="inline">
+                <Meter
+                    label={props.labels.weekTitle}
+                    value={Math.min(props.view.weekDone, props.view.weekGoal)}
+                    maxValue={Math.max(props.view.weekGoal, 1)}
+                    valueLabel={props.view.weekLabel}
+                />
+                <HubGoalEditor
+                    state={props.goalState}
+                    labels={props.goalLabels}
+                    onOpenChange={props.onGoalOpenChange}
+                    onChoose={props.onGoalChoose}
+                    onSave={props.onGoalSave}
+                />
+            </Stack>
+        </Stack>
+    </SurfaceCard>
 )
