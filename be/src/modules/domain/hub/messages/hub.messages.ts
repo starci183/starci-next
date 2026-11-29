@@ -3,7 +3,7 @@ import type { MessageBundle } from "@modules/platform/i18n"
 /** Display text of the hub: the shard and layer names, the prompts of what is left today and the progress lines, Vietnamese and English. */
 export const HUB_MESSAGES: MessageBundle = {
     vi: {
-        "shards.essentials": "Bản chất",
+        "shards.essentials": "Essentials",
         "shards.review": "Ôn tập",
         "shards.practice": "Luyện code",
         "shards.projects": "Dự án",
@@ -12,7 +12,7 @@ export const HUB_MESSAGES: MessageBundle = {
         "layers.profile": "Hồ sơ & CV",
         "layers.hiring": "Kết nối việc làm",
         "today.review": "Ôn {{due}} thẻ đến hạn hôm nay",
-        "today.essentials": "Học tiếp một bài Bản chất",
+        "today.essentials": "Học tiếp một bài Essentials",
         "today.practice": "Giải một bài Luyện code",
         "today.projects": "Chạy dự án của bạn một lần",
         "today.incidents": "Xử lý một sự cố",

@@ -733,11 +733,9 @@
         "action": "Đăng nhập"
       },
       "path": {
-        "eyebrow": "Lộ trình đang theo",
+        "title": "Lộ trình",
         "nextLabel": "Bước tiếp theo",
         "continue": "Làm tiếp",
-        "change": "Đổi mục tiêu",
-        "emptyTitle": "Bạn học để làm được gì?",
         "emptyBody": "Chọn một đích, StarCi xâu các phần học thành một lộ trình có thứ tự.",
         "choose": "Chọn mục tiêu"
       },
@@ -752,7 +750,6 @@
         "current": "ngày liên tiếp",
         "freezes": "{count, plural, =0 {Hết lần nghỉ} other {# lần nghỉ còn lại}}",
         "weekGoal": "{done}/{goal} ngày",
-        "goalBar": "Số ngày học tuần này",
         "counted": "Đã học",
         "missed": "Chưa học",
         "freezeDay": "Ngày nghỉ (dùng 1 lần nghỉ)",
@@ -775,14 +772,22 @@
           "sat": "T7"
         },
         "line": "Dài nhất {longest} ngày · {freezes}",
-        "weekTitle": "Mục tiêu tuần"
+        "weekTitle": "Tuần này"
       },
-      "pageSubtitle": "Sáu phần học, một chuỗi ngày",
+      "pageSubtitle": "{count, plural, other {# phần học}}, một chuỗi ngày",
       "experience": {
         "title": "Kinh nghiệm",
         "verified": "Đã xác minh",
         "pending": "Chờ thầy duyệt",
         "more": "Xem kinh nghiệm"
+      },
+      "next": {
+        "title": "Tiếp theo",
+        "continue": "Làm tiếp"
+      },
+      "parts": {
+        "title": "Các phần học",
+        "countedToday": "Đã học hôm nay"
       }
     },
     "paths": {
