@@ -28,6 +28,8 @@ export enum CourseErrorCode {
     RungNotFound = "COURSE_RUNG_NOT_FOUND",
     /** No course has a live record under this id. */
     NotFound = "COURSE_NOT_FOUND",
+    /** The seed standard carried no concept graph yet, or the stored one no longer reads. */
+    ConceptGraphNotFound = "COURSE_CONCEPT_GRAPH_NOT_FOUND",
 }
 
 /** How each course code travels. */
@@ -45,6 +47,7 @@ export const COURSE_ERROR_KINDS: Record<CourseErrorCode, ErrorKind> = {
     [CourseErrorCode.RungLocked]: "forbidden",
     [CourseErrorCode.RungNotFound]: "not-found",
     [CourseErrorCode.NotFound]: "not-found",
+    [CourseErrorCode.ConceptGraphNotFound]: "not-found",
 }
 
 /** The one error class of the course capability. */

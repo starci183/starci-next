@@ -155,3 +155,53 @@ export const labFilesRecordFixture = (): Record<string, unknown> => ({
         labFileFixture("grader/matrix.test.ts", "// SECRET-GRADER\n"),
     ],
 })
+
+/**
+ * A concept graph record (set `essentials-concept-graph`, key `essentials`) the specs share: two clusters (the first without English) and three
+ * bubbles in teaching order: one with a lesson no live course holds, Saga with its lesson, and one with no lesson yet.
+ */
+export const conceptGraphRecordFixture = (): Record<string, unknown> => ({
+    schema: "starci-next-seed-standard/essentials-concept-graph-set@1",
+    clusters: [
+        { id: "foundations", vi: "Nền tảng" },
+        { id: "consistency", vi: "Nhất quán", en: "Consistency" },
+    ],
+    nodes: [
+        {
+            id: "request-lifecycle",
+            term: "Request lifecycle",
+            vi: "Một request đi qua hệ thống",
+            kind: "concept",
+            cluster: "foundations",
+            whereItLives: "service",
+            oneLine: "Biết một request đi qua những ô nào.",
+            requires: [],
+            keywords: ["HTTP"],
+            lesson: "checkout-request-lifecycle",
+        },
+        {
+            id: "saga",
+            term: "Saga",
+            vi: "Saga",
+            kind: "pattern",
+            cluster: "consistency",
+            whereItLives: "service",
+            oneLine: "Bù trừ từng bước khi một bước sau hỏng.",
+            requires: ["request-lifecycle"],
+            keywords: [],
+            lesson: "saga-compensation",
+        },
+        {
+            id: "two-phase-commit",
+            term: "Two-phase commit",
+            vi: "Commit hai pha",
+            kind: "trade-off",
+            cluster: "consistency",
+            whereItLives: "db",
+            oneLine: "Khoá mọi bên rồi mới commit cùng lúc.",
+            requires: ["request-lifecycle", "saga"],
+            keywords: [],
+            lesson: null,
+        },
+    ],
+})

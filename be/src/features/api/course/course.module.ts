@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common"
 import { GetCourseCaseTraceHandler } from "./application/get-course-case-trace.handler"
+import { GetCourseConceptGraphHandler } from "./application/get-course-concept-graph.handler"
 import { GetCourseCasesHandler } from "./application/get-course-cases.handler"
 import { GetCourseHandler } from "./application/get-course.handler"
 import { GetCoursesHandler } from "./application/get-courses.handler"
@@ -17,6 +18,7 @@ import { ConfigurableModuleClass } from "./course.module-definition"
     providers: [
         GetCourseLessonHandler,
         GetCoursesHandler,
+        GetCourseConceptGraphHandler,
         GetCourseCaseTraceHandler,
         GetCourseHandler,
         GetCourseCasesHandler,
@@ -29,5 +31,5 @@ import { ConfigurableModuleClass } from "./course.module-definition"
         ResetCourseRungHandler,
     ],
 })
-/** Application handlers of the course feature: the catalog, the lab of a lesson, the learner's cases, the predictions, hints and solutions they open, the case events a paired device uploads and the ladder rungs it fetches one at a time. */
+/** Application handlers of the course feature: the catalog and its concept graph, the lab of a lesson, the learner's cases, the predictions, hints and solutions they open, the case events a paired device uploads and the ladder rungs it fetches one at a time. */
 export class CourseApiModule extends ConfigurableModuleClass {}

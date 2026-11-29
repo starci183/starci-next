@@ -103,3 +103,25 @@ export interface CourseLabFilesSliceRow {
     /** The files, a json array. */
     files: unknown
 }
+
+/** One stored concept graph version as the reads return it. */
+export interface CourseConceptGraphRow {
+    /** The graph key (`essentials`). */
+    graph_id: string
+    /** The version label. */
+    version: string
+    /** The SHA-256 (hex) of the record. */
+    content_hash: string
+    /** The record. */
+    record: unknown
+}
+
+/** The hash a stored concept graph version was written with. */
+export interface CourseConceptGraphHashRow {
+    /** The graph key (`essentials`). */
+    graph_id: string
+    /** The version label. */
+    version: string
+    /** The SHA-256 (hex) of the record. */
+    content_hash: string
+}

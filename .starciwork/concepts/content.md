@@ -27,7 +27,7 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
    content never arrives unread; the sets of the retired mock interview are acknowledged and written nowhere.
 
 ## Example
-The first bring-up at the pin applies it: `lesson-topics` and `lessons` upsert by topic slug and lesson id, `project-catalog`,
+The first bring-up at the pin applies it: `lesson-topics` and `lessons` upsert by topic slug and lesson id, `essentials-courses`, `essentials-labs`, `essentials-lab-files` and `essentials-concept-graph` upsert as versions into the `course_*` tables, `project-catalog`,
 `project-probes` and `project-kit` upsert into `project_check_documents`, and a receipt `content@<commit>` is written. The second
 bring-up at the same pin skips it. To publish new content: commit `raw/`, run the adapter, merge to the standard's main, then move
 `commit` in `application-stacks.yaml` (with `force: true` for that commit).
