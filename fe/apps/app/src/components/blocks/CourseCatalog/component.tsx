@@ -1,6 +1,6 @@
 import { Button, Page, Pane, PaneGrid, PaneSection } from "@starci/grammar/common"
-import { CourseCatalog, SlotView, type CourseCatalogCourseView } from "@starci-next/ui"
-import type { CourseCatalogScreen } from "@/hooks/courseCatalog"
+import { CourseCatalog, SlotView } from "@starci-next/ui"
+import type { CourseCatalogScreen, CourseCatalogView } from "@/hooks/courseCatalog"
 
 /** Props for {@link CourseCatalogBase}: the resolved props and the actions of the screen. */
 export type CourseCatalogBaseProps = {
@@ -8,24 +8,26 @@ export type CourseCatalogBaseProps = {
     readonly on: CourseCatalogScreen["on"]
 }
 
-/** The placeholder of the first read: three blank one-lesson courses, the rows of the one list. */
-const PLACEHOLDER: ReadonlyArray<CourseCatalogCourseView> = [1, 2, 3].map((n) => ({
-    id: `course-${n}`,
-    title: "",
-    englishName: "",
-    description: "",
-    summary: "",
-    lessons: [{ id: `lesson-${n}`, title: "", concept: "", href: undefined }],
-}))
+/** The placeholder of the first read: the map's skeleton (no bubble) over one group of three blank rows. */
+const PLACEHOLDER: CourseCatalogView = {
+    roadmap: { clusters: [], items: [], links: [] },
+    groups: [
+        {
+            id: "group-placeholder",
+            name: "",
+            lessons: [1, 2, 3].map((n) => ({ id: `lesson-${n}`, position: n, title: "", englishName: "", description: undefined, href: undefined })),
+        },
+    ],
+}
 
 /**
- * The Essentials page: one list of concepts in the concept graph's teaching order, each row linking to the pages of its lab. A guest is asked
- * to sign in; the catalog itself is free for any signed-in learner.
+ * The Essentials page: the bubble roadmap of the concept graph, then the lessons grouped by cluster, each row linking to the pages of its
+ * lab. A guest is asked to sign in; the catalog itself is free for any signed-in learner.
  */
 export const CourseCatalogBase = (props: CourseCatalogBaseProps) => {
     const view = props.props
     return (
-        <SlotView<ReadonlyArray<CourseCatalogCourseView>>
+        <SlotView<CourseCatalogView>
             slot={view.slot}
             placeholder={PLACEHOLDER}
             labels={view.slotLabels}
@@ -37,8 +39,14 @@ export const CourseCatalogBase = (props: CourseCatalogBaseProps) => {
                 </Button>
             }
             onRetry={props.on.retry}
-            render={(courses, isLoading) => (
-                <CourseCatalog courses={courses} labels={view.labels} isLoading={isLoading} />
+            render={(catalog, isLoading) => (
+                <CourseCatalog
+                    roadmap={catalog.roadmap}
+                    groups={catalog.groups}
+                    labels={view.labels}
+                    isLoading={isLoading}
+                    onOpen={props.on.open}
+                />
             )}
             frame={({ body, isLoading }) => (
                 <Page

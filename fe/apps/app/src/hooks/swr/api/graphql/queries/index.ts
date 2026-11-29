@@ -77,6 +77,8 @@ export { useQueryViewerRolesSwr } from "./useQueryViewerRolesSwr"
 export { QUERY_COURSE_LAB_SWR_KEY, useQueryCourseLabSwr } from "./useQueryCourseLabSwr"
 export { QUERY_COURSES_SWR_KEY, useQueryCoursesSwr } from "./useQueryCoursesSwr"
 export type { CoursesRead } from "./useQueryCoursesSwr"
+export { QUERY_COURSE_CONCEPT_GRAPH_SWR_KEY, useQueryCourseConceptGraphSwr } from "./useQueryCourseConceptGraphSwr"
+export type { CourseConceptGraphRead } from "./useQueryCourseConceptGraphSwr"
 export { QUERY_COURSE_SWR_KEY, useQueryCourseSwr } from "./useQueryCourseSwr"
 export type { CourseRead } from "./useQueryCourseSwr"
 export {
