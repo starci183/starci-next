@@ -30,6 +30,7 @@ export { SiteShell } from "./frames/SiteShell"
 export {
     AgentsGlyph,
     CollapseGlyph,
+    DeviceGlyph,
     EssentialsGlyph,
     ExperienceGlyph,
     Icon,
@@ -39,6 +40,8 @@ export {
     LockIcon,
     MoonGlyph,
     MoreGlyph,
+    PathGlyph,
+    PlanGlyph,
     PlayGlyph,
     PracticeGlyph,
     ProfileGlyph,
@@ -81,6 +84,10 @@ export { HubExperience } from "./composites/HubExperience"
 export type { HubExperienceView } from "./composites/HubExperience"
 export { HubTodayCard } from "./composites/HubTodayCard"
 export type { HubTodayRow } from "./composites/HubTodayCard"
+export { HubNextCard } from "./composites/HubNextCard"
+export type { HubNextLabels, HubNextView } from "./composites/HubNextCard"
+export { HubShardGrid } from "./composites/HubShardGrid"
+export type { HubPartView, HubPartsLabels } from "./composites/HubShardGrid"
 export { ReviewPanel } from "./composites/ReviewPanel"
 export type { ReviewPanelLabels, ReviewPreviewView } from "./composites/ReviewPanel"
 export type { ReviewOutcomeView, ReviewPanelActions, ReviewPanelDecision } from "./composites/ReviewDecisionCard"
@@ -227,7 +234,6 @@ export type {
 export { DoneIcon } from "./leaves/Icon"
 export { LessonRail, LessonRailBar } from "./composites/LessonRail"
 export type { LessonRailHead, LessonRailQuestions, LessonRailStep } from "./composites/LessonRail"
-export { AuthHero } from "./composites/AuthHero"
 export { AuthSentSteps } from "./composites/AuthSentSteps"
 export { AuthLinkNotice } from "./composites/AuthLinkNotice"
 export { AuthPasswordLength } from "./composites/AuthPasswordLength"

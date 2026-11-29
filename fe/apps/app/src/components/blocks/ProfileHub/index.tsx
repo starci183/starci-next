@@ -5,7 +5,7 @@ import { useProfileHub } from "@/hooks/profile"
 import { useDocumentTitle } from "@/hooks/title"
 import { ProfileHubBase } from "./component"
 
-/** The connected profile: identity, CV link, verified CV lines, account rows and the quick progress, worded in the reader language. */
+/** The connected profile: the learner's head, the ribbon of counts, the verified CV lines with the CV link, the goal path and the account rows, worded in the reader language. */
 export const ProfileHub = () => {
     const hub = useProfileHub()
     const t = useTranslations("app.profile")
@@ -17,7 +17,6 @@ export const ProfileHub = () => {
                 slotLabels: hub.slotLabels,
                 views: hub.views,
                 metaLine: hub.metaLine,
-                isNew: hub.isNew,
                 isSaved: hub.isSaved,
                 isCvLinkBusy: hub.isCvLinkBusy,
                 devicesCount: (count) => t("account.devices.count", { count }),

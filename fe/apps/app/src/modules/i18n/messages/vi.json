@@ -201,19 +201,6 @@
           "expires": "có hạn",
           "again": "xin lại bất kỳ lúc nào"
         }
-      },
-      "entry": {
-        "headline": "Học bản chất, để vibe-code mà không mất kiểm soát.",
-        "essentials": {
-          "name": "Essentials"
-        },
-        "projects": {
-          "name": "Projects"
-        },
-        "harness": {
-          "name": "Harness"
-        },
-        "areas": "Ba khu vực học"
       }
     },
     "plans": {
@@ -733,11 +720,9 @@
         "action": "Đăng nhập"
       },
       "path": {
-        "eyebrow": "Lộ trình đang theo",
+        "title": "Lộ trình",
         "nextLabel": "Bước tiếp theo",
         "continue": "Làm tiếp",
-        "change": "Đổi mục tiêu",
-        "emptyTitle": "Bạn học để làm được gì?",
         "emptyBody": "Chọn một đích, StarCi xâu các phần học thành một lộ trình có thứ tự.",
         "choose": "Chọn mục tiêu"
       },
@@ -752,7 +737,6 @@
         "current": "ngày liên tiếp",
         "freezes": "{count, plural, =0 {Hết lần nghỉ} other {# lần nghỉ còn lại}}",
         "weekGoal": "{done}/{goal} ngày",
-        "goalBar": "Số ngày học tuần này",
         "counted": "Đã học",
         "missed": "Chưa học",
         "freezeDay": "Ngày nghỉ (dùng 1 lần nghỉ)",
@@ -775,14 +759,22 @@
           "sat": "T7"
         },
         "line": "Dài nhất {longest} ngày · {freezes}",
-        "weekTitle": "Mục tiêu tuần"
+        "weekTitle": "Tuần này"
       },
-      "pageSubtitle": "Sáu phần học, một chuỗi ngày",
+      "pageSubtitle": "{count, plural, other {# phần học}}, một chuỗi ngày",
       "experience": {
         "title": "Kinh nghiệm",
         "verified": "Đã xác minh",
         "pending": "Chờ thầy duyệt",
         "more": "Xem kinh nghiệm"
+      },
+      "next": {
+        "title": "Tiếp theo",
+        "continue": "Làm tiếp"
+      },
+      "parts": {
+        "title": "Các phần học",
+        "countedToday": "Đã học hôm nay"
       }
     },
     "paths": {
@@ -878,32 +870,28 @@
         "create": "Tạo dự án",
         "emptyTitle": "Bạn chưa có dự án nào",
         "emptyText": "Mang dự án đầu tiên của bạn vào: đề tài nào, ngôn ngữ nào cũng được, rồi thêm thư mục starci/ bằng một lệnh.",
-        "listLabel": "Dự án của bạn",
+        "listLabel": "Dự án",
         "progressLabel": "Concept đã chứng minh",
         "ribbonLabel": "Tổng quan dự án",
         "figures": {
           "proved": "Concept đã chứng minh",
+          "practising": "Concept đang luyện",
           "milestones": "Milestone xong",
-          "cv": "Dòng CV xác minh",
-          "practising": "Concept đang luyện"
-        },
-        "columns": {
-          "project": "Dự án",
-          "kind": "Loại",
-          "milestone": "Milestone hiện tại",
-          "progress": "Tiến độ",
-          "ci": "CI"
+          "cv": "Dòng CV xác minh"
         },
         "noMilestone": "Chưa có",
         "progress": "{proved}/{count}",
-        "note": "Không có dự án mẫu: dự án nào cũng là code của chính bạn, mọi chủ đề, mọi ngôn ngữ.",
         "ci": {
           "none": "Chưa nối CI",
           "passed": "Xanh",
           "failed": "Đỏ"
         },
         "addTitle": "Mang repo tiếp theo",
-        "addText": "Một lệnh thêm thư mục starci/"
+        "addText": "Một lệnh thêm thư mục starci/",
+        "addCommandLabel": "Lệnh thêm thư mục starci/",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép",
+        "copyFailed": "Chưa sao chép được"
       },
       "new": {
         "title": "Tạo dự án",
@@ -1980,11 +1968,11 @@
         "title": "Lộ trình mục tiêu",
         "none": "Chưa chọn lộ trình",
         "choose": "Chọn lộ trình",
-        "change": "Đổi lộ trình"
+        "change": "Đổi lộ trình",
+        "description": "Dùng để gợi ý bài kế tiếp cho bạn."
       },
       "cv": {
         "title": "CV đã xác minh",
-        "gate": "{count}/{min} để được giới thiệu việc làm",
         "signed": "Ký bởi {role} ngày {date}",
         "empty": "Hoàn thành một bài Essentials, bản dựng Harness, dự án hoặc nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi thầy ký.",
         "part": {
@@ -2003,7 +1991,8 @@
         "verifyLinkLabel": "Liên kết xác minh dòng này",
         "verified": "Đã xác minh",
         "emptyTitle": "Chưa có dòng CV nào",
-        "emptyAction": "Xem việc có thể làm"
+        "emptyAction": "Xem việc có thể làm",
+        "caption": "Cần {min} dòng đã xác minh để được giới thiệu việc làm. Liên kết CV xuất hiện ở đây khi có dòng đầu tiên."
       },
       "account": {
         "devices": {
@@ -2030,19 +2019,16 @@
         "title": "Tài khoản"
       },
       "verify": {},
-      "loading": "Đang tải…",
       "meta": {
         "learner": "Học viên",
         "learnerNew": "Học viên mới",
         "premium": "Premium",
-        "free": "Gói miễn phí",
-        "verified": "{verified}/{min} mục đã xác minh"
+        "free": "Gói miễn phí"
       },
       "edit": {
         "title": "Sửa hồ sơ",
         "meta": "Thay đổi chưa lưu",
         "open": "Sửa hồ sơ",
-        "openNew": "Thêm ảnh và tên",
         "cancel": "Huỷ",
         "save": "Lưu thay đổi",
         "unsaved": "Thay đổi chưa lưu",
@@ -2077,19 +2063,18 @@
         "copyError": "Chưa sao chép được",
         "switch": "Cho người khác xem CV bằng liên kết này",
         "switchHint": "Chỉ hiện các dòng đã được ký. Không hiện điểm số hay tên người duyệt.",
-        "empty": "Liên kết CV xuất hiện khi bạn có ít nhất một mục đã xác minh."
+        "empty": "Liên kết CV xuất hiện khi bạn có ít nhất một mục đã xác minh.",
+        "open": "Xem CV công khai"
       },
-      "aside": {
-        "progressTitle": "Tiến độ nhanh",
-        "progressLink": "Xem tiến độ",
+      "figures": {
+        "label": "Tiến độ của bạn",
         "proved": "Khái niệm đã chứng minh",
         "accepted": "Bài Accepted",
         "streak": "Chuỗi ngày",
-        "experienceTitle": "Kinh nghiệm",
-        "experienceLink": "Mở Kinh nghiệm",
-        "experience": "{verified} đã xác minh, {pending} đang chờ duyệt. Cần {min} mục đã xác minh để được giới thiệu việc làm.",
-        "experienceEnough": "{verified} mục đã xác minh, đủ để được giới thiệu việc làm.",
-        "experienceUnavailable": "Chưa tải được số mục đã xác minh. Mở Kinh nghiệm để xem."
+        "verified": "Kinh nghiệm xác minh",
+        "verifiedUnit": "/ {min}",
+        "progressLink": "Xem tiến độ",
+        "experienceLink": "Mở Kinh nghiệm"
       }
     },
     "progress": {

@@ -201,19 +201,6 @@
           "expires": "expires",
           "again": "ask again any time"
         }
-      },
-      "entry": {
-        "headline": "Learn the essentials, so you can vibe-code without losing control.",
-        "essentials": {
-          "name": "Essentials"
-        },
-        "projects": {
-          "name": "Projects"
-        },
-        "harness": {
-          "name": "Harness"
-        },
-        "areas": "Three areas to learn"
       }
     },
     "plans": {
@@ -733,11 +720,9 @@
         "action": "Sign in"
       },
       "path": {
-        "eyebrow": "Your active path",
+        "title": "Path",
         "nextLabel": "Next step",
         "continue": "Continue",
-        "change": "Change goal",
-        "emptyTitle": "What do you want to be able to do?",
         "emptyBody": "Pick a target and StarCi strings the parts into an ordered path.",
         "choose": "Choose a goal"
       },
@@ -752,7 +737,6 @@
         "current": "{count, plural, one {day} other {days}} in a row",
         "freezes": "{count, plural, =0 {No freezes left} one {# freeze left} other {# freezes left}}",
         "weekGoal": "{done}/{goal} days",
-        "goalBar": "Study days this week",
         "counted": "Studied",
         "missed": "Not yet",
         "freezeDay": "Rest day (used 1 freeze)",
@@ -775,14 +759,22 @@
           "sat": "Sat"
         },
         "line": "Longest {longest, plural, one {# day} other {# days}} · {freezes}",
-        "weekTitle": "Weekly goal"
+        "weekTitle": "This week"
       },
-      "pageSubtitle": "Six parts, one streak",
+      "pageSubtitle": "{count, plural, one {# learning part} other {# learning parts}}, one streak",
       "experience": {
         "title": "Experience",
         "verified": "Verified",
         "pending": "Awaiting the teacher",
         "more": "See experience"
+      },
+      "next": {
+        "title": "Next",
+        "continue": "Continue"
+      },
+      "parts": {
+        "title": "Learning parts",
+        "countedToday": "Studied today"
       }
     },
     "paths": {
@@ -878,32 +870,28 @@
         "create": "Create a project",
         "emptyTitle": "You have no project yet",
         "emptyText": "Bring in your first project: any topic, any language, then add the starci/ folder with one command.",
-        "listLabel": "Your projects",
+        "listLabel": "Projects",
         "progressLabel": "Concepts proved",
         "ribbonLabel": "Projects overview",
         "figures": {
           "proved": "Concepts proved",
+          "practising": "Concepts practising",
           "milestones": "Milestones done",
-          "cv": "Verified CV lines",
-          "practising": "Concepts practising"
-        },
-        "columns": {
-          "project": "Project",
-          "kind": "Kind",
-          "milestone": "Current milestone",
-          "progress": "Progress",
-          "ci": "CI"
+          "cv": "Verified CV lines"
         },
         "noMilestone": "None yet",
         "progress": "{proved}/{count}",
-        "note": "There is no sample project: every project is your own code, on any topic, in any language.",
         "ci": {
           "none": "CI not linked",
           "passed": "Green",
           "failed": "Red"
         },
         "addTitle": "Bring the next repo",
-        "addText": "One command adds the starci/ folder"
+        "addText": "One command adds the starci/ folder",
+        "addCommandLabel": "Command that adds the starci/ folder",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyFailed": "Could not copy"
       },
       "new": {
         "title": "Create a project",
@@ -1980,11 +1968,11 @@
         "title": "Goal path",
         "none": "No path chosen",
         "choose": "Choose a path",
-        "change": "Change path"
+        "change": "Change path",
+        "description": "Used to suggest your next lesson."
       },
       "cv": {
         "title": "Verified CV",
-        "gate": "{count}/{min} to be referred for jobs",
         "signed": "Signed by {role} on {date}",
         "empty": "Finish an Essentials lesson, a Harness build, a project or a Practice pattern to get the first one. A CV line only exists once the teacher signs it.",
         "part": {
@@ -2003,7 +1991,8 @@
         "verifyLinkLabel": "Verification link of this line",
         "verified": "Verified",
         "emptyTitle": "No CV line yet",
-        "emptyAction": "See what you can do"
+        "emptyAction": "See what you can do",
+        "caption": "{min} verified lines are needed to be referred for jobs. The CV link appears here once you have the first line."
       },
       "account": {
         "devices": {
@@ -2030,19 +2019,16 @@
         "title": "Account"
       },
       "verify": {},
-      "loading": "Loading…",
       "meta": {
         "learner": "Learner",
         "learnerNew": "New learner",
         "premium": "Premium",
-        "free": "Free plan",
-        "verified": "{verified}/{min} items verified"
+        "free": "Free plan"
       },
       "edit": {
         "title": "Edit profile",
         "meta": "Changes not saved",
         "open": "Edit profile",
-        "openNew": "Add photo and name",
         "cancel": "Cancel",
         "save": "Save changes",
         "unsaved": "Changes not saved",
@@ -2077,19 +2063,18 @@
         "copyError": "Could not copy",
         "switch": "Let others see your CV with this link",
         "switchHint": "Only signed lines show. No scores and no reviewer names.",
-        "empty": "The CV link appears once you have at least one verified item."
+        "empty": "The CV link appears once you have at least one verified item.",
+        "open": "View public CV"
       },
-      "aside": {
-        "progressTitle": "Quick progress",
-        "progressLink": "See progress",
+      "figures": {
+        "label": "Your progress",
         "proved": "Concepts proved",
         "accepted": "Accepted problems",
         "streak": "Day streak",
-        "experienceTitle": "Experience",
-        "experienceLink": "Open Experience",
-        "experience": "{verified} verified, {pending} waiting for review. {min} verified items are needed to be referred for jobs.",
-        "experienceEnough": "{verified} verified items, enough to be referred for jobs.",
-        "experienceUnavailable": "The verified count did not load. Open Experience to see it."
+        "verified": "Verified experience",
+        "verifiedUnit": "/ {min}",
+        "progressLink": "See progress",
+        "experienceLink": "Open Experience"
       }
     },
     "progress": {
