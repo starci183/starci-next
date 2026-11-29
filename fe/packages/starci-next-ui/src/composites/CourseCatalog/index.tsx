@@ -1,144 +1,152 @@
-import { Section, Stack } from "@starci/grammar/common"
-import { LockGlyph, numberLeading } from "../../leaves/Icon"
+"use client"
 
-/** One lesson of a course as a row: its title, its concept and where it opens. */
+import { Section, Stack } from "@starci/grammar/common"
+import {
+    KnowledgeMap,
+    type KnowledgeCluster,
+    type KnowledgeItem,
+    type KnowledgeKind,
+    type KnowledgeLegendItem,
+    type KnowledgeLink,
+    type KnowledgeState,
+    type KnowledgeZoomLabels,
+} from "@starci/grammar/core/ext/graph"
+import { LockGlyph, numberLeading } from "../../leaves/Icon"
+import { MAP_FRAME_CLASS_NAME } from "./classNames"
+
+/** One lesson of the catalog as a row: its number in the teaching order, its title, its one-line description and where it opens. */
 export type CourseCatalogLessonView = {
     readonly id: string
+    /** The lesson's place in the concept graph's teaching order, through the whole catalog (1-based): the number on its round tile. */
+    readonly position: number
+    /** The concept's English name, the same on the catalog and on every page of the lesson (essentials rule 9). */
     readonly title: string
-    /** The term of the lesson's own concept. */
-    readonly concept: string
+    /** The concept's English name as the course words it; a badge only when it says something the title does not. */
+    readonly englishName: string
+    /** The one sentence of what the concept does (lessons.md §1), the row's caption; undefined when the record has none. */
+    readonly description: string | undefined
     /** Where the lesson opens; undefined while the lesson has no lab yet. */
     readonly href: string | undefined
 }
 
-/** One course: its name, its English name, its one-line description, what it is and its lessons in order. */
-export type CourseCatalogCourseView = {
+/** One cluster of the concept graph that holds lessons: its name in the reader's language and its lessons in teaching order. */
+export type CourseCatalogGroupView = {
     readonly id: string
-    /** The concept's name in the reader's language ("Thiết kế dữ liệu", "Saga"). */
-    readonly title: string
-    /** The concept's English name ("Data modeling"), drawn as a badge when it differs from the title. */
-    readonly englishName: string
-    /** The one sentence of what the concept does (lessons.md §1), the caption of its row. */
-    readonly description: string
-    readonly summary: string
+    readonly name: string
     readonly lessons: ReadonlyArray<CourseCatalogLessonView>
+}
+
+/** The bubble roadmap: the graph's clusters, one bubble per concept and one directed line per `requires` edge. */
+export type CourseCatalogRoadmapView = {
+    readonly clusters: ReadonlyArray<KnowledgeCluster>
+    readonly items: ReadonlyArray<KnowledgeItem>
+    readonly links: ReadonlyArray<KnowledgeLink>
+}
+
+/** The words of the bubble roadmap, all the app's (the Grammar map has none of its own). */
+export type CourseCatalogMapLabels = {
+    /** Names the map for assistive technology. */
+    readonly label: string
+    readonly zoomLabels: KnowledgeZoomLabels
+    readonly kindLabels: Readonly<Partial<Record<KnowledgeKind, string>>>
+    readonly stateLabels: Readonly<Partial<Record<KnowledgeState, string>>>
+    readonly legend: ReadonlyArray<KnowledgeLegendItem>
+    /** What the map says when the graph holds no bubble. */
+    readonly emptyLabel: string
 }
 
 /** The words of the catalog. */
 export type CourseCatalogLabels = {
+    /** What the lesson list says when no cluster holds a lesson yet. */
     readonly lessonsEmpty: string
     /** The mark of a lesson that is not published yet. */
     readonly soon: string
-    /** The name of the one list of lessons, for a screen reader: the page title already heads it. */
+    /** The name of the lesson list when no cluster heads it, for a screen reader. */
     readonly listLabel: string
+    readonly map: CourseCatalogMapLabels
 }
 
 /** What the catalog needs. */
 type CourseCatalogProps = {
-    readonly courses: ReadonlyArray<CourseCatalogCourseView>
+    readonly roadmap: CourseCatalogRoadmapView
+    readonly groups: ReadonlyArray<CourseCatalogGroupView>
     readonly labels: CourseCatalogLabels
+    /** True while the catalog or the graph is read: the map draws its skeleton with no text, the lists their placeholder rows. */
     readonly isLoading?: boolean
+    /** Opens the lesson of a ready bubble (the Grammar never calls it for a disabled one). */
+    readonly onOpen: (id: string) => void
 }
 
-/** One drawn row: the lesson, its place in the whole catalog (1-based) and its words. */
-type CatalogRow = {
-    readonly lesson: CourseCatalogLessonView
-    readonly position: number
-    readonly title: string
-    readonly englishName: string
-    readonly description: string | undefined
-}
-
-/** A run of rows the page draws as one block: one list of one-lesson courses (no heading), or a course of several lessons under its heading. */
-type CatalogBlock =
-    | { readonly kind: "rows"; readonly id: string; readonly rows: ReadonlyArray<CatalogRow> }
-    | { readonly kind: "course"; readonly course: CourseCatalogCourseView; readonly rows: ReadonlyArray<CatalogRow> }
-
+/** The same words, read without case or the spaces around them. */
 const same = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 /**
- * The courses as blocks, numbered through in the order given (the concept graph's teaching order). A course of one lesson is ONE row (rule D:
- * a heading that repeats the item under it is dropped): the course's name, its English name as a badge and its description as the caption;
- * consecutive one-lesson courses share one list. A course of several lessons keeps its heading, one row per lesson.
- */
-const blocksOf = (courses: ReadonlyArray<CourseCatalogCourseView>): ReadonlyArray<CatalogBlock> => {
-    const blocks: Array<CatalogBlock> = []
-    let position = 0
-    for (const course of courses) {
-        if (course.lessons.length === 1) {
-            const lesson = course.lessons[0]!
-            position += 1
-            const row: CatalogRow = {
-                lesson,
-                position,
-                title: course.title === "" ? lesson.title : course.title,
-                englishName: course.englishName,
-                description: course.description === "" ? undefined : course.description,
-            }
-            const last = blocks.at(-1)
-            if (last?.kind === "rows") blocks[blocks.length - 1] = { ...last, rows: [...last.rows, row] }
-            else blocks.push({ kind: "rows", id: course.id, rows: [row] })
-            continue
-        }
-        const rows = course.lessons.map((lesson) => {
-            position += 1
-            return { lesson, position, title: lesson.title === "" ? lesson.concept : lesson.title, englishName: lesson.concept, description: undefined }
-        })
-        blocks.push({ kind: "course", course, rows })
-    }
-    return blocks
-}
-
-/**
  * One row: its number on the round 20 tile (Grammar's `leading: { step }`, lessons.md §7 and DNA-COMMON-ICON-TILE-SIZE-BY-ROLE: a number
- * is always the round 20 IconTile, a pressable row included), the name, the English name as a badge when it says something the name does
- * not, and the description. A lesson with no lab yet leads with the lock, carries the "soon" badge and opens nothing.
+ * is always the round 20 IconTile, a pressable row included), the English title, the English name as a badge only when it differs from the
+ * title (it now never does, titles being the concept's English name), and the description. A lesson with no lab yet leads with the lock,
+ * carries the "soon" badge and opens nothing.
  */
-const itemOf = (row: CatalogRow, labels: CourseCatalogLabels) => {
-    const english = row.englishName === "" || same(row.englishName, row.title) ? [] : [{ label: row.englishName }]
-    const words = { id: row.lesson.id, title: row.title, ...(row.description === undefined ? {} : { description: row.description }) }
-    if (row.lesson.href === undefined) {
+const itemOf = (lesson: CourseCatalogLessonView, labels: CourseCatalogLabels) => {
+    const english = lesson.englishName === "" || same(lesson.englishName, lesson.title) ? [] : [{ label: lesson.englishName }]
+    const words = { id: lesson.id, title: lesson.title, ...(lesson.description === undefined ? {} : { description: lesson.description }) }
+    if (lesson.href === undefined) {
         const soon = { label: labels.soon, tone: "muted" as const }
         return { ...words, leading: { icon: LockGlyph }, badges: english.length === 0 ? ([soon] as const) : ([english[0]!, soon] as const) }
     }
     return {
         ...words,
-        leading: numberLeading(row.position),
+        leading: numberLeading(lesson.position),
         ...(english.length === 0 ? {} : { badges: [english[0]!] as const }),
-        href: row.lesson.href,
+        href: lesson.href,
     }
 }
 
 /**
- * The Essentials catalog: one list of concepts in the order the concept graph teaches them, each row a number, the concept's name, its
- * English name and one sentence of what it does, linking to the lesson's pages. A course of several lessons keeps its own heading.
+ * The Essentials catalog (owner 2026-11-29, "phương án A"): the bubble roadmap of the concept graph on top, every concept a bubble in its
+ * cluster with an arrow from what it requires, a ready one opening its lesson; under it the lessons that exist, one list Section per
+ * cluster in the clusters' order, headed by the cluster's name and its count. A cluster with no lesson lives on the map only.
  */
 export const CourseCatalog = (props: CourseCatalogProps) => {
     const isLoading = props.isLoading === true
+    const map = props.labels.map
     return (
         <Stack gap="region">
-            {blocksOf(props.courses).map((block) =>
-                block.kind === "rows" ? (
+            <div className={MAP_FRAME_CLASS_NAME}>
+                <KnowledgeMap
+                    label={map.label}
+                    clusters={props.roadmap.clusters}
+                    items={props.roadmap.items}
+                    links={props.roadmap.links}
+                    legend={map.legend}
+                    zoomLabels={map.zoomLabels}
+                    kindLabels={map.kindLabels}
+                    stateLabels={map.stateLabels}
+                    emptyLabel={map.emptyLabel}
+                    isLoading={isLoading}
+                    onOpen={props.onOpen}
+                />
+            </div>
+            {props.groups.length === 0 ? (
+                <Section
+                    kind="list"
+                    ariaLabel={props.labels.listLabel}
+                    isLoading={isLoading}
+                    empty={props.labels.lessonsEmpty}
+                    items={[]}
+                />
+            ) : (
+                props.groups.map((group) => (
                     <Section
-                        key={`rows-${block.id}`}
+                        key={group.id}
                         kind="list"
-                        ariaLabel={props.labels.listLabel}
-                        isLoading={isLoading}
-                        empty={props.labels.lessonsEmpty}
-                        items={block.rows.map((row) => itemOf(row, props.labels))}
-                    />
-                ) : (
-                    <Section
-                        key={block.course.id}
-                        kind="list"
-                        title={block.course.title}
-                        caption={block.course.description}
+                        title={group.name}
+                        count={group.lessons.length}
                         headingLevel={2}
                         isLoading={isLoading}
                         empty={props.labels.lessonsEmpty}
-                        items={block.rows.map((row) => itemOf(row, props.labels))}
+                        items={group.lessons.map((lesson) => itemOf(lesson, props.labels))}
                     />
-                ),
+                ))
             )}
         </Stack>
     )

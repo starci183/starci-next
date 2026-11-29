@@ -48,3 +48,10 @@ const SESSION_REQUIRED_CODES: ReadonlySet<string> = new Set(["IDENTITY_UNAUTHENT
 export const isUnauthenticated = (error: unknown): boolean =>
     error instanceof ApiFailure &&
     ((error.code !== undefined && SESSION_REQUIRED_CODES.has(error.code)) || error.kind === "unauthenticated")
+
+/** The stable code the concept graph door answers while no graph is live (essentials rule 8a). */
+const CONCEPT_GRAPH_NOT_FOUND_CODE = "COURSE_CONCEPT_GRAPH_NOT_FOUND"
+
+/** True when no concept graph is live yet: the catalog draws an empty roadmap, never an error. */
+export const isConceptGraphNotFound = (error: unknown): boolean =>
+    error instanceof ApiFailure && error.code === CONCEPT_GRAPH_NOT_FOUND_CODE

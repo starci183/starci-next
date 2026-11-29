@@ -86,6 +86,7 @@ export type {
     CourseCatalogInput,
     CourseQuery,
     CoursesQuery,
+    CourseConceptGraphQuery,
     CourseCasePredictionsQuery,
     CourseCasesQuery,
     CourseLabInput,

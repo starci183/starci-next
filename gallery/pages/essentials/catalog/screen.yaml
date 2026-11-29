@@ -3,9 +3,9 @@ screen: essentials/catalog
 title: Essentials · danh mục khóa
 route: /essentials
 area: essentials
-summary: "Route: `/essentials`. Mục tiêu: học viên chọn bài lab của một khóa. Dữ liệu: courses
-  (khóa, tên, mô tả, các bài với khái niệm của chính bài và trạng thái có lab). Mỗi bài có lab là
-  một hàng dẫn tới sáu trang của bài."
+summary: "Route: `/essentials`. Mục tiêu: học viên thấy lộ trình các khái niệm của Essentials và chọn bài lab để học
+  (owner 2026-11-29, phương án A). Dữ liệu: courseConceptGraph (cụm, bong bóng, requires, bài có lab) và courses
+  (bài, tên tiếng Anh, mô tả). Bong bóng có bài và mỗi hàng bài dẫn tới sáu trang của bài."
 code:
   - features/pages/CourseCatalogPage
   - components/blocks/CourseCatalog
@@ -31,21 +31,41 @@ sections:
       error: thông báo lỗi kèm Thử lại; khách thấy nút Đăng nhập, học viên chưa có Premium thấy nút Xem
         Premium
     needsApi: []
-  - id: courses
-    title: Các khóa
-    shows: "mỗi khóa một danh sách phẳng: tên khóa, mô tả, rồi các bài theo thứ tự, mỗi bài một hàng với
-      tên và khái niệm của chính bài; bài chưa có lab mang nhãn Sắp ra mắt và không bấm được."
-    why: "`ui/components/list-table.md` (danh sách phẳng, hàng dẫn tới bản ghi), `essentials-v2` luật 9
-      (danh mục được gọi tên khái niệm của bài)."
+  - id: roadmap
+    title: Lộ trình
+    shows: "bản đồ bong bóng KnowledgeMap cao khoảng 70vh: mỗi cụm của đồ thị một vùng có tên, mỗi khái niệm một bong
+      bóng tên tiếng Anh (pattern vẽ vòng đôi), lớn theo số khái niệm cần nó, mũi tên từ khái niệm học trước tới
+      khái niệm sau; bong bóng có bài mở trang Giới thiệu của bài, bong bóng chưa có bài mờ và không bấm được;
+      chú thích Khái niệm, Pattern, Học trước, Có bài, Sắp có; ba nút Phóng to, Thu nhỏ, Vừa khung."
+    why: "`ui/components/graph.md` KnowledgeMap (bản đồ một đồ thị, cao khoảng 70vh, ở điện thoại hai cụm một hàng),
+      `essentials` luật 8a và 8b."
+    grammar: KnowledgeMap (@starci/grammar/core/ext/graph)
+    actions:
+      - Mở bài của một bong bóng có bài
+    states:
+      loading: khung xương của bản đồ, không chữ
+      empty: "Chưa có lộ trình. (đồ thị chưa có bản nào, COURSE_CONCEPT_GRAPH_NOT_FOUND)"
+      error: SlotView của trang, kèm Thử lại
+    needsApi: [courseConceptGraph]
+  - id: groups
+    title: Các bài theo cụm
+    shows: "mỗi cụm có bài một Section danh sách phẳng theo thứ tự các cụm, tiêu đề là tên cụm kèm số bài; mỗi bài một
+      hàng: số thứ tự trong lộ trình trên ô tròn 20, tên tiếng Anh, một câu mô tả; bài chưa có lab mang ổ khóa và nhãn
+      Sắp có, không bấm được. Cụm chưa có bài chỉ nằm trên bản đồ."
+    why: "`ui/components/list-table.md` (danh sách phẳng, hàng dẫn tới bản ghi), `essentials` luật 8b và 9 (tên bài là
+      tên khái niệm tiếng Anh), lessons.md §7 (số là IconTile tròn 20)."
     grammar: Section kind=list
     actions:
       - Mở một bài
     states:
-      loading: danh sách ba hàng khung xương
-      empty: khóa chưa có bài nào
+      loading: một nhóm ba hàng khung xương
+      empty: Chưa có bài nào.
       error: SlotView
-    needsApi: []
+    needsApi: [courses, courseConceptGraph]
 considered:
+  - option: "Bản đồ bong bóng ở trên, danh sách bài theo cụm ở dưới, cùng một trang (phương án A)."
+    chosen: true
+    why: Owner chọn 2026-11-29; bản đồ cho thấy cả lộ trình, danh sách cho thấy bài đang có để bắt đầu.
   - option: Một hàng mỗi bài trong danh sách phẳng của khóa.
     chosen: true
     why: Một khóa hiện có một bài; danh sách phẳng đọc được ở 390 và lớn lên theo số bài, không cần thẻ.

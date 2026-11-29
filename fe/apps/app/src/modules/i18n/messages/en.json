@@ -2775,14 +2775,24 @@
       "pageHeading": "Essentials",
       "pageSub": "Learn one concept at a time with a lab that runs on your machine: the normal cases must pass, the failure cases you fix until they pass.",
       "empty": "No course yet.",
-      "lessonsEmpty": "This course has no lessons yet.",
+      "lessonsEmpty": "No lessons yet.",
       "listLabel": "Essentials lessons",
       "soon": "Coming soon",
       "error": "The courses could not be loaded. Try again.",
       "forbiddenGuest": "Sign in to see the courses.",
       "forbiddenPremium": "These courses are part of Premium.",
       "upgrade": "See Premium",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "otherGroup": "Other lessons",
+      "mapLabel": "Essentials roadmap",
+      "mapZoomIn": "Zoom in",
+      "mapZoomOut": "Zoom out",
+      "mapFit": "Fit to view",
+      "mapKindConcept": "Concept",
+      "mapKindPattern": "Pattern",
+      "mapLegendRequires": "Learn first",
+      "mapStateReady": "Lesson ready",
+      "mapEmpty": "No roadmap yet."
     }
   }
 }
