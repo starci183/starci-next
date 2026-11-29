@@ -12,7 +12,7 @@ export interface CourseCatalogLessonView {
     readonly concept: string
     /** The concept as the lab record words it (its allowed term), or the concept id when the lab has none. */
     readonly conceptTerm: string
-    /** The lesson title: the course's title when the course has this one lesson (the concept named as the catalog names it), else the concept term in both languages. */
+    /** The lesson title, English in both languages: the course's English title when the course has this one lesson, else the concept term. */
     readonly title: CourseBilingual
     /** Whether a lab record of the lesson is live. */
     readonly available: boolean
