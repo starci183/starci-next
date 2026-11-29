@@ -1,5 +1,5 @@
 # Brand basePrompt v3 (illustration.yaml): one literal scene, no text, the helper only where asked. Essentials category banner, 2026-11-29;
-# owner asked "thêm hình cho từng category" (ảnh minh hoạ đầu mỗi nhóm, vẽ = codex). Awaits the owner's approval.
+# owner asked "thêm hình cho từng category" (ảnh minh hoạ đầu mỗi nhóm, vẽ = codex). Approved by the owner on 2026-11-29.
 basePrompt:
   name: illustration
   version: 3
