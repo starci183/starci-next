@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common"
 import { CourseApiModule } from "../../course.module"
 import { GetCourseCaseTraceResolver } from "./get-course-case-trace.resolver"
+import { GetCourseConceptGraphResolver } from "./get-course-concept-graph.resolver"
 import { GetCourseCasesResolver } from "./get-course-cases.resolver"
 import { GetCourseResolver } from "./get-course.resolver"
 import { GetCoursesResolver } from "./get-courses.resolver"
@@ -18,6 +19,7 @@ import { ConfigurableModuleClass } from "./course-graphql.module-definition"
     providers: [
         GetCourseLessonResolver,
         GetCoursesResolver,
+        GetCourseConceptGraphResolver,
         GetCourseCaseTraceResolver,
         GetCourseResolver,
         GetCourseCasesResolver,
@@ -29,5 +31,5 @@ import { ConfigurableModuleClass } from "./course-graphql.module-definition"
         RelayLabRungResolver,
     ],
 })
-/** The GraphQL transport of the course feature: the catalog, the lab of a lesson, the learner's cases, the prediction, hint and solution doors, the case upload doors and the rung doors of a paired device. */
+/** The GraphQL transport of the course feature: the catalog and its concept graph, the lab of a lesson, the learner's cases, the prediction, hint and solution doors, the case upload doors and the rung doors of a paired device. */
 export class CourseGraphqlModule extends ConfigurableModuleClass {}

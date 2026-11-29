@@ -17,6 +17,7 @@ export const COURSE_MESSAGES: MessageBundle = {
         "errors.COURSE_RUNG_LOCKED": "Bản sửa tham chiếu của ca này chỉ mở sau khi StarCi đã ghi nhận ca xanh.",
         "errors.COURSE_RUNG_NOT_FOUND": "Ca này không có bậc tham chiếu đó.",
         "errors.COURSE_NOT_FOUND": "Không có khóa học này.",
+        "errors.COURSE_CONCEPT_GRAPH_NOT_FOUND": "Bản đồ khái niệm của Essentials chưa có.",
     },
     en: {
         "errors.COURSE_PREMIUM_REQUIRED": "The lab of this lesson belongs to a part that needs Premium.",
@@ -33,5 +34,6 @@ export const COURSE_MESSAGES: MessageBundle = {
         "errors.COURSE_RUNG_LOCKED": "The reference fix of this case opens once StarCi has recorded the case green.",
         "errors.COURSE_RUNG_NOT_FOUND": "This case has no such reference rung.",
         "errors.COURSE_NOT_FOUND": "There is no such course.",
+        "errors.COURSE_CONCEPT_GRAPH_NOT_FOUND": "The Essentials concept map is not there yet.",
     },
 }

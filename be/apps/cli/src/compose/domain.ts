@@ -1,7 +1,7 @@
 import type { DynamicModule, Type } from "@nestjs/common"
 import { AttemptModule } from "@modules/domain/attempt"
 import { CareerModule } from "@modules/domain/career"
-import { CourseLabFilesSeedSet, CourseLabSeedSet, CourseSeedSet } from "@modules/domain/course"
+import { CourseConceptGraphSeedSet, CourseLabFilesSeedSet, CourseLabSeedSet, CourseSeedSet } from "@modules/domain/course"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import {
     HarnessBuildsSeedSet,
@@ -46,6 +46,7 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
             CourseLabSeedSet,
             CourseLabFilesSeedSet,
             CourseSeedSet,
+            CourseConceptGraphSeedSet,
             ProjectCatalogSeedSet,
             ProjectProbesSeedSet,
             ProjectKitSeedSet,

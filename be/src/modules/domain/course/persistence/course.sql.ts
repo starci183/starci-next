@@ -193,3 +193,30 @@ FROM course_lab_files WHERE lesson_id = $1::text AND published LIMIT 1`
 /** The hidden grading files of the live files of a lab ($1 lesson). */
 export const SELECT_LAB_FILES_HIDDEN: ReturnType<typeof sql> = sql`SELECT record->'hidden' AS files
 FROM course_lab_files WHERE lesson_id = $1::text AND published LIMIT 1`
+
+/** The live version of the concept graph ($1 graph key, `essentials`). */
+export const SELECT_PUBLISHED_CONCEPT_GRAPH: ReturnType<typeof sql> = sql`SELECT graph_id, version, content_hash, record
+FROM course_concept_graphs WHERE graph_id = $1::text AND published LIMIT 1`
+
+/** One stored version of the concept graph, live or superseded ($1 graph key, $2 version). */
+export const SELECT_CONCEPT_GRAPH_VERSION: ReturnType<typeof sql> = sql`SELECT graph_id, version, content_hash
+FROM course_concept_graphs WHERE graph_id = $1::text AND version = $2::text`
+
+/** The graph keys that have a live record. */
+export const SELECT_PUBLISHED_CONCEPT_GRAPH_IDS: ReturnType<typeof sql> =
+    sql`SELECT graph_id FROM course_concept_graphs WHERE published ORDER BY graph_id`
+
+/** Marks the live version of the concept graph superseded ($1 graph key). */
+export const SUPERSEDE_PUBLISHED_CONCEPT_GRAPH: ReturnType<typeof sql> = sql`UPDATE course_concept_graphs SET published = false
+WHERE graph_id = $1::text AND published`
+
+/** Makes a stored version of the concept graph the live one again ($1 graph key, $2 version). */
+export const PUBLISH_CONCEPT_GRAPH_VERSION: ReturnType<typeof sql> = sql`UPDATE course_concept_graphs SET published = true
+WHERE graph_id = $1::text AND version = $2::text`
+
+/** Stores a new live version of the concept graph; no row comes back when the version already exists ($1 graph key, $2 version, $3 hash, $4 record, $5 now). */
+export const INSERT_CONCEPT_GRAPH_VERSION: ReturnType<typeof sql> = sql`INSERT INTO course_concept_graphs
+    (graph_id, version, content_hash, record, published, created_at)
+VALUES ($1::text, $2::text, $3::text, $4::jsonb, true, $5::timestamptz)
+ON CONFLICT (graph_id, version) DO NOTHING
+RETURNING graph_id`

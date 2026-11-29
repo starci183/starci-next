@@ -1,8 +1,14 @@
 import { mockEntityManager } from "@starci/jest-preset"
 import { CourseErrorCode } from "./errors/course.error"
 import { CourseCatalogService } from "./course-catalog.service"
-import { courseRecordFixture } from "./course-lab.testing"
-import { SELECT_LAB_TERMS, SELECT_PUBLISHED_COURSE, SELECT_PUBLISHED_COURSES } from "./persistence/course.sql"
+import { conceptGraphRecordFixture, courseRecordFixture } from "./course-lab.testing"
+import {
+    SELECT_LAB_TERMS,
+    SELECT_PUBLISHED_CONCEPT_GRAPH,
+    SELECT_PUBLISHED_COURSE,
+    SELECT_PUBLISHED_COURSES,
+    SELECT_PUBLISHED_LAB_IDS,
+} from "./persistence/course.sql"
 
 const KEY = "shop-giay"
 const courseRow = { course_id: KEY, version: "abc123def456", content_hash: "a".repeat(64), record: courseRecordFixture() }
@@ -84,5 +90,35 @@ describe("CourseCatalogService", () => {
 
         const broken = world([[SELECT_PUBLISHED_COURSE, [{ ...courseRow, record: { id: KEY } }]]])
         await expect(broken.service.course(KEY)).rejects.toMatchObject({ code: CourseErrorCode.NotFound })
+    })
+
+    describe("conceptGraph", () => {
+        const graphRow = { graph_id: "essentials", version: "abc123def456", content_hash: "b".repeat(64), record: conceptGraphRecordFixture() }
+
+        it("answers the clusters and bubbles, each lesson joined to the live course that holds it and its live lab", async () => {
+            const { service, em } = world([
+                [SELECT_PUBLISHED_CONCEPT_GRAPH, [graphRow]],
+                [SELECT_PUBLISHED_COURSES, [courseRow, { ...courseRow, course_id: "broken", record: { id: "broken" } }]],
+                [SELECT_PUBLISHED_LAB_IDS, [{ lesson_id: "saga-compensation" }]],
+            ])
+
+            const graph = await service.conceptGraph()
+
+            expect(em.query).toHaveBeenCalledWith(SELECT_PUBLISHED_CONCEPT_GRAPH, ["essentials"])
+            expect(graph.clusters.map((each) => each.id)).toEqual(["foundations", "consistency"])
+            expect(graph.nodes.map((each) => [each.id, each.lessonId, each.courseId, each.available])).toEqual([
+                ["request-lifecycle", "checkout-request-lifecycle", null, false],
+                ["saga", "saga-compensation", KEY, true],
+                ["two-phase-commit", null, null, false],
+            ])
+        })
+
+        it("refuses as COURSE_CONCEPT_GRAPH_NOT_FOUND when no graph is live or the stored one no longer reads", async () => {
+            const none = world([[SELECT_PUBLISHED_CONCEPT_GRAPH, []]])
+            await expect(none.service.conceptGraph()).rejects.toMatchObject({ code: CourseErrorCode.ConceptGraphNotFound })
+
+            const broken = world([[SELECT_PUBLISHED_CONCEPT_GRAPH, [{ ...graphRow, record: { nodes: [] } }]]])
+            await expect(broken.service.conceptGraph()).rejects.toMatchObject({ code: CourseErrorCode.ConceptGraphNotFound })
+        })
     })
 })
