@@ -1,13 +1,13 @@
 import type { useFormatter } from "next-intl"
 import { plainLineOf, type ExperienceWords } from "@/hooks/experience"
 import type { LearnerProgress, MyCvLink, MyExperienceView, MyPremium, RelayDevices } from "@/hooks/swr"
-import { verifyPath } from "@/modules/routes"
+import { APP_ROUTES, verifyPath } from "@/modules/routes"
 import type {
-    ProfileAsideView,
     ProfileCvLine,
     ProfileCvLinkView,
     ProfileCvView,
     ProfileDeviceView,
+    ProfileFiguresView,
     ProfilePlanView,
 } from "@/modules/types"
 import { CV_PARTS, partWordsOf, platformWordsOf, type ProfileTranslate } from "@/hooks/profileWords"
@@ -56,14 +56,11 @@ const cvLineOf = (input: CvInput, item: Item): ProfileCvLine => ({
     lineState: input.lineStates[item.itemId] ?? "idle",
 })
 
-/** The verified CV lines of the learner with the gate against the hiring threshold. */
-export const cvOf = (input: CvInput): ProfileCvView => {
-    const items = cvItemsOf(input.data)
-    return {
-        gate: input.t("cv.gate", { count: items.length, min: input.data.hiringMinVerified }),
-        lines: items.map((item) => cvLineOf(input, item)),
-    }
-}
+/** The verified CV lines of the learner with the caption that names the hiring threshold and when the CV link appears. */
+export const cvOf = (input: CvInput): ProfileCvView => ({
+    caption: input.t("cv.caption", { min: input.data.hiringMinVerified }),
+    lines: cvItemsOf(input.data).map((item) => cvLineOf(input, item)),
+})
 
 /** The combined CV link: the full address, whether it is public and how many verified lines it holds. */
 export const cvLinkOf = (origin: string, data: MyCvLink): ProfileCvLinkView => ({
@@ -102,31 +99,35 @@ export const planOf = (t: ProfileTranslate, words: ExperienceWords, data: MyPrem
 })
 
 /**
- * The side of the page: three figures from progress and the words about how many items are verified or waiting; when the experience read
- * failed it says the count did not load instead of claiming zero.
+ * The ribbon of the profile: the stored progress counts (concepts proved, Accepted problems when practice is on, the day streak), then the
+ * verified experience against the jobs threshold, which opens Experience. When the experience read failed the verified figure is left
+ * out instead of claiming zero, and `hasExperience` says so, so the page keeps its way to Experience beside the way to Progress.
  */
-export const asideOf = (
+export const figuresOf = (
     t: ProfileTranslate,
     progress: LearnerProgress,
     experience: MyExperienceView | undefined,
-    isExperienceFailed = false,
-): ProfileAsideView => {
-    const items = experience?.items ?? []
-    const verified = items.filter((item) => item.state === "verified").length
-    const pending = items.filter((item) => item.state === "pending-review").length
-    const min = experience?.hiringMinVerified ?? 3
+): ProfileFiguresView => {
+    const verified = (experience?.items ?? []).filter((item) => item.state === "verified").length
     return {
         figures: [
-            { id: "proved", term: t("aside.proved"), value: progress.ribbon.provedConcepts },
+            { id: "proved", term: t("figures.proved"), value: progress.ribbon.provedConcepts },
             ...(progress.practice === null
                 ? []
-                : [{ id: "accepted", term: t("aside.accepted"), value: progress.practice.acceptedCount }]),
-            { id: "streak", term: t("aside.streak"), value: progress.ribbon.streak },
+                : [{ id: "accepted", term: t("figures.accepted"), value: progress.practice.acceptedCount }]),
+            { id: "streak", term: t("figures.streak"), value: progress.ribbon.streak },
+            ...(experience === undefined
+                ? []
+                : [
+                      {
+                          id: "verified",
+                          term: t("figures.verified"),
+                          value: verified,
+                          unit: t("figures.verifiedUnit", { min: experience.hiringMinVerified }),
+                          href: APP_ROUTES.experience,
+                      },
+                  ]),
         ],
-        experience: isExperienceFailed
-            ? t("aside.experienceUnavailable")
-            : verified >= min
-              ? t("aside.experienceEnough", { verified })
-              : t("aside.experience", { verified, pending, min }),
+        hasExperience: experience !== undefined,
     }
 }

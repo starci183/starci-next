@@ -1981,11 +1981,11 @@
         "title": "Goal path",
         "none": "No path chosen",
         "choose": "Choose a path",
-        "change": "Change path"
+        "change": "Change path",
+        "description": "Used to suggest your next lesson."
       },
       "cv": {
         "title": "Verified CV",
-        "gate": "{count}/{min} to be referred for jobs",
         "signed": "Signed by {role} on {date}",
         "empty": "Finish an Essentials lesson, a Harness build, a project or a Practice pattern to get the first one. A CV line only exists once the teacher signs it.",
         "part": {
@@ -2004,7 +2004,8 @@
         "verifyLinkLabel": "Verification link of this line",
         "verified": "Verified",
         "emptyTitle": "No CV line yet",
-        "emptyAction": "See what you can do"
+        "emptyAction": "See what you can do",
+        "caption": "{min} verified lines are needed to be referred for jobs. The CV link appears here once you have the first line."
       },
       "account": {
         "devices": {
@@ -2031,19 +2032,16 @@
         "title": "Account"
       },
       "verify": {},
-      "loading": "Loading…",
       "meta": {
         "learner": "Learner",
         "learnerNew": "New learner",
         "premium": "Premium",
-        "free": "Free plan",
-        "verified": "{verified}/{min} items verified"
+        "free": "Free plan"
       },
       "edit": {
         "title": "Edit profile",
         "meta": "Changes not saved",
         "open": "Edit profile",
-        "openNew": "Add photo and name",
         "cancel": "Cancel",
         "save": "Save changes",
         "unsaved": "Changes not saved",
@@ -2078,19 +2076,18 @@
         "copyError": "Could not copy",
         "switch": "Let others see your CV with this link",
         "switchHint": "Only signed lines show. No scores and no reviewer names.",
-        "empty": "The CV link appears once you have at least one verified item."
+        "empty": "The CV link appears once you have at least one verified item.",
+        "open": "View public CV"
       },
-      "aside": {
-        "progressTitle": "Quick progress",
-        "progressLink": "See progress",
+      "figures": {
+        "label": "Your progress",
         "proved": "Concepts proved",
         "accepted": "Accepted problems",
         "streak": "Day streak",
-        "experienceTitle": "Experience",
-        "experienceLink": "Open Experience",
-        "experience": "{verified} verified, {pending} waiting for review. {min} verified items are needed to be referred for jobs.",
-        "experienceEnough": "{verified} verified items, enough to be referred for jobs.",
-        "experienceUnavailable": "The verified count did not load. Open Experience to see it."
+        "verified": "Verified experience",
+        "verifiedUnit": "/ {min}",
+        "progressLink": "See progress",
+        "experienceLink": "Open Experience"
       }
     },
     "progress": {

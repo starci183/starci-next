@@ -1,1 +1,1 @@
-export { asideOf, cvLinkOf, cvOf, devicesOf, planOf } from "./profileViews.shared"
+export { cvLinkOf, cvOf, devicesOf, figuresOf, planOf } from "./profileViews.shared"

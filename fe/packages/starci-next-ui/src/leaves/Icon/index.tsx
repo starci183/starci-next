@@ -12,6 +12,8 @@ import {
     ChevronDoubleLeftIcon,
     CodeBracketIcon,
     CommandLineIcon,
+    ComputerDesktopIcon,
+    CreditCardIcon,
     EllipsisHorizontalIcon,
     ExclamationTriangleIcon,
     FolderIcon,
@@ -19,6 +21,7 @@ import {
     LightBulbIcon,
     LinkIcon,
     LockClosedIcon,
+    MapIcon,
     MoonIcon,
     PlayIcon,
     SparklesIcon,
@@ -179,6 +182,24 @@ type FolderGlyphProps = IconSourceProps
 
 /** The outline folder (Heroicons), for the tile of the setup step that picks the lab's folder on the machine. */
 export const FolderGlyph = (props: FolderGlyphProps) => <FolderIcon {...props} />
+
+/** What the DeviceGlyph takes from the icon carrier that draws it. */
+type DeviceGlyphProps = IconSourceProps
+
+/** The outline desktop computer (Heroicons), for the row of the machines paired with the account. */
+export const DeviceGlyph = (props: DeviceGlyphProps) => <ComputerDesktopIcon {...props} />
+
+/** What the PlanGlyph takes from the icon carrier that draws it. */
+type PlanGlyphProps = IconSourceProps
+
+/** The outline card (Heroicons), for the row of the learner's plan (free or Premium). */
+export const PlanGlyph = (props: PlanGlyphProps) => <CreditCardIcon {...props} />
+
+/** What the PathGlyph takes from the icon carrier that draws it. */
+type PathGlyphProps = IconSourceProps
+
+/** The outline map (Heroicons), for the row of the learning path the learner aims at. */
+export const PathGlyph = (props: PathGlyphProps) => <MapIcon {...props} />
 
 /**
  * A glyph that is a number (owner 2026-11-28: "số 1-5 phải hình tròn chứ"): the numeral drawn on the 24 grid in the text's own face and the
