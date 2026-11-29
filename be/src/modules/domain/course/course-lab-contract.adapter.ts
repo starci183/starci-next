@@ -82,6 +82,11 @@ export class CourseLabContractAdapter implements RelayLabContractPort {
         return cases.length > 0 && cases.every((each) => each.status === "green")
     }
 
+    /** True when the lesson is free by the concept graph (its concept in a `free` cluster): the course's one rule, `CourseLabService.free`. */
+    freeLessonOf(lessonId: string): Promise<boolean> {
+        return this.labs.free(lessonId)
+    }
+
     /** The live lab record of the lesson when the live course record of `courseId` names the lesson; else null. */
     private async recordOf(courseId: string, lessonId: string): Promise<CourseLabRecord | null> {
         if (!courseIdValid(courseId) || !courseIdValid(lessonId)) return null

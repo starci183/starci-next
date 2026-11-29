@@ -15,6 +15,6 @@ export class GetCourseHandler extends ICQRSHandler<GetCourseQuery, CourseCatalog
     }
 
     protected override process(query: GetCourseQuery): Promise<CourseCatalogDetailView> {
-        return this.catalog.course(query.params.request.courseId)
+        return this.catalog.course(query.params.request.courseId, query.params.principal.id)
     }
 }

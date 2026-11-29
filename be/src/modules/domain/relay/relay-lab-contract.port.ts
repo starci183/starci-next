@@ -30,6 +30,11 @@ export interface RelayLabContractPort {
      * case). A submission is graded only then: the page gates on the same states, and the server must not trust the page.
      */
     casesGreenOf(learnerId: string, courseId: string, lessonId: string): Promise<boolean>
+    /**
+     * True when the lesson is free by the course capability's own rule (owner 2026-11-29: its concept stands in a cluster the live concept
+     * graph marks `free`), so its lab needs no Premium. The relay asks it only when the entitlement question says no.
+     */
+    freeLessonOf(lessonId: string): Promise<boolean>
 }
 
 /** Injects the lab contract port. Parameter type: RelayLabContractPort. */
@@ -61,6 +66,11 @@ export class RelayLabContractUnconfiguredAdapter implements RelayLabContractPort
 
     /** Answers that no case is green: without the course capability there is nothing to submit. */
     casesGreenOf(): Promise<boolean> {
+        return Promise.resolve(false)
+    }
+
+    /** Answers that no lesson is free: without the course capability the entitlement question alone decides. */
+    freeLessonOf(): Promise<boolean> {
         return Promise.resolve(false)
     }
 }

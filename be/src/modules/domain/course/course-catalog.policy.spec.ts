@@ -1,4 +1,11 @@
-import { catalogDetailOf, catalogEntryOf, catalogOrderCompare, labTermsOf } from "./course-catalog.policy"
+import {
+    catalogDetailOf,
+    catalogEntryOf,
+    catalogOrderCompare,
+    labCaseIdsOf,
+    labTermsOf,
+    lessonProgressOf,
+} from "./course-catalog.policy"
 import { courseRecordFixture } from "./course-lab.testing"
 import { courseRecordCheckOf } from "./course-record.policy"
 
@@ -26,6 +33,7 @@ describe("catalogEntryOf", () => {
             conceptTerm: "saga bù trừ",
             title: { vi: "saga bù trừ", en: "saga bù trừ" },
             available: true,
+            progress: null,
         })
     })
 
@@ -124,5 +132,63 @@ describe("labTermsOf", () => {
         ])
         expect(labTermsOf(null)).toEqual([])
         expect(labTermsOf([{ id: "saga" }])).toEqual([])
+    })
+})
+
+describe("lessonProgressOf", () => {
+    const ORDER = ["h1", "h2", "u1"]
+    const green = (...ids: Array<string>) => ids.map((caseId) => ({ caseId, everGreen: true }))
+    const runs = (entries: Record<string, string>) => Object.entries(entries).map(([caseId, status]) => ({ caseId, status }))
+
+    it("is not started before any stored run of a case of the lab", () => {
+        expect(lessonProgressOf(ORDER, [], [])).toEqual({ state: "NOT_STARTED", passed: 0, total: 3 })
+        // A run of a case the lab no longer has is no start.
+        expect(lessonProgressOf(ORDER, [], runs({ gone: "green" }))).toEqual({ state: "NOT_STARTED", passed: 0, total: 3 })
+    })
+
+    it("counts the open cases green on their newest run while in progress", () => {
+        expect(lessonProgressOf(ORDER, [], runs({ h1: "red" }))).toEqual({ state: "IN_PROGRESS", passed: 0, total: 3 })
+        expect(lessonProgressOf(ORDER, green("h1"), runs({ h1: "green", h2: "red" }))).toEqual({
+            state: "IN_PROGRESS",
+            passed: 1,
+            total: 3,
+        })
+        // A green run of a locked case is kept but counts for nothing (essentials rule 5).
+        expect(lessonProgressOf(ORDER, [], runs({ h1: "red", u1: "green" }))).toMatchObject({ passed: 0 })
+        // A case green once and red again is not passed: the submit gate counts the newest run.
+        expect(lessonProgressOf(ORDER, green("h1", "h2", "u1"), runs({ h1: "green", h2: "green", u1: "red" }))).toEqual({
+            state: "IN_PROGRESS",
+            passed: 2,
+            total: 3,
+        })
+    })
+
+    it("is done once every case is green on its newest run, and never done for a lab with no case", () => {
+        expect(lessonProgressOf(ORDER, green("h1", "h2", "u1"), runs({ h1: "green", h2: "green", u1: "green" }))).toEqual({
+            state: "DONE",
+            passed: 3,
+            total: 3,
+        })
+        expect(lessonProgressOf([], [], [])).toEqual({ state: "NOT_STARTED", passed: 0, total: 0 })
+    })
+
+    it("reads the stored case ids as a list of ids, anything else as none", () => {
+        expect(labCaseIdsOf(["h1", "u1"])).toEqual(["h1", "u1"])
+        expect(labCaseIdsOf(null)).toEqual([])
+        expect(labCaseIdsOf([1, 2])).toEqual([])
+    })
+})
+
+describe("catalogEntryOf progress", () => {
+    it("carries the progress of a lesson with a live lab and null for one without", () => {
+        const progress = new Map([["saga-compensation", { state: "IN_PROGRESS" as const, passed: 1, total: 5 }]])
+
+        const entry = catalogEntryOf(recordOf(), new Map([["saga-compensation", SAGA_TERMS]]), progress)
+
+        expect(entry.lessons.map((each) => [each.lessonId, each.progress])).toEqual([
+            ["saga-compensation", { state: "IN_PROGRESS", passed: 1, total: 5 }],
+            ["idempotency-key", null],
+        ])
+        expect(catalogDetailOf(recordOf(), new Map(), progress).lessons[0]?.progress).toBeNull()
     })
 })

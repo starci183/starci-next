@@ -2787,7 +2787,19 @@
       "mapOpen": "Open lesson",
       "mapHint": "Point at or tap a concept to see what to learn first, what it unlocks, and open its lesson.",
       "mapReadyOnly": "Lessons only",
-      "mapAll": "All"
+      "mapAll": "All",
+      "searchLabel": "Search concepts or lessons",
+      "searchPlaceholder": "Search concepts or lessons",
+      "searchClear": "Clear the search",
+      "noMatch": "No lesson matches",
+      "catalogLabel": "Essentials catalog",
+      "clusterFree": "Free",
+      "clusterPremium": "Premium",
+      "clusterOther": "Other",
+      "progressNotStarted": "Not started",
+      "progressInProgress": "In progress",
+      "progressDone": "Done",
+      "progressCases": "{passed}/{total} cases"
     }
   }
 }

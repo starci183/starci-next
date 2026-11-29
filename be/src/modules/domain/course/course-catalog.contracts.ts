@@ -4,6 +4,22 @@ export const COURSE_COURSE_SCHEMA = "starci-next-seed-standard/essentials-course
 /** A text of the catalog in both languages. */
 export type CourseBilingual = { readonly vi: string; readonly en: string }
 
+/**
+ * Where the learner stands on a lesson (owner 2026-11-29): `NOT_STARTED` before any stored run of a case of its lab, `DONE` once every case is
+ * green on its newest run in an open case (the server's submit gate, the same count the lesson's lab card shows), `IN_PROGRESS` between.
+ */
+export type CourseLessonProgressState = "NOT_STARTED" | "IN_PROGRESS" | "DONE"
+
+/** The learner's progress on the lab of one lesson, from the stored runs and marks only. */
+export interface CourseLessonProgressView {
+    /** Not started, in progress or done. */
+    readonly state: CourseLessonProgressState
+    /** The cases green on their newest run, each in an open case. */
+    readonly passed: number
+    /** Every case of the live lab, happy and unhappy. */
+    readonly total: number
+}
+
 /** One lesson of a course as the catalog lists it. */
 export interface CourseCatalogLessonView {
     /** The lesson id, the key of its lab record. */
@@ -16,6 +32,8 @@ export interface CourseCatalogLessonView {
     readonly title: CourseBilingual
     /** Whether a lab record of the lesson is live. */
     readonly available: boolean
+    /** The signed-in learner's progress on its lab; null when the lesson has no live lab. */
+    readonly progress: CourseLessonProgressView | null
 }
 
 /** One course as the catalog lists it. */

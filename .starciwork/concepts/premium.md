@@ -27,6 +27,9 @@ One Premium subscription, monthly or yearly, unlocks the paid parts and the AI. 
    `1-essential,2-source,3-scenarios,4-apply` or `none`; default `1-essential`), asked in one place by part
    (`EntitlementService.mayReadEssentialPart`). The back end refuses a locked part with `LESSON_PREMIUM_REQUIRED` and never sends
    its payload (the view names it in `lockedParts`); the page shows each locked part with a short description and a Subscribe link.
+   One exception, by lesson rather than by part (owner 2026-11-29): an Essentials lab whose concept stands in a cluster the live
+   concept graph marks `free` opens without Premium (`CourseLabService.mayOpen`, asked after the entitlement question; the relay
+   asks the same through `RelayLabContractPort.freeLessonOf`); see [essentials](essentials.md) rule 8.
 3. A refused learner causes no AI provider call.
 4. The price lives only in the server's offer; the client sends a plan, never an amount. Prices display with Vietnamese thousands
    separators (229.000 ₫, 2.290.000 ₫).

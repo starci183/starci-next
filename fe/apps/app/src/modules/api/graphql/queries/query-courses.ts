@@ -28,12 +28,17 @@ const query1: TypedDocumentNode<CoursesQuery, CoursesQueryVariables> = gql`
                     vi
                     en
                 }
+                progress {
+                    state
+                    passed
+                    total
+                }
             }
         }
     }
 `
 
-/** Reads the course catalog: every course with its lessons (the back end `courses` query). */
+/** Reads the course catalog: every course with its lessons and the learner's progress on each lab (the back end `courses` query). */
 export const queryCourses = async ({ signal }: { readonly signal?: AbortSignal | undefined } = {}): Promise<
     ApolloClient.QueryResult<CoursesQuery>
 > => createApolloClient({ signal }).query({ query: query1, fetchPolicy: "no-cache" })

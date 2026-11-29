@@ -18,6 +18,8 @@ export interface CourseConceptClusterView {
     readonly id: string
     /** The cluster name. */
     readonly name: CourseConceptName
+    /** Whether the lessons of the cluster are open without Premium (the record's `free`; absent reads as false). */
+    readonly free: boolean
 }
 
 /** One bubble of the concept graph, in teaching order. */

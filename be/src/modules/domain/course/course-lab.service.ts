@@ -7,8 +7,10 @@ import { caseMarksOf, latestRunsOf } from "./course-case.reader"
 import { lessonViewOf } from "./course-case.policy"
 import type { CourseLessonView, CourseLocale } from "./course-lab.contracts"
 import { courseIdValid, courseLabCheckOf, type CourseLabRecord } from "./course-lab-record.policy"
-import { SELECT_PUBLISHED_LAB } from "./persistence/course.sql"
-import type { CourseLabRow } from "./persistence/course.rows"
+import { conceptGraphFreeLessonsOf, conceptGraphRecordCheckOf } from "./course-concept-graph-record.policy"
+import { COURSE_CONCEPT_GRAPH_KEY } from "./course-concept-graph.contracts"
+import { SELECT_PUBLISHED_CONCEPT_GRAPH, SELECT_PUBLISHED_LAB } from "./persistence/course.sql"
+import type { CourseConceptGraphRow, CourseLabRow } from "./persistence/course.rows"
 
 /** The Essentials part the lab belongs to: hands-on work beyond the free part, so it needs what that part needs (Premium by default). */
 export const COURSE_ESSENTIAL_PART = "4-apply"
@@ -39,11 +41,33 @@ export class CourseLabService {
         return checked.ok ? { version: row.version, record: checked.record } : null
     }
 
-    /** The live lab for a learner who may read it: a slug id, then Premium by the one entitlement question, then the record. */
+    /**
+     * True when the lesson's concept stands in a cluster the live concept graph marks `free` (owner 2026-11-29): its lab is open to every
+     * signed-in learner. No graph live, a stored graph that no longer reads, or a lesson the graph does not place in a free cluster is false.
+     */
+    async free(lessonId: string): Promise<boolean> {
+        if (!courseIdValid(lessonId)) return false
+        const rows: Array<CourseConceptGraphRow> = await this.entityManager.query(SELECT_PUBLISHED_CONCEPT_GRAPH, [
+            COURSE_CONCEPT_GRAPH_KEY,
+        ])
+        const checked = rows[0] === undefined ? null : conceptGraphRecordCheckOf(COURSE_CONCEPT_GRAPH_KEY, rows[0].record)
+        return checked !== null && checked.ok && conceptGraphFreeLessonsOf(checked.record).has(lessonId)
+    }
+
+    /**
+     * The one gate of every lab door (the web doors through `readable`, the relay through the lab contract port): the learner may open the
+     * lab when its part is theirs by the entitlement question (Premium, or a part the setting frees) or when the lesson is free by the
+     * concept graph. Premium is asked first, so a Premium learner never reads the graph.
+     */
+    async mayOpen(learnerId: string, lessonId: string): Promise<boolean> {
+        if (await this.entitlement.mayReadEssentialPart(learnerId, COURSE_ESSENTIAL_PART)) return true
+        return this.free(lessonId)
+    }
+
+    /** The live lab for a learner who may read it: a slug id, then the gate (`mayOpen`: Premium or a free lesson), then the record. */
     async readable(learnerId: string, lessonId: string): Promise<CourseLabLive> {
         if (!courseIdValid(lessonId)) throw new CourseError({ code: CourseErrorCode.LessonNotFound })
-        if (!(await this.entitlement.mayReadEssentialPart(learnerId, COURSE_ESSENTIAL_PART)))
-            throw new CourseError({ code: CourseErrorCode.PremiumRequired })
+        if (!(await this.mayOpen(learnerId, lessonId))) throw new CourseError({ code: CourseErrorCode.PremiumRequired })
         const lab = await this.live(lessonId)
         if (lab === null) throw new CourseError({ code: CourseErrorCode.LessonNotFound })
         return lab

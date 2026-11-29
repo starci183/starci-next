@@ -2,6 +2,7 @@ import {
     conceptGraphRecordCheckOf,
     conceptGraphRecordHashOf,
     conceptGraphRecordVersionOf,
+    conceptGraphFreeLessonsOf,
     conceptGraphViewOf,
 } from "./course-concept-graph-record.policy"
 import { conceptGraphRecordFixture } from "./course-lab.testing"
@@ -48,8 +49,8 @@ describe("conceptGraphViewOf", () => {
         const view = conceptGraphViewOf(checked.record, new Map([["saga-compensation", "shop-giay"]]), new Set(["saga-compensation"]))
 
         expect(view.clusters).toEqual([
-            { id: "foundations", name: { vi: "Nền tảng", en: null } },
-            { id: "consistency", name: { vi: "Nhất quán", en: "Consistency" } },
+            { id: "foundations", name: { vi: "Nền tảng", en: null }, free: false },
+            { id: "consistency", name: { vi: "Nhất quán", en: "Consistency" }, free: false },
         ])
         expect(view.nodes).toEqual([
             {
@@ -86,5 +87,42 @@ describe("conceptGraphViewOf", () => {
                 available: false,
             },
         ])
+    })
+})
+
+describe("cluster free flag", () => {
+    const withFree = (flags: Record<string, unknown>): Dict => {
+        const fixture = conceptGraphRecordFixture()
+        const clusters = (fixture.clusters as Array<Dict>).map((each) =>
+            (each.id as string) in flags ? { ...each, free: flags[each.id as string] } : each,
+        )
+        return { ...fixture, clusters }
+    }
+
+    it("answers free only for a cluster that says true; absent or malformed reads as false and never refuses the graph", () => {
+        const checked = conceptGraphRecordCheckOf("essentials", withFree({ foundations: true, consistency: "yes" }))
+        if (!checked.ok) throw new Error(checked.refusal)
+
+        const view = conceptGraphViewOf(checked.record, new Map(), new Set())
+
+        expect(view.clusters.map((each) => [each.id, each.free])).toEqual([
+            ["foundations", true],
+            ["consistency", false],
+        ])
+    })
+
+    it("frees every lesson a node of a free cluster names, and no other", () => {
+        const checkedOf = (flags: Record<string, unknown>) => {
+            const checked = conceptGraphRecordCheckOf("essentials", withFree(flags))
+            if (!checked.ok) throw new Error(checked.refusal)
+            return checked.record
+        }
+
+        expect([...conceptGraphFreeLessonsOf(checkedOf({ consistency: true }))]).toEqual(["saga-compensation"])
+        expect([...conceptGraphFreeLessonsOf(checkedOf({ foundations: true, consistency: true }))]).toEqual([
+            "checkout-request-lifecycle",
+            "saga-compensation",
+        ])
+        expect(conceptGraphFreeLessonsOf(checkedOf({})).size).toBe(0)
     })
 })

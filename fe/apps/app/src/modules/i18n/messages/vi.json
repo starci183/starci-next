@@ -2787,7 +2787,19 @@
       "mapOpen": "Vào bài",
       "mapHint": "Rê chuột hoặc chạm một khái niệm để xem bài học trước, bài mở ra và vào bài.",
       "mapReadyOnly": "Chỉ bài có sẵn",
-      "mapAll": "Tất cả"
+      "mapAll": "Tất cả",
+      "searchLabel": "Tìm khái niệm hoặc bài học",
+      "searchPlaceholder": "Tìm khái niệm hoặc bài học",
+      "searchClear": "Xóa tìm kiếm",
+      "noMatch": "Không có bài nào khớp",
+      "catalogLabel": "Danh mục Essentials",
+      "clusterFree": "Miễn phí",
+      "clusterPremium": "Premium",
+      "clusterOther": "Bài khác",
+      "progressNotStarted": "Chưa học",
+      "progressInProgress": "Đang học",
+      "progressDone": "Đã xong",
+      "progressCases": "{passed}/{total} ca"
     }
   }
 }

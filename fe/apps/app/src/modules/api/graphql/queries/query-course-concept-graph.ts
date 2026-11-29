@@ -7,6 +7,7 @@ const query1: TypedDocumentNode<CourseConceptGraphQuery, CourseConceptGraphQuery
         courseConceptGraph {
             clusters {
                 id
+                free
                 name {
                     vi
                     en

@@ -106,7 +106,10 @@ export const caseOrderOf = (record: CourseLabRecord): ReadonlyArray<CaseRef> => 
 ]
 
 /** The ids of the cases that are unlocked: the first case, and every case whose predecessor in the order was ever green. */
-export const unlockedIdsOf = (order: ReadonlyArray<CaseRef>, marks: ReadonlyArray<CaseMark>): ReadonlySet<string> => {
+export const unlockedIdsOf = (
+    order: ReadonlyArray<Pick<CaseRef, "caseId">>,
+    marks: ReadonlyArray<Pick<CaseMark, "caseId" | "everGreen">>,
+): ReadonlySet<string> => {
     const green = new Set(marks.filter((mark) => mark.everGreen).map((mark) => mark.caseId))
     const unlocked = new Set<string>()
     order.forEach((each, index) => {

@@ -4,10 +4,43 @@ import type {
     CourseCatalogEntryView,
     CourseCatalogLessonView,
     CourseLabTerms,
+    CourseLessonProgressView,
 } from "./course-catalog.contracts"
+import { unlockedIdsOf } from "./course-case.policy"
 import type { CourseRecord } from "./course-record.policy"
 
 const terms = z.array(z.looseObject({ id: z.string().min(1), term: z.string().min(1) }))
+
+const caseIds = z.array(z.string().min(1))
+
+/** The case ids of a stored lab record (happy then unhappy), or none when the stored value is not a list of ids. */
+export const labCaseIdsOf = (value: unknown): ReadonlyArray<string> => {
+    const parsed = caseIds.safeParse(value)
+    return parsed.success ? parsed.data : []
+}
+
+/**
+ * The learner's progress on one lab (owner 2026-11-29), from stored facts only: `passed` counts the cases whose newest run is green in an open
+ * case (open: the first case, or the one before it was ever green; essentials rule 1), the same count as the lesson's lab card and the
+ * server's submit gate; `DONE` when every case passed, `NOT_STARTED` when no case of the lab has a stored run, else `IN_PROGRESS`.
+ * A run of a case the lab no longer has counts for nothing.
+ */
+export const lessonProgressOf = (
+    order: ReadonlyArray<string>,
+    marks: ReadonlyArray<{ readonly caseId: string; readonly everGreen: boolean }>,
+    runs: ReadonlyArray<{ readonly caseId: string; readonly status: string }>,
+): CourseLessonProgressView => {
+    const unlocked = unlockedIdsOf(
+        order.map((caseId) => ({ caseId })),
+        marks,
+    )
+    const statusOf = new Map(runs.map((run) => [run.caseId, run.status]))
+    const passed = order.filter((caseId) => unlocked.has(caseId) && statusOf.get(caseId) === "green").length
+    const total = order.length
+    const started = order.some((caseId) => statusOf.has(caseId))
+    const state = total > 0 && passed === total ? "DONE" : started ? "IN_PROGRESS" : "NOT_STARTED"
+    return { state, passed, total }
+}
 
 /** The allowed terms of a stored lab record, or none when the record does not carry them in the lab@2 shape. */
 export const labTermsOf = (value: unknown): CourseLabTerms => {
@@ -25,6 +58,7 @@ const lessonViewOf = (
     record: CourseRecord,
     lesson: CourseRecord["lessons"][number],
     labs: ReadonlyMap<string, CourseLabTerms>,
+    progress: ReadonlyMap<string, CourseLessonProgressView>,
 ): CourseCatalogLessonView => {
     const held = labs.get(lesson.id)
     const conceptTerm = held?.find((each) => each.id === lesson.concept)?.term ?? lesson.concept
@@ -35,6 +69,8 @@ const lessonViewOf = (
         conceptTerm,
         title,
         available: held !== undefined,
+        // Progress belongs to a live lab only: a lesson with none has nothing to start.
+        progress: held === undefined ? null : (progress.get(lesson.id) ?? null),
     }
 }
 
@@ -49,25 +85,30 @@ export const catalogOrderCompare = (a: CourseCatalogEntryView, b: CourseCatalogE
     return a.courseId < b.courseId ? -1 : a.courseId > b.courseId ? 1 : 0
 }
 
-/** A course for the catalog list: its texts, its place in the graph's order and its lessons in teaching order, each marked available when a lab record of it is live. */
+/**
+ * A course for the catalog list: its texts, its place in the graph's order and its lessons in teaching order, each marked available when a
+ * lab record of it is live and carrying the learner's progress on that lab (`progress`, lesson id -> progress; none known reads null).
+ */
 export const catalogEntryOf = (
     record: CourseRecord,
     labs: ReadonlyMap<string, CourseLabTerms>,
+    progress: ReadonlyMap<string, CourseLessonProgressView> = new Map(),
 ): CourseCatalogEntryView => ({
     courseId: record.id,
     title: englishTitleOf(record),
     summary: { vi: record.summary.vi, en: record.summary.en },
     description: { vi: (record.description ?? record.summary).vi, en: (record.description ?? record.summary).en },
     order: record.order ?? null,
-    lessons: record.lessons.map((each) => lessonViewOf(record, each, labs)),
+    lessons: record.lessons.map((each) => lessonViewOf(record, each, labs, progress)),
 })
 
 /** One course with the system map of its intro. */
 export const catalogDetailOf = (
     record: CourseRecord,
     labs: ReadonlyMap<string, CourseLabTerms>,
+    progress: ReadonlyMap<string, CourseLessonProgressView> = new Map(),
 ): CourseCatalogDetailView => ({
-    ...catalogEntryOf(record, labs),
+    ...catalogEntryOf(record, labs, progress),
     system: {
         nodes: record.system.nodes.map((each) => ({
             id: each.id,

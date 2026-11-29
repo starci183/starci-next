@@ -14,7 +14,7 @@ export class GetCoursesHandler extends ICQRSHandler<GetCoursesQuery, ReadonlyArr
         super(logger)
     }
 
-    protected override process(): Promise<ReadonlyArray<CourseCatalogEntryView>> {
-        return this.catalog.courses()
+    protected override process(query: GetCoursesQuery): Promise<ReadonlyArray<CourseCatalogEntryView>> {
+        return this.catalog.courses(query.params.principal.id)
     }
 }
