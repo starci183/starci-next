@@ -201,19 +201,6 @@
           "expires": "có hạn",
           "again": "xin lại bất kỳ lúc nào"
         }
-      },
-      "entry": {
-        "headline": "Học bản chất, để vibe-code mà không mất kiểm soát.",
-        "essentials": {
-          "name": "Essentials"
-        },
-        "projects": {
-          "name": "Projects"
-        },
-        "harness": {
-          "name": "Harness"
-        },
-        "areas": "Ba khu vực học"
       }
     },
     "plans": {

@@ -234,7 +234,6 @@ export type {
 export { DoneIcon } from "./leaves/Icon"
 export { LessonRail, LessonRailBar } from "./composites/LessonRail"
 export type { LessonRailHead, LessonRailQuestions, LessonRailStep } from "./composites/LessonRail"
-export { AuthHero } from "./composites/AuthHero"
 export { AuthSentSteps } from "./composites/AuthSentSteps"
 export { AuthLinkNotice } from "./composites/AuthLinkNotice"
 export { AuthPasswordLength } from "./composites/AuthPasswordLength"

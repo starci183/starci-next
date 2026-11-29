@@ -1,9 +1,8 @@
 import { EntryFrame } from "@starci/grammar/common"
-import { ArtImage, AuthHero, BrandLockup, areaArt } from "@starci-next/ui"
+import { BrandLockup } from "@starci-next/ui"
 import { getLocale, getTranslations } from "next-intl/server"
 import type { ReactNode, ReactElement } from "react"
 import { LocaleSwitch } from "@/components/blocks/LocaleSwitch"
-import { staticsBase } from "@/modules/config"
 import { appI18n } from "@/modules/i18n"
 import { APP_ROUTES } from "@/modules/routes"
 
@@ -11,12 +10,11 @@ import { APP_ROUTES } from "@/modules/routes"
 type EntryLayoutProps = { readonly content: ReactNode }
 
 /**
- * The entry frame of the sign-in, confirm and reset pages, resolved on the server: on a desktop the intro of the product (headed by
- * the brand lockup) beside the card, on a phone the brand lockup above it; the language switch sits at the top trailing edge and no
- * app header is drawn. The intro is the welcome picture, one headline and the three areas as chips (the v2 board); the split frame's own artwork pane stays empty.
+ * The entry frame of the sign-in, confirm and reset pages, resolved on the server (owner 2026-11-29: "chỉ có form đăng nhập ở giữa thôi"):
+ * Grammar's centred entry frame, the card alone in the middle of the page, the brand lockup at the bar's leading edge and the language
+ * switch at its trailing edge; no intro, no picture and no app header.
  */
 export const EntryLayout = async (props: EntryLayoutProps): Promise<ReactElement> => {
-    const t = await getTranslations("app.auth.entry")
     const brand = (await getTranslations("app.shell"))("brand")
     const locale = await getLocale()
     const lockup = (
@@ -28,24 +26,7 @@ export const EntryLayout = async (props: EntryLayoutProps): Promise<ReactElement
         />
     )
     return (
-        <EntryFrame
-            label={brand}
-            identity={lockup}
-            tools={<LocaleSwitch />}
-            footer={null}
-            artwork={null}
-            intro={
-                <AuthHero
-                    art={<ArtImage asset={areaArt("auth")} base={staticsBase()} />}
-                    headline={t("headline")}
-                    chipsLabel={t("areas")}
-                    chips={(["essentials", "projects", "harness"] as const).map((area) => ({
-                        id: area,
-                        label: t(`${area}.name`),
-                    }))}
-                />
-            }
-        >
+        <EntryFrame label={brand} layout="centred" identity={lockup} tools={<LocaleSwitch />} footer={null}>
             {props.content}
         </EntryFrame>
     )
