@@ -178,8 +178,21 @@ const todayRowOf = (hub: LearnerHub, entry: HubTodayEntry, index: number): HubTo
     href: entry.link,
 })
 
+/** The learning parts hidden for now, with their today items (owner 2026-11-29: "xóa tạm ôn thẻ luyện code đi"): Luyện code and Ôn tập. */
+const HIDDEN_SHARDS: ReadonlySet<string> = new Set(["practice", "review"])
+
+/** The hub without the hidden parts: their shards and their today items are left out, so the subtitle, the next item and the counts follow. */
+const visibleOf = (hub: LearnerHub): LearnerHub => ({
+    ...hub,
+    shards: hub.shards.filter((shard) => !HIDDEN_SHARDS.has(shard.shard)),
+    today: hub.today.filter((entry) => !HIDDEN_SHARDS.has(entry.shard)),
+})
+
 /** Builds everything the hub draws from the one read and the resolved words: the next thing, the rest of today, the parts and the aside. */
-export const hubScreenOf = (hub: LearnerHub, words: HubWords): HubScreen => ({
+export const hubScreenOf = (read: LearnerHub, words: HubWords): HubScreen => screenOf(visibleOf(read), words)
+
+/** The hub screen of the visible parts. */
+const screenOf = (hub: LearnerHub, words: HubWords): HubScreen => ({
     subtitle: words.pageSubtitle(hub.shards.length),
     next: nextOf(hub),
     todayTitle: words.todayLeft(hub.today.length),
