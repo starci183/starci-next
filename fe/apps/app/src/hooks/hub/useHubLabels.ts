@@ -13,21 +13,20 @@ export const useHubLabels = (status: string): HubLabelSet => {
     const guide = useTranslations("app.guide")
     return {
         pageTitle: t("pageTitle"),
-        pageDescription: t("pageSubtitle"),
         path: {
-            eyebrow: t("path.eyebrow"),
+            title: t("path.title"),
             nextLabel: t("path.nextLabel"),
             continue: t("path.continue"),
-            change: t("path.change"),
-            emptyTitle: t("path.emptyTitle"),
             emptyBody: t("path.emptyBody"),
             choose: t("path.choose"),
         },
+        next: { title: t("next.title"), continue: t("next.continue"), done: t("today.titleDone") },
         todayLabel: t("today.eyebrow"),
         todayEmpty: t("today.empty"),
+        parts: { title: t("parts.title"), countedToday: t("parts.countedToday") },
         streak: {
             title: t("streak.title"),
-            goalBar: t("streak.goalBar"),
+            weekTitle: t("streak.weekTitle"),
             dayStripLabel: t("streak.title"),
         },
         goal: {

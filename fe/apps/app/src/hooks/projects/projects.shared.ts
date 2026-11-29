@@ -74,7 +74,7 @@ const repoOf = (url: string | null): string => {
     }
 }
 
-/** One project as the list table draws it, already in words. */
+/** One project as the list row draws it, already in words. */
 export type ProjectListRow = {
     readonly id: string
     readonly name: string
@@ -82,7 +82,6 @@ export type ProjectListRow = {
     readonly kindLabel: string
     readonly isAgent: boolean
     readonly milestone: string
-    readonly percent: number
     readonly proved: number
     readonly count: number
     readonly progress: string
@@ -111,7 +110,7 @@ export const projectsFiguresOf = (projects: ProjectsRead): ProjectsFigures => ({
     cvLines: projects.reduce((sum, project) => sum + project.doneMilestoneCount, 0),
 })
 
-/** The projects as rows of the table: proved when every concept of the project is proved; the current milestone by its catalog title. */
+/** The projects as rows of the list: proved when every concept of the project is proved; the current milestone by its catalog title. */
 export const projectRowsOf = (
     projects: ProjectsRead,
     titles: Readonly<Record<string, string>>,
@@ -127,8 +126,6 @@ export const projectRowsOf = (
             kindLabel: project.kind === "agent" ? words.kind.agent : words.kind.app,
             isAgent: project.kind === "agent",
             milestone: milestoneId === null ? words.noMilestone : (titles[milestoneId] ?? words.noMilestone),
-            percent:
-                project.conceptCount === 0 ? 0 : Math.round((project.provedConceptCount / project.conceptCount) * 100),
             proved: project.provedConceptCount,
             count: project.conceptCount,
             progress: words.progress(project.provedConceptCount, project.conceptCount),

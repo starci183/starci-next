@@ -7,10 +7,10 @@ import type { HubWords } from "./hub.shared"
 export const useHubWords = (): HubWords => {
     const t = useTranslations("app.hub")
     return {
+        pageSubtitle: (count) => t("pageSubtitle", { count }),
         streakUnit: (count) => t("streak.current", { count }),
         streakLine: (longest, freezes) =>
             t("streak.line", { longest, freezes: t("streak.freezes", { count: freezes }) }),
-        weekTitle: t("streak.weekTitle"),
         weekValue: (done, goal) => t("streak.weekGoal", { done, goal }),
         dayCounted: t("streak.counted"),
         dayMissed: t("streak.missed"),
@@ -26,6 +26,5 @@ export const useHubWords = (): HubWords => {
             sat: t("streak.weekdays.sat"),
         },
         todayLeft: (count) => t("today.titleLeft", { count }),
-        todayDone: t("today.titleDone"),
     }
 }

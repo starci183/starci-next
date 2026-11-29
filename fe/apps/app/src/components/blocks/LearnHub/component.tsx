@@ -1,13 +1,19 @@
-import { Button, Dialog, Divider, Page, Pane, PaneGrid, PaneSection, Stack, Text } from "@starci/grammar/common"
+import { Button, Dialog, Page, Pane, PaneGrid, PaneSection, Text } from "@starci/grammar/common"
 import {
     HubExperience,
+    HubNextCard,
     HubPathCard,
+    HubShardGrid,
     HubStreakCard,
     HubTodayCard,
     SlotView,
     type HubExperienceView,
     type HubGoalEditorLabels,
     type HubGoalEditorState,
+    type HubNextLabels,
+    type HubNextView,
+    type HubPartView,
+    type HubPartsLabels,
     type HubPathLabels,
     type HubPathView,
     type HubStreakLabels,
@@ -15,39 +21,59 @@ import {
     type HubTodayRow,
 } from "@starci-next/ui"
 import type { DataSlot, SlotLabels } from "@/modules/types"
-import { SkeletonBlock } from "@/components/loading/SkeletonBlock"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
-const blank = (width: number): string => " ".repeat(width)
+const blank = (width: number): string => " ".repeat(width)
 
 /** The hub as it is drawn, every word resolved. */
 export type HubScreenView = {
-    readonly path: HubPathView | undefined
+    /** The page subtitle, counting the learning parts the read carries. */
+    readonly subtitle: string
+    /** The first thing left today, or undefined when today is done. */
+    readonly next: HubNextView | undefined
+    /** The caption of the today list: how many things are left to keep the streak. */
     readonly todayTitle: string
+    /** The things left today after the next one. */
     readonly today: ReadonlyArray<HubTodayRow>
+    /** Every learning part in the hub's order. */
+    readonly parts: ReadonlyArray<HubPartView>
+    readonly path: HubPathView | undefined
     readonly streak: HubStreakView
     /** The verified and pending experience counts. */
     readonly experience: { readonly verified: number; readonly pending: number }
 }
 
+/** The five learning parts the placeholder draws, so the skeleton keeps the settled grid's geometry. */
+const PLACEHOLDER_SHARDS = ["essentials", "review", "practice", "projects", "incidents"] as const
+
 /** The fake hub with the geometry of a settled one, drawn as a skeleton while the first read runs. */
 export const HUB_PLACEHOLDER: HubScreenView = {
-    path: undefined,
+    subtitle: blank(24),
+    next: { title: blank(20), shard: "essentials", caption: blank(14), href: "/" },
     todayTitle: blank(16),
-    today: [1, 2, 3].map((index) => ({
+    today: [1, 2].map((index) => ({
         id: `p-${index}`,
         title: blank(12),
         shard: "essentials",
         part: blank(6),
         href: "/",
     })),
+    parts: PLACEHOLDER_SHARDS.map((shard) => ({
+        id: shard,
+        shard,
+        label: blank(8),
+        progressLabel: blank(14),
+        isCountedToday: false,
+        isUnavailable: false,
+    })),
+    path: undefined,
     streak: {
         currentFigure: "0",
         currentUnit: blank(10),
         line: blank(20),
-        weekTitle: blank(10),
+        weekDone: 0,
+        weekGoal: 4,
         weekLabel: blank(6),
-        weekPercent: 0,
         days: [1, 2, 3, 4, 5, 6, 7].map((index) => ({
             id: `d-${index}`,
             label: "xx",
@@ -61,10 +87,11 @@ export const HUB_PLACEHOLDER: HubScreenView = {
 /** The fixed words of the hub. */
 export type HubLabels = {
     readonly pageTitle: string
-    readonly pageDescription: string
     readonly path: HubPathLabels
+    readonly next: HubNextLabels
     readonly todayLabel: string
     readonly todayEmpty: string
+    readonly parts: HubPartsLabels
     readonly streak: HubStreakLabels
     readonly goal: HubGoalEditorLabels
     readonly experience: Omit<HubExperienceView, "verified" | "pending">
@@ -133,49 +160,42 @@ const SignInAction = (props: Pick<LearnHubBaseProps["props"], "labels" | "links"
     </Button>
 )
 
-/** What the well is drawn from. */
+/** What the main column is drawn from. */
 type WellProps = {
     readonly view: HubScreenView
-    readonly isLoading: boolean
     readonly props: LearnHubBaseProps["props"]
 }
 
-/** The well: the active path (or the invitation to choose a goal), then today as ONE list card; each card names itself on the well above it. */
-const HubWell = (props: WellProps) => {
-    const path = (
-        <HubPathCard
-            view={props.view.path}
-            labels={props.props.labels.path}
-            chooseHref={props.props.links.chooseHref}
-            continueHref={props.props.links.continueHref}
-            isLoading={props.isLoading}
-        />
-    )
-    const today = (
-        <HubTodayCard
-            label={props.props.labels.todayLabel}
-            count={props.view.today.length}
-            summary={props.view.todayTitle}
-            rows={props.view.today}
-            emptyLabel={props.props.labels.todayEmpty}
-            isLoading={props.isLoading}
-        />
-    )
-    /** A learner with no goal yet sees the day's tasks first; the invitation to choose a goal follows them. */
-    return <Stack gap="region">{props.view.path === undefined ? [today, path] : [path, today]}</Stack>
-}
+/**
+ * The main column, in the approved order: the next thing (the page's ONE primary action, or the "today done" line), the rest of
+ * today as a list (hidden when nothing else is left), then the learning parts as one compact card each. The pane band sets the gap
+ * between them and, while the first read loads, draws each of them in its loading structure from the placeholder.
+ */
+const HubWell = (props: WellProps) => (
+    <>
+        <HubNextCard view={props.view.next} labels={props.props.labels.next} />
+        {props.view.today.length === 0 ? null : (
+            <HubTodayCard
+                label={props.props.labels.todayLabel}
+                summary={props.view.todayTitle}
+                rows={props.view.today}
+                emptyLabel={props.props.labels.todayEmpty}
+            />
+        )}
+        <HubShardGrid parts={props.view.parts} labels={props.props.labels.parts} />
+    </>
+)
 
 /** What the aside is drawn from. */
 type RailProps = {
     readonly view: HubScreenView
-    readonly isLoading: boolean
     readonly props: LearnHubBaseProps["props"]
     readonly on: LearnHubBaseProps["on"]
 }
 
-/** The aside pane: the streak, the weekly goal and the experience as sections with a divider between (never floating cards). */
+/** The aside: the streak as ONE card with the week goal inside it, the small path card, then the experience card (the band sets the gap). */
 const HubRail = (props: RailProps) => (
-    <Stack gap="section">
+    <>
         <HubStreakCard
             view={props.view.streak}
             labels={props.props.labels.streak}
@@ -184,52 +204,48 @@ const HubRail = (props: RailProps) => (
             onGoalOpenChange={props.on.goalOpenChange}
             onGoalChoose={props.on.goalChoose}
             onGoalSave={props.on.goalSave}
-            isLoading={props.isLoading}
         />
-        <Divider semantics="presentation" />
-        <HubExperience
-            view={{ ...props.props.labels.experience, ...props.view.experience }}
-            isLoading={props.isLoading}
+        <HubPathCard
+            view={props.view.path}
+            labels={props.props.labels.path}
+            chooseHref={props.props.links.chooseHref}
+            continueHref={props.props.links.continueHref}
         />
-    </Stack>
+        <HubExperience view={{ ...props.props.labels.experience, ...props.view.experience }} />
+    </>
 )
 
 /**
- * Draws the learn hub the way the approved page is drawn: the white band (title, the 12 muted sublabel, the guide), the well with the
- * active path and today as two separate cards, and the white aside with the streak, the weekly goal and the experience. Data status
- * (loading, empty, error with retry, signed out) belongs to the slot.
+ * Draws the learn hub the way the approved page is drawn (owner 2026-11-29): the header (title, the subtitle counting the real parts,
+ * the guide), the main column with next, today and the learning parts, and the aside with the streak card, the path card and the
+ * experience card. Data status (loading, empty, error with retry, signed out) belongs to the slot; while the first read loads, the
+ * same tree is drawn from the placeholder and each pane band's loading flag turns every Grammar part into its skeleton.
  */
 export const LearnHubBase = (props: LearnHubBaseProps) => {
     const own = props.props
     return (
-        <SlotView<HubScreenView>
+        <SlotView<HubScreenView, string | undefined>
             slot={own.slot}
             placeholder={own.placeholder}
             labels={{ ...own.slotLabels, forbidden: own.labels.signedOut.title }}
             forbiddenDescription={own.labels.signedOut.body}
             forbiddenAction={<SignInAction labels={own.labels} links={own.links} />}
             onRetry={props.on.retry}
+            header={(view) => view.subtitle}
+            headerFallback={undefined}
             aside={(view, isLoading) => (
-                <PaneSection>
-                    {isLoading ? (
-                        <Stack gap="section">
-                            <SkeletonBlock lines={4} />
-                            <SkeletonBlock lines={2} />
-                            <SkeletonBlock lines={3} />
-                        </Stack>
-                    ) : (
-                        <HubRail view={view} isLoading={isLoading} props={own} on={props.on} />
-                    )}
+                <PaneSection gap="section" isLoading={isLoading}>
+                    <HubRail view={view} props={own} on={props.on} />
                 </PaneSection>
             )}
-            frame={({ aside, body }) => (
+            frame={({ header, aside, body, isLoading }) => (
                 <Page
                     chrome="panes"
                     layout="workspace"
                     header={{
                         breadcrumbs: "root",
                         title: own.labels.pageTitle,
-                        description: own.labels.pageDescription,
+                        ...(header === undefined ? {} : { description: header }),
                         actions: (
                             <Guide
                                 labels={own.labels.guide}
@@ -246,24 +262,17 @@ export const LearnHubBase = (props: LearnHubBaseProps) => {
                         rows={{ base: ["fill", "auto"], wide: ["fill"] }}
                     >
                         <Pane area="main" scroll label={own.labels.pageTitle} content="cards">
-                            <PaneSection>{body}</PaneSection>
+                            <PaneSection gap="section" isLoading={isLoading}>
+                                {body}
+                            </PaneSection>
                         </Pane>
-                        <Pane area="aside" surface scroll label={own.labels.streak.title}>
+                        <Pane area="aside" scroll label={own.labels.streak.title} content="cards">
                             {aside}
                         </Pane>
                     </PaneGrid>
                 </Page>
             )}
-            render={(view, isLoading) =>
-                isLoading ? (
-                    <Stack gap="region">
-                        <SkeletonBlock lines={5} />
-                        <SkeletonBlock lines={6} />
-                    </Stack>
-                ) : (
-                    <HubWell view={view} isLoading={isLoading} props={own} />
-                )
-            }
+            render={(view) => <HubWell view={view} props={own} />}
         />
     )
 }

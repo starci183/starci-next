@@ -13,7 +13,20 @@ import { PROJECTS_LIST_PLACEHOLDER, ProjectsListBase, type ProjectsListView } fr
 /** The states of the latest CI run a project can be in. */
 const CI_STATES = ["none", "passed", "failed"] as const
 
-/** The connected projects screen: reads the learner's projects and the milestone titles, and words the ribbon and every row. */
+/** The project name the new-project screen puts in its init command before the learner types one. */
+const SAMPLE_NAME = "my-project"
+
+/**
+ * The command that adds the `starci/` folder to a repository: the first command line ("$ ...") of the new-project init log, so the
+ * list and the new-project screen show one command, with the sample name in place of `{name}`.
+ */
+const addCommandOf = (raw: unknown): string => {
+    const lines = Array.isArray(raw) ? raw.filter((line): line is string => typeof line === "string") : []
+    const command = lines.find((line) => line.startsWith("$ ")) ?? ""
+    return command.slice(2).replaceAll("{name}", SAMPLE_NAME)
+}
+
+/** The connected projects screen: reads the learner's projects and the milestone titles, and words the ribbon, every row and the command that adds the next repo. */
 export const ProjectsList = () => {
     const t = useTranslations("app.projects")
     const locale = useLocale()
@@ -56,20 +69,17 @@ export const ProjectsList = () => {
                         cv: t("list.figures.cv"),
                     },
                     listLabel: t("list.listLabel"),
-                    columns: {
-                        project: t("list.columns.project"),
-                        kind: t("list.columns.kind"),
-                        milestone: t("list.columns.milestone"),
-                        progress: t("list.columns.progress"),
-                        ci: t("list.columns.ci"),
-                    },
                     progressLabel: t("list.progressLabel"),
                     emptyTitle: t("list.emptyTitle"),
                     emptyText: t("list.emptyText"),
-                    note: t("list.note"),
                     addTitle: t("list.addTitle"),
                     addText: t("list.addText"),
+                    addCommandLabel: t("list.addCommandLabel"),
+                    copy: t("list.copy"),
+                    copied: t("list.copied"),
+                    copyFailed: t("list.copyFailed"),
                 },
+                addCommand: addCommandOf(t.raw("new.initLog")),
                 staticsBaseUrl: staticsBase(),
             }}
             on={{ retry: () => void read.mutate() }}
