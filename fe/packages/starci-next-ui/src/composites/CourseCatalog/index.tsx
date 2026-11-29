@@ -124,6 +124,8 @@ export const CourseCatalog = (props: CourseCatalogProps) => {
                     emptyLabel={map.emptyLabel}
                     isLoading={isLoading}
                     onOpen={props.onOpen}
+                    showNames
+                    linesOn="focus"
                 />
             </div>
             {props.groups.length === 0 ? (
