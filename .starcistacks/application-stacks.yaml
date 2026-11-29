@@ -822,6 +822,7 @@ ci:
   secrets:
     - {name: SONAR_TOKEN, scope: repository, purpose: Sonar analysis token provisioned for this app, optional: true}
     - {name: SOPS_AGE_KEY, scope: environment, environment: production, purpose: Decrypt app members during deployment, optional: true}
+    - {name: SEED_STANDARD_TOKEN, scope: repository, purpose: "Read the private seed standard repository (starci183/starci-next-seed-standard) when the stack deploy applies the pinned content seed; a fine-grained read-only token the owner created 2026-11-29", optional: true}
   vars:
     - {name: SONAR_HOST_URL, scope: repository, value: "https://sonar.starci.org", purpose: The public endpoint of the host Sonar server that scans release tags}
 services:
