@@ -878,32 +878,28 @@
         "create": "Create a project",
         "emptyTitle": "You have no project yet",
         "emptyText": "Bring in your first project: any topic, any language, then add the starci/ folder with one command.",
-        "listLabel": "Your projects",
+        "listLabel": "Projects",
         "progressLabel": "Concepts proved",
         "ribbonLabel": "Projects overview",
         "figures": {
           "proved": "Concepts proved",
+          "practising": "Concepts practising",
           "milestones": "Milestones done",
-          "cv": "Verified CV lines",
-          "practising": "Concepts practising"
-        },
-        "columns": {
-          "project": "Project",
-          "kind": "Kind",
-          "milestone": "Current milestone",
-          "progress": "Progress",
-          "ci": "CI"
+          "cv": "Verified CV lines"
         },
         "noMilestone": "None yet",
         "progress": "{proved}/{count}",
-        "note": "There is no sample project: every project is your own code, on any topic, in any language.",
         "ci": {
           "none": "CI not linked",
           "passed": "Green",
           "failed": "Red"
         },
         "addTitle": "Bring the next repo",
-        "addText": "One command adds the starci/ folder"
+        "addText": "One command adds the starci/ folder",
+        "addCommandLabel": "Command that adds the starci/ folder",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyFailed": "Could not copy"
       },
       "new": {
         "title": "Create a project",
