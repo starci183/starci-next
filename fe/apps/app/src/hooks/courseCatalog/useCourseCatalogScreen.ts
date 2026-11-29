@@ -3,19 +3,21 @@
 import { useState } from "react"
 import { navigation } from "@starci-next/i18n/navigation"
 import { useLocale, useTranslations } from "next-intl"
-import type {
-    CourseCatalogGroupView,
-    CourseCatalogLabels,
-    CourseCatalogLessonView,
-    CourseCatalogProgressView,
-    CourseCatalogRoadmapView,
-    CourseCatalogTab,
-    DataSlot,
-    SlotLabels,
+import {
+    categoryArt,
+    type CourseCatalogGroupView,
+    type CourseCatalogLabels,
+    type CourseCatalogLessonView,
+    type CourseCatalogProgressView,
+    type CourseCatalogRoadmapView,
+    type CourseCatalogTab,
+    type DataSlot,
+    type SlotLabels,
 } from "@starci-next/ui"
 import { useSession } from "@/hooks/auth"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryCourseConceptGraphSwr, useQueryCoursesSwr, type CourseConceptGraphRead, type CoursesRead } from "@/hooks/swr"
+import { staticsBase } from "@/modules/config"
 import { localized } from "@/modules/course-lesson"
 import { isConceptGraphNotFound } from "@/modules/failure"
 import { APP_ROUTES, courseLessonPath, signInRedirectHref } from "@/modules/routes"
@@ -157,6 +159,7 @@ const groupsOf = (
     graph: CourseConceptGraphRead,
     query: string,
     otherTitle: string,
+    base: string,
 ): ReadonlyArray<CourseCatalogGroupView> => {
     const folded = foldSearch(query)
     const known = new Set(graph.clusters.map((cluster) => cluster.id))
@@ -168,16 +171,22 @@ const groupsOf = (
             lesson.clusterId === undefined ? "" : (nameOf.get(lesson.clusterId) ?? ""),
             ...lesson.view.requires,
         ])
+    // Each cluster's category picture (owner 2026-11-29), served from `base`, its alt the cluster's English name; a cluster without one gets none.
+    const artOf = (id: string, alt: string): CourseCatalogGroupView["art"] => {
+        const asset = categoryArt(id)
+        return asset === undefined ? undefined : { asset, base, alt }
+    }
     const clustered = graph.clusters.map((cluster) => ({
         id: cluster.id,
         title: clusterNameOf(cluster),
         free: cluster.free,
+        art: artOf(cluster.id, clusterNameOf(cluster)),
         lessons: lessons.filter((lesson) => lesson.clusterId === cluster.id && hit(lesson)).map((lesson) => lesson.view),
     }))
     const other = lessons.filter((lesson) => (lesson.clusterId === undefined || !known.has(lesson.clusterId)) && hit(lesson))
     const groups = [
         ...clustered,
-        { id: "other", title: otherTitle, free: undefined, lessons: other.map((lesson) => lesson.view) },
+        { id: "other", title: otherTitle, free: undefined, art: undefined, lessons: other.map((lesson) => lesson.view) },
     ]
     return groups.filter((group) => group.lessons.length > 0)
 }
@@ -266,7 +275,7 @@ export const useCourseCatalogScreen = (): CourseCatalogScreen => {
                   const lessons = lessonsOf(read, drawn, locale)
                   return {
                       roadmap: roadmapOf(drawn, lessons),
-                      groups: groupsOf(lessons, drawn, query, t("clusterOther")),
+                      groups: groupsOf(lessons, drawn, query, t("clusterOther"), staticsBase()),
                       total: lessons.length,
                   }
               },
