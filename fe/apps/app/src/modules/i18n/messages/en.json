@@ -201,19 +201,6 @@
           "expires": "expires",
           "again": "ask again any time"
         }
-      },
-      "entry": {
-        "headline": "Learn the essentials, so you can vibe-code without losing control.",
-        "essentials": {
-          "name": "Essentials"
-        },
-        "projects": {
-          "name": "Projects"
-        },
-        "harness": {
-          "name": "Harness"
-        },
-        "areas": "Three areas to learn"
       }
     },
     "plans": {
