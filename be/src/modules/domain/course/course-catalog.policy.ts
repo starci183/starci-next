@@ -16,9 +16,10 @@ export const labTermsOf = (value: unknown): CourseLabTerms => {
 }
 
 /**
- * One lesson of a course: its concept worded by the lab record's own term (else the concept id), and whether a lab is live. The lesson of a
- * one-lesson course is titled as its course (the concept's name in natural Vietnamese, the English name in en), so the catalog row and the
- * lesson's naming and submit pages say the same name; a lesson among several keeps its concept term.
+ * One lesson of a course: its concept worded by the lab record's own term (else the concept id), and whether a lab is live. A title is the
+ * concept's English name in every locale (lessons.md section 1: the title is the concept name, 100% English): the lesson of a one-lesson
+ * course takes its course's English title, so the catalog row and every page of the lesson say the same name; a lesson among several keeps
+ * its concept term.
  */
 const lessonViewOf = (
     record: CourseRecord,
@@ -27,7 +28,7 @@ const lessonViewOf = (
 ): CourseCatalogLessonView => {
     const held = labs.get(lesson.id)
     const conceptTerm = held?.find((each) => each.id === lesson.concept)?.term ?? lesson.concept
-    const title = record.lessons.length === 1 ? { vi: record.title.vi, en: record.title.en } : { vi: conceptTerm, en: conceptTerm }
+    const title = record.lessons.length === 1 ? englishTitleOf(record) : { vi: conceptTerm, en: conceptTerm }
     return {
         lessonId: lesson.id,
         concept: lesson.concept,
@@ -36,6 +37,9 @@ const lessonViewOf = (
         available: held !== undefined,
     }
 }
+
+/** A course's title in every locale: its English name (lessons.md section 1, the title is the concept name, 100% English). */
+const englishTitleOf = (record: CourseRecord): CourseCatalogEntryView["title"] => ({ vi: record.title.en, en: record.title.en })
 
 /** The catalog's order of two courses: by their place in the concept graph, a course with none after every course with one, then by id. */
 export const catalogOrderCompare = (a: CourseCatalogEntryView, b: CourseCatalogEntryView): number => {
@@ -51,7 +55,7 @@ export const catalogEntryOf = (
     labs: ReadonlyMap<string, CourseLabTerms>,
 ): CourseCatalogEntryView => ({
     courseId: record.id,
-    title: { vi: record.title.vi, en: record.title.en },
+    title: englishTitleOf(record),
     summary: { vi: record.summary.vi, en: record.summary.en },
     description: { vi: (record.description ?? record.summary).vi, en: (record.description ?? record.summary).en },
     order: record.order ?? null,

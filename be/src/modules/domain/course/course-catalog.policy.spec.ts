@@ -18,7 +18,7 @@ describe("catalogEntryOf", () => {
         const entry = catalogEntryOf(recordOf(), new Map([["saga-compensation", SAGA_TERMS]]))
 
         expect(entry.courseId).toBe("shop-giay")
-        expect(entry.title).toEqual({ vi: "Shop giày của bạn", en: "Your shoe shop" })
+        expect(entry.title).toEqual({ vi: "Your shoe shop", en: "Your shoe shop" })
         expect(entry.summary.en).toBe("One shoe shop that grows.")
         expect(entry.lessons[0]).toEqual({
             lessonId: "saga-compensation",
@@ -66,7 +66,7 @@ describe("catalogEntryOf, one-lesson course", () => {
         }
         const entry = catalogEntryOf(lone, new Map([["saga-compensation", SAGA_TERMS]]))
 
-        expect(entry.lessons[0]?.title).toEqual({ vi: "Kiểm và ghi trong một câu", en: "Atomic conditional update" })
+        expect(entry.lessons[0]?.title).toEqual({ vi: "Atomic conditional update", en: "Atomic conditional update" })
         expect(entry.lessons[0]?.conceptTerm).toBe("saga bù trừ")
         expect(entry.order).toBe(10)
         expect(entry.description.en).toBe("Fold the check and the write into one statement.")
