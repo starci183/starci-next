@@ -2496,7 +2496,6 @@
         "meta": "{services} services · {happy} normal cases · {unhappy} failure cases · {green} of {total} cases passed{assisted, plural, =0 {} other { · # with help}}",
         "breadcrumbs": "Breadcrumb",
         "essentials": "Essentials",
-        "tabsLabel": "The seven pages of the lab",
         "upgrade": "See Premium",
         "signIn": "Sign in",
         "forbiddenGuest": "Sign in to take this lab.",

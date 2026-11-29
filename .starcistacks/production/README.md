@@ -25,5 +25,5 @@ The operator reaches the manager as `deploy-next` through the sealed member `vps
 | down | owner decision only: `docker stack rm next-production` | never removes volumes, secrets of other stacks or the edge |
 | verification | `starci app stack verify --env production` | core `/health/live` and `/health/ready`, the app home, the cookie door and the device socket through the app host, all over TLS |
 
-Data: production is born from the seed levels production applies (`production/seeds`, empty today); the product content set `content` is declared for dev only, so production starts empty (no lessons) until the owner declares it for production. It never receives a copy of another environment's data.
+Data: production is born from the seed levels production applies (`production/seeds`, empty today); the product content set `content` (data.sets) is declared for production too (owner 2026-11-29): the deploy's seed step loads the pinned seed standard once per pinned commit through the cli task (deploy.jobs), so production carries the Essentials lessons and the concept graph. It never receives a copy of another environment's data.
 Backups: `infra/swarm/recovery/restore-proof.md`. Prerequisites and receipts: `infra/swarm/owner-actions.md`. Keys: `runtime/env/KEYS.md`.

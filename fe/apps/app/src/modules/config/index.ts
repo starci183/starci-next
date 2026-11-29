@@ -43,7 +43,7 @@ export const graphqlUrl = (): string => `${apiUrl()}/graphql`
 export const googleSignInEnabled = (): boolean => process.env.NEXT_PUBLIC_AUTH_GOOGLE === "true"
 
 /**
- * Whether the lesson pages carry the Audit tab (`NEXT_PUBLIC_LESSON_AUDIT=true`, owner 2026-11-28): set by the dev stack alone, never a
- * build argument of the staging or production image, so there the tab and its `?page=audit` address do not exist.
+ * Whether the lesson pages carry the Audit tab (`NEXT_PUBLIC_LESSON_AUDIT=true`, owner 2026-11-28): set by the dev stack alone; the
+ * staging and production images build it "false", so there the tab and its `?page=audit` address do not exist.
  */
 export const lessonAuditEnabled = (): boolean => process.env.NEXT_PUBLIC_LESSON_AUDIT === "true"

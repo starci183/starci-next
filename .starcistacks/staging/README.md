@@ -25,5 +25,5 @@ The operator reaches the manager as `deploy-next` through the sealed member `vps
 | down | owner decision only: `docker stack rm next-staging` | never removes volumes, secrets of other stacks or the edge |
 | verification | `starci app stack verify --env staging` | core `/health/live` and `/health/ready`, the app home, the cookie door and the device socket through the app host, all over TLS |
 
-Data: staging is born from the seed levels a non-production environment applies (the shared level and `staging/seeds`, both empty today); the product content set `content` is declared for dev only, so staging starts without lessons until the owner adds it to that set's environments. It never receives a copy of another environment's data.
+Data: staging is born from the seed levels a non-production environment applies (the shared level and `staging/seeds`, both empty today); the product content set `content` (data.sets) is declared for staging too (owner 2026-11-29): the deploy's seed step loads the pinned seed standard once per pinned commit through the cli task (deploy.jobs). It never receives a copy of another environment's data.
 Backups: `infra/swarm/recovery/restore-proof.md`. Prerequisites and receipts: `infra/swarm/owner-actions.md`. Keys: `runtime/env/KEYS.md`.
