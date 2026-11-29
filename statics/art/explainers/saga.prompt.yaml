@@ -3,18 +3,19 @@ basePrompt:
   name: explainer
   version: 1
 subject: >-
-  Title: "Saga". Description: "Một bước hỏng thì các bước đã xong được bù lại, đơn không dở dang".
+  Title: "Saga". Description: "Một bước hỏng thì các bước đã xong được bù lại, order không dở dang".
 
-  Actors: on the left a browser window on a laptop, label "frontend". In the middle a helper at a desk with a small notebook labelled "nhật
-  ký các bước", label "orders". On the right, stacked top to bottom, three helpers each behind a small counter: "payments", "stock",
-  "notify".
+  Actors: on the left a browser window on a laptop, label "frontend". In the middle a helper at a desk with a small notebook labelled "log
+  các bước", label "order service". On the right, stacked top to bottom, three helpers each behind a small counter: "payment service",
+  "stock service", "notify service".
 
-  Steps: 1 (violet arrow from frontend to orders): "POST /orders". 2 (violet arrow from orders to payments, payments shows a small green
-  check): "trừ tiền". 3 (violet arrow from orders to stock, ending at a red cross on stock's counter): "giữ hàng · hết hàng". 4 (green arrow
-  from orders back to payments, curved on the right side of the first one): "bù: hoàn tiền". 5 (green arrow from orders back to frontend):
-  "backend trả: đơn huỷ, đã hoàn tiền". The notify counter stays grey and quiet with a small grey tag "không gửi email".
+  Steps: 1 (violet arrow from frontend to order service): "POST /orders". 2 (violet arrow from order service to payment service, payment
+  service shows a small green check): "trừ tiền". 3 (violet arrow from order service to stock service, ending at a red cross on stock
+  service's counter): "tạo reservation · hết hàng". 4 (green arrow from order service back to payment service, curved on the right side of
+  the first one): "bước bù: refund". 5 (green arrow from order service back to frontend): "backend trả 409: order cancelled, đã refund". The
+  notify service counter stays grey and quiet with a small grey tag "không gửi email".
 
-  Checklist: "Mỗi bước có một bước bù", "Ghi nhật ký trước khi gọi", "Bước không gỡ được để cuối".
+  Checklist: "Mỗi bước có một bước bù", "Ghi log các bước sau mỗi bước", "Bước chốt (email) để cuối".
 prompt: >-
   An illustrated explainer infographic, like a hand-drawn system diagram poster, that a learner understands at one glance. A calm, flat
   editorial illustration with soft shading and thin clean dark-grey (#2B2B2B) outlines, clear and friendly. Plain off-white (#FAFAFA)
@@ -47,18 +48,19 @@ prompt: >-
   Canvas: 1672x941 pixels, landscape.
 
 
-  Title: "Saga". Description: "Một bước hỏng thì các bước đã xong được bù lại, đơn không dở dang".
+  Title: "Saga". Description: "Một bước hỏng thì các bước đã xong được bù lại, order không dở dang".
 
-  Actors: on the left a browser window on a laptop, label "frontend". In the middle a helper at a desk with a small notebook labelled "nhật
-  ký các bước", label "orders". On the right, stacked top to bottom, three helpers each behind a small counter: "payments", "stock",
-  "notify".
+  Actors: on the left a browser window on a laptop, label "frontend". In the middle a helper at a desk with a small notebook labelled "log
+  các bước", label "order service". On the right, stacked top to bottom, three helpers each behind a small counter: "payment service",
+  "stock service", "notify service".
 
-  Steps: 1 (violet arrow from frontend to orders): "POST /orders". 2 (violet arrow from orders to payments, payments shows a small green
-  check): "trừ tiền". 3 (violet arrow from orders to stock, ending at a red cross on stock's counter): "giữ hàng · hết hàng". 4 (green arrow
-  from orders back to payments, curved on the right side of the first one): "bù: hoàn tiền". 5 (green arrow from orders back to frontend):
-  "backend trả: đơn huỷ, đã hoàn tiền". The notify counter stays grey and quiet with a small grey tag "không gửi email".
+  Steps: 1 (violet arrow from frontend to order service): "POST /orders". 2 (violet arrow from order service to payment service, payment
+  service shows a small green check): "trừ tiền". 3 (violet arrow from order service to stock service, ending at a red cross on stock
+  service's counter): "tạo reservation · hết hàng". 4 (green arrow from order service back to payment service, curved on the right side of
+  the first one): "bước bù: refund". 5 (green arrow from order service back to frontend): "backend trả 409: order cancelled, đã refund". The
+  notify service counter stays grey and quiet with a small grey tag "không gửi email".
 
-  Checklist: "Mỗi bước có một bước bù", "Ghi nhật ký trước khi gọi", "Bước không gỡ được để cuối".
+  Checklist: "Mỗi bước có một bước bù", "Ghi log các bước sau mỗi bước", "Bước chốt (email) để cuối".
 output: statics/art/explainers/saga.webp
 model: codex image generation (codex-cli 0.164.0), style picture statics/art/v2/lesson-outbox-idempotency.webp attached
 seed: null

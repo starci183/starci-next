@@ -129,7 +129,18 @@ export const lessonArt = (id: string): ArtAsset =>
     (LESSON_ART_IDS as readonly string[]).includes(id) ? v2(`lesson-${id}`) : v2("area-essentials")
 
 /** The concepts that have an explainer: the labelled diagram poster of `statics/art/explainers/` (brand media base `explainer`). */
-const EXPLAINER_IDS = ["idempotency-key", "saga", "transaction-acid"] as const
+const EXPLAINER_IDS = [
+    "atomic-update",
+    "data-modeling",
+    "idempotency-key",
+    "race-condition",
+    "request-lifecycle",
+    "retry",
+    "saga",
+    "service-boundary",
+    "timeout",
+    "transaction-acid",
+] as const
 
 /** The explainer of a concept, 1672 by 941, or undefined for a concept that has none yet: its intro page then shows no picture. */
 export const explainerArt = (concept: string): ArtAsset | undefined =>
