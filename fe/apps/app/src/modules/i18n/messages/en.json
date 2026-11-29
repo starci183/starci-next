@@ -2783,16 +2783,26 @@
       "forbiddenPremium": "These courses are part of Premium.",
       "upgrade": "See Premium",
       "signIn": "Sign in",
-      "otherGroup": "Other lessons",
       "mapLabel": "Essentials roadmap",
-      "mapZoomIn": "Zoom in",
-      "mapZoomOut": "Zoom out",
-      "mapFit": "Fit to view",
       "mapKindConcept": "Concept",
       "mapKindPattern": "Pattern",
       "mapLegendRequires": "Learn first",
-      "mapStateReady": "Lesson ready",
-      "mapEmpty": "No roadmap yet."
+      "mapEmpty": "No roadmap yet.",
+      "tabsLabel": "Essentials views",
+      "tabLessons": "Lessons",
+      "tabMap": "Map",
+      "lessonRequires": "Learn first: {names}",
+      "moreOnMap": "{count} concepts coming soon",
+      "seeMap": "See them on the map",
+      "mapCluster": "Group",
+      "mapStep": "Step {step}",
+      "mapCount": "{ready} / {total} ready",
+      "mapUnlocks": "Unlocks",
+      "mapNone": "None",
+      "mapOpen": "Open lesson",
+      "mapHint": "Point at or tap a concept to see what to learn first, what it unlocks, and open its lesson.",
+      "mapReadyOnly": "Lessons only",
+      "mapAll": "All"
     }
   }
 }

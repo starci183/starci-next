@@ -12,7 +12,7 @@ const slug = z
     .max(100)
     .regex(/^[a-z0-9][a-z0-9-]*$/u)
 
-/** One cluster of the graph: its id and its Vietnamese name (the graph words no English one yet). */
+/** One cluster of the graph: its id, its Vietnamese name and its English name (the catalog's title language; optional for an older graph). */
 const cluster = z.looseObject({ id: slug, vi: z.string().min(1), en: z.string().min(1).optional().catch(undefined) })
 
 /** One bubble of the graph. Loose, like the course record: the standard may add fields (`vi`, `oneLine`, `keywords`, `whereItLives`). */
@@ -23,6 +23,8 @@ const node = z.looseObject({
     cluster: slug,
     requires: z.array(slug),
     lesson: slug.nullable().optional(),
+    /** The one sentence of what the concept does; a blank or missing one is no sentence. */
+    oneLine: z.string().min(1).optional().catch(undefined),
 })
 
 /** The concept graph record of the seed standard, key `essentials`. */
@@ -94,6 +96,7 @@ export const conceptGraphViewOf = (
             term: each.term,
             kind: each.kind,
             clusterId: each.cluster,
+            summary: each.oneLine ?? null,
             requires: [...each.requires],
             lessonId,
             courseId: lessonId === null ? null : (courseOf.get(lessonId) ?? null),

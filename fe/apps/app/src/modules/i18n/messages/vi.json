@@ -2783,16 +2783,26 @@
       "forbiddenPremium": "Các khóa này là một phần của Premium.",
       "upgrade": "Xem Premium",
       "signIn": "Đăng nhập",
-      "otherGroup": "Bài khác",
       "mapLabel": "Lộ trình Essentials",
-      "mapZoomIn": "Phóng to",
-      "mapZoomOut": "Thu nhỏ",
-      "mapFit": "Vừa khung",
       "mapKindConcept": "Khái niệm",
       "mapKindPattern": "Pattern",
       "mapLegendRequires": "Học trước",
-      "mapStateReady": "Có bài",
-      "mapEmpty": "Chưa có lộ trình."
+      "mapEmpty": "Chưa có lộ trình.",
+      "tabsLabel": "Cách xem Essentials",
+      "tabLessons": "Bài học",
+      "tabMap": "Bản đồ",
+      "lessonRequires": "Học trước: {names}",
+      "moreOnMap": "{count} khái niệm sắp có",
+      "seeMap": "Xem trên bản đồ",
+      "mapCluster": "Nhóm",
+      "mapStep": "Bậc {step}",
+      "mapCount": "{ready} / {total} có bài",
+      "mapUnlocks": "Mở ra",
+      "mapNone": "Không có",
+      "mapOpen": "Vào bài",
+      "mapHint": "Rê chuột hoặc chạm một khái niệm để xem bài học trước, bài mở ra và vào bài.",
+      "mapReadyOnly": "Chỉ bài có sẵn",
+      "mapAll": "Tất cả"
     }
   }
 }
