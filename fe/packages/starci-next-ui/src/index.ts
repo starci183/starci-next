@@ -30,6 +30,7 @@ export { SiteShell } from "./frames/SiteShell"
 export {
     AgentsGlyph,
     CollapseGlyph,
+    DeviceGlyph,
     EssentialsGlyph,
     ExperienceGlyph,
     Icon,
@@ -39,6 +40,8 @@ export {
     LockIcon,
     MoonGlyph,
     MoreGlyph,
+    PathGlyph,
+    PlanGlyph,
     PlayGlyph,
     PracticeGlyph,
     ProfileGlyph,

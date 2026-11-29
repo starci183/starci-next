@@ -16,7 +16,7 @@ import {
     useQueryRelayDevicesSwr,
 } from "@/hooks/swr"
 import type { DataSlot, ProfileHubLabels, ProfileHubViews } from "@/modules/types"
-import { asideOf, cvLinkOf, cvOf, devicesOf, planOf } from "@/hooks/profileViews"
+import { cvLinkOf, cvOf, devicesOf, figuresOf, planOf } from "@/hooks/profileViews"
 import { labelsOf } from "@/hooks/profileWords"
 import { PROFILE_SAVED_KEY } from "./profile.shared"
 import { useOrigin } from "./useOrigin"
@@ -26,10 +26,8 @@ export type ProfileHubState = {
     readonly pageTitle: string
     readonly labels: ProfileHubLabels
     readonly views: ProfileHubViews
-    /** The line under the title once the reads settle: the kind of account, the plan and the verified count. */
+    /** The line under the learner's name once the reads settle: the email, the kind of learner and the plan. */
     readonly metaLine: string | undefined
-    /** Whether the learner has neither a name nor an avatar yet. */
-    readonly isNew: boolean
     /** Whether the last edit just saved. */
     readonly isSaved: boolean
     readonly slotLabels: ReturnType<ReturnType<typeof useSlotLabels>>
@@ -109,24 +107,30 @@ export const useProfileHub = (): ProfileHubState => {
     const limits = profile.data?.limits ?? { maxBytes: 2 * 1024 * 1024, nameMax: 60 }
     const verified = (experience.data?.items ?? []).filter((item) => item.state === "verified").length
     const isNew = profile.data !== undefined && profile.data.displayName === null && profile.data.avatarUrl === null
-    // A failed experience read drops the verified count from the line instead of leaving it loading for good.
+    // A failed experience read still settles the page: the learner is then not called new, and the ribbon drops the verified figure.
     const isExperienceSettled = experience.data !== undefined || experience.error !== undefined
+    // The line under the name: the email, the kind of learner, then the plan once its read answered (never a guessed free plan).
     const metaLine =
         profile.data === undefined || !isExperienceSettled
             ? undefined
             : [
+                  session.session?.email ?? "",
                   isNew && experience.data !== undefined && verified === 0 ? t("meta.learnerNew") : t("meta.learner"),
-                  premium.data?.isPremium === true ? t("meta.premium") : t("meta.free"),
-                  ...(experience.data === undefined
-                      ? []
-                      : [t("meta.verified", { verified, min: experience.data.hiringMinVerified })]),
-              ].join(" · ")
+                  ...(premium.data === undefined ? [] : [premium.data.isPremium ? t("meta.premium") : t("meta.free")]),
+              ]
+                  .filter((part) => part !== "")
+                  .join(" · ")
+    // The ribbon waits for both reads it counts from, so the verified figure never shows a zero that has not been read.
+    const figuresRead: SlotSource<NonNullable<typeof progress.data>> = {
+        data: isExperienceSettled ? progress.data : undefined,
+        error: progress.error,
+        isLoading: progress.isLoading || (progress.data !== undefined && !isExperienceSettled),
+    }
     return {
         pageTitle: t("pageTitle"),
         labels: labelsOf(t, "", limits.maxBytes),
         slotLabels: useSlotLabels()(t("cv.empty")),
         metaLine,
-        isNew,
         isSaved: useJustSaved(),
         isCvLinkBusy: visibility.isMutating,
         views: {
@@ -145,9 +149,7 @@ export const useProfileHub = (): ProfileHubState => {
             cv: slotOf(experience, (data) => cvOf({ t, words, locale, origin, lineStates: lines.states, data })),
             devices: settledListSlot(slotOf(devices, (list) => devicesOf(t, format, list))),
             plan: slotOf(premium, (data) => planOf(t, words, data)),
-            aside: slotOf(progress, (data) =>
-                asideOf(t, data, experience.data, experience.data === undefined && experience.error !== undefined),
-            ),
+            figures: slotOf(figuresRead, (data) => figuresOf(t, data, experience.data)),
         },
         on: {
             setPublic: (isPublic) => {

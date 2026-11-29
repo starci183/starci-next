@@ -1980,11 +1980,11 @@
         "title": "Lộ trình mục tiêu",
         "none": "Chưa chọn lộ trình",
         "choose": "Chọn lộ trình",
-        "change": "Đổi lộ trình"
+        "change": "Đổi lộ trình",
+        "description": "Dùng để gợi ý bài kế tiếp cho bạn."
       },
       "cv": {
         "title": "CV đã xác minh",
-        "gate": "{count}/{min} để được giới thiệu việc làm",
         "signed": "Ký bởi {role} ngày {date}",
         "empty": "Hoàn thành một bài Essentials, bản dựng Harness, dự án hoặc nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi thầy ký.",
         "part": {
@@ -2003,7 +2003,8 @@
         "verifyLinkLabel": "Liên kết xác minh dòng này",
         "verified": "Đã xác minh",
         "emptyTitle": "Chưa có dòng CV nào",
-        "emptyAction": "Xem việc có thể làm"
+        "emptyAction": "Xem việc có thể làm",
+        "caption": "Cần {min} dòng đã xác minh để được giới thiệu việc làm. Liên kết CV xuất hiện ở đây khi có dòng đầu tiên."
       },
       "account": {
         "devices": {
@@ -2030,19 +2031,16 @@
         "title": "Tài khoản"
       },
       "verify": {},
-      "loading": "Đang tải…",
       "meta": {
         "learner": "Học viên",
         "learnerNew": "Học viên mới",
         "premium": "Premium",
-        "free": "Gói miễn phí",
-        "verified": "{verified}/{min} mục đã xác minh"
+        "free": "Gói miễn phí"
       },
       "edit": {
         "title": "Sửa hồ sơ",
         "meta": "Thay đổi chưa lưu",
         "open": "Sửa hồ sơ",
-        "openNew": "Thêm ảnh và tên",
         "cancel": "Huỷ",
         "save": "Lưu thay đổi",
         "unsaved": "Thay đổi chưa lưu",
@@ -2077,19 +2075,18 @@
         "copyError": "Chưa sao chép được",
         "switch": "Cho người khác xem CV bằng liên kết này",
         "switchHint": "Chỉ hiện các dòng đã được ký. Không hiện điểm số hay tên người duyệt.",
-        "empty": "Liên kết CV xuất hiện khi bạn có ít nhất một mục đã xác minh."
+        "empty": "Liên kết CV xuất hiện khi bạn có ít nhất một mục đã xác minh.",
+        "open": "Xem CV công khai"
       },
-      "aside": {
-        "progressTitle": "Tiến độ nhanh",
-        "progressLink": "Xem tiến độ",
+      "figures": {
+        "label": "Tiến độ của bạn",
         "proved": "Khái niệm đã chứng minh",
         "accepted": "Bài Accepted",
         "streak": "Chuỗi ngày",
-        "experienceTitle": "Kinh nghiệm",
-        "experienceLink": "Mở Kinh nghiệm",
-        "experience": "{verified} đã xác minh, {pending} đang chờ duyệt. Cần {min} mục đã xác minh để được giới thiệu việc làm.",
-        "experienceEnough": "{verified} mục đã xác minh, đủ để được giới thiệu việc làm.",
-        "experienceUnavailable": "Chưa tải được số mục đã xác minh. Mở Kinh nghiệm để xem."
+        "verified": "Kinh nghiệm xác minh",
+        "verifiedUnit": "/ {min}",
+        "progressLink": "Xem tiến độ",
+        "experienceLink": "Mở Kinh nghiệm"
       }
     },
     "progress": {

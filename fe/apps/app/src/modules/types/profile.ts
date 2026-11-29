@@ -12,7 +12,7 @@ export type ProfileIdentityView = {
     readonly avatarName: string
     readonly goalTitle: string | null
     readonly canSaveName: boolean
-    /** Whether the learner has set neither a name nor an avatar yet (the first-visit head says "Thêm ảnh và tên"). */
+    /** Whether the learner has set neither a name nor an avatar yet (a first visit, read by the profile editor). */
     readonly isNew: boolean
     /** How many characters the name holds and the most it may hold. */
     readonly nameCount: string
@@ -34,8 +34,8 @@ export type ProfileCvLine = {
 
 /** The verified CV lines and what still waits. */
 export type ProfileCvView = {
-    /** The words at the head's end: the verified count against the hiring threshold. */
-    readonly gate: string
+    /** The muted line under the section: how many verified lines a job referral needs, and that the CV link appears with the first. */
+    readonly caption: string
     readonly lines: ReadonlyArray<ProfileCvLine>
 }
 
@@ -57,20 +57,30 @@ export type ProfileDeviceView = {
 /** The plan of the learner in words. */
 export type ProfilePlanView = { readonly isPremium: boolean; readonly status: string; readonly note: string }
 
-/** The side of the page: a few figures of progress and the words about experience. */
-export type ProfileAsideView = {
-    readonly figures: ReadonlyArray<{ readonly id: string; readonly term: string; readonly value: number }>
-    readonly experience: string
+/** One key figure of the profile ribbon: what it counts, the stored count, an optional unit and where it leads. */
+export type ProfileFigure = {
+    readonly id: string
+    readonly term: string
+    readonly value: number
+    /** Follows the value in a lighter face: the threshold the count is read against ("/ 3"). */
+    readonly unit?: string
+    /** The page the figure opens, when it has one (the verified count opens Experience). */
+    readonly href?: string
+}
+
+/** The ribbon of the profile: the progress counts and, once the experience read settles, the verified count against the jobs threshold. */
+export type ProfileFiguresView = {
+    readonly figures: ReadonlyArray<ProfileFigure>
+    /** Whether the verified count is in the ribbon; without it (its read failed) the way to Experience stands beside the way to Progress. */
+    readonly hasExperience: boolean
 }
 
 /** The fixed words of the profile (view and edit). */
 export type ProfileHubLabels = {
     readonly title: string
-    readonly loading: string
     readonly editTitle: string
     readonly editMeta: string
     readonly edit: string
-    readonly editNew: string
     readonly cancel: string
     readonly saveChanges: string
     readonly crumbLabel: string
@@ -91,6 +101,7 @@ export type ProfileHubLabels = {
     readonly nameHint: string
     readonly issue: string
     readonly goalTitle: string
+    readonly goalDescription: string
     readonly goalNone: string
     readonly goalChoose: string
     readonly goalChange: string
@@ -103,6 +114,7 @@ export type ProfileHubLabels = {
     readonly cvLinkSwitch: string
     readonly cvLinkSwitchHint: string
     readonly cvLinkEmpty: string
+    readonly cvLinkOpen: string
     readonly cvTitle: string
     readonly cvEmptyTitle: string
     readonly cvEmpty: string
@@ -124,11 +136,10 @@ export type ProfileHubLabels = {
     readonly planTitle: string
     readonly planManage: string
     readonly planHref: string
-    readonly asideProgressTitle: string
-    readonly asideProgressLink: string
+    readonly figuresLabel: string
+    readonly progressLink: string
     readonly progressHref: string
-    readonly asideExperienceTitle: string
-    readonly asideExperienceLink: string
+    readonly experienceLink: string
     readonly experienceHref: string
     readonly savedTitle: string
     readonly savedText: string
@@ -146,7 +157,7 @@ export type ProfileHubViews = {
     readonly cv: DataSlot<ProfileCvView>
     readonly devices: DataSlot<ReadonlyArray<ProfileDeviceView>>
     readonly plan: DataSlot<ProfilePlanView>
-    readonly aside: DataSlot<ProfileAsideView>
+    readonly figures: DataSlot<ProfileFiguresView>
 }
 
 /** The fake identity with the geometry of a settled one. */
@@ -167,7 +178,7 @@ export const CV_LINK_PLACEHOLDER: ProfileCvLinkView = { url: "xxxxxxxxxxxxxxxx",
 
 /** The fake CV with the geometry of a settled one. */
 export const CV_PLACEHOLDER: ProfileCvView = {
-    gate: "xxxxxx",
+    caption: "xxxxxxxxxxxxxxxx",
     lines: [1, 2].map((index) => ({
         itemId: `placeholder-${index}`,
         part: "xxxxxx",
@@ -192,8 +203,11 @@ export const DEVICES_PLACEHOLDER: ReadonlyArray<ProfileDeviceView> = [1].map((in
 /** The fake plan with the geometry of a settled one. */
 export const PLAN_PLACEHOLDER: ProfilePlanView = { isPremium: false, status: "xxxxxx", note: "xxxxxxxxxxxx" }
 
-/** The fake aside with the geometry of a settled one. */
-export const ASIDE_PLACEHOLDER: ProfileAsideView = {
-    figures: [1, 2, 3].map((index) => ({ id: `f${index}`, term: "xxxxxx", value: 0 })),
-    experience: "xxxxxxxxxxxxxxxx",
+/** The fake ribbon with the geometry of a settled one: four figures, the last with its unit. */
+export const FIGURES_PLACEHOLDER: ProfileFiguresView = {
+    figures: [
+        ...[1, 2, 3].map((index) => ({ id: `f${index}`, term: "xxxxxx", value: 0 })),
+        { id: "f4", term: "xxxxxx", value: 0, unit: "/ 3" },
+    ],
+    hasExperience: true,
 }

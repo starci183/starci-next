@@ -92,11 +92,12 @@ export type {
     HarnessVerdict,
 } from "./harness"
 export type {
-    ProfileAsideView,
     ProfileCvLine,
     ProfileCvLinkView,
     ProfileCvView,
     ProfileDeviceView,
+    ProfileFigure,
+    ProfileFiguresView,
     ProfileHubLabels,
     ProfileHubViews,
     ProfileIdentityView,
@@ -122,10 +123,10 @@ export type {
     RubricVerdict,
 } from "./projectConcept"
 export {
-    ASIDE_PLACEHOLDER,
     CV_LINK_PLACEHOLDER,
     CV_PLACEHOLDER,
     DEVICES_PLACEHOLDER,
+    FIGURES_PLACEHOLDER,
     IDENTITY_PLACEHOLDER,
     PLAN_PLACEHOLDER,
 } from "./profile"
