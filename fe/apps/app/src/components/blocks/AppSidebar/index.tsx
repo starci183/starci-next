@@ -46,6 +46,9 @@ const DRILLS: ReadonlyArray<Destination> = [
     { id: "review", route: APP_ROUTES.review, source: ReviewGlyph },
 ]
 
+/** The drills group (Luyện code, Ôn tập) is hidden for now (owner 2026-11-29: "xóa tạm ôn thẻ luyện code đi"). */
+const DRILLS_HIDDEN = true
+
 const MINE: ReadonlyArray<Destination> = [{ id: "profile", route: APP_ROUTES.profile, source: ProfileGlyph }]
 
 /** The pages that sit under Hồ sơ without being below its route: progress, verified experience, the Premium plan and the devices (the drawing's breadcrumb "Hồ sơ / …"). */
@@ -103,7 +106,8 @@ export const AppSidebar = (props: AppSidebarProps) => {
                 groups: [
                     { id: "start", items: entriesOf(START) },
                     { id: "areas", label: t("areasGroup"), items: entriesOf(AREAS) },
-                    { id: "drills", label: t("drillsGroup"), items: entriesOf(DRILLS) },
+                    // Luyện code and Ôn tập are hidden for now (owner 2026-11-29: "xóa tạm ôn thẻ luyện code đi"); their routes stay, the group comes back by restoring this line.
+                    ...(DRILLS_HIDDEN ? [] : [{ id: "drills", label: t("drillsGroup"), items: entriesOf(DRILLS) }]),
                     { id: "mine", label: t("mineGroup"), items: entriesOf(MINE) },
                 ],
                 selectedKey: selected,
