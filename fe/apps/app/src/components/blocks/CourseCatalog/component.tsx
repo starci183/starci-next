@@ -16,6 +16,7 @@ const PLACEHOLDER: CourseCatalogView = {
             id: "placeholder",
             title: "",
             free: undefined,
+            art: undefined,
             lessons: [1, 2, 3].map((n) => ({
                 id: `lesson-${n}`,
                 position: n,

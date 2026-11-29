@@ -151,6 +151,30 @@ export const explainerArt = (concept: string): ArtAsset | undefined =>
         ? { key: `art/explainers/${EXPLAINER_FILES[concept] ?? concept}.webp`, width: 1672, height: 941 }
         : undefined
 
+/**
+ * The concept-graph clusters that have a category picture (owner 2026-11-29, a picture at the head of every group): the Codex-drawn 16:9
+ * banners of `statics/art/categories/`, one per cluster id, each with its approved sibling `<id>.prompt.yaml` (brand illustration base v3).
+ */
+const CATEGORY_ART_IDS: ReadonlySet<string> = new Set([
+    "foundations",
+    "data",
+    "consistency",
+    "communication",
+    "reliability",
+    "scaling",
+    "caching",
+    "observability",
+    "security",
+    "delivery",
+])
+
+/**
+ * The picture of a concept-graph cluster, 1200 by 675, drawn at the head of its section on the Essentials catalog; undefined for a cluster
+ * that has none (a new cluster, the "Other" group), so its section is drawn without a picture.
+ */
+export const categoryArt = (clusterId: string): ArtAsset | undefined =>
+    CATEGORY_ART_IDS.has(clusterId) ? { key: `art/categories/${clusterId}.webp`, width: 1200, height: 675 } : undefined
+
 /** The picture of an Essentials topic by its id; a topic without one gets the essentials hero. */
 export const topicArt = (id: string): ArtAsset =>
     (TOPIC_ART_IDS as readonly string[]).includes(id) ? v2(`topic-${id}`) : v2("area-essentials")

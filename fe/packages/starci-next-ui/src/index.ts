@@ -1,4 +1,4 @@
-export { ART, ArtImage, areaArt, explainerArt, lessonArt, topicArt } from "./leaves/Art"
+export { ART, ArtImage, areaArt, categoryArt, explainerArt, lessonArt, topicArt } from "./leaves/Art"
 export type { AreaArtName, ArtAsset } from "./leaves/Art"
 export type { ApplyEvidenceLabels } from "./composites/ApplyEvidence"
 export { BrandLockup } from "./composites/BrandLockup"
@@ -311,6 +311,7 @@ export type {
 } from "./composites/CourseProduction"
 export { CourseCatalog } from "./composites/CourseCatalog"
 export type {
+    CourseCatalogGroupArt,
     CourseCatalogGroupView,
     CourseCatalogLabels,
     CourseCatalogLessonView,

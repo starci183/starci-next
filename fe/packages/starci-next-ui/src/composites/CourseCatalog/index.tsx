@@ -1,6 +1,6 @@
 "use client"
 
-import { SearchField, Section, Stack } from "@starci/grammar/common"
+import { Grid, SearchField, Section, Stack } from "@starci/grammar/common"
 import {
     KnowledgeLanes,
     type KnowledgeCluster,
@@ -9,6 +9,7 @@ import {
     type KnowledgeLanesWords,
     type KnowledgeLink,
 } from "@starci/grammar/core/ext/graph"
+import { ArtImage, type ArtAsset } from "../../leaves/Art"
 import { LockGlyph, numberLeading } from "../../leaves/Icon"
 
 /** The two views of the catalog (owner 2026-11-29, "chia tabs"): the lessons that exist, grouped by cluster, and the whole concept map. */
@@ -53,7 +54,19 @@ export type CourseCatalogGroupView = {
     readonly title: string
     /** True when the cluster's lessons need no Premium, false when they do; undefined for the "Other" group. */
     readonly free: boolean | undefined
+    /**
+     * The cluster's category picture (owner 2026-11-29, a picture at the head of every group), the statics base it is served from and what it says
+     * (the cluster's English name); undefined for a cluster without one and for the "Other" group, whose section is drawn without a picture.
+     */
+    readonly art: CourseCatalogGroupArt | undefined
     readonly lessons: ReadonlyArray<CourseCatalogLessonView>
+}
+
+/** A category picture as a group carries it: the asset (`categoryArt`), the public statics base (`NEXT_PUBLIC_STATICS_URL`) and its alt. */
+export type CourseCatalogGroupArt = {
+    readonly asset: ArtAsset
+    readonly base: string
+    readonly alt: string
 }
 
 /** The concept map: the graph's clusters as lanes, one item per concept and one directed link per `requires` edge. */
@@ -164,6 +177,48 @@ const itemOf = (lesson: CourseCatalogLessonView, labels: CourseCatalogLabels) =>
     }
 }
 
+/** The widest a category picture draws beside its section, in pixels: a 16:9 thumbnail (192 by 108) that never outweighs the list. */
+const GROUP_ART_WIDTH = 192
+
+/** What {@link LessonGroup} draws: one group of the lessons view and the catalog's words. */
+type LessonGroupProps = {
+    readonly group: CourseCatalogGroupView
+    readonly labels: CourseCatalogLabels
+}
+
+/**
+ * One cluster's list section: its head (the English name, the count and the Free or Premium chip) over its rows. A cluster with a picture
+ * stands beside it as a compact Grammar `main-rail` (the picture in the leading compact rail, capped at {@link GROUP_ART_WIDTH}); once the
+ * catalog is too narrow for two tracks the rail goes first, so on a phone the picture sits above the head. Without a picture the section is
+ * drawn alone, as before. The search filter drops a whole group, so a hidden section hides its picture too.
+ */
+const LessonGroup = (props: LessonGroupProps) => {
+    const { group, labels } = props
+    const section = (
+        <Section
+            kind="list"
+            title={group.title}
+            count={group.lessons.length}
+            {...(group.free === undefined ? {} : { fact: group.free ? labels.free : labels.premium })}
+            empty={labels.search.noMatch}
+            items={group.lessons.map((lesson) => itemOf(lesson, labels))}
+        />
+    )
+    return group.art === undefined ? (
+        section
+    ) : (
+        <Grid
+            kind="main-rail"
+            primary={section}
+            rail={<ArtImage asset={group.art.asset} base={group.art.base} alt={group.art.alt} maxWidth={GROUP_ART_WIDTH} />}
+            railWidth="compact"
+            railPosition="leading"
+            collapsedOrder="rail-first"
+            align="start"
+        />
+    )
+}
+
 /** The lessons view: one list section per cluster that holds a matching lesson, then the line that opens the map. */
 const LessonGroups = (props: CourseCatalogProps) => {
     const isLoading = props.isLoading === true
@@ -183,17 +238,7 @@ const LessonGroups = (props: CourseCatalogProps) => {
                     items={props.groups.flatMap((group) => group.lessons.map((lesson) => itemOf(lesson, labels)))}
                 />
             ) : (
-                groups.map((group) => (
-                    <Section
-                        key={group.id}
-                        kind="list"
-                        title={group.title}
-                        count={group.lessons.length}
-                        {...(group.free === undefined ? {} : { fact: group.free ? labels.free : labels.premium })}
-                        empty={labels.search.noMatch}
-                        items={group.lessons.map((lesson) => itemOf(lesson, labels))}
-                    />
-                ))
+                groups.map((group) => <LessonGroup key={group.id} group={group} labels={labels} />)
             )}
             {isLoading || coming === 0 || searching ? null : (
                 <Section
@@ -218,7 +263,7 @@ const LessonGroups = (props: CourseCatalogProps) => {
  * The Essentials catalog (owner 2026-11-29, "chia tabs" and "phải có thanh search"): one search bar (Grammar `SearchField` as the region's
  * `filter`), the query kept across the tabs, over one of the two views:
  * - `lessons` (the default): the lessons by cluster, one list per cluster in the graph's drawing order, titled with its English name, its
- *   count and its Free or Premium chip; each row with what to learn first and the learner's progress; a last line counts the concepts still
+ *   count and its Free or Premium chip, its category picture beside the head when the cluster has one; each row with what to learn first and the learner's progress; a last line counts the concepts still
  *   to come and opens the map (hidden while searching);
  * - `map`: the whole concept graph as Grammar's `KnowledgeLanes`, a lane per cluster and a column per learning step, a ready concept
  *   opening its lesson; the query selects its first matching concept (the page sets `selectedId`).
