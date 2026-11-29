@@ -4,7 +4,7 @@ export const COURSE_CONCEPT_GRAPH_SCHEMA = "starci-next-seed-standard/essentials
 /** The key of that record: one graph for the whole Essentials catalog. */
 export const COURSE_CONCEPT_GRAPH_KEY = "essentials"
 
-/** A name of the graph in Vietnamese, and in English when the graph words one (a cluster carries Vietnamese only). */
+/** A name of the graph in Vietnamese, and in English when the graph words one (every cluster carries both since 2026-11-29). */
 export interface CourseConceptName {
     /** Vietnamese. */
     readonly vi: string
@@ -30,6 +30,8 @@ export interface CourseConceptNodeView {
     readonly kind: string
     /** The id of the cluster it stands in. */
     readonly clusterId: string
+    /** The one sentence of what the concept does, in Vietnamese (the graph's `oneLine`), or null when the graph words none. */
+    readonly summary: string | null
     /** The ids of the bubbles it builds on, each standing before it in teaching order. */
     readonly requires: ReadonlyArray<string>
     /** The lesson that teaches it, or null when the graph names none yet. */

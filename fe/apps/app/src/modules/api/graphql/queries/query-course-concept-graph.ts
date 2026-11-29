@@ -17,6 +17,7 @@ const query1: TypedDocumentNode<CourseConceptGraphQuery, CourseConceptGraphQuery
                 term
                 kind
                 clusterId
+                summary
                 requires
                 lessonId
                 courseId

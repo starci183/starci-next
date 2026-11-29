@@ -32,6 +32,10 @@ export class CourseConceptNodeType {
     @Field(() => String)
     clusterId!: string
 
+    /** The one sentence of what the concept does, in Vietnamese (the graph's `oneLine`), or null when the graph words none. */
+    @Field(() => String, { nullable: true })
+    summary!: string | null
+
     /** The ids of the bubbles it builds on, each standing before it in `nodes`. */
     @Field(() => [String])
     requires!: ReadonlyArray<string>

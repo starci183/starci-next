@@ -353,6 +353,7 @@ type CourseConceptNodeType {
   kind: String!
   lessonId: String
   requires: [String!]!
+  summary: String
   term: String!
 }
 

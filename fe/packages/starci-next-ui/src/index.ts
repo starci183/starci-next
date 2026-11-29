@@ -311,9 +311,9 @@ export type {
 } from "./composites/CourseProduction"
 export { CourseCatalog } from "./composites/CourseCatalog"
 export type {
-    CourseCatalogGroupView,
     CourseCatalogLabels,
     CourseCatalogLessonView,
     CourseCatalogMapLabels,
     CourseCatalogRoadmapView,
+    CourseCatalogTab,
 } from "./composites/CourseCatalog"
