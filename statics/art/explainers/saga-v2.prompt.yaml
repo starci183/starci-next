@@ -61,7 +61,7 @@ prompt: >-
   notify service counter stays grey and quiet with a small grey tag "không gửi email".
 
   Checklist: "Mỗi bước có một bước bù", "Ghi log các bước sau mỗi bước", "Bước chốt (email) để cuối".
-output: statics/art/explainers/saga.webp
+output: statics/art/explainers/saga-v2.webp
 model: codex image generation (codex-cli 0.164.0), style picture statics/art/v2/lesson-outbox-idempotency.webp attached
 seed: null
 ratio: 16:9
