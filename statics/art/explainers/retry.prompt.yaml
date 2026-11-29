@@ -62,4 +62,5 @@ model: codex image generation (codex-cli 0.164.0), style picture statics/art/v2/
 seed: null
 ratio: 16:9
 aiGenerated: true
-approvedBy: pending-owner
+approvedBy: owner
+approvedAt: 2026-11-29
