@@ -1,0 +1,6 @@
+{"data":{},"findings":[],"hash":"20bb8c6b680c7b78bf1b42957f8a5260f52fe00fda2136ec45c5808f82ddfb49","path":"be/eslint.config.mjs","step":"file-rules"}
+{"data":{},"findings":[],"hash":"1bc45909bbb2072394e32c0a619f6d5ac97ff14871c024b830002a9805014036","path":"be/i18n-dynamic-keys.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"fc6813834870f47ecce168ad9b937103ec58dfa981ccc5540c84a18f12883ae0","path":"be/jest.config.js","step":"file-rules"}
+{"data":{},"findings":[],"hash":"4f31149b66277cff16e62225d4f8b92b11d3a76b957448568f613b18c9592c0e","path":"be/nest-cli.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"5f3b210825001350e21b8d99fddd513197c5e3bb3176a24c026d64c0146fe1c9","path":"be/tsconfig.build.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"8298ee6757711d1fd3449cb466357a9e535fcd1182ac8b54ede3aded6a796f68","path":"be/tsconfig.json","step":"file-rules"}

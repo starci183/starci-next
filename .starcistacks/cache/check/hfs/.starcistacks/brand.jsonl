@@ -1,0 +1,12 @@
+{"data":{},"findings":[],"hash":"1321184526dd2848587b29cf9138f8922c602baadf34f8a2df830f90d8a20ecf","path":".starcistacks/brand/brand.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"5e60b6133260434435bf0e377c22ec55a4b8d8b7f53b35674dbd53551ec559e8","path":".starcistacks/brand/explainers/idempotency-key.generation-prompt.txt","step":"file-rules"}
+{"data":{},"findings":[],"hash":"095cdc6ebf72f69aa49aed5a7af23f1058199d3a2447a20d3b00ca98fbe30028","path":".starcistacks/brand/explainers/idempotency-key.used-prompt.txt","step":"file-rules"}
+{"data":{},"findings":[],"hash":"8c455c07632699a408a1504c926008af96f1d49df81020c6aea8f8d0410801cc","path":".starcistacks/brand/explainers/subjects.mjs","step":"file-rules"}
+{"data":{},"findings":[],"hash":"e9590b56d0ceb0d495ea1963ae14921e0c2c0e5ae4e5c2a9739b5f3f410d3627","path":".starcistacks/brand/explainers/transaction-acid.generation-prompt.txt","step":"file-rules"}
+{"data":{},"findings":[],"hash":"d4b6552e45735e4e2e070e1a88e2fedf5ea1bf3e4b45b83c87c345770214138e","path":".starcistacks/brand/illustration.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c71d27ed5cf735a9ddfdef24593f6fc3b58c6fc4ed169f29ffbd0ece454eec8e","path":".starcistacks/brand/illustration.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"7d3976dfabe82ed9b2a83f076fa3d4f27889e02cd2fad0ce0368b2ae2860b2c9","path":".starcistacks/brand/lessons-audit.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"0263eceed1bf16d4f6b9735b8378e6456e077814d8eda4c96cdf26aa32f66a37","path":".starcistacks/brand/lessons.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b249203d2851b5f7a81b9bb75afad491139b0142c723882b6a19a5a0530a7187","path":".starcistacks/brand/media.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c4982f1128245d6f3cd98a185158c2ccfb0e43ab08adb0b9fc51461377658d9d","path":".starcistacks/brand/references/.gitkeep","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ebb6ef97c749de31c5a0860d1040c133a4cd7c0cb096e0f2b87e7b578ce93589","path":".starcistacks/brand/references/helper-chip.png","step":"file-rules"}

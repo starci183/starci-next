@@ -1,0 +1,4 @@
+{"data":{},"findings":[],"hash":"4557b48a86afe6772707ca5764b5941640d5872731024c194619978c78557a08","path":"fe/eslint.config.mjs","step":"file-rules"}
+{"data":{},"findings":[],"hash":"26007bc405324b81c42a71eee7035d64a600ccab6435956ceb2e778f3b42c75b","path":"fe/i18n-dynamic-keys.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"7f9d07f56212021aa5b34026126f2e14c23574d81f14843156b41dbb070ab687","path":"fe/stylelint.config.mjs","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2c72e3be64f4253219fd43161df36c7536deb5bce5561cccb9f915751221a73f","path":"fe/tsconfig.json","step":"file-rules"}
