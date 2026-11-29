@@ -221,6 +221,25 @@ describe("RelayLabService view", () => {
         })
     })
 
+    it("opens the lab of a free lesson without Premium, asking the course capability only when the entitlement says no", async () => {
+        const open = await world(readQueries([]))
+        open.entitlement.mayReadEssentialPart.mockResolvedValue(false)
+        open.port.freeLessonOf.mockResolvedValue(true)
+        await expect(open.service.view(LEARNER, "shop", "oversell")).resolves.toBeDefined()
+        expect(open.port.freeLessonOf).toHaveBeenCalledWith("oversell")
+
+        const premium = await world(readQueries([]))
+        await premium.service.view(LEARNER, "shop", "oversell")
+        expect(premium.port.freeLessonOf).not.toHaveBeenCalled()
+
+        const closed = await world()
+        closed.entitlement.mayReadEssentialPart.mockResolvedValue(false)
+        closed.port.freeLessonOf.mockResolvedValue(false)
+        await expect(closed.service.view(LEARNER, "shop", "oversell")).rejects.toMatchObject({
+            code: RelayErrorCode.LabPremiumRequired,
+        })
+    })
+
     it("reads setup before anything is reported, with no device state and the contract's tests and chaos labels", async () => {
         const { service, devices } = await world(readQueries([]))
         devices.devices.mockResolvedValue([])

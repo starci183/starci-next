@@ -4,8 +4,10 @@ import { useState } from "react"
 import { navigation } from "@starci-next/i18n/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import type {
+    CourseCatalogGroupView,
     CourseCatalogLabels,
     CourseCatalogLessonView,
+    CourseCatalogProgressView,
     CourseCatalogRoadmapView,
     CourseCatalogTab,
     DataSlot,
@@ -18,10 +20,14 @@ import { localized } from "@/modules/course-lesson"
 import { isConceptGraphNotFound } from "@/modules/failure"
 import { APP_ROUTES, courseLessonPath, signInRedirectHref } from "@/modules/routes"
 
-/** The catalog as the page draws it: the lessons in teaching order (the "lessons" tab) and the concept map (the "map" tab). */
+/**
+ * The catalog as the page draws it: the lessons that match the query by cluster (the "lessons" tab) and the concept map (the "map" tab).
+ * `total` counts every lesson before the search, so a catalog with lessons and no match is not the page's empty slot.
+ */
 export type CourseCatalogView = {
     readonly roadmap: CourseCatalogRoadmapView
-    readonly lessons: ReadonlyArray<CourseCatalogLessonView>
+    readonly groups: ReadonlyArray<CourseCatalogGroupView>
+    readonly total: number
 }
 
 /** The Essentials catalog as the screen draws it. */
@@ -45,6 +51,8 @@ export type CourseCatalogScreen = {
         readonly tab: CourseCatalogTab
         /** The concept selected on the map. */
         readonly selectedId: string | undefined
+        /** The search query, the same on both tabs. */
+        readonly query: string
     }
     readonly on: {
         readonly retry: () => void
@@ -54,6 +62,8 @@ export type CourseCatalogScreen = {
         readonly selectTab: (tab: string) => void
         /** Selects a concept on the map (undefined clears it). */
         readonly select: (id: string | undefined) => void
+        /** Sets the search query: it filters the lessons and selects the first matching concept on the map. */
+        readonly search: (query: string) => void
     }
 }
 
@@ -78,13 +88,26 @@ const clusterNameOf = (cluster: CourseConceptGraphRead["clusters"][number]): str
 const nodeOf = (lessonId: string, concept: string, nodes: ReadonlyArray<GraphNode>): GraphNode | undefined =>
     nodes.find((node) => node.lessonId === lessonId) ?? nodes.find((node) => node.id === concept)
 
+/** A lesson with its cluster on the graph (undefined when the graph does not place it): what the groups and the search read. */
+type PlacedLesson = {
+    readonly view: CourseCatalogLessonView
+    readonly clusterId: string | undefined
+}
+
+/** The progress state the back end stores, as the composite words it; an unknown state reads as not started. */
+const progressOf = (progress: CoursesRead[number]["lessons"][number]["progress"]): CourseCatalogProgressView | undefined => {
+    if (progress === null) return undefined
+    const state = progress.state === "DONE" ? "done" : progress.state === "IN_PROGRESS" ? "inProgress" : "notStarted"
+    return { state, passed: progress.passed, total: progress.total }
+}
+
 /**
  * The lessons of the catalog as rows, numbered through in teaching order. A course of one lesson words its row with the course's title
- * and description (the course is the lesson); a lesson among several takes its own title, else its concept's term. Each row carries its
- * concept's cluster (English) and the English terms of what its concept requires, and links to the lesson's intro page once it has a lab.
+ * and description (the course is the lesson); a lesson among several takes its own title, else its concept's term. Each row carries the
+ * English terms of what its concept requires and the learner's stored progress, and links to the lesson's intro page once it has a lab;
+ * beside it stands its concept's cluster, which groups it.
  */
-const lessonsOf = (read: CoursesRead, graph: CourseConceptGraphRead, locale: string): ReadonlyArray<CourseCatalogLessonView> => {
-    const clusters = new Map(graph.clusters.map((cluster) => [cluster.id, clusterNameOf(cluster)] as const))
+const lessonsOf = (read: CoursesRead, graph: CourseConceptGraphRead, locale: string): ReadonlyArray<PlacedLesson> => {
     const terms = new Map(graph.nodes.map((node) => [node.id, node.term] as const))
     let position = 0
     return [...read].sort(byOrder).flatMap((course) =>
@@ -96,17 +119,74 @@ const lessonsOf = (read: CoursesRead, graph: CourseConceptGraphRead, locale: str
             const description = single ? localized(course.description, locale) : ""
             const fallback = lessonTitle === "" ? lesson.conceptTerm : lessonTitle
             const node = nodeOf(lesson.lessonId, lesson.concept, graph.nodes)
-            return {
+            const view: CourseCatalogLessonView = {
                 id: lesson.lessonId,
                 position,
                 title: single && courseTitle !== "" ? courseTitle : fallback,
                 description: description === "" ? undefined : description,
-                cluster: node === undefined ? undefined : clusters.get(node.clusterId),
                 requires: node === undefined ? [] : node.requires.flatMap((id) => terms.get(id) ?? []),
+                progress: lesson.available ? progressOf(lesson.progress) : undefined,
                 href: lesson.available ? courseLessonPath(course.courseId, lesson.lessonId, "intro") : undefined,
             }
+            return { view, clusterId: node?.clusterId }
         }),
     )
+}
+
+/** A text folded for the search: lower case, diacritics dropped (đ as d), so "giao dich" finds "Giao dịch". */
+export const foldSearch = (text: string): string =>
+    text
+        .normalize("NFD")
+        .replace(/\p{M}/gu, "")
+        .replace(/đ/gu, "d")
+        .replace(/Đ/gu, "d")
+        .toLowerCase()
+        .trim()
+
+/** True when the folded query stands in one of the texts (an empty query matches everything). */
+const matches = (query: string, texts: ReadonlyArray<string>): boolean =>
+    query === "" || texts.some((text) => foldSearch(text).includes(query))
+
+/**
+ * The lessons by cluster (owner 2026-11-29): one group per cluster of the graph that holds a lesson matching the query, in the graph's
+ * drawing order, named in English and carrying its `free` flag; the lessons the graph does not place go in a last "Other" group. A lesson
+ * matches by its title, its description, its cluster's name or the terms it requires, case- and diacritic-insensitively.
+ */
+const groupsOf = (
+    lessons: ReadonlyArray<PlacedLesson>,
+    graph: CourseConceptGraphRead,
+    query: string,
+    otherTitle: string,
+): ReadonlyArray<CourseCatalogGroupView> => {
+    const folded = foldSearch(query)
+    const known = new Set(graph.clusters.map((cluster) => cluster.id))
+    const nameOf = new Map(graph.clusters.map((cluster) => [cluster.id, clusterNameOf(cluster)] as const))
+    const hit = (lesson: PlacedLesson): boolean =>
+        matches(folded, [
+            lesson.view.title,
+            lesson.view.description ?? "",
+            lesson.clusterId === undefined ? "" : (nameOf.get(lesson.clusterId) ?? ""),
+            ...lesson.view.requires,
+        ])
+    const clustered = graph.clusters.map((cluster) => ({
+        id: cluster.id,
+        title: clusterNameOf(cluster),
+        free: cluster.free,
+        lessons: lessons.filter((lesson) => lesson.clusterId === cluster.id && hit(lesson)).map((lesson) => lesson.view),
+    }))
+    const other = lessons.filter((lesson) => (lesson.clusterId === undefined || !known.has(lesson.clusterId)) && hit(lesson))
+    const groups = [
+        ...clustered,
+        { id: "other", title: otherTitle, free: undefined, lessons: other.map((lesson) => lesson.view) },
+    ]
+    return groups.filter((group) => group.lessons.length > 0)
+}
+
+/** The first concept of the graph whose term matches the query, in teaching order; undefined for an empty query or no match. */
+const firstMatchOf = (graph: CourseConceptGraphRead | undefined, query: string): string | undefined => {
+    const folded = foldSearch(query)
+    if (folded === "" || graph === undefined) return undefined
+    return graph.nodes.find((node) => foldSearch(node.term).includes(folded))?.id
 }
 
 /** True when the concept's lesson can be opened: a live lab of a lesson a live course holds. */
@@ -118,8 +198,8 @@ const isReady = (node: GraphNode): boolean => node.available && node.lessonId !=
  * edge (learn `from` before `to`). A ready concept carries its lesson's number (the same number the lessons tab shows) and opens its
  * lesson; every other one is coming soon (disabled).
  */
-const roadmapOf = (graph: CourseConceptGraphRead, lessons: ReadonlyArray<CourseCatalogLessonView>): CourseCatalogRoadmapView => {
-    const numbers = new Map(lessons.map((lesson) => [lesson.id, lesson.position] as const))
+const roadmapOf = (graph: CourseConceptGraphRead, lessons: ReadonlyArray<PlacedLesson>): CourseCatalogRoadmapView => {
+    const numbers = new Map(lessons.map((lesson) => [lesson.view.id, lesson.view.position] as const))
     return {
         clusters: graph.clusters.map((cluster) => ({ id: cluster.id, name: clusterNameOf(cluster) })),
         items: graph.nodes.map((node) => {
@@ -160,7 +240,7 @@ const catalogSlot = (
         isValidating: courses.isValidating || graph.isValidating,
     })
     const view = mapSlot(slot, (read) => toView(read.courses, read.graph))
-    return "items" in view && view.items.lessons.length === 0 && view.items.roadmap.items.length === 0 ? { isEmpty: true } : view
+    return "items" in view && view.items.total === 0 && view.items.roadmap.items.length === 0 ? { isEmpty: true } : view
 }
 
 /** Reads the course catalog and the concept graph, and resolves their words once. */
@@ -176,6 +256,7 @@ export const useCourseCatalogScreen = (): CourseCatalogScreen => {
     const slotLabelsOf = useSlotLabels()
     const [tab, setTab] = useState<CourseCatalogTab>("lessons")
     const [selectedId, setSelectedId] = useState<string | undefined>(undefined)
+    const [query, setQuery] = useState("")
     const slot: DataSlot<CourseCatalogView> = isGuest
         ? { isForbidden: true as const }
         : catalogSlot(
@@ -183,7 +264,11 @@ export const useCourseCatalogScreen = (): CourseCatalogScreen => {
               { data: graph.data, error: graph.error, isLoading: graph.isLoading, isValidating: graph.isValidating },
               (read, drawn) => {
                   const lessons = lessonsOf(read, drawn, locale)
-                  return { roadmap: roadmapOf(drawn, lessons), lessons }
+                  return {
+                      roadmap: roadmapOf(drawn, lessons),
+                      groups: groupsOf(lessons, drawn, query, t("clusterOther")),
+                      total: lessons.length,
+                  }
               },
           )
     const open = (nodeId: string): void => {
@@ -196,6 +281,21 @@ export const useCourseCatalogScreen = (): CourseCatalogScreen => {
             slot,
             slotLabels: slotLabelsOf(t("empty")),
             labels: {
+                catalogLabel: t("catalogLabel"),
+                free: t("clusterFree"),
+                premium: t("clusterPremium"),
+                progress: {
+                    notStarted: t("progressNotStarted"),
+                    inProgress: t("progressInProgress"),
+                    done: t("progressDone"),
+                },
+                progressCases: (passed, total) => t("progressCases", { passed, total }),
+                search: {
+                    label: t("searchLabel"),
+                    placeholder: t("searchPlaceholder"),
+                    clear: t("searchClear"),
+                    noMatch: t("noMatch"),
+                },
                 lessonsEmpty: t("lessonsEmpty"),
                 soon: t("soon"),
                 listLabel: t("listLabel"),
@@ -239,6 +339,7 @@ export const useCourseCatalogScreen = (): CourseCatalogScreen => {
             },
             tab,
             selectedId,
+            query,
         },
         on: {
             retry: () => {
@@ -248,6 +349,14 @@ export const useCourseCatalogScreen = (): CourseCatalogScreen => {
             open,
             selectTab: (key) => setTab(tabOf(key)),
             select: setSelectedId,
+            search: (next) => {
+                setQuery(next)
+                // The map follows the query: its first concept whose term matches is selected (scrolled into view, its card shown);
+                // clearing the query clears the selection, a query with no matching term keeps the one the learner had.
+                const match = firstMatchOf(graph.data, next)
+                if (match !== undefined) setSelectedId(match)
+                else if (foldSearch(next) === "") setSelectedId(undefined)
+            },
         },
     }
 }

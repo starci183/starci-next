@@ -90,6 +90,28 @@ export interface CourseLabTermsRow {
     lesson_id: string
     /** The record's `allowedTerms`, as stored. */
     allowed_terms: unknown
+    /** The ids of the record's happy cases then its unhappy cases, as stored (a json array); absent on an older read. */
+    case_ids?: unknown
+}
+
+/** The learner's ever-green mark of one case, across lessons. */
+export interface CourseLearnerMarkRow {
+    /** The lesson id. */
+    lesson_id: string
+    /** The case id. */
+    case_id: string
+    /** Whether the case was green at least once. */
+    ever_green: boolean
+}
+
+/** The status of the learner's newest run of one case, across lessons. */
+export interface CourseLearnerRunRow {
+    /** The lesson id. */
+    lesson_id: string
+    /** The case id. */
+    case_id: string
+    /** How the newest run ended: green, red or error. */
+    status: string
 }
 
 /** The base, test and grader of the live files of a lab, as stored. */

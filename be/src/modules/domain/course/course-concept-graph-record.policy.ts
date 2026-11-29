@@ -12,8 +12,16 @@ const slug = z
     .max(100)
     .regex(/^[a-z0-9][a-z0-9-]*$/u)
 
-/** One cluster of the graph: its id, its Vietnamese name and its English name (the catalog's title language; optional for an older graph). */
-const cluster = z.looseObject({ id: slug, vi: z.string().min(1), en: z.string().min(1).optional().catch(undefined) })
+/**
+ * One cluster of the graph: its id, its Vietnamese name, its English name (the catalog's title language; optional for an older graph) and
+ * whether its lessons are free (owner 2026-11-29: a cluster carries `free`; absent or not a boolean reads as false, so the lessons need Premium).
+ */
+const cluster = z.looseObject({
+    id: slug,
+    vi: z.string().min(1),
+    en: z.string().min(1).optional().catch(undefined),
+    free: z.boolean().optional().catch(undefined),
+})
 
 /** One bubble of the graph. Loose, like the course record: the standard may add fields (`vi`, `oneLine`, `keywords`, `whereItLives`). */
 const node = z.looseObject({
@@ -88,7 +96,11 @@ export const conceptGraphViewOf = (
     courseOf: ReadonlyMap<string, string>,
     liveLabs: ReadonlySet<string>,
 ): CourseConceptGraphView => ({
-    clusters: record.clusters.map((each) => ({ id: each.id, name: { vi: each.vi, en: each.en ?? null } })),
+    clusters: record.clusters.map((each) => ({
+        id: each.id,
+        name: { vi: each.vi, en: each.en ?? null },
+        free: each.free === true,
+    })),
     nodes: record.nodes.map((each): CourseConceptNodeView => {
         const lessonId = each.lesson ?? null
         return {
@@ -104,3 +116,16 @@ export const conceptGraphViewOf = (
         }
     }),
 })
+
+/**
+ * The lessons the graph makes free (owner 2026-11-29): every lesson a node names whose node stands in a cluster marked `free`. Its lab doors
+ * skip the Premium question; a lesson in any other cluster, or one the graph does not place, keeps the Premium rule of its part.
+ */
+export const conceptGraphFreeLessonsOf = (record: CourseConceptGraphRecord): ReadonlySet<string> => {
+    const freeClusters = new Set(record.clusters.filter((each) => each.free === true).map((each) => each.id))
+    return new Set(
+        record.nodes.flatMap((each) =>
+            each.lesson !== undefined && each.lesson !== null && freeClusters.has(each.cluster) ? [each.lesson] : [],
+        ),
+    )
+}

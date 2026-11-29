@@ -14,7 +14,7 @@ export class GetCourseConceptGraphResolver {
     @Query(() => CourseConceptGraphType, {
         name: "courseConceptGraph",
         description:
-            "The Essentials concept graph for the catalog's bubble roadmap: clusters[{id, name {vi, en}}] in drawing order and nodes[{id, term, kind, clusterId, summary, requires, lessonId, courseId, available}] in teaching order (every requires stands before its node); lessonId and courseId are null when the graph names no lesson or no live course holds it, available is true when a lab record of the lesson is live. Free for every signed-in learner. COURSE_CONCEPT_GRAPH_NOT_FOUND.",
+            "The Essentials concept graph for the catalog's bubble roadmap: clusters[{id, name {vi, en}, free}] in drawing order (free: the lessons of the cluster need no Premium) and nodes[{id, term, kind, clusterId, summary, requires, lessonId, courseId, available}] in teaching order (every requires stands before its node); lessonId and courseId are null when the graph names no lesson or no live course holds it, available is true when a lab record of the lesson is live. Free for every signed-in learner. COURSE_CONCEPT_GRAPH_NOT_FOUND.",
     })
     async courseConceptGraph(@CurrentPrincipal() identity: IdentityPrincipal): Promise<CourseConceptGraphType> {
         return this.queryBus.execute(

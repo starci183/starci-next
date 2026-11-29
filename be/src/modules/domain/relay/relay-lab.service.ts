@@ -509,11 +509,19 @@ export class RelayLabService {
     /** The lab contract of the lesson, for a learner who may read the lab; the ids are slugs, the part follows the entitlement setting. */
     private async requireLab(learnerId: string, courseId: string, lessonId: string): Promise<RelayLabContract> {
         if (!labIdValid(courseId) || !labIdValid(lessonId)) throw new RelayError({ code: RelayErrorCode.LabNotFound })
-        if (!(await this.entitlement.mayReadEssentialPart(learnerId, LAB_ESSENTIAL_PART)))
-            throw new RelayError({ code: RelayErrorCode.LabPremiumRequired })
+        if (!(await this.mayOpenLab(learnerId, lessonId))) throw new RelayError({ code: RelayErrorCode.LabPremiumRequired })
         const contract = await this.contracts.contractOf(courseId, lessonId)
         if (contract === null) throw new RelayError({ code: RelayErrorCode.LabNotFound })
         return contract
+    }
+
+    /**
+     * Whether the learner may open the lab: its part by the entitlement question (Premium, or a part the setting frees), else a lesson the
+     * course capability calls free (its concept in a free cluster of the concept graph). The same gate the course's web doors keep.
+     */
+    private async mayOpenLab(learnerId: string, lessonId: string): Promise<boolean> {
+        if (await this.entitlement.mayReadEssentialPart(learnerId, LAB_ESSENTIAL_PART)) return true
+        return (await this.contracts.freeLessonOf(lessonId)) === true
     }
 
     /** The learner's newest online device; none online is RELAY_DEVICE_OFFLINE and nothing is signed or pushed. */

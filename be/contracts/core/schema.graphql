@@ -308,6 +308,7 @@ type CourseCatalogLessonType {
   concept: String!
   conceptTerm: String!
   lessonId: String!
+  progress: CourseLessonProgressType
   title: CourseBilingualType!
 }
 
@@ -336,6 +337,7 @@ type CourseClosingType {
 }
 
 type CourseConceptClusterType {
+  free: Boolean!
   id: String!
   name: CourseTextType!
 }
@@ -524,6 +526,12 @@ type CourseLastRunType {
 input CourseLessonInput {
   lessonId: String! @inputBounds(maxLength: 100)
   locale: String! = "vi"
+}
+
+type CourseLessonProgressType {
+  passed: Int!
+  state: String!
+  total: Int!
 }
 
 type CourseLessonType {
@@ -2638,7 +2646,7 @@ type Query {
   """
   courseCases(input: CourseCasesInput!): CourseCasesType!
   """
-  The Essentials concept graph for the catalog's bubble roadmap: clusters[{id, name {vi, en}}] in drawing order and nodes[{id, term, kind, clusterId, requires, lessonId, courseId, available}] in teaching order (every requires stands before its node); lessonId and courseId are null when the graph names no lesson or no live course holds it, available is true when a lab record of the lesson is live. Free for every signed-in learner. COURSE_CONCEPT_GRAPH_NOT_FOUND.
+  The Essentials concept graph for the catalog's bubble roadmap: clusters[{id, name {vi, en}}] in drawing order and nodes[{id, term, kind, clusterId, summary, requires, lessonId, courseId, available}] in teaching order (every requires stands before its node); lessonId and courseId are null when the graph names no lesson or no live course holds it, available is true when a lab record of the lesson is live. Free for every signed-in learner. COURSE_CONCEPT_GRAPH_NOT_FOUND.
   """
   courseConceptGraph: CourseConceptGraphType!
   courseLab(input: CourseLabInput!): CourseLabType!
@@ -2647,7 +2655,7 @@ type Query {
   """
   courseLesson(input: CourseLessonInput!): CourseLessonType!
   """
-  The course catalog in the concept graph's teaching order: every course {courseId, title, summary, description, order, lessons[{lessonId, concept, conceptTerm, title, available}]}; free for every signed-in learner (the lab doors keep their Premium gate).
+  The course catalog in the concept graph's teaching order: every course {courseId, title, summary, description, order, lessons[{lessonId, concept, conceptTerm, title, available, progress {state NOT_STARTED|IN_PROGRESS|DONE, passed, total} or null without a live lab}]}; free for every signed-in learner (the lab doors keep their Premium gate, except a lesson in a free cluster of the concept graph).
   """
   courses: [CourseCatalogType!]!
   experienceReviewers: [ReviewerType!]!

@@ -11,6 +11,10 @@ export class CourseConceptClusterType {
     /** The cluster name: Vietnamese, and English when the graph words one (null until then). */
     @Field(() => CourseTextType)
     name!: CourseTextType
+
+    /** Whether the lessons of the cluster are open without Premium (the record's `free`; absent reads as false, Premium). */
+    @Field(() => Boolean)
+    free!: boolean
 }
 
 @ObjectType()

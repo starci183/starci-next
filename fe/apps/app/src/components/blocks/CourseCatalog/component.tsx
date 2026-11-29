@@ -8,15 +8,31 @@ export type CourseCatalogBaseProps = {
     readonly on: CourseCatalogScreen["on"]
 }
 
-/** The placeholder of the first read: the map's skeleton (no concept) and three blank lesson rows. */
+/** The placeholder of the first read: the map's skeleton (no concept) and three blank lesson rows in one group. */
 const PLACEHOLDER: CourseCatalogView = {
     roadmap: { clusters: [], items: [], links: [] },
-    lessons: [1, 2, 3].map((n) => ({ id: `lesson-${n}`, position: n, title: "", description: undefined, cluster: undefined, requires: [], href: undefined })),
+    groups: [
+        {
+            id: "placeholder",
+            title: "",
+            free: undefined,
+            lessons: [1, 2, 3].map((n) => ({
+                id: `lesson-${n}`,
+                position: n,
+                title: "",
+                description: undefined,
+                requires: [],
+                progress: undefined,
+                href: undefined,
+            })),
+        },
+    ],
+    total: 3,
 }
 
 /**
- * The Essentials page, two page tabs (owner 2026-11-29, "chia tabs"): the lessons in teaching order, each row linking to the pages of its
- * lab, and the concept map in lanes. A guest is asked to sign in; the catalog itself is free for any signed-in learner.
+ * The Essentials page, two page tabs (owner 2026-11-29, "chia tabs") under one search bar: the lessons by cluster with the learner's
+ * progress, each row linking to the pages of its lab, and the concept map in lanes. A guest is asked to sign in; the catalog itself is free for any signed-in learner.
  */
 export const CourseCatalogBase = (props: CourseCatalogBaseProps) => {
     const view = props.props
@@ -37,8 +53,10 @@ export const CourseCatalogBase = (props: CourseCatalogBaseProps) => {
                 <CourseCatalog
                     tab={view.tab}
                     roadmap={catalog.roadmap}
-                    lessons={catalog.lessons}
+                    groups={catalog.groups}
                     labels={view.labels}
+                    query={view.query}
+                    onQueryChange={props.on.search}
                     selectedId={view.selectedId}
                     onSelect={props.on.select}
                     onShowMap={() => props.on.selectTab("map")}

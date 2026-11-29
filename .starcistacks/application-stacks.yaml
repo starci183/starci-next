@@ -793,7 +793,7 @@ data:
       stores: [database]
       environments: [dev]
       to: [{driver: git, repository: "https://github.com/starci183/starci-next-seed-standard"}]
-      commit: d9f598f422169ae7fc9a0172d1f1d9eb47978322
+      commit: 7f1e09615d114c537375ef9c45f281f68ad84673
       # Applies once at this commit (Essentials, ten courses, every case asking a prediction before its first run (`predict`, answer and why server-only until the case ran; a happy case's consequence and proof in `beforeAfter`, server-only until it ran), one per concept of "Mười bài đầu": request-lifecycle, data-modeling, transaction-acid, timeout, retry, idempotency-key, service-boundary, saga, race-condition and atomic-update, each with its lab record, set essentials-labs, its server-only rungs and chaos labels; the course records, set essentials-courses, each with its order in the concept graph and its one-line description; the lab files, set essentials-lab-files, SERVER-ONLY, read only by the relay's lab contract; the concept graph, set essentials-concept-graph, one record keyed essentials (clusters and bubbles in teaching order) for the catalog's bubble roadmap, door courseConceptGraph; and the Projects check set); remove it after the bring-up.
       force: true
 gates:

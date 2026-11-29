@@ -145,9 +145,23 @@ VALUES ($1::text, $2::text, $3::text, $4::jsonb, true, $5::timestamptz)
 ON CONFLICT (course_id, version) DO NOTHING
 RETURNING course_id`
 
-/** The terms of the live lab of each lesson named ($1 lesson ids): a row means a lab record is live for the lesson. */
-export const SELECT_LAB_TERMS: ReturnType<typeof sql> = sql`SELECT lesson_id, record->'allowedTerms' AS allowed_terms
+/**
+ * The terms and the case ids (happy then unhappy, the order the learner meets them) of the live lab of each lesson named ($1 lesson ids):
+ * a row means a lab record is live for the lesson.
+ */
+export const SELECT_LAB_TERMS: ReturnType<typeof sql> = sql`SELECT lesson_id, record->'allowedTerms' AS allowed_terms,
+    jsonb_path_query_array(record, '$.happy[*].id') || jsonb_path_query_array(record, '$.unhappy[*].id') AS case_ids
 FROM course_labs WHERE published AND lesson_id = ANY($1::text[])`
+
+/** The learner's ever-green marks of every case of the labs named ($1 learner, $2 lesson ids): what opens each next case. */
+export const SELECT_LEARNER_CASE_MARKS: ReturnType<typeof sql> = sql`SELECT lesson_id, case_id, ever_green
+FROM course_case_marks WHERE learner_id = $1::uuid AND lesson_id = ANY($2::text[])`
+
+/** The status of the learner's newest run of every case of the labs named ($1 learner, $2 lesson ids). */
+export const SELECT_LEARNER_LATEST_RUNS: ReturnType<typeof sql> = sql`SELECT DISTINCT ON (lesson_id, case_id)
+    lesson_id, case_id, status
+FROM course_case_runs WHERE learner_id = $1::uuid AND lesson_id = ANY($2::text[])
+ORDER BY lesson_id, case_id, ran_at DESC, created_at DESC`
 
 /** The live version of the files of one lab, without the record ($1 lesson): the record is large and read by slice. */
 export const SELECT_PUBLISHED_LAB_FILES: ReturnType<typeof sql> = sql`SELECT version, content_hash

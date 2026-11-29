@@ -96,6 +96,16 @@ const world = async (held: Held = {}) => {
 }
 
 describe("CourseLabContractAdapter as the relay's lab contract port", () => {
+    it("answers a free lesson by the course's one rule, CourseLabService.free", async () => {
+        const { port } = await world()
+        const labs = (port as unknown as { labs: CourseLabService }).labs
+        const free = jest.spyOn(labs, "free").mockResolvedValue(true)
+
+        await expect(port.freeLessonOf("saga-compensation")).resolves.toBe(true)
+
+        expect(free).toHaveBeenCalledWith("saga-compensation")
+    })
+
     it("is what the relay token resolves to", async () => {
         const { port, adapter } = await world()
 

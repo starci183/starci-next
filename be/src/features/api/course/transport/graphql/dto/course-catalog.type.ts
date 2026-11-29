@@ -2,6 +2,22 @@ import { Field, Int, ObjectType } from "@nestjs/graphql"
 import { CourseBilingualType } from "./course-lesson.type"
 
 @ObjectType()
+/** The signed-in learner's progress on the lab of one lesson, from the stored runs and marks only. */
+export class CourseLessonProgressType {
+    /** NOT_STARTED (no stored run of a case of the lab), IN_PROGRESS, or DONE (every case green on its newest run, in an open case). */
+    @Field(() => String)
+    state!: string
+
+    /** The cases green on their newest run, each in an open case: the lesson's lab card figure. */
+    @Field(() => Int)
+    passed!: number
+
+    /** Every case of the live lab, happy and unhappy. */
+    @Field(() => Int)
+    total!: number
+}
+
+@ObjectType()
 /** One lesson of a course in the catalog. */
 export class CourseCatalogLessonType {
     /** The lesson id, the key of its lab record. */
@@ -23,6 +39,10 @@ export class CourseCatalogLessonType {
     /** Whether a lab record of the lesson is live. */
     @Field(() => Boolean)
     available!: boolean
+
+    /** The signed-in learner's progress on its lab; null when the lesson has no live lab. */
+    @Field(() => CourseLessonProgressType, { nullable: true })
+    progress!: CourseLessonProgressType | null
 }
 
 @ObjectType()
