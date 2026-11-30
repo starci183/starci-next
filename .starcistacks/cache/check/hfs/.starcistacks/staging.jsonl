@@ -11,6 +11,9 @@
 {"data":{},"findings":[],"hash":"876c1ac7d5aeab38a8c06c1727ac218b92181baa40836fd14ce726f0c96fb623","path":".starcistacks/staging/secrets/alerts.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d1528570f2e381f6c558fce151cdb708482a5ebe6bf58451391e39f4866891b8","path":".starcistacks/staging/secrets/auth.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"9c327e82ee1aab00b17362c945faf31a0700f499ee9cc0678649cc77d2d73f11","path":".starcistacks/staging/secrets/db.enc.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"511ae4a1be79499c6c91d361adf6736c940fe4dddd65b9e7110a1c9867008be2","path":".starcistacks/staging/secrets/github.enc.yaml","step":"file-rules"}
+{"findings":[{"column":0,"line":0,"message":".starcistacks/staging/secrets/github.enc.yaml seals GITHUB_CLIENT_SECRET, which no EnvSource reader and no declared consumer uses; unseal it or declare who consumes it","path":".starcistacks/staging/secrets/github.enc.yaml","rule":"ENV_SEALED_UNREAD"}],"hash":"8b02b96e34c1fc9ae4a51f038c4a5c5b239ed5388a158cdf91b9a8b3050e5f05","path":".starcistacks/staging/secrets/github.enc.yaml","step":"hfs"}
+{"data":{},"findings":[],"hash":"3875681883bb9a5bf88454ccf00cc2047a50e716692bb22560f452657521fd9c","path":".starcistacks/staging/secrets/google.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ba3d80907e2eae530f02f361c4056074df120dd3315ce8458833980bdd1a8f8f","path":".starcistacks/staging/secrets/mail.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d46c8b45889e4c8f22b32512b459284515f65faeaa71429cd2dd213934052a5c","path":".starcistacks/staging/secrets/relay.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ca319a17cd6a41ec9e44dfa09f2083db42ea59665dbf80d53ecde766e5336c91","path":".starcistacks/staging/secrets/storage.enc.yaml","step":"file-rules"}
