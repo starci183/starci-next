@@ -42,6 +42,9 @@ export const graphqlUrl = (): string => `${apiUrl()}/graphql`
 /** Whether the back end has Google sign-in configured (`NEXT_PUBLIC_AUTH_GOOGLE=true`, set with the back end GOOGLE_CLIENT_ID): the sign-in card draws its Google button only then, so no environment shows a dead button. */
 export const googleSignInEnabled = (): boolean => process.env.NEXT_PUBLIC_AUTH_GOOGLE === "true"
 
+/** Whether the back end has GitHub sign-in configured (`NEXT_PUBLIC_AUTH_GITHUB=true`, set with the back end GITHUB_CLIENT_ID): the sign-in card draws its GitHub button only then, so no environment shows a dead button. */
+export const githubSignInEnabled = (): boolean => process.env.NEXT_PUBLIC_AUTH_GITHUB === "true"
+
 /**
  * Whether the lesson pages carry the Audit tab (`NEXT_PUBLIC_LESSON_AUDIT=true`, owner 2026-11-28): set by the dev stack alone; the
  * staging and production images build it "false", so there the tab and its `?page=audit` address do not exist.

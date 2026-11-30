@@ -14,6 +14,7 @@ import {
     type AuthMode,
     type AuthNotice,
     type AuthState,
+    type SocialProvider,
 } from "./auth.shared"
 
 /** What the panel starts from: its mode, the notice the route brought and where a finished sign-in goes. */
@@ -22,7 +23,7 @@ type AuthPanelInput = {
     readonly notice: AuthNotice | undefined
     /** The validated path to return to, already locale-aware, or the home path. */
     readonly destination: string
-    /** The validated `returnTo` the route carried, sent to the Google door, or undefined. */
+    /** The validated `returnTo` the route carried, sent to the Google and GitHub doors, or undefined. */
     readonly returnTo: string | undefined
     /** What a finished sign-in does: the page refreshes the session and the guard leaves once; the modal refreshes and closes. */
     readonly onSignedIn: () => void
@@ -37,12 +38,13 @@ type AuthPanelHook = {
     readonly chooseAnotherEmail: () => void
     readonly switchMode: (mode: AuthMode) => void
     readonly startGoogle: () => void
+    readonly startGitHub: () => void
 }
 
 /**
  * The state machine of the sign-in screen over the auth doors of the back end: password sign-in keeps the session in place,
- * sign-up and password reset send an emailed link (the `sent` step), the link opens the confirm or reset page, and Google
- * sign-in leaves for the provider. Every refusal is read from the stable wire code of the answer, never the status.
+ * sign-up and password reset send an emailed link (the `sent` step), the link opens the confirm or reset page, and Google or
+ * GitHub sign-in leaves for the provider. Every refusal is read from the stable wire code of the answer, never the status.
  */
 export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
     const language = useLocale() === "vi" ? "vi" : "en"
@@ -96,11 +98,14 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
                 ),
             )
     }
-    const startGoogle = (): void => {
-        patch({ isSocialPending: true, problem: undefined, notice: undefined })
+    // The browser leaves for the provider's door with the same `returnTo`; the door's callback lands back on the web origin.
+    const startProvider = (provider: SocialProvider): void => {
+        patch({ socialPending: provider, problem: undefined, notice: undefined })
         const next = input.returnTo === undefined ? "" : `?returnTo=${encodeURIComponent(input.returnTo)}`
-        window.location.assign(`${apiUrl()}/auth/google${next}`)
+        window.location.assign(`${apiUrl()}/auth/${provider}${next}`)
     }
+    const startGoogle = (): void => startProvider("google")
+    const startGitHub = (): void => startProvider("github")
     return {
         state,
         pending: door.pending || login.pending,
@@ -109,5 +114,6 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
         chooseAnotherEmail: () => patch({ step: "details", sentTo: undefined, problem: undefined, notice: undefined }),
         switchMode: (mode) => setState(startState(mode, undefined)),
         startGoogle,
+        startGitHub,
     }
 }

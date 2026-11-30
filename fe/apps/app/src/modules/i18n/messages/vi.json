@@ -130,6 +130,8 @@
       "social": {
         "google": "Tiếp tục với Google",
         "googleName": "Google",
+        "github": "Tiếp tục với GitHub",
+        "githubName": "GitHub",
         "or": "hoặc",
         "redirecting": "Đang chuyển sang {provider}…"
       },
