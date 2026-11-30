@@ -1,5 +1,6 @@
 import { Alert, Button, Cluster, Stack, SurfaceCard, Text, TextAction } from "@starci/grammar/common"
 import type { ReactNode } from "react"
+import type { SocialProvider } from "@/hooks/auth"
 import type { AuthNoticeView } from "@/modules/types"
 import {
     AuthCardHeading,
@@ -26,9 +27,12 @@ export interface AuthPanelBaseProps {
         /** True when the social buttons and their divider are drawn (the sign-in and sign-up details). */
         readonly hasSocial: boolean
         readonly social: {
-            readonly googleLabel: string
+            /** The providers the deployment offers, in drawing order (Google, then GitHub), each with its "Continue with …" label. */
+            readonly providers: ReadonlyArray<{ readonly id: SocialProvider; readonly label: string }>
             readonly dividerLabel: string
-            readonly isPending: boolean
+            /** The provider the browser is leaving for, or undefined. */
+            readonly pendingId: SocialProvider | undefined
+            /** The pending button's label, naming that provider. */
             readonly pendingLabel: string
         }
         readonly details: AuthDetailsLabels
@@ -57,7 +61,7 @@ export interface AuthPanelBaseProps {
         readonly anotherEmail: () => void
         readonly forgot: () => void
         readonly terms: (isAccepted: boolean) => void
-        readonly social: () => void
+        readonly social: (provider: SocialProvider) => void
         readonly prompt: () => void
     }
 }
@@ -122,7 +126,11 @@ const Content = (props: AuthPanelBaseProps) => (
             />
         )}
         {props.props.hasSocial ? (
-            <AuthSocialButtons {...props.props.social} isDisabled={props.props.isPending} onChoose={props.on.social} />
+            <AuthSocialButtons
+                {...props.props.social}
+                isDisabled={props.props.isPending}
+                onChoose={(id) => props.on.social(id === "github" ? "github" : "google")}
+            />
         ) : null}
         <Body {...props} />
         {props.shape === "sent" ? null : (

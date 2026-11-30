@@ -17,7 +17,7 @@
     "@reduxjs/toolkit": "2.11.2",
     "@starci-next/i18n": "*",
     "@starci-next/ui": "*",
-    "@starci/auth": "0.7.3",
+    "@starci/auth": "0.8.0",
     "@starci/grammar": "0.64.15",
     "@starci/heroicons": "0.5.0",
     "@starci/next-data": "0.2.1",

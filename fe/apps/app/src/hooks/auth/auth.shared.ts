@@ -6,6 +6,9 @@ export type AuthMode = "signIn" | "signUp" | "forgot"
 /** The step of the mode: the details form, or the note that the emailed link was sent. */
 export type AuthStep = "details" | "sent"
 
+/** The social providers the sign-in card can leave for; each is a door of the back end at `/auth/<provider>`. */
+export type SocialProvider = "google" | "github"
+
 /** One-off notices above the form. */
 export type AuthNotice = "signedOut" | "passwordReset" | "linkResent" | "notConfirmed" | "socialFailed" | "unavailable"
 
@@ -26,8 +29,8 @@ export interface AuthState {
     readonly sentTo: string | undefined
     readonly notice: AuthNotice | undefined
     readonly problem: AuthProblem | undefined
-    /** True while the browser leaves for the social provider. */
-    readonly isSocialPending: boolean
+    /** The social provider the browser is leaving for, or undefined while it stays. */
+    readonly socialPending: SocialProvider | undefined
 }
 
 /** The shortest password the sign-up and reset doors accept (the edition's shared bound). */
@@ -42,7 +45,7 @@ export const startState = (mode: AuthMode, notice: AuthNotice | undefined): Auth
     sentTo: undefined,
     notice,
     problem: undefined,
-    isSocialPending: false,
+    socialPending: undefined,
 })
 
 /** The change of state a refused answer causes, read from its stable wire code: a known refusal marks the form, anything else is "unavailable". */

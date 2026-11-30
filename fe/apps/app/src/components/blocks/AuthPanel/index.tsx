@@ -10,9 +10,10 @@ import {
     useSignedInGuard,
     type AuthMode,
     type AuthState,
+    type SocialProvider,
 } from "@/hooks/auth"
 import { fieldErrorsOf, noticeOf, type Translator } from "@/hooks/authNotices"
-import { googleSignInEnabled } from "@/modules/config"
+import { githubSignInEnabled, googleSignInEnabled } from "@/modules/config"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { AuthPanelBase, type AuthPanelBaseProps, type AuthPanelShape } from "./component"
 
@@ -88,6 +89,22 @@ const detailsLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["p
     }
 }
 
+/** The social providers this build offers, in drawing order: Google, then GitHub, each only when its back end door is configured. */
+const socialProvidersOf = (): ReadonlyArray<SocialProvider> => [
+    ...(googleSignInEnabled() ? (["google"] as const) : []),
+    ...(githubSignInEnabled() ? (["github"] as const) : []),
+]
+
+/** The words of the social buttons: each provider's label, and the pending label naming the provider the browser is leaving for. */
+const socialLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["props"]["social"] => ({
+    providers: socialProvidersOf().map((id) => ({ id, label: t(`social.${id}`) })),
+    dividerLabel: t("social.or"),
+    pendingId: state.socialPending,
+    pendingLabel: t("social.redirecting", {
+        provider: t(state.socialPending === "github" ? "social.githubName" : "social.googleName"),
+    }),
+})
+
 /** Seconds before the emailed link can be sent again; the screen shows the wait, the back end keeps its own limit. */
 const RESEND_WAIT_SECONDS = 60
 
@@ -135,13 +152,8 @@ export const AuthPanel = (props: AuthPanelProps) => {
                 isEmbedded: props.presentation === "modal",
                 ...fieldErrorsOf(state, t),
                 notice: noticeOf(state, t),
-                hasSocial: googleSignInEnabled() && state.step === "details" && state.mode !== "forgot",
-                social: {
-                    googleLabel: t("social.google"),
-                    dividerLabel: t("social.or"),
-                    isPending: state.isSocialPending,
-                    pendingLabel: t("social.redirecting", { provider: t("social.googleName") }),
-                },
+                hasSocial: socialProvidersOf().length > 0 && state.step === "details" && state.mode !== "forgot",
+                social: socialLabelsOf(state, t),
                 details: detailsLabelsOf(state, t),
                 sent: {
                     resend: t("sent.resend"),
@@ -163,7 +175,7 @@ export const AuthPanel = (props: AuthPanelProps) => {
                 anotherEmail: panel.chooseAnotherEmail,
                 forgot: () => panel.switchMode("forgot"),
                 terms: setIsTermsAccepted,
-                social: panel.startGoogle,
+                social: (provider) => (provider === "github" ? panel.startGitHub() : panel.startGoogle()),
                 prompt: () =>
                     panel.switchMode(state.mode === "signIn" && state.step === "details" ? "signUp" : "signIn"),
             }}

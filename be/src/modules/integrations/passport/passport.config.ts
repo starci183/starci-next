@@ -1,3 +1,4 @@
+import { github } from "@starci/auth/server"
 import type { EnvSource } from "@modules/platform/config"
 import type { PassportOptions } from "./passport.options"
 
@@ -19,6 +20,21 @@ const readGoogle = (env: EnvSource): PassportOptions["google"] =>
           }
         : null
 
+/**
+ * The sign-in providers beyond email, password and Google: GitHub when the deployment declares its OAuth app (served by @starci/auth at
+ * `/auth/github` and `/auth/github/callback`), none otherwise (the GitHub door is then unavailable and the web app hides its button).
+ */
+const readProviders = (env: EnvSource): PassportOptions["providers"] =>
+    env.has("GITHUB_CLIENT_ID")
+        ? [
+              github({
+                  clientId: env.string("GITHUB_CLIENT_ID"),
+                  clientSecret: env.secret("GITHUB_CLIENT_SECRET"),
+                  callbackUrl: env.url("GITHUB_CALLBACK_URL"),
+              }),
+          ]
+        : []
+
 /** The key set: the signing key, and the previous public key while its access tokens are still valid (a rotation). */
 const readKeys = (env: EnvSource): PassportOptions["keys"] => {
     const previous = env.optional("AUTH_JWT_PREVIOUS_PUBLIC_KEY")
@@ -38,6 +54,7 @@ export const parsePassportConfig = (env: EnvSource): PassportOptions => ({
     bcryptCost: env.int("AUTH_BCRYPT_COST", BCRYPT_COST),
     returnOrigin: new URL(env.url("AUTH_WEB_ORIGIN")).origin,
     google: readGoogle(env),
+    providers: readProviders(env),
     cookie: {
         name: env.optionalCookieName("AUTH_COOKIE_NAME") ?? REFRESH_COOKIE_NAME,
         domain: env.optionalDomain("AUTH_COOKIE_DOMAIN"),
