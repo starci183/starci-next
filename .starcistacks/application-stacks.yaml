@@ -230,6 +230,8 @@ environments:
         - {member: auth, key: AUTH_JWT_PRIVATE_KEY, kind: ed25519-pem}
         # Google sign-in: the owner's OAuth client "StarCi Next Web" (Google Cloud project starci-next, 2026-11-30), one client for dev, staging and production; its secret is sealed per environment.
         - {member: google, key: GOOGLE_CLIENT_SECRET, kind: hex}
+        # GitHub sign-in: the owner's OAuth App "StarCi Next Dev" (2026-11-30); one OAuth App per environment, since GitHub takes one callback per app.
+        - {member: github, key: GITHUB_CLIENT_SECRET, kind: hex}
         - {member: storage, key: STORAGE_ACCESS_KEY_ID, kind: hex, bytes: 12}
         - {member: storage, key: STORAGE_SECRET_ACCESS_KEY, kind: hex}
       setup:
@@ -244,7 +246,7 @@ environments:
           argv: [node, dist/apps/core/src/main.js]
           cwd: be
           port: core
-          files: [AUTH_JWT_PRIVATE_KEY, GOOGLE_CLIENT_SECRET, PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY, OPENROUTER_API_KEY, AI_API_KEY, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
+          files: [AUTH_JWT_PRIVATE_KEY, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY, OPENROUTER_API_KEY, AI_API_KEY, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
           env:
             NODE_ENV: development
             PORT: "${port.core}"
@@ -263,6 +265,8 @@ environments:
             AUTH_JWT_KEY_ID: dev-1
             GOOGLE_CLIENT_ID: 512819497617-o3sk1rphqs3rs3qlkdbfo8jnr0gk34uj.apps.googleusercontent.com
             GOOGLE_CALLBACK_URL: "https://starci-next-api-dev.starci.org/auth/google/callback"
+            GITHUB_CLIENT_ID: Ov23liIxFJxA16mDHckA
+            GITHUB_CALLBACK_URL: "https://starci-next-api-dev.starci.org/auth/github/callback"
             # Profile avatars and learner uploads: the internal endpoint is for the core's own reads and writes, the public origin is what links and presigned requests are built on.
             STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
             STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
@@ -309,6 +313,7 @@ environments:
             # The core api the browser calls directly (GraphQL and the auth doors); the app opened on localhost keeps the local core, so its refresh cookie stays same-site.
             NEXT_PUBLIC_API_URL: "https://starci-next-api-dev.starci.org"
             NEXT_PUBLIC_AUTH_GOOGLE: "true"
+            NEXT_PUBLIC_AUTH_GITHUB: "true"
             NEXT_PUBLIC_LOCAL_API_URL: "http://localhost:${port.core}"
             NEXT_PUBLIC_STATICS_URL: "https://starci-next-minio-dev.starci.org/starci-next-dev/statics"
             # Dev only: the lesson pages carry the Audit tab (the record's read-through audit); the staging and production images build it "false".
@@ -425,6 +430,7 @@ environments:
       - {name: db, keys: [POSTGRES_PASSWORD, DB_OWNER_PASSWORD, DB_APP_PASSWORD, PRIMARY_DB_URL], runtimeName: next-staging-custody-db-v1, version: 1, where: secrets/db, recipientPolicy: "the staging rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: auth, keys: [AUTH_JWT_PRIVATE_KEY], runtimeName: next-staging-custody-auth-v1, version: 1, where: secrets/auth, recipientPolicy: "the staging rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: google, keys: [GOOGLE_CLIENT_SECRET], runtimeName: next-staging-custody-google-v1, version: 1, where: secrets/google, recipientPolicy: "the staging rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
+      - {name: github, keys: [GITHUB_CLIENT_SECRET], runtimeName: next-staging-custody-github-v1, version: 1, where: secrets/github, recipientPolicy: "the staging rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: relay, keys: [RELAY_MANIFEST_SIGNING_KEY], runtimeName: next-staging-custody-relay-v1, version: 1, where: secrets/relay, recipientPolicy: "the staging rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: storage, keys: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY], runtimeName: next-staging-custody-storage-v1, version: 1, where: secrets/storage, recipientPolicy: "the staging rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: mail, keys: [MAIL_PASSWORD], runtimeName: next-staging-custody-mail-v1, version: 1, where: secrets/mail, recipientPolicy: "the staging rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
@@ -465,7 +471,7 @@ environments:
         app:
           app: app
           buildArgs:
-            values: {NEXT_PUBLIC_API_URL: "https://api.next.staging.starci.org", NEXT_PUBLIC_AUTH_GOOGLE: "true", NEXT_PUBLIC_LESSON_AUDIT: "false", NEXT_PUBLIC_LOCAL_API_URL: "http://localhost:3201", NEXT_PUBLIC_SITE_URL: "https://next.staging.starci.org", NEXT_PUBLIC_STATICS_URL: "https://minio.next.staging.starci.org/starci-next-staging/statics"}
+            values: {NEXT_PUBLIC_API_URL: "https://api.next.staging.starci.org", NEXT_PUBLIC_AUTH_GOOGLE: "true", NEXT_PUBLIC_AUTH_GITHUB: "true", NEXT_PUBLIC_LESSON_AUDIT: "false", NEXT_PUBLIC_LOCAL_API_URL: "http://localhost:3201", NEXT_PUBLIC_SITE_URL: "https://next.staging.starci.org", NEXT_PUBLIC_STATICS_URL: "https://minio.next.staging.starci.org/starci-next-staging/statics"}
       # Staging restarts on a fresh, empty database (owner 2026-11-22, "Làm mới staging"): the db service mounts the NEW volume next-staging-db-data-v4 and the
       # deploy takes the first start. The PostgreSQL 16 volume next-staging-postgres-data (the previous release) and its PostgreSQL 17 copy next-staging-db-data
       # are never mounted and stay as rollback material; no dbUpgrade is declared for staging. v4: the v0.0.4 and v0.0.5 attempts left v2 and v3 migrated (v3 into the wrong database), so the first start takes a new empty volume (v2, v3 kept, unused).
@@ -493,6 +499,7 @@ environments:
               - {member: db, keys: [PRIMARY_DB_URL], required: true}
               - {member: auth, keys: [AUTH_JWT_PRIVATE_KEY], required: true}
               - {member: google, keys: [GOOGLE_CLIENT_SECRET], required: true}
+              - {member: github, keys: [GITHUB_CLIENT_SECRET], required: true}
               - {member: relay, keys: [RELAY_MANIFEST_SIGNING_KEY], required: true}
               - {member: storage, keys: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY], required: true}
               - {member: mail, keys: [MAIL_PASSWORD], required: true}
@@ -527,6 +534,9 @@ environments:
             # Google sign-in: the owner's OAuth client (one for every environment); the secret is the granted member google.
             GOOGLE_CLIENT_ID: 512819497617-o3sk1rphqs3rs3qlkdbfo8jnr0gk34uj.apps.googleusercontent.com
             GOOGLE_CALLBACK_URL: "https://api.next.staging.starci.org/auth/google/callback"
+            # GitHub sign-in: the owner's OAuth App of this environment; the secret is the granted member github.
+            GITHUB_CLIENT_ID: Ov23limIIlL3EDO8bYsd
+            GITHUB_CALLBACK_URL: "https://api.next.staging.starci.org/auth/github/callback"
             # SMTP: the owner's Gmail account with an app password (member mail, MAIL_PASSWORD); Gmail sends only as the account itself.
             MAIL_HOST: smtp.gmail.com
             MAIL_PORT: "587"
@@ -640,6 +650,7 @@ environments:
       - {name: db, keys: [POSTGRES_PASSWORD, DB_OWNER_PASSWORD, DB_APP_PASSWORD, PRIMARY_DB_URL], runtimeName: next-production-custody-db-v1, version: 1, where: secrets/db, recipientPolicy: "the production rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: auth, keys: [AUTH_JWT_PRIVATE_KEY], runtimeName: next-production-custody-auth-v1, version: 1, where: secrets/auth, recipientPolicy: "the production rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: google, keys: [GOOGLE_CLIENT_SECRET], runtimeName: next-production-custody-google-v1, version: 1, where: secrets/google, recipientPolicy: "the production rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
+      - {name: github, keys: [GITHUB_CLIENT_SECRET], runtimeName: next-production-custody-github-v1, version: 1, where: secrets/github, recipientPolicy: "the production rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: relay, keys: [RELAY_MANIFEST_SIGNING_KEY], runtimeName: next-production-custody-relay-v1, version: 1, where: secrets/relay, recipientPolicy: "the production rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: storage, keys: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY], runtimeName: next-production-custody-storage-v1, version: 1, where: secrets/storage, recipientPolicy: "the production rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
       - {name: mail, keys: [MAIL_PASSWORD], runtimeName: next-production-custody-mail-v1, version: 1, where: secrets/mail, recipientPolicy: "the production rule of .sops.yaml: the owner key and the sv-hk-1 server key", keyCustody: "owner: SOPS_AGE_KEY in the harness secret.env; server: /root/.config/sops/age/keys.txt on sv-hk-1; never printed"}
@@ -680,7 +691,7 @@ environments:
         app:
           app: app
           buildArgs:
-            values: {NEXT_PUBLIC_API_URL: "https://api.next.starci.org", NEXT_PUBLIC_AUTH_GOOGLE: "true", NEXT_PUBLIC_LESSON_AUDIT: "false", NEXT_PUBLIC_LOCAL_API_URL: "http://localhost:3201", NEXT_PUBLIC_SITE_URL: "https://next.starci.org", NEXT_PUBLIC_STATICS_URL: "https://minio.next.starci.org/starci-next-production/statics"}
+            values: {NEXT_PUBLIC_API_URL: "https://api.next.starci.org", NEXT_PUBLIC_AUTH_GOOGLE: "true", NEXT_PUBLIC_AUTH_GITHUB: "true", NEXT_PUBLIC_LESSON_AUDIT: "false", NEXT_PUBLIC_LOCAL_API_URL: "http://localhost:3201", NEXT_PUBLIC_SITE_URL: "https://next.starci.org", NEXT_PUBLIC_STATICS_URL: "https://minio.next.starci.org/starci-next-production/statics"}
       # Production restarts on a fresh, empty database (owner 2026-11-22, "Làm mới như staging"; it held no user, only legacy history rows): the postgres
       # service mounts the NEW volume next-production-db-data-v2 and the deploy takes the first start. The PostgreSQL 16 volume next-production-postgres-data
       # (the previous release) is never mounted and stays as the rollback; the encrypted dumps of 2026-11-22 are kept off the host. No dbUpgrade is declared.
@@ -708,6 +719,7 @@ environments:
               - {member: db, keys: [PRIMARY_DB_URL], required: true}
               - {member: auth, keys: [AUTH_JWT_PRIVATE_KEY], required: true}
               - {member: google, keys: [GOOGLE_CLIENT_SECRET], required: true}
+              - {member: github, keys: [GITHUB_CLIENT_SECRET], required: true}
               - {member: relay, keys: [RELAY_MANIFEST_SIGNING_KEY], required: true}
               - {member: storage, keys: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY], required: true}
               - {member: mail, keys: [MAIL_PASSWORD], required: true}
@@ -742,6 +754,9 @@ environments:
             # Google sign-in: the owner's OAuth client (one for every environment); the secret is the granted member google.
             GOOGLE_CLIENT_ID: 512819497617-o3sk1rphqs3rs3qlkdbfo8jnr0gk34uj.apps.googleusercontent.com
             GOOGLE_CALLBACK_URL: "https://api.next.starci.org/auth/google/callback"
+            # GitHub sign-in: the owner's OAuth App of this environment; the secret is the granted member github.
+            GITHUB_CLIENT_ID: Ov23liOOqHqSUJGRYe0u
+            GITHUB_CALLBACK_URL: "https://api.next.starci.org/auth/github/callback"
             # SMTP: the owner's Gmail account with an app password (member mail, MAIL_PASSWORD); Gmail sends only as the account itself.
             MAIL_HOST: smtp.gmail.com
             MAIL_PORT: "587"
