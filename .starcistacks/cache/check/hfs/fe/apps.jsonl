@@ -1,6 +1,6 @@
-{"data":{},"findings":[],"hash":"17d3dc50551e91e6125f62627447cbf967bd14168d9ee74fa702b419e8746795","path":"fe/apps/app/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f4fb9dc99b6fa2d99c22b17ff8d7fe084d99b20923cfd2ebae5b5aa029a036c2","path":"fe/apps/app/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"80e4e83eade0a57a6dfaf09f2de65bd31b1bd06181140cfc893999c21342d327","path":"fe/apps/app/next.config.ts","step":"file-rules"}
-{"data":{},"findings":[],"hash":"1e7514aecc5012548b76b4cba66308c79b467030294b112dfec2038bcc06bdf8","path":"fe/apps/app/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f9fe75b2535520297ae3d1d3fa737eda1a3d24d74ca60287cffebe992b0315ad","path":"fe/apps/app/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"beac52d49d3a1d812175905420d7eca7d713b87f38f6fd06eed3c4911bec8eb2","path":"fe/apps/app/postcss.config.mjs","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7b1733052a8afab0ea25421c7a9f7a76b94013da582874da6fece61693555305","path":"fe/apps/app/public/brand/logo.png","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6ad238b044078fa298083f80c94fdf4a0d69cd520b239f1b2a7fd8d768632e14","path":"fe/apps/app/src/app/[locale]/(pages)/(app)/connect/page.tsx","step":"file-rules"}
@@ -69,8 +69,8 @@
 {"data":{},"findings":[],"hash":"0b291dbf3bd8bb3e5b7e7d8b3a7a9a91dead811107e20f13b4dc62e04e612b75","path":"fe/apps/app/src/components/blocks/AppHeader/index.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"50929c2e8812773f6283b9627f9f192834d235b6c82285de7896cb05b4220593","path":"fe/apps/app/src/components/blocks/AppSidebar/component.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"da0b2812bee9f30855c1503e03e235e2f5ff5940081f21636dc488b453e1207d","path":"fe/apps/app/src/components/blocks/AppSidebar/index.tsx","step":"file-rules"}
-{"data":{},"findings":[],"hash":"4aa5a0f38b7ea5962c652f23bc6d1afd24f485e9d2de1a590de943b3a29207a6","path":"fe/apps/app/src/components/blocks/AuthPanel/component.tsx","step":"file-rules"}
-{"data":{},"findings":[],"hash":"c66e66e4b924925db2f07121c109cc23025dac00df0cc2248c55fd6444cc2041","path":"fe/apps/app/src/components/blocks/AuthPanel/index.tsx","step":"file-rules"}
+{"data":{},"findings":[],"hash":"df156901c6a7a24514f5c525f19b6d79ce052fb3c5a471f00258ac7c9ab9da4a","path":"fe/apps/app/src/components/blocks/AuthPanel/component.tsx","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f00ed96ce9599aa58b71c9d8d1d49bd50093c3f03d5a786bc400922e4ee03a83","path":"fe/apps/app/src/components/blocks/AuthPanel/index.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1c9ec969116bc4d48927c6e66f5c96b7228eb1efaf41482208c7f2aed3dbb26d","path":"fe/apps/app/src/components/blocks/CheckoutResult/classNames.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4f324cb01fda37c341ac691cf50ff1055252acd3bd57cfa821a0b45c8ac4a752","path":"fe/apps/app/src/components/blocks/CheckoutResult/component.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d12b570e0e8cf922186acfafcb7721b485a9731d669adeeefd07386ac21e20c7","path":"fe/apps/app/src/components/blocks/CheckoutResult/index.tsx","step":"file-rules"}
@@ -216,9 +216,9 @@
 {"data":{},"findings":[],"hash":"22c3db50f19eea8afc134139727144284f9077782cf39b5d646833946ca7a2bc","path":"fe/apps/app/src/features/pages/SignInResetPage/component.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"08fdf91bce1a22d4a40f8b3b261cc1c09b9b2f01175c24fbd8afa661c6270770","path":"fe/apps/app/src/features/pages/SignInResetPage/index.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"3eafdb56d304f299a320befba1b5ead69309a2b9dfee00d8c2849e90f91a652c","path":"fe/apps/app/src/features/pages/VerifyPage/index.tsx","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f60f026fd2782255808174f4d6c54db14fb528049ba1774e8458d08f5848198c","path":"fe/apps/app/src/hooks/auth/auth.shared.ts","step":"file-rules"}
-{"data":{},"findings":[],"hash":"cef7ae6dc8a3fb687f0f254bd92db498870c71534cdfc71457268f485bb9b35b","path":"fe/apps/app/src/hooks/auth/index.ts","step":"file-rules"}
-{"data":{},"findings":[],"hash":"5634a15d84a4116af2fe08cd44ea996e765c91c949566a25e0b4c57ecdcd5cba","path":"fe/apps/app/src/hooks/auth/useAuthPanel.ts","step":"file-rules"}
+{"data":{},"findings":[],"hash":"df847125a84040f1e75c920bba4fed111b9bf252a12b7ad78eb4bd4afef7c9bf","path":"fe/apps/app/src/hooks/auth/auth.shared.ts","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f0ceb040d51f9f8d3881ffdefa6b8dc952c46ebd0cf35294245e05af066ec34d","path":"fe/apps/app/src/hooks/auth/index.ts","step":"file-rules"}
+{"data":{},"findings":[],"hash":"db51e7e82967c5a841f31be3beec0dd8141888ea35a01db5b74a7a7456fc991e","path":"fe/apps/app/src/hooks/auth/useAuthPanel.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"26127a4b7e3f062231909bbe3236474605b483630648d0b09c9c8144aa1105ab","path":"fe/apps/app/src/hooks/auth/useConfirmEmail.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"aca01b395db0397681c43a838673345c4f9cac3ff557a6bccc8aa078f76f994b","path":"fe/apps/app/src/hooks/auth/useResetPassword.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7480739cc10d7442787f1070ab634f46cdf6a7eb4728c60b3ea4ed37016c3eb2","path":"fe/apps/app/src/hooks/auth/useSession.ts","step":"file-rules"}
@@ -630,7 +630,7 @@
 {"data":{},"findings":[],"hash":"ecc2bc37cc6df191e5f458a204c9a44d668b1ff3597422c583576026064324de","path":"fe/apps/app/src/modules/brand/fonts/be-vietnam-pro-600.ttf","step":"file-rules"}
 {"data":{},"findings":[],"hash":"507ecda30ac57dba67e958ffbead9a7a9bc46bdd21e17fda0a8f12ebaf556c1d","path":"fe/apps/app/src/modules/brand/index.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"3ca36ffc96a57f72853e42709771733376625fbb92c973b774902b970423470b","path":"fe/apps/app/src/modules/checkout/index.ts","step":"file-rules"}
-{"data":{},"findings":[],"hash":"96f652ef9819dd899f7d65a71952f3ab05ac04f5475d8995b6ff221db6a08a07","path":"fe/apps/app/src/modules/config/index.ts","step":"file-rules"}
+{"data":{},"findings":[],"hash":"e9328f4875c508fec50da2754ffb6996887bcbf0053b8c8a0c81ced7cd5cf0bb","path":"fe/apps/app/src/modules/config/index.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ea6ee4fb619a560bc0a55ee232281d22a0b5c0afa75c6251e16a455e4ee309eb","path":"fe/apps/app/src/modules/course-lab/index.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c5a0fc9fb99651052a5131ecbf0ce44eab76e94078a9a968edb19f22918a7d01","path":"fe/apps/app/src/modules/course-lab/lab.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"cab9012c5fe08ad76ecbc902e4a46ae76ead8a10e36dfcde6e698903cfe703a0","path":"fe/apps/app/src/modules/course-lab/notice.ts","step":"file-rules"}
@@ -650,8 +650,8 @@
 {"data":{},"findings":[],"hash":"7ea94309036e1497194abd95bfa2674ff3abc6c377c58eb4463d396c91ae5fda","path":"fe/apps/app/src/modules/harness-tool/index.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6d4e2a74a921200ba3b14d757d2345b33046e65631a3b0ed7d401c643840e788","path":"fe/apps/app/src/modules/harness-view/index.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ce67e210f3d725875ea602f70e3b6c65fe1aa7821ecd865f112c80f6a33b2a12","path":"fe/apps/app/src/modules/i18n/index.ts","step":"file-rules"}
-{"data":{},"findings":[],"hash":"7532a29fb2cc14ce6d90573d1540175d9527262e614fd792b9c8ec229c128307","path":"fe/apps/app/src/modules/i18n/messages/en.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"3ec1a729efaee8cbc296535a558032e15e269e573a409449f3f06597e5716654","path":"fe/apps/app/src/modules/i18n/messages/vi.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b200348edb5daf565fac8991b6e98f282ad49ddcd6653b5b714e0f63536cb22f","path":"fe/apps/app/src/modules/i18n/messages/en.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"4465b40255ad08235c7504b7cb6f6a3ea6299e9a1fde139839094c5c139d0f50","path":"fe/apps/app/src/modules/i18n/messages/vi.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6e587a305094881239120d0c70cd9e2a940d5a7e0ef1bb9df3b92c38af1174ce","path":"fe/apps/app/src/modules/i18n/request.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1295b65a6910ccf2a786ddead663e06a7cda6cc7c0a8e5e3607af817379018f4","path":"fe/apps/app/src/modules/practice-draft/index.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"360f0de7befeb070777110e449cecb39f2d45c5bde7312f2027f6cf0678abc54","path":"fe/apps/app/src/modules/practice-result/index.ts","step":"file-rules"}

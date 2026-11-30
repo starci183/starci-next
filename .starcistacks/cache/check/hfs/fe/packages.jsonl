@@ -25,7 +25,7 @@
 {"data":{},"findings":[],"hash":"ab02be3927a1123943aa72f5063ef353d6b827e8102cf6cf05f8610f4c8c4d3f","path":"fe/packages/starci-next-ui/src/composites/AuthLinkNotice/index.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"a5d7043fc27ed49898046a231e2bf1de7f805e82eb9ccab5434f40a5970f948e","path":"fe/packages/starci-next-ui/src/composites/AuthPasswordLength/index.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0e0f0ae1a4e2df7663c2f288f224368ecf78db77c649d40fc47b98569e836161","path":"fe/packages/starci-next-ui/src/composites/AuthSentSteps/index.tsx","step":"file-rules"}
-{"data":{},"findings":[],"hash":"b6f29886c75b01c3b471f17bd430626256e8c7bb1746ffba6a71eeed17d20527","path":"fe/packages/starci-next-ui/src/composites/AuthSocialButtons/index.tsx","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c1441b44f2fe5cfaa9cff9841cc541c984e428d43e0b67b1d94392218b851174","path":"fe/packages/starci-next-ui/src/composites/AuthSocialButtons/index.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8dabe17a563fb16fef9e85cda85fc6c1f5c569d5654dddd3465ba22b480600ab","path":"fe/packages/starci-next-ui/src/composites/BrandLockup/classNames.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"9b84a0ee3d2d9cd64696d157ba18205d492c33ad5fb1737f060ff100c3ad4884","path":"fe/packages/starci-next-ui/src/composites/BrandLockup/index.tsx","step":"file-rules"}
 {"data":{},"findings":[],"hash":"329781563fa9aba23f98218f712367284a454ca483019b5aa57150d36f590270","path":"fe/packages/starci-next-ui/src/composites/ChoiceBlock/index.tsx","step":"file-rules"}
