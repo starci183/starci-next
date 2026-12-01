@@ -1,14 +1,8 @@
-import { Alert, Button, Cluster, Stack, SurfaceCard, Text, TextAction } from "@starci/grammar/common"
+import { Alert, Button, Cluster, SocialSignIn, Stack, SurfaceCard, Text, TextAction } from "@starci/grammar/common"
 import type { ReactNode } from "react"
 import type { SocialProvider } from "@/hooks/auth"
 import type { AuthNoticeView } from "@/modules/types"
-import {
-    AuthCardHeading,
-    AuthDetailsForm,
-    AuthSentSteps,
-    AuthSocialButtons,
-    type AuthDetailsLabels,
-} from "@starci-next/ui"
+import { AuthCardHeading, AuthDetailsForm, AuthSentSteps, type AuthDetailsLabels } from "@starci-next/ui"
 
 /** The drawings of the card: the three detail forms and the note that the emailed link was sent. */
 export const AUTH_PANEL_SHAPES = ["signIn", "signUp", "forgot", "sent"] as const
@@ -126,7 +120,7 @@ const Content = (props: AuthPanelBaseProps) => (
             />
         )}
         {props.props.hasSocial ? (
-            <AuthSocialButtons
+            <SocialSignIn
                 {...props.props.social}
                 isDisabled={props.props.isPending}
                 onChoose={(id) => props.on.social(id === "github" ? "github" : "google")}
