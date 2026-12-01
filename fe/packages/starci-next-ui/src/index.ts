@@ -52,7 +52,6 @@ export {
 export { AuthCardHeading } from "./composites/AuthCardHeading"
 export { AuthDetailsForm } from "./composites/AuthDetailsForm"
 export type { AuthDetailsLabels } from "./composites/AuthDetailsForm"
-export { AuthSocialButtons } from "./composites/AuthSocialButtons"
 
 export { UpsellRow } from "./composites/UpsellRow"
 export { PracticeEditor } from "./composites/PracticeEditor"

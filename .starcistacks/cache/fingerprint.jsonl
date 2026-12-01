@@ -33,7 +33,7 @@
 {"name":"pkg:@starci/eslint-canon-be","sha256":"f288a7c9a40a2e8e30500b2e5f0247a08a85b3a26e28edc90d611979eccdd8a9"}
 {"name":"pkg:@starci/eslint-canon-fe","sha256":"76057389f4cb7cec723835df29ea86e133dc2f445a8dfe937809e1960b104b8a"}
 {"name":"pkg:@starci/eslint-grammar-core","sha256":"b0b6ee3f10be2d8a184e14e97bf4267af9ef60a36bf46c26163a84c857f78dad"}
-{"name":"pkg:@starci/grammar","sha256":"ea6cb9e360e381d752abf9232f0712bcccc8912be9d4d95ec61b7872f6b6d6fc"}
+{"name":"pkg:@starci/grammar","sha256":"3205536632217833f1b4ee673710b1ba311b250cf123b63cd5aa8eea69691ba8"}
 {"name":"pkg:@starci/heroicons","sha256":"6f874c10210b7e234a3a601b1830edd9da089ec8e0f0315162776ae6414583e7"}
 {"name":"pkg:@starci/hfs","sha256":"9e168b032083ca15cf29e108e06642c70357a2a41b22102847c7ca64d8e32847"}
 {"name":"pkg:@starci/hfs:canon-pins","sha256":"c51b33d75157953f64ee2c7f15099a0e1775fa9fa37ff03fd6bc99169049d3ca"}
