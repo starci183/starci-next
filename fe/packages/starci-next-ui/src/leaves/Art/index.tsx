@@ -144,7 +144,7 @@ const EXPLAINER_IDS = [
 
 /** Explainers redrawn under a new file name, because the old URL is cached by the CDN: concept to file stem. */
 const EXPLAINER_FILES: Readonly<Record<string, string>> = {
-    "atomic-update": "atomic-update-v2",
+    "atomic-update": "atomic-update-v3",
     "race-condition": "race-condition-v2",
     saga: "saga-v2",
 }
