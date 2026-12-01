@@ -245,6 +245,8 @@ environments:
         - name: core
           argv: [node, dist/apps/core/src/main.js]
           cwd: be
+          # Served built: a restart (stack restart, the dev sync) rebuilds be/dist first, so a landed back-end change runs; build:be is the root script.
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/core/src/main.js]}
           port: core
           files: [AUTH_JWT_PRIVATE_KEY, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY, OPENROUTER_API_KEY, AI_API_KEY, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
           env:
