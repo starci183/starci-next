@@ -3,16 +3,18 @@ basePrompt:
   name: explainer
   version: 1
 subject: >-
-  Title: "Race condition". Description: "Hai request cùng đọc rồi cùng ghi một dòng, một con số bị ghi đè".
+  Title: "Kiểm và ghi trong một câu". Description: "Luật nằm trong WHERE của câu UPDATE, chỉ một user mua được unit cuối".
 
-  Actors: on the left two browser windows stacked, labels "c-minh" and "c-an". In the middle a helper at a desk, label "order service". On
-  the right a light-grey database cylinder labelled "Postgres" with one small table row card "stock giay-42: 1".
+  Actors: on the left five small browser windows stacked, label "5 user". In the middle a helper at a desk, label "order service". On the
+  right a light-grey database cylinder labelled "Postgres" holding one small table row card "stock sku-42: 1".
 
-  Steps: 1 (two violet arrows, one from each browser to order service): "POST /checkout". 2 (two violet arrows from order service to the row
-  card): "cả hai đọc stock = 1". 3 (two violet arrows from order service to the row card, the card changing to 0): "cả hai ghi stock = 0". 4
-  (grey arrows from order service back to both browsers, a red cross between them): "cả hai nhận 201".
+  Steps: 1 (five violet arrows merging into one, from the five browsers to order service): "5 request: POST /checkout". 2 (one violet arrow
+  from order service to the row card; above the arrow a white code card, 2 px outline, radius 12, two lines in IBM Plex Sans medium 24 px:
+  "UPDATE stock SET qty = qty - 1" and "WHERE sku = 'sku-42' AND qty >= 1"): "một câu: kiểm và ghi". 3 (green arrow from the row card back
+  to order service, a small green check): "rowCount 1 → 201". 4 (grey dashed arrow from the row card back to order service, a small red
+  cross): "rowCount 0 → 422 OUT_OF_STOCK, 4 user".
 
-  Checklist: "Đọc rồi ghi là hai bước", "Request khác chen vào giữa", "Số ghi xuống là số đã cũ".
+  Checklist: "Luật nằm trong WHERE", "rowCount 0 là bị từ chối", "Tính trên giá trị mới nhất".
 prompt: >-
   An illustrated explainer infographic, like a hand-drawn system diagram poster, that a learner understands at one glance. A calm, flat
   editorial illustration with soft shading and thin clean dark-grey (#2B2B2B) outlines, clear and friendly. Plain off-white (#FAFAFA)
@@ -45,20 +47,22 @@ prompt: >-
   Canvas: 1672x941 pixels, landscape.
 
 
-  Title: "Race condition". Description: "Hai request cùng đọc rồi cùng ghi một dòng, một con số bị ghi đè".
+  Title: "Kiểm và ghi trong một câu". Description: "Luật nằm trong WHERE của câu UPDATE, chỉ một user mua được unit cuối".
 
-  Actors: on the left two browser windows stacked, labels "c-minh" and "c-an". In the middle a helper at a desk, label "order service". On
-  the right a light-grey database cylinder labelled "Postgres" with one small table row card "stock giay-42: 1".
+  Actors: on the left five small browser windows stacked, label "5 user". In the middle a helper at a desk, label "order service". On the
+  right a light-grey database cylinder labelled "Postgres" holding one small table row card "stock sku-42: 1".
 
-  Steps: 1 (two violet arrows, one from each browser to order service): "POST /checkout". 2 (two violet arrows from order service to the row
-  card): "cả hai đọc stock = 1". 3 (two violet arrows from order service to the row card, the card changing to 0): "cả hai ghi stock = 0". 4
-  (grey arrows from order service back to both browsers, a red cross between them): "cả hai nhận 201".
+  Steps: 1 (five violet arrows merging into one, from the five browsers to order service): "5 request: POST /checkout". 2 (one violet arrow
+  from order service to the row card; above the arrow a white code card, 2 px outline, radius 12, two lines in IBM Plex Sans medium 24 px:
+  "UPDATE stock SET qty = qty - 1" and "WHERE sku = 'sku-42' AND qty >= 1"): "một câu: kiểm và ghi". 3 (green arrow from the row card back
+  to order service, a small green check): "rowCount 1 → 201". 4 (grey dashed arrow from the row card back to order service, a small red
+  cross): "rowCount 0 → 422 OUT_OF_STOCK, 4 user".
 
-  Checklist: "Đọc rồi ghi là hai bước", "Request khác chen vào giữa", "Số ghi xuống là số đã cũ".
-output: statics/art/explainers/race-condition.webp
-model: codex image generation (codex-cli 0.164.0), style picture statics/art/v2/lesson-outbox-idempotency.webp attached
+  Checklist: "Luật nằm trong WHERE", "rowCount 0 là bị từ chối", "Tính trên giá trị mới nhất".
+output: statics/art/explainers/atomic-update-v2.webp
+model: codex image generation (codex-cli 0.164.0, gpt-6.1-sol), style picture statics/art/v2/lesson-outbox-idempotency.webp attached
 seed: null
 ratio: 16:9
 aiGenerated: true
 approvedBy: owner
-approvedAt: 2026-11-29
+approvedAt: 2026-12-02

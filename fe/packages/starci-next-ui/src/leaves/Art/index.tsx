@@ -143,7 +143,11 @@ const EXPLAINER_IDS = [
 ] as const
 
 /** Explainers redrawn under a new file name, because the old URL is cached by the CDN: concept to file stem. */
-const EXPLAINER_FILES: Readonly<Record<string, string>> = { saga: "saga-v2" }
+const EXPLAINER_FILES: Readonly<Record<string, string>> = {
+    "atomic-update": "atomic-update-v2",
+    "race-condition": "race-condition-v2",
+    saga: "saga-v2",
+}
 
 /** The explainer of a concept, 1672 by 941, or undefined for a concept that has none yet: its intro page then shows no picture. */
 export const explainerArt = (concept: string): ArtAsset | undefined =>
