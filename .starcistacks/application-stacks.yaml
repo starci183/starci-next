@@ -450,7 +450,7 @@ environments:
         - {kind: redis, service: redis}
         - {kind: minio, service: storage}
       probes: [https://api.next.staging.starci.org/health/live, https://next.staging.starci.org/]
-      alerts: {telegram: {member: alerts}}
+      alerts: {telegram: {member: alerts, owner: "@starci183"}}
     deploy:
       stack: next-staging
       remote:
@@ -670,7 +670,7 @@ environments:
         - {kind: redis, service: redis}
         - {kind: minio, service: storage}
       probes: [https://api.next.starci.org/health/live, https://next.starci.org/]
-      alerts: {telegram: {member: alerts}}
+      alerts: {telegram: {member: alerts, owner: "@starci183"}}
     deploy:
       stack: next-production
       remote:
