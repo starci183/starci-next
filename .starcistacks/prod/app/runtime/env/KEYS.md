@@ -14,7 +14,19 @@ The service and job keys below are namespace-local Kubernetes Secrets. Provision
 - db-bootstrap holds DATABASE_URL (postgres on the same database as db-migrate), CORE_DB_APP_PASSWORD (matches db-app) and CORE_DB_READONLY_PASSWORD. Only the bootstrap and grants hooks receive it.
 - registry-deploy holds .dockerconfigjson
 
-The API uses CORE_DB_URL as app_be, the migration hook as core_migrator. The schema and pool settings are CORE_DB_SCHEMA, CORE_DB_POOL_MAX and CORE_DB_ACQUIRE_TIMEOUT. The database server receives POSTGRES_PASSWORD only. The storage process reads MINIO_ROOT_USER_FILE and MINIO_ROOT_PASSWORD_FILE from its storage mount. Only statics/ is public. Retain the previous Swarm identities solely for rollback until the owner retires them.
+The API uses CORE_DB_URL as app_be, the migration hook as core_migrator. The schema and pool settings are CORE_DB_SCHEMA, CORE_DB_POOL_MAX and CORE_DB_ACQUIRE_TIMEOUT. The only credential mounted on the database server is POSTGRES_PASSWORD. The storage process reads MINIO_ROOT_USER_FILE and MINIO_ROOT_PASSWORD_FILE from its storage mount. Only statics/ is public. Retain the previous Swarm identities solely for rollback until the owner retires them.
+
+## Public chart settings
+
+| Key | Consumer |
+| --- | --- |
+| `HOSTNAME` | Network bind address of the Next.js app |
+| `POSTGRES_USER` | PostgreSQL initialization role |
+| `POSTGRES_DB` | Database created when PostgreSQL first initializes its volume |
+| `PGDATA` | PostgreSQL data directory inside the persistent volume |
+| `STATICS_BUCKET` | MinIO bucket for this environment's assets |
+| `STATICS_PREFIX` | Path the storage entrypoint mirrors into that bucket |
+| `STATICS_PUBLIC` | Anonymous access policy for that prefix |
 
 ## Database settings
 
