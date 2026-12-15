@@ -1,4 +1,4 @@
-{"data":{},"findings":[],"hash":"55c45c350b31575db969dc13493caf59f6d212d1a2b404156a38e91d7cf36f27","path":"be/apps/cli/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"3493a93b7e2d8df649fc2bbd5646fc22b8705f235511ccc3c4448a80bf72eb1a","path":"be/apps/cli/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7d9d67552c16df166b9d89068d463ed8de4877d5ef90cb1363903e31499b7bce","path":"be/apps/cli/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","./compose/platform","./compose/integrations","./compose/cli","./compose/domain","./cli.options"],"findings":[],"hash":"7e532ed64278bc395f2dfa32a169c0e8902564ac73f595793e89a2ec8cdded58","path":"be/apps/cli/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"9b88668d9c24cf43a1f47b802e41d85ffa9488c87aa7cf0222b97ee3053d8929","path":"be/apps/cli/src/app.module.ts","step":"unit:recurring-observations"}
@@ -26,7 +26,7 @@
 {"data":{},"findings":[],"hash":"019e486152bf8f9d133da4363cf2370c687e0d82f3878beb119126ed39c21fe8","path":"be/apps/cli/src/main.ts","step":"file-rules"}
 {"data":["reflect-metadata","nest-commander","@modules/platform/clock","@modules/platform/config","@modules/platform/logging","./app.module","./cli.env","./cli.options"],"findings":[],"hash":"d05841982839b4cafb0b9b9fb035668aa13596b945f547d20ac1f0586df4674c","path":"be/apps/cli/src/main.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"26e08d3e2c47ad1ab46e4170c15c0845eb5b7e51d5f6f1db91ffb4696732ae8b","path":"be/apps/cli/src/main.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"4ac1e6b95f5cde3746a3e9a729a60f8f31813128b4d717c0ab3f81b534109489","path":"be/apps/core/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"e41a539018e94b9f6fb1f149fa1360e78941768eceefcbc7af765db50636ca46","path":"be/apps/core/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ca32d15c2b6fdc5e1ad32882a4cf8d5292816b436a93d29252d723e2204ca727","path":"be/apps/core/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","@nestjs/core","@modules/domain/identity","@modules/integrations/passport","@modules/platform/errors","@modules/platform/http-security","./compose/platform","./compose/integrations","./compose/identity","./compose/commerce","./compose/learning","./compose/career","./compose/system","./compose/api","./compose/webhooks","./compose/realtime","./core.options"],"findings":[],"hash":"9e75f45d2ce556145a1f38d5df6bdd73eca402a83b88f8bf3b72321c7926a34b","path":"be/apps/core/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"dc01bf75ef754a690f1f8b8d870d84e675ff756c07c5716223f08a75083b4afe","path":"be/apps/core/src/app.module.ts","step":"unit:recurring-observations"}

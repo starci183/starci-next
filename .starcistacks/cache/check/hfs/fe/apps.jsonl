@@ -125,8 +125,8 @@
 {"data":{},"findings":[],"hash":"d9a2550e152ae22e8f60e211adefed5e4f4c32563ac2b2832c43742c54d7dd13","path":"fe/apps/app/src/app/health/live/route.ts","step":"file-rules"}
 {"data":["@starci-next/i18n/health"],"findings":[],"hash":"2ffc731d1ce1423a902a58f909d9f52bb8b8e35b097c1726ecf19134c6b981f6","path":"fe/apps/app/src/app/health/live/route.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"7b1733052a8afab0ea25421c7a9f7a76b94013da582874da6fece61693555305","path":"fe/apps/app/src/app/icon.png","step":"file-rules"}
-{"data":{},"findings":[],"hash":"d4e502b1a3539a1014bff0c190321a587d58c954894356eb79b19633026c4b69","path":"fe/apps/app/src/app/not-found.tsx","step":"file-rules"}
-{"data":["./globals.css","@/features/pages/AppGlobalNotFoundPage"],"findings":[],"hash":"ae3fc21d692eb8e248e66c8257b45fa77bbee2145c17f41637c6d575cb681279","path":"fe/apps/app/src/app/not-found.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"19d153db05f11efc3f5b48f8d50246d515ac3e69993e6b73f2880dc3df2feffe","path":"fe/apps/app/src/app/not-found.tsx","step":"file-rules"}
+{"data":["./globals.css","next/server","@/features/pages/AppGlobalNotFoundPage"],"findings":[],"hash":"5c5e6fb3bdc29fc53ce45e5c1a8b72fa782a2916ff4f7068c21beee9466b5a42","path":"fe/apps/app/src/app/not-found.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"0171e6865842cfd78213ce2870605b9ab7590ea2e199c3a5de832bd591d4674c","path":"fe/apps/app/src/components/blocks/AppHeader/component.tsx","step":"file-rules"}
 {"data":["@starci/grammar/common","@starci-next/ui","@/modules/types"],"findings":[],"hash":"5c31bc8b589565ab5a4e89390df978ad38e715a9aefea0bfd14636c5de9cfe90","path":"fe/apps/app/src/components/blocks/AppHeader/component.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"0b291dbf3bd8bb3e5b7e7d8b3a7a9a91dead811107e20f13b4dc62e04e612b75","path":"fe/apps/app/src/components/blocks/AppHeader/index.tsx","step":"file-rules"}
