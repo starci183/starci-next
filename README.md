@@ -32,6 +32,9 @@ defines the shared stack, ports and seed levels. Its database bootstrap provisio
 `app_be`. The API and CLI use `CORE_DB_URL`, `CORE_DB_SCHEMA`, `CORE_DB_POOL_MAX` and `CORE_DB_ACQUIRE_TIMEOUT`.
 Credentials come from the unit's sealed members. Integration and end-to-end suites run on request only.
 
+The managed scripts are `npm run typecheck` for types, `npm run lint` for static analysis and `npm test` for unit tests.
+The stack declaration determines which of these checks run automatically.
+
 Keep the SQL history in `db/migrations/core/`. Add forward migrations with
 `npx --no-install starci app db new --database core <kebab-name>`. Preserve the grants and row-level security
 policies alongside each table. The migration hook uses `core_migrator`. Only the bootstrap and grants hooks receive
