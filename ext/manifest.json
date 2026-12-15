@@ -1,5 +1,5 @@
 {
-  "schema": "starci/project-ext@1",
+  "schema": "starci/project-ext",
   "api": 1,
   "checks": [
     {

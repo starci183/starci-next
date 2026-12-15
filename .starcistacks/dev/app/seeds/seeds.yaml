@@ -1,4 +1,4 @@
-schema: starci/seeds@1
+schema: starci/seeds
 entries:
   - id: primary-notes
     kind: sql

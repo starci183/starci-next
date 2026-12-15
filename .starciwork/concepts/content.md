@@ -9,7 +9,7 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
 - **Pin**: the commit `data.sets` of `.starcistacks/application-stacks.yaml` names (set `content`). The loader reads the standard at
   that commit only; a moved pin is reported `DATA_STANDARD_CHANGED` until the set declares `force: true`.
 - **Seed door**: `cli data database <verb>`, the `adapter.command` of the `database` store. It serves the store over
-  `starci/data-entries@1`; each set of the standard is written by the capability that owns its tables (lessons and topics by
+  `starci/data-entries`; each set of the standard is written by the capability that owns its tables (lessons and topics by
   `lesson`, the check set by `project`).
 - **Placeholder**: content we wrote while the teacher has not, marked status `draft` and author `ai-placeholder`.
 
