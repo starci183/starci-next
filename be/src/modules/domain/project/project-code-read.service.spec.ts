@@ -11,7 +11,7 @@ import {
 } from "@tests/fixtures/builders/project.builder"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import type { ConceptLessonRef } from "./project.contracts"
 import { PROJECT_OPTIONS } from "./project.decorators"
 import type { ProjectOptions } from "./project.options"
@@ -77,7 +77,7 @@ const build = async (world: World = {}, options: ProjectOptions = {}) => {
         providers: [
             ProjectCodeReadService,
             { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
             { provide: PROJECT_OPTIONS, useValue: builder<ProjectOptions>({})(options) },

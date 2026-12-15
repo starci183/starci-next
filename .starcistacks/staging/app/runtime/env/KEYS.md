@@ -1,0 +1,28 @@
+# next-staging configuration
+
+The service and job keys below are namespace-local Kubernetes Secrets. Provision them before the chart upgrade. No credential is embedded in the values file.
+
+- db-app holds CORE_DB_URL
+- auth holds AUTH_JWT_PRIVATE_KEY
+- google holds GOOGLE_CLIENT_SECRET
+- storage holds STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY
+- github holds GITHUB_CLIENT_SECRET
+- relay holds RELAY_MANIFEST_SIGNING_KEY
+- mail holds MAIL_PASSWORD
+- db-admin holds POSTGRES_PASSWORD
+- db-migrate holds CORE_DB_URL
+- db-bootstrap holds DATABASE_URL (postgres on the same database as db-migrate), CORE_DB_APP_PASSWORD (matches db-app) and CORE_DB_READONLY_PASSWORD. Only the bootstrap and grants hooks receive it.
+- registry-deploy holds .dockerconfigjson
+
+The API uses CORE_DB_URL as app_be, the migration hook as core_migrator. The schema and pool settings are CORE_DB_SCHEMA, CORE_DB_POOL_MAX and CORE_DB_ACQUIRE_TIMEOUT. The database server receives POSTGRES_PASSWORD only. The storage process reads MINIO_ROOT_USER_FILE and MINIO_ROOT_PASSWORD_FILE from its storage mount. Only statics/ is public. Retain the previous Swarm identities solely for rollback until the owner retires them.
+
+## Database settings
+
+| Key | Consumer |
+| --- | --- |
+| `CORE_DB_URL` | Application or migrator URL, granted separately per role |
+| `CORE_DB_SCHEMA` | Core schema |
+| `CORE_DB_POOL_MAX` | Connection pool size |
+| `CORE_DB_ACQUIRE_TIMEOUT` | Connection pool wait |
+| `HOME` | Writable temporary directory of the migration job |
+| `STARCI_DB_ARMED` | Migration job authorization for the cluster database |

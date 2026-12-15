@@ -3,7 +3,7 @@ import type { Reflector } from "@nestjs/core"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectReflector } from "@modules/platform/composition"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { HttpSecurityError, HttpSecurityErrorCode } from "./errors/http-security.error"
 import { requestOf } from "./execution-request.mapper"
 import { InjectHttpSecurityOptions } from "./http-security.decorators"
@@ -75,7 +75,7 @@ export class RateLimitGuard implements CanActivate {
         @InjectReflector() private readonly reflector: Reflector,
         @InjectClock() private readonly clock: Clock,
         @InjectHttpSecurityOptions() private readonly options: HttpSecurityOptions,
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
     ) {}
 
     /** Counts the request and refuses it when the caller is over the limit of the door tier. */

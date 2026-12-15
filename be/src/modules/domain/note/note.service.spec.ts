@@ -2,7 +2,7 @@ import { FakeClock, mockEntityManager } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { CLOCK } from "@modules/platform/clock"
-import { LIST_ROWS_MAX, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { NoteErrorCode } from "./errors/note.error"
 import { NoteService } from "./note.service"
 import { NoteEntity } from "./persistence/entities/note.entity"
@@ -14,7 +14,7 @@ const build = async (entityManager: MockEntityManager) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             NoteService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },
+            { provide: CORE_ENTITY_MANAGER, useValue: entityManager },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
         ],
     }).compile()

@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { StreakErrorCode } from "./errors/streak.error"
 import type { ActionDayRow, StateRow } from "./persistence/streak.rows"
 import { INSERT_ACTION, INSERT_STATE, LOCK_STATE, SELECT_ACTION_DAYS, UPDATE_STATE } from "./persistence/streak.sql"
@@ -45,7 +45,7 @@ const build = async (
     const moduleRef = await Test.createTestingModule({
         providers: [
             StreakService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: STREAK_OPTIONS, useValue: { rules } },
         ],

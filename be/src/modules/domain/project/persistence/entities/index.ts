@@ -16,7 +16,7 @@ export {
     ProjectProofEntity,
 }
 
-/** The entities of the project capability, named in PRIMARY_ENTITIES of platform/database/entities.ts. */
+/** The entities of the project capability, named in CORE_ENTITIES of platform/database/entities.ts. */
 export const projectEntities: ReadonlyArray<new () => object> = [
     ProjectEntity,
     ProjectConceptEntity,

@@ -9,7 +9,7 @@ import {
     projectRowOf,
     relayResultOf,
 } from "@tests/fixtures/builders/project.builder"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import type { RelayCheckResult } from "./project.contracts"
@@ -43,7 +43,7 @@ const build = async (options: { missing?: boolean; cursor?: Date | null; added?:
         providers: [
             ProjectPracticeService,
             { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: LOGGER, useValue: logger },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
             { provide: PROJECT_RELAY, useValue: relay },

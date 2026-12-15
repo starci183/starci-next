@@ -3,7 +3,7 @@ import { Test } from "@nestjs/testing"
 import { LEARNER } from "@tests/fixtures/builders/attempt.builder"
 import { callsOf, type QueryStub } from "@tests/fixtures/builders/attempt-stub.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { AttemptProofService } from "./attempt-proof.service"
 import { AttemptErrorCode } from "./errors/attempt.error"
 import { RAISE_PROVED, UPSERT_INCIDENT_SCORE } from "./persistence/attempt.sql"
@@ -15,7 +15,7 @@ const build = async (queries: ReadonlyArray<QueryStub>) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             AttemptProofService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
         ],
     }).compile()

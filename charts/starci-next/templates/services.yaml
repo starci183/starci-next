@@ -1,0 +1,126 @@
+{{- $root := . }}
+{{- range $key, $svc := .Values.services }}
+{{- if or $svc.volume (not $.Values.dataOnly) }}
+{{- $name := printf "%s-%s" $.Release.Name $key }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $key }}
+  labels: &labels
+    app.kubernetes.io/name: {{ $key }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  selector: *labels
+  ports:
+    - {name: service, port: {{ $svc.port }}, targetPort: service}
+---
+apiVersion: apps/v1
+kind: {{ if $svc.volume }}StatefulSet{{ else }}Deployment{{ end }}
+metadata:
+  name: {{ $name }}
+  labels: &labels
+    app.kubernetes.io/name: {{ $key }}
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+spec:
+  {{- if $svc.volume }}
+  serviceName: {{ $key }}
+  {{- end }}
+  replicas: 1
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+      annotations:
+        checksum/settings: {{ toJson $svc | sha256sum }}
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: registry-deploy}]
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+        {{- if $svc.volume }}
+        fsGroup: {{ $svc.gid }}
+        fsGroupChangePolicy: OnRootMismatch
+        {{- end }}
+      containers:
+        - name: {{ $key }}
+          image: {{ if $svc.upstream }}{{ $svc.upstream | quote }}{{ else }}{{ include "app.ref" (list $ $key) | quote }}{{ end }}
+          imagePullPolicy: IfNotPresent
+          {{- with $svc.args }}
+          args: {{ toJson . }}
+          {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            {{- if not $svc.volume }}
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities: {drop: [ALL]}
+            {{- end }}
+          ports: [{name: service, containerPort: {{ $svc.port }}}]
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: {{ $svc.memory }}}
+          {{- with $svc.configMap }}
+          envFrom: [{configMapRef: {name: {{ . }}}}]
+          {{- end }}
+          {{- if or $svc.env $svc.secretFiles }}
+          env:
+            {{- range $k, $v := $svc.env }}
+            - {name: {{ $k }}, value: {{ $v | quote }}}
+            {{- end }}
+            {{- range $file := $svc.secretFiles }}
+            {{- range $k := $file.keys }}
+            - {name: {{ $k }}_FILE, value: /run/app/{{ $file.name }}/{{ $k }}}
+            {{- end }}
+            {{- end }}
+          {{- end }}
+          {{- if or $svc.volume $svc.secretFiles }}
+          volumeMounts:
+            {{- if $svc.volume }}
+            - {name: data, mountPath: {{ $svc.mount }}}
+            {{- end }}
+            {{- range $file := $svc.secretFiles }}
+            - {name: {{ $file.name }}, mountPath: /run/app/{{ $file.name }}, readOnly: true}
+            {{- end }}
+          {{- end }}
+          startupProbe:
+            tcpSocket: {port: service}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            {{- if $svc.ready }}
+            httpGet: {path: {{ $svc.ready }}, port: service}
+            {{- else }}
+            tcpSocket: {port: service}
+            {{- end }}
+            periodSeconds: 5
+          livenessProbe:
+            {{- if $svc.live }}
+            httpGet: {path: {{ $svc.live }}, port: service}
+            {{- else }}
+            tcpSocket: {port: service}
+            {{- end }}
+            periodSeconds: 15
+      {{- with $svc.secretFiles }}
+      volumes:
+        {{- range $file := . }}
+        - name: {{ $file.name }}
+          secret:
+            secretName: {{ $file.name }}
+            items:
+              {{- range $k := $file.keys }}
+              - {key: {{ $k }}, path: {{ $k }}}
+              {{- end }}
+        {{- end }}
+      {{- end }}
+  {{- if $svc.volume }}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources: {requests: {storage: {{ $svc.volume }}}}
+  {{- end }}
+{{- end }}
+{{- end }}

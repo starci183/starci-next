@@ -3,5 +3,5 @@ import { LessonVersionEntity } from "./lesson-version.entity"
 
 export { LessonTopicEntity, LessonVersionEntity }
 
-/** The entities of the lesson capability, named in PRIMARY_ENTITIES of platform/database/entities.ts. */
+/** The entities of the lesson capability, named in CORE_ENTITIES of platform/database/entities.ts. */
 export const lessonEntities: ReadonlyArray<new () => object> = [LessonVersionEntity, LessonTopicEntity]

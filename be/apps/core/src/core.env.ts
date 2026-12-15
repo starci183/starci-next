@@ -1,5 +1,5 @@
 import { type EnvSource, parseServerConfig } from "@modules/platform/config"
-import { parsePrimaryDatabaseConfig } from "@modules/platform/database"
+import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
 import { parseHttpSecurityConfig } from "@modules/platform/http-security"
 import { parseRealtimeConfig } from "@modules/platform/realtime"
@@ -29,7 +29,7 @@ export interface CoreEnv {
     /** What the outbound HTTP client trusts beyond Node's bundled certificate authorities. */
     readonly http: ReturnType<typeof parseHttpConfig>
     /** The primary database connection. */
-    readonly database: ReturnType<typeof parsePrimaryDatabaseConfig>
+    readonly database: ReturnType<typeof parseDatabaseConfig>
     /** The SePay channel, or null when the environment declares none. */
     readonly sepay: ReturnType<typeof parseSepayConfig>
     /** The payOS channel, or null when the environment declares none. */
@@ -73,7 +73,7 @@ export const readCoreEnv = (env: EnvSource): CoreEnv => {
         server: parseServerConfig(env),
         httpSecurity,
         http: parseHttpConfig(env),
-        database: parsePrimaryDatabaseConfig(env),
+        database: parseDatabaseConfig(env, "core"),
         sepay: parseSepayConfig(env),
         payos: parsePayosConfig(env),
         passport: parsePassportConfig(env),

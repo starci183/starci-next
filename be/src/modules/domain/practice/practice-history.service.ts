@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
 import { PRACTICE_PATTERNS } from "./practice-catalog.policy"
 import { decodedSubmissionsCursor, encodedSubmissionsCursor, submissionsPageLimit } from "./practice-page.policy"
@@ -16,7 +16,7 @@ import { SELECT_SUBMISSION_HISTORY } from "./persistence/practice.sql"
 /** The graded submits a learner sent in one pattern, newest first, read by an opaque keyset cursor; only the rows of the learner named are read. */
 export class PracticeHistoryService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectPracticeOptions() private readonly options: PracticeOptions,
     ) {}
 

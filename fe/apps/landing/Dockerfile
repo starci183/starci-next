@@ -17,6 +17,8 @@ RUN find fe -type f ! -name package.json -delete
 FROM node:22.20.0-alpine3.21 AS build
 WORKDIR /app
 COPY --from=manifests /app ./
+COPY hfs.json hfs.json
+COPY statics/brand statics/brand
 RUN npm ci --ignore-scripts
 
 # The public browser configuration, inlined by next build. The landing has no deployed environment yet (no host is declared), so its image

@@ -20,3 +20,6 @@ const Layout = (props: LayoutProps): ReactElement => (
 )
 
 export default Layout
+
+/** The public origins belong to the running release. */
+export const dynamic = "force-dynamic"

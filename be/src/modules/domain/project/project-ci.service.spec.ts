@@ -5,7 +5,7 @@ import { FakeClock, fakeInbox, mock, mockEntityManager } from "@starci/jest-pres
 import { PROJECT_ID, PROJECT_NOW, projectRowOf } from "@tests/fixtures/builders/project.builder"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { INBOX } from "@modules/platform/inbox"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { ciSignatureOf } from "./project-ci.policy"
@@ -48,7 +48,7 @@ const build = async (binding: ReadonlyArray<RepositoryRow> = [BOUND], found = tr
         providers: [
             ProjectCiService,
             { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: LOGGER, useValue: logger },
             { provide: INBOX, useValue: inbox },

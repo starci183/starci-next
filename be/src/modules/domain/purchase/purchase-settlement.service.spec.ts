@@ -2,7 +2,7 @@ import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jes
 import type { FakeTransaction, MockOf } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { ENTITLEMENT_SERVICE } from "@modules/domain/entitlement"
 import type { Entitlement, EntitlementService } from "@modules/domain/entitlement"
 import { NOTIFICATION_PRODUCER, type NotificationProducerPort } from "@modules/domain/notification"
@@ -72,7 +72,7 @@ const world = async (stubs: { readonly query?: ReadonlyArray<readonly [string, u
     const moduleRef = await Test.createTestingModule({
         providers: [
             PurchaseSettlementService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
             { provide: NOTIFICATION_PRODUCER, useValue: notifications },

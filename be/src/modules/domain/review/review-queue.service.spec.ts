@@ -5,7 +5,7 @@ import { REVIEW_LEARNER, queueRowOf } from "@tests/fixtures/builders/review.buil
 import { LessonContentService, LessonReadService } from "@modules/domain/lesson"
 import { NOTIFICATION_PRODUCER, type NotificationProducerPort } from "@modules/domain/notification"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import type { QueueRow } from "./persistence/review.rows"
 import { CLAIM_DUE_NOTICE, COUNT_REVIEWS_ON, SELECT_GOAL, SELECT_QUEUE } from "./persistence/review.sql"
 import { ReviewQueueService } from "./review-queue.service"
@@ -47,7 +47,7 @@ const build = async (rows: ReadonlyArray<QueueRow>, options: { goal?: number | n
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewQueueService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LessonReadService, useValue: lessons },
             { provide: LessonContentService, useValue: content },

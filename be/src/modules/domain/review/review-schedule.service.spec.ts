@@ -4,7 +4,7 @@ import { REVIEW_LEARNER } from "@tests/fixtures/builders/review.builder"
 import { LessonContentService } from "@modules/domain/lesson"
 import type { LessonPlan } from "@modules/domain/lesson"
 import { CLOCK } from "@modules/platform/clock"
-import { LIST_ROWS_MAX, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { INSERT_RETRIEVAL_STATE, SELECT_GRADED_ACTIVITIES, SELECT_LESSON_RETRIEVAL } from "./persistence/review.sql"
 import { ReviewScheduleService } from "./review-schedule.service"
 
@@ -31,7 +31,7 @@ const build = async (plan: LessonPlan, graded: ReadonlyArray<string>, created = 
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewScheduleService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LessonContentService, useValue: content },
         ],

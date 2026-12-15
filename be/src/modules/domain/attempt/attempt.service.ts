@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm"
 import { LessonContentService, type LessonActivity, type LessonPhase } from "@modules/domain/lesson"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { StreakService } from "@modules/domain/streak"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ok, refused, type Outcome } from "@modules/platform/primitives"
 import { InjectTimer, type Timer } from "@modules/platform/retry"
@@ -66,7 +66,7 @@ type StoredAttempt = AttemptRow | null
  */
 export class AttemptService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectTimer() private readonly timer: Timer,
         @InjectLogger() private readonly logger: Logger,

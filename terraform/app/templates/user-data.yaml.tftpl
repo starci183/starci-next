@@ -1,0 +1,63 @@
+#cloud-config
+# First boot of next-app on the managed libvirt host.
+hostname: ${hostname}
+fqdn: ${hostname}
+manage_etc_hosts: true
+users:
+  - name: ${user}
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    lock_passwd: true
+%{ if ssh_public_key != "" ~}
+    ssh_authorized_keys:
+      - ${jsonencode(ssh_public_key)}
+%{ endif ~}
+ssh_pwauth: false
+package_update: true
+packages:
+  - qemu-guest-agent
+  - curl
+%{ if role == "k3s" ~}
+write_files:
+  # k3s bundled Traefik: NodePort, web on 30080 behind the host edge (TLS ends on the host, plain HTTP reaches the VM).
+  - path: /var/lib/rancher/k3s/server/manifests/traefik-config.yaml
+    owner: root:root
+    permissions: "0600"
+    content: |
+      apiVersion: helm.cattle.io/v1
+      kind: HelmChartConfig
+      metadata:
+        name: traefik
+        namespace: kube-system
+      spec:
+        valuesContent: |-
+          service:
+            type: NodePort
+          ports:
+            web:
+              nodePort: 30080
+              forwardedHeaders:
+                trustedIPs: ${trusted_ips}
+              transport:
+                respondingTimeouts:
+                  readTimeout: 0
+                  writeTimeout: 0
+                  idleTimeout: 600s
+            websecure:
+              nodePort: 30443
+%{ endif ~}
+runcmd:
+  - [systemctl, enable, --now, qemu-guest-agent]
+  - |
+    set -eu
+    cd /run
+    curl -fsSL --retry 3 https://get.helm.sh/helm-v3.19.2-linux-amd64.tar.gz -o helm.tar.gz
+    printf '%s  helm.tar.gz\n' 2114c9dea2844dce6d0ee2d792a9aae846be8cf53d5b19dc2988b5a0e8fec26e | sha256sum -c -
+    tar -xzf helm.tar.gz linux-amd64/helm
+    install -m 0755 linux-amd64/helm /usr/local/bin/helm
+%{ if role == "k3s" ~}
+  # The install script is the one of the pinned tag, never the moving get.k3s.io.
+  - [sh, -c, "curl -sfL https://raw.githubusercontent.com/k3s-io/k3s/${k3s_tag_url}/install.sh -o /root/k3s-install.sh"]
+  - [sh, -c, "INSTALL_K3S_VERSION='${k3s_version}' INSTALL_K3S_EXEC='server --disable servicelb --write-kubeconfig-mode 0640 --write-kubeconfig-group ${user}' sh /root/k3s-install.sh"]
+%{ endif ~}

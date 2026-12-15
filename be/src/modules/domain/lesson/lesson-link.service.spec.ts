@@ -1,13 +1,13 @@
 import { mockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LessonLinkService } from "./lesson-link.service"
 import { SELECT_MODULE_LESSONS } from "./persistence/lesson.sql"
 
 const build = async (rows: ReadonlyArray<object>) => {
     const em = mockEntityManager({ query: [[SELECT_MODULE_LESSONS, rows]] })
     const moduleRef = await Test.createTestingModule({
-        providers: [LessonLinkService, { provide: PRIMARY_ENTITY_MANAGER, useValue: em }],
+        providers: [LessonLinkService, { provide: CORE_ENTITY_MANAGER, useValue: em }],
     }).compile()
     return { service: moduleRef.get(LessonLinkService), em }
 }

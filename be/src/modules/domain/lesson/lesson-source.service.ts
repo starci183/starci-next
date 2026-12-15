@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
 import type { VersionRow } from "./persistence/lesson.rows"
 import { SELECT_PUBLISHED } from "./persistence/lesson.sql"
@@ -48,7 +48,7 @@ export class LessonSourceService {
     /** The tarballs cut so far, by `<lesson>@<commit>`: a version is immutable, so its bytes never change. */
     private readonly archives = new Map<string, LessonSourceArchive>()
 
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /**
      * The source tree of the live version for the MCP (`McpSourceTree`): the files with their text, the scenarios (id, title,

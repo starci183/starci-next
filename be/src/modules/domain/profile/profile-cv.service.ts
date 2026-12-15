@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { ExperienceReadService } from "@modules/domain/career"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
 import { ProfileError, ProfileErrorCode } from "./errors/profile.error"
 import {
@@ -27,7 +27,7 @@ import { ProfileService } from "./profile.service"
  */
 export class ProfileCvService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly profiles: ProfileService,
         private readonly experience: ExperienceReadService,

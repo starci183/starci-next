@@ -14,7 +14,7 @@ import {
 import { PROJECT_OPTIONS } from "@modules/domain/project/project.decorators"
 import { PROBE_TRANSPORT, type ProbeTransport } from "@modules/integrations/probe"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { INBOX } from "@modules/platform/inbox"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { HarnessCiService } from "./harness-ci.service"
@@ -98,7 +98,7 @@ const build = async () => {
             HarnessProofService,
             HarnessCiService,
             ProjectService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: LOGGER, useValue: mock<Logger>() },
             { provide: INBOX, useValue: fakeInbox() },

@@ -7,7 +7,7 @@ import {
     type Judge0Gateway,
 } from "@modules/integrations/judge0"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { InjectTimer, type Timer } from "@modules/platform/retry"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
@@ -84,7 +84,7 @@ interface Job {
  */
 export class PracticeSubmissionService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectTimer() private readonly timer: Timer,
         @InjectLogger() private readonly logger: Logger,

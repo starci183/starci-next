@@ -10,11 +10,13 @@ type LocaleShellProps = {
     readonly content: ReactNode
     /** The font-loader class that defines the app's typeface token on the document. */
     readonly typeface?: string
+    readonly head?: ReactNode
 }
 
 /** The document of one route language: `<html lang>` from the address and the provider stack; the app's own chrome is the content. */
 export const LocaleShell = (props: LocaleShellProps) => (
     <html lang={props.locale} className={documentClassName(props.typeface)} suppressHydrationWarning>
+        {props.head && <head>{props.head}</head>}
         <body>
             <Providers
                 locale={props.locale}

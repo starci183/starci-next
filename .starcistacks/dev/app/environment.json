@@ -1,0 +1,5 @@
+{
+  "environment": "dev/app",
+  "provider": "docker-compose",
+  "project": "starci-next"
+}

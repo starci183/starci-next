@@ -4,7 +4,7 @@ import { InjectProbeTransport, type ProbeTransport } from "@modules/integrations
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { CheckFlowRunner, type FlowPorts, type FlowVerdict } from "@modules/platform/check-flow"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
 import { InjectTimer, type Timer } from "@modules/platform/retry"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
@@ -89,7 +89,7 @@ export class ProjectProbeService {
     private readonly settings: ProjectSettings
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectTimer() private readonly timer: Timer,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,

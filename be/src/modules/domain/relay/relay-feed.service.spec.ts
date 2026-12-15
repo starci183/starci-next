@@ -7,7 +7,7 @@ import { Test } from "@nestjs/testing"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { HarnessErrorCode, HarnessReadService } from "@modules/domain/harness"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { REALTIME_HUB, type RealtimeHub } from "@modules/platform/realtime"
 import { RelayErrorCode } from "./errors/relay.error"
 import { RELAY_OPTIONS } from "./relay.decorators"
@@ -44,7 +44,7 @@ const build = async (
         providers: [
             RelayFeedService,
             { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: REALTIME_HUB, useValue: hub },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },

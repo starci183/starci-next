@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { SeedRefusal, type SeedOutcome, type SeedSet, type StoreIdentity } from "@modules/integrations/seed"
 import { HarnessImportService } from "./harness-import.service"
 import { HARNESS_SEED_KINDS, harnessItemOf, harnessVersionOf } from "./harness-seed.policy"
@@ -58,7 +58,7 @@ abstract class HarnessSeedSet implements SeedSet {
 /** The `harness-builds` set: the build kits of /harness Build, keyed by build id. */
 export class HarnessBuildsSeedSet extends HarnessSeedSet {
     readonly set = "harness-builds"
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, importer: HarnessImportService) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, importer: HarnessImportService) {
         super(entityManager, importer)
     }
 }
@@ -67,7 +67,7 @@ export class HarnessBuildsSeedSet extends HarnessSeedSet {
 /** The `harness-guides` set: the Use guides of Claude Code and Codex, keyed by tool folder and slug. */
 export class HarnessGuidesSeedSet extends HarnessSeedSet {
     readonly set = "harness-guides"
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, importer: HarnessImportService) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, importer: HarnessImportService) {
         super(entityManager, importer)
     }
 }
@@ -76,7 +76,7 @@ export class HarnessGuidesSeedSet extends HarnessSeedSet {
 /** The `harness-docs` set: the documentation pages, keyed by slug. */
 export class HarnessDocsSeedSet extends HarnessSeedSet {
     readonly set = "harness-docs"
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, importer: HarnessImportService) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, importer: HarnessImportService) {
         super(entityManager, importer)
     }
 }
@@ -85,7 +85,7 @@ export class HarnessDocsSeedSet extends HarnessSeedSet {
 /** The `harness-probes` set: the doctor probes, keyed by tool and probe id. */
 export class HarnessProbesSeedSet extends HarnessSeedSet {
     readonly set = "harness-probes"
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, importer: HarnessImportService) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, importer: HarnessImportService) {
         super(entityManager, importer)
     }
 }
@@ -94,7 +94,7 @@ export class HarnessProbesSeedSet extends HarnessSeedSet {
 /** The `harness-doctor-packs` set: the doctor probe tarball of each tool, keyed by tool. */
 export class HarnessDoctorPacksSeedSet extends HarnessSeedSet {
     readonly set = "harness-doctor-packs"
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, importer: HarnessImportService) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, importer: HarnessImportService) {
         super(entityManager, importer)
     }
 }
@@ -103,7 +103,7 @@ export class HarnessDoctorPacksSeedSet extends HarnessSeedSet {
 /** The `harness-traps` set: the trial traps, keyed by trap id. */
 export class HarnessTrapsSeedSet extends HarnessSeedSet {
     readonly set = "harness-traps"
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, importer: HarnessImportService) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, importer: HarnessImportService) {
         super(entityManager, importer)
     }
 }

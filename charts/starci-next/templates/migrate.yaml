@@ -1,0 +1,63 @@
+{{- if not .Values.dataOnly }}
+{{- range $phase := list "bootstrap" "migrate" "grants" }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $.Release.Name }}-{{ $phase }}
+  labels: {app.kubernetes.io/instance: {{ $.Release.Name }}}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: {{ index (dict "bootstrap" "-10" "migrate" "0" "grants" "10") $phase | quote }}
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 480
+  template:
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: registry-deploy}]
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: {{ $phase }}
+          image: {{ include "app.ref" (list $ "migrate") | quote }}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              {{- if eq $phase "migrate" }}
+              npx --no-install starci app db adopt --database core --db-url-env CORE_DB_URL --if-pending --execute
+              npx --no-install starci app db migrate --database core --db-url-env CORE_DB_URL --execute
+              {{- else }}
+              npx --no-install starci app db bootstrap --database core --db-url-env DATABASE_URL --execute
+              {{- end }}
+          env:
+            - {name: STARCI_DB_ARMED, value: "1"}
+            - {name: HOME, value: /tmp}
+            - name: CORE_DB_URL
+              valueFrom: {secretKeyRef: {name: db-migrate, key: CORE_DB_URL}}
+            {{- if ne $phase "migrate" }}
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: db-bootstrap, key: DATABASE_URL}}
+            - name: CORE_DB_APP_PASSWORD
+              valueFrom: {secretKeyRef: {name: db-bootstrap, key: CORE_DB_APP_PASSWORD}}
+            - name: CORE_DB_READONLY_PASSWORD
+              valueFrom: {secretKeyRef: {name: db-bootstrap, key: CORE_DB_READONLY_PASSWORD}}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 128Mi}
+{{- end }}
+{{- end }}

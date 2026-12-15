@@ -5,7 +5,7 @@ import { EssentialsExperienceService, InjectExperienceProducer, type ExperienceP
 import { InjectNotificationProducer, type NotificationProducerPort } from "@modules/domain/notification"
 import { StreakService } from "@modules/domain/streak"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { eachInOrder } from "@modules/platform/primitives"
 import type { EvidenceInput, EvidenceRow } from "./project.contracts"
@@ -69,7 +69,7 @@ const DEPLOYED = "deployed"
  */
 export class ProjectEvidenceService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,

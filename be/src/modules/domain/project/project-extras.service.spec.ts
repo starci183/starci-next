@@ -12,7 +12,7 @@ import {
 import { EssentialsExperienceService, type ProduceExperienceParams } from "@modules/domain/career"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import type { ConceptLessonRef } from "./project.contracts"
 import { ProjectExtrasService } from "./project-extras.service"
 import { PROJECT_LESSONS, type ProjectLessonPort } from "./project-lesson.port"
@@ -86,7 +86,7 @@ const build = async (world: World = {}) => {
         providers: [
             ProjectExtrasService,
             { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
             { provide: PROJECT_LESSONS, useValue: lessons },

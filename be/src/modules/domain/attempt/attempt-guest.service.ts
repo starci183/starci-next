@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { LessonContentService, LessonError } from "@modules/domain/lesson"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { attemptKindOf, attemptPhaseOf, normalizeAnswer } from "./attempt-answer.policy"
 import { AttemptService } from "./attempt.service"
 import type { AttemptResult, GuestChoiceAnswer, GuestClaimView } from "./attempt.contracts"
@@ -22,7 +22,7 @@ const CLAIM_REVISION = 1
  */
 export class AttemptGuestService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         private readonly content: LessonContentService,
         private readonly attempts: AttemptService,
     ) {}

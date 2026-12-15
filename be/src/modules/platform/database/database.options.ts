@@ -3,7 +3,7 @@ import type { Secret } from "@modules/platform/config"
 /** An entity class as TypeORM registers it. */
 export type EntityClass = new () => object
 
-/** What the primary connection parser reads from the environment. */
+/** What the core connection parser reads from the environment. */
 export interface DatabaseConnectionConfig {
     /** The logical connection name declared in `hfs.json`. */
     readonly name: string
@@ -17,9 +17,9 @@ export interface DatabaseConnectionConfig {
 export interface DatabaseConnectionOptions extends DatabaseConnectionConfig {
     /** The schema named by the `hfs.json` isolation contract. */
     readonly schema?: string
-    /** The most connections the pool opens (`PRIMARY_DB_POOL_MAX`, default 20). */
+    /** The most connections the pool opens (`CORE_DB_POOL_MAX`, default 20). */
     readonly poolMax?: number
-    /** How long a caller waits for a free connection before it fails with a retryable error, milliseconds (`PRIMARY_DB_ACQUIRE_TIMEOUT`, default 10 s). */
+    /** How long a caller waits for a free connection before it fails with a retryable error, milliseconds (`CORE_DB_ACQUIRE_TIMEOUT`, default 10 s). */
     readonly acquireTimeoutMs?: number
 }
 
@@ -27,6 +27,6 @@ export interface DatabaseConnectionOptions extends DatabaseConnectionConfig {
 export interface DatabaseOptions {
     /** The connections this app opens; one per physical database. */
     readonly connections: ReadonlyArray<DatabaseConnectionOptions>
-    /** The TypeORM entities the connections map: PRIMARY_ENTITIES of `@modules/platform/database/entities`, passed by the app's composition root only. */
+    /** The TypeORM entities the connections map: CORE_ENTITIES of `@modules/platform/database/entities`, passed by the app's composition root only. */
     readonly entities: ReadonlyArray<EntityClass>
 }

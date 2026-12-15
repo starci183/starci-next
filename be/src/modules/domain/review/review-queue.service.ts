@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm"
 import { LessonContentService, LessonReadService } from "@modules/domain/lesson"
 import { InjectNotificationProducer, type NotificationProducerPort } from "@modules/domain/notification"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, type sql } from "@modules/platform/database"
 import { dayOf } from "@modules/domain/streak"
 import { blankClozes } from "./cloze.policy"
 import {
@@ -32,7 +32,7 @@ interface DayQueue {
 /** Builds the daily queue of a learner: what is due and what is new up to the goal. */
 export class ReviewQueueService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly lessons: LessonReadService,
         private readonly content: LessonContentService,

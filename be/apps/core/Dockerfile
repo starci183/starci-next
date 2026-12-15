@@ -15,6 +15,9 @@ RUN find fe -type f ! -name package.json -delete
 FROM node:22.20.0-alpine3.21 AS build
 WORKDIR /app
 COPY --from=manifests /app ./
+COPY hfs.json hfs.json
+COPY turbo.json ./
+COPY statics/brand statics/brand
 RUN npm ci --ignore-scripts
 
 COPY be/tsconfig.json be/tsconfig.build.json be/

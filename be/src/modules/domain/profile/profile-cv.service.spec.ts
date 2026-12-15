@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
 import { ExperienceReadService } from "@modules/domain/career"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { DomainError } from "@modules/platform/errors"
 import { ProfileError, ProfileErrorCode } from "./errors/profile.error"
 import type { CvRow, PublicCvRow } from "./persistence/profile.rows"
@@ -95,7 +95,7 @@ const build = async (world: World = {}) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProfileCvService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: ProfileService, useValue: profiles },
             { provide: ExperienceReadService, useValue: experience },

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
 import type {
     CourseCatalogDetailView,
@@ -48,7 +48,7 @@ interface CourseLabsHeld {
 @Injectable()
 /** Reads the course records and the concept graph the seed standard carried in and lists them for any signed-in learner: the catalog is free, only the labs are Premium. */
 export class CourseCatalogService {
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /**
      * Every live course with its lessons, in the concept graph's teaching order (the record's `order`; a course without one comes last), each

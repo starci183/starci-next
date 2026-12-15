@@ -3,7 +3,7 @@ import { Test } from "@nestjs/testing"
 import { readJson } from "@tests/fixtures/builders/json.builder"
 import { deckFilesOf, sourceFileOf } from "@tests/fixtures/builders/review.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { deckHashOf } from "./deck-draft.policy"
 import { ReviewErrorCode } from "./errors/review.error"
@@ -47,7 +47,7 @@ const build = async (
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewImportService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: REVIEW_SOURCE, useValue: source },
             { provide: LOGGER, useValue: logger },

@@ -11,7 +11,7 @@ import { parsePassportConfig, type PassportOptions } from "@modules/integrations
 import { ClockModule } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
 import { DatabaseModule } from "@modules/platform/database"
-import { PRIMARY_ENTITIES } from "@modules/platform/database/entities"
+import { CORE_ENTITIES } from "@modules/platform/database/entities"
 import { parseHttpSecurityConfig, type HttpSecurityOptions } from "@modules/platform/http-security"
 import { LoggingModule } from "@modules/platform/logging"
 import { RetryModule } from "@modules/platform/retry"
@@ -40,13 +40,13 @@ const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {
     new EnvSource({
         NODE_ENV: "test",
         HTTP_SECURITY_ALLOWED_ORIGINS: [ALLOWED_ORIGIN, ...Object.values(w.apps).map((app) => app.url)].join(","),
-        PRIMARY_DB_URL: w.db.primary.url,
+        CORE_DB_URL: w.db.primary.url,
         MAIL_HOST: w.mail.host,
         MAIL_PORT: String(w.mail.port),
         MAIL_SECURITY: "none",
         MAIL_FROM: "no-reply@starci.test",
         MAIL_FROM_NAME: "StarCi",
-        PRIMARY_DB_SCHEMA: "public",
+        CORE_DB_SCHEMA: "public",
         AUTH_JWT_ISSUER: ALLOWED_ORIGIN,
         AUTH_WEB_ORIGIN: ALLOWED_ORIGIN,
         AUTH_JWT_AUDIENCE: "starci-next",
@@ -94,6 +94,6 @@ export const platformBase = (w: AppWiring): ReadonlyArray<DynamicModule> => [
     DatabaseModule.register({
         isGlobal: true,
         connections: [cliOptionsOf(w).database],
-        entities: PRIMARY_ENTITIES,
+        entities: CORE_ENTITIES,
     }),
 ]

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
 import { caseMarksOf, latestRunsOf } from "./course-case.reader"
 import { lessonViewOf } from "./course-case.policy"
@@ -27,7 +27,7 @@ export interface CourseLabLive {
 /** Reads the lab@2 records the seed standard carried in and projects them for the web, hint by hint, for the signed-in learner. */
 export class CourseLabService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
     ) {}
 

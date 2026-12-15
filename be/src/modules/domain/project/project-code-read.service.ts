@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
 import { assertSubscriber } from "./project-access.policy"
 import type { ConceptView } from "./project-view.contracts"
@@ -35,7 +35,7 @@ export class ProjectCodeReadService {
     private readonly settings: ProjectSettings
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProjectOptions() options: ProjectOptions,

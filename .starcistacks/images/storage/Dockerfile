@@ -1,20 +1,12 @@
 # syntax=docker/dockerfile:1.7
 # Managed by starci app sync (slot app.storage.image); do not edit: run "npx starci app sync --execute".
 # The image of the storage service of an app that has statics/ or whose back end needs object storage (PROJECT-STATICS-2): the pinned StarCi
-# MinIO, plus an `mc` client compiled from its pinned source tag (the base image ships none; it can move to a starci183/mc fork image later),
-# plus the repo-owned statics/ folder. MinIO stores objects in its own format, so the statics are written through the S3 API by this entrypoint
-# once the server is up, never copied into /data. The build context is the app root; Dockerfile.dockerignore beside this file admits statics/
+# MinIO, plus the `mc` client copied from the pinned StarCi mc image (the MinIO image ships none), plus the repo-owned statics/ folder.
+# MinIO stores objects in its own format, so the statics are written through the S3 API by this entrypoint once the server is up, never
+# copied into /data. The build context is the app root; Dockerfile.dockerignore beside this file admits statics/
 # only, so nothing else of the repository (no secret) enters the image. The dev stack and the production stack both build this one file.
-FROM golang:1.24.8-alpine3.22@sha256:3d78beb141d98f42337f1252ecf2a5f20374109929a4c3f6817f9e4179cc0ae5 AS mc
-ADD --checksum=sha256:29db22500374169a43951c7cef09daf19e7291ea5ba00ac10f321371b0a35b32 https://github.com/minio/mc/archive/refs/tags/RELEASE.2025-08-13T08-35-41Z.tar.gz /tmp/mc.tar.gz
-RUN mkdir /src \
-    && tar -xzf /tmp/mc.tar.gz -C /src --strip-components=1 \
-    && cd /src \
-    && CGO_ENABLED=0 GOFLAGS=-mod=readonly go build -trimpath -o /out/mc \
-       -ldflags "-s -w -X github.com/minio/mc/cmd.ReleaseTag=RELEASE.2025-08-13T08-35-41Z" .
-
-FROM ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.1@sha256:ec6dfba54eaa8e0d77bed9e7c6d86df90ad341f914ecfd3d613f0f811155f40f
-COPY --from=mc /out/mc /usr/bin/mc
+FROM ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff
+COPY --from=ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.2@sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd /usr/bin/mc /usr/bin/mc
 COPY --chown=minio:minio statics/ /statics/
 COPY --chmod=0755 <<'SCRIPT' /usr/local/bin/starci-storage
 #!/bin/sh

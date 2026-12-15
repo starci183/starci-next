@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { LIST_ROWS_MAX, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import {
     CAREER_ITEM,
     CAREER_LEARNER,
@@ -40,7 +40,7 @@ const build = async (em: MockEntityManager) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             ExperienceReviewService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(CAREER_NOW) },
             { provide: ExperienceAuditService, useValue: audit },
             { provide: EXPERIENCE_NOTIFIER, useValue: notifier },

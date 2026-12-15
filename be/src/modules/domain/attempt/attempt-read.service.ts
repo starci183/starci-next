@@ -2,7 +2,7 @@ import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { LessonContentService, LessonReadService, type LessonOutline } from "@modules/domain/lesson"
 import { ReviewScheduleService } from "@modules/domain/review"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import type {
     AttemptLookupParams,
     AttemptView,
@@ -58,7 +58,7 @@ const outcomesOf = (
 /** Serves a learner their own attempts and their progress in a lesson; another learner's attempt is not found. */
 export class AttemptReadService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         private readonly lessons: LessonReadService,
         private readonly content: LessonContentService,
         @Optional() private readonly review?: ReviewScheduleService,

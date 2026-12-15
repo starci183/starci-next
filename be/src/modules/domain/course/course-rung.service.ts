@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { CaseResetEvent } from "@modules/platform/relay-protocol"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
 import { CourseCaseService } from "./course-case.service"
@@ -32,7 +32,7 @@ const spanOrThrow = (record: CourseLabRecord, caseId: string): CourseRungSpan =>
  */
 export class CourseRungService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         private readonly labs: CourseLabService,
         private readonly cases: CourseCaseService,
     ) {}

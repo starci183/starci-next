@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { LessonContentService } from "@modules/domain/lesson"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import type { LessonReviewSlotView } from "./review.contracts"
 import type { GradedActivityRow, LessonRetrievalRow } from "./persistence/review.rows"
 import { INSERT_RETRIEVAL_STATE, SELECT_GRADED_ACTIVITIES, SELECT_LESSON_RETRIEVAL } from "./persistence/review.sql"
@@ -18,7 +18,7 @@ const ACTIVITIES_MAX = 500
  */
 export class ReviewScheduleService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly content: LessonContentService,
     ) {}

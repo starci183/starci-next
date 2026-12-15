@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, builder, mockEntityManager } from "@starci/jest-preset"
 import { LEARNER } from "@tests/fixtures/builders/attempt.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { AttemptFairUseService } from "./attempt-fair-use.service"
 import { ATTEMPT_OPTIONS } from "./attempt.decorators"
 import type { AttemptOptions } from "./attempt.options"
@@ -16,7 +16,7 @@ const build = async (counted: ReadonlyArray<{ gradings: number }>, overrides: Pa
     const moduleRef = await Test.createTestingModule({
         providers: [
             AttemptFairUseService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: ATTEMPT_OPTIONS, useValue: builder<AttemptOptions>({})(overrides) },
         ],

@@ -9,7 +9,7 @@ import {
     demoTopicCatalogOf,
 } from "@tests/fixtures/builders/lesson.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { LessonErrorCode } from "./errors/lesson.error"
 import {
@@ -43,7 +43,7 @@ const build = async (em: MockEntityManager, folders: Record<string, ReadonlyArra
     const moduleRef = await Test.createTestingModule({
         providers: [
             LessonImportService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: transaction.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: transaction.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LESSON_SOURCE, useValue: source },
             { provide: LESSON_TOPIC_CATALOG, useValue: mock<LessonTopicCatalog>(demoTopicCatalogOf()) },
@@ -348,7 +348,7 @@ describe("LessonImportService import of the topic-based format", () => {
         const moduleRef = await Test.createTestingModule({
             providers: [
                 LessonImportService,
-                { provide: PRIMARY_ENTITY_MANAGER, useValue: fakeTransaction(em).em },
+                { provide: CORE_ENTITY_MANAGER, useValue: fakeTransaction(em).em },
                 { provide: CLOCK, useValue: new FakeClock(NOW) },
                 { provide: LESSON_SOURCE, useValue: source },
                 { provide: LESSON_TOPIC_CATALOG, useValue: mock<LessonTopicCatalog>(demoTopicCatalogOf()) },

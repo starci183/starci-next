@@ -14,7 +14,7 @@ import { coreOptionsOf, platformBase } from "./test-apps.options"
 import { bootstrap } from "./migrate"
 
 const world: TestWorldApi = defineTestWorld({
-    stack: ".starcistacks/dev",
+    stack: ".starcistacks/dev/app",
     stacks: {
         postgresql: { connections: [{ name: "primary" }] },
         mail: {},

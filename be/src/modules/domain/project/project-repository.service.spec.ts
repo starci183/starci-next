@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { builder, FakeClock, mockEntityManager } from "@starci/jest-preset"
 import { PROJECT_ID, PROJECT_NOW } from "@tests/fixtures/builders/project.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import type { ProjectOptions } from "./project.options"
 import { PROJECT_OPTIONS } from "./project.decorators"
 import { ProjectRepositoryService } from "./project-repository.service"
@@ -22,7 +22,7 @@ const build = async (rows: ReadonlyArray<RepositoryRow> = [BOUND], options: Part
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectRepositoryService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: PROJECT_OPTIONS, useValue: builder<ProjectOptions>({})(options) },
         ],

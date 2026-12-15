@@ -3,7 +3,7 @@ import { FakeClock, fakeInbox, mock, mockEntityManager } from "@starci/jest-pres
 import { EXPERIENCE_PRODUCER, type ExperienceProducer } from "@modules/domain/career"
 import { PROJECT_CI_ATTESTATION, type CiAttestationVerifier } from "@modules/domain/project"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { INBOX } from "@modules/platform/inbox"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { HarnessErrorCode } from "./errors/harness.error"
@@ -88,7 +88,7 @@ const build = async (
     const moduleRef = await Test.createTestingModule({
         providers: [
             HarnessCiService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LOGGER, useValue: mock<Logger>() },
             { provide: INBOX, useValue: inbox },

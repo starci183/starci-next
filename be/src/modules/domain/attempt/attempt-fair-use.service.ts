@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { DEFAULT_DAILY_GRADING_LIMIT } from "./attempt.config"
 import { InjectAttemptOptions } from "./attempt.decorators"
 import type { AttemptOptions } from "./attempt.options"
@@ -11,7 +11,7 @@ import { COUNT_COACH_GRADINGS } from "./persistence/attempt.sql"
 /** The fair-use cap of the AI coach: a learner gets a fixed number of coach gradings per UTC day and sees no credits. */
 export class AttemptFairUseService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectAttemptOptions() private readonly options: AttemptOptions,
     ) {}

@@ -3,7 +3,7 @@ import type { MockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { SECRET, activityParamsOf, demoContentOf } from "@tests/fixtures/builders/lesson.builder"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LessonErrorCode } from "./errors/lesson.error"
 import type { VersionRow } from "./persistence/lesson.rows"
 import { SELECT_VERSION } from "./persistence/lesson.sql"
@@ -17,7 +17,7 @@ const build = async (em: MockEntityManager, isPremium = false) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             LessonContentService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
         ],
     }).compile()

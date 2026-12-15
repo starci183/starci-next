@@ -24,7 +24,7 @@ const pw = await import(pathToFileURL(join(homedir(), ".starci-gallery-tools/nod
 const chromium = pw.chromium ?? pw.default.chromium
 
 const look = JSON.parse(readFileSync(join(ROOT, "gallery/look.json"), "utf8")).envs.dev
-const secrets = (await appStore(ROOT)).open(join(ROOT, ".starcistacks/dev/secrets/seed.enc.yaml"))
+const secrets = (await appStore(ROOT)).open(join(ROOT, ".starcistacks/dev/app/secrets/seed.enc.yaml"))
 const response = await fetch(`${look.api}${look.signIn.path}`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: look.origin },

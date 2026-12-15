@@ -1,5 +1,5 @@
 import { EnvSource } from "@modules/platform/config"
-import { PRIMARY_DATA_SOURCE } from "@modules/platform/database"
+import { CORE_DATA_SOURCE } from "@modules/platform/database"
 import { ACCESS_TOKEN_VERIFIER } from "@modules/domain/identity"
 import { OBJECT_STORAGE } from "@modules/integrations/object-storage"
 import { OWN_TOKEN_VERIFIER } from "@modules/integrations/passport"
@@ -16,8 +16,8 @@ export const CORE_PROOF_ENV: Readonly<Record<string, string>> = {
     PORT: "3000",
     REALTIME_HUB: "memory",
     HTTP_SECURITY_ALLOWED_ORIGINS: "https://fixture.example",
-    PRIMARY_DB_URL: "postgresql://app_be@127.0.0.1:5432/postgres",
-    PRIMARY_DB_SCHEMA: "public",
+    CORE_DB_URL: "postgresql://app_be@127.0.0.1:5432/postgres",
+    CORE_DB_SCHEMA: "public",
     AUTH_JWT_ISSUER: "https://api.fixture.example",
     AUTH_JWT_PRIVATE_KEY: "fixture-only",
     AUTH_WEB_ORIGIN: "https://app.fixture.example",
@@ -35,7 +35,7 @@ export const CORE_PROOF_ENV: Readonly<Record<string, string>> = {
 export const buildWiringProof = (): WiringProof => ({
     options: { ...readCoreEnv(new EnvSource(CORE_PROOF_ENV)) },
     overrides: [
-        { token: PRIMARY_DATA_SOURCE, value: { manager: {}, driver: {} } },
+        { token: CORE_DATA_SOURCE, value: { manager: {}, driver: {} } },
         { token: OBJECT_STORAGE, value: {} },
         { token: OWN_TOKEN_VERIFIER, value: () => ({ ok: false }) },
         { token: ACCESS_TOKEN_VERIFIER, value: () => ({ ok: false }) },

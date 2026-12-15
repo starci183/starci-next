@@ -1,7 +1,7 @@
 import type { DynamicModule } from "@nestjs/common"
 import { ClockModule } from "@modules/platform/clock"
-import { DatabaseModule, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
-import { PRIMARY_ENTITIES } from "@modules/platform/database/entities"
+import { DatabaseModule, CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITIES } from "@modules/platform/database/entities"
 import { HttpModule } from "@modules/platform/http"
 import { InboxModule } from "@modules/platform/inbox"
 import { LoggingModule } from "@modules/platform/logging"
@@ -17,8 +17,8 @@ export const platformModules = (options: CliAppOptions): Array<DynamicModule> =>
     DatabaseModule.register({
         isGlobal: true,
         connections: [options.database],
-        entities: PRIMARY_ENTITIES,
+        entities: CORE_ENTITIES,
     }),
     // The inbox the harness CI service dedupes deliveries with: the cli composes the same HarnessModule as the core api.
-    InboxModule.register({ isGlobal: true, connection: PRIMARY_ENTITY_MANAGER }),
+    InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
 ]

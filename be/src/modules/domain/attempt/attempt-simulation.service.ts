@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { LessonContentService } from "@modules/domain/lesson"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { SaveSimulationProgressParams, SimulationProgressView } from "./attempt.contracts"
 import { toSimulationView } from "./attempt.mapper"
 import { AttemptError, AttemptErrorCode } from "./errors/attempt.error"
@@ -17,7 +17,7 @@ import { simulationPositionOf } from "./simulation-progress.policy"
  */
 export class AttemptSimulationService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly content: LessonContentService,
     ) {}

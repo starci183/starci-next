@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
 import { PRACTICE_PATTERNS, PRACTICE_PATTERN_IDS, patternTitleOf } from "./practice-catalog.policy"
 import { languageNameOf } from "./practice-solution.policy"
@@ -53,7 +53,7 @@ export const GUEST_LEARNER_ID = "00000000-0000-0000-0000-000000000000"
  * nothing a read returns holds a hidden test or a solution.
  */
 export class PracticeReadService {
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /** The patterns that have problems, in catalog order, with the counts of the viewer and the introduction of each. */
     async patterns(params: PracticeReadParams): Promise<ReadonlyArray<PracticePatternView>> {

@@ -1,0 +1,150 @@
+services:
+  core:
+    port: 3001
+    memory: 1Gi
+    live: /health/live
+    ready: /health/ready
+    env:
+      NODE_ENV: production
+      PORT: "3001"
+      HTTP_SECURITY_ALLOWED_ORIGINS: https://next.starci.org
+      MCP_PUBLIC_URL: https://api.next.starci.org/mcp
+      AUTH_JWT_ISSUER: https://api.next.starci.org
+      AUTH_WEB_ORIGIN: https://next.starci.org
+      AUTH_COOKIE_DOMAIN: next.starci.org
+      AUTH_COOKIE_NAME: starci_next_refresh
+      AUTH_JWT_AUDIENCE: starci-next
+      AUTH_JWT_KEY_ID: production-1
+      GOOGLE_CLIENT_ID: 512819497617-o3sk1rphqs3rs3qlkdbfo8jnr0gk34uj.apps.googleusercontent.com
+      GOOGLE_CALLBACK_URL: https://api.next.starci.org/auth/google/callback
+      GITHUB_CLIENT_ID: Ov23liOOqHqSUJGRYe0u
+      GITHUB_CALLBACK_URL: https://api.next.starci.org/auth/github/callback
+      MAIL_HOST: smtp.gmail.com
+      MAIL_PORT: "587"
+      MAIL_SECURITY: starttls
+      MAIL_USER: cto.nivo@gmail.com
+      MAIL_FROM: cto.nivo@gmail.com
+      MAIL_FROM_NAME: StarCi Next
+      MAIL_DEFAULT_LANGUAGE: vi
+      STORAGE_ENDPOINT: http://storage:9000
+      STORAGE_PUBLIC_URL: https://minio.next.starci.org
+      STORAGE_REGION: us-east-1
+      STORAGE_BUCKET: starci-next-production
+      AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
+      ATTEMPT_COACH_DAILY_LIMIT: "100"
+      REALTIME_HUB: memory
+      CORE_DB_SCHEMA: public
+      CORE_DB_POOL_MAX: "20"
+      CORE_DB_ACQUIRE_TIMEOUT: 10s
+    secretFiles:
+      - name: db-app
+        keys:
+          - CORE_DB_URL
+      - name: auth
+        keys:
+          - AUTH_JWT_PRIVATE_KEY
+      - name: google
+        keys:
+          - GOOGLE_CLIENT_SECRET
+      - name: storage
+        keys:
+          - STORAGE_ACCESS_KEY_ID
+          - STORAGE_SECRET_ACCESS_KEY
+      - name: github
+        keys:
+          - GITHUB_CLIENT_SECRET
+      - name: relay
+        keys:
+          - RELAY_MANIFEST_SIGNING_KEY
+      - name: mail
+        keys:
+          - MAIL_PASSWORD
+  app:
+    port: 3000
+    memory: 768Mi
+    live: /health/live
+    ready: /health/live
+    env:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      NEXT_PUBLIC_SITE_URL: https://next.starci.org
+      NEXT_PUBLIC_API_URL: https://api.next.starci.org
+      NEXT_PUBLIC_STATICS_URL: https://minio.next.starci.org/starci-next-production/statics
+      NEXT_PUBLIC_AUTH_GOOGLE: "true"
+      NEXT_PUBLIC_AUTH_GITHUB: "true"
+      NEXT_PUBLIC_LESSON_AUDIT: "false"
+  db:
+    port: 5432
+    volume: 20Gi
+    mount: /var/lib/postgresql/data
+    gid: 70
+    memory: 1Gi
+    env:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: starci_next
+      PGDATA: /var/lib/postgresql/data/pgdata
+    secretFiles:
+      - name: db-admin
+        keys:
+          - POSTGRES_PASSWORD
+  storage:
+    port: 9000
+    volume: 15Gi
+    mount: /data
+    gid: 1000
+    memory: 768Mi
+    live: /minio/health/live
+    ready: /minio/health/ready
+    env:
+      STATICS_BUCKET: starci-next-production
+      STATICS_PREFIX: statics
+      STATICS_PUBLIC: download
+      MINIO_ROOT_USER_FILE: /run/app/storage/STORAGE_ACCESS_KEY_ID
+      MINIO_ROOT_PASSWORD_FILE: /run/app/storage/STORAGE_SECRET_ACCESS_KEY
+    secretFiles:
+      - name: storage
+        keys:
+          - STORAGE_ACCESS_KEY_ID
+          - STORAGE_SECRET_ACCESS_KEY
+  redis:
+    port: 6379
+    volume: 2Gi
+    mount: /data
+    gid: 999
+    memory: 384Mi
+    upstream: redis:7@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f
+    args:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory-policy
+      - noeviction
+routes:
+  - host: next.starci.org
+    paths:
+      - service: core
+        path: /api
+        type: Prefix
+      - service: core
+        path: /socket.io
+        type: Prefix
+      - service: core
+        path: /graphql
+        type: Exact
+      - service: core
+        path: /mcp
+        type: Exact
+      - service: app
+        path: /
+        type: Prefix
+  - host: api.next.starci.org
+    paths:
+      - service: core
+        path: /
+        type: Prefix
+  - host: minio.next.starci.org
+    paths:
+      - service: storage
+        path: /
+        type: Prefix

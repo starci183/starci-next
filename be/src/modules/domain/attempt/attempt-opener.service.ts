@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { LESSON_OPENER_SIZE } from "@modules/domain/lesson"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import type { OpenerScoreRow } from "./persistence/attempt.rows"
 import { SELECT_OPENER_SCORES } from "./persistence/attempt.sql"
 
@@ -55,7 +55,7 @@ export interface OpenerScoresParams {
  * once its five questions are solved. A lesson the learner never opened is answered with zeros.
  */
 export class AttemptOpenerService {
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /** The opener of each asked lesson, in the asked order. */
     async scores(params: OpenerScoresParams): Promise<ReadonlyArray<OpenerScoreView>> {

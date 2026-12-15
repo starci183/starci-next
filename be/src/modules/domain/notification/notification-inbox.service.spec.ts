@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { NotificationErrorCode } from "./errors/notification.error"
 import { NotificationInboxService } from "./notification-inbox.service"
 import { encodedCursor } from "./notification-cursor.policy"
@@ -53,7 +53,7 @@ const build = async (page: ReadonlyArray<NotificationRow> = [], unread: Readonly
     const moduleRef = await Test.createTestingModule({
         providers: [
             NotificationInboxService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
         ],
     }).compile()

@@ -11,7 +11,7 @@ const { chromium } = createRequire(import.meta.url)(
     process.env.PLAYWRIGHT_MODULE || "D:/starci-tmp/pw-tool/node_modules/playwright",
 )
 const here = path.dirname(fileURLToPath(import.meta.url))
-// The dev entry origin and the landing of the stack (environments.dev.local.ports: ingress 3280, landing 3202); override with CAPTURE_ENTRY / CAPTURE_LANDING.
+// The dev entry origin and the landing of the stack (environments.dev/app.local.ports: ingress 3280, landing 3202); override with CAPTURE_ENTRY / CAPTURE_LANDING.
 const ENTRY = process.env.CAPTURE_ENTRY || "http://localhost:3280"
 const LANDING = process.env.CAPTURE_LANDING || "http://localhost:3202"
 // The state file is the first argument only when it is a .json path; a guest-only run leaves it out: gallery-capture.mjs auth [screen].

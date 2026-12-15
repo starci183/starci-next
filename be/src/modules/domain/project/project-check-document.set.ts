@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { z } from "zod"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { SeedRefusal, type SeedOutcome, type SeedSet, type StoreIdentity } from "@modules/integrations/seed"
 import {
     SELECT_CHECK_DOCUMENT_EQUAL,
@@ -90,7 +90,7 @@ const recordOf = (shape: z.ZodType<Record<string, unknown>>, value: unknown, cod
 export class ProjectCatalogSeedSet extends ProjectCheckDocumentSet {
     readonly set: "project-catalog" = CHECK_DOCUMENT_SETS.catalog
 
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, @InjectClock() clock: Clock) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
         super(entityManager, clock)
     }
 
@@ -105,7 +105,7 @@ export class ProjectCatalogSeedSet extends ProjectCheckDocumentSet {
 export class ProjectProbesSeedSet extends ProjectCheckDocumentSet {
     readonly set: "project-probes" = CHECK_DOCUMENT_SETS.probes
 
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, @InjectClock() clock: Clock) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
         super(entityManager, clock)
     }
 
@@ -121,7 +121,7 @@ export class ProjectProbesSeedSet extends ProjectCheckDocumentSet {
 export class ProjectKitSeedSet extends ProjectCheckDocumentSet {
     readonly set: "project-kit" = CHECK_DOCUMENT_SETS.kit
 
-    constructor(@InjectPrimaryEntityManager() entityManager: EntityManager, @InjectClock() clock: Clock) {
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
         super(entityManager, clock)
     }
 
