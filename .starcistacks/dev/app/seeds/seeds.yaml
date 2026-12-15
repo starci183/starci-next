@@ -4,18 +4,18 @@ entries:
   - id: primary-notes
     kind: data
     path: data/primary-notes.json
-    schema: scripts/integration/dev-seed/primary-notes.json
+    schema: .starcistacks/dev/app/infra/compose/seed-schemas/primary-notes.json
     target: [node, scripts/integration/dev-seed.mjs]
     mode: upsert
   - id: primary-lessons
     kind: data
     path: data/primary-lessons.json
-    schema: scripts/integration/dev-seed/primary-lessons.json
+    schema: .starcistacks/dev/app/infra/compose/seed-schemas/primary-lessons.json
     target: [node, scripts/integration/dev-seed.mjs]
     mode: upsert
   - id: primary-review
     kind: data
     path: data/primary-review.json
-    schema: scripts/integration/dev-seed/primary-review.json
+    schema: .starcistacks/dev/app/infra/compose/seed-schemas/primary-review.json
     target: [node, scripts/integration/dev-seed.mjs]
     mode: upsert
