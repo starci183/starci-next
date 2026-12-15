@@ -1,4 +1,4 @@
-{"data":{},"findings":[],"hash":"3e8e86a55e5c522ec92336debb1a27e431b309d6742e50124b3626774246ecab","path":".starcistacks/prod/app/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"fb55320dc043d5e6957b7300570134e3af901ad7b9ff3a8f541bfe4dd60aae07","path":".starcistacks/prod/app/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"24a167c12afb3726e0c9e7d198ed7896462312dd687ad23df5e191341b96f839","path":".starcistacks/prod/app/infra/k3s/values.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"3e11805bc0e1a626271c448ff5d311152b9ba2a744b8825067dad3557c27dae2","path":".starcistacks/prod/app/runtime/env/KEYS.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"10ddb70fb9f4185fa29286b22429de941e39a19ab24d7ebc1de9263f533ff28f","path":".starcistacks/prod/app/secrets/alerts.enc.yaml","step":"file-rules"}

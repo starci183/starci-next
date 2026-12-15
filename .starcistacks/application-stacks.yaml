@@ -3,8 +3,6 @@
 schema: starci/application-stacks@1
 # This project has a back end (be) and a front end (fe): sides are declared in hfs.json.
 sides: {be: true, fe: true, packages: false}
-# To render README badges, declare ci.github: {repository: owner/repo, defaultBranch: main}.
-# A GitHub package.json repository URL also enables the managed block.
 sources:
   - repository: "starci-next"
 # The edition's self-hosted database: the db component of the image .starcistacks/images/db/Dockerfile builds (postgres plus pgvector and pgmq).
@@ -67,6 +65,11 @@ components:
 # The stacks of the app (contexts/project/stacks.md PROJECT-STACKS-1): what runs. Each unit below is environments.<env>/<stack>.
 stacks:
   app: {summary: "Next learning application, core API, PostgreSQL, Redis and MinIO on a dedicated k3s VM."}
+k3ses:
+  next-app:
+    vps: sv-hk-1
+    size: {vcpu: 4, memoryGiB: 8, diskGiB: 80}
+    terraform: terraform/app
 images:
   registry:
     host: registry.starci.org
@@ -387,7 +390,7 @@ environments:
     deploy:
       kind: k3s
       dispatch: {actors: [starci183]}
-      remote: {host: vps, sealed: vps, serverRecipient: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8}
+      remote: {host: next-app, sealed: vps, serverRecipient: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8}
       k3s:
         namespace: next-staging
         release: next-staging
@@ -461,7 +464,7 @@ environments:
     deploy:
       kind: k3s
       dispatch: {actors: [starci183]}
-      remote: {host: vps, sealed: vps, serverRecipient: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8}
+      remote: {host: next-app, sealed: vps, serverRecipient: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8}
       k3s:
         namespace: next-prod
         release: next-prod
@@ -581,6 +584,7 @@ k8s:
 
 ci:
   github: {repository: starci183/starci-next, defaultBranch: main, visibility: public}
+  runner: {use: github}
   secrets:
     - {name: REGISTRY_PUSH_USER, scope: repository, purpose: "Image push user of the project registry namespace"}
     - {name: REGISTRY_PUSH_TOKEN, scope: repository, purpose: "Image push credential of the project registry namespace"}

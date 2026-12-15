@@ -1,4 +1,4 @@
 {"data":{},"findings":[],"hash":"69c22b912ac24b2430dc845d74499ffade3a1c055f66908103e241a6a2369039","path":".github/workflows/cache-verify.yml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"c27f326e8554644e9f74ae8e5af37af57446f297e66d6187f86cac0d65600e4c","path":".github/workflows/ci.yml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"9bb12dfaf06d48c8b4e3c7a4649ce5b6830a890cb494dbab9c8c57511d7eccd7","path":".github/workflows/ci.yml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5ce9eef6598119993d8e11a643add14afa31f733b65bac0b8ab734f304fc4074","path":".github/workflows/images.yml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1bfd0f5f8d045ad7e455f4f32fe3be1cbb420f5a70609480a3bbd11cc7f5c633","path":".github/workflows/k3s-deploy.yml","step":"file-rules"}
