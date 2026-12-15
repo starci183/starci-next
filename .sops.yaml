@@ -1,7 +1,7 @@
 creation_rules:
-  - path_regex: \.starcistacks[/\\]dev[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$
+  - path_regex: \.starcistacks[/\\]dev[/\\]app[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$
     age: age173qfq7f776syam9tpkyfej0h2jjt6rc4ha7r38ez40n5mn0lwyaqp9ejt7
-  - path_regex: \.starcistacks[/\\]staging[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$
+  - path_regex: \.starcistacks[/\\]staging[/\\]app[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$
     age: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8,age1dxx0qpp3xsanw7y39pmzny6yyvp2ml6ym67pk82zlzvee3jpq9gsp2ny4t,age1r5sg06278pzgfhus06xa5u3z60veulyn9weh0dtukzkeeh5khseqjzz0wj
-  - path_regex: \.starcistacks[/\\]production[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$
+  - path_regex: \.starcistacks[/\\]prod[/\\]app[/\\]secrets[/\\][^/\\]+\.enc(?:\.yaml)?$
     age: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8,age1dxx0qpp3xsanw7y39pmzny6yyvp2ml6ym67pk82zlzvee3jpq9gsp2ny4t,age1r5sg06278pzgfhus06xa5u3z60veulyn9weh0dtukzkeeh5khseqjzz0wj

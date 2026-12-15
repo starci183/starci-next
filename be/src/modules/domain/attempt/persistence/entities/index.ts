@@ -16,7 +16,7 @@ export {
     LessonSimulationProgressEntity,
 }
 
-/** The entities of the attempt capability, named in PRIMARY_ENTITIES of platform/database/entities.ts. */
+/** The entities of the attempt capability, named in CORE_ENTITIES of platform/database/entities.ts. */
 export const attemptEntities: ReadonlyArray<new () => object> = [
     LessonAttemptEntity,
     LessonOutcomeLevelEntity,

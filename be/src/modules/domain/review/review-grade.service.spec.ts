@@ -3,7 +3,7 @@ import { Test } from "@nestjs/testing"
 import { REVIEW_LEARNER, cardRowOf, stateRowOf } from "@tests/fixtures/builders/review.builder"
 import { StreakService } from "@modules/domain/streak"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { ReviewErrorCode } from "./errors/review.error"
 import type { CardRow, StateRow } from "./persistence/review.rows"
@@ -62,7 +62,7 @@ const build = async (options: Options = {}) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewGradeService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: REVIEW_SCHEDULER, useValue: scheduler },
             { provide: LOGGER, useValue: logger },

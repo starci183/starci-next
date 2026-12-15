@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm"
 import { InjectExperienceProducer, type ExperienceProducer } from "@modules/domain/career"
 import { InjectCiAttestation, type CiAttestationVerifier } from "@modules/domain/project"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectInbox, type Inbox } from "@modules/platform/inbox"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { HarnessError, HarnessErrorCode } from "./errors/harness.error"
@@ -35,7 +35,7 @@ export interface HarnessCiReceipt {
  */
 export class HarnessCiService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
         @InjectInbox() private readonly inbox: Inbox,

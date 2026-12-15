@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { eachInOrder } from "@modules/platform/primitives"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
@@ -30,7 +30,7 @@ import {
  */
 export class PracticeImportService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectPracticeSource() private readonly source: PracticeSourceReader,
         @InjectLogger() private readonly logger: Logger,

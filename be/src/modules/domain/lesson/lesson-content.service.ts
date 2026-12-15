@@ -1,7 +1,7 @@
 import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService, type EssentialPart } from "@modules/domain/entitlement"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
 import type { VersionRow } from "./persistence/lesson.rows"
 import { SELECT_PUBLISHED, SELECT_VERSION, SELECT_VERSIONS_CONTENT } from "./persistence/lesson.sql"
@@ -39,7 +39,7 @@ import type { LessonLocale } from "./lesson.contracts"
  */
 export class LessonContentService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @Optional() private readonly sources?: LessonSourceService,
     ) {}

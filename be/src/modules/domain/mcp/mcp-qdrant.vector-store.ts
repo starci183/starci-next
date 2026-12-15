@@ -2,7 +2,7 @@ import { createHash } from "node:crypto"
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, type sql } from "@modules/platform/database"
 import { InjectVectorIndex, type VectorIndex } from "@modules/integrations/qdrant"
 import {
     scopeKeyOf,
@@ -59,7 +59,7 @@ export class McpQdrantVectorStore implements McpVectorStore {
     private ready: Promise<void> | null = null
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectVectorIndex() private readonly index: VectorIndex,
         @InjectClock() private readonly clock: Clock,
     ) {}

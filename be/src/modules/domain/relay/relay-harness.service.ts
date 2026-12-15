@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import type { HarnessRunRow } from "@modules/domain/harness"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import type { RelayHarnessResultRow } from "./persistence/relay-events.rows"
 import { SELECT_HARNESS_RESULTS } from "./persistence/relay-events.sql"
 import { HARNESS_BUILD_TASK, HARNESS_DOCTOR_TASK, HARNESS_TRIAL_TASK } from "./relay-harness.policy"
@@ -19,7 +19,7 @@ const whyOf = (detail: Record<string, unknown> | null): string | null => {
  * uploaded. All of it is practice (Dang luyen); the proof of a build stage is an attested CI run recorded by the harness capability.
  */
 export class RelayHarnessService {
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /** The newest result of each e2e of every build the learner ran, for the hub and the builds. */
     buildResults(learnerId: string): Promise<ReadonlyArray<HarnessRunRow>> {

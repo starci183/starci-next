@@ -1,7 +1,7 @@
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { Test } from "@nestjs/testing"
 import { mock, mockEntityManager } from "@starci/jest-preset"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { HarnessErrorCode } from "./errors/harness.error"
 import type { HarnessRunRow } from "./harness.contracts"
 import { HarnessReadService } from "./harness-read.service"
@@ -118,7 +118,7 @@ const build = async (options: Options = {}) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             HarnessReadService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: HARNESS_OPTIONS, useValue: {} },
             { provide: LOGGER, useValue: mock<Logger>() },
         ],

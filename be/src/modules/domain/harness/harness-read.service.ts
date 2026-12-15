@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { HarnessLogEvent } from "./harness.log-events"
 import { missingLocalizedOf } from "./harness-store.policy"
@@ -84,7 +84,7 @@ export class HarnessReadService {
     private readonly audience: string
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectLogger() private readonly logger: Logger,
         @InjectHarnessOptions() options: HarnessOptions,
     ) {

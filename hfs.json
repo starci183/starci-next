@@ -2,12 +2,13 @@
   "deps": { "devAllowsLocalRegistry": true },
   "db": {
     "destructiveRulings": [
-      { "migration": "db/migrations/20261124070000_relay-events-slot-bugs.sql", "objects": ["public.relay_events.ck_relay_events_slot"], "reason": "the same guarded block drops the check and adds it again with the wider slot list (bugs and the harness slots); every row the old check admitted passes the new one, so no data is lost and the previous release keeps working", "date": "2026-11-29" },
-      { "migration": "db/migrations/20261128150000_course-case-traces.sql", "objects": ["course_case_traces_app_be_all"], "reason": "drop policy if exists before create policy on the table this same migration creates: a re-run guard, no policy existed before it", "date": "2026-11-29" },
-      { "migration": "db/migrations/20261129100000_course-concept-graphs.sql", "objects": ["course_concept_graphs_app_be_all"], "reason": "drop policy if exists before create policy on the table this same migration creates: a re-run guard, no policy existed before it", "date": "2026-11-29" }
+      { "migration": "db/migrations/core/20261124070000_relay-events-slot-bugs.sql", "objects": ["public.relay_events.ck_relay_events_slot"], "reason": "the same guarded block drops the check and adds it again with the wider slot list (bugs and the harness slots); every row the old check admitted passes the new one, so no data is lost and the previous release keeps working", "date": "2026-11-29" },
+      { "migration": "db/migrations/core/20261128150000_course-case-traces.sql", "objects": ["course_case_traces_app_be_all"], "reason": "drop policy if exists before create policy on the table this same migration creates: a re-run guard, no policy existed before it", "date": "2026-11-29" },
+      { "migration": "db/migrations/core/20261129100000_course-concept-graphs.sql", "objects": ["course_concept_graphs_app_be_all"], "reason": "drop policy if exists before create policy on the table this same migration creates: a re-run guard, no policy existed before it", "date": "2026-11-29" }
     ]
   },
   "hfs": 3,
+  "databases": { "core": { "schema": "public", "apps": ["core", "cli"], "roles": { "app": "app_be" } } },
   "kind": "app",
   "project": "starci-next",
   "sides": {
@@ -22,14 +23,15 @@
             "env": {
               "PORT": "3000",
               "HTTP_SECURITY_ALLOWED_ORIGINS": "https://fixture.example",
-              "PRIMARY_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
-              "PRIMARY_DB_SCHEMA": "public",
+              "CORE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "CORE_DB_SCHEMA": "public",
               "AUTH_JWT_ISSUER": "https://api.fixture.example",
               "AUTH_JWT_PRIVATE_KEY": "fixture-only",
               "AUTH_WEB_ORIGIN": "https://app.fixture.example",
               "STORAGE_ENDPOINT": "http://127.0.0.1:9000",
               "STORAGE_REGION": "us-east-1",
               "STORAGE_BUCKET": "fixture",
+              "REALTIME_HUB": "memory",
               "STORAGE_ACCESS_KEY_ID": "fixture-key-id",
               "STORAGE_SECRET_ACCESS_KEY": "fixture-only-value",
               "MAIL_HOST": "127.0.0.1",
@@ -46,8 +48,8 @@
             "module": "apps/cli/src/boot.ts",
             "factory": "bootRoot",
             "env": {
-              "PRIMARY_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
-              "PRIMARY_DB_SCHEMA": "public"
+              "CORE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "CORE_DB_SCHEMA": "public"
             },
             "timeoutMs": 60000
           }
@@ -61,15 +63,6 @@
         }
       ],
       "kinds": ["api", "cli", "client-cli", "realtime", "webhooks"],
-      "connections": [
-        {
-          "name": "primary",
-          "envPrefix": "PRIMARY_DB",
-          "owner": "core",
-          "isolation": "database",
-          "provider": "postgres"
-        }
-      ],
       "patterns": ["webhooks", "realtime"],
       "optionalSlots": ["be.contract.graphql", "be.contract.mcp-tools", "repo.i18n-dynamic-keys"],
       "backing": ["redis", "qdrant"]

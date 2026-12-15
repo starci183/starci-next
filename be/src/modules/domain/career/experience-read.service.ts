@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectCareerOptions } from "./career.decorators"
 import type {
     CareerSettings,
@@ -58,7 +58,7 @@ export class ExperienceReadService {
     private readonly settings: CareerSettings
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectCareerOptions() options: CareerOptions,
     ) {

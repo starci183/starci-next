@@ -4,7 +4,7 @@ import { catalogItemOf } from "@tests/fixtures/builders/lesson-read.builder"
 import { REVIEW_LEARNER, cardRowOf, stateRowOf } from "@tests/fixtures/builders/review.builder"
 import { LessonContentService, LessonReadService } from "@modules/domain/lesson"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { ReviewErrorCode } from "./errors/review.error"
 import type { CardRow, StateRow } from "./persistence/review.rows"
 import { INSERT_ANSWER, MARK_FLIPPED, SELECT_CARD, SELECT_STATE } from "./persistence/review.sql"
@@ -55,7 +55,7 @@ const build = async (state: StateRow | null, card: CardRow | null) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewItemService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: REVIEW_SCHEDULER, useValue: scheduler },
             { provide: LessonContentService, useValue: content },

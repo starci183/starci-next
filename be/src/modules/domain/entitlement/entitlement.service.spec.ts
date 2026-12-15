@@ -3,7 +3,7 @@ import type { MockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { CLOCK } from "@modules/platform/clock"
 import { ENTITLEMENT_OPTIONS } from "./entitlement.decorators"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { EntitlementError, EntitlementErrorCode } from "./errors/entitlement.error"
 import { EntitlementService } from "./entitlement.service"
 import {
@@ -20,7 +20,7 @@ const build = async (entityManager: MockEntityManager, devGrant = false): Promis
     const moduleRef = await Test.createTestingModule({
         providers: [
             EntitlementService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager },
+            { provide: CORE_ENTITY_MANAGER, useValue: entityManager },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: ENTITLEMENT_OPTIONS, useValue: { devGrant } },
         ],

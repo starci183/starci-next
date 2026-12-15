@@ -1,6 +1,6 @@
 import { mockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { RelayProjectService } from "./relay-project.service"
 import { SELECT_TASK_RESULTS } from "./persistence/relay-events.sql"
 
@@ -36,7 +36,7 @@ describe("RelayProjectService", () => {
             ],
         })
         const moduleRef = await Test.createTestingModule({
-            providers: [RelayProjectService, { provide: PRIMARY_ENTITY_MANAGER, useValue: em }],
+            providers: [RelayProjectService, { provide: CORE_ENTITY_MANAGER, useValue: em }],
         }).compile()
 
         const results = await moduleRef

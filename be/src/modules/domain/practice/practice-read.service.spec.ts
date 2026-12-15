@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing"
 import { mockEntityManager } from "@starci/jest-preset"
 import { PRACTICE_LEARNER, PRACTICE_HIDDEN_MARK, practiceContentOf } from "@tests/fixtures/builders/practice.builder"
-import { LIST_ROWS_MAX, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PracticeErrorCode } from "./errors/practice.error"
 import { PRACTICE_PATTERN_IDS } from "./practice-catalog.policy"
 import { PracticeReadService } from "./practice-read.service"
@@ -57,7 +57,7 @@ const problemRow = (order: number): ProblemRow => ({
 const build = async (queries: ReadonlyArray<readonly [string, unknown]>) => {
     const em = mockEntityManager({ query: queries })
     const moduleRef = await Test.createTestingModule({
-        providers: [PracticeReadService, { provide: PRIMARY_ENTITY_MANAGER, useValue: em }],
+        providers: [PracticeReadService, { provide: CORE_ENTITY_MANAGER, useValue: em }],
     }).compile()
     return { service: moduleRef.get(PracticeReadService), em }
 }

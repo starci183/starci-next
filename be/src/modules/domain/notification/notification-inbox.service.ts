@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { NotificationMark, NotificationPage, NotificationPageRequest } from "./notification.contracts"
 import { decodedCursor, encodedCursor } from "./notification-cursor.policy"
 import { markTarget, pageLimit } from "./notification-input.policy"
@@ -18,7 +18,7 @@ import {
 /** What a learner reads and marks of their own notifications: every statement is scoped to the learner the session names. */
 export class NotificationInboxService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
 

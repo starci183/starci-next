@@ -2,11 +2,11 @@ import { Test } from "@nestjs/testing"
 import { fakeTransaction, mockEntityManager } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { DatabaseProbeService } from "./database-probe.service"
-import { PRIMARY_ENTITY_MANAGER } from "./primary.decorators"
+import { CORE_ENTITY_MANAGER } from "./database.decorators"
 
 const build = async (entityManager: MockEntityManager) => {
     const moduleRef = await Test.createTestingModule({
-        providers: [DatabaseProbeService, { provide: PRIMARY_ENTITY_MANAGER, useValue: entityManager }],
+        providers: [DatabaseProbeService, { provide: CORE_ENTITY_MANAGER, useValue: entityManager }],
     }).compile()
     return moduleRef.get(DatabaseProbeService)
 }

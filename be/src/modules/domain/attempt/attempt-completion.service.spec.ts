@@ -5,7 +5,7 @@ import type { QueryStub } from "@tests/fixtures/builders/attempt-stub.builder"
 import { LessonContentService } from "@modules/domain/lesson"
 import { ReviewScheduleService } from "@modules/domain/review"
 import { CLOCK } from "@modules/platform/clock"
-import { LIST_ROWS_MAX, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { AttemptCompletionService } from "./attempt-completion.service"
 import { SELECT_GRADED_ACTIVITY_IDS, UPSERT_COMPLETION } from "./persistence/attempt.sql"
 
@@ -31,7 +31,7 @@ const build = async (
         ? Test.createTestingModule({
               providers: [
                   AttemptCompletionService,
-                  { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+                  { provide: CORE_ENTITY_MANAGER, useValue: em },
                   { provide: CLOCK, useValue: new FakeClock(NOW) },
                   { provide: LessonContentService, useValue: content },
                   { provide: ReviewScheduleService, useValue: review },
@@ -40,7 +40,7 @@ const build = async (
         : Test.createTestingModule({
               providers: [
                   AttemptCompletionService,
-                  { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+                  { provide: CORE_ENTITY_MANAGER, useValue: em },
                   { provide: CLOCK, useValue: new FakeClock(NOW) },
                   { provide: LessonContentService, useValue: content },
               ],

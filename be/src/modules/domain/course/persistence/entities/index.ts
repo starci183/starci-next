@@ -16,7 +16,7 @@ export {
     CourseLabFileEntity,
 }
 
-/** The entities of the course capability, named in PRIMARY_ENTITIES of platform/database/entities.ts. */
+/** The entities of the course capability, named in CORE_ENTITIES of platform/database/entities.ts. */
 export const courseEntities: ReadonlyArray<new () => object> = [
     CourseLabEntity,
     CourseLabFileEntity,

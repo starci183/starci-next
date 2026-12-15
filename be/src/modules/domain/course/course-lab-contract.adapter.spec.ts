@@ -3,7 +3,7 @@ import { Test } from "@nestjs/testing"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { RELAY_LAB_CONTRACT, type RelayLabContractPort } from "@modules/domain/relay"
 import { hiddenFilesValid, labArchiveOf } from "@modules/domain/relay/relay-lab.policy"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { CourseLabContractAdapter } from "./course-lab-contract.adapter"
 import { CourseLabService } from "./course-lab.service"
 import { courseRecordFixture, labFileFixture, labFilesRecordFixture, labRecordFixture } from "./course-lab.testing"
@@ -84,7 +84,7 @@ const world = async (held: Held = {}) => {
             CourseLabContractAdapter,
             CourseLabService,
             { provide: RELAY_LAB_CONTRACT, useExisting: CourseLabContractAdapter },
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
         ],
     }).compile()

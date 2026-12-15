@@ -18,7 +18,7 @@ export {
     ReviewStateEntity,
 }
 
-/** The entities of the review capability, named in PRIMARY_ENTITIES of platform/database/entities.ts. */
+/** The entities of the review capability, named in CORE_ENTITIES of platform/database/entities.ts. */
 export const reviewEntities: ReadonlyArray<new () => object> = [
     ReviewDeckEntity,
     ReviewDeckVersionEntity,

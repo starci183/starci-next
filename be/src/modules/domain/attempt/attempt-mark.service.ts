@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import type { ChallengeChoiceRow, HintUseRow, SectionReadRow } from "./persistence/attempt.rows"
 import {
     INSERT_HINT_USE,
@@ -21,7 +21,7 @@ export type HintUsesByLesson = ReadonlyMap<string, ReadonlySet<string>>
  */
 export class AttemptMarkService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
 

@@ -1,7 +1,7 @@
 import { mock, mockEntityManager } from "@starci/jest-preset"
 import type { MockOf } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import type { CaseResetEvent } from "@modules/platform/relay-protocol"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
 import { CourseCaseService } from "./course-case.service"
@@ -36,7 +36,7 @@ const world = async (green: ReadonlyArray<string> = []): Promise<World> => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             CourseRungService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CourseLabService, useValue: labs },
             { provide: CourseCaseService, useValue: cases },
         ],

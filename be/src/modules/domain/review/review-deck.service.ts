@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, type sql } from "@modules/platform/database"
 import { ReviewError, ReviewErrorCode } from "./errors/review.error"
 import { blankClozes } from "./cloze.policy"
 import type {
@@ -58,7 +58,7 @@ const STATS_DAYS_DEFAULT = 28
 /** The decks of the picker, adding and removing a deck, the daily goal and the statistics. */
 export class ReviewDeckService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
 

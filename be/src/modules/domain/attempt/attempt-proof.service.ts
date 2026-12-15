@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { RecordMutationScoreParams } from "./attempt.contracts"
 import { AttemptError, AttemptErrorCode } from "./errors/attempt.error"
 import { provedLevelOf } from "./outcome-level.policy"
@@ -15,7 +15,7 @@ import { RAISE_PROVED, UPSERT_INCIDENT_SCORE } from "./persistence/attempt.sql"
  */
 export class AttemptProofService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
 

@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm"
 import { LessonContentService } from "@modules/domain/lesson"
 import { ReviewScheduleService } from "@modules/domain/review"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import type { AttemptRow, CompletionRow } from "./persistence/attempt.rows"
 import { SELECT_GRADED_ACTIVITY_IDS, UPSERT_COMPLETION } from "./persistence/attempt.sql"
 
@@ -11,7 +11,7 @@ import { SELECT_GRADED_ACTIVITY_IDS, UPSERT_COMPLETION } from "./persistence/att
 /** Finishes a lesson: once every required activity is graded it records the completion and opens the 1, 7 and 21 day reviews. */
 export class AttemptCompletionService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly content: LessonContentService,
         @Optional() private readonly review?: ReviewScheduleService,

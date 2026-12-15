@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import { harnessRawFiles } from "@tests/fixtures/builders/harness.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { HarnessErrorCode } from "./errors/harness.error"
 import { convertRawHarness } from "./harness-raw.policy"
@@ -38,7 +38,7 @@ const build = async (stubs: Stubs = {}, files = harnessRawFiles(), present = tru
     const moduleRef = await Test.createTestingModule({
         providers: [
             HarnessImportService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: HARNESS_SOURCE, useValue: source },
             { provide: LOGGER, useValue: logger },

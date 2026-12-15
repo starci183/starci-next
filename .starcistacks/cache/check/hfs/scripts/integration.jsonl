@@ -1,6 +1,12 @@
-{"data":{},"findings":[],"hash":"6d0e22a10851e8af9bef3679a148c036294c67603ebf79d22f362539d1ade9ea","path":"scripts/integration/gallery-capture.mjs","step":"file-rules"}
-{"data":{},"findings":[],"hash":"88e15394b23c6baa2d4aebe721599bf81d15da7e031ba4555d478edd8cf6ea91","path":"scripts/integration/gallery-seed.mjs","step":"file-rules"}
+{"data":{},"findings":[],"hash":"4d3c1bf6b991287e050e7ee614b2499910e6fd364d4a680157c1c3d581476ca5","path":"scripts/integration/gallery-capture.mjs","step":"file-rules"}
+{"data":["node:child_process","node:fs","node:module","node:os","node:path","node:url"],"findings":[],"hash":"7e48b696267086479aa74e3710b67dbfc9ad3ee0771453f834c3c026af739c66","path":"scripts/integration/gallery-capture.mjs","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"00805ffc54117a0b6d7bfe14d7f0ec962577a9151aaa761d1585d16156f5d61f","path":"scripts/integration/gallery-seed.mjs","step":"file-rules"}
+{"data":["node:child_process","node:crypto","node:fs","node:module","node:path","pg","socket.io-client"],"findings":[],"hash":"171f4b0e53b5f2cd23024c781d08736c7205df67389c7178bab739524eebd08e","path":"scripts/integration/gallery-seed.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"dd1bf6cab6c902afa2bce7a629ca35354a16ba4a416408705345c23647a41913","path":"scripts/integration/gallery-sign-in.mjs","step":"file-rules"}
-{"data":{},"findings":[],"hash":"6db3032599c469d8e56e2e906f109e008eed1ec73d3697586d0cb38c52ebc6a7","path":"scripts/integration/lesson-type-probe.mjs","step":"file-rules"}
-{"data":{},"findings":[],"hash":"79fabd94befe35fea2ac480ec51a8e174aec00b3344729dcdc9e7cdf272f1c20","path":"scripts/integration/relay-manifest-key.mjs","step":"file-rules"}
-{"data":{},"findings":[],"hash":"179af8446636d845cf67888fb615f1fc4819375e1e49aad6958d32c8fb0647a9","path":"scripts/integration/simulate-sepay-ipn.mjs","step":"file-rules"}
+{"data":["node:fs"],"findings":[],"hash":"d186f2afab2e597bf883b875c0078aa25f2519c89b331c48f064fafb4dac7182","path":"scripts/integration/gallery-sign-in.mjs","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"408a37a9d56848565653da6259443fc06bd6e01a7e2ff9e5aad04e6fc2ec96f5","path":"scripts/integration/lesson-type-probe.mjs","step":"file-rules"}
+{"data":["node:fs","node:os","node:path","node:url"],"findings":[],"hash":"66b25568d5b7aca8bc5547450b6ec50131302ec9b1b37b2d632b06a9831cc826","path":"scripts/integration/lesson-type-probe.mjs","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"4613e992ab6cf7838e987c65e52c31d6262614062266f264ae0bf0bffd85accb","path":"scripts/integration/relay-manifest-key.mjs","step":"file-rules"}
+{"data":["node:crypto","node:fs","node:os","node:path"],"findings":[],"hash":"603ee82d3739d7e8655e1663b3e3a4e47bf02670060be02e70b0fe554ddfac78","path":"scripts/integration/relay-manifest-key.mjs","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"b584d07184192189cb5e202d62d2f27e8c2de306bf1cfc99cad1f3da2f669fcb","path":"scripts/integration/simulate-sepay-ipn.mjs","step":"file-rules"}
+{"data":["node:child_process","node:crypto","node:fs","node:path","pg"],"findings":[],"hash":"c80db80a003b60209c808404f0749237ed3b212101d22b71fa081cf61370959e","path":"scripts/integration/simulate-sepay-ipn.mjs","step":"unit:image-inputs-imports"}

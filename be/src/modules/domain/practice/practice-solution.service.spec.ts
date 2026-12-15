@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, mockEntityManager } from "@starci/jest-preset"
 import { PRACTICE_LEARNER, PRACTICE_HIDDEN_MARK } from "@tests/fixtures/builders/practice.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PracticeErrorCode } from "./errors/practice.error"
 import { PracticeSolutionService } from "./practice-solution.service"
 import type { SolutionRevealRow, SolutionRow } from "./persistence/practice.rows"
@@ -34,7 +34,7 @@ const build = async (rows: ReadonlyArray<SolutionRow>, reveal: ReadonlyArray<Sol
     const moduleRef = await Test.createTestingModule({
         providers: [
             PracticeSolutionService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
         ],
     }).compile()

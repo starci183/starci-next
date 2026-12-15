@@ -6,18 +6,18 @@ import { DatabaseProbeService } from "./database-probe.service"
 import { DATABASE_OPTIONS } from "./database.port"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./database.module-definition"
 import { DatabaseError, DatabaseErrorCode } from "./errors/database.error"
-import { PRIMARY_CONNECTION } from "./primary.connection"
-import { DATABASE_PROBE, PRIMARY_ENTITY_MANAGER } from "./primary.decorators"
+import { CORE_CONNECTION } from "./database.connection"
+import { DATABASE_PROBE, CORE_ENTITY_MANAGER } from "./database.decorators"
 
 /** The `schema` option of a connection, left out when the connection names none. */
 const schemaOption = (schema: string | undefined): Partial<Record<"schema", string>> =>
     schema === undefined ? {} : { schema }
 
 /** The token each declared connection provides its shared EntityManager under. */
-type EntityManagerToken = typeof PRIMARY_ENTITY_MANAGER
+type EntityManagerToken = typeof CORE_ENTITY_MANAGER
 
 const ENTITY_MANAGER_TOKENS: ReadonlyMap<string, EntityManagerToken> = new Map<string, EntityManagerToken>([
-    [PRIMARY_CONNECTION, PRIMARY_ENTITY_MANAGER],
+    [CORE_CONNECTION, CORE_ENTITY_MANAGER],
 ])
 
 /**
@@ -59,7 +59,7 @@ export class DatabaseModule extends ConfigurableModuleClass {
                 },
             }
         })
-        const probes = options.connections.some((connection) => connection.name === PRIMARY_CONNECTION)
+        const probes = options.connections.some((connection) => connection.name === CORE_CONNECTION)
             ? [{ provide: DATABASE_PROBE, useClass: DatabaseProbeService }]
             : []
         return {

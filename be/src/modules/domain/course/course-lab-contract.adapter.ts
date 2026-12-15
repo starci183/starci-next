@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, type sql } from "@modules/platform/database"
 import {
     labProjectOf,
     type RelayLabContract,
@@ -39,7 +39,7 @@ import type { CourseCourseRow, CourseLabFilesMetaRow, CourseLabFilesSliceRow } f
  */
 export class CourseLabContractAdapter implements RelayLabContractPort {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         private readonly labs: CourseLabService,
     ) {}
 

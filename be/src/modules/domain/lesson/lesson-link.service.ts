@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import type { LessonLocale } from "./lesson.contracts"
 import type { ModuleLessonRow } from "./persistence/lesson.rows"
 import { SELECT_MODULE_LESSONS } from "./persistence/lesson.sql"
@@ -23,7 +23,7 @@ export interface LessonModuleLinks {
 @Injectable()
 /** Finds the live lessons that came from the V1 course modules other parts name, so they can link back to Essentials. */
 export class LessonLinkService {
-    constructor(@InjectPrimaryEntityManager() private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /** The live lessons of each module slug, titled in one locale; a slug with no live lesson is absent from the answer. */
     async ofModules(moduleRefs: ReadonlyArray<string>, locale: LessonLocale): Promise<LessonModuleLinks> {

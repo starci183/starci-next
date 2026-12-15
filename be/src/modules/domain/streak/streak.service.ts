@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { StreakError, StreakErrorCode } from "./errors/streak.error"
 import type { ActionDayRow, StateRow } from "./persistence/streak.rows"
 import { INSERT_ACTION, INSERT_STATE, LOCK_STATE, SELECT_ACTION_DAYS, UPDATE_STATE } from "./persistence/streak.sql"
@@ -81,7 +81,7 @@ export class StreakService {
     private readonly rules: StreakRules
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectStreakOptions() options: StreakOptions,
     ) {

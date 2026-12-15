@@ -3,7 +3,7 @@ import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jes
 import type { MockEntityManager } from "@starci/jest-preset"
 import { practiceFilesOf, practiceIntroFilesOf } from "@tests/fixtures/builders/practice.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { PracticeErrorCode } from "./errors/practice.error"
 import { buildPracticeDraft } from "./practice-draft.policy"
@@ -39,7 +39,7 @@ const build = async (
     const moduleRef = await Test.createTestingModule({
         providers: [
             PracticeImportService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: transaction.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: transaction.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: PRACTICE_SOURCE, useValue: source },
             { provide: LOGGER, useValue: logger },

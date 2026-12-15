@@ -23,7 +23,7 @@ import {
     type RelayResultsRequest,
 } from "@modules/domain/project"
 import { StreakModule, StreakService } from "@modules/domain/streak"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { InboxModule } from "@modules/platform/inbox"
 import { PROBE_TRANSPORT, type ProbeReply, type ProbeTransport } from "@modules/integrations/probe"
 
@@ -153,7 +153,7 @@ export const projectModules: ReadonlyArray<ModuleFactory> = [
             CareerModule.register({ isGlobal: true }),
             StreakModule.register({ isGlobal: true }),
             NotificationModule.register({ isGlobal: true }),
-            InboxModule.register({ isGlobal: true, connection: PRIMARY_ENTITY_MANAGER }),
+            InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
             WorldProbeModule,
         ],
     }),

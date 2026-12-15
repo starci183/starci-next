@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { Outcome } from "@modules/platform/primitives"
 import {
     InjectSepayClient,
@@ -76,7 +76,7 @@ interface ReturnUrls {
  */
 export class PurchaseService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectSepayClient() private readonly sepay: SepayClient,
         @InjectPayosClient() private readonly payos: PayosClient,

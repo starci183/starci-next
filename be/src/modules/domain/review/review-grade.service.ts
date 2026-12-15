@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { StreakService, addDays, dayOf } from "@modules/domain/streak"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, type sql } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ReviewError, ReviewErrorCode } from "./errors/review.error"
 import type { CardRow, CountRow, GoalRow, ReviewRow, StateRow } from "./persistence/review.rows"
@@ -43,7 +43,7 @@ export interface GradeReviewParams {
  */
 export class ReviewGradeService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectReviewScheduler() private readonly scheduler: ReviewScheduler,
         @InjectLogger() private readonly logger: Logger,

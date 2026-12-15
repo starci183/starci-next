@@ -1,0 +1,24 @@
+{{- if not .Values.dataOnly }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  rules:
+    {{- range $route := .Values.routes }}
+    - host: {{ $route.host }}
+      http:
+        paths:
+          {{- range $p := $route.paths }}
+          - path: {{ $p.path }}
+            pathType: {{ $p.type }}
+            backend:
+              service: {name: {{ $p.service }}, port: {name: service}}
+          {{- end }}
+    {{- end }}
+{{- end }}

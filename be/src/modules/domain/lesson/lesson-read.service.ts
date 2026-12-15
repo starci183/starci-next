@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
 import type { CatalogRow, RelatedTopicRow, TopicLessonRow, TopicRow, VersionRow } from "./persistence/lesson.rows"
 import {
@@ -33,7 +33,7 @@ import { toCatalogItem, toLessonView } from "./lesson-view.mapper"
 /** Serves the learner-facing reads of the live lessons: the catalog and one lesson's public projection. */
 export class LessonReadService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
     ) {}
 

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { PathError, PathErrorCode } from "./errors/path.error"
 import { PATH_DEFINITIONS, definitionOf } from "./path-catalog.policy"
 import { activeOf, viewOf } from "./path-view.policy"
@@ -16,7 +16,7 @@ import { SELECT_CHOICE, UPSERT_CHOICE } from "./persistence/path.sql"
  */
 export class PathService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
 

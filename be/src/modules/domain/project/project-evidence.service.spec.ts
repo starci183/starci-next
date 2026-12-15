@@ -16,7 +16,7 @@ import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/en
 import { NOTIFICATION_PRODUCER, type NotificationProducerPort } from "@modules/domain/notification"
 import { StreakService } from "@modules/domain/streak"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import type { ConceptLessonRef } from "./project.contracts"
 import { ProjectEvidenceService } from "./project-evidence.service"
@@ -119,7 +119,7 @@ const build = async (world: World = {}) => {
         providers: [
             ProjectEvidenceService,
             { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: LOGGER, useValue: logger },
             { provide: PROJECT_LESSONS, useValue: lessons },

@@ -4,7 +4,7 @@ import { LEARNER } from "@tests/fixtures/builders/attempt.builder"
 import { simulationActivityOf } from "@tests/fixtures/builders/lesson.builder"
 import { LessonContentService } from "@modules/domain/lesson"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { AttemptSimulationService } from "./attempt-simulation.service"
 import { AttemptErrorCode } from "./errors/attempt.error"
 import { UPSERT_SIMULATION_PROGRESS } from "./persistence/attempt.sql"
@@ -44,7 +44,7 @@ const build = async (
     const moduleRef = await Test.createTestingModule({
         providers: [
             AttemptSimulationService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LessonContentService, useValue: content },
         ],

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { isRecord } from "@modules/platform/primitives"
 import { CHECK_DOCUMENT_SETS } from "./project-check-document.set"
 import type { CheckSetFiles } from "./project-check-set.contracts"
@@ -28,7 +28,7 @@ const textOf = (body: Record<string, unknown>): string => {
  */
 export class ProjectCheckSetStoreAdapter implements ProjectCheckSource {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         private readonly disk: ProjectCheckSetDiskAdapter,
     ) {}
 

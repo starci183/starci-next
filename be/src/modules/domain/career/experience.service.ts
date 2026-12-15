@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectCareerOptions } from "./career.decorators"
 import type {
     CareerSettings,
@@ -54,7 +54,7 @@ export class ExperienceService implements ExperienceProducer {
     private readonly settings: CareerSettings
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectCareerOptions() options: CareerOptions,

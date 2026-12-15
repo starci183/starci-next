@@ -12,7 +12,7 @@ export {
     PracticeSubmissionEntity,
 }
 
-/** The entities of the practice capability, named in PRIMARY_ENTITIES of platform/database/entities.ts. */
+/** The entities of the practice capability, named in CORE_ENTITIES of platform/database/entities.ts. */
 export const practiceEntities: ReadonlyArray<new () => object> = [
     PracticeProblemVersionEntity,
     PracticeSubmissionEntity,

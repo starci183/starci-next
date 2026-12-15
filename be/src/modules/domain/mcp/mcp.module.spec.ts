@@ -6,7 +6,7 @@ import { HarnessReadService } from "@modules/domain/harness"
 import { LessonReadService, LessonSourceService } from "@modules/domain/lesson"
 import { RelayDeviceService, RelayFeedService } from "@modules/domain/relay"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { McpModule } from "./mcp.module"
 import { McpServerFactory } from "./mcp-server.factory"
 import { McpTokenService } from "./mcp-token.service"
@@ -22,7 +22,7 @@ import { McpTutorService } from "./mcp-tutor.service"
         { provide: RelayDeviceService, useValue: {} },
         { provide: RelayFeedService, useValue: {} },
         { provide: CLOCK, useValue: new FakeClock("2026-11-17T00:00:00.000Z") },
-        { provide: PRIMARY_ENTITY_MANAGER, useValue: mockEntityManager() },
+        { provide: CORE_ENTITY_MANAGER, useValue: mockEntityManager() },
     ],
     exports: [
         LessonReadService,
@@ -32,7 +32,7 @@ import { McpTutorService } from "./mcp-tutor.service"
         RelayDeviceService,
         RelayFeedService,
         CLOCK,
-        PRIMARY_ENTITY_MANAGER,
+        CORE_ENTITY_MANAGER,
     ],
 })
 class NeighboursModule {}

@@ -5,7 +5,7 @@ import { JUDGE0_GATEWAY, Judge0Error, Judge0ErrorCode } from "@modules/integrati
 import type { Judge0CaseResult, Judge0Gateway } from "@modules/integrations/judge0"
 import { isRecord } from "@modules/platform/primitives"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER } from "@modules/platform/logging"
 import type { Logger } from "@modules/platform/logging"
 import { TIMER } from "@modules/platform/retry"
@@ -117,7 +117,7 @@ const build = async (setup: Setup = {}) => {
         providers: [
             PracticeSubmissionService,
             PracticeJudgeLanesService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: TIMER, useValue: timer },
             { provide: LOGGER, useValue: logger },

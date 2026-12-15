@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing"
 import { mockEntityManager } from "@starci/jest-preset"
 import { PRACTICE_LEARNER } from "@tests/fixtures/builders/practice.builder"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
 import { PracticeHistoryService } from "./practice-history.service"
 import { encodedSubmissionsCursor } from "./practice-page.policy"
@@ -28,7 +28,7 @@ const build = async (rows: ReadonlyArray<SubmissionHistoryRow>, options: Practic
     const moduleRef = await Test.createTestingModule({
         providers: [
             PracticeHistoryService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: PRACTICE_OPTIONS, useValue: options },
         ],
     }).compile()

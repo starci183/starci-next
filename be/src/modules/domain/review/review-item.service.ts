@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { LessonContentService, LessonReadService } from "@modules/domain/lesson"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { clozeChoices, revealAnswer } from "./cloze.policy"
 import { ReviewError, ReviewErrorCode } from "./errors/review.error"
 import type { CardRow, StateRow } from "./persistence/review.rows"
@@ -32,7 +32,7 @@ export interface HeldItem {
 /** Serves one item at a time: the question, the cloze check, the answer after a flip or a written answer, and nothing earlier. */
 export class ReviewItemService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectReviewScheduler() private readonly scheduler: ReviewScheduler,
         private readonly content: LessonContentService,

@@ -31,7 +31,7 @@ import {
 import { LessonContentService, type LessonActivity } from "@modules/domain/lesson"
 import { StreakService } from "@modules/domain/streak"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { TIMER, type Timer } from "@modules/platform/retry"
 import { ATTEMPT_COACH, type AttemptCoach } from "./attempt-coach.port"
@@ -89,7 +89,7 @@ const build = async (queries: ReadonlyArray<QueryStub>, found: AttemptServerActi
     const moduleRef = await Test.createTestingModule({
         providers: [
             AttemptService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: TIMER, useValue: timer },
             { provide: LOGGER, useValue: logger },

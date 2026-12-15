@@ -1,0 +1,6 @@
+apiVersion: v2
+name: starci-next
+type: application
+description: starci-next services for a private k3s guest
+version: 0.0.13
+appVersion: v0.0.13

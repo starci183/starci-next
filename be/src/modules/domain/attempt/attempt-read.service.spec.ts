@@ -9,7 +9,7 @@ import {
     resultOf,
 } from "@tests/fixtures/builders/attempt.builder"
 import type { QueryStub } from "@tests/fixtures/builders/attempt-stub.builder"
-import { LIST_ROWS_MAX, PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LessonContentService, LessonReadService, type LessonOutline, type LessonView } from "@modules/domain/lesson"
 import { ReviewScheduleService } from "@modules/domain/review"
 import { AttemptOpenerService } from "./attempt-opener.service"
@@ -67,7 +67,7 @@ const build = async (em: MockEntityManager, lessonFound = true) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             AttemptReadService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: LessonReadService, useValue: lessons },
             { provide: LessonContentService, useValue: content },
             { provide: ReviewScheduleService, useValue: review },
@@ -286,7 +286,7 @@ describe("AttemptOpenerService scores a story-driven opener", () => {
     const buildOpener = async (rows: ReadonlyArray<OpenerScoreRow>) => {
         const em = mockEntityManager({ query: [SELECT_OPENER_SCORES, [...rows]] })
         const moduleRef = await Test.createTestingModule({
-            providers: [AttemptOpenerService, { provide: PRIMARY_ENTITY_MANAGER, useValue: em }],
+            providers: [AttemptOpenerService, { provide: CORE_ENTITY_MANAGER, useValue: em }],
         }).compile()
         return moduleRef.get(AttemptOpenerService)
     }

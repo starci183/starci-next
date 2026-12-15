@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PathErrorCode } from "./errors/path.error"
 import { PATH_IDS } from "./path.contracts"
 import { PathService } from "./path.service"
@@ -21,7 +21,7 @@ const build = async (rows: { chosen?: ChoiceRow; stored?: ChoiceRow } = {}) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             PathService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
         ],
     }).compile()

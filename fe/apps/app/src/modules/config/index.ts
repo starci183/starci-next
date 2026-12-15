@@ -1,3 +1,19 @@
+import { createPublicEnv } from "@starci/next-data"
+
+/** Only these non-secret settings cross the document boundary. */
+const runtime = createPublicEnv([
+    "NEXT_PUBLIC_SITE_URL",
+    "NEXT_PUBLIC_STATICS_URL",
+    "NEXT_PUBLIC_LOCAL_API_URL",
+    "NEXT_PUBLIC_API_URL",
+    "NEXT_PUBLIC_AUTH_GOOGLE",
+    "NEXT_PUBLIC_AUTH_GITHUB",
+    "NEXT_PUBLIC_LESSON_AUDIT",
+])
+
+/** Server-rendered public settings for this deployment. */
+export const publicSettingsScript = runtime.scriptProps
+
 /**
  * The only reader of `process.env` in this app. A value is read when it is asked for, not when the file loads, and a
  * missing value stops the caller with a named error: there is no localhost fallback.
@@ -9,11 +25,11 @@ const required = (name: string, value: string | undefined): string => {
 }
 
 /** The public origin of the app, the base of every absolute metadata URL; throws when `NEXT_PUBLIC_SITE_URL` is not set. */
-export const siteUrl = (): string => required("NEXT_PUBLIC_SITE_URL", process.env.NEXT_PUBLIC_SITE_URL)
+export const siteUrl = (): string => required("NEXT_PUBLIC_SITE_URL", runtime.publicEnv("NEXT_PUBLIC_SITE_URL"))
 
 /** The public base of the repo-owned media: the full prefix of the statics in the project store (`<storage origin>/<bucket>/<prefix>`); throws when `NEXT_PUBLIC_STATICS_URL` is not set. */
 export const staticsBase = (): string =>
-    required("NEXT_PUBLIC_STATICS_URL", process.env.NEXT_PUBLIC_STATICS_URL).replace(/\/+$/u, "")
+    required("NEXT_PUBLIC_STATICS_URL", runtime.publicEnv("NEXT_PUBLIC_STATICS_URL")).replace(/\/+$/u, "")
 
 /** The URL of one static from its staticsKey, the path under `statics/` (`art/topics/databases.webp`); code holds keys, never URLs. */
 export const staticsUrl = (key: string): string => `${staticsBase()}/${key}`
@@ -28,11 +44,11 @@ const onLocalHost = (): boolean =>
  * local api (the refresh cookie stays same-site), the app opened on the tunnel origin calls the tunnel api.
  */
 export const apiUrl = (): string => {
-    const local = process.env.NEXT_PUBLIC_LOCAL_API_URL
+    const local = runtime.publicEnv("NEXT_PUBLIC_LOCAL_API_URL")
     const origin =
         local !== undefined && local !== "" && onLocalHost()
             ? local
-            : required("NEXT_PUBLIC_API_URL", process.env.NEXT_PUBLIC_API_URL)
+            : required("NEXT_PUBLIC_API_URL", runtime.publicEnv("NEXT_PUBLIC_API_URL"))
     return origin.endsWith("/") ? origin.slice(0, -1) : origin
 }
 
@@ -40,13 +56,13 @@ export const apiUrl = (): string => {
 export const graphqlUrl = (): string => `${apiUrl()}/graphql`
 
 /** Whether the back end has Google sign-in configured (`NEXT_PUBLIC_AUTH_GOOGLE=true`, set with the back end GOOGLE_CLIENT_ID): the sign-in card draws its Google button only then, so no environment shows a dead button. */
-export const googleSignInEnabled = (): boolean => process.env.NEXT_PUBLIC_AUTH_GOOGLE === "true"
+export const googleSignInEnabled = (): boolean => runtime.publicEnv("NEXT_PUBLIC_AUTH_GOOGLE") === "true"
 
 /** Whether the back end has GitHub sign-in configured (`NEXT_PUBLIC_AUTH_GITHUB=true`, set with the back end GITHUB_CLIENT_ID): the sign-in card draws its GitHub button only then, so no environment shows a dead button. */
-export const githubSignInEnabled = (): boolean => process.env.NEXT_PUBLIC_AUTH_GITHUB === "true"
+export const githubSignInEnabled = (): boolean => runtime.publicEnv("NEXT_PUBLIC_AUTH_GITHUB") === "true"
 
 /**
  * Whether the lesson pages carry the Audit tab (`NEXT_PUBLIC_LESSON_AUDIT=true`, owner 2026-11-28): set by the dev stack alone; the
  * staging and production images build it "false", so there the tab and its `?page=audit` address do not exist.
  */
-export const lessonAuditEnabled = (): boolean => process.env.NEXT_PUBLIC_LESSON_AUDIT === "true"
+export const lessonAuditEnabled = (): boolean => runtime.publicEnv("NEXT_PUBLIC_LESSON_AUDIT") === "true"

@@ -1,5 +1,5 @@
 // Makes the development Ed25519 key pair the relay signs task manifests with, so the learner CLI can verify them.
-// Run once per machine before `starci app stack up --env dev`: node scripts/integration/relay-manifest-key.mjs [--dir <folder>]
+// Run once per machine before `starci app stack up --env dev/app`: node scripts/integration/relay-manifest-key.mjs [--dir <folder>]
 // The private key (manifest-signing.pem) is read by the relay as RELAY_MANIFEST_SIGNING_KEY_FILE; the public key
 // (manifest-public.pem) is what the CLI verifies with: export STARCI_NEXT_MANIFEST_KEY="$(cat <dir>/manifest-public.pem)".
 // Development only: a production relay gets a sealed key. Nothing here is a secret of the product, and nothing is printed but paths.

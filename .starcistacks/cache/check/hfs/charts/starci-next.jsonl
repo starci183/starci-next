@@ -1,0 +1,7 @@
+{"data":{},"findings":[],"hash":"2f2a943a8a65cfecec5fba909df0f963646cc5a7d2c500476ca9ba10f77a12ac","path":"charts/starci-next/Chart.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2a62b9828a4c42c90891febee2e550e874a1d29309d56dc79791dade53f57d8c","path":"charts/starci-next/templates/_helpers.tpl","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c23477e6fecf96dfe790a4cd4b216b90b0149fbbfa272164acf88ff367d88d99","path":"charts/starci-next/templates/ingress.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2c5df1861c23af10948badad8f795b1c2ba28026f71c8dc2d3ee4293bf33fc06","path":"charts/starci-next/templates/migrate.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"4d31666ebb232c8296c6031d7ad749cf6d0260b0e1ede5bf25d49d390a64f7f0","path":"charts/starci-next/templates/redis-network.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2a9ef01617e5be107c1b1fe75db600da6a1c3d052cbb5d00b6defed20879a3e8","path":"charts/starci-next/templates/services.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"08de1f2cd9bb92d27eddc4df4bfbb44e33e52d66d50bd6b4ebf2502c99cdedb8","path":"charts/starci-next/values.yaml","step":"file-rules"}

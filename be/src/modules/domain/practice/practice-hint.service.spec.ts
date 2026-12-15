@@ -3,7 +3,7 @@ import { FakeClock, fakeTransaction, mockEntityManager } from "@starci/jest-pres
 import type { FakeTransaction } from "@starci/jest-preset"
 import { PRACTICE_LEARNER, practiceContentOf } from "@tests/fixtures/builders/practice.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
 import { PracticeHintService } from "./practice-hint.service"
 import type { HintMaxRow, ProblemRow } from "./persistence/practice.rows"
@@ -39,7 +39,7 @@ const build = async (problems: ReadonlyArray<ProblemRow>, highest: number | null
     const moduleRef = await Test.createTestingModule({
         providers: [
             PracticeHintService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
         ],
     }).compile()

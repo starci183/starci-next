@@ -12,7 +12,7 @@ import {
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { PROBE_TRANSPORT, type ProbeReply, type ProbeTransport } from "@modules/integrations/probe"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { TIMER } from "@modules/platform/retry"
 import { ProjectError } from "./errors/project.error"
 import { PROJECT_OPTIONS } from "./project.decorators"
@@ -74,7 +74,7 @@ const build = async (world: World = {}, options: ProjectOptions = {}) => {
             ProjectCheckSetService,
             ProjectProbeSinkService,
             { provide: PROJECT_CHECK_SOURCE, useValue: source },
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: TIMER, useValue: { schedule: (callback: () => void) => (callback(), () => undefined) } },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },

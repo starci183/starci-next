@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX, type sql } from "@modules/platform/database"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
 import { InjectRelayOptions } from "./relay.decorators"
@@ -65,7 +65,7 @@ type SqlText = ReturnType<typeof sql>
  */
 export class RelayDeviceService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectRelayOptions() private readonly options: RelayOptions,

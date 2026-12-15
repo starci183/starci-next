@@ -1,7 +1,7 @@
 import { mock, mockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { CourseErrorCode } from "./errors/course.error"
 import { CourseLabService } from "./course-lab.service"
 import { conceptGraphRecordFixture, labRecordFixture } from "./course-lab.testing"
@@ -33,7 +33,7 @@ const world = async (
     const moduleRef = await Test.createTestingModule({
         providers: [
             CourseLabService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
         ],
     }).compile()

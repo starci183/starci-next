@@ -2,7 +2,7 @@ import { FakeClock, fakeTransaction, mockEntityManager } from "@starci/jest-pres
 import { Test } from "@nestjs/testing"
 import { REVIEW_LEARNER } from "@tests/fixtures/builders/review.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { ReviewErrorCode } from "./errors/review.error"
 import {
     COUNT_ACTIVE_DAYS,
@@ -59,7 +59,7 @@ const build = async (exists = 1) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewDeckService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
         ],
     }).compile()
@@ -223,7 +223,7 @@ const buildDetail = async (options: { added?: boolean; goal?: number | null; dec
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewDeckService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
         ],
     }).compile()

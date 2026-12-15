@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import type { NotificationKind, NotificationParams } from "./notification.contracts"
 import { NotificationLogEvent } from "./notification.log-events"
@@ -13,7 +13,7 @@ import { INSERT_NOTIFICATION } from "./persistence/notification.sql"
 /** The only writer of new notifications: other parts reach it through the producer port. */
 export class NotificationService implements NotificationProducerPort {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
     ) {}

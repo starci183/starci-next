@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm"
 import { EssentialsExperienceService, previewLineOf } from "@modules/domain/career"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { isRecord } from "@modules/platform/primitives"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
 import type { ConceptDefinition, EvidenceRow, ProjectLocale } from "./project.contracts"
@@ -61,7 +61,7 @@ const newestOf = (rows: ReadonlyArray<EvidenceRow>): EvidenceRow | null =>
  */
 export class ProjectExtrasService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,

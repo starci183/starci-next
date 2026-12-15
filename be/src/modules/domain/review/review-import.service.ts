@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { eachInOrder } from "@modules/platform/primitives"
 import { buildDeckDraft, deckHashOf } from "./deck-draft.policy"
@@ -20,7 +20,7 @@ import type { ImportReviewDecksParams, ReviewDeckDraft, ReviewImportReport, Revi
  */
 export class ReviewImportService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectReviewSource() private readonly source: ReviewSourceReader,
         @InjectLogger() private readonly logger: Logger,

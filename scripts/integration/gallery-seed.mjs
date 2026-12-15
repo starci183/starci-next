@@ -79,9 +79,9 @@ const emailOf = (key) => `gallery-${key}@example.test`
 
 // ---------------------------------------------------------------------------------------------------------------- custody and database
 
-/** Runs `starci app secret get --env dev` (never any other env); the value is never printed, only the host-local file path. */
+/** Runs `starci app secret get --env dev/app` (never any other env); the value is never printed, only the host-local file path. */
 const devSecretFile = (slug, key) => {
-    const run = spawnSync(`npx starci app secret get --env dev ${slug} ${key} --to-file`, {
+    const run = spawnSync(`npx starci app secret get --env dev/app ${slug} ${key} --to-file`, {
         encoding: "utf8",
         shell: true,
     })
@@ -90,7 +90,7 @@ const devSecretFile = (slug, key) => {
     return match[1].trim()
 }
 let dbUrlPath
-/** The dev custody file of the database url (member db, key PRIMARY_DB_URL), opened on first use. */
+/** The dev custody file of the database url (member db, key CORE_DB_URL), opened on first use. */
 /**
  * The dev database url of the back end (the app_be role): the sealed member key when it is there, else the file `stack up` materializes beside the
  * members of the db custody (its directory is the one of the real db key DB_OWNER_PASSWORD). Opened on first use.
@@ -98,12 +98,12 @@ let dbUrlPath
 const dbUrlFile = () => {
     if (dbUrlPath !== undefined) return dbUrlPath
     const owner = devSecretFile("db", "DB_OWNER_PASSWORD")
-    const sealed = spawnSync("npx starci app secret get --env dev db PRIMARY_DB_URL --to-file", {
+    const sealed = spawnSync("npx starci app secret get --env dev/app db CORE_DB_URL --to-file", {
         encoding: "utf8",
         shell: true,
     })
     const named = /^[A-Z0-9_]+_FILE=([^\r\n]+)/m.exec(`${sealed.stdout ?? ""}\n${sealed.stderr ?? ""}`)
-    const materialized = join(dirname(owner), "PRIMARY_DB_URL")
+    const materialized = join(dirname(owner), "CORE_DB_URL")
     dbUrlPath = sealed.status === 0 && named ? named[1].trim() : materialized
     if (!existsSync(dbUrlPath)) fail("could not open the dev database url (start the dev stack first)")
     return dbUrlPath
@@ -268,8 +268,8 @@ const cli = (verbArgs) => {
         env: {
             ...process.env,
             NODE_ENV: "development",
-            PRIMARY_DB_URL_FILE: dbUrlFile(),
-            PRIMARY_DB_SCHEMA: process.env.PRIMARY_DB_SCHEMA ?? "public",
+            CORE_DB_URL_FILE: dbUrlFile(),
+            CORE_DB_SCHEMA: process.env.CORE_DB_SCHEMA ?? "public",
             ENTITLEMENT_DEV_GRANT: "true",
             CAREER_DEV_SEED: "true",
         },

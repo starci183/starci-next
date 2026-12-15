@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, builder, fakeIds, mock, mockEntityManager } from "@starci/jest-preset"
 import { PathService } from "@modules/domain/path"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { IDS } from "@modules/platform/ids"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { ProfileErrorCode } from "./errors/profile.error"
@@ -45,7 +45,7 @@ const build = async (row: ProfileRow | null = null, options: ProfileOptions = {}
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProfileService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: IDS, useValue: fakeIds() },
             { provide: LOGGER, useValue: logger },

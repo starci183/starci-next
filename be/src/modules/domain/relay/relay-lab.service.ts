@@ -2,7 +2,7 @@ import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectRealtimeHub, type RealtimeHub } from "@modules/platform/realtime"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
 import type { DevicePrincipal, RelayDevice } from "./relay.contracts"
@@ -137,7 +137,7 @@ export class RelayLabService {
     private readonly contracts: RelayLabContractPort
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectRealtimeHub() private readonly hub: RealtimeHub,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,

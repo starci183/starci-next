@@ -1,5 +1,5 @@
 import type { EnvSource } from "@modules/platform/config"
-import { parsePrimaryDatabaseConfig } from "@modules/platform/database"
+import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseCareerConfig } from "@modules/domain/career"
 import { parseEntitlementConfig } from "@modules/domain/entitlement"
 import { parseMcpConfig } from "@modules/domain/mcp"
@@ -10,7 +10,7 @@ import { parsePayosConfig } from "@modules/integrations/payos"
 /** The cli environment values required before composition. */
 export interface CliEnv {
     /** The primary database connection. */
-    readonly database: ReturnType<typeof parsePrimaryDatabaseConfig>
+    readonly database: ReturnType<typeof parseDatabaseConfig>
     /** The SePay channel, or null when the environment declares none. */
     readonly sepay: ReturnType<typeof parseSepayConfig>
     /** The payOS channel, or null when the environment declares none. */
@@ -27,7 +27,7 @@ export interface CliEnv {
 
 /** Reads the required cli environment before composition; its secrets use `_FILE` first and have no default. */
 export const readCliEnv = (env: EnvSource): CliEnv => ({
-    database: parsePrimaryDatabaseConfig(env),
+    database: parseDatabaseConfig(env, "core"),
     sepay: parseSepayConfig(env),
     payos: parsePayosConfig(env),
     aiGateway: parseAiGatewayConfig(env),

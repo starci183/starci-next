@@ -3,7 +3,7 @@ import { ClockModule } from "@modules/platform/clock"
 import { CONFIG_ERROR_KINDS } from "@modules/platform/config"
 import { CqrsModule } from "@modules/platform/cqrs"
 import { DATABASE_ERROR_KINDS, DatabaseModule } from "@modules/platform/database"
-import { PRIMARY_ENTITIES } from "@modules/platform/database/entities"
+import { CORE_ENTITIES } from "@modules/platform/database/entities"
 import { ERRORS_MESSAGES, ErrorsModule } from "@modules/platform/errors"
 import { HTTP_SECURITY_ERROR_KINDS, HTTP_SECURITY_MESSAGES, HttpSecurityModule } from "@modules/platform/http-security"
 import { I18nModule } from "@modules/platform/i18n"
@@ -23,7 +23,7 @@ import { learningAreaErrorKinds, learningAreaMessages } from "./learning"
 
 /**
  * The platform area of the core app: every platform capability, registered once and app-wide, over the catalogs the area groups
- * export (their error kinds and message bundles) and the one entity list PRIMARY_ENTITIES, and the realtime hub the device socket reads. A
+ * export (their error kinds and message bundles) and the one entity list CORE_ENTITIES, and the realtime hub the device socket reads. A
  * composition group holds one area's module list and nothing else (no logic, no environment read); `app.module.ts` spreads it
  * into its imports.
  */
@@ -71,6 +71,6 @@ export const platformModules = (options: CoreOptions): Array<DynamicModule> => [
     DatabaseModule.register({
         isGlobal: true,
         connections: [options.database],
-        entities: PRIMARY_ENTITIES,
+        entities: CORE_ENTITIES,
     }),
 ]

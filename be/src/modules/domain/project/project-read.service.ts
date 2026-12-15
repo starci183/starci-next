@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
 import type { ConceptDefinition, ConceptLessonRef, ProjectSettings } from "./project.contracts"
 import { InjectProjectOptions } from "./project.decorators"
@@ -77,7 +77,7 @@ export class ProjectReadService {
     private readonly settings: ProjectSettings
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,
         private readonly checkSet: ProjectCheckSetService,

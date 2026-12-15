@@ -34,9 +34,9 @@ if (core.protocol !== "http:" || !LOOPBACK.has(core.hostname))
     fail(`refusing ${core.origin}: only a loopback http core API is allowed`)
 if (process.env.NODE_ENV === "production") fail("refusing to run with NODE_ENV=production")
 
-/** Runs `starci app secret get --env dev` (never any other env) and returns the host-local file it names; the value is never printed. */
+/** Runs `starci app secret get --env dev/app` (never any other env) and returns the host-local file it names; the value is never printed. */
 const devSecretFile = (slug, key) => {
-    const run = spawnSync(`npx starci app secret get --env dev ${slug} ${key} --to-file`, {
+    const run = spawnSync(`npx starci app secret get --env dev/app ${slug} ${key} --to-file`, {
         encoding: "utf8",
         shell: true,
     })
@@ -49,7 +49,7 @@ const secretFile = devSecretFile("sepay", "SEPAY_IPN_SECRET_KEY")
 const secretKey = readFileSync(secretFile, "utf8").trim()
 // The database URL is the sealed dev one `stack up` materializes beside the other dev secret files; only a loopback host is accepted.
 // The back end's url (app_be): the sealed member key when present, else the file `stack up` materializes beside the db custody members.
-const sealedDb = spawnSync("npx starci app secret get --env dev db PRIMARY_DB_URL --to-file", {
+const sealedDb = spawnSync("npx starci app secret get --env dev/app db CORE_DB_URL --to-file", {
     encoding: "utf8",
     shell: true,
 })
@@ -59,7 +59,7 @@ const sealedPath = /^[A-Z0-9_]+_FILE=([^\r\n]+)/m
 const dbUrlPath =
     sealedDb.status === 0 && sealedPath
         ? sealedPath
-        : join(dirname(devSecretFile("db", "DB_OWNER_PASSWORD")), "PRIMARY_DB_URL")
+        : join(dirname(devSecretFile("db", "DB_OWNER_PASSWORD")), "CORE_DB_URL")
 if (!existsSync(dbUrlPath)) fail("could not open the dev database url (start the dev stack first)")
 const dbUrl = readFileSync(dbUrlPath, "utf8").trim()
 if (!LOOPBACK.has(new URL(dbUrl).hostname)) fail("refusing: the dev database is not on loopback")

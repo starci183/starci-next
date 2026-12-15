@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { PathService } from "@modules/domain/path"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectIds, type Ids } from "@modules/platform/ids"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ProfileError, ProfileErrorCode } from "./errors/profile.error"
@@ -42,7 +42,7 @@ export class ProfileService {
     private readonly settings: ProfileSettings
 
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectIds() private readonly ids: Ids,
         @InjectLogger() private readonly logger: Logger,

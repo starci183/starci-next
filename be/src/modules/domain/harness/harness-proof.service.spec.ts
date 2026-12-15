@@ -1,7 +1,7 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { PRIMARY_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { HarnessErrorCode } from "./errors/harness.error"
 import type { StoredBuild } from "./harness-progress.policy"
@@ -44,7 +44,7 @@ const build = async (options: HarnessOptions = {}) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             HarnessProofService,
-            { provide: PRIMARY_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LOGGER, useValue: mock<Logger>() },
             { provide: HARNESS_OPTIONS, useValue: options },

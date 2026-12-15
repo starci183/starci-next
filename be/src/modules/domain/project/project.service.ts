@@ -4,7 +4,7 @@ import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectProbeTransport, type ProbeTransport } from "@modules/integrations/probe"
-import { InjectPrimaryEntityManager } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
 import { assertSubscriber } from "./project-access.policy"
 import { isListed } from "./project-check-set-lookup.policy"
@@ -60,7 +60,7 @@ const deployedUrlOf = (given: string | null, current: string | null): string | n
  */
 export class ProjectService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProbeTransport() private readonly probe: ProbeTransport,

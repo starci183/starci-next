@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectPrimaryEntityManager, LIST_ROWS_MAX, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX, type sql } from "@modules/platform/database"
 import { McpError, McpErrorCode } from "./errors/mcp.error"
 import { InjectMcpOptions } from "./mcp.decorators"
 import type { McpOptions } from "./mcp.options"
@@ -28,7 +28,7 @@ const viewOf = (row: McpTokenRow): McpTokenView => ({
  */
 export class McpTokenService {
     constructor(
-        @InjectPrimaryEntityManager() private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectMcpOptions() private readonly options: McpOptions,
     ) {}
