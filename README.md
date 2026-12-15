@@ -25,28 +25,27 @@ TypeScript everywhere; NestJS in `be/`, Next.js with next-intl in `fe/`; npm wit
 - `fe/`: the front end, one Next app per `fe/apps/<app>` and the shared workspace packages under `fe/packages/` (the ui drawings and the next-intl stack both apps call).
 - `scripts/`: the app's operational scripts; `hfs.json` declares both sides.
 
-## Status badges
-
-Declare `ci.github.repository` and `ci.github.defaultBranch` in `.starcistacks/application-stacks.yaml` (or set the GitHub `repository` URL in `package.json`), then run `npx starci app sync --write`. Sync inserts a managed badge block after the title; `npx starci app sync --check` verifies it.
-
 ## Development
 
-```sh
-npm install
-npm run typecheck
-npm run lint
-npm test
-npm run build:be
-npm run build:fe
-```
+Install with `npm ci` and run `npx --no-install starci app check`. The [development unit](.starcistacks/dev/app/README.md)
+defines the shared stack, ports and seed levels. Its database bootstrap provisions the configured application role
+`app_be`. The API and CLI use `CORE_DB_URL`, `CORE_DB_SCHEMA`, `CORE_DB_POOL_MAX` and `CORE_DB_ACQUIRE_TIMEOUT`.
+Credentials come from the unit's sealed members. Integration and end-to-end suites run on request only.
 
-The core api app reads `PORT`, `HTTP_SECURITY_ALLOWED_ORIGINS` (comma-separated origins allowed to send state-changing browser
-requests) and `PRIMARY_DB_URL` at boot; every door is closed until it is marked public or sign-in is designed. The cli app reads
-`PRIMARY_DB_URL`; `npm run db:push` applies the SQL migrations of `db/migrations` before the api starts, and
-`npm run cli -- seed run` runs the dev seeds of `.starcistacks/dev/app/seeds` (run both from the app root). The product app reads
-`NEXT_PUBLIC_SITE_URL`; it calls the back end at `NEXT_PUBLIC_API_URL` (the core api origin, a build argument of the app image); the dev compose stack mirrors production with a Caddy ingress at `http://localhost:3280`. The landing reads `NEXT_PUBLIC_APP_URL` (the product app it hands the reader over to). A missing key stops the process with an error that names it.
+Keep the SQL history in `db/migrations/core/`. Add forward migrations with
+`npx --no-install starci app db new --database core <kebab-name>`. Preserve the grants and row-level security
+policies alongside each table. The migration hook uses `core_migrator`. Only the bootstrap and grants hooks receive
+database administrator credentials.
 
-Production browser build values live in `.starcistacks/application-stacks.yaml` under `environments.production.deploy.images.*.buildArgs.values`. Replace the placeholder origins for the product's `NEXT_PUBLIC_SITE_URL` and the landing's `NEXT_PUBLIC_APP_URL` with your product app's public origin before building deployment images.
+## Hosted environments
+
+[Terraform](terraform/app/README.md) manages the dedicated next-app VM. The [Helm chart](charts/starci-next/values.yaml)
+uses one namespace for [staging](.starcistacks/staging/app/README.md) and another for
+[production](.starcistacks/prod/app/README.md). The web app reads the public settings of the running unit.
+Each unit has its own PostgreSQL and MinIO volumes and its own Redis instance.
+
+The [stack declaration](.starcistacks/application-stacks.yaml) controls deployment. A pending cutover blocks
+deployment until the unit has its own credentials and a verified data restore. Keep the existing Swarm services available through the restore rehearsal and the final switch.
 
 ## Work
 
