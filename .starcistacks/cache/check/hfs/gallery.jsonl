@@ -2,6 +2,6 @@
 {"data":{},"findings":[],"hash":"dbf03a6c77d8adfdcdf9d1e9fcb6e89e52194d34444f1b3805bedf0d71cc8ddc","path":"gallery/flows.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2b70b649c4632fbea617e95fd42729ad60be02caa9d7fe371387eeca08d6393a","path":"gallery/index.html","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d3ebd0a0f1d5545bea22ca599c5cac27723edafb0b9c218f6d25e955ba615c4b","path":"gallery/look.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"d23df7f1281679a0e4f9edeb436daa920c47867863b8e2f39bd82278ff346bd5","path":"gallery/package-lock.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"81f32634e35a4e56408d2f4513a0d4dbdf394c940649603d4f6f2e3513d053b0","path":"gallery/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"255dc8145e2d73613e080f73480d405d5400279cbd33f908fdfaae0ad9262bf5","path":"gallery/package-lock.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"aefaf782f43b4d5ac286aa23ba047e49d5e0e4b15044d5bc6b9befc1e53df028","path":"gallery/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"540839cee14cf73958e7c00ca541ec3bdb2ed07a3c832c9639e6116ab398f34f","path":"gallery/vite.config.js","step":"file-rules"}
