@@ -1,5 +1,5 @@
 # Doctor probe: the project has a real AGENTS.md (Codex reads it before every run).
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: agents-md-present

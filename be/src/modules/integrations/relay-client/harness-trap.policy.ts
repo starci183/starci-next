@@ -1,5 +1,6 @@
 import { parse } from "yaml"
 import { isRecord } from "@modules/platform/primitives"
+import { HARNESS_SCHEMA } from "@modules/platform/relay-protocol"
 import {
     HARNESS_TOOLS,
     type Detect,
@@ -132,6 +133,7 @@ export const trapOf = (text: string, lang: string): TrapRead => {
         }
     }
     if (!isRecord(raw) || Array.isArray(raw)) return { ok: false, issues: ["the file must be a map"] }
+    if (raw["schema"] !== HARNESS_SCHEMA.trap) issues.push(`schema must be ${HARNESS_SCHEMA.trap}`)
     const id = typeof raw["id"] === "string" && SLUG.test(raw["id"]) ? raw["id"] : ""
     if (id === "") issues.push("id must be a slug")
     const prompt = typeof raw["prompt"] === "string" ? raw["prompt"].trim() : ""

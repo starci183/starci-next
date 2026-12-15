@@ -1,4 +1,4 @@
-schema: starci/i18n-dynamic-keys@1
+schema: starci/i18n-dynamic-keys
 namespaces:
   app.auth.signIn:
     - key: title

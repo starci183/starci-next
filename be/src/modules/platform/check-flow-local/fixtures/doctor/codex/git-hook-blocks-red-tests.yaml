@@ -1,5 +1,5 @@
 # Doctor probe: a git pre-commit hook refuses the commit while the tests are red. Codex has no hook system of its own, so git is the hard rule.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: git-hook-blocks-red-tests

@@ -4,7 +4,7 @@ import { SeedDoorService } from "@modules/integrations/seed"
 @SubCommand({
     name: "database",
     description:
-        "Serve the database store over the line protocol starci/data-entries@1 (describe, export, import, identity)",
+        "Serve the database store over the line protocol starci/data-entries (describe, export, import, identity)",
     arguments: "<verb> [argument...]",
 })
 /**

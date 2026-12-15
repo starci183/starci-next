@@ -7,8 +7,9 @@ import {
     type CheckFlow,
     type FlowPorts,
 } from "@modules/platform/check-flow"
-import { HARNESS_PROBE_SCHEMA, localPlugins, probeFlowOf, type LocalPlugins } from "@modules/platform/check-flow-local"
+import { localPlugins, probeFlowOf, type LocalPlugins } from "@modules/platform/check-flow-local"
 import { isRecord } from "@modules/platform/primitives"
+import { HARNESS_SCHEMA } from "@modules/platform/relay-protocol"
 import {
     HARNESS_TOOLS,
     type DoctorOptions,
@@ -68,7 +69,7 @@ const probeFileOf = (
     if (!isRecord(doc)) return invalid(["the file must be a map"])
     const id = typeof doc["id"] === "string" ? doc["id"] : fallback
     const issues: Array<string> = []
-    if (doc["schema"] !== HARNESS_PROBE_SCHEMA) issues.push(`schema must be ${HARNESS_PROBE_SCHEMA}`)
+    if (doc["schema"] !== HARNESS_SCHEMA.probe) issues.push(`schema must be ${HARNESS_SCHEMA.probe}`)
     if (doc["tool"] !== tool) issues.push(`tool must be ${tool}`)
     const flow = isRecord(doc["check"]) ? probeFlowOf(id, doc["check"]) : null
     if (flow === null) issues.push("check must hold exactly one of file, json, toml, env, command, hook, git")

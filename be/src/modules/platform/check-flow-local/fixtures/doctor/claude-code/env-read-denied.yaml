@@ -1,5 +1,5 @@
 # Doctor probe: permissions.deny keeps Claude from reading .env files.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: env-read-denied

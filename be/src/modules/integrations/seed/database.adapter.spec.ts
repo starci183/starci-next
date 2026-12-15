@@ -33,10 +33,14 @@ describe("DatabaseStore", () => {
 
         const description = await store.describe()
 
-        expect(description.sets.map((set) => set.set)).toEqual([
-            "interview-overlay",
-            "interview-overlay-index",
-            "lessons",
+        expect(description.sets).toEqual([
+            { set: "interview-overlay", schema: "starci-next-seed-standard/interview-overlay", form: "record" },
+            {
+                set: "interview-overlay-index",
+                schema: "starci-next-seed-standard/interview-overlay-index",
+                form: "record",
+            },
+            { set: "lessons", schema: "starci-next-seed-standard/lessons", form: "record" },
         ])
         expect([description.canImport, description.canExport, description.purposes]).toEqual([
             true,

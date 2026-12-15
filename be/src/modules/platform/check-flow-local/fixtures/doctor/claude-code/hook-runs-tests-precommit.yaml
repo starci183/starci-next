@@ -1,5 +1,5 @@
 # Doctor probe: a hook runs the tests when Claude is about to commit. inspect reads the registered command and the script it names.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: hook-runs-tests-precommit

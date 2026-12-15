@@ -1,5 +1,5 @@
 # Doctor probe: a git pre-commit hook refuses a commit that contains a .env file. .env.example stays allowed.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: git-hook-blocks-env-commit

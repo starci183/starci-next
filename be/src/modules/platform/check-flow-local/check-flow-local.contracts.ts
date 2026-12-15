@@ -1,8 +1,5 @@
 import type { FlowPlugin } from "@modules/platform/check-flow"
 
-/** The schema a doctor probe names (the content repository's `schemas/harness-probe.schema.json`). */
-export const HARNESS_PROBE_SCHEMA = "starci/harness-probe@1"
-
 /** The checks a probe may hold, exactly one per probe. Each is also the step key of a plugin. */
 export const CHECK_KEYS = ["file", "json", "toml", "env", "command", "hook", "git"] as const
 

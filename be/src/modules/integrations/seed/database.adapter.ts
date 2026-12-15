@@ -18,7 +18,7 @@ const NO_ENTRIES: AsyncIterable<DataEntry> = {
     [Symbol.asyncIterator]: () => ({ next: () => Promise.resolve({ done: true, value: undefined }) }),
 }
 
-/** The format the seed standard of the product renders (`<repository name>@<major>`), the prefix of every set schema. */
+/** The bare seed repository name used as the format and the prefix of each record set schema. */
 export const STANDARD_FORMAT = "starci-next-seed-standard"
 
 /**
@@ -63,7 +63,7 @@ export class DatabaseStore implements StoreAdapter {
         return Promise.resolve({
             sets: named
                 .sort(byName)
-                .map((set) => ({ set, schema: `${STANDARD_FORMAT}/${set}@1`, form: "record" as const })),
+                .map((set) => ({ set, schema: `${STANDARD_FORMAT}/${set}`, form: "record" as const })),
             purposes: ["seed-standard"],
             canExport: false,
             canImport: true,

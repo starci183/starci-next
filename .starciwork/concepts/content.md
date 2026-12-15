@@ -9,7 +9,7 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
 - **Pin**: the commit `data.sets` of `.starcistacks/application-stacks.yaml` names (set `content`). The loader reads the standard at
   that commit only; a moved pin is reported `DATA_STANDARD_CHANGED` until the set declares `force: true`.
 - **Seed door**: `cli data database <verb>`, the `adapter.command` of the `database` store. It serves the store over
-  `starci/data-entries@1`; each set of the standard is written by the capability that owns its tables (lessons and topics by
+  `starci/data-entries`; each set of the standard is written by the capability that owns its tables (lessons and topics by
   `lesson`, the check set by `project`).
 - **Placeholder**: content we wrote while the teacher has not, marked status `draft` and author `ai-placeholder`.
 
@@ -25,6 +25,22 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
 7. There is one way in: the bring-up's seed step. No command, variable or clone of the standard's repository exists in the app (R435).
 8. A set the standard carries and no capability holds is refused (`SEED_SET_NOT_HELD`) and the pin is not applied, so a new kind of
    content never arrives unread; the sets of the retired mock interview are acknowledged and written nowhere.
+
+## Harness content release
+
+The copy manifest uses `starci/data-manifest` with format `starci-next-seed-standard`. Each record set uses
+`starci-next-seed-standard/<set>` in both the manifest and the database store description. The lesson record
+inside an entry keeps its own content schema. Regenerate the external manifest with the matching seed library
+and verify the record sets against the store description before promoting the pinned content commit.
+
+The core importer and the learner relay require the same exact YAML identifiers under `raw/harness/`.
+Build `stages.yaml` uses `starci/harness-build`, doctor probes use `starci/harness-probe` and trial `trap.yaml` uses
+`starci/harness-trap`. Missing identifiers and version suffixes are rejected.
+
+Before rolling out these readers, update the three schemas and their source documents in the external content repository.
+Regenerate the seed standard and its doctor and trial packs from those sources, so the content hashes match the new bytes.
+Verify the regenerated files with the new importer and relay, review the seed commit pin and coordinate the relay release
+with the switch to the new content. A client expecting a version suffix cannot consume the new probes.
 
 ## Example
 The first bring-up at the pin applies it: `lesson-topics` and `lessons` upsert by topic slug and lesson id, `essentials-courses`, `essentials-labs`, `essentials-lab-files` and `essentials-concept-graph` upsert as versions into the `course_*` tables, `project-catalog`,

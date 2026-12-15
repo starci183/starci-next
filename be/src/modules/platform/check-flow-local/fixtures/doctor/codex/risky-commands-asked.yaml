@@ -1,5 +1,5 @@
 # Doctor probe: config.toml keeps a human in the loop for risky commands.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: risky-commands-asked

@@ -1,5 +1,5 @@
 # Doctor probe: at least one skill or slash command exists, in the project or in the home folder.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: skill-or-command-present

@@ -1,6 +1,6 @@
 # The app declares its topology before any owner provisions a deployment.
 # All-zero application digests are illustrative and must be replaced by verified release digests.
-schema: starci/application-stacks@1
+schema: starci/application-stacks
 # This project has a back end (be) and a front end (fe): sides are declared in hfs.json.
 sides: {be: true, fe: true, packages: false}
 sources:
@@ -541,7 +541,7 @@ database:
 
 data:
   stores:
-    # The seed door of the standard (PROJECT-STACKS-13, "The loader"): `cli data database <verb>` serves the store over starci/data-entries@1 from the compiled cli,
+    # The seed door of the standard (PROJECT-STACKS-13, "The loader"): `cli data database <verb>` serves the store over starci/data-entries from the compiled cli,
     # run from the app root in the api's environment; each set of the standard is an upsert by natural key through the capability that owns its tables.
     - {id: database, kind: database, level: logical, component: db, adapter: {module: be/src/modules/integrations/seed/database.adapter.ts, command: [node, be/dist/apps/cli/src/main.js, data, database]}}
     # The same database in staging and production, where its swarm service and component are postgres (owner 2026-11-22).

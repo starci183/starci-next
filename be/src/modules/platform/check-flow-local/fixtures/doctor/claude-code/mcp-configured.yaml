@@ -1,5 +1,5 @@
 # Doctor probe: at least one MCP server is configured for Claude Code.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: mcp-configured

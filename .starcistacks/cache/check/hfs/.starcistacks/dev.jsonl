@@ -15,7 +15,7 @@
 {"data":{},"findings":[],"hash":"ea152b1260ac550b7e4b3deb47b2c92e50a4be6b08579e732e87e54422eb91b0","path":".starcistacks/dev/app/secrets/storage.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c4982f1128245d6f3cd98a185158c2ccfb0e43ab08adb0b9fc51461377658d9d","path":".starcistacks/dev/app/seeds/data/.gitkeep","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c4982f1128245d6f3cd98a185158c2ccfb0e43ab08adb0b9fc51461377658d9d","path":".starcistacks/dev/app/seeds/files/.gitkeep","step":"file-rules"}
-{"data":{},"findings":[],"hash":"c469cdcf1972f1297a55b8f6dd44f19bafe0fb57e548fa3316fde5919edbd193","path":".starcistacks/dev/app/seeds/seeds.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"d7575c0ad8928d55bc2704d5100d4fa0854014fa2948d7335d08d5a63b52f9ed","path":".starcistacks/dev/app/seeds/seeds.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"deff0c80ed4435cf04c3993046d5badf8eb196c412c77cba8ffeba62196f936e","path":".starcistacks/dev/app/seeds/sql/primary-lessons.sql","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ff54335017fad5dc9cf10a31fb15f59008e48c137a7c56b42aaf51af19ff8937","path":".starcistacks/dev/app/seeds/sql/primary-notes.sql","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b799061a0c0d792d2b5394f8da09daaa0e3b4c45ca6cb277159882e43fe727a2","path":".starcistacks/dev/app/seeds/sql/primary-review.sql","step":"file-rules"}

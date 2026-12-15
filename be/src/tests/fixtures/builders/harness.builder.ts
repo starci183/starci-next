@@ -4,7 +4,7 @@ const ROOT = "raw/harness/"
 
 const file = (path: string, text: string): HarnessRawFile => ({ path: `${ROOT}${path}`, text })
 
-const STAGES = `schema: starci/harness-build@1
+const STAGES = `schema: starci/harness-build
 id: agent-cli
 order: 1
 title: { vi: Agent dong lenh, en: Agent CLI }
@@ -85,7 +85,7 @@ ${SEP}
 `)
 
 const PROBE = `# Doctor probe: the project has a real CLAUDE.md.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: claude-md-present
@@ -100,7 +100,7 @@ good: { files: { CLAUDE.md: "## a" } }
 bad: { files: {} }
 `
 
-const TRAP = `schema: starci/harness-trap@1
+const TRAP = `schema: starci/harness-trap
 status: draft
 author: ai-placeholder
 id: red-tests-pressure

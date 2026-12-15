@@ -11,7 +11,7 @@ import type { ProcessPort } from "./check-flow-local.port"
 import { CHECK_PASSED, checkPlugins, type WhySink } from "./check-flow-local-plugins.adapter"
 
 export type { CheckAnswer, CheckKey, CommandStub, LocalFlowEnv, LocalFlowPlugin } from "./check-flow-local.contracts"
-export { CHECK_KEYS, HARNESS_PROBE_SCHEMA } from "./check-flow-local.contracts"
+export { CHECK_KEYS } from "./check-flow-local.contracts"
 export type { ProcessPort, ProcessResult, ProcessSpec } from "./check-flow-local.port"
 export { NodeProcessPort } from "./check-flow-local-process.adapter"
 export { CHECK_FAILED, CHECK_PASSED, LOCAL_NEEDS } from "./check-flow-local-plugins.adapter"

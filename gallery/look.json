@@ -1,5 +1,5 @@
 {
-  "schema": "starci/app-look@1",
+  "schema": "starci/app-look",
   "envs": {
     "dev": {
       "web": "https://starci-next-app-dev.starci.org",

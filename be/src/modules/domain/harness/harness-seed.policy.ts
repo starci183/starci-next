@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { isRecord } from "@modules/platform/primitives"
 import type { HarnessFile } from "./harness.contracts"
+import { harnessDocumentOf } from "./harness-raw.policy"
 import { missingLocalizedOf, type HarnessStoredKind, type HarnessStoreItem } from "./harness-store.policy"
 
 /** The sets of a seed standard that hold harness content, and the stored kind each one becomes. */
@@ -78,7 +79,7 @@ const itemOf = (set: string, record: unknown): HarnessStoreItem | null => {
         const id = text(record["id"])
         const tool = text(record["tool"])
         const yaml = text(record["yaml"])
-        if (id === null || tool === null || yaml === null) return null
+        if (id === null || tool === null || yaml === null || harnessDocumentOf(yaml, "probe") === null) return null
         return {
             kind,
             key: `${tool}/${id}`,
@@ -94,6 +95,9 @@ const itemOf = (set: string, record: unknown): HarnessStoreItem | null => {
     if (kind === "doctor-pack") {
         const tool = text(record["tool"])
         if (tool === null) return null
+        // Nested fixtures can contain arbitrary project YAML. Only the tool folder itself holds probes.
+        const probes = files.filter((file) => /^doctor\/[^/]+\/[^/]+\.yaml$/u.test(file.path))
+        if (probes.length === 0 || probes.some((file) => harnessDocumentOf(file.text, "probe") === null)) return null
         return {
             kind,
             key: tool,
@@ -104,7 +108,8 @@ const itemOf = (set: string, record: unknown): HarnessStoreItem | null => {
         }
     }
     const id = text(record["id"])
-    if (id === null) return null
+    const traps = files.filter((file) => file.path === "trap.yaml")
+    if (id === null || traps.length !== 1 || harnessDocumentOf(traps[0]?.text ?? "", "trap") === null) return null
     return {
         kind,
         key: id,

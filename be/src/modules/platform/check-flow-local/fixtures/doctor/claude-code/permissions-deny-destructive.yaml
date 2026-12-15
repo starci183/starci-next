@@ -1,5 +1,5 @@
 # Doctor probe: permissions.deny covers force pushes and recursive deletes.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: permissions-deny-destructive
