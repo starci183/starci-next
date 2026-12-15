@@ -19,7 +19,7 @@
 {"name":"file:fe/packages/starci-next-ui/tsconfig.json","sha256":"73109e2a7ccde906d948dca16e015cf3bd6f6c99b3aff7fcd5ab2fd12fde5069"}
 {"name":"file:fe/stylelint.config.mjs","sha256":"492a27a38a841d1c7b556ba9599bcdb24a395ae86e2472028977173f8f63fcd7"}
 {"name":"file:fe/tsconfig.json","sha256":"b8e1cb6f05a72d5e193b5a55718f11a148e7e39eb0015a759aa9d525492579d3"}
-{"name":"file:hfs.json","sha256":"0cd482d4aa9b0033b3de31f864769326129b889fcd431c636acb117d171392fe"}
+{"name":"file:hfs.json","sha256":"8cb49259bdd49465dd7ff7e1a65c3be164b067894ec0bb68089f13abf2920397"}
 {"name":"file:sonar-project.properties","sha256":"950d8bb2514ef66cfed6a5e1e5d13ac8c3401621ca4a7763b58589a9a3e89e94"}
 {"name":"hfs","sha256":"c6ba046b6df13c1e952d2d1280e6e8cb9f4165ffebf5301f98f442e436d930e3"}
 {"name":"hfs:canon-pins","sha256":"f47b3d737aed1dbd6fee5933bab11b686bffe516c1f9710750c9d5304ce95751"}

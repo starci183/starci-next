@@ -1,9 +1,9 @@
 import type { EnvSource } from "@modules/platform/config"
 import type { DatabaseConnectionOptions } from "./database.options"
-import { CORE_CONNECTION } from "./database.connection"
+import type { DatabaseName } from "./database.type"
 
 /** Reads the least-privilege PostgreSQL connection with no default. */
-export const parseDatabaseConfig = (env: EnvSource, name: typeof CORE_CONNECTION): DatabaseConnectionOptions => ({
+export const parseDatabaseConfig = (env: EnvSource, name: DatabaseName): DatabaseConnectionOptions => ({
     name,
     provider: "postgres",
     url: env.secret("CORE_DB_URL"),

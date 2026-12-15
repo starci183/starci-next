@@ -13,6 +13,7 @@
   "project": "starci-next",
   "sides": {
     "be": {
+      "connections": [{ "name": "core", "envPrefix": "CORE_DB", "owner": "core", "isolation": "schema", "provider": "postgres" }],
       "apps": [
         {
           "name": "core",
