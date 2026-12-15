@@ -1,7 +1,7 @@
 {"data":{},"findings":[],"hash":"3fcb9cf3c03d72e77d131a7f3b468b9d2572eb1341766748078f525fab6b2410","path":"fe/apps/app/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"80e4e83eade0a57a6dfaf09f2de65bd31b1bd06181140cfc893999c21342d327","path":"fe/apps/app/next.config.ts","step":"file-rules"}
 {"data":["node:path","node:url","next","next-intl/plugin"],"findings":[],"hash":"df249b2b7575c40ab4e3f32bb08eaa25d272805c8dead7c8c7323f8732c2ec2e","path":"fe/apps/app/next.config.ts","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"f5720c8c78281da8befa8a66907ae630d8c58c554bc214bd48f35a2c8adc089e","path":"fe/apps/app/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"1e8e8d79a65ca46f1e19dd068baebc025a021183d6f1ab46812fe758131c70e9","path":"fe/apps/app/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"beac52d49d3a1d812175905420d7eca7d713b87f38f6fd06eed3c4911bec8eb2","path":"fe/apps/app/postcss.config.mjs","step":"file-rules"}
 {"findings":[],"hash":"5d158da7761fb47ebf55c90e79baaee3564bad8d4a1f9d3658d71c5541cafd74","path":"fe/apps/app/postcss.config.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"7b1733052a8afab0ea25421c7a9f7a76b94013da582874da6fece61693555305","path":"fe/apps/app/public/brand/logo.png","step":"file-rules"}
@@ -1363,7 +1363,7 @@
 {"data":{},"findings":[],"hash":"ac723fe4724930936c1f8c23f4618b460057439b411a36ad73e3e4142d874f75","path":"fe/apps/landing/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f96a9bd0acd8d9d66efb14a1cb5e42361c3e7c28feaafd245c6bb06e2a77329e","path":"fe/apps/landing/next.config.ts","step":"file-rules"}
 {"data":["node:path","node:url","next","next-intl/plugin"],"findings":[],"hash":"ea2e774f1d4b486c762a012bbde6cdbec230eff275e231e4309fca0e978c26a3","path":"fe/apps/landing/next.config.ts","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"326c62a72e83b2cd2021ce40690074a036ed9e98c761a67a810f4994c1137d0e","path":"fe/apps/landing/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"addfa1e70060354bdf63ee461ea36058d646ef43570890c5e86f8c18446e6db5","path":"fe/apps/landing/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"beac52d49d3a1d812175905420d7eca7d713b87f38f6fd06eed3c4911bec8eb2","path":"fe/apps/landing/postcss.config.mjs","step":"file-rules"}
 {"findings":[],"hash":"5d158da7761fb47ebf55c90e79baaee3564bad8d4a1f9d3658d71c5541cafd74","path":"fe/apps/landing/postcss.config.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"7b1733052a8afab0ea25421c7a9f7a76b94013da582874da6fece61693555305","path":"fe/apps/landing/public/brand/logo.png","step":"file-rules"}

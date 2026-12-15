@@ -15,5 +15,5 @@
 {"data":{},"findings":[],"hash":"b20e6c00c67aef1a35eae014ba8c42b223815ba8bc8e9844015271bca98dce4f","path":".starcistacks/prod/app/secrets/vps.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c4982f1128245d6f3cd98a185158c2ccfb0e43ab08adb0b9fc51461377658d9d","path":".starcistacks/prod/app/seeds/data/.gitkeep","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c4982f1128245d6f3cd98a185158c2ccfb0e43ab08adb0b9fc51461377658d9d","path":".starcistacks/prod/app/seeds/files/.gitkeep","step":"file-rules"}
-{"data":{},"findings":[],"hash":"3e6fafc2f2b5e9244dc38747c50b91c38894d547e8ce0de17e9181e1b608b76e","path":".starcistacks/prod/app/seeds/seeds.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"1dbfe061ee045029bd65169b1a9954cd13f1174e03d6f4b102b9d382a708940f","path":".starcistacks/prod/app/seeds/seeds.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c4982f1128245d6f3cd98a185158c2ccfb0e43ab08adb0b9fc51461377658d9d","path":".starcistacks/prod/app/seeds/sql/.gitkeep","step":"file-rules"}
