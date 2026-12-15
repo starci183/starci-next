@@ -1,5 +1,5 @@
 # Doctor probe: the project has a real CLAUDE.md. The CLI runs `check` on the learner repo; good and bad are the fixtures the CLI tests use.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: claude-md-present

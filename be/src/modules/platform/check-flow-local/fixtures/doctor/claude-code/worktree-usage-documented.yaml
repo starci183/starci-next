@@ -1,5 +1,5 @@
 # Doctor probe: the project says how to work in git worktrees (one worktree per task, so parallel agents do not collide).
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: worktree-usage-documented

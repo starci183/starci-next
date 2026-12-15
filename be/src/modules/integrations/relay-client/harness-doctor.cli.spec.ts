@@ -78,6 +78,15 @@ describe("harness doctor", () => {
         expect(world.asked).toEqual([])
     })
 
+    it("refuses a probe with a versioned schema before running its check", async () => {
+        writeProbes(world.data, "claude-code", {
+            "claude-md-present.yaml": CLAUDE_PROBE_YAML.replace("harness-probe", "harness-probe@1"),
+        })
+        expect(await doctor({ tool: "claude" })).toBe(1)
+        expect(text()).toContain("schema must be starci/harness-probe")
+        expect(text()).toContain("claude: 0 passed, 0 failed, 0 skipped, 1 invalid.")
+    })
+
     it("marks a probe file that does not parse as invalid with where, and still runs the others", async () => {
         const code = await doctor({ tool: "codex" })
 

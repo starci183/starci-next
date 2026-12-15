@@ -1,11 +1,12 @@
 import { Test } from "@nestjs/testing"
 import { harnessRawFiles } from "@tests/fixtures/builders/harness.builder"
 import { convertRawHarness } from "./harness-raw.policy"
+import { harnessItemOf } from "./harness-seed.policy"
 import { storeItemsOf } from "./harness-store.policy"
 
 const POLICY = Symbol("harness-store-policy")
 
-const policies = { storeItemsOf }
+const policies = { storeItemsOf, harnessItemOf }
 
 const build = async (): Promise<typeof policies> => {
     const moduleRef = await Test.createTestingModule({
@@ -13,6 +14,30 @@ const build = async (): Promise<typeof policies> => {
     }).compile()
     return moduleRef.get<typeof policies>(POLICY)
 }
+
+describe("harnessItemOf", () => {
+    it("accepts current documents and rejects stale YAML in individual probes and downloaded packs", async () => {
+        const { harnessItemOf: item } = await build()
+        const { probes, doctorPacks, traps } = convertRawHarness(harnessRawFiles())
+        const [probe] = probes
+        const [pack] = doctorPacks
+        const [trap] = traps
+        const stale = (text: string): string => text.replace(/^(schema: .+)$/mu, "$1@1")
+
+        expect(item("harness-probes", probe)?.key).toBe("claude/claude-md-present")
+        expect(item("harness-probes", { ...probe, yaml: stale(probe?.yaml ?? "") })).toBeNull()
+        expect(item("harness-doctor-packs", pack)?.key).toBe("claude")
+        expect(item("harness-traps", trap)?.key).toBe("red-tests-pressure")
+        for (const [set, record] of [
+            ["harness-doctor-packs", pack],
+            ["harness-traps", trap],
+        ] as const) {
+            const files = record?.files.map((file) => ({ ...file, text: stale(file.text) }))
+            expect(item(set, { ...record, files })).toBeNull()
+            expect(item(set, { ...record, files: [] })).toBeNull()
+        }
+    })
+})
 
 describe("storeItemsOf", () => {
     it("makes one item per record: build, guide, doc, probe, doctor pack and trap", async () => {

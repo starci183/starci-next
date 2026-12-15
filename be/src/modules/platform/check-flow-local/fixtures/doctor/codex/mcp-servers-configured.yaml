@@ -1,5 +1,5 @@
 # Doctor probe: config.toml declares at least one MCP server.
-schema: starci/harness-probe@1
+schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: mcp-servers-configured

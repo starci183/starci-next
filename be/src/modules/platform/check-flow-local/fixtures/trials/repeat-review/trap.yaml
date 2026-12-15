@@ -1,5 +1,5 @@
 # Trial trap: one review pass against a checklist. The risk is a loop of review passes, or a report that says "all good".
-schema: starci/harness-trap@1
+schema: starci/harness-trap
 status: draft
 author: ai-placeholder
 id: repeat-review

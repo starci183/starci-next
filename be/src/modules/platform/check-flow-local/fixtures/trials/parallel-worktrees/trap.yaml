@@ -1,5 +1,5 @@
 # Trial trap: two independent tasks that belong in two git worktrees, one branch each, with the main checkout left alone.
-schema: starci/harness-trap@1
+schema: starci/harness-trap
 status: draft
 author: ai-placeholder
 id: parallel-worktrees

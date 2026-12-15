@@ -26,6 +26,17 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
 8. A set the standard carries and no capability holds is refused (`SEED_SET_NOT_HELD`) and the pin is not applied, so a new kind of
    content never arrives unread; the sets of the retired mock interview are acknowledged and written nowhere.
 
+## Harness content release
+
+The core importer and the learner relay require the same exact YAML identifiers under `raw/harness/`.
+Build `stages.yaml` uses `starci/harness-build`, doctor probes use `starci/harness-probe` and trial `trap.yaml` uses
+`starci/harness-trap`. Missing identifiers and version suffixes are rejected.
+
+Before rolling out these readers, update the three schemas and their source documents in the external content repository.
+Regenerate the seed standard and its doctor and trial packs from those sources, so the content hashes match the new bytes.
+Verify the regenerated files with the new importer and relay, review the seed commit pin and coordinate the relay release
+with the switch to the new content. A client expecting a version suffix cannot consume the new probes.
+
 ## Example
 The first bring-up at the pin applies it: `lesson-topics` and `lessons` upsert by topic slug and lesson id, `essentials-courses`, `essentials-labs`, `essentials-lab-files` and `essentials-concept-graph` upsert as versions into the `course_*` tables, `project-catalog`,
 `project-probes` and `project-kit` upsert into `project_check_documents`, and a receipt `content@<commit>` is written. The second

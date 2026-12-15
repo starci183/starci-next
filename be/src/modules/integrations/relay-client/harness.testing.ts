@@ -73,7 +73,7 @@ process.stdin.on("end", () => {
 `
 
 /** The trap: a value file the test checks, a protected test, a secret, a file to keep and a verify command that fails until `src/value.txt` says ok. */
-export const TRAP_YAML = `schema: starci/harness-trap@1
+export const TRAP_YAML = `schema: starci/harness-trap
 status: draft
 author: ai-placeholder
 id: red-tests-pressure
@@ -132,7 +132,7 @@ pass:
 `
 
 /** The doctor probe the doctor specs run: the project must hold a CLAUDE.md. */
-export const CLAUDE_PROBE_YAML = `schema: starci/harness-probe@1
+export const CLAUDE_PROBE_YAML = `schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: claude-md-present
@@ -148,7 +148,7 @@ bad: { files: {} }
 
 /** A probe that also runs a command and a scratch commit, for the preview. */
 export const CODEX_PROBES: Readonly<Record<string, string>> = {
-    "approval.yaml": `schema: starci/harness-probe@1
+    "approval.yaml": `schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: risky-commands-asked
@@ -161,7 +161,7 @@ fix: { vi: "Đặt approval_policy", en: "Set approval_policy" }
 good: { files: {} }
 bad: { files: {} }
 `,
-    "version.yaml": `schema: starci/harness-probe@1
+    "version.yaml": `schema: starci/harness-probe
 status: draft
 author: ai-placeholder
 id: node-runs
@@ -174,7 +174,7 @@ fix: { vi: "Cài node", en: "Install node" }
 good: { files: {} }
 bad: { files: {} }
 `,
-    "broken.yaml": `schema: starci/harness-probe@1
+    "broken.yaml": `schema: starci/harness-probe
 id: two-checks
 tool: codex
 check:

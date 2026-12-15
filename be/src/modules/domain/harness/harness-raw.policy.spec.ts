@@ -154,6 +154,16 @@ describe("convertRawHarness", () => {
     })
 
     it.each([
+        ["build/agent-cli/stages.yaml", "starci/harness-build", "HARNESS_BUILD_INVALID"],
+        ["doctor/claude-code/claude-md-present.yaml", "starci/harness-probe", "HARNESS_PROBE_INVALID"],
+        ["trials/red-tests-pressure/trap.yaml", "starci/harness-trap", "HARNESS_TRAP_INVALID"],
+    ])("rejects a missing or versioned schema in %s", async (path, schema, code) => {
+        const { convertRawHarness: convert } = await build()
+        expect(codes(edit(path, `schema: ${schema}`, ""), convert)).toContain(code)
+        expect(codes(edit(path, schema, `${schema}@1`), convert)).toContain(code)
+    })
+
+    it.each([
         ["a build without stages.yaml", "build/agent-cli/stages.yaml"],
         ["a build without the english guide", "build/agent-cli/en.md"],
         ["a guide without the vietnamese file", "guides/claude-code/claude-md/vi.md"],

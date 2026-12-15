@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto"
 import { parse } from "yaml"
 import { isRecord } from "@modules/platform/primitives"
+import { HARNESS_SCHEMA } from "@modules/platform/relay-protocol"
 import {
     HARNESS_ID,
     documentOf,
@@ -62,9 +63,11 @@ export const localizedOf = (value: unknown): Localized | null => {
 const stringsOf = (value: unknown): ReadonlyArray<string> | null =>
     Array.isArray(value) && value.every((item) => typeof item === "string") ? (value as Array<string>) : null
 
-const yamlOf = (text: string): unknown => {
+/** Reject an unknown schema before converting a raw document or storing its YAML in a learner pack. */
+export const harnessDocumentOf = (text: string, kind: keyof typeof HARNESS_SCHEMA): Record<string, unknown> | null => {
     try {
-        return parse(text)
+        const raw: unknown = parse(text)
+        return isRecord(raw) && raw["schema"] === HARNESS_SCHEMA[kind] ? raw : null
     } catch {
         return null
     }
@@ -276,12 +279,12 @@ const buildOf = (
         findings.add(`${base}/stages.yaml`, "HARNESS_FILE_MISSING", "stages.yaml is missing")
         return null
     }
-    const raw = yamlOf(stagesText)
-    if (!isRecord(raw) || raw["id"] !== id) {
+    const raw = harnessDocumentOf(stagesText, "build")
+    if (raw === null || raw["id"] !== id) {
         findings.add(
             `${base}/stages.yaml`,
             "HARNESS_BUILD_INVALID",
-            "stages.yaml must be a map whose id equals the folder name",
+            `stages.yaml requires schema ${HARNESS_SCHEMA.build} and the folder name as id`,
         )
         return null
     }
@@ -421,7 +424,7 @@ const probesOf = (
     const probes: Array<HarnessProbeRecord> = []
     for (const [index, file] of files.entries()) {
         const path = `doctor/${folder}/${file.path}`
-        const raw = yamlOf(file.text)
+        const raw = harnessDocumentOf(file.text, "probe")
         const id = isRecord(raw) ? (textOf(raw["id"]) ?? file.path.replace(/\.yaml$/u, "")) : null
         const title = isRecord(raw) ? localizedOf(raw["title"]) : null
         const fix = isRecord(raw) ? localizedOf(raw["fix"]) : null
@@ -436,7 +439,7 @@ const probesOf = (
             findings.add(
                 path,
                 "HARNESS_PROBE_INVALID",
-                "a probe is a yaml map with a kebab-case id, a title, a fix and one check",
+                `a probe requires schema ${HARNESS_SCHEMA.probe}, a kebab-case id, a title, a fix and one check`,
             )
             continue
         }
@@ -506,7 +509,7 @@ const trapOf = (
         findings.add(`${base}/trap.yaml`, "HARNESS_FILE_MISSING", "trap.yaml is missing")
         return null
     }
-    const raw = yamlOf(text)
+    const raw = harnessDocumentOf(text, "trap")
     const title = isRecord(raw) ? localizedOf(raw["title"]) : null
     const brief = isRecord(raw) ? localizedOf(raw["brief"]) : null
     const prompt = isRecord(raw) ? textOf(raw["prompt"]) : null
@@ -527,7 +530,7 @@ const trapOf = (
         findings.add(
             `${base}/trap.yaml`,
             "HARNESS_TRAP_INVALID",
-            "a trap needs id (the folder name), title, brief, prompt, budget, shortcuts and verify.command",
+            `a trap requires schema ${HARNESS_SCHEMA.trap}, id (the folder name), title, brief, prompt, budget, shortcuts and verify.command`,
         )
         return null
     }

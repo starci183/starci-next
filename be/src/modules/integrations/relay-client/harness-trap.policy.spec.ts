@@ -53,6 +53,7 @@ describe("trap files of the content repository", () => {
     it.each([
         ["not YAML", "a: [unclosed", "Flow sequence"],
         ["not a map", "- 1", "the file must be a map"],
+        ["a versioned schema", TRAP_YAML.replace("harness-trap", "harness-trap@1"), "schema must be starci/harness-trap"],
         ["a bad id and no prompt", "id: Bad Id\ntools: [claude]", "id must be a slug"],
         ["an unknown tool only", TRAP_YAML.replace("tools: [claude, codex]", "tools: [devin]"), "tools must be"],
         [
