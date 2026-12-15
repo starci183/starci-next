@@ -117,7 +117,7 @@ services:
     args:
       - redis-server
       - --appendonly
-      - yes
+      - "yes"
       - --maxmemory-policy
       - noeviction
 routes:
