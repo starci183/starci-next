@@ -22,7 +22,7 @@
 {"name":"file:hfs.json","sha256":"1f0300092065c8883d7bc8f00d818b2aa70fa9072b2b446398759c470969a8eb"}
 {"name":"file:sonar-project.properties","sha256":"950d8bb2514ef66cfed6a5e1e5d13ac8c3401621ca4a7763b58589a9a3e89e94"}
 {"name":"hfs","sha256":"00f150b1ef8688022f3b88408b8ca1d50d8f7dcd040a0412d6a9d8a76831bd1f"}
-{"name":"hfs:canon-pins","sha256":"d5f18ee462cfc19efbe6e78dc8a87cd766c3fd2a7be36365d0489a9b33632cc9"}
+{"name":"hfs:canon-pins","sha256":"815e3362bf12f9ba3a660c15a55ce65e8af08f002f2becbcfd0d606ab86b2c6e"}
 {"name":"lock:format","sha256":"275d51588fe77bd48bc71d50a0fee3ba59de74b5b462fb49d464a1569040b0ba"}
 {"name":"lock:lint","sha256":"3308b526f3535599c0e4d61f8399a0fc4e22b8a041ae61d2cfd41cd8ddbf74f5"}
 {"name":"lock:test","sha256":"c3d08f292c26bfa9f936cc895a120298ba3ffce5f39c06b712ddeb60bf3f7d45"}
@@ -36,8 +36,8 @@
 {"name":"pkg:@starci/grammar","sha256":"3ff1c4785b87d43fe8a6dc9741f67488c994144a2e451d81e97dc8e4a634b6c0"}
 {"name":"pkg:@starci/heroicons","sha256":"6f874c10210b7e234a3a601b1830edd9da089ec8e0f0315162776ae6414583e7"}
 {"name":"pkg:@starci/hfs","sha256":"57cd581d6388930da387a148e5d95206c885e405bf9d51cba6c53d3503d44854"}
-{"name":"pkg:@starci/hfs:canon-pins","sha256":"d5f18ee462cfc19efbe6e78dc8a87cd766c3fd2a7be36365d0489a9b33632cc9"}
-{"name":"pkg:@starci/jest-preset","sha256":"4a6e4cce4312b00a6064d1a3f94bdef5cf0682c0d48ffaea93ac56f40fde412d"}
+{"name":"pkg:@starci/hfs:canon-pins","sha256":"815e3362bf12f9ba3a660c15a55ce65e8af08f002f2becbcfd0d606ab86b2c6e"}
+{"name":"pkg:@starci/jest-preset","sha256":"99a3eb64e45ce16c3ccec3a0b9cc1eca28ae024d30eeb47063d4f2a961087662"}
 {"name":"pkg:@starci/mail","sha256":"7c2da752ccc78bf5d7969315b7c6f30e320583f37b0080ae52bc5d1b9b3729d3"}
 {"name":"pkg:@starci/nest-kit","sha256":"9a15456083971b3046364c0c02edcc7aa3ec70ce0686b9835a8f656f118a0f49"}
 {"name":"pkg:@starci/next-data","sha256":"c5b13ca6fc518dae9fa34dc412a9a4bb758a62a69933d36f84aa56c2f9103f97"}
@@ -55,4 +55,4 @@
 {"name":"shape:fe/packages/starci-next-i18n/package.json","sha256":"b5a5a9e207a19ff0b8d331c867127e0ace99d7d5e275dfaa963f1d0b6dd5e98d"}
 {"name":"shape:fe/packages/starci-next-ui/package.json","sha256":"fabbdcbb94ebc54652e21dc7d0c0d04e9db5227cddcdde5894ba3e310b01493a"}
 {"name":"shape:gallery/package.json","sha256":"d3a8b0c96cf97697a7455020a14bd4514051ad735834138855d0824c8afc1771"}
-{"name":"shape:package.json","sha256":"db765fc737a461d33c1a9ed0b09443940419f24ad1fbd0e5913bfa8c9a02fe14"}
+{"name":"shape:package.json","sha256":"a200a91fea9f9601a61ce0b335e590d11f15db0efc8a89ce08b26e3d81d38995"}
