@@ -21,6 +21,9 @@ COPY turbo.json ./
 COPY statics/brand statics/brand
 RUN npm ci --ignore-scripts
 
+# build:be runs build:modules first for the shared UI and i18n workspaces.
+COPY fe/tsconfig.json fe/tsconfig.json
+COPY fe/packages fe/packages
 COPY be/tsconfig.json be/tsconfig.build.json be/
 COPY be/src be/src
 COPY be/apps/cli be/apps/cli
