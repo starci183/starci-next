@@ -28,6 +28,11 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
 
 ## Harness content release
 
+The copy manifest uses `starci/data-manifest` with format `starci-next-seed-standard`. Each record set uses
+`starci-next-seed-standard/<set>` in both the manifest and the database store description. The lesson record
+inside an entry keeps its own content schema. Regenerate the external manifest with the matching seed library
+and verify the record sets against the store description before promoting the pinned content commit.
+
 The core importer and the learner relay require the same exact YAML identifiers under `raw/harness/`.
 Build `stages.yaml` uses `starci/harness-build`, doctor probes use `starci/harness-probe` and trial `trap.yaml` uses
 `starci/harness-trap`. Missing identifiers and version suffixes are rejected.
