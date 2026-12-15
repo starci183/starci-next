@@ -7,10 +7,10 @@ import type { DatabaseProbeService } from "./database-probe.service"
 export const CORE_ENTITY_MANAGER: unique symbol = Symbol("platform.database.entity-manager.core")
 
 /** Each connection and each injection site share the same token. */
-const ENTITY_MANAGER_TOKENS: Readonly<Record<DatabaseName, symbol>> = { core: CORE_ENTITY_MANAGER }
+const ENTITY_MANAGER_TOKENS: Readonly<Record<DatabaseName, typeof CORE_ENTITY_MANAGER>> = { core: CORE_ENTITY_MANAGER }
 
 /** Provider token of the named database. */
-export const entityManagerToken = (name: DatabaseName): symbol => ENTITY_MANAGER_TOKENS[name]
+export const entityManagerToken = (name: DatabaseName): typeof CORE_ENTITY_MANAGER => ENTITY_MANAGER_TOKENS[name]
 
 /** Injects the shared EntityManager of the named database. */
 export const InjectEntityManagerOf = (name: DatabaseName): TypedParameterDecorator<EntityManager> =>
