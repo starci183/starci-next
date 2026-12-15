@@ -21,7 +21,7 @@
 {"name":"file:fe/tsconfig.json","sha256":"b8e1cb6f05a72d5e193b5a55718f11a148e7e39eb0015a759aa9d525492579d3"}
 {"name":"file:hfs.json","sha256":"1f0300092065c8883d7bc8f00d818b2aa70fa9072b2b446398759c470969a8eb"}
 {"name":"file:sonar-project.properties","sha256":"950d8bb2514ef66cfed6a5e1e5d13ac8c3401621ca4a7763b58589a9a3e89e94"}
-{"name":"hfs","sha256":"00f150b1ef8688022f3b88408b8ca1d50d8f7dcd040a0412d6a9d8a76831bd1f"}
+{"name":"hfs","sha256":"5d9d49401d24bf647b2fe69841c3c9bc0f8eb14b1c25c3fbd8eaa49f9d7fad86"}
 {"name":"hfs:canon-pins","sha256":"815e3362bf12f9ba3a660c15a55ce65e8af08f002f2becbcfd0d606ab86b2c6e"}
 {"name":"lock:format","sha256":"275d51588fe77bd48bc71d50a0fee3ba59de74b5b462fb49d464a1569040b0ba"}
 {"name":"lock:lint","sha256":"3308b526f3535599c0e4d61f8399a0fc4e22b8a041ae61d2cfd41cd8ddbf74f5"}
@@ -35,9 +35,9 @@
 {"name":"pkg:@starci/eslint-grammar-core","sha256":"647e146d4875aa4c7e2dfd16ba1257ed02412d4751ed0f4b1f79bf055a64b600"}
 {"name":"pkg:@starci/grammar","sha256":"3ff1c4785b87d43fe8a6dc9741f67488c994144a2e451d81e97dc8e4a634b6c0"}
 {"name":"pkg:@starci/heroicons","sha256":"6f874c10210b7e234a3a601b1830edd9da089ec8e0f0315162776ae6414583e7"}
-{"name":"pkg:@starci/hfs","sha256":"57cd581d6388930da387a148e5d95206c885e405bf9d51cba6c53d3503d44854"}
+{"name":"pkg:@starci/hfs","sha256":"08cf32b003d6988177dc3428fb2d289b7064949865eb14513b028f90822d1cfd"}
 {"name":"pkg:@starci/hfs:canon-pins","sha256":"815e3362bf12f9ba3a660c15a55ce65e8af08f002f2becbcfd0d606ab86b2c6e"}
-{"name":"pkg:@starci/jest-preset","sha256":"99a3eb64e45ce16c3ccec3a0b9cc1eca28ae024d30eeb47063d4f2a961087662"}
+{"name":"pkg:@starci/jest-preset","sha256":"7019e2dcda11961a27896d501817a5ae592b75335f8d84b50b5721e8b3dea3d9"}
 {"name":"pkg:@starci/mail","sha256":"7c2da752ccc78bf5d7969315b7c6f30e320583f37b0080ae52bc5d1b9b3729d3"}
 {"name":"pkg:@starci/nest-kit","sha256":"9a15456083971b3046364c0c02edcc7aa3ec70ce0686b9835a8f656f118a0f49"}
 {"name":"pkg:@starci/next-data","sha256":"c5b13ca6fc518dae9fa34dc412a9a4bb758a62a69933d36f84aa56c2f9103f97"}
@@ -55,4 +55,4 @@
 {"name":"shape:fe/packages/starci-next-i18n/package.json","sha256":"b5a5a9e207a19ff0b8d331c867127e0ace99d7d5e275dfaa963f1d0b6dd5e98d"}
 {"name":"shape:fe/packages/starci-next-ui/package.json","sha256":"fabbdcbb94ebc54652e21dc7d0c0d04e9db5227cddcdde5894ba3e310b01493a"}
 {"name":"shape:gallery/package.json","sha256":"d3a8b0c96cf97697a7455020a14bd4514051ad735834138855d0824c8afc1771"}
-{"name":"shape:package.json","sha256":"a200a91fea9f9601a61ce0b335e590d11f15db0efc8a89ce08b26e3d81d38995"}
+{"name":"shape:package.json","sha256":"7e9f9ad2b39654de5d4106319e519c7236463376910b8ffe6ca7ea791324634b"}
