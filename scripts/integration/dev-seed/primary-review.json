@@ -1,0 +1,138 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "review_deck_versions",
+    "review_cards",
+    "review_decks"
+  ],
+  "properties": {
+    "review_deck_versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deck_id",
+          "version",
+          "content_hash",
+          "source_hashes"
+        ],
+        "properties": {
+          "deck_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": "string"
+          },
+          "source_hashes": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "review_cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "version",
+          "deck_id",
+          "sort_index",
+          "level",
+          "langs",
+          "front",
+          "back"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "deck_id": {
+            "type": "string"
+          },
+          "sort_index": {
+            "type": "integer"
+          },
+          "level": {
+            "type": "string"
+          },
+          "langs": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "front": {
+            "type": "object"
+          },
+          "back": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "review_decks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "deck_id",
+          "course",
+          "sort_index",
+          "live_version",
+          "difficulty",
+          "titles",
+          "descriptions",
+          "module_refs",
+          "tracks",
+          "card_count"
+        ],
+        "properties": {
+          "deck_id": {
+            "type": "string"
+          },
+          "course": {
+            "type": "string"
+          },
+          "sort_index": {
+            "type": "integer"
+          },
+          "live_version": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "titles": {
+            "type": "object"
+          },
+          "descriptions": {
+            "type": "object"
+          },
+          "module_refs": {
+            "type": "array"
+          },
+          "tracks": {
+            "type": "array"
+          },
+          "card_count": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}
