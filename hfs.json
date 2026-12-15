@@ -8,7 +8,17 @@
     ]
   },
   "hfs": 3,
-  "databases": { "core": { "schema": "public", "apps": ["core", "cli"], "roles": { "app": "app_be" } } },
+  "databases": {
+    "core": {
+      "schema": "public",
+      "apps": ["core", "cli"],
+      "roles": { "app": "app_be" },
+      "bootstrapRoleReplay": {
+        "file": "20261120150100_app-role-row-security.sql",
+        "sha256": "3aefafdb060851d9139d5427d099101153adb491d37216e262b255072f97698e"
+      }
+    }
+  },
   "kind": "app",
   "project": "starci-next",
   "sides": {
