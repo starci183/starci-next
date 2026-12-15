@@ -2,16 +2,15 @@
 {{- range $key, $svc := .Values.services }}
 {{- if or $svc.volume (not $.Values.dataOnly) }}
 {{- $name := printf "%s-%s" $.Release.Name $key }}
+{{- $labels := dict "app.kubernetes.io/name" $key "app.kubernetes.io/instance" $.Release.Name | toJson }}
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: {{ $key }}
-  labels: &labels
-    app.kubernetes.io/name: {{ $key }}
-    app.kubernetes.io/instance: {{ $.Release.Name }}
+  labels: {{ $labels }}
 spec:
-  selector: *labels
+  selector: {{ $labels }}
   ports:
     - {name: service, port: {{ $svc.port }}, targetPort: service}
 ---
@@ -19,19 +18,17 @@ apiVersion: apps/v1
 kind: {{ if $svc.volume }}StatefulSet{{ else }}Deployment{{ end }}
 metadata:
   name: {{ $name }}
-  labels: &labels
-    app.kubernetes.io/name: {{ $key }}
-    app.kubernetes.io/instance: {{ $.Release.Name }}
+  labels: {{ $labels }}
 spec:
   {{- if $svc.volume }}
   serviceName: {{ $key }}
   {{- end }}
   replicas: 1
   selector:
-    matchLabels: *labels
+    matchLabels: {{ $labels }}
   template:
     metadata:
-      labels: *labels
+      labels: {{ $labels }}
       annotations:
         checksum/settings: {{ toJson $svc | sha256sum }}
     spec:
