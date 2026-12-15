@@ -11,7 +11,7 @@
 {"data":["@starci/next-i18n"],"findings":[],"hash":"e829669b374ed38f08ab7e59f00da83943149e19164bce21fd2d9d3d5761f978","path":"fe/packages/starci-next-i18n/src/routing.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"08964de3707b2511d1fe3c4c0f088acdb1a12c619214f509357d2c96f723f61d","path":"fe/packages/starci-next-i18n/tsconfig.build.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"bedc99a2055f44824473970c71a0270476f624143cd100d51925928d5df00d43","path":"fe/packages/starci-next-i18n/tsconfig.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"d773edcc6040850b91f0dc7829d44a60bc897647db9280ec8d91dee00ed73a87","path":"fe/packages/starci-next-ui/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"5ee93d8d75834a4292086ea50dcdb3385a9ecafd31e679fd274736fe594e6378","path":"fe/packages/starci-next-ui/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"3b429589792679f755dc67def613a02433327e86e2c1eb2994693679012af85c","path":"fe/packages/starci-next-ui/src/branches/FileView/index.tsx","step":"file-rules"}
 {"data":["react","@starci/grammar/common","../../branches/HighlightedCode"],"findings":[],"hash":"46a2e5b008ed4955be5cc9155a3f8955019d75fc2cc62efb995cda3fdf9a54e4","path":"fe/packages/starci-next-ui/src/branches/FileView/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"3c226ef7032be36590a00d2baef0d866ea9d0558ee1257093bae6ed4ade8b4e6","path":"fe/packages/starci-next-ui/src/branches/HighlightedCode/fence.tsx","step":"file-rules"}

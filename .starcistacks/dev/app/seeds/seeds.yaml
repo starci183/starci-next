@@ -1,17 +1,21 @@
 schema: starci/seeds
+# The dev fixtures write through the restricted app login. The migrator owns the receipts.
 entries:
   - id: primary-notes
-    kind: sql
-    path: sql/primary-notes.sql
-    target: primary
+    kind: data
+    path: data/primary-notes.json
+    schema: .starcistacks/dev/app/infra/compose/seed-schemas/primary-notes.json
+    target: [node, scripts/integration/dev-seed.mjs]
     mode: upsert
   - id: primary-lessons
-    kind: sql
-    path: sql/primary-lessons.sql
-    target: primary
+    kind: data
+    path: data/primary-lessons.json
+    schema: .starcistacks/dev/app/infra/compose/seed-schemas/primary-lessons.json
+    target: [node, scripts/integration/dev-seed.mjs]
     mode: upsert
   - id: primary-review
-    kind: sql
-    path: sql/primary-review.sql
-    target: primary
+    kind: data
+    path: data/primary-review.json
+    schema: .starcistacks/dev/app/infra/compose/seed-schemas/primary-review.json
+    target: [node, scripts/integration/dev-seed.mjs]
     mode: upsert

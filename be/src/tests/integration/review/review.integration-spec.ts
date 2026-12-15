@@ -1,11 +1,11 @@
 import { join } from "node:path"
 import { learnersOf } from "../../fixtures/builders/learner.builder"
-import { seedSqlOf } from "../../fixtures/builders/seed.builder"
+import { persistReview } from "../../fixtures/builders/seed.builder"
 import { attemptDoors, type AttemptDoors, type GraphqlBody } from "../../world/attempt-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
-const SEED = join(__dirname, "../../../../../.starcistacks/dev/app/seeds/sql/primary-review.sql")
+const SEED = join(__dirname, "../../../../../.starcistacks/dev/app/seeds/data/primary-review.json")
 const DECK = "0-fullstack-mastery/0-module-1"
 const FREE_CARD = `card:${DECK}/0`
 const PREMIUM_CARD = `card:${DECK}/3`
@@ -105,7 +105,7 @@ const useReviewDoors = (): AttemptDoors => {
     const doors = attemptDoors(world)
     beforeEach(async () => {
         await doors.reset()
-        await doors.db()?.query(seedSqlOf(SEED))
+        await persistReview(doors.db(), SEED)
     })
     return doors
 }

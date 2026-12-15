@@ -1,0 +1,138 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lesson_versions",
+    "lesson_topics"
+  ],
+  "properties": {
+    "lesson_versions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lesson_id",
+          "version",
+          "content_hash",
+          "status",
+          "category",
+          "lesson_group",
+          "topic",
+          "source_key",
+          "difficulty",
+          "minutes_read",
+          "implementation",
+          "sort_index",
+          "titles",
+          "descriptions",
+          "source_hashes",
+          "content",
+          "imported_at"
+        ],
+        "properties": {
+          "lesson_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "content_hash": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "lesson_group": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "source_key": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string"
+          },
+          "minutes_read": {
+            "type": "integer"
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "sort_index": {
+            "type": "integer"
+          },
+          "titles": {
+            "type": "object"
+          },
+          "descriptions": {
+            "type": "object"
+          },
+          "source_hashes": {
+            "type": "object"
+          },
+          "content": {
+            "type": "object"
+          },
+          "imported_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "lesson_topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "topic",
+          "title",
+          "source_note",
+          "description",
+          "prerequisites",
+          "related",
+          "path",
+          "ref",
+          "imported_at"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "source_note": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "prerequisites": {
+            "type": "array"
+          },
+          "related": {
+            "type": "array"
+          },
+          "path": {
+            "type": "array"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "imported_at": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

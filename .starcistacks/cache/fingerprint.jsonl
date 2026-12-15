@@ -27,11 +27,11 @@
 {"name":"lock:lint","sha256":"3308b526f3535599c0e4d61f8399a0fc4e22b8a041ae61d2cfd41cd8ddbf74f5"}
 {"name":"lock:test","sha256":"c3d08f292c26bfa9f936cc895a120298ba3ffce5f39c06b712ddeb60bf3f7d45"}
 {"name":"node","sha256":"c2356069e9d1e79ca924378153cfbbfb4d4416b1f99d41a2940bfdb66c5319db"}
-{"name":"pkg:@starci/ai-router","sha256":"4602d9e5043e754447e3662138443aa414604cf857dc53d6dfe34fe41112d5cc"}
+{"name":"pkg:@starci/ai-router","sha256":"423778e927eb3c6a7ccbbc6068ca381f1b75861db96f95d125dfabe58d266f91"}
 {"name":"pkg:@starci/auth","sha256":"b91cb783860fb0772c9e3e39e69e0598a9515213e45be59cee5819249690859e"}
 {"name":"pkg:@starci/common","sha256":"71c327ccdb665d45eb6b47866014c5b2aa407d814977b69b8fe8bf5ebec1a964"}
-{"name":"pkg:@starci/eslint-canon-be","sha256":"89f578ad0a9199c83392a1d985db54e2d5610ff20d06e4a180dec2606898eaa1"}
-{"name":"pkg:@starci/eslint-canon-fe","sha256":"ad0a525eb4a13f97c135cc556aba51d6d27996417fb2fa78a0a0ef8769769d35"}
+{"name":"pkg:@starci/eslint-canon-be","sha256":"76b0fd8fa46ef9d26594419fc436d54610d453b75bcbefcd726445a30add1d09"}
+{"name":"pkg:@starci/eslint-canon-fe","sha256":"46540baa5a580acbe3c81d5d00376a4124c389acc24415eaa86a792adba549ce"}
 {"name":"pkg:@starci/eslint-grammar-core","sha256":"647e146d4875aa4c7e2dfd16ba1257ed02412d4751ed0f4b1f79bf055a64b600"}
 {"name":"pkg:@starci/grammar","sha256":"3ff1c4785b87d43fe8a6dc9741f67488c994144a2e451d81e97dc8e4a634b6c0"}
 {"name":"pkg:@starci/heroicons","sha256":"6f874c10210b7e234a3a601b1830edd9da089ec8e0f0315162776ae6414583e7"}
@@ -55,4 +55,4 @@
 {"name":"shape:fe/packages/starci-next-i18n/package.json","sha256":"b5a5a9e207a19ff0b8d331c867127e0ace99d7d5e275dfaa963f1d0b6dd5e98d"}
 {"name":"shape:fe/packages/starci-next-ui/package.json","sha256":"fabbdcbb94ebc54652e21dc7d0c0d04e9db5227cddcdde5894ba3e310b01493a"}
 {"name":"shape:gallery/package.json","sha256":"d3a8b0c96cf97697a7455020a14bd4514051ad735834138855d0824c8afc1771"}
-{"name":"shape:package.json","sha256":"7e9f9ad2b39654de5d4106319e519c7236463376910b8ffe6ca7ea791324634b"}
+{"name":"shape:package.json","sha256":"8b61e4470c4e03457d7fd9b969130a71445b4852de37937ccbc9650ccf8c0930"}

@@ -1,3 +1,5 @@
+{"data":{},"findings":[],"hash":"b2f7eef42aa5fe544730f800bcd18488e8d03adab439afee33279574e88f9afb","path":"scripts/integration/dev-seed.mjs","step":"file-rules"}
+{"data":["node:fs","node:module","node:net","node:util","pg","../../be/dist/src/modules/platform/config/env-source.config.js","../../hfs.json"],"findings":[],"hash":"df10f074c245cb592d72bc4f04ab1b18d4e480c7e30cc0ab2d5dabfd5dcebc60","path":"scripts/integration/dev-seed.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"4d3c1bf6b991287e050e7ee614b2499910e6fd364d4a680157c1c3d581476ca5","path":"scripts/integration/gallery-capture.mjs","step":"file-rules"}
 {"data":["node:child_process","node:fs","node:module","node:os","node:path","node:url"],"findings":[],"hash":"7e48b696267086479aa74e3710b67dbfc9ad3ee0771453f834c3c026af739c66","path":"scripts/integration/gallery-capture.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"00805ffc54117a0b6d7bfe14d7f0ec962577a9151aaa761d1585d16156f5d61f","path":"scripts/integration/gallery-seed.mjs","step":"file-rules"}
