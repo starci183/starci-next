@@ -8,7 +8,9 @@ The staging/app unit runs in namespace next-staging on next-app. The host edge t
 
 ## Cutover guard
 
-While cutover is pending, vps and vps-ci still belong to the live Swarm. Never use them to deploy the chart. Replace both sealed transports, set remote.host to next-app and confirm the VM recipient, SSH fingerprints and dedicated CI permissions. Retire the listed legacy members or keys only after verifying the restore and preserving rollback access. After verifying the prerequisites, remove the cutover block for this unit in a reviewed commit to enable the deployment. Expiry blocks checks and does not enable deployment. Keep the public route unchanged through staging verification.
+`deploy.remote.host` selects the shared Next guest declared by `k3ses.next-app` in [application-stacks.yaml](../../application-stacks.yaml). Staging and production use separate namespaces on this guest. Changing the alias leaves the sealed login and the public route unchanged.
+
+While cutover is pending, `vps` and `vps-ci` still belong to the live Swarm. Never use them to deploy the chart. Replace both sealed transports and confirm the VM recipient, SSH fingerprints and dedicated CI permissions. Retire the listed legacy members or keys only after verifying the restore and preserving rollback access. After verifying the prerequisites, remove the cutover block for this unit in a reviewed commit to enable the deployment. Expiry blocks checks and does not enable deployment. Keep the public route unchanged through staging verification.
 
 ## First deployment
 
