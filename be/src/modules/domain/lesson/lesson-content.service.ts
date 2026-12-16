@@ -1,6 +1,7 @@
 import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService, type EssentialPart } from "@modules/domain/entitlement"
+import { DEFAULT_ESSENTIAL_FREE_PARTS, openEssentialPartsOf, type EssentialPart } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
 import type { VersionRow } from "./persistence/lesson.rows"
@@ -40,7 +41,7 @@ import type { LessonLocale } from "./lesson.contracts"
 export class LessonContentService {
     constructor(
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        private readonly entitlements: LearnerEntitlementsProjection,
         @Optional() private readonly sources?: LessonSourceService,
     ) {}
 
@@ -164,10 +165,13 @@ export class LessonContentService {
      */
     async requireAccess(params: LessonAccessParams): Promise<void> {
         if (params.part !== undefined) {
-            if (await this.entitlement.mayReadEssentialPart(params.learnerId, params.part)) return
+            if (await this.mayReadPart(params.learnerId, params.part)) return
             throw new LessonError({ code: LessonErrorCode.PremiumRequired })
         }
-        if (!needsPremium(params.phase, params.isPremium) || (await this.entitlement.isPremium(params.learnerId)))
+        if (
+            !needsPremium(params.phase, params.isPremium) ||
+            (await this.entitlements.getHasActiveEntitlement(params.learnerId))
+        )
             return
         throw new LessonError({ code: LessonErrorCode.PremiumRequired })
     }
@@ -178,7 +182,7 @@ export class LessonContentService {
      */
     requireGuestAccess(params: Omit<LessonAccessParams, "learnerId">): void {
         if (params.part !== undefined) {
-            if (this.entitlement.openEssentialParts(false).includes(params.part)) return
+            if (openEssentialPartsOf(DEFAULT_ESSENTIAL_FREE_PARTS, false).includes(params.part)) return
             throw new LessonError({ code: LessonErrorCode.PremiumRequired })
         }
         if (!needsPremium(params.phase, params.isPremium)) return
@@ -186,7 +190,9 @@ export class LessonContentService {
     }
 
     /** Whether the learner may read one part of an Essentials lesson: the same question `requireAccess` asks, answered as a flag. */
-    mayReadPart(learnerId: string, part: EssentialPart): Promise<boolean> {
-        return this.entitlement.mayReadEssentialPart(learnerId, part)
+    async mayReadPart(learnerId: string, part: EssentialPart): Promise<boolean> {
+        return (
+            DEFAULT_ESSENTIAL_FREE_PARTS.includes(part) || (await this.entitlements.getHasActiveEntitlement(learnerId))
+        )
     }
 }

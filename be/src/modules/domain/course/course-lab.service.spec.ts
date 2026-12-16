@@ -1,6 +1,6 @@
 import { mock, mockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { CourseErrorCode } from "./errors/course.error"
 import { CourseLabService } from "./course-lab.service"
@@ -20,8 +20,8 @@ const world = async (
     marks: ReadonlyArray<unknown> = [],
     graph: ReadonlyArray<unknown> = [],
 ) => {
-    const entitlement = mock<EntitlementService>()
-    entitlement.mayReadEssentialPart.mockResolvedValue(true)
+    const entitlement = mock<LearnerEntitlementsProjection>()
+    entitlement.getHasActiveEntitlement.mockResolvedValue(true)
     const em = mockEntityManager({
         query: [
             [SELECT_PUBLISHED_LAB, live],
@@ -34,7 +34,7 @@ const world = async (
         providers: [
             CourseLabService,
             { provide: CORE_ENTITY_MANAGER, useValue: em },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: LearnerEntitlementsProjection, useValue: entitlement },
         ],
     }).compile()
     return { service: moduleRef.get(CourseLabService), entitlement, em }
@@ -46,7 +46,14 @@ const graphRow = (free: unknown) => {
     const clusters = (record.clusters as Array<Record<string, unknown>>).map((each) =>
         each.id === "consistency" ? { ...each, free } : each,
     )
-    return [{ graph_id: "essentials", version: "abc123def456", content_hash: "b".repeat(64), record: { ...record, clusters } }]
+    return [
+        {
+            graph_id: "essentials",
+            version: "abc123def456",
+            content_hash: "b".repeat(64),
+            record: { ...record, clusters },
+        },
+    ]
 }
 
 const liveRow = [{ version: "abc123def456", content_hash: "a".repeat(64), record: labRecordFixture() }]
@@ -65,25 +72,27 @@ describe("CourseLabService", () => {
     })
 
     it("treats a stored record that no longer reads as lab@2 as no lab", async () => {
-        const { service } = await world([{ version: "abc123def456", content_hash: "a".repeat(64), record: { lessonId: LESSON } }])
+        const { service } = await world([
+            { version: "abc123def456", content_hash: "a".repeat(64), record: { lessonId: LESSON } },
+        ])
 
         await expect(service.live(LESSON)).resolves.toBeNull()
     })
 
     it("needs the entitlement question's yes, or a free lesson, before it reads the lab", async () => {
         const { service, entitlement, em } = await world(liveRow)
-        entitlement.mayReadEssentialPart.mockResolvedValue(false)
+        entitlement.getHasActiveEntitlement.mockResolvedValue(false)
 
         await expect(service.readable(LEARNER, LESSON)).rejects.toMatchObject({ code: CourseErrorCode.PremiumRequired })
 
-        expect(entitlement.mayReadEssentialPart).toHaveBeenCalledWith(LEARNER, "4-apply")
+        expect(entitlement.getHasActiveEntitlement).toHaveBeenCalledWith(LEARNER)
         expect(em.query).toHaveBeenCalledTimes(1)
         expect(em.query).toHaveBeenCalledWith(SELECT_PUBLISHED_CONCEPT_GRAPH, ["essentials"])
     })
 
     it("opens the lab of a lesson whose concept stands in a free cluster to a learner without Premium", async () => {
         const open = await world(liveRow, [], graphRow(true))
-        open.entitlement.mayReadEssentialPart.mockResolvedValue(false)
+        open.entitlement.getHasActiveEntitlement.mockResolvedValue(false)
         await expect(open.service.readable(LEARNER, LESSON)).resolves.toMatchObject({ record: { lessonId: LESSON } })
         await expect(open.service.free(LESSON)).resolves.toBe(true)
         // A lesson the graph places in a cluster that is not free, or does not place at all, stays Premium.
@@ -93,8 +102,10 @@ describe("CourseLabService", () => {
 
         for (const flag of [false, "yes", undefined]) {
             const closed = await world(liveRow, [], graphRow(flag))
-            closed.entitlement.mayReadEssentialPart.mockResolvedValue(false)
-            await expect(closed.service.readable(LEARNER, LESSON)).rejects.toMatchObject({ code: CourseErrorCode.PremiumRequired })
+            closed.entitlement.getHasActiveEntitlement.mockResolvedValue(false)
+            await expect(closed.service.readable(LEARNER, LESSON)).rejects.toMatchObject({
+                code: CourseErrorCode.PremiumRequired,
+            })
         }
 
         const broken = await world(liveRow, [], [{ graph_id: "essentials", record: { nodes: [] } }])
@@ -113,7 +124,9 @@ describe("CourseLabService", () => {
         const { service } = await world([])
 
         await expect(service.readable(LEARNER, LESSON)).rejects.toMatchObject({ code: CourseErrorCode.LessonNotFound })
-        await expect(service.readable(LEARNER, "../etc")).rejects.toMatchObject({ code: CourseErrorCode.LessonNotFound })
+        await expect(service.readable(LEARNER, "../etc")).rejects.toMatchObject({
+            code: CourseErrorCode.LessonNotFound,
+        })
     })
 
     it("projects the lab with the hint texts of the levels the learner opened", async () => {

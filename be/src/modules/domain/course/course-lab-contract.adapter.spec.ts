@@ -1,6 +1,6 @@
 import { mock, mockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { RELAY_LAB_CONTRACT, type RelayLabContractPort } from "@modules/domain/relay"
 import { hiddenFilesValid, labArchiveOf } from "@modules/domain/relay/relay-lab.policy"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
@@ -78,14 +78,14 @@ const world = async (held: Held = {}) => {
             [SELECT_LATEST_CASE_RUNS, held.runs ?? []],
         ],
     })
-    const entitlement = mock<EntitlementService>()
+    const entitlement = mock<LearnerEntitlementsProjection>()
     const moduleRef = await Test.createTestingModule({
         providers: [
             CourseLabContractAdapter,
             CourseLabService,
             { provide: RELAY_LAB_CONTRACT, useExisting: CourseLabContractAdapter },
             { provide: CORE_ENTITY_MANAGER, useValue: em },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: LearnerEntitlementsProjection, useValue: entitlement },
         ],
     }).compile()
     return {

@@ -1,3 +1,4 @@
+import { Optional } from "@nestjs/common"
 import { QueryHandler } from "@nestjs/cqrs"
 import { HarnessReadService, type HarnessGuideView } from "@modules/domain/harness"
 import { RelayHarnessService } from "@modules/domain/relay"
@@ -11,7 +12,7 @@ export class GetHarnessGuideHandler extends ICQRSHandler<GetHarnessGuideQuery, H
     constructor(
         @InjectLogger() logger: Logger,
         private readonly harness: HarnessReadService,
-        private readonly relay: RelayHarnessService,
+        @Optional() private readonly relay?: RelayHarnessService,
     ) {
         super(logger)
     }
@@ -23,7 +24,7 @@ export class GetHarnessGuideHandler extends ICQRSHandler<GetHarnessGuideQuery, H
             tool,
             slug,
             locale,
-            learnerId === undefined ? [] : await this.relay.doctorResults(learnerId),
+            learnerId === undefined || this.relay === undefined ? [] : await this.relay.doctorResults(learnerId),
         )
     }
 }

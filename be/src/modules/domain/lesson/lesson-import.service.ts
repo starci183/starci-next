@@ -1,5 +1,7 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
+import { LessonCatalogUpdatedEvent } from "@modules/events/learning"
+import { InjectBus, type MessageBus } from "@modules/integrations/bus"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
@@ -54,6 +56,7 @@ export class LessonImportService {
         @InjectLessonSource() private readonly source: LessonSourceReader,
         @InjectLessonTopicCatalog() private readonly catalog: LessonTopicCatalog,
         @InjectLogger() private readonly logger: Logger,
+        @Optional() @InjectBus() private readonly bus?: MessageBus,
     ) {}
 
     /**
@@ -159,6 +162,7 @@ export class LessonImportService {
 
     private store(draft: LessonDraft, record: LessonTopicRecord, version: string): Promise<void> {
         return this.entityManager.transaction(async (manager) => {
+            const now = this.clock.now()
             await manager.query(SUPERSEDE_PUBLISHED, [draft.id])
             const inserted: Array<InsertedRow> = await manager.query(INSERT_VERSION, [
                 draft.id,
@@ -173,7 +177,7 @@ export class LessonImportService {
                 byLocale(draft, "description"),
                 JSON.stringify(draft.sourceHashes),
                 JSON.stringify(draft.content),
-                this.clock.now(),
+                now,
                 draft.group,
                 draft.topic,
                 draft.sourceKey,
@@ -188,8 +192,23 @@ export class LessonImportService {
                 JSON.stringify(record.details?.related ?? null),
                 JSON.stringify(record.path),
                 version,
-                this.clock.now(),
+                now,
             ])
+            if (this.bus !== undefined) {
+                const event = LessonCatalogUpdatedEvent.create(
+                    {
+                        lessonId: draft.id,
+                        slug: draft.id,
+                        titleVi: draft.content.locales.vi.title,
+                        titleEn: draft.content.locales.en.title,
+                        version: 1,
+                        isPremium: draft.content.locales.vi.sections.some((section) => section.isPremium === true),
+                        updatedAt: now.toISOString(),
+                    },
+                    `lesson-catalog:${draft.id}:${version}`,
+                )
+                await this.bus.publish(event, manager, `lesson-import:${draft.id}:${version}`)
+            }
         })
     }
 }

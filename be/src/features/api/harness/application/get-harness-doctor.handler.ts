@@ -1,3 +1,4 @@
+import { Optional } from "@nestjs/common"
 import { QueryHandler } from "@nestjs/cqrs"
 import { HarnessReadService, type HarnessDoctorView } from "@modules/domain/harness"
 import { RelayHarnessService } from "@modules/domain/relay"
@@ -11,13 +12,14 @@ export class GetHarnessDoctorHandler extends ICQRSHandler<GetHarnessDoctorQuery,
     constructor(
         @InjectLogger() logger: Logger,
         private readonly harness: HarnessReadService,
-        private readonly relay: RelayHarnessService,
+        @Optional() private readonly relay?: RelayHarnessService,
     ) {
         super(logger)
     }
 
     protected override async process(query: GetHarnessDoctorQuery): Promise<HarnessDoctorView> {
         const { tool, locale } = query.params.request
-        return this.harness.doctor(tool, locale, await this.relay.doctorResults(query.params.principal.id))
+        const rows = this.relay === undefined ? [] : await this.relay.doctorResults(query.params.principal.id)
+        return this.harness.doctor(tool, locale, rows)
     }
 }

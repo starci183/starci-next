@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import { AttemptOpenerService } from "@modules/domain/attempt"
 import type { EssentialPart } from "@modules/domain/entitlement"
 import { LessonReadService, type LessonLocale, type LessonView } from "@modules/domain/lesson"
@@ -82,10 +82,10 @@ export class McpTutorService {
         private readonly source: McpSourceService,
         private readonly vectors: McpVectorIndex,
         private readonly harness: McpHarnessService,
-        private readonly devices: RelayDeviceService,
-        private readonly feed: RelayFeedService,
         private readonly openers: AttemptOpenerService,
         @InjectMcpOptions() private readonly options: McpOptions,
+        @Optional() private readonly devices?: RelayDeviceService,
+        @Optional() private readonly feed?: RelayFeedService,
     ) {}
 
     /** The endpoint and token limit the connect page shows. */
@@ -134,7 +134,7 @@ export class McpTutorService {
         const answers =
             answered.length === 0 ? [] : await this.lessons.openerAnswers({ id, locale, activityIds: answered })
         const red = new Set<string>()
-        if (showsScenarios && (view.essential?.scenarios.length ?? 0) > 0) {
+        if (showsScenarios && (view.essential?.scenarios.length ?? 0) > 0 && this.feed !== undefined) {
             const seen = new Set<string>()
             for (const event of await this.feed.runEvents(learnerId, taskOf(id))) {
                 if (event.kind !== "check.result" || seen.has(event.checkId)) continue
@@ -223,7 +223,7 @@ export class McpTutorService {
         await this.requirePart(learnerId, id, "3-scenarios")
         const catalog = await this.source.catalog(id)
         const ran = new Set(
-            (await this.feed.runEvents(learnerId, taskOf(id)))
+            (this.feed === undefined ? [] : await this.feed.runEvents(learnerId, taskOf(id)))
                 .filter((event) => event.kind === "check.result")
                 .map((event) => event.checkId),
         )
@@ -241,7 +241,9 @@ export class McpTutorService {
     async myRuns(learnerId: string, id: string): Promise<ReadonlyArray<McpRun>> {
         await this.requirePart(learnerId, id, "3-scenarios")
         const known = new Set((await this.source.catalog(id)).scenarios.map((scenario) => scenario.id))
-        const events = (await this.feed.runEvents(learnerId, taskOf(id))).filter((event) => known.has(event.checkId))
+        const events = (this.feed === undefined ? [] : await this.feed.runEvents(learnerId, taskOf(id))).filter(
+            (event) => known.has(event.checkId),
+        )
         const runs = new Map<string, Array<LearnerRunEvent>>()
         for (const event of events) runs.set(event.runId, [...(runs.get(event.runId) ?? []), event])
         return [...runs.entries()].slice(0, RUNS_MAX).map(([runId, items]) => this.runOf(runId, items))
@@ -263,8 +265,10 @@ export class McpTutorService {
         if (scenario === undefined || !guardsOff.every((guard) => scenario.guards.includes(guard)))
             throw new McpError({ code: McpErrorCode.ScenarioUnknown })
         const command = scenarioCommandOf(id, scenarioId, guardsOff)
-        const device = (await this.devices.devices(learnerId)).find((item) => item.online)
-        if (device === undefined) return { delivered: false, device: null, command, manifestId: null }
+        const device =
+            this.devices === undefined ? undefined : (await this.devices.devices(learnerId)).find((item) => item.online)
+        if (device === undefined || this.feed === undefined)
+            return { delivered: false, device: null, command, manifestId: null }
         const manifest = await this.feed.scenarioManifest(
             { learnerId, deviceId: device.id },
             { lessonId: id, scenarioId, guardsOff },

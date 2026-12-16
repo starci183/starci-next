@@ -1,10 +1,11 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import { AttemptOpenerService, AttemptReadService } from "@modules/domain/attempt"
 import { ExperienceReadService } from "@modules/domain/career"
-import { EntitlementService, InjectEntitlementService } from "@modules/domain/entitlement"
+import { DEFAULT_ESSENTIAL_FREE_PARTS, openEssentialPartsOf } from "@modules/domain/entitlement"
 import { LessonReadService } from "@modules/domain/lesson"
 import { PracticeReadService } from "@modules/domain/practice"
 import { ProjectReadService } from "@modules/domain/project"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { ReviewQueueService } from "@modules/domain/review"
 import { StreakService } from "@modules/domain/streak"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
@@ -37,7 +38,7 @@ const OPENER_BATCH = 50
 export class ProgressService {
     constructor(
         @InjectLogger() private readonly logger: Logger,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        private readonly entitlements: LearnerEntitlementsProjection,
         @InjectProgressHarness() private readonly harness: ProgressHarnessPort,
         private readonly streaks: StreakService,
         private readonly reviews: ReviewQueueService,
@@ -45,8 +46,8 @@ export class ProgressService {
         private readonly lessons: LessonReadService,
         private readonly attempts: AttemptReadService,
         private readonly openers: AttemptOpenerService,
-        private readonly projects: ProjectReadService,
-        private readonly experience: ExperienceReadService,
+        @Optional() private readonly projects?: ProjectReadService,
+        @Optional() private readonly experience?: ExperienceReadService,
     ) {}
 
     /** Builds the progress page of a learner in a locale. */
@@ -61,19 +62,25 @@ export class ProgressService {
                 return null
             }
         }
-        const isPremium = await this.entitlement.isPremium(learnerId)
+        const isPremium = await this.entitlements.getHasActiveEntitlement(learnerId)
         const [streak, review, practice, lessons, harness, projects, verified] = await Promise.all([
             settled("streak", () => this.streakOf(learnerId)),
             settled("review", () => this.reviewOf(learnerId, locale)),
             settled("practice", () => this.practiceOf(learnerId, locale)),
             settled("essentials", () => this.lessonsOf(learnerId, locale)),
             settled("harness", () => this.harness.read(learnerId, locale)),
-            isPremium ? settled("projects", () => this.projectsOf(learnerId, locale)) : Promise.resolve(null),
-            settled("experience", () => this.verifiedOf(learnerId, locale)),
+            isPremium && this.projects !== undefined
+                ? settled("projects", () => this.projectsOf(learnerId, locale))
+                : Promise.resolve(null),
+            this.experience !== undefined
+                ? settled("experience", () => this.verifiedOf(learnerId, locale))
+                : Promise.resolve([]),
         ])
         return buildProgress({
             plan: isPremium ? "premium" : "free",
-            openParts: this.entitlement.openEssentialParts(isPremium).flatMap((part) => essentialsPartOf(part) ?? []),
+            openParts: openEssentialPartsOf(DEFAULT_ESSENTIAL_FREE_PARTS, isPremium).flatMap(
+                (part) => essentialsPartOf(part) ?? [],
+            ),
             streak,
             review,
             practice,
@@ -112,6 +119,7 @@ export class ProgressService {
     }
 
     private async verifiedOf(learnerId: string, locale: ProgressLocale): Promise<Array<VerifiedItemSource>> {
+        if (this.experience === undefined) return []
         const mine = await this.experience.mine({ learnerId, state: "verified" })
         return mine.items.flatMap((item): Array<VerifiedItemSource> => {
             const line = item.line ?? item.draftLine
@@ -125,6 +133,7 @@ export class ProgressService {
         learnerId: string,
         locale: ProgressLocale,
     ): Promise<{ readonly list: ReadonlyArray<ProjectSource>; readonly proved: ReadonlyArray<ProvedConceptSource> }> {
+        if (this.projects === undefined) return { list: [], proved: [] }
         const [summaries, proved] = await Promise.all([
             this.projects.list({ learnerId, locale }),
             this.projects.provedConcepts(learnerId),

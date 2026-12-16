@@ -3,7 +3,7 @@ import { mock } from "@starci/jest-preset"
 import { catalogItemOf, progressOf } from "@tests/fixtures/builders/lesson-read.builder"
 import { AttemptOpenerService, AttemptReadService } from "@modules/domain/attempt"
 import { ExperienceReadService } from "@modules/domain/career"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { LessonReadService } from "@modules/domain/lesson"
 import { PracticeReadService } from "@modules/domain/practice"
 import { ProjectReadService } from "@modules/domain/project"
@@ -83,10 +83,7 @@ const answer = (d: Doubles): void => {
 }
 
 const build = async (isPremium: boolean) => {
-    const entitlement = mock<EntitlementService>()
-    entitlement.openEssentialParts.mockReturnValue(
-        isPremium ? ["1-essential", "2-source", "3-scenarios", "4-apply"] : ["1-essential"],
-    )
+    const entitlement = mock<LearnerEntitlementsProjection>()
     const harness = mock<ProgressHarnessPort>()
     const streaks = mock<StreakService>()
     const reviews = mock<ReviewQueueService>()
@@ -97,12 +94,12 @@ const build = async (isPremium: boolean) => {
     const projects = mock<ProjectReadService>()
     const experience = mock<ExperienceReadService>()
     const logger = mock<Logger>()
-    entitlement.isPremium.mockResolvedValue(isPremium)
+    entitlement.getHasActiveEntitlement.mockResolvedValue(isPremium)
     answer({ harness, streaks, reviews, practice, lessons, openers, attempts, projects, experience })
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProgressService,
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: LearnerEntitlementsProjection, useValue: entitlement },
             { provide: StreakService, useValue: streaks },
             { provide: ReviewQueueService, useValue: reviews },
             { provide: PracticeReadService, useValue: practice },
