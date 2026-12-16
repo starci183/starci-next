@@ -11,12 +11,12 @@ import { localPlugins, probeFlowOf, type LocalPlugins } from "@modules/platform/
 import { eachInOrder, isRecord } from "@modules/platform/primitives"
 import { HARNESS_SCHEMA } from "@modules/platform/relay-protocol"
 import {
-    HARNESS_TOOLS,
+    RELAY_HARNESS_TOOLS,
     type DoctorOptions,
     type DoctorProbeResult,
     type DoctorResult,
     type HarnessIo,
-    type HarnessTool,
+    type RelayHarnessTool,
 } from "./harness-trial.contracts"
 import { harnessContentOf } from "./harness-content.cli"
 import { localizedOf } from "./harness-trap.policy"
@@ -31,7 +31,7 @@ const PORTS: FlowPorts = {
 }
 
 interface ToolProbePlan {
-    readonly tool: HarnessTool
+    readonly tool: RelayHarnessTool
     readonly probes: ReadonlyArray<ProbeFile>
 }
 
@@ -52,7 +52,7 @@ interface ProbeFile {
 
 const probeFileOf = (
     io: HarnessIo,
-    tool: HarnessTool,
+    tool: RelayHarnessTool,
     name: string,
     path: string,
     project: string,
@@ -140,15 +140,15 @@ const lineOf = (probe: ProbeFile, result: DoctorProbeResult): ReadonlyArray<stri
     return [head, ...(result.why === undefined ? [] : [`          ${result.why}`]), ...hint]
 }
 
-const toolsOf = (tool: string | undefined): ReadonlyArray<HarnessTool> | null => {
-    if (tool === undefined) return HARNESS_TOOLS
+const toolsOf = (tool: string | undefined): ReadonlyArray<RelayHarnessTool> | null => {
+    if (tool === undefined) return RELAY_HARNESS_TOOLS
     if (tool === "claude" || tool === "codex") return [tool]
     return null
 }
 
 const buildDoctorPlan = async (
     io: HarnessIo,
-    tools: ReadonlyArray<HarnessTool>,
+    tools: ReadonlyArray<RelayHarnessTool>,
     options: DoctorOptions,
     cwd: string,
     lang: string,

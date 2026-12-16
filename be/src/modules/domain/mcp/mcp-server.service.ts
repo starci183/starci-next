@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js"
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
+import { McpServer, ResourceTemplate, type CallToolResult } from "@modules/integrations/relay-client"
 import { DomainError } from "@modules/platform/errors"
 import { McpError, McpErrorCode } from "./errors/mcp.error"
 import { McpTutorService } from "./mcp-tutor.service"

@@ -1,4 +1,4 @@
-import type { HiddenFile, LessonGuard, LessonScenario, LessonSection } from "./lesson.contracts"
+import type { HiddenFile, LessonGuard, LessonScenario, RelayLessonSection } from "./lesson.contracts"
 import { isRecord } from "./json.mapper"
 
 const ID = /^[a-z0-9-]+$/u
@@ -90,7 +90,7 @@ const invariantsOf = (value: unknown): Readonly<Record<string, string>> | null =
 }
 
 /** The lesson section of a payload: undefined when absent, null when present but malformed. */
-export const lessonOf = (value: unknown): LessonSection | null | undefined => {
+export const lessonOf = (value: unknown): RelayLessonSection | null | undefined => {
     if (value === undefined) return undefined
     if (!isRecord(value) || !isRecord(value.source)) return null
     const { lessonId, dir, compose, project } = value
@@ -123,7 +123,7 @@ export const lessonOf = (value: unknown): LessonSection | null | undefined => {
 }
 
 /** The bug pack of a payload: undefined when absent, null when present but malformed. */
-const bugsOf = (value: unknown): NonNullable<LessonSection["bugs"]> | null | undefined => {
+const bugsOf = (value: unknown): NonNullable<RelayLessonSection["bugs"]> | null | undefined => {
     if (value === undefined) return undefined
     if (!isRecord(value) || !isRecord(value.source)) return null
     const { url, commit, sha256 } = value.source

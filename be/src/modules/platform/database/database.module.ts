@@ -36,7 +36,7 @@ const extractEntityManager = (source: DataSource) => {
     return source.manager
 }
 
-const buildProbe = (source: DataSource): DatabaseProbeService => ({
+const buildProbe = (source: DataSource): Pick<DatabaseProbeService, "probe"> => ({
     probe: async () => {
         await source.manager.transaction(() => Promise.resolve(undefined))
     },

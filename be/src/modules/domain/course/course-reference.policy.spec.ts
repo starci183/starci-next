@@ -1,5 +1,5 @@
 import { Test } from "@nestjs/testing"
-import { LESSON_REFERENCES, type LessonReference } from "@modules/platform/relay-protocol"
+import { LESSON_REFERENCES, type LessonReferenceRepo } from "@modules/platform/relay-protocol"
 import { PRODUCTION_SHOWS } from "./course-lab-record.policy"
 import {
     COURSE_REFERENCE_COMPARISONS,
@@ -40,7 +40,7 @@ const SAGA_CASES = [
 
 const SHA = "0123456789abcdef0123456789abcdef01234567"
 
-const reference = (commit = SHA): LessonReference => ({
+const reference = (commit = SHA): LessonReferenceRepo => ({
     name: "demo",
     lessons: ["demo-lesson"],
     repo: "starci-next/essential-demo",

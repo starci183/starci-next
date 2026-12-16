@@ -25,10 +25,10 @@ export class HarnessCiWebhook {
     @RateLimit(RateTier.Strict, RateBucket.Webhook)
     async receive(
         @Req() request: RawBodyRequest<Request>,
-        @Headers("x-starci-binding") bindingId: string | undefined,
+        @Headers("x-starci-binding") binding: string | undefined,
         @Headers("x-starci-oidc") oidcToken: string | undefined,
     ): Promise<typeof PROVIDER_ACK> {
-        await this.runs.recordRun({ bindingId, rawBody: request.rawBody, oidcToken })
+        await this.runs.recordRun({ binding, rawBody: request.rawBody, oidcToken })
         return PROVIDER_ACK
     }
 }

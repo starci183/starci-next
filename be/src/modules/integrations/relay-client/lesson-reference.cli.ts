@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import {
     LESSON_REFERENCES,
-    type LessonReference,
+    type LessonReferenceRepo,
     isReferencePinned,
     referenceLanguageOf,
     referenceNamed,
@@ -32,7 +32,7 @@ interface ReferenceState {
 }
 
 /** The folder name of one language of a reference: `essential-saga-typescript`. */
-export const referenceFolderOf = (reference: LessonReference, lang: string): string =>
+export const referenceFolderOf = (reference: LessonReferenceRepo, lang: string): string =>
     `${reference.repo.slice(reference.repo.indexOf("/") + 1)}-${lang}`
 
 /**
@@ -59,7 +59,7 @@ const checkExistingReference = (
     io: CliIo,
     target: string,
     folderName: string,
-    reference: LessonReference,
+    reference: LessonReferenceRepo,
     langId: string,
 ): number | null => {
     if (!existsSync(target)) return null
@@ -86,7 +86,7 @@ export const refLesson = async (
     lang: string | undefined,
     dir: string | undefined,
     cwd: string,
-    references: ReadonlyArray<LessonReference> = LESSON_REFERENCES,
+    references: ReadonlyArray<LessonReferenceRepo> = LESSON_REFERENCES,
 ): Promise<number> => {
     const reference = referenceNamed(name, references)
     if (reference === undefined || !isReferencePinned(reference)) {

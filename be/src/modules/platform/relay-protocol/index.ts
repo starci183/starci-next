@@ -43,4 +43,4 @@ export {
     referenceTarballUrlOf,
     referenceTreeUrlOf,
 } from "./lesson-reference.policy"
-export type { LessonReference } from "./lesson-reference.policy"
+export type { LessonReferenceRepo } from "./lesson-reference.policy"

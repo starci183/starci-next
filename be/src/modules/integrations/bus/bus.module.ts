@@ -16,7 +16,7 @@ import type { EntityManager } from "typeorm"
 import { CLOCK, type Clock } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { createBusDatabaseStore } from "./bus-database.adapter"
-import { BusDeliveryRunner } from "./bus-delivery.runner"
+import { BusDeliveryService } from "./bus-delivery.service"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./bus.module-definition"
 
 const BUS_STORE: unique symbol = Symbol("integrations.bus.store")
@@ -54,7 +54,7 @@ const createWorkerProviders = (
         provide: BusConsumerRegistry,
         useFactory: (): BusConsumerRegistry => new BusConsumerRegistry(transport),
     },
-    BusDeliveryRunner,
+    BusDeliveryService,
 ]
 
 @Module({})
@@ -109,7 +109,7 @@ export class AppBusModule extends ConfigurableModuleClass {
                 BUS_TRANSPORT,
                 OutboxRelayService,
                 BusConsumerRegistry,
-                BusDeliveryRunner,
+                BusDeliveryService,
             ],
         }
     }

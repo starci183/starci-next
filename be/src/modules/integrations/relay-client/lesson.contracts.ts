@@ -75,7 +75,7 @@ export interface FailingTestEntry {
 }
 
 /** The lesson section of a verified manifest. */
-export interface LessonSection {
+export interface RelayLessonSection {
     /** The lesson slug. */
     readonly lessonId: string
     /** The tarball of the lesson `source/` folder: where to get it, its sha256 and the content commit it was cut at. */

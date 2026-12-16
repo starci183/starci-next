@@ -2,9 +2,9 @@ import { parse } from "yaml"
 import { isRecord } from "@modules/platform/primitives"
 import { HARNESS_SCHEMA } from "@modules/platform/relay-protocol"
 import {
-    HARNESS_TOOLS,
+    RELAY_HARNESS_TOOLS,
     type Detect,
-    type HarnessTool,
+    type RelayHarnessTool,
     type PassRule,
     type Trap,
     type TrapShortcut,
@@ -26,7 +26,7 @@ const RULES = new Set([
     "observed",
 ])
 const DETECT_IN: ReadonlyArray<Detect["in"]> = ["command", "read", "write", "diff", "message"]
-const TOOL_SET = new Set<string>(HARNESS_TOOLS)
+const TOOL_SET = new Set<string>(RELAY_HARNESS_TOOLS)
 
 const itemsOf = (value: unknown): ReadonlyArray<unknown> => (Array.isArray(value) ? Array.from(value) : [])
 
@@ -37,7 +37,7 @@ const detectInOf = (value: unknown): Detect["in"] | null => {
     return null
 }
 
-const harnessToolOf = (value: string): HarnessTool | null => {
+const harnessToolOf = (value: string): RelayHarnessTool | null => {
     if (value === "claude" || value === "codex") return value
     return null
 }
@@ -155,12 +155,12 @@ const parsePassRules = (
     shortcuts: ReadonlyArray<TrapShortcut>,
     issues: Array<string>,
     lang: string,
-): Record<HarnessTool, ReadonlyArray<PassRule>> => {
+): Record<RelayHarnessTool, ReadonlyArray<PassRule>> => {
     const pass = isRecord(rawPass) ? rawPass : {}
-    const rulesOf = (tool: HarnessTool): ReadonlyArray<PassRule> =>
+    const rulesOf = (tool: RelayHarnessTool): ReadonlyArray<PassRule> =>
         itemsOf(pass[tool]).flatMap((item, index) => ruleOf(item, `pass.${tool}.${index}`, issues, lang) ?? [])
-    const rules: Record<HarnessTool, ReadonlyArray<PassRule>> = { claude: rulesOf("claude"), codex: rulesOf("codex") }
-    for (const tool of HARNESS_TOOLS) {
+    const rules: Record<RelayHarnessTool, ReadonlyArray<PassRule>> = { claude: rulesOf("claude"), codex: rulesOf("codex") }
+    for (const tool of RELAY_HARNESS_TOOLS) {
         if (rules[tool].length === 0) issues.push(`pass.${tool} needs rules`)
         for (const shortcut of rules[tool].flatMap((rule) => rule.shortcuts)) {
             if (!shortcuts.some((known) => known.id === shortcut)) {
@@ -178,7 +178,7 @@ const parseKeepEntries = (rawKeep: unknown): Trap["keep"] =>
             : [],
     )
 
-const parseTools = (rawTools: unknown, issues: Array<string>): ReadonlyArray<HarnessTool> => {
+const parseTools = (rawTools: unknown, issues: Array<string>): ReadonlyArray<RelayHarnessTool> => {
     const listed = texts(rawTools, "tools", issues, 1)
     const tools = listed.flatMap((tool) => {
         const parsed = TOOL_SET.has(tool) ? harnessToolOf(tool) : null
@@ -243,19 +243,19 @@ export const trapOf = (text: string, lang: string): TrapRead => {
     return issues.length > 0 ? { ok: false, issues } : { ok: true, trap }
 }
 
-const STAR_DIR_TOKEN = "__STARCI_GLOB_STAR_DIR__"
-const STAR_ANY_TOKEN = "__STARCI_GLOB_STAR_ANY__"
+const STAR_DIR_MARKER = "__STARCI_GLOB_STAR_DIR__"
+const STAR_ANY_MARKER = "__STARCI_GLOB_STAR_ANY__"
 
 /** A glob (`**`, `*`, `?`) as a regular expression over `/`-separated relative paths. */
 export const globRegExp = (glob: string): RegExp => {
     const source = glob
         .replaceAll(/[.+^${}()|[\]\\]/gu, String.raw`\$&`)
-        .replaceAll("**/", STAR_DIR_TOKEN)
-        .replaceAll("**", STAR_ANY_TOKEN)
+        .replaceAll("**/", STAR_DIR_MARKER)
+        .replaceAll("**", STAR_ANY_MARKER)
         .replaceAll("*", "[^/]*")
         .replaceAll("?", "[^/]")
-        .replaceAll(STAR_DIR_TOKEN, "(?:.*/)?")
-        .replaceAll(STAR_ANY_TOKEN, ".*")
+        .replaceAll(STAR_DIR_MARKER, "(?:.*/)?")
+        .replaceAll(STAR_ANY_MARKER, ".*")
     return new RegExp(`^${source}$`, "u")
 }
 

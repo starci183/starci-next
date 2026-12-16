@@ -1,6 +1,6 @@
 import {
     LESSON_REFERENCES,
-    type LessonReference,
+    type LessonReferenceRepo,
     pinnedReferenceOfLesson,
     referenceCommandOf,
     referenceLanguageOf,
@@ -105,7 +105,7 @@ export const referenceViewOf = (
     lessonId: string,
     unhappyIds: ReadonlyArray<string>,
     isNamed: boolean,
-    references: ReadonlyArray<LessonReference> = LESSON_REFERENCES,
+    references: ReadonlyArray<LessonReferenceRepo> = LESSON_REFERENCES,
     comparisons: Readonly<Record<string, CourseReferenceComparison>> = COURSE_REFERENCE_COMPARISONS,
 ): CourseReferenceView | null => {
     if (!isNamed) return null

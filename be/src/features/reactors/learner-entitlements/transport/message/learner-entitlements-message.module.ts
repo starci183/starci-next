@@ -1,5 +1,5 @@
 import { Module, type OnModuleInit } from "@nestjs/common"
-import { BusDeliveryRunner, InjectBusDeliveryRunner } from "@modules/integrations/bus"
+import { BusDeliveryService, InjectBusDeliveryRunner } from "@modules/integrations/bus"
 import { LearnerEntitlementsModule } from "../../learner-entitlements.module"
 import { EntitlementGrantedConsumer } from "./commerce-entitlement-granted.consumer"
 import { EntitlementRevokedConsumer } from "./commerce-entitlement-revoked.consumer"
@@ -12,7 +12,7 @@ import { ConfigurableModuleClass } from "./learner-entitlements-message.module-d
 /** Message transport module registering both learner entitlement reactor consumers. */
 export class LearnerEntitlementsMessageModule extends ConfigurableModuleClass implements OnModuleInit {
     constructor(
-        @InjectBusDeliveryRunner() private readonly runner: BusDeliveryRunner,
+        @InjectBusDeliveryRunner() private readonly runner: BusDeliveryService,
         private readonly grantedConsumer: EntitlementGrantedConsumer,
         private readonly revokedConsumer: EntitlementRevokedConsumer,
     ) {

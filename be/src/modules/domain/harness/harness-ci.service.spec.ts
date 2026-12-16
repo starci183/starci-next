@@ -115,7 +115,7 @@ const build = async (options: HarnessCiSpecOptions = {}) => {
 }
 
 const deliver = (service: HarnessCiService, harness: ReadonlyArray<unknown> = BOTH, token: string | null = "gh.jwt") =>
-    service.recordRun({ bindingId: BINDING, rawBody: bodyOf(harness), oidcToken: token ?? undefined })
+    service.recordRun({ binding: BINDING, rawBody: bodyOf(harness), oidcToken: token ?? undefined })
 
 describe("HarnessCiService recordRun attested proof", () => {
     it("records the e2e results of an attested run of the bound repository as proof and hands the proved build to the experience engine", async () => {
@@ -212,12 +212,12 @@ describe("HarnessCiService recordRun refusals and filtering", () => {
 
         await expect(deliver(unknown.service)).rejects.toMatchObject({ code: HarnessErrorCode.CiBindingUnknown })
         await expect(
-            service.recordRun({ bindingId: "not-a-uuid", rawBody: bodyOf(BOTH), oidcToken: "t" }),
+            service.recordRun({ binding: "not-a-uuid", rawBody: bodyOf(BOTH), oidcToken: "t" }),
         ).rejects.toMatchObject({
             code: HarnessErrorCode.CiBindingUnknown,
         })
         await expect(
-            service.recordRun({ bindingId: BINDING, rawBody: Buffer.from("not json"), oidcToken: "t" }),
+            service.recordRun({ binding: BINDING, rawBody: Buffer.from("not json"), oidcToken: "t" }),
         ).rejects.toMatchObject({ code: HarnessErrorCode.CiPayloadInvalid })
         await expect(deliver(service, [])).rejects.toMatchObject({ code: HarnessErrorCode.CiPayloadInvalid })
         expect(inbox.claims).toEqual([])

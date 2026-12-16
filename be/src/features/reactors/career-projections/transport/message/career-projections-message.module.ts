@@ -1,5 +1,5 @@
 import { Module, type OnModuleInit } from "@nestjs/common"
-import { BusDeliveryRunner, InjectBusDeliveryRunner } from "@modules/integrations/bus"
+import { BusDeliveryService, InjectBusDeliveryRunner } from "@modules/integrations/bus"
 import { CareerProjectionsModule } from "../../career-projections.module"
 import { ConfigurableModuleClass } from "./career-projections-message.module-definition"
 import { LessonCatalogUpdatedConsumer } from "./learning-lesson-catalog-updated.consumer"
@@ -12,7 +12,7 @@ import { PracticeUpdatedConsumer } from "./learning-practice-updated.consumer"
 /** Message transport module registering both career projection reactor consumers. */
 export class CareerProjectionsMessageModule extends ConfigurableModuleClass implements OnModuleInit {
     constructor(
-        @InjectBusDeliveryRunner() private readonly runner: BusDeliveryRunner,
+        @InjectBusDeliveryRunner() private readonly runner: BusDeliveryService,
         private readonly practiceConsumer: PracticeUpdatedConsumer,
         private readonly lessonCatalogConsumer: LessonCatalogUpdatedConsumer,
     ) {

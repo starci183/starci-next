@@ -16,7 +16,7 @@
     "README.md"
   ],
   "scripts": {
-    "prepack": "node bundle.mjs"
+    "prepack": "node ../../../scripts/bundle-relay-cli.mjs"
   },
   "engines": {
     "node": ">=22"

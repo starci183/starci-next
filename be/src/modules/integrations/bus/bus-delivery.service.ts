@@ -5,7 +5,7 @@ import { InjectBusConsumerRegistry, InjectInboxDeduplicator } from "./bus.decora
 
 @Injectable()
 /** Wraps bus consumers with schema parsing, transactional inbox deduplication, and ack/nack handling. */
-export class BusDeliveryRunner {
+export class BusDeliveryService {
     constructor(
         @InjectInboxDeduplicator() private readonly inbox: InboxDeduplicator,
         @InjectBusConsumerRegistry() private readonly registry: BusConsumerRegistry,

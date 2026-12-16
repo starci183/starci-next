@@ -7,6 +7,7 @@ import { McpHarnessStoreAdapter } from "./mcp-harness-store.adapter"
 import { MCP_HARNESS_SOURCE } from "./mcp-harness-source.port"
 import { McpHarnessService } from "./mcp-harness.service"
 import { McpLessonIndexService } from "./mcp-lesson-index.service"
+import { McpReindexService } from "./mcp-reindex.service"
 import { MCP_SOURCE_TREE } from "./mcp-source-tree.port"
 import { McpSourceService } from "./mcp-source.service"
 import { McpRouterAdapter } from "./mcp-router.adapter"
@@ -21,12 +22,13 @@ import { MCP_VECTOR_STORE } from "./mcp-vector-store.port"
         McpHarnessService,
         McpSourceService,
         McpLessonIndexService,
+        McpReindexService,
         { provide: MCP_SOURCE_TREE, useExisting: LessonSourceService },
         { provide: MCP_EMBEDDER, useClass: McpRouterAdapter },
         { provide: MCP_VECTOR_STORE, useClass: McpUnconfiguredAdapter },
         { provide: MCP_HARNESS_SOURCE, useClass: McpHarnessStoreAdapter },
     ],
-    exports: [McpVectorService, McpHarnessService, McpSourceService, McpLessonIndexService],
+    exports: [McpVectorService, McpHarnessService, McpSourceService, McpLessonIndexService, McpReindexService],
 })
 /**
  * The semantic index of the mcp capability: the embedder port (the ai-router local provider), the vector store port (Postgres

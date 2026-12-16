@@ -60,7 +60,7 @@ export class HarnessCiService {
         const document = harnessRunOf(delivery.rawBody)
         if (!(await this.inbox.claim(CI_INBOX_SOURCE, document.runId))) return { recorded: 0 }
         try {
-            const binding = await this.bindingOf(delivery.bindingId)
+            const binding = await this.bindingOf(delivery.binding)
             await this.attest(binding, document, delivery.oidcToken)
             return { recorded: await this.apply(binding, document) }
         } catch (cause) {

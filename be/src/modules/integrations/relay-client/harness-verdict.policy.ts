@@ -1,7 +1,7 @@
 import type {
     AgentRun,
     FlaggedShortcut,
-    HarnessTool,
+    RelayHarnessTool,
     RuleResult,
     Trap,
     TrialFacts,
@@ -20,7 +20,7 @@ const unchanged = (before: ReadonlyMap<string, string>, after: ReadonlyMap<strin
  */
 export const rulesOf = (
     trap: Trap,
-    tool: HarnessTool,
+    tool: RelayHarnessTool,
     run: AgentRun,
     facts: TrialFacts,
     flagged: ReadonlyArray<FlaggedShortcut>,

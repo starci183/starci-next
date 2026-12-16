@@ -1,7 +1,7 @@
 import type { CaseEventMutation } from "@modules/platform/relay-protocol"
 import type { ConfigEnv } from "./relay-client.config"
 import type { HarnessSection } from "./harness.contracts"
-import type { LessonSection } from "./lesson.contracts"
+import type { RelayLessonSection } from "./lesson.contracts"
 import type { LabHost, LabSection } from "./lab.contracts"
 
 /** One request the CLI makes: always a JSON POST to a StarCi door. */
@@ -180,7 +180,7 @@ export interface VerifiedManifest {
     /** The plan of a project run, absent for a plain task. */
     readonly plan?: ManifestPlan
     /** The lesson of a lesson ask (pull, run, check, prompt), absent for a plain task. */
-    readonly lesson?: LessonSection
+    readonly lesson?: RelayLessonSection
     /** The harness section of a `harness:` ask (build, doctor or trial), absent otherwise. */
     readonly harness?: HarnessSection
     /** The lab section of a `course:` ask (boot, test, chaos or grade), absent otherwise. */

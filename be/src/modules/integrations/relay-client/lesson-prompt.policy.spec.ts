@@ -1,8 +1,8 @@
 import { Test } from "@nestjs/testing"
-import type { LastRun, LessonSection } from "./lesson.contracts"
+import type { LastRun, RelayLessonSection } from "./lesson.contracts"
 import { fixPromptOf } from "./lesson-prompt.policy"
 
-const LESSON: LessonSection = {
+const LESSON: RelayLessonSection = {
     lessonId: "outbox",
     source: { url: "https://x.test/s.tar.gz", sha256: "d".repeat(64), commit: "a".repeat(40) },
     dir: ".",

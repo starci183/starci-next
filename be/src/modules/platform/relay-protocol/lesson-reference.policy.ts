@@ -14,7 +14,7 @@ export interface LessonReferenceLanguage {
 }
 
 /** The standard reference repository of one lesson. */
-export interface LessonReference {
+export interface LessonReferenceRepo {
     /** The short name the learner types (`saga`); the repository is `essential-<name>`. */
     readonly name: string
     /** The lesson ids (lab record keys) this reference answers. */
@@ -30,7 +30,7 @@ export interface LessonReference {
 }
 
 /** Lookup result when searching for a lesson reference. */
-export type OptionalLessonReference = LessonReference | undefined
+export type OptionalLessonReference = LessonReferenceRepo | undefined
 
 /** Lookup result when searching for a reference language folder. */
 export type OptionalReferenceLanguage = LessonReferenceLanguage | undefined
@@ -45,7 +45,7 @@ export const REFERENCE_ORG = "starci-next"
 const PINNED_COMMIT = /^[0-9a-f]{40}$/u
 
 /** The references; moving a pin is editing `commit` (and `checked`) here, after the comparison was read again at that commit. */
-export const LESSON_REFERENCES: ReadonlyArray<LessonReference> = [
+export const LESSON_REFERENCES: ReadonlyArray<LessonReferenceRepo> = [
     {
         name: "saga",
         lessons: ["saga-compensation"],
@@ -73,18 +73,18 @@ export const LESSON_REFERENCES: ReadonlyArray<LessonReference> = [
 ]
 
 /** True when the reference's commit is a full sha, the only state in which it is linked or downloaded. */
-export const isReferencePinned = (reference: LessonReference): boolean => PINNED_COMMIT.test(reference.commit)
+export const isReferencePinned = (reference: LessonReferenceRepo): boolean => PINNED_COMMIT.test(reference.commit)
 
 /** The reference a learner names, by its short name or a lesson id it answers; undefined for anything else. */
 export const referenceNamed = (
     name: string,
-    references: ReadonlyArray<LessonReference> = LESSON_REFERENCES,
+    references: ReadonlyArray<LessonReferenceRepo> = LESSON_REFERENCES,
 ): OptionalLessonReference => references.find((each) => each.name === name || each.lessons.includes(name))
 
 /** The reference of a lesson id, pinned, or undefined. */
 export const pinnedReferenceOfLesson = (
     lessonId: string,
-    references: ReadonlyArray<LessonReference> = LESSON_REFERENCES,
+    references: ReadonlyArray<LessonReferenceRepo> = LESSON_REFERENCES,
 ): OptionalLessonReference => {
     const reference = references.find((each) => each.lessons.includes(lessonId))
     return reference !== undefined && isReferencePinned(reference) ? reference : undefined
@@ -92,23 +92,23 @@ export const pinnedReferenceOfLesson = (
 
 /** The language a learner asks for (the first one when none), or undefined when the reference has no such folder. */
 export const referenceLanguageOf = (
-    reference: LessonReference,
+    reference: LessonReferenceRepo,
     lang: OptionalLanguageId,
 ): OptionalReferenceLanguage =>
     lang === undefined ? reference.languages[0] : reference.languages.find((each) => each.id === lang)
 
 /** The page link of one language folder at the pinned commit: `https://github.com/<repo>/tree/<sha>/<folder>`. */
-export const referenceTreeUrlOf = (reference: LessonReference, language: LessonReferenceLanguage): string =>
+export const referenceTreeUrlOf = (reference: LessonReferenceRepo, language: LessonReferenceLanguage): string =>
     `https://github.com/${reference.repo}/tree/${reference.commit}/${language.folder}`
 
 /** The tarball of the whole repository at the pinned commit (GitHub's archive host, no login for a public repository). */
-export const referenceTarballUrlOf = (reference: LessonReference): string =>
+export const referenceTarballUrlOf = (reference: LessonReferenceRepo): string =>
     `https://codeload.github.com/${reference.repo}/tar.gz/${reference.commit}`
 
 /** The folder GitHub puts every file of that tarball under: `<name>-<sha>`. */
-export const referenceTarballRootOf = (reference: LessonReference): string =>
+export const referenceTarballRootOf = (reference: LessonReferenceRepo): string =>
     `${reference.repo.slice(reference.repo.indexOf("/") + 1)}-${reference.commit}`
 
 /** The command a learner types to get the reference next to their lab. */
-export const referenceCommandOf = (reference: LessonReference, language: LessonReferenceLanguage): string =>
+export const referenceCommandOf = (reference: LessonReferenceRepo, language: LessonReferenceLanguage): string =>
     `starci-relay ref ${reference.name} --lang ${language.id}`

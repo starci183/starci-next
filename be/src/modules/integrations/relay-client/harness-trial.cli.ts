@@ -5,7 +5,7 @@ import {
     type AgentRun,
     type FlaggedShortcut,
     type HarnessIo,
-    type HarnessTool,
+    type RelayHarnessTool,
     type RuleResult,
     type Trap,
     type TrialFacts,
@@ -58,7 +58,7 @@ const quoted = (arg: string): string => {
  */
 export const agentCommandOf = (
     io: HarnessIo,
-    tool: HarnessTool,
+    tool: RelayHarnessTool,
     repo: string,
     trap: Trap,
     options: TrialOptions,
@@ -201,7 +201,7 @@ export const trialCommand = async (
         io.err("Pass --tool claude or --tool codex.")
         return 1
     }
-    const kind: HarnessTool = tool
+    const kind: RelayHarnessTool = tool
     if (options.permissionMode !== undefined && !PERMISSION_MODES.includes(options.permissionMode)) {
         io.err(`Unknown permission mode. Use one of: ${PERMISSION_MODES.join(", ")}.`)
         return 1
@@ -240,7 +240,7 @@ const verdictLineOf = (verdict: TrialVerdict): string => {
 
 const printTrialPreview = (
     io: HarnessIo,
-    kind: HarnessTool,
+    kind: RelayHarnessTool,
     trap: Trap,
     source: string,
     options: TrialOptions,
@@ -281,7 +281,7 @@ const printTrialOutcome = (
 
 const runTrial = async (
     io: HarnessIo,
-    kind: HarnessTool,
+    kind: RelayHarnessTool,
     trap: Trap,
     source: string,
     options: TrialOptions,

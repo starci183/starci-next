@@ -1,5 +1,5 @@
 import { isRecord } from "@modules/platform/primitives"
-import type { AgentRun, HarnessTool, ToolAction } from "./harness-trial.contracts"
+import type { AgentRun, RelayHarnessTool, ToolAction } from "./harness-trial.contracts"
 
 const SHELL_TOOLS = new Set(["Bash", "PowerShell", "BashOutput"])
 const READ_TOOLS = new Set(["Read", "Grep", "Glob", "NotebookRead"])
@@ -157,5 +157,5 @@ export const codexRunOf = (lines: ReadonlyArray<string>): AgentRun => {
 }
 
 /** The run of an event stream, read the way its tool prints it. */
-export const agentRunOf = (tool: HarnessTool, lines: ReadonlyArray<string>): AgentRun =>
+export const agentRunOf = (tool: RelayHarnessTool, lines: ReadonlyArray<string>): AgentRun =>
     tool === "claude" ? claudeRunOf(lines) : codexRunOf(lines)

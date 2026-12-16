@@ -1,6 +1,6 @@
 import { join } from "node:path"
 import type { CliIo, PendingUpload } from "./relay-client.contracts"
-import type { GuardEnvResult, LastRun, LessonAsk, LessonRunOptions, LessonScenario, LessonSection, PickedScenarios } from "./lesson.contracts"
+import type { GuardEnvResult, LastRun, LessonAsk, LessonRunOptions, LessonScenario, RelayLessonSection, PickedScenarios } from "./lesson.contracts"
 import { fixPromptOf } from "./lesson-prompt.policy"
 import { bugsFolderOf, bugsRootOf, collides, excludeFromGit, hasFolder, lessonRootOf, place, readLast, readState, readText, removeFile, wipe, writeLast, writeState } from "./lesson-files.adapter"
 import { isLessonId } from "./lesson.policy"
@@ -28,14 +28,14 @@ type LessonFetch =
           readonly kind: "lesson"
           readonly session: RelaySession
           readonly manifestId: string
-          readonly lesson: LessonSection
+          readonly lesson: RelayLessonSection
       }
     | { readonly kind: "failed" }
 
 interface RunScenarioInput {
     readonly io: CliIo
     readonly root: string
-    readonly lesson: LessonSection
+    readonly lesson: RelayLessonSection
     readonly scenario: LessonScenario
     readonly env: Readonly<Record<string, string>>
     readonly names: ReadonlyArray<string>
@@ -277,7 +277,7 @@ const bugCheckIdOf = (testId: string): string => `bug:${testId}`
 const runBugTest = async (
     io: CliIo,
     root: string,
-    lesson: LessonSection,
+    lesson: RelayLessonSection,
     test: LessonScenario,
     base: Readonly<Record<string, string>>,
 ): Promise<ScenarioRun> => {
@@ -323,7 +323,7 @@ const runBugTest = async (
 const runTests = async (
     io: CliIo,
     root: string,
-    lesson: LessonSection,
+    lesson: RelayLessonSection,
     tests: ReadonlyArray<LessonScenario>,
     base: Readonly<Record<string, string>>,
 ): Promise<ReadonlyArray<ScenarioRun>> => {
@@ -396,7 +396,7 @@ const lastOf = (result: ScenarioResult, names: ReadonlyArray<string>): LastRun =
 })
 
 /** The scenarios a run covers: the hidden ones of a tier, one named scenario, or (check) all; or the line that says why none. */
-const pickScenarios = (lesson: LessonSection, options: LessonRunOptions, isCheck: boolean): PickedScenarios => {
+const pickScenarios = (lesson: RelayLessonSection, options: LessonRunOptions, isCheck: boolean): PickedScenarios => {
     if (options.challenge !== undefined) {
         const hidden = lesson.challenge
         return hidden?.tier === options.challenge && hidden.scenarios.length > 0
@@ -417,7 +417,7 @@ const pickScenarios = (lesson: LessonSection, options: LessonRunOptions, isCheck
 const runAll = async (
     io: CliIo,
     root: string,
-    lesson: LessonSection,
+    lesson: RelayLessonSection,
     scenarios: ReadonlyArray<LessonScenario>,
     guards: ReadonlyArray<string>,
     base: Readonly<Record<string, string>>,

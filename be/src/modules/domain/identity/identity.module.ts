@@ -27,6 +27,7 @@ import { ConfigurableModuleClass, OPTIONS_TYPE } from "./identity.module-definit
 import { IdentityRateCounterService } from "./rate-counter.service"
 import { IdentitySessionStoreService } from "./session-store.service"
 import { IdentityEmailService } from "./identity-email.service"
+import { IdentityViewerService } from "./identity-viewer.service"
 import { IdentitySignInService } from "./sign-in.service"
 
 const refusingAuthenticator: Provider = {
@@ -74,6 +75,7 @@ export class IdentityModule extends ConfigurableModuleClass {
                 IdentityAuthenticatorService,
                 IdentitySignInService,
                 IdentityEmailService,
+                IdentityViewerService,
                 { provide: IDENTITY_AUTH_DOORS, useExisting: PASSPORT_DOORS },
                 { provide: IDENTITY_AUTH_SESSIONS, useExisting: PASSPORT_SESSIONS },
                 { provide: IDENTITY_AUTH_PASSWORDS, useExisting: PASSPORT_PASSWORDS },
@@ -90,6 +92,7 @@ export class IdentityModule extends ConfigurableModuleClass {
                 ACCESS_TOKEN_VERIFIER,
                 IdentitySignInService,
                 IdentityEmailService,
+                IdentityViewerService,
                 PASSPORT_SESSION_STORE,
                 PASSPORT_ACCOUNTS,
                 PASSPORT_RATE_COUNTER,

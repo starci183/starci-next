@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import { createRouter, localModel } from "@starci/ai-router/gateway"
+import { createLocalEmbeddingsClient, type LocalEmbeddingsClient } from "@modules/integrations/ai-gateway"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import type { McpEmbedder } from "./mcp-embedder.port"
 import { EMBEDDING_DIMENSIONS, truncatedUnitVectorOf } from "./mcp-embedding.policy"
@@ -14,8 +14,6 @@ const BATCH_TEXTS = 16
  * one above the 4096-token window of the model, so a batch of long chunks is cut by size as well as by count.
  */
 const BATCH_CHARS = 12_000
-/** The pinned profile of the embeddings space: the model never changes under the index. */
-const PROFILE = "local-embed"
 
 /** The OpenAI-compatible base of an Ollama server: `http://host:11434` and `http://host:11434/v1` both name it. */
 export const localBaseUrlOf = (url: string): string => {
@@ -53,8 +51,7 @@ const isNumberArray = (value: unknown): value is Array<number> =>
 export class McpRouterAdapter implements McpEmbedder {
     readonly isConfigured: boolean
     readonly model: string
-    private readonly modelName: string
-    private readonly router: ReturnType<typeof createRouter> | null
+    private readonly client: LocalEmbeddingsClient | null
 
     constructor(
         @InjectMcpIndexOptions() options: McpIndexOptions,
@@ -62,32 +59,23 @@ export class McpRouterAdapter implements McpEmbedder {
     ) {
         const embed = options.embed
         this.isConfigured = embed !== null
-        this.modelName = embed?.model ?? "off"
-        this.model = `${this.modelName}/${EMBEDDING_DIMENSIONS}`
-        this.router =
+        const modelName = embed?.model ?? "off"
+        this.model = `${modelName}/${EMBEDDING_DIMENSIONS}`
+        this.client =
             embed === null
                 ? null
-                : createRouter({
-                      providers: [
-                          {
-                              id: "gpu",
-                              kind: "local",
-                              baseUrl: localBaseUrlOf(embed.url),
-                              keys:
-                                  embed.apiKey === null
-                                      ? []
-                                      : [{ alias: "embed", resolve: () => embed.apiKey?.reveal() }],
-                              models: [localModel(embed.model, { dimensions: EMBEDDING_DIMENSIONS })],
-                          },
-                      ],
-                      profiles: { [PROFILE]: { pinned: true, model: embed.model, providers: ["gpu"] } },
+                : createLocalEmbeddingsClient({
+                      baseUrl: localBaseUrlOf(embed.url),
+                      model: embed.model,
+                      dimensions: EMBEDDING_DIMENSIONS,
+                      resolveApiKey: embed.apiKey === null ? undefined : () => embed.apiKey?.reveal(),
                   })
     }
 
     /** Embeds the texts in batches; null when the embedder is off, unreachable or answers vectors of another size. */
     async embed(texts: ReadonlyArray<string>): Promise<ReadonlyArray<ReadonlyArray<number>> | null> {
-        const router = this.router
-        if (router === null) return null
+        const client = this.client
+        if (client === null) return null
         const vectors: Array<Array<number>> = []
         let valid = true
         try {
@@ -95,10 +83,7 @@ export class McpRouterAdapter implements McpEmbedder {
                 await prev
                 if (!valid) return
                 // The request names the model; the pinned profile keeps every call on that one model space and its provider.
-                const { data } = await router.embeddings(
-                    { model: this.modelName, input: batch },
-                    { profile: PROFILE },
-                )
+                const data = await client.embedBatch(batch)
                 const ordered = data.toSorted((a, b) => a.index - b.index)
                 if (ordered.length !== batch.length) {
                     valid = false

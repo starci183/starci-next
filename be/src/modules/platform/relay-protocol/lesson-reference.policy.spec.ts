@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import {
     LESSON_REFERENCES,
     REFERENCE_ORG,
-    type LessonReference,
+    type LessonReferenceRepo,
     isReferencePinned,
     pinnedReferenceOfLesson,
     referenceCommandOf,
@@ -15,7 +15,7 @@ import {
 
 const SHA = "fedcba9876543210fedcba9876543210fedcba98"
 
-const demo = (commit = SHA): LessonReference => ({
+const demo = (commit = SHA): LessonReferenceRepo => ({
     name: "demo",
     lessons: ["demo-lesson"],
     repo: "starci-next/essential-demo",

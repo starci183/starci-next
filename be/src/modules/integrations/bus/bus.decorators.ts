@@ -1,6 +1,6 @@
 import { BusConsumerRegistry, InboxDeduplicator } from "@starci/bus"
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
-import { BusDeliveryRunner } from "./bus-delivery.runner"
+import { BusDeliveryService } from "./bus-delivery.service"
 
 /** Injects the inbox deduplicator of the bus integration. Parameter type: InboxDeduplicator. */
 export const InjectInboxDeduplicator = (): TypedParameterDecorator<InboxDeduplicator> =>
@@ -10,6 +10,6 @@ export const InjectInboxDeduplicator = (): TypedParameterDecorator<InboxDeduplic
 export const InjectBusConsumerRegistry = (): TypedParameterDecorator<BusConsumerRegistry> =>
     injector<BusConsumerRegistry>(BusConsumerRegistry)
 
-/** Injects the deduplicating bus delivery runner. Parameter type: BusDeliveryRunner. */
-export const InjectBusDeliveryRunner = (): TypedParameterDecorator<BusDeliveryRunner> =>
-    injector<BusDeliveryRunner>(BusDeliveryRunner)
+/** Injects the deduplicating bus delivery runner. Parameter type: BusDeliveryService. */
+export const InjectBusDeliveryRunner = (): TypedParameterDecorator<BusDeliveryService> =>
+    injector<BusDeliveryService>(BusDeliveryService)

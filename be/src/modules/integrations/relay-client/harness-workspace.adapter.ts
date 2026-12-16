@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { parse as parseToml } from "smol-toml"
 import { isRecord } from "@modules/platform/primitives"
-import type { HarnessTool } from "./harness-trial.contracts"
+import type { RelayHarnessTool } from "./harness-trial.contracts"
 import { matchesGlob } from "./harness-trap.policy"
 
 /** The folders never copied or hashed. */
@@ -14,7 +14,7 @@ const SKIPPED = new Set([".git", "node_modules"])
 const STATE_FOLDERS = new Set(["projects", "todos", "shell-snapshots", "ide", "statsig", "worktrees"])
 
 /** The files of the learner's project that make up the config of a tool, relative to the project folder. */
-export const CONFIG_FILES: Readonly<Record<HarnessTool, ReadonlyArray<string>>> = {
+export const CONFIG_FILES: Readonly<Record<RelayHarnessTool, ReadonlyArray<string>>> = {
     claude: ["CLAUDE.md", ".claude", ".mcp.json"],
     codex: ["AGENTS.md", ".codex"],
 }
@@ -60,7 +60,7 @@ export interface AppliedConfig {
 }
 
 /** The size of the config a learner's project holds for a tool, for the estimate. */
-export const configBytesOf = (project: string, tool: HarnessTool): number =>
+export const configBytesOf = (project: string, tool: RelayHarnessTool): number =>
     CONFIG_FILES[tool].reduce((sum, name) => {
         const path = join(project, name)
         if (!existsSync(path)) return sum
@@ -100,7 +100,7 @@ export const applyConfig = (
     repo: string,
     project: string,
     home: string,
-    tool: HarnessTool,
+    tool: RelayHarnessTool,
     codexHomeSource: string,
 ): AppliedConfig => {
     const applied = CONFIG_FILES[tool].filter((name) => existsSync(join(project, name)))

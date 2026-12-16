@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { Request, Response } from "express"
-import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js"
+import { StreamableHTTPServerTransport } from "@modules/integrations/relay-client"
 import { McpError, McpErrorCode } from "./errors/mcp.error"
 import { isMcpLessonId, McpServerService } from "./mcp-server.service"
 import { McpTokenService } from "./mcp-token.service"
