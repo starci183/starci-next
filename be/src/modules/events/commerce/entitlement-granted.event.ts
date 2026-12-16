@@ -30,3 +30,35 @@ export const EntitlementGrantedEvent: EventDefinition<EntitlementGrantedPayload>
             }
         },
     })
+
+/** Wire contract payload for `entitlement.granted` v1. */
+export interface EntitlementGrantedWirePayload {
+    /** Learner identifier. */
+    readonly learnerId: string
+    /** Entitlement identifier. */
+    readonly entitlementId: string
+    /** Subscription term code. */
+    readonly term: string
+    /** ISO-8601 start timestamp. */
+    readonly startsAt: string
+    /** Optional ISO-8601 end timestamp. */
+    readonly endsAt?: string
+}
+
+/** Typed contract class for `entitlement.granted` v1. */
+export class EntitlementGrantedContractEvent {
+    /** Canonical event name listed in `be/contracts/commerce/events.json`. */
+    static readonly eventName = "entitlement.granted"
+    /** Schema version of the event payload. */
+    static readonly version = 1
+
+    constructor(
+        /** Validated entitlement grant payload. */
+        readonly payload: EntitlementGrantedWirePayload,
+    ) {}
+
+    /** Creates a typed event instance from a validated wire payload. */
+    static create(payload: EntitlementGrantedWirePayload): EntitlementGrantedContractEvent {
+        return new EntitlementGrantedContractEvent(payload)
+    }
+}

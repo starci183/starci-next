@@ -15,6 +15,7 @@ import { Module, type DynamicModule, type Provider } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { CLOCK, type Clock } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { EventBusModule } from "@modules/platform/event-bus"
 import { createBusDatabaseStore } from "./bus-database.adapter"
 import { BusDeliveryService } from "./bus-delivery.service"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./bus.module-definition"
@@ -66,7 +67,6 @@ export class AppBusModule extends ConfigurableModuleClass {
         const connectionToken = options.connection ?? CORE_ENTITY_MANAGER
         const schema = options.schema ?? "public"
         const isGlobal = options.isGlobal === true
-        const outboxOnly = options.outboxOnly === true
 
         const coreProviders: ReadonlyArray<Provider> = [
             {
@@ -87,12 +87,13 @@ export class AppBusModule extends ConfigurableModuleClass {
             },
         ]
 
-        if (outboxOnly) {
+        if (options.outboxOnly === true) {
             return {
                 ...base,
                 global: isGlobal,
+                imports: [...(base.imports ?? []), EventBusModule.register({})],
                 providers: [...(base.providers ?? []), ...coreProviders],
-                exports: [...(base.exports ?? []), BUS_STORE, BUS, InboxDeduplicator],
+                exports: [...(base.exports ?? []), EventBusModule, BUS_STORE, BUS, InboxDeduplicator],
             }
         }
 
@@ -100,9 +101,11 @@ export class AppBusModule extends ConfigurableModuleClass {
         return {
             ...base,
             global: isGlobal,
+            imports: [...(base.imports ?? []), EventBusModule.register({})],
             providers: [...(base.providers ?? []), ...coreProviders, ...createWorkerProviders(transport, options)],
             exports: [
                 ...(base.exports ?? []),
+                EventBusModule,
                 BUS_STORE,
                 BUS,
                 InboxDeduplicator,

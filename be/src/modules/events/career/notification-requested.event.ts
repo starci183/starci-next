@@ -62,3 +62,33 @@ export const CareerNotificationRequestedEvent: EventDefinition<CareerNotificatio
             }
         },
     })
+
+/** Wire contract payload for `notification.requested` v1. */
+export interface CareerNotificationRequestedWirePayload {
+    /** Learner identifier. */
+    readonly learnerId: string
+    /** Notification kind literal. */
+    readonly kind: string
+    /** Serialized template parameters. */
+    readonly paramsJson: string
+    /** Optional destination link. */
+    readonly link?: string
+}
+
+/** Typed contract class for `notification.requested` v1. */
+export class CareerNotificationRequestedContractEvent {
+    /** Canonical event name listed in `be/contracts/career/events.json`. */
+    static readonly eventName = "notification.requested"
+    /** Schema version of the event payload. */
+    static readonly version = 1
+
+    constructor(
+        /** Validated notification request payload. */
+        readonly payload: CareerNotificationRequestedWirePayload,
+    ) {}
+
+    /** Creates a typed event instance from a validated wire payload. */
+    static create(payload: CareerNotificationRequestedWirePayload): CareerNotificationRequestedContractEvent {
+        return new CareerNotificationRequestedContractEvent(payload)
+    }
+}

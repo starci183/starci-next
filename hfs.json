@@ -203,10 +203,10 @@
           "bundle": true
         }
       ],
-      "kinds": ["api", "cli", "client-cli", "realtime", "webhooks", "jobs", "reactors"],
+      "kinds": ["api", "cli", "client-cli", "realtime", "webhooks", "reactors"],
       "patterns": ["webhooks", "realtime", "queue", "fenced-job", "event-bus", "projection"],
-      "optionalSlots": ["be.contract.graphql", "be.contract.mcp-tools", "repo.i18n-dynamic-keys"],
-      "backing": ["nats", "redis", "qdrant"]
+      "optionalSlots": ["be.contract.graphql", "be.contract.events", "be.contract.mcp-tools", "repo.i18n-dynamic-keys"],
+      "backing": ["redis", "qdrant"]
     },
     "fe": {
       "apps": [

@@ -7,24 +7,6 @@
 
 create schema if not exists commerce;
 
-do $$
-begin
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'commerce_owner') then
-        create role commerce_owner nologin noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'commerce_migrator') then
-        create role commerce_migrator login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'commerce_app') then
-        create role commerce_app login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'commerce_readonly') then
-        create role commerce_readonly login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-end;
-$$;
-
-alter role commerce_migrator login noinherit nocreatedb nocreaterole;
 alter role commerce_app login noinherit nocreatedb nocreaterole;
 alter role commerce_readonly login noinherit nocreatedb nocreaterole;
 
@@ -525,46 +507,82 @@ grant execute on function commerce.message_outbox_prune(timestamptz, integer) to
 -- Forced Row-Level Security & Grants for commerce_app and commerce_readonly
 -- ---------------------------------------------------------------------------
 
-do $$
-declare
-    tbl text;
-begin
-    foreach tbl in array array[
-        'purchases',
-        'purchase_events',
-        'entitlements',
-        'inbox_claims',
-        'rate_windows',
-        'http_security_rate_windows',
-        'queue',
-        'jobs',
-        'job_effects',
-        'message_outbox'
-    ]
-    loop
-        execute format('alter table commerce.%I enable row level security', tbl);
-        execute format('alter table commerce.%I force row level security', tbl);
-        execute format('revoke all on table commerce.%I from public', tbl);
-        execute format('grant select, insert, update, delete on table commerce.%I to commerce_app', tbl);
-        execute format('grant select on table commerce.%I to commerce_readonly', tbl);
-        if not exists (
-            select 1 from pg_catalog.pg_policies
-             where schemaname = 'commerce' and tablename = tbl and policyname = tbl || '_commerce_app_all'
-        ) then
-            execute format(
-                'create policy %I on commerce.%I for all to commerce_app using (current_user = ''commerce_app'') with check (current_user = ''commerce_app'')',
-                tbl || '_commerce_app_all', tbl
-            );
-        end if;
-        if not exists (
-            select 1 from pg_catalog.pg_policies
-             where schemaname = 'commerce' and tablename = tbl and policyname = tbl || '_commerce_readonly_select'
-        ) then
-            execute format(
-                'create policy %I on commerce.%I for select to commerce_readonly using (current_user = ''commerce_readonly'')',
-                tbl || '_commerce_readonly_select', tbl
-            );
-        end if;
-    end loop;
-end;
-$$;
+alter table commerce.purchases enable row level security;
+alter table commerce.purchases force row level security;
+revoke all on table commerce.purchases from public;
+grant select, insert, update, delete on table commerce.purchases to commerce_app;
+grant select on table commerce.purchases to commerce_readonly;
+create policy purchases_commerce_app_all on commerce.purchases for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy purchases_commerce_readonly_select on commerce.purchases for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.purchase_events enable row level security;
+alter table commerce.purchase_events force row level security;
+revoke all on table commerce.purchase_events from public;
+grant select, insert, update, delete on table commerce.purchase_events to commerce_app;
+grant select on table commerce.purchase_events to commerce_readonly;
+create policy purchase_events_commerce_app_all on commerce.purchase_events for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy purchase_events_commerce_readonly_select on commerce.purchase_events for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.entitlements enable row level security;
+alter table commerce.entitlements force row level security;
+revoke all on table commerce.entitlements from public;
+grant select, insert, update, delete on table commerce.entitlements to commerce_app;
+grant select on table commerce.entitlements to commerce_readonly;
+create policy entitlements_commerce_app_all on commerce.entitlements for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy entitlements_commerce_readonly_select on commerce.entitlements for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.inbox_claims enable row level security;
+alter table commerce.inbox_claims force row level security;
+revoke all on table commerce.inbox_claims from public;
+grant select, insert, update, delete on table commerce.inbox_claims to commerce_app;
+grant select on table commerce.inbox_claims to commerce_readonly;
+create policy inbox_claims_commerce_app_all on commerce.inbox_claims for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy inbox_claims_commerce_readonly_select on commerce.inbox_claims for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.rate_windows enable row level security;
+alter table commerce.rate_windows force row level security;
+revoke all on table commerce.rate_windows from public;
+grant select, insert, update, delete on table commerce.rate_windows to commerce_app;
+grant select on table commerce.rate_windows to commerce_readonly;
+create policy rate_windows_commerce_app_all on commerce.rate_windows for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy rate_windows_commerce_readonly_select on commerce.rate_windows for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.http_security_rate_windows enable row level security;
+alter table commerce.http_security_rate_windows force row level security;
+revoke all on table commerce.http_security_rate_windows from public;
+grant select, insert, update, delete on table commerce.http_security_rate_windows to commerce_app;
+grant select on table commerce.http_security_rate_windows to commerce_readonly;
+create policy http_security_rate_windows_commerce_app_all on commerce.http_security_rate_windows for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy http_security_rate_windows_commerce_readonly_select on commerce.http_security_rate_windows for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.queue enable row level security;
+alter table commerce.queue force row level security;
+revoke all on table commerce.queue from public;
+grant select, insert, update, delete on table commerce.queue to commerce_app;
+grant select on table commerce.queue to commerce_readonly;
+create policy queue_commerce_app_all on commerce.queue for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy queue_commerce_readonly_select on commerce.queue for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.jobs enable row level security;
+alter table commerce.jobs force row level security;
+revoke all on table commerce.jobs from public;
+grant select, insert, update, delete on table commerce.jobs to commerce_app;
+grant select on table commerce.jobs to commerce_readonly;
+create policy jobs_commerce_app_all on commerce.jobs for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy jobs_commerce_readonly_select on commerce.jobs for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.job_effects enable row level security;
+alter table commerce.job_effects force row level security;
+revoke all on table commerce.job_effects from public;
+grant select, insert, update, delete on table commerce.job_effects to commerce_app;
+grant select on table commerce.job_effects to commerce_readonly;
+create policy job_effects_commerce_app_all on commerce.job_effects for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy job_effects_commerce_readonly_select on commerce.job_effects for select to commerce_readonly using (current_user = 'commerce_readonly');
+
+alter table commerce.message_outbox enable row level security;
+alter table commerce.message_outbox force row level security;
+revoke all on table commerce.message_outbox from public;
+grant select, insert, update, delete on table commerce.message_outbox to commerce_app;
+grant select on table commerce.message_outbox to commerce_readonly;
+create policy message_outbox_commerce_app_all on commerce.message_outbox for all to commerce_app using (current_user = 'commerce_app') with check (current_user = 'commerce_app');
+create policy message_outbox_commerce_readonly_select on commerce.message_outbox for select to commerce_readonly using (current_user = 'commerce_readonly');

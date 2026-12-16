@@ -1,0 +1,25 @@
+{
+  "events": {
+    "entitlement.granted": {
+      "payload": {
+        "endsAt": "string?",
+        "entitlementId": "string",
+        "learnerId": "string",
+        "startsAt": "string",
+        "term": "string"
+      },
+      "version": 1
+    },
+    "entitlement.revoked": {
+      "payload": {
+        "entitlementId": "string",
+        "learnerId": "string",
+        "reason": "string?",
+        "revokedAt": "string"
+      },
+      "version": 1
+    }
+  },
+  "schema": "starci/event-contract",
+  "service": "commerce"
+}

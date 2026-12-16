@@ -93,7 +93,7 @@ jobs:
   queues-prune:
     schedule: "0 21 * * *"
     component: cli
-    command: [cli, queues, prune]
+    command: [node, be/dist/apps/cli/src/main.js, queues, prune]
     purpose: Nightly cleanup of completed and expired queue jobs across all databases.
 k3ses:
   next-app:
@@ -117,7 +117,7 @@ environments:
     runtime: docker-compose
     composeFiles: [infra/compose/compose.yaml]
     components:
-      identity-api: { port: 3201 }
+      identity-api: { port: 3206 }
       commerce-api: { port: 3203 }
       commerce-worker: {}
       learning-api: { port: 3204 }
@@ -239,7 +239,7 @@ environments:
         # The S3 port of the dev object store and its admin console (base+93, base+94); only the S3 port is published, on the tunnel.
         storage: 3293
         storage-console: 3294
-        identity-api: 3201
+        identity-api: 3206
         commerce-api: 3203
         learning-api: 3204
         career-api: 3205
@@ -310,6 +310,7 @@ environments:
           env:
             NODE_ENV: development
             PORT: "${port.identity-api}"
+            IDENTITY_DB_URL_FILE: "${data}/db/identity.url"
             IDENTITY_DB_SCHEMA: identity
             IDENTITY_DB_POOL_MAX: "20"
             IDENTITY_DB_ACQUIRE_TIMEOUT: 10s
@@ -346,6 +347,7 @@ environments:
           env:
             NODE_ENV: development
             PORT: "${port.commerce-api}"
+            COMMERCE_DB_URL_FILE: "${data}/db/commerce.url"
             COMMERCE_DB_SCHEMA: commerce
             COMMERCE_DB_POOL_MAX: "20"
             COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
@@ -365,6 +367,7 @@ environments:
           files: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]
           env:
             NODE_ENV: development
+            COMMERCE_DB_URL_FILE: "${data}/db/commerce.url"
             COMMERCE_DB_SCHEMA: commerce
             COMMERCE_DB_POOL_MAX: "10"
             COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
@@ -433,6 +436,7 @@ environments:
           env:
             NODE_ENV: development
             PORT: "${port.career-api}"
+            CAREER_DB_URL_FILE: "${data}/db/career.url"
             CAREER_DB_SCHEMA: career
             CAREER_DB_POOL_MAX: "20"
             CAREER_DB_ACQUIRE_TIMEOUT: 10s
@@ -456,6 +460,7 @@ environments:
           files: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
           env:
             NODE_ENV: development
+            CAREER_DB_URL_FILE: "${data}/db/career.url"
             CAREER_DB_SCHEMA: career
             CAREER_DB_POOL_MAX: "10"
             CAREER_DB_ACQUIRE_TIMEOUT: 10s

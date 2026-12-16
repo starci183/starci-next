@@ -6,24 +6,6 @@
 
 create schema if not exists identity;
 
-do $$
-begin
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'identity_owner') then
-        create role identity_owner nologin noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'identity_migrator') then
-        create role identity_migrator login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'identity_app') then
-        create role identity_app login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'identity_readonly') then
-        create role identity_readonly login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-end;
-$$;
-
-alter role identity_migrator login noinherit nocreatedb nocreaterole;
 alter role identity_app login noinherit nocreatedb nocreaterole;
 alter role identity_readonly login noinherit nocreatedb nocreaterole;
 
@@ -319,44 +301,66 @@ grant execute on function identity.message_outbox_prune(timestamptz, integer) to
 -- Forced Row-Level Security & Grants for identity_app and identity_readonly
 -- ---------------------------------------------------------------------------
 
-do $$
-declare
-    tbl text;
-begin
-    foreach tbl in array array[
-        'identity_sessions',
-        'identity_refresh_tokens',
-        'identity_attempts',
-        'identity_email_tokens',
-        'profile_learners',
-        'rate_windows',
-        'http_security_rate_windows',
-        'message_outbox'
-    ]
-    loop
-        execute format('alter table identity.%I enable row level security', tbl);
-        execute format('alter table identity.%I force row level security', tbl);
-        execute format('revoke all on table identity.%I from public', tbl);
-        execute format('grant select, insert, update, delete on table identity.%I to identity_app', tbl);
-        execute format('grant select on table identity.%I to identity_readonly', tbl);
-        if not exists (
-            select 1 from pg_catalog.pg_policies
-             where schemaname = 'identity' and tablename = tbl and policyname = tbl || '_identity_app_all'
-        ) then
-            execute format(
-                'create policy %I on identity.%I for all to identity_app using (current_user = ''identity_app'') with check (current_user = ''identity_app'')',
-                tbl || '_identity_app_all', tbl
-            );
-        end if;
-        if not exists (
-            select 1 from pg_catalog.pg_policies
-             where schemaname = 'identity' and tablename = tbl and policyname = tbl || '_identity_readonly_select'
-        ) then
-            execute format(
-                'create policy %I on identity.%I for select to identity_readonly using (current_user = ''identity_readonly'')',
-                tbl || '_identity_readonly_select', tbl
-            );
-        end if;
-    end loop;
-end;
-$$;
+alter table identity.identity_sessions enable row level security;
+alter table identity.identity_sessions force row level security;
+revoke all on table identity.identity_sessions from public;
+grant select, insert, update, delete on table identity.identity_sessions to identity_app;
+grant select on table identity.identity_sessions to identity_readonly;
+create policy identity_sessions_identity_app_all on identity.identity_sessions for all to identity_app using (current_user = 'identity_app') with check (current_user = 'identity_app');
+create policy identity_sessions_identity_readonly_select on identity.identity_sessions for select to identity_readonly using (current_user = 'identity_readonly');
+
+alter table identity.identity_refresh_tokens enable row level security;
+alter table identity.identity_refresh_tokens force row level security;
+revoke all on table identity.identity_refresh_tokens from public;
+grant select, insert, update, delete on table identity.identity_refresh_tokens to identity_app;
+grant select on table identity.identity_refresh_tokens to identity_readonly;
+create policy identity_refresh_tokens_identity_app_all on identity.identity_refresh_tokens for all to identity_app using (current_user = 'identity_app') with check (current_user = 'identity_app');
+create policy identity_refresh_tokens_identity_readonly_select on identity.identity_refresh_tokens for select to identity_readonly using (current_user = 'identity_readonly');
+
+alter table identity.identity_attempts enable row level security;
+alter table identity.identity_attempts force row level security;
+revoke all on table identity.identity_attempts from public;
+grant select, insert, update, delete on table identity.identity_attempts to identity_app;
+grant select on table identity.identity_attempts to identity_readonly;
+create policy identity_attempts_identity_app_all on identity.identity_attempts for all to identity_app using (current_user = 'identity_app') with check (current_user = 'identity_app');
+create policy identity_attempts_identity_readonly_select on identity.identity_attempts for select to identity_readonly using (current_user = 'identity_readonly');
+
+alter table identity.identity_email_tokens enable row level security;
+alter table identity.identity_email_tokens force row level security;
+revoke all on table identity.identity_email_tokens from public;
+grant select, insert, update, delete on table identity.identity_email_tokens to identity_app;
+grant select on table identity.identity_email_tokens to identity_readonly;
+create policy identity_email_tokens_identity_app_all on identity.identity_email_tokens for all to identity_app using (current_user = 'identity_app') with check (current_user = 'identity_app');
+create policy identity_email_tokens_identity_readonly_select on identity.identity_email_tokens for select to identity_readonly using (current_user = 'identity_readonly');
+
+alter table identity.profile_learners enable row level security;
+alter table identity.profile_learners force row level security;
+revoke all on table identity.profile_learners from public;
+grant select, insert, update, delete on table identity.profile_learners to identity_app;
+grant select on table identity.profile_learners to identity_readonly;
+create policy profile_learners_identity_app_all on identity.profile_learners for all to identity_app using (current_user = 'identity_app') with check (current_user = 'identity_app');
+create policy profile_learners_identity_readonly_select on identity.profile_learners for select to identity_readonly using (current_user = 'identity_readonly');
+
+alter table identity.rate_windows enable row level security;
+alter table identity.rate_windows force row level security;
+revoke all on table identity.rate_windows from public;
+grant select, insert, update, delete on table identity.rate_windows to identity_app;
+grant select on table identity.rate_windows to identity_readonly;
+create policy rate_windows_identity_app_all on identity.rate_windows for all to identity_app using (current_user = 'identity_app') with check (current_user = 'identity_app');
+create policy rate_windows_identity_readonly_select on identity.rate_windows for select to identity_readonly using (current_user = 'identity_readonly');
+
+alter table identity.http_security_rate_windows enable row level security;
+alter table identity.http_security_rate_windows force row level security;
+revoke all on table identity.http_security_rate_windows from public;
+grant select, insert, update, delete on table identity.http_security_rate_windows to identity_app;
+grant select on table identity.http_security_rate_windows to identity_readonly;
+create policy http_security_rate_windows_identity_app_all on identity.http_security_rate_windows for all to identity_app using (current_user = 'identity_app') with check (current_user = 'identity_app');
+create policy http_security_rate_windows_identity_readonly_select on identity.http_security_rate_windows for select to identity_readonly using (current_user = 'identity_readonly');
+
+alter table identity.message_outbox enable row level security;
+alter table identity.message_outbox force row level security;
+revoke all on table identity.message_outbox from public;
+grant select, insert, update, delete on table identity.message_outbox to identity_app;
+grant select on table identity.message_outbox to identity_readonly;
+create policy message_outbox_identity_app_all on identity.message_outbox for all to identity_app using (current_user = 'identity_app') with check (current_user = 'identity_app');
+create policy message_outbox_identity_readonly_select on identity.message_outbox for select to identity_readonly using (current_user = 'identity_readonly');

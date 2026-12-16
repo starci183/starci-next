@@ -10,24 +10,6 @@
 
 create schema if not exists career;
 
-do $$
-begin
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'career_owner') then
-        create role career_owner nologin noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'career_migrator') then
-        create role career_migrator login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'career_app') then
-        create role career_app login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-    if not exists (select 1 from pg_catalog.pg_roles where rolname = 'career_readonly') then
-        create role career_readonly login noinherit nosuperuser nobypassrls nocreatedb nocreaterole;
-    end if;
-end;
-$$;
-
-alter role career_migrator login noinherit nocreatedb nocreaterole;
 alter role career_app login noinherit nocreatedb nocreaterole;
 alter role career_readonly login noinherit nocreatedb nocreaterole;
 
@@ -893,62 +875,210 @@ create index ix_lesson_catalog_projections_topic on career.lesson_catalog_projec
 -- Forced Row-Level Security & Grants for career_app and career_readonly
 -- ---------------------------------------------------------------------------
 
-do $$
-declare
-    tbl text;
-begin
-    foreach tbl in array array[
-        'career_experience_items',
-        'career_review_decisions',
-        'career_reviewers',
-        'projects',
-        'project_check_documents',
-        'project_ci_runs',
-        'project_concepts',
-        'project_evidence',
-        'project_probe_runs',
-        'project_proofs',
-        'relay_devices',
-        'relay_events',
-        'relay_lab_states',
-        'relay_lab_submissions',
-        'relay_pair_codes',
-        'relay_lab_events',
-        'inbox_claims',
-        'rate_windows',
-        'http_security_rate_windows',
-        'queue',
-        'jobs',
-        'job_effects',
-        'message_outbox',
-        'message_inbox',
-        'practice_summary_projections',
-        'lesson_catalog_projections'
-    ]
-    loop
-        execute format('alter table career.%I enable row level security', tbl);
-        execute format('alter table career.%I force row level security', tbl);
-        execute format('revoke all on table career.%I from public', tbl);
-        execute format('grant select, insert, update, delete on table career.%I to career_app', tbl);
-        execute format('grant select on table career.%I to career_readonly', tbl);
-        if not exists (
-            select 1 from pg_catalog.pg_policies
-             where schemaname = 'career' and tablename = tbl and policyname = tbl || '_career_app_all'
-        ) then
-            execute format(
-                'create policy %I on career.%I for all to career_app using (current_user = ''career_app'') with check (current_user = ''career_app'')',
-                tbl || '_career_app_all', tbl
-            );
-        end if;
-        if not exists (
-            select 1 from pg_catalog.pg_policies
-             where schemaname = 'career' and tablename = tbl and policyname = tbl || '_career_readonly_select'
-        ) then
-            execute format(
-                'create policy %I on career.%I for select to career_readonly using (current_user = ''career_readonly'')',
-                tbl || '_career_readonly_select', tbl
-            );
-        end if;
-    end loop;
-end;
-$$;
+alter table career.career_experience_items enable row level security;
+alter table career.career_experience_items force row level security;
+revoke all on table career.career_experience_items from public;
+grant select, insert, update, delete on table career.career_experience_items to career_app;
+grant select on table career.career_experience_items to career_readonly;
+create policy career_experience_items_career_app_all on career.career_experience_items for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy career_experience_items_career_readonly_select on career.career_experience_items for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.career_review_decisions enable row level security;
+alter table career.career_review_decisions force row level security;
+revoke all on table career.career_review_decisions from public;
+grant select, insert, update, delete on table career.career_review_decisions to career_app;
+grant select on table career.career_review_decisions to career_readonly;
+create policy career_review_decisions_career_app_all on career.career_review_decisions for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy career_review_decisions_career_readonly_select on career.career_review_decisions for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.career_reviewers enable row level security;
+alter table career.career_reviewers force row level security;
+revoke all on table career.career_reviewers from public;
+grant select, insert, update, delete on table career.career_reviewers to career_app;
+grant select on table career.career_reviewers to career_readonly;
+create policy career_reviewers_career_app_all on career.career_reviewers for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy career_reviewers_career_readonly_select on career.career_reviewers for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.projects enable row level security;
+alter table career.projects force row level security;
+revoke all on table career.projects from public;
+grant select, insert, update, delete on table career.projects to career_app;
+grant select on table career.projects to career_readonly;
+create policy projects_career_app_all on career.projects for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy projects_career_readonly_select on career.projects for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.project_check_documents enable row level security;
+alter table career.project_check_documents force row level security;
+revoke all on table career.project_check_documents from public;
+grant select, insert, update, delete on table career.project_check_documents to career_app;
+grant select on table career.project_check_documents to career_readonly;
+create policy project_check_documents_career_app_all on career.project_check_documents for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy project_check_documents_career_readonly_select on career.project_check_documents for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.project_ci_runs enable row level security;
+alter table career.project_ci_runs force row level security;
+revoke all on table career.project_ci_runs from public;
+grant select, insert, update, delete on table career.project_ci_runs to career_app;
+grant select on table career.project_ci_runs to career_readonly;
+create policy project_ci_runs_career_app_all on career.project_ci_runs for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy project_ci_runs_career_readonly_select on career.project_ci_runs for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.project_concepts enable row level security;
+alter table career.project_concepts force row level security;
+revoke all on table career.project_concepts from public;
+grant select, insert, update, delete on table career.project_concepts to career_app;
+grant select on table career.project_concepts to career_readonly;
+create policy project_concepts_career_app_all on career.project_concepts for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy project_concepts_career_readonly_select on career.project_concepts for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.project_evidence enable row level security;
+alter table career.project_evidence force row level security;
+revoke all on table career.project_evidence from public;
+grant select, insert, update, delete on table career.project_evidence to career_app;
+grant select on table career.project_evidence to career_readonly;
+create policy project_evidence_career_app_all on career.project_evidence for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy project_evidence_career_readonly_select on career.project_evidence for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.project_probe_runs enable row level security;
+alter table career.project_probe_runs force row level security;
+revoke all on table career.project_probe_runs from public;
+grant select, insert, update, delete on table career.project_probe_runs to career_app;
+grant select on table career.project_probe_runs to career_readonly;
+create policy project_probe_runs_career_app_all on career.project_probe_runs for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy project_probe_runs_career_readonly_select on career.project_probe_runs for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.project_proofs enable row level security;
+alter table career.project_proofs force row level security;
+revoke all on table career.project_proofs from public;
+grant select, insert, update, delete on table career.project_proofs to career_app;
+grant select on table career.project_proofs to career_readonly;
+create policy project_proofs_career_app_all on career.project_proofs for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy project_proofs_career_readonly_select on career.project_proofs for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.relay_devices enable row level security;
+alter table career.relay_devices force row level security;
+revoke all on table career.relay_devices from public;
+grant select, insert, update, delete on table career.relay_devices to career_app;
+grant select on table career.relay_devices to career_readonly;
+create policy relay_devices_career_app_all on career.relay_devices for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy relay_devices_career_readonly_select on career.relay_devices for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.relay_events enable row level security;
+alter table career.relay_events force row level security;
+revoke all on table career.relay_events from public;
+grant select, insert, update, delete on table career.relay_events to career_app;
+grant select on table career.relay_events to career_readonly;
+create policy relay_events_career_app_all on career.relay_events for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy relay_events_career_readonly_select on career.relay_events for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.relay_lab_states enable row level security;
+alter table career.relay_lab_states force row level security;
+revoke all on table career.relay_lab_states from public;
+grant select, insert, update, delete on table career.relay_lab_states to career_app;
+grant select on table career.relay_lab_states to career_readonly;
+create policy relay_lab_states_career_app_all on career.relay_lab_states for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy relay_lab_states_career_readonly_select on career.relay_lab_states for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.relay_lab_submissions enable row level security;
+alter table career.relay_lab_submissions force row level security;
+revoke all on table career.relay_lab_submissions from public;
+grant select, insert, update, delete on table career.relay_lab_submissions to career_app;
+grant select on table career.relay_lab_submissions to career_readonly;
+create policy relay_lab_submissions_career_app_all on career.relay_lab_submissions for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy relay_lab_submissions_career_readonly_select on career.relay_lab_submissions for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.relay_pair_codes enable row level security;
+alter table career.relay_pair_codes force row level security;
+revoke all on table career.relay_pair_codes from public;
+grant select, insert, update, delete on table career.relay_pair_codes to career_app;
+grant select on table career.relay_pair_codes to career_readonly;
+create policy relay_pair_codes_career_app_all on career.relay_pair_codes for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy relay_pair_codes_career_readonly_select on career.relay_pair_codes for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.relay_lab_events enable row level security;
+alter table career.relay_lab_events force row level security;
+revoke all on table career.relay_lab_events from public;
+grant select, insert, update, delete on table career.relay_lab_events to career_app;
+grant select on table career.relay_lab_events to career_readonly;
+create policy relay_lab_events_career_app_all on career.relay_lab_events for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy relay_lab_events_career_readonly_select on career.relay_lab_events for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.inbox_claims enable row level security;
+alter table career.inbox_claims force row level security;
+revoke all on table career.inbox_claims from public;
+grant select, insert, update, delete on table career.inbox_claims to career_app;
+grant select on table career.inbox_claims to career_readonly;
+create policy inbox_claims_career_app_all on career.inbox_claims for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy inbox_claims_career_readonly_select on career.inbox_claims for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.rate_windows enable row level security;
+alter table career.rate_windows force row level security;
+revoke all on table career.rate_windows from public;
+grant select, insert, update, delete on table career.rate_windows to career_app;
+grant select on table career.rate_windows to career_readonly;
+create policy rate_windows_career_app_all on career.rate_windows for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy rate_windows_career_readonly_select on career.rate_windows for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.http_security_rate_windows enable row level security;
+alter table career.http_security_rate_windows force row level security;
+revoke all on table career.http_security_rate_windows from public;
+grant select, insert, update, delete on table career.http_security_rate_windows to career_app;
+grant select on table career.http_security_rate_windows to career_readonly;
+create policy http_security_rate_windows_career_app_all on career.http_security_rate_windows for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy http_security_rate_windows_career_readonly_select on career.http_security_rate_windows for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.queue enable row level security;
+alter table career.queue force row level security;
+revoke all on table career.queue from public;
+grant select, insert, update, delete on table career.queue to career_app;
+grant select on table career.queue to career_readonly;
+create policy queue_career_app_all on career.queue for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy queue_career_readonly_select on career.queue for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.jobs enable row level security;
+alter table career.jobs force row level security;
+revoke all on table career.jobs from public;
+grant select, insert, update, delete on table career.jobs to career_app;
+grant select on table career.jobs to career_readonly;
+create policy jobs_career_app_all on career.jobs for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy jobs_career_readonly_select on career.jobs for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.job_effects enable row level security;
+alter table career.job_effects force row level security;
+revoke all on table career.job_effects from public;
+grant select, insert, update, delete on table career.job_effects to career_app;
+grant select on table career.job_effects to career_readonly;
+create policy job_effects_career_app_all on career.job_effects for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy job_effects_career_readonly_select on career.job_effects for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.message_outbox enable row level security;
+alter table career.message_outbox force row level security;
+revoke all on table career.message_outbox from public;
+grant select, insert, update, delete on table career.message_outbox to career_app;
+grant select on table career.message_outbox to career_readonly;
+create policy message_outbox_career_app_all on career.message_outbox for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy message_outbox_career_readonly_select on career.message_outbox for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.message_inbox enable row level security;
+alter table career.message_inbox force row level security;
+revoke all on table career.message_inbox from public;
+grant select, insert, update, delete on table career.message_inbox to career_app;
+grant select on table career.message_inbox to career_readonly;
+create policy message_inbox_career_app_all on career.message_inbox for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy message_inbox_career_readonly_select on career.message_inbox for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.practice_summary_projections enable row level security;
+alter table career.practice_summary_projections force row level security;
+revoke all on table career.practice_summary_projections from public;
+grant select, insert, update, delete on table career.practice_summary_projections to career_app;
+grant select on table career.practice_summary_projections to career_readonly;
+create policy practice_summary_projections_career_app_all on career.practice_summary_projections for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy practice_summary_projections_career_readonly_select on career.practice_summary_projections for select to career_readonly using (current_user = 'career_readonly');
+
+alter table career.lesson_catalog_projections enable row level security;
+alter table career.lesson_catalog_projections force row level security;
+revoke all on table career.lesson_catalog_projections from public;
+grant select, insert, update, delete on table career.lesson_catalog_projections to career_app;
+grant select on table career.lesson_catalog_projections to career_readonly;
+create policy lesson_catalog_projections_career_app_all on career.lesson_catalog_projections for all to career_app using (current_user = 'career_app') with check (current_user = 'career_app');
+create policy lesson_catalog_projections_career_readonly_select on career.lesson_catalog_projections for select to career_readonly using (current_user = 'career_readonly');

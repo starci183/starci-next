@@ -42,29 +42,18 @@ const buildProbe = (source: DataSource): Pick<DatabaseProbeService, "probe"> => 
     },
 })
 
+const MANAGER_TOKEN_BY_NAME = {
+    identity: IDENTITY_ENTITY_MANAGER,
+    commerce: COMMERCE_ENTITY_MANAGER,
+    core: CORE_ENTITY_MANAGER,
+    career: CAREER_ENTITY_MANAGER,
+} as const
+
 const managerProviderFor = (name: DatabaseName): ManagerProviderEntry => {
-    const inject = [getDataSourceToken(name)]
-    switch (name) {
-        case "identity":
-            return {
-                token: IDENTITY_ENTITY_MANAGER,
-                provider: { provide: IDENTITY_ENTITY_MANAGER, inject, useFactory: extractEntityManager },
-            }
-        case "commerce":
-            return {
-                token: COMMERCE_ENTITY_MANAGER,
-                provider: { provide: COMMERCE_ENTITY_MANAGER, inject, useFactory: extractEntityManager },
-            }
-        case "core":
-            return {
-                token: CORE_ENTITY_MANAGER,
-                provider: { provide: CORE_ENTITY_MANAGER, inject, useFactory: extractEntityManager },
-            }
-        case "career":
-            return {
-                token: CAREER_ENTITY_MANAGER,
-                provider: { provide: CAREER_ENTITY_MANAGER, inject, useFactory: extractEntityManager },
-            }
+    const token = MANAGER_TOKEN_BY_NAME[name]
+    return {
+        token,
+        provider: { provide: token, inject: [getDataSourceToken(name)], useFactory: extractEntityManager },
     }
 }
 

@@ -65,3 +65,37 @@ export const PracticeUpdatedEvent: EventDefinition<PracticeUpdatedPayload> =
             }
         },
     })
+
+/** Wire contract payload for `practice.updated` v1. */
+export interface PracticeUpdatedWirePayload {
+    /** Learner identifier. */
+    readonly learnerId: string
+    /** Total solved problems count. */
+    readonly solvedCount: number
+    /** Total accepted submissions count. */
+    readonly acceptedSubmissions: number
+    /** Serialized per-pattern summaries map. */
+    readonly patternsJson: string
+    /** Optional ISO-8601 timestamp of last submission. */
+    readonly lastSubmissionAt?: string
+    /** ISO-8601 update timestamp. */
+    readonly updatedAt: string
+}
+
+/** Typed contract class for `practice.updated` v1. */
+export class PracticeUpdatedContractEvent {
+    /** Canonical event name listed in `be/contracts/learning/events.json`. */
+    static readonly eventName = "practice.updated"
+    /** Schema version of the event payload. */
+    static readonly version = 1
+
+    constructor(
+        /** Validated practice update payload. */
+        readonly payload: PracticeUpdatedWirePayload,
+    ) {}
+
+    /** Creates a typed event instance from a validated wire payload. */
+    static create(payload: PracticeUpdatedWirePayload): PracticeUpdatedContractEvent {
+        return new PracticeUpdatedContractEvent(payload)
+    }
+}

@@ -50,7 +50,6 @@ COPY --from=build --chown=node:node /starci-out/node_modules node_modules
 
 COPY --from=build --chown=node:node /app/be/dist be/dist
 COPY --chown=node:node hfs.json ./
-COPY --chown=node:node .starcistacks/application-stacks.yaml .starcistacks/application-stacks.yaml
 COPY --chown=node:node db db
 
 USER node

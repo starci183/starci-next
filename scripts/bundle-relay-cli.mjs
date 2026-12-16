@@ -6,7 +6,21 @@ import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const here = resolve(dirname(fileURLToPath(import.meta.url)), "../be/apps/relay-cli")
-const { version } = JSON.parse(readFileSync(resolve(here, "package.json"), "utf8"))
+/** Reads the CLI package version from its adjacent package.json. */
+const readPackageVersion = () => {
+    try {
+        const parsed = /** @type {unknown} */ (JSON.parse(readFileSync(resolve(here, "package.json"), "utf8")))
+        if (typeof parsed === "object" && parsed !== null && "version" in parsed && typeof parsed.version === "string") {
+            return parsed.version
+        }
+    } catch (error) {
+        process.stderr.write(`relay-cli package.json is unreadable: ${String(error)}\n`)
+        throw error
+    }
+    process.stderr.write("relay-cli package.json has no version string\n")
+    process.exit(1)
+}
+const version = readPackageVersion()
 const outDir = resolve(here, "dist/bundle")
 const outFile = resolve(outDir, "starci-relay.cjs")
 

@@ -1,0 +1,15 @@
+{
+  "events": {
+    "notification.requested": {
+      "payload": {
+        "kind": "string",
+        "learnerId": "string",
+        "link": "string?",
+        "paramsJson": "string"
+      },
+      "version": 1
+    }
+  },
+  "schema": "starci/event-contract",
+  "service": "career"
+}

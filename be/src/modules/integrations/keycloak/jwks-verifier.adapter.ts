@@ -1,5 +1,6 @@
 import { createIssuerVerifier, mapped, unmapped } from "@starci/auth/oidc"
 import { ok, refused, type Outcome } from "@modules/platform/primitives"
+import type { JwksVerifierOptions } from "./keycloak.config"
 
 /** Authenticated principal extracted from a verified JWKS access token. */
 export interface JwksPrincipal {
@@ -15,20 +16,6 @@ export interface JwksPrincipal {
 
 /** Access token verifier function compatible with `IdentityModule` and `PassportModule`. */
 export type JwksVerifyAccessToken<Code extends string = string> = (token: string) => Promise<Outcome<JwksPrincipal, Code>>
-
-/** Settings for offline JWT verification against the identity service's JWKS endpoint. */
-export interface JwksVerifierOptions {
-    /** Expected token issuer (`iss`). */
-    readonly issuer: string
-    /** Expected token audience (`aud`), when configured. */
-    readonly audience?: string
-    /** Identity service JWKS document URL. */
-    readonly jwksUri?: string
-    /** Alternate spelling of the identity service JWKS document URL. */
-    readonly jwksUrl?: string
-    /** Admits `http:` JWKS addresses for cluster-internal or local development services. */
-    readonly allowInsecureHttp?: boolean
-}
 
 /** Builds an offline JWT verifier backed by identity-api's cached JWKS document. */
 export const createJwksVerifier = <Code extends string>(

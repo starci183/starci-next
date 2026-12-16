@@ -1,6 +1,5 @@
 import { Test, type TestingModule } from "@nestjs/testing"
 import { EnvSource } from "@modules/platform/config"
-import { DATABASE_PROBE, entityManagerToken } from "@modules/platform/database"
 import { AppModule } from "../../../../apps/identity-api/src/app.module"
 import { readIdentityApiEnv } from "../../../../apps/identity-api/src/identity-api.env"
 
@@ -12,7 +11,5 @@ export const bootRoot = (): Promise<TestingModule> => {
     const builder = Test.createTestingModule({
         imports: [AppModule.register(readIdentityApiEnv(EnvSource.fromProcess()))],
     })
-    builder.overrideProvider(entityManagerToken("identity")).useValue({ query: () => Promise.resolve([]) })
-    builder.overrideProvider(DATABASE_PROBE).useValue({ check: () => Promise.resolve(true) })
     return builder.compile()
 }

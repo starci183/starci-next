@@ -19,7 +19,7 @@ create table public.queue (
 
 create table public.jobs (
     id uuid primary key default gen_random_uuid(),
-    queue_name text not null references public.queue (name),
+    queue_name text not null,
     kind text not null,
     dedupe_key text,
     payload jsonb not null default '{}'::jsonb,
@@ -480,32 +480,38 @@ create table public.learner_entitlement_projections (
 -- Forced Row-Level Security & Grants for app_be
 -- ---------------------------------------------------------------------------
 
-do $$
-declare
-    tbl text;
-begin
-    foreach tbl in array array[
-        'queue',
-        'jobs',
-        'job_effects',
-        'message_outbox',
-        'message_inbox',
-        'learner_entitlement_projections'
-    ]
-    loop
-        execute format('alter table public.%I enable row level security', tbl);
-        execute format('alter table public.%I force row level security', tbl);
-        execute format('revoke all on table public.%I from public', tbl);
-        execute format('grant select, insert, update, delete on table public.%I to app_be', tbl);
-        if not exists (
-            select 1 from pg_catalog.pg_policies
-             where schemaname = 'public' and tablename = tbl and policyname = tbl || '_app_be_all'
-        ) then
-            execute format(
-                'create policy %I on public.%I for all to app_be using (current_user = ''app_be'') with check (current_user = ''app_be'')',
-                tbl || '_app_be_all', tbl
-            );
-        end if;
-    end loop;
-end;
-$$;
+alter table public.queue enable row level security;
+alter table public.queue force row level security;
+revoke all on table public.queue from public;
+grant select, insert, update, delete on table public.queue to app_be;
+create policy queue_app_be_all on public.queue for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
+
+alter table public.jobs enable row level security;
+alter table public.jobs force row level security;
+revoke all on table public.jobs from public;
+grant select, insert, update, delete on table public.jobs to app_be;
+create policy jobs_app_be_all on public.jobs for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
+
+alter table public.job_effects enable row level security;
+alter table public.job_effects force row level security;
+revoke all on table public.job_effects from public;
+grant select, insert, update, delete on table public.job_effects to app_be;
+create policy job_effects_app_be_all on public.job_effects for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
+
+alter table public.message_outbox enable row level security;
+alter table public.message_outbox force row level security;
+revoke all on table public.message_outbox from public;
+grant select, insert, update, delete on table public.message_outbox to app_be;
+create policy message_outbox_app_be_all on public.message_outbox for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
+
+alter table public.message_inbox enable row level security;
+alter table public.message_inbox force row level security;
+revoke all on table public.message_inbox from public;
+grant select, insert, update, delete on table public.message_inbox to app_be;
+create policy message_inbox_app_be_all on public.message_inbox for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');
+
+alter table public.learner_entitlement_projections enable row level security;
+alter table public.learner_entitlement_projections force row level security;
+revoke all on table public.learner_entitlement_projections from public;
+grant select, insert, update, delete on table public.learner_entitlement_projections to app_be;
+create policy learner_entitlement_projections_app_be_all on public.learner_entitlement_projections for all to app_be using (current_user = 'app_be') with check (current_user = 'app_be');

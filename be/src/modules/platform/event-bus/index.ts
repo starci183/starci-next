@@ -10,3 +10,4 @@ export type {
     OptionalLinkPayload,
 } from "./event-bus.contracts"
 export { InjectEventBus } from "./event-bus.decorators"
+export { EventBusModule } from "./event-bus.module"

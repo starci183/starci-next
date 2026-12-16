@@ -1,6 +1,5 @@
 import { Test, type TestingModule } from "@nestjs/testing"
 import { EnvSource } from "@modules/platform/config"
-import { DATABASE_PROBE, entityManagerToken } from "@modules/platform/database"
 import { AppModule } from "../../../../apps/commerce-api/src/app.module"
 import { readCommerceApiEnv } from "../../../../apps/commerce-api/src/commerce-api.env"
 
@@ -12,7 +11,5 @@ export const bootRoot = (): Promise<TestingModule> => {
     const builder = Test.createTestingModule({
         imports: [AppModule.register(readCommerceApiEnv(EnvSource.fromProcess()))],
     })
-    builder.overrideProvider(entityManagerToken("commerce")).useValue({ query: () => Promise.resolve([]) })
-    builder.overrideProvider(DATABASE_PROBE).useValue({ check: () => Promise.resolve(true) })
     return builder.compile()
 }

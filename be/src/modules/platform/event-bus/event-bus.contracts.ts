@@ -1,13 +1,8 @@
+import type { EventParser } from "./event-bus.port"
+
 export { BUS, BUS_ERROR_CODES, BusError, defineEvent } from "@starci/bus"
 export type { EventDefinition, MessageBus } from "@starci/bus"
-
-/** Minimal topic and parser contract satisfied by `@starci/bus` event definitions. */
-export interface EventParser<TPayload extends object = object> {
-    /** Bus topic name. */
-    readonly topic: string
-    /** Validates and parses the raw envelope payload. */
-    parse(raw: unknown): TPayload
-}
+export type { EventParser } from "./event-bus.port"
 
 /** Payload carrying an optional nullable link field. */
 export interface NullableLinkPayload {

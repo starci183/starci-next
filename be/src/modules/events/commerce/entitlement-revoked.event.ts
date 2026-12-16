@@ -28,3 +28,33 @@ export const EntitlementRevokedEvent: EventDefinition<EntitlementRevokedPayload>
             }
         },
     })
+
+/** Wire contract payload for `entitlement.revoked` v1. */
+export interface EntitlementRevokedWirePayload {
+    /** Learner identifier. */
+    readonly learnerId: string
+    /** Entitlement identifier. */
+    readonly entitlementId: string
+    /** ISO-8601 revocation timestamp. */
+    readonly revokedAt: string
+    /** Optional revocation reason. */
+    readonly reason?: string
+}
+
+/** Typed contract class for `entitlement.revoked` v1. */
+export class EntitlementRevokedContractEvent {
+    /** Canonical event name listed in `be/contracts/commerce/events.json`. */
+    static readonly eventName = "entitlement.revoked"
+    /** Schema version of the event payload. */
+    static readonly version = 1
+
+    constructor(
+        /** Validated entitlement revocation payload. */
+        readonly payload: EntitlementRevokedWirePayload,
+    ) {}
+
+    /** Creates a typed event instance from a validated wire payload. */
+    static create(payload: EntitlementRevokedWirePayload): EntitlementRevokedContractEvent {
+        return new EntitlementRevokedContractEvent(payload)
+    }
+}

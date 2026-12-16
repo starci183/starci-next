@@ -55,3 +55,41 @@ export const LessonCatalogUpdatedEvent: EventDefinition<LessonCatalogUpdatedPayl
             }
         },
     })
+
+/** Wire contract payload for `lesson.catalog.updated` v1. */
+export interface LessonCatalogUpdatedWirePayload {
+    /** Lesson identifier. */
+    readonly lessonId: string
+    /** Lesson revision string. */
+    readonly version: string
+    /** Topic slug. */
+    readonly topic: string
+    /** Category slug. */
+    readonly category: string
+    /** Difficulty label. */
+    readonly difficulty: string
+    /** Serialized localized titles map. */
+    readonly titlesJson: string
+    /** Lifecycle status string. */
+    readonly status: string
+    /** ISO-8601 update timestamp. */
+    readonly updatedAt: string
+}
+
+/** Typed contract class for `lesson.catalog.updated` v1. */
+export class LessonCatalogUpdatedContractEvent {
+    /** Canonical event name listed in `be/contracts/learning/events.json`. */
+    static readonly eventName = "lesson.catalog.updated"
+    /** Schema version of the event payload. */
+    static readonly version = 1
+
+    constructor(
+        /** Validated lesson catalog update payload. */
+        readonly payload: LessonCatalogUpdatedWirePayload,
+    ) {}
+
+    /** Creates a typed event instance from a validated wire payload. */
+    static create(payload: LessonCatalogUpdatedWirePayload): LessonCatalogUpdatedContractEvent {
+        return new LessonCatalogUpdatedContractEvent(payload)
+    }
+}

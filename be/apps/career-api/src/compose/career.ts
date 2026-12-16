@@ -3,10 +3,12 @@ import { BusNotifierClient, CAREER_ERROR_KINDS, CAREER_MESSAGES, CareerModule } 
 import {
     AiProjectCoachClient,
     GithubOidcClient,
+    NoStreakClient,
     PROJECT_ERROR_KINDS,
     PROJECT_MESSAGES,
     ProjectCheckSetStoreAdapter,
     ProjectModule,
+    UnconfiguredEntitlementClient,
 } from "@modules/domain/project"
 import { RELAY_ERROR_KINDS, RELAY_MESSAGES, RelayModule, RelayProjectService } from "@modules/domain/relay"
 import { PROBE_ERROR_KINDS, PROBE_MESSAGES, ProbeModule } from "@modules/integrations/probe"
@@ -38,6 +40,8 @@ export const careerModules = (options: CareerApiOptions): Array<DynamicModule> =
         lessons: LessonCatalogProjection,
         attestation: GithubOidcClient,
         checkSource: ProjectCheckSetStoreAdapter,
+        entitlement: UnconfiguredEntitlementClient,
+        streak: NoStreakClient,
     }),
     ProbeModule.register({ isGlobal: true, ...options.probe }),
 ]
