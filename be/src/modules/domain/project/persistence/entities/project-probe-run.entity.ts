@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("project_probe_runs")
+@Entity({ schema: "career", name: "project_probe_runs" })
 /** One run of the StarCi probes against a deployed address, with each probe's result. */
 export class ProjectProbeRunEntity {
     /** The run id. */

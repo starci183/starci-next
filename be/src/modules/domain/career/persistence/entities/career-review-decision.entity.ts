@@ -1,7 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from "typeorm"
 import type { ActorRole, ExperienceState, ReviewAction } from "../../career.contracts"
 
-@Entity("career_review_decisions")
+@Entity({ schema: "career", name: "career_review_decisions" })
 @Unique("career_review_decisions_natural_key", ["decisionId"])
 /** One append-only row of an item's audit trail: who did what, from which state to which, with the snapshot of that moment. */
 export class CareerReviewDecisionEntity {

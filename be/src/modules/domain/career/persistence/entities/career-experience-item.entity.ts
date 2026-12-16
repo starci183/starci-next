@@ -9,7 +9,7 @@ import type {
     SlotValues,
 } from "../../career.contracts"
 
-@Entity("career_experience_items")
+@Entity({ schema: "career", name: "career_experience_items" })
 @Unique("career_experience_items_natural_key", ["itemId"])
 /** One experience item of a learner: its evidence, the grader's draft, the submitted line and where its review stands. */
 export class CareerExperienceItemEntity {

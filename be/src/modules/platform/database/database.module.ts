@@ -1,12 +1,12 @@
 import { Module, type DynamicModule } from "@nestjs/common"
 import { TypeOrmModule, getDataSourceToken } from "@nestjs/typeorm"
-import type { DataSource } from "typeorm"
+import type { DataSource, EntityManager } from "typeorm"
 import { guardPool } from "./pool-guard.policy"
 import { DatabaseProbeService } from "./database-probe.service"
 import { DATABASE_OPTIONS } from "./database.port"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./database.module-definition"
 import { DatabaseError, DatabaseErrorCode } from "./errors/database.error"
-import { CORE_CONNECTION } from "./database.type"
+import { isDatabaseName, type DatabaseName } from "./database.type"
 import { DATABASE_PROBE, entityManagerToken } from "./database.decorators"
 
 /** The `schema` option of a connection, left out when the connection names none. */
@@ -29,13 +29,15 @@ export class DatabaseModule extends ConfigurableModuleClass {
     /** Registers the capability once per app with the connections it opens. */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {
         const base = super.register(options)
+        const declaredNames: Array<DatabaseName> = []
         const managers = options.connections.map((connection) => {
-            if (connection.name !== CORE_CONNECTION) {
+            if (!isDatabaseName(connection.name)) {
                 throw new DatabaseError({
                     code: DatabaseErrorCode.ConnectionUndeclared,
                     params: { name: connection.name },
                 })
             }
+            declaredNames.push(connection.name)
             return {
                 provide: entityManagerToken(connection.name),
                 inject: [getDataSourceToken(connection.name)],
@@ -51,9 +53,17 @@ export class DatabaseModule extends ConfigurableModuleClass {
                 },
             }
         })
-        const probes = options.connections.some((connection) => connection.name === CORE_CONNECTION)
-            ? [{ provide: DATABASE_PROBE, useClass: DatabaseProbeService }]
-            : []
+        const primaryName = declaredNames[0]
+        const probes =
+            primaryName !== undefined
+                ? [
+                      {
+                          provide: DATABASE_PROBE,
+                          inject: [entityManagerToken(primaryName)],
+                          useFactory: (entityManager: EntityManager) => new DatabaseProbeService(entityManager),
+                      },
+                  ]
+                : []
         return {
             ...base,
             imports: [

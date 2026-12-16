@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("project_proofs")
+@Entity({ schema: "career", name: "project_proofs" })
 /** A subject (a concept, a milestone or the deployment) proved once, so its experience item, notification and streak fire once. */
 export class ProjectProofEntity {
     /** The project. */

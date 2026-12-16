@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("purchases")
+@Entity({ schema: "commerce", name: "purchases" })
 /** One Premium purchase attempt with its immutable plan and price snapshot. */
 export class PurchaseEntity {
     /** The purchase's own identifier. */

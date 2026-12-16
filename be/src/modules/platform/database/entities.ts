@@ -21,18 +21,31 @@ import { inboxEntities } from "@modules/platform/inbox"
 import type { EntityClass } from "./database.options"
 
 /**
- * The entity list of the core connection: each capability's `<c>Entities` array (its `persistence/entities/index.ts`), by
- * name, no glob (the entity registry, slot be.platform.database.entities). Only app composition and the test world import this
+ * Entity registries per isolated database connection: each capability's `<c>Entities` array (its `persistence/entities/index.ts`),
+ * by name, no glob (the entity registry, slot be.platform.database.entities). Only app composition and the test world import this
  * file, from the deep path `@modules/platform/database/entities`; DatabaseModule and the database barrel never do, since the
  * capability barrels import the database capability back.
  */
+
+/** Entities owned by the `identity` database (`schema: identity`): identity, profile, and shared HTTP rate-window persistence. */
+export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
+    ...httpSecurityEntities,
+    ...identityEntities,
+    ...profileEntities,
+]
+
+/** Entities owned by the `commerce` database (`schema: commerce`): purchase, entitlement, and shared HTTP/inbox persistence. */
+export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
+    ...httpSecurityEntities,
+    ...inboxEntities,
+    ...purchaseEntities,
+    ...entitlementEntities,
+]
+
+/** Entities owned by the `core` (`learning`) database (`schema: public`): learning capabilities and shared HTTP/inbox persistence. */
 export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
-    ...identityEntities,
-    ...entitlementEntities,
-    ...purchaseEntities,
-    ...profileEntities,
     ...pathEntities,
     ...notificationEntities,
     ...streakEntities,
@@ -42,9 +55,15 @@ export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...reviewEntities,
     ...practiceEntities,
     ...harnessEntities,
-    ...relayEntities,
     ...mcpEntities,
-    ...projectEntities,
-    ...careerEntities,
     ...noteEntities,
+]
+
+/** Entities owned by the `career` database (`schema: career`): career, project, relay, and shared HTTP/inbox persistence. */
+export const CAREER_ENTITIES: ReadonlyArray<EntityClass> = [
+    ...httpSecurityEntities,
+    ...inboxEntities,
+    ...careerEntities,
+    ...projectEntities,
+    ...relayEntities,
 ]

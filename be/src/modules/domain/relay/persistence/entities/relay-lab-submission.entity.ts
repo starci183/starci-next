@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("relay_lab_submissions")
+@Entity({ schema: "career", name: "relay_lab_submissions" })
 /** One submission of a lab, graded on the learner's machine against the hidden tests; practice level, never proof. */
 export class RelayLabSubmissionEntity {
     /** The learner. */

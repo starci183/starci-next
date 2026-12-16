@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("relay_events")
+@Entity({ schema: "career", name: "relay_events" })
 /** One practice event a paired device uploaded; stored once per device and client event id, never proof. */
 export class RelayEventEntity {
     /** The device that uploaded it. */

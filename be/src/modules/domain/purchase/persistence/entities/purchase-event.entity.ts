@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("purchase_events")
+@Entity({ schema: "commerce", name: "purchase_events" })
 /**
  * One append-only audit event of a purchase, such as a late paid confirmation after cancellation, or of a verified provider
  * delivery the capability could not apply (which may name no persisted purchase).

@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("relay_lab_states")
+@Entity({ schema: "career", name: "relay_lab_states" })
 /** The lab of one lesson for one learner as their machine last synced it: boot stages, the last test run, the files and the chaos on. */
 export class RelayLabStateEntity {
     /** The learner. */
