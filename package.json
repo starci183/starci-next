@@ -2,6 +2,28 @@
   "name": "starci-next",
   "version": "0.0.17",
   "private": true,
+  "starci": {
+    "jobRetention": {
+      "schema": "starci/job-retention",
+      "default": {
+        "completedSeconds": 3600,
+        "failedSeconds": 86400,
+        "doneDays": 7
+      },
+      "kinds": {
+        "platform.jobs.sweep": {
+          "completedSeconds": 600,
+          "failedSeconds": 86400,
+          "doneDays": 1
+        },
+        "platform.jobs.prune": {
+          "completedSeconds": 600,
+          "failedSeconds": 86400,
+          "doneDays": 1
+        }
+      }
+    }
+  },
   "packageManager": "npm@11.6.2",
   "workspaces": [
     "fe/apps/*",
