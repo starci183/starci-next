@@ -1,4 +1,4 @@
-import type { EntitlementService } from "@modules/domain/entitlement"
+import type { ProjectEntitlementPort } from "./project-entitlement.port"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
 
 /**
@@ -7,6 +7,6 @@ import { ProjectError, ProjectErrorCode } from "./errors/project.error"
  * entitlement capability's own (`isPremium`); this gate keeps no second source of truth. A refused learner causes no probe, no AI call and
  * no row of evidence. Reads stay open: a project made before Projects became subscription-only keeps its history, read-only.
  */
-export const assertSubscriber = async (entitlement: EntitlementService, learnerId: string): Promise<void> => {
+export const assertSubscriber = async (entitlement: ProjectEntitlementPort, learnerId: string): Promise<void> => {
     if (!(await entitlement.isPremium(learnerId))) throw new ProjectError({ code: ProjectErrorCode.PremiumRequired })
 }

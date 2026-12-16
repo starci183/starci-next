@@ -1,14 +1,20 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { IsNull, Not, type EntityManager } from "typeorm"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
+import { isRecord } from "@modules/platform/primitives"
 import { HarnessLogEvent } from "./harness.log-events"
 import { missingLocalizedOf } from "./harness-store.policy"
 import { InjectHarnessOptions } from "./harness.decorators"
-import type { HarnessOptions } from "./harness.options"
-import { DEFAULT_CI_OIDC_AUDIENCE } from "@modules/domain/project"
+import { HARNESS_DEFAULT_CI_OIDC_AUDIENCE, type HarnessOptions } from "./harness.options"
 import { HARNESS_MESSAGES } from "./messages/harness.messages"
 import { HarnessError, HarnessErrorCode } from "./errors/harness.error"
+import type {
+    HarnessBindingRef,
+    HarnessPackKind,
+    OptionalHarnessTool,
+    OptionalLearnerId,
+} from "./harness-view.contracts"
 import type {
     HarnessBuildSummaryView,
     HarnessBuildView,
@@ -39,14 +45,9 @@ import {
     type StoredBuild,
     type StoredTrap,
 } from "./harness-progress.policy"
-import type { BindingRow, ContentRow, PackRow, ProofRow } from "./persistence/harness.rows"
-import {
-    SELECT_BINDINGS,
-    SELECT_PACK,
-    SELECT_PROOFS,
-    SELECT_PUBLISHED_KIND,
-    SELECT_PUBLISHED_ONE,
-} from "./persistence/harness.sql"
+import { HarnessBuildBindingEntity } from "./persistence/entities/harness-build-binding.entity"
+import { HarnessContentEntity } from "./persistence/entities/harness-content.entity"
+import { HarnessStageProofEntity } from "./persistence/entities/harness-stage-proof.entity"
 
 /** A tarball of one live content item with its hash and the version it was cut at. */
 export interface HarnessPack {
@@ -58,8 +59,20 @@ export interface HarnessPack {
     readonly commit: string
 }
 
-/** The stored record of a content row, read as the type the importer wrote under that kind. */
-const recordOf = <T>(row: ContentRow): T => row.content as T
+const isStoredBuild = (value: unknown): value is StoredBuild =>
+    isRecord(value) && typeof value["id"] === "string" && Array.isArray(value["stages"])
+
+const isGuideRecord = (value: unknown): value is HarnessGuideRecord =>
+    isRecord(value) && typeof value["slug"] === "string" && typeof value["tool"] === "string"
+
+const isDocRecord = (value: unknown): value is HarnessDocRecord =>
+    isRecord(value) && typeof value["slug"] === "string" && Array.isArray(value["sections"])
+
+const isProbeRecord = (value: unknown): value is HarnessProbeRecord =>
+    isRecord(value) && typeof value["id"] === "string" && typeof value["tool"] === "string"
+
+const isStoredTrap = (value: unknown): value is StoredTrap =>
+    isRecord(value) && typeof value["id"] === "string" && Array.isArray(value["tools"])
 
 const summaryOf = (view: HarnessBuildView): HarnessBuildSummaryView => ({
     id: view.id,
@@ -88,21 +101,21 @@ export class HarnessReadService {
         @InjectLogger() private readonly logger: Logger,
         @InjectHarnessOptions() options: HarnessOptions,
     ) {
-        this.audience = options.ciOidcAudience ?? DEFAULT_CI_OIDC_AUDIENCE
+        this.audience = options.ciOidcAudience ?? HARNESS_DEFAULT_CI_OIDC_AUDIENCE
     }
 
     /** The three parts with the learner's counts. */
     async hub(
-        learnerId: string | undefined,
+        learnerId: OptionalLearnerId,
         locale: HarnessLocale,
         buildRuns: ReadonlyArray<HarnessRunRow>,
         doctorRows: ReadonlyArray<HarnessRunRow>,
     ): Promise<HarnessHubView> {
         const [builds, guides, probes, docs] = await Promise.all([
             this.buildViews(learnerId, locale, buildRuns),
-            this.records<HarnessGuideRecord>("guide"),
-            this.records<HarnessProbeRecord>("probe"),
-            this.records<HarnessDocRecord>("doc"),
+            this.records("guide", isGuideRecord),
+            this.records("probe", isProbeRecord),
+            this.records("doc", isDocRecord),
         ])
         return {
             parts: hubOf({
@@ -118,7 +131,7 @@ export class HarnessReadService {
 
     /** Every live build with the learner's stage states. */
     async builds(
-        learnerId: string | undefined,
+        learnerId: OptionalLearnerId,
         locale: HarnessLocale,
         buildRuns: ReadonlyArray<HarnessRunRow>,
     ): Promise<ReadonlyArray<HarnessBuildSummaryView>> {
@@ -127,7 +140,7 @@ export class HarnessReadService {
 
     /** One build with its stages and steps; an unknown id is HARNESS_NOT_FOUND. */
     async build(
-        learnerId: string | undefined,
+        learnerId: OptionalLearnerId,
         locale: HarnessLocale,
         id: string,
         buildRuns: ReadonlyArray<HarnessRunRow>,
@@ -139,7 +152,7 @@ export class HarnessReadService {
 
     /** The guides of one tool in order. */
     async guides(tool: HarnessTool, locale: HarnessLocale): Promise<ReadonlyArray<HarnessGuideSummaryView>> {
-        return (await this.records<HarnessGuideRecord>("guide"))
+        return (await this.records("guide", isGuideRecord))
             .filter((guide) => guide.tool === tool)
             .map((guide) => ({
                 tool: guide.tool,
@@ -158,14 +171,14 @@ export class HarnessReadService {
         locale: HarnessLocale,
         doctorRows: ReadonlyArray<HarnessRunRow>,
     ): Promise<HarnessGuideView> {
-        const row = await this.one("guide", `${tool}/${slug}`)
-        const probes = (await this.records<HarnessProbeRecord>("probe")).filter((probe) => probe.tool === tool)
-        return guideViewOf(recordOf<HarnessGuideRecord>(row), probes, locale, doctorRows)
+        const guide = await this.one("guide", `${tool}/${slug}`, isGuideRecord)
+        const probes = (await this.records("probe", isProbeRecord)).filter((probe) => probe.tool === tool)
+        return guideViewOf(guide, probes, locale, doctorRows)
     }
 
     /** The docs in order. */
     async docs(locale: HarnessLocale): Promise<ReadonlyArray<HarnessDocSummaryView>> {
-        return (await this.records<HarnessDocRecord>("doc")).map((doc) => ({
+        return (await this.records("doc", isDocRecord)).map((doc) => ({
             slug: doc.slug,
             order: doc.order,
             title: doc.title[locale],
@@ -176,7 +189,7 @@ export class HarnessReadService {
 
     /** One doc with its sections. */
     async doc(slug: string, locale: HarnessLocale): Promise<HarnessDocView> {
-        return docViewOf(recordOf<HarnessDocRecord>(await this.one("doc", slug)), locale)
+        return docViewOf(await this.one("doc", slug, isDocRecord), locale)
     }
 
     /**
@@ -184,7 +197,7 @@ export class HarnessReadService {
      * result, so a build kit, a hidden part, a doctor probe or a trial trap is never in it (the AI search reads this).
      */
     async pages(locale: HarnessLocale): Promise<ReadonlyArray<HarnessPageView>> {
-        const guides = (await this.records<HarnessGuideRecord>("guide")).map((guide): HarnessPageView => {
+        const guides = (await this.records("guide", isGuideRecord)).map((guide): HarnessPageView => {
             const view = guideViewOf(guide, [], locale, [])
             return {
                 kind: "guide",
@@ -195,7 +208,7 @@ export class HarnessReadService {
                 sections: view.sections,
             }
         })
-        const docs = (await this.records<HarnessDocRecord>("doc")).map((doc): HarnessPageView => {
+        const docs = (await this.records("doc", isDocRecord)).map((doc): HarnessPageView => {
             const view = docViewOf(doc, locale)
             return {
                 kind: "doc",
@@ -216,8 +229,8 @@ export class HarnessReadService {
         doctorRows: ReadonlyArray<HarnessRunRow>,
     ): Promise<HarnessDoctorView> {
         const [probes, guides] = await Promise.all([
-            this.records<HarnessProbeRecord>("probe"),
-            this.records<HarnessGuideRecord>("guide"),
+            this.records("probe", isProbeRecord),
+            this.records("guide", isGuideRecord),
         ])
         const guideOf = guideOfProbeMap(guides)
         const views = probes
@@ -234,65 +247,79 @@ export class HarnessReadService {
     /** The traps, for one tool or all, with the learner's newest trial result. */
     async trials(
         locale: HarnessLocale,
-        tool: HarnessTool | null,
+        tool: OptionalHarnessTool,
         trialRows: ReadonlyArray<HarnessRunRow>,
     ): Promise<ReadonlyArray<HarnessTrapView>> {
-        return (await this.records<StoredTrap>("trap"))
+        return (await this.records("trap", isStoredTrap))
             .filter((trap) => tool === null || trap.tools.includes(tool))
             .map((trap) => trapViewOf(trap, locale, tool, trialRows))
     }
 
     /** The stored build records, for the manifest and the proof. */
     storedBuilds(): Promise<ReadonlyArray<StoredBuild>> {
-        return this.records<StoredBuild>("build")
+        return this.records("build", isStoredBuild)
     }
 
     /** The stored trap of an id, for the manifest; an unknown id is HARNESS_NOT_FOUND. */
-    async trap(id: string): Promise<StoredTrap> {
-        return recordOf<StoredTrap>(await this.one("trap", id))
+    trap(id: string): Promise<StoredTrap> {
+        return this.one("trap", id, isStoredTrap)
     }
 
     /** The live pack of a build, a trap or a doctor tool; none is HARNESS_NOT_FOUND. */
-    async pack(kind: "build" | "trap" | "doctor-pack", key: string): Promise<HarnessPack> {
-        const rows: Array<PackRow> = await this.entityManager.query(SELECT_PACK, [kind, key])
-        const row = rows[0]
-        if (row === undefined) throw new HarnessError({ code: HarnessErrorCode.NotFound })
-        return { content: row.pack, sha256: row.pack_sha256, commit: row.version }
+    async pack(kind: HarnessPackKind, key: string): Promise<HarnessPack> {
+        const row = await this.entityManager.findOne(HarnessContentEntity, {
+            select: { version: true, pack: true, packSha256: true },
+            where: { kind, contentKey: key, status: "published", pack: Not(IsNull()) },
+        })
+        if (row === null || row.pack === null || row.packSha256 === null) {
+            throw new HarnessError({ code: HarnessErrorCode.NotFound })
+        }
+        return { content: row.pack, sha256: row.packSha256, commit: row.version }
     }
 
     /** The attested results of a learner, newest per e2e. */
     async proofs(learnerId: string): Promise<ReadonlyArray<HarnessProofRow>> {
-        const rows: Array<ProofRow> = await this.entityManager.query(SELECT_PROOFS, [learnerId, LIST_ROWS_MAX])
+        const rows = await this.entityManager
+            .createQueryBuilder(HarnessStageProofEntity, "proof")
+            .distinctOn(["proof.buildId", "proof.stageId", "proof.e2eId"])
+            .where("proof.learnerId = :learnerId", { learnerId })
+            .orderBy("proof.buildId", "ASC")
+            .addOrderBy("proof.stageId", "ASC")
+            .addOrderBy("proof.e2eId", "ASC")
+            .addOrderBy("proof.recordedAt", "DESC")
+            .addOrderBy("proof.runId", "DESC")
+            .limit(LIST_ROWS_MAX)
+            .getMany()
         return rows.map((row) => ({
-            buildId: row.build_id,
-            stageId: row.stage_id,
-            e2eId: row.e2e_id,
+            buildId: row.buildId,
+            stageId: row.stageId,
+            e2eId: row.e2eId,
             passed: row.passed,
-            runId: row.run_id,
-            commit: row.commit_sha,
-            at: row.recorded_at,
+            runId: row.runId,
+            commit: row.commitSha,
+            at: row.recordedAt.toISOString(),
         }))
     }
 
-    private bindingOf(
-        bindings: ReadonlyArray<BindingRow>,
-        buildId: string,
-    ): { readonly repository: string; readonly bindingId: string } | null {
-        const found = bindings.find((binding) => binding.build_id === buildId)
-        return found === undefined ? null : { repository: found.repository, bindingId: found.binding_id }
+    private bindingOf(bindings: ReadonlyArray<HarnessBuildBindingEntity>, buildId: string): HarnessBindingRef | null {
+        const found = bindings.find((binding) => binding.buildId === buildId)
+        return found === undefined ? null : { repository: found.repository, bindingId: found.bindingId }
     }
 
     private async buildViews(
-        learnerId: string | undefined,
+        learnerId: OptionalLearnerId,
         locale: HarnessLocale,
         buildRuns: ReadonlyArray<HarnessRunRow>,
     ): Promise<ReadonlyArray<HarnessBuildView>> {
         const [builds, proofs, bindings] = await Promise.all([
-            this.records<StoredBuild>("build"),
+            this.records("build", isStoredBuild),
             learnerId === undefined ? Promise.resolve([]) : this.proofs(learnerId),
             learnerId === undefined
                 ? Promise.resolve([])
-                : (this.entityManager.query(SELECT_BINDINGS, [learnerId]) as Promise<Array<BindingRow>>),
+                : this.entityManager.find(HarnessBuildBindingEntity, {
+                      where: { learnerId },
+                      take: LIST_ROWS_MAX,
+                  }),
         ])
         return builds.map((build) =>
             buildViewOf(
@@ -306,28 +333,39 @@ export class HarnessReadService {
         )
     }
 
-    private async records<T>(kind: string): Promise<ReadonlyArray<T>> {
-        const rows: Array<ContentRow> = await this.entityManager.query(SELECT_PUBLISHED_KIND, [kind, LIST_ROWS_MAX])
-        return rows.filter((row) => this.isDrawable(row)).map((row) => recordOf<T>(row))
+    private async records<T>(kind: string, guard: (value: unknown) => value is T): Promise<ReadonlyArray<T>> {
+        const rows = await this.entityManager.find(HarnessContentEntity, {
+            where: { kind, status: "published" },
+            order: { sortIndex: "ASC", contentKey: "ASC" },
+            take: LIST_ROWS_MAX,
+        })
+        const result: Array<T> = []
+        for (const row of rows) {
+            if (this.isDrawable(row) && guard(row.content)) result.push(row.content)
+        }
+        return result
     }
 
     /** Whether a stored row is the contract's shape; a row that is not is logged with its key and left out, so one bad record never empties a section. */
-    private isDrawable(row: ContentRow): boolean {
+    private isDrawable(row: HarnessContentEntity): boolean {
         const missing = missingLocalizedOf(row.kind, row.content)
         if (missing.length === 0) return true
         this.logger.warn(HarnessLogEvent.StoredInvalid, {
             kind: row.kind,
-            key: row.content_key,
+            key: row.contentKey,
             version: row.version,
             missing: missing.join(","),
         })
         return false
     }
 
-    private async one(kind: string, key: string): Promise<ContentRow> {
-        const rows: Array<ContentRow> = await this.entityManager.query(SELECT_PUBLISHED_ONE, [kind, key])
-        const row = rows[0]
-        if (row === undefined || !this.isDrawable(row)) throw new HarnessError({ code: HarnessErrorCode.NotFound })
-        return row
+    private async one<T>(kind: string, key: string, guard: (value: unknown) => value is T): Promise<T> {
+        const row = await this.entityManager.findOne(HarnessContentEntity, {
+            where: { kind, contentKey: key, status: "published" },
+        })
+        if (row === null || !this.isDrawable(row) || !guard(row.content)) {
+            throw new HarnessError({ code: HarnessErrorCode.NotFound })
+        }
+        return row.content
     }
 }

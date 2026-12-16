@@ -51,25 +51,30 @@ export type ProjectEnvSettings = Pick<ProjectOptions, "checksDir" | "probeSinkBa
  * `PROJECT_PROBE_PARALLEL`, `PROJECT_CI_TOLERANCE` and `PROJECT_CODE_READ_TIMEOUT`, all with defaults; the audience GitHub run tokens must name (`PROJECT_CI_OIDC_AUDIENCE`, default `starci-next`, optional); and where the check set and
  * the probe sink live: `PROJECT_CHECKS_DIR`, `PROJECT_PROBE_SINK_URL`, each optional.
  */
-export const parseProjectConfig = (env: EnvSource): ProjectEnvSettings => ({
-    freeProjects: env.int("PROJECT_FREE_PROJECTS", DEFAULT_FREE_PROJECTS),
-    freeMilestones:
-        env
-            .optional("PROJECT_FREE_MILESTONES")
-            ?.split(",")
-            .map((id) => id.trim())
-            .filter((id) => id !== "" && id !== "0") ?? DEFAULT_FREE_MILESTONES,
-    probeRunsPerHour: env.int("PROJECT_PROBE_RUNS_PER_HOUR", DEFAULT_PROBE_RUNS_PER_HOUR),
-    codeReadsPerDay: env.int("PROJECT_CODE_READS_PER_DAY", DEFAULT_CODE_READS_PER_DAY),
-    probeTimeoutMs: env.duration("PROJECT_PROBE_TIMEOUT", DEFAULT_PROBE_TIMEOUT_MS),
-    probeMaxBytes: env.int("PROJECT_PROBE_MAX_BYTES", DEFAULT_PROBE_MAX_BYTES),
-    probeParallel: Math.max(1, env.int("PROJECT_PROBE_PARALLEL", DEFAULT_PROBE_PARALLEL)),
-    ciToleranceMs: env.duration("PROJECT_CI_TOLERANCE", DEFAULT_CI_TOLERANCE_MS),
-    codeReadTimeoutMs: env.duration("PROJECT_CODE_READ_TIMEOUT", DEFAULT_CODE_READ_TIMEOUT_MS),
-    ...optionalOf("ciOidcAudience", env.optional("PROJECT_CI_OIDC_AUDIENCE")),
-    ...optionalOf("checksDir", env.optional("PROJECT_CHECKS_DIR")),
-    ...optionalOf("probeSinkBaseUrl", env.optional("PROJECT_PROBE_SINK_URL")?.replace(/\/$/u, "")),
-})
+export const parseProjectConfig = (env: EnvSource): ProjectEnvSettings => {
+    const ciOidcAudience = optionalSetting(env.optional("PROJECT_CI_OIDC_AUDIENCE"))
+    const checksDir = optionalSetting(env.optional("PROJECT_CHECKS_DIR"))
+    const probeSinkBaseUrl = optionalSetting(env.optional("PROJECT_PROBE_SINK_URL")?.replace(/\/$/u, ""))
+    return {
+        freeProjects: env.int("PROJECT_FREE_PROJECTS", DEFAULT_FREE_PROJECTS),
+        freeMilestones:
+            env
+                .optional("PROJECT_FREE_MILESTONES")
+                ?.split(",")
+                .map((id) => id.trim())
+                .filter((id) => id !== "" && id !== "0") ?? DEFAULT_FREE_MILESTONES,
+        probeRunsPerHour: env.int("PROJECT_PROBE_RUNS_PER_HOUR", DEFAULT_PROBE_RUNS_PER_HOUR),
+        codeReadsPerDay: env.int("PROJECT_CODE_READS_PER_DAY", DEFAULT_CODE_READS_PER_DAY),
+        probeTimeoutMs: env.duration("PROJECT_PROBE_TIMEOUT", DEFAULT_PROBE_TIMEOUT_MS),
+        probeMaxBytes: env.int("PROJECT_PROBE_MAX_BYTES", DEFAULT_PROBE_MAX_BYTES),
+        probeParallel: Math.max(1, env.int("PROJECT_PROBE_PARALLEL", DEFAULT_PROBE_PARALLEL)),
+        ciToleranceMs: env.duration("PROJECT_CI_TOLERANCE", DEFAULT_CI_TOLERANCE_MS),
+        codeReadTimeoutMs: env.duration("PROJECT_CODE_READ_TIMEOUT", DEFAULT_CODE_READ_TIMEOUT_MS),
+        ...(ciOidcAudience !== undefined ? { ciOidcAudience } : {}),
+        ...(checksDir !== undefined ? { checksDir } : {}),
+        ...(probeSinkBaseUrl !== undefined ? { probeSinkBaseUrl } : {}),
+    }
+}
 
-const optionalOf = <K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> =>
-    value === undefined || value === "" ? {} : ({ [key]: value } as Partial<Record<K, string>>)
+const optionalSetting = (value: string | undefined): string | undefined =>
+    value === undefined || value === "" ? undefined : value

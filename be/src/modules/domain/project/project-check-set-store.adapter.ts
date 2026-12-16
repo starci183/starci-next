@@ -1,20 +1,10 @@
 import { createHash } from "node:crypto"
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
-import { InjectEntityManagerOf } from "@modules/platform/database"
 import { isRecord } from "@modules/platform/primitives"
-import { CHECK_DOCUMENT_SETS } from "./project-check-document.set"
-import type { CheckSetFiles } from "./project-check-set.contracts"
+import { CHECK_DOCUMENT_SETS, ProjectCheckDocumentService } from "./project-check-document.service"
+import type { OptionalCheckSetFiles } from "./project-check-set.contracts"
 import { ProjectCheckSetDiskAdapter } from "./project-check-set-disk.adapter"
 import type { ProjectCheckSource } from "./project-check-set.port"
-import { SELECT_CHECK_DOCUMENTS } from "./persistence/project.sql"
-
-/** What the read of the catalog and probe documents answers. */
-interface DocumentRow {
-    document_set: string
-    document_key: string
-    body: Record<string, unknown>
-}
 
 const textOf = (body: Record<string, unknown>): string => {
     const text = body["text"]
@@ -28,21 +18,19 @@ const textOf = (body: Record<string, unknown>): string => {
  */
 export class ProjectCheckSetStoreAdapter implements ProjectCheckSource {
     constructor(
-        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
+        private readonly documents: ProjectCheckDocumentService,
         private readonly disk: ProjectCheckSetDiskAdapter,
     ) {}
 
     /** Reads the catalog text and every probe text, versioned by their digest, or the checkout files when none is stored. */
-    async read(): Promise<CheckSetFiles | null> {
-        const rows: Array<DocumentRow> = await this.entityManager.query(SELECT_CHECK_DOCUMENTS, [
-            [CHECK_DOCUMENT_SETS.catalog, CHECK_DOCUMENT_SETS.probes],
-        ])
-        const catalog = rows.find((row) => row.document_set === CHECK_DOCUMENT_SETS.catalog && isRecord(row.body))
+    async read(): Promise<OptionalCheckSetFiles> {
+        const rows = await this.documents.readCatalogAndProbes()
+        const catalog = rows.find((row) => row.documentSet === CHECK_DOCUMENT_SETS.catalog && isRecord(row.body))
         if (catalog === undefined) return this.disk.read()
         const probes = Object.fromEntries(
             rows
-                .filter((row) => row.document_set === CHECK_DOCUMENT_SETS.probes)
-                .map((row) => [`${row.document_key}.yaml`, textOf(row.body)]),
+                .filter((row) => row.documentSet === CHECK_DOCUMENT_SETS.probes)
+                .map((row) => [`${row.documentKey}.yaml`, textOf(row.body)]),
         )
         const text = textOf(catalog.body)
         const version = createHash("sha256").update(text).update(JSON.stringify(probes)).digest("hex").slice(0, 12)

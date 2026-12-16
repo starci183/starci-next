@@ -229,7 +229,7 @@ describe("toConceptView (part 2)", () => {
                 detail: {
                     reason: "second-differs",
                     facts: { first: 201, second: 409 },
-                    question: { vi: "Lần gọi thứ hai?", en: "Where is the second call recognised?" },
+                    question: { vi: "Lan goi thu hai?", en: "Where is the second call recognised?" },
                 },
                 at: new Date("2026-11-08T09:30:00.000Z"),
             }),

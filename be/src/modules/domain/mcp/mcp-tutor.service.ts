@@ -1,8 +1,6 @@
 import { Injectable, Optional } from "@nestjs/common"
 import { AttemptOpenerService } from "@modules/domain/attempt"
-import type { EssentialPart } from "@modules/domain/entitlement"
 import { LessonReadService, type LessonLocale, type LessonView } from "@modules/domain/lesson"
-import { RelayDeviceService, RelayFeedService, type LearnerRunEvent } from "@modules/domain/relay"
 import { McpError, McpErrorCode } from "./errors/mcp.error"
 import { InjectMcpOptions } from "./mcp.decorators"
 import type { McpOptions } from "./mcp.options"
@@ -17,19 +15,31 @@ import type {
     McpScenario,
     McpSearchResult,
 } from "./mcp.contracts"
-import { lessonChunksOf, lessonDocsOf, lessonOf } from "./mcp-lesson.policy"
+import { lessonChunksOf, lessonDocsOf, lessonOf, type McpEssentialPart } from "./mcp-lesson.policy"
+import {
+    InjectMcpRelayDevices,
+    InjectMcpRelayFeed,
+    type McpRelayDevices,
+    type McpRelayFeed,
+    type McpRelayRunEvent,
+} from "./mcp-relay.port"
 import { keywordHitsOf, readablePathOf } from "./mcp-source.policy"
 import { McpSourceService } from "./mcp-source.service"
 import { McpHarnessService } from "./mcp-harness.service"
-import { McpVectorIndex } from "./mcp-vector.index"
+import { McpVectorService } from "./mcp-vector.service"
+
+/** Optional essential part filter accepted by `McpTutorService.lesson`. */
+export type McpLessonPartFilter = McpEssentialPart | null
 
 /** The most characters of log one run shows: its tail, where the failure is. */
 const LOG_TAIL_MAX = 4000
 /** The task id the learner CLI uploads a lesson's results under. */
 const taskOf = (lessonId: string): string => `lesson:${lessonId}`
 /** The command a learner runs for a scenario with guards off, the one the signed manifest carries. */
-const scenarioCommandOf = (lessonId: string, scenarioId: string, guardsOff: ReadonlyArray<string>): string =>
-    `starci-relay run ${lessonId} --scenario ${scenarioId}${guardsOff.map((guard) => ` --guard ${guard}=off`).join("")}`
+const scenarioCommandOf = (lessonId: string, scenarioId: string, guardsOff: ReadonlyArray<string>): string => {
+    const flags = guardsOff.map((guard) => ` --guard ${guard}=off`).join("")
+    return `starci-relay run ${lessonId} --scenario ${scenarioId}${flags}`
+}
 /** The most runs `my_runs` answers. */
 const RUNS_MAX = 20
 
@@ -80,12 +90,12 @@ export class McpTutorService {
     constructor(
         private readonly lessons: LessonReadService,
         private readonly source: McpSourceService,
-        private readonly vectors: McpVectorIndex,
+        private readonly vectors: McpVectorService,
         private readonly harness: McpHarnessService,
         private readonly openers: AttemptOpenerService,
         @InjectMcpOptions() private readonly options: McpOptions,
-        @Optional() private readonly devices?: RelayDeviceService,
-        @Optional() private readonly feed?: RelayFeedService,
+        @Optional() @InjectMcpRelayDevices() private readonly devices?: McpRelayDevices,
+        @Optional() @InjectMcpRelayFeed() private readonly feed?: McpRelayFeed,
     ) {}
 
     /** The endpoint and token limit the connect page shows. */
@@ -118,7 +128,7 @@ export class McpTutorService {
      * the scenarios (a hint only after the learner's own red run of that scenario) and the challenge briefs and rubrics. A locked
      * part has no text; asking for it is MCP_PREMIUM_REQUIRED.
      */
-    async lesson(learnerId: string, id: string, locale: LessonLocale, part: EssentialPart | null): Promise<McpLesson> {
+    async lesson(learnerId: string, id: string, locale: LessonLocale, part: McpLessonPartFilter): Promise<McpLesson> {
         const view = await this.view(learnerId, id, locale)
         if (part !== null && view.essential?.lockedParts.includes(part) === true)
             throw new McpError({ code: McpErrorCode.PremiumRequired })
@@ -244,7 +254,7 @@ export class McpTutorService {
         const events = (this.feed === undefined ? [] : await this.feed.runEvents(learnerId, taskOf(id))).filter(
             (event) => known.has(event.checkId),
         )
-        const runs = new Map<string, Array<LearnerRunEvent>>()
+        const runs = new Map<string, Array<McpRelayRunEvent>>()
         for (const event of events) runs.set(event.runId, [...(runs.get(event.runId) ?? []), event])
         return [...runs.entries()].slice(0, RUNS_MAX).map(([runId, items]) => this.runOf(runId, items))
     }
@@ -287,16 +297,16 @@ export class McpTutorService {
 
     /**
      * Refuses a part the learner may not read. A four-part lesson answers by part (the same entitlement setting the page and the
-     * relay doors read: by default only Bản chất is free); a lesson without the four parts needs Premium as before.
+     * relay doors read: by default only the core part is free); a lesson without the four parts needs Premium as before.
      */
-    private async requirePart(learnerId: string, id: string, part: EssentialPart): Promise<void> {
+    private async requirePart(learnerId: string, id: string, part: McpEssentialPart): Promise<void> {
         const view = await this.view(learnerId, id, "vi")
         const locked = view.essential?.lockedParts
         const isOpen = locked === undefined ? view.isPremium : !locked.includes(part)
         if (!isOpen) throw new McpError({ code: McpErrorCode.PremiumRequired })
     }
 
-    private runOf(runId: string, newestFirst: ReadonlyArray<LearnerRunEvent>): McpRun {
+    private runOf(runId: string, newestFirst: ReadonlyArray<McpRelayRunEvent>): McpRun {
         const result = newestFirst.find((event) => event.kind === "check.result")
         const log = [...newestFirst]
             .reverse()

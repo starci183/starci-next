@@ -46,6 +46,8 @@ export enum RelayErrorCode {
     GradeRejected = "RELAY_GRADE_REJECTED",
     /** The solution of a lab was asked for before a submission of the learner passed. */
     LabSolutionLocked = "RELAY_LAB_SOLUTION_LOCKED",
+    /** The requested harness build, doctor pack or trial trap was not found. */
+    HarnessNotFound = "RELAY_HARNESS_NOT_FOUND",
 }
 
 /** How each relay code travels. */
@@ -72,6 +74,7 @@ export const RELAY_ERROR_KINDS: Record<RelayErrorCode, ErrorKind> = {
     [RelayErrorCode.LabCasesNotGreen]: "conflict",
     [RelayErrorCode.GradeRejected]: "forbidden",
     [RelayErrorCode.LabSolutionLocked]: "forbidden",
+    [RelayErrorCode.HarnessNotFound]: "not-found",
 }
 
 /** The one error class of the relay capability. */

@@ -1,4 +1,4 @@
-import type { ProduceExperienceParams } from "@modules/domain/career"
+import type { HarnessExperienceParams } from "./harness-experience.port"
 import type { HarnessProofRow } from "./harness.contracts"
 import type { StoredBuild } from "./harness-progress.policy"
 
@@ -31,7 +31,7 @@ export const buildExperienceOf = (
     learnerId: string,
     build: StoredBuild,
     proofs: ReadonlyArray<HarnessProofRow>,
-): ProduceExperienceParams | null => {
+): HarnessExperienceParams | null => {
     if (!isBuildProved(build, proofs)) return null
     const newest = newestOf(build, proofs)
     const rows = build.stages.flatMap((stage) => stage.e2e.flatMap((id) => newest.get(`${stage.id}\u0000${id}`) ?? []))

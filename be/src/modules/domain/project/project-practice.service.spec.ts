@@ -1,6 +1,5 @@
 import { Test } from "@nestjs/testing"
-import { checkSetServiceOf } from "@tests/fixtures/builders/check-set.builder"
-import { ProjectCheckSetService } from "@modules/domain/project/project-check-set.service"
+import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
 import { fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import {
     PROJECT_ID,
@@ -10,24 +9,55 @@ import {
     relayResultOf,
 } from "@tests/fixtures/builders/project.builder"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { LOGGER, type Logger } from "@modules/platform/logging"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
 import type { RelayCheckResult } from "./project.contracts"
+import { ProjectCheckSetService } from "./project-check-set.service"
+import { PROJECT_ENTITLEMENT, type ProjectEntitlementPort } from "./project-entitlement.port"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { ProjectPracticeService } from "./project-practice.service"
 import type { ProjectLookupParams } from "./project-params.contracts"
 import { ProjectReadService } from "./project-read.service"
 import { PROJECT_RELAY, type ProjectRelayPort } from "./project-relay.port"
-import { SELECT_PROJECT, SELECT_RELAY_CURSOR } from "./persistence/project.sql"
 
 const LOOKUP: ProjectLookupParams = { learnerId: PROJECT_LEARNER, projectId: PROJECT_ID, locale: "en" }
 const VIEW = projectViewOf()
 
-const build = async (options: { missing?: boolean; cursor?: Date | null; added?: number } = {}) => {
+interface PracticeSpecOptions {
+    readonly missing?: boolean
+    readonly cursor?: Date | null
+    readonly added?: number
+}
+
+const makeProject = (): ProjectEntity => {
+    const row = projectRowOf()
+    return Object.assign(new ProjectEntity(), {
+        projectId: row.project_id,
+        learnerId: row.learner_id,
+        name: row.name,
+        kind: row.kind,
+        topic: row.topic,
+        language: row.language,
+        stack: row.stack,
+        track: row.track,
+        repoUrl: row.repo_url,
+        deployedUrl: row.deployed_url,
+        ciSecret: row.ci_secret,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    })
+}
+
+const build = async (options: PracticeSpecOptions = {}) => {
+    const cursorRow =
+        options.cursor === undefined || options.cursor === null
+            ? null
+            : Object.assign(new ProjectEvidenceEntity(), { at: options.cursor })
     const em = mockEntityManager({
-        query: [
-            [SELECT_PROJECT, options.missing === true ? [] : [projectRowOf()]],
-            [SELECT_RELAY_CURSOR, options.cursor === undefined ? [] : [{ cursor: options.cursor }]],
+        findOne: [
+            [ProjectEntity, options.missing === true ? null : makeProject()],
+            [ProjectEvidenceEntity, cursorRow],
         ],
     })
     const tx = fakeTransaction(em)
@@ -37,15 +67,17 @@ const build = async (options: { missing?: boolean; cursor?: Date | null; added?:
     const reads = mock<ProjectReadService>()
     reads.get.mockResolvedValue(VIEW)
     const logger = mock<Logger>()
-    const entitlement = mock<EntitlementService>()
+    const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(true)
+    const checkSet = mock<ProjectCheckSetService>()
+    checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectPracticeService,
-            { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
+            { provide: ProjectCheckSetService, useValue: checkSet },
             { provide: CAREER_ENTITY_MANAGER, useValue: tx.em },
             { provide: LOGGER, useValue: logger },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: PROJECT_ENTITLEMENT, useValue: entitlement },
             { provide: PROJECT_RELAY, useValue: relay },
             { provide: ProjectEvidenceService, useValue: evidence },
             { provide: ProjectReadService, useValue: reads },

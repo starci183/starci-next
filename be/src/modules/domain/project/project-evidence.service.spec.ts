@@ -1,7 +1,6 @@
 import { Test } from "@nestjs/testing"
-import { checkSetServiceOf } from "@tests/fixtures/builders/check-set.builder"
-import { ProjectCheckSetService } from "@modules/domain/project/project-check-set.service"
-import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
+import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
+import { FakeClock, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import {
     evidenceDbRowOf,
     evidenceOf,
@@ -12,23 +11,19 @@ import {
     projectRowOf,
 } from "@tests/fixtures/builders/project.builder"
 import { EssentialsExperienceService, EXPERIENCE_PRODUCER, type ExperienceProducer } from "@modules/domain/career"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CareerNotificationRequestedEvent } from "@modules/events/career"
-import { StreakService } from "@modules/domain/streak"
 import { BUS, type MessageBus } from "@modules/integrations/bus"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
+import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
+import { ProjectProbeRunEntity } from "./persistence/entities/project-probe-run.entity"
 import type { ConceptLessonRef } from "./project.contracts"
+import { ProjectCheckSetService } from "./project-check-set.service"
+import { PROJECT_ENTITLEMENT, type ProjectEntitlementPort } from "./project-entitlement.port"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { PROJECT_LESSONS, type ProjectLessonPort } from "./project-lesson.port"
-import {
-    INSERT_CI_RUN,
-    INSERT_EVIDENCE,
-    INSERT_PROOFS,
-    SELECT_EVIDENCE,
-    SELECT_LAST_PROBE_RUNS,
-} from "./persistence/project.sql"
+import { PROJECT_STREAK, type ProjectStreakPort } from "./project-streak.port"
 
 /** Every subject the proved rows of the foundation milestone stand on. */
 const ALL_SUBJECTS: ReadonlyArray<string> = [
@@ -44,6 +39,30 @@ const FOUNDATION = ["request-response-lifecycle", "health-probe-semantics", "err
 const LESSONS = new Map<string, ConceptLessonRef>(
     FOUNDATION.map((id) => [id, { id, version: "v1", title: id, topicId: "topic" }]),
 )
+
+const toEvidenceEntity = (row: ReturnType<typeof evidenceDbRowOf>): ProjectEvidenceEntity =>
+    Object.assign(new ProjectEvidenceEntity(), {
+        projectId: row.project_id,
+        conceptId: row.concept_id,
+        slot: row.slot,
+        source: row.source,
+        passed: row.passed,
+        ref: row.ref,
+        runId: row.run_id,
+        commitSha: row.commit_sha,
+        detail: row.detail,
+        at: row.at,
+    })
+
+const toProbeRunEntity = (row: ReturnType<typeof probeRunRowOf>): ProjectProbeRunEntity =>
+    Object.assign(new ProjectProbeRunEntity(), {
+        projectId: row.project_id,
+        runId: row.run_id,
+        url: row.url,
+        passed: row.passed,
+        results: row.results,
+        at: row.at,
+    })
 
 const provedRows = () => [
     evidenceDbRowOf({ concept_id: "request-response-lifecycle", slot: "test" }),
@@ -84,57 +103,59 @@ interface World {
     readonly evidence?: ReadonlyArray<ReturnType<typeof evidenceDbRowOf>>
     readonly probeRuns?: ReadonlyArray<ReturnType<typeof probeRunRowOf>>
     readonly claimed?: ReadonlyArray<string> | "all"
+    readonly duplicateCiRun?: boolean
 }
 
 const build = async (world: World = {}) => {
-    const em = mockEntityManager({
-        query: [
-            [SELECT_EVIDENCE, world.evidence ?? []],
-            [SELECT_LAST_PROBE_RUNS, world.probeRuns ?? []],
-            [INSERT_PROOFS, []],
-            [INSERT_EVIDENCE, [{ evidence_id: "e" }]],
-            [INSERT_CI_RUN, [{ run_id: "run-1" }]],
-        ],
-    })
-    em.query.mockImplementation((sql: unknown) => {
-        if (sql === SELECT_EVIDENCE) return Promise.resolve(world.evidence ?? [])
-        if (sql === SELECT_LAST_PROBE_RUNS) return Promise.resolve(world.probeRuns ?? [])
-        if (sql === INSERT_PROOFS) {
-            const claimed = world.claimed === "all" ? ALL_SUBJECTS : (world.claimed ?? [])
-            return Promise.resolve(claimed.map((subject) => ({ subject })))
-        }
-        if (sql === INSERT_EVIDENCE) return Promise.resolve([{ evidence_id: "e" }])
-        return Promise.resolve([{ run_id: "run-1" }])
-    })
+    const evidenceEntities = (world.evidence ?? []).map((row) => toEvidenceEntity(row))
+    const probeRunEntities = (world.probeRuns ?? []).map((row) => toProbeRunEntity(row))
+    const claimedList = world.claimed === "all" ? ALL_SUBJECTS : (world.claimed ?? [])
+    const em = mockEntityManager()
+    const builders = queueQueryBuilders(em, [
+        {
+            getMany: evidenceEntities,
+            execute: { raw: world.duplicateCiRun === true ? [] : [{ evidence_id: "e", run_id: "run-1" }] },
+        },
+        {
+            getMany: probeRunEntities,
+            execute: { raw: [{ evidence_id: "e" }] },
+        },
+        {
+            execute: { raw: claimedList.map((subject) => ({ subject })) },
+        },
+    ])
     const tx = fakeTransaction(em)
     const lessons = mock<ProjectLessonPort>()
     lessons.lessons.mockResolvedValue(LESSONS)
     const experiences = mock<ExperienceProducer>()
     const essentials = mock<EssentialsExperienceService>()
     const bus = mock<MessageBus>()
-    const streak = mock<StreakService>()
+    const streak = mock<ProjectStreakPort>()
     const logger = mock<Logger>()
-    const entitlement = mock<EntitlementService>()
+    const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(true)
+    const checkSet = mock<ProjectCheckSetService>()
+    checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectEvidenceService,
-            { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
+            { provide: ProjectCheckSetService, useValue: checkSet },
             { provide: CAREER_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: LOGGER, useValue: logger },
             { provide: PROJECT_LESSONS, useValue: lessons },
             { provide: EssentialsExperienceService, useValue: essentials },
             { provide: BUS, useValue: bus },
-            { provide: StreakService, useValue: streak },
+            { provide: PROJECT_STREAK, useValue: streak },
             { provide: EXPERIENCE_PRODUCER, useValue: experiences },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: PROJECT_ENTITLEMENT, useValue: entitlement },
         ],
     }).compile()
     return {
         service: moduleRef.get(ProjectEvidenceService),
         em,
         tx,
+        builders,
         experiences,
         essentials,
         bus,
@@ -146,7 +167,7 @@ const build = async (world: World = {}) => {
 
 describe("ProjectEvidenceService append", () => {
     it("appends each result in the caller's transaction and counts the new ones", async () => {
-        const { service, em } = await build()
+        const { service, em, builders } = await build()
 
         const added = await service.append(em, PROJECT_ID, [
             evidenceOf({ detail: { a: 1 } }),
@@ -154,18 +175,18 @@ describe("ProjectEvidenceService append", () => {
         ])
 
         expect(added).toBe(2)
-        expect(em.query).toHaveBeenCalledWith(INSERT_EVIDENCE, [
-            PROJECT_ID,
-            "idempotent-retry",
-            "test",
-            "ci",
-            true,
-            "[idempotency] booking twice with the same key",
-            "run-1",
-            "abc1234def",
-            '{"a":1}',
-            new Date("2026-11-08T09:00:00.000Z"),
-        ])
+        expect(builders[0]?.callsOf("values")[0]?.[0]).toMatchObject({
+            projectId: PROJECT_ID,
+            conceptId: "idempotent-retry",
+            slot: "test",
+            source: "ci",
+            passed: true,
+            ref: "[idempotency] booking twice with the same key",
+            runId: "run-1",
+            commitSha: "abc1234def",
+            detail: { a: 1 },
+            at: new Date("2026-11-08T09:00:00.000Z"),
+        })
     })
 
     it("adds nothing for no result", async () => {
@@ -186,23 +207,21 @@ describe("ProjectEvidenceService recordCiRun", () => {
     }
 
     it("records a new run with its attestation and its results in one transaction", async () => {
-        const { service, tx, em } = await build()
+        const { service, tx, builders } = await build()
 
         await expect(service.recordCiRun(RUN)).resolves.toEqual({ duplicate: false, added: 1 })
         expect(tx.commits).toBe(1)
-        expect(em.query).toHaveBeenCalledWith(INSERT_CI_RUN, [
-            PROJECT_ID,
-            "run-1",
-            "abc1234",
-            true,
-            expect.anything(),
-            "attested",
-        ])
+        expect(builders[0]?.callsOf("values")[0]?.[0]).toMatchObject({
+            projectId: PROJECT_ID,
+            runId: "run-1",
+            commitSha: "abc1234",
+            passed: true,
+            attestation: "attested",
+        })
     })
 
     it("adds nothing for a run id seen before", async () => {
-        const { service, em } = await build()
-        em.query.mockImplementation(() => Promise.resolve([]))
+        const { service } = await build({ duplicateCiRun: true })
 
         await expect(service.recordCiRun(RUN)).resolves.toEqual({ duplicate: true, added: 0 })
     })
@@ -219,11 +238,11 @@ describe("ProjectEvidenceService settle for a learner without Premium", () => {
 
         await service.settle(projectRowOf(), ["ci:run-1"])
 
-        expect(em.query).not.toHaveBeenCalledWith(INSERT_PROOFS, expect.anything())
+        expect(em.createQueryBuilder).not.toHaveBeenCalled()
         expect(essentials.record).not.toHaveBeenCalled()
         expect(experiences.produce).not.toHaveBeenCalled()
         expect(bus.publish).not.toHaveBeenCalled()
-        expect(streak.recordStreakAction).not.toHaveBeenCalled()
+        expect(streak.recordAction).not.toHaveBeenCalled()
     })
 })
 
@@ -233,11 +252,25 @@ describe("ProjectEvidenceService settle", () => {
 
         await service.settle(projectRowOf(), [])
 
-        expect(em.query).not.toHaveBeenCalledWith(INSERT_PROOFS, expect.anything())
+        expect(em.createQueryBuilder).toHaveBeenCalledTimes(2)
         expect(essentials.record).not.toHaveBeenCalled()
-        expect(streak.recordStreakAction).not.toHaveBeenCalled()
+        expect(streak.recordAction).not.toHaveBeenCalled()
     })
 
+    it("acts only on the proofs it claims for the first time", async () => {
+        const { service, experiences, essentials } = await build({
+            evidence: provedRows(),
+            claimed: ["concept:unit-testing-behavior"],
+        })
+
+        await service.settle(projectRowOf(), [])
+
+        expect(essentials.record).toHaveBeenCalledTimes(1)
+        expect(experiences.produce).not.toHaveBeenCalled()
+    })
+})
+
+describe("ProjectEvidenceService settle effects", () => {
     it("hands every newly claimed proof to the rest of the app and counts each run once for the streak", async () => {
         const { service, experiences, essentials, bus, streak } = await build({
             evidence: provedRows(),
@@ -286,24 +319,16 @@ describe("ProjectEvidenceService settle", () => {
             expect.anything(),
             deployedDedupeKey,
         )
-        expect(streak.recordStreakAction).toHaveBeenCalledWith(PROJECT_LEARNER, "projects", "project-run", {
-            actionId: "ci:run-1",
+        expect(streak.recordAction).toHaveBeenCalledWith({
+            learnerId: PROJECT_LEARNER,
+            kind: "project-run",
+            ref: "ci:run-1",
         })
-        expect(streak.recordStreakAction).toHaveBeenCalledWith(PROJECT_LEARNER, "projects", "project-run", {
-            actionId: "probe:p1",
+        expect(streak.recordAction).toHaveBeenCalledWith({
+            learnerId: PROJECT_LEARNER,
+            kind: "project-run",
+            ref: "probe:p1",
         })
-    })
-
-    it("acts only on the proofs it claims for the first time", async () => {
-        const { service, experiences, essentials } = await build({
-            evidence: provedRows(),
-            claimed: ["concept:unit-testing-behavior"],
-        })
-
-        await service.settle(projectRowOf(), [])
-
-        expect(essentials.record).toHaveBeenCalledTimes(1)
-        expect(experiences.produce).not.toHaveBeenCalled()
     })
 })
 
@@ -328,7 +353,7 @@ describe("ProjectEvidenceService settle (part 2)", () => {
         })
         essentials.record.mockRejectedValue(new TypeError("boom"))
         experiences.produce.mockRejectedValue("not an error")
-        streak.recordStreakAction.mockRejectedValue(new Error("down"))
+        streak.recordAction.mockRejectedValue(new Error("down"))
 
         await service.settle(projectRowOf(), ["ci:run-1"])
 

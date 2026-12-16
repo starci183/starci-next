@@ -1,9 +1,10 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
 import { assertSubscriber } from "./project-access.policy"
 import type { EvidenceInput } from "./project.contracts"
 import type { ProjectLookupParams } from "./project-params.contracts"
@@ -11,12 +12,12 @@ import type { ProjectView } from "./project-view.contracts"
 import { ProjectLogEvent } from "./project.log-events"
 import { conceptIdsOfKind } from "./project-check-set-lookup.policy"
 import { ProjectCheckSetService } from "./project-check-set.service"
+import { InjectProjectEntitlement, type ProjectEntitlementPort } from "./project-entitlement.port"
+import { projectRowOf } from "./project-entity.mapper"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { InjectProjectRelay, type ProjectRelayPort } from "./project-relay.port"
 import { ProjectReadService } from "./project-read.service"
 import { projectKindOf } from "./project-view.mapper"
-import type { ProjectRow, RelayCursorRow } from "./persistence/project.rows"
-import { SELECT_PROJECT, SELECT_RELAY_CURSOR } from "./persistence/project.sql"
 
 @Injectable()
 /**
@@ -29,7 +30,7 @@ export class ProjectPracticeService {
     constructor(
         @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectLogger() private readonly logger: Logger,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectProjectEntitlement() private readonly entitlement: ProjectEntitlementPort,
         @InjectProjectRelay() private readonly relay: ProjectRelayPort,
         private readonly evidence: ProjectEvidenceService,
         private readonly checkSet: ProjectCheckSetService,
@@ -40,12 +41,16 @@ export class ProjectPracticeService {
     async sync(params: ProjectLookupParams): Promise<ProjectView> {
         const { learnerId, projectId } = params
         await assertSubscriber(this.entitlement, learnerId)
-        const rows: Array<ProjectRow> = await this.entityManager.query(SELECT_PROJECT, [learnerId, projectId])
-        const [project] = rows
-        if (project === undefined) throw new ProjectError({ code: ProjectErrorCode.NotFound })
-        const cursors: Array<RelayCursorRow> = await this.entityManager.query(SELECT_RELAY_CURSOR, [project.project_id])
+        const entity = await this.entityManager.findOne(ProjectEntity, { where: { learnerId, projectId } })
+        if (entity === null) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+        const project = projectRowOf(entity)
+        const latestRelay = await this.entityManager.findOne(ProjectEvidenceEntity, {
+            select: { at: true },
+            where: { projectId: project.project_id, source: "relay" },
+            order: { at: "DESC" },
+        })
         const results = await this.relay
-            .checkResults({ learnerId, projectId: project.project_id, after: cursors[0]?.cursor ?? null })
+            .checkResults({ learnerId, projectId: project.project_id, after: latestRelay?.at ?? null })
             .catch((cause: unknown) => {
                 this.logger.warn(ProjectLogEvent.RelayFailed, {
                     error: cause instanceof Error ? cause.name : "unknown",

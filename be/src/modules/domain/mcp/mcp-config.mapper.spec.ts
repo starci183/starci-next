@@ -1,9 +1,16 @@
+import { Test } from "@nestjs/testing"
 import { EnvSource } from "@modules/platform/config"
 import { parseMcpConfig } from "./mcp-config.mapper"
 
+const MAPPER = Symbol("MCP_CONFIG_MAPPER")
+
 describe("parseMcpConfig", () => {
-    it("is keyword-only with no embedder, no Qdrant and no harness content declared", () => {
-        expect(parseMcpConfig(new EnvSource({}))).toEqual({
+    it("is keyword-only with no embedder, no Qdrant and no harness content declared", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: MAPPER, useValue: parseMcpConfig }],
+        }).compile()
+        const parse = moduleRef.get<typeof parseMcpConfig>(MAPPER)
+        expect(parse(new EnvSource({}))).toEqual({
             tokenLimit: 5,
             publicUrl: null,
             embed: null,

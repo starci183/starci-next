@@ -1,19 +1,24 @@
-import {
-    LESSON_CHALLENGE_LEVELS,
-    type LessonChallenge,
-    type LessonEssential,
-    type LessonScenarioRun,
-} from "@modules/domain/lesson"
-import type { ManifestLesson, ManifestLessonScenario } from "./relay-feed.contracts"
+import type {
+    ManifestHiddenFile,
+    ManifestLesson,
+    ManifestLessonGuard,
+    ManifestLessonScenario,
+} from "./relay-feed.contracts"
 import { commitOf } from "./relay-harness-manifest.policy"
+import {
+    RELAY_CHALLENGE_LEVELS,
+    type RelayLessonChallengeSpec,
+    type RelayLessonEssentialSpec,
+    type RelayLessonRunSpec,
+} from "./relay-lesson.port"
 
 /** Where the CLI fetches a lesson's `source/` tarball, its hash and the content commit it was cut at. */
 export type LessonSourceLink = ManifestLesson["source"]
 
-/** The path of a lesson's source tarball on the StarCi origin; the CLI sends its device token to it (SCENARIO-CONTRACT v3 §4). */
+/** The path of a lesson's source tarball on the StarCi origin; the CLI sends its device token to it. */
 export const lessonSourcePathOf = (lessonId: string): string => `/api/relay/lessons/${lessonId}/source.tgz`
 
-/** The path of a lesson's Tìm sạn bug pack tarball (`bugs/source/`) on the StarCi origin; the CLI sends its device token to it. */
+/** The path of a lesson's bug pack tarball (`bugs/source/`) on the StarCi origin; the CLI sends its device token to it. */
 export const lessonBugsPathOf = (lessonId: string): string => `/api/relay/lessons/${lessonId}/bugs.tgz`
 
 /** The largest source tarball the CLI takes. */
@@ -27,6 +32,9 @@ const DEFAULT_TIMEOUT_MS = 300_000
 
 /** The value that turns a guard off when the lesson names none. */
 const DEFAULT_OFF = "off"
+
+/** Default bug-pack signing input when none is supplied. */
+const DEFAULT_BUGS_SIGNING: LessonBugsSigning = { link: null, isFinalOpen: false }
 
 /** The lesson slug of a lesson task id, or null for any other task. */
 export const lessonIdOfTask = (taskId: string): string | null => {
@@ -43,11 +51,18 @@ interface RunDefaults {
     readonly dir: string
 }
 
+/** Extra fields merged into a manifest scenario. */
+interface ScenarioExtra {
+    readonly guards: ReadonlyArray<ManifestLessonGuard>
+    readonly files?: ReadonlyArray<ManifestHiddenFile>
+    readonly fallbackBrief: string
+}
+
 /** One scenario (plain or hidden) with the defaults filled in, in the order the CLI reads. */
 const scenarioOf = (
-    scenario: LessonScenarioRun & { readonly id: string; readonly title: string; readonly command: string },
+    scenario: RelayLessonRunSpec,
     defaults: RunDefaults,
-    extra: Pick<ManifestLessonScenario, "guards" | "files"> & { readonly fallbackBrief: string },
+    extra: ScenarioExtra,
 ): ManifestLessonScenario => {
     const cwd = scenario.cwd ?? defaults.dir
     return {
@@ -65,7 +80,7 @@ const scenarioOf = (
 }
 
 /** The hidden scenarios of a challenge with their test sources in base64. */
-const hiddenOf = (challenge: LessonChallenge, defaults: RunDefaults): ReadonlyArray<ManifestLessonScenario> =>
+const hiddenOf = (challenge: RelayLessonChallengeSpec, defaults: RunDefaults): ReadonlyArray<ManifestLessonScenario> =>
     (challenge.hidden ?? []).map((hidden) =>
         scenarioOf(hidden, defaults, {
             fallbackBrief: hidden.title,
@@ -103,23 +118,25 @@ export type LessonManifestResult =
 
 /** The tier below a tier, or null for the first. */
 export const tierBelow = (tier: string): string | null => {
-    const index = LESSON_CHALLENGE_LEVELS.findIndex((each) => each === tier)
-    return index <= 0 ? null : (LESSON_CHALLENGE_LEVELS[index - 1] ?? null)
+    const levels: ReadonlyArray<string> = RELAY_CHALLENGE_LEVELS
+    const index = levels.indexOf(tier)
+    return index <= 0 ? null : (levels[index - 1] ?? null)
 }
 
 /**
- * Builds the signed lesson section (SCENARIO-CONTRACT v3 §2) from the stored four-part fields: the source tarball, the
- * folders, the invariant names, every scenario in teaching order and, for an unlocked tier, its hidden scenarios with their
- * sources. The link commits are pinned as 40 hex (`commitOf`: a seeded version is a 12-character content label, not a git sha). A lesson without a source tarball, without scenarios, an unknown scenario and an unknown tier are not runnable; `isUnlocked`
- * says whether the asked tier is open (the tier below is all green).
+ * Builds the signed lesson section from the stored four-part fields: the source tarball, the folders, the invariant names,
+ * every scenario in teaching order and, for an unlocked tier, its hidden scenarios with their sources. The link commits are
+ * pinned as 40 hex (`commitOf`: a seeded version is a 12-character content label, not a git sha). A lesson without a source
+ * tarball, without scenarios, an unknown scenario and an unknown tier are not runnable; `isUnlocked` says whether the asked
+ * tier is open (the tier below is all green).
  */
 export const lessonManifestOf = (
     lessonId: string,
-    essential: LessonEssential,
+    essential: RelayLessonEssentialSpec,
     ask: LessonManifestAsk,
     isUnlocked: (tier: string) => boolean,
     link: LessonSourceLink | null,
-    bugs: LessonBugsSigning = { link: null, isFinalOpen: false },
+    bugs: LessonBugsSigning = DEFAULT_BUGS_SIGNING,
 ): LessonManifestResult => {
     const source = essential.source
     if (link === null || essential.scenarios.length === 0) return { kind: "not-runnable" }

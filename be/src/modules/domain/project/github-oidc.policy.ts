@@ -11,11 +11,36 @@ export const GITHUB_OIDC_JWKS_URL: "https://token.actions.githubusercontent.com/
 /** The seconds of clock skew a token's times may have. */
 const SKEW_S = 60
 
-const base64urlJson = (part: string | undefined): unknown => {
+interface ParseSuccess {
+    readonly ok: true
+    readonly value: unknown
+}
+
+interface ParseFailure {
+    readonly ok: false
+    readonly error: unknown
+}
+
+type ParseOutcome = ParseSuccess | ParseFailure
+
+interface VerifySuccess {
+    readonly ok: true
+    readonly claims: Record<string, unknown>
+}
+
+interface VerifyFailure {
+    readonly ok: false
+    readonly error: unknown
+}
+
+type VerifyOutcome = VerifySuccess | VerifyFailure
+
+const base64urlJson = (part: string | undefined): ParseOutcome => {
     try {
-        return JSON.parse(Buffer.from(part ?? "", "base64url").toString("utf8")) as unknown
-    } catch {
-        return undefined
+        const value: unknown = JSON.parse(Buffer.from(part ?? "", "base64url").toString("utf8"))
+        return { ok: true, value }
+    } catch (error) {
+        return { ok: false, error }
     }
 }
 
@@ -24,15 +49,26 @@ const signed = (reason: CiAttestationRefusal): CiAttestation => ({
     reason,
 })
 
+const claimText = (value: unknown): string =>
+    typeof value === "string" || typeof value === "number" ? String(value) : ""
+
 /** The parts of a token: header, claims and whether its RS256 signature verifies against one of the keys. */
-const verifiedClaimsOf = (token: string, keys: ReadonlyArray<JsonWebKey>): Record<string, unknown> | null => {
+const verifiedClaimsOf = (token: string, keys: ReadonlyArray<JsonWebKey>): VerifyOutcome => {
     const [head, body, signature, extra] = token.split(".")
-    if (extra !== undefined || head === undefined || body === undefined || signature === undefined) return null
-    const header = base64urlJson(head)
-    const claims = base64urlJson(body)
-    if (!isRecord(header) || !isRecord(claims) || header["alg"] !== "RS256") return null
+    if (extra !== undefined || head === undefined || body === undefined || signature === undefined) {
+        return { ok: false, error: "malformed" }
+    }
+    const headerOutcome = base64urlJson(head)
+    const claimsOutcome = base64urlJson(body)
+    if (!headerOutcome.ok) return headerOutcome
+    if (!claimsOutcome.ok) return claimsOutcome
+    const header = headerOutcome.value
+    const claims = claimsOutcome.value
+    if (!isRecord(header) || !isRecord(claims) || header["alg"] !== "RS256") {
+        return { ok: false, error: "invalid-header" }
+    }
     const key = keys.find((candidate) => candidate.kid === header["kid"] && candidate.kty === "RSA")
-    if (key === undefined) return null
+    if (key === undefined) return { ok: false, error: "unknown-key" }
     try {
         const ok = verify(
             "RSA-SHA256",
@@ -40,9 +76,9 @@ const verifiedClaimsOf = (token: string, keys: ReadonlyArray<JsonWebKey>): Recor
             createPublicKey({ key, format: "jwk" }),
             Buffer.from(signature, "base64url"),
         )
-        return ok ? claims : null
-    } catch {
-        return null
+        return ok ? { ok: true, claims } : { ok: false, error: "bad-signature" }
+    } catch (error) {
+        return { ok: false, error }
     }
 }
 
@@ -60,25 +96,28 @@ export const attestationOf = (
     audience: string,
     nowS: number,
 ): CiAttestation => {
-    const claims = verifiedClaimsOf(request.token, keys)
-    if (claims === null) return signed("token")
+    const verified = verifiedClaimsOf(request.token, keys)
+    if (!verified.ok) return signed("token")
+    const { claims } = verified
     const exp = Number(claims["exp"])
     const nbf = Number(claims["nbf"] ?? claims["iat"] ?? 0)
     if (
         claims["iss"] !== GITHUB_OIDC_ISSUER ||
         !audienceHolds(claims["aud"], audience) ||
-        !(exp + SKEW_S > nowS) ||
+        exp + SKEW_S <= nowS ||
         nbf - SKEW_S > nowS
     ) {
         return signed("token")
     }
-    const repository = String(claims["repository"] ?? "")
-    const repositoryId = String(claims["repository_id"] ?? "")
-    if (repository.toLowerCase() !== request.repository.toLowerCase() || repositoryId === "")
+    const repository = claimText(claims["repository"])
+    const repositoryId = claimText(claims["repository_id"])
+    if (repository.toLowerCase() !== request.repository.toLowerCase() || repositoryId === "") {
         return signed("repository")
+    }
     if (request.repositoryId !== null && repositoryId !== request.repositoryId) return signed("repository")
-    if (String(claims["sha"] ?? "").toLowerCase() !== request.commit.toLowerCase()) return signed("commit")
-    if (`${String(claims["run_id"] ?? "")}-${String(claims["run_attempt"] ?? "")}` !== request.runId)
+    if (claimText(claims["sha"]).toLowerCase() !== request.commit.toLowerCase()) return signed("commit")
+    if (`${claimText(claims["run_id"])}-${claimText(claims["run_attempt"])}` !== request.runId) {
         return signed("run")
+    }
     return { kind: "attested", repositoryId }
 }

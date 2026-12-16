@@ -1,11 +1,13 @@
 import { Test } from "@nestjs/testing"
+import { mock } from "@starci/jest-preset"
 import { FIXTURE_CHECK_FILES } from "@tests/fixtures/builders/check-set.builder"
 import type { CheckSetFiles } from "./project-check-set.contracts"
 import { PROJECT_CHECK_SOURCE, type ProjectCheckSource } from "./project-check-set.port"
 import { ProjectCheckSetService } from "./project-check-set.service"
 
 const build = async (read: () => Promise<CheckSetFiles | null>) => {
-    const source: ProjectCheckSource = { read }
+    const source = mock<ProjectCheckSource>()
+    source.read.mockImplementation(read)
     const moduleRef = await Test.createTestingModule({
         providers: [ProjectCheckSetService, { provide: PROJECT_CHECK_SOURCE, useValue: source }],
     }).compile()

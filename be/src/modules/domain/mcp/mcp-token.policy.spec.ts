@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import {
     bearerTokenOf,
     mcpTokenDigest,
@@ -7,9 +8,15 @@ import {
     mcpTokenShaped,
 } from "./mcp-token.policy"
 
+const POLICY = Symbol("MCP_TOKEN_POLICY")
+
 describe("mcp token policy", () => {
-    it("mints a prefixed, well-shaped, unique secret and stores only its digest", () => {
-        const secret = mcpTokenSecret()
+    it("mints a prefixed, well-shaped, unique secret and stores only its digest", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: POLICY, useValue: mcpTokenSecret }],
+        }).compile()
+        const mint = moduleRef.get<typeof mcpTokenSecret>(POLICY)
+        const secret = mint()
         expect(mcpTokenShaped(secret)).toBe(true)
         expect(secret).not.toBe(mcpTokenSecret())
         expect(mcpTokenDigest(secret)).toMatch(/^[0-9a-f]{64}$/u)

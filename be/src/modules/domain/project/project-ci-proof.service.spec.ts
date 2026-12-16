@@ -4,12 +4,12 @@ import { PROJECT_ID, PROJECT_NOW, projectRowOf } from "@tests/fixtures/builders/
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
+import { ProjectEntity } from "./persistence/entities/project.entity"
 import type { ProjectOptions } from "./project.options"
 import { PROJECT_OPTIONS } from "./project.decorators"
 import { ciSignatureOf } from "./project-ci.policy"
 import { ProjectCiProofService } from "./project-ci-proof.service"
 import type { CiProof } from "./project-params.contracts"
-import { SELECT_PROJECT_BY_ID } from "./persistence/project.sql"
 
 const SECRET = "a".repeat(64)
 const TIMESTAMP = String(PROJECT_NOW.getTime())
@@ -21,9 +21,28 @@ const BODY = {
     results: [{ concept: "idempotent-retry", slot: "test", ref: "[idempotency] twice", passed: true }],
 }
 
+const projectEntity = (): ProjectEntity => {
+    const row = projectRowOf({ ci_secret: SECRET })
+    return Object.assign(new ProjectEntity(), {
+        projectId: row.project_id,
+        learnerId: row.learner_id,
+        name: row.name,
+        kind: row.kind,
+        topic: row.topic,
+        language: row.language,
+        stack: row.stack,
+        track: row.track,
+        repoUrl: row.repo_url,
+        deployedUrl: row.deployed_url,
+        ciSecret: row.ci_secret,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    })
+}
+
 const build = async (found = true) => {
     const em = mockEntityManager({
-        query: [[SELECT_PROJECT_BY_ID, found ? [projectRowOf({ ci_secret: SECRET })] : []]],
+        findOne: [ProjectEntity, found ? projectEntity() : null],
     })
     const logger = mock<Logger>()
     const moduleRef = await Test.createTestingModule({

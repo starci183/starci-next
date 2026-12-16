@@ -1,24 +1,26 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { EssentialsExperienceService, previewLineOf } from "@modules/domain/career"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { isRecord } from "@modules/platform/primitives"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
+import type { ProjectRow } from "./persistence/project.rows"
 import type { ConceptDefinition, EvidenceRow, ProjectLocale } from "./project.contracts"
 import { assertSubscriber } from "./project-access.policy"
 import { conceptIn, isListed, learnLessonOf, type ProjectCatalog } from "./project-check-set-lookup.policy"
 import { ProjectCheckSetService } from "./project-check-set.service"
 import { codeReadMean, codeReadPassed } from "./project-coach.policy"
+import { InjectProjectEntitlement, type ProjectEntitlementPort } from "./project-entitlement.port"
+import { evidenceDbRowOf, projectRowOf } from "./project-entity.mapper"
 import { experienceSubjectOf, milestoneExperienceOf, proofEvidenceOf } from "./project-experience.policy"
 import { InjectProjectLessons, type ProjectLessonPort } from "./project-lesson.port"
 import type { ConceptLookupParams } from "./project-params.contracts"
 import { projectStandingOf } from "./project-state.policy"
 import type { CodeReadCriterionView, CodeReadView, CvEvidenceLinkView, CvPreviewView } from "./project-view.contracts"
 import { projectKindOf, toEvidenceRows } from "./project-view.mapper"
-import type { EvidenceDbRow, ProjectRow } from "./persistence/project.rows"
-import { SELECT_EVIDENCE, SELECT_PROJECT } from "./persistence/project.sql"
 
 /** What previews the CV line of one concept or one milestone of a project. */
 export interface CvPreviewParams {
@@ -34,15 +36,35 @@ export interface CvPreviewParams {
     readonly locale: ProjectLocale
 }
 
+/** Optional AI code read view when a concept has not been graded yet. */
+export type OptionalCodeReadView = CodeReadView | null
+
+interface StoredReadLevel {
+    readonly criterionId: string
+    readonly level: number
+    readonly evidenceQuote: string
+}
+
+interface ConceptPreviewScope {
+    readonly set: ProjectCatalog
+    readonly lessonIds: ReadonlySet<string>
+    readonly conceptId: string
+}
+
+interface EvidenceLinkInput {
+    readonly kind: string
+    readonly ref: string
+    readonly proofForm: string
+    readonly at: string
+}
+
 const verdictOf = (level: number): CodeReadCriterionView["verdict"] => {
     if (level >= 2) return "met"
     return level === 1 ? "partial" : "missing"
 }
 
 /** One stored level of a read, or null when the stored detail is not the shape a read writes. */
-const storedLevelOf = (
-    entry: unknown,
-): { readonly criterionId: string; readonly level: number; readonly evidenceQuote: string } | null => {
+const storedLevelOf = (entry: unknown): StoredReadLevel | null => {
     if (!isRecord(entry)) return null
     const { criterionId, level, evidenceQuote } = entry
     if (typeof criterionId !== "string" || typeof level !== "number") return null
@@ -63,14 +85,14 @@ export class ProjectExtrasService {
     constructor(
         @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectProjectEntitlement() private readonly entitlement: ProjectEntitlementPort,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,
         private readonly essentials: EssentialsExperienceService,
         private readonly checkSet: ProjectCheckSetService,
     ) {}
 
     /** The newest AI read of a concept of the learner's project, or null when it has none yet. */
-    async codeRead(params: ConceptLookupParams): Promise<CodeReadView | null> {
+    async codeRead(params: ConceptLookupParams): Promise<OptionalCodeReadView> {
         await assertSubscriber(this.entitlement, params.learnerId)
         const project = await this.projectOf(params.learnerId, params.projectId)
         const set = await this.checkSet.current()
@@ -120,16 +142,18 @@ export class ProjectExtrasService {
     /** The CV line of one concept or one milestone of the learner's project as it would read now, with its proof. */
     async cvPreview(params: CvPreviewParams): Promise<CvPreviewView> {
         await assertSubscriber(this.entitlement, params.learnerId)
-        if ((params.conceptId === null) === (params.milestoneId === null))
+        if ((params.conceptId === null) === (params.milestoneId === null)) {
             throw new ProjectError({ code: ProjectErrorCode.InputInvalid })
+        }
         const project = await this.projectOf(params.learnerId, params.projectId)
         const rows = await this.rowsOf(project)
         const lessons = await this.lessons.lessons({ locale: params.locale })
         const set = await this.checkSet.current()
         const lessonIds = new Set(lessons.keys())
         const standing = projectStandingOf(set, projectKindOf(project), rows, lessonIds)
-        if (params.conceptId !== null)
+        if (params.conceptId !== null) {
             return this.conceptPreview(project, params, rows, standing, { set, lessonIds, conceptId: params.conceptId })
+        }
         return this.milestonePreview(project, params, rows, standing, set, params.milestoneId ?? "")
     }
 
@@ -138,7 +162,7 @@ export class ProjectExtrasService {
         params: CvPreviewParams,
         rows: ReadonlyArray<EvidenceRow>,
         standing: ReturnType<typeof projectStandingOf>,
-        scope: { readonly set: ProjectCatalog; readonly lessonIds: ReadonlySet<string>; readonly conceptId: string },
+        scope: ConceptPreviewScope,
     ): Promise<CvPreviewView> {
         const { set, lessonIds, conceptId } = scope
         const concept = this.requireListed(set, project, conceptId)
@@ -190,31 +214,37 @@ export class ProjectExtrasService {
         }
     }
 
-    private linksOf(
-        evidence: ReadonlyArray<{ kind: string; ref: string; proofForm: string; at: string }>,
-    ): ReadonlyArray<CvEvidenceLinkView> {
+    private linksOf(evidence: ReadonlyArray<EvidenceLinkInput>): ReadonlyArray<CvEvidenceLinkView> {
         return evidence.map((item) => ({ kind: item.kind, ref: item.ref, proofForm: item.proofForm, at: item.at }))
     }
 
     private async projectOf(learnerId: string, projectId: string): Promise<ProjectRow> {
-        const found: Array<ProjectRow> = await this.entityManager.query(SELECT_PROJECT, [learnerId, projectId])
-        const [project] = found
-        if (project === undefined) throw new ProjectError({ code: ProjectErrorCode.NotFound })
-        return project
+        const found = await this.entityManager.findOne(ProjectEntity, { where: { learnerId, projectId } })
+        if (found === null) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+        return projectRowOf(found)
     }
 
     private requireListed(set: ProjectCatalog, project: ProjectRow, conceptId: string): ConceptDefinition {
         const concept = conceptIn(set, conceptId)
-        if (concept === null || !isListed(set, projectKindOf(project), conceptId))
+        if (concept === null || !isListed(set, projectKindOf(project), conceptId)) {
             throw new ProjectError({ code: ProjectErrorCode.ConceptNotFound })
+        }
         return concept
     }
 
     private async rowsOf(project: ProjectRow): Promise<ReadonlyArray<EvidenceRow>> {
-        const evidence: Array<EvidenceDbRow> = await this.entityManager.query(SELECT_EVIDENCE, [
-            [project.project_id],
-            LIST_ROWS_MAX,
-        ])
-        return toEvidenceRows(evidence)
+        const evidence = await this.entityManager
+            .createQueryBuilder(ProjectEvidenceEntity, "row")
+            .distinctOn(["row.projectId", "row.conceptId", "row.slot", "row.source", "row.ref"])
+            .where("row.projectId = :id", { id: project.project_id })
+            .orderBy("row.projectId", "ASC")
+            .addOrderBy("row.conceptId", "ASC")
+            .addOrderBy("row.slot", "ASC")
+            .addOrderBy("row.source", "ASC")
+            .addOrderBy("row.ref", "ASC")
+            .addOrderBy("row.at", "DESC")
+            .limit(LIST_ROWS_MAX)
+            .getMany()
+        return toEvidenceRows(evidence.map((row) => evidenceDbRowOf(row)))
     }
 }

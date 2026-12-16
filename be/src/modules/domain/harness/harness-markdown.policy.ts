@@ -1,11 +1,90 @@
-import { parse } from "yaml"
+import { parseDocument } from "yaml"
 import { isRecord } from "@modules/platform/primitives"
 
 /** The id of a heading anchor and of a stage, step, section or probe. */
 export const HARNESS_ID: RegExp = /^[a-z0-9][a-z0-9-]{0,63}$/u
 
-const ANCHORED = /^(#{1,6})\s+(.+?)\s*\{#([a-z0-9][a-z0-9-]{0,63})\}\s*$/u
-const FENCE = /^(`{3,}|~{3,})\s*([A-Za-z0-9_-]*)\s*$/u
+interface FenceMarker {
+    readonly marker: string
+    readonly tag: string
+}
+
+interface AnchoredHeading {
+    readonly level: number
+    readonly title: string
+    readonly id: string
+}
+
+interface PlainHeading {
+    readonly level: number
+    readonly title: string
+}
+
+interface AnchoredSectionDraft {
+    readonly id: string
+    readonly title: string
+    readonly lines: Array<string>
+}
+
+interface TitledSectionDraft {
+    readonly title: string
+    readonly lines: Array<string>
+}
+
+const parseFence = (line: string): FenceMarker | null => {
+    const trimmed = line.trimEnd()
+    let index = 0
+    const ch = trimmed[0]
+    if (ch !== "`" && ch !== "~") return null
+    while (index < trimmed.length && trimmed[index] === ch) index += 1
+    if (index < 3) return null
+    const rest = trimmed.slice(index).trim()
+    if (rest !== "" && !/^[A-Za-z0-9_-]+$/u.test(rest)) return null
+    return { marker: trimmed.slice(0, index), tag: rest }
+}
+
+const nextFence = (current: string | null, line: string, marker: FenceMarker | null): string | null => {
+    if (marker === null) return current
+    if (current === null) return marker.marker
+    return line.startsWith(current) ? null : current
+}
+
+const parsePlainHeading = (line: string): PlainHeading | null => {
+    let level = 0
+    while (level < 6 && line[level] === "#") level += 1
+    if (level === 0) return null
+    const rest = line.slice(level)
+    if (rest.length === 0 || (rest[0] !== " " && rest[0] !== "\t")) return null
+    const title = rest.trim()
+    return title === "" ? null : { level, title }
+}
+
+const stripTrailingAnchor = (text: string): string => {
+    const trimmed = text.trimEnd()
+    if (!trimmed.endsWith("}")) return trimmed
+    const open = trimmed.lastIndexOf("{#")
+    if (open === -1) return trimmed
+    return trimmed.slice(0, open).trimEnd()
+}
+
+const parseAnchoredHeading = (line: string): AnchoredHeading | null => {
+    const plain = parsePlainHeading(line)
+    if (!plain?.title.endsWith("}")) return null
+    const open = plain.title.lastIndexOf("{#")
+    if (open === -1) return null
+    const id = plain.title.slice(open + 2, -1)
+    if (!HARNESS_ID.test(id)) return null
+    const title = plain.title.slice(0, open).trimEnd()
+    return title === "" ? null : { level: plain.level, title, id }
+}
+
+const trimDashes = (text: string): string => {
+    let start = 0
+    let end = text.length
+    while (start < end && text[start] === "-") start += 1
+    while (end > start && text[end - 1] === "-") end -= 1
+    return text.slice(start, end)
+}
 
 /** A markdown file split into its front matter and its text. */
 export interface MarkdownDocument {
@@ -56,7 +135,7 @@ const probeIdsOf = (value: string | undefined): ReadonlyArray<string> =>
 
 /** Splits the front matter (`---` fenced yaml at the very start) from the text; an unreadable front matter is empty. */
 export const documentOf = (text: string): MarkdownDocument => {
-    const normal = text.replace(/\r\n/gu, "\n")
+    const normal = text.replaceAll("\r\n", "\n")
     if (normal.includes(SEPARATOR)) {
         const fields = separatorFieldsOf(normal)
         const order = numberOf(fields["sortIndex"])
@@ -74,25 +153,23 @@ export const documentOf = (text: string): MarkdownDocument => {
     }
     const match = /^---\n([\s\S]*?)\n---\n?/u.exec(normal)
     if (match === null) return { meta: {}, body: normal }
-    try {
-        const meta: unknown = parse(match[1] ?? "")
-        return { meta: isRecord(meta) ? meta : {}, body: normal.slice(match[0].length) }
-    } catch {
-        return { meta: {}, body: normal.slice(match[0].length) }
-    }
+    const doc = parseDocument(match[1] ?? "")
+    const body = normal.slice(match[0].length)
+    if (doc.errors.length > 0) return { meta: {}, body }
+    const meta: unknown = doc.toJS()
+    return { meta: isRecord(meta) ? meta : {}, body }
 }
 
 /** The heading `# Title` of the first level-one heading outside code, or null. */
 export const firstTitleOf = (body: string): string | null => {
     let fence: string | null = null
     for (const line of body.split("\n")) {
-        const marker = FENCE.exec(line)
-        if (marker !== null) fence = fence === null ? (marker[1] ?? "") : line.startsWith(fence) ? null : fence
-        if (fence === null && /^#\s+\S/u.test(line))
-            return line
-                .replace(/^#\s+/u, "")
-                .replace(/\s*\{#[^}]*\}\s*$/u, "")
-                .trim()
+        const marker = parseFence(line)
+        fence = nextFence(fence, line, marker)
+        if (fence === null && marker === null) {
+            const heading = parsePlainHeading(line)
+            if (heading?.level === 1) return stripTrailingAnchor(heading.title).trim()
+        }
     }
     return null
 }
@@ -103,22 +180,24 @@ export const firstTitleOf = (body: string): string | null => {
  * section above it).
  */
 export const sectionsOf = (body: string, level: number): ReadonlyArray<MarkdownSection> => {
-    const found: Array<{ id: string; title: string; lines: Array<string> }> = []
+    const found: Array<AnchoredSectionDraft> = []
     let fence: string | null = null
     for (const line of body.split("\n")) {
-        const marker = FENCE.exec(line)
-        if (marker !== null) fence = fence === null ? (marker[1] ?? "") : line.startsWith(fence) ? null : fence
-        const heading = fence === null && marker === null ? ANCHORED.exec(line) : null
-        if (heading !== null && (heading[1]?.length ?? 0) === level) {
-            found.push({ id: heading[3] ?? "", title: heading[2] ?? "", lines: [] })
-            continue
+        const marker = parseFence(line)
+        fence = nextFence(fence, line, marker)
+        if (fence === null && marker === null) {
+            const anchored = parseAnchoredHeading(line)
+            if (anchored?.level === level) {
+                found.push({ id: anchored.id, title: anchored.title, lines: [] })
+                continue
+            }
+            const plain = parsePlainHeading(line)
+            if (plain !== null && plain.level <= level) {
+                found.push({ id: "", title: "", lines: [] })
+                continue
+            }
         }
-        const plain = fence === null && marker === null ? /^(#{1,6})\s+\S/u.exec(line) : null
-        if (plain !== null && (plain[1]?.length ?? 7) <= level) {
-            found.push({ id: "", title: "", lines: [] })
-            continue
-        }
-        found[found.length - 1]?.lines.push(line)
+        found.at(-1)?.lines.push(line)
     }
     return found
         .filter((section) => section.id !== "")
@@ -131,11 +210,11 @@ export const runBlocksOf = (body: string): ReadonlyArray<string> => {
     let current: Array<string> | null = null
     let fence = ""
     for (const line of body.split("\n")) {
-        const marker = FENCE.exec(line)
+        const marker = parseFence(line)
         if (current === null) {
-            if (marker !== null && marker[2] === "run") {
+            if (marker?.tag === "run") {
                 current = []
-                fence = marker[1] ?? "```"
+                fence = marker.marker
             }
             continue
         }
@@ -155,36 +234,34 @@ export const runBlocksOf = (body: string): ReadonlyArray<string> => {
  * standard (`## Title`), where the converter gives each section an id from its English title.
  */
 export const titledSectionsOf = (body: string, level: number): ReadonlyArray<MarkdownSection> => {
-    const found: Array<{ title: string; lines: Array<string> }> = []
+    const found: Array<TitledSectionDraft> = []
     let fence: string | null = null
     for (const line of body.split("\n")) {
-        const marker = FENCE.exec(line)
-        if (marker !== null) fence = fence === null ? (marker[1] ?? "") : line.startsWith(fence) ? null : fence
-        const heading = fence === null && marker === null ? /^(#{1,6})\s+(.+?)\s*$/u.exec(line) : null
-        if (heading !== null && (heading[1]?.length ?? 0) <= level) {
-            found.push({ title: (heading[1]?.length ?? 0) === level ? (heading[2] ?? "") : "", lines: [] })
+        const marker = parseFence(line)
+        fence = nextFence(fence, line, marker)
+        const heading = fence === null && marker === null ? parsePlainHeading(line) : null
+        if (heading !== null && heading.level <= level) {
+            found.push({ title: heading.level === level ? heading.title : "", lines: [] })
             continue
         }
-        found[found.length - 1]?.lines.push(line)
+        found.at(-1)?.lines.push(line)
     }
     return found
         .filter((section) => section.title !== "")
         .map((section) => ({
             id: "",
-            title: section.title.replace(/\s*\{#[^}]*\}$/u, ""),
+            title: stripTrailingAnchor(section.title),
             body: section.lines.join("\n").trim(),
         }))
 }
 
 /** A slug of a heading: lower case ASCII words joined by dashes, at most 64 characters, `section` when nothing is left. */
 export const slugOf = (title: string): string => {
-    const slug = title
+    const normalized = title
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/gu, "")
+        .replaceAll(/[\u0300-\u036f]/gu, "")
         .toLowerCase()
-        .replace(/[^a-z0-9]+/gu, "-")
-        .replace(/^-+|-+$/gu, "")
-        .slice(0, 64)
-        .replace(/-+$/u, "")
+        .replaceAll(/[^a-z0-9]+/gu, "-")
+    const slug = trimDashes(trimDashes(normalized).slice(0, 64))
     return slug === "" ? "section" : slug
 }

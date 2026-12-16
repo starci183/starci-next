@@ -10,11 +10,17 @@ import {
 } from "./mcp-harness.policy"
 import { InjectMcpHarnessSource, type McpHarnessSource } from "./mcp-harness-source.port"
 import { keywordHitsOf } from "./mcp-source.policy"
-import { McpVectorIndex, type McpSyncReport } from "./mcp-vector.index"
+import { McpVectorService, type McpSyncReport } from "./mcp-vector.service"
 import type { McpSearchResult } from "./mcp.contracts"
 
 /** How long the read corpus is reused before the content checkout is read again. */
 const CORPUS_TTL_MS = 30_000
+
+/** Cached snapshot of the harness corpus documents. */
+interface CachedHarnessCorpus {
+    readonly at: number
+    readonly documents: ReadonlyArray<McpHarnessDocument>
+}
 
 /** The result of the batch job for the whole harness corpus. */
 export interface McpHarnessReindexReport {
@@ -32,11 +38,11 @@ export interface McpHarnessReindexReport {
  * embeds only the chunks whose content hash is new and drops the chunks no document holds any more.
  */
 export class McpHarnessService {
-    private cached: { readonly at: number; readonly documents: ReadonlyArray<McpHarnessDocument> } | null = null
+    private cached: CachedHarnessCorpus | null = null
 
     constructor(
         @InjectMcpHarnessSource() private readonly source: McpHarnessSource,
-        private readonly vectors: McpVectorIndex,
+        private readonly vectors: McpVectorService,
         @InjectClock() private readonly clock: Clock,
     ) {}
 
@@ -56,13 +62,14 @@ export class McpHarnessService {
         this.cached = null
         const documents = await this.documents()
         const scopes: Array<McpSyncReport> = []
-        for (const locale of HARNESS_LOCALES) {
+        await HARNESS_LOCALES.reduce<Promise<void>>(async (prev, locale) => {
+            await prev
             const chunks = documents
                 .filter((document) => document.locale === locale)
                 .flatMap((document) => harnessChunksOf(document))
             const report = await this.vectors.sync(harnessCorpusOf(locale), chunks, true)
             if (report !== null) scopes.push(report)
-        }
+        }, Promise.resolve())
         return { documents: documents.length, scopes }
     }
 

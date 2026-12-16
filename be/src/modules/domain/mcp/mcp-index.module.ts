@@ -2,17 +2,17 @@ import { Module, type DynamicModule } from "@nestjs/common"
 import { QdrantModule } from "@modules/integrations/qdrant"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./mcp-index.module-definition"
 import { MCP_EMBEDDER } from "./mcp-embedder.port"
-import { McpHarnessStoreSource } from "./mcp-harness-store.source"
+import { McpHarnessStoreAdapter } from "./mcp-harness-store.adapter"
 import { MCP_HARNESS_SOURCE } from "./mcp-harness-source.port"
 import { LessonSourceService } from "@modules/domain/lesson"
 import { McpHarnessService } from "./mcp-harness.service"
 import { McpLessonIndexService } from "./mcp-lesson-index.service"
 import { MCP_SOURCE_TREE } from "./mcp-source-tree.port"
 import { McpSourceService } from "./mcp-source.service"
-import { MCP_PAYLOAD_INDEXES, McpQdrantVectorStore } from "./mcp-qdrant.vector-store"
-import { McpRouterEmbedder } from "./mcp-router.embedder"
-import { McpUnconfiguredVectorStore } from "./mcp-unconfigured.vector-store"
-import { McpVectorIndex } from "./mcp-vector.index"
+import { MCP_PAYLOAD_INDEXES, McpQdrantService } from "./mcp-qdrant.service"
+import { McpRouterAdapter } from "./mcp-router.adapter"
+import { McpUnconfiguredAdapter } from "./mcp-unconfigured.adapter"
+import { McpVectorService } from "./mcp-vector.service"
 import { MCP_VECTOR_STORE } from "./mcp-vector-store.port"
 
 @Module({})
@@ -38,19 +38,19 @@ export class McpIndexModule extends ConfigurableModuleClass {
             ],
             providers: [
                 ...(base.providers ?? []),
-                McpVectorIndex,
+                McpVectorService,
                 McpHarnessService,
                 McpSourceService,
                 McpLessonIndexService,
                 { provide: MCP_SOURCE_TREE, useExisting: LessonSourceService },
-                { provide: MCP_EMBEDDER, useClass: McpRouterEmbedder },
+                { provide: MCP_EMBEDDER, useClass: McpRouterAdapter },
                 {
                     provide: MCP_VECTOR_STORE,
-                    useClass: qdrant === null ? McpUnconfiguredVectorStore : McpQdrantVectorStore,
+                    useClass: qdrant === null ? McpUnconfiguredAdapter : McpQdrantService,
                 },
-                { provide: MCP_HARNESS_SOURCE, useClass: McpHarnessStoreSource },
+                { provide: MCP_HARNESS_SOURCE, useClass: McpHarnessStoreAdapter },
             ],
-            exports: [McpVectorIndex, McpHarnessService, McpSourceService, McpLessonIndexService],
+            exports: [McpVectorService, McpHarnessService, McpSourceService, McpLessonIndexService],
         }
     }
 }

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
 import type { ProjectKind } from "./project.contracts"
-import type { CheckConcept, CheckMilestone, CheckSet } from "./project-check-set.contracts"
+import type { CheckMilestone, CheckSet, OptionalCheckConcept } from "./project-check-set.contracts"
 import { catalogIssuesOf } from "./project-catalog-rules.policy"
 import { InjectProjectCheckSource, type ProjectCheckSource } from "./project-check-set.port"
 import { checkSetOf } from "./project-check-set.policy"
@@ -41,7 +41,7 @@ export class ProjectCheckSetService {
     }
 
     /** The concept, or null when the id is not one. */
-    async conceptOf(id: string): Promise<CheckConcept | null> {
+    async conceptOf(id: string): Promise<OptionalCheckConcept> {
         return (await this.current()).concepts.find((concept) => concept.id === id) ?? null
     }
 }

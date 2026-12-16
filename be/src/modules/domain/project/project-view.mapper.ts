@@ -13,6 +13,7 @@ import {
 } from "./project.contracts"
 import {
     type CiRunView,
+    type CiStatus,
     type ConceptView,
     type FactView,
     type FailureView,
@@ -75,6 +76,11 @@ const shortCommit = (commit: string): string => commit.slice(0, 7)
 /** The kind of a stored project; the database allows only the two kinds, so any other text reads as an app. */
 export const projectKindOf = (row: ProjectRow): ProjectKind => PROJECT_KINDS.find((kind) => kind === row.kind) ?? "app"
 
+const latestCiStatusOf = (ciRun: CiRunRow | null): CiStatus => {
+    if (ciRun === null) return "none"
+    return ciRun.passed ? "passed" : "failed"
+}
+
 /** The project as the list shows it. */
 export const toSummaryView = (
     row: ProjectRow,
@@ -96,7 +102,7 @@ export const toSummaryView = (
     doneMilestoneCount: standing.milestones.filter((milestone) => milestone.state === "done").length,
     milestoneCount: standing.milestones.length,
     practisingConceptCount: standing.practisingConceptIds.length,
-    latestCiStatus: ciRun === null ? "none" : ciRun.passed ? "passed" : "failed",
+    latestCiStatus: latestCiStatusOf(ciRun),
     latestCiAt: ciRun === null ? null : ciRun.received_at.toISOString(),
     createdAt: row.created_at.toISOString(),
 })
@@ -142,8 +148,8 @@ const toSlotView = (standing: SlotStanding, required: boolean): SlotView => {
 /** The localized text a result's detail carries under a key (`question`: `{vi, en}`), or "". */
 const detailLocalized = (detail: Readonly<Record<string, unknown>>, key: string, locale: ProjectLocale): string => {
     const value = detail[key]
-    if (typeof value !== "object" || value === null) return ""
-    const text: unknown = (value as Readonly<Record<string, unknown>>)[locale]
+    if (!isRecord(value)) return ""
+    const text: unknown = value[locale]
     return typeof text === "string" ? text : ""
 }
 

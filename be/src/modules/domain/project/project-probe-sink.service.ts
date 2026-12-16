@@ -1,7 +1,12 @@
-import { randomUUID } from "node:crypto"
 import { Injectable } from "@nestjs/common"
-import type { FlowSink, OpenedSink, SinkEvent } from "@modules/platform/check-flow"
-import { SINK_EVENT_BYTES_MAX, SINK_EVENTS_MAX } from "@modules/platform/check-flow"
+import {
+    SINK_EVENT_BYTES_MAX,
+    SINK_EVENTS_MAX,
+    type FlowSink,
+    type OpenedSink,
+    type SinkEvent,
+} from "@modules/platform/check-flow"
+import { InjectIds, type Ids } from "@modules/platform/ids"
 import { InjectProjectOptions } from "./project.decorators"
 import type { ProjectOptions } from "./project.options"
 
@@ -13,6 +18,12 @@ const KEPT_HEADERS: ReadonlyArray<string> = ["content-type", "x-starci-probe", "
 
 const SINK_ID = /^[0-9a-f-]{36}$/u
 
+/** Headers map delivered to an open probe sink. */
+export interface ProbeSinkHeaders {
+    /** Header values keyed by lowercase header name. */
+    readonly [name: string]: string | undefined
+}
+
 @Injectable()
 /**
  * The public sink of the server probes: a flow's sink step opens one under an unguessable id, the learner's app POSTs its events to
@@ -23,7 +34,10 @@ const SINK_ID = /^[0-9a-f-]{36}$/u
 export class ProjectProbeSinkService implements FlowSink {
     private readonly sinks = new Map<string, Array<SinkEvent>>()
 
-    constructor(@InjectProjectOptions() private readonly options: ProjectOptions) {}
+    constructor(
+        @InjectProjectOptions() private readonly options: ProjectOptions,
+        @InjectIds() private readonly ids: Ids,
+    ) {}
 
     /** Whether the server can offer a sink: the public base address is declared. */
     get available(): boolean {
@@ -36,7 +50,7 @@ export class ProjectProbeSinkService implements FlowSink {
             const oldest = this.sinks.keys().next().value
             if (oldest !== undefined) this.sinks.delete(oldest)
         }
-        const id = randomUUID()
+        const id = this.ids.next()
         this.sinks.set(id, [])
         return Promise.resolve({ id, url: `${this.options.probeSinkBaseUrl ?? ""}/probe-sink/${id}` })
     }
@@ -56,10 +70,11 @@ export class ProjectProbeSinkService implements FlowSink {
      * Keeps one event a learner's app delivered: true when the sink is open and had room, false for an unknown id, a full sink or a
      * body over the cap.
      */
-    deliver(id: string, headers: Readonly<Record<string, string>>, body: string): boolean {
+    deliver(id: string, headers: ProbeSinkHeaders, body: string): boolean {
         const list = SINK_ID.test(id) ? this.sinks.get(id) : undefined
-        if (list === undefined || list.length >= SINK_EVENTS_MAX || Buffer.byteLength(body) > SINK_EVENT_BYTES_MAX)
+        if (list === undefined || list.length >= SINK_EVENTS_MAX || Buffer.byteLength(body) > SINK_EVENT_BYTES_MAX) {
             return false
+        }
         const kept = Object.fromEntries(
             KEPT_HEADERS.flatMap((name) => (headers[name] === undefined ? [] : [[name, headers[name]]])),
         )
