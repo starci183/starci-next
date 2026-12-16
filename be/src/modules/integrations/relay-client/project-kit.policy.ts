@@ -70,7 +70,7 @@ export const withIdentity = (text: string, projectId: string | null, language: s
 
 /** The language a project folder is written in, from the names of its top-level files; null when none says. */
 export const languageOfFiles = (names: ReadonlyArray<string>): string | null => {
-    const has = (test: (name: string) => boolean): boolean => names.some(test)
+    const has = (test: (name: string) => boolean): boolean => names.some((name) => test(name))
     if (has((name) => name === "go.mod")) return "go"
     if (has((name) => name === "pom.xml" || name === "build.gradle" || name === "build.gradle.kts")) return "java"
     if (has((name) => name.endsWith(".csproj") || name.endsWith(".sln") || name.endsWith(".slnx"))) return "csharp"
@@ -79,13 +79,16 @@ export const languageOfFiles = (names: ReadonlyArray<string>): string | null => 
 }
 
 /** The ids of a YAML list written inline (`[a, b]`). */
-const inlineListOf = (text: string): ReadonlyArray<string> =>
-    text
-        .replace(/^\s*\[/u, "")
-        .replace(/\].*$/u, "")
+const inlineListOf = (text: string): ReadonlyArray<string> => {
+    const open = text.indexOf("[")
+    const afterOpen = open === -1 ? text : text.slice(open + 1)
+    const close = afterOpen.indexOf("]")
+    const inner = close === -1 ? afterOpen : afterOpen.slice(0, close)
+    return inner
         .split(",")
         .map((item) => item.trim())
         .filter((item) => item !== "")
+}
 
 /** The ids a key lists, written inline or as a block list, starting at the line after `from`. */
 const listAfter = (lines: ReadonlyArray<string>, from: number, inline: string): ReadonlyArray<string> => {

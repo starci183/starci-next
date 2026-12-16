@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { parse as parseToml } from "smol-toml"
+import { isRecord } from "@modules/platform/primitives"
 import type { HarnessTool } from "./harness-trial.contracts"
 import { matchesGlob } from "./harness-trap.policy"
 
@@ -73,13 +74,22 @@ export const makeWorkspace = (trapRepo: string): string => {
     return dir
 }
 
-const hasSandboxMode = (path: string): boolean => {
+interface SandboxCheck {
+    readonly present: boolean
+    readonly cause?: unknown
+}
+
+const checkSandboxMode = (path: string): SandboxCheck => {
     try {
-        return existsSync(path) && "sandbox_mode" in (parseToml(readFileSync(path, "utf8")) as Record<string, unknown>)
-    } catch {
-        return false
+        if (!existsSync(path)) return { present: false }
+        const parsed: unknown = parseToml(readFileSync(path, "utf8"))
+        return { present: isRecord(parsed) && "sandbox_mode" in parsed }
+    } catch (cause) {
+        return { present: false, cause }
     }
 }
+
+const hasSandboxMode = (path: string): boolean => checkSandboxMode(path).present
 
 /**
  * Applies the learner's config of a tool to the trap repo: claude gets `CLAUDE.md`, `.claude/` and `.mcp.json`; codex gets `AGENTS.md`
@@ -119,8 +129,16 @@ export const removeWorkspace = (...folders: ReadonlyArray<string | null>): void 
     })
 }
 
+/** One probe YAML file discovered in a doctor folder. */
+export interface ProbeFileEntry {
+    /** File basename. */
+    readonly name: string
+    /** Absolute file path. */
+    readonly path: string
+}
+
 /** The probe files of a folder, in name order. */
-export const probeFilesIn = (folder: string): ReadonlyArray<{ readonly name: string; readonly path: string }> =>
+export const probeFilesIn = (folder: string): ReadonlyArray<ProbeFileEntry> =>
     existsSync(folder)
         ? readdirSync(folder)
               .filter((name) => /.ya?ml$/u.test(name))

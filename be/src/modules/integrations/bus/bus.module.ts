@@ -8,13 +8,17 @@ import {
     OutboxMessageBus,
     OutboxRelayService,
     type BusAdapterConfig,
+    type BusStorePort,
     type MessageTransportAdapter,
 } from "@starci/bus"
 import { Module, type DynamicModule, type Provider } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
+import { CLOCK, type Clock } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
-import { BusDatabaseStore } from "./bus-database.store"
+import { createBusDatabaseStore } from "./bus-database.adapter"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./bus.module-definition"
+
+const BUS_STORE: unique symbol = Symbol("integrations.bus.store")
 
 const createTransportAdapter = (config: BusAdapterConfig | undefined): MessageTransportAdapter => {
     const selected: BusAdapterConfig = config ?? { kind: "event-emitter" }
@@ -43,21 +47,22 @@ export class AppBusModule extends ConfigurableModuleClass {
         const outboxOnly = options.outboxOnly === true
 
         const storeProvider: Provider = {
-            provide: BusDatabaseStore,
-            useFactory: (entityManager: EntityManager): BusDatabaseStore => new BusDatabaseStore(entityManager, schema),
-            inject: [connectionToken],
+            provide: BUS_STORE,
+            useFactory: (entityManager: EntityManager, clock: Clock): BusStorePort =>
+                createBusDatabaseStore({ entityManager, clock, schema }),
+            inject: [connectionToken, CLOCK],
         }
 
         const busProvider: Provider = {
             provide: BUS,
-            useFactory: (store: BusDatabaseStore): OutboxMessageBus => new OutboxMessageBus(store),
-            inject: [BusDatabaseStore],
+            useFactory: (store: BusStorePort): OutboxMessageBus => new OutboxMessageBus(store),
+            inject: [BUS_STORE],
         }
 
         const inboxProvider: Provider = {
             provide: InboxDeduplicator,
-            useFactory: (store: BusDatabaseStore): InboxDeduplicator => new InboxDeduplicator(store),
-            inject: [BusDatabaseStore],
+            useFactory: (store: BusStorePort): InboxDeduplicator => new InboxDeduplicator(store),
+            inject: [BUS_STORE],
         }
 
         if (outboxOnly) {
@@ -65,7 +70,7 @@ export class AppBusModule extends ConfigurableModuleClass {
                 ...base,
                 global: isGlobal,
                 providers: [...(base.providers ?? []), storeProvider, busProvider, inboxProvider],
-                exports: [...(base.exports ?? []), BusDatabaseStore, BUS, InboxDeduplicator],
+                exports: [...(base.exports ?? []), BUS_STORE, BUS, InboxDeduplicator],
             }
         }
 
@@ -78,12 +83,12 @@ export class AppBusModule extends ConfigurableModuleClass {
 
         const relayProvider: Provider = {
             provide: OutboxRelayService,
-            useFactory: (store: BusDatabaseStore): OutboxRelayService =>
+            useFactory: (store: BusStorePort): OutboxRelayService =>
                 new OutboxRelayService(store, transport, {
                     pollIntervalMs: options.pollIntervalMs,
                     batchSize: options.batchSize,
                 }),
-            inject: [BusDatabaseStore],
+            inject: [BUS_STORE],
         }
 
         const registryProvider: Provider = {
@@ -105,7 +110,7 @@ export class AppBusModule extends ConfigurableModuleClass {
             ],
             exports: [
                 ...(base.exports ?? []),
-                BusDatabaseStore,
+                BUS_STORE,
                 BUS,
                 InboxDeduplicator,
                 BUS_TRANSPORT,

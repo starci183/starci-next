@@ -8,7 +8,7 @@ import {
     type FlowPorts,
 } from "@modules/platform/check-flow"
 import { localPlugins, probeFlowOf, type LocalPlugins } from "@modules/platform/check-flow-local"
-import { isRecord } from "@modules/platform/primitives"
+import { eachInOrder, isRecord } from "@modules/platform/primitives"
 import { HARNESS_SCHEMA } from "@modules/platform/relay-protocol"
 import {
     HARNESS_TOOLS,
@@ -30,7 +30,16 @@ const PORTS: FlowPorts = {
     clock: systemFlowClock,
 }
 
-/** One probe file, read: the flow, or why it is invalid, and the texts the learner reads. */
+interface ToolProbePlan {
+    readonly tool: HarnessTool
+    readonly probes: ReadonlyArray<ProbeFile>
+}
+
+const countByStatus = (probes: ReadonlyArray<DoctorProbeResult>, status: DoctorProbeResult["status"]): number =>
+    probes.filter((probe) => probe.status === status).length
+
+const actionPluginKey = (action: unknown): string | null =>
+    isRecord(action) && typeof action["key"] === "string" ? action["key"] : null
 interface ProbeFile {
     readonly id: string
     readonly title: string
@@ -62,7 +71,7 @@ const probeFileOf = (
     })
     let doc: unknown
     try {
-        doc = parse(readFileSync(path, "utf8")) as unknown
+        doc = parse(readFileSync(path, "utf8"))
     } catch (cause) {
         return invalid([cause instanceof Error ? (cause.message.split("\n")[0] ?? "not YAML") : "not YAML"])
     }
@@ -75,14 +84,12 @@ const probeFileOf = (
     if (flow === null) issues.push("check must hold exactly one of file, json, toml, env, command, hook, git")
     const parsed = flow === null ? null : parseCheckFlow(flow, undefined, local.plugins)
     if (parsed !== null && !parsed.ok) parsed.issues.forEach((issue) => issues.push(`${issue.at}: ${issue.message}`))
-    if (issues.length > 0 || parsed === null || !parsed.ok) return invalid(issues, doc)
-    const commands = parsed.flow.steps.flatMap((step) =>
-        step.action.kind === "plugin"
-            ? (local.plugins
-                  .find((plugin) => plugin.key === (step.action as { key: string }).key)
-                  ?.commands?.(step.action.params) ?? [])
-            : [],
-    )
+    if (issues.length > 0 || !parsed?.ok) return invalid(issues, doc)
+    const commands = parsed.flow.steps.flatMap((step) => {
+        if (step.action.kind !== "plugin") return []
+        const key = actionPluginKey(step.action)
+        return key === null ? [] : (local.plugins.find((plugin) => plugin.key === key)?.commands?.(step.action.params) ?? [])
+    })
     return {
         id,
         title: localizedOf(doc["title"], lang) || id,
@@ -135,13 +142,68 @@ const lineOf = (probe: ProbeFile, result: DoctorProbeResult): ReadonlyArray<stri
 
 const toolsOf = (tool: string | undefined): ReadonlyArray<HarnessTool> | null => {
     if (tool === undefined) return HARNESS_TOOLS
-    return (HARNESS_TOOLS as ReadonlyArray<string>).includes(tool) ? [tool as HarnessTool] : null
+    if (tool === "claude" || tool === "codex") return [tool]
+    return null
+}
+
+const buildDoctorPlan = async (
+    io: HarnessIo,
+    tools: ReadonlyArray<HarnessTool>,
+    options: DoctorOptions,
+    cwd: string,
+    lang: string,
+    log: (line: string) => void,
+    cleanups: Array<() => void>,
+): Promise<ReadonlyArray<ToolProbePlan> | null> => {
+    const plan: Array<ToolProbePlan> = []
+    let failed = false
+    await eachInOrder(tools, async (tool) => {
+        if (failed) return
+        const content = await harnessContentOf(io, { kind: "doctor", tool }, options.from)
+        if (content === null) {
+            failed = true
+            return
+        }
+        cleanups.push(content.cleanup)
+        const folder = content.probesDir(tool)
+        const files = folder === null ? [] : probeFilesIn(folder)
+        if (files.length === 0) log(`No doctor probes for ${tool}.`)
+        plan.push({ tool, probes: files.map((file) => probeFileOf(io, tool, file.name, file.path, cwd, lang)) })
+    })
+    return failed ? null : plan
+}
+
+const executeDoctorPlan = async (
+    io: HarnessIo,
+    plan: ReadonlyArray<ToolProbePlan>,
+    log: (line: string) => void,
+): Promise<ReadonlyArray<DoctorResult>> => {
+    const results: Array<DoctorResult> = []
+    await eachInOrder(plan, async (entry) => {
+        const probes: Array<DoctorProbeResult> = []
+        log(`${entry.tool}:`)
+        await eachInOrder(entry.probes, async (probe) => {
+            const result = await runProbe(io, probe)
+            probes.push(result)
+            lineOf(probe, result).forEach((line) => log(line))
+        })
+        results.push({
+            kind: "harness-doctor",
+            tool: entry.tool,
+            probes,
+            summary: {
+                passed: countByStatus(probes, "passed"),
+                failed: countByStatus(probes, "failed"),
+                skipped: countByStatus(probes, "skipped"),
+                invalid: countByStatus(probes, "invalid"),
+            },
+        })
+    })
+    return results
 }
 
 /**
- * `starci-relay harness doctor [--tool claude|codex]`: runs the doctor probes of the content (`raw/harness/doctor/<tool>/*.yaml`, each
- * one check of the check-flow language's local primitives) against this machine and the project in the current folder. Every command
- * a probe runs is shown first and needs a yes. Exit code 1 when a probe failed or is invalid.
+ * `starci-relay harness doctor [--tool claude|codex]`: runs the doctor probes of the content against this machine.
  */
 export const doctorCommand = async (io: HarnessIo, options: DoctorOptions, cwd: string): Promise<number> => {
     const tools = toolsOf(options.tool)
@@ -151,18 +213,10 @@ export const doctorCommand = async (io: HarnessIo, options: DoctorOptions, cwd: 
     }
     const lang = options.lang === "vi" ? "vi" : "en"
     const log = options.json ? io.err : io.out
-    const plan: Array<{ readonly tool: HarnessTool; readonly probes: ReadonlyArray<ProbeFile> }> = []
     const cleanups: Array<() => void> = []
     try {
-        for (const tool of tools) {
-            const content = await harnessContentOf(io, { kind: "doctor", tool }, options.from)
-            if (content === null) return 1
-            cleanups.push(content.cleanup)
-            const folder = content.probesDir(tool)
-            const files = folder === null ? [] : probeFilesIn(folder)
-            if (files.length === 0) log(`No doctor probes for ${tool}.`)
-            plan.push({ tool, probes: files.map((file) => probeFileOf(io, tool, file.name, file.path, cwd, lang)) })
-        }
+        const plan = await buildDoctorPlan(io, tools, options, cwd, lang, log, cleanups)
+        if (plan === null) return 1
         if (plan.every((entry) => entry.probes.length === 0)) {
             io.err("No doctor probes found.")
             return 1
@@ -176,36 +230,15 @@ export const doctorCommand = async (io: HarnessIo, options: DoctorOptions, cwd: 
                 return 1
             }
         }
-        const results: Array<DoctorResult> = []
-        for (const entry of plan) {
-            const probes: Array<DoctorProbeResult> = []
-            log(`${entry.tool}:`)
-            for (const probe of entry.probes) {
-                const result = await runProbe(io, probe)
-                probes.push(result)
-                lineOf(probe, result).forEach((line) => log(line))
-            }
-            const count = (status: DoctorProbeResult["status"]): number =>
-                probes.filter((probe) => probe.status === status).length
-            results.push({
-                kind: "harness-doctor",
-                tool: entry.tool,
-                probes,
-                summary: {
-                    passed: count("passed"),
-                    failed: count("failed"),
-                    skipped: count("skipped"),
-                    invalid: count("invalid"),
-                },
-            })
-        }
+        const results = await executeDoctorPlan(io, plan, log)
         if (options.json) results.forEach((result) => io.out(JSON.stringify(result)))
-        else
+        else {
             results.forEach((result) =>
                 log(
                     `${result.tool}: ${result.summary.passed} passed, ${result.summary.failed} failed, ${result.summary.skipped} skipped, ${result.summary.invalid} invalid.`,
                 ),
             )
+        }
         if (!options.noUpload) {
             const inputs = results.flatMap((result) =>
                 result.probes.map((probe) => ({

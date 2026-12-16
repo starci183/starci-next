@@ -1,11 +1,14 @@
-import { createHash } from "node:crypto"
+import { createHash, timingSafeEqual } from "node:crypto"
 
 /** The most a lesson tarball may weigh. */
 export const ARCHIVE_MAX_BYTES: number = 50 * 1024 * 1024
 
 /** True when the bytes hash to the sha256 the signed manifest named. */
-export const hashHolds = (bytes: Buffer, sha256: string): boolean =>
-    createHash("sha256").update(bytes).digest("hex") === sha256
+export const hashHolds = (bytes: Buffer, sha256: string): boolean => {
+    const actual = Buffer.from(createHash("sha256").update(bytes).digest("hex"), "utf8")
+    const expected = Buffer.from(sha256, "utf8")
+    return actual.length === expected.length && timingSafeEqual(actual, expected)
+}
 
 const linesOf = (text: string): ReadonlyArray<string> => text.split(/\r?\n/u).filter((line) => line.trim() !== "")
 

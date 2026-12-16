@@ -55,15 +55,16 @@ const joinPath = (platform: string, ...parts: ReadonlyArray<string>): string =>
     parts.join(platform === "win32" ? "\\" : "/")
 
 const escapeXml = (text: string): string =>
-    text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;")
+    text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 
 const envEntries = (host: ServiceHost): Array<[string, string]> => Object.entries(host.env)
 
+const windowsQuote = (text: string): string => text.replaceAll('"', '""')
+
 /** A Windows Startup script that runs the relay with no window; `""` is a quote inside a VBScript string. */
 const windowsContent = (host: ServiceHost): string => {
-    const quote = (text: string): string => text.replace(/"/gu, '""')
-    const line = `""${quote(host.nodePath)}"" ""${quote(host.scriptPath)}"" ${LISTEN_ARGS}`
-    const sets = envEntries(host).map(([key, value]) => `shell.Environment("Process")("${key}") = "${quote(value)}"`)
+    const line = `""${windowsQuote(host.nodePath)}"" ""${windowsQuote(host.scriptPath)}"" ${LISTEN_ARGS}`
+    const sets = envEntries(host).map(([key, value]) => `shell.Environment("Process")("${key}") = "${windowsQuote(value)}"`)
     return [
         "' StarCi Relay: starts the relay for this user at login. Remove it with: starci-relay uninstall-service",
         'Set shell = CreateObject("WScript.Shell")',
@@ -112,7 +113,10 @@ const launchdContent = (host: ServiceHost): string => {
 }
 
 /** A value the systemd unit can hold on one line, quoted. */
-const systemdQuote = (text: string): string => `"${text.replace(/\\/gu, "\\\\").replace(/"/gu, '\\"')}"`
+const systemdQuote = (text: string): string => {
+    const escaped = text.replaceAll("\\", String.raw`\\`).replaceAll('"', String.raw`\"`)
+    return `"${escaped}"`
+}
 
 const systemdContent = (host: ServiceHost): string =>
     [
@@ -122,7 +126,10 @@ const systemdContent = (host: ServiceHost): string =>
         "",
         "[Service]",
         `ExecStart=${systemdQuote(host.nodePath)} ${systemdQuote(host.scriptPath)} ${LISTEN_ARGS}`,
-        ...envEntries(host).map(([key, value]) => `Environment=${systemdQuote(`${key}=${value}`)}`),
+        ...envEntries(host).map(([key, value]) => {
+            const pair = `${key}=${value}`
+            return `Environment=${systemdQuote(pair)}`
+        }),
         "Restart=on-failure",
         "RestartSec=10",
         "",
@@ -141,7 +148,7 @@ export const servicePlanOf = (host: ServiceHost): ServicePlan => {
             content: windowsContent(host),
             start: [`wscript //nologo "${path}"`],
             stop: [windowsStopCommand()],
-            where: "thư mục Startup của tài khoản Windows này",
+            where: "thu muc Startup cua tai khoan Windows nay",
         }
     }
     if (host.platform === "darwin") {
@@ -152,7 +159,7 @@ export const servicePlanOf = (host: ServiceHost): ServicePlan => {
             content: launchdContent(host),
             start: [`launchctl bootstrap ${domain} "${path}"`],
             stop: [`launchctl bootout ${domain}/${SERVICE_LABEL}`],
-            where: "launchd agent của tài khoản macOS này",
+            where: "launchd agent cua tai khoan macOS nay",
         }
     }
     const path = joinPath("linux", host.home, ".config", "systemd", "user", SYSTEMD_UNIT)
@@ -161,6 +168,6 @@ export const servicePlanOf = (host: ServiceHost): ServicePlan => {
         content: systemdContent(host),
         start: ["systemctl --user daemon-reload", `systemctl --user enable --now ${SYSTEMD_UNIT}`],
         stop: [`systemctl --user disable --now ${SYSTEMD_UNIT}`],
-        where: "systemd user unit của tài khoản Linux này",
+        where: "systemd user unit cua tai khoan Linux nay",
     }
 }

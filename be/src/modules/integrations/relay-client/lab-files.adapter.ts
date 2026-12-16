@@ -11,6 +11,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve, sep } from "node:path"
+import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
 import type { LabHiddenFile } from "./lab.contracts"
 import { configPathOf } from "./device-settings.adapter"
 import type { ConfigEnv } from "./relay-client.config"
@@ -60,7 +61,9 @@ export const removeTreeFile = (root: string, path: string): void => {
 export const writeHiddenFiles = (root: string, files: ReadonlyArray<LabHiddenFile>): ReadonlyArray<string> =>
     files.map((file) => {
         const target = insideOf(root, file.path)
-        if (target === null) throw new Error(`hidden file ${file.path} is outside the checkout`)
+        if (target === null) {
+            throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath, params: { path: file.path } })
+        }
         mkdirSync(dirname(target), { recursive: true })
         writeFileSync(target, Buffer.from(file.content, "base64"), { mode: 0o600 })
         return file.path
@@ -79,16 +82,22 @@ export const isEmptyFolder = (path: string): boolean =>
 /** Where a lab folder keeps which chaos switches are on: inside `.git`, so it never shows as a change and is never committed. */
 const CHAOS_STATE = join(".git", "starci-chaos.json")
 
-/** The chaos switches last written down as on in a lab folder; none when nothing was written or it cannot be read. */
-export const readChaosOn = (root: string): ReadonlyArray<string> => {
-    const text = readTreeText(root, CHAOS_STATE)
+interface ChaosReadResult {
+    readonly ids: ReadonlyArray<string>
+    readonly cause?: unknown
+}
+
+const parseChaosOn = (text: string | null): ChaosReadResult => {
     try {
         const parsed: unknown = text === null ? [] : JSON.parse(text)
-        return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : []
-    } catch {
-        return []
+        return { ids: Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [] }
+    } catch (cause) {
+        return { ids: [], cause }
     }
 }
+
+/** The chaos switches last written down as on in a lab folder; none when nothing was written or it cannot be read. */
+export const readChaosOn = (root: string): ReadonlyArray<string> => parseChaosOn(readTreeText(root, CHAOS_STATE)).ids
 
 /** Writes down which chaos switches are on in a lab folder. */
 export const writeChaosOn = (root: string, ids: ReadonlyArray<string>): void => {

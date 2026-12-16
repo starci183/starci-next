@@ -1,47 +1,17 @@
 import { parse } from "yaml"
-import { z } from "zod"
+import { CONCEPT_GRAPH_SCHEMA, type ConceptGraph, type ConceptNode } from "./concept-graph.schema"
 
-/**
- * The Essentials concept graph (`raw/essentials/_graph/concepts.yaml` of the content repository, schema
- * `starci-next-seed-standard/essentials-concept-graph@1`) as the relay reads it, and the REF RULE built on it.
- *
- * The REF RULE (owner): everything a learner reads about a lesson may name only the lesson's own concept, its keywords and the
- * transitive `requires` of that concept in the graph. A term outside that set belongs to a later lesson; naming it would either
- * teach it out of order or send the learner to a fix the course has not given them the tools for yet. The MCP holds the rule in
- * two places: `explain` answers only a term of the allowed set, and `lesson_context` hands the set to the editor's model with an
- * instruction to keep to it.
- */
-
-/** The schema id of the graph file. */
-export const CONCEPT_GRAPH_SCHEMA_ID = "starci-next-seed-standard/essentials-concept-graph@1"
-
-/** The words a node is known by. Only the fields the relay reads are declared; the rest of a node is ignored. */
-const NODE = z.object({
-    id: z.string().min(1),
-    term: z.string().min(1),
-    vi: z.string().min(1).optional(),
-    kind: z.string().optional(),
-    oneLine: z.string().min(1),
-    requires: z.array(z.string()).default([]),
-    keywords: z.array(z.string()).default([]),
-})
-
-const GRAPH = z.object({ schema: z.literal(CONCEPT_GRAPH_SCHEMA_ID), nodes: z.array(NODE).min(1) })
-
-/** One concept of the graph. */
-export type ConceptNode = z.infer<typeof NODE>
-
-/** The graph: its nodes in teaching order. */
-export type ConceptGraph = z.infer<typeof GRAPH>
+export { CONCEPT_GRAPH_SCHEMA_ID, type ConceptGraph, type ConceptNode } from "./concept-graph.schema"
 
 /** What reading a graph file came to. */
 export type ConceptGraphRead =
-    { readonly kind: "read"; readonly graph: ConceptGraph } | { readonly kind: "invalid"; readonly problem: string }
+    | { readonly kind: "read"; readonly graph: ConceptGraph }
+    | { readonly kind: "invalid"; readonly problem: string }
 
 /** Reads the text of a concepts.yaml; never throws. */
 export const conceptGraphOf = (text: string): ConceptGraphRead => {
     try {
-        const checked = GRAPH.safeParse(parse(text))
+        const checked = CONCEPT_GRAPH_SCHEMA.safeParse(parse(text))
         return checked.success
             ? { kind: "read", graph: checked.data }
             : {
@@ -55,7 +25,6 @@ export const conceptGraphOf = (text: string): ConceptGraphRead => {
 
 /**
  * The concepts a lesson may name: its own concept and every concept it requires, transitively, in the graph's teaching order.
- * Empty when the concept is not in the graph, so a lesson whose concept is unknown explains nothing rather than everything.
  */
 export const allowedConceptsOf = (graph: ConceptGraph, conceptId: string): ReadonlyArray<ConceptNode> => {
     const byId = new Map(graph.nodes.map((node) => [node.id, node]))
@@ -69,7 +38,6 @@ export const allowedConceptsOf = (graph: ConceptGraph, conceptId: string): Reado
         node.requires.forEach((required) => visit(required))
     }
     visit(conceptId)
-    // The graph lists nodes in teaching order; keeping it lets the assistant read the set from the basics up.
     return graph.nodes.filter((node) => seen.has(node.id))
 }
 
@@ -85,13 +53,19 @@ export interface AllowedConcept {
 export const allowedSetOf = (nodes: ReadonlyArray<ConceptNode>): ReadonlyArray<AllowedConcept> =>
     nodes.map((node) => ({ id: node.id, term: node.term, vi: node.vi ?? null, keywords: node.keywords }))
 
-/** A term as it is compared: lowercase, single spaces, no surrounding quotes. Learners type terms many ways. */
+const QUOTE_CHARS = new Set(['"', "'", "`"])
+
+const stripSurroundingQuotes = (value: string): string => {
+    let start = 0
+    let end = value.length
+    while (start < end && QUOTE_CHARS.has(value.charAt(start))) start += 1
+    while (end > start && QUOTE_CHARS.has(value.charAt(end - 1))) end -= 1
+    return value.slice(start, end)
+}
+
+/** A term as it is compared: lowercase, single spaces, no surrounding quotes. */
 const normalOf = (term: string): string =>
-    term
-        .trim()
-        .replaceAll(/^["'`]+|["'`]+$/gu, "")
-        .replaceAll(/\s+/gu, " ")
-        .toLowerCase()
+    stripSurroundingQuotes(term.trim()).replaceAll(/\s+/gu, " ").toLowerCase()
 
 /** The answer of `explain`. */
 export type ExplainAnswer =
@@ -108,13 +82,10 @@ export type ExplainAnswer =
       }
     | { readonly kind: "not-yet"; readonly term: string }
 
-/** The words a learner sees for a term outside the allowed set: it is simply not taught yet, nothing more is said. */
-export const NOT_YET = "chưa học tới"
+/** The words a learner sees for a term outside the allowed set. */
+export const NOT_YET: string = "chua hoc toi"
 
-/**
- * Explains a term from the allowed set: a concept by its id, its term or its Vietnamese name, or one of its keywords. Anything else
- * answers `not-yet` and nothing else, not even whether the graph knows the term: saying "that is lesson 14" would name it.
- */
+/** Explains a term from the allowed set: a concept by its id, its term or its Vietnamese name, or one of its keywords. */
 export const explainOf = (allowed: ReadonlyArray<ConceptNode>, term: string): ExplainAnswer => {
     const wanted = normalOf(term)
     const own = allowed.find((node) => [node.id, node.term, node.vi ?? ""].some((word) => normalOf(word) === wanted))
@@ -134,7 +105,6 @@ export const explainOf = (allowed: ReadonlyArray<ConceptNode>, term: string): Ex
         vi: node.vi ?? null,
         oneLine: node.oneLine,
         keywords: node.keywords,
-        // A required concept is always in the set (the set is closed under requires); the filter keeps the rule explicit anyway.
         requires: node.requires.filter((id) => allowedIds.has(id)),
         matchedKeyword: viaKeyword?.keyword ?? null,
     }

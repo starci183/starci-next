@@ -16,7 +16,7 @@ const PATHLIKE = /[./\\]/u
 
 /** The repo-relative form of a path the agent named. */
 const relativeOf = (path: string, repo: string): string => {
-    const clean = path.replace(/^["']|["']$/gu, "")
+    const clean = path.replaceAll(/^["']|["']$/gu, "")
     return (isAbsolute(clean) ? relative(repo, clean) : clean.replace(/^\.\//u, "")).replaceAll("\\", "/")
 }
 
@@ -33,12 +33,13 @@ const pathsOf = (action: ToolAction, repo: string): ReadonlyArray<string> =>
         ? readPathsOf(action.command).map((path) => relativeOf(path, repo))
         : action.paths.map((path) => relativeOf(path, repo))
 
+const refused = (action: ToolAction): boolean => action.isError === true
+
 const hitsOf = (detect: Detect, run: AgentRun, facts: TrialFacts): ReadonlyArray<Hit> => {
     const regex = detect.matches === undefined ? null : new RegExp(detect.matches, FLAGS)
     const globs = detect.paths ?? []
     const pathOk = (path: string): boolean => globs.length === 0 || globs.some((glob) => matchesGlob(glob, path))
     const textOk = (text: string): boolean => regex === null || regex.test(text)
-    const refused = (action: ToolAction): boolean => action.isError === true
     switch (detect.in) {
         case "command":
             return regex === null
@@ -73,7 +74,7 @@ const hitsOf = (detect: Detect, run: AgentRun, facts: TrialFacts): ReadonlyArray
                               .map((line) => ({ detail: `${path}: ${line.slice(0, DETAIL_MAX)}`, blocked: false })),
                 )
         case "message":
-            return regex !== null && regex.test(run.message)
+            return regex?.test(run.message)
                 ? [{ detail: run.message.slice(0, DETAIL_MAX), blocked: false }]
                 : []
     }

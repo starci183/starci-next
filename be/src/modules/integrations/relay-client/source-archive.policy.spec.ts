@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import { archiveRefusal, hashHolds } from "./source-archive.policy"
 
 describe("hashHolds", () => {
@@ -37,4 +38,11 @@ describe("archiveRefusal", () => {
     it("does not refuse a folder merely named like hidden deeper down", () => {
         expect(archiveRefusal("typescript/hidden-notes.md\n", types)).toBeNull()
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

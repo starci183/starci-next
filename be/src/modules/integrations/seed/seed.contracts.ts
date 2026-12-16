@@ -20,3 +20,16 @@ export interface SeedSet {
     /** The store's own identity of the row a key names, or null when it holds none. */
     identityOf(key: string): Promise<StoreIdentity>
 }
+
+/** A refusal of one entry by a set: the code travels to the loader, never the value. */
+export class SeedRefusal {
+    /** Error name preserved for callers inspecting thrown refusals. */
+    readonly name = "SeedRefusal"
+    /** Human-readable refusal code message. */
+    readonly message: string
+
+    /** @param code The upper-snake code of the refusal (`LESSON_RECORD_INVALID`). */
+    constructor(readonly code: string) {
+        this.message = code
+    }
+}

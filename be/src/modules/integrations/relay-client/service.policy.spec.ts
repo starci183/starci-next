@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import { servicePlanOf, type ServiceHost } from "./service.policy"
 
 const NOOP = () => undefined
@@ -60,4 +61,11 @@ describe("servicePlanOf", () => {
         expect(plan.start[0]).toContain("wscript //nologo")
         expect(plan.stop[0]).toMatch(/^powershell -NoProfile -NonInteractive -EncodedCommand [A-Za-z0-9+/=]+$/u)
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

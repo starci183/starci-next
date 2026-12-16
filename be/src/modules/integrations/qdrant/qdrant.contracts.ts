@@ -1,3 +1,8 @@
+/** Keyword payload fields indexed for filtering; carries no text. */
+export interface VectorPayload {
+    readonly [key: string]: string
+}
+
 /** One point: its id, its vector and the payload the filters read. It carries no text. */
 export interface VectorPoint {
     /** The point id (a UUID, the id of its Postgres row). */
@@ -5,7 +10,7 @@ export interface VectorPoint {
     /** The vector. */
     readonly vector: ReadonlyArray<number>
     /** The payload fields the filters read, each a short keyword. */
-    readonly payload: Readonly<Record<string, string>>
+    readonly payload: VectorPayload
 }
 
 /** One condition of a filter: the payload field holds one of these values. */
@@ -34,7 +39,7 @@ export interface VectorIndex {
     /** Stores the points in place of those of the same ids. */
     upsert(points: ReadonlyArray<VectorPoint>): Promise<void>
     /** Replaces payload fields of the points of these ids, leaving their vectors. */
-    setPayload(pointIds: ReadonlyArray<string>, payload: Readonly<Record<string, string>>): Promise<void>
+    setPayload(pointIds: ReadonlyArray<string>, payload: VectorPayload): Promise<void>
     /** Removes the points of these ids. */
     remove(pointIds: ReadonlyArray<string>): Promise<void>
     /** The points nearest to the vector among those that satisfy every condition, nearest first. */

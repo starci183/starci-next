@@ -1,16 +1,31 @@
 import { createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify } from "node:crypto"
+import { isRecord } from "@modules/platform/primitives"
 import type { LabTest } from "./lab.contracts"
+
+const compareCodePoints = (left: string, right: string): number => {
+    if (left < right) return -1
+    if (left > right) return 1
+    return 0
+}
+
+/** A freshly generated Ed25519 device key pair. */
+export interface DeviceKeyPair {
+    /** Private key in PKCS8 PEM format. */
+    readonly privatePem: string
+    /** Base64-encoded SPKI DER public key. */
+    readonly publicKey: string
+}
 
 /** The canonical JSON of a value: object keys sorted at every depth, no spaces, undefined members left out. */
 export const canonicalJson = (value: unknown): string => {
-    if (Array.isArray(value))
-        return `[${(value as ReadonlyArray<unknown>).map((item) => canonicalJson(item ?? null)).join(",")}]`
-    if (typeof value === "object" && value !== null) {
-        const record = value as Readonly<Record<string, unknown>>
-        const members = Object.keys(record)
-            .filter((key) => record[key] !== undefined)
-            .sort()
-            .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
+    if (Array.isArray(value)) {
+        return `[${Array.from(value).map((item) => canonicalJson(item ?? null)).join(",")}]`
+    }
+    if (isRecord(value)) {
+        const members = Object.keys(value)
+            .filter((key) => value[key] !== undefined)
+            .toSorted(compareCodePoints)
+            .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`)
         return `{${members.join(",")}}`
     }
     return JSON.stringify(value)
@@ -52,7 +67,7 @@ export const gradeTextOf = (statement: GradeStatement): string =>
     })
 
 /** A fresh Ed25519 key pair: the private half as a PKCS8 PEM to keep, the public half as base64 SPKI DER to register. */
-export const newDeviceKey = (): { readonly privatePem: string; readonly publicKey: string } => {
+export const newDeviceKey = (): DeviceKeyPair => {
     const pair = generateKeyPairSync("ed25519")
     return {
         privatePem: pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString(),

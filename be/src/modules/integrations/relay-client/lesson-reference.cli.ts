@@ -10,7 +10,7 @@ import {
     referenceTarballUrlOf,
     referenceTreeUrlOf,
 } from "@modules/platform/relay-protocol"
-import { jsonOf } from "./json.mapper"
+import { isRecord, jsonOf } from "./json.mapper"
 import type { CliIo } from "./relay-client.contracts"
 import { ARCHIVE_NAME, dropArchive, hasFolder, makeFolder, removeFolder, writeArchive } from "./lesson-files.adapter"
 import { ARCHIVE_MAX_BYTES, archiveRefusal } from "./source-archive.policy"
@@ -48,11 +48,30 @@ const readState = (folder: string): ReferenceState | null => {
     const path = join(folder, REFERENCE_STATE_FILE)
     if (!existsSync(path)) return null
     const read = jsonOf(readFileSync(path, "utf8"))
-    if (read.kind !== "read" || typeof read.value !== "object" || read.value === null) return null
-    const value = read.value as Record<string, unknown>
+    if (read.kind !== "read" || !isRecord(read.value)) return null
+    const { value } = read
     return typeof value.repo === "string" && typeof value.commit === "string" && typeof value.lang === "string"
         ? { repo: value.repo, commit: value.commit, lang: value.lang }
         : null
+}
+
+const checkExistingReference = (
+    io: CliIo,
+    target: string,
+    folderName: string,
+    reference: LessonReference,
+    langId: string,
+): number | null => {
+    if (!existsSync(target)) return null
+    const had = readState(target)
+    const same = had?.repo === reference.repo && had.commit === reference.commit && had.lang === langId
+    const short = reference.commit.slice(0, 10)
+    io.out(
+        same
+            ? `${folderName} is already here at ${short}.`
+            : `${target} already exists and is not this reference; move it away and run ref again.`,
+    )
+    return same ? 0 : 1
 }
 
 /**
@@ -88,16 +107,8 @@ export const refLesson = async (
     const folderName = referenceFolderOf(reference, language.id)
     const target = join(parent, folderName)
     const short = reference.commit.slice(0, 10)
-    if (existsSync(target)) {
-        const had = readState(target)
-        const same = had !== null && had.repo === reference.repo && had.commit === reference.commit && had.lang === language.id
-        io.out(
-            same
-                ? `${folderName} is already here at ${short}.`
-                : `${target} already exists and is not this reference; move it away and run ref again.`,
-        )
-        return same ? 0 : 1
-    }
+    const existing = checkExistingReference(io, target, folderName, reference, language.id)
+    if (existing !== null) return existing
     const answer = await io.download(referenceTarballUrlOf(reference), undefined)
     if (answer.status !== 200) {
         io.err(answer.status === 0 ? "GitHub could not be reached." : `GitHub refused the download (HTTP ${answer.status}).`)

@@ -47,6 +47,34 @@ export interface LabSource {
     readonly commit: string
 }
 
+/** Seed command declared by a lab manifest. */
+export interface LabSeedCommand {
+    /** Shell command to seed the lab. */
+    readonly command: string
+    /** Timeout in milliseconds. */
+    readonly timeoutMs: number
+}
+
+/** Test configuration declared by a lab manifest. */
+export interface LabTestConfig {
+    /** Full test suite command. */
+    readonly command: string
+    /** Per-scenario command template containing `{id}`. */
+    readonly scenario: string
+    /** JUnit XML report path relative to the project folder. */
+    readonly report: string
+    /** Timeout in milliseconds. */
+    readonly timeoutMs: number
+    /** The install command the lab declares; absent means `npm ci` when the project holds a package-lock.json. */
+    readonly install?: string
+}
+
+/** Closeable handle returned by a lab file watcher. */
+export interface LabWatcherHandle {
+    /** Stops watching files. */
+    readonly close: () => void
+}
+
 /** The `lab` section of a verified manifest: only what the signature covers is ever read. */
 export interface LabSection {
     /** The course the lab belongs to. */
@@ -71,16 +99,9 @@ export interface LabSection {
     /** The compose services whose logs are uploaded. */
     readonly services: ReadonlyArray<string>
     /** The seed command, when the lab names one. */
-    readonly seed?: { readonly command: string; readonly timeoutMs: number }
+    readonly seed?: LabSeedCommand
     /** The test command, the per-scenario command template (it contains `{id}`), the JUnit report it writes and its timeout. */
-    readonly test: {
-        readonly command: string
-        readonly scenario: string
-        readonly report: string
-        readonly timeoutMs: number
-        /** The install command the lab declares; absent means `npm ci` when the project holds a package-lock.json. */
-        readonly install?: string
-    }
+    readonly test: LabTestConfig
     /** The files the learner edits: the only paths watched and uploaded. */
     readonly files: ReadonlyArray<string>
     /** Every failure the lab can inject. */
@@ -129,9 +150,5 @@ export interface LabHost {
     /** The Node version, as `process.version` prints it. */
     readonly nodeVersion: () => string
     /** Watches the files of a folder; every raw change calls `onChange` with the changed path. */
-    readonly watch: (
-        root: string,
-        paths: ReadonlyArray<string>,
-        onChange: (path: string) => void,
-    ) => { readonly close: () => void }
+    readonly watch: (root: string, paths: ReadonlyArray<string>, onChange: (path: string) => void) => LabWatcherHandle
 }

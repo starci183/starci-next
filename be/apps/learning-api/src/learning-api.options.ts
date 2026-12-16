@@ -33,5 +33,5 @@ export interface LearningApiOptions {
     /** Parsed incident settings: the lessons whose tier-2 incident is written. */
     readonly incident: LearningApiEnv["incident"]
     /** Optional GitHub OIDC audience override for harness CI bindings. */
-    readonly ciOidcAudience?: string
+    readonly harness: LearningApiEnv["harness"]
 }

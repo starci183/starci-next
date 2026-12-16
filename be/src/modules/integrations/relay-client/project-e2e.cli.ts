@@ -16,12 +16,20 @@ import { readProjectFile } from "./project-kit.adapter"
 /** The folder of the StarCi e2e flows in a learner's project. */
 export const E2E_FOLDER = "starci/e2e"
 
+/** Endpoint and optional sample body declared for one concept in `starci/project.yaml`. */
+export interface KitEndpointDeclaration {
+    /** Endpoint path or URL. */
+    readonly endpoint: string | null
+    /** Optional sample request body. */
+    readonly body: string | null
+}
+
 /** What `starci/project.yaml` declares for the e2e flows: the base address and each concept's endpoint and sample body. */
 export interface KitDeclarations {
     /** `start.baseUrl`, or null. */
     readonly baseUrl: string | null
-    /** concept id → `{ endpoint, body }`. */
-    readonly endpoints: Readonly<Record<string, { readonly endpoint: string | null; readonly body: string | null }>>
+    /** concept id -> `{ endpoint, body }`. */
+    readonly endpoints: Readonly<Record<string, KitEndpointDeclaration>>
 }
 
 /** One e2e flow run: the concept, the file and the verdict. */
@@ -36,14 +44,22 @@ export interface E2eRun {
 
 const textOrNull = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null)
 
+interface YamlDocRead {
+    readonly value: unknown
+    readonly cause?: unknown
+}
+
+const parseYamlDoc = (text: string): YamlDocRead => {
+    try {
+        return { value: parse(text) }
+    } catch (cause) {
+        return { value: null, cause }
+    }
+}
+
 /** Reads the e2e declarations of `starci/project.yaml`; an unreadable file declares nothing. */
 export const kitDeclarationsOf = (text: string): KitDeclarations => {
-    let document: unknown
-    try {
-        document = parse(text) as unknown
-    } catch {
-        return { baseUrl: null, endpoints: {} }
-    }
+    const document = parseYamlDoc(text).value
     if (!isRecord(document)) return { baseUrl: null, endpoints: {} }
     const start = document["start"]
     const endpoints = document["endpoints"]

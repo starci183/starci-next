@@ -10,11 +10,15 @@ const KIT: unique symbol = Symbol("passport.kit")
 const FAR_FUTURE = 32_503_680_000_000
 const LONG_AGO = 0
 
-const build = async () => {
+interface KitHolder {
+    readonly passportKit: typeof passportKit
+}
+
+const build = async (): Promise<typeof passportKit> => {
     const moduleRef = await Test.createTestingModule({
         providers: [{ provide: KIT, useValue: { passportKit } }],
     }).compile()
-    return moduleRef.get<{ passportKit: typeof passportKit }>(KIT).passportKit
+    return moduleRef.get<KitHolder>(KIT).passportKit
 }
 
 const optionsFor = (keys: PassportOptions["keys"]): PassportOptions => ({

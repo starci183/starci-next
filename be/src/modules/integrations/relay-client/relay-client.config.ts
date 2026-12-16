@@ -25,6 +25,10 @@ export interface ConfigEnv {
     readonly STARCI_NEXT_CLAUDE_BIN?: string | undefined
     /** `STARCI_NEXT_CODEX_BIN`: the codex program the harness trial runs; `codex` when absent. */
     readonly STARCI_NEXT_CODEX_BIN?: string | undefined
+    /** Windows `APPDATA` directory used by `install-service`. */
+    readonly APPDATA?: string | undefined
+    /** Lookup for a named environment variable from the app's `EnvSource`. */
+    readonly readEnv?: (name: string) => string | undefined
 }
 
 /** Reads the learner CLI settings of an environment source: all optional, so a bare machine runs with the defaults. */
@@ -35,4 +39,6 @@ export const parseRelayClientConfig = (env: EnvSource): ConfigEnv => ({
     STARCI_NEXT_DATA_DIR: env.optional("STARCI_NEXT_DATA_DIR"),
     STARCI_NEXT_CLAUDE_BIN: env.optional("STARCI_NEXT_CLAUDE_BIN"),
     STARCI_NEXT_CODEX_BIN: env.optional("STARCI_NEXT_CODEX_BIN"),
+    APPDATA: env.optional("APPDATA"),
+    readEnv: (name: string): string | undefined => env.optional(name),
 })

@@ -94,15 +94,17 @@ export const postCiReport = async (io: CliIo, findings: CiFindings): Promise<num
         io.err(`ci-report needs these environment variables (names only): ${missing.join(", ")}.`)
         return 1
     }
-    const apiUrl = (read(CI_ENV.apiUrl) ?? "").replace(/\/$/u, "")
-    const project = read(CI_ENV.project) ?? ""
-    const runId = `${read(CI_ENV.runId) ?? ""}-${read(CI_ENV.attempt) ?? "1"}`
     const commit = (read(CI_ENV.sha) ?? "").toLowerCase()
-    if (!apiUrl.startsWith("https://") && !/^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/u.test(apiUrl)) {
+    const runId = `${read(CI_ENV.runId) ?? ""}-${read(CI_ENV.attempt) ?? "1"}`
+    const project = read(CI_ENV.project) ?? ""
+    const apiUrl = (read(CI_ENV.apiUrl) ?? "").replace(/\/$/u, "")
+    const isAllowedUrl = apiUrl.startsWith("https://") || /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/u.test(apiUrl)
+    if (!isAllowedUrl) {
         io.err("STARCI_API_URL must be an https:// URL.")
         return 1
     }
-    if (!PROJECT_ID.test(project) || !RUN_ID.test(runId) || !COMMIT.test(commit)) {
+    const validIds = PROJECT_ID.test(project) && RUN_ID.test(runId) && COMMIT.test(commit)
+    if (!validIds) {
         io.err("The CI project id, run id or commit is not well formed; nothing was sent.")
         return 1
     }
@@ -127,9 +129,13 @@ export const postCiReport = async (io: CliIo, findings: CiFindings): Promise<num
         body,
     })
     const counted = findings.harness?.length ?? findings.results.length
+    const attestation =
+        oidc === undefined
+            ? "signed only (no OIDC token: add permissions id-token: write)"
+            : "signed and attested by GitHub OIDC"
     io.out(
         answer.status === 200
-            ? `StarCi CI: ${counted} result(s) sent for run ${runId}, ${oidc === undefined ? "signed only (no OIDC token: add permissions id-token: write)" : "signed and attested by GitHub OIDC"}.`
+            ? `StarCi CI: ${counted} result(s) sent for run ${runId}, ${attestation}.`
             : `StarCi CI: the delivery was refused (HTTP ${answer.status}).`,
     )
     return answer.status === 200 ? 0 : 1

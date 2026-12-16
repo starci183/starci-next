@@ -1,23 +1,8 @@
 import { join } from "node:path"
 import type { CliIo, PendingUpload } from "./relay-client.contracts"
-import type { LastRun, LessonRunOptions, LessonScenario, LessonSection } from "./lesson.contracts"
+import type { GuardEnvResult, LastRun, LessonAsk, LessonRunOptions, LessonScenario, LessonSection, PickedScenarios } from "./lesson.contracts"
 import { fixPromptOf } from "./lesson-prompt.policy"
-import {
-    bugsFolderOf,
-    bugsRootOf,
-    collides,
-    excludeFromGit,
-    hasFolder,
-    lessonRootOf,
-    place,
-    readLast,
-    readState,
-    readText,
-    removeFile,
-    wipe,
-    writeLast,
-    writeState,
-} from "./lesson-files.adapter"
+import { bugsFolderOf, bugsRootOf, collides, excludeFromGit, hasFolder, lessonRootOf, place, readLast, readState, readText, removeFile, wipe, writeLast, writeState } from "./lesson-files.adapter"
 import { isLessonId } from "./lesson.policy"
 import { manifestKeyOf } from "./manifest-key.policy"
 import { unpackSource } from "./source-pull.cli"
@@ -47,12 +32,19 @@ type LessonFetch =
       }
     | { readonly kind: "failed" }
 
+interface RunScenarioInput {
+    readonly io: CliIo
+    readonly root: string
+    readonly lesson: LessonSection
+    readonly scenario: LessonScenario
+    readonly env: Readonly<Record<string, string>>
+    readonly names: ReadonlyArray<string>
+    readonly base: Readonly<Record<string, string>>
+    readonly tier: string | undefined
+}
+
 /** Fetches and verifies the manifest of a lesson ask; prints why and answers `failed` when nothing may run. */
-const fetchLesson = async (
-    io: CliIo,
-    lessonId: string,
-    ask: { readonly scenario?: string; readonly challenge?: string; readonly bugs?: boolean },
-): Promise<LessonFetch> => {
+const fetchLesson = async (io: CliIo, lessonId: string, ask: LessonAsk): Promise<LessonFetch> => {
     const read = sessionOf(io)
     if (read.kind === "unpaired") {
         io.err(read.line)
@@ -75,18 +67,14 @@ const fetchLesson = async (
         return { kind: "failed" }
     }
     const { lesson } = fetched.manifest
-    if (lesson === undefined || lesson.lessonId !== lessonId) {
+    if (lesson?.lessonId !== lessonId) {
         io.err("StarCi sent no lesson for this ask; nothing was run.")
         return { kind: "failed" }
     }
     return { kind: "lesson", session, manifestId: fetched.manifest.manifestId, lesson }
 }
 
-/**
- * `starci-relay pull <lesson> [--lang typescript]`: downloads the tarball of the lesson's `source/` that StarCi signed, checks its
- * sha256 and its listing (no link, no path above the folder, nothing from `hidden/`), unpacks it into `./<lesson>` and makes it a
- * git repository with one initial commit, so the learner can push it to their own GitHub for CI proof.
- */
+/** `starci-relay pull <lesson> [--lang typescript]`: downloads the tarball of the lesson's `source/` that StarCi signed, checks its sha256 and its listing (no link, no path above the folder, nothing from `hidden/`), unpacks it into `./<lesson>` and makes it a git repository with one initial commit, so the learner can push it to their own GitHub for CI proof. */
 export const pullLesson = async (
     io: CliIo,
     lessonId: string,
@@ -135,10 +123,7 @@ export const pullLesson = async (
     return 0
 }
 
-/**
- * `starci-relay pull <lesson> --bugs`: downloads the Tìm sạn bug pack StarCi signed (the buggy copy of the source, `bugs/source/`),
- * checks its sha256 and listing like the source, unpacks it into `./<lesson>-bugs` and makes it a git repository with one commit.
- */
+/** `starci-relay pull <lesson> --bugs`: downloads the Tim san bug pack StarCi signed (the buggy copy of the source, `bugs/source/`), checks its sha256 and listing like the source, unpacks it into `./<lesson>-bugs` and makes it a git repository with one commit. */
 const pullBugs = async (io: CliIo, lessonId: string, cwd: string): Promise<number> => {
     const got = await fetchLesson(io, lessonId, { bugs: true })
     if (got.kind === "failed") return 1
@@ -208,12 +193,7 @@ export const composeLesson = async (io: CliIo, action: "up" | "down", cwd: strin
 }
 
 /** The guards of `--guard name=off`, checked against the scenario's list: the environment to run with, or the line that refuses. */
-const guardEnvOf = (
-    scenario: LessonScenario,
-    guards: ReadonlyArray<string>,
-):
-    | { readonly kind: "env"; readonly env: Readonly<Record<string, string>>; readonly names: ReadonlyArray<string> }
-    | { readonly kind: "refused"; readonly line: string } => {
+const guardEnvOf = (scenario: LessonScenario, guards: ReadonlyArray<string>): GuardEnvResult => {
     const pairs = guards.map((guard) => guard.split("="))
     const bad = pairs.find(([name, value]) => value !== "off" || !scenario.guards.some((item) => item.name === name))
     if (bad !== undefined)
@@ -236,17 +216,14 @@ interface ScenarioRun {
     readonly uploads: ReadonlyArray<PendingUpload>
 }
 
+const scenarioLogOf = (tier: string | undefined, output: string, result: ScenarioResult): string => {
+    if (tier === undefined) return output.slice(-LOG_TAIL_MAX)
+    return `${result.tests.length} test(s), ${result.passed ? "passed" : "failed"}`
+}
+
 /** Runs one scenario's command and reads its report; the report of an earlier run is removed first. */
-const runScenario = async (
-    io: CliIo,
-    root: string,
-    lesson: LessonSection,
-    scenario: LessonScenario,
-    env: Readonly<Record<string, string>>,
-    names: ReadonlyArray<string>,
-    base: Readonly<Record<string, string>>,
-    tier: string | undefined,
-): Promise<ScenarioRun> => {
+const runScenario = async (input: RunScenarioInput): Promise<ScenarioRun> => {
+    const { io, root, lesson, scenario, env, names, base, tier } = input
     removeFile(join(root, scenario.report))
     io.out(`Running ${scenario.id}: ${scenario.title}...`)
     const run = await io.runCommand(scenario.command, join(root, scenario.cwd), scenario.timeoutMs, env)
@@ -256,10 +233,7 @@ const runScenario = async (
     io.out(`  ${result.passed ? "passed" : "FAILED"} (exit ${run.exitCode}, ${run.durationMs} ms)`)
     ledgerLinesOf(result, lesson.invariants).forEach((line) => io.out(line))
     const ofCheck = { ...base, checkId: scenario.id }
-    const log =
-        tier === undefined
-            ? run.output.slice(-LOG_TAIL_MAX)
-            : `${result.tests.length} test(s), ${result.passed ? "passed" : "failed"}`
+    const log = scenarioLogOf(tier, run.output, result)
     const uploads: ReadonlyArray<PendingUpload> = [
         { mutation: "relayCheckStarted", input: { eventId: io.ids(), ...ofCheck } },
         { mutation: "relayLog", input: { eventId: io.ids(), ...ofCheck, text: log } },
@@ -299,10 +273,7 @@ const RECEIVED_MAX = 1000
 /** The check id a bug-pack test is relayed under. */
 const bugCheckIdOf = (testId: string): string => `bug:${testId}`
 
-/**
- * Runs one bug-pack test's command and reads its report, like a scenario; its result is relayed under `bug:<test id>` with slot
- * `bugs` and the message of its first failing case as the received line.
- */
+/** Runs one bug-pack test's command and reads its report, like a scenario; its result is relayed under `bug:<test id>` with slot `bugs` and the message of its first failing case as the received line. */
 const runBugTest = async (
     io: CliIo,
     root: string,
@@ -362,10 +333,7 @@ const runTests = async (
     return [run, ...(await runTests(io, root, lesson, rest, base))]
 }
 
-/**
- * `starci-relay run <lesson> --bugs`, from the bug-pack folder (or its parent): verifies the signed manifest, runs every test of the
- * pack it lists (the final one only once StarCi opened it) and uploads one practice result per test id.
- */
+/** `starci-relay run <lesson> --bugs`, from the bug-pack folder (or its parent): verifies the signed manifest, runs every test of the pack it lists (the final one only once StarCi opened it) and uploads one practice result per test id. */
 const runBugs = async (io: CliIo, lessonId: string, options: LessonRunOptions, cwd: string): Promise<number> => {
     const root = bugsRootOf(cwd, lessonId)
     if (!isLessonId(lessonId) || root === null) {
@@ -385,25 +353,40 @@ const runBugs = async (io: CliIo, lessonId: string, options: LessonRunOptions, c
     }
     io.out(`Lesson ${lessonId} bug pack: ${pack.tests.length} test(s), signed by StarCi.`)
     pack.tests.forEach((test) => io.out(`  ${test.id}: ${test.command}   (at most ${test.timeoutMs / 1000}s)`))
-    if (!options.yes && !(await io.confirm("Run these commands on this machine?"))) {
-        io.out("Nothing was run.")
-        return 0
-    }
-    const base = { taskId: `lesson:${lessonId}`, runId: io.ids() }
-    const ack: PendingUpload = {
-        mutation: "relayManifestAck",
-        input: { eventId: io.ids(), ...base, manifestId: got.manifestId },
-    }
-    const acked = await flush(io, got.session, [...readQueue(io.env), ack])
-    writeQueue(io.env, acked)
-    const runs = await runTests(io, root, got.lesson, pack.tests, base)
-    const left = await flush(io, got.session, [...acked, ...runs.flatMap((run) => run.uploads)])
+    const confirmed = await confirmAndAckManifest(io, got.session, lessonId, got.manifestId, options.yes)
+    if (confirmed === null) return 0
+    const runs = await runTests(io, root, got.lesson, pack.tests, confirmed.base)
+    const left = await flush(io, got.session, [...confirmed.acked, ...runs.flatMap((run) => run.uploads)])
     writeQueue(io.env, left)
     io.out(left.length === 0 ? "Results sent to StarCi (practice)." : `${left.length} upload(s) wait for the next run.`)
     return runs.every((run) => run.result.passed && run.exitCode === 0) ? 0 : 1
 }
 
-/** What the learner remembers of a run for `prompt`; a challenge keeps nothing. */
+interface ConfirmedManifest {
+    readonly base: Readonly<Record<string, string>>
+    readonly acked: ReadonlyArray<PendingUpload>
+}
+
+const confirmAndAckManifest = async (
+    io: CliIo,
+    session: RelaySession,
+    lessonId: string,
+    manifestId: string,
+    yes: boolean,
+): Promise<ConfirmedManifest | null> => {
+    if (!yes && !(await io.confirm("Run these commands on this machine?"))) {
+        io.out("Nothing was run.")
+        return null
+    }
+    const base = { taskId: `lesson:${lessonId}`, runId: io.ids() }
+    const ack: PendingUpload = {
+        mutation: "relayManifestAck",
+        input: { eventId: io.ids(), ...base, manifestId },
+    }
+    const acked = await flush(io, session, [...readQueue(io.env), ack])
+    writeQueue(io.env, acked)
+    return { base, acked }
+}
 const lastOf = (result: ScenarioResult, names: ReadonlyArray<string>): LastRun => ({
     scenarioId: result.scenarioId,
     passed: result.passed,
@@ -413,13 +396,7 @@ const lastOf = (result: ScenarioResult, names: ReadonlyArray<string>): LastRun =
 })
 
 /** The scenarios a run covers: the hidden ones of a tier, one named scenario, or (check) all; or the line that says why none. */
-const pickScenarios = (
-    lesson: LessonSection,
-    options: LessonRunOptions,
-    isCheck: boolean,
-):
-    | { readonly kind: "picked"; readonly scenarios: ReadonlyArray<LessonScenario> }
-    | { readonly kind: "refused"; readonly line: string } => {
+const pickScenarios = (lesson: LessonSection, options: LessonRunOptions, isCheck: boolean): PickedScenarios => {
     if (options.challenge !== undefined) {
         const hidden = lesson.challenge
         return hidden?.tier === options.challenge && hidden.scenarios.length > 0
@@ -455,7 +432,16 @@ const runAll = async (
     }
     const placed = tier === undefined ? [] : place(root, scenario.files)
     try {
-        const run = await runScenario(io, root, lesson, scenario, guarded.env, guarded.names, base, tier)
+        const run = await runScenario({
+            io,
+            root,
+            lesson,
+            scenario,
+            env: guarded.env,
+            names: guarded.names,
+            base,
+            tier,
+        })
         if (tier === undefined) writeLast(root, lastOf(run.result, guarded.names))
         return [run, ...(await runAll(io, root, lesson, rest, guards, base, tier))]
     } finally {
@@ -463,10 +449,32 @@ const runAll = async (
     }
 }
 
-/**
- * `starci-relay run|check <lesson> ...`: verifies the signed manifest, runs only its scenario commands, reads the `[concept]` and
- * `[scenario:id]` tags of each report, prints the ledger and uploads one practice result per scenario.
- */
+const printSelectedScenarios = (
+    io: CliIo,
+    lessonId: string,
+    scenarios: ReadonlyArray<LessonScenario>,
+    challenge: string | undefined,
+): void => {
+    io.out(`Lesson ${lessonId}: ${scenarios.length} scenario(s), signed by StarCi.`)
+    scenarios.forEach((scenario) => {
+        const command = challenge === undefined ? scenario.command : "(hidden challenge command)"
+        io.out(`  ${scenario.id}: ${command}   (at most ${scenario.timeoutMs / 1000}s)`)
+    })
+}
+
+const validateLessonRun = (io: CliIo, lessonId: string, options: LessonRunOptions, cwd: string): string | null => {
+    const root = lessonRootOf(cwd, lessonId)
+    if (!isLessonId(lessonId) || root === null) {
+        io.err(`Lesson ${lessonId} is not here. Run starci-relay pull ${lessonId} first.`)
+        return null
+    }
+    if (options.challenge !== undefined && options.scenario !== undefined) {
+        io.err("Use --scenario or --challenge, not both.")
+        return null
+    }
+    return root
+}
+
 export const runLesson = async (
     io: CliIo,
     lessonId: string,
@@ -481,15 +489,8 @@ export const runLesson = async (
         }
         return runBugs(io, lessonId, options, cwd)
     }
-    const root = lessonRootOf(cwd, lessonId)
-    if (!isLessonId(lessonId) || root === null) {
-        io.err(`Lesson ${lessonId} is not here. Run starci-relay pull ${lessonId} first.`)
-        return 1
-    }
-    if (options.challenge !== undefined && options.scenario !== undefined) {
-        io.err("Use --scenario or --challenge, not both.")
-        return 1
-    }
+    const root = validateLessonRun(io, lessonId, options, cwd)
+    if (root === null) return 1
     const got = await fetchLesson(io, lessonId, {
         ...(options.scenario === undefined ? {} : { scenario: options.scenario }),
         ...(options.challenge === undefined ? {} : { challenge: options.challenge }),
@@ -504,29 +505,15 @@ export const runLesson = async (
         io.err("A challenge runs with every guard on.")
         return 1
     }
-    io.out(`Lesson ${lessonId}: ${picked.scenarios.length} scenario(s), signed by StarCi.`)
-    picked.scenarios.forEach((scenario) =>
-        io.out(
-            `  ${scenario.id}: ${options.challenge === undefined ? scenario.command : "(hidden challenge command)"}   (at most ${scenario.timeoutMs / 1000}s)`,
-        ),
-    )
+    printSelectedScenarios(io, lessonId, picked.scenarios, options.challenge)
     if (picked.scenarios.some((scenario) => collides(root, scenario.files))) {
         io.err("A hidden file would overwrite one of your files; nothing was run.")
         return 1
     }
-    if (!options.yes && !(await io.confirm("Run these commands on this machine?"))) {
-        io.out("Nothing was run.")
-        return 0
-    }
-    const base = { taskId: `lesson:${lessonId}`, runId: io.ids() }
-    const ack: PendingUpload = {
-        mutation: "relayManifestAck",
-        input: { eventId: io.ids(), ...base, manifestId: got.manifestId },
-    }
-    const acked = await flush(io, got.session, [...readQueue(io.env), ack])
-    writeQueue(io.env, acked)
-    const runs = await runAll(io, root, got.lesson, picked.scenarios, options.guards, base, options.challenge)
-    const left = await flush(io, got.session, [...acked, ...runs.flatMap((run) => run.uploads)])
+    const confirmed = await confirmAndAckManifest(io, got.session, lessonId, got.manifestId, options.yes)
+    if (confirmed === null) return 0
+    const runs = await runAll(io, root, got.lesson, picked.scenarios, options.guards, confirmed.base, options.challenge)
+    const left = await flush(io, got.session, [...confirmed.acked, ...runs.flatMap((run) => run.uploads)])
     writeQueue(io.env, left)
     io.out(left.length === 0 ? "Results sent to StarCi (practice)." : `${left.length} upload(s) wait for the next run.`)
     const done = runs.length === picked.scenarios.length && runs.every((run) => run.result.passed && run.exitCode === 0)

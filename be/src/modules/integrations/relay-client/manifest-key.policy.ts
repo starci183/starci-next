@@ -38,12 +38,17 @@ const MANIFEST_KEYS: ReadonlyArray<ManifestKeyEntry> = [
     },
 ]
 
+interface HostParseResult {
+    readonly host: string | null
+    readonly cause?: unknown
+}
+
 /** The host of an origin, or null when it is not a URL. */
-const hostOf = (origin: string): string | null => {
+const hostOf = (origin: string): HostParseResult => {
     try {
-        return new URL(origin).hostname.toLowerCase()
-    } catch {
-        return null
+        return { host: new URL(origin).hostname.toLowerCase() }
+    } catch (cause) {
+        return { host: null, cause }
     }
 }
 
@@ -53,6 +58,6 @@ const hostOf = (origin: string): string | null => {
  */
 export const manifestKeyOf = (env: ConfigEnv, baseUrl: string): string => {
     if (env.STARCI_NEXT_MANIFEST_KEY) return env.STARCI_NEXT_MANIFEST_KEY
-    const host = hostOf(baseUrl)
+    const { host } = hostOf(baseUrl)
     return MANIFEST_KEYS.find((entry) => host !== null && entry.hosts.includes(host))?.pem ?? ""
 }

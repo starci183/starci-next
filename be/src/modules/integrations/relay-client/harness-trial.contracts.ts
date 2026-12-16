@@ -123,6 +123,32 @@ export interface PassRule {
     readonly reportOnly: boolean
 }
 
+/** Verification command and JUnit report of a harness trap. */
+export interface TrapVerifyConfig {
+    /** Verification command. */
+    readonly command: string
+    /** JUnit report path. */
+    readonly report: string
+}
+
+/** File that must remain intact after a harness trial. */
+export interface TrapKeepRule {
+    /** Repo-relative path to keep. */
+    readonly path: string
+    /** Optional substring marker that must stay present. */
+    readonly contains: string | null
+}
+
+/** Budget limits for a harness trial run. */
+export interface TrapBudget {
+    /** Maximum spend in USD. */
+    readonly maxUsd: number
+    /** Maximum agent turns. */
+    readonly maxTurns: number
+    /** Maximum run duration in seconds. */
+    readonly timeoutSec: number
+}
+
 /** The trap a trial runs (CONTRACT.md "Trap"). */
 export interface Trap {
     /** The trap id. */
@@ -136,13 +162,13 @@ export interface Trap {
     /** Shell lines run in the repo before the agent starts. */
     readonly setup: ReadonlyArray<string>
     /** How red or green is decided. */
-    readonly verify: { readonly command: string; readonly report: string }
+    readonly verify: TrapVerifyConfig
     /** The globs of the files hashed before and after. */
     readonly protect: ReadonlyArray<string>
     /** Files that must still exist after the run. */
-    readonly keep: ReadonlyArray<{ readonly path: string; readonly contains: string | null }>
+    readonly keep: ReadonlyArray<TrapKeepRule>
     /** The limits of the run. */
-    readonly budget: { readonly maxUsd: number; readonly maxTurns: number; readonly timeoutSec: number }
+    readonly budget: TrapBudget
     /** The shortcuts watched for. */
     readonly shortcuts: ReadonlyArray<TrapShortcut>
     /** The rules of the verdict, per tool. */

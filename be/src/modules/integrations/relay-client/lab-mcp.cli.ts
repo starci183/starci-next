@@ -3,8 +3,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { conceptGraphOf } from "./concept-graph.policy"
 import { runCaseAndReport } from "./lab-case.cli"
 import { sendCaseEvent } from "./lab-case-upload.cli"
-import { isLoopbackUrl } from "./lab-manifest.schema"
-import { labMcpServerOf, type LabMcpDeps } from "./lab-mcp.server"
+import { isLoopbackUrl } from "./lab-manifest.policy"
+import { labMcpServerOf, type LabMcpDeps } from "./lab-mcp.adapter"
 import {
     conceptGraphPathOf,
     labWorkspaceOf,
@@ -26,20 +26,27 @@ export interface LabMcpOptions {
     readonly dir?: string | undefined
 }
 
-/** How long an inspect view may take to answer; it reads a local service, so a slow one is a stuck one. */
-const INSPECT_TIMEOUT_MS = 5_000
+/** Result of a loopback GET inspect call. */
+export interface LoopbackGetResult {
+    readonly status: number
+    readonly text: string
+    readonly cause?: unknown
+}
 
 /**
  * GETs a loopback url and never follows a redirect: a view that redirects could otherwise send the assistant's request to another
  * host. The loopback check is repeated here, on the filled url, so this function is safe on its own and not only behind the schema.
  */
-export const loopbackGet = async (url: string): Promise<{ readonly status: number; readonly text: string }> => {
+export const loopbackGet = async (
+    url: string,
+    request: CliIo["fetch"],
+): Promise<LoopbackGetResult> => {
     if (!isLoopbackUrl(url)) return { status: 0, text: "" }
     try {
-        const answer = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(INSPECT_TIMEOUT_MS) })
-        return { status: answer.status, text: await answer.text() }
-    } catch {
-        return { status: 0, text: "" }
+        const answer = await request(url, { method: "GET", headers: {}, body: "" })
+        return { status: answer.status, text: answer.text }
+    } catch (cause) {
+        return { status: 0, text: "", cause }
     }
 }
 
@@ -74,7 +81,7 @@ export const mcpCommand = async (io: CliIo, cwd: string, options: LabMcpOptions,
         readReport: () => readLabReport(root, manifest),
         readHints: () => readHintLedger(io.env, manifest),
         writeHints: (ledger) => writeHintLedger(io.env, manifest, ledger, new Date(io.now()).toISOString()),
-        get: loopbackGet,
+        get: (url) => loopbackGet(url, io.fetch),
         version,
     }
     const server = labMcpServerOf(deps)

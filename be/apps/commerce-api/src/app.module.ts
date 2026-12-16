@@ -3,9 +3,11 @@ import { APP_FILTER, APP_GUARD } from "@nestjs/core"
 import { AuthGuard, CredentialGuard } from "@modules/domain/identity"
 import { ErrorsFilter } from "@modules/platform/errors"
 import { OriginGuard, RateLimitGuard } from "@modules/platform/http-security"
+import { createJwksVerifier } from "@modules/integrations/keycloak"
+import { PassportErrorCode } from "@modules/integrations/passport"
 import { apiModules } from "./compose/api"
 import { commerceModules } from "./compose/commerce"
-import { createJwksVerifier, integrationsModules } from "./compose/integrations"
+import { integrationsModules } from "./compose/integrations"
 import { platformModules } from "./compose/platform"
 import { systemModules } from "./compose/system"
 import { webhooksModules } from "./compose/webhooks"
@@ -16,7 +18,7 @@ import type { CommerceApiOptions } from "./commerce-api.options"
 export class AppModule {
     /** Builds the module from options parsed once at boot; nothing here reads the environment. */
     static register(options: CommerceApiOptions): DynamicModule {
-        const verifyAccessToken = createJwksVerifier(options.jwks)
+        const verifyAccessToken = createJwksVerifier(options.jwks, PassportErrorCode.AccessTokenInvalid)
         return {
             module: AppModule,
             imports: [

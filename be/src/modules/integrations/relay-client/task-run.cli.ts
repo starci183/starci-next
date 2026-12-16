@@ -46,11 +46,18 @@ export const flush = async (
     return queue
 }
 
+/** Input variables sent to `relayManifest`. */
+export interface ManifestRequestInput {
+    /** Target task identifier. */
+    readonly taskId: string
+    readonly [key: string]: string | boolean | undefined
+}
+
 /** Fetches a task's manifest and verifies StarCi's signature over it. */
 export const fetchManifest = async (
     io: CliIo,
     session: RelaySession,
-    input: Readonly<Record<string, string | boolean>> & { readonly taskId: string },
+    input: ManifestRequestInput,
     publicKey: string,
 ): Promise<ManifestFetch> => {
     const { taskId } = input

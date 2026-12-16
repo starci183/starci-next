@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import { DEV_MANIFEST_KEY, manifestKeyOf } from "./manifest-key.policy"
 
 describe("manifest key", () => {
@@ -26,4 +27,11 @@ describe("manifest key", () => {
         expect(manifestKeyOf({}, "https://starci-next-app-dev.starci.org")).toBe(DEV_MANIFEST_KEY)
         expect(manifestKeyOf({}, "http://localhost:3280")).toBe(DEV_MANIFEST_KEY)
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import { manifestFrameOf, runRequestOf } from "./listen.policy"
 
 const NOW = Date.parse("2026-11-17T10:00:00.000Z")
@@ -74,4 +75,11 @@ describe("runRequestOf", () => {
     ])("ignores %s", (_name, payload) => {
         expect(runRequestOf(payload, "d-1", NOW).kind).toBe("ignored")
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

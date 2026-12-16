@@ -1,5 +1,5 @@
 import type { EnvSource } from "@modules/platform/config"
-import { parseDatabaseConfig } from "@modules/platform/database"
+import { parseDatabaseConfig, type DatabaseConnectionOptions } from "@modules/platform/database"
 import { parseCareerConfig } from "@modules/domain/career"
 import { parseEntitlementConfig } from "@modules/domain/entitlement"
 import { parseMcpConfig } from "@modules/domain/mcp"
@@ -23,6 +23,8 @@ export interface CliDatabasesEnv {
 export interface CliEnv {
     /** The selected database connections (`identity`, `commerce`, `core`, `career`). */
     readonly databases: CliDatabasesEnv
+    /** The active database connections in registration order. */
+    readonly databaseConnections: ReadonlyArray<DatabaseConnectionOptions>
     /** The SePay channel, or null when the environment declares none. */
     readonly sepay: ReturnType<typeof parseSepayConfig>
     /** The payOS channel, or null when the environment declares none. */
@@ -38,17 +40,26 @@ export interface CliEnv {
 }
 
 /** Reads the cli environment before composition; database connections activate when their `*_DB_URL` is declared, and secrets use `_FILE` first. */
-export const readCliEnv = (env: EnvSource): CliEnv => ({
-    databases: {
+export const readCliEnv = (env: EnvSource): CliEnv => {
+    const databases: CliDatabasesEnv = {
         identity: env.has("IDENTITY_DB_URL") ? parseDatabaseConfig(env, "identity") : undefined,
         commerce: env.has("COMMERCE_DB_URL") ? parseDatabaseConfig(env, "commerce") : undefined,
         core: env.has("CORE_DB_URL") ? parseDatabaseConfig(env, "core") : undefined,
         career: env.has("CAREER_DB_URL") ? parseDatabaseConfig(env, "career") : undefined,
-    },
-    sepay: parseSepayConfig(env),
-    payos: parsePayosConfig(env),
-    aiGateway: parseAiGatewayConfig(env),
-    career: parseCareerConfig(env),
-    entitlement: parseEntitlementConfig(env),
-    mcp: parseMcpConfig(env),
-})
+    }
+    const databaseConnections: Array<DatabaseConnectionOptions> = []
+    if (databases.identity !== undefined) databaseConnections.push(databases.identity)
+    if (databases.commerce !== undefined) databaseConnections.push(databases.commerce)
+    if (databases.core !== undefined) databaseConnections.push(databases.core)
+    if (databases.career !== undefined) databaseConnections.push(databases.career)
+    return {
+        databases,
+        databaseConnections,
+        sepay: parseSepayConfig(env),
+        payos: parsePayosConfig(env),
+        aiGateway: parseAiGatewayConfig(env),
+        career: parseCareerConfig(env),
+        entitlement: parseEntitlementConfig(env),
+        mcp: parseMcpConfig(env),
+    }
+}

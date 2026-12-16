@@ -24,7 +24,11 @@ const guardOf = (value: unknown): LessonGuard | null => {
     return ok && typeof off === "string" && ID.test(off) ? { name, env, off } : null
 }
 
-const fileOf = (value: unknown): (HiddenFile & { readonly bytes: number }) | null => {
+interface SizedHiddenFile extends HiddenFile {
+    readonly bytes: number
+}
+
+const fileOf = (value: unknown): SizedHiddenFile | null => {
     if (!isRecord(value) || !isSafePath(value.path) || typeof value.contentBase64 !== "string") return null
     if (!/^[A-Za-z0-9+/]*={0,2}$/u.test(value.contentBase64)) return null
     return {
@@ -35,8 +39,10 @@ const fileOf = (value: unknown): (HiddenFile & { readonly bytes: number }) | nul
 }
 
 /** An optional array field: [] when absent, null when present but not an array. */
-const listOf = (value: unknown): ReadonlyArray<unknown> | null =>
-    value === undefined ? [] : Array.isArray(value) ? (value as ReadonlyArray<unknown>) : null
+const listOf = (value: unknown): ReadonlyArray<unknown> | null => {
+    if (value === undefined) return []
+    return Array.isArray(value) ? Array.from(value) : null
+}
 
 /** One scenario, or null when any part is malformed. */
 const scenarioOf = (value: unknown): LessonScenario | null => {
@@ -71,8 +77,8 @@ const scenarioOf = (value: unknown): LessonScenario | null => {
 
 const scenariosOf = (value: unknown): ReadonlyArray<LessonScenario> | null => {
     if (!Array.isArray(value)) return null
-    const read = (value as ReadonlyArray<unknown>).map((item) => scenarioOf(item))
-    return read.includes(null) ? null : read.filter((item) => item !== null)
+    const read = Array.from(value).map((item) => scenarioOf(item))
+    return read.includes(null) ? null : read.filter((item): item is LessonScenario => item !== null)
 }
 
 const invariantsOf = (value: unknown): Readonly<Record<string, string>> | null => {

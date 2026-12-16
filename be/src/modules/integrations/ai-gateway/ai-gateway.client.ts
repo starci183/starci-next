@@ -7,6 +7,11 @@ import { AiGatewayLogEvent } from "./ai-gateway.log-events"
 import type { AiGatewayModuleOptions, AiGatewayProfile } from "./ai-gateway.options"
 import type { AiGateway, AiGatewayReply, AiGatewayRequest } from "./ai-gateway.port"
 
+interface CompletionText {
+    readonly text: string
+    readonly model: string
+}
+
 const DEFAULT_PROFILE: AiGatewayProfile = "coach"
 
 @Injectable()
@@ -32,7 +37,7 @@ export class AiGatewayClient implements AiGateway {
     private async textOf(
         request: AiGatewayRequest,
         profile: AiGatewayProfile,
-    ): Promise<{ readonly text: string; readonly model: string }> {
+    ): Promise<CompletionText> {
         try {
             const reply = await this.router.chat(
                 {
@@ -51,7 +56,6 @@ export class AiGatewayClient implements AiGateway {
             const content = reply.choices[0]?.message.content
             return { text: typeof content === "string" ? content : "", model: reply.routing.model }
         } catch (cause) {
-            this.logger.error(AiGatewayLogEvent.CompletionFailed, cause, { requestId: request.requestId })
             throw new AiGatewayError({ code: AiGatewayErrorCode.Unavailable, cause })
         }
     }

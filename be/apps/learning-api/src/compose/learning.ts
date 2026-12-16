@@ -31,10 +31,7 @@ export const learningModules = (options: LearningApiOptions): Array<DynamicModul
     McpModule.register({ isGlobal: true, ...options.mcp }),
     StreakModule.register({ isGlobal: true }),
     PathModule.register({ isGlobal: true }),
-    HarnessModule.register({
-        isGlobal: true,
-        ...(options.ciOidcAudience === undefined ? {} : { ciOidcAudience: options.ciOidcAudience }),
-    }),
+    HarnessModule.register({ isGlobal: true, ...options.harness }),
     HubModule.register({ isGlobal: true }),
     ProgressModule.register({ isGlobal: true }),
     NotificationModule.register({ isGlobal: true }),

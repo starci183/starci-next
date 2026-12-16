@@ -1,9 +1,20 @@
 import { parse } from "yaml"
-import type { z } from "zod"
 import { LAB_MANIFEST, LAB_MANIFEST_SCHEMA_ID } from "./lab-manifest.schema"
 
+const LOOPBACK_URL_PATTERN = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?(?:\/[^\s]*)?$/u
+
+/** True for an `http` url whose host is a loopback address. */
+export const isLoopbackUrl = (url: string): boolean =>
+    LOOPBACK_URL_PATTERN.test(url.replaceAll(/\{[A-Za-z][A-Za-z0-9]*\}/gu, "x"))
+
 /** A parsed and cross-checked lab@2 manifest. */
-export type LabManifest = z.infer<typeof LAB_MANIFEST>
+export type LabManifest = (typeof LAB_MANIFEST)["_output"]
+
+/** The two git rungs spanned by a case reference diff. */
+export interface RungSpan {
+    readonly from: string
+    readonly to: string
+}
 
 /** A happy case of a manifest. */
 export type LabHappyCase = LabManifest["happy"][number]
@@ -124,13 +135,10 @@ export const casesCommandOf = (manifest: LabManifest, cases: ReadonlyArray<LabCa
 
 /**
  * The two rungs a case's reference diff spans: the rung before the case's fix and the case's own ref. A happy case the starter breaks
- * spans `base` → its ref (`c0-start` → `c0-naive`); the first unhappy case starts from the normal cases' fix (or `base` when the
+ * spans `base` -> its ref (`c0-start` -> `c0-naive`); the first unhappy case starts from the normal cases' fix (or `base` when the
  * starter breaks none), each later one from the previous case's ref. Undefined for a happy case the starter does not break.
  */
-export const rungsOf = (
-    manifest: LabManifest,
-    id: string,
-): { readonly from: string; readonly to: string } | undefined => {
+export const rungsOf = (manifest: LabManifest, id: string): RungSpan | undefined => {
     const happy = manifest.happy.find((item) => item.id === id)
     if (happy !== undefined) return happy.ref === undefined ? undefined : { from: manifest.ladder.base, to: happy.ref }
     const index = manifest.unhappy.findIndex((item) => item.id === id)

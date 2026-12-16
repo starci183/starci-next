@@ -50,12 +50,14 @@ export const platformModules = (options: CareerWorkerOptions): Array<DynamicModu
         entities: CAREER_ENTITIES,
     }),
     QueueModule.register({
+        isGlobal: true,
         outboxOnly: false,
         ...options.queue,
         connections: [CAREER_ENTITY_MANAGER],
         schedulers: [],
     }),
     JobsModule.register({
+        isGlobal: true,
         requestsOnly: false,
         ...options.jobs,
         connection: CAREER_ENTITY_MANAGER,

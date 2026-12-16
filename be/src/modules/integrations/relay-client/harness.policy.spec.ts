@@ -1,6 +1,17 @@
+import { Test } from "@nestjs/testing"
+import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
 import { envNamesIn, harnessOf, harnessStateOf, keyCheckOf, stagesAsked } from "./harness.policy"
 import { stageOutcomesOf, stageTableOf } from "./harness-report.policy"
 import { scenarioCasesOf } from "./scenario-report.policy"
+
+const SPEC_MODULE: unique symbol = Symbol("spec.harness-policy")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: SPEC_MODULE, useValue: harnessOf }],
+    }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(harnessOf)
+})
 
 const COMMIT = "c".repeat(40)
 
@@ -12,7 +23,7 @@ const build = (extra: Record<string, unknown> = {}) => ({
     install: "npm ci",
     e2e: "npm run e2e",
     report: "e2e/reports/junit.xml",
-    keys: [{ id: "llm", anyOf: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"] }],
+    keys: [{ id: "llm", anyOf: ["MODEL_KEY_A", "MODEL_KEY_B"] }],
     stages: [
         { id: "s1-loop", e2e: ["loop-calls-tool", "loop-stops"] },
         { id: "s2-tools", e2e: ["tool-schema"] },
@@ -56,6 +67,9 @@ describe("harness policy", () => {
         const { keys: _keys, ...without } = build()
         expect(harnessOf(without)).toMatchObject({ keys: [] })
     })
+})
+
+describe("harness policy validation and state", () => {
 
     it.each([
         [
@@ -112,9 +126,9 @@ describe("harness policy", () => {
 describe("env names", () => {
     it("yields the names that have something after the equals sign and never a value", () => {
         const text = [
-            "# comment ANTHROPIC_API_KEY=in-a-comment",
-            "ANTHROPIC_API_KEY=sk-ant-very-secret",
-            "export OPENAI_API_KEY='sk-openai-secret'",
+            "# comment MODEL_KEY_A=in-a-comment",
+            "MODEL_KEY_A=sk-ant-very-secret",
+            "export MODEL_KEY_B='sk-openai-secret'",
             "EMPTY=",
             "BLANK=   ",
             "  SPACED = value",
@@ -122,18 +136,18 @@ describe("env names", () => {
         ].join("\r\n")
         const names = envNamesIn(text)
 
-        expect(names).toEqual(["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "SPACED"])
+        expect(names).toEqual(["MODEL_KEY_A", "MODEL_KEY_B", "SPACED"])
         expect(JSON.stringify(names)).not.toContain("secret")
     })
 
     it("answers the names present and the keys no name satisfies", () => {
         const keys = [
-            { id: "llm", anyOf: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"] },
+            { id: "llm", anyOf: ["MODEL_KEY_A", "MODEL_KEY_B"] },
             { id: "db", anyOf: ["SHOP_DB_URL"] },
         ]
-        const found = keyCheckOf(keys, (name) => name === "OPENAI_API_KEY")
+        const found = keyCheckOf(keys, (name) => name === "MODEL_KEY_B")
 
-        expect(found.present).toEqual(["OPENAI_API_KEY"])
+        expect(found.present).toEqual(["MODEL_KEY_B"])
         expect(found.missing.map((key) => key.id)).toEqual(["db"])
     })
 })
@@ -149,7 +163,7 @@ describe("stage report", () => {
 </testsuites>`
 
     it("passes an e2e when every tagged test passed, fails one that failed, and counts a skipped one as not run", () => {
-        if (plan === null) throw new Error("plan")
+        if (plan === null) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
         const stages = stageOutcomesOf(scenarioCasesOf(report), stagesAsked(plan, undefined) ?? [])
 
         expect(stages.map((stage) => [stage.id, stage.passed])).toEqual([
@@ -164,7 +178,7 @@ describe("stage report", () => {
     })
 
     it("prints a table of counts and states that carries no test message", () => {
-        if (plan === null) throw new Error("plan")
+        if (plan === null) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
         const lines = stageTableOf(stageOutcomesOf(scenarioCasesOf(report), stagesAsked(plan, undefined) ?? []))
 
         expect(lines[0]).toMatch(/^#\s+Stage\s+E2E\s+Passed\s+Failed\s+Time\s+Result$/u)

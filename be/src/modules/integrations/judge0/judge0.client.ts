@@ -107,7 +107,6 @@ export class Judge0Client implements Judge0Gateway {
                 timeoutMs: endpoint.timeoutMs,
             })
             .catch((cause: unknown) => {
-                this.logger.error(Judge0LogEvent.CallFailed, cause, { code: Judge0ErrorCode.Unavailable })
                 throw new Judge0Error({ code: Judge0ErrorCode.Unavailable, cause })
             })
         if (!isSuccess(answered.status)) {
