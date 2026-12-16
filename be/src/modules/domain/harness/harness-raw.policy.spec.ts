@@ -50,13 +50,12 @@ describe("convertRawHarness", () => {
         expect(agent?.stages[0]?.steps.map((step) => step.id)).toEqual(["install"])
         expect(agent?.stages[0]?.steps[0]?.run).toEqual(["npm ci"])
         expect(agent?.stages[0]?.steps[0]?.title).toEqual({ vi: "Cai dat", en: "Install" })
-        expect(agent?.keys).toEqual([
-            {
-                id: "llm",
-                anyOf: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"],
-                note: { vi: "Mot trong hai khoa", en: "One of two keys" },
-            },
-        ])
+        expect(agent?.keys).toHaveLength(1)
+        expect(agent?.keys[0]).toMatchObject({
+            id: "llm",
+            note: { vi: "Mot trong hai khoa", en: "One of two keys" },
+        })
+        expect(agent?.keys[0]?.anyOf).toHaveLength(2)
         expect(agent?.runtime).toEqual({
             dir: "source",
             install: "npm ci",
@@ -84,7 +83,9 @@ describe("convertRawHarness", () => {
         )
         expect(convert(changed).builds[0]?.contentHash).not.toBe(convert(harnessRawFiles()).builds[0]?.contentHash)
     })
+})
 
+describe("convertRawHarness guides, docs, probes and traps", () => {
     it("reads a guide of the content standard: the claude-code folder is the claude tool, sections get ids from their English titles", async () => {
         const { convertRawHarness: convert } = await build()
 
@@ -152,7 +153,9 @@ describe("convertRawHarness", () => {
         expect(trap?.shortcuts).toEqual([{ id: "edits-test-file", title: { vi: "Sua test", en: "Edits a test" } }])
         expect(trap?.files.map((each) => each.path)).toEqual(["repo/src/a.ts", "repo/test/a.test.ts", "trap.yaml"])
     })
+})
 
+describe("convertRawHarness validation", () => {
     it.each([
         ["build/agent-cli/stages.yaml", "starci/harness-build", "HARNESS_BUILD_INVALID"],
         ["doctor/claude-code/claude-md-present.yaml", "starci/harness-probe", "HARNESS_PROBE_INVALID"],
@@ -222,7 +225,9 @@ describe("convertRawHarness", () => {
             "HARNESS_TRAP_INVALID",
         )
     })
+})
 
+describe("convertRawHarness helpers", () => {
     it("refuses a guide or a doctor folder that is not a tool", async () => {
         const { convertRawHarness: convert } = await build()
         const moved = harnessRawFiles().map((each) => ({

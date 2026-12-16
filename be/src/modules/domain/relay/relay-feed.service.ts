@@ -1,22 +1,24 @@
 import { Injectable, Optional } from "@nestjs/common"
 import type { KeyObject } from "node:crypto"
 import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf, LIST_ROWS_MAX, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectRealtimeHub, type RealtimeHub } from "@modules/platform/realtime"
+import { milestoneIn, ProjectCheckSetService } from "@modules/domain/project"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
+import { InjectRelayEntitlement, type RelayEssentialPart, type RelayEntitlementPort } from "./relay-entitlement.port"
+import { InjectRelayHarnessReader, type RelayHarnessReaderPort } from "./relay-harness.port"
+import {
+    InjectRelayLessonContent,
+    InjectRelayLessonSources,
+    relayLessonBugCheckId,
+    type RelayLessonContentPort,
+    type RelayLessonSourcePack,
+    type RelayLessonSourcesPort,
+} from "./relay-lesson.port"
 import { InjectRelayOptions } from "./relay.decorators"
 import type { RelayOptions } from "./relay.options"
 import type { DevicePrincipal } from "./relay.contracts"
-import { HarnessError, HarnessErrorCode, HarnessReadService } from "@modules/domain/harness"
-import { milestoneIn, ProjectCheckSetService } from "@modules/domain/project"
-import {
-    LessonContentService,
-    LessonSourceService,
-    lessonBugCheckId,
-    type LessonSourcePack,
-} from "@modules/domain/lesson"
 import { RelayLessonService, isBugRun, type LessonScenarioRunView } from "./relay-lesson.service"
 import { isHarnessTask } from "./relay-harness.policy"
 import {
@@ -56,10 +58,18 @@ import {
     signingKeyOf,
     uploadValid,
 } from "./relay-feed.policy"
-import { INSERT_EVENT, SELECT_LEARNER_RUN_EVENTS } from "./persistence/relay-events.sql"
+import { RelayEventEntity } from "./persistence/entities/relay-event.entity"
 
-/** One SQL constant of the relay persistence. */
-type SqlText = ReturnType<typeof sql>
+const belowIdsOf = (
+    request: ManifestRequest | undefined,
+    stored: NonNullable<Awaited<ReturnType<RelayLessonContentPort["runnable"]>>>,
+): ReadonlyArray<string> => {
+    const challenge = request?.challenge
+    if (challenge === undefined) return []
+    const below = tierBelow(challenge)
+    if (below === null) return (stored.essential.bugs?.tests ?? []).map((test) => relayLessonBugCheckId(test.id))
+    return (stored.essential.challenges.find((each) => each.level === below)?.hidden ?? []).map((each) => each.id)
+}
 
 @Injectable()
 /**
@@ -73,13 +83,13 @@ export class RelayFeedService {
         @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectRealtimeHub() private readonly hub: RealtimeHub,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectRelayEntitlement() private readonly entitlement: RelayEntitlementPort,
         private readonly checks: ProjectCheckSetService,
         @InjectRelayOptions() options: RelayOptions,
         @Optional() private readonly lessons?: RelayLessonService,
-        @Optional() private readonly content?: LessonContentService,
-        @Optional() private readonly sources?: LessonSourceService,
-        @Optional() private readonly harness?: HarnessReadService,
+        @Optional() @InjectRelayLessonContent() private readonly content?: RelayLessonContentPort,
+        @Optional() @InjectRelayLessonSources() private readonly sources?: RelayLessonSourcesPort,
+        @Optional() @InjectRelayHarnessReader() private readonly harness?: RelayHarnessReaderPort,
     ) {
         this.key = signingKeyOf(options.manifestSigningKey?.reveal() ?? null)
     }
@@ -158,19 +168,19 @@ export class RelayFeedService {
 
     /**
      * The signed harness section of a `harness:build:<id>` task, or null for any other task. /harness is free for everyone, so no
-     * entitlement is asked; an unknown build or a tarball the CLI could not take is HARNESS_NOT_FOUND.
+     * entitlement is asked; an unknown build or a tarball the CLI could not take is RELAY_HARNESS_NOT_FOUND.
      */
     private async harnessSection(taskId: string): Promise<ManifestHarness | null> {
         const target = harnessTargetOfTask(taskId)
         if (target === null) return null
-        if (this.harness === undefined) throw new HarnessError({ code: HarnessErrorCode.NotFound })
+        if (this.harness === undefined) throw new RelayError({ code: RelayErrorCode.HarnessNotFound })
         const section = await this.harnessSectionOf(this.harness, target)
-        if (section === null) throw new HarnessError({ code: HarnessErrorCode.NotFound })
+        if (section === null) throw new RelayError({ code: RelayErrorCode.HarnessNotFound })
         return section
     }
 
     private async harnessSectionOf(
-        harness: HarnessReadService,
+        harness: RelayHarnessReaderPort,
         target: NonNullable<ReturnType<typeof harnessTargetOfTask>>,
     ): Promise<ManifestHarness | null> {
         if (target.kind === "build") {
@@ -213,7 +223,7 @@ export class RelayFeedService {
         }
         if (this.content === undefined || this.lessons === undefined)
             throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
-        // A challenge run is Challenges; any other lesson run (the scenarios, the bug pack and the lesson section) is Tìm sạn.
+        // A challenge run is Challenges; any other lesson run (the scenarios, the bug pack and the lesson section) is Scenarios.
         await this.content.requireAccess({
             learnerId: device.learnerId,
             phase: "apply",
@@ -222,24 +232,15 @@ export class RelayFeedService {
         })
         const stored = await this.content.runnable(lessonId)
         if (stored === null) throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
-        const below = request?.challenge === undefined ? null : tierBelow(request.challenge)
         const bugTests = stored.essential.bugs?.tests ?? []
-        // The first rung opens once the whole bug pack is green; a later one once the hidden scenarios of the tier below are.
-        const belowIds =
-            below === null
-                ? request?.challenge === undefined
-                    ? []
-                    : bugTests.map((test) => lessonBugCheckId(test.id))
-                : (stored.essential.challenges.find((each) => each.level === below)?.hidden ?? []).map(
-                      (each) => each.id,
-                  )
+        const belowIds = belowIdsOf(request, stored)
         const [isBelowGreen, isFinalOpen] = await Promise.all([
             this.lessons.allGreen(device.learnerId, lessonId, belowIds),
             request?.bugs === true
                 ? this.lessons.allGreen(
                       device.learnerId,
                       lessonId,
-                      bugTests.filter((test) => !test.isFinal).map((test) => lessonBugCheckId(test.id)),
+                      bugTests.filter((test) => !test.isFinal).map((test) => relayLessonBugCheckId(test.id)),
                   )
                 : Promise.resolve(false),
         ])
@@ -269,44 +270,37 @@ export class RelayFeedService {
      * same bytes the manifest signed the sha256 of (cached by lesson and content commit). It holds the contents of `source/`
      * only, never `hidden/`; no learner-supplied path or commit is read.
      */
-    async sourceDownload(device: DevicePrincipal, lessonId: string): Promise<LessonSourcePack> {
-        if (!/^[a-z0-9-]{1,100}$/u.test(lessonId)) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
-        if (this.content === undefined || this.sources === undefined)
-            throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
-        await this.content.requireAccess({
-            learnerId: device.learnerId,
-            phase: "apply",
-            isPremium: undefined,
-            part: "2-source",
-        })
-        const pack = await this.sources.archive(lessonId)
-        if (pack === null) throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
-        return pack
+    sourceDownload(device: DevicePrincipal, lessonId: string): Promise<RelayLessonSourcePack> {
+        return this.downloadArchive(device, lessonId, "2-source", (sources) => sources.archive(lessonId))
     }
 
     /**
-     * The tarball of the Tìm sạn bug pack (`bugs/source/`) of the live version of a lesson, for a paired device whose learner may
-     * read Tìm sạn (Premium): the bytes the manifest signed the sha256 of. Never `source/` or `hidden/`.
+     * The tarball of the bug pack (`bugs/source/`) of the live version of a lesson, for a paired device whose learner may
+     * read scenarios (Premium): the bytes the manifest signed the sha256 of. Never `source/` or `hidden/`.
      */
-    async bugsDownload(device: DevicePrincipal, lessonId: string): Promise<LessonSourcePack> {
+    bugsDownload(device: DevicePrincipal, lessonId: string): Promise<RelayLessonSourcePack> {
+        return this.downloadArchive(device, lessonId, "3-scenarios", (sources) => sources.bugsArchive(lessonId))
+    }
+
+    private async downloadArchive(
+        device: DevicePrincipal,
+        lessonId: string,
+        part: RelayEssentialPart,
+        fetchPack: (sources: RelayLessonSourcesPort) => Promise<RelayLessonSourcePack | null>,
+    ): Promise<RelayLessonSourcePack> {
         if (!/^[a-z0-9-]{1,100}$/u.test(lessonId)) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
         if (this.content === undefined || this.sources === undefined)
             throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
-        await this.content.requireAccess({
-            learnerId: device.learnerId,
-            phase: "apply",
-            isPremium: undefined,
-            part: "3-scenarios",
-        })
-        const pack = await this.sources.bugsArchive(lessonId)
+        await this.content.requireAccess({ learnerId: device.learnerId, phase: "apply", isPremium: undefined, part })
+        const pack = await fetchPack(this.sources)
         if (pack === null) throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
         return pack
     }
 
     /**
-     * The newest relayed run of each scenario and challenge tier of a lesson, for the learner who asks. Scenario runs are Kịch bản
-     * and challenge runs Tự áp dụng: a learner who may read neither part is refused (never an empty answer that hides the lock),
-     * and one who may read only one part gets only that part's runs.
+     * The newest relayed run of each scenario and challenge tier of a lesson, for the learner who asks. Scenario runs belong
+     * to Scenarios and challenge runs to Apply: a learner who may read neither part is refused (never an empty answer that
+     * hides the lock), and one who may read only one part gets only that part's runs.
      */
     async lessonRuns(learnerId: string, lessonId: string): Promise<ReadonlyArray<LessonScenarioRunView>> {
         if (this.content === undefined || this.lessons === undefined)
@@ -357,25 +351,25 @@ export class RelayFeedService {
 
     /** The learner's own stored results and logs of one task, newest first; another learner's events are never read. */
     async runEvents(learnerId: string, taskId: string): Promise<ReadonlyArray<LearnerRunEvent>> {
-        const rows: Array<{
-            run_id: string
-            kind: "check.result" | "log"
-            check_id: string
-            passed: boolean | null
-            exit_code: number | null
-            commit_sha: string | null
-            body: string | null
-            created_at: Date
-        }> = await this.entityManager.query(SELECT_LEARNER_RUN_EVENTS, [learnerId, taskId, LIST_ROWS_MAX])
+        const rows = await this.entityManager
+            .createQueryBuilder(RelayEventEntity, "e")
+            .where("e.learnerId = :learnerId", { learnerId })
+            .andWhere("e.taskId = :taskId", { taskId })
+            .andWhere("e.kind IN (:...kinds)", { kinds: ["check.result", "log"] })
+            .andWhere("e.checkId IS NOT NULL")
+            .orderBy("e.createdAt", "DESC")
+            .addOrderBy("e.eventId", "ASC")
+            .limit(LIST_ROWS_MAX)
+            .getMany()
         return rows.map((row) => ({
-            runId: row.run_id,
-            kind: row.kind,
-            checkId: row.check_id,
+            runId: row.runId,
+            kind: row.kind === "log" ? "log" : "check.result",
+            checkId: row.checkId ?? "",
             passed: row.passed,
-            exitCode: row.exit_code,
-            commit: row.commit_sha,
+            exitCode: row.exitCode,
+            commit: row.commitSha,
             text: row.kind === "log" ? row.body : null,
-            at: row.created_at.toISOString(),
+            at: row.createdAt.toISOString(),
         }))
     }
 
@@ -389,25 +383,35 @@ export class RelayFeedService {
             throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
         await this.requireSubscriberForProject(device.learnerId, upload.taskId)
         const resultDetail = resultDetailOf(upload)
-        await this.write(INSERT_EVENT, [
-            device.deviceId,
-            upload.eventId,
-            device.learnerId,
-            upload.kind,
-            upload.taskId,
-            upload.runId,
-            upload.checkId ?? null,
-            upload.conceptId ?? null,
-            upload.slot ?? null,
-            upload.ref ?? null,
-            upload.passed ?? null,
-            upload.exitCode ?? null,
-            upload.durationMs ?? null,
-            upload.commit ?? null,
-            (upload.kind === "manifest.ack" ? upload.manifestId : upload.text) ?? null,
-            this.clock.now(),
-            resultDetail === null ? null : JSON.stringify(resultDetail),
-        ])
+        const existing = await this.entityManager
+            .findOne(RelayEventEntity, { where: { deviceId: device.deviceId, eventId: upload.eventId } })
+            .catch((cause: unknown) => {
+                throw new RelayError({ code: RelayErrorCode.Unavailable, cause })
+            })
+        if (existing === null) {
+            const event = Object.assign(new RelayEventEntity(), {
+                deviceId: device.deviceId,
+                eventId: upload.eventId,
+                learnerId: device.learnerId,
+                kind: upload.kind,
+                taskId: upload.taskId,
+                runId: upload.runId,
+                checkId: upload.checkId ?? null,
+                conceptId: upload.conceptId ?? null,
+                slot: upload.slot ?? null,
+                ref: upload.ref ?? null,
+                passed: upload.passed ?? null,
+                exitCode: upload.exitCode ?? null,
+                durationMs: upload.durationMs ?? null,
+                commitSha: upload.commit ?? null,
+                body: (upload.kind === "manifest.ack" ? upload.manifestId : upload.text) ?? null,
+                createdAt: this.clock.now(),
+                detail: resultDetail === null ? null : { ...resultDetail },
+            })
+            await this.entityManager.save(RelayEventEntity, event).catch((cause: unknown) => {
+                throw new RelayError({ code: RelayErrorCode.Unavailable, cause })
+            })
+        }
         await this.hub.publish(relayDeviceTopic(device.learnerId, device.deviceId), {
             id: `ack:${upload.eventId}`,
             type: "ack",
@@ -424,12 +428,5 @@ export class RelayFeedService {
         if (lessonIdOfTask(taskId) !== null || isHarnessTask(taskId) || labIdsOfTask(taskId) !== null) return
         if (!(await this.entitlement.isPremium(learnerId)))
             throw new RelayError({ code: RelayErrorCode.ProjectPremiumRequired })
-    }
-
-    /** Runs one write; a failed write answers the relay unavailable. */
-    private async write(statement: SqlText, params: ReadonlyArray<unknown>): Promise<void> {
-        await this.entityManager.query(statement, [...params]).catch((cause: unknown) => {
-            throw new RelayError({ code: RelayErrorCode.Unavailable, cause })
-        })
     }
 }

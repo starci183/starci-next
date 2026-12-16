@@ -1,9 +1,18 @@
+import { Test } from "@nestjs/testing"
 import { codeChunksOf, headingsOf, isSearchNoise, markdownChunksOf } from "./mcp-chunk.policy"
+
+const POLICY = Symbol("MCP_CHUNK_POLICY")
 
 const FENCE = "```"
 const WORDS = "word ".repeat(60).trim()
 
 describe("markdownChunksOf", () => {
+    it("resolves the policy through the testing module", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: POLICY, useValue: markdownChunksOf }],
+        }).compile()
+        expect(moduleRef.get<typeof markdownChunksOf>(POLICY)("s", " \n\n")).toEqual([])
+    })
     const text = [
         "intro line",
         "",

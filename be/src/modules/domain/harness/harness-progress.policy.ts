@@ -1,31 +1,32 @@
 import { isRecord } from "@modules/platform/primitives"
-import { HARNESS_TOOLS } from "./harness.contracts"
-import type {
-    HarnessBuildRecord,
-    HarnessBuildView,
-    HarnessDocRecord,
-    HarnessDocView,
-    HarnessE2eView,
-    HarnessGuideRecord,
-    HarnessGuideView,
-    HarnessLocale,
-    HarnessPartKey,
-    HarnessPartView,
-    HarnessProbeRecord,
-    HarnessProbeResultView,
-    HarnessProbeStatus,
-    HarnessProofRow,
-    HarnessProofState,
-    HarnessRunRow,
-    HarnessSectionRecord,
-    HarnessShortcutView,
-    HarnessStageRecord,
-    HarnessStageView,
-    HarnessTool,
-    HarnessTrapView,
-    HarnessTrapRecord,
-    HarnessTrialResultView,
-    HarnessTextView,
+import type { HarnessBindingRef } from "./harness-view.contracts"
+import {
+    HARNESS_TOOLS,
+    type HarnessBuildRecord,
+    type HarnessBuildView,
+    type HarnessDocRecord,
+    type HarnessDocView,
+    type HarnessE2eView,
+    type HarnessGuideRecord,
+    type HarnessGuideView,
+    type HarnessLocale,
+    type HarnessPartKey,
+    type HarnessPartView,
+    type HarnessProbeRecord,
+    type HarnessProbeResultView,
+    type HarnessProbeStatus,
+    type HarnessProofRow,
+    type HarnessProofState,
+    type HarnessRunRow,
+    type HarnessSectionRecord,
+    type HarnessShortcutView,
+    type HarnessStageRecord,
+    type HarnessStageView,
+    type HarnessTool,
+    type HarnessTrapView,
+    type HarnessTrapRecord,
+    type HarnessTrialResultView,
+    type HarnessTextView,
 } from "./harness.contracts"
 
 /** The task id the relay stores the results of one build under. */
@@ -33,12 +34,6 @@ export const harnessBuildTaskOf = (buildId: string): string => `harness:build:${
 
 /** The task prefix of every build. */
 export const HARNESS_BUILD_TASK_PREFIX = "harness:build:"
-
-/** The task id doctor results are stored under. */
-export const HARNESS_DOCTOR_TASK = "harness:doctor"
-
-/** The task id trial results are stored under. */
-export const HARNESS_TRIAL_TASK = "harness:trial"
 
 /** The relay slots of the harness results. */
 export const HARNESS_SLOTS = { stage: "harness-stage", doctor: "harness-doctor", trial: "harness-trial" } as const
@@ -59,6 +54,11 @@ export const rolledState = (states: ReadonlyArray<HarnessProofState>): HarnessPr
 
 const keyOf = (stageId: string, e2eId: string): string => `${stageId}\u0000${e2eId}`
 
+const proofStateOf = (proved: boolean, run: HarnessRunRow | undefined): HarnessProofState => {
+    if (proved) return "proved"
+    return run?.passed === true ? "practising" : "none"
+}
+
 const stageViewOf = (
     stage: HarnessStageRecord,
     locale: HarnessLocale,
@@ -69,7 +69,7 @@ const stageViewOf = (
         const run = runs.get(keyOf(stage.id, id))
         const proof = proofs.get(keyOf(stage.id, id))
         const proved = proof?.passed === true
-        const state: HarnessProofState = proved ? "proved" : run?.passed === true ? "practising" : "none"
+        const state: HarnessProofState = proofStateOf(proved, run)
         const newest = proved ? proof : run
         return {
             id,
@@ -113,7 +113,7 @@ export const buildViewOf = (
     locale: HarnessLocale,
     runRows: ReadonlyArray<HarnessRunRow>,
     proofRows: ReadonlyArray<HarnessProofRow>,
-    binding: { readonly repository: string; readonly bindingId: string } | null,
+    binding: HarnessBindingRef | null,
     audience: string,
 ): HarnessBuildView => {
     const runs = new Map(
@@ -165,6 +165,13 @@ const detailText = (row: HarnessRunRow | undefined, key: string): string | null 
     return typeof value === "string" ? value : null
 }
 
+const probeStatusOf = (row: HarnessRunRow | undefined, stated: string | null): HarnessProbeStatus => {
+    if (row === undefined) return "not-run"
+    const matched = STATUSES.find((each) => each === stated)
+    if (matched !== undefined) return matched
+    return row.passed ? "passed" : "failed"
+}
+
 /** One doctor probe with the learner's newest uploaded result for the tool, or `not-run`. */
 export const probeResultOf = (
     probe: HarnessProbeRecord,
@@ -174,8 +181,7 @@ export const probeResultOf = (
 ): HarnessProbeResultView => {
     const row = rowFor(rows, probe.id, probe.tool)
     const stated = detailText(row, "status")
-    const status: HarnessProbeStatus =
-        row === undefined ? "not-run" : (STATUSES.find((each) => each === stated) ?? (row.passed ? "passed" : "failed"))
+    const status: HarnessProbeStatus = probeStatusOf(row, stated)
     const reason = detailText(row, "reason") ?? row?.why ?? null
     return {
         id: probe.id,
@@ -224,7 +230,7 @@ export const docViewOf = (doc: HarnessDocRecord, locale: HarnessLocale): Harness
 
 const shortcutsOf = (
     value: unknown,
-    known: ReadonlyArray<{ readonly id: string; readonly title: { readonly vi: string; readonly en: string } }>,
+    known: StoredTrap["shortcuts"],
     locale: HarnessLocale,
 ): ReadonlyArray<HarnessShortcutView> =>
     Array.isArray(value)
@@ -316,7 +322,7 @@ const part = (
 export const hubOf = (input: HubInput): ReadonlyArray<HarnessPartView> => {
     const passedProbe = (probe: HarnessProbeRecord): boolean =>
         rowFor(input.doctorRows, probe.id, probe.tool)?.passed === true
-    const passed = input.probes.filter(passedProbe).length
+    const passed = input.probes.filter((probe) => passedProbe(probe)).length
     const nextGuide = input.guides.find((guide) =>
         input.probes.some(
             (probe) => probe.tool === guide.tool && guide.probes.includes(probe.id) && !passedProbe(probe),

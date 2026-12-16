@@ -77,16 +77,10 @@ const trialValid = (upload: RelayUpload): boolean =>
  * result of any other slot carries none of them.
  */
 export const harnessFactsValid = (upload: RelayUpload): boolean => {
-    switch (upload.slot) {
-        case "harness-stage":
-            return stageValid(upload)
-        case "harness-doctor":
-            return doctorValid(upload)
-        case "harness-trial":
-            return trialValid(upload)
-        default:
-            return !hasHarnessFields(upload)
-    }
+    if (upload.slot === "harness-stage") return stageValid(upload)
+    if (upload.slot === "harness-doctor") return doctorValid(upload)
+    if (upload.slot === "harness-trial") return trialValid(upload)
+    return !hasHarnessFields(upload)
 }
 
 /** The harness facts of a result as stored in `detail`, empty for any other slot. */

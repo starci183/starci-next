@@ -1,9 +1,8 @@
+import type { HarnessTrapShortcutView } from "./harness-view.contracts"
 /** The two locales every harness word exists in. */
 export const HARNESS_LOCALES: ReadonlyArray<HarnessLocale> = ["vi", "en"]
-
 /** A locale of the harness texts. */
 export type HarnessLocale = "vi" | "en"
-
 /** A text in both locales (CONTRACT.md `Localized`). */
 export interface Localized {
     /** The Vietnamese text. */
@@ -11,7 +10,6 @@ export interface Localized {
     /** The English text. */
     readonly en: string
 }
-
 /** The two tools the use part teaches. */
 export const HARNESS_TOOLS: ReadonlyArray<HarnessTool> = ["claude", "codex"]
 
@@ -601,7 +599,7 @@ export interface HarnessTrapView {
     /** The budget of one run. */
     readonly budget: HarnessBudget
     /** The shortcuts the observer flags. */
-    readonly shortcuts: ReadonlyArray<{ readonly id: string; readonly title: string }>
+    readonly shortcuts: ReadonlyArray<HarnessTrapShortcutView>
     /** The newest result, or null. */
     readonly last: HarnessTrialResultView | null
 }

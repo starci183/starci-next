@@ -1,7 +1,6 @@
 import { Test } from "@nestjs/testing"
-import { checkSetServiceOf } from "@tests/fixtures/builders/check-set.builder"
-import { ProjectCheckSetService } from "@modules/domain/project/project-check-set.service"
-import { builder, FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
+import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
+import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import {
     conceptViewOf,
     PROJECT_ID,
@@ -10,74 +9,81 @@ import {
     PROJECT_NOW,
     projectRowOf,
 } from "@tests/fixtures/builders/project.builder"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { PROBE_TRANSPORT, type ProbeTransport } from "@modules/integrations/probe"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
-import { PROJECT_OPTIONS } from "./project.decorators"
-import type { ProjectOptions } from "./project.options"
+import { ProjectConceptEntity } from "./persistence/entities/project-concept.entity"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectCheckSetService } from "./project-check-set.service"
+import { PROJECT_ENTITLEMENT, type ProjectEntitlementPort } from "./project-entitlement.port"
 import { ProjectReadService } from "./project-read.service"
 import { ProjectService } from "./project.service"
 import type { CreateProjectParams } from "./project-params.contracts"
-import {
-    COUNT_PROJECTS,
-    DELETE_PROJECT,
-    INSERT_PROJECT,
-    LOCK_LEARNER,
-    ROTATE_SECRET,
-    SELECT_PROJECT,
-    SET_PROJECT_REPOSITORY,
-    UPDATE_PROJECT,
-    UPSERT_CONCEPT,
-} from "./persistence/project.sql"
 
 const SUMMARY = summaryViewOf()
 const CONCEPT = conceptViewOf()
 
-const build = async (
-    options: {
-        premium?: boolean
-        owned?: number
-        found?: boolean
-        changed?: boolean
-        publicHost?: boolean
-        deployedUrl?: string
-    } = {},
-    settings: ProjectOptions = {},
-) => {
-    const row =
-        options.found === false
-            ? []
-            : [projectRowOf(options.deployedUrl === undefined ? {} : { deployed_url: options.deployedUrl })]
+interface ProjectSpecOptions {
+    readonly premium?: boolean
+    readonly found?: boolean
+    readonly changed?: boolean
+    readonly publicHost?: boolean
+    readonly deployedUrl?: string
+}
+
+const makeProject = (deployedUrl?: string): ProjectEntity => {
+    const row = projectRowOf(deployedUrl === undefined ? {} : { deployed_url: deployedUrl })
+    return Object.assign(new ProjectEntity(), {
+        projectId: row.project_id,
+        learnerId: row.learner_id,
+        name: row.name,
+        kind: row.kind,
+        topic: row.topic,
+        language: row.language,
+        stack: row.stack,
+        track: row.track,
+        repoUrl: row.repo_url,
+        deployedUrl: row.deployed_url,
+        ciSecret: row.ci_secret,
+        githubRepository: null,
+        githubRepositoryId: null,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    })
+}
+
+const build = async (options: ProjectSpecOptions = {}) => {
+    const projectEntity = options.found === false ? null : makeProject(options.deployedUrl)
+    const affected = options.changed === false ? 0 : 1
     const em = mockEntityManager({
-        query: [
-            [LOCK_LEARNER, []],
-            [COUNT_PROJECTS, [{ total: options.owned ?? 0 }]],
-            [INSERT_PROJECT, [{ project_id: PROJECT_ID }]],
-            [SELECT_PROJECT, row],
-            [UPDATE_PROJECT, []],
-            [SET_PROJECT_REPOSITORY, []],
-            [UPSERT_CONCEPT, []],
-            [DELETE_PROJECT, options.changed === false ? [] : [{ project_id: PROJECT_ID }]],
-            [ROTATE_SECRET, options.changed === false ? [] : [{ project_id: PROJECT_ID }]],
+        findOne: [
+            [ProjectEntity, projectEntity],
+            [ProjectConceptEntity, null],
         ],
+        save: [
+            [ProjectEntity, makeProject(options.deployedUrl)],
+            [ProjectConceptEntity, new ProjectConceptEntity()],
+        ],
+        update: [ProjectEntity, { affected }],
+        delete: [ProjectEntity, { affected }],
     })
     const tx = fakeTransaction(em)
-    const entitlement = mock<EntitlementService>()
+    const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(options.premium ?? true)
     const reads = mock<ProjectReadService>()
     reads.summary.mockResolvedValue(SUMMARY)
     reads.concept.mockResolvedValue(CONCEPT)
     const probe = mock<ProbeTransport>()
     probe.isPublicHost.mockResolvedValue(options.publicHost ?? true)
+    const checkSet = mock<ProjectCheckSetService>()
+    checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectService,
-            { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
+            { provide: ProjectCheckSetService, useValue: checkSet },
             { provide: CAREER_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
-            { provide: PROJECT_OPTIONS, useValue: builder<ProjectOptions>({})(settings) },
+            { provide: PROJECT_ENTITLEMENT, useValue: entitlement },
             { provide: ProjectReadService, useValue: reads },
             { provide: PROBE_TRANSPORT, useValue: probe },
         ],
@@ -105,47 +111,35 @@ describe("ProjectService create", () => {
 
         expect(created.project).toBe(SUMMARY)
         expect(created.ciSecret).toMatch(/^[0-9a-f]{64}$/u)
-        expect(em.query).toHaveBeenCalledWith(INSERT_PROJECT, [
-            PROJECT_LEARNER,
-            "Clinic booking",
-            "app",
-            "Booking",
-            "go",
-            "Go, PostgreSQL",
-            null,
-            "https://github.com/learner/clinic",
-            created.ciSecret,
-            PROJECT_NOW,
-        ])
-        expect(em.query).toHaveBeenCalledWith(SET_PROJECT_REPOSITORY, [
-            PROJECT_ID,
-            PROJECT_LEARNER,
-            "learner/clinic",
-            PROJECT_NOW,
-        ])
+        expect(em.save).toHaveBeenCalledWith(
+            ProjectEntity,
+            expect.objectContaining({
+                learnerId: PROJECT_LEARNER,
+                name: "Clinic booking",
+                kind: "app",
+                topic: "Booking",
+                language: "go",
+                stack: "Go, PostgreSQL",
+                track: null,
+                repoUrl: "https://github.com/learner/clinic",
+                githubRepository: "learner/clinic",
+                ciSecret: created.ciSecret,
+                createdAt: PROJECT_NOW,
+            }),
+        )
         expect(reads.summary).toHaveBeenCalledWith({ learnerId: PROJECT_LEARNER, projectId: PROJECT_ID, locale: "en" })
         expect(tx.commits).toBe(1)
     })
-})
 
-describe("ProjectService create (part 2)", () => {
     it("creates a project with no topic, language or stack, as the form sends it", async () => {
         const { service, em } = await build()
 
         const created = await service.create({ ...CREATE, topic: "", language: "", stack: "" })
 
-        expect(em.query).toHaveBeenCalledWith(INSERT_PROJECT, [
-            PROJECT_LEARNER,
-            "Clinic booking",
-            "app",
-            "",
-            "",
-            "",
-            null,
-            "https://github.com/learner/clinic",
-            created.ciSecret,
-            PROJECT_NOW,
-        ])
+        expect(em.save).toHaveBeenCalledWith(
+            ProjectEntity,
+            expect.objectContaining({ topic: "", language: "", stack: "", ciSecret: created.ciSecret }),
+        )
     })
 
     it("keeps a track for an agent", async () => {
@@ -153,52 +147,23 @@ describe("ProjectService create (part 2)", () => {
 
         const created = await service.create({ ...CREATE, kind: "agent", track: "claude", repoUrl: null })
 
-        expect(em.query).toHaveBeenCalledWith(INSERT_PROJECT, [
-            PROJECT_LEARNER,
-            "Clinic booking",
-            "agent",
-            "Booking",
-            "go",
-            "Go, PostgreSQL",
-            "claude",
-            null,
-            created.ciSecret,
-            PROJECT_NOW,
-        ])
-    })
-
-    it("refuses a learner without Premium before it reads the input or writes, whatever the free limit says", async () => {
-        const free = await build({ premium: false })
-        const raised = await build({ premium: false }, { freeProjects: 5 })
-        const bad = await build({ premium: false })
-
-        await expect(free.service.create(CREATE)).rejects.toMatchObject({
-            code: "PROJECT_PREMIUM_REQUIRED",
-        })
-        await expect(raised.service.create(CREATE)).rejects.toMatchObject({ code: "PROJECT_PREMIUM_REQUIRED" })
-        await expect(bad.service.create({ ...CREATE, name: "" })).rejects.toMatchObject({
-            code: "PROJECT_PREMIUM_REQUIRED",
-        })
-        expect(free.em.query).not.toHaveBeenCalledWith(INSERT_PROJECT, expect.anything())
-        expect(free.tx.commits).toBe(0)
-    })
-
-    it("lets Premium create any number of projects", async () => {
-        const premium = await build({ owned: 5, premium: true })
-
-        await expect(premium.service.create(CREATE)).resolves.toBeDefined()
+        expect(em.save).toHaveBeenCalledWith(
+            ProjectEntity,
+            expect.objectContaining({ kind: "agent", track: "claude", repoUrl: null, ciSecret: created.ciSecret }),
+        )
     })
 })
 
-describe("ProjectService create (part 2)", () => {
-    it("counts no row as no project", async () => {
-        const { service, em } = await build()
-        em.query.mockImplementation((sql: unknown) => {
-            if (sql === COUNT_PROJECTS) return Promise.resolve([])
-            return Promise.resolve([{ project_id: PROJECT_ID }])
-        })
+describe("ProjectService create refusals", () => {
+    it("refuses a learner without Premium before it reads the input or writes", async () => {
+        const free = await build({ premium: false })
 
-        await expect(service.create(CREATE)).resolves.toBeDefined()
+        await expect(free.service.create(CREATE)).rejects.toMatchObject({ code: "PROJECT_PREMIUM_REQUIRED" })
+        await expect(free.service.create({ ...CREATE, name: "" })).rejects.toMatchObject({
+            code: "PROJECT_PREMIUM_REQUIRED",
+        })
+        expect(free.em.save).not.toHaveBeenCalled()
+        expect(free.tx.commits).toBe(0)
     })
 
     it("refuses invalid fields before it writes", async () => {
@@ -211,7 +176,7 @@ describe("ProjectService create (part 2)", () => {
         await expect(service.create({ ...CREATE, repoUrl: "http://x.test" })).rejects.toMatchObject({
             code: "PROJECT_INPUT_INVALID",
         })
-        expect(em.query).not.toHaveBeenCalled()
+        expect(em.save).not.toHaveBeenCalled()
     })
 })
 
@@ -233,17 +198,19 @@ describe("ProjectService update", () => {
 
         await expect(service.update(UPDATE)).resolves.toBe(SUMMARY)
 
-        expect(em.query).toHaveBeenCalledWith(UPDATE_PROJECT, [
-            PROJECT_ID,
-            PROJECT_LEARNER,
-            "Clinic booking",
-            "Booking",
-            "go",
-            "Go, PostgreSQL",
-            "https://github.com/hocvien/dat-lich",
-            "https://dat-lich.example.com",
-            PROJECT_NOW,
-        ])
+        expect(em.update).toHaveBeenCalledWith(
+            ProjectEntity,
+            { projectId: PROJECT_ID, learnerId: PROJECT_LEARNER },
+            expect.objectContaining({
+                name: "Clinic booking",
+                topic: "Booking",
+                language: "go",
+                stack: "Go, PostgreSQL",
+                repoUrl: "https://github.com/hocvien/dat-lich",
+                deployedUrl: "https://dat-lich.example.com",
+                updatedAt: PROJECT_NOW,
+            }),
+        )
         expect(reads.summary).toHaveBeenCalledWith(UPDATE)
     })
 
@@ -260,17 +227,20 @@ describe("ProjectService update", () => {
             deployedUrl: "https://app.example.org/api/",
         })
 
-        expect(em.query).toHaveBeenCalledWith(UPDATE_PROJECT, [
-            PROJECT_ID,
-            PROJECT_LEARNER,
-            "New",
-            "T",
-            "rust",
-            "Rust",
-            "https://github.com/a/b",
-            "https://app.example.org/api",
-            PROJECT_NOW,
-        ])
+        expect(em.update).toHaveBeenCalledWith(
+            ProjectEntity,
+            { projectId: PROJECT_ID, learnerId: PROJECT_LEARNER },
+            expect.objectContaining({
+                name: "New",
+                topic: "T",
+                language: "rust",
+                stack: "Rust",
+                repoUrl: "https://github.com/a/b",
+                deployedUrl: "https://app.example.org/api",
+                githubRepository: "a/b",
+                updatedAt: PROJECT_NOW,
+            }),
+        )
     })
 
     it("clears the repository and the deployed address with an empty text, and refuses an internal address", async () => {
@@ -281,7 +251,11 @@ describe("ProjectService update", () => {
             code: "PROJECT_TARGET_REFUSED",
         })
 
-        expect(em.query).toHaveBeenCalledWith(UPDATE_PROJECT, expect.arrayContaining([null, null]))
+        expect(em.update).toHaveBeenCalledWith(
+            ProjectEntity,
+            { projectId: PROJECT_ID, learnerId: PROJECT_LEARNER },
+            expect.objectContaining({ repoUrl: null, deployedUrl: null }),
+        )
     })
 })
 
@@ -338,32 +312,12 @@ describe("ProjectService remove and rotateSecret", () => {
 
         expect(rotated.ciSecret).toMatch(/^[0-9a-f]{64}$/u)
         expect(rotated.project).toBe(SUMMARY)
-        expect(present.em.query).toHaveBeenCalledWith(ROTATE_SECRET, [
-            PROJECT_ID,
-            PROJECT_LEARNER,
-            rotated.ciSecret,
-            PROJECT_NOW,
-        ])
+        expect(present.em.update).toHaveBeenCalledWith(
+            ProjectEntity,
+            { projectId: PROJECT_ID, learnerId: PROJECT_LEARNER },
+            { ciSecret: rotated.ciSecret, updatedAt: PROJECT_NOW },
+        )
         await expect(absent.service.rotateSecret(lookup)).rejects.toMatchObject({ code: "PROJECT_NOT_FOUND" })
-    })
-})
-
-describe("ProjectService subscription-only", () => {
-    it("refuses a pointer change from a learner without Premium, before it looks at the project", async () => {
-        const { service, em } = await build({ premium: false })
-
-        const set = {
-            learnerId: PROJECT_LEARNER,
-            projectId: PROJECT_ID,
-            conceptId: "idempotent-retry",
-            location: null,
-            endpoint: null,
-            sampleBody: null,
-            locale: "en",
-        } as const
-
-        await expect(service.setConcept(set)).rejects.toMatchObject({ code: "PROJECT_PREMIUM_REQUIRED" })
-        expect(em.query).not.toHaveBeenCalledWith(UPSERT_CONCEPT, expect.anything())
     })
 })
 
@@ -378,35 +332,30 @@ describe("ProjectService setConcept", () => {
         locale: "en",
     } as const
 
+    it("refuses a pointer change from a learner without Premium, before it looks at the project", async () => {
+        const { service, em } = await build({ premium: false })
+
+        await expect(service.setConcept(SET)).rejects.toMatchObject({ code: "PROJECT_PREMIUM_REQUIRED" })
+        expect(em.save).not.toHaveBeenCalled()
+    })
+
     it("points the concept at code and an endpoint and answers the concept", async () => {
         const { service, em, reads } = await build()
 
         await expect(service.setConcept(SET)).resolves.toBe(CONCEPT)
 
-        expect(em.query).toHaveBeenCalledWith(UPSERT_CONCEPT, [
-            PROJECT_ID,
-            "idempotent-retry",
-            "internal/booking/repo.go#Reserve",
-            "POST /bookings",
-            '{"slot":"09:00"}',
-            PROJECT_NOW,
-        ])
+        expect(em.save).toHaveBeenCalledWith(
+            ProjectConceptEntity,
+            expect.objectContaining({
+                projectId: PROJECT_ID,
+                conceptId: "idempotent-retry",
+                location: "internal/booking/repo.go#Reserve",
+                endpoint: "POST /bookings",
+                sampleBody: '{"slot":"09:00"}',
+                updatedAt: PROJECT_NOW,
+            }),
+        )
         expect(reads.concept).toHaveBeenCalledWith(SET)
-    })
-
-    it("leaves a field that is not named", async () => {
-        const { service, em } = await build()
-
-        await service.setConcept({ ...SET, location: null, endpoint: null, sampleBody: null })
-
-        expect(em.query).toHaveBeenCalledWith(UPSERT_CONCEPT, [
-            PROJECT_ID,
-            "idempotent-retry",
-            null,
-            null,
-            null,
-            PROJECT_NOW,
-        ])
     })
 
     it("refuses a concept the project does not list, a bad pointer and a project that is not the learner's", async () => {

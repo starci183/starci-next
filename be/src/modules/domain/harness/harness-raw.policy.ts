@@ -1,17 +1,25 @@
-import { createHash } from "node:crypto"
-import { parse } from "yaml"
 import { isRecord } from "@modules/platform/primitives"
 import { HARNESS_SCHEMA } from "@modules/platform/relay-protocol"
+import { HARNESS_ID } from "./harness-markdown.policy"
 import {
-    HARNESS_ID,
-    documentOf,
-    firstTitleOf,
-    runBlocksOf,
-    sectionsOf,
-    slugOf,
-    titledSectionsOf,
-    type MarkdownSection,
-} from "./harness-markdown.policy"
+    HARNESS_RAW_ROOT,
+    HarnessFindingsPolicy,
+    bothSectionsOf,
+    buildStagesOf,
+    chaptersOf,
+    filesHashOf,
+    groupedBy,
+    harnessDocumentOf,
+    isSkippedPath,
+    keyNeedsOf,
+    localizedOf,
+    stringsOf,
+    textFileOf,
+    textOf,
+    type BuildChapter,
+    type RawEntry,
+    type ToolEntryGroup,
+} from "./harness-raw-helpers.policy"
 import {
     HARNESS_LOCALES,
     HARNESS_TOOLS,
@@ -22,188 +30,21 @@ import {
     type HarnessDoctorPackRecord,
     type HarnessFile,
     type HarnessGuideRecord,
-    type HarnessIssue,
-    type HarnessKeyNeed,
-    type HarnessLocale,
     type HarnessProbeRecord,
     type HarnessRawFile,
-    type HarnessSectionRecord,
     type HarnessShortcut,
-    type HarnessStageRecord,
-    type HarnessStepRecord,
     type HarnessTool,
     type HarnessTrapRecord,
-    type Localized,
 } from "./harness.contracts"
 
-/** The folder of the raw tree this converter reads. */
-export const HARNESS_RAW_ROOT = "raw/harness/"
-
-/** The folders a pack never ships. */
-const SKIPPED: ReadonlySet<string> = new Set(["node_modules", ".git"])
-
-/** A file of the raw tree with the path relative to `raw/harness/`. */
-interface Entry {
-    readonly path: string
-    readonly text: string
-}
-
-const textOf = (value: unknown): string | null => (typeof value === "string" && value.trim() !== "" ? value : null)
-
-/** A `{ vi, en }` pair, or one plain string read as both; null for anything else. */
-export const localizedOf = (value: unknown): Localized | null => {
-    const plain = textOf(value)
-    if (plain !== null) return { vi: plain, en: plain }
-    if (!isRecord(value)) return null
-    const vi = textOf(value["vi"])
-    const en = textOf(value["en"])
-    return vi === null || en === null ? null : { vi, en }
-}
-
-const stringsOf = (value: unknown): ReadonlyArray<string> | null =>
-    Array.isArray(value) && value.every((item) => typeof item === "string") ? (value as Array<string>) : null
-
-/** Reject an unknown schema before converting a raw document or storing its YAML in a learner pack. */
-export const harnessDocumentOf = (text: string, kind: keyof typeof HARNESS_SCHEMA): Record<string, unknown> | null => {
-    try {
-        const raw: unknown = parse(text)
-        return isRecord(raw) && raw["schema"] === HARNESS_SCHEMA[kind] ? raw : null
-    } catch {
-        return null
-    }
-}
-
-/** The hash over the path and text of files, sorted by path, so the same files always hash the same. */
-export const filesHashOf = (files: ReadonlyArray<{ readonly path: string; readonly text: string }>): string => {
-    const hash = createHash("sha256")
-    for (const file of [...files].sort((a, b) => a.path.localeCompare(b.path))) {
-        hash.update(file.path).update("\0").update(file.text).update("\0")
-    }
-    return hash.digest("hex")
-}
-
-const isSkipped = (path: string): boolean => path.split("/").some((part) => SKIPPED.has(part))
-
-/** Groups entries by the first folder under `prefix`: `<prefix>/<name>/<rest>` becomes name -> rest. */
-const groupedBy = (entries: ReadonlyArray<Entry>, prefix: string): Map<string, Array<Entry>> => {
-    const groups = new Map<string, Array<Entry>>()
-    for (const entry of entries) {
-        if (!entry.path.startsWith(`${prefix}/`)) continue
-        const rest = entry.path.slice(prefix.length + 1)
-        const slash = rest.indexOf("/")
-        if (slash < 1) continue
-        const name = rest.slice(0, slash)
-        const list = groups.get(name) ?? []
-        list.push({ path: rest.slice(slash + 1), text: entry.text })
-        groups.set(name, list)
-    }
-    return groups
-}
-
-const textFileOf = (entries: ReadonlyArray<Entry>, name: string): string | null =>
-    entries.find((entry) => entry.path === name)?.text ?? null
-
-/** Collects findings while a converter runs. */
-class Findings {
-    readonly list: Array<HarnessIssue> = []
-
-    add(path: string, code: string, message: string): void {
-        this.list.push({ path: `${HARNESS_RAW_ROOT}${path}`, code, message })
-    }
-}
-
-const sectionOf = (
-    id: string,
-    order: number,
-    title: Localized,
-    body: Localized,
-    run: ReadonlyArray<string>,
-): HarnessSectionRecord => ({ id, order, title, body, run })
-
-/** Gives the sections of a guide written in the content standard their ids: the slug of the English title, made unique. */
-const unanchoredOf = (
-    sections: Record<HarnessLocale, ReadonlyArray<MarkdownSection>>,
-): Record<HarnessLocale, ReadonlyArray<MarkdownSection>> => {
-    const taken = new Map<string, number>()
-    const ids = sections.en.map((section) => {
-        const base = slugOf(section.title)
-        const seen = taken.get(base) ?? 0
-        taken.set(base, seen + 1)
-        return seen === 0 ? base : `${base}-${String(seen + 1)}`
-    })
-    const withIds = (list: ReadonlyArray<MarkdownSection>): ReadonlyArray<MarkdownSection> =>
-        list.map((section, index) => ({ ...section, id: ids[index] ?? section.id }))
-    return {
-        vi: sections.vi.length === sections.en.length ? withIds(sections.vi) : sections.vi,
-        en: withIds(sections.en),
-    }
-}
-
-/** Reads both locale files of a guide or a doc into sections; null when a file is missing or the two disagree. */
-const bothSectionsOf = (
-    folder: string,
-    entries: ReadonlyArray<Entry>,
-    findings: Findings,
-): {
-    readonly title: Localized
-    readonly summary: Localized
-    readonly order: number | null
-    readonly minutes: number | null
-    readonly probes: ReadonlyArray<string>
-    readonly sections: ReadonlyArray<HarnessSectionRecord>
-} | null => {
-    const docs = HARNESS_LOCALES.map((locale) => {
-        const text = textFileOf(entries, `${locale}.md`)
-        if (text === null) findings.add(`${folder}/${locale}.md`, "HARNESS_FILE_MISSING", `${locale}.md is missing`)
-        return text === null ? null : documentOf(text)
-    })
-    const [vi, en] = docs
-    if (vi === null || vi === undefined || en === null || en === undefined) return null
-    const anchored: Record<HarnessLocale, ReadonlyArray<MarkdownSection>> = {
-        vi: sectionsOf(vi.body, 2),
-        en: sectionsOf(en.body, 2),
-    }
-    const parsed =
-        anchored.vi.length > 0 || anchored.en.length > 0
-            ? anchored
-            : unanchoredOf({ vi: titledSectionsOf(vi.body, 2), en: titledSectionsOf(en.body, 2) })
-    const ids = parsed.vi.map((section) => section.id)
-    if (ids.join("|") !== parsed.en.map((section) => section.id).join("|") || new Set(ids).size !== ids.length) {
-        findings.add(
-            folder,
-            "HARNESS_LOCALE_MISMATCH",
-            "vi.md and en.md must declare the same unique section ids in the same order",
-        )
-        return null
-    }
-    const titleOf = (doc: typeof vi): string =>
-        textOf(doc.meta["title"]) ?? firstTitleOf(doc.body) ?? folder.split("/").pop() ?? folder
-    const summaryOf = (doc: typeof vi): string => textOf(doc.meta["summary"]) ?? ""
-    const order = vi.meta["order"]
-    return {
-        title: { vi: titleOf(vi), en: titleOf(en) },
-        summary: { vi: summaryOf(vi), en: summaryOf(en) },
-        order: typeof order === "number" && Number.isFinite(order) ? order : null,
-        minutes: typeof vi.meta["minutes"] === "number" ? vi.meta["minutes"] : null,
-        probes: stringsOf(vi.meta["probes"]) ?? [],
-        sections: parsed.vi.map((section, index) =>
-            sectionOf(
-                section.id,
-                index + 1,
-                { vi: section.title, en: parsed.en[index]?.title ?? section.title },
-                { vi: section.body, en: parsed.en[index]?.body ?? section.body },
-                runBlocksOf(section.body),
-            ),
-        ),
-    }
-}
+export { HARNESS_RAW_ROOT, filesHashOf, harnessDocumentOf, localizedOf } from "./harness-raw-helpers.policy"
 
 const guideOf = (
     tool: HarnessTool,
     slug: string,
-    entries: ReadonlyArray<Entry>,
+    entries: ReadonlyArray<RawEntry>,
     index: number,
-    findings: Findings,
+    findings: HarnessFindingsPolicy,
     folder: string,
 ): HarnessGuideRecord | null => {
     const read = bothSectionsOf(`guides/${folder}/${slug}`, entries, findings)
@@ -223,9 +64,9 @@ const guideOf = (
 
 const docOf = (
     slug: string,
-    entries: ReadonlyArray<Entry>,
+    entries: ReadonlyArray<RawEntry>,
     index: number,
-    findings: Findings,
+    findings: HarnessFindingsPolicy,
 ): HarnessDocRecord | null => {
     const read = bothSectionsOf(`docs/${slug}`, entries, findings)
     if (read === null) return null
@@ -240,38 +81,14 @@ const docOf = (
     }
 }
 
-const keyNeedsOf = (value: unknown, path: string, findings: Findings): ReadonlyArray<HarnessKeyNeed> => {
-    if (value === undefined) return []
-    if (!Array.isArray(value)) {
-        findings.add(path, "HARNESS_BUILD_INVALID", "keys must be a list")
-        return []
-    }
-    return value.flatMap((item): Array<HarnessKeyNeed> => {
-        const id = isRecord(item) ? textOf(item["id"]) : null
-        const anyOf = isRecord(item) ? stringsOf(item["anyOf"]) : null
-        if (id === null || !HARNESS_ID.test(id) || anyOf === null || anyOf.length === 0) {
-            findings.add(path, "HARNESS_BUILD_INVALID", "a key need needs an id and a non-empty anyOf list of names")
-            return []
-        }
-        return [{ id, anyOf, note: isRecord(item) ? localizedOf(item["note"]) : null }]
-    })
-}
-
-/** The stage chapters and steps of one locale's build guide, by stage id. */
-const chaptersOf = (
-    text: string,
-): ReadonlyArray<{ readonly id: string; readonly title: string; readonly steps: ReadonlyArray<MarkdownSection> }> =>
-    sectionsOf(documentOf(text).body, 2).map((chapter) => ({
-        id: chapter.id,
-        title: chapter.title,
-        steps: sectionsOf(chapter.body, 3),
-    }))
+const chapterShapeOf = (list: ReadonlyArray<BuildChapter>): string =>
+    list.map((chapter) => `${chapter.id}:${chapter.steps.map((step) => step.id).join(",")}`).join("|")
 
 const buildOf = (
     id: string,
-    entries: ReadonlyArray<Entry>,
+    entries: ReadonlyArray<RawEntry>,
     index: number,
-    findings: Findings,
+    findings: HarnessFindingsPolicy,
 ): HarnessBuildRecord | null => {
     const base = `build/${id}`
     const stagesText = textFileOf(entries, "stages.yaml")
@@ -280,7 +97,7 @@ const buildOf = (
         return null
     }
     const raw = harnessDocumentOf(stagesText, "build")
-    if (raw === null || raw["id"] !== id) {
+    if (raw?.["id"] !== id) {
         findings.add(
             `${base}/stages.yaml`,
             "HARNESS_BUILD_INVALID",
@@ -306,12 +123,6 @@ const buildOf = (
         )
         return null
     }
-    const runtime = {
-        dir: textOf(runtimeRaw["dir"]) ?? "source",
-        install: textOf(runtimeRaw["install"]) ?? "npm ci",
-        e2e: textOf(runtimeRaw["e2e"]) ?? "npm run e2e",
-        report: textOf(runtimeRaw["report"]) ?? "e2e/reports/junit.xml",
-    }
     const chapters = HARNESS_LOCALES.map((locale) => {
         const text = textFileOf(entries, `${locale}.md`)
         if (text === null) findings.add(`${base}/${locale}.md`, "HARNESS_FILE_MISSING", `${locale}.md is missing`)
@@ -319,9 +130,7 @@ const buildOf = (
     })
     const [vi, en] = chapters
     if (vi === null || vi === undefined || en === null || en === undefined) return null
-    const shape = (list: typeof vi): string =>
-        list.map((chapter) => `${chapter.id}:${chapter.steps.map((step) => step.id).join(",")}`).join("|")
-    if (shape(vi) !== shape(en)) {
+    if (chapterShapeOf(vi) !== chapterShapeOf(en)) {
         findings.add(
             base,
             "HARNESS_LOCALE_MISMATCH",
@@ -329,59 +138,12 @@ const buildOf = (
         )
         return null
     }
-    const seenE2e = new Set<string>()
-    const stages: Array<HarnessStageRecord> = []
-    for (const [position, stage] of stagesRaw.entries()) {
-        const stageId = isRecord(stage) ? textOf(stage["id"]) : null
-        const e2e = isRecord(stage) ? stringsOf(stage["e2e"]) : null
-        const stageTitle = isRecord(stage) ? localizedOf(stage["title"]) : null
-        const stageSummary = isRecord(stage) ? localizedOf(stage["summary"]) : null
-        const chapterVi = vi.find((chapter) => chapter.id === stageId)
-        const chapterEn = en.find((chapter) => chapter.id === stageId)
-        if (
-            stageId === null ||
-            !HARNESS_ID.test(stageId) ||
-            e2e === null ||
-            e2e.length === 0 ||
-            stageTitle === null ||
-            stageSummary === null
-        ) {
-            findings.add(
-                `${base}/stages.yaml`,
-                "HARNESS_BUILD_INVALID",
-                `stage ${String(position + 1)} needs an id, a title, a summary and e2e ids`,
-            )
-            continue
-        }
-        if (chapterVi === undefined || chapterEn === undefined) {
-            findings.add(`${base}/vi.md`, "HARNESS_STAGE_UNGUIDED", `stage ${stageId} has no chapter in the guide`)
-            continue
-        }
-        const badE2e = e2e.filter((each) => !HARNESS_ID.test(each) || seenE2e.has(each))
-        if (badE2e.length > 0)
-            findings.add(
-                `${base}/stages.yaml`,
-                "HARNESS_BUILD_INVALID",
-                `e2e ids must be unique slugs: ${badE2e.join(", ")}`,
-            )
-        e2e.forEach((each) => seenE2e.add(each))
-        const steps: Array<HarnessStepRecord> = chapterVi.steps.map((step, stepIndex) => {
-            const other = chapterEn.steps[stepIndex]
-            return {
-                id: step.id,
-                order: stepIndex + 1,
-                title: { vi: step.title, en: other?.title ?? step.title },
-                body: { vi: step.body, en: other?.body ?? step.body },
-                run: runBlocksOf(step.body),
-            }
-        })
-        stages.push({ id: stageId, order: position + 1, title: stageTitle, summary: stageSummary, e2e, steps })
-    }
+    const stages = buildStagesOf(base, stagesRaw, vi, en, findings)
     if (new Set(stages.map((stage) => stage.id)).size !== stages.length) {
         findings.add(`${base}/stages.yaml`, "HARNESS_BUILD_INVALID", "stage ids must be unique")
         return null
     }
-    const live = entries.filter((entry) => !isSkipped(entry.path))
+    const live = entries.filter((entry) => !isSkippedPath(entry.path))
     const order = raw["order"]
     return {
         id,
@@ -389,7 +151,12 @@ const buildOf = (
         title,
         summary,
         keys: keyNeedsOf(raw["keys"], `${base}/stages.yaml`, findings),
-        runtime,
+        runtime: {
+            dir: textOf(runtimeRaw["dir"]) ?? "source",
+            install: textOf(runtimeRaw["install"]) ?? "npm ci",
+            e2e: textOf(runtimeRaw["e2e"]) ?? "npm run e2e",
+            report: textOf(runtimeRaw["report"]) ?? "e2e/reports/junit.xml",
+        },
         stages,
         packFiles: live
             .filter((entry) => entry.path.startsWith("source/") || entry.path.startsWith("e2e/"))
@@ -398,7 +165,7 @@ const buildOf = (
         hiddenPaths: live
             .filter((entry) => entry.path.startsWith("hidden/"))
             .map((entry) => entry.path)
-            .sort(),
+            .sort((a, b) => a.localeCompare(b)),
         contentHash: filesHashOf(live),
     }
 }
@@ -412,55 +179,67 @@ const TOOL_FOLDERS: Readonly<Record<string, HarnessTool>> = {
 
 const toolOfFolder = (folder: string): HarnessTool | null => TOOL_FOLDERS[folder] ?? null
 
+const probeRecordOf = (
+    tool: HarnessTool,
+    folder: string,
+    file: RawEntry,
+    index: number,
+    existing: ReadonlyArray<HarnessProbeRecord>,
+    findings: HarnessFindingsPolicy,
+): HarnessProbeRecord | null => {
+    const path = `doctor/${folder}/${file.path}`
+    const raw = harnessDocumentOf(file.text, "probe")
+    const id = isRecord(raw) ? (textOf(raw["id"]) ?? file.path.replace(/\.yaml$/u, "")) : null
+    const title = isRecord(raw) ? localizedOf(raw["title"]) : null
+    const fix = isRecord(raw) ? localizedOf(raw["fix"]) : null
+    if (
+        !isRecord(raw) ||
+        id === null ||
+        !HARNESS_ID.test(id) ||
+        title === null ||
+        fix === null ||
+        !isRecord(raw["check"])
+    ) {
+        findings.add(
+            path,
+            "HARNESS_PROBE_INVALID",
+            `a probe requires schema ${HARNESS_SCHEMA.probe}, a kebab-case id, a title, a fix and one check`,
+        )
+        return null
+    }
+    if (toolOfFolder(textOf(raw["tool"]) ?? "") !== tool) {
+        findings.add(path, "HARNESS_PROBE_INVALID", `the probe tool must be ${tool}, the tool of its folder`)
+        return null
+    }
+    if (existing.some((probe) => probe.id === id)) {
+        findings.add(path, "HARNESS_PROBE_INVALID", `probe id ${id} is used twice for ${tool}`)
+        return null
+    }
+    const order = raw["order"]
+    return {
+        id,
+        tool,
+        order: typeof order === "number" && Number.isFinite(order) ? order : index + 1,
+        title,
+        guide: textOf(raw["guide"]),
+        fix,
+        yaml: file.text,
+    }
+}
+
 const probesOf = (
     tool: HarnessTool,
     folder: string,
-    entries: ReadonlyArray<Entry>,
-    findings: Findings,
+    entries: ReadonlyArray<RawEntry>,
+    findings: HarnessFindingsPolicy,
 ): Array<HarnessProbeRecord> => {
     const files = entries
         .filter((entry) => !entry.path.includes("/") && entry.path.endsWith(".yaml"))
         .sort((a, b) => a.path.localeCompare(b.path))
     const probes: Array<HarnessProbeRecord> = []
     for (const [index, file] of files.entries()) {
-        const path = `doctor/${folder}/${file.path}`
-        const raw = harnessDocumentOf(file.text, "probe")
-        const id = isRecord(raw) ? (textOf(raw["id"]) ?? file.path.replace(/\.yaml$/u, "")) : null
-        const title = isRecord(raw) ? localizedOf(raw["title"]) : null
-        const fix = isRecord(raw) ? localizedOf(raw["fix"]) : null
-        if (
-            !isRecord(raw) ||
-            id === null ||
-            !HARNESS_ID.test(id) ||
-            title === null ||
-            fix === null ||
-            !isRecord(raw["check"])
-        ) {
-            findings.add(
-                path,
-                "HARNESS_PROBE_INVALID",
-                `a probe requires schema ${HARNESS_SCHEMA.probe}, a kebab-case id, a title, a fix and one check`,
-            )
-            continue
-        }
-        if (toolOfFolder(textOf(raw["tool"]) ?? "") !== tool) {
-            findings.add(path, "HARNESS_PROBE_INVALID", `the probe tool must be ${tool}, the tool of its folder`)
-            continue
-        }
-        if (probes.some((probe) => probe.id === id)) {
-            findings.add(path, "HARNESS_PROBE_INVALID", `probe id ${id} is used twice for ${tool}`)
-            continue
-        }
-        const order = raw["order"]
-        probes.push({
-            id,
-            tool,
-            order: typeof order === "number" && Number.isFinite(order) ? order : index + 1,
-            title,
-            guide: textOf(raw["guide"]),
-            fix,
-            yaml: file.text,
-        })
+        const parsed = probeRecordOf(tool, folder, file, index, probes, findings)
+        if (parsed !== null) probes.push(parsed)
     }
     return probes
 }
@@ -472,7 +251,7 @@ export const globMatches = (glob: string, path: string): boolean => {
         .map((part) =>
             part
                 .split("*")
-                .map((literal) => literal.replace(/[.+?^${}()|[\]\\]/gu, "\\$&"))
+                .map((literal) => literal.replaceAll(/[.+?^${}()|[\]\\]/gu, String.raw`\$&`))
                 .join("[^/]*"),
         )
         .join(".*")
@@ -499,9 +278,9 @@ const shortcutsOf = (value: unknown): ReadonlyArray<HarnessShortcut> | null => {
 
 const trapOf = (
     id: string,
-    entries: ReadonlyArray<Entry>,
+    entries: ReadonlyArray<RawEntry>,
     index: number,
-    findings: Findings,
+    findings: HarnessFindingsPolicy,
 ): HarnessTrapRecord | null => {
     const base = `trials/${id}`
     const text = textFileOf(entries, "trap.yaml")
@@ -536,7 +315,7 @@ const trapOf = (
     }
     const tools = (stringsOf(raw["tools"]) ?? []).flatMap((tool) => toolOfFolder(tool) ?? [])
     const files: Array<HarnessFile> = entries
-        .filter((entry) => !isSkipped(entry.path))
+        .filter((entry) => !isSkippedPath(entry.path))
         .map((entry) => ({ path: entry.path, text: entry.text }))
         .sort((a, b) => a.path.localeCompare(b.path))
     const order = raw["order"]
@@ -556,10 +335,10 @@ const trapOf = (
 
 /** The folders of one kind under `prefix`, each with the tool it holds; a folder that holds none is a finding. */
 const toolGroupsOf = (
-    entries: ReadonlyArray<Entry>,
+    entries: ReadonlyArray<RawEntry>,
     prefix: string,
-    findings: Findings,
-): ReadonlyArray<{ readonly tool: HarnessTool; readonly folder: string; readonly group: Array<Entry> }> =>
+    findings: HarnessFindingsPolicy,
+): ReadonlyArray<ToolEntryGroup> =>
     [...groupedBy(entries, prefix)].flatMap(([folder, group]) => {
         const tool = toolOfFolder(folder)
         if (tool === null) {
@@ -580,8 +359,8 @@ const toolGroupsOf = (
  * seed adapter both call it, and any finding refuses the import.
  */
 export const convertRawHarness = (files: ReadonlyArray<HarnessRawFile>): HarnessConverted => {
-    const findings = new Findings()
-    const entries: Array<Entry> = files
+    const findings = new HarnessFindingsPolicy()
+    const entries: Array<RawEntry> = files
         .filter((file) => file.path.startsWith(HARNESS_RAW_ROOT))
         .map((file) => ({ path: file.path.slice(HARNESS_RAW_ROOT.length), text: file.text }))
     const builds = [...groupedBy(entries, "build")]
@@ -595,7 +374,7 @@ export const convertRawHarness = (files: ReadonlyArray<HarnessRawFile>): Harness
     for (const { tool, folder, group } of toolGroupsOf(entries, "doctor", findings)) {
         probes.push(...probesOf(tool, folder, group, findings))
         const packed = group
-            .filter((entry) => !isSkipped(entry.path))
+            .filter((entry) => !isSkippedPath(entry.path))
             .map((entry) => ({ path: `doctor/${folder}/${entry.path}`, text: entry.text }))
             .sort((a, b) => a.path.localeCompare(b.path))
         if (packed.length > 0) doctorPacks.push({ tool, files: packed, contentHash: filesHashOf(packed) })

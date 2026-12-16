@@ -46,78 +46,102 @@ export const harnessItemOf = (set: string, record: unknown): HarnessStoreItem | 
     return item !== null && missingLocalizedOf(item.kind, item.content).length === 0 ? item : null
 }
 
-const itemOf = (set: string, record: unknown): HarnessStoreItem | null => {
-    const kind = HARNESS_SEED_KINDS[set]
-    if (kind === undefined || !isRecord(record)) return null
-    const order = orderOf(record)
-    if (kind === "build") {
-        const id = text(record["id"])
-        const hash = text(record["contentHash"])
-        const pack = filesOf(record["packFiles"])
-        if (id === null || hash === null || pack === null) return null
-        const content = {
-            ...withoutKeys(record, ["packFiles", "hiddenPaths"]),
-            packPaths: pack.map((file) => file.path),
-        }
-        return { kind, key: id, order, hash, content, packFiles: pack }
-    }
-    if (kind === "guide" || kind === "doc") {
-        const slug = text(record["slug"])
-        const hash = text(record["contentHash"])
-        const tool = text(record["tool"])
-        if (slug === null || hash === null || (kind === "guide" && tool === null)) return null
-        return {
-            kind,
-            key: kind === "guide" ? `${String(tool)}/${slug}` : slug,
-            order,
-            hash,
-            content: { ...record },
-            packFiles: null,
-        }
-    }
-    if (kind === "probe") {
-        const id = text(record["id"])
-        const tool = text(record["tool"])
-        const yaml = text(record["yaml"])
-        if (id === null || tool === null || yaml === null || harnessDocumentOf(yaml, "probe") === null) return null
-        return {
-            kind,
-            key: `${tool}/${id}`,
-            order,
-            hash: createHash("sha256").update(yaml).digest("hex"),
-            content: { ...record },
-            packFiles: null,
-        }
-    }
+const buildItemOf = (record: Record<string, unknown>, order: number): HarnessStoreItem | null => {
+    const id = text(record["id"])
     const hash = text(record["contentHash"])
-    const files = filesOf(record["files"])
-    if (hash === null || files === null) return null
-    if (kind === "doctor-pack") {
-        const tool = text(record["tool"])
-        if (tool === null) return null
-        // Nested fixtures can contain arbitrary project YAML. Only the tool folder itself holds probes.
-        const probes = files.filter((file) => /^doctor\/[^/]+\/[^/]+\.yaml$/u.test(file.path))
-        if (probes.length === 0 || probes.some((file) => harnessDocumentOf(file.text, "probe") === null)) return null
-        return {
-            kind,
-            key: tool,
-            order: 0,
-            hash,
-            content: { tool, paths: files.map((file) => file.path) },
-            packFiles: files,
-        }
+    const pack = filesOf(record["packFiles"])
+    if (id === null || hash === null || pack === null) return null
+    const content = {
+        ...withoutKeys(record, ["packFiles", "hiddenPaths"]),
+        packPaths: pack.map((file) => file.path),
     }
+    return { kind: "build", key: id, order, hash, content, packFiles: pack }
+}
+
+const pageItemOf = (
+    kind: "guide" | "doc",
+    record: Record<string, unknown>,
+    order: number,
+): HarnessStoreItem | null => {
+    const slug = text(record["slug"])
+    const hash = text(record["contentHash"])
+    const tool = text(record["tool"])
+    if (slug === null || hash === null || (kind === "guide" && tool === null)) return null
+    return {
+        kind,
+        key: kind === "guide" ? `${String(tool)}/${slug}` : slug,
+        order,
+        hash,
+        content: { ...record },
+        packFiles: null,
+    }
+}
+
+const probeItemOf = (record: Record<string, unknown>, order: number): HarnessStoreItem | null => {
+    const id = text(record["id"])
+    const tool = text(record["tool"])
+    const yaml = text(record["yaml"])
+    if (id === null || tool === null || yaml === null || harnessDocumentOf(yaml, "probe") === null) return null
+    return {
+        kind: "probe",
+        key: `${tool}/${id}`,
+        order,
+        hash: createHash("sha256").update(yaml).digest("hex"),
+        content: { ...record },
+        packFiles: null,
+    }
+}
+
+const doctorPackItemOf = (
+    record: Record<string, unknown>,
+    hash: string,
+    files: ReadonlyArray<HarnessFile>,
+): HarnessStoreItem | null => {
+    const tool = text(record["tool"])
+    if (tool === null) return null
+    // Nested fixtures can contain arbitrary project YAML. Only the tool folder itself holds probes.
+    const probes = files.filter((file) => /^doctor\/[^/]+\/[^/]+\.yaml$/u.test(file.path))
+    if (probes.length === 0 || probes.some((file) => harnessDocumentOf(file.text, "probe") === null)) return null
+    return {
+        kind: "doctor-pack",
+        key: tool,
+        order: 0,
+        hash,
+        content: { tool, paths: files.map((file) => file.path) },
+        packFiles: files,
+    }
+}
+
+const trapItemOf = (
+    record: Record<string, unknown>,
+    order: number,
+    hash: string,
+    files: ReadonlyArray<HarnessFile>,
+): HarnessStoreItem | null => {
     const id = text(record["id"])
     const traps = files.filter((file) => file.path === "trap.yaml")
     if (id === null || traps.length !== 1 || harnessDocumentOf(traps[0]?.text ?? "", "trap") === null) return null
     return {
-        kind,
+        kind: "trap",
         key: id,
         order,
         hash,
         content: { ...withoutKeys(record, ["files"]), paths: files.map((file) => file.path) },
         packFiles: files,
     }
+}
+
+const itemOf = (set: string, record: unknown): HarnessStoreItem | null => {
+    const kind = HARNESS_SEED_KINDS[set]
+    if (kind === undefined || !isRecord(record)) return null
+    const order = orderOf(record)
+    if (kind === "build") return buildItemOf(record, order)
+    if (kind === "guide" || kind === "doc") return pageItemOf(kind, record, order)
+    if (kind === "probe") return probeItemOf(record, order)
+    const hash = text(record["contentHash"])
+    const files = filesOf(record["files"])
+    if (hash === null || files === null) return null
+    return kind === "doctor-pack" ? doctorPackItemOf(record, hash, files) : trapItemOf(record, order, hash, files)
 }
 
 /** The version label a standard's item is stored under: the head of its content hash, so equal content is the same version. */

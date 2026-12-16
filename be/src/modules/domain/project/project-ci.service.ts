@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
+import { IsNull, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectInbox, type Inbox } from "@modules/platform/inbox"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import type { ProjectRow } from "./persistence/project.rows"
 import { assertSubscriber } from "./project-access.policy"
 import type { EvidenceInput } from "./project.contracts"
 import { ProjectLogEvent } from "./project.log-events"
@@ -13,11 +14,11 @@ import { conceptIdsOfKind } from "./project-check-set-lookup.policy"
 import { ProjectCheckSetService } from "./project-check-set.service"
 import { ciRunOf, type CiRun } from "./project-ci.policy"
 import { InjectCiAttestation, type CiAttestationVerifier } from "./project-ci-attestation.port"
+import { InjectProjectEntitlement, type ProjectEntitlementPort } from "./project-entitlement.port"
+import { projectRowOf } from "./project-entity.mapper"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import type { CiAttestation, CiDelivery, CiReceipt, CiRunReceipt } from "./project-params.contracts"
 import { projectKindOf } from "./project-view.mapper"
-import type { ProjectRow, RepositoryRow } from "./persistence/project.rows"
-import { SELECT_PROJECT_BY_ID, SELECT_PROJECT_REPOSITORY, SET_PROJECT_REPOSITORY_ID } from "./persistence/project.sql"
 
 /** The inbox source of the signed CI deliveries; the CI run id is the delivery key. */
 const CI_INBOX_SOURCE = "project-ci"
@@ -34,7 +35,7 @@ export class ProjectCiService {
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
         @InjectInbox() private readonly inbox: Inbox,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectProjectEntitlement() private readonly entitlement: ProjectEntitlementPort,
         private readonly evidence: ProjectEvidenceService,
         private readonly checkSet: ProjectCheckSetService,
         @InjectCiAttestation() private readonly attestation: CiAttestationVerifier,
@@ -63,10 +64,10 @@ export class ProjectCiService {
 
     /** The project a proved delivery names. */
     private async projectOf(projectId: string | undefined): Promise<ProjectRow> {
-        const rows: Array<ProjectRow> = await this.entityManager.query(SELECT_PROJECT_BY_ID, [projectId])
-        const [project] = rows
-        if (project === undefined) throw new ProjectError({ code: ProjectErrorCode.CiSignatureInvalid })
-        return project
+        if (projectId === undefined) throw new ProjectError({ code: ProjectErrorCode.CiSignatureInvalid })
+        const project = await this.entityManager.findOne(ProjectEntity, { where: { projectId } })
+        if (project === null) throw new ProjectError({ code: ProjectErrorCode.CiSignatureInvalid })
+        return projectRowOf(project)
     }
 
     /**
@@ -76,24 +77,29 @@ export class ProjectCiService {
      */
     private async attest(project: ProjectRow, run: CiRun, token: string | undefined): Promise<CiAttestation> {
         if (token === undefined || token === "") return { kind: "signed-only", reason: "no-token" }
-        const rows: Array<RepositoryRow> = await this.entityManager.query(SELECT_PROJECT_REPOSITORY, [
-            project.project_id,
-        ])
-        const binding = rows[0]
-        const repository = binding?.github_repository ?? null
-        if (binding === undefined || repository === null) return { kind: "signed-only", reason: "unbound" }
+        const binding = await this.entityManager.findOne(ProjectEntity, {
+            select: { githubRepository: true, githubRepositoryId: true },
+            where: { projectId: project.project_id },
+        })
+        const repository = binding?.githubRepository ?? null
+        if (binding === null || repository === null) return { kind: "signed-only", reason: "unbound" }
         const attestation = await this.attestation.attest({
             token,
             repository,
-            repositoryId: binding.github_repository_id,
+            repositoryId: binding.githubRepositoryId,
             commit: run.commit,
             runId: run.runId,
         })
-        if (attestation.kind === "attested" && binding.github_repository_id === null) {
-            await this.entityManager.query(SET_PROJECT_REPOSITORY_ID, [project.project_id, attestation.repositoryId])
+        if (attestation.kind === "attested" && binding.githubRepositoryId === null) {
+            await this.entityManager.update(
+                ProjectEntity,
+                { projectId: project.project_id, githubRepositoryId: IsNull() },
+                { githubRepositoryId: attestation.repositoryId },
+            )
         }
-        if (attestation.kind === "signed-only")
+        if (attestation.kind === "signed-only") {
             this.logger.info(ProjectLogEvent.CiUnattested, { reason: attestation.reason })
+        }
         return attestation
     }
 

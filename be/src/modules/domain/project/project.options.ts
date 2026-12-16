@@ -2,8 +2,10 @@ import type { Type } from "@nestjs/common"
 import type { CiAttestationVerifier } from "./project-ci-attestation.port"
 import type { ProjectCheckSource } from "./project-check-set.port"
 import type { ProjectCoach } from "./project-coach.port"
+import type { ProjectEntitlementPort } from "./project-entitlement.port"
 import type { ProjectLessonPort } from "./project-lesson.port"
 import type { ProjectRelayPort } from "./project-relay.port"
+import type { ProjectStreakPort } from "./project-streak.port"
 
 /** Options of the project capability; every setting falls back to its default. */
 export interface ProjectOptions {
@@ -17,6 +19,10 @@ export interface ProjectOptions {
     readonly lessons?: Type<ProjectLessonPort>
     /** The GitHub attestation of CI runs; absent, `UnattestedCiClient`, which attests nothing, so every run stays signed-only practice. */
     readonly attestation?: Type<CiAttestationVerifier>
+    /** The entitlement port for Premium checks; absent, `UnconfiguredEntitlementClient`. */
+    readonly entitlement?: Type<ProjectEntitlementPort>
+    /** The streak port for recording qualifying project runs; absent, `NoStreakClient`. */
+    readonly streak?: Type<ProjectStreakPort>
     /** The audience a run's GitHub Actions OIDC token must name; absent, `starci-next`. */
     readonly ciOidcAudience?: string
     /** Projects a learner without Premium may own; absent, 0 (Projects is subscription-only). */

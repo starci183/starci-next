@@ -22,12 +22,24 @@ export const conceptIdsOfKind = (catalog: ProjectCatalog, kind: ProjectKind): Re
     ...new Set(milestonesOfKind(catalog, kind).flatMap((milestone) => milestone.concepts)),
 ]
 
+/** A catalog slice carrying concepts. */
+export type ConceptCatalog = Pick<ProjectCatalog, "concepts">
+
+/** A catalog slice carrying milestones. */
+export type MilestoneCatalog = Pick<ProjectCatalog, "milestones">
+
+/** Optional concept lookup result. */
+export type OptionalConcept = ConceptDefinition | null
+
+/** Optional milestone lookup result. */
+export type OptionalMilestone = MilestoneDefinition | null
+
 /** The concept of the catalog, or null when the id is not one. */
-export const conceptIn = (catalog: Pick<ProjectCatalog, "concepts">, id: string): ConceptDefinition | null =>
+export const conceptIn = (catalog: ConceptCatalog, id: string): OptionalConcept =>
     catalog.concepts.find((concept) => concept.id === id) ?? null
 
 /** The milestone of the catalog, or null when the id is not one. */
-export const milestoneIn = (catalog: Pick<ProjectCatalog, "milestones">, id: string): MilestoneDefinition | null =>
+export const milestoneIn = (catalog: MilestoneCatalog, id: string): OptionalMilestone =>
     catalog.milestones.find((milestone) => milestone.id === id) ?? null
 
 /** Whether a project of this kind lists the concept in one of its milestones. */

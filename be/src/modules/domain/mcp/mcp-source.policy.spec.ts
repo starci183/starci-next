@@ -1,7 +1,17 @@
+import { Test } from "@nestjs/testing"
 import type { LessonSourceTree } from "@modules/domain/lesson"
 import { catalogOf, fileOf, readablePathOf } from "./mcp-source.policy"
 
+const POLICY = Symbol("MCP_SOURCE_POLICY")
+
 describe("readablePathOf", () => {
+    it("resolves the policy through the testing module", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: POLICY, useValue: readablePathOf }],
+        }).compile()
+        expect(moduleRef.get<typeof readablePathOf>(POLICY)("src/ledger.ts")).toBe("src/ledger.ts")
+    })
+
     it.each(["src/ledger.ts", "./src/./ledger.ts", "docker-compose.yml", "README.md"])("opens %s", (path) => {
         expect(readablePathOf(path)).not.toBeNull()
     })

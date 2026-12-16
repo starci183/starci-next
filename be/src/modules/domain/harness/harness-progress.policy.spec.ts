@@ -27,7 +27,7 @@ const BUILD: StoredBuild = {
     order: 1,
     title: { vi: "Agent dong lenh", en: "Agent CLI" },
     summary: { vi: "tom tat", en: "summary" },
-    keys: [{ id: "llm", anyOf: ["ANTHROPIC_API_KEY"], note: null }],
+    keys: [{ id: "llm", anyOf: ["STARCI_LLM_KEY"], note: null }],
     runtime: { dir: "source", install: "npm ci", e2e: "npm run e2e", report: "r.xml" },
     stages: [
         {
@@ -129,7 +129,9 @@ describe("buildViewOf", () => {
         expect(result.stages.map((stage) => stage.state)).toEqual(["proved", "proved"])
         expect(result.provedStages).toBe(2)
     })
+})
 
+describe("buildViewOf partial and pack safety", () => {
     it("is practising while one stage is still unproved", async () => {
         const { buildViewOf: view } = await build()
 
@@ -233,7 +235,30 @@ describe("probes, trials and the hub", () => {
         expect(trial(TRAP, "claude", [row], "en")).toBeNull()
         expect(trial({ ...TRAP, id: "other" }, null, [row], "en")).toBeNull()
     })
+})
 
+const PROBE = {
+    id: "p",
+    tool: "claude" as const,
+    order: 1,
+    title: { vi: "Nhan", en: "Label" },
+    guide: "g",
+    fix: { vi: "Tao file", en: "Create file" },
+    yaml: "",
+}
+
+const doctorRow = (passed: boolean, detail: Record<string, unknown> | null): HarnessRunRow => ({
+    taskId: "harness:doctor",
+    checkId: "p",
+    ref: "claude",
+    passed,
+    commit: null,
+    why: null,
+    detail,
+    at: "2026-11-17T01:00:00.000Z",
+})
+
+describe("hubOf", () => {
     it("counts the three parts of the hub and names the next build and guide", async () => {
         const { hubOf: hub, buildViewOf: view } = await build()
         const builds = [view(BUILD, "vi", [run("s1", "a", true)], [], null, "starci-next")]
@@ -253,7 +278,7 @@ describe("probes, trials and the hub", () => {
                     contentHash: "h",
                 },
             ],
-            probes: [probe],
+            probes: [PROBE],
             doctorRows: [],
             docs: [
                 {
@@ -288,7 +313,7 @@ describe("probes, trials and the hub", () => {
         const parts = hub({
             builds: [],
             guides: [],
-            probes: [probe],
+            probes: [PROBE],
             doctorRows: [doctorRow(true, null)],
             docs: [],
             words: (key) => key,

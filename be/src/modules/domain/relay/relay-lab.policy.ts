@@ -1,23 +1,22 @@
-import { createHash, createPublicKey, randomBytes, randomInt, verify } from "node:crypto"
-import { sourceArchiveOf, type LessonSourceArchive } from "@modules/domain/lesson"
+import { createHash, createPublicKey, randomBytes, randomInt, timingSafeEqual, verify } from "node:crypto"
 import type { RelayUpload } from "./relay-feed.contracts"
 import { commitOf } from "./relay-harness-manifest.policy"
-import {
-    LAB_BOOT_STAGES,
-    LAB_GRADE_FAILURES,
-    type CourseLabBootView,
-    type LabAction,
-    type LabGradeRejection,
-    type ManifestLab,
-    type ManifestLabGrade,
-    type ManifestLabSource,
-    type RelayLabContract,
-    type RelayLabCut,
-    type RelayLabFile,
-    type RelayLabFileFact,
-    type RelayLabGradeFacts,
-    type RelayLabGrading,
-    type RelayLabHiddenFile,
+import { labFactsValid, packDeterministicTarGz } from "./relay-lab-archive.policy"
+import type {
+    CourseLabBootView,
+    LabAction,
+    LabGradeRejection,
+    ManifestLab,
+    ManifestLabFramework,
+    ManifestLabGrade,
+    ManifestLabSource,
+    RelayLabContract,
+    RelayLabCut,
+    RelayLabFile,
+    RelayLabFileFact,
+    RelayLabGradeFacts,
+    RelayLabGrading,
+    RelayLabHiddenFile,
 } from "./relay-lab.contracts"
 
 /** The prefix of the task id of a lab: `course:<courseId>/<lessonId>`. */
@@ -36,25 +35,47 @@ export const LAB_LOG_EVENTS_MAX = 400
 export const LAB_SUBMISSION_TIMEOUT_MS = 900_000
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/u
-const SAFE_NAME = /^[A-Za-z0-9._:-]{1,100}$/u
 const HEX_40 = /^[0-9a-f]{40}$/u
-const HEX_64 = /^[0-9a-f]{64}$/u
-const DETAIL_MAX = 300
-const MESSAGE_MAX = 1000
-const TESTS_MAX = 200
-const FILES_MAX = 40
-const CHAOS_MAX = 20
 const PATH_MAX = 300
-const SIGNATURE_MAX = 200
 const HIDDEN_FILES_MAX_BYTES = 2_000_000
 const ARCHIVE_FILES_MAX = 2000
 const ARCHIVE_MAX_BYTES = 50 * 1024 * 1024
+
+/** Course and lesson id pair identifying a lab task. */
+export interface LabTaskIds {
+    readonly courseId: string
+    readonly lessonId: string
+}
+
+/** Input to `gradeSectionOf` for building a grading manifest section. */
+export interface GradeSectionParams {
+    readonly submissionId: string
+    readonly nonce: string
+    readonly command: string
+    readonly seedOrder: ReadonlyArray<string>
+    readonly commit: string | null
+    readonly report?: string | undefined
+    readonly hidden: ReadonlyArray<RelayLabHiddenFile>
+}
+
+/** Minimal submission fields needed to evaluate a grading verdict. */
+export interface GradeSubmissionFacts {
+    readonly learnerId: string
+    readonly nonce: string
+    readonly status: string
+}
+
+/** Outcome of a cryptographic verification step that records its cause on failure. */
+interface VerifyOutcome {
+    readonly ok: boolean
+    readonly cause?: unknown
+}
 
 /** The task id of a lab: `course:<courseId>/<lessonId>`. */
 export const labTaskIdOf = (courseId: string, lessonId: string): string => `${LAB_TASK_PREFIX}${courseId}/${lessonId}`
 
 /** The course and lesson ids a `course:<courseId>/<lessonId>` task names, or null for any other task. */
-export const labIdsOfTask = (taskId: string): { readonly courseId: string; readonly lessonId: string } | null => {
+export const labIdsOfTask = (taskId: string): LabTaskIds | null => {
     if (!taskId.startsWith(LAB_TASK_PREFIX)) return null
     const [courseId, lessonId, ...rest] = taskId.slice(LAB_TASK_PREFIX.length).split("/")
     if (courseId === undefined || lessonId === undefined || rest.length > 0) return null
@@ -99,7 +120,11 @@ export const labDirValid = (dir: string): boolean =>
     dir.length > 0 && dir.length <= LAB_DIR_MAX && dir.trim() !== "" && !/\p{Cc}/u.test(dir)
 
 /** The tarball of a lab cut with the commit it was cut at. */
-export interface LabArchive extends LessonSourceArchive {
+export interface LabArchive {
+    /** The gzip-compressed ustar archive bytes. */
+    readonly content: Buffer
+    /** The lowercase hex SHA-256 of `content`. */
+    readonly sha256: string
     /** The commit it was cut at (40 hex). */
     readonly commit: string
 }
@@ -125,21 +150,14 @@ export const labArchiveOf = (contract: RelayLabContract, files: ReadonlyArray<Re
         files.every((file) => archivePathValid(file.path)) &&
         new Set(files.map((file) => file.path)).size === files.length
     if (!sound) return null
-    const archive = sourceArchiveOf(
-        [...files]
-            .sort((left, right) => byCodeUnit(left.path, right.path))
-            .map((file) => ({ path: file.path, content: file.text })),
-    )
+    const sorted = files.toSorted((left, right) => byCodeUnit(left.path, right.path))
+    const archive = packDeterministicTarGz(sorted)
     if (archive.content.length > ARCHIVE_MAX_BYTES) return null
     return { ...archive, commit: commitOf(contract.commit ?? archive.sha256) }
 }
 
 /** The link a manifest signs for a tarball: its route, its hash and its commit. */
-export const labSourceOf = (
-    ids: { readonly courseId: string; readonly lessonId: string },
-    cut: RelayLabCut,
-    archive: LabArchive,
-): ManifestLabSource => ({
+export const labSourceOf = (ids: LabTaskIds, cut: RelayLabCut, archive: LabArchive): ManifestLabSource => ({
     url: labArchivePathOf(ids.courseId, ids.lessonId, cut),
     sha256: archive.sha256,
     commit: archive.commit,
@@ -152,7 +170,7 @@ export interface LabLinks {
     /** The solution, present only when it is unlocked. */
     readonly solution?: ManifestLabSource
     /** The NestJS version, present only when it is unlocked and the lab has one. */
-    readonly framework?: { readonly nestjs: ManifestLabSource }
+    readonly framework?: ManifestLabFramework
 }
 
 /**
@@ -160,7 +178,7 @@ export interface LabLinks {
  * folder the learner chose is passed through unchanged.
  */
 export const labSectionOf = (
-    ids: { readonly courseId: string; readonly lessonId: string },
+    ids: LabTaskIds,
     contract: RelayLabContract,
     links: LabLinks,
     action: LabAction,
@@ -204,15 +222,7 @@ export const chaosOnOf = (
 }
 
 /** The grading section of a manifest: the hidden files as base64 and the random order, bound to the nonce. */
-export const gradeSectionOf = (params: {
-    readonly submissionId: string
-    readonly nonce: string
-    readonly command: string
-    readonly seedOrder: ReadonlyArray<string>
-    readonly commit: string | null
-    readonly report?: string | undefined
-    readonly hidden: ReadonlyArray<RelayLabHiddenFile>
-}): ManifestLabGrade => ({
+export const gradeSectionOf = (params: GradeSectionParams): ManifestLabGrade => ({
     submissionId: params.submissionId,
     nonce: params.nonce,
     command: params.command,
@@ -232,6 +242,12 @@ const underFolder = (path: string, into: string): boolean => {
     return path.startsWith(folder) && path.length > folder.length
 }
 
+const digestsEqual = (left: string, right: string): boolean => {
+    const leftBuf = Buffer.from(left, "utf8")
+    const rightBuf = Buffer.from(right, "utf8")
+    return leftBuf.length === rightBuf.length && timingSafeEqual(leftBuf, rightBuf)
+}
+
 /**
  * True when the hidden files are sound: relative paths each under the lab's `grading.into`, hashes that match their text, and a size the
  * manifest can carry. A lab with no grading has no hidden file to send.
@@ -246,7 +262,7 @@ export const hiddenFilesValid = (hidden: ReadonlyArray<RelayLabHiddenFile>, grad
             !file.path.includes("\\") &&
             !file.path.split("/").includes("..") &&
             underFolder(file.path, grading.into) &&
-            file.sha256 === createHash("sha256").update(file.text, "utf8").digest("hex"),
+            digestsEqual(file.sha256, createHash("sha256").update(file.text, "utf8").digest("hex")),
     )
 
 /** A random permutation of the hidden test ids (Fisher-Yates over a CSPRNG), so the run order is not guessable. */
@@ -279,18 +295,18 @@ export const normalizedPairCode = (typed: string): string | null => {
 export const pairCodeDigestOf = (code: string): string =>
     createHash("sha256").update(`relay-pair:${code}`).digest("hex")
 
-/** True when a base64 text is a SPKI Ed25519 public key. */
-export const deviceKeyValid = (publicKey: string): boolean => {
-    if (!/^[A-Za-z0-9+/]{20,120}={0,2}$/u.test(publicKey)) return false
+const checkDeviceKey = (publicKey: string): VerifyOutcome => {
+    if (!/^[A-Za-z0-9+/]{20,120}={0,2}$/u.test(publicKey)) return { ok: false }
     try {
-        return (
-            createPublicKey({ key: Buffer.from(publicKey, "base64"), format: "der", type: "spki" })
-                .asymmetricKeyType === "ed25519"
-        )
-    } catch {
-        return false
+        const key = createPublicKey({ key: Buffer.from(publicKey, "base64"), format: "der", type: "spki" })
+        return { ok: key.asymmetricKeyType === "ed25519" }
+    } catch (cause) {
+        return { ok: false, cause }
     }
 }
+
+/** True when a base64 text is a SPKI Ed25519 public key. */
+export const deviceKeyValid = (publicKey: string): boolean => checkDeviceKey(publicKey).ok
 
 /** Orders two strings by code unit, the order the canonical text sorts keys in. */
 const byCodeUnit = (left: string, right: string): number => {
@@ -302,10 +318,11 @@ const byCodeUnit = (left: string, right: string): number => {
 export const canonicalJson = (value: unknown): string => {
     if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(",")}]`
     if (value !== null && typeof value === "object") {
-        const entries = Object.entries(value as Record<string, unknown>)
+        const entries = Object.entries(value)
             .filter(([, member]) => member !== undefined)
-            .sort(([left], [right]) => byCodeUnit(left, right))
-        return `{${entries.map(([key, member]) => `${JSON.stringify(key)}:${canonicalJson(member)}`).join(",")}}`
+            .toSorted(([left], [right]) => byCodeUnit(left, right))
+        const pairs = entries.map(([key, member]) => `${JSON.stringify(key)}:${canonicalJson(member)}`).join(",")
+        return `{${pairs}}`
     }
     return JSON.stringify(value)
 }
@@ -325,22 +342,26 @@ export const gradePayloadOf = (facts: RelayLabGradeFacts): string =>
         failure: facts.failure,
     })
 
-/** True when the signature is the device key's Ed25519 signature of the result's canonical text. */
-export const gradeSignatureValid = (publicKey: string, facts: RelayLabGradeFacts): boolean => {
+const checkGradeSignature = (publicKey: string, facts: RelayLabGradeFacts): VerifyOutcome => {
     try {
         const key = createPublicKey({ key: Buffer.from(publicKey, "base64"), format: "der", type: "spki" })
-        return verify(null, Buffer.from(gradePayloadOf(facts), "utf8"), key, Buffer.from(facts.signature, "base64"))
-    } catch {
-        return false
+        const ok = verify(null, Buffer.from(gradePayloadOf(facts), "utf8"), key, Buffer.from(facts.signature, "base64"))
+        return { ok }
+    } catch (cause) {
+        return { ok: false, cause }
     }
 }
+
+/** True when the signature is the device key's Ed25519 signature of the result's canonical text. */
+export const gradeSignatureValid = (publicKey: string, facts: RelayLabGradeFacts): boolean =>
+    checkGradeSignature(publicKey, facts).ok
 
 /** What a grading result is checked against. */
 export interface GradeCheckFacts {
     /** The uploaded result. */
     readonly facts: RelayLabGradeFacts
     /** The submission the result names. */
-    readonly submission: { readonly learnerId: string; readonly nonce: string; readonly status: string }
+    readonly submission: GradeSubmissionFacts
     /** The learner the uploading device belongs to. */
     readonly deviceLearnerId: string
     /** The device's registered public key, or null. */
@@ -402,7 +423,7 @@ export const mergedLabFilesOf = (
     incoming: ReadonlyArray<RelayLabFileFact>,
 ): Array<RelayLabFileFact> => {
     const replaced = new Set(incoming.map((file) => file.path))
-    return [...held.filter((file) => !replaced.has(file.path)), ...incoming].sort((left, right) =>
+    return [...held.filter((file) => !replaced.has(file.path)), ...incoming].toSorted((left, right) =>
         byCodeUnit(left.path, right.path),
     )
 }
@@ -417,85 +438,6 @@ export const logTailOf = (chunks: ReadonlyArray<string>, max: number = LAB_LOG_T
 
 /** True when a text is at most 64 KiB in UTF-8 bytes. */
 export const fileTextFits = (text: string): boolean => Buffer.byteLength(text, "utf8") <= LAB_FILE_TEXT_MAX_BYTES
-
-/** True when a lab upload's facts are present for its kind and bounded. */
-const labFactsValid = (upload: RelayUpload): boolean => {
-    switch (upload.kind) {
-        case "lab.boot": {
-            const boot = upload.boot
-            return (
-                boot !== undefined &&
-                (LAB_BOOT_STAGES as ReadonlyArray<string>).includes(boot.stage) &&
-                ["running", "done", "failed"].includes(boot.status) &&
-                boot.detail.length <= DETAIL_MAX &&
-                Number.isSafeInteger(boot.durationMs) &&
-                boot.durationMs >= 0 &&
-                boot.durationMs <= 86_400_000
-            )
-        }
-        case "lab.tests": {
-            const run = upload.labTests
-            return (
-                run !== undefined &&
-                HEX_40.test(run.commit) &&
-                run.chaosOn.length <= CHAOS_MAX &&
-                run.chaosOn.every((id) => SAFE_NAME.test(id)) &&
-                run.tests.length <= TESTS_MAX &&
-                run.tests.every(
-                    (test) =>
-                        SAFE_NAME.test(test.id) &&
-                        test.name.length <= PATH_MAX &&
-                        test.message.length <= MESSAGE_MAX &&
-                        Number.isSafeInteger(test.durationMs) &&
-                        test.durationMs >= 0 &&
-                        test.durationMs <= 86_400_000,
-                )
-            )
-        }
-        case "lab.files": {
-            const synced = upload.labFiles
-            return (
-                synced !== undefined &&
-                HEX_40.test(synced.commit) &&
-                synced.files.length <= FILES_MAX &&
-                synced.files.every(
-                    (file) =>
-                        file.path.length <= PATH_MAX &&
-                        file.path !== "" &&
-                        !file.path.startsWith("/") &&
-                        !file.path.split("/").includes("..") &&
-                        HEX_64.test(file.sha256) &&
-                        (file.text === null || fileTextFits(file.text)),
-                )
-            )
-        }
-        case "lab.grade": {
-            const grade = upload.grade
-            return (
-                grade !== undefined &&
-                /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(
-                    grade.submissionId,
-                ) &&
-                HEX_64.test(grade.nonce) &&
-                grade.signature.length > 0 &&
-                grade.signature.length <= SIGNATURE_MAX &&
-                (grade.failure === undefined ||
-                    (LAB_GRADE_FAILURES as ReadonlyArray<string>).includes(grade.failure)) &&
-                grade.tests.length <= TESTS_MAX &&
-                grade.tests.every(
-                    (test) =>
-                        SAFE_NAME.test(test.id) &&
-                        test.message.length <= MESSAGE_MAX &&
-                        Number.isSafeInteger(test.durationMs) &&
-                        test.durationMs >= 0 &&
-                        test.durationMs <= 86_400_000,
-                )
-            )
-        }
-        default:
-            return false
-    }
-}
 
 /** True for the four upload kinds that change a lab's state instead of adding a row to the event log. */
 export const isLabUploadKind = (kind: RelayUpload["kind"]): boolean =>

@@ -1,11 +1,12 @@
 import type { JsonWebKey } from "node:crypto"
-import { Inject, Injectable } from "@nestjs/common"
-import { HTTP_CLIENT, type HttpClient } from "@modules/platform/http"
+import { Injectable, Optional } from "@nestjs/common"
 import { InjectClock, type Clock } from "@modules/platform/clock"
+import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { isRecord } from "@modules/platform/primitives"
 import { attestationOf, GITHUB_OIDC_JWKS_URL } from "./github-oidc.policy"
 import type { CiAttestationVerifier } from "./project-ci-attestation.port"
-import { InjectProjectOptions } from "./project.decorators"
+import { InjectProjectHttp, InjectProjectOptions, type ProjectJwksHttp } from "./project.decorators"
+import { ProjectLogEvent } from "./project.log-events"
 import type { ProjectOptions } from "./project.options"
 import type { CiAttestation, CiAttestationRequest } from "./project-params.contracts"
 import { DEFAULT_CI_OIDC_AUDIENCE } from "./project-repository.service"
@@ -25,9 +26,10 @@ export class GithubOidcClient implements CiAttestationVerifier {
     private fetchedAt = Number.NEGATIVE_INFINITY
 
     constructor(
-        @Inject(HTTP_CLIENT) private readonly http: HttpClient,
+        @InjectProjectHttp() private readonly http: ProjectJwksHttp,
         @InjectClock() private readonly clock: Clock,
         @InjectProjectOptions() private readonly options: ProjectOptions,
+        @Optional() @InjectLogger() private readonly logger?: Logger,
     ) {}
 
     /** Attests the run, or answers why it stays signed-only. */
@@ -58,7 +60,10 @@ export class GithubOidcClient implements CiAttestationVerifier {
             this.keys = keys.filter((key): key is JsonWebKey => isRecord(key))
             this.fetchedAt = now
             return this.keys
-        } catch {
+        } catch (cause) {
+            this.logger?.warn(ProjectLogEvent.CiUnattested, {
+                reason: cause instanceof Error ? cause.name : "unavailable",
+            })
             return this.keys.length > 0 ? this.keys : null
         }
     }

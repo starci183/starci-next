@@ -1,10 +1,9 @@
 import { markdownChunksOf } from "./mcp-chunk.policy"
 import type { Chunk } from "./mcp-embedding.policy"
-import type { McpCorpus } from "./mcp-vector.index"
+import type { McpCorpus } from "./mcp-vector.service"
 import { FILE_BYTES_MAX, isBinary, readablePathOf } from "./mcp-source.policy"
 
-/** The two locales the harness content is written in. */
-export const HARNESS_LOCALES: ReadonlyArray<"vi" | "en"> = ["vi", "en"]
+export { HARNESS_LOCALES } from "@modules/domain/harness"
 
 /** One markdown file the harness index may read, named relative to the content checkout. */
 export interface McpHarnessFile {

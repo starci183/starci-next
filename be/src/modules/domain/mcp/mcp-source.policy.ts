@@ -27,9 +27,32 @@ const DENIED_SEGMENTS: ReadonlySet<string> = new Set([
     "starci-source.json",
 ])
 
-/** A name that gives a file away whatever folder it sits in (hidden tests, rubrics, keys, answers, mutants, credentials). */
-const DENIED_NAME =
-    /(?:^|[._-])(?:hidden|rubric|answers?|solutions?|mutants?|submissions?|secrets?|credentials?)(?:[._-]|$)|\.(?:pem|key|p12|pfx|env)$|^\.env/iu
+/** Filename tokens that identify hidden tests, rubrics, keys, answers, mutants or credentials. */
+const DENIED_NAME_TOKENS: ReadonlySet<string> = new Set([
+    "hidden",
+    "rubric",
+    "answer",
+    "answers",
+    "solution",
+    "solutions",
+    "mutant",
+    "mutants",
+    "submission",
+    "submissions",
+    "secret",
+    "secrets",
+    "credential",
+    "credentials",
+])
+
+/** Secret and certificate file extensions never shown to a learner's AI. */
+const DENIED_EXTENSIONS = /\.(?:pem|key|p12|pfx|env)$/iu
+
+const isDeniedName = (segment: string): boolean => {
+    const lower = segment.toLowerCase()
+    if (lower.startsWith(".env") || DENIED_EXTENSIONS.test(lower)) return true
+    return lower.split(/[._-]+/u).some((token) => DENIED_NAME_TOKENS.has(token))
+}
 
 /** Folders a search skips because they hold dependencies or build output, not the lesson's code. */
 const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set(["node_modules", "dist", "build", "coverage", ".next"])
@@ -58,7 +81,7 @@ export const readablePathOf = (path: string): string | null => {
         return null
     const segments = path.split("/").filter((segment) => segment !== "" && segment !== ".")
     if (segments.length === 0 || segments.some((segment) => segment === ".." || /\p{Cc}/u.test(segment))) return null
-    if (segments.some((segment) => DENIED_SEGMENTS.has(segment.toLowerCase()) || DENIED_NAME.test(segment))) return null
+    if (segments.some((segment) => DENIED_SEGMENTS.has(segment.toLowerCase()) || isDeniedName(segment))) return null
     const normal = segments.join("/")
     return normal
 }
@@ -106,7 +129,10 @@ export const catalogOf = (lessonId: string, tree: LessonSourceTree): McpCatalog 
         fault: scenario.fault,
         invariant: scenario.invariant,
         guards: scenario.guards,
-        command: `starci-relay run ${lessonId} --scenario ${scenario.id}${scenario.guards[0] === undefined ? "" : ` [--guard ${scenario.guards[0]}=off]`}`,
+        command:
+            scenario.guards[0] === undefined
+                ? `starci-relay run ${lessonId} --scenario ${scenario.id}`
+                : `starci-relay run ${lessonId} --scenario ${scenario.id} [--guard ${scenario.guards[0]}=off]`,
     })),
     invariants: tree.invariants.map((invariant) => ({
         id: invariant.id,
@@ -120,11 +146,15 @@ export const catalogOf = (lessonId: string, tree: LessonSourceTree): McpCatalog 
     })),
 })
 
+/** A searchable text entry scanned by `keywordHitsOf`. */
+export interface McpSearchableText {
+    readonly path: string
+    readonly text: string
+    readonly title?: string
+}
+
 /** A literal, case-insensitive keyword search over texts: every term (at most 8) must appear on the line; hits in text order. */
-export const keywordHitsOf = (
-    texts: ReadonlyArray<{ readonly path: string; readonly text: string; readonly title?: string }>,
-    query: string,
-): Array<McpSearchHit> => {
+export const keywordHitsOf = (texts: ReadonlyArray<McpSearchableText>, query: string): Array<McpSearchHit> => {
     const terms = query
         .toLowerCase()
         .split(/\s+/u)

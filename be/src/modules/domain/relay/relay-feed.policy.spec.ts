@@ -81,7 +81,9 @@ describe("relay feed policy signing", () => {
     ])("refuses a project run with %s", (_name, request) => {
         expect(projectRunOf({ milestone: { id: "m", concepts: [] }, ...request })).toBeNull()
     })
+})
 
+describe("relay feed policy payloads", () => {
     it("signs the plan into the canonical payload so the CLI verifies it", async () => {
         const subject = await build()
         const plan = { milestone: "m", report: "r.xml", concepts: ["idempotency"] }
@@ -89,7 +91,7 @@ describe("relay feed policy signing", () => {
         expect(payloadOf(subject.manifestPayloadOf({ ...body, plan }))).toMatchObject({ value: { plan } })
     })
 
-    it("signs the Tìm sạn bug pack into the lesson payload, so `starci-relay pull --bugs` finds it", async () => {
+    it("signs the bug pack into the lesson payload, so `starci-relay pull --bugs` finds it", async () => {
         const subject = await build()
         const test = {
             id: "happy-path",

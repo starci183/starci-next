@@ -4,6 +4,7 @@ import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { ProjectEntity } from "./persistence/entities/project.entity"
 import type { ProjectSettings } from "./project.contracts"
 import { InjectProjectOptions } from "./project.decorators"
 import { ProjectLogEvent } from "./project.log-events"
@@ -11,8 +12,6 @@ import type { ProjectOptions } from "./project.options"
 import { isCiFresh, isCiSignatureValid } from "./project-ci.policy"
 import type { CiProof } from "./project-params.contracts"
 import { projectSettingsOf } from "./project-settings.policy"
-import type { ProjectRow } from "./persistence/project.rows"
-import { SELECT_PROJECT_BY_ID } from "./persistence/project.sql"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu
 
@@ -48,12 +47,12 @@ export class ProjectCiProofService {
             throw refused(ProjectErrorCode.CiSignatureInvalid)
         }
         if (!UUID.test(projectId)) throw refused(ProjectErrorCode.CiSignatureInvalid)
-        const rows: Array<ProjectRow> = await this.entityManager.query(SELECT_PROJECT_BY_ID, [projectId])
-        const [project] = rows
-        if (project === undefined || !isCiSignatureValid(project.ci_secret, timestamp, rawBody, signature)) {
+        const project = await this.entityManager.findOne(ProjectEntity, { where: { projectId } })
+        if (project === null || !isCiSignatureValid(project.ciSecret, timestamp, rawBody, signature)) {
             throw refused(ProjectErrorCode.CiSignatureInvalid)
         }
-        if (!isCiFresh(timestamp, this.clock.now(), this.settings.ciToleranceMs))
+        if (!isCiFresh(timestamp, this.clock.now(), this.settings.ciToleranceMs)) {
             throw refused(ProjectErrorCode.CiStale)
+        }
     }
 }

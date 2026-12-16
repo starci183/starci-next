@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto"
+import { isRecord } from "@modules/platform/primitives"
 import type { HarnessConverted, HarnessFile } from "./harness.contracts"
 
 /** The kinds a stored item may have. */
@@ -30,17 +31,17 @@ const LOCALIZED_FIELDS: Readonly<Record<HarnessStoredKind, ReadonlyArray<string>
     "doctor-pack": [],
 }
 
+const isHarnessStoredKind = (value: string): value is HarnessStoredKind =>
+    Object.prototype.hasOwnProperty.call(LOCALIZED_FIELDS, value)
+
 const isLocalized = (value: unknown): boolean =>
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as Record<string, unknown>)["vi"] === "string" &&
-    typeof (value as Record<string, unknown>)["en"] === "string"
+    isRecord(value) && typeof value["vi"] === "string" && typeof value["en"] === "string"
 
 /** The localized fields a stored record of a kind lacks: empty when the record is the contract's shape. */
 export const missingLocalizedOf = (kind: string, content: unknown): ReadonlyArray<string> => {
-    const fields = LOCALIZED_FIELDS[kind as HarnessStoredKind] ?? []
-    if (typeof content !== "object" || content === null) return fields
-    return fields.filter((field) => !isLocalized((content as Record<string, unknown>)[field]))
+    const fields = isHarnessStoredKind(kind) ? LOCALIZED_FIELDS[kind] : []
+    if (!isRecord(content)) return fields
+    return fields.filter((field) => !isLocalized(content[field]))
 }
 
 const withoutKeys = (record: object, keys: ReadonlyArray<string>): Record<string, unknown> =>

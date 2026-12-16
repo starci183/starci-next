@@ -1,7 +1,7 @@
 import { generateKeyPairSync, verify } from "node:crypto"
 import { Test } from "@nestjs/testing"
-import type { StoredBuild } from "@modules/domain/harness"
 import { manifestPayloadOf, signManifest, signingKeyOf } from "./relay-feed.policy"
+import type { RelayHarnessBuild } from "./relay-harness.port"
 import {
     HARNESS_PACK_MAX_BYTES,
     commitOf,
@@ -32,31 +32,38 @@ const build = async (): Promise<typeof policies> => {
     return moduleRef.get<typeof policies>(POLICY)
 }
 
-const BUILD: StoredBuild = {
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+
+interface ParseHarnessOutcome {
+    readonly harness: Record<string, unknown>
+    readonly cause?: unknown
+}
+
+const parseHarnessOutcome = (text: string): ParseHarnessOutcome => {
+    try {
+        const parsed: unknown = JSON.parse(text)
+        if (!isRecord(parsed) || !isRecord(parsed["harness"])) return { harness: {} }
+        return { harness: parsed["harness"] }
+    } catch (cause) {
+        return { harness: {}, cause }
+    }
+}
+
+const parseHarnessSection = (text: string): Record<string, unknown> => parseHarnessOutcome(text).harness
+
+const BUILD: RelayHarnessBuild = {
     id: "agent-cli",
-    order: 1,
-    title: { vi: "a", en: "a" },
-    summary: { vi: "", en: "" },
-    keys: [{ id: "llm", anyOf: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"], note: null }],
+    keys: [{ id: "llm", anyOf: ["DEMO_KEY_A", "DEMO_KEY_B"] }],
     runtime: { dir: "source", install: "npm ci", e2e: "npm run e2e", report: "e2e/reports/junit.xml" },
-    stages: [
-        {
-            id: "s1-loop",
-            order: 1,
-            title: { vi: "a", en: "a" },
-            summary: { vi: "", en: "" },
-            e2e: ["x", "y"],
-            steps: [],
-        },
-    ],
-    packPaths: ["e2e/a.ts", "source/b.ts"],
+    stages: [{ id: "s1-loop", e2e: ["x", "y"] }],
 }
 
 const SHA = "a".repeat(64)
 const COMMIT = "0123456789abcdef0123456789abcdef01234567"
 
 describe("harnessBuildManifestOf", () => {
-    it("pins the tarball with its hash and the 40 hex commit and copies the way the build runs, without any note or title", async () => {
+    it("pins the tarball with its hash and the 40 hex commit and copies the way the build runs", async () => {
         const { harnessBuildManifestOf: manifest } = await build()
 
         const section = manifest(BUILD, { sha256: SHA, commit: COMMIT, size: 1000 })
@@ -69,7 +76,7 @@ describe("harnessBuildManifestOf", () => {
             install: "npm ci",
             e2e: "npm run e2e",
             report: "e2e/reports/junit.xml",
-            keys: [{ id: "llm", anyOf: ["ANTHROPIC_API_KEY", "OPENAI_API_KEY"] }],
+            keys: [{ id: "llm", anyOf: ["DEMO_KEY_A", "DEMO_KEY_B"] }],
             stages: [{ id: "s1-loop", e2e: ["x", "y"] }],
         })
     })
@@ -105,7 +112,8 @@ describe("a signed harness manifest", () => {
         const { harnessBuildManifestOf: manifest } = await build()
         const pair = generateKeyPairSync("ed25519")
         const section = manifest(BUILD, { sha256: SHA, commit: COMMIT, size: 5 })
-        if (section === null) throw new Error("no section")
+        expect(section).not.toBeNull()
+        if (section === null) return
         const body = {
             manifestId: "m",
             taskId: "harness:build:agent-cli",
@@ -120,9 +128,9 @@ describe("a signed harness manifest", () => {
             body,
             signingKeyOf(pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString()),
         )
-        const parsed: { harness: Record<string, unknown> } = JSON.parse(manifestPayloadOf(body))
+        const harness = parseHarnessSection(manifestPayloadOf(body))
 
-        expect(Object.keys(parsed.harness)).toEqual([
+        expect(Object.keys(harness)).toEqual([
             "kind",
             "buildId",
             "source",
@@ -133,7 +141,7 @@ describe("a signed harness manifest", () => {
             "keys",
             "stages",
         ])
-        expect(Object.keys(parsed.harness["source"] as object)).toEqual(["url", "sha256", "commit"])
+        expect(isRecord(harness["source"]) ? Object.keys(harness["source"]) : []).toEqual(["url", "sha256", "commit"])
         expect(signed.payload).toBe(manifestPayloadOf(body))
         expect(
             verify(null, Buffer.from(signed.payload, "utf8"), pair.publicKey, Buffer.from(signed.signature, "base64")),
@@ -187,17 +195,19 @@ describe("doctor and trial manifest sections", () => {
         }
         const d = doctor("claude", { sha256: SHA, commit: COMMIT, size: 10 })
         const r = trial("red-test", { sha256: SHA, commit: COMMIT, size: 10 })
-        if (d === null || r === null) throw new Error("no section")
+        expect(d).not.toBeNull()
+        expect(r).not.toBeNull()
+        if (d === null || r === null) return
 
-        const doctorPayload: { harness: Record<string, unknown> } = JSON.parse(
-            manifestPayloadOf({ ...base, harness: d }),
-        )
-        const trialPayload: { harness: Record<string, unknown> } = JSON.parse(
-            manifestPayloadOf({ ...base, harness: r }),
-        )
+        const doctorHarness = parseHarnessSection(manifestPayloadOf({ ...base, harness: d }))
+        const trialHarness = parseHarnessSection(manifestPayloadOf({ ...base, harness: r }))
 
-        expect(Object.keys(doctorPayload.harness)).toEqual(["kind", "tool", "source"])
-        expect(Object.keys(trialPayload.harness)).toEqual(["kind", "trap", "source"])
-        expect(Object.keys(trialPayload.harness["source"] as object)).toEqual(["url", "sha256", "commit"])
+        expect(Object.keys(doctorHarness)).toEqual(["kind", "tool", "source"])
+        expect(Object.keys(trialHarness)).toEqual(["kind", "trap", "source"])
+        expect(isRecord(trialHarness["source"]) ? Object.keys(trialHarness["source"]) : []).toEqual([
+            "url",
+            "sha256",
+            "commit",
+        ])
     })
 })

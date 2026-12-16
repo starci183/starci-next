@@ -3,12 +3,11 @@ import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { ProjectEntity } from "./persistence/entities/project.entity"
 import { InjectProjectOptions } from "./project.decorators"
 import type { ProjectOptions } from "./project.options"
 import type { ProjectRepositoryView, SetProjectRepositoryParams } from "./project-params.contracts"
 import { repositoryOf } from "./project-repository.policy"
-import type { RepositoryRow } from "./persistence/project.rows"
-import { SELECT_OWN_PROJECT_REPOSITORY, SET_PROJECT_REPOSITORY } from "./persistence/project.sql"
 
 /** The audience the GitHub Actions OIDC token of a run must name unless the app names another. */
 export const DEFAULT_CI_OIDC_AUDIENCE = "starci-next"
@@ -32,33 +31,41 @@ export class ProjectRepositoryService {
 
     /** The binding of the learner's own project, with the audience the workflow asks its OIDC token for. */
     async view(learnerId: string, projectId: string): Promise<ProjectRepositoryView> {
-        const rows: Array<RepositoryRow> = await this.entityManager.query(SELECT_OWN_PROJECT_REPOSITORY, [
-            projectId,
-            learnerId,
-        ])
-        return this.viewOf(projectId, rows)
+        const project = await this.entityManager.findOne(ProjectEntity, {
+            select: { githubRepository: true, githubRepositoryId: true },
+            where: { projectId, learnerId },
+        })
+        return this.viewOf(projectId, project)
     }
 
     /** Binds the learner's own project to a repository, `owner/name` or a pasted github.com address. */
     async set(params: SetProjectRepositoryParams): Promise<ProjectRepositoryView> {
         const repository = repositoryOf(params.repository)
-        const rows: Array<RepositoryRow> = await this.entityManager.query(SET_PROJECT_REPOSITORY, [
-            params.projectId,
-            params.learnerId,
+        const project = await this.entityManager.findOne(ProjectEntity, {
+            where: { projectId: params.projectId, learnerId: params.learnerId },
+        })
+        if (project === null) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+        const nextRepoId = project.githubRepository === repository ? project.githubRepositoryId : null
+        await this.entityManager.update(
+            ProjectEntity,
+            { projectId: params.projectId, learnerId: params.learnerId },
+            { githubRepository: repository, githubRepositoryId: nextRepoId, updatedAt: this.clock.now() },
+        )
+        return {
+            projectId: params.projectId,
             repository,
-            this.clock.now(),
-        ])
-        return this.viewOf(params.projectId, rows)
+            repositoryId: nextRepoId,
+            audience: this.audience,
+        }
     }
 
-    /** The view of the row a read or a write answered; no row means the project is not the learner's. */
-    private viewOf(projectId: string, rows: ReadonlyArray<RepositoryRow>): ProjectRepositoryView {
-        const row = rows[0]
-        if (row === undefined) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+    /** The view of the row a read answered; null means the project is not the learner's. */
+    private viewOf(projectId: string, row: ProjectEntity | null): ProjectRepositoryView {
+        if (row === null) throw new ProjectError({ code: ProjectErrorCode.NotFound })
         return {
             projectId,
-            repository: row.github_repository,
-            repositoryId: row.github_repository_id,
+            repository: row.githubRepository,
+            repositoryId: row.githubRepositoryId,
             audience: this.audience,
         }
     }

@@ -1,18 +1,25 @@
 import { Injectable, Optional } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
-import { InjectExperienceProducer, type ExperienceProducer } from "@modules/domain/career"
-import { InjectCiAttestation, type CiAttestationVerifier } from "@modules/domain/project"
+import { IsNull, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectInbox, type Inbox } from "@modules/platform/inbox"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
+import { eachInOrder } from "@modules/platform/primitives"
 import { HarnessError, HarnessErrorCode } from "./errors/harness.error"
-import { buildExperienceOf } from "./harness-experience.policy"
+import {
+    InjectHarnessCiAttestation,
+    type HarnessCiAttestationVerifier,
+} from "./harness-ci-attestation.port"
 import { harnessRunOf, type HarnessCiDelivery, type HarnessCiDocument } from "./harness-ci.policy"
+import { buildExperienceOf } from "./harness-experience.policy"
+import {
+    InjectHarnessExperienceProducer,
+    type HarnessExperienceProducer,
+} from "./harness-experience.port"
 import { HarnessReadService } from "./harness-read.service"
 import { HarnessLogEvent } from "./harness.log-events"
-import type { BindingRow } from "./persistence/harness.rows"
-import { INSERT_PROOF, SELECT_BINDING_BY_ID, SET_BINDING_REPOSITORY_ID } from "./persistence/harness.sql"
+import { HarnessBuildBindingEntity } from "./persistence/entities/harness-build-binding.entity"
+import { HarnessStageProofEntity } from "./persistence/entities/harness-stage-proof.entity"
 
 /** The inbox source of the CI deliveries to the harness door; the binding and the CI run id are the delivery key. */
 const CI_INBOX_SOURCE = "harness-ci"
@@ -39,9 +46,9 @@ export class HarnessCiService {
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
         private readonly reads: HarnessReadService,
-        @Optional() @InjectInbox() private readonly inbox?: Inbox,
-        @Optional() @InjectCiAttestation() private readonly attestation?: CiAttestationVerifier,
-        @Optional() @InjectExperienceProducer() private readonly experiences?: ExperienceProducer,
+        @InjectInbox() private readonly inbox: Inbox,
+        @Optional() @InjectHarnessCiAttestation() private readonly attestation?: HarnessCiAttestationVerifier,
+        @Optional() @InjectHarnessExperienceProducer() private readonly experiences?: HarnessExperienceProducer,
     ) {}
 
     /**
@@ -51,30 +58,35 @@ export class HarnessCiService {
      */
     async recordRun(delivery: HarnessCiDelivery): Promise<HarnessCiReceipt> {
         const document = harnessRunOf(delivery.rawBody)
-        const binding = await this.bindingOf(delivery.bindingId)
-        const key = `${binding.binding_id}:${document.runId}`
-        if (this.inbox !== undefined && !(await this.inbox.claim(CI_INBOX_SOURCE, key))) return { recorded: 0 }
+        const key = `${delivery.bindingId ?? ""}:${document.runId}`
+        if (!(await this.inbox.claim(CI_INBOX_SOURCE, key))) return { recorded: 0 }
         try {
+            const binding = await this.bindingOf(delivery.bindingId)
             await this.attest(binding, document, delivery.oidcToken)
             return { recorded: await this.apply(binding, document) }
         } catch (cause) {
-            if (this.inbox !== undefined) await this.inbox.release(CI_INBOX_SOURCE, key)
+            await this.inbox.release(CI_INBOX_SOURCE, key)
             throw cause
         }
     }
 
-    private async bindingOf(bindingId: string | undefined): Promise<BindingRow> {
+    private async bindingOf(bindingId: string | undefined): Promise<HarnessBuildBindingEntity> {
         if (bindingId === undefined || !UUID.test(bindingId)) {
             throw new HarnessError({ code: HarnessErrorCode.CiBindingUnknown })
         }
-        const rows: Array<BindingRow> = await this.entityManager.query(SELECT_BINDING_BY_ID, [bindingId])
-        const [binding] = rows
-        if (binding === undefined) throw new HarnessError({ code: HarnessErrorCode.CiBindingUnknown })
+        const binding = await this.entityManager.findOne(HarnessBuildBindingEntity, {
+            where: { bindingId },
+        })
+        if (binding === null) throw new HarnessError({ code: HarnessErrorCode.CiBindingUnknown })
         return binding
     }
 
     /** Asks GitHub, through the attestation port, whether it vouches for the run; any other answer is HARNESS_CI_NOT_ATTESTED. */
-    private async attest(binding: BindingRow, document: HarnessCiDocument, token: string | undefined): Promise<void> {
+    private async attest(
+        binding: HarnessBuildBindingEntity,
+        document: HarnessCiDocument,
+        token: string | undefined,
+    ): Promise<void> {
         const refused = (reason: string): HarnessError => {
             this.logger.warn(HarnessLogEvent.CiRefused, { reason })
             return new HarnessError({ code: HarnessErrorCode.CiNotAttested })
@@ -83,42 +95,54 @@ export class HarnessCiService {
         const attestation = await this.attestation.attest({
             token,
             repository: binding.repository,
-            repositoryId: binding.repository_id,
+            repositoryId: binding.repositoryId,
             commit: document.commit,
             runId: document.runId,
         })
         if (attestation.kind !== "attested") throw refused(attestation.reason)
-        if (binding.repository_id === null) {
-            await this.entityManager.query(SET_BINDING_REPOSITORY_ID, [binding.binding_id, attestation.repositoryId])
+        if (binding.repositoryId === null) {
+            await this.entityManager.update(
+                HarnessBuildBindingEntity,
+                { bindingId: binding.bindingId, repositoryId: IsNull() },
+                { repositoryId: attestation.repositoryId },
+            )
         }
     }
 
-    private async apply(binding: BindingRow, document: HarnessCiDocument): Promise<number> {
+    private async apply(binding: HarnessBuildBindingEntity, document: HarnessCiDocument): Promise<number> {
         const builds = await this.reads.storedBuilds()
-        const build = builds.find((each) => each.id === binding.build_id)
+        const build = builds.find((each) => each.id === binding.buildId)
         if (build === undefined) return 0
-        let recorded = 0
-        for (const result of document.results) {
-            const known =
+        const matching = document.results.filter(
+            (result) =>
                 result.build === build.id &&
-                build.stages.some((stage) => stage.id === result.stage && stage.e2e.includes(result.e2e))
-            if (!known) continue
-            const inserted: Array<unknown> = await this.entityManager.query(INSERT_PROOF, [
-                binding.learner_id,
-                build.id,
-                result.stage,
-                result.e2e,
-                document.runId,
-                result.passed,
-                document.commit,
-                binding.binding_id,
-                this.clock.now(),
-            ])
-            recorded += inserted.length
-        }
+                build.stages.some((stage) => stage.id === result.stage && stage.e2e.includes(result.e2e)),
+        )
+        let recorded = 0
+        await eachInOrder(matching, async (result) => {
+            const inserted = await this.entityManager
+                .createQueryBuilder(HarnessStageProofEntity, "proof")
+                .insert()
+                .into(HarnessStageProofEntity)
+                .values({
+                    learnerId: binding.learnerId,
+                    buildId: build.id,
+                    stageId: result.stage,
+                    e2eId: result.e2e,
+                    runId: document.runId,
+                    passed: result.passed,
+                    commitSha: document.commit,
+                    bindingId: binding.bindingId,
+                    recordedAt: this.clock.now(),
+                })
+                .orIgnore()
+                .returning("e2e_id")
+                .execute()
+            recorded += Array.isArray(inserted.raw) ? inserted.raw.length : 0
+        })
         this.logger.info(HarnessLogEvent.ProofRecorded, { runId: document.runId, buildId: build.id, recorded })
         if (recorded > 0 && this.experiences !== undefined) {
-            const params = buildExperienceOf(binding.learner_id, build, await this.reads.proofs(binding.learner_id))
+            const params = buildExperienceOf(binding.learnerId, build, await this.reads.proofs(binding.learnerId))
             if (params !== null) await this.experiences.produce(params)
         }
         return recorded

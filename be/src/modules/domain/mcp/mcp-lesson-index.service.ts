@@ -3,7 +3,7 @@ import { LessonReadService } from "@modules/domain/lesson"
 import { McpError, McpErrorCode } from "./errors/mcp.error"
 import { lessonChunksWithAccessOf, lessonDocsOf } from "./mcp-lesson.policy"
 import { McpSourceService } from "./mcp-source.service"
-import { McpVectorIndex, type McpSyncReport } from "./mcp-vector.index"
+import { McpVectorService, type McpSyncReport } from "./mcp-vector.service"
 
 /** The two locales every lesson is written in; each is its own scope of the index. */
 const LESSON_LOCALES: ReadonlyArray<"vi" | "en"> = ["vi", "en"]
@@ -29,7 +29,7 @@ export class McpLessonIndexService {
     constructor(
         private readonly lessons: LessonReadService,
         private readonly source: McpSourceService,
-        private readonly vectors: McpVectorIndex,
+        private readonly vectors: McpVectorService,
     ) {}
 
     /** Syncs every live lesson; a lesson without a source tree only has its text indexed. */
@@ -46,8 +46,10 @@ export class McpLessonIndexService {
         })
         const scopes: Array<McpSyncReport> = []
         const withoutSource: Array<string> = []
-        for (const { id } of catalog) {
-            for (const locale of LESSON_LOCALES) {
+        await catalog.reduce<Promise<void>>(async (prevLesson, { id }) => {
+            await prevLesson
+            await LESSON_LOCALES.reduce<Promise<void>>(async (prevLocale, locale) => {
+                await prevLocale
                 const all = lessonDocsOf(await this.lessons.read({ id, locale, isPremium: true }))
                 const open = lessonDocsOf(await this.lessons.read({ id, locale, isPremium: false }))
                 const report = await this.vectors.sync(
@@ -60,11 +62,12 @@ export class McpLessonIndexService {
                     true,
                 )
                 if (report !== null) scopes.push(report)
-            }
+            }, Promise.resolve())
             try {
+                const chunks = await this.source.chunks(id)
                 const report = await this.vectors.sync(
                     { scope: { kind: "code", sourceId: id, locale: "und" }, access: "premium", readable: ["premium"] },
-                    await this.source.chunks(id),
+                    chunks,
                     true,
                 )
                 if (report !== null) scopes.push(report)
@@ -72,7 +75,7 @@ export class McpLessonIndexService {
                 if (!(cause instanceof McpError) || cause.code !== McpErrorCode.SourceUnavailable) throw cause
                 withoutSource.push(id)
             }
-        }
+        }, Promise.resolve())
         return { lessons: catalog.length, scopes, withoutSource }
     }
 }

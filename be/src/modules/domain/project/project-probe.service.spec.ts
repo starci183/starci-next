@@ -1,6 +1,5 @@
-import { readdirSync, readFileSync } from "node:fs"
-import { join } from "node:path"
 import { Test } from "@nestjs/testing"
+import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
 import { builder, FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import {
     conceptRowOf,
@@ -9,33 +8,25 @@ import {
     PROJECT_NOW,
     projectRowOf,
 } from "@tests/fixtures/builders/project.builder"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { PROBE_TRANSPORT, type ProbeReply, type ProbeTransport } from "@modules/integrations/probe"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
-import { TIMER } from "@modules/platform/retry"
+import { isRecord } from "@modules/platform/primitives"
+import { TIMER, type Timer } from "@modules/platform/retry"
 import { ProjectError } from "./errors/project.error"
+import { ProjectConceptEntity } from "./persistence/entities/project-concept.entity"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectProbeRunEntity } from "./persistence/entities/project-probe-run.entity"
+import type { EvidenceInput } from "./project.contracts"
 import { PROJECT_OPTIONS } from "./project.decorators"
 import type { ProjectOptions } from "./project.options"
-import type { CheckSetFiles } from "./project-check-set.contracts"
-import { PROJECT_CHECK_SOURCE, type ProjectCheckSource } from "./project-check-set.port"
 import { ProjectCheckSetService } from "./project-check-set.service"
+import { PROJECT_ENTITLEMENT, type ProjectEntitlementPort } from "./project-entitlement.port"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { ProjectProbeService } from "./project-probe.service"
 import { ProjectProbeSinkService } from "./project-probe-sink.service"
-import { COUNT_PROBE_RUNS, INSERT_PROBE_RUN, SELECT_CONCEPTS, SELECT_PROJECT } from "./persistence/project.sql"
 
 const RUN_ID = "50000000-0000-4000-8000-000000000009"
-const CHECKS = join(__dirname, "..", "..", "..", "tests", "fixtures", "project-checks")
-
-/** The check set of the content copy the tests carry: the probes are data, read exactly as the server reads them. */
-const files: CheckSetFiles = {
-    version: "fixture",
-    catalog: readFileSync(join(CHECKS, "catalog.yaml"), "utf8"),
-    probes: Object.fromEntries(
-        readdirSync(join(CHECKS, "probes")).map((name) => [name, readFileSync(join(CHECKS, "probes", name), "utf8")]),
-    ),
-}
 
 const ok = (status: number, body = "{}", headers: Record<string, string> = {}): ProbeReply => ({
     ok: true,
@@ -43,6 +34,34 @@ const ok = (status: number, body = "{}", headers: Record<string, string> = {}): 
     headers,
     body,
 })
+
+const toProjectEntity = (): ProjectEntity => {
+    const row = projectRowOf()
+    return Object.assign(new ProjectEntity(), {
+        projectId: row.project_id,
+        learnerId: row.learner_id,
+        name: row.name,
+        kind: row.kind,
+        topic: row.topic,
+        language: row.language,
+        stack: row.stack,
+        track: row.track,
+        repoUrl: row.repo_url,
+        deployedUrl: row.deployed_url,
+        ciSecret: row.ci_secret,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    })
+}
+
+const toConceptEntity = (row: ReturnType<typeof conceptRowOf>): ProjectConceptEntity =>
+    Object.assign(new ProjectConceptEntity(), {
+        projectId: row.project_id,
+        conceptId: row.concept_id,
+        location: row.location,
+        endpoint: row.endpoint,
+        sampleBody: row.sample_body,
+    })
 
 interface World {
     readonly premium?: boolean
@@ -53,31 +72,36 @@ interface World {
 
 const build = async (world: World = {}, options: ProjectOptions = {}) => {
     const em = mockEntityManager({
-        query: [
-            [SELECT_PROJECT, [projectRowOf()]],
-            [COUNT_PROBE_RUNS, [{ total: world.recent ?? 0 }]],
-            [SELECT_CONCEPTS, world.pointers ?? []],
-            [INSERT_PROBE_RUN, [{ run_id: RUN_ID }]],
-        ],
+        findOne: [ProjectEntity, toProjectEntity()],
+        count: [ProjectProbeRunEntity, world.recent ?? 0],
+        find: [ProjectConceptEntity, (world.pointers ?? []).map((row) => toConceptEntity(row))],
+        save: [ProjectProbeRunEntity, Object.assign(new ProjectProbeRunEntity(), { runId: RUN_ID })],
     })
     const tx = fakeTransaction(em)
-    const entitlement = mock<EntitlementService>()
+    const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(world.premium ?? true)
     const http = mock<ProbeTransport>()
     const reply = world.reply ?? (() => ok(200))
     http.send.mockImplementation((request) => Promise.resolve(reply(request.url)))
     const evidence = mock<ProjectEvidenceService>()
-    const source: ProjectCheckSource = { read: () => Promise.resolve(files) }
+    const checkSet = mock<ProjectCheckSetService>()
+    checkSet.current.mockResolvedValue(fixtureCheckSet())
+    const timer = mock<Timer>()
+    timer.schedule.mockImplementation((callback: () => void) => {
+        callback()
+        return () => undefined
+    })
+    const sink = mock<ProjectProbeSinkService>()
+    Object.defineProperty(sink, "available", { value: false })
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectProbeService,
-            ProjectCheckSetService,
-            ProjectProbeSinkService,
-            { provide: PROJECT_CHECK_SOURCE, useValue: source },
+            { provide: ProjectCheckSetService, useValue: checkSet },
+            { provide: ProjectProbeSinkService, useValue: sink },
             { provide: CAREER_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
-            { provide: TIMER, useValue: { schedule: (callback: () => void) => (callback(), () => undefined) } },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: TIMER, useValue: timer },
+            { provide: PROJECT_ENTITLEMENT, useValue: entitlement },
             { provide: PROJECT_OPTIONS, useValue: builder<ProjectOptions>({})(options) },
             { provide: ProjectEvidenceService, useValue: evidence },
             { provide: PROBE_TRANSPORT, useValue: http },
@@ -86,13 +110,8 @@ const build = async (world: World = {}, options: ProjectOptions = {}) => {
     return { service: moduleRef.get(ProjectProbeService), http, evidence }
 }
 
-const appended = (evidence: ReturnType<typeof mock<ProjectEvidenceService>>) =>
-    (evidence.append.mock.calls[0]?.[2] ?? []) as ReadonlyArray<{
-        conceptId: string
-        ref: string
-        passed: boolean
-        detail: Record<string, unknown>
-    }>
+const appended = (evidence: ReturnType<typeof mock<ProjectEvidenceService>>): ReadonlyArray<EvidenceInput> =>
+    evidence.append.mock.calls[0]?.[2] ?? []
 
 describe("ProjectProbeService run", () => {
     it("refuses a learner without a subscription before anything is sent", async () => {
@@ -116,11 +135,14 @@ describe("ProjectProbeService run", () => {
         const reasons = Object.fromEntries(run.results.map((result) => [result.probeId, result.reason]))
         expect(reasons).toMatchObject({ health: "ok", readiness: "ready", "invalid-input": "needs-endpoint" })
         const rows = appended(evidence)
-        expect(rows.map((row) => `${row.conceptId}:${row.ref}`).sort()).toEqual([
+        expect(rows.map((row) => `${row.conceptId}:${row.ref}`).sort((a, b) => a.localeCompare(b))).toEqual([
             "health-probe-semantics:health",
             "health-probe-semantics:readiness",
         ])
-        expect(rows[0]?.detail).toMatchObject({ question: { vi: expect.any(String), en: expect.any(String) } })
+        const question = rows[0]?.detail["question"]
+        expect(isRecord(question) && typeof question["vi"] === "string" && typeof question["en"] === "string").toBe(
+            true,
+        )
         expect(run.passed).toBe(true)
     })
 
@@ -136,7 +158,10 @@ describe("ProjectProbeService run", () => {
             reason: "no-429",
         })
         const burst = appended(evidence).find((row) => row.ref === "burst")
-        expect(burst).toMatchObject({ passed: false, detail: { reason: "no-429", text: { en: expect.any(String) } } })
+        expect(burst?.passed).toBe(false)
+        expect(burst?.detail["reason"]).toBe("no-429")
+        const text = burst?.detail["text"]
+        expect(isRecord(text) && typeof text["en"] === "string").toBe(true)
     })
 
     it("moves no concept when a request gets no response, and skips a sink probe while no sink is declared", async () => {

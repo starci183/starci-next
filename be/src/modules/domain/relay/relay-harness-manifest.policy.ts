@@ -1,12 +1,19 @@
 import { createHash } from "node:crypto"
-import type { StoredBuild } from "@modules/domain/harness"
 import type { ManifestHarnessBuild, ManifestHarnessDoctor, ManifestHarnessTrial } from "./relay-feed.contracts"
+import type { RelayHarnessBuild } from "./relay-harness.port"
 
 /** The prefix of the task id of a harness build task, with the build id after it. */
 const BUILD_TASK = "harness:build:"
 
 /** The largest tarball the CLI takes. */
 export const HARNESS_PACK_MAX_BYTES: number = 50 * 1024 * 1024
+
+/** Pack metadata supplied when building a harness manifest section. */
+export interface HarnessPackMeta {
+    readonly sha256: string
+    readonly commit: string
+    readonly size: number
+}
 
 /** The path of a build tarball on the StarCi origin; the CLI sends its device token to it. */
 export const harnessBuildPackPathOf = (buildId: string): string => `/api/relay/harness/build/${buildId}/source.tgz`
@@ -18,9 +25,9 @@ export const harnessBuildIdOfTask = (taskId: string): string | null => {
     return /^[a-z0-9][a-z0-9-]{0,63}$/u.test(id) ? id : null
 }
 
-/** The 40 hex commit a manifest pins: the content version itself when it is one, else the SHA-1 hex of the version label (a local checkout). */
+/** The 40 hex commit a manifest pins: the content version itself when it is one, else the 40-hex SHA-256 prefix of the version label. */
 export const commitOf = (version: string): string =>
-    /^[0-9a-f]{40}$/u.test(version) ? version : createHash("sha1").update(version).digest("hex")
+    /^[0-9a-f]{40}$/u.test(version) ? version : createHash("sha256").update(version).digest("hex").slice(0, 40)
 
 /**
  * The harness section a build manifest signs: the tarball link with its hash and the 40 hex content commit (`commitOf`), how the build installs
@@ -28,8 +35,8 @@ export const commitOf = (version: string): string =>
  * tarball is empty or over the CLI limit, so the manifest is refused instead of signing a link the CLI would refuse.
  */
 export const harnessBuildManifestOf = (
-    build: StoredBuild,
-    pack: { readonly sha256: string; readonly commit: string; readonly size: number },
+    build: RelayHarnessBuild,
+    pack: HarnessPackMeta,
 ): ManifestHarnessBuild | null => {
     if (pack.size > HARNESS_PACK_MAX_BYTES || pack.size < 1) return null
     return {
@@ -69,28 +76,19 @@ export const harnessDoctorPackPathOf = (tool: string): string => `/api/relay/har
 export const harnessTrapPackPathOf = (trap: string): string => `/api/relay/harness/trial/${trap}/trap.tgz`
 
 /** The pinned link of a pack: its path, SHA-256 and 40 hex commit; null when the tarball is empty or over the CLI limit. */
-const sourceOf = (
-    url: string,
-    pack: { readonly sha256: string; readonly commit: string; readonly size: number },
-): ManifestHarnessDoctor["source"] | null =>
+const sourceOf = (url: string, pack: HarnessPackMeta): ManifestHarnessDoctor["source"] | null =>
     pack.size > HARNESS_PACK_MAX_BYTES || pack.size < 1
         ? null
         : { url, sha256: pack.sha256, commit: commitOf(pack.commit) }
 
 /** The signed doctor section of one tool. */
-export const harnessDoctorManifestOf = (
-    tool: "claude" | "codex",
-    pack: { readonly sha256: string; readonly commit: string; readonly size: number },
-): ManifestHarnessDoctor | null => {
+export const harnessDoctorManifestOf = (tool: "claude" | "codex", pack: HarnessPackMeta): ManifestHarnessDoctor | null => {
     const source = sourceOf(harnessDoctorPackPathOf(tool), pack)
     return source === null ? null : { kind: "doctor", tool, source }
 }
 
 /** The signed trial section of one trap. */
-export const harnessTrialManifestOf = (
-    trap: string,
-    pack: { readonly sha256: string; readonly commit: string; readonly size: number },
-): ManifestHarnessTrial | null => {
+export const harnessTrialManifestOf = (trap: string, pack: HarnessPackMeta): ManifestHarnessTrial | null => {
     const source = sourceOf(harnessTrapPackPathOf(trap), pack)
     return source === null ? null : { kind: "trial", trap, source }
 }

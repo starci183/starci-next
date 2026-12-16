@@ -1,24 +1,23 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { IsNull, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf, LIST_ROWS_MAX, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { McpError, McpErrorCode } from "./errors/mcp.error"
 import { InjectMcpOptions } from "./mcp.decorators"
 import type { McpOptions } from "./mcp.options"
 import type { McpTokenIssued, McpTokenView } from "./mcp.contracts"
 import { bearerTokenOf, mcpTokenDigest, mcpTokenHint, mcpTokenNameOf, mcpTokenSecret } from "./mcp-token.policy"
-import type { McpTokenRow } from "./persistence/mcp.rows"
-import { INSERT_TOKEN, REVOKE_TOKEN, SELECT_TOKENS, TOUCH_BY_DIGEST } from "./persistence/mcp.sql"
+import { McpTokenEntity } from "./persistence/entities/mcp-token.entity"
 
-/** One SQL constant of the mcp persistence. */
-type SqlText = ReturnType<typeof sql>
+/** Optional HTTP `Authorization` header value. */
+export type OptionalAuthorizationHeader = string | undefined
 
-const viewOf = (row: McpTokenRow): McpTokenView => ({
-    id: row.token_id,
+const viewOf = (row: McpTokenEntity): McpTokenView => ({
+    id: row.tokenId,
     name: row.name,
     hint: row.hint,
-    createdAt: row.created_at.toISOString(),
-    lastUsedAt: row.last_used_at === null ? null : row.last_used_at.toISOString(),
+    createdAt: row.createdAt.toISOString(),
+    lastUsedAt: row.lastUsedAt === null ? null : row.lastUsedAt.toISOString(),
 })
 
 @Injectable()
@@ -37,49 +36,61 @@ export class McpTokenService {
     async issue(learnerId: string, name: string): Promise<McpTokenIssued> {
         const clean = mcpTokenNameOf(name)
         if (clean === null) throw new McpError({ code: McpErrorCode.TokenNameInvalid })
-        if ((await this.list(learnerId)).length >= this.options.tokenLimit)
+        if ((await this.list(learnerId)).length >= this.options.tokenLimit) {
             throw new McpError({ code: McpErrorCode.TokenLimit })
+        }
         const secret = mcpTokenSecret()
-        const rows: Array<McpTokenRow> = await this.run(INSERT_TOKEN, [
-            learnerId,
-            clean,
-            mcpTokenDigest(secret),
-            mcpTokenHint(secret),
-            this.clock.now(),
-        ])
-        const row = rows[0]
-        if (row === undefined) throw new McpError({ code: McpErrorCode.TokenInvalid })
+        const row = await this.entityManager.save(
+            McpTokenEntity,
+            this.entityManager.create(McpTokenEntity, {
+                learnerId,
+                name: clean,
+                tokenDigest: mcpTokenDigest(secret),
+                hint: mcpTokenHint(secret),
+                createdAt: this.clock.now(),
+                lastUsedAt: null,
+                revokedAt: null,
+            }),
+        )
         return { ...viewOf(row), secret }
     }
 
     /** The learner's working tokens, newest first. */
     async list(learnerId: string): Promise<ReadonlyArray<McpTokenView>> {
-        const rows: Array<McpTokenRow> = await this.run(SELECT_TOKENS, [learnerId, LIST_ROWS_MAX])
+        const rows = await this.entityManager.find(McpTokenEntity, {
+            where: { learnerId, revokedAt: IsNull() },
+            order: { createdAt: "DESC", tokenId: "ASC" },
+            take: LIST_ROWS_MAX,
+        })
         return rows.map((row) => viewOf(row))
     }
 
     /** Revokes one of the learner's tokens at once; a foreign or unknown id is not found. */
     async revoke(learnerId: string, tokenId: string): Promise<string> {
-        const rows: Array<{ token_id: string }> = await this.run(REVOKE_TOKEN, [tokenId, learnerId, this.clock.now()])
-        const row = rows[0]
-        if (row === undefined) throw new McpError({ code: McpErrorCode.TokenNotFound })
-        return row.token_id
+        const result = await this.entityManager.update(
+            McpTokenEntity,
+            { tokenId, learnerId, revokedAt: IsNull() },
+            { revokedAt: this.clock.now() },
+        )
+        if ((result.affected ?? 0) === 0) throw new McpError({ code: McpErrorCode.TokenNotFound })
+        return tokenId
     }
 
     /** The learner an `Authorization` header proves, touching the token's last use; anything else is MCP_TOKEN_INVALID. */
-    async authenticate(authorization: string | undefined): Promise<string> {
+    async authenticate(authorization: OptionalAuthorizationHeader): Promise<string> {
         const secret = bearerTokenOf(authorization)
         if (secret === null) throw new McpError({ code: McpErrorCode.TokenInvalid })
-        const rows: Array<{ learner_id: string }> = await this.run(TOUCH_BY_DIGEST, [
-            mcpTokenDigest(secret),
-            this.clock.now(),
-        ])
-        const row = rows[0]
-        if (row === undefined) throw new McpError({ code: McpErrorCode.TokenInvalid })
-        return row.learner_id
-    }
-
-    private run<T>(statement: SqlText, params: ReadonlyArray<unknown>): Promise<T> {
-        return this.entityManager.query(statement, [...params])
+        const digest = mcpTokenDigest(secret)
+        const token = await this.entityManager.findOne(McpTokenEntity, {
+            select: { tokenId: true, learnerId: true },
+            where: { tokenDigest: digest, revokedAt: IsNull() },
+        })
+        if (token === null) throw new McpError({ code: McpErrorCode.TokenInvalid })
+        await this.entityManager.update(
+            McpTokenEntity,
+            { tokenId: token.tokenId, revokedAt: IsNull() },
+            { lastUsedAt: this.clock.now() },
+        )
+        return token.learnerId
     }
 }
