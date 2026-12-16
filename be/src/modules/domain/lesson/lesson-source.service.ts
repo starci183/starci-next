@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
-import type { VersionRow } from "./persistence/lesson.rows"
-import { SELECT_PUBLISHED } from "./persistence/lesson.sql"
+import type { LessonContent } from "./lesson.contracts"
+import { LessonVersionEntity } from "./persistence/entities/lesson-version.entity"
 import { sourceArchiveOf, type LessonSourceArchive, type LessonSourceCode } from "./lesson-source-archive.policy"
 import type { LessonSourceTree } from "./lesson-source-tree.contracts"
 import { lessonSourceTreeOf } from "./lesson-source-tree.policy"
@@ -36,6 +36,27 @@ export interface LessonSourcePack extends LessonSourceArchive {
     readonly commit: string
 }
 
+/** Optional lesson source tree result. */
+export type OptionalLessonSourceTree = LessonSourceTree | null
+
+/** Optional lesson source pack result. */
+export type OptionalLessonSourcePack = LessonSourcePack | null
+
+/** Optional lesson source archive result. */
+export type OptionalLessonSourceArchive = LessonSourceArchive | null
+
+/** Minimal version slice needed to build a deterministic tarball. */
+export interface LessonArchiveSource {
+    readonly lessonId: string
+    readonly version: string
+    readonly content: LessonContent
+}
+
+interface LiveLessonSource {
+    readonly version: string
+    readonly code: ReadonlyArray<LessonSourceCode>
+}
+
 @Injectable()
 /**
  * The one read of a lesson's source tree (the lesson folder's `source/` in the content repository, at the content commit the
@@ -55,18 +76,19 @@ export class LessonSourceService {
      * fault, invariant, guard names) and the invariants with where the code walk places them, at the content commit; null when
      * the lesson is not live or ships no source. No hidden scenario, challenge, rubric, expected output or hint is in it.
      */
-    async tree(lessonId: string): Promise<LessonSourceTree | null> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [lessonId])
-        const row = rows[0]
-        return row === undefined ? null : lessonSourceTreeOf(row.version, row.content)
+    async tree(lessonId: string): Promise<OptionalLessonSourceTree> {
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, status: "published" },
+        })
+        return row === null ? null : lessonSourceTreeOf(row.version, row.content)
     }
 
     /** One file of the lesson's source, by its path in the tree; not found for any other path. */
     async read(lessonId: string, path: string): Promise<LessonSourceRead> {
-        const { row, code } = await this.live(lessonId)
+        const { version, code } = await this.live(lessonId)
         const file = code.find((each) => each.path === path)
         if (file === undefined) throw new LessonError({ code: LessonErrorCode.NotFound })
-        return { lessonId, commit: row.version, path: file.path, content: file.content }
+        return { lessonId, commit: version, path: file.path, content: file.content }
     }
 
     /** The lines of the lesson's source that hold the text (case-insensitive), in path and line order, 200 at most. */
@@ -85,31 +107,33 @@ export class LessonSourceService {
     }
 
     /** The tarball of the lesson's source, cut once per lesson and commit; null when the live version ships no source. */
-    async archive(lessonId: string): Promise<LessonSourcePack | null> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [lessonId])
-        const row = rows[0]
-        if (row === undefined) return null
+    async archive(lessonId: string): Promise<OptionalLessonSourcePack> {
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, status: "published" },
+        })
+        if (row === null) return null
         const archive = this.archiveOf(row)
         return archive === null ? null : { ...archive, lessonId, commit: row.version }
     }
 
-    /** The tarball of the lesson's Tìm sạn bug pack (`bugs/source/`), cut once per lesson and commit; null when it ships none. */
-    async bugsArchive(lessonId: string): Promise<LessonSourcePack | null> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [lessonId])
-        const row = rows[0]
-        if (row === undefined) return null
+    /** The tarball of the lesson's bug-hunt pack (`bugs/source/`), cut once per lesson and commit; null when it ships none. */
+    async bugsArchive(lessonId: string): Promise<OptionalLessonSourcePack> {
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, status: "published" },
+        })
+        if (row === null) return null
         const archive = this.bugsArchiveOf(row)
         return archive === null ? null : { ...archive, lessonId, commit: row.version }
     }
 
     /** The tarball of a stored version's bug pack, cut once per lesson and version; null when it ships no `bugs/source/`. */
-    bugsArchiveOf(row: VersionRow): LessonSourceArchive | null {
-        return this.cut(`${row.lesson_id}@${row.version}#bugs`, row.content.bugsCode ?? [])
+    bugsArchiveOf(row: LessonArchiveSource): OptionalLessonSourceArchive {
+        return this.cut(`${row.lessonId}@${row.version}#bugs`, row.content.bugsCode ?? [])
     }
 
     /** The tarball of a stored version, cut once per lesson and version; null when it ships no `source/`. */
-    archiveOf(row: VersionRow): LessonSourceArchive | null {
-        return this.cut(`${row.lesson_id}@${row.version}`, row.content.sourceCode ?? [])
+    archiveOf(row: LessonArchiveSource): OptionalLessonSourceArchive {
+        return this.cut(`${row.lessonId}@${row.version}`, row.content.sourceCode ?? [])
     }
 
     /** The tarball of some files under a cache key, cut once; null for no file. */
@@ -124,13 +148,12 @@ export class LessonSourceService {
     }
 
     /** The live version and its source files; not found when it is not live or ships none. */
-    private async live(
-        lessonId: string,
-    ): Promise<{ readonly row: VersionRow; readonly code: ReadonlyArray<LessonSourceCode> }> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [lessonId])
-        const row = rows[0]
+    private async live(lessonId: string): Promise<LiveLessonSource> {
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, status: "published" },
+        })
         const code = row?.content.sourceCode ?? []
-        if (row === undefined || code.length === 0) throw new LessonError({ code: LessonErrorCode.NotFound })
-        return { row, code }
+        if (row === null || code.length === 0) throw new LessonError({ code: LessonErrorCode.NotFound })
+        return { version: row.version, code }
     }
 }

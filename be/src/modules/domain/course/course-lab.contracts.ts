@@ -1,3 +1,18 @@
+import type {
+    CourseAllowedTermView,
+    CourseArchitectureExcerptView,
+    CourseArchitectureMarkView,
+    CourseAuditCaseNowView,
+    CourseAuditExpectedChangeView,
+    CourseAuditThinkingView,
+    CourseFrameworkMapEntry,
+    CourseGraderMatrixView,
+    CourseLocalizedLabel,
+    CourseProductionShowEntry,
+} from "./course-lab-parts.contracts"
+
+export type { CourseProductionShows } from "./course-lab-parts.contracts"
+
 /** The languages of the app a lab text is written in. */
 export const COURSE_LOCALES = ["vi", "en"] as const
 
@@ -40,7 +55,7 @@ export interface CourseChaosLabelView {
     /** The switch key. */
     readonly id: string
     /** The label in both languages. */
-    readonly label: { readonly vi: string; readonly en: string }
+    readonly label: CourseLocalizedLabel
 }
 
 /** One invariant statement in both languages. */
@@ -68,7 +83,7 @@ export interface CourseCaseSpecView {
     /** The case id. */
     readonly id: string
     /** The title in both languages. */
-    readonly title: { readonly vi: string; readonly en: string }
+    readonly title: CourseLocalizedLabel
     /** The chaos the case runs under. */
     readonly chaos: ReadonlyArray<CourseChaosView>
     /** The ids of the invariants the case must keep. */
@@ -162,17 +177,17 @@ export interface CourseArchitectureTablesView {
     readonly tables: ReadonlyArray<string>
 }
 
-/** One learner file as the Kiến trúc page shows it: its path, its role, its excerpt and the line that sends each request. */
+/** One learner file as the Architecture page shows it: its path, its role, its excerpt and the line that sends each request. */
 export interface CourseArchitectureFileView {
     readonly path: string
     /** What the file does, for a lab of several files; null when the record gives no role. */
     readonly role: CourseText | null
     /** The excerpt's span and its code cut from the base rung (null code when the server holds no text for the file); null when none. */
-    readonly excerpt: { readonly from: number; readonly to: number; readonly code: string | null } | null
-    readonly marks: ReadonlyArray<{ readonly line: number; readonly request: number }>
+    readonly excerpt: CourseArchitectureExcerptView | null
+    readonly marks: ReadonlyArray<CourseArchitectureMarkView>
 }
 
-/** The static Kiến trúc page of the lesson. */
+/** The static Architecture page of the lesson. */
 export interface CourseArchitectureView {
     readonly flow: ReadonlyArray<CourseArchitectureStepView>
     readonly requests: ReadonlyArray<CourseArchitectureRequestView>
@@ -190,9 +205,6 @@ export interface CourseRecapView {
     /** The English name of the idea. */
     readonly en: string
 }
-
-/** How a production repository handles one unhappy case. */
-export type CourseProductionShows = "yes" | "engine" | "partial" | "no" | "manual" | "unknown"
 
 /** One file of a production repository, its link pinned to a commit. */
 export interface CourseProductionFileView {
@@ -213,7 +225,7 @@ export interface CourseProductionView {
     /** The files read, pinned. */
     readonly files: ReadonlyArray<CourseProductionFileView>
     /** One entry per unhappy case id. */
-    readonly shows: ReadonlyArray<{ readonly caseId: string; readonly value: CourseProductionShows }>
+    readonly shows: ReadonlyArray<CourseProductionShowEntry>
     /** How it does it and how that differs from the learner's file. */
     readonly note: CourseText
 }
@@ -233,7 +245,7 @@ export interface CourseReferenceView {
     /** The relay command that puts the folder next to the learner's lab. */
     readonly command: string
     /** One entry per unhappy case id. */
-    readonly shows: ReadonlyArray<{ readonly caseId: string; readonly value: CourseProductionShows }>
+    readonly shows: ReadonlyArray<CourseProductionShowEntry>
     /** How it does it and how that differs from the learner's file. */
     readonly note: CourseText
     /** The language folders of the repository: the ones that exist (`ready`) and the ones announced (`soon`), the default first. */
@@ -263,7 +275,7 @@ export interface CourseReferenceVariant {
 export interface CourseAuditView {
     /** The day the audit ran (`2026-11-28`). */
     readonly checked: string
-    /** The reader the audit played (`dev backend ~1 năm, ...`). */
+    /** The reader the audit played (e.g. backend dev ~1 year). */
     readonly reader: string
     /** What the reader must know before the lesson; empty when the audit names nothing. */
     readonly prerequisites: ReadonlyArray<string>
@@ -309,28 +321,10 @@ export interface CourseAuditCaseView {
     readonly kind: string
     readonly title: string
     /** The text the learner sees now; a part the case does not have is empty. */
-    readonly now: {
-        readonly situation: string
-        readonly question: string
-        readonly conditions: ReadonlyArray<string>
-        readonly hints: ReadonlyArray<string>
-    }
+    readonly now: CourseAuditCaseNowView
     /** The changes the reference solution expects for the case to turn green (rung N to N+1); empty for a case the starter passes. */
-    readonly expected: ReadonlyArray<{ readonly file: string; readonly diff: string; readonly what: string }>
-    readonly thinking: {
-        /** What the learner understands after the fix. */
-        readonly learns: string
-        /** How their way of thinking changes. */
-        readonly shift: string
-        /** What it adds to their interview answer. */
-        readonly interview: string
-        /** `high`, `medium` or `low`. */
-        readonly impact: string
-        /** True when the fix is rote, with little thinking. */
-        readonly mechanical: boolean
-        /** Why it is rote; empty when it is not, or when the record says nothing. */
-        readonly mechanicalWhy: string
-    }
+    readonly expected: ReadonlyArray<CourseAuditExpectedChangeView>
+    readonly thinking: CourseAuditThinkingView
     /** What the audit assumed without checking; empty when everything was verified. */
     readonly guess: string
     /** `de`, `vap` or `mat-dau`. */
@@ -344,7 +338,7 @@ export interface CourseHookView {
     readonly title: CourseText | null
     /** The moment of the interview, or null; the page does not draw it (owner 2026-11-28). */
     readonly when: CourseText | null
-    /** Who asks the question ("Chị trưởng nhóm"), or null: the page then names a generic interviewer. */
+    /** Who asks the question (e.g. Tech Lead), or null: the page then names a generic interviewer. */
     readonly asker: CourseText | null
     readonly scene: CourseText
     readonly question: CourseText
@@ -409,6 +403,17 @@ export interface CourseDepView {
     readonly role: CourseText
 }
 
+/** The declared stack of a course lesson. */
+export interface CourseStackView {
+    readonly language: string
+    readonly runtime: string
+    readonly test: string
+    /** Where the lab runs (`docker`), or null. */
+    readonly host: string | null
+    readonly services: ReadonlyArray<CourseServiceView>
+    readonly deps: ReadonlyArray<CourseDepView>
+}
+
 /** The lab record as the web may see it: all of the record except the hint texts of closed levels, and no grader beyond its matrix dimensions. */
 export interface CourseLessonView {
     /** The lesson id. */
@@ -422,22 +427,14 @@ export interface CourseLessonView {
     /** The concepts that come before it. */
     readonly requires: ReadonlyArray<string>
     /** The terms learner-facing words may name. */
-    readonly allowedTerms: ReadonlyArray<{ readonly id: string; readonly term: string }>
+    readonly allowedTerms: ReadonlyArray<CourseAllowedTermView>
     /**
      * The keywords of the narration with their notes; a keyword of the naming pages (`named`, the lesson's own concept) only once the
      * page names the concept (REF rule).
      */
     readonly terms: ReadonlyArray<CourseTermView>
     /** The declared stack. */
-    readonly stack: {
-        readonly language: string
-        readonly runtime: string
-        readonly test: string
-        /** Where the lab runs (`docker`), or null. */
-        readonly host: string | null
-        readonly services: ReadonlyArray<CourseServiceView>
-        readonly deps: ReadonlyArray<CourseDepView>
-    }
+    readonly stack: CourseStackView
     /** The one file the learner edits. */
     readonly learnerFile: string
     /** Every invariant in both languages. */
@@ -449,9 +446,9 @@ export interface CourseLessonView {
     /** The label of each chaos switch the lab declares; a switch the cases use that is not listed has no label yet. */
     readonly chaos: ReadonlyArray<CourseChaosLabelView>
     /** The dimensions of the hidden grading matrix. */
-    readonly grader: { readonly steps: ReadonlyArray<string>; readonly faults: ReadonlyArray<string> }
+    readonly grader: CourseGraderMatrixView
     /** The framework version's file map, for the NestJS source handed over on a pass. */
-    readonly nestjs: ReadonlyArray<{ readonly from: string; readonly to: string }>
+    readonly nestjs: ReadonlyArray<CourseFrameworkMapEntry>
     /** The interview hook of page 1; null when the record has none. */
     readonly hook: CourseHookView | null
     /** The ticked outcomes of page 1; empty when the record lists none. */
@@ -464,7 +461,7 @@ export interface CourseLessonView {
     readonly production: ReadonlyArray<CourseProductionView>
     /** The standard reference repository of the lesson; null before the named pages, or when none is pinned for it. */
     readonly reference: CourseReferenceView | null
-    /** The static Kiến trúc page; null for a record cut before it. */
+    /** The static Architecture page; null for a record cut before it. */
     readonly architecture: CourseArchitectureView | null
     /** The read-through audit the dev-only Audit tab draws; null when the lesson was not audited yet. */
     readonly audit: CourseAuditView | null
@@ -508,9 +505,9 @@ export interface CourseCaseStateView {
     readonly everGreen: boolean
     /** How many hint levels the learner opened. */
     readonly hintsOpened: number
-    /** Whether the learner opened the case's solution ("Kẹt quá? Xem lời giải"): with green once, what reveals its fix. */
+    /** Whether the learner opened the case's solution ("Stuck? View solution"): with green once, what reveals its fix. */
     readonly solutionOpened: boolean
-    /** Whether the case first turned green after its solution was opened: passed with help, shown "Đạt · có trợ giúp", never mastered. */
+    /** Whether the case first turned green after its solution was opened: passed with help, never mastered. */
     readonly assisted: boolean
     /** Whether the next hint level waits for a run: a level is open and no run was stored after it, so the learner must fix and run again. */
     readonly hintLocked: boolean

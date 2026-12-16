@@ -14,16 +14,28 @@ import {
     type CourseLessonView,
     type CourseLocale,
     type CourseRunStatus,
-    type CourseText,
     type CourseArchitectureFileView,
     type CourseAuditView,
     type CourseArchitectureView,
-    type CourseEndpointView,
-    type CourseFocusView,
     type CourseBeforeAfterView,
+    type CourseText,
 } from "./course-lab.contracts"
 import { isFullBeforeAfter, type CourseLabRecord } from "./course-lab-record.policy"
-import { recordReferenceViewOf, referenceViewOf } from "./course-reference.policy"
+import {
+    chaosEntriesOf as chaosOf,
+    courseTextOf as textOf,
+    endpointViewOf,
+    focusViewOf,
+    hookViewOf,
+    lessonReferenceViewOf,
+    optionalCourseTextOf as optionalTextOf,
+    productionViewsOf,
+    stackViewOf,
+    type CasePredictOption,
+    type RecordExcerpt,
+    type RecordMark,
+    type RecordText,
+} from "./course-case-view.policy"
 
 /** One case in the order the learner meets it: every happy case in order, then every unhappy case in order. */
 export interface CaseRef {
@@ -34,18 +46,15 @@ export interface CaseRef {
     /** Whether a reference step exists to reset to: an unhappy case with its rung, or a happy case the starter breaks (fixed by `c0-naive`). */
     readonly hasReference: boolean
     /** The hint texts of the case, one per level; empty for a happy case that declares none. */
-    readonly hints: ReadonlyArray<{ readonly vi: string; readonly en?: string | undefined }>
+    readonly hints: ReadonlyArray<RecordText>
     /** The question the case asks before its first run, or undefined when it asks none. */
     readonly predict?: CasePredict | undefined
 }
 
-/** A text of the record in both languages, the English one optional. */
-type RecordText = { readonly vi: string; readonly en?: string | undefined }
-
 /** The question a case asks before its first run, as the record declares it. */
 export interface CasePredict {
     readonly question: RecordText
-    readonly options: ReadonlyArray<{ readonly id: string; readonly text: RecordText }>
+    readonly options: ReadonlyArray<CasePredictOption>
     /** The id of the real outcome's option. */
     readonly answer: string
     readonly why: RecordText
@@ -59,7 +68,7 @@ export interface CaseMark {
     readonly hintsOpened: number
     /** Whether the case was green at least once. */
     readonly everGreen: boolean
-    /** Whether the learner opened the case's solution ("Kẹt quá? Xem lời giải"). */
+    /** Whether the learner opened the case's solution ("Stuck? View solution"). */
     readonly solutionOpened: boolean
     /** The option chosen before the first run, "" for a skip, null before. */
     readonly predictedOption: string | null
@@ -265,23 +274,8 @@ export const hintDecisionOf = (opened: number, level: number, count: number): Hi
 }
 
 /** The text of a hint in the asked locale: the English text when the record has it, Vietnamese otherwise. */
-export const hintTextOf = (
-    hint: { readonly vi: string; readonly en?: string | undefined },
-    locale: CourseLocale,
-): string => (locale === "en" ? (hint.en ?? hint.vi) : hint.vi)
-
-const textOf = (value: { readonly vi: string; readonly en?: string | undefined }): CourseText => ({
-    vi: value.vi,
-    en: value.en ?? null,
-})
-
-/** A text the record may leave out: null when it does. */
-const optionalTextOf = (
-    value: { readonly vi: string; readonly en?: string | undefined } | undefined,
-): CourseText | null => (value === undefined ? null : textOf(value))
-
-const chaosOf = (chaos: Readonly<Record<string, string | number | boolean>>): CourseCaseSpecView["chaos"] =>
-    Object.entries(chaos).map(([key, value]) => ({ key, value: String(value) }))
+export const hintTextOf = (hint: RecordText, locale: CourseLocale): string =>
+    locale === "en" ? (hint.en ?? hint.vi) : hint.vi
 
 /** The hint levels of a case: the text only for a level the learner opened, so a closed hint never leaves the server (conventions rule 4). */
 const hintViewsOf = (hints: CaseRef["hints"], opened: number, locale: CourseLocale): ReadonlyArray<CourseHintView> =>
@@ -291,16 +285,11 @@ const hintViewsOf = (hints: CaseRef["hints"], opened: number, locale: CourseLoca
         return { level, text: unlocked ? hintTextOf(hint, locale) : null, unlocked }
     })
 
-/** The focus of a case as the web reads it, or null when the record names none. */
-const focusViewOf = (
-    focus: { readonly file: string; readonly lines: ReadonlyArray<number> } | undefined,
-): CourseFocusView | null => (focus === undefined ? null : { file: focus.file, lines: [...focus.lines] })
-
 /** The before-and-after block a case of the record carries, its type. */
 type RecordBeforeAfter = NonNullable<CourseLabRecord["happy"][number]["beforeAfter"]>
 
 /**
- * True once a case may show how it is fixed (owner 2026-11-28): it was green once, or the learner pressed its "Kẹt quá? Xem lời giải"
+ * True once a case may show how it is fixed (owner 2026-11-28): it was green once, or the learner pressed its "Stuck? View solution"
  * disclosure (`openCourseSolution`). Opening hint levels never counts, every level included.
  */
 export const caseRevealedOf = (mark: Pick<CaseMark, "everGreen" | "solutionOpened"> | undefined): boolean =>
@@ -333,12 +322,6 @@ export const beforeAfterViewOf = (
 /** The record's architecture, its type. */
 type RecordArchitecture = NonNullable<CourseLabRecord["architecture"]>
 
-/** An endpoint the record names, or null. */
-const endpointViewOf = (
-    value: { readonly method: string; readonly path: string } | null | undefined,
-): CourseEndpointView | null =>
-    value === null || value === undefined ? null : { method: value.method, path: value.path }
-
 /**
  * The lines `from`..`to` (1-based, both included) of a file's text, or null when the text is unknown or the span falls outside it. The
  * text is the base rung, the file the learner downloads on day 1: no rung past it ever leaves the server through this door.
@@ -351,15 +334,15 @@ const excerptTextOf = (text: string | undefined, from: number, to: number): stri
 }
 
 /** One learner file entry of the record, before it becomes a view. */
-type LearnerEntry = {
+interface LearnerEntry {
     readonly path: string
-    readonly role?: { readonly vi: string; readonly en?: string | undefined } | undefined
-    readonly excerpt?: { readonly from: number; readonly to: number } | undefined
-    readonly marks?: ReadonlyArray<{ readonly line: number; readonly request: number }> | undefined
+    readonly role?: RecordText | undefined
+    readonly excerpt?: RecordExcerpt | undefined
+    readonly marks?: ReadonlyArray<RecordMark> | undefined
 }
 
 /**
- * The learner files the Kiến trúc page shows, one card each: the record's `learner.files` when it lists them, else the one learner file
+ * The learner files the Architecture page shows, one card each: the record's `learner.files` when it lists them, else the one learner file
  * with the top-level excerpt and marks. The learner file falls back to the top-level excerpt and marks when its entry names none. The code
  * is cut from the base rung, which holds the record's `learnerFile` only, so another file of a multi-file lab has a null code.
  */
@@ -386,7 +369,7 @@ const learnerFilesViewOf = (
 }
 
 /**
- * The static Kiến trúc page as the web may read it (lessons.md §7): the business flow, the requests with their real endpoints (the
+ * The static Architecture page as the web may read it (lessons.md section 7): the business flow, the requests with their real endpoints (the
  * revert endpoint rides along, never drawn), the tables of each service's database in the stack's order, why the plain approach is not
  * enough and the learner files with their excerpts. Null for a record cut before the page existed.
  */
@@ -464,6 +447,77 @@ export const auditViewOf = (audit: NonNullable<CourseLabRecord["audit"]>): Cours
  * The lab record as the web may see it. Hint texts are released only for the levels a learner opened, the chaos and invariants are
  * lists, and the grader shows only the dimensions of its matrix: nothing hidden or graded leaves early.
  */
+interface CaseViewExtras {
+    readonly teaches: string | null
+    readonly hints: ReadonlyArray<RecordText>
+    readonly hasReference: boolean
+    readonly question: CourseText | null
+    readonly recap: CourseCaseSpecView["recap"]
+}
+
+const caseSpecViewOf = (
+    each: Pick<CourseLabRecord["happy"][number], "id" | "title" | "chaos" | "invariants" | "focus" | "situation" | "beforeAfter">,
+    openedOf: ReadonlyMap<string, number>,
+    markOf: ReadonlyMap<string, CaseMark>,
+    locale: CourseLocale,
+    ranIds: ReadonlySet<string>,
+    extras: CaseViewExtras,
+): CourseCaseSpecView => ({
+    id: each.id,
+    title: { vi: each.title.vi, en: each.title.en },
+    chaos: chaosOf(each.chaos),
+    invariants: each.invariants,
+    teaches: extras.teaches,
+    hints: hintViewsOf(extras.hints.slice(0, COURSE_HINT_LEVELS), openedOf.get(each.id) ?? 0, locale),
+    hasReference: extras.hasReference,
+    question: extras.question,
+    recap: extras.recap,
+    focus: focusViewOf(each.focus),
+    situation: optionalTextOf(each.situation),
+    beforeAfter: beforeAfterViewOf(each.beforeAfter, caseRevealedOf(markOf.get(each.id)), ranIds.has(each.id)),
+})
+
+const happyCaseViewsOf = (
+    record: CourseLabRecord,
+    openedOf: ReadonlyMap<string, number>,
+    markOf: ReadonlyMap<string, CaseMark>,
+    locale: CourseLocale,
+    ranIds: ReadonlySet<string>,
+): Array<CourseCaseSpecView> =>
+    record.happy.map((each) =>
+        caseSpecViewOf(each, openedOf, markOf, locale, ranIds, {
+            teaches: null,
+            hints: each.hints ?? [],
+            hasReference: each.hasReference === true && each.ref !== undefined,
+            question: null,
+            recap: null,
+        }),
+    )
+
+const unhappyCaseViewsOf = (
+    record: CourseLabRecord,
+    openedOf: ReadonlyMap<string, number>,
+    markOf: ReadonlyMap<string, CaseMark>,
+    greenOnce: ReadonlySet<string>,
+    locale: CourseLocale,
+    ranIds: ReadonlySet<string>,
+): Array<CourseCaseSpecView> =>
+    record.unhappy.map((each) =>
+        caseSpecViewOf(each, openedOf, markOf, locale, ranIds, {
+            teaches: each.teaches,
+            hints: each.hints,
+            hasReference: each.hasReference,
+            question: optionalTextOf(each.question),
+            recap:
+                greenOnce.has(each.id) && each.recap !== undefined
+                    ? { did: textOf(each.recap.did), gain: textOf(each.recap.gain), en: each.recap.en }
+                    : null,
+        }),
+    )
+
+/**
+ * Projects a live lab record for the web, with the learner's unlocked hints and progress-gated fields.
+ */
 export const lessonViewOf = (
     record: CourseLabRecord,
     version: string,
@@ -474,39 +528,7 @@ export const lessonViewOf = (
     const openedOf = new Map(marks.map((mark) => [mark.caseId, mark.hintsOpened]))
     const markOf = new Map(marks.map((mark) => [mark.caseId, mark]))
     const greenOnce = new Set(marks.filter((mark) => mark.everGreen).map((mark) => mark.caseId))
-    // What retells or names a fix leaves the server only once the case is green (the hint rule, conventions rule 4): pages 5 and 6 read it after the work.
     const isNamed = record.unhappy.length > 0 && record.unhappy.every((each) => greenOnce.has(each.id))
-    const happy: Array<CourseCaseSpecView> = record.happy.map((each) => ({
-        id: each.id,
-        title: { vi: each.title.vi, en: each.title.en },
-        chaos: chaosOf(each.chaos),
-        invariants: each.invariants,
-        teaches: null,
-        hints: hintViewsOf((each.hints ?? []).slice(0, COURSE_HINT_LEVELS), openedOf.get(each.id) ?? 0, locale),
-        hasReference: each.hasReference === true && each.ref !== undefined,
-        question: null,
-        recap: null,
-        focus: focusViewOf(each.focus),
-        situation: optionalTextOf(each.situation),
-        beforeAfter: beforeAfterViewOf(each.beforeAfter, caseRevealedOf(markOf.get(each.id)), ranIds.has(each.id)),
-    }))
-    const unhappy: Array<CourseCaseSpecView> = record.unhappy.map((each) => ({
-        id: each.id,
-        title: { vi: each.title.vi, en: each.title.en },
-        chaos: chaosOf(each.chaos),
-        invariants: each.invariants,
-        teaches: each.teaches,
-        hints: hintViewsOf(each.hints.slice(0, COURSE_HINT_LEVELS), openedOf.get(each.id) ?? 0, locale),
-        hasReference: each.hasReference,
-        question: optionalTextOf(each.question),
-        recap:
-            greenOnce.has(each.id) && each.recap !== undefined
-                ? { did: textOf(each.recap.did), gain: textOf(each.recap.gain), en: each.recap.en }
-                : null,
-        focus: focusViewOf(each.focus),
-        situation: optionalTextOf(each.situation),
-        beforeAfter: beforeAfterViewOf(each.beforeAfter, caseRevealedOf(markOf.get(each.id)), ranIds.has(each.id)),
-    }))
     return {
         lessonId: record.lessonId,
         version,
@@ -514,83 +536,30 @@ export const lessonViewOf = (
         concept: record.concept,
         requires: record.requires,
         allowedTerms: record.allowedTerms.map((term) => ({ id: term.id, term: term.term })),
-        // A keyword that names the lesson's own concept (`named`) stays off the pages before the naming page (REF rule, essentials rule 9).
         terms: Object.entries(record.terms ?? {})
             .filter(([, note]) => isNamed || note.named !== true)
             .map(([term, note]) => ({ term, note: textOf(note) })),
-        stack: {
-            language: record.stack.language,
-            runtime: record.stack.runtime,
-            test: record.stack.test,
-            host: record.stack.host ?? null,
-            services: record.stack.services.map((each) => ({
-                id: each.id,
-                port: each.port,
-                db: each.db ?? null,
-                uses: each.uses,
-                role: textOf(each.role),
-                icon: each.icon ?? null,
-            })),
-            deps: record.stack.deps.map((each) => ({
-                id: each.id,
-                image: each.image,
-                role: textOf(each.role),
-                icon: each.icon ?? null,
-            })),
-        },
+        stack: stackViewOf(record),
         learnerFile: record.learnerFile,
         invariants: Object.entries(record.invariants).map(([id, text]) => ({ id, vi: text.vi, en: text.en })),
-        happy,
-        unhappy,
+        happy: happyCaseViewsOf(record, openedOf, markOf, locale, ranIds),
+        unhappy: unhappyCaseViewsOf(record, openedOf, markOf, greenOnce, locale, ranIds),
         chaos: (record.chaos ?? []).map((each) => ({ id: each.id, label: { vi: each.label.vi, en: each.label.en } })),
         grader: { steps: record.grader.matrix.steps, faults: record.grader.matrix.faults },
         nestjs: (record.framework?.nestjs.map ?? []).map((entry) => ({ from: entry.from, to: entry.to })),
-        hook:
-            record.hook === undefined
-                ? null
-                : {
-                      title: optionalTextOf(record.hook.title),
-                      when: optionalTextOf(record.hook.when),
-                      asker: optionalTextOf(record.hook.asker),
-                      scene: textOf(record.hook.scene),
-                      question: textOf(record.hook.question),
-                      stuck: textOf(record.hook.stuck),
-                      pushback: optionalTextOf(record.hook.pushback),
-                      promise: textOf(record.hook.promise),
-                  },
+        hook: hookViewOf(record),
         outcomes: (record.outcomes ?? []).map((each) => ({ can: textOf(each.can), caseId: each.case ?? null })),
         recall:
             record.recall === undefined || !isNamed
                 ? null
-                : { title: textOf(record.recall.title), paragraphs: record.recall.paragraphs.map(textOf) },
+                : { title: textOf(record.recall.title), paragraphs: record.recall.paragraphs.map((p) => textOf(p)) },
         closing:
             record.closing === undefined || !isNamed
                 ? null
                 : { beyond: textOf(record.closing.beyond), answer: textOf(record.closing.answer) },
-        production: (isNamed ? (record.production ?? []) : []).map((repo) => ({
-            repo: repo.repo,
-            lang: repo.lang,
-            checked: repo.checked ?? null,
-            files: repo.files.map((file) => ({ path: file.path, url: file.url })),
-            shows: Object.entries(repo.shows).map(([caseId, value]) => ({ caseId, value })),
-            note: textOf(repo.note),
-        })),
+        production: productionViewsOf(record, isNamed),
         architecture: architectureViewOf(record),
-        // The record's own reference wins (owner 2026-11-28); a record cut before it falls back to the pinned list in code.
-        reference:
-            record.reference === undefined
-                ? referenceViewOf(
-                      record.lessonId,
-                      record.unhappy.map((each) => each.id),
-                      isNamed,
-                  )
-                : recordReferenceViewOf(
-                      record.reference,
-                      record.lessonId,
-                      record.unhappy.map((each) => each.id),
-                      isNamed,
-                  ),
-        // The audit is a stored fact, passed as written on every page (the app shows it on dev only); absent means not audited yet.
+        reference: lessonReferenceViewOf(record, isNamed),
         audit: record.audit === undefined ? null : auditViewOf(record.audit),
     }
 }

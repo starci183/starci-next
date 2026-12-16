@@ -1,7 +1,7 @@
 import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { LessonCatalogUpdatedEvent } from "@modules/events/learning"
-import { InjectBus, type MessageBus } from "@modules/integrations/bus"
+import type { MessageBus } from "@modules/integrations/bus"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
@@ -10,18 +10,12 @@ import { LessonError, LessonErrorCode } from "./errors/lesson.error"
 import { contentHashOf, buildLessonDraft, lessonIdOf } from "./lesson-draft.policy"
 import { convertRawLesson, isRawLesson } from "./lesson-raw.policy"
 import { InjectLessonSource, type LessonSourceReader } from "./lesson-source.port"
-import { InjectLessonTopicCatalog } from "./lesson.decorators"
+import { InjectLessonBus, InjectLessonTopicCatalog } from "./lesson.decorators"
 import { joinPaths } from "./lesson-topic.policy"
 import type { LessonTopicCatalog, LessonTopicRecord } from "./lesson-topic.contracts"
 import { LessonLogEvent } from "./lesson.log-events"
-import {
-    INSERT_VERSION,
-    SELECT_VERSION_HASH,
-    SUPERSEDE_PUBLISHED,
-    UPDATE_SOURCE_KEY,
-    UPSERT_TOPIC,
-} from "./persistence/lesson.sql"
-import type { HashRow, InsertedRow } from "./persistence/lesson.rows"
+import { LessonTopicEntity } from "./persistence/entities/lesson-topic.entity"
+import { LessonVersionEntity } from "./persistence/entities/lesson-version.entity"
 import { LESSON_LOCALES } from "./lesson.contracts"
 import type { ImportLessonsParams, LessonDraft, LessonImportReport } from "./lesson-import.contracts"
 
@@ -40,8 +34,10 @@ const countsOf = (draft: LessonDraft): Counts => {
     }
 }
 
-const byLocale = (draft: LessonDraft, pick: "title" | "description"): string =>
-    JSON.stringify(Object.fromEntries(LESSON_LOCALES.map((locale) => [locale, draft.content.locales[locale][pick]])))
+const byLocaleMap = (draft: LessonDraft, pick: "title" | "description"): Record<string, string> =>
+    Object.fromEntries(LESSON_LOCALES.map((locale) => [locale, draft.content.locales[locale][pick]]))
+
+const matchesFolder = (folder: string, name: string): boolean => folder === name || folder.endsWith(`/${name}`)
 
 @Injectable()
 /**
@@ -56,7 +52,7 @@ export class LessonImportService {
         @InjectLessonSource() private readonly source: LessonSourceReader,
         @InjectLessonTopicCatalog() private readonly catalog: LessonTopicCatalog,
         @InjectLogger() private readonly logger: Logger,
-        @Optional() @InjectBus() private readonly bus?: MessageBus,
+        @Optional() @InjectLessonBus() private readonly bus?: MessageBus,
     ) {}
 
     /**
@@ -69,8 +65,7 @@ export class LessonImportService {
         }
         const present = await this.foldersOf(params.directory)
         const wanted = params.only.split(",").filter((name) => name !== "")
-        const matches = (folder: string, name: string): boolean => folder === name || folder.endsWith(`/${name}`)
-        const missing = wanted.filter((name) => !present.some((folder) => matches(folder, name)))
+        const missing = wanted.filter((name) => !present.some((folder) => matchesFolder(folder, name)))
         if (missing.length > 0) {
             throw new LessonError({
                 code: LessonErrorCode.ImportRejected,
@@ -78,7 +73,9 @@ export class LessonImportService {
             })
         }
         const chosen =
-            wanted.length === 0 ? present : present.filter((folder) => wanted.some((name) => matches(folder, name)))
+            wanted.length === 0
+                ? present
+                : present.filter((folder) => wanted.some((name) => matchesFolder(folder, name)))
         const reports: Array<LessonImportReport> = []
         await eachInOrder(chosen, async (folder) => {
             const report = await this.importFolder(params, folder)
@@ -113,7 +110,9 @@ export class LessonImportService {
 
     private async importFolder(params: ImportLessonsParams, folder: string): Promise<LessonImportReport> {
         const files = await this.source.read(params.directory, folder)
-        const [topic, lesson] = folder.includes("/") ? folder.split("/") : [undefined, folder]
+        const parts = folder.split("/")
+        const topic = folder.includes("/") ? parts[0] : undefined
+        const lesson = folder.includes("/") ? parts[1] : folder
         const { draft, issues } =
             topic !== undefined && lesson !== undefined && isRawLesson(files)
                 ? convertRawLesson(
@@ -135,15 +134,20 @@ export class LessonImportService {
         }
         if (draft === null) return { ...base, status: "invalid", sections: 0, activities: 0, issues }
         const counts = countsOf(draft)
-        const stored: Array<HashRow> = await this.entityManager.query(SELECT_VERSION_HASH, [draft.id, params.ref])
-        const held = stored[0]
-        if (held?.content_hash === draft.contentHash) {
-            if (held.source_key === draft.sourceKey) return { ...base, ...counts, status: "unchanged", issues: [] }
-            await this.entityManager.query(UPDATE_SOURCE_KEY, [draft.id, params.ref, draft.sourceKey])
+        const held = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId: draft.id, version: params.ref },
+        })
+        if (held?.contentHash === draft.contentHash) {
+            if (held.sourceKey === draft.sourceKey) return { ...base, ...counts, status: "unchanged", issues: [] }
+            await this.entityManager.update(
+                LessonVersionEntity,
+                { lessonId: draft.id, version: params.ref },
+                { sourceKey: draft.sourceKey },
+            )
             return { ...base, ...counts, status: "relinked", issues: [] }
         }
-        if (held !== undefined) {
-            const message = `version ${params.ref} is stored with hash ${held.content_hash}, the source has ${draft.contentHash}`
+        if (held !== null) {
+            const message = `version ${params.ref} is stored with hash ${held.contentHash}, the source has ${draft.contentHash}`
             return { ...base, ...counts, status: "refused", issues: [{ path: folder, field: "", message }] }
         }
         const paths = await Promise.all(
@@ -163,37 +167,50 @@ export class LessonImportService {
     private store(draft: LessonDraft, record: LessonTopicRecord, version: string): Promise<void> {
         return this.entityManager.transaction(async (manager) => {
             const now = this.clock.now()
-            await manager.query(SUPERSEDE_PUBLISHED, [draft.id])
-            const inserted: Array<InsertedRow> = await manager.query(INSERT_VERSION, [
-                draft.id,
-                version,
-                draft.contentHash,
-                draft.category,
-                draft.difficulty,
-                draft.minutesRead,
-                draft.implementation,
-                draft.sortIndex,
-                byLocale(draft, "title"),
-                byLocale(draft, "description"),
-                JSON.stringify(draft.sourceHashes),
-                JSON.stringify(draft.content),
-                now,
-                draft.group,
-                draft.topic,
-                draft.sourceKey,
-            ])
-            if (inserted.length === 0) throw new LessonError({ code: LessonErrorCode.VersionImmutable })
-            await manager.query(UPSERT_TOPIC, [
-                record.topic,
-                record.title,
-                record.from,
-                record.details?.description ?? null,
-                JSON.stringify(record.details?.prerequisites ?? null),
-                JSON.stringify(record.details?.related ?? null),
-                JSON.stringify(record.path),
-                version,
-                now,
-            ])
+            await manager.update(LessonVersionEntity, { lessonId: draft.id, status: "published" }, { status: "superseded" })
+            const insertResult = await manager
+                .createQueryBuilder(LessonVersionEntity, "v")
+                .insert()
+                .values({
+                    lessonId: draft.id,
+                    version,
+                    contentHash: draft.contentHash,
+                    status: "published",
+                    category: draft.category,
+                    difficulty: draft.difficulty,
+                    minutesRead: draft.minutesRead,
+                    implementation: draft.implementation,
+                    sortIndex: draft.sortIndex,
+                    titles: byLocaleMap(draft, "title"),
+                    descriptions: byLocaleMap(draft, "description"),
+                    sourceHashes: { ...draft.sourceHashes },
+                    content: draft.content,
+                    importedAt: now,
+                    group: draft.group,
+                    topic: draft.topic,
+                    sourceKey: draft.sourceKey,
+                })
+                .orIgnore()
+                .returning(["lesson_id"])
+                .execute()
+            const rawInserted = Array.isArray(insertResult.raw) ? insertResult.raw.length : 0
+            if (insertResult.identifiers.length === 0 && rawInserted === 0)
+                throw new LessonError({ code: LessonErrorCode.VersionImmutable })
+            await manager.upsert(
+                LessonTopicEntity,
+                {
+                    topic: record.topic,
+                    title: record.title,
+                    sourceNote: record.from,
+                    description: record.details?.description ?? null,
+                    prerequisites: record.details?.prerequisites ? [...record.details.prerequisites] : null,
+                    related: record.details?.related ? [...record.details.related] : null,
+                    path: [...record.path],
+                    ref: version,
+                    importedAt: now,
+                },
+                ["topic"],
+            )
             if (this.bus !== undefined) {
                 const event = LessonCatalogUpdatedEvent.create(
                     {

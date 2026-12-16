@@ -1,36 +1,63 @@
-import { courseRecordFixture } from "./course-lab.testing"
-import { courseRecordCheckOf, courseRecordHashOf, courseRecordVersionOf } from "./course-record.policy"
+import { Test } from "@nestjs/testing"
+import { CourseError, CourseErrorCode } from "./errors/course.error"
+import { courseRecordFixture } from "./course-case-view.policy.spec"
+import {
+    courseRecordCheckOf,
+    courseRecordHashOf,
+    courseRecordVersionOf,
+    type CourseRecord,
+} from "./course-record.policy"
 
 const KEY = "shop-giay"
+const RECORD_POLICY: unique symbol = Symbol("course.record-policy")
 
-const recordOf = (value: unknown = courseRecordFixture()) => {
+const build = async (): Promise<typeof courseRecordCheckOf> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: RECORD_POLICY, useFactory: () => courseRecordCheckOf }],
+    }).compile()
+    return moduleRef.get<typeof courseRecordCheckOf>(RECORD_POLICY)
+}
+
+const recordOf = (value: unknown = courseRecordFixture()): CourseRecord => {
     const checked = courseRecordCheckOf(KEY, value)
-    if (!checked.ok) throw new Error(checked.refusal)
+    if (!checked.ok) throw new CourseError({ code: CourseErrorCode.PayloadInvalid })
     return checked.record
 }
 
 describe("courseRecordCheckOf", () => {
-    it("accepts a course record and keeps the fields the standard adds", () => {
-        const record = recordOf({ ...courseRecordFixture(), extra: { kept: true } })
+    it("accepts a course record and keeps the fields the standard adds", async () => {
+        const check = await build()
+        const checked = check(KEY, { ...courseRecordFixture(), extra: { kept: true } })
+        expect(checked.ok).toBe(true)
+        if (!checked.ok) return
 
-        expect(record.id).toBe(KEY)
-        expect(record.lessons.map((each) => each.id)).toEqual(["saga-compensation", "idempotency-key"])
-        expect(record.system.nodes).toHaveLength(3)
-        expect(record).toMatchObject({ extra: { kept: true } })
+        expect(checked.record.id).toBe(KEY)
+        expect(checked.record.lessons.map((each) => each.id)).toEqual(["saga-compensation", "idempotency-key"])
+        expect(checked.record.system.nodes).toHaveLength(3)
+        expect(checked.record).toMatchObject({ extra: { kept: true } })
     })
 
     it("accepts a system node that stands for no service (a database the lesson draws)", () => {
-        const value = courseRecordFixture() as { system: { nodes: Array<Record<string, unknown>> } }
-        const { service: _service, ...database } = value.system.nodes[0] ?? {}
-        value.system.nodes = [...value.system.nodes, { ...database, id: "postgres" }]
+        const base = recordOf()
+        const first = base.system.nodes[0]
+        if (first === undefined) return
+        const { service: _service, ...database } = first
+        const value = {
+            ...base,
+            system: { ...base.system, nodes: [...base.system.nodes, { ...database, id: "postgres" }] },
+        }
 
         expect(recordOf(value).system.nodes.at(-1)?.service).toBeUndefined()
     })
 
     it("keeps a valid order and description, and reads a malformed one as absent instead of refusing the record", () => {
-        const good = recordOf({ ...courseRecordFixture(), order: 3, description: { vi: "Một câu.", en: "One sentence." } })
+        const good = recordOf({
+            ...courseRecordFixture(),
+            order: 3,
+            description: { vi: "One sentence vi.", en: "One sentence." },
+        })
         expect(good.order).toBe(3)
-        expect(good.description).toEqual({ vi: "Một câu.", en: "One sentence." })
+        expect(good.description).toEqual({ vi: "One sentence vi.", en: "One sentence." })
 
         const odd = recordOf({ ...courseRecordFixture(), order: "first", description: { vi: "" } })
         expect(odd.order).toBeUndefined()
@@ -51,25 +78,28 @@ describe("courseRecordCheckOf", () => {
             null,
             { id: KEY },
             withoutLessons,
-            { ...courseRecordFixture(), title: { vi: "chỉ tiếng Việt" } },
+            { ...courseRecordFixture(), title: { vi: "vi only" } },
             { ...courseRecordFixture(), schema: "starci-next-seed-standard/essentials-course@9" },
             { ...courseRecordFixture(), id: "Not A Slug" },
-        ])
+        ]) {
             expect(courseRecordCheckOf(KEY, value)).toEqual({ ok: false, refusal: "COURSE_RECORD_INVALID" })
+        }
     })
 
     it("refuses an edge or a lesson that names a node the system does not have, and repeated ids", () => {
-        const base = courseRecordFixture()
-        const system = base.system as { nodes: Array<Record<string, unknown>>; edges: Array<Record<string, unknown>> }
-        const lessons = base.lessons as Array<Record<string, unknown>>
+        const base = recordOf()
+        const [firstNode] = base.system.nodes
+        const [firstLesson, secondLesson] = base.lessons
+        if (firstNode === undefined || firstLesson === undefined || secondLesson === undefined) return
 
         for (const value of [
-            { ...base, system: { ...system, edges: [{ from: "orders", to: "ghost" }] } },
-            { ...base, lessons: [{ ...lessons[0], node: "ghost" }] },
-            { ...base, lessons: [lessons[0], { ...lessons[1], id: "saga-compensation" }] },
-            { ...base, system: { ...system, nodes: [system.nodes[0], system.nodes[0]] } },
-        ])
+            { ...base, system: { ...base.system, edges: [{ from: "orders", to: "ghost" }] } },
+            { ...base, lessons: [{ ...firstLesson, node: "ghost" }] },
+            { ...base, lessons: [firstLesson, { ...secondLesson, id: "saga-compensation" }] },
+            { ...base, system: { ...base.system, nodes: [firstNode, firstNode] } },
+        ]) {
             expect(courseRecordCheckOf(KEY, value)).toEqual({ ok: false, refusal: "COURSE_RECORD_INVALID" })
+        }
     })
 })
 

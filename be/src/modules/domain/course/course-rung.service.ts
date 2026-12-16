@@ -1,10 +1,9 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectEntityManagerOf } from "@modules/platform/database"
-import type { CaseResetEvent } from "@modules/platform/relay-protocol"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
+import type { CourseCaseResetInput } from "./course-case.contracts"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
 import { CourseCaseService } from "./course-case.service"
-import { caseMarksOf } from "./course-case.reader"
 import { CourseLabService } from "./course-lab.service"
 import {
     diffDecisionOf,
@@ -15,6 +14,9 @@ import {
     type CourseRungSpan,
 } from "./course-rung.policy"
 import type { CourseLabRecord } from "./course-lab-record.policy"
+import { CourseCaseMarkEntity } from "./persistence/entities/course-case-mark.entity"
+
+/** Named interface wrapper for a case reset event. */
 
 /** The span of a case, or the error that says why the case has none: an unknown case, or one without a reference rung. */
 const spanOrThrow = (record: CourseLabRecord, caseId: string): CourseRungSpan => {
@@ -45,7 +47,10 @@ export class CourseRungService {
     async diffRung(learnerId: string, lessonId: string, caseId: string, tag: string): Promise<CourseRungFile> {
         const lab = await this.labs.readable(learnerId, lessonId)
         const span = spanOrThrow(lab.record, caseId)
-        const marks = await caseMarksOf(this.entityManager, learnerId, lessonId)
+        const marks = await this.entityManager.find(CourseCaseMarkEntity, {
+            where: { learnerId, lessonId },
+            take: LIST_ROWS_MAX,
+        })
         const everGreen = marks.some((mark) => mark.caseId === caseId && mark.everGreen)
         const decision = diffDecisionOf(span, tag, everGreen)
         if (decision === "not-found") throw new CourseError({ code: CourseErrorCode.RungNotFound })
@@ -58,7 +63,7 @@ export class CourseRungService {
      * `case.reset` the relay already reports, with the branch the learner's own attempt was kept on. The record comes before the file:
      * a learner who holds the reference rung is always one the lesson page can show as having reset.
      */
-    async resetTo(learnerId: string, event: CaseResetEvent): Promise<CourseRungFile> {
+    async resetTo(learnerId: string, event: CourseCaseResetInput): Promise<CourseRungFile> {
         const lab = await this.labs.readable(learnerId, event.lessonId)
         const span = spanOrThrow(lab.record, event.caseId)
         await this.cases.recordReset(learnerId, event)

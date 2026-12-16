@@ -1,9 +1,19 @@
+import { Test } from "@nestjs/testing"
 import { demoContentOf } from "@tests/fixtures/builders/lesson.builder"
 import type { LessonLocaleDocument, LessonPhase } from "./lesson.contracts"
 import type { LessonEssential } from "./lesson-essential.contracts"
 import { toEssentialView } from "./lesson-essential-view.mapper"
 import { toLessonView } from "./lesson-view.mapper"
 import type { VersionRow } from "./persistence/lesson.rows"
+
+const ESSENTIAL_VIEW_MAPPER: unique symbol = Symbol("lesson.essential-view-mapper")
+
+const build = async (): Promise<typeof toEssentialView> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: ESSENTIAL_VIEW_MAPPER, useFactory: () => toEssentialView }],
+    }).compile()
+    return moduleRef.get<typeof toEssentialView>(ESSENTIAL_VIEW_MAPPER)
+}
 
 const ESSENTIAL: LessonEssential = {
     opener: [
@@ -86,8 +96,9 @@ const FREE = ["1-essential"] as const
 const ALL = ["1-essential", "2-source", "3-scenarios", "4-apply", "5-patterns"] as const
 
 describe("toEssentialView by part", () => {
-    it("gives a free learner the opener and names the other three parts locked, with none of their payload", () => {
-        const view = toEssentialView(ESSENTIAL, FREE)
+    it("gives a free learner the opener and names the other three parts locked, with none of their payload", async () => {
+        const map = await build()
+        const view = map(ESSENTIAL, FREE)
         expect(view).toMatchObject({
             isLocked: true,
             lockedParts: ["2-source", "3-scenarios", "4-apply", "5-patterns"],
@@ -123,7 +134,7 @@ describe("toEssentialView by part", () => {
         const view = toEssentialView(ESSENTIAL, ["1-essential", "3-scenarios"])
         expect(view?.lockedParts).toEqual(["2-source", "4-apply", "5-patterns"])
         expect(view?.scenarios).toHaveLength(1)
-        expect(view?.invariants).toHaveLength(1) // the rules ride with Kịch bản too
+        expect(view?.invariants).toHaveLength(1) // the rules ride with Scenarios too
         expect(view?.codeWalk).toEqual([])
         expect(view?.challenges).toEqual([])
     })
@@ -140,7 +151,7 @@ describe("toEssentialView by part", () => {
 })
 
 describe("toLessonView of a four-part lesson", () => {
-    it("gives a free learner the article and locks Source, Kịch bản and Tự áp dụng to their titles", () => {
+    it("gives a free learner the article and locks Source, Scenarios and Apply to their titles", () => {
         const view = toLessonView(fourPartRow(), "vi", false)
         expect(view.sections.map((section) => [section.id, section.locked, section.body])).toEqual([
             ["1-essential", false, "1-essential BODY"],
@@ -234,60 +245,61 @@ describe("toEssentialView of a story-driven opener", () => {
     })
 })
 
-describe("toEssentialView of the five parts", () => {
-    const test = (id: string, isFinal = false) => ({
-        id,
-        command: `npm test -- --scenario ${id}`,
-        essence: isFinal ? null : "q1",
-        title: `T ${id}`,
-        pass: `PASS-SECRET-${id}`,
-        fail: `FAIL-SECRET-${id}`,
-        expected: "points 499",
-        received: "points",
-        hints: [`HINT-1-${id}`, `HINT-2-${id}`, `HINT-3-${id}`],
-        isFinal,
-    })
-    const FIVE: LessonEssential = {
-        ...ESSENTIAL,
-        challenges: [
-            {
-                id: "hard",
-                level: "hard",
-                title: "H",
-                brief: "B",
-                rubric: [],
-                questions: [
-                    {
-                        id: "e1",
-                        prompt: "Why?",
-                        choices: ["right", "wrong"],
-                        correctIndex: 0,
-                        explanation: "",
-                        writtenRequired: true,
-                    },
-                    { id: "e2", prompt: "How?", choices: ["right", "wrong"], correctIndex: 0, explanation: "" },
-                ],
-                writtenRequired: true,
-            },
-        ],
-        bugs: { tests: [test("bug-1"), test("ledger-under-chaos", true)] },
-        patterns: [
-            {
-                stack: "nestjs",
-                status: "ready",
-                repo: "starci183/patterns-demo",
-                path: "saga/src/modules/platform/event-bus",
-                where: "W",
-                howFar: "H",
-                whenDown: "D",
-                files: [{ path: "event-bus.service.ts", note: "publish()" }],
-                snippet: { lang: "ts", file: "x.ts", code: "publish()" },
-            },
-        ],
-    }
+const bugTestFixture = (id: string, isFinal = false) => ({
+    id,
+    command: `npm test -- --scenario ${id}`,
+    essence: isFinal ? null : "q1",
+    title: `T ${id}`,
+    pass: `PASS-SECRET-${id}`,
+    fail: `FAIL-SECRET-${id}`,
+    expected: "points 499",
+    received: "points",
+    hints: [`HINT-1-${id}`, `HINT-2-${id}`, `HINT-3-${id}`],
+    isFinal,
+})
 
+const FIVE_PARTS_ESSENTIAL: LessonEssential = {
+    ...ESSENTIAL,
+    challenges: [
+        {
+            id: "hard",
+            level: "hard",
+            title: "H",
+            brief: "B",
+            rubric: [],
+            questions: [
+                {
+                    id: "e1",
+                    prompt: "Why?",
+                    choices: ["right", "wrong"],
+                    correctIndex: 0,
+                    explanation: "",
+                    writtenRequired: true,
+                },
+                { id: "e2", prompt: "How?", choices: ["right", "wrong"], correctIndex: 0, explanation: "" },
+            ],
+            writtenRequired: true,
+        },
+    ],
+    bugs: { tests: [bugTestFixture("bug-1"), bugTestFixture("ledger-under-chaos", true)] },
+    patterns: [
+        {
+            stack: "nestjs",
+            status: "ready",
+            repo: "starci183/patterns-demo",
+            path: "saga/src/modules/platform/event-bus",
+            where: "W",
+            howFar: "H",
+            whenDown: "D",
+            files: [{ path: "event-bus.service.ts", note: "publish()" }],
+            snippet: { lang: "ts", file: "x.ts", code: "publish()" },
+        },
+    ],
+}
+
+describe("toEssentialView of the five parts", () => {
     it("lists the bug-pack tests by name and command, never their pass and fail texts or hints", () => {
-        const view = toEssentialView(FIVE, ALL)
+        const view = toEssentialView(FIVE_PARTS_ESSENTIAL, ALL)
         expect(view?.bugs?.tests).toEqual([
             {
                 id: "bug-1",
@@ -308,13 +320,13 @@ describe("toEssentialView of the five parts", () => {
     })
 
     it("sends no bug pack and no pattern to a reader who may not read those parts", () => {
-        const view = toEssentialView(FIVE, FREE)
+        const view = toEssentialView(FIVE_PARTS_ESSENTIAL, FREE)
         expect(view).toMatchObject({ bugs: null, patterns: [], challenges: [] })
         expect(view?.lockedParts).toEqual(["2-source", "3-scenarios", "4-apply", "5-patterns"])
     })
 
     it("links a Pattern stack to its folder on GitHub", () => {
-        expect(toEssentialView(FIVE, ALL)?.patterns[0]).toMatchObject({
+        expect(toEssentialView(FIVE_PARTS_ESSENTIAL, ALL)?.patterns[0]).toMatchObject({
             stack: "nestjs",
             url: "https://github.com/starci183/patterns-demo/tree/HEAD/saga/src/modules/platform/event-bus",
             files: [{ path: "event-bus.service.ts", note: "publish()" }],
@@ -322,7 +334,7 @@ describe("toEssentialView of the five parts", () => {
     })
 
     it("marks a tier that asks a written explanation, and never sends the right choice", () => {
-        const [hard] = toEssentialView(FIVE, ALL)?.challenges ?? []
+        const [hard] = toEssentialView(FIVE_PARTS_ESSENTIAL, ALL)?.challenges ?? []
         expect(hard?.writtenRequired).toBe(true)
         expect(hard?.questions.map((question) => question.writtenActivityId)).toEqual([
             "challenge.hard.e1.written",
@@ -331,7 +343,7 @@ describe("toEssentialView of the five parts", () => {
         expect(JSON.stringify(hard)).not.toContain("correctIndex")
     })
 
-    it("reads the Bản chất section under the Bản chất part: locked to its title without Premium", () => {
+    it("reads the Core reading section under the 2-source part: locked to its title without Premium", () => {
         const row = fourPartRow([
             ["1-essential", "explain"],
             ["2-essence", "explore"],

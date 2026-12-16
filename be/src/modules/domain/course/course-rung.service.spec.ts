@@ -7,16 +7,16 @@ import { CourseError, CourseErrorCode } from "./errors/course.error"
 import { CourseCaseService } from "./course-case.service"
 import { CourseLabService } from "./course-lab.service"
 import { CourseRungService } from "./course-rung.service"
-import { labRecordWithRungsFixture } from "./course-lab.testing"
+import { labRecordWithRungsFixture } from "./course-case-view.policy.spec"
 import { courseLabCheckOf } from "./course-lab-record.policy"
-import { SELECT_CASE_MARKS } from "./persistence/course.sql"
+import { CourseCaseMarkEntity } from "./persistence/entities/course-case-mark.entity"
 
 const LEARNER = "b8099f0e-58c7-4685-8292-f3a49ec994b1"
 const LESSON = "saga-compensation"
 const NOW = "2026-11-25T02:00:00.000Z"
 
 const checked = courseLabCheckOf(LESSON, labRecordWithRungsFixture())
-if (!checked.ok) throw new Error(checked.refusal)
+if (!checked.ok) throw new CourseError({ code: CourseErrorCode.PayloadInvalid })
 const LAB = { version: "abc123def456", record: checked.record }
 
 interface World {
@@ -25,10 +25,20 @@ interface World {
     readonly cases: MockOf<CourseCaseService>
 }
 
+const markEntity = (caseId: string): CourseCaseMarkEntity =>
+    Object.assign(new CourseCaseMarkEntity(), {
+        learnerId: LEARNER,
+        lessonId: LESSON,
+        caseId,
+        hintsOpened: 0,
+        everGreen: true,
+    })
+
 /** The service over a lab with rungs, the learner's marks as the database holds them (case id, ever green). */
 const world = async (green: ReadonlyArray<string> = []): Promise<World> => {
-    const rows = green.map((caseId) => ({ case_id: caseId, hints_opened: 0, ever_green: true }))
-    const em = mockEntityManager({ query: [[SELECT_CASE_MARKS, rows] as const] })
+    const rows = green.map(markEntity)
+    const em = mockEntityManager()
+    em.find.mockResolvedValue(rows)
     const labs = mock<CourseLabService>()
     labs.readable.mockResolvedValue(LAB)
     const cases = mock<CourseCaseService>()
@@ -44,13 +54,11 @@ const world = async (green: ReadonlyArray<string> = []): Promise<World> => {
     return { service: moduleRef.get(CourseRungService), labs, cases }
 }
 
-const code = (value: CourseErrorCode) => expect.objectContaining({ code: value })
-
 const reset = (caseId: string): CaseResetEvent => ({
     type: "case.reset",
     lessonId: LESSON,
     caseId,
-    stashedBranch: `cua-toi-luu-${caseId}`,
+    stashedBranch: `saved-branch-${caseId}`,
     at: NOW,
 })
 
@@ -73,17 +81,17 @@ describe("CourseRungService diffRung", () => {
     it("refuses COURSE_RUNG_LOCKED before the green mark, whatever the learner's machine says", async () => {
         const { service } = await world(["h1", "h2"])
 
-        await expect(service.diffRung(LEARNER, LESSON, "u1", "c1-compensate")).rejects.toEqual(
-            code(CourseErrorCode.RungLocked),
-        )
+        await expect(service.diffRung(LEARNER, LESSON, "u1", "c1-compensate")).rejects.toMatchObject({
+            code: CourseErrorCode.RungLocked,
+        })
     })
 
     it("never reaches a later rung through an earlier, solved case", async () => {
         const { service } = await world(["h1", "h2", "u1"])
 
-        await expect(service.diffRung(LEARNER, LESSON, "u1", "c2-retry")).rejects.toEqual(
-            code(CourseErrorCode.RungNotFound),
-        )
+        await expect(service.diffRung(LEARNER, LESSON, "u1", "c2-retry")).rejects.toMatchObject({
+            code: CourseErrorCode.RungNotFound,
+        })
     })
 
     it("serves a happy case the starter breaks its two rungs, c0-start and c0-naive, once it is green", async () => {
@@ -95,32 +103,32 @@ describe("CourseRungService diffRung", () => {
         await expect(service.diffRung(LEARNER, LESSON, "h1", "c0-naive")).resolves.toMatchObject({
             kind: "rung:c0-naive",
         })
-        await expect(service.diffRung(LEARNER, LESSON, "h1", "c1-compensate")).rejects.toEqual(
-            code(CourseErrorCode.RungNotFound),
-        )
+        await expect(service.diffRung(LEARNER, LESSON, "h1", "c1-compensate")).rejects.toMatchObject({
+            code: CourseErrorCode.RungNotFound,
+        })
     })
 
     it("answers not found for a happy case without a rung, a case without a reference step and an unknown case", async () => {
         const { service } = await world(["h1", "h2", "u1", "u2", "u3"])
 
-        await expect(service.diffRung(LEARNER, LESSON, "h2", "c0-naive")).rejects.toEqual(
-            code(CourseErrorCode.RungNotFound),
-        )
-        await expect(service.diffRung(LEARNER, LESSON, "u3", "c2-retry")).rejects.toEqual(
-            code(CourseErrorCode.RungNotFound),
-        )
-        await expect(service.diffRung(LEARNER, LESSON, "nope", "c0-naive")).rejects.toEqual(
-            code(CourseErrorCode.CaseNotFound),
-        )
+        await expect(service.diffRung(LEARNER, LESSON, "h2", "c0-naive")).rejects.toMatchObject({
+            code: CourseErrorCode.RungNotFound,
+        })
+        await expect(service.diffRung(LEARNER, LESSON, "u3", "c2-retry")).rejects.toMatchObject({
+            code: CourseErrorCode.RungNotFound,
+        })
+        await expect(service.diffRung(LEARNER, LESSON, "nope", "c0-naive")).rejects.toMatchObject({
+            code: CourseErrorCode.CaseNotFound,
+        })
     })
 
     it("serves nothing to a learner who may not read the lab", async () => {
         const { service, labs } = await world(["u1"])
         labs.readable.mockRejectedValue(new CourseError({ code: CourseErrorCode.PremiumRequired }))
 
-        await expect(service.diffRung(LEARNER, LESSON, "u1", "c1-compensate")).rejects.toEqual(
-            code(CourseErrorCode.PremiumRequired),
-        )
+        await expect(service.diffRung(LEARNER, LESSON, "u1", "c1-compensate")).rejects.toMatchObject({
+            code: CourseErrorCode.PremiumRequired,
+        })
     })
 })
 
@@ -145,8 +153,12 @@ describe("CourseRungService resetTo", () => {
     it("records nothing and serves nothing for a case without a reference rung", async () => {
         const { service, cases } = await world([])
 
-        await expect(service.resetTo(LEARNER, reset("h2"))).rejects.toEqual(code(CourseErrorCode.RungNotFound))
-        await expect(service.resetTo(LEARNER, reset("nope"))).rejects.toEqual(code(CourseErrorCode.CaseNotFound))
+        await expect(service.resetTo(LEARNER, reset("h2"))).rejects.toMatchObject({
+            code: CourseErrorCode.RungNotFound,
+        })
+        await expect(service.resetTo(LEARNER, reset("nope"))).rejects.toMatchObject({
+            code: CourseErrorCode.CaseNotFound,
+        })
         expect(cases.recordReset).not.toHaveBeenCalled()
     })
 })

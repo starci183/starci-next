@@ -1,4 +1,61 @@
 import { createHash } from "node:crypto"
+import { Test } from "@nestjs/testing"
+
+/** One file fixture with its path, SHA-256 digest and text. */
+export interface LabFileFixture {
+    readonly path: string
+    readonly sha256: string
+    readonly text: string
+}
+
+const happyFixture = (): Array<Record<string, unknown>> => [
+    {
+        id: "h1",
+        title: { vi: "vi: checkout", en: "checkout" },
+        chaos: {},
+        invariants: ["order-cancelled"],
+        ref: "c0-naive",
+        hasReference: true,
+        hints: [{ vi: "h1 hint 1 vi" }],
+        focus: { file: "services/orders/src/checkout.ts", lines: [41, 45] },
+    },
+    { id: "h2", title: { vi: "vi: slow net", en: "slow net" }, chaos: { NET_SLOW: true }, invariants: [] },
+]
+
+const unhappyFixture = (): Array<Record<string, unknown>> => [
+    {
+        id: "u1",
+        title: { vi: "vi: out of stock", en: "out of stock" },
+        chaos: { STOCK_OUT: 1 },
+        invariants: ["wallet-restored", "order-cancelled"],
+        teaches: "compensating transaction",
+        hints: [
+            { vi: "hint 1 vi", en: "hint 1" },
+            { vi: "hint 2 vi", en: "hint 2" },
+            { vi: "hint 3 vi" },
+        ],
+        hasReference: true,
+        focus: { file: "services/orders/src/checkout.ts", lines: [15, 22] },
+    },
+    {
+        id: "u2",
+        title: { vi: "vi: flaky undo", en: "flaky undo" },
+        chaos: { STOCK_OUT: 1, NET_FLAKY: "undo" },
+        invariants: ["wallet-restored"],
+        teaches: "retry",
+        hints: [{ vi: "u2 hint 1 vi", en: "u2 hint 1" }],
+        hasReference: true,
+    },
+    {
+        id: "u3",
+        title: { vi: "vi: double click", en: "double click" },
+        chaos: {},
+        invariants: [],
+        teaches: "idempotency-key",
+        hints: [],
+        hasReference: false,
+    },
+]
 
 /**
  * A lab@2 record the specs of the course capability share: two happy cases (the first broken by the starter and fixed by `c0-naive`, with a
@@ -16,59 +73,18 @@ export const labRecordFixture = (): Record<string, unknown> => ({
         runtime: "node@22",
         test: "jest",
         services: [
-            { id: "orders", port: 4001, db: "orders", role: { vi: "nhận checkout" } },
-            { id: "payments", port: 4002, db: "payments", uses: ["redis"], role: { vi: "trừ tiền", en: "charges" } },
+            { id: "orders", port: 4001, db: "orders", role: { vi: "takes checkout vi" } },
+            { id: "payments", port: 4002, db: "payments", uses: ["redis"], role: { vi: "charges vi", en: "charges" } },
         ],
-        deps: [{ id: "postgres", image: "postgres:17", role: { vi: "một instance" } }],
+        deps: [{ id: "postgres", image: "postgres:17", role: { vi: "one instance vi" } }],
     },
     learnerFile: "services/orders/src/checkout.ts",
     invariants: {
-        "wallet-restored": { vi: "ví về 5 triệu", en: "wallet back to 5 million" },
-        "order-cancelled": { vi: "đơn bị hủy", en: "order cancelled" },
+        "wallet-restored": { vi: "wallet back to 5 million vi", en: "wallet back to 5 million" },
+        "order-cancelled": { vi: "order cancelled vi", en: "order cancelled" },
     },
-    happy: [
-        {
-            id: "h1",
-            title: { vi: "đặt hàng", en: "checkout" },
-            chaos: {},
-            invariants: ["order-cancelled"],
-            ref: "c0-naive",
-            hasReference: true,
-            hints: [{ vi: "h1 gợi ý 1" }],
-            focus: { file: "services/orders/src/checkout.ts", lines: [41, 45] },
-        },
-        { id: "h2", title: { vi: "mạng chậm", en: "slow net" }, chaos: { NET_SLOW: true }, invariants: [] },
-    ],
-    unhappy: [
-        {
-            id: "u1",
-            title: { vi: "hết hàng", en: "out of stock" },
-            chaos: { STOCK_OUT: 1 },
-            invariants: ["wallet-restored", "order-cancelled"],
-            teaches: "compensating transaction",
-            hints: [{ vi: "gợi ý 1", en: "hint 1" }, { vi: "gợi ý 2", en: "hint 2" }, { vi: "gợi ý 3" }],
-            hasReference: true,
-            focus: { file: "services/orders/src/checkout.ts", lines: [15, 22] },
-        },
-        {
-            id: "u2",
-            title: { vi: "hoàn tiền lỗi", en: "flaky undo" },
-            chaos: { STOCK_OUT: 1, NET_FLAKY: "undo" },
-            invariants: ["wallet-restored"],
-            teaches: "retry",
-            hints: [{ vi: "u2 gợi ý 1", en: "u2 hint 1" }],
-            hasReference: true,
-        },
-        {
-            id: "u3",
-            title: { vi: "bấm hai lần", en: "double click" },
-            chaos: {},
-            invariants: [],
-            teaches: "idempotency-key",
-            hints: [],
-            hasReference: false,
-        },
-    ],
+    happy: happyFixture(),
+    unhappy: unhappyFixture(),
     grader: {
         file: "grader/matrix.spec.ts",
         command: "npm run grade",
@@ -82,10 +98,10 @@ export const labRecordFixture = (): Record<string, unknown> => ({
 /** The shared fixture with its ladder (server-only): base c0-start, h1 fixed by c0-naive, u1 by c1, u2 by c2; u3 has no reference step. */
 export const labRecordWithRungsFixture = (over: Record<string, unknown> = {}): Record<string, unknown> => {
     const record = labRecordFixture()
-    const unhappy = record.unhappy as Array<Record<string, unknown>>
+    const [u1, u2, u3] = unhappyFixture()
     return {
         ...record,
-        unhappy: [{ ...unhappy[0], ref: "c1-compensate" }, { ...unhappy[1], ref: "c2-retry" }, unhappy[2]],
+        unhappy: [{ ...u1, ref: "c1-compensate" }, { ...u2, ref: "c2-retry" }, u3],
         rungs: [
             { tag: "c0-start", content: "// c0-start\n" },
             { tag: "c0-naive", content: "// c0\n" },
@@ -102,14 +118,14 @@ export const courseRecordFixture = (): Record<string, unknown> => ({
     id: "shop-giay",
     status: "draft",
     author: "ai-placeholder",
-    title: { vi: "Shop giày của bạn", en: "Your shoe shop" },
-    summary: { vi: "Một shop giày lớn dần.", en: "One shoe shop that grows." },
+    title: { vi: "vi: Your shoe shop", en: "Your shoe shop" },
+    summary: { vi: "vi: One shoe shop that grows.", en: "One shoe shop that grows." },
     lab: { name: "shop-giay" },
     system: {
         nodes: [
-            { id: "orders", service: "orders", label: { vi: "Đơn hàng", en: "Orders" }, role: { vi: "nhận checkout", en: "takes the checkout" } },
-            { id: "payments", service: "payments", label: { vi: "Thanh toán", en: "Payments" }, role: { vi: "trừ tiền", en: "charges" } },
-            { id: "stock", service: "stock", label: { vi: "Kho", en: "Stock" }, role: { vi: "giữ hàng", en: "reserves items" } },
+            { id: "orders", service: "orders", label: { vi: "vi: Orders", en: "Orders" }, role: { vi: "vi: takes the checkout", en: "takes the checkout" } },
+            { id: "payments", service: "payments", label: { vi: "vi: Payments", en: "Payments" }, role: { vi: "vi: charges", en: "charges" } },
+            { id: "stock", service: "stock", label: { vi: "vi: Stock", en: "Stock" }, role: { vi: "vi: reserves items", en: "reserves items" } },
         ],
         edges: [
             { from: "orders", to: "payments" },
@@ -123,7 +139,7 @@ export const courseRecordFixture = (): Record<string, unknown> => ({
 })
 
 /** One file of a cut with the SHA-256 of its text, as the files record writes it. */
-export const labFileFixture = (path: string, text: string): { path: string; sha256: string; text: string } => ({
+export const labFileFixture = (path: string, text: string): LabFileFixture => ({
     path,
     sha256: createHash("sha256").update(text, "utf8").digest("hex"),
     text,
@@ -163,18 +179,18 @@ export const labFilesRecordFixture = (): Record<string, unknown> => ({
 export const conceptGraphRecordFixture = (): Record<string, unknown> => ({
     schema: "starci-next-seed-standard/essentials-concept-graph-set@1",
     clusters: [
-        { id: "foundations", vi: "Nền tảng" },
-        { id: "consistency", vi: "Nhất quán", en: "Consistency" },
+        { id: "foundations", vi: "Foundations vi" },
+        { id: "consistency", vi: "Consistency vi", en: "Consistency" },
     ],
     nodes: [
         {
             id: "request-lifecycle",
             term: "Request lifecycle",
-            vi: "Một request đi qua hệ thống",
+            vi: "A request flows through the system vi",
             kind: "concept",
             cluster: "foundations",
             whereItLives: "service",
-            oneLine: "Biết một request đi qua những ô nào.",
+            oneLine: "Know which boxes a request passes through.",
             requires: [],
             keywords: ["HTTP"],
             lesson: "checkout-request-lifecycle",
@@ -186,7 +202,7 @@ export const conceptGraphRecordFixture = (): Record<string, unknown> => ({
             kind: "pattern",
             cluster: "consistency",
             whereItLives: "service",
-            oneLine: "Bù trừ từng bước khi một bước sau hỏng.",
+            oneLine: "Compensate step by step when a later step fails.",
             requires: ["request-lifecycle"],
             keywords: [],
             lesson: "saga-compensation",
@@ -194,14 +210,29 @@ export const conceptGraphRecordFixture = (): Record<string, unknown> => ({
         {
             id: "two-phase-commit",
             term: "Two-phase commit",
-            vi: "Commit hai pha",
+            vi: "Two-phase commit vi",
             kind: "trade-off",
             cluster: "consistency",
             whereItLives: "db",
-            oneLine: "Khoá mọi bên rồi mới commit cùng lúc.",
+            oneLine: "Lock every party before committing together.",
             requires: ["request-lifecycle", "saga"],
             keywords: [],
             lesson: null,
         },
     ],
+})
+
+const COURSE_FIXTURES: unique symbol = Symbol("course.fixtures")
+
+describe("course fixtures", () => {
+    it("builds valid fixture objects for specs", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: COURSE_FIXTURES, useFactory: () => labRecordFixture }],
+        }).compile()
+        const buildLab = moduleRef.get<typeof labRecordFixture>(COURSE_FIXTURES)
+        expect(buildLab().lessonId).toBe("saga-compensation")
+        expect(courseRecordFixture().id).toBe("shop-giay")
+        expect(labFilesRecordFixture().lessonId).toBe("saga-compensation")
+        expect(conceptGraphRecordFixture().schema).toBe("starci-next-seed-standard/essentials-concept-graph-set@1")
+    })
 })

@@ -20,7 +20,7 @@ export interface LessonSourceCode {
 /** Folders never part of a lesson's source, whatever its `.gitignore` says. */
 const ALWAYS_SKIPPED: ReadonlyArray<string> = [".git", "node_modules"]
 
-/** The folder of the Tìm sạn bug pack: the buggy copy of `source/`, its own tarball. */
+/** The folder of the bug-hunt pack: the buggy copy of `source/`, its own tarball. */
 export const LESSON_BUGS_SOURCE_FOLDER = "bugs/source/"
 
 /** The plain folder names the source's own `.gitignore` ignores (`dist/`, `reports/`); patterns with wildcards are not read. */
@@ -55,16 +55,21 @@ export const sourceCodeOf = (
 const BLOCK = 512
 
 /** The NUL that ends tar header fields. */
-const NUL = String.fromCharCode(0)
+const NUL = String.fromCodePoint(0)
 
 /** The line end of a pax record. */
-const LF = String.fromCharCode(10)
+const LF = String.fromCodePoint(10)
 
 /** One octal field of a tar header, NUL terminated. */
 const octal = (value: number, width: number): string => `${value.toString(8).padStart(width - 1, "0")}${NUL}`
 
+interface UstarNameParts {
+    readonly base: string
+    readonly prefix: string
+}
+
 /** The ustar name and prefix of a path, or null when it does not fit them (a pax header then carries it). */
-const ustarNameOf = (name: string): { readonly base: string; readonly prefix: string } | null => {
+const ustarNameOf = (name: string): UstarNameParts | null => {
     if (Buffer.byteLength(name) <= 100) return { base: name, prefix: "" }
     const split = name.lastIndexOf("/")
     const base = name.slice(split + 1)

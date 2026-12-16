@@ -11,6 +11,8 @@ export const LESSON_MESSAGES: MessageBundle = {
         "errors.LESSON_IMPORT_REJECTED":
             "Không thể nhập nội dung: thiếu thư mục hoặc nhãn phiên bản, hoặc thư mục không tồn tại.",
         "errors.LESSON_PREMIUM_REQUIRED": "Nội dung này cần gói Premium.",
+        "prompt.writtenExplanation":
+            "Giải thích ngắn (3 đến 5 câu) như đang trả lời phỏng vấn: vì sao lựa chọn của bạn giữ được lời hứa của hệ thống?",
     },
     en: {
         "errors.LESSON_NOT_FOUND": "This knowledge lesson was not found.",
@@ -21,5 +23,7 @@ export const LESSON_MESSAGES: MessageBundle = {
         "errors.LESSON_IMPORT_REJECTED":
             "The content cannot be imported: the directory or the version label is missing, or a folder does not exist.",
         "errors.LESSON_PREMIUM_REQUIRED": "This content needs a Premium plan.",
+        "prompt.writtenExplanation":
+            "Explain briefly (3 to 5 sentences), as in an interview: why does your choice keep the system's promise?",
     },
 }

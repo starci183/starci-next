@@ -1,14 +1,14 @@
 import {
-    DEFAULT_ESSENTIAL_FREE_PARTS,
-    ESSENTIAL_PARTS,
-    openEssentialPartsOf,
-    type EssentialPart,
-} from "@modules/domain/entitlement"
+    DEFAULT_LESSON_ESSENTIAL_FREE_PARTS,
+    LESSON_ESSENTIAL_PARTS,
+    openLessonEssentialPartsOf,
+    type LessonEssentialPart,
+} from "./lesson-essential-part.policy"
+import { LESSON_ESSENCE_SECTION } from "./lesson-essential.contracts"
 import type { CatalogRow, VersionRow } from "./persistence/lesson.rows"
 import type { LessonActivity, LessonLocale, LessonLocaleDocument, LessonSection } from "./lesson.contracts"
 import { needsPremium, premiumMarkOf } from "./lesson-access.policy"
 import { toEssentialView } from "./lesson-essential-view.mapper"
-import { LESSON_ESSENCE_SECTION } from "./lesson-essential.contracts"
 import type {
     LessonActivityView,
     LessonCatalogItemView,
@@ -92,22 +92,22 @@ const toActivityView = (activity: LessonActivity): LessonActivityView => ({
         : null,
 })
 
-/** The part a section that is not named after its part is read under: the Bản chất reading (`2-essence`) is the `2-source` part. */
-const SECTION_PARTS: Readonly<Record<string, EssentialPart>> = { [LESSON_ESSENCE_SECTION]: "2-source" }
+/** The part a section that is not named after its part is read under: the Core reading (`2-essence`) is the `2-source` part. */
+const SECTION_PARTS: Readonly<Record<string, LessonEssentialPart>> = { [LESSON_ESSENCE_SECTION]: "2-source" }
 
 /** The Essentials part a section id is read under, or undefined for a section of no part. */
-export const essentialPartOfSection = (id: string): EssentialPart | undefined =>
-    SECTION_PARTS[id] ?? ESSENTIAL_PARTS.find((part) => part === id)
+export const essentialPartOfSection = (id: string): LessonEssentialPart | undefined =>
+    SECTION_PARTS[id] ?? LESSON_ESSENTIAL_PARTS.find((part) => part === id)
 
 /** The Essentials part a section of a four-part lesson is, or undefined for any other section. */
-const essentialPartOf = (section: LessonSection, document: LessonLocaleDocument): EssentialPart | undefined =>
+const essentialPartOf = (section: LessonSection, document: LessonLocaleDocument): LessonEssentialPart | undefined =>
     document.essential === undefined ? undefined : essentialPartOfSection(section.id)
 
 const toSectionView = (
     section: LessonSection,
     document: LessonLocaleDocument,
     isPremium: boolean,
-    open: ReadonlyArray<EssentialPart>,
+    open: ReadonlyArray<LessonEssentialPart>,
 ): LessonSectionView => {
     // A four-part lesson locks its part sections by the entitlement setting of free parts, not by the teacher's mark.
     const part = essentialPartOf(section, document)
@@ -149,13 +149,13 @@ const toWorkspaceVariants = (row: VersionRow, isPremium: boolean): ReadonlyArray
 /**
  * The public projection of a stored lesson version: an explicit allowlist, so a field added to the stored content stays
  * private until it is listed here. A section outside the free phase keeps only its title while the learner lacks Premium. A
- * four-part lesson opens by part: `open` lists the parts the learner may read (default: all with Premium, Bản chất without).
+ * four-part lesson opens by part: `open` lists the parts the learner may read (default: all with Premium, Core without).
  */
 export const toLessonView = (
     row: VersionRow,
     locale: LessonLocale,
     isPremium: boolean,
-    open: ReadonlyArray<EssentialPart> = openEssentialPartsOf(DEFAULT_ESSENTIAL_FREE_PARTS, isPremium),
+    open: ReadonlyArray<LessonEssentialPart> = openLessonEssentialPartsOf(DEFAULT_LESSON_ESSENTIAL_FREE_PARTS, isPremium),
 ): LessonView => {
     const document = row.content.locales[locale]
     return {

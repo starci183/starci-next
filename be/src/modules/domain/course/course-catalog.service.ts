@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
-import { InjectEntityManagerOf } from "@modules/platform/database"
+import { In, type EntityManager } from "typeorm"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
+import { isRecord } from "@modules/platform/primitives"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
 import type {
     CourseCatalogDetailView,
@@ -20,22 +21,11 @@ import {
 } from "./course-catalog.policy"
 import { courseIdValid } from "./course-lab-record.policy"
 import { courseRecordCheckOf, type CourseRecord } from "./course-record.policy"
-import {
-    SELECT_LAB_TERMS,
-    SELECT_LEARNER_CASE_MARKS,
-    SELECT_LEARNER_LATEST_RUNS,
-    SELECT_PUBLISHED_CONCEPT_GRAPH,
-    SELECT_PUBLISHED_COURSE,
-    SELECT_PUBLISHED_COURSES,
-    SELECT_PUBLISHED_LAB_IDS,
-} from "./persistence/course.sql"
-import type {
-    CourseConceptGraphRow,
-    CourseCourseRow,
-    CourseLabTermsRow,
-    CourseLearnerMarkRow,
-    CourseLearnerRunRow,
-} from "./persistence/course.rows"
+import { CourseCaseMarkEntity } from "./persistence/entities/course-case-mark.entity"
+import { CourseCaseRunEntity } from "./persistence/entities/course-case-run.entity"
+import { CourseConceptGraphEntity } from "./persistence/entities/course-concept-graph.entity"
+import { CourseCourseEntity } from "./persistence/entities/course-course.entity"
+import { CourseLabEntity } from "./persistence/entities/course-lab.entity"
 
 /** What the live labs of the lessons named hold for the catalog: each lab's terms and each lab's case ids in order. */
 interface CourseLabsHeld {
@@ -43,6 +33,13 @@ interface CourseLabsHeld {
     readonly terms: ReadonlyMap<string, CourseLabTerms>
     /** Lesson id -> the ids of its live lab's cases, happy then unhappy. */
     readonly cases: ReadonlyMap<string, ReadonlyArray<string>>
+}
+
+const recordCaseIdsOf = (record: Record<string, unknown>): ReadonlyArray<string> => {
+    const happy: ReadonlyArray<unknown> = Array.isArray(record.happy) ? record.happy : []
+    const unhappy: ReadonlyArray<unknown> = Array.isArray(record.unhappy) ? record.unhappy : []
+    const ids = [...happy, ...unhappy].flatMap((item) => (isRecord(item) && typeof item.id === "string" ? [item.id] : []))
+    return labCaseIdsOf(ids)
 }
 
 @Injectable()
@@ -56,9 +53,13 @@ export class CourseCatalogService {
      * longer reads is left out.
      */
     async courses(learnerId: string): Promise<ReadonlyArray<CourseCatalogEntryView>> {
-        const rows: Array<CourseCourseRow> = await this.entityManager.query(SELECT_PUBLISHED_COURSES)
+        const rows = await this.entityManager.find(CourseCourseEntity, {
+            where: { published: true },
+            order: { courseId: "ASC" },
+            take: LIST_ROWS_MAX,
+        })
         const records = rows.flatMap((row) => {
-            const checked = courseRecordCheckOf(row.course_id, row.record)
+            const checked = courseRecordCheckOf(row.courseId, row.record)
             return checked.ok ? [checked.record] : []
         })
         const labs = await this.labsOf(records)
@@ -72,9 +73,11 @@ export class CourseCatalogService {
      */
     async course(courseId: string, learnerId: string): Promise<CourseCatalogDetailView> {
         if (!courseIdValid(courseId)) throw new CourseError({ code: CourseErrorCode.NotFound })
-        const rows: Array<CourseCourseRow> = await this.entityManager.query(SELECT_PUBLISHED_COURSE, [courseId])
-        const checked = rows[0] === undefined ? null : courseRecordCheckOf(courseId, rows[0].record)
-        if (checked === null || !checked.ok) throw new CourseError({ code: CourseErrorCode.NotFound })
+        const row = await this.entityManager.findOne(CourseCourseEntity, {
+            where: { courseId, published: true },
+        })
+        const checked = row === null ? null : courseRecordCheckOf(courseId, row.record)
+        if (!checked?.ok) throw new CourseError({ code: CourseErrorCode.NotFound })
         const labs = await this.labsOf([checked.record])
         return catalogDetailOf(checked.record, labs.terms, await this.progressOf(learnerId, labs.cases))
     }
@@ -85,21 +88,25 @@ export class CourseCatalogService {
      * are. COURSE_CONCEPT_GRAPH_NOT_FOUND when the seed carried no graph yet or the stored one no longer reads.
      */
     async conceptGraph(): Promise<CourseConceptGraphView> {
-        const rows: Array<CourseConceptGraphRow> = await this.entityManager.query(SELECT_PUBLISHED_CONCEPT_GRAPH, [
-            COURSE_CONCEPT_GRAPH_KEY,
-        ])
-        const checked = rows[0] === undefined ? null : conceptGraphRecordCheckOf(COURSE_CONCEPT_GRAPH_KEY, rows[0].record)
-        if (checked === null || !checked.ok) throw new CourseError({ code: CourseErrorCode.ConceptGraphNotFound })
+        const row = await this.entityManager.findOne(CourseConceptGraphEntity, {
+            where: { graphId: COURSE_CONCEPT_GRAPH_KEY, published: true },
+        })
+        const checked = row === null ? null : conceptGraphRecordCheckOf(COURSE_CONCEPT_GRAPH_KEY, row.record)
+        if (!checked?.ok) throw new CourseError({ code: CourseErrorCode.ConceptGraphNotFound })
         const [courseOf, liveLabs] = await Promise.all([this.courseOfLessons(), this.liveLabIds()])
         return conceptGraphViewOf(checked.record, courseOf, liveLabs)
     }
 
     /** Lesson id -> the id of the live course whose lessons hold it; a stored course that no longer reads names none. The first course by id wins. */
     private async courseOfLessons(): Promise<ReadonlyMap<string, string>> {
-        const rows: Array<CourseCourseRow> = await this.entityManager.query(SELECT_PUBLISHED_COURSES)
+        const rows = await this.entityManager.find(CourseCourseEntity, {
+            where: { published: true },
+            order: { courseId: "ASC" },
+            take: LIST_ROWS_MAX,
+        })
         const courseOf = new Map<string, string>()
         for (const row of rows) {
-            const checked = courseRecordCheckOf(row.course_id, row.record)
+            const checked = courseRecordCheckOf(row.courseId, row.record)
             if (!checked.ok) continue
             for (const lesson of checked.record.lessons) if (!courseOf.has(lesson.id)) courseOf.set(lesson.id, checked.record.id)
         }
@@ -108,18 +115,25 @@ export class CourseCatalogService {
 
     /** The lesson ids that have a live lab record: the catalog's `available`. */
     private async liveLabIds(): Promise<ReadonlySet<string>> {
-        const rows: Array<{ lesson_id: string }> = await this.entityManager.query(SELECT_PUBLISHED_LAB_IDS)
-        return new Set(rows.map((row) => row.lesson_id))
+        const rows = await this.entityManager.find(CourseLabEntity, {
+            where: { published: true },
+            select: ["lessonId"],
+            take: LIST_ROWS_MAX,
+        })
+        return new Set(rows.map((row) => row.lessonId))
     }
 
     /** The terms and the case ids of the live lab of every lesson the records name; a lesson with no row has no live lab. */
     private async labsOf(records: ReadonlyArray<CourseRecord>): Promise<CourseLabsHeld> {
         const lessonIds = records.flatMap((record) => record.lessons.map((each) => each.id))
         if (lessonIds.length === 0) return { terms: new Map(), cases: new Map() }
-        const rows: Array<CourseLabTermsRow> = await this.entityManager.query(SELECT_LAB_TERMS, [lessonIds])
+        const rows = await this.entityManager.find(CourseLabEntity, {
+            where: { lessonId: In(lessonIds), published: true },
+            take: LIST_ROWS_MAX,
+        })
         return {
-            terms: new Map(rows.map((row) => [row.lesson_id, labTermsOf(row.allowed_terms)])),
-            cases: new Map(rows.map((row) => [row.lesson_id, labCaseIdsOf(row.case_ids)])),
+            terms: new Map(rows.map((row) => [row.lessonId, labTermsOf(row.record.allowedTerms)])),
+            cases: new Map(rows.map((row) => [row.lessonId, recordCaseIdsOf(row.record)])),
         }
     }
 
@@ -133,21 +147,36 @@ export class CourseCatalogService {
     ): Promise<ReadonlyMap<string, CourseLessonProgressView>> {
         const lessonIds = [...cases.keys()]
         if (lessonIds.length === 0) return new Map()
-        const [marks, runs] = (await Promise.all([
-            this.entityManager.query(SELECT_LEARNER_CASE_MARKS, [learnerId, lessonIds]),
-            this.entityManager.query(SELECT_LEARNER_LATEST_RUNS, [learnerId, lessonIds]),
-        ])) as [Array<CourseLearnerMarkRow>, Array<CourseLearnerRunRow>]
+        const [marks, runRows] = await Promise.all([
+            this.entityManager.find(CourseCaseMarkEntity, {
+                where: { learnerId, lessonId: In(lessonIds) },
+                take: LIST_ROWS_MAX,
+            }),
+            this.entityManager.find(CourseCaseRunEntity, {
+                where: { learnerId, lessonId: In(lessonIds) },
+                order: { ranAt: "DESC", createdAt: "DESC" },
+                take: LIST_ROWS_MAX,
+            }),
+        ])
+        const latestRuns: Array<CourseCaseRunEntity> = []
+        const seenRun = new Set<string>()
+        for (const run of runRows) {
+            const key = `${run.lessonId}:${run.caseId}`
+            if (seenRun.has(key)) continue
+            seenRun.add(key)
+            latestRuns.push(run)
+        }
         return new Map(
             lessonIds.map((lessonId) => [
                 lessonId,
                 lessonProgressOf(
                     cases.get(lessonId) ?? [],
                     marks
-                        .filter((row) => row.lesson_id === lessonId)
-                        .map((row) => ({ caseId: row.case_id, everGreen: row.ever_green })),
-                    runs
-                        .filter((row) => row.lesson_id === lessonId)
-                        .map((row) => ({ caseId: row.case_id, status: row.status })),
+                        .filter((row) => row.lessonId === lessonId)
+                        .map((row) => ({ caseId: row.caseId, everGreen: row.everGreen })),
+                    latestRuns
+                        .filter((row) => row.lessonId === lessonId)
+                        .map((row) => ({ caseId: row.caseId, status: row.status })),
                 ),
             ]),
         )

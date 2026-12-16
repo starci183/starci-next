@@ -7,8 +7,9 @@ import type {
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value)
 
-const listOf = (value: unknown): ReadonlyArray<unknown> =>
-    Array.isArray(value) ? (value as ReadonlyArray<unknown>) : []
+const isUnknownArray = (value: unknown): value is ReadonlyArray<unknown> => Array.isArray(value)
+
+const listOf = (value: unknown): ReadonlyArray<unknown> => (isUnknownArray(value) ? value : [])
 
 const textOf = (value: unknown): string | null => (typeof value === "string" && value.length > 0 ? value : null)
 
@@ -23,13 +24,16 @@ const scenarioOf = (value: unknown): LessonSourceTreeScenario | null => {
     return { id, title, fault, invariant: invariant ?? "", guards }
 }
 
+/** Optional lesson source tree result. */
+export type LessonSourceTreeResult = LessonSourceTree | null
+
 /**
  * The readable source of a stored lesson version, projected field by field from its content: `sourceCode` (the files of
  * `source/`), and the scenarios, invariants and code walk of the Vietnamese `essential` document. Only the fields named here
  * are copied, so a challenge, a hidden scenario, a rubric, an expected output or a hint in the same document can never reach a
  * reader. The version is the content commit; null when it is not one or the version ships no `source/`.
  */
-export const lessonSourceTreeOf = (version: string, content: unknown): LessonSourceTree | null => {
+export const lessonSourceTreeOf = (version: string, content: unknown): LessonSourceTreeResult => {
     if (!isRecord(content) || !/^[0-9a-f]{7,64}$/u.test(version)) return null
     const files = listOf(content.sourceCode).flatMap((file) => {
         if (!isRecord(file)) return []
@@ -54,9 +58,10 @@ export const lessonSourceTreeOf = (version: string, content: unknown): LessonSou
         const text = textOf(item.text)
         return id === null || text === null ? [] : [{ id, text, where: walk.get(id) ?? null }]
     })
+    const sortedFiles = [...files].sort((a, b) => a.path.localeCompare(b.path))
     return {
         commit: version,
-        files: files.sort((a, b) => a.path.localeCompare(b.path)),
+        files: sortedFiles,
         scenarios: listOf(essential.scenarios).flatMap((item) => scenarioOf(item) ?? []),
         invariants,
     }

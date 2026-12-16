@@ -1,26 +1,42 @@
-import { labFileFixture, labFilesRecordFixture } from "./course-lab.testing"
+import { Test } from "@nestjs/testing"
+import { CourseError, CourseErrorCode } from "./errors/course.error"
+import { labFileFixture, labFilesRecordFixture } from "./course-case-view.policy.spec"
 import {
     courseLabFileListOf,
     courseLabFilesCheckOf,
     courseLabFilesHashOf,
     courseLabFilesMetaOf,
+    type CourseLabFilesRecord,
 } from "./course-lab-files-record.policy"
 import { courseLabVersionOf } from "./course-lab-record.policy"
 
 const KEY = "saga-compensation"
+const FILES_POLICY: unique symbol = Symbol("course.lab-files-policy")
 
-const recordOf = (value: unknown = labFilesRecordFixture()) => {
+const build = async (): Promise<typeof courseLabFilesCheckOf> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: FILES_POLICY, useFactory: () => courseLabFilesCheckOf }],
+    }).compile()
+    return moduleRef.get<typeof courseLabFilesCheckOf>(FILES_POLICY)
+}
+
+const recordOf = (value: unknown = labFilesRecordFixture()): CourseLabFilesRecord => {
     const checked = courseLabFilesCheckOf(KEY, value)
-    if (!checked.ok) throw new Error(checked.refusal)
+    if (!checked.ok) throw new CourseError({ code: CourseErrorCode.PayloadInvalid })
     return checked.record
 }
 
-const invalid = (value: unknown) =>
+const invalid = (value: unknown): void => {
     expect(courseLabFilesCheckOf(KEY, value)).toEqual({ ok: false, refusal: "COURSE_LAB_FILES_RECORD_INVALID" })
+}
 
 describe("courseLabFilesCheckOf", () => {
-    it("accepts the record of the standard and keeps the fields it adds", () => {
-        const record = recordOf({ ...labFilesRecordFixture(), extra: { kept: true } })
+    it("accepts the record of the standard and keeps the fields it adds", async () => {
+        const check = await build()
+        const checked = check(KEY, { ...labFilesRecordFixture(), extra: { kept: true } })
+        expect(checked.ok).toBe(true)
+        if (!checked.ok) return
+        const { record } = checked
 
         expect(record.base).toBe("c0-naive")
         expect(record.source.map((file) => file.path)).toEqual([
@@ -55,37 +71,40 @@ describe("courseLabFilesCheckOf", () => {
     })
 
     it("refuses a file whose hash is not the hash of its text", () => {
-        const record = labFilesRecordFixture()
-        const source = record.source as Array<Record<string, unknown>>
+        const record = recordOf()
+        const [first, ...rest] = record.source
 
-        invalid({ ...record, source: [{ ...source[0], text: "tampered" }, ...source.slice(1)] })
+        invalid({ ...record, source: [{ ...first, text: "tampered" }, ...rest] })
     })
 
     it("refuses an unsafe or repeated path", () => {
-        const record = labFilesRecordFixture()
-        const source = record.source as Array<unknown>
+        const record = recordOf()
 
-        for (const path of ["/etc/passwd", "../x", "a/../x", "a//b", "a\\b", ".git/config", "a/./b", ""])
+        for (const path of ["/etc/passwd", "../x", "a/../x", "a//b", "a\\b", ".git/config", "a/./b", ""]) {
             invalid({ ...record, source: [labFileFixture(path, "x")] })
-        invalid({ ...record, source: [...source, labFileFixture("package.json", "other")] })
+        }
+        invalid({ ...record, source: [...record.source, labFileFixture("package.json", "other")] })
     })
 
     it("refuses a hidden file outside the grader folder, and a grader or hidden file inside a learner cut", () => {
-        const record = labFilesRecordFixture()
-        const source = record.source as Array<unknown>
+        const record = recordOf()
 
         invalid({ ...record, hidden: [labFileFixture("src/matrix.test.ts", "x")] })
         invalid({ ...record, hidden: [labFileFixture("grader", "x")] })
-        invalid({ ...record, source: [...source, labFileFixture("grader/matrix.test.ts", "// SECRET-GRADER\n")] })
-        invalid({ ...record, source: [...source, labFileFixture("hidden/answers.txt", "x")] })
+        invalid({
+            ...record,
+            source: [...record.source, labFileFixture("grader/matrix.test.ts", "// SECRET-GRADER\n")],
+        })
+        invalid({ ...record, source: [...record.source, labFileFixture("hidden/answers.txt", "x")] })
         invalid({ ...record, framework: { nestjs: [labFileFixture("grader/steps.ts", "x")] } })
     })
 
     it("refuses a repeated cell id", () => {
-        const record = labFilesRecordFixture()
-        const grader = record.grader as { cells: Array<Record<string, string>> }
+        const record = recordOf()
+        const [firstCell] = record.grader.cells
+        if (firstCell === undefined) return
 
-        invalid({ ...record, grader: { ...grader, cells: [...grader.cells, { ...grader.cells[0] }] } })
+        invalid({ ...record, grader: { ...record.grader, cells: [...record.grader.cells, { ...firstCell }] } })
     })
 })
 
@@ -111,7 +130,12 @@ describe("the stored slices", () => {
 
     it("reads the base, test and grader with the NestJS file count, and nothing else", () => {
         const record = labFilesRecordFixture()
-        const meta = courseLabFilesMetaOf({ base: record.base, test: record.test, grader: record.grader, nestjsFiles: 1 })
+        const meta = courseLabFilesMetaOf({
+            base: record.base,
+            test: record.test,
+            grader: record.grader,
+            nestjsFiles: 1,
+        })
 
         expect(meta?.base).toBe("c0-naive")
         expect(meta?.nestjsFiles).toBe(1)

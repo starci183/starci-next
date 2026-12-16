@@ -1,49 +1,12 @@
-import { z } from "zod"
 import {
     COURSE_CONCEPT_GRAPH_KEY,
-    COURSE_CONCEPT_GRAPH_SCHEMA,
     type CourseConceptGraphView,
     type CourseConceptNodeView,
 } from "./course-concept-graph.contracts"
+import { conceptGraphRecordSchema, type CourseConceptGraphRecord } from "./course-concept-graph.schema"
 import { contentHashOf, courseLabVersionOf } from "./course-lab-record.policy"
 
-const slug = z
-    .string()
-    .max(100)
-    .regex(/^[a-z0-9][a-z0-9-]*$/u)
-
-/**
- * One cluster of the graph: its id, its Vietnamese name, its English name (the catalog's title language; optional for an older graph) and
- * whether its lessons are free (owner 2026-11-29: a cluster carries `free`; absent or not a boolean reads as false, so the lessons need Premium).
- */
-const cluster = z.looseObject({
-    id: slug,
-    vi: z.string().min(1),
-    en: z.string().min(1).optional().catch(undefined),
-    free: z.boolean().optional().catch(undefined),
-})
-
-/** One bubble of the graph. Loose, like the course record: the standard may add fields (`vi`, `oneLine`, `keywords`, `whereItLives`). */
-const node = z.looseObject({
-    id: slug,
-    term: z.string().min(1),
-    kind: z.string().min(1),
-    cluster: slug,
-    requires: z.array(slug),
-    lesson: slug.nullable().optional(),
-    /** The one sentence of what the concept does; a blank or missing one is no sentence. */
-    oneLine: z.string().min(1).optional().catch(undefined),
-})
-
-/** The concept graph record of the seed standard, key `essentials`. */
-const graphRecord = z.looseObject({
-    schema: z.literal(COURSE_CONCEPT_GRAPH_SCHEMA),
-    clusters: z.array(cluster).min(1),
-    nodes: z.array(node).min(1),
-})
-
-/** The concept graph record, validated. */
-export type CourseConceptGraphRecord = z.infer<typeof graphRecord>
+export type { CourseConceptGraphRecord }
 
 /** Why a graph record was refused: its shape (or a broken graph) or its key. */
 export type CourseConceptGraphRefusal = "COURSE_CONCEPT_GRAPH_INVALID" | "COURSE_KEY_MISMATCH"
@@ -74,7 +37,7 @@ const consistent = (record: CourseConceptGraphRecord): boolean => {
  * `essentials` (any other key is refused, never renamed, as a course record whose key is not its id).
  */
 export const conceptGraphRecordCheckOf = (key: string, value: unknown): CourseConceptGraphCheck => {
-    const parsed = graphRecord.safeParse(value)
+    const parsed = conceptGraphRecordSchema.safeParse(value)
     if (!parsed.success || !consistent(parsed.data)) return { ok: false, refusal: "COURSE_CONCEPT_GRAPH_INVALID" }
     if (key !== COURSE_CONCEPT_GRAPH_KEY) return { ok: false, refusal: "COURSE_KEY_MISMATCH" }
     return { ok: true, record: parsed.data }

@@ -72,15 +72,24 @@ export interface CourseSystemEdgeView {
     readonly to: string
 }
 
+/** The system map of a course's intro. */
+export interface CourseSystemMapView {
+    readonly nodes: ReadonlyArray<CourseSystemNodeView>
+    readonly edges: ReadonlyArray<CourseSystemEdgeView>
+}
+
 /** One course with the system map of its intro. */
 export interface CourseCatalogDetailView extends CourseCatalogEntryView {
     /** The system the lessons grow. */
-    readonly system: {
-        readonly nodes: ReadonlyArray<CourseSystemNodeView>
-        readonly edges: ReadonlyArray<CourseSystemEdgeView>
-    }
+    readonly system: CourseSystemMapView
+}
+
+/** One allowed term entry of a lab record. */
+export interface CourseLabTermEntry {
+    readonly id: string
+    readonly term: string
 }
 
 /** What a lab record contributes to the catalog: the terms its words may name. */
-export type CourseLabTerms = ReadonlyArray<{ readonly id: string; readonly term: string }>
+export type CourseLabTerms = ReadonlyArray<CourseLabTermEntry>
 

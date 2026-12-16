@@ -1,4 +1,3 @@
-import { z } from "zod"
 import type {
     CourseCatalogDetailView,
     CourseCatalogEntryView,
@@ -6,17 +5,31 @@ import type {
     CourseLabTerms,
     CourseLessonProgressView,
 } from "./course-catalog.contracts"
+import { labCaseIdsSchema, labTermsSchema } from "./course-catalog.schema"
 import { unlockedIdsOf } from "./course-case.policy"
 import type { CourseRecord } from "./course-record.policy"
 
-const terms = z.array(z.looseObject({ id: z.string().min(1), term: z.string().min(1) }))
+/** Minimal case mark for progress calculation. */
+export interface ProgressCaseMark {
+    readonly caseId: string
+    readonly everGreen: boolean
+}
 
-const caseIds = z.array(z.string().min(1))
+/** Minimal case run for progress calculation. */
+export interface ProgressCaseRun {
+    readonly caseId: string
+    readonly status: string
+}
 
 /** The case ids of a stored lab record (happy then unhappy), or none when the stored value is not a list of ids. */
 export const labCaseIdsOf = (value: unknown): ReadonlyArray<string> => {
-    const parsed = caseIds.safeParse(value)
+    const parsed = labCaseIdsSchema.safeParse(value)
     return parsed.success ? parsed.data : []
+}
+
+const progressStateOf = (passed: number, total: number, started: boolean): CourseLessonProgressView["state"] => {
+    if (total > 0 && passed === total) return "DONE"
+    return started ? "IN_PROGRESS" : "NOT_STARTED"
 }
 
 /**
@@ -27,8 +40,8 @@ export const labCaseIdsOf = (value: unknown): ReadonlyArray<string> => {
  */
 export const lessonProgressOf = (
     order: ReadonlyArray<string>,
-    marks: ReadonlyArray<{ readonly caseId: string; readonly everGreen: boolean }>,
-    runs: ReadonlyArray<{ readonly caseId: string; readonly status: string }>,
+    marks: ReadonlyArray<ProgressCaseMark>,
+    runs: ReadonlyArray<ProgressCaseRun>,
 ): CourseLessonProgressView => {
     const unlocked = unlockedIdsOf(
         order.map((caseId) => ({ caseId })),
@@ -38,13 +51,12 @@ export const lessonProgressOf = (
     const passed = order.filter((caseId) => unlocked.has(caseId) && statusOf.get(caseId) === "green").length
     const total = order.length
     const started = order.some((caseId) => statusOf.has(caseId))
-    const state = total > 0 && passed === total ? "DONE" : started ? "IN_PROGRESS" : "NOT_STARTED"
-    return { state, passed, total }
+    return { state: progressStateOf(passed, total, started), passed, total }
 }
 
 /** The allowed terms of a stored lab record, or none when the record does not carry them in the lab@2 shape. */
 export const labTermsOf = (value: unknown): CourseLabTerms => {
-    const parsed = terms.safeParse(value)
+    const parsed = labTermsSchema.safeParse(value)
     return parsed.success ? parsed.data.map((each) => ({ id: each.id, term: each.term })) : []
 }
 
@@ -82,7 +94,8 @@ export const catalogOrderCompare = (a: CourseCatalogEntryView, b: CourseCatalogE
     const left = a.order ?? Number.POSITIVE_INFINITY
     const right = b.order ?? Number.POSITIVE_INFINITY
     if (left !== right) return left < right ? -1 : 1
-    return a.courseId < b.courseId ? -1 : a.courseId > b.courseId ? 1 : 0
+    if (a.courseId < b.courseId) return -1
+    return a.courseId > b.courseId ? 1 : 0
 }
 
 /**
