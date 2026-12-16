@@ -76,7 +76,7 @@ interface ReturnUrls {
  */
 export class PurchaseService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("commerce") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectSepayClient() private readonly sepay: SepayClient,
         @InjectPayosClient() private readonly payos: PayosClient,

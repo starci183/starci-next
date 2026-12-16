@@ -1,5 +1,6 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
+import { InjectBus, type AppBus } from "@modules/platform/bus"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
@@ -15,6 +16,7 @@ import type {
     PremiumUntilParams,
     RebuildPremiumParams,
 } from "./entitlement.contracts"
+import { EntitlementGrantedEvent, EntitlementRevokedEvent } from "./entitlement.events"
 import { EntitlementError, EntitlementErrorCode } from "./errors/entitlement.error"
 import { toEntitlement, type EntitlementRow } from "./persistence/entitlement.rows"
 import {
@@ -28,9 +30,10 @@ import {
 /** Reads Premium access and applies terms already verified by the purchase capability. */
 export class EntitlementService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("commerce") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementOptions() private readonly options: EntitlementOptions,
+        @Optional() @InjectBus() private readonly bus?: AppBus,
     ) {}
 
     /** The stored end instant, or null when the learner has never held Premium. */
@@ -66,7 +69,7 @@ export class EntitlementService {
 
     /** Grants a verified paid term, extending a future end and starting an expired term at confirmation. */
     grant(params: GrantPremiumParams): Promise<Entitlement> {
-        return this.grantWith(this.entityManager, params)
+        return this.entityManager.transaction((manager) => this.grantWith(manager, params))
     }
 
     /**
@@ -80,9 +83,61 @@ export class EntitlementService {
 
     /**
      * Grants a verified paid term through the caller's transaction: the purchase settlement passes its own manager, so the
-     * paid mark and the grant commit together or not at all.
+     * paid mark, the grant and the EntitlementGrantedEvent outbox row commit together or not at all.
      */
     async grantWith(manager: EntityManager, params: GrantPremiumParams): Promise<Entitlement> {
+        const entitlement = await this.applyGrant(manager, params)
+        if (this.bus !== undefined) {
+            const confirmedAt = params.confirmedAt.toISOString()
+            const event = EntitlementGrantedEvent.create({
+                dedupeKey: `entitlement.granted:${entitlement.learnerId}:${confirmedAt}`,
+                learnerId: entitlement.learnerId,
+                term: params.term,
+                premiumUntil: entitlement.premiumUntil,
+                confirmedAt,
+            })
+            await this.bus.publish(event, manager)
+        }
+        return entitlement
+    }
+
+    /**
+     * Rebuilds the learner's Premium end from the paid terms that still stand, through the caller's transaction: the stored
+     * end is dropped and every standing grant is replayed in confirmation order with the same calendar arithmetic as the
+     * grant, so removing one term shifts every later extension by exactly that term and touches no other. With no standing
+     * grant the entitlement ends now. Publishes EntitlementRevokedEvent in the same transaction.
+     */
+    async rebuildWith(manager: EntityManager, params: RebuildPremiumParams): Promise<Entitlement> {
+        await manager.query(DELETE_ENTITLEMENT, [params.learnerId])
+        let rebuilt: Entitlement | null = null
+        await eachInOrder(params.grants, async (grant) => {
+            rebuilt = await this.applyGrant(manager, { learnerId: params.learnerId, ...grant })
+        })
+        const now = this.clock.now()
+        let entitlement: Entitlement
+        if (rebuilt !== null) {
+            entitlement = rebuilt
+        } else {
+            const rows: Array<EntitlementRow> = await manager.query(END_ENTITLEMENT, [params.learnerId, now])
+            const row = rows[0]
+            if (!row) throw new EntitlementError({ code: EntitlementErrorCode.EntitlementMissing })
+            entitlement = toEntitlement(row)
+        }
+        if (this.bus !== undefined) {
+            const revokedAt = now.toISOString()
+            const event = EntitlementRevokedEvent.create({
+                dedupeKey: `entitlement.revoked:${entitlement.learnerId}:${revokedAt}`,
+                learnerId: entitlement.learnerId,
+                premiumUntil: entitlement.premiumUntil,
+                revokedAt,
+            })
+            await this.bus.publish(event, manager)
+        }
+        return entitlement
+    }
+
+    /** Applies one calendar term extension inside the caller's transaction without emitting a bus event. */
+    private async applyGrant(manager: EntityManager, params: GrantPremiumParams): Promise<Entitlement> {
         const months = params.term === "monthly" ? 1 : 12
         const rows: Array<EntitlementRow> = await manager.query(GRANT_ENTITLEMENT, [
             params.learnerId,
@@ -90,25 +145,6 @@ export class EntitlementService {
             this.clock.now(),
             months,
         ])
-        const row = rows[0]
-        if (!row) throw new EntitlementError({ code: EntitlementErrorCode.EntitlementMissing })
-        return toEntitlement(row)
-    }
-
-    /**
-     * Rebuilds the learner's Premium end from the paid terms that still stand, through the caller's transaction: the stored
-     * end is dropped and every standing grant is replayed in confirmation order with the same calendar arithmetic as the
-     * grant, so removing one term shifts every later extension by exactly that term and touches no other. With no standing
-     * grant the entitlement ends now.
-     */
-    async rebuildWith(manager: EntityManager, params: RebuildPremiumParams): Promise<Entitlement> {
-        await manager.query(DELETE_ENTITLEMENT, [params.learnerId])
-        let rebuilt: Entitlement | null = null
-        await eachInOrder(params.grants, async (grant) => {
-            rebuilt = await this.grantWith(manager, { learnerId: params.learnerId, ...grant })
-        })
-        if (rebuilt !== null) return rebuilt
-        const rows: Array<EntitlementRow> = await manager.query(END_ENTITLEMENT, [params.learnerId, this.clock.now()])
         const row = rows[0]
         if (!row) throw new EntitlementError({ code: EntitlementErrorCode.EntitlementMissing })
         return toEntitlement(row)

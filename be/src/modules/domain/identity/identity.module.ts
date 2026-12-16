@@ -45,17 +45,27 @@ export class IdentityModule extends ConfigurableModuleClass {
             options.credentialAuthenticator === undefined
                 ? refusingAuthenticator
                 : { provide: CREDENTIAL_AUTHENTICATOR, useClass: options.credentialAuthenticator }
+        const verifierProviders: Array<Provider> = [
+            {
+                provide: ACCESS_TOKEN_VERIFIER,
+                useValue: options.verifyAccessToken,
+            },
+            authenticator,
+            CredentialGuard,
+            AuthGuard,
+        ]
+        if (options.verifyOnly === true) {
+            return {
+                ...base,
+                providers: [...(base.providers ?? []), ...verifierProviders],
+                exports: [CredentialGuard, CREDENTIAL_AUTHENTICATOR, AuthGuard, ACCESS_TOKEN_VERIFIER],
+            }
+        }
         return {
             ...base,
             providers: [
                 ...(base.providers ?? []),
-                {
-                    provide: ACCESS_TOKEN_VERIFIER,
-                    useValue: options.verifyAccessToken,
-                },
-                authenticator,
-                CredentialGuard,
-                AuthGuard,
+                ...verifierProviders,
                 IdentitySessionStoreService,
                 IdentityAccountDirectoryService,
                 IdentityRateCounterService,

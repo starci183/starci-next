@@ -1,4 +1,4 @@
-import { Injectable, type CanActivate, type ExecutionContext } from "@nestjs/common"
+import { Injectable, Optional, type CanActivate, type ExecutionContext } from "@nestjs/common"
 import type { Reflector } from "@nestjs/core"
 import type { EntityManager } from "typeorm"
 import type { VerifyAccessToken } from "@modules/integrations/passport"
@@ -36,7 +36,7 @@ export class AuthGuard implements CanActivate {
     constructor(
         @InjectReflector() private readonly reflector: Reflector,
         @InjectAccessTokenVerifier() private readonly verifyAccessToken: VerifyAccessToken,
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @Optional() @InjectEntityManagerOf("identity") private readonly entityManager?: EntityManager,
     ) {}
 
     /** Verifies session tokens only for doors without public or credential metadata, then applies the admission policy. */
@@ -93,8 +93,16 @@ export class AuthGuard implements CanActivate {
         }
     }
 
-    /** The account behind a verified token: refused when it is gone or disabled, else its roles, name and email. */
+    /** The account behind a verified token: refused when it is gone or disabled, else its roles, name and email; in offline JWKS mode, built from the verified token claims. */
     private async standing(userId: string, tokenEmail: string | undefined): Promise<IdentityPrincipal> {
+        if (this.entityManager === undefined) {
+            return {
+                subject: userId,
+                roles: [],
+                displayName: null,
+                email: tokenEmail ?? null,
+            }
+        }
         const account = await accountDoors.userById(this.entityManager, userId)
         if (account === undefined) throw new IdentityError({ code: IdentityErrorCode.Unauthenticated })
         if (account.disabled) throw new IdentityError({ code: IdentityErrorCode.AccountDisabled })

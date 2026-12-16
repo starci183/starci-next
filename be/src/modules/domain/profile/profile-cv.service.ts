@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { ExperienceReadService } from "@modules/domain/career"
 import { InjectClock, type Clock } from "@modules/platform/clock"
@@ -27,10 +27,10 @@ import { ProfileService } from "./profile.service"
  */
 export class ProfileCvService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("identity") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly profiles: ProfileService,
-        private readonly experience: ExperienceReadService,
+        @Optional() private readonly experience?: ExperienceReadService,
     ) {}
 
     /** The CV link of a learner; the first read makes the slug. */
@@ -52,7 +52,8 @@ export class ProfileCvService {
         const rows: Array<PublicCvRow> = await this.entityManager.query(SELECT_PUBLIC_CV, [params.slug])
         const row = rows[0]
         if (row === undefined) throw new ProfileError({ code: ProfileErrorCode.CvNotFound })
-        const lines = await this.experience.publicLines(row.learner_id, params.locale)
+        const lines =
+            this.experience === undefined ? [] : await this.experience.publicLines(row.learner_id, params.locale)
         return {
             displayName: publicNameOf(row.display_name, row.account_name),
             avatarUrl: row.avatar_key === null ? null : await this.profiles.avatarUrlOf(row.avatar_key),
@@ -112,7 +113,7 @@ export class ProfileCvService {
     }
 
     private async viewOf(learnerId: string, row: CvRow & { readonly cv_slug: string }): Promise<CvLinkView> {
-        const verified = await this.experience.verifiedItems(learnerId)
+        const verified = this.experience === undefined ? [] : await this.experience.verifiedItems(learnerId)
         return {
             slug: row.cv_slug,
             path: cvPathOf(row.cv_slug),

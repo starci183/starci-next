@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { PathService } from "@modules/domain/path"
 import { InjectClock, type Clock } from "@modules/platform/clock"
@@ -42,20 +42,23 @@ export class ProfileService {
     private readonly settings: ProfileSettings
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("identity") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectIds() private readonly ids: Ids,
         @InjectLogger() private readonly logger: Logger,
         @InjectAvatarStore() private readonly store: AvatarStorePort,
         @InjectProfileOptions() options: ProfileOptions,
-        private readonly paths: PathService,
+        @Optional() private readonly paths?: PathService,
     ) {
         this.settings = profileSettingsOf(options)
     }
 
     /** The profile of a learner; a learner with no row yet has no name and no avatar. */
     async read(learnerId: string, locale: ProfileLocale): Promise<ProfileView> {
-        const [row, active] = await Promise.all([this.rowOf(learnerId), this.paths.active(learnerId, locale)])
+        const [row, active] = await Promise.all([
+            this.rowOf(learnerId),
+            this.paths === undefined ? Promise.resolve(null) : this.paths.active(learnerId, locale),
+        ])
         const key = row?.avatar_key ?? null
         return {
             displayName: row?.display_name ?? null,

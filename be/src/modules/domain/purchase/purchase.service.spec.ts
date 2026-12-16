@@ -2,7 +2,7 @@ import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jes
 import type { FakeTransaction, MockOf } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { entityManagerToken } from "@modules/platform/database"
 import { ok, refused } from "@modules/platform/primitives"
 import type { Entitlement } from "@modules/domain/entitlement"
 import { PAYOS_CLIENT, PayosErrorCode } from "@modules/integrations/payos"
@@ -107,7 +107,7 @@ const world = async (stubs: { readonly query?: Array<readonly [string, unknown]>
     const moduleRef = await Test.createTestingModule({
         providers: [
             PurchaseService,
-            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
+            { provide: entityManagerToken("commerce"), useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: SEPAY_CLIENT, useValue: sepay },
             { provide: PAYOS_CLIENT, useValue: payos },
