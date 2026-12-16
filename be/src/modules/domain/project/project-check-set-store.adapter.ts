@@ -28,7 +28,7 @@ const textOf = (body: Record<string, unknown>): string => {
  */
 export class ProjectCheckSetStoreAdapter implements ProjectCheckSource {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         private readonly disk: ProjectCheckSetDiskAdapter,
     ) {}
 

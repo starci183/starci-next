@@ -25,7 +25,7 @@ export class ProjectCiProofService {
     private readonly settings: ProjectSettings
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
         @InjectProjectOptions() options: ProjectOptions,

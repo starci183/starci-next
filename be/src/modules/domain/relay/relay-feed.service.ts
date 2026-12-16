@@ -70,7 +70,7 @@ export class RelayFeedService {
     private readonly key: KeyObject
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectRealtimeHub() private readonly hub: RealtimeHub,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,

@@ -3,7 +3,7 @@ import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jes
 import type { MockEntityManager } from "@starci/jest-preset"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import {
     CAREER_ITEM,
     CAREER_LEARNER,
@@ -46,7 +46,7 @@ const build = async (em: MockEntityManager, premium = true) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             ExperienceService,
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(CAREER_NOW) },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
             { provide: CAREER_OPTIONS, useValue: {} },

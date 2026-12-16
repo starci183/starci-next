@@ -5,7 +5,7 @@ import type { CatalogParams, RubricRequest } from "./project-params.contracts"
 /**
  * The port through which the projects capability reads the Essentials lessons behind its concepts: which concepts have a live
  * lesson (the others are still being written by the teacher), where to send a learner who is missing one, and the rubric the AI
- * teacher grades a code read with. The app binds `LessonCatalogClient`, the adapter over the lesson capability.
+ * teacher grades a code read with. The app binds `LessonCatalogProjection` (or `LessonCatalogClient` over it) in DB `career`.
  */
 export interface ProjectLessonPort {
     /** The live lessons by id, titled in the locale. */

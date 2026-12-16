@@ -23,7 +23,7 @@ export class ProjectRepositoryService {
     private readonly audience: string
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectProjectOptions() options: ProjectOptions,
     ) {

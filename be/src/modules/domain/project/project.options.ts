@@ -13,7 +13,7 @@ export interface ProjectOptions {
     readonly relay?: Type<ProjectRelayPort>
     /** The AI teacher that reads code; absent, `UnconfiguredProjectCoach`, which grades nothing. */
     readonly coach?: Type<ProjectCoach>
-    /** The Essentials lessons behind the concepts; absent, `LessonCatalogClient` over the lesson capability. */
+    /** The Essentials lessons behind the concepts; absent, `LessonCatalogClient` over `LessonCatalogProjection`. */
     readonly lessons?: Type<ProjectLessonPort>
     /** The GitHub attestation of CI runs; absent, `UnattestedCiClient`, which attests nothing, so every run stays signed-only practice. */
     readonly attestation?: Type<CiAttestationVerifier>

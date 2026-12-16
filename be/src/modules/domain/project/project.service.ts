@@ -60,7 +60,7 @@ const deployedUrlOf = (given: string | null, current: string | null): string | n
  */
 export class ProjectService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProbeTransport() private readonly probe: ProbeTransport,

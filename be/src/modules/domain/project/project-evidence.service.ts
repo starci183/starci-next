@@ -2,8 +2,9 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { EssentialsExperienceService, InjectExperienceProducer, type ExperienceProducer } from "@modules/domain/career"
-import { InjectNotificationProducer, type NotificationProducerPort } from "@modules/domain/notification"
+import { NotificationRequestedEvent } from "@modules/events/notification"
 import { StreakService } from "@modules/domain/streak"
+import { InjectBus, type AppBus } from "@modules/platform/bus"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
@@ -69,13 +70,13 @@ const DEPLOYED = "deployed"
  */
 export class ProjectEvidenceService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,
         @InjectExperienceProducer() private readonly experiences: ExperienceProducer,
         private readonly essentials: EssentialsExperienceService,
-        @InjectNotificationProducer() private readonly notifications: NotificationProducerPort,
+        @InjectBus() private readonly bus: AppBus,
         private readonly streak: StreakService,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         private readonly checkSet: ProjectCheckSetService,
@@ -194,11 +195,13 @@ export class ProjectEvidenceService {
                             at: this.clock.now(),
                         }),
                     )
-                    await this.notifications.notify(
-                        project.learner_id,
-                        "project.milestone-proved",
-                        { project: project.name, milestone: definition.id },
-                        `/projects/${project.project_id}/${definition.id}`,
+                    await this.bus.publish(
+                        new NotificationRequestedEvent({
+                            learnerId: project.learner_id,
+                            kind: "project.milestone-proved",
+                            params: { project: project.name, milestone: definition.id },
+                            link: `/projects/${project.project_id}/${definition.id}`,
+                        }),
                     )
                 },
             }))
@@ -216,11 +219,13 @@ export class ProjectEvidenceService {
                                       at: probeRun.at,
                                   }),
                               )
-                              await this.notifications.notify(
-                                  project.learner_id,
-                                  "project.deployed",
-                                  { project: project.name },
-                                  `/projects/${project.project_id}`,
+                              await this.bus.publish(
+                                  new NotificationRequestedEvent({
+                                      learnerId: project.learner_id,
+                                      kind: "project.deployed",
+                                      params: { project: project.name },
+                                      link: `/projects/${project.project_id}`,
+                                  }),
                               )
                           },
                       },

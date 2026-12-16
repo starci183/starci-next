@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing"
 import { mockEntityManager } from "@starci/jest-preset"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import type { RelayHarnessResultRow } from "./persistence/relay-events.rows"
 import { SELECT_HARNESS_RESULTS } from "./persistence/relay-events.sql"
 import { RelayHarnessService } from "./relay-harness.service"
@@ -11,7 +11,7 @@ const AT = new Date("2026-11-17T03:00:00.000Z")
 const build = async (rows: ReadonlyArray<RelayHarnessResultRow>) => {
     const em = mockEntityManager({ query: [[SELECT_HARNESS_RESULTS, [...rows]]] })
     const moduleRef = await Test.createTestingModule({
-        providers: [RelayHarnessService, { provide: CORE_ENTITY_MANAGER, useValue: em }],
+        providers: [RelayHarnessService, { provide: CAREER_ENTITY_MANAGER, useValue: em }],
     }).compile()
     return { service: moduleRef.get(RelayHarnessService), em }
 }

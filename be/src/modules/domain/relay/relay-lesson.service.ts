@@ -60,7 +60,7 @@ const statusOf = (row: RelayCheckStateRow): LessonRunStatus => {
  * (`lesson:<lesson id>`, the check id is the scenario id). All of it is practice ("Đang luyện"); proof stays with CI.
  */
 export class RelayLessonService {
-    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("career") private readonly entityManager: EntityManager) {}
 
     /** True when the newest run of every one of the scenarios passed with no guard off (a tier below is then green). */
     async allGreen(learnerId: string, lessonId: string, scenarioIds: ReadonlyArray<string>): Promise<boolean> {

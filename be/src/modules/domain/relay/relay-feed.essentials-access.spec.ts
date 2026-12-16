@@ -10,7 +10,7 @@ import {
 } from "@modules/domain/entitlement"
 import { LessonContentService, LessonSourceService } from "@modules/domain/lesson"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { REALTIME_HUB, type RealtimeHub } from "@modules/platform/realtime"
 import { RELAY_OPTIONS } from "./relay.decorators"
 import { RelayFeedService } from "./relay-feed.service"
@@ -70,7 +70,7 @@ const build = async (options: EntitlementOptions, isPremium: boolean) => {
             EntitlementService,
             { provide: ENTITLEMENT_SERVICE, useExisting: EntitlementService },
             { provide: ENTITLEMENT_OPTIONS, useValue: options },
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: REALTIME_HUB, useValue: hub },
             { provide: RELAY_OPTIONS, useValue: { manifestSigningKey: null } },

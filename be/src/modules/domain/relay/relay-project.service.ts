@@ -11,7 +11,7 @@ import { SELECT_TASK_RESULTS } from "./persistence/relay-events.sql"
  * for a project, oldest first. Each carries its client event id, so a resent upload is one result; all are practice.
  */
 export class RelayProjectService implements ProjectRelayPort {
-    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("career") private readonly entityManager: EntityManager) {}
 
     /** The check results of the project since `after`, oldest first. */
     async checkResults(request: RelayResultsRequest): Promise<ReadonlyArray<RelayCheckResult>> {

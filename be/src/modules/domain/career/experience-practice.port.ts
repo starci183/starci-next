@@ -12,9 +12,9 @@ export interface ExperiencePracticeLookup {
 }
 
 /**
- * The port through which the experience engine reads practice: the shape of `PracticeReadService.completion`. The app binds it
- * with `CareerModule.register({ practice: PracticeReadService })`; until then `EmptyPracticeClient` answers a pattern with no
- * problems, so no item is claimed.
+ * The port through which the experience engine reads practice: satisfied by `PracticeSummaryProjection` in the local `career`
+ * database. The app binds it with `CareerModule.register({ practice: PracticeSummaryProjection })`; until then
+ * `EmptyPracticeClient` answers a pattern with no problems, so no item is claimed.
  */
 export interface ExperiencePracticeSource {
     /** What the learner has accepted in the pattern and whether a solution was revealed first. */

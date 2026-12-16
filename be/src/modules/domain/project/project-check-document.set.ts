@@ -90,7 +90,7 @@ const recordOf = (shape: z.ZodType<Record<string, unknown>>, value: unknown, cod
 export class ProjectCatalogSeedSet extends ProjectCheckDocumentSet {
     readonly set: "project-catalog" = CHECK_DOCUMENT_SETS.catalog
 
-    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
+    constructor(@InjectEntityManagerOf("career") entityManager: EntityManager, @InjectClock() clock: Clock) {
         super(entityManager, clock)
     }
 
@@ -105,7 +105,7 @@ export class ProjectCatalogSeedSet extends ProjectCheckDocumentSet {
 export class ProjectProbesSeedSet extends ProjectCheckDocumentSet {
     readonly set: "project-probes" = CHECK_DOCUMENT_SETS.probes
 
-    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
+    constructor(@InjectEntityManagerOf("career") entityManager: EntityManager, @InjectClock() clock: Clock) {
         super(entityManager, clock)
     }
 
@@ -121,7 +121,7 @@ export class ProjectProbesSeedSet extends ProjectCheckDocumentSet {
 export class ProjectKitSeedSet extends ProjectCheckDocumentSet {
     readonly set: "project-kit" = CHECK_DOCUMENT_SETS.kit
 
-    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
+    constructor(@InjectEntityManagerOf("career") entityManager: EntityManager, @InjectClock() clock: Clock) {
         super(entityManager, clock)
     }
 

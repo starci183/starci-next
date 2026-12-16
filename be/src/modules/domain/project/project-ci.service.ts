@@ -30,7 +30,7 @@ const CI_INBOX_SOURCE = "project-ci"
  */
 export class ProjectCiService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
         @InjectInbox() private readonly inbox: Inbox,

@@ -12,7 +12,7 @@ import {
     projectRowOf,
 } from "@tests/fixtures/builders/project.builder"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import type { ConceptLessonRef } from "./project.contracts"
 import { PROJECT_OPTIONS } from "./project.decorators"
 import type { ProjectOptions } from "./project.options"
@@ -72,7 +72,7 @@ const build = async (world: World = {}, options: ProjectOptions = { freeMileston
         providers: [
             ProjectReadService,
             { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
             { provide: PROJECT_LESSONS, useValue: lessons },
             { provide: PROJECT_OPTIONS, useValue: builder<ProjectOptions>({})(options) },
