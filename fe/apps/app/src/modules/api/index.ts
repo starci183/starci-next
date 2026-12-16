@@ -1,3 +1,11 @@
+export {
+    careerSocketOrigin,
+    identityAuthOrigin,
+    serviceForOperation,
+    serviceGraphqlUrl,
+    serviceOrigin,
+    type ApiService,
+} from "./endpoints"
 export { answeredData } from "./graphql/clients/answered"
 export { failing } from "./graphql/clients/failure"
 export type { GraphQLResponse } from "./graphql"

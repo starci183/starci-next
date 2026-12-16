@@ -5,6 +5,7 @@ import { persistPremium } from "../fixtures/builders/lesson.builder"
 import { persistPracticeProblems, type StoredProblem } from "../fixtures/builders/practice.builder"
 import type { Learner } from "../fixtures/builders/learner.builder"
 import { identityDoors, subjectOfBearer, type DoorsWorld, type IdentityDoors } from "./identity-doors.client"
+import { ALLOWED_ORIGIN } from "./test-apps.options"
 
 /** The stable code and platform kind of an error. */
 export interface PracticeErrorExtensions {
@@ -144,7 +145,7 @@ export interface PracticeSignedIn {
     readonly subject: string
 }
 
-/** What a spec of the practice doors drives: the real core app behind the real session guard and the Judge0 fake. */
+/** What a spec of the practice doors drives: the real learning-api and identity-api apps behind the real session guard and the Judge0 fake. */
 export interface PracticeDoors {
     /** Sends one GraphQL operation with the session bearer, when there is one. */
     ask<T>(query: string, variables: object, bearer?: string): Promise<PracticeGraphqlBody<T>>
@@ -164,18 +165,25 @@ export interface PracticeDoorsWorld extends DoorsWorld {
     readonly fake: { readonly judge0?: { reset(): Promise<void> } | undefined }
 }
 
-/** Drives the practice doors of a booted core app. */
+/** Drives the practice doors of a booted learning-api app (with sign-in through identity-api). */
 export const practiceDoors = (world: PracticeDoorsWorld): PracticeDoors => {
     const doors = (): IdentityDoors => identityDoors(world)
+    const learningApi = () => world.apps["learning-api"]?.api
     return {
-        ask: async <T>(query: string, variables: object, bearer?: string) =>
-            (
-                await doors().post<PracticeGraphqlBody<T>>(
-                    "/graphql",
-                    { query, variables },
-                    bearer === undefined ? {} : { authorization: bearer },
-                )
-            ).body,
+        ask: async <T>(query: string, variables: object, bearer?: string) => {
+            const headers = bearer === undefined ? {} : { authorization: bearer }
+            const api = learningApi()
+            if (api !== undefined) {
+                return (
+                    await api.post<PracticeGraphqlBody<T>>(
+                        "/graphql",
+                        { query, variables },
+                        { headers: { origin: ALLOWED_ORIGIN, ...headers } },
+                    )
+                ).body
+            }
+            return (await doors().post<PracticeGraphqlBody<T>>("/graphql", { query, variables }, headers)).body
+        },
         signIn: async (learner, premium) => {
             const bearer = await doors().signIn(learner)
             const subject = subjectOfBearer(bearer)

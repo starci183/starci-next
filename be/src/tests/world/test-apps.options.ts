@@ -10,19 +10,28 @@ import { AI_GATEWAY_KEY_ENV } from "@modules/integrations/ai-gateway"
 import { parsePassportConfig, type PassportOptions } from "@modules/integrations/passport"
 import { ClockModule } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
-import { DatabaseModule } from "@modules/platform/database"
+import { DatabaseModule, type DatabaseConnectionOptions } from "@modules/platform/database"
 import { CORE_ENTITIES } from "@modules/platform/database/entities"
 import { parseHttpSecurityConfig, type HttpSecurityOptions } from "@modules/platform/http-security"
 import { LoggingModule } from "@modules/platform/logging"
 import { RetryModule } from "@modules/platform/retry"
+import { readCareerApiEnv } from "../../../apps/career-api/src/career-api.env"
+import type { CareerApiOptions } from "../../../apps/career-api/src/career-api.options"
 import { readCliEnv } from "../../../apps/cli/src/cli.env"
 import { createCliAppOptions, type CliAppOptions } from "../../../apps/cli/src/cli.options"
-import { readCoreEnv } from "../../../apps/core/src/core.env"
-import type { CoreOptions } from "../../../apps/core/src/core.options"
+import { readCommerceApiEnv } from "../../../apps/commerce-api/src/commerce-api.env"
+import type { CommerceApiOptions } from "../../../apps/commerce-api/src/commerce-api.options"
+import { readIdentityApiEnv } from "../../../apps/identity-api/src/identity-api.env"
+import type { IdentityApiOptions } from "../../../apps/identity-api/src/identity-api.options"
+import { readLearningApiEnv } from "../../../apps/learning-api/src/learning-api.env"
+import type { LearningApiOptions } from "../../../apps/learning-api/src/learning-api.options"
 import { WORLD_BUCKET } from "./object-storage-world.options"
 
-/** The wiring of the world: its api apps and its database connections. */
-export type AppWiring = WorldWiring<"core", "primary">
+/** The four API apps declared in the test world. */
+export type WorldAppName = "identity-api" | "commerce-api" | "learning-api" | "career-api"
+
+/** The wiring of the world: its four api apps and its database connections. */
+export type AppWiring = WorldWiring<WorldAppName, "primary">
 
 /** The one browser origin the apps of the world accept. */
 export const ALLOWED_ORIGIN = "http://localhost:3000"
@@ -32,7 +41,7 @@ const AUTH_JWT_PRIVATE_KEY = generateKeyPairSync("ed25519")
     .privateKey.export({ type: "pkcs8", format: "pem" })
     .toString()
 
-/** The SePay IPN secret key the core app of the world holds, generated for the run: a delivery proves itself with it in `x-secret-key`. */
+/** The SePay IPN secret key the commerce app of the world holds, generated for the run: a delivery proves itself with it in `x-secret-key`. */
 export const SEPAY_IPN_SECRET: string = randomBytes(24).toString("base64url")
 
 /** The environment a deployment hands every app of the run: its mode, its origin allowlist and the URL of every connection. */
@@ -40,14 +49,21 @@ const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {
     new EnvSource({
         NODE_ENV: "test",
         HTTP_SECURITY_ALLOWED_ORIGINS: [ALLOWED_ORIGIN, ...Object.values(w.apps).map((app) => app.url)].join(","),
+        IDENTITY_DB_URL: w.db.primary.url,
+        IDENTITY_DB_SCHEMA: "identity",
+        COMMERCE_DB_URL: w.db.primary.url,
+        COMMERCE_DB_SCHEMA: "commerce",
         CORE_DB_URL: w.db.primary.url,
+        CORE_DB_SCHEMA: "public",
+        CAREER_DB_URL: w.db.primary.url,
+        CAREER_DB_SCHEMA: "career",
         MAIL_HOST: w.mail.host,
         MAIL_PORT: String(w.mail.port),
         MAIL_SECURITY: "none",
         MAIL_FROM: "no-reply@starci.test",
         MAIL_FROM_NAME: "StarCi",
-        CORE_DB_SCHEMA: "public",
         AUTH_JWT_ISSUER: ALLOWED_ORIGIN,
+        AUTH_JWKS_URI: `${w.apps["identity-api"].url}/auth/jwks`,
         AUTH_WEB_ORIGIN: ALLOWED_ORIGIN,
         AUTH_JWT_AUDIENCE: "starci-next",
         AUTH_JWT_KEY_ID: "world-1",
@@ -70,30 +86,45 @@ const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {
         ...extra,
     })
 
-/**
- * The core app (its doors, the device socket and the upload GraphQL), read the way its `main.ts` reads its environment, listening
- * on the port the run reserved for it; the memory hub, one replica.
- */
-export const coreOptionsOf = (w: AppWiring): CoreOptions =>
-    readCoreEnv(environmentOf(w, { PORT: String(w.apps.core.port), REALTIME_HUB: "memory" }))
+/** The identity-api app (auth doors, JWKS, profile, roles), listening on its reserved world port. */
+export const identityApiOptionsOf = (w: AppWiring): IdentityApiOptions =>
+    readIdentityApiEnv(environmentOf(w, { PORT: String(w.apps["identity-api"].port) }))
+
+/** The commerce-api app (premium checkout, plans, payment webhooks), listening on its reserved world port. */
+export const commerceApiOptionsOf = (w: AppWiring): CommerceApiOptions =>
+    readCommerceApiEnv(environmentOf(w, { PORT: String(w.apps["commerce-api"].port) }))
+
+/** The learning-api app (courses, lessons, attempts, practice, review, streak, hub, mcp), listening on its reserved world port. */
+export const learningApiOptionsOf = (w: AppWiring): LearningApiOptions =>
+    readLearningApiEnv(environmentOf(w, { PORT: String(w.apps["learning-api"].port) }))
+
+/** The career-api app (experience, CV, projects, harness, relay device socket), listening on its reserved world port with the memory hub. */
+export const careerApiOptionsOf = (w: AppWiring): CareerApiOptions =>
+    readCareerApiEnv(environmentOf(w, { PORT: String(w.apps["career-api"].port), REALTIME_HUB: "memory" }))
 
 /** The origin allowlist and rate limits of the run, read the way the api apps read them. */
 export const httpSecurityOf = (w: AppWiring): HttpSecurityOptions => parseHttpSecurityConfig(environmentOf(w))
 
-/** The sign-in settings of the run, read the way the core app reads them: its own issuer, the generated signing key and the world web origin. */
+/** The sign-in settings of the run, read the way the identity-api app reads them: its own issuer, the generated signing key and the world web origin. */
 export const passportOptionsOf = (w: AppWiring): PassportOptions => parsePassportConfig(environmentOf(w))
 
 /** The cli app over the run's databases, read the way its `main.ts` reads its environment. */
 export const cliOptionsOf = (w: AppWiring): CliAppOptions => createCliAppOptions(readCliEnv(environmentOf(w)))
 
 /** The platform base of a modules world: the clock, the timer, the logger and the database over the run's connections. */
-export const platformBase = (w: AppWiring): ReadonlyArray<DynamicModule> => [
-    ClockModule.register({ isGlobal: true }),
-    RetryModule.register({ isGlobal: true }),
-    LoggingModule.register({ isGlobal: true }),
-    DatabaseModule.register({
-        isGlobal: true,
-        connections: [cliOptionsOf(w).database],
-        entities: CORE_ENTITIES,
-    }),
-]
+export const platformBase = (w: AppWiring): ReadonlyArray<DynamicModule> => {
+    const databases = cliOptionsOf(w).databases
+    const connections = [databases.identity, databases.commerce, databases.core, databases.career].filter(
+        (connection): connection is DatabaseConnectionOptions => connection !== undefined,
+    )
+    return [
+        ClockModule.register({ isGlobal: true }),
+        RetryModule.register({ isGlobal: true }),
+        LoggingModule.register({ isGlobal: true }),
+        DatabaseModule.register({
+            isGlobal: true,
+            connections,
+            entities: CORE_ENTITIES,
+        }),
+    ]
+}

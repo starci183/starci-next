@@ -8,14 +8,17 @@ interface CountRow {
     readonly n: number
 }
 
-/** The booted core app of a world. */
-interface CoreHandle {
+/** A booted API app handle of a world. */
+interface AppHandle {
     readonly api: TestApi
 }
 
 /** The apps a world booted. */
 interface WorldApps {
-    readonly core?: CoreHandle | undefined
+    readonly "identity-api"?: AppHandle | undefined
+    readonly "commerce-api"?: AppHandle | undefined
+    readonly "learning-api"?: AppHandle | undefined
+    readonly "career-api"?: AppHandle | undefined
 }
 
 /** The databases a world runs. */
@@ -23,7 +26,7 @@ interface WorldDatabases {
     readonly primary?: EntityManager | undefined
 }
 
-/** What the doors need of a booted world: the core app, the primary database and the mail sink. */
+/** What the doors need of a booted world: the booted API apps, the primary database and the mail sink. */
 export interface DoorsWorld {
     readonly apps: WorldApps
     readonly db: WorldDatabases
@@ -77,17 +80,17 @@ const refreshPair = (setCookie: string | undefined): string =>
 const undeclared = (detail: string): Promise<never> =>
     Promise.reject(new TestWorldError({ code: TestWorldErrorCode.NotDeclared, params: { detail } }))
 
-/** Drives the auth doors of the booted core app and the mail sink; a world that boots no core app answers every call with a rejection naming it. */
+/** Drives the auth doors of the booted identity-api app and the mail sink; a world that boots no identity-api app answers every call with a rejection naming it. */
 export const identityDoors = (world: DoorsWorld): IdentityDoors => {
-    const core = world.apps.core
+    const identity = world.apps["identity-api"]
     const database = world.db.primary
-    const coreApi = (): Promise<TestApi> =>
-        core === undefined ? undeclared("the world boots no core app") : Promise.resolve(core.api)
+    const identityApi = (): Promise<TestApi> =>
+        identity === undefined ? undeclared("the world boots no identity-api app") : Promise.resolve(identity.api)
     const primary = (): Promise<EntityManager> =>
         database === undefined ? undeclared("the world runs no primary database") : Promise.resolve(database)
     const mailbox = world.mail
     const post = async <T>(path: string, body?: unknown, headers: Headers = {}) =>
-        (await coreApi()).post<T>(path, body, { headers: { origin: ALLOWED_ORIGIN, ...headers } })
+        (await identityApi()).post<T>(path, body, { headers: { origin: ALLOWED_ORIGIN, ...headers } })
     const linkTokenSentTo = async (email: string): Promise<string> => {
         const mail = await mailbox.waitFor(email)
         const found = /token=([^\s&"'<>]+)/u.exec(mail.text.length > 0 ? mail.text : mail.html)
@@ -109,7 +112,7 @@ export const identityDoors = (world: DoorsWorld): IdentityDoors => {
     }
     return {
         post,
-        get: async <T>(path: string, headers: Headers = {}) => (await coreApi()).get<T>(path, { headers }),
+        get: async <T>(path: string, headers: Headers = {}) => (await identityApi()).get<T>(path, { headers }),
         linkTokenSentTo,
         reset: async () => {
             const manager = await primary()

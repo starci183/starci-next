@@ -6,7 +6,7 @@ import { IdsModule } from "@modules/platform/ids"
 
 /**
  * The modules of the relay client world: the bounded outbound HTTP port and the ids the client needs, then the learner CLI's client
- * pointed at the real core app of the world, with a config folder owned by the run.
+ * pointed at the real career-api app of the world, with a config folder owned by the run.
  */
 export const relayClientModules: ReadonlyArray<ModuleFactory> = [
     () => IdsModule.register({ isGlobal: true }),
@@ -14,7 +14,7 @@ export const relayClientModules: ReadonlyArray<ModuleFactory> = [
     (w) =>
         RelayClientModule.register({
             isGlobal: true,
-            env: { STARCI_NEXT_HOME: w.directory("relay-client-home"), STARCI_NEXT_URL: w.apps.core?.url },
+            env: { STARCI_NEXT_HOME: w.directory("relay-client-home"), STARCI_NEXT_URL: w.apps["career-api"]?.url },
         }),
     () => ({ module: RelayClientHolderModule }),
 ]
