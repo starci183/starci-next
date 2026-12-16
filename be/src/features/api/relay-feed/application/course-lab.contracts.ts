@@ -11,7 +11,7 @@ export interface CourseLabRequest {
 /** Starting a lab: the lab and, optionally, the folder on the learner's machine to put it in. */
 export interface StartCourseLabRequest extends CourseLabRequest {
     /** The folder the learner chose (a plain path text, 260 characters at most, no control character); absent keeps `~/starci/<course>/<lesson>`. */
-    readonly dir?: string
+    readonly dir?: string | undefined
 }
 
 /** The chaos switches to turn on for a lab. */

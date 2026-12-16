@@ -143,6 +143,10 @@ export class CourseSeedSet extends CourseVersionedSeedService<CourseCourseEntity
     protected readonly entity: EntityTarget<CourseCourseEntity> = CourseCourseEntity
     protected readonly immutableCode = "COURSE_VERSION_IMMUTABLE"
 
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
+        super(entityManager, clock)
+    }
+
     protected judge(key: string, value: unknown): SeedJudgeResult {
         return judgeVersionedRecord(
             courseRecordCheckOf(key, value),

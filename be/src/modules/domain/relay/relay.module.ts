@@ -7,6 +7,7 @@ import { RelayProjectService } from "./relay-project.service"
 import { RelayLessonService } from "./relay-lesson.service"
 import { RelayHarnessService } from "./relay-harness.service"
 import { RelayLabService } from "./relay-lab.service"
+import { RelayUploadService } from "./relay-upload.service"
 
 @Module({})
 /**
@@ -29,6 +30,7 @@ export class RelayModule extends ConfigurableModuleClass {
                 RelayFeedService,
                 RelayLessonService,
                 RelayHarnessService,
+                RelayUploadService,
             ],
             exports: [
                 RelayLabService,
@@ -38,6 +40,7 @@ export class RelayModule extends ConfigurableModuleClass {
                 RelayFeedService,
                 RelayLessonService,
                 RelayHarnessService,
+                RelayUploadService,
             ],
         }
     }

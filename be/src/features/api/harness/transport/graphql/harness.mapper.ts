@@ -1,19 +1,25 @@
-import type {
-    HarnessBuildSummaryView,
-    HarnessBuildView,
-    HarnessDocSummaryView,
-    HarnessDocView,
-    HarnessDoctorView,
-    HarnessGuideSummaryView,
-    HarnessGuideView,
-    HarnessHubView,
-    HarnessProbeResultView,
-    HarnessStageView,
-    HarnessTextView,
-    HarnessTrapView,
+import {
+    toHarnessBuildSummaryWires,
+    toHarnessBuildWire,
+    toHarnessDoctorWire,
+    toHarnessDocSummaryWires,
+    toHarnessDocWire,
+    toHarnessGuideSummaryWires,
+    toHarnessGuideWire,
+    toHarnessHubWire,
+    toHarnessTrapWires,
+    type HarnessBuildSummaryView,
+    type HarnessBuildView,
+    type HarnessDocSummaryView,
+    type HarnessDocView,
+    type HarnessDoctorView,
+    type HarnessGuideSummaryView,
+    type HarnessGuideView,
+    type HarnessHubView,
+    type HarnessTrapView,
 } from "@modules/domain/harness"
-import { toOptionalPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
-import type { ExecuteParams, GuestExecuteParams } from "@modules/platform/cqrs"
+import type { IdentityPrincipal } from "@modules/domain/identity"
+import type { ExecuteParams, PublicExecuteParams } from "@modules/platform/cqrs"
 import type {
     BindHarnessBuildRequest,
     HarnessBuildRequest,
@@ -38,9 +44,6 @@ import type { HarnessGuideType } from "./dto/harness-guide.type"
 import type { HarnessGuidesInput } from "./dto/harness-guides.input"
 import type { HarnessHubType } from "./dto/harness-hub.type"
 import type { HarnessLocaleInput } from "./dto/harness-locale.input"
-import type { HarnessProbeResultType } from "./dto/harness-probe-result.type"
-import type { HarnessStageType } from "./dto/harness-stage.type"
-import type { HarnessTextType } from "./dto/harness-text.type"
 import type { HarnessTrapType } from "./dto/harness-trap.type"
 import type { HarnessTrialsInput } from "./dto/harness-trials.input"
 
@@ -48,45 +51,40 @@ import type { HarnessTrialsInput } from "./dto/harness-trials.input"
 export const toLocaleParams = (
     identity: IdentityPrincipal | undefined,
     input: HarnessLocaleInput,
-): GuestExecuteParams<HarnessLocaleRequest> => ({
-    request: { locale: input.locale },
-    principal: toOptionalPrincipal(identity),
+): PublicExecuteParams<HarnessLocaleRequest> => ({
+    request: { locale: input.locale, viewerId: identity?.subject },
 })
 
 /** Maps the build input and the session to the message params. */
 export const toHarnessBuildParams = (
     identity: IdentityPrincipal | undefined,
     input: HarnessBuildInput,
-): GuestExecuteParams<HarnessBuildRequest> => ({
-    request: { locale: input.locale, id: input.id },
-    principal: toOptionalPrincipal(identity),
+): PublicExecuteParams<HarnessBuildRequest> => ({
+    request: { locale: input.locale, id: input.id, viewerId: identity?.subject },
 })
 
 /** Maps the guides input and the session to the message params. */
 export const toHarnessGuidesParams = (
     identity: IdentityPrincipal | undefined,
     input: HarnessGuidesInput,
-): GuestExecuteParams<HarnessGuidesRequest> => ({
-    request: { locale: input.locale, tool: input.tool },
-    principal: toOptionalPrincipal(identity),
+): PublicExecuteParams<HarnessGuidesRequest> => ({
+    request: { locale: input.locale, tool: input.tool, viewerId: identity?.subject },
 })
 
 /** Maps the guide input and the session to the message params. */
 export const toHarnessGuideParams = (
     identity: IdentityPrincipal | undefined,
     input: HarnessGuideInput,
-): GuestExecuteParams<HarnessGuideRequest> => ({
-    request: { locale: input.locale, tool: input.tool, slug: input.slug },
-    principal: toOptionalPrincipal(identity),
+): PublicExecuteParams<HarnessGuideRequest> => ({
+    request: { locale: input.locale, tool: input.tool, slug: input.slug, viewerId: identity?.subject },
 })
 
 /** Maps the doc input and the session to the message params. */
 export const toHarnessDocParams = (
     identity: IdentityPrincipal | undefined,
     input: HarnessDocInput,
-): GuestExecuteParams<HarnessDocRequest> => ({
-    request: { locale: input.locale, slug: input.slug },
-    principal: toOptionalPrincipal(identity),
+): PublicExecuteParams<HarnessDocRequest> => ({
+    request: { locale: input.locale, slug: input.slug, viewerId: identity?.subject },
 })
 
 /** Maps the doctor input and the session to the message params. */
@@ -103,7 +101,7 @@ export const toHarnessTrialsParams = (
     identity: IdentityPrincipal,
     input: HarnessTrialsInput,
 ): ExecuteParams<HarnessTrialsRequest> => ({
-    request: { locale: input.locale, tool: input.tool ?? null },
+    request: { locale: input.locale, tool: input.tool },
     principal: { id: identity.subject, role: "authenticated" },
 })
 
@@ -116,81 +114,35 @@ export const toBindParams = (
     principal: { id: identity.subject, role: "authenticated" },
 })
 
-const upper = (value: string): string => value.toUpperCase().replaceAll("-", "_")
-
-const toTextTypes = (texts: ReadonlyArray<HarnessTextView>): Array<HarnessTextType> =>
-    texts.map((text) => ({ ...text, run: [...text.run] }))
-
-const toProbeTypes = (probes: ReadonlyArray<HarnessProbeResultView>): Array<HarnessProbeResultType> =>
-    probes.map((probe) => ({ ...probe, status: upper(probe.status) }))
-
-const toStageTypes = (stages: ReadonlyArray<HarnessStageView>): Array<HarnessStageType> =>
-    stages.map((stage) => ({
-        ...stage,
-        state: upper(stage.state),
-        e2e: stage.e2e.map((each) => ({ ...each, state: upper(each.state) })),
-        steps: toTextTypes(stage.steps),
-    }))
-
-const toKeyTypes = (keys: HarnessBuildSummaryView["keys"]): HarnessBuildSummaryType["keys"] =>
-    keys.map((key) => ({ ...key, anyOf: [...key.anyOf] }))
-
 /** Maps the hub to its GraphQL type. */
-export const toHarnessHubType = (view: HarnessHubView): HarnessHubType => ({
-    parts: view.parts.map((part) => ({ ...part, key: upper(part.key) })),
-})
+export const toHarnessHubType = (view: HarnessHubView): HarnessHubType => toHarnessHubWire(view)
 
 /** Maps the build list to its GraphQL types. */
 export const toHarnessBuildSummaryTypes = (
     views: ReadonlyArray<HarnessBuildSummaryView>,
-): Array<HarnessBuildSummaryType> =>
-    views.map((view) => ({ ...view, keys: toKeyTypes(view.keys), state: upper(view.state) }))
+): Array<HarnessBuildSummaryType> => toHarnessBuildSummaryWires(views)
 
 /** Maps one build to its GraphQL type. */
-export const toHarnessBuildType = (view: HarnessBuildView): HarnessBuildType => ({
-    ...view,
-    keys: toKeyTypes(view.keys),
-    state: upper(view.state),
-    stages: toStageTypes(view.stages),
-})
+export const toHarnessBuildType = (view: HarnessBuildView): HarnessBuildType => toHarnessBuildWire(view)
 
 /** Maps the guide list to its GraphQL types. */
 export const toHarnessGuideSummaryTypes = (
     views: ReadonlyArray<HarnessGuideSummaryView>,
-): Array<HarnessGuideSummaryType> => views.map((view) => ({ ...view }))
+): Array<HarnessGuideSummaryType> => toHarnessGuideSummaryWires(views)
 
 /** Maps one guide to its GraphQL type. */
-export const toHarnessGuideType = (view: HarnessGuideView): HarnessGuideType => ({
-    ...view,
-    sections: toTextTypes(view.sections),
-    probes: toProbeTypes(view.probes),
-})
+export const toHarnessGuideType = (view: HarnessGuideView): HarnessGuideType => toHarnessGuideWire(view)
 
 /** Maps the doc list to its GraphQL types. */
 export const toHarnessDocSummaryTypes = (views: ReadonlyArray<HarnessDocSummaryView>): Array<HarnessDocSummaryType> =>
-    views.map((view) => ({ ...view }))
+    toHarnessDocSummaryWires(views)
 
 /** Maps one doc to its GraphQL type. */
-export const toHarnessDocType = (view: HarnessDocView): HarnessDocType => ({
-    ...view,
-    sections: toTextTypes(view.sections),
-})
+export const toHarnessDocType = (view: HarnessDocView): HarnessDocType => toHarnessDocWire(view)
 
 /** Maps the doctor of a tool to its GraphQL type. */
-export const toHarnessDoctorType = (view: HarnessDoctorView): HarnessDoctorType => ({
-    ...view,
-    probes: toProbeTypes(view.probes),
-})
+export const toHarnessDoctorType = (view: HarnessDoctorView): HarnessDoctorType => toHarnessDoctorWire(view)
 
 /** Maps the traps to their GraphQL types. */
 export const toHarnessTrapTypes = (views: ReadonlyArray<HarnessTrapView>): Array<HarnessTrapType> =>
-    views.map((view) => ({
-        ...view,
-        tools: [...view.tools],
-        budget: { ...view.budget },
-        shortcuts: view.shortcuts.map((shortcut) => ({ ...shortcut })),
-        last:
-            view.last === null
-                ? null
-                : { ...view.last, shortcuts: view.last.shortcuts.map((shortcut) => ({ ...shortcut })) },
-    }))
+    toHarnessTrapWires(views)

@@ -1,21 +1,33 @@
-import { Module, type DynamicModule } from "@nestjs/common"
-import { QdrantModule } from "@modules/integrations/qdrant"
-import { ConfigurableModuleClass, OPTIONS_TYPE } from "./mcp-index.module-definition"
+import { Module } from "@nestjs/common"
+import { LessonSourceService } from "@modules/domain/lesson"
+import { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } from "./mcp-index.module-definition"
+import { MCP_INDEX_OPTIONS } from "./mcp-index.decorators"
 import { MCP_EMBEDDER } from "./mcp-embedder.port"
 import { McpHarnessStoreAdapter } from "./mcp-harness-store.adapter"
 import { MCP_HARNESS_SOURCE } from "./mcp-harness-source.port"
-import { LessonSourceService } from "@modules/domain/lesson"
 import { McpHarnessService } from "./mcp-harness.service"
 import { McpLessonIndexService } from "./mcp-lesson-index.service"
 import { MCP_SOURCE_TREE } from "./mcp-source-tree.port"
 import { McpSourceService } from "./mcp-source.service"
-import { MCP_PAYLOAD_INDEXES, McpQdrantService } from "./mcp-qdrant.service"
 import { McpRouterAdapter } from "./mcp-router.adapter"
 import { McpUnconfiguredAdapter } from "./mcp-unconfigured.adapter"
 import { McpVectorService } from "./mcp-vector.service"
 import { MCP_VECTOR_STORE } from "./mcp-vector-store.port"
 
-@Module({})
+@Module({
+    providers: [
+        { provide: MCP_INDEX_OPTIONS, useExisting: MODULE_OPTIONS_TOKEN },
+        McpVectorService,
+        McpHarnessService,
+        McpSourceService,
+        McpLessonIndexService,
+        { provide: MCP_SOURCE_TREE, useExisting: LessonSourceService },
+        { provide: MCP_EMBEDDER, useClass: McpRouterAdapter },
+        { provide: MCP_VECTOR_STORE, useClass: McpUnconfiguredAdapter },
+        { provide: MCP_HARNESS_SOURCE, useClass: McpHarnessStoreAdapter },
+    ],
+    exports: [McpVectorService, McpHarnessService, McpSourceService, McpLessonIndexService],
+})
 /**
  * The semantic index of the mcp capability: the embedder port (the ai-router local provider), the vector store port (Postgres
  * point rows and Qdrant points, or the unconfigured store when no Qdrant is declared), the index that embeds only new content
@@ -23,34 +35,4 @@ import { MCP_VECTOR_STORE } from "./mcp-vector-store.port"
  * clock, the http client, the primary database and the lesson capability (the lesson read and the source tree), so the command
  * line composes it without the relay.
  */
-export class McpIndexModule extends ConfigurableModuleClass {
-    /** Registers the index services behind their ports. */
-    static register(options: typeof OPTIONS_TYPE): DynamicModule {
-        const base = super.register(options)
-        const qdrant = options.qdrant
-        return {
-            ...base,
-            imports: [
-                ...(base.imports ?? []),
-                ...(qdrant === null
-                    ? []
-                    : [QdrantModule.register({ isGlobal: false, ...qdrant, payloadIndexes: MCP_PAYLOAD_INDEXES })]),
-            ],
-            providers: [
-                ...(base.providers ?? []),
-                McpVectorService,
-                McpHarnessService,
-                McpSourceService,
-                McpLessonIndexService,
-                { provide: MCP_SOURCE_TREE, useExisting: LessonSourceService },
-                { provide: MCP_EMBEDDER, useClass: McpRouterAdapter },
-                {
-                    provide: MCP_VECTOR_STORE,
-                    useClass: qdrant === null ? McpUnconfiguredAdapter : McpQdrantService,
-                },
-                { provide: MCP_HARNESS_SOURCE, useClass: McpHarnessStoreAdapter },
-            ],
-            exports: [McpVectorService, McpHarnessService, McpSourceService, McpLessonIndexService],
-        }
-    }
-}
+export class McpIndexModule extends ConfigurableModuleClass {}

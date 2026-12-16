@@ -192,7 +192,7 @@ export interface MyExperienceParams {
     /** The state to list, or null for every item. */
     readonly state: ExperienceState | null
     /** The language of the item labels; vi when absent. */
-    readonly locale?: ExperienceLocale
+    readonly locale?: ExperienceLocale | null | undefined
 }
 
 /** The item a producer created or regraded, or null when the evidence grants none. */

@@ -1,25 +1,24 @@
-import { Optional } from "@nestjs/common"
 import { QueryHandler } from "@nestjs/cqrs"
-import { HarnessReadService, type HarnessTrapView } from "@modules/domain/harness"
-import { RelayHarnessService } from "@modules/domain/relay"
+import { HarnessViewerService, type HarnessTrapView } from "@modules/domain/harness"
 import { ICQRSHandler } from "@modules/platform/cqrs"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { GetHarnessTrialsQuery } from "./get-harness-trials.query"
 
 @QueryHandler(GetHarnessTrialsQuery)
-/** Reads the trial traps with the newest result of each from the harness capability and the learner relayed results; free for everyone, no Premium question. */
+/** Reads the trial traps with the newest result of each. */
 export class GetHarnessTrialsHandler extends ICQRSHandler<GetHarnessTrialsQuery, ReadonlyArray<HarnessTrapView>> {
     constructor(
         @InjectLogger() logger: Logger,
-        private readonly harness: HarnessReadService,
-        @Optional() private readonly relay?: RelayHarnessService,
+        private readonly viewer: HarnessViewerService,
     ) {
         super(logger)
     }
 
-    protected override async process(query: GetHarnessTrialsQuery): Promise<ReadonlyArray<HarnessTrapView>> {
-        const { tool, locale } = query.params.request
-        const rows = this.relay === undefined ? [] : await this.relay.trialResults(query.params.principal.id)
-        return this.harness.trials(locale, tool, rows)
+    protected override process(query: GetHarnessTrialsQuery): Promise<ReadonlyArray<HarnessTrapView>> {
+        return this.viewer.trials({
+            learnerId: query.params.principal.id,
+            locale: query.params.request.locale,
+            tool: query.params.request.tool,
+        })
     }
 }

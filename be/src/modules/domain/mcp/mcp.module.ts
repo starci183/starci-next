@@ -6,11 +6,12 @@ import { MCP_EMBEDDER } from "./mcp-embedder.port"
 import { McpHarnessStoreAdapter } from "./mcp-harness-store.adapter"
 import { MCP_HARNESS_SOURCE } from "./mcp-harness-source.port"
 import { McpHarnessService } from "./mcp-harness.service"
+import { McpHttpService } from "./mcp-http.service"
 import { MCP_INDEX_OPTIONS } from "./mcp-index.decorators"
 import { McpLessonIndexService } from "./mcp-lesson-index.service"
 import { MCP_PAYLOAD_INDEXES, McpQdrantService } from "./mcp-qdrant.service"
 import { McpRouterAdapter } from "./mcp-router.adapter"
-import { McpServerFactory } from "./mcp-server.service"
+import { McpServerService } from "./mcp-server.service"
 import { MCP_SOURCE_TREE } from "./mcp-source-tree.port"
 import { McpSourceService } from "./mcp-source.service"
 import { McpTokenService } from "./mcp-token.service"
@@ -55,9 +56,10 @@ export class McpModule extends ConfigurableModuleClass {
                 { provide: MCP_HARNESS_SOURCE, useClass: McpHarnessStoreAdapter },
                 McpTokenService,
                 McpTutorService,
-                McpServerFactory,
+                McpServerService,
+                McpHttpService,
             ],
-            exports: [McpTokenService, McpTutorService, McpServerFactory],
+            exports: [McpTokenService, McpTutorService, McpServerService, McpHttpService],
         }
     }
 }

@@ -1,12 +1,17 @@
 import { createHash } from "node:crypto"
 import { builder } from "@starci/jest-preset"
 import type { EntityManager } from "typeorm"
-import type {
-    PracticeContent,
-    PracticeDifficulty,
-    PracticeLanguage,
-    PracticeSourceFile,
+import {
+    practiceEntities,
+    type PracticeContent,
+    type PracticeDifficulty,
+    type PracticeLanguage,
+    type PracticeSourceFile,
 } from "@modules/domain/practice"
+
+import { entityOf } from "./lesson.builder"
+
+const PracticeProblemVersionEntity = entityOf(practiceEntities, "PracticeProblemVersionEntity")
 
 /** The marker line of the separator field format. */
 const MARK = "<!-- @starci/seperator -->"
@@ -164,19 +169,19 @@ export const persistPracticeProblems = async (
     const rows = problems.map((problem) => {
         const content = practiceContentOf(problem.slug)
         return {
-            problem_id: problem.slug,
+            problemId: problem.slug,
             version: "spec-1",
-            content_hash: `hash-${problem.slug}`,
+            contentHash: `hash-${problem.slug}`,
             status: "published",
-            pattern_id: problem.pattern,
-            order_index: problem.order,
+            patternId: problem.pattern,
+            orderIndex: problem.order,
             difficulty: problem.difficulty ?? "easy",
             tags: ["spec"],
-            time_limit_ms: 2000,
-            memory_limit_kb: 262_144,
+            timeLimitMs: 2000,
+            memoryLimitKb: 262_144,
             titles: { vi: content.vi.title, en: content.en.title },
             content,
-            starter_codes: Object.fromEntries(LANGUAGES.map((language) => [language, `# starter ${language}`])),
+            starterCodes: Object.fromEntries(LANGUAGES.map((language) => [language, `# starter ${language}`])),
             examples: [{ input: "1 2", output: "3" }],
             tests: [
                 { input: `1 1 ${PRACTICE_HIDDEN_MARK}`, output: "2" },
@@ -185,11 +190,17 @@ export const persistPracticeProblems = async (
             solutions: Object.fromEntries(
                 LANGUAGES.map((language) => [language, `# ${PRACTICE_HIDDEN_MARK} solution`]),
             ),
-            source_hashes: {},
-            imported_at: new Date("2026-01-01T00:00:00.000Z"),
+            explanations: {},
+            sourceHashes: {},
+            importedAt: new Date("2026-01-01T00:00:00.000Z"),
         }
     })
-    await manager.createQueryBuilder().insert().into("practice_problem_versions").values(rows).execute()
+    await manager
+        .createQueryBuilder(PracticeProblemVersionEntity, "practice_problem_versions")
+        .insert()
+        .into(PracticeProblemVersionEntity)
+        .values(rows)
+        .execute()
 }
 
 /** The introduction of the demo pattern in both locales. */

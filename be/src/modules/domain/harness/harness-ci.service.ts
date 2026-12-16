@@ -58,14 +58,13 @@ export class HarnessCiService {
      */
     async recordRun(delivery: HarnessCiDelivery): Promise<HarnessCiReceipt> {
         const document = harnessRunOf(delivery.rawBody)
-        const key = `${delivery.bindingId ?? ""}:${document.runId}`
-        if (!(await this.inbox.claim(CI_INBOX_SOURCE, key))) return { recorded: 0 }
+        if (!(await this.inbox.claim(CI_INBOX_SOURCE, document.runId))) return { recorded: 0 }
         try {
             const binding = await this.bindingOf(delivery.bindingId)
             await this.attest(binding, document, delivery.oidcToken)
             return { recorded: await this.apply(binding, document) }
         } catch (cause) {
-            await this.inbox.release(CI_INBOX_SOURCE, key)
+            await this.inbox.release(CI_INBOX_SOURCE, document.runId)
             throw cause
         }
     }

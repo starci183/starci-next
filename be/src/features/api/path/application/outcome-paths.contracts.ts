@@ -4,6 +4,8 @@ import type { PathLocale } from "@modules/domain/path"
 export interface OutcomePathsRequest {
     /** The locale of the texts. */
     readonly locale: PathLocale
+    /** The signed-in learner id, when present on this public read. */
+    readonly viewerId?: string | undefined
 }
 
 /** What choosing a path is asked. */

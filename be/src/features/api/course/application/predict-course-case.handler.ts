@@ -1,5 +1,5 @@
 import { CommandHandler } from "@nestjs/cqrs"
-import { CourseCaseService, type CoursePredicted } from "@modules/domain/course"
+import { CourseRungService, type CoursePredicted } from "@modules/domain/course"
 import { ICQRSHandler } from "@modules/platform/cqrs"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { PredictCourseCaseCommand } from "./predict-course-case.command"
@@ -9,17 +9,17 @@ import { PredictCourseCaseCommand } from "./predict-course-case.command"
 export class PredictCourseCaseHandler extends ICQRSHandler<PredictCourseCaseCommand, CoursePredicted> {
     constructor(
         @InjectLogger() logger: Logger,
-        private readonly cases: CourseCaseService,
+        private readonly rungs: CourseRungService,
     ) {
         super(logger)
     }
 
     protected override process(command: PredictCourseCaseCommand): Promise<CoursePredicted> {
-        return this.cases.predict(
-            command.params.principal.id,
-            command.params.request.lessonId,
-            command.params.request.caseId,
-            command.params.request.optionId,
-        )
+        return this.rungs.predictCase({
+            learnerId: command.params.principal.id,
+            lessonId: command.params.request.lessonId,
+            caseId: command.params.request.caseId,
+            optionId: command.params.request.optionId,
+        })
     }
 }

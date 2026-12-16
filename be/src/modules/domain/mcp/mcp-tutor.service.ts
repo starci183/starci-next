@@ -103,6 +103,11 @@ export class McpTutorService {
         return { endpoint: this.options.publicUrl ?? "/mcp", tokenLimit: this.options.tokenLimit }
     }
 
+    /** Async read of the endpoint and token limit for thin CQRS handlers. */
+    readConnectInfo(): Promise<McpConnectInfo> {
+        return Promise.resolve(this.connectInfo())
+    }
+
     /** The outline of a lesson; a lesson that is not live is not found. */
     async outline(learnerId: string, id: string, locale: LessonLocale): Promise<McpLessonOutline> {
         const view = await this.view(learnerId, id, locale)

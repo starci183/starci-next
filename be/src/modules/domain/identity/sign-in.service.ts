@@ -108,6 +108,11 @@ export class IdentitySignInService {
         return this.refusing(() => this.sessions.jwks())
     }
 
+    /** Answers the verified roles carried by the current session. */
+    viewerRoles(roles: ReadonlyArray<string>): Promise<ReadonlyArray<string>> {
+        return Promise.resolve(roles)
+    }
+
     private async refusing<T>(work: () => Promise<T>): Promise<T> {
         try {
             return await work()

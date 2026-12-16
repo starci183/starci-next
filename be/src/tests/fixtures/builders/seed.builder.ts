@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs"
 import { TestWorldError, TestWorldErrorCode } from "@starci/test-world"
 import type { EntityManager } from "typeorm"
+import { reviewEntities } from "@modules/domain/review"
+import { entityOf } from "./lesson.builder"
+
+const ReviewDeckVersionEntity = entityOf(reviewEntities, "ReviewDeckVersionEntity")
+const ReviewCardEntity = entityOf(reviewEntities, "ReviewCardEntity")
+const ReviewDeckEntity = entityOf(reviewEntities, "ReviewDeckEntity")
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value)
@@ -38,22 +44,61 @@ export const persistReview = async (manager: EntityManager | undefined, path: st
     const decks = recordsOf(seed["review_decks"])
     if (versions.length > 0) {
         await manager
-            .createQueryBuilder()
+            .createQueryBuilder(ReviewDeckVersionEntity, "review_deck_versions")
             .insert()
-            .into("review_deck_versions")
-            .values(versions.map((row) => ({ ...row, imported_at: now })))
+            .into(ReviewDeckVersionEntity)
+            .values(
+                versions.map((row) => ({
+                    deckId: String(row["deck_id"]),
+                    version: String(row["version"]),
+                    contentHash: String(row["content_hash"]),
+                    sourceHashes: row["source_hashes"],
+                    importedAt: now,
+                })),
+            )
             .orIgnore()
             .execute()
     }
     if (cards.length > 0) {
-        await manager.createQueryBuilder().insert().into("review_cards").values(cards).orIgnore().execute()
+        await manager
+            .createQueryBuilder(ReviewCardEntity, "review_cards")
+            .insert()
+            .into(ReviewCardEntity)
+            .values(
+                cards.map((row) => ({
+                    itemId: String(row["item_id"]),
+                    version: String(row["version"]),
+                    deckId: String(row["deck_id"]),
+                    sortIndex: Number(row["sort_index"]),
+                    level: String(row["level"]),
+                    langs: typeof row["langs"] === "string" ? row["langs"] : null,
+                    front: row["front"],
+                    back: row["back"],
+                })),
+            )
+            .orIgnore()
+            .execute()
     }
     if (decks.length > 0) {
         await manager
-            .createQueryBuilder()
+            .createQueryBuilder(ReviewDeckEntity, "review_decks")
             .insert()
-            .into("review_decks")
-            .values(decks.map((row) => ({ ...row, updated_at: now })))
+            .into(ReviewDeckEntity)
+            .values(
+                decks.map((row) => ({
+                    deckId: String(row["deck_id"]),
+                    course: String(row["course"]),
+                    sortIndex: Number(row["sort_index"]),
+                    liveVersion: String(row["live_version"]),
+                    difficulty: String(row["difficulty"]),
+                    titles: row["titles"],
+                    descriptions: row["descriptions"],
+                    moduleRefs: row["module_refs"],
+                    tracks: row["tracks"],
+                    cardCount: Number(row["card_count"]),
+                    updatedAt: now,
+                })),
+            )
             .orIgnore()
             .execute()
     }

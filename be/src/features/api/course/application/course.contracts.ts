@@ -38,8 +38,8 @@ export interface OpenCourseSolutionRequest extends GetCourseCasesRequest {
 export interface PredictCourseCaseRequest extends GetCourseCasesRequest {
     /** The case id, a lowercase slug. */
     readonly caseId: string
-    /** The option id chosen, or null when the learner skips the question. */
-    readonly optionId: string | null
+    /** The option id chosen, or null/undefined when the learner skips the question. */
+    readonly optionId?: string | null | undefined
 }
 
 /** The course whose catalog entry the learner reads. */

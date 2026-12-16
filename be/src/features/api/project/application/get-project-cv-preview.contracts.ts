@@ -4,10 +4,10 @@ import type { ProjectLocale } from "@modules/domain/project"
 export interface GetProjectCvPreviewRequest {
     /** The projectId. */
     readonly projectId: string
-    /** The conceptId, or null when a milestone is named. */
-    readonly conceptId: string | null
-    /** The milestoneId, or null when a concept is named. */
-    readonly milestoneId: string | null
+    /** The conceptId, or null/undefined when a milestone is named. */
+    readonly conceptId?: string | null | undefined
+    /** The milestoneId, or null/undefined when a concept is named. */
+    readonly milestoneId?: string | null | undefined
     /** The locale. */
     readonly locale: ProjectLocale
 }

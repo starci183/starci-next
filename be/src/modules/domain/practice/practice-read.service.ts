@@ -18,11 +18,15 @@ import type {
     PracticePatternParams,
     PracticePatternView,
     PracticeProblemItemView,
-    PracticeProblemParams,
     PracticeProblemView,
     PracticeReadParams,
     PracticeReadinessView,
 } from "./practice.contracts"
+import type {
+    PracticeViewerPatternParams,
+    PracticeViewerProblemParams,
+    PracticeViewerReadParams,
+} from "./practice-viewer.contracts"
 import type { StatusRow } from "./persistence/practice.rows"
 
 /** The learner id a guest read stands under: the nil uuid belongs to no learner, so every standing of a guest comes back empty. */
@@ -120,8 +124,9 @@ export class PracticeReadService {
     constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
 
     /** The patterns that have problems, in catalog order, with the counts of the viewer and the introduction of each. */
-    async patterns(params: PracticeReadParams): Promise<ReadonlyArray<PracticePatternView>> {
-        const { learnerId, locale } = params
+    async patterns(params: PracticeViewerReadParams): Promise<ReadonlyArray<PracticePatternView>> {
+        const learnerId = params.learnerId ?? GUEST_LEARNER_ID
+        const { locale } = params
         const [counts, intros] = await Promise.all([this.counts(learnerId), this.intros(locale)])
         return PRACTICE_PATTERNS.flatMap((pattern) => {
             const row = counts.get(pattern.id)
@@ -139,8 +144,9 @@ export class PracticeReadService {
     }
 
     /** The problems of a pattern in order, with the standing of the viewer. */
-    async problems(params: PracticePatternParams): Promise<ReadonlyArray<PracticeProblemItemView>> {
-        const { learnerId, patternId, locale } = params
+    async problems(params: PracticeViewerPatternParams): Promise<ReadonlyArray<PracticeProblemItemView>> {
+        const learnerId = params.learnerId ?? GUEST_LEARNER_ID
+        const { patternId, locale } = params
         if (!PRACTICE_PATTERNS.some((pattern) => pattern.id === patternId))
             throw new PracticeError({ code: PracticeErrorCode.PatternNotFound })
         const versions = await this.entityManager.find(PracticeProblemVersionEntity, {
@@ -171,8 +177,9 @@ export class PracticeReadService {
     }
 
     /** One problem to open: statement, examples, starter codes and the hint steps the viewer opened. */
-    async problem(params: PracticeProblemParams): Promise<PracticeProblemView> {
-        const { learnerId, slug, locale } = params
+    async problem(params: PracticeViewerProblemParams): Promise<PracticeProblemView> {
+        const learnerId = params.learnerId ?? GUEST_LEARNER_ID
+        const { slug, locale } = params
         const row = await this.entityManager.findOne(PracticeProblemVersionEntity, {
             where: { problemId: slug, status: "published" },
         })

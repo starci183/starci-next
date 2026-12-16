@@ -267,9 +267,10 @@ export class HarnessReadService {
 
     /** The live pack of a build, a trap or a doctor tool; none is HARNESS_NOT_FOUND. */
     async pack(kind: HarnessPackKind, key: string): Promise<HarnessPack> {
+        const contentKey = /^[a-z0-9][a-z0-9-]{0,63}$/u.test(key) ? key : ""
         const row = await this.entityManager.findOne(HarnessContentEntity, {
             select: { version: true, pack: true, packSha256: true },
-            where: { kind, contentKey: key, status: "published", pack: Not(IsNull()) },
+            where: { kind, contentKey, status: "published", pack: Not(IsNull()) },
         })
         if (row === null || row.pack === null || row.packSha256 === null) {
             throw new HarnessError({ code: HarnessErrorCode.NotFound })

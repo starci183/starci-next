@@ -3,21 +3,35 @@ import { mkdir, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import type { EntityManager } from "typeorm"
 import { builder } from "@starci/jest-preset"
-import type {
-    LessonActivity,
-    LessonActivityParams,
-    LessonContent,
-    LessonLocale,
-    LessonLocaleDocument,
-    LessonTopicCatalog,
-    LessonTopicStep,
-    LessonPhase,
-    LessonRootFile,
-    LessonSection,
-    LessonSimulation,
-    LessonSourceFile,
-    LessonWorkspaceFile,
+import { TestWorldError, TestWorldErrorCode } from "@starci/test-world"
+import {
+    lessonEntities,
+    type LessonActivity,
+    type LessonActivityParams,
+    type LessonContent,
+    type LessonLocale,
+    type LessonLocaleDocument,
+    type LessonTopicCatalog,
+    type LessonTopicStep,
+    type LessonPhase,
+    type LessonRootFile,
+    type LessonSection,
+    type LessonSimulation,
+    type LessonSourceFile,
+    type LessonWorkspaceFile,
 } from "@modules/domain/lesson"
+
+/** Finds an entity constructor by class name from a capability's entity list. */
+export const entityOf = (entities: ReadonlyArray<new () => object>, name: string): new () => object => {
+    const found = entities.find((entry) => entry.name === name)
+    if (found === undefined) {
+        throw new TestWorldError({ code: TestWorldErrorCode.NotDeclared, params: { detail: `missing entity ${name}` } })
+    }
+    return found
+}
+
+const LessonVersionEntity = entityOf(lessonEntities, "LessonVersionEntity")
+const LessonTopicEntity = entityOf(lessonEntities, "LessonTopicEntity")
 
 /** The V1 content folder the demo lesson was converted from, as its legacy reference names it. */
 export const DEMO_SOURCE_KEY = "courses/demo-course/modules/0-demo-module/contents/1-second"
@@ -372,27 +386,27 @@ export const persistDemoLesson = async (
     const stored = { id: "demo-lesson", version: "v1", ...overrides }
     const content = demoContentOf()
     await manager
-        ?.createQueryBuilder()
+        ?.createQueryBuilder(LessonVersionEntity, "lesson_versions")
         .insert()
-        .into("lesson_versions")
+        .into(LessonVersionEntity)
         .values({
-            lesson_id: stored.id,
+            lessonId: stored.id,
             version: stored.version,
-            content_hash: "0".repeat(64),
+            contentHash: "0".repeat(64),
             status: "published",
             category: "backend",
             difficulty: "intermediate",
-            minutes_read: 95,
+            minutesRead: 95,
             implementation: "typescript",
-            sort_index: 2,
+            sortIndex: 2,
             titles: { vi: content.locales.vi.title, en: content.locales.en.title },
             descriptions: { vi: content.locales.vi.description, en: content.locales.en.description },
-            source_hashes: {},
+            sourceHashes: {},
             content,
-            imported_at: new Date("2026-01-01T00:00:00.000Z"),
-            lesson_group: "backend",
+            importedAt: new Date("2026-01-01T00:00:00.000Z"),
+            group: "backend",
             topic: "demo-topic",
-            source_key: DEMO_SOURCE_KEY,
+            sourceKey: DEMO_SOURCE_KEY,
         })
         .orIgnore()
         .execute()
@@ -402,19 +416,19 @@ export const persistDemoLesson = async (
 /** Stores the demo topic with the path of one source module, as an import leaves it. */
 export const persistDemoTopic = async (manager: EntityManager | undefined): Promise<void> => {
     await manager
-        ?.createQueryBuilder()
+        ?.createQueryBuilder(LessonTopicEntity, "lesson_topics")
         .insert()
-        .into("lesson_topics")
+        .into(LessonTopicEntity)
         .values({
             topic: "demo-topic",
             title: "Demo topic",
-            source_note: "Demo course module 0",
+            sourceNote: "Demo course module 0",
             description: "About the demo topic.",
             prerequisites: ["Know the demo."],
             related: ["plain-topic"],
             path: demoModuleStepsOf(0),
             ref: "v1",
-            imported_at: new Date("2026-01-01T00:00:00.000Z"),
+            importedAt: new Date("2026-01-01T00:00:00.000Z"),
         })
         .orIgnore()
         .execute()

@@ -13,8 +13,6 @@ export { LessonImportService } from "./lesson-import.service"
 export { LessonModule } from "./lesson.module"
 export { LessonReadService } from "./lesson-read.service"
 export { LessonSourceService } from "./lesson-source.service"
-export type { LessonSourcePack } from "./lesson-source.service"
-export { lessonSourceTreeOf } from "./lesson-source-tree.policy"
 export type { LessonSourceTree } from "./lesson-source-tree.contracts"
 export type {
     LessonActivity,
@@ -31,22 +29,9 @@ export type {
 } from "./lesson.contracts"
 export { PICKED_FEEDBACK_RELEASE } from "./lesson.contracts"
 export type { LessonSourceFile } from "./lesson-import.contracts"
-export type {
-    LessonBugPack,
-    LessonBugTest,
-    LessonChallenge,
-    LessonEssential,
-    LessonScenarioRun,
-} from "./lesson-essential.contracts"
-export {
-    LESSON_BUG_CHECK_PREFIX,
-    LESSON_CHALLENGE_LEVELS,
-    LESSON_ESSENCE_SECTION,
-    lessonBugCheckId,
-} from "./lesson-essential.contracts"
+export { LESSON_ESSENCE_SECTION } from "./lesson-essential.contracts"
 export type { LessonSourceArchive } from "./lesson-source-archive.policy"
 export { sourceArchiveOf } from "./lesson-source-archive.policy"
-export { challengeActivityId, lessonRelayTaskId } from "./lesson-essential.contracts"
 export type { LessonTopicCatalog, LessonTopicStep } from "./lesson-topic.contracts"
 export type { LessonTopicView } from "./lesson-topic-view.contracts"
 export type {

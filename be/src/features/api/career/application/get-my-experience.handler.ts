@@ -18,7 +18,7 @@ export class GetMyExperienceHandler extends ICQRSHandler<GetMyExperienceQuery, M
         return this.reads.mine({
             learnerId: query.params.principal.id,
             state: query.params.request.state,
-            locale: query.params.request.locale ?? "vi",
+            locale: query.params.request.locale,
         })
     }
 }

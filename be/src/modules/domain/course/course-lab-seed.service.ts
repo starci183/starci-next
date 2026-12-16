@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityTarget, FindOptionsWhere } from "typeorm"
+import type { EntityManager, EntityTarget, FindOptionsWhere } from "typeorm"
+import { InjectClock, type Clock } from "@modules/platform/clock"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { SeedSet } from "@modules/integrations/seed"
 import { courseLabCheckOf, courseLabHashOf, courseLabVersionOf } from "./course-lab-record.policy"
 import {
@@ -16,6 +18,10 @@ export class CourseLabSeedSet extends CourseVersionedSeedService<CourseLabEntity
     readonly set = "essentials-labs"
     protected readonly entity: EntityTarget<CourseLabEntity> = CourseLabEntity
     protected readonly immutableCode = "COURSE_LAB_VERSION_IMMUTABLE"
+
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
+        super(entityManager, clock)
+    }
 
     protected judge(key: string, value: unknown): SeedJudgeResult {
         return judgeVersionedRecord(
