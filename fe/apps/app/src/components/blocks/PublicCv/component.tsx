@@ -218,13 +218,15 @@ const BodyByShape = (props: PublicCvBaseProps) => {
 export const PublicCvBase = (props: PublicCvBaseProps) => {
     if (props.shape === "notFound" && props.props.isStandaloneNotFound) {
         return (
-            <NotFoundNotice
-                title={props.props.labels.notFoundTitle}
-                description={props.props.labels.notFoundDescription}
-                homeLabel={props.props.labels.notFoundHome}
-                homeHref={props.props.labels.homeHref}
-                staticsBaseUrl={props.props.staticsBaseUrl}
-            />
+            <Page>
+                <NotFoundNotice
+                    title={props.props.labels.notFoundTitle}
+                    description={props.props.labels.notFoundDescription}
+                    homeLabel={props.props.labels.notFoundHome}
+                    homeHref={props.props.labels.homeHref}
+                    staticsBaseUrl={props.props.staticsBaseUrl}
+                />
+            </Page>
         )
     }
     return (

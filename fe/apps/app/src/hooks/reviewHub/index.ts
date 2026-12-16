@@ -1,6 +1,3 @@
 export { useReviewHubScreen } from "./useReviewHubScreen"
-export type { ReviewHubScreen, ReviewHubView } from "./useReviewHubScreen"
 export { useReviewDecksScreen } from "./useReviewDecksScreen"
-export type { ReviewDecksScreen, ReviewDeckRow } from "./useReviewDecksScreen"
 export { useReviewDeckScreen } from "./useReviewDeckScreen"
-export type { ReviewDeckScreen, ReviewDeckView } from "./useReviewDeckScreen"

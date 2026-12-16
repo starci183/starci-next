@@ -1,4 +1,4 @@
-import type { PublicCv } from "@/hooks/swr"
+import type { PublicCvRecord } from "@/hooks/swr"
 import type { PublicCvSourceView } from "@/modules/types"
 
 /** How many lines show before "Show more": ten, six on a phone. */
@@ -23,7 +23,7 @@ export const PUBLIC_CV_EVIDENCE: ReadonlySet<string> = new Set([
 ])
 
 /** One line of the read, as the API answers it. */
-export type PublicCvLine = PublicCv["lines"][number]
+export type PublicCvLine = PublicCvRecord["lines"][number]
 
 /** The source filter of a CV with its counts, in catalog order; none unless the lines come from two sources or more, since filtering one source shows the same list. */
 export const sourcesOf = (

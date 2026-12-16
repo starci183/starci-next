@@ -23,7 +23,7 @@ import type {
 } from "@starci-next/ui"
 
 /** Valid page tab identifiers in a course lesson. */
-export type CourseLessonPage = "intro" | "setup" | "architecture" | "happy" | "unhappy" | "pattern" | "submit" | "audit"
+export type CourseLessonTab = "intro" | "setup" | "architecture" | "happy" | "unhappy" | "pattern" | "submit" | "audit"
 
 /** Which section of the lab panel to render. */
 export type CourseLessonLabPart = "all" | "notice" | "panel"
@@ -59,12 +59,12 @@ export interface CourseLessonLabHandlers extends LessonLabActions {
 /** Optional action button on a lesson notice banner. */
 export interface CourseNoticeAction {
     readonly label: string
-    readonly page: CourseLessonPage | undefined
+    readonly page: CourseLessonTab | undefined
     readonly caseId: string | undefined
 }
 
 /** A banner notice displayed above a lesson page. */
-export interface CourseNoticeView {
+export interface CourseLessonNoticeView {
     readonly title: string
     readonly text: string
     readonly action: CourseNoticeAction | undefined
@@ -74,27 +74,27 @@ export interface CourseNoticeView {
 /** Next-page navigation descriptor in the lesson header. */
 export interface CourseLessonNext {
     readonly label: string
-    readonly page: CourseLessonPage
+    readonly page: CourseLessonTab
 }
 
 /** One page tab item in the lesson header. */
-export interface CourseLessonPageTab {
-    readonly id: CourseLessonPage
+export interface CourseLessonTabTab {
+    readonly id: CourseLessonTab
     readonly label: string
 }
 
 /** Resolved view data inside the lesson slot. */
-export interface CourseLessonView {
+export interface CourseLessonScreenView {
     readonly lessonId: string
     readonly courseId: string
     readonly courseTitle: string
-    readonly page: CourseLessonPage
+    readonly page: CourseLessonTab
     readonly title: string
     readonly description: string
     readonly meta: string
     readonly next: CourseLessonNext | undefined
-    readonly missing: CourseNoticeView | undefined
-    readonly hintNotice: CourseNoticeView | undefined
+    readonly missing: CourseLessonNoticeView | undefined
+    readonly hintNotice: CourseLessonNoticeView | undefined
     readonly intro: CourseIntroView
     readonly introLab: CourseIntroLabView
     readonly loop: CourseCaseLoopView
@@ -113,8 +113,8 @@ export interface CourseLessonLabels {
     readonly breadcrumbs: string
     readonly essentials: string
     readonly tabsLabel: string
-    readonly pages: Readonly<Record<CourseLessonPage, string>>
-    readonly pageTabs: ReadonlyArray<CourseLessonPageTab>
+    readonly pages: Readonly<Record<CourseLessonTab, string>>
+    readonly pageTabs: ReadonlyArray<CourseLessonTabTab>
     readonly upgrade: string
     readonly dismiss: string
     readonly intro: CourseIntroLabels
@@ -129,8 +129,8 @@ export interface CourseLessonLabels {
 
 /** Resolved view data for {@link CourseLessonBase}. */
 export interface CourseLessonData {
-    readonly slot: DataSlot<CourseLessonView>
-    readonly placeholder: CourseLessonView
+    readonly slot: DataSlot<CourseLessonScreenView>
+    readonly placeholder: CourseLessonScreenView
     readonly slotLabels: SlotLabels
     readonly errorText: string
     readonly labels: CourseLessonLabels
@@ -144,7 +144,7 @@ export interface CourseLessonData {
 /** Actions handled by {@link CourseLessonBase}. */
 export interface CourseLessonHandlers {
     readonly retry: () => void
-    readonly openPage: (page: CourseLessonPage, caseId?: string) => void
+    readonly openPage: (page: CourseLessonTab, caseId?: string) => void
     readonly selectCase: (caseId: string) => void
     readonly openHint: (caseId: string, level: number) => void
     readonly openSolution: (caseId: string) => void

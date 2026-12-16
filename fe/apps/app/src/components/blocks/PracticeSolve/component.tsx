@@ -15,6 +15,7 @@ import {
     PracticeResult,
     SlotView,
 } from "@starci-next/ui"
+import { slotFrameOf } from "@/modules/types"
 import { PracticeSolutionTab, PracticeSubmissionsTab } from "./tabs"
 import type { PracticeSolveBaseProps, PracticeSolveIssue, PracticeSolveView } from "./types"
 
@@ -218,38 +219,37 @@ export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
             items: [{ id: "practice", label: labels.catalog, href: props.props.catalogHref }],
         },
     }
+    const { isLoading, header } = slotFrameOf(slot, placeholder, {
+        header: (view) => headerOf(props, view),
+        headerFallback: fallback,
+    })
     return (
-        <SlotView<PracticeSolveView, PageHeaderContent>
-            slot={slot}
-            placeholder={placeholder}
-            labels={props.props.slotLabels}
-            errorDescription={labels.loadFailedNote}
-            onRetry={props.on.retry}
-            header={(view) => headerOf(props, view)}
-            headerFallback={fallback}
-            frame={({ header, body, isLoading }) => (
-                <Page header={header} isLoading={isLoading}>
-                    {body}
-                    <AlertDialog
-                        title={labels.confirmTitle}
-                        description={state.confirmText}
-                        tone="cautionary"
-                        confirmLabel={labels.confirmAction}
-                        cancelLabel={labels.confirmCancel}
-                        isOpen={state.isConfirmOpen}
-                        onOpenChange={(isOpen) => {
-                            if (!isOpen) props.on.cancelSolution()
-                        }}
-                        onConfirm={props.on.confirmSolution}
-                        onCancel={props.on.cancelSolution}
-                    />
-                </Page>
-            )}
-            render={(each, isLoading) => {
-                if (state.tab === "submissions") return <PracticeSubmissionsTab screen={props} isLoading={isLoading} />
-                if (state.tab === "solution") return <PracticeSolutionTab screen={props} isLoading={isLoading} />
-                return <ProblemTab screen={props} view={each} isLoading={isLoading} />
-            }}
-        />
+        <Page header={header} isLoading={isLoading}>
+            <SlotView<PracticeSolveView>
+                slot={slot}
+                placeholder={placeholder}
+                labels={props.props.slotLabels}
+                errorDescription={labels.loadFailedNote}
+                onRetry={props.on.retry}
+                render={(each, loading) => {
+                    if (state.tab === "submissions") return <PracticeSubmissionsTab screen={props} isLoading={loading} />
+                    if (state.tab === "solution") return <PracticeSolutionTab screen={props} isLoading={loading} />
+                    return <ProblemTab screen={props} view={each} isLoading={loading} />
+                }}
+            />
+            <AlertDialog
+                title={labels.confirmTitle}
+                description={state.confirmText}
+                tone="cautionary"
+                confirmLabel={labels.confirmAction}
+                cancelLabel={labels.confirmCancel}
+                isOpen={state.isConfirmOpen}
+                onOpenChange={(isOpen) => {
+                    if (!isOpen) props.on.cancelSolution()
+                }}
+                onConfirm={props.on.confirmSolution}
+                onCancel={props.on.cancelSolution}
+            />
+        </Page>
     )
 }

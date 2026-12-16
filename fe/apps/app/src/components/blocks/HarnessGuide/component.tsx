@@ -12,7 +12,7 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { RichMarkdown, SlotView } from "@starci-next/ui"
-import type { DataSlot, HarnessSectionView, HarnessTool, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type HarnessSectionView, type HarnessTool, type SlotLabels } from "@/modules/types"
 
 type HarnessUseTone = "success" | "danger" | "muted" | "accent" | "warning"
 
@@ -227,57 +227,68 @@ const navRowOf = (guide: HarnessGuideNavItem): ListRowData => ({
 export const HarnessGuideBase = (props: HarnessGuideBaseProps) => {
     const { labels, common, guides, header } = props.props
     const navItems = guides.map((guide) => navRowOf(guide))
+    const { isLoading, aside } = slotFrameOf(props.props.guide, props.props.guidePlaceholder, {
+        aside: (view, loading) => (
+            <Stack gap="region">
+                <OutlineAside view={view} guide={props} isLoading={loading} />
+                <DoctorAside view={view.doctor} guide={props} isLoading={loading} />
+            </Stack>
+        ),
+        asideFallback: null,
+    })
     return (
-        <SlotView
-            slot={props.props.guide}
-            placeholder={props.props.guidePlaceholder}
-            labels={props.props.slotLabels}
-            onRetry={props.on.retryGuide}
-            render={(view, isLoading) => (
-                <Stack gap="region">
-                    {view.sections.map((section) => (
-                        <Section key={section.id} id={section.id} title={section.title} headingLevel={2} isLoading={isLoading}>
-                            <RichMarkdown source={section.markdown} labels={common.markdown} isLoading={isLoading} />
-                        </Section>
-                    ))}
-                </Stack>
-            )}
-            aside={(view, isLoading) => (
-                <Stack gap="region">
-                    <OutlineAside view={view} guide={props} isLoading={isLoading} />
-                    <DoctorAside view={view.doctor} guide={props} isLoading={isLoading} />
-                </Stack>
-            )}
-            asideFallback={null}
-            frame={({ body, aside, isLoading }) => (
-                <Page chrome="panes" layout="workspace" header={header} isLoading={isLoading}>
-                    <PaneGrid
-                        label={labels.outlineTitle}
-                        areas={{ base: ["main", "aside", "nav"], wide: ["nav main aside"] }}
-                        columns={{ base: ["fill"], wide: ["standard", "fill", "standard"] }}
-                        rows={{ base: ["auto", "fill", "auto"], wide: ["fill"] }}
-                    >
-                        <Pane area="nav" scroll label={labels.navTitle}>
-                            <PaneSection gap="section">
-                                <Section
-                                    kind="list"
-                                    title={labels.navTitle}
-                                    headingLevel={2}
-                                    isLoading={isLoading}
-                                    items={navItems}
-                                    empty={labels.navEmpty}
-                                />
-                            </PaneSection>
-                        </Pane>
-                        <Pane area="main" scroll label={labels.outlineTitle}>
-                            <PaneSection gap="section">{body}</PaneSection>
-                        </Pane>
-                        <Pane area="aside" scroll label={labels.doctorTitle}>
-                            <PaneSection gap="section">{aside}</PaneSection>
-                        </Pane>
-                    </PaneGrid>
-                </Page>
-            )}
-        />
+        <Page chrome="panes" layout="workspace" header={header} isLoading={isLoading}>
+            <PaneGrid
+                label={labels.outlineTitle}
+                areas={{ base: ["main", "aside", "nav"], wide: ["nav main aside"] }}
+                columns={{ base: ["fill"], wide: ["standard", "fill", "standard"] }}
+                rows={{ base: ["auto", "fill", "auto"], wide: ["fill"] }}
+            >
+                <Pane area="nav" scroll label={labels.navTitle}>
+                    <PaneSection gap="section">
+                        <Section
+                            kind="list"
+                            title={labels.navTitle}
+                            headingLevel={2}
+                            isLoading={isLoading}
+                            items={navItems}
+                            empty={labels.navEmpty}
+                        />
+                    </PaneSection>
+                </Pane>
+                <Pane area="main" scroll label={labels.outlineTitle}>
+                    <PaneSection gap="section">
+                        <SlotView
+                            slot={props.props.guide}
+                            placeholder={props.props.guidePlaceholder}
+                            labels={props.props.slotLabels}
+                            onRetry={props.on.retryGuide}
+                            render={(view, loading) => (
+                                <Stack gap="region">
+                                    {view.sections.map((section) => (
+                                        <Section
+                                            key={section.id}
+                                            id={section.id}
+                                            title={section.title}
+                                            headingLevel={2}
+                                            isLoading={loading}
+                                        >
+                                            <RichMarkdown
+                                                source={section.markdown}
+                                                labels={common.markdown}
+                                                isLoading={loading}
+                                            />
+                                        </Section>
+                                    ))}
+                                </Stack>
+                            )}
+                        />
+                    </PaneSection>
+                </Pane>
+                <Pane area="aside" scroll label={labels.doctorTitle}>
+                    <PaneSection gap="section">{aside}</PaneSection>
+                </Pane>
+            </PaneGrid>
+        </Page>
     )
 }

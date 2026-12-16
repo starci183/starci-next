@@ -11,13 +11,14 @@ import {
     RunsCard,
     SlotView,
 } from "@starci-next/ui"
-import type {
-    DataSlot,
-    ProjectDetailBusy,
-    ProjectDetailFields,
-    ProjectDetailLabels,
-    ProjectDetailView,
-    SlotLabels,
+import {
+    slotFrameOf,
+    type DataSlot,
+    type ProjectDetailBusy,
+    type ProjectDetailFields,
+    type ProjectDetailLabels,
+    type ProjectDetailView,
+    type SlotLabels,
 } from "@/modules/types"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
@@ -162,33 +163,34 @@ export const ProjectDetailBase = (props: ProjectDetailBaseProps) => {
             </Page>
         )
     }
+    const { placeholder, slotLabels } = props.props
+    const { isLoading, header } = slotFrameOf(slot, placeholder, {
+        header: (settled) => headerOf(props, settled),
+        headerFallback: headerOf(props, undefined),
+    })
+    const renderDetail = (settled: ProjectDetailView, loading: boolean) => (
+        <Stack gap="region">
+            <Top view={settled} isLoading={loading} props={props.props} on={props.on} />
+            <Grid
+                kind="main-rail"
+                primary={
+                    <Stack gap="region">
+                        <WellCards view={settled} isLoading={loading} props={props.props} on={props.on} />
+                    </Stack>
+                }
+                rail={<ProjectAside view={settled} labels={labels} isLoading={loading} />}
+            />
+        </Stack>
+    )
     return (
-        <SlotView<ProjectDetailView, PageHeaderContent>
-            slot={slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            onRetry={props.on.retry}
-            header={(settled) => headerOf(props, settled)}
-            headerFallback={headerOf(props, undefined)}
-            frame={({ header, isLoading, body }) => (
-                <Page isLoading={isLoading} header={header}>
-                    {body}
-                </Page>
-            )}
-            render={(settled, loading) => (
-                <Stack gap="region">
-                    <Top view={settled} isLoading={loading} props={props.props} on={props.on} />
-                    <Grid
-                        kind="main-rail"
-                        primary={
-                            <Stack gap="region">
-                                <WellCards view={settled} isLoading={loading} props={props.props} on={props.on} />
-                            </Stack>
-                        }
-                        rail={<ProjectAside view={settled} labels={labels} isLoading={loading} />}
-                    />
-                </Stack>
-            )}
-        />
+        <Page header={header} isLoading={isLoading}>
+            <SlotView<ProjectDetailView>
+                labels={slotLabels}
+                placeholder={placeholder}
+                slot={slot}
+                onRetry={props.on.retry}
+                render={renderDetail}
+            />
+        </Page>
     )
 }

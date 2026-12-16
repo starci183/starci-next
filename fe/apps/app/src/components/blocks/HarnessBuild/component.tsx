@@ -17,6 +17,7 @@ import {
     type ListRowData,
 } from "@starci/grammar/common"
 import { RichMarkdown, SlotView } from "@starci-next/ui"
+import { slotFrameOf } from "@/modules/types"
 import type { HarnessBuildBaseProps, HarnessBuildScreenView, HarnessStageItemView } from "./types"
 
 interface RegionProps {
@@ -210,45 +211,45 @@ const MainRegion = (props: RegionProps) => {
 }
 
 /** Draws one build of part 1: stages, pull command, repository binding, cases, log, and step guide. */
-export const HarnessBuildBase = (props: HarnessBuildBaseProps) => (
-    <SlotView
-        slot={props.props.slot}
-        placeholder={props.props.placeholder}
-        labels={props.props.slotLabels}
-        onRetry={props.on.retry}
-        render={(view, isLoading) => (
-            <Stack gap="region">
-                <Section
-                    kind="list"
-                    title={props.props.labels.stagesTitle}
-                    headingLevel={2}
-                    count={view.stages.length}
-                    meta={view.ranAt}
-                    isLoading={isLoading}
-                    items={view.stages.map((stage) => stageRowOf(stage))}
-                    empty={props.props.labels.casesEmpty}
-                />
-                <MainRegion view={view} isLoading={isLoading} screen={props} />
-            </Stack>
-        )}
-        frame={({ body, isLoading }) => (
-            <Page
-                isLoading={isLoading}
-                header={{
-                    ...props.props.header,
-                    ...(props.props.backLabel === ""
-                        ? {}
-                        : {
-                              actions: (
-                                  <Button variant="border" href={props.props.backHref}>
-                                      {props.props.backLabel}
-                                  </Button>
-                              ),
-                          }),
-                }}
-            >
-                {body}
-            </Page>
-        )}
-    />
-)
+export const HarnessBuildBase = (props: HarnessBuildBaseProps) => {
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+    return (
+        <Page
+            isLoading={isLoading}
+            header={{
+                ...props.props.header,
+                ...(props.props.backLabel === ""
+                    ? {}
+                    : {
+                          actions: (
+                              <Button variant="border" href={props.props.backHref}>
+                                  {props.props.backLabel}
+                              </Button>
+                          ),
+                      }),
+            }}
+        >
+            <SlotView
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                render={(view, loading) => (
+                    <Stack gap="region">
+                        <Section
+                            kind="list"
+                            title={props.props.labels.stagesTitle}
+                            headingLevel={2}
+                            count={view.stages.length}
+                            meta={view.ranAt}
+                            isLoading={loading}
+                            items={view.stages.map((stage) => stageRowOf(stage))}
+                            empty={props.props.labels.casesEmpty}
+                        />
+                        <MainRegion view={view} isLoading={loading} screen={props} />
+                    </Stack>
+                )}
+            />
+        </Page>
+    )
+}

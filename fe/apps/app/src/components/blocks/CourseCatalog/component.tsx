@@ -9,6 +9,7 @@ import {
     type DataSlot,
     type SlotLabels,
 } from "@starci-next/ui"
+import { slotFrameOf } from "@/modules/types"
 
 /** The catalog view rendered inside the slot: roadmap, lesson groups, and total count. */
 export interface CourseCatalogView {
@@ -93,58 +94,58 @@ const PLACEHOLDER: CourseCatalogView = {
  */
 export const CourseCatalogBase = (props: CourseCatalogBaseProps) => {
     const view = props.props
+    const { isLoading } = slotFrameOf(view.slot, PLACEHOLDER)
     return (
-        <SlotView<CourseCatalogView>
-            slot={view.slot}
-            placeholder={PLACEHOLDER}
-            labels={view.slotLabels}
-            errorDescription={view.errorText}
-            forbiddenDescription={view.forbidden}
-            forbiddenAction={
-                <Button variant="primary" href={view.isGuest ? view.signInHref : view.plansHref}>
-                    {view.isGuest ? view.signIn : view.upgrade}
-                </Button>
-            }
-            onRetry={props.on.retry}
-            render={(catalog, isLoading) => (
-                <CourseCatalog
-                    tab={view.tab}
-                    roadmap={catalog.roadmap}
-                    groups={catalog.groups}
-                    labels={view.labels}
-                    query={view.query}
-                    onQueryChange={props.on.search}
-                    selectedId={view.selectedId}
-                    onSelect={props.on.select}
-                    onShowMap={() => props.on.selectTab("map")}
-                    isLoading={isLoading}
-                    onOpen={props.on.open}
-                />
-            )}
-            frame={({ body, isLoading }) => (
-                <Page
-                    chrome="panes"
-                    layout="workspace"
-                    isLoading={isLoading}
-                    header={{
-                        breadcrumbs: "root",
-                        title: view.pageHeading,
-                        meta: view.pageSub,
-                        tabs: { label: view.tabs.label, items: view.tabs.items, selectedKey: view.tab, onSelect: props.on.selectTab },
-                    }}
-                >
-                    <PaneGrid
-                        label={view.pageHeading}
-                        areas={{ base: ["main"] }}
-                        columns={{ base: ["fill"] }}
-                        rows={{ base: ["fill"] }}
-                    >
-                        <Pane area="main">
-                            <PaneSection gap="section">{body}</PaneSection>
-                        </Pane>
-                    </PaneGrid>
-                </Page>
-            )}
-        />
+        <Page
+            chrome="panes"
+            layout="workspace"
+            isLoading={isLoading}
+            header={{
+                breadcrumbs: "root",
+                title: view.pageHeading,
+                meta: view.pageSub,
+                tabs: { label: view.tabs.label, items: view.tabs.items, selectedKey: view.tab, onSelect: props.on.selectTab },
+            }}
+        >
+            <PaneGrid
+                label={view.pageHeading}
+                areas={{ base: ["main"] }}
+                columns={{ base: ["fill"] }}
+                rows={{ base: ["fill"] }}
+            >
+                <Pane area="main">
+                    <PaneSection gap="section">
+                        <SlotView<CourseCatalogView>
+                            slot={view.slot}
+                            placeholder={PLACEHOLDER}
+                            labels={view.slotLabels}
+                            errorDescription={view.errorText}
+                            forbiddenDescription={view.forbidden}
+                            forbiddenAction={
+                                <Button variant="primary" href={view.isGuest ? view.signInHref : view.plansHref}>
+                                    {view.isGuest ? view.signIn : view.upgrade}
+                                </Button>
+                            }
+                            onRetry={props.on.retry}
+                            render={(catalog, loading) => (
+                                <CourseCatalog
+                                    tab={view.tab}
+                                    roadmap={catalog.roadmap}
+                                    groups={catalog.groups}
+                                    labels={view.labels}
+                                    query={view.query}
+                                    onQueryChange={props.on.search}
+                                    selectedId={view.selectedId}
+                                    onSelect={props.on.select}
+                                    onShowMap={() => props.on.selectTab("map")}
+                                    isLoading={loading}
+                                    onOpen={props.on.open}
+                                />
+                            )}
+                        />
+                    </PaneSection>
+                </Pane>
+            </PaneGrid>
+        </Page>
     )
 }

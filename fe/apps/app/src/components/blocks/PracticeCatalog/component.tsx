@@ -10,10 +10,9 @@ import {
     Tabs,
     Text,
     type ListRowData,
-    type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 interface PracticePatternItemView {
     readonly id: string
@@ -245,37 +244,39 @@ const Rail = (props: PieceProps) => {
 /** Draws Practice code: header with primary command, pattern list with search/filters, and readiness rail. */
 export const PracticeCatalogBase = (props: PracticeCatalogBaseProps) => {
     const { header, labels, isFirstVisit } = props.props
-    const pageHeader: PageHeaderContent = {
-        title: header.title,
-        titleScale: "standard",
-        breadcrumbs: "root",
-        meta: header.meta,
-        ...(header.action === null ? {} : { actions: <HeaderAction action={header.action} /> }),
-    }
-    return (
-        <SlotView
-            slot={props.props.slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            errorDescription={props.props.errorDescription}
-            onRetry={props.on.retry}
-            render={(rows, isLoading) => (
-                <Grid
-                    kind="main-rail"
-                    primary={
-                        <Stack gap="region">
-                            {isFirstVisit ? <FirstVisit title={labels.firstTitle} text={labels.firstText} /> : null}
-                            <PatternList screen={props} isLoading={isLoading} rows={rows} />
-                        </Stack>
-                    }
-                    rail={<Rail screen={props} isLoading={isLoading} />}
-                />
-            )}
-            frame={({ body, isLoading }) => (
-                <Page header={pageHeader} isLoading={isLoading}>
-                    {body}
-                </Page>
-            )}
+    const { slot, placeholder, slotLabels, errorDescription } = props.props
+    const { isLoading } = slotFrameOf(slot, placeholder)
+    const renderBody = (rows: ReadonlyArray<PracticePatternItemView>, loading: boolean) => (
+        <Grid
+            kind="main-rail"
+            primary={
+                <Stack gap="region">
+                    {isFirstVisit ? <FirstVisit title={labels.firstTitle} text={labels.firstText} /> : null}
+                    <PatternList screen={props} isLoading={loading} rows={rows} />
+                </Stack>
+            }
+            rail={<Rail screen={props} isLoading={loading} />}
         />
+    )
+    return (
+        <Page
+            isLoading={isLoading}
+            header={{
+                title: header.title,
+                titleScale: "standard",
+                breadcrumbs: "root",
+                meta: header.meta,
+                ...(header.action === null ? {} : { actions: <HeaderAction action={header.action} /> }),
+            }}
+        >
+            <SlotView
+                labels={slotLabels}
+                placeholder={placeholder}
+                slot={slot}
+                errorDescription={errorDescription}
+                onRetry={props.on.retry}
+                render={renderBody}
+            />
+        </Page>
     )
 }

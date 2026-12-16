@@ -65,7 +65,7 @@ export { QUERY_PRACTICE_NEXT_SWR_KEY, useQueryPracticeNextSwr } from "./useQuery
 export { QUERY_MY_CV_LINK_SWR_KEY, useQueryMyCvLinkSwr } from "./useQueryMyCvLinkSwr"
 export type { MyCvLink } from "./useQueryMyCvLinkSwr"
 export { QUERY_PUBLIC_CV_SWR_KEY, useQueryPublicCvSwr } from "./useQueryPublicCvSwr"
-export type { PublicCv } from "./useQueryPublicCvSwr"
+export type { PublicCvRecord } from "./useQueryPublicCvSwr"
 export { QUERY_PRACTICE_SUBMISSIONS_SWR_KEY, useQueryPracticeSubmissionsSwr } from "./useQueryPracticeSubmissionsSwr"
 export type { PracticeSubmissionsPage } from "./useQueryPracticeSubmissionsSwr"
 export { QUERY_REVIEW_STATS_SWR_KEY, useQueryReviewStatsSwr } from "./useQueryReviewStatsSwr"

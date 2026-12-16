@@ -12,6 +12,7 @@ import {
 } from "@starci/grammar/common"
 import { DeviceGlyph, PathGlyph, PlanGlyph, SlotView } from "@starci-next/ui"
 import {
+    slotFrameOf,
     DEVICES_PLACEHOLDER,
     FIGURES_PLACEHOLDER,
     IDENTITY_PLACEHOLDER,
@@ -228,14 +229,18 @@ const AccountSection = (props: AccountSectionProps) => (
 export const ProfileHubBase = (props: ProfileHubBaseProps) => {
     const { labels, slotLabels, views } = props.props
     const part = { labels, slotLabels, onRetry: props.on.retry }
+    const { isLoading, header } = slotFrameOf(views.identity, IDENTITY_PLACEHOLDER, {
+        header: (identity) => headerOf(labels, props.props.metaLine, identity),
+        headerFallback: headerOf(labels, props.props.metaLine, IDENTITY_PLACEHOLDER),
+    })
     return (
-        <SlotView
-            slot={views.identity}
-            placeholder={IDENTITY_PLACEHOLDER}
-            labels={slotLabels}
-            onRetry={props.on.retry}
-            render={(identity, isLoading) => (
-                <Page header={headerOf(labels, props.props.metaLine, identity)} isLoading={isLoading}>
+        <Page header={header} isLoading={isLoading}>
+            <SlotView
+                slot={views.identity}
+                placeholder={IDENTITY_PLACEHOLDER}
+                labels={slotLabels}
+                onRetry={props.on.retry}
+                render={() => (
                     <Stack gap="region">
                         {props.props.isSaved ? (
                             <Alert tone="affirmative" title={labels.savedTitle} description={labels.savedText} />
@@ -251,8 +256,8 @@ export const ProfileHubBase = (props: ProfileHubBaseProps) => {
                         <GoalSection {...part} slot={views.identity} />
                         <AccountSection {...part} views={views} devicesCount={props.on.devicesCount} />
                     </Stack>
-                </Page>
-            )}
-        />
+                )}
+            />
+        </Page>
     )
 }

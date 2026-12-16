@@ -5,7 +5,7 @@ import { usePublicCvLabels, usePublicCvView } from "@/hooks/publicCv"
 import { useSlotLabels } from "@/hooks/slot"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { staticsBase } from "@/modules/config"
-import type { PublicCv as PublicCvRead } from "@/hooks/swr"
+import type { PublicCvRecord as PublicCvRead } from "@/hooks/swr"
 import { PUBLIC_CV_PLACEHOLDER, PublicCvBase } from "./component"
 
 /** What the route hands the block: the slug of the address, and optional initial data. */

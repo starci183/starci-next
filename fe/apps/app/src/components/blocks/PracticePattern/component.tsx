@@ -13,7 +13,7 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 interface PracticeProblemItem {
     readonly id: string
@@ -205,36 +205,35 @@ export const PracticePatternBase = (props: PracticePatternBaseProps) => {
             items: [{ id: "practice", label: header.crumb, href: labels.catalogHref }],
         },
     }
+    const { isLoading, header: resolvedHeader } = slotFrameOf(props.props.slot, props.props.placeholder, {
+        header: () => pageHeader,
+        headerFallback: fallback,
+    })
     return (
-        <SlotView<ReadonlyArray<PracticeProblemItem>, PageHeaderContent>
-            header={() => pageHeader}
-            headerFallback={fallback}
-            slot={props.props.slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            errorDescription={props.props.errorDescription}
-            onRetry={props.on.retry}
-            render={(rows, isLoading) => (
-                <Grid
-                    kind="main-rail"
-                    primary={
-                        <Stack gap="region">
-                            {intro === "" ? null : (
-                                <Section title={labels.introTitle} headingLevel={2} isLoading={isLoading}>
-                                    <Text as="p">{intro}</Text>
-                                </Section>
-                            )}
-                            <ProblemList rows={rows} labels={labels} isLoading={isLoading} />
-                        </Stack>
-                    }
-                    rail={<Rail screen={props.props} isLoading={isLoading} />}
-                />
-            )}
-            frame={({ header: resolvedHeader, body, isLoading }) => (
-                <Page header={resolvedHeader} isLoading={isLoading}>
-                    {body}
-                </Page>
-            )}
-        />
+        <Page header={resolvedHeader} isLoading={isLoading}>
+            <SlotView<ReadonlyArray<PracticeProblemItem>>
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                errorDescription={props.props.errorDescription}
+                onRetry={props.on.retry}
+                render={(rows, loading) => (
+                    <Grid
+                        kind="main-rail"
+                        primary={
+                            <Stack gap="region">
+                                {intro === "" ? null : (
+                                    <Section title={labels.introTitle} headingLevel={2} isLoading={loading}>
+                                        <Text as="p">{intro}</Text>
+                                    </Section>
+                                )}
+                                <ProblemList rows={rows} labels={labels} isLoading={loading} />
+                            </Stack>
+                        }
+                        rail={<Rail screen={props.props} isLoading={loading} />}
+                    />
+                )}
+            />
+        </Page>
     )
 }

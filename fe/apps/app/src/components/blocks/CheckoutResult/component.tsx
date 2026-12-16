@@ -11,8 +11,8 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 import { RESULT_ACTIONS_CLASS_NAME, RESULT_COLUMN_CLASS_NAME, RESULT_PENDING_CLASS_NAME } from "./classNames"
-import type { DataSlot, SlotLabels } from "@/modules/types"
 
 /** The drawings of the checkout result: what the server says about the order, that it cannot be found, or that the reader must sign in to ask. */
 export const CHECKOUT_RESULT_SHAPES = ["verifying", "active", "failed", "expired", "notFound", "signedOut"] as const
@@ -171,19 +171,20 @@ const bandOf = (view: ResultView, props: CheckoutResultBaseProps): PageHeaderCon
  * server's answer selects, the order facts and one onward destination. It never claims success on its own. The order read
  * renders through SlotView.
  */
-export const CheckoutResultBase = (props: CheckoutResultBaseProps) => (
-    <SlotView<ResultView, PageHeaderContent>
-        slot={props.props.view}
-        placeholder={RESULT_PLACEHOLDER}
-        labels={props.props.slotLabels}
-        onRetry={props.on.retry}
-        render={(view, isLoading) => <ResultBody shape={props.shape} view={view} isLoading={isLoading} />}
-        header={(view) => bandOf(view, props)}
-        headerFallback={{ title: props.props.pageTitle }}
-        frame={({ header, body, isLoading }) => (
-            <Page header={header} isLoading={isLoading}>
-                {body}
-            </Page>
-        )}
-    />
-)
+export const CheckoutResultBase = (props: CheckoutResultBaseProps) => {
+    const { isLoading, header } = slotFrameOf(props.props.view, RESULT_PLACEHOLDER, {
+        header: (view) => bandOf(view, props),
+        headerFallback: { title: props.props.pageTitle },
+    })
+    return (
+        <Page header={header} isLoading={isLoading}>
+            <SlotView<ResultView>
+                slot={props.props.view}
+                placeholder={RESULT_PLACEHOLDER}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                render={(view, loading) => <ResultBody shape={props.shape} view={view} isLoading={loading} />}
+            />
+        </Page>
+    )
+}

@@ -8,7 +8,7 @@ import {
     type OutcomePathDialogLabels,
     type OutcomePathView,
 } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 /** The goal screen as it is drawn, every word resolved. */
 export type PathsScreenView = {
@@ -116,72 +116,70 @@ const SignInAction = (props: SignInActionProps) => (
  */
 export const PathsChooseBase = (props: PathsChooseBaseProps) => {
     const { slot, placeholder, slotLabels, labels, openId, confirmId, hasActive, isPending, status } = props.props
+    const { isLoading } = slotFrameOf(slot, placeholder)
     return (
-        <SlotView
-            slot={slot}
-            placeholder={placeholder}
-            labels={{ ...slotLabels, forbidden: labels.signedOut.title }}
-            errorDescription={props.props.errorText}
-            forbiddenDescription={labels.signedOut.body}
-            forbiddenAction={<SignInAction labels={labels} signIn={props.on.signIn} />}
-            onRetry={props.on.retry}
-            render={(view, isLoading) => (
-                <Stack gap="region">
-                    <Text tone="muted" isLoading={isLoading}>
-                        {[labels.stages.join(" · "), labels.note].join(" — ")}
-                    </Text>
-                    {status === "" ? null : (
-                        <Text as="p" live="polite">
-                            {status}
+        <Page
+            header={{ title: labels.intro.title, description: labels.intro.description, breadcrumbs: "root" }}
+            isLoading={isLoading}
+        >
+            <SlotView
+                slot={slot}
+                placeholder={placeholder}
+                labels={{ ...slotLabels, forbidden: labels.signedOut.title }}
+                errorDescription={props.props.errorText}
+                forbiddenDescription={labels.signedOut.body}
+                forbiddenAction={<SignInAction labels={labels} signIn={props.on.signIn} />}
+                onRetry={props.on.retry}
+                render={(view, loading) => (
+                    <Stack gap="region">
+                        <Text tone="muted" isLoading={loading}>
+                            {[labels.stages.join(" · "), labels.note].join(" — ")}
                         </Text>
-                    )}
-                    <Grid kind="cards">
-                        {view.cards.map((path) => (
-                            <OutcomePathCard
-                                key={path.id}
-                                path={path}
-                                hasActive={hasActive}
-                                labels={labels.card}
-                                isPending={isPending}
-                                isLoading={isLoading}
-                                onView={props.on.view}
-                                onChoose={props.on.choose}
-                            />
-                        ))}
-                    </Grid>
-                    <OutcomePathDialog
-                        path={view.details.find((detail) => detail.id === openId)}
-                        hasActive={hasActive}
-                        labels={labels.dialog}
-                        isPending={isPending}
-                        onOpenChange={(isOpen) => {
-                            if (!isOpen) props.on.viewClose()
-                        }}
-                        onChoose={props.on.choose}
-                    />
-                    <AlertDialog
-                        isOpen={confirmId !== undefined}
-                        onOpenChange={(isOpen) => {
-                            if (!isOpen) props.on.cancel()
-                        }}
-                        title={labels.switchConfirm.title}
-                        description={labels.switchConfirm.body}
-                        tone="informative"
-                        confirmLabel={labels.switchConfirm.confirm}
-                        cancelLabel={labels.switchConfirm.cancel}
-                        isConfirmPending={isPending}
-                        onConfirm={props.on.confirm}
-                    />
-                </Stack>
-            )}
-            frame={({ body, isLoading }) => (
-                <Page
-                    header={{ title: labels.intro.title, description: labels.intro.description, breadcrumbs: "root" }}
-                    isLoading={isLoading}
-                >
-                    {body}
-                </Page>
-            )}
-        />
+                        {status === "" ? null : (
+                            <Text as="p" live="polite">
+                                {status}
+                            </Text>
+                        )}
+                        <Grid kind="cards">
+                            {view.cards.map((path) => (
+                                <OutcomePathCard
+                                    key={path.id}
+                                    path={path}
+                                    hasActive={hasActive}
+                                    labels={labels.card}
+                                    isPending={isPending}
+                                    isLoading={loading}
+                                    onView={props.on.view}
+                                    onChoose={props.on.choose}
+                                />
+                            ))}
+                        </Grid>
+                        <OutcomePathDialog
+                            path={view.details.find((detail) => detail.id === openId)}
+                            hasActive={hasActive}
+                            labels={labels.dialog}
+                            isPending={isPending}
+                            onOpenChange={(isOpen) => {
+                                if (!isOpen) props.on.viewClose()
+                            }}
+                            onChoose={props.on.choose}
+                        />
+                        <AlertDialog
+                            isOpen={confirmId !== undefined}
+                            onOpenChange={(isOpen) => {
+                                if (!isOpen) props.on.cancel()
+                            }}
+                            title={labels.switchConfirm.title}
+                            description={labels.switchConfirm.body}
+                            tone="informative"
+                            confirmLabel={labels.switchConfirm.confirm}
+                            cancelLabel={labels.switchConfirm.cancel}
+                            isConfirmPending={isPending}
+                            onConfirm={props.on.confirm}
+                        />
+                    </Stack>
+                )}
+            />
+        </Page>
     )
 }

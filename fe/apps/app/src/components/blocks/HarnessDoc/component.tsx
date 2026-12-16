@@ -9,7 +9,7 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { RichMarkdown, SlotView } from "@starci-next/ui"
-import type { DataSlot, HarnessSectionView, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type HarnessSectionView, type SlotLabels } from "@/modules/types"
 
 interface HarnessDocOutlineEntry {
     readonly id: string
@@ -103,55 +103,56 @@ const outlineItemsOf = (outline: ReadonlyArray<HarnessDocOutlineEntry>): Readonl
 /** Draws one article of part 3 as three panes: articles list, anchored markdown sections, and outline. */
 export const HarnessDocBase = (props: HarnessDocBaseProps) => {
     const { labels, common, docs, header, slot, placeholder, slotLabels } = props.props
+    const { isLoading, aside } = slotFrameOf(slot, placeholder, {
+        aside: (view, loading) => (
+            <Section
+                kind="list"
+                title={labels.outlineTitle}
+                headingLevel={2}
+                isLoading={loading}
+                items={outlineItemsOf(view.outline)}
+                empty={labels.outlineEmpty}
+            />
+        ),
+        asideFallback: null,
+    })
     return (
-        <SlotView
-            asideFallback={null}
-            onRetry={props.on.retry}
-            labels={slotLabels}
-            placeholder={placeholder}
-            slot={slot}
-            render={(view, isLoading) => (
-                <DocBody sections={view.sections} labels={common.markdown} isLoading={isLoading} />
-            )}
-            aside={(view, isLoading) => (
-                <Section
-                    kind="list"
-                    title={labels.outlineTitle}
-                    headingLevel={2}
-                    isLoading={isLoading}
-                    items={outlineItemsOf(view.outline)}
-                    empty={labels.outlineEmpty}
-                />
-            )}
-            frame={(parts) => (
-                <Page chrome="panes" layout="workspace" header={header} isLoading={parts.isLoading}>
-                    <PaneGrid
-                        label={labels.outlineTitle}
-                        areas={{ base: ["main", "aside", "nav"], wide: ["nav main aside"] }}
-                        columns={{ base: ["fill"], wide: ["standard", "fill", "standard"] }}
-                        rows={{ base: ["auto", "fill", "auto"], wide: ["fill"] }}
-                    >
-                        <Pane area="nav" scroll label={labels.navTitle}>
-                            <PaneSection gap="section">
-                                <Section
-                                    kind="list"
-                                    title={labels.navTitle}
-                                    headingLevel={2}
-                                    isLoading={parts.isLoading}
-                                    items={docs.map((doc) => docNavItemOf(doc))}
-                                    empty={labels.navEmpty}
-                                />
-                            </PaneSection>
-                        </Pane>
-                        <Pane area="main" scroll label={labels.outlineTitle}>
-                            <PaneSection gap="section">{parts.body}</PaneSection>
-                        </Pane>
-                        <Pane area="aside" scroll label={labels.outlineTitle}>
-                            <PaneSection gap="section">{parts.aside}</PaneSection>
-                        </Pane>
-                    </PaneGrid>
-                </Page>
-            )}
-        />
+        <Page chrome="panes" layout="workspace" header={header} isLoading={isLoading}>
+            <PaneGrid
+                label={labels.outlineTitle}
+                areas={{ base: ["main", "aside", "nav"], wide: ["nav main aside"] }}
+                columns={{ base: ["fill"], wide: ["standard", "fill", "standard"] }}
+                rows={{ base: ["auto", "fill", "auto"], wide: ["fill"] }}
+            >
+                <Pane area="nav" scroll label={labels.navTitle}>
+                    <PaneSection gap="section">
+                        <Section
+                            kind="list"
+                            title={labels.navTitle}
+                            headingLevel={2}
+                            isLoading={isLoading}
+                            items={docs.map((doc) => docNavItemOf(doc))}
+                            empty={labels.navEmpty}
+                        />
+                    </PaneSection>
+                </Pane>
+                <Pane area="main" scroll label={labels.outlineTitle}>
+                    <PaneSection gap="section">
+                        <SlotView
+                            onRetry={props.on.retry}
+                            labels={slotLabels}
+                            placeholder={placeholder}
+                            slot={slot}
+                            render={(view, loading) => (
+                                <DocBody sections={view.sections} labels={common.markdown} isLoading={loading} />
+                            )}
+                        />
+                    </PaneSection>
+                </Pane>
+                <Pane area="aside" scroll label={labels.outlineTitle}>
+                    <PaneSection gap="section">{aside}</PaneSection>
+                </Pane>
+            </PaneGrid>
+        </Page>
     )
 }

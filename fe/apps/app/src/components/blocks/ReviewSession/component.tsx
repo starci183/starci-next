@@ -1,11 +1,12 @@
 import { Button, Page, Progress, Stack, type PageHeaderContent } from "@starci/grammar/common"
 import { ReviewItemCard, ReviewSummaryCard, SlotView } from "@starci-next/ui"
-import type {
-    DataSlot,
-    ReviewItemCommands,
-    ReviewSessionLabels,
-    ReviewSessionScreen,
-    SlotLabels,
+import {
+    slotFrameOf,
+    type DataSlot,
+    type ReviewItemCommands,
+    type ReviewSessionLabels,
+    type ReviewSessionScreen,
+    type SlotLabels,
 } from "@/modules/types"
 
 /** The fake item with the geometry of a settled one, drawn as a skeleton while the first read runs. */
@@ -86,34 +87,39 @@ const Exit = (props: ExitProps) =>
     )
 
 /** The review session: progress, then one item at a time, or the summary. */
-export const ReviewSessionBase = (props: ReviewSessionBaseProps) => (
-    <SlotView<ReviewSessionScreen, PageHeaderContent>
-        slot={props.props.slot}
-        placeholder={props.props.placeholder}
-        labels={props.props.slotLabels}
-        errorDescription={props.props.labels.saveFailedBody}
-        emptyDescription={props.props.labels.emptyText}
-        onRetry={props.on.retry}
-        header={() => headerOf(props)}
-        headerFallback={{
+export const ReviewSessionBase = (props: ReviewSessionBaseProps) => {
+    const { isLoading, header } = slotFrameOf(props.props.slot, props.props.placeholder, {
+        header: () => headerOf(props),
+        headerFallback: {
             ...headerOf(props),
             actions: (
                 <Button variant="primary" href={props.props.labels.decksHref}>
                     {props.props.labels.emptyDecks}
                 </Button>
             ),
-        }}
-        render={(screen, isLoading) => (
-            <Stack gap="region">
-                <Progress label={props.props.labels.progressLabel} value={props.props.percent} isLoading={isLoading} />
-                <Body {...props} screen={screen} isLoading={isLoading} />
-                <Exit screen={screen} todayHref={props.props.todayHref} label={props.props.labels.emptyBack} />
-            </Stack>
-        )}
-        frame={(parts) => (
-            <Page header={parts.header} measure="reading" isLoading={parts.isLoading}>
-                {parts.body}
-            </Page>
-        )}
-    />
-)
+        },
+    })
+    return (
+        <Page header={header} measure="reading" isLoading={isLoading}>
+            <SlotView<ReviewSessionScreen>
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                errorDescription={props.props.labels.saveFailedBody}
+                emptyDescription={props.props.labels.emptyText}
+                onRetry={props.on.retry}
+                render={(screen, loading) => (
+                    <Stack gap="region">
+                        <Progress
+                            label={props.props.labels.progressLabel}
+                            value={props.props.percent}
+                            isLoading={loading}
+                        />
+                        <Body {...props} screen={screen} isLoading={loading} />
+                        <Exit screen={screen} todayHref={props.props.todayHref} label={props.props.labels.emptyBack} />
+                    </Stack>
+                )}
+            />
+        </Page>
+    )
+}

@@ -1,6 +1,6 @@
 import { Page, Section, Tabs, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 /** Filter tab item for the builds list. */
 export interface HarnessBuildFilterTab {
@@ -66,40 +66,40 @@ const rowOf = (build: HarnessBuildItemView): ListRowData => ({
 })
 
 /** Draws the builds of part 1 as one flat list, each with its e2e and stage counts. */
-export const HarnessBuildsBase = (props: HarnessBuildsBaseProps) => (
-    <SlotView
-        slot={props.props.slot}
-        placeholder={props.props.placeholder}
-        labels={props.props.slotLabels}
-        onRetry={props.on.retry}
-        render={(builds, isLoading) => (
-            <Section
-                kind="list"
-                title={props.props.labels.listTitle}
-                headingLevel={2}
-                count={builds.length}
-                isLoading={isLoading}
-                filter={
-                    <Tabs
-                        kind="filter"
-                        label={props.props.labels.filterLabel}
-                        items={props.props.tabs.map((tab) => ({
-                            id: tab.id,
-                            label: tab.label,
-                            count: tab.count,
-                        }))}
-                        selectedKey={props.props.filter}
-                        onSelect={props.on.filter}
+export const HarnessBuildsBase = (props: HarnessBuildsBaseProps) => {
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+    return (
+        <Page header={props.props.header} isLoading={isLoading}>
+            <SlotView
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                render={(builds, loading) => (
+                    <Section
+                        kind="list"
+                        title={props.props.labels.listTitle}
+                        headingLevel={2}
+                        count={builds.length}
+                        isLoading={loading}
+                        filter={
+                            <Tabs
+                                kind="filter"
+                                label={props.props.labels.filterLabel}
+                                items={props.props.tabs.map((tab) => ({
+                                    id: tab.id,
+                                    label: tab.label,
+                                    count: tab.count,
+                                }))}
+                                selectedKey={props.props.filter}
+                                onSelect={props.on.filter}
+                            />
+                        }
+                        items={builds.map((build) => rowOf(build))}
+                        empty={props.props.labels.empty}
                     />
-                }
-                items={builds.map((build) => rowOf(build))}
-                empty={props.props.labels.empty}
+                )}
             />
-        )}
-        frame={({ body, isLoading }) => (
-            <Page header={props.props.header} isLoading={isLoading}>
-                {body}
-            </Page>
-        )}
-    />
-)
+        </Page>
+    )
+}

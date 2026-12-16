@@ -32,7 +32,7 @@ interface ReviewTodayBar {
 }
 
 /** Resolved view data inside the daily review slot. */
-export interface ReviewTodayView {
+export interface ReviewTodayScreenView {
     readonly state: ReviewTodayState
     readonly figures: ReadonlyArray<ReviewTodayFigure>
     readonly rows: ReadonlyArray<ReviewTodayRow>
@@ -104,8 +104,8 @@ interface ReviewTodayGoalOption {
 
 interface ReviewTodayData {
     readonly header: ReviewTodayHeader
-    readonly slot: DataSlot<ReviewTodayView>
-    readonly placeholder: ReviewTodayView
+    readonly slot: DataSlot<ReviewTodayScreenView>
+    readonly placeholder: ReviewTodayScreenView
     readonly slotLabels: SlotLabels
     readonly labels: ReviewTodayLabels
     readonly goalOptions: ReadonlyArray<ReviewTodayGoalOption>

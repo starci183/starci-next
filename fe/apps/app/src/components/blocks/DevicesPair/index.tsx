@@ -11,17 +11,17 @@ import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DevicesTab } from "@/modules/types"
 import {
-    devicesOf,
+    devicesLabelsOf,
+    devicesNoticeOf,
     installOf,
-    labelsOf,
     metaOf,
-    noticeOf,
+    pairedDevicesOf,
     platformWords,
     rulesOf,
     tokenNoticeOf,
     tokenRowsOf,
 } from "./builders"
-import { DEVICES_PLACEHOLDER, DevicesPairBase, TOKENS_PLACEHOLDER } from "./component"
+import { DevicesPairBase, PAIRED_DEVICES_PLACEHOLDER, TOKENS_PLACEHOLDER } from "./component"
 
 const FREE_LIMIT = 1
 const PREMIUM_LIMIT = 2
@@ -45,7 +45,7 @@ const dialogOf = (
     isCodeUnknown: pairing.isCodeUnknown,
     canConfirm: pairing.preview !== undefined && !pairing.isConfirming,
     isConfirming: pairing.isConfirming,
-    notice: pairing.isCodeUnknown ? "" : noticeOf(t, pairing),
+    notice: pairing.isCodeUnknown ? "" : devicesNoticeOf(t, pairing),
     isLimit: pairing.issue === "deviceLimit",
 })
 
@@ -89,7 +89,7 @@ export const DevicesPair = () => {
     const tokens = connect.connection?.mcpTokens
     const devicesSlot = settledListSlot(
         mapSlot(slotOfSwr({ data: pairing.devices, error: pairing.devicesError, isLoading: pairing.isDevicesLoading }), () =>
-            devicesOf(t, format, pairing),
+            pairedDevicesOf(t, format, pairing),
         ),
     )
     const tokensSlot = settledListSlot(
@@ -101,7 +101,7 @@ export const DevicesPair = () => {
     return (
         <DevicesPairBase
             props={{
-                labels: labelsOf(t),
+                labels: devicesLabelsOf(t),
                 slotLabels: { ...useSlotLabels()(t("devicesEmpty")), error: t("devicesError") },
                 errorText: t("devicesErrorHint"),
                 tab,
@@ -119,7 +119,7 @@ export const DevicesPair = () => {
                 install: installOf(t),
                 rules: rulesOf(t),
                 devices: devicesSlot,
-                placeholder: DEVICES_PLACEHOLDER,
+                placeholder: PAIRED_DEVICES_PLACEHOLDER,
                 dialog: dialogOf(t, format, pairing, isConnectOpen),
                 plansHref: APP_ROUTES.premium,
                 mcp: mcpOf(t, connect, tokensSlot, tokens?.length ?? 0, tokenLimit, isCreateOpen),

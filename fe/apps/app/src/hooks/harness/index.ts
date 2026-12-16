@@ -2,5 +2,4 @@ export { harnessHeaderOf, outlineOf, OUTCOME_TONES, PROBE_TONES, VERDICT_TONES }
 export type { HarnessCommonLabels } from "./harness.shared"
 export { useHarnessCommonLabels } from "./useHarnessCommonLabels"
 export { useHarnessHubScreen } from "./useHarnessHubScreen"
-export type { HarnessHubScreen, HarnessHubView, HarnessPartRowView } from "./useHarnessHubScreen"
 export { useHarnessTool } from "./useHarnessTool"

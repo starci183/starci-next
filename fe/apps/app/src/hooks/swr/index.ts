@@ -118,7 +118,7 @@ export type {
     LearnerProgress,
     MyProfile,
     MyCvLink,
-    PublicCv,
+    PublicCvRecord,
     MyPremium,
     OutcomePaths,
     ProjectMilestoneRead,

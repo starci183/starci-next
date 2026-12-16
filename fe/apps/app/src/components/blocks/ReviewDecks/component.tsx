@@ -10,7 +10,7 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 interface ReviewDeckRow {
     readonly id: string
@@ -204,24 +204,22 @@ export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
             ],
         },
     }
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
     return (
-        <SlotView
-            slot={props.props.slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            errorDescription={labels.errorText}
-            onRetry={props.on.retry}
-            render={(rows, isLoading) => (
-                <Stack gap="section">
-                    <Note {...props} />
-                    <DeckList {...props} rows={rows} isLoading={isLoading} />
-                </Stack>
-            )}
-            frame={(parts) => (
-                <Page header={pageHeader} isLoading={parts.isLoading}>
-                    {parts.body}
-                </Page>
-            )}
-        />
+        <Page header={pageHeader} isLoading={isLoading}>
+            <SlotView
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                errorDescription={labels.errorText}
+                onRetry={props.on.retry}
+                render={(rows, loading) => (
+                    <Stack gap="section">
+                        <Note {...props} />
+                        <DeckList {...props} rows={rows} isLoading={loading} />
+                    </Stack>
+                )}
+            />
+        </Page>
     )
 }

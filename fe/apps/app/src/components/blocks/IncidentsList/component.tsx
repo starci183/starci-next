@@ -10,8 +10,8 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { IncidentGroups, SlotView, type IncidentGroupView } from "@starci-next/ui"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 import { APP_ROUTES } from "@/modules/routes"
-import type { DataSlot, SlotLabels } from "@/modules/types"
 
 /** The incident list as it is drawn: the facts under the title and the topics with their lessons, every word resolved. */
 export type IncidentsScreenView = {
@@ -130,28 +130,27 @@ const headerOf = (labels: IncidentsLabels, meta: string | undefined): PageHeader
  */
 export const IncidentsListBase = (props: IncidentsListBaseProps) => {
     const { slot, placeholder, slotLabels, labels } = props.props
+    const { isLoading, header } = slotFrameOf(slot, placeholder, {
+        header: (view) => headerOf(labels, view.facts.join(" · ")),
+        headerFallback: headerOf(labels, undefined),
+    })
     return (
-        <SlotView<IncidentsScreenView, PageHeaderContent>
-            slot={slot}
-            placeholder={placeholder}
-            labels={slotLabels}
-            onRetry={props.on.retry}
-            header={(view) => headerOf(labels, view.facts.join(" · "))}
-            headerFallback={headerOf(labels, undefined)}
-            render={(view, isLoading) =>
-                view.groups.length === 0 ? (
-                    <StaticsProvider baseUrl={props.props.staticsBaseUrl}>
-                        <NoneYet labels={labels} isLoading={isLoading} />
-                    </StaticsProvider>
-                ) : (
-                    <IncidentGroups groups={view.groups} emptyLabel={labels.empty} isLoading={isLoading} />
-                )
-            }
-            frame={(parts) => (
-                <Page header={parts.header} isLoading={parts.isLoading}>
-                    {parts.body}
-                </Page>
-            )}
-        />
+        <Page header={header} isLoading={isLoading}>
+            <SlotView<IncidentsScreenView>
+                slot={slot}
+                placeholder={placeholder}
+                labels={slotLabels}
+                onRetry={props.on.retry}
+                render={(view, loading) =>
+                    view.groups.length === 0 ? (
+                        <StaticsProvider baseUrl={props.props.staticsBaseUrl}>
+                            <NoneYet labels={labels} isLoading={loading} />
+                        </StaticsProvider>
+                    ) : (
+                        <IncidentGroups groups={view.groups} emptyLabel={labels.empty} isLoading={loading} />
+                    )
+                }
+            />
+        </Page>
     )
 }

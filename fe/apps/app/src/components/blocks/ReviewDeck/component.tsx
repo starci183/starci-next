@@ -1,6 +1,6 @@
 import { Alert, Button, Page, Section, Stack, Text, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 interface ReviewDeckSample {
     readonly id: string
@@ -152,44 +152,43 @@ const trailOf = (
 /** Draws one deck: header with trail and primary action, description, figures, sample questions, and removal zone. */
 export const ReviewDeckBase = (props: ReviewDeckBaseProps) => {
     const { slot, placeholder, labels } = props.props
+    const { isLoading, header } = slotFrameOf<ReviewDeckView, PageHeaderContent>(slot, placeholder, {
+        header: (view) => ({
+            title: view.title,
+            titleScale: "standard",
+            meta: view.meta,
+            actions: <Primary {...props} />,
+            breadcrumbs: trailOf(props, view.title),
+        }),
+        headerFallback: { title: labels.decks, titleScale: "standard", breadcrumbs: trailOf(props, undefined) },
+    })
     return (
-        <SlotView<ReviewDeckView, PageHeaderContent>
-            slot={slot}
-            placeholder={placeholder}
-            labels={props.props.slotLabels}
-            errorDescription={labels.errorText}
-            onRetry={props.on.retry}
-            header={(view) => ({
-                title: view.title,
-                titleScale: "standard",
-                meta: view.meta,
-                actions: <Primary {...props} />,
-                breadcrumbs: trailOf(props, view.title),
-            })}
-            headerFallback={{ title: labels.decks, titleScale: "standard", breadcrumbs: trailOf(props, undefined) }}
-            render={(each, isLoading) => (
-                <Stack gap="region">
-                    <Text as="p">{each.description}</Text>
-                    <Section
-                        kind="figures"
-                        ariaLabel={each.title}
-                        isLoading={isLoading}
-                        items={each.figures.map((figure) => ({
-                            id: figure.id,
-                            term: figure.term,
-                            value: figure.value,
-                        }))}
-                    />
-                    <Preview labels={labels} view={each} isLoading={isLoading} />
-                    {each.isAdded ? <Removal {...props} /> : null}
-                    {props.props.hasWriteError ? <Alert tone="negative" title={labels.failed} /> : null}
-                </Stack>
-            )}
-            frame={(parts) => (
-                <Page header={parts.header} isLoading={parts.isLoading}>
-                    {parts.body}
-                </Page>
-            )}
-        />
+        <Page header={header} isLoading={isLoading}>
+            <SlotView<ReviewDeckView>
+                slot={slot}
+                placeholder={placeholder}
+                labels={props.props.slotLabels}
+                errorDescription={labels.errorText}
+                onRetry={props.on.retry}
+                render={(each, loading) => (
+                    <Stack gap="region">
+                        <Text as="p">{each.description}</Text>
+                        <Section
+                            kind="figures"
+                            ariaLabel={each.title}
+                            isLoading={loading}
+                            items={each.figures.map((figure) => ({
+                                id: figure.id,
+                                term: figure.term,
+                                value: figure.value,
+                            }))}
+                        />
+                        <Preview labels={labels} view={each} isLoading={loading} />
+                        {each.isAdded ? <Removal {...props} /> : null}
+                        {props.props.hasWriteError ? <Alert tone="negative" title={labels.failed} /> : null}
+                    </Stack>
+                )}
+            />
+        </Page>
     )
 }

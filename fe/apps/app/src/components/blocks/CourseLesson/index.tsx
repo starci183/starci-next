@@ -3,7 +3,7 @@
 import { useCourseLab } from "@/hooks/courseLab"
 import { useCourseLessonScreen } from "@/hooks/courseLesson"
 import { CourseLessonBase } from "./component"
-import type { CourseLessonPage } from "./types"
+import type { CourseLessonTab } from "./types"
 
 /** What the route hands the lesson block: the lesson and the `page` and `case` queries, all atoms. */
 type CourseLessonProps = {
@@ -15,7 +15,7 @@ type CourseLessonProps = {
 
 type LabStage = "setup" | "work" | "submit"
 
-const labStageOf = (page: CourseLessonPage): LabStage => {
+const labStageOf = (page: CourseLessonTab): LabStage => {
     if (page === "happy" || page === "unhappy") return "work"
     if (page === "submit") return "submit"
     return "setup"

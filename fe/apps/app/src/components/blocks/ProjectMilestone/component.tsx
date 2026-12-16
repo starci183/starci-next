@@ -17,11 +17,12 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { ArtImage, areaArt, MissingNotice, SlotView } from "@starci-next/ui"
-import type {
-    ConceptCardView,
-    EvidenceRunView,
-    ProjectMilestoneLabels,
-    ProjectMilestoneView,
+import {
+    slotFrameOf,
+    type ConceptCardView,
+    type EvidenceRunView,
+    type ProjectMilestoneLabels,
+    type ProjectMilestoneView,
 } from "@/modules/types"
 import type {
     ProjectMilestoneBaseProps,
@@ -244,47 +245,46 @@ export const ProjectMilestoneBase = (props: ProjectMilestoneBaseProps) => {
             </Page>
         )
     }
+    const { isLoading, header } = slotFrameOf<ProjectMilestoneView, PageHeaderContent>(slot, props.props.placeholder, {
+        header: (view) => ({
+            breadcrumbs: {
+                label: labels.crumbTrail,
+                items: [
+                    { id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref },
+                    { id: "project", label: view.projectName, href: labels.backHref },
+                    { id: "milestone", label: view.title },
+                ],
+            },
+            title: view.title,
+            meta: view.intro,
+            status: (
+                <Badge isDot tone={view.stateTone}>
+                    {view.stateLabel}
+                </Badge>
+            ),
+        }),
+        headerFallback: {
+            breadcrumbs: { label: labels.crumbTrail, items: [{ id: "projects", label: labels.crumbRoot }] },
+            title: labels.crumbRoot,
+        },
+    })
     return (
-        <SlotView<ProjectMilestoneView, PageHeaderContent>
-            slot={slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            onRetry={props.on.retry}
-            header={(view) => ({
-                breadcrumbs: {
-                    label: labels.crumbTrail,
-                    items: [
-                        { id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref },
-                        { id: "project", label: view.projectName, href: labels.backHref },
-                        { id: "milestone", label: view.title },
-                    ],
-                },
-                title: view.title,
-                meta: view.intro,
-                status: (
-                    <Badge isDot tone={view.stateTone}>
-                        {view.stateLabel}
-                    </Badge>
-                ),
-            })}
-            headerFallback={{
-                breadcrumbs: { label: labels.crumbTrail, items: [{ id: "projects", label: labels.crumbRoot }] },
-                title: labels.crumbRoot,
-            }}
-            frame={({ header, isLoading, body }) => (
-                <Page isLoading={isLoading} header={header}>
-                    {body}
-                </Page>
-            )}
-            render={(data, loading) => (
-                <Stack gap="region">
-                    <Hero tally={props.props.tally} staticsBaseUrl={props.props.staticsBaseUrl} view={data} />
-                    <ProofFlow props={props.props} view={data} isLoading={loading} />
-                    <ConceptsTable props={props.props} view={data} isLoading={loading} />
-                    <RunsTable props={props.props} view={data} isLoading={loading} />
-                    <CiNote labels={labels} />
-                </Stack>
-            )}
-        />
+        <Page isLoading={isLoading} header={header}>
+            <SlotView<ProjectMilestoneView>
+                slot={slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                render={(data, loading) => (
+                    <Stack gap="region">
+                        <Hero tally={props.props.tally} staticsBaseUrl={props.props.staticsBaseUrl} view={data} />
+                        <ProofFlow props={props.props} view={data} isLoading={loading} />
+                        <ConceptsTable props={props.props} view={data} isLoading={loading} />
+                        <RunsTable props={props.props} view={data} isLoading={loading} />
+                        <CiNote labels={labels} />
+                    </Stack>
+                )}
+            />
+        </Page>
     )
 }

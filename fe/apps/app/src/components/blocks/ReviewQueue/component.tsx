@@ -9,7 +9,14 @@ import {
     type ReviewPanelActions,
     type ReviewPanelDecision,
 } from "@starci-next/ui"
-import type { DataSlot, ReviewerRowView, ReviewPanelLabels, ReviewQueueScreenView, SlotLabels } from "@/modules/types"
+import {
+    slotFrameOf,
+    type DataSlot,
+    type ReviewerRowView,
+    type ReviewPanelLabels,
+    type ReviewQueueScreenView,
+    type SlotLabels,
+} from "@/modules/types"
 
 /** The queue SlotView hands the render while the first read loads. */
 export const REVIEW_QUEUE_PLACEHOLDER: ReviewQueueScreenView = {
@@ -246,24 +253,24 @@ const headerOf = (props: ReviewQueueBaseProps): PageHeaderContent => ({
 })
 
 /** Draws Experience review: teacher view tabs, queue list with SLA badges, and review panel. */
-export const ReviewQueueBase = (props: ReviewQueueBaseProps) => (
-    <SlotView
-        slot={props.props.slot}
-        forbiddenAction={
-            <Stack gap="row" align="center">
-                <Button variant="border" href={props.props.exitHref}>
-                    {props.props.exitLabel}
-                </Button>
-            </Stack>
-        }
-        placeholder={props.props.placeholder}
-        labels={props.props.slotLabels}
-        onRetry={props.on.retry}
-        render={(view, isLoading) => <QueueBody view={view} base={props} isLoading={isLoading} />}
-        frame={({ body, isLoading }) => (
-            <Page header={headerOf(props)} isLoading={isLoading}>
-                {body}
-            </Page>
-        )}
-    />
-)
+export const ReviewQueueBase = (props: ReviewQueueBaseProps) => {
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+    return (
+        <Page header={headerOf(props)} isLoading={isLoading}>
+            <SlotView
+                slot={props.props.slot}
+                forbiddenAction={
+                    <Stack gap="row" align="center">
+                        <Button variant="border" href={props.props.exitHref}>
+                            {props.props.exitLabel}
+                        </Button>
+                    </Stack>
+                }
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                render={(view, loading) => <QueueBody view={view} base={props} isLoading={loading} />}
+            />
+        </Page>
+    )
+}

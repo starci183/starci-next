@@ -18,12 +18,13 @@ import {
 } from "@starci/grammar/common"
 import { BarChart } from "@starci/grammar/core/ext/recharts"
 import { SlotView } from "@starci-next/ui"
+import { slotFrameOf } from "@/modules/types"
 import { APP_ROUTES } from "@/modules/routes"
-import type { ReviewTodayBaseProps, ReviewTodayPrimaryAction, ReviewTodayView } from "./types"
+import type { ReviewTodayBaseProps, ReviewTodayPrimaryAction, ReviewTodayScreenView } from "./types"
 
 interface PieceProps {
     readonly screen: ReviewTodayBaseProps
-    readonly view: ReviewTodayView
+    readonly view: ReviewTodayScreenView
     readonly isLoading: boolean
 }
 
@@ -233,52 +234,50 @@ export const ReviewTodayBase = (props: ReviewTodayBaseProps) => {
         meta: header.meta,
         ...(header.primary === null ? {} : { actions: <HeaderAction primary={header.primary} /> }),
     }
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
     return (
-        <SlotView
-            slot={props.props.slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            errorDescription={props.props.labels.errorText}
-            onRetry={props.on.retry}
-            render={(view, isLoading) => {
-                const piece: PieceProps = { screen: props, view, isLoading }
-                return (
-                    <Stack gap="region">
-                        {view.state === "first" ? null : (
-                            <Section
-                                kind="figures"
-                                ariaLabel={props.props.labels.figuresLabel}
-                                isLoading={isLoading}
-                                items={view.figures.map((figure) => ({
-                                    id: figure.id,
-                                    term: figure.term,
-                                    value: figure.value,
-                                }))}
+        <Page header={pageHeader} isLoading={isLoading}>
+            <SlotView
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                errorDescription={props.props.labels.errorText}
+                onRetry={props.on.retry}
+                render={(view, loading) => {
+                    const piece: PieceProps = { screen: props, view, isLoading: loading }
+                    return (
+                        <Stack gap="region">
+                            {view.state === "first" ? null : (
+                                <Section
+                                    kind="figures"
+                                    ariaLabel={props.props.labels.figuresLabel}
+                                    isLoading={loading}
+                                    items={view.figures.map((figure) => ({
+                                        id: figure.id,
+                                        term: figure.term,
+                                        value: figure.value,
+                                    }))}
+                                />
+                            )}
+                            <Grid
+                                kind="main-rail"
+                                primary={
+                                    view.state === "first" ? (
+                                        <First screen={props} isLoading={loading} />
+                                    ) : (
+                                        <Stack gap="region">
+                                            <Queue {...piece} />
+                                            <Recall {...piece} />
+                                        </Stack>
+                                    )
+                                }
+                                rail={<Rail {...piece} />}
                             />
-                        )}
-                        <Grid
-                            kind="main-rail"
-                            primary={
-                                view.state === "first" ? (
-                                    <First screen={props} isLoading={isLoading} />
-                                ) : (
-                                    <Stack gap="region">
-                                        <Queue {...piece} />
-                                        <Recall {...piece} />
-                                    </Stack>
-                                )
-                            }
-                            rail={<Rail {...piece} />}
-                        />
-                        <GoalDialog {...props} />
-                    </Stack>
-                )
-            }}
-            frame={(parts) => (
-                <Page header={pageHeader} isLoading={parts.isLoading}>
-                    {parts.body}
-                </Page>
-            )}
-        />
+                            <GoalDialog {...props} />
+                        </Stack>
+                    )
+                }}
+            />
+        </Page>
     )
 }

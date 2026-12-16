@@ -18,7 +18,7 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { ExperienceListView } from "@/modules/types"
+import { slotFrameOf, type ExperienceListView } from "@/modules/types"
 import type {
     ExperienceCardPartProps,
     ExperienceListActions,
@@ -239,37 +239,35 @@ const pageHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent => {
 export const ExperienceListBase = (props: ExperienceListBaseProps) => {
     const { labels, confirmLine, source } = props.props
     const header = pageHeaderOf(props)
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
     return (
-        <SlotView
-            onRetry={props.on.retry}
-            labels={props.props.slotLabels}
-            placeholder={props.props.placeholder}
-            slot={props.props.slot}
-            render={(view, isLoading) =>
-                view.ways === undefined ? (
-                    <Items view={view} labels={labels} on={props.on} source={source} isLoading={isLoading} />
-                ) : (
-                    <FirstVisit view={view} labels={labels} isLoading={isLoading} />
-                )
-            }
-            frame={({ body, isLoading }) => (
-                <Page isLoading={isLoading} header={header}>
-                    {body}
-                    <AlertDialog
-                        title={labels.confirmTitle}
-                        description={`${labels.confirmText} "${confirmLine ?? ""}"`}
-                        tone="cautionary"
-                        confirmLabel={labels.confirmAction}
-                        cancelLabel={labels.confirmCancel}
-                        isOpen={props.props.isConfirmOpen}
-                        onOpenChange={(isOpen) => {
-                            if (!isOpen) props.on.cancelSend()
-                        }}
-                        onConfirm={props.on.confirmSend}
-                        onCancel={props.on.cancelSend}
-                    />
-                </Page>
-            )}
-        />
+        <Page isLoading={isLoading} header={header}>
+            <SlotView
+                onRetry={props.on.retry}
+                labels={props.props.slotLabels}
+                placeholder={props.props.placeholder}
+                slot={props.props.slot}
+                render={(view, loading) =>
+                    view.ways === undefined ? (
+                        <Items view={view} labels={labels} on={props.on} source={source} isLoading={loading} />
+                    ) : (
+                        <FirstVisit view={view} labels={labels} isLoading={loading} />
+                    )
+                }
+            />
+            <AlertDialog
+                title={labels.confirmTitle}
+                description={`${labels.confirmText} "${confirmLine ?? ""}"`}
+                tone="cautionary"
+                confirmLabel={labels.confirmAction}
+                cancelLabel={labels.confirmCancel}
+                isOpen={props.props.isConfirmOpen}
+                onOpenChange={(isOpen) => {
+                    if (!isOpen) props.on.cancelSend()
+                }}
+                onConfirm={props.on.confirmSend}
+                onCancel={props.on.cancelSend}
+            />
+        </Page>
     )
 }

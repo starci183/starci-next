@@ -1,6 +1,6 @@
 import { Page, Section, Select, Stack, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { DataSlot, HarnessPart, HarnessTool, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type HarnessPart, type HarnessTool, type SlotLabels } from "@/modules/types"
 
 /** One part row in the harness hub list. */
 export interface HarnessPartRowView {
@@ -118,36 +118,36 @@ const HubBody = (props: HubBodyProps) => (
  * Draws the harness hub: the band with the four tabs, the ribbon of the learner's progress, the three parts as one flat list, and the
  * tool picker (Claude Code or Codex) the guides and the trials follow.
  */
-export const HarnessHubBase = (props: HarnessHubBaseProps) => (
-    <SlotView
-        slot={props.props.slot}
-        placeholder={props.props.placeholder}
-        labels={props.props.slotLabels}
-        onRetry={props.on.retry}
-        render={(view, isLoading) => <HubBody view={view} hub={props} isLoading={isLoading} />}
-        frame={({ body, isLoading }) => (
-            <Page header={props.props.header} isLoading={isLoading}>
-                <Stack gap="region">
-                    {body}
-                    <Section
-                        title={props.props.labels.toolTitle}
-                        headingLevel={2}
-                        caption={props.props.labels.toolDescription}
-                        isLoading={isLoading}
-                    >
-                        <Select
-                            label={props.props.common.toolLabel}
-                            isLabelHidden
-                            appearance="compact"
-                            options={props.props.toolOptions}
-                            value={props.props.tool}
-                            onValueChange={(tool) => {
-                                if (tool !== null) props.on.chooseTool(tool)
-                            }}
-                        />
-                    </Section>
-                </Stack>
-            </Page>
-        )}
-    />
-)
+export const HarnessHubBase = (props: HarnessHubBaseProps) => {
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+    return (
+        <Page header={props.props.header} isLoading={isLoading}>
+            <Stack gap="region">
+                <SlotView
+                    slot={props.props.slot}
+                    placeholder={props.props.placeholder}
+                    labels={props.props.slotLabels}
+                    onRetry={props.on.retry}
+                    render={(view, loading) => <HubBody view={view} hub={props} isLoading={loading} />}
+                />
+                <Section
+                    title={props.props.labels.toolTitle}
+                    headingLevel={2}
+                    caption={props.props.labels.toolDescription}
+                    isLoading={isLoading}
+                >
+                    <Select
+                        label={props.props.common.toolLabel}
+                        isLabelHidden
+                        appearance="compact"
+                        options={props.props.toolOptions}
+                        value={props.props.tool}
+                        onValueChange={(tool) => {
+                            if (tool !== null) props.on.chooseTool(tool)
+                        }}
+                    />
+                </Section>
+            </Stack>
+        </Page>
+    )
+}

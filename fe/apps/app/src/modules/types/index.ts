@@ -140,3 +140,4 @@ export type {
     DevicesTab,
     TokenRow,
 } from "./devices"
+export { slotFrameOf } from "./slot"

@@ -27,7 +27,7 @@ export const platformWords = (t: DevicesTranslate, platform: string): string =>
     t(`platform.${platform === "windows" || platform === "macos" ? platform : "linux"}`)
 
 /** Maps a pairing issue to user-facing copy. */
-export const noticeOf = (t: DevicesTranslate, pairing: DevicePairing): string => {
+export const devicesNoticeOf = (t: DevicesTranslate, pairing: DevicePairing): string => {
     if (pairing.issue === "codeNotFound") return t("error.codeNotFound")
     if (pairing.issue === "deviceLimit") return t("error.deviceLimit")
     if (pairing.issue === "other") return t("error.other")
@@ -39,7 +39,7 @@ export const tokenNoticeOf = (t: DevicesTranslate, issue: McpConnectIssue): stri
     issue === "none" ? "" : t(`mcpError.${issue}`)
 
 /** Converts paired devices into display rows. */
-export const devicesOf = (
+export const pairedDevicesOf = (
     t: DevicesTranslate,
     format: DevicesFormatter,
     pairing: DevicePairing,
@@ -103,7 +103,7 @@ export const metaOf = (
 }
 
 /** Builds the fixed label bundle for {@link DevicesPairBase}. */
-export const labelsOf = (t: DevicesTranslate): DevicesLabels => ({
+export const devicesLabelsOf = (t: DevicesTranslate): DevicesLabels => ({
     pageTitle: t("pageHeading"),
     devicesTab: t("devicesTab"),
     mcpTab: t("mcpTab"),

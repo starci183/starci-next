@@ -20,7 +20,7 @@ import {
     type HubStreakView,
     type HubTodayRow,
 } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
 const blank = (width: number): string => " ".repeat(width)
@@ -243,56 +243,55 @@ const HubRail = (props: RailProps) => (
  */
 export const LearnHubBase = (props: LearnHubBaseProps) => {
     const own = props.props
+    const { isLoading, header, aside } = slotFrameOf(own.slot, own.placeholder, {
+        header: (view: HubScreenView) => view.subtitle,
+        headerFallback: undefined,
+        aside: (view: HubScreenView, loading: boolean) => (
+            <PaneSection gap="section" isLoading={loading}>
+                <HubRail view={view} props={own} on={props.on} />
+            </PaneSection>
+        ),
+    })
     return (
-        <SlotView<HubScreenView, string | undefined>
-            slot={own.slot}
-            placeholder={own.placeholder}
-            labels={{ ...own.slotLabels, forbidden: own.labels.signedOut.title }}
-            forbiddenDescription={own.labels.signedOut.body}
-            forbiddenAction={<SignInAction labels={own.labels} links={own.links} />}
-            onRetry={props.on.retry}
-            header={(view) => view.subtitle}
-            headerFallback={undefined}
-            aside={(view, isLoading) => (
-                <PaneSection gap="section" isLoading={isLoading}>
-                    <HubRail view={view} props={own} on={props.on} />
-                </PaneSection>
-            )}
-            frame={({ header, aside, body, isLoading }) => (
-                <Page
-                    chrome="panes"
-                    layout="workspace"
-                    header={{
-                        breadcrumbs: "root",
-                        title: own.labels.pageTitle,
-                        ...(header === undefined ? {} : { description: header }),
-                        actions: (
-                            <Guide
-                                labels={own.labels.guide}
-                                isOpen={own.isGuideOpen}
-                                onOpenChange={props.on.guideOpenChange}
-                            />
-                        ),
-                    }}
-                >
-                    <PaneGrid
-                        label={own.labels.pageTitle}
-                        areas={{ base: ["main", "aside"], wide: ["main aside"] }}
-                        columns={{ base: ["fill"], wide: ["fill", "standard"] }}
-                        rows={{ base: ["fill", "auto"], wide: ["fill"] }}
-                    >
-                        <Pane area="main" scroll label={own.labels.pageTitle} content="cards">
-                            <PaneSection gap="section" isLoading={isLoading}>
-                                {body}
-                            </PaneSection>
-                        </Pane>
-                        <Pane area="aside" scroll label={own.labels.streak.title} content="cards">
-                            {aside}
-                        </Pane>
-                    </PaneGrid>
-                </Page>
-            )}
-            render={(view) => <HubWell view={view} props={own} />}
-        />
+        <Page
+            chrome="panes"
+            layout="workspace"
+            header={{
+                breadcrumbs: "root",
+                title: own.labels.pageTitle,
+                ...(header === undefined ? {} : { description: header }),
+                actions: (
+                    <Guide
+                        labels={own.labels.guide}
+                        isOpen={own.isGuideOpen}
+                        onOpenChange={props.on.guideOpenChange}
+                    />
+                ),
+            }}
+        >
+            <PaneGrid
+                label={own.labels.pageTitle}
+                areas={{ base: ["main", "aside"], wide: ["main aside"] }}
+                columns={{ base: ["fill"], wide: ["fill", "standard"] }}
+                rows={{ base: ["fill", "auto"], wide: ["fill"] }}
+            >
+                <Pane area="main" scroll label={own.labels.pageTitle} content="cards">
+                    <PaneSection gap="section" isLoading={isLoading}>
+                        <SlotView<HubScreenView>
+                            slot={own.slot}
+                            placeholder={own.placeholder}
+                            labels={{ ...own.slotLabels, forbidden: own.labels.signedOut.title }}
+                            forbiddenDescription={own.labels.signedOut.body}
+                            forbiddenAction={<SignInAction labels={own.labels} links={own.links} />}
+                            onRetry={props.on.retry}
+                            render={(view) => <HubWell view={view} props={own} />}
+                        />
+                    </PaneSection>
+                </Pane>
+                <Pane area="aside" scroll label={own.labels.streak.title} content="cards">
+                    {aside}
+                </Pane>
+            </PaneGrid>
+        </Page>
     )
 }

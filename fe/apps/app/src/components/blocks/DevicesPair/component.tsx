@@ -14,11 +14,11 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView, StepRows } from "@starci-next/ui"
-import type { DeviceRow, DevicesPairBaseProps, TokenRow } from "@/modules/types"
+import { slotFrameOf, type DeviceRow, type DevicesPairBaseProps, type TokenRow } from "@/modules/types"
 import { DevicesConnectDialog, DevicesCreateDialog } from "./dialogs"
 
 /** The fake device list with the geometry of a settled one. */
-export const DEVICES_PLACEHOLDER: ReadonlyArray<DeviceRow> = [1, 2].map((index) => ({
+export const PAIRED_DEVICES_PLACEHOLDER: ReadonlyArray<DeviceRow> = [1, 2].map((index) => ({
     id: `placeholder-${index}`,
     name: " ".repeat(14),
     detail: " ".repeat(30),
@@ -237,44 +237,43 @@ const bandOf = (devices: ReadonlyArray<DeviceRow> | undefined, props: DevicesPai
 /** The machines screen: paired devices tab, MCP tokens tab, CLI rules aside, and connect/create dialogs. */
 export const DevicesPairBase = (props: DevicesPairBaseProps) => {
     const view = props.props
+    const { isLoading, header } = slotFrameOf(view.devices, view.placeholder, {
+        header: (devices) => bandOf(devices, props),
+        headerFallback: bandOf(undefined, props),
+    })
     return (
-        <SlotView<ReadonlyArray<DeviceRow>, PageHeaderContent>
-            slot={view.devices}
-            placeholder={view.placeholder}
-            labels={view.slotLabels}
-            onRetry={props.on.retry}
-            errorDescription={view.errorText}
-            header={(devices) => bandOf(devices, props)}
-            headerFallback={bandOf(undefined, props)}
-            render={(devices, isLoading) =>
-                view.tab === "devices" ? (
-                    <DevicesBody {...props} devices={devices} isLoading={isLoading} />
-                ) : (
-                    <McpBody {...props} />
-                )
-            }
-            frame={({ header, body, isLoading }) => (
-                <Page chrome="panes" layout="workspace" isLoading={isLoading} header={header}>
-                    <PaneGrid
-                        label={view.labels.pageTitle}
-                        areas={{ base: ["main", "aside"], wide: ["main aside"] }}
-                        columns={{ base: ["fill"], wide: ["fill", "standard"] }}
-                    >
-                        <Pane area="main" scroll label={view.labels.pageTitle}>
-                            <PaneSection gap="section">
-                                {body}
-                                <DevicesConnectDialog {...props} />
-                                <DevicesCreateDialog {...props} />
-                            </PaneSection>
-                        </Pane>
-                        <Pane area="aside" content="full" scroll label={view.labels.rulesTitle}>
-                            <PaneSection gap="section">
-                                <Aside {...props} />
-                            </PaneSection>
-                        </Pane>
-                    </PaneGrid>
-                </Page>
-            )}
-        />
+        <Page chrome="panes" layout="workspace" isLoading={isLoading} header={header}>
+            <PaneGrid
+                label={view.labels.pageTitle}
+                areas={{ base: ["main", "aside"], wide: ["main aside"] }}
+                columns={{ base: ["fill"], wide: ["fill", "standard"] }}
+            >
+                <Pane area="main" scroll label={view.labels.pageTitle}>
+                    <PaneSection gap="section">
+                        <SlotView<ReadonlyArray<DeviceRow>>
+                            slot={view.devices}
+                            placeholder={view.placeholder}
+                            labels={view.slotLabels}
+                            onRetry={props.on.retry}
+                            errorDescription={view.errorText}
+                            render={(devices, loading) =>
+                                view.tab === "devices" ? (
+                                    <DevicesBody {...props} devices={devices} isLoading={loading} />
+                                ) : (
+                                    <McpBody {...props} />
+                                )
+                            }
+                        />
+                        <DevicesConnectDialog {...props} />
+                        <DevicesCreateDialog {...props} />
+                    </PaneSection>
+                </Pane>
+                <Pane area="aside" content="full" scroll label={view.labels.rulesTitle}>
+                    <PaneSection gap="section">
+                        <Aside {...props} />
+                    </PaneSection>
+                </Pane>
+            </PaneGrid>
+        </Page>
     )
 }

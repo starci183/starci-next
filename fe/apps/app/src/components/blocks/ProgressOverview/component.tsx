@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import {
     Grid,
     Heading,
@@ -12,13 +11,14 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type {
-    DataSlot,
-    ProgressFigureView,
-    ProgressLabels,
-    ProgressListView,
-    ProgressPageView,
-    SlotLabels,
+import {
+    slotFrameOf,
+    type DataSlot,
+    type ProgressFigureView,
+    type ProgressLabels,
+    type ProgressListView,
+    type ProgressPageView,
+    type SlotLabels,
 } from "@/modules/types"
 import { ProgressBlockSection } from "./sections"
 
@@ -181,35 +181,30 @@ const headerOf = (labels: ProgressLabels, description: string | undefined): Page
 /** Draws Progress across the app: ribbon of figures, domain blocks, and recent activity rail. */
 export const ProgressOverviewBase = (props: ProgressOverviewBaseProps) => {
     const labels = props.props.labels
-    return (
-        <SlotView<ProgressPageView, PageHeaderContent, ReactNode>
+    const { isLoading, header, aside } = slotFrameOf(props.props.slot, props.props.placeholder, {
+        header: (view: ProgressPageView) => headerOf(labels, descriptionOf(labels, view)),
+        headerFallback: headerOf(labels, undefined),
+        aside: (view: ProgressPageView, loading: boolean) =>
+            view.firstVisit === null ? <ActivitySection view={view} labels={labels} isLoading={loading} /> : null,
+        asideFallback: null,
+    })
+    const body = (
+        <SlotView<ProgressPageView>
             slot={props.props.slot}
             placeholder={props.props.placeholder}
             labels={props.props.slotLabels}
             onRetry={props.on.retry}
             errorDescription={labels.pageErrorText}
-            header={(view) => headerOf(labels, descriptionOf(labels, view))}
-            headerFallback={headerOf(labels, undefined)}
-            aside={(view, isLoading) =>
-                view.firstVisit === null ? (
-                    <ActivitySection view={view} labels={labels} isLoading={isLoading} />
-                ) : null
-            }
-            asideFallback={null}
-            render={(view, isLoading) => (
+            render={(view, loading) => (
                 <StaticsProvider baseUrl={props.props.staticsBaseUrl}>
-                    <Ready view={view} labels={labels} onRetry={props.on.retry} isLoading={isLoading} />
+                    <Ready view={view} labels={labels} onRetry={props.on.retry} isLoading={loading} />
                 </StaticsProvider>
             )}
-            frame={(parts) => (
-                <Page header={parts.header} isLoading={parts.isLoading}>
-                    {parts.aside === null ? (
-                        parts.body
-                    ) : (
-                        <Grid kind="main-rail" primary={parts.body} rail={parts.aside} />
-                    )}
-                </Page>
-            )}
         />
+    )
+    return (
+        <Page header={header} isLoading={isLoading}>
+            {aside === null ? body : <Grid kind="main-rail" primary={body} rail={aside} />}
+        </Page>
     )
 }

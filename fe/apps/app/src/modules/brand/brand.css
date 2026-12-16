@@ -14,7 +14,6 @@
 .light,
 [data-theme="light"] {
     --radius: 0.5rem;
-    --field-radius: 0.75rem;
 
     --accent: oklch(51% 0.24 285);
     --accent-foreground: oklch(99.1% 0 0);
@@ -74,7 +73,6 @@
     --terminal-title-foreground: oklch(72% 0 0);
 
     /* Grammar theme hooks: hairline cards and one field ring; a selected nav item is the Grammar's accent-soft default (no override, no bar). */
-    --starci-core-card-radius: 0.75rem;
     --starci-core-schedule-current: var(--surface-secondary);
     --starci-core-tabs-indicator: var(--foreground);
     --starci-core-field-ring: color-mix(in oklab, var(--accent) 22%, transparent);
@@ -83,11 +81,8 @@
     --starci-core-plate-border: 1px solid var(--border);
     --starci-core-plate-selected: var(--surface-secondary);
     --starci-core-plate-selected-foreground: var(--foreground);
-    --starci-core-button-danger-soft: var(--surface);
-    --starci-core-button-danger-soft-border: 1px solid color-mix(in oklab, var(--danger) 30%, transparent);
     --starci-core-quote: transparent;
     --starci-core-quote-edge: 2px solid var(--border);
-    --starci-core-flow-selected: var(--surface);
 }
 
 .dark,

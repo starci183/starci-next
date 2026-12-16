@@ -1,6 +1,13 @@
 import { Badge, Grid, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
 import { ConceptCodeRead, MissingNotice, SlotView } from "@starci-next/ui"
-import type { ConceptDraftView, DataSlot, ProjectConceptLabels, ProjectConceptView, SlotLabels } from "@/modules/types"
+import {
+    slotFrameOf,
+    type ConceptDraftView,
+    type DataSlot,
+    type ProjectConceptLabels,
+    type ProjectConceptView,
+    type SlotLabels,
+} from "@/modules/types"
 import {
     ConceptCiSection,
     ConceptCvPreview,
@@ -101,64 +108,60 @@ export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
             </Page>
         )
     }
+    const { placeholder, slotLabels, isProbing, draft, isBusy, issueWords, staticsBaseUrl } = props.props
+    const { isLoading, header } = slotFrameOf(slot, placeholder, {
+        header: (view) => conceptHeaderOf(labels, view),
+        headerFallback: {
+            breadcrumbs: { label: labels.crumbTrail, items: [{ id: "projects", label: labels.crumbRoot }] },
+            title: labels.crumbRoot,
+        },
+    })
+    const renderConcept = (data: ProjectConceptView, loading: boolean) => (
+        <Stack gap="region">
+            <ConceptEvidenceTiles view={data} isLoading={loading} />
+            <ConceptSlotsSection view={data} labels={labels} isLoading={loading} />
+            <Grid
+                kind="pair"
+                leading={
+                    <Stack gap="section">
+                        <ConceptProbeSection
+                            view={data}
+                            labels={labels}
+                            isLoading={loading}
+                            isProbing={isProbing}
+                            onRunProbes={props.on.runProbes}
+                        />
+                        <ConceptCiSection view={data} labels={labels} isLoading={loading} />
+                    </Stack>
+                }
+                trailing={
+                    <Stack gap="section">
+                        <ConceptCodeRead
+                            concept={data.concept}
+                            labels={labels}
+                            draft={draft}
+                            rubric={data.rubric}
+                            verdictLabels={labels.verdict}
+                            isBusy={isBusy}
+                            isLoading={loading}
+                            issueWords={issueWords}
+                            on={props.on}
+                        />
+                    </Stack>
+                }
+            />
+            <ConceptCvPreview view={data} labels={labels} isLoading={loading} staticsBaseUrl={staticsBaseUrl} />
+        </Stack>
+    )
     return (
-        <SlotView<ProjectConceptView, PageHeaderContent>
-            slot={slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            onRetry={props.on.retry}
-            header={(view) => conceptHeaderOf(labels, view)}
-            headerFallback={{
-                breadcrumbs: { label: labels.crumbTrail, items: [{ id: "projects", label: labels.crumbRoot }] },
-                title: labels.crumbRoot,
-            }}
-            frame={({ header, isLoading, body }) => (
-                <Page isLoading={isLoading} header={header}>
-                    {body}
-                </Page>
-            )}
-            render={(data, loading) => (
-                <Stack gap="region">
-                    <ConceptEvidenceTiles view={data} isLoading={loading} />
-                    <ConceptSlotsSection view={data} labels={labels} isLoading={loading} />
-                    <Grid
-                        kind="pair"
-                        leading={
-                            <Stack gap="section">
-                                <ConceptProbeSection
-                                    view={data}
-                                    labels={labels}
-                                    isLoading={loading}
-                                    isProbing={props.props.isProbing}
-                                    onRunProbes={props.on.runProbes}
-                                />
-                                <ConceptCiSection view={data} labels={labels} isLoading={loading} />
-                            </Stack>
-                        }
-                        trailing={
-                            <Stack gap="section">
-                                <ConceptCodeRead
-                                    concept={data.concept}
-                                    labels={labels}
-                                    draft={props.props.draft}
-                                    rubric={data.rubric}
-                                    verdictLabels={labels.verdict}
-                                    isBusy={props.props.isBusy}
-                                    isLoading={loading}
-                                    issueWords={props.props.issueWords}
-                                    on={props.on}
-                                />
-                            </Stack>
-                        }
-                    />
-                    <ConceptCvPreview
-                        view={data}
-                        labels={labels}
-                        isLoading={loading}
-                        staticsBaseUrl={props.props.staticsBaseUrl}
-                    />
-                </Stack>
-            )}
-        />
+        <Page header={header} isLoading={isLoading}>
+            <SlotView<ProjectConceptView>
+                labels={slotLabels}
+                placeholder={placeholder}
+                slot={slot}
+                onRetry={props.on.retry}
+                render={renderConcept}
+            />
+        </Page>
     )
 }
