@@ -3,6 +3,7 @@
 {{- if or $svc.volume (not $.Values.dataOnly) }}
 {{- $name := printf "%s-%s" $.Release.Name $key }}
 {{- $labels := dict "app.kubernetes.io/name" $key "app.kubernetes.io/instance" $.Release.Name | toJson }}
+{{- if not $svc.headless }}
 ---
 apiVersion: v1
 kind: Service
@@ -13,6 +14,7 @@ spec:
   selector: {{ $labels }}
   ports:
     - {name: service, port: {{ $svc.port }}, targetPort: service}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: {{ if $svc.volume }}StatefulSet{{ else }}Deployment{{ end }}
@@ -42,7 +44,7 @@ spec:
         {{- end }}
       containers:
         - name: {{ $key }}
-          image: {{ if and (eq $key "redis") $svc.upstream }}{{ $svc.upstream | quote }}{{ else }}{{ include "app.ref" (list $ $key) | quote }}{{ end }}
+          image: {{ if $svc.upstream }}{{ $svc.upstream | quote }}{{ else }}{{ include "app.ref" (list $ $key) | quote }}{{ end }}
           imagePullPolicy: IfNotPresent
           {{- with $svc.args }}
           args: {{ toJson . }}
@@ -54,7 +56,9 @@ spec:
             runAsUser: 1000
             capabilities: {drop: [ALL]}
             {{- end }}
+          {{- if not $svc.headless }}
           ports: [{name: service, containerPort: {{ $svc.port }}}]
+          {{- end }}
           resources:
             requests: {cpu: 50m, memory: 128Mi}
             limits: {cpu: "1", memory: {{ $svc.memory }}}
@@ -81,6 +85,7 @@ spec:
             - {name: {{ $file.name }}, mountPath: /run/app/{{ $file.name }}, readOnly: true}
             {{- end }}
           {{- end }}
+          {{- if not $svc.headless }}
           startupProbe:
             tcpSocket: {port: service}
             periodSeconds: 5
@@ -99,6 +104,7 @@ spec:
             tcpSocket: {port: service}
             {{- end }}
             periodSeconds: 15
+          {{- end }}
       {{- with $svc.secretFiles }}
       volumes:
         {{- range $file := . }}

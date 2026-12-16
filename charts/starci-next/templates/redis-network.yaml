@@ -8,5 +8,15 @@ spec:
   ingress:
     - from:
         - podSelector:
-            matchLabels: {app.kubernetes.io/name: core}
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - identity-api
+                  - commerce-api
+                  - commerce-worker
+                  - learning-api
+                  - learning-worker
+                  - career-api
+                  - career-worker
       ports: [{port: 6379, protocol: TCP}]

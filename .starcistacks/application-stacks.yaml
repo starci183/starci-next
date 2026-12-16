@@ -11,9 +11,27 @@ backing:
     provider: postgres
     component: db
 components:
-  core:
+  identity-api:
     role: service
-    image: "starci-next/core:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    image: "starci-next/identity-api:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  commerce-api:
+    role: service
+    image: "starci-next/commerce-api:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  commerce-worker:
+    role: service
+    image: "starci-next/commerce-worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  learning-api:
+    role: service
+    image: "starci-next/learning-api:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  learning-worker:
+    role: service
+    image: "starci-next/learning-worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  career-api:
+    role: service
+    image: "starci-next/career-api:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  career-worker:
+    role: service
+    image: "starci-next/career-worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
   app:
     role: service
     image: "starci-next/app:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -23,7 +41,13 @@ components:
   cli:
     role: service
     image: "starci-next/cli:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
-    purpose: The one-off actions of a swarm environment (seed, data); it idles for stack task.
+    purpose: The unified CLI for database migrations, seeds, and scheduled maintenance jobs.
+  nats:
+    role: stateful
+    stateful: true
+    volumes: [nats-data]
+    image: "nats:2.11-alpine"
+    purpose: NATS JetStream event bus for cross-service domain events and projections.
   storage:
     role: stateful
     stateful: true
@@ -64,7 +88,13 @@ components:
     purpose: The development vector index of the MCP semantic search (one collection, cosine, 1024 dimensions), on loopback only and never on the tunnel; production uses an owner-provisioned Qdrant (QDRANT_URL, QDRANT_API_KEY) like the database.
 # The stacks of the app (contexts/project/stacks.md PROJECT-STACKS-1): what runs. Each unit below is environments.<env>/<stack>.
 stacks:
-  app: {summary: "Next learning application, core API, PostgreSQL, Redis and MinIO on a dedicated k3s VM."}
+  app: {summary: "Next learning application, split API and worker services, PostgreSQL, NATS JetStream, Redis, and MinIO on a dedicated k3s VM."}
+jobs:
+  queues-prune:
+    schedule: "0 21 * * *"
+    component: cli
+    command: [cli, queues, prune]
+    purpose: Nightly cleanup of completed and expired queue jobs across all databases.
 k3ses:
   next-app:
     vps: sv-hk-1
@@ -87,11 +117,18 @@ environments:
     runtime: docker-compose
     composeFiles: [infra/compose/compose.yaml]
     components:
-      core: { port: 3201 }
+      identity-api: { port: 3201 }
+      commerce-api: { port: 3203 }
+      commerce-worker: {}
+      learning-api: { port: 3204 }
+      learning-worker: {}
+      career-api: { port: 3205 }
+      career-worker: {}
       app: { port: 3200 }
       landing: { port: 3202 }
       ingress: { port: 3280 }
       db: { port: 5432 }
+      nats: { port: 4222 }
       redis: { port: 6379 }
       qdrant: { port: 6333 }
     runbook: README.md
@@ -202,22 +239,26 @@ environments:
         # The S3 port of the dev object store and its admin console (base+93, base+94); only the S3 port is published, on the tunnel.
         storage: 3293
         storage-console: 3294
-        core: 3201
+        identity-api: 3201
+        commerce-api: 3203
+        learning-api: 3204
+        career-api: 3205
         app: 3200
         landing: 3202
         ingress: 3280
-        # The declared Redis of the queue (base+95); loopback only.
+        # The declared Redis of the queue (base+95) and NATS JetStream event bus (base+96); loopback only.
         redis: 3295
+        nats: 3296
         qdrant: 3297
       dirs: [relay-dev]
       # The dev tunnel (PROJECT-STACKS-15): the product is opened on public hosts of the machine's `nivo-dev` tunnel (the hosts nivo-lite routes there stay untouched).
-      # `app` is the ingress, not the Next server: the browser calls `/api/*`, `/graphql`, `/mcp` and `/socket.io/*` on the app's own origin (the host-only session
-      # cookie), and only the ingress (Caddyfile) sends those paths to the core api. `api` is the core api itself: the MCP endpoint of /connect and the learner CLI.
+      # `app` and `api` both enter through the dev ingress (Caddyfile), which routes `/auth/*`, `/graphql/*`, `/webhooks/*`, `/mcp`, `/socket.io/*` and `/api/relay/*`
+      # to the owning API service and everything else to the Next app.
       # `stack up --execute` adds the ingress rules to ~/.cloudflared/nivo-dev.yml and the DNS records.
       tunnel:
         name: nivo-dev
         routes:
-          - {name: api, host: starci-next-api-dev.starci.org, port: core}
+          - {name: api, host: starci-next-api-dev.starci.org, port: ingress}
           - {name: app, host: starci-next-app-dev.starci.org, port: ingress}
           - {name: landing, host: starci-next-dev.starci.org, port: landing}
           - {name: storage, host: starci-next-minio-dev.starci.org, port: storage}
@@ -226,6 +267,7 @@ environments:
         - {name: db, wait: healthy}
         - {name: mail, wait: healthy}
         - {name: redis, wait: healthy, port: redis}
+        - {name: nats, wait: healthy, port: nats}
         - {name: qdrant, wait: healthy}
         - {name: ingress, wait: healthy}
         - {name: storage, wait: healthy, port: storage, kind: object-store, console: storage-console}
@@ -259,27 +301,21 @@ environments:
         # The core api runs compiled (Nest reads GraphQL field types from the decorator metadata only tsc emits); the cli of the migrate seed step is in the same build.
         - {name: build-be, argv: [npm, run, build:be], heavy: build}
       processes:
-        - name: core
-          argv: [node, dist/apps/core/src/main.js]
+        - name: identity-api
+          argv: [node, dist/apps/identity-api/src/main.js]
           cwd: be
-          # Served built: a restart (stack restart, the dev sync) rebuilds be/dist first, so a landed back-end change runs; build:be is the root script.
-          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/core/src/main.js]}
-          port: core
-          files: [AUTH_JWT_PRIVATE_KEY, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY, OPENROUTER_API_KEY, AI_API_KEY, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/identity-api/src/main.js]}
+          port: identity-api
+          files: [AUTH_JWT_PRIVATE_KEY, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
           env:
             NODE_ENV: development
-            PORT: "${port.core}"
-            CORE_DB_SCHEMA: public
-            CORE_DB_POOL_MAX: "20"
-            CORE_DB_ACQUIRE_TIMEOUT: 10s
-            # The first origin is the learner web origin: the relay's pairing page is `<it>/devices`.
+            PORT: "${port.identity-api}"
+            IDENTITY_DB_SCHEMA: identity
+            IDENTITY_DB_POOL_MAX: "20"
+            IDENTITY_DB_ACQUIRE_TIMEOUT: 10s
+            NATS_URL: "nats://127.0.0.1:${port.nats}"
             HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
-            # The address learners paste into Claude or ChatGPT on /connect.
-            MCP_PUBLIC_URL: "https://starci-next-api-dev.starci.org/mcp"
-            # The app-owned auth (passport kit, as nivoos-lite): the core signs its own access tokens and serves the doors (/auth/*) and the JWKS on its own origin, the api host;
-            # the browser calls it directly (NEXT_PUBLIC_API_URL) with credentials, so the issuer is the api origin.
             AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
-            # No AUTH_COOKIE_DOMAIN in dev (host-only on the api host stays ours); the refresh cookie has its own name so the other app of the shared starci.org dev hosts cannot overwrite it.
             AUTH_COOKIE_NAME: starci_next_refresh
             AUTH_WEB_ORIGIN: "https://starci-next-app-dev.starci.org"
             AUTH_JWT_AUDIENCE: starci-next
@@ -288,7 +324,6 @@ environments:
             GOOGLE_CALLBACK_URL: "https://starci-next-api-dev.starci.org/auth/google/callback"
             GITHUB_CLIENT_ID: Ov23liIxFJxA16mDHckA
             GITHUB_CALLBACK_URL: "https://starci-next-api-dev.starci.org/auth/github/callback"
-            # Profile avatars and learner uploads: the internal endpoint is for the core's own reads and writes, the public origin is what links and presigned requests are built on.
             STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
             STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
             STORAGE_REGION: us-east-1
@@ -299,30 +334,140 @@ environments:
             MAIL_FROM: no-reply@starci-next.localhost
             MAIL_FROM_NAME: Starci Next
             MAIL_DEFAULT_LANGUAGE: en
-            PAYOS_CLIENT_ID: sandbox-placeholder-payos-client-id
-            SEPAY_MERCHANT_ID: sandbox-placeholder-sepay-merchant-id
-            AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
-            ATTEMPT_COACH_DAILY_LIMIT: "100"
-            # Dev only: names the live lessons whose tier-2 incident the incident list shows as written, so the authored row of /incidents is reachable (production declares none).
-            INCIDENT_AUTHORED: "outbox-idempotency"
-            # The learner relay (decision.relay.placement) is part of the core api: the push-only device socket (/socket.io) and the upload GraphQL (/graphql).
-            # One core replica: the in-process hub (a shared hub is not built yet).
-            REALTIME_HUB: memory
-            # The vector index of the MCP semantic search: Qdrant of the compose project, vectors of 1024 dimensions (qwen3-embedding:8b cut by MRL). With no MCP_EMBED_URL the search answers by keywords.
-            QDRANT_URL: "http://127.0.0.1:${port.qdrant}"
-            QDRANT_VECTOR_SIZE: "1024"
-            # The shared host embeddings service (ai-router kind local, qwen3-embedding:8b cut to 1024 by MRL); its token is the sealed AI_API_KEY. The gateway checks the token and caps the body at 1 MB.
-            MCP_EMBED_URL: "https://embed.starci.org/v1"
-            # Dev signs task manifests with a key pair made once by `node scripts/integration/relay-manifest-key.mjs` (a key per process could not be verified by the learner CLI).
-            RELAY_MANIFEST_SIGNING_KEY_FILE: "${data}/relay-dev/manifest-signing.pem"
-            # Dev only: every agent and walker shares one loopback caller behind the ingress, so the per-address windows are widened here; production keeps the defaults (600 / 30 per minute).
             HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
             HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
-          health: {url: "http://localhost:${port.core}/health/live"}
+          health: {url: "http://localhost:${port.identity-api}/health/live"}
+        - name: commerce-api
+          argv: [node, dist/apps/commerce-api/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/commerce-api/src/main.js]}
+          port: commerce-api
+          files: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]
+          env:
+            NODE_ENV: development
+            PORT: "${port.commerce-api}"
+            COMMERCE_DB_SCHEMA: commerce
+            COMMERCE_DB_POOL_MAX: "20"
+            COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
+            NATS_URL: "nats://127.0.0.1:${port.nats}"
+            HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
+            AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
+            AUTH_JWT_AUDIENCE: starci-next
+            PAYOS_CLIENT_ID: sandbox-placeholder-payos-client-id
+            SEPAY_MERCHANT_ID: sandbox-placeholder-sepay-merchant-id
+            HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
+            HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
+          health: {url: "http://localhost:${port.commerce-api}/health/live"}
+        - name: commerce-worker
+          argv: [node, dist/apps/commerce-worker/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/commerce-worker/src/main.js]}
+          files: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]
+          env:
+            NODE_ENV: development
+            COMMERCE_DB_SCHEMA: commerce
+            COMMERCE_DB_POOL_MAX: "10"
+            COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
+            NATS_URL: "nats://127.0.0.1:${port.nats}"
+            REDIS_URL: "redis://127.0.0.1:${port.redis}"
+            MAIL_HOST: 127.0.0.1
+            MAIL_PORT: "${port.mail}"
+            MAIL_SECURITY: none
+            MAIL_FROM: no-reply@starci-next.localhost
+            MAIL_FROM_NAME: Starci Next
+            MAIL_DEFAULT_LANGUAGE: en
+            PAYOS_CLIENT_ID: sandbox-placeholder-payos-client-id
+            SEPAY_MERCHANT_ID: sandbox-placeholder-sepay-merchant-id
+        - name: learning-api
+          argv: [node, dist/apps/learning-api/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/learning-api/src/main.js]}
+          port: learning-api
+          files: [OPENROUTER_API_KEY, AI_API_KEY, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
+          env:
+            NODE_ENV: development
+            PORT: "${port.learning-api}"
+            CORE_DB_SCHEMA: public
+            CORE_DB_POOL_MAX: "20"
+            CORE_DB_ACQUIRE_TIMEOUT: 10s
+            NATS_URL: "nats://127.0.0.1:${port.nats}"
+            HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
+            MCP_PUBLIC_URL: "https://starci-next-api-dev.starci.org/mcp"
+            AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
+            AUTH_JWT_AUDIENCE: starci-next
+            STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
+            STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
+            STORAGE_REGION: us-east-1
+            STORAGE_BUCKET: starci-next-dev
+            AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
+            ATTEMPT_COACH_DAILY_LIMIT: "100"
+            INCIDENT_AUTHORED: "outbox-idempotency"
+            QDRANT_URL: "http://127.0.0.1:${port.qdrant}"
+            QDRANT_VECTOR_SIZE: "1024"
+            MCP_EMBED_URL: "https://embed.starci.org/v1"
+            HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
+            HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
+          health: {url: "http://localhost:${port.learning-api}/health/live"}
+        - name: learning-worker
+          argv: [node, dist/apps/learning-worker/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/learning-worker/src/main.js]}
+          files: [OPENROUTER_API_KEY, AI_API_KEY]
+          env:
+            NODE_ENV: development
+            CORE_DB_SCHEMA: public
+            CORE_DB_POOL_MAX: "10"
+            CORE_DB_ACQUIRE_TIMEOUT: 10s
+            NATS_URL: "nats://127.0.0.1:${port.nats}"
+            REDIS_URL: "redis://127.0.0.1:${port.redis}"
+            AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
+            QDRANT_URL: "http://127.0.0.1:${port.qdrant}"
+            QDRANT_VECTOR_SIZE: "1024"
+            MCP_EMBED_URL: "https://embed.starci.org/v1"
+        - name: career-api
+          argv: [node, dist/apps/career-api/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/career-api/src/main.js]}
+          port: career-api
+          files: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
+          env:
+            NODE_ENV: development
+            PORT: "${port.career-api}"
+            CAREER_DB_SCHEMA: career
+            CAREER_DB_POOL_MAX: "20"
+            CAREER_DB_ACQUIRE_TIMEOUT: 10s
+            NATS_URL: "nats://127.0.0.1:${port.nats}"
+            HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
+            AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
+            AUTH_JWT_AUDIENCE: starci-next
+            STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
+            STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
+            STORAGE_REGION: us-east-1
+            STORAGE_BUCKET: starci-next-dev
+            REALTIME_HUB: memory
+            RELAY_MANIFEST_SIGNING_KEY_FILE: "${data}/relay-dev/manifest-signing.pem"
+            HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
+            HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
+          health: {url: "http://localhost:${port.career-api}/health/live"}
+        - name: career-worker
+          argv: [node, dist/apps/career-worker/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/career-worker/src/main.js]}
+          files: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
+          env:
+            NODE_ENV: development
+            CAREER_DB_SCHEMA: career
+            CAREER_DB_POOL_MAX: "10"
+            CAREER_DB_ACQUIRE_TIMEOUT: 10s
+            NATS_URL: "nats://127.0.0.1:${port.nats}"
+            REDIS_URL: "redis://127.0.0.1:${port.redis}"
+            STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
+            STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
+            STORAGE_REGION: us-east-1
+            STORAGE_BUCKET: starci-next-dev
         - name: app
-          # Run straight in the app folder (turbo strips undeclared env such as PORT from its tasks). The browser calls the core api origin directly (NEXT_PUBLIC_API_URL, or the local core on localhost),
-          # so this server proxies nothing to the core. The stack serves the built app (`next build`, then `next start`); `next dev` runs only under `stack up --watch`: its Turbopack HMR
-          # restarts the client entry on every page load, so every open page reloads itself in a loop and a reader can never finish the sign-in form.
+          # Run straight in the app folder (turbo strips undeclared env such as PORT from its tasks). The browser calls the API origin directly (NEXT_PUBLIC_API_URL, or the local ingress on localhost),
+          # so this server proxies nothing to the back end. The stack serves the built app (`next build`, then `next start`); `next dev` runs only under `stack up --watch`.
           argv: [npx, next, dev]
           cwd: fe/apps/app
           # The serve build is turbo's: `^build` builds the workspace packages it consumes first, and Next.js framework inference passes and hashes the NEXT_PUBLIC_* keys.
@@ -331,11 +476,10 @@ environments:
           env:
             PORT: "${port.app}"
             NEXT_PUBLIC_SITE_URL: "https://starci-next-app-dev.starci.org"
-            # The core api the browser calls directly (GraphQL and the auth doors); the app opened on localhost keeps the local core, so its refresh cookie stays same-site.
             NEXT_PUBLIC_API_URL: "https://starci-next-api-dev.starci.org"
             NEXT_PUBLIC_AUTH_GOOGLE: "true"
             NEXT_PUBLIC_AUTH_GITHUB: "true"
-            NEXT_PUBLIC_LOCAL_API_URL: "http://localhost:${port.core}"
+            NEXT_PUBLIC_LOCAL_API_URL: "http://localhost:${port.ingress}"
             NEXT_PUBLIC_STATICS_URL: "https://starci-next-minio-dev.starci.org/starci-next-dev/statics"
             # Dev only: the lesson pages carry the Audit tab (the record's read-through audit); the staging and production images build it "false".
             NEXT_PUBLIC_LESSON_AUDIT: "true"
@@ -356,24 +500,36 @@ environments:
           health: {url: "http://localhost:${port.landing}/health/live"}
       ready:
         - {name: storage-live, url: "http://localhost:${port.storage}/minio/health/live"}
-        - {name: core-live, url: "http://localhost:${port.core}/health/live"}
-        - {name: core-ready, url: "http://localhost:${port.core}/health/ready"}
+        - {name: identity-api-live, url: "http://localhost:${port.identity-api}/health/live"}
+        - {name: identity-api-ready, url: "http://localhost:${port.identity-api}/health/ready"}
+        - {name: commerce-api-live, url: "http://localhost:${port.commerce-api}/health/live"}
+        - {name: commerce-api-ready, url: "http://localhost:${port.commerce-api}/health/ready"}
+        - {name: learning-api-live, url: "http://localhost:${port.learning-api}/health/live"}
+        - {name: learning-api-ready, url: "http://localhost:${port.learning-api}/health/ready"}
+        - {name: career-api-live, url: "http://localhost:${port.career-api}/health/live"}
+        - {name: career-api-ready, url: "http://localhost:${port.career-api}/health/ready"}
         - {name: app-live, url: "http://localhost:${port.app}/health/live"}
         - {name: landing-live, url: "http://localhost:${port.landing}/health/live"}
       verify:
-        - {name: core-live, url: "http://localhost:${port.core}/health/live"}
-        - {name: core-ready, url: "http://localhost:${port.core}/health/ready"}
+        - {name: identity-api-live, url: "http://localhost:${port.identity-api}/health/live"}
+        - {name: identity-api-ready, url: "http://localhost:${port.identity-api}/health/ready"}
+        - {name: commerce-api-live, url: "http://localhost:${port.commerce-api}/health/live"}
+        - {name: commerce-api-ready, url: "http://localhost:${port.commerce-api}/health/ready"}
+        - {name: learning-api-live, url: "http://localhost:${port.learning-api}/health/live"}
+        - {name: learning-api-ready, url: "http://localhost:${port.learning-api}/health/ready"}
+        - {name: career-api-live, url: "http://localhost:${port.career-api}/health/live"}
+        - {name: career-api-ready, url: "http://localhost:${port.career-api}/health/ready"}
         - {name: app-live, url: "http://localhost:${port.app}/health/live"}
         - {name: landing-live, url: "http://localhost:${port.landing}/health/live"}
-        # The signed-out door of the app-owned auth on the core api (no cookie: 401 IDENTITY_REFRESH_INVALID) and its public JWKS.
-        - {name: auth-session-door, url: "http://localhost:${port.core}/auth/session", status: 401, contains: IDENTITY_REFRESH_INVALID}
-        - {name: auth-jwks, url: "http://localhost:${port.core}/auth/jwks", status: 200, contains: keys}
-        # The device socket path of the ingress: /socket.io/* reaches the core api, whose socket server takes WebSocket only and refuses a polling handshake (the Next app would answer 404).
+        # The signed-out door of the app-owned auth on identity-api (no cookie: 401 IDENTITY_REFRESH_INVALID) and its public JWKS.
+        - {name: auth-session-door, url: "http://localhost:${port.identity-api}/auth/session", status: 401, contains: IDENTITY_REFRESH_INVALID}
+        - {name: auth-jwks, url: "http://localhost:${port.identity-api}/auth/jwks", status: 200, contains: keys}
+        # The device socket path of the ingress: /socket.io/* reaches career-api, whose socket server takes WebSocket only and refuses a polling handshake.
         - {name: device-socket-ingress, url: "http://localhost:${port.ingress}/socket.io/?EIO=4&transport=polling", status: 400, contains: Transport unknown}
       origins:
         - {name: entry, url: "http://localhost:${port.ingress}"}
         - {name: app, url: "https://starci-next-app-dev.starci.org"}
-        - {name: core, url: "https://starci-next-api-dev.starci.org"}
+        - {name: api, url: "https://starci-next-api-dev.starci.org"}
         - {name: landing, url: "https://starci-next-dev.starci.org"}
         - {name: gallery, url: "https://starci-next-gallery-dev.starci.org"}
         - {name: mail, url: "http://localhost:${port.mailui}"}
@@ -402,11 +558,25 @@ environments:
           probes:
             - name: database
               tcp: db:5432
+            - name: nats
+              tcp: nats:4222
             - name: storage
               url: http://storage:9000/minio/health/live
       images:
-        core:
-          app: core
+        identity-api:
+          app: identity-api
+        commerce-api:
+          app: commerce-api
+        commerce-worker:
+          app: commerce-worker
+        learning-api:
+          app: learning-api
+        learning-worker:
+          app: learning-worker
+        career-api:
+          app: career-api
+        career-worker:
+          app: career-worker
         app:
           app: app
           runtimePublicEnv: true
@@ -422,14 +592,6 @@ environments:
           app: cli
       verify:
         http:
-          - name: core liveness
-            url: https://api.next.staging.starci.org/health/live
-            status: 200
-            retry: true
-          - name: core readiness
-            url: https://api.next.staging.starci.org/health/ready
-            status: 200
-            retry: true
           - name: app home
             url: https://next.staging.starci.org/
             status: 200
@@ -438,6 +600,11 @@ environments:
             url: https://api.next.staging.starci.org/auth/session
             status: 401
             contains: IDENTITY_REFRESH_INVALID
+            retry: true
+          - name: auth jwks
+            url: https://api.next.staging.starci.org/auth/jwks
+            status: 200
+            contains: keys
             retry: true
           - name: device socket through the app host
             url: https://next.staging.starci.org/socket.io/?EIO=4&transport=polling
@@ -472,11 +639,25 @@ environments:
           probes:
             - name: database
               tcp: db:5432
+            - name: nats
+              tcp: nats:4222
             - name: storage
               url: http://storage:9000/minio/health/live
       images:
-        core:
-          app: core
+        identity-api:
+          app: identity-api
+        commerce-api:
+          app: commerce-api
+        commerce-worker:
+          app: commerce-worker
+        learning-api:
+          app: learning-api
+        learning-worker:
+          app: learning-worker
+        career-api:
+          app: career-api
+        career-worker:
+          app: career-worker
         app:
           app: app
           runtimePublicEnv: true
@@ -492,14 +673,6 @@ environments:
           app: cli
       verify:
         http:
-          - name: core liveness
-            url: https://api.next.starci.org/health/live
-            status: 200
-            retry: true
-          - name: core readiness
-            url: https://api.next.starci.org/health/ready
-            status: 200
-            retry: true
           - name: app home
             url: https://next.starci.org/
             status: 200
@@ -508,6 +681,11 @@ environments:
             url: https://api.next.starci.org/auth/session
             status: 401
             contains: IDENTITY_REFRESH_INVALID
+            retry: true
+          - name: auth jwks
+            url: https://api.next.starci.org/auth/jwks
+            status: 200
+            contains: keys
             retry: true
           - name: device socket through the app host
             url: https://next.starci.org/socket.io/?EIO=4&transport=polling
@@ -525,11 +703,14 @@ database:
     member: db
     key: DB_APP_PASSWORD
   databases:
+    identity: {}
+    commerce: {}
     core:
       baseline: baseline
       adopt:
         legacyHistory:
           - primary_migrations
+    career: {}
 
 data:
   stores:
@@ -545,6 +726,7 @@ data:
     - {component: ingress, rebuild: the ingress re-issues its certificates (ACME)}
     - {component: qdrant, from: database, rebuild: "cli mcp reindex rebuilds the vector index from the database and the content sources; points of removed content are deleted by the same job"}
     - {component: redis, from: database, rebuild: "BullMQ jobs are born from Postgres outbox rows; a job Redis lost is added again by the relay from its waiting row"}
+    - {component: nats, from: database, rebuild: "JetStream streams and durable consumers are recreated on startup; outbox relays republish undelivered events from Postgres"}
   sets:
     # The content of the product: the Essentials (labs and courses), and the check set of Projects (catalog, probes, learner kit). The one path in (R435): the bring-up's
     # seed step reads the standard at this commit, never a clone or a content-sync command. Move the pin by editing `commit`; a moved pin is reported

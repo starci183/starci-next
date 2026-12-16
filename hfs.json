@@ -9,45 +9,169 @@
   },
   "hfs": 3,
   "databases": {
+    "identity": {
+      "schema": "identity",
+      "apps": ["identity-api", "cli"],
+      "roles": { "app": "app_be" }
+    },
+    "commerce": {
+      "schema": "commerce",
+      "apps": ["commerce-api", "commerce-worker", "cli"],
+      "roles": { "app": "app_be" }
+    },
     "core": {
       "schema": "public",
-      "apps": ["core", "cli"],
+      "apps": ["learning-api", "learning-worker", "cli"],
       "roles": { "app": "app_be" },
       "bootstrapRoleReplay": {
         "file": "20261120150100_app-role-row-security.sql",
         "sha256": "3aefafdb060851d9139d5427d099101153adb491d37216e262b255072f97698e"
       }
+    },
+    "career": {
+      "schema": "career",
+      "apps": ["career-api", "career-worker", "cli"],
+      "roles": { "app": "app_be" }
     }
   },
   "kind": "app",
   "project": "starci-next",
   "sides": {
     "be": {
-      "connections": [{ "name": "core", "envPrefix": "CORE_DB", "owner": "core", "isolation": "schema", "provider": "postgres" }],
+      "connections": [
+        { "name": "identity", "envPrefix": "IDENTITY_DB", "owner": "identity", "isolation": "schema", "provider": "postgres" },
+        { "name": "commerce", "envPrefix": "COMMERCE_DB", "owner": "commerce", "isolation": "schema", "provider": "postgres" },
+        { "name": "core", "envPrefix": "CORE_DB", "owner": "core", "isolation": "schema", "provider": "postgres" },
+        { "name": "career", "envPrefix": "CAREER_DB", "owner": "career", "isolation": "schema", "provider": "postgres" }
+      ],
       "apps": [
         {
-          "name": "core",
+          "name": "identity-api",
           "kind": "api",
           "boot": {
-            "module": "apps/core/src/boot.ts",
+            "module": "apps/identity-api/src/boot.ts",
             "factory": "bootRoot",
             "env": {
-              "PORT": "3000",
+              "PORT": "3001",
               "HTTP_SECURITY_ALLOWED_ORIGINS": "https://fixture.example",
-              "CORE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
-              "CORE_DB_SCHEMA": "public",
+              "IDENTITY_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "IDENTITY_DB_SCHEMA": "identity",
+              "NATS_URL": "nats://127.0.0.1:4222",
               "AUTH_JWT_ISSUER": "https://api.fixture.example",
               "AUTH_JWT_PRIVATE_KEY": "fixture-only",
               "AUTH_WEB_ORIGIN": "https://app.fixture.example",
               "STORAGE_ENDPOINT": "http://127.0.0.1:9000",
               "STORAGE_REGION": "us-east-1",
               "STORAGE_BUCKET": "fixture",
-              "REALTIME_HUB": "memory",
               "STORAGE_ACCESS_KEY_ID": "fixture-key-id",
               "STORAGE_SECRET_ACCESS_KEY": "fixture-only-value",
               "MAIL_HOST": "127.0.0.1",
               "MAIL_FROM_NAME": "Fixture",
               "MAIL_FROM": "fixture@fixture.example"
+            },
+            "timeoutMs": 60000
+          }
+        },
+        {
+          "name": "commerce-api",
+          "kind": "api",
+          "boot": {
+            "module": "apps/commerce-api/src/boot.ts",
+            "factory": "bootRoot",
+            "env": {
+              "PORT": "3002",
+              "HTTP_SECURITY_ALLOWED_ORIGINS": "https://fixture.example",
+              "COMMERCE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "COMMERCE_DB_SCHEMA": "commerce",
+              "NATS_URL": "nats://127.0.0.1:4222",
+              "AUTH_JWT_ISSUER": "https://api.fixture.example"
+            },
+            "timeoutMs": 60000
+          }
+        },
+        {
+          "name": "commerce-worker",
+          "kind": "worker",
+          "boot": {
+            "module": "apps/commerce-worker/src/boot.ts",
+            "factory": "bootRoot",
+            "env": {
+              "COMMERCE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "COMMERCE_DB_SCHEMA": "commerce",
+              "NATS_URL": "nats://127.0.0.1:4222"
+            },
+            "timeoutMs": 60000
+          }
+        },
+        {
+          "name": "learning-api",
+          "kind": "api",
+          "boot": {
+            "module": "apps/learning-api/src/boot.ts",
+            "factory": "bootRoot",
+            "env": {
+              "PORT": "3003",
+              "HTTP_SECURITY_ALLOWED_ORIGINS": "https://fixture.example",
+              "CORE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "CORE_DB_SCHEMA": "public",
+              "NATS_URL": "nats://127.0.0.1:4222",
+              "AUTH_JWT_ISSUER": "https://api.fixture.example",
+              "STORAGE_ENDPOINT": "http://127.0.0.1:9000",
+              "STORAGE_REGION": "us-east-1",
+              "STORAGE_BUCKET": "fixture",
+              "STORAGE_ACCESS_KEY_ID": "fixture-key-id",
+              "STORAGE_SECRET_ACCESS_KEY": "fixture-only-value"
+            },
+            "timeoutMs": 60000
+          }
+        },
+        {
+          "name": "learning-worker",
+          "kind": "worker",
+          "boot": {
+            "module": "apps/learning-worker/src/boot.ts",
+            "factory": "bootRoot",
+            "env": {
+              "CORE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "CORE_DB_SCHEMA": "public",
+              "NATS_URL": "nats://127.0.0.1:4222"
+            },
+            "timeoutMs": 60000
+          }
+        },
+        {
+          "name": "career-api",
+          "kind": "api",
+          "boot": {
+            "module": "apps/career-api/src/boot.ts",
+            "factory": "bootRoot",
+            "env": {
+              "PORT": "3004",
+              "HTTP_SECURITY_ALLOWED_ORIGINS": "https://fixture.example",
+              "CAREER_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "CAREER_DB_SCHEMA": "career",
+              "NATS_URL": "nats://127.0.0.1:4222",
+              "AUTH_JWT_ISSUER": "https://api.fixture.example",
+              "REALTIME_HUB": "memory",
+              "STORAGE_ENDPOINT": "http://127.0.0.1:9000",
+              "STORAGE_REGION": "us-east-1",
+              "STORAGE_BUCKET": "fixture",
+              "STORAGE_ACCESS_KEY_ID": "fixture-key-id",
+              "STORAGE_SECRET_ACCESS_KEY": "fixture-only-value"
+            },
+            "timeoutMs": 60000
+          }
+        },
+        {
+          "name": "career-worker",
+          "kind": "worker",
+          "boot": {
+            "module": "apps/career-worker/src/boot.ts",
+            "factory": "bootRoot",
+            "env": {
+              "CAREER_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "CAREER_DB_SCHEMA": "career",
+              "NATS_URL": "nats://127.0.0.1:4222"
             },
             "timeoutMs": 60000
           }
@@ -59,8 +183,14 @@
             "module": "apps/cli/src/boot.ts",
             "factory": "bootRoot",
             "env": {
+              "IDENTITY_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "IDENTITY_DB_SCHEMA": "identity",
+              "COMMERCE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "COMMERCE_DB_SCHEMA": "commerce",
               "CORE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
-              "CORE_DB_SCHEMA": "public"
+              "CORE_DB_SCHEMA": "public",
+              "CAREER_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "CAREER_DB_SCHEMA": "career"
             },
             "timeoutMs": 60000
           }
@@ -73,10 +203,10 @@
           "bundle": true
         }
       ],
-      "kinds": ["api", "cli", "client-cli", "realtime", "webhooks"],
-      "patterns": ["webhooks", "realtime"],
+      "kinds": ["api", "worker", "cli", "client-cli", "realtime", "webhooks"],
+      "patterns": ["webhooks", "realtime", "queue", "fenced-job", "event-bus", "projection"],
       "optionalSlots": ["be.contract.graphql", "be.contract.mcp-tools", "repo.i18n-dynamic-keys"],
-      "backing": ["redis", "qdrant"]
+      "backing": ["nats", "redis", "qdrant"]
     },
     "fe": {
       "apps": [
