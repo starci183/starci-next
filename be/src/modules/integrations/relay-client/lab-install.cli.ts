@@ -44,35 +44,37 @@ export interface InstallResult {
     readonly detail: string
 }
 
+/** Options for installing lab dependencies. */
+export interface InstallDepsOptions {
+    readonly env: Readonly<Record<string, string>>
+    readonly quiet: boolean
+    readonly say: (line: string) => void
+}
+
 /**
- * Installs the dependencies of a project folder when they are missing or stale, saying what it does in Vietnamese and English on
- * `say` (stderr for the MCP, whose stdout is JSON-RPC). `env` reaches the install so it sees the same compose project as the tests.
+ * Installs the dependencies of a project folder when they are missing or stale.
  */
 export const installDeps = async (
     io: CliIo,
     work: string,
     declared: string | undefined,
-    options: {
-        readonly env: Readonly<Record<string, string>>
-        readonly quiet: boolean
-        readonly say: (line: string) => void
-    },
+    options: InstallDepsOptions,
 ): Promise<InstallResult> => {
     const command = installCommandOf(declared, work)
     if (command === null) return { ok: true, detail: "no dependencies to install" }
     const stamp = stampOf(command, work)
     if (readTreeText(work, STAMP) === stamp) return { ok: true, detail: "dependencies already installed" }
-    options.say(`Đang cài thư viện của lab: ${command} (lần đầu có thể mất vài phút)...`)
+    options.say(`Dang cai thu vien cua lab: ${command} (lan dau co the mat vai phut)...`)
     options.say(`Installing the lab's dependencies: ${command} (the first time may take a few minutes)...`)
     const run = await io.runCommand(command, work, INSTALL_TIMEOUT_MS, options.env, options.quiet)
     if (run.exitCode !== 0) {
-        io.err(`Cài thư viện hỏng (exit ${run.exitCode}). Xem lỗi ở trên rồi chạy lại.`)
+        io.err(`Cai thu vien hong (exit ${run.exitCode}). Xem loi o tren roi chay lai.`)
         io.err(`The install failed (exit ${run.exitCode}). See the error above, then run again.`)
         return { ok: false, detail: `${command} failed (exit ${run.exitCode}).` }
     }
     // Written only after a green install, so a half install is tried again next time instead of being trusted.
     writeLabFile(work, STAMP, stamp)
-    options.say(`Đã cài xong thư viện (${Math.round(run.durationMs / 1000)} giây).`)
+    options.say(`Da cai xong thu vien (${Math.round(run.durationMs / 1000)} giay).`)
     options.say(`Dependencies installed (${Math.round(run.durationMs / 1000)} s).`)
     return { ok: true, detail: "dependencies installed" }
 }

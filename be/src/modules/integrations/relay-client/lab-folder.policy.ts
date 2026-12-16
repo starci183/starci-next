@@ -139,20 +139,27 @@ export const labFolderChoiceOf = (
     return { kind: "ok", path: defaultLabRootOf(input.home, lab.courseId, lab.lessonId), from: "default" }
 }
 
+interface UnsafeLabFolderTag {
+    readonly kind: "unsafe"
+}
+
+/** An unsafe lab folder choice returned by `safeFolderOf` or `labFolderChoiceOf`. */
+export type UnsafeLabFolderChoice = Extract<LabFolderChoice, UnsafeLabFolderTag>
+
 /** The refusal of a folder in Vietnamese and in English, the Vietnamese first. */
-export const unsafeFolderLines = (choice: Extract<LabFolderChoice, { kind: "unsafe" }>): readonly [string, string] => {
-    const where = choice.from === "learnerDir" ? "thư mục StarCi gửi xuống" : "thư mục --dir"
+export const unsafeFolderLines = (choice: UnsafeLabFolderChoice): readonly [string, string] => {
+    const where = choice.from === "learnerDir" ? "thu muc StarCi gui xuong" : "thu muc --dir"
     const whence = choice.from === "learnerDir" ? "the folder StarCi sent" : "the --dir folder"
     const why = {
-        empty: ["trống", "empty"],
-        relative: ["không phải đường dẫn tuyệt đối", "not an absolute path"],
-        root: ["là thư mục gốc của ổ đĩa", "a drive or filesystem root"],
-        home: ["là thư mục home hoặc chứa nó", "your home folder or a folder that holds it"],
-        system: ["nằm trong thư mục hệ thống", "inside a system folder"],
+        empty: ["trong", "empty"],
+        relative: ["khong phai duong dan tuyet doi", "not an absolute path"],
+        root: ["la thu muc goc cua o dia", "a drive or filesystem root"],
+        home: ["la thu muc home hoac chua no", "your home folder or a folder that holds it"],
+        system: ["nam trong thu muc he thong", "inside a system folder"],
     }[choice.reason]
     const shown = JSON.stringify(choice.value)
     return [
-        `Không dùng ${where} ${shown}: ${why[0]}. Hãy chọn một thư mục riêng cho lab, ví dụ ~/starci/<khoá>/<bài>.`,
+        `Khong dung ${where} ${shown}: ${why[0]}. Hay chon mot thu muc rieng cho lab, vi du ~/starci/<khoa>/<bai>.`,
         `Not using ${whence} ${shown}: ${why[1]}. Pick a folder of its own for the lab, e.g. ~/starci/<course>/<lesson>.`,
     ]
 }

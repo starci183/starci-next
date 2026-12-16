@@ -20,6 +20,8 @@ export interface CliDatabaseOptions {
 export interface CliAppOptions {
     /** The selected database connections before their owners' entities are bound. */
     readonly databases: CliDatabaseOptions
+    /** The active database connections in registration order. */
+    readonly databaseConnections: ReadonlyArray<DatabaseConnectionOptions>
     /** The SePay channel, or null when this instance serves no SePay rail. */
     readonly sepay: SepayOptions | null
     /** The payOS channel, or null when this instance serves no payOS rail. */
@@ -37,6 +39,7 @@ export interface CliAppOptions {
 /** Passes the parsed environment to composition without adding registrations. */
 export const createCliAppOptions = (env: CliEnv): CliAppOptions => ({
     databases: env.databases,
+    databaseConnections: env.databaseConnections,
     sepay: env.sepay,
     payos: env.payos,
     aiGateway: env.aiGateway,

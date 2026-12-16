@@ -4,7 +4,7 @@ import { isLabPath } from "./lab.policy"
 import { scenarioCasesOf } from "./scenario-report.policy"
 
 /** The most text one `lab.files` entry carries; a bigger file is sent with its hash alone. */
-export const SNAPSHOT_TEXT_MAX_BYTES = 64 * 1024
+export const SNAPSHOT_TEXT_MAX_BYTES: number = 64 * 1024
 /** The longest failure message of a test. */
 export const TEST_MESSAGE_MAX = 1000
 /** The longest test name. */
@@ -15,15 +15,20 @@ const TEST_TAG = /\[(?:test|scenario):([A-Za-z0-9._-]{1,64})\]/u
 /** The longest a run of tests may last, in milliseconds (a day: what the relay accepts). */
 const DURATION_MAX_MS = 86_400_000
 
+/** Strips leading and trailing dashes from a slug. */
+export const trimDashes = (text: string): string => {
+    let start = 0
+    let end = text.length
+    while (start < end && text.charAt(start) === "-") start += 1
+    while (end > start && text.charAt(end - 1) === "-") end -= 1
+    return text.slice(start, end)
+}
+
 /** The id of a test: its `[test:<id>]` or `[scenario:<id>]` tag, else the slug of its name. */
 const testIdOf = (name: string): string => {
     const tagged = TEST_TAG.exec(name)?.[1]
     if (tagged !== undefined) return tagged
-    const slug = name
-        .toLowerCase()
-        .replaceAll(/[^a-z0-9]+/gu, "-")
-        .replaceAll(/^-+|-+$/gu, "")
-        .slice(0, 64)
+    const slug = trimDashes(name.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-")).slice(0, 64)
     return slug === "" ? "test" : slug
 }
 
@@ -82,16 +87,22 @@ export const gradeTestsOf = (xml: string, ids: ReadonlyArray<string>): ReadonlyA
     })
 }
 
-/** True when the bytes read as UTF-8 text with no NUL. */
-const isText = (bytes: Buffer): boolean => {
-    if (bytes.includes(0)) return false
+interface TextDecodeCheck {
+    readonly ok: boolean
+    readonly cause?: unknown
+}
+
+const decodeUtf8 = (bytes: Buffer): TextDecodeCheck => {
     try {
         new TextDecoder("utf-8", { fatal: true }).decode(bytes)
-        return true
-    } catch {
-        return false
+        return { ok: true }
+    } catch (cause) {
+        return { ok: false, cause }
     }
 }
+
+/** True when the bytes read as UTF-8 text with no NUL. */
+const isText = (bytes: Buffer): boolean => !bytes.includes(0) && decodeUtf8(bytes).ok
 
 /**
  * The snapshot of the lab's files: only the requested paths that the lab's own `files` list allows (an exact, safe path), each with

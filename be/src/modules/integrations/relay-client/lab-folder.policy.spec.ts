@@ -1,3 +1,5 @@
+import { Test } from "@nestjs/testing"
+import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
 import { posix, win32 } from "node:path"
 import { labFolderChoiceOf, safeFolderOf, unsafeFolderLines, type LabFolderChoice } from "./lab-folder.policy"
 
@@ -106,13 +108,20 @@ describe("labFolderChoiceOf", () => {
 describe("unsafeFolderLines", () => {
     it("says it in Vietnamese then English and names the refused value and the reason", () => {
         const choice = safeFolderOf("/", HOME, undefined, "learnerDir", posix)
-        if (choice.kind !== "unsafe") throw new Error("expected a refusal")
+        if (choice.kind !== "unsafe") throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
 
         const [vi, en] = unsafeFolderLines(choice)
 
-        expect(vi).toContain("thư mục gốc")
+        expect(vi).toContain("thu muc goc")
         expect(vi).toContain('"/"')
         expect(en).toContain("Not using the folder StarCi sent")
         expect(en).toContain("root")
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

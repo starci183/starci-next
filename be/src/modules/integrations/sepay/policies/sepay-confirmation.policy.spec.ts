@@ -5,12 +5,14 @@ import type { SepayIpn } from "./sepay-confirmation.policy"
 const SECRET_KEY = "spec-ipn-secret-key"
 const POLICY: unique symbol = Symbol("sepay.confirmation-policy")
 
-const subject = async (): Promise<{
+interface SepayConfirmationPolicySubject {
     readonly authorized: typeof sepayDeliveryAuthorized
     readonly ipnOf: typeof sepayIpnOf
     readonly orderOf: typeof sepayOrderOf
     readonly stateOf: typeof sepayPaymentStateOf
-}> => {
+}
+
+const subject = async (): Promise<SepayConfirmationPolicySubject> => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             {

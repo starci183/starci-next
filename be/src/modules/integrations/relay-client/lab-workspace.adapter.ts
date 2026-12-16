@@ -43,11 +43,24 @@ export const labWorkspaceOf = (cwd: string): LabWorkspace => {
         : { kind: "invalid", root, problems: read.problems }
 }
 
+/** Last JUnit report read from a lab workspace. */
+export interface LabReportFile {
+    /** Raw JUnit XML text. */
+    readonly xml: string
+    /** ISO timestamp when the report was written. */
+    readonly writtenAt: string
+}
+
+/** One scratch file written into a temporary comparison folder. */
+export interface ScratchFileSpec {
+    /** File name inside the scratch folder. */
+    readonly name: string
+    /** UTF-8 file content. */
+    readonly content: string
+}
+
 /** The last JUnit report of the lab with when it was written, or null when there is none yet. */
-export const readLabReport = (
-    root: string,
-    manifest: LabManifest,
-): { readonly xml: string; readonly writtenAt: string } | null => {
+export const readLabReport = (root: string, manifest: LabManifest): LabReportFile | null => {
     const path = join(root, manifest.test.report)
     if (!existsSync(path) || !statSync(path).isFile()) return null
     return { xml: readFileSync(path, "utf8"), writtenAt: statSync(path).mtime.toISOString() }
@@ -71,27 +84,24 @@ const labSettingsOf = (env: ConfigEnv, courseId: string, lessonId: string): stri
 const labFolderFileOf = (env: ConfigEnv, courseId: string, lessonId: string): string =>
     join(labSettingsOf(env, courseId, lessonId), "folder.json")
 
-/**
- * The folder the learner chose for a lab with `lab start --dir`, or null when they kept the default `~/starci/<course>/<lesson>`.
- * Kept in the relay's settings (not in the lab folder, which may not exist yet) so a boot the web pushes later lands where they chose.
- */
-export const readLabFolder = (env: ConfigEnv, courseId: string, lessonId: string): string | null => {
-    const path = labFolderFileOf(env, courseId, lessonId)
+const readFolderRecord = (path: string): string | null => {
     if (!existsSync(path)) return null
     const read = jsonOf(readFileSync(path, "utf8"))
     return read.kind === "read" && isRecord(read.value) && typeof read.value.dir === "string" ? read.value.dir : null
 }
 
+const writeFolderRecord = (path: string, dir: string): void => {
+    mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
+    writeFileSync(path, `${JSON.stringify({ dir })}\n`, { encoding: "utf8", mode: 0o600 })
+}
+
+/** The folder the learner chose for a lab with `lab start --dir`, or null when they kept the default. */
+export const readLabFolder = (env: ConfigEnv, courseId: string, lessonId: string): string | null =>
+    readFolderRecord(labFolderFileOf(env, courseId, lessonId))
+
 /** Records the folder of a lab, readable by this user alone. */
 export const writeLabFolder = (env: ConfigEnv, courseId: string, lessonId: string, dir: string): void => {
-    const path = labFolderFileOf(env, courseId, lessonId)
-    mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
-    writeFileSync(
-        path,
-        `${JSON.stringify({ dir })}
-`,
-        { encoding: "utf8", mode: 0o600 },
-    )
+    writeFolderRecord(labFolderFileOf(env, courseId, lessonId), dir)
 }
 
 /** Forgets the folder `lab start --dir` recorded, so the web's `learnerDir` (else the default) applies again. */
@@ -99,27 +109,17 @@ export const clearLabFolder = (env: ConfigEnv, courseId: string, lessonId: strin
     rmSync(labFolderFileOf(env, courseId, lessonId), { force: true })
 }
 
-/** The file that names the folder a lab was last booted into, apart from `folder.json` so a booted folder never passes for a typed `--dir`. */
+/** The file that names the folder a lab was last booted into, apart from `folder.json`. */
 const bootedFolderFileOf = (env: ConfigEnv, courseId: string, lessonId: string): string =>
     join(labSettingsOf(env, courseId, lessonId), "booted.json")
 
-/**
- * The folder the lab was last booted into on this machine, or null before any boot. Kept beside `folder.json` in the relay's settings:
- * the manifest of a grade or a test carries no `learnerDir`, so this is how those commands find a lab the web placed elsewhere.
- */
-export const readBootedFolder = (env: ConfigEnv, courseId: string, lessonId: string): string | null => {
-    const path = bootedFolderFileOf(env, courseId, lessonId)
-    if (!existsSync(path)) return null
-    const read = jsonOf(readFileSync(path, "utf8"))
-    return read.kind === "read" && isRecord(read.value) && typeof read.value.dir === "string" ? read.value.dir : null
-}
+/** The folder the lab was last booted into on this machine, or null before any boot. */
+export const readBootedFolder = (env: ConfigEnv, courseId: string, lessonId: string): string | null =>
+    readFolderRecord(bootedFolderFileOf(env, courseId, lessonId))
 
 /** Records the folder a lab booted into, readable by this user alone. */
 export const writeBootedFolder = (env: ConfigEnv, courseId: string, lessonId: string, dir: string): void => {
-    const path = bootedFolderFileOf(env, courseId, lessonId)
-    mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
-    writeFileSync(path, `${JSON.stringify({ dir })}
-`, { encoding: "utf8", mode: 0o600 })
+    writeFolderRecord(bootedFolderFileOf(env, courseId, lessonId), dir)
 }
 
 /**
@@ -170,7 +170,7 @@ export const readTextFile = (path: string): string | null => (existsSync(path) ?
  * StarCi served this way: they never land in the learner's checkout, so no reference file is left lying beside the learner's own.
  */
 export const withScratchFiles = async <T>(
-    files: ReadonlyArray<{ readonly name: string; readonly content: string }>,
+    files: ReadonlyArray<ScratchFileSpec>,
     work: (dir: string) => Promise<T>,
 ): Promise<T> => {
     const dir = mkdtempSync(join(tmpdir(), "starci-rungs-"))

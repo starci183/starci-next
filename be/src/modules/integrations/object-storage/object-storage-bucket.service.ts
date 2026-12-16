@@ -23,7 +23,11 @@ export class ObjectStorageBucketService implements OnModuleInit {
             await this.storage.ensureBucket(this.bucket)
         } catch (cause) {
             if (!isUnavailable(cause)) throw cause
-            this.logger.error(ObjectStorageLogEvent.BucketUnconfirmed, cause, { bucket: this.bucket })
+            this.logUnconfirmed(cause)
         }
+    }
+
+    private logUnconfirmed(cause: unknown): void {
+        this.logger.error(ObjectStorageLogEvent.BucketUnconfirmed, cause, { bucket: this.bucket })
     }
 }

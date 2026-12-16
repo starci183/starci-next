@@ -1,17 +1,18 @@
 import { Injectable } from "@nestjs/common"
-import { recordValue } from "@starci/seed"
-import type {
-    DataEntry,
-    ImportOptions,
-    ImportReport,
-    RefusedKey,
-    SetImport,
-    StoreAdapter,
-    StoreDescription,
+import {
+    recordValue,
+    type DataEntry,
+    type ImportOptions,
+    type ImportReport,
+    type RefusedKey,
+    type SetImport,
+    type StoreAdapter,
+    type StoreDescription,
 } from "@starci/seed"
-import type { SeedSet, StoreIdentity } from "./seed.contracts"
+import { eachInOrder } from "@modules/platform/primitives"
+import { SeedError, SeedErrorCode } from "./errors/seed.error"
+import { SeedRefusal, type SeedSet, type StoreIdentity } from "./seed.contracts"
 import { InjectDatabaseSeedSets } from "./seed.decorators"
-import { SeedRefusal } from "./seed.errors"
 
 /** An export of no entry: its iterator is done at once. */
 const NO_ENTRIES: AsyncIterable<DataEntry> = {
@@ -29,7 +30,11 @@ export const RETIRED_SETS: ReadonlyArray<string> = ["interview-overlay", "interv
 
 const RETIRED_REASON = "the mock interview feature was removed; the door reads these entries and writes nothing"
 
-const byName = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
+const byName = (left: string, right: string): number => {
+    if (left < right) return -1
+    if (left > right) return 1
+    return 0
+}
 
 /** The counts of one set while the entries stream in. */
 interface Tally {
@@ -62,7 +67,7 @@ export class DatabaseStore implements StoreAdapter {
         const named = [...this.sets.map((set) => set.set), ...RETIRED_SETS]
         return Promise.resolve({
             sets: named
-                .sort(byName)
+                .toSorted(byName)
                 .map((set) => ({ set, schema: `${STANDARD_FORMAT}/${set}`, form: "record" as const })),
             purposes: ["seed-standard"],
             canExport: false,
@@ -91,16 +96,21 @@ export class DatabaseStore implements StoreAdapter {
      * run alone, where it counts the keys the entries do not name as `removed`.
      */
     async import(entries: AsyncIterable<DataEntry>, options: ImportOptions): Promise<ImportReport> {
-        if (options.mode === "mirror" && !options.dryRun) throw new SeedRefusal("SEED_MIRROR_NOT_SUPPORTED")
+        if (options.mode === "mirror" && !options.dryRun) {
+            throw new SeedError({ code: SeedErrorCode.MirrorNotSupported })
+        }
         const tallies = new Map<string, Tally>()
-        for await (const entry of entries) {
+        const items: Array<DataEntry> = []
+        for await (const entry of entries) items.push(entry)
+        await eachInOrder(items, async (entry) => {
             const tally = tallies.get(entry.set) ?? emptyTally()
             tallies.set(entry.set, tally)
             tally.seen.add(entry.key)
             await this.take(entry, tally, options.dryRun)
-        }
+        })
         const sets: Array<SetImport> = []
-        for (const [name, tally] of [...tallies].sort(([left], [right]) => byName(left, right))) {
+        const ordered = [...tallies].toSorted(([left], [right]) => byName(left, right))
+        await eachInOrder(ordered, async ([name, tally]) => {
             const held = this.sets.find((set) => set.set === name)
             const absent =
                 options.mode === "mirror" && held !== undefined
@@ -114,10 +124,13 @@ export class DatabaseStore implements StoreAdapter {
                 removed: absent.length,
                 refused: tally.refused,
             })
-        }
+        })
         const moved = sets.some((item) => item.created + item.updated > 0)
         const refused = sets.some((item) => item.refused.length > 0)
-        return { sets, outcome: refused ? "partial" : moved ? "applied" : "unchanged" }
+        let outcome: ImportReport["outcome"] = "unchanged"
+        if (refused) outcome = "partial"
+        else if (moved) outcome = "applied"
+        return { sets, outcome }
     }
 
     /** The identity of the row a key names in a set, or null when the set is not held. */
@@ -141,8 +154,16 @@ export class DatabaseStore implements StoreAdapter {
             const outcome = dryRun ? await held.plan(entry.key, value) : await held.apply(entry.key, value)
             tally[outcome] += 1
         } catch (cause) {
-            if (!(cause instanceof SeedRefusal)) throw cause
-            tally.refused.push({ key: entry.key, code: cause.code })
+            if (cause instanceof SeedRefusal) {
+                tally.refused.push({ key: entry.key, code: cause.code })
+                return
+            }
+            if (cause instanceof SeedError) {
+                const refusal = cause.params?.["refusal"]
+                tally.refused.push({ key: entry.key, code: typeof refusal === "string" ? refusal : cause.code })
+                return
+            }
+            throw cause
         }
     }
 }

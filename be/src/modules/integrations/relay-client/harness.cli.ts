@@ -4,6 +4,7 @@ import type {
     HarnessCiReportOptions,
     HarnessE2eOptions,
     HarnessPlan,
+    HarnessState,
     StageOutcome,
 } from "./harness.contracts"
 import {
@@ -92,12 +93,13 @@ export const pullBuild = async (io: CliIo, buildId: string, cwd: string): Promis
     const target = join(cwd, buildId)
     if (hasFolder(target)) {
         const had = readHarnessState(target)
+        const matchesSource = had?.sha256 === source.sha256
         io.out(
-            had?.sha256 === source.sha256
+            matchesSource
                 ? `Build ${buildId} is already in ./${buildId} at ${source.commit.slice(0, 10)}.`
                 : `./${buildId} already exists and is not this source; move it away and pull again.`,
         )
-        return had?.sha256 === source.sha256 ? 0 : 1
+        return matchesSource ? 0 : 1
     }
     const unpacked = await unpackSource(io, got.session, {
         noun: "build",
@@ -141,7 +143,17 @@ const buildRootOf = (cwd: string, buildId: string | undefined): string | null =>
         ? ([cwd, join(cwd, "..")].find((folder) => readHarnessState(folder) !== null) ?? null)
         : harnessRootOf(cwd, buildId)
 
-/** The uploads of one run: per stage `check.started` and a counts-only log, per e2e id one `harness-stage` result (contract §2.1). */
+const itemExitCodeOf = (passed: boolean, runExit: number): number => {
+    if (passed) return 0
+    return runExit === 0 ? 1 : runExit
+}
+
+const itemWhyOf = (passed: boolean, notRun: boolean): string => {
+    if (passed) return "passed"
+    return notRun ? "not run: no test carries its tag" : "failed"
+}
+
+/** The uploads of one run: per stage `check.started` and a counts-only log, per e2e id one `harness-stage` result (contract sec.2.1). */
 const uploadsOf = (
     io: CliIo,
     base: Readonly<Record<string, string>>,
@@ -172,16 +184,13 @@ const uploadsOf = (
                     slot: "harness-stage",
                     ref: item.id,
                     passed: item.passed,
-                    exitCode: item.passed ? 0 : runExit === 0 ? 1 : runExit,
+                    exitCode: itemExitCodeOf(item.passed, runExit),
                     durationMs: item.timeMs,
                     commit,
                     buildId,
                     stageId: stage.id,
                     envPresent: present,
-                    why: (item.passed ? "passed" : item.notRun ? "not run: no test carries its tag" : "failed").slice(
-                        0,
-                        WHY_MAX,
-                    ),
+                    why: itemWhyOf(item.passed, item.notRun).slice(0, WHY_MAX),
                 },
             })),
         ]
@@ -193,6 +202,48 @@ const uploadsOf = (
  * uploads one `harness-stage` result per e2e id as practice. Key variables are checked by NAME in `.env` and the environment; no
  * value is read into the CLI, printed or uploaded, and the e2e output is never uploaded (the log is a count).
  */
+const printE2ePlan = (
+    io: CliIo,
+    build: HarnessBuildSection,
+    state: HarnessState,
+    asked: ReadonlyArray<ReturnType<typeof stagesAsked> extends ReadonlyArray<infer T> | null ? T : never>,
+    keys: KeyCheck,
+    options: HarnessE2eOptions,
+): ReadonlyArray<string> => {
+    if (build.source.commit !== state.commit) {
+        io.out(
+            `Note: StarCi now signs source ${build.source.commit.slice(0, 10)}; this folder is ${state.commit.slice(0, 10)}.`,
+        )
+    }
+    keys.missing.forEach((key) =>
+        io.out(
+            `Key ${key.id}: none of ${key.anyOf.join(", ")} is set (put one in ${state.buildId}/.env); stages that call the model will fail.`,
+        ),
+    )
+    const stageIds = asked.map((item) => item.stage.id)
+    io.out(`Build ${build.buildId}: ${asked.length} stage(s), signed by StarCi.`)
+    if (options.install) io.out(`  install: ${build.install}   (in ${build.dir})`)
+    io.out(
+        `  e2e: ${build.e2e}   (in ${build.dir}, at most ${E2E_TIMEOUT_MS / 60_000} min, STARCI_STAGE=${stageIds.join(",")})`,
+    )
+    return stageIds
+}
+
+const runInstallIfAsked = async (
+    io: CliIo,
+    root: string,
+    build: HarnessBuildSection,
+    install: boolean,
+): Promise<boolean> => {
+    if (!install) return true
+    const installed = await io.runCommand(build.install, join(root, build.dir), INSTALL_TIMEOUT_MS)
+    if (installed.exitCode !== 0) {
+        io.err(`The install command failed (exit ${installed.exitCode}); the e2e was not run.`)
+        return false
+    }
+    return true
+}
+
 export const e2eBuild = async (
     io: CliIo,
     buildId: string | undefined,
@@ -215,22 +266,8 @@ export const e2eBuild = async (
         )
         return 1
     }
-    if (build.source.commit !== state.commit)
-        io.out(
-            `Note: StarCi now signs source ${build.source.commit.slice(0, 10)}; this folder is ${state.commit.slice(0, 10)}.`,
-        )
     const keys = keyCheckOfRoot(io, root, build)
-    keys.missing.forEach((key) =>
-        io.out(
-            `Key ${key.id}: none of ${key.anyOf.join(", ")} is set (put one in ${state.buildId}/.env); stages that call the model will fail.`,
-        ),
-    )
-    const stageIds = asked.map((item) => item.stage.id)
-    io.out(`Build ${build.buildId}: ${asked.length} stage(s), signed by StarCi.`)
-    if (options.install) io.out(`  install: ${build.install}   (in ${build.dir})`)
-    io.out(
-        `  e2e: ${build.e2e}   (in ${build.dir}, at most ${E2E_TIMEOUT_MS / 60_000} min, STARCI_STAGE=${stageIds.join(",")})`,
-    )
+    const stageIds = printE2ePlan(io, build, state, asked, keys, options)
     if (!options.yes && !(await io.confirm("Run these commands on this machine?"))) {
         io.out("Nothing was run.")
         return 0
@@ -242,13 +279,7 @@ export const e2eBuild = async (
     }
     const acked = await flush(io, got.session, [...readQueue(io.env), ack])
     writeQueue(io.env, acked)
-    if (options.install) {
-        const installed = await io.runCommand(build.install, join(root, build.dir), INSTALL_TIMEOUT_MS)
-        if (installed.exitCode !== 0) {
-            io.err(`The install command failed (exit ${installed.exitCode}); the e2e was not run.`)
-            return 1
-        }
-    }
+    if (!(await runInstallIfAsked(io, root, build, options.install))) return 1
     removeFile(join(root, build.report))
     const run = await io.runCommand(build.e2e, join(root, build.dir), E2E_TIMEOUT_MS, {
         STARCI_STAGE: options.stage === undefined ? "" : stageIds.join(","),
@@ -267,26 +298,21 @@ export const e2eBuild = async (
     return stages.every((stage) => stage.passed) && run.exitCode === 0 ? 0 : 1
 }
 
-/**
- * `starci-relay harness ci-report [--report path] [--stage n]`: for a GitHub Actions run with `permissions: id-token: write`. It reads the
- * plan from `.starci-harness.json` (no device, no network to learn it), reads the JUnit report the workflow's e2e step wrote, prints
- * the stage table and posts one OIDC-attested delivery to the harness-ci door (`postHarnessCiReport`; no Project, no Premium, no secret).
- */
-export const ciReportBuild = async (io: CliIo, options: HarnessCiReportOptions, cwd: string): Promise<number> => {
+export const ciReportBuild = (io: CliIo, options: HarnessCiReportOptions, cwd: string): Promise<number> => {
     const state = readHarnessState(cwd)
     if (state === null) {
         io.err("No build marker (.starci-harness.json) here; run this from the folder harness pull made.")
-        return 1
+        return Promise.resolve(1)
     }
     const asked = stagesAsked(state, options.stage)
     if (asked === null) {
         io.err(`Build ${state.buildId} has no stage ${options.stage ?? ""}.`)
-        return 1
+        return Promise.resolve(1)
     }
     const report = readText(join(cwd, options.report ?? state.report))
     if (report === null) {
         io.err(`No JUnit report at ${options.report ?? state.report}: run the e2e step first.`)
-        return 1
+        return Promise.resolve(1)
     }
     const stages = stageOutcomesOf(scenarioCasesOf(report), asked)
     stageTableOf(stages).forEach((line) => io.out(line))

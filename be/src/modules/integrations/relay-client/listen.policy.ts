@@ -27,8 +27,16 @@ export type LabRequestRead =
 const COMMAND = /^starci-relay run ([a-z0-9-]+) --scenario ([a-z0-9-]+)((?: --guard [a-z0-9-]+=off)*)$/u
 const GUARD = / --guard ([a-z0-9-]+)=off/gu
 
+/** Signed manifest frame payload and signature. */
+export interface ManifestFrame {
+    /** Signed JSON payload text. */
+    readonly payload: string
+    /** Base64 Ed25519 signature. */
+    readonly signature: string
+}
+
 /** The `manifest` frame's signed text and signature, or null for any other frame. */
-export const manifestFrameOf = (frame: unknown): { readonly payload: string; readonly signature: string } | null => {
+export const manifestFrameOf = (frame: unknown): ManifestFrame | null => {
     if (!isRecord(frame) || frame.type !== "manifest" || !isRecord(frame.manifest)) return null
     const { payload, signature } = frame.manifest
     return typeof payload === "string" && typeof signature === "string" ? { payload, signature } : null
@@ -73,7 +81,7 @@ export const runRequestOf = (payload: string, deviceId: string | undefined, nowM
         return { kind: "ignored", reason: "not a lesson run request" }
     if (deviceId !== undefined && target !== deviceId) return { kind: "ignored", reason: "issued to another device" }
     if (isStale(issuedAt, nowMs)) return { kind: "ignored", reason: "stale request" }
-    const check = Array.isArray(checks) && checks.length === 1 ? checks[0] : undefined
+    const check: unknown = Array.isArray(checks) && checks.length === 1 ? checks[0] : undefined
     const matched = isRecord(check) && typeof check.command === "string" ? COMMAND.exec(check.command) : null
     if (matched === null) return { kind: "ignored", reason: "not a starci-relay run command" }
     const lessonId = String(matched[1])

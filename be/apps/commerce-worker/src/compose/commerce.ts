@@ -9,10 +9,10 @@ import type { CommerceWorkerOptions } from "../commerce-worker.options"
 
 /** The commerce area of commerce-worker: Premium entitlements, purchases and the two payment rails. */
 export const commerceModules = (options: CommerceWorkerOptions): Array<DynamicModule> => [
-    EntitlementModule.register({ isGlobal: true, ...options.entitlement }),
-    PurchaseModule.register({ isGlobal: true, ...options.purchase }),
-    SepayModule.register({ isGlobal: true, channel: options.sepay }),
     PayosModule.register({ isGlobal: true, channel: options.payos }),
+    SepayModule.register({ isGlobal: true, channel: options.sepay }),
+    PurchaseModule.register({ isGlobal: true, ...options.purchase }),
+    EntitlementModule.register({ isGlobal: true, ...options.entitlement }),
 ]
 
 /** The error kind tables of the commerce area. */

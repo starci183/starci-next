@@ -39,12 +39,14 @@ const DOCUMENTED_SIGNING_TEXT =
     "success_url=https://yoursite.com/payment/success,error_url=https://yoursite.com/payment/error," +
     "cancel_url=https://yoursite.com/payment/cancel"
 
-const subject = async (): Promise<{
+interface SepayCheckoutPolicySubject {
     readonly payable: typeof sepayCheckoutPayable
     readonly fields: typeof sepayCheckoutFields
     readonly text: typeof sepaySigningText
     readonly signature: typeof sepayCheckoutSignature
-}> => {
+}
+
+const subject = async (): Promise<SepayCheckoutPolicySubject> => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             {

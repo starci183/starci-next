@@ -22,9 +22,10 @@ export const fixPromptOf = (lesson: LessonSection, scenarioId: string, last: Las
         }
     if (last.passed)
         return { kind: "none", line: `Scenario ${scenarioId} passed on its last run; there is nothing to fix.` }
-    const failing = last.failing.map(
-        (test) => `- ${test.name}${test.message === "" ? "" : `: ${hintOf(test.message)}`}`,
-    )
+    const failing = last.failing.map((test) => {
+        const suffix = test.message === "" ? "" : `: ${hintOf(test.message)}`
+        return `- ${test.name}${suffix}`
+    })
     const invariant = last.invariantIds.map((id) => `${lesson.invariants[id] ?? id} (${id})`)
     const lines = [
         `I am working in the repo of the lesson "${lesson.lessonId}" (TypeScript project in "${lesson.dir}").`,

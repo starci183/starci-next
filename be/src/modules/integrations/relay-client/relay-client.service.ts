@@ -8,7 +8,7 @@ import { InjectTimer, type Timer } from "@modules/platform/retry"
 import { ManifestPolicy } from "./manifest.policy"
 import { devicesCommand, loginCommand, logoutCommand, pairCommand, rootCommand, statusCommand } from "./pairing.cli"
 import { nodeLabHost } from "./lab-host.adapter"
-import { RELAY_VERSION } from "./relay-version"
+import { RELAY_VERSION } from "./relay-version.config"
 import { installServiceCommand, isServiceInstalled, uninstallServiceCommand } from "./service.cli"
 import { nodeServiceHost } from "./service-host.adapter"
 import type { ServiceHost } from "./service.policy"
@@ -18,7 +18,7 @@ import {
     InjectRelayCorrelation,
     InjectRelayTerminal,
 } from "./relay-client.decorators"
-import type { CliIo, FetchAnswer, FetchInit, TerminalPort } from "./relay-client.contracts"
+import type { CliIo, DownloadResult, FetchAnswer, FetchInit, TerminalPort } from "./relay-client.contracts"
 import type { RelayClientModuleOptions } from "./relay-client.options"
 import type { InitOptions, RelayClientPort } from "./relay-client.port"
 import { ProjectKitService } from "./project-kit.service"
@@ -247,6 +247,7 @@ export class RelayClientService implements RelayClientPort {
 
     /** The learner CLI's terminal and ports, plus what the harness commands add: processes, the home folder, the agent programs. */
     private harnessIo(): HarnessIo {
+        const codexHome = this.io.env.readEnv?.("CODEX_HOME")
         return {
             ...this.io,
             proc: new NodeProcessPort(),
@@ -255,15 +256,12 @@ export class RelayClientService implements RelayClientPort {
                 claude: this.io.env.STARCI_NEXT_CLAUDE_BIN ?? "claude",
                 codex: this.io.env.STARCI_NEXT_CODEX_BIN ?? "codex",
             },
-            processEnv: process.env,
+            processEnv: codexHome === undefined ? {} : { CODEX_HOME: codexHome },
         }
     }
 
     /** GETs the bytes behind a signed URL; no answer (refused, timed out, cut) answers status 0 with no bytes. */
-    private async fetchBytes(
-        url: string,
-        bearer: string | undefined,
-    ): Promise<{ readonly status: number; readonly bytes: Buffer }> {
+    private async fetchBytes(url: string, bearer: string | undefined): Promise<DownloadResult> {
         try {
             const answer = await this.http.request({
                 correlationId: this.correlationId,
@@ -274,8 +272,8 @@ export class RelayClientService implements RelayClientPort {
                 timeoutMs: DOWNLOAD_TIMEOUT_MS,
             })
             return { status: answer.status, bytes: Buffer.isBuffer(answer.body) ? answer.body : Buffer.alloc(0) }
-        } catch {
-            return { status: 0, bytes: Buffer.alloc(0) }
+        } catch (cause) {
+            return { status: 0, bytes: Buffer.alloc(0), cause }
         }
     }
 

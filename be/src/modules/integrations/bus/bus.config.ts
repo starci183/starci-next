@@ -1,14 +1,38 @@
-import type { BusAdapterConfig } from "@starci/bus"
 import type { EnvSource } from "@modules/platform/config"
-import type { AppBusOptions } from "./bus.options"
 
 const BUS_TRANSPORTS: ReadonlyArray<"event-emitter" | "nats"> = ["event-emitter", "nats"]
 const DEFAULT_POLL_INTERVAL_MS = 250
 const DEFAULT_BATCH_SIZE = 50
 const DEFAULT_NATS_STREAM = "STARCI_EVENTS"
 
+/** In-process EventEmitter bus transport configuration. */
+export interface EventEmitterBusAdapterConfig {
+    /** Transport discriminator. */
+    readonly kind: "event-emitter"
+}
+
+/** NATS JetStream bus transport configuration. */
+export interface NatsBusAdapterConfig {
+    /** Transport discriminator. */
+    readonly kind: "nats"
+    /** NATS server URLs. */
+    readonly servers: ReadonlyArray<string>
+    /** JetStream stream name. */
+    readonly stream: string
+}
+
+/** Environment-configured bus transport adapter (excludes programmatic custom transports). */
+export type EnvBusAdapterConfig = EventEmitterBusAdapterConfig | NatsBusAdapterConfig
+
 /** Bus configuration parsed from environment variables; `connection`, `schema`, `outboxOnly`, and `isGlobal` are chosen by the app root. */
-export type AppBusConfig = Pick<AppBusOptions, "adapter" | "pollIntervalMs" | "batchSize">
+export interface AppBusConfig {
+    /** Selected transport adapter from environment variables. */
+    readonly adapter: EnvBusAdapterConfig
+    /** Outbox relay polling interval in milliseconds. */
+    readonly pollIntervalMs: number
+    /** Maximum outbox rows claimed per relay batch. */
+    readonly batchSize: number
+}
 
 const parseServers = (raw: string): ReadonlyArray<string> =>
     raw
@@ -16,7 +40,7 @@ const parseServers = (raw: string): ReadonlyArray<string> =>
         .map((entry) => entry.trim())
         .filter((entry) => entry.length > 0)
 
-const parseAdapter = (env: EnvSource): BusAdapterConfig => {
+const parseAdapter = (env: EnvSource): EnvBusAdapterConfig => {
     const kind = env.has("BUS_TRANSPORT") ? env.enum("BUS_TRANSPORT", BUS_TRANSPORTS) : "event-emitter"
     if (kind === "nats") {
         const servers = parseServers(env.string("BUS_NATS_SERVERS"))

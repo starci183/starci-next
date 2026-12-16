@@ -22,7 +22,7 @@ const input: PayosCheckoutInput = {
     correlationId: "c",
 }
 
-const subject = async (): Promise<{
+interface PayosCheckoutPolicySubject {
     readonly payable: typeof payosCheckoutPayable
     readonly request: typeof payosPaymentRequest
     readonly answerOf: typeof payosPaymentAnswerOf
@@ -30,7 +30,9 @@ const subject = async (): Promise<{
     readonly stateOf: typeof payosRequestStateOf
     readonly payableState: typeof payosRequestPayable
     readonly hostedUrl: typeof payosHostedCheckoutUrl
-}> => {
+}
+
+const subject = async (): Promise<PayosCheckoutPolicySubject> => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             {

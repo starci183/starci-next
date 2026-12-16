@@ -1,3 +1,4 @@
+import { eachInOrder } from "@modules/platform/primitives"
 import type { CliIo } from "./relay-client.contracts"
 import { servicePlanOf, type ServiceHost } from "./service.policy"
 
@@ -7,7 +8,9 @@ export const isServiceInstalled = (host: ServiceHost): boolean => host.exists(se
 /** Runs the commands in order and says whether the last one worked. */
 const runAll = async (host: ServiceHost, commands: ReadonlyArray<string>): Promise<boolean> => {
     let ok = true
-    for (const command of commands) ok = (await host.shell(command)) === 0
+    await eachInOrder(commands, async (command) => {
+        ok = (await host.shell(command)) === 0
+    })
     return ok
 }
 
@@ -15,18 +18,18 @@ const runAll = async (host: ServiceHost, commands: ReadonlyArray<string>): Promi
 export const installServiceCommand = async (io: CliIo, host: ServiceHost, yes: boolean): Promise<number> => {
     const plan = servicePlanOf(host)
     const question =
-        "Relay sẽ tự chạy mỗi khi bạn đăng nhập máy và chạy yêu cầu đã ký của StarCi mà không hỏi lại từng lần. Tiếp tục?"
+        "Relay se tu chay moi khi ban dang nhap may va chay yeu cau da ky cua StarCi ma khong hoi lai tung lan. Tiep tuc?"
     if (!yes && !(await io.confirm(question))) {
-        io.out("Chưa cài. Chạy lại với --yes nếu bạn muốn bỏ qua câu hỏi này.")
+        io.out("Chua cai. Chay lai voi --yes neu ban muon bo qua cau hoi nay.")
         return 0
     }
     await runAll(host, plan.stop)
     host.write(plan.path, plan.content)
     if (!(await runAll(host, plan.start))) {
-        io.err(`Đã ghi ${plan.path} nhưng chưa khởi động được ngay. Đăng nhập lại máy là Relay tự chạy.`)
+        io.err(`Da ghi ${plan.path} nhung chua khoi dong duoc ngay. Dang nhap lai may la Relay tu chay.`)
         return 1
     }
-    io.out(`Đã bật Relay tự chạy khi đăng nhập (${plan.where}). Tắt bằng: starci-relay uninstall-service`)
+    io.out(`Da bat Relay tu chay khi dang nhap (${plan.where}). Tat bang: starci-relay uninstall-service`)
     return 0
 }
 
@@ -34,12 +37,12 @@ export const installServiceCommand = async (io: CliIo, host: ServiceHost, yes: b
 export const uninstallServiceCommand = async (io: CliIo, host: ServiceHost): Promise<number> => {
     const plan = servicePlanOf(host)
     if (!host.exists(plan.path)) {
-        io.out("Relay chưa được bật tự chạy, không có gì để gỡ.")
+        io.out("Relay chua duoc bat tu chay, khong co gi de go.")
         return 0
     }
     await runAll(host, plan.stop)
     host.remove(plan.path)
     if (host.platform === "linux") await host.shell("systemctl --user daemon-reload")
-    io.out("Đã tắt Relay tự chạy khi đăng nhập.")
+    io.out("Da tat Relay tu chay khi dang nhap.")
     return 0
 }

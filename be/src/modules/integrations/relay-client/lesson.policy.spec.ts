@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import { lessonOf } from "./lesson.policy"
 
 const SCENARIO = {
@@ -88,4 +89,11 @@ describe("lessonOf", () => {
 
         expect(lessonOf({ ...LESSON, scenarios: [hidden] })).toBeNull()
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

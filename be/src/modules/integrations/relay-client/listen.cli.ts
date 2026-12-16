@@ -1,3 +1,4 @@
+import { isRecord } from "@modules/platform/primitives"
 import type { CliIo } from "./relay-client.contracts"
 import { runLesson } from "./lesson.cli"
 import { labRequestOf, manifestFrameOf, runRequestOf, type RunRequestRead } from "./listen.policy"
@@ -35,17 +36,24 @@ interface ListenState {
     readonly lab: LabRunState
 }
 
+interface RequestKindTag {
+    readonly kind: "request"
+}
+
+type PushedRunRequest = Extract<RunRequestRead, RequestKindTag>
+
 /** The line that asks the learner: the lesson, the scenario and the guards the run switches off. */
-const askLine = (request: Extract<RunRequestRead, { kind: "request" }>): string =>
-    `StarCi (your AI asked) wants to run lesson ${request.lessonId}, scenario ${request.scenarioId}` +
-    `${request.guards.length === 0 ? "" : `, guards off: ${request.guards.join(", ")}`} on this machine. Run it?`
+const askLine = (request: PushedRunRequest): string => {
+    const guardsNote = request.guards.length === 0 ? "" : `, guards off: ${request.guards.join(", ")}`
+    return `StarCi (your AI asked) wants to run lesson ${request.lessonId}, scenario ${request.scenarioId}${guardsNote} on this machine. Run it?`
+}
 
 /** Handles one confirmed or refused request: the same verified path as `run`, which fetches a fresh signed manifest itself. */
 const handleRequest = async (
     io: CliIo,
     options: ListenOptions,
     cwd: string,
-    request: Extract<RunRequestRead, { kind: "request" }>,
+    request: PushedRunRequest,
 ): Promise<void> => {
     if (!options.autoConfirm && !(await io.confirm(askLine(request)))) {
         io.out("Not run.")
@@ -93,8 +101,8 @@ const handleFrame = (
     key: string,
     frame: unknown,
 ): void => {
-    if (typeof frame === "object" && frame !== null && (frame as { type?: unknown }).type === "hello") {
-        const { deviceId } = frame as { deviceId?: unknown }
+    if (isRecord(frame) && frame["type"] === "hello") {
+        const deviceId = frame["deviceId"]
         if (typeof deviceId === "string") state.deviceId = deviceId
         return
     }

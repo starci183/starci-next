@@ -38,9 +38,13 @@ const posted = (
     },
 })
 
-const build = async (
-    channel: PayosOptions | null,
-): Promise<{ client: PayosClient; logger: Logger; http: jest.Mocked<HttpClient> }> => {
+interface PayosClientHarness {
+    readonly client: PayosClient
+    readonly logger: Logger
+    readonly http: jest.Mocked<HttpClient>
+}
+
+const build = async (channel: PayosOptions | null): Promise<PayosClientHarness> => {
     const logger = mock<Logger>()
     const http = mock<HttpClient>()
     const moduleRef = await Test.createTestingModule({

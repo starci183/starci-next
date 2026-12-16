@@ -1,8 +1,8 @@
-import { createHash } from "node:crypto"
+import { createHash, timingSafeEqual } from "node:crypto"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import type { CliIo, PendingUpload } from "./relay-client.contracts"
-import type { LabFileSnapshot, LabHost, LabSection, LabStage, LabTest } from "./lab.contracts"
+import type { LabFileSnapshot, LabHost, LabSection, LabStage, LabTest, LabWatcherHandle } from "./lab.contracts"
 import {
     hasPath,
     hasRepository,
@@ -52,7 +52,7 @@ const COMMIT_SHOWN = 12
 /** What the lab commands remember between runs inside one `listen`: the file watcher, and the uploads one after another. */
 export interface LabRunState {
     /** The watcher of the last boot, until a new boot or the end of `listen`. */
-    watcher: { readonly close: () => void } | undefined
+    watcher: LabWatcherHandle | undefined
     /** The uploads in order: a watcher's upload never overtakes a stage's. */
     sending: Promise<void>
 }
@@ -85,6 +85,34 @@ interface LabCtx {
 interface StageResult {
     readonly ok: boolean
     readonly detail: string
+    readonly cause?: unknown
+}
+
+interface UnsafeFolderTag {
+    readonly kind: "unsafe"
+}
+
+type UnsafeLabFolderChoice = Extract<LabFolderChoice, UnsafeFolderTag>
+
+interface ChaosApplyOutcome {
+    readonly ok: boolean
+    readonly on: ReadonlyArray<string>
+}
+
+interface GradeRefusalResult {
+    readonly line: string
+    readonly failure: GradeFailure
+}
+
+interface AttemptOutcome {
+    readonly ok: boolean
+    readonly cause?: unknown
+}
+
+const sha256Matches = (actualHex: string, expectedHex: string): boolean => {
+    const left = Buffer.from(actualHex, "utf8")
+    const right = Buffer.from(expectedHex, "utf8")
+    return left.length === right.length && timingSafeEqual(left, right)
 }
 
 /** The folder of a lab on a machine: `lab start --dir`, then the `learnerDir` the server signed, then the folder it booted into, then `<home>/starci/<course>/<lesson>`. */
@@ -100,11 +128,7 @@ const folderChoiceOf = (
         home,
     })
 
-/**
- * The lab folder as the lines shown before a run name it, so what the learner is asked to confirm is where the lab really goes: the
- * folder they chose (`lab start --dir`, else the web's `learnerDir`), else the default. An unsafe `learnerDir` comes back as such, for
- * the caller to refuse before it asks anything. A build that cannot run labs (it only shows the lines) judges against the OS home.
- */
+/** The lab folder as the lines shown before a run name it, so what the learner is asked to confirm is where the lab really goes: the folder they chose (`lab start --dir`, else the web's `learnerDir`), else the default. An unsafe `learnerDir` comes back as such, for the caller to refuse before it asks anything. A build that cannot run labs (it only shows the lines) judges against the OS home. */
 export const labFolderOf = (
     io: CliIo,
     lab: Pick<LabSection, "courseId" | "lessonId" | "learnerDir">,
@@ -115,10 +139,7 @@ const workOf = (root: string, lab: Pick<LabSection, "dir">): string => (lab.dir 
 
 const composeBase = (lab: LabSection): string => `docker compose -p ${lab.project} -f ${lab.compose}`
 
-/**
- * The environment of every lab command. A lab's own scripts (its `npm test`) call a bare `docker compose`, which would take the compose
- * file's `name:` and start a second stack that collides on the ports of the one the boot started; COMPOSE_PROJECT_NAME outranks `name:`.
- */
+/** The environment of every lab command. A lab's own scripts (its `npm test`) call a bare `docker compose`, which would take the compose file's `name:` and start a second stack that collides on the ports of the one the boot started; COMPOSE_PROJECT_NAME outranks `name:`. */
 const composeEnv = (lab: LabSection): Readonly<Record<string, string>> => ({ COMPOSE_PROJECT_NAME: lab.project })
 
 /** Installs the lab's dependencies in a project folder before a test runs there (lab-install.cli.ts); progress goes to the terminal. */
@@ -135,7 +156,7 @@ const tell = (say: (line: string) => void, vi: string, en: string): void => {
 }
 
 /** Says why a folder was refused, in both languages, and answers the exit code of a run that stops there. */
-export const refuseFolder = (io: CliIo, choice: Extract<LabFolderChoice, { kind: "unsafe" }>): number => {
+export const refuseFolder = (io: CliIo, choice: UnsafeLabFolderChoice): number => {
     const [vi, en] = unsafeFolderLines(choice)
     tell(io.err, vi, en)
     return 1
@@ -144,10 +165,7 @@ export const refuseFolder = (io: CliIo, choice: Extract<LabFolderChoice, { kind:
 /** The path of the test report relative to the lab folder (git's own exclude file names paths from there). */
 const reportPathOf = (lab: LabSection): string => (lab.dir === "." ? lab.test.report : `${lab.dir}/${lab.test.report}`)
 
-/**
- * The lines that show what a lab manifest will run here: its commands come from the verified manifest alone. `folder` is the lab's
- * folder on this machine (`labFolderOf`), never a fixed `~/starci/...`: a learner who chose `--dir` must see that folder.
- */
+/** The lines that show what a lab manifest will run here: its commands come from the verified manifest alone. `folder` is the lab's folder on this machine (`labFolderOf`), never a fixed `~/starci/...`: a learner who chose `--dir` must see that folder. */
 export const labLinesOf = (lab: LabSection, folder: string): ReadonlyArray<string> => {
     const head = `Lab ${labTaskIdOf(lab)}: ${lab.action}.`
     const chaos = lab.chaosOn.length === 0 ? "none" : lab.chaosOn.join(", ")
@@ -161,18 +179,20 @@ export const labLinesOf = (lab: LabSection, folder: string): ReadonlyArray<strin
             where,
             tests,
         ]
-    if (lab.action === "boot")
+    if (lab.action === "boot") {
+        const seedLine = lab.seed === undefined ? "none" : `${lab.seed.command}   (at most ${lab.seed.timeoutMs / 1000}s)`
         return [
             head,
             `  source: ${lab.source.url} (sha256 checked, commit ${lab.source.commit.slice(0, 10)}) into ${folder}; a folder that is already there is kept as it is`,
             ...(lab.solution === undefined ? [] : [`  solution: ${lab.solution.url} into ${folder}-solution`]),
             where,
             `  compose: ${composeBase(lab)} up -d --build`,
-            `  seed: ${lab.seed === undefined ? "none" : `${lab.seed.command}   (at most ${lab.seed.timeoutMs / 1000}s)`}`,
+            `  seed: ${seedLine}`,
             tests,
             `  chaos on: ${chaos}`,
             `  watching: ${lab.files.join(", ") || "no files"}`,
         ]
+    }
     return [
         head,
         where,
@@ -188,13 +208,21 @@ export const labLinesOf = (lab: LabSection, folder: string): ReadonlyArray<strin
 export const labAskLine = (lab: LabSection): string =>
     `StarCi wants to ${lab.action} the lab ${labTaskIdOf(lab)} on this machine. Run it?`
 
+const flushUploads = async (c: LabCtx, uploads: ReadonlyArray<PendingUpload>): Promise<AttemptOutcome> => {
+    try {
+        writeQueue(c.io.env, await flush(c.io, c.session, [...readQueue(c.io.env), ...uploads]))
+        return { ok: true }
+    } catch (cause) {
+        c.io.err("An upload could not be saved to the queue.")
+        return { ok: false, cause }
+    }
+}
+
 /** Sends the uploads after the ones before them: the waiting ones go first, what StarCi does not accept stays queued for the next run. */
 const send = (c: LabCtx, uploads: ReadonlyArray<PendingUpload>): Promise<void> => {
-    c.state.sending = c.state.sending
-        .then(async () => {
-            writeQueue(c.io.env, await flush(c.io, c.session, [...readQueue(c.io.env), ...uploads]))
-        })
-        .catch(() => c.io.err("An upload could not be saved to the queue."))
+    c.state.sending = c.state.sending.then(async () => {
+        await flushUploads(c, uploads)
+    })
     return c.state.sending
 }
 
@@ -223,14 +251,13 @@ const stage = async (c: LabCtx, name: LabStage, work: () => Promise<StageResult>
     c.io.out(`[${name}] running...`)
     await send(c, [bootUpload(c, name, "running", "", 0)])
     const started = c.io.now()
-    const result = await work().catch((error: unknown): StageResult => {
-        c.io.err(`[${name}] ${error instanceof Error ? error.message : "unexpected error"}.`)
-        return { ok: false, detail: "unexpected error" }
+    const result = await work().catch((cause: unknown): StageResult => {
+        c.io.err(`[${name}] ${cause instanceof Error ? cause.message : "unexpected error"}.`)
+        return { ok: false, detail: "unexpected error", cause }
     })
     const durationMs = Math.max(0, c.io.now() - started)
-    c.io.out(
-        `[${name}] ${result.ok ? "done" : "FAILED"} (${durationMs} ms)${result.detail === "" ? "" : `: ${result.detail}`}`,
-    )
+    const detailSuffix = result.detail === "" ? "" : `: ${result.detail}`
+    c.io.out(`[${name}] ${result.ok ? "done" : "FAILED"} (${durationMs} ms)${detailSuffix}`)
     await send(c, [bootUpload(c, name, result.ok ? "done" : "failed", result.detail, durationMs)])
     return result.ok
 }
@@ -250,10 +277,7 @@ const machineStage = async (c: LabCtx): Promise<StageResult> => {
     return { ok: true, detail: `docker running, node ${version}, ${(free / 1024 ** 3).toFixed(1)} GiB free` }
 }
 
-/**
- * Unpacks the solution beside the lab (`<lesson>-solution`) once it is unlocked and not there yet. It is a reading copy: a folder that
- * exists is never touched, and a failure here never fails the boot (the line was printed).
- */
+/** Unpacks the solution beside the lab (`<lesson>-solution`) once it is unlocked and not there yet. It is a reading copy: a folder that exists is never touched, and a failure here never fails the boot (the line was printed). */
 const solutionOf = async (c: LabCtx): Promise<string> => {
     const { solution } = c.lab
     if (solution === undefined) return ""
@@ -270,17 +294,13 @@ const solutionOf = async (c: LabCtx): Promise<string> => {
     return unpacked ? ", solution unpacked beside it" : ", the solution could not be unpacked"
 }
 
-/**
- * The source stage. A folder that holds a git repository is the learner's work and is kept as it is (nothing is fetched or
- * overwritten); a folder that exists with other content is refused; only a new boot onto a missing or empty folder downloads the
- * tarball, checks its sha256 and listing, unpacks it, runs `git init` and commits the tree as the baseline the learner commits on top of.
- */
+/** The source stage. A folder that holds a git repository is the learner's work and is kept as it is (nothing is fetched or overwritten); a folder that exists with other content is refused; only a new boot onto a missing or empty folder downloads the tarball, checks its sha256 and listing, unpacks it, runs `git init` and commits the tree as the baseline the learner commits on top of. */
 const sourceStage = async (c: LabCtx): Promise<StageResult> => {
     const { lab, root } = c
     if (hasRepository(root)) {
         tell(
             c.io.out,
-            `Thư mục ${root} đã có sẵn nên được giữ nguyên: bài làm của bạn không bị ghi đè.`,
+            `Thu muc ${root} da co san nen duoc giu nguyen: bai lam cua ban khong bi ghi de.`,
             `${root} already exists, so it is kept as it is: your work is not overwritten.`,
         )
         return { ok: true, detail: `kept ${root}${await solutionOf(c)}` }
@@ -288,7 +308,7 @@ const sourceStage = async (c: LabCtx): Promise<StageResult> => {
     if (hasPath(root) && !isEmptyFolder(root)) {
         tell(
             c.io.err,
-            `Thư mục ${root} đã có nội dung nhưng không phải thư mục lab của StarCi. Hãy chuyển nó đi chỗ khác rồi chạy lại.`,
+            `Thu muc ${root} da co noi dung nhung khong phai thu muc lab cua StarCi. Hay chuyen no di cho khac roi chay lai.`,
             `${root} holds files but is not a StarCi lab folder. Move it away and run the lab again.`,
         )
         return { ok: false, detail: `${root} exists and is not a lab folder; nothing was unpacked.` }
@@ -299,7 +319,6 @@ const sourceStage = async (c: LabCtx): Promise<StageResult> => {
         target: root,
         dir: lab.dir,
         message: `"starci: bai ${lab.lessonId} @ ${lab.source.commit.slice(0, COMMIT_SHOWN)}"`,
-        // The report the tests write must not show up as a change of a tracked file the learner committed.
         finish: (folder) => excludeLines(folder, [reportPathOf(lab)]),
     })
     if (!unpacked) return { ok: false, detail: "The lab source could not be unpacked; see the line above." }
@@ -321,7 +340,6 @@ const composeUp = async (c: LabCtx): Promise<StageResult> => {
 const seedStage = async (c: LabCtx): Promise<StageResult> => {
     const installed = await install(c, c.work)
     if (!installed.ok) return installed
-    // Only a real install is worth a word on the boot line; a project with nothing to install keeps the plain seed detail.
     const prefix = installed.detail === "dependencies installed" ? `${installed.detail}, ` : ""
     const { seed } = c.lab
     if (seed === undefined) return { ok: true, detail: `${prefix}no seed` }
@@ -331,14 +349,10 @@ const seedStage = async (c: LabCtx): Promise<StageResult> => {
         : { ok: false, detail: `seed failed (exit ${run.exitCode}).` }
 }
 
-/**
- * Brings the chaos of the running stack from `before` to `after`: the `off` command of each switch that leaves and then the `on` command
- * of each that enters, each in the project folder, one after the other. What is on is written down after every command, so a failure
- * leaves a true record; the first failing command stops it. Answers whether every command passed.
- */
+/** Brings the chaos of the running stack from `before` to `after`: the `off` command of each switch that leaves and then the `on` command of each that enters, each in the project folder, one after the other. What is on is written down after every command, so a failure leaves a true record; the first failing command stops it. Answers whether every command passed. */
 const applyChaos = async (c: LabCtx, before: ReadonlyArray<string>, after: ReadonlyArray<string>): Promise<boolean> => {
     const steps = chaosStepsOf(c.lab, before, after)
-    const outcome = await steps.reduce<Promise<{ readonly ok: boolean; readonly on: ReadonlyArray<string> }>>(
+    const outcome = await steps.reduce<Promise<ChaosApplyOutcome>>(
         async (held, step) => {
             const so = await held
             if (!so.ok) return so
@@ -363,10 +377,7 @@ interface TestRead {
     readonly report: string | null
 }
 
-/**
- * Runs a test command in a project folder with an environment and reads its JUnit report at `reportPath` (the lab's test report, or the
- * grader's own); the report of an earlier run is removed first.
- */
+/** Runs a test command in a project folder with an environment and reads its JUnit report at `reportPath` (the lab's test report, or the grader's own); the report of an earlier run is removed first. */
 const runReport = async (
     c: LabCtx,
     cwd: string,
@@ -452,11 +463,7 @@ const uploadLogs = async (c: LabCtx): Promise<void> => {
     if (uploads.length > 0) await send(c, uploads)
 }
 
-/**
- * Sends what a whole-lab run says of each case of a lab@2 folder, so StarCi's newest status of every case is this run's: a fresh boot on
- * buggy code turns the cases red again instead of keeping the green of an older folder. Only a run with no chaos switch on counts: a
- * switch the learner turned on from the web breaks cases on purpose, and that is not where their code stands.
- */
+/** Sends what a whole-lab run says of each case of a lab@2 folder, so StarCi's newest status of every case is this run's: a fresh boot on buggy code turns the cases red again instead of keeping the green of an older folder. Only a run with no chaos switch on counts: a switch the learner turned on from the web breaks cases on purpose, and that is not where their code stands. */
 const reportCases = async (c: LabCtx, facts: Omit<CasesRunFacts, "statuses">, xml: string): Promise<void> => {
     if (c.lab.chaosOn.length > 0) return
     const workspace = labWorkspaceOf(c.work)
@@ -467,7 +474,6 @@ const reportCases = async (c: LabCtx, facts: Omit<CasesRunFacts, "statuses">, xm
 
 /** Runs the tests of the lab folder and sends lab.tests, the files when asked, then the logs; answers the tests, null when none could be read. */
 const testAndUpload = async (c: LabCtx, withFiles: boolean): Promise<ReadonlyArray<LabTest> | null> => {
-    // A no-op once the boot installed (the stamp matches); it covers a folder whose node_modules was removed since.
     if (!(await install(c, c.work)).ok) return null
     const started = c.io.now()
     const read = await runReport(c, c.work, c.lab.test.command, undefined)
@@ -503,13 +509,18 @@ const startWatch = (c: LabCtx): void => {
         const mine = generation
         void c.io
             .sleep(WATCH_DEBOUNCE_MS)
-            .then(() => {
-                if (mine !== generation) return undefined
+            .then(async (): Promise<AttemptOutcome> => {
+                if (mine !== generation) return { ok: true }
                 const changed = [...dirty]
                 dirty.clear()
-                return uploadFiles(c, changed)
+                try {
+                    await uploadFiles(c, changed)
+                    return { ok: true }
+                } catch (cause) {
+                    c.io.err("A changed file could not be uploaded.")
+                    return { ok: false, cause }
+                }
             })
-            .catch(() => c.io.err("A changed file could not be uploaded."))
     })
     c.io.out(`Watching ${c.lab.files.length} file(s) for changes.`)
 }
@@ -527,8 +538,6 @@ const firstRunStage = async (c: LabCtx): Promise<StageResult> => {
 /** The boot: machine, source, compose, seed, first run; each stage reports running then done or failed, and the first failure ends it. */
 const boot = async (c: LabCtx): Promise<number> => {
     stopLabWatch(c.state)
-    // Recorded before the stages, not after: a grade manifest carries no learnerDir, and it must look where this boot put the lab even
-    // when a later stage failed and the learner fixed it by hand.
     writeBootedFolder(c.io.env, c.lab.courseId, c.lab.lessonId, c.root)
     const stages: ReadonlyArray<readonly [LabStage, () => Promise<StageResult>]> = [
         ["machine", () => machineStage(c)],
@@ -547,19 +556,18 @@ const boot = async (c: LabCtx): Promise<number> => {
 }
 
 /** Runs `fn`, and says on stderr when it throws instead of stopping the cleanup behind it. */
-const attempt = async (c: LabCtx, what: string, fn: () => unknown): Promise<void> => {
+const attempt = async (c: LabCtx, what: string, fn: () => unknown): Promise<AttemptOutcome> => {
     try {
         await fn()
-    } catch {
+        return { ok: true }
+    } catch (cause) {
         c.io.err(`Cleanup: could not ${what}.`)
+        return { ok: false, cause }
     }
 }
 
-/**
- * Why a lab folder cannot be graded yet, or null when HEAD is a commit with no change to a tracked file waiting. The grade runs on the
- * commit, so work that is not committed would be left out of it and would not match the stack the tests run against.
- */
-const gradeRefusal = async (c: LabCtx): Promise<{ readonly line: string; readonly failure: GradeFailure } | null> => {
+/** Why a lab folder cannot be graded yet, or null when HEAD is a commit with no change to a tracked file waiting. */
+const gradeRefusal = async (c: LabCtx): Promise<GradeRefusalResult | null> => {
     const status = await c.io.runCommand(
         "git status --porcelain --untracked-files=no",
         c.root,
@@ -571,17 +579,13 @@ const gradeRefusal = async (c: LabCtx): Promise<{ readonly line: string; readonl
     if (status.output.trim() === "") return null
     tell(
         c.io.err,
-        'Bạn còn thay đổi chưa commit trong các file đã được theo dõi. Hãy commit trước rồi nộp lại: git add -A && git commit -m "bài làm"',
+        'Ban con thay doi chua commit trong cac file da duoc theo doi. Hay commit truoc roi nop lai: git add -A && git commit -m "bai lam"',
         'You have uncommitted changes to tracked files. Commit first, then submit again: git add -A && git commit -m "my work"',
     )
     return { line: "uncommitted changes to tracked files.", failure: "uncommitted" }
 }
 
-/**
- * Sends a signed statement that the grading could not judge the commit, so the submission ends at once with its reason instead of
- * staying "running" until the server's 15-minute timeout blocks every resubmit. It is signed like a result (same nonce, same key), so
- * only this device can end its own submission, and it carries no test.
- */
+/** Sends a signed statement that the grading could not judge the commit, so the submission ends at once with its reason instead of staying "running" until the server's 15-minute timeout blocks every resubmit. It is signed like a result (same nonce, same key), so only this device can end its own submission, and it carries no test. */
 const sendGradeFailure = async (
     c: LabCtx,
     key: string,
@@ -608,7 +612,7 @@ const sendGradeFailure = async (
     ])
     tell(
         c.io.err,
-        `Đã báo StarCi: lần chấm này không chấm được (${failure}). Sửa lỗi ở trên rồi nộp lại.`,
+        `Da bao StarCi: lan cham nay khong cham duoc (${failure}). Sua loi o tren roi nop lai.`,
         `StarCi was told this grading could not run (${failure}). Fix the error above, then submit again.`,
     )
     return 1
@@ -617,49 +621,19 @@ const sendGradeFailure = async (
 /** The commit of a statement made with no lab to read one from: the server checks it is 40 hex before it reads the failure. */
 const NO_COMMIT = "0".repeat(40)
 
-/**
- * A grade for a lab that is not on this machine: it tells StarCi so (`lab-not-found`), signed like any result, because staying silent
- * leaves the submission "running" until the server's timeout and blocks every resubmit. Without a device key nothing can be signed.
- */
-const endGradeWithoutLab = async (c: LabCtx): Promise<number> => {
+/** A grade for a lab that is not on this machine: it tells StarCi so (`lab-not-found`), signed like any result, because staying silent leaves the submission "running" until the server's timeout and blocks every resubmit. Without a device key nothing can be signed. */
+const endGradeWithoutLab = (c: LabCtx): Promise<number> => {
     const key = readDeviceKey(c.io.env)
-    if (key === null || c.lab.grade === undefined) return 1
+    if (key === null || c.lab.grade === undefined) return Promise.resolve(1)
     return sendGradeFailure(c, key, c.lab.grade, NO_COMMIT, "lab-not-found")
 }
 
-/**
- * The grade: the commit is the learner's own `git rev-parse HEAD` and the tracked files must be committed; a clean checkout of it is made
- * in a temporary folder (a detached worktree, never the working tree), the hidden files are verified against their hashes and written to
- * their paths, the grading command runs there with the seed order in STARCI_SEED_ORDER, and each hidden id is read from the report by its
- * `[scenario:<id>]` tag. The hidden files and the worktree are deleted whatever happened, and the result is signed with the device key and
- * uploaded. The hidden files' content is uploaded nowhere.
- */
-const grade = async (c: LabCtx): Promise<number> => {
-    const wanted = c.lab.grade
-    if (wanted === undefined) return 1
-    const key = readDeviceKey(c.io.env)
-    if (key === null) {
-        c.io.err("This machine has no device key, so it cannot grade. Pair it again with starci-relay pair <code>.")
-        return 1
-    }
-    const commit = await headCommit(c)
-    if (commit === null) {
-        c.io.err("The lab folder has no commit to grade; nothing was graded.")
-        return 1
-    }
-    if (
-        wanted.files.some(
-            (file) => createHash("sha256").update(Buffer.from(file.content, "base64")).digest("hex") !== file.sha256,
-        )
-    ) {
-        c.io.err("A hidden file does not match its hash; nothing was graded.")
-        return sendGradeFailure(c, key, wanted, commit, "run-failed")
-    }
-    const refusal = await gradeRefusal(c)
-    if (refusal !== null) {
-        c.io.err(`Nothing was graded: ${refusal.line}`)
-        return sendGradeFailure(c, key, wanted, commit, refusal.failure)
-    }
+const runGradeInWorktree = async (
+    c: LabCtx,
+    key: string,
+    wanted: NonNullable<LabSection["grade"]>,
+    commit: string,
+): Promise<number> => {
     const temp = makeGradeFolder()
     const checkout = join(temp, "checkout")
     const quoted = shellPath(checkout)
@@ -681,8 +655,6 @@ const grade = async (c: LabCtx): Promise<number> => {
         }
         const work = workOf(checkout, c.lab)
         writeHiddenFiles(work, wanted.files)
-        // The checkout holds the committed source only, so the grader's tools (jest) are installed into it; node_modules is ignored by
-        // git and the whole folder is deleted below, so the source graded stays exactly the commit.
         if (!(await install(c, work)).ok) return await sendGradeFailure(c, key, wanted, commit, "run-failed")
         const read = await runReport(
             c,
@@ -718,10 +690,11 @@ const grade = async (c: LabCtx): Promise<number> => {
         await attempt(c, "delete the hidden files", () =>
             wanted.files.forEach((file) => removeTreeFile(workOf(checkout, c.lab), file.path)),
         )
-        if (quoted !== null)
+        if (quoted !== null) {
             await attempt(c, "remove the grading worktree", () =>
                 c.io.runCommand(`git worktree remove --force ${quoted}`, c.root, PROBE_TIMEOUT_MS, undefined, true),
             )
+        }
         await attempt(c, "delete the temporary folder", () => removeTree(temp))
         await attempt(c, "prune the worktree list", () =>
             c.io.runCommand("git worktree prune", c.root, PROBE_TIMEOUT_MS, undefined, true),
@@ -729,10 +702,36 @@ const grade = async (c: LabCtx): Promise<number> => {
     }
 }
 
-/**
- * Runs one lab manifest (already verified, shown and confirmed): boot, test, chaos or grade, with the uploads of each, through the
- * offline queue. Answers the exit code: 1 when the run could not do its work, 0 otherwise (a red test is a result, not a failure).
- */
+const grade = async (c: LabCtx): Promise<number> => {
+    const wanted = c.lab.grade
+    if (wanted === undefined) return 1
+    const key = readDeviceKey(c.io.env)
+    if (key === null) {
+        c.io.err("This machine has no device key, so it cannot grade. Pair it again with starci-relay pair <code>.")
+        return 1
+    }
+    const commit = await headCommit(c)
+    if (commit === null) {
+        c.io.err("The lab folder has no commit to grade; nothing was graded.")
+        return 1
+    }
+    if (
+        wanted.files.some(
+            (file) => !sha256Matches(createHash("sha256").update(Buffer.from(file.content, "base64")).digest("hex"), file.sha256),
+        )
+    ) {
+        c.io.err("A hidden file does not match its hash; nothing was graded.")
+        return sendGradeFailure(c, key, wanted, commit, "run-failed")
+    }
+    const refusal = await gradeRefusal(c)
+    if (refusal !== null) {
+        c.io.err(`Nothing was graded: ${refusal.line}`)
+        return sendGradeFailure(c, key, wanted, commit, refusal.failure)
+    }
+    return runGradeInWorktree(c, key, wanted, commit)
+}
+
+/** Runs one lab manifest (already verified, shown and confirmed): boot, test, chaos or grade, with the uploads of each, through the offline queue. Answers the exit code: 1 when the run could not do its work, 0 otherwise (a red test is a result, not a failure). */
 export const runLab = async (
     io: CliIo,
     session: RelaySession,
@@ -763,7 +762,7 @@ export const runLab = async (
     if (!hasRepository(c.root)) {
         tell(
             io.err,
-            `Chưa có thư mục lab ${c.root}. Hãy khởi động lab trước.`,
+            `Chua co thu muc lab ${c.root}. Hay khoi dong lab truoc.`,
             `No lab folder in ${c.root}. Boot the lab first.`,
         )
         return lab.action === "grade" ? endGradeWithoutLab(c) : 1

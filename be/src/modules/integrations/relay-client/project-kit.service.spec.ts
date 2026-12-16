@@ -79,6 +79,11 @@ interface Setup {
     readonly env?: Readonly<Record<string, string>>
 }
 
+interface RecordedOperation {
+    readonly name: string
+    readonly input: Record<string, unknown>
+}
+
 /** The service, and a fake terminal and StarCi: the manifest query answers `manifest`, every upload is accepted. */
 const worldOf = async (manifest: FetchAnswer, setup: Setup = {}) => {
     const home = mkdtempSync(join(tmpdir(), "starci-next-"))
@@ -86,7 +91,7 @@ const worldOf = async (manifest: FetchAnswer, setup: Setup = {}) => {
         writeFileSync(join(home, "config.json"), JSON.stringify({ baseUrl: "https://app.test", deviceToken: TOKEN }))
     const out: Array<string> = []
     const err: Array<string> = []
-    const operations: Array<{ readonly name: string; readonly input: Record<string, unknown> }> = []
+    const operations: Array<RecordedOperation> = []
     const commands: Array<string> = []
     let counter = 0
     const moduleRef = await Test.createTestingModule({ providers: [ProjectKitService] }).compile()
@@ -287,6 +292,9 @@ describe("ProjectKitService init", () => {
         expect(world.kit.init(world.io, { force: false }, cwd)).toBe(0)
         expect(existsSync(join(cwd, "starci", "project.yaml"))).toBe(true)
     })
+})
+
+describe("ProjectKitService init detection", () => {
 
     it("detects the language of the folder, copies the e2e flows of the current milestone only and reads the kit under raw/", async () => {
         const root = mkdtempSync(join(tmpdir(), "starci-data-"))

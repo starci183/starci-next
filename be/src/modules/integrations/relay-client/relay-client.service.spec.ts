@@ -176,7 +176,7 @@ describe("RelayClientService login", () => {
             body: { deviceName: "laptop-hv", platform: "windows" },
         })
         expect(world.requests.slice(1).map((request) => request.url)).toEqual([
-            ...Array(2).fill("https://app.test/api/relay/devices/token"),
+            ...Array.from({ length: 2 }, () => "https://app.test/api/relay/devices/token"),
             "https://app.test/graphql",
         ])
         expect(world.out[0]).toBe("Open https://app.test/devices and enter the code: ABCD-EFGH")
@@ -251,7 +251,7 @@ describe("RelayClientService version and auto-start", () => {
         await world.service.root(true)
         await world.service.root(false)
 
-        expect(world.out).toEqual(["dev", "StarCi Relay dev. Chạy starci-relay --help để xem các lệnh."])
+        expect(world.out).toEqual(["dev", "StarCi Relay dev. Chay starci-relay --help de xem cac lenh."])
     })
 
     it("turns the auto-start on after the question, shows it in status and turns it off again", async () => {
@@ -270,9 +270,9 @@ describe("RelayClientService version and auto-start", () => {
             "systemctl --user disable --now starci-relay.service",
             "systemctl --user daemon-reload",
         ])
-        expect(world.out.filter((line) => line.startsWith("Tự chạy khi đăng nhập"))).toEqual([
-            "Tự chạy khi đăng nhập: đang bật (starci-relay uninstall-service để tắt).",
-            "Tự chạy khi đăng nhập: chưa bật (starci-relay install-service để bật).",
+        expect(world.out.filter((line) => line.startsWith("Tu chay khi dang nhap"))).toEqual([
+            "Tu chay khi dang nhap: dang bat (starci-relay uninstall-service de tat).",
+            "Tu chay khi dang nhap: chua bat (starci-relay install-service de bat).",
         ])
         expect(world.files.size).toBe(0)
         expect(world.exits).toEqual([0, 0, 0, 0])
@@ -292,7 +292,7 @@ describe("RelayClientService version and auto-start", () => {
 
         await world.service.uninstallService()
 
-        expect(world.out).toEqual(["Relay chưa được bật tự chạy, không có gì để gỡ."])
+        expect(world.out).toEqual(["Relay chua duoc bat tu chay, khong co gi de go."])
         expect(world.commands).toEqual([])
     })
 })
@@ -311,14 +311,14 @@ describe("RelayClientService status, logout and devices", () => {
         await world.service.logout()
         await world.service.status()
 
-        const unpaired = "Máy này chưa được nối với tài khoản. Chạy: starci-relay login"
-        expect(world.out.filter((line) => line.startsWith("Máy này"))).toEqual([
+        const unpaired = "May nay chua duoc noi voi tai khoan. Chay: starci-relay login"
+        expect(world.out.filter((line) => line.startsWith("May nay"))).toEqual([
             unpaired,
-            "Máy này đã được nối với tài khoản StarCi.",
+            "May nay da duoc noi voi tai khoan StarCi.",
             unpaired,
         ])
         expect(world.out).toContain("StarCi Relay dev")
-        expect(world.out).toContain("Máy chủ StarCi: https://app.test")
+        expect(world.out).toContain("May chu StarCi: https://app.test")
         expect(world.out).toContain("This machine forgot its token. Revoke it for good at https://app.test/devices.")
         expect(world.exits).toEqual([0, 0, 0, 0])
     })

@@ -14,7 +14,7 @@ export class SeedDoorService {
     constructor(@InjectDatabaseStore() private readonly store: StoreAdapter) {}
 
     /** Serves one verb (`describe`, `export`, `import`, `identity`) and answers the exit code. */
-    async serve(args: ReadonlyArray<string>, input: Readable, output: Writable): Promise<number> {
+    serve(args: ReadonlyArray<string>, input: Readable, output: Writable): Promise<number> {
         // Every line serveStore writes carries the protocol mark, so the loader finds the answer among the logs the framework writes.
         return serveStore(this.store, {
             args,

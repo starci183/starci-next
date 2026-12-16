@@ -20,6 +20,12 @@ export interface JwksVerifierConfig {
     readonly jwksUrl: string
 }
 
+/** Optional harness CI OIDC configuration. */
+export interface LearningApiHarnessConfig {
+    /** Optional GitHub OIDC audience override for harness CI bindings. */
+    readonly ciOidcAudience?: string
+}
+
 /** The learning-api environment values required before composition. */
 export interface LearningApiEnv {
     /** The HTTP listener (default port 3203). */
@@ -47,7 +53,7 @@ export interface LearningApiEnv {
     /** The incident list: the lessons whose tier-2 incident is written (undeclared outside the development stack). */
     readonly incident: ReturnType<typeof parseIncidentConfig>
     /** Optional GitHub OIDC audience override for harness CI bindings. */
-    readonly ciOidcAudience?: string
+    readonly harness: LearningApiHarnessConfig
 }
 
 /** Reads the learning-api environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
@@ -73,6 +79,6 @@ export const readLearningApiEnv = (env: EnvSource): LearningApiEnv => {
         practice: parsePracticeConfig(env),
         mcp: parseMcpConfig(env),
         incident: parseIncidentConfig(env),
-        ...(ciOidcAudience === undefined ? {} : { ciOidcAudience }),
+        harness: ciOidcAudience === undefined ? {} : { ciOidcAudience },
     }
 }

@@ -1,4 +1,4 @@
-import type { LessonScenario } from "./lesson.contracts"
+import type { FailingTestEntry, LessonScenario } from "./lesson.contracts"
 
 /** One test case of a scenario report, with what the test printed. */
 export interface ScenarioCase {
@@ -29,7 +29,7 @@ export interface ScenarioResult {
     /** The tests that ran, in report order. */
     readonly tests: ReadonlyArray<ScenarioCase>
     /** The failing tests with their messages. */
-    readonly failing: ReadonlyArray<{ readonly name: string; readonly message: string }>
+    readonly failing: ReadonlyArray<FailingTestEntry>
     /** The invariant ids the failure messages named, in order, once each. */
     readonly invariantIds: ReadonlyArray<string>
     /** The first `[invariant:id] hint` message, at most 300 characters, or null. */

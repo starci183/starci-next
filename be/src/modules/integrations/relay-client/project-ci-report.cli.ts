@@ -49,14 +49,15 @@ export const testResultsOf = (xmls: ReadonlyArray<string>): ReadonlyArray<CiResu
 }
 
 /** Waits until the base address answers anything, up to the given seconds. */
-const waitForBase = async (io: CliIo, base: string, waitS: number): Promise<boolean> => {
+const waitForBase = (io: CliIo, base: string, waitS: number): Promise<boolean> => {
     const deadline = io.now() + waitS * 1000
-    let answered = false
-    while (!answered && io.now() < deadline) {
-        answered = (await io.download(base, undefined)).status > 0
-        if (!answered) await io.sleep(1000)
+    const poll = async (): Promise<boolean> => {
+        if (io.now() >= deadline) return false
+        if ((await io.download(base, undefined)).status > 0) return true
+        await io.sleep(1000)
+        return poll()
     }
-    return answered
+    return poll()
 }
 
 /**

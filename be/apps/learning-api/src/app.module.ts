@@ -3,8 +3,10 @@ import { APP_FILTER, APP_GUARD } from "@nestjs/core"
 import { AuthGuard, CredentialGuard } from "@modules/domain/identity"
 import { ErrorsFilter } from "@modules/platform/errors"
 import { OriginGuard, RateLimitGuard } from "@modules/platform/http-security"
+import { createJwksVerifier } from "@modules/integrations/keycloak"
+import { PassportErrorCode } from "@modules/integrations/passport"
 import { apiModules } from "./compose/api"
-import { createJwksVerifier, integrationsModules } from "./compose/integrations"
+import { integrationsModules } from "./compose/integrations"
 import { learningModules } from "./compose/learning"
 import { platformModules } from "./compose/platform"
 import { systemModules } from "./compose/system"
@@ -15,7 +17,7 @@ import type { LearningApiOptions } from "./learning-api.options"
 export class AppModule {
     /** Builds the module from options parsed once at boot; nothing here reads the environment. */
     static register(options: LearningApiOptions): DynamicModule {
-        const verifyAccessToken = createJwksVerifier(options.jwks)
+        const verifyAccessToken = createJwksVerifier(options.jwks, PassportErrorCode.AccessTokenInvalid)
         return {
             module: AppModule,
             imports: [

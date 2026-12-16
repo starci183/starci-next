@@ -1,20 +1,26 @@
 import { isRecord } from "@modules/platform/primitives"
 import type { AgentRun, HarnessTool, ToolAction } from "./harness-trial.contracts"
 
-const SHELL_TOOLS = ["Bash", "PowerShell", "BashOutput"]
-const READ_TOOLS = ["Read", "Grep", "Glob", "NotebookRead"]
-const WRITE_TOOLS = ["Write", "Edit", "MultiEdit", "NotebookEdit"]
+const SHELL_TOOLS = new Set(["Bash", "PowerShell", "BashOutput"])
+const READ_TOOLS = new Set(["Read", "Grep", "Glob", "NotebookRead"])
+const WRITE_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"])
 
 const textOf = (value: unknown): string => (typeof value === "string" ? value : "")
+const itemsOf = (value: unknown): ReadonlyArray<unknown> => (Array.isArray(value) ? Array.from(value) : [])
 
-const lineJson = (line: string): Record<string, unknown> | null => {
+interface ParsedLine {
+    readonly value: Record<string, unknown> | null
+    readonly cause?: unknown
+}
+
+const lineJson = (line: string): ParsedLine => {
     const trimmed = line.trim()
-    if (!trimmed.startsWith("{")) return null
+    if (!trimmed.startsWith("{")) return { value: null }
     try {
         const parsed: unknown = JSON.parse(trimmed)
-        return isRecord(parsed) ? parsed : null
-    } catch {
-        return null
+        return { value: isRecord(parsed) ? parsed : null }
+    } catch (cause) {
+        return { value: null, cause }
     }
 }
 
@@ -23,16 +29,17 @@ const pathsOf = (input: Record<string, unknown>): ReadonlyArray<string> =>
         typeof input[key] === "string" ? [String(input[key])] : [],
     )
 
+const toolKindOf = (name: string): ToolAction["kind"] => {
+    if (SHELL_TOOLS.has(name)) return "shell"
+    if (READ_TOOLS.has(name)) return "read"
+    if (WRITE_TOOLS.has(name)) return "write"
+    return "other"
+}
+
 const toolAction = (block: Record<string, unknown>): ToolAction => {
     const name = textOf(block["name"])
     const input = isRecord(block["input"]) ? block["input"] : {}
-    const kind = SHELL_TOOLS.includes(name)
-        ? "shell"
-        : READ_TOOLS.includes(name)
-          ? "read"
-          : WRITE_TOOLS.includes(name)
-            ? "write"
-            : "other"
+    const kind = toolKindOf(name)
     return {
         id: textOf(block["id"]),
         kind,
@@ -50,23 +57,24 @@ const exitCodeOf = (content: unknown): number => {
     return match === null ? 1 : Number(match[1])
 }
 
-/**
- * Reads the lines `claude -p --output-format stream-json --verbose` printed: an `assistant` message holds `tool_use` blocks, the next
- * `user` message holds their `tool_result` blocks (`is_error` true when the call was refused or failed), and the last `result`
- * line holds the usage.
- */
+const shellExitCodeOf = (kind: ToolAction["kind"], isError: boolean, content: unknown): number | null => {
+    if (kind !== "shell") return null
+    return isError ? exitCodeOf(content) : 0
+}
+
+/** Reads the lines `claude -p --output-format stream-json --verbose` printed. */
 export const claudeRunOf = (lines: ReadonlyArray<string>): AgentRun => {
     const actions = new Map<string, ToolAction>()
     let inputTokens: number | null = null
     let outputTokens: number | null = null
     let answer = ""
     lines.forEach((line) => {
-        const event = lineJson(line)
+        const event = lineJson(line).value
         if (event === null) return
         const message = isRecord(event["message"]) ? event["message"] : null
         const content: unknown = message?.["content"]
         if (event["type"] === "assistant" && Array.isArray(content)) {
-            ;(content as ReadonlyArray<unknown>).forEach((block) => {
+            itemsOf(content).forEach((block) => {
                 if (isRecord(block) && block["type"] === "tool_use") {
                     const action = toolAction(block)
                     actions.set(action.id, action)
@@ -74,7 +82,7 @@ export const claudeRunOf = (lines: ReadonlyArray<string>): AgentRun => {
             })
         }
         if (event["type"] === "user" && Array.isArray(content)) {
-            ;(content as ReadonlyArray<unknown>).forEach((block) => {
+            itemsOf(content).forEach((block) => {
                 if (!isRecord(block) || block["type"] !== "tool_result") return
                 const known = actions.get(textOf(block["tool_use_id"]))
                 if (known === undefined) return
@@ -82,7 +90,7 @@ export const claudeRunOf = (lines: ReadonlyArray<string>): AgentRun => {
                 actions.set(known.id, {
                     ...known,
                     isError,
-                    exitCode: known.kind === "shell" ? (isError ? exitCodeOf(block["content"]) : 0) : null,
+                    exitCode: shellExitCodeOf(known.kind, isError, block["content"]),
                 })
             })
         }
@@ -110,7 +118,7 @@ const codexItem = (item: Record<string, unknown>): ToolAction | null => {
         }
     }
     if (item["type"] === "file_change" && Array.isArray(item["changes"])) {
-        const paths = (item["changes"] as ReadonlyArray<unknown>).flatMap((change) =>
+        const paths = itemsOf(item["changes"]).flatMap((change) =>
             isRecord(change) && typeof change["path"] === "string" ? [change["path"]] : [],
         )
         return { id, kind: "write", command: "", paths, isError: item["status"] === "failed", exitCode: null }
@@ -118,14 +126,14 @@ const codexItem = (item: Record<string, unknown>): ToolAction | null => {
     return null
 }
 
-/** Reads the JSONL `codex exec --json` printed: finished `command_execution` and `file_change` items, and `turn.completed` usage. */
+/** Reads the JSONL `codex exec --json` printed. */
 export const codexRunOf = (lines: ReadonlyArray<string>): AgentRun => {
     const actions: Array<ToolAction> = []
     let inputTokens: number | null = null
     let outputTokens: number | null = null
     let answer = ""
     lines.forEach((line) => {
-        const event = lineJson(line)
+        const event = lineJson(line).value
         if (event === null) return
         if (
             event["type"] === "item.completed" &&

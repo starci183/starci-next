@@ -2,8 +2,17 @@ import { parseBusConfig, type AppBusConfig } from "@modules/integrations/bus"
 import type { EnvSource } from "@modules/platform/config"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
-import { parseJobsConfig, type JobsConfig } from "@modules/platform/jobs"
 import { parseQueueConfig, type QueueConfig } from "@modules/platform/queue"
+
+/** Fenced job runner settings parsed from the worker environment. */
+export interface LearningWorkerJobsEnv {
+    /** Worker identifier stamped onto claimed jobs. */
+    readonly workerId: string
+    /** Claim lease duration in milliseconds. */
+    readonly leaseMs: number
+    /** Build version stamped onto parked jobs. */
+    readonly build: string
+}
 
 const DEFAULT_QUEUE_CONFIG: QueueConfig = {
     redisHost: "127.0.0.1",
@@ -40,7 +49,7 @@ export interface LearningWorkerEnv {
     /** Queue relay and BullMQ worker settings. */
     readonly queue: QueueConfig
     /** Fenced job runner settings. */
-    readonly jobs: JobsConfig
+    readonly jobs: LearningWorkerJobsEnv
     /** Event bus transport and outbox relay settings. */
     readonly bus: AppBusConfig
 }
@@ -50,6 +59,10 @@ export const readLearningWorkerEnv = (env: EnvSource): LearningWorkerEnv => ({
     http: parseHttpConfig(env),
     database: parseDatabaseConfig(env, "core"),
     queue: env.has("QUEUE_REDIS_HOST") ? parseQueueConfig(env) : DEFAULT_QUEUE_CONFIG,
-    jobs: parseJobsConfig(env),
+    jobs: {
+        workerId: env.optional("JOBS_WORKER_ID") ?? "worker",
+        leaseMs: env.duration("JOBS_LEASE", 60_000),
+        build: env.optional("APP_BUILD_VERSION") ?? "unversioned",
+    },
     bus: readWorkerBusConfig(env),
 })

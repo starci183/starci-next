@@ -64,7 +64,8 @@ export const initProject = (io: CliIo, options: InitOptions, cwd: string): numbe
     const yaml = readProjectFile(cwd, "starci/project.yaml")
     if (yaml !== null && (copy.written.includes("starci/project.yaml") || options.project !== undefined))
         writeProjectFile(cwd, "starci/project.yaml", withIdentity(yaml, options.project ?? null, language))
-    io.out(`Language ${language}${milestone === null ? "" : `, milestone ${milestone.id}`}.`)
+    const milestoneSuffix = milestone === null ? "" : `, milestone ${milestone.id}`
+    io.out(`Language ${language}${milestoneSuffix}.`)
     copy.written.forEach((path) => io.out(`  wrote ${path}`))
     copy.kept.forEach((path) => io.out(`  kept ${path} (already there; --force replaces it)`))
     io.out(

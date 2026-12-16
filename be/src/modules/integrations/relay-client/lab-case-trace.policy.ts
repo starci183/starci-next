@@ -1,6 +1,7 @@
 import { TRACE_EVENTS_MAX, TRACE_KINDS, TRACE_TEXT_MAX, type CaseTraceEvent, type TraceEvent } from "@modules/platform/relay-protocol"
 import { isRecord, jsonOf } from "./json.mapper"
 import type { LabCase, LabManifest } from "./lab-manifest.policy"
+import { trimDashes } from "./lab-report.policy"
 
 /**
  * The timeline of a red run (`reports/case-events.json`, written next to the JUnit report by the lab's own case runner): what the lab
@@ -16,11 +17,7 @@ const KEEP_HEAD = 60
 /** A service name as the protocol writes it: lowercase letters, digits and dashes. */
 const serviceOf = (value: unknown): string | null => {
     if (typeof value !== "string") return null
-    const slug = value
-        .toLowerCase()
-        .replaceAll(/[^a-z0-9]+/gu, "-")
-        .replaceAll(/^-+|-+$/gu, "")
-        .slice(0, 40)
+    const slug = trimDashes(value.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-")).slice(0, 40)
     return slug === "" ? null : slug
 }
 
@@ -69,7 +66,9 @@ export const caseTraceEventOf = (
     if (read.kind !== "read" || !isRecord(read.value) || read.value.caseId !== item.id || !Array.isArray(read.value.events))
         return null
     const events = boundedOf(
-        (read.value.events as ReadonlyArray<unknown>).map(eventOf).filter((event): event is TraceEvent => event !== null),
+        Array.from(read.value.events)
+            .map((raw) => eventOf(raw))
+            .filter((event): event is TraceEvent => event !== null),
     )
     return events.length === 0 ? null : { type: "case.trace", lessonId: manifest.lessonId, caseId: item.id, ranAt, events: [...events] }
 }

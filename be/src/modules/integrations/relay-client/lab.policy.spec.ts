@@ -1,9 +1,89 @@
-import { generateKeyPairSync, sign } from "node:crypto"
+import { createHash, generateKeyPairSync, sign } from "node:crypto"
+import { Test } from "@nestjs/testing"
 import { LAB_MANIFEST_FIXTURE } from "@tests/fixtures/builders/relay-lab.builder"
+import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
 import { ManifestPolicy } from "./manifest.policy"
 import { chaosStepsOf, labOf, labSourcePathOf, labTaskIdOf } from "./lab.policy"
-import { SOURCE_COMMIT, bugsTarball, gradeBody, labBody, solutionLink } from "./lab.testing"
 import type { LabSection } from "./lab.contracts"
+
+interface TarballFixture {
+    readonly bytes: Buffer
+    readonly sha256: string
+}
+
+const SEED_ORDER: ReadonlyArray<string> = ["h-pay-once", "h-order-total", "h-stock"]
+const tarballOf = (seed: string): TarballFixture => {
+    const bytes = Buffer.from(seed, "utf8")
+    return { bytes, sha256: createHash("sha256").update(bytes).digest("hex") }
+}
+const BUGS_PACK: TarballFixture = tarballOf("starci-lab-bugs-fixture")
+const SOLUTION_PACK: TarballFixture = tarballOf("starci-lab-solution-fixture")
+const bugsTarball = (): TarballFixture => BUGS_PACK
+const solutionTarball = (): TarballFixture => SOLUTION_PACK
+const SOURCE_COMMIT: string = "c".repeat(40)
+const labBody = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
+    courseId: "backend",
+    lessonId: "orders",
+    source: {
+        url: "/api/relay/courses/backend/orders/bugs.tgz",
+        sha256: bugsTarball().sha256,
+        commit: SOURCE_COMMIT,
+    },
+    dir: "app",
+    compose: "docker-compose.yml",
+    project: "backend-orders",
+    services: ["api", "db"],
+    test: {
+        command: "npm test",
+        scenario: "npm test -- --scenario {id}",
+        report: "reports/junit.xml",
+        timeoutMs: 120_000,
+    },
+    files: ["src/orders.ts", "src/stock.ts"],
+    chaos: [
+        { id: "slow-db", on: "node chaos.js slow-db on", off: "node chaos.js slow-db off" },
+        { id: "drop-queue", on: "node chaos.js drop-queue on", off: "node chaos.js drop-queue off" },
+    ],
+    chaosOn: [],
+    action: "boot",
+    ...extra,
+})
+const solutionLink = (): Record<string, unknown> => ({
+    url: "/api/relay/courses/backend/orders/solution.tgz",
+    sha256: solutionTarball().sha256,
+    commit: SOURCE_COMMIT,
+})
+const gradeBody = (content = "it('hidden', () => {})", sha256?: string): Record<string, unknown> => ({
+    submissionId: "sub-1",
+    nonce: "nonce-1",
+    command: "npm run grade",
+    seedOrder: SEED_ORDER,
+    commit: null,
+    files: [
+        {
+            path: "grader/orders.hidden.test.ts",
+            sha256: sha256 ?? createHash("sha256").update(content).digest("hex"),
+            content: Buffer.from(content).toString("base64"),
+        },
+    ],
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.lab-policy")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: SPEC_MODULE, useValue: labOf }],
+    }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(labOf)
+})
+
+const mustLab = (value: unknown): LabSection => {
+    const parsed = labOf(value)
+    if (parsed === null || parsed === undefined) {
+        throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+    }
+    return parsed
+}
 
 const KEYS = generateKeyPairSync("ed25519")
 const PUBLIC_PEM = KEYS.publicKey.export({ type: "spki", format: "pem" }).toString()
@@ -19,7 +99,7 @@ describe("labOf", () => {
     it("is absent for a manifest without a lab and reads a whole lab section", () => {
         expect(labOf(undefined)).toBeUndefined()
 
-        const lab = labOf(labBody({ chaosOn: ["slow-db"] })) as LabSection
+        const lab = mustLab(labBody({ chaosOn: ["slow-db"] }))
         expect(lab).toMatchObject({
             courseId: "backend",
             lessonId: "orders",
@@ -47,16 +127,16 @@ describe("labOf", () => {
     })
 
     it("reads the solution link when the manifest has it, and a seed only when the manifest names one", () => {
-        const lab = labOf(
+        const lab = mustLab(
             labBody({ solution: solutionLink(), seed: { command: "npm run seed", timeoutMs: 60_000 } }),
-        ) as LabSection
+        )
 
         expect(lab.solution?.url).toBe("/api/relay/courses/backend/orders/solution.tgz")
         expect(lab.seed).toEqual({ command: "npm run seed", timeoutMs: 60_000 })
     })
 
     it("reads a grade section only on a grade action, with its command, hidden files and seed order", () => {
-        const lab = labOf(labBody({ action: "grade", grade: gradeBody() })) as LabSection
+        const lab = mustLab(labBody({ action: "grade", grade: gradeBody() }))
 
         expect(lab.grade).toMatchObject({
             submissionId: "sub-1",
@@ -68,9 +148,12 @@ describe("labOf", () => {
         expect(labOf(labBody({ action: "grade" }))).toBeNull()
         expect(labOf(labBody({ action: "test", grade: gradeBody() }))).toBeNull()
     })
+})
+
+describe("labOf fixture and dot folder", () => {
 
     it("reads the whole lab section the relay signs, name for name (the fixture both specs share)", () => {
-        const lab = labOf(LAB_MANIFEST_FIXTURE) as LabSection
+        const lab = mustLab(LAB_MANIFEST_FIXTURE)
 
         expect(lab).toMatchObject({
             courseId: "shop",
@@ -104,8 +187,11 @@ describe("labOf", () => {
     })
 
     it("takes the project folder `.` for the lab folder itself", () => {
-        expect((labOf(labBody({ dir: "." })) as LabSection).dir).toBe(".")
+        expect(mustLab(labBody({ dir: "." })).dir).toBe(".")
     })
+})
+
+describe("labOf refusals", () => {
 
     const source = (extra: Record<string, unknown>) => ({
         source: {
@@ -153,9 +239,10 @@ describe("labOf", () => {
     })
 
     it("refuses a hidden file whose path leaves the checkout or whose hash is not a sha256, and a grade with no hidden id", () => {
-        const good = gradeBody() as { files: Array<Record<string, unknown>> }
-        const escape = { ...gradeBody(), files: [{ ...good.files[0], path: "../x" }] }
-        const badHash = { ...gradeBody(), files: [{ ...good.files[0], sha256: "abc" }] }
+        const good = mustLab(labBody({ action: "grade", grade: gradeBody() })).grade
+        const firstFile = good?.files[0]
+        const escape = { ...gradeBody(), files: [{ ...firstFile, path: "../x" }] }
+        const badHash = { ...gradeBody(), files: [{ ...firstFile, sha256: "abc" }] }
         const noIds = { ...gradeBody(), seedOrder: [] }
 
         expect(labOf(labBody({ action: "grade", grade: escape }))).toBeNull()
@@ -165,7 +252,7 @@ describe("labOf", () => {
 })
 
 describe("chaosStepsOf", () => {
-    const lab = labOf(labBody()) as LabSection
+    const lab = mustLab(labBody())
 
     it("turns off the switches that leave and on the ones that enter, off first, and runs nothing for the rest", () => {
         expect(chaosStepsOf(lab, ["slow-db"], ["drop-queue"])).toEqual([
