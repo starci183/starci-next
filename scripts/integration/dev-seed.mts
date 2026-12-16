@@ -5,8 +5,33 @@ import { isIPv4 } from "node:net"
 import { isDeepStrictEqual } from "node:util"
 import pg from "pg"
 
+type SeedOperation = readonly [table: string, statement: string]
+type SeedEntryName = "primary-notes" | "primary-lessons" | "primary-review"
+
+interface SeedRequestDocument {
+    readonly path: string
+    readonly document: Readonly<Record<string, unknown>>
+}
+
+interface SeedRequest {
+    readonly env: string
+    readonly scope: string
+    readonly kind: string
+    readonly entry: string
+    readonly documents?: ReadonlyArray<SeedRequestDocument>
+}
+
+interface RoleRow {
+    readonly usr: string
+    readonly login: string
+}
+
+interface RlsRow {
+    readonly restricted: boolean
+}
+
 const require = createRequire(import.meta.url)
-const operations = {
+const operations: Readonly<Record<SeedEntryName, ReadonlyArray<SeedOperation>>> = {
     "primary-notes": [
         ["notes", `insert into public.notes (id, body, created_at)
             select id, body, created_at from jsonb_populate_recordset(null::public.notes, $1::jsonb)
@@ -49,23 +74,26 @@ const operations = {
     ],
 }
 
-async function apply() {
+async function apply(): Promise<void> {
     process.stdin.setEncoding("utf8")
     let input = ""
-    for await (const chunk of process.stdin) input += chunk
-    const { env, scope, kind, entry, documents } = JSON.parse(input)
+    for await (const chunk of process.stdin) input += String(chunk)
+    const { env, scope, kind, entry, documents } = JSON.parse(input) as SeedRequest
     if (env !== "dev/app" || scope !== env || kind !== "data" || typeof entry !== "string" ||
         !Object.hasOwn(operations, entry) || documents?.length !== 1) throw new Error("Invalid dev seed request")
+    const seedEntry = entry as SeedEntryName
     const [{ path, document }] = documents
-    const source = new URL(`../../.starcistacks/dev/app/seeds/data/${entry}.json`, import.meta.url)
-    if (path !== `data/${entry}.json` || !isDeepStrictEqual(document, JSON.parse(readFileSync(source, "utf8")))) {
+    const source = new URL(`../../.starcistacks/dev/app/seeds/data/${seedEntry}.json`, import.meta.url)
+    if (path !== `data/${seedEntry}.json` || !isDeepStrictEqual(document, JSON.parse(readFileSync(source, "utf8")))) {
         throw new Error("The request differs from the reviewed fixture")
     }
     if (process.env.NODE_ENV !== "development" || !process.env.STACK_PORT_DB || !process.env.CORE_DB_URL_FILE) {
         throw new Error("Missing dev stack environment")
     }
-    const { EnvSource } = require("../../be/dist/src/modules/platform/config/env-source.config.js")
-    const role = require("../../hfs.json").databases.core.roles.app
+    const { EnvSource } = require("../../be/dist/src/modules/platform/config/env-source.config.js") as {
+        EnvSource: { fromProcess(): { secret(key: string): { reveal(): string } } }
+    }
+    const role = (require("../../hfs.json") as { databases: { core: { roles: { app: string } } } }).databases.core.roles.app
     const link = EnvSource.fromProcess().secret("CORE_DB_URL").reveal()
     const url = new URL(link)
     if (url.protocol !== "postgresql:" || !isIPv4(url.hostname) || !url.hostname.startsWith("127.") ||
@@ -76,14 +104,14 @@ async function apply() {
     try {
         await client.connect()
         await client.query("begin")
-        const { rows } = await client.query("select current_user as usr, session_user as login")
+        const { rows } = await client.query<RoleRow>("select current_user as usr, session_user as login")
         if (rows[0]?.usr !== role || rows[0]?.login !== role) throw new Error("Unexpected database role")
         let writes = 0
-        for (const [table, statement] of operations[entry]) {
-            const result = await client.query("select row_security_active($1::regclass) as restricted", [`public.${table}`])
+        for (const [table, statement] of operations[seedEntry]) {
+            const result = await client.query<RlsRow>("select row_security_active($1::regclass) as restricted", [`public.${table}`])
             if (!result.rows[0]?.restricted) throw new Error("Row security is inactive")
             const { rowCount } = await client.query(statement, [JSON.stringify(document[table])])
-            writes += rowCount
+            writes += rowCount ?? 0
         }
         await client.query("commit")
         console.log(writes ? "applied" : "unchanged")
@@ -93,8 +121,9 @@ async function apply() {
     }
 }
 
-apply().catch((error) => {
-    const code = /^[A-Z0-9]{5}$/.test(error.code ?? "") ? error.code : "REFUSED"
+apply().catch((error: unknown) => {
+    const rawCode = typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" ? error.code : ""
+    const code = /^[A-Z0-9]{5}$/.test(rawCode) ? rawCode : "REFUSED"
     console.error("ERROR dev seed", code)
     process.exitCode = 1
 })

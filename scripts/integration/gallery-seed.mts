@@ -1,4 +1,4 @@
-// gallery-seed.mjs - DEV ONLY: puts the dev stack into the states the screenshot gallery cannot reach with one fresh learner, with REAL data.
+// gallery-seed.mts - DEV ONLY: puts the dev stack into the states the screenshot gallery cannot reach with one fresh learner, with REAL data.
 // Every learner below is a named gallery learner (`gallery-<state>@example.test`) created and driven through the core's own doors:
 //   - sign-up (the emailed confirmation link, read from the mail sink) and sign-in through the app's own auth doors (`/auth/*`, bearer access token);
 //   - the device relay through its own doors (`/api/relay/devices/*`, `confirmRelayDevice`, the device socket `/device`, the `relayCheck*` uploads);
@@ -7,7 +7,7 @@
 //   - the teacher / reviewer role by writing `auth.users.raw_user_meta_data.roles` in the loopback dev database (no door grants a role), then a fresh sign-in.
 // Re-running leaves the same states (learners are reused, runs are replaced by newer runs of the same state).
 //
-// usage (repo root):  node scripts/integration/gallery-seed.mjs [--hold] [--only <learner-key>,...] [--out <dir>]
+// usage (repo root):  node scripts/integration/gallery-seed.mts [--hold] [--only <learner-key>,...] [--out <dir>]
 //   --hold   keeps the device sockets of the "online" learners open (a device is online only while its socket is) until Ctrl+C; run the
 //            gallery capture while it holds. Without it the seed ends and those devices read offline again.
 //   --out    where the Playwright storage states and manifest.json go (default `.tmp-gallery-states`, gitignored).
@@ -639,7 +639,7 @@ if (want("review-conflict")) {
         learner,
         { "review/session-conflict": "/review/session" },
         {
-            act: "flip the first card (Hien dap an), run `node scripts/integration/gallery-seed.mjs --grade-elsewhere`, then grade Lai in the browser",
+            act: "flip the first card (Hien dap an), run `node scripts/integration/gallery-seed.mts --grade-elsewhere`, then grade Lai in the browser",
         },
     )
     log(`${learner.email}: review/session-conflict (${(await reviewToday(learner)).items.length} cards due)`)
@@ -997,7 +997,7 @@ if (want("cv-eight")) {
 
 // ---------------------------------------------------------------------------------------------------------------- commerce
 
-/** The purchase rows of a learner, read only (the dev database, as simulate-sepay-ipn.mjs reads them): the checkout door answers no id when the provider refuses. */
+/** The purchase rows of a learner, read only (the dev database, as simulate-sepay-ipn.mts reads them): the checkout door answers no id when the provider refuses. */
 const purchasesOf = async (learner) => {
     const db = new pg.Client({ connectionString: readFileSync(dbUrlFile(), "utf8").trim() })
     await db.connect()
@@ -1027,7 +1027,7 @@ if (want("orders-failed")) {
 }
 
 // premium/result of an active order: checkout on the sepay rail, then the paid IPN the gateway would post (the dev secrets are placeholders, so
-// the same simulation as simulate-sepay-ipn.mjs: the webhook door authenticates the x-secret-key header).
+// the same simulation as simulate-sepay-ipn.mts: the webhook door authenticates the x-secret-key header).
 if (want("orders-active")) {
     const learner = await signIn("orders-active")
     let paid = (await purchasesOf(learner)).find((row) => row.status === "paid")

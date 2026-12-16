@@ -4,7 +4,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { createHash } from "node:crypto"
 
-const byCodeUnit = (left, right) => {
+const byCodeUnit = (left: string, right: string): number => {
     if (left === right) return 0
     return left < right ? -1 : 1
 }
@@ -16,7 +16,7 @@ const byCodeUnit = (left, right) => {
 // Nothing to generate (no snapshot yet, or no fe app with a modules/api/graphql folder) is not an error.
 const CONTRACTS = path.join("be", "contracts")
 const FE_APPS = path.join("fe", "apps")
-const posix = (file) => file.split(path.sep).join("/")
+const posix = (file: string): string => file.split(path.sep).join("/")
 const services = (fs.existsSync(CONTRACTS) ? fs.readdirSync(CONTRACTS) : []).sort(byCodeUnit)
 const frontendApps = (fs.existsSync(FE_APPS) ? fs.readdirSync(FE_APPS) : []).sort(byCodeUnit)
 const schemas = services
@@ -29,7 +29,7 @@ const operationRoots = frontendApps
     .filter((dir) => fs.existsSync(dir))
     .sort(byCodeUnit)
     .map(posix)
-const writeFormBounds = (roots, source) => {
+const writeFormBounds = (roots: readonly string[], source: string): void => {
     for (const root of roots) {
         const generated = `${root}/__generated__`
         fs.mkdirSync(generated, { recursive: true })
@@ -94,9 +94,9 @@ if (restRoots.length) {
     const { openApiBoundsSource } = await import("starci-harness/input-bounds")
     const contracts = Object.fromEntries(
         services
-            .map((service) => [service, path.join(CONTRACTS, service, "openapi.json")])
+            .map((service): readonly [string, string] => [service, path.join(CONTRACTS, service, "openapi.json")])
             .filter(([, file]) => fs.existsSync(file))
-            .map(([service, file]) => [service, JSON.parse(fs.readFileSync(file, "utf8"))]),
+            .map(([service, file]): readonly [string, unknown] => [service, JSON.parse(fs.readFileSync(file, "utf8"))]),
     )
     // Generate an empty map when a contract disappears so stale form limits cannot survive a successful codegen.
     writeFormBounds(restRoots, openApiBoundsSource(contracts))

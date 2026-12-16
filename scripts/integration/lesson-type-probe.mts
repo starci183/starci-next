@@ -1,7 +1,7 @@
-// lesson-type-probe.mjs - DEV ONLY: measures the typography of every page (tab) of one lesson on the dev web and checks the three type laws of
+// lesson-type-probe.mts - DEV ONLY: measures the typography of every page (tab) of one lesson on the dev web and checks the three type laws of
 // .starcistacks/brand/lessons.md "Cỡ chữ" (DNA-COMMON-TYPE-NESTED-NOT-LARGER, DNA-COMMON-TYPE-SIBLINGS-SAME, DNA-COMMON-TYPE-LEAD-PAGE-ONLY in
 // the harness's contexts/grammars/contract.yaml). Every lesson audit runs it (lessons-audit.md "Cỡ chữ").
-// usage (repo root): node scripts/integration/lesson-type-probe.mjs [lesson path] [out.md]
+// usage (repo root): node scripts/integration/lesson-type-probe.mts [lesson path] [out.md]
 //   lesson path: default /essentials/saga/saga-compensation; out.md: default .cache/lesson-type-probe.md (a .json lands beside it).
 // Env: STARCI_CLI (the harness cli dist, default D:/starci-lanes/_cli-current/cli/dist), LOOK_ROOT (the checkout whose gallery/look.json and dev
 // seed custody sign the probe in, default D:/starci-lanes/_next/devstack), PAGES (comma list, default every lesson tab).

@@ -230,5 +230,5 @@ Bốn luật đi kèm (ba luật đầu là của harness `contexts/grammars/con
    "Sửa thế nào", "Kiểm tra", "Trước khi sửa", "Sau khi sửa") → mọi chữ trong phần 14/400 (`body`, câu trích cũng vậy). "Unhappy path ·
    7 trên 7 ca đã qua" lặp tab nên chỉ còn dòng chú thích "7 trên 7 ca đã qua"; accordion giữ tên đầy đủ làm nhãn cho trình đọc màn hình.
 
-Kiểm bằng probe: `node scripts/integration/lesson-type-probe.mjs <đường dẫn bài>` đo mọi trang của bài trên dev và báo mọi chỗ phạm
+Kiểm bằng probe: `node scripts/integration/lesson-type-probe.mts <đường dẫn bài>` đo mọi trang của bài trên dev và báo mọi chỗ phạm
 ba luật ([lessons-audit.md](lessons-audit.md) mục 9). Bài chỉ xong khi probe báo 0.

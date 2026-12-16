@@ -1,16 +1,46 @@
 // The lab files set is server-only (.starciwork/concepts/essentials.md rule 10, conventions rule 4): the c0 checkout, the NestJS version, the
-// hidden grader and its cells reach a device only through the relay's signed archive routes. This check reads the committed schema the core serves
-// (be/contracts/core/schema.graphql) and proves no door of the web exposes them. Exit 0 is green; any broken expectation prints itself and exits 1.
+// hidden grader and its cells reach a device only through the relay's signed archive routes. This check reads all committed service GraphQL
+// schemas and proves no door of the web exposes them. Exit 0 is green; any broken expectation prints itself and exits 1.
 import { readFileSync } from "node:fs"
-import { buildSchema, getNamedType, GraphQLInputObjectType, GraphQLInterfaceType, GraphQLObjectType } from "graphql"
+import {
+    buildSchema,
+    getNamedType,
+    GraphQLInputObjectType,
+    GraphQLInterfaceType,
+    GraphQLObjectType,
+    type GraphQLNamedType,
+    type GraphQLSchema,
+} from "graphql"
 
-const schema = buildSchema(readFileSync("be/contracts/core/schema.graphql", "utf8"))
-const types = Object.values(schema.getTypeMap()).filter((type) => !type.name.startsWith("__"))
+const SCHEMA_PATHS: ReadonlyArray<string> = [
+    "be/contracts/identity-api/schema.graphql",
+    "be/contracts/commerce-api/schema.graphql",
+    "be/contracts/learning-api/schema.graphql",
+    "be/contracts/career-api/schema.graphql",
+]
+
+interface FieldEntry {
+    readonly owner: string
+    readonly name: string
+    readonly type: string
+}
+
+const schemas: ReadonlyArray<GraphQLSchema> = SCHEMA_PATHS.map((file) => buildSchema(readFileSync(file, "utf8")))
+
+const uniqueTypes = new Map<string, GraphQLNamedType>()
+for (const schema of schemas) {
+    for (const type of Object.values(schema.getTypeMap())) {
+        if (!type.name.startsWith("__") && !uniqueTypes.has(type.name)) {
+            uniqueTypes.set(type.name, type)
+        }
+    }
+}
+const types: ReadonlyArray<GraphQLNamedType> = [...uniqueTypes.values()]
 
 /** Every field of every object, interface and input type, with the named type it carries. */
-const fields = types
+const fields: ReadonlyArray<FieldEntry> = types
     .filter(
-        (type) =>
+        (type): type is GraphQLObjectType | GraphQLInterfaceType | GraphQLInputObjectType =>
             type instanceof GraphQLObjectType ||
             type instanceof GraphQLInterfaceType ||
             type instanceof GraphQLInputObjectType,
@@ -23,11 +53,13 @@ const fields = types
         })),
     )
 
+const findType = (name: string): GraphQLNamedType | undefined => uniqueTypes.get(name)
+
 /** The fields named like a part of the lab files record. */
-const FILES_FIELDS = new Set(["source", "hidden", "framework", "cells", "rungs"])
+const FILES_FIELDS = new Set<string>(["source", "hidden", "framework", "cells", "rungs"])
 
 /** The fields named `source` that belong to other products (a lesson's source, a practice answer, a CV line) and carry no lab file. */
-const OTHER_SOURCE_FIELDS = [
+const OTHER_SOURCE_FIELDS: ReadonlyArray<string> = [
     "LessonEssentialType.source",
     "PracticeSolveInput.source",
     "ProjectSlotType.source",
@@ -36,8 +68,8 @@ const OTHER_SOURCE_FIELDS = [
     "RecallItemType.source",
 ]
 
-const failures = []
-const expectEqual = (what, actual, expected) => {
+const failures: Array<string> = []
+const expectEqual = (what: string, actual: unknown, expected: unknown): void => {
     if (JSON.stringify(actual) !== JSON.stringify(expected)) {
         failures.push(`${what}: expected ${JSON.stringify(expected)}, found ${JSON.stringify(actual)}`)
     }
@@ -80,7 +112,7 @@ expectEqual(
     ],
 )
 
-const production = schema.getType("CourseProductionFileType")
+const production = findType("CourseProductionFileType")
 expectEqual(
     "a production repository file is only a public path and a pinned link, never file text or a hash",
     production instanceof GraphQLObjectType ? Object.keys(production.getFields()).sort() : [],
@@ -89,7 +121,7 @@ expectEqual(
 
 // The last page also links the lesson's standard reference repository (public, `starci-next/essential-<lesson>`): one language folder
 // pinned to a commit and the relay command that downloads it, with its public metadata (the libraries and stack it names, and its language variants: folder, label, lang, status). Pinning its shape keeps it a link: no path, text or hash can ride on it.
-const reference = schema.getType("CourseReferenceType")
+const reference = findType("CourseReferenceType")
 expectEqual(
     "the standard reference is only a pinned public link, its verdicts and its note, never file text or a hash",
     reference instanceof GraphQLObjectType ? Object.keys(reference.getFields()).sort() : [],
@@ -99,7 +131,7 @@ expectEqual(
 expectEqual(
     "no course lab type holds a file path, hash and text together except the learner's mirrored file",
     types
-        .filter((type) => /^(Course|RelayLab)/u.test(type.name) && type instanceof GraphQLObjectType)
+        .filter((type): type is GraphQLObjectType => /^(Course|RelayLab)/u.test(type.name) && type instanceof GraphQLObjectType)
         .filter((type) => ["path", "text", "sha256"].every((name) => name in type.getFields()))
         .map((type) => type.name),
     ["CourseLabFileType"],
@@ -107,15 +139,15 @@ expectEqual(
 
 // The learner file card of the Kiến trúc page: a path, a role, an excerpt (span and code of the base rung) and the request marks; never a hash,
 // a rung tag or a whole file.
-const architectureFile = schema.getType("CourseArchitectureFileType")
+const architectureFile = findType("CourseArchitectureFileType")
 expectEqual(
     "a Kiến trúc learner file is only its path, role, excerpt and request marks",
     architectureFile instanceof GraphQLObjectType ? Object.keys(architectureFile.getFields()).sort() : [],
     ["excerpt", "marks", "path", "role"],
 )
 
-const lesson = schema.getType("CourseLessonType")
-const grader = schema.getType("CourseGraderType")
+const lesson = findType("CourseLessonType")
+const grader = findType("CourseGraderType")
 if (!(lesson instanceof GraphQLObjectType) || !(grader instanceof GraphQLObjectType)) {
     failures.push("CourseLessonType or CourseGraderType is missing from the schema")
 } else {

@@ -1,5 +1,5 @@
 // Captures every screen of the app at 1440 and 390 into gallery/pages/<area>/<screen>/<width>.png.
-// Dynamic routes take the first link the list screen shows. usage: node scripts/integration/gallery-capture.mjs [state.json] [area-filter] [screen] (state.json, a .json path, may be left out for a guest-only run)
+// Dynamic routes take the first link the list screen shows. usage: node scripts/integration/gallery-capture.mts [state.json] [area-filter] [screen] (state.json, a .json path, may be left out for a guest-only run)
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import { createRequire } from "node:module"
@@ -24,21 +24,21 @@ const loadGalleryShooter = async () => {
 // The dev entry origin and the landing of the stack (environments.dev/app.local.ports: ingress 3280, landing 3202); override with CAPTURE_ENTRY / CAPTURE_LANDING.
 const ENTRY = process.env.CAPTURE_ENTRY || "http://localhost:3280"
 const LANDING = process.env.CAPTURE_LANDING || "http://localhost:3202"
-// The state file is the first argument only when it is a .json path; a guest-only run leaves it out: gallery-capture.mjs auth [screen].
+// The state file is the first argument only when it is a .json path; a guest-only run leaves it out: gallery-capture.mts auth [screen].
 const argv = process.argv.slice(2)
 const stateFile = argv[0]?.endsWith(".json") ? argv[0] : undefined
 const [only, onlyScreen] = stateFile === undefined ? argv : argv.slice(1)
 const PAGES = path.join(here, "..", "..", "gallery", "pages")
 const WIDTHS = process.env.CAPTURE_WIDTHS ? process.env.CAPTURE_WIDTHS.split(",").map(Number) : [1440, 390]
 const S = (area, screen, route, extra = {}) => ({ area, screen, route, ...extra })
-// Signs a learner in through the app's own doors (gallery-sign-in.mjs, which signs a new one up and confirms the link read from the mail
+// Signs a learner in through the app's own doors (gallery-sign-in.mts, which signs a new one up and confirms the link read from the mail
 // sink) into a storage state of its own. Answers the path of that state.
 const signInAs = (email, password) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gallery-learner-"))
     const credentials = path.join(dir, "credentials.json")
     const state = path.join(dir, "state.json")
     fs.writeFileSync(credentials, JSON.stringify({ email, password }))
-    const signed = spawnSync(process.execPath, [path.join(here, "gallery-sign-in.mjs"), credentials, state], {
+    const signed = spawnSync(process.execPath, [path.join(here, "gallery-sign-in.mts"), credentials, state], {
         stdio: "inherit",
     })
     fs.rmSync(credentials)
@@ -504,7 +504,7 @@ const SCREENS = [
         refuse: true,
         ops: /"operationName":"VerifyExperience"/,
     }),
-    // The seeded learner of career-states shares one verified line (scripts/gallery-seed.mjs --only career-states,career-teacher).
+    // The seeded learner of career-states shares one verified line (scripts/gallery-seed.mts --only career-states,career-teacher).
     S("cv", "public-few-lines", "/cv/gallery-career-states-example-test", { guest: true }),
     S("cv", "public-share", "/cv/gallery-career-states-example-test", {
         guest: true,
@@ -771,7 +771,7 @@ const SCREENS = [
     // The public CV of the seeded cv-multi learner when its read is refused.
     S("cv", "public-error", "/cv/learner-4", { guest: true, refuse: true, ops: /"operationName":"PublicCv"/ }),
 ]
-// Seeded states (scripts/integration/gallery-seed.mjs, run first; it writes manifest.json and a storage state per gallery learner into GALLERY_STATES, default .tmp-gallery-states):
+// Seeded states (scripts/integration/gallery-seed.mts, run first; it writes manifest.json and a storage state per gallery learner into GALLERY_STATES, default .tmp-gallery-states):
 // a screen the manifest names is shot as that learner on the dev stack's real data, not through a stand-in core. Keep the seed running with --hold so its devices stay online.
 const STATES_DIR = path.resolve(process.env.GALLERY_STATES || path.join(here, "..", "..", ".tmp-gallery-states"))
 const SEEDED = (() => {
@@ -827,7 +827,7 @@ if (SEEDED) {
                           // The second device: another session of the same learner grades the same card "good" first.
                           spawnSync(
                               process.execPath,
-                              [path.join(here, "gallery-seed.mjs"), "--grade-elsewhere", "--out", STATES_DIR],
+                              [path.join(here, "gallery-seed.mts"), "--grade-elsewhere", "--out", STATES_DIR],
                               { stdio: "inherit" },
                           )
                           await p.getByRole("button", { name: /^Lại/ }).first().click()

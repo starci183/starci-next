@@ -29,7 +29,7 @@ This roster declares names only. Store credential values in sealed custody and m
 | `GITHUB_CLIENT_ID`, `GITHUB_CALLBACK_URL` | Core API GitHub OAuth app client and callback (`<api>/auth/github/callback`); an unset `GITHUB_CLIENT_ID` keeps the GitHub door off |
 | `GITHUB_CLIENT_SECRET` | Core API GitHub OAuth app client secret, read only when `GITHUB_CLIENT_ID` is set; the API reads `GITHUB_CLIENT_SECRET_FILE` first |
 | `NEXT_PUBLIC_AUTH_GITHUB` | Product front-end: `false` keeps the GitHub button off |
-| `RELAY_MANIFEST_SIGNING_KEY` | Core API Ed25519 PEM (pkcs8) the task manifests of the learner relay are signed with; the core reads `RELAY_MANIFEST_SIGNING_KEY_FILE`; in dev the stack points it at `<stack data>/relay-dev/manifest-signing.pem`, made by `node scripts/integration/relay-manifest-key.mjs`; any other mode refuses to boot without it |
+| `RELAY_MANIFEST_SIGNING_KEY` | Core API Ed25519 PEM (pkcs8) the task manifests of the learner relay are signed with; the core reads `RELAY_MANIFEST_SIGNING_KEY_FILE`; in dev the stack points it at `<stack data>/relay-dev/manifest-signing.pem`, made by `node scripts/integration/relay-manifest-key.mts`; any other mode refuses to boot without it |
 | `RELAY_MANIFEST_SIGNING_KEY_FILE` | Host-local path of the manifest signing key file |
 | `STARCI_NEXT_MANIFEST_KEY` | Learner CLI (`starci-next`) only: the SPKI PEM of the public half, which it verifies manifests with; in dev `export STARCI_NEXT_MANIFEST_KEY="$(cat <stack data>/relay-dev/manifest-public.pem)"` |
 | `STARCI_NEXT_URL` | Learner CLI only: the StarCi origin (dev: `https://starci-next-api-dev.starci.org`, the core api on the tunnel, or `http://localhost:3280`, the ingress, which routes `/api`, `/graphql` and `/socket.io` to the core api) |

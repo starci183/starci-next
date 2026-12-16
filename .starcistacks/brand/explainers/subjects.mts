@@ -1,10 +1,23 @@
 // Writes <concept>.prompt.yaml (and <concept>.prompt.txt for codex) from bases.explainer of media.yaml plus each subject.
-// Run with statics/art/explainers as the working folder (the paths below are relative to it): node ../../../.starcistacks/brand/explainers/subjects.mjs
+// Run with statics/art/explainers as the working folder (the paths below are relative to it): node ../../../.starcistacks/brand/explainers/subjects.mts
 import { readFileSync, writeFileSync } from "node:fs"
-import { parse, stringify } from "file:///D:/Repositories/starci-next-data/node_modules/yaml/dist/index.js"
-const base = parse(readFileSync("../../../.starcistacks/brand/media.yaml", "utf8")).bases.explainer
+import { parse, stringify } from "yaml"
+
+interface ExplainerBase {
+  readonly version: number
+  readonly text: string
+}
+
+interface MediaManifest {
+  readonly bases: {
+    readonly explainer: ExplainerBase
+  }
+}
+
+const manifest = parse(readFileSync("../../../.starcistacks/brand/media.yaml", "utf8")) as MediaManifest
+const base: ExplainerBase = manifest.bases.explainer
 const canvas = "Canvas: 1672x941 pixels, landscape."
-const subjects = {
+const subjects: Readonly<Record<string, string>> = {
   "idempotency-key": `Title: "Idempotency key". Description: "orders gửi lại bao nhiêu lần, payments vẫn chỉ trừ tiền một lần".
 Actors, left to right: a helper at a small desk with a laptop, label "orders (backend)"; a helper behind a counter, label "payments", with an open ledger beside it labelled "bảng khóa" whose one row reads "A → đã trừ 100k"; under the counter a wallet labelled "ví: trừ 1 lần" with a green check.
 Steps: 1 (violet arrow from orders to payments, carrying an envelope with a violet key tag "A"): "trừ tiền · khóa A". 2 (violet, payments writes into the ledger): "ghi khóa + câu trả lời". 3 (grey dashed arrow from payments back to orders, broken in the middle by a red zigzag): "câu trả lời rớt". 4 (violet arrow from orders to payments, the same envelope with the same key tag "A"): "gửi lại · khóa A". 5 (green arrow from the ledger back to orders): "khóa đã có → trả kết quả cũ".

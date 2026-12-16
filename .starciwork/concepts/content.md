@@ -18,7 +18,7 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
    standard, and the teacher replaces them later (owner).
 2. Every placeholder is marked `draft` / `ai-placeholder` so the teacher can find it; an unmarked placeholder is a defect.
 3. Content text never has its source of truth in the app repo. The dev stack keeps its demo copies as typed JSON under
-   `.starcistacks/dev/app/seeds/data/`. Its seed step runs `scripts/integration/dev-seed.mjs` with the app login and row
+   `.starcistacks/dev/app/seeds/data/`. Its seed step runs `scripts/integration/dev-seed.mts` with the app login and row
    security active. The review integration fixture reads the same deck and card data on its test connection.
 4. A lesson version is immutable: its label is the head of the content hash, and the same label with other bytes is refused. A changed
    lesson is a new version that supersedes the live one; a moved placement (group, topic, order) only updates the row.
