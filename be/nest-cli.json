@@ -2,14 +2,50 @@
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
   "monorepo": true,
-  "root": "apps/core",
-  "sourceRoot": "apps/core/src",
+  "root": "apps/identity-api",
+  "sourceRoot": "apps/identity-api/src",
   "projects": {
-    "core": {
+    "identity-api": {
       "type": "application",
-      "root": "apps/core",
+      "root": "apps/identity-api",
       "entryFile": "main",
-      "sourceRoot": "apps/core/src"
+      "sourceRoot": "apps/identity-api/src"
+    },
+    "commerce-api": {
+      "type": "application",
+      "root": "apps/commerce-api",
+      "entryFile": "main",
+      "sourceRoot": "apps/commerce-api/src"
+    },
+    "commerce-worker": {
+      "type": "application",
+      "root": "apps/commerce-worker",
+      "entryFile": "main",
+      "sourceRoot": "apps/commerce-worker/src"
+    },
+    "learning-api": {
+      "type": "application",
+      "root": "apps/learning-api",
+      "entryFile": "main",
+      "sourceRoot": "apps/learning-api/src"
+    },
+    "learning-worker": {
+      "type": "application",
+      "root": "apps/learning-worker",
+      "entryFile": "main",
+      "sourceRoot": "apps/learning-worker/src"
+    },
+    "career-api": {
+      "type": "application",
+      "root": "apps/career-api",
+      "entryFile": "main",
+      "sourceRoot": "apps/career-api/src"
+    },
+    "career-worker": {
+      "type": "application",
+      "root": "apps/career-worker",
+      "entryFile": "main",
+      "sourceRoot": "apps/career-worker/src"
     },
     "cli": {
       "type": "application",
