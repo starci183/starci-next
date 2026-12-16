@@ -1,12 +1,17 @@
 // Managed by starci app sync (slot fe.modules.auth.client); do not edit: run "npx starci app sync --execute".
 import { createAuthClient } from "@starci/auth/client"
+import { apiUrl } from "@/modules/config"
 import type { AuthClient, AuthFailure, AuthSession } from "./contracts"
-import { identityApiOrigin } from "./origin"
 
-/** The one instance of the front end: the doors of `identity-api`, the access token in its memory, one shared refresh. */
-const auth = createAuthClient({ apiOrigin: () => identityApiOrigin() })
+/** The one instance of the front end: the doors of the app's own back end, the access token in its memory, one shared refresh. */
+const auth = createAuthClient({ apiOrigin: () => apiUrl() })
 
-const sessionOf = (user: { readonly id: string; readonly email: string } | null): AuthSession | undefined =>
+interface AuthClientUser {
+    readonly id: string
+    readonly email: string
+}
+
+const sessionOf = (user: AuthClientUser | null): AuthSession | undefined =>
     user === null ? undefined : { userId: user.id, ...(user.email === "" ? {} : { email: user.email }) }
 
 /** The session issuer's client: `@starci/auth/client` behind the `AuthClient` interface. */

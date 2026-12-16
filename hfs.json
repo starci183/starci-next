@@ -12,12 +12,12 @@
     "identity": {
       "schema": "identity",
       "apps": ["identity-api", "cli"],
-      "roles": { "app": "app_be" }
+      "roles": { "app": "identity_app" }
     },
     "commerce": {
       "schema": "commerce",
       "apps": ["commerce-api", "commerce-worker", "cli"],
-      "roles": { "app": "app_be" }
+      "roles": { "app": "commerce_app" }
     },
     "core": {
       "schema": "public",
@@ -31,7 +31,7 @@
     "career": {
       "schema": "career",
       "apps": ["career-api", "career-worker", "cli"],
-      "roles": { "app": "app_be" }
+      "roles": { "app": "career_app" }
     }
   },
   "kind": "app",
@@ -39,17 +39,17 @@
   "sides": {
     "be": {
       "connections": [
-        { "name": "identity", "envPrefix": "IDENTITY_DB", "owner": "identity", "isolation": "schema", "provider": "postgres" },
-        { "name": "commerce", "envPrefix": "COMMERCE_DB", "owner": "commerce", "isolation": "schema", "provider": "postgres" },
-        { "name": "core", "envPrefix": "CORE_DB", "owner": "core", "isolation": "schema", "provider": "postgres" },
-        { "name": "career", "envPrefix": "CAREER_DB", "owner": "career", "isolation": "schema", "provider": "postgres" }
+        { "name": "identity", "envPrefix": "IDENTITY_DB", "owner": "identity-api", "isolation": "schema", "provider": "postgres" },
+        { "name": "commerce", "envPrefix": "COMMERCE_DB", "owner": "commerce-api", "isolation": "schema", "provider": "postgres" },
+        { "name": "core", "envPrefix": "CORE_DB", "owner": "learning-api", "isolation": "schema", "provider": "postgres" },
+        { "name": "career", "envPrefix": "CAREER_DB", "owner": "career-api", "isolation": "schema", "provider": "postgres" }
       ],
       "apps": [
         {
           "name": "identity-api",
           "kind": "api",
           "boot": {
-            "module": "apps/identity-api/src/boot.ts",
+            "module": "src/tests/world/kit/identity-api-boot.ts",
             "factory": "bootRoot",
             "env": {
               "PORT": "3001",
@@ -76,7 +76,7 @@
           "name": "commerce-api",
           "kind": "api",
           "boot": {
-            "module": "apps/commerce-api/src/boot.ts",
+            "module": "src/tests/world/kit/commerce-api-boot.ts",
             "factory": "bootRoot",
             "env": {
               "PORT": "3002",
@@ -93,7 +93,7 @@
           "name": "commerce-worker",
           "kind": "worker",
           "boot": {
-            "module": "apps/commerce-worker/src/boot.ts",
+            "module": "src/tests/world/kit/commerce-worker-boot.ts",
             "factory": "bootRoot",
             "env": {
               "COMMERCE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
@@ -107,7 +107,7 @@
           "name": "learning-api",
           "kind": "api",
           "boot": {
-            "module": "apps/learning-api/src/boot.ts",
+            "module": "src/tests/world/kit/learning-api-boot.ts",
             "factory": "bootRoot",
             "env": {
               "PORT": "3003",
@@ -129,7 +129,7 @@
           "name": "learning-worker",
           "kind": "worker",
           "boot": {
-            "module": "apps/learning-worker/src/boot.ts",
+            "module": "src/tests/world/kit/learning-worker-boot.ts",
             "factory": "bootRoot",
             "env": {
               "CORE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
@@ -143,7 +143,7 @@
           "name": "career-api",
           "kind": "api",
           "boot": {
-            "module": "apps/career-api/src/boot.ts",
+            "module": "src/tests/world/kit/career-api-boot.ts",
             "factory": "bootRoot",
             "env": {
               "PORT": "3004",
@@ -166,7 +166,7 @@
           "name": "career-worker",
           "kind": "worker",
           "boot": {
-            "module": "apps/career-worker/src/boot.ts",
+            "module": "src/tests/world/kit/career-worker-boot.ts",
             "factory": "bootRoot",
             "env": {
               "CAREER_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
@@ -180,7 +180,7 @@
           "name": "cli",
           "kind": "cli",
           "boot": {
-            "module": "apps/cli/src/boot.ts",
+            "module": "src/tests/world/kit/cli-boot.ts",
             "factory": "bootRoot",
             "env": {
               "IDENTITY_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
@@ -203,7 +203,7 @@
           "bundle": true
         }
       ],
-      "kinds": ["api", "worker", "cli", "client-cli", "realtime", "webhooks"],
+      "kinds": ["api", "cli", "client-cli", "realtime", "webhooks", "jobs", "reactors"],
       "patterns": ["webhooks", "realtime", "queue", "fenced-job", "event-bus", "projection"],
       "optionalSlots": ["be.contract.graphql", "be.contract.mcp-tools", "repo.i18n-dynamic-keys"],
       "backing": ["nats", "redis", "qdrant"]

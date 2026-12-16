@@ -1,6 +1,7 @@
 import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectBus, type AppBus } from "@modules/platform/bus"
+import { EntitlementGrantedEvent, EntitlementRevokedEvent } from "@modules/events/commerce"
+import { InjectBus, type MessageBus } from "@modules/integrations/bus"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
@@ -16,7 +17,6 @@ import type {
     PremiumUntilParams,
     RebuildPremiumParams,
 } from "./entitlement.contracts"
-import { EntitlementGrantedEvent, EntitlementRevokedEvent } from "./entitlement.events"
 import { EntitlementError, EntitlementErrorCode } from "./errors/entitlement.error"
 import { toEntitlement, type EntitlementRow } from "./persistence/entitlement.rows"
 import {
@@ -33,7 +33,7 @@ export class EntitlementService {
         @InjectEntityManagerOf("commerce") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementOptions() private readonly options: EntitlementOptions,
-        @Optional() @InjectBus() private readonly bus?: AppBus,
+        @Optional() @InjectBus() private readonly bus?: MessageBus,
     ) {}
 
     /** The stored end instant, or null when the learner has never held Premium. */
@@ -89,14 +89,18 @@ export class EntitlementService {
         const entitlement = await this.applyGrant(manager, params)
         if (this.bus !== undefined) {
             const confirmedAt = params.confirmedAt.toISOString()
-            const event = EntitlementGrantedEvent.create({
-                dedupeKey: `entitlement.granted:${entitlement.learnerId}:${confirmedAt}`,
-                learnerId: entitlement.learnerId,
-                term: params.term,
-                premiumUntil: entitlement.premiumUntil,
-                confirmedAt,
-            })
-            await this.bus.publish(event, manager)
+            const dedupeKey = `entitlement.granted:${entitlement.learnerId}:${confirmedAt}`
+            const event = EntitlementGrantedEvent.create(
+                {
+                    learnerId: entitlement.learnerId,
+                    entitlementId: entitlement.learnerId,
+                    term: params.term,
+                    startsAt: confirmedAt,
+                    endsAt: entitlement.premiumUntil,
+                },
+                dedupeKey,
+            )
+            await this.bus.publish(event, manager, dedupeKey)
         }
         return entitlement
     }
@@ -125,13 +129,17 @@ export class EntitlementService {
         }
         if (this.bus !== undefined) {
             const revokedAt = now.toISOString()
-            const event = EntitlementRevokedEvent.create({
-                dedupeKey: `entitlement.revoked:${entitlement.learnerId}:${revokedAt}`,
-                learnerId: entitlement.learnerId,
-                premiumUntil: entitlement.premiumUntil,
-                revokedAt,
-            })
-            await this.bus.publish(event, manager)
+            const dedupeKey = `entitlement.revoked:${entitlement.learnerId}:${revokedAt}`
+            const event = EntitlementRevokedEvent.create(
+                {
+                    learnerId: entitlement.learnerId,
+                    entitlementId: entitlement.learnerId,
+                    revokedAt,
+                    reason: null,
+                },
+                dedupeKey,
+            )
+            await this.bus.publish(event, manager, dedupeKey)
         }
         return entitlement
     }

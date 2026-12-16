@@ -198,11 +198,15 @@ export class LessonImportService {
                 const event = LessonCatalogUpdatedEvent.create(
                     {
                         lessonId: draft.id,
-                        slug: draft.id,
-                        titleVi: draft.content.locales.vi.title,
-                        titleEn: draft.content.locales.en.title,
-                        version: 1,
-                        isPremium: draft.content.locales.vi.sections.some((section) => section.isPremium === true),
+                        version,
+                        topic: draft.topic,
+                        category: draft.category,
+                        difficulty: draft.difficulty,
+                        titles: {
+                            vi: draft.content.locales.vi.title,
+                            en: draft.content.locales.en.title,
+                        },
+                        status: "published",
                         updatedAt: now.toISOString(),
                     },
                     `lesson-catalog:${draft.id}:${version}`,

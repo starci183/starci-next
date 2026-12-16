@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { EssentialsExperienceService, InjectExperienceProducer, type ExperienceProducer } from "@modules/domain/career"
-import { NotificationRequestedEvent } from "@modules/events/notification"
+import { CareerNotificationRequestedEvent } from "@modules/events/career"
 import { StreakService } from "@modules/domain/streak"
-import { InjectBus, type AppBus } from "@modules/platform/bus"
+import { InjectBus, type MessageBus } from "@modules/integrations/bus"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
@@ -76,7 +76,7 @@ export class ProjectEvidenceService {
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,
         @InjectExperienceProducer() private readonly experiences: ExperienceProducer,
         private readonly essentials: EssentialsExperienceService,
-        @InjectBus() private readonly bus: AppBus,
+        @InjectBus() private readonly bus: MessageBus,
         private readonly streak: StreakService,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         private readonly checkSet: ProjectCheckSetService,
@@ -195,13 +195,19 @@ export class ProjectEvidenceService {
                             at: this.clock.now(),
                         }),
                     )
+                    const milestoneDedupeKey = `project.milestone-proved:${project.project_id}:${definition.id}`
                     await this.bus.publish(
-                        new NotificationRequestedEvent({
-                            learnerId: project.learner_id,
-                            kind: "project.milestone-proved",
-                            params: { project: project.name, milestone: definition.id },
-                            link: `/projects/${project.project_id}/${definition.id}`,
-                        }),
+                        CareerNotificationRequestedEvent.create(
+                            {
+                                learnerId: project.learner_id,
+                                kind: "project.milestone-proved",
+                                params: { project: project.name, milestone: definition.id },
+                                link: `/projects/${project.project_id}/${definition.id}`,
+                            },
+                            milestoneDedupeKey,
+                        ),
+                        this.entityManager,
+                        milestoneDedupeKey,
                     )
                 },
             }))
@@ -219,13 +225,19 @@ export class ProjectEvidenceService {
                                       at: probeRun.at,
                                   }),
                               )
+                              const deployedDedupeKey = `project.deployed:${project.project_id}`
                               await this.bus.publish(
-                                  new NotificationRequestedEvent({
-                                      learnerId: project.learner_id,
-                                      kind: "project.deployed",
-                                      params: { project: project.name },
-                                      link: `/projects/${project.project_id}`,
-                                  }),
+                                  CareerNotificationRequestedEvent.create(
+                                      {
+                                          learnerId: project.learner_id,
+                                          kind: "project.deployed",
+                                          params: { project: project.name },
+                                          link: `/projects/${project.project_id}`,
+                                      },
+                                      deployedDedupeKey,
+                                  ),
+                                  this.entityManager,
+                                  deployedDedupeKey,
                               )
                           },
                       },

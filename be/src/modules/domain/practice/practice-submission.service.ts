@@ -296,13 +296,19 @@ export class PracticeSubmissionService {
             const event = PracticeUpdatedEvent.create(
                 {
                     learnerId: job.learnerId,
-                    patternId: job.problem.pattern_id,
-                    titleVi: patternTitleOf(job.problem.pattern_id, "vi"),
-                    titleEn: patternTitleOf(job.problem.pattern_id, "en"),
-                    problemCount: row.problem_count,
-                    acceptedCount: row.accepted_count,
-                    viewedCount: row.viewed_count,
-                    language: language === undefined ? null : languageNameOf(language),
+                    solvedCount: row.accepted_count,
+                    acceptedSubmissions: row.accepted_count,
+                    patterns: {
+                        [job.problem.pattern_id]: {
+                            titleVi: patternTitleOf(job.problem.pattern_id, "vi"),
+                            titleEn: patternTitleOf(job.problem.pattern_id, "en"),
+                            problemCount: row.problem_count,
+                            acceptedCount: row.accepted_count,
+                            viewedCount: row.viewed_count,
+                            language: language === undefined ? null : languageNameOf(language),
+                        },
+                    },
+                    lastSubmissionAt: now.toISOString(),
                     updatedAt: now.toISOString(),
                 },
                 `practice:${job.learnerId}:${job.problem.pattern_id}:${job.submissionId}`,

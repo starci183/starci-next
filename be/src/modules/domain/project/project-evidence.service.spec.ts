@@ -13,9 +13,9 @@ import {
 } from "@tests/fixtures/builders/project.builder"
 import { EssentialsExperienceService, EXPERIENCE_PRODUCER, type ExperienceProducer } from "@modules/domain/career"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
-import { NotificationRequestedEvent } from "@modules/events/notification"
+import { CareerNotificationRequestedEvent } from "@modules/events/career"
 import { StreakService } from "@modules/domain/streak"
-import { APP_BUS, type AppBus } from "@modules/platform/bus"
+import { BUS, type MessageBus } from "@modules/integrations/bus"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
@@ -111,7 +111,7 @@ const build = async (world: World = {}) => {
     lessons.lessons.mockResolvedValue(LESSONS)
     const experiences = mock<ExperienceProducer>()
     const essentials = mock<EssentialsExperienceService>()
-    const bus = mock<AppBus>()
+    const bus = mock<MessageBus>()
     const streak = mock<StreakService>()
     const logger = mock<Logger>()
     const entitlement = mock<EntitlementService>()
@@ -125,7 +125,7 @@ const build = async (world: World = {}) => {
             { provide: LOGGER, useValue: logger },
             { provide: PROJECT_LESSONS, useValue: lessons },
             { provide: EssentialsExperienceService, useValue: essentials },
-            { provide: APP_BUS, useValue: bus },
+            { provide: BUS, useValue: bus },
             { provide: StreakService, useValue: streak },
             { provide: EXPERIENCE_PRODUCER, useValue: experiences },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
@@ -258,21 +258,33 @@ describe("ProjectEvidenceService settle", () => {
             expect.objectContaining({ itemType: "projects.milestone", subject: `bf-http-foundation@${PROJECT_ID}` }),
         )
         expect(experiences.produce).toHaveBeenCalledWith(expect.objectContaining({ itemType: "projects.deployed" }))
+        const milestoneDedupeKey = `project.milestone-proved:${PROJECT_ID}:bf-http-foundation`
         expect(bus.publish).toHaveBeenCalledWith(
-            new NotificationRequestedEvent({
-                learnerId: PROJECT_LEARNER,
-                kind: "project.milestone-proved",
-                params: { project: "Clinic booking", milestone: "bf-http-foundation" },
-                link: `/projects/${PROJECT_ID}/bf-http-foundation`,
-            }),
+            CareerNotificationRequestedEvent.create(
+                {
+                    learnerId: PROJECT_LEARNER,
+                    kind: "project.milestone-proved",
+                    params: { project: "Clinic booking", milestone: "bf-http-foundation" },
+                    link: `/projects/${PROJECT_ID}/bf-http-foundation`,
+                },
+                milestoneDedupeKey,
+            ),
+            expect.anything(),
+            milestoneDedupeKey,
         )
+        const deployedDedupeKey = `project.deployed:${PROJECT_ID}`
         expect(bus.publish).toHaveBeenCalledWith(
-            new NotificationRequestedEvent({
-                learnerId: PROJECT_LEARNER,
-                kind: "project.deployed",
-                params: { project: "Clinic booking" },
-                link: `/projects/${PROJECT_ID}`,
-            }),
+            CareerNotificationRequestedEvent.create(
+                {
+                    learnerId: PROJECT_LEARNER,
+                    kind: "project.deployed",
+                    params: { project: "Clinic booking" },
+                    link: `/projects/${PROJECT_ID}`,
+                },
+                deployedDedupeKey,
+            ),
+            expect.anything(),
+            deployedDedupeKey,
         )
         expect(streak.recordStreakAction).toHaveBeenCalledWith(PROJECT_LEARNER, "projects", "project-run", {
             actionId: "ci:run-1",

@@ -1,4 +1,4 @@
-import { parseBusConfig } from "@modules/platform/bus"
+import { parseBusConfig } from "@modules/integrations/bus"
 import type { EnvSource } from "@modules/platform/config"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"

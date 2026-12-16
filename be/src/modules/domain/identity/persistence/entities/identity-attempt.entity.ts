@@ -1,8 +1,8 @@
 // Managed by starci app sync (slot be.identity.sign-in); do not edit: run "npx starci app sync --execute".
 import { Column, Entity, PrimaryColumn } from "typeorm"
 
-@Entity({ schema: "identity", name: "identity_attempts" })
-/** The attempts of one kind and address in one window, mapped from identity.identity_attempts; the address is hashed in the key. */
+@Entity({ schema: "public", name: "identity_attempts" })
+/** The attempts of one kind and address in one window, mapped from public.identity_attempts; the address is hashed in the key. */
 export class IdentityAttemptEntity {
     /** The kind and the digest of the address. */
     @PrimaryColumn({ name: "key", type: "varchar", length: 128 })

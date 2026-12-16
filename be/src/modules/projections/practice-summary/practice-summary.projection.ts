@@ -24,6 +24,23 @@ export interface PracticeSummaryView {
     readonly updatedAt: string
 }
 
+/** Lookup for one practice pattern of one learner in one locale. */
+export interface PracticeCompletionLookup {
+    readonly learnerId: string
+    readonly patternId: string
+    readonly locale: "vi" | "en"
+}
+
+/** Per-pattern completion evidence returned to the career experience engine. */
+export interface PracticeCompletionEvidence {
+    readonly patternId: string
+    readonly title: string
+    readonly problemCount: number
+    readonly acceptedCount: number
+    readonly viewedCount: number
+    readonly language: string | null
+}
+
 @Injectable()
 /** Local read model for learner practice summaries in `career`: the sole writer of `career.practice_summary_projections`. */
 export class PracticeSummaryProjection {
@@ -59,6 +76,30 @@ export class PracticeSummaryProjection {
             patterns: row.patterns,
             lastSubmissionAt: row.lastSubmissionAt === null ? null : row.lastSubmissionAt.toISOString(),
             updatedAt: row.updatedAt.toISOString(),
+        }
+    }
+
+    /** Returns a learner's completion evidence for one practice pattern from the local `career` projection. */
+    async completion(lookup: PracticeCompletionLookup): Promise<PracticeCompletionEvidence> {
+        const summary = await this.getPracticeSummary(lookup.learnerId)
+        const pattern = summary?.patterns[lookup.patternId]
+        if (pattern === undefined) {
+            return {
+                patternId: lookup.patternId,
+                title: lookup.patternId,
+                problemCount: 0,
+                acceptedCount: 0,
+                viewedCount: 0,
+                language: null,
+            }
+        }
+        return {
+            patternId: lookup.patternId,
+            title: lookup.locale === "en" ? pattern.titleEn : pattern.titleVi,
+            problemCount: pattern.problemCount,
+            acceptedCount: pattern.acceptedCount,
+            viewedCount: pattern.viewedCount,
+            language: pattern.language,
         }
     }
 }

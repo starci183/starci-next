@@ -1,5 +1,5 @@
 import type { EnvSource } from "@modules/platform/config"
-import { parseAppBusConfig } from "@modules/platform/bus"
+import { parseBusConfig } from "@modules/integrations/bus"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
 import { parseJobsConfig } from "@modules/platform/jobs"
@@ -21,7 +21,7 @@ export interface CareerWorkerEnv {
     /** Durable jobs runner and lease settings. */
     readonly jobs: ReturnType<typeof parseJobsConfig>
     /** NATS-backed application bus settings. */
-    readonly bus: ReturnType<typeof parseAppBusConfig>
+    readonly bus: ReturnType<typeof parseBusConfig>
     /** The AI pool of the project coach, or null when the environment declares no OpenRouter key. */
     readonly aiGateway: ReturnType<typeof parseAiGatewayConfig>
     /** The career capability: experience review SLA, capacity, and hiring bridge thresholds. */
@@ -40,7 +40,7 @@ export const readCareerWorkerEnv = (env: EnvSource): CareerWorkerEnv => ({
     database: parseDatabaseConfig(env, "career"),
     queue: parseQueueConfig(env),
     jobs: parseJobsConfig(env),
-    bus: parseAppBusConfig(env),
+    bus: parseBusConfig(env),
     aiGateway: parseAiGatewayConfig(env),
     career: parseCareerConfig(env),
     project: parseProjectConfig(env),

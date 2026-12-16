@@ -4,6 +4,7 @@ export {
     DATABASE_PROBE,
     InjectDatabaseProbe,
     InjectEntityManagerOf,
+    entityManagerToken,
     IDENTITY_ENTITY_MANAGER,
     COMMERCE_ENTITY_MANAGER,
     CORE_ENTITY_MANAGER,

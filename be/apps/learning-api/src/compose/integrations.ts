@@ -4,7 +4,12 @@ import { IDENTITY_ERROR_KINDS, IDENTITY_MESSAGES, IdentityModule } from "@module
 import { LivenessModule } from "@modules/domain/liveness"
 import { AI_GATEWAY_ERROR_KINDS, AI_GATEWAY_MESSAGES, AiGatewayModule } from "@modules/integrations/ai-gateway"
 import { OBJECT_STORAGE_ERROR_KINDS, ObjectStorageModule } from "@modules/integrations/object-storage"
-import { PASSPORT_ERROR_KINDS, PassportErrorCode, type VerifyAccessToken } from "@modules/integrations/passport"
+import {
+    PASSPORT_ERROR_KINDS,
+    PassportErrorCode,
+    type OwnPrincipal,
+    type VerifyAccessToken,
+} from "@modules/integrations/passport"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
 import { isRecord, ok, refused } from "@modules/platform/primitives"
@@ -14,8 +19,6 @@ import type { LearningApiOptions } from "../learning-api.options"
 const JWKS_TTL_MS = 3_600_000
 const JWKS_TIMEOUT_MS = 5_000
 const CLOCK_SKEW_SECONDS = 30
-
-type VerifiedPrincipal = Extract<Awaited<ReturnType<VerifyAccessToken>>, { readonly ok: true }>["value"]
 
 const decodeBase64UrlJson = (segment: string | undefined): unknown => {
     try {
@@ -35,7 +38,7 @@ const verifyWithKeys = (
     keys: ReadonlyArray<JsonWebKey>,
     config: JwksVerifierConfig,
     nowSeconds: number,
-): VerifiedPrincipal | null => {
+): OwnPrincipal | null => {
     const [head, body, signature, extra] = token.split(".")
     if (extra !== undefined || head === undefined || body === undefined || signature === undefined) return null
     const header = decodeBase64UrlJson(head)

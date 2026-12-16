@@ -28,6 +28,38 @@ export interface LessonMetaView {
     readonly updatedAt: string
 }
 
+/** Lookup for listing published lessons in one locale. */
+export interface LessonCatalogLookup {
+    readonly locale: "vi" | "en"
+}
+
+/** Minimal lesson reference returned from the local `career` catalog projection. */
+export interface LessonCatalogRef {
+    readonly id: string
+    readonly version: string
+    readonly title: string
+    readonly topicId: string
+}
+
+/** One rubric criterion of a lesson's AI-graded activity. */
+export interface LessonRubricCriterion {
+    readonly id: string
+    readonly criterion: string
+    readonly expectedEvidence: string
+    readonly misconception: string
+}
+
+/** Request for the rubric of a projected lesson. */
+export interface LessonRubricRequest {
+    readonly lesson: LessonCatalogRef
+    readonly locale: "vi" | "en"
+}
+
+/** Rubric view returned for a projected lesson. */
+export interface LessonRubricView {
+    readonly criteria: ReadonlyArray<LessonRubricCriterion>
+}
+
 @Injectable()
 /** Local read model for lesson catalog metadata in `career`: the sole writer of `career.lesson_catalog_projections`. */
 export class LessonCatalogProjection {
@@ -68,5 +100,27 @@ export class LessonCatalogProjection {
             status: row.status,
             updatedAt: row.updatedAt.toISOString(),
         }
+    }
+
+    /** Lists published lessons from the local `career` projection keyed by lesson id. */
+    async lessons(params: LessonCatalogLookup): Promise<ReadonlyMap<string, LessonCatalogRef>> {
+        const rows = await this.entityManager.find(LessonCatalogProjectionEntity, {
+            where: { status: "published" },
+        })
+        const entries = new Map<string, LessonCatalogRef>()
+        for (const row of rows) {
+            entries.set(row.lessonId, {
+                id: row.lessonId,
+                version: row.version,
+                title: row.titles[params.locale] ?? row.titles["vi"] ?? row.titles["en"] ?? row.lessonId,
+                topicId: row.topic,
+            })
+        }
+        return entries
+    }
+
+    /** Returns the projected rubric for a lesson (empty until rubric projection is populated). */
+    rubricOf(_request: LessonRubricRequest): Promise<LessonRubricView> {
+        return Promise.resolve({ criteria: [] })
     }
 }

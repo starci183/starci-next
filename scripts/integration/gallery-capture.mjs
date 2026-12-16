@@ -5,12 +5,22 @@ import fs from "node:fs"
 import { createRequire } from "node:module"
 import os from "node:os"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 
-const { chromium } = createRequire(import.meta.url)(
-    process.env.PLAYWRIGHT_MODULE || "D:/starci-tmp/pw-tool/node_modules/playwright",
-)
 const here = path.dirname(fileURLToPath(import.meta.url))
+const repoRoot = path.resolve(here, "..", "..")
+const galleryRequire = createRequire(path.join(repoRoot, "gallery", "package.json"))
+
+const loadGalleryShooter = async () => {
+    try {
+        const resolved = galleryRequire.resolve("@starci/gallery/shooter")
+        return await import(pathToFileURL(resolved).href)
+    } catch {
+        throw new Error(
+            "gallery-capture: @starci/gallery/shooter is not installed in gallery/node_modules. Install @starci/gallery@0.1.30 (cd gallery && npm install) and re-run.",
+        )
+    }
+}
 // The dev entry origin and the landing of the stack (environments.dev/app.local.ports: ingress 3280, landing 3202); override with CAPTURE_ENTRY / CAPTURE_LANDING.
 const ENTRY = process.env.CAPTURE_ENTRY || "http://localhost:3280"
 const LANDING = process.env.CAPTURE_LANDING || "http://localhost:3202"
@@ -855,6 +865,10 @@ const norm = (href) => {
     }
 }
 ;(async () => {
+    const { loadPlaywright, fitViewportToScrollers, hideDevOverlays, SHOT_HEIGHTS } = await loadGalleryShooter()
+    const { chromium } = process.env.PLAYWRIGHT_MODULE
+        ? createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE)
+        : await loadPlaywright(repoRoot)
     const b = await chromium.launch()
     // No state file (a guest-only run): the signed-in context is an anonymous one, and only the guest screens are meaningful.
     const user = await b.newContext(stateFile ? { storageState: stateFile } : {})
@@ -996,9 +1010,10 @@ const norm = (href) => {
             // A held read never answers, so the first load stays a skeleton; a refused read fails at once.
             if (s.hold) await p.route(/graphql/, (route) => (isHeldRead(route, s) ? undefined : spoof(route)))
             if (s.refuse) await p.route(/graphql/, (route) => (isHeldRead(route, s) ? route.abort() : spoof(route)))
+            const baseHeight = Number(process.env.CAPTURE_HEIGHT) || SHOT_HEIGHTS[w] || 900
             await p.setViewportSize({
                 width: w,
-                height: Number(process.env.CAPTURE_HEIGHT) || (w === 390 ? 844 : 900),
+                height: baseHeight,
             })
             const res = await p
                 .goto((s.origin || ENTRY) + route, { waitUntil: s.hold ? "commit" : "load" })
@@ -1051,32 +1066,8 @@ const norm = (href) => {
                 await p.waitForTimeout(800)
             }
             await p.waitForTimeout(Number(process.env.CAPTURE_SETTLE) || 2500)
-            {
-                // The shell is one viewport tall and its panes scroll on their own (stacked panes grow on a phone, Grammar 0.37.14): grow the viewport by what any scroller still holds beyond its box (up to 4 passes, the layout settles between them) so the shot shows the whole page.
-                let height = Number(process.env.CAPTURE_HEIGHT) || (w === 390 ? 844 : 900)
-                for (let pass = 0; pass < 4; pass++) {
-                    // next dev may reload the page (a late compile): wait for it to settle and measure again instead of failing the run.
-                    const extra = await p
-                        .evaluate(() =>
-                            Math.max(
-                                0,
-                                ...[...document.querySelectorAll("*")]
-                                    .filter((e) => /(auto|scroll)/.test(getComputedStyle(e).overflowY))
-                                    .map((e) => e.scrollHeight - e.clientHeight),
-                            ),
-                        )
-                        .catch(async () => {
-                            await p.waitForTimeout(2500)
-                            return 2
-                        })
-                    if (extra <= 1) break
-                    height += extra
-                    await p.setViewportSize({ width: w, height })
-                    await p.waitForTimeout(700)
-                }
-            }
-            // The Next dev indicator (the round N badge) is not part of any screen.
-            await p.addStyleTag({ content: "nextjs-portal{display:none!important}" }).catch(() => {})
+            await fitViewportToScrollers(p, w, baseHeight)
+            await hideDevOverlays(p)
             await p.screenshot({ path: path.join(dir, `${s.prefix || ""}${w}.png`), fullPage: true })
             if (w === 1440) report.push(`${s.area}/${s.screen}: ${route} -> ${res?.status?.()} final ${norm(p.url())}`)
             await p.close()

@@ -2,11 +2,17 @@ import { defineEvent } from "@modules/integrations/bus"
 import { isRecord } from "@modules/platform/primitives"
 
 /** Notification kinds emitted by the career context. */
-export type CareerNotificationKind = "experience.verified" | "experience.returned"
+export type CareerNotificationKind =
+    | "experience.verified"
+    | "experience.returned"
+    | "project.milestone-proved"
+    | "project.deployed"
 
 const CAREER_NOTIFICATION_KINDS: ReadonlySet<string> = new Set<CareerNotificationKind>([
     "experience.verified",
     "experience.returned",
+    "project.milestone-proved",
+    "project.deployed",
 ])
 
 /** Payload emitted by career when a learner should be notified of a review decision. */

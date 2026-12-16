@@ -119,4 +119,9 @@ export class BusDatabaseStore implements BusStorePort {
         ])
         return Boolean(row?.message_inbox_claim ?? row?.claimed ?? false)
     }
+
+    /** Runs `work` inside one atomic database transaction on the owning connection. */
+    withTransaction<TResult>(work: (tx: unknown) => Promise<TResult>): Promise<TResult> {
+        return this.entityManager.transaction((tx) => work(tx))
+    }
 }

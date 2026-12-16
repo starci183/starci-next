@@ -47,4 +47,4 @@ export {
 export { PASSPORT_ERROR_KINDS, PassportError, PassportErrorCode } from "./errors/passport.error"
 export { passportKit } from "./passport.kit"
 export { PassportModule } from "./passport.module"
-export type { PassportOptions, VerifyAccessToken } from "./passport.options"
+export type { OwnPrincipal, PassportOptions, VerifyAccessToken } from "./passport.options"

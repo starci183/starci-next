@@ -1,3 +1,5 @@
+import type { CorrelationWork } from "./correlation.contracts"
+
 /** The structured data of one log line; values are plain data, never a request, a token or a secret. */
 export interface LogFields {
     readonly [name: string]: unknown
@@ -11,4 +13,10 @@ export interface Logger {
     warn(event: string, fields?: LogFields): void
     /** A failure: the cause is serialized by name and message, never dumped whole. */
     error(event: string, cause: unknown, fields?: LogFields): void
+}
+
+/** Enters a logging context under an explicit correlation identity for the duration of `work`. */
+export interface CorrelationRunner {
+    /** Runs `work` under `correlationId` and returns its result unchanged. */
+    run<T>(correlationId: string, work: CorrelationWork<T>): T
 }

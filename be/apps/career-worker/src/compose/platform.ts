@@ -1,5 +1,5 @@
 import type { DynamicModule } from "@nestjs/common"
-import { AppBusModule } from "@modules/platform/bus"
+import { AppBusModule } from "@modules/integrations/bus"
 import { ClockModule } from "@modules/platform/clock"
 import { CONFIG_ERROR_KINDS } from "@modules/platform/config"
 import { CqrsModule } from "@modules/platform/cqrs"
@@ -61,9 +61,10 @@ export const platformModules = (options: CareerWorkerOptions): Array<DynamicModu
         connection: CAREER_ENTITY_MANAGER,
     }),
     AppBusModule.register({
+        isGlobal: true,
         outboxOnly: false,
-        adapter: "nats",
+        schema: "career",
+        connection: CAREER_ENTITY_MANAGER,
         ...options.bus,
-        connections: [CAREER_ENTITY_MANAGER],
     }),
 ]

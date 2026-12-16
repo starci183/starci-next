@@ -28,7 +28,7 @@ const createJwksVerifier = (jwks: CareerApiJwksConfig): VerifyAccessToken => {
             audience: [jwks.audience],
             requiredClaims: ["sub"],
             identityOf: (claims) => {
-                if (typeof claims.sub !== "string" || claims.sub.length === 0) return unmapped("claim", "sub")
+                if (typeof claims.sub !== "string" || claims.sub.length === 0) return unmapped("claims", "sub")
                 return mapped({
                     id: claims.sub,
                     ...(typeof claims["email"] === "string" ? { email: claims["email"] } : {}),

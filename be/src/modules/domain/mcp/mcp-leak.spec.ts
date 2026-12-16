@@ -353,10 +353,10 @@ const build = (isPremium: boolean, embedder: McpEmbedder, tree: LessonSourceTree
             vectors,
             new FakeClock("2026-11-17T00:00:00.000Z"),
         ),
-        devices as unknown as RelayDeviceService,
-        feed as unknown as RelayFeedService,
         openers as unknown as AttemptOpenerService,
         options,
+        devices as unknown as RelayDeviceService,
+        feed as unknown as RelayFeedService,
     )
     return {
         embeddedTexts,
@@ -761,10 +761,10 @@ describe("the MCP never leaks what a learner AI may not read", () => {
                 new McpVectorIndex(letters, store),
                 new FakeClock("2026-11-17T00:00:00.000Z"),
             ),
-            freeReader.devices as unknown as RelayDeviceService,
-            freeReader.feed as unknown as RelayFeedService,
             freeReader.openers as unknown as AttemptOpenerService,
             { tokenLimit: 5, publicUrl: null, embed: null, qdrant: null },
+            freeReader.devices as unknown as RelayDeviceService,
+            freeReader.feed as unknown as RelayFeedService,
         )
         const seen = await freeTutor.searchLesson(LEARNER, LESSON, "vi", "idempotency key source scenario apply", true)
         expect(seen.mode).toBe("semantic")
@@ -779,10 +779,10 @@ describe("the MCP never leaks what a learner AI may not read", () => {
                 new McpVectorIndex(letters, store),
                 new FakeClock("2026-11-17T00:00:00.000Z"),
             ),
-            freeReader.devices as unknown as RelayDeviceService,
-            freeReader.feed as unknown as RelayFeedService,
             freeReader.openers as unknown as AttemptOpenerService,
             { tokenLimit: 5, publicUrl: null, embed: null, qdrant: null },
+            freeReader.devices as unknown as RelayDeviceService,
+            freeReader.feed as unknown as RelayFeedService,
         )
         const all = await premiumTutor.searchLesson(
             LEARNER,
