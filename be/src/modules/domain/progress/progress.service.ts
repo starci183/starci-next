@@ -5,10 +5,10 @@ import { DEFAULT_ESSENTIAL_FREE_PARTS, openEssentialPartsOf } from "@modules/dom
 import { LessonReadService } from "@modules/domain/lesson"
 import { PracticeReadService } from "@modules/domain/practice"
 import { ProjectReadService } from "@modules/domain/project"
-import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { ReviewQueueService } from "@modules/domain/review"
 import { StreakService } from "@modules/domain/streak"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
+import { InjectProgressEntitlements, type ProgressEntitlementsPort } from "./progress-entitlements.port"
 import { InjectProgressHarness, type ProgressHarnessPort } from "./progress-harness.port"
 import { essentialsPartOf } from "./progress-essentials.policy"
 import { buildProgress } from "./progress-view.policy"
@@ -29,6 +29,16 @@ import { ProgressLogEvent } from "./progress.log-events"
 /** The most lessons the opener read scores in one call. */
 const OPENER_BATCH = 50
 
+interface ProjectsSnapshot {
+    readonly list: ReadonlyArray<ProjectSource>
+    readonly proved: ReadonlyArray<ProvedConceptSource>
+}
+
+interface LessonCompletionSnapshot {
+    readonly completedAt: string | null
+    readonly started: boolean
+}
+
 @Injectable()
 /**
  * The progress of a learner across the whole app: one read model over the streak, review, practice, Essentials (lessons and their opener
@@ -38,7 +48,6 @@ const OPENER_BATCH = 50
 export class ProgressService {
     constructor(
         @InjectLogger() private readonly logger: Logger,
-        private readonly entitlements: LearnerEntitlementsProjection,
         @InjectProgressHarness() private readonly harness: ProgressHarnessPort,
         private readonly streaks: StreakService,
         private readonly reviews: ReviewQueueService,
@@ -46,6 +55,7 @@ export class ProgressService {
         private readonly lessons: LessonReadService,
         private readonly attempts: AttemptReadService,
         private readonly openers: AttemptOpenerService,
+        @Optional() @InjectProgressEntitlements() private readonly entitlements?: ProgressEntitlementsPort,
         @Optional() private readonly projects?: ProjectReadService,
         @Optional() private readonly experience?: ExperienceReadService,
     ) {}
@@ -62,7 +72,8 @@ export class ProgressService {
                 return null
             }
         }
-        const isPremium = await this.entitlements.getHasActiveEntitlement(learnerId)
+        const isPremium =
+            this.entitlements === undefined ? false : await this.entitlements.getHasActiveEntitlement(learnerId)
         const [streak, review, practice, lessons, harness, projects, verified] = await Promise.all([
             settled("streak", () => this.streakOf(learnerId)),
             settled("review", () => this.reviewOf(learnerId, locale)),
@@ -129,10 +140,7 @@ export class ProgressService {
         })
     }
 
-    private async projectsOf(
-        learnerId: string,
-        locale: ProgressLocale,
-    ): Promise<{ readonly list: ReadonlyArray<ProjectSource>; readonly proved: ReadonlyArray<ProvedConceptSource> }> {
+    private async projectsOf(learnerId: string, locale: ProgressLocale): Promise<ProjectsSnapshot> {
         if (this.projects === undefined) return { list: [], proved: [] }
         const [summaries, proved] = await Promise.all([
             this.projects.list({ learnerId, locale }),
@@ -167,7 +175,7 @@ export class ProgressService {
         )
         const scored = await Promise.all(batches.map((lessonIds) => this.openers.scores({ learnerId, lessonIds })))
         const openers = new Map(scored.flat().map((score) => [score.lessonId, score]))
-        const completions = new Map<string, { completedAt: string | null; started: boolean }>()
+        const completions = new Map<string, LessonCompletionSnapshot>()
         await Promise.all(
             ids.map(async (lessonId) => {
                 try {

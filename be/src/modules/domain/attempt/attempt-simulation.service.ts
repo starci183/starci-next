@@ -6,8 +6,7 @@ import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { SaveSimulationProgressParams, SimulationProgressView } from "./attempt.contracts"
 import { toSimulationView } from "./attempt.mapper"
 import { AttemptError, AttemptErrorCode } from "./errors/attempt.error"
-import type { SimulationProgressRow } from "./persistence/attempt.rows"
-import { UPSERT_SIMULATION_PROGRESS } from "./persistence/attempt.sql"
+import { LessonSimulationProgressEntity } from "./persistence/entities/lesson-simulation-progress.entity"
 import { simulationPositionOf } from "./simulation-progress.policy"
 
 @Injectable()
@@ -40,18 +39,40 @@ export class AttemptSimulationService {
             isPremium: found.isPremium,
         })
         const position = simulationPositionOf(found.activity, params)
-        const rows: Array<SimulationProgressRow> = await this.entityManager.query(UPSERT_SIMULATION_PROGRESS, [
-            params.learnerId,
-            params.lessonId,
-            params.activityId,
-            params.version,
-            position.currentStateId,
-            [...position.actionIds],
-            [...position.transitionIds],
-            this.clock.now(),
-        ])
-        const row = rows[0]
-        if (row === undefined) throw new AttemptError({ code: AttemptErrorCode.NotSaved })
-        return toSimulationView(row)
+        const now = this.clock.now()
+        const saved = await this.entityManager.transaction(async (manager) => {
+            const existing = await manager.findOne(LessonSimulationProgressEntity, {
+                where: { learnerId: params.learnerId, lessonId: params.lessonId, activityId: params.activityId },
+                lock: { mode: "pessimistic_write" },
+            })
+            const tried =
+                existing?.lessonVersion === params.version
+                    ? [...new Set([...existing.triedTransitionIds, ...position.transitionIds])].sort((a, b) =>
+                          a.localeCompare(b),
+                      )
+                    : [...position.transitionIds]
+            await manager.upsert(
+                LessonSimulationProgressEntity,
+                {
+                    learnerId: params.learnerId,
+                    lessonId: params.lessonId,
+                    activityId: params.activityId,
+                    lessonVersion: params.version,
+                    currentStateId: position.currentStateId,
+                    actionIds: [...position.actionIds],
+                    triedTransitionIds: tried,
+                    updatedAt: now,
+                },
+                ["learnerId", "lessonId", "activityId"],
+            )
+            return {
+                activity_id: params.activityId,
+                current_state_id: position.currentStateId,
+                action_ids: [...position.actionIds],
+                tried_transition_ids: tried,
+                updated_at: now,
+            }
+        })
+        return toSimulationView(saved)
     }
 }

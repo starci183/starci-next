@@ -48,8 +48,7 @@ const build = async () => {
     }
 }
 
-describe("JobRunnerService", () => {
-    describe("add", () => {
+describe("JobRunnerService add", () => {
         it("subscribes the processor to its queue, and the handler runs a delivery through the fence", async () => {
             const { runner, claims, queues, processor } = await build()
             claims.claim.mockResolvedValue(job)
@@ -129,7 +128,9 @@ describe("JobRunnerService", () => {
 
             expect(claims.claim).toHaveBeenCalledWith(expect.objectContaining({ jobKey: "k-1" }))
         })
+    })
 
+    describe("JobRunnerService failures and parking", () => {
         it("marks a transient failure failed under its token and rethrows while attempts are left, so BullMQ retries", async () => {
             const { runner, claims, logger, processor } = await build()
             claims.claim.mockResolvedValue(job)
@@ -159,7 +160,9 @@ describe("JobRunnerService", () => {
             await expect(runner.run(processor, delivery)).rejects.toBe(failure)
             expect(logger.error).toHaveBeenCalledWith(JobsLogEvent.FailureNotRecorded, storeDown, { jobId: "j-1" })
         })
+    })
 
+    describe("JobRunnerService parking", () => {
         it("parks a failure a retry cannot fix under this build, raises its one alert and acknowledges the delivery", async () => {
             const { runner, claims, alerts, processor } = await build()
             claims.claim.mockResolvedValue(job)
@@ -213,4 +216,3 @@ describe("JobRunnerService", () => {
             expect(logger.error).toHaveBeenCalledWith(JobsLogEvent.AlertFailed, down, { jobId: "j-1" })
         })
     })
-})

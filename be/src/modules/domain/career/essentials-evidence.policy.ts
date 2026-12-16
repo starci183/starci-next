@@ -1,6 +1,29 @@
-import type { LessonProgressView } from "@modules/domain/attempt"
-import type { LessonView } from "@modules/domain/lesson"
 import type { ExperienceGrade, ProduceExperienceParams } from "./career.contracts"
+
+/** Minimal lesson outcome shape needed for Essentials evidence grading. */
+export interface EssentialsLessonOutcome {
+    readonly id: string
+    readonly text: string
+}
+
+/** Minimal lesson view shape needed for Essentials evidence grading. */
+export interface EssentialsLessonView {
+    readonly id: string
+    readonly title: string
+    readonly implementation: string
+    readonly learningOutcomes: ReadonlyArray<EssentialsLessonOutcome>
+}
+
+/** Minimal proved outcome shape needed for Essentials evidence grading. */
+export interface EssentialsProvedOutcome {
+    readonly id: string
+    readonly proved: number
+}
+
+/** Minimal lesson progress view shape needed for Essentials evidence grading. */
+export interface EssentialsProgressView {
+    readonly outcomes: ReadonlyArray<EssentialsProvedOutcome>
+}
 
 /** The catalog item Essentials grants. */
 export const ESSENTIALS_ITEM_TYPE = "essentials.concept-proved"
@@ -26,11 +49,11 @@ export interface EssentialsEvidence {
     /** The learner. */
     readonly learnerId: string
     /** The lesson, in Vietnamese. */
-    readonly lessonVi: LessonView
+    readonly lessonVi: EssentialsLessonView
     /** The lesson, in English. */
-    readonly lessonEn: LessonView
-    /** The learner's progress in the lesson, from the attempt capability. */
-    readonly progress: LessonProgressView
+    readonly lessonEn: EssentialsLessonView
+    /** The learner's progress in the lesson. */
+    readonly progress: EssentialsProgressView
     /** The project. */
     readonly project: AttachedProject
     /** When the evidence was read, as an ISO 8601 instant. */
@@ -38,7 +61,10 @@ export interface EssentialsEvidence {
 }
 
 /** The grade of the lesson: every learning outcome proved at level 2 passes; the levels are StarCi's, never the learner's. */
-export const essentialsGradeOf = (lesson: LessonView, progress: LessonProgressView): ExperienceGrade => {
+export const essentialsGradeOf = (
+    lesson: EssentialsLessonView,
+    progress: EssentialsProgressView,
+): ExperienceGrade => {
     const levels = new Map(progress.outcomes.map((outcome) => [outcome.id, outcome.proved]))
     const criteria = lesson.learningOutcomes.map((outcome) => {
         const level = levels.get(outcome.id) ?? 0
@@ -55,7 +81,7 @@ export const essentialsGradeOf = (lesson: LessonView, progress: LessonProgressVi
 export const essentialsExperienceOf = (evidence: EssentialsEvidence): ProduceExperienceParams => {
     const { lessonVi, lessonEn, project } = evidence
     const language = lessonVi.implementation === AGNOSTIC ? project.language : lessonVi.implementation
-    const slotsOf = (lesson: LessonView): Readonly<Record<string, string>> => ({
+    const slotsOf = (lesson: EssentialsLessonView): Readonly<Record<string, string>> => ({
         concept: lesson.title,
         project: project.title,
         language,

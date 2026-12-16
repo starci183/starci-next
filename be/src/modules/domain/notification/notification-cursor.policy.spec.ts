@@ -8,11 +8,16 @@ const CURSOR_POLICY: unique symbol = Symbol("notification.cursor-policy")
 
 const textOf = (text: string): string => Buffer.from(text, "utf8").toString("base64url")
 
+interface NotificationCursorPolicyExports {
+    readonly decodedCursor: typeof decodedCursor
+    readonly encodedCursor: typeof encodedCursor
+}
+
 const build = async () => {
     const moduleRef = await Test.createTestingModule({
         providers: [{ provide: CURSOR_POLICY, useFactory: () => ({ decodedCursor, encodedCursor }) }],
     }).compile()
-    return moduleRef.get<{ decodedCursor: typeof decodedCursor; encodedCursor: typeof encodedCursor }>(CURSOR_POLICY)
+    return moduleRef.get<NotificationCursorPolicyExports>(CURSOR_POLICY)
 }
 
 describe("the notification cursor", () => {

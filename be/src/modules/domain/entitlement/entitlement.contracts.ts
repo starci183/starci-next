@@ -55,15 +55,18 @@ export interface DevGrantParams {
 }
 
 /**
- * The parts of an Essentials lesson in learning order, as the entitlement setting names them. The five tabs (owner 2026-11-21) keep
- * the four earlier ids so the setting and the stored progress read the same: `1-essential` is Mở đầu, `2-source` Bản chất (the
- * practice-led reading, `sections/2-essence`), `3-scenarios` Tìm sạn (the bug pack and the scenarios), `4-apply` Challenges and
+ * The parts of an Essentials lesson in learning order, as the entitlement setting names them. The five tabs keep
+ * the four earlier ids so the setting and the stored progress read the same: `1-essential` is Opening, `2-source` Essence (the
+ * practice-led reading, `sections/2-essence`), `3-scenarios` Bug Hunt (the bug pack and the scenarios), `4-apply` Challenges and
  * `5-patterns` Pattern.
  */
 export const ESSENTIAL_PARTS = ["1-essential", "2-source", "3-scenarios", "4-apply", "5-patterns"] as const
 
-/** One part of an Essentials lesson: Mở đầu, Bản chất, Tìm sạn, Challenges or Pattern. */
+/** One part of an Essentials lesson: Opening, Essence, Bug Hunt, Challenges or Pattern. */
 export type EssentialPart = (typeof ESSENTIAL_PARTS)[number]
 
-/** The parts of an Essentials lesson everyone may read unless the environment names others: Bản chất, its opener and its article. */
-export const DEFAULT_ESSENTIAL_FREE_PARTS: ReadonlyArray<EssentialPart> = ["1-essential"]
+/** Ordered list of Essentials lesson parts. */
+export type EssentialPartsList = ReadonlyArray<EssentialPart>
+
+/** The parts of an Essentials lesson everyone may read unless the environment names others: Opening and its article. */
+export const DEFAULT_ESSENTIAL_FREE_PARTS: EssentialPartsList = ["1-essential"]

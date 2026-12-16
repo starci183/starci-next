@@ -29,11 +29,15 @@ const LIMIT_SETS = {
     fiveFields: { maxDepth: 10, maxFields: 5, maxRootMutations: 1 },
 } as const satisfies Record<string, OperationLimits>
 
+interface LimitsRuleProvider {
+    readonly rule: typeof operationLimitsRule
+}
+
 const build = async (name: keyof typeof LIMIT_SETS = "tight") => {
     const moduleRef = await Test.createTestingModule({
         providers: [{ provide: LIMITS, useFactory: () => ({ rule: operationLimitsRule }) }],
     }).compile()
-    const { rule } = moduleRef.get<{ readonly rule: typeof operationLimitsRule }>(LIMITS)
+    const { rule } = moduleRef.get<LimitsRuleProvider>(LIMITS)
     return (source: string) => validate(schema, parse(source), [rule(LIMIT_SETS[name])]).map((error) => error.message)
 }
 

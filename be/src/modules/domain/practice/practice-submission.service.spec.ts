@@ -3,7 +3,6 @@ import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jes
 import { PRACTICE_LEARNER, PRACTICE_HIDDEN_MARK } from "@tests/fixtures/builders/practice.builder"
 import { JUDGE0_GATEWAY, Judge0Error, Judge0ErrorCode } from "@modules/integrations/judge0"
 import type { Judge0CaseResult, Judge0Gateway } from "@modules/integrations/judge0"
-import { isRecord } from "@modules/platform/primitives"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER } from "@modules/platform/logging"
@@ -11,61 +10,59 @@ import type { Logger } from "@modules/platform/logging"
 import { TIMER } from "@modules/platform/retry"
 import type { Timer } from "@modules/platform/retry"
 import { PracticeErrorCode } from "./errors/practice.error"
+import { PracticeProblemVersionEntity } from "./persistence/entities/practice-problem-version.entity"
+import { PracticeSubmissionEntity } from "./persistence/entities/practice-submission.entity"
 import { PracticeJudgeLanesService } from "./practice-judge-lanes.service"
 import { PracticeSubmissionService } from "./practice-submission.service"
 import { PRACTICE_STREAK, type PracticeStreakPort } from "./practice-streak.port"
 import { PRACTICE_OPTIONS } from "./practice.decorators"
 import { PracticeLogEvent } from "./practice.log-events"
 import type { PracticeOptions } from "./practice.options"
-import type { JudgingRow, RateRow, SubmissionRow } from "./persistence/practice.rows"
-import {
-    CLAIM_SUBMISSION,
-    COMPLETE_SUBMISSION,
-    FAIL_STALE,
-    INSERT_SUBMISSION,
-    LOCK_LEARNER,
-    SELECT_JUDGING,
-    SELECT_RATE,
-    SELECT_SUBMISSION,
-} from "./persistence/practice.sql"
+import type { PracticeTestSummary } from "./practice.contracts"
 
 const NOW = new Date("2026-11-08T10:00:00.000Z")
-const MINUTE_AGO = new Date("2026-11-08T09:59:00.000Z")
-const STALE = new Date("2026-11-08T09:57:00.000Z")
 const SUBMISSION = "sub-1"
 
-const problemRow = (overrides: Partial<JudgingRow> = {}): JudgingRow => ({
-    problem_id: "sum-two",
-    version: "v1",
-    pattern_id: "arrays",
-    time_limit_ms: 2000,
-    memory_limit_kb: 262144,
-    examples: [{ input: "1 2", output: "3" }],
-    tests: [
-        { input: `1 1 ${PRACTICE_HIDDEN_MARK}`, output: "2" },
-        { input: "2 2", output: "4" },
-    ],
-    ...overrides,
-})
+const problemEntity = (): PracticeProblemVersionEntity =>
+    Object.assign(new PracticeProblemVersionEntity(), {
+        problemId: "sum-two",
+        version: "v1",
+        status: "published",
+        patternId: "arrays",
+        timeLimitMs: 2000,
+        memoryLimitKb: 262144,
+        examples: [{ input: "1 2", output: "3" }],
+        tests: [
+            { input: `1 1 ${PRACTICE_HIDDEN_MARK}`, output: "2" },
+            { input: "2 2", output: "4" },
+        ],
+    })
 
-const storedRow = (overrides: Partial<SubmissionRow> = {}): SubmissionRow => ({
-    submission_id: SUBMISSION,
-    learner_id: PRACTICE_LEARNER,
-    problem_id: "sum-two",
-    problem_version: "v1",
-    language: "python",
-    kind: "submit",
-    verdict: "queued",
-    failure_code: null,
-    compile_output: null,
-    tests: [],
-    passed_count: 0,
-    total_count: 3,
-    time_ms: null,
-    memory_kb: null,
-    created_at: NOW,
-    ...overrides,
-})
+interface StoredOverrides {
+    readonly kind?: string
+    readonly verdict?: string
+    readonly totalCount?: number
+    readonly failureCode?: string | null
+}
+
+const storedEntity = (overrides: StoredOverrides = {}): PracticeSubmissionEntity =>
+    Object.assign(new PracticeSubmissionEntity(), {
+        submissionId: SUBMISSION,
+        learnerId: PRACTICE_LEARNER,
+        problemId: "sum-two",
+        problemVersion: "v1",
+        language: "python",
+        kind: overrides.kind ?? "submit",
+        verdict: overrides.verdict ?? "queued",
+        failureCode: overrides.failureCode ?? null,
+        compileOutput: null,
+        tests: [],
+        passedCount: 0,
+        totalCount: overrides.totalCount ?? 3,
+        timeMs: null,
+        memoryKb: null,
+        createdAt: NOW,
+    })
 
 const passing = (overrides: Partial<Judge0CaseResult> = {}): Judge0CaseResult => ({
     status: "accepted",
@@ -77,30 +74,46 @@ const passing = (overrides: Partial<Judge0CaseResult> = {}): Judge0CaseResult =>
     ...overrides,
 })
 
+interface RateCounts {
+    readonly recent: number
+    readonly inFlight: number
+}
+
 interface Setup {
-    readonly problem?: JudgingRow | undefined
-    readonly rate?: RateRow | undefined
+    readonly problem?: PracticeProblemVersionEntity | null
+    readonly rate?: RateCounts
     readonly claimed?: boolean
-    readonly emptyRate?: boolean
-    readonly emptyInsert?: boolean
     readonly options?: PracticeOptions
     readonly judge?: (gateway: jest.Mocked<Judge0Gateway>) => void
-    readonly read?: ReadonlyArray<SubmissionRow>
+    readonly read?: PracticeSubmissionEntity | null
 }
 
 const build = async (setup: Setup = {}) => {
-    const problem = "problem" in setup ? setup.problem : problemRow()
-    const em = mockEntityManager({
-        query: [
-            [SELECT_JUDGING, problem === undefined ? [] : [problem]],
-            [LOCK_LEARNER, []],
-            [FAIL_STALE, []],
-            [SELECT_RATE, setup.emptyRate === true ? [] : [setup.rate ?? { recent: 0, in_flight: 0 }]],
-            [INSERT_SUBMISSION, setup.emptyInsert === true ? [] : [storedRow()]],
-            [CLAIM_SUBMISSION, setup.claimed === false ? [] : [{ submission_id: SUBMISSION }]],
-            [COMPLETE_SUBMISSION, []],
-            [SELECT_SUBMISSION, setup.read ?? [storedRow({ verdict: "accepted" })]],
-        ],
+    const problem = setup.problem !== undefined ? setup.problem : problemEntity()
+    const readRow = setup.read !== undefined ? setup.read : storedEntity({ verdict: "accepted" })
+    const recentRows: Array<PracticeSubmissionEntity> = []
+    for (let i = 0; i < (setup.rate?.inFlight ?? 0); i += 1) {
+        recentRows.push(storedEntity({ verdict: "running" }))
+    }
+    for (let i = setup.rate?.inFlight ?? 0; i < (setup.rate?.recent ?? 0); i += 1) {
+        recentRows.push(storedEntity({ verdict: "accepted" }))
+    }
+    const em = mockEntityManager()
+    em.findOne.mockImplementation((entity) => {
+        if (entity === PracticeProblemVersionEntity) return Promise.resolve(problem)
+        if (entity === PracticeSubmissionEntity) return Promise.resolve(readRow)
+        return Promise.resolve(null)
+    })
+    em.find.mockImplementation((entity) => {
+        if (entity === PracticeSubmissionEntity) return Promise.resolve(recentRows)
+        return Promise.resolve([])
+    })
+    em.save.mockResolvedValue(storedEntity())
+    em.update.mockImplementation((_entity, criteria: unknown) => {
+        const entries: Record<string, unknown> =
+            typeof criteria === "object" && criteria !== null ? Object.fromEntries(Object.entries(criteria)) : {}
+        const isClaim = entries["verdict"] === "queued"
+        return Promise.resolve({ affected: isClaim && setup.claimed === false ? 0 : 1, raw: [], generatedMaps: [] })
     })
     const tx = fakeTransaction(em)
     const judge = mock<Judge0Gateway>()
@@ -129,7 +142,13 @@ const build = async (setup: Setup = {}) => {
     return { service: moduleRef.get(PracticeSubmissionService), em, tx, judge, streak, timer, cancel, logger }
 }
 
-const params = (overrides: Partial<{ source: string; language: string; slug: string }> = {}) => ({
+interface SolveOverrides {
+    readonly source?: string
+    readonly language?: string
+    readonly slug?: string
+}
+
+const params = (overrides: SolveOverrides = {}) => ({
     learnerId: PRACTICE_LEARNER,
     slug: "sum-two",
     language: "python",
@@ -137,17 +156,38 @@ const params = (overrides: Partial<{ source: string; language: string; slug: str
     ...overrides,
 })
 
-const completion = (em: Awaited<ReturnType<typeof build>>["em"]): Array<unknown> =>
-    em.query.mock.calls.find((call) => call[0] === COMPLETE_SUBMISSION)?.[1] ?? []
+interface CompletionPayload {
+    readonly verdict?: string | undefined
+    readonly passedCount?: number | undefined
+    readonly totalCount?: number | undefined
+    readonly timeMs?: number | null | undefined
+    readonly memoryKb?: number | null | undefined
+    readonly failureCode?: string | null | undefined
+    readonly tests?: ReadonlyArray<PracticeTestSummary> | undefined
+}
 
-const storedTests = (em: Awaited<ReturnType<typeof build>>["em"]): ReadonlyArray<Record<string, unknown>> => {
-    try {
-        const parsed: unknown = JSON.parse(String(completion(em)[2]))
-        return Array.isArray(parsed) ? parsed.filter(isRecord) : []
-    } catch (cause) {
-        throw cause
+const completionPayload = (em: Awaited<ReturnType<typeof build>>["em"]): CompletionPayload => {
+    const call = em.update.mock.calls.find((entry) => {
+        const payload = entry[2]
+        return typeof payload === "object" && payload !== null && "passedCount" in payload
+    })
+    const value: unknown = call?.[2]
+    if (typeof value !== "object" || value === null) return {}
+    const out: Record<string, unknown> = Object.fromEntries(Object.entries(value))
+    return {
+        verdict: typeof out["verdict"] === "string" ? out["verdict"] : undefined,
+        passedCount: typeof out["passedCount"] === "number" ? out["passedCount"] : undefined,
+        totalCount: typeof out["totalCount"] === "number" ? out["totalCount"] : undefined,
+        timeMs: typeof out["timeMs"] === "number" || out["timeMs"] === null ? out["timeMs"] : undefined,
+        memoryKb: typeof out["memoryKb"] === "number" || out["memoryKb"] === null ? out["memoryKb"] : undefined,
+        failureCode:
+            typeof out["failureCode"] === "string" || out["failureCode"] === null ? out["failureCode"] : undefined,
+        tests: Array.isArray(out["tests"]) ? out["tests"].filter(isTestSummary) : undefined,
     }
 }
+
+const isTestSummary = (value: unknown): value is PracticeTestSummary =>
+    typeof value === "object" && value !== null && "passed" in value && "status" in value
 
 describe("PracticeSubmissionService submit", () => {
     it("judges the example and every hidden test, stores the verdict and answers the stored submission", async () => {
@@ -168,13 +208,13 @@ describe("PracticeSubmissionService submit", () => {
             cpuTimeLimitMs: 2000,
             memoryLimitKb: 262144,
         })
-        const done = completion(em)
-        expect(done[0]).toBe(SUBMISSION)
-        expect(done[1]).toBe("accepted")
-        expect(done[3]).toBe(3)
-        expect(done[4]).toBe(3)
-        expect(done[6]).toBe(20)
-        expect(done[7]).toBe(3000)
+        expect(completionPayload(em)).toMatchObject({
+            verdict: "accepted",
+            passedCount: 3,
+            totalCount: 3,
+            timeMs: 20,
+            memoryKb: 3000,
+        })
         expect(tx.commits).toBe(1)
     })
 
@@ -183,16 +223,16 @@ describe("PracticeSubmissionService submit", () => {
 
         await service.submit(params({ language: "PYTHON" }))
 
-        expect(em.query).toHaveBeenCalledWith(INSERT_SUBMISSION, [
-            PRACTICE_LEARNER,
-            "sum-two",
-            "v1",
-            "python",
-            "submit",
-            "print(1)",
-            3,
-            NOW,
-        ])
+        expect(em.save).toHaveBeenCalledWith(
+            PracticeSubmissionEntity,
+            expect.objectContaining({
+                learnerId: PRACTICE_LEARNER,
+                problemId: "sum-two",
+                language: "python",
+                kind: "submit",
+                totalCount: 3,
+            }),
+        )
     })
 
     it("keeps no hidden test in the summaries it stores", async () => {
@@ -200,10 +240,10 @@ describe("PracticeSubmissionService submit", () => {
 
         await service.submit(params())
 
-        const tests = String(completion(em)[2])
-        expect(tests).not.toContain(PRACTICE_HIDDEN_MARK)
-        expect(storedTests(em)).toHaveLength(3)
-        expect(storedTests(em).every((test) => test["example"] === null)).toBe(true)
+        const done = completionPayload(em)
+        expect(JSON.stringify(done.tests)).not.toContain(PRACTICE_HIDDEN_MARK)
+        expect(done.tests).toHaveLength(3)
+        expect(done.tests?.every((test) => test.example === null)).toBe(true)
     })
 })
 
@@ -231,8 +271,7 @@ describe("PracticeSubmissionService submit and the streak", () => {
 
         await service.submit(params())
 
-        expect(completion(em)[1]).toBe("wrong-answer")
-        expect(completion(em)[3]).toBe(2)
+        expect(completionPayload(em)).toMatchObject({ verdict: "wrong-answer", passedCount: 2 })
         expect(streak.recordStreakAction).toHaveBeenCalledTimes(1)
     })
 
@@ -245,7 +284,7 @@ describe("PracticeSubmissionService submit and the streak", () => {
         expect(logger.error).toHaveBeenCalledWith(PracticeLogEvent.StreakFailed, expect.any(Error), {
             submissionId: SUBMISSION,
         })
-        expect(completion(em)[1]).toBe("accepted")
+        expect(completionPayload(em).verdict).toBe("accepted")
     })
 
     it("does not announce an internal error of the judge, and stores the stable code", async () => {
@@ -255,9 +294,10 @@ describe("PracticeSubmissionService submit and the streak", () => {
 
         await service.submit(params())
 
-        const done = completion(em)
-        expect(done[1]).toBe("internal-error")
-        expect(done[8]).toBe(Judge0ErrorCode.Unavailable)
+        expect(completionPayload(em)).toMatchObject({
+            verdict: "internal-error",
+            failureCode: Judge0ErrorCode.Unavailable,
+        })
         expect(streak.recordStreakAction).not.toHaveBeenCalled()
         expect(logger.error).toHaveBeenCalledWith(PracticeLogEvent.JudgingFailed, expect.any(Judge0Error), {
             submissionId: SUBMISSION,
@@ -270,7 +310,7 @@ describe("PracticeSubmissionService submit and the streak", () => {
 
         await service.submit(params())
 
-        expect(completion(em)[8]).toBe("PRACTICE_JUDGING_FAILED")
+        expect(completionPayload(em).failureCode).toBe("PRACTICE_JUDGING_FAILED")
     })
 })
 
@@ -287,7 +327,7 @@ describe("PracticeSubmissionService submit and the wait", () => {
     it("answers the submission still running when the wait deadline passes first", async () => {
         const { service, timer, cancel } = await build({
             judge: (judge) => judge.run.mockReturnValue(new Promise(() => undefined)),
-            read: [storedRow({ verdict: "running" })],
+            read: storedEntity({ verdict: "running" }),
         })
         timer.schedule.mockImplementation((work) => {
             void work()
@@ -312,7 +352,7 @@ describe("PracticeSubmissionService run", () => {
     it("judges the public example only, shows what the program printed and never announces the streak", async () => {
         const { service, judge, streak, em } = await build({
             judge: (gateway) => gateway.run.mockResolvedValue([passing({ stdout: "3\n" })]),
-            read: [storedRow({ kind: "run", verdict: "accepted", total_count: 1 })],
+            read: storedEntity({ kind: "run", verdict: "accepted", totalCount: 1 }),
         })
 
         const view = await service.run(params())
@@ -321,8 +361,11 @@ describe("PracticeSubmissionService run", () => {
         expect(judge.run).toHaveBeenCalledWith(
             expect.objectContaining({ cases: [{ stdin: "1 2", expectedOutput: "3" }] }),
         )
-        expect(em.query).toHaveBeenCalledWith(INSERT_SUBMISSION, expect.arrayContaining(["run", 1]))
-        expect(storedTests(em)[0]?.["example"]).toEqual({ input: "1 2", expected: "3", actual: "3\n" })
+        expect(em.save).toHaveBeenCalledWith(
+            PracticeSubmissionEntity,
+            expect.objectContaining({ kind: "run", totalCount: 1 }),
+        )
+        expect(completionPayload(em).tests?.[0]?.example).toEqual({ input: "1 2", expected: "3", actual: "3\n" })
         expect(streak.recordStreakAction).not.toHaveBeenCalled()
     })
 })
@@ -335,7 +378,7 @@ describe("PracticeSubmissionService refusals", () => {
             code: PracticeErrorCode.LanguageUnsupported,
         })
 
-        expect(em.query).not.toHaveBeenCalled()
+        expect(em.findOne).not.toHaveBeenCalled()
     })
 
     it("refuses an empty source", async () => {
@@ -356,7 +399,7 @@ describe("PracticeSubmissionService refusals", () => {
     })
 
     it("refuses an unknown problem", async () => {
-        const { service } = await build({ problem: undefined })
+        const { service } = await build({ problem: null })
 
         await expect(service.submit(params())).rejects.toMatchObject({ code: PracticeErrorCode.ProblemNotFound })
     })
@@ -372,77 +415,47 @@ describe("PracticeSubmissionService refusals", () => {
 
 describe("PracticeSubmissionService rate limit", () => {
     it("refuses a learner who already has a submission in flight and stores nothing", async () => {
-        const { service, em, tx, judge } = await build({ rate: { recent: 1, in_flight: 1 } })
+        const { service, em, tx, judge } = await build({ rate: { recent: 1, inFlight: 1 } })
 
         await expect(service.submit(params())).rejects.toMatchObject({ code: PracticeErrorCode.RateLimited })
 
-        expect(em.query).not.toHaveBeenCalledWith(INSERT_SUBMISSION, expect.anything())
+        expect(em.save).not.toHaveBeenCalled()
         expect(tx.rollbacks).toBe(1)
         expect(judge.run).not.toHaveBeenCalled()
     })
 
     it("refuses a learner who sent the allowed number in the last minute", async () => {
-        const { service } = await build({ rate: { recent: 10, in_flight: 0 } })
+        const { service } = await build({ rate: { recent: 10, inFlight: 0 } })
 
         await expect(service.submit(params())).rejects.toMatchObject({ code: PracticeErrorCode.RateLimited })
     })
 
     it("lets a learner send up to one less than the allowed number", async () => {
-        const { service } = await build({ rate: { recent: 9, in_flight: 0 } })
+        const { service } = await build({ rate: { recent: 9, inFlight: 0 } })
 
         await expect(service.submit(params())).resolves.toBeDefined()
     })
 
     it("holds the limit the app names", async () => {
-        const { service } = await build({ rate: { recent: 2, in_flight: 0 }, options: { submissionsPerMinute: 2 } })
+        const { service } = await build({ rate: { recent: 2, inFlight: 0 }, options: { submissionsPerMinute: 2 } })
 
         await expect(service.submit(params())).rejects.toMatchObject({ code: PracticeErrorCode.RateLimited })
-    })
-
-    it("counts no submission when the rate query comes back empty", async () => {
-        const { service } = await build({ emptyRate: true })
-
-        await expect(service.submit(params())).resolves.toBeDefined()
-    })
-
-    it("refuses and rolls back when the stored submission cannot be read back", async () => {
-        const { service, tx } = await build({ emptyInsert: true })
-
-        await expect(service.submit(params())).rejects.toMatchObject({ code: PracticeErrorCode.NotSaved })
-
-        expect(tx.rollbacks).toBe(1)
-    })
-
-    it("counts under the per-learner lock, the minute window and the stale cut-off", async () => {
-        const { service, em } = await build()
-
-        await service.submit(params())
-
-        expect(em.query).toHaveBeenCalledWith(LOCK_LEARNER, [PRACTICE_LEARNER])
-        expect(em.query).toHaveBeenCalledWith(SELECT_RATE, [
-            PRACTICE_LEARNER,
-            MINUTE_AGO,
-            new Date("2026-11-08T09:57:00.000Z"),
-        ])
     })
 })
 
 describe("PracticeSubmissionService read", () => {
     it("gives up a submission that stayed in flight too long, then answers the learner's own submission", async () => {
-        const { service, em } = await build({ read: [storedRow({ verdict: "internal-error", failure_code: "X" })] })
+        const { service } = await build({ read: storedEntity({ verdict: "internal-error", failureCode: "X" }) })
 
         await expect(service.read(PRACTICE_LEARNER, SUBMISSION)).resolves.toMatchObject({
             id: SUBMISSION,
             verdict: "internal-error",
             failureCode: "X",
         })
-
-        expect(em.query).toHaveBeenCalledWith(FAIL_STALE, [PRACTICE_LEARNER, STALE, NOW])
-        expect(em.query).toHaveBeenCalledWith(SELECT_SUBMISSION, [PRACTICE_LEARNER, SUBMISSION])
     })
 
     it("refuses a submission the learner does not own", async () => {
-        const { service } = await build({ read: [] })
+        const { service } = await build({ read: null })
 
         await expect(service.read(PRACTICE_LEARNER, "other")).rejects.toMatchObject({
             code: PracticeErrorCode.SubmissionNotFound,

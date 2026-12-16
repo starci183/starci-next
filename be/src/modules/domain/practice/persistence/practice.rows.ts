@@ -1,10 +1,7 @@
 import type {
     PracticeContent,
     PracticeExample,
-    PracticeLocale,
-    PracticeSolutions,
     PracticeStarterCodes,
-    PracticeTest,
     PracticeTestSummary,
 } from "../practice.contracts"
 
@@ -36,24 +33,6 @@ export interface ProblemRow {
     next_slug: string | null
 }
 
-/** A problem as the judge needs it: the limits, the examples and the hidden tests. */
-export interface JudgingRow {
-    /** The slug. */
-    problem_id: string
-    /** The version label. */
-    version: string
-    /** The pattern. */
-    pattern_id: string
-    /** The CPU time limit in milliseconds. */
-    time_limit_ms: number
-    /** The memory limit in kilobytes. */
-    memory_limit_kb: number
-    /** The public examples. */
-    examples: ReadonlyArray<PracticeExample>
-    /** The hidden tests. */
-    tests: ReadonlyArray<PracticeTest>
-}
-
 /** One row of a pattern list: the problem with the standing of the viewer. */
 export interface ProblemListRow {
     /** The slug. */
@@ -72,16 +51,6 @@ export interface ProblemListRow {
     solution_revealed: boolean
     /** Whether the reveal came before the first Accepted. */
     solution_viewed: boolean
-}
-
-/** The counts of one pattern for one learner. */
-export interface PatternCountRow {
-    /** The pattern. */
-    pattern_id: string
-    /** How many live problems it has. */
-    problem_count: number
-    /** How many of them the learner got accepted. */
-    accepted_count: number
 }
 
 /** The standing of a learner on one problem. */
@@ -128,100 +97,6 @@ export interface SubmissionRow {
     created_at: Date
 }
 
-/** How many submissions of a learner are recent and how many are still in flight. */
-export interface RateRow {
-    /** Submissions created since the start of the window. */
-    recent: number
-    /** Submissions still queued or running and not stale. */
-    in_flight: number
-}
-
-/** The highest hint step a learner opened on a problem; null before any. */
-export interface HintMaxRow {
-    /** The highest step. */
-    highest: number | null
-}
-
-/** One revealed hint step. */
-export interface HintStepRow {
-    /** The step. */
-    step: number
-}
-
-/** The id and hash of a stored version. */
-export interface VersionHashRow {
-    /** The hash of the source files. */
-    content_hash: string
-}
-
-/** The introduction of one pattern in one locale. */
-export interface PatternIntroRow {
-    /** The pattern. */
-    pattern_id: string
-    /** The paragraph. */
-    intro: string
-}
-
-/** The first problem a learner has not got accepted. */
-export interface NextProblemRow {
-    /** The slug. */
-    problem_id: string
-    /** The title in the asked locale. */
-    title: string
-    /** The pattern. */
-    pattern_id: string
-    /** The 1-based position inside the pattern. */
-    position: number
-    /** How many live problems the pattern has. */
-    pattern_problem_count: number
-}
-
-/** The problem a learner submitted most recently without getting it accepted. */
-export interface ResumeProblemRow {
-    /** The slug. */
-    problem_id: string
-    /** The title in the asked locale. */
-    title: string
-    /** The pattern. */
-    pattern_id: string
-    /** How many graded submits the learner made. */
-    attempts: number
-    /** The verdict of the latest graded submit. */
-    last_verdict: string
-    /** The test summaries of the latest graded submit. */
-    last_tests: ReadonlyArray<PracticeTestSummary>
-}
-
-/** The stored reference solution of the live version of a problem. */
-export interface SolutionRow {
-    /** The slug. */
-    problem_id: string
-    /** The reference code of each language. */
-    solutions: PracticeSolutions
-    /** The written explanation by locale. */
-    explanations: Readonly<Record<PracticeLocale, string>>
-}
-
-/** The reveal of a solution by a learner. */
-export interface SolutionRevealRow {
-    /** When the learner first revealed it. */
-    revealed_at: Date
-    /** Whether the reveal came before the first Accepted. */
-    viewed_before_accepted: boolean
-}
-
-/** What a learner has accepted and viewed in one pattern. */
-export interface PatternCompletionRow {
-    /** The pattern. */
-    pattern_id: string
-    /** How many live problems it has. */
-    problem_count: number
-    /** How many of them the learner got accepted. */
-    accepted_count: number
-    /** How many of them have a solution revealed before the first Accepted. */
-    viewed_count: number
-}
-
 /** One graded submit of a learner with the title of its problem. */
 export interface SubmissionHistoryRow {
     /** The submission id. */
@@ -244,10 +119,4 @@ export interface SubmissionHistoryRow {
     memory_kb: number | null
     /** When it was sent. */
     created_at: Date
-}
-
-/** The language a learner solved most problems of a pattern in. */
-export interface PatternLanguageRow {
-    /** The language id. */
-    language: string
 }

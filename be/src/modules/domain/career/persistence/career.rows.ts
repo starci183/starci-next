@@ -104,6 +104,63 @@ export interface ReviewerRow {
     readonly open_items: number
 }
 
+import type { CareerExperienceItemEntity } from "./entities/career-experience-item.entity"
+import type { CareerReviewDecisionEntity } from "./entities/career-review-decision.entity"
+import type { CareerReviewerEntity } from "./entities/career-reviewer.entity"
+
+/** Converts a `CareerExperienceItemEntity` into the snake_case `ItemRow` expected by career mappers. */
+export const itemRowOf = (row: CareerExperienceItemEntity): ItemRow => ({
+    item_id: row.itemId,
+    verification_code: row.verificationCode,
+    learner_id: row.learnerId,
+    item_type: row.itemType,
+    part: row.part,
+    subject: row.subject,
+    project_id: row.projectId,
+    evidence: row.evidence,
+    evidence_revision: row.evidenceRevision,
+    slot_values: row.slotValues,
+    grade: row.grade,
+    draft_line: row.draftLine,
+    line: row.line,
+    state: row.state,
+    assignee_id: row.assigneeId,
+    teacher_only: row.teacherOnly,
+    submitted_at: row.submittedAt,
+    due_at: row.dueAt,
+    signer_role: row.signerRole,
+    signed_at: row.signedAt,
+    revoked_at: row.revokedAt,
+    return_note: row.returnNote,
+    return_count: row.returnCount,
+    returned_line: row.returnedLine,
+    returned_evidence_revision: row.returnedEvidenceRevision,
+    shown_publicly: row.shownPublicly,
+    revision: row.revision,
+    updated_at: row.updatedAt,
+})
+
+/** Converts a `CareerReviewDecisionEntity` into `DecisionRow`. */
+export const decisionRowOf = (row: CareerReviewDecisionEntity): DecisionRow => ({
+    action: row.action,
+    actor_role: row.actorRole,
+    from_state: row.fromState,
+    to_state: row.toState,
+    note: row.note,
+    at: row.at,
+})
+
+/** Converts a `CareerReviewerEntity` and its open item count into `ReviewerRow`. */
+export const reviewerRowOf = (row: CareerReviewerEntity, openItems: number): ReviewerRow => ({
+    reviewer_id: row.reviewerId,
+    parts: row.parts,
+    capacity: row.capacity,
+    conflicts: row.conflicts,
+    appointed_at: row.appointedAt,
+    ended_at: row.endedAt,
+    open_items: openItems,
+})
+
 /** The reviewer PICK_REVIEWER chose. */
 export interface PickedReviewerRow {
     /** The reviewer subject. */

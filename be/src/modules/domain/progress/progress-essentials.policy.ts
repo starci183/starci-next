@@ -42,17 +42,26 @@ const lessonOf = (lesson: EssentialsLessonSource): ProgressLessonView => ({
     after: lesson.opener === null || lesson.opener.answered === 0 ? null : lesson.opener.latestCorrect,
 })
 
+interface TopicLessonBucket {
+    readonly title: string
+    readonly lessons: Array<EssentialsLessonSource>
+}
+
+interface TouchedProgressTopicView extends ProgressTopicView {
+    readonly touched: boolean
+}
+
 /** Groups the lessons by topic in the catalog order; the topics the learner touched come first, the rest keep their order. */
 export const topicsOf = (lessons: ReadonlyArray<EssentialsLessonSource>): Array<ProgressTopicView> => {
     const order: Array<string> = []
-    const byTopic = new Map<string, { title: string; lessons: Array<EssentialsLessonSource> }>()
+    const byTopic = new Map<string, TopicLessonBucket>()
     for (const lesson of lessons) {
         const entry = byTopic.get(lesson.topicId) ?? { title: lesson.topicTitle, lessons: [] }
         if (entry.lessons.length === 0) order.push(lesson.topicId)
         entry.lessons.push(lesson)
         byTopic.set(lesson.topicId, entry)
     }
-    const topics = order.flatMap((topicId): Array<ProgressTopicView & { touched: boolean }> => {
+    const topics = order.flatMap((topicId): Array<TouchedProgressTopicView> => {
         const entry = byTopic.get(topicId)
         if (entry === undefined) return []
         return [

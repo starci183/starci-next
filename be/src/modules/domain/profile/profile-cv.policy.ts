@@ -5,7 +5,7 @@ export const CV_SLUG_MAX = 40
 export const CV_SLUG_FALLBACK = "learner"
 
 /** What a public CV calls a learner who chose no name and whose account name is an email: a neutral label, never the email. */
-export const CV_NEUTRAL_NAME = "Học viên StarCi"
+export const CV_NEUTRAL_NAME = "StarCi Learner"
 
 /** Whether a text is an email address (it has an at sign): such a text is never shown or put in a public link. */
 export const isEmailLike = (text: string): boolean => text.includes("@")

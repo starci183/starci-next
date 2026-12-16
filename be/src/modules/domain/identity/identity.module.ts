@@ -10,6 +10,7 @@ import {
     PASSPORT_SIGN_IN_BUDGET,
 } from "@modules/integrations/passport"
 import { IdentityAccountDirectoryService } from "./account-directory.service"
+import { AccountStandingService } from "./account-standing.service"
 import { AuthGuard } from "./auth.guard"
 import { IdentityAuthenticatorService } from "./authenticator.service"
 import { CredentialGuard } from "./credential.guard"
@@ -51,6 +52,7 @@ export class IdentityModule extends ConfigurableModuleClass {
                 useValue: options.verifyAccessToken,
             },
             authenticator,
+            AccountStandingService,
             CredentialGuard,
             AuthGuard,
         ]

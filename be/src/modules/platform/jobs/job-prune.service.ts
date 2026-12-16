@@ -46,29 +46,35 @@ export class JobPruneService {
     ) {}
 
     /** Runs `job_prune_by_kind` in bounded batches until a batch deletes fewer than `JOBS_PRUNE_BATCH` jobs or `maxBatches` is reached. */
-    async prune(maxBatches: number = MAX_PRUNE_BATCHES): Promise<JobPruneResult> {
+    prune(maxBatches: number = MAX_PRUNE_BATCHES): Promise<JobPruneResult> {
         const manager = this.writer()
         const now = this.clock.now()
-        let queueRows = 0
-        let jobRows = 0
-        let effectRows = 0
-        let batches = 0
-        for (let pass = 0; pass < maxBatches; pass += 1) {
-            const [row] = await callDbFunction<PruneBatchRecord>(manager, `${JOBS_SCHEMA}.job_prune_by_kind`, [
-                now,
-                JOBS_PRUNE_BATCH,
-                databaseRetention,
-            ])
-            batches += 1
-            const removedQueue = Number(row?.queue_rows ?? 0)
-            const removedJobs = Number(row?.job_rows ?? 0)
-            const removedEffects = Number(row?.effect_rows ?? 0)
-            queueRows += removedQueue
-            jobRows += removedJobs
-            effectRows += removedEffects
-            if (removedJobs < JOBS_PRUNE_BATCH) break
+        return this.pruneNext(manager, now, maxBatches, { queueRows: 0, jobRows: 0, effectRows: 0, batches: 0 })
+    }
+
+    private async pruneNext(
+        manager: EntityManager,
+        now: Date,
+        remaining: number,
+        totals: JobPruneResult,
+    ): Promise<JobPruneResult> {
+        if (remaining <= 0) return totals
+        const [row] = await callDbFunction<PruneBatchRecord>(manager, `${JOBS_SCHEMA}.job_prune_by_kind`, [
+            now,
+            JOBS_PRUNE_BATCH,
+            databaseRetention,
+        ])
+        const removedQueue = Number(row?.queue_rows ?? 0)
+        const removedJobs = Number(row?.job_rows ?? 0)
+        const removedEffects = Number(row?.effect_rows ?? 0)
+        const next: JobPruneResult = {
+            queueRows: totals.queueRows + removedQueue,
+            jobRows: totals.jobRows + removedJobs,
+            effectRows: totals.effectRows + removedEffects,
+            batches: totals.batches + 1,
         }
-        return { queueRows, jobRows, effectRows, batches }
+        if (removedJobs < JOBS_PRUNE_BATCH) return next
+        return this.pruneNext(manager, now, remaining - 1, next)
     }
 
     /** The entity manager of the connection that holds the jobs table. */

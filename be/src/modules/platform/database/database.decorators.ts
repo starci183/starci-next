@@ -28,7 +28,7 @@ export const entityManagerToken = (name: DatabaseName): symbol => ENTITY_MANAGER
 
 /** Injects the shared EntityManager of the named database. */
 export const InjectEntityManagerOf = (name: DatabaseName): TypedParameterDecorator<EntityManager> =>
-    injector<EntityManager>(entityManagerToken(name))
+    injector<EntityManager>(ENTITY_MANAGER_TOKENS[name])
 
 /** The required database connectivity probe provided by the database capability. */
 export const DATABASE_PROBE: unique symbol = Symbol("platform.database.probe")

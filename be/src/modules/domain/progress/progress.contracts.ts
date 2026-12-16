@@ -53,6 +53,16 @@ export interface EssentialsLessonSource {
     readonly opener: OpenerSource | null
 }
 
+/** One stage inside a harness build source. */
+export interface HarnessStageSource {
+    /** Stage identifier. */
+    readonly id: string
+    /** Stage title in the requested locale. */
+    readonly title: string
+    /** Proof state of the stage. */
+    readonly state: ProofState
+}
+
 /** One build of the harness as its own capability reports it (contract: harnessBuilds). */
 export interface HarnessBuildSource {
     /** The build id. */
@@ -60,7 +70,7 @@ export interface HarnessBuildSource {
     /** The build title in the asked locale. */
     readonly title: string
     /** The stages with how far each goes. */
-    readonly stages: ReadonlyArray<{ readonly id: string; readonly title: string; readonly state: ProofState }>
+    readonly stages: ReadonlyArray<HarnessStageSource>
 }
 
 /** One doctor run of a tool. */
@@ -75,6 +85,16 @@ export interface HarnessDoctorSource {
     readonly failed: number
 }
 
+/** Latest verdict recorded for a harness trial. */
+export interface HarnessTrialVerdictSource {
+    /** Tool that produced the verdict. */
+    readonly tool: string
+    /** Trial verdict outcome. */
+    readonly verdict: TrialVerdict
+    /** ISO timestamp of the trial verdict. */
+    readonly at: string
+}
+
 /** The newest trial of one trap. */
 export interface HarnessTrialSource {
     /** The trap id. */
@@ -82,7 +102,7 @@ export interface HarnessTrialSource {
     /** The trap title in the asked locale. */
     readonly title: string
     /** The newest verdict, or null when never tried. */
-    readonly last: { readonly tool: string; readonly verdict: TrialVerdict; readonly at: string } | null
+    readonly last: HarnessTrialVerdictSource | null
 }
 
 /** One stage of a build reaching a new level, for the timeline. */

@@ -2,12 +2,13 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { LessonContentService, LessonError } from "@modules/domain/lesson"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
+import { eachInOrder } from "@modules/platform/primitives"
 import { attemptKindOf, attemptPhaseOf, normalizeAnswer } from "./attempt-answer.policy"
 import { AttemptService } from "./attempt.service"
 import type { AttemptResult, GuestChoiceAnswer, GuestClaimView } from "./attempt.contracts"
 import { AttemptError, AttemptErrorCode } from "./errors/attempt.error"
 import { gradeChoice } from "./choice-grading.policy"
-import { SELECT_GRADED_ACTIVITY_IDS } from "./persistence/attempt.sql"
+import { LessonAttemptEntity } from "./persistence/entities/lesson-attempt.entity"
 
 /** The most answers one claim merges. */
 export const GUEST_CLAIM_MAX = 60
@@ -56,23 +57,29 @@ export class AttemptGuestService {
         const wanted = answers.slice(0, GUEST_CLAIM_MAX)
         const answered = new Map<string, Set<string>>()
         let claimed = 0
-        for (const answer of wanted) {
+        await eachInOrder(wanted, async (answer) => {
             const key = JSON.stringify([answer.lessonId, answer.version])
             let done = answered.get(key)
             if (done === undefined) {
-                const rows: Array<{ activity_id: string }> = await this.entityManager.query(
-                    SELECT_GRADED_ACTIVITY_IDS,
-                    [learnerId, answer.lessonId, answer.version, LIST_ROWS_MAX],
-                )
-                done = new Set(rows.map((row) => row.activity_id))
+                const rows = await this.entityManager.find(LessonAttemptEntity, {
+                    where: {
+                        learnerId,
+                        lessonId: answer.lessonId,
+                        lessonVersion: answer.version,
+                        status: "graded",
+                    },
+                    select: { activityId: true },
+                    take: LIST_ROWS_MAX,
+                })
+                done = new Set(rows.map((row) => row.activityId))
                 answered.set(key, done)
             }
-            if (done.has(answer.activityId)) continue
+            if (done.has(answer.activityId)) return
             if (await this.store(learnerId, answer)) {
                 claimed += 1
                 done.add(answer.activityId)
             }
-        }
+        })
         return { claimed, skipped: answers.length - claimed }
     }
 

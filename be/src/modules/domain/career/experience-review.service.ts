@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { IsNull, LessThanOrEqual, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf, LIST_ROWS_MAX, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
 import type {
     AssignExperienceParams,
@@ -17,16 +17,9 @@ import { toExperienceItemView } from "./career.mapper"
 import { CareerError, CareerErrorCode } from "./errors/career.error"
 import { ExperienceAuditService } from "./experience-audit.service"
 import { InjectExperienceNotifier, type ExperienceNotifier } from "./experience-notifier.port"
-import type { ItemRow, ReviewerRow } from "./persistence/career.rows"
-import {
-    APPROVE_ITEM,
-    ASSIGN_ITEM,
-    ESCALATE_OVERDUE,
-    RETURN_ITEM,
-    REVOKE_ITEM,
-    SELECT_ACTIVE_REVIEWER,
-    SELECT_ITEM_FOR_UPDATE,
-} from "./persistence/career.sql"
+import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
+import { CareerReviewerEntity } from "./persistence/entities/career-reviewer.entity"
+import { itemRowOf, type ItemRow } from "./persistence/career.rows"
 import { maySign, requireSignerRole, requireTeacher, type ReviewerScope } from "./review-access.policy"
 
 /** A note with something in it, or null. */
@@ -45,8 +38,7 @@ interface SignerContext {
 @Injectable()
 /**
  * The signer side of the experience engine: the teacher or an appointed reviewer approves or returns pending items, the teacher
- * revokes a verified item and reassigns a pending one, and overdue items escalate to the teacher. Each item is decided in its own
- * transaction with its audit row; a decision another signer made first is refused CAREER_REVIEW_CONFLICT.
+ * revokes a verified item and reassigns a pending one, and overdue items escalate to the teacher.
  */
 export class ExperienceReviewService {
     constructor(
@@ -56,10 +48,7 @@ export class ExperienceReviewService {
         @InjectExperienceNotifier() private readonly notifier: ExperienceNotifier,
     ) {}
 
-    /**
-     * Applies a batch of decisions, each on its own: one refusal (scope, own item, missing note, a concurrent decision) answers
-     * that item's code and leaves the others applied. A caller with neither role is refused the whole batch.
-     */
+    /** Applies a batch of decisions, each on its own. */
     async decide(params: DecideExperienceParams): Promise<ReadonlyArray<DecisionResultView>> {
         const role = requireSignerRole(params.signer)
         const context: SignerContext = { signer: params.signer, role, scope: await this.scopeOf(params.signer, role) }
@@ -79,7 +68,12 @@ export class ExperienceReviewService {
         return await this.entityManager.transaction(async (manager) => {
             const row = await this.lock(manager, params.itemId)
             if (row.state !== "verified") throw new CareerError({ code: CareerErrorCode.NotVerified })
-            const revoked = await this.change(manager, REVOKE_ITEM, [row.item_id, row.revision, now])
+            const updated = await manager.update(
+                CareerExperienceItemEntity,
+                { itemId: row.item_id, revision: row.revision, state: "verified" },
+                { state: "revoked", revokedAt: now, shownPublicly: false, revision: row.revision + 1, updatedAt: now },
+            )
+            const revoked = await this.reloadChanged(manager, row.item_id, updated.affected)
             await this.audit.append({
                 manager,
                 item: revoked,
@@ -103,12 +97,12 @@ export class ExperienceReviewService {
             const row = await this.lock(manager, params.itemId)
             if (row.state !== "pending-review") throw new CareerError({ code: CareerErrorCode.StateConflict })
             if (row.learner_id === params.reviewerId) throw new CareerError({ code: CareerErrorCode.SelfReview })
-            const assigned = await this.change(manager, ASSIGN_ITEM, [
-                row.item_id,
-                row.revision,
-                params.reviewerId,
-                now,
-            ])
+            const updated = await manager.update(
+                CareerExperienceItemEntity,
+                { itemId: row.item_id, revision: row.revision, state: "pending-review" },
+                { assigneeId: params.reviewerId, revision: row.revision + 1, updatedAt: now },
+            )
+            const assigned = await this.reloadChanged(manager, row.item_id, updated.affected)
             await this.audit.append({
                 manager,
                 item: assigned,
@@ -123,27 +117,35 @@ export class ExperienceReviewService {
         })
     }
 
-    /**
-     * Moves the assigned items past their deadline to the teacher's queue, one bounded batch, and answers how many moved; the SLA
-     * job (sds.career.experience-engine `tick`) calls it, and the queue already shows them overdue before it runs.
-     */
+    /** Moves the assigned items past their deadline to the teacher's queue, one bounded batch, and answers how many moved. */
     escalateOverdue(): Promise<number> {
         const now = this.clock.now()
         return this.entityManager.transaction(async (manager) => {
-            const rows: Array<ItemRow> = await manager.query(ESCALATE_OVERDUE, [now, LIST_ROWS_MAX])
-            await eachInOrder(rows, (row) =>
-                this.audit.append({
+            const overdue = await manager.find(CareerExperienceItemEntity, {
+                where: { state: "pending-review", dueAt: LessThanOrEqual(now), teacherOnly: false },
+                order: { dueAt: "ASC" },
+                take: LIST_ROWS_MAX,
+                lock: { mode: "pessimistic_write", onLocked: "skip_locked" },
+            })
+            await eachInOrder(overdue, async (entity) => {
+                const fromState = entity.state
+                entity.assigneeId = null
+                entity.teacherOnly = true
+                entity.revision += 1
+                entity.updatedAt = now
+                const saved = await manager.save(CareerExperienceItemEntity, entity)
+                await this.audit.append({
                     manager,
-                    item: row,
+                    item: itemRowOf(saved),
                     action: "escalate",
                     actorId: null,
                     actorRole: "system",
-                    fromState: row.state,
+                    fromState,
                     note: null,
                     at: now,
-                }),
-            )
-            return rows.length
+                })
+            })
+            return overdue.length
         })
     }
 
@@ -174,16 +176,36 @@ export class ExperienceReviewService {
                 throw new CareerError({ code: CareerErrorCode.ReviewForbidden })
             }
             if (row.state !== "pending-review") throw new CareerError({ code: CareerErrorCode.ReviewConflict })
-            const changed =
+            const updated =
                 decision.verdict === "approve"
-                    ? await this.change(manager, APPROVE_ITEM, [
-                          row.item_id,
-                          row.revision,
-                          context.signer.subject,
-                          context.role,
-                          now,
-                      ])
-                    : await this.change(manager, RETURN_ITEM, [row.item_id, row.revision, note, now])
+                    ? await manager.update(
+                          CareerExperienceItemEntity,
+                          { itemId: row.item_id, revision: row.revision, state: "pending-review" },
+                          {
+                              state: "verified",
+                              signerId: context.signer.subject,
+                              signerRole: context.role,
+                              signedAt: now,
+                              dueAt: null,
+                              revision: row.revision + 1,
+                              updatedAt: now,
+                          },
+                      )
+                    : await manager.update(
+                          CareerExperienceItemEntity,
+                          { itemId: row.item_id, revision: row.revision, state: "pending-review" },
+                          {
+                              state: "returned",
+                              returnNote: note,
+                              returnCount: row.return_count + 1,
+                              returnedLine: row.line,
+                              returnedEvidenceRevision: row.evidence_revision,
+                              dueAt: null,
+                              revision: row.revision + 1,
+                              updatedAt: now,
+                          },
+                      )
+            const changed = await this.reloadChanged(manager, row.item_id, updated.affected)
             await this.audit.append({
                 manager,
                 item: changed,
@@ -207,35 +229,35 @@ export class ExperienceReviewService {
     /** The active appointment of a reviewer, or null for the teacher, who needs none. */
     private async scopeOf(signer: Signer, role: SignerRole): Promise<ReviewerScope | null> {
         if (role === "TEACHER") return null
-        const rows: Array<ReviewerRow> = await this.entityManager.query(SELECT_ACTIVE_REVIEWER, [signer.subject])
-        const row = rows[0]
-        if (row === undefined) throw new CareerError({ code: CareerErrorCode.ReviewForbidden })
+        const row = await this.entityManager.findOne(CareerReviewerEntity, {
+            where: { reviewerId: signer.subject, endedAt: IsNull() },
+        })
+        if (row === null) throw new CareerError({ code: CareerErrorCode.ReviewForbidden })
         return { parts: row.parts, conflicts: row.conflicts }
     }
 
     /** Refuses CAREER_REVIEWER_NOT_FOUND for a subject with no active appointment. */
     private async requireReviewer(reviewerId: string): Promise<void> {
-        const rows: Array<ReviewerRow> = await this.entityManager.query(SELECT_ACTIVE_REVIEWER, [reviewerId])
-        if (rows[0] === undefined) throw new CareerError({ code: CareerErrorCode.ReviewerNotFound })
+        const row = await this.entityManager.findOne(CareerReviewerEntity, {
+            where: { reviewerId, endedAt: IsNull() },
+        })
+        if (row === null) throw new CareerError({ code: CareerErrorCode.ReviewerNotFound })
     }
 
     /** Locks an item; an unknown id is not found. */
     private async lock(manager: EntityManager, itemId: string): Promise<ItemRow> {
-        const rows: Array<ItemRow> = await manager.query(SELECT_ITEM_FOR_UPDATE, [itemId])
-        const row = rows[0]
-        if (row === undefined) throw new CareerError({ code: CareerErrorCode.ItemNotFound })
-        return row
+        const entity = await manager.findOne(CareerExperienceItemEntity, {
+            where: { itemId },
+            lock: { mode: "pessimistic_write" },
+        })
+        if (entity === null) throw new CareerError({ code: CareerErrorCode.ItemNotFound })
+        return itemRowOf(entity)
     }
 
-    /** Runs a guarded change and answers the changed row; no row means another signer changed it first. */
-    private async change(
-        manager: EntityManager,
-        statement: ReturnType<typeof sql>,
-        values: ReadonlyArray<unknown>,
-    ): Promise<ItemRow> {
-        const rows: Array<ItemRow> = await manager.query(statement, [...values])
-        const row = rows[0]
-        if (row === undefined) throw new CareerError({ code: CareerErrorCode.ReviewConflict })
-        return row
+    private async reloadChanged(manager: EntityManager, itemId: string, affected: number | undefined): Promise<ItemRow> {
+        if ((affected ?? 0) === 0) throw new CareerError({ code: CareerErrorCode.ReviewConflict })
+        const entity = await manager.findOne(CareerExperienceItemEntity, { where: { itemId } })
+        if (entity === null) throw new CareerError({ code: CareerErrorCode.ReviewConflict })
+        return itemRowOf(entity)
     }
 }

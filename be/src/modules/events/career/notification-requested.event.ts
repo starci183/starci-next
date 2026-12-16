@@ -1,5 +1,10 @@
-import { defineEvent } from "@modules/integrations/bus"
+import { BUS_ERROR_CODES, BusError, defineEvent, type EventDefinition } from "@modules/platform/event-bus"
 import { isRecord } from "@modules/platform/primitives"
+import {
+    optionalPayloadString,
+    requirePayloadRecord,
+    requirePayloadString,
+} from "@modules/events/shared"
 
 /** Notification kinds emitted by the career context. */
 export type CareerNotificationKind =
@@ -7,13 +12,6 @@ export type CareerNotificationKind =
     | "experience.returned"
     | "project.milestone-proved"
     | "project.deployed"
-
-const CAREER_NOTIFICATION_KINDS: ReadonlySet<string> = new Set<CareerNotificationKind>([
-    "experience.verified",
-    "experience.returned",
-    "project.milestone-proved",
-    "project.deployed",
-])
 
 /** Payload emitted by career when a learner should be notified of a review decision. */
 export interface CareerNotificationRequestedPayload {
@@ -23,53 +21,44 @@ export interface CareerNotificationRequestedPayload {
     readonly link: string | null
 }
 
-const requireString = (record: Record<string, unknown>, key: string): string => {
-    const value = record[key]
-    if (typeof value !== "string" || value.trim().length === 0) {
-        throw new TypeError(`Invalid ${key}: expected non-empty string`)
-    }
-    return value
-}
-
 const parseKind = (raw: unknown): CareerNotificationKind => {
-    if (typeof raw !== "string" || !CAREER_NOTIFICATION_KINDS.has(raw)) {
-        throw new TypeError("Invalid kind: expected experience.verified or experience.returned")
+    switch (raw) {
+        case "experience.verified":
+        case "experience.returned":
+        case "project.milestone-proved":
+        case "project.deployed":
+            return raw
+        default:
+            throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: "kind" } })
     }
-    return raw as CareerNotificationKind
 }
 
 const parseParams = (raw: unknown): Readonly<Record<string, string | number>> => {
-    if (!isRecord(raw)) throw new TypeError("Invalid params: expected record")
+    if (!isRecord(raw)) {
+        throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: "params" } })
+    }
     const out: Record<string, string | number> = {}
     for (const [key, value] of Object.entries(raw)) {
         if (typeof value !== "string" && (typeof value !== "number" || !Number.isFinite(value))) {
-            throw new TypeError(`Invalid params.${key}: expected string or finite number`)
+            throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: `params.${key}` } })
         }
         out[key] = value
     }
     return out
 }
 
-const nullableString = (record: Record<string, unknown>, key: string): string | null => {
-    const value = record[key]
-    if (value === null || value === undefined) return null
-    if (typeof value !== "string" || value.trim().length === 0) {
-        throw new TypeError(`Invalid ${key}: expected non-empty string or null`)
-    }
-    return value
-}
-
 /** Domain event published by career requesting a learner notification in the learning context. */
-export const CareerNotificationRequestedEvent = defineEvent<CareerNotificationRequestedPayload>({
-    topic: "career.notification-requested",
-    version: 1,
-    parse: (raw: unknown): CareerNotificationRequestedPayload => {
-        if (!isRecord(raw)) throw new TypeError("CareerNotificationRequestedPayload must be an object")
-        return {
-            learnerId: requireString(raw, "learnerId"),
-            kind: parseKind(raw["kind"]),
-            params: parseParams(raw["params"]),
-            link: nullableString(raw, "link"),
-        }
-    },
-})
+export const CareerNotificationRequestedEvent: EventDefinition<CareerNotificationRequestedPayload> =
+    defineEvent<CareerNotificationRequestedPayload>({
+        topic: "career.notification-requested",
+        version: 1,
+        parse: (raw: unknown): CareerNotificationRequestedPayload => {
+            const record = requirePayloadRecord(raw, "CareerNotificationRequestedPayload")
+            return {
+                learnerId: requirePayloadString(record, "learnerId"),
+                kind: parseKind(record["kind"]),
+                params: parseParams(record["params"]),
+                link: optionalPayloadString(record, "link"),
+            }
+        },
+    })

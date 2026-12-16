@@ -2,21 +2,14 @@ import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { StreakService, addDays, dayOf } from "@modules/domain/streak"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf, type sql } from "@modules/platform/database"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ReviewError, ReviewErrorCode } from "./errors/review.error"
-import type { CardRow, CountRow, GoalRow, ReviewRow, StateRow } from "./persistence/review.rows"
-import {
-    COUNT_REMAINING_DUE,
-    COUNT_REVIEWS_ON,
-    INSERT_REVIEW,
-    SELECT_CARD,
-    SELECT_GOAL,
-    SELECT_REVIEW,
-    SELECT_STATE,
-    SELECT_STATE_LOCKED,
-    UPDATE_STATE,
-} from "./persistence/review.sql"
+import { ReviewCardEntity } from "./persistence/entities/review-card.entity"
+import { ReviewDeckEntity } from "./persistence/entities/review-deck.entity"
+import { ReviewReviewEntity } from "./persistence/entities/review-review.entity"
+import { ReviewSettingsEntity } from "./persistence/entities/review-settings.entity"
+import { ReviewStateEntity } from "./persistence/entities/review-state.entity"
 import { InjectReviewScheduler } from "./review-scheduler.port"
 import type { ReviewScheduler, ScheduleResult } from "./review-scheduler.policy"
 import { ReviewLogEvent } from "./review.log-events"
@@ -61,47 +54,49 @@ export class ReviewGradeService {
         const now = this.clock.now()
         const today = dayOf(now)
         await this.entityManager.transaction(async (manager) => {
-            const states: Array<StateRow> = await manager.query(SELECT_STATE_LOCKED, [params.learnerId, params.itemId])
-            const state = states[0]
-            if (state === undefined) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
-            const stored: Array<ReviewRow> = await manager.query(SELECT_REVIEW, [
-                params.learnerId,
-                params.itemId,
-                params.revision,
-            ])
-            if (stored[0] !== undefined) {
-                if (stored[0].grade !== grade) throw new ReviewError({ code: ReviewErrorCode.RevisionConflict })
+            const state = await manager.findOne(ReviewStateEntity, {
+                where: { learnerId: params.learnerId, itemId: params.itemId },
+                lock: { mode: "pessimistic_write" },
+            })
+            if (state === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+            const stored = await manager.findOne(ReviewReviewEntity, {
+                where: { learnerId: params.learnerId, itemId: params.itemId, revision: params.revision },
+            })
+            if (stored !== null) {
+                if (stored.grade !== grade) throw new ReviewError({ code: ReviewErrorCode.RevisionConflict })
                 return
             }
-            if (params.revision !== state.last_revision + 1)
+            if (params.revision !== state.lastRevision + 1)
                 throw new ReviewError({ code: ReviewErrorCode.RevisionConflict })
-            if (state.flipped_revision !== params.revision) throw new ReviewError({ code: ReviewErrorCode.NotFlipped })
-            await manager.query(INSERT_REVIEW, [
-                params.learnerId,
-                params.itemId,
-                params.revision,
+            if (state.flippedRevision !== params.revision) throw new ReviewError({ code: ReviewErrorCode.NotFlipped })
+            await manager.insert(ReviewReviewEntity, {
+                learnerId: params.learnerId,
+                itemId: params.itemId,
+                revision: params.revision,
                 grade,
-                params.clozeCorrect ?? null,
-                now,
-                today,
-            ])
+                clozeCorrect: params.clozeCorrect ?? null,
+                answeredAt: now,
+                answeredOn: today,
+            })
             const next = this.next(state, grade)
-            await manager.query(UPDATE_STATE, [
-                params.learnerId,
-                params.itemId,
-                next.status,
-                next.step,
-                addDays(today, next.intervalDays),
-                params.revision,
-                now,
-            ])
+            await manager.update(
+                ReviewStateEntity,
+                { learnerId: params.learnerId, itemId: params.itemId },
+                {
+                    status: next.status,
+                    step: next.step,
+                    dueOn: addDays(today, next.intervalDays),
+                    lastRevision: params.revision,
+                    updatedAt: now,
+                },
+            )
         })
         const view = await this.view(params.learnerId, params.itemId, today)
         if (view.remainingToday === 0) await this.reportDay(params.learnerId, today)
         return view
     }
 
-    private next(state: StateRow, grade: ReviewGrade): ScheduleResult {
+    private next(state: ReviewStateEntity, grade: ReviewGrade): ScheduleResult {
         if (state.source === "retrieval") {
             const planned = this.scheduler.scheduleRetrieval(grade)
             return { status: planned.status, step: state.step, intervalDays: planned.intervalDays }
@@ -109,36 +104,42 @@ export class ReviewGradeService {
         return this.scheduler.schedule({ step: state.step }, grade)
     }
 
-    private rows<Row>(query: ReturnType<typeof sql>, params: ReadonlyArray<unknown>): Promise<Array<Row>> {
-        return this.entityManager.query(query, [...params])
-    }
-
     private async requireAccess(learnerId: string, itemId: string): Promise<void> {
-        const states: Array<StateRow> = await this.entityManager.query(SELECT_STATE, [learnerId, itemId])
-        const state = states[0]
-        if (state === undefined) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
-        const cards: Array<CardRow> =
-            state.source === "flashcard" ? await this.entityManager.query(SELECT_CARD, [itemId]) : []
-        if (state.source === "flashcard" && cards[0] === undefined)
-            throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+        const state = await this.entityManager.findOne(ReviewStateEntity, { where: { learnerId, itemId } })
+        if (state === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+        if (state.source !== "flashcard") return
+        if (state.deckId === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+        const deck = await this.entityManager.findOne(ReviewDeckEntity, { where: { deckId: state.deckId } })
+        if (deck === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+        const card = await this.entityManager.findOne(ReviewCardEntity, {
+            where: { itemId, deckId: deck.deckId, version: deck.liveVersion },
+        })
+        if (card === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
     }
 
     private async view(learnerId: string, itemId: string, today: string): Promise<ReviewGradeView> {
-        const [states, goals, done, remaining] = await Promise.all([
-            this.rows<StateRow>(SELECT_STATE, [learnerId, itemId]),
-            this.rows<GoalRow>(SELECT_GOAL, [learnerId]),
-            this.rows<CountRow>(COUNT_REVIEWS_ON, [learnerId, today]),
-            this.rows<CountRow>(COUNT_REMAINING_DUE, [learnerId, today]),
+        const [state, settings, done, remaining] = await Promise.all([
+            this.entityManager.findOne(ReviewStateEntity, { where: { learnerId, itemId } }),
+            this.entityManager.findOne(ReviewSettingsEntity, { where: { learnerId } }),
+            this.entityManager.count(ReviewReviewEntity, { where: { learnerId, answeredOn: today } }),
+            this.entityManager
+                .createQueryBuilder(ReviewStateEntity, "s")
+                .leftJoin(ReviewDeckEntity, "d", "d.deck_id = s.deck_id")
+                .leftJoin(ReviewCardEntity, "c", "c.item_id = s.item_id AND c.version = d.live_version")
+                .where(
+                    "s.learner_id = :learnerId AND s.status IN (:...statuses) AND s.due_on <= :today AND (s.source = :retrieval OR c.item_id IS NOT NULL)",
+                    { learnerId, statuses: ["learning", "review"], today, retrieval: "retrieval" },
+                )
+                .getCount(),
         ])
-        const state = states[0]
-        if (state === undefined) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+        if (state === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
         return {
             itemId,
             status: state.status,
             step: state.step,
-            dueOn: state.due_on,
-            goal: { daily: goals[0]?.daily_goal ?? REVIEW_GOAL_DEFAULT, done: done[0]?.total ?? 0 },
-            remainingToday: remaining[0]?.total ?? 0,
+            dueOn: state.dueOn,
+            goal: { daily: settings?.dailyGoal ?? REVIEW_GOAL_DEFAULT, done },
+            remainingToday: remaining,
         }
     }
 

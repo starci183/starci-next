@@ -22,11 +22,14 @@ export const draftLineOf = (item: CatalogItem, values: SlotValues): LocalizedLin
     return { vi: fill(template.vi, item.slots, values.vi), en: fill(template.en, item.slots, values.en) }
 }
 
+/** A localized CV line or null when no preview can be drafted. */
+export type OptionalLocalizedLine = LocalizedLine | null
+
 /**
  * The line a producer's evidence would draft, for a screen that shows it before anything is produced; null when the item type is not
  * in the catalog or the evidence leaves a slot empty, so a preview never shows a half-filled line.
  */
-export const previewLineOf = (itemType: string, values: SlotValues): LocalizedLine | null => {
+export const previewLineOf = (itemType: string, values: SlotValues): OptionalLocalizedLine => {
     try {
         return draftLineOf(catalogItemOf(itemType), values)
     } catch (cause) {
@@ -56,5 +59,5 @@ export const acceptLine = (line: LocalizedLine, draft: LocalizedLine, values: Sl
 }
 
 /** Whether two lines are the same in both locales. */
-export const sameLine = (left: LocalizedLine | null, right: LocalizedLine): boolean =>
-    left !== null && left.vi === right.vi && left.en === right.en
+export const sameLine = (left: OptionalLocalizedLine, right: LocalizedLine): boolean =>
+    left?.vi === right.vi && left.en === right.en

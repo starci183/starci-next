@@ -91,6 +91,10 @@ const parkedOf = (row: ParkedRecord): ParkedJob => ({
     resumeCount: row.resume_count,
 })
 
+interface ParkAlertRecord {
+    readonly alert_due: boolean
+}
+
 @Injectable()
 /**
  * The one owner of the job row, through the job_* functions of its migration (R334). A claim is one atomic upsert that bumps the fencing token in the store, so two workers can never
@@ -144,7 +148,7 @@ export class JobClaimService implements JobClaims {
 
     /** Parks the job as failed_awaiting_fix under the token the caller holds; answers whether its one alert is still due. */
     async park(write: ParkWrite): Promise<ParkResult> {
-        const rows = await callDbFunction<{ readonly alert_due: boolean }>(this.writer(), "public.job_park", [
+        const rows = await callDbFunction<ParkAlertRecord>(this.writer(), "public.job_park", [
             write.jobId,
             write.expectedFencingToken,
             write.failureClass,

@@ -6,7 +6,7 @@ describe("EmptyPracticeClient", () => {
         const moduleRef = await Test.createTestingModule({ providers: [EmptyPracticeClient] }).compile()
 
         await expect(
-            moduleRef.get(EmptyPracticeClient).completion({ learnerId: "l", patternId: "arrays", locale: "en" }),
+            moduleRef.get(EmptyPracticeClient).getCompletion({ learnerId: "l", patternId: "arrays", locale: "en" }),
         ).resolves.toMatchObject({ patternId: "arrays", problemCount: 0, acceptedCount: 0, viewedCount: 0 })
     })
 })

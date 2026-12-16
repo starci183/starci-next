@@ -4,7 +4,9 @@ import { injector, type TypedParameterDecorator } from "@modules/platform/compos
 export type ExperienceNotificationKind = "experience.verified" | "experience.returned"
 
 /** The facts a notification carries for its text: short keys with a string or a number each. */
-export type ExperienceNotificationParams = Readonly<Record<string, string | number>>
+export interface ExperienceNotificationParams {
+    readonly [key: string]: string | number
+}
 
 /**
  * The notifier port of the experience engine: `notify(learnerId, kind, params, link)`. The app binds `BusNotifierClient` with

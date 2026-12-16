@@ -3,13 +3,13 @@ import { mock } from "@starci/jest-preset"
 import { catalogItemOf, progressOf } from "@tests/fixtures/builders/lesson-read.builder"
 import { AttemptOpenerService, AttemptReadService } from "@modules/domain/attempt"
 import { ExperienceReadService } from "@modules/domain/career"
-import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { LessonReadService } from "@modules/domain/lesson"
 import { PracticeReadService } from "@modules/domain/practice"
 import { ProjectReadService } from "@modules/domain/project"
 import { ReviewQueueService } from "@modules/domain/review"
 import { STREAK_SHARD_IDS, StreakService, type StreakSummary } from "@modules/domain/streak"
 import { LOGGER, type Logger } from "@modules/platform/logging"
+import { PROGRESS_ENTITLEMENTS, type ProgressEntitlementsPort } from "./progress-entitlements.port"
 import { PROGRESS_HARNESS, type ProgressHarnessPort } from "./progress-harness.port"
 import { ProgressLogEvent } from "./progress.log-events"
 import type { HarnessSource } from "./progress.contracts"
@@ -83,7 +83,7 @@ const answer = (d: Doubles): void => {
 }
 
 const build = async (isPremium: boolean) => {
-    const entitlement = mock<LearnerEntitlementsProjection>()
+    const entitlement = mock<ProgressEntitlementsPort>()
     const harness = mock<ProgressHarnessPort>()
     const streaks = mock<StreakService>()
     const reviews = mock<ReviewQueueService>()
@@ -99,7 +99,7 @@ const build = async (isPremium: boolean) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProgressService,
-            { provide: LearnerEntitlementsProjection, useValue: entitlement },
+            { provide: PROGRESS_ENTITLEMENTS, useValue: entitlement },
             { provide: StreakService, useValue: streaks },
             { provide: ReviewQueueService, useValue: reviews },
             { provide: PracticeReadService, useValue: practice },

@@ -1,15 +1,15 @@
 import { applyDecorators, Injectable, SetMetadata, type CanActivate, type ExecutionContext } from "@nestjs/common"
 import type { Reflector } from "@nestjs/core"
-import type { EntityManager } from "typeorm"
+import { In, LessThanOrEqual, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectReflector } from "@modules/platform/composition"
 import { InjectEntityManagerOf } from "@modules/platform/database"
+import { isRecord } from "@modules/platform/primitives"
 import { HttpSecurityError, HttpSecurityErrorCode } from "./errors/http-security.error"
 import { requestOf } from "./execution-request.mapper"
 import { InjectHttpSecurityOptions } from "./http-security.decorators"
 import type { HttpSecurityOptions } from "./http-security.options"
-import type { RateWindowRow } from "./persistence/rate-limit.rows"
-import { HIT_RATE_WINDOW, PRUNE_RATE_WINDOWS } from "./persistence/rate-limit.sql"
+import { RateWindowEntity } from "./persistence/entities/rate-window.entity"
 
 /** The rate limit tiers of a door. */
 export enum RateTier {
@@ -35,6 +35,9 @@ export enum RateBucket {
     GuestGrade = "guest-grade",
 }
 
+/** Optional bucket override for a rate-limited door. */
+export type OptionalRateBucket = RateBucket | undefined
+
 /** The per-window limit of a tier, or of the bucket a door names inside it. */
 const limitOf = (tier: RateTier, bucket: RateBucket | undefined, limits: HttpSecurityOptions["rateLimit"]): number => {
     if (bucket === RateBucket.Webhook) return limits.webhookLimit
@@ -47,6 +50,8 @@ const RATE_TIER_KEY = "platform.http-security.rate-tier"
 const RATE_BUCKET_KEY = "platform.http-security.rate-bucket"
 /** The longest window key the table stores: the tier, the bucket, the colons and the caller address. */
 const KEY_MAX = 128
+/** Bounded number of expired rate-limit windows pruned per new window. */
+const PRUNE_BATCH_SIZE = 100
 
 /** The hits of a caller's window and the instant it ends. */
 interface CountedWindow {
@@ -54,11 +59,21 @@ interface CountedWindow {
     readonly resetAt: Date
 }
 
+const parseHitRow = (raw: unknown, fallbackResetAt: Date): CountedWindow => {
+    const first: unknown = Array.isArray(raw) ? raw[0] : undefined
+    if (!isRecord(first)) return { hits: Number.POSITIVE_INFINITY, resetAt: fallbackResetAt }
+    const hits = typeof first["hits"] === "number" ? first["hits"] : Number.POSITIVE_INFINITY
+    const resetRaw = first["resetAt"]
+    const resetAt =
+        resetRaw instanceof Date || typeof resetRaw === "string" ? new Date(resetRaw) : fallbackResetAt
+    return { hits, resetAt }
+}
+
 /** What `RateLimit` answers: a decorator that marks a method or a whole class. */
 export type RateLimitDecorator = MethodDecorator & ClassDecorator
 
 /** Marks a door with a rate limit tier other than the default, and optionally the bucket of its own window inside it. */
-export const RateLimit = (tier: RateTier, bucket?: RateBucket): RateLimitDecorator =>
+export const RateLimit = (tier: RateTier, bucket: OptionalRateBucket = undefined): RateLimitDecorator =>
     applyDecorators(
         SetMetadata(RATE_TIER_KEY, tier),
         ...(bucket === undefined ? [] : [SetMetadata(RATE_BUCKET_KEY, bucket)]),
@@ -109,12 +124,53 @@ export class RateLimitGuard implements CanActivate {
      */
     private async hit(key: string, now: Date, resetAt: Date): Promise<CountedWindow> {
         try {
-            const rows: Array<RateWindowRow> = await this.entityManager.query(HIT_RATE_WINDOW, [key, now, resetAt])
-            const hits = rows[0]?.hits ?? Number.POSITIVE_INFINITY
-            if (hits === 1) await this.entityManager.query(PRUNE_RATE_WINDOWS, [now])
-            return { hits, resetAt: rows[0]?.resetAt === undefined ? resetAt : new Date(rows[0].resetAt) }
+            const inserted = await this.entityManager
+                .createQueryBuilder(RateWindowEntity, "window")
+                .insert()
+                .into(RateWindowEntity)
+                .values({ key, hits: 1, resetAt })
+                .orIgnore()
+                .returning(`hits, reset_at AS "resetAt"`)
+                .execute()
+            if (Array.isArray(inserted.raw) && inserted.raw.length > 0) {
+                return await this.finishFreshWindow(inserted.raw, now, resetAt)
+            }
+            const reset = await this.entityManager
+                .createQueryBuilder(RateWindowEntity, "window")
+                .update(RateWindowEntity)
+                .set({ hits: 1, resetAt })
+                .where("key = :key AND reset_at <= :now", { key, now })
+                .returning(`hits, reset_at AS "resetAt"`)
+                .execute()
+            if (Array.isArray(reset.raw) && reset.raw.length > 0) {
+                return await this.finishFreshWindow(reset.raw, now, resetAt)
+            }
+            const incremented = await this.entityManager
+                .createQueryBuilder(RateWindowEntity, "window")
+                .update(RateWindowEntity)
+                .set({ hits: () => "hits + 1" })
+                .where("key = :key", { key })
+                .returning(`hits, reset_at AS "resetAt"`)
+                .execute()
+            return parseHitRow(incremented.raw, resetAt)
         } catch (cause) {
             throw new HttpSecurityError({ code: HttpSecurityErrorCode.RequiredDependencyUnavailable, cause })
         }
+    }
+
+    private async finishFreshWindow(raw: unknown, now: Date, resetAt: Date): Promise<CountedWindow> {
+        const counted = parseHitRow(raw, resetAt)
+        if (counted.hits === 1) await this.pruneExpired(now)
+        return counted
+    }
+
+    private async pruneExpired(now: Date): Promise<void> {
+        const expired = await this.entityManager.find(RateWindowEntity, {
+            where: { resetAt: LessThanOrEqual(now) },
+            select: { key: true },
+            take: PRUNE_BATCH_SIZE,
+        })
+        if (expired.length === 0) return
+        await this.entityManager.delete(RateWindowEntity, { key: In(expired.map((row) => row.key)) })
     }
 }

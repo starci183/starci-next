@@ -6,8 +6,10 @@ import { PathError, PathErrorCode } from "./errors/path.error"
 import { PATH_DEFINITIONS, definitionOf } from "./path-catalog.policy"
 import { activeOf, viewOf } from "./path-view.policy"
 import type { PathActiveResult, PathCatalogView, PathChosen, PathLocale } from "./path.contracts"
-import type { ChoiceRow } from "./persistence/path.rows"
-import { SELECT_CHOICE, UPSERT_CHOICE } from "./persistence/path.sql"
+import { PathChoiceEntity } from "./persistence/entities/path-choice.entity"
+
+/** Optional learner identifier when reading the path catalog for a guest or signed-in learner. */
+export type OptionalPathLearnerId = string | undefined
 
 @Injectable()
 /**
@@ -21,10 +23,10 @@ export class PathService {
     ) {}
 
     /** The five paths in the asked locale with the id of the one the learner follows, or null (a guest follows none). */
-    async catalog(learnerId: string | undefined, locale: PathLocale): Promise<PathCatalogView> {
+    async catalog(learnerId: OptionalPathLearnerId, locale: PathLocale): Promise<PathCatalogView> {
         const row = learnerId === undefined ? null : await this.choiceOf(learnerId)
         return {
-            activePathId: row === null ? null : row.active_path_id,
+            activePathId: row === null ? null : row.activePathId,
             paths: PATH_DEFINITIONS.map((definition) => viewOf(definition, locale)),
         }
     }
@@ -32,7 +34,7 @@ export class PathService {
     /** The path the learner follows with its next steps, or null when none is chosen. */
     async active(learnerId: string, locale: PathLocale): Promise<PathActiveResult> {
         const row = await this.choiceOf(learnerId)
-        const definition = row === null ? null : definitionOf(row.active_path_id)
+        const definition = row === null ? null : definitionOf(row.activePathId)
         return definition === null ? null : activeOf(definition, locale)
     }
 
@@ -40,16 +42,29 @@ export class PathService {
     async choose(learnerId: string, pathId: string): Promise<PathChosen> {
         const definition = definitionOf(pathId)
         if (definition === null) throw new PathError({ code: PathErrorCode.NotFound })
-        const [row]: [ChoiceRow] = await this.entityManager.query(UPSERT_CHOICE, [
-            learnerId,
-            definition.id,
-            this.clock.now(),
-        ])
-        return { activePathId: row.active_path_id, chosenAt: row.chosen_at }
+        const now = this.clock.now()
+        const nowIso = now.toISOString()
+        const existing = await this.choiceOf(learnerId)
+        if (existing === null) {
+            const saved = await this.entityManager.save(PathChoiceEntity, {
+                learnerId,
+                activePathId: definition.id,
+                chosenAt: now,
+                history: [{ pathId: definition.id, chosenAt: nowIso }],
+            })
+            return { activePathId: saved.activePathId, chosenAt: saved.chosenAt.toISOString() }
+        }
+        if (existing.activePathId === definition.id) {
+            return { activePathId: existing.activePathId, chosenAt: existing.chosenAt.toISOString() }
+        }
+        existing.activePathId = definition.id
+        existing.chosenAt = now
+        existing.history = [...existing.history, { pathId: definition.id, chosenAt: nowIso }]
+        const saved = await this.entityManager.save(PathChoiceEntity, existing)
+        return { activePathId: saved.activePathId, chosenAt: saved.chosenAt.toISOString() }
     }
 
-    private async choiceOf(learnerId: string): Promise<ChoiceRow | null> {
-        const rows: Array<ChoiceRow> = await this.entityManager.query(SELECT_CHOICE, [learnerId])
-        return rows[0] ?? null
+    private choiceOf(learnerId: string): Promise<PathChoiceEntity | null> {
+        return this.entityManager.findOne(PathChoiceEntity, { where: { learnerId } })
     }
 }

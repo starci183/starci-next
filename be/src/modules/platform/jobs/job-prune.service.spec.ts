@@ -12,13 +12,21 @@ const AT = "2026-02-03T04:05:06.000Z"
 const build = async (batches: ReadonlyArray<ReadonlyArray<object>>, withManager = true) => {
     const em = mockEntityManager()
     for (const rows of batches) em.query.mockResolvedValueOnce([...rows])
-    const moduleRef = await Test.createTestingModule({
-        providers: [
-            JobPruneService,
-            { provide: JOBS_MANAGERS, useValue: withManager ? [em] : [] },
-            { provide: CLOCK, useValue: new FakeClock(AT) },
-        ],
-    }).compile()
+    const moduleRef = withManager
+        ? await Test.createTestingModule({
+              providers: [
+                  JobPruneService,
+                  { provide: JOBS_MANAGERS, useValue: [em] },
+                  { provide: CLOCK, useValue: new FakeClock(AT) },
+              ],
+          }).compile()
+        : await Test.createTestingModule({
+              providers: [
+                  JobPruneService,
+                  { provide: JOBS_MANAGERS, useValue: [] },
+                  { provide: CLOCK, useValue: new FakeClock(AT) },
+              ],
+          }).compile()
     return { service: moduleRef.get(JobPruneService), em }
 }
 

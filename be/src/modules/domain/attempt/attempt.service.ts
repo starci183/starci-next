@@ -1,9 +1,9 @@
 import { Injectable, Optional } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { In, type EntityManager } from "typeorm"
 import { LessonContentService, type LessonActivity, type LessonPhase } from "@modules/domain/lesson"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { StreakService } from "@modules/domain/streak"
-import { InjectEntityManagerOf } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ok, refused, type Outcome } from "@modules/platform/primitives"
 import { InjectTimer, type Timer } from "@modules/platform/retry"
@@ -24,16 +24,9 @@ import { toAttemptView } from "./attempt.mapper"
 import { gradeChoice } from "./choice-grading.policy"
 import { AttemptError, AttemptErrorCode } from "./errors/attempt.error"
 import { NO_OUTCOME_LEVELS, levelsOf } from "./outcome-level.policy"
-import type { AttemptRow, ReplayRow } from "./persistence/attempt.rows"
-import {
-    CLAIM_GRADING,
-    COMPLETE_GRADING,
-    FAIL_GRADING,
-    INSERT_ATTEMPT,
-    SELECT_ATTEMPT,
-    SELECT_REPLAY,
-    UPSERT_OUTCOMES,
-} from "./persistence/attempt.sql"
+import type { AttemptRow } from "./persistence/attempt.rows"
+import { LessonAttemptEntity } from "./persistence/entities/lesson-attempt.entity"
+import { LessonOutcomeLevelEntity } from "./persistence/entities/lesson-outcome-level.entity"
 import { coachRubricOf, gradeRubric } from "./rubric-grading.policy"
 import { gradeSimulation } from "./simulation-grading.policy"
 
@@ -42,6 +35,28 @@ const GRADING_TIMEOUT_MS = 60_000
 
 /** How long a run may hold an attempt in grading without a sign of life before another run may take it over. */
 const GRADING_STALE_MS = 2 * GRADING_TIMEOUT_MS
+
+const toAttemptRow = (entity: LessonAttemptEntity): AttemptRow => ({
+    attempt_id: entity.attemptId,
+    learner_id: entity.learnerId,
+    lesson_id: entity.lessonId,
+    lesson_version: entity.lessonVersion,
+    activity_id: entity.activityId,
+    revision: entity.revision,
+    kind: entity.kind,
+    phase: entity.phase,
+    locale: entity.locale,
+    is_diagnostic: entity.isDiagnostic,
+    answer: entity.answer,
+    status: entity.status,
+    result: entity.result,
+    failure_code: entity.failureCode,
+    submitted_at: entity.submittedAt,
+    graded_at: entity.gradedAt,
+})
+
+const answersMatch = (left: AttemptAnswer, right: AttemptAnswer): boolean =>
+    JSON.stringify(left) === JSON.stringify(right)
 
 /** The one thing a provider sees of an attempt: the answer as quoted data, the rubric and an opaque id that names no learner. */
 const requestOf = (row: AttemptRow, activity: LessonActivity): CoachGradeRequest => ({
@@ -101,7 +116,7 @@ export class AttemptService {
         const answer = normalizeAnswer(found.activity, kind, params.answer)
         const stored = await this.store(params, found.activity, kind, answer, phase)
         const row = stored ?? (await this.replay(params, answer))
-        if (stored !== null && stored.status === "graded") await this.afterGraded(stored)
+        if (stored?.status === "graded") await this.afterGraded(stored)
         return row.status === "graded" ? toAttemptView(row) : this.grade(row, found.activity)
     }
 
@@ -126,50 +141,66 @@ export class AttemptService {
         const levels = result === null ? NO_OUTCOME_LEVELS : levelsOf(result)
         const now = this.clock.now()
         return this.entityManager.transaction(async (manager) => {
-            const inserted: Array<AttemptRow> = await manager.query(INSERT_ATTEMPT, [
-                params.learnerId,
-                params.lessonId,
-                params.version,
-                params.activityId,
-                params.revision,
-                kind,
-                phase,
-                params.locale,
-                activity.isDiagnostic === true,
-                JSON.stringify(answer),
-                result === null ? "saved" : "graded",
-                result === null ? null : JSON.stringify(result),
-                now,
-                result === null ? null : now,
-            ])
-            const row = inserted[0]
-            if (row === undefined) return null
-            await manager.query(UPSERT_OUTCOMES, [
+            const inserted = await manager
+                .createQueryBuilder(LessonAttemptEntity, "a")
+                .insert()
+                .values({
+                    learnerId: params.learnerId,
+                    lessonId: params.lessonId,
+                    lessonVersion: params.version,
+                    activityId: params.activityId,
+                    revision: params.revision,
+                    kind,
+                    phase,
+                    locale: params.locale,
+                    isDiagnostic: activity.isDiagnostic === true,
+                    answer,
+                    status: result === null ? "saved" : "graded",
+                    result,
+                    submittedAt: now,
+                    gradedAt: result === null ? null : now,
+                    updatedAt: now,
+                })
+                .orIgnore()
+                .execute()
+            if (inserted.identifiers.length === 0) return null
+            const entity = await manager.findOne(LessonAttemptEntity, {
+                where: {
+                    learnerId: params.learnerId,
+                    lessonId: params.lessonId,
+                    lessonVersion: params.version,
+                    activityId: params.activityId,
+                    revision: params.revision,
+                },
+            })
+            if (entity === null) return null
+            await this.upsertOutcomes(
+                manager,
                 params.learnerId,
                 params.lessonId,
                 activity.outcomeIds,
                 levels.understood,
                 levels.proved,
                 now,
-            ])
-            return row
+            )
+            return toAttemptRow(entity)
         })
     }
 
     /** Finds the attempt a resend repeats; another answer under the same revision is a conflict. */
-    private async replay(params: SubmitAttemptParams, answer: AttemptAnswer): Promise<ReplayRow> {
-        const rows: Array<ReplayRow> = await this.entityManager.query(SELECT_REPLAY, [
-            params.learnerId,
-            params.lessonId,
-            params.version,
-            params.activityId,
-            params.revision,
-            JSON.stringify(answer),
-        ])
-        const row = rows[0]
-        if (row === undefined) throw new AttemptError({ code: AttemptErrorCode.NotSaved })
-        if (!row.same_answer) throw new AttemptError({ code: AttemptErrorCode.RevisionConflict })
-        return row
+    private async replay(params: SubmitAttemptParams, answer: AttemptAnswer): Promise<AttemptRow> {
+        const entity = await this.entityManager.findOne(LessonAttemptEntity, {
+            where: {
+                learnerId: params.learnerId,
+                lessonId: params.lessonId,
+                lessonVersion: params.version,
+                activityId: params.activityId,
+                revision: params.revision,
+            },
+        })
+        if (entity === null) throw new AttemptError({ code: AttemptErrorCode.NotSaved })
+        if (!answersMatch(entity.answer, answer)) throw new AttemptError({ code: AttemptErrorCode.RevisionConflict })
+        return toAttemptRow(entity)
     }
 
     /** Takes a stored written answer for grading, asks the coach and keeps the grade or the failure code. */
@@ -184,8 +215,20 @@ export class AttemptService {
     /** Takes the attempt for grading unless it is graded or another run holds it; answers the attempt as taken. */
     private async claim(attemptId: string, now: Date): Promise<AttemptRow | undefined> {
         const stale = new Date(now.getTime() - GRADING_STALE_MS)
-        const rows: Array<AttemptRow> = await this.entityManager.query(CLAIM_GRADING, [attemptId, now, stale])
-        return rows[0]
+        const updated = await this.entityManager
+            .createQueryBuilder(LessonAttemptEntity, "a")
+            .update(LessonAttemptEntity)
+            .set({ status: "grading", failureCode: null, updatedAt: now })
+            .where("attempt_id = :attemptId AND (status IN (:...retryable) OR (status = :grading AND updated_at < :stale))", {
+                attemptId,
+                retryable: ["saved", "failed"],
+                grading: "grading",
+                stale,
+            })
+            .execute()
+        if ((updated.affected ?? 0) === 0) return undefined
+        const entity = await this.entityManager.findOne(LessonAttemptEntity, { where: { attemptId } })
+        return entity === null ? undefined : toAttemptRow(entity)
     }
 
     /**
@@ -236,25 +279,57 @@ export class AttemptService {
         const now = this.clock.now()
         const levels = levelsOf(result)
         const completed = await this.entityManager.transaction(async (manager) => {
-            const rows: Array<AttemptRow> = await manager.query(COMPLETE_GRADING, [
-                row.attempt_id,
-                JSON.stringify(result),
-                now,
-            ])
-            const done = rows[0]
-            if (done === undefined) return undefined
-            await manager.query(UPSERT_OUTCOMES, [
+            const updated = await manager.update(
+                LessonAttemptEntity,
+                { attemptId: row.attempt_id, status: "grading" },
+                { status: "graded", result, failureCode: null, gradedAt: now, updatedAt: now },
+            )
+            if ((updated.affected ?? 0) === 0) return undefined
+            const entity = await manager.findOne(LessonAttemptEntity, { where: { attemptId: row.attempt_id } })
+            if (entity === null) return undefined
+            await this.upsertOutcomes(
+                manager,
                 row.learner_id,
                 row.lesson_id,
                 activity.outcomeIds,
                 levels.understood,
                 levels.proved,
                 now,
-            ])
-            return done
+            )
+            return toAttemptRow(entity)
         })
         if (completed !== undefined) await this.afterGraded(completed)
         return completed === undefined ? this.current(row) : toAttemptView(completed)
+    }
+
+    private async upsertOutcomes(
+        manager: EntityManager,
+        learnerId: string,
+        lessonId: string,
+        outcomeIds: ReadonlyArray<string>,
+        understood: number,
+        proved: number,
+        now: Date,
+    ): Promise<void> {
+        const unique = [...new Set(outcomeIds)]
+        if (unique.length === 0) return
+        const existing = await manager.find(LessonOutcomeLevelEntity, {
+            where: { learnerId, lessonId, outcomeId: In(unique) },
+            take: LIST_ROWS_MAX,
+        })
+        const byId = new Map(existing.map((entry) => [entry.outcomeId, entry]))
+        const rows = unique.map((outcomeId) => {
+            const prev = byId.get(outcomeId)
+            return {
+                learnerId,
+                lessonId,
+                outcomeId,
+                understood: Math.max(prev?.understood ?? 0, understood),
+                proved: Math.max(prev?.proved ?? 0, proved),
+                updatedAt: now,
+            }
+        })
+        await manager.upsert(LessonOutcomeLevelEntity, rows, ["learnerId", "lessonId", "outcomeId"])
     }
 
     /**
@@ -275,20 +350,22 @@ export class AttemptService {
 
     /** Marks the attempt failed with the stable code; answers the attempt as it stands when it is no longer being graded. */
     private async fail(row: AttemptRow, code: AttemptErrorCode): Promise<AttemptView> {
-        const rows: Array<AttemptRow> = await this.entityManager.query(FAIL_GRADING, [
-            row.attempt_id,
-            code,
-            this.clock.now(),
-        ])
-        const failed = rows[0]
-        return failed === undefined ? this.current(row) : toAttemptView(failed)
+        const updated = await this.entityManager.update(
+            LessonAttemptEntity,
+            { attemptId: row.attempt_id, status: "grading" },
+            { status: "failed", failureCode: code, updatedAt: this.clock.now() },
+        )
+        if ((updated.affected ?? 0) === 0) return this.current(row)
+        const entity = await this.entityManager.findOne(LessonAttemptEntity, { where: { attemptId: row.attempt_id } })
+        return entity === null ? this.current(row) : toAttemptView(toAttemptRow(entity))
     }
 
     /** Reads the attempt again as it stands. */
     private async current(row: AttemptRow): Promise<AttemptView> {
-        const rows: Array<AttemptRow> = await this.entityManager.query(SELECT_ATTEMPT, [row.learner_id, row.attempt_id])
-        const found = rows[0]
-        if (found === undefined) throw new AttemptError({ code: AttemptErrorCode.NotSaved })
-        return toAttemptView(found)
+        const found = await this.entityManager.findOne(LessonAttemptEntity, {
+            where: { learnerId: row.learner_id, attemptId: row.attempt_id },
+        })
+        if (found === null) throw new AttemptError({ code: AttemptErrorCode.NotSaved })
+        return toAttemptView(toAttemptRow(found))
     }
 }

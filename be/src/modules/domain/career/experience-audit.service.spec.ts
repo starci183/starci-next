@@ -8,11 +8,11 @@ import {
     itemRowOf,
 } from "@tests/fixtures/builders/career.builder"
 import { ExperienceAuditService } from "./experience-audit.service"
-import { INSERT_DECISION } from "./persistence/career.sql"
+import { CareerReviewDecisionEntity } from "./persistence/entities/career-review-decision.entity"
 
 describe("ExperienceAuditService append", () => {
     it("appends one row with the line, the evidence references and the assignee of the moment", async () => {
-        const manager = mockEntityManager({ query: [INSERT_DECISION, [{ decision_id: "d-1" }]] })
+        const manager = mockEntityManager({ save: [CareerReviewDecisionEntity, new CareerReviewDecisionEntity()] })
         const item = itemRowOf({ state: "pending-review", line: ESSENTIALS_DRAFT })
         const at = new Date(CAREER_NOW)
 
@@ -30,20 +30,23 @@ describe("ExperienceAuditService append", () => {
         })
 
         await expect(appended).resolves.toBeUndefined()
-        expect(manager.query).toHaveBeenCalledWith(INSERT_DECISION, [
-            CAREER_ITEM,
-            "submit",
-            CAREER_LEARNER,
-            "learner",
-            "ai-graded",
-            "pending-review",
-            null,
-            JSON.stringify({
-                line: ESSENTIALS_DRAFT,
-                evidence: [{ kind: "lesson-proved", ref: "request-lifecycle" }],
-                assigneeId: null,
+        expect(manager.save).toHaveBeenCalledWith(
+            CareerReviewDecisionEntity,
+            expect.objectContaining({
+                itemId: CAREER_ITEM,
+                action: "submit",
+                actorId: CAREER_LEARNER,
+                actorRole: "learner",
+                fromState: "ai-graded",
+                toState: "pending-review",
+                note: null,
+                snapshot: {
+                    line: ESSENTIALS_DRAFT,
+                    evidence: [{ kind: "lesson-proved", ref: "request-lifecycle" }],
+                    assigneeId: null,
+                },
+                at,
             }),
-            at,
-        ])
+        )
     })
 })

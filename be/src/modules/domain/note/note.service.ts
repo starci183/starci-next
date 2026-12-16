@@ -5,8 +5,6 @@ import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database
 import type { CreateNoteParams, Note } from "./note.contracts"
 import { NoteError, NoteErrorCode } from "./errors/note.error"
 import { NoteEntity } from "./persistence/entities/note.entity"
-import { toNote, type NoteRow } from "./persistence/note.rows"
-import { INSERT_NOTE } from "./persistence/note.sql"
 
 @Injectable()
 /** The notes of the app over the primary database: written in the caller transaction, read newest first. */
@@ -27,9 +25,8 @@ export class NoteService {
 
     /** Writes one note in the caller transaction, stamped by the clock, and answers it as stored. */
     async create(params: CreateNoteParams): Promise<Note> {
-        const rows: Array<NoteRow> = await params.manager.query(INSERT_NOTE, [params.body, this.clock.now()])
-        const note = toNote(rows)
-        if (note === null) throw new NoteError({ code: NoteErrorCode.NoteMissing })
-        return note
+        const saved = await params.manager.save(NoteEntity, { body: params.body, createdAt: this.clock.now() })
+        if (!saved) throw new NoteError({ code: NoteErrorCode.NoteMissing })
+        return { id: saved.id, body: saved.body, createdAt: saved.createdAt.toISOString() }
     }
 }

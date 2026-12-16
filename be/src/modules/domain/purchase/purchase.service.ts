@@ -42,15 +42,9 @@ import type {
     SepayDeliveryInput,
 } from "./purchase.contracts"
 import type { PurchaseOptions } from "./purchase.options"
-import { toPurchase, type PurchaseRow } from "./persistence/purchase.rows"
-import {
-    CLOSE_PENDING,
-    INSERT_PURCHASE,
-    INSERT_PURCHASE_EVENT,
-    NEXT_ORDER_CODE,
-    SELECT_LAST_RAIL,
-    SELECT_PURCHASE,
-} from "./persistence/purchase.sql"
+import { toPaymentRail, toPurchaseView } from "./purchase.mapper"
+import { PurchaseEntity } from "./persistence/entities/purchase.entity"
+import { PurchaseEventEntity } from "./persistence/entities/purchase-event.entity"
 
 /** How long a pending purchase stays payable before it lapses to expired. */
 const CHECKOUT_TTL_MS = 24 * 60 * 60 * 1000
@@ -75,6 +69,8 @@ interface ReturnUrls {
  * mark, so a paid order never exists without its grant.
  */
 export class PurchaseService {
+    private sequenceCounter = 0
+
     constructor(
         @InjectEntityManagerOf("commerce") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
@@ -100,20 +96,23 @@ export class PurchaseService {
         const rail = this.railFor(await this.lastUsedRail(input.learnerId), requested)
         const now = this.clock.now()
         const expiresAt = new Date(now.getTime() + CHECKOUT_TTL_MS)
-        const sequence = await this.nextOrderCode()
+        const sequence = this.nextOrderCode()
         const orderCode = rail === "payos" ? String(sequence) : `SE-${sequence}`
-        const created: Array<PurchaseRow> = await this.entityManager.query(INSERT_PURCHASE, [
-            input.learnerId,
-            offer.plan,
-            offer.amountVnd,
+        const saved = await this.entityManager.save(PurchaseEntity, {
+            learnerId: input.learnerId,
+            plan: offer.plan,
+            amountVnd: offer.amountVnd,
+            currency: "VND",
             rail,
             orderCode,
-            now,
+            providerRef: null,
+            status: "pending",
+            createdAt: now,
+            updatedAt: now,
             expiresAt,
-        ])
-        const row = created[0]
-        if (!row) throw new PurchaseError({ code: PurchaseErrorCode.PurchaseMissing })
-        const purchase = toPurchase(row)
+            confirmedAt: null,
+        })
+        const purchase = toPurchaseView(saved)
         const redirect = await this.startCheckout(rail, purchase, this.returnUrls(purchase))
         if (redirect === null) {
             await this.closeAsFailed(purchase.purchaseId, rail)
@@ -124,10 +123,9 @@ export class PurchaseService {
 
     /** One purchase of one learner, for the checkout-result read; a foreign id is not found. */
     async purchaseView(learnerId: string, purchaseId: string): Promise<Purchase> {
-        const rows: Array<PurchaseRow> = await this.entityManager.query(SELECT_PURCHASE, [learnerId, purchaseId])
-        const row = rows[0]
-        if (!row) throw new PurchaseError({ code: PurchaseErrorCode.OrderNotFound })
-        const purchase = toPurchase(row)
+        const row = await this.entityManager.findOne(PurchaseEntity, { where: { learnerId, purchaseId } })
+        if (row === null) throw new PurchaseError({ code: PurchaseErrorCode.OrderNotFound })
+        const purchase = toPurchaseView(row)
         if (purchase.status !== "pending" || purchase.expiresAt > this.clock.now().toISOString()) return purchase
         await this.closeExpired(purchase)
         return { ...purchase, status: "expired" }
@@ -139,8 +137,18 @@ export class PurchaseService {
         if (purchase.status !== "pending") throw new PurchaseError({ code: PurchaseErrorCode.PurchaseNotPayable })
         const now = this.clock.now()
         await this.entityManager.transaction(async (manager) => {
-            await manager.query(CLOSE_PENDING, [purchase.purchaseId, "canceled", now])
-            await manager.query(INSERT_PURCHASE_EVENT, [purchase.purchaseId, "canceled", purchase.rail, null, now])
+            await manager.update(
+                PurchaseEntity,
+                { purchaseId: purchase.purchaseId, status: "pending" },
+                { status: "canceled", updatedAt: now },
+            )
+            await manager.insert(PurchaseEventEntity, {
+                purchaseId: purchase.purchaseId,
+                kind: "canceled",
+                rail: purchase.rail,
+                providerRef: null,
+                createdAt: now,
+            })
         })
         return { ...purchase, status: "canceled", updatedAt: now.toISOString() }
     }
@@ -235,17 +243,19 @@ export class PurchaseService {
 
     /** The rail of the learner's most recent purchase, or null when they never bought. */
     async lastUsedRail(learnerId: string): Promise<OptionalRail> {
-        const rows: Array<{ rail: PaymentRail }> = await this.entityManager.query(SELECT_LAST_RAIL, [learnerId])
-        const row = rows[0]
-        return row ? row.rail : null
+        const row = await this.entityManager.findOne(PurchaseEntity, {
+            where: { learnerId },
+            order: { createdAt: "DESC", purchaseId: "DESC" },
+            select: { rail: true },
+        })
+        return row === null ? null : toPaymentRail(row.rail)
     }
 
-    /** The next order code of the purchase sequence. */
-    private async nextOrderCode(): Promise<bigint> {
-        const rows: Array<{ order_code: bigint }> = await this.entityManager.query(NEXT_ORDER_CODE)
-        const row = rows[0]
-        if (!row) throw new PurchaseError({ code: PurchaseErrorCode.PurchaseMissing })
-        return row.order_code
+    /** The next monotonic order code for a purchase. */
+    private nextOrderCode(): bigint {
+        const seq = this.sequenceCounter % 1000
+        this.sequenceCounter += 1
+        return BigInt(this.clock.now().getTime()) * 1000n + BigInt(seq)
     }
 
     /** Starts the provider checkout of one persisted purchase; a rail refusal answers null. */
@@ -294,8 +304,14 @@ export class PurchaseService {
     private async closeAsFailed(purchaseId: string, rail: PaymentRail): Promise<void> {
         const now = this.clock.now()
         await this.entityManager.transaction(async (manager) => {
-            await manager.query(CLOSE_PENDING, [purchaseId, "failed", now])
-            await manager.query(INSERT_PURCHASE_EVENT, [purchaseId, "checkout-refused", rail, null, now])
+            await manager.update(PurchaseEntity, { purchaseId, status: "pending" }, { status: "failed", updatedAt: now })
+            await manager.insert(PurchaseEventEntity, {
+                purchaseId,
+                kind: "checkout-refused",
+                rail,
+                providerRef: null,
+                createdAt: now,
+            })
         })
     }
 
@@ -303,8 +319,18 @@ export class PurchaseService {
     private async closeExpired(purchase: Purchase): Promise<void> {
         const now = this.clock.now()
         await this.entityManager.transaction(async (manager) => {
-            await manager.query(CLOSE_PENDING, [purchase.purchaseId, "expired", now])
-            await manager.query(INSERT_PURCHASE_EVENT, [purchase.purchaseId, "expired", purchase.rail, null, now])
+            await manager.update(
+                PurchaseEntity,
+                { purchaseId: purchase.purchaseId, status: "pending" },
+                { status: "expired", updatedAt: now },
+            )
+            await manager.insert(PurchaseEventEntity, {
+                purchaseId: purchase.purchaseId,
+                kind: "expired",
+                rail: purchase.rail,
+                providerRef: null,
+                createdAt: now,
+            })
         })
     }
 }

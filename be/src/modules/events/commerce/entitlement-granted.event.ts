@@ -1,5 +1,9 @@
-import { defineEvent } from "@modules/integrations/bus"
-import { isRecord } from "@modules/platform/primitives"
+import { defineEvent, type EventDefinition } from "@modules/platform/event-bus"
+import {
+    optionalPayloadString,
+    requirePayloadRecord,
+    requirePayloadString,
+} from "@modules/events/shared"
 
 /** Payload emitted when a learner is granted an active premium entitlement. */
 export interface EntitlementGrantedPayload {
@@ -10,35 +14,19 @@ export interface EntitlementGrantedPayload {
     readonly endsAt: string | null
 }
 
-const requireString = (record: Record<string, unknown>, key: string): string => {
-    const value = record[key]
-    if (typeof value !== "string" || value.trim().length === 0) {
-        throw new TypeError(`Invalid ${key}: expected non-empty string`)
-    }
-    return value
-}
-
-const nullableString = (record: Record<string, unknown>, key: string): string | null => {
-    const value = record[key]
-    if (value === null || value === undefined) return null
-    if (typeof value !== "string" || value.trim().length === 0) {
-        throw new TypeError(`Invalid ${key}: expected string or null`)
-    }
-    return value
-}
-
 /** Domain event published by commerce when a learner entitlement is granted. */
-export const EntitlementGrantedEvent = defineEvent<EntitlementGrantedPayload>({
-    topic: "commerce.entitlement-granted",
-    version: 1,
-    parse: (raw: unknown): EntitlementGrantedPayload => {
-        if (!isRecord(raw)) throw new TypeError("EntitlementGrantedPayload must be an object")
-        return {
-            learnerId: requireString(raw, "learnerId"),
-            entitlementId: requireString(raw, "entitlementId"),
-            term: requireString(raw, "term"),
-            startsAt: requireString(raw, "startsAt"),
-            endsAt: nullableString(raw, "endsAt"),
-        }
-    },
-})
+export const EntitlementGrantedEvent: EventDefinition<EntitlementGrantedPayload> =
+    defineEvent<EntitlementGrantedPayload>({
+        topic: "commerce.entitlement-granted",
+        version: 1,
+        parse: (raw: unknown): EntitlementGrantedPayload => {
+            const record = requirePayloadRecord(raw, "EntitlementGrantedPayload")
+            return {
+                learnerId: requirePayloadString(record, "learnerId"),
+                entitlementId: requirePayloadString(record, "entitlementId"),
+                term: requirePayloadString(record, "term"),
+                startsAt: requirePayloadString(record, "startsAt"),
+                endsAt: optionalPayloadString(record, "endsAt"),
+            }
+        },
+    })

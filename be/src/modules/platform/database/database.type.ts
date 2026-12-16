@@ -10,17 +10,20 @@ export const CORE_CONNECTION = "core"
 /** The database opened by the career/project/relay service (`schema: career`). */
 export const CAREER_CONNECTION = "career"
 
+/** The database names declared in hfs.json. */
+export type DatabaseName = "identity" | "commerce" | "core" | "career"
+
 /** All isolated database connection names declared in hfs.json. */
-export const DATABASE_NAMES = [
+export const DATABASE_NAMES: ReadonlyArray<DatabaseName> = [
     IDENTITY_CONNECTION,
     COMMERCE_CONNECTION,
     CORE_CONNECTION,
     CAREER_CONNECTION,
-] as const
-
-/** The database names declared in hfs.json. */
-export type DatabaseName = "identity" | "commerce" | "core" | "career"
+]
 
 /** Narrowing guard for a declared database connection name. */
 export const isDatabaseName = (value: string): value is DatabaseName =>
-    (DATABASE_NAMES as ReadonlyArray<string>).includes(value)
+    value === IDENTITY_CONNECTION ||
+    value === COMMERCE_CONNECTION ||
+    value === CORE_CONNECTION ||
+    value === CAREER_CONNECTION

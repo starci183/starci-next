@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
+import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { LearnerEntitlementsProjectionEntity } from "./learner-entitlements.projection-entity"
 
@@ -22,7 +23,10 @@ export interface RecomputeEntitlementRevokeParams {
 @Injectable()
 /** Local read model for learner entitlements in `core`: the sole writer of `public.learner_entitlement_projections`. */
 export class LearnerEntitlementsProjection {
-    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
+    constructor(
+        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectClock() private readonly clock: Clock,
+    ) {}
 
     /** Upserts a learner's entitlement expiration timestamp from a granted event. */
     async recomputeGrant(params: RecomputeEntitlementGrantParams): Promise<void> {
@@ -33,7 +37,7 @@ export class LearnerEntitlementsProjection {
                 learnerId: params.learnerId,
                 premiumUntil,
                 sourceEventId: params.sourceEventId ?? null,
-                updatedAt: new Date(),
+                updatedAt: this.clock.now(),
             },
             ["learnerId"],
         )
@@ -47,18 +51,19 @@ export class LearnerEntitlementsProjection {
                 learnerId: params.learnerId,
                 premiumUntil: new Date(params.revokedAt),
                 sourceEventId: params.sourceEventId ?? null,
-                updatedAt: new Date(),
+                updatedAt: this.clock.now(),
             },
             ["learnerId"],
         )
     }
 
     /** Returns true when the learner has an active premium entitlement at `at` (defaults to now). */
-    async getHasActiveEntitlement(learnerId: string, at: Date = new Date()): Promise<boolean> {
+    async getHasActiveEntitlement(learnerId: string, at?: Date): Promise<boolean> {
+        const instant = at ?? this.clock.now()
         const row = await this.entityManager.findOne(LearnerEntitlementsProjectionEntity, {
             where: { learnerId },
         })
         if (row === null) return false
-        return row.premiumUntil.getTime() > at.getTime()
+        return row.premiumUntil.getTime() > instant.getTime()
     }
 }
