@@ -45,6 +45,7 @@
     "@socket.io/postgres-adapter": "0.5.0",
     "@starci/ai-router": "0.10.2",
     "@starci/auth": "0.9.0",
+    "@starci/bus": "0.1.0",
     "@starci/common": "1.0.2",
     "@starci/mail": "0.3.1",
     "@starci/nest-kit": "0.2.4",
