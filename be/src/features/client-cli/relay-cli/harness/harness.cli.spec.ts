@@ -17,7 +17,7 @@ describe("harness commands", () => {
         const relay = mock<RelayClientPort>()
         const command = await commandOf(HarnessPullCli, relay)
 
-        await command.run(["agent-cli"])
+        await expect(command.run(["agent-cli"])).resolves.toBeUndefined()
 
         expect(relay.harnessPull).toHaveBeenCalledWith("agent-cli")
     })

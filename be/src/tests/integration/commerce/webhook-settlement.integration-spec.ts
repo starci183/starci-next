@@ -7,7 +7,7 @@ import {
     sepayIpnOf,
     type SepayIpnFacts,
 } from "../../fixtures/builders/webhook.builder"
-import { commerceLedgerOf } from "../../fixtures/builders/commerce-ledger.builder"
+import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
 import { premiumWorldModule } from "../../world/premium-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 

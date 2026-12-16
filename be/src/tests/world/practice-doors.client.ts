@@ -1,10 +1,10 @@
 import type { EntityManager } from "typeorm"
 import { sql } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
-import { persistPremium } from "../fixtures/builders/lesson.builder"
 import { persistPracticeProblems, type StoredProblem } from "../fixtures/builders/practice.builder"
 import type { Learner } from "../fixtures/builders/learner.builder"
 import { identityDoors, subjectOfBearer, type DoorsWorld, type IdentityDoors } from "./identity-doors.client"
+import { persistPremium } from "./persistence.sql"
 import { ALLOWED_ORIGIN } from "./test-apps.options"
 
 /** The stable code and platform kind of an error. */
@@ -25,12 +25,19 @@ export interface PracticeGraphqlBody<T> {
     readonly errors?: ReadonlyArray<PracticeErrorBody>
 }
 
+/** One test example of a judged submission. */
+export interface PracticeTestExampleBody {
+    readonly input: string
+    readonly expected: string
+    readonly actual: string
+}
+
 /** One test of a judged submission as the door answers it. */
 export interface PracticeTestBody {
     readonly index: number
     readonly passed: boolean
     readonly status: string
-    readonly example: { readonly input: string; readonly expected: string; readonly actual: string } | null
+    readonly example: PracticeTestExampleBody | null
 }
 
 /** A submission as the door answers it. */
@@ -68,13 +75,25 @@ export interface PracticeHintBody {
     readonly markdown: string
 }
 
+/** One starter code entry of a problem. */
+export interface PracticeStarterCodeBody {
+    readonly language: string
+    readonly content: string
+}
+
+/** One example entry of a problem. */
+export interface PracticeExampleBody {
+    readonly input: string
+    readonly output: string
+}
+
 /** The problem as the door answers it. */
 export interface PracticeProblemBody {
     readonly slug: string
     readonly hintsTotal: number
     readonly hintsRevealed: ReadonlyArray<PracticeHintBody>
-    readonly starterCodes: ReadonlyArray<{ readonly language: string; readonly content: string }>
-    readonly examples: ReadonlyArray<{ readonly input: string; readonly output: string }>
+    readonly starterCodes: ReadonlyArray<PracticeStarterCodeBody>
+    readonly examples: ReadonlyArray<PracticeExampleBody>
 }
 
 const SUBMISSION_FIELDS = `id kind verdict compileOutput failureCode passedCount totalCount
@@ -159,10 +178,20 @@ export interface PracticeDoors {
     db(): EntityManager | undefined
 }
 
+/** The Judge0 fake handle needed to reset scripted verdicts. */
+export interface PracticeJudgeFake {
+    reset(): Promise<void>
+}
+
+/** The fake handles of the practice doors world. */
+export interface PracticeWorldFakes {
+    readonly judge0?: PracticeJudgeFake | undefined
+}
+
 /** The part of a booted world the practice doors need beyond the identity doors: the judge fake to forget its script. */
 export interface PracticeDoorsWorld extends DoorsWorld {
     /** The fakes of the world. */
-    readonly fake: { readonly judge0?: { reset(): Promise<void> } | undefined }
+    readonly fake: PracticeWorldFakes
 }
 
 /** Drives the practice doors of a booted learning-api app (with sign-in through identity-api). */

@@ -14,8 +14,8 @@ import {
 } from "@modules/domain/attempt"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
-import { persistDemoLesson, persistPremium } from "../fixtures/builders/lesson.builder"
-import { STORED_ATTEMPTS } from "../fixtures/persistence/attempt.sql"
+import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
+import { STORED_ATTEMPTS, persistPremium } from "./persistence.sql"
 
 /** How the scripted coach answers one request. */
 type CoachScript = (request: CoachGradeRequest) => Promise<CoachGrade>

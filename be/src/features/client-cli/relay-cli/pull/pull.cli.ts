@@ -5,7 +5,7 @@ import { InjectRelayClient, type RelayClientPort } from "@modules/integrations/r
 export interface PullLessonOptions {
     /** The language asked, or undefined. */
     readonly lang?: string | undefined
-    /** True to pull the Tìm sạn bug pack instead of the source. */
+    /** True to pull the bug-hunt pack instead of the source. */
     readonly bugs?: boolean | undefined
 }
 
@@ -26,8 +26,8 @@ export class PullCli extends CommandRunner {
         return value
     }
 
-    /** `--bugs`: the Tìm sạn bug pack (the buggy copy of the source) into `./<lesson>-bugs`. */
-    @Option({ flags: "--bugs", description: "Pull the Tìm sạn bug pack into ./<lesson>-bugs", defaultValue: false })
+    /** `--bugs`: the bug-hunt pack (the buggy copy of the source) into `./<lesson>-bugs`. */
+    @Option({ flags: "--bugs", description: "Pull the bug-hunt pack into ./<lesson>-bugs", defaultValue: false })
     parseBugs(): boolean {
         return true
     }

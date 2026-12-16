@@ -1,4 +1,4 @@
-import { Global, Module, type DynamicModule } from "@nestjs/common"
+import { Module, type DynamicModule } from "@nestjs/common"
 import type { ModuleFactory } from "@starci/test-world"
 import { IDENTITY_MESSAGES, IdentityModule } from "@modules/domain/identity"
 import {
@@ -13,17 +13,21 @@ import { I18nModule } from "@modules/platform/i18n"
 import { mailModules } from "./mail-world.options"
 import { passportOptionsOf } from "./test-apps.options"
 
-@Global()
 @Module({})
 /** The passport ports the app composition binds once (its options and the verifier of its own access tokens), global like the app's. */
 class PassportPortsModule {
     /** Registers the ports over the options of the run. */
     static register(options: PassportOptions): DynamicModule {
         const providers = [
-            { provide: PASSPORT_OPTIONS, useValue: options },
-            { provide: OWN_TOKEN_VERIFIER, useValue: passportKit(options).verify },
+            { provide: PASSPORT_OPTIONS, useFactory: () => options },
+            { provide: OWN_TOKEN_VERIFIER, useFactory: () => passportKit(options).verify },
         ]
-        return { module: PassportPortsModule, providers, exports: providers.map((provider) => provider.provide) }
+        return {
+            module: PassportPortsModule,
+            global: true,
+            providers,
+            exports: providers.map((provider) => provider.provide),
+        }
     }
 }
 

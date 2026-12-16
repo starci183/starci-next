@@ -7,7 +7,6 @@ import { defineTestWorld, type TestWorldApi } from "@starci/test-world"
 import { judge0Fake } from "./fakes/judge0/judge0.client"
 import { openrouterFake } from "./fakes/openrouter/openrouter.client"
 import { payosFake } from "./fakes/payos/payos.client"
-import { qdrantFake } from "./fakes/qdrant/qdrant.client"
 import { AppModule as CareerApiApp } from "../../../apps/career-api/src/app.module"
 import { AppModule as CommerceApiApp } from "../../../apps/commerce-api/src/app.module"
 import { AppModule as IdentityApiApp } from "../../../apps/identity-api/src/app.module"
@@ -20,7 +19,7 @@ import {
     learningApiOptionsOf,
     platformBase,
 } from "./test-apps.options"
-import { bootstrap } from "./migrate"
+import { bootstrap } from "./migrate.client"
 
 const world: TestWorldApi = defineTestWorld({
     stack: ".starcistacks/dev/app",
@@ -28,12 +27,12 @@ const world: TestWorldApi = defineTestWorld({
         postgresql: { connections: [{ name: "primary" }] },
         mail: {},
         minio: { buckets: [WORLD_BUCKET] },
+        qdrant: {},
     },
     fakes: {
         payos: payosFake(),
         openrouter: openrouterFake(),
         judge0: judge0Fake(),
-        qdrant: qdrantFake(),
     },
     apps: {
         "identity-api": { module: IdentityApiApp, options: identityApiOptionsOf },

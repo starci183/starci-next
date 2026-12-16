@@ -14,8 +14,6 @@ export class PredictCourseCaseResolver {
     /** Stores the option chosen (or the skip) for an open case that has not run; the first answer stays. */
     @Mutation(() => CoursePredictedType, {
         name: "predictCourseCase",
-        description:
-            "Stores the learner's prediction of an open case before its first run (optionId left out skips the question); idempotent, the first answer stays. COURSE_CASE_LOCKED, COURSE_CASE_NOT_FOUND, COURSE_PREDICT_NOT_FOUND, COURSE_PREDICT_CLOSED, COURSE_PREMIUM_REQUIRED.",
     })
     async predictCourseCase(
         @CurrentPrincipal() identity: IdentityPrincipal,

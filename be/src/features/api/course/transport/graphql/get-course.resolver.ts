@@ -14,8 +14,6 @@ export class GetCourseResolver {
     /** Reads one course with its lessons and the system map of its intro. */
     @Query(() => CourseCatalogDetailType, {
         name: "course",
-        description:
-            "One course of the catalog: the fields of `courses` plus system {nodes[{id, service, label, role}], edges[{from, to}]} for the intro map; free for every signed-in learner. COURSE_NOT_FOUND.",
     })
     async course(
         @CurrentPrincipal() identity: IdentityPrincipal,

@@ -1,4 +1,4 @@
-import { Command, CommandRunner, Option } from "nest-commander"
+import { CommandRunner, Option, SubCommand } from "nest-commander"
 import { InjectRelayClient, type RelayClientPort } from "@modules/integrations/relay-client"
 
 /** The options of `starci-relay harness trial`, as the flags give them. */
@@ -19,7 +19,7 @@ export interface TrialCliOptions {
     readonly keep: boolean
 }
 
-@Command({
+@SubCommand({
     name: "trial",
     arguments: "<trap>",
     description: "Run your own agent (claude or codex, headless) on a trap repo with your config and print a verdict",

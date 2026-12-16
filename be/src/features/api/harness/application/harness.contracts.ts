@@ -30,9 +30,6 @@ export interface HarnessDocRequest extends HarnessLocaleRequest {
     readonly slug: string
 }
 
-/** What the doctor query is asked. */
-export type HarnessDoctorRequest = HarnessGuidesRequest
-
 /** What the trials query is asked. */
 export interface HarnessTrialsRequest extends HarnessLocaleRequest {
     /** One tool, or null for every trap. */

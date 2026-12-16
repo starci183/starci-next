@@ -1,7 +1,7 @@
 import { io, type Socket } from "socket.io-client"
 import { TestWorldError, TestWorldErrorCode, type TestApi } from "@starci/test-world"
 import { learnersOf } from "../fixtures/builders/learner.builder"
-import { RELAY_DEVICE_PRESENCE } from "../fixtures/persistence/relay.sql"
+import { RELAY_DEVICE_PRESENCE } from "./persistence.sql"
 import { identityDoors, type IdentityDoors } from "./identity-doors.client"
 import { ALLOWED_ORIGIN } from "./test-apps.options"
 import type { useTestWorld } from "./use-test-world"

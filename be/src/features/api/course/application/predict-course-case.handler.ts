@@ -15,7 +15,11 @@ export class PredictCourseCaseHandler extends ICQRSHandler<PredictCourseCaseComm
     }
 
     protected override process(command: PredictCourseCaseCommand): Promise<CoursePredicted> {
-        const { lessonId, caseId, optionId } = command.params.request
-        return this.cases.predict(command.params.principal.id, lessonId, caseId, optionId)
+        return this.cases.predict(
+            command.params.principal.id,
+            command.params.request.lessonId,
+            command.params.request.caseId,
+            command.params.request.optionId,
+        )
     }
 }

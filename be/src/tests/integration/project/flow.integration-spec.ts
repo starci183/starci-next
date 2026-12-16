@@ -1,8 +1,7 @@
 import { createHmac } from "node:crypto"
 import { fakeIds } from "@starci/jest-preset"
-import { persistPremium } from "../../fixtures/builders/lesson.builder"
-import { SERVER_NOW_MS } from "../../fixtures/persistence/project.sql"
 import { relayResultOf } from "../../fixtures/builders/project.builder"
+import { persistPremium, readServerNowMs } from "../../world/persistence.sql"
 import { projectModules, type ProjectWorld, useProjectWorld, worldOidcTokenOf } from "../../world/project-world.options"
 import { storedStreakActionsOf } from "../../world/streak-world.options"
 import { useTestWorld } from "../../world/use-test-world"
@@ -57,10 +56,7 @@ const RUN = {
 }
 
 /** The database clock as the signed timestamp, so a delivery is fresh whatever the host clock says. */
-const serverNowOf = async (w: ProjectWorld): Promise<string> => {
-    const rows = await w.db()?.query<Array<{ ms: string }>>(SERVER_NOW_MS)
-    return rows?.[0]?.ms ?? ""
-}
+const serverNowOf = async (w: ProjectWorld): Promise<string> => String(await readServerNowMs(w.db()))
 
 /**
  * The projects flow (integration): a learner creates a project, the machine reports practice over the relay, a GitHub-attested CI run and

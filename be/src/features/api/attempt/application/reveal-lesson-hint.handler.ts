@@ -9,7 +9,7 @@ import { RevealLessonHintCommand } from "./reveal-lesson-hint.command"
 @CommandHandler(RevealLessonHintCommand)
 /**
  * Gives the hint of one scenario to a learner who asks for it before a red run, and records that they used it (the lesson then reads
- * "có hỗ trợ"). Asking again returns the same hint and records nothing new. Kịch bản must be readable by the learner.
+ * "with assistance"). Asking again returns the same hint and records nothing new. Scenarios must be readable by the learner.
  */
 export class RevealLessonHintHandler extends ICQRSHandler<RevealLessonHintCommand, LessonHintRevealed> {
     constructor(

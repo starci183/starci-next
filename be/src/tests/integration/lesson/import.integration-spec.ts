@@ -8,16 +8,9 @@ import {
     writeFolder,
 } from "../../fixtures/builders/lesson.builder"
 import { useConceptsDirectory } from "../../world/concepts-directory.client"
-import { LESSON_VERSIONS } from "../../fixtures/persistence/lesson.sql"
 import { contentPortOf, lessonModules } from "../../world/lesson-world.options"
+import { readLessonVersions, type LessonVersionRow } from "../../world/persistence.sql"
 import { useTestWorld } from "../../world/use-test-world"
-
-interface VersionRow {
-    version: string
-    status: string
-    content_hash: string
-    imported_at: Date
-}
 
 const CHANGED_SOURCE = [sourceFileOf("workspace/source.ts", "export const source = 2\n")]
 
@@ -30,8 +23,7 @@ describe("lesson import (integration)", () => {
     const concepts = useConceptsDirectory()
     const importer = (): LessonImportService => world.resolve(LessonImportService)
     const run = (ref: string, id: string) => ({ directory: concepts.path(), ref, only: id })
-    const versionsOf = async (id: string): Promise<Array<VersionRow>> =>
-        (await world.db.primary?.query<Array<VersionRow>>(LESSON_VERSIONS, [id])) ?? []
+    const versionsOf = (id: string): Promise<ReadonlyArray<LessonVersionRow>> => readLessonVersions(world.db.primary, id)
 
     it("stores a valid folder as the live version and reports its counts, version and hashes", async () => {
         await writeFolder(concepts.path(), "2-first", demoFilesOf())
@@ -77,8 +69,7 @@ describe("lesson versions (integration)", () => {
     const concepts = useConceptsDirectory()
     const importer = (): LessonImportService => world.resolve(LessonImportService)
     const run = (ref: string, id: string) => ({ directory: concepts.path(), ref, only: id })
-    const versionsOf = async (id: string): Promise<Array<VersionRow>> =>
-        (await world.db.primary?.query<Array<VersionRow>>(LESSON_VERSIONS, [id])) ?? []
+    const versionsOf = (id: string): Promise<ReadonlyArray<LessonVersionRow>> => readLessonVersions(world.db.primary, id)
 
     it("supersedes the live version when a new version is imported, leaving exactly one live", async () => {
         await writeFolder(concepts.path(), "2-moving", demoFilesOf())

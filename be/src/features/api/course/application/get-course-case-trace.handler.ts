@@ -5,7 +5,7 @@ import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { GetCourseCaseTraceQuery } from "./get-course-case-trace.query"
 
 @QueryHandler(GetCourseCaseTraceQuery)
-/** Answers the timeline of the newest red run of one case ("Chuyện vừa xảy ra"), or null when the machine uploaded none. Its own read, never part of the lesson door. */
+/** Answers the timeline of the newest red run of one case ("What just happened"), or null when the machine uploaded none. Its own read, never part of the lesson door. */
 export class GetCourseCaseTraceHandler extends ICQRSHandler<GetCourseCaseTraceQuery, CourseCaseTraceView | null> {
     constructor(
         @InjectLogger() logger: Logger,
@@ -15,7 +15,6 @@ export class GetCourseCaseTraceHandler extends ICQRSHandler<GetCourseCaseTraceQu
     }
 
     protected override process(query: GetCourseCaseTraceQuery): Promise<CourseCaseTraceView | null> {
-        const { principal, request } = query.params
-        return this.cases.caseTrace(principal.id, request.lessonId, request.caseId)
+        return this.cases.caseTrace(query.params.principal.id, query.params.request.lessonId, query.params.request.caseId)
     }
 }

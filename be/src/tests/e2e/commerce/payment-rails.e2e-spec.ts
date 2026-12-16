@@ -1,20 +1,13 @@
 import { createHmac } from "node:crypto"
 import { builder } from "@starci/jest-preset"
-import { sql } from "@modules/platform/database"
-import { persistPendingPurchase } from "../../fixtures/builders/commerce.builder"
+import { persistPendingPurchase } from "../../world/commerce-ledger.sql"
+import {
+    countEntitlements,
+    countPurchaseEvents,
+    readPurchaseByOrder,
+    type PurchaseDetailRow,
+} from "../../world/persistence.sql"
 import { useTestWorld } from "../../world/use-test-world"
-
-const PURCHASE_BY_ORDER = sql`SELECT rail, order_code, status, provider_ref, confirmed_at FROM purchases WHERE rail = $1 AND order_code = $2`
-const EVENT_COUNT = sql`SELECT count(*)::int AS total FROM purchase_events`
-const ENTITLEMENT_COUNT = sql`SELECT count(*)::int AS total FROM entitlements`
-
-interface PurchaseRow {
-    rail: string
-    order_code: string
-    status: string
-    provider_ref: string | null
-    confirmed_at: Date | null
-}
 
 const payosDataOf = builder<Record<string, unknown>>({
     amount: 229_000,
@@ -52,12 +45,8 @@ const sepayIpnOf = builder<Record<string, unknown>>({
 describe("payment rails webhook doors (e2e)", () => {
     const world = useTestWorld({ apps: ["core"] })
 
-    const purchaseOf = async (rail: string, orderCode: string): Promise<Array<PurchaseRow>> =>
-        (await world.db.primary?.query<Array<PurchaseRow>>(PURCHASE_BY_ORDER, [rail, orderCode])) ?? []
-    const totalOf = async (statement: typeof EVENT_COUNT): Promise<number> => {
-        const rows = await world.db.primary?.query<Array<{ total: number }>>(statement)
-        return rows?.[0]?.total ?? -1
-    }
+    const purchaseOf = (rail: string, orderCode: string): Promise<ReadonlyArray<PurchaseDetailRow>> =>
+        readPurchaseByOrder(world.db.primary, rail, orderCode)
 
     it("refuses a SePay IPN that carries a wrong secret key and leaves the pending purchase untouched", async () => {
         await persistPendingPurchase(world.db.primary, { rail: "sepay", orderCode: "SEPAY-1001" })
@@ -72,8 +61,8 @@ describe("payment rails webhook doors (e2e)", () => {
         expect(rows).toEqual([
             { rail: "sepay", order_code: "SEPAY-1001", status: "pending", provider_ref: null, confirmed_at: null },
         ])
-        expect(await totalOf(EVENT_COUNT)).toBe(0)
-        expect(await totalOf(ENTITLEMENT_COUNT)).toBe(0)
+        expect(await countPurchaseEvents(world.db.primary)).toBe(0)
+        expect(await countEntitlements(world.db.primary)).toBe(0)
     })
 
     it("refuses a SePay IPN that carries no secret key at all", async () => {
@@ -87,7 +76,7 @@ describe("payment rails webhook doors (e2e)", () => {
         expect(rows).toEqual([
             { rail: "sepay", order_code: "SEPAY-1002", status: "pending", provider_ref: null, confirmed_at: null },
         ])
-        expect(await totalOf(EVENT_COUNT)).toBe(0)
+        expect(await countPurchaseEvents(world.db.primary)).toBe(0)
     })
 
     it("refuses a payOS webhook signed under a key the deployment never held and leaves the purchase pending", async () => {
@@ -101,8 +90,8 @@ describe("payment rails webhook doors (e2e)", () => {
         expect(rows).toEqual([
             { rail: "payos", order_code: "1001", status: "pending", provider_ref: null, confirmed_at: null },
         ])
-        expect(await totalOf(EVENT_COUNT)).toBe(0)
-        expect(await totalOf(ENTITLEMENT_COUNT)).toBe(0)
+        expect(await countPurchaseEvents(world.db.primary)).toBe(0)
+        expect(await countEntitlements(world.db.primary)).toBe(0)
     })
 
     it("refuses a payOS delivery that is not a webhook envelope", async () => {
@@ -110,6 +99,6 @@ describe("payment rails webhook doors (e2e)", () => {
 
         expect(response?.status).toBeGreaterThanOrEqual(400)
         expect(response?.status).toBeLessThan(500)
-        expect(await totalOf(EVENT_COUNT)).toBe(0)
+        expect(await countPurchaseEvents(world.db.primary)).toBe(0)
     })
 })

@@ -6,7 +6,7 @@ import { MarkLessonSectionReadCommand } from "../../application/mark-lesson-sect
 import { MarkLessonSectionReadInput } from "./dto/mark-lesson-section-read.input"
 
 @Resolver()
-/** GraphQL door that marks an article section as read, which clears its "nên đọc kỹ" mark; it needs a session. */
+/** GraphQL door that marks an article section as read, which clears its "read carefully" mark; it needs a session. */
 export class MarkLessonSectionReadResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 

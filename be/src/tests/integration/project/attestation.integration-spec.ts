@@ -1,7 +1,6 @@
 import { createHmac } from "node:crypto"
 import { fakeIds } from "@starci/jest-preset"
-import { persistPremium } from "../../fixtures/builders/lesson.builder"
-import { CI_RUN_ATTESTATIONS, SERVER_NOW_MS } from "../../fixtures/persistence/project.sql"
+import { persistPremium, readCiRunAttestations, readServerNowMs } from "../../world/persistence.sql"
 import { projectModules, useProjectWorld, worldOidcTokenOf } from "../../world/project-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
@@ -35,16 +34,14 @@ describe("project CI attestation (integration)", () => {
     const ids = fakeIds()
 
     const deliver = async (secret: string, projectId: string, runId: string, oidcToken: string | undefined) => {
-        const rows = await w.db()?.query<Array<{ ms: string }>>(SERVER_NOW_MS)
-        const timestamp = rows?.[0]?.ms ?? ""
+        const timestamp = String(await readServerNowMs(w.db()))
         const rawBody = Buffer.from(JSON.stringify(runOf(runId)))
         const signature = `sha256=${createHmac("sha256", secret).update(timestamp).update(".").update(rawBody).digest("hex")}`
         await w.proof().prove({ project: projectId, timestamp, signature, body: rawBody })
         return w.ci().recordRun({ rawBody, project: projectId, timestamp, signature, oidcToken })
     }
 
-    const attestationsOf = (projectId: string) =>
-        w.db()?.query<Array<{ run_id: string; attestation: string; source: string }>>(CI_RUN_ATTESTATIONS, [projectId])
+    const attestationsOf = (projectId: string) => readCiRunAttestations(w.db(), projectId)
 
     it("attests only a run whose token names the bound repository, its commit and its run, and keeps the rest practice", async () => {
         const learnerId = ids.next()

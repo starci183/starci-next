@@ -6,14 +6,13 @@ import {
     REVOKE,
     STARTED,
     relayContext,
-    type CountRow,
     type DevicesBody,
     type ManifestData,
     type RelayContext,
 } from "../../world/relay-device-stream.client"
 import { identityModules } from "../../world/identity-world.options"
+import { countRelayEvents } from "../../world/persistence.sql"
 import { useTestWorld } from "../../world/use-test-world"
-import { COUNT_RELAY_EVENTS } from "../../fixtures/persistence/relay.sql"
 
 const REVOKED = { params: { detail: "RELAY_DEVICE_REVOKED" } }
 
@@ -40,13 +39,13 @@ const runTask = async ({ world, doors, relay, primary, paired, presenceOf, strea
     const first = await relay().bearing(device.deviceToken).graphql(STARTED, upload)
     const again = await relay().bearing(device.deviceToken).graphql(STARTED, upload)
     await stream.frame((frame) => frame.type === "ack" && frame.eventId === EVENT_ID)
-    const stored = await primary().query<Array<CountRow>>(COUNT_RELAY_EVENTS, [device.deviceId])
+    const storedCount = await countRelayEvents(primary(), device.deviceId)
 
     expect(manifest.errorCode).toBeNull()
     expect(pushed.type).toBe("manifest")
     expect(first.data).toEqual({ relayCheckStarted: { eventId: EVENT_ID, accepted: true } })
     expect(again.data).toEqual(first.data)
-    expect(stored[0]?.n).toBe(1)
+    expect(storedCount).toBe(1)
 
     stream.socket.disconnect()
     await world.waitUntil(

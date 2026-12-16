@@ -1,25 +1,105 @@
 import { createHash } from "node:crypto"
 
+/** One test result entry of the grade fixture. */
+export interface GradeFixtureTest {
+    readonly id: string
+    readonly passed: boolean
+    readonly durationMs: number
+    readonly message: string
+}
+
+/** The canonical grading result fixture shared by the relay and learner CLI specs. */
+export interface GradeFixture {
+    readonly submissionId: string
+    readonly nonce: string
+    readonly commit: string
+    readonly tests: readonly [GradeFixtureTest, GradeFixtureTest]
+}
+
+/** One archive source reference inside a lab manifest fixture. */
+export interface LabManifestArchiveFixture {
+    readonly url: string
+    readonly sha256: string
+    readonly commit: string
+}
+
+/** The test runner block of a lab manifest fixture. */
+export interface LabManifestTestFixture {
+    readonly command: string
+    readonly scenario: string
+    readonly report: string
+    readonly timeoutMs: number
+    readonly install: string
+}
+
+/** One chaos switch entry of a lab manifest fixture. */
+export interface LabManifestChaosFixture {
+    readonly id: string
+    readonly on: string
+    readonly off: string
+}
+
+/** One hidden grader file entry of a lab manifest fixture. */
+export interface LabManifestHiddenFileFixture {
+    readonly path: string
+    readonly sha256: string
+    readonly content: string
+}
+
+/** The grading section of a lab manifest fixture. */
+export interface LabManifestGradeFixture {
+    readonly submissionId: string
+    readonly nonce: string
+    readonly command: string
+    readonly seedOrder: ReadonlyArray<string>
+    readonly commit: string
+    readonly report: string
+    readonly files: ReadonlyArray<LabManifestHiddenFileFixture>
+}
+
+/** The `lab` section of a grade manifest fixture. */
+export interface LabManifestFixture {
+    readonly courseId: string
+    readonly lessonId: string
+    readonly source: LabManifestArchiveFixture
+    readonly solution: LabManifestArchiveFixture
+    readonly dir: string
+    readonly compose: string
+    readonly project: string
+    readonly services: ReadonlyArray<string>
+    readonly test: LabManifestTestFixture
+    readonly files: ReadonlyArray<string>
+    readonly chaos: ReadonlyArray<LabManifestChaosFixture>
+    readonly chaosOn: ReadonlyArray<string>
+    readonly action: "grade"
+    readonly grade: LabManifestGradeFixture
+}
+
 /**
  * The one grading result both halves of the lab relay are proved against: the learner CLI signs `GRADE_FIXTURE_CANONICAL` and the relay
  * verifies the canonical JSON it builds from the same facts. Written out by hand, not built by either implementation, so a change to
  * one side's key order, spacing or fields breaks its spec instead of passing silently.
  */
-export const GRADE_FIXTURE = {
+export const GRADE_FIXTURE: GradeFixture = {
     submissionId: "7a1b2c3d-1111-4222-8333-444455556666",
     nonce: "a".repeat(64),
     commit: "b".repeat(40),
     tests: [
         { id: "h-order-total", passed: true, durationMs: 12, message: "" },
-        { id: "h-stock-never-negative", passed: false, durationMs: 40, message: 'expected "0", got -1: tồn kho âm' },
+        {
+            id: "h-stock-never-negative",
+            passed: false,
+            durationMs: 40,
+            message: 'expected "0", got -1: negative stock',
+        },
     ],
-} as const
+}
 
 /** The key-sorted canonical JSON of `{submissionId, nonce, commit, tests: [{id, passed, durationMs, message}]}` for the fixture. */
 export const GRADE_FIXTURE_CANONICAL: string =
     `{"commit":"${"b".repeat(40)}","nonce":"${"a".repeat(64)}","submissionId":"7a1b2c3d-1111-4222-8333-444455556666",` +
     '"tests":[{"durationMs":12,"id":"h-order-total","message":"","passed":true},' +
-    '{"durationMs":40,"id":"h-stock-never-negative","message":"expected \\"0\\", got -1: tồn kho âm","passed":false}]}'
+    String.raw`{"durationMs":40,"id":"h-stock-never-negative","message":"expected \"0\", got -1: negative stock","passed":false}]}`
 
 /** The text of the one hidden file of the manifest fixture. */
 export const LAB_HIDDEN_TEXT = "test('[scenario:h-b] hidden', () => {})"
@@ -28,7 +108,7 @@ export const LAB_HIDDEN_TEXT = "test('[scenario:h-b] hidden', () => {})"
  * The `lab` section of a grade manifest as it travels, written out by hand: the relay's signed payload must equal it and the learner CLI
  * must read it whole, so a name one side changes (a key, a nesting, a route) breaks that side's spec instead of the lab at run time.
  */
-export const LAB_MANIFEST_FIXTURE = {
+export const LAB_MANIFEST_FIXTURE: LabManifestFixture = {
     courseId: "shop",
     lessonId: "oversell",
     source: { url: "/api/relay/courses/shop/oversell/bugs.tgz", sha256: "c".repeat(64), commit: "d".repeat(40) },

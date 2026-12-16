@@ -14,7 +14,7 @@ import {
     toListMcpTokensParams,
     toMcpConnectInfoType,
     toMcpTokenIssuedType,
-    toMcpTokenType,
+    toMcpTokenTypes,
     toRevokeMcpTokenParams,
 } from "./mcp-token.mapper"
 
@@ -37,8 +37,7 @@ export class McpTokenResolver {
     /** The working access tokens of the caller, newest first; never a secret. */
     @Query(() => [McpTokenType], { name: "mcpTokens" })
     async mcpTokens(@CurrentPrincipal() identity: IdentityPrincipal): Promise<Array<McpTokenType>> {
-        const tokens = await this.queryBus.execute(new ListMcpTokensQuery(toListMcpTokensParams(identity)))
-        return tokens.map((token) => toMcpTokenType(token))
+        return toMcpTokenTypes(await this.queryBus.execute(new ListMcpTokensQuery(toListMcpTokensParams(identity))))
     }
 
     /** Creates a token for the caller; the secret comes back in this answer only. */

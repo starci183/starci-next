@@ -22,6 +22,44 @@ import {
 } from "../../world/practice-doors.client"
 import { useTestWorld } from "../../world/use-test-world"
 
+interface PatternsData {
+    readonly practicePatterns: ReadonlyArray<PracticePatternBody>
+}
+
+interface ProblemsData {
+    readonly practiceProblems: ReadonlyArray<PracticeProblemRowBody>
+}
+
+interface ProblemData {
+    readonly practiceProblem: PracticeProblemBody
+}
+
+interface RunData {
+    readonly runPractice: PracticeSubmissionBody
+}
+
+interface SubmitData {
+    readonly submitPractice: PracticeSubmissionBody
+}
+
+interface SubmissionData {
+    readonly practiceSubmission: PracticeSubmissionBody
+}
+
+interface HintData {
+    readonly revealPracticeHint: PracticeHintBody
+}
+
+interface ReadinessRow {
+    readonly patternId: string
+    readonly problemCount: number
+    readonly acceptedCount: number
+}
+
+interface ReadinessData {
+    readonly practiceReadiness: ReadonlyArray<ReadinessRow>
+}
+
 const PROBLEMS_STORED: ReadonlyArray<StoredProblem> = [
     { slug: "sum-one", pattern: "arrays", order: 0 },
     { slug: "sum-two", pattern: "arrays", order: 1 },
@@ -55,7 +93,7 @@ describe("practice doors, access and reads (integration)", () => {
     const { doors, nextLearner } = setup()
 
     it("answers the pattern list to a caller with no session as a guest", async () => {
-        const answer = await doors.ask<{ practicePatterns: ReadonlyArray<PracticePatternBody> }>(PATTERNS, input)
+        const answer = await doors.ask<PatternsData>(PATTERNS, input)
 
         expect(answer.errors).toBeUndefined()
         expect(answer.data?.practicePatterns.length ?? 0).toBeGreaterThan(0)
@@ -64,12 +102,12 @@ describe("practice doors, access and reads (integration)", () => {
     it("lists the patterns and problems, every one open, for a learner without Premium", async () => {
         const { bearer } = await doors.signIn(nextLearner(), false)
 
-        const patterns = await doors.ask<{ practicePatterns: ReadonlyArray<PracticePatternBody> }>(
+        const patterns = await doors.ask<PatternsData>(
             PATTERNS,
             input,
             bearer,
         )
-        const problems = await doors.ask<{ practiceProblems: ReadonlyArray<PracticeProblemRowBody> }>(
+        const problems = await doors.ask<ProblemsData>(
             PROBLEMS,
             { input: { locale: "en", patternId: "arrays" } },
             bearer,
@@ -103,7 +141,7 @@ describe("practice doors, problem reads and locks (integration)", () => {
     it("shows a problem with five starter codes and its example and never a hidden test or a solution", async () => {
         const { bearer } = await doors.signIn(nextLearner(), false)
 
-        const answer = await doors.ask<{ practiceProblem: PracticeProblemBody }>(
+        const answer = await doors.ask<ProblemData>(
             PROBLEM,
             { input: { locale: "en", slug: "sum-one" } },
             bearer,
@@ -129,7 +167,7 @@ describe("practice doors, problem reads and locks (integration)", () => {
     it("runs and opens a hint on a problem beyond the first of its pattern for a learner without Premium", async () => {
         const free = await doors.signIn(nextLearner(), false)
 
-        const run = await doors.ask<{ runPractice: PracticeSubmissionBody }>(
+        const run = await doors.ask<RunData>(
             RUN,
             solveInput("sum-two", PLAIN),
             free.bearer,
@@ -147,7 +185,7 @@ describe("practice doors, runs and verdicts (integration)", () => {
     it("runs the public example only, shows what the program printed and counts for nothing", async () => {
         const { bearer, subject } = await doors.signIn(nextLearner(), false)
 
-        const answer = await doors.ask<{ runPractice: PracticeSubmissionBody }>(
+        const answer = await doors.ask<RunData>(
             RUN,
             solveInput("sum-one", PLAIN),
             bearer,
@@ -169,13 +207,13 @@ describe("practice doors, runs and verdicts (integration)", () => {
     it("accepts a submit, summarises every test without revealing the hidden ones, and announces the streak once", async () => {
         const { bearer, subject } = await doors.signIn(nextLearner(), false)
 
-        const submitted = await doors.ask<{ submitPractice: PracticeSubmissionBody }>(
+        const submitted = await doors.ask<SubmitData>(
             SUBMIT,
             solveInput("sum-one", PLAIN),
             bearer,
         )
         const submission = submitted.data?.submitPractice
-        const read = await doors.ask<{ practiceSubmission: PracticeSubmissionBody }>(
+        const read = await doors.ask<SubmissionData>(
             SUBMISSION,
             { input: { submissionId: submission?.id } },
             bearer,
@@ -197,7 +235,7 @@ describe("practice doors, runs and verdicts (integration)", () => {
     it("answers Wrong Answer with the failing hidden test marked, the others passed, and still counts it as graded", async () => {
         const { bearer, subject } = await doors.signIn(nextLearner(), false)
 
-        const answer = await doors.ask<{ submitPractice: PracticeSubmissionBody }>(
+        const answer = await doors.ask<SubmitData>(
             SUBMIT,
             solveInput("sum-one", `# ${JUDGE0_FAKE_MARKERS.wrongAnswer}\n${PLAIN}`),
             bearer,
@@ -220,12 +258,12 @@ describe("practice doors, failing judgements (integration)", () => {
     it("answers Time Limit Exceeded and Compilation Error with the compiler output", async () => {
         const { bearer } = await doors.signIn(nextLearner(), false)
 
-        const slow = await doors.ask<{ submitPractice: PracticeSubmissionBody }>(
+        const slow = await doors.ask<SubmitData>(
             SUBMIT,
             solveInput("sum-one", `# ${JUDGE0_FAKE_MARKERS.timeLimit}\n${PLAIN}`),
             bearer,
         )
-        const broken = await doors.ask<{ submitPractice: PracticeSubmissionBody }>(
+        const broken = await doors.ask<SubmitData>(
             SUBMIT,
             solveInput("sum-one", `# ${JUDGE0_FAKE_MARKERS.compileError}\n${PLAIN}`),
             bearer,
@@ -240,7 +278,7 @@ describe("practice doors, failing judgements (integration)", () => {
     it("waits for a judge that is still working and answers its verdict", async () => {
         const { bearer } = await doors.signIn(nextLearner(), false)
 
-        const answer = await doors.ask<{ submitPractice: PracticeSubmissionBody }>(
+        const answer = await doors.ask<SubmitData>(
             SUBMIT,
             solveInput("sum-one", `# ${JUDGE0_FAKE_MARKERS.slow}\n${PLAIN}`),
             bearer,
@@ -253,7 +291,7 @@ describe("practice doors, failing judgements (integration)", () => {
         const { bearer, subject } = await doors.signIn(nextLearner(), false)
         await world.fake.judge0?.failNext({ status: 503, times: 1 })
 
-        const answer = await doors.ask<{ submitPractice: PracticeSubmissionBody }>(
+        const answer = await doors.ask<SubmitData>(
             SUBMIT,
             solveInput("sum-one", PLAIN),
             bearer,
@@ -282,7 +320,7 @@ describe("practice doors, hints and the rate limit (integration)", () => {
         const { bearer } = await doors.signIn(nextLearner(), false)
         const other = await doors.signIn(nextLearner(), false)
         const ask = (step: number, session = bearer) =>
-            doors.ask<{ revealPracticeHint: PracticeHintBody }>(
+            doors.ask<HintData>(
                 HINT,
                 { input: { locale: "en", slug: "sum-one", step } },
                 session,
@@ -293,12 +331,12 @@ describe("practice doors, hints and the rate limit (integration)", () => {
         const second = await ask(2)
         const again = await ask(1)
         const third = await ask(3)
-        const problem = await doors.ask<{ practiceProblem: PracticeProblemBody }>(
+        const problem = await doors.ask<ProblemData>(
             PROBLEM,
             { input: { locale: "en", slug: "sum-one" } },
             bearer,
         )
-        const strangerProblem = await doors.ask<{ practiceProblem: PracticeProblemBody }>(
+        const strangerProblem = await doors.ask<ProblemData>(
             PROBLEM,
             { input: { locale: "en", slug: "sum-one" } },
             other.bearer,
@@ -316,7 +354,7 @@ describe("practice doors, hints and the rate limit (integration)", () => {
     it("limits one learner to the submissions per minute and answers the rate-limited kind", async () => {
         const { bearer } = await doors.signIn(nextLearner(), false)
         await eachInOrder([1, 2, 3, 4, 5], async () => {
-            const answer = await doors.ask<{ runPractice: PracticeSubmissionBody }>(
+            const answer = await doors.ask<RunData>(
                 RUN,
                 solveInput("sum-one", PLAIN),
                 bearer,
@@ -326,7 +364,7 @@ describe("practice doors, hints and the rate limit (integration)", () => {
 
         const limited = await doors.ask(RUN, solveInput("sum-one", PLAIN), bearer)
         const other = await doors.signIn(nextLearner(), false)
-        const unaffected = await doors.ask<{ runPractice: PracticeSubmissionBody }>(
+        const unaffected = await doors.ask<RunData>(
             RUN,
             solveInput("sum-one", PLAIN),
             other.bearer,
@@ -346,10 +384,8 @@ describe("practice doors, readiness and ownership (integration)", () => {
         await doors.ask(SUBMIT, solveInput("sum-one", PLAIN), bearer)
         await doors.ask(SUBMIT, solveInput("sum-two", `# ${JUDGE0_FAKE_MARKERS.wrongAnswer}\n${PLAIN}`), bearer)
 
-        const readiness = await doors.ask<{
-            practiceReadiness: ReadonlyArray<{ patternId: string; problemCount: number; acceptedCount: number }>
-        }>(READINESS, input, bearer)
-        const problems = await doors.ask<{ practiceProblems: ReadonlyArray<PracticeProblemRowBody> }>(
+        const readiness = await doors.ask<ReadinessData>(READINESS, input, bearer)
+        const problems = await doors.ask<ProblemsData>(
             PROBLEMS,
             { input: { locale: "en", patternId: "arrays" } },
             bearer,
@@ -369,7 +405,7 @@ describe("practice doors, readiness and ownership (integration)", () => {
     it("does not show the submission of one learner to another", async () => {
         const owner = await doors.signIn(nextLearner(), false)
         const stranger = await doors.signIn(nextLearner(), false)
-        const submitted = await doors.ask<{ runPractice: PracticeSubmissionBody }>(
+        const submitted = await doors.ask<RunData>(
             RUN,
             solveInput("sum-one", PLAIN),
             owner.bearer,

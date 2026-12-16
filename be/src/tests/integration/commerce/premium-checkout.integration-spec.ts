@@ -1,12 +1,10 @@
 import { PremiumReadService, PurchaseService } from "@modules/domain/purchase"
-import { sql } from "@modules/platform/database"
 import { MONTHLY, sepayBody } from "../../fixtures/builders/premium.builder"
+import { readPurchasesByLearner, type LearnerPurchaseRow } from "../../world/persistence.sql"
 import { RETURN_BASE, SEPAY_SECRET, premiumWorldModule } from "../../world/premium-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 const LEARNER = "30000000-0000-4000-8000-00000000000c"
-
-const PURCHASE_ROWS = sql`SELECT plan, amount_vnd, status FROM purchases WHERE learner_id = $1::uuid`
 
 /**
  * The Premium checkout start over the real local stack: the price is the server offer however the caller names the
@@ -15,8 +13,7 @@ const PURCHASE_ROWS = sql`SELECT plan, amount_vnd, status FROM purchases WHERE l
 describe("premium checkout (integration)", () => {
     const world = useTestWorld({ modules: [premiumWorldModule] })
     const purchases = (): PurchaseService => world.resolve(PurchaseService)
-    const rowsOf = async (): Promise<Array<{ plan: string; amount_vnd: number; status: string }>> =>
-        (await world.db.primary?.query(PURCHASE_ROWS, [LEARNER])) ?? []
+    const rowsOf = (): Promise<ReadonlyArray<LearnerPurchaseRow>> => readPurchasesByLearner(world.db.primary, LEARNER)
 
     it("commerce/amount-from-server: the order carries the server price and an underpaid delivery settles nothing", async () => {
         const monthly = await purchases().createCheckout({ learnerId: LEARNER, plan: "monthly", rail: "sepay" })

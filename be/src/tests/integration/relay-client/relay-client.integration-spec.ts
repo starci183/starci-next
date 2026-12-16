@@ -15,6 +15,14 @@ interface TokenBody {
     readonly deviceToken?: string
 }
 
+interface GraphqlErrorsBody {
+    readonly errors?: ReadonlyArray<unknown>
+}
+
+interface DeviceStartBody {
+    readonly deviceCode: string
+}
+
 /**
  * relay-client (integration): the learner CLI's client against the real core app of the world (the relay doors of
  * contract.relay.channel). It proves the login prints the pairing code, waits while the door answers RELAY_PENDING, stores the
@@ -57,7 +65,7 @@ describe("relay-client (integration)", () => {
         )
         const userCode = line?.[1] ?? ""
         const bearer = await doors().signIn(nextLearner())
-        const confirmed = await doors().post<{ readonly errors?: ReadonlyArray<unknown> }>(
+        const confirmed = await doors().post<GraphqlErrorsBody>(
             "/graphql",
             { query: CONFIRM, variables: { input: { userCode } } },
             { authorization: bearer },
@@ -70,7 +78,7 @@ describe("relay-client (integration)", () => {
     })
 
     it("relay-client/pending: the token door answers the code the client waits on until the learner confirms", async () => {
-        const started = await doors().post<{ readonly deviceCode: string }>("/api/relay/devices/start", {
+        const started = await doors().post<DeviceStartBody>("/api/relay/devices/start", {
             deviceName: "Laptop",
             platform: "linux",
         })

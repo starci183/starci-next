@@ -1,8 +1,8 @@
-import { persistPendingPurchase } from "../../fixtures/builders/commerce.builder"
 import { learnersOf } from "../../fixtures/builders/learner.builder"
-import { PURCHASE_ID_BY_ORDER } from "../../fixtures/persistence/commerce-purchase.sql"
+import { persistPendingPurchase } from "../../world/commerce-ledger.sql"
 import { identityDoors, subjectOfBearer } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
+import { readPurchaseIdByOrder } from "../../world/persistence.sql"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** The stable code and kind a refused GraphQL operation carries. */
@@ -30,6 +30,8 @@ const UNKNOWN_ORDER = "30000000-0000-4000-8000-0000000000ff"
 /** The refusal an operation answered, or undefined for a success. */
 const refusalOf = (reply: GraphqlReply): RefusalExtensions | undefined => reply.errors?.[0]?.extensions
 
+const subjectOf = (bearer: string): Promise<string> => Promise.resolve(subjectOfBearer(bearer))
+
 /**
  * The Premium doors of the real core app over a signed-in session: every door needs the session, a learner reads only
  * their own order, and a plan or rail no offer carries is refused with its stable code.
@@ -49,10 +51,8 @@ describe("premium doors (integration)", () => {
                 bearer === "" ? {} : { authorization: bearer },
             )
         ).body
-    const subjectOf = (bearer: string): Promise<string> => Promise.resolve(subjectOfBearer(bearer))
     const orderIdOf = async (orderCode: string): Promise<string> => {
-        const rows: Array<{ purchase_id: string }> =
-            (await world.db.primary?.query(PURCHASE_ID_BY_ORDER, ["sepay", orderCode])) ?? []
+        const rows = await readPurchaseIdByOrder(world.db.primary, "sepay", orderCode)
         return rows[0]?.purchase_id ?? ""
     }
 

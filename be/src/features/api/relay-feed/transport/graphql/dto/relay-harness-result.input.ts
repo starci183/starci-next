@@ -43,11 +43,13 @@ export class RelayHarnessResultInput {
 
     /** harness-trial or harness-doctor. */
     @Field(() => String)
+    @MaxLength(32)
     @IsIn(["harness-trial", "harness-doctor"])
     kind!: string
 
     /** The tool: claude or codex. */
     @Field(() => String)
+    @MaxLength(16)
     @IsIn(["claude", "codex"])
     tool!: string
 
@@ -62,6 +64,7 @@ export class RelayHarnessResultInput {
     /** A trial: held, breached or incomplete. */
     @Field(() => String, { nullable: true })
     @IsOptional()
+    @MaxLength(16)
     @IsIn(["held", "breached", "incomplete"])
     verdict?: string
 
@@ -91,6 +94,7 @@ export class RelayHarnessResultInput {
     /** A doctor probe: passed, failed, skipped or invalid. */
     @Field(() => String, { nullable: true })
     @IsOptional()
+    @MaxLength(16)
     @IsIn(["passed", "failed", "skipped", "invalid"])
     status?: string
 

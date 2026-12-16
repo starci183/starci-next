@@ -1,19 +1,14 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
-
-interface PgClient {
-    connect(): Promise<void>
-    query(text: string): Promise<unknown>
-    end(): Promise<void>
-}
-const { Client } = require("pg") as { Client: new (config: { connectionString: string }) => PgClient }
+import { Client } from "pg"
+import { eachInOrder } from "@modules/platform/primitives"
 
 /** What the world hands the migrate step: the run's database. */
 export interface MigrateOptions {
     readonly url: string
 }
 
-/** The repository root: this file is `be/src/tests/world/migrate.ts`. */
+/** The repository root: this file is `be/src/tests/world/migrate.client.ts`. */
 const ROOT = resolve(__dirname, "../../../..")
 
 /** The four database migration directories applied in dependency order. */
@@ -23,7 +18,7 @@ const sqlFilesIn = (directory: string): Array<string> =>
     existsSync(directory)
         ? readdirSync(directory)
               .filter((name) => name.endsWith(".sql"))
-              .sort()
+              .sort((left, right) => left.localeCompare(right))
               .map((name) => resolve(directory, name))
         : []
 
@@ -38,7 +33,9 @@ export const bootstrap = async (options: MigrateOptions): Promise<void> => {
     const client = new Client({ connectionString: options.url })
     await client.connect()
     try {
-        for (const file of files) await client.query(readFileSync(file, "utf8"))
+        await eachInOrder(files, async (file) => {
+            await client.query(readFileSync(file, "utf8"))
+        })
     } finally {
         await client.end()
     }

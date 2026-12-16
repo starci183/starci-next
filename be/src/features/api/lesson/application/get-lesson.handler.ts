@@ -13,7 +13,7 @@ import { GetLessonQuery } from "./get-lesson.query"
  */
 const withHeldHints = (view: LessonView, unlocked: ReadonlySet<string>): LessonView => {
     const essential = view.essential
-    if (essential === undefined || essential === null) return view
+    if (essential === null) return view
     return {
         ...view,
         essential: {

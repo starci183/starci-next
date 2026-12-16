@@ -7,7 +7,7 @@ import { LessonHintRevealedType } from "./dto/lesson-hint-revealed.type"
 import { RevealLessonHintInput } from "./dto/reveal-lesson-hint.input"
 
 @Resolver()
-/** GraphQL door that unlocks a scenario hint before a red run and records the lesson as "có hỗ trợ"; Kịch bản needs Premium. */
+/** GraphQL door that unlocks a scenario hint before a red run and records the lesson as "with assistance"; Scenarios need Premium. */
 export class RevealLessonHintResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 

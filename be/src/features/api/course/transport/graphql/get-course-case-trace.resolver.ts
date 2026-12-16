@@ -7,7 +7,7 @@ import { CourseCaseTraceType } from "./dto/course-case-trace.type"
 import { CourseCaseTraceInput } from "./dto/course-lesson.input"
 
 @Resolver()
-/** GraphQL door of "Chuyện vừa xảy ra": the timeline of the newest red run of a case, apart from the lesson and the cases doors. */
+/** GraphQL door of "What just happened": the timeline of the newest red run of a case, apart from the lesson and the cases doors. */
 export class GetCourseCaseTraceResolver {
     constructor(@InjectQueryBus() private readonly queryBus: QueryBus) {}
 
@@ -15,8 +15,6 @@ export class GetCourseCaseTraceResolver {
     @Query(() => CourseCaseTraceType, {
         name: "courseCaseTrace",
         nullable: true,
-        description:
-            "The timeline of requests, responses, injected faults and database writes of the newest red run of one case (at most 100 events, replaced by each newer red run), or null. COURSE_LESSON_NOT_FOUND, COURSE_CASE_NOT_FOUND, COURSE_PREMIUM_REQUIRED.",
     })
     async courseCaseTrace(
         @CurrentPrincipal() identity: IdentityPrincipal,

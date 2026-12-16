@@ -450,7 +450,7 @@ export class CourseHookType {
     @Field(() => CourseTextType, { nullable: true })
     when!: CourseTextType | null
 
-    /** Who asks the question ("Chị trưởng nhóm"), or null: the page then names a generic interviewer. */
+    /** Who asks the question (for example, team lead), or null: the page then names a generic interviewer. */
     @Field(() => CourseTextType, { nullable: true })
     asker!: CourseTextType | null
 
@@ -536,7 +536,7 @@ export class CourseEndpointType {
 }
 
 @ObjectType()
-/** One step of the business flow of an order on the Kiến trúc page. */
+/** One step of the business flow of an order on the Architecture page. */
 export class CourseArchitectureStepType {
     /** The step in business words. */
     @Field(() => CourseTextType)
@@ -620,7 +620,7 @@ export class CourseArchitectureMarkType {
 }
 
 @ObjectType()
-/** One learner file as the Kiến trúc page shows it. */
+/** One learner file as the Architecture page shows it. */
 export class CourseArchitectureFileType {
     /** The path in the lab. */
     @Field(() => String)
@@ -640,7 +640,7 @@ export class CourseArchitectureFileType {
 }
 
 @ObjectType()
-/** The static Kiến trúc page of the lesson: business flow, requests, tables, why the plain approach fails and the learner files. */
+/** The static Architecture page of the lesson: business flow, requests, tables, why the plain approach fails and the learner files. */
 export class CourseArchitectureType {
     /** The business flow of one order. */
     @Field(() => [CourseArchitectureStepType])
@@ -934,7 +934,7 @@ export class CourseLessonType {
     @Field(() => CourseReferenceType, { nullable: true })
     reference!: CourseReferenceType | null
 
-    /** The static Kiến trúc page; null for a record cut before it. */
+    /** The static Architecture page; null for a record cut before it. */
     @Field(() => CourseArchitectureType, { nullable: true })
     architecture!: CourseArchitectureType | null
 

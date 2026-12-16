@@ -35,7 +35,7 @@ export class LessonSourceController {
         })
     }
 
-    /** Streams the contents of `bugs/source/` (the Tìm sạn bug pack) of the live lesson version as `application/gzip`. */
+    /** Streams the contents of `bugs/source/` (the bug-hunt pack) of the live lesson version as `application/gzip`. */
     @Get(":lessonId/bugs.tgz")
     @Credential({ kind: "tool-token" })
     async downloadBugs(
