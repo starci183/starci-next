@@ -6,7 +6,7 @@ import { LessonStatementType } from "./lesson-statement.type"
 import { LessonBugPackType, LessonPatternType } from "./lesson-bugs.type"
 
 @ObjectType()
-/** One glossary term of the Bản chất reading: the words as the prose writes them and what they mean. */
+/** One glossary term of the Essence reading: the words as the prose writes them and what they mean. */
 export class LessonReadingTermType {
     /** The stable id. */
     @Field(() => String)
@@ -30,7 +30,7 @@ export class LessonReadingCheckType extends LessonQuestionType {
 }
 
 @ObjectType()
-/** The glossary and the self-checks of the Bản chất reading. */
+/** The glossary and the self-checks of the Essence reading. */
 export class LessonReadingType {
     /** The terms the reading explains in its margin. */
     @Field(() => [LessonReadingTermType])
@@ -44,7 +44,7 @@ export class LessonReadingType {
 @ObjectType()
 /**
  * The four parts of a lesson. A part the entitlement setting leaves free is filled for everyone (by default the opener and the
- * article of Bản chất); the others are empty without Premium and named in `lockedParts`.
+ * article of Essence); the others are empty without Premium and named in `lockedParts`.
  */
 export class LessonEssentialType {
     /** True when at least one part is locked for the learner. */
@@ -87,7 +87,7 @@ export class LessonEssentialType {
     @Field(() => [LessonChallengeType])
     challenges!: ReadonlyArray<LessonChallengeType>
 
-    /** The Tìm sạn bug pack, or null (a lesson without one, or Tìm sạn is locked). */
+    /** The bug-hunt pack, or null (a lesson without one, or bug-hunt is locked). */
     @Field(() => LessonBugPackType, { nullable: true })
     bugs!: LessonBugPackType | null
 
@@ -95,7 +95,7 @@ export class LessonEssentialType {
     @Field(() => [LessonPatternType])
     patterns!: ReadonlyArray<LessonPatternType>
 
-    /** The Bản chất reading's glossary and self-checks, or null (a lesson without them, or Bản chất is locked). */
+    /** The Essence reading's glossary and self-checks, or null (a lesson without them, or Essence is locked). */
     @Field(() => LessonReadingType, { nullable: true })
     reading!: LessonReadingType | null
 }

@@ -1,5 +1,5 @@
 import { mock } from "@starci/jest-preset"
-import { HttpStatus, type RawBodyRequest } from "@nestjs/common"
+import { HttpStatus, NotFoundException, type RawBodyRequest } from "@nestjs/common"
 import type { Request } from "express"
 import { ProjectProbeSinkService } from "@modules/domain/project"
 import { RateBucket, RateTier } from "@modules/platform/http-security"
@@ -44,9 +44,7 @@ describe("ProbeSinkWebhook", () => {
             sinks.deliver.mockReturnValue(false)
             const door = new ProbeSinkWebhook(sinks)
 
-            expect(() => door.receive("gone", requestOf(Buffer.from("{}")))).toThrow(
-                expect.objectContaining({ status: HttpStatus.NOT_FOUND }),
-            )
+            expect(() => door.receive("gone", requestOf(Buffer.from("{}")))).toThrow(NotFoundException)
         })
 
         it("answers 202 in the webhook window of the strict tier", () => {

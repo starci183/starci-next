@@ -15,7 +15,11 @@ export class StartCourseLabHandler extends ICQRSHandler<StartCourseLabCommand, C
     }
 
     protected override process(command: StartCourseLabCommand): Promise<CourseLabRequested> {
-        const { courseId, lessonId, dir } = command.params.request
-        return this.lab.start(command.params.principal.id, courseId, lessonId, dir)
+        return this.lab.start(
+            command.params.principal.id,
+            command.params.request.courseId,
+            command.params.request.lessonId,
+            command.params.request.dir,
+        )
     }
 }

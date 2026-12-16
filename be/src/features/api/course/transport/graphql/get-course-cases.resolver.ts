@@ -14,8 +14,6 @@ export class GetCourseCasesResolver {
     /** Reads every case in order with its status, hints, diff and reset, and the case to work on now. Graded on the learner's machine: practice, never proof. */
     @Query(() => CourseCasesType, {
         name: "courseCases",
-        description:
-            "Every case of a lab in order (happy, then unhappy) with status locked|open|red|green|error, everGreen, hintsOpened, diffAvailable, resetAvailable and the last run; currentCaseId is the first open case never green. COURSE_LESSON_NOT_FOUND, COURSE_PREMIUM_REQUIRED.",
     })
     async courseCases(
         @CurrentPrincipal() identity: IdentityPrincipal,

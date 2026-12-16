@@ -14,6 +14,7 @@ import {
     ValidateNested,
 } from "class-validator"
 import { Type } from "class-transformer"
+import type { LabBootStage, LabBootStatus, LabGradeFailure } from "@modules/domain/relay"
 import { RelayEventBaseInput } from "./relay-event.input"
 
 const SAFE_NAME = /^[A-Za-z0-9._:-]+$/u
@@ -24,13 +25,15 @@ const HEX_40 = /^[0-9a-f]{40}$/u
 export class RelayLabBootInput extends RelayEventBaseInput {
     /** machine, clone, compose, seed or first-run. */
     @Field(() => String)
+    @MaxLength(16)
     @IsIn(["machine", "clone", "compose", "seed", "first-run"])
-    stage!: string
+    stage!: LabBootStage
 
     /** running, done or failed. */
     @Field(() => String)
+    @MaxLength(16)
     @IsIn(["running", "done", "failed"])
-    status!: string
+    status!: LabBootStatus
 
     /** A short line about the stage, 300 characters at most. */
     @Field(() => String)
@@ -87,6 +90,7 @@ export class RelayLabTestsInput extends RelayEventBaseInput {
     /** The commit the run was on (40 hex). */
     @Field(() => String)
     @IsString()
+    @MaxLength(40)
     @Matches(HEX_40)
     commit!: string
 
@@ -120,6 +124,7 @@ export class RelayLabFileInput {
     /** The SHA-256 (hex) of the file bytes. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(/^[0-9a-f]{64}$/u)
     sha256!: string
 
@@ -137,6 +142,7 @@ export class RelayLabFilesInput extends RelayEventBaseInput {
     /** The commit they were read at (40 hex). */
     @Field(() => String)
     @IsString()
+    @MaxLength(40)
     @Matches(HEX_40)
     commit!: string
 
@@ -161,6 +167,7 @@ export class RelayLabGradeInput extends RelayEventBaseInput {
     /** The nonce of the grade manifest (64 hex). */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(/^[0-9a-f]{64}$/u)
     nonce!: string
 
@@ -181,8 +188,9 @@ export class RelayLabGradeInput extends RelayEventBaseInput {
     /** Set when the device could not grade (no-readable-report, uncommitted, run-failed, lab-not-found): the submission ends with it, and no test. */
     @Field(() => String, { nullable: true })
     @IsOptional()
+    @MaxLength(32)
     @IsIn(["no-readable-report", "uncommitted", "run-failed", "lab-not-found"])
-    failure?: string | null
+    failure?: LabGradeFailure | null
 
     /** The base64 Ed25519 signature of the canonical JSON of `{submissionId, nonce, commit, tests, failure?}`. */
     @Field(() => String)

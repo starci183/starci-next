@@ -14,8 +14,6 @@ export class GetCoursePredictionsResolver {
     /** Reads the question and options of every case that asks a prediction, what the learner chose and, once a case ran, its real outcome. */
     @Query(() => CoursePredictionsType, {
         name: "courseCasePredictions",
-        description:
-            "The prediction of each case of a lab that asks one: question, options and the learner's choice; answer and why only once that case ran. COURSE_LESSON_NOT_FOUND, COURSE_PREMIUM_REQUIRED.",
     })
     async courseCasePredictions(
         @CurrentPrincipal() identity: IdentityPrincipal,

@@ -15,7 +15,10 @@ export class OpenCourseSolutionHandler extends ICQRSHandler<OpenCourseSolutionCo
     }
 
     protected override process(command: OpenCourseSolutionCommand): Promise<CourseSolutionOpened> {
-        const { lessonId, caseId } = command.params.request
-        return this.cases.openSolution(command.params.principal.id, lessonId, caseId)
+        return this.cases.openSolution(
+            command.params.principal.id,
+            command.params.request.lessonId,
+            command.params.request.caseId,
+        )
     }
 }

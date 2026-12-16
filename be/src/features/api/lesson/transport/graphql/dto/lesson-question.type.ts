@@ -31,7 +31,7 @@ export class LessonFigureLegendItemType {
     @Field(() => String)
     tone!: string
 
-    /** What the links of that colour are (`Đường đọc giá`). */
+    /** What the links of that colour are (for example, price read path). */
     @Field(() => String)
     label!: string
 }
@@ -74,13 +74,13 @@ export class LessonGlossaryEntryType {
     @Field(() => String)
     definition!: string
 
-    /** Học thêm: a few sentences and one fenced demo code block, or null. */
+    /** Learn more: a few sentences and one fenced demo code block, or null. */
     @Field(() => String, { nullable: true })
     more!: string | null
 }
 
 @ObjectType()
-/** The closing of the opener (Hết đêm), read after the last question is solved. */
+/** The closing of the opener (End of night), read after the last question is solved. */
 export class LessonOpenerClosingType {
     /** The closing paragraphs, split by a blank line. */
     @Field(() => String)
@@ -98,7 +98,7 @@ export class LessonOpenerStoryType {
     @Field(() => String)
     title!: string
 
-    /** Bối cảnh: the situation, paragraphs split by a blank line. */
+    /** Context: the situation, paragraphs split by a blank line. */
     @Field(() => String)
     body!: string
 
@@ -118,7 +118,7 @@ export class LessonOpenerStoryType {
     @Field(() => [String])
     facts!: ReadonlyArray<string>
 
-    /** The whole system, drawn once at the top of Mở đầu, or null. */
+    /** The whole system, drawn once at the top of Opening, or null. */
     @Field(() => LessonOpenerFigureType, { nullable: true })
     system!: LessonOpenerFigureType | null
 
@@ -126,7 +126,7 @@ export class LessonOpenerStoryType {
     @Field(() => [LessonGlossaryEntryType])
     glossary!: ReadonlyArray<LessonGlossaryEntryType>
 
-    /** The picture of Bối cảnh, or null. */
+    /** The picture of Context, or null. */
     @Field(() => LessonIllustrationType, { nullable: true })
     illustration!: LessonIllustrationType | null
 }
@@ -170,7 +170,7 @@ export class LessonQuestionType {
     @Field(() => String, { nullable: true })
     title!: string | null
 
-    /** What is seen going wrong (Triệu chứng), or null. */
+    /** What is seen going wrong (Symptom), or null. */
     @Field(() => String, { nullable: true })
     symptom!: string | null
 
@@ -198,7 +198,7 @@ export class LessonQuestionType {
     @Field(() => String, { nullable: true })
     condition!: string | null
 
-    /** Chi tiết kỹ thuật (folded), or null. */
+    /** Technical details (folded), or null. */
     @Field(() => String, { nullable: true })
     technical!: string | null
 

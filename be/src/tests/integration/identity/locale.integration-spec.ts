@@ -21,6 +21,6 @@ describe("identity link-mail language (integration)", () => {
         const englishMail = await world.mail.waitFor(english.email)
         const vietnameseMail = await world.mail.waitFor(vietnamese.email)
         expect(englishMail.subject).toBe("Confirm your email")
-        expect(vietnameseMail.subject).toBe("Xác nhận email của bạn")
+        expect(vietnameseMail.subject).toBe("X\u00e1c nh\u1eadn email c\u1ee7a b\u1ea1n")
     })
 })

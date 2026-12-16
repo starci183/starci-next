@@ -1,4 +1,4 @@
-import { Command, CommandRunner, Option } from "nest-commander"
+import { CommandRunner, Option, SubCommand } from "nest-commander"
 import { InjectRelayClient, type RelayClientPort } from "@modules/integrations/relay-client"
 
 /** The options of `starci-relay harness ci-report`. */
@@ -9,7 +9,7 @@ export interface HarnessCiReportCliOptions {
     readonly stage?: string | undefined
 }
 
-@Command({
+@SubCommand({
     name: "ci-report",
     description: "In GitHub Actions: send the e2e report of the build, signed and attested by the run's OIDC token",
 })

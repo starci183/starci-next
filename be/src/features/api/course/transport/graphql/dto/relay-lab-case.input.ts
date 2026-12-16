@@ -39,6 +39,7 @@ export class RelayLabCaseEnvelopeInput {
     /** The client event id (uuid); a resend of the same id stores nothing twice. */
     @Field(() => String)
     @IsUUID()
+    @MaxLength(36)
     eventId!: string
 
     /** The task of the lab's manifests, `course:<course>/<lesson>`. */
@@ -54,6 +55,7 @@ export class RelayLabCaseChaosInput {
     /** The switch name, upper snake case. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(CHAOS_KEY)
     key!: string
 
@@ -70,11 +72,13 @@ export class RelayLabCaseUpToInput {
     /** The case id. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     caseId!: string
 
     /** green, red or error. */
     @Field(() => String)
+    @MaxLength(16)
     @IsIn(CASE_STATUSES)
     status!: string
 }
@@ -86,6 +90,7 @@ export class RelayLabCaseFailureInput {
     @Field(() => String, { nullable: true })
     @IsOptional()
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     invariant?: string | null
 
@@ -125,28 +130,33 @@ export class RelayLabCaseResultInput extends RelayLabCaseEnvelopeInput {
     /** The lesson. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     lessonId!: string
 
     /** The case. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     caseId!: string
 
     /** happy or unhappy. */
     @Field(() => String)
+    @MaxLength(16)
     @IsIn(CASE_KINDS)
     kind!: string
 
     /** green, red or error. */
     @Field(() => String)
+    @MaxLength(16)
     @IsIn(CASE_STATUSES)
     status!: string
 
     /** When it ran, ISO 8601 in UTC. */
     @Field(() => String)
     @IsString()
+    @MaxLength(32)
     @Matches(INSTANT)
     ranAt!: string
 
@@ -161,6 +171,7 @@ export class RelayLabCaseResultInput extends RelayLabCaseEnvelopeInput {
     @Field(() => String, { nullable: true })
     @IsOptional()
     @IsString()
+    @MaxLength(40)
     @Matches(COMMIT)
     learnerCommit?: string | null
 
@@ -195,12 +206,14 @@ export class RelayLabCaseHintInput extends RelayLabCaseEnvelopeInput {
     /** The lesson. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     lessonId!: string
 
     /** The case. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     caseId!: string
 
@@ -214,6 +227,7 @@ export class RelayLabCaseHintInput extends RelayLabCaseEnvelopeInput {
     /** When it opened, ISO 8601 in UTC. */
     @Field(() => String)
     @IsString()
+    @MaxLength(32)
     @Matches(INSTANT)
     at!: string
 }
@@ -224,12 +238,14 @@ export class RelayLabCaseResetInput extends RelayLabCaseEnvelopeInput {
     /** The lesson. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     lessonId!: string
 
     /** The case. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     caseId!: string
 
@@ -242,6 +258,7 @@ export class RelayLabCaseResetInput extends RelayLabCaseEnvelopeInput {
     /** When it happened, ISO 8601 in UTC. */
     @Field(() => String)
     @IsString()
+    @MaxLength(32)
     @Matches(INSTANT)
     at!: string
 }
@@ -259,11 +276,13 @@ export class RelayLabCaseTraceEventInput {
     /** The service that logged it, or `frontend`, `lab` or `check`. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     service!: string
 
     /** request, response, chaos or db. */
     @Field(() => String)
+    @MaxLength(16)
     @IsIn(TRACE_KINDS)
     kind!: string
 
@@ -303,18 +322,21 @@ export class RelayLabCaseTraceInput extends RelayLabCaseEnvelopeInput {
     /** The lesson. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     lessonId!: string
 
     /** The case. */
     @Field(() => String)
     @IsString()
+    @MaxLength(64)
     @Matches(SLUG)
     caseId!: string
 
     /** The `ranAt` of the `case.result` this timeline belongs to, ISO 8601 in UTC. */
     @Field(() => String)
     @IsString()
+    @MaxLength(32)
     @Matches(INSTANT)
     ranAt!: string
 

@@ -23,8 +23,6 @@ export class RelayLabRungResolver {
     /** One rung of a case's reference diff: the rung before its fix or its own rung. */
     @Query(() => RelayLabRungType, {
         name: "relayLabRung",
-        description:
-            "One rung (rung:<tag>) of the learner file for a case's reference diff: the case's own rung or the one before it, only once StarCi recorded the case green for this learner. COURSE_RUNG_LOCKED, COURSE_RUNG_NOT_FOUND, COURSE_CASE_NOT_FOUND, COURSE_LESSON_NOT_FOUND, COURSE_PREMIUM_REQUIRED.",
     })
     @Credential({ kind: "tool-token" })
     async relayLabRung(
@@ -46,8 +44,6 @@ export class RelayLabRungResolver {
     /** Records a reset of a case (the `case.reset` upload, same input) and answers the case's own rung. */
     @Mutation(() => RelayLabRungType, {
         name: "relayLabCaseResetTo",
-        description:
-            "Resets a case to its reference rung: records the case.reset (the learner's own work kept on stashedBranch) and answers that rung (rung:<tag>) of the learner file. Always allowed. COURSE_RUNG_NOT_FOUND, COURSE_CASE_NOT_FOUND, COURSE_PAYLOAD_INVALID, COURSE_LESSON_NOT_FOUND, COURSE_PREMIUM_REQUIRED.",
     })
     @Credential({ kind: "tool-token" })
     async relayLabCaseResetTo(

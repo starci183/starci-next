@@ -15,7 +15,12 @@ export class OpenCourseHintHandler extends ICQRSHandler<OpenCourseHintCommand, C
     }
 
     protected override process(command: OpenCourseHintCommand): Promise<CourseHintOpened> {
-        const { lessonId, caseId, level, locale } = command.params.request
-        return this.cases.openHint(command.params.principal.id, lessonId, caseId, level, locale)
+        return this.cases.openHint(
+            command.params.principal.id,
+            command.params.request.lessonId,
+            command.params.request.caseId,
+            command.params.request.level,
+            command.params.request.locale,
+        )
     }
 }

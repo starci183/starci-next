@@ -67,7 +67,7 @@ export class CourseCaseStateType {
     @Field(() => Int)
     hintsOpened!: number
 
-    /** Whether the learner opened the case's solution ("Kẹt quá? Xem lời giải"). */
+    /** Whether the learner opened the case's solution ("Stuck? View solution"). */
     @Field(() => Boolean)
     solutionOpened!: boolean
 

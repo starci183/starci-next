@@ -1,7 +1,7 @@
-import { Command, CommandRunner } from "nest-commander"
+import { CommandRunner, SubCommand } from "nest-commander"
 import { InjectRelayClient, type RelayClientPort } from "@modules/integrations/relay-client"
 
-@Command({
+@SubCommand({
     name: "pull",
     arguments: "<build>",
     description: "Get a harness build's source at the commit StarCi signed (a signed tarball, like a lesson pull)",

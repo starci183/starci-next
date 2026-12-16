@@ -18,7 +18,6 @@ import type {
     BindHarnessBuildRequest,
     HarnessBuildRequest,
     HarnessDocRequest,
-    HarnessDoctorRequest,
     HarnessGuideRequest,
     HarnessGuidesRequest,
     HarnessLocaleRequest,
@@ -44,11 +43,6 @@ import type { HarnessStageType } from "./dto/harness-stage.type"
 import type { HarnessTextType } from "./dto/harness-text.type"
 import type { HarnessTrapType } from "./dto/harness-trap.type"
 import type { HarnessTrialsInput } from "./dto/harness-trials.input"
-
-const authenticated = (identity: IdentityPrincipal): { readonly id: string; readonly role: "authenticated" } => ({
-    id: identity.subject,
-    role: "authenticated",
-})
 
 /** Maps the locale input and the session to the message params. */
 export const toLocaleParams = (
@@ -99,9 +93,9 @@ export const toHarnessDocParams = (
 export const toHarnessDoctorParams = (
     identity: IdentityPrincipal,
     input: HarnessDoctorInput,
-): ExecuteParams<HarnessDoctorRequest> => ({
+): ExecuteParams<HarnessGuidesRequest> => ({
     request: { locale: input.locale, tool: input.tool },
-    principal: authenticated(identity),
+    principal: { id: identity.subject, role: "authenticated" },
 })
 
 /** Maps the trials input and the session to the message params. */
@@ -110,7 +104,7 @@ export const toHarnessTrialsParams = (
     input: HarnessTrialsInput,
 ): ExecuteParams<HarnessTrialsRequest> => ({
     request: { locale: input.locale, tool: input.tool ?? null },
-    principal: authenticated(identity),
+    principal: { id: identity.subject, role: "authenticated" },
 })
 
 /** Maps the bind input and the session to the message params. */
@@ -119,10 +113,10 @@ export const toBindParams = (
     input: BindHarnessBuildInput,
 ): ExecuteParams<BindHarnessBuildRequest> => ({
     request: { buildId: input.buildId, repository: input.repository },
-    principal: authenticated(identity),
+    principal: { id: identity.subject, role: "authenticated" },
 })
 
-const upper = (value: string): string => value.toUpperCase().replace(/-/gu, "_")
+const upper = (value: string): string => value.toUpperCase().replaceAll("-", "_")
 
 const toTextTypes = (texts: ReadonlyArray<HarnessTextView>): Array<HarnessTextType> =>
     texts.map((text) => ({ ...text, run: [...text.run] }))

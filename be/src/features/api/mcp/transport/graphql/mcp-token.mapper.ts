@@ -38,17 +38,22 @@ export const toMcpConnectInfoType = (info: McpConnectInfo): McpConnectInfoType =
     tokenLimit: info.tokenLimit,
 })
 
-/** Maps a token to its GraphQL type. */
-export const toMcpTokenType = (token: McpTokenView): McpTokenType => ({
+/** Maps a list of tokens to their GraphQL types. */
+export const toMcpTokenTypes = (tokens: ReadonlyArray<McpTokenView>): Array<McpTokenType> =>
+    tokens.map((token) => ({
+        id: token.id,
+        name: token.name,
+        hint: token.hint,
+        createdAt: token.createdAt,
+        lastUsedAt: token.lastUsedAt,
+    }))
+
+/** Maps a token just created, with its secret, to its GraphQL type. */
+export const toMcpTokenIssuedType = (token: McpTokenIssued): McpTokenIssuedType => ({
     id: token.id,
     name: token.name,
     hint: token.hint,
     createdAt: token.createdAt,
     lastUsedAt: token.lastUsedAt,
-})
-
-/** Maps a token just created, with its secret, to its GraphQL type. */
-export const toMcpTokenIssuedType = (token: McpTokenIssued): McpTokenIssuedType => ({
-    ...toMcpTokenType(token),
     secret: token.secret,
 })

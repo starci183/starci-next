@@ -2,7 +2,7 @@ import type { Type } from "@nestjs/common"
 import type { ModuleFactory } from "@starci/test-world"
 import type { EntityManager } from "typeorm"
 import { StreakModule, StreakService } from "@modules/domain/streak"
-import { STORED_STREAK_ACTIONS, STORE_STREAK_STATE } from "../fixtures/persistence/streak.sql"
+import { STORED_STREAK_ACTIONS, STORE_STREAK_STATE } from "./persistence.sql"
 
 /** The modules of the streak worlds: the streak capability with its default rules. */
 export const streakModules: ReadonlyArray<ModuleFactory> = [() => StreakModule.register({})]

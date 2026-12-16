@@ -130,8 +130,16 @@ export const identityDoors = (world: DoorsWorld): IdentityDoors => {
 /** The learner id an `Authorization: Bearer <access token>` value was issued to: the `sub` claim of its payload. */
 export const subjectOfBearer = (bearer: string): string => {
     const payload = bearer.replace(/^Bearer /u, "").split(".")[1] ?? ""
-    const claims: unknown = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"))
-    return typeof claims === "object" && claims !== null && "sub" in claims && typeof claims.sub === "string"
-        ? claims.sub
-        : ""
+    try {
+        const claims: unknown = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"))
+        return typeof claims === "object" && claims !== null && "sub" in claims && typeof claims.sub === "string"
+            ? claims.sub
+            : ""
+    } catch (cause) {
+        throw new TestWorldError({
+            code: TestWorldErrorCode.NotDeclared,
+            params: { detail: "malformed bearer token payload" },
+            cause,
+        })
+    }
 }

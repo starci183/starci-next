@@ -11,7 +11,7 @@ export interface RunTaskOptions {
     readonly guard?: ReadonlyArray<string> | undefined
     /** The challenge tier whose hidden scenarios to run. */
     readonly challenge?: string | undefined
-    /** True to run the Tìm sạn bug pack. */
+    /** True to run the bug-hunt pack. */
     readonly bugs?: boolean | undefined
 }
 
@@ -54,8 +54,8 @@ export class RunTaskCli extends CommandRunner {
         return value
     }
 
-    /** `--bugs`: run every test of the Tìm sạn bug pack and send one result per test. */
-    @Option({ flags: "--bugs", description: "Run the Tìm sạn bug pack, one result per test", defaultValue: false })
+    /** `--bugs`: run every test of the bug-hunt pack and send one result per test. */
+    @Option({ flags: "--bugs", description: "Run the bug-hunt pack, one result per test", defaultValue: false })
     parseBugs(): boolean {
         return true
     }

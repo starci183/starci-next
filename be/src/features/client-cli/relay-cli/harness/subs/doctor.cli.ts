@@ -1,4 +1,4 @@
-import { Command, CommandRunner, Option } from "nest-commander"
+import { CommandRunner, Option, SubCommand } from "nest-commander"
 import { InjectRelayClient, type RelayClientPort } from "@modules/integrations/relay-client"
 
 /** The options of `starci-relay harness doctor`, as the flags give them. */
@@ -17,7 +17,7 @@ export interface DoctorCliOptions {
     readonly lang?: string
 }
 
-@Command({
+@SubCommand({
     name: "doctor",
     description: "Run the doctor probes of the harness content against this machine and the project in this folder",
 })

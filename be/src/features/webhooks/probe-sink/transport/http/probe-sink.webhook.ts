@@ -9,6 +9,11 @@ const headersOf = (request: Request): Record<string, string> =>
         Object.entries(request.headers).flatMap(([name, value]) => (typeof value === "string" ? [[name, value]] : [])),
     )
 
+/** Acknowledgement body returned when a probe event is accepted. */
+export interface ProbeSinkReceipt {
+    readonly received: true
+}
+
 @Controller("probe-sink")
 /**
  * POST /probe-sink/:id, where a learner's app delivers the event of a write a server probe made (the outbox concept). The id is the
@@ -23,7 +28,7 @@ export class ProbeSinkWebhook {
     @HttpCode(HttpStatus.ACCEPTED)
     @Public({ reason: PublicReason.ProbeSink })
     @RateLimit(RateTier.Strict, RateBucket.Webhook)
-    receive(@Param("id") id: string, @Req() request: RawBodyRequest<Request>): { readonly received: true } {
+    receive(@Param("id") id: string, @Req() request: RawBodyRequest<Request>): ProbeSinkReceipt {
         const body = request.rawBody?.toString("utf8") ?? ""
         if (!this.sinks.deliver(id, headersOf(request), body)) throw new HttpException("", HttpStatus.NOT_FOUND)
         return { received: true }

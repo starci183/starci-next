@@ -15,7 +15,10 @@ export class ClaimRelayPairCodeHandler extends ICQRSHandler<ClaimRelayPairCodeCo
     }
 
     protected override process(command: ClaimRelayPairCodeCommand): Promise<DeviceToken> {
-        const { code, deviceName, platform } = command.params.request
-        return this.devices.claimPairCode(code, deviceName, platform)
+        return this.devices.claimPairCode(
+            command.params.request.code,
+            command.params.request.deviceName,
+            command.params.request.platform,
+        )
     }
 }

@@ -1,9 +1,13 @@
 import type { CredentialPrincipal } from "@modules/domain/identity"
-import type { LabBootStage, LabBootStatus, LabGradeFailure, SignedManifest, UploadReceipt } from "@modules/domain/relay"
+import {
+    HARNESS_DOCTOR_TASK,
+    HARNESS_TRIAL_TASK,
+    type SignedManifest,
+    type UploadReceipt,
+} from "@modules/domain/relay"
 import type { PublicExecuteParams } from "@modules/platform/cqrs"
 import type { GetRelayManifestRequest } from "../../application/get-relay-manifest.contracts"
 import type { UploadRelayEventRequest } from "../../application/upload-relay-event.contracts"
-import { HARNESS_DOCTOR_TASK, HARNESS_TRIAL_TASK } from "@modules/domain/relay"
 import type {
     RelayLabBootInput,
     RelayLabFilesInput,
@@ -161,8 +165,8 @@ export const toLabBootParams = (
             taskId: input.taskId,
             runId: input.runId,
             boot: {
-                stage: input.stage as LabBootStage,
-                status: input.status as LabBootStatus,
+                stage: input.stage,
+                status: input.status,
                 detail: input.detail,
                 durationMs: input.durationMs,
             },
@@ -239,9 +243,7 @@ export const toLabGradeParams = (
                     durationMs: test.durationMs,
                     message: test.message,
                 })),
-                ...(input.failure === undefined || input.failure === null
-                    ? {}
-                    : { failure: input.failure as LabGradeFailure }),
+                ...(input.failure === undefined || input.failure === null ? {} : { failure: input.failure }),
                 signature: input.signature,
             },
         },

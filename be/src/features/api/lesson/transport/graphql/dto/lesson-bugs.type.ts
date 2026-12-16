@@ -1,7 +1,7 @@
 import { Field, Int, ObjectType } from "@nestjs/graphql"
 
 @ObjectType()
-/** One test of the Tìm sạn bug pack as every reader of the part sees it; its pass and fail texts and hints come with the learner's runs. */
+/** One test of the bug-hunt pack as every reader of the part sees it; its pass and fail texts and hints come with the learner's runs. */
 export class LessonBugTestType {
     /** The test id. */
     @Field(() => String)
@@ -37,7 +37,7 @@ export class LessonBugTestType {
 }
 
 @ObjectType()
-/** The Tìm sạn bug pack: the buggy copy of the source and its tests. */
+/** The bug-hunt pack: the buggy copy of the source and its tests. */
 export class LessonBugPackType {
     /** The tests, in order (the final one last). */
     @Field(() => [LessonBugTestType])
@@ -95,15 +95,15 @@ export class LessonPatternType {
     @Field(() => String, { nullable: true })
     url!: string | null
 
-    /** Đặt code ở đâu. */
+    /** Where to place the code. */
     @Field(() => String)
     where!: string
 
-    /** Áp tới mức nào. */
+    /** How far it applies. */
     @Field(() => String)
     howFar!: string
 
-    /** Server sập thì sao. */
+    /** What happens when the server goes down. */
     @Field(() => String)
     whenDown!: string
 

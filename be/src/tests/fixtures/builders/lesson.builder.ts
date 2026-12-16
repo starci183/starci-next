@@ -2,7 +2,6 @@ import { createHash } from "node:crypto"
 import { mkdir, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import type { EntityManager } from "typeorm"
-import { sql } from "@modules/platform/database"
 import { builder } from "@starci/jest-preset"
 import type {
     LessonActivity,
@@ -359,16 +358,6 @@ export const writeFolder = async (
     )
 }
 
-const INSERT_LESSON = sql`INSERT INTO lesson_versions (
-    lesson_id, version, content_hash, status, category, difficulty, minutes_read, implementation, sort_index,
-    titles, descriptions, source_hashes, content, imported_at, lesson_group, topic, source_key
-) VALUES ($1, $2, $3, 'published', 'backend', 'intermediate', 95, 'typescript', 2,
-    $4::jsonb, $5::jsonb, '{}'::jsonb, $6::jsonb, now(), 'backend', 'demo-topic', 'courses/demo-course/modules/0-demo-module/contents/1-second')
-ON CONFLICT DO NOTHING`
-
-const INSERT_PREMIUM = sql`INSERT INTO entitlements (learner_id, premium_until, updated_at)
-VALUES ($1::uuid, $2::timestamptz, now())`
-
 /** The facts of a lesson version a door spec stores directly. */
 export interface StoredLesson {
     readonly id: string
@@ -382,20 +371,53 @@ export const persistDemoLesson = async (
 ): Promise<StoredLesson> => {
     const stored = { id: "demo-lesson", version: "v1", ...overrides }
     const content = demoContentOf()
-    await manager?.query(INSERT_LESSON, [
-        stored.id,
-        stored.version,
-        "0".repeat(64),
-        JSON.stringify({ vi: content.locales.vi.title, en: content.locales.en.title }),
-        JSON.stringify({ vi: content.locales.vi.description, en: content.locales.en.description }),
-        JSON.stringify(content),
-    ])
+    await manager
+        ?.createQueryBuilder()
+        .insert()
+        .into("lesson_versions")
+        .values({
+            lesson_id: stored.id,
+            version: stored.version,
+            content_hash: "0".repeat(64),
+            status: "published",
+            category: "backend",
+            difficulty: "intermediate",
+            minutes_read: 95,
+            implementation: "typescript",
+            sort_index: 2,
+            titles: { vi: content.locales.vi.title, en: content.locales.en.title },
+            descriptions: { vi: content.locales.vi.description, en: content.locales.en.description },
+            source_hashes: {},
+            content,
+            imported_at: new Date("2026-01-01T00:00:00.000Z"),
+            lesson_group: "backend",
+            topic: "demo-topic",
+            source_key: DEMO_SOURCE_KEY,
+        })
+        .orIgnore()
+        .execute()
     return stored
 }
 
-/** Gives a learner Premium until a future instant. */
-export const persistPremium = async (manager: EntityManager | undefined, learnerId: string): Promise<void> => {
-    await manager?.query(INSERT_PREMIUM, [learnerId, "2099-01-01T00:00:00.000Z"])
+/** Stores the demo topic with the path of one source module, as an import leaves it. */
+export const persistDemoTopic = async (manager: EntityManager | undefined): Promise<void> => {
+    await manager
+        ?.createQueryBuilder()
+        .insert()
+        .into("lesson_topics")
+        .values({
+            topic: "demo-topic",
+            title: "Demo topic",
+            source_note: "Demo course module 0",
+            description: "About the demo topic.",
+            prerequisites: ["Know the demo."],
+            related: ["plain-topic"],
+            path: demoModuleStepsOf(0),
+            ref: "v1",
+            imported_at: new Date("2026-01-01T00:00:00.000Z"),
+        })
+        .orIgnore()
+        .execute()
 }
 
 /** The activity of the demo lesson a grading call asks for; override the field that matters to the case. */
@@ -406,13 +428,3 @@ export const activityParamsOf: (overrides?: Partial<LessonActivityParams>) => Le
         activityId: "demo--predict",
         locale: "vi",
     })
-
-const INSERT_TOPIC = sql`INSERT INTO lesson_topics (topic, title, source_note, description, prerequisites, related, path, ref, imported_at)
-VALUES ('demo-topic', 'Demo topic', 'Demo course module 0', 'About the demo topic.', '["Know the demo."]'::jsonb,
-    '["plain-topic"]'::jsonb, $1::jsonb, 'v1', now())
-ON CONFLICT DO NOTHING`
-
-/** Stores the demo topic with the path of one source module, as an import leaves it. */
-export const persistDemoTopic = async (manager: EntityManager | undefined): Promise<void> => {
-    await manager?.query(INSERT_TOPIC, [JSON.stringify(demoModuleStepsOf(0))])
-}

@@ -15,7 +15,10 @@ export class GetCoursePredictionsHandler extends ICQRSHandler<GetCoursePredictio
     }
 
     protected override process(query: GetCoursePredictionsQuery): Promise<CoursePredictionsView> {
-        const { lessonId, locale } = query.params.request
-        return this.cases.predictions(query.params.principal.id, lessonId, locale)
+        return this.cases.predictions(
+            query.params.principal.id,
+            query.params.request.lessonId,
+            query.params.request.locale,
+        )
     }
 }
