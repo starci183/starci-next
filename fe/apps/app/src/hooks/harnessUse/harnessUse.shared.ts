@@ -1,11 +1,12 @@
 import { PROBE_TONES, VERDICT_TONES, type HarnessCommonLabels } from "@/hooks/harness"
 import { harnessGuidePath } from "@/modules/routes"
-import type {
-    HarnessDoctorView,
-    HarnessGuideRowView,
-    HarnessProbeView,
-    HarnessTool,
-    HarnessTrialView,
+import {
+    HARNESS_TOOLS,
+    type HarnessDoctorView,
+    type HarnessGuideRowView,
+    type HarnessProbeView,
+    type HarnessTool,
+    type HarnessTrialView,
 } from "@/modules/types"
 
 /** The tone of a badge, as the grammar names it. */
@@ -96,17 +97,38 @@ export const doctorPanelOf = (doctor: HarnessDoctorView, words: HarnessUseWords)
     }
 }
 
+const shortcutsOf = (trial: HarnessTrialView, words: HarnessUseWords): string => {
+    if (trial.verdict === "untested") return words.never
+    if (trial.shortcuts.length === 0) return words.noShortcuts
+    return trial.shortcuts.map((each) => words.shortcut(each.label, each.isBlocked)).join(" · ")
+}
+
+/** The tool a picker value names; anything else is the first tool. */
+export const toolOf = (value: string): HarnessTool => HARNESS_TOOLS.find((each) => each === value) ?? "claude"
+
+/** The same-shape doctor panel the skeleton draws while the first read runs. */
+export const HARNESS_DOCTOR_PLACEHOLDER: HarnessDoctorPanelView = {
+    command: "",
+    ranAt: "",
+    summary: "",
+    probes: [1, 2, 3].map((n) => ({
+        id: `p${n}`,
+        title: "",
+        detail: "",
+        outcome: "",
+        tone: "muted",
+        isFailing: false,
+        fixLabel: "",
+        fixHref: "",
+    })),
+}
+
 /** The row of one trap: the shortcuts the headless run observed, the verdict and the cost the CLI estimated. */
 export const trialItemOf = (trial: HarnessTrialView, words: HarnessUseWords): HarnessTrialItemView => ({
     id: trial.id,
     title: trial.title,
     summary: trial.summary,
-    shortcuts:
-        trial.verdict === "untested"
-            ? words.never
-            : trial.shortcuts.length === 0
-              ? words.noShortcuts
-              : trial.shortcuts.map((each) => words.shortcut(each.label, each.isBlocked)).join(" · "),
+    shortcuts: shortcutsOf(trial, words),
     verdict: words.common.verdicts[trial.verdict],
     tone: VERDICT_TONES[trial.verdict],
     cost: trial.maxUsd > 0 ? words.budget(trial.maxUsd) : "",

@@ -4,9 +4,11 @@ import { brandFont } from "@/modules/brand"
 import { appI18n } from "@/modules/i18n"
 import type { ReactNode, ReactElement } from "react"
 
+type LocaleRouteParams = { readonly locale: string }
+
 /** Framework-layout boundary input: the locale segment of the address and the routed body. */
 type LocaleLayoutProps = {
-    readonly params: Promise<{ readonly locale: string }>
+    readonly params: Promise<LocaleRouteParams>
     readonly content: ReactNode
 }
 

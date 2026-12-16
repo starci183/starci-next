@@ -10,10 +10,12 @@ type LandingErrorPageBaseProps = {
     readonly staticsBaseUrl: string
 }
 
+type LandingErrorPageBaseOn = { readonly retry: () => void }
+
 /** What the error page reads: its resolved words and its one command, retry the segment. */
 type LandingErrorPageBaseContract = {
     readonly props: LandingErrorPageBaseProps
-    readonly on: { readonly retry: () => void }
+    readonly on: LandingErrorPageBaseOn
 }
 
 /** The pure error page of the landing: the page-level empty state a render failure shows, home as the primary and retry as the secondary. */

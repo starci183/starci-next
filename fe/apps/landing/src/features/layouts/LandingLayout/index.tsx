@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server"
 import type { ReactNode, ReactElement } from "react"
 import { Button } from "@starci/grammar/common"
 import { BrandLockup, SiteShell } from "@starci-next/ui"
-import { LocaleSwitch } from "@/components/blocks/LocaleSwitch"
+import { LandingLocaleSwitch } from "@/components/blocks/LandingLocaleSwitch"
 import { appUrl } from "@/modules/config"
 import { LANDING_ROUTES } from "@/modules/routes"
 
@@ -32,7 +32,7 @@ export const LandingLayout = async (props: LandingLayoutProps): Promise<ReactEle
             }
             actions={
                 <>
-                    <LocaleSwitch />
+                    <LandingLocaleSwitch />
                     <Button variant="border" href={`${appUrl()}/sign-in`}>
                         {t("signIn")}
                     </Button>

@@ -1,6 +1,6 @@
 import { Button, Cluster, IconTile, Stack, Text } from "@starci/grammar/common"
-import { ArrowPathIcon, ClockIcon, EnvelopeIcon } from "@heroicons/react/24/outline"
 import type { ReactNode } from "react"
+import { AUTH_LINK_GLYPHS } from "../../leaves/Icon"
 import { AuthCardHeading } from "../AuthCardHeading"
 
 /** The three facts of a link that no longer works. */
@@ -17,13 +17,6 @@ type AuthLinkNoticeProps = {
     readonly actionHref: string
 }
 
-/** The glyph and key of each fact, in reading order. */
-const FACT_GLYPHS = [
-    { id: "once", source: ArrowPathIcon },
-    { id: "expires", source: ClockIcon },
-    { id: "again", source: EnvelopeIcon },
-] as const
-
 /** The card of a link that was used, has expired or is incomplete: the picture, the verdict, three icon facts and the way back. */
 export const AuthLinkNotice = (props: AuthLinkNoticeProps) => (
     <Stack gap="section">
@@ -31,7 +24,7 @@ export const AuthLinkNotice = (props: AuthLinkNoticeProps) => (
         <AuthCardHeading title={props.title} subtitle={props.text} level={1} />
         {props.facts === undefined ? null : (
             <Cluster gap="row" justify="center">
-                {FACT_GLYPHS.map((fact) => (
+                {AUTH_LINK_GLYPHS.map((fact) => (
                     <Stack key={fact.id} gap="identity">
                         <IconTile source={fact.source} tone="neutral" />
                         <Text role="body" tone="muted">

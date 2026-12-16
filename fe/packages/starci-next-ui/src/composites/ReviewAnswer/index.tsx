@@ -35,7 +35,7 @@ export const ReviewAnswer = (props: ReviewAnswerProps) => {
                 {props.back.grades.map((each) => (
                     <Stack key={each.grade} gap="identity" align="center">
                         <Button
-                            variant={each.grade === "GOOD" ? "primary" : "border"}
+                            variant="border"
                             isDisabled={props.item.isGrading}
                             onPress={() => props.on.grade(each.grade)}
                         >

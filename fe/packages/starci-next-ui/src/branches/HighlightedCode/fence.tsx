@@ -23,8 +23,10 @@ export type HighlightedFenceProps = {
     readonly highlightLines?: ReadonlyArray<number>
 }
 
+type CopyCodeProps = { readonly code: string; readonly words: HighlightedFenceCopy }
+
 /** The Copy command of a fence: writes the code as written and says so. */
-const CopyCode = (props: { readonly code: string; readonly words: HighlightedFenceCopy }) => {
+const CopyCode = (props: CopyCodeProps) => {
     const [isCopied, setIsCopied] = useState(false)
     const copy = (): void => {
         navigator.clipboard
@@ -33,7 +35,7 @@ const CopyCode = (props: { readonly code: string; readonly words: HighlightedFen
             .catch(() => setIsCopied(false))
     }
     return (
-        <Button variant="border" size="sm" onPress={copy}>
+        <Button variant="border" onPress={copy}>
             {isCopied ? props.words.copied : props.words.copy}
         </Button>
     )

@@ -66,8 +66,10 @@ type PracticeResultProps = {
     readonly onSolution: () => void
 }
 
+type ExampleDetailProps = { readonly example: PracticeExampleRun; readonly labels: PracticeResultLabels }
+
 /** The detail of an example test: what went in, what was expected and what came out. */
-const ExampleDetail = (props: { readonly example: PracticeExampleRun; readonly labels: PracticeResultLabels }) => (
+const ExampleDetail = (props: ExampleDetailProps) => (
     <Stack gap="inline">
         <FencedCodeBlock label={props.labels.input} code={props.example.input} />
         <FencedCodeBlock label={props.labels.expected} code={props.example.expected} />
@@ -86,8 +88,10 @@ const rowOf = (row: PracticeTestRow, labels: PracticeResultLabels): ListRowData 
         : { detail: <ExampleDetail example={row.example} labels={labels} /> }),
 })
 
+type TestsProps = { readonly rows: ReadonlyArray<PracticeTestRow>; readonly labels: PracticeResultLabels }
+
 /** The per-test list of a run. */
-const Tests = (props: { readonly rows: ReadonlyArray<PracticeTestRow>; readonly labels: PracticeResultLabels }) => (
+const Tests = (props: TestsProps) => (
     <Section
         kind="list"
         ariaLabel={props.labels.tests}

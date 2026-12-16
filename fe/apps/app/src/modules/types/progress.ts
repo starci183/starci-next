@@ -34,13 +34,15 @@ export type ProgressActivityEntry = {
     readonly when: string
 }
 
-/** A part of the page: its figures and lists, or null when its source could not be read. */
-export type ProgressBlockView = {
-    readonly figures?: {
+type ProgressBlockViewFigures = {
         readonly title: string
         readonly items: ReadonlyArray<ProgressFigureView>
         readonly link?: ProgressLinkView
     }
+
+/** A part of the page: its figures and lists, or null when its source could not be read. */
+export type ProgressBlockView = {
+    readonly figures?: ProgressBlockViewFigures
     readonly lists: ReadonlyArray<ProgressListView>
 }
 
@@ -54,7 +56,7 @@ export type ProgressPageView = {
     readonly activity: ReadonlyArray<ProgressActivityEntry>
     /** Set when nothing has been measured yet: the invitation rows stand in for the sections. */
     readonly firstVisit: ReadonlyArray<ListRowData> | null
-    /** The plan line under the page title: "Gói miễn phí" for a free learner, nothing for a subscriber. */
+    /** The plan line under the page title: "Goi mien phi" for a free learner, nothing for a subscriber. */
     readonly isFree: boolean
 }
 

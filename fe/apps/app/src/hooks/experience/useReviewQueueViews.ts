@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl"
 import type { ExperienceReviewersView, ReviewItemView, ReviewQueueView } from "@/hooks/swr"
 import { reviewItemPath } from "@/modules/routes"
 import type { ReviewPreviewView, ReviewQueueScreenView } from "@/modules/types"
-import { plainLineOf, slaToneOf, stateToneOf } from "./experience.shared"
-import { crumbOf, daysUntil, itemNameOf, itemShortNameOf, useReviewWords, type ReviewWords } from "./useReviewWords"
+import { crumbOf, daysUntil, itemNameOf, itemShortNameOf, plainLineOf, slaToneOf, stateToneOf } from "./experience.shared"
+import { useExperienceReviewWords, type ExperienceReviewWords } from "./useExperienceReviewWords"
 
 /** The translator of the queue's namespace. */
 type QueueTranslator = ReturnType<typeof useTranslations<"app.experience.queue">>
@@ -24,7 +24,7 @@ export type ReviewItemHeaderView = {
 /** What the mapping of the read needs. */
 type ReviewQueueContext = {
     readonly t: QueueTranslator
-    readonly words: ReviewWords
+    readonly words: ExperienceReviewWords
     readonly isTeacher: boolean
 }
 
@@ -182,7 +182,7 @@ export interface ReviewQueueViews {
 /** Binds the review mappings to the queue words and to whether the reader is the teacher. */
 export const useReviewQueueViews = (isTeacher: boolean): ReviewQueueViews => {
     const t = useTranslations("app.experience.queue")
-    const words = useReviewWords()
+    const words = useExperienceReviewWords()
     const context: ReviewQueueContext = { t, words, isTeacher }
     return {
         preview: (item, history) => previewOf(item, history, context),

@@ -19,22 +19,8 @@ export class ApiFailure extends Error {
     }
 }
 
-/** The stable code a topic read answers when the segment names no topic. */
-const TOPIC_NOT_FOUND_CODE = "LESSON_TOPIC_NOT_FOUND"
-
-/** True when the failure says the topic does not exist (an old link may carry a lesson id there). */
-export const isTopicNotFound = (error: unknown): boolean =>
-    error instanceof ApiFailure && error.code === TOPIC_NOT_FOUND_CODE
-
-/** The stable code of an attempt whose revision already holds another answer. */
-const REVISION_CONFLICT_CODE = "ATTEMPT_REVISION_CONFLICT"
-
-/** True when the revision was already used by a different answer: bump it and send again. */
-export const isRevisionConflict = (error: unknown): boolean =>
-    error instanceof ApiFailure && error.code === REVISION_CONFLICT_CODE
-
 /** True when the failure asks for Premium. It branches on the stable code and never on the status. */
-export const isPremiumRequired = (error: unknown): boolean =>
+const isPremiumRequired = (error: unknown): boolean =>
     error instanceof ApiFailure && error.code === PREMIUM_REQUIRED_CODE
 
 /** True when the back end refused the read to this reader (kind `forbidden`, or the Premium code): the slot draws its forbidden status. */

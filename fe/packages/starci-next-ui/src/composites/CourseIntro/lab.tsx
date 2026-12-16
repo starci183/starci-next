@@ -6,7 +6,7 @@ export type CourseIntroLabRowView = {
     readonly id: string
     readonly title: string
     readonly status: CourseCaseStatus
-    /** The words of the state ("qua", "chưa chạy"). */
+    /** The words of the state ("qua", "chua chay"). */
     readonly statusLabel: string
 }
 
@@ -20,14 +20,14 @@ export type CourseIntroLabView = {
     readonly figure: string
     /** Passed cases out of all, 0 to 100. */
     readonly percent: number
-    /** The shape of the lab in one line ("2 dịch vụ · 2 ca bình thường · 6 ca sự cố"). */
+    /** The shape of the lab in one line ("2 dich vu · 2 ca binh thuong · 6 ca su co"). */
     readonly meta: string
     /** The first cases, in the order the learner meets them. */
     readonly rows: ReadonlyArray<CourseIntroLabRowView>
     /** The line for the cases not listed ("+ 5 ca"); empty when every case is listed. */
     readonly more: string
     readonly start: string
-    /** What finishing means, under the command ("Sửa một file tới khi cả 8 ca đều qua"). */
+    /** What finishing means, under the command ("Sua mot file toi khi ca 8 ca deu qua"). */
     readonly caption: string
 }
 
@@ -61,7 +61,7 @@ export const CourseIntroLab = (props: CourseIntroLabProps) => {
                 </Stack>
                 <Stack gap="inline">
                     {view.rows.map((row) => (
-                        <Cluster key={row.id} gap="inline" justify="between" align="center">
+                        <Cluster key={row.id} gap="identity" justify="between" align="center">
                             <Text isLoading={isLoading}>{row.title}</Text>
                             <InlineStatus state={STATE[row.status]} label={row.statusLabel} />
                         </Cluster>

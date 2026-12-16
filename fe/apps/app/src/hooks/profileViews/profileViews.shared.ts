@@ -14,7 +14,7 @@ import { CV_PARTS, partWordsOf, platformWordsOf, type ProfileTranslate } from "@
 
 type Item = MyExperienceView["items"][number]
 
-/** The verified items that make CV lines: Essentials, Projects, Harness and Luyện code. */
+/** The verified items that make CV lines: Essentials, Projects, Harness and Practice. */
 export const cvItemsOf = (data: MyExperienceView | undefined): ReadonlyArray<Item> =>
     (data?.items ?? []).filter((item) => item.state === "verified" && CV_PARTS.has(item.part))
 

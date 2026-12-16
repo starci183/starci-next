@@ -8,7 +8,7 @@ import type {
 import type { InputVariables, QueryParams } from "../types"
 
 /**
- * The timeline of the newest red run of one case ("Chuyện vừa xảy ra"), its own query (owner 2026-11-28): the lesson query stands at the
+ * The timeline of the newest red run of one case ("What just happened"), its own query (owner 2026-11-28): the lesson query stands at the
  * API's field cap (GRAPHQL_FIELDS_MAX 300), and the timeline belongs to a run, not to the record. Null when the machine uploaded none.
  */
 const query1: TypedDocumentNode<CourseCaseTraceQuery, CourseCaseTraceQueryVariables> = gql`

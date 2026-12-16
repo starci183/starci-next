@@ -17,7 +17,7 @@ const patternRowOf = (t: ProgressTranslate, pattern: Practice["patterns"][number
     percent: pattern.problemCount === 0 ? 0 : Math.round((pattern.acceptedCount / pattern.problemCount) * 100),
 })
 
-/** The Luyện code part: how many problems are Accepted of all, the patterns under way and done, then a row per pattern with progress. */
+/** The Practice part: how many problems are Accepted of all, the patterns under way and done, then a row per pattern with progress. */
 export const practiceOf = (t: ProgressTranslate, data: LearnerProgress["practice"]): ProgressBlockView | null => {
     if (data === null) return null
     return {

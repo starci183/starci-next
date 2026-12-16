@@ -27,8 +27,10 @@ type Frame = Opening & { readonly nodes: Array<RichNode>; readonly lines: Array<
 /** The name of a container: a letter, then letters, digits, dashes or underscores. */
 const NAME = /^[A-Za-z][\w-]*/u
 
+type ValueOf = { readonly value: string; readonly rest: string }
+
 /** The value at the start of `text`: quoted (up to the closing quote) or a run up to the next space, and what follows it. */
-const valueOf = (text: string): { readonly value: string; readonly rest: string } => {
+const valueOf = (text: string): ValueOf => {
     const quote = text.charAt(0)
     const end = quote === '"' || quote === "'" ? text.indexOf(quote, 1) : -1
     if (end > 0) return { value: text.slice(1, end), rest: text.slice(end + 1) }
@@ -48,15 +50,19 @@ const attrsOf = (text: string): Readonly<Record<string, string>> => {
     return attrs
 }
 
+type Enclosed = { readonly inner: string; readonly rest: string }
+
 /** The text between `open` and `close` at the start of `text`, and what follows it; an empty text and all of `text` when it does not start with `open`. */
-const enclosed = (text: string, open: string, close: string): { readonly inner: string; readonly rest: string } => {
+const enclosed = (text: string, open: string, close: string): Enclosed => {
     const end = text.startsWith(open) ? text.indexOf(close) : -1
     if (end < 0) return { inner: "", rest: text }
     return { inner: text.slice(open.length, end), rest: text.slice(end + close.length).trimStart() }
 }
 
+type ColonsOf = { readonly count: number; readonly after: string }
+
 /** The colons at the start of a line indented by at most three spaces and what follows them, or undefined when the line has fewer than three. */
-const colonsOf = (line: string): { readonly count: number; readonly after: string } | undefined => {
+const colonsOf = (line: string): ColonsOf | undefined => {
     const trimmed = line.trimStart()
     if (line.length - trimmed.length > 3) return undefined
     const after = trimmed.replace(/^:+/u, "")

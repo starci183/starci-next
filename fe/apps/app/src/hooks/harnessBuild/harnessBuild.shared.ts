@@ -48,13 +48,15 @@ export type HarnessSelectedStageView = {
     readonly steps: ReadonlyArray<HarnessStepView>
 }
 
+type HarnessBuildScreenViewRepository = { readonly isBound: boolean; readonly name: string; readonly audience: string }
+
 /** The build as drawn. */
 export type HarnessBuildScreenView = {
     readonly id: string
     readonly title: string
     readonly summary: string
     readonly keys: string
-    readonly repository: { readonly isBound: boolean; readonly name: string; readonly audience: string }
+    readonly repository: HarnessBuildScreenViewRepository
     readonly pullCommand: string
     readonly ranAt: string
     readonly stages: ReadonlyArray<HarnessStageItemView>
@@ -114,7 +116,7 @@ export const HARNESS_BUILD_PLACEHOLDER: HarnessBuildScreenView = {
 const selectedOf = (build: HarnessBuildView, raw: string | undefined): HarnessStageView | undefined =>
     build.stages.find((stage) => stage.id === raw) ??
     build.stages.find((stage) => stage.outcome !== "green") ??
-    build.stages[build.stages.length - 1]
+    build.stages.at(-1)
 
 /** The mark the log prints for each outcome of a case. */
 const MARKS: Readonly<Record<HarnessE2eCaseView["outcome"], string>> = { green: "✓", red: "✗", untested: "·" }
@@ -122,25 +124,19 @@ const MARKS: Readonly<Record<HarnessE2eCaseView["outcome"], string>> = { green: 
 /** The log of the newest run of a stage, as the terminal of the learner's machine printed it. */
 const logOf = (stage: HarnessStageView): ReadonlyArray<string> => [
     `$ npm run e2e -- --stage ${stage.id}`,
-    ...stage.cases.map(
-        (each) => `  ${MARKS[each.outcome]} ${each.title}${each.detail === "" ? "" : `  ${each.detail}`}`,
-    ),
+    ...stage.cases.map((each) => {
+        const suffix = each.detail === "" ? "" : `  ${each.detail}`
+        return `  ${MARKS[each.outcome]} ${each.title}${suffix}`
+    }),
 ]
 
 /** The stage rows of a build, the one named selected. */
-const stageRowsOf = (
-    build: HarnessBuildView,
-    selectedId: string,
-    words: HarnessBuildWords,
-): ReadonlyArray<HarnessStageItemView> =>
+const stageRowsOf = (build: HarnessBuildView, selectedId: string, words: HarnessBuildWords): ReadonlyArray<HarnessStageItemView> =>
     build.stages.map((each) => ({
         id: each.id,
         title: each.title,
         summary: each.summary,
-        count:
-            each.proof === "NONE"
-                ? words.count(each.passed, each.total)
-                : `${words.count(each.passed, each.total)} · ${words.common.proofs[each.proof]}`,
+        count: each.proof === "NONE" ? words.count(each.passed, each.total) : `${words.count(each.passed, each.total)} · ${words.common.proofs[each.proof]}`,
         outcome: words.common.outcomes[each.outcome],
         tone: OUTCOME_TONES[each.outcome],
         isSelected: each.id === selectedId,
@@ -148,11 +144,7 @@ const stageRowsOf = (
     }))
 
 /** The stage on screen as drawn. */
-const selectedViewOf = (
-    build: HarnessBuildView,
-    stage: HarnessStageView,
-    words: HarnessBuildWords,
-): HarnessSelectedStageView => {
+const selectedViewOf = (build: HarnessBuildView, stage: HarnessStageView, words: HarnessBuildWords): HarnessSelectedStageView => {
     const outcomeOf = (outcome: HarnessE2eOutcome): string => words.common.outcomes[outcome]
     return {
         id: stage.id,

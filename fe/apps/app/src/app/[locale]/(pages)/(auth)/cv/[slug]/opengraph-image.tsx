@@ -55,13 +55,6 @@ type PublicCvImageInput = {
     readonly words: PublicCvImageWords
 }
 
-/** The colours of the card: the light surface of the app. */
-const INK = "#171717"
-const MUTED = "#6b6b6b"
-const BORDER = "#e5e5e5"
-const ACCENT = "#e11d48"
-const OK = "#047857"
-
 /** The first letters of a name: up to two, from its first and last word. */
 const initialsOf = (name: string): string => {
     const words = name
@@ -69,77 +62,46 @@ const initialsOf = (name: string): string => {
         .split(/\s+/u)
         .filter((word) => word !== "")
     const first = words[0]?.[0] ?? ""
-    const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? "") : ""
+    const last = words.length > 1 ? (words.at(-1)?.[0] ?? "") : ""
     return `${first}${last}`.toUpperCase()
 }
 
+type HeadProps = { readonly words: PublicCvImageWords }
+
 /** The head every preview shares: the brand mark and the verified badge. */
-const Head = (props: { readonly words: PublicCvImageWords }): ReactElement => (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-                style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: 44,
-                    height: 44,
-                    borderRadius: 12,
-                    background: ACCENT,
-                    color: "#ffffff",
-                    fontSize: 26,
-                    fontWeight: 700,
-                }}
-            >
+const Head = (props: HeadProps): ReactElement => (
+    <div tw="flex items-center justify-between w-full">
+        <div tw="flex items-center">
+            <div tw="flex items-center justify-center w-11 h-11 rounded-xl bg-black text-white text-2xl font-bold mr-3.5">
                 S
             </div>
-            <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: INK }}>{props.words.brand}</div>
+            <div tw="flex text-3xl font-bold text-black">{props.words.brand}</div>
         </div>
-        <div
-            style={{
-                display: "flex",
-                padding: "8px 18px",
-                borderRadius: 999,
-                background: "#ecfdf5",
-                color: OK,
-                fontSize: 22,
-                fontWeight: 600,
-            }}
-        >
+        <div tw="flex px-4 py-2 rounded-full border border-current text-xl font-semibold text-black">
             {props.words.badge}
         </div>
     </div>
 )
 
-/** The card around a preview: white, one hairline, the head on top and the address at the foot. */
-const Card = (props: {
+type CardProps = {
     readonly words: PublicCvImageWords
     readonly address: string
     readonly children: ReactElement
-}): ReactElement => (
-    <div
-        style={{
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-            width: "100%",
-            height: "100%",
-            padding: 56,
-            background: "#ffffff",
-            border: `2px solid ${BORDER}`,
-            color: INK,
-        }}
-    >
+}
+
+/** The card around a preview: white, one hairline, the head on top and the address at the foot. */
+const Card = (props: CardProps): ReactElement => (
+    <div tw="flex flex-col justify-between w-full h-full p-14 bg-white border-2 border-current text-black">
         <Head words={props.words} />
         {props.children}
-        <div style={{ display: "flex", fontSize: 22, color: MUTED }}>{props.address}</div>
+        <div tw="flex text-xl opacity-60">{props.address}</div>
     </div>
 )
 
 /** The preview of a link with no CV or a private one: the generic card, with no name and no sign that a CV exists. */
 const genericOf = (words: PublicCvImageWords, address: string): ReactElement => (
     <Card words={words} address={address}>
-        <div style={{ display: "flex", fontSize: 56, fontWeight: 700, lineHeight: 1.2 }}>{words.generic}</div>
+        <div tw="flex text-5xl font-bold leading-tight">{words.generic}</div>
     </Card>
 )
 
@@ -152,53 +114,41 @@ const publicCvImageOf = async (input: PublicCvImageInput): Promise<ReactElement>
     const read = await readPublicCv(input.slug, input.locale)
     if (read.status !== "found") return genericOf(input.words, address)
     const { cv } = read
-    const sources = [...new Set(cv.lines.map((line) => line.source))].map(input.words.part).join(", ")
+    const sources = [...new Set(cv.lines.map((line) => line.source))].map((source) => input.words.part(source)).join(", ")
     const lines = cv.lines.slice(0, SHOWN_LINES)
     const hidden = cv.lines.length - lines.length
     return (
         <Card words={input.words} address={address}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            width: 96,
-                            height: 96,
-                            borderRadius: 48,
-                            background: "#f3f3f3",
-                            fontSize: 38,
-                            fontWeight: 700,
-                        }}
-                    >
+            <div tw="flex flex-col">
+                <div tw="flex items-center mb-7">
+                    <div tw="flex items-center justify-center w-24 h-24 rounded-full border border-current text-4xl font-bold mr-7">
                         {initialsOf(cv.displayName)}
                     </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-                        <div style={{ display: "flex", fontSize: 54, fontWeight: 700 }}>{cv.displayName}</div>
-                        <div style={{ display: "flex", fontSize: 24, color: MUTED }}>
+                    <div tw="flex flex-col">
+                        <div tw="flex text-5xl font-bold mb-1.5">{cv.displayName}</div>
+                        <div tw="flex text-2xl opacity-60">
                             {[input.words.count(cv.lines.length), sources].filter((part) => part !== "").join(" · ")}
                         </div>
                     </div>
                 </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div tw="flex flex-col mb-7">
                     {lines.map((line) => (
-                        <div key={line.verificationCode} style={{ display: "flex", fontSize: 26, lineHeight: 1.3 }}>
+                        <div key={line.verificationCode} tw="flex text-2xl leading-snug mb-3">
                             {line.line.replaceAll("**", "")}
                         </div>
                     ))}
-                    {hidden > 0 ? (
-                        <div style={{ display: "flex", fontSize: 24, color: MUTED }}>{input.words.more(hidden)}</div>
-                    ) : null}
+                    {hidden > 0 ? <div tw="flex text-2xl opacity-60">{input.words.more(hidden)}</div> : null}
                 </div>
-                <div style={{ display: "flex", fontSize: 22, fontWeight: 600, color: OK }}>{input.words.trail}</div>
+                <div tw="flex text-xl font-semibold text-black">{input.words.trail}</div>
             </div>
         </Card>
     )
 }
 
+type RouteParams = { readonly locale: string; readonly slug: string }
+
 /** The route's framework inputs: the locale and the slug of the address. */
-type ImageProps = { readonly params: Promise<{ readonly locale: string; readonly slug: string }> }
+type ImageProps = { readonly params: Promise<RouteParams> }
 
 /** The preview a pasted CV link shows: the owner and the signed lines when the CV is public, the generic StarCi card when it is not. */
 const Image = async (props: ImageProps): Promise<ImageResponse> => {

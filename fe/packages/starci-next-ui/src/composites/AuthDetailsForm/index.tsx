@@ -1,11 +1,14 @@
-"use client"
-
 import { useState } from "react"
 import { AuthPasswordLength } from "../AuthPasswordLength"
 import { Button, Checkbox, Cluster, Form, Input, Stack, Text, TextAction } from "@starci/grammar/common"
 
-/** The three detail forms: sign in, create an account, ask for a reset link. */
 type AuthDetailsShape = "signIn" | "signUp" | "forgot"
+type AuthDetailsLabelsPasswordLength = {
+    readonly label: string
+    readonly min: number
+    readonly max: number
+    readonly reading: (count: number) => string
+}
 
 /** The words of the details form, resolved by the connected block. */
 export interface AuthDetailsLabels {
@@ -15,12 +18,7 @@ export interface AuthDetailsLabels {
     readonly newPassword: string
     readonly confirm: string
     /** The length rule of a new password: its words, bounds and the reading beside the gauge. */
-    readonly passwordLength: {
-        readonly label: string
-        readonly min: number
-        readonly max: number
-        readonly reading: (count: number) => string
-    }
+    readonly passwordLength: AuthDetailsLabelsPasswordLength
     readonly emailPlaceholder: string
     readonly passwordPlaceholder: string
     readonly confirmPlaceholder: string
@@ -91,8 +89,10 @@ type PasswordFieldProps = {
     readonly onForgot: (() => void) | undefined
 }
 
+type PasswordLabelRowProps = { readonly labels: AuthDetailsLabels; readonly onForgot: () => void }
+
 /** The label row of the sign-in password field: the label and, beside it, the way to a reset. */
-const PasswordLabelRow = (props: { readonly labels: AuthDetailsLabels; readonly onForgot: () => void }) => (
+const PasswordLabelRow = (props: PasswordLabelRowProps) => (
     <Cluster gap="inline" justify="between">
         {/* The field label's weight (medium), since the Input's own label is hidden for this row. */}
         <Text role="label.item">{props.labels.password}</Text>

@@ -1,10 +1,12 @@
 import { CombinedGraphQLErrors } from "@apollo/client"
 import { ApiFailure } from "@/modules/failure"
 
+type ExtensionsOf = { readonly code: string | undefined; readonly kind: string | undefined; readonly status: number }
+
 /** What the first GraphQL error carries in `extensions`: the stable code, how it travels and the status; each undefined or 0 when absent. */
 const extensionsOf = (
     error: CombinedGraphQLErrors,
-): { readonly code: string | undefined; readonly kind: string | undefined; readonly status: number } => {
+): ExtensionsOf => {
     const extensions = error.errors[0]?.extensions
     return {
         code: typeof extensions?.code === "string" ? extensions.code : undefined,

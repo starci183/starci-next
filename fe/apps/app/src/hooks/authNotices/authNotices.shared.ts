@@ -15,6 +15,12 @@ const NOTICE_TONES = {
     unavailable: "negative",
 } as const satisfies Record<NonNullable<AuthState["notice"]>, AuthNoticeTone>
 
+const descriptionOf = (notice: NonNullable<AuthState["notice"]>, t: Translator): string | undefined => {
+    if (notice === "notConfirmed") return t("notice.notConfirmedDetail")
+    if (notice === "passwordReset") return t("notice.passwordResetDetail")
+    return undefined
+}
+
 /** The notice above the form: a refused credential pair or a throttled sign-in first, then the one-off notice of the state. */
 export const noticeOf = (state: AuthState, t: Translator): AuthNoticeView | undefined => {
     if (state.problem?.kind === "credentials")
@@ -22,13 +28,11 @@ export const noticeOf = (state: AuthState, t: Translator): AuthNoticeView | unde
     if (state.problem?.kind === "rateLimited")
         return { tone: "cautionary", title: t("notice.rateLimited"), description: undefined }
     if (state.notice === undefined) return undefined
-    const description =
-        state.notice === "notConfirmed"
-            ? t("notice.notConfirmedDetail")
-            : state.notice === "passwordReset"
-              ? t("notice.passwordResetDetail")
-              : undefined
-    return { tone: NOTICE_TONES[state.notice], title: t(`notice.${state.notice}`), description }
+    return {
+        tone: NOTICE_TONES[state.notice],
+        title: t(`notice.${state.notice}`),
+        description: descriptionOf(state.notice, t),
+    }
 }
 
 /** The message under each field, from the problem of the last refusal. */

@@ -33,9 +33,9 @@ export type HarnessDocLabels = {
     readonly outlineEmpty: string
 }
 
-/** The article page. */
-export type HarnessDocScreen = {
-    readonly props: {
+type HarnessDocScreenOn = { readonly retry: () => void }
+
+type HarnessDocScreenProps = {
         readonly header: PageHeaderContent
         readonly slot: DataSlot<HarnessDocPageView>
         readonly placeholder: HarnessDocPageView
@@ -44,19 +44,26 @@ export type HarnessDocScreen = {
         readonly docs: ReadonlyArray<HarnessDocNavItem>
         readonly common: HarnessCommonLabels
     }
-    readonly on: { readonly retry: () => void }
+
+/** The article page. */
+export type HarnessDocScreen = {
+    readonly props: HarnessDocScreenProps
+    readonly on: HarnessDocScreenOn
 }
 
 /** The same-shape article the skeleton draws while the first read runs. */
-export const HARNESS_DOC_PLACEHOLDER: HarnessDocPageView = {
+const HARNESS_DOC_PLACEHOLDER: HarnessDocPageView = {
     title: "",
     summary: "",
-    sections: [1, 2].map((n) => ({
-        id: `s${n}`,
-        title: "",
-        markdown: "",
-    })),
-    outline: [1, 2, 3].map((n) => ({ id: `o${n}`, label: "", href: `#o${n}` })),
+    sections: [
+        { id: "s1", title: "", markdown: "" },
+        { id: "s2", title: "", markdown: "" },
+    ],
+    outline: [
+        { id: "o1", label: "", href: "#o1" },
+        { id: "o2", label: "", href: "#o2" },
+        { id: "o3", label: "", href: "#o3" },
+    ],
 }
 
 /** What the route hands the article page: the article in the address. */
@@ -93,12 +100,15 @@ export const useHarnessDocScreen = (route: DocRoute): HarnessDocScreen => {
                 outlineTitle: t("outlineTitle"),
                 outlineEmpty: t("outlineEmpty"),
             },
-            docs: (list.data ?? []).map((doc) => ({
-                id: doc.slug,
-                title: doc.title.replaceAll("`", ""),
-                href: harnessDocPath(doc.slug),
-                isCurrent: doc.slug === route.slug,
-            })),
+            docs:
+                list.data === undefined
+                    ? []
+                    : list.data.map((doc) => ({
+                          id: doc.slug,
+                          title: doc.title.replaceAll("`", ""),
+                          href: harnessDocPath(doc.slug),
+                          isCurrent: doc.slug === route.slug,
+                      })),
             common,
         },
         on: { retry: () => void Promise.all([read.mutate(), list.mutate()]) },

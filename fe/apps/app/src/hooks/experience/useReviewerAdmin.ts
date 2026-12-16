@@ -11,7 +11,8 @@ import {
 } from "@/hooks/swr"
 import { useReviewerAdminLabels } from "./useReviewerAdminLabels"
 import { useReviewerWrite } from "./useReviewerWrite"
-import { REVIEW_PARTS, useReviewWords } from "./useReviewWords"
+import { SIDEBAR_PARTS } from "./experience.shared"
+import { useExperienceReviewWords } from "./useExperienceReviewWords"
 
 /** The choice of the reassign form that sends the item back to the teacher's queue. */
 const TEACHER_QUEUE = "teacher"
@@ -37,7 +38,7 @@ export const useReviewerAdmin = (
     reload: () => Promise<unknown>,
 ): ReviewerAdmin => {
     const t = useTranslations("app.experience.queue")
-    const words = useReviewWords()
+    const words = useExperienceReviewWords()
     const reviewers = useQueryExperienceReviewersSwr(isTeacher)
     const setReviewer = useMutateSetExperienceReviewerSwr()
     const assignWrite = useMutateAssignExperienceSwr()
@@ -47,7 +48,7 @@ export const useReviewerAdmin = (
     const labels = useReviewerAdminLabels()
     const appointCard: AppointReviewerCardProps = {
         labels: labels.appoint,
-        parts: REVIEW_PARTS.map((part) => ({ id: part, label: words.part(part) })),
+        parts: SIDEBAR_PARTS.map((part) => ({ id: part, label: words.part(part) })),
         value: form,
         isWorking: write.isWorking,
         outcome: write.outcome,

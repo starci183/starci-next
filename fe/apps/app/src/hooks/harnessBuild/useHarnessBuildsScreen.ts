@@ -40,9 +40,9 @@ export type HarnessBuildsLabels = {
     readonly filterLabel: string
 }
 
-/** The list of builds of part 1. */
-export type HarnessBuildsScreen = {
-    readonly props: {
+type HarnessBuildsScreenOn = { readonly retry: () => void; readonly filter: (id: string) => void }
+
+type HarnessBuildsScreenProps = {
         readonly header: PageHeaderContent
         readonly slot: DataSlot<ReadonlyArray<HarnessBuildItemView>>
         readonly placeholder: ReadonlyArray<HarnessBuildItemView>
@@ -51,11 +51,15 @@ export type HarnessBuildsScreen = {
         readonly filter: HarnessBuildFilter
         readonly tabs: ReadonlyArray<HarnessBuildFilterTab>
     }
-    readonly on: { readonly retry: () => void; readonly filter: (id: string) => void }
+
+/** The list of builds of part 1. */
+export type HarnessBuildsScreen = {
+    readonly props: HarnessBuildsScreenProps
+    readonly on: HarnessBuildsScreenOn
 }
 
 /** The same-shape list the skeleton draws while the first read runs. */
-export const HARNESS_BUILDS_PLACEHOLDER: ReadonlyArray<HarnessBuildItemView> = [1, 2, 3].map((n) => ({
+const HARNESS_BUILDS_PLACEHOLDER: ReadonlyArray<HarnessBuildItemView> = [1, 2, 3].map((n) => ({
     id: `placeholder-${n}`,
     title: "",
     summary: "",
@@ -67,17 +71,18 @@ export const HARNESS_BUILDS_PLACEHOLDER: ReadonlyArray<HarnessBuildItemView> = [
     href: `/${n}`,
 }))
 
-/** Where one build of the catalog stands. */
-const statusOf = (build: {
+type StatusOfBuild = {
     readonly stageCount: number
     readonly provedStages: number
     readonly practisingStages: number
-}): HarnessBuildStatus =>
-    build.stageCount > 0 && build.provedStages === build.stageCount
-        ? "proved"
-        : build.practisingStages > 0 || build.provedStages > 0
-          ? "practising"
-          : "todo"
+}
+
+/** Where one build of the catalog stands. */
+const statusOf = (build: StatusOfBuild): HarnessBuildStatus => {
+    if (build.stageCount > 0 && build.provedStages === build.stageCount) return "proved"
+    if (build.practisingStages > 0 || build.provedStages > 0) return "practising"
+    return "todo"
+}
 
 /** The connected list of builds: reads the catalog and words each build with its e2e and stage counts. */
 export const useHarnessBuildsScreen = (): HarnessBuildsScreen => {
@@ -123,9 +128,17 @@ export const useHarnessBuildsScreen = (): HarnessBuildsScreen => {
             tabs: (["all", "practising", "proved", "todo"] as const).map((id) => ({
                 id,
                 label: t(`filter.${id}`),
-                count: (read.data ?? []).filter((build) => id === "all" || statusOf(build) === id).length,
+                count:
+                    read.data === undefined
+                        ? 0
+                        : read.data.filter((build) => id === "all" || statusOf(build) === id).length,
             })),
         },
-        on: { retry: () => void read.mutate(), filter: (id) => setFilter(id as HarnessBuildFilter) },
+        on: {
+            retry: () => void read.mutate(),
+            filter: (id) => {
+                if (id === "all" || id === "practising" || id === "proved" || id === "todo") setFilter(id)
+            },
+        },
     }
 }

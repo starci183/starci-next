@@ -22,18 +22,16 @@ export const ConnectPanel = (props: ConnectPanelProps) => {
     const done = view.repo === "" ? 0 : 2
     return (
         <Section title={labels.connectTitle} headingLevel={2} caption={labels.connectNote} isLoading={props.isLoading}>
-            <Stack gap="region">
-                <Cluster gap="inline" align="center" wrap>
-                    {labels.connectFlow.flatMap((box, index) => [
-                        index === 0 ? null : (
-                            <Text key={`arrow-${box.title}`} tone="muted">
-                                →
-                            </Text>
-                        ),
-                        <SurfaceCard key={box.title} label={box.title} headingLevel={3}>
-                            <Text tone="muted">{box.note}</Text>
-                        </SurfaceCard>,
-                    ])}
+            <Stack gap="inline">
+                <Cluster gap="identity" align="center" wrap>
+                    {labels.connectFlow.map((box) => (
+                        <SurfaceCard key={box.title}>
+                            <Stack gap="identity">
+                                <Text isStrong>{box.title}</Text>
+                                <Text tone="muted">{box.note}</Text>
+                            </Stack>
+                        </SurfaceCard>
+                    ))}
                 </Cluster>
                 <Stepper
                     label={labels.connectTitle}

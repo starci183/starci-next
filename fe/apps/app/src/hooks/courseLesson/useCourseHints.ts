@@ -16,7 +16,7 @@ export type CourseHints = {
     /** Opens one level of a case's ladder; the back end opens one level at a time and keeps the count. */
     readonly open: (caseId: string, level: number) => void
     /**
-     * Records that the learner expanded a case's "Kẹt quá? Xem lời giải" the first time, so the server reveals its fix (owner 2026-11-28);
+     * Records that the learner expanded a case's "Stuck? View solution" the first time, so the server reveals its fix (owner 2026-11-28);
      * the page then reads the cases again, and the new mark reads the before-and-after block again. Once per case per page.
      */
     readonly openSolution: (caseId: string) => void

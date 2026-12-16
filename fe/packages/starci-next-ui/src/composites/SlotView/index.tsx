@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { isValidElement, type ReactNode } from "react"
 import { Alert, EmptyNotice } from "@starci/grammar/common"
 
 /** One read's exclusive status; only a settled ready slot carries items, and revalidation keeps its settled drawing. */
@@ -35,6 +35,8 @@ export type SlotRead<T> = {
     readonly isValidating?: boolean
 }
 
+type SlotViewPropsEmptyArtwork = { readonly src: string; readonly assetSlot: string }
+
 /**
  * Props for {@link SlotView}. `H` and `A` are what the header and the aside are made of: a node by default, or data a frame hands on (the
  * `header` of a `Page`).
@@ -55,7 +57,7 @@ export type SlotViewProps<T, H = ReactNode, A = ReactNode> = {
     /** Resolved supporting copy for the empty notice. */
     readonly emptyDescription?: string
     /** The picture of the empty notice (decorative), with the slot id it is requested under. */
-    readonly emptyArtwork?: { readonly src: string; readonly assetSlot: string }
+    readonly emptyArtwork?: SlotViewPropsEmptyArtwork
     /** Re-runs exactly the read that failed. */
     readonly onRetry?: () => void
     /** The ready tree, drawn once with the placeholder while the first read loads (`render(placeholder, true)`). */
@@ -78,15 +80,17 @@ export type SlotViewProps<T, H = ReactNode, A = ReactNode> = {
 /** What `frame` receives: the header and aside of the read, the body its status draws and whether the first read is loading. */
 export type SlotParts<H = ReactNode, A = ReactNode> = {
     /** The header of the read; without a `headerFallback` a status that has no settled view leaves it undefined, so give one when `H` is not a node. */
-    readonly header: H
-    readonly aside: A
+    readonly header: H | undefined
+    readonly aside: A | undefined
     readonly body: ReactNode
     /** True while the first read loads (the header, aside and body then draw the placeholder): hand it to `Page isLoading`. */
     readonly isLoading: boolean
 }
 
+type DescriptionOf = { readonly description?: string }
+
 /** The words under a notice, when the block supplies them. */
-const descriptionOf = (description: string | undefined): { readonly description?: string } =>
+const descriptionOf = (description: string | undefined): DescriptionOf =>
     description === undefined ? {} : { description }
 
 /** The forbidden recipe either collapses the secondary region or keeps its exit action visible. */
@@ -129,6 +133,10 @@ const emptyNotice = (props: Pick<SlotViewProps<unknown>, "emptyDescription" | "e
  * The one recipe for a slot's data status. No block writes its own loading, forbidden, error or empty branch; each one
  * renders through here, in the region's own place.
  */
+const toRenderable = (value: unknown): ReactNode =>
+    isValidElement(value) || typeof value === "string" || typeof value === "number" ? value : null
+
+/** Renders a DataSlot through the standard loading, forbidden, error, empty, or ready recipe. */
 export const SlotView = <T, H = ReactNode, A = ReactNode>(props: SlotViewProps<T, H, A>): ReactNode => {
     const { slot } = props
     const part = <P,>(
@@ -136,15 +144,15 @@ export const SlotView = <T, H = ReactNode, A = ReactNode>(props: SlotViewProps<T
         fallback: P | undefined,
         data: T | undefined,
         isLoading: boolean,
-    ): P => (data === undefined || make === undefined ? fallback : make(data, isLoading)) as P
+    ): P | undefined => (data === undefined || make === undefined ? fallback : make(data, isLoading))
     const parts = (body: ReactNode, data: T | undefined, isLoading: boolean): ReactNode => {
         const header = part(props.header, props.headerFallback, data, isLoading)
         const aside = part(props.aside, props.asideFallback, data, isLoading)
         return props.frame === undefined ? (
             <>
-                {header as ReactNode}
+                {toRenderable(header)}
                 {body}
-                {aside as ReactNode}
+                {toRenderable(aside)}
             </>
         ) : (
             props.frame({ header, aside, body, isLoading })

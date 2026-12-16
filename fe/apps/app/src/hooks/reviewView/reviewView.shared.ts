@@ -32,6 +32,12 @@ const clozeResultOf = (isCorrect: boolean | undefined): "correct" | "wrong" | un
     return isCorrect ? "correct" : "wrong"
 }
 
+const kindLabelOf = (item: RecallItemView, t: ReviewWords["t"]): string => {
+    if (item.source === "retrieval") return t("session.kindRetrieval")
+    if (item.cloze.length > 0) return t("session.kindCloze")
+    return t("session.kindDirect")
+}
+
 /** The item on screen with what the learner typed, picked and revealed. */
 export const itemScreenOf = (
     item: RecallItemView,
@@ -49,11 +55,7 @@ export const itemScreenOf = (
             ? t("session.sourceRetrieval", { lesson: item.lessonTitle ?? "" })
             : t("session.sourceCard", { deck: item.deckTitle ?? "" }),
         kindLine: [
-            isRetrieval
-                ? t("session.kindRetrieval")
-                : item.cloze.length > 0
-                  ? t("session.kindCloze")
-                  : t("session.kindDirect"),
+            kindLabelOf(item, t),
             reviewCount > 0 ? t("session.reviewCount", { n: reviewCount + 1 }) : t("session.reviewFirst"),
         ].join(" · "),
         lessonLine:
@@ -80,6 +82,12 @@ export const itemScreenOf = (
     }
 }
 
+const summaryLineOf = (last: ReviewTally["last"], isAllDone: boolean, t: ReviewWords["t"]): string => {
+    if (last === undefined) return t("session.summaryRemaining", { count: 0 })
+    const key = isAllDone ? "session.summaryAllDone" : "session.summaryLeft"
+    return t(key, { done: last.goal.done, daily: last.goal.daily, count: last.remainingToday })
+}
+
 /** The end of the session: how many cards, one count per level, and the goal with what is left today. */
 export const summaryOf = (tally: ReviewTally, words: ReviewWords): ReviewSummaryScreen => {
     const t = words.t
@@ -93,14 +101,7 @@ export const summaryOf = (tally: ReviewTally, words: ReviewWords): ReviewSummary
             term: words.grade(each.grade),
             value: `${tally.byGrade[each.grade]}`,
         })),
-        line:
-            last === undefined
-                ? t("session.summaryRemaining", { count: 0 })
-                : t(isAllDone ? "session.summaryAllDone" : "session.summaryLeft", {
-                      done: last.goal.done,
-                      daily: last.goal.daily,
-                      count: last.remainingToday,
-                  }),
+        line: summaryLineOf(last, isAllDone, t),
         isAllDone,
     }
 }

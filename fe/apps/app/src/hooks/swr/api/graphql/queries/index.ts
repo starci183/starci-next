@@ -44,7 +44,6 @@ export type { ProjectMilestoneRead } from "./useQueryProjectMilestoneSwr"
 export { QUERY_PROJECT_CATALOG_SWR_KEY, useQueryProjectCatalogSwr } from "./useQueryProjectCatalogSwr"
 export type { ProjectCatalogRead } from "./useQueryProjectCatalogSwr"
 export { QUERY_MCP_TOKENS_SWR_KEY, useQueryMcpTokensSwr } from "./useQueryMcpTokensSwr"
-export type { McpConnection } from "./useQueryMcpTokensSwr"
 export { QUERY_MY_PROFILE_SWR_KEY, useQueryMyProfileSwr } from "./useQueryMyProfileSwr"
 export type { MyProfile } from "./useQueryMyProfileSwr"
 export { QUERY_LEARNER_PROGRESS_SWR_KEY, useQueryLearnerProgressSwr } from "./useQueryLearnerProgressSwr"
@@ -81,15 +80,15 @@ export { QUERY_COURSE_CONCEPT_GRAPH_SWR_KEY, useQueryCourseConceptGraphSwr } fro
 export type { CourseConceptGraphRead } from "./useQueryCourseConceptGraphSwr"
 export { QUERY_COURSE_SWR_KEY, useQueryCourseSwr } from "./useQueryCourseSwr"
 export type { CourseRead } from "./useQueryCourseSwr"
+export { QUERY_COURSE_LESSON_SWR_KEY, useQueryCourseLessonSwr } from "./useQueryCourseLessonSwr"
+export type { CourseLessonRead } from "./useQueryCourseLessonSwr"
+export { QUERY_COURSE_LESSON_AUDIT_SWR_KEY, useQueryCourseLessonAuditSwr } from "./useQueryCourseLessonAuditSwr"
+export type { CourseLessonAuditRead } from "./useQueryCourseLessonAuditSwr"
 export {
-    QUERY_COURSE_LESSON_AUDIT_SWR_KEY,
     QUERY_COURSE_LESSON_BEFORE_AFTER_SWR_KEY,
-    QUERY_COURSE_LESSON_SWR_KEY,
-    useQueryCourseLessonAuditSwr,
     useQueryCourseLessonBeforeAfterSwr,
-    useQueryCourseLessonSwr,
-} from "./useQueryCourseLessonSwr"
-export type { CourseLessonAuditRead, CourseLessonBeforeAfterRead, CourseLessonRead } from "./useQueryCourseLessonSwr"
+} from "./useQueryCourseLessonBeforeAfterSwr"
+export type { CourseLessonBeforeAfterRead } from "./useQueryCourseLessonBeforeAfterSwr"
 export { QUERY_COURSE_CASES_SWR_KEY, useQueryCourseCasesSwr } from "./useQueryCourseCasesSwr"
 export {
     QUERY_COURSE_CASE_PREDICTIONS_SWR_KEY,

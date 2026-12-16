@@ -56,6 +56,8 @@ export type PublicCvScreenView = {
     readonly growNote: string
 }
 
+type PublicCvLabelsStepsItem = { readonly id: string; readonly label: string; readonly description: string }
+
 /** The fixed words of the public CV page. */
 export type PublicCvLabels = {
     readonly brand: string
@@ -74,7 +76,7 @@ export type PublicCvLabels = {
     readonly verify: string
     readonly aiText: string
     readonly whyTitle: string
-    readonly steps: ReadonlyArray<{ readonly id: string; readonly label: string; readonly description: string }>
+    readonly steps: ReadonlyArray<PublicCvLabelsStepsItem>
     readonly whyNote: string
     readonly footNote: string
     readonly footCta: string
@@ -86,6 +88,8 @@ export type PublicCvLabels = {
     readonly copyError: string
 }
 
+type PublicCvShareLabelsTargetsItem = { readonly id: string; readonly label: string; readonly href: string }
+
 /** The words and the targets of the share sheet. */
 export type PublicCvShareLabels = {
     readonly title: string
@@ -94,5 +98,5 @@ export type PublicCvShareLabels = {
     readonly previewTitle: string
     readonly previewAlt: string
     readonly other: string
-    readonly targets: ReadonlyArray<{ readonly id: string; readonly label: string; readonly href: string }>
+    readonly targets: ReadonlyArray<PublicCvShareLabelsTargetsItem>
 }

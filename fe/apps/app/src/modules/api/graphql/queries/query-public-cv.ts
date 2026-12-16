@@ -4,7 +4,7 @@ import type { PublicCvInput, PublicCvQuery, PublicCvQueryVariables } from "../__
 import type { InputVariables, QueryParams } from "../types"
 
 /** The public CV document, shared by the browser read and the server read behind the page metadata. */
-export const publicCvDocument: TypedDocumentNode<PublicCvQuery, PublicCvQueryVariables> = gql`
+const publicCvDocument: TypedDocumentNode<PublicCvQuery, PublicCvQueryVariables> = gql`
     query PublicCv($input: PublicCvInput!) {
         publicCv(input: $input) {
             displayName

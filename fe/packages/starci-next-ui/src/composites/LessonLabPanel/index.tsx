@@ -52,8 +52,10 @@ type LessonLabPanelProps = {
     readonly on: LessonLabActions
 }
 
+type NoticeProps = { readonly notice: LabNoticeView; readonly on: LessonLabActions }
+
 /** The notice above the lab, with its one button: a command or the link to the plans. */
-const Notice = (props: { readonly notice: LabNoticeView; readonly on: LessonLabActions }) => {
+const Notice = (props: NoticeProps) => {
     const { notice, on } = props
     const action = notice.action
     return (
@@ -73,8 +75,10 @@ const Notice = (props: { readonly notice: LabNoticeView; readonly on: LessonLabA
     )
 }
 
+type Body2 = { readonly isLoading: boolean }
+
 /** The part of the lab the body names. */
-const Body = (props: Pick<LessonLabPanelProps, "body" | "labels" | "on" | "notice"> & { readonly isLoading: boolean }) => {
+const Body = (props: Pick<LessonLabPanelProps, "body" | "labels" | "on" | "notice"> & Body2) => {
     const { body, labels } = props
     if (body.shape === "setup")
         return (
@@ -114,12 +118,11 @@ const Body = (props: Pick<LessonLabPanelProps, "body" | "labels" | "on" | "notic
  */
 export const LessonLabPanel = (props: LessonLabPanelProps) => {
     if (props.part === "notice") return props.notice === undefined ? null : <Notice notice={props.notice} on={props.on} />
-    const isNoticeHere = props.notice !== undefined && props.part !== "panel" && props.body.shape !== "setup"
+    const notice = props.part !== "panel" && props.body.shape !== "setup" ? props.notice : undefined
     return (
-    <Stack gap="section">
-        {/* The setup draws its notice in its own main column (owner 2026-11-28: "alert phải nằm giữa"); every other body above it. */}
-        {isNoticeHere && props.notice !== undefined ? <Notice notice={props.notice} on={props.on} /> : null}
-        <Body body={props.body} labels={props.labels} on={props.on} notice={props.notice} isLoading={props.isLoading === true} />
-    </Stack>
+        <Stack gap="section">
+            {notice === undefined ? null : <Notice notice={notice} on={props.on} />}
+            <Body body={props.body} labels={props.labels} on={props.on} notice={props.notice} isLoading={props.isLoading === true} />
+        </Stack>
     )
 }

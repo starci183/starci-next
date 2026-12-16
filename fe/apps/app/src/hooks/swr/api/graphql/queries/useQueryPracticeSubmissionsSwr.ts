@@ -21,17 +21,18 @@ export const useQueryPracticeSubmissionsSwr = (
     return useSWRInfinite<PracticeSubmissionsPage>(
         (_index, previous) => {
             if (viewer === null || patternId === undefined) return null
-            if (previous !== null && previous.nextCursor === null) return null
+            if (previous?.nextCursor === null) return null
             return [...viewer, patternId, locale, previous?.nextCursor ?? ""]
         },
-        async (key) => {
-            const cursor = key[key.length - 1]
+        async (key: ReadonlyArray<string>) => {
+            const cursor = key.at(-1) ?? ""
+            const targetPattern = key.at(-3) ?? ""
             const { data } = await failing(() =>
                 queryPracticeSubmissions({
                     request: {
-                        patternId: key[key.length - 3] ?? "",
+                        patternId: targetPattern,
                         locale,
-                        cursor: cursor === "" ? null : (cursor ?? null),
+                        cursor: cursor === "" ? null : cursor,
                         limit: 20,
                     },
                 }),

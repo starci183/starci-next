@@ -12,17 +12,18 @@ import {
 } from "@starci/grammar/common"
 import { MermaidDiagram } from "@starci/grammar/core/ext/graph"
 import type { ReactNode } from "react"
-import { BODY_EMPHASIS_CLASS_NAME } from "./classNames"
 import { parseDirectives, plainWordsOf, type DirectivePiece, type RichNode } from "./directives"
 import { fileFencesOf } from "./fileFences"
 
 export type { DirectivePiece } from "./directives"
 
+type PropsInput = { readonly node: DirectivePiece; readonly inside: ReactNode }
+
 /**
  * A drawing a caller adds for one container name (`run`, `lab`): the container as parsed and its content already drawn. It wins over
  * the built-in drawing of the same name.
  */
-export type RichDrawing = (props: { readonly node: DirectivePiece; readonly inside: ReactNode }) => ReactNode
+export type RichDrawing = (props: PropsInput) => ReactNode
 
 /** The body of a lesson, a problem, a hint or an answer: markdown that may hold `:::name` containers. */
 type RichMarkdownProps = {
@@ -104,16 +105,14 @@ const DIRECTIVES: Readonly<Record<string, Drawing>> = {
 }
 
 /** A container drawn by the caller's drawing of its name, else the shared entry, else as plain content. */
-const Directive = (props: DirectiveProps) => {
+const Directive = (props: DirectiveProps): ReactNode => {
     const extra = props.context.drawings?.[props.node.name]
-    if (extra !== undefined) {
-        return extra({ node: props.node, inside: <Plain node={props.node} context={props.context} /> })
-    }
     const Draw = DIRECTIVES[props.node.name] ?? Plain
-    return <Draw node={props.node} context={props.context} />
+    return extra === undefined
+        ? <Draw node={props.node} context={props.context} />
+        : extra({ node: props.node, inside: <Plain node={props.node} context={props.context} /> })
 }
 
-/** What a fence that names its file needs. */
 type FileFenceProps = {
     readonly language: string | null
     readonly file: string
@@ -123,10 +122,6 @@ type FileFenceProps = {
     readonly context: Context
 }
 
-/**
- * A fence copied from a file of the source, Shiki-coloured in Grammar's fence, the file named in its header, the lines numbered from the file's own
- * first line and the marked lines tinted; its Copy writes the code as written.
- */
 const FileFence = (props: FileFenceProps) => (
     <HighlightedFence
         code={props.code}
@@ -139,74 +134,66 @@ const FileFence = (props: FileFenceProps) => (
     />
 )
 
-/**
- * A run of markdown: the grammar's reader, with every fence that names its file drawn as a file excerpt and every `mermaid` fence drawn as
- * the lesson's figure by the graph ext's MermaidDiagram (its Grammar slot `renderDiagram`), never as code with a "mermaid" label and Copy.
- */
-const MarkdownRun = (props: { readonly source: string; readonly context: Context }) => {
+type MarkdownRunProps = { readonly source: string; readonly context: Context }
+
+const markdownExtrasOf = (context: Context): Partial<MarkdownProps> => ({
+    ...(context.labels === undefined ? {} : { labels: context.labels }),
+    ...(context.measure === undefined ? {} : { measure: context.measure }),
+    ...(context.renderCode === undefined ? {} : { renderCode: context.renderCode }),
+    ...(context.terms === undefined ? {} : { terms: context.terms }),
+})
+
+const MarkdownRun = (props: MarkdownRunProps) => {
     const { context } = props
-    return fileFencesOf(props.source).map((piece, index) =>
-        piece.kind === "file" ? (
-            <FileFence
-                key={index}
-                language={piece.language}
-                file={piece.file}
-                start={piece.start}
-                highlight={piece.highlight}
-                code={piece.code}
-                context={context}
-            />
-        ) : (
+    const extras = markdownExtrasOf(context)
+    return fileFencesOf(props.source).map((piece) => {
+        if (piece.kind === "file") {
+            return (
+                <FileFence
+                    key={`file:${piece.path}:${String(piece.start)}:${String(piece.code.length)}`}
+                    language={piece.language}
+                    file={piece.file}
+                    start={piece.start}
+                    highlight={piece.highlight}
+                    code={piece.code}
+                    context={context}
+                />
+            )
+        }
+        return (
             <Markdown
-                key={index}
+                key={`md:${piece.source.slice(0, 32)}:${String(piece.source.length)}`}
                 source={piece.source}
-                {...(context.labels === undefined ? {} : { labels: context.labels })}
-                {...(context.measure === undefined ? {} : { measure: context.measure })}
-                {...(context.renderCode === undefined ? {} : { renderCode: context.renderCode })}
                 renderDiagram={(diagram) => <MermaidDiagram {...diagram} height="md" />}
-                {...(context.terms === undefined ? {} : { terms: context.terms })}
+                {...extras}
             />
-        ),
-    )
+        )
+    })
 }
 
-/** One piece: markdown through the grammar's reader, a container through its drawing. */
 const Piece = (props: PieceProps) => {
     const { node, context } = props
     if (node.kind === "directive") return <Directive node={node} context={context} />
     return <MarkdownRun source={node.source} context={context} />
 }
 
-/** The words a skeleton line is measured from: a line of body width. */
 const SKELETON_WORDS = "x".repeat(72)
 
-/** The body while the first read loads: three skeleton lines, never the placeholder words. */
 const MarkdownSkeleton = () => (
     <Stack gap="row">
-        <Text as="p" isLoading>
-            {SKELETON_WORDS}
-        </Text>
-        <Text as="p" isLoading>
-            {SKELETON_WORDS}
-        </Text>
-        <Text as="p" isLoading>
-            {SKELETON_WORDS}
-        </Text>
+        <Text as="p" isLoading>{SKELETON_WORDS}</Text>
+        <Text as="p" isLoading>{SKELETON_WORDS}</Text>
+        <Text as="p" isLoading>{SKELETON_WORDS}</Text>
     </Stack>
 )
 
-/**
- * The one reader of every lesson, problem, hint and answer text. Plain markdown goes to the grammar's `Markdown`; a `:::name`
- * container (accordion, panel, muted) becomes the matching grammar part, read from the data with no per-lesson code.
- */
+/** Renders markdown with custom `:::name` directives and file-attributed code fences. */
 export const RichMarkdown = (props: RichMarkdownProps) => {
     const { source, isLoading, ...context } = props
     if (isLoading === true) return <MarkdownSkeleton />
     return (
-        <div className={BODY_EMPHASIS_CLASS_NAME}>
-            <Stack gap="row">
-                <Pieces nodes={parseDirectives(source)} context={context} />
-            </Stack>
-        </div>
+        <Stack gap="row">
+            <Pieces nodes={parseDirectives(source)} context={context} />
+        </Stack>
     )
 }

@@ -7,6 +7,14 @@ import { useQueryPracticeNextSwr, useQueryPracticePatternsSwr } from "@/hooks/sw
 import { useDocumentTitle } from "@/hooks/title"
 import { practicePatternPath, practiceProblemPath } from "@/modules/routes"
 import type { DataSlot, PracticePatternRow, SlotLabels } from "@/modules/types"
+import {
+    practiceCatalogHeaderOf,
+    practiceCatalogLabelsOf,
+    type PracticeCatalogHeader,
+    type PracticeCatalogLabels,
+} from "./practice.shared"
+
+export type { PracticeCatalogHeader, PracticeCatalogLabels } from "./practice.shared"
 
 /** Where a pattern stands for the learner: nothing yet, some problems accepted, or all of them. */
 export type PracticePatternState = "new" | "doing" | "done"
@@ -29,46 +37,18 @@ export type PracticePatternItemView = {
 export type PracticeReadinessView = { readonly accepted: number; readonly total: number }
 
 /** The problem the learner left unfinished, in words. */
-export type PracticeResumeView = {
-    readonly title: string
-    readonly description: string
-    readonly href: string
+export type PracticeResumeView = { readonly title: string; readonly description: string; readonly href: string }
+
+type PracticeCatalogScreenPropsFilterOptionsItem = { readonly value: string; readonly label: string; readonly count: number }
+
+type PracticeCatalogScreenOn = {
+    readonly retry: () => void
+    readonly setQuery: (value: string) => void
+    readonly setFilter: (value: string) => void
+    readonly clearFilters: () => void
 }
 
-/** The words of the screen. */
-export type PracticeCatalogLabels = {
-    readonly listTitle: string
-    readonly listCaption: string
-    readonly listLabel: string
-    readonly searchLabel: string
-    readonly searchPlaceholder: string
-    readonly filterLabel: string
-    readonly noMatchTitle: string
-    readonly noMatchText: string
-    readonly clearFilters: string
-    readonly readinessTitle: string
-    readonly readinessUnit: string
-    readonly readinessText: string
-    readonly resumeTitle: string
-    readonly resumeAction: string
-    readonly gradingTitle: string
-    readonly grading: ReadonlyArray<string>
-    readonly firstTitle: string
-    readonly firstText: string
-    readonly errorTitle: string
-}
-
-/** The page header: the title, the one line of facts and the one primary command. */
-export type PracticeCatalogHeader = {
-    readonly title: string
-    readonly meta: string
-    readonly action:
-        { readonly label: string; readonly href: string } | { readonly label: string; readonly retry: true } | null
-}
-
-/** The Practice catalog screen: every number and word resolved, the filter state and its commands. */
-export type PracticeCatalogScreen = {
-    readonly props: {
+type PracticeCatalogScreenProps = {
         readonly header: PracticeCatalogHeader
         readonly slot: DataSlot<ReadonlyArray<PracticePatternItemView>>
         readonly placeholder: ReadonlyArray<PracticePatternItemView>
@@ -80,22 +60,17 @@ export type PracticeCatalogScreen = {
         readonly isFirstVisit: boolean
         readonly query: string
         readonly filter: PracticeCatalogFilter
-        readonly filterOptions: ReadonlyArray<{
-            readonly value: string
-            readonly label: string
-            readonly count: number
-        }>
+        readonly filterOptions: ReadonlyArray<PracticeCatalogScreenPropsFilterOptionsItem>
     }
-    readonly on: {
-        readonly retry: () => void
-        readonly setQuery: (value: string) => void
-        readonly setFilter: (value: string) => void
-        readonly clearFilters: () => void
-    }
+
+/** The Practice catalog screen: every number and word resolved, the filter state and its commands. */
+export type PracticeCatalogScreen = {
+    readonly props: PracticeCatalogScreenProps
+    readonly on: PracticeCatalogScreenOn
 }
 
 /** The same-shape list the skeleton draws while the first read runs. */
-export const PRACTICE_CATALOG_PLACEHOLDER: ReadonlyArray<PracticePatternItemView> = [1, 2, 3, 4, 5].map((n) => ({
+const PRACTICE_CATALOG_PLACEHOLDER: ReadonlyArray<PracticePatternItemView> = [1, 2, 3, 4, 5].map((n) => ({
     id: `placeholder-${n}`,
     title: "xxxxxxxxxxxx",
     position: n,
@@ -120,9 +95,23 @@ const stateOf = (pattern: PracticePatternRow): PracticePatternState => {
 const foldOf = (text: string): string =>
     text
         .normalize("NFD")
-        .replace(/\p{Diacritic}/gu, "")
-        .replace(/đ/g, "d")
+        .replaceAll(/\p{Diacritic}/gu, "")
+        .replaceAll(String.fromCodePoint(0x111), "d")
         .toLowerCase()
+
+type ResumeRead = NonNullable<ReturnType<typeof useQueryPracticeNextSwr>["data"]>["resume"]
+
+const resumeViewOf = (
+    resumeRead: ResumeRead | null,
+    t: ReturnType<typeof useTranslations<"app.practice.catalog">>,
+): PracticeResumeView | null => {
+    if (resumeRead === null) return null
+    const description =
+        resumeRead.failedTestIndex === null
+            ? t("resumeLine", { pattern: resumeRead.patternTitle, attempts: resumeRead.attempts })
+            : t("resumeLineTest", { pattern: resumeRead.patternTitle, attempts: resumeRead.attempts, test: resumeRead.failedTestIndex + 1 })
+    return { title: resumeRead.title, description, href: practiceProblemPath(resumeRead.slug) }
+}
 
 /** The connected Practice catalog: reads the patterns and the next problem, words each pattern and filters in the browser. */
 export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
@@ -164,24 +153,16 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
     const target = next.data?.next ?? null
     const resumeRead = next.data?.resume ?? null
     const isFailed = read.error !== undefined && read.data === undefined
-    const header = ((): PracticeCatalogHeader => {
-        const meta =
-            accepted === 0
-                ? t("metaFirst", { patterns: patterns.length, problems: total })
-                : t("meta", { patterns: patterns.length, problems: total, accepted })
-        if (isFailed)
-            return { title: t("pageTitle"), meta: t("metaFree"), action: { label: slotLabels.retry, retry: true } }
-        if (read.data === undefined) return { title: t("pageTitle"), meta: t("metaFree"), action: null }
-        if (target === null) return { title: t("pageTitle"), meta, action: null }
-        return {
-            title: t("pageTitle"),
-            meta,
-            action: {
-                label: accepted === 0 ? t("start", { pattern: target.patternTitle }) : t("continue"),
-                href: practiceProblemPath(target.slug),
-            },
-        }
-    })()
+    const header = practiceCatalogHeaderOf({
+        t,
+        retryLabel: slotLabels.retry,
+        isFailed,
+        hasData: read.data !== undefined,
+        patternCount: patterns.length,
+        total,
+        accepted,
+        target,
+    })
     return {
         props: {
             header,
@@ -189,51 +170,13 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
             placeholder: PRACTICE_CATALOG_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("errorTitle") },
             errorDescription: t("errorText"),
-            labels: {
-                listTitle: t("listTitle"),
-                listCaption: t("listCaption"),
-                listLabel: t("listLabel"),
-                searchLabel: t("searchLabel"),
-                searchPlaceholder: t("searchPlaceholder"),
-                filterLabel: t("filterLabel"),
-                noMatchTitle: t("noMatchTitle"),
-                noMatchText: t("noMatchText"),
-                clearFilters: t("clearFilters"),
-                readinessTitle: t("readinessTitle"),
-                readinessUnit: t("readinessUnit", { total }),
-                readinessText: t("readinessText"),
-                resumeTitle: t("resumeTitle"),
-                resumeAction: t("resumeAction"),
-                gradingTitle: t("gradingTitle"),
-                grading: [t("grading.judge"), t("grading.hints"), t("grading.free")],
-                firstTitle: t("firstTitle"),
-                firstText: t("firstText"),
-                errorTitle: t("errorTitle"),
-            },
+            labels: practiceCatalogLabelsOf(t, total),
             readiness: { accepted, total },
-            resume:
-                resumeRead === null
-                    ? null
-                    : {
-                          title: resumeRead.title,
-                          description:
-                              resumeRead.failedTestIndex === null
-                                  ? t("resumeLine", { pattern: resumeRead.patternTitle, attempts: resumeRead.attempts })
-                                  : t("resumeLineTest", {
-                                        pattern: resumeRead.patternTitle,
-                                        attempts: resumeRead.attempts,
-                                        test: resumeRead.failedTestIndex + 1,
-                                    }),
-                          href: practiceProblemPath(resumeRead.slug),
-                      },
+            resume: resumeViewOf(resumeRead, t),
             isFirstVisit: read.data !== undefined && accepted === 0 && resumeRead === null,
             query,
             filter,
-            filterOptions: FILTERS.map((each) => ({
-                value: each,
-                label: t(`filters.${each}`),
-                count: countOf(each),
-            })),
+            filterOptions: FILTERS.map((each) => ({ value: each, label: t(`filters.${each}`), count: countOf(each) })),
         },
         on: {
             retry: () => void read.mutate(),

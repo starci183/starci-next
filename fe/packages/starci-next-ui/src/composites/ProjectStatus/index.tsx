@@ -1,11 +1,13 @@
 import { Badge, Button, Grid, Input, Stack, SurfaceCard, Text } from "@starci/grammar/common"
 import type { CardProps, ProjectDetailBusy, ProjectDetailFields } from "../ProjectAside/types"
 
+type ProjectStatusPropsOn = { readonly rotate: () => void }
+
 /** What the four status tiles need: the project, the words, the secret handed once, the busy flags and the rotate command. */
 type ProjectStatusProps = CardProps & {
     readonly fields: ProjectDetailFields
     readonly busy: ProjectDetailBusy
-    readonly on: { readonly rotate: () => void }
+    readonly on: ProjectStatusPropsOn
 }
 
 /** The four status tiles of a project: the repository, the signed CI, the learner machine and the CI secret, each one word of state. */
@@ -15,20 +17,20 @@ export const ProjectStatus = (props: ProjectStatusProps) => {
     return (
         <Grid kind="cards" columns={4}>
             <SurfaceCard
-                label={labels.asideRepo}
-                headingLevel={3}
                 isLoading={props.isLoading}
                 state={view.repo === "" ? "neutral" : "affirmative"}
             >
                 <Stack gap="inline">
+                    <Text isStrong>{labels.asideRepo}</Text>
                     <Badge isDot tone={view.repo === "" ? "muted" : "success"}>
                         {view.repo === "" ? labels.noRepo : labels.repoLinked}
                     </Badge>
                     <Text tone="muted">{view.repoLabel}</Text>
                 </Stack>
             </SurfaceCard>
-            <SurfaceCard label={labels.asideCi} headingLevel={3} isLoading={props.isLoading}>
+            <SurfaceCard isLoading={props.isLoading}>
                 <Stack gap="inline">
+                    <Text isStrong>{labels.asideCi}</Text>
                     <Badge isDot tone={view.ci.tone}>
                         {view.ci.label}
                     </Badge>
@@ -36,20 +38,20 @@ export const ProjectStatus = (props: ProjectStatusProps) => {
                 </Stack>
             </SurfaceCard>
             <SurfaceCard
-                label={labels.deviceTitle}
-                headingLevel={3}
                 isLoading={props.isLoading}
                 wholeAction={{ kind: "link", href: labels.devicesHref, label: labels.deviceConnect }}
             >
                 <Stack gap="inline">
+                    <Text isStrong>{labels.deviceTitle}</Text>
                     <Badge isDot tone="accent">
                         {labels.deviceBadge}
                     </Badge>
                     <Text tone="muted">{labels.deviceNote}</Text>
                 </Stack>
             </SurfaceCard>
-            <SurfaceCard label={labels.secretTitle} headingLevel={3} isLoading={props.isLoading}>
+            <SurfaceCard isLoading={props.isLoading}>
                 <Stack gap="inline">
+                    <Text isStrong>{labels.secretTitle}</Text>
                     {fields.secret === undefined ? (
                         <Text tone="muted">{labels.secretText}</Text>
                     ) : (
@@ -65,7 +67,7 @@ export const ProjectStatus = (props: ProjectStatusProps) => {
                             copiedLabel={labels.copied}
                         />
                     )}
-                    <Button variant="border" size="sm" isPending={busy.isRotating} onPress={props.on.rotate}>
+                    <Button variant="border" isPending={busy.isRotating} onPress={props.on.rotate}>
                         {busy.isRotating ? labels.rotating : labels.rotate}
                     </Button>
                 </Stack>

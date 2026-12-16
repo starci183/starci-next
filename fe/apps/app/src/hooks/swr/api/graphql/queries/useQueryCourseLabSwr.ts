@@ -47,7 +47,7 @@ export const useQueryCourseLabSwr = (
             dedupingInterval: 1000,
             refreshInterval: (lab) => {
                 if (isRequested || isBusy(lab)) return BUSY_POLL_MS
-                return lab === undefined || lab.device !== "online" ? WAITING_POLL_MS : IDLE_POLL_MS
+                return lab?.device !== "online" ? WAITING_POLL_MS : IDLE_POLL_MS
             },
         },
     )

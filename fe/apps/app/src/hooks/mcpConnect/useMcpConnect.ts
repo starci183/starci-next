@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
+import { useOrigin } from "@/hooks/profile"
 import {
     useMutateCreateMcpTokenSwr,
     useMutateRevokeMcpTokenSwr,
     useQueryMcpTokensSwr,
     type CreatedMcpToken,
-    type McpConnection,
 } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
 
@@ -25,7 +25,7 @@ const issueOf = (error: unknown): McpConnectIssue =>
 /** What the connect screen holds and does. */
 export type McpConnect = {
     /** The endpoint and the tokens, once read. */
-    readonly connection: McpConnection | undefined
+    readonly connection: ReturnType<typeof useQueryMcpTokensSwr>["data"]
     readonly connectionError: unknown
     readonly isConnectionLoading: boolean
     readonly retry: () => void
@@ -49,11 +49,10 @@ export const useMcpConnect = (isSignedIn: boolean): McpConnect => {
     const [issue, setIssue] = useState<McpConnectIssue>("none")
     const [created, setCreated] = useState<CreatedMcpToken | undefined>(undefined)
     const [revokingId, setRevokingId] = useState<string | undefined>(undefined)
-    const [origin, setOrigin] = useState("")
+    const origin = useOrigin()
     const connection = useQueryMcpTokensSwr(isSignedIn)
     const creator = useMutateCreateMcpTokenSwr()
     const revoker = useMutateRevokeMcpTokenSwr()
-    useEffect(() => setOrigin(window.location.origin), [])
     const declared = connection.data?.mcpConnectInfo.endpoint ?? "/mcp"
     const create = (): void => {
         setIssue("none")

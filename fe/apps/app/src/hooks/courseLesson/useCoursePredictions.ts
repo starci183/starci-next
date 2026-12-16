@@ -28,12 +28,11 @@ export const useCoursePredict = (params: CoursePredictParams): CoursePredict => 
     const choose = useCallback(
         (caseId: string, optionId: string | null): void => {
             setPredicting(caseId)
-            trigger({ lessonId, caseId, optionId })
-                .catch(() => undefined)
-                .finally(() => {
-                    setPredicting(undefined)
-                    onStored()
-                })
+            const settle = (): void => {
+                setPredicting(undefined)
+                onStored()
+            }
+            void trigger({ lessonId, caseId, optionId }).then(settle, settle)
         },
         [trigger, lessonId, onStored],
     )

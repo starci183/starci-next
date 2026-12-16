@@ -5,9 +5,11 @@ import { LocaleLayout } from "@/features/layouts/LocaleLayout"
 import "../globals.css"
 import type { Metadata } from "next"
 
+type RouteParams = { readonly locale: string }
+
 type LayoutProps = {
     readonly children: ReactNode
-    readonly params: Promise<{ readonly locale: string }>
+    readonly params: Promise<RouteParams>
 }
 
 /** The localized document title of this route segment. */

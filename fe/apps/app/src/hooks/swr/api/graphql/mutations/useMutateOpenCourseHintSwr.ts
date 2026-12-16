@@ -10,6 +10,8 @@ export const MUTATE_OPEN_COURSE_HINT_SWR_KEY = "MUTATE_OPEN_COURSE_HINT_SWR"
 /** The hint the back end opened: its case, its level and its text. */
 export type OpenedCourseHint = OpenCourseHintMutation["openCourseHint"]
 
+type UseMutateOpenCourseHintSwr = { readonly arg: OpenCourseHintInput }
+
 /**
  * Opens one level of a case's hint ladder; the trigger rejects with the typed failure (COURSE_PREMIUM_REQUIRED,
  * COURSE_CASE_LOCKED, COURSE_HINT_OUT_OF_ORDER).
@@ -22,7 +24,7 @@ export const useMutateOpenCourseHintSwr = (): SWRMutationResponse<
 > =>
     useSWRMutation<OpenedCourseHint, unknown, string, OpenCourseHintInput>(
         MUTATE_OPEN_COURSE_HINT_SWR_KEY,
-        async (_key: string, { arg }: { readonly arg: OpenCourseHintInput }) => {
+        async (_key: string, { arg }: UseMutateOpenCourseHintSwr) => {
             const { data } = await failing(() => mutateOpenCourseHint({ request: arg }))
             if (data === undefined) throw new Error("openCourseHint answered no data")
             return data.openCourseHint

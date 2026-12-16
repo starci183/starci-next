@@ -14,8 +14,10 @@ export type ConceptEvidenceExtras = {
 /** The concept of one project the extras are read for. */
 type ExtrasTarget = { readonly projectId: string; readonly conceptId: string }
 
-/** The verdicts the back end names a criterion with. */
-const VERDICTS = new Set<string>(["met", "partial", "missing"])
+const verdictOf = (raw: string): CodeReadRubricRow["verdict"] => {
+    if (raw === "met" || raw === "partial" || raw === "missing") return raw
+    return "missing"
+}
 
 /** The rubric of the latest AI code read of the concept and the CV line it earns, read from the back end's `projectCodeRead` and `projectCvPreview`. */
 export const useConceptEvidenceExtras = (target: ExtrasTarget): ConceptEvidenceExtras => {
@@ -29,12 +31,16 @@ export const useConceptEvidenceExtras = (target: ExtrasTarget): ConceptEvidenceE
         locale,
     })
     const preview = cv.data
+    const criteria = codeRead.data?.criteria
     return {
-        rubric: (codeRead.data?.criteria ?? []).map((criterion) => ({
-            id: criterion.criterionId,
-            text: criterion.criterion,
-            verdict: VERDICTS.has(criterion.verdict) ? (criterion.verdict as CodeReadRubricRow["verdict"]) : "missing",
-        })),
+        rubric:
+            criteria === undefined
+                ? []
+                : criteria.map((criterion) => ({
+                      id: criterion.criterionId,
+                      text: criterion.criterion,
+                      verdict: verdictOf(criterion.verdict),
+                  })),
         cv:
             preview === undefined || preview.text === null
                 ? undefined

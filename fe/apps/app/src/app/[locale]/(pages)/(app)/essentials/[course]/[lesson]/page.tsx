@@ -4,9 +4,11 @@ import type { ReactElement } from "react"
 /** The document title of this page, from the catalog of the requested locale. */
 export { courseLessonPageMetadata as generateMetadata } from "@/features/pages/CourseLessonPage"
 
+type RouteParams = { readonly course: string; readonly lesson: string }
+
 /** The lab lesson route's framework inputs: the course and the lesson in the address and the queries that name the page and the case. */
 type PageProps = {
-    readonly params: Promise<{ readonly course: string; readonly lesson: string }>
+    readonly params: Promise<RouteParams>
     readonly searchParams: Promise<Readonly<Record<string, string | ReadonlyArray<string> | undefined>>>
 }
 

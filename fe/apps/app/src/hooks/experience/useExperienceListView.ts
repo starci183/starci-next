@@ -1,57 +1,32 @@
 "use client"
 
-import { useTranslations } from "next-intl"
 import type { LearnerProgress, MyExperienceView } from "@/hooks/swr"
-import { APP_ROUTES, verifyPath } from "@/modules/routes"
-import type {
-    ExperienceCardView,
-    ExperienceChip,
-    ExperienceClaimView,
-    ExperienceListView,
-    ExperienceWayView,
-} from "@/modules/types"
+import { verifyPath } from "@/modules/routes"
+import type { ExperienceCardView, ExperienceChip, ExperienceListView } from "@/modules/types"
 import {
     EXPERIENCE_SOURCES,
     EXPERIENCE_TABS,
+    experienceClaimsOf,
+    experienceWaysOf,
     isSendable,
     plainLineOf,
     sourceOfPart,
     stateToneOf,
 } from "./experience.shared"
+import { useExperienceListCopy, type ExperienceListCopy } from "./useExperienceListCopy"
 import { useExperienceWords, type ExperienceWords } from "./useExperienceWords"
-
-/** The words of the list, resolved once by the hook. */
-type ListCopy = {
-    readonly send: string
-    readonly tabAll: string
-    readonly sourceAll: string
-    readonly noteVerified: (date: string, code: string) => string
-    readonly noteSent: (date: string, due: string) => string
-    readonly noteGraded: (date: string) => string
-    readonly noteReturned: (date: string) => string
-    readonly noteRevoked: (date: string) => string
-    readonly noteNone: string
-    readonly pendingNote: string
-    readonly practisingNote: string
-    readonly gradeChip: (result: string, passed: number, total: number) => string
-    readonly defenseChip: (count: number) => string
-    readonly signerChip: (role: string) => string
-    readonly verifiedCount: (count: number) => string
-    readonly pendingCount: (count: number) => string
-    readonly hiringGate: (count: number) => string
-    readonly ways: ReadonlyArray<{ readonly id: string; readonly title: string; readonly text: string }>
-    readonly claimText: (accepted: number) => string
-}
 
 /** One item of the read. */
 type ItemRead = MyExperienceView["items"][number]
 
+type ExperienceDrafts2 = { readonly vi: string; readonly en: string }
+
 /** A line the learner is editing, per item. */
-export type ExperienceDrafts = Readonly<Record<string, { readonly vi: string; readonly en: string }>>
+export type ExperienceDrafts = Readonly<Record<string, ExperienceDrafts2>>
 
 /** What the cards of the list need beyond the item: the words, the drafts, the item being written and the failures. */
 type ExperienceCardContext = {
-    readonly copy: ListCopy
+    readonly copy: ExperienceListCopy
     readonly words: ExperienceWords
     readonly drafts: ExperienceDrafts
     readonly busy: string | undefined
@@ -89,7 +64,7 @@ const tagsOf = (item: ItemRead, context: ExperienceCardContext): ReadonlyArray<E
 ]
 
 /** The chips of the AI's grade and of the defense questions of a graded item. */
-const gradeChipsOf = (item: ItemRead, copy: ListCopy): ReadonlyArray<ExperienceChip> => {
+const gradeChipsOf = (item: ItemRead, copy: ExperienceListCopy): ReadonlyArray<ExperienceChip> => {
     const chips: Array<ExperienceChip> = []
     if (item.grade !== null) {
         const total = item.grade.criteria.length
@@ -103,7 +78,7 @@ const gradeChipsOf = (item: ItemRead, copy: ListCopy): ReadonlyArray<ExperienceC
 }
 
 /** The line that tells a pending or practising item what comes next. */
-const noteOf = (item: ItemRead, copy: ListCopy): string | undefined => {
+const noteOf = (item: ItemRead, copy: ExperienceListCopy): string | undefined => {
     if (item.state === "pending-review") return copy.pendingNote
     return item.state === "practising" ? copy.practisingNote : undefined
 }
@@ -152,51 +127,12 @@ const cardOf = (item: ItemRead, context: ExperienceCardContext): ExperienceCardV
     }
 }
 
-/** The four ways in, as rows, for a learner with no item yet. */
-const waysOf = (copy: ListCopy): ReadonlyArray<ExperienceWayView> =>
-    copy.ways.map((way) => ({
-        id: way.id,
-        title: way.title,
-        description: way.text,
-        href:
-            way.id === "essentials"
-                ? APP_ROUTES.essentials
-                : way.id === "projects"
-                  ? APP_ROUTES.projects
-                  : way.id === "harness"
-                    ? APP_ROUTES.harness
-                    : APP_ROUTES.practice,
-    }))
-
-/** Whether an item of the learner already stands for a pattern: its title or line names the pattern. */
-const isClaimed = (items: ReadonlyArray<ItemRead>, title: string): boolean =>
-    items.some(
-        (item) =>
-            item.part === "practice" &&
-            item.state !== "revoked" &&
-            (item.subject.includes(title) || (item.line?.vi ?? item.draftLine?.vi ?? "").includes(title)),
-    )
-
-/** The patterns fully Accepted whose experience the learner has not claimed yet. */
-const claimsOf = (
-    read: MyExperienceView,
-    patterns: LearnerProgress["practice"],
-    context: ExperienceCardContext,
-): ReadonlyArray<ExperienceClaimView> =>
-    (patterns?.patterns ?? [])
-        .filter((pattern) => pattern.problemCount > 0 && pattern.acceptedCount >= pattern.problemCount)
-        .filter((pattern) => !isClaimed(read.items, pattern.title))
-        .map((pattern) => ({
-            patternId: pattern.patternId,
-            title: pattern.title,
-            description: context.copy.claimText(pattern.acceptedCount),
-            isBusy: context.claimBusy === pattern.patternId,
-        }))
+type ExperienceListViewOfChoice = { readonly tab: string; readonly source: string }
 
 /** The list as it is drawn: the event line, the tabs with their counts, the source chips and the cards of the chosen tab and source. */
 const experienceListViewOf = (
     read: MyExperienceView,
-    choice: { readonly tab: string; readonly source: string },
+    choice: ExperienceListViewOfChoice,
     patterns: LearnerProgress["practice"],
     context: ExperienceCardContext,
 ): ExperienceListView => {
@@ -226,8 +162,8 @@ const experienceListViewOf = (
             count: sourceCountOf(id),
         })),
         cards: read.items.filter((item) => inSource(item) && inTab(item)).map((item) => cardOf(item, context)),
-        ways: read.items.length === 0 ? waysOf(copy) : undefined,
-        claims: claimsOf(read, patterns, context),
+        ways: read.items.length === 0 ? experienceWaysOf(copy.ways) : undefined,
+        claims: experienceClaimsOf(read, patterns, copy.claimText, context.claimBusy),
         confirmLine:
             context.confirmId === undefined
                 ? undefined
@@ -245,41 +181,16 @@ export type ExperienceCardState = Pick<
     "drafts" | "busy" | "failures" | "editing" | "copiedId" | "origin" | "confirmId" | "claimBusy"
 >
 
+type ChoiceInput = { readonly tab: string; readonly source: string }
+
 /** The mapping of the learner's read to the list as it is drawn, in the reader's words. */
 export const useExperienceListView = (): ((
     read: MyExperienceView,
-    choice: { readonly tab: string; readonly source: string },
+    choice: ChoiceInput,
     patterns: LearnerProgress["practice"],
     state: ExperienceCardState,
 ) => ExperienceListView) => {
-    const t = useTranslations("app.experience")
+    const copy = useExperienceListCopy()
     const words = useExperienceWords()
-    const copy: ListCopy = {
-        send: t("send"),
-        tabAll: t("tabAll"),
-        sourceAll: t("sourceAll"),
-        noteVerified: (date, code) => t("noteVerified", { date, code }),
-        noteSent: (date, due) => t("noteSent", { date, due }),
-        noteGraded: (date) => t("noteGraded", { date }),
-        noteReturned: (date) => t("noteReturned", { date }),
-        noteRevoked: (date) => t("noteRevoked", { date }),
-        noteNone: t("noteNone"),
-        pendingNote: t("pendingNote"),
-        practisingNote: t("practisingNote"),
-        gradeChip: (result, passed, total) =>
-            t("gradeChip", { result: result === "pass" ? t("gradePass") : t("gradeFail"), passed, total }),
-        defenseChip: (count) => t("defenseChip", { count }),
-        signerChip: (role) => t("signerChip", { role }),
-        verifiedCount: (count) => t("verifiedCount", { count }),
-        pendingCount: (count) => t("pendingCount", { count }),
-        hiringGate: (count) => t("hiringGate", { count }),
-        ways: [
-            { id: "essentials", title: t("ways.essentials.title"), text: t("ways.essentials.text") },
-            { id: "projects", title: t("ways.projects.title"), text: t("ways.projects.text") },
-            { id: "harness", title: t("ways.harness.title"), text: t("ways.harness.text") },
-            { id: "practice", title: t("ways.practice.title"), text: t("ways.practice.text") },
-        ],
-        claimText: (accepted) => t("claimText", { accepted }),
-    }
     return (read, choice, patterns, state) => experienceListViewOf(read, choice, patterns, { copy, words, ...state })
 }

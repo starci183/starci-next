@@ -1,1 +1,2 @@
-export { usePublicCvLabels, usePublicCvView } from "./usePublicCvView"
+export { usePublicCvLabels } from "./usePublicCvLabels"
+export { usePublicCvView } from "./usePublicCvView"

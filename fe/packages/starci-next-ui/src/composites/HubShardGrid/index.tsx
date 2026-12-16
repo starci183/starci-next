@@ -1,6 +1,8 @@
 import { Badge, Cluster, Grid, Icon, Meter, Section, Stack, SurfaceCard, Text } from "@starci/grammar/common"
 import { hubShardGlyph } from "../HubShardGlyph"
 
+type HubPartViewMeter = { readonly value: number; readonly total: number }
+
 /** One learning part of the hub as it is drawn, every word resolved from the stored read. */
 export type HubPartView = {
     readonly id: string
@@ -10,7 +12,7 @@ export type HubPartView = {
     /** The part's progress line, or its unavailable words when its source could not be read. */
     readonly progressLabel: string
     /** The stored count behind the line, drawn as a meter only when the part has a total. */
-    readonly meter?: { readonly value: number; readonly total: number }
+    readonly meter?: HubPartViewMeter
     /** The part already counted toward the streak today. */
     readonly isCountedToday: boolean
     /** The part's numbers could not be read: its line is drawn muted and no meter is drawn. */

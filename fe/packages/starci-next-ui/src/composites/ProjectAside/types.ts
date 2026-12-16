@@ -48,6 +48,8 @@ export type ProjectDetailView = {
     readonly deployedUrl: string
 }
 
+type ProjectDetailLabelsConnectFlowItem = { readonly title: string; readonly note: string }
+
 /** The fixed words of the project page. */
 export type ProjectDetailLabels = {
     readonly pageTitle: string
@@ -102,7 +104,7 @@ export type ProjectDetailLabels = {
     readonly repoLinked: string
     readonly connectTitle: string
     readonly connectNote: string
-    readonly connectFlow: ReadonlyArray<{ readonly title: string; readonly note: string }>
+    readonly connectFlow: ReadonlyArray<ProjectDetailLabelsConnectFlowItem>
     readonly connectSteps: ReadonlyArray<string>
 }
 

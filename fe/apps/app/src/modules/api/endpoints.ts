@@ -18,7 +18,11 @@ const serviceEnv = createPublicEnv([
     SERVICE_ENV_KEYS.career,
 ])
 
-const trimTrailingSlashes = (value: string): string => value.replace(/\/+$/u, "")
+const trimTrailingSlashes = (value: string): string => {
+    let end = value.length
+    while (end > 0 && value[end - 1] === "/") end -= 1
+    return value.slice(0, end)
+}
 
 /** Returns the explicit service-specific origin when declared via `NEXT_PUBLIC_<SERVICE>_API_URL`, or undefined. */
 export const explicitServiceOrigin = (service: ApiService): string | undefined => {

@@ -5,7 +5,7 @@ import { chaosWordsOf, localized } from "./views"
 import type { CourseArchitectureWords } from "./words"
 import { termsOf } from "./narration"
 
-/** The architecture the record carries for the Kiến trúc page. */
+/** The architecture the record carries for the Architecture page. */
 type RecordArchitecture = NonNullable<CourseLessonRecord["architecture"]>
 
 /** One learner file of the record's architecture. */
@@ -14,8 +14,21 @@ type RecordFile = RecordArchitecture["files"][number]
 /** An HTTP request written in a sentence (`POST /checkout`): its method and path. */
 const REQUEST_IN_TEXT = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[\w\-/:{}]*)/u
 
-/** The first call on a line of code (`ctx.payments.charge(` gives `ctx.payments.charge`): the function that sends the request. */
-const CALL_ON_LINE = /([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+)\s*\(/u
+const isIdentChar = (ch: string): boolean => /[\w$.]/u.test(ch)
+
+/** The first dotted call on a line of code (`ctx.payments.charge(` gives `ctx.payments.charge`). */
+const callOnLine = (line: string): string | undefined => {
+    for (let i = 0; i < line.length; i += 1) {
+        if (line[i] !== "(") continue
+        let end = i
+        while (end > 0 && (line[end - 1] === " " || line[end - 1] === "\t")) end -= 1
+        let start = end
+        while (start > 0 && isIdentChar(line[start - 1] ?? "")) start -= 1
+        const token = line.slice(start, end)
+        if (token.includes(".") && /^[A-Za-z_$]/u.test(token) && !token.endsWith(".")) return token
+    }
+    return undefined
+}
 
 /** The language badge of a file by its extension; a file of any other extension shows the extension itself. */
 const LANGUAGES: Readonly<Record<string, string>> = {
@@ -45,11 +58,13 @@ export const segmentsOf = (text: string): ReadonlyArray<CourseArchitectureSegmen
         .map((part, index) => ({ text: part, isCode: index % 2 === 1 }))
         .filter((part) => part.text !== "")
 
+type EntryRequestOf = { method: string; path: string }
+
 /**
- * The outside request the learner file serves, read from the business flow (`frontend gửi POST /checkout tới orders`): the first step
+ * The outside request the learner file serves, read from the business flow (`frontend gui POST /checkout toi orders`): the first step
  * that names a method and a path. Undefined when no step does; the code section then takes its plain title.
  */
-export const entryRequestOf = (architecture: RecordArchitecture): { method: string; path: string } | undefined => {
+export const entryRequestOf = (architecture: RecordArchitecture): EntryRequestOf | undefined => {
     for (const step of architecture.flow) {
         const found = REQUEST_IN_TEXT.exec(step.text.vi)
         if (found?.[1] !== undefined && found[2] !== undefined) return { method: found[1], path: found[2] }
@@ -70,8 +85,8 @@ const callOf = (files: ReadonlyArray<RecordFile>, n: number): string => {
         const excerpt = file.excerpt
         if (mark === undefined || excerpt === null || excerpt.code === null) continue
         const line = excerpt.code.split("\n")[mark.line - excerpt.from]
-        const found = line === undefined ? null : CALL_ON_LINE.exec(line)
-        if (found?.[1] !== undefined) return found[1]
+        const found = line === undefined ? undefined : callOnLine(line)
+        if (found !== undefined) return found
     }
     return ""
 }
@@ -108,11 +123,12 @@ const situationsOf = (
         // The case's own situation in business words (the record's `situation`, the sentence the case page shows); the chaos labels only
         // for a record that has none (owner 2026-11-28: never raw switches like "(after:payments.charge)" on a reading page).
         const told = spec.situation === null ? "" : localized(spec.situation, locale)
+        const fallbackSituation = chaos.length === 0 ? words.noChaos : chaos.join(" · ")
         return {
             id: spec.id,
             title: localized(spec.title, locale),
             isNormal,
-            situation: told !== "" ? told : chaos.length === 0 ? words.noChaos : chaos.join(" · "),
+            situation: told !== "" ? told : fallbackSituation,
             icon: situationIconOf(
                 spec.chaos.map((each) => each.key),
                 isNormal,
@@ -120,7 +136,7 @@ const situationsOf = (
         }
     })
 
-/** The page of a record cut before the Kiến trúc page existed: it says it has nothing to show. */
+/** The page of a record cut before the Architecture page existed: it says it has nothing to show. */
 const EMPTY_VIEW: CourseArchitectureView = {
     hasArchitecture: false,
     flowTitle: "",
@@ -137,7 +153,7 @@ const EMPTY_VIEW: CourseArchitectureView = {
 }
 
 /**
- * The static Kiến trúc page (lessons.md §7) from the record alone: one order through the services in business words, the architecture
+ * The static Architecture page (lessons.md §7) from the record alone: one order through the services in business words, the architecture
  * drawn with the real requests on its edges, the tables of each database and the learner file names on their services, why the plain
  * approach is not enough, the code that runs when the frontend sends its request (the learner files with their sending lines marked by
  * request number, and the table number → call → endpoint → business effect) and every case as the situation it creates. Nothing in it
@@ -149,7 +165,7 @@ export const architectureViewOf = (
     locale: string,
 ): CourseArchitectureView => {
     const { architecture } = lesson
-    if (architecture === null || architecture === undefined)
+    if (architecture === null)
         return { ...EMPTY_VIEW, situations: situationsOf(lesson, words, locale), terms: termsOf(lesson, locale) }
     const files = architecture.files
     const filesByService: Record<string, string[]> = {}
@@ -226,7 +242,7 @@ export const PLACEHOLDER_ARCHITECTURE: CourseArchitectureView = {
 }
 
 /**
- * The rail of the Kiến trúc page (owner 2026-11-28: "đừng ghi bài lab trên máy bạn, ghi rõ kiểu kiến trúc"): the system's kind (several
+ * The rail of the Architecture page: the system's kind (several
  * services each with its own database is microservices), how its parts talk, its language and where it runs; each service with its port,
  * framework and database (and what it uses); each dependency with its image and role; and the command to the page after this one.
  */
@@ -257,7 +273,7 @@ export const architectureRailOf = (
             id: service.id,
             title: serviceNameOf(service.id),
             description: `${rail.serviceLine({ port: service.port, tech: techNameOf(service.icon), db: service.db ?? service.id })}${
-                service.uses.length === 0 ? "" : rail.uses(service.uses.map(depName).join(", "))
+                service.uses.length === 0 ? "" : rail.uses(service.uses.map((dep) => depName(dep)).join(", "))
             }`,
         })),
         depsTitle: rail.depsTitle,

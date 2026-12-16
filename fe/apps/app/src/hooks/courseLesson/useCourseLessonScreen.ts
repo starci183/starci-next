@@ -18,6 +18,37 @@ import { useCoursePageLabels } from "./useCoursePageLabels"
 import { useCourseShellLabels } from "./useCourseShellLabels"
 import { useCourseSpent } from "./useCourseSpent"
 
+type LessonLabelsInput = {
+    readonly shell: ReturnType<typeof useCourseShellLabels>
+    readonly pages: ReturnType<typeof useCoursePageLabels>
+    readonly loops: ReturnType<typeof useCourseLoopLabels>
+    readonly cases: ReturnType<typeof casesOf>
+    readonly kind: "happy" | "unhappy"
+    readonly withAudit: boolean
+    readonly isGuest: boolean
+}
+
+const lessonScreenLabelsOf = (input: LessonLabelsInput): CourseLessonScreen["props"]["labels"] => {
+    const { shell, pages, loops, cases, kind, withAudit, isGuest } = input
+    return {
+        breadcrumbs: shell.breadcrumbs,
+        essentials: shell.essentials,
+        tabsLabel: shell.tabsLabel,
+        pages: shell.pages,
+        pageTabs: coursePagesOf(withAudit).map((id) => ({ id, label: shell.pages[id] })),
+        upgrade: shell.upgrade,
+        signIn: shell.signIn,
+        forbidden: isGuest ? shell.forbiddenGuest : shell.forbiddenPremium,
+        dismiss: shell.hintFailure.dismiss,
+        intro: pages.intro.labels,
+        pattern: pages.pattern.labels,
+        architecture: pages.architecture.labels,
+        production: pages.production.labels,
+        audit: pages.audit.labels,
+        loop: loops.labelsOf(kind, greenCountOf(cases, kind), loopOf(cases, kind).length, assistedCountOf(cases, kind)),
+    }
+}
+
 /**
  * The course lesson page as the learner meets it: the record of the lesson and where they stand in every case (read again every few
  * seconds on a loop, while the relay uploads their runs), the lab of their machine for the one setup fact later pages need, the hints
@@ -27,7 +58,6 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
     const locale = useLocale()
     const router = navigation.useRouter()
     const session = useSession()
-    // The Audit tab exists only where the app is built with it on (the dev stack): elsewhere `?page=audit` opens the intro.
     const withAudit = lessonAuditEnabled()
     const page = pageOf(route.page, withAudit)
     const kind = page === "happy" ? "happy" : "unhappy"
@@ -42,8 +72,6 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
     const { lesson } = reads
     const cases = lesson === undefined ? [] : casesOf(lesson, reads.marks)
     const selected = selectedCaseOf(loopOf(cases, kind), route.caseId, reads.marks?.currentCaseId)
-    // "Chuyện vừa xảy ra" has its own read (the lesson query is at the API's field cap): only the selected case, only while it is red on a loop
-    // page, and again for each new run (its `ranAt` is part of the key), so the newest run's timeline is the one on screen.
     const lastRun = selected?.mark?.lastRun
     const isRedOnLoop = (page === "happy" || page === "unhappy") && (selected?.state === "red" || selected?.state === "error")
     const trace = useQueryCourseCaseTraceSwr(
@@ -76,42 +104,18 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
     const isGuest = session.status === "signed-out"
     const slot = isGuest
         ? { isForbidden: true as const }
-        : slotOfSwr({
-              data: view,
-              error: reads.error,
-              isLoading: reads.isLoading || session.status === "unknown",
-              isValidating: reads.isValidating,
-          })
+        : slotOfSwr({ data: view, error: reads.error, isLoading: reads.isLoading || session.status === "unknown", isValidating: reads.isValidating })
     return {
         props: {
             slot,
             placeholder: PLACEHOLDER_VIEW,
             slotLabels: slotLabelsOf(pages.intro.labels.empty),
             errorText: shell.errorText,
-            labels: {
-                breadcrumbs: shell.breadcrumbs,
-                essentials: shell.essentials,
-                tabsLabel: shell.tabsLabel,
-                pages: shell.pages,
-                pageTabs: coursePagesOf(withAudit).map((id) => ({ id, label: shell.pages[id] })),
-                upgrade: shell.upgrade,
-                signIn: shell.signIn,
-                forbidden: isGuest ? shell.forbiddenGuest : shell.forbiddenPremium,
-                dismiss: shell.hintFailure.dismiss,
-                intro: pages.intro.labels,
-                pattern: pages.pattern.labels,
-                architecture: pages.architecture.labels,
-                production: pages.production.labels,
-                audit: pages.audit.labels,
-                loop: loops.labelsOf(kind, greenCountOf(cases, kind), loopOf(cases, kind).length, assistedCountOf(cases, kind)),
-            },
+            labels: lessonScreenLabelsOf({ shell, pages, loops, cases, kind, withAudit, isGuest }),
             catalogHref: APP_ROUTES.essentials,
             plansHref: APP_ROUTES.premium,
             isGuest,
-            signInHref: signInRedirectHref(
-                APP_ROUTES.signIn,
-                courseLessonPath(route.courseId, route.lessonId, page, selected?.id),
-            ),
+            signInHref: signInRedirectHref(APP_ROUTES.signIn, courseLessonPath(route.courseId, route.lessonId, page, selected?.id)),
         },
         on: {
             retry: reads.refresh,

@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE } from "@starci-next/i18n/routing"
 import { GlobalErrorNotice } from "@starci-next/ui"
-import { staticsBase } from "@/modules/config"
+import { landingStaticsBase } from "@/modules/config"
 import messages from "@/modules/i18n/messages/vi.json"
 
 /** The public props of the landing's last-resort error page: the boundary hands it the retry. */
@@ -17,6 +17,6 @@ export const LandingGlobalErrorPage = (props: LandingGlobalErrorPageProps) => (
             retry: messages.landing.errors.global.retry,
         }}
         onRetry={props.onRetry}
-        staticsBaseUrl={staticsBase()}
+        staticsBaseUrl={landingStaticsBase()}
     />
 )
