@@ -3,6 +3,7 @@ import {
     DescriptionList,
     EmptyNotice,
     Page,
+    Section,
     Spinner,
     Stack,
     Text,
@@ -37,7 +38,7 @@ export interface ResultView {
     readonly body: string
     /** The line under the page title: the plan and the state in words. */
     readonly meta: string
-    /** The crumb of the order ("Đơn STARCI 8F2K41"), or undefined when no order is named. */
+    /** The crumb of the order ("Order STARCI 8F2K41"), or undefined when no order is named. */
     readonly orderCrumb: string | undefined
     readonly facts: ReadonlyArray<ResultFact>
     readonly commit: ResultAction | undefined
@@ -55,18 +56,26 @@ export const RESULT_PLACEHOLDER: ResultView = {
     neutral: undefined,
 }
 
+/** Resolved view data for {@link CheckoutResultBase}. */
+export interface CheckoutResultData {
+    readonly pageTitle: string
+    readonly trailLabel: string
+    readonly plansLabel: string
+    readonly plansHref: string
+    readonly view: DataSlot<ResultView>
+    readonly slotLabels: SlotLabels
+}
+
+/** Actions handled by {@link CheckoutResultBase}. */
+export interface CheckoutResultHandlers {
+    readonly retry: () => void
+}
+
 /** The shape, the one read as a slot and the retry the connected half supplies; atoms only. */
 export interface CheckoutResultBaseProps {
     readonly shape: CheckoutResultShape
-    readonly props: {
-        readonly pageTitle: string
-        readonly trailLabel: string
-        readonly plansLabel: string
-        readonly plansHref: string
-        readonly view: DataSlot<ResultView>
-        readonly slotLabels: SlotLabels
-    }
-    readonly on: { readonly retry: () => void }
+    readonly props: CheckoutResultData
+    readonly on: CheckoutResultHandlers
 }
 
 /** The notice each drawing wears: a finished order is the good news, a failure or an overdue order is the warning, the rest the plain notice. */
@@ -84,6 +93,12 @@ const noticeKindOf = (shape: CheckoutResultShape): "clear" | "error" | "plain" =
     }
 }
 
+/** Props for {@link ResultNotice}. */
+interface ResultNoticeProps {
+    readonly shape: CheckoutResultShape
+    readonly view: ResultView
+}
+
 /** What the settled body reads: the drawing, the view and whether it is the skeleton's. */
 interface ResultBodyProps {
     readonly shape: CheckoutResultShape
@@ -91,7 +106,7 @@ interface ResultBodyProps {
     readonly isLoading: boolean
 }
 
-const ResultNotice = (props: ResultBodyProps) => {
+const ResultNotice = (props: ResultNoticeProps) => {
     const kind = noticeKindOf(props.shape)
     if (props.shape === "verifying")
         return (
@@ -108,17 +123,19 @@ const ResultNotice = (props: ResultBodyProps) => {
 const ResultBody = (props: ResultBodyProps) => (
     <div className={RESULT_COLUMN_CLASS_NAME}>
         <Stack gap="section">
-            <ResultNotice {...props} />
+            <ResultNotice shape={props.shape} view={props.view} />
             {props.view.facts.length > 0 ? (
-                <DescriptionList
-                    isDivided
-                    items={props.view.facts.map((fact) => ({
-                        id: fact.id,
-                        term: fact.term,
-                        description: fact.description,
-                    }))}
-                    isLoading={props.isLoading}
-                />
+                <Section title={props.view.meta} headingLevel={2}>
+                    <DescriptionList
+                        isDivided
+                        items={props.view.facts.map((fact) => ({
+                            id: fact.id,
+                            term: fact.term,
+                            description: fact.description,
+                        }))}
+                        isLoading={props.isLoading}
+                    />
+                </Section>
             ) : null}
             <div className={RESULT_ACTIONS_CLASS_NAME}>
                 {props.view.commit === undefined ? null : (

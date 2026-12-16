@@ -1,4 +1,3 @@
-import { Skeleton } from "@heroui/react"
 import {
     Badge,
     Button,
@@ -19,30 +18,30 @@ import {
 } from "@starci/grammar/common"
 import { BarChart } from "@starci/grammar/core/ext/recharts"
 import { SlotView } from "@starci-next/ui"
-import { SkeletonBlock, SkeletonRows } from "../LoadingShapes"
-import type { ReviewHubScreen, ReviewHubView } from "@/hooks/reviewHub"
+import { APP_ROUTES } from "@/modules/routes"
+import type { ReviewTodayBaseProps, ReviewTodayPrimaryAction, ReviewTodayView } from "./types"
 
-/** Props for {@link ReviewTodayBase}: the resolved screen of the day. */
-export type ReviewTodayBaseProps = {
-    readonly props: ReviewHubScreen["props"]
-    readonly on: ReviewHubScreen["on"]
-}
-
-/** What a piece needs: the screen, the day and whether it is a skeleton. */
-type PieceProps = {
+interface PieceProps {
     readonly screen: ReviewTodayBaseProps
-    readonly view: ReviewHubView
+    readonly view: ReviewTodayView
     readonly isLoading: boolean
 }
 
-/** The command of the header: start the cards, or the neutral way on. */
-const HeaderAction = (props: { readonly primary: NonNullable<ReviewHubScreen["props"]["header"]["primary"]> }) => (
+interface FirstProps {
+    readonly screen: ReviewTodayBaseProps
+    readonly isLoading: boolean
+}
+
+interface HeaderActionProps {
+    readonly primary: ReviewTodayPrimaryAction
+}
+
+const HeaderAction = (props: HeaderActionProps) => (
     <Button variant={props.primary.intent === "commit" ? "primary" : "border"} href={props.primary.href}>
         {props.primary.label}
     </Button>
 )
 
-/** The next cards as one flat list; a day with nothing due says so and points to the next step. */
 const Queue = (props: PieceProps) => {
     const { labels } = props.screen.props
     const { view } = props
@@ -59,7 +58,7 @@ const Queue = (props: PieceProps) => {
                 <EmptyNotice
                     message={isDone ? labels.doneTitle : labels.nothingTitle}
                     description={isDone ? labels.doneBody : labels.nothingBody}
-                    {...(isDone ? {} : { actionLabel: labels.nothingAction, actionHref: "/essentials" })}
+                    {...(isDone ? {} : { actionLabel: labels.nothingAction, actionHref: APP_ROUTES.essentials })}
                     frame="frameless"
                 />
             </Section>
@@ -79,12 +78,11 @@ const Queue = (props: PieceProps) => {
     )
 }
 
-/** The chart of how much the learner remembers by the number of the review, with its one sentence. */
 const Recall = (props: PieceProps) => {
     const { labels } = props.screen.props
     return (
         <Section title={labels.recallTitle} headingLevel={2} isLoading={props.isLoading}>
-            <Stack gap="row">
+            <Stack gap="inline">
                 <BarChart
                     ariaLabel={labels.recallLabel}
                     data={props.view.bars}
@@ -99,8 +97,7 @@ const Recall = (props: PieceProps) => {
     )
 }
 
-/** The first visit: how review works and the goal to pick. */
-const First = (props: PieceProps) => {
+const First = (props: FirstProps) => {
     const { labels, goalOptions, goalChoice } = props.screen.props
     return (
         <Stack gap="region">
@@ -108,7 +105,7 @@ const First = (props: PieceProps) => {
                 <Text as="p">{labels.howBody}</Text>
             </Section>
             <Section title={labels.goalFirstTitle} headingLevel={2} isLoading={props.isLoading}>
-                <Stack gap="row">
+                <Stack gap="inline">
                     <Select
                         label={labels.goalOptionsLabel}
                         options={goalOptions.filter((option) => option.id !== "other")}
@@ -124,7 +121,6 @@ const First = (props: PieceProps) => {
     )
 }
 
-/** The right column: the daily goal with its dialog and the decks of the learner. */
 const Rail = (props: PieceProps) => {
     const { labels } = props.screen.props
     const { view } = props
@@ -132,8 +128,8 @@ const Rail = (props: PieceProps) => {
         <Stack gap="region">
             {view.state === "first" ? null : (
                 <Section title={labels.goalTitle} headingLevel={2} isLoading={props.isLoading}>
-                    <Stack gap="row">
-                        <Cluster gap="inline" justify="between" align="center" wrap>
+                    <Stack gap="inline">
+                        <Cluster gap="identity" justify="between" align="center" wrap>
                             <Text role="label.item" isLoading={props.isLoading}>
                                 {view.goalLine}
                             </Text>
@@ -154,8 +150,7 @@ const Rail = (props: PieceProps) => {
                 headingLevel={2}
                 count={view.decks.length}
                 isLoading={props.isLoading}
-                // With no deck yet the way to add one is the empty notice's own command, so the head carries no second link.
-                {...(view.decks.length === 0 && !props.isLoading
+                {...(view.decks.length === 0
                     ? {}
                     : {
                           action: (
@@ -183,7 +178,6 @@ const Rail = (props: PieceProps) => {
     )
 }
 
-/** The dialog that changes the daily goal. */
 const GoalDialog = (props: ReviewTodayBaseProps) => {
     const { labels, goalOptions, goalChoice, goalCustom, isGoalOpen, isGoalSaving, isGoalFailed } = props.props
     return (
@@ -229,44 +223,16 @@ const GoalDialog = (props: ReviewTodayBaseProps) => {
     )
 }
 
-/** The day while its first read loads: the figures strip, the card rows and the chart, the goal and the decks as bars. */
-const TodaySkeleton = () => (
-    <Stack gap="region">
-        <Skeleton className="h-4 w-2/3 rounded-md" />
-        <Grid
-            kind="main-rail"
-            primary={
-                <Stack gap="region">
-                    <SkeletonRows rows={5} />
-                    <Stack gap="row">
-                        <Skeleton className="h-5 w-40 rounded-md" />
-                        <Skeleton className="h-24 w-full rounded-2xl" />
-                    </Stack>
-                </Stack>
-            }
-            rail={
-                <Stack gap="region">
-                    <SkeletonBlock lines={3} />
-                    <SkeletonRows rows={3} />
-                </Stack>
-            }
-        />
-    </Stack>
-)
-
-/**
- * Draws Ôn tập today: the header with the one command (start the due cards), the strip of three numbers, the next cards as a flat list
- * and the recall chart; beside them the daily goal and the decks of the learner. A day with nothing due or already done says so.
- */
+/** Draws Review today: header, figures strip, due cards list, recall chart, daily goal, and decks rail. */
 export const ReviewTodayBase = (props: ReviewTodayBaseProps) => {
     const { header } = props.props
-    const pageHeaderOf = (loading: boolean): PageHeaderContent => ({
+    const pageHeader: PageHeaderContent = {
         title: header.title,
         titleScale: "standard",
         breadcrumbs: "root",
-        meta: loading ? <Skeleton className="h-3 w-56 rounded-md" /> : header.meta,
-        ...(header.primary === null || loading ? {} : { actions: <HeaderAction primary={header.primary} /> }),
-    })
+        meta: header.meta,
+        ...(header.primary === null ? {} : { actions: <HeaderAction primary={header.primary} /> }),
+    }
     return (
         <SlotView
             slot={props.props.slot}
@@ -275,7 +241,6 @@ export const ReviewTodayBase = (props: ReviewTodayBaseProps) => {
             errorDescription={props.props.labels.errorText}
             onRetry={props.on.retry}
             render={(view, isLoading) => {
-                if (isLoading) return <TodaySkeleton />
                 const piece: PieceProps = { screen: props, view, isLoading }
                 return (
                     <Stack gap="region">
@@ -295,7 +260,7 @@ export const ReviewTodayBase = (props: ReviewTodayBaseProps) => {
                             kind="main-rail"
                             primary={
                                 view.state === "first" ? (
-                                    <First {...piece} />
+                                    <First screen={props} isLoading={isLoading} />
                                 ) : (
                                     <Stack gap="region">
                                         <Queue {...piece} />
@@ -309,7 +274,11 @@ export const ReviewTodayBase = (props: ReviewTodayBaseProps) => {
                     </Stack>
                 )
             }}
-            frame={(parts) => <Page header={pageHeaderOf(parts.isLoading)}>{parts.body}</Page>}
+            frame={(parts) => (
+                <Page header={pageHeader} isLoading={parts.isLoading}>
+                    {parts.body}
+                </Page>
+            )}
         />
     )
 }

@@ -19,7 +19,6 @@ import type {
     ProjectDetailView,
     SlotLabels,
 } from "@/modules/types"
-import { SkeletonBlock } from "@/components/loading/SkeletonBlock"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
 const blank = (width: number): string => " ".repeat(width)
@@ -63,20 +62,20 @@ export type ProjectDetailCommands = {
     readonly rotate: () => void
 }
 
+interface ProjectDetailData {
+    readonly slot: DataSlot<ProjectDetailView>
+    readonly placeholder: ProjectDetailView
+    readonly slotLabels: SlotLabels
+    readonly labels: ProjectDetailLabels
+    readonly fields: ProjectDetailFields
+    readonly busy: ProjectDetailBusy
+    readonly isNotFound: boolean
+    readonly staticsBaseUrl: string
+}
+
 /** Props for {@link ProjectDetailBase}. */
 export type ProjectDetailBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<ProjectDetailView>
-        readonly placeholder: ProjectDetailView
-        readonly slotLabels: SlotLabels
-        readonly labels: ProjectDetailLabels
-        readonly fields: ProjectDetailFields
-        readonly busy: ProjectDetailBusy
-        /** True when the back end said the learner has no such project. */
-        readonly isNotFound: boolean
-        /** The public base of the statics, for the milestone picture. */
-        readonly staticsBaseUrl: string
-    }
+    readonly props: ProjectDetailData
     readonly on: ProjectDetailCommands
 }
 
@@ -176,39 +175,20 @@ export const ProjectDetailBase = (props: ProjectDetailBaseProps) => {
                     {body}
                 </Page>
             )}
-            render={(settled, loading) =>
-                loading ? (
+            render={(settled, loading) => (
+                <Stack gap="region">
+                    <Top view={settled} isLoading={loading} props={props.props} on={props.on} />
                     <Grid
                         kind="main-rail"
                         primary={
                             <Stack gap="region">
-                                <SkeletonBlock lines={4} />
-                                <SkeletonBlock lines={6} />
-                                <SkeletonBlock lines={4} />
+                                <WellCards view={settled} isLoading={loading} props={props.props} on={props.on} />
                             </Stack>
                         }
-                        rail={
-                            <Stack gap="region">
-                                <SkeletonBlock lines={4} />
-                                <SkeletonBlock lines={3} />
-                            </Stack>
-                        }
+                        rail={<ProjectAside view={settled} labels={labels} isLoading={loading} />}
                     />
-                ) : (
-                    <Stack gap="region">
-                        <Top view={settled} isLoading={loading} props={props.props} on={props.on} />
-                        <Grid
-                            kind="main-rail"
-                            primary={
-                                <Stack gap="region">
-                                    <WellCards view={settled} isLoading={loading} props={props.props} on={props.on} />
-                                </Stack>
-                            }
-                            rail={<ProjectAside view={settled} labels={labels} isLoading={loading} />}
-                        />
-                    </Stack>
-                )
-            }
+                </Stack>
+            )}
         />
     )
 }

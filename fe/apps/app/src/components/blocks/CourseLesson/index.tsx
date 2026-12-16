@@ -1,20 +1,44 @@
 "use client"
 
+import { useCourseLab } from "@/hooks/courseLab"
 import { useCourseLessonScreen } from "@/hooks/courseLesson"
 import { CourseLessonBase } from "./component"
+import type { CourseLessonPage } from "./types"
 
 /** What the route hands the lesson block: the lesson and the `page` and `case` queries, all atoms. */
 type CourseLessonProps = {
     readonly courseId: string
     readonly lessonId: string
-    /** The raw `page` query; anything that names no page opens the intro. */
     readonly page: string | undefined
-    /** The raw `case` query: the case a loop opens on. */
     readonly caseId: string | undefined
 }
 
-/** The connected lab lesson page: resolves the world in its hook and hands it to the presentational block. */
+type LabStage = "setup" | "work" | "submit"
+
+const labStageOf = (page: CourseLessonPage): LabStage => {
+    if (page === "happy" || page === "unhappy") return "work"
+    if (page === "submit") return "submit"
+    return "setup"
+}
+
+/** The connected lab lesson page: resolves the world in its hooks and hands them to the presentational block. */
 export const CourseLesson = (props: CourseLessonProps) => {
     const screen = useCourseLessonScreen(props)
-    return <CourseLessonBase props={screen.props} on={screen.on} />
+    const view = "items" in screen.props.slot ? screen.props.slot.items : screen.props.placeholder
+    const stage = labStageOf(view.page)
+    const lab = useCourseLab({
+        courseId: view.courseId,
+        lessonId: view.lessonId,
+        stage,
+        faulty: view.faulty,
+        caseResult: stage === "work" ? view.caseResult : undefined,
+        hintsOpened: view.hintsOpened,
+        timeSpentMs: view.timeSpentMs,
+    })
+    return (
+        <CourseLessonBase
+            props={{ ...screen.props, lab: lab.props }}
+            on={{ ...screen.on, lab: lab.on }}
+        />
+    )
 }

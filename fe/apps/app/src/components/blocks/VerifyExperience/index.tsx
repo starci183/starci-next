@@ -1,11 +1,12 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { PublicTopBar } from "@/components/blocks/PublicTopBar"
+import { useLocaleSwitch } from "@/hooks/locale"
 import { usePublicCvLabels } from "@/hooks/publicCv"
 import { failureCodeOf, plainLineOf, useExperienceWords } from "@/hooks/experience"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryVerifyExperienceSwr } from "@/hooks/swr"
+import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { VERIFICATION_PLACEHOLDER, VerifyExperienceBase } from "./component"
 
 /** What the route hands the block: the public code of the address. */
@@ -19,6 +20,8 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
     const t = useTranslations("app.experience.verify")
     const words = useExperienceWords()
     const publicLabels = usePublicCvLabels()
+    const language = useLocaleSwitch()
+    const setSignInOpen = useSignInModalStore((state) => state.setOpen)
     const code = decodeURIComponent(props.code)
     const read = useQueryVerifyExperienceSwr(code)
     const isNotFound = read.error !== undefined && NOT_FOUND_CODES.has(failureCodeOf(read.error))
@@ -51,11 +54,26 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                 factsTitle: t("factsTitle"),
                 notFoundTitle: t("notFoundTitle"),
                 notFoundDescription: t("notFoundDescription"),
-                top: <PublicTopBar />,
+                topBar: {
+                    brand: publicLabels.brand,
+                    logoSrc: publicLabels.logoSrc,
+                    homeHref: publicLabels.homeHref,
+                    signIn: publicLabels.signIn,
+                    language: {
+                        label: language.label,
+                        locale: language.locale,
+                        isPending: language.isPending,
+                        options: language.options,
+                    },
+                },
                 homeLabel: publicLabels.notFoundHome,
                 homeHref: publicLabels.homeHref,
             }}
-            on={{ retry: () => void read.mutate() }}
+            on={{
+                retry: () => void read.mutate(),
+                chooseLanguage: language.choose,
+                openSignIn: () => setSignInOpen(true),
+            }}
         />
     )
 }

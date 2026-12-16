@@ -1,16 +1,48 @@
-import { Page, Section, SearchField, type ListRowData } from "@starci/grammar/common"
+import { Page, Section, SearchField, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import { HarnessSkeletonList } from "../HarnessSkeleton"
-import type { HarnessDocItemView, HarnessDocsScreen } from "@/hooks/harnessDocs"
+import type { DataSlot, SlotLabels } from "@/modules/types"
 
-/** Props for {@link HarnessDocsBase}: the resolved screen of the list of articles. */
-export type HarnessDocsBaseProps = {
-    readonly props: HarnessDocsScreen["props"]
-    readonly on: HarnessDocsScreen["on"]
+/** One article item in the docs list. */
+export interface HarnessDocItemView {
+    readonly slug: string
+    readonly title: string
+    readonly summary: string
+    readonly href: string
 }
 
-/** One article as a row: its title, its summary and its reading time. */
-const rowOf = (doc: HarnessDocItemView): ListRowData => ({
+/** Copy labels for {@link HarnessDocsBase}. */
+export interface HarnessDocsLabels {
+    readonly listTitle: string
+    readonly empty: string
+    readonly filterLabel: string
+    readonly filterPlaceholder: string
+    readonly clearLabel: string
+}
+
+/** Resolved view data for {@link HarnessDocsBase}. */
+export interface HarnessDocsData {
+    readonly header: PageHeaderContent
+    readonly slot: DataSlot<ReadonlyArray<HarnessDocItemView>>
+    readonly placeholder: ReadonlyArray<HarnessDocItemView>
+    readonly slotLabels: SlotLabels
+    readonly labels: HarnessDocsLabels
+    readonly query: string
+}
+
+/** Actions handled by {@link HarnessDocsBase}. */
+export interface HarnessDocsHandlers {
+    readonly retry: () => void
+    readonly search: (query: string) => void
+}
+
+/** Props for {@link HarnessDocsBase}: the resolved screen of the list of articles. */
+export interface HarnessDocsBaseProps {
+    readonly props: HarnessDocsData
+    readonly on: HarnessDocsHandlers
+}
+
+/** One article as a row: its title and summary. */
+const docRowOf = (doc: HarnessDocItemView): ListRowData => ({
     id: doc.slug,
     title: doc.title,
     description: doc.summary,
@@ -18,40 +50,39 @@ const rowOf = (doc: HarnessDocItemView): ListRowData => ({
 })
 
 /** Draws the articles of part 3 as one flat list. */
-export const HarnessDocsBase = (props: HarnessDocsBaseProps) => (
-    <Page header={props.props.header}>
-        <SlotView
-            slot={props.props.slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            onRetry={props.on.retry}
-            render={(docs, isLoading) =>
-                isLoading ? (
-                    <HarnessSkeletonList rows={3} />
-                ) : (
+export const HarnessDocsBase = (props: HarnessDocsBaseProps) => {
+    const { labels, query } = props.props
+    return (
+        <Page header={props.props.header}>
+            <SlotView
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                render={(docs, isLoading) => (
                     <Section
                         kind="list"
-                        title={props.props.labels.listTitle}
+                        title={labels.listTitle}
                         headingLevel={2}
                         count={docs.length}
                         isLoading={isLoading}
                         filter={
                             <SearchField
-                                label={props.props.labels.filterLabel}
+                                label={labels.filterLabel}
                                 isLabelHidden
-                                placeholder={props.props.labels.filterPlaceholder}
-                                value={props.props.query}
+                                placeholder={labels.filterPlaceholder}
+                                value={query}
                                 onValueChange={props.on.search}
                                 onClear={() => props.on.search("")}
-                                clearLabel={props.props.labels.clearLabel}
+                                clearLabel={labels.clearLabel}
                                 measure="toolbar"
                             />
                         }
-                        items={docs.map(rowOf)}
-                        empty={props.props.labels.empty}
+                        items={docs.map((doc) => docRowOf(doc))}
+                        empty={labels.empty}
                     />
-                )
-            }
-        />
-    </Page>
-)
+                )}
+            />
+        </Page>
+    )
+}

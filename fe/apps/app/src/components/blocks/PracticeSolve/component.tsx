@@ -1,13 +1,10 @@
-import { Skeleton } from "@heroui/react"
 import {
     Alert,
     AlertDialog,
-    Badge,
     Button,
     Cluster,
     Grid,
     Page,
-    Section,
     Stack,
     type PageHeaderContent,
 } from "@starci/grammar/common"
@@ -16,27 +13,34 @@ import {
     PracticeHints,
     PracticeProblemPanel,
     PracticeResult,
-    RichMarkdown,
     SlotView,
 } from "@starci-next/ui"
-import { SkeletonBlock } from "../LoadingShapes"
-import type { PracticeSolveScreen, PracticeSolveView } from "@/hooks/practice"
+import { PracticeSolutionTab, PracticeSubmissionsTab } from "./tabs"
+import type { PracticeSolveBaseProps, PracticeSolveIssue, PracticeSolveView } from "./types"
 
-/** Props for {@link PracticeSolveBase}: the resolved screen of one problem. */
-export type PracticeSolveBaseProps = {
-    readonly props: PracticeSolveScreen["props"]
-    readonly on: PracticeSolveScreen["on"]
-}
-
-/** What a piece of the page needs: the screen, the problem and whether it is a skeleton. */
-type PieceProps = {
+interface PieceProps {
     readonly screen: PracticeSolveBaseProps
     readonly view: PracticeSolveView
     readonly isLoading: boolean
 }
 
-/** The commands of the header: run on the examples (neutral) and the one primary command, which follows where the learner stands. */
-const HeaderActions = (props: { readonly screen: PracticeSolveBaseProps; readonly view: PracticeSolveView }) => {
+interface WorkProps {
+    readonly screen: PracticeSolveBaseProps
+    readonly isLoading: boolean
+}
+
+interface HeaderActionsProps {
+    readonly screen: PracticeSolveBaseProps
+    readonly view: PracticeSolveView
+}
+
+interface IssueNoticeProps {
+    readonly issue: PracticeSolveIssue
+    readonly wait: string
+    readonly failed: string
+}
+
+const HeaderActions = (props: HeaderActionsProps) => {
     const { labels, state } = props.screen.props
     const { on } = props.screen
     if (props.view.isAccepted && props.view.nextHref !== null && !state.isBusy) {
@@ -64,23 +68,21 @@ const HeaderActions = (props: { readonly screen: PracticeSolveBaseProps; readonl
     )
 }
 
-/** The page header: the trail, the title, the facts line, the commands and the three tabs. */
-const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView, isLoading: boolean): PageHeaderContent => {
+const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageHeaderContent => {
     const { labels, state, catalogHref } = props.props
-    const loadingCrumb = isLoading ? { isLoading: true as const } : {}
     return {
-        title: isLoading ? <Skeleton className="h-6 w-64 rounded-md" /> : view.title,
+        title: view.title,
         titleScale: "standard",
-        meta: isLoading ? <Skeleton className="h-3 w-56 rounded-md" /> : view.meta,
+        meta: view.meta,
         breadcrumbs: {
             label: labels.breadcrumbs,
             items: [
                 { id: "practice", label: labels.catalog, href: catalogHref },
-                { id: "pattern", label: view.patternTitle, href: view.patternHref, ...loadingCrumb },
-                { id: "problem", label: view.title, ...loadingCrumb },
+                { id: "pattern", label: view.patternTitle, href: view.patternHref },
+                { id: "problem", label: view.title },
             ],
         },
-        ...(isLoading ? {} : { actions: <HeaderActions screen={props} view={view} /> }),
+        actions: <HeaderActions screen={props} view={view} />,
         tabs: {
             label: labels.tabsLabel,
             selectedKey: state.tab,
@@ -98,12 +100,7 @@ const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView, isLoad
     }
 }
 
-/** The notice of a run or hint the door refused: a wait for the rate limit, else a plain failure; nothing when it went through. */
-const IssueNotice = (props: {
-    readonly issue: "none" | "rateLimited" | "other"
-    readonly wait: string
-    readonly failed: string
-}) =>
+const IssueNotice = (props: IssueNoticeProps) =>
     props.issue === "none" ? null : (
         <Alert
             tone={props.issue === "rateLimited" ? "cautionary" : "negative"}
@@ -111,8 +108,7 @@ const IssueNotice = (props: {
         />
     )
 
-/** The right column of the problem tab: the editor, the result of the last run and the hint ladder. */
-const Work = (props: PieceProps) => {
+const Work = (props: WorkProps) => {
     const { labels, state } = props.screen.props
     const { on } = props.screen
     return (
@@ -154,7 +150,6 @@ const Work = (props: PieceProps) => {
     )
 }
 
-/** The hint ladder with the notice of a hint the door refused. */
 const Hints = (props: PieceProps) => {
     const { labels, state } = props.screen.props
     const { on } = props.screen
@@ -166,7 +161,7 @@ const Hints = (props: PieceProps) => {
                     note: labels.hintsNote,
                     reveal: labels.hintsReveal,
                     open: labels.hintsOpen,
-                    step: labels.hintStep,
+                    step: on.hintStep,
                     diagram: labels.diagram,
                     diagramError: labels.diagramError,
                 }}
@@ -182,7 +177,6 @@ const Hints = (props: PieceProps) => {
     )
 }
 
-/** The statement beside the work: two columns at the desktop width; the work column holds the editor, the result and the hints, so a phone reads statement, code, result, hints. */
 const ProblemTab = (props: PieceProps) => {
     const { labels } = props.screen.props
     return (
@@ -205,7 +199,7 @@ const ProblemTab = (props: PieceProps) => {
             }
             trailing={
                 <Stack gap="region">
-                    <Work {...props} />
+                    <Work screen={props.screen} isLoading={props.isLoading} />
                     <Hints {...props} />
                 </Stack>
             }
@@ -213,97 +207,7 @@ const ProblemTab = (props: PieceProps) => {
     )
 }
 
-/** The submissions of this visit as one flat list. */
-const SubmissionsTab = (props: PieceProps) => {
-    const { labels, state } = props.screen.props
-    return (
-        <Section
-            kind="list"
-            title={labels.submissionsTitle}
-            headingLevel={2}
-            isLoading={props.isLoading}
-            items={state.submissions.map((row) => ({
-                id: row.id,
-                title: row.title,
-                description: row.meta,
-                badges: [{ label: row.verdict, tone: row.isAccepted ? ("success" as const) : ("danger" as const) }],
-            }))}
-            empty={labels.submissionsEmpty}
-            {...(state.hasMoreSubmissions
-                ? {
-                      action: (
-                          <Button
-                              variant="border"
-                              isPending={state.isLoadingMoreSubmissions}
-                              onPress={props.screen.on.moreSubmissions}
-                          >
-                              {labels.submissionsMore}
-                          </Button>
-                      ),
-                  }
-                : {})}
-        />
-    )
-}
-
-/** The reference solution: offered with a plain command, or written out once the learner asked for it. */
-const SolutionTab = (props: PieceProps) => {
-    const { labels, state } = props.screen.props
-    return (
-        <Section title={labels.solutionTitle} headingLevel={2} isLoading={props.isLoading}>
-            <Stack gap="inline">
-                {state.solution === null ? (
-                    <>
-                        <Alert tone="neutral" title={labels.solutionText} />
-                        <Cluster gap="identity">
-                            <Button
-                                variant="border"
-                                isPending={state.isSolutionPending}
-                                onPress={props.screen.on.openSolution}
-                            >
-                                {labels.solutionAction}
-                            </Button>
-                        </Cluster>
-                    </>
-                ) : (
-                    <>
-                        <Badge tone="muted">{labels.solutionSeenNote}</Badge>
-                        <RichMarkdown
-                            source={state.solution}
-                            labels={{ diagram: labels.diagram, diagramError: labels.diagramError }}
-                        />
-                    </>
-                )}
-                {state.isSolutionFailed ? <Alert tone="negative" title={labels.solutionFailed} /> : null}
-            </Stack>
-        </Section>
-    )
-}
-
-/** The solve page while its first read loads: statement on one side, editor, result and hints on the other, all bars. */
-const SolveSkeleton = () => (
-    <Grid
-        kind="pair"
-        leading={
-            <Stack gap="region">
-                <SkeletonBlock lines={8} />
-                <SkeletonBlock lines={4} />
-            </Stack>
-        }
-        trailing={
-            <Stack gap="region">
-                <Skeleton className="h-40 w-full rounded-2xl" />
-                <SkeletonBlock lines={3} />
-                <SkeletonBlock lines={2} />
-            </Stack>
-        }
-    />
-)
-
-/**
- * Draws the solve page: the header with the trail, the facts, the run and submit commands and the three tabs; the problem tab holds the
- * statement beside the editor, the result and the hint ladder. Viewing the solution before an accepted answer asks first.
- */
+/** Draws the solve page: header with trail, actions and tabs; problem statement, editor, result and hints. */
 export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
     const { slot, placeholder, labels, state } = props.props
     const fallback: PageHeaderContent = {
@@ -321,10 +225,10 @@ export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
             labels={props.props.slotLabels}
             errorDescription={labels.loadFailedNote}
             onRetry={props.on.retry}
-            header={(view, loading) => headerOf(props, view, loading)}
+            header={(view) => headerOf(props, view)}
             headerFallback={fallback}
-            frame={({ header, body }) => (
-                <Page header={header}>
+            frame={({ header, body, isLoading }) => (
+                <Page header={header} isLoading={isLoading}>
                     {body}
                     <AlertDialog
                         title={labels.confirmTitle}
@@ -342,10 +246,9 @@ export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
                 </Page>
             )}
             render={(each, isLoading) => {
-                if (isLoading) return <SolveSkeleton />
-                const piece: PieceProps = { screen: props, view: each, isLoading }
-                if (state.tab === "submissions") return <SubmissionsTab {...piece} />
-                return state.tab === "solution" ? <SolutionTab {...piece} /> : <ProblemTab {...piece} />
+                if (state.tab === "submissions") return <PracticeSubmissionsTab screen={props} isLoading={isLoading} />
+                if (state.tab === "solution") return <PracticeSolutionTab screen={props} isLoading={isLoading} />
+                return <ProblemTab screen={props} view={each} isLoading={isLoading} />
             }}
         />
     )

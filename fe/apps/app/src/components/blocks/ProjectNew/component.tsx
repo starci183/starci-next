@@ -62,22 +62,27 @@ export type ProjectNewState = {
 /** The project just created, already in words: the secret shown once and where the project opens. */
 export type ProjectCreatedView = { readonly secret: string; readonly href: string }
 
+interface ProjectNewData {
+    readonly labels: ProjectNewLabels
+    readonly projectsHref: string
+    readonly kinds: ReadonlyArray<ProjectChoice>
+    readonly tracks: ReadonlyArray<ProjectChoice>
+    readonly state: ProjectNewState
+    readonly isCreating: boolean
+    readonly issueWords: string
+    readonly created: ProjectCreatedView | undefined
+    readonly staticsBaseUrl: string
+}
+
+interface ProjectNewHandlers {
+    readonly set: (key: keyof ProjectNewState, value: string) => void
+    readonly submit: () => void
+}
+
 /** Props for {@link ProjectNewBase}. */
 export type ProjectNewBaseProps = {
-    readonly props: {
-        readonly labels: ProjectNewLabels
-        readonly projectsHref: string
-        readonly kinds: ReadonlyArray<ProjectChoice>
-        readonly tracks: ReadonlyArray<ProjectChoice>
-        readonly state: ProjectNewState
-        readonly isCreating: boolean
-        /** The words of the refusal of the last create; empty for none. */
-        readonly issueWords: string
-        readonly created: ProjectCreatedView | undefined
-        /** The public base of the statics, for the picture beside the init command. */
-        readonly staticsBaseUrl: string
-    }
-    readonly on: { readonly set: (key: keyof ProjectNewState, value: string) => void; readonly submit: () => void }
+    readonly props: ProjectNewData
+    readonly on: ProjectNewHandlers
 }
 
 /** What a text field of the form needs. */
@@ -114,7 +119,7 @@ type ChoiceProps = {
     readonly on: ProjectNewBaseProps["on"]
 }
 
-/** One choice of the form as a dropdown: one is always chosen (owner 2026-11-24: one value in a form is a Select, "trong form thì chọn dropdown"). */
+/** One choice of the form as a dropdown: one is always chosen. */
 const Choice = (props: ChoiceProps) => (
     <Select
         label={props.label}
@@ -128,29 +133,35 @@ const Choice = (props: ChoiceProps) => (
 )
 
 /** The kind of the project as two large cards: the chosen one is tinted, each a button that sets it. */
-const KindCards = (props: FormProps) => (
-    <Stack gap="inline">
-        <Text role="label.item">{props.props.labels.kindLabel}</Text>
-        <Grid kind="cards" columns={2}>
-            {props.props.kinds.map((kind) => (
-                <SurfaceCard
-                    key={kind.id}
-                    kind="tile"
-                    name={kind.label}
-                    {...(kind.description === undefined ? {} : { description: kind.description })}
-                    {...(props.props.state.kind === kind.id ? { groundTone: "accent" as const } : {})}
-                    wholeAction={{
-                        kind: "button",
-                        label: kind.label,
-                        press: () => {
-                            if (!props.props.isCreating) props.on.set("kind", kind.id)
-                        },
-                    }}
-                />
-            ))}
-        </Grid>
-    </Stack>
-)
+const KindCards = (props: FormProps) => {
+    const cards = props.props.kinds.map((kind) => ({
+        kind,
+        wholeAction: {
+            kind: "button" as const,
+            label: kind.label,
+            press: () => {
+                if (!props.props.isCreating) props.on.set("kind", kind.id)
+            },
+        },
+    }))
+    return (
+        <Stack gap="row">
+            <Text role="label.item">{props.props.labels.kindLabel}</Text>
+            <Grid kind="cards" columns={2}>
+                {cards.map(({ kind, wholeAction }) => (
+                    <SurfaceCard
+                        key={kind.id}
+                        kind="tile"
+                        name={kind.label}
+                        {...(kind.description === undefined ? {} : { description: kind.description })}
+                        {...(props.props.state.kind === kind.id ? { groundTone: "accent" as const } : {})}
+                        wholeAction={wholeAction}
+                    />
+                ))}
+            </Grid>
+        </Stack>
+    )
+}
 
 /** What the form needs: the page props and its commands. */
 type FormProps = Pick<ProjectNewBaseProps, "props" | "on">
@@ -233,9 +244,15 @@ const Created = (props: CreatedProps) => (
     </Section>
 )
 
+const stepStateOf = (isCreated: boolean, index: number): "current" | "upcoming" | "complete" => {
+    if (!isCreated) return index === 0 ? "current" : "upcoming"
+    return index < 2 ? "complete" : "current"
+}
+
 /** Draws the new-project page: the form on one side, the init panel with the commands of the learner's repository on the other. */
 export const ProjectNewBase = (props: ProjectNewBaseProps) => {
     const { labels, state } = props.props
+    const isCreated = props.props.created !== undefined
     return (
         <Page
             header={{
@@ -252,18 +269,11 @@ export const ProjectNewBase = (props: ProjectNewBaseProps) => {
         >
             <Stepper
                 label={labels.stepsLabel}
-                currentStepId={props.props.created === undefined ? "step-0" : "step-2"}
+                currentStepId={isCreated ? "step-2" : "step-0"}
                 steps={labels.steps.map((label, index) => ({
                     id: `step-${index}`,
                     label,
-                    state:
-                        props.props.created === undefined
-                            ? index === 0
-                                ? ("current" as const)
-                                : ("upcoming" as const)
-                            : index < 2
-                              ? ("complete" as const)
-                              : ("current" as const),
+                    state: stepStateOf(isCreated, index),
                 }))}
             />
             <Grid

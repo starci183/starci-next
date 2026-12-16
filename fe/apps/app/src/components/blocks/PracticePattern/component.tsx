@@ -13,17 +13,92 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import { Skeleton } from "@heroui/react"
-import { SkeletonBlock, SkeletonRows } from "../LoadingShapes"
-import type { PracticePatternScreen, PracticeProblemItem } from "@/hooks/practice"
+import type { DataSlot, SlotLabels } from "@/modules/types"
 
-/** Props for {@link PracticePatternBase}: the resolved screen of one pattern. */
-export type PracticePatternBaseProps = {
-    readonly props: PracticePatternScreen["props"]
-    readonly on: PracticePatternScreen["on"]
+interface PracticeProblemItem {
+    readonly id: string
+    readonly position: number
+    readonly title: string
+    readonly difficulty: string
+    readonly difficultyTone: "success" | "warning" | "danger" | "neutral"
+    readonly tags: ReadonlyArray<string>
+    readonly status: string
+    readonly statusTone: "success" | "warning" | "muted"
+    readonly href: string
 }
 
-/** One problem as a row: its number, its name, the difficulty dot with the technique tags, the status badge; the row is the link. */
+interface PracticeNextPatternView {
+    readonly position: number
+    readonly title: string
+    readonly description: string
+    readonly href: string
+}
+
+interface PracticePatternLabels {
+    readonly breadcrumbs: string
+    readonly catalog: string
+    readonly introTitle: string
+    readonly listTitle: string
+    readonly listLabel: string
+    readonly progressTitle: string
+    readonly progressLabel: string
+    readonly nextTitle: string
+    readonly emptyTitle: string
+    readonly emptyText: string
+    readonly emptyAction: string
+    readonly catalogHref: string
+}
+
+interface PracticePatternHeaderAction {
+    readonly label: string
+    readonly href: string
+}
+
+interface PracticePatternHeader {
+    readonly title: string
+    readonly meta: string
+    readonly action: PracticePatternHeaderAction | null
+    readonly crumb: string
+}
+
+interface PracticePatternProgress {
+    readonly percent: number
+    readonly text: string
+}
+
+interface PracticePatternData {
+    readonly header: PracticePatternHeader
+    readonly slot: DataSlot<ReadonlyArray<PracticeProblemItem>>
+    readonly placeholder: ReadonlyArray<PracticeProblemItem>
+    readonly slotLabels: SlotLabels
+    readonly errorDescription: string
+    readonly labels: PracticePatternLabels
+    readonly intro: string
+    readonly progress: PracticePatternProgress
+    readonly nextPattern: PracticeNextPatternView | null
+}
+
+interface PracticePatternHandlers {
+    readonly retry: () => void
+}
+
+/** Props for {@link PracticePatternBase}: the resolved screen of one pattern. */
+export interface PracticePatternBaseProps {
+    readonly props: PracticePatternData
+    readonly on: PracticePatternHandlers
+}
+
+interface ProblemListProps {
+    readonly rows: ReadonlyArray<PracticeProblemItem>
+    readonly labels: PracticePatternLabels
+    readonly isLoading: boolean
+}
+
+interface RailProps {
+    readonly screen: PracticePatternData
+    readonly isLoading: boolean
+}
+
 const rowOf = (item: PracticeProblemItem): ListRowData => ({
     id: item.id,
     title: item.title,
@@ -44,19 +119,14 @@ const rowOf = (item: PracticeProblemItem): ListRowData => ({
     ),
 })
 
-/** The problems of the pattern as one flat list; a pattern with none says so and points back to the catalog. */
-const ProblemList = (props: {
-    readonly rows: ReadonlyArray<PracticeProblemItem>
-    readonly labels: PracticePatternBaseProps["props"]["labels"]
-    readonly isLoading: boolean
-}) => (
+const ProblemList = (props: ProblemListProps) => (
     <Section
         kind="list"
         title={props.labels.listTitle}
         headingLevel={2}
         count={props.rows.length}
         isLoading={props.isLoading}
-        items={props.rows.map(rowOf)}
+        items={props.rows.map((item) => rowOf(item))}
         empty={
             <EmptyNotice
                 message={props.labels.emptyTitle}
@@ -69,8 +139,7 @@ const ProblemList = (props: {
     />
 )
 
-/** The right column: the pattern progress and the pattern that follows. */
-const Rail = (props: { readonly screen: PracticePatternBaseProps["props"]; readonly isLoading: boolean }) => {
+const Rail = (props: RailProps) => {
     const { labels, progress, nextPattern } = props.screen
     return (
         <Stack gap="region">
@@ -82,69 +151,43 @@ const Rail = (props: { readonly screen: PracticePatternBaseProps["props"]; reado
                     </Text>
                 </Stack>
             </Section>
-            {nextPattern === null && !props.isLoading ? null : (
+            {nextPattern === null ? null : (
                 <Section
                     kind="list"
                     title={labels.nextTitle}
                     headingLevel={2}
                     isLoading={props.isLoading}
-                    items={
-                        nextPattern === null
-                            ? []
-                            : [
-                                  {
-                                      id: "next-pattern",
-                                      title: nextPattern.title,
-                                      description: nextPattern.description,
-                                      leading: { position: nextPattern.position },
-                                      href: nextPattern.href,
-                                  },
-                              ]
-                    }
-                    empty={nextPattern?.title ?? ""}
+                    items={[
+                        {
+                            id: "next-pattern",
+                            title: nextPattern.title,
+                            description: nextPattern.description,
+                            leading: { position: nextPattern.position },
+                            href: nextPattern.href,
+                        },
+                    ]}
+                    empty={nextPattern.title}
                 />
             )}
         </Stack>
     )
 }
 
-/** The pattern while its first read loads: the intro block, the problem rows and the rail as bars, no word and no tone. */
-const PatternSkeleton = () => (
-    <Grid
-        kind="main-rail"
-        primary={
-            <Stack gap="region">
-                <SkeletonBlock lines={3} />
-                <SkeletonRows rows={6} isMarked />
-            </Stack>
-        }
-        rail={
-            <Stack gap="region">
-                <SkeletonBlock lines={2} />
-                <SkeletonBlock lines={2} />
-            </Stack>
-        }
-    />
-)
-
-/**
- * Draws one pattern: the header with the number of problems accepted and the one primary command, the short "when to use it"
- * paragraph, the problems as a flat list with where the learner stands in each, and the pattern progress beside them.
- */
+/** Draws one pattern: header with accepted count, intro, problem list, and progress rail. */
 export const PracticePatternBase = (props: PracticePatternBaseProps) => {
     const { header, labels, intro } = props.props
-    const pageHeaderOf = (loading: boolean): PageHeaderContent => ({
-        title: loading ? <Skeleton className="h-6 w-64 rounded-md" /> : header.title,
+    const pageHeader: PageHeaderContent = {
+        title: header.title,
         titleScale: "standard",
-        meta: loading ? <Skeleton className="h-3 w-56 rounded-md" /> : header.meta,
+        meta: header.meta,
         breadcrumbs: {
             label: labels.breadcrumbs,
             items: [
                 { id: "practice", label: header.crumb, href: labels.catalogHref },
-                { id: "pattern", label: header.title, ...(loading ? { isLoading: true as const } : {}) },
+                { id: "pattern", label: header.title },
             ],
         },
-        ...(header.action === null || loading
+        ...(header.action === null
             ? {}
             : {
                   actions: (
@@ -153,7 +196,7 @@ export const PracticePatternBase = (props: PracticePatternBaseProps) => {
                       </Button>
                   ),
               }),
-    })
+    }
     const fallback: PageHeaderContent = {
         title: header.title,
         titleScale: "standard",
@@ -163,35 +206,35 @@ export const PracticePatternBase = (props: PracticePatternBaseProps) => {
         },
     }
     return (
-        <SlotView<readonly PracticeProblemItem[], PageHeaderContent>
-            header={(_rows, loading) => pageHeaderOf(loading)}
+        <SlotView<ReadonlyArray<PracticeProblemItem>, PageHeaderContent>
+            header={() => pageHeader}
             headerFallback={fallback}
             slot={props.props.slot}
             placeholder={props.props.placeholder}
             labels={props.props.slotLabels}
             errorDescription={props.props.errorDescription}
             onRetry={props.on.retry}
-            render={(rows, isLoading) =>
-                isLoading ? (
-                    <PatternSkeleton />
-                ) : (
-                    <Grid
-                        kind="main-rail"
-                        primary={
-                            <Stack gap="region">
-                                {intro === "" ? null : (
-                                    <Section title={labels.introTitle} headingLevel={2} isLoading={isLoading}>
-                                        <Text as="p">{intro}</Text>
-                                    </Section>
-                                )}
-                                <ProblemList rows={rows} labels={labels} isLoading={isLoading} />
-                            </Stack>
-                        }
-                        rail={<Rail screen={props.props} isLoading={isLoading} />}
-                    />
-                )
-            }
-            frame={({ header, body }) => <Page header={header}>{body}</Page>}
+            render={(rows, isLoading) => (
+                <Grid
+                    kind="main-rail"
+                    primary={
+                        <Stack gap="region">
+                            {intro === "" ? null : (
+                                <Section title={labels.introTitle} headingLevel={2} isLoading={isLoading}>
+                                    <Text as="p">{intro}</Text>
+                                </Section>
+                            )}
+                            <ProblemList rows={rows} labels={labels} isLoading={isLoading} />
+                        </Stack>
+                    }
+                    rail={<Rail screen={props.props} isLoading={isLoading} />}
+                />
+            )}
+            frame={({ header: resolvedHeader, body, isLoading }) => (
+                <Page header={resolvedHeader} isLoading={isLoading}>
+                    {body}
+                </Page>
+            )}
         />
     )
 }
