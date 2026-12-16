@@ -8,4 +8,6 @@ export interface IdentityOptions {
     readonly credentialAuthenticator?: Type<CredentialAuthenticator>
     /** Cryptographically verifies one of the app's own access tokens before it can become a principal. */
     readonly verifyAccessToken: VerifyAccessToken
+    /** When true, registers only token verification and guards (for downstream microservices with offline JWKS and no identity DB). */
+    readonly verifyOnly?: boolean
 }

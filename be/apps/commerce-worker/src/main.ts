@@ -1,0 +1,29 @@
+import { NestFactory } from "@nestjs/core"
+import { SystemClockService } from "@modules/platform/clock"
+import { EnvSource } from "@modules/platform/config"
+import { createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
+import { AppModule } from "./app.module"
+import { readCommerceWorkerEnv } from "./commerce-worker.env"
+
+/**
+ * Reads the environment once, boots the headless commerce-worker application context (queue relay, fenced jobs runner,
+ * and commerce NATS outbox relay) and stays alive until a shutdown signal.
+ */
+const bootstrap = async (): Promise<void> => {
+    const logger = createJsonLogger(new SystemClockService())
+    const env = EnvSource.fromProcess()
+    const options = readCommerceWorkerEnv(env)
+    const app = await NestFactory.createApplicationContext(AppModule.register(options), {
+        logger: createNestLogger(logger, true),
+    })
+    app.enableShutdownHooks()
+    await app.init()
+    logger.info(LoggingLogEvent.ServerStarted, { service: "commerce-worker" })
+}
+
+bootstrap().catch((error: unknown) => {
+    createJsonLogger(new SystemClockService()).error(LoggingLogEvent.StartupFailed, error, {
+        service: "commerce-worker",
+    })
+    process.exitCode = 1
+})

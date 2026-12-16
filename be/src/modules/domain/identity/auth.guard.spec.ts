@@ -13,7 +13,7 @@ import { IdentityErrorCode } from "./errors/identity.error"
 import type { PublicMetadata } from "./identity.contracts"
 import { PublicReason } from "./identity.contracts"
 import type { EntityManager } from "typeorm"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { entityManagerToken } from "@modules/platform/database"
 import { ACCESS_TOKEN_VERIFIER, CREDENTIAL_KEY, PUBLIC_KEY } from "./identity.decorators"
 
 const principal: Principal = { id: "user-1", role: "authenticated" }
@@ -46,7 +46,7 @@ const build = async (metadata: PublicMetadata | undefined, credential?: Credenti
             AuthGuard,
             { provide: Reflector, useValue: reflector },
             { provide: ACCESS_TOKEN_VERIFIER, useFactory: () => verifier.verify },
-            { provide: CORE_ENTITY_MANAGER, useValue: manager },
+            { provide: entityManagerToken("identity"), useValue: manager },
         ],
     }).compile()
     return { guard: moduleRef.get(AuthGuard), verify: verifier.verify, manager }

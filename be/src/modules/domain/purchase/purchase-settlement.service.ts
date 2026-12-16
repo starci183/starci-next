@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
@@ -61,10 +61,10 @@ const premiumOf = (settlement: PurchaseSettlement): Entitlement | null => {
  */
 export class PurchaseSettlementService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("commerce") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
-        @InjectNotificationProducer() private readonly notifications: NotificationProducerPort,
+        @Optional() @InjectNotificationProducer() private readonly notifications?: NotificationProducerPort,
     ) {}
 
     /**
@@ -101,7 +101,7 @@ export class PurchaseSettlementService {
             return this.settle(manager, decision.purchase, confirmation, now)
         })
         const changed = premiumOf(settlement)
-        if (notice !== null && changed !== null)
+        if (notice !== null && changed !== null && this.notifications !== undefined)
             await this.notifications.notify(
                 changed.learnerId,
                 notice.kind,
