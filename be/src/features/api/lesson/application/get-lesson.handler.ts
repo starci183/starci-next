@@ -1,3 +1,4 @@
+import { Optional } from "@nestjs/common"
 import { QueryHandler } from "@nestjs/cqrs"
 import { AttemptMarkService } from "@modules/domain/attempt"
 import { LessonReadService, type LessonView } from "@modules/domain/lesson"
@@ -32,8 +33,8 @@ export class GetLessonHandler extends ICQRSHandler<GetLessonQuery, LessonView> {
     constructor(
         @InjectLogger() logger: Logger,
         private readonly lessons: LessonReadService,
-        private readonly runs: RelayLessonService,
         private readonly marks: AttemptMarkService,
+        @Optional() private readonly runs?: RelayLessonService,
     ) {
         super(logger)
     }
@@ -57,7 +58,7 @@ export class GetLessonHandler extends ICQRSHandler<GetLessonQuery, LessonView> {
         const scenarios = view.essential?.scenarios ?? []
         if (!scenarios.some((scenario) => scenario.hint !== null)) return view
         const [runs, uses] = await Promise.all([
-            this.runs.runs(learnerId, view.id),
+            this.runs === undefined ? Promise.resolve([]) : this.runs.runs(learnerId, view.id),
             this.marks.hintUses(learnerId, [view.id]),
         ])
         const unlocked = new Set(uses.get(view.id) ?? [])

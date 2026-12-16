@@ -1,6 +1,6 @@
 import { mock, mockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LessonErrorCode } from "./errors/lesson.error"
 import { LessonContentService } from "./lesson-content.service"
@@ -9,16 +9,13 @@ const LEARNER = "10000000-0000-4000-8000-000000000052"
 
 /** The entitlement answers by part the way the default setting does: Bản chất for everyone, the other parts with Premium. */
 const build = async (isPremium: boolean) => {
-    const entitlement = mock<EntitlementService>()
-    entitlement.isPremium.mockResolvedValue(isPremium)
-    entitlement.mayReadEssentialPart.mockImplementation((_learner, part) =>
-        Promise.resolve(part === "1-essential" || isPremium),
-    )
+    const entitlement = mock<LearnerEntitlementsProjection>()
+    entitlement.getHasActiveEntitlement.mockResolvedValue(isPremium)
     const moduleRef = await Test.createTestingModule({
         providers: [
             LessonContentService,
             { provide: CORE_ENTITY_MANAGER, useValue: mockEntityManager() },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: LearnerEntitlementsProjection, useValue: entitlement },
         ],
     }).compile()
     return { service: moduleRef.get(LessonContentService), entitlement }

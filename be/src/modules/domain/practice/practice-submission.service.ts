@@ -1,5 +1,7 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
+import { PracticeUpdatedEvent } from "@modules/events/learning"
+import { InjectBus, type MessageBus } from "@modules/integrations/bus"
 import {
     InjectJudge0Gateway,
     Judge0Error,
@@ -11,8 +13,10 @@ import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { InjectTimer, type Timer } from "@modules/platform/retry"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
+import { patternTitleOf } from "./practice-catalog.policy"
 import { PracticeJudgeLanesService } from "./practice-judge-lanes.service"
 import { settingsOf } from "./practice-settings.policy"
+import { languageNameOf } from "./practice-solution.policy"
 import { InjectPracticeStreak, type PracticeStreakPort } from "./practice-streak.port"
 import { compileOutputOf, isGraded, peakOf, summariesOf, verdictOf } from "./practice-verdict.policy"
 import { toSubmissionView } from "./practice-view.mapper"
@@ -28,7 +32,13 @@ import {
     type PracticeTestSummary,
     type PracticeVerdict,
 } from "./practice.contracts"
-import type { JudgingRow, RateRow, SubmissionRow } from "./persistence/practice.rows"
+import type {
+    JudgingRow,
+    PatternCompletionRow,
+    PatternLanguageRow,
+    RateRow,
+    SubmissionRow,
+} from "./persistence/practice.rows"
 import {
     CLAIM_SUBMISSION,
     COMPLETE_SUBMISSION,
@@ -36,6 +46,8 @@ import {
     INSERT_SUBMISSION,
     LOCK_LEARNER,
     SELECT_JUDGING,
+    SELECT_PATTERN_COMPLETION,
+    SELECT_PATTERN_LANGUAGE,
     SELECT_RATE,
     SELECT_SUBMISSION,
 } from "./persistence/practice.sql"
@@ -92,6 +104,7 @@ export class PracticeSubmissionService {
         @InjectPracticeStreak() private readonly streak: PracticeStreakPort,
         @InjectPracticeOptions() private readonly options: PracticeOptions,
         private readonly queue: PracticeJudgeLanesService,
+        @Optional() @InjectBus() private readonly bus?: MessageBus,
     ) {}
 
     /** Runs the solution against the public example of the problem; nothing about the run counts as an attempt. */
@@ -238,18 +251,64 @@ export class PracticeSubmissionService {
     }
 
     private async complete(job: Job, outcome: Outcome): Promise<void> {
-        await this.entityManager.query(COMPLETE_SUBMISSION, [
-            job.submissionId,
-            outcome.verdict,
-            JSON.stringify(outcome.tests),
-            outcome.passed,
-            outcome.total,
-            outcome.compileOutput,
-            outcome.timeMs,
-            outcome.memoryKb,
-            outcome.failureCode,
-            this.clock.now(),
-        ])
+        const now = this.clock.now()
+        const shouldPublish = this.bus !== undefined && job.kind === "submit" && isGraded(outcome.verdict)
+        if (!shouldPublish) {
+            await this.entityManager.query(COMPLETE_SUBMISSION, [
+                job.submissionId,
+                outcome.verdict,
+                JSON.stringify(outcome.tests),
+                outcome.passed,
+                outcome.total,
+                outcome.compileOutput,
+                outcome.timeMs,
+                outcome.memoryKb,
+                outcome.failureCode,
+                now,
+            ])
+            return
+        }
+        const bus = this.bus
+        await this.entityManager.transaction(async (manager) => {
+            await manager.query(COMPLETE_SUBMISSION, [
+                job.submissionId,
+                outcome.verdict,
+                JSON.stringify(outcome.tests),
+                outcome.passed,
+                outcome.total,
+                outcome.compileOutput,
+                outcome.timeMs,
+                outcome.memoryKb,
+                outcome.failureCode,
+                now,
+            ])
+            const completions: Array<PatternCompletionRow> = await manager.query(SELECT_PATTERN_COMPLETION, [
+                job.learnerId,
+                job.problem.pattern_id,
+            ])
+            const row = completions[0]
+            if (row === undefined) return
+            const languages: Array<PatternLanguageRow> = await manager.query(SELECT_PATTERN_LANGUAGE, [
+                job.learnerId,
+                job.problem.pattern_id,
+            ])
+            const language = languages[0]?.language
+            const event = PracticeUpdatedEvent.create(
+                {
+                    learnerId: job.learnerId,
+                    patternId: job.problem.pattern_id,
+                    titleVi: patternTitleOf(job.problem.pattern_id, "vi"),
+                    titleEn: patternTitleOf(job.problem.pattern_id, "en"),
+                    problemCount: row.problem_count,
+                    acceptedCount: row.accepted_count,
+                    viewedCount: row.viewed_count,
+                    language: language === undefined ? null : languageNameOf(language),
+                    updatedAt: now.toISOString(),
+                },
+                `practice:${job.learnerId}:${job.problem.pattern_id}:${job.submissionId}`,
+            )
+            await bus.publish(event, manager, job.submissionId)
+        })
     }
 
     /** Announces the graded submit to the streak under the submission id; a refusal is logged and never undoes the grading. */

@@ -1,3 +1,4 @@
+import { Optional } from "@nestjs/common"
 import { QueryHandler } from "@nestjs/cqrs"
 import { HarnessReadService, type HarnessBuildView } from "@modules/domain/harness"
 import { RelayHarnessService } from "@modules/domain/relay"
@@ -11,7 +12,7 @@ export class GetHarnessBuildHandler extends ICQRSHandler<GetHarnessBuildQuery, H
     constructor(
         @InjectLogger() logger: Logger,
         private readonly harness: HarnessReadService,
-        private readonly relay: RelayHarnessService,
+        @Optional() private readonly relay?: RelayHarnessService,
     ) {
         super(logger)
     }
@@ -19,7 +20,7 @@ export class GetHarnessBuildHandler extends ICQRSHandler<GetHarnessBuildQuery, H
     protected override async process(query: GetHarnessBuildQuery): Promise<HarnessBuildView> {
         const learnerId = query.params.principal?.id
         const { locale, id } = query.params.request
-        if (learnerId === undefined) return this.harness.build(undefined, locale, id, [])
+        if (learnerId === undefined || this.relay === undefined) return this.harness.build(learnerId, locale, id, [])
         return this.harness.build(learnerId, locale, id, await this.relay.buildResults(learnerId))
     }
 }

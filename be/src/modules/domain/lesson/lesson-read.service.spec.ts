@@ -2,7 +2,7 @@ import { builder, mock, mockEntityManager } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { demoContentOf } from "@tests/fixtures/builders/lesson.builder"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LessonErrorCode } from "./errors/lesson.error"
 import type { LessonWorkspaceVariant } from "./lesson.contracts"
@@ -23,13 +23,13 @@ import type { LessonCatalogFilter } from "./lesson-read.contracts"
 const LEARNER = "10000000-0000-4000-8000-000000000051"
 
 const build = async (em: MockEntityManager, isPremium = false) => {
-    const entitlement = mock<EntitlementService>()
-    entitlement.isPremium.mockResolvedValue(isPremium)
+    const entitlement = mock<LearnerEntitlementsProjection>()
+    entitlement.getHasActiveEntitlement.mockResolvedValue(isPremium)
     const moduleRef = await Test.createTestingModule({
         providers: [
             LessonReadService,
             { provide: CORE_ENTITY_MANAGER, useValue: em },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: LearnerEntitlementsProjection, useValue: entitlement },
         ],
     }).compile()
     return { service: moduleRef.get(LessonReadService), entitlement }
@@ -125,7 +125,7 @@ describe("LessonReadService find", () => {
 
         const view = await service.find({ id: "demo-lesson", locale: "vi", learnerId: LEARNER })
 
-        expect(entitlement.isPremium).toHaveBeenCalledWith(LEARNER)
+        expect(entitlement.getHasActiveEntitlement).toHaveBeenCalledWith(LEARNER)
         expect(view.isPremium).toBe(false)
         expect(view.sections.map((section) => section.locked)).toEqual([false, true, true, true, true, true])
         expect(em.query).toHaveBeenCalledWith(SELECT_PUBLISHED, ["demo-lesson"])
@@ -148,7 +148,7 @@ describe("LessonReadService find", () => {
         await expect(service.find({ id: "gone", locale: "vi", learnerId: LEARNER })).rejects.toMatchObject({
             code: LessonErrorCode.NotFound,
         })
-        expect(entitlement.isPremium).not.toHaveBeenCalled()
+        expect(entitlement.getHasActiveEntitlement).not.toHaveBeenCalled()
     })
 })
 
@@ -286,7 +286,7 @@ describe("LessonReadService read", () => {
         const open = await service.read({ id: "demo-lesson", locale: "vi", isPremium: false })
         const full = await service.read({ id: "demo-lesson", locale: "en", isPremium: true })
 
-        expect(entitlement.isPremium).not.toHaveBeenCalled()
+        expect(entitlement.getHasActiveEntitlement).not.toHaveBeenCalled()
         expect(open.sections.map((section) => section.locked)).toEqual([false, true, true, true, true, true])
         expect(full.sections.every((section) => !section.locked)).toBe(true)
         await expect(

@@ -1,35 +1,31 @@
 import type { DynamicModule } from "@nestjs/common"
 import { ATTEMPT_ERROR_KINDS, ATTEMPT_MESSAGES, AiCoachClient, AttemptModule } from "@modules/domain/attempt"
 import { COURSE_ERROR_KINDS, COURSE_MESSAGES, CourseModule } from "@modules/domain/course"
+import { HARNESS_ERROR_KINDS, HARNESS_MESSAGES, HarnessModule } from "@modules/domain/harness"
 import { HUB_MESSAGES, HubModule } from "@modules/domain/hub"
 import { IncidentModule } from "@modules/domain/incident"
 import { LESSON_ERROR_KINDS, LESSON_MESSAGES, LessonModule } from "@modules/domain/lesson"
+import { MCP_ERROR_KINDS, MCP_MESSAGES, McpModule } from "@modules/domain/mcp"
+import { NOTE_ERROR_KINDS, NoteModule } from "@modules/domain/note"
 import { NOTIFICATION_ERROR_KINDS, NOTIFICATION_MESSAGES, NotificationModule } from "@modules/domain/notification"
 import { PATH_ERROR_KINDS, PATH_MESSAGES, PathModule } from "@modules/domain/path"
 import { PRACTICE_ERROR_KINDS, PRACTICE_MESSAGES, PracticeModule, StreakServiceClient } from "@modules/domain/practice"
+import { ProgressModule } from "@modules/domain/progress"
 import { REVIEW_ERROR_KINDS, REVIEW_MESSAGES, ReviewModule } from "@modules/domain/review"
 import { STREAK_ERROR_KINDS, STREAK_MESSAGES, StreakModule } from "@modules/domain/streak"
-import {
-    PROFILE_ERROR_KINDS,
-    PROFILE_MESSAGES,
-    ProfileModule,
-    ObjectStorageAvatarClient,
-} from "@modules/domain/profile"
-import { ProgressModule } from "@modules/domain/progress"
-import { HARNESS_ERROR_KINDS, HARNESS_MESSAGES, HarnessModule } from "@modules/domain/harness"
-import { MCP_ERROR_KINDS, MCP_MESSAGES, McpModule } from "@modules/domain/mcp"
 import { JUDGE0_ERROR_KINDS, JUDGE0_MESSAGES, Judge0Module } from "@modules/integrations/judge0"
 import { QDRANT_ERROR_KINDS, QDRANT_MESSAGES } from "@modules/integrations/qdrant"
+import { LearnerEntitlementsProjectionModule } from "@modules/projections/learner-entitlements"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
-import type { CoreOptions } from "../core.options"
+import type { LearningApiOptions } from "../learning-api.options"
 
 /**
- * The learning area: the lessons, their MCP companion and their attempts, practice over the judge, review, incidents, the streak, the
- * paths, the hub and the notifications. Without a declared Judge0 endpoint the judge still composes and refuses, so a run ends as
- * an internal error.
+ * The learning area: local learner entitlement projection, lessons, courses, MCP companion (Qdrant), attempts, practice over
+ * Judge0, review, incidents, streak, paths, harness, hub, progress, notes, and notifications.
  */
-export const learningModules = (options: CoreOptions): Array<DynamicModule> => [
+export const learningModules = (options: LearningApiOptions): Array<DynamicModule> => [
+    LearnerEntitlementsProjectionModule.register({ isGlobal: true }),
     LessonModule.register({ isGlobal: true }),
     CourseModule.register({ isGlobal: true }),
     McpModule.register({ isGlobal: true, ...options.mcp }),
@@ -37,12 +33,12 @@ export const learningModules = (options: CoreOptions): Array<DynamicModule> => [
     PathModule.register({ isGlobal: true }),
     HarnessModule.register({
         isGlobal: true,
-        ...(options.project.ciOidcAudience === undefined ? {} : { ciOidcAudience: options.project.ciOidcAudience }),
+        ...(options.ciOidcAudience === undefined ? {} : { ciOidcAudience: options.ciOidcAudience }),
     }),
     HubModule.register({ isGlobal: true }),
-    ProfileModule.register({ isGlobal: true, ...options.profile, store: ObjectStorageAvatarClient }),
     ProgressModule.register({ isGlobal: true }),
     NotificationModule.register({ isGlobal: true }),
+    NoteModule.register({ isGlobal: true }),
     PracticeModule.register({ isGlobal: true, ...options.practice, streak: StreakServiceClient }),
     ReviewModule.register({ isGlobal: true }),
     AttemptModule.register({
@@ -66,9 +62,9 @@ export const learningAreaErrorKinds: ReadonlyArray<Readonly<Record<string, Error
     PATH_ERROR_KINDS,
     HARNESS_ERROR_KINDS,
     NOTIFICATION_ERROR_KINDS,
+    NOTE_ERROR_KINDS,
     JUDGE0_ERROR_KINDS,
     PRACTICE_ERROR_KINDS,
-    PROFILE_ERROR_KINDS,
 ]
 
 /** The message bundles of the learning area. */
@@ -86,5 +82,4 @@ export const learningAreaMessages: ReadonlyArray<MessageBundle> = [
     NOTIFICATION_MESSAGES,
     JUDGE0_MESSAGES,
     PRACTICE_MESSAGES,
-    PROFILE_MESSAGES,
 ]

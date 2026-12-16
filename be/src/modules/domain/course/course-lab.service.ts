@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
+import { DEFAULT_ESSENTIAL_FREE_PARTS } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { CourseError, CourseErrorCode } from "./errors/course.error"
 import { caseMarksOf, latestRunsOf } from "./course-case.reader"
@@ -28,7 +29,7 @@ export interface CourseLabLive {
 export class CourseLabService {
     constructor(
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        private readonly entitlements: LearnerEntitlementsProjection,
     ) {}
 
     /** The live lab of a lesson, or null when the lesson has none. */
@@ -50,7 +51,8 @@ export class CourseLabService {
         const rows: Array<CourseConceptGraphRow> = await this.entityManager.query(SELECT_PUBLISHED_CONCEPT_GRAPH, [
             COURSE_CONCEPT_GRAPH_KEY,
         ])
-        const checked = rows[0] === undefined ? null : conceptGraphRecordCheckOf(COURSE_CONCEPT_GRAPH_KEY, rows[0].record)
+        const checked =
+            rows[0] === undefined ? null : conceptGraphRecordCheckOf(COURSE_CONCEPT_GRAPH_KEY, rows[0].record)
         return checked !== null && checked.ok && conceptGraphFreeLessonsOf(checked.record).has(lessonId)
     }
 
@@ -60,7 +62,11 @@ export class CourseLabService {
      * concept graph. Premium is asked first, so a Premium learner never reads the graph.
      */
     async mayOpen(learnerId: string, lessonId: string): Promise<boolean> {
-        if (await this.entitlement.mayReadEssentialPart(learnerId, COURSE_ESSENTIAL_PART)) return true
+        if (
+            DEFAULT_ESSENTIAL_FREE_PARTS.includes(COURSE_ESSENTIAL_PART) ||
+            (await this.entitlements.getHasActiveEntitlement(learnerId))
+        )
+            return true
         return this.free(lessonId)
     }
 

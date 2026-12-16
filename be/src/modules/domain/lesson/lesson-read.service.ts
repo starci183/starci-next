@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
+import { DEFAULT_ESSENTIAL_FREE_PARTS, openEssentialPartsOf } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
 import type { CatalogRow, RelatedTopicRow, TopicLessonRow, TopicRow, VersionRow } from "./persistence/lesson.rows"
@@ -34,7 +35,7 @@ import { toCatalogItem, toLessonView } from "./lesson-view.mapper"
 export class LessonReadService {
     constructor(
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        private readonly entitlements: LearnerEntitlementsProjection,
     ) {}
 
     /** Lists the live lessons in catalog order, titled in the asked locale and narrowed by the filters the caller gave. */
@@ -61,8 +62,13 @@ export class LessonReadService {
         const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [params.id])
         const row = rows[0]
         if (row === undefined) throw new LessonError({ code: LessonErrorCode.NotFound })
-        const isPremium = await this.entitlement.isPremium(params.learnerId)
-        return toLessonView(row, params.locale, isPremium, this.entitlement.openEssentialParts(isPremium))
+        const isPremium = await this.entitlements.getHasActiveEntitlement(params.learnerId)
+        return toLessonView(
+            row,
+            params.locale,
+            isPremium,
+            openEssentialPartsOf(DEFAULT_ESSENTIAL_FREE_PARTS, isPremium),
+        )
     }
 
     /**
@@ -73,7 +79,12 @@ export class LessonReadService {
         const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [params.id])
         const row = rows[0]
         if (row === undefined) throw new LessonError({ code: LessonErrorCode.NotFound })
-        return toLessonView(row, params.locale, params.isPremium, this.entitlement.openEssentialParts(params.isPremium))
+        return toLessonView(
+            row,
+            params.locale,
+            params.isPremium,
+            openEssentialPartsOf(DEFAULT_ESSENTIAL_FREE_PARTS, params.isPremium),
+        )
     }
 
     /**
@@ -134,7 +145,7 @@ export class LessonReadService {
         const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [params.id])
         const row = rows[0]
         if (row === undefined) throw new LessonError({ code: LessonErrorCode.NotFound })
-        if (!(await this.entitlement.isPremium(params.learnerId)))
+        if (!(await this.entitlements.getHasActiveEntitlement(params.learnerId)))
             throw new LessonError({ code: LessonErrorCode.PremiumRequired })
         const variant = workspaceVariantOf(row, params.language)
         if (variant === null) throw new LessonError({ code: LessonErrorCode.NotFound })

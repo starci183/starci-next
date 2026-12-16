@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectExperienceProducer, type ExperienceProducer } from "@modules/domain/career"
 import { InjectCiAttestation, type CiAttestationVerifier } from "@modules/domain/project"
@@ -38,10 +38,10 @@ export class HarnessCiService {
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectLogger() private readonly logger: Logger,
-        @InjectInbox() private readonly inbox: Inbox,
-        @InjectCiAttestation() private readonly attestation: CiAttestationVerifier,
-        @InjectExperienceProducer() private readonly experiences: ExperienceProducer,
         private readonly reads: HarnessReadService,
+        @Optional() @InjectInbox() private readonly inbox?: Inbox,
+        @Optional() @InjectCiAttestation() private readonly attestation?: CiAttestationVerifier,
+        @Optional() @InjectExperienceProducer() private readonly experiences?: ExperienceProducer,
     ) {}
 
     /**
@@ -53,12 +53,12 @@ export class HarnessCiService {
         const document = harnessRunOf(delivery.rawBody)
         const binding = await this.bindingOf(delivery.bindingId)
         const key = `${binding.binding_id}:${document.runId}`
-        if (!(await this.inbox.claim(CI_INBOX_SOURCE, key))) return { recorded: 0 }
+        if (this.inbox !== undefined && !(await this.inbox.claim(CI_INBOX_SOURCE, key))) return { recorded: 0 }
         try {
             await this.attest(binding, document, delivery.oidcToken)
             return { recorded: await this.apply(binding, document) }
         } catch (cause) {
-            await this.inbox.release(CI_INBOX_SOURCE, key)
+            if (this.inbox !== undefined) await this.inbox.release(CI_INBOX_SOURCE, key)
             throw cause
         }
     }
@@ -79,7 +79,7 @@ export class HarnessCiService {
             this.logger.warn(HarnessLogEvent.CiRefused, { reason })
             return new HarnessError({ code: HarnessErrorCode.CiNotAttested })
         }
-        if (token === undefined || token === "") throw refused("no-token")
+        if (token === undefined || token === "" || this.attestation === undefined) throw refused("no-token")
         const attestation = await this.attestation.attest({
             token,
             repository: binding.repository,
@@ -117,7 +117,7 @@ export class HarnessCiService {
             recorded += inserted.length
         }
         this.logger.info(HarnessLogEvent.ProofRecorded, { runId: document.runId, buildId: build.id, recorded })
-        if (recorded > 0) {
+        if (recorded > 0 && this.experiences !== undefined) {
             const params = buildExperienceOf(binding.learner_id, build, await this.reads.proofs(binding.learner_id))
             if (params !== null) await this.experiences.produce(params)
         }

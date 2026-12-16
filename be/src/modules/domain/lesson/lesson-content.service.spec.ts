@@ -2,7 +2,7 @@ import { builder, mock, mockEntityManager } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { SECRET, activityParamsOf, demoContentOf } from "@tests/fixtures/builders/lesson.builder"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
+import { LearnerEntitlementsProjection } from "@modules/projections/learner-entitlements"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LessonErrorCode } from "./errors/lesson.error"
 import type { VersionRow } from "./persistence/lesson.rows"
@@ -12,13 +12,13 @@ import { LessonContentService } from "./lesson-content.service"
 const LEARNER = "10000000-0000-4000-8000-000000000052"
 
 const build = async (em: MockEntityManager, isPremium = false) => {
-    const entitlement = mock<EntitlementService>()
-    entitlement.isPremium.mockResolvedValue(isPremium)
+    const entitlement = mock<LearnerEntitlementsProjection>()
+    entitlement.getHasActiveEntitlement.mockResolvedValue(isPremium)
     const moduleRef = await Test.createTestingModule({
         providers: [
             LessonContentService,
             { provide: CORE_ENTITY_MANAGER, useValue: em },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: LearnerEntitlementsProjection, useValue: entitlement },
         ],
     }).compile()
     return { service: moduleRef.get(LessonContentService), entitlement }
@@ -127,7 +127,7 @@ describe("LessonContentService requireAccess", () => {
         const { service, entitlement } = await build(mockEntityManager())
 
         await expect(service.requireAccess({ learnerId: LEARNER, phase: "challenge" })).resolves.toBeUndefined()
-        expect(entitlement.isPremium).not.toHaveBeenCalled()
+        expect(entitlement.getHasActiveEntitlement).not.toHaveBeenCalled()
     })
 
     it.each(["predict", "explore", "explain", "apply", "reflect", "retrieval"] as const)(
@@ -138,7 +138,7 @@ describe("LessonContentService requireAccess", () => {
             await expect(service.requireAccess({ learnerId: LEARNER, phase })).rejects.toMatchObject({
                 code: LessonErrorCode.PremiumRequired,
             })
-            expect(entitlement.isPremium).toHaveBeenCalledWith(LEARNER)
+            expect(entitlement.getHasActiveEntitlement).toHaveBeenCalledWith(LEARNER)
         },
     )
 
@@ -148,7 +148,7 @@ describe("LessonContentService requireAccess", () => {
         await expect(
             service.requireAccess({ learnerId: LEARNER, phase: "apply", isPremium: false }),
         ).resolves.toBeUndefined()
-        expect(entitlement.isPremium).not.toHaveBeenCalled()
+        expect(entitlement.getHasActiveEntitlement).not.toHaveBeenCalled()
     })
 
     it("refuses the challenge phase when the teacher marked it isPremium true", async () => {
