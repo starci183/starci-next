@@ -1,10 +1,10 @@
 import { Test } from "@nestjs/testing"
-import type { LessonEssentialView, LessonView } from "@modules/domain/lesson"
+import type { LessonView } from "@modules/domain/lesson"
 import { lessonChunksOf, lessonChunksWithAccessOf, lessonDocsOf, lessonOf } from "./mcp-lesson.policy"
 
 const POLICY = Symbol("MCP_LESSON_POLICY")
 
-const essentialFixture = (): LessonEssentialView => ({
+const essentialFixture = (): NonNullable<LessonView["essential"]> => ({
     isLocked: true,
     lockedParts: ["2-source"],
     story: null,
