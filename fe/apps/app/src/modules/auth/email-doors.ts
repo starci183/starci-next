@@ -1,13 +1,13 @@
 // Managed by starci app sync (slot fe.modules.auth.client); do not edit: run "npx starci app sync --execute".
 import { createAuthClient } from "@starci/auth/client"
-import { apiUrl } from "@/modules/config"
 import type { AuthFailure } from "./contracts"
+import { identityApiOrigin } from "./origin"
 
 /** The email doors of the back end's own sign-in. */
 export type EmailDoorName = "signup" | "resend" | "confirm" | "forgot" | "reset"
 
-/** The anonymous doors need no session, so they use a client of their own over the same back-end origin. */
-const doors = createAuthClient({ apiOrigin: () => apiUrl() })
+/** The anonymous doors need no session, so they use a client of their own over the identity service origin. */
+const doors = createAuthClient({ apiOrigin: () => identityApiOrigin() })
 
 /** Calls one email door with its posted fields; answers its failure (the wire code and its kind), or undefined when the back end accepted it. */
 export const sendEmailDoor = async (

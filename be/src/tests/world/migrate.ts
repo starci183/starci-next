@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 
 interface PgClient {
@@ -16,14 +16,24 @@ export interface MigrateOptions {
 /** The repository root: this file is `be/src/tests/world/migrate.ts`. */
 const ROOT = resolve(__dirname, "../../../..")
 
-/** The migrate step of the world: the bootstrap and every migration of `db/migrations`, in file order, over the run's database (the same files `starci app db migrate` applies). */
+/** The four database migration directories applied in dependency order. */
+const MIGRATION_GROUPS = ["identity", "commerce", "core", "career"] as const
+
+const sqlFilesIn = (directory: string): Array<string> =>
+    existsSync(directory)
+        ? readdirSync(directory)
+              .filter((name) => name.endsWith(".sql"))
+              .sort()
+              .map((name) => resolve(directory, name))
+        : []
+
+/** The migrate step of the world: the bootstrap and every migration of `db/migrations/{identity,commerce,core,career}`, in file order, over the run's database. */
 export const bootstrap = async (options: MigrateOptions): Promise<void> => {
+    const migrationsRoot = resolve(ROOT, "db/migrations")
     const files = [
         resolve(ROOT, "db/bootstrap.sql"),
-        ...readdirSync(resolve(ROOT, "db/migrations"))
-            .filter((name) => name.endsWith(".sql"))
-            .sort()
-            .map((name) => resolve(ROOT, "db/migrations", name)),
+        ...sqlFilesIn(migrationsRoot),
+        ...MIGRATION_GROUPS.flatMap((group) => sqlFilesIn(resolve(migrationsRoot, group))),
     ]
     const client = new Client({ connectionString: options.url })
     await client.connect()
