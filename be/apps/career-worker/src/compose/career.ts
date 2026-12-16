@@ -1,0 +1,63 @@
+import type { DynamicModule } from "@nestjs/common"
+import { BusNotifierClient, CAREER_ERROR_KINDS, CAREER_MESSAGES, CareerModule } from "@modules/domain/career"
+import {
+    AiProjectCoachClient,
+    GithubOidcClient,
+    PROJECT_ERROR_KINDS,
+    PROJECT_MESSAGES,
+    ProjectCheckSetStoreAdapter,
+    ProjectModule,
+} from "@modules/domain/project"
+import { RELAY_ERROR_KINDS, RELAY_MESSAGES, RelayModule, RelayProjectService } from "@modules/domain/relay"
+import { AI_GATEWAY_ERROR_KINDS, AI_GATEWAY_MESSAGES, AiGatewayModule } from "@modules/integrations/ai-gateway"
+import { PROBE_ERROR_KINDS, PROBE_MESSAGES, ProbeModule } from "@modules/integrations/probe"
+import type { ErrorKind } from "@modules/platform/errors"
+import type { MessageBundle } from "@modules/platform/i18n"
+import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
+import { PracticeSummaryProjection, PracticeSummaryProjectionModule } from "@modules/projections/practice-summary"
+import type { CareerWorkerOptions } from "../career-worker.options"
+
+/**
+ * The career area of career-worker: local read-model projections (`PracticeSummaryProjection`, `LessonCatalogProjection`)
+ * in DB `career`, experience engine, projects, relay, probes, and AI gateway.
+ */
+export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule> => [
+    AiGatewayModule.register({ isGlobal: true, gateway: options.aiGateway }),
+    PracticeSummaryProjectionModule.register({ isGlobal: true }),
+    LessonCatalogProjectionModule.register({ isGlobal: true }),
+    RelayModule.register({ isGlobal: true, ...options.relay }),
+    CareerModule.register({
+        isGlobal: true,
+        ...options.career,
+        notifier: BusNotifierClient,
+        practice: PracticeSummaryProjection,
+    }),
+    ProjectModule.register({
+        isGlobal: true,
+        ...options.project,
+        coach: AiProjectCoachClient,
+        relay: RelayProjectService,
+        lessons: LessonCatalogProjection,
+        attestation: GithubOidcClient,
+        checkSource: ProjectCheckSetStoreAdapter,
+    }),
+    ProbeModule.register({ isGlobal: true, ...options.probe }),
+]
+
+/** The error kind tables of the career-worker domain and integration capabilities. */
+export const careerAreaErrorKinds: ReadonlyArray<Readonly<Record<string, ErrorKind>>> = [
+    CAREER_ERROR_KINDS,
+    PROJECT_ERROR_KINDS,
+    PROBE_ERROR_KINDS,
+    RELAY_ERROR_KINDS,
+    AI_GATEWAY_ERROR_KINDS,
+]
+
+/** The message bundles of the career-worker domain and integration capabilities. */
+export const careerAreaMessages: ReadonlyArray<MessageBundle> = [
+    CAREER_MESSAGES,
+    PROJECT_MESSAGES,
+    PROBE_MESSAGES,
+    RELAY_MESSAGES,
+    AI_GATEWAY_MESSAGES,
+]

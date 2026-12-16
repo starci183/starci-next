@@ -21,7 +21,7 @@ export class ReviewerService {
     private readonly defaultCapacity: number
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectCareerOptions() options: CareerOptions,
     ) {

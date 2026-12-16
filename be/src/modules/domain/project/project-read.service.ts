@@ -77,7 +77,7 @@ export class ProjectReadService {
     private readonly settings: ProjectSettings
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,
         private readonly checkSet: ProjectCheckSetService,

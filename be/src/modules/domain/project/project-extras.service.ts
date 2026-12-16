@@ -61,7 +61,7 @@ const newestOf = (rows: ReadonlyArray<EvidenceRow>): EvidenceRow | null =>
  */
 export class ProjectExtrasService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,

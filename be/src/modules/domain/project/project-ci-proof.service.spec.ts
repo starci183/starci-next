@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing"
 import { builder, FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
 import { PROJECT_ID, PROJECT_NOW, projectRowOf } from "@tests/fixtures/builders/project.builder"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import type { ProjectOptions } from "./project.options"
 import { PROJECT_OPTIONS } from "./project.decorators"
@@ -29,7 +29,7 @@ const build = async (found = true) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectCiProofService,
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: LOGGER, useValue: logger },
             { provide: PROJECT_OPTIONS, useValue: builder<ProjectOptions>({})({ ciToleranceMs: 60_000 }) },

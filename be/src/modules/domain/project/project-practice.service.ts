@@ -27,7 +27,7 @@ import { SELECT_PROJECT, SELECT_RELAY_CURSOR } from "./persistence/project.sql"
  */
 export class ProjectPracticeService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectLogger() private readonly logger: Logger,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProjectRelay() private readonly relay: ProjectRelayPort,

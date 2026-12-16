@@ -19,7 +19,7 @@ const whyOf = (detail: Record<string, unknown> | null): string | null => {
  * uploaded. All of it is practice (Dang luyen); the proof of a build stage is an attested CI run recorded by the harness capability.
  */
 export class RelayHarnessService {
-    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("career") private readonly entityManager: EntityManager) {}
 
     /** The newest result of each e2e of every build the learner ran, for the hub and the builds. */
     buildResults(learnerId: string): Promise<ReadonlyArray<HarnessRunRow>> {

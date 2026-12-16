@@ -13,10 +13,11 @@ import {
 } from "@tests/fixtures/builders/project.builder"
 import { EssentialsExperienceService, EXPERIENCE_PRODUCER, type ExperienceProducer } from "@modules/domain/career"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
-import { NOTIFICATION_PRODUCER, type NotificationProducerPort } from "@modules/domain/notification"
+import { NotificationRequestedEvent } from "@modules/events/notification"
 import { StreakService } from "@modules/domain/streak"
+import { APP_BUS, type AppBus } from "@modules/platform/bus"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import type { ConceptLessonRef } from "./project.contracts"
 import { ProjectEvidenceService } from "./project-evidence.service"
@@ -110,7 +111,7 @@ const build = async (world: World = {}) => {
     lessons.lessons.mockResolvedValue(LESSONS)
     const experiences = mock<ExperienceProducer>()
     const essentials = mock<EssentialsExperienceService>()
-    const notifications = mock<NotificationProducerPort>()
+    const bus = mock<AppBus>()
     const streak = mock<StreakService>()
     const logger = mock<Logger>()
     const entitlement = mock<EntitlementService>()
@@ -119,12 +120,12 @@ const build = async (world: World = {}) => {
         providers: [
             ProjectEvidenceService,
             { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CAREER_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: LOGGER, useValue: logger },
             { provide: PROJECT_LESSONS, useValue: lessons },
             { provide: EssentialsExperienceService, useValue: essentials },
-            { provide: NOTIFICATION_PRODUCER, useValue: notifications },
+            { provide: APP_BUS, useValue: bus },
             { provide: StreakService, useValue: streak },
             { provide: EXPERIENCE_PRODUCER, useValue: experiences },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
@@ -136,7 +137,7 @@ const build = async (world: World = {}) => {
         tx,
         experiences,
         essentials,
-        notifications,
+        bus,
         streak,
         logger,
         entitlement,
@@ -209,7 +210,7 @@ describe("ProjectEvidenceService recordCiRun", () => {
 
 describe("ProjectEvidenceService settle for a learner without Premium", () => {
     it("claims no proof, makes no experience line and counts no streak action, even when every result is green", async () => {
-        const { service, em, essentials, experiences, notifications, streak, entitlement } = await build({
+        const { service, em, essentials, experiences, bus, streak, entitlement } = await build({
             evidence: provedRows(),
             probeRuns: [probeRunRowOf()],
             claimed: "all",
@@ -221,7 +222,7 @@ describe("ProjectEvidenceService settle for a learner without Premium", () => {
         expect(em.query).not.toHaveBeenCalledWith(INSERT_PROOFS, expect.anything())
         expect(essentials.record).not.toHaveBeenCalled()
         expect(experiences.produce).not.toHaveBeenCalled()
-        expect(notifications.notify).not.toHaveBeenCalled()
+        expect(bus.publish).not.toHaveBeenCalled()
         expect(streak.recordStreakAction).not.toHaveBeenCalled()
     })
 })
@@ -238,7 +239,7 @@ describe("ProjectEvidenceService settle", () => {
     })
 
     it("hands every newly claimed proof to the rest of the app and counts each run once for the streak", async () => {
-        const { service, experiences, essentials, notifications, streak } = await build({
+        const { service, experiences, essentials, bus, streak } = await build({
             evidence: provedRows(),
             probeRuns: [probeRunRowOf()],
             claimed: "all",
@@ -257,17 +258,21 @@ describe("ProjectEvidenceService settle", () => {
             expect.objectContaining({ itemType: "projects.milestone", subject: `bf-http-foundation@${PROJECT_ID}` }),
         )
         expect(experiences.produce).toHaveBeenCalledWith(expect.objectContaining({ itemType: "projects.deployed" }))
-        expect(notifications.notify).toHaveBeenCalledWith(
-            PROJECT_LEARNER,
-            "project.milestone-proved",
-            { project: "Clinic booking", milestone: "bf-http-foundation" },
-            `/projects/${PROJECT_ID}/bf-http-foundation`,
+        expect(bus.publish).toHaveBeenCalledWith(
+            new NotificationRequestedEvent({
+                learnerId: PROJECT_LEARNER,
+                kind: "project.milestone-proved",
+                params: { project: "Clinic booking", milestone: "bf-http-foundation" },
+                link: `/projects/${PROJECT_ID}/bf-http-foundation`,
+            }),
         )
-        expect(notifications.notify).toHaveBeenCalledWith(
-            PROJECT_LEARNER,
-            "project.deployed",
-            { project: "Clinic booking" },
-            `/projects/${PROJECT_ID}`,
+        expect(bus.publish).toHaveBeenCalledWith(
+            new NotificationRequestedEvent({
+                learnerId: PROJECT_LEARNER,
+                kind: "project.deployed",
+                params: { project: "Clinic booking" },
+                link: `/projects/${PROJECT_ID}`,
+            }),
         )
         expect(streak.recordStreakAction).toHaveBeenCalledWith(PROJECT_LEARNER, "projects", "project-run", {
             actionId: "ci:run-1",
@@ -304,7 +309,7 @@ describe("ProjectEvidenceService settle (part 2)", () => {
     })
 
     it("logs a failing side effect and goes on to the next", async () => {
-        const { service, essentials, experiences, notifications, streak, logger } = await build({
+        const { service, essentials, experiences, bus, streak, logger } = await build({
             evidence: provedRows(),
             probeRuns: [probeRunRowOf()],
             claimed: "all",
@@ -324,6 +329,6 @@ describe("ProjectEvidenceService settle (part 2)", () => {
             error: "unknown",
         })
         expect(logger.warn).toHaveBeenCalledWith("project.proof_effect_failed", { subject: "ci:run-1", error: "Error" })
-        expect(notifications.notify).not.toHaveBeenCalled()
+        expect(bus.publish).not.toHaveBeenCalled()
     })
 })

@@ -4,7 +4,7 @@ import type { FakeTransaction, MockOf } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { REALTIME_HUB, type RealtimeHub } from "@modules/platform/realtime"
 import { RelayErrorCode } from "./errors/relay.error"
 import type { RelayDevice } from "./relay.contracts"
@@ -177,7 +177,7 @@ const world = async (query: ReadonlyArray<readonly [string, unknown]> = [], onli
     const moduleRef = await Test.createTestingModule({
         providers: [
             RelayLabService,
-            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
+            { provide: CAREER_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: REALTIME_HUB, useValue: hub },
             { provide: ENTITLEMENT_SERVICE, useValue: entitlement },

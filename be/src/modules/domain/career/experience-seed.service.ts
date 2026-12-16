@@ -95,7 +95,7 @@ const SAMPLES: ReadonlyArray<SampleItem> = [
  */
 export class ExperienceSeedService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectCareerOptions() private readonly options: CareerOptions,
         private readonly experiences: ExperienceService,

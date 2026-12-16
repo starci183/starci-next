@@ -50,7 +50,7 @@ interface SignerContext {
  */
 export class ExperienceReviewService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly audit: ExperienceAuditService,
         @InjectExperienceNotifier() private readonly notifier: ExperienceNotifier,
