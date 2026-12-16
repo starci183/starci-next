@@ -46,6 +46,14 @@ const slotOf = (
         : { items: itemScreenOf(card.item.data, card, reviewCount, words) }
 }
 
+const progressTextOf = (session: ReviewSessionState, words: ReviewWords): string => {
+    if (session.total === 0) return ""
+    if (session.isDone) return words.t("session.progressDone", { total: session.total })
+    const position = Math.min(session.step + 1, session.total)
+    const minutes = Math.max(1, Math.ceil((session.total - session.step) / 2))
+    return words.t("session.progress", { position, total: session.total, minutes })
+}
+
 /** Walks the queue of today: the session, the item on screen and the words of both. */
 export const useReviewSessionView = (): ReviewSessionViewState => {
     const words = useReviewWords()
@@ -53,14 +61,7 @@ export const useReviewSessionView = (): ReviewSessionViewState => {
     const card = useReviewCard({ itemId: session.itemId, step: session.step, onGraded: session.onGraded })
     const slotLabels = useSlotLabels()(words.t("session.emptyTitle"))
     useDocumentTitle(words.t("session.pageTitle"))
-    const position = Math.min(session.step + 1, session.total)
-    const minutes = Math.max(1, Math.ceil((session.total - session.step) / 2))
-    const progressText =
-        session.total === 0
-            ? ""
-            : session.isDone
-              ? words.t("session.progressDone", { total: session.total })
-              : words.t("session.progress", { position, total: session.total, minutes })
+    const progressText = progressTextOf(session, words)
     const reviewCount = session.data?.items.find((each) => each.itemId === session.itemId)?.reviewCount ?? 0
     return {
         slot: slotOf(session, card, words, reviewCount),

@@ -6,7 +6,7 @@ import { useQueryPracticeNextSwr, useQueryPracticePatternsSwr, useQueryPracticeP
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES, practicePatternPath, practiceProblemPath } from "@/modules/routes"
 import type { DataSlot, PracticeProblemItemView, SlotLabels } from "@/modules/types"
-import { difficultyToneOf, tagLabelOf } from "./practice.shared"
+import { difficultyToneOf, listOf, tagLabelOf } from "./practice.shared"
 
 /** One problem of the pattern as the list draws it. */
 export type PracticeProblemItem = {
@@ -45,29 +45,39 @@ export type PracticePatternLabels = {
     readonly catalogHref: string
 }
 
-/** The pattern screen: the header, the problems, the intro and the rail, every word resolved. */
-export type PracticePatternScreen = {
-    readonly props: {
-        readonly header: {
+type PracticePatternScreenOn = { readonly retry: () => void }
+
+type PracticePatternScreenPropsHeaderAction = { readonly label: string; readonly href: string }
+
+type PracticePatternScreenPropsProgress = { readonly percent: number; readonly text: string }
+
+type PracticePatternScreenPropsHeader = {
             readonly title: string
             readonly meta: string
-            readonly action: { readonly label: string; readonly href: string } | null
+            readonly action: PracticePatternScreenPropsHeaderAction | null
             readonly crumb: string
         }
+
+type PracticePatternScreenProps = {
+        readonly header: PracticePatternScreenPropsHeader
         readonly slot: DataSlot<ReadonlyArray<PracticeProblemItem>>
         readonly placeholder: ReadonlyArray<PracticeProblemItem>
         readonly slotLabels: SlotLabels
         readonly errorDescription: string
         readonly labels: PracticePatternLabels
         readonly intro: string
-        readonly progress: { readonly percent: number; readonly text: string }
+        readonly progress: PracticePatternScreenPropsProgress
         readonly nextPattern: PracticeNextPatternView | null
     }
-    readonly on: { readonly retry: () => void }
+
+/** The pattern screen: the header, the problems, the intro and the rail, every word resolved. */
+export type PracticePatternScreen = {
+    readonly props: PracticePatternScreenProps
+    readonly on: PracticePatternScreenOn
 }
 
 /** The same-shape list the skeleton draws while the first read runs. */
-export const PRACTICE_PATTERN_PLACEHOLDER: ReadonlyArray<PracticeProblemItem> = [1, 2, 3, 4].map((n) => ({
+const PRACTICE_PATTERN_PLACEHOLDER: ReadonlyArray<PracticeProblemItem> = [1, 2, 3, 4].map((n) => ({
     id: `placeholder-${n}`,
     position: n,
     title: "xxxxxxxxxxxxxx",
@@ -85,23 +95,34 @@ const statusToneOf = (status: PracticeProblemItemView["status"]): PracticeProble
     return status === "ATTEMPTED" ? "warning" : "muted"
 }
 
+const patternLabelsOf = (t: ReturnType<typeof useTranslations<"app.practice.pattern">>): PracticePatternLabels => ({
+    breadcrumbs: t("breadcrumbs"),
+    catalog: t("catalog"),
+    introTitle: t("introTitle"),
+    listTitle: t("listTitle"),
+    listLabel: t("listLabel"),
+    progressTitle: t("progressTitle"),
+    progressLabel: t("progressLabel"),
+    nextTitle: t("nextTitle"),
+    emptyTitle: t("emptyTitle"),
+    emptyText: t("emptyText"),
+    emptyAction: t("emptyAction"),
+    catalogHref: APP_ROUTES.practice,
+})
+
 /** The connected pattern screen: reads the problems, the pattern list (which names it) and the next problem of this pattern. */
 export const usePracticePatternScreen = (patternId: string): PracticePatternScreen => {
     const locale = useLocale()
     const t = useTranslations("app.practice.pattern")
     const word = useTranslations("app.practice.difficulty")
     const status = useTranslations("app.practice.status")
-    const difficulties: Readonly<Record<string, string>> = {
-        easy: word("easy"),
-        medium: word("medium"),
-        hard: word("hard"),
-    }
+    const difficulties: Readonly<Record<string, string>> = { easy: word("easy"), medium: word("medium"), hard: word("hard") }
     const statuses = { UNSOLVED: status("unsolved"), ATTEMPTED: status("attempted"), ACCEPTED: status("accepted") }
     const slotLabels = useSlotLabels()(t("emptyTitle"))
     const read = useQueryPracticeProblemsSwr(patternId, locale)
     const patterns = useQueryPracticePatternsSwr(locale)
     const next = useQueryPracticeNextSwr(locale, patternId)
-    const list = patterns.data ?? []
+    const list = listOf(patterns.data)
     const index = list.findIndex((each) => each.patternId === patternId)
     const pattern = index < 0 ? undefined : list[index]
     const following = index < 0 ? undefined : list[index + 1]
@@ -115,9 +136,7 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
         if (isFailed) return t("metaFailed")
         if (read.data === undefined) return t("metaLoading")
         if (problems.length === 0) return t("metaEmpty")
-        return accepted === 0
-            ? t("metaFirst", { accepted, total: problems.length })
-            : t("meta", { accepted, total: problems.length })
+        return accepted === 0 ? t("metaFirst", { accepted, total: problems.length }) : t("meta", { accepted, total: problems.length })
     })()
     const items = problems.map((problem, position): PracticeProblemItem => ({
         id: problem.slug,
@@ -125,7 +144,7 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
         title: problem.title,
         difficulty: difficulties[problem.difficulty.toLowerCase()] ?? problem.difficulty,
         difficultyTone: difficultyToneOf(problem.difficulty),
-        tags: problem.tags.map(tagLabelOf),
+        tags: problem.tags.map((tag) => tagLabelOf(tag)),
         status: statuses[problem.status],
         statusTone: statusToneOf(problem.status),
         href: practiceProblemPath(problem.slug),
@@ -139,29 +158,13 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
                 action:
                     target === null || problems.length === 0
                         ? null
-                        : {
-                              label: accepted === 0 ? t("startFirst") : t("continue"),
-                              href: practiceProblemPath(target.slug),
-                          },
+                        : { label: accepted === 0 ? t("startFirst") : t("continue"), href: practiceProblemPath(target.slug) },
             },
             slot: settledListSlot(mapSlot(slotOfSwr(read), () => items)),
             placeholder: PRACTICE_PATTERN_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("errorTitle") },
             errorDescription: t("errorText"),
-            labels: {
-                breadcrumbs: t("breadcrumbs"),
-                catalog: t("catalog"),
-                introTitle: t("introTitle"),
-                listTitle: t("listTitle"),
-                listLabel: t("listLabel"),
-                progressTitle: t("progressTitle"),
-                progressLabel: t("progressLabel"),
-                nextTitle: t("nextTitle"),
-                emptyTitle: t("emptyTitle"),
-                emptyText: t("emptyText"),
-                emptyAction: t("emptyAction"),
-                catalogHref: APP_ROUTES.practice,
-            },
+            labels: patternLabelsOf(t),
             intro: pattern?.intro ?? "",
             progress: {
                 percent: problems.length === 0 ? 0 : Math.round((accepted / problems.length) * 100),
@@ -173,10 +176,7 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
                     : {
                           position: index + 2,
                           title: following.title,
-                          description: t("nextRow", {
-                              accepted: following.acceptedCount,
-                              total: following.problemCount,
-                          }),
+                          description: t("nextRow", { accepted: following.acceptedCount, total: following.problemCount }),
                           href: practicePatternPath(following.patternId),
                       },
         },

@@ -55,6 +55,8 @@ type PracticeStarterView = { readonly language: PracticeLanguageId; readonly con
 /** A hint of the ladder, revealed to this learner. */
 export type PracticeHintView = { readonly step: number; readonly title: string; readonly markdown: string }
 
+type PracticeProblemViewExamplesItem = { readonly input: string; readonly output: string }
+
 /** One problem to solve; hidden tests and solutions never reach the client. */
 export type PracticeProblemView = {
     readonly slug: string
@@ -69,12 +71,18 @@ export type PracticeProblemView = {
     readonly solutionRevealed: boolean
     readonly solutionViewedBeforeAccepted: boolean
     readonly starterCodes: ReadonlyArray<PracticeStarterView>
-    readonly examples: ReadonlyArray<{ readonly input: string; readonly output: string }>
+    readonly examples: ReadonlyArray<PracticeProblemViewExamplesItem>
     readonly hintsTotal: number
     readonly hintsRevealed: ReadonlyArray<PracticeHintView>
     readonly status: PracticeProgress
     readonly nextSlug: string | null
 }
+
+type PracticeTestViewExample = {
+        readonly input: string
+        readonly expected: string
+        readonly actual: string
+    }
 
 /** One test of a run; only an example test carries its data. */
 type PracticeTestView = {
@@ -83,11 +91,7 @@ type PracticeTestView = {
     readonly status: string
     readonly timeMs: number | null
     readonly memoryKb: number | null
-    readonly example: {
-        readonly input: string
-        readonly expected: string
-        readonly actual: string
-    } | null
+    readonly example: PracticeTestViewExample | null
 }
 
 /** A run (examples only) or a submission (every test) and where it stands. */
@@ -107,17 +111,16 @@ export type PracticeSubmissionView = {
     readonly memoryKb: number | null
 }
 
-/** The problem to do next and the one left unfinished; each is null when there is none. */
-export type PracticeNextView = {
-    readonly next: {
+type PracticeNextViewNext = {
         readonly slug: string
         readonly title: string
         readonly patternId: string
         readonly patternTitle: string
         readonly position: number
         readonly patternProblemCount: number
-    } | null
-    readonly resume: {
+    }
+
+type PracticeNextViewResume = {
         readonly slug: string
         readonly title: string
         readonly patternId: string
@@ -125,7 +128,12 @@ export type PracticeNextView = {
         readonly attempts: number
         readonly lastVerdict: string
         readonly failedTestIndex: number | null
-    } | null
+    }
+
+/** The problem to do next and the one left unfinished; each is null when there is none. */
+export type PracticeNextView = {
+    readonly next: PracticeNextViewNext | null
+    readonly resume: PracticeNextViewResume | null
 }
 
 /** The reference solution of a problem the learner chose to see. */

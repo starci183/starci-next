@@ -44,7 +44,7 @@ const MARK_OF: Readonly<Record<LabCaseState, MarkState>> = {
 /** The file on screen as a read-only code block; a file the machine did not send says so. */
 const Code = (props: Pick<LabWorkProps, "work" | "labels" | "isLoading">) => {
     const { work, labels } = props
-    // Shiki's colours made in the browser, as on the architecture page (owner 2026-11-28: "sao những file bạn sửa không phải là shiki?");
+    // Shiki's colours made in the browser, as on the architecture page;
     // plain text until they are ready. The hook runs before the early returns.
     const shown = work.code === undefined || work.code.isOmitted ? undefined : work.code
     const tokens = useCodeTokens(shown?.code ?? "", shown === undefined || shown.language === "" ? undefined : shown.language)
@@ -80,39 +80,50 @@ const Files = (props: LabWorkProps) => (
     </Stack>
 )
 
+type FailureProps = { readonly result: LabCaseResultView; readonly labels: LabCaseLabels }
+
+const brokenInvariantsOf = (result: LabCaseResultView): ReadonlyArray<string> => {
+    if (result.invariants.length > 0) return result.invariants
+    return result.invariant === "" ? [] : [result.invariant]
+}
+
 /** The failed invariant of a red case: what it says, what was expected and what was found. */
-const Failure = (props: { readonly result: LabCaseResultView; readonly labels: LabCaseLabels }) => {
+const Failure = (props: FailureProps) => {
     const { result, labels } = props
-    // Every broken condition of the run, one line each; a result without the list falls back to its one condition.
-    const broken = result.invariants.length > 0 ? result.invariants : result.invariant === "" ? [] : [result.invariant]
-    // Expected and actual describe the first failing check; with neither there is nothing to put under a heading.
+    const broken = brokenInvariantsOf(result)
     const details = [
         { id: "expected", term: labels.expected, description: result.expected },
         { id: "actual", term: labels.actual, description: result.actual },
     ].filter((item) => item.description !== "")
     return (
-        <Stack gap="row">
+        <Stack gap="section">
             {broken.length === 0 ? null : (
-                <Section title={labels.invariant} headingLevel={4}>
-                    <Stack gap="row">
+                <Section sublabel={labels.invariant}>
+                    <Stack gap="inline">
                         {broken.map((text) => (
                             <Alert key={text} tone="negative" title={text} />
                         ))}
                     </Stack>
                 </Section>
             )}
-            {details.length === 0 ? null : <DescriptionList isDivided items={details} />}
+            {details.length === 0 ? null : (
+                <Section sublabel={labels.expected}>
+                    <DescriptionList isDivided items={details} />
+                </Section>
+            )}
         </Stack>
     )
 }
 
+type CaseResultProps = { readonly result: LabCaseResultView | undefined; readonly labels: LabCaseLabels }
+
 /** The result of the current case the page passes in: its state in words and, when red, the invariant that failed. */
-const CaseResult = (props: { readonly result: LabCaseResultView | undefined; readonly labels: LabCaseLabels }) => {
+const CaseResult = (props: CaseResultProps) => {
     const { result, labels } = props
     if (result === undefined) return <EmptyNotice mark="none" message={labels.none} />
     return (
         <Section title={result.title === "" ? labels.title : result.title} headingLevel={3}>
-            <Stack gap="row">
+            <Stack gap="inline">
                 <InlineStatus state={MARK_OF[result.state]} label={result.stateLabel} />
                 {result.state === "failed" ? <Failure result={result} labels={labels} /> : null}
                 {result.state === "notRun" ? (
@@ -140,8 +151,10 @@ const Logs = (props: Pick<LabWorkProps, "work" | "labels">) =>
 /** The tab a key names; the key of a tab that does not exist keeps the case. */
 const benchTabOf = (key: string): LabBenchTab => (key === "logs" ? "logs" : "case")
 
+type LabWorkSubProps = Pick<LabWorkProps, "work" | "labels" | "on">
+
 /** The region tabs under the code: the result of the current case and the service logs. */
-const Bench = (props: LabWorkProps) => {
+const Bench = (props: LabWorkSubProps) => {
     const { work, labels } = props
     return (
         <Stack gap="row">

@@ -10,7 +10,7 @@ import { APP_ROUTES } from "@/modules/routes"
 type EntryLayoutProps = { readonly content: ReactNode }
 
 /**
- * The entry frame of the sign-in, confirm and reset pages, resolved on the server (owner 2026-11-29: "chỉ có form đăng nhập ở giữa thôi"):
+ * The entry frame of the sign-in, confirm and reset pages, resolved on the server (centred sign-in form only):
  * Grammar's centred entry frame, the card alone in the middle of the page, the brand lockup at the bar's leading edge and the language
  * switch at its trailing edge; no intro, no picture and no app header.
  */

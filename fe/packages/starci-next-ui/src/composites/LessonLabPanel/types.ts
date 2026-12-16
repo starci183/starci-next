@@ -9,6 +9,8 @@ export type LabBenchTab = "case" | "logs"
 /** What a notice button does; the block maps it to a command or, for `link`, to the destination the notice carries. */
 export type LabNoticeAction = "reconnect" | "newCode" | "link"
 
+type LabNoticeViewAction = { readonly id: LabNoticeAction; readonly label: string; readonly href: string | undefined }
+
 /** A standing notice above the lab: lost connection or a refused command, in words with its one way out. */
 export type LabNoticeView = {
     readonly tone: "negative" | "cautionary"
@@ -16,7 +18,7 @@ export type LabNoticeView = {
     readonly description: string
     /** The one button of the notice; `href` is set only for a destination (the plans). */
     readonly action:
-        { readonly id: LabNoticeAction; readonly label: string; readonly href: string | undefined } | undefined
+        LabNoticeViewAction | undefined
 }
 
 /** Step 1 to 3 of the setup page: the OS on screen, the commands, the machine and the folder the lab goes in. */
@@ -131,9 +133,11 @@ export type LabMatrixRowView = {
     readonly cells: ReadonlyArray<LabMatrixCellView>
 }
 
+type LabMatrixViewFaultsItem = { readonly id: string; readonly label: string }
+
 /** The hidden grader matrix, steps by faults. */
 export type LabMatrixView = {
-    readonly faults: ReadonlyArray<{ readonly id: string; readonly label: string }>
+    readonly faults: ReadonlyArray<LabMatrixViewFaultsItem>
     readonly rows: ReadonlyArray<LabMatrixRowView>
     /** "11/12" once graded; empty before. */
     readonly score: string

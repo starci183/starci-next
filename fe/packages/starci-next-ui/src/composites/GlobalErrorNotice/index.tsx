@@ -1,16 +1,18 @@
 import { GrammarRoot } from "@starci/grammar/common"
 import { ErrorNotice } from "../ErrorNotice"
 
-/** The document language, the words of the failure, its way home and its retry. */
-type GlobalErrorNoticeProps = {
-    readonly lang: string
-    /** The catalog's words of the failure: the title, the description, the way home and the retry. */
-    readonly words: {
+type GlobalErrorNoticePropsWords = {
         readonly title: string
         readonly description: string
         readonly home: string
         readonly retry: string
     }
+
+/** The document language, the words of the failure, its way home and its retry. */
+type GlobalErrorNoticeProps = {
+    readonly lang: string
+    /** The catalog's words of the failure: the title, the description, the way home and the retry. */
+    readonly words: GlobalErrorNoticePropsWords
     /** Re-render the whole app. */
     readonly onRetry: () => void
     /** Where the statics are served from (`statics/` at the repository root, mirrored to object storage). */

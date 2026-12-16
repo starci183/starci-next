@@ -8,6 +8,7 @@ import {
     SurfaceCard,
     Text,
     type BadgeTone,
+    type ListRowData,
 } from "@starci/grammar/common"
 import {
     ReviewDecisionCard,
@@ -75,47 +76,37 @@ type ReviewCardProps = {
     readonly on: ReviewPanelActions
 }
 
+type FactListProps = {
+    readonly title: string
+    readonly items: ReadonlyArray<ListRowData>
+}
+
+const FactList = ({ title, items }: FactListProps) =>
+    items.length === 0 ? null : <Section kind="list" title={title} headingLevel={2} count={items.length} items={items} empty={null} />
+
 /** The evidence, the AI grade and the defense questions of an item, each a list under its own title. */
 const ReviewFacts = (props: ReviewPartProps) => (
     <>
-        {props.item.evidence.length === 0 ? null : (
-            <Section
-                kind="list"
-                title={props.labels.evidenceTitle}
-                headingLevel={2}
-                count={props.item.evidence.length}
-                items={props.item.evidence.map((evidence) => ({
-                    id: evidence.id,
-                    title: evidence.label,
-                    ...(evidence.ref === undefined ? {} : { meta: { text: evidence.ref } }),
-                }))}
-                empty={null}
-            />
-        )}
-        {props.item.criteria.length === 0 ? null : (
-            <Section
-                kind="list"
-                title={props.labels.gradeTitle}
-                headingLevel={2}
-                count={props.item.criteria.length}
-                items={props.item.criteria.map((criterion) => ({
-                    id: criterion.id,
-                    title: criterion.criterion,
-                    badges: [{ label: criterion.level, tone: criterion.tone }],
-                }))}
-                empty={null}
-            />
-        )}
-        {props.item.defense.length === 0 ? null : (
-            <Section
-                kind="list"
-                title={props.labels.defenseTitle}
-                headingLevel={2}
-                count={props.item.defense.length}
-                items={props.item.defense.map((question) => ({ id: question, title: question }))}
-                empty={null}
-            />
-        )}
+        <FactList
+            title={props.labels.evidenceTitle}
+            items={props.item.evidence.map((evidence) => ({
+                id: evidence.id,
+                title: evidence.label,
+                ...(evidence.ref === undefined ? {} : { meta: { text: evidence.ref } }),
+            }))}
+        />
+        <FactList
+            title={props.labels.gradeTitle}
+            items={props.item.criteria.map((criterion) => ({
+                id: criterion.id,
+                title: criterion.criterion,
+                badges: [{ label: criterion.level, tone: criterion.tone }],
+            }))}
+        />
+        <FactList
+            title={props.labels.defenseTitle}
+            items={props.item.defense.map((question) => ({ id: question, title: question }))}
+        />
     </>
 )
 

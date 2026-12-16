@@ -23,6 +23,13 @@ export type AppointReviewerValue = {
     readonly capacity: number
 }
 
+type AppointReviewerCardPropsOn = {
+        readonly changeReviewer: (value: string) => void
+        readonly changeParts: (value: ReadonlyArray<string>) => void
+        readonly changeCapacity: (value: number) => void
+        readonly submit: () => void
+    }
+
 /** Props for {@link AppointReviewerCard}. */
 export type AppointReviewerCardProps = {
     readonly labels: AppointReviewerLabels
@@ -30,12 +37,7 @@ export type AppointReviewerCardProps = {
     readonly value: AppointReviewerValue
     readonly isWorking: boolean
     readonly outcome: ReviewerAdminOutcome | undefined
-    readonly on: {
-        readonly changeReviewer: (value: string) => void
-        readonly changeParts: (value: ReadonlyArray<string>) => void
-        readonly changeCapacity: (value: number) => void
-        readonly submit: () => void
-    }
+    readonly on: AppointReviewerCardPropsOn
 }
 
 /**
@@ -44,7 +46,7 @@ export type AppointReviewerCardProps = {
  */
 export const AppointReviewerCard = (props: AppointReviewerCardProps) => (
     <Section title={props.labels.title} headingLevel={2}>
-        <Stack gap="row">
+        <Stack gap="inline">
             <Input
                 id="appoint-reviewer"
                 name="reviewerId"
@@ -67,7 +69,7 @@ export const AppointReviewerCard = (props: AppointReviewerCardProps) => (
                 maxValue={500}
                 onValueChange={props.on.changeCapacity}
             />
-            <Cluster gap="inline" align="center">
+            <Cluster gap="identity" align="center">
                 <Button variant="primary" isPending={props.isWorking} onPress={props.on.submit}>
                     {props.labels.submit}
                 </Button>

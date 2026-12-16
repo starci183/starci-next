@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server"
 import { NotFoundNotice } from "@starci-next/ui"
-import { staticsBase } from "@/modules/config"
+import { landingStaticsBase } from "@/modules/config"
 import { LANDING_ROUTES } from "@/modules/routes"
 import type { Metadata } from "next"
 import type { ReactElement } from "react"
@@ -14,7 +14,7 @@ export const LandingNotFoundPage = async (): Promise<ReactElement> => {
             description={t("description")}
             homeLabel={t("home")}
             homeHref={LANDING_ROUTES.home}
-            staticsBaseUrl={staticsBase()}
+            staticsBaseUrl={landingStaticsBase()}
         />
     )
 }

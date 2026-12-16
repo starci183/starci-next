@@ -3,7 +3,6 @@ export {
     casesOf,
     greenCountOf,
     hintsOpenedOf,
-    isAssisted,
     isEverGreen,
     isGreenNow,
     loopOf,
@@ -17,16 +16,21 @@ export type {
     CourseLoopKind,
     CoursePredictionsRecord,
 } from "./lesson"
-export { AUDIT_PAGE, COURSE_PAGES, coursePagesOf, pageAfter, pageOf } from "./pages"
+export {
+    COURSE_PAGES,
+    coursePagesOf,
+    pageAfter,
+    pageOf,
+} from "./pages"
 export type { CoursePage } from "./pages"
 export { keepSpentMs, spentMsOf } from "./spent"
-export { auditRailOf, auditViewOf, EMPTY_AUDIT, languageOf } from "./audit"
+export { auditRailOf, auditViewOf, EMPTY_AUDIT } from "./audit"
 export { introLabViewOf, introViewOf, patternLabViewOf, patternViewOf, productionViewOf } from "./pageViews"
-export { architectureRailOf, architectureViewOf, PLACEHOLDER_ARCHITECTURE } from "./architecture"
+export { architectureRailOf, architectureViewOf } from "./architecture"
 export { conceptBriefOf, MENTOR_AVATAR_KEY } from "./narration"
 export type { CourseNarrationWords } from "./narration"
 export { caseResultOf, hintKeyOf, localized, loopViewOf, missingCountOf, notGreenNowCountOf } from "./views"
-export type { LabCaseResult, OpenedHints, OpeningHint } from "./views"
+export type { OpenedHints, OpeningHint } from "./views"
 export type {
     CourseArchitectureWords,
     CourseAuditWords,
@@ -35,3 +39,10 @@ export type {
     CoursePatternWords,
     CourseProductionWords,
 } from "./words"
+export { PLACEHOLDER_VIEW } from "./screen-types"
+export type {
+    CourseLessonRoute,
+    CourseLessonScreen,
+    CourseLessonView,
+    CourseNoticeView,
+} from "./screen-types"

@@ -41,9 +41,14 @@ export type HarnessBuildLabels = {
     readonly repoAudienceDescription: string
 }
 
-/** The build page: the stages with their e2e status, the stage on screen and its step guide. */
-export type HarnessBuildScreen = {
-    readonly props: {
+type HarnessBuildScreenOn = {
+        readonly retry: () => void
+        readonly setOnlyOpen: (isOnlyOpen: boolean) => void
+        readonly changeRepository: (repository: string) => void
+        readonly bind: () => void
+    }
+
+type HarnessBuildScreenProps = {
         readonly header: PageHeaderContent
         readonly slot: DataSlot<HarnessBuildScreenView>
         readonly placeholder: HarnessBuildScreenView
@@ -58,16 +63,44 @@ export type HarnessBuildScreen = {
         readonly isBinding: boolean
         readonly isBindFailed: boolean
     }
-    readonly on: {
-        readonly retry: () => void
-        readonly setOnlyOpen: (isOnlyOpen: boolean) => void
-        readonly changeRepository: (repository: string) => void
-        readonly bind: () => void
-    }
+
+/** The build page: the stages with their e2e status, the stage on screen and its step guide. */
+export type HarnessBuildScreen = {
+    readonly props: HarnessBuildScreenProps
+    readonly on: HarnessBuildScreenOn
 }
 
 /** What the route hands the build page: the build in the address and the raw `stage` query. */
 type BuildRoute = { readonly buildId: string; readonly stage: string | undefined }
+
+const buildLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.build">>): HarnessBuildLabels => ({
+    stagesTitle: t("stagesTitle"),
+    pullLabel: t("pullLabel"),
+    pullDescription: t("pullDescription"),
+    casesTitle: t("casesTitle"),
+    caseColumn: t("caseColumn"),
+    outcomeColumn: t("outcomeColumn"),
+    detailColumn: t("detailColumn"),
+    onlyOpenLabel: t("onlyOpenLabel"),
+    onlyOpenDescription: t("onlyOpenDescription"),
+    casesEmpty: t("casesEmpty"),
+    logTitle: t("logTitle"),
+    stepsTitle: t("stepsTitle"),
+    moreStepsLabel: (n) => t("moreSteps", { n }),
+    lockedTitle: t("lockedTitle"),
+    lockedText: t("lockedText"),
+    keysLabel: t("keysLabel"),
+    repoTitle: t("repoTitle"),
+    repoText: t("repoText"),
+    repoBound: t("repoBound"),
+    repoUnbound: t("repoUnbound"),
+    repoField: t("repoField"),
+    repoPlaceholder: t("repoPlaceholder"),
+    repoBind: t("repoBind"),
+    repoFailed: t("repoFailed"),
+    repoAudienceLabel: t("repoAudienceLabel"),
+    repoAudienceDescription: t("repoAudienceDescription"),
+})
 
 /**
  * The connected build page: reads the build (again every two seconds while a stage is running, else every ten, so the e2e results
@@ -81,9 +114,9 @@ export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => 
     const common = useHarnessCommonLabels()
     const slotLabels = useSlotLabels()
     const read = useQueryHarnessBuildSwr(route.buildId, locale)
-    const [isOnlyOpen, setOnlyOpen] = useState(false)
+    const [isOnlyOpen, setIsOnlyOpen] = useState(false)
     const [repository, setRepository] = useState("")
-    const [isBindFailed, setBindFailed] = useState(false)
+    const [isBindFailed, setIsBindFailed] = useState(false)
     const binder = useMutateBindHarnessBuildSwr()
     useDocumentTitle(read.data?.title)
     const words = {
@@ -92,7 +125,7 @@ export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => 
         position: (n: number, total: number): string => t("position", { n, total }),
         when: (iso: string): string => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }),
     }
-    const stages = read.data?.stages ?? []
+    const stages = read.data === undefined ? [] : read.data.stages
     const passed = stages.reduce((sum, stage) => sum + stage.passed, 0)
     const total = stages.reduce((sum, stage) => sum + stage.total, 0)
     return {
@@ -107,39 +140,10 @@ export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => 
             }),
             backLabel: "isError" in slotOfSwr(read) ? t("backToBuilds") : "",
             backHref: HARNESS_ROUTES.build,
-            slot: mapSlot(slotOfSwr(read), (build) =>
-                build === undefined ? HARNESS_BUILD_PLACEHOLDER : buildViewOf(build, route.stage, words),
-            ),
+            slot: mapSlot(slotOfSwr(read), (build) => buildViewOf(build, route.stage, words)),
             placeholder: HARNESS_BUILD_PLACEHOLDER,
             slotLabels: slotLabels(t("missing"), { title: t("errorTitle"), text: t("errorText") }),
-            labels: {
-                stagesTitle: t("stagesTitle"),
-                pullLabel: t("pullLabel"),
-                pullDescription: t("pullDescription"),
-                casesTitle: t("casesTitle"),
-                caseColumn: t("caseColumn"),
-                outcomeColumn: t("outcomeColumn"),
-                detailColumn: t("detailColumn"),
-                onlyOpenLabel: t("onlyOpenLabel"),
-                onlyOpenDescription: t("onlyOpenDescription"),
-                casesEmpty: t("casesEmpty"),
-                logTitle: t("logTitle"),
-                stepsTitle: t("stepsTitle"),
-                moreStepsLabel: (n) => t("moreSteps", { n }),
-                lockedTitle: t("lockedTitle"),
-                lockedText: t("lockedText"),
-                keysLabel: t("keysLabel"),
-                repoTitle: t("repoTitle"),
-                repoText: t("repoText"),
-                repoBound: t("repoBound"),
-                repoUnbound: t("repoUnbound"),
-                repoField: t("repoField"),
-                repoPlaceholder: t("repoPlaceholder"),
-                repoBind: t("repoBind"),
-                repoFailed: t("repoFailed"),
-                repoAudienceLabel: t("repoAudienceLabel"),
-                repoAudienceDescription: t("repoAudienceDescription"),
-            },
+            labels: buildLabelsOf(t),
             common,
             isOnlyOpen,
             repository,
@@ -148,17 +152,17 @@ export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => 
         },
         on: {
             retry: () => void read.mutate(),
-            setOnlyOpen,
+            setOnlyOpen: setIsOnlyOpen,
             changeRepository: (value) => {
                 setRepository(value)
-                setBindFailed(false)
+                setIsBindFailed(false)
             },
             bind: () => {
-                setBindFailed(false)
+                setIsBindFailed(false)
                 binder
                     .trigger({ buildId: route.buildId, repository: repository.trim() })
                     .then(() => read.mutate())
-                    .catch(() => setBindFailed(true))
+                    .catch(() => setIsBindFailed(true))
             },
         },
     }

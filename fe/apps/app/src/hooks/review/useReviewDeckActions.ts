@@ -8,7 +8,7 @@ import {
     useQueryReviewDecksSwr,
     useQueryReviewTodaySwr,
 } from "@/hooks/swr"
-import type { ReviewDeckView } from "@/modules/types"
+import type { ReviewDeckSummaryView } from "@/modules/types"
 
 /** What happened to the last deck the learner added or removed. */
 export type ReviewDeckResult = { readonly kind: "added" | "removed" | "failed"; readonly count: number }
@@ -17,7 +17,7 @@ export type ReviewDeckResult = { readonly kind: "added" | "removed" | "failed"; 
 export type ReviewDeckActions = {
     readonly result: ReviewDeckResult | undefined
     readonly pendingId: string | undefined
-    readonly toggle: (deck: ReviewDeckView) => void
+    readonly toggle: (deck: ReviewDeckSummaryView) => void
 }
 
 /** Adds or removes a deck, then reads the decks and the queue of today again so both show the change. */
@@ -32,7 +32,7 @@ export const useReviewDeckActions = (): ReviewDeckActions => {
     const refreshDecks = decks.mutate
     const refreshToday = today.mutate
     const toggle = useCallback(
-        (deck: ReviewDeckView) => {
+        (deck: ReviewDeckSummaryView) => {
             setPendingId(deck.deckId)
             setResult(undefined)
             const work = deck.added

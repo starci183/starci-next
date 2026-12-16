@@ -1,1 +1,1 @@
-export { useMcpConnect, type McpConnect, type McpConnectIssue } from "./useMcpConnect"
+export { useMcpConnect, type McpConnectIssue } from "./useMcpConnect"

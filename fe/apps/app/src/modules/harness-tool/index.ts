@@ -32,16 +32,19 @@ export const readHarnessTool = (owner: string | null | undefined): HarnessTool =
 }
 
 /** Keeps the choice of one learner for the next visit and tells every listener; the page works without storage. */
-export const writeHarnessTool = (owner: string | null | undefined, tool: HarnessTool): void => {
+export const writeHarnessTool = (owner: string | null | undefined, tool: HarnessTool): boolean => {
     const storage = localStorageOrNull()
+    let persisted = false
     if (storage !== null) {
         try {
             storage.setItem(keyOf(owner), tool)
+            persisted = true
         } catch {
-            // The browser keeps nothing: the choice lasts until the next read of an empty store.
+            persisted = false
         }
     }
     listeners.forEach((listener) => listener())
+    return persisted
 }
 
 /** Subscribes to changes of the choice, in this tab and in the others; answers how to stop. */

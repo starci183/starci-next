@@ -11,17 +11,32 @@ export type CourseNoticeWords = {
     readonly action: string
 }
 
-/** The words around the pages: the header band, the page tabs, the leads of the lab pages, the notices of a page reached early and of a hint that failed. */
-export type CourseShellLabels = {
-    readonly title: (lab: string) => string
-    readonly meta: (counts: {
+type CourseShellLabelsHintFailure = {
+        readonly premium: CourseNoticeWords
+        readonly other: CourseNoticeWords
+        readonly dismiss: string
+    }
+
+type CountsInput = {
         readonly services: number
         readonly happy: number
         readonly unhappy: number
         readonly green: number
         readonly assisted: number
         readonly total: number
-    }) => string
+    }
+
+type CourseShellLabelsMissing = {
+        readonly setup: CourseNoticeWords
+        readonly happy: (count: number) => CourseNoticeWords
+        readonly unhappy: (count: number) => CourseNoticeWords
+        readonly submit: (count: number) => CourseNoticeWords
+    }
+
+/** The words around the pages: the header band, the page tabs, the leads of the lab pages, the notices of a page reached early and of a hint that failed. */
+export type CourseShellLabels = {
+    readonly title: (lab: string) => string
+    readonly meta: (counts: CountsInput) => string
     readonly breadcrumbs: string
     readonly essentials: string
     readonly tabsLabel: string
@@ -35,23 +50,14 @@ export type CourseShellLabels = {
     readonly forbiddenPremium: string
     readonly errorText: string
     /** What a page reached before the one it needs says; `count` is how many cases are not green yet. */
-    readonly missing: {
-        readonly setup: CourseNoticeWords
-        readonly happy: (count: number) => CourseNoticeWords
-        readonly unhappy: (count: number) => CourseNoticeWords
-        readonly submit: (count: number) => CourseNoticeWords
-    }
-    readonly hintFailure: {
-        readonly premium: CourseNoticeWords
-        readonly other: CourseNoticeWords
-        readonly dismiss: string
-    }
+    readonly missing: CourseShellLabelsMissing
+    readonly hintFailure: CourseShellLabelsHintFailure
 }
 
 /** Resolves the words around the pages once. */
 export const useCourseShellLabels = (): CourseShellLabels => {
     const t = useTranslations("app.courseLesson")
-    // The Kiến trúc page's words live in their own namespace; the normal cases now lead to it, and it leads to the first question.
+    // The Architecture page's words live in their own namespace; the normal cases now lead to it, and it leads to the first question.
     const architecture = useCourseArchitectureLabels()
     return {
         title: (lab) => t("shell.title", { lab }),

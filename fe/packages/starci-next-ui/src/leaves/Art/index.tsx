@@ -124,9 +124,11 @@ const AREA_ART_NAMES = [
 /** The name of an area picture. */
 export type AreaArtName = (typeof AREA_ART_NAMES)[number]
 
+const LESSON_ART_SET: ReadonlySet<string> = new Set(LESSON_ART_IDS)
+
 /** The picture of an Essentials lesson by its id; a lesson without one gets the essentials hero, so a page never branches on it. */
 export const lessonArt = (id: string): ArtAsset =>
-    (LESSON_ART_IDS as readonly string[]).includes(id) ? v2(`lesson-${id}`) : v2("area-essentials")
+    LESSON_ART_SET.has(id) ? v2(`lesson-${id}`) : v2("area-essentials")
 
 /** The concepts that have an explainer: the labelled diagram poster of `statics/art/explainers/` (brand media base `explainer`). */
 const EXPLAINER_IDS = [
@@ -149,9 +151,11 @@ const EXPLAINER_FILES: Readonly<Record<string, string>> = {
     saga: "saga-v2",
 }
 
+const EXPLAINER_SET: ReadonlySet<string> = new Set(EXPLAINER_IDS)
+
 /** The explainer of a concept, 1672 by 941, or undefined for a concept that has none yet: its intro page then shows no picture. */
 export const explainerArt = (concept: string): ArtAsset | undefined =>
-    (EXPLAINER_IDS as readonly string[]).includes(concept)
+    EXPLAINER_SET.has(concept)
         ? { key: `art/explainers/${EXPLAINER_FILES[concept] ?? concept}.webp`, width: 1672, height: 941 }
         : undefined
 
@@ -179,9 +183,11 @@ const CATEGORY_ART_IDS: ReadonlySet<string> = new Set([
 export const categoryArt = (clusterId: string): ArtAsset | undefined =>
     CATEGORY_ART_IDS.has(clusterId) ? { key: `art/categories/${clusterId}.webp`, width: 1200, height: 675 } : undefined
 
+const TOPIC_ART_SET: ReadonlySet<string> = new Set(TOPIC_ART_IDS)
+
 /** The picture of an Essentials topic by its id; a topic without one gets the essentials hero. */
 export const topicArt = (id: string): ArtAsset =>
-    (TOPIC_ART_IDS as readonly string[]).includes(id) ? v2(`topic-${id}`) : v2("area-essentials")
+    TOPIC_ART_SET.has(id) ? v2(`topic-${id}`) : v2("area-essentials")
 
 /** The hero or state picture of an area. */
 export const areaArt = (name: AreaArtName): ArtAsset => v2(`area-${name}`)

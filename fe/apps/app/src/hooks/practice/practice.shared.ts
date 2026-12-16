@@ -1,5 +1,40 @@
+import type { useTranslations } from "next-intl"
 import { ApiFailure } from "@/modules/failure"
+import { practiceProblemPath } from "@/modules/routes"
 import { PRACTICE_LANGUAGES, type PracticeLanguageId, type PracticeProblemView } from "@/modules/types"
+
+/** The words of the catalog screen. */
+export type PracticeCatalogLabels = {
+    readonly listTitle: string
+    readonly listCaption: string
+    readonly listLabel: string
+    readonly searchLabel: string
+    readonly searchPlaceholder: string
+    readonly filterLabel: string
+    readonly noMatchTitle: string
+    readonly noMatchText: string
+    readonly clearFilters: string
+    readonly readinessTitle: string
+    readonly readinessUnit: string
+    readonly readinessText: string
+    readonly resumeTitle: string
+    readonly resumeAction: string
+    readonly gradingTitle: string
+    readonly grading: ReadonlyArray<string>
+    readonly firstTitle: string
+    readonly firstText: string
+    readonly errorTitle: string
+}
+
+type PracticeCatalogHeaderAction2 = { readonly label: string; readonly retry: true }
+type PracticeCatalogHeaderAction = { readonly label: string; readonly href: string }
+
+/** The page header: the title, the one line of facts and the one primary command. */
+export type PracticeCatalogHeader = {
+    readonly title: string
+    readonly meta: string
+    readonly action: PracticeCatalogHeaderAction | PracticeCatalogHeaderAction2 | null
+}
 
 /** The stable code a door answers when the learner submitted too often. */
 const RATE_LIMITED_CODE = "PRACTICE_RATE_LIMITED"
@@ -24,8 +59,10 @@ const languageNameOf = (language: PracticeLanguageId): string => {
     }
 }
 
+type LanguageOptionsItem = { readonly id: string; readonly label: string }
+
 /** The language options of the editor select. */
-export const languageOptions = (): ReadonlyArray<{ readonly id: string; readonly label: string }> =>
+export const languageOptions = (): ReadonlyArray<LanguageOptionsItem> =>
     PRACTICE_LANGUAGES.map((id) => ({ id, label: languageNameOf(id) }))
 
 /** The language an id names, or undefined for anything else. */
@@ -48,7 +85,7 @@ export const difficultyToneOf = (difficulty: string): "success" | "warning" | "d
 
 /** A technique tag in words: the camelCase id the data carries ("twoPointers") as a sentence-case label ("Two pointers"). */
 export const tagLabelOf = (tag: string): string => {
-    const words = tag.replace(/([a-z\d])([A-Z])/g, "$1 $2").toLowerCase()
+    const words = tag.replaceAll(/([a-z\d])([A-Z])/g, "$1 $2").toLowerCase()
     return `${words.slice(0, 1).toUpperCase()}${words.slice(1)}`
 }
 
@@ -61,3 +98,74 @@ export type PracticeIssue = "none" | "rateLimited" | "other"
 
 /** The issue a failed call is shown as; the stable code decides, never the status. */
 export const issueOf = (error: unknown): PracticeIssue => (isPracticeRateLimited(error) ? "rateLimited" : "other")
+
+/** Returns the list when loaded, or an empty list while loading. */
+export const listOf = <T>(items: ReadonlyArray<T> | undefined): ReadonlyArray<T> => items ?? []
+
+/** Strips a single leading `# heading` line without regex backtracking. */
+export const stripLeadingHeading = (markdown: string): string => {
+    if (!markdown.startsWith("#")) return markdown
+    const second = markdown[1]
+    if (second !== " " && second !== "\t") return markdown
+    const nl = markdown.indexOf("\n")
+    return nl < 0 ? "" : markdown.slice(nl + 1).replace(/^\n+/, "")
+}
+
+type CatalogTranslator = ReturnType<typeof useTranslations<"app.practice.catalog">>
+
+/** Resolves all translated labels for the practice catalog screen. */
+export const practiceCatalogLabelsOf = (t: CatalogTranslator, total: number): PracticeCatalogLabels => ({
+    listTitle: t("listTitle"),
+    listCaption: t("listCaption"),
+    listLabel: t("listLabel"),
+    searchLabel: t("searchLabel"),
+    searchPlaceholder: t("searchPlaceholder"),
+    filterLabel: t("filterLabel"),
+    noMatchTitle: t("noMatchTitle"),
+    noMatchText: t("noMatchText"),
+    clearFilters: t("clearFilters"),
+    readinessTitle: t("readinessTitle"),
+    readinessUnit: t("readinessUnit", { total }),
+    readinessText: t("readinessText"),
+    resumeTitle: t("resumeTitle"),
+    resumeAction: t("resumeAction"),
+    gradingTitle: t("gradingTitle"),
+    grading: [t("grading.judge"), t("grading.hints"), t("grading.free")],
+    firstTitle: t("firstTitle"),
+    firstText: t("firstText"),
+    errorTitle: t("errorTitle"),
+})
+
+type PracticeCatalogTarget = { readonly patternTitle: string; readonly slug: string }
+
+/** Inputs required to construct the practice catalog page header. */
+export type PracticeCatalogHeaderInput = {
+    readonly t: CatalogTranslator
+    readonly retryLabel: string
+    readonly isFailed: boolean
+    readonly hasData: boolean
+    readonly patternCount: number
+    readonly total: number
+    readonly accepted: number
+    readonly target: PracticeCatalogTarget | null
+}
+
+/** Builds the practice catalog page header and primary action. */
+export const practiceCatalogHeaderOf = (input: PracticeCatalogHeaderInput): PracticeCatalogHeader => {
+    const { t, retryLabel, isFailed, hasData, patternCount, total, accepted, target } = input
+    const meta =
+        accepted === 0
+            ? t("metaFirst", { patterns: patternCount, problems: total })
+            : t("meta", { patterns: patternCount, problems: total, accepted })
+    if (isFailed) return { title: t("pageTitle"), meta: t("metaFree"), action: { label: retryLabel, retry: true } }
+    if (!hasData) return { title: t("pageTitle"), meta: t("metaFree"), action: null }
+    if (target === null) return { title: t("pageTitle"), meta, action: null }
+    return {
+        title: t("pageTitle"),
+        meta,
+        action: {
+            label: accepted === 0 ? t("start", { pattern: target.patternTitle }) : t("continue"),
+            href: practiceProblemPath(target.slug),
+        },
+    }
+}

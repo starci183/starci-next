@@ -1,5 +1,5 @@
 import { Accordion, Cluster, IconTile, InlineStatus, Stack, Text, type MarkState } from "@starci/grammar/common"
-import { Confetti } from "../../leaves/Confetti"
+import { Confetti } from "../../branches/Confetti"
 import { ITEM_TILE } from "../../leaves/Icon"
 import { CaseDetail, CommandLine } from "./detail"
 import type { CourseCaseLoopLabels, CourseCaseLoopView, CourseCaseRowView } from "./types"
@@ -40,7 +40,7 @@ type CourseCaseLoopProps = {
     readonly isLoading?: boolean
     readonly onSelect: (caseId: string) => void
     readonly onHint: (caseId: string, level: number) => void
-    /** Called when the learner expands a case's "Kẹt quá? Xem lời giải" (the app records it; the fix then unlocks). */
+    /** Called when the learner expands a case's "Stuck? View solution" (the app records it; the fix then unlocks). */
     readonly onSolution?: (caseId: string) => void
     /** Called when the learner answers a case's prediction question (an option id) or skips it (null). */
     readonly onPredict?: (caseId: string, optionId: string | null) => void
@@ -57,10 +57,10 @@ export const CourseCaseLoop = (props: CourseCaseLoopProps) => {
         // The main column at the reading measure, centred like every split page (owner 2026-11-28).
         <Stack gap="region" measure="reading">
             {view.intro === "" ? null : <Text as="p">{view.intro}</Text>}
-            {/* The cases as HeroUI's accordion through Grammar (owner 2026-11-28: "đọc kĩ accordion của heroui"): each case's head is its round
+            {/* The cases as HeroUI's accordion through Grammar: each case's head is its round
                 number (the 40 of a header), its title and its state; HeroUI draws the caret at the end and turns it when the case opens; the
                 open case is the selected one, its detail the panel. */}
-            {/* No heading over the cases (owner 2026-11-28, option D "chọn D carbon"): "Unhappy path · 7 trên 7 ca đã qua" repeated the tab, so
+            {/* No heading over the cases: "Unhappy path · 7 of 7 cases passed" repeated the tab, so
                 the count is one caption meta line and the accordion keeps the full name as its accessible label. A view shows at most four
                 type levels: page title, case title (title.section 16/500), part (label.item 14/500), body (14/400). */}
             <Stack gap="inline">
@@ -85,9 +85,8 @@ export const CourseCaseLoop = (props: CourseCaseLoopProps) => {
                             title: (
                                 // The number and the title at the start, the state at the end, just before HeroUI's caret.
                                 <Cluster gap="row" align="center" justify="between" wrap={false}>
-                                    <Cluster gap="row" align="center" wrap={false}>
-                                        {/* A number is always the round 20, drawn as Grammar's step tile so its numeral matches the parts' numbers (owner 2026-11-28:
-                                            "sao số 1 màu xanh nhỏ hơn số 1 nền xám?"); the plate's tone is the case's state. */}
+                                    <Cluster gap="inline" align="center" wrap={false}>
+                                        {/* A number is always the round 20, drawn as Grammar's step tile so its numeral matches the parts' numbers; the plate's tone is the case's state. */}
                                         <IconTile step={index + 1} tone={TONE_OF[row.status]} {...ITEM_TILE} />
                                         <Text role="title.section">{row.title}</Text>
                                     </Cluster>
@@ -102,7 +101,7 @@ export const CourseCaseLoop = (props: CourseCaseLoopProps) => {
                     />
                 )}
             </Stack>
-            {/* A case turning green is a moment to celebrate (owner 2026-11-28: "pass gì đó nhớ bắn confetti"): one burst per case, only
+            {/* A case turning green is a moment to celebrate: one burst per case, only
                 when its state turns green while the page is open, never for a case green on arrival. */}
             {view.cases.map((row) => (
                 <Confetti key={`confetti-${row.id}`} when={row.status === "green"} />

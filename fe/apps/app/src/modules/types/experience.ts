@@ -24,7 +24,7 @@ export type ExperienceVerifiedLink = {
 /** One item card of the learner's list, every word resolved. */
 export type ExperienceCardView = {
     readonly itemId: string
-    /** The source: Essentials, Dự án, Harness or Luyện code. */
+    /** The source: Essentials, Du an, Harness or Practice. */
     readonly source: string
     readonly state: string
     readonly stateTone: BadgeTone

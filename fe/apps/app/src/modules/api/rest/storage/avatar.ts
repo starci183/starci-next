@@ -3,10 +3,12 @@ import axios from "axios"
 /** The REST client of the object store: the browser sends the avatar bytes straight to the address the back end signed. */
 const store = axios.create({ timeout: 60_000, validateStatus: () => true })
 
+type AvatarPutTargetHeadersItem = { readonly name: string; readonly value: string }
+
 /** The signed upload the back end answered: the address and the headers that belong to its signature. */
 export interface AvatarPutTarget {
     readonly url: string
-    readonly headers: ReadonlyArray<{ readonly name: string; readonly value: string }>
+    readonly headers: ReadonlyArray<AvatarPutTargetHeadersItem>
 }
 
 /** The headers a browser may send on the signed upload: it sets the length from the body itself and refuses to be told. */

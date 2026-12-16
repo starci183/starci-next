@@ -92,13 +92,20 @@ export const projectPath = (projectId: string): string => `${APP_ROUTES.projects
 export const projectMilestonePath = (projectId: string, milestoneId: string): string =>
     `${projectPath(projectId)}/${encodeURIComponent(milestoneId)}`
 
+type HarnessRoutes = {
+    readonly hub: "/harness"
+    readonly build: "/harness/build"
+    readonly use: "/harness/use"
+    readonly docs: "/harness/docs"
+}
+
 /** The harness area: its hub and the three parts. */
-export const HARNESS_ROUTES = {
-    hub: APP_ROUTES.harness,
+export const HARNESS_ROUTES: HarnessRoutes = {
+    hub: "/harness",
     build: "/harness/build",
     use: "/harness/use",
     docs: "/harness/docs",
-} as const
+}
 
 /** The path of one build of part 1, optionally opened on a stage (`/harness/build/{build}?stage=files`). */
 export const harnessBuildPath = (buildId: string, stageId?: string): string => {

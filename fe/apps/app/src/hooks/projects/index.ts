@@ -4,8 +4,6 @@ export {
     isProjectPremiumRequired,
     projectRowsOf,
     projectsFiguresOf,
-    type ProjectListRow,
-    type ProjectsFigures,
     type ProjectIssue,
 } from "./projects.shared"
 export { useProjectNewForm } from "./useProjectNewForm"

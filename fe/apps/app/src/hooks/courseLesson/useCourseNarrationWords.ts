@@ -6,8 +6,8 @@ import { MENTOR_AVATAR_KEY, type CourseNarrationWords } from "@/modules/course-l
 
 /**
  * The words of the narration every lesson page shares (lessons.md §9, owner 2026-11-28): the mentor's photo (a repo static) with his
- * label ("Thầy StarCi"), and the source of his questions' Quote: who the record says asks, else the mentor himself, "Thầy StarCi · CTO
- * nivo.vn" (owner 2026-11-28: "là thầy hỏi đó").
+ * label ("Mentor StarCi"), and the source of his questions' Quote: who the record says asks, else the mentor himself, "Mentor StarCi · CTO
+ * nivo.vn".
  */
 export const useCourseNarrationWords = (): CourseNarrationWords => {
     const t = useTranslations("app.courseLesson.narration")

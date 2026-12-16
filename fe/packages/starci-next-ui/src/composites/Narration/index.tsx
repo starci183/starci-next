@@ -1,19 +1,9 @@
 import { Avatar, Cluster, Code, GlossaryTerm, Quote, Stack, Text } from "@starci/grammar/common"
 import type { ReactNode } from "react"
 
-/**
- * The narration of a lesson (lessons.md §9, owner 2026-11-28): Vietnamese sentences with English keywords, written as one line of inline
- * markdown in the lab record. `**order service**` is a service named in full and drawn as inline code (the line's size), `` `checkout.ts` `` is a name from the code
- * drawn as code, and a keyword the record's `terms` explains ("timeout", "retry") gets a dotted underline whose note shows on hover, focus
- * or tap (Grammar `GlossaryTerm`): no explanation in the sentence and no list of terms under it. A quote (the interviewer's words, a
- * follow-up question, the model answer) is never narration: its keywords are never marked, but a code name in it is still drawn as code.
- */
-
 /** One keyword of the narration and its one sentence, already in the reader's language. */
 export type NarrationTerm = {
-    /** The keyword as it stands in a sentence ("timeout", "primary key"). */
     readonly term: string
-    /** Its one plain sentence. */
     readonly note: string
 }
 
@@ -32,11 +22,26 @@ const codePiecesOf = (text: string): ReadonlyArray<Piece> =>
     })
 
 /** Words with a “quoted” span cut out of them: a quote inside a narration line stays plain (no keyword marks). */
-const quotePiecesOf = (words: string): ReadonlyArray<Piece> =>
-    words.split(/(“[^”]*”)/u).flatMap((part): ReadonlyArray<Piece> => {
-        if (part === "") return []
-        return [{ kind: part.startsWith("“") ? "quote" : "plain", text: part }]
-    })
+const quotePiecesOf = (words: string): ReadonlyArray<Piece> => {
+    const out: Array<Piece> = []
+    let i = 0
+    while (i < words.length) {
+        const open = words.indexOf("“", i)
+        if (open === -1) {
+            if (i < words.length) out.push({ kind: "plain", text: words.slice(i) })
+            break
+        }
+        if (open > i) out.push({ kind: "plain", text: words.slice(i, open) })
+        const close = words.indexOf("”", open + 1)
+        if (close === -1) {
+            out.push({ kind: "plain", text: words.slice(open) })
+            break
+        }
+        out.push({ kind: "quote", text: words.slice(open, close + 1) })
+        i = close + 1
+    }
+    return out
+}
 
 /** The regular-expression text of a keyword, every special character escaped. */
 const escaped = (term: string): string => term.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
@@ -71,12 +76,16 @@ export const narrationTermsOf = (
     })
 }
 
+type Found = { index: number; length: number; term: NarrationTerm }
+
+type FirstTermIn = { readonly index: number; readonly length: number; readonly term: NarrationTerm }
+
 /** The first keyword in a run of words (the longest one when two start at the same place); undefined when none stands in it. */
 const firstTermIn = (
     words: string,
     terms: ReadonlyArray<NarrationTerm>,
-): { readonly index: number; readonly length: number; readonly term: NarrationTerm } | undefined => {
-    let found: { index: number; length: number; term: NarrationTerm } | undefined
+): FirstTermIn | undefined => {
+    let found: Found | undefined
     for (const each of terms) {
         const index = indexOfTerm(words, each.term)
         if (index === undefined) continue
@@ -111,15 +120,12 @@ type NarrationTextProps = {
  * first stands, quotes inside it left plain; no asterisk or backtick ever reaches the reader. It draws inline content only, so the caller
  * places it in its own `Text` (a paragraph, a list row's `titleContent`).
  */
-export const NarrationText = (props: NarrationTextProps) => {
+export const NarrationText = (props: NarrationTextProps): ReadonlyArray<ReactNode> => {
     const pending = new Set(props.terms ?? [])
     return codePiecesOf(props.text).map((piece, index) => {
         const key = `${String(index)}-${piece.kind}`
         if (piece.kind === "code") return <Code key={key}>{piece.text}</Code>
         if (piece.kind === "quote") return <span key={key}>{piece.text}</span>
-        // A service named in full is a name from the system: drawn as inline code at the size of the line around it (owner 2026-11-28: "sao order
-        // service nhìn nhỏ thế? phải là code block cùng size"); a strong Text took the body size inside a larger reading line. Grammar's
-        // Code takes plain text, so a service name carries no glossary mark (a service name is never a term).
         if (piece.kind === "strong") return <Code key={key}>{piece.text}</Code>
         return <span key={key}>{markedWords(piece.text, pending, key)}</span>
     })
@@ -128,7 +134,7 @@ export const NarrationText = (props: NarrationTextProps) => {
 /** The words of a narration line as plain text (an accessible name, a list row's `title`): no backticks, no `**` marks. */
 export const narrationPlainOf = (text: string): string => text.replaceAll("`", "").replaceAll("**", "")
 
-/** Who narrates: the mentor's photo, his name for assistive technology and the label shown beside it ("Thầy StarCi"). */
+/** Who narrates: the mentor's photo, his name for assistive technology and the label shown beside it ("Mentor StarCi"). */
 export type NarratorView = {
     /** The photo's URL (a repo static), or undefined to draw the initials. */
     readonly avatar: string | undefined
@@ -141,18 +147,17 @@ export type NarratorView = {
 /** What a narrated block needs: who narrates and the paragraphs he says. */
 type NarratorProps = {
     readonly narrator: NarratorView
-    readonly children: ReactNode
+    readonly body: ReactNode
 }
 
 /**
- * The narration with its narrator (owner: "để cái mặt thầy"): the mentor's photo beside his name with who he is under it, the paragraphs under
+ * The narration with its narrator: the mentor's photo beside his name with who he is under it, the paragraphs under
  * it. The interviewer's question never stands inside it: it is an {@link InterviewerQuote} of its own.
  */
 export const Narrator = (props: NarratorProps) => (
     <Stack gap="row">
         <Cluster gap="inline" align="center">
             <Avatar name={props.narrator.label} {...(props.narrator.avatar === undefined ? {} : { src: props.narrator.avatar })} />
-            {/* The name, then who he is under it, small and muted (owner 2026-11-28: "dòng cto nivo ở dưới text-xs muted"). */}
             <Stack gap="identity">
                 <Text as="p" role="label.item">
                     {props.narrator.label}
@@ -164,14 +169,14 @@ export const Narrator = (props: NarratorProps) => (
                 )}
             </Stack>
         </Cluster>
-        <Stack gap="section">{props.children}</Stack>
+        <Stack gap="inline">{props.body}</Stack>
     </Stack>
 )
 
 /** What a quote needs: the words without quote marks of their own, and an optional short word above them naming where they come from. */
 type InterviewerQuoteProps = {
     readonly quote: string
-    /** A short muted word above the words ("Ý chính"); none draws none. */
+    /** A short muted word above the words ("Y chinh"); none draws none. */
     readonly source?: string
 }
 

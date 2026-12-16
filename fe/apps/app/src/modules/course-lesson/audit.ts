@@ -26,11 +26,13 @@ type CourseAuditFindingRecord = CourseAuditRecord["findings"][number]
 /** One case as the record carries it. */
 type CourseAuditCaseRecord = CourseAuditRecord["cases"][number]
 
+type VerdictOf = { readonly verdict: CourseAuditVerdict; readonly label: string }
+
 /** The verdict of the record's code (`de`, `vap`, `mat-dau`) and its words; a code the app does not know reads as stumbled. */
 const verdictOf = (
     code: string,
     words: CourseAuditWords,
-): { readonly verdict: CourseAuditVerdict; readonly label: string } => {
+): VerdictOf => {
     if (code === "de") return { verdict: "easy", label: words.verdict.de }
     if (code === "mat-dau") return { verdict: "lost", label: words.verdict.matDau }
     return { verdict: "stumble", label: words.verdict.vap }
@@ -179,7 +181,7 @@ const pathsOf = (
         },
     )
 
-/** The view of a lesson with no audit: the tab draws it as "Bài này chưa được audit". */
+/** The view of a lesson with no audit: the tab draws it as "This lesson has not been audited yet". */
 export const EMPTY_AUDIT: CourseAuditView = { isAudited: false, paths: [], pages: [], cases: [], top: [], groups: [] }
 
 /**
@@ -215,19 +217,19 @@ export const auditViewOf = (
             }
         }),
         cases: audit.cases.map((each) => caseViewOf(each, words)),
-        top: ranked.map(findingOf),
+        top: ranked.map((each) => findingOf(each)),
         groups: pages
             .map((page) => ({
                 id: page,
                 title: pageLabels[page] ?? page,
-                findings: audit.findings.filter((each) => each.page === page).map(findingOf),
+                findings: audit.findings.filter((each) => each.page === page).map((each) => findingOf(each)),
             }))
             .filter((group) => group.findings.length > 0),
     }
 }
 
 /**
- * The rail of the Audit tab: the counts read off the stored audit (findings open and fixed, lint and biên tập, cases by impact, rote
+ * The rail of the Audit tab: the counts read off the stored audit (findings open and fixed, lint and bien tap, cases by impact, rote
  * cases), the day it ran, the reader it played and what that reader must know first. Undefined when the record has no audit.
  */
 export const auditRailOf = (lesson: CourseLessonRecord, words: CourseAuditWords): CourseAuditRailView | undefined => {
@@ -235,8 +237,9 @@ export const auditRailOf = (lesson: CourseLessonRecord, words: CourseAuditWords)
     if (audit === null) return undefined
     const { rail } = words
     const findings = (keep: (each: CourseAuditFindingRecord) => boolean): string =>
-        String(audit.findings.filter(keep).length)
-    const cases = (keep: (each: CourseAuditCaseRecord) => boolean): string => String(audit.cases.filter(keep).length)
+        String(audit.findings.filter((each) => keep(each)).length)
+    const cases = (keep: (each: CourseAuditCaseRecord) => boolean): string =>
+        String(audit.cases.filter((each) => keep(each)).length)
     return {
         title: rail.title,
         facts: [

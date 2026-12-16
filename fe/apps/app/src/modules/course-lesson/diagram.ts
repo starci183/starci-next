@@ -17,7 +17,7 @@ export type CourseDiagramWords = {
     readonly entry: string
     /** The title of the frame every service, database and dependency of the lab stands in: where they run. */
     readonly frame: string
-    /** The card of a service's own database: `Database riêng của Order Service: chỉ service này đọc và ghi.` */
+    /** The card of a service's own database: `Database rieng cua Order Service: chi service nay doc va ghi.` */
     readonly ownDb: (service: string) => string
 }
 
@@ -102,20 +102,22 @@ const serviceIconOf = (
     return /node/iu.test(lesson.stack.runtime) ? "nodejs" : undefined
 }
 
-/**
- * What the Kiến trúc page adds to the drawing (lessons.md §7), all from the record: the real requests as the edges (`1 POST /charges`,
- * in place of the numbered roles of the intro), the tables each service's database holds (a second line under the database's name), and
- * the base names of the learner files on the second line of the service that holds each (`checkout.ts`). The intro (pages 1 to 4 under
- * the REF rule) passes none of them and draws as before.
- */
-export type CourseDiagramDetail = {
-    readonly requests?: ReadonlyArray<{
+type CourseDiagramDetailRequestsItem = {
         readonly n: number
         readonly from: string
         readonly to: string
         readonly method: string
         readonly path: string
-    }>
+    }
+
+/**
+ * What the Architecture page adds to the drawing (lessons.md §7), all from the record: the real requests as the edges (`1 POST /charges`,
+ * in place of the numbered roles of the intro), the tables each service's database holds (a second line under the database's name), and
+ * the base names of the learner files on the second line of the service that holds each (`checkout.ts`). The intro (pages 1 to 4 under
+ * the REF rule) passes none of them and draws as before.
+ */
+export type CourseDiagramDetail = {
+    readonly requests?: ReadonlyArray<CourseDiagramDetailRequestsItem>
     /** Service id -> the tables of its own database. */
     readonly tables?: Readonly<Record<string, ReadonlyArray<string>>>
     /** Service id -> the base names of the learner files it holds; each such service also takes the "edit" mark. */
@@ -125,7 +127,7 @@ export type CourseDiagramDetail = {
 /** A label of several lines: each line made safe, joined by the `<br>` the Grammar's drawing reads as a line break. */
 const linesLabelOf = (lines: ReadonlyArray<string>): string =>
     lines
-        .map(textOf)
+        .map((line) => textOf(line))
         .filter((line) => line !== "")
         .join("<br>")
 
@@ -142,8 +144,14 @@ const linesOfService = (
         [`:${String(service.port)}`, ...(detail.files?.[service.id] ?? [])].join(" · "),
     ])
     const tables = (detail.tables?.[service.id] ?? []).join(", ")
+    const dbLinesOf = (db: string): ReadonlyArray<string> => {
+        const heading = engine === "" ? db : engine
+        let secondary = `${db}: ${tables}`
+        if (tables === "") secondary = engine === "" ? "" : db
+        return [heading, secondary]
+    }
     // The database by its engine, then which database and its tables: `PostgreSQL`, `orders: orders, checkout_steps`.
-    const dbLines = service.db === null ? [] : [engine === "" ? service.db : engine, tables === "" ? (engine === "" ? "" : service.db) : `${service.db}: ${tables}`]
+    const dbLines = service.db === null ? [] : dbLinesOf(service.db)
     const own = service.db === null ? [] : [`${idOf("d", service.db)}[("${linesLabelOf(dbLines)}")]`]
     const links = service.db === null ? [] : [`${node} -.- ${idOf("d", service.db)}`]
     const uses = service.uses.map((dep) => `${node} -.-> ${idOf("p", dep)}`)
@@ -155,7 +163,7 @@ const CALL_WORDS = 3
 
 /**
  * The words of the caller's n-th call, numbered in the order the record lists the services (the order the learner's code calls them): the number,
- * then the first clause of the callee's role when it is three words or fewer (`Trừ tiền` gives `1 trừ tiền`), lower-cased the way a step reads
+ * then the first clause of the callee's role when it is three words or fewer (`Charge card` gives `1 charge card`), lower-cased the way a step reads
  * mid-sentence; a longer role leaves the number alone.
  */
 export const callWordsOf = (index: number, role: string): string => {
@@ -183,8 +191,10 @@ const iconLinesOf = (lesson: CourseLessonRecord): ReadonlyArray<string> => {
     return lines
 }
 
+type RoleInRole = { readonly vi: string; readonly en?: string | null }
+
 /** A role of the record in the reader's language: the English one for an English reader when the record has it. */
-const roleIn = (role: { readonly vi: string; readonly en?: string | null }, locale: string): string =>
+const roleIn = (role: RoleInRole, locale: string): string =>
     locale === "en" ? (role.en ?? role.vi) : role.vi
 
 /**
@@ -210,7 +220,9 @@ const editLinesOf = (
     detail: CourseDiagramDetail,
 ): ReadonlyArray<string> => {
     const holders = Object.keys(detail.files ?? {})
-    const ids = holders.length > 0 ? holders : caller === undefined ? [] : [caller.id]
+    let ids: ReadonlyArray<string> = []
+    if (holders.length > 0) ids = holders
+    else if (caller !== undefined) ids = [caller.id]
     return ids.map((id) => `    class ${idOf("s", id)} edit`)
 }
 
@@ -242,9 +254,11 @@ export const diagramOf = (
     const known = new Set(services.map((service) => service.id))
     const requests = (detail.requests ?? []).filter((each) => known.has(each.from) && known.has(each.to))
     if (requests.length > 0) {
-        // The Kiến trúc page: each edge is the real request the learner file sends, numbered as the page's table numbers it.
-        for (const each of requests)
-            inner.push(`${idOf("s", each.from)} -->|"${textOf(`${String(each.n)} ${each.method} ${each.path}`)}"| ${idOf("s", each.to)}`)
+        // The Architecture page: each edge is the real request the learner file sends, numbered as the page's table numbers it.
+        for (const each of requests) {
+            const label = textOf(`${String(each.n)} ${each.method} ${each.path}`)
+            inner.push(`${idOf("s", each.from)} -->|"${label}"| ${idOf("s", each.to)}`)
+        }
     } else if (caller !== undefined) {
         // Each call numbered in the order the record lists the services, with the callee's role in a few words: the steps the learner's code takes.
         services

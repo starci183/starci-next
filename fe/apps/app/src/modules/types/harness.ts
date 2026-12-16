@@ -45,6 +45,13 @@ export type HarnessStageView = {
     readonly steps: ReadonlyArray<HarnessStepView>
 }
 
+type HarnessBuildViewRepository = {
+        readonly isBound: boolean
+        readonly name: string
+        readonly bindingId: string
+        readonly audience: string
+    }
+
 /** One build of part 1 with its stages. */
 export type HarnessBuildView = {
     readonly id: string
@@ -57,12 +64,7 @@ export type HarnessBuildView = {
     /** When the newest e2e result arrived (ISO time); empty when none did. */
     readonly ranAt: string
     /** The repository bound to the build for proof, and the OIDC audience its workflow must ask for. */
-    readonly repository: {
-        readonly isBound: boolean
-        readonly name: string
-        readonly bindingId: string
-        readonly audience: string
-    }
+    readonly repository: HarnessBuildViewRepository
     readonly stages: ReadonlyArray<HarnessStageView>
 }
 

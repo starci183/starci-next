@@ -27,7 +27,7 @@ export type CourseIntroPartView = {
  */
 export type CourseIntroHookView = {
     readonly setup: string
-    /** Who asks, as the source of the question's Quote: the mentor himself ("Thầy StarCi · CTO nivo.vn"). */
+    /** Who asks, as the source of the question's Quote: the mentor himself ("Mentor StarCi · CTO nivo.vn"). */
     readonly asker: string
     readonly question: string
     /** The mentor pressing back on the learner-candidate's naive answer, a plain quote; empty when the record has none. */
@@ -43,6 +43,8 @@ export type CourseIntroOutcomeView = {
     readonly caseTitle: string
 }
 
+type CourseIntroViewExplainer = { readonly asset: ArtAsset; readonly base: string; readonly alt: string }
+
 /**
  * What the intro page draws: the explainer, the interview hook and what the learner will do. The record also carries the architecture as
  * Mermaid text, its services and what to know first: those belong to the architecture page (lessons.md §7, after the setup and before the
@@ -50,7 +52,7 @@ export type CourseIntroOutcomeView = {
  */
 export type CourseIntroView = {
     /** The concept's explainer (the labelled diagram poster) and what it says; undefined for a concept that has none yet. */
-    readonly explainer: { readonly asset: ArtAsset; readonly base: string; readonly alt: string } | undefined
+    readonly explainer: CourseIntroViewExplainer | undefined
     /** The scene the lesson opens with; undefined for a lesson whose record has none. */
     readonly hook: CourseIntroHookView | undefined
     /** What the learner will be able to do, one line each, ticked; each line is narration (inline markdown). */
@@ -103,8 +105,8 @@ type HookProps = {
 }
 
 /**
- * The interview scene, told and asked by one person (owner 2026-11-28: "là thầy hỏi đó"): the mentor's header (photo and label) once, then
- * the setup, his question as a Grammar `Quote` (source "Thầy StarCi · CTO nivo.vn", no second avatar, no moment of the interview), then
+ * The interview scene, told and asked by one person: the mentor's header (photo and label) once, then
+ * the setup, his question as a Grammar `Quote` (source "Mentor StarCi · CTO nivo.vn", no second avatar, no moment of the interview), then
  * where the learner stumbles and what the lesson promises. The scene is one section: a keyword is marked where it first stands in it.
  */
 const Hook = (props: HookProps) => {
@@ -112,20 +114,24 @@ const Hook = (props: HookProps) => {
     const [setup, stumble, promise] = narrationTermsOf([hook.setup, hook.stumble, hook.promise], props.terms)
     return (
         <Stack gap="section">
-            <Narrator narrator={props.narrator}>
-                <Text as="p" role="reading.body">
-                    <NarrationText text={hook.setup} {...(setup === undefined ? {} : { terms: setup })} />
-                </Text>
-                <InterviewerQuote quote={hook.question} />
-                <Text as="p" role="reading.body">
-                    <NarrationText text={hook.stumble} {...(stumble === undefined ? {} : { terms: stumble })} />
-                </Text>
-                {/* The mentor presses back on the naive answer (owner 2026-11-28: "ghi rõ thầy sấy đi!!"): his own words, the same Quote. */}
-                {hook.pushback === "" ? null : <InterviewerQuote quote={hook.pushback} />}
-                <Text as="p" role="reading.body" tone="muted">
-                    <NarrationText text={hook.promise} {...(promise === undefined ? {} : { terms: promise })} />
-                </Text>
-            </Narrator>
+            <Narrator
+                narrator={props.narrator}
+                body={
+                    <>
+                        <Text as="p" role="reading.body">
+                            <NarrationText text={hook.setup} {...(setup === undefined ? {} : { terms: setup })} />
+                        </Text>
+                        <InterviewerQuote quote={hook.question} />
+                        <Text as="p" role="reading.body">
+                            <NarrationText text={hook.stumble} {...(stumble === undefined ? {} : { terms: stumble })} />
+                        </Text>
+                        {hook.pushback === "" ? null : <InterviewerQuote quote={hook.pushback} />}
+                        <Text as="p" role="reading.body" tone="muted">
+                            <NarrationText text={hook.promise} {...(promise === undefined ? {} : { terms: promise })} />
+                        </Text>
+                    </>
+                }
+            />
         </Stack>
     )
 }
@@ -143,7 +149,7 @@ export const CourseIntro = (props: CourseIntroProps) => {
         view.terms,
     )
     return (
-        // The main column of a split page (owner 2026-11-28: "responsive ở giữa, bên phải dính bên phải"): the reading measure keeps the text
+        // The main column of a split page: the reading measure keeps the text
         // readable and centres it in the grid's fluid track, while the rail stays pinned to the right edge.
         <Stack gap="region" measure="reading">
             {view.explainer === undefined ? null : (
@@ -153,11 +159,11 @@ export const CourseIntro = (props: CourseIntroProps) => {
             {/* What the learner will be able to do (owner 2026-11-28): numbered lines of content, each led by the round 24 with its number, the
                 case that teaches it muted under it. */}
             <Section title={labels.outcomesTitle} headingLevel={2} isLoading={props.isLoading === true}>
-                <Stack gap="row">
+                <Stack gap="inline">
                     {view.outcomes.map((line, index) => (
-                        <Cluster key={line.id} gap="inline" align="start" wrap={false}>
+                        <Cluster key={line.id} gap="identity" align="start" wrap={false}>
                             <IconTile step={index + 1} tone="accent" {...ITEM_TILE} />
-                            <Stack gap="identity">
+                            <div>
                                 <Text as="p">
                                     <NarrationText text={line.can} terms={outcomeTerms[index] ?? []} />
                                 </Text>
@@ -166,7 +172,7 @@ export const CourseIntro = (props: CourseIntroProps) => {
                                         {line.caseTitle}
                                     </Text>
                                 )}
-                            </Stack>
+                            </div>
                         </Cluster>
                     ))}
                 </Stack>

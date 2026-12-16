@@ -5,7 +5,6 @@ import type {
     CourseCommandView,
     CourseHintLevelView,
     CoursePredictView,
-    CourseRunTimelineView,
 } from "@starci-next/ui"
 import {
     assistedCountOf,
@@ -19,6 +18,7 @@ import {
     type CourseLoopKind,
     type CoursePredictionsRecord,
 } from "./lesson"
+import { timelineOf } from "./timeline"
 import type { CourseLoopWords } from "./words"
 import { askerOf, termsOf } from "./narration"
 
@@ -142,7 +142,7 @@ export const failedIdsOf = (item: CourseCase): ReadonlyArray<string> => {
     const failed = item.mark?.lastRun?.failed
     if (failed === null || failed === undefined) return []
     if (failed.invariants.length > 0) return failed.invariants
-    return failed.invariant === null || failed.invariant === undefined ? [] : [failed.invariant]
+    return failed.invariant === null ? [] : [failed.invariant]
 }
 
 /** Where the last run left one check of a case: not run when the case never ran, broken when the run reported it broken, else held. */
@@ -206,53 +206,6 @@ const predictOf = (params: DetailParams): CoursePredictView | undefined => {
     return found.skipped ? undefined : { ...base, mode: "ask", summary: "", why: "" }
 }
 
-/** How long after the first event a line of the timeline stands: milliseconds under a second, then seconds with one decimal. */
-const atWordsOf = (atMs: number, locale: string): string =>
-    atMs < 1000
-        ? `+${String(atMs)} ms`
-        : `+${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(atMs / 1000)} s`
-
-/** The money of a step, in dong: `1.200.000đ`, grouped the Vietnamese way whatever the page's language. */
-const moneyWordsOf = (amount: number): string => `${new Intl.NumberFormat("vi-VN").format(amount)}đ`
-
-/** The kind of an event; a word the back end does not name reads as a request. */
-const kindOf = (kind: string): "request" | "response" | "chaos" | "db" =>
-    kind === "response" || kind === "chaos" || kind === "db" ? kind : "request"
-
-/**
- * "Chuyện vừa xảy ra" of the case on screen: its newest red run's timeline, only while the stored timeline is the one of that very run
- * (the case's `lastRun.ranAt`) and the case is red. An older run's timeline, a green case and a case that never ran draw nothing.
- */
-const timelineOf = (
-    item: CourseCase,
-    trace: CourseCaseTraceRecord | null | undefined,
-    words: CourseLoopWords,
-    locale: string,
-): CourseRunTimelineView | undefined => {
-    const run = item.mark?.lastRun
-    const isRed = item.state === "red" || item.state === "error"
-    if (!isRed || run === null || run === undefined || trace === null || trace === undefined) return undefined
-    if (new Date(trace.ranAt).getTime() !== new Date(run.ranAt).getTime() || trace.events.length === 0) return undefined
-    const { timeline } = words
-    return {
-        title: timeline.title,
-        events: trace.events.map((event, index) => ({
-            id: `${String(index)}-${String(event.atMs)}`,
-            service: event.failed ? "" : event.service,
-            text: event.text,
-            meta: [
-                event.failed ? timeline.failed : atWordsOf(event.atMs, locale),
-                event.failed ? "" : timeline.kind[kindOf(event.kind)],
-                event.amount === null ? "" : moneyWordsOf(event.amount),
-                event.status === null ? "" : event.status === 0 ? timeline.noResponse : String(event.status),
-            ]
-                .filter((part) => part !== "")
-                .join(" · "),
-            isFailed: event.failed,
-        })),
-    }
-}
-
 /** The case on screen: a locked case says when it opens, any other shows what it asks and what the learner can do next. */
 export const detailOf = (params: DetailParams): CourseCaseDetailView => {
     const { item, words, lesson, locale } = params
@@ -313,7 +266,7 @@ export const detailOf = (params: DetailParams): CourseCaseDetailView => {
                       warning: words.resetWarning(item.id),
                   }
                 : undefined,
-        timeline: timelineOf(item, params.trace, words, locale),
+        timeline: timelineOf(item, params.trace, words),
         beforeAfter: beforeAfterOf(item),
         isStory: item.kind === "unhappy",
         predict: predictOf(params),

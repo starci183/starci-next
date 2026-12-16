@@ -2,7 +2,9 @@ import { notFound } from "next/navigation"
 import { appNotFoundMetadata } from "@/features/pages/AppNotFoundPage"
 import type { Metadata } from "next"
 
-type PageProps = { readonly params: Promise<{ readonly locale: string }> }
+type RouteParams = { readonly locale: string }
+
+type PageProps = { readonly params: Promise<RouteParams> }
 
 /** The localized document title of a missing address. */
 export const generateMetadata = async (props: PageProps): Promise<Metadata> =>

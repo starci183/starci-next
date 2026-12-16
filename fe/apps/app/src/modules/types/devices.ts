@@ -33,7 +33,7 @@ export type DevicesRule = {
 /** One common error of the install, with what to do. */
 export type DevicesInstallError = { readonly id: string; readonly title: string; readonly note: string }
 
-/** The guide "Cài StarCi Relay": the steps with their commands, then the common errors. */
+/** The guide "Cai StarCi Relay": the steps with their commands, then the common errors. */
 export type DevicesInstallGuide = {
     readonly steps: ReadonlyArray<DevicesPairStep>
     readonly errors: ReadonlyArray<DevicesInstallError>
@@ -125,9 +125,22 @@ export type McpView = {
     readonly notice: string
 }
 
-/** Props for {@link DevicesPairBase}. */
-export type DevicesPairBaseProps = {
-    readonly props: {
+type DevicesPairBasePropsOn = {
+        readonly selectTab: (tab: DevicesTab) => void
+        readonly openConnect: (isOpen: boolean) => void
+        readonly changeCode: (value: string) => void
+        readonly confirm: () => void
+        readonly revoke: (id: string) => void
+        readonly retry: () => void
+        readonly openCreate: (isOpen: boolean) => void
+        readonly changeName: (value: string) => void
+        readonly createToken: () => void
+        readonly revokeToken: (id: string) => void
+        readonly dismissCreated: () => void
+        readonly retryTokens: () => void
+    }
+
+type DevicesPairBasePropsProps = {
         readonly labels: DevicesLabels
         readonly slotLabels: SlotLabels
         /** The sentence under the failure notice of the machines read. */
@@ -148,18 +161,9 @@ export type DevicesPairBaseProps = {
         readonly plansHref: string
         readonly mcp: McpView
     }
-    readonly on: {
-        readonly selectTab: (tab: DevicesTab) => void
-        readonly openConnect: (isOpen: boolean) => void
-        readonly changeCode: (value: string) => void
-        readonly confirm: () => void
-        readonly revoke: (id: string) => void
-        readonly retry: () => void
-        readonly openCreate: (isOpen: boolean) => void
-        readonly changeName: (value: string) => void
-        readonly createToken: () => void
-        readonly revokeToken: (id: string) => void
-        readonly dismissCreated: () => void
-        readonly retryTokens: () => void
-    }
+
+/** Props for {@link DevicesPairBase}. */
+export type DevicesPairBaseProps = {
+    readonly props: DevicesPairBasePropsProps
+    readonly on: DevicesPairBasePropsOn
 }

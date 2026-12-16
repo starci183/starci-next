@@ -2,8 +2,10 @@ import type { Metadata } from "next"
 import { PublicCvPage, publicCvMetadata } from "@/features/pages/PublicCvPage"
 import type { ReactElement } from "react"
 
+type RouteParams = { readonly slug: string }
+
 /** The route's framework inputs: the segment. */
-type PageProps = { readonly params: Promise<{ readonly slug: string }> }
+type PageProps = { readonly params: Promise<RouteParams> }
 
 /** The document head of this page: the owner's name and count, the preview image, and noindex. */
 export const generateMetadata = async (props: PageProps): Promise<Metadata> => publicCvMetadata(await props.params)

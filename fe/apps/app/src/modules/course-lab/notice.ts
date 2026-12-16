@@ -30,7 +30,7 @@ type NoticeInput = {
  * The one notice above the lab: a refused command first, then a lost connection (the last synced code stays under it), then a failed
  * boot stage, then a paired machine whose relay does not run. A lab that is fine carries none.
  */
-export const noticeOf = (input: NoticeInput): LabNoticeView | undefined => {
+export const labNoticeOf = (input: NoticeInput): LabNoticeView | undefined => {
     const { failure, lab, notices } = input
     if (failure !== undefined) return noticeOfFailure(failure, notices)
     if (lab.connectionLost) return notices.lost

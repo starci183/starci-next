@@ -9,18 +9,21 @@ export type LandingArea = {
     readonly href: string
 }
 
+/** The words and the link the page shows, already resolved. */
+export type LandingPageBaseView = {
+    readonly title: string
+    readonly lede: string
+    readonly openApp: string
+    readonly areasTitle: string
+    readonly areas: ReadonlyArray<LandingArea>
+    /** The origin of the product app: the landing hands the reader over to it. */
+    readonly appHref: string
+}
+
 /** Props for {@link LandingPageBase}. */
 export type LandingPageBaseProps = {
     /** The words and the link the page shows, already resolved. */
-    readonly props: {
-        readonly title: string
-        readonly lede: string
-        readonly openApp: string
-        readonly areasTitle: string
-        readonly areas: ReadonlyArray<LandingArea>
-        /** The origin of the product app: the landing hands the reader over to it. */
-        readonly appHref: string
-    }
+    readonly props: LandingPageBaseView
 }
 
 /** Draw the public front door: what the product is and for whom, the one way into the product app, and its three areas. */

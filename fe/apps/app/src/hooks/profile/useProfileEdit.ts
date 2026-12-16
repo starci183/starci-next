@@ -13,21 +13,44 @@ import {
 } from "@/hooks/swr"
 import { cvLinkOf } from "@/hooks/profileViews"
 import { labelsOf, profileIssueWordsOf } from "@/hooks/profileWords"
+import { markProfileSaved } from "@/modules/profile-notice"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot, ProfileCvLinkView, ProfileHubLabels, ProfileIdentityView } from "@/modules/types"
-import { PROFILE_SAVED_KEY } from "./profile.shared"
 import { useOrigin } from "./useOrigin"
 import { useProfileIdentity } from "./useProfileIdentity"
+
+type ProfileEditGoalOptionsItem = { readonly id: string; readonly label: string }
 
 /** The goal path field: its words, the paths to pick from and the one chosen now. */
 export type ProfileEditGoal = {
     readonly label: string
     readonly hint: string
     readonly placeholder: string
-    readonly options: ReadonlyArray<{ readonly id: string; readonly label: string }>
+    readonly options: ReadonlyArray<ProfileEditGoalOptionsItem>
     readonly value: string | null
     readonly isLoading: boolean
 }
+
+type ProfileEditStateState = {
+        readonly isSaving: boolean
+        readonly isUploading: boolean
+        readonly isRemoving: boolean
+        readonly canSave: boolean
+        readonly isRemoveOpen: boolean
+    }
+
+type ProfileEditStateOn = {
+        readonly changeName: (value: string) => void
+        readonly changeGoal: (value: string | null) => void
+        readonly save: () => void
+        readonly cancel: () => void
+        readonly uploadAvatar: (file: File) => void
+        readonly askRemove: () => void
+        readonly cancelRemove: () => void
+        readonly confirmRemove: () => void
+        readonly setPublic: (isPublic: boolean) => void
+        readonly retry: () => void
+    }
 
 /** What the editor is drawn from and the commands it sends. */
 export type ProfileEditState = {
@@ -40,24 +63,30 @@ export type ProfileEditState = {
     readonly nameIdentity: DataSlot<ProfileIdentityView>
     readonly goal: ProfileEditGoal
     readonly slotLabels: ReturnType<ReturnType<typeof useSlotLabels>>
-    readonly state: {
-        readonly isSaving: boolean
-        readonly isUploading: boolean
-        readonly isRemoving: boolean
-        readonly canSave: boolean
-        readonly isRemoveOpen: boolean
-    }
-    readonly on: {
-        readonly changeName: (value: string) => void
-        readonly changeGoal: (value: string | null) => void
-        readonly save: () => void
-        readonly cancel: () => void
-        readonly uploadAvatar: (file: File) => void
-        readonly askRemove: () => void
-        readonly cancelRemove: () => void
-        readonly confirmRemove: () => void
-        readonly setPublic: (isPublic: boolean) => void
-        readonly retry: () => void
+    readonly state: ProfileEditStateState
+    readonly on: ProfileEditStateOn
+}
+
+const DEFAULT_LIMITS = {
+    maxBytes: 2 * 1024 * 1024,
+    contentTypes: ["image/png", "image/jpeg", "image/webp"],
+    nameMax: 60,
+} as const
+
+type ProfileIdentityData = NonNullable<ReturnType<typeof useProfileIdentity>["read"]["data"]>
+
+const identityViewOf = (data: ProfileIdentityData, draft: string | undefined, email: string, nameMax: number) => {
+    const name = draft ?? data.displayName ?? ""
+    return {
+        shownName: data.displayName ?? "",
+        nameValue: name,
+        email,
+        avatarUrl: data.avatarUrl,
+        avatarName: email,
+        goalTitle: data.goal?.title ?? null,
+        canSaveName: draft !== undefined && draft !== (data.displayName ?? ""),
+        isNew: false,
+        nameCount: `${name.length}/${nameMax}`,
     }
 }
 
@@ -74,31 +103,28 @@ export const useProfileEdit = (): ProfileEditState => {
     const paths = useQueryOutcomePathsSwr(locale)
     const chooseGoal = useMutateChooseOutcomePathSwr()
     const [goalDraft, setGoalDraft] = useState<string | null | undefined>(undefined)
-    const activeGoal = paths.data?.activePathId ?? null
-    const goalValue = goalDraft === undefined ? activeGoal : goalDraft
     const [isRemoveOpen, setIsRemoveOpen] = useState(false)
-    const limits = identity.read.data?.limits ?? {
-        maxBytes: 2 * 1024 * 1024,
-        contentTypes: ["image/png", "image/jpeg", "image/webp"],
-        nameMax: 60,
-    }
-    const identitySlot = mapSlot(slotOfSwr(identity.read), (data) => {
-        const name = identity.draft ?? data.displayName ?? ""
-        return {
-            shownName: data.displayName ?? "",
-            nameValue: name,
-            email: session.session?.email ?? "",
-            avatarUrl: data.avatarUrl,
-            avatarName: session.session?.email ?? "",
-            goalTitle: data.goal?.title ?? null,
-            canSaveName: identity.draft !== undefined && identity.draft !== (data.displayName ?? ""),
-            isNew: false,
-            nameCount: `${name.length}/${limits.nameMax}`,
-        }
-    })
-    // One failure notice per page: when the identity failed, the name and the CV link are not drawn.
+    const activeGoal = paths.data?.activePathId ?? null
+    const limits = identity.read.data?.limits ?? DEFAULT_LIMITS
+    const email = session.session?.email ?? ""
+    const identitySlot = mapSlot(slotOfSwr(identity.read), (data) => identityViewOf(data, identity.draft, email, limits.nameMax))
     const isIdentityFailed = "isError" in identitySlot
     const back = (): void => router.push(APP_ROUTES.profile)
+    const save = (): void => {
+        void identity.saveName().then(async (isSaved) => {
+            if (!isSaved) return
+            if (goalDraft !== undefined && goalDraft !== null && goalDraft !== activeGoal) {
+                try {
+                    await chooseGoal.trigger({ pathId: goalDraft })
+                    await paths.mutate()
+                } catch {
+                    return
+                }
+            }
+            markProfileSaved()
+            back()
+        })
+    }
     return {
         pageTitle: t("edit.title"),
         labels: {
@@ -115,7 +141,7 @@ export const useProfileEdit = (): ProfileEditState => {
             hint: t("edit.goal.goalHint"),
             placeholder: t("edit.goal.placeholder"),
             options: (paths.data?.paths ?? []).map((path) => ({ id: path.pathId, label: path.title })),
-            value: goalValue,
+            value: goalDraft === undefined ? activeGoal : goalDraft,
             isLoading: paths.data === undefined && paths.error === undefined,
         },
         state: {
@@ -128,40 +154,14 @@ export const useProfileEdit = (): ProfileEditState => {
         on: {
             changeName: identity.setDraft,
             changeGoal: setGoalDraft,
-            save: () => {
-                void identity.saveName().then(async (isSaved) => {
-                    if (!isSaved) return
-                    if (goalDraft !== undefined && goalDraft !== null && goalDraft !== activeGoal) {
-                        try {
-                            await chooseGoal.trigger({ pathId: goalDraft })
-                            await paths.mutate()
-                        } catch {
-                            return
-                        }
-                    }
-                    try {
-                        window.sessionStorage.setItem(PROFILE_SAVED_KEY, "1")
-                    } catch {
-                        // Without session storage the profile just shows no notice.
-                    }
-                    back()
-                })
-            },
+            save,
             cancel: back,
             uploadAvatar: identity.uploadAvatar,
             askRemove: () => setIsRemoveOpen(true),
             cancelRemove: () => setIsRemoveOpen(false),
-            confirmRemove: () => {
-                setIsRemoveOpen(false)
-                identity.removeAvatar()
-            },
-            setPublic: (isPublic) => {
-                void visibility.trigger({ isPublic }).then((next) => cvLink.mutate(next, { revalidate: false }))
-            },
-            retry: () => {
-                void identity.read.mutate()
-                void cvLink.mutate()
-            },
+            confirmRemove: () => { setIsRemoveOpen(false); identity.removeAvatar() },
+            setPublic: (isPublic) => void visibility.trigger({ isPublic }).then((next) => cvLink.mutate(next, { revalidate: false })),
+            retry: () => { void identity.read.mutate(); void cvLink.mutate() },
         },
     }
 }

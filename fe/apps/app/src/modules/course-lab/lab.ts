@@ -3,16 +3,14 @@ import type {
     LabBootView,
     LabCaseResultView,
     LabCaseState,
-    LabMatrixView,
     LabOsId,
     LabSetupBody,
     LabStageView,
-    LabSubmissionView,
     LabSubmitBody,
-    LabSubmitView,
     LabWorkBody,
 } from "@starci-next/ui"
 import type { CourseCasesQuery, CourseLabQuery } from "@/modules/api"
+import { matrixOf, submissionOf, submitOf } from "./submit"
 import type { CourseLabWords } from "./words"
 
 /** The lab of one lesson as the learner machine last synced it. */
@@ -170,104 +168,6 @@ const bootOf = (lab: CourseLabRead, machine: string, words: CourseLabWords): Lab
 export const isGrading = (lab: CourseLabRead): boolean =>
     lab.latestSubmission?.status === "queued" || lab.latestSubmission?.status === "running"
 
-/** The id of the hidden test of one matrix cell: the step, a dash, the fault. */
-const cellIdOf = (step: string, fault: string): string => `${step}-${fault}`
-
-/** The words of one hidden cell that failed (the step, a cross, the fault), or its own id when the matrix does not hold it. */
-const cellNameOf = (id: string, lab: CourseLabRead, words: CourseLabWords): string => {
-    const matrix = lab.matrix
-    const cell = (matrix?.steps ?? [])
-        .flatMap((step) => (matrix?.faults ?? []).map((fault) => ({ step, fault })))
-        .find((each) => cellIdOf(each.step, each.fault) === id)
-    return cell === undefined ? id : `${words.step(cell.step)} × ${words.fault(cell.fault)}`
-}
-
-/** What a matrix cell stands at: its verdict once graded, else running while the machine grades, else waiting. */
-const cellKindOf = (
-    verdict: boolean | undefined,
-    isGradingNow: boolean,
-): "passed" | "failed" | "running" | "waiting" => {
-    if (verdict !== undefined) return verdict ? "passed" : "failed"
-    return isGradingNow ? "running" : "waiting"
-}
-
-/** The status mark of a matrix cell kind. */
-const MARK_OF_CELL = { passed: "done", failed: "error", running: "running", waiting: "waiting" } as const
-
-/** The hidden grader matrix with the verdict of each cell of the newest graded submission; every cell waits before one is graded. */
-const matrixOf = (lab: CourseLabRead, words: CourseLabWords): LabMatrixView | undefined => {
-    const matrix = lab.matrix
-    if (matrix === null || matrix === undefined) return undefined
-    const verdicts = new Map((lab.latestSubmission?.tests ?? []).map((test) => [test.id, test.passed]))
-    const grading = isGrading(lab)
-    const cells = matrix.steps.length * matrix.faults.length
-    const passed = [...verdicts.values()].filter(Boolean).length
-    return {
-        faults: matrix.faults.map((fault) => ({ id: fault, label: words.fault(fault) })),
-        rows: matrix.steps.map((step) => ({
-            id: step,
-            label: words.step(step),
-            cells: matrix.faults.map((fault) => {
-                const id = cellIdOf(step, fault)
-                const kind = cellKindOf(verdicts.get(id), grading)
-                return { id, state: MARK_OF_CELL[kind], stateLabel: words.cell(kind) }
-            }),
-        })),
-        score: verdicts.size === 0 ? "" : words.submit.score(passed, cells),
-    }
-}
-
-/** The newest submission, worded; undefined before the first. */
-const submissionOf = (lab: CourseLabRead, words: CourseLabWords): LabSubmissionView | undefined => {
-    const latest = lab.latestSubmission
-    if (latest === null || latest === undefined) return undefined
-    const text = words.submit
-    if (isGrading(lab))
-        return { outcome: "waiting", title: text.waitingTitle, description: text.waitingNote, failed: [] }
-    if (latest.status === "rejected")
-        return {
-            outcome: "rejected",
-            title: text.rejectedTitle,
-            description: text.rejected(latest.rejectReason ?? null),
-            failed: [],
-        }
-    if (latest.passed) return { outcome: "passed", title: text.passedTitle, description: text.gradedNote, failed: [] }
-    return {
-        outcome: "failed",
-        title: text.failedTitle,
-        description: text.gradedNote,
-        failed: latest.tests.filter((test) => !test.passed).map((test) => cellNameOf(test.id, lab, words)),
-    }
-}
-
-/**
- * The submit command: grey with its reason until every case is green and the machine is there, and those two preconditions as ticked
- * lines, read by the same rules as the reason (the newest run of every case, the connection the server checks).
- */
-const submitOf = (
-    lab: CourseLabRead,
-    cases: CourseLabCases | undefined,
-    words: CourseLabWords,
-    isSubmitting: boolean,
-): LabSubmitView => {
-    const text = words.submit
-    const reason = (() => {
-        if (cases === undefined || cases.every((each) => each.lastRun === null || each.lastRun === undefined))
-            return text.reasonNoRun
-        if (!isAllGreen(cases)) return text.reasonRed
-        return lab.connectionLost ? text.reasonLost : ""
-    })()
-    return {
-        checks: [
-            { id: "green", label: text.checkGreen, isMet: isAllGreen(cases) },
-            { id: "machine", label: text.checkMachine, isMet: !lab.connectionLost && deviceOf(lab) === "online" },
-        ],
-        isDisabled: reason !== "",
-        reason,
-        isPending: isSubmitting || isGrading(lab),
-    }
-}
-
 /** What a page of the lab needs besides the read: the words, what the learner picked and what is in flight. */
 export type CourseLabContext = {
     readonly words: CourseLabWords
@@ -315,7 +215,7 @@ const setupBodyOf = (lab: CourseLabRead, context: CourseLabContext, pairing: Cou
     const device = deviceOf(lab)
     const phase = phaseOf(lab)
     // The last run's report is stale while a new start waits for the machine's first sync (owner 2026-11-28: the rail kept the old times
-    // and the old "Lab sẵn sàng" during a new build), and with no machine paired at all; a run the machine already reports live is not.
+    // and the old "Lab ready" during a new build), and with no machine paired at all; a run the machine already reports live is not.
     const isStale = device === "none" || (context.isStartRequested && phase !== "booting")
     return {
         shape: "setup",
@@ -355,25 +255,36 @@ const workBodyOf = (lab: CourseLabRead, context: CourseLabContext): LabWorkBody 
                           language: languageOf(file.path),
                           code: file.text ?? "",
                           highlightLines: marksOf(file.path, context.faulty),
-                          isOmitted: file.text === null || file.text === undefined,
+                          isOmitted: file.text === null,
                           isLearnerFile: learner !== "" && isFileOf(file.path, learner),
                       },
             caseResult: caseViewOf(context.caseResult, words),
             logs: lab.logs.map((log) => ({ service: log.service, lines: log.lines.slice(-LOG_LINES) })),
             tab: context.tab,
-            lastSynced: lab.lastSyncedAt === null || lab.lastSyncedAt === undefined ? "" : words.time(lab.lastSyncedAt),
+            lastSynced: lab.lastSyncedAt === null ? "" : words.time(lab.lastSyncedAt),
             isOnline: deviceOf(lab) === "online",
         },
     }
 }
 
 /** The submit page: the hidden matrix, the grading command and the newest submission. */
-const submitBodyOf = (lab: CourseLabRead, context: CourseLabContext): LabSubmitBody => ({
-    shape: "submit",
-    matrix: matrixOf(lab, context.words),
-    submit: submitOf(lab, context.cases, context.words, context.isSubmitting),
-    submission: submissionOf(lab, context.words),
-})
+const submitBodyOf = (lab: CourseLabRead, context: CourseLabContext): LabSubmitBody => {
+    const grading = isGrading(lab)
+    return {
+        shape: "submit",
+        matrix: matrixOf(lab, context.words, grading),
+        submit: submitOf(
+            lab,
+            context.cases,
+            context.words,
+            context.isSubmitting,
+            grading,
+            isAllGreen(context.cases),
+            deviceOf(lab),
+        ),
+        submission: submissionOf(lab, context.words, grading),
+    }
+}
 
 /**
  * What the lab draws for the stage a page shows: the setup page always (its steps, boot and closing line); the lab column of a loop
@@ -441,7 +352,9 @@ export const placeholderBodyOf = (stage: CourseLabStage): LabBody => {
     }
 }
 
+type OnlineMachineOfItem = { readonly name: string; readonly online: boolean }
+
 /** The name of the online machine of the learner, or an empty string when none of them is online. */
 export const onlineMachineOf = (
-    devices: ReadonlyArray<{ readonly name: string; readonly online: boolean }> | undefined,
+    devices: ReadonlyArray<OnlineMachineOfItem> | undefined,
 ): string => devices?.find((device) => device.online)?.name ?? ""

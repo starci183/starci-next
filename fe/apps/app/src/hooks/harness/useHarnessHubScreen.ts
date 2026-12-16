@@ -55,9 +55,14 @@ export type HarnessHubLabels = {
     readonly open: string
 }
 
-/** The hub of the harness area. */
-export type HarnessHubScreen = {
-    readonly props: {
+type HarnessHubScreenPropsToolOptionsItem = { readonly id: string; readonly label: string }
+
+type HarnessHubScreenOn = {
+        readonly retry: () => void
+        readonly chooseTool: (value: string) => void
+    }
+
+type HarnessHubScreenProps = {
         readonly header: PageHeaderContent
         readonly slot: DataSlot<HarnessHubView>
         readonly placeholder: HarnessHubView
@@ -65,16 +70,17 @@ export type HarnessHubScreen = {
         readonly labels: HarnessHubLabels
         readonly common: HarnessCommonLabels
         readonly tool: HarnessTool
-        readonly toolOptions: ReadonlyArray<{ readonly id: string; readonly label: string }>
+        readonly toolOptions: ReadonlyArray<HarnessHubScreenPropsToolOptionsItem>
     }
-    readonly on: {
-        readonly retry: () => void
-        readonly chooseTool: (value: string) => void
-    }
+
+/** The hub of the harness area. */
+export type HarnessHubScreen = {
+    readonly props: HarnessHubScreenProps
+    readonly on: HarnessHubScreenOn
 }
 
 /** The same-shape hub the skeleton draws while the first read runs. */
-export const HARNESS_HUB_PLACEHOLDER: HarnessHubView = {
+const HARNESS_HUB_PLACEHOLDER: HarnessHubView = {
     figures: [1, 2, 3, 4].map((n) => ({ id: `f${n}`, term: "", value: "" })),
     parts: HARNESS_PARTS.map((id, index) => ({
         id,
@@ -90,6 +96,16 @@ export const HARNESS_HUB_PLACEHOLDER: HarnessHubView = {
 /** The tool a picker value names; anything else is the first tool. */
 const toolOf = (value: string): HarnessTool => HARNESS_TOOLS.find((each) => each === value) ?? "claude"
 
+const hubPartRowOf = (each: HarnessHubPartView, progress: string, topics: string): HarnessPartRowView => ({
+    id: each.key,
+    title: each.title,
+    description: each.summary,
+    topics,
+    progress,
+    isDone: each.total > 0 && each.done === each.total,
+    href: HARNESS_ROUTES[each.key],
+})
+
 /** The connected hub: reads the catalog of the area, words the three parts with the learner's progress and holds the tool picker. */
 export const useHarnessHubScreen = (): HarnessHubScreen => {
     const locale = useLocale()
@@ -103,15 +119,6 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
         const part = (key: HarnessPart): HarnessHubPartView | undefined => hub.find((each) => each.key === key)
         const build = part("build")
         const use = part("use")
-        const rowOf = (each: HarnessHubPartView, progress: string, topics: string): HarnessPartRowView => ({
-            id: each.key,
-            title: each.title,
-            description: each.summary,
-            topics,
-            progress,
-            isDone: each.total > 0 && each.done === each.total,
-            href: HARNESS_ROUTES[each.key],
-        })
         return {
             figures: [
                 { id: "builds", term: t("figures.builds"), value: `${build?.done ?? 0} / ${build?.total ?? 0}` },
@@ -120,7 +127,7 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
                 { id: "checks", term: t("figures.checks"), value: `${use?.done ?? 0} / ${use?.total ?? 0}` },
             ],
             parts: hub.map((each) =>
-                rowOf(
+                hubPartRowOf(
                     each,
                     each.key === "docs"
                         ? t("parts.docs.progress", { count: each.total })

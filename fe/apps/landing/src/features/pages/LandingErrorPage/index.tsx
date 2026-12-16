@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl"
-import { staticsBase } from "@/modules/config"
+import { landingStaticsBase } from "@/modules/config"
 import { LandingErrorPageBase } from "./component"
 
 /** The public props of the landing's locale error page: the boundary hands it the retry. */
@@ -15,7 +15,7 @@ export const LandingErrorPage = (props: LandingErrorPageProps) => {
                 description: t("description"),
                 homeLabel: t("home"),
                 retryLabel: t("retry"),
-                staticsBaseUrl: staticsBase(),
+                staticsBaseUrl: landingStaticsBase(),
             }}
             on={{ retry: props.onRetry }}
         />

@@ -13,17 +13,21 @@ export type GetAuthConfirmHook = {
     readonly loading: boolean
 }
 
+type AsyncValue = { readonly failure: AuthFailure | undefined }
+
 /**
  * The spend of each token this page load already started. A remount (React's dev double mount, a loading boundary that hands over)
  * runs the fetcher again outside SWR's dedupe; the second call would find the token spent and turn a confirmed link into "invalid".
  */
-const spent = new Map<string, Promise<{ readonly failure: AuthFailure | undefined }>>()
+const spent = new Map<string, Promise<AsyncValue>>()
+
+type AsyncValue2 = { readonly failure: AuthFailure | undefined }
 
 /**
  * The one spend of a token: the first call sends it, every later call answers the same promise. An unreachable back end forgets
  * the spend, so opening the link again (without a reload) tries once more; a spent or invalid link stays remembered.
  */
-const spendOnce = (token: string): Promise<{ readonly failure: AuthFailure | undefined }> => {
+const spendOnce = (token: string): Promise<AsyncValue2> => {
     const known = spent.get(token)
     if (known !== undefined) return known
     const running = sendEmailDoor("confirm", { token }).then((failure) => {
@@ -34,9 +38,11 @@ const spendOnce = (token: string): Promise<{ readonly failure: AuthFailure | und
     return running
 }
 
+type UseGetAuthConfirmSwr = { readonly failure: AuthFailure | undefined }
+
 /** Spends the emailed confirmation token once through the confirm door, wrapped in SWR (no retry, no revalidation: a token works once). */
 export const useGetAuthConfirmSwr = (token: string | undefined): GetAuthConfirmHook => {
-    const { data, isLoading } = useSWR<{ readonly failure: AuthFailure | undefined }>(
+    const { data, isLoading } = useSWR<UseGetAuthConfirmSwr>(
         token === undefined || token === "" ? null : [GET_AUTH_CONFIRM_SWR_KEY, token],
         () => spendOnce(token ?? ""),
         { revalidateOnFocus: false, revalidateOnReconnect: false, shouldRetryOnError: false, revalidateIfStale: false },

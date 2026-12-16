@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE } from "@starci-next/i18n/routing"
 import { GlobalNotFoundNotice } from "@starci-next/ui"
-import { staticsBase } from "@/modules/config"
+import { landingStaticsBase } from "@/modules/config"
 import messages from "@/modules/i18n/messages/vi.json"
 import { LANDING_ROUTES } from "@/modules/routes"
 
@@ -14,6 +14,6 @@ export const LandingGlobalNotFoundPage = () => (
             home: messages.landing.notFound.home,
         }}
         homeHref={LANDING_ROUTES.home}
-        staticsBaseUrl={staticsBase()}
+        staticsBaseUrl={landingStaticsBase()}
     />
 )
