@@ -14,6 +14,6 @@ export class HarnessPullCli extends CommandRunner {
 
     /** Pulls the build named by the first argument. */
     async run(passed: Array<string>): Promise<void> {
-        await this.relay.harnessPull(passed[0] ?? "")
+        await this.relay.harnessPull(passed[0])
     }
 }

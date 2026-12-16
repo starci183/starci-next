@@ -23,10 +23,20 @@ export interface DatabaseConnectionOptions extends DatabaseConnectionConfig {
     readonly acquireTimeoutMs?: number
 }
 
+/** Entity list scoped to one named database connection. */
+export interface DatabaseConnectionEntities {
+    /** The logical connection name declared in `hfs.json`. */
+    readonly name: string
+    /** The TypeORM entities owned by this connection. */
+    readonly entities: ReadonlyArray<EntityClass>
+}
+
 /** Options of the database capability. */
 export interface DatabaseOptions {
     /** The connections this app opens; one per physical database. */
     readonly connections: ReadonlyArray<DatabaseConnectionOptions>
-    /** The TypeORM entities the connections map: CORE_ENTITIES of `@modules/platform/database/entities`, passed by the app's composition root only. */
-    readonly entities: ReadonlyArray<EntityClass>
+    /** The TypeORM entities the connections map: `<NAME>_ENTITIES` of `@modules/platform/database/entities`, passed by the app's composition root only. */
+    readonly entities?: ReadonlyArray<EntityClass>
+    /** Per-connection entity lists for multi-database runners such as the CLI. */
+    readonly entitiesByConnection?: ReadonlyArray<DatabaseConnectionEntities>
 }

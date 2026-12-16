@@ -26,6 +26,6 @@ export class PromptCli extends CommandRunner {
 
     /** Prints the prompt of the lesson named by the first argument. */
     async run(passed: Array<string>, options: PromptLessonOptions): Promise<void> {
-        await this.relay.prompt(passed[0] ?? "", options.scenario)
+        await this.relay.prompt(passed[0], options.scenario)
     }
 }

@@ -10,6 +10,7 @@ import { integrationsModules } from "./compose/integrations"
 import { learningModules } from "./compose/learning"
 import { platformModules } from "./compose/platform"
 import { systemModules } from "./compose/system"
+import { webhooksModules } from "./compose/webhooks"
 import type { LearningApiOptions } from "./learning-api.options"
 
 @Module({})
@@ -25,6 +26,7 @@ export class AppModule {
                 ...integrationsModules(options, verifyAccessToken),
                 ...learningModules(options),
                 ...apiModules(),
+                ...webhooksModules(),
                 ...systemModules(),
             ],
             providers: [

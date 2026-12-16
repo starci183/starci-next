@@ -10,6 +10,6 @@ export class CaseRunCli extends CommandRunner {
 
     /** Runs the case through the relay client. */
     async run(passed: Array<string>): Promise<void> {
-        await this.relay.caseRun(passed[0] ?? "")
+        await this.relay.caseRun(passed[0])
     }
 }

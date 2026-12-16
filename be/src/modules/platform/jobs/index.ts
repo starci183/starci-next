@@ -1,7 +1,7 @@
 export { JOBS_ERROR_KINDS } from "./errors/jobs.error"
-export { parseJobsConfig } from "./jobs.config"
 export type { JobsConfig } from "./jobs.config"
 export { JobPruneService } from "./job-prune.service"
+export { InjectJobPruneService, InjectParkedJobResumeRequestsService } from "./jobs.decorators"
 export { JobsModule } from "./jobs.module"
 export { ParkedJobResumeRequestsService } from "./parked-job-resume-requests.service"
 export { JOBS_MESSAGES } from "./messages/jobs.messages"

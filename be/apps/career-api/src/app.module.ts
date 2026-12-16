@@ -9,6 +9,7 @@ import { careerModules } from "./compose/career"
 import { apiModules } from "./compose/api"
 import { realtimeModules } from "./compose/realtime"
 import { systemModules } from "./compose/system"
+import { webhooksModules } from "./compose/webhooks"
 import type { CareerApiOptions } from "./career-api.options"
 
 @Module({})
@@ -24,6 +25,7 @@ export class AppModule {
                 ...careerModules(options),
                 ...systemModules(),
                 ...apiModules(),
+                ...webhooksModules(),
                 ...realtimeModules(),
             ],
             providers: [

@@ -16,18 +16,17 @@ describe("DataDatabaseCli", () => {
         process.exitCode = undefined
     })
 
-    it("serves the verb it was given over stdin and stdout, once, and takes the protocol exit code", async () => {
+    it("serves the verb it was given over stdin and stdout, once, through the CLI door", async () => {
         const { command, door } = await build()
-        door.serve.mockResolvedValue(2)
+        door.serveCli.mockImplementation(() => {
+            process.exitCode = 2
+            return Promise.resolve()
+        })
 
         await command.run(["import", '{"dryRun":true,"mode":"merge"}'])
 
-        expect(door.serve).toHaveBeenCalledWith(
-            ["import", '{"dryRun":true,"mode":"merge"}'],
-            process.stdin,
-            process.stdout,
-        )
-        expect(door.serve).toHaveBeenCalledTimes(1)
         expect(process.exitCode).toBe(2)
+        expect(door.serveCli).toHaveBeenCalledWith(["import", '{"dryRun":true,"mode":"merge"}'])
+        expect(door.serveCli).toHaveBeenCalledTimes(1)
     })
 })

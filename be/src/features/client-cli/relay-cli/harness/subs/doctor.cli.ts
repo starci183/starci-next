@@ -70,7 +70,7 @@ export class DoctorCli extends CommandRunner {
             from: options.from,
             yes: options.yes,
             json: options.json,
-            noUpload: options.upload === false,
+            upload: options.upload,
             lang: options.lang,
         })
     }

@@ -20,7 +20,14 @@ import {
 } from "./relay-client.decorators"
 import type { CliIo, DownloadResult, FetchAnswer, FetchInit, TerminalPort } from "./relay-client.contracts"
 import type { RelayClientModuleOptions } from "./relay-client.options"
-import type { InitOptions, RelayClientPort } from "./relay-client.port"
+import type {
+    CiReportCliInput,
+    DoctorCliInput,
+    InitOptions,
+    RelayClientPort,
+    RelayRunCliOptions,
+    TrialCliInput,
+} from "./relay-client.port"
 import { ProjectKitService } from "./project-kit.service"
 import { runTask } from "./task-run.cli"
 import { projectCiReport, type CiReportOptions } from "./project-ci-report.cli"
@@ -99,8 +106,9 @@ export class RelayClientService implements RelayClientPort {
     }
 
     /** Pairs this machine with a code copied from the web, then registers a device key. */
-    async pair(code: string): Promise<void> {
-        this.io.exit(await pairCommand(this.io, code))
+    async pair(code: string | ReadonlyArray<string>): Promise<void> {
+        const joined = typeof code === "string" ? code : code.join(" ")
+        this.io.exit(await pairCommand(this.io, joined))
     }
 
     /** Forgets this machine's device token. */
@@ -140,8 +148,28 @@ export class RelayClientService implements RelayClientPort {
     }
 
     /** Runs a task's signed checks on this machine and sends the results. */
-    async run(args: ReadonlyArray<string>, yes: boolean): Promise<void> {
+    async run(args: ReadonlyArray<string>, options: boolean | RelayRunCliOptions): Promise<void> {
         const [taskId = ""] = args
+        if (typeof options !== "boolean") {
+            if (options.bugs === true) {
+                await this.lessonRun(taskId, { guards: options.guard ?? [], yes: options.yes, bugs: true }, false)
+                return
+            }
+            if (options.scenario !== undefined || options.challenge !== undefined) {
+                await this.lessonRun(
+                    taskId,
+                    {
+                        scenario: options.scenario,
+                        guards: options.guard ?? [],
+                        challenge: options.challenge,
+                        yes: options.yes,
+                    },
+                    false,
+                )
+                return
+            }
+        }
+        const yes = typeof options === "boolean" ? options : options.yes
         this.io.exit(
             this.kit.isProject(this.cwd)
                 ? await this.kit.run(this.io, taskId, yes, this.cwd)
@@ -150,13 +178,13 @@ export class RelayClientService implements RelayClientPort {
     }
 
     /** Gets a lesson repo at the signed commit. */
-    async pull(lesson: string, lang: string | undefined, bugs = false): Promise<void> {
-        this.io.exit(await pullLesson(this.io, lesson, lang, this.cwd, bugs))
+    async pull(lesson: string | undefined, lang: string | undefined, bugs = false): Promise<void> {
+        this.io.exit(await pullLesson(this.io, lesson ?? "", lang, this.cwd, bugs === true))
     }
 
     /** Gets a lesson's reference repository folder at the pinned commit, beside the lab. */
-    async ref(lesson: string, lang: string | undefined, dir: string | undefined): Promise<void> {
-        this.io.exit(await refLesson(this.io, lesson, lang, dir, this.cwd))
+    async ref(lesson: string | undefined, lang: string | undefined, dir: string | undefined): Promise<void> {
+        this.io.exit(await refLesson(this.io, lesson ?? "", lang, dir, this.cwd))
     }
 
     /** Starts or stops the lesson containers. */
@@ -165,8 +193,8 @@ export class RelayClientService implements RelayClientPort {
     }
 
     /** Runs (or checks) the signed scenarios of a lesson. */
-    async lessonRun(lesson: string, options: LessonRunOptions, isCheck: boolean): Promise<void> {
-        this.io.exit(await runLesson(this.io, lesson, options, isCheck, this.cwd))
+    async lessonRun(lesson: string | undefined, options: LessonRunOptions, isCheck: boolean): Promise<void> {
+        this.io.exit(await runLesson(this.io, lesson ?? "", options, isCheck, this.cwd))
     }
 
     /** Listens for the run requests StarCi pushes and runs them after the learner agrees. */
@@ -175,13 +203,13 @@ export class RelayClientService implements RelayClientPort {
     }
 
     /** Prints the fix prompt of a scenario. */
-    async prompt(lesson: string, scenario: string | undefined): Promise<void> {
-        this.io.exit(await promptLesson(this.io, lesson, scenario, this.cwd))
+    async prompt(lesson: string | undefined, scenario: string | undefined): Promise<void> {
+        this.io.exit(await promptLesson(this.io, lesson ?? "", scenario, this.cwd))
     }
 
     /** Gets a harness build's source at the signed commit. */
-    async harnessPull(build: string): Promise<void> {
-        this.io.exit(await pullBuild(this.io, build, this.cwd))
+    async harnessPull(build: string | undefined): Promise<void> {
+        this.io.exit(await pullBuild(this.io, build ?? "", this.cwd))
     }
 
     /** Runs the signed e2e command of a build and sends the stage results. */
@@ -195,23 +223,59 @@ export class RelayClientService implements RelayClientPort {
     }
 
     /** Copies the project kit into the project in the current folder. */
-    async ciReport(options: CiReportOptions): Promise<void> {
-        this.io.exit(await projectCiReport(this.io, options, this.cwd))
+    async ciReport(options: CiReportCliInput): Promise<void> {
+        const rawWait = options.wait
+        const parsedWait =
+            typeof rawWait === "string"
+                ? Math.min(600, Math.max(0, Number.parseInt(rawWait, 10) || 0))
+                : rawWait
+        const resolved: CiReportOptions = {
+            reports: options.reports ?? "starci/reports",
+            e2e: options.e2e,
+            waitS: options.waitS ?? parsedWait ?? 60,
+        }
+        this.io.exit(await projectCiReport(this.io, resolved, this.cwd))
     }
 
     init(options: InitOptions): Promise<void> {
-        this.io.exit(this.kit.init(this.io, options, this.cwd))
+        const resolved: InitOptions = {
+            ...options,
+            project: options.project ?? options.fallbackProject,
+        }
+        this.io.exit(this.kit.init(this.io, resolved, this.cwd))
         return Promise.resolve()
     }
 
     /** Runs the doctor probes of the content against this machine and the project in the current folder. */
-    async harnessDoctor(options: DoctorOptions): Promise<void> {
-        this.io.exit(await doctorCommand(this.harnessIo(), options, this.cwd))
+    async harnessDoctor(options: DoctorCliInput): Promise<void> {
+        const resolved: DoctorOptions = {
+            tool: options.tool,
+            from: options.from,
+            yes: options.yes,
+            json: options.json,
+            noUpload: options.noUpload ?? options.upload === false,
+            lang: options.lang,
+        }
+        this.io.exit(await doctorCommand(this.harnessIo(), resolved, this.cwd))
     }
 
     /** Runs the learner's own agent on a trap repo and prints the verdict. */
-    async harnessTrial(trap: string, options: TrialOptions): Promise<void> {
-        this.io.exit(await trialCommand(this.harnessIo(), trap, options, this.cwd))
+    async harnessTrial(trap: string | undefined, options: TrialCliInput): Promise<void> {
+        const rawBudget = options.maxBudgetUsd
+        const parsedBudget = typeof rawBudget === "string" ? Number(rawBudget) : rawBudget
+        const maxBudgetUsd =
+            parsedBudget !== undefined && Number.isFinite(parsedBudget) ? parsedBudget : undefined
+        const resolved: TrialOptions = {
+            tool: options.tool,
+            from: options.from,
+            yes: options.yes,
+            maxBudgetUsd,
+            permissionMode: options.permissionMode,
+            noUpload: options.noUpload ?? options.upload === false,
+            keep: options.keep,
+            lang: options.lang,
+        }
+        this.io.exit(await trialCommand(this.harnessIo(), trap ?? "", resolved, this.cwd))
     }
 
     /** Lists the cases of the lab in the current folder. */
@@ -221,23 +285,23 @@ export class RelayClientService implements RelayClientPort {
     }
 
     /** Runs a case of the lab in the current folder and every case before it. */
-    async caseRun(id: string): Promise<void> {
-        this.io.exit(await caseRunCommand(this.io, this.cwd, id))
+    async caseRun(id: string | undefined): Promise<void> {
+        this.io.exit(await caseRunCommand(this.io, this.cwd, id ?? ""))
     }
 
     /** Shows the reference fix of a green case. */
-    async caseDiff(id: string): Promise<void> {
-        this.io.exit(await caseDiffCommand(this.io, this.cwd, id))
+    async caseDiff(id: string | undefined): Promise<void> {
+        this.io.exit(await caseDiffCommand(this.io, this.cwd, id ?? ""))
     }
 
     /** Saves the learner's work, then commits the reference rung's learner file. */
-    async caseResetTo(id: string): Promise<void> {
-        this.io.exit(await caseResetToCommand(this.io, this.cwd, id))
+    async caseResetTo(id: string | undefined): Promise<void> {
+        this.io.exit(await caseResetToCommand(this.io, this.cwd, id ?? ""))
     }
 
     /** Records the lab's folder and listens for its boot. */
-    async labStart(target: string, options: LabStartOptions): Promise<void> {
-        this.io.exit(await labStartCommand(this.io, target, options, this.cwd))
+    async labStart(target: string | undefined, options: LabStartOptions): Promise<void> {
+        this.io.exit(await labStartCommand(this.io, target ?? "", options, this.cwd))
     }
 
     /** Serves the lab MCP over stdio until the client closes it. */

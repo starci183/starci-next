@@ -1,7 +1,6 @@
 export { QDRANT_ERROR_KINDS, QdrantErrorCode } from "./errors/qdrant.error"
 export { QDRANT_MESSAGES } from "./messages/qdrant.messages"
 export type { VectorIndex } from "./qdrant.contracts"
-export { parseQdrantConfig } from "./qdrant.config"
 export { InjectVectorIndex, VECTOR_INDEX } from "./qdrant.decorators"
 export { QdrantModule } from "./qdrant.module"
 export type { QdrantConfig } from "./qdrant.options"

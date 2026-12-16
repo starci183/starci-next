@@ -1,7 +1,9 @@
 import type { EntityManager } from "typeorm"
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
+import { JobPruneService } from "./job-prune.service"
 import type { JobsOptions } from "./jobs.options"
 import type { FlowAlerts, JobClaims, JobProcessorRegistry } from "./jobs.port"
+import { ParkedJobResumeRequestsService } from "./parked-job-resume-requests.service"
 
 /** Token of the options of the jobs, exported so a spec can provide it. */
 export const JOBS_OPTIONS: unique symbol = Symbol("platform.jobs.options")
@@ -34,3 +36,11 @@ export const InjectJobProcessorRegistry = (): TypedParameterDecorator<JobProcess
 /** Injects the entity managers of the connections that hold the job table. Parameter type: ReadonlyArray<EntityManager>. */
 export const InjectJobsManagers = (): TypedParameterDecorator<ReadonlyArray<EntityManager>> =>
     injector<ReadonlyArray<EntityManager>>(JOBS_MANAGERS)
+
+/** Injects the job prune service. Parameter type: JobPruneService. */
+export const InjectJobPruneService = (): TypedParameterDecorator<JobPruneService> =>
+    injector<JobPruneService>(JobPruneService)
+
+/** Injects the parked job resume requests service. Parameter type: ParkedJobResumeRequestsService. */
+export const InjectParkedJobResumeRequestsService = (): TypedParameterDecorator<ParkedJobResumeRequestsService> =>
+    injector<ParkedJobResumeRequestsService>(ParkedJobResumeRequestsService)

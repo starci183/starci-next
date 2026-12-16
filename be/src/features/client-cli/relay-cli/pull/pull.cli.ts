@@ -34,6 +34,6 @@ export class PullCli extends CommandRunner {
 
     /** Pulls the lesson named by the first argument. */
     async run(passed: Array<string>, options: PullLessonOptions): Promise<void> {
-        await this.relay.pull(passed[0] ?? "", options.lang, options.bugs === true)
+        await this.relay.pull(passed[0], options.lang, options.bugs)
     }
 }
