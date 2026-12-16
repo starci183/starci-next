@@ -4,6 +4,8 @@ import type { HarnessLocale, HarnessTool } from "@modules/domain/harness"
 export interface HarnessLocaleRequest {
     /** The locale of the texts. */
     readonly locale: HarnessLocale
+    /** The signed-in learner id, when present on a public read. */
+    readonly viewerId?: string | undefined
 }
 
 /** What the build query is asked. */
@@ -32,8 +34,8 @@ export interface HarnessDocRequest extends HarnessLocaleRequest {
 
 /** What the trials query is asked. */
 export interface HarnessTrialsRequest extends HarnessLocaleRequest {
-    /** One tool, or null for every trap. */
-    readonly tool: HarnessTool | null
+    /** One tool, or null/undefined for every trap. */
+    readonly tool?: HarnessTool | null | undefined
 }
 
 /** What binding a build to a project is asked. */

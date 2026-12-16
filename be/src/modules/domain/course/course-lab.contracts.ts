@@ -290,7 +290,7 @@ export interface CourseAuditView {
 /** How the reader got through one page. */
 export interface CourseAuditPageView {
     /** The page id (`intro`, `setup`, `architecture`, `happy`, `unhappy`, `pattern`, `submit`). */
-    readonly page: string
+    readonly pageId: string
     /** `de` read through, `vap` stumbled, `mat-dau` lost the thread. */
     readonly verdict: string
     /** Why, in one line. */
@@ -301,7 +301,7 @@ export interface CourseAuditPageView {
 export interface CourseAuditFindingView {
     readonly id: string
     /** The page the quote stands on. */
-    readonly page: string
+    readonly pageId: string
     /** `lint` a rule a checker could catch, `bien-tap` an editor's judgement. */
     readonly kind: string
     readonly quote: string

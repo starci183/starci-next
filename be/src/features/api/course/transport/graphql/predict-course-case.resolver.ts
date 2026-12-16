@@ -21,7 +21,7 @@ export class PredictCourseCaseResolver {
     ): Promise<CoursePredictedType> {
         return this.commandBus.execute(
             new PredictCourseCaseCommand({
-                request: { lessonId: input.lessonId, caseId: input.caseId, optionId: input.optionId ?? null },
+                request: { lessonId: input.lessonId, caseId: input.caseId, optionId: input.optionId },
                 principal: { id: identity.subject, role: "authenticated" },
             }),
         )

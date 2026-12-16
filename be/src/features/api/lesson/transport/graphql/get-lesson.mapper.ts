@@ -1,5 +1,5 @@
-import { toOptionalPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
-import type { GuestExecuteParams } from "@modules/platform/cqrs"
+import type { IdentityPrincipal } from "@modules/domain/identity"
+import type { PublicExecuteParams } from "@modules/platform/cqrs"
 import type { LessonView } from "@modules/domain/lesson"
 import type { GetLessonRequest } from "../../application/get-lesson.contracts"
 import type { LessonInput } from "./dto/lesson.input"
@@ -9,9 +9,8 @@ import type { LessonType } from "./dto/lesson.type"
 export const toGetLessonParams = (
     identity: IdentityPrincipal | undefined,
     input: LessonInput,
-): GuestExecuteParams<GetLessonRequest> => ({
-    request: { id: input.id, locale: input.locale },
-    principal: toOptionalPrincipal(identity),
+): PublicExecuteParams<GetLessonRequest> => ({
+    request: { id: input.id, locale: input.locale, viewerId: identity?.subject },
 })
 
 /** Maps the public projection to its GraphQL type; the domain already built the allowlist, the schema lists the fields. */

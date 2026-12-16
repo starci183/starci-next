@@ -1,7 +1,16 @@
 import { createHash } from "node:crypto"
 import { fakeIds } from "@starci/jest-preset"
 import type { EntityManager } from "typeorm"
-import { persistDemoTopic } from "./lesson.builder"
+import { attemptEntities } from "@modules/domain/attempt"
+import { entitlementEntities } from "@modules/domain/entitlement"
+import { lessonEntities, type LessonContent } from "@modules/domain/lesson"
+import { mcpEntities } from "@modules/domain/mcp"
+import { entityOf, persistDemoTopic } from "./lesson.builder"
+
+const LessonVersionEntity = entityOf(lessonEntities, "LessonVersionEntity")
+const McpTokenEntity = entityOf(mcpEntities, "McpTokenEntity")
+const EntitlementEntity = entityOf(entitlementEntities, "EntitlementEntity")
+const LessonAttemptEntity = entityOf(attemptEntities, "LessonAttemptEntity")
 
 /** Inputs to seed the MCP companion e2e fixture. */
 export interface McpCompanionSeedInput {
@@ -23,33 +32,37 @@ export const createWorldMcpTokenSecret = (): string =>
 
 const digestMcpToken = (secret: string): string => createHash("sha256").update(secret).digest("hex")
 
+const isLessonContent = (value: unknown): value is LessonContent =>
+    typeof value === "object" && value !== null && "locales" in value && "workspace" in value && "files" in value
+
 const insertMcpLesson = async (
     manager: EntityManager,
     input: McpCompanionSeedInput,
     now: Date,
 ): Promise<void> => {
+    if (!isLessonContent(input.content)) return
     await manager
-        .createQueryBuilder()
+        .createQueryBuilder(LessonVersionEntity, "lesson_versions")
         .insert()
-        .into("lesson_versions")
+        .into(LessonVersionEntity)
         .values({
-            lesson_id: input.lessonId,
+            lessonId: input.lessonId,
             version: input.commit,
-            content_hash: "0".repeat(64),
+            contentHash: "0".repeat(64),
             status: "published",
             category: "backend",
             difficulty: "intermediate",
-            minutes_read: 30,
+            minutesRead: 30,
             implementation: "typescript",
-            sort_index: 2,
+            sortIndex: 2,
             titles: { vi: "Outbox", en: "Outbox" },
             descriptions: { vi: "d", en: "d" },
-            source_hashes: {},
+            sourceHashes: {},
             content: input.content,
-            imported_at: now,
-            lesson_group: "backend",
+            importedAt: now,
+            group: "backend",
             topic: "demo-topic",
-            source_key: null,
+            sourceKey: null,
         })
         .orIgnore()
         .execute()
@@ -61,31 +74,31 @@ const insertMcpTokens = async (
     now: Date,
 ): Promise<void> => {
     await manager
-        .createQueryBuilder()
+        .createQueryBuilder(McpTokenEntity, "mcp_access_tokens")
         .insert()
-        .into("mcp_access_tokens")
+        .into(McpTokenEntity)
         .values([
             {
-                learner_id: input.freeLearnerId,
+                learnerId: input.freeLearnerId,
                 name: "e2e",
-                token_digest: digestMcpToken(input.freeSecret),
+                tokenDigest: digestMcpToken(input.freeSecret),
                 hint: input.freeSecret.slice(-4),
-                created_at: now,
+                createdAt: now,
             },
             {
-                learner_id: input.premiumLearnerId,
+                learnerId: input.premiumLearnerId,
                 name: "e2e",
-                token_digest: digestMcpToken(input.premiumSecret),
+                tokenDigest: digestMcpToken(input.premiumSecret),
                 hint: input.premiumSecret.slice(-4),
-                created_at: now,
+                createdAt: now,
             },
             {
-                learner_id: input.freeLearnerId,
+                learnerId: input.freeLearnerId,
                 name: "old",
-                token_digest: digestMcpToken(input.revokedSecret),
+                tokenDigest: digestMcpToken(input.revokedSecret),
                 hint: "xxxx",
-                created_at: now,
-                revoked_at: now,
+                createdAt: now,
+                revokedAt: now,
             },
         ])
         .execute()
@@ -101,36 +114,52 @@ export const seedMcpCompanionFixture = async (
     await persistDemoTopic(manager)
     await insertMcpLesson(manager, input, now)
     await manager
-        .createQueryBuilder()
+        .createQueryBuilder(EntitlementEntity, "entitlements")
         .insert()
-        .into("entitlements")
+        .into(EntitlementEntity)
         .values({
-            learner_id: input.premiumLearnerId,
-            premium_until: new Date("2099-01-01T00:00:00.000Z"),
-            updated_at: now,
+            learnerId: input.premiumLearnerId,
+            premiumUntil: new Date("2099-01-01T00:00:00.000Z"),
+            updatedAt: now,
         })
         .execute()
     await insertMcpTokens(manager, input, now)
     await manager
-        .createQueryBuilder()
+        .createQueryBuilder(LessonAttemptEntity, "lesson_attempts")
         .insert()
-        .into("lesson_attempts")
+        .into(LessonAttemptEntity)
         .values({
-            learner_id: input.premiumLearnerId,
-            lesson_id: input.lessonId,
-            lesson_version: input.commit,
-            activity_id: "opener.q1",
+            learnerId: input.premiumLearnerId,
+            lessonId: input.lessonId,
+            lessonVersion: input.commit,
+            activityId: "opener.q1",
             revision: 1,
             kind: "choice",
             phase: "explain",
             locale: "vi",
-            is_diagnostic: false,
-            answer: {},
+            isDiagnostic: false,
+            answer: {
+                optionId: null,
+                text: null,
+                actionIds: null,
+                reachedStateId: null,
+                debrief: null,
+                files: null,
+            },
             status: "graded",
-            result: { correct: true },
-            submitted_at: now,
-            graded_at: now,
-            updated_at: now,
+            result: {
+                isDiagnostic: false,
+                correct: true,
+                options: [],
+                success: null,
+                reachedStateId: null,
+                criteria: [],
+                score: 1,
+                maxScore: 1,
+            },
+            submittedAt: now,
+            gradedAt: now,
+            updatedAt: now,
         })
         .execute()
 }

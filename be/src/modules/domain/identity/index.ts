@@ -12,9 +12,9 @@ export {
     MaybePrincipal,
     Public,
 } from "./identity.decorators"
-export type { CredentialAuthenticator, CredentialMetadata, CredentialPrincipal } from "./credential.contracts"
+export type { CredentialPrincipal } from "./credential.contracts"
 export { IdentityModule } from "./identity.module"
 export { identityEntities } from "./persistence/entities"
 export { IdentityEmailService } from "./identity-email.service"
 export { IdentitySignInService } from "./sign-in.service"
-export { toOptionalPrincipal, toPrincipal } from "./principal.mapper"
+export { toPrincipal } from "./principal.mapper"

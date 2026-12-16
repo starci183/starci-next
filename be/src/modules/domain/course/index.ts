@@ -2,6 +2,7 @@
  * The course capability of Essentials v2.
  */
 export { CourseCaseService } from "./course-case.service"
+export { toCaseResultInput, toCaseTraceInput } from "./course-case-upload.mapper"
 export { CourseCatalogService } from "./course-catalog.service"
 export { CourseLabService } from "./course-lab.service"
 export { CourseLabSeedSet } from "./course-lab-seed.service"
@@ -10,7 +11,7 @@ export { CourseSeedSet } from "./course-seed.service"
 export { CourseConceptGraphSeedSet } from "./course-concept-graph-seed.service"
 export { CourseRungService } from "./course-rung.service"
 export type { CourseRungFile } from "./course-rung.policy"
-export { COURSE_ERROR_KINDS, CourseError, CourseErrorCode } from "./errors/course.error"
+export { COURSE_ERROR_KINDS } from "./errors/course.error"
 export { COURSE_MESSAGES } from "./messages/course.messages"
 export { courseEntities } from "./persistence/entities"
 export { CourseModule } from "./course.module"

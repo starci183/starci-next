@@ -28,10 +28,10 @@ export interface CvPreviewParams {
     readonly learnerId: string
     /** The project. */
     readonly projectId: string
-    /** The concept, or null when a milestone is asked. */
-    readonly conceptId: string | null
-    /** The milestone, or null when a concept is asked. */
-    readonly milestoneId: string | null
+    /** The concept, or null/undefined when a milestone is asked. */
+    readonly conceptId?: string | null | undefined
+    /** The milestone, or null/undefined when a concept is asked. */
+    readonly milestoneId?: string | null | undefined
     /** The locale of the line. */
     readonly locale: ProjectLocale
 }
@@ -142,7 +142,9 @@ export class ProjectExtrasService {
     /** The CV line of one concept or one milestone of the learner's project as it would read now, with its proof. */
     async cvPreview(params: CvPreviewParams): Promise<CvPreviewView> {
         await assertSubscriber(this.entitlement, params.learnerId)
-        if ((params.conceptId === null) === (params.milestoneId === null)) {
+        const conceptId = params.conceptId ?? null
+        const milestoneId = params.milestoneId ?? null
+        if ((conceptId === null) === (milestoneId === null)) {
             throw new ProjectError({ code: ProjectErrorCode.InputInvalid })
         }
         const project = await this.projectOf(params.learnerId, params.projectId)
@@ -151,10 +153,10 @@ export class ProjectExtrasService {
         const set = await this.checkSet.current()
         const lessonIds = new Set(lessons.keys())
         const standing = projectStandingOf(set, projectKindOf(project), rows, lessonIds)
-        if (params.conceptId !== null) {
-            return this.conceptPreview(project, params, rows, standing, { set, lessonIds, conceptId: params.conceptId })
+        if (conceptId !== null) {
+            return this.conceptPreview(project, params, rows, standing, { set, lessonIds, conceptId })
         }
-        return this.milestonePreview(project, params, rows, standing, set, params.milestoneId ?? "")
+        return this.milestonePreview(project, params, rows, standing, set, milestoneId ?? "")
     }
 
     private async conceptPreview(

@@ -1,3 +1,4 @@
+import { toCaseResultInput, toCaseTraceInput } from "@modules/domain/course"
 import type { CredentialPrincipal } from "@modules/domain/identity"
 import type { PublicExecuteParams } from "@modules/platform/cqrs"
 import type { UploadCourseCaseRequest } from "../../application/upload-course-case.contracts"
@@ -9,8 +10,7 @@ import type {
 } from "./dto/relay-lab-case.input"
 
 /**
- * The `case.result` upload as the relay protocol writes it: GraphQL's null for an absent optional field becomes an absent field, and
- * the two fields the protocol allows to be null (`learnerCommit`, `failed.invariant`) stay null.
+ * The `case.result` upload as the relay protocol writes it.
  */
 export const toCaseResultParams = (
     credential: CredentialPrincipal,
@@ -19,30 +19,7 @@ export const toCaseResultParams = (
     request: {
         learnerId: credential.workspaceId,
         mutation: "relayLabCaseResult",
-        input: {
-            eventId: input.eventId,
-            taskId: input.taskId,
-            lessonId: input.lessonId,
-            caseId: input.caseId,
-            kind: input.kind,
-            status: input.status,
-            ranAt: input.ranAt,
-            durationMs: input.durationMs,
-            learnerCommit: input.learnerCommit ?? null,
-            chaos: input.chaos.map((each) => ({ key: each.key, value: each.value })),
-            upTo: input.upTo.map((each) => ({ caseId: each.caseId, status: each.status })),
-            ...(input.failed === null || input.failed === undefined
-                ? {}
-                : {
-                      failed: {
-                          invariant: input.failed.invariant ?? null,
-                          ...(input.failed.invariants == null ? {} : { invariants: input.failed.invariants }),
-                          message: input.failed.message,
-                          ...(input.failed.expected == null ? {} : { expected: input.failed.expected }),
-                          ...(input.failed.actual == null ? {} : { actual: input.failed.actual }),
-                      },
-                  }),
-        },
+        input: toCaseResultInput(input),
     },
 })
 
@@ -84,7 +61,7 @@ export const toCaseResetParams = (
     },
 })
 
-/** The `case.trace` upload as the relay protocol writes it: a GraphQL null of an optional field becomes an absent field, and `failed` is only ever true. */
+/** The `case.trace` upload as the relay protocol writes it. */
 export const toCaseTraceParams = (
     credential: CredentialPrincipal,
     input: RelayLabCaseTraceInput,
@@ -92,21 +69,6 @@ export const toCaseTraceParams = (
     request: {
         learnerId: credential.workspaceId,
         mutation: "relayLabCaseTrace",
-        input: {
-            eventId: input.eventId,
-            taskId: input.taskId,
-            lessonId: input.lessonId,
-            caseId: input.caseId,
-            ranAt: input.ranAt,
-            events: input.events.map((each) => ({
-                atMs: each.atMs,
-                service: each.service,
-                kind: each.kind,
-                text: each.text,
-                ...(each.amount == null ? {} : { amount: each.amount }),
-                ...(each.status == null ? {} : { status: each.status }),
-                ...(each.failed === true ? { failed: true } : {}),
-            })),
-        },
+        input: toCaseTraceInput(input),
     },
 })

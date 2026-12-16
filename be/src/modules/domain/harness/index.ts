@@ -26,7 +26,6 @@ export type {
     HarnessProofState,
     HarnessRawFile,
     HarnessStageView,
-    HarnessTextView,
     HarnessTool,
     HarnessTrapView,
 } from "./harness.contracts"
@@ -36,6 +35,18 @@ export { HarnessProofService } from "./harness-proof.service"
 export type { HarnessBindingView } from "./harness-proof.service"
 export { HarnessCiService } from "./harness-ci.service"
 export { HarnessReadService } from "./harness-read.service"
+export { HarnessViewerService } from "./harness-viewer.service"
+export {
+    toHarnessBuildSummaryWires,
+    toHarnessBuildWire,
+    toHarnessDoctorWire,
+    toHarnessDocSummaryWires,
+    toHarnessDocWire,
+    toHarnessGuideSummaryWires,
+    toHarnessGuideWire,
+    toHarnessHubWire,
+    toHarnessTrapWires,
+} from "./harness-wire.mapper"
 export {
     HarnessBuildsSeedSet,
     HarnessDocsSeedSet,

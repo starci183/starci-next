@@ -33,6 +33,12 @@ const PAIR_CODE_ATTEMPTS = 5
 
 const PAIRED_STATUSES: ReadonlyArray<string> = ["confirmed", "active"]
 
+/** Receipt confirming a device signing key is registered. */
+export interface RelayDeviceKeyReceipt {
+    /** Always true once the key is registered. */
+    readonly registered: boolean
+}
+
 @Injectable()
 /**
  * The device pairing of the learner relay, the gh-auth-login way: the CLI starts a pairing and polls with its secret
@@ -326,6 +332,12 @@ export class RelayDeviceService {
         throw new RelayError({
             code: held === null ? RelayErrorCode.DeviceRevoked : RelayErrorCode.DeviceKeyLocked,
         })
+    }
+
+    /** Registers the device signing key and returns the registration receipt. */
+    async registerKeyReceipt(deviceId: string, publicKey: string): Promise<RelayDeviceKeyReceipt> {
+        await this.registerKey(deviceId, publicKey)
+        return { registered: true }
     }
 
     /** The stored form of a typed user code; a code that cannot be one is not found. */

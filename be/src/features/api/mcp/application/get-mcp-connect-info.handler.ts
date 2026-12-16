@@ -15,6 +15,6 @@ export class GetMcpConnectInfoHandler extends ICQRSHandler<GetMcpConnectInfoQuer
     }
 
     protected override process(): Promise<McpConnectInfo> {
-        return Promise.resolve(this.tutor.connectInfo())
+        return this.tutor.readConnectInfo()
     }
 }

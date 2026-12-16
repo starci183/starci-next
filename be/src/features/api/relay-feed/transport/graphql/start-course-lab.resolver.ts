@@ -5,6 +5,7 @@ import { InjectCommandBus } from "@modules/platform/cqrs"
 import { StartCourseLabCommand } from "../../application/start-course-lab.command"
 import { StartCourseLabInput } from "./dto/course-lab.input"
 import { CourseLabRequestedType } from "./dto/course-lab.type"
+import { toStartCourseLabParams } from "./relay-feed.mapper"
 
 @Resolver()
 /**
@@ -20,15 +21,6 @@ export class StartCourseLabResolver {
         @CurrentPrincipal() identity: IdentityPrincipal,
         @Args("input") input: StartCourseLabInput,
     ): Promise<CourseLabRequestedType> {
-        return this.commandBus.execute(
-            new StartCourseLabCommand({
-                request: {
-                    courseId: input.courseId,
-                    lessonId: input.lessonId,
-                    ...(input.dir === undefined || input.dir === null ? {} : { dir: input.dir }),
-                },
-                principal: { id: identity.subject, role: "authenticated" },
-            }),
-        )
+        return this.commandBus.execute(new StartCourseLabCommand(toStartCourseLabParams(identity, input)))
     }
 }

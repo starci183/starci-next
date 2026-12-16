@@ -407,10 +407,10 @@ export const auditViewOf = (audit: NonNullable<CourseLabRecord["audit"]>): Cours
     checked: audit.checked,
     reader: audit.reader,
     prerequisites: audit.prerequisites ?? [],
-    pages: audit.pages.map((each) => ({ page: each.page, verdict: each.verdict, note: each.note })),
+    pages: audit.pages.map((each) => ({ pageId: each.page, verdict: each.verdict, note: each.note })),
     findings: audit.findings.map((each) => ({
         id: each.id,
-        page: each.page,
+        pageId: each.page,
         kind: each.kind,
         quote: each.quote,
         why: each.why,

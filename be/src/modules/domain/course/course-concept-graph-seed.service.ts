@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityTarget, FindOptionsWhere } from "typeorm"
+import type { EntityManager, EntityTarget, FindOptionsWhere } from "typeorm"
+import { InjectClock, type Clock } from "@modules/platform/clock"
+import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { SeedSet } from "@modules/integrations/seed"
 import {
     conceptGraphRecordCheckOf,
@@ -21,6 +23,10 @@ export class CourseConceptGraphSeedSet extends CourseVersionedSeedService<Course
     readonly set = "essentials-concept-graph"
     protected readonly entity: EntityTarget<CourseConceptGraphEntity> = CourseConceptGraphEntity
     protected readonly immutableCode = "COURSE_VERSION_IMMUTABLE"
+
+    constructor(@InjectEntityManagerOf("core") entityManager: EntityManager, @InjectClock() clock: Clock) {
+        super(entityManager, clock)
+    }
 
     protected judge(key: string, value: unknown): SeedJudgeResult {
         return judgeVersionedRecord(

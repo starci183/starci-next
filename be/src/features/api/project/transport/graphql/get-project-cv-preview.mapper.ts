@@ -12,8 +12,8 @@ export const toGetProjectCvPreviewParams = (
 ): ExecuteParams<GetProjectCvPreviewRequest> => ({
     request: {
         projectId: input.projectId,
-        conceptId: input.conceptId ?? null,
-        milestoneId: input.milestoneId ?? null,
+        conceptId: input.conceptId,
+        milestoneId: input.milestoneId,
         locale: input.locale,
     },
     principal: toPrincipal(identity),

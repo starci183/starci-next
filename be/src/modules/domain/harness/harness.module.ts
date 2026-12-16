@@ -4,6 +4,7 @@ import { HarnessCiService } from "./harness-ci.service"
 import { HarnessImportService } from "./harness-import.service"
 import { HarnessProofService } from "./harness-proof.service"
 import { HarnessReadService } from "./harness-read.service"
+import { HarnessViewerService } from "./harness-viewer.service"
 import { HARNESS_SOURCE } from "./harness-source.port"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./harness.module-definition"
 
@@ -19,11 +20,12 @@ export class HarnessModule extends ConfigurableModuleClass {
                 ...(base.providers ?? []),
                 HarnessImportService,
                 HarnessReadService,
+                HarnessViewerService,
                 HarnessProofService,
                 HarnessCiService,
                 { provide: HARNESS_SOURCE, useValue: harnessDirectory },
             ],
-            exports: [HarnessImportService, HarnessReadService, HarnessProofService, HarnessCiService],
+            exports: [HarnessImportService, HarnessReadService, HarnessViewerService, HarnessProofService, HarnessCiService],
         }
     }
 }

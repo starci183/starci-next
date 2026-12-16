@@ -1,8 +1,5 @@
-import { defineCapabilityModule } from "@starci/nest-kit"
-import { MCP_INDEX_OPTIONS } from "./mcp-index.decorators"
+import { defineConfigurableModule } from "@starci/nest-kit"
 import type { McpIndexOptions } from "./mcp-index.options"
 
-/** The configurable-module base of the semantic index; `isGlobal` is decided by the app root. */
-export const { ConfigurableModuleClass, OPTIONS_TYPE } = defineCapabilityModule<McpIndexOptions>({
-    optionsInjectionToken: MCP_INDEX_OPTIONS,
-})
+/** The configurable-module base of the semantic index. */
+export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } = defineConfigurableModule<McpIndexOptions>()

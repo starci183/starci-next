@@ -6,4 +6,6 @@ export interface GetLessonRequest {
     readonly id: string
     /** The locale of the text. */
     readonly locale: LessonLocale
+    /** The signed-in learner id, when present on this public read. */
+    readonly viewerId?: string | undefined
 }

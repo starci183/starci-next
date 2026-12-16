@@ -102,7 +102,7 @@ export interface ServerFactory {
  * closed over that learner's id, so a call can only ever act for the signed-in owner of the access token. The server is cheap
  * and made per request (stateless Streamable HTTP).
  */
-export class McpServerFactory implements ServerFactory {
+export class McpServerService implements ServerFactory {
     constructor(private readonly tutor: McpTutorService) {}
 
     /**

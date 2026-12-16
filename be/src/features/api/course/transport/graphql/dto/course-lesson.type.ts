@@ -667,8 +667,8 @@ export class CourseArchitectureType {
 /** How the reader of the audit got through one page. */
 export class CourseAuditPageType {
     /** The page id (`intro`, `setup`, `architecture`, `happy`, `unhappy`, `pattern`, `submit`). */
-    @Field(() => String)
-    page!: string
+    @Field(() => String, { name: "page" })
+    pageId!: string
 
     /** `de` read through, `vap` stumbled, `mat-dau` lost the thread. */
     @Field(() => String)
@@ -687,8 +687,8 @@ export class CourseAuditFindingType {
     id!: string
 
     /** The page the quote stands on. */
-    @Field(() => String)
-    page!: string
+    @Field(() => String, { name: "page" })
+    pageId!: string
 
     /** `lint` a rule a checker could catch, `bien-tap` an editor's judgement. */
     @Field(() => String)

@@ -6,6 +6,7 @@ import { AttemptFairUseService } from "./attempt-fair-use.service"
 import { AttemptGuestService } from "./attempt-guest.service"
 import { AttemptMarkService } from "./attempt-mark.service"
 import { AttemptOpenerService } from "./attempt-opener.service"
+import { AttemptProgressService } from "./attempt-progress.service"
 import { AttemptProofService } from "./attempt-proof.service"
 import { AttemptReadService } from "./attempt-read.service"
 import { AttemptService } from "./attempt.service"
@@ -35,11 +36,13 @@ export class AttemptModule extends ConfigurableModuleClass {
                 AttemptOpenerService,
                 AttemptMarkService,
                 AttemptGuestService,
+                AttemptProgressService,
             ],
             exports: [
                 AttemptGuestService,
                 AttemptOpenerService,
                 AttemptMarkService,
+                AttemptProgressService,
                 AttemptService,
                 AttemptReadService,
                 AttemptFairUseService,
