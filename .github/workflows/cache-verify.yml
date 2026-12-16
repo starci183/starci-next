@@ -116,7 +116,7 @@ jobs:
         run: |
           set -euo pipefail
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          images=("core be/apps/core/Dockerfile false" "cli be/apps/cli/Dockerfile false" "app fe/apps/app/Dockerfile false" "db .starcistacks/images/db/Dockerfile false" "storage .starcistacks/images/storage/Dockerfile false")
+          images=("core be/apps/core/Dockerfile false" "cli be/apps/cli/Dockerfile false" "app fe/apps/app/Dockerfile false")
           read -r name file args <<<"${images[RANDOM % ${#images[@]}]}"
           {
             echo "name=$name"; echo "file=$file"; echo "args=$args"

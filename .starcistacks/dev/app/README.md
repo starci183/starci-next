@@ -4,6 +4,16 @@ The development stack is native-process: Docker Compose runs only the infrastruc
 
 What runs is the `local` block of `environments.dev/app` in `.starcistacks/application-stacks.yaml` and `.starcistacks/dev/app/infra/compose/compose.yaml` (PROJECT-STACKS-6). The stack installs and builds the project, starts its infrastructure, configures the database roles, migrates the database, loads the pinned content and dev demo fixtures, then starts the native processes. The process declarations name the sealed members each receives through a `<KEY>_FILE` setting.
 
+## Database and public media
+
+Compose pulls the same StarCi PostgreSQL and MinIO digests as the Helm chart. PostgreSQL keeps `db-data` and MinIO keeps `storage-data`. A healthy storage service means the S3 endpoint is ready.
+
+The harness runs `storage-init` once after storage becomes healthy. The job reads the storage grant and the repository's `statics/` mount in read-only mode. It copies only supported image and video files into temporary memory, hashes that snapshot and skips the upload when the bucket already records that digest. A successful mirror updates the bucket's statics digest marker and grants anonymous downloads on `statics/` only. Existing objects are retained. A failed mirror leaves the prior digest in place for the next attempt.
+
+The job exits after publishing. It has no public port or persistent volume and does not appear among the long-running services. If it fails, verify the storage grant and access to the development bucket, then repeat `starci app stack up --env dev/app --execute`.
+
+## Stack commands
+
 | Command | Operation |
 | --- | --- |
 | prepare | `starci app stack prepare --env dev/app --execute`: opens the sealed custody and runs the setup steps (codegen, package and core builds). |

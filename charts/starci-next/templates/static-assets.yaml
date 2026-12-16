@@ -1,0 +1,73 @@
+{{- $storage := .Values.services.storage -}}
+{{- $config := $storage.env -}}
+{{- if not (regexMatch "^[a-z0-9]+(-[a-z0-9]+)*$" (required "A statics bucket is required" $config.STATICS_BUCKET)) -}}
+{{- fail "STATICS_BUCKET must be a bucket name" -}}
+{{- end -}}
+{{- if not (regexMatch "^[a-z0-9]+(-[a-z0-9]+)*$" (required "A statics prefix is required" $config.STATICS_PREFIX)) -}}
+{{- fail "STATICS_PREFIX must be one non-empty path segment" -}}
+{{- end -}}
+{{- if not (has $config.STATICS_PUBLIC (list "download" "none")) -}}
+{{- fail "STATICS_PUBLIC must be download or none" -}}
+{{- end -}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-static-assets
+  labels: {app.kubernetes.io/instance: {{ .Release.Name }}}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 2
+  template:
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{name: registry-deploy}]
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: static-assets
+          image: {{ include "app.ref" (list . "static-assets") | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 25m, memory: 32Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              set -u
+              umask 077
+              export MC_CONFIG_DIR=/tmp/.mc
+              endpoint=http://storage:{{ $storage.port }}
+              until wget -q -T 4 -O /dev/null "$endpoint/minio/health/ready"; do sleep 2; done
+              mc alias set store "$endpoint" "$(cat "$MINIO_ROOT_USER_FILE")" "$(cat "$MINIO_ROOT_PASSWORD_FILE")" >/dev/null
+              mc mb --ignore-existing "store/$STATICS_BUCKET" >/dev/null
+              target="store/$STATICS_BUCKET/$STATICS_PREFIX/"
+              mc mirror --overwrite --quiet /statics "$target"
+              if [ "$STATICS_PUBLIC" = download ]; then mc anonymous set download "$target" >/dev/null; fi
+          env:
+            {{- range $key := list "STATICS_BUCKET" "STATICS_PREFIX" "STATICS_PUBLIC" "MINIO_ROOT_USER_FILE" "MINIO_ROOT_PASSWORD_FILE" }}
+            - name: {{ $key }}
+              value: {{ index $config $key | quote }}
+            {{- end }}
+          volumeMounts:
+            - {name: storage, mountPath: /run/app/storage, readOnly: true}
+            - {name: temp, mountPath: /tmp}
+      volumes:
+        - name: temp
+          emptyDir: {medium: Memory, sizeLimit: 16Mi}
+        - name: storage
+          secret:
+            secretName: storage
+            items:
+              - {key: STORAGE_ACCESS_KEY_ID, path: STORAGE_ACCESS_KEY_ID}
+              - {key: STORAGE_SECRET_ACCESS_KEY, path: STORAGE_SECRET_ACCESS_KEY}
