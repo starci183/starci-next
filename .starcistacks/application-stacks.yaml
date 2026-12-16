@@ -77,7 +77,6 @@ images:
     pushSecret: {username: REGISTRY_PUSH_USER, "password": REGISTRY_PUSH_TOKEN}
     visibility: private
   jobs:
-    - migrate
     - static-assets
   charts:
     - path: charts/starci-next

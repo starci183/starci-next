@@ -16,7 +16,7 @@ While cutover is pending, `vps` and `vps-ci` still belong to the live Swarm. Nev
 
 The chart pulls PostgreSQL and MinIO directly from the StarCi repositories on GHCR. The chart defaults pin `images.db` and `images.storage` by digest. Verify pull access from the node before provisioning. Changing the application tag leaves both images fixed. Development Compose pulls the same digests and uploads its media through `storage-init`.
 
-Use the verified release tag with `image.tag` or its exact `sha-<commit>` candidate image tag. The `static-assets` job resolves the same registry prefix and tag as `migrate`. For an explicit digest override set `images.static-assets` to the verified payload reference. The registry pull secret and the namespace's storage credentials must exist before the first data-only install.
+Use the verified release tag with `image.tag` or its exact `sha-<commit>` candidate image tag. The `static-assets` job resolves the same registry prefix and tag as `cli`. For an explicit digest override set `images.static-assets` to the verified payload reference. The registry pull secret and the namespace's storage credentials must exist before the first data-only install.
 
 After install or upgrade, in both data-only and full modes, the job waits for MinIO and mirrors the packaged public files into the configured bucket and prefix via S3. It adds or overwrites matching keys and leaves other objects intact. Only the configured prefix receives public download access. The job has a five-minute deadline. On failure inspect its status, verify access and repeat the Helm upgrade before switching traffic. Restore user uploads from the environment's own backup.
 

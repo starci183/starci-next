@@ -24,7 +24,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: {{ $phase }}
-          image: {{ include "app.ref" (list $ "migrate") | quote }}
+          image: {{ include "app.ref" (list $ "cli") | quote }}
           command: ["/bin/sh", "-ec"]
           args:
             - |
