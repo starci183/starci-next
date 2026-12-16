@@ -2,7 +2,7 @@ import { Column, Entity, PrimaryGeneratedColumn, Unique } from "typeorm"
 
 @Entity("lesson_hint_uses")
 @Unique("lesson_hint_uses_natural_key", ["learnerId", "lessonId", "scenarioId"])
-/** One scenario hint a learner asked for: the lesson then reads "có hỗ trợ". Written once per learner, lesson and scenario. */
+/** One scenario hint a learner asked for: marks the lesson as assisted. Written once per learner, lesson and scenario. */
 export class LessonHintUseEntity {
     /** The learner. */
     @Column({ name: "learner_id", type: "uuid" })

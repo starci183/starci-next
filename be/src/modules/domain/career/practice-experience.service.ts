@@ -23,8 +23,8 @@ export class PracticeExperienceService {
     async claim(params: ClaimPracticeExperienceParams): Promise<ExperienceItemView> {
         const lookup = { learnerId: params.learnerId, patternId: params.patternId }
         const [vi, en] = await Promise.all([
-            this.practice.completion({ ...lookup, locale: "vi" }),
-            this.practice.completion({ ...lookup, locale: "en" }),
+            this.practice.getCompletion({ ...lookup, locale: "vi" }),
+            this.practice.getCompletion({ ...lookup, locale: "en" }),
         ])
         const refusal = practiceRefusalOf(vi)
         if (refusal !== null) throw new CareerError({ code: refusal })

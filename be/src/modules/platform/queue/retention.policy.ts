@@ -17,8 +17,19 @@ const byKind: Readonly<Record<string, JobRetention>> = {
 export const retentionOf = (kind: string): JobRetention =>
     Object.hasOwn(byKind, kind) ? byKind[kind] ?? standard : standard
 
+/** Age retention setting in seconds for finished BullMQ jobs. */
+export interface RetentionAge {
+    readonly age: number
+}
+
+/** BullMQ completed and failed job retention options. */
+export interface BrokerRetentionOptions {
+    readonly removeOnComplete: RetentionAge
+    readonly removeOnFail: RetentionAge
+}
+
 /** BullMQ applies each age to the corresponding finished set of this queue. */
-export const brokerRetention = (kind: string): { removeOnComplete: { age: number }; removeOnFail: { age: number } } => {
+export const brokerRetention = (kind: string): BrokerRetentionOptions => {
     const policy = retentionOf(kind)
     return { removeOnComplete: { age: policy.completedSeconds }, removeOnFail: { age: policy.failedSeconds } }
 }

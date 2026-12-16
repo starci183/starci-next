@@ -42,8 +42,7 @@ const buildWithoutConnection = async () => {
 
 const claimed: ClaimedJob = { correlationId: "request-1", jobId: "j-1", kind: "mail", fencingToken: 3, currentStep: null, payload: { id: "m-1" } }
 
-describe("JobClaimService", () => {
-    describe("claim", () => {
+describe("JobClaimService claim", () => {
         it("claims the delivery in one statement and returns the job with the bumped token", async () => {
             const manager = mockEntityManager({
                 query: [
@@ -210,4 +209,3 @@ describe("JobClaimService", () => {
             })
         })
     })
-})

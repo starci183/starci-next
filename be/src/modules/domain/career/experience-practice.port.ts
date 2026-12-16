@@ -18,7 +18,7 @@ export interface ExperiencePracticeLookup {
  */
 export interface ExperiencePracticeSource {
     /** What the learner has accepted in the pattern and whether a solution was revealed first. */
-    completion(lookup: ExperiencePracticeLookup): Promise<PracticePatternEvidence>
+    getCompletion(lookup: ExperiencePracticeLookup): Promise<PracticePatternEvidence>
 }
 
 /** Token of the practice source of the experience engine. */

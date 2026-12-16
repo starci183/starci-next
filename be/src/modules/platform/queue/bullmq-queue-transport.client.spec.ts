@@ -64,7 +64,7 @@ describe("BullmqQueueTransportClient connection", () => {
     })
 })
 
-describe("BullmqQueueTransportClient jobs and schedulers", () => {
+describe("BullmqQueueTransportClient jobs", () => {
     it("adds idempotent jobs with the queue retry and retention policy", async () => {
         const { client, queue, factory } = await build()
         const payload = { orderId: "order-1" }
@@ -107,7 +107,9 @@ describe("BullmqQueueTransportClient jobs and schedulers", () => {
         })
         expect(factory.queue).not.toHaveBeenCalled()
     })
+})
 
+describe("BullmqQueueTransportClient schedulers", () => {
     it("upserts schedulers with their payload or an empty payload", async () => {
         const { client, queue } = await build()
 

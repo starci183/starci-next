@@ -2,7 +2,7 @@ import { Column, Entity, PrimaryGeneratedColumn, Unique } from "typeorm"
 
 @Entity("lesson_section_reads")
 @Unique("lesson_section_reads_natural_key", ["learnerId", "lessonId", "sectionId"])
-/** One article section a learner marked as read: it clears the "nên đọc kỹ" mark. Written once per learner, lesson and section. */
+/** One article section a learner marked as read: it clears the careful-reading mark. Written once per learner, lesson and section. */
 export class LessonSectionReadEntity {
     /** The learner. */
     @Column({ name: "learner_id", type: "uuid" })

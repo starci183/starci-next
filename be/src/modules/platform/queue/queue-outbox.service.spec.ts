@@ -5,7 +5,7 @@ import { QueueOutboxService } from "./queue-outbox.service"
 
 // The statement callDbFunction of platform/database sends for queue_write.
 const INSERT_QUEUE_ROW = 'SELECT * FROM "public"."queue_write"($1, $2, $3, $4)'
-import { QueueErrorCode } from "./errors/queue.error"
+import { QueueError, QueueErrorCode } from "./errors/queue.error"
 
 const AT = "2026-02-03T04:05:06.000Z"
 
@@ -36,12 +36,12 @@ describe("QueueOutboxService", () => {
         it("leaves no row behind when the transaction rolls back", async () => {
             const { outbox } = await build()
             const tx = fakeTransaction(mockEntityManager({ query: [INSERT_QUEUE_ROW, []] }))
-            const failure = new Error("the change failed")
+            const failure = new QueueError({ code: QueueErrorCode.CorrelationInvalid })
 
             await expect(
                 tx.em.transaction(async (manager) => {
                     await outbox.write(manager, "mail", { id: "m-1" }, "request-1")
-                    return Promise.reject(failure)
+                    throw failure
                 }),
             ).rejects.toBe(failure)
 

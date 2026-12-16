@@ -41,7 +41,6 @@ export type {
     PracticeReadinessView,
     PracticeSolutionView,
     PracticeSourceFile,
-    PracticeSubmissionItemView,
     PracticeSubmissionsPageView,
     PracticeSubmissionView,
 } from "./practice.contracts"

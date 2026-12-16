@@ -1,6 +1,5 @@
 export type { Locale, MessageBundle } from "./i18n.contracts"
 export {
-    AcceptedLocale,
     InjectMessageCatalog,
     InjectRequestLocale,
     MESSAGE_CATALOG,

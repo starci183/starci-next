@@ -5,15 +5,25 @@ import { DatabaseError, DatabaseErrorCode } from "./errors/database.error"
 
 const DATABASE_CLIENT = Symbol("database-client")
 
+interface DatabaseClientFunctions {
+    readonly advisoryXactLock: typeof advisoryXactLock
+    readonly callDbFunction: typeof callDbFunction
+    readonly notify: typeof notify
+}
+
+interface JobClaimRow {
+    readonly id: string
+}
+
+interface ToRegprocRow {
+    readonly to_regproc: string | null
+}
+
 const setup = async () => {
     const moduleRef = await Test.createTestingModule({
         providers: [{ provide: DATABASE_CLIENT, useFactory: () => ({ advisoryXactLock, callDbFunction, notify }) }],
     }).compile()
-    return moduleRef.get<{
-        readonly advisoryXactLock: typeof advisoryXactLock
-        readonly callDbFunction: typeof callDbFunction
-        readonly notify: typeof notify
-    }>(DATABASE_CLIENT)
+    return moduleRef.get<DatabaseClientFunctions>(DATABASE_CLIENT)
 }
 
 /** What `callDbFunction` throws for `name`, or null when it builds a call. */
@@ -32,7 +42,7 @@ describe("callDbFunction", () => {
         const client = await setup()
         const manager = mockEntityManager({ query: ['SELECT * FROM "public"."job_claim"($1, $2)', [{ id: "job-1" }]] })
 
-        const rows = await client.callDbFunction<{ id: string }>(manager, "public.job_claim", ["mail", 3])
+        const rows = await client.callDbFunction<JobClaimRow>(manager, "public.job_claim", ["mail", 3])
 
         expect(rows).toEqual([{ id: "job-1" }])
         expect(manager.query).toHaveBeenCalledWith('SELECT * FROM "public"."job_claim"($1, $2)', ["mail", 3])
@@ -44,7 +54,7 @@ describe("callDbFunction", () => {
             query: ['SELECT * FROM "pg_catalog"."to_regproc"($1)', [{ to_regproc: null }]],
         })
 
-        const rows = await client.callDbFunction<{ to_regproc: string | null }>(manager, "to_regproc", [
+        const rows = await client.callDbFunction<ToRegprocRow>(manager, "to_regproc", [
             "public.job_claim",
         ])
 

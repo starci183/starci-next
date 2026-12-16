@@ -1,4 +1,4 @@
-import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { LEARNER } from "@tests/fixtures/builders/attempt.builder"
 import { simulationActivityOf } from "@tests/fixtures/builders/lesson.builder"
@@ -7,7 +7,7 @@ import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { AttemptSimulationService } from "./attempt-simulation.service"
 import { AttemptErrorCode } from "./errors/attempt.error"
-import { UPSERT_SIMULATION_PROGRESS } from "./persistence/attempt.sql"
+import { LessonSimulationProgressEntity } from "./persistence/entities/lesson-simulation-progress.entity"
 
 const NOW = new Date("2026-11-11T09:00:00.000Z")
 const activity = simulationActivityOf("en")
@@ -26,25 +26,16 @@ const params = {
     actionIds: [A1],
 } as const
 
-const SAVED_ROW = {
-    activity_id: "demo--explore",
-    current_state_id: S1,
-    action_ids: [A1],
-    tried_transition_ids: [T1],
-    updated_at: NOW,
-}
-
-const build = async (
-    phase: "explore" | "retrieval" = "explore",
-    saved: ReadonlyArray<typeof SAVED_ROW> = [SAVED_ROW],
-) => {
-    const em = mockEntityManager({ query: [UPSERT_SIMULATION_PROGRESS, saved] })
+const build = async (phase: "explore" | "retrieval" = "explore") => {
+    const em = mockEntityManager()
+    em.findOne.mockResolvedValue(null)
+    const tx = fakeTransaction(em)
     const content = mock<LessonContentService>()
     content.activity.mockResolvedValue({ activity, phase })
     const moduleRef = await Test.createTestingModule({
         providers: [
             AttemptSimulationService,
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LessonContentService, useValue: content },
         ],
@@ -59,16 +50,20 @@ describe("AttemptSimulationService save", () => {
         const view = await service.save(params)
 
         expect(content.requireAccess).toHaveBeenCalledWith({ learnerId: LEARNER, phase: "explore" })
-        expect(em.query).toHaveBeenCalledWith(UPSERT_SIMULATION_PROGRESS, [
-            LEARNER,
-            "demo-lesson",
-            "demo--explore",
-            "v1",
-            S1,
-            [A1],
-            [T1],
-            NOW,
-        ])
+        expect(em.upsert).toHaveBeenCalledWith(
+            LessonSimulationProgressEntity,
+            {
+                learnerId: LEARNER,
+                lessonId: "demo-lesson",
+                activityId: "demo--explore",
+                lessonVersion: "v1",
+                currentStateId: S1,
+                actionIds: [A1],
+                triedTransitionIds: [T1],
+                updatedAt: NOW,
+            },
+            ["learnerId", "lessonId", "activityId"],
+        )
         expect(view).toEqual({
             activityId: "demo--explore",
             currentStateId: S1,
@@ -84,13 +79,7 @@ describe("AttemptSimulationService save", () => {
         await expect(service.save({ ...params, currentStateId: S0 })).rejects.toMatchObject({
             code: AttemptErrorCode.AnswerInvalid,
         })
-        expect(em.query).not.toHaveBeenCalled()
-    })
-
-    it("is not saved when the upsert answers no row", async () => {
-        const { service } = await build("explore", [])
-
-        await expect(service.save(params)).rejects.toMatchObject({ code: AttemptErrorCode.NotSaved })
+        expect(em.upsert).not.toHaveBeenCalled()
     })
 
     it("refuses a review activity", async () => {

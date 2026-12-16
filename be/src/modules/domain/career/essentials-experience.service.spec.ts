@@ -1,32 +1,32 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, mock } from "@starci/jest-preset"
-import { AttemptReadService, type LessonProgressView } from "@modules/domain/attempt"
-import { LessonReadService, type LessonView } from "@modules/domain/lesson"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_LEARNER, CAREER_NOW } from "@tests/fixtures/builders/career.builder"
 import type { ExperienceItemView } from "./career.contracts"
+import type { EssentialsLessonView, EssentialsProgressView } from "./essentials-evidence.policy"
 import { EssentialsExperienceService } from "./essentials-experience.service"
+import {
+    ESSENTIALS_ATTEMPTS,
+    ESSENTIALS_LESSONS,
+    type EssentialsAttemptSource,
+    type EssentialsLessonSource,
+} from "./essentials-sources.port"
 import { EXPERIENCE_PRODUCER, type ExperienceProducer } from "./experience-producer.port"
 
-const lessonOf = (title: string): LessonView => {
-    const lesson = mock<LessonView>()
-    Object.assign(lesson, {
-        id: "request-lifecycle",
-        title,
-        implementation: "typescript",
-        learningOutcomes: [{ id: "o1", text: "Guards" }],
-    })
-    return lesson
-}
+const lessonOf = (title: string): EssentialsLessonView => ({
+    id: "request-lifecycle",
+    title,
+    implementation: "typescript",
+    learningOutcomes: [{ id: "o1", text: "Guards" }],
+})
 
 const build = async () => {
     const producer = mock<ExperienceProducer>()
     producer.produce.mockResolvedValue(mock<ExperienceItemView>())
-    const attempts = mock<AttemptReadService>()
-    const progress = mock<LessonProgressView>()
-    Object.assign(progress, { outcomes: [{ id: "o1", understood: 2, proved: 2 }] })
+    const attempts = mock<EssentialsAttemptSource>()
+    const progress: EssentialsProgressView = { outcomes: [{ id: "o1", proved: 2 }] }
     attempts.progress.mockResolvedValue(progress)
-    const lessons = mock<LessonReadService>()
+    const lessons = mock<EssentialsLessonSource>()
     lessons.find.mockImplementation((params) =>
         Promise.resolve(lessonOf(params.locale === "vi" ? "Lifecycle VI" : "Lifecycle")),
     )
@@ -35,8 +35,8 @@ const build = async () => {
             EssentialsExperienceService,
             { provide: CLOCK, useValue: new FakeClock(CAREER_NOW) },
             { provide: EXPERIENCE_PRODUCER, useValue: producer },
-            { provide: AttemptReadService, useValue: attempts },
-            { provide: LessonReadService, useValue: lessons },
+            { provide: ESSENTIALS_ATTEMPTS, useValue: attempts },
+            { provide: ESSENTIALS_LESSONS, useValue: lessons },
         ],
     }).compile()
     return { service: moduleRef.get(EssentialsExperienceService), producer, lessons }
@@ -66,7 +66,7 @@ describe("EssentialsExperienceService record", () => {
         expect(lessons.find).not.toHaveBeenCalled()
     })
 
-    it("hands the producer the proved lesson of a project, read from the attempt and lesson capabilities", async () => {
+    it("hands the producer the proved lesson of a project", async () => {
         const { service, producer } = await build()
         const project = { projectId: "p-1", title: "Shop", language: "go" }
 

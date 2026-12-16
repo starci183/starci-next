@@ -6,18 +6,20 @@ const ID = "30000000-0000-4000-8000-000000000001"
 
 const INPUT_POLICY: unique symbol = Symbol("notification.input-policy")
 
+interface NotificationInputPolicyExports {
+    readonly isUuid: typeof isUuid
+    readonly markTarget: typeof markTarget
+    readonly pageLimit: typeof pageLimit
+    readonly preparedNotification: typeof preparedNotification
+}
+
 const build = async () => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             { provide: INPUT_POLICY, useFactory: () => ({ isUuid, markTarget, pageLimit, preparedNotification }) },
         ],
     }).compile()
-    return moduleRef.get<{
-        isUuid: typeof isUuid
-        markTarget: typeof markTarget
-        pageLimit: typeof pageLimit
-        preparedNotification: typeof preparedNotification
-    }>(INPUT_POLICY)
+    return moduleRef.get<NotificationInputPolicyExports>(INPUT_POLICY)
 }
 
 const refused = (code: NotificationErrorCode): NotificationError => new NotificationError({ code })

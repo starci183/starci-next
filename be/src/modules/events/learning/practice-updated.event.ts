@@ -1,5 +1,11 @@
-import { defineEvent } from "@modules/integrations/bus"
+import { BUS_ERROR_CODES, BusError, defineEvent, type EventDefinition } from "@modules/platform/event-bus"
 import { isRecord } from "@modules/platform/primitives"
+import {
+    optionalPayloadString,
+    requirePayloadCount,
+    requirePayloadRecord,
+    requirePayloadString,
+} from "@modules/events/shared"
 
 /** Per-pattern completion summary carried inside `PracticeUpdatedPayload`. */
 export interface PracticePatternSummary {
@@ -21,61 +27,41 @@ export interface PracticeUpdatedPayload {
     readonly updatedAt: string
 }
 
-const requireString = (record: Record<string, unknown>, key: string): string => {
-    const value = record[key]
-    if (typeof value !== "string" || value.trim().length === 0) {
-        throw new TypeError(`Invalid ${key}: expected non-empty string`)
-    }
-    return value
-}
-
-const requireCount = (record: Record<string, unknown>, key: string): number => {
-    const value = record[key]
-    if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
-        throw new TypeError(`Invalid ${key}: expected non-negative integer`)
-    }
-    return value
-}
-
-const nullableString = (record: Record<string, unknown>, key: string): string | null => {
-    const value = record[key]
-    if (value === null || value === undefined) return null
-    if (typeof value !== "string" || value.trim().length === 0) {
-        throw new TypeError(`Invalid ${key}: expected non-empty string or null`)
-    }
-    return value
-}
-
 const parsePatterns = (raw: unknown): Readonly<Record<string, PracticePatternSummary>> => {
-    if (!isRecord(raw)) throw new TypeError("Invalid patterns: expected object")
+    if (!isRecord(raw)) {
+        throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: "patterns" } })
+    }
     const result: Record<string, PracticePatternSummary> = {}
     for (const [patternId, entry] of Object.entries(raw)) {
-        if (!isRecord(entry)) throw new TypeError(`Invalid patterns.${patternId}: expected object`)
+        if (!isRecord(entry)) {
+            throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: `patterns.${patternId}` } })
+        }
         result[patternId] = {
-            titleVi: requireString(entry, "titleVi"),
-            titleEn: requireString(entry, "titleEn"),
-            problemCount: requireCount(entry, "problemCount"),
-            acceptedCount: requireCount(entry, "acceptedCount"),
-            viewedCount: requireCount(entry, "viewedCount"),
-            language: nullableString(entry, "language"),
+            titleVi: requirePayloadString(entry, "titleVi"),
+            titleEn: requirePayloadString(entry, "titleEn"),
+            problemCount: requirePayloadCount(entry, "problemCount"),
+            acceptedCount: requirePayloadCount(entry, "acceptedCount"),
+            viewedCount: requirePayloadCount(entry, "viewedCount"),
+            language: optionalPayloadString(entry, "language"),
         }
     }
     return result
 }
 
 /** Domain event published by learning when a learner's practice summary changes. */
-export const PracticeUpdatedEvent = defineEvent<PracticeUpdatedPayload>({
-    topic: "learning.practice-updated",
-    version: 1,
-    parse: (raw: unknown): PracticeUpdatedPayload => {
-        if (!isRecord(raw)) throw new TypeError("PracticeUpdatedPayload must be an object")
-        return {
-            learnerId: requireString(raw, "learnerId"),
-            solvedCount: requireCount(raw, "solvedCount"),
-            acceptedSubmissions: requireCount(raw, "acceptedSubmissions"),
-            patterns: parsePatterns(raw["patterns"]),
-            lastSubmissionAt: nullableString(raw, "lastSubmissionAt"),
-            updatedAt: requireString(raw, "updatedAt"),
-        }
-    },
-})
+export const PracticeUpdatedEvent: EventDefinition<PracticeUpdatedPayload> =
+    defineEvent<PracticeUpdatedPayload>({
+        topic: "learning.practice-updated",
+        version: 1,
+        parse: (raw: unknown): PracticeUpdatedPayload => {
+            const record = requirePayloadRecord(raw, "PracticeUpdatedPayload")
+            return {
+                learnerId: requirePayloadString(record, "learnerId"),
+                solvedCount: requirePayloadCount(record, "solvedCount"),
+                acceptedSubmissions: requirePayloadCount(record, "acceptedSubmissions"),
+                patterns: parsePatterns(record["patterns"]),
+                lastSubmissionAt: optionalPayloadString(record, "lastSubmissionAt"),
+                updatedAt: requirePayloadString(record, "updatedAt"),
+            }
+        },
+    })

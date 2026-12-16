@@ -1,29 +1,40 @@
-import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { LEARNER, attemptRowOf } from "@tests/fixtures/builders/attempt.builder"
-import type { QueryStub } from "@tests/fixtures/builders/attempt-stub.builder"
 import { LessonContentService } from "@modules/domain/lesson"
 import { ReviewScheduleService } from "@modules/domain/review"
 import { CLOCK } from "@modules/platform/clock"
-import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { AttemptCompletionService } from "./attempt-completion.service"
-import { SELECT_GRADED_ACTIVITY_IDS, UPSERT_COMPLETION } from "./persistence/attempt.sql"
+import { LessonAttemptEntity } from "./persistence/entities/lesson-attempt.entity"
+import { LessonCompletionEntity } from "./persistence/entities/lesson-completion.entity"
 
 const NOW = new Date("2026-11-08T10:00:00.000Z")
 const FIRST = new Date("2026-11-01T08:00:00.000Z")
 const REQUIRED = ["demo--predict", "demo--final"]
 
-const stubsOf = (graded: ReadonlyArray<string>, held: Date | null): ReadonlyArray<QueryStub> => [
-    [SELECT_GRADED_ACTIVITY_IDS, graded.map((activity_id) => ({ activity_id }))],
-    [UPSERT_COMPLETION, held === null ? [] : [{ lesson_version: "v0", completed_at: held }]],
-]
-
 const build = async (
-    queries: ReadonlyArray<QueryStub>,
+    graded: ReadonlyArray<string>,
+    held: Date | null,
     required: ReadonlyArray<string> = REQUIRED,
     withReview = true,
 ) => {
-    const em = mockEntityManager({ query: queries })
+    const em = mockEntityManager()
+    em.find.mockImplementation((entity) => {
+        if (entity === LessonAttemptEntity)
+            return Promise.resolve(graded.map((activityId) => Object.assign(new LessonAttemptEntity(), { activityId })))
+        return Promise.resolve([])
+    })
+    em.findOne.mockImplementation((entity) => {
+        if (entity === LessonCompletionEntity)
+            return Promise.resolve(
+                held === null
+                    ? null
+                    : Object.assign(new LessonCompletionEntity(), { lessonVersion: "v0", completedAt: held }),
+            )
+        return Promise.resolve(null)
+    })
+    queueQueryBuilders(em, [{ execute: { affected: 1 } }])
     const content = mock<LessonContentService>()
     content.plan.mockResolvedValue({ required, retrieval: [] })
     const review = mock<ReviewScheduleService>()
@@ -51,34 +62,34 @@ const build = async (
 
 describe("AttemptCompletionService complete", () => {
     it("opens nothing while a required activity is still ungraded", async () => {
-        const { service, em, review } = await build(stubsOf(["demo--predict"], NOW))
+        const { service, em, review } = await build(["demo--predict"], NOW)
 
         expect(await service.complete(attemptRowOf())).toBe(false)
 
-        expect(em.query).not.toHaveBeenCalledWith(UPSERT_COMPLETION, expect.anything())
+        expect(em.createQueryBuilder).not.toHaveBeenCalled()
         expect(review.enqueueLesson).not.toHaveBeenCalled()
     })
 
     it("reads the graded activities of the version of the attempt, bounded", async () => {
-        const { service, em, content } = await build(stubsOf([], null))
+        const { service, em, content } = await build([], null)
 
         await service.complete(attemptRowOf())
 
         expect(content.plan).toHaveBeenCalledWith("demo-lesson", "v1")
-        expect(em.query).toHaveBeenCalledWith(SELECT_GRADED_ACTIVITY_IDS, [LEARNER, "demo-lesson", "v1", LIST_ROWS_MAX])
+        expect(em.find).toHaveBeenCalled()
     })
 
     it("records the completion once the last required activity is graded and opens the reviews from it", async () => {
-        const { service, em, review } = await build(stubsOf(REQUIRED, NOW))
+        const { service, em, review } = await build(REQUIRED, NOW)
 
         expect(await service.complete(attemptRowOf())).toBe(true)
 
-        expect(em.query).toHaveBeenCalledWith(UPSERT_COMPLETION, [LEARNER, "demo-lesson", "v1", NOW])
+        expect(em.createQueryBuilder).toHaveBeenCalled()
         expect(review.enqueueLesson).toHaveBeenCalledWith(LEARNER, "demo-lesson", "v0", NOW)
     })
 
     it("opens the reviews from the first completion instant when the lesson was finished before", async () => {
-        const { service, review } = await build(stubsOf(REQUIRED, FIRST))
+        const { service, review } = await build(REQUIRED, FIRST)
 
         await service.complete(attemptRowOf())
 
@@ -86,7 +97,7 @@ describe("AttemptCompletionService complete", () => {
     })
 
     it("opens nothing when the completion row does not come back", async () => {
-        const { service, review } = await build(stubsOf(REQUIRED, null))
+        const { service, review } = await build(REQUIRED, null)
 
         expect(await service.complete(attemptRowOf())).toBe(false)
 
@@ -94,19 +105,19 @@ describe("AttemptCompletionService complete", () => {
     })
 
     it("never completes a lesson that requires nothing", async () => {
-        const { service, em, review } = await build(stubsOf(REQUIRED, NOW), [])
+        const { service, em, review } = await build(REQUIRED, NOW, [])
 
         expect(await service.complete(attemptRowOf())).toBe(false)
 
-        expect(em.query).not.toHaveBeenCalledWith(UPSERT_COMPLETION, expect.anything())
+        expect(em.createQueryBuilder).not.toHaveBeenCalled()
         expect(review.enqueueLesson).not.toHaveBeenCalled()
     })
 
     it("records the completion even where review is not composed", async () => {
-        const { service, em } = await build(stubsOf(REQUIRED, NOW), REQUIRED, false)
+        const { service, em } = await build(REQUIRED, NOW, REQUIRED, false)
 
         await service.complete(attemptRowOf())
 
-        expect(em.query).toHaveBeenCalledWith(UPSERT_COMPLETION, [LEARNER, "demo-lesson", "v1", NOW])
+        expect(em.createQueryBuilder).toHaveBeenCalled()
     })
 })

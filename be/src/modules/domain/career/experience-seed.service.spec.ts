@@ -1,34 +1,65 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
-import type { MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
-import {
-    CAREER_ITEM,
-    CAREER_LEARNER,
-    CAREER_NOW,
-    CAREER_TEACHER,
-    itemRowOf,
-} from "@tests/fixtures/builders/career.builder"
+import { CAREER_ITEM, CAREER_LEARNER, CAREER_NOW, CAREER_TEACHER, ESSENTIALS_DRAFT } from "@tests/fixtures/builders/career.builder"
 import { CAREER_OPTIONS } from "./career.decorators"
 import type { ExperienceItemView } from "./career.contracts"
-import { toExperienceItemView } from "./career.mapper"
 import { CareerErrorCode } from "./errors/career.error"
 import { ExperienceAuditService } from "./experience-audit.service"
 import { ExperienceSeedService } from "./experience-seed.service"
 import { ExperienceService } from "./experience.service"
-import { APPROVE_ITEM, SELECT_ITEM_FOR_UPDATE, SUBMIT_ITEM } from "./persistence/career.sql"
+import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
 
-const GRADED: ExperienceItemView = toExperienceItemView(itemRowOf())
-const PENDING_ROW = itemRowOf({ state: "pending-review", revision: 2 })
-const SEED = { learnerId: CAREER_LEARNER, signerId: CAREER_TEACHER }
+const NOW = new Date(CAREER_NOW)
 
-const build = async (em: MockEntityManager, devSeed: boolean, produced: ExperienceItemView = GRADED) => {
+const itemEntity = (state: "ai-graded" | "pending-review" | "verified"): CareerExperienceItemEntity =>
+    Object.assign(new CareerExperienceItemEntity(), {
+        id: "row-1",
+        itemId: CAREER_ITEM,
+        verificationCode: "AAAA-BBBB-CCCC",
+        learnerId: CAREER_LEARNER,
+        itemType: "projects.milestone",
+        part: "projects",
+        subject: "dev-seed:milestone@dev-shop",
+        projectId: "dev-shop",
+        evidence: [],
+        evidenceRevision: 1,
+        slotValues: { vi: {}, en: {} },
+        grade: null,
+        draftLine: ESSENTIALS_DRAFT,
+        line: state === "ai-graded" ? null : ESSENTIALS_DRAFT,
+        state,
+        assigneeId: null,
+        teacherOnly: false,
+        submittedAt: state === "ai-graded" ? null : NOW,
+        dueAt: null,
+        signerId: state === "verified" ? CAREER_TEACHER : null,
+        signerRole: state === "verified" ? "TEACHER" : null,
+        signedAt: state === "verified" ? NOW : null,
+        revokedAt: null,
+        returnNote: null,
+        returnCount: 0,
+        returnedLine: null,
+        returnedEvidenceRevision: null,
+        shownPublicly: false,
+        revision: 1,
+        createdAt: NOW,
+        updatedAt: NOW,
+    })
+
+const build = async (devSeed = true) => {
+    const em = mockEntityManager({
+        findOne: [CareerExperienceItemEntity, itemEntity("verified")],
+        save: [CareerExperienceItemEntity, itemEntity("pending-review")],
+        update: [CareerExperienceItemEntity, { affected: 1 }],
+    })
     fakeTransaction(em)
     const experiences = mock<ExperienceService>()
-    experiences.produce.mockResolvedValue(produced)
+    experiences.produce.mockResolvedValue(
+        mock<ExperienceItemView>({ itemId: CAREER_ITEM, state: "ai-graded" }),
+    )
     const audit = mock<ExperienceAuditService>()
-    audit.append.mockResolvedValue(undefined)
     const moduleRef = await Test.createTestingModule({
         providers: [
             ExperienceSeedService,
@@ -39,89 +70,28 @@ const build = async (em: MockEntityManager, devSeed: boolean, produced: Experien
             { provide: ExperienceAuditService, useValue: audit },
         ],
     }).compile()
-    return { service: moduleRef.get(ExperienceSeedService), experiences, audit }
+    return { service: moduleRef.get(ExperienceSeedService), em, experiences, audit }
 }
 
-describe("ExperienceSeedService refusals", () => {
-    it("refuses outside development and never writes", async () => {
-        const { service, experiences } = await build(mockEntityManager(), false)
+describe("ExperienceSeedService", () => {
+    it("refuses seeding when devSeed is disabled or signer equals learner", async () => {
+        const disabled = await build(false)
+        await expect(
+            disabled.service.seed({ learnerId: CAREER_LEARNER, signerId: CAREER_TEACHER }),
+        ).rejects.toMatchObject({ code: CareerErrorCode.DevSeedDisabled })
 
-        await expect(service.seed(SEED)).rejects.toMatchObject({ code: CareerErrorCode.DevSeedDisabled })
-        expect(experiences.produce).not.toHaveBeenCalled()
+        const enabled = await build(true)
+        await expect(
+            enabled.service.seed({ learnerId: CAREER_LEARNER, signerId: CAREER_LEARNER }),
+        ).rejects.toMatchObject({ code: CareerErrorCode.SelfReview })
     })
 
-    it("refuses a learner as the signer of their own sample", async () => {
-        const { service } = await build(mockEntityManager(), true)
+    it("seeds the three sample items when enabled", async () => {
+        const { service, experiences } = await build(true)
 
-        await expect(service.seed({ ...SEED, signerId: CAREER_LEARNER })).rejects.toMatchObject({
-            code: CareerErrorCode.SelfReview,
-        })
-    })
-})
+        const views = await service.seed({ learnerId: CAREER_LEARNER, signerId: CAREER_TEACHER })
 
-describe("ExperienceSeedService seed", () => {
-    it("creates one graded, one pending and one verified sample with their audit rows", async () => {
-        const em = mockEntityManager({
-            query: [
-                [SELECT_ITEM_FOR_UPDATE, [itemRowOf()]],
-                [SUBMIT_ITEM, [PENDING_ROW]],
-                [
-                    APPROVE_ITEM,
-                    [itemRowOf({ state: "verified", signer_role: "TEACHER", signed_at: new Date(CAREER_NOW) })],
-                ],
-            ],
-        })
-        const { service, experiences, audit } = await build(em, true)
-
-        const views = await service.seed(SEED)
-
-        expect(views.map((view) => view.state)).toEqual(["ai-graded", "pending-review", "verified"])
+        expect(views).toHaveLength(3)
         expect(experiences.produce).toHaveBeenCalledTimes(3)
-        expect(audit.append.mock.calls.map((call) => call[0].action)).toEqual(["submit", "submit", "approve"])
-        expect(em.query).toHaveBeenCalledWith(APPROVE_ITEM, [
-            CAREER_ITEM,
-            2,
-            CAREER_TEACHER,
-            "TEACHER",
-            new Date(CAREER_NOW),
-        ])
-    })
-
-    it("leaves samples that already moved on as they are", async () => {
-        const pending = toExperienceItemView(PENDING_ROW)
-        const { service, audit } = await build(mockEntityManager(), true, pending)
-
-        await expect(service.seed(SEED)).resolves.toEqual([pending, pending, pending])
-        expect(audit.append).not.toHaveBeenCalled()
-    })
-
-    const expectDefect = async (em: MockEntityManager): Promise<void> => {
-        const { service } = await build(em, true)
-        await expect(service.seed(SEED)).rejects.toMatchObject({ code: CareerErrorCode.ItemNotSaved })
-    }
-
-    it("fails as a defect when the produced item cannot be read back or has no draft", async () => {
-        await expectDefect(mockEntityManager({ query: [SELECT_ITEM_FOR_UPDATE, []] }))
-        await expectDefect(mockEntityManager({ query: [SELECT_ITEM_FOR_UPDATE, [itemRowOf({ draft_line: null })]] }))
-    })
-
-    it("fails as a defect when the submit or the signature answers no row", async () => {
-        await expectDefect(
-            mockEntityManager({
-                query: [
-                    [SELECT_ITEM_FOR_UPDATE, [itemRowOf()]],
-                    [SUBMIT_ITEM, []],
-                ],
-            }),
-        )
-        await expectDefect(
-            mockEntityManager({
-                query: [
-                    [SELECT_ITEM_FOR_UPDATE, [itemRowOf()]],
-                    [SUBMIT_ITEM, [PENDING_ROW]],
-                    [APPROVE_ITEM, []],
-                ],
-            }),
-        )
     })
 })

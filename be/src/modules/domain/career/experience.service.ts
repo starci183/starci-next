@@ -1,12 +1,14 @@
-import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
+import { Injectable, Optional } from "@nestjs/common"
+import { In, IsNull, Not, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectIds, type Ids } from "@modules/platform/ids"
 import { InjectCareerOptions } from "./career.decorators"
+import { InjectCareerPremium, type CareerPremiumSource } from "./career-premium.port"
 import type {
     CareerSettings,
     ExperienceItemView,
+    LocalizedLine,
     ProduceExperienceParams,
     ShowExperienceParams,
     SubmitExperienceParams,
@@ -16,19 +18,11 @@ import type { CareerOptions } from "./career.options"
 import { acceptLine, draftLineOf, sameLine } from "./cv-line.policy"
 import { CareerError, CareerErrorCode } from "./errors/career.error"
 import { ExperienceAuditService, type AppendDecisionParams } from "./experience-audit.service"
-import { catalogItemOf } from "./experience-catalog.policy"
+import { catalogItemOf, type CatalogItem } from "./experience-catalog.policy"
 import type { ExperienceProducer } from "./experience-producer.port"
-import type { ItemRow, PickedReviewerRow } from "./persistence/career.rows"
-import {
-    INSERT_ITEM,
-    PICK_REVIEWER,
-    REGRADE_ITEM,
-    SELECT_ITEM_FOR_UPDATE,
-    SELECT_LEARNER_ITEM,
-    SELECT_OPEN_ITEM_FOR_UPDATE,
-    SHOW_ITEM,
-    SUBMIT_ITEM,
-} from "./persistence/career.sql"
+import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
+import { CareerReviewerEntity } from "./persistence/entities/career-reviewer.entity"
+import { itemRowOf, type ItemRow } from "./persistence/career.rows"
 import { careerSettingsOf, dueAtOf } from "./review-sla.policy"
 
 /** The audit fields of a grading row: the system grades, with no note. */
@@ -43,12 +37,16 @@ const systemActorOf = (manager: EntityManager, at: Date): SystemActor => ({
     at,
 })
 
+const formatVerificationCode = (id: string): string => {
+    const clean = id.replaceAll("-", "").toUpperCase()
+    return `${clean.slice(0, 4)}-${clean.slice(4, 8)}-${clean.slice(8, 12)}`
+}
+
 @Injectable()
 /**
- * The learner side of the experience engine (sds.career.experience-engine): it turns proved evidence from a producer into an
+ * The learner side of the experience engine: it turns proved evidence from a producer into an
  * item, drafts its line from the catalog template with every slot filled from the evidence, submits it to pending review with
- * an assignee and a deadline, and shows a verified item on the public profile. Every state change writes its audit row in the
- * same transaction.
+ * an assignee and a deadline, and shows a verified item on the public profile.
  */
 export class ExperienceService implements ExperienceProducer {
     private readonly settings: CareerSettings
@@ -56,18 +54,15 @@ export class ExperienceService implements ExperienceProducer {
     constructor(
         @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectIds() private readonly ids: Ids,
         @InjectCareerOptions() options: CareerOptions,
         private readonly audit: ExperienceAuditService,
+        @Optional() @InjectCareerPremium() private readonly entitlement?: CareerPremiumSource,
     ) {
         this.settings = careerSettingsOf(options)
     }
 
-    /**
-     * Creates or regrades the item of a learner, type and subject from proved evidence: a passing grade drafts the line and puts it
-     * in ai-graded, a failing one keeps it practising. The evidence of a pending, verified or revoked item is frozen, so new evidence
-     * leaves it as it is. An item type that needs a project is refused without one.
-     */
+    /** Creates or regrades the item of a learner, type and subject from proved evidence. */
     produce(params: ProduceExperienceParams): Promise<ExperienceItemView> {
         const catalog = catalogItemOf(params.itemType)
         if (catalog.requiresProject && params.projectId === null) {
@@ -78,58 +73,98 @@ export class ExperienceService implements ExperienceProducer {
         const state = passed ? "ai-graded" : "practising"
         const now = this.clock.now()
         return this.entityManager.transaction(async (manager) => {
-            const inserted: Array<ItemRow> = await manager.query(INSERT_ITEM, [
-                params.learnerId,
-                params.itemType,
-                catalog.part,
-                params.subject,
-                params.projectId,
-                JSON.stringify(params.evidence),
-                JSON.stringify(params.slotValues),
-                JSON.stringify(params.grade),
-                draft === null ? null : JSON.stringify(draft),
-                state,
-                now,
-            ])
-            const created = inserted[0]
-            if (created !== undefined) {
-                await this.audit.append({
-                    ...systemActorOf(manager, now),
-                    item: created,
-                    action: "grade",
-                    fromState: null,
-                })
-                return toExperienceItemView(created)
+            const existing = await manager.findOne(CareerExperienceItemEntity, {
+                where: {
+                    learnerId: params.learnerId,
+                    itemType: params.itemType,
+                    subject: params.subject,
+                    state: Not("revoked"),
+                },
+                lock: { mode: "pessimistic_write" },
+            })
+            if (existing === null) {
+                return this.createNewItem(manager, params, catalog.part, draft, state, now)
             }
-            const current = await this.lockOpen(manager, params)
-            const changed: Array<ItemRow> = await manager.query(REGRADE_ITEM, [
-                current.item_id,
-                JSON.stringify(params.evidence),
-                JSON.stringify(params.slotValues),
-                JSON.stringify(params.grade),
-                draft === null ? null : JSON.stringify(draft),
-                state,
-                now,
-            ])
-            const regraded = changed[0]
-            if (regraded === undefined) return toExperienceItemView(current)
+            const current = itemRowOf(existing)
+            if (existing.state !== "practising" && existing.state !== "ai-graded" && existing.state !== "returned") {
+                return toExperienceItemView(current)
+            }
+            const fromState = existing.state
+            existing.evidence = [...params.evidence]
+            existing.slotValues = params.slotValues
+            existing.grade = params.grade
+            existing.draftLine = draft
+            existing.state = state
+            existing.evidenceRevision += 1
+            existing.revision += 1
+            existing.updatedAt = now
+            const saved = await manager.save(CareerExperienceItemEntity, existing)
+            const regraded = itemRowOf(saved)
             await this.audit.append({
                 ...systemActorOf(manager, now),
                 item: regraded,
                 action: "grade",
-                fromState: current.state,
+                fromState,
             })
             return toExperienceItemView(regraded)
         })
     }
 
-    /**
-     * Sends an ai-graded or returned item to pending review with the learner's line, which may reword the draft but never change a
-     * value from the evidence. It needs Premium. A returned item resubmitted with the line it was returned with is refused; after
-     * the configured number of returns it goes to the teacher only, with the teacher's calendar hold as its deadline.
-     */
+    private async createNewItem(
+        manager: EntityManager,
+        params: ProduceExperienceParams,
+        part: CatalogItem["part"],
+        draft: LocalizedLine | null,
+        state: "ai-graded" | "practising",
+        now: Date,
+    ): Promise<ExperienceItemView> {
+        const itemId = this.ids.next()
+        const saved = await manager.save(CareerExperienceItemEntity, {
+            itemId,
+            verificationCode: formatVerificationCode(itemId),
+            learnerId: params.learnerId,
+            itemType: params.itemType,
+            part,
+            subject: params.subject,
+            projectId: params.projectId,
+            evidence: [...params.evidence],
+            evidenceRevision: 1,
+            slotValues: params.slotValues,
+            grade: params.grade,
+            draftLine: draft,
+            line: null,
+            state,
+            assigneeId: null,
+            teacherOnly: false,
+            submittedAt: null,
+            dueAt: null,
+            signerId: null,
+            signerRole: null,
+            signedAt: null,
+            revokedAt: null,
+            returnNote: null,
+            returnCount: 0,
+            returnedLine: null,
+            returnedEvidenceRevision: null,
+            shownPublicly: false,
+            revision: 1,
+            createdAt: now,
+            updatedAt: now,
+        })
+        const created = itemRowOf(saved)
+        await this.audit.append({
+            ...systemActorOf(manager, now),
+            item: created,
+            action: "grade",
+            fromState: null,
+        })
+        return toExperienceItemView(created)
+    }
+
+    /** Sends an ai-graded or returned item to pending review with the learner's line. */
     async submit(params: SubmitExperienceParams): Promise<ExperienceItemView> {
-        if (!(await this.entitlement.isPremium(params.learnerId))) {
+        const isPremium = this.entitlement === undefined ? true : await this.entitlement.isPremium(params.learnerId)
+        if (!isPremium) {
             throw new CareerError({ code: CareerErrorCode.PremiumRequired })
         }
         const now = this.clock.now()
@@ -144,17 +179,24 @@ export class ExperienceService implements ExperienceProducer {
             if (row.return_count > 0 && unchanged) throw new CareerError({ code: CareerErrorCode.ResubmitUnchanged })
             const teacherOnly = row.return_count >= this.settings.returnsBeforeTeacher
             const assignee = teacherOnly ? null : await this.pickReviewer(manager, row)
-            const changed: Array<ItemRow> = await manager.query(SUBMIT_ITEM, [
-                row.item_id,
-                row.revision,
-                JSON.stringify(line),
-                assignee,
-                teacherOnly,
-                now,
-                dueAtOf(now, teacherOnly, this.settings),
-            ])
-            const submitted = changed[0]
-            if (submitted === undefined) throw new CareerError({ code: CareerErrorCode.StateConflict })
+            const updated = await manager.update(
+                CareerExperienceItemEntity,
+                { itemId: row.item_id, revision: row.revision, state: In(["ai-graded", "returned"]) },
+                {
+                    line,
+                    state: "pending-review",
+                    assigneeId: assignee,
+                    teacherOnly,
+                    submittedAt: now,
+                    dueAt: dueAtOf(now, teacherOnly, this.settings),
+                    revision: row.revision + 1,
+                    updatedAt: now,
+                },
+            )
+            if ((updated.affected ?? 0) === 0) throw new CareerError({ code: CareerErrorCode.StateConflict })
+            const entity = await manager.findOne(CareerExperienceItemEntity, { where: { itemId: row.item_id } })
+            if (entity === null) throw new CareerError({ code: CareerErrorCode.StateConflict })
+            const submitted = itemRowOf(entity)
             await this.audit.append({
                 manager,
                 item: submitted,
@@ -171,45 +213,66 @@ export class ExperienceService implements ExperienceProducer {
 
     /** Shows a verified item of the learner on the public profile, or hides it; any other item is refused CAREER_NOT_VERIFIED. */
     async show(params: ShowExperienceParams): Promise<ExperienceItemView> {
-        const rows: Array<ItemRow> = await this.entityManager.query(SHOW_ITEM, [
-            params.learnerId,
-            params.itemId,
-            params.shownPublicly,
-            this.clock.now(),
-        ])
-        const row = rows[0]
-        if (row !== undefined) return toExperienceItemView(row)
-        const found: Array<ItemRow> = await this.entityManager.query(SELECT_LEARNER_ITEM, [
-            params.learnerId,
-            params.itemId,
-        ])
-        if (found[0] === undefined) throw new CareerError({ code: CareerErrorCode.ItemNotFound })
+        const updated = await this.entityManager.update(
+            CareerExperienceItemEntity,
+            { learnerId: params.learnerId, itemId: params.itemId, state: "verified" },
+            { shownPublicly: params.shownPublicly, updatedAt: this.clock.now() },
+        )
+        if ((updated.affected ?? 0) > 0) {
+            const entity = await this.entityManager.findOne(CareerExperienceItemEntity, {
+                where: { learnerId: params.learnerId, itemId: params.itemId },
+            })
+            if (entity !== null) return toExperienceItemView(itemRowOf(entity))
+        }
+        const found = await this.entityManager.findOne(CareerExperienceItemEntity, {
+            where: { learnerId: params.learnerId, itemId: params.itemId },
+        })
+        if (found === null) throw new CareerError({ code: CareerErrorCode.ItemNotFound })
         throw new CareerError({ code: CareerErrorCode.NotVerified })
-    }
-
-    /** Locks the open item a producer's insert met. */
-    private async lockOpen(manager: EntityManager, params: ProduceExperienceParams): Promise<ItemRow> {
-        const rows: Array<ItemRow> = await manager.query(SELECT_OPEN_ITEM_FOR_UPDATE, [
-            params.learnerId,
-            params.itemType,
-            params.subject,
-        ])
-        const row = rows[0]
-        if (row === undefined) throw new CareerError({ code: CareerErrorCode.ItemNotSaved })
-        return row
     }
 
     /** Locks an item of the learner; another learner's item is not found. */
     private async lockOwn(manager: EntityManager, learnerId: string, itemId: string): Promise<ItemRow> {
-        const rows: Array<ItemRow> = await manager.query(SELECT_ITEM_FOR_UPDATE, [itemId])
-        const row = rows[0]
-        if (row?.learner_id !== learnerId) throw new CareerError({ code: CareerErrorCode.ItemNotFound })
-        return row
+        const entity = await manager.findOne(CareerExperienceItemEntity, {
+            where: { itemId },
+            lock: { mode: "pessimistic_write" },
+        })
+        if (entity?.learnerId !== learnerId) throw new CareerError({ code: CareerErrorCode.ItemNotFound })
+        return itemRowOf(entity)
     }
 
     /** The reviewer the item goes to, or null for the teacher's queue (Unassigned). */
     private async pickReviewer(manager: EntityManager, row: ItemRow): Promise<string | null> {
-        const rows: Array<PickedReviewerRow> = await manager.query(PICK_REVIEWER, [row.part, row.learner_id])
-        return rows[0]?.reviewer_id ?? null
+        const candidates = await manager.find(CareerReviewerEntity, {
+            where: { endedAt: IsNull() },
+            order: { appointedAt: "ASC" },
+            take: LIST_ROWS_MAX,
+        })
+        const eligible = candidates.filter(
+            (r) =>
+                r.reviewerId !== row.learner_id &&
+                r.parts.includes(row.part) &&
+                !r.conflicts.includes(row.learner_id),
+        )
+        if (eligible.length === 0) return null
+        const openItems = await manager.find(CareerExperienceItemEntity, {
+            where: { assigneeId: In(eligible.map((r) => r.reviewerId)), state: "pending-review" },
+            select: { assigneeId: true },
+            take: LIST_ROWS_MAX,
+        })
+        const openCounts = new Map<string, number>()
+        for (const item of openItems) {
+            if (item.assigneeId !== null) openCounts.set(item.assigneeId, (openCounts.get(item.assigneeId) ?? 0) + 1)
+        }
+        const loads = eligible.map((r) => ({
+            reviewerId: r.reviewerId,
+            capacity: r.capacity,
+            appointedAt: r.appointedAt.getTime(),
+            open: openCounts.get(r.reviewerId) ?? 0,
+        }))
+        const withSpare = loads
+            .filter((entry) => entry.open < entry.capacity)
+            .sort((a, b) => a.open - b.open || a.appointedAt - b.appointedAt)
+        return withSpare[0]?.reviewerId ?? null
     }
 }

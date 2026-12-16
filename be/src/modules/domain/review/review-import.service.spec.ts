@@ -1,13 +1,14 @@
-import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { readJson } from "@tests/fixtures/builders/json.builder"
 import { deckFilesOf, sourceFileOf } from "@tests/fixtures/builders/review.builder"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { deckHashOf } from "./deck-draft.policy"
 import { ReviewErrorCode } from "./errors/review.error"
-import { INSERT_CARDS, INSERT_DECK_VERSION, SELECT_DECK_VERSION_HASH, UPSERT_DECK } from "./persistence/review.sql"
+import { ReviewCardEntity } from "./persistence/entities/review-card.entity"
+import { ReviewDeckEntity } from "./persistence/entities/review-deck.entity"
+import { ReviewDeckVersionEntity } from "./persistence/entities/review-deck-version.entity"
 import { ReviewImportService } from "./review-import.service"
 import { REVIEW_SOURCE, type ReviewSourceReader } from "./review-source.port"
 import { ReviewLogEvent } from "./review.log-events"
@@ -25,24 +26,31 @@ const OTHER: ReviewSourceDeck = {
     folder: "0-module-1",
 }
 
-const build = async (
-    options: { held?: string | null; files?: ReadonlyArray<ReviewSourceFile>; inserted?: boolean } = {},
-) => {
+interface BuildOptions {
+    readonly held?: string | null
+    readonly files?: ReadonlyArray<ReviewSourceFile>
+    readonly inserted?: boolean
+}
+
+const build = async (options: BuildOptions = {}) => {
     const source = mock<ReviewSourceReader>()
     source.decks.mockResolvedValue([DECK, OTHER])
     source.read.mockResolvedValue(options.files ?? deckFilesOf())
     const logger = mock<Logger>()
-    const em = mockEntityManager({
-        query: [
-            [
-                SELECT_DECK_VERSION_HASH,
-                options.held === undefined || options.held === null ? [] : [{ content_hash: options.held }],
-            ],
-            [INSERT_DECK_VERSION, options.inserted === false ? [] : [{ deck_id: DECK.deckId }]],
-            [INSERT_CARDS, []],
-            [UPSERT_DECK, []],
-        ],
+    const em = mockEntityManager()
+    em.findOne.mockImplementation((entity) => {
+        if (entity === ReviewDeckVersionEntity)
+            return Promise.resolve(
+                options.held === undefined || options.held === null
+                    ? null
+                    : Object.assign(new ReviewDeckVersionEntity(), { contentHash: options.held }),
+            )
+        return Promise.resolve(null)
     })
+    queueQueryBuilders(em, [
+        { execute: { identifiers: options.inserted === false ? [] : [{ id: "v1" }] } },
+        { execute: { identifiers: options.inserted === false ? [] : [{ id: "v2" }] } },
+    ])
     const tx = fakeTransaction(em)
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -54,20 +62,6 @@ const build = async (
         ],
     }).compile()
     return { service: moduleRef.get(ReviewImportService), em, tx, source, logger }
-}
-
-/** The item ids of the cards the import wrote, read back from the JSON parameter of the card insert. */
-const storedItemIdsOf = (em: ReturnType<typeof mockEntityManager>): ReadonlyArray<string> => {
-    const call: unknown = em.query.mock.calls.find((entry) => entry[0] === INSERT_CARDS)
-    const json: unknown = Array.isArray(call) && Array.isArray(call[1]) ? call[1][2] : undefined
-    if (typeof json !== "string") return []
-    const read = readJson(json)
-    if (read.kind === "failed" || !Array.isArray(read.value)) return []
-    return read.value.flatMap((card: unknown) =>
-        typeof card === "object" && card !== null && "item_id" in card && typeof card.item_id === "string"
-            ? [card.item_id]
-            : [],
-    )
 }
 
 const params = (only = DECK.deckId) => ({ directory: "data", ref: "origin-main", only })
@@ -90,13 +84,23 @@ describe("ReviewImportService import", () => {
             },
         ])
         expect(tx.commits).toBe(1)
-        expect(storedItemIdsOf(em)).toEqual([
-            "card:0-fullstack-mastery/0-module-1/0",
-            "card:0-fullstack-mastery/0-module-1/1",
-        ])
-        expect(em.query).toHaveBeenCalledWith(
-            UPSERT_DECK,
-            expect.arrayContaining([DECK.deckId, "origin-main", "hard", 2, NOW]),
+        expect(em.insert).toHaveBeenCalledWith(
+            ReviewCardEntity,
+            expect.arrayContaining([
+                expect.objectContaining({ itemId: "card:0-fullstack-mastery/0-module-1/0" }),
+                expect.objectContaining({ itemId: "card:0-fullstack-mastery/0-module-1/1" }),
+            ]),
+        )
+        expect(em.upsert).toHaveBeenCalledWith(
+            ReviewDeckEntity,
+            expect.objectContaining({
+                deckId: DECK.deckId,
+                liveVersion: "origin-main",
+                difficulty: "hard",
+                cardCount: 2,
+                updatedAt: NOW,
+            }),
+            ["deckId"],
         )
         expect(logger.info).toHaveBeenCalledWith(
             ReviewLogEvent.DeckImported,

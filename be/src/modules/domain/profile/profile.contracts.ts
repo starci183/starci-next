@@ -33,6 +33,14 @@ export interface ProfileView {
     readonly limits: AvatarLimitsView
 }
 
+/** One signed HTTP header required for an avatar upload. */
+export interface AvatarUploadHeader {
+    /** Header name. */
+    readonly name: string
+    /** Header value. */
+    readonly value: string
+}
+
 /** What a learner is given to upload an avatar straight to the store. */
 export interface AvatarUploadView {
     /** The storage key the upload goes to; sent back to confirm it. */
@@ -42,7 +50,7 @@ export interface AvatarUploadView {
     /** The signed address to send the bytes to. */
     readonly url: string
     /** The headers the upload must carry unchanged. */
-    readonly headers: Array<{ readonly name: string; readonly value: string }>
+    readonly headers: Array<AvatarUploadHeader>
     /** When the signed address stops working, ISO 8601. */
     readonly expiresAt: string
     /** The limits the upload is held to. */

@@ -18,6 +18,9 @@ import { reviewEntities } from "@modules/domain/review"
 import { streakEntities } from "@modules/domain/streak"
 import { httpSecurityEntities } from "@modules/platform/http-security"
 import { inboxEntities } from "@modules/platform/inbox"
+import { learnerEntitlementsEntities } from "@modules/projections/learner-entitlements"
+import { lessonCatalogEntities } from "@modules/projections/lesson-catalog"
+import { practiceSummaryEntities } from "@modules/projections/practice-summary"
 import type { EntityClass } from "./database.options"
 
 /**
@@ -46,6 +49,7 @@ export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
 export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
+    ...learnerEntitlementsEntities,
     ...pathEntities,
     ...notificationEntities,
     ...streakEntities,
@@ -63,6 +67,8 @@ export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
 export const CAREER_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
+    ...lessonCatalogEntities,
+    ...practiceSummaryEntities,
     ...careerEntities,
     ...projectEntities,
     ...relayEntities,

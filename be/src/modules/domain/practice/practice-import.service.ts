@@ -5,6 +5,8 @@ import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { eachInOrder } from "@modules/platform/primitives"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
+import { PracticePatternIntroEntity } from "./persistence/entities/practice-pattern-intro.entity"
+import { PracticeProblemVersionEntity } from "./persistence/entities/practice-problem-version.entity"
 import { buildPatternIntros, buildPracticeDraft } from "./practice-draft.policy"
 import { InjectPracticeSource, type PracticeSourceReader } from "./practice-source.port"
 import { PracticeLogEvent } from "./practice.log-events"
@@ -14,13 +16,6 @@ import type {
     PracticeImportReport,
     PracticeSourceEntry,
 } from "./practice.contracts"
-import type { VersionHashRow } from "./persistence/practice.rows"
-import {
-    INSERT_VERSION,
-    SELECT_VERSION_HASH,
-    SUPERSEDE_PUBLISHED,
-    UPSERT_PATTERN_INTRO,
-} from "./persistence/practice.sql"
 
 @Injectable()
 /**
@@ -62,9 +57,13 @@ export class PracticeImportService {
     private async importIntros(directory: string, pattern: string): Promise<void> {
         const intros = buildPatternIntros(await this.source.intros(directory, pattern))
         const now = this.clock.now()
-        await eachInOrder(Object.entries(intros), (entry) =>
-            this.entityManager.query(UPSERT_PATTERN_INTRO, [pattern, entry[0], entry[1], now]),
-        )
+        await eachInOrder(Object.entries(intros), async (entry) => {
+            await this.entityManager.upsert(
+                PracticePatternIntroEntity,
+                { patternId: pattern, locale: entry[0], intro: entry[1], updatedAt: now },
+                ["patternId", "locale"],
+            )
+        })
     }
 
     /** The error for a run in which some folders were refused or invalid: the immutable version wins over invalid content. */
@@ -81,14 +80,13 @@ export class PracticeImportService {
         const folder = `${entry.pattern}/${entry.slug}`
         const base = { folder, pattern: entry.pattern, version: params.ref }
         if (draft === null) return { ...base, status: "invalid", tests: 0, issues }
-        const stored: Array<VersionHashRow> = await this.entityManager.query(SELECT_VERSION_HASH, [
-            draft.id,
-            params.ref,
-        ])
-        const held = stored[0]
+        const held = await this.entityManager.findOne(PracticeProblemVersionEntity, {
+            where: { problemId: draft.id, version: params.ref },
+            select: { contentHash: true },
+        })
         const tests = draft.tests.length
-        if (held?.content_hash === draft.contentHash) return { ...base, status: "unchanged", tests, issues: [] }
-        if (held !== undefined) return { ...base, status: "refused", tests, issues: [] }
+        if (held?.contentHash === draft.contentHash) return { ...base, status: "unchanged", tests, issues: [] }
+        if (held !== null) return { ...base, status: "refused", tests, issues: [] }
         await this.store(draft, params.ref)
         return { ...base, status: "created", tests, issues: [] }
     }
@@ -109,28 +107,38 @@ export class PracticeImportService {
 
     private store(draft: PracticeDraft, version: string): Promise<void> {
         return this.entityManager.transaction(async (manager) => {
-            await manager.query(SUPERSEDE_PUBLISHED, [draft.id])
-            const inserted: Array<{ problem_id: string }> = await manager.query(INSERT_VERSION, [
-                draft.id,
-                version,
-                draft.contentHash,
-                draft.patternId,
-                draft.orderIndex,
-                draft.difficulty,
-                JSON.stringify(draft.tags),
-                draft.timeLimitMs,
-                draft.memoryLimitKb,
-                JSON.stringify({ vi: draft.content.vi.title, en: draft.content.en.title }),
-                JSON.stringify(draft.content),
-                JSON.stringify(draft.starterCodes),
-                JSON.stringify(draft.examples),
-                JSON.stringify(draft.tests),
-                JSON.stringify(draft.solutions),
-                JSON.stringify(draft.sourceHashes),
-                this.clock.now(),
-                JSON.stringify(draft.explanations),
-            ])
-            if (inserted.length === 0) throw new PracticeError({ code: PracticeErrorCode.VersionImmutable })
+            await manager.update(
+                PracticeProblemVersionEntity,
+                { problemId: draft.id, status: "published" },
+                { status: "superseded" },
+            )
+            const inserted = await manager
+                .createQueryBuilder(PracticeProblemVersionEntity, "v")
+                .insert()
+                .values({
+                    problemId: draft.id,
+                    version,
+                    contentHash: draft.contentHash,
+                    status: "published",
+                    patternId: draft.patternId,
+                    orderIndex: draft.orderIndex,
+                    difficulty: draft.difficulty,
+                    tags: [...draft.tags],
+                    timeLimitMs: draft.timeLimitMs,
+                    memoryLimitKb: draft.memoryLimitKb,
+                    titles: { vi: draft.content.vi.title, en: draft.content.en.title },
+                    content: draft.content,
+                    starterCodes: draft.starterCodes,
+                    examples: [...draft.examples],
+                    tests: [...draft.tests],
+                    solutions: draft.solutions,
+                    sourceHashes: draft.sourceHashes,
+                    importedAt: this.clock.now(),
+                    explanations: draft.explanations,
+                })
+                .orIgnore()
+                .execute()
+            if (inserted.identifiers.length === 0) throw new PracticeError({ code: PracticeErrorCode.VersionImmutable })
         })
     }
 }

@@ -6,7 +6,7 @@ import type { ExperiencePracticeLookup, ExperiencePracticeSource } from "./exper
 /** The practice source bound while the app names none: every pattern has no problem, so no practice item is ever claimed. */
 export class EmptyPracticeClient implements ExperiencePracticeSource {
     /** Answers a pattern with no problems. */
-    completion(lookup: ExperiencePracticeLookup): Promise<PracticePatternEvidence> {
+    getCompletion(lookup: ExperiencePracticeLookup): Promise<PracticePatternEvidence> {
         return Promise.resolve({
             patternId: lookup.patternId,
             title: lookup.patternId,

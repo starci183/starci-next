@@ -8,6 +8,8 @@ export enum DatabaseErrorCode {
     IdentifierRejected = "DATABASE_IDENTIFIER_REJECTED",
     /** A RETURNING statement answered something other than rows of the shape its caller expects. */
     ReturningRowRejected = "DATABASE_RETURNING_ROW_REJECTED",
+    /** The database connection pool failed to acquire a connection. */
+    PoolAcquireFailed = "DATABASE_POOL_ACQUIRE_FAILED",
 }
 
 /** How each database code travels. */
@@ -15,6 +17,7 @@ export const DATABASE_ERROR_KINDS: Record<DatabaseErrorCode, ErrorKind> = {
     [DatabaseErrorCode.ConnectionUndeclared]: "internal",
     [DatabaseErrorCode.IdentifierRejected]: "internal",
     [DatabaseErrorCode.ReturningRowRejected]: "internal",
+    [DatabaseErrorCode.PoolAcquireFailed]: "unavailable",
 }
 
 /** The one error class of the database capability. */

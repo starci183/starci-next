@@ -1,4 +1,4 @@
-import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { catalogItemOf } from "@tests/fixtures/builders/lesson-read.builder"
 import { REVIEW_LEARNER, cardRowOf, stateRowOf } from "@tests/fixtures/builders/review.builder"
@@ -6,8 +6,10 @@ import { LessonContentService, LessonReadService } from "@modules/domain/lesson"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { ReviewErrorCode } from "./errors/review.error"
+import { ReviewCardEntity } from "./persistence/entities/review-card.entity"
+import { ReviewDeckEntity } from "./persistence/entities/review-deck.entity"
+import { ReviewStateEntity } from "./persistence/entities/review-state.entity"
 import type { CardRow, StateRow } from "./persistence/review.rows"
-import { INSERT_ANSWER, MARK_FLIPPED, SELECT_CARD, SELECT_STATE } from "./persistence/review.sql"
 import { ReviewItemService } from "./review-item.service"
 import { REVIEW_SCHEDULER } from "./review-scheduler.port"
 import { ladderScheduler, type ReviewScheduler } from "./review-scheduler.policy"
@@ -15,6 +17,33 @@ import { ladderScheduler, type ReviewScheduler } from "./review-scheduler.policy
 const NOW = new Date("2026-11-08T03:00:00.000Z")
 const CARD_ID = "card:0-fullstack-mastery/0-module-1/0"
 const RETRIEVAL_ID = "retrieval:demo-lesson/demo--review"
+
+const toStateEntity = (row: StateRow): ReviewStateEntity =>
+    Object.assign(new ReviewStateEntity(), {
+        learnerId: REVIEW_LEARNER,
+        itemId: row.item_id,
+        source: row.source,
+        status: row.status,
+        step: row.step,
+        dueOn: row.due_on,
+        deckId: row.deck_id,
+        lessonId: row.lesson_id,
+        activityId: row.activity_id,
+        lessonVersion: row.lesson_version,
+        lastRevision: row.last_revision,
+        flippedRevision: row.flipped_revision,
+    })
+
+const toCardEntity = (row: CardRow): ReviewCardEntity =>
+    Object.assign(new ReviewCardEntity(), {
+        itemId: row.item_id,
+        deckId: row.deck_id,
+        version: "v1",
+        level: row.level,
+        langs: row.langs,
+        front: row.front,
+        back: row.back,
+    })
 
 const retrievalState = (overrides: Partial<StateRow> = {}) =>
     stateRowOf({
@@ -45,13 +74,24 @@ const build = async (state: StateRow | null, card: CardRow | null) => {
     scheduler.scheduleRetrieval.mockImplementation((grade) => ladderScheduler.scheduleRetrieval(grade))
     const lessons = mock<LessonReadService>()
     lessons.catalog.mockResolvedValue([catalogItemOf("demo-lesson", "Demo lesson")])
-    const queries: Array<readonly [string, unknown]> = [
-        [SELECT_STATE, state === null ? [] : [state]],
-        [SELECT_CARD, card === null ? [] : [card]],
-        [MARK_FLIPPED, [{ item_id: "x" }]],
-        [INSERT_ANSWER, []],
-    ]
-    const tx = fakeTransaction(mockEntityManager({ query: queries }))
+    const em = mockEntityManager()
+    em.findOne.mockImplementation((entity) => {
+        if (entity === ReviewStateEntity) return Promise.resolve(state === null ? null : toStateEntity(state))
+        if (entity === ReviewDeckEntity)
+            return Promise.resolve(
+                card === null
+                    ? null
+                    : Object.assign(new ReviewDeckEntity(), {
+                          deckId: card.deck_id,
+                          liveVersion: "v1",
+                          titles: card.deck_titles,
+                      }),
+            )
+        if (entity === ReviewCardEntity) return Promise.resolve(card === null ? null : toCardEntity(card))
+        return Promise.resolve(null)
+    })
+    queueQueryBuilders(em, [{ execute: { affected: 1 } }, { execute: { affected: 1 } }, { execute: { affected: 1 } }])
+    const tx = fakeTransaction(em)
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewItemService,
@@ -62,7 +102,7 @@ const build = async (state: StateRow | null, card: CardRow | null) => {
             { provide: LessonReadService, useValue: lessons },
         ],
     }).compile()
-    return { service: moduleRef.get(ReviewItemService), em: tx.em, content, lessons }
+    return { service: moduleRef.get(ReviewItemService), em, content, lessons }
 }
 
 describe("ReviewItemService item", () => {
@@ -196,7 +236,11 @@ describe("ReviewItemService flip", () => {
             answer: "en A **container** wins.",
             intervals: { again: 0, hard: 3, good: 7, easy: 14 },
         })
-        expect(em.query).toHaveBeenCalledWith(MARK_FLIPPED, [REVIEW_LEARNER, CARD_ID, 5])
+        expect(em.update).toHaveBeenCalledWith(
+            ReviewStateEntity,
+            { learnerId: REVIEW_LEARNER, itemId: CARD_ID, lastRevision: 4 },
+            { flippedRevision: 5 },
+        )
     })
 
     it("refuses to flip a retrieval item, which is answered in writing", async () => {
@@ -220,8 +264,11 @@ describe("ReviewItemService submitRetrieval", () => {
             answer: "The cache.",
             intervals: { again: 3, hard: 3, good: 0, easy: 0 },
         })
-        expect(em.query).toHaveBeenCalledWith(INSERT_ANSWER, [REVIEW_LEARNER, RETRIEVAL_ID, 2, "My own words", NOW])
-        expect(em.query).toHaveBeenCalledWith(MARK_FLIPPED, [REVIEW_LEARNER, RETRIEVAL_ID, 2])
+        expect(em.update).toHaveBeenCalledWith(
+            ReviewStateEntity,
+            { learnerId: REVIEW_LEARNER, itemId: RETRIEVAL_ID, lastRevision: 1 },
+            { flippedRevision: 2 },
+        )
     })
 
     it("falls back to the explanation, then to nothing, when the lesson has no sample answer", async () => {

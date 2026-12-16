@@ -5,9 +5,9 @@ export {
     type Entitlement,
     type PremiumTerm,
 } from "./entitlement.contracts"
-export type { EntitlementOptions } from "./entitlement.options"
-export { essentialFreePartsOf, lockedEssentialPartsOf, openEssentialPartsOf } from "./entitlement-essential.policy"
+export { lockedEssentialPartsOf, openEssentialPartsOf } from "./entitlement-essential.policy"
 export { ENTITLEMENT_OPTIONS, ENTITLEMENT_SERVICE, InjectEntitlementService } from "./entitlement.decorators"
+export type { EntitlementOptions } from "./entitlement.options"
 export { parseEntitlementConfig } from "./entitlement.config"
 export { EntitlementModule } from "./entitlement.module"
 export { EntitlementService } from "./entitlement.service"

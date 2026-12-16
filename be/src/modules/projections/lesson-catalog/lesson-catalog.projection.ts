@@ -1,8 +1,12 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import type { LessonCatalogStatus } from "@modules/events/learning"
+import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
+import { LessonCatalogPortBase } from "./lesson-catalog.adapter"
 import { LessonCatalogProjectionEntity } from "./lesson-catalog.projection-entity"
+
+const LESSON_CATALOG_MAX_ROWS = 5_000
 
 /** Input for updating a lesson catalog entry in the local projection. */
 export interface RecomputeLessonCatalogParams {
@@ -27,6 +31,9 @@ export interface LessonMetaView {
     readonly status: LessonCatalogStatus
     readonly updatedAt: string
 }
+
+/** Result of looking up lesson catalog metadata by id. */
+export type LessonMetaLookupResult = LessonMetaView | null
 
 /** Lookup for listing published lessons in one locale. */
 export interface LessonCatalogLookup {
@@ -62,8 +69,13 @@ export interface LessonRubricView {
 
 @Injectable()
 /** Local read model for lesson catalog metadata in `career`: the sole writer of `career.lesson_catalog_projections`. */
-export class LessonCatalogProjection {
-    constructor(@InjectEntityManagerOf("career") private readonly entityManager: EntityManager) {}
+export class LessonCatalogProjection extends LessonCatalogPortBase {
+    constructor(
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
+        @InjectClock() private readonly clock: Clock,
+    ) {
+        super()
+    }
 
     /** Upserts a lesson catalog metadata row in `career`. */
     async recomputeCatalog(params: RecomputeLessonCatalogParams): Promise<void> {
@@ -78,14 +90,14 @@ export class LessonCatalogProjection {
                 titles: params.titles,
                 status: params.status,
                 sourceEventId: params.sourceEventId ?? null,
-                updatedAt: new Date(),
+                updatedAt: this.clock.now(),
             },
             ["lessonId"],
         )
     }
 
     /** Reads lesson catalog metadata from `career` without cross-database joins. */
-    async getLessonMeta(lessonId: string): Promise<LessonMetaView | null> {
+    async getLessonMeta(lessonId: string): Promise<LessonMetaLookupResult> {
         const row = await this.entityManager.findOne(LessonCatalogProjectionEntity, {
             where: { lessonId },
         })
@@ -103,9 +115,10 @@ export class LessonCatalogProjection {
     }
 
     /** Lists published lessons from the local `career` projection keyed by lesson id. */
-    async lessons(params: LessonCatalogLookup): Promise<ReadonlyMap<string, LessonCatalogRef>> {
+    async getLessons(params: LessonCatalogLookup): Promise<ReadonlyMap<string, LessonCatalogRef>> {
         const rows = await this.entityManager.find(LessonCatalogProjectionEntity, {
             where: { status: "published" },
+            take: LESSON_CATALOG_MAX_ROWS,
         })
         const entries = new Map<string, LessonCatalogRef>()
         for (const row of rows) {
@@ -120,7 +133,7 @@ export class LessonCatalogProjection {
     }
 
     /** Returns the projected rubric for a lesson (empty until rubric projection is populated). */
-    rubricOf(_request: LessonRubricRequest): Promise<LessonRubricView> {
+    getRubric(_request: LessonRubricRequest): Promise<LessonRubricView> {
         return Promise.resolve({ criteria: [] })
     }
 }

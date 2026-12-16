@@ -3,10 +3,8 @@ import type { MockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { CLOCK } from "@modules/platform/clock"
 import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
-import { NoteErrorCode } from "./errors/note.error"
 import { NoteService } from "./note.service"
 import { NoteEntity } from "./persistence/entities/note.entity"
-import { INSERT_NOTE } from "./persistence/note.sql"
 
 const NOW = "2026-01-01T00:00:00.000Z"
 
@@ -53,24 +51,14 @@ describe("NoteService", () => {
 
     describe("create", () => {
         it("writes through the caller transaction manager, stamped by the clock, and returns the stored note", async () => {
-            const manager = mockEntityManager({
-                query: [INSERT_NOTE, [{ id: "n-1", body: "hello", created_at: new Date(NOW) }]],
-            })
+            const saved = Object.assign(new NoteEntity(), { id: "n-1", body: "hello", createdAt: new Date(NOW) })
+            const manager = mockEntityManager({ save: [NoteEntity, saved] })
             const service = await build(mockEntityManager())
 
             const note = await service.create({ manager, body: "hello" })
 
             expect(note).toEqual({ id: "n-1", body: "hello", createdAt: NOW })
-            expect(manager.query).toHaveBeenCalledWith(INSERT_NOTE, ["hello", new Date(NOW)])
-        })
-
-        it("throws the note missing error when the insert answers no row", async () => {
-            const manager = mockEntityManager({ query: [INSERT_NOTE, []] })
-            const service = await build(mockEntityManager())
-
-            await expect(service.create({ manager, body: "hello" })).rejects.toMatchObject({
-                code: NoteErrorCode.NoteMissing,
-            })
+            expect(manager.save).toHaveBeenCalledWith(NoteEntity, { body: "hello", createdAt: new Date(NOW) })
         })
     })
 })

@@ -10,8 +10,8 @@ import type { CareerOptions } from "./career.options"
 import { CareerError, CareerErrorCode } from "./errors/career.error"
 import { ExperienceAuditService } from "./experience-audit.service"
 import { ExperienceService } from "./experience.service"
-import type { ItemRow } from "./persistence/career.rows"
-import { APPROVE_ITEM, SELECT_ITEM_FOR_UPDATE, SUBMIT_ITEM } from "./persistence/career.sql"
+import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
+import { itemRowOf, type ItemRow } from "./persistence/career.rows"
 import { careerSettingsOf, dueAtOf } from "./review-sla.policy"
 
 /** What the development seed creates items for. */
@@ -90,8 +90,7 @@ const SAMPLES: ReadonlyArray<SampleItem> = [
 @Injectable()
 /**
  * The development seed of the experience engine: sample items in three states for one learner, so the screens can be walked
- * before a shard produces real ones. It goes through the producer and writes the submit and the signature with their audit rows,
- * the way the doors do; it is refused CAREER_DEV_SEED_DISABLED unless the environment enables it (development only).
+ * before a shard produces real ones.
  */
 export class ExperienceSeedService {
     constructor(
@@ -129,29 +128,32 @@ export class ExperienceSeedService {
     /** Puts a graded sample in the teacher's queue with its deadline. */
     private async submit(manager: EntityManager, itemId: string, learnerId: string): Promise<ItemRow> {
         const now = this.clock.now()
-        const locked: Array<ItemRow> = await manager.query(SELECT_ITEM_FOR_UPDATE, [itemId])
-        const row = locked[0]
-        if (row?.draft_line === undefined || row.draft_line === null)
+        const row = await manager.findOne(CareerExperienceItemEntity, {
+            where: { itemId },
+            lock: { mode: "pessimistic_write" },
+        })
+        if (row?.draftLine === undefined || row.draftLine === null) {
             throw new CareerError({ code: CareerErrorCode.ItemNotSaved })
+        }
+        const fromState = row.state
         const due = dueAtOf(now, false, careerSettingsOf(this.options))
-        const changed: Array<ItemRow> = await manager.query(SUBMIT_ITEM, [
-            row.item_id,
-            row.revision,
-            JSON.stringify(row.draft_line),
-            null,
-            false,
-            now,
-            due,
-        ])
-        const submitted = changed[0]
-        if (submitted === undefined) throw new CareerError({ code: CareerErrorCode.ItemNotSaved })
+        row.line = row.draftLine
+        row.state = "pending-review"
+        row.assigneeId = null
+        row.teacherOnly = false
+        row.submittedAt = now
+        row.dueAt = due
+        row.revision += 1
+        row.updatedAt = now
+        const saved = await manager.save(CareerExperienceItemEntity, row)
+        const submitted = itemRowOf(saved)
         await this.audit.append({
             manager,
             item: submitted,
             action: "submit",
             actorId: learnerId,
             actorRole: "learner",
-            fromState: row.state,
+            fromState,
             note: null,
             at: now,
         })
@@ -161,15 +163,25 @@ export class ExperienceSeedService {
     /** Signs a pending sample as the teacher. */
     private async sign(manager: EntityManager, row: ItemRow, signerId: string): Promise<ItemRow> {
         const now = this.clock.now()
-        const changed: Array<ItemRow> = await manager.query(APPROVE_ITEM, [
-            row.item_id,
-            row.revision,
-            signerId,
-            "TEACHER",
-            now,
-        ])
-        const signed = changed[0]
-        if (signed === undefined) throw new CareerError({ code: CareerErrorCode.ItemNotSaved })
+        const updated = await manager.update(
+            CareerExperienceItemEntity,
+            { itemId: row.item_id, revision: row.revision, state: "pending-review" },
+            {
+                state: "verified",
+                signerId,
+                signerRole: "TEACHER",
+                signedAt: now,
+                dueAt: null,
+                revision: row.revision + 1,
+                updatedAt: now,
+            },
+        )
+        const reloaded =
+            (updated.affected ?? 0) === 0
+                ? null
+                : await manager.findOne(CareerExperienceItemEntity, { where: { itemId: row.item_id } })
+        if (reloaded === null) throw new CareerError({ code: CareerErrorCode.ItemNotSaved })
+        const signed = itemRowOf(reloaded)
         await this.audit.append({
             manager,
             item: signed,

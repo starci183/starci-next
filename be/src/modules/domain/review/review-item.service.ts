@@ -5,8 +5,11 @@ import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { clozeChoices, revealAnswer } from "./cloze.policy"
 import { ReviewError, ReviewErrorCode } from "./errors/review.error"
+import { ReviewAnswerEntity } from "./persistence/entities/review-answer.entity"
+import { ReviewCardEntity } from "./persistence/entities/review-card.entity"
+import { ReviewDeckEntity } from "./persistence/entities/review-deck.entity"
+import { ReviewStateEntity } from "./persistence/entities/review-state.entity"
 import type { CardRow, StateRow } from "./persistence/review.rows"
-import { INSERT_ANSWER, MARK_FLIPPED, SELECT_CARD, SELECT_STATE } from "./persistence/review.sql"
 import { InjectReviewScheduler } from "./review-scheduler.port"
 import type { ReviewScheduler } from "./review-scheduler.policy"
 import type {
@@ -28,6 +31,20 @@ export interface HeldItem {
     readonly card: CardRow | null
 }
 
+const toStateRow = (row: ReviewStateEntity): StateRow => ({
+    item_id: row.itemId,
+    source: row.source,
+    status: row.status,
+    step: row.step,
+    due_on: row.dueOn,
+    deck_id: row.deckId,
+    lesson_id: row.lessonId,
+    activity_id: row.activityId,
+    lesson_version: row.lessonVersion,
+    last_revision: row.lastRevision,
+    flipped_revision: row.flippedRevision,
+})
+
 @Injectable()
 /** Serves one item at a time: the question, the cloze check, the answer after a flip or a written answer, and nothing earlier. */
 export class ReviewItemService {
@@ -39,17 +56,32 @@ export class ReviewItemService {
         private readonly lessons: LessonReadService,
     ) {}
 
-    /**
-     * The item the learner holds. Not found when the learner holds no such item or its card is no longer published.
-     */
+    /** The item the learner holds. Not found when the learner holds no such item or its card is no longer published. */
     async hold(learnerId: string, itemId: string): Promise<HeldItem> {
-        const states: Array<StateRow> = await this.entityManager.query(SELECT_STATE, [learnerId, itemId])
-        const state = states[0]
-        if (state === undefined) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
-        const cards: Array<CardRow> =
-            state.source === "flashcard" ? await this.entityManager.query(SELECT_CARD, [itemId]) : []
-        const card = cards[0] ?? null
-        if (state.source === "flashcard" && card === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+        const entity = await this.entityManager.findOne(ReviewStateEntity, { where: { learnerId, itemId } })
+        if (entity === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+        const state = toStateRow(entity)
+        if (state.source !== "flashcard") return { state, card: null }
+        const deck =
+            state.deck_id === null
+                ? null
+                : await this.entityManager.findOne(ReviewDeckEntity, { where: { deckId: state.deck_id } })
+        const cardEntity =
+            deck === null
+                ? null
+                : await this.entityManager.findOne(ReviewCardEntity, {
+                      where: { itemId, deckId: deck.deckId, version: deck.liveVersion },
+                  })
+        if (deck === null || cardEntity === null) throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })
+        const card: CardRow = {
+            item_id: cardEntity.itemId,
+            deck_id: cardEntity.deckId,
+            level: cardEntity.level,
+            langs: cardEntity.langs,
+            front: cardEntity.front,
+            back: cardEntity.back,
+            deck_titles: deck.titles,
+        }
         return { state, card }
     }
 
@@ -116,7 +148,11 @@ export class ReviewItemService {
         const { state, card } = await this.hold(learnerId, itemId)
         if (card === null) throw new ReviewError({ code: ReviewErrorCode.AnswerInvalid })
         const revision = state.last_revision + 1
-        await this.entityManager.query(MARK_FLIPPED, [learnerId, itemId, revision])
+        await this.entityManager.update(
+            ReviewStateEntity,
+            { learnerId, itemId, lastRevision: revision - 1 },
+            { flippedRevision: revision },
+        )
         return {
             itemId,
             revision,
@@ -125,11 +161,7 @@ export class ReviewItemService {
         }
     }
 
-    /**
-     * Stores the written answer of a learner to a retrieval item, then shows the sample answer of the lesson and the days each
-     * grade would give. The answer is stored before the sample answer leaves the server; a resend of the same revision answers
-     * the same.
-     */
+    /** Stores the written answer of a learner to a retrieval item, then shows the sample answer of the lesson. */
     async submitRetrieval(
         learnerId: string,
         itemId: string,
@@ -144,8 +176,18 @@ export class ReviewItemService {
         if (revision !== state.last_revision + 1) throw new ReviewError({ code: ReviewErrorCode.RevisionConflict })
         const found = await this.content.activity({ ...this.refOf(state), locale })
         await this.entityManager.transaction(async (manager) => {
-            await manager.query(INSERT_ANSWER, [learnerId, itemId, revision, answer, this.clock.now()])
-            await manager.query(MARK_FLIPPED, [learnerId, itemId, revision])
+            await manager
+                .createQueryBuilder(ReviewAnswerEntity, "ans")
+                .insert()
+                .into(ReviewAnswerEntity)
+                .values({ learnerId, itemId, revision, answerText: answer, submittedAt: this.clock.now() })
+                .orIgnore()
+                .execute()
+            await manager.update(
+                ReviewStateEntity,
+                { learnerId, itemId, lastRevision: revision - 1 },
+                { flippedRevision: revision },
+            )
         })
         const sample = found.activity.answer?.sampleAnswer ?? found.activity.answer?.explanation ?? ""
         const retry = this.scheduler.scheduleRetrieval("again").intervalDays
@@ -157,7 +199,6 @@ export class ReviewItemService {
         }
     }
 
-    /** The lesson, version and activity of a retrieval state; a state without them is not an item the learner can open. */
     private refOf(state: StateRow): ReviewRetrievalRef {
         if (state.lesson_id === null || state.lesson_version === null || state.activity_id === null)
             throw new ReviewError({ code: ReviewErrorCode.ItemNotFound })

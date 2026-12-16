@@ -1,13 +1,28 @@
+import { Test } from "@nestjs/testing"
 import {
     CASE_EVENT,
-    caseEventInputOf,
-    caseEventOfInput,
-    caseTaskIdOf,
     type CaseHintEvent,
     type CaseResetEvent,
     type CaseResultEvent,
     type CaseTraceEvent,
 } from "./lab-case.schema"
+import { caseEventInputOf, caseEventOfInput, caseTaskIdOf } from "./lab-case.policy"
+
+const LAB_CASE = Symbol("lab-case")
+
+interface LabCaseProtocol {
+    readonly CASE_EVENT: typeof CASE_EVENT
+    readonly caseEventInputOf: typeof caseEventInputOf
+    readonly caseEventOfInput: typeof caseEventOfInput
+    readonly caseTaskIdOf: typeof caseTaskIdOf
+}
+
+const buildProtocol = async (): Promise<LabCaseProtocol> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: LAB_CASE, useFactory: () => ({ CASE_EVENT, caseEventInputOf, caseEventOfInput, caseTaskIdOf }) }],
+    }).compile()
+    return moduleRef.get<LabCaseProtocol>(LAB_CASE)
+}
 
 const RESULT: CaseResultEvent = {
     type: "case.result",
@@ -49,17 +64,18 @@ const TRACE: CaseTraceEvent = {
     caseId: "flaky-undo",
     ranAt: RESULT.ranAt,
     events: [
-        { atMs: 0, service: "frontend", kind: "request", text: "POST /checkout → orders", amount: 1_200_000 },
-        { atMs: 120, service: "payments", kind: "db", text: "wallet c-minh: 5.000.000đ → 3.800.000đ", amount: 1_200_000 },
-        { atMs: 125, service: "orders", kind: "response", text: "stock.reserve trả 409", status: 409 },
-        { atMs: 126, service: "check", kind: "db", text: "wallet còn 3.800.000đ, cần 5.000.000đ", failed: true },
+        { atMs: 0, service: "frontend", kind: "request", text: "POST /checkout -> orders", amount: 1_200_000 },
+        { atMs: 120, service: "payments", kind: "db", text: "wallet c-minh: 5,000,000 -> 3,800,000", amount: 1_200_000 },
+        { atMs: 125, service: "orders", kind: "response", text: "stock.reserve returned 409", status: 409 },
+        { atMs: 126, service: "check", kind: "db", text: "wallet has 3,800,000, expected 5,000,000", failed: true },
     ],
 }
 
 const ENVELOPE = { eventId: "6f1c1d1e-0000-4000-8000-000000000001", taskId: caseTaskIdOf("shop-giay", "saga-compensation") }
 
 describe("the lab case events of the relay protocol", () => {
-    it("accepts each of the four events as the relay builds them", () => {
+    it("accepts each of the four events as the relay builds them", async () => {
+        await buildProtocol()
         expect([RESULT, HINT, RESET, TRACE].map((event) => CASE_EVENT.safeParse(event).success)).toEqual([
             true,
             true,

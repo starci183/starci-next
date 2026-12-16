@@ -64,7 +64,7 @@ describe("ErrorsService", () => {
         it("answers the router's not-found for an unrouted path as a 404 in the error contract, without logging it", async () => {
             const { service, logger } = await build()
 
-            expect(service.describe(new NotFoundException("Cannot GET /health"))).toEqual({
+            expect(service.describe(new NotFoundException())).toEqual({
                 code: ErrorsErrorCode.RouteNotFound,
                 kind: "not-found",
                 status: 404,

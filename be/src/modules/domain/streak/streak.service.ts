@@ -3,8 +3,8 @@ import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { StreakError, StreakErrorCode } from "./errors/streak.error"
-import type { ActionDayRow, StateRow } from "./persistence/streak.rows"
-import { INSERT_ACTION, INSERT_STATE, LOCK_STATE, SELECT_ACTION_DAYS, UPDATE_STATE } from "./persistence/streak.sql"
+import { StreakActionEntity } from "./persistence/entities/streak-action.entity"
+import { StreakStateEntity } from "./persistence/entities/streak-state.entity"
 import {
     STREAK_ACTION_KINDS,
     STREAK_BADGE_DAYS,
@@ -44,25 +44,33 @@ interface Loaded {
     readonly today: string
 }
 
-const stateOf = (row: StateRow): StreakState => ({
-    current: row.current_streak,
-    longest: row.longest_streak,
-    lastClosedDay: row.last_closed_day,
-    lastGrantWeek: row.last_grant_week,
-    weeklyGoal: row.weekly_goal,
-    freezesHeld: row.freezes_held,
-    shardCounters: countersOf((shard) => row.shard_counters[shard] ?? { current: 0, longest: 0 }),
-    freezeDays: row.freeze_days,
+const stateOf = (row: StreakStateEntity): StreakState => ({
+    current: row.currentStreak,
+    longest: row.longestStreak,
+    lastClosedDay: row.lastClosedDay,
+    lastGrantWeek: row.lastGrantWeek,
+    weeklyGoal: row.weeklyGoal,
+    freezesHeld: row.freezesHeld,
+    shardCounters: countersOf((shard) => row.shardCounters[shard] ?? { current: 0, longest: 0 }),
+    freezeDays: row.freezeDays,
     badges: row.badges,
     reminder: row.reminder,
 })
 
-/** The shards of a stored row that the streak knows; any other is left out. */
-const knownShardsOf = (shards: ReadonlyArray<string>): Array<StreakShard> =>
-    STREAK_SHARD_IDS.filter((known) => shards.includes(known))
+const SHARD_SET: ReadonlySet<string> = new Set(STREAK_SHARD_IDS)
 
-const daysOf = (rows: ReadonlyArray<ActionDayRow>): StreakActionDays =>
-    new Map(rows.map((row) => [row.day, new Set(knownShardsOf(row.shards))]))
+const isKnownShard = (value: string): value is StreakShard => SHARD_SET.has(value)
+
+const daysOf = (rows: ReadonlyArray<StreakActionEntity>): StreakActionDays => {
+    const grouped = new Map<string, Set<StreakShard>>()
+    for (const row of rows) {
+        if (!isKnownShard(row.shard)) continue
+        const set = grouped.get(row.day) ?? new Set<StreakShard>()
+        set.add(row.shard)
+        grouped.set(row.day, set)
+    }
+    return grouped
+}
 
 /** The shard ids as plain text, to look up a name that came from a caller. */
 const SHARD_NAMES: ReadonlyArray<string> = STREAK_SHARD_IDS
@@ -108,19 +116,26 @@ export class StreakService {
             const wanted = ref.at === undefined ? loaded.today : dayOf(ref.at)
             const open = addDays(loaded.state.lastClosedDay, 1)
             const day = wanted < open || wanted > loaded.today ? loaded.today : wanted
-            const stored: Array<{ day: string }> = await manager.query(INSERT_ACTION, [
-                learnerId,
-                ref.actionId ?? null,
-                shard,
-                kind,
-                ref.sourceRef ?? null,
-                day,
-                now,
-            ])
+            const inserted = await manager
+                .createQueryBuilder(StreakActionEntity, "action")
+                .insert()
+                .into(StreakActionEntity)
+                .values({
+                    learnerId,
+                    actionId: ref.actionId ?? (() => "gen_random_uuid()::text"),
+                    shard,
+                    kind,
+                    sourceRef: ref.sourceRef ?? null,
+                    day,
+                    recordedAt: now,
+                })
+                .orIgnore()
+                .returning("day")
+                .execute()
             const days = daysOf(await this.actionRows(manager, learnerId, loaded.state, loaded.today))
             const state = this.withBadges(loaded.state, days, loaded.today)
             await this.save(manager, learnerId, state, now)
-            return { counted: stored.length > 0, day }
+            return { counted: Array.isArray(inserted.raw) && inserted.raw.length > 0, day }
         })
     }
 
@@ -163,18 +178,31 @@ export class StreakService {
     private async load(manager: EntityManager, learnerId: string, now: Date): Promise<Loaded> {
         const today = dayOf(now)
         const fresh = initialState(today, this.rules)
-        await manager.query(INSERT_STATE, [
-            learnerId,
-            fresh.lastClosedDay,
-            fresh.lastGrantWeek,
-            fresh.weeklyGoal,
-            fresh.freezesHeld,
-            JSON.stringify(fresh.shardCounters),
-            now,
-        ])
-        const rows: Array<StateRow> = await manager.query(LOCK_STATE, [learnerId])
-        const row = rows[0]
-        const stored = row === undefined ? fresh : stateOf(row)
+        await manager
+            .createQueryBuilder(StreakStateEntity, "state")
+            .insert()
+            .into(StreakStateEntity)
+            .values({
+                learnerId,
+                currentStreak: 0,
+                longestStreak: 0,
+                lastClosedDay: fresh.lastClosedDay,
+                lastGrantWeek: fresh.lastGrantWeek,
+                weeklyGoal: fresh.weeklyGoal,
+                freezesHeld: fresh.freezesHeld,
+                shardCounters: fresh.shardCounters,
+                freezeDays: [],
+                badges: [],
+                reminder: null,
+                updatedAt: now,
+            })
+            .orIgnore()
+            .execute()
+        const row = await manager.findOne(StreakStateEntity, {
+            where: { learnerId },
+            lock: { mode: "pessimistic_write" },
+        })
+        const stored = row === null ? fresh : stateOf(row)
         const days = daysOf(await this.actionRows(manager, learnerId, stored, today))
         return { state: advanceState(stored, days, today, this.rules), days, today }
     }
@@ -185,10 +213,17 @@ export class StreakService {
         learnerId: string,
         state: StreakState,
         today: string,
-    ): Promise<Array<ActionDayRow>> {
+    ): Promise<Array<StreakActionEntity>> {
         const needed = addDays(state.lastClosedDay, 1 - WEEK_BEFORE)
         const window = addDays(today, 1 - WINDOW_DAYS)
-        return manager.query(SELECT_ACTION_DAYS, [learnerId, earlierDay(needed, window), today, DAY_ROWS_MAX])
+        return manager
+            .createQueryBuilder(StreakActionEntity, "action")
+            .select(["action.day", "action.shard"])
+            .where("action.learnerId = :learnerId", { learnerId })
+            .andWhere("action.day >= :from AND action.day <= :to", { from: earlierDay(needed, window), to: today })
+            .orderBy("action.day", "ASC")
+            .take(DAY_ROWS_MAX)
+            .getMany()
     }
 
     /** Grants the blazing-fox badge once the streak, today included, reaches seven days. */
@@ -201,19 +236,22 @@ export class StreakService {
 
     /** Writes the state. */
     private async save(manager: EntityManager, learnerId: string, state: StreakState, now: Date): Promise<void> {
-        await manager.query(UPDATE_STATE, [
-            learnerId,
-            state.current,
-            state.longest,
-            state.lastClosedDay,
-            state.lastGrantWeek,
-            state.weeklyGoal,
-            state.freezesHeld,
-            JSON.stringify(state.shardCounters),
-            JSON.stringify(state.freezeDays),
-            JSON.stringify(state.badges),
-            state.reminder === null ? null : JSON.stringify(state.reminder),
-            now,
-        ])
+        await manager.update(
+            StreakStateEntity,
+            { learnerId },
+            {
+                currentStreak: state.current,
+                longestStreak: state.longest,
+                lastClosedDay: state.lastClosedDay,
+                lastGrantWeek: state.lastGrantWeek,
+                weeklyGoal: state.weeklyGoal,
+                freezesHeld: state.freezesHeld,
+                shardCounters: state.shardCounters,
+                freezeDays: [...state.freezeDays],
+                badges: [...state.badges],
+                reminder: state.reminder,
+                updatedAt: now,
+            },
+        )
     }
 }

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import type { PracticePatternSummary } from "@modules/events/learning"
+import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { PracticeSummaryProjectionEntity } from "./practice-summary.projection-entity"
 
@@ -24,6 +25,9 @@ export interface PracticeSummaryView {
     readonly updatedAt: string
 }
 
+/** Result of looking up a learner's practice summary. */
+export type PracticeSummaryLookupResult = PracticeSummaryView | null
+
 /** Lookup for one practice pattern of one learner in one locale. */
 export interface PracticeCompletionLookup {
     readonly learnerId: string
@@ -44,7 +48,10 @@ export interface PracticeCompletionEvidence {
 @Injectable()
 /** Local read model for learner practice summaries in `career`: the sole writer of `career.practice_summary_projections`. */
 export class PracticeSummaryProjection {
-    constructor(@InjectEntityManagerOf("career") private readonly entityManager: EntityManager) {}
+    constructor(
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
+        @InjectClock() private readonly clock: Clock,
+    ) {}
 
     /** Upserts a learner's practice summary row in `career`. */
     async recomputeSummary(params: RecomputePracticeSummaryParams): Promise<void> {
@@ -57,14 +64,14 @@ export class PracticeSummaryProjection {
                 patterns: params.patterns,
                 lastSubmissionAt: params.lastSubmissionAt === null ? null : new Date(params.lastSubmissionAt),
                 sourceEventId: params.sourceEventId ?? null,
-                updatedAt: new Date(),
+                updatedAt: this.clock.now(),
             },
             ["learnerId"],
         )
     }
 
     /** Reads a learner's practice summary from `career` without cross-database joins. */
-    async getPracticeSummary(learnerId: string): Promise<PracticeSummaryView | null> {
+    async getPracticeSummary(learnerId: string): Promise<PracticeSummaryLookupResult> {
         const row = await this.entityManager.findOne(PracticeSummaryProjectionEntity, {
             where: { learnerId },
         })
@@ -80,7 +87,7 @@ export class PracticeSummaryProjection {
     }
 
     /** Returns a learner's completion evidence for one practice pattern from the local `career` projection. */
-    async completion(lookup: PracticeCompletionLookup): Promise<PracticeCompletionEvidence> {
+    async getCompletion(lookup: PracticeCompletionLookup): Promise<PracticeCompletionEvidence> {
         const summary = await this.getPracticeSummary(lookup.learnerId)
         const pattern = summary?.patterns[lookup.patternId]
         if (pattern === undefined) {
