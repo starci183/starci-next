@@ -42,7 +42,7 @@ spec:
         {{- end }}
       containers:
         - name: {{ $key }}
-          image: {{ if $svc.upstream }}{{ $svc.upstream | quote }}{{ else }}{{ include "app.ref" (list $ $key) | quote }}{{ end }}
+          image: {{ if and (eq $key "redis") $svc.upstream }}{{ $svc.upstream | quote }}{{ else }}{{ include "app.ref" (list $ $key) | quote }}{{ end }}
           imagePullPolicy: IfNotPresent
           {{- with $svc.args }}
           args: {{ toJson . }}

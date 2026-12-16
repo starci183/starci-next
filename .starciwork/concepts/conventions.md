@@ -38,6 +38,8 @@ edited in the same change.
    is idempotent. Why: a provider failure or a retry must never lose or double the learner's work.
 6. Behaviour is proved by the specs under `be/src/tests/` (integration, e2e, contract on the test world) and the unit specs beside
    the code; a real payment is never part of a proof.
+7. Public media lives under the environment's `statics/` prefix. The dev `storage-init` service and the hosted `static-assets`
+   job mirror repo-owned media without deleting objects. Prompt files stay in Git. Learner uploads stay outside the public prefix.
 
 ## Example
 A free learner opens a locked phase: the lesson door answers `LESSON_PREMIUM_REQUIRED` (kind forbidden), no AI call is made, and the

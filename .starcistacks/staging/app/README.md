@@ -12,6 +12,14 @@ The staging/app unit runs in namespace next-staging on next-app. The host edge t
 
 While cutover is pending, `vps` and `vps-ci` still belong to the live Swarm. Never use them to deploy the chart. Replace both sealed transports and confirm the VM recipient, SSH fingerprints and dedicated CI permissions. Retire the listed legacy members or keys only after verifying the restore and preserving rollback access. After verifying the prerequisites, remove the cutover block for this unit in a reviewed commit to enable the deployment. Expiry blocks checks and does not enable deployment. Keep the public route unchanged through staging verification.
 
+## Images and public files
+
+The chart pulls PostgreSQL and MinIO directly from the StarCi repositories on GHCR. The chart defaults pin `images.db` and `images.storage` by digest. Verify pull access from the node before provisioning. Changing the application tag leaves both images fixed. Development Compose pulls the same digests and uploads its media through `storage-init`.
+
+Use the verified release tag with `image.tag` or its exact `sha-<commit>` candidate image tag. The `static-assets` job resolves the same registry prefix and tag as `migrate`. For an explicit digest override set `images.static-assets` to the verified payload reference. The registry pull secret and the namespace's storage credentials must exist before the first data-only install.
+
+After install or upgrade, in both data-only and full modes, the job waits for MinIO and mirrors the packaged public files into the configured bucket and prefix via S3. It adds or overwrites matching keys and leaves other objects intact. Only the configured prefix receives public download access. The job has a five-minute deadline. On failure inspect its status, verify access and repeat the Helm upgrade before switching traffic. Restore user uploads from the environment's own backup.
+
 ## First deployment
 
 1. Check the VM state in terraform/app and verify the node, local-path storage and Traefik. Create the namespace and provision the keys in runtime/env/KEYS.md. Keep deployment paused until a dedicated CI identity, pinned host key and the staging-app GitHub Environment are ready. A Swarm login cannot be reused.
