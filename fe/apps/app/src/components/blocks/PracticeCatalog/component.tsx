@@ -1,4 +1,3 @@
-import { Skeleton } from "@heroui/react"
 import {
     Button,
     EmptyNotice,
@@ -14,22 +13,120 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import { SkeletonBlock, SkeletonRows } from "../LoadingShapes"
-import type { PracticeCatalogScreen, PracticePatternItemView } from "@/hooks/practice"
+import type { DataSlot, SlotLabels } from "@/modules/types"
 
-/** Props for {@link PracticeCatalogBase}: the resolved screen of the catalog. */
-export type PracticeCatalogBaseProps = {
-    readonly props: PracticeCatalogScreen["props"]
-    readonly on: PracticeCatalogScreen["on"]
+interface PracticePatternItemView {
+    readonly id: string
+    readonly title: string
+    readonly position: number
+    readonly description: string
+    readonly percent: number
+    readonly href: string
 }
 
-/** What a piece of the screen needs: the resolved screen and whether the list is a skeleton. */
-type PieceProps = {
+interface PracticeReadinessView {
+    readonly accepted: number
+    readonly total: number
+}
+
+interface PracticeResumeView {
+    readonly title: string
+    readonly description: string
+    readonly href: string
+}
+
+interface PracticeCatalogLabels {
+    readonly listTitle: string
+    readonly listCaption: string
+    readonly listLabel: string
+    readonly searchLabel: string
+    readonly searchPlaceholder: string
+    readonly filterLabel: string
+    readonly noMatchTitle: string
+    readonly noMatchText: string
+    readonly clearFilters: string
+    readonly readinessTitle: string
+    readonly readinessUnit: string
+    readonly readinessText: string
+    readonly resumeTitle: string
+    readonly resumeAction: string
+    readonly gradingTitle: string
+    readonly grading: ReadonlyArray<string>
+    readonly firstTitle: string
+    readonly firstText: string
+    readonly errorTitle: string
+}
+
+interface PracticeCatalogLinkAction {
+    readonly label: string
+    readonly href: string
+}
+
+interface PracticeCatalogRetryAction {
+    readonly label: string
+    readonly retry: true
+}
+
+type PracticeCatalogHeaderAction = PracticeCatalogLinkAction | PracticeCatalogRetryAction
+
+interface PracticeCatalogHeader {
+    readonly title: string
+    readonly meta: string
+    readonly action: PracticeCatalogHeaderAction | null
+}
+
+interface PracticeCatalogFilterOption {
+    readonly value: string
+    readonly label: string
+    readonly count: number
+}
+
+interface PracticeCatalogData {
+    readonly header: PracticeCatalogHeader
+    readonly slot: DataSlot<ReadonlyArray<PracticePatternItemView>>
+    readonly placeholder: ReadonlyArray<PracticePatternItemView>
+    readonly slotLabels: SlotLabels
+    readonly errorDescription: string
+    readonly labels: PracticeCatalogLabels
+    readonly readiness: PracticeReadinessView
+    readonly resume: PracticeResumeView | null
+    readonly isFirstVisit: boolean
+    readonly query: string
+    readonly filter: "all" | "doing" | "new" | "done"
+    readonly filterOptions: ReadonlyArray<PracticeCatalogFilterOption>
+}
+
+interface PracticeCatalogHandlers {
+    readonly retry: () => void
+    readonly setQuery: (value: string) => void
+    readonly setFilter: (value: string) => void
+    readonly clearFilters: () => void
+}
+
+/** Props for {@link PracticeCatalogBase}: the resolved screen of the catalog. */
+export interface PracticeCatalogBaseProps {
+    readonly props: PracticeCatalogData
+    readonly on: PracticeCatalogHandlers
+}
+
+interface PieceProps {
     readonly screen: PracticeCatalogBaseProps
     readonly isLoading: boolean
 }
 
-/** One pattern as a row: the number, the name, where the learner stands, a thin meter, and the whole row is the link. */
+interface PatternListProps extends PieceProps {
+    readonly rows: ReadonlyArray<PracticePatternItemView>
+}
+
+interface HeaderActionProps {
+    readonly action: PracticeCatalogHeaderAction
+}
+
+interface FirstVisitProps {
+    readonly title: string
+    readonly text: string
+}
+
 const rowOf = (item: PracticePatternItemView, isLoading: boolean): ListRowData => ({
     id: item.id,
     title: item.title,
@@ -39,25 +136,20 @@ const rowOf = (item: PracticePatternItemView, isLoading: boolean): ListRowData =
     detail: <Meter label={item.description} isLabelHidden size="sm" value={item.percent} isLoading={isLoading} />,
 })
 
-/** The primary command of the header: the problem to do next, or a retry when the read failed. */
-const HeaderAction = (props: {
-    readonly action: NonNullable<PracticeCatalogBaseProps["props"]["header"]["action"]>
-}) =>
+const HeaderAction = (props: HeaderActionProps) =>
     "href" in props.action ? (
         <Button variant="primary" href={props.action.href}>
             {props.action.label}
         </Button>
     ) : null
 
-/** The first-visit lead: the way in, before the list. */
-const FirstVisit = (props: { readonly title: string; readonly text: string }) => (
+const FirstVisit = (props: FirstVisitProps) => (
     <Section title={props.title} headingLevel={2}>
         <Text tone="muted">{props.text}</Text>
     </Section>
 )
 
-/** The list of patterns with its search and state chips; a filter that keeps none says so and clears itself. */
-const PatternList = (props: PieceProps & { readonly rows: ReadonlyArray<PracticePatternItemView> }) => {
+const PatternList = (props: PatternListProps) => {
     const { labels, query, filter, filterOptions } = props.screen.props
     const { on } = props.screen
     return (
@@ -104,7 +196,6 @@ const PatternList = (props: PieceProps & { readonly rows: ReadonlyArray<Practice
     )
 }
 
-/** The right column: the readiness figure, the problem left unfinished and how problems are graded. */
 const Rail = (props: PieceProps) => {
     const { labels, readiness, resume } = props.screen.props
     return (
@@ -151,39 +242,16 @@ const Rail = (props: PieceProps) => {
     )
 }
 
-/** The catalog while its first read loads: only the geometry (search and chips, the rows with their meters, the rail figures) as bars. */
-const CatalogSkeleton = () => (
-    <Grid
-        kind="main-rail"
-        primary={
-            <Stack gap="region">
-                <Skeleton className="h-5 w-40 rounded-md" />
-                <SkeletonRows rows={6} isMarked />
-            </Stack>
-        }
-        rail={
-            <Stack gap="region">
-                <SkeletonBlock lines={3} />
-                <SkeletonBlock lines={2} />
-                <SkeletonBlock lines={3} />
-            </Stack>
-        }
-    />
-)
-
-/**
- * Draws Practice code: the header with the one primary command (the next problem), the list of patterns with search and state chips,
- * and beside it the readiness figure, the unfinished problem and how grading works. Free for everyone, so nothing is locked.
- */
+/** Draws Practice code: header with primary command, pattern list with search/filters, and readiness rail. */
 export const PracticeCatalogBase = (props: PracticeCatalogBaseProps) => {
     const { header, labels, isFirstVisit } = props.props
-    const pageHeaderOf = (loading: boolean): PageHeaderContent => ({
+    const pageHeader: PageHeaderContent = {
         title: header.title,
         titleScale: "standard",
         breadcrumbs: "root",
-        meta: loading ? <Skeleton className="h-3 w-56 rounded-md" /> : header.meta,
-        ...(header.action === null || loading ? {} : { actions: <HeaderAction action={header.action} /> }),
-    })
+        meta: header.meta,
+        ...(header.action === null ? {} : { actions: <HeaderAction action={header.action} /> }),
+    }
     return (
         <SlotView
             slot={props.props.slot}
@@ -191,23 +259,23 @@ export const PracticeCatalogBase = (props: PracticeCatalogBaseProps) => {
             labels={props.props.slotLabels}
             errorDescription={props.props.errorDescription}
             onRetry={props.on.retry}
-            render={(rows, isLoading) =>
-                isLoading ? (
-                    <CatalogSkeleton />
-                ) : (
-                    <Grid
-                        kind="main-rail"
-                        primary={
-                            <Stack gap="region">
-                                {isFirstVisit ? <FirstVisit title={labels.firstTitle} text={labels.firstText} /> : null}
-                                <PatternList screen={props} isLoading={isLoading} rows={rows} />
-                            </Stack>
-                        }
-                        rail={<Rail screen={props} isLoading={isLoading} />}
-                    />
-                )
-            }
-            frame={({ body, isLoading }) => <Page header={pageHeaderOf(isLoading)}>{body}</Page>}
+            render={(rows, isLoading) => (
+                <Grid
+                    kind="main-rail"
+                    primary={
+                        <Stack gap="region">
+                            {isFirstVisit ? <FirstVisit title={labels.firstTitle} text={labels.firstText} /> : null}
+                            <PatternList screen={props} isLoading={isLoading} rows={rows} />
+                        </Stack>
+                    }
+                    rail={<Rail screen={props} isLoading={isLoading} />}
+                />
+            )}
+            frame={({ body, isLoading }) => (
+                <Page header={pageHeader} isLoading={isLoading}>
+                    {body}
+                </Page>
+            )}
         />
     )
 }

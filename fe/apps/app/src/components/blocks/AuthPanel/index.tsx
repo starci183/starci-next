@@ -1,7 +1,6 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { Text } from "@starci/grammar/common"
 import { useEffect, useState } from "react"
 import {
     PASSWORD_MAX_LENGTH,
@@ -15,54 +14,72 @@ import {
 import { fieldErrorsOf, noticeOf, type Translator } from "@/hooks/authNotices"
 import { githubSignInEnabled, googleSignInEnabled } from "@/modules/config"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
-import { AuthPanelBase, type AuthPanelBaseProps, type AuthPanelShape } from "./component"
+import { AuthPanelBase, type AuthPanelBaseProps, type AuthPanelShape, type AuthSubtitleSegment } from "./component"
 
-/** What the sign-in page hands the card: where it starts, the notice the route brought and where a finished sign-in goes. */
+/** Props for {@link AuthPanel}. */
 export type AuthPanelProps = {
     readonly mode: AuthMode
     readonly notice: AuthState["notice"]
-    /** The path a finished sign-in goes to: the validated `returnTo` or the home path, already in the reader's locale. */
     readonly destination: string
-    /** The validated `returnTo` the route carried, or undefined. */
     readonly returnTo: string | undefined
-    /** `page` is the full sign-in screen (it leaves once signed in); `modal` sits on the reader's page and stays there. */
     readonly presentation: "page" | "modal"
 }
 
-/** The drawing of a state: the sent note, or the details form of the mode. */
-const shapeOf = (state: AuthState): AuthPanelShape => (state.step === "sent" ? "sent" : state.mode)
+interface ResendCountdown {
+    readonly key: string | undefined
+    readonly left: number
+}
 
-/** The words of a mode: title, support line, submit, and the line that switches to the other mode. */
-const modeCopyOf = (mode: AuthMode, t: Translator) => ({
+interface AuthModeCopy {
+    readonly title: string
+    readonly subtitle: ReadonlyArray<AuthSubtitleSegment>
+    readonly submit: string
+    readonly promptQuestion: string
+    readonly promptAction: string
+}
+
+const shapeOf = (state: AuthState): AuthPanelShape => (state.step === "sent" ? "sent" : state.mode)
+const textOf = (node: unknown): string => {
+    if (typeof node === "string") return node
+    return Array.isArray(node) ? node.map((part) => textOf(part)).join("") : ""
+}
+const modeCopyOf = (mode: AuthMode, t: Translator): AuthModeCopy => ({
     title: t(`${mode}.title`),
-    subtitle: t(`${mode}.subtitle`),
+    subtitle: [{ id: "plain", text: t(`${mode}.subtitle`), isStrong: false }],
     submit: t(`${mode}.submit`),
     promptQuestion: t(`${mode}.promptQuestion`),
     promptAction: t(`${mode}.promptAction`),
 })
 
-/** The title, the support line and the switch-mode line of the state. */
+const sentSubtitleOf = (
+    key: "sent.subtitleReset" | "sent.subtitleConfirm",
+    email: string,
+    t: Translator,
+): ReadonlyArray<AuthSubtitleSegment> => {
+    const marker = "\u0000"
+    const rendered = t.rich(key, { email, b: (chunks) => `${marker}${textOf(chunks)}${marker}` })
+    return textOf(rendered)
+        .split(marker)
+        .map((text, index) => ({ id: `seg-${index}`, text, isStrong: index % 2 === 1 }))
+        .filter((segment) => segment.text.length > 0)
+}
+
 const headingOf = (state: AuthState, t: Translator) => {
     const copy = modeCopyOf(state.mode, t)
     if (state.step === "details") return copy
-    const email = state.sentTo ?? ""
     const prompt = state.mode === "forgot" ? modeCopyOf("forgot", t) : modeCopyOf("signUp", t)
     return {
         title: t("sent.title"),
-        subtitle: t.rich(state.mode === "forgot" ? "sent.subtitleReset" : "sent.subtitleConfirm", {
-            email,
-            b: (chunks) => (
-                <Text as="span" role="label.item">
-                    {chunks}
-                </Text>
-            ),
-        }),
+        subtitle: sentSubtitleOf(
+            state.mode === "forgot" ? "sent.subtitleReset" : "sent.subtitleConfirm",
+            state.sentTo ?? "",
+            t,
+        ),
         promptQuestion: prompt.promptQuestion,
         promptAction: prompt.promptAction,
     }
 }
 
-/** The words of the details form. */
 const detailsLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["props"]["details"] => {
     const copy = modeCopyOf(state.mode, t)
     return {
@@ -89,13 +106,11 @@ const detailsLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["p
     }
 }
 
-/** The social providers this build offers, in drawing order: Google, then GitHub, each only when its back end door is configured. */
 const socialProvidersOf = (): ReadonlyArray<SocialProvider> => [
     ...(googleSignInEnabled() ? (["google"] as const) : []),
     ...(githubSignInEnabled() ? (["github"] as const) : []),
 ]
 
-/** The words of the social buttons: each provider's label, and the pending label naming the provider the browser is leaving for. */
 const socialLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["props"]["social"] => ({
     providers: socialProvidersOf().map((id) => ({ id, label: t(`social.${id}`) })),
     dividerLabel: t("social.or"),
@@ -105,22 +120,7 @@ const socialLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["pr
     }),
 })
 
-/** Seconds before the emailed link can be sent again; the screen shows the wait, the back end keeps its own limit. */
 const RESEND_WAIT_SECONDS = 60
-
-/** The seconds left of the resend wait since `startedAt` (a counter that restarts when the key changes); 0 when it is over. */
-const useResendWait = (key: string | undefined): number => {
-    const [left, setLeft] = useState(RESEND_WAIT_SECONDS)
-    useEffect(() => {
-        if (key === undefined) return
-        setLeft(RESEND_WAIT_SECONDS)
-        const timer = window.setInterval(() => setLeft((current) => Math.max(0, current - 1)), 1000)
-        return () => window.clearInterval(timer)
-    }, [key])
-    return left
-}
-
-/** The time left as m:ss. */
 const clockOf = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
 
 /** The card of the sign-in screen: its state machine over the auth doors, drawn by its pure twin. */
@@ -140,7 +140,19 @@ export const AuthPanel = (props: AuthPanelProps) => {
     })
     const [isTermsAccepted, setIsTermsAccepted] = useState(false)
     const [resends, setResends] = useState(0)
-    const waitLeft = useResendWait(panel.state.step === "sent" ? `${panel.state.sentTo ?? ""}#${resends}` : undefined)
+    const sentKey = panel.state.step === "sent" ? `${panel.state.sentTo ?? ""}#${resends}` : undefined
+    const [countdown, setCountdown] = useState<ResendCountdown>({ key: sentKey, left: RESEND_WAIT_SECONDS })
+    useEffect(() => {
+        if (sentKey === undefined) return
+        const timer = window.setInterval(() => {
+            setCountdown((current) => {
+                const base = current.key === sentKey ? current.left : RESEND_WAIT_SECONDS
+                return { key: sentKey, left: Math.max(0, base - 1) }
+            })
+        }, 1000)
+        return () => window.clearInterval(timer)
+    }, [sentKey])
+    const waitLeft = countdown.key === sentKey ? countdown.left : RESEND_WAIT_SECONDS
     const isSignedOut = useSignedInGuard(props.destination, props.presentation === "page")
     const { state } = panel
     if (!isSignedOut) return null

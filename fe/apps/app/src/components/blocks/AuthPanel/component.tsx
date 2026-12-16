@@ -1,6 +1,4 @@
 import { Alert, Button, Cluster, SocialSignIn, Stack, SurfaceCard, Text, TextAction } from "@starci/grammar/common"
-import type { ReactNode } from "react"
-import type { SocialProvider } from "@/hooks/auth"
 import type { AuthNoticeView } from "@/modules/types"
 import { AuthCardHeading, AuthDetailsForm, AuthSentSteps, type AuthDetailsLabels } from "@starci-next/ui"
 
@@ -10,53 +8,114 @@ export const AUTH_PANEL_SHAPES = ["signIn", "signUp", "forgot", "sent"] as const
 /** One drawing of the sign-in card. */
 export type AuthPanelShape = (typeof AUTH_PANEL_SHAPES)[number]
 
+/** Social sign-in provider identifier. */
+export type AuthSocialProvider = "google" | "github"
+
+/** One segment of the card subtitle (plain or emphasized). */
+export interface AuthSubtitleSegment {
+    readonly id: string
+    readonly text: string
+    readonly isStrong: boolean
+}
+
+/** One offered social sign-in provider and its button label. */
+export interface AuthSocialProviderOption {
+    readonly id: AuthSocialProvider
+    readonly label: string
+}
+
+/** Social sign-in configuration for {@link AuthPanelBase}. */
+export interface AuthSocialData {
+    readonly providers: ReadonlyArray<AuthSocialProviderOption>
+    readonly dividerLabel: string
+    readonly pendingId: AuthSocialProvider | undefined
+    readonly pendingLabel: string
+}
+
+/** Three-step instructions shown after sending an email link. */
+export interface AuthSentStepsData {
+    readonly sent: string
+    readonly open: string
+    readonly confirm: string
+}
+
+/** Sent-email state data for {@link AuthPanelBase}. */
+export interface AuthSentData {
+    readonly resend: string
+    readonly resendWait: string | undefined
+    readonly stepsLabel: string
+    readonly steps: AuthSentStepsData
+    readonly anotherEmail: string
+}
+
+/** Resolved view data for {@link AuthPanelBase}. */
+export interface AuthPanelData {
+    readonly title: string
+    readonly subtitle: ReadonlyArray<AuthSubtitleSegment>
+    readonly notice: AuthNoticeView | undefined
+    readonly hasSocial: boolean
+    readonly social: AuthSocialData
+    readonly details: AuthDetailsLabels
+    readonly sent: AuthSentData
+    readonly isEmbedded: boolean
+    readonly isPending: boolean
+    readonly isTermsAccepted: boolean
+    readonly isRefused: boolean
+    readonly emailError: string | undefined
+    readonly passwordError: string | undefined
+    readonly confirmError: string | undefined
+    readonly promptQuestion: string
+    readonly promptAction: string
+}
+
+/** Actions handled by {@link AuthPanelBase}. */
+export interface AuthPanelHandlers {
+    readonly submitDetails: (input: FormData) => void
+    readonly resend: () => void
+    readonly anotherEmail: () => void
+    readonly forgot: () => void
+    readonly terms: (isAccepted: boolean) => void
+    readonly social: (provider: AuthSocialProvider) => void
+    readonly prompt: () => void
+}
+
 /** Props for {@link AuthPanelBase}. */
 export interface AuthPanelBaseProps {
     readonly shape: AuthPanelShape
-    readonly props: {
-        readonly title: string
-        /** The support line; on the sent note it sets the address strong. */
-        readonly subtitle: ReactNode
-        readonly notice: AuthNoticeView | undefined
-        /** True when the social buttons and their divider are drawn (the sign-in and sign-up details). */
-        readonly hasSocial: boolean
-        readonly social: {
-            /** The providers the deployment offers, in drawing order (Google, then GitHub), each with its "Continue with …" label. */
-            readonly providers: ReadonlyArray<{ readonly id: SocialProvider; readonly label: string }>
-            readonly dividerLabel: string
-            /** The provider the browser is leaving for, or undefined. */
-            readonly pendingId: SocialProvider | undefined
-            /** The pending button's label, naming that provider. */
-            readonly pendingLabel: string
-        }
-        readonly details: AuthDetailsLabels
-        readonly sent: {
-            readonly resend: string
-            /** The resend label while the cool-down runs (it carries the time left), or undefined once the resend is open. */
-            readonly resendWait: string | undefined
-            readonly stepsLabel: string
-            readonly steps: { readonly sent: string; readonly open: string; readonly confirm: string }
-            readonly anotherEmail: string
-        }
-        /** True inside the sign-in modal: the dialog is the surface, so the card and its page-level heading are not drawn. */
-        readonly isEmbedded: boolean
-        readonly isPending: boolean
-        readonly isTermsAccepted: boolean
-        readonly isRefused: boolean
-        readonly emailError: string | undefined
-        readonly passwordError: string | undefined
-        readonly confirmError: string | undefined
-        readonly promptQuestion: string
-        readonly promptAction: string
-    }
-    readonly on: {
-        readonly submitDetails: (input: FormData) => void
-        readonly resend: () => void
-        readonly anotherEmail: () => void
-        readonly forgot: () => void
-        readonly terms: (isAccepted: boolean) => void
-        readonly social: (provider: SocialProvider) => void
-        readonly prompt: () => void
+    readonly props: AuthPanelData
+    readonly on: AuthPanelHandlers
+}
+
+/** Renders the subtitle segments, emphasizing highlighted spans. */
+const renderSubtitle = (segments: ReadonlyArray<AuthSubtitleSegment>) =>
+    segments.map((segment) =>
+        segment.isStrong ? (
+            <Text key={segment.id} as="span" role="label.item">
+                {segment.text}
+            </Text>
+        ) : (
+            segment.text
+        ),
+    )
+
+/** Renders the mode-switching prompt on detail shapes only. */
+const ModePrompt = (props: AuthPanelBaseProps) => {
+    switch (props.shape) {
+        case "sent":
+            return null
+        case "signIn":
+        case "signUp":
+        case "forgot":
+            return (
+                <Cluster gap="inline" justify="center">
+                    <Text role="body" tone="muted">
+                        {props.props.promptQuestion}
+                    </Text>
+                    <TextAction appearance="inline" onPress={props.on.prompt}>
+                        {props.props.promptAction}
+                    </TextAction>
+                </Cluster>
+            )
     }
 }
 
@@ -109,7 +168,7 @@ const Content = (props: AuthPanelBaseProps) => (
     <Stack gap="section">
         <AuthCardHeading
             title={props.props.title}
-            subtitle={props.props.subtitle}
+            subtitle={renderSubtitle(props.props.subtitle)}
             level={props.props.isEmbedded ? 2 : 1}
         />
         {props.props.notice === undefined ? null : (
@@ -127,16 +186,7 @@ const Content = (props: AuthPanelBaseProps) => (
             />
         ) : null}
         <Body {...props} />
-        {props.shape === "sent" ? null : (
-            <Cluster gap="inline" justify="center">
-                <Text role="body" tone="muted">
-                    {props.props.promptQuestion}
-                </Text>
-                <TextAction appearance="inline" onPress={props.on.prompt}>
-                    {props.props.promptAction}
-                </TextAction>
-            </Cluster>
-        )}
+        <ModePrompt {...props} />
     </Stack>
 )
 

@@ -25,6 +25,12 @@ import type { DataSlot, SlotLabels } from "@/modules/types"
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
 const blank = (width: number): string => " ".repeat(width)
 
+/** Verified and pending experience counts on the learn hub. */
+export interface HubExperienceCounts {
+    readonly verified: number
+    readonly pending: number
+}
+
 /** The hub as it is drawn, every word resolved. */
 export type HubScreenView = {
     /** The page subtitle, counting the learning parts the read carries. */
@@ -40,7 +46,7 @@ export type HubScreenView = {
     readonly path: HubPathView | undefined
     readonly streak: HubStreakView
     /** The verified and pending experience counts. */
-    readonly experience: { readonly verified: number; readonly pending: number }
+    readonly experience: HubExperienceCounts
 }
 
 /** The five learning parts the placeholder draws, so the skeleton keeps the settled grid's geometry. */
@@ -84,6 +90,21 @@ export const HUB_PLACEHOLDER: HubScreenView = {
     experience: { verified: 0, pending: 0 },
 }
 
+/** Copy for the guide dialog opened from the page header. */
+export interface HubGuideLabels {
+    readonly trigger: string
+    readonly title: string
+    readonly description: string
+    readonly close: string
+}
+
+/** Copy for a signed-out reader's notice. */
+export interface HubSignedOutLabels {
+    readonly title: string
+    readonly body: string
+    readonly action: string
+}
+
 /** The fixed words of the hub. */
 export type HubLabels = {
     readonly pageTitle: string
@@ -95,15 +116,8 @@ export type HubLabels = {
     readonly streak: HubStreakLabels
     readonly goal: HubGoalEditorLabels
     readonly experience: Omit<HubExperienceView, "verified" | "pending">
-    /** The words of the guide dialog opened from the page header. */
-    readonly guide: {
-        readonly trigger: string
-        readonly title: string
-        readonly description: string
-        readonly close: string
-    }
-    /** The words of a signed-out reader's notice: the reason and the sign-in command. */
-    readonly signedOut: { readonly title: string; readonly body: string; readonly action: string }
+    readonly guide: HubGuideLabels
+    readonly signedOut: HubSignedOutLabels
 }
 
 /** Where the hub sends the learner. */
@@ -113,24 +127,30 @@ export type HubLinks = {
     readonly signInHref: string
 }
 
+/** Resolved view data for {@link LearnHubBase}. */
+export interface LearnHubData {
+    readonly slot: DataSlot<HubScreenView>
+    readonly placeholder: HubScreenView
+    readonly slotLabels: SlotLabels
+    readonly labels: HubLabels
+    readonly links: HubLinks
+    readonly goal: HubGoalEditorState
+    readonly isGuideOpen: boolean
+}
+
+/** Actions handled by {@link LearnHubBase}. */
+export interface LearnHubHandlers {
+    readonly retry: () => void
+    readonly goalOpenChange: (isOpen: boolean) => void
+    readonly goalChoose: (value: string) => void
+    readonly goalSave: () => void
+    readonly guideOpenChange: (isOpen: boolean) => void
+}
+
 /** Props for {@link LearnHubBase}. */
 export type LearnHubBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<HubScreenView>
-        readonly placeholder: HubScreenView
-        readonly slotLabels: SlotLabels
-        readonly labels: HubLabels
-        readonly links: HubLinks
-        readonly goal: HubGoalEditorState
-        readonly isGuideOpen: boolean
-    }
-    readonly on: {
-        readonly retry: () => void
-        readonly goalOpenChange: (isOpen: boolean) => void
-        readonly goalChoose: (value: string) => void
-        readonly goalSave: () => void
-        readonly guideOpenChange: (isOpen: boolean) => void
-    }
+    readonly props: LearnHubData
+    readonly on: LearnHubHandlers
 }
 
 /** What the guide dialog is given. */

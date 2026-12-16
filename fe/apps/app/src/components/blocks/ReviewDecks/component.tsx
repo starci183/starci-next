@@ -1,4 +1,3 @@
-import { Skeleton } from "@heroui/react"
 import {
     Alert,
     EmptyNotice,
@@ -11,16 +10,98 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import { SkeletonRows } from "../LoadingShapes"
-import type { ReviewDeckRow, ReviewDecksScreen } from "@/hooks/reviewHub"
+import type { DataSlot, SlotLabels } from "@/modules/types"
 
-/** Props for {@link ReviewDecksBase}: the resolved screen of the decks. */
-export type ReviewDecksBaseProps = {
-    readonly props: ReviewDecksScreen["props"]
-    readonly on: ReviewDecksScreen["on"]
+interface ReviewDeckRow {
+    readonly id: string
+    readonly title: string
+    readonly description: string
+    readonly facts: string
+    readonly tracks: ReadonlyArray<string>
+    readonly isAdded: boolean
+    readonly isPending: boolean
+    readonly href: string
 }
 
-/** One deck as a row: its name and one sentence, the cards, difficulty and tracks, the state and the one command; the row opens the deck. */
+interface ReviewDecksNote {
+    readonly text: string
+    readonly title: string
+    readonly tone: "negative" | "affirmative"
+}
+
+type ReviewDecksLabels = Readonly<
+    Record<
+        | "breadcrumbs"
+        | "root"
+        | "listTitle"
+        | "filterLabel"
+        | "trackLabel"
+        | "scrollPrevious"
+        | "scrollNext"
+        | "add"
+        | "added"
+        | "remove"
+        | "undo"
+        | "emptyAdded"
+        | "emptyAddedText"
+        | "emptyAddedAction"
+        | "errorText"
+        | "noMatch",
+        string
+    >
+>
+
+interface ReviewDecksHeader {
+    readonly title: string
+    readonly meta: string
+    readonly rootHref: string
+}
+
+interface ReviewDecksFilterOption {
+    readonly id: string
+    readonly label: string
+    readonly count: number
+}
+
+interface ReviewDecksTrackOption {
+    readonly id: string
+    readonly label: string
+}
+
+interface ReviewDecksData {
+    readonly header: ReviewDecksHeader
+    readonly slot: DataSlot<ReadonlyArray<ReviewDeckRow>>
+    readonly placeholder: ReadonlyArray<ReviewDeckRow>
+    readonly slotLabels: SlotLabels
+    readonly labels: ReviewDecksLabels
+    readonly filter: "all" | "added" | "new"
+    readonly filterOptions: ReadonlyArray<ReviewDecksFilterOption>
+    readonly track: string
+    readonly trackOptions: ReadonlyArray<ReviewDecksTrackOption>
+    readonly note: ReviewDecksNote | null
+    readonly decksHref: string
+}
+
+interface ReviewDecksHandlers {
+    readonly retry: () => void
+    readonly setFilter: (value: string) => void
+    readonly setTrack: (value: string) => void
+    readonly toggle: (id: string) => void
+    readonly undo: () => void
+    readonly showAll: () => void
+}
+
+/** Props for {@link ReviewDecksBase}: the resolved screen of the decks. */
+export interface ReviewDecksBaseProps {
+    readonly props: ReviewDecksData
+    readonly on: ReviewDecksHandlers
+}
+
+interface DeckListProps extends ReviewDecksBaseProps {
+    readonly rows: ReadonlyArray<ReviewDeckRow>
+    readonly isLoading: boolean
+}
+
 const rowOf = (deck: ReviewDeckRow, props: ReviewDecksBaseProps, isLoading: boolean): ListRowData => ({
     id: deck.id,
     title: deck.title,
@@ -48,11 +129,10 @@ const rowOf = (deck: ReviewDeckRow, props: ReviewDecksBaseProps, isLoading: bool
     actionPlacement: "end",
 })
 
-/** The note after an add: what was added and the way to undo it. */
 const Note = (props: ReviewDecksBaseProps) => {
     const { note, labels } = props.props
     if (note === null) return null
-    return note.isFailed ? (
+    return note.tone === "negative" ? (
         <Alert tone="negative" title={note.title} />
     ) : (
         <Alert
@@ -64,10 +144,7 @@ const Note = (props: ReviewDecksBaseProps) => {
     )
 }
 
-/** The decks as one flat list under the two chip rows; a filter with no deck says so. */
-const DeckList = (
-    props: ReviewDecksBaseProps & { readonly rows: ReadonlyArray<ReviewDeckRow>; readonly isLoading: boolean },
-) => {
+const DeckList = (props: DeckListProps) => {
     const { labels, filter, filterOptions, track, trackOptions } = props.props
     return (
         <Section
@@ -112,24 +189,13 @@ const DeckList = (
     )
 }
 
-/** The decks while their first read loads: the filter rows and the deck rows as bars, with no title or chip word. */
-const DecksSkeleton = () => (
-    <Stack gap="section">
-        <Skeleton className="h-4 w-2/3 rounded-md" />
-        <SkeletonRows rows={6} />
-    </Stack>
-)
-
-/**
- * Draws the decks: the header with the trail and the one rule (a daily cap from the goal), the added and not-added chips with the track
- * chips, and the decks as a flat list. There is no primary command: each row carries its own "Add deck", so nothing pretends to be one.
- */
+/** Draws the decks list with filter chips, track chips, and per-row add/remove controls. */
 export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
     const { header, labels } = props.props
-    const pageHeaderOf = (loading: boolean): PageHeaderContent => ({
+    const pageHeader: PageHeaderContent = {
         title: header.title,
         titleScale: "standard",
-        meta: loading ? <Skeleton className="h-3 w-56 rounded-md" /> : header.meta,
+        meta: header.meta,
         breadcrumbs: {
             label: labels.breadcrumbs,
             items: [
@@ -137,7 +203,7 @@ export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
                 { id: "decks", label: header.title },
             ],
         },
-    })
+    }
     return (
         <SlotView
             slot={props.props.slot}
@@ -145,17 +211,17 @@ export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
             labels={props.props.slotLabels}
             errorDescription={labels.errorText}
             onRetry={props.on.retry}
-            render={(rows, isLoading) =>
-                isLoading ? (
-                    <DecksSkeleton />
-                ) : (
-                    <Stack gap="section">
-                        <Note {...props} />
-                        <DeckList {...props} rows={rows} isLoading={isLoading} />
-                    </Stack>
-                )
-            }
-            frame={(parts) => <Page header={pageHeaderOf(parts.isLoading)}>{parts.body}</Page>}
+            render={(rows, isLoading) => (
+                <Stack gap="section">
+                    <Note {...props} />
+                    <DeckList {...props} rows={rows} isLoading={isLoading} />
+                </Stack>
+            )}
+            frame={(parts) => (
+                <Page header={pageHeader} isLoading={parts.isLoading}>
+                    {parts.body}
+                </Page>
+            )}
         />
     )
 }

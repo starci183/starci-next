@@ -10,10 +10,9 @@ import {
     ProjectsGlyph,
     ReviewGlyph,
 } from "@starci-next/ui"
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useSession } from "@/hooks/auth"
 import { useViewerPlan } from "@/hooks/plan"
-import { useQueryReviewTodaySwr } from "@/hooks/swr"
 import { useRailCollapsed } from "@/hooks/rail"
 import { useThemeSwitch } from "@/hooks/theme"
 import { useLocaleSwitch, useLocalizedPathname } from "@/hooks/locale"
@@ -46,12 +45,12 @@ const DRILLS: ReadonlyArray<Destination> = [
     { id: "review", route: APP_ROUTES.review, source: ReviewGlyph },
 ]
 
-/** The drills group (Luyện code, Ôn tập) is hidden for now (owner 2026-11-29: "xóa tạm ôn thẻ luyện code đi"). */
+/** The drills group (Practice, Review) is hidden for now. */
 const DRILLS_HIDDEN = true
 
 const MINE: ReadonlyArray<Destination> = [{ id: "profile", route: APP_ROUTES.profile, source: ProfileGlyph }]
 
-/** The pages that sit under Hồ sơ without being below its route: progress, verified experience, the Premium plan and the devices (the drawing's breadcrumb "Hồ sơ / …"). */
+/** The pages that sit under Profile without being below its route: progress, verified experience, the Premium plan and the devices. */
 const PROFILE_PAGES: ReadonlyArray<string> = [
     APP_ROUTES.progress,
     APP_ROUTES.experience,
@@ -73,10 +72,8 @@ const isOnRoute = (pathname: string, route: string, exact: boolean): boolean => 
  */
 export const AppSidebar = (props: AppSidebarProps) => {
     const t = useTranslations("app.shell")
-    const locale = useLocale()
     const session = useSession()
     const plan = useViewerPlan()
-    const due = useQueryReviewTodaySwr(locale, true).data?.due
     const pathname = useLocalizedPathname()
     const router = navigation.useRouter()
     const language = useLocaleSwitch()
@@ -91,12 +88,9 @@ export const AppSidebar = (props: AppSidebarProps) => {
             id: d.id,
             label: t(`nav.${d.id}`),
             source: d.source,
-            ...(d.id === "review" && due !== undefined && due > 0
-                ? { badge: due, badgeLabel: t("reviewDue", { count: due }) }
-                : {}),
             ...(isLocked(d) ? { isLocked: true, lockedLabel: t("premiumLocked") } : {}),
         }))
-    // A page that belongs to a destination without being below its route keeps that destination marked: Tiến độ, Kinh nghiệm, Premium and Máy của bạn are part of Hồ sơ.
+    // A page that belongs to a destination without being below its route keeps that destination marked: Progress, Experience, Premium and Devices are part of Profile.
     const belongsTo = PROFILE_PAGES.some((route) => isOnRoute(pathname, route, false)) ? "profile" : undefined
     const selected = belongsTo ?? all.find((d) => isOnRoute(pathname, d.route, d.id === "learn"))?.id
     return (
@@ -106,7 +100,7 @@ export const AppSidebar = (props: AppSidebarProps) => {
                 groups: [
                     { id: "start", items: entriesOf(START) },
                     { id: "areas", label: t("areasGroup"), items: entriesOf(AREAS) },
-                    // Luyện code and Ôn tập are hidden for now (owner 2026-11-29: "xóa tạm ôn thẻ luyện code đi"); their routes stay, the group comes back by restoring this line.
+                    // Practice and Review are hidden for now; their routes stay, and the group can be restored here.
                     ...(DRILLS_HIDDEN ? [] : [{ id: "drills", label: t("drillsGroup"), items: entriesOf(DRILLS) }]),
                     { id: "mine", label: t("mineGroup"), items: entriesOf(MINE) },
                 ],

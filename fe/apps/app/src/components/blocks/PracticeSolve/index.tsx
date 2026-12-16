@@ -9,5 +9,6 @@ type PracticeSolveProps = { readonly slug: string }
 /** The connected solve screen of one problem: reads it, keeps the work of the learner and hands the resolved screen to the presentational block. */
 export const PracticeSolve = (props: PracticeSolveProps) => {
     const screen = usePracticeSolveScreen(props.slug)
-    return <PracticeSolveBase props={screen.props} on={screen.on} />
+    const { hintStep, ...labels } = screen.props.labels
+    return <PracticeSolveBase props={{ ...screen.props, labels }} on={{ ...screen.on, hintStep }} />
 }

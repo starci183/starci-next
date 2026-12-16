@@ -17,9 +17,6 @@ import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot, ReviewQueueScreenView } from "@/modules/types"
 import { QUEUE_VIEW, REVIEW_QUEUE_PLACEHOLDER, REVIEWERS_VIEW, ReviewQueueBase } from "./component"
 
-/** The tab of the reviewer appointments, which reads them instead of the queue. */
-const REVIEWERS_TAB = REVIEWERS_VIEW
-
 /** The filter the queue opens at. */
 const FIRST_FILTER = "pending"
 
@@ -35,7 +32,7 @@ export const ReviewQueue = () => {
     const isTeacher = role === SIGNER_ROLES.teacher
     const [tab, setTab] = useState(FIRST_FILTER)
     const [selected, setSelected] = useState<string>()
-    const queue = useQueryReviewQueueSwr(tab === REVIEWERS_TAB ? FIRST_FILTER : tab, role !== undefined)
+    const queue = useQueryReviewQueueSwr(tab === REVIEWERS_VIEW ? FIRST_FILTER : tab, role !== undefined)
     const views = useReviewQueueViews(isTeacher)
     const currentId = selected ?? queue.data?.items[0]?.itemId
     const decision = useReviewDecision(currentId, () => queue.mutate())
@@ -44,7 +41,7 @@ export const ReviewQueue = () => {
         if (session.status !== "signed-in") return loadingSlot<ReviewQueueScreenView>()
         if (role === undefined) return { isForbidden: true }
         const tabs = queue.data === undefined ? [] : views.queue(queue.data, selected).tabs
-        if (tab === REVIEWERS_TAB) return mapSlot(slotOfSwr(queue), () => views.reviewers(admin.reviewers ?? [], tabs))
+        if (tab === REVIEWERS_VIEW) return mapSlot(slotOfSwr(queue), () => views.reviewers(admin.reviewers ?? [], tabs))
         return mapSlot(slotOfSwr(queue), (read) => views.queue(read, selected))
     }
     return (

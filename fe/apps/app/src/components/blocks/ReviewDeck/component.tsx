@@ -1,14 +1,91 @@
 import { Alert, Button, Page, Section, Stack, Text, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { ReviewDeckScreen, ReviewDeckView } from "@/hooks/reviewHub"
+import type { DataSlot, SlotLabels } from "@/modules/types"
 
-/** Props for {@link ReviewDeckBase}: the resolved screen of one deck. */
-export type ReviewDeckBaseProps = {
-    readonly props: ReviewDeckScreen["props"]
-    readonly on: ReviewDeckScreen["on"]
+interface ReviewDeckSample {
+    readonly id: string
+    readonly question: string
+    readonly kind: string
 }
 
-/** The one primary command of the header: add the deck, wait while it is added, or review it once added. */
+interface ReviewDeckFigure {
+    readonly id: string
+    readonly term: string
+    readonly value: string
+}
+
+interface ReviewDeckView {
+    readonly title: string
+    readonly meta: string
+    readonly description: string
+    readonly isAdded: boolean
+    readonly figures: ReadonlyArray<ReviewDeckFigure>
+    readonly samples: ReadonlyArray<ReviewDeckSample>
+}
+
+type ReviewDeckLabels = Readonly<
+    Record<
+        | "breadcrumbs"
+        | "root"
+        | "decks"
+        | "previewTitle"
+        | "previewNote"
+        | "removeTitle"
+        | "removeText"
+        | "remove"
+        | "errorText"
+        | "failed",
+        string
+    >
+>
+
+interface ReviewDeckHrefPrimary {
+    readonly label: string
+    readonly href: string
+}
+
+interface ReviewDeckPendingPrimary {
+    readonly label: string
+    readonly isPending: true
+}
+
+interface ReviewDeckAddPrimary {
+    readonly label: string
+    readonly add: true
+}
+
+type ReviewDeckPrimary = ReviewDeckHrefPrimary | ReviewDeckPendingPrimary | ReviewDeckAddPrimary
+
+interface ReviewDeckData {
+    readonly slot: DataSlot<ReviewDeckView>
+    readonly placeholder: ReviewDeckView
+    readonly slotLabels: SlotLabels
+    readonly labels: ReviewDeckLabels
+    readonly primary: ReviewDeckPrimary
+    readonly rootHref: string
+    readonly decksHref: string
+    readonly isRemoving: boolean
+    readonly hasWriteError: boolean
+}
+
+interface ReviewDeckHandlers {
+    readonly retry: () => void
+    readonly add: () => void
+    readonly remove: () => void
+}
+
+/** Props for {@link ReviewDeckBase}: the resolved screen of one deck. */
+export interface ReviewDeckBaseProps {
+    readonly props: ReviewDeckData
+    readonly on: ReviewDeckHandlers
+}
+
+interface PreviewProps {
+    readonly labels: ReviewDeckLabels
+    readonly view: ReviewDeckView
+    readonly isLoading: boolean
+}
+
 const Primary = (props: ReviewDeckBaseProps) => {
     const { primary } = props.props
     if ("href" in primary) {
@@ -32,14 +109,13 @@ const Primary = (props: ReviewDeckBaseProps) => {
     )
 }
 
-/** The sample questions as a flat list of rows; the answers show when the learner reviews. */
-const Preview = (props: ReviewDeckBaseProps & { readonly view: ReviewDeckView; readonly isLoading: boolean }) => (
+const Preview = (props: PreviewProps) => (
     <Section
         kind="list"
-        title={props.props.labels.previewTitle}
+        title={props.labels.previewTitle}
         headingLevel={2}
         isLoading={props.isLoading}
-        caption={props.props.labels.previewNote}
+        caption={props.labels.previewNote}
         items={props.view.samples.map((card) => ({
             id: card.id,
             title: card.question,
@@ -49,10 +125,9 @@ const Preview = (props: ReviewDeckBaseProps & { readonly view: ReviewDeckView; r
     />
 )
 
-/** The zone that removes an added deck: what happens to the schedule, and a quiet destructive command. */
 const Removal = (props: ReviewDeckBaseProps) => (
     <Section title={props.props.labels.removeTitle} headingLevel={2}>
-        <Stack gap="row">
+        <Stack gap="inline">
             <Text tone="muted">{props.props.labels.removeText}</Text>
             <Button variant="border" isPending={props.props.isRemoving} onPress={props.on.remove}>
                 {props.props.labels.remove}
@@ -61,7 +136,7 @@ const Removal = (props: ReviewDeckBaseProps) => (
     </Section>
 )
 
-/** The trail of the page: Ôn tập, the decks and, once the deck is read, the deck itself. */
+/** The trail of the page: Review, the decks and, once the deck is read, the deck itself. */
 const trailOf = (
     props: ReviewDeckBaseProps,
     title: string | undefined,
@@ -74,10 +149,7 @@ const trailOf = (
     ],
 })
 
-/**
- * Draws one deck: the header with the trail, the facts and the one command (add it, or review it once added), the description, the
- * numbers, three sample questions, and for an added deck the zone that removes it from the queue.
- */
+/** Draws one deck: header with trail and primary action, description, figures, sample questions, and removal zone. */
 export const ReviewDeckBase = (props: ReviewDeckBaseProps) => {
     const { slot, placeholder, labels } = props.props
     return (
@@ -101,15 +173,16 @@ export const ReviewDeckBase = (props: ReviewDeckBaseProps) => {
                     <Section
                         kind="figures"
                         ariaLabel={each.title}
+                        isLoading={isLoading}
                         items={each.figures.map((figure) => ({
                             id: figure.id,
                             term: figure.term,
                             value: figure.value,
                         }))}
                     />
-                    <Preview {...props} view={each} isLoading={isLoading} />
+                    <Preview labels={labels} view={each} isLoading={isLoading} />
                     {each.isAdded ? <Removal {...props} /> : null}
-                    {props.props.isFailed ? <Alert tone="negative" title={labels.failed} /> : null}
+                    {props.props.hasWriteError ? <Alert tone="negative" title={labels.failed} /> : null}
                 </Stack>
             )}
             frame={(parts) => (

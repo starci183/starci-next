@@ -1,7 +1,5 @@
 import {
     Badge,
-    type PageHeaderContent,
-    type ListRowData,
     Cluster,
     EmptyNotice,
     Grid,
@@ -9,26 +7,32 @@ import {
     Page,
     ProgressCircle,
     Section,
-    StaticsProvider,
     Stack,
+    StaticsProvider,
     StatusDot,
     Stepper,
     SurfaceCard,
     Text,
+    type ListRowData,
+    type PageHeaderContent,
 } from "@starci/grammar/common"
 import { ArtImage, areaArt, MissingNotice, SlotView } from "@starci-next/ui"
 import type {
     ConceptCardView,
-    DataSlot,
     EvidenceRunView,
     ProjectMilestoneLabels,
     ProjectMilestoneView,
-    SlotLabels,
 } from "@/modules/types"
-import { SkeletonBlock } from "@/components/loading/SkeletonBlock"
+import type {
+    ProjectMilestoneBaseProps,
+    ProjectMilestoneData,
+    ProjectMilestoneTableLabels,
+    ProjectMilestoneTallyLabels,
+} from "./types"
 
-/** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
-const blank = (width: number): string => " ".repeat(width)
+export type { ProjectMilestoneBaseProps, ProjectMilestoneTableLabels } from "./types"
+
+const blank = (width: number): string => "\u00a0".repeat(width)
 
 /** The fake milestone with the geometry of a settled one, drawn as a skeleton while the first read runs. */
 export const PROJECT_MILESTONE_PLACEHOLDER: ProjectMilestoneView = {
@@ -58,57 +62,19 @@ export const PROJECT_MILESTONE_PLACEHOLDER: ProjectMilestoneView = {
     })),
 }
 
-/** The extra words of the milestone table: the legend under it. */
-export type ProjectMilestoneTableLabels = {
-    readonly legend: string
-    readonly noLesson: string
-    readonly columns: { readonly state: string; readonly lesson: string }
-}
+interface BodyProps { readonly props: ProjectMilestoneData; readonly view: ProjectMilestoneView; readonly isLoading: boolean }
+interface HeroProps { readonly tally: ProjectMilestoneTallyLabels; readonly staticsBaseUrl: string; readonly view: ProjectMilestoneView }
+interface ConceptCardProps { readonly concept: ConceptCardView; readonly labels: ProjectMilestoneLabels; readonly table: ProjectMilestoneTableLabels; readonly href: string; readonly isAllSoon: boolean }
+interface CiNoteProps { readonly labels: ProjectMilestoneLabels }
 
-/** Props for {@link ProjectMilestoneBase}. */
-export type ProjectMilestoneBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<ProjectMilestoneView>
-        readonly placeholder: ProjectMilestoneView
-        readonly slotLabels: SlotLabels
-        readonly labels: ProjectMilestoneLabels
-        readonly table: ProjectMilestoneTableLabels
-        /** True when the back end said the project or the milestone is not there. */
-        readonly isNotFound: boolean
-        /** True when the back end said the milestone needs Premium and the learner has none. */
-        readonly isLocked: boolean
-        /** Where each concept of this milestone opens (its evidence page), by concept id. */
-        readonly conceptHrefs: Readonly<Record<string, string>>
-        /** The public base of the statics, for the milestone picture. */
-        readonly staticsBaseUrl: string
-        /** The words of the three levels of a concept and of the ring. */
-        readonly tally: {
-            readonly proved: string
-            readonly practising: string
-            readonly todo: string
-            readonly ring: string
-        }
-    }
-    readonly on: { readonly retry: () => void }
-}
-
-/** What the body needs: the page props, the milestone and whether it is the skeleton. */
-type BodyProps = {
-    readonly props: ProjectMilestoneBaseProps["props"]
-    readonly view: ProjectMilestoneView
-    readonly isLoading: boolean
-}
-
-/** How many concepts stand at each level. */
 const tallyOf = (concepts: ReadonlyArray<ConceptCardView>) => ({
     proved: concepts.filter((concept) => concept.stateTone === "success").length,
     practising: concepts.filter((concept) => concept.stateTone === "warning").length,
     total: concepts.length,
 })
 
-/** The head of the page: the ring of proved concepts, the three-level tally and the milestone picture. */
-const Hero = (props: BodyProps) => {
-    const { tally } = props.props
+const Hero = (props: HeroProps) => {
+    const { tally } = props
     const count = tallyOf(props.view.concepts)
     const todo = count.total - count.proved - count.practising
     const value = count.total === 0 ? 0 : Math.round((count.proved / count.total) * 100)
@@ -121,14 +87,14 @@ const Hero = (props: BodyProps) => {
         <Grid
             kind="pair"
             leading={
-                <Cluster gap="inline" wrap>
+                <Cluster gap="row" wrap>
                     <Stack gap="identity">
                         <ProgressCircle label={tally.ring} value={value} size="lg" />
                         <Text role="figure" tabular>
                             {`${count.proved}/${count.total}`}
                         </Text>
                     </Stack>
-                    <Stack gap="identity">
+                    <Stack gap="inline">
                         {rows.map((row) => (
                             <Cluster key={row.id} gap="identity">
                                 <StatusDot tone={row.tone} aria-label={row.label} />
@@ -139,20 +105,24 @@ const Hero = (props: BodyProps) => {
                 </Cluster>
             }
             trailing={
-                <StaticsProvider baseUrl={props.props.staticsBaseUrl}>
-                    <ArtImage asset={areaArt("milestone")} base={props.props.staticsBaseUrl} />
+                <StaticsProvider baseUrl={props.staticsBaseUrl}>
+                    <ArtImage asset={areaArt("milestone")} base={props.staticsBaseUrl} />
                 </StaticsProvider>
             }
         />
     )
 }
 
-/** The way from practising to proved as one flow: the lines of the catalogue as steps, the current one by how far the concepts got. */
+const currentStepOf = (proved: number, practising: number, length: number): number => {
+    if (proved > 0) return length - 1
+    return practising > 0 ? Math.min(1, length - 1) : 0
+}
+
 const ProofFlow = (props: BodyProps) => {
     const { labels } = props.props
     const count = tallyOf(props.view.concepts)
     const steps = labels.how.map((line, index) => ({ id: `step-${index}`, label: line }))
-    const current = count.proved > 0 ? steps.length - 1 : count.practising > 0 ? Math.min(1, steps.length - 1) : 0
+    const current = currentStepOf(count.proved, count.practising, steps.length)
     return (
         <Section title={labels.howTitle} headingLevel={2} isLoading={props.isLoading}>
             <Stepper label={labels.howTitle} steps={steps} currentStepId={steps[current]?.id ?? ""} />
@@ -160,14 +130,8 @@ const ProofFlow = (props: BodyProps) => {
     )
 }
 
-/** One concept as a card that opens its evidence page: its level, its kind, and one badge per evidence slot. */
-const ConceptCard = (props: {
-    readonly concept: ConceptCardView
-    readonly body: BodyProps
-    readonly isAllSoon: boolean
-}) => {
-    const { concept } = props
-    const { labels, table } = props.body.props
+const ConceptCard = (props: ConceptCardProps) => {
+    const { concept, labels, table } = props
     const subtitle = [
         props.isAllSoon || !concept.comingSoon ? concept.kindLabel : labels.comingSoon,
         concept.lessonHref === "" ? "" : `${table.columns.lesson}: ${concept.lessonTitle}`,
@@ -181,12 +145,11 @@ const ConceptCard = (props: {
             byline={subtitle}
             badge={{ label: concept.stateLabel, tone: concept.stateTone }}
             facts={concept.chips.map((chip) => (chip.mark === "" ? chip.label : `${chip.label} · ${chip.mark}`))}
-            wholeAction={{ kind: "link", href: props.body.props.conceptHrefs[concept.id] ?? "", label: concept.label }}
+            wholeAction={{ kind: "link", href: props.href, label: concept.label }}
         />
     )
 }
 
-/** The concepts of the milestone as a grid of cards, each opening its evidence page. */
 const ConceptsTable = (props: BodyProps) => {
     const { labels, table } = props.props
     const isAllSoon = props.view.concepts.length > 0 && props.view.concepts.every((concept) => concept.comingSoon)
@@ -203,7 +166,14 @@ const ConceptsTable = (props: BodyProps) => {
             ) : (
                 <Grid kind="cards" columns={3}>
                     {props.view.concepts.map((concept) => (
-                        <ConceptCard key={concept.id} concept={concept} body={props} isAllSoon={isAllSoon} />
+                        <ConceptCard
+                            key={concept.id}
+                            concept={concept}
+                            labels={labels}
+                            table={table}
+                            href={props.props.conceptHrefs[concept.id] ?? ""}
+                            isAllSoon={isAllSoon}
+                        />
                     ))}
                 </Grid>
             )}
@@ -211,7 +181,6 @@ const ConceptsTable = (props: BodyProps) => {
     )
 }
 
-/** One evidence run as a row: the concept, the slot and its level, the result as a chip and when it ran. */
 const runRowOf = (run: EvidenceRunView): ListRowData => ({
     id: run.id,
     title: run.concept,
@@ -220,7 +189,6 @@ const runRowOf = (run: EvidenceRunView): ListRowData => ({
     meta: { text: run.when },
 })
 
-/** The recent evidence runs of the milestone, one row per slot that has a result. */
 const RunsTable = (props: BodyProps) => {
     const { labels } = props.props
     return (
@@ -243,8 +211,7 @@ const RunsTable = (props: BodyProps) => {
     )
 }
 
-/** The signed CI attestation: what it is, and where to read how to set it up. */
-const CiNote = (props: { readonly labels: ProjectMilestoneLabels }) => (
+const CiNote = (props: CiNoteProps) => (
     <Section title={props.labels.ciTitle} headingLevel={2}>
         <Stack gap="inline">
             <Text tone="muted">{props.labels.ciText}</Text>
@@ -255,10 +222,7 @@ const CiNote = (props: { readonly labels: ProjectMilestoneLabels }) => (
     </Section>
 )
 
-/**
- * Draws one milestone of a project: the trail and state in the head, the concept table with the evidence slots and the two levels
- * (practising, proved), the recent runs, and how a concept gets proved. Everything sits flat on the page.
- */
+/** Draws one milestone of a project: progress ring, proof flow, concepts grid, recent runs, and CI note. */
 export const ProjectMilestoneBase = (props: ProjectMilestoneBaseProps) => {
     const { labels, slot } = props.props
     if (props.props.isNotFound || props.props.isLocked) {
@@ -286,26 +250,23 @@ export const ProjectMilestoneBase = (props: ProjectMilestoneBaseProps) => {
             placeholder={props.props.placeholder}
             labels={props.props.slotLabels}
             onRetry={props.on.retry}
-            header={(view, loading) => {
-                const loadingCrumb = loading ? { isLoading: true as const } : {}
-                return {
-                    breadcrumbs: {
-                        label: labels.crumbTrail,
-                        items: [
-                            { id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref },
-                            { id: "project", label: view.projectName, href: labels.backHref, ...loadingCrumb },
-                            { id: "milestone", label: view.title, ...loadingCrumb },
-                        ],
-                    },
-                    title: view.title,
-                    meta: view.intro,
-                    status: (
-                        <Badge isDot tone={view.stateTone}>
-                            {view.stateLabel}
-                        </Badge>
-                    ),
-                }
-            }}
+            header={(view) => ({
+                breadcrumbs: {
+                    label: labels.crumbTrail,
+                    items: [
+                        { id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref },
+                        { id: "project", label: view.projectName, href: labels.backHref },
+                        { id: "milestone", label: view.title },
+                    ],
+                },
+                title: view.title,
+                meta: view.intro,
+                status: (
+                    <Badge isDot tone={view.stateTone}>
+                        {view.stateLabel}
+                    </Badge>
+                ),
+            })}
             headerFallback={{
                 breadcrumbs: { label: labels.crumbTrail, items: [{ id: "projects", label: labels.crumbRoot }] },
                 title: labels.crumbRoot,
@@ -315,23 +276,15 @@ export const ProjectMilestoneBase = (props: ProjectMilestoneBaseProps) => {
                     {body}
                 </Page>
             )}
-            render={(data, loading) =>
-                loading ? (
-                    <Stack gap="region">
-                        <SkeletonBlock lines={6} />
-                        <SkeletonBlock lines={4} />
-                        <SkeletonBlock lines={3} />
-                    </Stack>
-                ) : (
-                    <Stack gap="region">
-                        <Hero props={props.props} view={data} isLoading={loading} />
-                        <ProofFlow props={props.props} view={data} isLoading={loading} />
-                        <ConceptsTable props={props.props} view={data} isLoading={loading} />
-                        <RunsTable props={props.props} view={data} isLoading={loading} />
-                        <CiNote labels={labels} />
-                    </Stack>
-                )
-            }
+            render={(data, loading) => (
+                <Stack gap="region">
+                    <Hero tally={props.props.tally} staticsBaseUrl={props.props.staticsBaseUrl} view={data} />
+                    <ProofFlow props={props.props} view={data} isLoading={loading} />
+                    <ConceptsTable props={props.props} view={data} isLoading={loading} />
+                    <RunsTable props={props.props} view={data} isLoading={loading} />
+                    <CiNote labels={labels} />
+                </Stack>
+            )}
         />
     )
 }

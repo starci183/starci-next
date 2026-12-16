@@ -1,4 +1,3 @@
-import { Skeleton } from "@heroui/react"
 import {
     Alert,
     Badge,
@@ -13,43 +12,27 @@ import {
     Section,
     Stack,
     Text,
-    type DataTableRow,
 } from "@starci/grammar/common"
 import { DoneIcon, LockIcon, SlotView } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import type {
+    ComparisonRow,
+    FaqRow,
+    PlanOption,
+    PremiumPlansBaseProps,
+    PremiumPlansLabels,
+    PremiumPlansShape,
+} from "./types"
 
-/** The drawings of the plans screen: the settled reader, a reader who already holds Premium and one who is not signed in. */
-export const PREMIUM_PLANS_SHAPES = ["ready", "premium", "signedOut"] as const
-/** One drawing per member of {@link PREMIUM_PLANS_SHAPES}. */
-export type PremiumPlansShape = (typeof PREMIUM_PLANS_SHAPES)[number]
+export {
+    PREMIUM_PLANS_SHAPES,
+    type ComparisonRow,
+    type FaqRow,
+    type PlanOption,
+    type PremiumPlansBaseProps,
+    type PremiumPlansLabels,
+    type PremiumPlansShape,
+} from "./types"
 
-/** One server-priced offer as the screen draws it: the price text is the server's amount, formatted. */
-export interface PlanOption {
-    readonly id: string
-    readonly name: string
-    readonly priceText: string
-    readonly note: string
-    /** The short offer tag of the plan ("Tiết kiệm 2 tháng"), or undefined. */
-    readonly tag: string | undefined
-}
-
-/** One row of the free-versus-Premium comparison: a learning area, what it holds and what each plan gives. */
-export interface ComparisonRow extends DataTableRow {
-    readonly title: string
-    readonly text: string
-    /** `yes` or `locked` draw the mark; any other text is the value itself (a machine count). */
-    readonly free: string
-    readonly premium: string
-}
-
-/** One quick question and its answer. */
-export interface FaqRow {
-    readonly id: string
-    readonly question: string
-    readonly answer: string
-}
-
-/** Blank widths that give the skeleton its box: non-breaking spaces carry no readable text into the page or the accessibility tree. */
 const SKELETON_NAME = " ".repeat(18)
 const SKELETON_PRICE = " ".repeat(12)
 const SKELETON_NOTE = " ".repeat(30)
@@ -60,64 +43,34 @@ export const PLANS_PLACEHOLDER: ReadonlyArray<PlanOption> = [
     { id: "placeholder-b", name: SKELETON_NAME, priceText: SKELETON_PRICE, note: SKELETON_NOTE, tag: undefined },
 ]
 
-/** The words the screen shows, resolved by the connected half. */
-export interface PremiumPlansLabels {
-    readonly title: string
-    /** The one line under the title: the reader's current plan and what stays free. */
-    readonly meta: string
-    readonly compareTitle: string
-    readonly compareLabel: string
-    readonly areaColumn: string
-    readonly freeColumn: string
-    readonly premiumColumn: string
-    readonly yes: string
-    readonly locked: string
-    readonly faqTitle: string
-    readonly planLegend: string
-    readonly summaryLabel: string
-    readonly payWithLabel: string
-    readonly payWithValue: string
-    readonly renewLabel: string
-    readonly renewValue: string
-    readonly totalLabel: string
-    readonly payNote: string
-    readonly failureTitle: string
-    readonly startLabel: string
-    readonly startingLabel: string
-    readonly startUnavailable: string
-    readonly signInLabel: string
-}
-
-/** Everything the plans screen takes: atoms, one slot for the one read, and the actions that answer the reader's choices. */
-export interface PremiumPlansBaseProps {
-    readonly shape: PremiumPlansShape
-    readonly props: {
-        readonly plans: DataSlot<ReadonlyArray<PlanOption>>
-        readonly slotLabels: SlotLabels
-        readonly comparison: ReadonlyArray<ComparisonRow>
-        readonly faq: ReadonlyArray<FaqRow>
-        readonly selectedPlan: string
-        readonly isStarting: boolean
-        readonly isStartAvailable: boolean
-        /** The resolved reason the last start did not reach the gateway, or undefined. */
-        readonly failureText: string | undefined
-        /** The already-Premium notice (title and the "adds on from" sentence), or undefined for a reader without an active term. */
-        readonly notice: { readonly title: string; readonly description: string } | undefined
-        readonly labels: PremiumPlansLabels
-    }
-    readonly on: {
-        readonly selectPlan: (id: string) => void
-        readonly retry: () => void
-        readonly start: () => void
-        /** Opens the sign-in modal: buying needs a session, the plans do not. */
-        readonly signIn: () => void
-    }
-}
-
-/** What a comparison cell reads: the value and the two marks' words. */
 interface MarkProps {
     readonly value: string
     readonly labels: PremiumPlansLabels
+}
+
+interface CommitProps {
+    readonly shape: PremiumPlansShape
+    readonly isStarting: boolean
+    readonly isStartAvailable: boolean
+    readonly priceText: string
+    readonly labels: PremiumPlansLabels
+    readonly onStart: () => void
+    readonly onSignIn: () => void
+}
+
+interface ChoicesProps extends PremiumPlansBaseProps {
+    readonly plans: ReadonlyArray<PlanOption>
+    readonly isLoading: boolean
+}
+
+interface ComparisonProps {
+    readonly comparison: ReadonlyArray<ComparisonRow>
+    readonly labels: PremiumPlansLabels
+}
+
+interface FaqProps {
+    readonly faq: ReadonlyArray<FaqRow>
+    readonly title: string
 }
 
 const Mark = (props: MarkProps) => {
@@ -130,17 +83,6 @@ const Mark = (props: MarkProps) => {
             </Text>
         )
     return <Text>{props.value}</Text>
-}
-
-/** The commit of the plan card: sign in for a signed-out reader, else start the checkout. */
-interface CommitProps {
-    readonly shape: PremiumPlansShape
-    readonly isStarting: boolean
-    readonly isStartAvailable: boolean
-    readonly priceText: string
-    readonly labels: PremiumPlansLabels
-    readonly onStart: () => void
-    readonly onSignIn: () => void
 }
 
 const Commit = (props: CommitProps) => {
@@ -164,15 +106,12 @@ const Commit = (props: CommitProps) => {
     )
 }
 
-/** What the choices read: the whole screen's inputs, the offers the slot settled on and whether they are the skeleton's. */
-type ChoicesProps = PremiumPlansBaseProps & { readonly plans: ReadonlyArray<PlanOption>; readonly isLoading: boolean }
-
 const Choices = (props: ChoicesProps) => {
     const { labels } = props.props
     const chosen = props.plans.find((plan) => plan.id === props.props.selectedPlan) ?? props.plans[0]
     return (
-        <Section title={labels.planLegend} headingLevel={2}>
-            <Stack gap="section">
+        <Section title={labels.planLegend} headingLevel={2} isLoading={props.isLoading}>
+            <Stack gap="inline">
                 <RadioGroup
                     label={labels.planLegend}
                     isLabelHidden
@@ -220,15 +159,14 @@ const Choices = (props: ChoicesProps) => {
     )
 }
 
-/** The comparison of what each plan holds, as one flat table; a phone keeps the three columns. */
-const Comparison = (props: PremiumPlansBaseProps) => {
-    const { labels } = props.props
+const Comparison = (props: ComparisonProps) => {
+    const { labels } = props
     return (
         <Section title={labels.compareTitle} headingLevel={2}>
             <DataTable<ComparisonRow>
                 label={labels.compareLabel}
                 phone="table"
-                rows={props.props.comparison}
+                rows={props.comparison}
                 emptyContent={null}
                 columns={[
                     { id: "area", label: labels.areaColumn, isRowHeader: true },
@@ -252,112 +190,58 @@ const Comparison = (props: PremiumPlansBaseProps) => {
     )
 }
 
-/** The quick questions: each question over its answer, the answer in full. */
-const Faq = (props: PremiumPlansBaseProps) => (
-    <Section title={props.props.labels.faqTitle} headingLevel={2}>
+const Faq = (props: FaqProps) => (
+    <Section title={props.title} headingLevel={2}>
         <DescriptionList
             layout="stacked"
             isDivided
-            items={props.props.faq.map((row) => ({ id: row.id, term: row.question, description: row.answer }))}
+            items={props.faq.map((row) => ({ id: row.id, term: row.question, description: row.answer }))}
         />
     </Section>
 )
 
-/** One block of the loading page: a bar for its title, then the lines its body will take. */
-const SkeletonBlock = (props: { readonly lines: number }) => (
-    <Stack gap="row">
-        <Skeleton className="h-5 w-40 rounded-md" />
-        {Array.from({ length: props.lines }, (_, index) => (
-            <Skeleton key={index} className="h-4 w-2/3 rounded-md" />
-        ))}
-    </Stack>
-)
-
-/** The panes while the plans read loads: the comparison, the questions and the plan card as bars, with no word, mark or tone. */
-const plansSkeleton = (title: string) => (
-    <PaneGrid
-        label={title}
-        areas={{ base: ["aside", "main"], wide: ["main aside"] }}
-        columns={{ base: ["fill"], wide: ["fill", "standard"] }}
+/** Draws the Premium plans screen: comparison and FAQ in the main pane, plan choices and checkout in the aside pane. */
+export const PremiumPlansBase = (props: PremiumPlansBaseProps) => (
+    <Page
+        chrome="panes"
+        header={{ breadcrumbs: "root", title: props.props.labels.title, meta: props.props.labels.meta }}
     >
-        <Pane area="main" scroll label={title}>
-            <PaneSection>
-                <Stack gap="section">
-                    <SkeletonBlock lines={8} />
-                    <SkeletonBlock lines={6} />
-                </Stack>
-            </PaneSection>
-        </Pane>
-        <Pane area="aside" surface scroll label={title}>
-            <PaneSection>
-                <Stack gap="section">
-                    <SkeletonBlock lines={4} />
-                    <SkeletonBlock lines={3} />
-                    <Skeleton className="h-24 w-full rounded-2xl" />
-                </Stack>
-            </PaneSection>
-        </Pane>
-    </PaneGrid>
-)
-
-/**
- * Draws the Premium plans screen: the comparison of free and Premium and the quick questions in the main pane, and the plan card
- * (the choice of plan, its summary and one commit) in the side pane. The plans read draws its status through SlotView.
- */
-export const PremiumPlansBase = (props: PremiumPlansBaseProps) => {
-    const isFirstLoad = "isLoading" in props.props.plans
-    return (
-        <Page
-            chrome="panes"
-            header={{ breadcrumbs: "root", title: props.props.labels.title, meta: props.props.labels.meta }}
+        <PaneGrid
+            label={props.props.labels.title}
+            areas={{ base: ["aside", "main"], wide: ["main aside"] }}
+            columns={{ base: ["fill"], wide: ["fill", "standard"] }}
         >
-            {isFirstLoad ? (
-                plansSkeleton(props.props.labels.title)
-            ) : (
-                <PaneGrid
-                    label={props.props.labels.title}
-                    areas={{ base: ["aside", "main"], wide: ["main aside"] }}
-                    columns={{ base: ["fill"], wide: ["fill", "standard"] }}
-                >
-                    <Pane area="main" scroll label={props.props.labels.compareTitle}>
-                        <PaneSection>
-                            <Stack gap="section">
-                                <Comparison {...props} />
-                                <Faq {...props} />
-                            </Stack>
-                        </PaneSection>
-                    </Pane>
-                    <Pane area="aside" surface scroll label={props.props.labels.planLegend}>
-                        <PaneSection>
-                            <Stack gap="section">
-                                {props.props.notice === undefined ? null : (
-                                    <Alert
-                                        tone="informative"
-                                        title={props.props.notice.title}
-                                        description={props.props.notice.description}
-                                    />
-                                )}
-                                {props.props.failureText === undefined ? null : (
-                                    <Alert
-                                        tone="negative"
-                                        title={props.props.labels.failureTitle}
-                                        description={props.props.failureText}
-                                    />
-                                )}
-                                <SlotView
-                                    slot={props.props.plans}
-                                    placeholder={PLANS_PLACEHOLDER}
-                                    labels={props.props.slotLabels}
-                                    onRetry={props.on.retry}
-                                    render={(plans, isLoading) => (
-                                        <Choices {...props} plans={plans} isLoading={isLoading} />
-                                    )}
-                                />
-                            </Stack>
-                        </PaneSection>
-                    </Pane>
-                </PaneGrid>
-            )}
-        </Page>
-    )
-}
+            <Pane area="main" scroll label={props.props.labels.compareTitle}>
+                <PaneSection gap="section">
+                    <Comparison comparison={props.props.comparison} labels={props.props.labels} />
+                    <Faq faq={props.props.faq} title={props.props.labels.faqTitle} />
+                </PaneSection>
+            </Pane>
+            <Pane area="aside" content="full" scroll label={props.props.labels.planLegend}>
+                <PaneSection gap="section">
+                    {props.props.notice === undefined ? null : (
+                        <Alert
+                            tone="informative"
+                            title={props.props.notice.title}
+                            description={props.props.notice.description}
+                        />
+                    )}
+                    {props.props.failureText === undefined ? null : (
+                        <Alert
+                            tone="negative"
+                            title={props.props.labels.failureTitle}
+                            description={props.props.failureText}
+                        />
+                    )}
+                    <SlotView
+                        slot={props.props.plans}
+                        placeholder={PLANS_PLACEHOLDER}
+                        labels={props.props.slotLabels}
+                        onRetry={props.on.retry}
+                        render={(plans, isLoading) => <Choices {...props} plans={plans} isLoading={isLoading} />}
+                    />
+                </PaneSection>
+            </Pane>
+        </PaneGrid>
+    </Page>
+)

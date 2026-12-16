@@ -1,0 +1,135 @@
+import type { DataSlot, SlotLabels } from "@/modules/types"
+
+/** Current state of the learner's daily review hub. */
+export type ReviewTodayState = "due" | "done" | "nothing" | "first"
+
+interface ReviewTodayFigure {
+    readonly id: string
+    readonly term: string
+    readonly value: string
+}
+
+interface ReviewTodayRow {
+    readonly id: string
+    readonly title: string
+    readonly description: string
+    readonly badge: string
+    readonly tone: "warning" | "accent" | "neutral"
+}
+
+interface ReviewTodayDeck {
+    readonly id: string
+    readonly title: string
+    readonly description: string
+    readonly href: string
+}
+
+interface ReviewTodayBar {
+    readonly id: string
+    readonly label: string
+    readonly value: number
+    readonly valueLabel: string
+}
+
+/** Resolved view data inside the daily review slot. */
+export interface ReviewTodayView {
+    readonly state: ReviewTodayState
+    readonly figures: ReadonlyArray<ReviewTodayFigure>
+    readonly rows: ReadonlyArray<ReviewTodayRow>
+    readonly total: number
+    readonly moreLine: string
+    readonly goalDaily: number
+    readonly goalLine: string
+    readonly goalPercent: number
+    readonly streakLine: string
+    readonly decks: ReadonlyArray<ReviewTodayDeck>
+    readonly bars: ReadonlyArray<ReviewTodayBar>
+}
+
+/** Primary header action descriptor for {@link ReviewTodayBase}. */
+export interface ReviewTodayPrimaryAction {
+    readonly label: string
+    readonly href: string
+    readonly intent: "commit" | "neutral"
+}
+
+interface ReviewTodayHeader {
+    readonly title: string
+    readonly meta: string
+    readonly primary: ReviewTodayPrimaryAction | null
+}
+
+type ReviewTodayLabels = Readonly<
+    Record<
+        | "figuresLabel"
+        | "listTitle"
+        | "listLabel"
+        | "doneTitle"
+        | "doneBody"
+        | "nothingTitle"
+        | "nothingBody"
+        | "nothingAction"
+        | "recallTitle"
+        | "recallLabel"
+        | "recallNote"
+        | "recallEmpty"
+        | "goalTitle"
+        | "goalChange"
+        | "decksTitle"
+        | "decksManage"
+        | "decksEmpty"
+        | "decksAddFirst"
+        | "howTitle"
+        | "howBody"
+        | "goalFirstTitle"
+        | "goalFirstNote"
+        | "dialogTitle"
+        | "dialogBody"
+        | "dialogCancel"
+        | "dialogSave"
+        | "dialogOther"
+        | "dialogOtherLabel"
+        | "goalOptionsLabel"
+        | "errorText"
+        | "saveFailed"
+        | "recallError",
+        string
+    >
+>
+
+interface ReviewTodayGoalOption {
+    readonly id: string
+    readonly label: string
+}
+
+interface ReviewTodayData {
+    readonly header: ReviewTodayHeader
+    readonly slot: DataSlot<ReviewTodayView>
+    readonly placeholder: ReviewTodayView
+    readonly slotLabels: SlotLabels
+    readonly labels: ReviewTodayLabels
+    readonly goalOptions: ReadonlyArray<ReviewTodayGoalOption>
+    readonly goalChoice: string
+    readonly goalCustom: number
+    readonly isGoalOpen: boolean
+    readonly isGoalSaving: boolean
+    readonly isGoalFailed: boolean
+    readonly sessionHref: string
+    readonly decksHref: string
+}
+
+interface ReviewTodayHandlers {
+    readonly retry: () => void
+    readonly openGoal: () => void
+    readonly closeGoal: () => void
+    readonly chooseGoal: (value: string) => void
+    readonly setCustom: (value: number) => void
+    readonly saveGoal: () => void
+    readonly quickGoal: (value: string) => void
+}
+
+/** Props for {@link ReviewTodayBase}: the resolved screen of the day. */
+export interface ReviewTodayBaseProps {
+    readonly props: ReviewTodayData
+    readonly on: ReviewTodayHandlers
+}

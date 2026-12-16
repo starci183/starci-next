@@ -56,6 +56,46 @@ const labelsOf = (t: ReturnType<typeof useTranslations>): ExperienceListLabels =
     claimAction: t("claims.action"),
 })
 
+interface ExperienceUiState {
+    readonly tab: string
+    readonly source: string
+    readonly drafts: ExperienceDrafts
+    readonly editing: ReadonlySet<string>
+    readonly busy: string | undefined
+    readonly claimBusy: string | undefined
+    readonly confirmId: string | undefined
+    readonly copiedId: string | undefined
+    readonly failures: Readonly<Record<string, string>>
+}
+
+const INITIAL_UI: ExperienceUiState = {
+    tab: "all",
+    source: "all",
+    drafts: {},
+    editing: new Set(),
+    busy: undefined,
+    claimBusy: undefined,
+    confirmId: undefined,
+    copiedId: undefined,
+    failures: {},
+}
+
+const metaOf = (settledMeta: string | undefined, isLoading: boolean, loadingLabel: string): string | undefined => {
+    if (settledMeta !== undefined) return settledMeta
+    return isLoading ? loadingLabel : undefined
+}
+
+const viewStateOf = (ui: ExperienceUiState, origin: string) => ({
+    drafts: ui.drafts,
+    busy: ui.busy,
+    failures: Object.fromEntries(Object.entries(ui.failures).filter(([, text]) => text !== "")),
+    editing: ui.editing,
+    copiedId: ui.copiedId,
+    origin,
+    confirmId: ui.confirmId,
+    claimBusy: ui.claimBusy,
+})
+
 /** The learner's Experience: reads their items, sends one for review with an edited line, shows a verified one on the profile, claims a practice pattern. */
 export const ExperienceList = () => {
     const t = useTranslations("app.experience")
@@ -67,97 +107,69 @@ export const ExperienceList = () => {
     const show = useMutateShowExperienceSwr()
     const claimer = useMutateClaimPracticeExperienceSwr()
     const origin = useOrigin()
-    const [tab, setTab] = useState<string>("all")
-    const [source, setSource] = useState<string>("all")
-    const [drafts, setDrafts] = useState<ExperienceDrafts>({})
-    const [editing, setEditing] = useState<ReadonlySet<string>>(new Set())
-    const [busy, setBusy] = useState<string>()
-    const [claimBusy, setClaimBusy] = useState<string>()
-    const [confirmId, setConfirmId] = useState<string>()
-    const [copiedId, setCopiedId] = useState<string>()
-    const [failures, setFailures] = useState<Readonly<Record<string, string>>>({})
+    const [ui, setUi] = useState<ExperienceUiState>(INITIAL_UI)
+    const patch = (next: Partial<ExperienceUiState>): void => setUi((prev) => ({ ...prev, ...next }))
     const failed = (itemId: string, error: unknown): void => {
         const code = failureCodeOf(error)
-        setFailures((all) => ({ ...all, [itemId]: t(`failure.${LEARNER_REFUSALS.has(code) ? code : "other"}`) }))
+        setUi((prev) => ({ ...prev, failures: { ...prev.failures, [itemId]: t(`failure.${LEARNER_REFUSALS.has(code) ? code : "other"}`) } }))
     }
     const run = async (itemId: string, write: () => Promise<unknown>): Promise<void> => {
-        setBusy(itemId)
-        setFailures((all) => ({ ...all, [itemId]: "" }))
+        setUi((prev) => ({ ...prev, busy: itemId, failures: { ...prev.failures, [itemId]: "" } }))
         try {
             await write()
             await read.mutate()
         } catch (error: unknown) {
             failed(itemId, error)
         } finally {
-            setBusy(undefined)
+            patch({ busy: undefined })
         }
     }
     const itemOf = (itemId: string) => read.data?.items.find((item) => item.itemId === itemId)
-    const lineOf = (itemId: string) => drafts[itemId] ?? itemOf(itemId)?.line ?? itemOf(itemId)?.draftLine
-    const state = {
-        drafts,
-        busy,
-        failures: Object.fromEntries(Object.entries(failures).filter(([, text]) => text !== "")),
-        editing,
-        copiedId,
-        origin,
-        confirmId,
-        claimBusy,
-    }
-    const settled =
-        read.data === undefined ? undefined : viewOf(read.data, { tab, source }, progress.data?.practice ?? null, state)
+    const lineOf = (itemId: string) => ui.drafts[itemId] ?? itemOf(itemId)?.line ?? itemOf(itemId)?.draftLine
+    const state = viewStateOf(ui, origin)
+    const filters = { tab: ui.tab, source: ui.source }
+    const settled = read.data === undefined ? undefined : viewOf(read.data, filters, progress.data?.practice ?? null, state)
+    const tabs = settled === undefined || settled.ways !== undefined ? undefined : settled.tabs.map((each) => ({ id: each.id, label: each.label, count: each.count }))
     return (
         <ExperienceListBase
             props={{
-                slot: mapSlot(slotOfSwr(read), (data) =>
-                    viewOf(data, { tab, source }, progress.data?.practice ?? null, state),
-                ),
-                meta: settled === undefined ? (read.isLoading ? t("loading") : undefined) : settled.meta,
-                tabs:
-                    settled === undefined || settled.ways !== undefined
-                        ? undefined
-                        : settled.tabs.map((each) => ({ id: each.id, label: each.label, count: each.count })),
+                slot: mapSlot(slotOfSwr(read), (data) => viewOf(data, filters, progress.data?.practice ?? null, state)),
+                meta: metaOf(settled?.meta, read.isLoading, t("loading")),
+                tabs,
                 confirmLine: settled?.confirmLine,
                 placeholder: EXPERIENCE_PLACEHOLDER,
                 slotLabels: useSlotLabels()(t("empty"), { title: t("errorTitle"), text: t("errorText") }),
                 labels: labelsOf(t),
-                tab,
-                source,
-                isConfirmOpen: confirmId !== undefined,
+                tab: ui.tab,
+                source: ui.source,
+                isConfirmOpen: ui.confirmId !== undefined,
             }}
             on={{
                 retry: () => void read.mutate(),
-                selectTab: setTab,
-                selectSource: setSource,
-                editLine: (itemId, locale, text) => {
+                selectTab: (tab) => patch({ tab }),
+                selectSource: (source) => patch({ source }),
+                editLine: (itemId, lineLocale, text) => {
                     const base = lineOf(itemId) ?? { vi: "", en: "" }
-                    setDrafts((all) => ({ ...all, [itemId]: { vi: base.vi, en: base.en, [locale]: text } }))
+                    setUi((prev) => ({ ...prev, drafts: { ...prev.drafts, [itemId]: { vi: base.vi, en: base.en, [lineLocale]: text } } }))
                 },
-                startEdit: (itemId) => setEditing((all) => new Set([...all, itemId])),
-                askSend: setConfirmId,
-                cancelSend: () => setConfirmId(undefined),
+                startEdit: (itemId) => setUi((prev) => ({ ...prev, editing: new Set([...prev.editing, itemId]) })),
+                askSend: (confirmId) => patch({ confirmId }),
+                cancelSend: () => patch({ confirmId: undefined }),
                 confirmSend: () => {
-                    const itemId = confirmId
-                    setConfirmId(undefined)
-                    const line = itemId === undefined ? undefined : lineOf(itemId)
-                    if (itemId === undefined || line === undefined || line === null) return
-                    void run(itemId, () => submit.trigger({ itemId, line: { vi: line.vi, en: line.en } }))
+                    patch({ confirmId: undefined })
+                    const line = ui.confirmId === undefined ? undefined : lineOf(ui.confirmId)
+                    if (ui.confirmId === undefined || line === undefined || line === null) return
+                    const confirmed = ui.confirmId
+                    void run(confirmed, () => submit.trigger({ itemId: confirmed, line: { vi: line.vi, en: line.en } }))
                 },
                 toggleShown: (itemId) => {
                     const item = itemOf(itemId)
-                    if (item === undefined) return
-                    void run(itemId, () => show.trigger({ itemId, shownPublicly: !item.shownPublicly }))
+                    if (item !== undefined) void run(itemId, () => show.trigger({ itemId, shownPublicly: !item.shownPublicly }))
                 },
-                copyLink: (itemId, url) => {
-                    void navigator.clipboard.writeText(url).then(() => setCopiedId(itemId))
-                },
+                copyLink: (itemId, url) => void navigator.clipboard.writeText(url).then(() => patch({ copiedId: itemId })),
                 claim: (patternId) => {
-                    setClaimBusy(patternId)
-                    void claimer
-                        .trigger({ patternId })
-                        .then(() => Promise.all([read.mutate(), progress.mutate()]))
-                        .catch((error: unknown) => failed(patternId, error))
-                        .finally(() => setClaimBusy(undefined))
+                    patch({ claimBusy: patternId })
+                    void claimer.trigger({ patternId }).then(() => Promise.all([read.mutate(), progress.mutate()])).catch((error: unknown) => failed(patternId, error)).finally(() => patch({ claimBusy: undefined }))
                 },
             }}
         />

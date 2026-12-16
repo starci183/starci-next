@@ -1,12 +1,55 @@
-import { Page, Section, Tabs, type ListRowData } from "@starci/grammar/common"
+import { Page, Section, Tabs, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import { HarnessSkeletonList } from "../HarnessSkeleton"
-import type { HarnessBuildItemView, HarnessBuildsScreen } from "@/hooks/harnessBuild"
+import type { DataSlot, SlotLabels } from "@/modules/types"
+
+/** Filter tab item for the builds list. */
+export interface HarnessBuildFilterTab {
+    readonly id: string
+    readonly label: string
+    readonly count: number
+}
+
+/** One build item in the builds list. */
+export interface HarnessBuildItemView {
+    readonly id: string
+    readonly title: string
+    readonly summary: string
+    readonly keys: string
+    readonly practising: string
+    readonly proved: string
+    readonly isDone: boolean
+    readonly href: string
+}
+
+/** Copy labels for {@link HarnessBuildsBase}. */
+export interface HarnessBuildsLabels {
+    readonly listTitle: string
+    readonly empty: string
+    readonly noMatch: string
+    readonly filterLabel: string
+}
+
+/** Resolved view data for {@link HarnessBuildsBase}. */
+export interface HarnessBuildsData {
+    readonly header: PageHeaderContent
+    readonly slot: DataSlot<ReadonlyArray<HarnessBuildItemView>>
+    readonly placeholder: ReadonlyArray<HarnessBuildItemView>
+    readonly slotLabels: SlotLabels
+    readonly labels: HarnessBuildsLabels
+    readonly filter: string
+    readonly tabs: ReadonlyArray<HarnessBuildFilterTab>
+}
+
+/** Actions handled by {@link HarnessBuildsBase}. */
+export interface HarnessBuildsHandlers {
+    readonly retry: () => void
+    readonly filter: (id: string) => void
+}
 
 /** Props for {@link HarnessBuildsBase}: the resolved screen of the list of builds. */
-export type HarnessBuildsBaseProps = {
-    readonly props: HarnessBuildsScreen["props"]
-    readonly on: HarnessBuildsScreen["on"]
+export interface HarnessBuildsBaseProps {
+    readonly props: HarnessBuildsData
+    readonly on: HarnessBuildsHandlers
 }
 
 /** One build as a row: its title and summary, the stack as its meta, the stage count and the e2e count as chips. */
@@ -24,40 +67,39 @@ const rowOf = (build: HarnessBuildItemView): ListRowData => ({
 
 /** Draws the builds of part 1 as one flat list, each with its e2e and stage counts. */
 export const HarnessBuildsBase = (props: HarnessBuildsBaseProps) => (
-    <Page header={props.props.header}>
-        <SlotView
-            slot={props.props.slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            onRetry={props.on.retry}
-            render={(builds, isLoading) =>
-                isLoading ? (
-                    <HarnessSkeletonList rows={3} />
-                ) : (
-                    <Section
-                        kind="list"
-                        title={props.props.labels.listTitle}
-                        headingLevel={2}
-                        count={builds.length}
-                        isLoading={isLoading}
-                        filter={
-                            <Tabs
-                                kind="filter"
-                                label={props.props.labels.filterLabel}
-                                items={props.props.tabs.map((tab) => ({
-                                    id: tab.id,
-                                    label: tab.label,
-                                    count: tab.count,
-                                }))}
-                                selectedKey={props.props.filter}
-                                onSelect={props.on.filter}
-                            />
-                        }
-                        items={builds.map(rowOf)}
-                        empty={props.props.labels.empty}
+    <SlotView
+        slot={props.props.slot}
+        placeholder={props.props.placeholder}
+        labels={props.props.slotLabels}
+        onRetry={props.on.retry}
+        render={(builds, isLoading) => (
+            <Section
+                kind="list"
+                title={props.props.labels.listTitle}
+                headingLevel={2}
+                count={builds.length}
+                isLoading={isLoading}
+                filter={
+                    <Tabs
+                        kind="filter"
+                        label={props.props.labels.filterLabel}
+                        items={props.props.tabs.map((tab) => ({
+                            id: tab.id,
+                            label: tab.label,
+                            count: tab.count,
+                        }))}
+                        selectedKey={props.props.filter}
+                        onSelect={props.on.filter}
                     />
-                )
-            }
-        />
-    </Page>
+                }
+                items={builds.map((build) => rowOf(build))}
+                empty={props.props.labels.empty}
+            />
+        )}
+        frame={({ body, isLoading }) => (
+            <Page header={props.props.header} isLoading={isLoading}>
+                {body}
+            </Page>
+        )}
+    />
 )

@@ -13,38 +13,34 @@ const NOW = (): Date => new Date()
 
 type Translate = ReturnType<typeof useTranslations>
 
-/** The keys of the fixed words, in the catalogue under `app.connectAi`. */
-const LABEL_KEYS = [
-    "pageHeading",
-    "pageSub",
-    "endpointTitle",
-    "endpointHint",
-    "tokensTitle",
-    "tokensEmpty",
-    "tokensLimit",
-    "nameLabel",
-    "namePlaceholder",
-    "create",
-    "creating",
-    "createNeedsName",
-    "revoke",
-    "createdTitle",
-    "createdHint",
-    "dismiss",
-    "canTitle",
-    "canText",
-    "cannotTitle",
-    "cannotText",
-    "oauthTitle",
-    "oauthNote",
-    "guidesTitle",
-    "copy",
-    "copied",
-    "copyFailed",
-] as const
-
-const labelsOf = (t: Translate): ConnectAiLabels =>
-    Object.fromEntries(LABEL_KEYS.map((key) => [key, t(key)])) as unknown as ConnectAiLabels
+const labelsOf = (t: Translate): ConnectAiLabels => ({
+    pageHeading: t("pageHeading"),
+    pageSub: t("pageSub"),
+    endpointTitle: t("endpointTitle"),
+    endpointHint: t("endpointHint"),
+    tokensTitle: t("tokensTitle"),
+    tokensEmpty: t("tokensEmpty"),
+    tokensLimit: t("tokensLimit"),
+    nameLabel: t("nameLabel"),
+    namePlaceholder: t("namePlaceholder"),
+    create: t("create"),
+    creating: t("creating"),
+    createNeedsName: t("createNeedsName"),
+    revoke: t("revoke"),
+    createdTitle: t("createdTitle"),
+    createdHint: t("createdHint"),
+    dismiss: t("dismiss"),
+    canTitle: t("canTitle"),
+    canText: t("canText"),
+    cannotTitle: t("cannotTitle"),
+    cannotText: t("cannotText"),
+    oauthTitle: t("oauthTitle"),
+    oauthNote: t("oauthNote"),
+    guidesTitle: t("guidesTitle"),
+    copy: t("copy"),
+    copied: t("copied"),
+    copyFailed: t("copyFailed"),
+})
 
 const noticeOf = (t: Translate, issue: McpConnectIssue): string => (issue === "none" ? "" : t(`error.${issue}`))
 
