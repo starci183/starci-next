@@ -1,12 +1,7 @@
-export {
-    BUS,
-    BUS_ERROR_KINDS,
-    BusConsumerRegistry,
-    InboxDeduplicator,
-    InjectBus,
-    defineEvent,
-} from "@starci/bus"
-export type { MessageBus, MessageConsumer, MessageDelivery } from "@starci/bus"
+export { BUS, BUS_ERROR_KINDS } from "@starci/bus"
+export type { MessageBus } from "@starci/bus"
 export { parseBusConfig } from "./bus.config"
 export type { AppBusConfig } from "./bus.config"
+export { InjectBusDeliveryRunner } from "./bus.decorators"
+export { BusDeliveryRunner } from "./bus-delivery.runner"
 export { AppBusModule } from "./bus.module"

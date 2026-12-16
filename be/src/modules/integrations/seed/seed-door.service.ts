@@ -24,4 +24,9 @@ export class SeedDoorService {
             },
         })
     }
+
+    /** Serves one verb over `process.stdin` and `process.stdout` and records the protocol exit code on `process.exitCode`. */
+    async serveCli(args: ReadonlyArray<string>): Promise<void> {
+        process.exitCode = await this.serve(args, process.stdin, process.stdout)
+    }
 }

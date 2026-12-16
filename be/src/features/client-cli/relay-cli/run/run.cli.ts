@@ -62,27 +62,6 @@ export class RunTaskCli extends CommandRunner {
 
     /** Runs the task, or the scenario, challenge or bug pack of the lesson, named by the first argument. */
     async run(passed: Array<string>, options: RunTaskOptions): Promise<void> {
-        if (options.bugs === true) {
-            await this.relay.lessonRun(
-                passed[0] ?? "",
-                { guards: options.guard ?? [], yes: options.yes, bugs: true },
-                false,
-            )
-            return
-        }
-        if (options.scenario !== undefined || options.challenge !== undefined) {
-            await this.relay.lessonRun(
-                passed[0] ?? "",
-                {
-                    scenario: options.scenario,
-                    guards: options.guard ?? [],
-                    challenge: options.challenge,
-                    yes: options.yes,
-                },
-                false,
-            )
-            return
-        }
-        await this.relay.run(passed, options.yes)
+        await this.relay.run(passed, options)
     }
 }

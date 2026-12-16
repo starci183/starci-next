@@ -96,6 +96,9 @@ export class DatabaseModule extends ConfigurableModuleClass {
                       },
                   ]
                 : []
+        const entitiesByName = new Map(
+            (options.entitiesByConnection ?? []).map((entry) => [entry.name, entry.entities]),
+        )
         return {
             ...base,
             imports: [
@@ -111,7 +114,7 @@ export class DatabaseModule extends ConfigurableModuleClass {
                                 max: connection.poolMax ?? DEFAULT_POOL_MAX,
                                 connectionTimeoutMillis: connection.acquireTimeoutMs ?? DEFAULT_ACQUIRE_TIMEOUT_MS,
                             },
-                            entities: [...options.entities],
+                            entities: [...(entitiesByName.get(connection.name) ?? options.entities ?? [])],
                             synchronize: false,
                             ...CONNECT_RETRY,
                         }),

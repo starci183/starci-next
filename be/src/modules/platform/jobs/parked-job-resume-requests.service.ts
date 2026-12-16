@@ -23,7 +23,8 @@ export class ParkedJobResumeRequestsService {
     async request(jobId?: string): Promise<void> {
         const [manager] = this.managers
         if (manager === undefined) throw new JobsError({ code: JobsErrorCode.ConnectionMissing })
-        const payload = jobId === undefined || jobId === "" ? {} : { jobId }
+        const trimmed = jobId?.trim()
+        const payload = trimmed === undefined || trimmed === "" ? {} : { jobId: trimmed }
         const correlationId = `resume:${this.ids.next()}`
         await manager.transaction(async (tx) => {
             await callDbFunction(tx, "public.queue_write", [

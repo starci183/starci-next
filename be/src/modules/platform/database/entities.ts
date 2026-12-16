@@ -30,22 +30,17 @@ import type { EntityClass } from "./database.options"
  * capability barrels import the database capability back.
  */
 
-/** Entities owned by the `identity` database (`schema: identity`): identity, profile, and shared HTTP rate-window persistence. */
-export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
-    ...httpSecurityEntities,
-    ...identityEntities,
-    ...profileEntities,
-]
+/** Entities owned by the `identity` database (`schema: identity`): identity and profile. */
+export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [...identityEntities, ...profileEntities]
 
-/** Entities owned by the `commerce` database (`schema: commerce`): purchase, entitlement, and shared HTTP/inbox persistence. */
+/** Entities owned by the `commerce` database (`schema: commerce`): purchase, entitlement, and inbox persistence. */
 export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
-    ...httpSecurityEntities,
     ...inboxEntities,
     ...purchaseEntities,
     ...entitlementEntities,
 ]
 
-/** Entities owned by the `core` (`learning`) database (`schema: public`): learning capabilities and shared HTTP/inbox persistence. */
+/** Entities owned by the `core` (`learning`) database (`schema: public`): learning capabilities and HTTP/inbox persistence. */
 export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
@@ -63,9 +58,8 @@ export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...noteEntities,
 ]
 
-/** Entities owned by the `career` database (`schema: career`): career, project, relay, and shared HTTP/inbox persistence. */
+/** Entities owned by the `career` database (`schema: career`): career, project, relay, and inbox persistence. */
 export const CAREER_ENTITIES: ReadonlyArray<EntityClass> = [
-    ...httpSecurityEntities,
     ...inboxEntities,
     ...lessonCatalogEntities,
     ...practiceSummaryEntities,

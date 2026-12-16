@@ -1,1 +1,1 @@
-export { LearnerEntitlementsReactorModule } from "./learner-entitlements.module"
+export { LearnerEntitlementsMessageModule } from "./transport/message/learner-entitlements-message.module"

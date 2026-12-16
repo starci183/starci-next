@@ -39,6 +39,6 @@ export class LabStartCli extends CommandRunner {
 
     /** Starts the lab through the relay client. */
     async run(passed: Array<string>, options: LabStartCliFlags): Promise<void> {
-        await this.relay.labStart(passed[0] ?? "", { dir: options.dir, autoConfirm: options.autoConfirm })
+        await this.relay.labStart(passed[0], { dir: options.dir, autoConfirm: options.autoConfirm })
     }
 }

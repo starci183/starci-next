@@ -61,7 +61,8 @@ export class InitProjectCli extends CommandRunner {
     async run(passed: Array<string>, options: InitProjectOptions): Promise<void> {
         await this.relay.init({
             from: options.from,
-            project: options.project ?? passed[0],
+            project: options.project,
+            fallbackProject: passed[0],
             language: options.language,
             milestone: options.milestone,
             force: options.force,

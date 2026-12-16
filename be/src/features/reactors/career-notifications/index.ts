@@ -1,1 +1,1 @@
-export { CareerNotificationsReactorModule } from "./career-notifications.module"
+export { CareerNotificationsMessageModule } from "./transport/message/career-notifications-message.module"

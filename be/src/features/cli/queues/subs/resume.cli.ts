@@ -1,6 +1,5 @@
-import { Optional } from "@nestjs/common"
 import { CommandRunner, Option, SubCommand } from "nest-commander"
-import { ParkedJobResumeRequestsService } from "@modules/platform/jobs"
+import { InjectParkedJobResumeRequestsService, type ParkedJobResumeRequestsService } from "@modules/platform/jobs"
 
 /** Flags of `cli queues resume`. */
 export interface QueuesResumeFlags {
@@ -14,7 +13,9 @@ export interface QueuesResumeFlags {
 })
 /** `cli queues resume [--job <id>]`: writes a resume request to the queue outbox via `ParkedJobResumeRequestsService`. */
 export class QueuesResumeCli extends CommandRunner {
-    constructor(@Optional() private readonly resumeRequests?: ParkedJobResumeRequestsService) {
+    constructor(
+        @InjectParkedJobResumeRequestsService() private readonly resumeRequests: ParkedJobResumeRequestsService,
+    ) {
         super()
     }
 
@@ -24,12 +25,11 @@ export class QueuesResumeCli extends CommandRunner {
         description: "Specific parked job id to resume (omit to resume all parked jobs)",
     })
     parseJob(value: string): string {
-        return value.trim()
+        return value
     }
 
     /** Writes a parked job resume request to the queue outbox. */
     async run(_passedParams: Array<string>, flags: QueuesResumeFlags = {}): Promise<void> {
-        if (this.resumeRequests === undefined) throw new Error("CORE_DB_URL is required for `queues resume`")
         await this.resumeRequests.request(flags.job)
     }
 }

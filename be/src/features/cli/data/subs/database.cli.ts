@@ -22,6 +22,6 @@ export class DataDatabaseCli extends CommandRunner {
      * stack's `starci app db migrate` step runs before the loader.
      */
     async run(passed: Array<string>): Promise<void> {
-        process.exitCode = await this.door.serve(passed, process.stdin, process.stdout)
+        await this.door.serveCli(passed)
     }
 }

@@ -8,7 +8,7 @@ export interface CiReportFlags {
     /** Whether the StarCi e2e flows run. */
     readonly e2e: boolean
     /** Seconds to wait for the service. */
-    readonly wait?: number
+    readonly wait?: number | string
 }
 
 @Command({
@@ -36,16 +36,16 @@ export class CiReportCli extends CommandRunner {
 
     /** `--wait <seconds>`: how long to wait for the service to answer. */
     @Option({ flags: "--wait <seconds>", description: "Seconds to wait for start.baseUrl (default 60)" })
-    parseWait(value: string): number {
-        return Math.min(600, Math.max(0, Number.parseInt(value, 10) || 0))
+    parseWait(value: string): string {
+        return value
     }
 
     /** Sends the report. */
     async run(_passed: Array<string>, flags: CiReportFlags): Promise<void> {
         await this.relay.ciReport({
-            reports: flags.reports ?? "starci/reports",
+            reports: flags.reports,
             e2e: flags.e2e,
-            waitS: flags.wait ?? 60,
+            wait: flags.wait,
         })
     }
 }

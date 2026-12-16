@@ -1,7 +1,12 @@
 import type { DynamicModule } from "@nestjs/common"
 import { ClockModule } from "@modules/platform/clock"
 import { DatabaseModule, CORE_ENTITY_MANAGER } from "@modules/platform/database"
-import { CORE_ENTITIES } from "@modules/platform/database/entities"
+import {
+    CAREER_ENTITIES,
+    COMMERCE_ENTITIES,
+    CORE_ENTITIES,
+    IDENTITY_ENTITIES,
+} from "@modules/platform/database/entities"
 import { HttpModule } from "@modules/platform/http"
 import { IdsModule } from "@modules/platform/ids"
 import { InboxModule } from "@modules/platform/inbox"
@@ -21,15 +26,16 @@ export const platformModules = (options: CliAppOptions): Array<DynamicModule> =>
     DatabaseModule.register({
         isGlobal: true,
         connections: options.databaseConnections,
-        entities: CORE_ENTITIES,
+        entitiesByConnection: [
+            { name: "identity", entities: IDENTITY_ENTITIES },
+            { name: "commerce", entities: COMMERCE_ENTITIES },
+            { name: "core", entities: CORE_ENTITIES },
+            { name: "career", entities: CAREER_ENTITIES },
+        ],
     }),
-    ...(options.databases.core === undefined
-        ? []
-        : [
-              // The inbox the harness CI service dedupes deliveries with: the cli composes the same HarnessModule as the API.
-              InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
-              // Outbox-only queue writer and requests-only jobs capability for `cli queues prune` and `cli queues resume`.
-              QueueModule.register({ isGlobal: true, outboxOnly: true }),
-              JobsModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER, requestsOnly: true }),
-          ]),
+    // The inbox the harness CI service dedupes deliveries with: the cli composes the same HarnessModule as the API.
+    InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
+    // Outbox-only queue writer and requests-only jobs capability for `cli queues prune` and `cli queues resume`.
+    QueueModule.register({ isGlobal: true, outboxOnly: true }),
+    JobsModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER, requestsOnly: true }),
 ]

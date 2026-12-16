@@ -15,6 +15,6 @@ export class CaseResetToCli extends CommandRunner {
 
     /** Resets to the reference rung through the relay client. */
     async run(passed: Array<string>): Promise<void> {
-        await this.relay.caseResetTo(passed[0] ?? "")
+        await this.relay.caseResetTo(passed[0])
     }
 }
