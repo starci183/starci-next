@@ -1,5 +1,5 @@
 import type { DynamicModule } from "@nestjs/common"
-import { IDENTITY_ERROR_KINDS, IDENTITY_MESSAGES, IdentityModule } from "@modules/domain/identity"
+import { AuthVerificationModule, IDENTITY_ERROR_KINDS, IDENTITY_MESSAGES } from "@modules/domain/auth-verification"
 import { LivenessModule } from "@modules/domain/liveness"
 import { AI_GATEWAY_ERROR_KINDS, AI_GATEWAY_MESSAGES, AiGatewayModule } from "@modules/integrations/ai-gateway"
 import { OBJECT_STORAGE_ERROR_KINDS, ObjectStorageModule } from "@modules/integrations/object-storage"
@@ -13,7 +13,7 @@ export const integrationsModules = (
     options: LearningApiOptions,
     verifyAccessToken: VerifyAccessToken,
 ): Array<DynamicModule> => [
-    IdentityModule.register({ isGlobal: true, verifyAccessToken, verifyOnly: true }),
+    AuthVerificationModule.register({ isGlobal: true, verifyAccessToken }),
     LivenessModule.register({ isGlobal: true }),
     AiGatewayModule.register({ isGlobal: true, gateway: options.aiGateway }),
     ObjectStorageModule.register({ ...options.objectStorage, isGlobal: true }),

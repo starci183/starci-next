@@ -60,6 +60,7 @@ component_management:
     - component_id: platform
       name: platform
       paths:
+        - "be/src/modules/domain/auth-verification/**"
         - "be/src/modules/domain/career/**"
         - "be/src/modules/domain/entitlement/**"
         - "be/src/modules/domain/identity/**"
@@ -86,6 +87,7 @@ component_management:
       name: tier-b
       paths:
         - "be/src/modules/domain/attempt/**"
+        - "be/src/modules/domain/auth-verification/**"
         - "be/src/modules/domain/career/**"
         - "be/src/modules/domain/course/**"
         - "be/src/modules/domain/entitlement/**"
