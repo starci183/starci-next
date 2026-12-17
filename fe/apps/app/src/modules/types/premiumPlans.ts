@@ -1,5 +1,5 @@
 import type { DataTableRow } from "@starci/grammar/common"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import type { DataSlot, SlotLabels } from "@starci-next/ui"
 
 /** The drawings of the plans screen: the settled reader, a reader who already holds Premium and one who is not signed in. */
 export const PREMIUM_PLANS_SHAPES = ["ready", "premium", "signedOut"] as const

@@ -1,8 +1,17 @@
 import { Button } from "@starci/grammar/common"
-import { LessonLabPanel, SlotView } from "@starci-next/ui"
+import { LessonLabPanel } from "../LessonLabPanel"
+import { SlotView } from "../SlotView"
 import type {
     CourseLessonLabData,
     CourseLessonLabHandlers,
+    CourseLessonLabPanelView,
+    CourseLessonLabPart,
+} from "./types"
+
+export type {
+    CourseLessonLabData,
+    CourseLessonLabHandlers,
+    CourseLessonLabLabels,
     CourseLessonLabPanelView,
     CourseLessonLabPart,
 } from "./types"

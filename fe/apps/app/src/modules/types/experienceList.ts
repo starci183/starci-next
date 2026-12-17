@@ -1,4 +1,5 @@
-import type { DataSlot, ExperienceCardView, ExperienceListView, SlotLabels } from "@/modules/types"
+import type { DataSlot, SlotLabels } from "@starci-next/ui"
+import type { ExperienceCardView, ExperienceListView } from "./experience"
 
 /** The fixed words of the experience list page. */
 export type ExperienceListLabels = {

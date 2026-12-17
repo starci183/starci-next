@@ -1,5 +1,14 @@
 import { Badge, Grid, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
-import { ConceptCodeRead, MissingNotice, SlotView } from "@starci-next/ui"
+import {
+    ConceptCiSection,
+    ConceptCodeRead,
+    ConceptCvPreview,
+    ConceptEvidenceTiles,
+    ConceptProbeSection,
+    ConceptSlotsSection,
+    MissingNotice,
+    SlotView,
+} from "@starci-next/ui"
 import {
     slotFrameOf,
     type ConceptDraftView,
@@ -8,13 +17,6 @@ import {
     type ProjectConceptView,
     type SlotLabels,
 } from "@/modules/types"
-import {
-    ConceptCiSection,
-    ConceptCvPreview,
-    ConceptEvidenceTiles,
-    ConceptProbeSection,
-    ConceptSlotsSection,
-} from "./sections"
 
 const blank = (width: number): string => "\u00a0".repeat(width)
 

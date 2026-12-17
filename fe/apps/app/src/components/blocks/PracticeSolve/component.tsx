@@ -13,11 +13,16 @@ import {
     PracticeHints,
     PracticeProblemPanel,
     PracticeResult,
+    PracticeSolutionTab,
+    PracticeSubmissionsTab,
     SlotView,
 } from "@starci-next/ui"
-import { slotFrameOf } from "@/modules/types"
-import { PracticeSolutionTab, PracticeSubmissionsTab } from "./tabs"
-import type { PracticeSolveBaseProps, PracticeSolveIssue, PracticeSolveView } from "./types"
+import {
+    slotFrameOf,
+    type PracticeSolveBaseProps,
+    type PracticeSolveIssue,
+    type PracticeSolveView,
+} from "@/modules/types"
 
 interface PieceProps {
     readonly screen: PracticeSolveBaseProps

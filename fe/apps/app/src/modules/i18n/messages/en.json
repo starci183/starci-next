@@ -39,21 +39,12 @@
       "areasGroup": "Learning areas",
       "drillsGroup": "Drills",
       "mineGroup": "Yours",
-      "premiumLocked": "Premium required",
-      "reviewDue": "{count, plural, one {# card due} other {# cards due}}"
+      "premiumLocked": "Premium required"
     },
     "signOut": {
       "submit": "Sign out",
       "working": "Signing out",
       "signIn": "Sign in"
-    },
-    "toast": {
-      "successTitle": "Done",
-      "errorTitle": "Error",
-      "unauthorizedTitle": "Not signed in",
-      "unauthorizedDescription": "Sign in to continue.",
-      "defaultSuccess": "The change was saved.",
-      "defaultError": "Something went wrong."
     },
     "loading": {
       "message": "Loading"
@@ -2183,8 +2174,6 @@
     },
     "publicCv": {
       "pageTitle": "Public CV",
-      "metaTitle": "{name}'s verified CV",
-      "metaDescription": "{count, plural, one {# CV line} other {# CV lines}} signed by the teacher on StarCi Next, each with its own verification code.",
       "signIn": "Sign in",
       "verifiedBy": "CV verified by StarCi",
       "share": "Share CV",
@@ -2252,10 +2241,7 @@
       "shareOther": "Other apps",
       "imageBrand": "StarCi Next",
       "imageBadge": "Verified CV",
-      "imageGeneric": "CV verified by StarCi",
-      "imageTrail": "Practised → AI graded → Teacher signed",
-      "imageMore": "+{count} more",
-      "imageCount": "Signed lines: {count}"
+      "imageGeneric": "CV verified by StarCi"
     },
     "courseLab": {
       "setup": {

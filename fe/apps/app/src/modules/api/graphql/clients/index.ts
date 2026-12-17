@@ -1,5 +1,5 @@
 import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client"
-import type { ApiService } from "../../endpoints"
+import type { ApiService } from "./endpoints"
 import { createAttachLocaleLink, createAttachTokenLink, createHttpLink, defaultOptions } from "./links"
 
 /** What a call hands its client: the abort signal SWR gave the fetcher and an optional explicit target service. */

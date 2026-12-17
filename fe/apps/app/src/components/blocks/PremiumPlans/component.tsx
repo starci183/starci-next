@@ -21,17 +21,16 @@ import type {
     PremiumPlansBaseProps,
     PremiumPlansLabels,
     PremiumPlansShape,
-} from "./types"
+} from "@/modules/types"
 
-export {
-    PREMIUM_PLANS_SHAPES,
-    type ComparisonRow,
-    type FaqRow,
-    type PlanOption,
-    type PremiumPlansBaseProps,
-    type PremiumPlansLabels,
-    type PremiumPlansShape,
-} from "./types"
+export type {
+    ComparisonRow,
+    FaqRow,
+    PlanOption,
+    PremiumPlansBaseProps,
+    PremiumPlansLabels,
+    PremiumPlansShape,
+} from "@/modules/types"
 
 const SKELETON_NAME = " ".repeat(18)
 const SKELETON_PRICE = " ".repeat(12)

@@ -10,7 +10,7 @@ import {
     Timeline,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { SlotView } from "@starci-next/ui"
+import { ProgressBlockSection, SlotView } from "@starci-next/ui"
 import {
     slotFrameOf,
     type DataSlot,
@@ -20,7 +20,6 @@ import {
     type ProgressPageView,
     type SlotLabels,
 } from "@/modules/types"
-import { ProgressBlockSection } from "./sections"
 
 const placeholderFigures = (id: string): ReadonlyArray<ProgressFigureView> =>
     [1, 2, 3, 4].map((index) => ({ id: `${id}-${index}`, term: "", value: 0 }))

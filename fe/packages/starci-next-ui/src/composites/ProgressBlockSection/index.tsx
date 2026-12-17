@@ -1,6 +1,17 @@
 import type { ReactNode } from "react"
 import { Alert, Link, Meter, Section, Stack, Text, type ListRowData } from "@starci/grammar/common"
-import type { ProgressBlockView, ProgressLinkView, ProgressListView, ProgressRowView } from "@/modules/types"
+import type { ProgressBlockView, ProgressLinkView, ProgressListView, ProgressRowView } from "./types"
+
+export type {
+    ProgressActivityEntry,
+    ProgressBlockView,
+    ProgressFigureView,
+    ProgressLabels,
+    ProgressLinkView,
+    ProgressListView,
+    ProgressPageView,
+    ProgressRowView,
+} from "./types"
 
 interface SectionActionProp {
     readonly action?: ReactNode
@@ -25,7 +36,7 @@ interface UnavailableSectionProps {
 }
 
 /** Props for {@link ProgressBlockSection}. */
-export interface ProgressBlockSectionProps extends UnavailableSectionProps {
+interface ProgressBlockSectionProps extends UnavailableSectionProps {
     readonly view: ProgressBlockView | null
     readonly isLoading: boolean
 }

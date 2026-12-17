@@ -8,7 +8,17 @@ import {
     Stack,
     Text,
 } from "@starci/grammar/common"
-import type { DevicesPairBaseProps } from "@/modules/types"
+import type { DevicesPairBaseProps } from "./types"
+
+export type {
+    DeviceRow,
+    DevicesInstallGuide,
+    DevicesLabels,
+    DevicesPairBaseProps,
+    DevicesRule,
+    DevicesTab,
+    TokenRow,
+} from "./types"
 
 interface DevicesConnectDialogProps {
     readonly props: DevicesPairBaseProps["props"]

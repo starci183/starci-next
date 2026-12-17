@@ -1,29 +1,18 @@
-import {
-    Avatar,
-    Button,
-    Cluster,
-    CopyField,
-    Drawer,
-    Grid,
-    Heading,
-    Image,
-    Popover,
-    Stack,
-    Text,
-} from "@starci/grammar/common"
-import { areaArt, ArtImage, BrandLockup, LanguageMenu } from "@starci-next/ui"
-import type { PublicCvLabels, PublicCvScreenView, PublicCvShareLabels } from "@/modules/types"
-import type { PublicCvTopBarData } from "./types"
+import { Avatar, Button, Cluster, CopyField, Drawer, Grid, Heading, Image, Popover, Stack, Text } from "@starci/grammar/common"
+import { areaArt, ArtImage } from "../../leaves/Art"
+import { BrandLockup } from "../BrandLockup"
+import { LanguageMenu } from "../LanguageMenu"
+import type { PublicCvLabels, PublicCvScreenView, PublicCvShareLabels, PublicCvTopBarData } from "./types"
 
 /** Props for {@link PublicCvTopBar}. */
-export interface PublicCvTopBarProps {
+interface PublicCvTopBarProps {
     readonly topBar: PublicCvTopBarData
     readonly onChooseLanguage: (locale: string) => void
     readonly onOpenSignIn: () => void
 }
 
 /** Props for {@link PublicCvHero}. */
-export interface PublicCvHeroProps {
+interface PublicCvHeroProps {
     readonly view: PublicCvScreenView
     readonly share: PublicCvShareLabels
     readonly labels: PublicCvLabels

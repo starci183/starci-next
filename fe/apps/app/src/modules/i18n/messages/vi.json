@@ -39,21 +39,12 @@
       "areasGroup": "Khu vực học",
       "drillsGroup": "Luyện",
       "mineGroup": "Của bạn",
-      "premiumLocked": "Cần Premium",
-      "reviewDue": "{count, plural, other {# thẻ đến hạn}}"
+      "premiumLocked": "Cần Premium"
     },
     "signOut": {
       "submit": "Đăng xuất",
       "working": "Đang đăng xuất",
       "signIn": "Đăng nhập"
-    },
-    "toast": {
-      "successTitle": "Thành công",
-      "errorTitle": "Lỗi",
-      "unauthorizedTitle": "Chưa đăng nhập",
-      "unauthorizedDescription": "Hãy đăng nhập để tiếp tục.",
-      "defaultSuccess": "Đã hoàn tất.",
-      "defaultError": "Đã xảy ra lỗi."
     },
     "loading": {
       "message": "Đang tải"
@@ -2183,8 +2174,6 @@
     },
     "publicCv": {
       "pageTitle": "CV công khai",
-      "metaTitle": "CV đã xác minh của {name}",
-      "metaDescription": "{count, plural, other {# dòng CV}} đã được thầy ký trên StarCi Next, mỗi dòng có mã xác minh riêng.",
       "signIn": "Đăng nhập",
       "verifiedBy": "CV đã xác minh bởi StarCi",
       "share": "Chia sẻ CV",
@@ -2252,10 +2241,7 @@
       "shareOther": "Ứng dụng khác",
       "imageBrand": "StarCi Next",
       "imageBadge": "CV đã xác minh",
-      "imageGeneric": "CV đã xác minh bởi StarCi",
-      "imageTrail": "Luyện xong → AI chấm → Thầy ký",
-      "imageMore": "+{count} dòng nữa",
-      "imageCount": "{count} dòng đã ký"
+      "imageGeneric": "CV đã xác minh bởi StarCi"
     },
     "courseLab": {
       "setup": {

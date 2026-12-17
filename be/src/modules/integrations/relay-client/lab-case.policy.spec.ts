@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import { CASE_RESULT_EVENT } from "@modules/platform/relay-protocol"
 import {
     caseResultEventOf,
@@ -106,13 +106,13 @@ const WALLET_FAILURE: string =
 
 const MANIFEST = ((): LabManifest => {
     const read = labManifestOf(manifestYaml())
-    if (read.kind !== "read") throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+    if (read.kind !== "read") throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
     return read.manifest
 })()
 
 const caseNamed = (id: string): LabCase => {
     const item = caseOf(MANIFEST, id)
-    if (item === undefined) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+    if (item === undefined) throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
     return item
 }
 
@@ -227,7 +227,7 @@ describe("labRunCaseResultOf", () => {
 
     it("turns a whole-lab run into the run of the last case it reports, so a fresh boot on buggy code shows red again", () => {
         const event = labRunCaseResultOf(MANIFEST, FACTS, REPORT)
-        if (event === null) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+        if (event === null) throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
 
         expect(CASE_RESULT_EVENT.parse(event)).toEqual(event)
         expect(event).toMatchObject({

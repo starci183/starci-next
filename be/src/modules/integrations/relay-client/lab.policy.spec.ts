@@ -1,7 +1,7 @@
+import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
 import { createHash, generateKeyPairSync, sign } from "node:crypto"
 import { Test } from "@nestjs/testing"
 import { LAB_MANIFEST_FIXTURE } from "@tests/fixtures/builders/relay-lab.builder"
-import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
 import { ManifestPolicy } from "./manifest.policy"
 import { chaosStepsOf, labOf, labSourcePathOf, labTaskIdOf } from "./lab.policy"
 import type { LabSection } from "./lab.contracts"
@@ -80,7 +80,7 @@ beforeAll(async () => {
 const mustLab = (value: unknown): LabSection => {
     const parsed = labOf(value)
     if (parsed === null || parsed === undefined) {
-        throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+        throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
     }
     return parsed
 }

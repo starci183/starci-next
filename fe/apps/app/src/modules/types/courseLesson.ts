@@ -10,51 +10,18 @@ import type {
     CourseIntroLabels,
     CourseIntroLabView,
     CourseIntroView,
+    CourseLessonLabData,
+    CourseLessonLabHandlers,
     CoursePatternLabels,
     CoursePatternView,
     CourseProductionLabels,
     CourseProductionView,
     DataSlot,
-    LabBody,
-    LabNoticeView,
-    LessonLabActions,
-    LessonLabLabels,
     SlotLabels,
 } from "@starci-next/ui"
 
 /** Valid page tab identifiers in a course lesson. */
 export type CourseLessonTab = "intro" | "setup" | "architecture" | "happy" | "unhappy" | "pattern" | "submit" | "audit"
-
-/** Which section of the lab panel to render. */
-export type CourseLessonLabPart = "all" | "notice" | "panel"
-
-/** Resolved view data inside the lab panel slot. */
-export interface CourseLessonLabPanelView {
-    readonly body: LabBody
-    readonly notice: LabNoticeView | undefined
-}
-
-/** Labels required by the lab panel slot. */
-export interface CourseLessonLabLabels {
-    readonly panel: LessonLabLabels
-    readonly slot: SlotLabels
-    readonly upgrade: string
-    readonly plansHref: string
-}
-
-/** Lab panel data passed into {@link CourseLessonBase}. */
-export interface CourseLessonLabData {
-    readonly lab: DataSlot<CourseLessonLabPanelView>
-    readonly placeholder: CourseLessonLabPanelView
-    readonly labels: CourseLessonLabLabels
-}
-
-/** Actions handled by the lab panel. */
-export interface CourseLessonLabHandlers extends LessonLabActions {
-    readonly retry: () => void
-    readonly runTests: () => void
-    readonly setChaos: (chaosIds: ReadonlyArray<string>) => void
-}
 
 /** Optional action button on a lesson notice banner. */
 export interface CourseNoticeAction {

@@ -1,4 +1,4 @@
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import type { DataSlot, SlotLabels } from "@starci-next/ui"
 
 /** Current state of the learner's daily review hub. */
 export type ReviewTodayState = "due" | "done" | "nothing" | "first"

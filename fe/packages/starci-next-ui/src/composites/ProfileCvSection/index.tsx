@@ -8,16 +8,35 @@ import {
     Text,
     type ListRowData,
 } from "@starci/grammar/common"
-import { SlotView } from "@starci-next/ui"
+import { SlotView, type DataSlot, type SlotLabels } from "../SlotView"
 import {
     CV_PLACEHOLDER,
-    type DataSlot,
     type ProfileCvLine,
     type ProfileCvLinkView,
     type ProfileHubLabels,
     type ProfileHubViews,
-    type SlotLabels,
-} from "@/modules/types"
+} from "./types"
+
+export {
+    CV_LINK_PLACEHOLDER,
+    CV_PLACEHOLDER,
+    DEVICES_PLACEHOLDER,
+    FIGURES_PLACEHOLDER,
+    IDENTITY_PLACEHOLDER,
+    PLAN_PLACEHOLDER,
+} from "./types"
+export type {
+    ProfileCvLine,
+    ProfileCvLinkView,
+    ProfileCvView,
+    ProfileDeviceView,
+    ProfileFigure,
+    ProfileFiguresView,
+    ProfileHubLabels,
+    ProfileHubViews,
+    ProfileIdentityView,
+    ProfilePlanView,
+} from "./types"
 
 /** Actions handled by {@link ProfileCvSection}. */
 export interface ProfileCvHandlers {
@@ -27,7 +46,7 @@ export interface ProfileCvHandlers {
 }
 
 /** Props for {@link ProfileCvSection}. */
-export interface ProfileCvSectionProps {
+interface ProfileCvSectionProps {
     readonly labels: ProfileHubLabels
     readonly slotLabels: SlotLabels
     readonly views: ProfileHubViews

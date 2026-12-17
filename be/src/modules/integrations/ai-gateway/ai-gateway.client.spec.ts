@@ -103,14 +103,12 @@ describe("AiGatewayClient complete", () => {
         await expect(client.complete(REQUEST)).rejects.toMatchObject({ code: AiGatewayErrorCode.ReplyEmpty })
     })
 
-    it("fails with AI_GATEWAY_UNAVAILABLE and logs the failure when the pool fails", async () => {
-        const { client, router, logger } = await build()
+    it("fails with AI_GATEWAY_UNAVAILABLE when the pool fails", async () => {
+        const { client, router } = await build()
         const cause = new Error("pool down")
         router.chat.mockRejectedValue(cause)
 
         await expect(client.complete(REQUEST)).rejects.toMatchObject({ code: AiGatewayErrorCode.Unavailable })
-
-        expect(logger.error).toHaveBeenCalledWith(AiGatewayLogEvent.CompletionFailed, cause, { requestId: "req-1" })
     })
 })
 

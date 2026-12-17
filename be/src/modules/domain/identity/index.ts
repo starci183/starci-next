@@ -5,7 +5,6 @@ export { IDENTITY_MESSAGES } from "./messages/identity.messages"
 export { PublicReason } from "./identity.contracts"
 export type { IdentityPrincipal } from "./identity.contracts"
 export {
-    ACCESS_TOKEN_VERIFIER,
     Credential,
     CurrentCredential,
     CurrentPrincipal,

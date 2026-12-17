@@ -1,4 +1,4 @@
-import type { DataSlot, ProjectMilestoneLabels, ProjectMilestoneView, SlotLabels } from "@/modules/types"
+import type { DataSlot, ProjectMilestoneLabels, ProjectMilestoneView, SlotLabels } from "@starci-next/ui"
 
 /** Column labels for the milestone concepts table. */
 export interface ProjectMilestoneTableColumns {

@@ -3,9 +3,9 @@
 import { useFormatter, useTranslations } from "next-intl"
 import type { PracticeResultWords } from "@/modules/practice-result"
 import { practicePatternPath, practiceProblemPath } from "@/modules/routes"
-import type { PracticeProblemView, PracticeSubmissionView } from "@/modules/types"
+import type { PracticeProblemView, PracticeSolveView, PracticeSubmissionView } from "@/modules/types"
 import { stripLeadingHeading } from "./practice.shared"
-import type { PracticeSolveView, PracticeSubmissionRow } from "./usePracticeSolveScreen"
+import type { PracticeSubmissionRow } from "./usePracticeSolveScreen"
 
 /** The three tabs of the page. */
 export type PracticeSolveTab = "problem" | "submissions" | "solution"

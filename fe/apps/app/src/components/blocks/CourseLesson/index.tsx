@@ -3,7 +3,7 @@
 import { useCourseLab } from "@/hooks/courseLab"
 import { useCourseLessonScreen } from "@/hooks/courseLesson"
 import { CourseLessonBase } from "./component"
-import type { CourseLessonTab } from "./types"
+import type { CourseLessonTab } from "@/modules/types"
 
 /** What the route hands the lesson block: the lesson and the `page` and `case` queries, all atoms. */
 type CourseLessonProps = {

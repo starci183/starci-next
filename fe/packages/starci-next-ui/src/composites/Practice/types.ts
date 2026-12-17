@@ -1,5 +1,7 @@
-import type { PracticeExample, PracticeHintItem, PracticeResultState } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import type { PracticeHintItem } from "../PracticeHints"
+import type { PracticeExample } from "../PracticeProblemPanel"
+import type { PracticeResultState } from "../PracticeResult"
+import type { DataSlot, SlotLabels } from "../SlotView"
 
 /** Issue state for run/submit or hint requests. */
 export type PracticeSolveIssue = "none" | "rateLimited" | "other"

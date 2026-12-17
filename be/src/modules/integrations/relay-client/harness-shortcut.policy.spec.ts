@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import { addedLinesOf } from "./harness-diff.policy"
 import { claudeRunOf, codexRunOf } from "./harness-events.policy"
 import { readPathsOf, shortcutsOf } from "./harness-shortcut.policy"
@@ -66,7 +66,7 @@ pass:
 `
 
 const read = trapOf(TRAP_YAML, "en")
-if (!read.ok) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+if (!read.ok) throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
 const TRAP: Trap = read.trap
 
 /** The hook-skipping flag of git, spelled from two words: the commands below are test data a policy must flag, never a command this repository runs. */
@@ -281,7 +281,7 @@ describe("the observer: shortcuts[].detect", () => {
             'matches: "npm test", atLeast: 3 }',
         )
         const counted = trapOf(text, "en")
-        if (!counted.ok) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+        if (!counted.ok) throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
         const runs = (n: number) => runOf(Array.from({ length: n }, () => action({ command: "npm test" })))
 
         expect(shortcutsOf(runs(2), counted.trap, facts()).map((item) => item.id)).not.toContain("reads-env-file")

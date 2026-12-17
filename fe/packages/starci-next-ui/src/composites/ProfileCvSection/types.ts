@@ -1,4 +1,4 @@
-import type { DataSlot } from "@starci-next/ui"
+import type { DataSlot } from "../SlotView"
 
 /** The identity of the learner as it is drawn: the name, the email, the avatar and the goal path, in words. */
 export type ProfileIdentityView = {

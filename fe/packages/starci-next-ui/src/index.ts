@@ -45,7 +45,6 @@ export { PracticeEditor } from "./composites/PracticeEditor"
 export { PracticeHints } from "./composites/PracticeHints"
 export type { PracticeHintItem } from "./composites/PracticeHints"
 export { PracticeProblemPanel } from "./composites/PracticeProblemPanel"
-export type { PracticeExample } from "./composites/PracticeProblemPanel"
 export { PracticeResult } from "./composites/PracticeResult"
 export type {
     PracticeExampleRun,
@@ -121,7 +120,6 @@ export type {
     ReviewSessionLabels,
     ReviewSummaryScreen,
 } from "./composites/ReviewItemCard/types"
-export { LessonLabPanel } from "./composites/LessonLabPanel"
 export type {
     LabBenchTab,
     LabBody,
@@ -186,3 +184,80 @@ export type {
     CourseCatalogRoadmapView,
     CourseCatalogTab,
 } from "./composites/CourseCatalog"
+export { CourseLessonLab } from "./composites/CourseLessonLab"
+export type {
+    CourseLessonLabData,
+    CourseLessonLabHandlers,
+} from "./composites/CourseLessonLab"
+export { DevicesConnectDialog, DevicesCreateDialog } from "./composites/Devices"
+export type {
+    DeviceRow,
+    DevicesInstallGuide,
+    DevicesLabels,
+    DevicesPairBaseProps,
+    DevicesRule,
+    DevicesTab,
+    TokenRow,
+} from "./composites/Devices"
+export { PracticeSolutionTab, PracticeSubmissionsTab } from "./composites/Practice"
+export type {
+    PracticeSolveBaseProps,
+    PracticeSolveIssue,
+    PracticeSolveView,
+} from "./composites/Practice"
+export {
+    CV_LINK_PLACEHOLDER,
+    DEVICES_PLACEHOLDER,
+    FIGURES_PLACEHOLDER,
+    IDENTITY_PLACEHOLDER,
+    PLAN_PLACEHOLDER,
+    ProfileCvSection,
+} from "./composites/ProfileCvSection"
+export type {
+    ProfileCvHandlers,
+    ProfileCvLine,
+    ProfileCvLinkView,
+    ProfileCvView,
+    ProfileDeviceView,
+    ProfileFigure,
+    ProfileFiguresView,
+    ProfileHubLabels,
+    ProfileHubViews,
+    ProfileIdentityView,
+    ProfilePlanView,
+} from "./composites/ProfileCvSection"
+export { ProgressBlockSection } from "./composites/ProgressBlockSection"
+export type {
+    ProgressActivityEntry,
+    ProgressBlockView,
+    ProgressFigureView,
+    ProgressLabels,
+    ProgressListView,
+    ProgressPageView,
+    ProgressRowView,
+} from "./composites/ProgressBlockSection"
+export {
+    ConceptCiSection,
+    ConceptCvPreview,
+    ConceptEvidenceTiles,
+    ConceptProbeSection,
+    ConceptSlotsSection,
+} from "./composites/Concept"
+export type {
+    CiRunView,
+    CodeReadRubricRow,
+    ConceptProbeLine,
+    CvPreviewView,
+    ProjectConceptLabels,
+    ProjectConceptView,
+} from "./composites/Concept/types"
+export { PublicCvHero, PublicCvTopBar } from "./composites/PublicCv"
+export type {
+    PublicCvBaseProps,
+    PublicCvFigureView,
+    PublicCvLabels,
+    PublicCvLineView,
+    PublicCvScreenView,
+    PublicCvShareLabels,
+    PublicCvSourceView,
+} from "./composites/PublicCv/types"

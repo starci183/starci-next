@@ -1,21 +1,6 @@
-import {
-    Alert,
-    Badge,
-    Button,
-    Cluster,
-    DescriptionList,
-    EmptyNotice,
-    Grid,
-    Link,
-    Section,
-    Stack,
-    StaticsProvider,
-    SurfaceCard,
-    Terminal,
-    Text,
-} from "@starci/grammar/common"
-import { ArtImage, areaArt } from "@starci-next/ui"
-import type { ProjectConceptLabels, ProjectConceptView } from "@/modules/types"
+import { Alert, Badge, Button, Cluster, DescriptionList, EmptyNotice, Grid, Link, Section, Stack, StaticsProvider, SurfaceCard, Terminal, Text } from "@starci/grammar/common"
+import { ArtImage, areaArt } from "../../leaves/Art"
+import type { ProjectConceptLabels, ProjectConceptView } from "./types"
 
 interface ConceptEvidenceTilesProps {
     readonly view: ProjectConceptView

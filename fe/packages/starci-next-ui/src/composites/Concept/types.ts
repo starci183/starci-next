@@ -1,5 +1,5 @@
 import type { BadgeTone } from "@starci/grammar/common"
-import type { ConceptCardView } from "@starci-next/ui"
+import type { ConceptCardView } from "../ConceptDrawer/types"
 
 /** What the AI teacher says about one criterion of the code read. */
 export type RubricVerdict = "met" | "partial" | "missing"

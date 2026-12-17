@@ -15,7 +15,7 @@ const entriesOf = (list: ReadonlyArray<DataEntry>): AsyncIterable<DataEntry> => 
 const answer = async (outcome: SeedOutcome | "refuse"): Promise<SeedOutcome> => {
     await Promise.resolve()
     if (outcome === "refuse") {
-        throw new SeedError({ code: SeedErrorCode.RecordRefused, params: { refusal: "LESSON_RECORD_INVALID" } })
+        throw new SeedError({ code: SeedErrorCode.SetNotHeld, params: { refusal: "LESSON_RECORD_INVALID" } })
     }
     return outcome
 }

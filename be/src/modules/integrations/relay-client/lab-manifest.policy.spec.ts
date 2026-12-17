@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import {
     caseOf,
     casesCommandOf,
@@ -96,7 +96,7 @@ framework:
 
 const readOf = (text: string): LabManifest => {
     const read = labManifestOf(text)
-    if (read.kind !== "read") throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+    if (read.kind !== "read") throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
     return read.manifest
 }
 

@@ -1,5 +1,6 @@
 import type { PageHeaderContent } from "@starci/grammar/common"
-import type { DataSlot, HarnessStepView, SlotLabels } from "@/modules/types"
+import type { DataSlot, SlotLabels } from "@starci-next/ui"
+import type { HarnessStepView } from "./harness"
 
 /** Badge tone used by harness build stages and e2e cases. */
 export type HarnessBuildTone = "success" | "danger" | "muted" | "accent"

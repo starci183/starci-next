@@ -1,6 +1,12 @@
 import { Alert, Badge, Button, Cluster, Section, Stack } from "@starci/grammar/common"
-import { RichMarkdown } from "@starci-next/ui"
+import { RichMarkdown } from "../RichMarkdown"
 import type { PracticeSolveBaseProps } from "./types"
+
+export type {
+    PracticeSolveBaseProps,
+    PracticeSolveIssue,
+    PracticeSolveView,
+} from "./types"
 
 interface PracticeSubmissionsTabProps {
     readonly screen: PracticeSolveBaseProps

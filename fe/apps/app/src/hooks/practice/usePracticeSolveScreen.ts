@@ -1,6 +1,6 @@
 "use client"
 
-import type { PracticeExample, PracticeHintItem, PracticeResultState } from "@starci-next/ui"
+import type { PracticeHintItem, PracticeResultState } from "@starci-next/ui"
 import { useLocale } from "next-intl"
 import { useState } from "react"
 import { hintsOf, resultStateOf } from "@/modules/practice-result"
@@ -13,25 +13,13 @@ import {
 } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES } from "@/modules/routes"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import type { DataSlot, PracticeSolveView, SlotLabels } from "@/modules/types"
 import { languageOf, languageOptions, listOf, type PracticeIssue } from "./practice.shared"
 import { usePracticeSolve } from "./usePracticeSolve"
 import { usePracticeSolveLabels, type PracticeSolveLabels, type PracticeSolveTab } from "./usePracticeSolveLabels"
 
 export type { PracticeSolveLabels, PracticeSolveTab } from "./usePracticeSolveLabels"
-
-/** The problem as the page draws it: its heading facts and its statement. */
-export type PracticeSolveView = {
-    readonly title: string
-    readonly patternTitle: string
-    readonly patternHref: string
-    readonly meta: string
-    readonly markdown: string
-    readonly examples: ReadonlyArray<PracticeExample>
-    readonly hintsTotal: number
-    readonly nextHref: string | null
-    readonly isAccepted: boolean
-}
+export type { PracticeSolveView } from "@/modules/types"
 
 /** One past submission of the learner in the pattern, in words. */
 export type PracticeSubmissionRow = {

@@ -1,4 +1,5 @@
-import type { DataSlot, DevicesPairStep, SlotLabels } from "@starci-next/ui"
+import type { DataSlot, SlotLabels } from "../SlotView"
+import type { DevicesPairStep } from "../StepRows"
 
 /** The two views of the page: the paired machines, and the MCP access of Claude Code and Codex. */
 export const DEVICES_TABS = ["devices", "mcp"] as const

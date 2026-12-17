@@ -17,14 +17,13 @@ import {
     CourseCaseLoop,
     CourseIntro,
     CourseIntroLab,
+    CourseLessonLab,
     CoursePattern,
     CourseProduction,
     SlotView,
 } from "@starci-next/ui"
-import { slotFrameOf } from "@/modules/types"
 import type { ReactNode } from "react"
-import { CourseLessonLab } from "./lab"
-import type { CourseLessonBaseProps, CourseLessonScreenView, CourseLessonNoticeView } from "./types"
+import { slotFrameOf, type CourseLessonBaseProps, type CourseLessonNoticeView, type CourseLessonScreenView } from "@/modules/types"
 
 interface NoticeProps {
     readonly notice: CourseLessonNoticeView

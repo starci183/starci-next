@@ -13,9 +13,8 @@ import {
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { SlotView, StepRows } from "@starci-next/ui"
+import { DevicesConnectDialog, DevicesCreateDialog, SlotView, StepRows } from "@starci-next/ui"
 import { slotFrameOf, type DeviceRow, type DevicesPairBaseProps, type TokenRow } from "@/modules/types"
-import { DevicesConnectDialog, DevicesCreateDialog } from "./dialogs"
 
 /** The fake device list with the geometry of a settled one. */
 export const PAIRED_DEVICES_PLACEHOLDER: ReadonlyArray<DeviceRow> = [1, 2].map((index) => ({

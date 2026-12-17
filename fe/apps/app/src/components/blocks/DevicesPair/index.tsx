@@ -3,13 +3,6 @@
 import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useSession } from "@/hooks/auth"
-import { useDevicePairing } from "@/hooks/devices"
-import { useMcpConnect } from "@/hooks/mcpConnect"
-import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
-import { useQueryMyPremiumSwr } from "@/hooks/swr"
-import { useDocumentTitle } from "@/hooks/title"
-import { APP_ROUTES } from "@/modules/routes"
-import type { DevicesTab } from "@/modules/types"
 import {
     devicesLabelsOf,
     devicesNoticeOf,
@@ -20,7 +13,14 @@ import {
     rulesOf,
     tokenNoticeOf,
     tokenRowsOf,
-} from "./builders"
+    useDevicePairing,
+} from "@/hooks/devices"
+import { useMcpConnect } from "@/hooks/mcpConnect"
+import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { useQueryMyPremiumSwr } from "@/hooks/swr"
+import { useDocumentTitle } from "@/hooks/title"
+import { APP_ROUTES } from "@/modules/routes"
+import type { DevicesTab } from "@/modules/types"
 import { DevicesPairBase, PAIRED_DEVICES_PLACEHOLDER, TOKENS_PLACEHOLDER } from "./component"
 
 const FREE_LIMIT = 1
