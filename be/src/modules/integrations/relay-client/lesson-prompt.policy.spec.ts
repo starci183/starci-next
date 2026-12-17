@@ -1,7 +1,8 @@
-import type { LastRun, LessonSection } from "./lesson.contracts"
+import { Test } from "@nestjs/testing"
+import type { LastRun, RelayLessonSection } from "./lesson.contracts"
 import { fixPromptOf } from "./lesson-prompt.policy"
 
-const LESSON: LessonSection = {
+const LESSON: RelayLessonSection = {
     lessonId: "outbox",
     source: { url: "https://x.test/s.tar.gz", sha256: "d".repeat(64), commit: "a".repeat(40) },
     dir: ".",
@@ -64,4 +65,11 @@ describe("fixPromptOf", () => {
     it("refuses an unknown scenario", () => {
         expect(fixPromptOf(LESSON, "nope", RED).kind).toBe("none")
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

@@ -11,7 +11,7 @@ export interface RunTaskOptions {
     readonly guard?: ReadonlyArray<string> | undefined
     /** The challenge tier whose hidden scenarios to run. */
     readonly challenge?: string | undefined
-    /** True to run the Tìm sạn bug pack. */
+    /** True to run the bug-hunt pack. */
     readonly bugs?: boolean | undefined
 }
 
@@ -54,35 +54,14 @@ export class RunTaskCli extends CommandRunner {
         return value
     }
 
-    /** `--bugs`: run every test of the Tìm sạn bug pack and send one result per test. */
-    @Option({ flags: "--bugs", description: "Run the Tìm sạn bug pack, one result per test", defaultValue: false })
+    /** `--bugs`: run every test of the bug-hunt pack and send one result per test. */
+    @Option({ flags: "--bugs", description: "Run the bug-hunt pack, one result per test", defaultValue: false })
     parseBugs(): boolean {
         return true
     }
 
     /** Runs the task, or the scenario, challenge or bug pack of the lesson, named by the first argument. */
     async run(passed: Array<string>, options: RunTaskOptions): Promise<void> {
-        if (options.bugs === true) {
-            await this.relay.lessonRun(
-                passed[0] ?? "",
-                { guards: options.guard ?? [], yes: options.yes, bugs: true },
-                false,
-            )
-            return
-        }
-        if (options.scenario !== undefined || options.challenge !== undefined) {
-            await this.relay.lessonRun(
-                passed[0] ?? "",
-                {
-                    scenario: options.scenario,
-                    guards: options.guard ?? [],
-                    challenge: options.challenge,
-                    yes: options.yes,
-                },
-                false,
-            )
-            return
-        }
-        await this.relay.run(passed, options.yes)
+        await this.relay.run(passed, options)
     }
 }

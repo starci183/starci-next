@@ -18,13 +18,15 @@ import type { DataSlot, SlotLabels } from "@/modules/types"
 /** One sample card: only its question. */
 export type ReviewDeckSample = { readonly id: string; readonly question: string; readonly kind: string }
 
+type ReviewDeckViewFiguresItem = { readonly id: string; readonly term: string; readonly value: string }
+
 /** The deck as the page draws it. */
 export type ReviewDeckView = {
     readonly title: string
     readonly meta: string
     readonly description: string
     readonly isAdded: boolean
-    readonly figures: ReadonlyArray<{ readonly id: string; readonly term: string; readonly value: string }>
+    readonly figures: ReadonlyArray<ReviewDeckViewFiguresItem>
     readonly samples: ReadonlyArray<ReviewDeckSample>
 }
 
@@ -45,33 +47,83 @@ export type ReviewDeckLabels = Readonly<
     >
 >
 
-/** The deck screen: the deck, its commands and where a change stands. */
-export type ReviewDeckScreen = {
-    readonly props: {
+type ReviewDeckScreenPropsPrimary3 = { readonly label: string; readonly add: true }
+
+type ReviewDeckScreenPropsPrimary = { readonly label: string; readonly href: string }
+
+type ReviewDeckScreenPropsPrimary2 = { readonly label: string; readonly isPending: true }
+
+type ReviewDeckScreenOn = { readonly retry: () => void; readonly add: () => void; readonly remove: () => void }
+
+type ReviewDeckScreenProps = {
         readonly slot: DataSlot<ReviewDeckView>
         readonly placeholder: ReviewDeckView
         readonly slotLabels: SlotLabels
         readonly labels: ReviewDeckLabels
         readonly primary:
-            | { readonly label: string; readonly href: string }
-            | { readonly label: string; readonly isPending: true }
-            | { readonly label: string; readonly add: true }
+            | ReviewDeckScreenPropsPrimary
+            | ReviewDeckScreenPropsPrimary2
+            | ReviewDeckScreenPropsPrimary3
         readonly rootHref: string
         readonly decksHref: string
         readonly isRemoving: boolean
         readonly isFailed: boolean
     }
-    readonly on: { readonly retry: () => void; readonly add: () => void; readonly remove: () => void }
+
+/** The deck screen: the deck, its commands and where a change stands. */
+export type ReviewDeckScreen = {
+    readonly props: ReviewDeckScreenProps
+    readonly on: ReviewDeckScreenOn
 }
 
 /** The same-shape deck the skeleton draws while the first read runs. */
-export const REVIEW_DECK_PLACEHOLDER: ReviewDeckView = {
+const REVIEW_DECK_PLACEHOLDER: ReviewDeckView = {
     title: "xxxxxxxxxxxx",
     meta: "xx · xxxxxx · xxxxxx",
     description: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     isAdded: false,
     figures: [1, 2, 3].map((n) => ({ id: `placeholder-${n}`, term: "", value: "xx" })),
     samples: [1, 2, 3].map((n) => ({ id: `placeholder-${n}`, question: "xxxxxxxxxxxxxxxxxxxxxxxx", kind: "xxxxxx" })),
+}
+
+type ReviewDeckRead = NonNullable<ReturnType<typeof useQueryReviewDeckSwr>["data"]>
+type DeckTranslator = ReturnType<typeof useTranslations<"app.review.deck">>
+
+const deckViewOf = (
+    data: ReviewDeckRead,
+    t: DeckTranslator,
+    difficulties: Readonly<Record<string, string>>,
+    trackTitle: (slug: string) => string,
+): ReviewDeckView => {
+    const { deck, progress } = data
+    return {
+        title: deck.title,
+        meta: [
+            t("cards", { count: deck.cardCount }),
+            difficulties[deck.difficulty.toLowerCase()] ?? deck.difficulty,
+            ...deck.track.map((each) => trackTitle(each)),
+            trackTitle(deck.course.replace(/^\d+-/, "").replaceAll("-", " ")),
+        ].join(" · "),
+        description: deck.description,
+        isAdded: deck.added,
+        figures: deck.added
+            ? [
+                  { id: "total", term: t("figureTotal"), value: `${progress.total}` },
+                  { id: "learned", term: t("figureLearned"), value: `${progress.learned}` },
+                  { id: "good", term: t("figureGood"), value: `${progress.remembering}` },
+                  { id: "again", term: t("figureAgain"), value: `${progress.needsReview}` },
+              ]
+            : [
+                  { id: "total", term: t("figureTotal"), value: `${deck.cardCount}` },
+                  { id: "learned", term: t("figureLearned"), value: `${progress.learned}` },
+                  { id: "perDay", term: t("figurePerDay"), value: `${data.estimatedNewPerDay}` },
+              ],
+        samples: data.sampleCards.map((card) => ({
+            id: card.cardId,
+            question: card.question,
+            kind: card.kind === "cloze" ? t("kindCloze") : t("kindDirect"),
+        })),
+    }
 }
 
 /** The connected deck screen: reads one deck, adds or removes it and reads again. */
@@ -86,56 +138,24 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
     const today = useQueryReviewTodaySwr(locale)
     const adder = useMutateAddReviewDeckSwr()
     const remover = useMutateRemoveReviewDeckSwr()
-    const [isFailed, setFailed] = useState(false)
+    const [isFailed, setIsFailed] = useState(false)
     useDocumentTitle(read.data?.deck.title)
     const difficulties: Readonly<Record<string, string>> = {
         easy: word("easy"),
         medium: word("medium"),
         hard: word("hard"),
     }
-    const viewOf = (data: NonNullable<typeof read.data>): ReviewDeckView => {
-        const deck = data.deck
-        const progress = data.progress
-        return {
-            title: deck.title,
-            meta: [
-                t("cards", { count: deck.cardCount }),
-                difficulties[deck.difficulty.toLowerCase()] ?? deck.difficulty,
-                ...deck.track.map(trackTitle),
-                trackTitle(deck.course.replace(/^\d+-/, "").replaceAll("-", " ")),
-            ].join(" · "),
-            description: deck.description,
-            isAdded: deck.added,
-            figures: deck.added
-                ? [
-                      { id: "total", term: t("figureTotal"), value: `${progress.total}` },
-                      { id: "learned", term: t("figureLearned"), value: `${progress.learned}` },
-                      { id: "good", term: t("figureGood"), value: `${progress.remembering}` },
-                      { id: "again", term: t("figureAgain"), value: `${progress.needsReview}` },
-                  ]
-                : [
-                      { id: "total", term: t("figureTotal"), value: `${deck.cardCount}` },
-                      { id: "learned", term: t("figureLearned"), value: `${progress.learned}` },
-                      { id: "perDay", term: t("figurePerDay"), value: `${data.estimatedNewPerDay}` },
-                  ],
-            samples: data.sampleCards.map((card) => ({
-                id: card.cardId,
-                question: card.question,
-                kind: card.kind === "cloze" ? t("kindCloze") : t("kindDirect"),
-            })),
-        }
-    }
     const isAdded = read.data?.deck.added === true
     const settle = (work: Promise<unknown>): void => {
-        setFailed(false)
-        void work.then(() => Promise.all([read.mutate(), today.mutate()])).catch(() => setFailed(true))
+        setIsFailed(false)
+        void work.then(() => Promise.all([read.mutate(), today.mutate()])).catch(() => setIsFailed(true))
     }
     let primary: ReviewDeckScreen["props"]["primary"] = { label: t("add"), add: true }
     if (adder.isMutating) primary = { label: t("adding"), isPending: true }
     else if (isAdded) primary = { label: t("review"), href: APP_ROUTES.reviewSession }
     return {
         props: {
-            slot: mapSlot(slotOfSwr(read), viewOf),
+            slot: mapSlot(slotOfSwr(read), (data) => deckViewOf(data, t, difficulties, trackTitle)),
             placeholder: REVIEW_DECK_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("notFound"), retry: t("backToDecks") },
             labels: {

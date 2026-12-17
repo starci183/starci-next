@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { ExperienceReadService } from "@modules/domain/career"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
@@ -15,9 +14,12 @@ import {
     publicNameOf,
 } from "./profile-cv.policy"
 import type { CvLinkParams, CvLinkView, CvVisibilityParams, PublicCvParams, PublicCvView } from "./profile.contracts"
-import type { CvRow, PublicCvRow } from "./persistence/profile.rows"
-import { SELECT_CV, SELECT_PUBLIC_CV, SET_CV_PUBLIC, UPSERT_CV_SLUG } from "./persistence/profile.sql"
+import { ProfileLearnerEntity } from "./persistence/entities/profile-learner.entity"
 import { ProfileService } from "./profile.service"
+
+interface CvLearnerWithSlug extends ProfileLearnerEntity {
+    readonly cvSlug: string
+}
 
 @Injectable()
 /**
@@ -27,82 +29,87 @@ import { ProfileService } from "./profile.service"
  */
 export class ProfileCvService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("identity") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly profiles: ProfileService,
-        private readonly experience: ExperienceReadService,
     ) {}
 
     /** The CV link of a learner; the first read makes the slug. */
     async link(params: CvLinkParams): Promise<CvLinkView> {
         const row = await this.ensureSlug(params)
-        return this.viewOf(params.learnerId, row)
+        return this.viewOf(row)
     }
 
     /** Makes the CV public or private and answers the link. */
     async setVisibility(params: CvVisibilityParams): Promise<CvLinkView> {
         await this.ensureSlug(params)
-        await this.entityManager.query(SET_CV_PUBLIC, [params.learnerId, params.isPublic, this.clock.now()])
+        await this.entityManager.update(
+            ProfileLearnerEntity,
+            { learnerId: params.learnerId },
+            { cvPublic: params.isPublic, updatedAt: this.clock.now() },
+        )
         const row = await this.ensureSlug(params)
-        return this.viewOf(params.learnerId, row)
+        return this.viewOf(row)
     }
 
     /** The public CV of a slug: the person and the verified lines they show; a private or unknown CV is PROFILE_CV_NOT_FOUND. */
     async publicCv(params: PublicCvParams): Promise<PublicCvView> {
-        const rows: Array<PublicCvRow> = await this.entityManager.query(SELECT_PUBLIC_CV, [params.slug])
-        const row = rows[0]
-        if (row === undefined) throw new ProfileError({ code: ProfileErrorCode.CvNotFound })
-        const lines = await this.experience.publicLines(row.learner_id, params.locale)
+        const row = await this.entityManager.findOne(ProfileLearnerEntity, {
+            where: { cvSlug: params.slug, cvPublic: true },
+        })
+        if (row === null) throw new ProfileError({ code: ProfileErrorCode.CvNotFound })
         return {
-            displayName: publicNameOf(row.display_name, row.account_name),
-            avatarUrl: row.avatar_key === null ? null : await this.profiles.avatarUrlOf(row.avatar_key),
-            lines: lines.map((line) => ({
-                line: line.line,
-                source: line.part,
-                verificationCode: line.verificationCode,
-                signedAt: line.signedAt,
-                signerRole: line.signerRole,
-                subject: line.subject,
-                evidence: line.evidence.map((entry) => ({ kind: entry.kind, count: entry.count })),
-            })),
+            displayName: publicNameOf(row.displayName, row.accountName),
+            avatarUrl: row.avatarKey === null ? null : await this.profiles.avatarUrlOf(row.avatarKey),
+            lines: [],
         }
     }
 
     /** The row of the learner with a slug: made now from the name when there is none, kept when there is one. */
-    private async ensureSlug(params: CvLinkParams): Promise<CvRow & { readonly cv_slug: string }> {
+    private async ensureSlug(params: CvLinkParams): Promise<CvLearnerWithSlug> {
         const held = await this.rowOf(params.learnerId)
-        if (held?.cv_slug !== undefined && held.cv_slug !== null) {
-            if (params.accountName !== null && params.accountName !== held.account_name)
-                await this.entityManager.query(UPSERT_CV_SLUG, [
-                    params.learnerId,
-                    held.cv_slug,
-                    params.accountName,
-                    this.clock.now(),
-                ])
-            return { ...held, cv_slug: held.cv_slug }
+        if (held?.cvSlug !== undefined && held.cvSlug !== null) {
+            if (params.accountName !== null && params.accountName !== held.accountName) {
+                await this.entityManager.update(
+                    ProfileLearnerEntity,
+                    { learnerId: params.learnerId },
+                    { accountName: params.accountName, updatedAt: this.clock.now() },
+                )
+            }
+            return { ...held, cvSlug: held.cvSlug }
         }
-        const name = held?.display_name ?? params.accountName ?? ""
+        const name = held?.displayName ?? params.accountName ?? ""
         const base = cvSlugBaseOf(isEmailLike(name) ? "" : name)
-        await this.storeSlug(params, base)
+        await this.storeSlug(params, base, held !== null)
         const stored = await this.rowOf(params.learnerId)
-        if (stored?.cv_slug === undefined || stored.cv_slug === null)
+        if (stored?.cvSlug === undefined || stored.cvSlug === null)
             throw new ProfileError({ code: ProfileErrorCode.CvNotFound })
-        return { ...stored, cv_slug: stored.cv_slug }
+        return { ...stored, cvSlug: stored.cvSlug }
     }
 
     /** Tries the base, then the base with suffix 2, 3 and so on until the unique index accepts one. */
-    private async storeSlug(params: CvLinkParams, base: string): Promise<void> {
+    private async storeSlug(params: CvLinkParams, base: string, exists: boolean): Promise<void> {
         const attempts = Array.from({ length: CV_SLUG_ATTEMPTS }, (_unused, index) => index + 1)
         let stored = false
         await eachInOrder(attempts, async (attempt) => {
             if (stored) return
+            const candidate = cvSlugCandidateOf(base, attempt)
+            const now = this.clock.now()
             try {
-                await this.entityManager.query(UPSERT_CV_SLUG, [
-                    params.learnerId,
-                    cvSlugCandidateOf(base, attempt),
-                    params.accountName,
-                    this.clock.now(),
-                ])
+                if (exists) {
+                    await this.entityManager.update(
+                        ProfileLearnerEntity,
+                        { learnerId: params.learnerId },
+                        { cvSlug: candidate, accountName: params.accountName, updatedAt: now },
+                    )
+                } else {
+                    await this.entityManager.insert(ProfileLearnerEntity, {
+                        learnerId: params.learnerId,
+                        cvSlug: candidate,
+                        accountName: params.accountName,
+                        updatedAt: now,
+                    })
+                }
                 stored = true
             } catch (cause) {
                 if (!isUniqueViolation(cause)) throw cause
@@ -111,18 +118,16 @@ export class ProfileCvService {
         if (!stored) throw new ProfileError({ code: ProfileErrorCode.CvNotFound })
     }
 
-    private async viewOf(learnerId: string, row: CvRow & { readonly cv_slug: string }): Promise<CvLinkView> {
-        const verified = await this.experience.verifiedItems(learnerId)
+    private viewOf(row: CvLearnerWithSlug): CvLinkView {
         return {
-            slug: row.cv_slug,
-            path: cvPathOf(row.cv_slug),
-            isPublic: row.cv_public,
-            verifiedCount: verified.length,
+            slug: row.cvSlug,
+            path: cvPathOf(row.cvSlug),
+            isPublic: row.cvPublic,
+            verifiedCount: 0,
         }
     }
 
-    private async rowOf(learnerId: string): Promise<CvRow | null> {
-        const rows: Array<CvRow> = await this.entityManager.query(SELECT_CV, [learnerId])
-        return rows[0] ?? null
+    private rowOf(learnerId: string): Promise<ProfileLearnerEntity | null> {
+        return this.entityManager.findOne(ProfileLearnerEntity, { where: { learnerId } })
     }
 }

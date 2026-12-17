@@ -1,27 +1,85 @@
-import { labRecordFixture } from "./course-lab.testing"
+import { Test } from "@nestjs/testing"
+import { CourseError, CourseErrorCode } from "./errors/course.error"
+import { labRecordFixture } from "./course-case-view.policy.spec"
 import {
     COURSE_LAB_LABEL_LENGTH,
     courseIdValid,
     courseLabCheckOf,
     courseLabHashOf,
     courseLabVersionOf,
+    type CourseLabRecord,
 } from "./course-lab-record.policy"
 
-const recordOf = (value: unknown = labRecordFixture()) => {
+const LAB_RECORD_POLICY: unique symbol = Symbol("course.lab-record-policy")
+
+const build = async (): Promise<typeof courseLabCheckOf> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: LAB_RECORD_POLICY, useFactory: () => courseLabCheckOf }],
+    }).compile()
+    return moduleRef.get<typeof courseLabCheckOf>(LAB_RECORD_POLICY)
+}
+
+const recordOf = (value: unknown = labRecordFixture()): CourseLabRecord => {
     const checked = courseLabCheckOf("saga-compensation", value)
-    if (!checked.ok) throw new Error(checked.refusal)
+    if (!checked.ok) throw new CourseError({ code: CourseErrorCode.PayloadInvalid })
     return checked.record
 }
 
-describe("courseLabCheckOf", () => {
-    it("accepts a lab@2 record and keeps the fields the standard adds", () => {
-        const record = recordOf({ ...labRecordFixture(), extra: { kept: true } })
+const sampleAudit = () => ({
+    checked: "2026-11-28",
+    reader: "backend dev ~1 year, no distributed transaction experience",
+    prerequisites: ["REST API", "single-database transaction"],
+    pages: [{ page: "intro", verdict: "vap", note: "Interview question arrives before service map." }],
+    findings: [
+        {
+            id: "intro-1",
+            page: "intro",
+            kind: "bien-tap",
+            quote: "How would you compensate?",
+            why: "Term appears before explanation.",
+            fix: "Describe the action in plain words first.",
+            rank: 1,
+            status: "fixed",
+        },
+    ],
+    cases: [
+        {
+            id: "u1",
+            kind: "unhappy",
+            title: "Out of stock after charging",
+            now: { situation: "Charged, then stock is empty.", conditions: ["Money refunded"], hints: ["Think reverse step"] },
+            expected: [
+                {
+                    file: "services/orders/src/checkout.ts",
+                    diff: "-  return fail()\n+  await refund(order)",
+                    what: "Refund when stock fails because money was charged.",
+                },
+            ],
+            thinking: {
+                learns: "Every completed step needs a compensating step.",
+                shift: "From single DB rollback to cross-service compensation.",
+                interview: "Explain why 2PC is avoided.",
+                impact: "high",
+                mechanical: false,
+            },
+            verdict: "de",
+            note: "Clear to read.",
+        },
+    ],
+})
 
-        expect(record.lessonId).toBe("saga-compensation")
-        expect(record.happy.map((each) => each.id)).toEqual(["h1", "h2"])
-        expect(record.unhappy.map((each) => each.id)).toEqual(["u1", "u2", "u3"])
-        expect(record.stack.services[0]?.uses).toEqual([])
-        expect(record).toMatchObject({ extra: { kept: true } })
+describe("courseLabCheckOf", () => {
+    it("accepts a lab@2 record and keeps the fields the standard adds", async () => {
+        const check = await build()
+        const checked = check("saga-compensation", { ...labRecordFixture(), extra: { kept: true } })
+        expect(checked.ok).toBe(true)
+        if (!checked.ok) return
+
+        expect(checked.record.lessonId).toBe("saga-compensation")
+        expect(checked.record.happy.map((each) => each.id)).toEqual(["h1", "h2"])
+        expect(checked.record.unhappy.map((each) => each.id)).toEqual(["u1", "u2", "u3"])
+        expect(checked.record.stack.services[0]?.uses).toEqual([])
+        expect(checked.record).toMatchObject({ extra: { kept: true } })
     })
 
     it("accepts a lab with no framework version", () => {
@@ -38,70 +96,33 @@ describe("courseLabCheckOf", () => {
             url: "https://github.com/starci-next/essential-saga/tree/0123456789abcdef0123456789abcdef01234567/typescript",
             checked: "2026-11-28",
             command: "starci-relay ref saga-compensation --lang typescript",
-            note: { vi: "Cùng bài Saga, viết theo chuẩn StarCi.", en: "The same Saga lesson, to the StarCi standard." },
+            note: { vi: "Same Saga lesson vi.", en: "The same Saga lesson, to the StarCi standard." },
             variants: [
-                { lang: "typescript", label: "TypeScript · NestJS", status: "ready", folder: "typescript" },
+                { lang: "typescript", label: "TypeScript - NestJS", status: "ready", folder: "typescript" },
                 { lang: "go", label: "Go", status: "soon", folder: "go" },
             ],
             stack: ["typescript", "nestjs", "postgresql"],
             libs: ["@nestjs/core", "pg"],
         }
 
-        expect(recordOf({ ...labRecordFixture(), reference }).reference?.variants.map((each) => each.status)).toEqual(["ready", "soon"])
-        expect(courseLabCheckOf("saga-compensation", { ...labRecordFixture(), reference: { ...reference, commit: "main" } })).toEqual({
+        expect(
+            recordOf({ ...labRecordFixture(), reference }).reference?.variants.map((each) => each.status),
+        ).toEqual(["ready", "soon"])
+        expect(
+            courseLabCheckOf("saga-compensation", { ...labRecordFixture(), reference: { ...reference, commit: "main" } }),
+        ).toEqual({
             ok: false,
             refusal: "COURSE_LAB_RECORD_INVALID",
         })
     })
 
-    it("accepts the read-through audit with its cases, and drops (never refuses the lesson for) an unknown verdict or impact, or two findings of one id", () => {
-        const audit = {
-            checked: "2026-11-28",
-            reader: "dev backend ~1 năm, chưa làm distributed transaction",
-            prerequisites: ["REST API", "transaction trong một database"],
-            pages: [{ page: "intro", verdict: "vap", note: "Câu hỏi phỏng vấn đến trước khi biết hệ thống có mấy service." }],
-            findings: [
-                {
-                    id: "intro-1",
-                    page: "intro",
-                    kind: "bien-tap",
-                    quote: "Bạn sẽ bù trừ thế nào?",
-                    why: "Chữ bù trừ xuất hiện trước khi được giải thích.",
-                    fix: "Nói việc cần làm bằng lời thường trước khi gọi tên.",
-                    rank: 1,
-                    status: "fixed",
-                },
-            ],
-            cases: [
-                {
-                    id: "u1",
-                    kind: "unhappy",
-                    title: "Kho hết hàng sau khi đã trừ tiền",
-                    now: { situation: "Tiền đã trừ, kho báo hết.", conditions: ["Tiền được hoàn"], hints: ["Nghĩ về bước ngược lại"] },
-                    expected: [
-                        {
-                            file: "services/orders/src/checkout.ts",
-                            diff: "-  return fail()\n+  await refund(order)",
-                            what: "Hoàn tiền khi kho hết, vì tiền đã trừ.",
-                        },
-                    ],
-                    thinking: {
-                        learns: "Mỗi bước đã chạy cần một bước bù.",
-                        shift: "Từ rollback một database sang bù từng service.",
-                        interview: "Nói được vì sao không dùng 2PC.",
-                        impact: "high",
-                        mechanical: false,
-                    },
-                    verdict: "de",
-                    note: "Đọc là hiểu.",
-                },
-            ],
-        }
-
+    it("accepts the read-through audit with its cases and drops malformed audits without refusing the lesson", () => {
+        const audit = sampleAudit()
         const read = recordOf({ ...labRecordFixture(), audit }).audit
         expect(read?.findings.map((each) => each.status)).toEqual(["fixed"])
         expect(read?.cases?.map((each) => each.thinking.impact)).toEqual(["high"])
         expect(recordOf(labRecordFixture()).audit).toBeUndefined()
+
         const malformed = [
             { ...audit, pages: [{ page: "intro", verdict: "kho", note: "x" }] },
             { ...audit, cases: [{ ...audit.cases[0], thinking: { ...audit.cases[0]?.thinking, impact: "huge" } }] },
@@ -113,33 +134,36 @@ describe("courseLabCheckOf", () => {
             expect(check.ok ? check.record.audit : "refused").toBeUndefined()
         }
     })
+})
 
-    it("keeps a case's before-and-after block, and drops a malformed one from its case alone (never refusing the lesson)", () => {
-        const fixture = labRecordFixture()
+describe("courseLabCheckOf beforeAfter", () => {
+    it("keeps a case's before-and-after block, and drops a malformed one from its case alone", () => {
+        const fixture = recordOf()
         const beforeAfter = {
-            before: { steps: ["**orders** gọi `POST /charges`"], result: "Tiền bị trừ", damage: "Khách mất tiền" },
-            after: { steps: ["**orders** gọi `POST /refunds`"], result: "Tiền được hoàn", gain: "Khách giữ tiền" },
-            fix: "Thêm bước `refund` khi giữ hàng lỗi",
-            idea: "Mỗi bước có một bước đảo",
+            before: { steps: ["**orders** calls `POST /charges`"], result: "Charged", damage: "Money lost" },
+            after: { steps: ["**orders** calls `POST /refunds`"], result: "Refunded", gain: "Money kept" },
+            fix: "Add refund step when stock fails",
+            idea: "Every step has an inverse",
         }
-        const happy = fixture.happy as Array<Record<string, unknown>>
-        const [first, ...others] = fixture.unhappy as Array<Record<string, unknown>>
+        const [first, ...others] = fixture.unhappy
         const kept = recordOf({ ...fixture, unhappy: [{ ...first, beforeAfter }, ...others] })
         expect(kept.unhappy[0]?.beforeAfter).toEqual(beforeAfter)
 
         const broken = { ...beforeAfter, after: { steps: [], result: "x", gain: "y" } }
         const check = courseLabCheckOf("saga-compensation", {
             ...fixture,
-            happy: happy.map((each) => ({ ...each, beforeAfter: { idea: 1 } })),
+            happy: fixture.happy.map((each) => ({ ...each, beforeAfter: { idea: 1 } })),
             unhappy: [{ ...first, beforeAfter: broken }, { ...others[0], beforeAfter }, ...others.slice(1)],
         })
         expect(check.ok).toBe(true)
         const read = check.ok ? check.record : null
-        expect(read?.happy.map((each) => each.beforeAfter)).toEqual(happy.map(() => undefined))
+        expect(read?.happy.map((each) => each.beforeAfter)).toEqual(fixture.happy.map(() => undefined))
         expect(read?.unhappy[0]?.beforeAfter).toBeUndefined()
         expect(read?.unhappy[1]?.beforeAfter).toEqual(beforeAfter)
     })
+})
 
+describe("courseLabCheckOf refusals", () => {
     it("refuses a key that is not the lesson id, never renaming it", () => {
         expect(courseLabCheckOf("other-lesson", labRecordFixture())).toEqual({
             ok: false,
@@ -148,11 +172,12 @@ describe("courseLabCheckOf", () => {
     })
 
     it("refuses a record of another schema, with no happy case, or with a bad shape", () => {
-        const refused = (value: unknown) =>
+        const refused = (value: unknown): void => {
             expect(courseLabCheckOf("saga-compensation", value)).toEqual({
                 ok: false,
                 refusal: "COURSE_LAB_RECORD_INVALID",
             })
+        }
         refused({ ...labRecordFixture(), schema: "starci-next-seed-standard/essentials-lab@1" })
         refused({ ...labRecordFixture(), happy: [] })
         refused({ ...labRecordFixture(), learnerFile: "" })
@@ -162,32 +187,36 @@ describe("courseLabCheckOf", () => {
     })
 
     it("refuses a case with more than three hints", () => {
-        const value = labRecordFixture()
-        const unhappy = value["unhappy"] as Array<Record<string, unknown>>
-        unhappy[0] = { ...unhappy[0], hints: [{ vi: "1" }, { vi: "2" }, { vi: "3" }, { vi: "4" }] }
-
+        const base = recordOf()
+        const [first, ...rest] = base.unhappy
+        const value = {
+            ...base,
+            unhappy: [{ ...first, hints: [{ vi: "1" }, { vi: "2" }, { vi: "3" }, { vi: "4" }] }, ...rest],
+        }
         expect(courseLabCheckOf("saga-compensation", value)).toMatchObject({ ok: false })
     })
 
     it("refuses duplicate case ids across the two lists and an invariant the record does not declare", () => {
-        const dup = labRecordFixture()
-        const happy = dup["happy"] as Array<Record<string, unknown>>
-        happy[1] = { ...happy[1], id: "u1" }
-        expect(courseLabCheckOf("saga-compensation", dup)).toMatchObject({ ok: false })
+        const base = recordOf()
+        const [h1, h2] = base.happy
+        expect(
+            courseLabCheckOf("saga-compensation", { ...base, happy: [h1, { ...h2, id: "u1" }] }),
+        ).toMatchObject({ ok: false })
 
-        const unknown = labRecordFixture()
-        const unhappy = unknown["unhappy"] as Array<Record<string, unknown>>
-        unhappy[2] = { ...unhappy[2], invariants: ["never-declared"] }
-        expect(courseLabCheckOf("saga-compensation", unknown)).toMatchObject({ ok: false })
+        const [u1, u2, u3] = base.unhappy
+        expect(
+            courseLabCheckOf("saga-compensation", {
+                ...base,
+                unhappy: [u1, u2, { ...u3, invariants: ["never-declared"] }],
+            }),
+        ).toMatchObject({ ok: false })
     })
 })
 
 describe("courseLabHashOf", () => {
     it("is the same for the same content in any key order and changes with the content", () => {
         const record = recordOf()
-        const reordered = recordOf(
-            Object.fromEntries(Object.entries(labRecordFixture()).reverse()) as Record<string, unknown>,
-        )
+        const reordered = recordOf(Object.fromEntries(Object.entries(labRecordFixture()).reverse()))
         const changed = recordOf({ ...labRecordFixture(), learnerFile: "services/orders/src/other.ts" })
 
         expect(courseLabHashOf(record)).toMatch(/^[0-9a-f]{64}$/u)
@@ -213,8 +242,8 @@ describe("courseIdValid", () => {
 
 describe("the chaos labels of a lab record", () => {
     const labels = [
-        { id: "STOCK_OUT", label: { vi: "Kho hết hàng", en: "Out of stock" } },
-        { id: "NET_SLOW", label: { vi: "Mạng chậm", en: "Slow network" } },
+        { id: "STOCK_OUT", label: { vi: "Out of stock vi", en: "Out of stock" } },
+        { id: "NET_SLOW", label: { vi: "Slow network vi", en: "Slow network" } },
     ]
 
     it("are optional: a record cut before the lab declared them is still a record", () => {
@@ -226,13 +255,14 @@ describe("the chaos labels of a lab record", () => {
     })
 
     it("refuse a label with no English words, a missing id or a switch declared twice", () => {
-        const refused = (chaos: unknown) =>
+        const refused = (chaos: unknown): void => {
             expect(courseLabCheckOf("saga-compensation", { ...labRecordFixture(), chaos })).toEqual({
                 ok: false,
                 refusal: "COURSE_LAB_RECORD_INVALID",
             })
+        }
 
-        refused([{ id: "STOCK_OUT", label: { vi: "Kho hết hàng" } }])
+        refused([{ id: "STOCK_OUT", label: { vi: "Out of stock vi" } }])
         refused([{ label: { vi: "a", en: "a" } }])
         refused([...labels, labels[0]])
     })

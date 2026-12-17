@@ -36,5 +36,21 @@ The API uses CORE_DB_URL as app_be, the migration hook as core_migrator. The sch
 | `CORE_DB_SCHEMA` | Core schema |
 | `CORE_DB_POOL_MAX` | Connection pool size |
 | `CORE_DB_ACQUIRE_TIMEOUT` | Connection pool wait |
+| `IDENTITY_DB_URL` | Identity API and CLI database connection URL |
+| `IDENTITY_DB_SCHEMA` | Identity schema |
+| `IDENTITY_DB_POOL_MAX` | Identity connection pool size |
+| `IDENTITY_DB_ACQUIRE_TIMEOUT` | Identity connection pool wait |
+| `COMMERCE_DB_URL` | Commerce API, worker, and CLI database connection URL |
+| `COMMERCE_DB_SCHEMA` | Commerce schema |
+| `COMMERCE_DB_POOL_MAX` | Commerce connection pool size |
+| `COMMERCE_DB_ACQUIRE_TIMEOUT` | Commerce connection pool wait |
+| `CAREER_DB_URL` | Career API, worker, and CLI database connection URL |
+| `CAREER_DB_SCHEMA` | Career schema |
+| `CAREER_DB_POOL_MAX` | Career connection pool size |
+| `CAREER_DB_ACQUIRE_TIMEOUT` | Career connection pool wait |
+| `BUS_TRANSPORT` | Event bus transport (`nats` or `memory`) |
+| `BUS_NATS_SERVERS` | NATS JetStream server list |
+| `QUEUE_REDIS_HOST` | BullMQ Redis host |
+| `QUEUE_REDIS_PASSWORD` | BullMQ Redis password |
 | `HOME` | Writable temporary directory of the migration job |
 | `STARCI_DB_ARMED` | Migration job authorization for the cluster database |

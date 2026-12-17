@@ -29,7 +29,8 @@ export class StartCourseLabInput extends CourseLabInput {
     @IsOptional()
     @IsString()
     @MaxLength(260)
-    @Matches(/^[^\p{Cc}]*\S[^\p{Cc}]*$/u)
+    @Matches(/^[^\p{Cc}]*$/u)
+    @Matches(/\S/u)
     dir?: string | null
 }
 

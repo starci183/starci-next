@@ -6,7 +6,6 @@ import { HTTP_CLIENT, type HttpClient } from "@modules/platform/http"
 import { GITHUB_OIDC_ISSUER } from "./github-oidc.policy"
 import { GithubOidcClient } from "./github-oidc.client"
 import { PROJECT_OPTIONS } from "./project.decorators"
-import type { ProjectOptions } from "./project.options"
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
 const KEYS: ReadonlyArray<JsonWebKey> = [{ ...publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256" }]
@@ -38,15 +37,19 @@ const request = (audience: string) => ({
     runId: "777-1",
 })
 
-const build = async (options: ProjectOptions = {}) => {
+const build = async (ciOidcAudience?: string) => {
     const http = mock<HttpClient>()
-    http.request.mockResolvedValue({ status: 200, body: { keys: KEYS } } as never)
+    http.request.mockResolvedValue({
+        status: 200,
+        body: { keys: KEYS },
+    })
+    const projectOptions = { ciOidcAudience }
     const moduleRef = await Test.createTestingModule({
         providers: [
             GithubOidcClient,
             { provide: HTTP_CLIENT, useValue: http },
             { provide: CLOCK, useValue: new FakeClock(new Date(NOW * 1000)) },
-            { provide: PROJECT_OPTIONS, useValue: options },
+            { provide: PROJECT_OPTIONS, useValue: projectOptions },
         ],
     }).compile()
     return moduleRef.get(GithubOidcClient)
@@ -64,7 +67,7 @@ describe("GithubOidcClient audience", () => {
     })
 
     it("verifies the audience of the deployment when ciOidcAudience names one, the same value the CLI asks GitHub for", async () => {
-        const client = await build({ ciOidcAudience: "https://api.example.test" })
+        const client = await build("https://api.example.test")
 
         await expect(client.attest(request("https://api.example.test"))).resolves.toEqual({
             kind: "attested",

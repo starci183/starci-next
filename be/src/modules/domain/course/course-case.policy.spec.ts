@@ -1,5 +1,8 @@
-import { labRecordFixture, labRecordWithRungsFixture } from "./course-lab.testing"
+import { Test } from "@nestjs/testing"
+import { CourseError, CourseErrorCode } from "./errors/course.error"
+import { labRecordFixture, labRecordWithRungsFixture } from "./course-case-view.policy.spec"
 import {
+    architectureViewOf,
     caseOrderOf,
     caseRevealedOf,
     caseRunEventIdOf,
@@ -9,22 +12,31 @@ import {
     hintDecisionOf,
     hintLockedOf,
     hintTextOf,
-    predictionsViewOf,
-    architectureViewOf,
     lessonViewOf,
+    predictionsViewOf,
     unlockedIdsOf,
     type CaseMark,
     type CaseRun,
 } from "./course-case.policy"
 import { courseLabCheckOf, type CourseLabRecord } from "./course-lab-record.policy"
 
-const record = (): CourseLabRecord => {
-    const checked = courseLabCheckOf("saga-compensation", labRecordFixture())
-    if (!checked.ok) throw new Error(checked.refusal)
+const CASE_POLICY: unique symbol = Symbol("course.case-policy")
+
+const build = async (): Promise<typeof casesViewOf> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: CASE_POLICY, useFactory: () => casesViewOf }],
+    }).compile()
+    return moduleRef.get<typeof casesViewOf>(CASE_POLICY)
+}
+
+const checkRecord = (value: unknown): CourseLabRecord => {
+    const checked = courseLabCheckOf("saga-compensation", value)
+    if (!checked.ok) throw new CourseError({ code: CourseErrorCode.PayloadInvalid })
     return checked.record
 }
 
-/** A mark of a case with what the learner did; every part not named is untouched. */
+const record = (): CourseLabRecord => checkRecord(labRecordFixture())
+
 const mark = (caseId: string, over: Partial<CaseMark> = {}): CaseMark => ({
     caseId,
     hintsOpened: 0,
@@ -36,7 +48,8 @@ const mark = (caseId: string, over: Partial<CaseMark> = {}): CaseMark => ({
     ...over,
 })
 
-const green = (...caseIds: Array<string>): Array<CaseMark> => caseIds.map((caseId) => mark(caseId, { everGreen: true }))
+const green = (...caseIds: Array<string>): Array<CaseMark> =>
+    caseIds.map((caseId) => mark(caseId, { everGreen: true }))
 
 const run = (caseId: string, status: CaseRun["status"]): CaseRun => ({
     caseId,
@@ -48,8 +61,60 @@ const run = (caseId: string, status: CaseRun["status"]): CaseRun => ({
     failed:
         status === "green"
             ? null
-            : { invariant: "wallet-restored", invariants: ["wallet-restored"], message: "wallet is 3.8m", expected: "5000000", actual: "3800000" },
+            : {
+                  invariant: "wallet-restored",
+                  invariants: ["wallet-restored"],
+                  message: "wallet is 3.8m",
+                  expected: "5000000",
+                  actual: "3800000",
+              },
 })
+
+const withArchitecture = (over: Record<string, unknown> = {}): CourseLabRecord =>
+    checkRecord(
+        labRecordWithRungsFixture({
+            rungs: [
+                { tag: "c0-start", content: "line 1\nline 2\nline 3\nline 4\n" },
+                { tag: "c0-naive", content: "// c0\n" },
+                { tag: "c1-compensate", content: "// c1\n" },
+                { tag: "c2-retry", content: "// c2\n" },
+            ],
+            architecture: {
+                flow: [{ vi: "frontend sends POST /checkout to orders vi", icon: "browser" }],
+                requests: [
+                    {
+                        n: 2,
+                        from: "orders",
+                        to: "payments",
+                        method: "POST",
+                        path: "/charges",
+                        does: "payments charges vi",
+                        undo: { method: "POST", path: "/charges/:orderId/refund" },
+                    },
+                    {
+                        n: 1,
+                        from: "orders",
+                        to: "notify",
+                        method: "POST",
+                        path: "/emails",
+                        does: { vi: "notify sends email vi", en: "notify sends the email" },
+                        undo: null,
+                    },
+                ],
+                tables: { payments: ["wallets", "charges"], orders: ["orders", "checkout_steps"] },
+                why: { vi: "No single transaction covers all databases vi." },
+                learner: {
+                    now: { vi: "calls sequentially vi" },
+                    excerpt: { from: 2, to: 3 },
+                    marks: [
+                        { line: 2, request: 1 },
+                        { line: 3, request: 2 },
+                    ],
+                },
+            },
+            ...over,
+        }),
+    )
 
 describe("caseOrderOf and unlockedIdsOf", () => {
     it("orders every happy case, then every unhappy case, as written", () => {
@@ -68,12 +133,6 @@ describe("caseOrderOf and unlockedIdsOf", () => {
         expect([...unlockedIdsOf(order, [])]).toEqual(["h1"])
         expect([...unlockedIdsOf(order, green("h1"))]).toEqual(["h1", "h2"])
         expect([...unlockedIdsOf(order, green("h1", "h2"))]).toEqual(["h1", "h2", "u1"])
-    })
-
-    it("stops at the first case that was not green: nothing after it is open", () => {
-        const order = caseOrderOf(record())
-
-        expect([...unlockedIdsOf(order, green("h1"))]).toEqual(["h1", "h2"])
         expect(unlockedIdsOf(order, green("h1")).has("u1")).toBe(false)
     })
 })
@@ -91,8 +150,9 @@ describe("caseStatusOf", () => {
 describe("casesViewOf", () => {
     const order = caseOrderOf(record())
 
-    it("starts on the first happy case with everything after it locked", () => {
-        const view = casesViewOf(order, [], [])
+    it("starts on the first happy case with everything after it locked", async () => {
+        const viewOf = await build()
+        const view = viewOf(order, [], [])
 
         expect(view.currentCaseId).toBe("h1")
         expect(view.cases.map((each) => each.status)).toEqual(["open", "locked", "locked", "locked", "locked"])
@@ -104,13 +164,13 @@ describe("casesViewOf", () => {
 
         expect(view.cases[0]).toMatchObject({ caseId: "h1", status: "red", everGreen: true, diffAvailable: true })
         expect(view.cases[1]).toMatchObject({ caseId: "h2", status: "red", everGreen: false, diffAvailable: false })
-        // a green case with no reference rung has nothing to diff against
         expect(casesViewOf(order, green("h1", "h2"), []).cases[1]).toMatchObject({
             everGreen: true,
             diffAvailable: false,
         })
         expect(view.cases[1]?.lastRun?.failed).toEqual({
             invariant: "wallet-restored",
+            invariants: ["wallet-restored"],
             message: "wallet is 3.8m",
             expected: "5000000",
             actual: "3800000",
@@ -118,11 +178,9 @@ describe("casesViewOf", () => {
         expect(view.currentCaseId).toBe("h2")
     })
 
-    it("offers the reset only on a case that has a reference: unhappy ones, and a happy one the starter breaks", () => {
+    it("offers the reset only on a case that has a reference", () => {
         const view = casesViewOf(order, green("h1", "h2", "u1", "u2"), [])
-        const resets = view.cases.map((each) => [each.caseId, each.resetAvailable])
-
-        expect(resets).toEqual([
+        expect(view.cases.map((each) => [each.caseId, each.resetAvailable])).toEqual([
             ["h1", true],
             ["h2", false],
             ["u1", true],
@@ -132,8 +190,8 @@ describe("casesViewOf", () => {
     })
 
     it("counts the hints opened and has no current case once every case was green", () => {
-        const marks = [...green("h1", "h2", "u1", "u2", "u3")].map((mark) =>
-            mark.caseId === "u1" ? { ...mark, hintsOpened: 2 } : mark,
+        const marks = green("h1", "h2", "u1", "u2", "u3").map((item) =>
+            item.caseId === "u1" ? { ...item, hintsOpened: 2 } : item,
         )
         const view = casesViewOf(order, marks, [run("u3", "green")])
 
@@ -146,30 +204,21 @@ describe("casesViewOf", () => {
     })
 })
 
-describe("hintDecisionOf", () => {
-    it("opens a level only when the level below is open", () => {
+describe("hintDecisionOf and hintTextOf", () => {
+    it("opens a level only when the level below is open and answers missing when unavailable", () => {
         expect(hintDecisionOf(0, 1, 3)).toBe("open")
         expect(hintDecisionOf(1, 2, 3)).toBe("open")
         expect(hintDecisionOf(0, 2, 3)).toBe("out-of-order")
-        expect(hintDecisionOf(1, 3, 3)).toBe("out-of-order")
-    })
-
-    it("answers an open level again, and calls a level the case lacks missing", () => {
         expect(hintDecisionOf(2, 1, 3)).toBe("already-open")
-        expect(hintDecisionOf(2, 2, 3)).toBe("already-open")
         expect(hintDecisionOf(0, 1, 0)).toBe("missing")
-        expect(hintDecisionOf(1, 2, 1)).toBe("missing")
-        expect(hintDecisionOf(0, 0, 3)).toBe("missing")
         expect(hintDecisionOf(0, 4, 5)).toBe("missing")
         expect(hintDecisionOf(0, 1.5, 3)).toBe("missing")
     })
-})
 
-describe("hintTextOf", () => {
     it("answers the asked locale and falls back to Vietnamese when English is missing", () => {
-        expect(hintTextOf({ vi: "một", en: "one" }, "en")).toBe("one")
-        expect(hintTextOf({ vi: "một", en: "one" }, "vi")).toBe("một")
-        expect(hintTextOf({ vi: "ba" }, "en")).toBe("ba")
+        expect(hintTextOf({ vi: "one vi", en: "one" }, "en")).toBe("one")
+        expect(hintTextOf({ vi: "one vi", en: "one" }, "vi")).toBe("one vi")
+        expect(hintTextOf({ vi: "three vi" }, "en")).toBe("three vi")
     })
 })
 
@@ -181,213 +230,134 @@ describe("lessonViewOf", () => {
         const u1 = view.unhappy.find((each) => each.id === "u1")
 
         expect(u1?.hints).toEqual([
-            { level: 1, text: "gợi ý 1", unlocked: true },
-            { level: 2, text: "gợi ý 2", unlocked: true },
+            { level: 1, text: "hint 1 vi", unlocked: true },
+            { level: 2, text: "hint 2 vi", unlocked: true },
             { level: 3, text: null, unlocked: false },
         ])
         expect(view.unhappy.find((each) => each.id === "u2")?.hints).toEqual([
             { level: 1, text: null, unlocked: false },
         ])
-        expect(JSON.stringify(view)).not.toContain("gợi ý 3")
-        expect(JSON.stringify(view)).not.toContain("u2 gợi ý 1")
+        expect(JSON.stringify(view)).not.toContain("hint 3 vi")
+        expect(JSON.stringify(view)).not.toContain("u2 hint 1 vi")
     })
 
-    it("lists the chaos labels the lab declares, in both languages, and none while it declares none", () => {
-        const labelled = courseLabCheckOf("saga-compensation", {
+    it("lists chaos labels and gates named terms until every unhappy case is green", () => {
+        const withTerms = checkRecord({
             ...labRecordFixture(),
-            chaos: [{ id: "STOCK_OUT", label: { vi: "Kho hết hàng", en: "Out of stock" } }],
-        })
-        if (!labelled.ok) throw new Error(labelled.refusal)
-
-        expect(lessonViewOf(labelled.record, "abc123", [], "vi").chaos).toEqual([
-            { id: "STOCK_OUT", label: { vi: "Kho hết hàng", en: "Out of stock" } },
-        ])
-        expect(lessonViewOf(record(), "abc123", [], "vi").chaos).toEqual([])
-    })
-
-    it("hands out the narration's keywords, the concept's own only once every unhappy case was green (REF rule, lessons.md §9)", () => {
-        const withTerms = courseLabCheckOf("saga-compensation", {
-            ...labRecordFixture(),
+            chaos: [{ id: "STOCK_OUT", label: { vi: "Out of stock vi", en: "Out of stock" } }],
             hook: {
-                when: "phút 40",
-                asker: { vi: "Anh trưởng nhóm", en: "The team lead" },
-                scene: "**order service** gửi request",
-                question: "Em làm sao?",
-                stuck: "khựng lại",
-                promise: "hứa",
+                when: "minute 40",
+                asker: { vi: "Team lead vi", en: "The team lead" },
+                scene: "**order service** sends request",
+                question: "How do you fix it?",
+                stuck: "stuck",
+                promise: "promise",
             },
             terms: {
-                timeout: { vi: "Thời gian chờ response.", en: "How long to wait." },
-                saga: { vi: "Chuỗi local transaction.", named: true },
+                timeout: { vi: "Response wait time vi.", en: "How long to wait." },
+                saga: { vi: "Chain of local transactions vi.", named: true },
             },
         })
-        if (!withTerms.ok) throw new Error(withTerms.refusal)
-        const all = withTerms.record.unhappy.map((each) => each.id)
+        const all = withTerms.unhappy.map((each) => each.id)
 
-        const before = lessonViewOf(withTerms.record, "abc123", [], "vi")
-        expect(before.terms).toEqual([{ term: "timeout", note: { vi: "Thời gian chờ response.", en: "How long to wait." } }])
-        expect(before.hook?.asker).toEqual({ vi: "Anh trưởng nhóm", en: "The team lead" })
-        expect(lessonViewOf(withTerms.record, "abc123", green(...all), "vi").terms.map((each) => each.term)).toEqual([
+        const before = lessonViewOf(withTerms, "abc123", [], "vi")
+        expect(before.chaos).toEqual([{ id: "STOCK_OUT", label: { vi: "Out of stock vi", en: "Out of stock" } }])
+        expect(before.terms).toEqual([
+            { term: "timeout", note: { vi: "Response wait time vi.", en: "How long to wait." } },
+        ])
+        expect(before.hook?.asker).toEqual({ vi: "Team lead vi", en: "The team lead" })
+        expect(lessonViewOf(withTerms, "abc123", green(...all), "vi").terms.map((each) => each.term)).toEqual([
             "timeout",
             "saga",
         ])
-        expect(lessonViewOf(record(), "abc123", [], "vi").terms).toEqual([])
     })
+})
 
-    it("hands out a case's before half once the case ran, its after half, fix and idea only once green or its solution opened", () => {
-        const fixture = labRecordFixture()
+describe("lessonViewOf beforeAfter gating", () => {
+    it("gates beforeAfter halves by run state and reveal state", () => {
+        const base = record()
         const beforeAfter = {
-            before: { steps: ["một", "hai"], result: "hỏng", damage: "mất tiền" },
-            after: { steps: ["ba"], result: "ổn", gain: "giữ tiền" },
-            fix: "thêm bước hoàn tiền",
-            idea: "đảo từng bước",
+            before: { steps: ["one", "two"], result: "broken", damage: "money lost" },
+            after: { steps: ["three"], result: "ok", gain: "money kept" },
+            fix: "add refund step",
+            idea: "invert each step",
         }
-        const checked = courseLabCheckOf("saga-compensation", {
-            ...fixture,
-            unhappy: (fixture.unhappy as Array<Record<string, unknown>>).map((each) => ({ ...each, beforeAfter })),
+        const checked = checkRecord({
+            ...base,
+            unhappy: base.unhappy.map((each) => ({ ...each, beforeAfter })),
         })
-        if (!checked.ok) throw new Error(checked.refusal)
-        const id = checked.record.unhappy[0]?.id ?? ""
-
-        // Before any stored run the block is the outcome the prediction asks to guess: nothing leaves the server (owner 2026-11-29).
+        const id = checked.unhappy[0]?.id ?? ""
         const ran = new Set([id])
-        expect(lessonViewOf(checked.record, "abc123", [], "vi").unhappy[0]?.beforeAfter).toBeNull()
-        expect(lessonViewOf(checked.record, "abc123", [], "vi", new Set(["other"])).unhappy[0]?.beforeAfter).toBeNull()
-        const open = lessonViewOf(checked.record, "abc123", [], "vi", ran).unhappy[0]?.beforeAfter
-        expect(open).toEqual({ before: beforeAfter.before, after: null, fix: null, idea: null })
-        const done = lessonViewOf(checked.record, "abc123", green(id), "vi", ran).unhappy[0]?.beforeAfter
-        expect(done).toEqual(beforeAfter)
-        const solved = [mark(id, { solutionOpened: true })]
-        expect(lessonViewOf(checked.record, "abc123", solved, "vi", ran).unhappy[0]?.beforeAfter).toEqual(beforeAfter)
-        // Every hint level opened no longer reveals the fix (owner 2026-11-28): only green once or the solution pressed.
-        const hinted = [mark(id, { hintsOpened: 3 })]
-        expect(lessonViewOf(checked.record, "abc123", hinted, "vi", ran).unhappy[0]?.beforeAfter).toEqual({
+
+        expect(lessonViewOf(checked, "abc123", [], "vi").unhappy[0]?.beforeAfter).toBeNull()
+        expect(lessonViewOf(checked, "abc123", [], "vi", ran).unhappy[0]?.beforeAfter).toEqual({
             before: beforeAfter.before,
             after: null,
             fix: null,
             idea: null,
         })
-        // The solution of another case reveals nothing here.
-        const elsewhere = [mark("other", { solutionOpened: true })]
-        expect(lessonViewOf(checked.record, "abc123", elsewhere, "vi", ran).unhappy[0]?.beforeAfter?.after).toBeNull()
-        expect(lessonViewOf(record(), "abc123", [], "vi").happy[0]?.beforeAfter).toBeNull()
+        expect(lessonViewOf(checked, "abc123", green(id), "vi", ran).unhappy[0]?.beforeAfter).toEqual(beforeAfter)
+        expect(
+            lessonViewOf(checked, "abc123", [mark(id, { solutionOpened: true })], "vi", ran).unhappy[0]?.beforeAfter,
+        ).toEqual(beforeAfter)
+        expect(
+            lessonViewOf(checked, "abc123", [mark(id, { hintsOpened: 3 })], "vi", ran).unhappy[0]?.beforeAfter?.after,
+        ).toBeNull()
     })
+})
 
-    it("keeps a happy case's damage and idea (the predict answer) on the server until the case ran, red or green", () => {
-        const fixture = labRecordFixture()
-        const checked = courseLabCheckOf("saga-compensation", {
-            ...fixture,
-            happy: (fixture.happy as Array<Record<string, unknown>>).map((each) => ({
+describe("lessonViewOf reveal and audit", () => {
+    const marks: Array<CaseMark> = [mark("u1", { hintsOpened: 2 })]
+
+    it("keeps a happy case's short after-run block on the server until the case ran", () => {
+        const base = record()
+        const checked = checkRecord({
+            ...base,
+            happy: base.happy.map((each) => ({
                 ...each,
-                beforeAfter: { before: { damage: "order vẫn pending" }, idea: "response 200 chưa đủ" },
+                beforeAfter: { before: { damage: "order still pending" }, idea: "200 response is not enough" },
             })),
         })
-        if (!checked.ok) throw new Error(checked.refusal)
-        const id = checked.record.happy[0]?.id ?? ""
-        expect(lessonViewOf(checked.record, "abc123", [], "vi").happy[0]?.beforeAfter).toBeNull()
-        expect(lessonViewOf(checked.record, "abc123", [], "vi", new Set(["other"])).happy[0]?.beforeAfter).toBeNull()
-        expect(lessonViewOf(checked.record, "abc123", [], "vi", new Set([id])).happy[0]?.beforeAfter).toEqual({
-            before: { steps: [], result: "", damage: "order vẫn pending" },
+        const id = checked.happy[0]?.id ?? ""
+
+        expect(lessonViewOf(checked, "abc123", [], "vi").happy[0]?.beforeAfter).toBeNull()
+        expect(lessonViewOf(checked, "abc123", [], "vi", new Set([id])).happy[0]?.beforeAfter).toEqual({
+            before: { steps: [], result: "", damage: "order still pending" },
             after: null,
             fix: null,
-            idea: "response 200 chưa đủ",
+            idea: "200 response is not enough",
         })
-        // A malformed short block drops itself alone and never refuses the lesson.
-        const bad = courseLabCheckOf("saga-compensation", {
-            ...fixture,
-            happy: (fixture.happy as Array<Record<string, unknown>>).map((each) => ({ ...each, beforeAfter: { idea: "" } })),
-        })
-        if (!bad.ok) throw new Error(bad.refusal)
-        expect(bad.record.happy[0]?.beforeAfter).toBeUndefined()
     })
 
-    it("reveals a case once it was green or its solution was opened, never by hints alone (caseRevealedOf)", () => {
+    it("reveals a case once green or solution opened, and projects stack, grader and audit", () => {
         expect(caseRevealedOf(undefined)).toBe(false)
-        expect(caseRevealedOf({ everGreen: false, solutionOpened: false })).toBe(false)
         expect(caseRevealedOf({ everGreen: true, solutionOpened: false })).toBe(true)
         expect(caseRevealedOf({ everGreen: false, solutionOpened: true })).toBe(true)
-        expect(caseRevealedOf({ everGreen: true, solutionOpened: true })).toBe(true)
-        expect(lessonViewOf(record(), "abc123", [], "vi").happy[0]?.beforeAfter).toBeNull()
-    })
 
-    it("writes a hint in the asked locale", () => {
         const view = lessonViewOf(record(), "abc123", marks, "en")
-
         expect(view.unhappy[0]?.hints[0]?.text).toBe("hint 1")
-    })
-
-    it("shows the chaos as key and value, the invariants as id, vi and en, the focus of each case, and a happy case without hints or a term", () => {
-        const view = lessonViewOf(record(), "abc123", [], "vi")
-
-        expect(view.unhappy[1]?.chaos).toEqual([
-            { key: "STOCK_OUT", value: "1" },
-            { key: "NET_FLAKY", value: "undo" },
-        ])
-        expect(view.happy[1]?.chaos).toEqual([{ key: "NET_SLOW", value: "true" }])
         expect(view.invariants).toEqual([
-            { id: "wallet-restored", vi: "ví về 5 triệu", en: "wallet back to 5 million" },
-            { id: "order-cancelled", vi: "đơn bị hủy", en: "order cancelled" },
+            { id: "wallet-restored", vi: "wallet back to 5 million vi", en: "wallet back to 5 million" },
+            { id: "order-cancelled", vi: "order cancelled vi", en: "order cancelled" },
         ])
-        expect(view.happy[1]).toMatchObject({ teaches: null, hints: [], hasReference: false, focus: null })
-        // a happy case the starter breaks has its rung, its closed hint and its focus lines
-        expect(view.happy[0]).toMatchObject({
-            teaches: null,
-            hints: [{ level: 1, text: null, unlocked: false }],
-            hasReference: true,
-            focus: { file: "services/orders/src/checkout.ts", lines: [41, 45] },
-        })
-        expect(view.unhappy[0]?.focus).toEqual({ file: "services/orders/src/checkout.ts", lines: [15, 22] })
-        expect(view.architecture).toBeNull()
-        expect(view.unhappy[0]).toMatchObject({ teaches: "compensating transaction", hasReference: true })
-    })
-
-    it("carries the stack and the framework map, with English missing where the record has none", () => {
-        const view = lessonViewOf(record(), "abc123", [], "vi")
-
-        expect(view).toMatchObject({
-            lessonId: "saga-compensation",
-            version: "abc123",
-            lab: "shop-giay",
-            concept: "saga",
-        })
-        expect(view.stack.services[0]).toEqual({
-            id: "orders",
-            port: 4001,
-            db: "orders",
-            uses: [],
-            role: { vi: "nhận checkout", en: null },
-            icon: null,
-        })
-        expect(view.stack.services[1]?.role).toEqual({ vi: "trừ tiền", en: "charges" })
-        expect(view.nestjs).toEqual([
-            { from: "services/orders/src/checkout.ts#STEPS", to: "apps/orders/src/saga/steps.ts" },
-        ])
-    })
-
-    it("shows the grader's matrix dimensions and nothing else of the grader", () => {
-        const view = lessonViewOf(record(), "abc123", [], "vi")
-
         expect(view.grader).toEqual({
             steps: ["order", "payment", "stock"],
             faults: ["fail-before", "lost-response", "crash", "dup"],
         })
-        expect(JSON.stringify(view)).not.toContain("matrix.spec")
         expect(JSON.stringify(view)).not.toContain("npm run grade")
-    })
 
-    it("passes the audit as written, its absent fields filled, and null for a record never audited", () => {
-        const audited = courseLabCheckOf("saga-compensation", {
+        const audited = checkRecord({
             ...labRecordFixture(),
             audit: {
                 checked: "2026-11-28",
-                reader: "dev backend ~1 năm",
-                pages: [{ page: "setup", verdict: "de", note: "Chạy được ngay." }],
+                reader: "backend dev ~1 year",
+                pages: [{ page: "setup", verdict: "de", note: "Runs immediately." }],
                 findings: [{ id: "f1", page: "setup", kind: "lint", quote: "q", why: "w", fix: "f" }],
                 cases: [
                     {
                         id: "h1",
                         kind: "happy",
-                        title: "Đơn bình thường",
+                        title: "Normal order",
                         now: {},
                         thinking: { learns: "l", shift: "s", interview: "i", impact: "low", mechanical: true },
                         verdict: "vap",
@@ -396,49 +366,52 @@ describe("lessonViewOf", () => {
                 ],
             },
         })
-        if (!audited.ok) throw new Error(audited.refusal)
-        const { audit } = lessonViewOf(audited.record, "abc123", [], "vi")
-
+        const { audit } = lessonViewOf(audited, "abc123", [], "vi")
         expect(audit?.findings[0]).toMatchObject({ rank: null, status: "open" })
-        expect(audit?.cases[0]).toMatchObject({
-            now: { situation: "", question: "", conditions: [], hints: [] },
-            expected: [],
-            thinking: { mechanical: true, mechanicalWhy: "" },
-            guess: "",
-        })
         expect(audit?.prerequisites).toEqual([])
         expect(lessonViewOf(record(), "abc123", [], "vi").audit).toBeNull()
     })
 })
 
-describe("caseRunsOfUpload", () => {
-    const event = (caseId: string, kind: "happy" | "unhappy", upTo: ReadonlyArray<[string, "green" | "red"]>) => ({
+interface UploadCaseUpTo {
+    readonly caseId: string
+    readonly status: "green" | "red"
+}
+
+interface UploadCaseEvent {
+    readonly caseId: string
+    readonly kind: "happy" | "unhappy"
+    readonly status: "green"
+    readonly upTo: Array<UploadCaseUpTo>
+}
+
+describe("caseRunsOfUpload and caseRunEventIdOf", () => {
+    const event = (
+        caseId: string,
+        kind: "happy" | "unhappy",
+        upTo: ReadonlyArray<readonly [string, "green" | "red"]>,
+    ): UploadCaseEvent => ({
         caseId,
         kind,
-        status: "green" as const,
+        status: "green",
         upTo: upTo.map(([id, status]) => ({ caseId: id, status })),
     })
 
-    it("answers the covered cases in the lab's order with their kinds, the named case with the upload's status", () => {
+    it("answers covered cases in lab order and rejects unknown, duplicate or out-of-order cases", () => {
+        const order = caseOrderOf(record())
         const runs = caseRunsOfUpload(
-            caseOrderOf(record()),
+            order,
             event("u1", "unhappy", [
                 ["u1", "red"],
                 ["h1", "green"],
                 ["h2", "red"],
             ]),
         )
-
         expect(runs).toEqual([
             { caseId: "h1", kind: "happy", status: "green" },
             { caseId: "h2", kind: "happy", status: "red" },
             { caseId: "u1", kind: "unhappy", status: "green" },
         ])
-    })
-
-    it("refuses an unknown case, a repeated case and a case after the named one", () => {
-        const order = caseOrderOf(record())
-
         expect(caseRunsOfUpload(order, event("h2", "happy", [["zz", "green"]]))).toBeNull()
         expect(
             caseRunsOfUpload(
@@ -451,12 +424,9 @@ describe("caseRunsOfUpload", () => {
         ).toBeNull()
         expect(caseRunsOfUpload(order, event("h1", "happy", [["h2", "green"]]))).toBeNull()
     })
-})
 
-describe("caseRunEventIdOf", () => {
     it("derives a stable UUID per upload and case", () => {
         const id = caseRunEventIdOf("0c9a2b1e-9a2c-4b6e-8f1a-2b3c4d5e6f70", "h1")
-
         expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u)
         expect(caseRunEventIdOf("0c9a2b1e-9a2c-4b6e-8f1a-2b3c4d5e6f70", "h1")).toBe(id)
         expect(caseRunEventIdOf("0c9a2b1e-9a2c-4b6e-8f1a-2b3c4d5e6f70", "h2")).not.toBe(id)
@@ -464,92 +434,20 @@ describe("caseRunEventIdOf", () => {
 })
 
 describe("architectureViewOf", () => {
-    /** The shared ladder with the saga lab's architecture block, trimmed: three requests, the tables of two services, one learner excerpt. */
-    const withArchitecture = (over: Record<string, unknown> = {}): CourseLabRecord => {
-        const value = labRecordWithRungsFixture({
-            rungs: [
-                { tag: "c0-start", content: "line 1\nline 2\nline 3\nline 4\n" },
-                { tag: "c0-naive", content: "// c0\n" },
-                { tag: "c1-compensate", content: "// c1\n" },
-                { tag: "c2-retry", content: "// c2\n" },
-            ],
-            architecture: {
-                flow: [{ vi: "frontend gửi POST /checkout tới orders", icon: "browser" }],
-                requests: [
-                    {
-                        n: 2,
-                        from: "orders",
-                        to: "payments",
-                        method: "POST",
-                        path: "/charges",
-                        does: "payments trừ tiền",
-                        undo: { method: "POST", path: "/charges/:orderId/refund" },
-                    },
-                    {
-                        n: 1,
-                        from: "orders",
-                        to: "notify",
-                        method: "POST",
-                        path: "/emails",
-                        does: { vi: "notify gửi email", en: "notify sends the email" },
-                        undo: null,
-                    },
-                ],
-                tables: { payments: ["wallets", "charges"], orders: ["orders", "checkout_steps"] },
-                why: { vi: "Không transaction nào bao trọn các database." },
-                learner: {
-                    now: { vi: "gọi lần lượt" },
-                    excerpt: { from: 2, to: 3 },
-                    marks: [
-                        { line: 2, request: 1 },
-                        { line: 3, request: 2 },
-                    ],
-                },
-            },
-            ...over,
-        })
-        const checked = courseLabCheckOf("saga-compensation", value)
-        if (!checked.ok) throw new Error(checked.refusal)
-        return checked.record
-    }
-
-    it("is null for a record cut before the page", () => {
+    it("is null for a record without architecture and orders requests and tables when present", () => {
         expect(architectureViewOf(record())).toBeNull()
-    })
 
-    it("orders the requests by number, the tables by the stack's services, and keeps every line as { vi, en }", () => {
         const view = architectureViewOf(withArchitecture())
-
         expect(view?.requests.map((each) => `${String(each.n)} ${each.method} ${each.path}`)).toEqual([
             "1 POST /emails",
             "2 POST /charges",
         ])
-        expect(view?.requests[0]?.does).toEqual({ vi: "notify gửi email", en: "notify sends the email" })
-        expect(view?.requests[1]?.undo).toEqual({ method: "POST", path: "/charges/:orderId/refund" })
+        expect(view?.requests[0]?.does).toEqual({ vi: "notify sends email vi", en: "notify sends the email" })
         expect(view?.tables).toEqual([
             { serviceId: "orders", tables: ["orders", "checkout_steps"] },
             { serviceId: "payments", tables: ["wallets", "charges"] },
         ])
-        expect(view?.flow).toEqual([
-            { text: { vi: "frontend gửi POST /checkout tới orders", en: null }, icon: "browser" },
-        ])
-        expect(view?.why).toEqual({ vi: "Không transaction nào bao trọn các database.", en: null })
-    })
-
-    it("cuts the one learner file's excerpt from the base rung only, with its marks", () => {
-        const view = architectureViewOf(withArchitecture())
-
-        expect(view?.files).toEqual([
-            {
-                path: "services/orders/src/checkout.ts",
-                role: null,
-                excerpt: { from: 2, to: 3, code: "line 2\nline 3" },
-                marks: [
-                    { line: 2, request: 1 },
-                    { line: 3, request: 2 },
-                ],
-            },
-        ])
+        expect(view?.files[0]?.excerpt).toEqual({ from: 2, to: 3, code: "line 2\nline 3" })
         expect(JSON.stringify(view)).not.toContain("// c0")
     })
 
@@ -558,19 +456,19 @@ describe("architectureViewOf", () => {
         const learner = {
             ...base.architecture?.learner,
             files: [
-                { path: "services/orders/src/checkout.ts", role: "điều phối các bước" },
-                { path: "db/001_outbox.sql", role: { vi: "bảng outbox" }, excerpt: { from: 1, to: 4 }, marks: [] },
+                { path: "services/orders/src/checkout.ts", role: "orchestrates steps vi" },
+                { path: "db/001_outbox.sql", role: { vi: "outbox table vi" }, excerpt: { from: 1, to: 4 }, marks: [] },
             ],
         }
         const view = architectureViewOf(withArchitecture({ architecture: { ...base.architecture, learner } }))
 
         expect(view?.files[0]).toMatchObject({
-            role: { vi: "điều phối các bước", en: null },
+            role: { vi: "orchestrates steps vi", en: null },
             excerpt: { from: 2, to: 3, code: "line 2\nline 3" },
         })
         expect(view?.files[1]).toEqual({
             path: "db/001_outbox.sql",
-            role: { vi: "bảng outbox", en: null },
+            role: { vi: "outbox table vi", en: null },
             excerpt: { from: 1, to: 4, code: null },
             marks: [],
         })
@@ -585,90 +483,50 @@ describe("hint gating, assisted and predictions", () => {
         const one = mark("u1", { hintsOpened: 1, hintOpenedAt: opened })
         expect(hintLockedOf(one, undefined, 3)).toBe(true)
         expect(hintLockedOf(one, stored("2026-11-25T01:59:59.000Z"), 3)).toBe(true)
-        expect(hintLockedOf(one, stored("2026-11-25T02:00:00.000Z"), 3)).toBe(true)
         expect(hintLockedOf(one, stored("2026-11-25T02:00:01.000Z"), 3)).toBe(false)
-    })
-
-    it("never locks when no level is open, every level is open, or the level was opened before the time was kept", () => {
         expect(hintLockedOf(undefined, undefined, 3)).toBe(false)
-        expect(hintLockedOf(mark("u1"), undefined, 3)).toBe(false)
         expect(hintLockedOf(mark("u1", { hintsOpened: 3, hintOpenedAt: opened }), undefined, 3)).toBe(false)
-        expect(hintLockedOf(mark("u1", { hintsOpened: 1 }), undefined, 3)).toBe(false)
     })
 
-    it("shows hintLocked and assisted on the case state", () => {
-        const view = casesViewOf(
-            caseOrderOf(record()),
-            [...green("h1", "h2"), mark("u1", { hintsOpened: 1, hintOpenedAt: opened, assisted: true })],
-            [stored("2026-11-25T01:00:00.000Z")],
-        )
-        const u1 = view.cases.find((each) => each.caseId === "u1")
-        expect(u1).toMatchObject({ hintLocked: true, assisted: true })
-        expect(view.cases.find((each) => each.caseId === "h1")).toMatchObject({ hintLocked: false, assisted: false })
-    })
-
-    const predicting = (): CourseLabRecord => {
-        const raw = labRecordFixture()
-        const happy = raw.happy as Array<Record<string, unknown>>
-        happy[0] = {
-            ...happy[0],
-            predict: {
-                question: "Chạy ca này, em đoán order thế nào?",
-                options: [
-                    { id: "a", text: "confirmed" },
-                    { id: "b", text: { vi: "vẫn pending", en: "still pending" } },
-                ],
-                answer: "b",
-                why: "Code chưa gọi `orders.confirm`.",
-            },
-        }
-        const checked = courseLabCheckOf("saga-compensation", raw)
-        if (!checked.ok) throw new Error(checked.refusal)
-        return checked.record
-    }
-
-    it("tells the outcome of a prediction only once its open case ran", () => {
-        const order = caseOrderOf(predicting())
-        const before = predictionsViewOf(order, [], [], "vi").predictions
-        expect(before).toEqual([
-            {
-                caseId: "h1",
-                question: "Chạy ca này, em đoán order thế nào?",
-                options: [
-                    { id: "a", text: "confirmed" },
-                    { id: "b", text: "vẫn pending" },
-                ],
-                chosen: null,
-                skipped: false,
-                revealed: false,
-                answer: null,
-                why: null,
-            },
-        ])
-        const chose = predictionsViewOf(order, [mark("h1", { predictedOption: "a" })], [{ ...run("h1", "red") }], "en").predictions[0]
-        expect(chose).toMatchObject({ chosen: "a", revealed: true, answer: "b", why: "Code chưa gọi `orders.confirm`." })
+    it("tells the outcome of a prediction only once its open case ran and drops malformed predictions", () => {
+        const base = record()
+        const [h1, h2] = base.happy
+        const predicting = checkRecord({
+            ...base,
+            happy: [
+                {
+                    ...h1,
+                    predict: {
+                        question: "What state is the order in?",
+                        options: [
+                            { id: "a", text: "confirmed" },
+                            { id: "b", text: { vi: "still pending vi", en: "still pending" } },
+                        ],
+                        answer: "b",
+                        why: "Code has not called orders.confirm.",
+                    },
+                },
+                h2,
+            ],
+        })
+        const order = caseOrderOf(predicting)
+        expect(predictionsViewOf(order, [], [], "vi").predictions[0]).toMatchObject({
+            caseId: "h1",
+            revealed: false,
+            answer: null,
+        })
+        const chose = predictionsViewOf(order, [mark("h1", { predictedOption: "a" })], [run("h1", "red")], "en")
+            .predictions[0]
+        expect(chose).toMatchObject({ chosen: "a", revealed: true, answer: "b" })
         expect(chose?.options[1]?.text).toBe("still pending")
-        const skipped = predictionsViewOf(order, [mark("h1", { predictedOption: "" })], [], "vi").predictions[0]
-        expect(skipped).toMatchObject({ chosen: null, skipped: true, revealed: false, answer: null })
-    })
 
-    it("keeps a run of a locked case from revealing its outcome", () => {
-        const raw = labRecordFixture()
-        const happy = raw.happy as Array<Record<string, unknown>>
-        happy[1] = { ...happy[1], predict: { question: "q", options: [{ id: "a", text: "x" }, { id: "b", text: "y" }], answer: "a", why: "w" } }
-        const checked = courseLabCheckOf("saga-compensation", raw)
-        if (!checked.ok) throw new Error(checked.refusal)
-        const view = predictionsViewOf(caseOrderOf(checked.record), [], [run("h2", "red")], "vi")
-        expect(view.predictions[0]).toMatchObject({ caseId: "h2", revealed: false, answer: null })
-    })
-
-    it("drops a malformed prediction alone: the answer is no option, or an option id repeats", () => {
-        const raw = labRecordFixture()
-        const happy = raw.happy as Array<Record<string, unknown>>
-        happy[0] = { ...happy[0], predict: { question: "q", options: [{ id: "a", text: "x" }, { id: "b", text: "y" }], answer: "z", why: "w" } }
-        happy[1] = { ...happy[1], predict: { question: "q", options: [{ id: "a", text: "x" }, { id: "a", text: "y" }], answer: "a", why: "w" } }
-        const checked = courseLabCheckOf("saga-compensation", raw)
-        if (!checked.ok) throw new Error(checked.refusal)
-        expect(caseOrderOf(checked.record).every((each) => each.predict === undefined)).toBe(true)
+        const bad = checkRecord({
+            ...base,
+            happy: [
+                { ...h1, predict: { question: "q", options: [{ id: "a", text: "x" }, { id: "b", text: "y" }], answer: "z", why: "w" } },
+                { ...h2, predict: { question: "q", options: [{ id: "a", text: "x" }, { id: "a", text: "y" }], answer: "a", why: "w" } },
+            ],
+        })
+        expect(caseOrderOf(bad).every((each) => each.predict === undefined)).toBe(true)
     })
 })

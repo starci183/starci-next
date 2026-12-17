@@ -18,6 +18,14 @@ export const COURSE_MESSAGES: MessageBundle = {
         "errors.COURSE_RUNG_NOT_FOUND": "Ca này không có bậc tham chiếu đó.",
         "errors.COURSE_NOT_FOUND": "Không có khóa học này.",
         "errors.COURSE_CONCEPT_GRAPH_NOT_FOUND": "Bản đồ khái niệm của Essentials chưa có.",
+        "reference.saga-compensation":
+            "Bản chuẩn StarCi của bài Saga, đủ bảy tình huống. Khác code của bạn ở ca hết hàng sau khi đã trừ tiền: order dừng ở trạng thái chờ xử lý, users nhận thông báo thật, tiền chỉ refund khi admin huỷ order; lúc đó các bước bù chạy ngược như thường, mỗi bước có retry riêng.",
+        "reference.checkout-transaction":
+            "Bản chuẩn StarCi của bài Transaction, đủ bốn tình huống. Khác code của bạn ở chỗ BEGIN, COMMIT, ROLLBACK và việc trả connection nằm trong một hàm transaction dùng chung, code checkout không tự mở transaction; ROLLBACK mà cũng lỗi thì connection bị bỏ hẳn, không trả về pool. SAVEPOINT của voucher cũng là hàm dùng chung, còn lỗi constraint đi qua một error class riêng để thành 422.",
+        "reference.payment-idempotency":
+            "Bản chuẩn StarCi của bài Idempotency key, đủ sáu tình huống. Khác code của bạn ở chỗ phần key là một store dùng chung mà service nào cũng gọi được: key đi kèm tên operation, fingerprint tính từ method, path và body, còn lỗi mất connection database trả 503 để order service retry.",
+        "case.failedBeforeTarget":
+            "Ca này chưa qua trong lần chạy tới ca {target}. Chạy riêng starci-relay case run {caseId} để xem lý do.",
     },
     en: {
         "errors.COURSE_PREMIUM_REQUIRED": "The lab of this lesson belongs to a part that needs Premium.",

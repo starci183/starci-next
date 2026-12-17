@@ -7,11 +7,19 @@ import { defineTestWorld, type TestWorldApi } from "@starci/test-world"
 import { judge0Fake } from "./fakes/judge0/judge0.client"
 import { openrouterFake } from "./fakes/openrouter/openrouter.client"
 import { payosFake } from "./fakes/payos/payos.client"
-import { qdrantFake } from "./fakes/qdrant/qdrant.client"
-import { AppModule as CoreApp } from "../../../apps/core/src/app.module"
+import { AppModule as CareerApiApp } from "../../../apps/career-api/src/app.module"
+import { AppModule as CommerceApiApp } from "../../../apps/commerce-api/src/app.module"
+import { AppModule as IdentityApiApp } from "../../../apps/identity-api/src/app.module"
+import { AppModule as LearningApiApp } from "../../../apps/learning-api/src/app.module"
 import { WORLD_BUCKET } from "./object-storage-world.options"
-import { coreOptionsOf, platformBase } from "./test-apps.options"
-import { bootstrap } from "./migrate"
+import {
+    careerApiOptionsOf,
+    commerceApiOptionsOf,
+    identityApiOptionsOf,
+    learningApiOptionsOf,
+    platformBase,
+} from "./test-apps.options"
+import { bootstrap } from "./migrate.client"
 
 const world: TestWorldApi = defineTestWorld({
     stack: ".starcistacks/dev/app",
@@ -19,15 +27,18 @@ const world: TestWorldApi = defineTestWorld({
         postgresql: { connections: [{ name: "primary" }] },
         mail: {},
         minio: { buckets: [WORLD_BUCKET] },
+        qdrant: {},
     },
     fakes: {
         payos: payosFake(),
         openrouter: openrouterFake(),
         judge0: judge0Fake(),
-        qdrant: qdrantFake(),
     },
     apps: {
-        core: { module: CoreApp, options: coreOptionsOf, rawBody: true },
+        "identity-api": { module: IdentityApiApp, options: identityApiOptionsOf },
+        "commerce-api": { module: CommerceApiApp, options: commerceApiOptionsOf, rawBody: true },
+        "learning-api": { module: LearningApiApp, options: learningApiOptionsOf },
+        "career-api": { module: CareerApiApp, options: careerApiOptionsOf, rawBody: true },
     },
     migrate: { module: bootstrap, options: (w) => ({ url: w.db["primary"]?.url ?? "" }) },
     modules: { base: platformBase },

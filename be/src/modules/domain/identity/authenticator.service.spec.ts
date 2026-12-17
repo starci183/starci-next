@@ -6,7 +6,7 @@ import type { MockEntityManager } from "@starci/jest-preset"
 import { PassportErrorCode } from "@modules/integrations/passport"
 import type { AuthPasswords, GoogleProfile, SignInBudget } from "@modules/integrations/passport"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { IDENTITY_ENTITY_MANAGER } from "@modules/platform/database"
 import { IDS } from "@modules/platform/ids"
 import { LOGGER } from "@modules/platform/logging"
 import type { Logger } from "@modules/platform/logging"
@@ -39,7 +39,9 @@ const profile = (patch: Partial<GoogleProfile> = {}): GoogleProfile => ({
     ...patch,
 })
 
-const githubProfile = (patch: Partial<GoogleProfile & { provider: string }> = {}) => ({
+type ProviderProfile = GoogleProfile & { provider: string }
+
+const githubProfile = (patch: Partial<ProviderProfile> = {}) => ({
     ...profile({ subject: "gh-1" }),
     provider: "github",
     ...patch,
@@ -59,7 +61,7 @@ const build = async (answers: Stubs, matches = true) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             IdentityAuthenticatorService,
-            { provide: CORE_ENTITY_MANAGER, useValue: entityManager },
+            { provide: IDENTITY_ENTITY_MANAGER, useValue: entityManager },
             { provide: IDENTITY_AUTH_PASSWORDS, useValue: passwords },
             { provide: IDENTITY_SIGN_IN_BUDGET, useValue: budget },
             { provide: CLOCK, useValue: new FakeClock(AT) },

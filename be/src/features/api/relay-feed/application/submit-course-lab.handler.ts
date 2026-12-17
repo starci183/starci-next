@@ -15,7 +15,14 @@ export class SubmitCourseLabHandler extends ICQRSHandler<SubmitCourseLabCommand,
     }
 
     protected override process(command: SubmitCourseLabCommand): Promise<CourseLabSubmitted> {
-        const { courseId, lessonId, hintsOpened, timeSpentMs } = command.params.request
-        return this.lab.submit(command.params.principal.id, courseId, lessonId, { hintsOpened, timeSpentMs })
+        return this.lab.submit(
+            command.params.principal.id,
+            command.params.request.courseId,
+            command.params.request.lessonId,
+            {
+                hintsOpened: command.params.request.hintsOpened,
+                timeSpentMs: command.params.request.timeSpentMs,
+            },
+        )
     }
 }

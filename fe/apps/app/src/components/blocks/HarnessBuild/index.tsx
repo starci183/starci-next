@@ -15,5 +15,11 @@ type HarnessBuildProps = {
  */
 export const HarnessBuild = (props: HarnessBuildProps) => {
     const screen = useHarnessBuildScreen(props)
-    return <HarnessBuildBase props={screen.props} on={screen.on} />
+    const { moreStepsLabel, ...labels } = screen.props.labels
+    return (
+        <HarnessBuildBase
+            props={{ ...screen.props, labels }}
+            on={{ ...screen.on, moreStepsLabel }}
+        />
+    )
 }

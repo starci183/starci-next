@@ -1,0 +1,34 @@
+import type { DynamicModule } from "@nestjs/common"
+import { IDENTITY_ERROR_KINDS, IDENTITY_MESSAGES, IdentityModule } from "@modules/domain/identity"
+import { LivenessModule } from "@modules/domain/liveness"
+import { RelayCredentialAdapter } from "@modules/domain/relay"
+import { AI_GATEWAY_ERROR_KINDS, AI_GATEWAY_MESSAGES, AiGatewayModule } from "@modules/integrations/ai-gateway"
+import { createJwksVerifier } from "@modules/integrations/keycloak"
+import { PASSPORT_ERROR_KINDS, PassportErrorCode } from "@modules/integrations/passport"
+import type { ErrorKind } from "@modules/platform/errors"
+import type { MessageBundle } from "@modules/platform/i18n"
+import type { CareerApiOptions } from "../career-api.options"
+
+/**
+ * Integrations and auth verification for career-api: offline JWT verification via JWKS, relay device credential
+ * authentication, liveness probe, and the AI gateway for project code reads.
+ */
+export const integrationsModules = (options: CareerApiOptions): Array<DynamicModule> => [
+    IdentityModule.register({
+        isGlobal: true,
+        verifyAccessToken: createJwksVerifier(options.jwks, PassportErrorCode.AccessTokenInvalid),
+        credentialAuthenticator: RelayCredentialAdapter,
+    }),
+    LivenessModule.register({ isGlobal: true }),
+    AiGatewayModule.register({ isGlobal: true, gateway: options.aiGateway }),
+]
+
+/** The error kind tables of the career-api integrations and auth layer. */
+export const integrationsErrorKinds: ReadonlyArray<Readonly<Record<string, ErrorKind>>> = [
+    IDENTITY_ERROR_KINDS,
+    PASSPORT_ERROR_KINDS,
+    AI_GATEWAY_ERROR_KINDS,
+]
+
+/** The message bundles of the career-api integrations and auth layer. */
+export const integrationsMessages: ReadonlyArray<MessageBundle> = [IDENTITY_MESSAGES, AI_GATEWAY_MESSAGES]

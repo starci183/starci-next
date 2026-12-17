@@ -3,15 +3,13 @@ import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
-import { DEFAULT_CI_OIDC_AUDIENCE } from "@modules/domain/project"
 import { HarnessError, HarnessErrorCode } from "./errors/harness.error"
 import { repositoryOf } from "./harness-ci.policy"
 import { HarnessReadService } from "./harness-read.service"
 import { InjectHarnessOptions } from "./harness.decorators"
 import { HarnessLogEvent } from "./harness.log-events"
-import type { HarnessOptions } from "./harness.options"
-import type { BindingRow } from "./persistence/harness.rows"
-import { UPSERT_BINDING } from "./persistence/harness.sql"
+import { HARNESS_DEFAULT_CI_OIDC_AUDIENCE, type HarnessOptions } from "./harness.options"
+import { HarnessBuildBindingEntity } from "./persistence/entities/harness-build-binding.entity"
 
 /** What a bind answers: the binding id the workflow sends, the repository and the audience its OIDC token must name. */
 export interface HarnessBindingView {
@@ -40,7 +38,7 @@ export class HarnessProofService {
         @InjectHarnessOptions() options: HarnessOptions,
         private readonly reads: HarnessReadService,
     ) {
-        this.audience = options.ciOidcAudience ?? DEFAULT_CI_OIDC_AUDIENCE
+        this.audience = options.ciOidcAudience ?? HARNESS_DEFAULT_CI_OIDC_AUDIENCE
     }
 
     /**
@@ -52,15 +50,28 @@ export class HarnessProofService {
         if (named === null) throw new HarnessError({ code: HarnessErrorCode.RepositoryInvalid })
         const builds = await this.reads.storedBuilds()
         if (!builds.some((build) => build.id === buildId)) throw new HarnessError({ code: HarnessErrorCode.NotFound })
-        const rows: Array<BindingRow> = await this.entityManager.query(UPSERT_BINDING, [
-            learnerId,
-            buildId,
-            named,
-            this.clock.now(),
-        ])
-        const row = rows[0]
-        if (row === undefined) throw new HarnessError({ code: HarnessErrorCode.NotFound })
+        const row = await this.entityManager.transaction(async (manager) => {
+            const existing = await manager.findOne(HarnessBuildBindingEntity, {
+                where: { learnerId, buildId },
+            })
+            if (existing !== null) {
+                if (existing.repository !== named) {
+                    existing.repository = named
+                    existing.repositoryId = null
+                    existing.boundAt = this.clock.now()
+                    await manager.save(HarnessBuildBindingEntity, existing)
+                }
+                return existing
+            }
+            const created = manager.create(HarnessBuildBindingEntity, {
+                learnerId,
+                buildId,
+                repository: named,
+                boundAt: this.clock.now(),
+            })
+            return manager.save(HarnessBuildBindingEntity, created)
+        })
         this.logger.info(HarnessLogEvent.Bound, { buildId })
-        return { buildId, repository: row.repository, bindingId: row.binding_id, audience: this.audience }
+        return { buildId, repository: row.repository, bindingId: row.bindingId, audience: this.audience }
     }
 }

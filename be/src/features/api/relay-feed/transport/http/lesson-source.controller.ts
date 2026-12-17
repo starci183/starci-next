@@ -4,6 +4,7 @@ import { Credential, CurrentCredential, type CredentialPrincipal } from "@module
 import { InjectQueryBus } from "@modules/platform/cqrs"
 import { GetLessonSourceArchiveQuery } from "../../application/get-lesson-source-archive.query"
 import { GetLessonBugsArchiveQuery } from "../../application/get-lesson-bugs-archive.query"
+import { toLessonArchiveOptions } from "./relay-archive.mapper"
 
 @Controller("api/relay/lessons")
 /**
@@ -28,14 +29,10 @@ export class LessonSourceController {
                 },
             }),
         )
-        return new StreamableFile(found.content, {
-            type: "application/gzip",
-            disposition: `attachment; filename="${lessonId}-source.tgz"`,
-            length: found.content.length,
-        })
+        return new StreamableFile(found.content, toLessonArchiveOptions(found.content, lessonId, "source"))
     }
 
-    /** Streams the contents of `bugs/source/` (the Tìm sạn bug pack) of the live lesson version as `application/gzip`. */
+    /** Streams the contents of `bugs/source/` (the bug-hunt pack) of the live lesson version as `application/gzip`. */
     @Get(":lessonId/bugs.tgz")
     @Credential({ kind: "tool-token" })
     async downloadBugs(
@@ -50,10 +47,6 @@ export class LessonSourceController {
                 },
             }),
         )
-        return new StreamableFile(found.content, {
-            type: "application/gzip",
-            disposition: `attachment; filename="${lessonId}-bugs.tgz"`,
-            length: found.content.length,
-        })
+        return new StreamableFile(found.content, toLessonArchiveOptions(found.content, lessonId, "bugs"))
     }
 }

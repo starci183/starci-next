@@ -1,7 +1,9 @@
+import { Test } from "@nestjs/testing"
 import { recordEntry, type DataEntry } from "@starci/seed"
 import { DatabaseStore, RETIRED_SETS } from "./database.adapter"
+import { SeedError, SeedErrorCode } from "./errors/seed.error"
+import { DATABASE_SEED_SETS } from "./seed.decorators"
 import type { SeedOutcome, SeedSet } from "./seed.contracts"
-import { SeedRefusal } from "./seed.errors"
 
 const entriesOf = (list: ReadonlyArray<DataEntry>): AsyncIterable<DataEntry> => ({
     [Symbol.asyncIterator]: async function* () {
@@ -9,6 +11,14 @@ const entriesOf = (list: ReadonlyArray<DataEntry>): AsyncIterable<DataEntry> => 
         yield* list
     },
 })
+
+const answer = async (outcome: SeedOutcome | "refuse"): Promise<SeedOutcome> => {
+    await Promise.resolve()
+    if (outcome === "refuse") {
+        throw new SeedError({ code: SeedErrorCode.RecordRefused, params: { refusal: "LESSON_RECORD_INVALID" } })
+    }
+    return outcome
+}
 
 const setOf = (outcomes: Record<string, SeedOutcome | "refuse">, held: ReadonlyArray<string> = []): SeedSet => ({
     set: "lessons",
@@ -18,18 +28,23 @@ const setOf = (outcomes: Record<string, SeedOutcome | "refuse">, held: ReadonlyA
     identityOf: (key) => Promise.resolve(key),
 })
 
-const answer = (outcome: SeedOutcome | "refuse"): Promise<SeedOutcome> =>
-    outcome === "refuse" ? Promise.reject(new SeedRefusal("LESSON_RECORD_INVALID")) : Promise.resolve(outcome)
+const buildStore = async (sets: ReadonlyArray<SeedSet>): Promise<DatabaseStore> => {
+    const provided = [...sets]
+    const moduleRef = await Test.createTestingModule({
+        providers: [DatabaseStore, { provide: DATABASE_SEED_SETS, useValue: provided }],
+    }).compile()
+    return moduleRef.get(DatabaseStore)
+}
 
-describe("DatabaseStore", () => {
-    it("is the logical database store the stack declaration names", () => {
-        const store = new DatabaseStore([])
+describe("DatabaseStore metadata", () => {
+    it("is the logical database store the stack declaration names", async () => {
+        const store = await buildStore([])
 
         expect([store.id, store.kind, store.level]).toEqual(["database", "database", "logical"])
     })
 
     it("describes the sets it holds and the retired ones, and says what it cannot do", async () => {
-        const store = new DatabaseStore([setOf({})])
+        const store = await buildStore([setOf({})])
 
         const description = await store.describe()
 
@@ -51,13 +66,23 @@ describe("DatabaseStore", () => {
     })
 
     it("exports no entry", async () => {
-        const first = await new DatabaseStore([]).export()[Symbol.asyncIterator]().next()
+        const store = await buildStore([])
+        const first = await store.export()[Symbol.asyncIterator]().next()
 
         expect(first.done).toBe(true)
     })
 
+    it("answers the identity a set gives, and none for a set nobody holds", async () => {
+        const store = await buildStore([setOf({})])
+
+        await expect(store.identityOf("lessons", "a")).resolves.toBe("a")
+        await expect(store.identityOf("nothing", "a")).resolves.toBeNull()
+    })
+})
+
+describe("DatabaseStore import", () => {
     it("counts what each key did, refuses a record a set cannot hold and a set nobody holds, and leaves a retired set alone", async () => {
-        const store = new DatabaseStore([setOf({ a: "created", b: "updated", c: "unchanged", d: "refuse" })])
+        const store = await buildStore([setOf({ a: "created", b: "updated", c: "unchanged", d: "refuse" })])
         const entries = ["a", "b", "c", "d"].map((key) => recordEntry("lessons", key, { id: key }))
 
         const report = await store.import(
@@ -93,7 +118,7 @@ describe("DatabaseStore", () => {
     })
 
     it("counts, in a mirror dry run, the keys the standard no longer names and removes nothing", async () => {
-        const store = new DatabaseStore([setOf({}, ["a", "old"])])
+        const store = await buildStore([setOf({}, ["a", "old"])])
 
         const report = await store.import(entriesOf([recordEntry("lessons", "a", { id: "a" })]), {
             dryRun: true,
@@ -105,17 +130,10 @@ describe("DatabaseStore", () => {
     })
 
     it("refuses a mirror that would write", async () => {
-        const store = new DatabaseStore([])
+        const store = await buildStore([])
 
         await expect(store.import(entriesOf([]), { dryRun: false, mode: "mirror" })).rejects.toThrow(
             "SEED_MIRROR_NOT_SUPPORTED",
         )
-    })
-
-    it("answers the identity a set gives, and none for a set nobody holds", async () => {
-        const store = new DatabaseStore([setOf({})])
-
-        await expect(store.identityOf("lessons", "a")).resolves.toBe("a")
-        await expect(store.identityOf("nothing", "a")).resolves.toBeNull()
     })
 })

@@ -1,15 +1,17 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { mock } from "@starci/jest-preset"
-import type { ProjectKind } from "@modules/domain/project/project.contracts"
-import { checkSetOf } from "@modules/domain/project/project-check-set.policy"
-import type { CheckSet, CheckSetFiles } from "@modules/domain/project/project-check-set.contracts"
-import { ProjectCheckSetService } from "@modules/domain/project/project-check-set.service"
+import {
+    ProjectCheckSetService,
+    checkSetOf,
+    type CheckSet,
+    type ProjectKind,
+} from "@modules/domain/project"
 
 const CHECKS = join(__dirname, "..", "project-checks")
 
 /** The raw files of the check set the tests carry: the same content copy the server reads, probes included. */
-export const FIXTURE_CHECK_FILES: CheckSetFiles = {
+export const FIXTURE_CHECK_FILES: Parameters<typeof checkSetOf>[0] = {
     version: "fixture",
     catalog: readFileSync(join(CHECKS, "catalog.yaml"), "utf8"),
     probes: Object.fromEntries(

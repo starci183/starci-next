@@ -51,20 +51,16 @@ const submission: PracticeSubmissionView = {
     createdAt: new Date("2026-11-08T10:00:00.000Z"),
 }
 
-describe("practice wire mapper", () => {
+describe("practice wire mapper problem and submission", () => {
     let toProblemItemWires: typeof subject.toProblemItemWires
     let toProblemWire: typeof subject.toProblemWire
     let toSubmissionWire: typeof subject.toSubmissionWire
-    let toNextWire: typeof subject.toNextWire
-    let toSubmissionsPageWire: typeof subject.toSubmissionsPageWire
-    let toSolutionWire: typeof subject.toSolutionWire
 
     beforeAll(async () => {
         const moduleRef = await Test.createTestingModule({
             providers: [{ provide: SUBJECT, useFactory: () => subject }],
         }).compile()
-        ;({ toProblemItemWires, toProblemWire, toSubmissionWire, toNextWire, toSolutionWire, toSubmissionsPageWire } =
-            moduleRef.get<typeof subject>(SUBJECT))
+        ;({ toProblemItemWires, toProblemWire, toSubmissionWire } = moduleRef.get<typeof subject>(SUBJECT))
     })
 
     it("names the difficulty and the standing of a listed problem in upper case", () => {
@@ -87,9 +83,22 @@ describe("practice wire mapper", () => {
             createdAt: "2026-11-08T10:00:00.000Z",
         })
     })
+})
+
+describe("practice wire mapper history, next and solution", () => {
+    let toNextWire: typeof subject.toNextWire
+    let toSubmissionsPageWire: typeof subject.toSubmissionsPageWire
+    let toSolutionWire: typeof subject.toSolutionWire
+
+    beforeAll(async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: SUBJECT, useFactory: () => subject }],
+        }).compile()
+        ;({ toNextWire, toSolutionWire, toSubmissionsPageWire } = moduleRef.get<typeof subject>(SUBJECT))
+    })
 
     it("names the language and verdict of a history item, gives its instant as ISO text and carries the next cursor", () => {
-        const item = {
+        const historyItem = {
             id: "s1",
             slug: "two-sum",
             problemTitle: "Two Sum",
@@ -102,9 +111,14 @@ describe("practice wire mapper", () => {
             submittedAt: new Date("2026-11-08T10:00:00.000Z"),
         }
 
-        expect(toSubmissionsPageWire({ items: [item], next: "c" })).toEqual({
+        expect(toSubmissionsPageWire({ items: [historyItem], next: "c" })).toEqual({
             items: [
-                { ...item, language: "CPP", verdict: "TIME_LIMIT_EXCEEDED", submittedAt: "2026-11-08T10:00:00.000Z" },
+                {
+                    ...historyItem,
+                    language: "CPP",
+                    verdict: "TIME_LIMIT_EXCEEDED",
+                    submittedAt: "2026-11-08T10:00:00.000Z",
+                },
             ],
             nextCursor: "c",
         })

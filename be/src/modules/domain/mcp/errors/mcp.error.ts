@@ -20,6 +20,12 @@ export enum McpErrorCode {
     FileNotFound = "MCP_FILE_NOT_FOUND",
     /** The scenario is not in the lesson's public catalog, or a guard is not one of its guards. */
     ScenarioUnknown = "MCP_SCENARIO_UNKNOWN",
+    /** An unscoped session called a lesson tool without naming a lesson id. */
+    LessonRequired = "MCP_LESSON_REQUIRED",
+    /** A lesson-scoped session asked for a lesson outside its scope. */
+    LessonOutOfScope = "MCP_LESSON_OUT_OF_SCOPE",
+    /** No vector store is configured for semantic search. */
+    VectorStoreUnconfigured = "MCP_VECTOR_STORE_UNCONFIGURED",
 }
 
 /** How each mcp code travels. */
@@ -33,6 +39,9 @@ export const MCP_ERROR_KINDS: Record<McpErrorCode, ErrorKind> = {
     [McpErrorCode.PathForbidden]: "forbidden",
     [McpErrorCode.FileNotFound]: "not-found",
     [McpErrorCode.ScenarioUnknown]: "not-found",
+    [McpErrorCode.LessonRequired]: "invalid",
+    [McpErrorCode.LessonOutOfScope]: "forbidden",
+    [McpErrorCode.VectorStoreUnconfigured]: "unavailable",
 }
 
 /** The one error class of the mcp capability. */

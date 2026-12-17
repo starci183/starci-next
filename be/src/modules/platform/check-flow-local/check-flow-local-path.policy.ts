@@ -9,7 +9,7 @@ const wildcard = (part: string): RegExp =>
     new RegExp(
         `^${part
             .split("*")
-            .map((piece) => piece.replace(/[.+?^${}()|[\]\\]/gu, "\\$&"))
+            .map((piece) => piece.replaceAll(/[.+?^${}()|[\]\\]/gu, String.raw`\$&`))
             .join(".*")}$`,
         "u",
     )
@@ -30,21 +30,22 @@ export const expandPattern = (pattern: string, project: string, home: string): R
                 .map((name) => join(base, name))
         })
     }
-    return level.filter(isFile)
+    return level.filter((path) => isFile(path))
 }
 
 /** The files of a `path` value: one pattern or a list of patterns. */
-export const filesOf = (spec: unknown, project: string, home: string): ReadonlyArray<string> =>
-    (Array.isArray(spec) ? (spec as ReadonlyArray<unknown>) : [spec]).flatMap((pattern) =>
-        typeof pattern === "string" ? expandPattern(pattern, project, home) : [],
-    )
+export const filesOf = (spec: unknown, project: string, home: string): ReadonlyArray<string> => {
+    const items: ReadonlyArray<unknown> = Array.isArray(spec) ? spec : [spec]
+    return items.flatMap((pattern) => (typeof pattern === "string" ? expandPattern(pattern, project, home) : []))
+}
 
 /** Whether a `path` value is a text or a non-empty list of texts. */
-export const isPathSpec = (value: unknown): boolean =>
-    (typeof value === "string" && value !== "") ||
-    (Array.isArray(value) &&
-        value.length > 0 &&
-        (value as ReadonlyArray<unknown>).every((item) => typeof item === "string" && item !== ""))
+export const isPathSpec = (value: unknown): boolean => {
+    if (typeof value === "string" && value !== "") return true
+    if (!Array.isArray(value) || value.length === 0) return false
+    const items: ReadonlyArray<unknown> = value
+    return items.every((item) => typeof item === "string" && item !== "")
+}
 
 /** The value at a dotted key path (`permissions.deny`), or undefined. */
 export const valueAt = (data: unknown, path: string): unknown =>

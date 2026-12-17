@@ -1,1 +1,1 @@
-export { useLocaleSwitch } from "./useLocaleSwitch"
+export { useLandingLocaleSwitch } from "./useLandingLocaleSwitch"

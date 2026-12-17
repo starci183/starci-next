@@ -17,7 +17,7 @@ const kept = (env: ConfigEnv): Record<string, string> => {
 export const nodeServiceHost = (env: ConfigEnv, shell: (command: string) => Promise<number>): ServiceHost => ({
     platform: platform(),
     home: homedir(),
-    appData: process.env.APPDATA,
+    appData: env.APPDATA,
     uid: typeof process.getuid === "function" ? process.getuid() : undefined,
     nodePath: process.execPath,
     scriptPath: __filename,

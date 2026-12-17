@@ -29,7 +29,7 @@ const stage: RelayUpload = {
     ref: "loop-calls-tool",
     buildId: "agent-cli",
     stageId: "s1-loop",
-    envPresent: ["ANTHROPIC_API_KEY"],
+    envPresent: ["DEMO_LLM_KEY"],
     why: "passed",
     commit: "abc1234",
 }
@@ -66,7 +66,7 @@ describe("harness results of the relay", () => {
             why: "passed",
             buildId: "agent-cli",
             stageId: "s1-loop",
-            envPresent: ["ANTHROPIC_API_KEY"],
+            envPresent: ["DEMO_LLM_KEY"],
         })
     })
 

@@ -1,5 +1,4 @@
-import type { NarratorView } from "../Narration"
-import type { NarrationTerm } from "../Narration"
+import type { NarratorView, NarrationTerm } from "../Narration"
 
 /** Where a case stands for the learner: locked until the case before it is green, open, red or green, or a run that stopped with an error. */
 export type CourseCaseStatus = "locked" | "open" | "red" | "green" | "error"
@@ -34,7 +33,7 @@ export type CourseHintLevelView = {
     readonly isNext: boolean
     /** True while the level is being opened. */
     readonly isOpening: boolean
-    /** The line that stands in place of the button while the level waits for a run after the level below ("Chạy lại sau khi sửa…"); empty otherwise. */
+    /** The line that stands in place of the button while the level waits for a run after the level below ("Chay lai sau khi sua…"); empty otherwise. */
     readonly lockedNote: string
 }
 
@@ -61,7 +60,7 @@ export type CourseCaseSideView = {
 }
 
 /**
- * An unhappy case before and after its fix (owner 2026-11-28: "trước và sau khi làm để học sinh thấm tư tưởng"). The "before" side is
+ * An unhappy case before and after its fix. The "before" side is
  * open from the start; the fix, the "after" side and the idea come only once the case is revealed (green once, or the solution opened),
  * and are undefined until then.
  */
@@ -75,11 +74,13 @@ export type CourseCaseBeforeAfterView = {
     readonly idea: string
     /**
      * True for a happy case's short block (owner 2026-11-28): no steps and no fix, only what the starter code costs (`before.outcome`) and
-     * the idea the case proves, both told after the case's first run because they give away its prediction. The page then draws "Chưa sửa
-     * thì hỏng" and "Ca này chứng minh" and no before-and-after comparison.
+     * the idea the case proves, both told after the case's first run because they give away its prediction. The page then draws "Chua sua
+     * thi hong" and "Ca nay chung minh" and no before-and-after comparison.
      */
     readonly isShort?: boolean
 }
+
+type CoursePredictViewOptionsItem = { readonly id: string; readonly label: string }
 
 /**
  * The question a case asks before its first run (owner 2026-11-28, PRIMM): `ask` shows it with its options before the learner chose,
@@ -88,16 +89,16 @@ export type CourseCaseBeforeAfterView = {
 export type CoursePredictView = {
     readonly mode: "ask" | "chosen" | "told"
     readonly question: string
-    readonly options: ReadonlyArray<{ readonly id: string; readonly label: string }>
+    readonly options: ReadonlyArray<CoursePredictViewOptionsItem>
     /** True while a choice is being stored. */
     readonly isPending: boolean
-    /** The line of `chosen` ("Em đoán: …") and `told` ("Em đoán … · Thực tế …"); empty while asking. */
+    /** The line of `chosen` ("Em doan: …") and `told` ("Em doan … · Production …"); empty while asking. */
     readonly summary: string
     /** One sentence on why the code gave the real outcome, inline marks; empty until told. */
     readonly why: string
 }
 
-/** One line of "Chuyện vừa xảy ra": what one service logged (or the condition that broke), with the figures beside it. */
+/** One line of "What just happened": what one service logged (or the condition that broke), with the figures beside it. */
 export type CourseTimelineEventView = {
     readonly id: string
     /** The service that logged it (drawn as code); empty on the line where the case's condition broke. */
@@ -107,11 +108,11 @@ export type CourseTimelineEventView = {
     /** The small line under it: when, what kind, the money and the status, already in words. */
     readonly meta: string
     /** True on the line where the case's condition broke: drawn in the danger tone. */
-    readonly isFailed: boolean
+    readonly isBroken?: boolean
 }
 
 /**
- * The timeline of the learner's newest red run of a case ("Chuyện vừa xảy ra", owner 2026-11-28: like Maelstrom's message diagrams): the requests,
+ * The timeline of the learner's newest red run of a case ("What just happened", owner 2026-11-28: like Maelstrom's message diagrams): the requests,
  * responses, injected faults and database writes the lab logged across its services, in time order, ending on the condition that broke.
  */
 export type CourseRunTimelineView = {
@@ -119,6 +120,7 @@ export type CourseRunTimelineView = {
     readonly events: ReadonlyArray<CourseTimelineEventView>
 }
 
+/** Detailed view model of one course case rendered inside {@link CourseCaseLoop}. */
 export type CourseCaseDetailView = {
     readonly id: string
     readonly status: CourseCaseStatus
@@ -126,9 +128,9 @@ export type CourseCaseDetailView = {
     readonly lockedNote: string
     /** The interviewer's follow-up question the case answers; empty when the record has none. A quote: plain text. */
     readonly question: string
-    /** Who asks it, as the source of the question's Quote: the mentor himself ("Thầy StarCi · CTO nivo.vn"). */
+    /** Who asks it, as the source of the question's Quote: the mentor himself ("Mentor StarCi · CTO nivo.vn"). */
     readonly asker: string
-    /** The mentor who asks (photo, "Thầy StarCi", "CTO nivo.vn"), repeated over each question the case opens with. */
+    /** The mentor who asks (photo, "Mentor StarCi", "CTO nivo.vn"), repeated over each question the case opens with. */
     readonly narrator: NarratorView
     /** The situation the case creates, one line of narration (inline markdown, lessons.md §9); empty when the record has none. */
     readonly situation: string
@@ -177,9 +179,9 @@ export type CourseCopyLabels = {
 
 /** The words of a loop page. */
 export type CourseCaseLoopLabels = {
-    /** The loop's name with its count ("Unhappy path · 7 trên 7 ca đã qua"): the accordion's accessible name, never a drawn heading (it repeats the tab). */
+    /** The loop's name with its count ("Unhappy path · 7 of 7 cases passed"): the accordion's accessible name, never a drawn heading (it repeats the tab). */
     readonly listTitle: string
-    /** The count alone ("7 trên 7 ca đã qua"), drawn as the caption meta line above the cases. */
+    /** The count alone ("7 tren 7 ca da qua"), drawn as the caption meta line above the cases. */
     readonly countLine: string
     readonly empty: string
     /** The three parts of a case, each led by its round number (owner 2026-11-28): the situation, the conditions, the check. */
@@ -202,20 +204,20 @@ export type CourseCaseLoopLabels = {
 
 /** The words of a case's before-and-after parts (owner 2026-11-28). */
 export type CourseBeforeAfterLabels = {
-    /** The first part's title on a case that has the block ("Chuyện xảy ra"), in place of the plain situation title. */
+    /** The first part's title on a case that has the block ("Chuyen xay ra"), in place of the plain situation title. */
     readonly storyTitle: string
-    /** The part that tells what breaks while the code is not fixed ("Chưa sửa thì hỏng"). */
+    /** The part that tells what breaks while the code is not fixed ("Chua sua thi hong"). */
     readonly brokenTitle: string
-    /** The part that tells how the fix goes ("Sửa thế nào"). */
+    /** The part that tells how the fix goes ("Sua the nao"). */
     readonly fixTitle: string
     /** The line that stands in the fix part until the case is revealed. */
     readonly fixLocked: string
     readonly beforeTitle: string
     readonly afterTitle: string
-    /** The words before a side's result ("Kết quả"). */
+    /** The words before a side's result ("Ket qua"). */
     readonly resultLabel: string
-    /** The words before what the fix gains ("Được gì"). */
+    /** The words before what the fix gains ("Duoc gi"). */
     readonly gainLabel: string
-    /** The source of the idea's quote ("Ca này chứng minh"). */
+    /** The source of the idea's quote ("Ca nay chung minh"). */
     readonly ideaTitle: string
 }

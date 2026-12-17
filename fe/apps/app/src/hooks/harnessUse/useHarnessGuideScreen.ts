@@ -4,28 +4,14 @@ import type { PageHeaderContent } from "@starci/grammar/common"
 import { navigation } from "@starci-next/i18n/navigation"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
-import {
-    harnessHeaderOf,
-    outlineOf,
-    useHarnessCommonLabels,
-    useHarnessTool,
-    type HarnessCommonLabels,
-} from "@/hooks/harness"
+import { harnessHeaderOf, outlineOf, useHarnessCommonLabels, useHarnessTool, type HarnessCommonLabels } from "@/hooks/harness"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessGuideSwr, useQueryHarnessGuidesSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { doctorCommandOf } from "@/modules/harness-view"
 import { HARNESS_ROUTES, harnessGuidePath } from "@/modules/routes"
-import {
-    HARNESS_TOOLS,
-    type DataSlot,
-    type HarnessOutlineEntry,
-    type HarnessSectionView,
-    type HarnessTool,
-    type SlotLabels,
-} from "@/modules/types"
-import { doctorPanelOf, type HarnessDoctorPanelView, type HarnessUseWords } from "./harnessUse.shared"
-import { HARNESS_DOCTOR_PLACEHOLDER } from "./useHarnessUseScreen"
+import { HARNESS_TOOLS, type DataSlot, type HarnessOutlineEntry, type HarnessSectionView, type HarnessTool, type SlotLabels } from "@/modules/types"
+import { HARNESS_DOCTOR_PLACEHOLDER, doctorPanelOf, toolOf, type HarnessDoctorPanelView, type HarnessUseWords } from "./harnessUse.shared"
 
 /** One guide as drawn: its sections, its outline and the tool it is written for. */
 export type HarnessGuidePageView = {
@@ -61,9 +47,15 @@ export type HarnessGuideLabels = {
     readonly doctorOnlyFailingDescription: string
 }
 
-/** The guide page. */
-export type HarnessGuideScreen = {
-    readonly props: {
+type HarnessGuideScreenPropsToolOptionsItem = { readonly id: string; readonly label: string }
+
+type HarnessGuideScreenOn = {
+        readonly retryGuide: () => void
+        readonly chooseTool: (value: string) => void
+        readonly setOnlyFailing: (isOnlyFailing: boolean) => void
+    }
+
+type HarnessGuideScreenProps = {
         readonly header: PageHeaderContent
         readonly guide: DataSlot<HarnessGuidePageView>
         readonly guidePlaceholder: HarnessGuidePageView
@@ -71,26 +63,22 @@ export type HarnessGuideScreen = {
         readonly slotLabels: SlotLabels
         readonly labels: HarnessGuideLabels
         readonly common: HarnessCommonLabels
-        readonly toolOptions: ReadonlyArray<{ readonly id: string; readonly label: string }>
+        readonly toolOptions: ReadonlyArray<HarnessGuideScreenPropsToolOptionsItem>
         readonly isOnlyFailing: boolean
     }
-    readonly on: {
-        readonly retryGuide: () => void
-        readonly chooseTool: (value: string) => void
-        readonly setOnlyFailing: (isOnlyFailing: boolean) => void
-    }
+
+/** The guide page. */
+export type HarnessGuideScreen = {
+    readonly props: HarnessGuideScreenProps
+    readonly on: HarnessGuideScreenOn
 }
 
 /** The same-shape guide the skeleton draws while the first read runs. */
-export const HARNESS_GUIDE_PLACEHOLDER: HarnessGuidePageView = {
+const HARNESS_GUIDE_PLACEHOLDER: HarnessGuidePageView = {
     title: "",
     summary: "",
     tool: "claude",
-    sections: [1, 2].map((n) => ({
-        id: `s${n}`,
-        title: "",
-        markdown: "",
-    })),
+    sections: [1, 2].map((n) => ({ id: `s${n}`, title: "", markdown: "" })),
     outline: [1, 2, 3].map((n) => ({ id: `o${n}`, label: "", href: `#o${n}` })),
     doctor: HARNESS_DOCTOR_PLACEHOLDER,
 }
@@ -98,8 +86,19 @@ export const HARNESS_GUIDE_PLACEHOLDER: HarnessGuidePageView = {
 /** What the route hands the guide page: the tool and the guide in the address. */
 type GuideRoute = { readonly tool: string; readonly slug: string }
 
-/** The tool a picker value names; anything else is the first tool. */
-const toolOf = (value: string): HarnessTool => HARNESS_TOOLS.find((each) => each === value) ?? "claude"
+const guideLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.guide">>): HarnessGuideLabels => ({
+    navTitle: t("navTitle"),
+    navEmpty: t("navEmpty"),
+    outlineTitle: t("outlineTitle"),
+    outlineEmpty: t("outlineEmpty"),
+    toolDescription: t("toolDescription"),
+    doctorTitle: t("doctorTitle"),
+    doctorCommandLabel: t("doctorCommandLabel"),
+    doctorCommandDescription: t("doctorCommandDescription"),
+    doctorEmpty: t("doctorEmpty"),
+    doctorOnlyFailingLabel: t("onlyFailingLabel"),
+    doctorOnlyFailingDescription: t("onlyFailingDescription"),
+})
 
 /**
  * The connected guide page: reads the guide and cuts its markdown into anchored sections with an outline, reads the newest
@@ -119,7 +118,7 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
     const own = useQueryHarnessGuidesSwr(tool, locale)
     const twins = useQueryHarnessGuidesSwr(other, locale)
     const { choose } = useHarnessTool()
-    const [isOnlyFailing, setOnlyFailing] = useState(false)
+    const [isOnlyFailing, setIsOnlyFailing] = useState(false)
     useDocumentTitle(guide.data?.title)
     const words: HarnessUseWords = {
         common,
@@ -141,7 +140,7 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
             }),
             guide: mapSlot(slotOfSwr(guide), (each): HarnessGuidePageView => {
                 const probes = each?.probes ?? []
-                const ranAt = probes.reduce((newest, probe) => (probe.at > newest ? probe.at : newest), "")
+                const ranAt = probes.reduce((newest, probe) => (probe.at.localeCompare(newest) > 0 ? probe.at : newest), "")
                 return {
                     title: each?.title ?? "",
                     summary: (each?.summary ?? "").replaceAll("`", ""),
@@ -152,26 +151,17 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
                 }
             }),
             guidePlaceholder: HARNESS_GUIDE_PLACEHOLDER,
-            guides: (own.data ?? []).map((each) => ({
-                id: each.slug,
-                title: each.title.replaceAll("`", ""),
-                href: harnessGuidePath(tool, each.slug),
-                isCurrent: each.slug === route.slug,
-            })),
+            guides:
+                own.data === undefined
+                    ? []
+                    : own.data.map((each) => ({
+                          id: each.slug,
+                          title: each.title.replaceAll("`", ""),
+                          href: harnessGuidePath(tool, each.slug),
+                          isCurrent: each.slug === route.slug,
+                      })),
             slotLabels: slotLabels(t("missing"), { title: t("errorTitle"), text: t("errorText") }),
-            labels: {
-                navTitle: t("navTitle"),
-                navEmpty: t("navEmpty"),
-                outlineTitle: t("outlineTitle"),
-                outlineEmpty: t("outlineEmpty"),
-                toolDescription: t("toolDescription"),
-                doctorTitle: t("doctorTitle"),
-                doctorCommandLabel: t("doctorCommandLabel"),
-                doctorCommandDescription: t("doctorCommandDescription"),
-                doctorEmpty: t("doctorEmpty"),
-                doctorOnlyFailingLabel: t("onlyFailingLabel"),
-                doctorOnlyFailingDescription: t("onlyFailingDescription"),
-            },
+            labels: guideLabelsOf(t),
             common,
             toolOptions: HARNESS_TOOLS.map((each) => ({ id: each, label: common.tools[each] })),
             isOnlyFailing,
@@ -182,11 +172,11 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
                 const next = toolOf(value)
                 choose(next)
                 if (next === tool) return
-                const index = (own.data ?? []).findIndex((each) => each.slug === route.slug)
-                const twin = (twins.data ?? [])[index]
+                const index = own.data === undefined ? -1 : own.data.findIndex((each) => each.slug === route.slug)
+                const twin = twins.data === undefined ? undefined : twins.data[index]
                 router.push(twin === undefined ? HARNESS_ROUTES.use : harnessGuidePath(next, twin.slug))
             },
-            setOnlyFailing,
+            setOnlyFailing: setIsOnlyFailing,
         },
     }
 }

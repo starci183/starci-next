@@ -5,9 +5,11 @@ import { landingI18n } from "@/modules/i18n"
 import "../globals.css"
 import type { Metadata } from "next"
 
+type LocaleParams = { readonly locale: string }
+
 type LayoutProps = {
     readonly children: ReactNode
-    readonly params: Promise<{ readonly locale: string }>
+    readonly params: Promise<LocaleParams>
 }
 
 /** The localized document title and description of the landing. */

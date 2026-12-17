@@ -9,6 +9,8 @@ export type AssignItemLabels = {
     readonly submit: string
 }
 
+type AssignItemCardPropsOn = { readonly select: (id: string) => void; readonly submit: () => void }
+
 /** Props for {@link AssignItemCard}. */
 export type AssignItemCardProps = {
     readonly labels: AssignItemLabels
@@ -18,13 +20,13 @@ export type AssignItemCardProps = {
     /** The reviewers are still being read: the choices are not settled yet. */
     readonly isLoading: boolean
     readonly isWorking: boolean
-    readonly on: { readonly select: (id: string) => void; readonly submit: () => void }
+    readonly on: AssignItemCardPropsOn
 }
 
 /** The teacher's reassign form under a pending item: the teacher's queue or one active reviewer. */
 export const AssignItemCard = (props: AssignItemCardProps) => (
     <Section title={props.labels.title} headingLevel={2}>
-        <Stack gap="row">
+        <Stack gap="inline">
             <Select
                 label={props.labels.reviewerLabel}
                 options={props.choices}
@@ -32,7 +34,7 @@ export const AssignItemCard = (props: AssignItemCardProps) => (
                 isLoading={props.isLoading}
                 onValueChange={(id) => props.on.select(id ?? "")}
             />
-            <Cluster gap="inline" wrap align="center">
+            <Cluster gap="identity" wrap align="center">
                 <Button variant="border" isPending={props.isWorking} onPress={props.on.submit}>
                     {props.labels.submit}
                 </Button>

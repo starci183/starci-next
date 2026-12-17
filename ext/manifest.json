@@ -4,9 +4,14 @@
   "checks": [
     {
       "id": "course-lab-files-server-only",
-      "run": "ext/checks/course-lab-files-server-only.mjs",
+      "run": "ext/checks/course-lab-files-server-only.mts",
       "why": "the lab files set is server-only (essentials concept rule 10, conventions rule 4): no type or field of the served GraphQL schema carries the lab source, hidden grader, framework version, cells or rungs",
-      "reads": ["be/contracts/core/schema.graphql"]
+      "reads": [
+        "be/contracts/identity-api/schema.graphql",
+        "be/contracts/commerce-api/schema.graphql",
+        "be/contracts/learning-api/schema.graphql",
+        "be/contracts/career-api/schema.graphql"
+      ]
     }
   ]
 }

@@ -1,5 +1,8 @@
 import type { BadgeTone } from "@starci/grammar/common"
+import type { LearnerProgress, MyExperienceView } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
+import { APP_ROUTES } from "@/modules/routes"
+import type { ExperienceClaimView, ExperienceWayView } from "@/modules/types"
 
 /** The account roles of the review side (data.career.reviewer); a role in the browser only chooses what to draw. */
 export const SIGNER_ROLES = { teacher: "TEACHER", reviewer: "REVIEWER" } as const
@@ -75,3 +78,107 @@ export const REVIEW_REFUSALS: ReadonlySet<string> = new Set([
     "CAREER_REVIEW_CONFLICT",
     "CAREER_NOT_VERIFIED",
 ])
+
+type NamedItemLine = { readonly vi: string }
+
+/** What naming an item reads: its submitted and drafted lines and its subject. */
+export type NamedItem = {
+    readonly line: NamedItemLine | null
+    readonly draftLine: NamedItemLine | null
+    readonly subject: string
+}
+
+/** The name of an item under review: its line once drafted, else its subject. */
+export const itemNameOf = (item: NamedItem): string => {
+    const plain = plainLineOf((item.line ?? item.draftLine)?.vi ?? "")
+    return plain === "" ? item.subject : plain
+}
+
+const CLAUSE_END = /[;,(]|:(?!\/\/)|\.(?=\s|$)/
+const CRUMB_MAX = 28
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const stripUrlTail = (text: string): string => {
+    const lower = text.toLowerCase()
+    const httpAt = lower.indexOf("http://")
+    const httpsAt = lower.indexOf("https://")
+    const urlAt = httpAt >= 0 && httpsAt >= 0 ? Math.min(httpAt, httpsAt) : Math.max(httpAt, httpsAt)
+    if (urlAt <= 0) return text.trim()
+    const before = text.slice(0, urlAt).trimEnd()
+    const lastSpace = before.lastIndexOf(" ")
+    if (lastSpace > 0 && before.length - lastSpace - 1 <= 3) return before.slice(0, lastSpace).trimEnd()
+    return before
+}
+
+/** The short name of an item for its page heading: the first clause of its line before any web address. */
+export const itemShortNameOf = (item: NamedItem): string => {
+    const name = itemNameOf(item)
+    const clause = stripUrlTail(name.split(CLAUSE_END)[0] ?? "")
+    return clause === "" ? name : clause
+}
+
+/** Cuts a name to at most {@link CRUMB_MAX} characters on a word boundary, ending with an ellipsis when cut. */
+export const crumbOf = (name: string): string => {
+    if (name.length <= CRUMB_MAX) return name
+    const cut = name.slice(0, CRUMB_MAX)
+    const space = cut.lastIndexOf(" ")
+    return `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}…`
+}
+
+/** Whole days from now to the deadline: positive while time is left, negative once passed, 0 on the day itself. */
+export const daysUntil = (iso: string, now: number): number => {
+    const left = new Date(iso).getTime() - now
+    return left >= 0 ? Math.floor(left / DAY_MS) : -Math.ceil(-left / DAY_MS)
+}
+
+/** The parts the sidebar names and reviewers may be appointed to. */
+export const SIDEBAR_PARTS = ["essentials", "projects", "harness", "practice"] as const
+const SIDEBAR_PART_SET: ReadonlySet<string> = new Set(SIDEBAR_PARTS)
+
+/** A part the sidebar names. */
+export type SidebarPart = (typeof SIDEBAR_PARTS)[number]
+
+/** Whether the sidebar names this part. */
+export const isSidebarPart = (part: string): part is SidebarPart => SIDEBAR_PART_SET.has(part)
+
+const WAY_ROUTES: Readonly<Record<string, string>> = {
+    essentials: APP_ROUTES.essentials,
+    projects: APP_ROUTES.projects,
+    harness: APP_ROUTES.harness,
+}
+
+type ExperienceWayInput = { readonly id: string; readonly title: string; readonly text: string }
+
+/** The four ways in, as rows, for a learner with no item yet. */
+export const experienceWaysOf = (ways: ReadonlyArray<ExperienceWayInput>): ReadonlyArray<ExperienceWayView> =>
+    ways.map((way) => ({
+        id: way.id,
+        title: way.title,
+        description: way.text,
+        href: WAY_ROUTES[way.id] ?? APP_ROUTES.practice,
+    }))
+
+const isPatternClaimed = (items: ReadonlyArray<MyExperienceView["items"][number]>, title: string): boolean =>
+    items.some(
+        (item) =>
+            item.part === "practice" &&
+            item.state !== "revoked" &&
+            (item.subject.includes(title) || (item.line?.vi ?? item.draftLine?.vi ?? "").includes(title)),
+    )
+
+/** The patterns fully Accepted whose experience the learner has not claimed yet. */
+export const experienceClaimsOf = (
+    read: MyExperienceView,
+    patterns: LearnerProgress["practice"],
+    claimText: (accepted: number) => string,
+    claimBusy: string | undefined,
+): ReadonlyArray<ExperienceClaimView> =>
+    (patterns?.patterns ?? [])
+        .filter((pattern) => pattern.problemCount > 0 && pattern.acceptedCount >= pattern.problemCount)
+        .filter((pattern) => !isPatternClaimed(read.items, pattern.title))
+        .map((pattern) => ({
+            patternId: pattern.patternId,
+            title: pattern.title,
+            description: claimText(pattern.acceptedCount),
+            isBusy: claimBusy === pattern.patternId,
+        }))

@@ -72,3 +72,9 @@ export interface CheckSetFiles {
     /** The text of every `raw/projects/probes/<id>.yaml`, by file name. */
     readonly probes: Readonly<Record<string, string>>
 }
+
+/** Optional check-set files returned when no content is configured. */
+export type OptionalCheckSetFiles = CheckSetFiles | null
+
+/** Optional concept lookup from the check set. */
+export type OptionalCheckConcept = CheckConcept | null

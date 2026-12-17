@@ -1,16 +1,6 @@
 import type {
-    HubDayView,
-    HubExperienceView,
-    HubGoalEditorLabels,
-    HubNextLabels,
-    HubNextView,
-    HubPartView,
-    HubPartsLabels,
-    HubPathLabels,
-    HubPathView,
-    HubStreakLabels,
-    HubStreakView,
-    HubTodayRow,
+    HubDayView, HubExperienceView, HubGoalEditorLabels, HubNextLabels, HubNextView, HubPartView,
+    HubPartsLabels, HubPathLabels, HubPathView, HubStreakLabels, HubStreakView, HubTodayRow,
 } from "@starci-next/ui"
 import type { LearnerHub } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
@@ -30,6 +20,8 @@ export type HubWords = {
     readonly todayLeft: (count: number) => string
 }
 
+type HubScreenExperience = { readonly verified: number; readonly pending: number }
+
 /** The hub as it is drawn, every word resolved. */
 export type HubScreen = {
     /** The page subtitle, counting the learning parts the read carries. */
@@ -45,8 +37,12 @@ export type HubScreen = {
     readonly path: HubPathView | undefined
     readonly streak: HubStreakView
     /** The verified and pending experience counts, summed over the learning parts, without the words. */
-    readonly experience: { readonly verified: number; readonly pending: number }
+    readonly experience: HubScreenExperience
 }
+
+type HubLabelSetSignedOut = { readonly title: string; readonly body: string; readonly action: string }
+
+type HubLabelSetGuide = { readonly trigger: string; readonly title: string; readonly description: string; readonly close: string }
 
 /** The fixed words of the hub screen. */
 export type HubLabelSet = {
@@ -59,13 +55,8 @@ export type HubLabelSet = {
     readonly streak: HubStreakLabels
     readonly goal: HubGoalEditorLabels
     readonly experience: Omit<HubExperienceView, "verified" | "pending">
-    readonly guide: {
-        readonly trigger: string
-        readonly title: string
-        readonly description: string
-        readonly close: string
-    }
-    readonly signedOut: { readonly title: string; readonly body: string; readonly action: string }
+    readonly guide: HubLabelSetGuide
+    readonly signedOut: HubLabelSetSignedOut
 }
 
 /** One learning part of the read. */
@@ -90,12 +81,7 @@ const dayStateOf = (counted: boolean, freezeUsed: boolean, isLast: boolean): Hub
 
 /** The seven days of the strip. */
 const daysOf = (hub: LearnerHub, words: HubWords): ReadonlyArray<HubDayView> => {
-    const spoken = {
-        counted: words.dayCounted,
-        freeze: words.dayFreeze,
-        today: words.dayToday,
-        missed: words.dayMissed,
-    }
+    const spoken = { counted: words.dayCounted, freeze: words.dayFreeze, today: words.dayToday, missed: words.dayMissed }
     const last = hub.streak.days.length - 1
     return hub.streak.days.map((entry, index) => {
         const state = dayStateOf(entry.counted, entry.freezeUsed, index === last)
@@ -178,7 +164,7 @@ const todayRowOf = (hub: LearnerHub, entry: HubTodayEntry, index: number): HubTo
     href: entry.link,
 })
 
-/** The learning parts hidden for now, with their today items (owner 2026-11-29: "xóa tạm ôn thẻ luyện code đi"): Luyện code and Ôn tập. */
+/** The learning parts hidden for now, with their today items: Practice and Review. */
 const HIDDEN_SHARDS: ReadonlySet<string> = new Set(["practice", "review"])
 
 /** The hub without the hidden parts: their shards and their today items are left out, so the subtitle, the next item and the counts follow. */

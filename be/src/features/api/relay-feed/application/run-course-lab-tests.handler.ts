@@ -15,7 +15,10 @@ export class RunCourseLabTestsHandler extends ICQRSHandler<RunCourseLabTestsComm
     }
 
     protected override process(command: RunCourseLabTestsCommand): Promise<CourseLabRequested> {
-        const { courseId, lessonId } = command.params.request
-        return this.lab.runTests(command.params.principal.id, courseId, lessonId)
+        return this.lab.runTests(
+            command.params.principal.id,
+            command.params.request.courseId,
+            command.params.request.lessonId,
+        )
     }
 }

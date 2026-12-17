@@ -4,10 +4,24 @@ import type { SepayOptions } from "@modules/integrations/sepay"
 import type { PayosOptions } from "@modules/integrations/payos"
 import type { CliEnv } from "./cli.env"
 
+/** Optional database connections handed to the cli composition root. */
+export interface CliDatabaseOptions {
+    /** The identity database connection, when declared. */
+    readonly identity?: DatabaseConnectionOptions | undefined
+    /** The commerce database connection, when declared. */
+    readonly commerce?: DatabaseConnectionOptions | undefined
+    /** The core learning database connection, when declared. */
+    readonly core?: DatabaseConnectionOptions | undefined
+    /** The career database connection, when declared. */
+    readonly career?: DatabaseConnectionOptions | undefined
+}
+
 /** The parsed configuration handed to the cli composition root. */
 export interface CliAppOptions {
-    /** The primary connection before its owners' entities and migrations are bound. */
-    readonly database: DatabaseConnectionOptions
+    /** The selected database connections before their owners' entities are bound. */
+    readonly databases: CliDatabaseOptions
+    /** The active database connections in registration order. */
+    readonly databaseConnections: ReadonlyArray<DatabaseConnectionOptions>
     /** The SePay channel, or null when this instance serves no SePay rail. */
     readonly sepay: SepayOptions | null
     /** The payOS channel, or null when this instance serves no payOS rail. */
@@ -24,7 +38,8 @@ export interface CliAppOptions {
 
 /** Passes the parsed environment to composition without adding registrations. */
 export const createCliAppOptions = (env: CliEnv): CliAppOptions => ({
-    database: env.database,
+    databases: env.databases,
+    databaseConnections: env.databaseConnections,
     sepay: env.sepay,
     payos: env.payos,
     aiGateway: env.aiGateway,

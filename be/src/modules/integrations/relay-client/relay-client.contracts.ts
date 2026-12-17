@@ -1,7 +1,7 @@
 import type { CaseEventMutation } from "@modules/platform/relay-protocol"
 import type { ConfigEnv } from "./relay-client.config"
 import type { HarnessSection } from "./harness.contracts"
-import type { LessonSection } from "./lesson.contracts"
+import type { RelayLessonSection } from "./lesson.contracts"
 import type { LabHost, LabSection } from "./lab.contracts"
 
 /** One request the CLI makes: always a JSON POST to a StarCi door. */
@@ -37,6 +37,16 @@ export interface CheckRun {
     readonly durationMs: number
 }
 
+/** Downloaded archive bytes and HTTP status from a signed URL. */
+export interface DownloadResult {
+    /** HTTP status, or 0 when no answer came. */
+    readonly status: number
+    /** Downloaded bytes. */
+    readonly bytes: Buffer
+    /** Underlying failure when status is 0. */
+    readonly cause?: unknown
+}
+
 /** Everything the CLI touches outside itself, injected so a spec drives it. */
 export interface CliIo {
     /** The CLI settings of the environment. */
@@ -62,10 +72,7 @@ export interface CliIo {
     /** Sets the exit code of this process, which ends with it once the command returns. */
     readonly exit: (code: number) => void
     /** Downloads the bytes behind a signed URL with a GET; the bearer goes only to StarCi's own origin. It never rejects: status 0 means no answer. */
-    readonly download: (
-        url: string,
-        bearer: string | undefined,
-    ) => Promise<{ readonly status: number; readonly bytes: Buffer }>
+    readonly download: (url: string, bearer: string | undefined) => Promise<DownloadResult>
     /** True when this process has a terminal the learner can answer in. */
     readonly isTty: () => boolean
     /** Opens the push-only device socket; every frame goes to the handlers until the connection ends. */
@@ -173,7 +180,7 @@ export interface VerifiedManifest {
     /** The plan of a project run, absent for a plain task. */
     readonly plan?: ManifestPlan
     /** The lesson of a lesson ask (pull, run, check, prompt), absent for a plain task. */
-    readonly lesson?: LessonSection
+    readonly lesson?: RelayLessonSection
     /** The harness section of a `harness:` ask (build, doctor or trial), absent otherwise. */
     readonly harness?: HarnessSection
     /** The lab section of a `course:` ask (boot, test, chaos or grade), absent otherwise. */
@@ -202,12 +209,19 @@ export type UploadMutation =
     | "relayLabGrade"
     | CaseEventMutation
 
+/** Mutation input carrying a required idempotent client event id. */
+export interface PendingUploadInput {
+    /** Client-generated idempotent event id. */
+    readonly eventId: string
+    readonly [key: string]: unknown
+}
+
 /** One upload waiting for StarCi to accept it, idempotent on its client event id. */
 export interface PendingUpload {
     /** The relay mutation it is sent with. */
     readonly mutation: UploadMutation
     /** The mutation input, its client event id included. */
-    readonly input: Readonly<Record<string, unknown>> & { readonly eventId: string }
+    readonly input: PendingUploadInput
 }
 
 /** What reading a JSON text answered: the parsed value, or the parse failure as the cause. */

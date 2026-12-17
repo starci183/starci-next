@@ -1,0 +1,107 @@
+directive @inputBounds(version: Int = 1, maxLength: Int, maxItems: Int, min: Float, max: Float, itemMaxLength: Int, itemMaxItems: Int, itemMin: Float, itemMax: Float) on INPUT_FIELD_DEFINITION
+
+type AvatarLimitsType {
+  contentTypes: [String!]!
+  maxBytes: Int!
+  nameMax: Int!
+}
+
+type AvatarUploadHeaderType {
+  name: String!
+  value: String!
+}
+
+type AvatarUploadType {
+  expiresAt: String!
+  headers: [AvatarUploadHeaderType!]!
+  key: String!
+  limits: AvatarLimitsType!
+  method: String!
+  url: String!
+}
+
+input ConfirmAvatarUploadInput {
+  contentType: String! @inputBounds(maxLength: 100)
+  key: String! @inputBounds(maxLength: 200)
+  locale: String! = "vi"
+  size: Int! @inputBounds(min: 1, max: 2147483647)
+}
+
+type CvLinkType {
+  isPublic: Boolean!
+  path: String!
+  slug: String!
+  verifiedCount: Int!
+}
+
+type Mutation {
+  confirmAvatarUpload(input: ConfirmAvatarUploadInput!): ProfileType!
+  removeAvatar(input: ProfileInput!): ProfileType!
+  requestAvatarUpload(input: RequestAvatarUploadInput!): AvatarUploadType!
+  setCvVisibility(input: SetCvVisibilityInput!): CvLinkType!
+  setProfileName(input: SetProfileNameInput!): ProfileType!
+}
+
+type ProfileGoalType {
+  pathId: String!
+  title: String!
+}
+
+input ProfileInput {
+  locale: String! = "vi"
+}
+
+type ProfileType {
+  avatarUpdatedAt: String
+  avatarUrl: String
+  displayName: String
+  goal: ProfileGoalType
+  limits: AvatarLimitsType!
+}
+
+type PublicCvEvidenceType {
+  count: Int
+  kind: String!
+}
+
+input PublicCvInput {
+  locale: String! = "vi"
+  slug: String! @inputBounds(maxLength: 60)
+}
+
+type PublicCvLineType {
+  evidence: [PublicCvEvidenceType!]!
+  line: String!
+  signedAt: String!
+  signerRole: String!
+  source: String!
+  subject: String!
+  verificationCode: String!
+}
+
+type PublicCvType {
+  avatarUrl: String
+  displayName: String!
+  lines: [PublicCvLineType!]!
+}
+
+type Query {
+  myCvLink: CvLinkType!
+  myProfile(input: ProfileInput!): ProfileType!
+  publicCv(input: PublicCvInput!): PublicCvType!
+  viewerRoles: [String!]!
+}
+
+input RequestAvatarUploadInput {
+  contentType: String! @inputBounds(maxLength: 100)
+  size: Int! @inputBounds(min: 1, max: 2147483647)
+}
+
+input SetCvVisibilityInput {
+  isPublic: Boolean!
+}
+
+input SetProfileNameInput {
+  displayName: String = null @inputBounds(maxLength: 200)
+  locale: String! = "vi"
+}

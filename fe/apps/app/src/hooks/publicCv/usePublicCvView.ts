@@ -7,35 +7,53 @@ import { useLocalizedPathname } from "@/hooks/locale"
 import { useOrigin } from "@/hooks/profile"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryPublicCvSwr } from "@/hooks/swr"
-import { navigation } from "@starci-next/i18n/navigation"
-import { PUBLIC_CV_NOT_FOUND_CODES } from "@/modules/api"
-import { APP_ROUTES, verifyPath } from "@/modules/routes"
-import type {
-    PublicCvFigureView,
-    PublicCvLabels,
-    PublicCvLineView,
-    PublicCvScreenView,
-    PublicCvShareLabels,
-} from "@/modules/types"
+import { verifyPath } from "@/modules/routes"
+import type { DataSlot, PublicCvFigureView, PublicCvLabels, PublicCvLineView, PublicCvScreenView, PublicCvShareLabels, SlotLabels } from "@/modules/types"
 import {
     ALL_SOURCES,
     PUBLIC_CV_EVIDENCE,
     PUBLIC_CV_LIMIT,
+    PUBLIC_CV_MISSING_CODES,
     PUBLIC_CV_SHORT_LIST,
     linesOfSource,
     newestSignedAt,
+    shareTargetsOf,
     sourcesOf,
     type PublicCvLine,
 } from "./publicCv.shared"
-import { useCanShare, useIsPhone, usePreviewSrc } from "./useViewport"
+import { useCanShare } from "./useCanShare"
+import { useIsPhone } from "./useIsPhone"
+import { usePreviewSrc } from "./usePreviewSrc"
+import { usePublicCvLabels } from "./usePublicCvLabels"
 
-/** The public CV shows its source chips from this many signed lines: a shorter list is read whole at a glance. */
 const PUBLIC_CV_CHIPS_FROM = 8
 
-/** The steps of the trust trail, in the order every line carries them. */
-const STEP_IDS = ["proved", "graded", "signed"] as const
+type PublicCvViewInput = { readonly slug: string }
 
-/** The key figures of a CV: the signed lines, then the lines of Essentials, of Projects and of Harness with practice. */
+const PUBLIC_CV_SHAPES = ["notFound", "loading", "failed", "read"] as const
+type PublicCvViewShape = (typeof PUBLIC_CV_SHAPES)[number]
+
+/** Resolved view state and handlers for the public CV screen. */
+export type PublicCvViewState = {
+    readonly shape: PublicCvViewShape
+    readonly slot: DataSlot<PublicCvScreenView>
+    readonly slotLabels: SlotLabels
+    readonly labels: PublicCvLabels
+    readonly shareLabels: PublicCvShareLabels
+    readonly source: string
+    readonly isShareOpen: boolean
+    readonly isPhone: boolean
+    readonly canShare: boolean
+    readonly url: string
+    readonly previewSrc: string
+    readonly name: string
+    readonly retry: () => undefined
+    readonly chooseSource: (next: string) => void
+    readonly showMore: () => void
+    readonly setShareOpen: (open: boolean) => void
+    readonly shareNative: () => undefined
+}
+
 const figuresOf = (
     lines: ReadonlyArray<PublicCvLine>,
     t: (key: "figSigned" | "figEssentials" | "figProjects" | "figPractice") => string,
@@ -49,22 +67,21 @@ const figuresOf = (
     ]
 }
 
-/** What the page is built from: the slug of the address. */
-type PublicCvViewInput = { readonly slug: string }
+const shapeOf = (isNotFound: boolean, slot: DataSlot<PublicCvScreenView>): PublicCvViewShape => {
+    if (isNotFound) return "notFound"
+    if ("isLoading" in slot) return "loading"
+    if ("isError" in slot) return "failed"
+    return "read"
+}
 
-/**
- * The signing date of a line, in digits (21/11/2026): one word that never breaks, so a wrapped trust line never leaves the year alone.
- */
+const publicName = (name: string, neutral: string): string => (name.includes("@") ? neutral : name)
+
 const useSignDate = () => {
     const format = useFormatter()
     return (iso: string): string =>
         format.dateTime(new Date(iso), { day: "2-digit", month: "2-digit", year: "numeric" })
 }
 
-/**
- * The fixed words of this page: the shared labels, with the list caption and the signing step worded for both signers (the teacher,
- * or a reviewer the teacher appointed), since a line may carry either.
- */
 const usePageLabels = (): PublicCvLabels => {
     const t = useTranslations("app.publicCv")
     const labels = usePublicCvLabels()
@@ -77,48 +94,6 @@ const usePageLabels = (): PublicCvLabels => {
     }
 }
 
-/** Resolves the fixed words of the page. */
-export const usePublicCvLabels = (): PublicCvLabels => {
-    const t = useTranslations("app.publicCv")
-    const locale = useLocale()
-    const shell = useTranslations("app.shell")
-    return {
-        brand: shell("brand"),
-        logoSrc: "/brand/logo.png",
-        homeHref: navigation.getPathname({ href: APP_ROUTES.home, locale }),
-        signIn: t("signIn"),
-        signInHref: navigation.getPathname({ href: APP_ROUTES.signIn, locale }),
-        verifiedBy: t("verifiedBy"),
-        share: t("share"),
-        linesTitle: t("linesTitle"),
-        note: t("note"),
-        empty: t("empty"),
-        allSources: t("allSources"),
-        sourcesLabel: t("sourcesLabel"),
-        figuresLabel: t("figuresLabel"),
-        verify: t("verify"),
-        aiText: t("aiGraded"),
-        whyTitle: t("whyTitle"),
-        steps: STEP_IDS.map((id) => ({ id, label: t(`steps.${id}.label`), description: t(`steps.${id}.description`) })),
-        whyNote: t("whyNote"),
-        footNote: t("footNote"),
-        footCta: t("footCta"),
-        notFoundTitle: t("notFoundTitle"),
-        notFoundDescription: t("notFoundDescription"),
-        notFoundHome: t("notFoundHome"),
-        copy: t("copy"),
-        copied: t("copied"),
-        copyError: t("copyError"),
-    }
-}
-
-/**
- * The name a public CV shows: never an email, whatever the read carries (the API already words a neutral name; this keeps the page
- * safe if a name with an at sign ever reaches it).
- */
-const publicName = (name: string, neutral: string): string => (name.includes("@") ? neutral : name)
-
-/** The words of one line's trust trail: the proof, and who signed when. */
 const useLineWords = () => {
     const t = useTranslations("app.publicCv")
     const words = useExperienceWords()
@@ -143,10 +118,8 @@ const useLineWords = () => {
     }
 }
 
-/**
- * The public CV: reads one slug in the browser without a session (the skeleton shows while the read is in flight, the failure notice
- * with its retry when it fails), filters its lines by source, folds them under "Xem thêm", and holds the share sheet. */
-export const usePublicCvView = (input: PublicCvViewInput) => {
+/** Reads a public CV by slug, filters its lines by source, and manages its share sheet. */
+export const usePublicCvView = (input: PublicCvViewInput): PublicCvViewState => {
     const t = useTranslations("app.publicCv")
     const locale = useLocale()
     const words = useExperienceWords()
@@ -159,16 +132,11 @@ export const usePublicCvView = (input: PublicCvViewInput) => {
     const [source, setSource] = useState(ALL_SOURCES)
     const [shown, setShown] = useState(0)
     const [isShareOpen, setIsShareOpen] = useState(false)
-    const origin = useOrigin()
-    const pathname = useLocalizedPathname()
+    const url = `${useOrigin()}${useLocalizedPathname()}`
     const labels = usePageLabels()
-    const slotLabels = useSlotLabels()(labels.notFoundTitle, {
-        title: t("cvLoadFailedTitle"),
-        text: t("cvLoadFailedText"),
-    })
+    const slotLabels = useSlotLabels()(labels.notFoundTitle, { title: t("cvLoadFailedTitle"), text: t("cvLoadFailedText") })
     const limit = (isPhone ? PUBLIC_CV_LIMIT.phone : PUBLIC_CV_LIMIT.wide) + shown
-    const isNotFound = read.error !== undefined && PUBLIC_CV_NOT_FOUND_CODES.has(failureCodeOf(read.error))
-    const url = `${origin}${pathname}`
+    const isNotFound = read.error !== undefined && PUBLIC_CV_MISSING_CODES.has(failureCodeOf(read.error))
     const name = publicName(read.data?.displayName ?? "", t("neutralName"))
     const shareLabels: PublicCvShareLabels = {
         title: t("shareTitle", { name }),
@@ -177,23 +145,12 @@ export const usePublicCvView = (input: PublicCvViewInput) => {
         previewTitle: t("sharePreview"),
         previewAlt: t("sharePreviewAlt", { name }),
         other: t("shareOther"),
-        targets: [
-            {
-                id: "linkedin",
-                label: "LinkedIn",
-                href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-            },
-            {
-                id: "facebook",
-                label: "Facebook",
-                href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-            },
-            { id: "zalo", label: "Zalo", href: `https://zalo.me/share?url=${encodeURIComponent(url)}` },
-        ],
+        targets: shareTargetsOf(url),
     }
     const slot = mapSlot(slotOfSwr(read), (cv): PublicCvScreenView => {
         const matching = linesOfSource(cv.lines, source)
         const newest = newestSignedAt(cv.lines)
+        const hidden = Math.max(0, matching.length - limit)
         return {
             name,
             avatarUrl: cv.avatarUrl ?? null,
@@ -204,20 +161,14 @@ export const usePublicCvView = (input: PublicCvViewInput) => {
             total: cv.lines.length,
             figures: figuresOf(cv.lines, t),
             sources: cv.lines.length < PUBLIC_CV_CHIPS_FROM ? [] : sourcesOf(cv.lines, words.part),
-            lines: matching.slice(0, limit).map(lineView),
-            hidden: Math.max(0, matching.length - limit),
-            moreLabel: t("more", { count: Math.max(0, matching.length - limit) }),
+            lines: matching.slice(0, limit).map((line) => lineView(line)),
+            hidden,
+            moreLabel: t("more", { count: hidden }),
             growNote: cv.lines.length > 0 && cv.lines.length <= PUBLIC_CV_SHORT_LIST ? t("fewNote", { name }) : "",
         }
     })
     return {
-        shape: isNotFound
-            ? ("notFound" as const)
-            : "isLoading" in slot
-              ? ("loading" as const)
-              : "isError" in slot
-                ? ("failed" as const)
-                : ("read" as const),
+        shape: shapeOf(isNotFound, slot),
         slot,
         slotLabels,
         labels,
@@ -236,6 +187,7 @@ export const usePublicCvView = (input: PublicCvViewInput) => {
         },
         showMore: (): void => setShown((count) => count + PUBLIC_CV_LIMIT.wide),
         setShareOpen: setIsShareOpen,
-        shareNative: (): undefined => void navigator.share({ title: shareLabels.title, url }).catch(() => undefined),
+        shareNative: (): undefined =>
+            void navigator.share({ title: shareLabels.title, url }).catch((error: unknown) => error instanceof Error && error.name === "AbortError"),
     }
 }

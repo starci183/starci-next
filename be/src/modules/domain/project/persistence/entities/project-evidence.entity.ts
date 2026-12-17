@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("project_evidence")
+@Entity({ schema: "career", name: "project_evidence" })
 /** One append-only result for a concept: a tagged test, an e2e flow, a probe or an AI code read, from the machine, CI or the server. */
 export class ProjectEvidenceEntity {
     /** The evidence id. */

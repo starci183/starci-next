@@ -18,15 +18,19 @@ export type ReviewQueueItemView = {
     readonly dueOn: string
 }
 
+type ReviewTodayViewGoal = { readonly daily: number; readonly done: number }
+
 /** The review of today: counts, the goal and the items (due first, then new, then locked). */
 export type ReviewTodayView = {
     readonly date: string
     readonly due: number
     readonly overdue: number
     readonly newAvailable: number
-    readonly goal: { readonly daily: number; readonly done: number }
+    readonly goal: ReviewTodayViewGoal
     readonly items: ReadonlyArray<ReviewQueueItemView>
 }
+
+type RecallItemViewClozeItem = { readonly n: number; readonly choices: ReadonlyArray<string> }
 
 /** The front of one item: the question and the cloze checks, never the answer. */
 export type RecallItemView = {
@@ -36,7 +40,7 @@ export type RecallItemView = {
     readonly level: string | null
     readonly tags: ReadonlyArray<string>
     readonly langs: ReadonlyArray<string>
-    readonly cloze: ReadonlyArray<{ readonly n: number; readonly choices: ReadonlyArray<string> }>
+    readonly cloze: ReadonlyArray<RecallItemViewClozeItem>
     readonly lessonId: string | null
     readonly activityId: string | null
     readonly deckTitle: string | null
@@ -61,6 +65,8 @@ export type ReviewFlipView = {
     readonly intervals: ReviewIntervalsView
 }
 
+type ReviewGradeResultViewGoal = { readonly daily: number; readonly done: number }
+
 /** What a stored grade answers. */
 export type ReviewGradeResultView = {
     readonly itemId: string
@@ -68,11 +74,11 @@ export type ReviewGradeResultView = {
     readonly step: number
     readonly dueOn: string
     readonly remainingToday: number
-    readonly goal: { readonly daily: number; readonly done: number }
+    readonly goal: ReviewGradeResultViewGoal
 }
 
 /** One flashcard deck. */
-export type ReviewDeckView = {
+export type ReviewDeckSummaryView = {
     readonly deckId: string
     readonly course: string
     readonly title: string

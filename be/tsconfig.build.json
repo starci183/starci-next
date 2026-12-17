@@ -1,5 +1,5 @@
 {
   "extends": ["./tsconfig.json", "@starci/tsconfig/build.json"],
   "compilerOptions": { "outDir": "./dist" },
-  "exclude": ["node_modules", "dist", "**/*.spec.ts", "src/tests", "apps/core/src/boot.ts", "apps/cli/src/boot.ts"]
+  "exclude": ["node_modules", "dist", "**/*.spec.ts", "src/tests", "src/tests/world/kit/identity-api-boot.ts", "src/tests/world/kit/commerce-api-boot.ts", "src/tests/world/kit/commerce-worker-boot.ts", "src/tests/world/kit/learning-api-boot.ts", "src/tests/world/kit/learning-worker-boot.ts", "src/tests/world/kit/career-api-boot.ts", "src/tests/world/kit/career-worker-boot.ts", "src/tests/world/kit/cli-boot.ts"]
 }

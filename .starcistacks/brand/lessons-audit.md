@@ -102,7 +102,7 @@ Chưa làm microservice, chưa nghe saga, outbox, idempotency key hay compensati
 Mỗi lần audit một bài đều chạy probe cỡ chữ trên dev (đăng nhập như `starci app look`, mật khẩu mở từ custody, không bao giờ in ra):
 
 ```sh
-MSYS_NO_PATHCONV=1 node scripts/integration/lesson-type-probe.mjs /essentials/<khóa>/<bài> .cache/lesson-type-probe.md
+MSYS_NO_PATHCONV=1 node scripts/integration/lesson-type-probe.mts /essentials/<khóa>/<bài> .cache/lesson-type-probe.md
 ```
 
 Probe mở từng trang (mở ca đầu ở trang ca), ghi bảng cỡ chữ của mọi dòng (thẻ, component Grammar, `data-role`, cấp heading, cỡ,

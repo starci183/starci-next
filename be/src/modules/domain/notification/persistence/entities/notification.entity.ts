@@ -1,4 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
+import type { NotificationKind } from "../../notification.contracts"
 
 @Entity("notifications")
 /** One notification of a learner: a kind and its params for the front end to word, an optional in-app link, read or not. */
@@ -13,7 +14,7 @@ export class NotificationEntity {
 
     /** The kind, one of the closed list; the front end maps it to its i18n keys. */
     @Column({ name: "kind", type: "text" })
-    kind!: string
+    kind!: NotificationKind
 
     /** The facts for the text, a flat object of short text values. */
     @Column({ name: "params", type: "jsonb" })

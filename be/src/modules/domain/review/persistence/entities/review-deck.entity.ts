@@ -1,4 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
+import type { ReviewLocale } from "../../review.contracts"
 
 @Entity("review_decks")
 /** One deck: its live version and what the picker shows. */
@@ -25,19 +26,19 @@ export class ReviewDeckEntity {
 
     /** The titles by locale. */
     @Column({ name: "titles", type: "jsonb" })
-    titles!: unknown
+    titles!: Readonly<Record<ReviewLocale, string>>
 
     /** The descriptions by locale. */
     @Column({ name: "descriptions", type: "jsonb" })
-    descriptions!: unknown
+    descriptions!: Readonly<Record<ReviewLocale, string>>
 
     /** The lesson modules the deck belongs to. */
     @Column({ name: "module_refs", type: "jsonb" })
-    moduleRefs!: unknown
+    moduleRefs!: ReadonlyArray<string>
 
     /** The outcome tracks that use the deck. */
     @Column({ name: "tracks", type: "jsonb" })
-    tracks!: unknown
+    tracks!: ReadonlyArray<string>
 
     /** The cards of the live version. */
     @Column({ name: "card_count", type: "integer" })

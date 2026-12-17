@@ -166,6 +166,9 @@ export interface FlowPluginContext {
     resolve(template: string): string
 }
 
+/** Callback a plugin parser calls to report a validation issue. */
+export type FlowIssueReporter = (at: string, message: string) => void
+
 /**
  * A step primitive a host adds to the language (the CLI's local checks: `file.exists`, `shell`, `hook.simulate`). A step whose one
  * action key is a plugin key runs through `perform`, and its response feeds the same selectors and assertions as a request. Plugin
@@ -180,7 +183,7 @@ export interface FlowPlugin {
     /** Whether a need of `needs` is met on this host; an unmet one skips the run with `needs-<need>`. */
     meets?(need: string): boolean
     /** Reads the step's parameters, reporting every problem through `issue`; the result is handed back to `perform`. */
-    parse(raw: unknown, at: string, issue: (at: string, message: string) => void): unknown
+    parse(raw: unknown, at: string, issue: FlowIssueReporter): unknown
     /** Runs the step and answers one response. */
     perform(params: unknown, context: FlowPluginContext): Promise<FlowResponse>
 }

@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import { GRADE_FIXTURE, GRADE_FIXTURE_CANONICAL } from "@tests/fixtures/builders/relay-lab.builder"
 import { canonicalJson, gradeTextOf, newDeviceKey, publicKeyOf, signatureHolds, signText } from "./lab-sign.policy"
 
@@ -68,4 +69,11 @@ describe("the grade fixture shared with the relay's verifier", () => {
         expect(failed.message).not.toBe("")
         expect(GRADE_FIXTURE_CANONICAL).toContain('"message":"","passed":true')
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

@@ -1,18 +1,29 @@
 import { createHash } from "node:crypto"
+import { Test } from "@nestjs/testing"
+import { CourseError, CourseErrorCode } from "./errors/course.error"
 import { lessonViewOf } from "./course-case.policy"
 import { courseLabCheckOf, type CourseLabRecord } from "./course-lab-record.policy"
-import { labRecordFixture, labRecordWithRungsFixture as withRungs } from "./course-lab.testing"
+import { labRecordFixture, labRecordWithRungsFixture as withRungs } from "./course-case-view.policy.spec"
 import { diffDecisionOf, rungFileOf, rungOfSpan, rungSpanOf, type CourseRungSpan } from "./course-rung.policy"
+
+const RUNG_POLICY: unique symbol = Symbol("course.rung-policy")
+
+const build = async (): Promise<typeof rungSpanOf> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: RUNG_POLICY, useFactory: () => rungSpanOf }],
+    }).compile()
+    return moduleRef.get<typeof rungSpanOf>(RUNG_POLICY)
+}
 
 const recordOf = (value: Record<string, unknown>): CourseLabRecord => {
     const checked = courseLabCheckOf("saga-compensation", value)
-    if (!checked.ok) throw new Error(checked.refusal)
+    if (!checked.ok) throw new CourseError({ code: CourseErrorCode.PayloadInvalid })
     return checked.record
 }
 
 const spanOf = (record: CourseLabRecord, caseId: string): CourseRungSpan => {
     const read = rungSpanOf(record, caseId)
-    if (read.kind !== "span") throw new Error(read.kind)
+    if (read.kind !== "span") throw new CourseError({ code: CourseErrorCode.PayloadInvalid })
     return read.span
 }
 
@@ -22,19 +33,21 @@ describe("course rung record check", () => {
     })
 
     it("refuses a ref (unhappy or happy) missing from the rungs, a ref that is the base, and a tag written twice", () => {
-        const record = withRungs()
-        const unhappy = record.unhappy as Array<Record<string, unknown>>
+        const record = recordOf(withRungs())
+        const [u1, u2, u3] = record.unhappy
+        const [h1] = record.happy
         for (const bad of [
-            { unhappy: [{ ...unhappy[0], ref: "c9-nowhere" }, unhappy[1], unhappy[2]] },
-            { unhappy: [{ ...unhappy[0], ref: "c0-start" }, unhappy[1], unhappy[2]] },
-            { happy: [{ ...(record.happy as Array<Record<string, unknown>>)[0], ref: "c0-start" }] },
-            { happy: [{ ...(record.happy as Array<Record<string, unknown>>)[0], ref: "c9-nowhere" }] },
-            { rungs: [...(record.rungs as Array<unknown>), { tag: "c1-compensate", content: "" }] },
-        ])
+            { unhappy: [{ ...u1, ref: "c9-nowhere" }, u2, u3] },
+            { unhappy: [{ ...u1, ref: "c0-start" }, u2, u3] },
+            { happy: [{ ...h1, ref: "c0-start" }] },
+            { happy: [{ ...h1, ref: "c9-nowhere" }] },
+            { rungs: [...(record.rungs ?? []), { tag: "c1-compensate", content: "" }] },
+        ]) {
             expect(courseLabCheckOf("saga-compensation", { ...record, ...bad })).toEqual({
                 ok: false,
                 refusal: "COURSE_LAB_RECORD_INVALID",
             })
+        }
     })
 
     it("still accepts a record cut before the rungs", () => {
@@ -43,11 +56,15 @@ describe("course rung record check", () => {
 })
 
 describe("rungSpanOf", () => {
-    it("spans the base and the first fix for the first unhappy case, then each fix and the one before it", () => {
+    it("spans the base and the first fix for the first unhappy case, then each fix and the one before it", async () => {
+        const readSpan = await build()
         const record = recordOf(withRungs())
-        expect(spanOf(record, "u1")).toEqual({
-            previous: { tag: "c0-naive", content: "// c0\n" },
-            reference: { tag: "c1-compensate", content: "// c1\n" },
+        expect(readSpan(record, "u1")).toEqual({
+            kind: "span",
+            span: {
+                previous: { tag: "c0-naive", content: "// c0\n" },
+                reference: { tag: "c1-compensate", content: "// c1\n" },
+            },
         })
         expect(spanOf(record, "u2").previous.tag).toBe("c1-compensate")
         expect(spanOf(record, "u2").reference.tag).toBe("c2-retry")
@@ -107,7 +124,8 @@ describe("rungFileOf", () => {
 describe("the web view of a lab with rungs", () => {
     it("never carries a rung's text or a case's ref", () => {
         const text = JSON.stringify(lessonViewOf(recordOf(withRungs()), "v1", [], "vi"))
-        for (const secret of ["// c1", "// c2", "c1-compensate", "c2-retry", "c0-naive"])
+        for (const secret of ["// c1", "// c2", "c1-compensate", "c2-retry", "c0-naive"]) {
             expect(text).not.toContain(secret)
+        }
     })
 })

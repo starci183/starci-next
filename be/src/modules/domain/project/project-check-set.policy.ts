@@ -20,9 +20,14 @@ const refused = (detail: string): ProjectError =>
 
 const yamlOf = (text: string, file: string): unknown => {
     try {
-        return parse(text) as unknown
-    } catch {
-        throw refused(`${file} is not YAML`)
+        const parsed: unknown = parse(text)
+        return parsed
+    } catch (cause) {
+        throw new ProjectError({
+            code: ProjectErrorCode.ChecksUnavailable,
+            params: { detail: `${file} is not YAML`.slice(0, 200) },
+            cause,
+        })
     }
 }
 
@@ -84,7 +89,10 @@ const milestoneOf = (raw: unknown, index: number): CheckMilestone => {
 const probeOf = (file: string, text: string): CheckProbe => {
     const document = yamlOf(text, file)
     const parsed = parseCheckFlow(document)
-    if (!parsed.ok) throw refused(`${file}: ${parsed.issues.map((issue) => `${issue.at} ${issue.message}`).join("; ")}`)
+    if (!parsed.ok) {
+        const detail = parsed.issues.map((issue) => `${issue.at} ${issue.message}`).join("; ")
+        throw refused(`${file}: ${detail}`)
+    }
     if (!isRecord(document)) throw refused(file)
     const reasonsRaw = document["reasons"]
     const reasons = isRecord(reasonsRaw)
@@ -109,8 +117,8 @@ export const checkSetOf = (files: CheckSetFiles): CheckSet => {
     const catalog = yamlOf(files.catalog, "catalog.yaml")
     if (!isRecord(catalog) || catalog["schema"] !== CHECK_CATALOG_SCHEMA)
         throw refused(`catalog.yaml must be ${CHECK_CATALOG_SCHEMA}`)
-    const concepts = listOf(catalog["concepts"], "concepts").map(conceptOf)
-    const milestones = listOf(catalog["milestones"], "milestones").map(milestoneOf)
+    const concepts = listOf(catalog["concepts"], "concepts").map((item, index) => conceptOf(item, index))
+    const milestones = listOf(catalog["milestones"], "milestones").map((item, index) => milestoneOf(item, index))
     const kindsRaw = catalog["kinds"]
     if (!isRecord(kindsRaw)) throw refused("kinds")
     const kinds = { app: idsOf(kindsRaw["app"], "kinds.app"), agent: idsOf(kindsRaw["agent"], "kinds.agent") }

@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto"
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { ProjectConceptEntity } from "./persistence/entities/project-concept.entity"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
 import { assertSubscriber } from "./project-access.policy"
 import type { ConceptView } from "./project-view.contracts"
 import type { ExplainConceptParams } from "./project-params.contracts"
@@ -15,14 +17,14 @@ import { conceptIn, isListed, learnLessonOf } from "./project-check-set-lookup.p
 import { ProjectCheckSetService } from "./project-check-set.service"
 import { InjectProjectCoach, type ProjectCoach } from "./project-coach.port"
 import { codeReadMean, codeReadPassed } from "./project-coach.policy"
+import { InjectProjectEntitlement, type ProjectEntitlementPort } from "./project-entitlement.port"
+import { projectRowOf } from "./project-entity.mapper"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { excerptOf, explanationOf, locationOf } from "./project-input.policy"
 import { InjectProjectLessons, type ProjectLessonPort } from "./project-lesson.port"
 import { ProjectReadService } from "./project-read.service"
 import { projectSettingsOf } from "./project-settings.policy"
 import { projectKindOf } from "./project-view.mapper"
-import type { ProjectRow, TotalRow } from "./persistence/project.rows"
-import { COUNT_CODE_READS, SELECT_PROJECT, UPSERT_CONCEPT } from "./persistence/project.sql"
 
 @Injectable()
 /**
@@ -35,9 +37,9 @@ export class ProjectCodeReadService {
     private readonly settings: ProjectSettings
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectProjectEntitlement() private readonly entitlement: ProjectEntitlementPort,
         @InjectProjectOptions() options: ProjectOptions,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,
         @InjectProjectCoach() private readonly coach: ProjectCoach,
@@ -55,12 +57,11 @@ export class ProjectCodeReadService {
      */
     async read(params: ExplainConceptParams): Promise<ConceptView> {
         await assertSubscriber(this.entitlement, params.learnerId)
-        const rows: Array<ProjectRow> = await this.entityManager.query(SELECT_PROJECT, [
-            params.learnerId,
-            params.projectId,
-        ])
-        const [project] = rows
-        if (project === undefined) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+        const entity = await this.entityManager.findOne(ProjectEntity, {
+            where: { learnerId: params.learnerId, projectId: params.projectId },
+        })
+        if (entity === null) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+        const project = projectRowOf(entity)
         const set = await this.checkSet.current()
         const definition = conceptIn(set, params.conceptId)
         const listed = isListed(set, projectKindOf(project), params.conceptId)
@@ -76,8 +77,14 @@ export class ProjectCodeReadService {
         if (rubric.length === 0) throw new ProjectError({ code: ProjectErrorCode.ConceptNotReady })
         const now = this.clock.now()
         const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
-        const counted: Array<TotalRow> = await this.entityManager.query(COUNT_CODE_READS, [params.learnerId, dayStart])
-        if ((counted[0]?.total ?? 0) >= this.settings.codeReadsPerDay) {
+        const total = await this.entityManager
+            .createQueryBuilder(ProjectEvidenceEntity, "evidence")
+            .innerJoin(ProjectEntity, "project", "project.projectId = evidence.projectId")
+            .where("project.learnerId = :learnerId", { learnerId: params.learnerId })
+            .andWhere("evidence.source = :source", { source: "ai" })
+            .andWhere("evidence.at >= :since", { since: dayStart })
+            .getCount()
+        if (total >= this.settings.codeReadsPerDay) {
             throw new ProjectError({ code: ProjectErrorCode.CodeReadLimit })
         }
         const grade = await this.coach.read({
@@ -111,9 +118,34 @@ export class ProjectCodeReadService {
                     at: now,
                 },
             ])
-            await manager.query(UPSERT_CONCEPT, [project.project_id, params.conceptId, location, null, null, now])
+            await this.upsertConceptLocation(manager, project.project_id, params.conceptId, location, now)
         })
         await this.evidence.settle(project, [])
         return this.reads.concept(params)
+    }
+
+    private async upsertConceptLocation(
+        manager: EntityManager,
+        projectId: string,
+        conceptId: string,
+        location: string,
+        now: Date,
+    ): Promise<void> {
+        const existing = await manager.findOne(ProjectConceptEntity, { where: { projectId, conceptId } })
+        if (existing === null) {
+            await manager.save(
+                ProjectConceptEntity,
+                manager.create(ProjectConceptEntity, {
+                    projectId,
+                    conceptId,
+                    location,
+                    endpoint: null,
+                    sampleBody: null,
+                    updatedAt: now,
+                }),
+            )
+            return
+        }
+        await manager.update(ProjectConceptEntity, { projectId, conceptId }, { location, updatedAt: now })
     }
 }

@@ -20,10 +20,16 @@ import {
     type HubStreakView,
     type HubTodayRow,
 } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
 const blank = (width: number): string => " ".repeat(width)
+
+/** Verified and pending experience counts on the learn hub. */
+export interface HubExperienceCounts {
+    readonly verified: number
+    readonly pending: number
+}
 
 /** The hub as it is drawn, every word resolved. */
 export type HubScreenView = {
@@ -40,7 +46,7 @@ export type HubScreenView = {
     readonly path: HubPathView | undefined
     readonly streak: HubStreakView
     /** The verified and pending experience counts. */
-    readonly experience: { readonly verified: number; readonly pending: number }
+    readonly experience: HubExperienceCounts
 }
 
 /** The five learning parts the placeholder draws, so the skeleton keeps the settled grid's geometry. */
@@ -84,6 +90,21 @@ export const HUB_PLACEHOLDER: HubScreenView = {
     experience: { verified: 0, pending: 0 },
 }
 
+/** Copy for the guide dialog opened from the page header. */
+export interface HubGuideLabels {
+    readonly trigger: string
+    readonly title: string
+    readonly description: string
+    readonly close: string
+}
+
+/** Copy for a signed-out reader's notice. */
+export interface HubSignedOutLabels {
+    readonly title: string
+    readonly body: string
+    readonly action: string
+}
+
 /** The fixed words of the hub. */
 export type HubLabels = {
     readonly pageTitle: string
@@ -95,15 +116,8 @@ export type HubLabels = {
     readonly streak: HubStreakLabels
     readonly goal: HubGoalEditorLabels
     readonly experience: Omit<HubExperienceView, "verified" | "pending">
-    /** The words of the guide dialog opened from the page header. */
-    readonly guide: {
-        readonly trigger: string
-        readonly title: string
-        readonly description: string
-        readonly close: string
-    }
-    /** The words of a signed-out reader's notice: the reason and the sign-in command. */
-    readonly signedOut: { readonly title: string; readonly body: string; readonly action: string }
+    readonly guide: HubGuideLabels
+    readonly signedOut: HubSignedOutLabels
 }
 
 /** Where the hub sends the learner. */
@@ -113,24 +127,30 @@ export type HubLinks = {
     readonly signInHref: string
 }
 
+/** Resolved view data for {@link LearnHubBase}. */
+export interface LearnHubData {
+    readonly slot: DataSlot<HubScreenView>
+    readonly placeholder: HubScreenView
+    readonly slotLabels: SlotLabels
+    readonly labels: HubLabels
+    readonly links: HubLinks
+    readonly goal: HubGoalEditorState
+    readonly isGuideOpen: boolean
+}
+
+/** Actions handled by {@link LearnHubBase}. */
+export interface LearnHubHandlers {
+    readonly retry: () => void
+    readonly goalOpenChange: (isOpen: boolean) => void
+    readonly goalChoose: (value: string) => void
+    readonly goalSave: () => void
+    readonly guideOpenChange: (isOpen: boolean) => void
+}
+
 /** Props for {@link LearnHubBase}. */
 export type LearnHubBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<HubScreenView>
-        readonly placeholder: HubScreenView
-        readonly slotLabels: SlotLabels
-        readonly labels: HubLabels
-        readonly links: HubLinks
-        readonly goal: HubGoalEditorState
-        readonly isGuideOpen: boolean
-    }
-    readonly on: {
-        readonly retry: () => void
-        readonly goalOpenChange: (isOpen: boolean) => void
-        readonly goalChoose: (value: string) => void
-        readonly goalSave: () => void
-        readonly guideOpenChange: (isOpen: boolean) => void
-    }
+    readonly props: LearnHubData
+    readonly on: LearnHubHandlers
 }
 
 /** What the guide dialog is given. */
@@ -223,56 +243,55 @@ const HubRail = (props: RailProps) => (
  */
 export const LearnHubBase = (props: LearnHubBaseProps) => {
     const own = props.props
+    const { isLoading, header, aside } = slotFrameOf(own.slot, own.placeholder, {
+        header: (view: HubScreenView) => view.subtitle,
+        headerFallback: undefined,
+        aside: (view: HubScreenView, loading: boolean) => (
+            <PaneSection gap="section" isLoading={loading}>
+                <HubRail view={view} props={own} on={props.on} />
+            </PaneSection>
+        ),
+    })
     return (
-        <SlotView<HubScreenView, string | undefined>
-            slot={own.slot}
-            placeholder={own.placeholder}
-            labels={{ ...own.slotLabels, forbidden: own.labels.signedOut.title }}
-            forbiddenDescription={own.labels.signedOut.body}
-            forbiddenAction={<SignInAction labels={own.labels} links={own.links} />}
-            onRetry={props.on.retry}
-            header={(view) => view.subtitle}
-            headerFallback={undefined}
-            aside={(view, isLoading) => (
-                <PaneSection gap="section" isLoading={isLoading}>
-                    <HubRail view={view} props={own} on={props.on} />
-                </PaneSection>
-            )}
-            frame={({ header, aside, body, isLoading }) => (
-                <Page
-                    chrome="panes"
-                    layout="workspace"
-                    header={{
-                        breadcrumbs: "root",
-                        title: own.labels.pageTitle,
-                        ...(header === undefined ? {} : { description: header }),
-                        actions: (
-                            <Guide
-                                labels={own.labels.guide}
-                                isOpen={own.isGuideOpen}
-                                onOpenChange={props.on.guideOpenChange}
-                            />
-                        ),
-                    }}
-                >
-                    <PaneGrid
-                        label={own.labels.pageTitle}
-                        areas={{ base: ["main", "aside"], wide: ["main aside"] }}
-                        columns={{ base: ["fill"], wide: ["fill", "standard"] }}
-                        rows={{ base: ["fill", "auto"], wide: ["fill"] }}
-                    >
-                        <Pane area="main" scroll label={own.labels.pageTitle} content="cards">
-                            <PaneSection gap="section" isLoading={isLoading}>
-                                {body}
-                            </PaneSection>
-                        </Pane>
-                        <Pane area="aside" scroll label={own.labels.streak.title} content="cards">
-                            {aside}
-                        </Pane>
-                    </PaneGrid>
-                </Page>
-            )}
-            render={(view) => <HubWell view={view} props={own} />}
-        />
+        <Page
+            chrome="panes"
+            layout="workspace"
+            header={{
+                breadcrumbs: "root",
+                title: own.labels.pageTitle,
+                ...(header === undefined ? {} : { description: header }),
+                actions: (
+                    <Guide
+                        labels={own.labels.guide}
+                        isOpen={own.isGuideOpen}
+                        onOpenChange={props.on.guideOpenChange}
+                    />
+                ),
+            }}
+        >
+            <PaneGrid
+                label={own.labels.pageTitle}
+                areas={{ base: ["main", "aside"], wide: ["main aside"] }}
+                columns={{ base: ["fill"], wide: ["fill", "standard"] }}
+                rows={{ base: ["fill", "auto"], wide: ["fill"] }}
+            >
+                <Pane area="main" scroll label={own.labels.pageTitle} content="cards">
+                    <PaneSection gap="section" isLoading={isLoading}>
+                        <SlotView<HubScreenView>
+                            slot={own.slot}
+                            placeholder={own.placeholder}
+                            labels={{ ...own.slotLabels, forbidden: own.labels.signedOut.title }}
+                            forbiddenDescription={own.labels.signedOut.body}
+                            forbiddenAction={<SignInAction labels={own.labels} links={own.links} />}
+                            onRetry={props.on.retry}
+                            render={(view) => <HubWell view={view} props={own} />}
+                        />
+                    </PaneSection>
+                </Pane>
+                <Pane area="aside" scroll label={own.labels.streak.title} content="cards">
+                    {aside}
+                </Pane>
+            </PaneGrid>
+        </Page>
     )
 }

@@ -110,11 +110,19 @@ export const harnessStateOf = (value: unknown): HarnessState | null => {
     return typeof sha256 === "string" && SHA256.test(sha256) ? { ...plan, commit, sha256 } : null
 }
 
+/** Numbered harness stage returned by `stagesAsked`. */
+export interface NumberedHarnessStage {
+    /** 1-based stage index. */
+    readonly n: number
+    /** Stage definition. */
+    readonly stage: HarnessStageDef
+}
+
 /** The stages a `--stage` value names (a 1-based number or an id), with their numbers; every stage when none is asked; null when it names none. */
 export const stagesAsked = (
     plan: HarnessPlan,
     asked: string | undefined,
-): ReadonlyArray<{ readonly n: number; readonly stage: HarnessStageDef }> | null => {
+): ReadonlyArray<NumberedHarnessStage> | null => {
     const all = plan.stages.map((stage, index) => ({ n: index + 1, stage }))
     if (asked === undefined) return all
     const found = all.filter((item) => String(item.n) === asked || item.stage.id === asked)
@@ -124,8 +132,8 @@ export const stagesAsked = (
 /** The variable names a `.env` text defines, and nothing else: a line `NAME=...` yields NAME when something follows the equals sign. The value is not captured. */
 export const envNamesIn = (text: string): ReadonlyArray<string> =>
     text.split(/\r?\n/u).flatMap((line) => {
-        const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\S)?/u.exec(line)
-        return match === null || match[1] === undefined || match[2] === undefined ? [] : [match[1]]
+        const match = /^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=\s*(\S)?/u.exec(line)
+        return match?.[1] === undefined || match[2] === undefined ? [] : [match[1]]
     })
 
 /** Every variable name the keys look for, once each. */

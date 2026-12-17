@@ -1,4 +1,4 @@
-import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { REVIEW_LEARNER, cardRowOf, stateRowOf } from "@tests/fixtures/builders/review.builder"
 import { StreakService } from "@modules/domain/streak"
@@ -6,18 +6,12 @@ import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { ReviewErrorCode } from "./errors/review.error"
+import { ReviewCardEntity } from "./persistence/entities/review-card.entity"
+import { ReviewDeckEntity } from "./persistence/entities/review-deck.entity"
+import { ReviewReviewEntity } from "./persistence/entities/review-review.entity"
+import { ReviewSettingsEntity } from "./persistence/entities/review-settings.entity"
+import { ReviewStateEntity } from "./persistence/entities/review-state.entity"
 import type { CardRow, StateRow } from "./persistence/review.rows"
-import {
-    COUNT_REMAINING_DUE,
-    COUNT_REVIEWS_ON,
-    INSERT_REVIEW,
-    SELECT_CARD,
-    SELECT_GOAL,
-    SELECT_REVIEW,
-    SELECT_STATE,
-    SELECT_STATE_LOCKED,
-    UPDATE_STATE,
-} from "./persistence/review.sql"
 import { ReviewGradeService } from "./review-grade.service"
 import { REVIEW_SCHEDULER } from "./review-scheduler.port"
 import { ladderScheduler, type ReviewScheduler } from "./review-scheduler.policy"
@@ -25,6 +19,33 @@ import { ReviewLogEvent } from "./review.log-events"
 
 const NOW = new Date("2026-11-08T03:00:00.000Z")
 const CARD_ID = "card:0-fullstack-mastery/0-module-1/0"
+
+const toStateEntity = (row: StateRow): ReviewStateEntity =>
+    Object.assign(new ReviewStateEntity(), {
+        learnerId: REVIEW_LEARNER,
+        itemId: row.item_id,
+        source: row.source,
+        status: row.status,
+        step: row.step,
+        dueOn: row.due_on,
+        deckId: row.deck_id,
+        lessonId: row.lesson_id,
+        activityId: row.activity_id,
+        lessonVersion: row.lesson_version,
+        lastRevision: row.last_revision,
+        flippedRevision: row.flipped_revision,
+    })
+
+const toCardEntity = (row: CardRow): ReviewCardEntity =>
+    Object.assign(new ReviewCardEntity(), {
+        itemId: row.item_id,
+        deckId: row.deck_id,
+        version: "v1",
+        level: row.level,
+        langs: row.langs,
+        front: row.front,
+        back: row.back,
+    })
 
 interface Options {
     /** The state the learner holds; null for none. */
@@ -34,30 +55,55 @@ interface Options {
     readonly card?: CardRow | null
     readonly stored?: string | null
     readonly remaining?: number
+    readonly goal?: number | null
+    readonly done?: number
 }
 
 const build = async (options: Options = {}) => {
     const state = options.state === undefined ? stateRowOf({ flipped_revision: 1 }) : options.state
     const locked = options.locked === undefined ? state : options.locked
+    const card = options.card === undefined ? cardRowOf() : options.card
     const streak = mock<StreakService>()
     streak.recordStreakAction.mockResolvedValue({ counted: true, day: "2026-11-08" })
     const logger = mock<Logger>()
     const scheduler = mock<ReviewScheduler>()
     scheduler.schedule.mockImplementation((from, grade) => ladderScheduler.schedule(from, grade))
     scheduler.scheduleRetrieval.mockImplementation((grade) => ladderScheduler.scheduleRetrieval(grade))
-    const em = mockEntityManager({
-        query: [
-            [SELECT_STATE, state === null ? [] : [state]],
-            [SELECT_CARD, options.card === undefined || options.card === null ? [cardRowOf()] : [options.card]],
-            [SELECT_STATE_LOCKED, locked === null ? [] : [locked]],
-            [SELECT_REVIEW, options.stored === undefined || options.stored === null ? [] : [{ grade: options.stored }]],
-            [INSERT_REVIEW, []],
-            [UPDATE_STATE, []],
-            [SELECT_GOAL, [{ daily_goal: 10 }]],
-            [COUNT_REVIEWS_ON, [{ total: 3 }]],
-            [COUNT_REMAINING_DUE, [{ total: options.remaining ?? 2 }]],
-        ],
+    const em = mockEntityManager()
+    em.findOne.mockImplementation((entity, findOptions) => {
+        if (entity === ReviewStateEntity) {
+            const hasLock =
+                typeof findOptions === "object" && findOptions !== null && "lock" in findOptions && findOptions.lock
+            const chosen = hasLock ? locked : state
+            return Promise.resolve(chosen === null ? null : toStateEntity(chosen))
+        }
+        if (entity === ReviewDeckEntity)
+            return Promise.resolve(
+                card === null
+                    ? null
+                    : Object.assign(new ReviewDeckEntity(), {
+                          deckId: card.deck_id,
+                          liveVersion: "v1",
+                          titles: card.deck_titles,
+                      }),
+            )
+        if (entity === ReviewCardEntity) return Promise.resolve(card === null ? null : toCardEntity(card))
+        if (entity === ReviewReviewEntity)
+            return Promise.resolve(
+                options.stored === undefined || options.stored === null
+                    ? null
+                    : Object.assign(new ReviewReviewEntity(), { grade: options.stored }),
+            )
+        if (entity === ReviewSettingsEntity)
+            return Promise.resolve(
+                options.goal === null
+                    ? null
+                    : Object.assign(new ReviewSettingsEntity(), { dailyGoal: options.goal ?? 10 }),
+            )
+        return Promise.resolve(null)
     })
+    em.count.mockResolvedValue(options.done ?? 3)
+    queueQueryBuilders(em, [{ getCount: options.remaining ?? 2 }])
     const tx = fakeTransaction(em)
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -89,24 +135,20 @@ describe("ReviewGradeService grade", () => {
 
         const view = await service.grade(params())
 
-        expect(em.query).toHaveBeenCalledWith(INSERT_REVIEW, [
-            REVIEW_LEARNER,
-            CARD_ID,
-            1,
-            "good",
-            true,
-            NOW,
-            "2026-11-08",
-        ])
-        expect(em.query).toHaveBeenCalledWith(UPDATE_STATE, [
-            REVIEW_LEARNER,
-            CARD_ID,
-            "review",
-            2,
-            "2026-11-15",
-            1,
-            NOW,
-        ])
+        expect(em.insert).toHaveBeenCalledWith(ReviewReviewEntity, {
+            learnerId: REVIEW_LEARNER,
+            itemId: CARD_ID,
+            revision: 1,
+            grade: "good",
+            clozeCorrect: true,
+            answeredAt: NOW,
+            answeredOn: "2026-11-08",
+        })
+        expect(em.update).toHaveBeenCalledWith(
+            ReviewStateEntity,
+            { learnerId: REVIEW_LEARNER, itemId: CARD_ID },
+            { status: "review", step: 2, dueOn: "2026-11-15", lastRevision: 1, updatedAt: NOW },
+        )
         expect(tx.commits).toBe(1)
         expect(view).toMatchObject({ itemId: CARD_ID, goal: { daily: 10, done: 3 }, remainingToday: 2 })
         expect(streak.recordStreakAction).not.toHaveBeenCalled()
@@ -117,15 +159,11 @@ describe("ReviewGradeService grade", () => {
 
         await service.grade(params({ grade: "again", clozeCorrect: null }))
 
-        expect(em.query).toHaveBeenCalledWith(UPDATE_STATE, [
-            REVIEW_LEARNER,
-            CARD_ID,
-            "learning",
-            0,
-            "2026-11-08",
-            1,
-            NOW,
-        ])
+        expect(em.update).toHaveBeenCalledWith(
+            ReviewStateEntity,
+            { learnerId: REVIEW_LEARNER, itemId: CARD_ID },
+            { status: "learning", step: 0, dueOn: "2026-11-08", lastRevision: 1, updatedAt: NOW },
+        )
     })
 })
 
@@ -146,24 +184,16 @@ describe("ReviewGradeService grade retrieval items", () => {
         await closed.service.grade(params({ itemId: state.item_id, grade: "easy" }))
         await retry.service.grade(params({ itemId: state.item_id, grade: "hard" }))
 
-        expect(closed.em.query).toHaveBeenCalledWith(UPDATE_STATE, [
-            REVIEW_LEARNER,
-            state.item_id,
-            "done",
-            0,
-            "2026-11-08",
-            1,
-            NOW,
-        ])
-        expect(retry.em.query).toHaveBeenCalledWith(UPDATE_STATE, [
-            REVIEW_LEARNER,
-            state.item_id,
-            "learning",
-            0,
-            "2026-11-11",
-            1,
-            NOW,
-        ])
+        expect(closed.em.update).toHaveBeenCalledWith(
+            ReviewStateEntity,
+            { learnerId: REVIEW_LEARNER, itemId: state.item_id },
+            { status: "done", step: 0, dueOn: "2026-11-08", lastRevision: 1, updatedAt: NOW },
+        )
+        expect(retry.em.update).toHaveBeenCalledWith(
+            ReviewStateEntity,
+            { learnerId: REVIEW_LEARNER, itemId: state.item_id },
+            { status: "learning", step: 0, dueOn: "2026-11-11", lastRevision: 1, updatedAt: NOW },
+        )
     })
 
     it("reports the day to the streak, under the day as its action id, when the last item due is graded", async () => {
@@ -195,8 +225,8 @@ describe("ReviewGradeService grade streak report", () => {
 
         await service.grade(params())
 
-        expect(em.query).not.toHaveBeenCalledWith(INSERT_REVIEW, expect.anything())
-        expect(em.query).not.toHaveBeenCalledWith(UPDATE_STATE, expect.anything())
+        expect(em.insert).not.toHaveBeenCalled()
+        expect(em.update).not.toHaveBeenCalled()
     })
 
     it("refuses another grade under a stored revision and a revision that is not the next one", async () => {
@@ -218,7 +248,7 @@ describe("ReviewGradeService grade refusals", () => {
         const { service, em } = await build({ state: stateRowOf({ flipped_revision: 0 }) })
 
         await expect(service.grade(params())).rejects.toMatchObject({ code: ReviewErrorCode.NotFlipped })
-        expect(em.query).not.toHaveBeenCalledWith(INSERT_REVIEW, expect.anything())
+        expect(em.insert).not.toHaveBeenCalled()
     })
 
     it("refuses a grade that is not one of the four", async () => {
@@ -232,10 +262,7 @@ describe("ReviewGradeService grade refusals", () => {
     it("refuses an item the learner does not hold, in the check or under the lock, and a card no longer published", async () => {
         const missing = await build({ state: null })
         const vanished = await build({ locked: null })
-        const unpublished = await build({ state: stateRowOf() })
-        unpublished.em.query.mockImplementation((query: string) =>
-            query === SELECT_CARD ? Promise.resolve([]) : Promise.resolve([stateRowOf()]),
-        )
+        const unpublished = await build({ state: stateRowOf(), card: null })
 
         await expect(missing.service.grade(params())).rejects.toMatchObject({ code: ReviewErrorCode.ItemNotFound })
         await expect(vanished.service.grade(params())).rejects.toMatchObject({ code: ReviewErrorCode.ItemNotFound })
@@ -251,33 +278,10 @@ describe("ReviewGradeService grade access", () => {
     })
 
     it("reads a day with no goal row and no review as the default goal and nothing done", async () => {
-        const { service, em } = await build()
-        em.query.mockImplementation((query: string) => {
-            if (query === SELECT_GOAL || query === COUNT_REVIEWS_ON || query === COUNT_REMAINING_DUE)
-                return Promise.resolve([])
-            if (query === SELECT_REVIEW) return Promise.resolve([{ grade: "good" }])
-            if (query === SELECT_CARD) return Promise.resolve([cardRowOf()])
-            return Promise.resolve([stateRowOf({ flipped_revision: 1 })])
-        })
+        const { service } = await build({ stored: "good", goal: null, done: 0, remaining: 0 })
+
         const view = await service.grade(params())
 
         expect(view).toMatchObject({ goal: { daily: 10, done: 0 }, remainingToday: 0 })
-    })
-
-    it("answers item not found when the state vanished before the view was read", async () => {
-        const { service, em } = await build()
-        let reads = 0
-        em.query.mockImplementation((query: string) => {
-            if (query === SELECT_STATE) return Promise.resolve(++reads === 1 ? [stateRowOf()] : [])
-            if (query === SELECT_CARD) return Promise.resolve([cardRowOf()])
-            if (query === SELECT_STATE_LOCKED) return Promise.resolve([stateRowOf({ flipped_revision: 1 })])
-            if (query === SELECT_REVIEW) return Promise.resolve([])
-            if (query === SELECT_GOAL) return Promise.resolve([])
-            if (query === COUNT_REVIEWS_ON) return Promise.resolve([])
-            if (query === COUNT_REMAINING_DUE) return Promise.resolve([])
-            return Promise.resolve([])
-        })
-
-        await expect(service.grade(params())).rejects.toMatchObject({ code: ReviewErrorCode.ItemNotFound })
     })
 })

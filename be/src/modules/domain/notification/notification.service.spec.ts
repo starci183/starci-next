@@ -6,13 +6,13 @@ import { LOGGER, type Logger } from "@modules/platform/logging"
 import { NotificationError, NotificationErrorCode } from "./errors/notification.error"
 import { NotificationLogEvent } from "./notification.log-events"
 import { NotificationService } from "./notification.service"
-import { INSERT_NOTIFICATION } from "./persistence/notification.sql"
+import { NotificationEntity } from "./persistence/entities/notification.entity"
 
 const LEARNER = "20000000-0000-4000-8000-000000000001"
 const NOW = new Date("2026-11-11T03:00:00.000Z")
 
 const build = async () => {
-    const em = mockEntityManager({ query: [[INSERT_NOTIFICATION, []]] })
+    const em = mockEntityManager({ insert: [NotificationEntity, { identifiers: [] }] })
     const logger = mock<Logger>()
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -32,13 +32,13 @@ describe("NotificationService", () => {
 
             await service.notify(LEARNER, "premium.activated", { plan: "monthly", days: 30 }, "/premium")
 
-            expect(em.query).toHaveBeenCalledWith(INSERT_NOTIFICATION, [
-                LEARNER,
-                "premium.activated",
-                '{"plan":"monthly","days":"30"}',
-                "/premium",
-                NOW,
-            ])
+            expect(em.insert).toHaveBeenCalledWith(NotificationEntity, {
+                learnerId: LEARNER,
+                kind: "premium.activated",
+                params: { plan: "monthly", days: "30" },
+                link: "/premium",
+                createdAt: NOW,
+            })
             expect(logger.error).not.toHaveBeenCalled()
         })
 
@@ -47,13 +47,13 @@ describe("NotificationService", () => {
 
             await service.notify(LEARNER, "review.due", { count: 3 })
 
-            expect(em.query).toHaveBeenCalledWith(INSERT_NOTIFICATION, [
-                LEARNER,
-                "review.due",
-                '{"count":"3"}',
-                null,
-                NOW,
-            ])
+            expect(em.insert).toHaveBeenCalledWith(NotificationEntity, {
+                learnerId: LEARNER,
+                kind: "review.due",
+                params: { count: "3" },
+                link: null,
+                createdAt: NOW,
+            })
         })
 
         it("stores nothing and logs the refusal when the link is not an in-app path, without rejecting", async () => {
@@ -61,7 +61,7 @@ describe("NotificationService", () => {
 
             await expect(service.notify(LEARNER, "review.due", {}, "//evil.test")).resolves.toBeUndefined()
 
-            expect(em.query).not.toHaveBeenCalled()
+            expect(em.insert).not.toHaveBeenCalled()
             expect(logger.error).toHaveBeenCalledWith(
                 NotificationLogEvent.NotifyFailed,
                 new NotificationError({ code: NotificationErrorCode.LinkInvalid }),
@@ -72,7 +72,7 @@ describe("NotificationService", () => {
         it("logs the failure and does not reject when the write fails", async () => {
             const { service, em, logger } = await build()
             const failure = new Error("connection lost")
-            em.query.mockRejectedValue(failure)
+            em.insert.mockRejectedValue(failure)
 
             await expect(service.notify(LEARNER, "experience.verified", { item: "x" })).resolves.toBeUndefined()
 

@@ -1,27 +1,30 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { MoreThanOrEqual, type EntityManager } from "typeorm"
 import { InjectProbeTransport, type ProbeTransport } from "@modules/integrations/probe"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { CheckFlowRunner, type FlowPorts, type FlowVerdict } from "@modules/platform/check-flow"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
 import { InjectTimer, type Timer } from "@modules/platform/retry"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { ProjectConceptEntity } from "./persistence/entities/project-concept.entity"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectProbeRunEntity } from "./persistence/entities/project-probe-run.entity"
+import type { ConceptRow, ProjectRow } from "./persistence/project.rows"
 import type { EvidenceInput, ProjectSettings } from "./project.contracts"
 import { InjectProjectOptions } from "./project.decorators"
 import { assertSubscriber } from "./project-access.policy"
 import type { ProjectOptions } from "./project.options"
 import type { CheckProbe, CheckSet } from "./project-check-set.contracts"
 import { ProjectCheckSetService } from "./project-check-set.service"
+import { InjectProjectEntitlement, type ProjectEntitlementPort } from "./project-entitlement.port"
+import { conceptRowOf, projectRowOf } from "./project-entity.mapper"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { ProjectProbeSinkService } from "./project-probe-sink.service"
 import { projectSettingsOf } from "./project-settings.policy"
 import { publicTargetOf } from "./project-target.policy"
 import type { ProbeRunView } from "./project-view.contracts"
 import { projectKindOf, toProbeRunView } from "./project-view.mapper"
-import type { ConceptRow, ProjectRow, TotalRow } from "./persistence/project.rows"
-import { COUNT_PROBE_RUNS, INSERT_PROBE_RUN, SELECT_CONCEPTS, SELECT_PROJECT } from "./persistence/project.sql"
 
 /** The most probes one run executes, and how many go at once. */
 const MAX_PROBES = 24
@@ -89,10 +92,10 @@ export class ProjectProbeService {
     private readonly settings: ProjectSettings
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectTimer() private readonly timer: Timer,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectProjectEntitlement() private readonly entitlement: ProjectEntitlementPort,
         @InjectProjectOptions() options: ProjectOptions,
         @InjectProbeTransport() private readonly http: ProbeTransport,
         private readonly evidence: ProjectEvidenceService,
@@ -105,27 +108,26 @@ export class ProjectProbeService {
     /** Probes the project's deployed address, records the run and its evidence, settles the project and answers the run. */
     async run(learnerId: string, projectId: string): Promise<ProbeRunView> {
         await assertSubscriber(this.entitlement, learnerId)
-        const found: Array<ProjectRow> = await this.entityManager.query(SELECT_PROJECT, [learnerId, projectId])
-        const [project] = found
-        if (project === undefined) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+        const entity = await this.entityManager.findOne(ProjectEntity, { where: { learnerId, projectId } })
+        if (entity === null) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+        const project = projectRowOf(entity)
         if (project.deployed_url === null) throw new ProjectError({ code: ProjectErrorCode.DeployedUrlMissing })
         const base = publicTargetOf(project.deployed_url)
         const now = this.clock.now()
-        const counted: Array<TotalRow> = await this.entityManager.query(COUNT_PROBE_RUNS, [
-            project.project_id,
-            new Date(now.getTime() - HOUR_MS),
-        ])
-        if ((counted[0]?.total ?? 0) >= this.settings.probeRunsPerHour) {
+        const total = await this.entityManager.count(ProjectProbeRunEntity, {
+            where: { projectId: project.project_id, at: MoreThanOrEqual(new Date(now.getTime() - HOUR_MS)) },
+        })
+        if (total >= this.settings.probeRunsPerHour) {
             throw new ProjectError({ code: ProjectErrorCode.ProbeRateLimited })
         }
         const set = await this.checks.current()
-        const pointerRows: Array<ConceptRow> = await this.entityManager.query(SELECT_CONCEPTS, [
-            [project.project_id],
-            LIST_ROWS_MAX,
-        ])
-        const pointers = new Map(pointerRows.map((pointer) => [pointer.concept_id, pointer]))
+        const pointerEntities = await this.entityManager.find(ProjectConceptEntity, {
+            where: { projectId: project.project_id },
+            take: LIST_ROWS_MAX,
+        })
+        const pointers = new Map(pointerEntities.map((pointer) => [pointer.conceptId, conceptRowOf(pointer)]))
         const outcomes = await this.execute(set, this.tasksOf(set, project), base, pointers, now)
-        const judged = outcomes.filter(isJudged)
+        const judged = outcomes.filter((outcome) => isJudged(outcome))
         const passed = judged.length > 0 && judged.every((outcome) => outcome.verdict.status === "passed")
         const results = outcomes.map((outcome) => ({
             probeId: outcome.task.probeId,
@@ -135,16 +137,18 @@ export class ProjectProbeService {
             facts: outcome.verdict.facts,
         }))
         const runId = await this.entityManager.transaction(async (manager) => {
-            const inserted: Array<{ run_id: string }> = await manager.query(INSERT_PROBE_RUN, [
-                project.project_id,
-                base,
-                passed,
-                JSON.stringify(results),
-                now,
-            ])
-            const id = String(inserted[0]?.run_id)
-            await this.evidence.append(manager, project.project_id, evidenceOf(judged, id, now))
-            return id
+            const saved = await manager.save(
+                ProjectProbeRunEntity,
+                manager.create(ProjectProbeRunEntity, {
+                    projectId: project.project_id,
+                    url: base,
+                    passed,
+                    results,
+                    at: now,
+                }),
+            )
+            await this.evidence.append(manager, project.project_id, evidenceOf(judged, saved.runId, now))
+            return saved.runId
         })
         await this.evidence.settle(project, [`probe:${runId}`])
         return toProbeRunView({ project_id: project.project_id, run_id: runId, url: base, passed, results, at: now })
@@ -208,7 +212,7 @@ export class ProjectProbeService {
             transport: { send: (request) => this.http.send({ ...request, ...limits }) },
             sink: this.sink.available ? this.sink : null,
             clock: {
-                now: () => performance.now(),
+                now: () => this.clock.now().getTime(),
                 sleep: (ms) =>
                     new Promise<void>((resolve) => {
                         this.timer.schedule(resolve, ms)

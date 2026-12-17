@@ -14,6 +14,17 @@ import type {
 /** The tab of the harness band the reader is on: the hub or one of the three parts. */
 export type HarnessTab = "overview" | HarnessPart
 
+type HarnessCommonLabelsCopy = { readonly copy: string; readonly copied: string; readonly copyError: string }
+
+type HarnessCommonLabelsMarkdown = {
+        readonly copy: string
+        readonly copied: string
+        readonly copyError: string
+        readonly diagram: string
+        readonly diagramError: string
+        readonly table: string
+    }
+
 /** The words every harness page shares: the band, the tools and the names of the outcomes. */
 export type HarnessCommonLabels = {
     readonly pageTitle: string
@@ -26,15 +37,8 @@ export type HarnessCommonLabels = {
     readonly proofs: Readonly<Record<HarnessStageView["proof"], string>>
     readonly probes: Readonly<Record<HarnessProbeView["outcome"], string>>
     readonly verdicts: Readonly<Record<HarnessVerdict, string>>
-    readonly copy: { readonly copy: string; readonly copied: string; readonly copyError: string }
-    readonly markdown: {
-        readonly copy: string
-        readonly copied: string
-        readonly copyError: string
-        readonly diagram: string
-        readonly diagramError: string
-        readonly table: string
-    }
+    readonly copy: HarnessCommonLabelsCopy
+    readonly markdown: HarnessCommonLabelsMarkdown
 }
 
 /** The tab hrefs of the band, in the order the band shows them. */
@@ -76,7 +80,7 @@ export const harnessHeaderOf = (labels: HarnessCommonLabels, input: HeaderInput)
         label: labels.tabsLabel,
         kind: "views",
         selectedKey: input.active,
-        items: (Object.keys(TAB_HREFS) as ReadonlyArray<HarnessTab>).map((id) => ({
+        items: TAB_ORDER.map((id) => ({
             id,
             label: labels.tabs[id],
             href: TAB_HREFS[id],
@@ -84,29 +88,33 @@ export const harnessHeaderOf = (labels: HarnessCommonLabels, input: HeaderInput)
     },
 })
 
+const TAB_ORDER: ReadonlyArray<HarnessTab> = ["overview", "build", "use", "docs"]
 /** The outline of a document: one line per section, each jumping to its anchor. */
 export const outlineOf = (sections: ReadonlyArray<HarnessSectionView>): ReadonlyArray<HarnessOutlineEntry> =>
     sections.map((section) => ({ id: section.id, label: section.title, href: `#${section.id}` }))
 
+type OutcomeTone = "success" | "danger" | "muted"
 /** The tone a badge takes for each e2e outcome. */
-export const OUTCOME_TONES = {
+export const OUTCOME_TONES: Readonly<Record<HarnessE2eOutcome, OutcomeTone>> = {
     green: "success",
     red: "danger",
     untested: "muted",
     running: "success",
-} as const satisfies Readonly<Record<HarnessE2eOutcome, string>>
+}
 
+type ProbeTone = "success" | "danger" | "muted"
 /** The tone a badge takes for each probe outcome. */
-export const PROBE_TONES = {
+export const PROBE_TONES: Readonly<Record<HarnessProbeView["outcome"], ProbeTone>> = {
     pass: "success",
     fail: "danger",
     skipped: "muted",
-} as const satisfies Readonly<Record<HarnessProbeView["outcome"], string>>
+}
 
+type VerdictTone = "success" | "danger" | "warning" | "muted"
 /** The tone a badge takes for each verdict of a trial. */
-export const VERDICT_TONES = {
+export const VERDICT_TONES: Readonly<Record<HarnessVerdict, VerdictTone>> = {
     clean: "success",
     shortcut: "danger",
     incomplete: "warning",
     untested: "muted",
-} as const satisfies Readonly<Record<HarnessVerdict, string>>
+}

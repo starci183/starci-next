@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 /**
  * One term of the lesson's glossary: the words as they stand in a sentence, their one-line definition and, when the term ships one,
- * Học thêm (`more`: a few sentences and one fenced demo code block).
+ * Hoc them (`more`: a few sentences and one fenced demo code block).
  */
 export type GlossaryEntry = { readonly term: string; readonly definition: string; readonly more?: string }
 
@@ -60,8 +60,10 @@ export const paragraphsOf = (text: string): ReadonlyArray<string> => {
     return paragraphs
 }
 
+type FenceOf = { readonly lang: string; readonly code: string }
+
 /** A paragraph that is a fenced code block, as its language and its lines; undefined for a paragraph of words. */
-export const fenceOf = (paragraph: string): { readonly lang: string; readonly code: string } | undefined => {
+export const fenceOf = (paragraph: string): FenceOf | undefined => {
     const match = /^```([^\n]*)\n([\s\S]*?)\n```$/u.exec(paragraph)
     if (match === null) return undefined
     return { lang: (match[1] ?? "").trim().split(/\s/u)[0] ?? "", code: match[2] ?? "" }
@@ -79,12 +81,16 @@ export const termIdOf = (entry: GlossaryEntry): string => `term-${entry.term.toL
 /** The regular-expression text of a term, every special character escaped. */
 const escaped = (term: string): string => term.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`)
 
+type Found = { index: number; length: number; entry: GlossaryEntry }
+
+type FirstTermIn = { readonly index: number; readonly length: number; readonly entry: GlossaryEntry }
+
 /** The first place one of the terms stands in a run of plain words, case ignored; undefined when none does. */
 const firstTermIn = (
     text: string,
     terms: ReadonlyArray<GlossaryEntry>,
-): { readonly index: number; readonly length: number; readonly entry: GlossaryEntry } | undefined => {
-    let found: { index: number; length: number; entry: GlossaryEntry } | undefined
+): FirstTermIn | undefined => {
+    let found: Found | undefined
     for (const entry of terms) {
         const match = new RegExp(`(?<![\\p{L}\\p{N}])${escaped(entry.term)}(?![\\p{L}\\p{N}])`, "iu").exec(text)
         if (match !== null && (found === undefined || match.index < found.index))

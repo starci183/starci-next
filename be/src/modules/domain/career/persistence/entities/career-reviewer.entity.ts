@@ -1,7 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from "typeorm"
 import type { ExperiencePart } from "../../career.contracts"
 
-@Entity("career_reviewers")
+@Entity({ schema: "career", name: "career_reviewers" })
 @Unique("career_reviewers_natural_key", ["appointmentId"])
 /** One appointment of a reviewer by the teacher, with its scope; an ended appointment stays for the audit. */
 export class CareerReviewerEntity {

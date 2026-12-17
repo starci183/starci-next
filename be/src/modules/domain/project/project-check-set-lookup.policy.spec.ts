@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
 import type { ConceptDefinition } from "./project.contracts"
 import {
@@ -9,6 +10,15 @@ import {
     milestoneIn,
     milestonesOfKind,
 } from "./project-check-set-lookup.policy"
+
+const POLICY = Symbol("project-check-set-lookup-policy")
+const policies = { conceptIdsOfKind, conceptIn, isComingSoon, isListed, learnLessonOf, milestoneIn, milestonesOfKind }
+const build = async (): Promise<typeof policies> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: POLICY, useFactory: () => policies }],
+    }).compile()
+    return moduleRef.get<typeof policies>(POLICY)
+}
 
 const SET = fixtureCheckSet()
 
@@ -24,14 +34,15 @@ const concept = (patch: Partial<ConceptDefinition>): ConceptDefinition => ({
 })
 
 describe("the lookups of a check set", () => {
-    it("lists the milestones and the concept ids of each kind of project, in catalog order, each concept once", () => {
-        expect(milestonesOfKind(SET, "app").map((milestone) => milestone.id)).toEqual([
+    it("lists the milestones and the concept ids of each kind of project, in catalog order, each concept once", async () => {
+        const lookup = await build()
+        expect(lookup.milestonesOfKind(SET, "app").map((milestone) => milestone.id)).toEqual([
             "bf-http-foundation",
             "bf-data-and-cache",
             "bf-safe-and-reliable",
         ])
-        expect(milestonesOfKind(SET, "agent")[1]?.id).toBe("agent-mindset")
-        const ids = conceptIdsOfKind(SET, "app")
+        expect(lookup.milestonesOfKind(SET, "agent")[1]?.id).toBe("agent-mindset")
+        const ids = lookup.conceptIdsOfKind(SET, "app")
         expect(new Set(ids).size).toBe(ids.length)
         expect(ids).toContain("idempotent-retry")
         expect(ids).not.toContain("task-spec")

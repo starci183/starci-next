@@ -15,7 +15,11 @@ export class GetCourseRungHandler extends ICQRSHandler<GetCourseRungQuery, Cours
     }
 
     protected override process(query: GetCourseRungQuery): Promise<CourseRungFile> {
-        const { learnerId, lessonId, caseId, tag } = query.params.request
-        return this.rungs.diffRung(learnerId, lessonId, caseId, tag)
+        return this.rungs.diffRung(
+            query.params.request.learnerId,
+            query.params.request.lessonId,
+            query.params.request.caseId,
+            query.params.request.tag,
+        )
     }
 }

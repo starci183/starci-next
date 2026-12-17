@@ -54,8 +54,32 @@ jobs:
       max-parallel: 4
       matrix:
         include:
-          - name: core
-            file: be/apps/core/Dockerfile
+          - name: identity-api
+            file: be/apps/identity-api/Dockerfile
+            deployed: true
+            args: false
+          - name: commerce-api
+            file: be/apps/commerce-api/Dockerfile
+            deployed: true
+            args: false
+          - name: commerce-worker
+            file: be/apps/commerce-worker/Dockerfile
+            deployed: true
+            args: false
+          - name: learning-api
+            file: be/apps/learning-api/Dockerfile
+            deployed: true
+            args: false
+          - name: learning-worker
+            file: be/apps/learning-worker/Dockerfile
+            deployed: true
+            args: false
+          - name: career-api
+            file: be/apps/career-api/Dockerfile
+            deployed: true
+            args: false
+          - name: career-worker
+            file: be/apps/career-worker/Dockerfile
             deployed: true
             args: false
           - name: cli
@@ -70,11 +94,6 @@ jobs:
             file: fe/apps/app/Dockerfile
             deployed: true
             args: false
-          - name: migrate
-            file: .starcistacks/images/migrate/Dockerfile
-            deployed: false
-            args: false
-            job: true
           - name: static-assets
             file: .starcistacks/images/static-assets/Dockerfile
             deployed: false
@@ -416,7 +435,13 @@ jobs:
             if ! lookup_digest "$repo:sha-$GITHUB_SHA"; then echo "::error::no pushed digest for the image of ${service}"; exit 1; fi
             refs=$(jq -c --arg service "$service" --arg ref "$repo@$digest" '. + {($service): $ref}' <<<"$refs")
           done <<'LIST'
-          core core false
+          identity-api identity-api false
+          commerce-api commerce-api false
+          commerce-worker commerce-worker false
+          learning-api learning-api false
+          learning-worker learning-worker false
+          career-api career-api false
+          career-worker career-worker false
           cli cli false
           app app false
           LIST

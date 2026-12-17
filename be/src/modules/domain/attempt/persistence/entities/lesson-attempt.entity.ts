@@ -1,5 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from "typeorm"
-import type { AttemptAnswer, AttemptResult } from "../../attempt.contracts"
+import type { LessonLocale, LessonPhase } from "@modules/domain/lesson"
+import type { AttemptAnswer, AttemptKind, AttemptStatus, StoredAttemptResult } from "../../attempt.contracts"
 
 @Entity("lesson_attempts")
 @Unique("lesson_attempts_natural_key", ["attemptId"])
@@ -31,15 +32,15 @@ export class LessonAttemptEntity {
 
     /** What the activity asks: choice, simulation, explain or exercise. */
     @Column({ name: "kind", type: "varchar", length: 16 })
-    kind!: string
+    kind!: AttemptKind
 
     /** The phase of the activity. */
     @Column({ name: "phase", type: "varchar", length: 16 })
-    phase!: string
+    phase!: LessonPhase
 
     /** The locale of the text of the learner and of the feedback. */
     @Column({ name: "locale", type: "varchar", length: 8 })
-    locale!: string
+    locale!: LessonLocale
 
     /** Whether the activity is a diagnostic that does not count toward passing. */
     @Column({ name: "is_diagnostic", type: "boolean" })
@@ -51,11 +52,11 @@ export class LessonAttemptEntity {
 
     /** `saved`, `grading`, `graded` or `failed`. */
     @Column({ name: "status", type: "varchar", length: 16 })
-    status!: string
+    status!: AttemptStatus
 
     /** The grade once graded. */
     @Column({ name: "result", type: "jsonb", nullable: true })
-    result!: AttemptResult | null
+    result!: StoredAttemptResult | null
 
     /** The stable code of a failed grading. */
     @Column({ name: "failure_code", type: "varchar", length: 64, nullable: true })

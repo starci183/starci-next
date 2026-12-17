@@ -100,7 +100,6 @@ jobs:
           fi
           { echo "checks=$checks"; echo "images=$images"; echo "push=$push"; echo "full=$full"; echo "release=$release"; echo "ci_run=$ci_run"; echo "sonar=$sonar"; echo "codecov=$codecov"; } >> "$GITHUB_OUTPUT"
           echo "plan: $note" >> "$GITHUB_STEP_SUMMARY"
-          echo "gate lint: off (declared: owner 2026-11-23: same as NIVO, code first, proof by e2e; hfs, secrets and db kept)" >> "$GITHUB_STEP_SUMMARY"
           echo "gate format: off (declared: owner 2026-11-23: same as NIVO, code first, proof by e2e; hfs, secrets and db kept)" >> "$GITHUB_STEP_SUMMARY"
           echo "gate sonar: off (declared: owner 2026-11-23: same as NIVO, code first, proof by e2e; hfs, secrets and db kept)" >> "$GITHUB_STEP_SUMMARY"
           echo "gate codecov: off (declared: owner 2026-11-23: same as NIVO, code first, proof by e2e; hfs, secrets and db kept)" >> "$GITHUB_STEP_SUMMARY"
@@ -158,7 +157,7 @@ jobs:
 
   lint:
     needs: plan
-    if: ${{ needs.plan.outputs.checks == 'true' && false }}
+    if: ${{ needs.plan.outputs.checks == 'true' }}
     timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
@@ -206,8 +205,12 @@ jobs:
             base="$BEFORE"
           fi
           echo "STARCI_BASE_REF=$base" >> "$GITHUB_ENV"
+      - name: build the lint inputs
+        run: npm run build:modules --silent && npm run codegen --silent
       - name: lint
-        run: "echo 'lint: off (declared: owner 2026-11-23: same as NIVO, code first, proof by e2e; hfs, secrets and db kept)'"
+        run: npx --no-install starci app check --gate lint --side ${{ matrix.side }}
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
 
   test:
     needs: plan
@@ -433,8 +436,7 @@ jobs:
           }
           expect plan success
           if [[ "$CHECKS" == true ]]; then want=success; else want=idle; fi
-          for job in fast build; do expect "$job" "$want"; done
-          expect lint idle
+          for job in fast lint build; do expect "$job" "$want"; done
           expect test idle
           expect coverage idle
           if [[ "$IMAGES" == true ]]; then expect images success; else expect images idle; fi

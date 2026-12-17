@@ -19,9 +19,11 @@ export const ProfileHub = () => {
                 metaLine: hub.metaLine,
                 isSaved: hub.isSaved,
                 isCvLinkBusy: hub.isCvLinkBusy,
+            }}
+            on={{
+                ...hub.on,
                 devicesCount: (count) => t("account.devices.count", { count }),
             }}
-            on={hub.on}
         />
     )
 }

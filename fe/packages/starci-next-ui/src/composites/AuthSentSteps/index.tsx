@@ -1,9 +1,11 @@
 import { Stepper } from "@starci/grammar/common"
 
+type AuthSentStepsPropsSteps = { readonly sent: string; readonly open: string; readonly confirm: string }
+
 /** The three steps of the emailed link and where the reader is. */
 type AuthSentStepsProps = {
     readonly label: string
-    readonly steps: { readonly sent: string; readonly open: string; readonly confirm: string }
+    readonly steps: AuthSentStepsPropsSteps
 }
 
 /** Sent, open the mail, confirm: the sent step is done and the reader is on the second. */

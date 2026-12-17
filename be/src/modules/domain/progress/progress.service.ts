@@ -1,13 +1,14 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import { AttemptOpenerService, AttemptReadService } from "@modules/domain/attempt"
 import { ExperienceReadService } from "@modules/domain/career"
-import { EntitlementService, InjectEntitlementService } from "@modules/domain/entitlement"
+import { DEFAULT_ESSENTIAL_FREE_PARTS, openEssentialPartsOf } from "@modules/domain/entitlement"
 import { LessonReadService } from "@modules/domain/lesson"
 import { PracticeReadService } from "@modules/domain/practice"
 import { ProjectReadService } from "@modules/domain/project"
 import { ReviewQueueService } from "@modules/domain/review"
 import { StreakService } from "@modules/domain/streak"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
+import { InjectProgressEntitlements, type ProgressEntitlementsPort } from "./progress-entitlements.port"
 import { InjectProgressHarness, type ProgressHarnessPort } from "./progress-harness.port"
 import { essentialsPartOf } from "./progress-essentials.policy"
 import { buildProgress } from "./progress-view.policy"
@@ -28,6 +29,16 @@ import { ProgressLogEvent } from "./progress.log-events"
 /** The most lessons the opener read scores in one call. */
 const OPENER_BATCH = 50
 
+interface ProjectsSnapshot {
+    readonly list: ReadonlyArray<ProjectSource>
+    readonly proved: ReadonlyArray<ProvedConceptSource>
+}
+
+interface LessonCompletionSnapshot {
+    readonly completedAt: string | null
+    readonly started: boolean
+}
+
 @Injectable()
 /**
  * The progress of a learner across the whole app: one read model over the streak, review, practice, Essentials (lessons and their opener
@@ -37,7 +48,6 @@ const OPENER_BATCH = 50
 export class ProgressService {
     constructor(
         @InjectLogger() private readonly logger: Logger,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
         @InjectProgressHarness() private readonly harness: ProgressHarnessPort,
         private readonly streaks: StreakService,
         private readonly reviews: ReviewQueueService,
@@ -45,8 +55,9 @@ export class ProgressService {
         private readonly lessons: LessonReadService,
         private readonly attempts: AttemptReadService,
         private readonly openers: AttemptOpenerService,
-        private readonly projects: ProjectReadService,
-        private readonly experience: ExperienceReadService,
+        @Optional() @InjectProgressEntitlements() private readonly entitlements?: ProgressEntitlementsPort,
+        @Optional() private readonly projects?: ProjectReadService,
+        @Optional() private readonly experience?: ExperienceReadService,
     ) {}
 
     /** Builds the progress page of a learner in a locale. */
@@ -61,19 +72,26 @@ export class ProgressService {
                 return null
             }
         }
-        const isPremium = await this.entitlement.isPremium(learnerId)
+        const isPremium =
+            this.entitlements === undefined ? false : await this.entitlements.getHasActiveEntitlement(learnerId)
         const [streak, review, practice, lessons, harness, projects, verified] = await Promise.all([
             settled("streak", () => this.streakOf(learnerId)),
             settled("review", () => this.reviewOf(learnerId, locale)),
             settled("practice", () => this.practiceOf(learnerId, locale)),
             settled("essentials", () => this.lessonsOf(learnerId, locale)),
             settled("harness", () => this.harness.read(learnerId, locale)),
-            isPremium ? settled("projects", () => this.projectsOf(learnerId, locale)) : Promise.resolve(null),
-            settled("experience", () => this.verifiedOf(learnerId, locale)),
+            isPremium && this.projects !== undefined
+                ? settled("projects", () => this.projectsOf(learnerId, locale))
+                : Promise.resolve(null),
+            this.experience !== undefined
+                ? settled("experience", () => this.verifiedOf(learnerId, locale))
+                : Promise.resolve([]),
         ])
         return buildProgress({
             plan: isPremium ? "premium" : "free",
-            openParts: this.entitlement.openEssentialParts(isPremium).flatMap((part) => essentialsPartOf(part) ?? []),
+            openParts: openEssentialPartsOf(DEFAULT_ESSENTIAL_FREE_PARTS, isPremium).flatMap(
+                (part) => essentialsPartOf(part) ?? [],
+            ),
             streak,
             review,
             practice,
@@ -112,6 +130,7 @@ export class ProgressService {
     }
 
     private async verifiedOf(learnerId: string, locale: ProgressLocale): Promise<Array<VerifiedItemSource>> {
+        if (this.experience === undefined) return []
         const mine = await this.experience.mine({ learnerId, state: "verified" })
         return mine.items.flatMap((item): Array<VerifiedItemSource> => {
             const line = item.line ?? item.draftLine
@@ -121,10 +140,8 @@ export class ProgressService {
         })
     }
 
-    private async projectsOf(
-        learnerId: string,
-        locale: ProgressLocale,
-    ): Promise<{ readonly list: ReadonlyArray<ProjectSource>; readonly proved: ReadonlyArray<ProvedConceptSource> }> {
+    private async projectsOf(learnerId: string, locale: ProgressLocale): Promise<ProjectsSnapshot> {
+        if (this.projects === undefined) return { list: [], proved: [] }
         const [summaries, proved] = await Promise.all([
             this.projects.list({ learnerId, locale }),
             this.projects.provedConcepts(learnerId),
@@ -158,7 +175,7 @@ export class ProgressService {
         )
         const scored = await Promise.all(batches.map((lessonIds) => this.openers.scores({ learnerId, lessonIds })))
         const openers = new Map(scored.flat().map((score) => [score.lessonId, score]))
-        const completions = new Map<string, { completedAt: string | null; started: boolean }>()
+        const completions = new Map<string, LessonCompletionSnapshot>()
         await Promise.all(
             ids.map(async (lessonId) => {
                 try {

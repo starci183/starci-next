@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("relay_devices")
+@Entity({ schema: "career", name: "relay_devices" })
 /** One learner machine paired with the relay: pending, confirmed by the learner, holding its token, or revoked. */
 export class RelayDeviceEntity {
     /** The device id. */

@@ -10,6 +10,7 @@ import {
     PASSPORT_SIGN_IN_BUDGET,
 } from "@modules/integrations/passport"
 import { IdentityAccountDirectoryService } from "./account-directory.service"
+import { AccountStandingService } from "./account-standing.service"
 import { AuthGuard } from "./auth.guard"
 import { IdentityAuthenticatorService } from "./authenticator.service"
 import { CredentialGuard } from "./credential.guard"
@@ -26,6 +27,7 @@ import { ConfigurableModuleClass, OPTIONS_TYPE } from "./identity.module-definit
 import { IdentityRateCounterService } from "./rate-counter.service"
 import { IdentitySessionStoreService } from "./session-store.service"
 import { IdentityEmailService } from "./identity-email.service"
+import { IdentityViewerService } from "./identity-viewer.service"
 import { IdentitySignInService } from "./sign-in.service"
 
 const refusingAuthenticator: Provider = {
@@ -45,23 +47,35 @@ export class IdentityModule extends ConfigurableModuleClass {
             options.credentialAuthenticator === undefined
                 ? refusingAuthenticator
                 : { provide: CREDENTIAL_AUTHENTICATOR, useClass: options.credentialAuthenticator }
+        const verifierProviders: Array<Provider> = [
+            {
+                provide: ACCESS_TOKEN_VERIFIER,
+                useValue: options.verifyAccessToken,
+            },
+            authenticator,
+            AccountStandingService,
+            CredentialGuard,
+            AuthGuard,
+        ]
+        if (options.verifyOnly === true) {
+            return {
+                ...base,
+                providers: [...(base.providers ?? []), ...verifierProviders],
+                exports: [CredentialGuard, CREDENTIAL_AUTHENTICATOR, AuthGuard, ACCESS_TOKEN_VERIFIER],
+            }
+        }
         return {
             ...base,
             providers: [
                 ...(base.providers ?? []),
-                {
-                    provide: ACCESS_TOKEN_VERIFIER,
-                    useValue: options.verifyAccessToken,
-                },
-                authenticator,
-                CredentialGuard,
-                AuthGuard,
+                ...verifierProviders,
                 IdentitySessionStoreService,
                 IdentityAccountDirectoryService,
                 IdentityRateCounterService,
                 IdentityAuthenticatorService,
                 IdentitySignInService,
                 IdentityEmailService,
+                IdentityViewerService,
                 { provide: IDENTITY_AUTH_DOORS, useExisting: PASSPORT_DOORS },
                 { provide: IDENTITY_AUTH_SESSIONS, useExisting: PASSPORT_SESSIONS },
                 { provide: IDENTITY_AUTH_PASSWORDS, useExisting: PASSPORT_PASSWORDS },
@@ -78,6 +92,7 @@ export class IdentityModule extends ConfigurableModuleClass {
                 ACCESS_TOKEN_VERIFIER,
                 IdentitySignInService,
                 IdentityEmailService,
+                IdentityViewerService,
                 PASSPORT_SESSION_STORE,
                 PASSPORT_ACCOUNTS,
                 PASSPORT_RATE_COUNTER,

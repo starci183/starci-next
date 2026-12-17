@@ -65,7 +65,7 @@ export const pairCodeOf = (typed: string): string | null => {
 export const pairCommand = async (io: CliIo, code: string): Promise<number> => {
     const digits = pairCodeOf(code)
     if (digits === null) {
-        io.err("Mã ghép là 6 chữ số. Hãy lấy mã trên trang Thiết bị của StarCi rồi chạy lại: starci-relay pair <mã>")
+        io.err("Ma ghep la 6 chu so. Hay lay ma tren trang Thiet bi cua StarCi roi chay lai: starci-relay pair <ma>")
         io.err(
             "A pair code is six digits. Get one on the Devices page of StarCi and run again: starci-relay pair <code>",
         )
@@ -111,23 +111,23 @@ export interface StatusFacts {
 export const statusCommand = (io: CliIo, facts: StatusFacts): number => {
     const config = readConfig(io.env)
     io.out(`StarCi Relay ${facts.version}`)
-    io.out(`Máy chủ StarCi: ${config.baseUrl}`)
+    io.out(`May chu StarCi: ${config.baseUrl}`)
     io.out(
         config.deviceToken === undefined
-            ? "Máy này chưa được nối với tài khoản. Chạy: starci-relay login"
-            : "Máy này đã được nối với tài khoản StarCi.",
+            ? "May nay chua duoc noi voi tai khoan. Chay: starci-relay login"
+            : "May nay da duoc noi voi tai khoan StarCi.",
     )
     io.out(
         facts.isServiceOn
-            ? "Tự chạy khi đăng nhập: đang bật (starci-relay uninstall-service để tắt)."
-            : "Tự chạy khi đăng nhập: chưa bật (starci-relay install-service để bật).",
+            ? "Tu chay khi dang nhap: dang bat (starci-relay uninstall-service de tat)."
+            : "Tu chay khi dang nhap: chua bat (starci-relay install-service de bat).",
     )
     return 0
 }
 
 /** `starci-relay` alone or with `--version`: the version, or the way to the help. */
 export const rootCommand = (io: CliIo, isVersion: boolean, version: string): number => {
-    io.out(isVersion ? version : `StarCi Relay ${version}. Chạy starci-relay --help để xem các lệnh.`)
+    io.out(isVersion ? version : `StarCi Relay ${version}. Chay starci-relay --help de xem cac lenh.`)
     return 0
 }
 

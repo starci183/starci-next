@@ -29,21 +29,25 @@ export interface AppSidebarCollapse {
     readonly onChange: (collapsed: boolean) => void
 }
 
+type AppSidebarControlsLocaleOptionsItem = { readonly value: string; readonly label: string; readonly name: string }
+
 /** The language and appearance controls the drawer carries above the destinations, as the NIVO console drawer. */
 export interface AppSidebarControls {
     readonly languageLabel: string
     readonly locale: string
     readonly isLocalePending: boolean
-    readonly localeOptions: ReadonlyArray<{ readonly value: string; readonly label: string; readonly name: string }>
+    readonly localeOptions: ReadonlyArray<AppSidebarControlsLocaleOptionsItem>
     readonly themeLabel: string
     readonly isDark: boolean
     readonly onChooseLocale: (locale: string) => void
     readonly onChooseDark: (isDark: boolean) => void
 }
 
-/** Copy, state and actions supplied by the connected sidebar block. */
-export interface AppSidebarBaseProps {
-    readonly props: {
+type AppSidebarBasePropsOn = {
+        readonly go: (id: string) => void
+    }
+
+type AppSidebarBasePropsProps = {
         readonly label: string
         readonly groups: ReadonlyArray<AppSidebarGroupShape>
         readonly selectedKey: string | undefined
@@ -53,7 +57,9 @@ export interface AppSidebarBaseProps {
         /** The drawer language and appearance controls (drawer only). */
         readonly controls?: AppSidebarControls
     }
-    readonly on: {
-        readonly go: (id: string) => void
-    }
+
+/** Copy, state and actions supplied by the connected sidebar block. */
+export interface AppSidebarBaseProps {
+    readonly props: AppSidebarBasePropsProps
+    readonly on: AppSidebarBasePropsOn
 }

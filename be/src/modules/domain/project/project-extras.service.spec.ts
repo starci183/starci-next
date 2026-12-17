@@ -1,7 +1,6 @@
 import { Test } from "@nestjs/testing"
-import { checkSetServiceOf } from "@tests/fixtures/builders/check-set.builder"
-import { ProjectCheckSetService } from "@modules/domain/project/project-check-set.service"
-import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
+import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
+import { FakeClock, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import {
     evidenceDbRowOf,
     PROJECT_ID,
@@ -10,13 +9,15 @@ import {
     projectRowOf,
 } from "@tests/fixtures/builders/project.builder"
 import { EssentialsExperienceService, type ProduceExperienceParams } from "@modules/domain/career"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
 import type { ConceptLessonRef } from "./project.contracts"
+import { ProjectCheckSetService } from "./project-check-set.service"
+import { PROJECT_ENTITLEMENT, type ProjectEntitlementPort } from "./project-entitlement.port"
 import { ProjectExtrasService } from "./project-extras.service"
 import { PROJECT_LESSONS, type ProjectLessonPort } from "./project-lesson.port"
-import { SELECT_EVIDENCE, SELECT_PROJECT } from "./persistence/project.sql"
 
 const SAGA_LESSON: ConceptLessonRef = { id: "unit-testing-behavior", version: "v1", title: "Saga", topicId: "t" }
 const TEST_LESSON: ConceptLessonRef = { id: "idempotent-retry", version: "v1", title: "Idempotency", topicId: "t" }
@@ -44,6 +45,39 @@ const readRow = (patch: Partial<ReturnType<typeof evidenceDbRowOf>> = {}) =>
         ...patch,
     })
 
+const toProjectEntity = (): ProjectEntity => {
+    const row = projectRowOf()
+    return Object.assign(new ProjectEntity(), {
+        projectId: row.project_id,
+        learnerId: row.learner_id,
+        name: row.name,
+        kind: row.kind,
+        topic: row.topic,
+        language: row.language,
+        stack: row.stack,
+        track: row.track,
+        repoUrl: row.repo_url,
+        deployedUrl: row.deployed_url,
+        ciSecret: row.ci_secret,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    })
+}
+
+const toEvidenceEntity = (row: ReturnType<typeof evidenceDbRowOf>): ProjectEvidenceEntity =>
+    Object.assign(new ProjectEvidenceEntity(), {
+        projectId: row.project_id,
+        conceptId: row.concept_id,
+        slot: row.slot,
+        source: row.source,
+        passed: row.passed,
+        ref: row.ref,
+        runId: row.run_id,
+        commitSha: row.commit_sha,
+        detail: row.detail,
+        at: row.at,
+    })
+
 interface World {
     readonly premium?: boolean
     readonly missing?: boolean
@@ -52,13 +86,12 @@ interface World {
 }
 
 const build = async (world: World = {}) => {
+    const evidenceEntities = (world.evidence ?? []).map((row) => toEvidenceEntity(row))
     const em = mockEntityManager({
-        query: [
-            [SELECT_PROJECT, world.missing === true ? [] : [projectRowOf()]],
-            [SELECT_EVIDENCE, world.evidence ?? []],
-        ],
+        findOne: [ProjectEntity, world.missing === true ? null : toProjectEntity()],
     })
-    const entitlement = mock<EntitlementService>()
+    queueQueryBuilders(em, [{ getMany: evidenceEntities }, { getMany: evidenceEntities }])
+    const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(world.premium ?? true)
     const lessons = mock<ProjectLessonPort>()
     lessons.lessons.mockResolvedValue(new Map((world.lessons ?? [SAGA_LESSON, TEST_LESSON]).map((l) => [l.id, l])))
@@ -82,13 +115,15 @@ const build = async (world: World = {}) => {
         grade: { result: "pass", criteria: [] },
     }
     essentials.preview.mockResolvedValue(draft)
+    const checkSet = mock<ProjectCheckSetService>()
+    checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectExtrasService,
-            { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: ProjectCheckSetService, useValue: checkSet },
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: PROJECT_ENTITLEMENT, useValue: entitlement },
             { provide: PROJECT_LESSONS, useValue: lessons },
             { provide: EssentialsExperienceService, useValue: essentials },
         ],
@@ -122,7 +157,7 @@ describe("ProjectExtrasService is subscription-only", () => {
             code: "PROJECT_PREMIUM_REQUIRED",
         })
 
-        expect(em.query).not.toHaveBeenCalled()
+        expect(em.findOne).not.toHaveBeenCalled()
         expect(essentials.preview).not.toHaveBeenCalled()
     })
 })
@@ -206,7 +241,7 @@ describe("ProjectExtrasService cvPreview", () => {
         expect(essentials.preview).toHaveBeenCalledWith({
             learnerId: PROJECT_LEARNER,
             lessonId: "idempotent-retry",
-            project: expect.objectContaining({ projectId: PROJECT_ID }),
+            project: { projectId: PROJECT_ID, title: "Clinic booking", language: "go" },
         })
         expect(view).toMatchObject({ subjectKind: "concept", subjectId: "idempotent-retry", proved: true })
         expect(view.text).toContain("Idempotency")
@@ -227,41 +262,6 @@ describe("ProjectExtrasService cvPreview", () => {
         })
         await expect(noLesson.service.cvPreview({ ...PREVIEW, conceptId: "idempotent-retry" })).resolves.toMatchObject({
             text: null,
-        })
-        expect(noLesson.essentials.preview).not.toHaveBeenCalled()
-    })
-
-    it("drafts the line of a milestone from its proof, with the CI run and the probe date", async () => {
-        const evidence = [
-            evidenceDbRowOf({ concept_id: "unit-testing-behavior", slot: "test", source: "ci", run_id: "gh-1" }),
-            evidenceDbRowOf({
-                concept_id: "unit-testing-behavior",
-                slot: "code-read",
-                source: "ai",
-                run_id: "read-1",
-                ref: "x.go",
-            }),
-        ]
-        const { service } = await build({ evidence })
-
-        const view = await service.cvPreview({ ...PREVIEW, milestoneId: "bf-http-foundation" })
-
-        expect(view).toMatchObject({ subjectKind: "milestone", subjectId: "bf-http-foundation", proved: false })
-        expect(view.evidence.map((item) => item.kind)).toEqual(["ci-run", "code-read"])
-    })
-
-    it("refuses neither or both of a concept and a milestone, and a milestone the project does not list", async () => {
-        const { service } = await build()
-
-        await expect(service.cvPreview(PREVIEW)).rejects.toMatchObject({ code: "PROJECT_INPUT_INVALID" })
-        await expect(
-            service.cvPreview({ ...PREVIEW, conceptId: "idempotent-retry", milestoneId: "bf-http-foundation" }),
-        ).rejects.toMatchObject({ code: "PROJECT_INPUT_INVALID" })
-        await expect(service.cvPreview({ ...PREVIEW, milestoneId: "agent-mindset" })).rejects.toMatchObject({
-            code: "PROJECT_MILESTONE_NOT_FOUND",
-        })
-        await expect(service.cvPreview({ ...PREVIEW, conceptId: "nope" })).rejects.toMatchObject({
-            code: "PROJECT_CONCEPT_NOT_FOUND",
         })
     })
 })

@@ -15,7 +15,6 @@ export class GetHarnessPackHandler extends ICQRSHandler<GetHarnessPackQuery, Har
     }
 
     protected override process(query: GetHarnessPackQuery): Promise<HarnessPack> {
-        const { kind, key } = query.params.request
-        return this.harness.pack(kind, key)
+        return this.harness.pack(query.params.request.kind, query.params.request.key)
     }
 }

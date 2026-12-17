@@ -1,32 +1,35 @@
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { Test } from "@nestjs/testing"
-import { mock, mockEntityManager } from "@starci/jest-preset"
+import { mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { isRecord } from "@modules/platform/primitives"
 import { HarnessErrorCode } from "./errors/harness.error"
 import type { HarnessRunRow } from "./harness.contracts"
 import { HarnessReadService } from "./harness-read.service"
 import { HARNESS_OPTIONS } from "./harness.decorators"
-import type { ContentRow, PackRow, ProofRow } from "./persistence/harness.rows"
-import {
-    SELECT_BINDINGS,
-    SELECT_PACK,
-    SELECT_PROOFS,
-    SELECT_PUBLISHED_KIND,
-    SELECT_PUBLISHED_ONE,
-} from "./persistence/harness.sql"
+import { HARNESS_MESSAGES } from "./messages/harness.messages"
+import { HarnessBuildBindingEntity } from "./persistence/entities/harness-build-binding.entity"
+import { HarnessContentEntity } from "./persistence/entities/harness-content.entity"
+import { HarnessStageProofEntity } from "./persistence/entities/harness-stage-proof.entity"
 
 const LEARNER = "20000000-0000-4000-8000-000000000002"
 
-const row = (kind: string, key: string, content: Record<string, unknown>): ContentRow => ({
-    kind,
-    content_key: key,
-    version: "v",
-    content_hash: "h",
-    sort_index: 1,
-    content,
-})
+const contentRow = (kind: string, contentKey: string, content: Record<string, unknown>): HarnessContentEntity =>
+    Object.assign(new HarnessContentEntity(), {
+        id: "10000000-0000-4000-8000-000000000001",
+        kind,
+        contentKey,
+        version: "v",
+        contentHash: "h",
+        status: "published",
+        sortIndex: 1,
+        content,
+        pack: null,
+        packSha256: null,
+        importedAt: new Date("2026-11-17T00:00:00.000Z"),
+    })
 
-const BUILD = row("build", "agent-cli", {
+const BUILD = contentRow("build", "agent-cli", {
     id: "agent-cli",
     order: 1,
     title: { vi: "Agent", en: "Agent" },
@@ -38,7 +41,7 @@ const BUILD = row("build", "agent-cli", {
     ],
     packPaths: [],
 })
-const GUIDE = row("guide", "claude/claude-md", {
+const GUIDE = contentRow("guide", "claude/claude-md", {
     tool: "claude",
     slug: "claude-md",
     order: 1,
@@ -49,7 +52,7 @@ const GUIDE = row("guide", "claude/claude-md", {
     sections: [{ id: "one", order: 1, title: { vi: "Mot", en: "One" }, body: { vi: "v", en: "e" }, run: ["ls"] }],
     contentHash: "h",
 })
-const PROBE = row("probe", "claude/p", {
+const PROBE = contentRow("probe", "claude/p", {
     id: "p",
     tool: "claude",
     order: 1,
@@ -58,7 +61,7 @@ const PROBE = row("probe", "claude/p", {
     fix: { vi: "Tao", en: "Create" },
     yaml: "id: p",
 })
-const TRAP = row("trap", "t", {
+const TRAP = contentRow("trap", "t", {
     id: "t",
     order: 1,
     title: { vi: "Bay", en: "Trap" },
@@ -71,50 +74,53 @@ const TRAP = row("trap", "t", {
 })
 
 interface Options {
-    readonly one?: ReadonlyArray<ContentRow>
-    readonly proofs?: ReadonlyArray<ProofRow>
-    readonly pack?: ReadonlyArray<PackRow>
+    readonly one?: HarnessContentEntity | null
+    readonly proofs?: ReadonlyArray<HarnessStageProofEntity>
+    readonly pack?: HarnessContentEntity | null
     readonly bound?: string | null
 }
 
 const build = async (options: Options = {}) => {
-    const em = mockEntityManager({
-        query: [
-            [SELECT_PUBLISHED_KIND, [BUILD]],
-            [SELECT_PUBLISHED_ONE, [...(options.one ?? [GUIDE])]],
-            [SELECT_PROOFS, [...(options.proofs ?? [])]],
-            [SELECT_BINDINGS, []],
-            [SELECT_PACK, [...(options.pack ?? [])]],
-        ],
-    })
-    const kinds: Record<string, ReadonlyArray<ContentRow>> = {
+    const kinds: Record<string, ReadonlyArray<HarnessContentEntity>> = {
         build: [BUILD],
         guide: [GUIDE],
         probe: [PROBE],
         trap: [TRAP],
     }
-    em.query.mockImplementation(((text: unknown, params?: ReadonlyArray<unknown>) => {
-        if (text === SELECT_PUBLISHED_KIND) return Promise.resolve([...(kinds[String(params?.[0])] ?? [])])
-        if (text === SELECT_PUBLISHED_ONE) return Promise.resolve([...(options.one ?? [GUIDE])])
-        if (text === SELECT_PROOFS) return Promise.resolve([...(options.proofs ?? [])])
-        if (text === SELECT_BINDINGS) {
-            return Promise.resolve(
-                options.bound === undefined || options.bound === null
-                    ? []
-                    : [
-                          {
-                              build_id: "agent-cli",
-                              learner_id: LEARNER,
-                              binding_id: "b1",
-                              repository: options.bound,
-                              repository_id: null,
-                          },
-                      ],
-            )
-        }
-        if (text === SELECT_PACK) return Promise.resolve([...(options.pack ?? [])])
-        return Promise.reject(new Error("unstubbed"))
-    }) as never)
+    const bindings: Array<HarnessBuildBindingEntity> =
+        options.bound === undefined || options.bound === null
+            ? []
+            : [
+                  Object.assign(new HarnessBuildBindingEntity(), {
+                      id: "10000000-0000-4000-8000-000000000002",
+                      buildId: "agent-cli",
+                      learnerId: LEARNER,
+                      bindingId: "b1",
+                      repository: options.bound,
+                      repositoryId: null,
+                      boundAt: new Date("2026-11-17T00:00:00.000Z"),
+                  }),
+              ]
+    const em = mockEntityManager({
+        find: [
+            [HarnessContentEntity, [BUILD]],
+            [HarnessBuildBindingEntity, bindings],
+        ],
+        findOne: [HarnessContentEntity, options.one === undefined ? GUIDE : options.one],
+    })
+    em.find.mockImplementation((entity: unknown, opts?: unknown) => {
+        if (entity === HarnessBuildBindingEntity) return Promise.resolve(bindings)
+        const where = isRecord(opts) && isRecord(opts["where"]) ? opts["where"] : null
+        const kind = typeof where?.["kind"] === "string" ? where["kind"] : ""
+        return Promise.resolve([...(kinds[kind] ?? [])])
+    })
+    em.findOne.mockImplementation((_entity: unknown, opts?: unknown) => {
+        const where = isRecord(opts) && isRecord(opts["where"]) ? opts["where"] : null
+        if (where !== null && "pack" in where) return Promise.resolve(options.pack ?? null)
+        return Promise.resolve(options.one === undefined ? GUIDE : options.one)
+    })
+    const proofList = [...(options.proofs ?? [])]
+    queueQueryBuilders(em, [{ getMany: proofList }, { getMany: proofList }, { getMany: proofList }])
     const moduleRef = await Test.createTestingModule({
         providers: [
             HarnessReadService,
@@ -137,19 +143,19 @@ const DOCTOR: HarnessRunRow = {
     at: "2026-11-17T01:00:00.000Z",
 }
 
-describe("HarnessReadService", () => {
+describe("HarnessReadService builds and hub", () => {
     it("lists the builds with the progress of the learner, proof from the attested rows and the bound project", async () => {
         const reads = await build({
             proofs: [
-                {
-                    build_id: "agent-cli",
-                    stage_id: "s1",
-                    e2e_id: "a",
+                Object.assign(new HarnessStageProofEntity(), {
+                    buildId: "agent-cli",
+                    stageId: "s1",
+                    e2eId: "a",
                     passed: true,
-                    run_id: "r",
-                    commit_sha: "abc",
-                    recorded_at: "2026-11-17T02:00:00.000Z",
-                },
+                    runId: "r",
+                    commitSha: "abc",
+                    recordedAt: new Date("2026-11-17T02:00:00.000Z"),
+                }),
             ],
             bound: "learner/agent",
         })
@@ -177,10 +183,12 @@ describe("HarnessReadService", () => {
             ["use", 1],
             ["docs", 0],
         ])
-        expect(hub.parts[0]?.title).toBe("Xây")
+        expect(hub.parts[0]?.title).toBe(HARNESS_MESSAGES.vi["part.build.title"])
         expect((await reads.hub(LEARNER, "en", [], [])).parts[1]?.title).toBe("Use")
     })
+})
 
+describe("HarnessReadService guides, doctor, trials and packs", () => {
     it("lists the guides and docs as plain text pages and nothing of a build, a probe or a trap", async () => {
         const reads = await build()
 
@@ -237,8 +245,13 @@ describe("HarnessReadService", () => {
     })
 
     it("answers a pack with its hash and version, and an unknown one as HARNESS_NOT_FOUND", async () => {
-        const found = await build({ pack: [{ version: "v1", pack: Buffer.from("tgz"), pack_sha256: "f".repeat(64) }] })
-        const missing = await build({ pack: [], one: [] })
+        const packRow = Object.assign(new HarnessContentEntity(), {
+            version: "v1",
+            pack: Buffer.from("tgz"),
+            packSha256: "f".repeat(64),
+        })
+        const found = await build({ pack: packRow })
+        const missing = await build({ pack: null, one: null })
 
         await expect(found.pack("build", "agent-cli")).resolves.toEqual({
             content: Buffer.from("tgz"),

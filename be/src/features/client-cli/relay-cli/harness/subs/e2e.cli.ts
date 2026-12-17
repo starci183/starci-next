@@ -1,4 +1,4 @@
-import { Command, CommandRunner, Option } from "nest-commander"
+import { CommandRunner, Option, SubCommand } from "nest-commander"
 import { InjectRelayClient, type RelayClientPort } from "@modules/integrations/relay-client"
 
 /** The options of `starci-relay harness e2e`. */
@@ -11,7 +11,7 @@ export interface HarnessE2eCliOptions {
     readonly yes: boolean
 }
 
-@Command({
+@SubCommand({
     name: "e2e",
     arguments: "[build]",
     description:

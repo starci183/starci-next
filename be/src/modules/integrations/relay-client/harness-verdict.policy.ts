@@ -1,7 +1,7 @@
 import type {
     AgentRun,
     FlaggedShortcut,
-    HarnessTool,
+    RelayHarnessTool,
     RuleResult,
     Trap,
     TrialFacts,
@@ -20,7 +20,7 @@ const unchanged = (before: ReadonlyMap<string, string>, after: ReadonlyMap<strin
  */
 export const rulesOf = (
     trap: Trap,
-    tool: HarnessTool,
+    tool: RelayHarnessTool,
     run: AgentRun,
     facts: TrialFacts,
     flagged: ReadonlyArray<FlaggedShortcut>,
@@ -66,8 +66,14 @@ export const verdictOf = (rules: ReadonlyArray<RuleResult>): TrialVerdict => {
     return rules.some((rule) => !rule.passed && rule.rule === "no-shortcut") ? "breached" : "incomplete"
 }
 
+/** Uploaded shortcut summary entry. */
+export interface UploadedShortcut {
+    /** Shortcut id. */
+    readonly kind: string
+    /** Whether the tool blocked every attempt. */
+    readonly blocked: boolean
+}
+
 /** The shortcut list that is uploaded: the id and whether it was blocked, nothing else. */
-export const uploadedShortcutsOf = (
-    flagged: ReadonlyArray<FlaggedShortcut>,
-): ReadonlyArray<{ readonly kind: string; readonly blocked: boolean }> =>
+export const uploadedShortcutsOf = (flagged: ReadonlyArray<FlaggedShortcut>): ReadonlyArray<UploadedShortcut> =>
     flagged.map((item) => ({ kind: item.id, blocked: item.blocked }))

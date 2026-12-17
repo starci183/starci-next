@@ -188,7 +188,15 @@ export interface McpOpenerChoice {
     readonly explanation?: string
 }
 
-/** One question of the five-question opener of Bản chất. */
+/** Released answer key for an opener question once submitted. */
+export interface McpOpenerAnswer {
+    /** Choice id that is correct. */
+    readonly correctChoiceId: string
+    /** Explanation for the correct choice. */
+    readonly explanation: string
+}
+
+/** One question of the five-question opener of Essentials. */
 export interface McpOpenerQuestion {
     /** The question id. */
     readonly id: string
@@ -203,10 +211,10 @@ export interface McpOpenerQuestion {
     /** True when the learner submitted an answer in the app, which releases the key below. */
     readonly answered: boolean
     /** The right choice and why, once answered; null before, because the key leaves the server only after a submit. */
-    readonly answer: { readonly correctChoiceId: string; readonly explanation: string } | null
+    readonly answer: McpOpenerAnswer | null
 }
 
-/** A scenario of Kịch bản with everything the lesson page shows. */
+/** A scenario of Scenarios with everything the lesson page shows. */
 export interface McpLessonScenario {
     /** The scenario id. */
     readonly id: string
@@ -244,6 +252,36 @@ export interface McpCodeWalkEntry {
     readonly why: string | null
 }
 
+/** One rubric criterion shown for a challenge rung. */
+export interface McpChallengeRubricCriterion {
+    /** Criterion id. */
+    readonly id: string
+    /** Criterion text. */
+    readonly criterion: string
+    /** Point weight. */
+    readonly points: number
+    /** Whether missing this criterion fails the challenge. */
+    readonly isCritical: boolean
+}
+
+/** One choice of an essence-check question. */
+export interface McpChallengeQuestionChoice {
+    /** Choice id. */
+    readonly id: string
+    /** Choice label. */
+    readonly label: string
+}
+
+/** One essence-check question attached to a challenge rung. */
+export interface McpChallengeQuestion {
+    /** Question id. */
+    readonly id: string
+    /** Question prompt. */
+    readonly prompt: string
+    /** Available choices. */
+    readonly choices: ReadonlyArray<McpChallengeQuestionChoice>
+}
+
 /** One rung of the challenge ladder as the lesson page shows it: the brief and the rubric, never the hidden scenarios. */
 export interface McpLessonChallenge {
     /** The challenge id. */
@@ -255,20 +293,49 @@ export interface McpLessonChallenge {
     /** The brief, markdown. */
     readonly brief: string
     /** The rubric criteria as the learner reads them. */
-    readonly rubric: ReadonlyArray<{
-        readonly id: string
-        readonly criterion: string
-        readonly points: number
-        readonly isCritical: boolean
-    }>
+    readonly rubric: ReadonlyArray<McpChallengeRubricCriterion>
     /** How many hidden scenarios judge it; they are counted, never named. */
     readonly hiddenScenarios: number
     /** The essence-check questions (no key). */
-    readonly questions: ReadonlyArray<{
-        readonly id: string
-        readonly prompt: string
-        readonly choices: ReadonlyArray<{ readonly id: string; readonly label: string }>
-    }>
+    readonly questions: ReadonlyArray<McpChallengeQuestion>
+}
+
+/** One reference link on a lesson. */
+export interface McpLessonReference {
+    /** Display label. */
+    readonly label: string
+    /** Optional URL. */
+    readonly url: string | null
+    /** Citation text. */
+    readonly citation: string
+}
+
+/** One invariant item shown on a lesson. */
+export interface McpLessonInvariant {
+    /** Invariant id. */
+    readonly id: string
+    /** Invariant statement. */
+    readonly text: string
+}
+
+/** One component of a lesson architecture diagram. */
+export interface McpArchitectureComponent {
+    /** Component name. */
+    readonly name: string
+    /** Optional port label. */
+    readonly port: string | null
+    /** Optional role summary. */
+    readonly role: string | null
+    /** Invariants held by this component. */
+    readonly invariants: ReadonlyArray<string>
+}
+
+/** Architecture diagram and component list of a lesson. */
+export interface McpLessonArchitecture {
+    /** Mermaid diagram source. */
+    readonly diagram: string
+    /** Components participating in the diagram. */
+    readonly components: ReadonlyArray<McpArchitectureComponent>
 }
 
 /** A whole lesson as the learner's AI reads it: every part the learner may read, in full. */
@@ -290,11 +357,7 @@ export interface McpLesson {
     /** The prerequisites. */
     readonly prerequisites: ReadonlyArray<string>
     /** The references. */
-    readonly references: ReadonlyArray<{
-        readonly label: string
-        readonly url: string | null
-        readonly citation: string
-    }>
+    readonly references: ReadonlyArray<McpLessonReference>
     /** Whether the learner holds Premium. */
     readonly isPremium: boolean
     /** The parts the learner may not read; they have no text anywhere in this answer. */
@@ -304,19 +367,11 @@ export interface McpLesson {
     /** Part 1: the five-question opener. */
     readonly opener: ReadonlyArray<McpOpenerQuestion>
     /** Part 2: the invariants (also named by part 3). */
-    readonly invariants: ReadonlyArray<{ readonly id: string; readonly text: string }>
+    readonly invariants: ReadonlyArray<McpLessonInvariant>
     /** How many more invariants only the hidden challenge scenarios judge; they are counted, never named. */
     readonly hiddenInvariants: number
     /** Part 2: the architecture diagram (mermaid) and its components, when the lesson carries them as data. */
-    readonly architecture: {
-        readonly diagram: string
-        readonly components: ReadonlyArray<{
-            readonly name: string
-            readonly port: string | null
-            readonly role: string | null
-            readonly invariants: ReadonlyArray<string>
-        }>
-    } | null
+    readonly architecture: McpLessonArchitecture | null
     /** Part 2: the code walk. */
     readonly codeWalk: ReadonlyArray<McpCodeWalkEntry>
     /** Part 3: the scenarios. */

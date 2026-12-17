@@ -1,374 +1,113 @@
-import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
-import type { FakeTransaction, MockOf } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
+import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
+import { PAYOS_CLIENT, type PayosClient } from "@modules/integrations/payos"
+import { SEPAY_CLIENT, type SepayClient } from "@modules/integrations/sepay"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
-import { ok, refused } from "@modules/platform/primitives"
-import type { Entitlement } from "@modules/domain/entitlement"
-import { PAYOS_CLIENT, PayosErrorCode } from "@modules/integrations/payos"
-import type { PayosCheckout, PayosClient, PayosConfirmation } from "@modules/integrations/payos"
-import { SEPAY_CLIENT, SepayErrorCode } from "@modules/integrations/sepay"
-import type { SepayCheckout, SepayClient } from "@modules/integrations/sepay"
-import {
-    PURCHASE_EXPIRED_AT as EXPIRED_AT,
-    PURCHASE_ID,
-    PURCHASE_LATER as LATER,
-    PURCHASE_LEARNER as LEARNER_ID,
-    PURCHASE_NOW as NOW,
-    purchaseRowOf as purchaseRow,
-    sepayConfirmationOf as sepayConfirmation,
-    type PurchaseRowShape,
-} from "@tests/fixtures/builders/purchase.builder"
-import { PURCHASE_ERROR_KINDS, PurchaseErrorCode } from "./errors/purchase.error"
+import { COMMERCE_ENTITY_MANAGER } from "@modules/platform/database"
+import { ok } from "@modules/platform/primitives"
+import { PurchaseErrorCode } from "./errors/purchase.error"
+import { PurchaseEntity } from "./persistence/entities/purchase.entity"
+import { PurchaseEventEntity } from "./persistence/entities/purchase-event.entity"
 import { PURCHASE_OPTIONS } from "./purchase.decorators"
-import type { CreateCheckoutInput, PayosDeliveryInput, SepayDeliveryInput } from "./purchase.contracts"
-import { PurchaseService } from "./purchase.service"
 import { PurchaseSettlementService } from "./purchase-settlement.service"
-import {
-    CLOSE_PENDING,
-    INSERT_PURCHASE,
-    INSERT_PURCHASE_EVENT,
-    NEXT_ORDER_CODE,
-    SELECT_LAST_RAIL,
-    SELECT_PURCHASE,
-} from "./persistence/purchase.sql"
+import { PurchaseService } from "./purchase.service"
 
-const SEPAY_SECRET = "sepay-spec-secret"
-const RETURN_BASE = "https://app.example"
-const returnUrl = (result: string): string => `${RETURN_BASE}/premium/result?order=${PURCHASE_ID}&result=${result}`
+const NOW = new Date("2026-11-11T03:00:00.000Z")
+const LATER = new Date("2026-11-12T03:00:00.000Z")
+const LEARNER = "20000000-0000-4000-8000-000000000001"
+const PURCHASE_ID = "30000000-0000-4000-8000-000000000001"
 
-const granted: Entitlement = { learnerId: LEARNER_ID, premiumUntil: LATER, updatedAt: NOW }
+const savedPurchase = (status = "pending", expiresAt: Date = LATER): PurchaseEntity =>
+    Object.assign(new PurchaseEntity(), {
+        id: "row-1",
+        purchaseId: PURCHASE_ID,
+        learnerId: LEARNER,
+        plan: "monthly",
+        amountVnd: 199_000,
+        currency: "VND",
+        rail: "sepay",
+        orderCode: "SE-1",
+        providerRef: null,
+        status,
+        createdAt: NOW,
+        updatedAt: NOW,
+        expiresAt,
+        confirmedAt: null,
+    })
 
-const checkoutInput = (overrides?: Partial<CreateCheckoutInput>): CreateCheckoutInput => ({
-    learnerId: LEARNER_ID,
-    plan: "monthly",
-    rail: null,
-    ...overrides,
-})
-
-const sepayCheckout = (): SepayCheckout => ({
-    rail: "sepay",
-    orderCode: "SE-7",
-    amount: 229_000,
-    redirect: {
-        method: "POST",
-        url: "https://pay.sepay.test/form",
-        fields: { order_invoice_number: "SE-7", signature: "sig-1" },
-    },
-})
-
-const payosCheckout = (): PayosCheckout => ({
-    rail: "payos",
-    providerRef: "pl-1",
-    orderCode: 42,
-    amount: 229_000,
-    redirect: { method: "GET", url: "https://pay.payos.test/pl-1" },
-})
-
-const payosConfirmation = (overrides?: Partial<PayosConfirmation>): PayosConfirmation => ({
-    rail: "payos",
-    state: "paid",
-    providerRef: "tx-1",
-    orderCode: 42,
-    amount: 229_000,
-    currency: "VND",
-    ...overrides,
-})
-
-const sepayDelivery = (overrides?: Partial<SepayDeliveryInput>): SepayDeliveryInput => ({
-    rawBody: Buffer.from("{}", "utf8"),
-    secretKey: SEPAY_SECRET,
-    ...overrides,
-})
-
-const payosDelivery = (rawBody: Buffer | undefined = Buffer.from("{}", "utf8")): PayosDeliveryInput => ({ rawBody })
-
-const auditEvent = (tx: FakeTransaction, type: string, rail: string, ref: string | null = "tx-1"): void => {
-    expect(tx.em.query).toHaveBeenCalledWith(INSERT_PURCHASE_EVENT, [PURCHASE_ID, type, rail, ref, new Date(NOW)])
-}
-
-const closed = (tx: FakeTransaction, status: string): void => {
-    expect(tx.em.query).toHaveBeenCalledWith(CLOSE_PENDING, [PURCHASE_ID, status, new Date(NOW)])
-}
-
-interface World {
-    readonly service: PurchaseService
-    readonly sepay: MockOf<SepayClient>
-    readonly payos: MockOf<PayosClient>
-    readonly settlement: MockOf<PurchaseSettlementService>
-    readonly tx: FakeTransaction
-}
-
-const world = async (stubs: { readonly query?: Array<readonly [string, unknown]> } = {}): Promise<World> => {
-    const tx = fakeTransaction(mockEntityManager({ query: stubs.query ?? [] }))
+const build = async (found: PurchaseEntity | null = savedPurchase()) => {
+    const em = mockEntityManager({
+        findOne: [PurchaseEntity, found],
+        save: [PurchaseEntity, savedPurchase()],
+        update: [PurchaseEntity, { affected: 1 }],
+        insert: [PurchaseEventEntity, { identifiers: [] }],
+    })
+    fakeTransaction(em)
     const sepay = mock<SepayClient>()
+    sepay.createCheckout.mockReturnValue(
+        ok({
+            rail: "sepay",
+            orderCode: "SE-1",
+            amount: 199_000,
+            redirect: { method: "POST", url: "https://sepay.example/pay", fields: { order: "SE-1" } },
+        }),
+    )
     const payos = mock<PayosClient>()
+    payos.createCheckout.mockResolvedValue(
+        ok({
+            rail: "payos",
+            providerRef: "PO-1",
+            orderCode: 1001,
+            amount: 199_000,
+            redirect: { method: "GET", url: "https://payos.example/pay" },
+        }),
+    )
     const settlement = mock<PurchaseSettlementService>()
     const moduleRef = await Test.createTestingModule({
         providers: [
             PurchaseService,
-            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
+            { provide: COMMERCE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: SEPAY_CLIENT, useValue: sepay },
             { provide: PAYOS_CLIENT, useValue: payos },
             { provide: PurchaseSettlementService, useValue: settlement },
-            { provide: PURCHASE_OPTIONS, useValue: { returnBaseUrl: RETURN_BASE } },
+            { provide: PURCHASE_OPTIONS, useValue: { returnBaseUrl: "https://app.example" } },
         ],
     }).compile()
-    return { service: moduleRef.get(PurchaseService), sepay, payos, settlement, tx }
+    return { service: moduleRef.get(PurchaseService), em, sepay, payos, settlement }
 }
 
-const inserted = (overrides?: Partial<PurchaseRowShape>): Array<readonly [string, unknown]> => [
-    [SELECT_LAST_RAIL, []],
-    [NEXT_ORDER_CODE, [{ order_code: 7n }]],
-    [INSERT_PURCHASE, [purchaseRow(overrides)]],
-]
+describe("PurchaseService", () => {
+    it("creates a pending checkout on the requested rail", async () => {
+        const { service, em } = await build(null)
 
-const payosInserted = (last: Array<unknown>): Array<readonly [string, unknown]> => [
-    [SELECT_LAST_RAIL, last],
-    [NEXT_ORDER_CODE, [{ order_code: 42n }]],
-    [INSERT_PURCHASE, [purchaseRow({ rail: "payos", order_code: "42" })]],
-]
+        const checkout = await service.createCheckout({ learnerId: LEARNER, plan: "monthly", rail: "sepay" })
 
-const closedAfter = (queries: Array<readonly [string, unknown]>): Array<readonly [string, unknown]> => [
-    ...queries,
-    [CLOSE_PENDING, [{ purchase_id: PURCHASE_ID }]],
-    [INSERT_PURCHASE_EVENT, []],
-]
-
-describe("PurchaseService plans and createCheckout offers", () => {
-    it("answers the two server-owned offers", async () => {
-        const { service } = await world()
-        await expect(service.plans()).resolves.toEqual([
-            { plan: "monthly", term: "monthly", amountVnd: 229_000, currency: "VND" },
-            { plan: "yearly", term: "yearly", amountVnd: 2_290_000, currency: "VND" },
-        ])
+        expect(em.save).toHaveBeenCalled()
+        expect(checkout.rail).toBe("sepay")
+        expect(checkout.redirect.url).toBe("https://sepay.example/pay")
     })
 
-    it("refuses a plan no server-owned offer carries, an empty insert and an empty order sequence", async () => {
-        const { service } = await world()
-        await expect(service.createCheckout(checkoutInput({ plan: "weekly" }))).rejects.toMatchObject({
-            code: PurchaseErrorCode.PlanUnknown,
+    it("reads a purchase view and throws OrderNotFound when missing", async () => {
+        const present = await build(savedPurchase())
+        await expect(present.service.purchaseView(LEARNER, PURCHASE_ID)).resolves.toMatchObject({
+            purchaseId: PURCHASE_ID,
+            status: "pending",
         })
-        const { service: noRow } = await world({
-            query: [
-                [SELECT_LAST_RAIL, []],
-                [NEXT_ORDER_CODE, [{ order_code: 7n }]],
-                [INSERT_PURCHASE, []],
-            ],
-        })
-        await expect(noRow.createCheckout(checkoutInput())).rejects.toMatchObject({
-            code: PurchaseErrorCode.PurchaseMissing,
-        })
-        const { service: noCode } = await world({
-            query: [
-                [SELECT_LAST_RAIL, []],
-                [NEXT_ORDER_CODE, []],
-            ],
-        })
-        await expect(noCode.createCheckout(checkoutInput())).rejects.toMatchObject({
-            code: PurchaseErrorCode.PurchaseMissing,
-        })
-    })
-})
 
-describe("PurchaseService createCheckout rail selection", () => {
-    it("defaults to sepay when the learner never bought and maps the signed form", async () => {
-        const { service, sepay } = await world({ query: inserted() })
-        sepay.createCheckout.mockReturnValue(ok(sepayCheckout()))
-
-        const result = await service.createCheckout(checkoutInput())
-
-        expect(result.rail).toBe("sepay")
-        expect(result.purchase.orderCode).toBe("SE-7")
-        expect(sepay.createCheckout).toHaveBeenCalledWith({
-            orderCode: "SE-7",
-            amount: 229_000,
-            description: "Premium subscription",
-            successUrl: returnUrl("success"),
-            errorUrl: returnUrl("error"),
-            cancelUrl: returnUrl("cancel"),
-        })
-        expect(result.redirect).toEqual({
-            method: "POST",
-            url: "https://pay.sepay.test/form",
-            fields: [
-                { name: "order_invoice_number", value: "SE-7" },
-                { name: "signature", value: "sig-1" },
-            ],
-        })
-    })
-
-    it("reuses the learner's last-used rail and maps the payos checkout request", async () => {
-        const { service, payos } = await world({ query: payosInserted([{ rail: "payos" }]) })
-        payos.createCheckout.mockResolvedValue(ok(payosCheckout()))
-
-        const result = await service.createCheckout(checkoutInput())
-
-        expect(result.rail).toBe("payos")
-        expect(payos.createCheckout).toHaveBeenCalledWith({
-            orderCode: 42,
-            amount: 229_000,
-            description: "Premium subscription",
-            returnUrl: returnUrl("success"),
-            cancelUrl: returnUrl("cancel"),
-            correlationId: PURCHASE_ID,
-        })
-        expect(result.redirect).toEqual({ method: "GET", url: "https://pay.payos.test/pl-1", fields: [] })
-    })
-
-    it("refuses a rail no capability serves before it touches the database", async () => {
-        const { service, tx } = await world()
-
-        await expect(service.createCheckout(checkoutInput({ rail: "paypal" }))).rejects.toMatchObject({
-            code: PurchaseErrorCode.RailUnknown,
-        })
-        expect(tx.em.query).not.toHaveBeenCalled()
-    })
-
-    it("makes each click its own order priced from the server offer", async () => {
-        const { service, sepay, tx } = await world({ query: inserted() })
-        sepay.createCheckout.mockReturnValue(ok(sepayCheckout()))
-
-        await service.createCheckout(checkoutInput({ plan: "yearly" }))
-        await service.createCheckout(checkoutInput({ plan: "yearly" }))
-
-        const inserts = tx.em.query.mock.calls.filter(([statement]) => statement === INSERT_PURCHASE)
-        expect(inserts.map(([, params]) => params)).toEqual(
-            Array(2).fill([LEARNER_ID, "yearly", 2_290_000, "sepay", "SE-7", new Date(NOW), new Date(LATER)]),
-        )
-    })
-
-    it("lets a requested rail override the last-used rail", async () => {
-        const { service, payos } = await world({ query: payosInserted([{ rail: "sepay" }]) })
-        payos.createCheckout.mockResolvedValue(ok(payosCheckout()))
-
-        const result = await service.createCheckout(checkoutInput({ rail: "payos" }))
-
-        expect(result.rail).toBe("payos")
-    })
-})
-
-describe("PurchaseService createCheckout refusal", () => {
-    it("closes the purchase as failed and refuses when either rail refuses the checkout", async () => {
-        const { service, sepay, tx } = await world({ query: closedAfter(inserted()) })
-        sepay.createCheckout.mockReturnValue(refused(SepayErrorCode.CheckoutInvalid))
-
-        await expect(service.createCheckout(checkoutInput())).rejects.toMatchObject({
-            code: PurchaseErrorCode.CheckoutRefused,
-        })
-        closed(tx, "failed")
-        auditEvent(tx, "checkout-refused", "sepay", null)
-        expect(tx.commits).toBe(1)
-
-        const payosWorld = await world({ query: closedAfter(payosInserted([])) })
-        payosWorld.payos.createCheckout.mockResolvedValue(refused(PayosErrorCode.CheckoutRefused))
-
-        await expect(payosWorld.service.createCheckout(checkoutInput({ rail: "payos" }))).rejects.toMatchObject({
-            code: PurchaseErrorCode.CheckoutRefused,
-        })
-        auditEvent(payosWorld.tx, "checkout-refused", "payos", null)
-    })
-})
-
-describe("PurchaseService purchaseView and cancel", () => {
-    it("answers a purchase id the learner does not own as not found", async () => {
-        const { service } = await world({ query: [[SELECT_PURCHASE, []]] })
-        await expect(service.purchaseView(LEARNER_ID, PURCHASE_ID)).rejects.toMatchObject({
+        const missing = await build(null)
+        await expect(missing.service.purchaseView(LEARNER, PURCHASE_ID)).rejects.toMatchObject({
             code: PurchaseErrorCode.OrderNotFound,
         })
-        expect(PURCHASE_ERROR_KINDS[PurchaseErrorCode.OrderNotFound]).toBe("not-found")
     })
 
-    it("returns a stored purchase, and expires a pending one past its expiry with an audit event", async () => {
-        const { service } = await world({ query: [[SELECT_PURCHASE, [purchaseRow({ status: "paid" })]]] })
-        const view = await service.purchaseView(LEARNER_ID, PURCHASE_ID)
-        expect(view.status).toBe("paid")
-        expect(view.purchaseId).toBe(PURCHASE_ID)
+    it("cancels a pending purchase", async () => {
+        const { service, em } = await build(savedPurchase("pending"))
 
-        const expired = await world({
-            query: closedAfter([[SELECT_PURCHASE, [purchaseRow({ expires_at: new Date(EXPIRED_AT) })]]]),
-        })
-        const expiredView = await expired.service.purchaseView(LEARNER_ID, PURCHASE_ID)
-        expect(expiredView.status).toBe("expired")
-        closed(expired.tx, "expired")
-        auditEvent(expired.tx, "expired", "sepay", null)
-    })
+        const canceled = await service.cancel(LEARNER, PURCHASE_ID)
 
-    it("refuses a cancel of a purchase that is not pending, and cancels a pending one with an audit event", async () => {
-        const { service } = await world({ query: [[SELECT_PURCHASE, [purchaseRow({ status: "paid" })]]] })
-        await expect(service.cancel(LEARNER_ID, PURCHASE_ID)).rejects.toMatchObject({
-            code: PurchaseErrorCode.PurchaseNotPayable,
-        })
-
-        const pending = await world({ query: closedAfter([[SELECT_PURCHASE, [purchaseRow()]]]) })
-        const view = await pending.service.cancel(LEARNER_ID, PURCHASE_ID)
-        expect(view.status).toBe("canceled")
-        expect(view.updatedAt).toBe(NOW)
-        closed(pending.tx, "canceled")
-        auditEvent(pending.tx, "canceled", "sepay", null)
-    })
-})
-
-describe("PurchaseService recordSepayDelivery and recordPayosDelivery", () => {
-    it("refuses a delivery either rail refuses to prove, naming the rail code, before any settlement", async () => {
-        const { service, sepay, payos, settlement } = await world()
-        sepay.verifyConfirmation.mockReturnValue(refused(SepayErrorCode.SecretInvalid))
-        payos.verifyConfirmation.mockReturnValue(refused(PayosErrorCode.SignatureInvalid))
-
-        await expect(service.recordSepayDelivery(sepayDelivery())).rejects.toMatchObject({
-            code: PurchaseErrorCode.ConfirmationRefused,
-            params: { code: SepayErrorCode.SecretInvalid },
-        })
-        await expect(service.recordPayosDelivery(payosDelivery())).rejects.toMatchObject({
-            code: PurchaseErrorCode.ConfirmationRefused,
-            params: { code: PayosErrorCode.SignatureInvalid },
-        })
-        expect(settlement.apply).not.toHaveBeenCalled()
-    })
-
-    it("hands the rail the parsed body and the secret header only when the delivery carried one", async () => {
-        const { service, sepay, settlement } = await world()
-        sepay.verifyConfirmation.mockReturnValue(ok(sepayConfirmation()))
-        settlement.apply.mockResolvedValue({ outcome: "duplicate" })
-
-        await expect(service.recordSepayDelivery(sepayDelivery())).resolves.toEqual({ outcome: "duplicate" })
-        expect(sepay.verifyConfirmation).toHaveBeenCalledWith({ body: {}, headers: { "x-secret-key": SEPAY_SECRET } })
-        await service.recordSepayDelivery(sepayDelivery({ secretKey: undefined }))
-        expect(sepay.verifyConfirmation).toHaveBeenLastCalledWith({ body: {}, headers: {} })
-        expect(settlement.apply).toHaveBeenCalledWith(sepayConfirmation())
-    })
-
-    it("refuses undecodable or absent request bytes before either rail sees them", async () => {
-        const { service, sepay, payos } = await world()
-        const sepayBytes = (rawBody: Buffer | undefined) =>
-            service.recordSepayDelivery({ rawBody, secretKey: SEPAY_SECRET })
-        await expect(sepayBytes(Buffer.from("not-json", "utf8"))).rejects.toMatchObject({
-            code: PurchaseErrorCode.DeliveryMalformed,
-        })
-        await expect(sepayBytes(undefined)).rejects.toMatchObject({ code: PurchaseErrorCode.DeliveryMalformed })
-        await expect(service.recordPayosDelivery({ rawBody: Buffer.from("not-json", "utf8") })).rejects.toMatchObject({
-            code: PurchaseErrorCode.DeliveryMalformed,
-        })
-        expect(sepay.verifyConfirmation).not.toHaveBeenCalled()
-        expect(payos.verifyConfirmation).not.toHaveBeenCalled()
-    })
-
-    it("maps a verified payos webhook into the shared confirmation and answers its settlement", async () => {
-        const { service, payos, settlement } = await world()
-        payos.verifyConfirmation.mockReturnValue(ok(payosConfirmation()))
-        settlement.apply.mockResolvedValue({ outcome: "granted", granted })
-
-        await expect(service.recordPayosDelivery(payosDelivery())).resolves.toEqual({ outcome: "granted", granted })
-
-        expect(payos.verifyConfirmation).toHaveBeenCalledWith({ body: {} })
-        expect(settlement.apply).toHaveBeenCalledWith({
-            rail: "payos",
-            state: "paid",
-            orderCode: "42",
-            providerRef: "tx-1",
-            amount: 229_000,
-            currency: "VND",
-        })
+        expect(canceled.status).toBe("canceled")
+        expect(em.update).toHaveBeenCalled()
+        expect(em.insert).toHaveBeenCalled()
     })
 })

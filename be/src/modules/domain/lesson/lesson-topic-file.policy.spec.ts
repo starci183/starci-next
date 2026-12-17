@@ -1,32 +1,43 @@
+import { Test } from "@nestjs/testing"
 import { topicSourceOf } from "./lesson-topic-file.policy"
+
+const TOPIC_FILE_POLICY: unique symbol = Symbol("lesson.topic-file-policy")
+
+const build = async (): Promise<typeof topicSourceOf> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: TOPIC_FILE_POLICY, useFactory: () => topicSourceOf }],
+    }).compile()
+    return moduleRef.get<typeof topicSourceOf>(TOPIC_FILE_POLICY)
+}
 
 const FILE = `
 schema: starci-next-seed-standard/essentials-topic@1
 status: draft
 author: ai-placeholder
-title: Độ tin cậy của API
+title: API Reliability
 from: starci-next-seed-standard essentials
 modules: []
 details:
-  description: "Cùng một yêu cầu gửi lại nhiều lần chỉ được tạo một kết quả."
+  description: "The same request sent multiple times must produce a single result."
   prerequisites:
-    - "Một yêu cầu HTTP đi qua backend thế nào."
+    - "How an HTTP request flows through the backend."
   related:
     - backend-framework
     - caching
 `
 
 describe("topicSourceOf", () => {
-    it("reads the title, where it comes from, the source modules and the page copy of a topic.yaml", () => {
-        expect(topicSourceOf(FILE)).toEqual({
+    it("reads the title, where it comes from, the source modules and the page copy of a topic.yaml", async () => {
+        const parse = await build()
+        expect(parse(FILE)).toEqual({
             issue: null,
             source: {
-                title: "Độ tin cậy của API",
+                title: "API Reliability",
                 from: "starci-next-seed-standard essentials",
                 modules: [],
                 details: {
-                    description: "Cùng một yêu cầu gửi lại nhiều lần chỉ được tạo một kết quả.",
-                    prerequisites: ["Một yêu cầu HTTP đi qua backend thế nào."],
+                    description: "The same request sent multiple times must produce a single result.",
+                    prerequisites: ["How an HTTP request flows through the backend."],
                     related: ["backend-framework", "caching"],
                 },
             },

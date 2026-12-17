@@ -11,12 +11,14 @@ type StageRowProps = {
     readonly duration: string
 }
 
+type StageTileProps = { readonly index: number; readonly state: MarkState }
+
 /**
- * The round tile of a stage (owner 2026-11-28: "số 1-5 phải hình tròn chứ"): Grammar's status mark, the plate the stage's state (waiting
+ * The round tile of a stage: Grammar's status mark, the plate the stage's state (waiting
  * neutral, running with its spinning ring, failed danger) and the stage's number its subject; a finished stage is the mark's own tick. The
  * setup's three steps are square step tiles; the relay's stages are round, because they are a run's progress, not steps the learner takes.
  */
-export const StageTile = (props: { readonly index: number; readonly state: MarkState }) =>
+export const StageTile = (props: StageTileProps) =>
     // A stage of the run is a line to read: the round 20 (owner 2026-11-28, the tile sizes), its state alone (empty, turning, tick, x).
     <IconTile state={props.state} ariaLabel={`${String(props.index + 1)}`} {...ITEM_TILE} />
 
@@ -51,7 +53,7 @@ export const LabBoot = (props: LabBootProps) => {
     const { boot, labels } = props
     return (
         <Section title={labels.title(boot.machine)} headingLevel={2} isLoading={props.isLoading}>
-            <Stack gap="row">
+            <Stack gap="inline">
                 {boot.stages.map((stage, index) => (
                     <Stack key={stage.id} gap="identity">
                         <StageRow index={index} state={stage.state} label={stage.label} duration={stage.duration} />

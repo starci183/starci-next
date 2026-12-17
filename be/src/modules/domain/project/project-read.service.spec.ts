@@ -1,7 +1,6 @@
 import { Test } from "@nestjs/testing"
-import { checkSetServiceOf } from "@tests/fixtures/builders/check-set.builder"
-import { ProjectCheckSetService } from "@modules/domain/project/project-check-set.service"
-import { builder, mock, mockEntityManager } from "@starci/jest-preset"
+import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
+import { builder, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import {
     ciRunRowOf,
     conceptRowOf,
@@ -11,23 +10,21 @@ import {
     PROJECT_LEARNER,
     projectRowOf,
 } from "@tests/fixtures/builders/project.builder"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+import { ProjectCiRunEntity } from "./persistence/entities/project-ci-run.entity"
+import { ProjectConceptEntity } from "./persistence/entities/project-concept.entity"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
+import { ProjectProbeRunEntity } from "./persistence/entities/project-probe-run.entity"
+import { ProjectProofEntity } from "./persistence/entities/project-proof.entity"
 import type { ConceptLessonRef } from "./project.contracts"
 import { PROJECT_OPTIONS } from "./project.decorators"
 import type { ProjectOptions } from "./project.options"
+import { ProjectCheckSetService } from "./project-check-set.service"
+import { PROJECT_ENTITLEMENT, type ProjectEntitlementPort } from "./project-entitlement.port"
 import type { ProjectLessonPort } from "./project-lesson.port"
 import { PROJECT_LESSONS } from "./project-lesson.port"
 import { ProjectReadService } from "./project-read.service"
-import {
-    SELECT_CONCEPTS,
-    SELECT_EVIDENCE,
-    SELECT_LAST_CI_RUNS,
-    SELECT_LAST_PROBE_RUNS,
-    SELECT_PROJECT,
-    SELECT_PROJECTS,
-    SELECT_PROVED_CONCEPTS,
-} from "./persistence/project.sql"
 
 const LESSONS = new Map<string, ConceptLessonRef>(
     ["idempotent-retry", "request-response-lifecycle", "health-probe-semantics", "unit-testing-behavior"].map((id) => [
@@ -36,44 +33,110 @@ const LESSONS = new Map<string, ConceptLessonRef>(
     ]),
 )
 
+const toProjectEntity = (row: ReturnType<typeof projectRowOf>): ProjectEntity =>
+    Object.assign(new ProjectEntity(), {
+        projectId: row.project_id,
+        learnerId: row.learner_id,
+        name: row.name,
+        kind: row.kind,
+        topic: row.topic,
+        language: row.language,
+        stack: row.stack,
+        track: row.track,
+        repoUrl: row.repo_url,
+        deployedUrl: row.deployed_url,
+        ciSecret: row.ci_secret,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    })
+
+const toEvidenceEntity = (row: ReturnType<typeof evidenceDbRowOf>): ProjectEvidenceEntity =>
+    Object.assign(new ProjectEvidenceEntity(), {
+        projectId: row.project_id,
+        conceptId: row.concept_id,
+        slot: row.slot,
+        source: row.source,
+        passed: row.passed,
+        ref: row.ref,
+        runId: row.run_id,
+        commitSha: row.commit_sha,
+        detail: row.detail,
+        at: row.at,
+    })
+
+const toConceptEntity = (row: ReturnType<typeof conceptRowOf>): ProjectConceptEntity =>
+    Object.assign(new ProjectConceptEntity(), {
+        projectId: row.project_id,
+        conceptId: row.concept_id,
+        location: row.location,
+        endpoint: row.endpoint,
+        sampleBody: row.sample_body,
+    })
+
+const toCiRunEntity = (row: ReturnType<typeof ciRunRowOf>): ProjectCiRunEntity =>
+    Object.assign(new ProjectCiRunEntity(), {
+        projectId: row.project_id,
+        runId: row.run_id,
+        commitSha: row.commit_sha,
+        passed: row.passed,
+        receivedAt: row.received_at,
+    })
+
+const toProbeRunEntity = (row: ReturnType<typeof probeRunRowOf>): ProjectProbeRunEntity =>
+    Object.assign(new ProjectProbeRunEntity(), {
+        projectId: row.project_id,
+        runId: row.run_id,
+        url: row.url,
+        passed: row.passed,
+        results: row.results,
+        at: row.at,
+    })
+
 interface World {
     readonly projects?: ReadonlyArray<ReturnType<typeof projectRowOf>>
     readonly evidence?: ReadonlyArray<ReturnType<typeof evidenceDbRowOf>>
     readonly premium?: boolean
+    readonly noRuns?: boolean
+    readonly provedOnly?: boolean
 }
 
 const build = async (world: World = {}, options: ProjectOptions = { freeMilestones: ["bf-http-foundation"] }) => {
-    const projects = world.projects ?? [projectRowOf()]
+    const projects = (world.projects ?? [projectRowOf()]).map((row) => toProjectEntity(row))
+    const evidenceEntities = (world.evidence ?? []).map((row) => toEvidenceEntity(row))
+    const conceptEntities = [toConceptEntity(conceptRowOf({ concept_id: "request-response-lifecycle" }))]
+    const ciRuns = world.noRuns === true ? [] : [toCiRunEntity(ciRunRowOf())]
+    const probeRuns = world.noRuns === true ? [] : [toProbeRunEntity(probeRunRowOf())]
+    const proofs = [
+        Object.assign(new ProjectProofEntity(), {
+            projectId: PROJECT_ID,
+            subject: "concept:unit-testing-behavior",
+            provedAt: new Date("2026-11-05T00:00:00.000Z"),
+        }),
+    ]
     const em = mockEntityManager({
-        query: [
-            [SELECT_PROJECTS, projects],
-            [SELECT_PROJECT, projects.slice(0, 1)],
-            [SELECT_EVIDENCE, world.evidence ?? []],
-            [SELECT_CONCEPTS, [conceptRowOf({ concept_id: "request-response-lifecycle" })]],
-            [SELECT_LAST_CI_RUNS, [ciRunRowOf()]],
-            [SELECT_LAST_PROBE_RUNS, [probeRunRowOf()]],
-            [
-                SELECT_PROVED_CONCEPTS,
-                [
-                    {
-                        project_id: PROJECT_ID,
-                        concept_id: "unit-testing-behavior",
-                        proved_at: new Date("2026-11-05T00:00:00.000Z"),
-                    },
-                ],
-            ],
+        find: [
+            [ProjectEntity, projects],
+            [ProjectConceptEntity, conceptEntities],
         ],
+        findOne: [ProjectEntity, projects[0] ?? null],
     })
-    const entitlement = mock<EntitlementService>()
+    const queryAnswers =
+        world.provedOnly === true
+            ? [{ getMany: proofs }]
+            : [{ getMany: evidenceEntities }, { getMany: ciRuns }, { getMany: probeRuns }]
+    queueQueryBuilders(em, queryAnswers)
+    const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(world.premium ?? false)
     const lessons = mock<ProjectLessonPort>()
     lessons.lessons.mockResolvedValue(LESSONS)
+    const checkSet = mock<ProjectCheckSetService>()
+    checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectReadService,
-            { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: ProjectCheckSetService, useValue: checkSet },
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
+            { provide: PROJECT_ENTITLEMENT, useValue: entitlement },
             { provide: PROJECT_LESSONS, useValue: lessons },
             { provide: PROJECT_OPTIONS, useValue: builder<ProjectOptions>({})(options) },
         ],
@@ -99,7 +162,7 @@ describe("ProjectReadService list", () => {
         const { service, em } = await build({ projects: [] })
 
         await expect(service.list({ learnerId: PROJECT_LEARNER, locale: "en" })).resolves.toEqual([])
-        expect(em.query).toHaveBeenCalledTimes(1)
+        expect(em.createQueryBuilder).not.toHaveBeenCalled()
     })
 
     it("shows each project with the concepts proved in it", async () => {
@@ -143,11 +206,7 @@ describe("ProjectReadService get", () => {
     })
 
     it("shows no CI run and no probe run before the first", async () => {
-        const { service, em } = await build()
-        em.query.mockImplementation((sql: unknown) => {
-            if (sql === SELECT_PROJECT) return Promise.resolve([projectRowOf()])
-            return Promise.resolve([])
-        })
+        const { service } = await build({ noRuns: true })
 
         await expect(service.get(LOOKUP)).resolves.toMatchObject({ lastCiRun: null, lastProbeRun: null })
     })
@@ -235,7 +294,7 @@ describe("ProjectReadService catalog", () => {
 
 describe("ProjectReadService provedConcepts", () => {
     it("lists the concepts a learner proved with the first proof time", async () => {
-        const { service } = await build()
+        const { service } = await build({ provedOnly: true })
 
         await expect(service.provedConcepts(PROJECT_LEARNER)).resolves.toEqual([
             { projectId: PROJECT_ID, conceptId: "unit-testing-behavior", provedAt: "2026-11-05T00:00:00.000Z" },

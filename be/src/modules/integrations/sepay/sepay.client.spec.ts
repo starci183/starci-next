@@ -48,7 +48,12 @@ const confirmation = {
     currency: "VND",
 }
 
-const build = async (channel: SepayOptions | null): Promise<{ client: SepayClient; logger: Logger }> => {
+interface SepayClientHarness {
+    readonly client: SepayClient
+    readonly logger: Logger
+}
+
+const build = async (channel: SepayOptions | null): Promise<SepayClientHarness> => {
     const logger = mock<Logger>()
     const moduleRef = await Test.createTestingModule({
         providers: [

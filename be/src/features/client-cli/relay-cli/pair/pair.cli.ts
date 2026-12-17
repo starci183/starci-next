@@ -14,6 +14,6 @@ export class PairCli extends CommandRunner {
 
     /** Pair this machine with the six-digit code the learner got on the web (typed with spaces, it arrives as several arguments). */
     async run(passed: Array<string>): Promise<void> {
-        await this.relay.pair(passed.join(" "))
+        await this.relay.pair(passed)
     }
 }

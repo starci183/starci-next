@@ -22,9 +22,9 @@ export interface LabCaseStatus {
     readonly invariant: string | null
     /** Every invariant the failing tests named, in report order, once each: what the lesson page marks red (the first one is `invariant`). */
     readonly invariants: ReadonlyArray<string>
-    /** What the failing assertion expected, as Jest prints it (`Expected: …`), or null. */
+    /** What the failing assertion expected, as Jest prints it (`Expected: ...`), or null. */
     readonly expected: string | null
-    /** What it got instead (`Received: …`), or null. */
+    /** What it got instead (`Received: ...`), or null. */
     readonly actual: string | null
     /** The first failure message, at most 500 characters, or null. */
     readonly message: string | null
@@ -34,11 +34,27 @@ export interface LabCaseStatus {
 const caseTagOf = (id: string): string => `[case:${id}]`
 
 const INVARIANT = /\[invariant:([a-z0-9-]+)\]/u
-const TAGS = /\s*\[(?:case|invariant):[a-z0-9-]+\]\s*/gu
+const TAGS = /\[(?:case|invariant):[a-z0-9-]+\]/gu
 /** The colour codes Jest writes into a failure message; they are noise outside a terminal. */
-const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "gu")
-const EXPECTED = /^\s*Expected(?: value)?:\s*(.+)$/mu
-const RECEIVED = /^\s*Received(?: value)?:\s*(.+)$/mu
+const ANSI = new RegExp(`${String.fromCodePoint(27)}\\[[0-9;]*m`, "gu")
+
+const prefixedValueOf = (message: string, prefixes: ReadonlyArray<string>): string | null => {
+    for (const rawLine of message.split("\n")) {
+        const line = rawLine.trim()
+        for (const prefix of prefixes) {
+            if (line.startsWith(prefix)) {
+                const rest = line.slice(prefix.length).trim()
+                if (rest.length > 0) return rest
+            }
+        }
+    }
+    return null
+}
+
+const caseStateOf = (ranCount: number, failedCount: number): LabCaseState => {
+    if (ranCount === 0) return "not-run"
+    return failedCount === 0 ? "green" : "red"
+}
 
 /** The invariant id a test names, in its name first and then in its failure message; null when it names none. */
 const invariantOfTest = (test: ScenarioCase): string | null =>
@@ -68,12 +84,12 @@ export const caseStatusOf = (tests: ReadonlyArray<ScenarioCase>, id: string): La
         first === undefined ? null : (INVARIANT.exec(first.name)?.[1] ?? INVARIANT.exec(message ?? "")?.[1] ?? null)
     return {
         id,
-        state: mine.length === 0 ? "not-run" : failed.length === 0 ? "green" : "red",
+        state: caseStateOf(mine.length, failed.length),
         failing: failed.map((test) => plainNameOf(test.name)),
         invariant,
         invariants: [...new Set(failed.flatMap((test) => invariantOfTest(test) ?? []))],
-        expected: message === null ? null : (EXPECTED.exec(message)?.[1]?.trim() ?? null),
-        actual: message === null ? null : (RECEIVED.exec(message)?.[1]?.trim() ?? null),
+        expected: message === null ? null : prefixedValueOf(message, ["Expected:", "Expected value:"]),
+        actual: message === null ? null : prefixedValueOf(message, ["Received:", "Received value:"]),
         message,
     }
 }

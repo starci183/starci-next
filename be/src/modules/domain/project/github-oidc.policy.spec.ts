@@ -1,5 +1,15 @@
 import { generateKeyPairSync, sign, type JsonWebKey } from "node:crypto"
+import { Test } from "@nestjs/testing"
 import { attestationOf, GITHUB_OIDC_ISSUER } from "./github-oidc.policy"
+
+const POLICY = Symbol("github-oidc-policy")
+const policy = { attestationOf }
+const build = async (): Promise<typeof policy> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: POLICY, useFactory: () => policy }],
+    }).compile()
+    return moduleRef.get<typeof policy>(POLICY)
+}
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 })
 const KEYS: ReadonlyArray<JsonWebKey> = [{ ...publicKey.export({ format: "jwk" }), kid: "k1", alg: "RS256" }]
@@ -33,8 +43,9 @@ const request = (token: string, repositoryId: string | null = null) => ({
 })
 
 describe("attestationOf", () => {
-    it("attests a run whose GitHub token names the bound repository, the commit and the run", () => {
-        expect(attestationOf(request(tokenOf({})), KEYS, "starci-next", NOW)).toEqual({
+    it("attests a run whose GitHub token names the bound repository, the commit and the run", async () => {
+        const { attestationOf: verifyToken } = await build()
+        expect(verifyToken(request(tokenOf({})), KEYS, "starci-next", NOW)).toEqual({
             kind: "attested",
             repositoryId: "42",
         })

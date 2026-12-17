@@ -20,7 +20,8 @@ import type {
     LabSubmitView,
     LessonLabActions,
 } from "./types"
-import { Confetti } from "../../leaves/Confetti"
+import type { ReactElement } from "react"
+import { Confetti } from "../../branches/Confetti"
 import { ITEM_TILE } from "../../leaves/Icon"
 
 /** What the submit page needs: the matrix, the command, the newest submission and the words. */
@@ -38,8 +39,10 @@ const toneOf = (outcome: LabSubmissionView["outcome"]) => {
     return outcome === "waiting" ? ("informative" as const) : ("negative" as const)
 }
 
+type MatrixProps = { readonly matrix: LabMatrixView; readonly labels: LabSubmitLabels }
+
 /** The hidden grader matrix: a row per step, a column per fault, a cell that says in words whether that fault at that step was survived. */
-const Matrix = (props: { readonly matrix: LabMatrixView; readonly labels: LabSubmitLabels }) => {
+const Matrix = (props: MatrixProps) => {
     const { matrix, labels } = props
     return (
         <Section title={labels.matrix} headingLevel={3} {...(matrix.score === "" ? {} : { fact: matrix.score })}>
@@ -54,18 +57,20 @@ const Matrix = (props: { readonly matrix: LabMatrixView; readonly labels: LabSub
                 }
                 rows={matrix.rows}
                 emptyContent={labels.matrix}
-                renderCell={(row: LabMatrixRowView, column) => {
-                    if (column === "step") return row.label
+                renderCell={(row: LabMatrixRowView, column): ReactElement => {
+                    if (column === "step") return <Text>{row.label}</Text>
                     const cell = row.cells.find((each) => each.id === `${row.id}-${column}`)
-                    return cell === undefined ? "" : <InlineStatus state={cell.state} label={cell.stateLabel} />
+                    return cell === undefined ? <Text>{""}</Text> : <InlineStatus state={cell.state} label={cell.stateLabel} />
                 }}
             />
         </Section>
     )
 }
 
+type SubmissionProps = { readonly submission: LabSubmissionView; readonly labels: LabSubmitLabels }
+
 /** The newest submission: where it was graded, whether it passed or which hidden cells did not. */
-const Submission = (props: { readonly submission: LabSubmissionView; readonly labels: LabSubmitLabels }) => {
+const Submission = (props: SubmissionProps) => {
     const { submission, labels } = props
     return (
         <Stack gap="identity">
@@ -127,15 +132,13 @@ export const LabSubmit = (props: LabSubmitProps) => {
         <Stack gap="section">
             {/* The submission passing is the lesson's last celebration (owner 2026-11-28). */}
             <Confetti when={isPassed} />
-            {/* The page's section head, drawn like every other section of a lesson (title.section 16 / 500, lessons.md "Cỡ chữ"). */}
+            {/* The page's section head, drawn like every other section of a lesson (title.section 16 / 500, lessons.md "Type scale"). */}
             <Section title={labels.title} headingLevel={2}>
-                <Stack gap="section">
-                    {/* The section's intro reads first, in body (a Section description draws as a 12 caption under the body). */}
+                <Stack gap="inline">
                     <Text tone="muted">{labels.note}</Text>
                     {props.matrix === undefined ? null : <Matrix matrix={props.matrix} labels={labels} />}
                     {submit.checks.length === 0 ? null : <Checks checks={submit.checks} labels={labels} />}
-                    <Stack gap="row">
-                        <Cluster gap="inline" wrap align="center">
+                    <Cluster gap="identity" wrap align="center">
                             <Button
                                 variant={isPassed ? "border" : "primary"}
                                 isDisabled={submit.isDisabled}
@@ -151,7 +154,6 @@ export const LabSubmit = (props: LabSubmitProps) => {
                             )}
                         </Cluster>
                         {props.submission === undefined ? null : <Submission submission={props.submission} labels={labels} />}
-                    </Stack>
                 </Stack>
             </Section>
         </Stack>

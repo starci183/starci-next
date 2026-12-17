@@ -24,7 +24,7 @@ export class CourseCaseMarkEntity {
     @Column({ name: "ever_green", type: "boolean" })
     everGreen!: boolean
 
-    /** Whether the learner opened the case's solution ("Kẹt quá? Xem lời giải"); never goes back to false. */
+    /** Whether the learner opened the case's solution ("Stuck? View solution"); never goes back to false. */
     @Column({ name: "solution_opened", type: "boolean" })
     solutionOpened!: boolean
 

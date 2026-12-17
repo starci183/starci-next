@@ -5,7 +5,7 @@ import { LessThanOrEqual, MoreThan } from "typeorm"
 import { FakeClock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { IDENTITY_ENTITY_MANAGER } from "@modules/platform/database"
 import { IdentityAttemptEntity } from "./persistence/entities"
 import { IdentityRateCounterService } from "./rate-counter.service"
 
@@ -14,14 +14,18 @@ const NOW = new Date(AT)
 const RESET_AT = new Date("2026-02-03T04:20:06.000Z")
 const WINDOW_MS = 900_000
 
-const isIncrement = (value: unknown): value is { readonly hits: () => string } =>
+interface HitIncrement {
+    readonly hits: () => string
+}
+
+const isIncrement = (value: unknown): value is HitIncrement =>
     typeof value === "object" && value !== null && "hits" in value && typeof value.hits === "function"
 
 const build = async (entityManager: MockEntityManager) => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             IdentityRateCounterService,
-            { provide: CORE_ENTITY_MANAGER, useValue: entityManager },
+            { provide: IDENTITY_ENTITY_MANAGER, useValue: entityManager },
             { provide: CLOCK, useValue: new FakeClock(AT) },
         ],
     }).compile()

@@ -1,6 +1,5 @@
 import { Test } from "@nestjs/testing"
-import type { LessonActivity } from "@modules/domain/lesson"
-import { findEssentialActivity } from "@modules/domain/lesson/lesson-essential.policy"
+import { PICKED_FEEDBACK_RELEASE, type LessonActivity } from "@modules/domain/lesson"
 import { answerOf, bareActivityOf } from "@tests/fixtures/builders/attempt.builder"
 import { SECRET, choiceActivityOf } from "@tests/fixtures/builders/lesson.builder"
 import { gradeChoice } from "./choice-grading.policy"
@@ -13,6 +12,26 @@ const build = async (): Promise<typeof gradeChoice> => {
     }).compile()
     return moduleRef.get<typeof gradeChoice>(CHOICE_POLICY)
 }
+
+const INSIGHT = {
+    essence: "INSIGHT-ESSENCE",
+    why: "INSIGHT-WHY",
+    interview: "INSIGHT-INTERVIEW",
+    diagram: "sequenceDiagram\n    Note over App: INSIGHT-DIAGRAM",
+}
+
+const openerActivity = (): LessonActivity => ({
+    id: "opener.q1",
+    kind: "choice",
+    prompt: "Q1?",
+    outcomeIds: [],
+    feedbackRelease: PICKED_FEEDBACK_RELEASE,
+    options: [
+        { id: "c0", label: "a", explanation: "A-WRONG-WHY", isCorrect: false },
+        { id: "c1", label: "b", explanation: "B-WRONG-WHY", isCorrect: false },
+        { id: "c2", label: "c", explanation: "RIGHT-WHY", isCorrect: true, insight: INSIGHT },
+    ],
+})
 
 describe("gradeChoice", () => {
     it("grades the right option correct and releases every explanation", async () => {
@@ -61,45 +80,11 @@ describe("gradeChoice", () => {
     })
 })
 
-describe("gradeChoice of an opener question, one pick at a time", () => {
-    const INSIGHT = {
-        essence: "INSIGHT-ESSENCE",
-        why: "INSIGHT-WHY",
-        interview: "INSIGHT-INTERVIEW",
-        diagram: "sequenceDiagram\n    Note over App: INSIGHT-DIAGRAM",
-    }
-    const opener = (): LessonActivity => {
-        const found = findEssentialActivity(
-            {
-                story: { title: "T", body: "B" },
-                opener: [
-                    {
-                        id: "q1",
-                        prompt: "Q1?",
-                        choices: ["a", "b", "c"],
-                        correctIndex: 2,
-                        explanation: "RIGHT-WHY",
-                        choiceExplanations: ["A-WRONG-WHY", "B-WRONG-WHY", "RIGHT-WHY"],
-                        insight: INSIGHT,
-                    },
-                ],
-                source: null,
-                invariants: [],
-                architecture: null,
-                codeWalk: [],
-                scenarios: [],
-                challenges: [],
-            },
-            "opener.q1",
-        )
-        if (found === null) throw new Error("the opener question is not found")
-        return found.activity
-    }
-
+describe("gradeChoice of an opener question, wrong picks", () => {
     it("answers a wrong pick with its own explanation only: the right option and the insight stay hidden", async () => {
         const grade = await build()
 
-        const result = grade(opener(), answerOf({ optionId: "c0" }))
+        const result = grade(openerActivity(), answerOf({ optionId: "c0" }))
 
         expect(result).toMatchObject({
             correct: false,
@@ -111,30 +96,9 @@ describe("gradeChoice of an opener question, one pick at a time", () => {
         for (const secret of ["RIGHT-WHY", "B-WRONG-WHY", "INSIGHT", '"c2"']) expect(text).not.toContain(secret)
     })
 
-    it("grades a second wrong pick and then the right one of the same question, each on its own", async () => {
-        const grade = await build()
-        const activity = opener()
-
-        const second = grade(activity, answerOf({ optionId: "c1" }))
-        const right = grade(activity, answerOf({ optionId: "c2" }))
-
-        expect(second).toMatchObject({ correct: false, insight: null, options: [{ explanation: "B-WRONG-WHY" }] })
-        expect(right).toMatchObject({
-            correct: true,
-            score: 1,
-            insight: INSIGHT,
-        })
-        // A right pick solves the question: every option's reason is released, the picked one marked.
-        expect(right.options.map((option) => [option.optionId, option.selected, option.explanation])).toEqual([
-            ["c0", false, "A-WRONG-WHY"],
-            ["c1", false, "B-WRONG-WHY"],
-            ["c2", true, "RIGHT-WHY"],
-        ])
-    })
-
     it("keeps the diagram of what happened hidden after every wrong pick and releases it with the right one", async () => {
         const grade = await build()
-        const activity = opener()
+        const activity = openerActivity()
 
         const wrongs = [grade(activity, answerOf({ optionId: "c0" })), grade(activity, answerOf({ optionId: "c1" }))]
         const right = grade(activity, answerOf({ optionId: "c2" }))
@@ -145,10 +109,32 @@ describe("gradeChoice of an opener question, one pick at a time", () => {
         }
         expect(right.insight?.diagram).toBe(INSIGHT.diagram)
     })
+})
+
+describe("gradeChoice of an opener question, right pick", () => {
+    it("grades a second wrong pick and then the right one of the same question, each on its own", async () => {
+        const grade = await build()
+        const activity = openerActivity()
+
+        const second = grade(activity, answerOf({ optionId: "c1" }))
+        const right = grade(activity, answerOf({ optionId: "c2" }))
+
+        expect(second).toMatchObject({ correct: false, insight: null, options: [{ explanation: "B-WRONG-WHY" }] })
+        expect(right).toMatchObject({
+            correct: true,
+            score: 1,
+            insight: INSIGHT,
+        })
+        expect(right.options.map((option) => [option.optionId, option.selected, option.explanation])).toEqual([
+            ["c0", false, "A-WRONG-WHY"],
+            ["c1", false, "B-WRONG-WHY"],
+            ["c2", true, "RIGHT-WHY"],
+        ])
+    })
 
     it("falls back to the right option's explanation when the question has no insight", async () => {
         const grade = await build()
-        const withInsight = opener()
+        const withInsight = openerActivity()
         const activity = {
             ...withInsight,
             options: (withInsight.options ?? []).map((option) => ({

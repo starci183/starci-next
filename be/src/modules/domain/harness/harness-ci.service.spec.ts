@@ -1,7 +1,5 @@
 import { Test } from "@nestjs/testing"
-import { FakeClock, fakeInbox, mock, mockEntityManager } from "@starci/jest-preset"
-import { EXPERIENCE_PRODUCER, type ExperienceProducer } from "@modules/domain/career"
-import { PROJECT_CI_ATTESTATION, type CiAttestationVerifier } from "@modules/domain/project"
+import { FakeClock, fakeInbox, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { INBOX } from "@modules/platform/inbox"
@@ -9,10 +7,17 @@ import { LOGGER, type Logger } from "@modules/platform/logging"
 import { HarnessErrorCode } from "./errors/harness.error"
 import type { HarnessProofRow } from "./harness.contracts"
 import type { StoredBuild } from "./harness-progress.policy"
+import {
+    HARNESS_CI_ATTESTATION,
+    type HarnessCiAttestationVerifier,
+} from "./harness-ci-attestation.port"
 import { HarnessCiService } from "./harness-ci.service"
+import {
+    HARNESS_EXPERIENCE_PRODUCER,
+    type HarnessExperienceProducer,
+} from "./harness-experience.port"
 import { HarnessReadService } from "./harness-read.service"
-import type { BindingRow } from "./persistence/harness.rows"
-import { INSERT_PROOF, SELECT_BINDING_BY_ID, SET_BINDING_REPOSITORY_ID } from "./persistence/harness.sql"
+import { HarnessBuildBindingEntity } from "./persistence/entities/harness-build-binding.entity"
 
 const NOW = new Date("2026-11-17T03:00:00.000Z")
 const LEARNER = "20000000-0000-4000-8000-000000000002"
@@ -38,13 +43,16 @@ const BUILD: StoredBuild = {
     packPaths: [],
 }
 
-const ROW: BindingRow = {
-    build_id: "agent-cli",
-    learner_id: LEARNER,
-    binding_id: BINDING,
-    repository: "learner/agent",
-    repository_id: null,
-}
+const makeBinding = (repositoryId: string | null = null): HarnessBuildBindingEntity =>
+    Object.assign(new HarnessBuildBindingEntity(), {
+        id: "10000000-0000-4000-8000-000000000001",
+        buildId: "agent-cli",
+        learnerId: LEARNER,
+        bindingId: BINDING,
+        repository: "learner/agent",
+        repositoryId,
+        boundAt: NOW,
+    })
 
 const PROOFS: ReadonlyArray<HarnessProofRow> = ["a", "b"].map((e2eId) => ({
     buildId: "agent-cli",
@@ -64,26 +72,32 @@ const BOTH = [
     { build: "agent-cli", stage: "s1", e2e: "b", passed: true },
 ]
 
-const build = async (
-    options: { binding?: BindingRow | null; attested?: boolean; proofs?: ReadonlyArray<HarnessProofRow> } = {},
-) => {
+interface HarnessCiSpecOptions {
+    readonly binding?: HarnessBuildBindingEntity | null
+    readonly attested?: boolean
+    readonly proofs?: ReadonlyArray<HarnessProofRow>
+}
+
+const build = async (options: HarnessCiSpecOptions = {}) => {
+    const binding = options.binding === undefined ? makeBinding() : options.binding
     const em = mockEntityManager({
-        query: [
-            [SELECT_BINDING_BY_ID, options.binding === null ? [] : [options.binding ?? ROW]],
-            [INSERT_PROOF, [{ e2e_id: "a" }]],
-            [SET_BINDING_REPOSITORY_ID, []],
-        ],
+        findOne: [HarnessBuildBindingEntity, binding],
+        update: [HarnessBuildBindingEntity, { affected: 1 }],
     })
-    const attestation = mock<CiAttestationVerifier>()
+    const builders = queueQueryBuilders(em, [
+        { execute: { raw: [{ e2e_id: "a" }] } },
+        { execute: { raw: [{ e2e_id: "b" }] } },
+    ])
+    const attestation = mock<HarnessCiAttestationVerifier>()
     attestation.attest.mockResolvedValue(
         options.attested === false
-            ? { kind: "signed-only", reason: "token" }
+            ? { kind: "unattested", reason: "token" }
             : { kind: "attested", repositoryId: "42" },
     )
     const reads = mock<HarnessReadService>()
     reads.storedBuilds.mockResolvedValue([BUILD])
     reads.proofs.mockResolvedValue(options.proofs ?? PROOFS)
-    const experiences = mock<ExperienceProducer>()
+    const experiences = mock<HarnessExperienceProducer>()
     const inbox = fakeInbox()
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -92,20 +106,20 @@ const build = async (
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LOGGER, useValue: mock<Logger>() },
             { provide: INBOX, useValue: inbox },
-            { provide: PROJECT_CI_ATTESTATION, useValue: attestation },
-            { provide: EXPERIENCE_PRODUCER, useValue: experiences },
+            { provide: HARNESS_CI_ATTESTATION, useValue: attestation },
+            { provide: HARNESS_EXPERIENCE_PRODUCER, useValue: experiences },
             { provide: HarnessReadService, useValue: reads },
         ],
     }).compile()
-    return { service: moduleRef.get(HarnessCiService), em, attestation, experiences, inbox }
+    return { service: moduleRef.get(HarnessCiService), em, builders, attestation, experiences, inbox }
 }
 
 const deliver = (service: HarnessCiService, harness: ReadonlyArray<unknown> = BOTH, token: string | null = "gh.jwt") =>
-    service.recordRun({ bindingId: BINDING, rawBody: bodyOf(harness), oidcToken: token ?? undefined })
+    service.recordRun({ binding: BINDING, rawBody: bodyOf(harness), oidcToken: token ?? undefined })
 
-describe("HarnessCiService recordRun", () => {
+describe("HarnessCiService recordRun attested proof", () => {
     it("records the e2e results of an attested run of the bound repository as proof and hands the proved build to the experience engine", async () => {
-        const { service, em, attestation, experiences } = await build()
+        const { service, em, builders, attestation, experiences } = await build()
 
         await expect(deliver(service)).resolves.toEqual({ recorded: 2 })
 
@@ -116,18 +130,22 @@ describe("HarnessCiService recordRun", () => {
             commit: "abc1234",
             runId: "777-1",
         })
-        expect(em.query).toHaveBeenCalledWith(INSERT_PROOF, [
-            LEARNER,
-            "agent-cli",
-            "s1",
-            "a",
-            "777-1",
-            true,
-            "abc1234",
-            BINDING,
-            NOW,
-        ])
-        expect(em.query).toHaveBeenCalledWith(SET_BINDING_REPOSITORY_ID, [BINDING, "42"])
+        expect(builders[0]?.callsOf("values")[0]?.[0]).toMatchObject({
+            learnerId: LEARNER,
+            buildId: "agent-cli",
+            stageId: "s1",
+            e2eId: "a",
+            runId: "777-1",
+            passed: true,
+            commitSha: "abc1234",
+            bindingId: BINDING,
+            recordedAt: NOW,
+        })
+        expect(em.update).toHaveBeenCalledWith(
+            HarnessBuildBindingEntity,
+            expect.objectContaining({ bindingId: BINDING }),
+            { repositoryId: "42" },
+        )
         expect(experiences.produce).toHaveBeenCalledWith(
             expect.objectContaining({
                 itemType: "harness.build-proved",
@@ -146,6 +164,16 @@ describe("HarnessCiService recordRun", () => {
         expect(experiences.produce).toHaveBeenCalledTimes(1)
     })
 
+    it("keeps the repository id it already knew and does not write it again", async () => {
+        const { service, em } = await build({ binding: makeBinding("42") })
+
+        await deliver(service)
+
+        expect(em.update).not.toHaveBeenCalled()
+    })
+})
+
+describe("HarnessCiService recordRun refusals and filtering", () => {
     it("refuses a run GitHub did not vouch for, or one with no token, and records nothing so the Action fails", async () => {
         const unattested = await build({ attested: false })
         const bare = await build()
@@ -155,7 +183,7 @@ describe("HarnessCiService recordRun", () => {
             code: HarnessErrorCode.CiNotAttested,
         })
 
-        expect(unattested.em.query).not.toHaveBeenCalledWith(INSERT_PROOF, expect.anything())
+        expect(unattested.em.createQueryBuilder).not.toHaveBeenCalled()
         expect(bare.attestation.attest).not.toHaveBeenCalled()
     })
 
@@ -178,18 +206,18 @@ describe("HarnessCiService recordRun", () => {
         expect(attestation.attest).toHaveBeenCalledTimes(1)
     })
 
-    it("refuses an unknown binding and a document that is not the result document before anything is claimed", async () => {
+    it("refuses an unknown binding and a document that is not the result document", async () => {
         const unknown = await build({ binding: null })
         const { service, inbox } = await build()
 
         await expect(deliver(unknown.service)).rejects.toMatchObject({ code: HarnessErrorCode.CiBindingUnknown })
         await expect(
-            service.recordRun({ bindingId: "not-a-uuid", rawBody: bodyOf(BOTH), oidcToken: "t" }),
+            service.recordRun({ binding: "not-a-uuid", rawBody: bodyOf(BOTH), oidcToken: "t" }),
         ).rejects.toMatchObject({
             code: HarnessErrorCode.CiBindingUnknown,
         })
         await expect(
-            service.recordRun({ bindingId: BINDING, rawBody: Buffer.from("not json"), oidcToken: "t" }),
+            service.recordRun({ binding: BINDING, rawBody: Buffer.from("not json"), oidcToken: "t" }),
         ).rejects.toMatchObject({ code: HarnessErrorCode.CiPayloadInvalid })
         await expect(deliver(service, [])).rejects.toMatchObject({ code: HarnessErrorCode.CiPayloadInvalid })
         expect(inbox.claims).toEqual([])
@@ -207,15 +235,7 @@ describe("HarnessCiService recordRun", () => {
             ]),
         ).resolves.toEqual({ recorded: 1 })
 
-        expect(em.query.mock.calls.filter(([text]) => text === INSERT_PROOF)).toHaveLength(1)
+        expect(em.createQueryBuilder).toHaveBeenCalledTimes(1)
         expect(experiences.produce).not.toHaveBeenCalled()
-    })
-
-    it("keeps the repository id it already knew and does not write it again", async () => {
-        const { service, em } = await build({ binding: { ...ROW, repository_id: "42" } })
-
-        await deliver(service)
-
-        expect(em.query).not.toHaveBeenCalledWith(SET_BINDING_REPOSITORY_ID, expect.anything())
     })
 })

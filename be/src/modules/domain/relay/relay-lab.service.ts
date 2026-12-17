@@ -1,10 +1,10 @@
 import { Injectable, Optional } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
+import { In, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf } from "@modules/platform/database"
+import { advisoryXactLock, InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectRealtimeHub, type RealtimeHub } from "@modules/platform/realtime"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
+import { InjectRelayEntitlement, type RelayEntitlementPort } from "./relay-entitlement.port"
 import type { DevicePrincipal, RelayDevice } from "./relay.contracts"
 import type { RelayUpload, UploadReceipt } from "./relay-feed.contracts"
 import { relayDeviceTopic, uploadValid } from "./relay-feed.policy"
@@ -12,25 +12,18 @@ import { RelayDeviceService } from "./relay-device.service"
 import { RelayFeedService } from "./relay-feed.service"
 import {
     LAB_BOOT_STAGES,
-    type CourseLabBootView,
-    type CourseLabLogView,
     type CourseLabRequested,
-    type CourseLabSubmissionView,
     type CourseLabSubmitted,
     type CourseLabView,
     type LabAction,
-    type LabGradeRejection,
-    type LabSubmissionStatus,
     type RelayLabBootFacts,
     type RelayLabContract,
     type RelayLabCut,
-    type RelayLabFileFact,
     type RelayLabGradeFacts,
-    type RelayLabTestFact,
 } from "./relay-lab.contracts"
 import {
     InjectRelayLabContract,
-    RelayLabContractUnconfiguredAdapter,
+    UNCONFIGURED_RELAY_LAB_CONTRACT,
     type RelayLabContractPort,
 } from "./relay-lab-contract.port"
 import {
@@ -49,7 +42,6 @@ import {
     labSectionOf,
     labSourceOf,
     labTaskIdOf,
-    logTailOf,
     mergedLabFilesOf,
     nonceOf,
     seedOrderOf,
@@ -57,31 +49,26 @@ import {
     type LabLinks,
 } from "./relay-lab.policy"
 import {
-    GRADE_SUBMISSION,
-    INSERT_LAB_EVENT,
-    INSERT_SUBMISSION,
-    LOCK_LAB_STATE,
-    LOCK_LAB_SUBMISSIONS,
-    LOCK_SUBMISSION,
-    REJECT_OPEN_SUBMISSION,
-    REJECT_RUNNING_SUBMISSION,
-    SELECT_DEVICE_KEY,
-    SELECT_LAB_FILES,
-    SELECT_LAB_LOGS,
-    SELECT_LAB_SOLVED,
-    SELECT_LAB_STATE,
-    SELECT_LATEST_SUBMISSION,
-    SELECT_OPEN_SUBMISSIONS,
-    SET_SUBMISSION_RUNNING,
-    UPSERT_LAB_BOOT,
-    UPSERT_LAB_FILES,
-    UPSERT_LAB_TESTS,
-} from "./persistence/relay-lab.sql"
+    bootMapOf,
+    bootViewOf,
+    deviceStateOf,
+    extractInsertedId,
+    filesSnapshotOf,
+    logsOf,
+    submissionViewOf,
+    testsSnapshotOf,
+    type LabLogRow,
+} from "./relay-lab-view.mapper"
+import { RelayDeviceEntity } from "./persistence/entities/relay-device.entity"
+import { RelayEventEntity } from "./persistence/entities/relay-event.entity"
+import { RelayLabEventEntity } from "./persistence/entities/relay-lab-event.entity"
+import { RelayLabStateEntity } from "./persistence/entities/relay-lab-state.entity"
+import { RelayLabSubmissionEntity } from "./persistence/entities/relay-lab-submission.entity"
 
 /** The Essentials part the lab belongs to: hands-on work beyond the free part, so it needs what that part needs (Premium by default). */
 const LAB_ESSENTIAL_PART = "4-apply"
 
-/** The most hints, design paragraphs and characters a submission carries. */
+/** The most hints and milliseconds a submission carries. */
 const HINTS_MAX = 1000
 const TIME_SPENT_MAX_MS = 2_000_000_000
 
@@ -93,37 +80,10 @@ export interface CourseLabSubmission {
     readonly timeSpentMs: number
 }
 
-/** One lab state row as the read returns it. */
-interface LabStateRow {
-    boot: Record<string, CourseLabBootView>
-    tests: { commit: string; tests: ReadonlyArray<RelayLabTestFact> } | null
-    files: { commit: string; files: ReadonlyArray<RelayLabFileFact> } | null
-    chaos_on: ReadonlyArray<string>
-    last_synced_at: Date | null
-}
-
-/** One submission row as the read returns it. */
-interface SubmissionRow {
-    id: string
-    status: LabSubmissionStatus
-    passed: boolean
-    reject_reason: LabGradeRejection | null
-    commit_sha: string | null
-    tests: ReadonlyArray<{ id: string; passed: boolean }> | null
-    hints_opened: number
-    time_spent_ms: number
-    created_at: Date
-    graded_at: Date | null
-}
-
-/** One submission row a grading result names. */
-interface LockedSubmissionRow {
-    id: string
-    learner_id: string
-    course_id: string
-    lesson_id: string
-    nonce: string
-    status: string
+/** Course and lesson id pair identifying one lab. */
+interface LabIds {
+    readonly courseId: string
+    readonly lessonId: string
 }
 
 @Injectable()
@@ -137,37 +97,53 @@ export class RelayLabService {
     private readonly contracts: RelayLabContractPort
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectRealtimeHub() private readonly hub: RealtimeHub,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectRelayEntitlement() private readonly entitlement: RelayEntitlementPort,
         private readonly devices: RelayDeviceService,
         private readonly feed: RelayFeedService,
         @Optional() @InjectRelayLabContract() contracts?: RelayLabContractPort,
     ) {
-        this.contracts = contracts ?? new RelayLabContractUnconfiguredAdapter()
+        this.contracts = contracts ?? UNCONFIGURED_RELAY_LAB_CONTRACT
     }
 
     /** The lab of one lesson for the learner: what their machine last synced, with the device state and the newest submission. */
     async view(learnerId: string, courseId: string, lessonId: string): Promise<CourseLabView> {
         const contract = await this.requireLab(learnerId, courseId, lessonId)
         const taskId = labTaskIdOf(courseId, lessonId)
-        const [states, logRows, submissions, solved, devices] = await Promise.all([
-            this.entityManager.query(SELECT_LAB_STATE, [learnerId, courseId, lessonId]),
-            this.entityManager.query(SELECT_LAB_LOGS, [learnerId, taskId, LAB_LOG_EVENTS_MAX]),
-            this.entityManager.query(SELECT_LATEST_SUBMISSION, [learnerId, courseId, lessonId]),
-            this.entityManager.query(SELECT_LAB_SOLVED, [learnerId, courseId, lessonId]),
+        const [state, logEntities, submission, isSolved, devices] = await Promise.all([
+            this.entityManager.findOne(RelayLabStateEntity, { where: { learnerId, courseId, lessonId } }),
+            this.entityManager
+                .createQueryBuilder(RelayEventEntity, "e")
+                .where("e.learnerId = :learnerId", { learnerId })
+                .andWhere("e.taskId = :taskId", { taskId })
+                .andWhere("e.kind = :kind", { kind: "log" })
+                .andWhere("e.checkId IS NOT NULL")
+                .andWhere("e.body IS NOT NULL")
+                .orderBy("e.createdAt", "DESC")
+                .addOrderBy("e.eventId", "DESC")
+                .limit(LAB_LOG_EVENTS_MAX)
+                .getMany(),
+            this.entityManager.findOne(RelayLabSubmissionEntity, {
+                where: { learnerId, courseId, lessonId },
+                order: { createdAt: "DESC", id: "ASC" },
+            }),
+            this.isSolved(learnerId, courseId, lessonId),
             this.devices.devices(learnerId),
         ])
-        const state: LabStateRow | undefined = (states as Array<LabStateRow>)[0]
         const device = deviceStateOf(devices)
+        const bootByStage = bootMapOf(state?.boot)
         const boot = LAB_BOOT_STAGES.flatMap((stage) => {
-            const reported = state?.boot[stage]
+            const reported = bootByStage.get(stage)
             return reported === undefined ? [] : [reported]
         })
-        const results = new Map((state?.tests?.tests ?? []).map((test) => [test.id, test]))
-        const isSolved = (solved as Array<{ solved: boolean }>)[0]?.solved === true
-        const submission = (submissions as Array<SubmissionRow>)[0]
+        const testsSnap = testsSnapshotOf(state?.tests)
+        const filesSnap = filesSnapshotOf(state?.files)
+        const results = new Map((testsSnap?.tests ?? []).map((test) => [test.id, test]))
+        const logRows: ReadonlyArray<LabLogRow> = logEntities.flatMap((row) =>
+            row.checkId !== null && row.body !== null ? [{ checkId: row.checkId, body: row.body }] : [],
+        )
         return {
             courseId,
             lessonId,
@@ -184,16 +160,16 @@ export class RelayLabService {
                     message: result === undefined || result.passed ? null : result.message,
                 }
             }),
-            files: (state?.files?.files ?? []).map((file) => ({
+            files: (filesSnap?.files ?? []).map((file) => ({
                 path: file.path,
                 text: file.text,
                 sha256: file.sha256,
             })),
-            logs: logsOf(contract, logRows as ReadonlyArray<LogRow>),
-            chaosOn: [...(state?.chaos_on ?? [])],
+            logs: logsOf(contract, logRows),
+            chaosOn: [...(state?.chaosOn ?? [])],
             chaos: contract.chaos.map((each) => ({ id: each.id, label: { vi: each.label.vi, en: each.label.en } })),
-            lastSyncedAt: state?.last_synced_at?.toISOString() ?? null,
-            connectionLost: state !== undefined && device !== "online",
+            lastSyncedAt: state?.lastSyncedAt?.toISOString() ?? null,
+            connectionLost: state !== null && device !== "online",
             learnerFile: contract.learnerFile ?? null,
             matrix:
                 contract.grading?.matrix === undefined
@@ -204,16 +180,14 @@ export class RelayLabService {
                       },
             solutionUnlocked: isSolved,
             frameworkUnlocked: isSolved && (contract.frameworks ?? []).includes("nestjs"),
-            latestSubmission: submission === undefined ? null : submissionViewOf(submission),
+            latestSubmission: submission === null ? null : submissionViewOf(submission),
         }
     }
 
     /**
-     * Asks the learner's online device to boot the lab: unpack the tarball, compose up, seed when asked and the first run. `dir` is the
-     * folder the learner chose on their machine (default `~/starci/<courseId>/<lessonId>`); it is only validated as a path text and
-     * signed into the manifest, never opened or run here.
+     * Asks the learner's online device to boot the lab: unpack the tarball, compose up, seed when asked and the first run.
      */
-    async start(learnerId: string, courseId: string, lessonId: string, dir?: string): Promise<CourseLabRequested> {
+    start(learnerId: string, courseId: string, lessonId: string, dir?: string): Promise<CourseLabRequested> {
         if (dir !== undefined && !labDirValid(dir)) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
         return this.request(learnerId, courseId, lessonId, "boot", undefined, dir)
     }
@@ -234,9 +208,7 @@ export class RelayLabService {
     }
 
     /**
-     * Creates a submission and asks the learner's online device to grade it on a clean checkout of its committed sha: the manifest
-     * carries the hidden files and a random order of the hidden test ids, bound to a random nonce. The device must have registered its
-     * signing key. A submission still running (under 15 minutes old) refuses another.
+     * Creates a submission and asks the learner's online device to grade it on a clean checkout of its committed sha.
      */
     async submit(
         learnerId: string,
@@ -246,7 +218,6 @@ export class RelayLabService {
     ): Promise<CourseLabSubmitted> {
         if (!submissionValid(submission)) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
         const contract = await this.requireLab(learnerId, courseId, lessonId)
-        // The page greys the button until every case is green, but the server decides: a red case is never graded.
         if (!(await this.contracts.casesGreenOf(learnerId, courseId, lessonId)))
             throw new RelayError({ code: RelayErrorCode.LabCasesNotGreen })
         const [hiddenIds, hidden] = await Promise.all([
@@ -257,62 +228,103 @@ export class RelayLabService {
         if (hiddenIds.length === 0 || grading === null) throw new RelayError({ code: RelayErrorCode.LabNotFound })
         if (!hiddenFilesValid(hidden, grading)) throw new RelayError({ code: RelayErrorCode.Unavailable })
         const device = await this.onlineDevice(learnerId)
-        const key: Array<{ public_key: string | null }> = await this.entityManager.query(SELECT_DEVICE_KEY, [device.id])
-        if ((key[0]?.public_key ?? null) === null) throw new RelayError({ code: RelayErrorCode.DeviceKeyMissing })
+        const deviceRow = await this.entityManager.findOne(RelayDeviceEntity, {
+            where: { deviceId: device.id, status: "active" },
+        })
+        if ((deviceRow?.publicKey ?? null) === null) throw new RelayError({ code: RelayErrorCode.DeviceKeyMissing })
         const nonce = nonceOf()
         const seedOrder = seedOrderOf(hiddenIds)
-        const now = this.clock.now()
-        const submissionId = await this.entityManager.transaction(async (manager): Promise<string> => {
-            await manager.query(LOCK_LAB_SUBMISSIONS, [learnerId, courseId, lessonId])
-            const open: Array<{ id: string; created_at: Date }> = await manager.query(SELECT_OPEN_SUBMISSIONS, [
-                learnerId,
-                courseId,
-                lessonId,
-            ])
-            if (open.some((row) => now.getTime() - row.created_at.getTime() < LAB_SUBMISSION_TIMEOUT_MS))
-                throw new RelayError({ code: RelayErrorCode.LabSubmissionRunning })
-            for (const row of open) await manager.query(REJECT_OPEN_SUBMISSION, [row.id, "timed-out", now])
-            const created: Array<{ id: string }> = await manager.query(INSERT_SUBMISSION, [
-                learnerId,
-                courseId,
-                lessonId,
-                nonce,
-                JSON.stringify(seedOrder),
-                submission.hintsOpened,
-                submission.timeSpentMs,
-                device.id,
-                now,
-            ])
-            const row = created[0]
-            if (!row) throw new RelayError({ code: RelayErrorCode.Unavailable })
-            await manager.query(SET_SUBMISSION_RUNNING, [row.id])
-            return row.id
-        })
+        const submissionId = await this.createRunningSubmission(
+            learnerId,
+            { courseId, lessonId },
+            device.id,
+            nonce,
+            seedOrder,
+            submission,
+        )
         try {
             const state = await this.stateOf(learnerId, courseId, lessonId)
+            const filesSnap = filesSnapshotOf(state?.files)
+            const testsSnap = testsSnapshotOf(state?.tests)
             const grade = gradeSectionOf({
                 submissionId,
                 nonce,
                 command: grading.command,
                 report: grading.report,
                 seedOrder,
-                commit: state?.files?.commit ?? state?.tests?.commit ?? null,
+                commit: filesSnap?.commit ?? testsSnap?.commit ?? null,
                 hidden,
             })
             const links = await this.linksOf(learnerId, { courseId, lessonId }, contract)
-            const lab = labSectionOf({ courseId, lessonId }, contract, links, "grade", state?.chaos_on ?? [], grade)
+            const lab = labSectionOf({ courseId, lessonId }, contract, links, "grade", state?.chaosOn ?? [], grade)
             const manifest = await this.feed.labManifest({ learnerId, deviceId: device.id }, lab)
             return { submissionId, device: device.name, action: "grade", manifestId: manifest.body.manifestId }
         } catch (cause) {
-            await this.entityManager.query(REJECT_RUNNING_SUBMISSION, [submissionId, "push-failed", this.clock.now()])
+            await this.entityManager.update(
+                RelayLabSubmissionEntity,
+                { id: submissionId, status: "running" },
+                { status: "rejected", rejectReason: "push-failed", gradedAt: this.clock.now() },
+            )
             throw cause
         }
     }
 
+    private createRunningSubmission(
+        learnerId: string,
+        ids: LabIds,
+        deviceId: string,
+        nonce: string,
+        seedOrder: ReadonlyArray<string>,
+        submission: CourseLabSubmission,
+    ): Promise<string> {
+        const now = this.clock.now()
+        return this.entityManager.transaction(async (manager): Promise<string> => {
+            await advisoryXactLock(manager, `relay-lab:${learnerId}:${ids.courseId}:${ids.lessonId}`)
+            const open = await manager
+                .createQueryBuilder(RelayLabSubmissionEntity, "s")
+                .setLock("pessimistic_write")
+                .where("s.learnerId = :learnerId", { learnerId })
+                .andWhere("s.courseId = :courseId", { courseId: ids.courseId })
+                .andWhere("s.lessonId = :lessonId", { lessonId: ids.lessonId })
+                .andWhere("s.status IN (:...statuses)", { statuses: ["queued", "running"] })
+                .orderBy("s.createdAt", "DESC")
+                .addOrderBy("s.id", "ASC")
+                .getMany()
+            if (open.some((row) => now.getTime() - row.createdAt.getTime() < LAB_SUBMISSION_TIMEOUT_MS))
+                throw new RelayError({ code: RelayErrorCode.LabSubmissionRunning })
+            if (open.length > 0) {
+                await manager.update(
+                    RelayLabSubmissionEntity,
+                    { id: In(open.map((row) => row.id)), status: In(["queued", "running"]) },
+                    { status: "rejected", rejectReason: "timed-out", gradedAt: now },
+                )
+            }
+            const inserted = await manager
+                .createQueryBuilder(RelayLabSubmissionEntity, "s")
+                .insert()
+                .values({
+                    learnerId,
+                    courseId: ids.courseId,
+                    lessonId: ids.lessonId,
+                    nonce,
+                    seedOrder: [...seedOrder],
+                    status: "queued",
+                    hintsOpened: submission.hintsOpened,
+                    timeSpentMs: submission.timeSpentMs,
+                    deviceId,
+                    createdAt: now,
+                })
+                .returning(["id"])
+                .execute()
+            const createdId = extractInsertedId(inserted.raw)
+            if (createdId === null) throw new RelayError({ code: RelayErrorCode.Unavailable })
+            await manager.update(RelayLabSubmissionEntity, { id: createdId, status: "queued" }, { status: "running" })
+            return createdId
+        })
+    }
+
     /**
-     * Stores one lab upload of the device (`lab.boot`, `lab.tests`, `lab.files` or `lab.grade`) once per client event id, applies it to the
-     * lab state and acknowledges it on the device's topic; a resend changes nothing and is acknowledged again. Only the files the lab names
-     * are kept, only the visible tests of the contract are recorded, and a grading result is accepted only as `gradeVerdictOf` says.
+     * Stores one lab upload of the device (`lab.boot`, `lab.tests`, `lab.files` or `lab.grade`) once per client event id.
      */
     async upload(device: DevicePrincipal, upload: RelayUpload): Promise<UploadReceipt> {
         const ids = labIdsOfTask(upload.taskId)
@@ -323,63 +335,30 @@ export class RelayLabService {
             throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
         const hiddenIds =
             upload.kind === "lab.grade" ? await this.contracts.hiddenTestIdsOf(ids.courseId, ids.lessonId) : []
-        const deviceKey: Array<{ public_key: string | null }> =
-            upload.kind === "lab.grade" ? await this.entityManager.query(SELECT_DEVICE_KEY, [device.deviceId]) : []
+        const deviceRow =
+            upload.kind === "lab.grade"
+                ? await this.entityManager.findOne(RelayDeviceEntity, {
+                      where: { deviceId: device.deviceId, status: "active" },
+                  })
+                : null
         const now = this.clock.now()
         await this.entityManager.transaction(async (manager): Promise<void> => {
-            const stored: Array<{ event_id: string }> = await manager.query(INSERT_LAB_EVENT, [
-                device.deviceId,
-                upload.eventId,
-                now,
-            ])
-            if (!stored[0]) return
-            const base = [device.learnerId, ids.courseId, ids.lessonId, device.deviceId] as const
+            const stored = await manager
+                .createQueryBuilder(RelayLabEventEntity, "e")
+                .insert()
+                .values({ deviceId: device.deviceId, eventId: upload.eventId, createdAt: now })
+                .orIgnore()
+                .returning(["event_id"])
+                .execute()
+            if (!Array.isArray(stored.raw) || stored.raw.length === 0) return
             if (upload.kind === "lab.boot" && upload.boot !== undefined)
-                await manager.query(UPSERT_LAB_BOOT, [
-                    ...base,
-                    JSON.stringify({ [upload.boot.stage]: bootViewOf(upload.boot, now) }),
-                    now,
-                    upload.boot.stage === "machine" && upload.boot.status === "running",
-                ])
-            if (upload.kind === "lab.tests" && upload.labTests !== undefined) {
-                const known = new Set(contract.tests.map((test) => test.id))
-                const chaos = new Set(contract.chaos.map((each) => each.id))
-                await manager.query(UPSERT_LAB_TESTS, [
-                    ...base,
-                    JSON.stringify({
-                        commit: upload.labTests.commit,
-                        tests: upload.labTests.tests.filter((test) => known.has(test.id)),
-                    }),
-                    JSON.stringify(upload.labTests.chaosOn.filter((id) => chaos.has(id))),
-                    now,
-                ])
-            }
-            if (upload.kind === "lab.files" && upload.labFiles !== undefined) {
-                // An upload names the files that changed, not the whole lab: it replaces its own paths and keeps the others.
-                await manager.query(LOCK_LAB_STATE, [device.learnerId, ids.courseId, ids.lessonId])
-                const held: Array<{ files: { files?: ReadonlyArray<RelayLabFileFact> } | null }> = await manager.query(
-                    SELECT_LAB_FILES,
-                    [device.learnerId, ids.courseId, ids.lessonId],
-                )
-                await manager.query(UPSERT_LAB_FILES, [
-                    ...base,
-                    JSON.stringify({
-                        commit: upload.labFiles.commit,
-                        files: mergedLabFilesOf(held[0]?.files?.files ?? [], upload.labFiles.files),
-                    }),
-                    now,
-                ])
-            }
+                await this.applyBoot(manager, device, ids, upload.boot, now)
+            if (upload.kind === "lab.tests" && upload.labTests !== undefined)
+                await this.applyTests(manager, device, ids, contract, upload.labTests, now)
+            if (upload.kind === "lab.files" && upload.labFiles !== undefined)
+                await this.applyFiles(manager, device, ids, upload.labFiles, now)
             if (upload.kind === "lab.grade" && upload.grade !== undefined)
-                await this.applyGrade(
-                    manager,
-                    device,
-                    upload.grade,
-                    ids,
-                    hiddenIds,
-                    deviceKey[0]?.public_key ?? null,
-                    now,
-                )
+                await this.applyGrade(manager, device, upload.grade, ids, hiddenIds, deviceRow?.publicKey ?? null, now)
         })
         await this.hub.publish(relayDeviceTopic(device.learnerId, device.deviceId), {
             id: `ack:${upload.eventId}`,
@@ -389,23 +368,115 @@ export class RelayLabService {
         return { eventId: upload.eventId, accepted: true }
     }
 
+    private async lockAndFindState(
+        manager: EntityManager,
+        device: DevicePrincipal,
+        ids: LabIds,
+    ): Promise<RelayLabStateEntity | null> {
+        await advisoryXactLock(manager, `relay-lab-state:${device.learnerId}:${ids.courseId}:${ids.lessonId}`)
+        return manager.findOne(RelayLabStateEntity, {
+            where: { learnerId: device.learnerId, courseId: ids.courseId, lessonId: ids.lessonId },
+        })
+    }
+
+    private async applyBoot(
+        manager: EntityManager,
+        device: DevicePrincipal,
+        ids: LabIds,
+        boot: RelayLabBootFacts,
+        now: Date,
+    ): Promise<void> {
+        const existing = await this.lockAndFindState(manager, device, ids)
+        const reset = boot.stage === "machine" && boot.status === "running"
+        const stageEntry: Record<string, unknown> = { [boot.stage]: bootViewOf(boot, now) }
+        const mergedBoot = reset || existing === null ? stageEntry : { ...existing.boot, ...stageEntry }
+        const entity = Object.assign(existing ?? new RelayLabStateEntity(), {
+            learnerId: device.learnerId,
+            courseId: ids.courseId,
+            lessonId: ids.lessonId,
+            deviceId: device.deviceId,
+            boot: mergedBoot,
+            chaosOn: existing?.chaosOn ?? [],
+            updatedAt: now,
+        })
+        await manager.save(RelayLabStateEntity, entity)
+    }
+
+    private async applyTests(
+        manager: EntityManager,
+        device: DevicePrincipal,
+        ids: LabIds,
+        contract: RelayLabContract,
+        labTests: NonNullable<RelayUpload["labTests"]>,
+        now: Date,
+    ): Promise<void> {
+        const existing = await this.lockAndFindState(manager, device, ids)
+        const known = new Set(contract.tests.map((test) => test.id))
+        const chaos = new Set(contract.chaos.map((each) => each.id))
+        const entity = Object.assign(existing ?? new RelayLabStateEntity(), {
+            learnerId: device.learnerId,
+            courseId: ids.courseId,
+            lessonId: ids.lessonId,
+            deviceId: device.deviceId,
+            boot: existing?.boot ?? {},
+            tests: {
+                commit: labTests.commit,
+                tests: labTests.tests.filter((test) => known.has(test.id)),
+            },
+            chaosOn: labTests.chaosOn.filter((id) => chaos.has(id)),
+            lastSyncedAt: now,
+            updatedAt: now,
+        })
+        await manager.save(RelayLabStateEntity, entity)
+    }
+
+    private async applyFiles(
+        manager: EntityManager,
+        device: DevicePrincipal,
+        ids: LabIds,
+        labFiles: NonNullable<RelayUpload["labFiles"]>,
+        now: Date,
+    ): Promise<void> {
+        const existing = await this.lockAndFindState(manager, device, ids)
+        const held = filesSnapshotOf(existing?.files)
+        const entity = Object.assign(existing ?? new RelayLabStateEntity(), {
+            learnerId: device.learnerId,
+            courseId: ids.courseId,
+            lessonId: ids.lessonId,
+            deviceId: device.deviceId,
+            boot: existing?.boot ?? {},
+            files: {
+                commit: labFiles.commit,
+                files: mergedLabFilesOf(held?.files ?? [], labFiles.files),
+            },
+            chaosOn: existing?.chaosOn ?? [],
+            lastSyncedAt: now,
+            updatedAt: now,
+        })
+        await manager.save(RelayLabStateEntity, entity)
+    }
+
     /** Applies a grading result to its submission: graded when the verdict accepts it, rejected with its reason otherwise. */
     private async applyGrade(
         manager: EntityManager,
         device: DevicePrincipal,
         facts: RelayLabGradeFacts,
-        ids: { readonly courseId: string; readonly lessonId: string },
+        ids: LabIds,
         hiddenIds: ReadonlyArray<string>,
         deviceKey: string | null,
         now: Date,
     ): Promise<void> {
-        const rows: Array<LockedSubmissionRow> = await manager.query(LOCK_SUBMISSION, [facts.submissionId])
-        const submission = rows[0]
-        if (!submission || submission.course_id !== ids.courseId || submission.lesson_id !== ids.lessonId)
+        const submission = await manager
+            .createQueryBuilder(RelayLabSubmissionEntity, "s")
+            .setLock("pessimistic_write")
+            .where("s.id = :id", { id: facts.submissionId })
+            .limit(1)
+            .getOne()
+        if (submission?.courseId !== ids.courseId || submission.lessonId !== ids.lessonId)
             throw new RelayError({ code: RelayErrorCode.GradeRejected })
         const verdict = gradeVerdictOf({
             facts,
-            submission: { learnerId: submission.learner_id, nonce: submission.nonce, status: submission.status },
+            submission: { learnerId: submission.learnerId, nonce: submission.nonce, status: submission.status },
             deviceLearnerId: device.learnerId,
             deviceKey,
             hiddenIds,
@@ -413,18 +484,24 @@ export class RelayLabService {
         if (verdict.kind === "foreign") throw new RelayError({ code: RelayErrorCode.GradeRejected })
         if (verdict.kind === "rejected") {
             if (verdict.reason !== "not-running")
-                await manager.query(REJECT_RUNNING_SUBMISSION, [submission.id, verdict.reason, now])
+                await manager.update(
+                    RelayLabSubmissionEntity,
+                    { id: submission.id, status: "running" },
+                    { status: "rejected", rejectReason: verdict.reason, gradedAt: now },
+                )
             return
         }
-        await manager.query(GRADE_SUBMISSION, [
-            submission.id,
-            facts.commit,
-            JSON.stringify(
-                facts.tests.map((test) => ({ id: test.id, passed: test.passed, durationMs: test.durationMs })),
-            ),
-            verdict.passed,
-            now,
-        ])
+        await manager.update(
+            RelayLabSubmissionEntity,
+            { id: submission.id, status: "running" },
+            {
+                status: "graded",
+                commitSha: facts.commit,
+                tests: facts.tests.map((test) => ({ id: test.id, passed: test.passed, durationMs: test.durationMs })),
+                passed: verdict.passed,
+                gradedAt: now,
+            },
+        )
     }
 
     /** Signs and pushes the manifest of one action to the learner's online device. */
@@ -439,7 +516,7 @@ export class RelayLabService {
         const contract = await this.requireLab(learnerId, courseId, lessonId)
         const chaosOn =
             chaosIds === undefined
-                ? ((await this.stateOf(learnerId, courseId, lessonId))?.chaos_on ?? [])
+                ? ((await this.stateOf(learnerId, courseId, lessonId))?.chaosOn ?? [])
                 : chaosOnOf(contract, chaosIds)
         if (chaosOn === null) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
         const device = await this.onlineDevice(learnerId)
@@ -449,11 +526,7 @@ export class RelayLabService {
         return { device: device.name, action, manifestId: manifest.body.manifestId }
     }
 
-    /**
-     * The tarball of one cut of the lab for the paired device that asks (the same bytes the manifest signed the hash of): the lesson
-     * branch for a learner who may read the lab; the solution and the NestJS version only once a submission of theirs passed, by the
-     * same rule (RELAY_LAB_SOLUTION_LOCKED before).
-     */
+    /** The tarball of one cut of the lab for the paired device that asks. */
     async archive(device: DevicePrincipal, courseId: string, lessonId: string, cut: RelayLabCut): Promise<LabArchive> {
         const contract = await this.requireLab(device.learnerId, courseId, lessonId)
         if (cutNeedsSolved(cut) && !(await this.isSolved(device.learnerId, courseId, lessonId)))
@@ -463,12 +536,7 @@ export class RelayLabService {
         return archive
     }
 
-    /** The links a manifest signs: the lesson branch always, the solution and the NestJS version (when the lab has one) once a submission passed. */
-    private async linksOf(
-        learnerId: string,
-        ids: { readonly courseId: string; readonly lessonId: string },
-        contract: RelayLabContract,
-    ): Promise<LabLinks> {
+    private async linksOf(learnerId: string, ids: LabIds, contract: RelayLabContract): Promise<LabLinks> {
         const [bugs, solved] = await Promise.all([
             this.archiveOf(ids, contract, "bugs"),
             this.isSolved(learnerId, ids.courseId, ids.lessonId),
@@ -487,26 +555,17 @@ export class RelayLabService {
         }
     }
 
-    /** The tarball of a cut as the course capability holds it, or null when the cut is empty or unsafe. */
-    private async archiveOf(
-        ids: { readonly courseId: string; readonly lessonId: string },
-        contract: RelayLabContract,
-        cut: RelayLabCut,
-    ): Promise<LabArchive | null> {
+    private async archiveOf(ids: LabIds, contract: RelayLabContract, cut: RelayLabCut): Promise<LabArchive | null> {
         return labArchiveOf(contract, await this.contracts.labFilesOf(ids.courseId, ids.lessonId, cut))
     }
 
-    /** True once a submission of the learner's lab was graded and passed. */
     private async isSolved(learnerId: string, courseId: string, lessonId: string): Promise<boolean> {
-        const rows: Array<{ solved: boolean }> = await this.entityManager.query(SELECT_LAB_SOLVED, [
-            learnerId,
-            courseId,
-            lessonId,
-        ])
-        return rows[0]?.solved === true
+        const count = await this.entityManager.count(RelayLabSubmissionEntity, {
+            where: { learnerId, courseId, lessonId, status: "graded", passed: true },
+        })
+        return count > 0
     }
 
-    /** The lab contract of the lesson, for a learner who may read the lab; the ids are slugs, the part follows the entitlement setting. */
     private async requireLab(learnerId: string, courseId: string, lessonId: string): Promise<RelayLabContract> {
         if (!labIdValid(courseId) || !labIdValid(lessonId)) throw new RelayError({ code: RelayErrorCode.LabNotFound })
         if (!(await this.mayOpenLab(learnerId, lessonId))) throw new RelayError({ code: RelayErrorCode.LabPremiumRequired })
@@ -515,84 +574,25 @@ export class RelayLabService {
         return contract
     }
 
-    /**
-     * Whether the learner may open the lab: its part by the entitlement question (Premium, or a part the setting frees), else a lesson the
-     * course capability calls free (its concept in a free cluster of the concept graph). The same gate the course's web doors keep.
-     */
     private async mayOpenLab(learnerId: string, lessonId: string): Promise<boolean> {
         if (await this.entitlement.mayReadEssentialPart(learnerId, LAB_ESSENTIAL_PART)) return true
         return (await this.contracts.freeLessonOf(lessonId)) === true
     }
 
-    /** The learner's newest online device; none online is RELAY_DEVICE_OFFLINE and nothing is signed or pushed. */
     private async onlineDevice(learnerId: string): Promise<RelayDevice> {
         const device = (await this.devices.devices(learnerId)).find((each) => each.online)
         if (device === undefined) throw new RelayError({ code: RelayErrorCode.DeviceOffline })
         return device
     }
 
-    private async stateOf(learnerId: string, courseId: string, lessonId: string): Promise<LabStateRow | undefined> {
-        const rows: Array<LabStateRow> = await this.entityManager.query(SELECT_LAB_STATE, [
-            learnerId,
-            courseId,
-            lessonId,
-        ])
-        return rows[0]
+    private stateOf(learnerId: string, courseId: string, lessonId: string): Promise<RelayLabStateEntity | null> {
+        return this.entityManager.findOne(RelayLabStateEntity, { where: { learnerId, courseId, lessonId } })
     }
 }
 
-/** One log chunk row. */
-interface LogRow {
-    check_id: string
-    body: string
-}
-
-/** The device state of the lab: none paired, paired but none online, or one online. */
-const deviceStateOf = (devices: ReadonlyArray<RelayDevice>): "none" | "offline" | "online" => {
-    if (devices.length === 0) return "none"
-    return devices.some((device) => device.online) ? "online" : "offline"
-}
-
-/** The log tails of the contract's services: the chunks come newest first, so each service's are reversed into reading order. */
-const logsOf = (contract: RelayLabContract, rows: ReadonlyArray<LogRow>): ReadonlyArray<CourseLabLogView> =>
-    contract.services.map((service) => ({
-        service,
-        lines: logTailOf(
-            rows
-                .filter((row) => row.check_id === service)
-                .map((row) => row.body)
-                .reverse(),
-        ),
-    }))
-
-/** One boot stage as stored: the facts with the instant they were reported. */
-const bootViewOf = (boot: RelayLabBootFacts, now: Date): CourseLabBootView => ({
-    stage: boot.stage,
-    status: boot.status,
-    detail: boot.detail,
-    durationMs: boot.durationMs,
-    at: now.toISOString(),
-})
-
-/** The newest submission as the web reads it: the verdict of each hidden test by id only, nothing the test says. */
-const submissionViewOf = (row: SubmissionRow): CourseLabSubmissionView => ({
-    id: row.id,
-    status: row.status,
-    passed: row.passed,
-    rejectReason: row.reject_reason,
-    commit: row.commit_sha,
-    tests: (row.tests ?? []).map((test) => ({ id: test.id, passed: test.passed })),
-    hintsOpened: row.hints_opened,
-    timeSpentMs: row.time_spent_ms,
-    createdAt: row.created_at.toISOString(),
-    gradedAt: row.graded_at?.toISOString() ?? null,
-})
-
-/** True when every file of a `lab.files` upload is one the lab names. */
 const filesAllowed = (upload: RelayUpload, contract: RelayLabContract): boolean =>
     (upload.labFiles?.files ?? []).every((file) => contract.files.includes(file.path))
 
-/** True when the learner's part of a submission is within its bounds. */
 const submissionValid = (submission: CourseLabSubmission): boolean =>
     Number.isSafeInteger(submission.hintsOpened) &&
     submission.hintsOpened >= 0 &&

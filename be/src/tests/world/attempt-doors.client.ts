@@ -1,8 +1,10 @@
 import type { EntityManager } from "typeorm"
 import { WRITTEN_ANSWER } from "../fixtures/builders/attempt.builder"
-import { persistDemoLesson, persistPremium } from "../fixtures/builders/lesson.builder"
+import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
+import { persistPremium } from "./persistence.sql"
 import type { Learner } from "../fixtures/builders/learner.builder"
 import { identityDoors, subjectOfBearer, type DoorsWorld, type IdentityDoors } from "./identity-doors.client"
+import { ALLOWED_ORIGIN } from "./test-apps.options"
 
 /** The extensions a refusal carries. */
 export interface ErrorExtensionsBody {
@@ -173,7 +175,7 @@ export interface SignedIn {
     readonly subject: string
 }
 
-/** What a spec of the attempt doors drives: the real core app behind the real session guard. */
+/** What a spec of the attempt doors drives: the real learning-api and identity-api apps behind the real session guard. */
 export interface AttemptDoors {
     /** Sends one GraphQL operation with the session bearer, when there is one. */
     ask<T>(query: string, variables: object, bearer?: string): Promise<GraphqlBody<T>>
@@ -185,18 +187,25 @@ export interface AttemptDoors {
     db(): EntityManager | undefined
 }
 
-/** Drives the attempt doors of a booted core app. */
+/** Drives the attempt doors of a booted learning-api app (with sign-in through identity-api). */
 export const attemptDoors = (world: DoorsWorld): AttemptDoors => {
     const doors = (): IdentityDoors => identityDoors(world)
+    const learningApi = () => world.apps["learning-api"]?.api
     return {
-        ask: async <T>(query: string, variables: object, bearer?: string) =>
-            (
-                await doors().post<GraphqlBody<T>>(
-                    "/graphql",
-                    { query, variables },
-                    bearer === undefined ? {} : { authorization: bearer },
-                )
-            ).body,
+        ask: async <T>(query: string, variables: object, bearer?: string) => {
+            const headers = bearer === undefined ? {} : { authorization: bearer }
+            const api = learningApi()
+            if (api !== undefined) {
+                return (
+                    await api.post<GraphqlBody<T>>(
+                        "/graphql",
+                        { query, variables },
+                        { headers: { origin: ALLOWED_ORIGIN, ...headers } },
+                    )
+                ).body
+            }
+            return (await doors().post<GraphqlBody<T>>("/graphql", { query, variables }, headers)).body
+        },
         signIn: async (learner, premium) => {
             const bearer = await doors().signIn(learner)
             const subject = subjectOfBearer(bearer)

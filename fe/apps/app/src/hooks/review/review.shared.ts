@@ -6,8 +6,10 @@ import type { ReviewWords } from "./useReviewWords"
 /** The smallest and largest daily goal the door accepts. */
 export const REVIEW_GOAL_BOUNDS = { min: 5, max: 50 } as const
 
+type REVIEWGRADEORDERItem = { readonly grade: ReviewGrade; readonly key: string }
+
 /** The four grades in the order of the buttons, with their keyboard shortcut. */
-export const REVIEW_GRADE_ORDER: ReadonlyArray<{ readonly grade: ReviewGrade; readonly key: string }> = [
+export const REVIEW_GRADE_ORDER: ReadonlyArray<REVIEWGRADEORDERItem> = [
     { grade: "AGAIN", key: "1" },
     { grade: "HARD", key: "2" },
     { grade: "GOOD", key: "3" },
@@ -47,13 +49,15 @@ const SECTION_MARK = ":::muted"
 const isHeaderAt = (lines: ReadonlyArray<string>, index: number): boolean =>
     (lines[index] ?? "").trim() === SECTION_MARK && (lines[index + 2] ?? "").trim() === ":::"
 
+type SectionsItem = { title: string | undefined; lines: Array<string> }
+
 /**
  * Splits an answer into its muted-header sections (the direct answer, the mechanism, the common pitfall, the deeper question) and a
  * possible lead, then reads each body as markdown.
  */
 export const answerPartsOf = (markdown: string): ReadonlyArray<ReviewAnswerPart> => {
     const lines = markdown.replaceAll("\r\n", "\n").split("\n")
-    const sections: Array<{ title: string | undefined; lines: Array<string> }> = [{ title: undefined, lines: [] }]
+    const sections: Array<SectionsItem> = [{ title: undefined, lines: [] }]
     for (let index = 0; index < lines.length; index += 1) {
         if (isHeaderAt(lines, index)) {
             sections.push({ title: (lines[index + 1] ?? "").trim(), lines: [] })

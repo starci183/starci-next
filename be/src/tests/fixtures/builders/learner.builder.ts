@@ -7,12 +7,19 @@ export interface RefusalBody {
     readonly params: Readonly<Record<string, string | number>>
 }
 
+/** The user identity inside a grant response. */
+export interface GrantUserBody {
+    readonly id: string
+    readonly email: string
+    readonly name?: string
+}
+
 /** What a sign-in, refresh or session door answers: the access token and the person it was issued to. */
 export interface GrantBody {
     readonly accessToken: string
     readonly expiresIn: number
     readonly expiresAt: string
-    readonly user: { readonly id: string; readonly email: string; readonly name?: string }
+    readonly user: GrantUserBody
 }
 
 /** A person who signs up with an address and a password. */

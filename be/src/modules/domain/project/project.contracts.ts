@@ -2,7 +2,7 @@
 export const PROJECT_KINDS = ["app", "agent"] as const
 
 /** Whether a project is an app or an agent, which decides the milestones it lists. */
-export type ProjectKind = (typeof PROJECT_KINDS)[number]
+export type ProjectKind = "app" | "agent"
 
 /** The tool tracks of an agent project. */
 export const AGENT_TRACKS = ["claude", "openclaw", "hermes"] as const
@@ -72,6 +72,15 @@ export const SLOT_PRACTICE_SOURCES: Readonly<Record<EvidenceSlot, ReadonlyArray<
 }
 
 /** One concept of the check set: what a project must show, as data read from the content repository. */
+/** A link from a concept to a lesson that teaches it. */
+export interface ConceptLearnLink {
+    /** Lesson id. */
+    readonly lesson: string
+    /** Whether the lesson is still pending publication. */
+    readonly pending: boolean
+}
+
+/** One concept of the catalog: what a project must prove and which lessons teach it. */
 export interface ConceptDefinition {
     /** The concept id. */
     readonly id: string
@@ -86,7 +95,7 @@ export interface ConceptDefinition {
     /** The generic probes aimed at the endpoint the learner declares for the concept. */
     readonly probes: ReadonlyArray<string>
     /** The lessons that teach it, the first live one gives the rubric of the AI read and the CV line. */
-    readonly learn: ReadonlyArray<{ readonly lesson: string; readonly pending: boolean }>
+    readonly learn: ReadonlyArray<ConceptLearnLink>
 }
 
 /** One milestone of the catalog: a list of concepts a path asks for. */

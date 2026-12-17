@@ -1,5 +1,5 @@
-import { toOptionalPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
-import type { GuestExecuteParams } from "@modules/platform/cqrs"
+import type { IdentityPrincipal } from "@modules/domain/identity"
+import type { PublicExecuteParams } from "@modules/platform/cqrs"
 import type { ListPracticePatternsRequest } from "../../application/list-practice-patterns.contracts"
 import type { PracticePatternsInput } from "./dto/practice-patterns.input"
 
@@ -7,7 +7,6 @@ import type { PracticePatternsInput } from "./dto/practice-patterns.input"
 export const toListPracticePatternsParams = (
     identity: IdentityPrincipal | undefined,
     input: PracticePatternsInput,
-): GuestExecuteParams<ListPracticePatternsRequest> => ({
-    request: { locale: input.locale },
-    principal: toOptionalPrincipal(identity),
+): PublicExecuteParams<ListPracticePatternsRequest> => ({
+    request: { locale: input.locale, viewerId: identity?.subject },
 })

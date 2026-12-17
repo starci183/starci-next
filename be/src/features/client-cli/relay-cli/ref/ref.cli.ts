@@ -34,6 +34,6 @@ export class RefCli extends CommandRunner {
 
     /** Gets the reference named by the first argument. */
     async run(passed: Array<string>, options: RefLessonOptions): Promise<void> {
-        await this.relay.ref(passed[0] ?? "", options.lang, options.dir)
+        await this.relay.ref(passed[0], options.lang, options.dir)
     }
 }

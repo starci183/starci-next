@@ -17,13 +17,14 @@ export type ProjectsPitchLabels = {
     readonly included: ReadonlyArray<PitchLine>
 }
 
+interface ProjectsPitchData {
+    readonly labels: ProjectsPitchLabels
+    readonly staticsBaseUrl: string
+}
+
 /** Props for {@link ProjectsPitchBase}. */
 export type ProjectsPitchBaseProps = {
-    readonly props: {
-        readonly labels: ProjectsPitchLabels
-        /** Where the statics are served from: the pictures of the hero and of the three steps. */
-        readonly staticsBaseUrl: string
-    }
+    readonly props: ProjectsPitchData
 }
 
 /** The picture of each of the three steps, in order: the repo, the proof, the CV line. */
@@ -35,6 +36,20 @@ const STEP_ART: ReadonlyArray<AreaArtName> = ["projects", "milestone", "cv"]
  */
 export const ProjectsPitchBase = (props: ProjectsPitchBaseProps) => {
     const { labels, staticsBaseUrl } = props.props
+    const stepCards = labels.steps.map((step, index) => ({
+        id: step.id,
+        title: step.title,
+        text: step.text,
+        badge: { label: String(index + 1), tone: "accent" as const },
+        poster: {
+            aspect: "landscape" as const,
+            fit: "contain" as const,
+            image: {
+                src: `${staticsBaseUrl}/${areaArt(STEP_ART[index] ?? "projects").key}`,
+                alt: "",
+            },
+        },
+    }))
     return (
         <Page>
             <Stack gap="region">
@@ -44,7 +59,7 @@ export const ProjectsPitchBase = (props: ProjectsPitchBaseProps) => {
                         <Stack gap="row">
                             <Heading level={1}>{labels.title}</Heading>
                             <Text tone="muted">{labels.description}</Text>
-                            <Cluster gap="row" align="center" wrap>
+                            <Cluster gap="inline" align="center" wrap>
                                 <Button variant="primary" href={labels.subscribeHref}>
                                     {labels.subscribe}
                                 </Button>
@@ -60,21 +75,14 @@ export const ProjectsPitchBase = (props: ProjectsPitchBaseProps) => {
                 />
                 <Section title={labels.stepsTitle} headingLevel={2}>
                     <Grid kind="cards" columns={3}>
-                        {labels.steps.map((step, index) => (
+                        {stepCards.map((step) => (
                             <SurfaceCard
                                 key={step.id}
                                 kind="tile"
                                 name={step.title}
                                 description={step.text}
-                                badge={{ label: String(index + 1), tone: "accent" }}
-                                poster={{
-                                    aspect: "landscape",
-                                    fit: "contain",
-                                    image: {
-                                        src: `${staticsBaseUrl}/${areaArt(STEP_ART[index] ?? "projects").key}`,
-                                        alt: "",
-                                    },
-                                }}
+                                badge={step.badge}
+                                poster={step.poster}
                             />
                         ))}
                     </Grid>

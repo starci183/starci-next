@@ -1,25 +1,29 @@
 "use client"
 
 import { useFormatter, useLocale, useTranslations } from "next-intl"
-import { useEffect, useState } from "react"
+import { useMemo, useState } from "react"
 import { useSession } from "@/hooks/auth"
 import { useExperienceWords } from "@/hooks/experience"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import {
     useMutateSetCvVisibilitySwr,
     useMutateShowExperienceSwr,
-    useQueryLearnerProgressSwr,
     useQueryMyCvLinkSwr,
     useQueryMyExperienceSwr,
-    useQueryMyPremiumSwr,
     useQueryMyProfileSwr,
-    useQueryRelayDevicesSwr,
 } from "@/hooks/swr"
+import { consumeProfileSaved } from "@/modules/profile-notice"
 import type { DataSlot, ProfileHubLabels, ProfileHubViews } from "@/modules/types"
 import { cvLinkOf, cvOf, devicesOf, figuresOf, planOf } from "@/hooks/profileViews"
 import { labelsOf } from "@/hooks/profileWords"
-import { PROFILE_SAVED_KEY } from "./profile.shared"
 import { useOrigin } from "./useOrigin"
+import { useProfileAccountReads } from "./useProfileAccountReads"
+
+type ProfileHubStateOn = {
+        readonly setPublic: (isPublic: boolean) => void
+        readonly toggleLine: (itemId: string) => void
+        readonly retry: () => void
+    }
 
 /** What the profile page is drawn from and the commands it sends. */
 export type ProfileHubState = {
@@ -32,11 +36,7 @@ export type ProfileHubState = {
     readonly isSaved: boolean
     readonly slotLabels: ReturnType<ReturnType<typeof useSlotLabels>>
     readonly isCvLinkBusy: boolean
-    readonly on: {
-        readonly setPublic: (isPublic: boolean) => void
-        readonly toggleLine: (itemId: string) => void
-        readonly retry: () => void
-    }
+    readonly on: ProfileHubStateOn
 }
 
 /** What one slot is read from: the answer of a read that may still be loading or failed. */
@@ -45,20 +45,8 @@ type SlotSource<T> = { readonly data: T | undefined; readonly error: unknown; re
 /** The slot of one read, worded by `map` once it settles. */
 const slotOf = <T, U>(read: SlotSource<T>, map: (data: T) => U): DataSlot<U> => mapSlot(slotOfSwr(read), map)
 
-/** Whether the editor just saved: read once from the session store the editor wrote, then forgotten. */
-const useJustSaved = (): boolean => {
-    const [isSaved, setIsSaved] = useState(false)
-    useEffect(() => {
-        try {
-            if (window.sessionStorage.getItem(PROFILE_SAVED_KEY) === null) return
-            window.sessionStorage.removeItem(PROFILE_SAVED_KEY)
-            setIsSaved(true)
-        } catch {
-            // A browser without session storage simply shows no notice.
-        }
-    }, [])
-    return isSaved
-}
+/** Whether the editor just saved: read once from session storage, then cleared. */
+const useJustSaved = (): boolean => useMemo(() => consumeProfileSaved(), [])
 
 /** The read of the learner's experience, as the line switches need it. */
 type ExperienceRead = Pick<ReturnType<typeof useQueryMyExperienceSwr>, "data" | "mutate">
@@ -101,12 +89,10 @@ export const useProfileHub = (): ProfileHubState => {
     const visibility = useMutateSetCvVisibilitySwr()
     const experience = useQueryMyExperienceSwr(undefined)
     const lines = useLineSwitches(experience)
-    const progress = useQueryLearnerProgressSwr(locale)
-    const devices = useQueryRelayDevicesSwr(isSignedIn)
-    const premium = useQueryMyPremiumSwr(isSignedIn)
+    const { progress, devices, premium } = useProfileAccountReads(locale, isSignedIn)
     const limits = profile.data?.limits ?? { maxBytes: 2 * 1024 * 1024, nameMax: 60 }
     const verified = (experience.data?.items ?? []).filter((item) => item.state === "verified").length
-    const isNew = profile.data !== undefined && profile.data.displayName === null && profile.data.avatarUrl === null
+    const isNew = profile.data?.displayName === null && profile.data?.avatarUrl === null
     // A failed experience read still settles the page: the learner is then not called new, and the ribbon drops the verified figure.
     const isExperienceSettled = experience.data !== undefined || experience.error !== undefined
     // The line under the name: the email, the kind of learner, then the plan once its read answered (never a guessed free plan).

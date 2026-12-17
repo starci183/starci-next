@@ -1,7 +1,12 @@
+import { eachInOrder } from "@modules/platform/primitives"
 import { keysOf, learnersOf, type GrantBody, type RefusalBody } from "../../fixtures/builders/learner.builder"
 import { identityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { useTestWorld } from "../../world/use-test-world"
+
+interface JwksBody {
+    readonly keys: ReadonlyArray<object>
+}
 
 /**
  * identity session (integration): the cookie session of the real core app. The session door answers a fresh access token for
@@ -51,12 +56,12 @@ describe("identity session (integration)", () => {
         const signedIn = await doors().signInSession(nextLearner())
         await doors().post("/auth/logout", undefined, { cookie: signedIn.refresh })
 
-        for (const cookie of [`refresh_token=${"r".repeat(43)}`, signedIn.refresh]) {
+        await eachInOrder([`refresh_token=${"r".repeat(43)}`, signedIn.refresh], async (cookie) => {
             const refused = await doors().post<RefusalBody>("/auth/refresh", undefined, { cookie })
 
             expect([refused.status, refused.body.code]).toEqual([401, "IDENTITY_REFRESH_INVALID"])
             expect(refused.headers["set-cookie"]).toMatch(/refresh_token=;[^,]*Expires=Thu, 01 Jan 1970/u)
-        }
+        })
     })
 
     it("logs out: ends the device session and then answers 401", async () => {
@@ -78,7 +83,7 @@ describe("identity session (integration)", () => {
     })
 
     it("serves the public keys the access tokens verify against", async () => {
-        const jwks = await doors().get<{ readonly keys: ReadonlyArray<object> }>("/auth/jwks")
+        const jwks = await doors().get<JwksBody>("/auth/jwks")
 
         expect(jwks.status).toBe(200)
         expect(jwks.body.keys.length).toBeGreaterThan(0)

@@ -1,20 +1,12 @@
 export {
-    ApiKeyVerifier,
     AuthError,
-    apiKeySecretMatches,
-    apiKeySecretSha256,
     digestOf,
     isAcceptablePassword,
     isPresentablePassword,
-    issueApiKey,
     normalizeEmail,
 } from "@starci/auth/server"
 export type {
     AccountDirectory,
-    ApiKeyPrincipal,
-    ApiKeyRecord,
-    ApiKeyStore,
-    IssuedApiKey,
     AccountStanding,
     AuthAuthenticator,
     AuthDoors,

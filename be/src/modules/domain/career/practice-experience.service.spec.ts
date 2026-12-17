@@ -22,7 +22,7 @@ const build = async (evidence: PracticePatternEvidence) => {
     const producer = mock<ExperienceProducer>()
     producer.produce.mockResolvedValue(mock<ExperienceItemView>())
     const practice = mock<ExperiencePracticeSource>()
-    practice.completion.mockImplementation((lookup) =>
+    practice.getCompletion.mockImplementation((lookup) =>
         Promise.resolve({ ...evidence, title: lookup.locale === "vi" ? "Mang" : "Arrays" }),
     )
     const moduleRef = await Test.createTestingModule({
@@ -44,8 +44,8 @@ describe("PracticeExperienceService claim", () => {
 
         await service.claim(claim)
 
-        expect(practice.completion).toHaveBeenCalledWith({ ...claim, locale: "vi" })
-        expect(practice.completion).toHaveBeenCalledWith({ ...claim, locale: "en" })
+        expect(practice.getCompletion).toHaveBeenCalledWith({ ...claim, locale: "vi" })
+        expect(practice.getCompletion).toHaveBeenCalledWith({ ...claim, locale: "en" })
         expect(producer.produce).toHaveBeenCalledTimes(1)
         expect(producer.produce.mock.calls[0]?.[0]).toMatchObject({
             itemType: "practice.pattern-solved",

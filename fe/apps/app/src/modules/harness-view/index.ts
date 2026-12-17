@@ -8,7 +8,7 @@ import type {
     HarnessGuidesQuery,
     HarnessHubQuery,
     HarnessTrialsQuery,
-} from "@/modules/api/graphql/__generated__/graphql"
+} from "@/modules/api"
 import {
     HARNESS_PARTS,
     type HarnessBuildRowView,
@@ -32,10 +32,10 @@ import {
 export const doctorCommandOf = (tool: HarnessTool): string => `starci-relay harness doctor --tool ${tool}`
 
 /** The CLI line that pulls the starter source of a build. */
-export const pullCommandOf = (buildId: string): string => `starci-relay harness pull ${buildId}`
+const pullCommandOf = (buildId: string): string => `starci-relay harness pull ${buildId}`
 
 /** The CLI line that runs the trial of one trap with one tool. */
-export const trialCommandOf = (trap: string, tool: HarnessTool): string =>
+const trialCommandOf = (trap: string, tool: HarnessTool): string =>
     `starci-relay harness trial ${trap} --tool ${tool}`
 
 /** The three backticks of a markdown code fence. */
@@ -45,13 +45,15 @@ const FENCE = "```"
 const newestOf = (times: ReadonlyArray<string | null | undefined>): string =>
     times.reduce<string>((newest, time) => (time !== null && time !== undefined && time > newest ? time : newest), "")
 
-/** One text of the back end (a step or a section): its body, then each copy-run script as a bash block. */
-const textOf = (text: {
+type TextOfText = {
     readonly id: string
     readonly title: string
     readonly body: string
     readonly run: ReadonlyArray<string>
-}): HarnessSectionView => ({
+}
+
+/** One text of the back end (a step or a section): its body, then each copy-run script as a bash block. */
+const textOf = (text: TextOfText): HarnessSectionView => ({
     id: text.id,
     title: text.title,
     markdown: [text.body, ...text.run.map((script) => `${FENCE}bash\n${script.trim()}\n${FENCE}`)]
@@ -97,6 +99,11 @@ export const buildRowsOf = (builds: HarnessBuildsQuery["harnessBuilds"]): Readon
         provedStages: build.provedStages,
     }))
 
+const caseOutcomeOf = (passed: boolean | null): HarnessE2eCaseView["outcome"] => {
+    if (passed === null) return "untested"
+    return passed ? "green" : "red"
+}
+
 /** One e2e test from its newest result: green, red, or never run. */
 const caseOf = (
     why: string,
@@ -104,9 +111,14 @@ const caseOf = (
 ): HarnessE2eCaseView => ({
     id: each.id,
     title: each.id,
-    outcome: each.passed === null ? "untested" : each.passed ? "green" : "red",
+    outcome: caseOutcomeOf(each.passed),
     detail: each.passed === false ? why : "",
 })
+
+const stageOutcomeOf = (total: number, passed: number, hasRed: boolean): HarnessStageView["outcome"] => {
+    if (total > 0 && passed === total) return "green"
+    return hasRed ? "red" : "untested"
+}
 
 /** One stage with its e2e cases and steps. */
 const stageOf = (stage: HarnessBuildQuery["harnessBuild"]["stages"][number], isLocked: boolean): HarnessStageView => {
@@ -119,11 +131,11 @@ const stageOf = (stage: HarnessBuildQuery["harnessBuild"]["stages"][number], isL
         summary: stage.summary,
         passed,
         total: cases.length,
-        outcome: cases.length > 0 && passed === cases.length ? "green" : hasRed ? "red" : "untested",
+        outcome: stageOutcomeOf(cases.length, passed, hasRed),
         isLocked,
         proof: stage.state === "PROVED" || stage.state === "PRACTISING" ? stage.state : "NONE",
         cases,
-        steps: stage.steps.map(textOf),
+        steps: stage.steps.map((step) => textOf(step)),
     }
 }
 
@@ -131,7 +143,7 @@ const stageOf = (stage: HarnessBuildQuery["harnessBuild"]["stages"][number], isL
 export const buildOf = (build: HarnessBuildQuery["harnessBuild"]): HarnessBuildView => {
     const stages: Array<HarnessStageView> = []
     build.stages.forEach((stage) => {
-        const before = stages[stages.length - 1]
+        const before = stages.at(-1)
         stages.push(stageOf(stage, before !== undefined && (before.isLocked || before.outcome !== "green")))
     })
     return {
@@ -155,13 +167,18 @@ export const buildOf = (build: HarnessBuildQuery["harnessBuild"]): HarnessBuildV
 export const guideRowsOf = (guides: HarnessGuidesQuery["harnessGuides"]): ReadonlyArray<HarnessGuideRowView> =>
     guides.map((guide) => ({ slug: guide.slug, tool: toolOf(guide.tool), title: guide.title, summary: guide.summary }))
 
+const probeOutcomeOf = (status: string, isFailing: boolean): HarnessProbeView["outcome"] => {
+    if (status === "PASSED") return "pass"
+    return isFailing ? "fail" : "skipped"
+}
+
 /** One probe from its newest result: failed and invalid count as failing, skipped and not run as skipped. */
-export const probeOf = (probe: HarnessDoctorQuery["harnessDoctor"]["probes"][number]): HarnessProbeView => {
+const probeOf = (probe: HarnessDoctorQuery["harnessDoctor"]["probes"][number]): HarnessProbeView => {
     const isFailing = probe.status === "FAILED" || probe.status === "INVALID"
     return {
         id: probe.id,
         title: probe.title,
-        outcome: probe.status === "PASSED" ? "pass" : isFailing ? "fail" : "skipped",
+        outcome: probeOutcomeOf(probe.status, isFailing),
         detail: isFailing ? (probe.reason ?? probe.fix ?? "") : "",
         guideSlug: probe.guide ?? "",
         at: probe.at ?? "",
@@ -174,8 +191,8 @@ export const guideOf = (guide: HarnessGuideQuery["harnessGuide"]): HarnessGuideV
     tool: toolOf(guide.tool),
     title: guide.title,
     summary: guide.summary,
-    sections: guide.sections.map(textOf),
-    probes: guide.probes.map(probeOf),
+    sections: guide.sections.map((section) => textOf(section)),
+    probes: guide.probes.map((probe) => probeOf(probe)),
 })
 
 /** The articles of part 3 as list rows. */
@@ -187,7 +204,7 @@ export const docOf = (doc: HarnessDocQuery["harnessDoc"]): HarnessDocView => ({
     slug: doc.slug,
     title: doc.title,
     summary: doc.summary,
-    sections: doc.sections.map(textOf),
+    sections: doc.sections.map((section) => textOf(section)),
 })
 
 /** The doctor of one tool with the newest result of every probe. */
@@ -197,7 +214,7 @@ export const doctorOf = (doctor: HarnessDoctorQuery["harnessDoctor"]): HarnessDo
         tool,
         command: doctorCommandOf(tool),
         ranAt: newestOf(doctor.probes.map((probe) => probe.at)),
-        probes: doctor.probes.map(probeOf),
+        probes: doctor.probes.map((probe) => probeOf(probe)),
     }
 }
 

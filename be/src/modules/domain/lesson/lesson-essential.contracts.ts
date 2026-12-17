@@ -1,5 +1,5 @@
 /**
- * The four-part lesson (Bản chất, Source, Kịch bản, Tự áp dụng): optional fields of the root file that a lesson written before
+ * The four-part lesson (Core, Source, Scenarios, Apply): optional fields of the root file that a lesson written before
  * them simply lacks. Every field is added, none renamed or removed, so the format stays a superset of what the importer read.
  */
 
@@ -19,21 +19,21 @@ export type LessonChallengeLevel = (typeof LESSON_CHALLENGE_LEVELS)[number]
 export interface LessonOpenerStory {
     /** The situation in a few words. */
     readonly title: string
-    /** The situation as the learner reads it before the first question (Bối cảnh; paragraphs split by a blank line). */
+    /** The situation as the learner reads it before the first question (Context; paragraphs split by a blank line). */
     readonly body: string
     /** The lesson's opening hook, one or two sentences read before the context; absent when the story ships none. */
     readonly hook?: string
     /** The closing read after the last question is solved; absent when the story ships none. */
     readonly closing?: LessonOpenerClosing
-    /** The business line (`bepxanh.com · shop đồ bếp online · bạn phụ trách backend`); absent when the story names none. */
+    /** The business line (`bepxanh.com - online kitchen shop - backend engineer`); absent when the story names none. */
     readonly company?: string
     /** The key figures of the situation, three of them; absent when the story names none. */
     readonly facts?: ReadonlyArray<string>
-    /** The whole system as a Mermaid flowchart with its one-line caption, drawn once at the top of Mở đầu (`system` of `quiz.yaml`). */
+    /** The whole system as a Mermaid flowchart with its one-line caption, drawn once at the top of the opener (`system` of `quiz.yaml`). */
     readonly system?: LessonOpenerFigure
     /** The lesson's glossary: each term the opener uses, with its one-line definition (`glossary` of `quiz.yaml`). */
     readonly glossary?: ReadonlyArray<LessonGlossaryEntry>
-    /** The picture of Bối cảnh (`story.illustration`); absent when the story ships none. */
+    /** The picture of the context (`story.illustration`); absent when the story ships none. */
     readonly illustration?: LessonIllustration
 }
 
@@ -48,7 +48,7 @@ export interface LessonIllustration {
     readonly alt: string
 }
 
-/** The closing of the opener (Hết đêm): what the night teaches, then one question left to the reader. */
+/** The closing of the opener: what the incident teaches, then one question left to the reader. */
 export interface LessonOpenerClosing {
     /** The closing paragraphs, split by a blank line. */
     readonly body: string
@@ -69,7 +69,7 @@ export const LESSON_FIGURE_TONES = ["info", "accent", "success", "danger"] as co
 /** One tone of {@link LESSON_FIGURE_TONES}. */
 export type LessonFigureTone = (typeof LESSON_FIGURE_TONES)[number]
 
-/** One line of a figure's legend: a link colour and what it means (`Đường đọc giá`). */
+/** One line of a figure's legend: a link colour and what it means (e.g. price read path). */
 export interface LessonFigureLegendItem {
     readonly tone: LessonFigureTone
     readonly label: string
@@ -79,12 +79,12 @@ export interface LessonFigureLegendItem {
 export interface LessonGlossaryEntry {
     readonly term: string
     readonly definition: string
-    /** Học thêm: two or three sentences and one fenced demo code block (bilingual comments); absent when the term ships none. */
+    /** Learn more: two or three sentences and one fenced demo code block (bilingual comments); absent when the term ships none. */
     readonly more?: string
 }
 
 /**
- * One row of the walk-through table (Đi từng bước): who acts (may be empty), what happens, what the watched part holds after it, the
+ * One row of the walk-through table (Step by step): who acts (may be empty), what happens, what the watched part holds after it, the
  * group of rows it opens, and whether it is the faulty step.
  */
 export interface LessonOpenerStep {
@@ -93,7 +93,7 @@ export interface LessonOpenerStep {
     readonly isFault: boolean
     /** The third-column cell (what `stateLabel` names); absent when the question's table has two columns. */
     readonly state?: string
-    /** The label of the group of rows this step starts (`Trước khi sửa`); absent when the step continues the current group. */
+    /** The label of the group of rows this step starts (e.g. Before the fix); absent when the step continues the current group. */
     readonly group?: string
 }
 
@@ -113,27 +113,27 @@ export interface LessonOpenerEvent {
     readonly text: string
 }
 
-/** The explanation released when the learner picks the right option (`insight` of a question): Vì sao and Xem kỹ thuật. */
+/** The explanation released when the learner picks the right option (`insight` of a question): Why and Technical Details. */
 export interface LessonOpenerInsight {
-    /** Nói gọn: the essence the question tests, the take-away line. */
+    /** Summary: the essence the question tests, the take-away line. */
     readonly essence: string
-    /** The prose of Xem kỹ thuật after the walk-through table (paragraphs split by a blank line); may be empty in the four-beat form. */
+    /** The prose of Technical Details after the walk-through table (paragraphs split by a blank line); may be empty in the four-beat form. */
     readonly why: string
-    /** Trả lời phỏng vấn: a model interview answer (the four beats joined, when the question has them). */
+    /** Interview answer: a model interview answer (the four beats joined, when the question has them). */
     readonly interview: string
     /** The interview answer in four beats; absent for an opener written before them. */
     readonly interviewBeats?: LessonOpenerInterviewBeats
-    /** Anh Senior's everyday picture of the fault, shown as a quote first in Vì sao; absent when the question ships none. */
+    /** Everyday analogy of the fault, shown as a quote first in Why; absent when the question ships none. */
     readonly analogy?: string
     /** The paragraph that names the term(s), `**bold**` spans marking each; absent when the question ships none. */
     readonly term?: string
-    /** The header of the walk-through table's third column (`Redis đang giữ`); absent for a two-column table. */
+    /** The header of the walk-through table's third column (e.g. Redis holds); absent for a two-column table. */
     readonly stateLabel?: string
-    /** Đi từng bước: the rows of the walk-through table, grouped, the faulty one marked. */
+    /** Step by step: the rows of the walk-through table, grouped, the faulty one marked. */
     readonly happened?: ReadonlyArray<LessonOpenerStep>
-    /** Cách sửa bằng lời thường (paragraphs split by a blank line). */
+    /** Plain-language fix (paragraphs split by a blank line). */
     readonly fix?: string
-    /** Lưu ý: the cost of the fix. */
+    /** Note: the cost of the fix. */
     readonly cost?: string
     /** The one line that says where to look in `diagram`. */
     readonly diagramCaption?: string
@@ -184,11 +184,11 @@ export interface LessonOpenerQuestion {
     readonly scenarioId?: string
     /** The development of the story this question adds; public, shown with the question. */
     readonly event?: LessonOpenerEvent
-    /** A few words naming the moment (`Giá cũ quay lại sau DEL`), the heading of the question; public. */
+    /** A few words naming the moment (e.g. stale price returns after DEL), the heading of the question; public. */
     readonly title?: string
-    /** Chuyện gì xảy ra: the scene in plain business words, as prose paragraphs; public. */
+    /** What happens: the scene in plain business words, as prose paragraphs; public. */
     readonly steps?: ReadonlyArray<string>
-    /** The code and table names, the first line inside Xem kỹ thuật; public. */
+    /** The code and table names, the first line inside Technical Details; public. */
     readonly technical?: string
     /** The one line that says which parts `contextDiagram` touches; public, not drawn by the opener. */
     readonly contextCaption?: string
@@ -369,13 +369,13 @@ export interface LessonChallenge {
     readonly questions?: ReadonlyArray<LessonOpenerQuestion>
     /**
      * True when the tier asks a short written explanation of its essence questions (`writtenRequired` on the tier: every question;
-     * on a question: that one), from the Khó tier up.
+     * on a question: that one), from the Hard tier up.
      */
     readonly writtenRequired?: boolean
 }
 
 /**
- * One test of the Tìm sạn bug pack (`bugs/tests.yaml`, schema `essentials-bugs@1`): the command the learner CLI runs on the buggy
+ * One test of the bug-hunt pack (`bugs/tests.yaml`, schema `essentials-bugs@1`): the command the learner CLI runs on the buggy
  * copy, the opener question it belongs to, and what the page says about it. `pass`, `fail` and the hints are earned: `pass` only
  * after the learner's own green run, `fail` after a red one, each hint after the learner opened the ones before it.
  */
@@ -388,9 +388,9 @@ export interface LessonBugTest extends LessonScenarioRun {
     readonly essence: string | null
     /** The title. */
     readonly title: string
-    /** "Vì sao giờ đúng": released only after a green run. */
+    /** Why it now passes: released only after a green run. */
     readonly pass: string
-    /** "Vì sao chưa pass": a symptom and a guiding question, released only after a red run. */
+    /** Why it has not passed yet: a symptom and a guiding question, released only after a red run. */
     readonly fail: string
     /** What a correct system shows (public, the expected line). */
     readonly expected: string
@@ -402,7 +402,7 @@ export interface LessonBugTest extends LessonScenarioRun {
     readonly isFinal: boolean
 }
 
-/** The bug pack of Tìm sạn: `bugs/source/` (the buggy copy of `source/`, its own tarball) and its tests. */
+/** The bug pack of the bug-hunt section: `bugs/source/` (the buggy copy of `source/`, its own tarball) and its tests. */
 export interface LessonBugPack {
     /** The tests, in the order the file lists them (the final one last). */
     readonly tests: ReadonlyArray<LessonBugTest>
@@ -442,11 +442,11 @@ export interface LessonPattern {
     readonly repo: string
     /** The folder inside it, or empty. */
     readonly path: string
-    /** Đặt code ở đâu. */
+    /** Where to place the code. */
     readonly where: string
-    /** Áp tới mức nào. */
+    /** How far to apply it. */
     readonly howFar: string
-    /** Server sập thì sao. */
+    /** What happens when the server goes down. */
     readonly whenDown: string
     /** The main files. */
     readonly files: ReadonlyArray<LessonPatternFile>
@@ -477,15 +477,15 @@ export interface LessonEssential {
     readonly scenarios: ReadonlyArray<LessonScenario>
     /** The challenge ladder. */
     readonly challenges: ReadonlyArray<LessonChallenge>
-    /** The bug pack of Tìm sạn, or absent for a lesson written before it. */
+    /** The bug pack of the bug-hunt section, or absent for a lesson written before it. */
     readonly bugs?: LessonBugPack | null
     /** The Pattern stacks, or absent for a lesson written before them. */
     readonly patterns?: ReadonlyArray<LessonPattern>
-    /** The glossary and self-checks of the Bản chất reading (`sections/2-essence/reading.yaml`), or absent for a lesson without them. */
+    /** The glossary and self-checks of the Core reading (`sections/2-essence/reading.yaml`), or absent for a lesson without them. */
     readonly reading?: LessonReading | null
 }
 
-/** One term of the Bản chất reading's glossary: the words as that locale's prose writes them and what they mean. */
+/** One term of the Core reading's glossary: the words as that locale's prose writes them and what they mean. */
 export interface LessonReadingTerm {
     /** The stable id, `[a-z0-9-]+`. */
     readonly id: string
@@ -499,7 +499,7 @@ export interface LessonReadingCheck extends LessonOpenerQuestion {
     readonly chapter: string
 }
 
-/** The glossary and the self-checks of the Bản chất reading; the markdown names a check where it stands (`:::check{id="…"}`). */
+/** The glossary and the self-checks of the Core reading; the markdown names a check where it stands (`:::check{id="..."}`). */
 export interface LessonReading {
     readonly glossary: ReadonlyArray<LessonReadingTerm>
     readonly checks: ReadonlyArray<LessonReadingCheck>
@@ -526,7 +526,7 @@ export interface LessonEssentialFields {
 /** The activity id an opener question is submitted under: `opener.<question id>`. */
 export const openerActivityId = (questionId: string): string => `opener.${questionId}`
 
-/** The activity id a self-check of the Bản chất reading is submitted under: `check.<check id>`. */
+/** The activity id a self-check of the Core reading is submitted under: `check.<check id>`. */
 export const readingCheckActivityId = (checkId: string): string => `check.${checkId}`
 
 /** The activity id a challenge question is submitted under: `challenge.<challenge id>.<question id>`. */
@@ -546,7 +546,7 @@ export const lessonBugCheckId = (testId: string): string => `bug:${testId}`
 /** The prefix of the check ids of the bug pack. */
 export const LESSON_BUG_CHECK_PREFIX = "bug:"
 
-/** The section of the practice-led Bản chất reading (`sections/2-essence/<locale>.md`); it is read under the `2-source` part. */
+/** The section of the practice-led Core reading (`sections/2-essence/<locale>.md`); it is read under the `2-source` part. */
 export const LESSON_ESSENCE_SECTION = "2-essence"
 
 /** The relay task a lesson's scenarios run under: `lesson:<lesson id>`; the check id is the scenario id. */

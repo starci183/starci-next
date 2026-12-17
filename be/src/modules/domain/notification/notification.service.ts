@@ -7,7 +7,7 @@ import type { NotificationKind, NotificationParams } from "./notification.contra
 import { NotificationLogEvent } from "./notification.log-events"
 import type { NotificationProducerPort } from "./notification.port"
 import { preparedNotification } from "./notification-input.policy"
-import { INSERT_NOTIFICATION } from "./persistence/notification.sql"
+import { NotificationEntity } from "./persistence/entities/notification.entity"
 
 @Injectable()
 /** The only writer of new notifications: other parts reach it through the producer port. */
@@ -26,13 +26,13 @@ export class NotificationService implements NotificationProducerPort {
     async notify(learnerId: string, kind: NotificationKind, params: NotificationParams, link?: string): Promise<void> {
         try {
             const prepared = preparedNotification(kind, params, link)
-            await this.entityManager.query(INSERT_NOTIFICATION, [
+            await this.entityManager.insert(NotificationEntity, {
                 learnerId,
                 kind,
-                JSON.stringify(prepared.params),
-                prepared.link,
-                this.clock.now(),
-            ])
+                params: prepared.params,
+                link: prepared.link,
+                createdAt: this.clock.now(),
+            })
         } catch (cause) {
             this.logger.error(NotificationLogEvent.NotifyFailed, cause, { learnerId, kind })
         }

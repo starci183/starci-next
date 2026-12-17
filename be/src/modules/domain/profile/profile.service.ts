@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { PathService } from "@modules/domain/path"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectIds, type Ids } from "@modules/platform/ids"
@@ -29,8 +28,7 @@ import type {
 import { ProfileLogEvent } from "./profile.log-events"
 import { InjectProfileOptions } from "./profile.decorators"
 import type { ProfileOptions } from "./profile.options"
-import type { ProfileRow } from "./persistence/profile.rows"
-import { CLEAR_AVATAR, SELECT_PROFILE, UPSERT_AVATAR, UPSERT_NAME } from "./persistence/profile.sql"
+import { ProfileLearnerEntity } from "./persistence/entities/profile-learner.entity"
 
 @Injectable()
 /**
@@ -42,26 +40,25 @@ export class ProfileService {
     private readonly settings: ProfileSettings
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("identity") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectIds() private readonly ids: Ids,
         @InjectLogger() private readonly logger: Logger,
         @InjectAvatarStore() private readonly store: AvatarStorePort,
         @InjectProfileOptions() options: ProfileOptions,
-        private readonly paths: PathService,
     ) {
         this.settings = profileSettingsOf(options)
     }
 
     /** The profile of a learner; a learner with no row yet has no name and no avatar. */
-    async read(learnerId: string, locale: ProfileLocale): Promise<ProfileView> {
-        const [row, active] = await Promise.all([this.rowOf(learnerId), this.paths.active(learnerId, locale)])
-        const key = row?.avatar_key ?? null
+    async read(learnerId: string, _locale: ProfileLocale): Promise<ProfileView> {
+        const row = await this.rowOf(learnerId)
+        const key = row?.avatarKey ?? null
         return {
-            displayName: row?.display_name ?? null,
+            displayName: row?.displayName ?? null,
             avatarUrl: key === null ? null : await this.avatarUrlOf(key),
-            avatarUpdatedAt: row?.avatar_updated_at ?? null,
-            goal: active === null ? null : { pathId: active.pathId, title: active.title },
+            avatarUpdatedAt: row?.avatarUpdatedAt === undefined || row.avatarUpdatedAt === null ? null : row.avatarUpdatedAt.toISOString(),
+            goal: null,
             limits: this.limits(),
         }
     }
@@ -69,7 +66,11 @@ export class ProfileService {
     /** Sets the display name, or clears it with an empty one; an invalid one is PROFILE_NAME_INVALID. */
     async setDisplayName(learnerId: string, raw: OptionalDisplayName, locale: ProfileLocale): Promise<ProfileView> {
         const name = displayNameOf(this.settings, raw)
-        await this.entityManager.query(UPSERT_NAME, [learnerId, name, this.clock.now()])
+        await this.entityManager.upsert(
+            ProfileLearnerEntity,
+            { learnerId, displayName: name, updatedAt: this.clock.now() },
+            ["learnerId"],
+        )
         return this.read(learnerId, locale)
     }
 
@@ -108,22 +109,38 @@ export class ProfileService {
             throw new ProfileError({ code: ProfileErrorCode.AvatarNotUploaded })
         }
         assertAvatar(this.settings, stored.contentType, stored.size)
-        const previous = (await this.rowOf(params.learnerId))?.avatar_key ?? null
-        await this.entityManager.query(UPSERT_AVATAR, [
-            params.learnerId,
-            params.key,
-            contentTypeOf(stored.contentType),
-            stored.size,
-            this.clock.now(),
-        ])
+        const previous = (await this.rowOf(params.learnerId))?.avatarKey ?? null
+        const now = this.clock.now()
+        await this.entityManager.upsert(
+            ProfileLearnerEntity,
+            {
+                learnerId: params.learnerId,
+                avatarKey: params.key,
+                avatarContentType: contentTypeOf(stored.contentType),
+                avatarSize: stored.size,
+                avatarUpdatedAt: now,
+                updatedAt: now,
+            },
+            ["learnerId"],
+        )
         if (previous !== null && previous !== params.key) await this.discard(previous)
         return this.read(params.learnerId, params.locale)
     }
 
     /** Removes the avatar of a learner and deletes its object. */
     async removeAvatar(learnerId: string, locale: ProfileLocale): Promise<ProfileView> {
-        const previous = (await this.rowOf(learnerId))?.avatar_key ?? null
-        await this.entityManager.query(CLEAR_AVATAR, [learnerId, this.clock.now()])
+        const previous = (await this.rowOf(learnerId))?.avatarKey ?? null
+        await this.entityManager.update(
+            ProfileLearnerEntity,
+            { learnerId },
+            {
+                avatarKey: null,
+                avatarContentType: null,
+                avatarSize: null,
+                avatarUpdatedAt: null,
+                updatedAt: this.clock.now(),
+            },
+        )
         if (previous !== null) await this.discard(previous)
         return this.read(learnerId, locale)
     }
@@ -136,9 +153,8 @@ export class ProfileService {
         }
     }
 
-    private async rowOf(learnerId: string): Promise<ProfileRow | null> {
-        const rows: Array<ProfileRow> = await this.entityManager.query(SELECT_PROFILE, [learnerId])
-        return rows[0] ?? null
+    private rowOf(learnerId: string): Promise<ProfileLearnerEntity | null> {
+        return this.entityManager.findOne(ProfileLearnerEntity, { where: { learnerId } })
     }
 
     /** A signed read of the avatar; a store that cannot answer shows no avatar and is logged, the profile still answers. */

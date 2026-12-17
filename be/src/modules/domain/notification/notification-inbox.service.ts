@@ -1,18 +1,12 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { In, IsNull, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { NotificationMark, NotificationPage, NotificationPageRequest } from "./notification.contracts"
 import { decodedCursor, encodedCursor } from "./notification-cursor.policy"
 import { markTarget, pageLimit } from "./notification-input.policy"
 import { toNotificationView } from "./notification-view.mapper"
-import type { CountRow, NotificationRow } from "./persistence/notification.rows"
-import {
-    COUNT_UNREAD_NOTIFICATIONS,
-    MARK_ALL_NOTIFICATIONS_READ,
-    MARK_NOTIFICATIONS_READ,
-    SELECT_NOTIFICATION_PAGE,
-} from "./persistence/notification.sql"
+import { NotificationEntity } from "./persistence/entities/notification.entity"
 
 @Injectable()
 /** What a learner reads and marks of their own notifications: every statement is scoped to the learner the session names. */
@@ -29,21 +23,31 @@ export class NotificationInboxService {
     async page(learnerId: string, request: NotificationPageRequest): Promise<NotificationPage> {
         const cursor = request.after === null || request.after === undefined ? null : decodedCursor(request.after)
         const limit = pageLimit(request.limit)
-        const rows: Array<NotificationRow> = await this.entityManager.query(SELECT_NOTIFICATION_PAGE, [
-            learnerId,
-            cursor?.createdAt ?? null,
-            cursor?.id ?? null,
-            limit + 1,
-        ])
+        const query = this.entityManager
+            .createQueryBuilder(NotificationEntity, "notification")
+            .where("notification.learnerId = :learnerId", { learnerId })
+        if (cursor !== null) {
+            query.andWhere("(notification.createdAt, notification.id) < (:createdAt, :id)", {
+                createdAt: new Date(cursor.createdAt),
+                id: cursor.id,
+            })
+        }
+        const rows = await query
+            .orderBy("notification.createdAt", "DESC")
+            .addOrderBy("notification.id", "DESC")
+            .take(limit + 1)
+            .getMany()
         const kept = rows.slice(0, limit)
         const last = kept.at(-1)
-        const counts: Array<CountRow> = await this.entityManager.query(COUNT_UNREAD_NOTIFICATIONS, [learnerId])
+        const unreadCount = await this.entityManager.count(NotificationEntity, {
+            where: { learnerId, readAt: IsNull() },
+        })
         return {
             items: kept.map((row) => toNotificationView(row)),
-            unreadCount: counts[0]?.total ?? 0,
+            unreadCount,
             next:
                 last !== undefined && rows.length > limit
-                    ? encodedCursor({ createdAt: last.created_at.toISOString(), id: last.id })
+                    ? encodedCursor({ createdAt: last.createdAt.toISOString(), id: last.id })
                     : null,
         }
     }
@@ -56,10 +60,14 @@ export class NotificationInboxService {
     async markRead(learnerId: string, mark: NotificationMark): Promise<number> {
         const ids = markTarget(mark)
         const now = this.clock.now()
-        const counts: Array<CountRow> =
+        const result =
             ids === null
-                ? await this.entityManager.query(MARK_ALL_NOTIFICATIONS_READ, [learnerId, now])
-                : await this.entityManager.query(MARK_NOTIFICATIONS_READ, [learnerId, ids, now])
-        return counts[0]?.total ?? 0
+                ? await this.entityManager.update(NotificationEntity, { learnerId, readAt: IsNull() }, { readAt: now })
+                : await this.entityManager.update(
+                      NotificationEntity,
+                      { learnerId, id: In([...ids]), readAt: IsNull() },
+                      { readAt: now },
+                  )
+        return result.affected ?? 0
     }
 }

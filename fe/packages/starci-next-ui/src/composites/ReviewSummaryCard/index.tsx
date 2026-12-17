@@ -12,11 +12,9 @@ type ReviewSummaryCardProps = {
 export const ReviewSummaryCard = (props: ReviewSummaryCardProps) => (
     <Stack gap="region">
         <Section title={props.summary.title} headingLevel={2}>
-            <Stack gap="row">
-                <Section kind="figures" ariaLabel={props.summary.title} items={props.summary.levels} />
-                <Text>{props.summary.line}</Text>
-            </Stack>
+            <Text>{props.summary.line}</Text>
         </Section>
+        <Section kind="figures" ariaLabel={props.summary.title} items={props.summary.levels} />
         <Cluster gap="inline" wrap>
             <Button variant="primary" href={props.todayHref}>
                 {props.labels.summaryBack}

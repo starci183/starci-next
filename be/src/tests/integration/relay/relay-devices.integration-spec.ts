@@ -8,15 +8,31 @@ interface Refusal {
     readonly code: string
 }
 
+/** One GraphQL error entry carrying a stable code. */
+interface GraphqlErrorEntry {
+    readonly extensions: Refusal
+}
+
 /** What a GraphQL operation answers. */
 interface GraphqlReply<T = Readonly<Record<string, unknown>>> {
     readonly data: T | null
-    readonly errors?: ReadonlyArray<{ readonly extensions: Refusal }>
+    readonly errors?: ReadonlyArray<GraphqlErrorEntry>
+}
+
+/** One device entry of the relayDevices query. */
+interface RelayDeviceSummary {
+    readonly id: string
+    readonly online: boolean
 }
 
 /** The device list as the relayDevices query answers it. */
 interface DevicesData {
-    readonly relayDevices: ReadonlyArray<{ readonly id: string; readonly online: boolean }>
+    readonly relayDevices: ReadonlyArray<RelayDeviceSummary>
+}
+
+/** The token polling answer. */
+interface DeviceTokenReply extends Refusal {
+    readonly deviceToken: string
 }
 
 /** The stable code of the first refusal of a reply, or undefined for a success. */
@@ -60,7 +76,7 @@ describe("relay devices (integration)", () => {
     const start = async (deviceName = "Minh laptop"): Promise<Pairing> =>
         (await doors().post<Pairing>("/api/relay/devices/start", { deviceName, platform: "linux" })).body
     const token = (deviceCode: string) =>
-        doors().post<Refusal & { deviceToken: string }>("/api/relay/devices/token", { deviceCode })
+        doors().post<DeviceTokenReply>("/api/relay/devices/token", { deviceCode })
 
     it("relay/pair-device: start, preview, confirm, take the token once, list, then revoke", async () => {
         const bearer = await doors().signIn(nextLearner())

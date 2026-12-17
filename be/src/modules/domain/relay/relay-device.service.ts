@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { In, IsNull, LessThan, MoreThan, Not, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf, LIST_ROWS_MAX, type sql } from "@modules/platform/database"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
+import { advisoryXactLock, InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
+import { InjectRelayEntitlement, type RelayEntitlementPort } from "./relay-entitlement.port"
 import { InjectRelayOptions } from "./relay.decorators"
 import type { RelayOptions } from "./relay.options"
 import type {
@@ -25,36 +25,19 @@ import {
 } from "./relay-pairing.policy"
 import { deviceKeyValid, normalizedPairCode, pairCodeDigestOf, pairCodeOf } from "./relay-lab.policy"
 import type { RelayPairCode } from "./relay-lab.contracts"
-import type { RelayDeviceRow } from "./persistence/relay.rows"
-import {
-    CLEAR_PRESENCE,
-    CONFIRM_PAIRING,
-    COUNT_PAIRED,
-    INSERT_PAIRING,
-    ISSUE_TOKEN,
-    LOCK_BY_DEVICE_CODE,
-    LOCK_LEARNER_DEVICES,
-    REVOKE_DEVICE,
-    SELECT_DEVICES,
-    SELECT_PENDING_BY_USER_CODE,
-    SET_PRESENCE,
-    TOUCH_BY_TOKEN,
-} from "./persistence/relay.sql"
-import {
-    INSERT_CLAIMED_DEVICE,
-    INSERT_PAIR_CODE,
-    LOCK_PAIR_CODE,
-    PURGE_PAIR_CODES,
-    REGISTER_DEVICE_KEY,
-    SELECT_DEVICE_KEY,
-    USE_PAIR_CODE,
-} from "./persistence/relay-lab.sql"
+import { RelayDeviceEntity } from "./persistence/entities/relay-device.entity"
+import { RelayPairCodeEntity } from "./persistence/entities/relay-pair-code.entity"
 
 /** How many fresh codes are tried when a digest is already held, before the relay answers unavailable. */
 const PAIR_CODE_ATTEMPTS = 5
 
-/** One SQL constant of the relay persistence. */
-type SqlText = ReturnType<typeof sql>
+const PAIRED_STATUSES: ReadonlyArray<string> = ["confirmed", "active"]
+
+/** Receipt confirming a device signing key is registered. */
+export interface RelayDeviceKeyReceipt {
+    /** Always true once the key is registered. */
+    readonly registered: boolean
+}
 
 @Injectable()
 /**
@@ -65,9 +48,9 @@ type SqlText = ReturnType<typeof sql>
  */
 export class RelayDeviceService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectRelayEntitlement() private readonly entitlement: RelayEntitlementPort,
         @InjectRelayOptions() private readonly options: RelayOptions,
     ) {}
 
@@ -80,19 +63,35 @@ export class RelayDeviceService {
         const expiresAt = new Date(now.getTime() + this.options.pairingTtlSeconds * 1000)
         const deviceCode = relaySecret()
         const userCode = userCodeOf()
-        await this.write(INSERT_PAIRING, [relayDigest(deviceCode), userCode, name, platform, expiresAt, now])
+        await this.runDb(async () => {
+            await this.entityManager.delete(RelayDeviceEntity, { status: "pending", expiresAt: LessThan(now) })
+            await this.entityManager.insert(RelayDeviceEntity, {
+                deviceCodeDigest: relayDigest(deviceCode),
+                userCode,
+                name,
+                platform,
+                status: "pending",
+                createdAt: now,
+                expiresAt,
+            })
+        })
         return { deviceCode, userCode, verifyUrl: this.options.verifyUrl, expiresAt: expiresAt.toISOString() }
     }
 
     /** What the learner sees about a live pending pairing before confirming it; anything else is not found. */
     async preview(userCode: string): Promise<PairingPreview> {
-        const rows: Array<RelayDeviceRow> = await this.read(SELECT_PENDING_BY_USER_CODE, [
-            this.userCodeOrRefuse(userCode),
-            this.clock.now(),
-        ])
-        const row = rows[0]
-        if (!row) throw new RelayError({ code: RelayErrorCode.CodeNotFound })
-        return { name: row.name, platform: row.platform, expiresAt: row.expires_at.toISOString() }
+        const code = this.userCodeOrRefuse(userCode)
+        const row = await this.runDb(() =>
+            this.entityManager.findOne(RelayDeviceEntity, {
+                where: { userCode: code, status: "pending", expiresAt: MoreThan(this.clock.now()) },
+            }),
+        )
+        if (row === null) throw new RelayError({ code: RelayErrorCode.CodeNotFound })
+        return {
+            name: row.name,
+            platform: platformOf(row.platform) ?? "linux",
+            expiresAt: row.expiresAt.toISOString(),
+        }
     }
 
     /**
@@ -105,16 +104,24 @@ export class RelayDeviceService {
             ? this.options.premiumDeviceLimit
             : this.options.freeDeviceLimit
         const now = this.clock.now()
-        const confirmed = await this.entityManager.transaction(async (manager): Promise<RelayDeviceRow | undefined> => {
-            await manager.query(LOCK_LEARNER_DEVICES, [learnerId])
-            const pending: Array<RelayDeviceRow> = await manager.query(SELECT_PENDING_BY_USER_CODE, [code, now])
-            if (!pending[0]) return undefined
-            const counted: Array<{ n: number }> = await manager.query(COUNT_PAIRED, [learnerId])
-            if ((counted[0]?.n ?? 0) >= limit) throw new RelayError({ code: RelayErrorCode.DeviceLimit })
-            const rows: Array<RelayDeviceRow> = await manager.query(CONFIRM_PAIRING, [code, learnerId, now])
-            return rows[0]
+        const confirmed = await this.entityManager.transaction(async (manager): Promise<RelayDeviceEntity | null> => {
+            await advisoryXactLock(manager, `relay:${learnerId}`)
+            const pending = await manager.findOne(RelayDeviceEntity, {
+                where: { userCode: code, status: "pending", expiresAt: MoreThan(now) },
+            })
+            if (pending === null) return null
+            const paired = await manager.count(RelayDeviceEntity, {
+                where: { learnerId, status: In([...PAIRED_STATUSES]) },
+            })
+            if (paired >= limit) throw new RelayError({ code: RelayErrorCode.DeviceLimit })
+            await manager.update(
+                RelayDeviceEntity,
+                { deviceId: pending.deviceId, status: "pending", expiresAt: MoreThan(now) },
+                { status: "confirmed", learnerId, confirmedAt: now },
+            )
+            return Object.assign(pending, { status: "confirmed", learnerId, confirmedAt: now })
         })
-        if (confirmed === undefined) throw new RelayError({ code: RelayErrorCode.CodeNotFound })
+        if (confirmed === null) throw new RelayError({ code: RelayErrorCode.CodeNotFound })
         return this.deviceOf(confirmed, now)
     }
 
@@ -125,15 +132,24 @@ export class RelayDeviceService {
     async token(deviceCode: string): Promise<DeviceToken> {
         const now = this.clock.now()
         const deviceToken = relaySecret()
+        const digest = relayDigest(deviceCode)
         await this.entityManager.transaction(async (manager): Promise<void> => {
-            const rows: Array<RelayDeviceRow> = await manager.query(LOCK_BY_DEVICE_CODE, [relayDigest(deviceCode)])
-            const row = rows[0]
-            if (!row) throw new RelayError({ code: RelayErrorCode.CodeNotFound })
+            const row = await manager
+                .createQueryBuilder(RelayDeviceEntity, "d")
+                .setLock("pessimistic_write")
+                .where("d.deviceCodeDigest = :digest", { digest })
+                .limit(1)
+                .getOne()
+            if (row === null) throw new RelayError({ code: RelayErrorCode.CodeNotFound })
             if (row.status === "revoked") throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
-            if (row.status === "active" || row.expires_at <= now)
+            if (row.status === "active" || row.expiresAt <= now)
                 throw new RelayError({ code: RelayErrorCode.CodeNotFound })
             if (row.status === "pending") throw new RelayError({ code: RelayErrorCode.Pending })
-            await manager.query(ISSUE_TOKEN, [row.device_id, relayDigest(deviceToken), now])
+            await manager.update(
+                RelayDeviceEntity,
+                { deviceId: row.deviceId, status: "confirmed" },
+                { status: "active", tokenDigest: relayDigest(deviceToken) },
+            )
         })
         return { deviceToken }
     }
@@ -141,42 +157,73 @@ export class RelayDeviceService {
     /** The device a bearer device token proves, touching its last contact; an unknown or revoked token is refused. */
     async authenticate(deviceToken: string): Promise<DevicePrincipal> {
         if (!deviceTokenShaped(deviceToken)) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
-        const rows: Array<RelayDeviceRow> = await this.read(TOUCH_BY_TOKEN, [
-            relayDigest(deviceToken),
-            this.clock.now(),
-        ])
-        const row = rows[0]
-        if (!row?.learner_id) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
-        return { learnerId: row.learner_id, deviceId: row.device_id }
+        const digest = relayDigest(deviceToken)
+        const now = this.clock.now()
+        const row = await this.runDb(async () => {
+            const found = await this.entityManager.findOne(RelayDeviceEntity, {
+                where: { tokenDigest: digest, status: "active" },
+            })
+            if (found === null) return null
+            await this.entityManager.update(
+                RelayDeviceEntity,
+                { deviceId: found.deviceId, status: "active" },
+                { lastSeenAt: now },
+            )
+            return found
+        })
+        if (row === null || row.learnerId === null) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
+        return { learnerId: row.learnerId, deviceId: row.deviceId }
     }
 
     /** Opens or closes the socket presence of a device; a revoked device is left alone. */
     async presence(deviceId: string, isOpen: boolean): Promise<void> {
-        await this.write(SET_PRESENCE, [deviceId, isOpen, this.clock.now()])
+        const now = this.clock.now()
+        await this.runDb(async () => {
+            await this.entityManager.update(
+                RelayDeviceEntity,
+                { deviceId, status: "active" },
+                { onlineSince: isOpen ? now : null, lastSeenAt: now },
+            )
+        })
     }
 
     /** Closes every presence a previous relay process left open, at boot. */
     async clearPresence(): Promise<void> {
-        await this.write(CLEAR_PRESENCE, [this.clock.now()])
+        await this.runDb(async () => {
+            await this.entityManager.update(
+                RelayDeviceEntity,
+                { onlineSince: Not(IsNull()) },
+                { onlineSince: null },
+            )
+        })
     }
 
     /** The learner's paired devices, newest first, each with its online state. */
     async devices(learnerId: string): Promise<ReadonlyArray<RelayDevice>> {
-        const rows: Array<RelayDeviceRow> = await this.read(SELECT_DEVICES, [learnerId, LIST_ROWS_MAX])
+        const rows = await this.runDb(() =>
+            this.entityManager.find(RelayDeviceEntity, {
+                where: { learnerId, status: In([...PAIRED_STATUSES]) },
+                order: { confirmedAt: "DESC", deviceId: "ASC" },
+                take: LIST_ROWS_MAX,
+            }),
+        )
         const now = this.clock.now()
         return rows.map((row) => this.deviceOf(row, now))
     }
 
     /** Revokes one of the learner's devices; its token stops working at once. A foreign or unknown id is not found. */
     async revoke(learnerId: string, deviceId: string): Promise<string> {
-        const rows: Array<{ device_id: string }> = await this.read(REVOKE_DEVICE, [
-            deviceId,
-            learnerId,
-            this.clock.now(),
-        ])
-        const row = rows[0]
-        if (!row) throw new RelayError({ code: RelayErrorCode.DeviceNotFound })
-        return row.device_id
+        const now = this.clock.now()
+        const updated = await this.runDb(async () => {
+            const result = await this.entityManager.update(
+                RelayDeviceEntity,
+                { deviceId, learnerId, status: In([...PAIRED_STATUSES]) },
+                { status: "revoked", revokedAt: now, tokenDigest: null },
+            )
+            return result.affected ?? 0
+        })
+        if (updated === 0) throw new RelayError({ code: RelayErrorCode.DeviceNotFound })
+        return deviceId
     }
 
     /**
@@ -186,18 +233,32 @@ export class RelayDeviceService {
     async issuePairCode(learnerId: string): Promise<RelayPairCode> {
         const now = this.clock.now()
         const expiresAt = new Date(now.getTime() + this.options.pairingTtlSeconds * 1000)
-        await this.write(PURGE_PAIR_CODES, [learnerId, now])
-        for (let attempt = 0; attempt < PAIR_CODE_ATTEMPTS; attempt += 1) {
-            const code = pairCodeOf()
-            const stored: Array<{ id: string }> = await this.read(INSERT_PAIR_CODE, [
-                pairCodeDigestOf(code),
-                learnerId,
-                now,
-                expiresAt,
-            ])
-            if (stored[0]) return { code, expiresAt: expiresAt.toISOString() }
-        }
-        throw new RelayError({ code: RelayErrorCode.Unavailable })
+        await this.runDb(async () => {
+            await this.entityManager
+                .createQueryBuilder(RelayPairCodeEntity, "p")
+                .delete()
+                .where("expires_at < :now OR used_at IS NOT NULL OR learner_id = :learnerId", { now, learnerId })
+                .execute()
+        })
+        const attempts = Array.from({ length: PAIR_CODE_ATTEMPTS }, (_, index) => index)
+        const code = await attempts.reduce<Promise<string | null>>(async (prev) => {
+            const found = await prev
+            if (found !== null) return found
+            const candidate = pairCodeOf()
+            const inserted = await this.runDb(async () => {
+                const res = await this.entityManager
+                    .createQueryBuilder(RelayPairCodeEntity, "p")
+                    .insert()
+                    .values({ codeDigest: pairCodeDigestOf(candidate), learnerId, createdAt: now, expiresAt })
+                    .orIgnore()
+                    .returning(["id"])
+                    .execute()
+                return Array.isArray(res.raw) && res.raw.length > 0
+            })
+            return inserted ? candidate : null
+        }, Promise.resolve(null))
+        if (code === null) throw new RelayError({ code: RelayErrorCode.Unavailable })
+        return { code, expiresAt: expiresAt.toISOString() }
     }
 
     /**
@@ -213,29 +274,38 @@ export class RelayDeviceService {
         if (digits === null) throw new RelayError({ code: RelayErrorCode.PairCodeNotFound })
         const now = this.clock.now()
         const deviceToken = relaySecret()
+        const digest = pairCodeDigestOf(digits)
         await this.entityManager.transaction(async (manager): Promise<void> => {
-            const rows: Array<{ id: string; learner_id: string }> = await manager.query(LOCK_PAIR_CODE, [
-                pairCodeDigestOf(digits),
-                now,
-            ])
-            const row = rows[0]
-            if (!row) throw new RelayError({ code: RelayErrorCode.PairCodeNotFound })
-            const limit = (await this.entitlement.isPremium(row.learner_id))
+            const row = await manager
+                .createQueryBuilder(RelayPairCodeEntity, "p")
+                .setLock("pessimistic_write")
+                .where("p.codeDigest = :digest", { digest })
+                .andWhere("p.usedAt IS NULL")
+                .andWhere("p.expiresAt > :now", { now })
+                .limit(1)
+                .getOne()
+            if (row === null) throw new RelayError({ code: RelayErrorCode.PairCodeNotFound })
+            const limit = (await this.entitlement.isPremium(row.learnerId))
                 ? this.options.premiumDeviceLimit
                 : this.options.freeDeviceLimit
-            await manager.query(LOCK_LEARNER_DEVICES, [row.learner_id])
-            const counted: Array<{ n: number }> = await manager.query(COUNT_PAIRED, [row.learner_id])
-            if ((counted[0]?.n ?? 0) >= limit) throw new RelayError({ code: RelayErrorCode.DeviceLimit })
-            await manager.query(USE_PAIR_CODE, [row.id, now])
-            await manager.query(INSERT_CLAIMED_DEVICE, [
-                row.learner_id,
+            await advisoryXactLock(manager, `relay:${row.learnerId}`)
+            const paired = await manager.count(RelayDeviceEntity, {
+                where: { learnerId: row.learnerId, status: In([...PAIRED_STATUSES]) },
+            })
+            if (paired >= limit) throw new RelayError({ code: RelayErrorCode.DeviceLimit })
+            await manager.update(RelayPairCodeEntity, { id: row.id, usedAt: IsNull() }, { usedAt: now })
+            await manager.insert(RelayDeviceEntity, {
+                learnerId: row.learnerId,
                 name,
-                kind,
-                relayDigest(relaySecret()),
-                userCodeOf(),
-                relayDigest(deviceToken),
-                now,
-            ])
+                platform: kind,
+                deviceCodeDigest: relayDigest(relaySecret()),
+                userCode: userCodeOf(),
+                status: "active",
+                tokenDigest: relayDigest(deviceToken),
+                createdAt: now,
+                expiresAt: now,
+                confirmedAt: now,
+            })
         })
         return { deviceToken }
     }
@@ -246,13 +316,28 @@ export class RelayDeviceService {
      */
     async registerKey(deviceId: string, publicKey: string): Promise<void> {
         if (!deviceKeyValid(publicKey)) throw new RelayError({ code: RelayErrorCode.DeviceKeyInvalid })
-        const set: Array<{ device_id: string }> = await this.read(REGISTER_DEVICE_KEY, [deviceId, publicKey])
-        if (set[0]) return
-        const held: Array<{ public_key: string | null }> = await this.read(SELECT_DEVICE_KEY, [deviceId])
-        if (held[0]?.public_key === publicKey) return
-        throw new RelayError({
-            code: held[0] === undefined ? RelayErrorCode.DeviceRevoked : RelayErrorCode.DeviceKeyLocked,
+        const updated = await this.runDb(async () => {
+            const res = await this.entityManager.update(
+                RelayDeviceEntity,
+                { deviceId, status: "active", publicKey: IsNull() },
+                { publicKey },
+            )
+            return res.affected ?? 0
         })
+        if (updated > 0) return
+        const held = await this.runDb(() =>
+            this.entityManager.findOne(RelayDeviceEntity, { where: { deviceId, status: "active" } }),
+        )
+        if (held?.publicKey === publicKey) return
+        throw new RelayError({
+            code: held === null ? RelayErrorCode.DeviceRevoked : RelayErrorCode.DeviceKeyLocked,
+        })
+    }
+
+    /** Registers the device signing key and returns the registration receipt. */
+    async registerKeyReceipt(deviceId: string, publicKey: string): Promise<RelayDeviceKeyReceipt> {
+        await this.registerKey(deviceId, publicKey)
+        return { registered: true }
     }
 
     /** The stored form of a typed user code; a code that cannot be one is not found. */
@@ -263,27 +348,22 @@ export class RelayDeviceService {
     }
 
     /** One device of the list, online only while its relay socket is open. */
-    private deviceOf(row: RelayDeviceRow, now: Date): RelayDevice {
-        const lastSeen = row.last_seen_at
+    private deviceOf(row: RelayDeviceEntity, now: Date): RelayDevice {
+        const lastSeen = row.lastSeenAt
         return {
-            id: row.device_id,
+            id: row.deviceId,
             name: row.name,
-            platform: row.platform,
-            pairedAt: (row.confirmed_at ?? now).toISOString(),
+            platform: platformOf(row.platform) ?? "linux",
+            pairedAt: (row.confirmedAt ?? now).toISOString(),
             lastSeenAt: lastSeen === null ? null : lastSeen.toISOString(),
-            online: row.online_since !== null,
+            online: row.onlineSince !== null,
         }
     }
 
-    /** Runs one statement; a failed read or write answers the relay unavailable. */
-    private read<T>(statement: SqlText, params: ReadonlyArray<unknown>): Promise<T> {
-        return this.entityManager.query(statement, [...params]).catch((cause: unknown) => {
+    /** Runs one database operation; a failed read or write answers the relay unavailable. */
+    private runDb<T>(work: () => Promise<T>): Promise<T> {
+        return work().catch((cause: unknown) => {
             throw new RelayError({ code: RelayErrorCode.Unavailable, cause })
         })
-    }
-
-    /** Runs one write; a failed write answers the relay unavailable. */
-    private async write(statement: SqlText, params: ReadonlyArray<unknown>): Promise<void> {
-        await this.read(statement, params)
     }
 }

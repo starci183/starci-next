@@ -1,5 +1,5 @@
 import { Test } from "@nestjs/testing"
-import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
@@ -8,9 +8,7 @@ import type { StoredBuild } from "./harness-progress.policy"
 import { HarnessProofService } from "./harness-proof.service"
 import { HarnessReadService } from "./harness-read.service"
 import { HARNESS_OPTIONS } from "./harness.decorators"
-import type { HarnessOptions } from "./harness.options"
-import type { BindingRow } from "./persistence/harness.rows"
-import { UPSERT_BINDING } from "./persistence/harness.sql"
+import { HarnessBuildBindingEntity } from "./persistence/entities/harness-build-binding.entity"
 
 const NOW = new Date("2026-11-17T03:00:00.000Z")
 const LEARNER = "20000000-0000-4000-8000-000000000002"
@@ -29,25 +27,33 @@ const BUILD: StoredBuild = {
     packPaths: [],
 }
 
-const ROW: BindingRow = {
-    build_id: "agent-cli",
-    learner_id: LEARNER,
-    binding_id: BINDING,
-    repository: "learner/agent",
-    repository_id: null,
-}
+const makeBinding = (repository = "learner/agent"): HarnessBuildBindingEntity =>
+    Object.assign(new HarnessBuildBindingEntity(), {
+        id: "10000000-0000-4000-8000-000000000001",
+        buildId: "agent-cli",
+        learnerId: LEARNER,
+        bindingId: BINDING,
+        repository,
+        repositoryId: null,
+        boundAt: NOW,
+    })
 
-const build = async (options: HarnessOptions = {}) => {
-    const em = mockEntityManager({ query: [[UPSERT_BINDING, [ROW]]] })
+const build = async (ciOidcAudience?: string, savedRepo = "learner/agent") => {
+    const em = mockEntityManager({
+        findOne: [HarnessBuildBindingEntity, null],
+        save: [HarnessBuildBindingEntity, makeBinding(savedRepo)],
+    })
+    fakeTransaction(em)
     const reads = mock<HarnessReadService>()
     reads.storedBuilds.mockResolvedValue([BUILD])
+    const harnessOptions = { ciOidcAudience }
     const moduleRef = await Test.createTestingModule({
         providers: [
             HarnessProofService,
             { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: LOGGER, useValue: mock<Logger>() },
-            { provide: HARNESS_OPTIONS, useValue: options },
+            { provide: HARNESS_OPTIONS, useValue: harnessOptions },
             { provide: HarnessReadService, useValue: reads },
         ],
     }).compile()
@@ -65,15 +71,21 @@ describe("HarnessProofService bind", () => {
             audience: "starci-next",
         })
 
-        expect(em.query).toHaveBeenCalledWith(UPSERT_BINDING, [LEARNER, "agent-cli", "learner/agent", NOW])
+        expect(em.save).toHaveBeenCalledWith(
+            HarnessBuildBindingEntity,
+            expect.objectContaining({ learnerId: LEARNER, buildId: "agent-cli", repository: "learner/agent", boundAt: NOW }),
+        )
     })
 
     it("reads a github.com address as owner/name and names the audience of the deployment", async () => {
-        const { service, em } = await build({ ciOidcAudience: "https://api.example.test" })
+        const { service, em } = await build("https://api.example.test", "Learner/Agent")
 
         const bound = await service.bind(LEARNER, "agent-cli", "https://github.com/Learner/Agent.git")
 
-        expect(em.query).toHaveBeenCalledWith(UPSERT_BINDING, [LEARNER, "agent-cli", "Learner/Agent", NOW])
+        expect(em.save).toHaveBeenCalledWith(
+            HarnessBuildBindingEntity,
+            expect.objectContaining({ learnerId: LEARNER, buildId: "agent-cli", repository: "Learner/Agent", boundAt: NOW }),
+        )
         expect(bound.audience).toBe("https://api.example.test")
     })
 
@@ -89,6 +101,6 @@ describe("HarnessProofService bind", () => {
         await expect(service.bind(LEARNER, "agent-cli", "https://example.com/a/b")).rejects.toMatchObject({
             code: HarnessErrorCode.RepositoryInvalid,
         })
-        expect(em.query).not.toHaveBeenCalled()
+        expect(em.save).not.toHaveBeenCalled()
     })
 })

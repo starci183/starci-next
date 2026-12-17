@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process"
 import type { FlowPluginContext, FlowResponse } from "@modules/platform/check-flow"
+import { SystemClockService } from "@modules/platform/clock"
 import { isRecord } from "@modules/platform/primitives"
-import type { CheckAnswer, CheckKey, LocalFlowEnv, LocalFlowPlugin } from "./check-flow-local.contracts"
+import { CHECK_KEYS, type CheckAnswer, type CheckKey, type LocalFlowEnv, type LocalFlowPlugin } from "./check-flow-local.contracts"
 import type { ProcessPort } from "./check-flow-local.port"
 import { isPathSpec } from "./check-flow-local-path.policy"
 import { gitCheck, hookCheck, hookCommandsOf } from "./check-flow-local-repo.adapter"
@@ -13,6 +14,8 @@ import {
     jsonCheck,
     tomlCheck,
 } from "./check-flow-local-values.adapter"
+
+const clock = new SystemClockService()
 
 /** The binaries a probe may list in `needs`; the `command` check answers them. */
 export const LOCAL_NEEDS: ReadonlyArray<string> = ["git", "node", "npm", "claude", "codex"]
@@ -26,6 +29,29 @@ export interface WhySink {
     /** The reason of the last check that ran. */
     why: string
 }
+
+/** The primitives of one probe run and the reason of its last check. */
+export interface LocalPlugins {
+    /** The primitives, to hand to the interpreter's schema and runner. */
+    readonly plugins: ReadonlyArray<LocalFlowPlugin>
+    /** The reason the last check gave, for the line the learner reads. */
+    why(): string
+}
+
+/** Input check map for building a one-step probe flow. */
+export interface ProbeCheckMap {
+    readonly [key: string]: unknown
+}
+
+/** A one-step flow document built from a single probe check. */
+export interface ProbeFlowDocument {
+    readonly id: string
+    readonly steps: ReadonlyArray<ProbeCheckMap>
+    readonly pass: string
+}
+
+/** Optional probe flow document, or null when the check map is invalid. */
+export type OptionalProbeFlowDocument = ProbeFlowDocument | null
 
 type Issue = (at: string, message: string) => void
 
@@ -52,10 +78,8 @@ const parsers: Readonly<Record<CheckKey, (spec: Record<string, unknown>, at: str
     },
     command: (spec, at, issue) => {
         needsText(spec, "run", at, issue)
-        const program =
-            String(spec["run"] ?? "")
-                .trim()
-                .split(/\s+/u)[0] ?? ""
+        const rawRun = typeof spec["run"] === "string" ? spec["run"] : ""
+        const program = rawRun.trim().split(/\s+/u)[0] ?? ""
         if (typeof spec["run"] === "string" && !COMMAND_PROGRAMS.includes(program)) {
             issue(`${at}.run`, `the program must be one of ${COMMAND_PROGRAMS.join(", ")}`)
         }
@@ -110,7 +134,7 @@ export const checkPlugins = (proc: ProcessPort, env: LocalFlowEnv, sink: WhySink
         }
         return []
     }
-    const plugin = (key: CheckKey): LocalFlowPlugin => ({
+    const buildPlugin = (key: CheckKey): LocalFlowPlugin => ({
         key,
         ...(key === "command"
             ? {
@@ -132,17 +156,53 @@ export const checkPlugins = (proc: ProcessPort, env: LocalFlowEnv, sink: WhySink
             return raw
         },
         perform: async (params: unknown, _context: FlowPluginContext): Promise<FlowResponse> => {
-            const started = performance.now()
-            const answer = await runs[key](params as Record<string, unknown>)
+            const started = clock.now().getTime()
+            const spec = isRecord(params) ? params : {}
+            const answer = await runs[key](spec)
             sink.why = answer.why
             return {
                 status: answer.passed ? CHECK_PASSED : CHECK_FAILED,
                 headers: { "x-check-why": answer.why },
                 body: answer.why,
-                ms: Math.round(performance.now() - started),
+                ms: Math.round(clock.now().getTime() - started),
             }
         },
-        commands: (params) => commands(key, params as Record<string, unknown>),
+        commands: (params) => commands(key, isRecord(params) ? params : {}),
     })
-    return (["file", "json", "toml", "env", "command", "hook", "git"] as const).map(plugin)
+    return CHECK_KEYS.map((key) => buildPlugin(key))
+}
+
+/** The check primitives over the process port, for one learner machine. */
+export const localPlugins = (proc: ProcessPort, env: LocalFlowEnv): LocalPlugins => {
+    const sink: WhySink = { why: "" }
+    return { plugins: checkPlugins(proc, env, sink), why: () => sink.why }
+}
+
+const checkKeyOf = (check: unknown): CheckKey | null => {
+    if (!isRecord(check)) return null
+    const keys = Object.keys(check)
+    const [only] = keys
+    if (keys.length !== 1 || only === undefined) return null
+    return CHECK_KEYS.find((known) => known === only) ?? null
+}
+
+/**
+ * The document the interpreter runs for a probe: one step whose key is the check (`file`, `json`, ...), asserting the check
+ * answered 200. A failing run's reason is `check-failed`; `LocalPlugins.why` says why.
+ */
+export const probeFlowOf = (id: string, check: ProbeCheckMap): OptionalProbeFlowDocument => {
+    const key = checkKeyOf(check)
+    return key === null
+        ? null
+        : {
+              id,
+              steps: [
+                  {
+                      id: "check",
+                      [key]: check[key],
+                      expect: [{ that: "status", eq: CHECK_PASSED, fail: "check-failed" }],
+                  },
+              ],
+              pass: "check-passed",
+          }
 }

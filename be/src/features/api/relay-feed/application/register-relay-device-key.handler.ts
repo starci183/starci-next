@@ -18,8 +18,10 @@ export class RegisterRelayDeviceKeyHandler extends ICQRSHandler<
         super(logger)
     }
 
-    protected override async process(command: RegisterRelayDeviceKeyCommand): Promise<RelayDeviceKeyRegistered> {
-        await this.devices.registerKey(command.params.request.device.deviceId, command.params.request.publicKey)
-        return { registered: true }
+    protected override process(command: RegisterRelayDeviceKeyCommand): Promise<RelayDeviceKeyRegistered> {
+        return this.devices.registerKeyReceipt(
+            command.params.request.device.deviceId,
+            command.params.request.publicKey,
+        )
     }
 }

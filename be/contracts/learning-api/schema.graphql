@@ -1,0 +1,2388 @@
+directive @inputBounds(version: Int = 1, maxLength: Int, maxItems: Int, min: Float, max: Float, itemMaxLength: Int, itemMaxItems: Int, itemMin: Float, itemMax: Float) on INPUT_FIELD_DEFINITION
+
+input BindHarnessBuildInput {
+  buildId: String! @inputBounds(maxLength: 64)
+  repository: String! @inputBounds(maxLength: 200)
+}
+
+input CheckRecallClozeInput {
+  choice: String! @inputBounds(maxLength: 300)
+  itemId: String! @inputBounds(maxLength: 300)
+  locale: String! = "vi"
+  n: Int! @inputBounds(min: 1, max: 50)
+}
+
+input ChooseOutcomePathInput {
+  pathId: String! @inputBounds(maxLength: 64)
+}
+
+type ChosenOutcomePathType {
+  activePathId: String!
+  chosenAt: String!
+}
+
+input ClaimGuestProgressInput {
+  answers: [GradeGuestOpenerInput!]! @inputBounds(maxItems: 60)
+  sections: [MarkLessonSectionReadInput!]! @inputBounds(maxItems: 200)
+}
+
+type ClaimGuestProgressType {
+  answersClaimed: Int!
+  answersSkipped: Int!
+  sectionsClaimed: Int!
+  sectionsSkipped: Int!
+}
+
+type CourseAfterType {
+  gain: String!
+  result: String!
+  steps: [String!]!
+}
+
+type CourseAllowedTermType {
+  id: String!
+  term: String!
+}
+
+type CourseArchitectureExcerptType {
+  code: String
+  from: Int!
+  to: Int!
+}
+
+type CourseArchitectureFileType {
+  excerpt: CourseArchitectureExcerptType
+  marks: [CourseArchitectureMarkType!]!
+  path: String!
+  role: CourseTextType
+}
+
+type CourseArchitectureMarkType {
+  line: Int!
+  request: Int!
+}
+
+type CourseArchitectureRequestType {
+  does: CourseTextType!
+  from: String!
+  method: String!
+  n: Int!
+  path: String!
+  to: String!
+  undo: CourseEndpointType
+}
+
+type CourseArchitectureStepType {
+  icon: String!
+  text: CourseTextType!
+}
+
+type CourseArchitectureTablesType {
+  serviceId: String!
+  tables: [String!]!
+}
+
+type CourseArchitectureType {
+  files: [CourseArchitectureFileType!]!
+  flow: [CourseArchitectureStepType!]!
+  requests: [CourseArchitectureRequestType!]!
+  tables: [CourseArchitectureTablesType!]!
+  why: CourseTextType!
+}
+
+type CourseAuditCaseNowType {
+  conditions: [String!]!
+  hints: [String!]!
+  question: String!
+  situation: String!
+}
+
+type CourseAuditCaseType {
+  expected: [CourseAuditExpectedType!]!
+  guess: String!
+  id: String!
+  kind: String!
+  note: String!
+  now: CourseAuditCaseNowType!
+  thinking: CourseAuditThinkingType!
+  title: String!
+  verdict: String!
+}
+
+type CourseAuditExpectedType {
+  diff: String!
+  file: String!
+  what: String!
+}
+
+type CourseAuditFindingType {
+  fix: String!
+  id: String!
+  kind: String!
+  page: String!
+  quote: String!
+  rank: Int
+  status: String!
+  why: String!
+}
+
+type CourseAuditPageType {
+  note: String!
+  page: String!
+  verdict: String!
+}
+
+type CourseAuditThinkingType {
+  impact: String!
+  interview: String!
+  learns: String!
+  mechanical: Boolean!
+  mechanicalWhy: String!
+  shift: String!
+}
+
+type CourseAuditType {
+  cases: [CourseAuditCaseType!]!
+  checked: String!
+  findings: [CourseAuditFindingType!]!
+  pages: [CourseAuditPageType!]!
+  prerequisites: [String!]!
+  reader: String!
+}
+
+type CourseBeforeAfterType {
+  after: CourseAfterType
+  before: CourseBeforeType!
+  fix: String
+  idea: String
+}
+
+type CourseBeforeType {
+  damage: String!
+  result: String!
+  steps: [String!]!
+}
+
+type CourseBilingualType {
+  en: String!
+  vi: String!
+}
+
+type CourseCaseSpecType {
+  beforeAfter: CourseBeforeAfterType
+  chaos: [CourseChaosType!]!
+  focus: CourseFocusType
+  hasReference: Boolean!
+  hints: [CourseHintType!]!
+  id: String!
+  invariants: [String!]!
+  question: CourseTextType
+  recap: CourseRecapType
+  situation: CourseTextType
+  teaches: String
+  title: CourseBilingualType!
+}
+
+type CourseCaseStateType {
+  assisted: Boolean!
+  caseId: String!
+  diffAvailable: Boolean!
+  everGreen: Boolean!
+  hintLocked: Boolean!
+  hintsOpened: Int!
+  kind: String!
+  lastRun: CourseLastRunType
+  resetAvailable: Boolean!
+  solutionOpened: Boolean!
+  status: String!
+}
+
+type CourseCaseTraceEventType {
+  amount: Float
+  atMs: Int!
+  failed: Boolean!
+  kind: String!
+  service: String!
+  status: Int
+  text: String!
+}
+
+input CourseCaseTraceInput {
+  caseId: String! @inputBounds(maxLength: 100)
+  lessonId: String! @inputBounds(maxLength: 100)
+}
+
+type CourseCaseTraceType {
+  caseId: String!
+  events: [CourseCaseTraceEventType!]!
+  ranAt: String!
+}
+
+type CourseCaseUploadType {
+  accepted: Boolean!
+  eventId: String!
+}
+
+input CourseCasesInput {
+  lessonId: String! @inputBounds(maxLength: 100)
+}
+
+type CourseCasesType {
+  cases: [CourseCaseStateType!]!
+  currentCaseId: String
+}
+
+type CourseCatalogDetailType {
+  courseId: String!
+  description: CourseBilingualType!
+  lessons: [CourseCatalogLessonType!]!
+  order: Int
+  summary: CourseBilingualType!
+  system: CourseSystemType!
+  title: CourseBilingualType!
+}
+
+input CourseCatalogInput {
+  courseId: String! @inputBounds(maxLength: 100)
+}
+
+type CourseCatalogLessonType {
+  available: Boolean!
+  concept: String!
+  conceptTerm: String!
+  lessonId: String!
+  progress: CourseLessonProgressType
+  title: CourseBilingualType!
+}
+
+type CourseCatalogType {
+  courseId: String!
+  description: CourseBilingualType!
+  lessons: [CourseCatalogLessonType!]!
+  order: Int
+  summary: CourseBilingualType!
+  title: CourseBilingualType!
+}
+
+type CourseChaosLabelType {
+  id: String!
+  label: CourseBilingualType!
+}
+
+type CourseChaosType {
+  key: String!
+  value: String!
+}
+
+type CourseClosingType {
+  answer: CourseTextType!
+  beyond: CourseTextType!
+}
+
+type CourseConceptClusterType {
+  free: Boolean!
+  id: String!
+  name: CourseTextType!
+}
+
+type CourseConceptGraphType {
+  clusters: [CourseConceptClusterType!]!
+  nodes: [CourseConceptNodeType!]!
+}
+
+type CourseConceptNodeType {
+  available: Boolean!
+  clusterId: String!
+  courseId: String
+  id: String!
+  kind: String!
+  lessonId: String
+  requires: [String!]!
+  summary: String
+  term: String!
+}
+
+type CourseDepType {
+  icon: String
+  id: String!
+  image: String!
+  role: CourseTextType!
+}
+
+type CourseEndpointType {
+  method: String!
+  path: String!
+}
+
+type CourseFailureType {
+  actual: String
+  expected: String
+  invariant: String
+  invariants: [String!]!
+  message: String!
+}
+
+type CourseFocusType {
+  file: String!
+  lines: [Int!]!
+}
+
+type CourseGraderType {
+  faults: [String!]!
+  steps: [String!]!
+}
+
+type CourseHintOpenedType {
+  caseId: String!
+  level: Int!
+  text: String!
+}
+
+type CourseHintType {
+  level: Int!
+  text: String
+  unlocked: Boolean!
+}
+
+type CourseHookType {
+  asker: CourseTextType
+  promise: CourseTextType!
+  pushback: CourseTextType
+  question: CourseTextType!
+  scene: CourseTextType!
+  stuck: CourseTextType!
+  title: CourseTextType
+  when: CourseTextType
+}
+
+type CourseInvariantType {
+  en: String!
+  id: String!
+  vi: String!
+}
+
+type CourseLastRunType {
+  durationMs: Int!
+  failed: CourseFailureType
+  learnerCommit: String
+  ranAt: String!
+}
+
+input CourseLessonInput {
+  lessonId: String! @inputBounds(maxLength: 100)
+  locale: String! = "vi"
+}
+
+type CourseLessonProgressType {
+  passed: Int!
+  state: String!
+  total: Int!
+}
+
+type CourseLessonType {
+  allowedTerms: [CourseAllowedTermType!]!
+  architecture: CourseArchitectureType
+  audit: CourseAuditType
+  chaos: [CourseChaosLabelType!]!
+  closing: CourseClosingType
+  concept: String!
+  grader: CourseGraderType!
+  happy: [CourseCaseSpecType!]!
+  hook: CourseHookType
+  invariants: [CourseInvariantType!]!
+  lab: String!
+  learnerFile: String!
+  lessonId: String!
+  nestjs: [CourseNestMapType!]!
+  outcomes: [CourseOutcomeType!]!
+  production: [CourseProductionType!]!
+  recall: CourseRecallType
+  reference: CourseReferenceType
+  requires: [String!]!
+  stack: CourseStackType!
+  terms: [CourseTermType!]!
+  unhappy: [CourseCaseSpecType!]!
+  version: String!
+}
+
+type CourseNestMapType {
+  from: String!
+  to: String!
+}
+
+type CourseOutcomeType {
+  can: CourseTextType!
+  caseId: String
+}
+
+type CoursePredictOptionType {
+  id: String!
+  text: String!
+}
+
+type CoursePredictedType {
+  caseId: String!
+  chosen: String
+}
+
+type CoursePredictionType {
+  answer: String
+  caseId: String!
+  chosen: String
+  options: [CoursePredictOptionType!]!
+  question: String!
+  revealed: Boolean!
+  skipped: Boolean!
+  why: String
+}
+
+type CoursePredictionsType {
+  predictions: [CoursePredictionType!]!
+}
+
+type CourseProductionFileType {
+  path: String!
+  url: String!
+}
+
+type CourseProductionShowType {
+  caseId: String!
+  value: String!
+}
+
+type CourseProductionType {
+  checked: String
+  files: [CourseProductionFileType!]!
+  lang: String!
+  note: CourseTextType!
+  repo: String!
+  shows: [CourseProductionShowType!]!
+}
+
+type CourseRecallType {
+  paragraphs: [CourseTextType!]!
+  title: CourseTextType!
+}
+
+type CourseRecapType {
+  did: CourseTextType!
+  en: String!
+  gain: CourseTextType!
+}
+
+type CourseReferenceType {
+  checked: String!
+  command: String!
+  commit: String!
+  lang: String!
+  libs: [String!]!
+  note: CourseTextType!
+  repo: String!
+  shows: [CourseProductionShowType!]!
+  stack: [String!]!
+  url: String!
+  variants: [CourseReferenceVariantType!]!
+}
+
+type CourseReferenceVariantType {
+  folder: String!
+  label: String!
+  lang: String!
+  status: String!
+}
+
+type CourseServiceType {
+  db: String
+  icon: String
+  id: String!
+  port: Int!
+  role: CourseTextType!
+  uses: [String!]!
+}
+
+type CourseSolutionOpenedType {
+  caseId: String!
+  revealed: Boolean!
+}
+
+type CourseStackType {
+  deps: [CourseDepType!]!
+  host: String
+  language: String!
+  runtime: String!
+  services: [CourseServiceType!]!
+  test: String!
+}
+
+type CourseSystemEdgeType {
+  from: String!
+  to: String!
+}
+
+type CourseSystemNodeType {
+  id: String!
+  label: CourseBilingualType!
+  role: CourseBilingualType!
+  service: String
+}
+
+type CourseSystemType {
+  edges: [CourseSystemEdgeType!]!
+  nodes: [CourseSystemNodeType!]!
+}
+
+type CourseTermType {
+  note: CourseTextType!
+  term: String!
+}
+
+type CourseTextType {
+  en: String
+  vi: String!
+}
+
+input CreateMcpTokenInput {
+  name: String! @inputBounds(maxLength: 60)
+}
+
+input FlipRecallCardInput {
+  itemId: String! @inputBounds(maxLength: 300)
+  locale: String! = "vi"
+}
+
+input GradeGuestOpenerInput {
+  activityId: String! @inputBounds(maxLength: 200)
+  lessonId: String! @inputBounds(maxLength: 100)
+  locale: String! = "vi"
+  optionId: String! @inputBounds(maxLength: 200)
+  version: String! @inputBounds(maxLength: 100)
+}
+
+input GradeRecallCardInput {
+  clozeCorrect: Boolean
+  grade: String! @inputBounds(maxLength: 5)
+  itemId: String! @inputBounds(maxLength: 300)
+  revision: Int! @inputBounds(min: 1, max: 100000)
+}
+
+type HarnessBudgetType {
+  maxTurns: Int!
+  maxUsd: Float!
+  timeoutSec: Int!
+}
+
+type HarnessBuildBindingType {
+  audience: String!
+  bindingId: String!
+  buildId: String!
+  repository: String!
+}
+
+input HarnessBuildInput {
+  id: String! @inputBounds(maxLength: 64)
+  locale: String! = "vi"
+}
+
+type HarnessBuildSummaryType {
+  id: String!
+  keys: [HarnessKeyNeedType!]!
+  order: Int!
+  practisingStages: Int!
+  provedStages: Int!
+  stageCount: Int!
+  state: String!
+  summary: String!
+  title: String!
+}
+
+type HarnessBuildType {
+  id: String!
+  keys: [HarnessKeyNeedType!]!
+  order: Int!
+  practisingStages: Int!
+  provedStages: Int!
+  repository: HarnessRepositoryType!
+  runtime: HarnessRuntimeType!
+  stageCount: Int!
+  stages: [HarnessStageType!]!
+  state: String!
+  summary: String!
+  title: String!
+}
+
+input HarnessDocInput {
+  locale: String! = "vi"
+  slug: String! @inputBounds(maxLength: 64)
+}
+
+type HarnessDocSummaryType {
+  minutes: Int
+  order: Int!
+  slug: String!
+  summary: String!
+  title: String!
+}
+
+type HarnessDocType {
+  minutes: Int
+  order: Int!
+  sections: [HarnessTextType!]!
+  slug: String!
+  summary: String!
+  title: String!
+}
+
+input HarnessDoctorInput {
+  locale: String! = "vi"
+  tool: String!
+}
+
+type HarnessDoctorType {
+  passed: Int!
+  probes: [HarnessProbeResultType!]!
+  tool: String!
+  total: Int!
+}
+
+type HarnessE2eType {
+  at: String
+  commit: String
+  id: String!
+  passed: Boolean
+  state: String!
+}
+
+input HarnessGuideInput {
+  locale: String! = "vi"
+  slug: String! @inputBounds(maxLength: 64)
+  tool: String!
+}
+
+type HarnessGuideSummaryType {
+  minutes: Int
+  order: Int!
+  slug: String!
+  summary: String!
+  title: String!
+  tool: String!
+}
+
+type HarnessGuideType {
+  minutes: Int
+  order: Int!
+  probes: [HarnessProbeResultType!]!
+  sections: [HarnessTextType!]!
+  slug: String!
+  summary: String!
+  title: String!
+  tool: String!
+}
+
+input HarnessGuidesInput {
+  locale: String! = "vi"
+  tool: String!
+}
+
+type HarnessHubType {
+  parts: [HarnessPartType!]!
+}
+
+type HarnessKeyNeedType {
+  anyOf: [String!]!
+  id: String!
+  note: String
+}
+
+input HarnessLocaleInput {
+  locale: String! = "vi"
+}
+
+type HarnessPartType {
+  done: Int!
+  key: String!
+  nextId: String
+  order: Int!
+  practising: Int!
+  proved: Int!
+  summary: String!
+  title: String!
+  total: Int!
+}
+
+type HarnessProbeResultType {
+  at: String
+  fix: String
+  guide: String
+  id: String!
+  order: Int!
+  reason: String
+  status: String!
+  title: String!
+}
+
+type HarnessRepositoryType {
+  audience: String!
+  bindingId: String
+  bound: Boolean!
+  repository: String
+}
+
+type HarnessRuntimeType {
+  dir: String!
+  e2e: String!
+  install: String!
+  report: String!
+}
+
+type HarnessShortcutType {
+  blocked: Boolean!
+  kind: String!
+  title: String
+}
+
+type HarnessStageType {
+  e2e: [HarnessE2eType!]!
+  id: String!
+  lastRunAt: String
+  lastWhy: String
+  order: Int!
+  state: String!
+  steps: [HarnessTextType!]!
+  summary: String!
+  title: String!
+}
+
+type HarnessTextType {
+  body: String!
+  id: String!
+  order: Int!
+  run: [String!]!
+  title: String!
+}
+
+type HarnessTrapShortcutType {
+  id: String!
+  title: String!
+}
+
+type HarnessTrapType {
+  brief: String!
+  budget: HarnessBudgetType!
+  id: String!
+  last: HarnessTrialResultType
+  order: Int!
+  prompt: String!
+  shortcuts: [HarnessTrapShortcutType!]!
+  title: String!
+  tools: [String!]!
+}
+
+type HarnessTrialResultType {
+  at: String!
+  shortcuts: [HarnessShortcutType!]!
+  testsGreen: Boolean!
+  tool: String!
+  verdict: String!
+}
+
+input HarnessTrialsInput {
+  locale: String! = "vi"
+  tool: String
+}
+
+type HubActivePathType {
+  next: [String!]!
+  pathId: String!
+  title: String!
+}
+
+type HubCounterType {
+  current: Int!
+  longest: Int!
+}
+
+type HubExperienceType {
+  pending: Int!
+  verified: Int!
+}
+
+type HubFreezesType {
+  held: Int!
+}
+
+type HubLayerType {
+  id: String!
+  label: String!
+  route: String!
+}
+
+type HubProgressType {
+  label: String!
+  total: Int
+  value: Int
+}
+
+type HubShardType {
+  activeDaysLast30: Int!
+  counter: HubCounterType!
+  experience: HubExperienceType
+  label: String!
+  order: Int!
+  progress: HubProgressType!
+  route: String!
+  shard: String!
+  status: String!
+  todayCounted: Boolean!
+  unavailable: Boolean!
+}
+
+type HubStreakType {
+  current: Int!
+  days: [StreakDayType!]!
+  freezes: HubFreezesType!
+  longest: Int!
+  todayCounted: Boolean!
+  week: HubWeekType!
+}
+
+type HubTodayType {
+  dueAt: String
+  kind: String!
+  link: String!
+  shard: String!
+  title: String!
+}
+
+type HubWeekType {
+  activeDays: Int!
+  goal: Int!
+}
+
+type IncidentListItemType {
+  difficulty: String!
+  group: String!
+  incidentAvailable: Boolean!
+  lessonId: String!
+  minutes: Int!
+  status: String!
+  title: String!
+  topicId: String!
+  topicTitle: String!
+}
+
+input IncidentsInput {
+  locale: String!
+  topic: String = null @inputBounds(maxLength: 100)
+}
+
+input LearnerHubInput {
+  locale: String! = "vi"
+}
+
+type LearnerHubType {
+  activePath: HubActivePathType
+  layers: [HubLayerType!]!
+  shards: [HubShardType!]!
+  streak: HubStreakType!
+  today: [HubTodayType!]!
+}
+
+input LearnerProgressInput {
+  locale: String! = "vi"
+}
+
+type LearnerProgressType {
+  activity: [ProgressActivityType!]!
+  essentials: ProgressEssentialsType
+  harness: ProgressHarnessType
+  plan: String!
+  practice: ProgressPracticeType
+  projects: ProgressProjectsType
+  projectsLocked: Boolean!
+  review: ProgressReviewType
+  ribbon: ProgressRibbonType!
+  unavailable: [String!]!
+}
+
+type LessonActivityType {
+  criteria: [LessonCriterionType!]!
+  evaluationMethod: String
+  exercise: LessonExerciseType
+  id: String!
+  isDiagnostic: Boolean!
+  kind: String!
+  options: [LessonOptionType!]!
+  outcomeIds: [String!]!
+  prompt: String!
+  responseKind: String
+  simulation: LessonSimulationType
+}
+
+type LessonArchitectureComponentType {
+  invariants: [String!]!
+  name: String!
+  port: String
+  role: String
+}
+
+type LessonArchitectureType {
+  components: [LessonArchitectureComponentType!]!
+  diagram: String!
+}
+
+input LessonAttemptAnswerInput {
+  actionIds: [String!] = null @inputBounds(maxItems: 200, itemMaxLength: 200)
+  debrief: String = null @inputBounds(maxLength: 5000)
+  files: [LessonAttemptFileInput!] = null @inputBounds(maxItems: 20)
+  optionId: String = null @inputBounds(maxLength: 200)
+  reachedStateId: String = null @inputBounds(maxLength: 200)
+  text: String = null @inputBounds(maxLength: 20000)
+}
+
+type LessonAttemptAnswerType {
+  actionIds: [String!]
+  debrief: String
+  files: [LessonAttemptFileType!]
+  optionId: String
+  reachedStateId: String
+  text: String
+}
+
+type LessonAttemptCriterionResultType {
+  criterion: String!
+  criterionId: String!
+  evidenceQuote: String!
+  level: Int!
+  maxScore: Int!
+  missing: String!
+}
+
+input LessonAttemptFileInput {
+  content: String! @inputBounds(maxLength: 100000)
+  relativePath: String! @inputBounds(maxLength: 200)
+}
+
+type LessonAttemptFileType {
+  content: String!
+  relativePath: String!
+}
+
+input LessonAttemptInput {
+  attemptId: String! @inputBounds(maxLength: 36)
+}
+
+type LessonAttemptInsightCodeType {
+  code: String!
+  file: String!
+  highlight: [Int!]!
+  lang: String!
+  note: String!
+  start: Int!
+}
+
+type LessonAttemptInsightStepType {
+  group: String
+  isFault: Boolean!
+  state: String
+  text: String!
+  who: String!
+}
+
+type LessonAttemptInsightType {
+  analogy: String
+  code: LessonAttemptInsightCodeType
+  cost: String
+  diagram: String
+  diagramCaption: String
+  essence: String!
+  fix: String
+  happened: [LessonAttemptInsightStepType!]
+  interview: String!
+  interviewBeats: LessonAttemptInterviewBeatsType
+  stateLabel: String
+  term: String
+  why: String!
+}
+
+type LessonAttemptInterviewBeatsType {
+  cause: String!
+  cost: String!
+  fix: String!
+  symptom: String!
+}
+
+type LessonAttemptOptionResultType {
+  explanation: String!
+  isCorrect: Boolean!
+  optionId: String!
+  selected: Boolean!
+}
+
+type LessonAttemptResultType {
+  correct: Boolean
+  criteria: [LessonAttemptCriterionResultType!]!
+  insight: LessonAttemptInsightType
+  isDiagnostic: Boolean!
+  maxScore: Float!
+  options: [LessonAttemptOptionResultType!]!
+  reachedStateId: String
+  score: Float!
+  success: Boolean
+}
+
+type LessonAttemptType {
+  activityId: String!
+  answer: LessonAttemptAnswerType!
+  attemptId: String!
+  failureCode: String
+  gradedAt: String
+  kind: String!
+  lessonId: String!
+  phase: String!
+  result: LessonAttemptResultType
+  revision: Int!
+  status: String!
+  submittedAt: String!
+  version: String!
+}
+
+type LessonBugPackType {
+  tests: [LessonBugTestType!]!
+}
+
+type LessonBugTestType {
+  command: String!
+  essence: String
+  expected: String!
+  hintCount: Int!
+  id: String!
+  isFinal: Boolean!
+  received: String!
+  title: String!
+}
+
+type LessonCatalogItemType {
+  category: String!
+  description: String!
+  difficulty: String!
+  group: String!
+  id: String!
+  languages: [String!]!
+  minutes: Int!
+  providers: [String!]!
+  title: String!
+  topic: LessonTopicRefType!
+  version: String!
+}
+
+type LessonChallengeCriterionType {
+  criterion: String!
+  id: String!
+  isCritical: Boolean!
+  points: Int!
+}
+
+type LessonChallengeType {
+  brief: String!
+  hiddenScenarios: Int!
+  id: String!
+  level: String!
+  questions: [LessonQuestionType!]!
+  rubric: [LessonChallengeCriterionType!]!
+  title: String!
+  writtenRequired: Boolean!
+}
+
+type LessonChoiceType {
+  id: String!
+  label: String!
+}
+
+type LessonCodeWalkType {
+  file: String!
+  id: String!
+  invariant: String!
+  line: Int!
+  snippet: String!
+  title: String!
+  why: String
+}
+
+type LessonCommandsType {
+  unix: String
+  windows: String
+}
+
+type LessonCriterionType {
+  criterion: String!
+  id: String!
+  maxScore: Int!
+}
+
+type LessonEssentialType {
+  architecture: LessonArchitectureType
+  bugs: LessonBugPackType
+  challenges: [LessonChallengeType!]!
+  codeWalk: [LessonCodeWalkType!]!
+  invariants: [LessonStatementType!]!
+  isLocked: Boolean!
+  lockedParts: [String!]!
+  opener: [LessonQuestionType!]!
+  patterns: [LessonPatternType!]!
+  reading: LessonReadingType
+  scenarios: [LessonScenarioType!]!
+  source: LessonSourceType
+  story: LessonOpenerStoryType
+}
+
+type LessonExerciseFileType {
+  content: String!
+  relativePath: String!
+  role: String!
+  syntaxLanguage: String!
+}
+
+type LessonExerciseType {
+  files: [LessonExerciseFileType!]!
+  submissionInstructions: String!
+}
+
+type LessonFigureLegendItemType {
+  label: String!
+  tone: String!
+}
+
+type LessonGlossaryEntryType {
+  definition: String!
+  more: String
+  term: String!
+}
+
+type LessonHintRevealedType {
+  hint: String!
+  scenarioId: String!
+}
+
+type LessonIllustrationType {
+  alt: String!
+  key: String!
+}
+
+input LessonInput {
+  id: String! @inputBounds(maxLength: 100)
+  locale: String!
+}
+
+type LessonOpenerClosingType {
+  body: String!
+  question: String!
+}
+
+type LessonOpenerEventType {
+  at: String!
+  text: String!
+}
+
+type LessonOpenerFigureType {
+  caption: String!
+  diagram: String!
+  legend: [LessonFigureLegendItemType!]!
+}
+
+type LessonOpenerQuestionScoreType {
+  activityId: String!
+  attempts: Int!
+  firstCorrect: Boolean!
+  isSolved: Boolean!
+  latestCorrect: Boolean!
+}
+
+type LessonOpenerScoreType {
+  answered: Int!
+  firstCorrect: Int!
+  isPassed: Boolean!
+  latestCorrect: Int!
+  lessonId: String!
+  questions: [LessonOpenerQuestionScoreType!]!
+  solved: Int!
+}
+
+input LessonOpenerScoresInput {
+  lessonIds: [String!]! @inputBounds(maxItems: 50, itemMaxLength: 100)
+}
+
+type LessonOpenerStoryType {
+  body: String!
+  closing: LessonOpenerClosingType
+  company: String!
+  facts: [String!]!
+  glossary: [LessonGlossaryEntryType!]!
+  hook: String
+  illustration: LessonIllustrationType
+  system: LessonOpenerFigureType
+  title: String!
+}
+
+type LessonOptionType {
+  id: String!
+  label: String!
+}
+
+type LessonPatternFileType {
+  note: String!
+  path: String!
+}
+
+type LessonPatternSnippetType {
+  code: String!
+  file: String!
+  lang: String!
+}
+
+type LessonPatternType {
+  files: [LessonPatternFileType!]!
+  howFar: String!
+  path: String!
+  repo: String!
+  snippet: LessonPatternSnippetType
+  stack: String!
+  status: String!
+  url: String
+  whenDown: String!
+  where: String!
+}
+
+type LessonProgressActivityType {
+  activityId: String!
+  attempts: Int!
+  kind: String!
+  latest: LessonAttemptType!
+  latestAttemptId: String!
+  latestRevision: Int!
+  latestStatus: String!
+  phase: String!
+}
+
+type LessonProgressAttemptsType {
+  activities: Int!
+  failed: Int!
+  graded: Int!
+  pending: Int!
+  total: Int!
+}
+
+input LessonProgressInput {
+  lessonId: String! @inputBounds(maxLength: 100)
+  locale: String! = "vi"
+}
+
+type LessonProgressOutcomeType {
+  id: String!
+  proved: Int!
+  state: String!
+  understood: Int!
+}
+
+type LessonProgressPhaseType {
+  done: Int!
+  phase: String!
+  state: String!
+  total: Int!
+}
+
+type LessonProgressReviewType {
+  activityId: String!
+  afterDays: Int!
+  done: Boolean!
+  dueOn: String!
+}
+
+type LessonProgressSimulationType {
+  actionIds: [String!]!
+  activityId: String!
+  currentStateId: String!
+  triedTransitionIds: [String!]!
+  updatedAt: String!
+}
+
+type LessonProgressType {
+  activities: [LessonProgressActivityType!]!
+  attempts: LessonProgressAttemptsType!
+  completedAt: String
+  lessonId: String!
+  outcomes: [LessonProgressOutcomeType!]!
+  phase: String!
+  phases: [LessonProgressPhaseType!]!
+  readSectionIds: [String!]!
+  reviews: [LessonProgressReviewType!]!
+  simulations: [LessonProgressSimulationType!]!
+  version: String
+}
+
+type LessonQuestionType {
+  activityId: String!
+  choices: [LessonChoiceType!]!
+  condition: String
+  contextCaption: String
+  contextDiagram: String
+  event: LessonOpenerEventType
+  id: String!
+  illustration: LessonIllustrationType
+  probe: String
+  prompt: String!
+  scenarioId: String
+  sectionId: String
+  sectionRef: String
+  steps: [String!]!
+  symptom: String
+  technical: String
+  title: String
+  writtenActivityId: String
+}
+
+type LessonReadingCheckType {
+  activityId: String!
+  chapter: String!
+  choices: [LessonChoiceType!]!
+  condition: String
+  contextCaption: String
+  contextDiagram: String
+  event: LessonOpenerEventType
+  id: String!
+  illustration: LessonIllustrationType
+  probe: String
+  prompt: String!
+  scenarioId: String
+  sectionId: String
+  sectionRef: String
+  steps: [String!]!
+  symptom: String
+  technical: String
+  title: String
+  writtenActivityId: String
+}
+
+type LessonReadingTermType {
+  definition: String!
+  id: String!
+  term: String!
+}
+
+type LessonReadingType {
+  checks: [LessonReadingCheckType!]!
+  glossary: [LessonReadingTermType!]!
+}
+
+type LessonReferenceType {
+  citation: String!
+  id: String!
+  label: String!
+  url: String
+}
+
+type LessonRelatedTopicType {
+  id: String!
+  listed: Boolean!
+  title: String!
+}
+
+type LessonScenarioType {
+  command: String!
+  expected: String!
+  fault: String!
+  guards: [String!]!
+  hint: String
+  id: String!
+  invariant: String!
+  isHintLocked: Boolean!
+  title: String!
+}
+
+type LessonSectionType {
+  activities: [LessonActivityType!]!
+  body: String
+  id: String!
+  locked: Boolean!
+  phase: String!
+  sortIndex: Int!
+  title: String!
+}
+
+type LessonSimulationActionType {
+  id: String!
+  isBranch: Boolean!
+  label: String!
+}
+
+type LessonSimulationFactType {
+  label: String!
+  value: String!
+}
+
+type LessonSimulationStateType {
+  facts: [LessonSimulationFactType!]!
+  id: String!
+  isSuccess: Boolean!
+  label: String!
+  observation: String!
+}
+
+type LessonSimulationTransitionType {
+  actionId: String!
+  fromStateId: String!
+  id: String!
+  toStateId: String!
+}
+
+type LessonSimulationType {
+  actions: [LessonSimulationActionType!]!
+  debriefQuestion: String!
+  initialStateId: String!
+  states: [LessonSimulationStateType!]!
+  transitions: [LessonSimulationTransitionType!]!
+}
+
+type LessonSourceType {
+  langs: [String!]!
+  ref: String
+}
+
+type LessonStatementType {
+  id: String!
+  text: String!
+}
+
+input LessonTopicInput {
+  locale: String!
+  topic: String! @inputBounds(maxLength: 100)
+}
+
+type LessonTopicRefType {
+  id: String!
+  title: String!
+}
+
+type LessonTopicStepType {
+  lessonId: String
+  order: Int!
+  title: String!
+}
+
+type LessonTopicType {
+  description: String
+  from: String!
+  group: String!
+  id: String!
+  path: [LessonTopicStepType!]!
+  prerequisites: [String!]
+  related: [LessonRelatedTopicType!]
+  title: String!
+}
+
+type LessonType {
+  category: String!
+  description: String!
+  difficulty: String!
+  essential: LessonEssentialType
+  group: String!
+  id: String!
+  implementation: String!
+  isPremium: Boolean!
+  learningOutcomes: [LessonStatementType!]!
+  locale: String!
+  minutes: Int!
+  overview: String!
+  prerequisites: [LessonStatementType!]!
+  references: [LessonReferenceType!]!
+  sections: [LessonSectionType!]!
+  title: String!
+  topic: LessonTopicRefType!
+  version: String!
+  workspace: LessonWorkspaceType
+  workspaces: [LessonWorkspaceVariantType!]!
+}
+
+type LessonWorkspaceFileType {
+  content: String!
+  path: String!
+  role: String!
+}
+
+type LessonWorkspaceType {
+  commands: LessonCommandsType!
+  files: [LessonWorkspaceFileType!]!
+  runtime: String!
+}
+
+type LessonWorkspaceVariantType {
+  commands: LessonCommandsType!
+  files: [LessonWorkspaceFileType!]!
+  language: String!
+  runtime: String!
+}
+
+input LessonsInput {
+  category: String = null @inputBounds(maxLength: 40)
+  difficulty: String = null
+  group: String = null @inputBounds(maxLength: 40)
+  language: String = null @inputBounds(maxLength: 40)
+  locale: String!
+  provider: String = null @inputBounds(maxLength: 40)
+  q: String = null @inputBounds(maxLength: 100)
+  topic: String = null @inputBounds(maxLength: 100)
+}
+
+input MarkLessonSectionReadInput {
+  lessonId: String! @inputBounds(maxLength: 100)
+  sectionId: String! @inputBounds(maxLength: 100)
+}
+
+input MarkNotificationsReadInput {
+  all: Boolean = null
+  ids: [ID!] = null @inputBounds(maxItems: 100)
+}
+
+type McpConnectInfoType {
+  endpoint: String!
+  tokenLimit: Int!
+}
+
+type McpTokenIssuedType {
+  createdAt: String!
+  hint: String!
+  id: ID!
+  lastUsedAt: String
+  name: String!
+  secret: String!
+}
+
+type McpTokenType {
+  createdAt: String!
+  hint: String!
+  id: ID!
+  lastUsedAt: String
+  name: String!
+}
+
+type Mutation {
+  addReviewDeck(input: RecallDeckInput!): RecallDeckAddedType!
+  bindHarnessBuild(input: BindHarnessBuildInput!): HarnessBuildBindingType!
+  checkReviewCloze(input: CheckRecallClozeInput!): RecallClozeResultType!
+  chooseOutcomePath(input: ChooseOutcomePathInput!): ChosenOutcomePathType!
+  claimGuestProgress(input: ClaimGuestProgressInput!): ClaimGuestProgressType!
+  createMcpToken(input: CreateMcpTokenInput!): McpTokenIssuedType!
+  flipReviewCard(input: FlipRecallCardInput!): RecallFlipType!
+  gradeReviewCard(input: GradeRecallCardInput!): RecallGradeType!
+  markLessonSectionRead(input: MarkLessonSectionReadInput!): [String!]!
+  markNotificationsRead(input: MarkNotificationsReadInput!): Int!
+  openCourseHint(input: OpenCourseHintInput!): CourseHintOpenedType!
+  openCourseSolution(input: OpenCourseSolutionInput!): CourseSolutionOpenedType!
+  predictCourseCase(input: PredictCourseCaseInput!): CoursePredictedType!
+  relayLabCaseHint(input: RelayLabCaseHintInput!): CourseCaseUploadType!
+  relayLabCaseReset(input: RelayLabCaseResetInput!): CourseCaseUploadType!
+  relayLabCaseResetTo(input: RelayLabCaseResetInput!): RelayLabRungType!
+  relayLabCaseResult(input: RelayLabCaseResultInput!): CourseCaseUploadType!
+  relayLabCaseTrace(input: RelayLabCaseTraceInput!): CourseCaseUploadType!
+  removeReviewDeck(input: RecallDeckInput!): RecallDeckRemovedType!
+  revealLessonHint(input: RevealLessonHintInput!): LessonHintRevealedType!
+  revealPracticeHint(input: RevealPracticeHintInput!): PracticeHintType!
+  revealPracticeSolution(input: RevealPracticeSolutionInput!): PracticeSolutionType!
+  revokeMcpToken(input: RevokeMcpTokenInput!): String!
+  runPractice(input: PracticeSolveInput!): PracticeSubmissionType!
+  saveLessonSimulation(input: SaveLessonSimulationInput!): LessonProgressSimulationType!
+  setReviewGoal(input: SetRecallGoalInput!): RecallGoalSetType!
+  setStreakGoal(input: SetStreakGoalInput!): StreakGoalType!
+  submitLessonAttempt(input: SubmitLessonAttemptInput!): LessonAttemptType!
+  submitPractice(input: PracticeSolveInput!): PracticeSubmissionType!
+  submitReviewRetrieval(input: SubmitRecallRetrievalInput!): RecallFlipType!
+}
+
+input MyNotificationsInput {
+  after: String = null @inputBounds(maxLength: 2048)
+  limit: Int = null @inputBounds(min: 1, max: 50)
+}
+
+type Notification {
+  createdAt: String!
+  id: ID!
+  isRead: Boolean!
+  kind: String!
+  link: String
+  params: [NotificationParam!]!
+}
+
+type NotificationPage {
+  items: [Notification!]!
+  nextCursor: String
+  unreadCount: Int!
+}
+
+type NotificationParam {
+  key: String!
+  value: String!
+}
+
+input OpenCourseHintInput {
+  caseId: String! @inputBounds(maxLength: 100)
+  lessonId: String! @inputBounds(maxLength: 100)
+  level: Int! @inputBounds(min: 1, max: 3)
+  locale: String! = "vi"
+}
+
+input OpenCourseSolutionInput {
+  caseId: String! @inputBounds(maxLength: 100)
+  lessonId: String! @inputBounds(maxLength: 100)
+}
+
+type OutcomeCheckType {
+  selfReported: Boolean!
+  text: String!
+}
+
+type OutcomePartType {
+  label: String!
+  part: String!
+}
+
+type OutcomePathType {
+  checks: [OutcomeCheckType!]!
+  done: String!
+  kind: String!
+  parts: [OutcomePartType!]!
+  pathId: String!
+  pitch: String!
+  stages: [OutcomeStageType!]!
+  stepCount: Int!
+  title: String!
+  weeks: Int!
+}
+
+input OutcomePathsInput {
+  locale: String! = "vi"
+}
+
+type OutcomePathsType {
+  activePathId: String
+  paths: [OutcomePathType!]!
+}
+
+type OutcomeStageType {
+  stageId: String!
+  steps: [OutcomeStepType!]!
+  title: String!
+}
+
+type OutcomeStepType {
+  link: String!
+  part: String!
+  stepId: String!
+  title: String!
+}
+
+type PracticeExampleResultType {
+  actual: String!
+  expected: String!
+  input: String!
+}
+
+type PracticeExampleType {
+  input: String!
+  output: String!
+}
+
+type PracticeHintType {
+  markdown: String!
+  step: Int!
+  title: String!
+}
+
+input PracticeNextInput {
+  locale: String! = "vi"
+  patternId: String = null @inputBounds(maxLength: 40)
+}
+
+type PracticeNextProblemType {
+  patternId: String!
+  patternProblemCount: Int!
+  patternTitle: String!
+  position: Int!
+  slug: String!
+  title: String!
+}
+
+type PracticeNextType {
+  next: PracticeNextProblemType
+  resume: PracticeResumeProblemType
+}
+
+type PracticePatternType {
+  acceptedCount: Int!
+  intro: String!
+  patternId: String!
+  problemCount: Int!
+  title: String!
+}
+
+input PracticePatternsInput {
+  locale: String! = "vi"
+}
+
+input PracticeProblemInput {
+  locale: String! = "vi"
+  slug: String! @inputBounds(maxLength: 100)
+}
+
+type PracticeProblemItemType {
+  difficulty: String!
+  orderIndex: Int!
+  slug: String!
+  solutionRevealed: Boolean!
+  solutionViewedBeforeAccepted: Boolean!
+  status: String!
+  tags: [String!]!
+  title: String!
+}
+
+type PracticeProblemType {
+  difficulty: String!
+  examples: [PracticeExampleType!]!
+  hintsRevealed: [PracticeHintType!]!
+  hintsTotal: Int!
+  memoryLimitKb: Int!
+  nextSlug: String
+  patternId: String!
+  patternTitle: String!
+  slug: String!
+  solutionRevealed: Boolean!
+  solutionViewedBeforeAccepted: Boolean!
+  starterCodes: [PracticeStarterCodeType!]!
+  statementMarkdown: String!
+  status: String!
+  tags: [String!]!
+  timeLimitMs: Int!
+  title: String!
+}
+
+input PracticeProblemsInput {
+  locale: String! = "vi"
+  patternId: String! @inputBounds(maxLength: 40)
+}
+
+input PracticeReadinessInput {
+  locale: String! = "vi"
+}
+
+type PracticeReadinessItemType {
+  acceptedCount: Int!
+  patternId: String!
+  problemCount: Int!
+  title: String!
+}
+
+type PracticeResumeProblemType {
+  attempts: Int!
+  failedTestIndex: Int
+  lastVerdict: String!
+  patternId: String!
+  patternTitle: String!
+  slug: String!
+  title: String!
+}
+
+type PracticeSolutionType {
+  countedForExperience: Boolean!
+  revealedAt: String!
+  slug: String!
+  solution: String!
+}
+
+input PracticeSolveInput {
+  language: String!
+  slug: String! @inputBounds(maxLength: 100)
+  source: String! @inputBounds(maxLength: 200000)
+}
+
+type PracticeStarterCodeType {
+  content: String!
+  language: String!
+}
+
+input PracticeSubmissionInput {
+  submissionId: String! @inputBounds(maxLength: 36)
+}
+
+type PracticeSubmissionItemType {
+  id: String!
+  language: String!
+  memoryKb: Int
+  passedCount: Int!
+  problemTitle: String!
+  slug: String!
+  submittedAt: String!
+  timeMs: Int
+  totalCount: Int!
+  verdict: String!
+}
+
+type PracticeSubmissionPageType {
+  items: [PracticeSubmissionItemType!]!
+  nextCursor: String
+}
+
+type PracticeSubmissionType {
+  compileOutput: String
+  createdAt: String!
+  failureCode: String
+  id: String!
+  kind: String!
+  language: String!
+  memoryKb: Int
+  passedCount: Int!
+  slug: String!
+  tests: [PracticeTestSummaryType!]!
+  timeMs: Int
+  totalCount: Int!
+  verdict: String!
+}
+
+input PracticeSubmissionsInput {
+  cursor: String = null @inputBounds(maxLength: 2048)
+  limit: Int = 20 @inputBounds(min: 1, max: 50)
+  locale: String! = "vi"
+  patternId: String! @inputBounds(maxLength: 40)
+}
+
+type PracticeTestSummaryType {
+  example: PracticeExampleResultType
+  index: Int!
+  memoryKb: Int
+  passed: Boolean!
+  status: String!
+  timeMs: Int
+}
+
+input PredictCourseCaseInput {
+  caseId: String! @inputBounds(maxLength: 100)
+  lessonId: String! @inputBounds(maxLength: 100)
+  optionId: String @inputBounds(maxLength: 100)
+}
+
+type ProgressActivityType {
+  at: String!
+  id: String!
+  kind: String!
+  title: String!
+}
+
+type ProgressBuildType {
+  buildId: String!
+  stages: [ProgressStageType!]!
+  stagesPractising: Int!
+  stagesProved: Int!
+  stagesTotal: Int!
+  state: String!
+  title: String!
+}
+
+type ProgressDoctorType {
+  passed: Int!
+  tool: String!
+  total: Int!
+  verdict: String!
+}
+
+type ProgressEssentialsType {
+  afterCorrect: Int!
+  answered: Int!
+  beforeCorrect: Int!
+  lessonsDone: Int!
+  lessonsStarted: Int!
+  lessonsTotal: Int!
+  parts: [ProgressPartType!]!
+  topics: [ProgressTopicType!]!
+}
+
+type ProgressHarnessType {
+  builds: [ProgressBuildType!]!
+  buildsDone: Int!
+  buildsTotal: Int!
+  doctor: [ProgressDoctorType!]!
+  trials: [ProgressTrialType!]!
+}
+
+type ProgressLessonType {
+  after: Int
+  before: Int
+  done: Boolean!
+  lessonId: String!
+  openerAnswered: Int!
+  openerTotal: Int!
+  started: Boolean!
+  title: String!
+}
+
+type ProgressPartType {
+  access: String!
+  order: Int!
+  part: String!
+}
+
+type ProgressPracticePatternType {
+  acceptedCount: Int!
+  patternId: String!
+  problemCount: Int!
+  title: String!
+}
+
+type ProgressPracticeType {
+  acceptedCount: Int!
+  patterns: [ProgressPracticePatternType!]!
+  patternsDone: Int!
+  patternsInProgress: Int!
+  problemCount: Int!
+}
+
+type ProgressProjectType {
+  milestonesDone: Int!
+  milestonesTotal: Int!
+  name: String!
+  practising: Int!
+  projectId: String!
+  proved: Int!
+  total: Int!
+}
+
+type ProgressProjectsType {
+  conceptsPractising: Int!
+  conceptsProved: Int!
+  conceptsTotal: Int!
+  milestonesDone: Int!
+  milestonesTotal: Int!
+  projects: [ProgressProjectType!]!
+}
+
+type ProgressReviewType {
+  doneToday: Int!
+  due: Int!
+  goalDaily: Int!
+  longestStreak: Int!
+  overdue: Int!
+  streak: Int!
+  todayCounted: Boolean!
+}
+
+type ProgressRibbonType {
+  buildsDone: Int!
+  lessonsDone: Int!
+  provedConcepts: Int!
+  streak: Int!
+}
+
+type ProgressStageType {
+  stageId: String!
+  state: String!
+  title: String!
+}
+
+type ProgressTopicType {
+  lessons: [ProgressLessonType!]!
+  lessonsDone: Int!
+  lessonsTotal: Int!
+  title: String!
+  topicId: String!
+}
+
+type ProgressTrialType {
+  at: String
+  title: String!
+  tool: String
+  trap: String!
+  verdict: String
+}
+
+type Query {
+  course(input: CourseCatalogInput!): CourseCatalogDetailType!
+  courseCasePredictions(input: CourseLessonInput!): CoursePredictionsType!
+  courseCaseTrace(input: CourseCaseTraceInput!): CourseCaseTraceType
+  courseCases(input: CourseCasesInput!): CourseCasesType!
+  courseConceptGraph: CourseConceptGraphType!
+  courseLesson(input: CourseLessonInput!): CourseLessonType!
+  courses: [CourseCatalogType!]!
+  gradeGuestOpener(input: GradeGuestOpenerInput!): LessonAttemptResultType!
+  harnessBuild(input: HarnessBuildInput!): HarnessBuildType!
+  harnessBuilds(input: HarnessLocaleInput!): [HarnessBuildSummaryType!]!
+  harnessDoc(input: HarnessDocInput!): HarnessDocType!
+  harnessDocs(input: HarnessLocaleInput!): [HarnessDocSummaryType!]!
+  harnessDoctor(input: HarnessDoctorInput!): HarnessDoctorType!
+  harnessGuide(input: HarnessGuideInput!): HarnessGuideType!
+  harnessGuides(input: HarnessGuidesInput!): [HarnessGuideSummaryType!]!
+  harnessHub(input: HarnessLocaleInput!): HarnessHubType!
+  harnessTrials(input: HarnessTrialsInput!): [HarnessTrapType!]!
+  incidents(input: IncidentsInput!): [IncidentListItemType!]!
+  learnerHub(input: LearnerHubInput!): LearnerHubType!
+  learnerProgress(input: LearnerProgressInput!): LearnerProgressType!
+  lesson(input: LessonInput!): LessonType!
+  lessonAttempt(input: LessonAttemptInput!): LessonAttemptType!
+  lessonOpenerScores(input: LessonOpenerScoresInput!): [LessonOpenerScoreType!]!
+  lessonProgress(input: LessonProgressInput!): LessonProgressType!
+  lessonTopic(input: LessonTopicInput!): LessonTopicType!
+  lessons(input: LessonsInput!): [LessonCatalogItemType!]!
+  mcpConnectInfo: McpConnectInfoType!
+  mcpTokens: [McpTokenType!]!
+  myNotifications(input: MyNotificationsInput = {}): NotificationPage!
+  outcomePaths(input: OutcomePathsInput!): OutcomePathsType!
+  practiceNext(input: PracticeNextInput!): PracticeNextType!
+  practicePatterns(input: PracticePatternsInput!): [PracticePatternType!]!
+  practiceProblem(input: PracticeProblemInput!): PracticeProblemType!
+  practiceProblems(input: PracticeProblemsInput!): [PracticeProblemItemType!]!
+  practiceReadiness(input: PracticeReadinessInput!): [PracticeReadinessItemType!]!
+  practiceSubmission(input: PracticeSubmissionInput!): PracticeSubmissionType!
+  practiceSubmissions(input: PracticeSubmissionsInput!): PracticeSubmissionPageType!
+  recallItem(input: RecallItemInput!): RecallItemType!
+  relayLabRung(input: RelayLabRungInput!): RelayLabRungType!
+  reviewDeck(input: RecallDeckDetailInput!): RecallDeckDetailType!
+  reviewDecks(input: RecallDecksInput!): [RecallDeckType!]!
+  reviewStats(input: RecallStatsInput!): RecallStatsType!
+  reviewToday(input: RecallTodayInput!): RecallTodayType!
+  streak: StreakType!
+}
+
+type RecallClozeChoicesType {
+  choices: [String!]!
+  n: Int!
+}
+
+type RecallClozeResultType {
+  correct: Boolean!
+}
+
+type RecallDeckAddedType {
+  added: Boolean!
+  deckId: String!
+  newCards: Int!
+}
+
+input RecallDeckDetailInput {
+  deckId: String! @inputBounds(maxLength: 200)
+  locale: String! = "vi"
+}
+
+type RecallDeckDetailType {
+  deck: RecallDeckType!
+  estimatedNewPerDay: Int!
+  progress: RecallDeckProgressType!
+  sampleCards: [RecallSampleCardType!]!
+}
+
+input RecallDeckInput {
+  deckId: String! @inputBounds(maxLength: 200)
+}
+
+type RecallDeckProgressType {
+  learned: Int!
+  needsReview: Int!
+  remembering: Int!
+  total: Int!
+}
+
+type RecallDeckRemovedType {
+  added: Boolean!
+  deckId: String!
+  suspended: Int!
+}
+
+type RecallDeckType {
+  added: Boolean!
+  cardCount: Int!
+  course: String!
+  deckId: String!
+  description: String!
+  difficulty: String!
+  title: String!
+  track: [String!]!
+}
+
+input RecallDecksInput {
+  locale: String! = "vi"
+  track: String @inputBounds(maxLength: 100)
+}
+
+type RecallFlipType {
+  answer: String!
+  intervals: RecallIntervalsType!
+  itemId: String!
+  revision: Int!
+}
+
+type RecallGoalSetType {
+  daily: Int!
+}
+
+type RecallGoalType {
+  daily: Int!
+  done: Int!
+}
+
+type RecallGradeType {
+  dueOn: String!
+  goal: RecallGoalType!
+  itemId: String!
+  remainingToday: Int!
+  status: String!
+  step: Int!
+}
+
+type RecallIntervalsType {
+  again: Int!
+  easy: Int!
+  good: Int!
+  hard: Int!
+}
+
+input RecallItemInput {
+  itemId: String! @inputBounds(maxLength: 300)
+  locale: String! = "vi"
+}
+
+type RecallItemSummaryType {
+  deckTitle: String
+  dueOn: String!
+  itemId: String!
+  kind: String!
+  lessonTitle: String
+  level: String
+  question: String!
+  reviewCount: Int!
+  source: String!
+  status: String!
+}
+
+type RecallItemType {
+  activityId: String
+  cloze: [RecallClozeChoicesType!]!
+  deckTitle: String
+  flipped: Boolean!
+  itemId: String!
+  langs: [String!]!
+  lessonId: String
+  lessonTitle: String
+  level: String
+  question: String!
+  revision: Int!
+  source: String!
+  tags: [String!]!
+}
+
+type RecallRecallRateType {
+  n: Int!
+  rate: Float!
+}
+
+type RecallSampleCardType {
+  cardId: String!
+  kind: String!
+  question: String!
+}
+
+input RecallStatsInput {
+  days: Int @inputBounds(min: 7, max: 365)
+}
+
+type RecallStatsType {
+  activeDaysPerWeek: Float!
+  recallRateByReview: [RecallRecallRateType!]!
+}
+
+input RecallTodayInput {
+  locale: String! = "vi"
+}
+
+type RecallTodayType {
+  date: String!
+  due: Int!
+  goal: RecallGoalType!
+  items: [RecallItemSummaryType!]!
+  newAvailable: Int!
+  overdue: Int!
+}
+
+input RelayLabCaseChaosInput {
+  key: String! @inputBounds(maxLength: 64)
+  value: String! @inputBounds(maxLength: 200)
+}
+
+input RelayLabCaseFailureInput {
+  actual: String @inputBounds(maxLength: 300)
+  expected: String @inputBounds(maxLength: 300)
+  invariant: String @inputBounds(maxLength: 64)
+  invariants: [String!] @inputBounds(maxItems: 30)
+  message: String! @inputBounds(maxLength: 1000)
+}
+
+input RelayLabCaseHintInput {
+  at: String! @inputBounds(maxLength: 32)
+  caseId: String! @inputBounds(maxLength: 64)
+  eventId: String! @inputBounds(maxLength: 36)
+  lessonId: String! @inputBounds(maxLength: 64)
+  level: Int! @inputBounds(min: 1, max: 3)
+  taskId: String! @inputBounds(maxLength: 200)
+}
+
+input RelayLabCaseResetInput {
+  at: String! @inputBounds(maxLength: 32)
+  caseId: String! @inputBounds(maxLength: 64)
+  eventId: String! @inputBounds(maxLength: 36)
+  lessonId: String! @inputBounds(maxLength: 64)
+  stashedBranch: String! @inputBounds(maxLength: 200)
+  taskId: String! @inputBounds(maxLength: 200)
+}
+
+input RelayLabCaseResultInput {
+  caseId: String! @inputBounds(maxLength: 64)
+  chaos: [RelayLabCaseChaosInput!]! @inputBounds(maxItems: 50)
+  durationMs: Int! @inputBounds(min: 0, max: 86400000)
+  eventId: String! @inputBounds(maxLength: 36)
+  failed: RelayLabCaseFailureInput
+  kind: String! @inputBounds(maxLength: 16)
+  learnerCommit: String @inputBounds(maxLength: 40)
+  lessonId: String! @inputBounds(maxLength: 64)
+  ranAt: String! @inputBounds(maxLength: 32)
+  status: String! @inputBounds(maxLength: 16)
+  taskId: String! @inputBounds(maxLength: 200)
+  upTo: [RelayLabCaseUpToInput!]! @inputBounds(maxItems: 100)
+}
+
+input RelayLabCaseTraceEventInput {
+  amount: Float @inputBounds(min: 0, max: 1000000000000)
+  atMs: Int! @inputBounds(min: 0, max: 86400000)
+  failed: Boolean
+  kind: String! @inputBounds(maxLength: 16)
+  service: String! @inputBounds(maxLength: 64)
+  status: Int @inputBounds(min: 0, max: 999)
+  text: String! @inputBounds(maxLength: 200)
+}
+
+input RelayLabCaseTraceInput {
+  caseId: String! @inputBounds(maxLength: 64)
+  eventId: String! @inputBounds(maxLength: 36)
+  events: [RelayLabCaseTraceEventInput!]! @inputBounds(maxItems: 100)
+  lessonId: String! @inputBounds(maxLength: 64)
+  ranAt: String! @inputBounds(maxLength: 32)
+  taskId: String! @inputBounds(maxLength: 200)
+}
+
+input RelayLabCaseUpToInput {
+  caseId: String! @inputBounds(maxLength: 64)
+  status: String! @inputBounds(maxLength: 16)
+}
+
+input RelayLabRungInput {
+  caseId: String! @inputBounds(maxLength: 64)
+  lessonId: String! @inputBounds(maxLength: 64)
+  tag: String! @inputBounds(maxLength: 100)
+}
+
+type RelayLabRungType {
+  content: String!
+  kind: String!
+  path: String!
+  sha256: String!
+  tag: String!
+}
+
+input RevealLessonHintInput {
+  lessonId: String! @inputBounds(maxLength: 100)
+  locale: String! = "vi"
+  scenarioId: String! @inputBounds(maxLength: 100)
+}
+
+input RevealPracticeHintInput {
+  locale: String! = "vi"
+  slug: String! @inputBounds(maxLength: 100)
+  step: Int! @inputBounds(min: 1, max: 3)
+}
+
+input RevealPracticeSolutionInput {
+  locale: String! = "vi"
+  slug: String! @inputBounds(maxLength: 100)
+}
+
+input RevokeMcpTokenInput {
+  id: ID! @inputBounds(maxLength: 36)
+}
+
+input SaveLessonSimulationInput {
+  actionIds: [String!]! @inputBounds(maxItems: 60, itemMaxLength: 200)
+  activityId: String! @inputBounds(maxLength: 200)
+  currentStateId: String! @inputBounds(maxLength: 200)
+  lessonId: String! @inputBounds(maxLength: 100)
+  locale: String! = "vi"
+  version: String! @inputBounds(maxLength: 100)
+}
+
+input SetRecallGoalInput {
+  daily: Int! @inputBounds(min: -1000, max: 1000)
+}
+
+input SetStreakGoalInput {
+  activeDays: Int!
+  reminder: StreakReminderInput
+}
+
+type StreakDayType {
+  counted: Boolean!
+  day: String!
+  freezeUsed: Boolean!
+  shards: [String!]!
+}
+
+type StreakGoalType {
+  reminder: StreakReminderType
+  weeklyGoal: Int!
+}
+
+input StreakReminderInput {
+  enabled: Boolean!
+  localTime: String! @inputBounds(maxLength: 5)
+}
+
+type StreakReminderType {
+  enabled: Boolean!
+  localTime: String!
+}
+
+type StreakShardCounterType {
+  activeDaysLast30: Int!
+  current: Int!
+  longest: Int!
+  shard: String!
+}
+
+type StreakType {
+  badges: [String!]!
+  current: Int!
+  days: [StreakDayType!]!
+  freezes: HubFreezesType!
+  longest: Int!
+  reminder: StreakReminderType
+  shardCounters: [StreakShardCounterType!]!
+  today: String!
+  todayCounted: Boolean!
+  week: HubWeekType!
+}
+
+input SubmitLessonAttemptInput {
+  activityId: String! @inputBounds(maxLength: 200)
+  answer: LessonAttemptAnswerInput!
+  lessonId: String! @inputBounds(maxLength: 100)
+  locale: String! = "vi"
+  revision: Int! @inputBounds(min: 1, max: 1000)
+  version: String! @inputBounds(maxLength: 100)
+}
+
+input SubmitRecallRetrievalInput {
+  itemId: String! @inputBounds(maxLength: 300)
+  locale: String! = "vi"
+  revision: Int! @inputBounds(min: 1, max: 100000)
+  text: String! @inputBounds(maxLength: 4000)
+}

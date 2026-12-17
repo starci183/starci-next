@@ -1,2 +1,8 @@
-{"data":{},"findings":[],"hash":"bb2b662fbade838d85aae2788b6fa4a292f80dad3295ce53681cc6e7d0c03793","path":"be/contracts/core/schema.graphql","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ee4deb40f7542665c2b56a46b216af1bce7b2f5c5383d9632fa3c8c462895f20","path":"be/contracts/core/starci-next@1.tools.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"e3ea34fcf7f2781ad936cc756e585c7f7f2e80a86b9293d985f7e44aa4f6b3dd","path":"be/contracts/career-api/schema.graphql","step":"file-rules"}
+{"data":{},"findings":[],"hash":"339909512df7a72e1d94b1e683db63ee118541b12e7f0d1a924e267b74300a10","path":"be/contracts/career/events.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b9892007bb80efcf96d36307ad0b142b65f815be178595dbdd1ac5a1704b9006","path":"be/contracts/commerce-api/schema.graphql","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2abec89bddccb20599512c6c576dc4424bf96157f7caa464e98e3619a2006db4","path":"be/contracts/commerce/events.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ffe77bc65028d62e55f96998a3989bc5adfeb200e81dcc317b0cc1c247d612f9","path":"be/contracts/identity-api/schema.graphql","step":"file-rules"}
+{"data":{},"findings":[],"hash":"1db607b123d49ad241d8964f3b3b01c38a6d7f0acfe774c0378b31ad6d19288b","path":"be/contracts/learning-api/schema.graphql","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ee4deb40f7542665c2b56a46b216af1bce7b2f5c5383d9632fa3c8c462895f20","path":"be/contracts/learning-api/starci-next@1.tools.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"1a373329082922268d80bc272b46ccc688618dbabb48d2c3721ac6ac856e1471","path":"be/contracts/learning/events.json","step":"file-rules"}

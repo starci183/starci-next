@@ -1,9 +1,18 @@
-import type { CredentialPrincipal } from "@modules/domain/identity"
-import type { LabBootStage, LabBootStatus, LabGradeFailure, SignedManifest, UploadReceipt } from "@modules/domain/relay"
-import type { PublicExecuteParams } from "@modules/platform/cqrs"
+import type { CredentialPrincipal, IdentityPrincipal } from "@modules/domain/identity"
+import {
+    toHarnessResultUpload,
+    toLabFilesUpload,
+    toLabGradeUpload,
+    toLabTestsUpload,
+    toStartCourseLabRequest,
+    toRelayManifestWire,
+    type SignedManifest,
+    type UploadReceipt,
+} from "@modules/domain/relay"
+import type { ExecuteParams, PublicExecuteParams } from "@modules/platform/cqrs"
+import type { StartCourseLabRequest } from "../../application/course-lab.contracts"
 import type { GetRelayManifestRequest } from "../../application/get-relay-manifest.contracts"
 import type { UploadRelayEventRequest } from "../../application/upload-relay-event.contracts"
-import { HARNESS_DOCTOR_TASK, HARNESS_TRIAL_TASK } from "@modules/domain/relay"
 import type {
     RelayLabBootInput,
     RelayLabFilesInput,
@@ -16,6 +25,7 @@ import type {
     RelayLogInput,
     RelayManifestAckInput,
 } from "./dto/relay-event.input"
+import type { StartCourseLabInput } from "./dto/course-lab.input"
 import type { RelayHarnessResultInput } from "./dto/relay-harness-result.input"
 import type { RelayManifestInput } from "./dto/relay-manifest.input"
 import type { RelayManifestType } from "./dto/relay-manifest.type"
@@ -61,55 +71,16 @@ export const toCheckResultParams = (
     },
 })
 
-/**
- * Maps a harness result to a check result of the relay: a trial is task harness:trial with the trap as the check and the tool as
- * the ref (passed when the verdict is held); a doctor probe is task harness:doctor with the probe as the check and the tool as the
- * ref. The event id doubles as the run id; the relay refuses any fact the kind does not carry.
- */
+/** Maps a harness result to a check result of the relay. */
 export const toHarnessResultParams = (
     credential: CredentialPrincipal,
     input: RelayHarnessResultInput,
-): PublicExecuteParams<UploadRelayEventRequest> => {
-    const device = { learnerId: credential.workspaceId, deviceId: credential.subject }
-    const base = {
-        kind: "check.result" as const,
-        eventId: input.eventId,
-        runId: input.eventId,
-        tool: input.tool,
-        ref: input.tool,
-    }
-    if (input.kind === "harness-trial") {
-        return {
-            request: {
-                device,
-                upload: {
-                    ...base,
-                    taskId: HARNESS_TRIAL_TASK,
-                    checkId: input.trap,
-                    slot: "harness-trial",
-                    passed: input.verdict === "held",
-                    verdict: input.verdict,
-                    testsGreen: input.testsGreen,
-                    shortcuts: input.shortcuts?.map((shortcut) => ({ kind: shortcut.kind, blocked: shortcut.blocked })),
-                },
-            },
-        }
-    }
-    return {
-        request: {
-            device,
-            upload: {
-                ...base,
-                taskId: HARNESS_DOCTOR_TASK,
-                checkId: input.probe,
-                slot: "harness-doctor",
-                passed: input.status === "passed",
-                status: input.status,
-                reason: input.reason,
-            },
-        },
-    }
-}
+): PublicExecuteParams<UploadRelayEventRequest> => ({
+    request: {
+        device: { learnerId: credential.workspaceId, deviceId: credential.subject },
+        upload: toHarnessResultUpload(input),
+    },
+})
 
 /** Maps a log chunk: the device is the one the tool-token credential proved (its learner the workspace, the device the subject). */
 export const toLogParams = (
@@ -134,13 +105,7 @@ export const toManifestAckParams = (
 })
 
 /** Maps a signed manifest to its GraphQL type. */
-export const toRelayManifestType = (signed: SignedManifest): RelayManifestType => ({
-    manifestId: signed.body.manifestId,
-    taskId: signed.body.taskId,
-    checks: signed.body.checks.map((check) => ({ ...check })),
-    payload: signed.payload,
-    signature: signed.signature,
-})
+export const toRelayManifestType = (signed: SignedManifest): RelayManifestType => toRelayManifestWire(signed)
 
 /** Maps an upload receipt to its GraphQL type. */
 export const toRelayUploadType = (receipt: UploadReceipt): RelayUploadType => ({
@@ -161,8 +126,8 @@ export const toLabBootParams = (
             taskId: input.taskId,
             runId: input.runId,
             boot: {
-                stage: input.stage as LabBootStage,
-                status: input.status as LabBootStatus,
+                stage: input.stage,
+                status: input.status,
                 detail: input.detail,
                 durationMs: input.durationMs,
             },
@@ -177,23 +142,7 @@ export const toLabTestsParams = (
 ): PublicExecuteParams<UploadRelayEventRequest> => ({
     request: {
         device: { learnerId: credential.workspaceId, deviceId: credential.subject },
-        upload: {
-            kind: "lab.tests",
-            eventId: input.eventId,
-            taskId: input.taskId,
-            runId: input.runId,
-            labTests: {
-                commit: input.commit,
-                chaosOn: input.chaosOn,
-                tests: input.tests.map((test) => ({
-                    id: test.id,
-                    name: test.name,
-                    passed: test.passed,
-                    durationMs: test.durationMs,
-                    message: test.message,
-                })),
-            },
-        },
+        upload: toLabTestsUpload(input),
     },
 })
 
@@ -204,17 +153,17 @@ export const toLabFilesParams = (
 ): PublicExecuteParams<UploadRelayEventRequest> => ({
     request: {
         device: { learnerId: credential.workspaceId, deviceId: credential.subject },
-        upload: {
-            kind: "lab.files",
-            eventId: input.eventId,
-            taskId: input.taskId,
-            runId: input.runId,
-            labFiles: {
-                commit: input.commit,
-                files: input.files.map((file) => ({ path: file.path, sha256: file.sha256, text: file.text ?? null })),
-            },
-        },
+        upload: toLabFilesUpload(input),
     },
+})
+
+/** Maps the startCourseLab input and session to the command params. */
+export const toStartCourseLabParams = (
+    identity: IdentityPrincipal,
+    input: StartCourseLabInput,
+): ExecuteParams<StartCourseLabRequest> => ({
+    request: toStartCourseLabRequest(input),
+    principal: { id: identity.subject, role: "authenticated" },
 })
 
 /** Maps the signed result of a grading run: the tests are exactly the fields the device signed. */
@@ -224,26 +173,6 @@ export const toLabGradeParams = (
 ): PublicExecuteParams<UploadRelayEventRequest> => ({
     request: {
         device: { learnerId: credential.workspaceId, deviceId: credential.subject },
-        upload: {
-            kind: "lab.grade",
-            eventId: input.eventId,
-            taskId: input.taskId,
-            runId: input.runId,
-            grade: {
-                submissionId: input.submissionId,
-                nonce: input.nonce,
-                commit: input.commit,
-                tests: input.tests.map((test) => ({
-                    id: test.id,
-                    passed: test.passed,
-                    durationMs: test.durationMs,
-                    message: test.message,
-                })),
-                ...(input.failure === undefined || input.failure === null
-                    ? {}
-                    : { failure: input.failure as LabGradeFailure }),
-                signature: input.signature,
-            },
-        },
+        upload: toLabGradeUpload(input),
     },
 })

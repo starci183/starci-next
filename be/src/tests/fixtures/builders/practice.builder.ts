@@ -1,13 +1,17 @@
 import { createHash } from "node:crypto"
 import { builder } from "@starci/jest-preset"
 import type { EntityManager } from "typeorm"
-import { sql } from "@modules/platform/database"
-import type {
-    PracticeContent,
-    PracticeDifficulty,
-    PracticeLanguage,
-    PracticeSourceFile,
+import {
+    practiceEntities,
+    type PracticeContent,
+    type PracticeDifficulty,
+    type PracticeLanguage,
+    type PracticeSourceFile,
 } from "@modules/domain/practice"
+
+import { entityOf } from "./lesson.builder"
+
+const PracticeProblemVersionEntity = entityOf(practiceEntities, "PracticeProblemVersionEntity")
 
 /** The marker line of the separator field format. */
 const MARK = "<!-- @starci/seperator -->"
@@ -21,6 +25,12 @@ export const PRACTICE_HIDDEN_MARK = "HIDDEN-ONLY-TEXT"
 /** The languages of the starter codes and solutions. */
 export const LANGUAGES: ReadonlyArray<PracticeLanguage> = ["python", "javascript", "typescript", "java", "cpp"]
 
+/** One input/output case of a demo problem file. */
+export interface ProblemCasePair {
+    readonly input: string
+    readonly output: string
+}
+
 /** The fields of one demo problem file. */
 export interface ProblemFileOptions {
     readonly pattern: string
@@ -31,8 +41,8 @@ export interface ProblemFileOptions {
     readonly hintTitles: ReadonlyArray<string>
     readonly languages: ReadonlyArray<string>
     readonly explained: boolean
-    readonly examples: ReadonlyArray<{ input: string; output: string }>
-    readonly tests: ReadonlyArray<{ input: string; output: string }>
+    readonly examples: ReadonlyArray<ProblemCasePair>
+    readonly tests: ReadonlyArray<ProblemCasePair>
 }
 
 const fileOptions = builder<ProblemFileOptions>({
@@ -62,7 +72,7 @@ const codeBlocks = (name: string, languages: ReadonlyArray<string>, kind: string
         )
         .join("")}`
 
-const caseBlocks = (name: string, cases: ReadonlyArray<{ input: string; output: string }>): string =>
+const caseBlocks = (name: string, cases: ReadonlyArray<ProblemCasePair>): string =>
     `# ${name}\n${cases
         .map(
             (test, index) =>
@@ -150,43 +160,47 @@ export interface StoredProblem {
     readonly difficulty?: PracticeDifficulty
 }
 
-const INSERT_PROBLEM = sql`INSERT INTO practice_problem_versions (
-    problem_id, version, content_hash, status, pattern_id, order_index, difficulty, tags, time_limit_ms, memory_limit_kb,
-    titles, content, starter_codes, examples, tests, solutions, source_hashes, imported_at
-) VALUES (
-    $1::text, 'spec-1', $2::text, 'published', $3::text, $4::int, $5::text, '["spec"]'::jsonb, 2000, 262144,
-    $6::jsonb, $7::jsonb, $8::jsonb, $9::jsonb, $10::jsonb, $11::jsonb, '{}'::jsonb, now()
-)`
-
 /** Stores the demo problems for a world spec: the example is "1 2" -> "3", the hidden tests and solutions hold the secret. */
 export const persistPracticeProblems = async (
     manager: EntityManager | undefined,
     problems: ReadonlyArray<StoredProblem>,
 ): Promise<void> => {
-    if (manager === undefined) return
-    await Promise.all(
-        problems.map((problem) => {
-            const content = practiceContentOf(problem.slug)
-            return manager.query(INSERT_PROBLEM, [
-                problem.slug,
-                `hash-${problem.slug}`,
-                problem.pattern,
-                problem.order,
-                problem.difficulty ?? "easy",
-                JSON.stringify({ vi: content.vi.title, en: content.en.title }),
-                JSON.stringify(content),
-                JSON.stringify(Object.fromEntries(LANGUAGES.map((language) => [language, `# starter ${language}`]))),
-                JSON.stringify([{ input: "1 2", output: "3" }]),
-                JSON.stringify([
-                    { input: `1 1 ${PRACTICE_HIDDEN_MARK}`, output: "2" },
-                    { input: "2 2", output: "4" },
-                ]),
-                JSON.stringify(
-                    Object.fromEntries(LANGUAGES.map((language) => [language, `# ${PRACTICE_HIDDEN_MARK} solution`])),
-                ),
-            ])
-        }),
-    )
+    if (manager === undefined || problems.length === 0) return
+    const rows = problems.map((problem) => {
+        const content = practiceContentOf(problem.slug)
+        return {
+            problemId: problem.slug,
+            version: "spec-1",
+            contentHash: `hash-${problem.slug}`,
+            status: "published",
+            patternId: problem.pattern,
+            orderIndex: problem.order,
+            difficulty: problem.difficulty ?? "easy",
+            tags: ["spec"],
+            timeLimitMs: 2000,
+            memoryLimitKb: 262_144,
+            titles: { vi: content.vi.title, en: content.en.title },
+            content,
+            starterCodes: Object.fromEntries(LANGUAGES.map((language) => [language, `# starter ${language}`])),
+            examples: [{ input: "1 2", output: "3" }],
+            tests: [
+                { input: `1 1 ${PRACTICE_HIDDEN_MARK}`, output: "2" },
+                { input: "2 2", output: "4" },
+            ],
+            solutions: Object.fromEntries(
+                LANGUAGES.map((language) => [language, `# ${PRACTICE_HIDDEN_MARK} solution`]),
+            ),
+            explanations: {},
+            sourceHashes: {},
+            importedAt: new Date("2026-01-01T00:00:00.000Z"),
+        }
+    })
+    await manager
+        .createQueryBuilder(PracticeProblemVersionEntity, "practice_problem_versions")
+        .insert()
+        .into(PracticeProblemVersionEntity)
+        .values(rows)
+        .execute()
 }
 
 /** The introduction of the demo pattern in both locales. */

@@ -1,3 +1,6 @@
+import { SystemClockService } from "@modules/platform/clock"
+import { sendLocalHttp } from "@modules/platform/http"
+import { SystemTimerService } from "@modules/platform/retry"
 import type { FlowClock, FlowTransport, FlowWireReply, FlowWireRequest } from "./check-flow.port"
 
 /** The caps of the local transport. */
@@ -8,13 +11,8 @@ export interface LocalTransportCaps {
     readonly maxBytes: number
 }
 
-const headersOf = (headers: Headers): Record<string, string> => {
-    const flat: Record<string, string> = {}
-    headers.forEach((value, name) => {
-        flat[name.toLowerCase()] = value
-    })
-    return flat
-}
+const clock = new SystemClockService()
+const timer = new SystemTimerService()
 
 /**
  * The transport of a flow the learner's own machine runs (the CLI's e2e flows, CI): plain fetch with a deadline, a byte cap and no
@@ -25,34 +23,23 @@ export class FetchFlowTransport implements FlowTransport {
     constructor(private readonly caps: LocalTransportCaps) {}
 
     /** Sends one request; it never throws. */
-    async send(request: FlowWireRequest): Promise<FlowWireReply> {
-        try {
-            const response = await fetch(request.url, {
-                method: request.method,
-                headers: request.headers,
-                body: request.body,
-                redirect: "manual",
-                signal: AbortSignal.timeout(this.caps.timeoutMs),
-            })
-            const bytes = Buffer.from(await response.arrayBuffer())
-            if (bytes.length > this.caps.maxBytes) return { ok: false, error: "too-large" }
-            return {
-                ok: true,
-                status: response.status,
-                headers: headersOf(response.headers),
-                body: bytes.toString("utf8"),
-            }
-        } catch (cause) {
-            return { ok: false, error: cause instanceof Error && cause.name === "TimeoutError" ? "timeout" : "network" }
-        }
+    send(request: FlowWireRequest): Promise<FlowWireReply> {
+        return sendLocalHttp({
+            method: request.method,
+            url: request.url,
+            headers: request.headers,
+            body: request.body,
+            timeoutMs: this.caps.timeoutMs,
+            maxBytes: this.caps.maxBytes,
+        })
     }
 }
 
 /** The clock of a flow run on a real machine. */
 export const systemFlowClock: FlowClock = {
-    now: () => performance.now(),
+    now: () => clock.now().getTime(),
     sleep: (ms) =>
         new Promise<void>((resolve) => {
-            setTimeout(resolve, ms)
+            timer.schedule(resolve, ms)
         }),
 }

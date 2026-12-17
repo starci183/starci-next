@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("projects")
+@Entity({ schema: "career", name: "projects" })
 /** One project of a learner: any topic, language and structure, of kind app or agent, with the secret that signs its CI results. */
 export class ProjectEntity {
     /** The project id. */

@@ -1,0 +1,21 @@
+import type { DynamicModule } from "@nestjs/common"
+import { IDENTITY_ERROR_KINDS, IDENTITY_MESSAGES, IdentityModule } from "@modules/domain/identity"
+import { LivenessModule } from "@modules/domain/liveness"
+import { PASSPORT_ERROR_KINDS, type VerifyAccessToken } from "@modules/integrations/passport"
+import type { ErrorKind } from "@modules/platform/errors"
+import type { MessageBundle } from "@modules/platform/i18n"
+
+/** The identity verification and liveness integrations of commerce-api (offline JWKS, no identity DB). */
+export const integrationsModules = (verifyAccessToken: VerifyAccessToken): Array<DynamicModule> => [
+    IdentityModule.register({ isGlobal: true, verifyAccessToken, verifyOnly: true }),
+    LivenessModule.register({ isGlobal: true }),
+]
+
+/** The error kind tables of commerce-api's identity verification integrations. */
+export const integrationsErrorKinds: ReadonlyArray<Readonly<Record<string, ErrorKind>>> = [
+    IDENTITY_ERROR_KINDS,
+    PASSPORT_ERROR_KINDS,
+]
+
+/** The message bundles of commerce-api's identity verification integrations. */
+export const integrationsMessages: ReadonlyArray<MessageBundle> = [IDENTITY_MESSAGES]

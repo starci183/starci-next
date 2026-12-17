@@ -67,12 +67,20 @@ export const readState = (folder: string): LessonState | null => {
     const read = jsonOf(readFileSync(path, "utf8"))
     if (read.kind !== "read" || !isRecord(read.value)) return null
     const { lessonId, commit, sha256, dir, compose, project, pack } = read.value
-    return [lessonId, commit, sha256, dir, compose, project].every((item) => typeof item === "string")
-        ? ({ lessonId, commit, sha256, dir, compose, project, ...(pack === "bugs" ? { pack } : {}) } as LessonState)
-        : null
+    if (
+        typeof lessonId !== "string" ||
+        typeof commit !== "string" ||
+        typeof sha256 !== "string" ||
+        typeof dir !== "string" ||
+        typeof compose !== "string" ||
+        typeof project !== "string"
+    ) {
+        return null
+    }
+    return { lessonId, commit, sha256, dir, compose, project, ...(pack === "bugs" ? { pack } : {}) }
 }
 
-/** The folder of a lesson's Tìm sạn bug pack: `./<lesson>-bugs` by default. */
+/** The folder of a lesson's Tim san bug pack: `./<lesson>-bugs` by default. */
 export const bugsFolderOf = (lessonId: string): string => `${lessonId}-bugs`
 
 /** The bug-pack folder of a lesson: the current folder when it holds that pack's marker, else `./<lesson>-bugs`; null when neither does. */
@@ -121,9 +129,10 @@ export const readLast = (folder: string, scenarioId: string): LastRun | null => 
         passed: value.passed === true,
         guardsOff: Array.isArray(value.guardsOff) ? value.guardsOff.map(String) : [],
         invariantIds: Array.isArray(value.invariantIds) ? value.invariantIds.map(String) : [],
-        failing: failing
-            .filter(isRecord)
-            .map((item) => ({ name: String(item.name), message: String(item.message ?? "") })),
+        failing: failing.filter(isRecord).map((item) => ({
+            name: typeof item.name === "string" ? item.name : "",
+            message: typeof item.message === "string" ? item.message : "",
+        })),
     }
 }
 
@@ -153,6 +162,20 @@ export const place = (root: string, files: ReadonlyArray<HiddenFile>): ReadonlyA
         return { path, madeFolders }
     })
 
+interface RemoveDirResult {
+    readonly removed: boolean
+    readonly cause?: unknown
+}
+
+const tryRemoveDir = (folder: string): RemoveDirResult => {
+    try {
+        rmdirSync(folder)
+        return { removed: true }
+    } catch (cause) {
+        return { removed: false, cause }
+    }
+}
+
 /** Overwrites each placed file with zeros, deletes it and the folders made for it: nothing of the hidden source stays on disk. */
 export const wipe = (placed: ReadonlyArray<PlacedFile>): void => {
     placed.forEach((file) => {
@@ -163,11 +186,7 @@ export const wipe = (placed: ReadonlyArray<PlacedFile>): void => {
             }
         } finally {
             ;[...file.madeFolders].reverse().forEach((folder) => {
-                try {
-                    rmdirSync(folder)
-                } catch {
-                    // the folder holds something else now; leave it
-                }
+                tryRemoveDir(folder)
             })
         }
     })

@@ -70,7 +70,12 @@ export interface ExperienceGrade {
 }
 
 /** The values of the slots of an item's template, per locale; every value comes from StarCi evidence. */
-export type SlotValues = Readonly<Record<ExperienceLocale, Readonly<Record<string, string>>>>
+export interface SlotValues {
+    /** Vietnamese slot values. */
+    readonly vi: Readonly<Record<string, string>>
+    /** English slot values. */
+    readonly en: Readonly<Record<string, string>>
+}
 
 /** What a producer (Essentials, projects, incidents) hands the experience engine for one item. */
 export interface ProduceExperienceParams {
@@ -187,7 +192,7 @@ export interface MyExperienceParams {
     /** The state to list, or null for every item. */
     readonly state: ExperienceState | null
     /** The language of the item labels; vi when absent. */
-    readonly locale?: ExperienceLocale
+    readonly locale?: ExperienceLocale | null | undefined
 }
 
 /** The item a producer created or regraded, or null when the evidence grants none. */

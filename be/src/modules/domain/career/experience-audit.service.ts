@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import type { ActorRole, ExperienceState, ReviewAction } from "./career.contracts"
+import { CareerReviewDecisionEntity } from "./persistence/entities/career-review-decision.entity"
 import type { ItemRow } from "./persistence/career.rows"
-import { INSERT_DECISION } from "./persistence/career.sql"
 
 /** One audit row as a writer of the items hands it over, inside its own transaction. */
 export interface AppendDecisionParams {
@@ -32,21 +32,22 @@ export interface AppendDecisionParams {
 export class ExperienceAuditService {
     /** Appends the row of one change. */
     async append(params: AppendDecisionParams): Promise<void> {
-        const snapshot = {
+        const snapshot: Record<string, unknown> = {
             line: params.item.line,
             evidence: params.item.evidence.map((evidence) => ({ kind: evidence.kind, ref: evidence.ref })),
             assigneeId: params.item.assignee_id,
         }
-        await params.manager.query(INSERT_DECISION, [
-            params.item.item_id,
-            params.action,
-            params.actorId,
-            params.actorRole,
-            params.fromState,
-            params.item.state,
-            params.note,
-            JSON.stringify(snapshot),
-            params.at,
-        ])
+        const row = Object.assign(new CareerReviewDecisionEntity(), {
+            itemId: params.item.item_id,
+            action: params.action,
+            actorId: params.actorId,
+            actorRole: params.actorRole,
+            fromState: params.fromState,
+            toState: params.item.state,
+            note: params.note,
+            snapshot,
+            at: params.at,
+        })
+        await params.manager.save(CareerReviewDecisionEntity, row)
     }
 }

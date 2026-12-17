@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("project_check_documents")
+@Entity({ schema: "career", name: "project_check_documents" })
 /** One document of the check set a seed standard carries: the catalog, a probe or a file of the learner kit, as the standard records it. */
 export class ProjectCheckDocumentEntity {
     /** The set of the standard the document belongs to (`project-catalog`, `project-probes`, `project-kit`). */

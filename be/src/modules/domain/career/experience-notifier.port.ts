@@ -4,13 +4,15 @@ import { injector, type TypedParameterDecorator } from "@modules/platform/compos
 export type ExperienceNotificationKind = "experience.verified" | "experience.returned"
 
 /** The facts a notification carries for its text: short keys with a string or a number each. */
-export type ExperienceNotificationParams = Readonly<Record<string, string | number>>
+export interface ExperienceNotificationParams {
+    readonly [key: string]: string | number
+}
 
 /**
- * The notifier port of the experience engine: the shape of the notifications capability's producer port
- * `notify(learnerId, kind, params, link)`. The app binds it with `CareerModule.register({ notifier })` once that port ships;
- * until then `SilentNotifierClient` sends nothing. It is called after the decision committed, so a failing notification never
- * undoes a signature.
+ * The notifier port of the experience engine: `notify(learnerId, kind, params, link)`. The app binds `BusNotifierClient` with
+ * `CareerModule.register({ notifier: BusNotifierClient })` to publish `NotificationRequestedEvent` onto the bus; otherwise
+ * `SilentNotifierClient` sends nothing. It is called after the decision committed, so a failing notification never undoes a
+ * signature.
  */
 export interface ExperienceNotifier {
     /** Tells a learner about a decision on one of their items. */

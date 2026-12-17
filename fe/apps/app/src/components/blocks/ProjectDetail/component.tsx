@@ -11,15 +11,15 @@ import {
     RunsCard,
     SlotView,
 } from "@starci-next/ui"
-import type {
-    DataSlot,
-    ProjectDetailBusy,
-    ProjectDetailFields,
-    ProjectDetailLabels,
-    ProjectDetailView,
-    SlotLabels,
+import {
+    slotFrameOf,
+    type DataSlot,
+    type ProjectDetailBusy,
+    type ProjectDetailFields,
+    type ProjectDetailLabels,
+    type ProjectDetailView,
+    type SlotLabels,
 } from "@/modules/types"
-import { SkeletonBlock } from "@/components/loading/SkeletonBlock"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
 const blank = (width: number): string => " ".repeat(width)
@@ -63,20 +63,20 @@ export type ProjectDetailCommands = {
     readonly rotate: () => void
 }
 
+interface ProjectDetailData {
+    readonly slot: DataSlot<ProjectDetailView>
+    readonly placeholder: ProjectDetailView
+    readonly slotLabels: SlotLabels
+    readonly labels: ProjectDetailLabels
+    readonly fields: ProjectDetailFields
+    readonly busy: ProjectDetailBusy
+    readonly isNotFound: boolean
+    readonly staticsBaseUrl: string
+}
+
 /** Props for {@link ProjectDetailBase}. */
 export type ProjectDetailBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<ProjectDetailView>
-        readonly placeholder: ProjectDetailView
-        readonly slotLabels: SlotLabels
-        readonly labels: ProjectDetailLabels
-        readonly fields: ProjectDetailFields
-        readonly busy: ProjectDetailBusy
-        /** True when the back end said the learner has no such project. */
-        readonly isNotFound: boolean
-        /** The public base of the statics, for the milestone picture. */
-        readonly staticsBaseUrl: string
-    }
+    readonly props: ProjectDetailData
     readonly on: ProjectDetailCommands
 }
 
@@ -163,52 +163,34 @@ export const ProjectDetailBase = (props: ProjectDetailBaseProps) => {
             </Page>
         )
     }
-    return (
-        <SlotView<ProjectDetailView, PageHeaderContent>
-            slot={slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            onRetry={props.on.retry}
-            header={(settled) => headerOf(props, settled)}
-            headerFallback={headerOf(props, undefined)}
-            frame={({ header, isLoading, body }) => (
-                <Page isLoading={isLoading} header={header}>
-                    {body}
-                </Page>
-            )}
-            render={(settled, loading) =>
-                loading ? (
-                    <Grid
-                        kind="main-rail"
-                        primary={
-                            <Stack gap="region">
-                                <SkeletonBlock lines={4} />
-                                <SkeletonBlock lines={6} />
-                                <SkeletonBlock lines={4} />
-                            </Stack>
-                        }
-                        rail={
-                            <Stack gap="region">
-                                <SkeletonBlock lines={4} />
-                                <SkeletonBlock lines={3} />
-                            </Stack>
-                        }
-                    />
-                ) : (
+    const { placeholder, slotLabels } = props.props
+    const { isLoading, header } = slotFrameOf(slot, placeholder, {
+        header: (settled) => headerOf(props, settled),
+        headerFallback: headerOf(props, undefined),
+    })
+    const renderDetail = (settled: ProjectDetailView, loading: boolean) => (
+        <Stack gap="region">
+            <Top view={settled} isLoading={loading} props={props.props} on={props.on} />
+            <Grid
+                kind="main-rail"
+                primary={
                     <Stack gap="region">
-                        <Top view={settled} isLoading={loading} props={props.props} on={props.on} />
-                        <Grid
-                            kind="main-rail"
-                            primary={
-                                <Stack gap="region">
-                                    <WellCards view={settled} isLoading={loading} props={props.props} on={props.on} />
-                                </Stack>
-                            }
-                            rail={<ProjectAside view={settled} labels={labels} isLoading={loading} />}
-                        />
+                        <WellCards view={settled} isLoading={loading} props={props.props} on={props.on} />
                     </Stack>
-                )
-            }
-        />
+                }
+                rail={<ProjectAside view={settled} labels={labels} isLoading={loading} />}
+            />
+        </Stack>
+    )
+    return (
+        <Page header={header} isLoading={isLoading}>
+            <SlotView<ProjectDetailView>
+                labels={slotLabels}
+                placeholder={placeholder}
+                slot={slot}
+                onRetry={props.on.retry}
+                render={renderDetail}
+            />
+        </Page>
     )
 }

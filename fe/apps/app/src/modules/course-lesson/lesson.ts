@@ -94,7 +94,7 @@ export const isGreenNow = (each: CourseCase): boolean => each.state === "green"
 
 /**
  * True when the case is green and first turned green after the learner opened its solution (owner 2026-11-28): it passes, but it is not
- * counted as mastered, so the page says "Đạt · có trợ giúp".
+ * counted as mastered, so the page says "Dat · co tro giup".
  */
 export const isAssisted = (each: CourseCase): boolean => each.state === "green" && each.mark?.assisted === true
 

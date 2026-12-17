@@ -1,15 +1,23 @@
 import { Dialog } from "@starci/grammar/common"
 import { AuthPanel } from "@/components/blocks/AuthPanel"
 
+/** View state of the sign-in modal. */
+export type SignInModalBaseView = {
+    readonly isOpen: boolean
+    readonly title: string
+    readonly closeLabel: string
+    readonly returnTo: string
+}
+
+/** Handlers of the sign-in modal. */
+export type SignInModalBaseOn = {
+    readonly openChange: (isOpen: boolean) => void
+}
+
 /** The modal's words, whether it is open, and the path the reader keeps (also where a social sign-in returns to). */
 export type SignInModalBaseProps = {
-    readonly props: {
-        readonly isOpen: boolean
-        readonly title: string
-        readonly closeLabel: string
-        readonly returnTo: string
-    }
-    readonly on: { readonly openChange: (isOpen: boolean) => void }
+    readonly props: SignInModalBaseView
+    readonly on: SignInModalBaseOn
 }
 
 /** The sign-in flow (password, emailed code, social) in a grammar dialog above the page; a finished sign-in closes it in place. */

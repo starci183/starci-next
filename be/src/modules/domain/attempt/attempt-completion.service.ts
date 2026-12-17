@@ -4,8 +4,9 @@ import { LessonContentService } from "@modules/domain/lesson"
 import { ReviewScheduleService } from "@modules/domain/review"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
-import type { AttemptRow, CompletionRow } from "./persistence/attempt.rows"
-import { SELECT_GRADED_ACTIVITY_IDS, UPSERT_COMPLETION } from "./persistence/attempt.sql"
+import type { AttemptRow } from "./persistence/attempt.rows"
+import { LessonAttemptEntity } from "./persistence/entities/lesson-attempt.entity"
+import { LessonCompletionEntity } from "./persistence/entities/lesson-completion.entity"
 
 @Injectable()
 /** Finishes a lesson: once every required activity is graded it records the completion and opens the 1, 7 and 21 day reviews. */
@@ -25,27 +26,38 @@ export class AttemptCompletionService {
      */
     async complete(row: AttemptRow): Promise<boolean> {
         const plan = await this.content.plan(row.lesson_id, row.lesson_version)
-        const graded: Array<{ activity_id: string }> = await this.entityManager.query(SELECT_GRADED_ACTIVITY_IDS, [
-            row.learner_id,
-            row.lesson_id,
-            row.lesson_version,
-            LIST_ROWS_MAX,
-        ])
-        const done = new Set(graded.map((entry) => entry.activity_id))
+        const graded = await this.entityManager.find(LessonAttemptEntity, {
+            where: {
+                learnerId: row.learner_id,
+                lessonId: row.lesson_id,
+                lessonVersion: row.lesson_version,
+                status: "graded",
+            },
+            select: { activityId: true },
+            take: LIST_ROWS_MAX,
+        })
+        const done = new Set(graded.map((entry) => entry.activityId))
         if (plan.required.length === 0 || !plan.required.every((activityId) => done.has(activityId))) return false
-        const rows: Array<CompletionRow> = await this.entityManager.query(UPSERT_COMPLETION, [
-            row.learner_id,
-            row.lesson_id,
-            row.lesson_version,
-            this.clock.now(),
-        ])
-        const completion = rows[0]
-        if (completion === undefined) return false
+        await this.entityManager
+            .createQueryBuilder(LessonCompletionEntity, "c")
+            .insert()
+            .values({
+                learnerId: row.learner_id,
+                lessonId: row.lesson_id,
+                lessonVersion: row.lesson_version,
+                completedAt: this.clock.now(),
+            })
+            .orIgnore()
+            .execute()
+        const completion = await this.entityManager.findOne(LessonCompletionEntity, {
+            where: { learnerId: row.learner_id, lessonId: row.lesson_id },
+        })
+        if (completion === null) return false
         await this.review?.enqueueLesson(
             row.learner_id,
             row.lesson_id,
-            completion.lesson_version,
-            completion.completed_at,
+            completion.lessonVersion,
+            completion.completedAt,
         )
         return true
     }

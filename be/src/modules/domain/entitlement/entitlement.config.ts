@@ -1,6 +1,7 @@
 import type { EnvSource } from "@modules/platform/config"
 import { DEFAULT_ESSENTIAL_FREE_PARTS, ESSENTIAL_PARTS, type EssentialPart } from "./entitlement.contracts"
 import type { EntitlementOptions } from "./entitlement.options"
+import { EntitlementError, EntitlementErrorCode } from "./errors/entitlement.error"
 
 /** The value that declares no free part at all: every part of every Essentials lesson needs Premium. */
 const NO_FREE_PARTS = "none"
@@ -14,10 +15,12 @@ const essentialPartsOf = (raw: string): ReadonlyArray<EssentialPart> => {
         .filter((id) => id !== "")
         .map((id) => {
             const part = ESSENTIAL_PARTS.find((each) => each === id)
-            if (part === undefined)
-                throw new Error(
-                    `ENTITLEMENT_ESSENTIAL_FREE_PARTS names ${id}; use ${ESSENTIAL_PARTS.join(", ")} or ${NO_FREE_PARTS}`,
-                )
+            if (part === undefined) {
+                throw new EntitlementError({
+                    code: EntitlementErrorCode.ConfigInvalid,
+                    params: { part: id },
+                })
+            }
             return part
         })
 }

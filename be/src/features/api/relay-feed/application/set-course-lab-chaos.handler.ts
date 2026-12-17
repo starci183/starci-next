@@ -15,7 +15,11 @@ export class SetCourseLabChaosHandler extends ICQRSHandler<SetCourseLabChaosComm
     }
 
     protected override process(command: SetCourseLabChaosCommand): Promise<CourseLabRequested> {
-        const { courseId, lessonId, chaosIds } = command.params.request
-        return this.lab.setChaos(command.params.principal.id, courseId, lessonId, chaosIds)
+        return this.lab.setChaos(
+            command.params.principal.id,
+            command.params.request.courseId,
+            command.params.request.lessonId,
+            command.params.request.chaosIds,
+        )
     }
 }

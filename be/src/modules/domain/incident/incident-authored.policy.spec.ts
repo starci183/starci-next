@@ -3,11 +3,16 @@ import { DEFAULT_AUTHORED_INCIDENTS, incidentRank, incidentStatusOf } from "./in
 
 const POLICY: unique symbol = Symbol("incident.authored-policy")
 
+interface IncidentAuthoredPolicyExports {
+    readonly incidentStatusOf: typeof incidentStatusOf
+    readonly incidentRank: typeof incidentRank
+}
+
 const build = async () => {
     const moduleRef = await Test.createTestingModule({
         providers: [{ provide: POLICY, useFactory: () => ({ incidentStatusOf, incidentRank }) }],
     }).compile()
-    return moduleRef.get<{ incidentStatusOf: typeof incidentStatusOf; incidentRank: typeof incidentRank }>(POLICY)
+    return moduleRef.get<IncidentAuthoredPolicyExports>(POLICY)
 }
 
 describe("incident authored policy", () => {

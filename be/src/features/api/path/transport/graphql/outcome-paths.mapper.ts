@@ -1,6 +1,6 @@
-import { toOptionalPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import type { IdentityPrincipal } from "@modules/domain/identity"
 import type { PathCatalogView } from "@modules/domain/path"
-import type { ExecuteParams, GuestExecuteParams } from "@modules/platform/cqrs"
+import type { ExecuteParams, PublicExecuteParams } from "@modules/platform/cqrs"
 import type { ChooseOutcomePathRequest, OutcomePathsRequest } from "../../application/outcome-paths.contracts"
 import type { ChooseOutcomePathInput } from "./dto/choose-outcome-path.input"
 import type { OutcomePathsInput } from "./dto/outcome-paths.input"
@@ -10,9 +10,8 @@ import type { OutcomePathsType } from "./dto/outcome-paths.type"
 export const toOutcomePathsParams = (
     identity: IdentityPrincipal | undefined,
     input: OutcomePathsInput,
-): GuestExecuteParams<OutcomePathsRequest> => ({
-    request: { locale: input.locale },
-    principal: toOptionalPrincipal(identity),
+): PublicExecuteParams<OutcomePathsRequest> => ({
+    request: { locale: input.locale, viewerId: identity?.subject },
 })
 
 /** Maps the choose input and the session to the message params. */

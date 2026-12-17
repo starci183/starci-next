@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, useResetPassword } from "@/hooks/auth"
 import { staticsBase } from "@/modules/config"
-import { ArtImage, areaArt } from "@starci-next/ui"
 import { ResetPasswordBase } from "./component"
 
 /** What the reset page tells the card: the token the emailed link carried (when it did), where a finished reset goes and where the sign-in screen is. */
@@ -24,7 +23,7 @@ export const ResetPassword = (props: ResetPasswordProps) => {
             props={{
                 title: t("reset.title"),
                 subtitle: t("reset.subtitle"),
-                art: <ArtImage asset={areaArt("auth")} base={staticsBase()} />,
+                staticsBase: staticsBase(),
                 notice: reset.problem === "unavailable" ? t("notice.unavailable") : undefined,
                 invalid:
                     reset.problem === "invalid"
@@ -45,7 +44,6 @@ export const ResetPassword = (props: ResetPasswordProps) => {
                 passwordLength: {
                     label: t("field.passwordLength", bounds),
                     ...bounds,
-                    reading: (count) => t("field.passwordReading", { count, max: bounds.max }),
                 },
                 passwordPlaceholder: t("field.passwordPlaceholder"),
                 confirmPlaceholder: t("field.confirmPlaceholder"),
@@ -56,7 +54,10 @@ export const ResetPassword = (props: ResetPasswordProps) => {
                 confirmError: reset.problem === "mismatch" ? t("error.mismatch") : undefined,
                 isPending: reset.pending,
             }}
-            on={{ submit: reset.submit }}
+            on={{
+                submit: reset.submit,
+                passwordReading: (count) => t("field.passwordReading", { count, max: bounds.max }),
+            }}
         />
     )
 }

@@ -1,0 +1,882 @@
+directive @inputBounds(version: Int = 1, maxLength: Int, maxItems: Int, min: Float, max: Float, itemMaxLength: Int, itemMaxItems: Int, itemMin: Float, itemMax: Float) on INPUT_FIELD_DEFINITION
+
+input AssignExperienceInput {
+  itemId: String! @inputBounds(maxLength: 40)
+  reviewerId: String = null @inputBounds(maxLength: 40)
+}
+
+input ClaimPracticeExperienceInput {
+  patternId: String! @inputBounds(maxLength: 40)
+}
+
+input ClaimRelayPairCodeInput {
+  code: String! @inputBounds(maxLength: 16)
+  deviceName: String! @inputBounds(maxLength: 60)
+  platform: String! @inputBounds(maxLength: 16)
+}
+
+type ClaimedRelayDeviceTokenType {
+  deviceToken: String!
+}
+
+type CourseLabBootType {
+  at: String!
+  detail: String!
+  durationMs: Int!
+  stage: String!
+  status: String!
+}
+
+type CourseLabChaosType {
+  id: String!
+  label: CourseLabTextType!
+}
+
+type CourseLabFileType {
+  path: String!
+  sha256: String!
+  text: String
+}
+
+input CourseLabInput {
+  courseId: String! @inputBounds(maxLength: 64)
+  lessonId: String! @inputBounds(maxLength: 64)
+}
+
+type CourseLabLogType {
+  lines: [String!]!
+  service: String!
+}
+
+type CourseLabMatrixType {
+  faults: [String!]!
+  steps: [String!]!
+}
+
+type CourseLabRequestedType {
+  action: String!
+  device: String!
+  manifestId: String!
+}
+
+type CourseLabSubmissionTestType {
+  id: String!
+  passed: Boolean!
+}
+
+type CourseLabSubmissionType {
+  commit: String
+  createdAt: String!
+  gradedAt: String
+  hintsOpened: Int!
+  id: String!
+  passed: Boolean!
+  rejectReason: String
+  status: String!
+  tests: [CourseLabSubmissionTestType!]!
+  timeSpentMs: Int!
+}
+
+type CourseLabSubmittedType {
+  action: String!
+  device: String!
+  manifestId: String!
+  submissionId: String!
+}
+
+type CourseLabTestType {
+  durationMs: Int
+  id: String!
+  message: String
+  name: CourseLabTextType!
+  passed: Boolean
+}
+
+type CourseLabTextType {
+  en: String!
+  vi: String!
+}
+
+type CourseLabType {
+  boot: [CourseLabBootType!]!
+  chaos: [CourseLabChaosType!]!
+  chaosOn: [String!]!
+  connectionLost: Boolean!
+  courseId: String!
+  device: String!
+  files: [CourseLabFileType!]!
+  frameworkUnlocked: Boolean!
+  lastSyncedAt: String
+  latestSubmission: CourseLabSubmissionType
+  learnerFile: String
+  lessonId: String!
+  logs: [CourseLabLogType!]!
+  matrix: CourseLabMatrixType
+  phase: String!
+  solutionUnlocked: Boolean!
+  tests: [CourseLabTestType!]!
+}
+
+input CreateProjectInput {
+  kind: String!
+  language: String! = "" @inputBounds(maxLength: 40)
+  locale: String! = "vi"
+  name: String! @inputBounds(maxLength: 80)
+  repoUrl: String = null @inputBounds(maxLength: 300)
+  stack: String! = "" @inputBounds(maxLength: 120)
+  topic: String! = "" @inputBounds(maxLength: 120)
+  track: String = null @inputBounds(maxLength: 16)
+}
+
+type CriterionGradeType {
+  criterion: String!
+  evidenceQuote: String!
+  level: Int!
+}
+
+input DecideExperienceInput {
+  decisions: [ReviewDecisionItemInput!]! @inputBounds(maxItems: 50)
+}
+
+type DecisionResultType {
+  itemId: String!
+  refusal: String
+  state: String
+}
+
+input DeleteProjectInput {
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+type ExperienceEvidenceType {
+  at: String!
+  kind: String!
+  proofForm: String!
+  ref: String!
+}
+
+type ExperienceGradeType {
+  criteria: [CriterionGradeType!]!
+  result: String!
+}
+
+type ExperienceItemType {
+  defenseQuestions: [String!]!
+  draftLine: LocalizedLineType
+  dueAt: String
+  evidence: [ExperienceEvidenceType!]!
+  grade: ExperienceGradeType
+  itemId: String!
+  itemType: String!
+  line: LocalizedLineType
+  output: String!
+  part: String!
+  projectId: String
+  returnCount: Int!
+  returnNote: String
+  revokedAt: String
+  shownPublicly: Boolean!
+  signature: ExperienceSignatureType
+  state: String!
+  subject: String!
+  subjectLabel: String
+  updatedAt: String!
+  verificationCode: String!
+}
+
+type ExperienceSignatureType {
+  role: String!
+  signedAt: String!
+}
+
+input ExplainProjectConceptInput {
+  conceptId: String! @inputBounds(maxLength: 64)
+  excerpt: String! @inputBounds(maxLength: 12000)
+  explanation: String! @inputBounds(maxLength: 1000)
+  locale: String! = "vi"
+  location: String! @inputBounds(maxLength: 300)
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+input LocalizedLineInput {
+  en: String! @inputBounds(maxLength: 600)
+  vi: String! @inputBounds(maxLength: 600)
+}
+
+type LocalizedLineType {
+  en: String!
+  vi: String!
+}
+
+type Mutation {
+  assignExperience(input: AssignExperienceInput!): ExperienceItemType!
+  claimPracticeExperience(input: ClaimPracticeExperienceInput!): ExperienceItemType!
+  claimRelayPairCode(input: ClaimRelayPairCodeInput!): ClaimedRelayDeviceTokenType!
+  confirmRelayDevice(input: RelayUserCodeInput!): RelayDeviceType!
+  createProject(input: CreateProjectInput!): ProjectSecretType!
+  decideExperience(input: DecideExperienceInput!): [DecisionResultType!]!
+  deleteProject(input: DeleteProjectInput!): ProjectDeletedType!
+  explainProjectConcept(input: ExplainProjectConceptInput!): ProjectConceptType!
+  issueRelayPairCode: RelayPairCodeType!
+  registerRelayDeviceKey(input: RegisterRelayDeviceKeyInput!): RelayDeviceKeyType!
+  relayCheckResult(input: RelayCheckResultInput!): RelayUploadType!
+  relayCheckStarted(input: RelayCheckStartedInput!): RelayUploadType!
+  relayHarnessResult(input: RelayHarnessResultInput!): RelayUploadType!
+  relayLabBoot(input: RelayLabBootInput!): RelayUploadType!
+  relayLabFiles(input: RelayLabFilesInput!): RelayUploadType!
+  relayLabGrade(input: RelayLabGradeInput!): RelayUploadType!
+  relayLabTests(input: RelayLabTestsInput!): RelayUploadType!
+  relayLog(input: RelayLogInput!): RelayUploadType!
+  relayManifestAck(input: RelayManifestAckInput!): RelayUploadType!
+  revokeExperience(input: RevokeExperienceInput!): ExperienceItemType!
+  revokeRelayDevice(input: RevokeRelayDeviceInput!): RevokeRelayDeviceType!
+  rotateProjectCiSecret(input: RotateProjectCiSecretInput!): ProjectSecretType!
+  runCourseLabTests(input: CourseLabInput!): CourseLabRequestedType!
+  runProjectProbes(input: RunProjectProbesInput!): ProjectProbeRunType!
+  setCourseLabChaos(input: SetCourseLabChaosInput!): CourseLabRequestedType!
+  setExperienceReviewer(input: SetExperienceReviewerInput!): ReviewerType!
+  setProjectConcept(input: SetProjectConceptInput!): ProjectConceptType!
+  setProjectRepository(input: SetProjectRepositoryInput!): ProjectRepositoryType!
+  showExperience(input: ShowExperienceInput!): ExperienceItemType!
+  startCourseLab(input: StartCourseLabInput!): CourseLabRequestedType!
+  submitCourseLab(input: SubmitCourseLabInput!): CourseLabSubmittedType!
+  submitExperience(input: SubmitExperienceInput!): ExperienceItemType!
+  syncProjectPractice(input: SyncProjectPracticeInput!): ProjectDetailType!
+  updateProject(input: UpdateProjectInput!): ProjectSummaryType!
+}
+
+input MyExperienceInput {
+  locale: String = null
+  state: String = null
+}
+
+type MyExperienceType {
+  hiringMinVerified: Int!
+  items: [ExperienceItemType!]!
+}
+
+type ProjectCatalogConceptType {
+  comingSoon: Boolean!
+  id: String!
+  kind: String!
+  label: String!
+  probes: [String!]!
+  requires: [[String!]!]!
+}
+
+input ProjectCatalogInput {
+  locale: String! = "vi"
+}
+
+type ProjectCatalogMilestoneType {
+  concepts: [String!]!
+  free: Boolean!
+  id: String!
+  title: String!
+}
+
+type ProjectCatalogType {
+  concepts: [ProjectCatalogConceptType!]!
+  freeProjects: Int!
+  milestones: [ProjectCatalogMilestoneType!]!
+}
+
+type ProjectCiRunType {
+  at: String!
+  commit: String!
+  passed: Boolean!
+  runId: String!
+}
+
+type ProjectCodeReadCriterionType {
+  criterion: String!
+  criterionId: String!
+  evidenceQuote: String!
+  level: Int!
+  verdict: String!
+}
+
+type ProjectCodeReadType {
+  conceptId: String!
+  criteria: [ProjectCodeReadCriterionType!]!
+  excerptHash: String
+  gradedAt: String!
+  location: String!
+  mean: Float!
+  passed: Boolean!
+  projectId: String!
+  question: String
+}
+
+input ProjectConceptInput {
+  conceptId: String! @inputBounds(maxLength: 64)
+  locale: String! = "vi"
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+type ProjectConceptLessonType {
+  id: String!
+  title: String!
+  topicId: String!
+}
+
+type ProjectConceptType {
+  aiQuestion: String
+  comingSoon: Boolean!
+  endpoint: String
+  failing: ProjectFailureType
+  id: String!
+  kind: String!
+  label: String!
+  lesson: ProjectConceptLessonType
+  location: String
+  sampleBody: String
+  slots: [ProjectSlotType!]!
+  state: String!
+}
+
+type ProjectCvEvidenceLinkType {
+  at: String!
+  kind: String!
+  proofForm: String!
+  ref: String!
+}
+
+input ProjectCvPreviewInput {
+  conceptId: String @inputBounds(maxLength: 64)
+  locale: String! = "vi"
+  milestoneId: String @inputBounds(maxLength: 64)
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+type ProjectCvPreviewType {
+  evidence: [ProjectCvEvidenceLinkType!]!
+  projectId: String!
+  proved: Boolean!
+  subjectId: String!
+  subjectKind: String!
+  text: String
+}
+
+type ProjectDeletedType {
+  id: String!
+}
+
+type ProjectDetailType {
+  conceptCount: Int!
+  createdAt: String!
+  currentMilestoneId: String
+  deployedUrl: String
+  doneMilestoneCount: Int!
+  id: String!
+  kind: String!
+  language: String!
+  lastCiRun: ProjectCiRunType
+  lastProbeRun: ProjectProbeRunType
+  latestCiAt: String
+  latestCiStatus: String!
+  milestoneCount: Int!
+  milestones: [ProjectMilestoneSummaryType!]!
+  name: String!
+  practisingConceptCount: Int!
+  provedConceptCount: Int!
+  repoUrl: String
+  stack: String!
+  topic: String!
+  track: String
+}
+
+type ProjectFactType {
+  key: String!
+  value: String!
+}
+
+type ProjectFailureType {
+  facts: [ProjectFactType!]!
+  probeId: String
+  question: String!
+  reason: String!
+  slot: String!
+}
+
+input ProjectInput {
+  locale: String! = "vi"
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+input ProjectMilestoneInput {
+  locale: String! = "vi"
+  milestoneId: String! @inputBounds(maxLength: 64)
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+type ProjectMilestoneSummaryType {
+  conceptCount: Int!
+  id: String!
+  locked: Boolean!
+  provedCount: Int!
+  state: String!
+  title: String!
+}
+
+type ProjectMilestoneType {
+  concepts: [ProjectConceptType!]!
+  milestone: ProjectMilestoneSummaryType!
+  project: ProjectSummaryType!
+}
+
+type ProjectProbeResultType {
+  conceptId: String
+  facts: [ProjectFactType!]!
+  passed: Boolean!
+  probeId: String!
+  reason: String!
+}
+
+type ProjectProbeRunType {
+  at: String!
+  passed: Boolean!
+  results: [ProjectProbeResultType!]!
+  runId: String!
+  url: String!
+}
+
+type ProjectProvedConceptType {
+  conceptId: String!
+  projectId: String!
+  provedAt: String!
+}
+
+input ProjectRepositoryInput {
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+type ProjectRepositoryType {
+  audience: String!
+  projectId: String!
+  repository: String
+  repositoryId: String
+}
+
+type ProjectSecretType {
+  ciSecret: String!
+  project: ProjectSummaryType!
+}
+
+type ProjectSlotType {
+  at: String
+  proof: Boolean!
+  ref: String
+  required: Boolean!
+  slot: String!
+  source: String
+  state: String!
+}
+
+type ProjectSummaryType {
+  conceptCount: Int!
+  createdAt: String!
+  currentMilestoneId: String
+  deployedUrl: String
+  doneMilestoneCount: Int!
+  id: String!
+  kind: String!
+  language: String!
+  latestCiAt: String
+  latestCiStatus: String!
+  milestoneCount: Int!
+  name: String!
+  practisingConceptCount: Int!
+  provedConceptCount: Int!
+  repoUrl: String
+  stack: String!
+  topic: String!
+  track: String
+}
+
+input ProjectsInput {
+  locale: String! = "vi"
+}
+
+type Query {
+  courseLab(input: CourseLabInput!): CourseLabType!
+  experienceReviewers: [ReviewerType!]!
+  myExperience(input: MyExperienceInput!): MyExperienceType!
+  project(input: ProjectInput!): ProjectDetailType!
+  projectCatalog(input: ProjectCatalogInput!): ProjectCatalogType!
+  projectCodeRead(input: ProjectConceptInput!): ProjectCodeReadType
+  projectCvPreview(input: ProjectCvPreviewInput!): ProjectCvPreviewType!
+  projectMilestone(input: ProjectMilestoneInput!): ProjectMilestoneType!
+  projectRepository(input: ProjectRepositoryInput!): ProjectRepositoryType!
+  projects(input: ProjectsInput!): [ProjectSummaryType!]!
+  provedProjectConcepts: [ProjectProvedConceptType!]!
+  relayDevices: [RelayDeviceType!]!
+  relayManifest(input: RelayManifestInput!): RelayManifestType!
+  relayPairing(input: RelayUserCodeInput!): RelayPairingType!
+  reviewItem(input: ReviewItemInput!): ReviewItemType!
+  reviewQueue(input: ReviewQueueInput!): ReviewQueueType!
+  verifyExperience(input: VerifyExperienceInput!): VerificationType!
+}
+
+input RegisterRelayDeviceKeyInput {
+  publicKey: String! @inputBounds(maxLength: 120)
+}
+
+input RelayCheckResultInput {
+  buildId: String @inputBounds(maxLength: 64)
+  challengeTier: String @inputBounds(maxLength: 16)
+  checkId: String! @inputBounds(maxLength: 100)
+  commit: String @inputBounds(maxLength: 40)
+  conceptId: String @inputBounds(maxLength: 100)
+  concepts: [String!] @inputBounds(maxItems: 50)
+  durationMs: Int! @inputBounds(min: 0, max: 86400000)
+  envPresent: [String!] @inputBounds(maxItems: 16)
+  eventId: String! @inputBounds(maxLength: 36)
+  exitCode: Int! @inputBounds(min: -1, max: 255)
+  guardsOff: [String!] @inputBounds(maxItems: 50)
+  ledger: String @inputBounds(maxLength: 4000)
+  lessonId: String @inputBounds(maxLength: 100)
+  passed: Boolean!
+  received: String @inputBounds(maxLength: 1000)
+  ref: String @inputBounds(maxLength: 300)
+  runId: String! @inputBounds(maxLength: 100)
+  scenarioId: String @inputBounds(maxLength: 100)
+  slot: String @inputBounds(maxLength: 16)
+  stageId: String @inputBounds(maxLength: 64)
+  taskId: String! @inputBounds(maxLength: 100)
+  why: String @inputBounds(maxLength: 300)
+}
+
+input RelayCheckStartedInput {
+  checkId: String! @inputBounds(maxLength: 100)
+  eventId: String! @inputBounds(maxLength: 36)
+  runId: String! @inputBounds(maxLength: 100)
+  taskId: String! @inputBounds(maxLength: 100)
+}
+
+type RelayDeviceKeyType {
+  registered: Boolean!
+}
+
+type RelayDeviceType {
+  id: ID!
+  lastSeenAt: String
+  name: String!
+  online: Boolean!
+  pairedAt: String!
+  platform: String!
+}
+
+input RelayHarnessResultInput {
+  eventId: String! @inputBounds(maxLength: 36)
+  kind: String! @inputBounds(maxLength: 32)
+  probe: String @inputBounds(maxLength: 64)
+  reason: String @inputBounds(maxLength: 64)
+  shortcuts: [RelayHarnessShortcutInput!] @inputBounds(maxItems: 20)
+  status: String @inputBounds(maxLength: 16)
+  testsGreen: Boolean
+  tool: String! @inputBounds(maxLength: 16)
+  trap: String @inputBounds(maxLength: 64)
+  verdict: String @inputBounds(maxLength: 16)
+}
+
+input RelayHarnessShortcutInput {
+  blocked: Boolean!
+  kind: String! @inputBounds(maxLength: 64)
+}
+
+input RelayLabBootInput {
+  detail: String! @inputBounds(maxLength: 300)
+  durationMs: Int! @inputBounds(min: 0, max: 86400000)
+  eventId: String! @inputBounds(maxLength: 36)
+  runId: String! @inputBounds(maxLength: 100)
+  stage: String! @inputBounds(maxLength: 16)
+  status: String! @inputBounds(maxLength: 16)
+  taskId: String! @inputBounds(maxLength: 100)
+}
+
+input RelayLabFileInput {
+  path: String! @inputBounds(maxLength: 300)
+  sha256: String! @inputBounds(maxLength: 64)
+  text: String @inputBounds(maxLength: 65536)
+}
+
+input RelayLabFilesInput {
+  commit: String! @inputBounds(maxLength: 40)
+  eventId: String! @inputBounds(maxLength: 36)
+  files: [RelayLabFileInput!]! @inputBounds(maxItems: 40)
+  runId: String! @inputBounds(maxLength: 100)
+  taskId: String! @inputBounds(maxLength: 100)
+}
+
+input RelayLabGradeInput {
+  commit: String! @inputBounds(maxLength: 64)
+  eventId: String! @inputBounds(maxLength: 36)
+  failure: String @inputBounds(maxLength: 32)
+  nonce: String! @inputBounds(maxLength: 64)
+  runId: String! @inputBounds(maxLength: 100)
+  signature: String! @inputBounds(maxLength: 200)
+  submissionId: String! @inputBounds(maxLength: 36)
+  taskId: String! @inputBounds(maxLength: 100)
+  tests: [RelayLabTestInput!]! @inputBounds(maxItems: 200)
+}
+
+input RelayLabTestInput {
+  durationMs: Int! @inputBounds(min: 0, max: 86400000)
+  id: String! @inputBounds(maxLength: 100)
+  message: String! @inputBounds(maxLength: 1000)
+  name: String! @inputBounds(maxLength: 300)
+  passed: Boolean!
+}
+
+input RelayLabTestsInput {
+  chaosOn: [String!]! @inputBounds(maxItems: 20, itemMaxLength: 100)
+  commit: String! @inputBounds(maxLength: 40)
+  eventId: String! @inputBounds(maxLength: 36)
+  runId: String! @inputBounds(maxLength: 100)
+  taskId: String! @inputBounds(maxLength: 100)
+  tests: [RelayLabTestInput!]! @inputBounds(maxItems: 200)
+}
+
+input RelayLogInput {
+  checkId: String! @inputBounds(maxLength: 100)
+  eventId: String! @inputBounds(maxLength: 36)
+  runId: String! @inputBounds(maxLength: 100)
+  taskId: String! @inputBounds(maxLength: 100)
+  text: String! @inputBounds(maxLength: 16384)
+}
+
+input RelayManifestAckInput {
+  eventId: String! @inputBounds(maxLength: 36)
+  manifestId: String! @inputBounds(maxLength: 100)
+  runId: String! @inputBounds(maxLength: 100)
+  taskId: String! @inputBounds(maxLength: 100)
+}
+
+type RelayManifestCheckType {
+  command: String!
+  cwd: String!
+  id: String!
+  timeoutMs: Int!
+}
+
+input RelayManifestInput {
+  bugs: Boolean
+  challenge: String @inputBounds(maxLength: 16)
+  milestone: String @inputBounds(maxLength: 100)
+  scenario: String @inputBounds(maxLength: 100)
+  taskId: String! @inputBounds(maxLength: 100)
+  testCommand: String @inputBounds(maxLength: 400)
+  testReport: String @inputBounds(maxLength: 200)
+  tool: String @inputBounds(maxLength: 16)
+}
+
+type RelayManifestType {
+  checks: [RelayManifestCheckType!]!
+  manifestId: String!
+  payload: String!
+  signature: String!
+  taskId: String!
+}
+
+type RelayPairCodeType {
+  code: String!
+  expiresAt: String!
+}
+
+type RelayPairingType {
+  expiresAt: String!
+  name: String!
+  platform: String!
+}
+
+type RelayUploadType {
+  accepted: Boolean!
+  eventId: String!
+}
+
+input RelayUserCodeInput {
+  userCode: String! @inputBounds(maxLength: 12)
+}
+
+input ReviewDecisionItemInput {
+  itemId: String! @inputBounds(maxLength: 40)
+  note: String = null @inputBounds(maxLength: 2000)
+  verdict: String!
+}
+
+type ReviewDecisionType {
+  action: String!
+  actorRole: String!
+  at: String!
+  fromState: String
+  note: String
+  toState: String!
+}
+
+input ReviewItemInput {
+  itemId: String! @inputBounds(maxLength: 40)
+}
+
+type ReviewItemType {
+  history: [ReviewDecisionType!]!
+  item: ReviewQueueItemType!
+}
+
+type ReviewQueueCountsType {
+  overdue: Int!
+  pending: Int!
+  unassigned: Int!
+}
+
+input ReviewQueueInput {
+  tab: String! = "pending"
+}
+
+type ReviewQueueItemType {
+  assigneeId: String
+  defenseQuestions: [String!]!
+  draftLine: LocalizedLineType
+  dueAt: String
+  evidence: [ExperienceEvidenceType!]!
+  grade: ExperienceGradeType
+  itemId: String!
+  itemType: String!
+  learnerHandle: String!
+  line: LocalizedLineType
+  output: String!
+  part: String!
+  projectId: String
+  returnCount: Int!
+  returnNote: String
+  revokedAt: String
+  shownPublicly: Boolean!
+  signature: ExperienceSignatureType
+  sla: String!
+  state: String!
+  subject: String!
+  teacherOnly: Boolean!
+  updatedAt: String!
+  verificationCode: String!
+}
+
+type ReviewQueueType {
+  counts: ReviewQueueCountsType!
+  items: [ReviewQueueItemType!]!
+  role: String!
+}
+
+type ReviewerType {
+  appointedAt: String!
+  capacity: Int!
+  conflicts: [String!]!
+  endedAt: String
+  openItems: Int!
+  parts: [String!]!
+  reviewerId: String!
+}
+
+input RevokeExperienceInput {
+  itemId: String! @inputBounds(maxLength: 40)
+  reason: String! @inputBounds(maxLength: 2000)
+}
+
+input RevokeRelayDeviceInput {
+  id: ID! @inputBounds(maxLength: 36)
+}
+
+type RevokeRelayDeviceType {
+  id: ID!
+}
+
+input RotateProjectCiSecretInput {
+  locale: String! = "vi"
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+input RunProjectProbesInput {
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+input SetCourseLabChaosInput {
+  chaosIds: [String!]! = [] @inputBounds(maxItems: 20, itemMaxLength: 100)
+  courseId: String! @inputBounds(maxLength: 64)
+  lessonId: String! @inputBounds(maxLength: 64)
+}
+
+input SetExperienceReviewerInput {
+  capacity: Int = null @inputBounds(min: 1, max: 500)
+  conflicts: [String!]! = [] @inputBounds(maxItems: 200)
+  end: Boolean! = false
+  parts: [String!]! @inputBounds(maxItems: 10)
+  reviewerId: String! @inputBounds(maxLength: 40)
+}
+
+input SetProjectConceptInput {
+  conceptId: String! @inputBounds(maxLength: 64)
+  endpoint: String = null @inputBounds(maxLength: 200)
+  locale: String! = "vi"
+  location: String = null @inputBounds(maxLength: 300)
+  projectId: String! @inputBounds(maxLength: 36)
+  sampleBody: String = null @inputBounds(maxLength: 2000)
+}
+
+input SetProjectRepositoryInput {
+  projectId: String! @inputBounds(maxLength: 36)
+  repository: String! @inputBounds(maxLength: 200)
+}
+
+input ShowExperienceInput {
+  itemId: String! @inputBounds(maxLength: 40)
+  shownPublicly: Boolean!
+}
+
+input StartCourseLabInput {
+  courseId: String! @inputBounds(maxLength: 64)
+  dir: String @inputBounds(maxLength: 260)
+  lessonId: String! @inputBounds(maxLength: 64)
+}
+
+input SubmitCourseLabInput {
+  courseId: String! @inputBounds(maxLength: 64)
+  hintsOpened: Int! @inputBounds(min: 0, max: 1000)
+  lessonId: String! @inputBounds(maxLength: 64)
+  timeSpentMs: Int! @inputBounds(min: 0, max: 2000000000)
+}
+
+input SubmitExperienceInput {
+  itemId: String! @inputBounds(maxLength: 40)
+  line: LocalizedLineInput!
+}
+
+input SyncProjectPracticeInput {
+  locale: String! = "vi"
+  projectId: String! @inputBounds(maxLength: 36)
+}
+
+input UpdateProjectInput {
+  deployedUrl: String = null @inputBounds(maxLength: 300)
+  language: String = null @inputBounds(maxLength: 40)
+  locale: String! = "vi"
+  name: String = null @inputBounds(maxLength: 80)
+  projectId: String! @inputBounds(maxLength: 36)
+  repoUrl: String = null @inputBounds(maxLength: 300)
+  stack: String = null @inputBounds(maxLength: 120)
+  topic: String = null @inputBounds(maxLength: 120)
+}
+
+type VerificationType {
+  code: String!
+  evidenceKinds: [String!]!
+  itemType: String!
+  line: LocalizedLineType!
+  part: String!
+  revokedAt: String
+  signedAt: String!
+  signerRole: String!
+  state: String!
+}
+
+input VerifyExperienceInput {
+  code: String! @inputBounds(maxLength: 20)
+}

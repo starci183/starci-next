@@ -1,12 +1,16 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { LESSON_BUG_CHECK_PREFIX, lessonRelayTaskId } from "@modules/domain/lesson"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
-import type { RelayCheckStateRow } from "./persistence/relay-events.rows"
-import { SELECT_TASK_CHECKS, SELECT_TASK_SEEN } from "./persistence/relay-events.sql"
+import { RelayEventEntity } from "./persistence/entities/relay-event.entity"
+import { RELAY_LESSON_BUG_CHECK_PREFIX, relayLessonTaskId } from "./relay-lesson.port"
 
 /** Where one scenario run stands: running (started, no result yet), passed or failed. */
 export type LessonRunStatus = "running" | "passed" | "failed"
+
+/** Minimal run reference inspected by `isBugRun`. */
+export interface LessonScenarioRunRef {
+    readonly scenarioId: string
+}
 
 /** The newest run of one scenario of a lesson, as the learner's device relayed it; practice, never proof. */
 export interface LessonScenarioRunView {
@@ -44,23 +48,28 @@ export interface LessonScenarioRunView {
     readonly at: string
 }
 
-/** True for the run of a Tìm sạn bug-pack test (check id `bug:<test id>`). */
-export const isBugRun = (run: Pick<LessonScenarioRunView, "scenarioId">): boolean =>
-    run.scenarioId.startsWith(LESSON_BUG_CHECK_PREFIX)
+/** True for the run of a bug-pack test (check id `bug:<test id>`). */
+export const isBugRun = (run: LessonScenarioRunRef): boolean =>
+    run.scenarioId.startsWith(RELAY_LESSON_BUG_CHECK_PREFIX)
 
 /** The status a check's newest event gives. */
-const statusOf = (row: RelayCheckStateRow): LessonRunStatus => {
+const statusOf = (row: RelayEventEntity): LessonRunStatus => {
     if (row.kind === "check.started") return "running"
     return row.passed === true ? "passed" : "failed"
 }
 
+const stringOrNull = (value: unknown): string | null => (typeof value === "string" ? value : null)
+
+const stringArrayOf = (value: unknown): ReadonlyArray<string> =>
+    Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []
+
 @Injectable()
 /**
- * The relay side of a lesson's Kịch bản: the newest run of every scenario the learner's devices ran under the lesson's task
- * (`lesson:<lesson id>`, the check id is the scenario id). All of it is practice ("Đang luyện"); proof stays with CI.
+ * The relay side of a lesson's scenarios: the newest run of every scenario the learner's devices ran under the lesson's task
+ * (`lesson:<lesson id>`, the check id is the scenario id). All of it is practice; proof stays with CI.
  */
 export class RelayLessonService {
-    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("career") private readonly entityManager: EntityManager) {}
 
     /** True when the newest run of every one of the scenarios passed with no guard off (a tier below is then green). */
     async allGreen(learnerId: string, lessonId: string, scenarioIds: ReadonlyArray<string>): Promise<boolean> {
@@ -75,37 +84,60 @@ export class RelayLessonService {
      * the bug-pack tests (`bug:<test id>`, see `isBugRun`).
      */
     async runs(learnerId: string, lessonId: string): Promise<ReadonlyArray<LessonScenarioRunView>> {
-        const rows: Array<RelayCheckStateRow> = await this.entityManager.query(SELECT_TASK_CHECKS, [
-            learnerId,
-            lessonRelayTaskId(lessonId),
-            LIST_ROWS_MAX,
-        ])
-        return rows.map((row) => ({
-            scenarioId: row.check_id,
-            status: statusOf(row),
-            runId: row.run_id,
-            slot: row.slot,
-            ref: row.ref,
-            exitCode: row.exit_code,
-            durationMs: row.duration_ms,
-            commit: row.commit_sha,
-            output: row.output,
-            challengeTier: row.detail?.challengeTier ?? null,
-            guardsOff: row.detail?.guardsOff ?? [],
-            concepts: row.detail?.concepts ?? [],
-            why: row.detail?.why ?? null,
-            ledger: row.detail?.ledger ?? null,
-            received: row.detail?.received ?? null,
-            at: row.created_at.toISOString(),
-        }))
+        const taskId = relayLessonTaskId(lessonId)
+        const events = await this.entityManager
+            .createQueryBuilder(RelayEventEntity, "e")
+            .where("e.learnerId = :learnerId", { learnerId })
+            .andWhere("e.taskId = :taskId", { taskId })
+            .andWhere("e.kind IN (:...kinds)", { kinds: ["check.started", "check.result", "log"] })
+            .andWhere("e.checkId IS NOT NULL")
+            .orderBy("e.createdAt", "DESC")
+            .addOrderBy("e.eventId", "DESC")
+            .limit(LIST_ROWS_MAX)
+            .getMany()
+
+        const newestCheck = new Map<string, RelayEventEntity>()
+        const newestLog = new Map<string, string | null>()
+        for (const event of events) {
+            const checkId = event.checkId
+            if (checkId === null) continue
+            if (event.kind === "log") {
+                const logKey = `${event.runId}\0${checkId}`
+                if (!newestLog.has(logKey)) newestLog.set(logKey, event.body)
+            } else if (!newestCheck.has(checkId)) {
+                newestCheck.set(checkId, event)
+            }
+        }
+
+        return [...newestCheck.values()].map((row) => {
+            const checkId = row.checkId ?? ""
+            const detail = row.detail
+            return {
+                scenarioId: checkId,
+                status: statusOf(row),
+                runId: row.runId,
+                slot: row.slot,
+                ref: row.ref,
+                exitCode: row.exitCode,
+                durationMs: row.durationMs,
+                commit: row.commitSha,
+                output: newestLog.get(`${row.runId}\0${checkId}`) ?? null,
+                challengeTier: stringOrNull(detail?.["challengeTier"]),
+                guardsOff: stringArrayOf(detail?.["guardsOff"]),
+                concepts: stringArrayOf(detail?.["concepts"]),
+                why: stringOrNull(detail?.["why"]),
+                ledger: stringOrNull(detail?.["ledger"]),
+                received: stringOrNull(detail?.["received"]),
+                at: row.createdAt.toISOString(),
+            }
+        })
     }
 
     /** True once any event of the learner's devices exists under the lesson's task: the source was pulled or a check ran. */
     async hasEvents(learnerId: string, lessonId: string): Promise<boolean> {
-        const rows: Array<{ seen: boolean }> = await this.entityManager.query(SELECT_TASK_SEEN, [
-            learnerId,
-            lessonRelayTaskId(lessonId),
-        ])
-        return rows[0]?.seen === true
+        const count = await this.entityManager.count(RelayEventEntity, {
+            where: { learnerId, taskId: relayLessonTaskId(lessonId) },
+        })
+        return count > 0
     }
 }

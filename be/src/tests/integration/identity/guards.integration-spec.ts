@@ -1,16 +1,28 @@
 import { learnersOf, type RefusalBody } from "../../fixtures/builders/learner.builder"
 import { identityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
+import { disableIdentityAccount, grantReviewerRole } from "../../world/persistence.sql"
 import { useTestWorld } from "../../world/use-test-world"
 
+interface RolesDataBody {
+    readonly viewerRoles?: ReadonlyArray<string>
+}
+
+interface RolesErrorExtensions {
+    readonly code?: string
+    readonly kind?: string
+}
+
+interface RolesErrorEntry {
+    readonly extensions?: RolesErrorExtensions
+}
+
 interface RolesBody {
-    readonly data?: { readonly viewerRoles?: ReadonlyArray<string> } | null
-    readonly errors?: ReadonlyArray<{ readonly extensions?: { readonly code?: string; readonly kind?: string } }>
+    readonly data?: RolesDataBody | null
+    readonly errors?: ReadonlyArray<RolesErrorEntry>
 }
 
 const ROLES = { query: "{ viewerRoles }" }
-const GRANT_ROLE = `UPDATE auth.users SET raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"roles":["REVIEWER"]}'::jsonb WHERE id = $1`
-const DISABLE = `UPDATE auth.users SET banned_until = now() + interval '1 day' WHERE id = $1`
 
 /**
  * identity guards: the real guard chain of the core app. Default deny holds: a public door is admitted without a token, a
@@ -48,7 +60,7 @@ describe("identity guards (integration)", () => {
     it("answers the roles of the account afresh on every request", async () => {
         const signedIn = await doors().signInSession(nextLearner())
         const before = await roles(signedIn.bearer)
-        await world.db.primary?.query(GRANT_ROLE, [signedIn.subject])
+        await grantReviewerRole(world.db.primary, signedIn.subject)
         const after = await roles(signedIn.bearer)
 
         expect(before.body.data?.viewerRoles).toEqual([])
@@ -57,7 +69,7 @@ describe("identity guards (integration)", () => {
 
     it("refuses a disabled account even with an access token that is still valid", async () => {
         const signedIn = await doors().signInSession(nextLearner())
-        await world.db.primary?.query(DISABLE, [signedIn.subject])
+        await disableIdentityAccount(world.db.primary, signedIn.subject)
 
         const answer = await roles(signedIn.bearer)
         const refused = await doors().post<RefusalBody>("/auth/login", { email: "x@starci.test", password: "x" })

@@ -1,14 +1,20 @@
-import { ESSENTIAL_PARTS, type EssentialPart } from "@modules/domain/entitlement"
 import { LESSON_ESSENCE_SECTION, type LessonOpenerAnswerView, type LessonView } from "@modules/domain/lesson"
+import { McpError, McpErrorCode } from "./errors/mcp.error"
 import { headingsOf, markdownChunksOf } from "./mcp-chunk.policy"
 import type { Chunk } from "./mcp-embedding.policy"
 import type { McpLesson, McpLessonSection, McpOpenerQuestion } from "./mcp.contracts"
 
+/** The parts of an Essentials lesson. */
+export const MCP_ESSENTIAL_PARTS = ["1-essential", "2-source", "3-scenarios", "4-apply", "5-patterns"] as const
+
+/** One part of an Essentials lesson. */
+export type McpEssentialPart = (typeof MCP_ESSENTIAL_PARTS)[number]
+
 /** One readable document of a lesson: a section body, or a structured part written out as markdown. */
 export interface McpDoc {
     /** The Essentials part it belongs to, or null (overview, a section of a lesson without the four parts). */
-    readonly part: EssentialPart | null
-    /** The path a search hit shows: `overview`, `section/<n>`, `opener/<id>`, `scenario/<id>`… */
+    readonly part: McpEssentialPart | null
+    /** The path a search hit shows: `overview`, `section/<n>`, `opener/<id>`, `scenario/<id>`... */
     readonly path: string
     /** The title. */
     readonly title: string
@@ -16,9 +22,7 @@ export interface McpDoc {
     readonly text: string
 }
 
-type Locale = "vi" | "en"
-
-/** The few labels the structured documents carry, in the lesson's language. */
+/** The few labels the structured documents carry. */
 interface Labels {
     readonly question: string
     readonly choices: string
@@ -42,60 +46,168 @@ interface Labels {
     readonly outcomes: string
 }
 
-const LABELS: Record<Locale, Labels> = {
-    vi: {
-        question: "Câu hỏi",
-        choices: "Lựa chọn",
-        invariants: "Các luật (invariant)",
-        architecture: "Kiến trúc",
-        components: "Thành phần",
-        codeWalk: "Đi qua code",
-        scenario: "Kịch bản",
-        fault: "Lỗi được bơm",
-        command: "Lệnh chạy",
-        guards: "Guard có thể tắt",
-        expected: "Kết quả đúng",
-        invariant: "Luật được kiểm",
-        challenge: "Thử thách",
-        brief: "Đề bài",
-        rubric: "Tiêu chí chấm",
-        essence: "Câu hỏi bản chất",
-        why: "Vì sao viết vậy",
-        none: "không có",
-        overview: "Tổng quan",
-        outcomes: "Mục tiêu học",
-    },
-    en: {
-        question: "Question",
-        choices: "Choices",
-        invariants: "Invariants",
-        architecture: "Architecture",
-        components: "Components",
-        codeWalk: "Code walk",
-        scenario: "Scenario",
-        fault: "Injected fault",
-        command: "Command",
-        guards: "Guards that can be switched off",
-        expected: "Expected result",
-        invariant: "Invariant it checks",
-        challenge: "Challenge",
-        brief: "Brief",
-        rubric: "Rubric",
-        essence: "Essence questions",
-        why: "Why it is written so",
-        none: "none",
-        overview: "Overview",
-        outcomes: "Learning outcomes",
-    },
+const LABELS: Labels = {
+    question: "Question",
+    choices: "Choices",
+    invariants: "Invariants",
+    architecture: "Architecture",
+    components: "Components",
+    codeWalk: "Code walk",
+    scenario: "Scenario",
+    fault: "Injected fault",
+    command: "Command",
+    guards: "Guards that can be switched off",
+    expected: "Expected result",
+    invariant: "Invariant it checks",
+    challenge: "Challenge",
+    brief: "Brief",
+    rubric: "Rubric",
+    essence: "Essence questions",
+    why: "Why it is written so",
+    none: "none",
+    overview: "Overview",
+    outcomes: "Learning outcomes",
 }
 
-const labelsOf = (locale: string): Labels => LABELS[locale === "en" ? "en" : "vi"]
+/** The part a section is read under: the Essence reading (`2-essence`) is the `2-source` part, the others are named after theirs. */
+const partOf = (id: string): McpEssentialPart | null =>
+    id === LESSON_ESSENCE_SECTION ? "2-source" : (MCP_ESSENTIAL_PARTS.find((part) => part === id) ?? null)
 
-/** The part a section is read under: the Bản chất reading (`2-essence`) is the `2-source` part, the others are named after theirs. */
-const partOf = (id: string): EssentialPart | null =>
-    id === LESSON_ESSENCE_SECTION ? "2-source" : (ESSENTIAL_PARTS.find((part) => part === id) ?? null)
+const letter = (index: number): string => String.fromCodePoint(65 + index)
 
-const letter = (index: number): string => String.fromCharCode(65 + index)
+interface ArchitectureComponentLike {
+    readonly name: string
+    readonly port: string | null
+    readonly role: string | null
+    readonly invariants: ReadonlyArray<string>
+}
+
+interface RubricCriterionLike {
+    readonly criterion: string
+    readonly points: number
+    readonly isCritical: boolean
+}
+
+interface ChallengeChoiceLike {
+    readonly label: string
+}
+
+interface ChallengeQuestionLike {
+    readonly prompt: string
+    readonly choices: ReadonlyArray<ChallengeChoiceLike>
+}
+
+const componentLineOf = (component: ArchitectureComponentLike): string => {
+    const port = component.port === null ? "" : ` (${component.port})`
+    const role = component.role === null ? "" : `: ${component.role}`
+    return `- **${component.name}**${port}${role} [${component.invariants.join(", ")}]`
+}
+
+const rubricLineOf = (item: RubricCriterionLike): string => {
+    const suffix = item.isCritical ? ", *" : ""
+    return `- ${item.criterion} (${item.points}${suffix})`
+}
+
+const challengeQuestionBlockOf = (question: ChallengeQuestionLike): string => {
+    const choices = question.choices.map((choice, index) => `${letter(index)}. ${choice.label}`).join("\n")
+    return `${question.prompt}\n${choices}`
+}
+
+const essentialSourceDocsOf = (essential: NonNullable<LessonView["essential"]>): Array<McpDoc> => {
+    const docs: Array<McpDoc> = []
+    essential.opener.forEach((question) => {
+        docs.push({
+            part: "1-essential",
+            path: `opener/${question.id}`,
+            title: question.prompt,
+            text: [
+                `# ${LABELS.question}`,
+                question.prompt,
+                `## ${LABELS.choices}`,
+                question.choices.map((choice, index) => `${letter(index)}. ${choice.label}`).join("\n"),
+            ].join("\n\n"),
+        })
+    })
+    if (essential.invariants.length > 0) {
+        docs.push({
+            part: "2-source",
+            path: "invariants",
+            title: LABELS.invariants,
+            text: [
+                `# ${LABELS.invariants}`,
+                essential.invariants.map((rule) => `- **${rule.id}**: ${rule.text}`).join("\n"),
+            ].join("\n\n"),
+        })
+    }
+    if (essential.architecture !== null) {
+        docs.push({
+            part: "2-source",
+            path: "architecture",
+            title: LABELS.architecture,
+            text: [
+                `# ${LABELS.architecture}`,
+                `\`\`\`mermaid\n${essential.architecture.diagram}\n\`\`\``,
+                `## ${LABELS.components}`,
+                essential.architecture.components.map((component) => componentLineOf(component)).join("\n"),
+            ].join("\n\n"),
+        })
+    }
+    essential.codeWalk.forEach((entry) => {
+        docs.push({
+            part: "2-source",
+            path: `codewalk/${entry.id}`,
+            title: entry.title,
+            text: [
+                `# ${entry.title}`,
+                `${entry.file}:${entry.line} (${LABELS.invariant}: ${entry.invariant})`,
+                `\`\`\`ts\n${entry.snippet}\n\`\`\``,
+                entry.why === null ? "" : `## ${LABELS.why}\n\n${entry.why}`,
+            ]
+                .filter((part) => part !== "")
+                .join("\n\n"),
+        })
+    })
+    return docs
+}
+
+const essentialPracticeDocsOf = (essential: NonNullable<LessonView["essential"]>): Array<McpDoc> => {
+    const docs: Array<McpDoc> = []
+    essential.scenarios.forEach((scenario) => {
+        docs.push({
+            part: "3-scenarios",
+            path: `scenario/${scenario.id}`,
+            title: scenario.title,
+            text: [
+                `# ${LABELS.scenario}: ${scenario.title}`,
+                `- ${LABELS.fault}: ${scenario.fault}`,
+                `- ${LABELS.command}: \`${scenario.command}\``,
+                `- ${LABELS.invariant}: ${scenario.invariant === "" ? LABELS.none : scenario.invariant}`,
+                `- ${LABELS.guards}: ${scenario.guards.length === 0 ? LABELS.none : scenario.guards.join(", ")}`,
+                scenario.expected === "" ? "" : `## ${LABELS.expected}\n\n${scenario.expected}`,
+            ]
+                .filter((part) => part !== "")
+                .join("\n"),
+        })
+    })
+    essential.challenges.forEach((challenge) => {
+        const rubricLines = challenge.rubric.map((item) => rubricLineOf(item)).join("\n")
+        const questionBlocks = challenge.questions.map((question) => challengeQuestionBlockOf(question)).join("\n\n")
+        docs.push({
+            part: "4-apply",
+            path: `challenge/${challenge.id}`,
+            title: challenge.title,
+            text: [
+                `# ${LABELS.challenge} ${challenge.level}: ${challenge.title}`,
+                `## ${LABELS.brief}\n\n${challenge.brief}`,
+                `## ${LABELS.rubric}\n\n${rubricLines}`,
+                challenge.questions.length === 0 ? "" : `## ${LABELS.essence}\n\n${questionBlocks}`,
+            ]
+                .filter((part) => part !== "")
+                .join("\n\n"),
+        })
+    })
+    return docs
+}
 
 /**
  * The readable documents of a lesson view, in reading order: the overview, each readable section (`section/<n>`, the number the
@@ -104,19 +216,17 @@ const letter = (index: number): string => String.fromCharCode(65 + index)
  * never embedded, searched or returned. The key of an opener question, a scenario hint and a hidden scenario are not in a view.
  */
 export const lessonDocsOf = (view: LessonView): Array<McpDoc> => {
-    const label = labelsOf(view.locale)
     const docs: Array<McpDoc> = []
+    const outcomesList = view.learningOutcomes.map((outcome) => `- ${outcome.text}`).join("\n")
     const overview = [
         `# ${view.title}`,
         view.description,
         view.overview,
-        view.learningOutcomes.length === 0
-            ? ""
-            : `## ${label.outcomes}\n\n${view.learningOutcomes.map((outcome) => `- ${outcome.text}`).join("\n")}`,
+        view.learningOutcomes.length === 0 ? "" : `## ${LABELS.outcomes}\n\n${outcomesList}`,
     ]
         .filter((part) => part.trim() !== "")
         .join("\n\n")
-    docs.push({ part: null, path: "overview", title: label.overview, text: overview })
+    docs.push({ part: null, path: "overview", title: LABELS.overview, text: overview })
     view.sections.forEach((section, index) => {
         if (section.locked || section.body === null || section.body.trim() === "") return
         docs.push({
@@ -126,115 +236,20 @@ export const lessonDocsOf = (view: LessonView): Array<McpDoc> => {
             text: section.body,
         })
     })
-    const essential = view.essential
-    if (essential === null) return docs
-    essential.opener.forEach((question) => {
-        docs.push({
-            part: "1-essential",
-            path: `opener/${question.id}`,
-            title: question.prompt,
-            text: [
-                `# ${label.question}`,
-                question.prompt,
-                `## ${label.choices}`,
-                question.choices.map((choice, index) => `${letter(index)}. ${choice.label}`).join("\n"),
-            ].join("\n\n"),
-        })
-    })
-    if (essential.invariants.length > 0)
-        docs.push({
-            part: "2-source",
-            path: "invariants",
-            title: label.invariants,
-            text: [
-                `# ${label.invariants}`,
-                essential.invariants.map((rule) => `- **${rule.id}**: ${rule.text}`).join("\n"),
-            ].join("\n\n"),
-        })
-    if (essential.architecture !== null)
-        docs.push({
-            part: "2-source",
-            path: "architecture",
-            title: label.architecture,
-            text: [
-                `# ${label.architecture}`,
-                `\`\`\`mermaid\n${essential.architecture.diagram}\n\`\`\``,
-                `## ${label.components}`,
-                essential.architecture.components
-                    .map(
-                        (component) =>
-                            `- **${component.name}**${component.port === null ? "" : ` (${component.port})`}${component.role === null ? "" : `: ${component.role}`} [${component.invariants.join(", ")}]`,
-                    )
-                    .join("\n"),
-            ].join("\n\n"),
-        })
-    essential.codeWalk.forEach((entry) => {
-        docs.push({
-            part: "2-source",
-            path: `codewalk/${entry.id}`,
-            title: entry.title,
-            text: [
-                `# ${entry.title}`,
-                `${entry.file}:${entry.line} (${label.invariant}: ${entry.invariant})`,
-                `\`\`\`ts\n${entry.snippet}\n\`\`\``,
-                entry.why === null ? "" : `## ${label.why}\n\n${entry.why}`,
-            ]
-                .filter((part) => part !== "")
-                .join("\n\n"),
-        })
-    })
-    essential.scenarios.forEach((scenario) => {
-        docs.push({
-            part: "3-scenarios",
-            path: `scenario/${scenario.id}`,
-            title: scenario.title,
-            text: [
-                `# ${label.scenario}: ${scenario.title}`,
-                `- ${label.fault}: ${scenario.fault}`,
-                `- ${label.command}: \`${scenario.command}\``,
-                `- ${label.invariant}: ${scenario.invariant === "" ? label.none : scenario.invariant}`,
-                `- ${label.guards}: ${scenario.guards.length === 0 ? label.none : scenario.guards.join(", ")}`,
-                scenario.expected === "" ? "" : `## ${label.expected}\n\n${scenario.expected}`,
-            ]
-                .filter((part) => part !== "")
-                .join("\n"),
-        })
-    })
-    essential.challenges.forEach((challenge) => {
-        docs.push({
-            part: "4-apply",
-            path: `challenge/${challenge.id}`,
-            title: challenge.title,
-            text: [
-                `# ${label.challenge} ${challenge.level}: ${challenge.title}`,
-                `## ${label.brief}\n\n${challenge.brief}`,
-                `## ${label.rubric}\n\n${challenge.rubric.map((item) => `- ${item.criterion} (${item.points}${item.isCritical ? ", *" : ""})`).join("\n")}`,
-                challenge.questions.length === 0
-                    ? ""
-                    : `## ${label.essence}\n\n${challenge.questions
-                          .map(
-                              (question) =>
-                                  `${question.prompt}\n${question.choices.map((choice, index) => `${letter(index)}. ${choice.label}`).join("\n")}`,
-                          )
-                          .join("\n\n")}`,
-            ]
-                .filter((part) => part !== "")
-                .join("\n\n"),
-        })
-    })
-    return docs
+    if (view.essential === null) return docs
+    return [...docs, ...essentialSourceDocsOf(view.essential), ...essentialPracticeDocsOf(view.essential)]
+}
+
+const chunkTitleOf = (docTitle: string, chunkTitle: string | null | undefined): string => {
+    if (chunkTitle === null || chunkTitle === undefined) return docTitle
+    return chunkTitle.startsWith(docTitle) ? chunkTitle : `${docTitle} > ${chunkTitle}`
 }
 
 /** The chunks of a lesson's documents: markdown cut by heading, each titled by its document and heading trail. */
 export const lessonChunksOf = (lessonId: string, docs: ReadonlyArray<McpDoc>): Array<Chunk> =>
     docs.flatMap((doc) =>
         markdownChunksOf(doc.path, doc.text).map((chunk): Chunk => {
-            const title =
-                chunk.title === null || chunk.title === undefined
-                    ? doc.title
-                    : chunk.title.startsWith(doc.title)
-                      ? chunk.title
-                      : `${doc.title} > ${chunk.title}`
+            const title = chunkTitleOf(doc.title, chunk.title)
             return { ...chunk, title, context: `${lessonId}/${doc.path} · ${title}` }
         }),
     )
@@ -260,7 +275,7 @@ export const lessonChunksWithAccessOf = (
 /** What shapes a whole-lesson answer: the part asked for, the answers released and the scenarios the learner's run turned red. */
 export interface McpLessonOptions {
     /** One part only, or null for every part the learner may read. */
-    readonly part: EssentialPart | null
+    readonly part: McpEssentialPart | null
     /** The released answer key of the opener questions the learner submitted. */
     readonly answers: ReadonlyArray<LessonOpenerAnswerView>
     /** The ids of the scenarios whose newest run of the learner is red: only their hints are shown. */
@@ -269,7 +284,7 @@ export interface McpLessonOptions {
 
 const sectionOf = (view: LessonView, index: number): McpLessonSection => {
     const section = view.sections[index]
-    if (section === undefined) throw new RangeError("section out of range")
+    if (section === undefined) throw new McpError({ code: McpErrorCode.FileNotFound })
     return {
         n: index + 1,
         id: section.id,
@@ -289,7 +304,7 @@ const sectionOf = (view: LessonView, index: number): McpLessonSection => {
  */
 export const lessonOf = (view: LessonView, options: McpLessonOptions): McpLesson => {
     const essential = view.essential
-    const wants = (...parts: ReadonlyArray<EssentialPart>): boolean =>
+    const wants = (...parts: ReadonlyArray<McpEssentialPart>): boolean =>
         options.part === null || parts.includes(options.part)
     const keyOf = new Map(options.answers.map((answer) => [answer.questionId, answer]))
     const opener = (wants("1-essential") ? (essential?.opener ?? []) : []).map((question): McpOpenerQuestion => {

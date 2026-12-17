@@ -138,6 +138,7 @@ export class RelayCheckResultInput extends RelayCheckStartedInput {
     /** A challenge run: the tier. */
     @Field(() => String, { nullable: true })
     @IsOptional()
+    @MaxLength(16)
     @IsIn(["easy", "medium", "hard", "insane"])
     challengeTier?: string
 
@@ -155,7 +156,7 @@ export class RelayCheckResultInput extends RelayCheckStartedInput {
     @MaxLength(4000)
     ledger?: string
 
-    /** A Tìm sạn bug-pack test result (check id bug:<test id>): what the run measured, the received line of a red test. */
+    /** A bug-hunt pack test result (check id bug:<test id>): what the run measured, the received line of a red test. */
     @Field(() => String, { nullable: true })
     @IsOptional()
     @IsString()

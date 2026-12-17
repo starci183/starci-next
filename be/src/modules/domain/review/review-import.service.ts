@@ -6,8 +6,9 @@ import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { eachInOrder } from "@modules/platform/primitives"
 import { buildDeckDraft, deckHashOf } from "./deck-draft.policy"
 import { ReviewError, ReviewErrorCode } from "./errors/review.error"
-import type { DeckHashRow } from "./persistence/review.rows"
-import { INSERT_CARDS, INSERT_DECK_VERSION, SELECT_DECK_VERSION_HASH, UPSERT_DECK } from "./persistence/review.sql"
+import { ReviewCardEntity } from "./persistence/entities/review-card.entity"
+import { ReviewDeckVersionEntity } from "./persistence/entities/review-deck-version.entity"
+import { ReviewDeckEntity } from "./persistence/entities/review-deck.entity"
 import { InjectReviewSource, type ReviewSourceReader } from "./review-source.port"
 import { ReviewLogEvent } from "./review.log-events"
 import type { ImportReviewDecksParams, ReviewDeckDraft, ReviewImportReport, ReviewSourceDeck } from "./review.contracts"
@@ -26,10 +27,7 @@ export class ReviewImportService {
         @InjectLogger() private readonly logger: Logger,
     ) {}
 
-    /**
-     * Imports the decks of a checkout under one version label and logs one report line per deck (counts, version and hash,
-     * never a card text). Every deck is tried; afterwards a refused or invalid deck fails the call.
-     */
+    /** Imports the decks of a checkout under one version label and logs one report line per deck. */
     async import(params: ImportReviewDecksParams): Promise<ReadonlyArray<ReviewImportReport>> {
         if (params.directory.trim() === "" || params.ref.trim() === "")
             throw new ReviewError({ code: ReviewErrorCode.ImportRejected })
@@ -66,14 +64,12 @@ export class ReviewImportService {
         }
         if (draft === null) return { ...base, status: "invalid", cards: 0, issues }
         const counts = { cards: draft.cards.length }
-        const stored: Array<DeckHashRow> = await this.entityManager.query(SELECT_DECK_VERSION_HASH, [
-            draft.deckId,
-            params.ref,
-        ])
-        const held = stored[0]
-        if (held?.content_hash === draft.contentHash) return { ...base, ...counts, status: "unchanged", issues: [] }
-        if (held !== undefined) {
-            const message = `version ${params.ref} is stored with hash ${held.content_hash}, the source has ${draft.contentHash}`
+        const held = await this.entityManager.findOne(ReviewDeckVersionEntity, {
+            where: { deckId: draft.deckId, version: params.ref },
+        })
+        if (held?.contentHash === draft.contentHash) return { ...base, ...counts, status: "unchanged", issues: [] }
+        if (held !== null) {
+            const message = `version ${params.ref} is stored with hash ${held.contentHash}, the source has ${draft.contentHash}`
             return { ...base, ...counts, status: "refused", issues: [{ path: deck.deckId, field: "", message }] }
         }
         await this.store(draft, params.ref)
@@ -83,41 +79,55 @@ export class ReviewImportService {
     private store(draft: ReviewDeckDraft, version: string): Promise<void> {
         const now = this.clock.now()
         return this.entityManager.transaction(async (manager) => {
-            const inserted: Array<DeckHashRow> = await manager.query(INSERT_DECK_VERSION, [
-                draft.deckId,
-                version,
-                draft.contentHash,
-                JSON.stringify(draft.sourceHashes),
-                now,
-            ])
-            if (inserted.length === 0) throw new ReviewError({ code: ReviewErrorCode.DeckImmutable })
-            await manager.query(INSERT_CARDS, [
-                draft.deckId,
-                version,
-                JSON.stringify(
+            const inserted = await manager
+                .createQueryBuilder(ReviewDeckVersionEntity, "ver")
+                .insert()
+                .into(ReviewDeckVersionEntity)
+                .values({
+                    deckId: draft.deckId,
+                    version,
+                    contentHash: draft.contentHash,
+                    sourceHashes: draft.sourceHashes,
+                    importedAt: now,
+                })
+                .orIgnore()
+                .returning("deck_id")
+                .execute()
+            if (!Array.isArray(inserted.raw) || inserted.raw.length === 0) {
+                throw new ReviewError({ code: ReviewErrorCode.DeckImmutable })
+            }
+            if (draft.cards.length > 0) {
+                await manager.insert(
+                    ReviewCardEntity,
                     draft.cards.map((card) => ({
-                        item_id: card.itemId,
-                        sort_index: card.sortIndex,
+                        itemId: card.itemId,
+                        version,
+                        deckId: draft.deckId,
+                        sortIndex: card.sortIndex,
                         level: card.level,
                         langs: card.langs,
                         front: card.front,
                         back: card.back,
                     })),
-                ),
-            ])
-            await manager.query(UPSERT_DECK, [
-                draft.deckId,
-                draft.course,
-                draft.sortIndex,
-                version,
-                draft.difficulty,
-                JSON.stringify(draft.titles),
-                JSON.stringify(draft.descriptions),
-                JSON.stringify(draft.moduleRefs),
-                JSON.stringify(draft.tracks),
-                draft.cards.length,
-                now,
-            ])
+                )
+            }
+            await manager.upsert(
+                ReviewDeckEntity,
+                {
+                    deckId: draft.deckId,
+                    course: draft.course,
+                    sortIndex: draft.sortIndex,
+                    liveVersion: version,
+                    difficulty: draft.difficulty,
+                    titles: draft.titles,
+                    descriptions: draft.descriptions,
+                    moduleRefs: draft.moduleRefs,
+                    tracks: draft.tracks,
+                    cardCount: draft.cards.length,
+                    updatedAt: now,
+                },
+                ["deckId"],
+            )
         })
     }
 }

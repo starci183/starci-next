@@ -1,6 +1,6 @@
-export { answeredData } from "./graphql/clients/answered"
+
+export { answeredData, readOrThrow } from "./graphql/clients/answered"
 export { failing } from "./graphql/clients/failure"
-export type { GraphQLResponse } from "./graphql"
 export type {
     IncidentsQuery,
     LearnerHubQuery,
@@ -80,10 +80,7 @@ export type {
     SyncProjectPracticeInput,
     SyncProjectPracticeMutation,
     UpdateProjectInput,
-    CourseCaseTraceInput,
     CourseCaseTraceQuery,
-    CourseCasesInput,
-    CourseCatalogInput,
     CourseQuery,
     CoursesQuery,
     CourseConceptGraphQuery,
@@ -91,7 +88,6 @@ export type {
     CourseCasesQuery,
     CourseLabInput,
     CourseLabQuery,
-    CourseLessonInput,
     CourseLessonAuditQuery,
     CourseLessonBeforeAfterQuery,
     CourseLessonQuery,
@@ -110,7 +106,15 @@ export type {
     SubmitCourseLabInput,
     SubmitCourseLabMutation,
     UpdateProjectMutation,
+    HarnessBuildQuery,
+    HarnessBuildsQuery,
+    HarnessDocQuery,
+    HarnessDocsQuery,
+    HarnessDoctorQuery,
+    HarnessGuideQuery,
+    HarnessGuidesQuery,
+    HarnessHubQuery,
+    HarnessTrialsQuery,
 } from "./graphql/__generated__/graphql"
 export { putAvatar } from "./rest/storage/avatar"
 export type { AvatarPutTarget } from "./rest/storage/avatar"
-export { PUBLIC_CV_NOT_FOUND_CODES } from "./rest/cv/public-cv-codes"

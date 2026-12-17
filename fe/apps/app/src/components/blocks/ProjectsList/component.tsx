@@ -21,7 +21,6 @@ export type ProjectRowView = {
     readonly name: string
     readonly repo: string
     readonly kindLabel: string
-    readonly isAgent: boolean
     readonly milestone: string
     readonly proved: number
     readonly count: number
@@ -58,7 +57,6 @@ export const PROJECTS_LIST_PLACEHOLDER: ProjectsListView = {
         name: blank(10),
         repo: blank(16),
         kindLabel: blank(3),
-        isAgent: false,
         milestone: blank(10),
         proved: 0,
         count: 0,
@@ -70,6 +68,13 @@ export const PROJECTS_LIST_PLACEHOLDER: ProjectsListView = {
     })),
 }
 
+interface ProjectsFiguresLabels {
+    readonly proved: string
+    readonly practising: string
+    readonly milestones: string
+    readonly cv: string
+}
+
 /** The fixed words of the projects list. */
 export type ProjectsListLabels = {
     readonly pageTitle: string
@@ -77,65 +82,59 @@ export type ProjectsListLabels = {
     readonly create: string
     readonly createHref: string
     readonly ribbonLabel: string
-    readonly figures: {
-        readonly proved: string
-        readonly practising: string
-        readonly milestones: string
-        readonly cv: string
-    }
+    readonly figures: ProjectsFiguresLabels
     readonly listLabel: string
     readonly progressLabel: string
     readonly emptyTitle: string
     readonly emptyText: string
     readonly addTitle: string
     readonly addText: string
-    /** The hidden name of the copyable command that adds the `starci/` folder. */
     readonly addCommandLabel: string
     readonly copy: string
     readonly copied: string
     readonly copyFailed: string
 }
 
-/** Props for {@link ProjectsListBase}. */
-export type ProjectsListBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<ProjectsListView>
-        readonly placeholder: ProjectsListView
-        readonly slotLabels: SlotLabels
-        readonly labels: ProjectsListLabels
-        /** The command, run in the learner's repository, that adds the `starci/` folder (the first line of the new-project init). */
-        readonly addCommand: string
-        /** The public base of the statics, for the picture of the empty list. */
-        readonly staticsBaseUrl: string
-    }
-    readonly on: { readonly retry: () => void }
+interface ProjectsListData {
+    readonly slot: DataSlot<ProjectsListView>
+    readonly placeholder: ProjectsListView
+    readonly slotLabels: SlotLabels
+    readonly labels: ProjectsListLabels
+    readonly addCommand: string
+    readonly staticsBaseUrl: string
 }
 
-/** What the body needs: the page props, the list and whether it is the skeleton. */
-type BodyProps = {
-    readonly props: ProjectsListBaseProps["props"]
+interface ProjectsListHandlers {
+    readonly retry: () => void
+}
+
+/** Props for {@link ProjectsListBase}. */
+export type ProjectsListBaseProps = {
+    readonly props: ProjectsListData
+    readonly on: ProjectsListHandlers
+}
+
+interface BodyProps {
+    readonly props: ProjectsListData
     readonly view: ProjectsListView
     readonly isLoading: boolean
 }
 
-/** The meter of a project: one segment per concept (two to twelve), filled for each concept proved. */
-const meterOf = (row: ProjectRowView, label: string, isLoading: boolean) => (
-    <Meter
-        label={label}
-        isLabelHidden
-        value={row.proved}
-        maxValue={Math.max(1, row.count)}
-        segments={Math.min(12, Math.max(2, row.count)) as 2}
-        tone={row.isProved ? "affirmative" : "informative"}
-        isLoading={isLoading}
-    />
-)
+interface AddRepoProps {
+    readonly props: ProjectsListData
+    readonly isLoading: boolean
+}
 
-/**
- * One project as a list row: the folder mark, the name, the repository and the current milestone (the empty parts skipped), the kind
- * and the CI state as the two badges, the proved count as the row's value and the segmented meter under the copy. A fully proved
- * project takes the success edge.
- */
+interface EmptyProps {
+    readonly labels: ProjectsListLabels
+    readonly staticsBaseUrl: string
+}
+
+const METER_SEGMENTS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const
+
+const segmentsOf = (count: number) => METER_SEGMENTS[Math.min(10, Math.max(0, count - 2))] ?? 2
+
+/** One project as a list row with folder mark, repo, milestone, CI badge, and segmented meter. */
 const rowOf = (row: ProjectRowView, progressLabel: string, isLoading: boolean): ListRowData => {
     const badges: readonly [BadgeData, BadgeData] = [
         { label: row.kindLabel, tone: "neutral" },
@@ -148,7 +147,17 @@ const rowOf = (row: ProjectRowView, progressLabel: string, isLoading: boolean): 
         leading: { icon: ProjectsGlyph },
         badges,
         value: row.progress,
-        detail: meterOf(row, progressLabel, isLoading),
+        detail: (
+            <Meter
+                label={progressLabel}
+                isLabelHidden
+                value={row.proved}
+                maxValue={Math.max(1, row.count)}
+                segments={segmentsOf(row.count)}
+                tone={row.isProved ? "affirmative" : "informative"}
+                isLoading={isLoading}
+            />
+        ),
         ...(row.isProved ? { edgeTone: "success" as const } : {}),
         ...(row.href === "" ? {} : { href: row.href }),
     }
@@ -179,7 +188,7 @@ const Figures = (props: BodyProps) => {
 }
 
 /** The empty list: the picture of the area and the notice that leads to the first project. */
-const Empty = (props: { readonly labels: ProjectsListLabels; readonly staticsBaseUrl: string }) => (
+const Empty = (props: EmptyProps) => (
     <Stack gap="region">
         <ArtImage asset={areaArt("empty-projects")} base={props.staticsBaseUrl} />
         <EmptyNotice
@@ -209,7 +218,7 @@ const Projects = (props: BodyProps) => {
 }
 
 /** The way to bring the next repository: the command that adds the `starci/` folder, ready to copy. */
-const AddRepo = (props: BodyProps) => {
+const AddRepo = (props: AddRepoProps) => {
     const { labels } = props.props
     return (
         <Section title={labels.addTitle} headingLevel={2} caption={labels.addText} isLoading={props.isLoading}>
@@ -253,7 +262,7 @@ export const ProjectsListBase = (props: ProjectsListBaseProps) => (
                 <Stack gap="region">
                     <Figures props={props.props} view={view} isLoading={isLoading} />
                     <Projects props={props.props} view={view} isLoading={isLoading} />
-                    <AddRepo props={props.props} view={view} isLoading={isLoading} />
+                    <AddRepo props={props.props} isLoading={isLoading} />
                 </Stack>
             )}
         />

@@ -1,5 +1,29 @@
+import { BUS, type MessageBus } from "@modules/integrations/bus"
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
+import { HTTP_CLIENT } from "@modules/platform/http"
 import type { ProjectOptions } from "./project.options"
+
+export { BUS } from "@modules/integrations/bus"
+export { HTTP_CLIENT } from "@modules/platform/http"
+
+/** Request shape for fetching GitHub OIDC JWKS documents. */
+export interface ProjectJwksRequest {
+    readonly correlationId: string
+    readonly method: "GET"
+    readonly url: string
+    readonly timeoutMs: number
+}
+
+/** Response shape returned when fetching GitHub OIDC JWKS documents. */
+export interface ProjectJwksResponse {
+    readonly status: number
+    readonly body: unknown
+}
+
+/** Narrow HTTP port for fetching GitHub OIDC signing keys. */
+export interface ProjectJwksHttp {
+    request(req: ProjectJwksRequest): Promise<ProjectJwksResponse>
+}
 
 /** Injection token of the options of the project capability. */
 export const PROJECT_OPTIONS: unique symbol = Symbol("domain.project.options")
@@ -7,3 +31,10 @@ export const PROJECT_OPTIONS: unique symbol = Symbol("domain.project.options")
 /** Injects the options of the project capability. Parameter type: ProjectOptions. */
 export const InjectProjectOptions = (): TypedParameterDecorator<ProjectOptions> =>
     injector<ProjectOptions>(PROJECT_OPTIONS)
+
+/** Injects the application message bus for publishing project career events. Parameter type: MessageBus. */
+export const InjectProjectBus = (): TypedParameterDecorator<MessageBus> => injector<MessageBus>(BUS)
+
+/** Injects the JWKS HTTP fetcher for OIDC key fetches. Parameter type: ProjectJwksHttp. */
+export const InjectProjectHttp = (): TypedParameterDecorator<ProjectJwksHttp> =>
+    injector<ProjectJwksHttp>(HTTP_CLIENT)

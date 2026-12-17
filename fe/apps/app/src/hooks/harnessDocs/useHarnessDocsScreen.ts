@@ -27,9 +27,9 @@ export type HarnessDocsLabels = {
     readonly clearLabel: string
 }
 
-/** The list of articles of part 3. */
-export type HarnessDocsScreen = {
-    readonly props: {
+type HarnessDocsScreenOn = { readonly retry: () => void; readonly search: (query: string) => void }
+
+type HarnessDocsScreenProps = {
         readonly header: PageHeaderContent
         readonly slot: DataSlot<ReadonlyArray<HarnessDocItemView>>
         readonly placeholder: ReadonlyArray<HarnessDocItemView>
@@ -37,11 +37,15 @@ export type HarnessDocsScreen = {
         readonly labels: HarnessDocsLabels
         readonly query: string
     }
-    readonly on: { readonly retry: () => void; readonly search: (query: string) => void }
+
+/** The list of articles of part 3. */
+export type HarnessDocsScreen = {
+    readonly props: HarnessDocsScreenProps
+    readonly on: HarnessDocsScreenOn
 }
 
 /** The same-shape list the skeleton draws while the first read runs. */
-export const HARNESS_DOCS_PLACEHOLDER: ReadonlyArray<HarnessDocItemView> = [1, 2].map((n) => ({
+const HARNESS_DOCS_PLACEHOLDER: ReadonlyArray<HarnessDocItemView> = [1, 2].map((n) => ({
     slug: `d${n}`,
     title: "",
     summary: "",

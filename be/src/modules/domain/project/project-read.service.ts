@@ -1,13 +1,27 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { ProjectCiRunEntity } from "./persistence/entities/project-ci-run.entity"
+import { ProjectConceptEntity } from "./persistence/entities/project-concept.entity"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
+import { ProjectProbeRunEntity } from "./persistence/entities/project-probe-run.entity"
+import { ProjectProofEntity } from "./persistence/entities/project-proof.entity"
+import type { CiRunRow, ConceptRow, ProjectRow } from "./persistence/project.rows"
 import type { ConceptDefinition, ConceptLessonRef, ProjectSettings } from "./project.contracts"
 import { InjectProjectOptions } from "./project.decorators"
 import type { ProjectOptions } from "./project.options"
 import { learnLessonOf, isComingSoon } from "./project-check-set-lookup.policy"
 import { ProjectCheckSetService } from "./project-check-set.service"
+import { InjectProjectEntitlement, type ProjectEntitlementPort } from "./project-entitlement.port"
+import {
+    ciRunRowOf,
+    conceptRowOf,
+    evidenceDbRowOf,
+    probeRunRowOf,
+    projectRowOf,
+} from "./project-entity.mapper"
 import { InjectProjectLessons, type ProjectLessonPort } from "./project-lesson.port"
 import type {
     CatalogParams,
@@ -35,23 +49,6 @@ import type {
     ProjectView,
     ProvedConceptView,
 } from "./project-view.contracts"
-import type {
-    CiRunRow,
-    ConceptRow,
-    EvidenceDbRow,
-    ProbeRunRow,
-    ProjectRow,
-    ProvedConceptRow,
-} from "./persistence/project.rows"
-import {
-    SELECT_CONCEPTS,
-    SELECT_EVIDENCE,
-    SELECT_LAST_CI_RUNS,
-    SELECT_LAST_PROBE_RUNS,
-    SELECT_PROJECT,
-    SELECT_PROJECTS,
-    SELECT_PROVED_CONCEPTS,
-} from "./persistence/project.sql"
 
 /** Everything the views of one project are built from. */
 interface ProjectContext {
@@ -77,8 +74,8 @@ export class ProjectReadService {
     private readonly settings: ProjectSettings
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
+        @InjectProjectEntitlement() private readonly entitlement: ProjectEntitlementPort,
         @InjectProjectLessons() private readonly lessons: ProjectLessonPort,
         private readonly checkSet: ProjectCheckSetService,
         @InjectProjectOptions() options: ProjectOptions,
@@ -88,22 +85,20 @@ export class ProjectReadService {
 
     /** The learner's projects, oldest first, each with its progress. */
     async list(params: ProjectListParams): Promise<ReadonlyArray<ProjectSummaryView>> {
-        const rows: Array<ProjectRow> = await this.entityManager.query(SELECT_PROJECTS, [
-            params.learnerId,
-            LIST_ROWS_MAX,
-        ])
-        if (rows.length === 0) return []
-        const evidence: Array<EvidenceDbRow> = await this.entityManager.query(SELECT_EVIDENCE, [
-            rows.map((row) => row.project_id),
-            LIST_ROWS_MAX,
-        ])
-        const ciRuns: Array<CiRunRow> = await this.entityManager.query(SELECT_LAST_CI_RUNS, [
-            rows.map((row) => row.project_id),
-            LIST_ROWS_MAX,
-        ])
+        const entities = await this.entityManager.find(ProjectEntity, {
+            where: { learnerId: params.learnerId },
+            order: { createdAt: "ASC", projectId: "ASC" },
+            take: LIST_ROWS_MAX,
+        })
+        if (entities.length === 0) return []
+        const rows = entities.map((entity) => projectRowOf(entity))
+        const projectIds = rows.map((row) => row.project_id)
+        const evidenceEntities = await this.latestEvidenceFor(projectIds)
+        const ciRunEntities = await this.latestCiRunsFor(projectIds, LIST_ROWS_MAX)
+        const ciRuns = ciRunEntities.map((entity) => ciRunRowOf(entity))
         const lessons = await this.lessons.lessons({ locale: params.locale })
         const set = await this.checkSet.current()
-        const all = toEvidenceRows(evidence)
+        const all = toEvidenceRows(evidenceEntities.map((entity) => evidenceDbRowOf(entity)))
         return rows.map((row) => {
             const own = all.filter((item) => item.projectId === row.project_id)
             const ciRun = ciRuns.find((run) => run.project_id === row.project_id) ?? null
@@ -115,10 +110,14 @@ export class ProjectReadService {
     async get(params: ProjectLookupParams): Promise<ProjectView> {
         const { row, standing, ciRun } = await this.contextOf(params)
         const premium = await this.entitlement.isPremium(params.learnerId)
-        const probeRuns: Array<ProbeRunRow> = await this.entityManager.query(SELECT_LAST_PROBE_RUNS, [
-            [row.project_id],
-            1,
-        ])
+        const probeRuns = await this.entityManager
+            .createQueryBuilder(ProjectProbeRunEntity, "probeRun")
+            .distinctOn(["probeRun.projectId"])
+            .where("probeRun.projectId = :projectId", { projectId: row.project_id })
+            .orderBy("probeRun.projectId", "ASC")
+            .addOrderBy("probeRun.at", "DESC")
+            .limit(1)
+            .getMany()
         const [probeRun] = probeRuns
         return {
             ...toSummaryView(row, standing, ciRun),
@@ -126,7 +125,7 @@ export class ProjectReadService {
                 toMilestoneSummaryView(milestone, params.locale, this.isLocked(milestone.definition.id, premium)),
             ),
             lastCiRun: ciRun === null ? null : toCiRunView(ciRun),
-            lastProbeRun: probeRun === undefined ? null : toProbeRunView(probeRun),
+            lastProbeRun: probeRun === undefined ? null : toProbeRunView(probeRunRowOf(probeRun)),
         }
     }
 
@@ -146,7 +145,7 @@ export class ProjectReadService {
                 toConceptView(
                     standing,
                     context.pointers.get(standing.definition.id),
-                    this.lessonOf(context, standing.definition),
+                    this.lessonOf(context, standing.definition) ?? undefined,
                     params.locale,
                 ),
             ),
@@ -163,7 +162,7 @@ export class ProjectReadService {
         return toConceptView(
             standing,
             context.pointers.get(params.conceptId),
-            this.lessonOf(context, standing.definition),
+            this.lessonOf(context, standing.definition) ?? undefined,
             params.locale,
         )
     }
@@ -201,50 +200,83 @@ export class ProjectReadService {
 
     /** The concepts a learner proved in any of their projects, first proof first: the read a path engine counts once per concept. */
     async provedConcepts(learnerId: string): Promise<ReadonlyArray<ProvedConceptView>> {
-        const rows: Array<ProvedConceptRow> = await this.entityManager.query(SELECT_PROVED_CONCEPTS, [
-            learnerId,
-            LIST_ROWS_MAX,
-        ])
+        const rows = await this.entityManager
+            .createQueryBuilder(ProjectProofEntity, "proof")
+            .innerJoin(ProjectEntity, "project", "project.projectId = proof.projectId")
+            .where("project.learnerId = :learnerId", { learnerId })
+            .andWhere("proof.subject LIKE :prefix", { prefix: "concept:%" })
+            .orderBy("proof.provedAt", "ASC")
+            .addOrderBy("proof.projectId", "ASC")
+            .addOrderBy("proof.subject", "ASC")
+            .limit(LIST_ROWS_MAX)
+            .getMany()
         return rows.map((row) => ({
-            projectId: row.project_id,
-            conceptId: row.concept_id,
-            provedAt: row.proved_at.toISOString(),
+            projectId: row.projectId,
+            conceptId: row.subject.slice(8),
+            provedAt: row.provedAt.toISOString(),
         }))
     }
 
     /** Reads the project of a learner and where it stands; a project that is not theirs is not found. */
     private async contextOf(params: ProjectLookupParams): Promise<ProjectContext> {
-        const rows: Array<ProjectRow> = await this.entityManager.query(SELECT_PROJECT, [
-            params.learnerId,
-            params.projectId,
-        ])
-        const [row] = rows
-        if (row === undefined) throw new ProjectError({ code: ProjectErrorCode.NotFound })
-        const evidence: Array<EvidenceDbRow> = await this.entityManager.query(SELECT_EVIDENCE, [
-            [row.project_id],
-            LIST_ROWS_MAX,
-        ])
-        const pointerRows: Array<ConceptRow> = await this.entityManager.query(SELECT_CONCEPTS, [
-            [row.project_id],
-            LIST_ROWS_MAX,
-        ])
-        const ciRuns: Array<CiRunRow> = await this.entityManager.query(SELECT_LAST_CI_RUNS, [[row.project_id], 1])
+        const entity = await this.entityManager.findOne(ProjectEntity, {
+            where: { learnerId: params.learnerId, projectId: params.projectId },
+        })
+        if (entity === null) throw new ProjectError({ code: ProjectErrorCode.NotFound })
+        const row = projectRowOf(entity)
+        const evidenceEntities = await this.latestEvidenceFor([row.project_id])
+        const pointerEntities = await this.entityManager.find(ProjectConceptEntity, {
+            where: { projectId: row.project_id },
+            take: LIST_ROWS_MAX,
+        })
+        const ciRuns = await this.latestCiRunsFor([row.project_id], 1)
         const lessons = await this.lessons.lessons({ locale: params.locale })
         const set = await this.checkSet.current()
-        const standing = projectStandingOf(set, projectKindOf(row), toEvidenceRows(evidence), new Set(lessons.keys()))
+        const standing = projectStandingOf(
+            set,
+            projectKindOf(row),
+            toEvidenceRows(evidenceEntities.map((item) => evidenceDbRowOf(item))),
+            new Set(lessons.keys()),
+        )
         return {
-            ciRun: ciRuns[0] ?? null,
+            ciRun: ciRuns[0] === undefined ? null : ciRunRowOf(ciRuns[0]),
             row,
             standing,
-            pointers: new Map(pointerRows.map((pointer) => [pointer.concept_id, pointer])),
+            pointers: new Map(pointerEntities.map((pointer) => [pointer.conceptId, conceptRowOf(pointer)])),
             lessons,
         }
     }
 
-    /** The live lesson that teaches a concept, or undefined when none does yet. */
-    private lessonOf(context: ProjectContext, concept: ConceptDefinition): ConceptLessonRef | undefined {
-        const id = learnLessonOf(concept, new Set(context.lessons.keys()))
-        return id === null ? undefined : context.lessons.get(id)
+    private latestEvidenceFor(projectIds: ReadonlyArray<string>): Promise<ReadonlyArray<ProjectEvidenceEntity>> {
+        return this.entityManager
+            .createQueryBuilder(ProjectEvidenceEntity, "evidence")
+            .distinctOn(["evidence.projectId", "evidence.conceptId", "evidence.slot", "evidence.source", "evidence.ref"])
+            .where("evidence.projectId IN (:...projectIds)", { projectIds })
+            .orderBy("evidence.projectId", "ASC")
+            .addOrderBy("evidence.conceptId", "ASC")
+            .addOrderBy("evidence.slot", "ASC")
+            .addOrderBy("evidence.source", "ASC")
+            .addOrderBy("evidence.ref", "ASC")
+            .addOrderBy("evidence.at", "DESC")
+            .addOrderBy("evidence.evidenceId", "ASC")
+            .limit(LIST_ROWS_MAX)
+            .getMany()
+    }
+
+    private latestCiRunsFor(projectIds: ReadonlyArray<string>, limit: number): Promise<ReadonlyArray<ProjectCiRunEntity>> {
+        return this.entityManager
+            .createQueryBuilder(ProjectCiRunEntity, "ciRun")
+            .distinctOn(["ciRun.projectId"])
+            .where("ciRun.projectId IN (:...projectIds)", { projectIds })
+            .orderBy("ciRun.projectId", "ASC")
+            .addOrderBy("ciRun.receivedAt", "DESC")
+            .limit(limit)
+            .getMany()
+    }
+
+    private lessonOf(context: ProjectContext, definition: ConceptDefinition): ConceptLessonRef | null {
+        const lessonId = learnLessonOf(definition, new Set(context.lessons.keys()))
+        return lessonId === null ? null : (context.lessons.get(lessonId) ?? null)
     }
 
     private isLocked(milestoneId: string, premium: boolean): boolean {

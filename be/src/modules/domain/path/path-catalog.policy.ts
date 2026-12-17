@@ -14,6 +14,13 @@ const verified = (key: string): PathCheckDefinition => ({ text: copy(key), selfR
 
 const reported = (key: string): PathCheckDefinition => ({ text: copy(key), selfReported: true })
 
+const step = (
+    pathId: string,
+    id: string,
+    stage: PathDefinition["steps"][number]["stage"],
+    part: PathDefinition["steps"][number]["part"],
+): PathDefinition["steps"][number] => ({ id, stage, part, title: copy(`${pathId}.step.${id}`) })
+
 /**
  * The five outcome paths (decision.learning-program.outcome-layer and the journeys of the program records). A path strings the
  * parts into a concrete done; the parts stay usable alone. A step whose lesson the teacher is still writing is still listed,
@@ -34,22 +41,12 @@ export const PATH_DEFINITIONS: ReadonlyArray<PathDefinition> = [
         ],
         weeks: 16,
         steps: [
-            {
-                id: "understand-http",
-                stage: "understand",
-                part: "essentials",
-                title: copy("founder.step.understand-http"),
-            },
-            {
-                id: "understand-launch",
-                stage: "understand",
-                part: "essentials",
-                title: copy("founder.step.understand-launch"),
-            },
-            { id: "build-with-agent", stage: "build", part: "projects", title: copy("founder.step.build-with-agent") },
-            { id: "build-product", stage: "build-ai", part: "projects", title: copy("founder.step.build-product") },
-            { id: "build-launch", stage: "build-ai", part: "projects", title: copy("founder.step.build-launch") },
-            { id: "prove-profile", stage: "prove", part: "profile", title: copy("founder.step.prove-profile") },
+            step("founder", "understand-http", "understand", "essentials"),
+            step("founder", "understand-launch", "understand", "essentials"),
+            step("founder", "build-with-agent", "build", "projects"),
+            step("founder", "build-product", "build-ai", "projects"),
+            step("founder", "build-launch", "build-ai", "projects"),
+            step("founder", "prove-profile", "prove", "profile"),
         ],
     },
     {
@@ -67,23 +64,13 @@ export const PATH_DEFINITIONS: ReadonlyArray<PathDefinition> = [
         ],
         weeks: 18,
         steps: [
-            {
-                id: "understand-loop",
-                stage: "understand",
-                part: "essentials",
-                title: copy("ai-engineer.step.understand-loop"),
-            },
-            {
-                id: "understand-http",
-                stage: "understand",
-                part: "essentials",
-                title: copy("ai-engineer.step.understand-http"),
-            },
-            { id: "remember-ai", stage: "remember", part: "review", title: copy("ai-engineer.step.remember-ai") },
-            { id: "build-labs", stage: "build", part: "projects", title: copy("ai-engineer.step.build-labs") },
-            { id: "build-agent", stage: "build-ai", part: "projects", title: copy("ai-engineer.step.build-agent") },
-            { id: "build-deploy", stage: "build-ai", part: "projects", title: copy("ai-engineer.step.build-deploy") },
-            { id: "prove-profile", stage: "prove", part: "profile", title: copy("ai-engineer.step.prove-profile") },
+            step("ai-engineer", "understand-loop", "understand", "essentials"),
+            step("ai-engineer", "understand-http", "understand", "essentials"),
+            step("ai-engineer", "remember-ai", "remember", "review"),
+            step("ai-engineer", "build-labs", "build", "projects"),
+            step("ai-engineer", "build-agent", "build-ai", "projects"),
+            step("ai-engineer", "build-deploy", "build-ai", "projects"),
+            step("ai-engineer", "prove-profile", "prove", "profile"),
         ],
     },
     {

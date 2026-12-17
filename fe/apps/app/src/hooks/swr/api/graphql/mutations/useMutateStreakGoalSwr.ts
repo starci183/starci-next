@@ -7,10 +7,12 @@ import { mutateSetStreakGoal } from "@/modules/api/graphql/mutations/mutation-se
 /** Cache identity of the weekly-goal write. */
 export const MUTATE_STREAK_GOAL_SWR_KEY = "MUTATE_STREAK_GOAL_SWR"
 
+type StreakGoalArgumentReminder = { readonly enabled: boolean; readonly localTime: string }
+
 /** What one write takes: the active days a week, 2 to 7, and the reminder to keep (null leaves none). */
 export interface StreakGoalArgument {
     readonly activeDays: number
-    readonly reminder: { readonly enabled: boolean; readonly localTime: string } | null
+    readonly reminder: StreakGoalArgumentReminder | null
 }
 
 /** The extra argument SWR hands the fetcher. */

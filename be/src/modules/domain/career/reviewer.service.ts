@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { In, IsNull, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectCareerOptions } from "./career.decorators"
@@ -7,8 +7,9 @@ import type { ReviewerView, SetReviewerParams, Signer } from "./career.contracts
 import { toReviewerView } from "./career.mapper"
 import type { CareerOptions } from "./career.options"
 import { CareerError, CareerErrorCode } from "./errors/career.error"
-import type { ReviewerRow } from "./persistence/career.rows"
-import { END_REVIEWER, INSERT_REVIEWER, SELECT_REVIEWERS } from "./persistence/career.sql"
+import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
+import { CareerReviewerEntity } from "./persistence/entities/career-reviewer.entity"
+import { reviewerRowOf } from "./persistence/career.rows"
 import { requireTeacher } from "./review-access.policy"
 import { careerSettingsOf } from "./review-sla.policy"
 
@@ -21,7 +22,7 @@ export class ReviewerService {
     private readonly defaultCapacity: number
 
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectCareerOptions() options: CareerOptions,
     ) {
@@ -39,30 +40,48 @@ export class ReviewerService {
         }
         const now = this.clock.now()
         return await this.entityManager.transaction(async (manager) => {
-            const ended: Array<ReviewerRow> = await manager.query(END_REVIEWER, [params.reviewerId, now])
-            if (params.end) {
-                const row = ended[0]
-                if (row === undefined) throw new CareerError({ code: CareerErrorCode.ReviewerNotFound })
-                return toReviewerView(row)
+            const active = await manager.findOne(CareerReviewerEntity, {
+                where: { reviewerId: params.reviewerId, endedAt: IsNull() },
+            })
+            if (active !== null) {
+                active.endedAt = now
+                await manager.save(CareerReviewerEntity, active)
             }
-            const inserted: Array<ReviewerRow> = await manager.query(INSERT_REVIEWER, [
-                params.reviewerId,
-                JSON.stringify([...new Set(params.parts)]),
-                params.capacity ?? this.defaultCapacity,
-                JSON.stringify([...new Set(params.conflicts)]),
-                params.signer.subject,
-                now,
-            ])
-            const row = inserted[0]
-            if (row === undefined) throw new CareerError({ code: CareerErrorCode.ItemNotSaved })
-            return toReviewerView(row)
+            if (params.end) {
+                if (active === null) throw new CareerError({ code: CareerErrorCode.ReviewerNotFound })
+                return toReviewerView(reviewerRowOf(active, 0))
+            }
+            const saved = await manager.save(CareerReviewerEntity, {
+                reviewerId: params.reviewerId,
+                parts: [...new Set(params.parts)],
+                capacity: params.capacity ?? this.defaultCapacity,
+                conflicts: [...new Set(params.conflicts)],
+                appointedBy: params.signer.subject,
+                appointedAt: now,
+                endedAt: null,
+            })
+            return toReviewerView(reviewerRowOf(saved, 0))
         })
     }
 
     /** The active appointments with their open items; only the teacher reads them. */
     async list(signer: Signer): Promise<ReadonlyArray<ReviewerView>> {
         requireTeacher(signer)
-        const rows: Array<ReviewerRow> = await this.entityManager.query(SELECT_REVIEWERS, [LIST_ROWS_MAX])
-        return rows.map((row) => toReviewerView(row))
+        const rows = await this.entityManager.find(CareerReviewerEntity, {
+            where: { endedAt: IsNull() },
+            order: { appointedAt: "ASC", appointmentId: "ASC" },
+            take: LIST_ROWS_MAX,
+        })
+        if (rows.length === 0) return []
+        const openItems = await this.entityManager.find(CareerExperienceItemEntity, {
+            where: { assigneeId: In(rows.map((row) => row.reviewerId)), state: "pending-review" },
+            select: { assigneeId: true },
+            take: LIST_ROWS_MAX,
+        })
+        const counts = new Map<string, number>()
+        for (const item of openItems) {
+            if (item.assigneeId !== null) counts.set(item.assigneeId, (counts.get(item.assigneeId) ?? 0) + 1)
+        }
+        return rows.map((row) => toReviewerView(reviewerRowOf(row, counts.get(row.reviewerId) ?? 0)))
     }
 }

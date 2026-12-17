@@ -2,18 +2,18 @@ import type { ExecutionContext } from "@nestjs/common"
 import { Reflector } from "@nestjs/core"
 import { Test } from "@nestjs/testing"
 import type { Request } from "express"
-import { mock } from "@starci/jest-preset"
+import { mock, mockEntityManager } from "@starci/jest-preset"
 import type { Principal } from "@modules/platform/cqrs"
 import { ok, refused } from "@modules/platform/primitives"
 import { PassportErrorCode } from "@modules/integrations/passport"
 import type { VerifyAccessToken } from "@modules/integrations/passport"
+import { AccountStandingService } from "./account-standing.service"
 import { AuthGuard } from "./auth.guard"
 import type { CredentialMetadata, CredentialPrincipal } from "./credential.contracts"
 import { IdentityErrorCode } from "./errors/identity.error"
 import type { PublicMetadata } from "./identity.contracts"
 import { PublicReason } from "./identity.contracts"
-import type { EntityManager } from "typeorm"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { IDENTITY_ENTITY_MANAGER } from "@modules/platform/database"
 import { ACCESS_TOKEN_VERIFIER, CREDENTIAL_KEY, PUBLIC_KEY } from "./identity.decorators"
 
 const principal: Principal = { id: "user-1", role: "authenticated" }
@@ -34,9 +34,13 @@ interface GuardRequest {
     credentialPrincipal: CredentialPrincipal | undefined
 }
 
+interface AccessTokenVerifierHolder {
+    verify: VerifyAccessToken
+}
+
 const build = async (metadata: PublicMetadata | undefined, credential?: CredentialMetadata) => {
-    const verifier = mock<{ verify: VerifyAccessToken }>()
-    const manager = mock<EntityManager>()
+    const verifier = mock<AccessTokenVerifierHolder>()
+    const manager = mockEntityManager()
     const reflector = mock<Reflector>()
     reflector.getAllAndOverride.mockImplementation((key: unknown) =>
         key === CREDENTIAL_KEY ? credential : key === PUBLIC_KEY ? metadata : undefined,
@@ -44,9 +48,10 @@ const build = async (metadata: PublicMetadata | undefined, credential?: Credenti
     const moduleRef = await Test.createTestingModule({
         providers: [
             AuthGuard,
+            AccountStandingService,
             { provide: Reflector, useValue: reflector },
             { provide: ACCESS_TOKEN_VERIFIER, useFactory: () => verifier.verify },
-            { provide: CORE_ENTITY_MANAGER, useValue: manager },
+            { provide: IDENTITY_ENTITY_MANAGER, useValue: manager },
         ],
     }).compile()
     return { guard: moduleRef.get(AuthGuard), verify: verifier.verify, manager }

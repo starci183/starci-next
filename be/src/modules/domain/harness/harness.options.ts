@@ -1,3 +1,6 @@
+/** Default audience a CI run OIDC token must name unless deployment overrides it. */
+export const HARNESS_DEFAULT_CI_OIDC_AUDIENCE = "starci-next"
+
 /** Options of the harness capability. */
 export interface HarnessOptions {
     /** Whether this capability is available app-wide. */

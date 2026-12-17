@@ -1,5 +1,5 @@
-import type { EssentialPart } from "@modules/domain/entitlement"
 import type { LessonIssue, LessonParsedLocale } from "./lesson-import.contracts"
+import { LESSON_MESSAGES } from "./messages/lesson.messages"
 import {
     PICKED_FEEDBACK_RELEASE,
     type LessonActivity,
@@ -7,6 +7,7 @@ import {
     type LessonPhase,
     type LessonRootFile,
 } from "./lesson.contracts"
+import type { LessonEssentialPart } from "./lesson-essential-part.policy"
 import {
     challengeWrittenActivityId,
     choiceOptionId,
@@ -29,7 +30,7 @@ const OPENER_PREFIX = "opener."
 /** The prefix of the activity id of a challenge question. */
 const CHALLENGE_PREFIX = "challenge."
 
-/** The prefix of the activity id of a self-check of the Bản chất reading. */
+/** The prefix of the activity id of a self-check of the Core reading. */
 const CHECK_PREFIX = "check."
 
 const issueOf = (path: string, field: string, message: string): LessonIssue => ({ path, field, message })
@@ -44,8 +45,13 @@ const hasEssential = (root: LessonRootFile): boolean =>
     root.scenarios !== undefined ||
     root.challenges !== undefined
 
+/** A file text holder in a lesson folder. */
+export interface LessonFileTextEntry {
+    readonly text: string
+}
+
 /** The text of each file of the lesson folder, by its posix path. */
-export type LessonFileTexts = ReadonlyMap<string, { readonly text: string }>
+export type LessonFileTexts = ReadonlyMap<string, LessonFileTextEntry>
 
 /** A challenge with the text of its hidden test sources attached from the lesson folder. */
 const withHiddenTexts = (challenge: LessonChallenge, files: LessonFileTexts): LessonChallenge =>
@@ -139,12 +145,13 @@ const GUARD_ENV = /^[A-Z][A-Z0-9_]*$/u
 const isRunPath = (value: string): boolean =>
     /^[A-Za-z0-9._@/-]+$/u.test(value) && !value.startsWith("/") && !value.split("/").includes("..")
 
+interface LessonRunWithGuards extends LessonScenarioRun {
+    readonly id: string
+    readonly guards?: ReadonlyArray<LessonScenarioGuard>
+}
+
 /** The issues of how one scenario runs: ids, guards and paths the CLI would refuse. */
-const runIssues = (
-    run: LessonScenarioRun & { readonly id: string; readonly guards?: ReadonlyArray<LessonScenarioGuard> },
-    at: string,
-    path: string,
-): Array<LessonIssue> => [
+const runIssues = (run: LessonRunWithGuards, at: string, path: string): Array<LessonIssue> => [
     ...(RUN_ID.test(run.id) ? [] : [issueOf(path, `${at}.id`, `${run.id} is not [a-z0-9-]+`)]),
     ...(run.concepts ?? [])
         .filter((concept) => !RUN_ID.test(concept))
@@ -174,8 +181,13 @@ const sourceIssues = (root: LessonRootFile, path: string): Array<LessonIssue> =>
     ]
 }
 
+interface LessonInvariantRef {
+    readonly id: string
+    readonly at: string
+}
+
 /** The invariant ids the four-part fields point at, with where. */
-const invariantRefsOf = (root: LessonRootFile): Array<{ readonly id: string; readonly at: string }> => [
+const invariantRefsOf = (root: LessonRootFile): Array<LessonInvariantRef> => [
     ...(root.architecture?.components ?? []).flatMap((component, index) =>
         component.invariants.map((id) => ({ id, at: `architecture.components[${index}].invariants` })),
     ),
@@ -321,7 +333,7 @@ const choiceActivityOf = (id: string, question: LessonOpenerQuestion, isOpener: 
 const WRITTEN_CRITERION_POINTS = 2
 
 /** The break between two paragraphs of a prompt. */
-const PARAGRAPH = `${String.fromCharCode(10)}${String.fromCharCode(10)}`
+const PARAGRAPH = `${String.fromCodePoint(10)}${String.fromCodePoint(10)}`
 
 /**
  * The written explanation of an essence question that asks one (`writtenRequired`) as an explain activity the AI coach grades: one
@@ -333,10 +345,7 @@ const writtenActivityOf = (
     question: LessonOpenerQuestion,
     locale: LessonLocale,
 ): LessonActivity => {
-    const ask =
-        locale === "vi"
-            ? "Giải thích ngắn (3 đến 5 câu) như đang trả lời phỏng vấn: vì sao lựa chọn của bạn giữ được lời hứa của hệ thống?"
-            : "Explain briefly (3 to 5 sentences), as in an interview: why does your choice keep the system's promise?"
+    const ask = LESSON_MESSAGES[locale]["prompt.writtenExplanation"] ?? ""
     return {
         id: challengeWrittenActivityId(challenge.id, question.id),
         kind: "explain",
@@ -367,7 +376,7 @@ export interface EssentialActivity {
     /** The mark: the opener is always free; a challenge question needs Premium. */
     readonly isPremium: boolean
     /** The part it belongs to; the entitlement setting says whether that part is free. */
-    readonly part: EssentialPart
+    readonly part: LessonEssentialPart
 }
 
 /**

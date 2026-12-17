@@ -1,11 +1,13 @@
 import { Module, type DynamicModule, type Provider } from "@nestjs/common"
-import { LessonCatalogClient } from "./lesson-catalog.client"
+import { NoLessonsClient } from "./no-lessons.client"
 import { NoRelayClient } from "./no-relay.client"
+import { ProjectCheckDocumentService } from "./project-check-document.service"
 import { PROJECT_CI_ATTESTATION } from "./project-ci-attestation.port"
 import { ProjectCiService } from "./project-ci.service"
 import { ProjectCiProofService } from "./project-ci-proof.service"
 import { ProjectCodeReadService } from "./project-code-read.service"
 import { PROJECT_COACH } from "./project-coach.port"
+import { PROJECT_ENTITLEMENT, UnconfiguredEntitlementClient } from "./project-entitlement.port"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { ProjectExtrasService } from "./project-extras.service"
 import { PROJECT_LESSONS } from "./project-lesson.port"
@@ -18,6 +20,7 @@ import { PROJECT_CHECK_SOURCE } from "./project-check-set.port"
 import { ProjectCheckSetService } from "./project-check-set.service"
 import { ProjectReadService } from "./project-read.service"
 import { PROJECT_RELAY } from "./project-relay.port"
+import { NoStreakClient, PROJECT_STREAK } from "./project-streak.port"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./project.module-definition"
 import { ProjectService } from "./project.service"
 import { ProjectRepositoryService } from "./project-repository.service"
@@ -32,15 +35,19 @@ export class ProjectModule extends ConfigurableModuleClass {
         const base = super.register(options)
         const relayClass = options.relay ?? NoRelayClient
         const coachClass = options.coach ?? UnconfiguredProjectCoach
-        const lessonsClass = options.lessons ?? LessonCatalogClient
+        const lessonsClass = options.lessons ?? NoLessonsClient
         const attestationClass = options.attestation ?? UnattestedCiClient
         const checkSourceClass = options.checkSource ?? ProjectCheckSetStoreAdapter
+        const entitlementClass = options.entitlement ?? UnconfiguredEntitlementClient
+        const streakClass = options.streak ?? NoStreakClient
         const bindings: Array<Provider> = [
             { provide: PROJECT_RELAY, useExisting: relayClass },
             { provide: PROJECT_COACH, useExisting: coachClass },
             { provide: PROJECT_LESSONS, useExisting: lessonsClass },
             { provide: PROJECT_CI_ATTESTATION, useExisting: attestationClass },
             { provide: PROJECT_CHECK_SOURCE, useExisting: checkSourceClass },
+            { provide: PROJECT_ENTITLEMENT, useExisting: entitlementClass },
+            { provide: PROJECT_STREAK, useExisting: streakClass },
         ]
         return {
             ...base,
@@ -51,6 +58,9 @@ export class ProjectModule extends ConfigurableModuleClass {
                 lessonsClass,
                 attestationClass,
                 checkSourceClass,
+                entitlementClass,
+                streakClass,
+                ProjectCheckDocumentService,
                 ProjectCheckSetDiskAdapter,
                 ...bindings,
                 ProjectCheckSetService,
@@ -68,6 +78,7 @@ export class ProjectModule extends ConfigurableModuleClass {
             ],
             exports: [
                 PROJECT_CI_ATTESTATION,
+                ProjectCheckDocumentService,
                 ProjectExtrasService,
                 ProjectReadService,
                 ProjectService,

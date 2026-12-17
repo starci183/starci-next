@@ -10,10 +10,8 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { IncidentGroups, SlotView, type IncidentGroupView } from "@starci-next/ui"
-import type { ReactNode } from "react"
-import { Skeleton } from "@heroui/react"
-import { SkeletonRows } from "../LoadingShapes"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
+import { APP_ROUTES } from "@/modules/routes"
 
 /** The incident list as it is drawn: the facts under the title and the topics with their lessons, every word resolved. */
 export type IncidentsScreenView = {
@@ -23,7 +21,6 @@ export type IncidentsScreenView = {
 
 /** The fake list with the geometry of a settled one, drawn as a skeleton while the first read runs. */
 export const INCIDENTS_PLACEHOLDER: IncidentsScreenView = {
-    // The connected block replaces these with the facts worded at a count of 0, so the meta skeleton keeps the width of a settled line.
     facts: ["", ""],
     groups: [
         {
@@ -46,33 +43,43 @@ export const INCIDENTS_PLACEHOLDER: IncidentsScreenView = {
 export type IncidentsLabels = {
     readonly title: string
     readonly description: string
-    /** The note that running an incident needs a connected device, which is not open yet. */
     readonly runnerNote: string
     readonly empty: string
-    /** The page-level state when no incident is written yet. */
     readonly noneTitle: string
     readonly noneBody: string
     readonly noneAction: string
-    /** The first crumb of the trail (the learn home) and the name of the trail landmark. */
     readonly crumbLearn: string
     readonly trailLabel: string
 }
 
+/** Resolved view data for {@link IncidentsListBase}. */
+export interface IncidentsListData {
+    readonly slot: DataSlot<IncidentsScreenView>
+    readonly placeholder: IncidentsScreenView
+    readonly slotLabels: SlotLabels
+    readonly labels: IncidentsLabels
+    readonly staticsBaseUrl: string
+}
+
+/** Actions handled by {@link IncidentsListBase}. */
+export interface IncidentsListHandlers {
+    readonly retry: () => void
+}
+
 /** Props for {@link IncidentsListBase}. */
 export type IncidentsListBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<IncidentsScreenView>
-        readonly placeholder: IncidentsScreenView
-        readonly slotLabels: SlotLabels
-        readonly labels: IncidentsLabels
-        /** Where the statics (the empty-page picture) are served from. */
-        readonly staticsBaseUrl: string
-    }
-    readonly on: { readonly retry: () => void }
+    readonly props: IncidentsListData
+    readonly on: IncidentsListHandlers
+}
+
+/** Props for {@link NoneYet}. */
+interface NoneYetProps {
+    readonly labels: IncidentsLabels
+    readonly isLoading: boolean
 }
 
 /** The page when no incident is written yet: the words and the way on beside the picture, so the page has no dead space. */
-const NoneYet = (props: { readonly labels: IncidentsLabels; readonly isLoading: boolean }) => (
+const NoneYet = (props: NoneYetProps) => (
     <Grid
         kind="pair"
         leading={
@@ -86,7 +93,7 @@ const NoneYet = (props: { readonly labels: IncidentsLabels; readonly isLoading: 
                     </Text>
                 </Stack>
                 <Stack gap="row" align="start">
-                    <Button variant="border" href="/essentials" isDisabled={props.isLoading}>
+                    <Button variant="border" href={APP_ROUTES.essentials} isDisabled={props.isLoading}>
                         {props.labels.noneAction}
                     </Button>
                 </Stack>
@@ -104,13 +111,13 @@ const NoneYet = (props: { readonly labels: IncidentsLabels; readonly isLoading: 
 )
 
 /** The header of the page: the title, what it is and the facts of the read as its meta. */
-const headerOf = (labels: IncidentsLabels, meta: ReactNode | undefined): PageHeaderContent => ({
+const headerOf = (labels: IncidentsLabels, meta: string | undefined): PageHeaderContent => ({
     title: labels.title,
     description: `${labels.description} ${labels.runnerNote}`,
     breadcrumbs: {
         label: labels.trailLabel,
         items: [
-            { id: "learn", label: labels.crumbLearn, href: "/" },
+            { id: "learn", label: labels.crumbLearn, href: APP_ROUTES.home },
             { id: "incidents", label: labels.title },
         ],
     },
@@ -123,28 +130,27 @@ const headerOf = (labels: IncidentsLabels, meta: ReactNode | undefined): PageHea
  */
 export const IncidentsListBase = (props: IncidentsListBaseProps) => {
     const { slot, placeholder, slotLabels, labels } = props.props
+    const { isLoading, header } = slotFrameOf(slot, placeholder, {
+        header: (view) => headerOf(labels, view.facts.join(" · ")),
+        headerFallback: headerOf(labels, undefined),
+    })
     return (
-        <SlotView<IncidentsScreenView, PageHeaderContent>
-            slot={slot}
-            placeholder={placeholder}
-            labels={slotLabels}
-            onRetry={props.on.retry}
-            header={(view, loading) =>
-                headerOf(labels, loading ? <Skeleton className="h-3 w-56 rounded-md" /> : view.facts.join(" · "))
-            }
-            headerFallback={headerOf(labels, undefined)}
-            render={(view, isLoading) =>
-                isLoading ? (
-                    <SkeletonRows rows={5} />
-                ) : view.groups.length === 0 ? (
-                    <StaticsProvider baseUrl={props.props.staticsBaseUrl}>
-                        <NoneYet labels={labels} isLoading={isLoading} />
-                    </StaticsProvider>
-                ) : (
-                    <IncidentGroups groups={view.groups} emptyLabel={labels.empty} isLoading={isLoading} />
-                )
-            }
-            frame={(parts) => <Page header={parts.header}>{parts.body}</Page>}
-        />
+        <Page header={header} isLoading={isLoading}>
+            <SlotView<IncidentsScreenView>
+                slot={slot}
+                placeholder={placeholder}
+                labels={slotLabels}
+                onRetry={props.on.retry}
+                render={(view, loading) =>
+                    view.groups.length === 0 ? (
+                        <StaticsProvider baseUrl={props.props.staticsBaseUrl}>
+                            <NoneYet labels={labels} isLoading={loading} />
+                        </StaticsProvider>
+                    ) : (
+                        <IncidentGroups groups={view.groups} emptyLabel={labels.empty} isLoading={loading} />
+                    )
+                }
+            />
+        </Page>
     )
 }

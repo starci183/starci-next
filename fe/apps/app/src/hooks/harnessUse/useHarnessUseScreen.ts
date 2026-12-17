@@ -9,8 +9,10 @@ import { useQueryHarnessDoctorSwr, useQueryHarnessGuidesSwr, useQueryHarnessTria
 import { useDocumentTitle } from "@/hooks/title"
 import { HARNESS_TOOLS, type DataSlot, type HarnessTool, type SlotLabels } from "@/modules/types"
 import {
+    HARNESS_DOCTOR_PLACEHOLDER,
     doctorPanelOf,
     guideItemOf,
+    toolOf,
     trialItemOf,
     type HarnessDoctorPanelView,
     type HarnessGuideItemView,
@@ -38,9 +40,17 @@ export type HarnessUseLabels = {
     readonly toolDescription: string
 }
 
-/** Part 2 of the harness area: three reads that wait and fail on their own. */
-export type HarnessUseScreen = {
-    readonly props: {
+type HarnessUseScreenPropsToolOptionsItem = { readonly id: string; readonly label: string }
+
+type HarnessUseScreenOn = {
+        readonly retryGuides: () => void
+        readonly retryDoctor: () => void
+        readonly retryTrials: () => void
+        readonly chooseTool: (value: string) => void
+        readonly setOnlyFailing: (isOnlyFailing: boolean) => void
+    }
+
+type HarnessUseScreenProps = {
         readonly header: PageHeaderContent
         readonly guides: DataSlot<ReadonlyArray<HarnessGuideItemView>>
         readonly guidesPlaceholder: ReadonlyArray<HarnessGuideItemView>
@@ -52,45 +62,26 @@ export type HarnessUseScreen = {
         readonly labels: HarnessUseLabels
         readonly common: HarnessCommonLabels
         readonly tool: HarnessTool
-        readonly toolOptions: ReadonlyArray<{ readonly id: string; readonly label: string }>
+        readonly toolOptions: ReadonlyArray<HarnessUseScreenPropsToolOptionsItem>
         readonly isOnlyFailing: boolean
     }
-    readonly on: {
-        readonly retryGuides: () => void
-        readonly retryDoctor: () => void
-        readonly retryTrials: () => void
-        readonly chooseTool: (value: string) => void
-        readonly setOnlyFailing: (isOnlyFailing: boolean) => void
-    }
+
+/** Part 2 of the harness area: three reads that wait and fail on their own. */
+export type HarnessUseScreen = {
+    readonly props: HarnessUseScreenProps
+    readonly on: HarnessUseScreenOn
 }
 
 /** The same-shape guide list the skeleton draws while the first read runs. */
-export const HARNESS_GUIDES_PLACEHOLDER: ReadonlyArray<HarnessGuideItemView> = [1, 2, 3].map((n) => ({
+const HARNESS_GUIDES_PLACEHOLDER: ReadonlyArray<HarnessGuideItemView> = [1, 2, 3].map((n) => ({
     slug: `g${n}`,
     title: "",
     summary: "",
     href: "/",
 }))
 
-/** The same-shape doctor panel the skeleton draws while the first read runs. */
-export const HARNESS_DOCTOR_PLACEHOLDER: HarnessDoctorPanelView = {
-    command: "",
-    ranAt: "",
-    summary: "",
-    probes: [1, 2, 3].map((n) => ({
-        id: `p${n}`,
-        title: "",
-        detail: "",
-        outcome: "",
-        tone: "muted",
-        isFailing: false,
-        fixLabel: "",
-        fixHref: "",
-    })),
-}
-
 /** The same-shape trial table the skeleton draws while the first read runs. */
-export const HARNESS_TRIALS_PLACEHOLDER: ReadonlyArray<HarnessTrialItemView> = [1, 2].map((n) => ({
+const HARNESS_TRIALS_PLACEHOLDER: ReadonlyArray<HarnessTrialItemView> = [1, 2].map((n) => ({
     id: `t${n}`,
     title: "",
     summary: "",
@@ -100,9 +91,6 @@ export const HARNESS_TRIALS_PLACEHOLDER: ReadonlyArray<HarnessTrialItemView> = [
     cost: "~ x",
     command: "",
 }))
-
-/** The tool a picker value names; anything else is the first tool. */
-const toolOf = (value: string): HarnessTool => HARNESS_TOOLS.find((each) => each === value) ?? "claude"
 
 /**
  * The connected part 2: the guides, the newest `harness doctor` result and the trials of the tool the learner picked, three reads
@@ -118,7 +106,7 @@ export const useHarnessUseScreen = (): HarnessUseScreen => {
     const guides = useQueryHarnessGuidesSwr(tool, locale)
     const doctor = useQueryHarnessDoctorSwr(tool, locale)
     const trials = useQueryHarnessTrialsSwr(tool, locale)
-    const [isOnlyFailing, setOnlyFailing] = useState(false)
+    const [isOnlyFailing, setIsOnlyFailing] = useState(false)
     useDocumentTitle(t("title"))
     const words: HarnessUseWords = {
         common,
@@ -178,7 +166,7 @@ export const useHarnessUseScreen = (): HarnessUseScreen => {
             retryDoctor: () => void doctor.mutate(),
             retryTrials: () => void trials.mutate(),
             chooseTool: (value) => choose(toolOf(value)),
-            setOnlyFailing,
+            setOnlyFailing: setIsOnlyFailing,
         },
     }
 }

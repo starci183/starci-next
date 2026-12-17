@@ -1,12 +1,81 @@
-import { Page, Section, Select, Stack, type ListRowData } from "@starci/grammar/common"
+import { Page, Section, Select, Stack, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import { HarnessSkeletonBlock, HarnessSkeletonFigures, HarnessSkeletonList } from "../HarnessSkeleton"
-import type { HarnessHubScreen, HarnessHubView, HarnessPartRowView } from "@/hooks/harness"
+import { slotFrameOf, type DataSlot, type HarnessPart, type HarnessTool, type SlotLabels } from "@/modules/types"
+
+/** One part row in the harness hub list. */
+export interface HarnessPartRowView {
+    readonly id: HarnessPart
+    readonly title: string
+    readonly description: string
+    readonly topics: string
+    readonly progress: string
+    readonly isDone: boolean
+    readonly href: string
+}
+
+/** One figure item in the harness hub ribbon. */
+export interface HarnessFigureView {
+    readonly id: string
+    readonly term: string
+    readonly value: string
+}
+
+/** Resolved view data inside the hub slot. */
+export interface HarnessHubView {
+    readonly figures: ReadonlyArray<HarnessFigureView>
+    readonly parts: ReadonlyArray<HarnessPartRowView>
+}
+
+/** Copy labels for {@link HarnessHubBase}. */
+export interface HarnessHubLabels {
+    readonly figuresLabel: string
+    readonly partsTitle: string
+    readonly toolTitle: string
+    readonly toolDescription: string
+    readonly empty: string
+    readonly open: string
+}
+
+/** Shared labels needed by {@link HarnessHubBase}. */
+export interface HarnessHubCommonLabels {
+    readonly toolLabel: string
+}
+
+/** One selectable tool option. */
+export interface HarnessToolOption {
+    readonly id: string
+    readonly label: string
+}
+
+/** Resolved props data for {@link HarnessHubBase}. */
+export interface HarnessHubData {
+    readonly header: PageHeaderContent
+    readonly slot: DataSlot<HarnessHubView>
+    readonly placeholder: HarnessHubView
+    readonly slotLabels: SlotLabels
+    readonly labels: HarnessHubLabels
+    readonly common: HarnessHubCommonLabels
+    readonly tool: HarnessTool
+    readonly toolOptions: ReadonlyArray<HarnessToolOption>
+}
+
+/** Actions handled by {@link HarnessHubBase}. */
+export interface HarnessHubHandlers {
+    readonly retry: () => void
+    readonly chooseTool: (value: string) => void
+}
 
 /** Props for {@link HarnessHubBase}: the resolved screen of the hub. */
-export type HarnessHubBaseProps = {
-    readonly props: HarnessHubScreen["props"]
-    readonly on: HarnessHubScreen["on"]
+export interface HarnessHubBaseProps {
+    readonly props: HarnessHubData
+    readonly on: HarnessHubHandlers
+}
+
+/** Props for {@link HubBody}. */
+interface HubBodyProps {
+    readonly view: HarnessHubView
+    readonly hub: HarnessHubBaseProps
+    readonly isLoading: boolean
 }
 
 /** One part as a list row: its number, what it holds and where the learner stands in it. */
@@ -21,11 +90,7 @@ const rowOf = (row: HarnessPartRowView, index: number): ListRowData => ({
 })
 
 /** The ribbon of figures and the list of the three parts. */
-const HubBody = (props: {
-    readonly view: HarnessHubView
-    readonly hub: HarnessHubBaseProps
-    readonly isLoading: boolean
-}) => (
+const HubBody = (props: HubBodyProps) => (
     <Stack gap="region">
         <Section
             kind="figures"
@@ -43,18 +108,9 @@ const HubBody = (props: {
             headingLevel={2}
             count={props.view.parts.length}
             isLoading={props.isLoading}
-            items={props.view.parts.map(rowOf)}
+            items={props.view.parts.map((part, index) => rowOf(part, index))}
             empty={props.hub.props.labels.empty}
         />
-    </Stack>
-)
-
-/** The hub while its first read loads: bars only, in the geometry of the ribbon, the three parts and the tool picker. */
-const HubSkeleton = () => (
-    <Stack gap="region">
-        <HarnessSkeletonFigures count={4} />
-        <HarnessSkeletonList rows={3} isMarked />
-        <HarnessSkeletonBlock lines={1} />
     </Stack>
 )
 
@@ -62,23 +118,23 @@ const HubSkeleton = () => (
  * Draws the harness hub: the band with the four tabs, the ribbon of the learner's progress, the three parts as one flat list, and the
  * tool picker (Claude Code or Codex) the guides and the trials follow.
  */
-export const HarnessHubBase = (props: HarnessHubBaseProps) => (
-    <Page header={props.props.header}>
-        {"isLoading" in props.props.slot ? (
-            <HubSkeleton />
-        ) : (
+export const HarnessHubBase = (props: HarnessHubBaseProps) => {
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+    return (
+        <Page header={props.props.header} isLoading={isLoading}>
             <Stack gap="region">
                 <SlotView
                     slot={props.props.slot}
                     placeholder={props.props.placeholder}
                     labels={props.props.slotLabels}
                     onRetry={props.on.retry}
-                    render={(view, isLoading) => <HubBody view={view} hub={props} isLoading={isLoading} />}
+                    render={(view, loading) => <HubBody view={view} hub={props} isLoading={loading} />}
                 />
                 <Section
                     title={props.props.labels.toolTitle}
                     headingLevel={2}
                     caption={props.props.labels.toolDescription}
+                    isLoading={isLoading}
                 >
                     <Select
                         label={props.props.common.toolLabel}
@@ -92,6 +148,6 @@ export const HarnessHubBase = (props: HarnessHubBaseProps) => (
                     />
                 </Section>
             </Stack>
-        )}
-    </Page>
-)
+        </Page>
+    )
+}

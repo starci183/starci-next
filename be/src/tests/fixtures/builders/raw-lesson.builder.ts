@@ -1,9 +1,10 @@
-import type { LessonSourceFile } from "@modules/domain/lesson/lesson-import.contracts"
+import type { LessonSourceFile } from "@modules/domain/lesson"
 
 /** The files of a lesson folder in the topic-based format (`raw/essentials/<topic>/<lesson>`), the smallest that imports. */
 
 const SEP = "<!-- @starci/seperator -->"
 const fileOf = (path: string, text: string): LessonSourceFile => ({ path, text, sha256: `sha-${path}` })
+/** Formats one separator-delimited markdown field. */
 export const field = (name: string, value: string): string => `# ${name}\n${SEP}\n${value}\n${SEP}\n`
 
 const root = (extra: string): string =>
@@ -23,16 +24,16 @@ const section = (title: string): string =>
 /** The story the opener tells (essentials-quiz@1): `story` on top, an `event` and an `insight` on each question. */
 export const STORY_QUIZ = {
     story: `story:
-  title: { vi: "Đêm Black Friday", en: "Black Friday night" }
-  body: { vi: "Cổng thanh toán chậm dần.", en: "The payment gateway slows down." }
+  title: { vi: "Black Friday night (vi)", en: "Black Friday night" }
+  body: { vi: "Payment gateway slows down (vi).", en: "The payment gateway slows down." }
 `,
     event: (n: number): string => `
-    event: { at: "21:0${n}", text: { vi: "Diễn biến ${n}", en: "Development ${n}" } }`,
+    event: { at: "21:0${n}", text: { vi: "Development ${n} (vi)", en: "Development ${n}" } }`,
     insight: (n: number): string => `
     insight:
-      essence: { vi: "Bản chất ${n}", en: "Essence ${n}" }
-      why: { vi: "Vì sao ${n}", en: "Why ${n}" }
-      interview: { vi: "Phỏng vấn ${n}", en: "Interview ${n}" }`,
+      essence: { vi: "Essence ${n} (vi)", en: "Essence ${n}" }
+      why: { vi: "Why ${n} (vi)", en: "Why ${n}" }
+      interview: { vi: "Interview ${n} (vi)", en: "Interview ${n}" }`,
 }
 
 /** What the opener of the builder carries beyond its questions: the story and, per question, its event and insight. */
@@ -68,7 +69,7 @@ scenarios:
     brief: "Do it"
     invariant: effect-once
     expected:
-      vi: "Sổ in verdict OK"
+      vi: "The ledger prints verdict OK (vi)"
       en: "The ledger prints verdict OK"
     concepts: [c]
     command: "npm test -- --scenario happy-path"
@@ -78,11 +79,11 @@ scenarios:
 export const CHALLENGES = `
 tiers:
   - tier: easy
-    title: { vi: "Dễ", en: "Easy" }
+    title: { vi: "Easy (vi)", en: "Easy" }
     hiddenScenarios:
       - id: h-easy
         command: "npm test -- --scenario h-easy"
-        brief: { vi: "Ẩn", en: "Hidden" }
+        brief: { vi: "Hidden (vi)", en: "Hidden" }
         concepts: [c]
     rubric:
       - { id: r1, critical: true, score: 40, criterion: { vi: "R", en: "R" } }
@@ -95,6 +96,7 @@ tiers:
   - { tier: easy, file: hidden/tests/easy.test.ts, writeTo: scenarios/hidden/easy.test.ts, solution: hidden/solutions/easy, scenarios: [h-easy] }
 `
 
+/** Builds the minimal set of source files for a raw lesson folder. */
 export const lessonFiles = (
     rootExtra: string,
     scenarios: string = SCENARIOS,
@@ -115,19 +117,19 @@ export const lessonFiles = (
     fileOf("hidden/tests/easy.test.ts", "// hidden test"),
 ]
 
-/** One test of the Tìm sạn bug pack (essentials-bugs@1); `extra` adds lines to the entry. */
+/** One test of the bug-hunt pack (essentials-bugs@1); `extra` adds lines to the entry. */
 export const bugTestOf = (id: string, essence: string | null, extra = ""): string => `  - id: ${id}
     command: "npm test -- --scenario ${id}"
     essence: ${essence ?? "null"}
     title: { vi: "Test ${id}", en: "Test ${id}" }
-    pass: { vi: "Đúng vì ${id}", en: "Right because ${id}" }
-    fail: { vi: "Chưa pass vì ${id}", en: "Not yet because ${id}" }
-    expected: { vi: "mong đợi ${id}", en: "expected ${id}" }
-    received: { vi: "thực tế", en: "received" }
+    pass: { vi: "Right because ${id} (vi)", en: "Right because ${id}" }
+    fail: { vi: "Not yet because ${id} (vi)", en: "Not yet because ${id}" }
+    expected: { vi: "expected ${id} (vi)", en: "expected ${id}" }
+    received: { vi: "received (vi)", en: "received" }
     hints:
-      - { vi: "Gợi ý 1 ${id}", en: "Hint 1 ${id}" }
-      - { vi: "Gợi ý 2 ${id}", en: "Hint 2 ${id}" }
-      - { vi: "Gợi ý 3 ${id}", en: "Hint 3 ${id}" }${extra}`
+      - { vi: "Hint 1 ${id} (vi)", en: "Hint 1 ${id}" }
+      - { vi: "Hint 2 ${id} (vi)", en: "Hint 2 ${id}" }
+      - { vi: "Hint 3 ${id} (vi)", en: "Hint 3 ${id}" }${extra}`
 
 /** The bug pack: the happy path, one test per opener question and the final test, last. */
 export const BUG_TESTS: string = `schema: starci-next-seed-standard/essentials-bugs@1
@@ -142,9 +144,9 @@ patterns:
     status: ready
     repo: github.com/starci183/patterns-demo
     path: saga/src/modules/platform/event-bus
-    where: { vi: "Ở platform", en: "In platform" }
-    howFar: { vi: "Mọi sự kiện rời service", en: "Every event that leaves" }
-    whenDown: { vi: "Relay chạy lại", en: "The relay resumes" }
+    where: { vi: "In platform (vi)", en: "In platform" }
+    howFar: { vi: "Every event that leaves (vi)", en: "Every event that leaves" }
+    whenDown: { vi: "The relay resumes (vi)", en: "The relay resumes" }
     files:
       - { path: event-bus.service.ts, note: { vi: "publish()", en: "publish()" } }
     snippet: { lang: ts, file: complete.handler.ts, code: "await bus.publish(manager, event)" }
@@ -152,14 +154,14 @@ patterns:
     status: soon
 `
 
-/** The files a five-part lesson adds: the Bản chất reading, the bug pack with its buggy source, and the Pattern stacks. */
+/** The files a five-part lesson adds: the Essence reading, the bug pack with its buggy source, and the Pattern stacks. */
 export const fivePartFiles = (
     bugs: string = BUG_TESTS,
     patterns: string = PATTERNS,
 ): ReadonlyArray<LessonSourceFile> => [
     fileOf(
         "sections/2-essence/vi.md",
-        field("title", "Bản chất") + field("body", "## 2.1.3. Giải thích code\nBản chất: x"),
+        field("title", "Essence (vi)") + field("body", "## 2.1.3. Code walkthrough\nEssence: x"),
     ),
     fileOf("sections/2-essence/en.md", field("title", "Essence") + field("body", "## 2.1.3. Code\nEssence: x")),
     fileOf("bugs/tests.yaml", bugs),

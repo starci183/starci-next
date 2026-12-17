@@ -1,18 +1,12 @@
-import { randomUUID } from "node:crypto"
-import { createServer, type IncomingMessage, type Server } from "node:http"
-import type { AddressInfo } from "node:net"
+import { openLoopbackServer, type LoopbackServer } from "@modules/platform/http"
+import { SystemIdsService } from "@modules/platform/ids"
 import type { FlowSink, OpenedSink, SinkEvent } from "./check-flow.port"
 
 /** The most events one sink keeps, and the bytes of one event. */
 export const SINK_EVENTS_MAX = 50
 export const SINK_EVENT_BYTES_MAX = 65_536
 
-const headersOf = (request: IncomingMessage): Record<string, string> =>
-    Object.fromEntries(
-        Object.entries(request.headers).flatMap(([name, value]) =>
-            typeof value === "string" ? [[name, value]] : Array.isArray(value) ? [[name, value.join(", ")]] : [],
-        ),
-    )
+const ids = new SystemIdsService()
 
 /**
  * A sink on the learner's own machine: a listener on 127.0.0.1 that keeps what the learner's app POSTs to
@@ -20,15 +14,14 @@ const headersOf = (request: IncomingMessage): Record<string, string> =>
  */
 export class LocalFlowSink implements FlowSink {
     private readonly events = new Map<string, Array<SinkEvent>>()
-    private server: Server | null = null
-    private port = 0
+    private server: LoopbackServer | null = null
 
     /** Opens a sink, starting the listener on first use. */
     async open(): Promise<OpenedSink> {
-        await this.listen()
-        const id = randomUUID()
+        const server = await this.listen()
+        const id = ids.next()
         this.events.set(id, [])
-        return { id, url: `http://127.0.0.1:${this.port}/sink/${id}` }
+        return { id, url: `http://127.0.0.1:${server.port}/sink/${id}` }
     }
 
     /** The events received so far. */
@@ -46,41 +39,24 @@ export class LocalFlowSink implements FlowSink {
     stop(): Promise<void> {
         const server = this.server
         this.server = null
-        return server === null
-            ? Promise.resolve()
-            : new Promise<void>((resolve) => {
-                  server.close(() => resolve())
-              })
+        return server === null ? Promise.resolve() : server.close()
     }
 
-    private listen(): Promise<void> {
-        if (this.server !== null) return Promise.resolve()
-        const server = createServer((request, response) => {
-            const id = /^\/sink\/([\w-]+)$/u.exec(request.url ?? "")?.[1]
-            const list = id === undefined ? undefined : this.events.get(id)
-            if (request.method !== "POST" || list === undefined) {
-                response.writeHead(404).end()
-                return
-            }
-            const chunks: Array<Buffer> = []
-            let size = 0
-            request.on("data", (chunk: Buffer) => {
-                size += chunk.length
-                if (size <= SINK_EVENT_BYTES_MAX) chunks.push(chunk)
-            })
-            request.on("end", () => {
-                if (size <= SINK_EVENT_BYTES_MAX && list.length < SINK_EVENTS_MAX) {
-                    list.push({ headers: headersOf(request), body: Buffer.concat(chunks).toString("utf8") })
+    private async listen(): Promise<LoopbackServer> {
+        if (this.server !== null) return this.server
+        const server = await openLoopbackServer({
+            maxBytes: SINK_EVENT_BYTES_MAX,
+            onRequest: (request) => {
+                const id = /^\/sink\/([\w-]+)$/u.exec(request.url)?.[1]
+                const list = id === undefined ? undefined : this.events.get(id)
+                if (request.method !== "POST" || list === undefined) return 404
+                if (request.body !== null && list.length < SINK_EVENTS_MAX) {
+                    list.push({ headers: request.headers, body: request.body })
                 }
-                response.writeHead(202).end()
-            })
+                return 202
+            },
         })
         this.server = server
-        return new Promise<void>((resolve) => {
-            server.listen(0, "127.0.0.1", () => {
-                this.port = (server.address() as AddressInfo).port
-                resolve()
-            })
-        })
+        return server
     }
 }

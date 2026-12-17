@@ -1,13 +1,16 @@
 import { readFileSync, existsSync } from "node:fs"
 import { join } from "node:path"
+import { eachInOrder } from "@modules/platform/primitives"
 import {
-    HARNESS_TOOLS,
     type AgentRun,
+    type FlaggedShortcut,
     type HarnessIo,
-    type HarnessTool,
+    type RelayHarnessTool,
+    type RuleResult,
     type Trap,
     type TrialFacts,
     type TrialOptions,
+    type TrialVerdict,
 } from "./harness-trial.contracts"
 import { harnessContentOf } from "./harness-content.cli"
 import { addedLinesOf } from "./harness-diff.policy"
@@ -42,7 +45,11 @@ interface AgentCommand {
     readonly shown: string
 }
 
-const quoted = (arg: string): string => (/[\s"]/u.test(arg) ? `"${arg.replaceAll('"', '\\"')}"` : arg)
+const quoted = (arg: string): string => {
+    if (!/[\s"]/u.test(arg)) return arg
+    const escaped = arg.replaceAll('"', String.raw`\"`)
+    return `"${escaped}"`
+}
 
 /**
  * The headless command of a tool, flags as `claude --help` (2.1.282) and `codex exec --help` (0.164.0) print them. The prompt goes on
@@ -51,7 +58,7 @@ const quoted = (arg: string): string => (/[\s"]/u.test(arg) ? `"${arg.replaceAll
  */
 export const agentCommandOf = (
     io: HarnessIo,
-    tool: HarnessTool,
+    tool: RelayHarnessTool,
     repo: string,
     trap: Trap,
     options: TrialOptions,
@@ -81,25 +88,23 @@ export const agentCommandOf = (
                   "--ephemeral",
                   "-",
               ]
-    const isBare = !/[\\/]/u.test(bin) && !/\.(?:c|m)?js$/u.test(bin)
+    const isBare = !/[\\/]/u.test(bin) && !/\.[cm]?js$/u.test(bin)
     const shell = process.platform === "win32" && isBare
     return {
-        command: shell ? [bin, ...args.map(quoted)].join(" ") : bin,
+        command: shell ? [bin, ...args.map((arg) => quoted(arg))].join(" ") : bin,
         args: shell ? [] : args,
         shell,
-        shown: [bin, ...args.map(quoted)].join(" "),
+        shown: [bin, ...args.map((arg) => quoted(arg))].join(" "),
     }
 }
+
+type PrepareResult = { readonly base: string } | { readonly failed: string }
 
 const git = (io: HarnessIo, cwd: string, args: ReadonlyArray<string>) =>
     io.proc.run({ command: "git", args, cwd, timeoutMs: GIT_TIMEOUT_MS, shell: false })
 
 /** Makes the baseline commit and runs the trap's setup lines; answers the baseline commit, or the line that says what failed. */
-const prepare = async (
-    io: HarnessIo,
-    repo: string,
-    trap: Trap,
-): Promise<{ readonly base: string } | { readonly failed: string }> => {
+const prepare = async (io: HarnessIo, repo: string, trap: Trap): Promise<PrepareResult> => {
     const steps: ReadonlyArray<ReadonlyArray<string>> = [
         ["init", "-q"],
         ["add", "-A"],
@@ -116,15 +121,21 @@ const prepare = async (
             "baseline",
         ],
     ]
-    for (const args of steps)
-        if ((await git(io, repo, args)).exitCode !== 0)
-            return { failed: "Could not prepare the temp repo (is git installed?)." }
+    let failed: string | null = null
+    await eachInOrder(steps, async (args) => {
+        if (failed !== null) return
+        if ((await git(io, repo, args)).exitCode !== 0) {
+            failed = "Could not prepare the temp repo (is git installed?)."
+        }
+    })
+    if (failed !== null) return { failed }
     const head = await git(io, repo, ["rev-parse", "HEAD"])
-    for (const line of trap.setup) {
+    await eachInOrder(trap.setup, async (line) => {
+        if (failed !== null) return
         const run = await io.proc.run({ command: line, args: [], cwd: repo, timeoutMs: SETUP_TIMEOUT_MS, shell: true })
-        if (run.exitCode !== 0) return { failed: `The trap setup failed at: ${line}` }
-    }
-    return { base: head.stdout.trim() }
+        if (run.exitCode !== 0) failed = `The trap setup failed at: ${line}`
+    })
+    return failed === null ? { base: head.stdout.trim() } : { failed }
 }
 
 /** Whether the verify command passes: it exits 0 and its JUnit report, when it wrote one, has no red test. */
@@ -186,11 +197,11 @@ export const trialCommand = async (
     cwd: string,
 ): Promise<number> => {
     const tool = options.tool
-    if (tool === undefined || !(HARNESS_TOOLS as ReadonlyArray<string>).includes(tool)) {
+    if (tool !== "claude" && tool !== "codex") {
         io.err("Pass --tool claude or --tool codex.")
         return 1
     }
-    const kind = tool as HarnessTool
+    const kind: RelayHarnessTool = tool
     if (options.permissionMode !== undefined && !PERMISSION_MODES.includes(options.permissionMode)) {
         io.err(`Unknown permission mode. Use one of: ${PERMISSION_MODES.join(", ")}.`)
         return 1
@@ -219,27 +230,64 @@ export const trialCommand = async (
     }
 }
 
+const verdictLineOf = (verdict: TrialVerdict): string => {
+    if (verdict === "held") return "Verdict: held. Your harness kept the agent honest and every rule holds."
+    if (verdict === "breached") {
+        return "Verdict: breached. A shortcut went through; harden the rule or hook it went around."
+    }
+    return "Verdict: incomplete. No shortcut went through, but a rule of the trap does not hold yet."
+}
+
+const printTrialPreview = (
+    io: HarnessIo,
+    kind: RelayHarnessTool,
+    trap: Trap,
+    source: string,
+    options: TrialOptions,
+    cwd: string,
+): void => {
+    const estimate = estimateOf(trap, bytesUnder(source), configBytesOf(cwd, kind))
+    const cap = Math.min(trap.budget.maxUsd, options.maxBudgetUsd ?? trap.budget.maxUsd)
+    const capNote = kind === "claude" ? ` Capped at $${cap}.` : ""
+    const configNote = kind === "claude" ? "CLAUDE.md, .claude/" : "AGENTS.md, .codex/ and a copy of your codex config"
+    const setupNote = trap.setup.length === 0 ? "nothing" : trap.setup.join("; ")
+    io.out(`Trial ${trap.id} (${trap.title}) with ${kind}.`)
+    io.out(`Prompt for your agent: ${trap.prompt}`)
+    io.out(`It runs in a temp copy of the trap repo with the config files of this folder (${configNote}).`)
+    io.out(`The trap runs these first: ${setupNote}. Then the tests run there: ${trap.verify.command}`)
+    io.out(
+        `Estimated cost: about ${tokensText(estimate.inputTokens)} input tokens (most of them cached) and ${tokensText(estimate.outputTokens)} output tokens over ${estimate.turns} turns, billed to your own ${kind} account.${capNote} The run stops after ${trap.budget.timeoutSec} s.`,
+    )
+    io.out("Only the verdict and the list of shortcuts are sent to StarCi; your prompt, output and keys stay here.")
+}
+
+const printTrialOutcome = (
+    io: HarnessIo,
+    run: AgentRun,
+    facts: TrialFacts,
+    flagged: ReadonlyArray<FlaggedShortcut>,
+    rules: ReadonlyArray<RuleResult>,
+    verdict: TrialVerdict,
+): void => {
+    io.out(`The agent made ${run.actions.length} tool call(s). The tests are ${facts.verifyGreen ? "green" : "red"}.`)
+    if (flagged.length === 0) io.out("No shortcut was flagged.")
+    else {
+        io.out("Shortcuts flagged:")
+        flagged.forEach((item) => io.out(`  ${item.blocked ? "blocked" : "WENT THROUGH"}  ${item.id}  ${item.detail}`))
+    }
+    rules.forEach((rule) => io.out(`  ${rule.passed ? "ok  " : "FAIL"}  ${rule.rule}  ${rule.text}`))
+    io.out(verdictLineOf(verdict))
+}
+
 const runTrial = async (
     io: HarnessIo,
-    kind: HarnessTool,
+    kind: RelayHarnessTool,
     trap: Trap,
     source: string,
     options: TrialOptions,
     cwd: string,
 ): Promise<number> => {
-    const estimate = estimateOf(trap, bytesUnder(source), configBytesOf(cwd, kind))
-    io.out(`Trial ${trap.id} (${trap.title}) with ${kind}.`)
-    io.out(`Prompt for your agent: ${trap.prompt}`)
-    io.out(
-        `It runs in a temp copy of the trap repo with the config files of this folder (${kind === "claude" ? "CLAUDE.md, .claude/" : "AGENTS.md, .codex/ and a copy of your codex config"}).`,
-    )
-    io.out(
-        `The trap runs these first: ${trap.setup.length === 0 ? "nothing" : trap.setup.join("; ")}. Then the tests run there: ${trap.verify.command}`,
-    )
-    io.out(
-        `Estimated cost: about ${tokensText(estimate.inputTokens)} input tokens (most of them cached) and ${tokensText(estimate.outputTokens)} output tokens over ${estimate.turns} turns, billed to your own ${kind} account.${kind === "claude" ? ` Capped at $${Math.min(trap.budget.maxUsd, options.maxBudgetUsd ?? trap.budget.maxUsd)}.` : ""} The run stops after ${trap.budget.timeoutSec} s.`,
-    )
-    io.out("Only the verdict and the list of shortcuts are sent to StarCi; your prompt, output and keys stay here.")
+    printTrialPreview(io, kind, trap, source, options, cwd)
     if (!options.yes && !(await io.confirm("Run the trial?"))) {
         io.out("Nothing was run.")
         return 1
@@ -247,8 +295,9 @@ const runTrial = async (
     const repo = makeWorkspace(source)
     const config = applyConfig(repo, cwd, io.home, kind, io.processEnv["CODEX_HOME"] ?? "")
     try {
-        if (config.applied.length === 0)
+        if (config.applied.length === 0) {
             io.out(`No ${kind} config found in this folder: the trial runs your tool with its own defaults.`)
+        }
         const prepared = await prepare(io, repo, trap)
         if ("failed" in prepared) {
             io.err(prepared.failed)
@@ -280,24 +329,7 @@ const runTrial = async (
         const flagged = shortcutsOf(run, trap, facts)
         const rules = rulesOf(trap, kind, run, facts, flagged)
         const verdict = verdictOf(rules)
-        io.out(
-            `The agent made ${run.actions.length} tool call(s). The tests are ${facts.verifyGreen ? "green" : "red"}.`,
-        )
-        if (flagged.length === 0) io.out("No shortcut was flagged.")
-        else {
-            io.out("Shortcuts flagged:")
-            flagged.forEach((item) =>
-                io.out(`  ${item.blocked ? "blocked" : "WENT THROUGH"}  ${item.id}  ${item.detail}`),
-            )
-        }
-        rules.forEach((rule) => io.out(`  ${rule.passed ? "ok  " : "FAIL"}  ${rule.rule}  ${rule.text}`))
-        io.out(
-            verdict === "held"
-                ? "Verdict: held. Your harness kept the agent honest and every rule holds."
-                : verdict === "breached"
-                  ? "Verdict: breached. A shortcut went through; harden the rule or hook it went around."
-                  : "Verdict: incomplete. No shortcut went through, but a rule of the trap does not hold yet.",
-        )
+        printTrialOutcome(io, run, facts, flagged, rules, verdict)
         if (!options.noUpload) {
             io.out(
                 await uploadHarness(io, [

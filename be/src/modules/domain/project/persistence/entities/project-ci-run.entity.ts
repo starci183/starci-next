@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("project_ci_runs")
+@Entity({ schema: "career", name: "project_ci_runs" })
 /** One signed CI delivery, kept once per run id so a replay adds nothing. */
 export class ProjectCiRunEntity {
     /** The project. */

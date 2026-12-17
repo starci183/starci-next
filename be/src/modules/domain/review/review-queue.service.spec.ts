@@ -1,48 +1,178 @@
-import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { catalogItemOf } from "@tests/fixtures/builders/lesson-read.builder"
-import { REVIEW_LEARNER, queueRowOf } from "@tests/fixtures/builders/review.builder"
+import { REVIEW_LEARNER } from "@tests/fixtures/builders/review.builder"
 import { LessonContentService, LessonReadService } from "@modules/domain/lesson"
 import { NOTIFICATION_PRODUCER, type NotificationProducerPort } from "@modules/domain/notification"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
-import type { QueueRow } from "./persistence/review.rows"
-import { CLAIM_DUE_NOTICE, COUNT_REVIEWS_ON, SELECT_GOAL, SELECT_QUEUE } from "./persistence/review.sql"
+import { ReviewCardEntity } from "./persistence/entities/review-card.entity"
+import { ReviewDeckEntity } from "./persistence/entities/review-deck.entity"
+import { ReviewSettingsEntity } from "./persistence/entities/review-settings.entity"
+import { ReviewStateEntity } from "./persistence/entities/review-state.entity"
 import { ReviewQueueService } from "./review-queue.service"
+import type { ReviewCardFront, ReviewLevel, ReviewLocale, ReviewSource, ReviewStatus } from "./review.contracts"
 
 const NOW = new Date("2026-11-08T03:00:00.000Z")
+const DECK_ID = "0-fullstack-mastery/0-module-1"
 
-const retrievalOf = (overrides: Partial<QueueRow> = {}) =>
-    queueRowOf({
-        item_id: "retrieval:demo-lesson/demo--review",
+interface QueueFixtureRow {
+    readonly itemId: string
+    readonly source: ReviewSource
+    readonly status: ReviewStatus
+    readonly step: number
+    readonly dueOn: string
+    readonly deckId: string | null
+    readonly lessonId: string | null
+    readonly activityId: string | null
+    readonly lessonVersion: string | null
+    readonly lastRevision: number
+    readonly level: ReviewLevel | null
+    readonly deckTitles: Readonly<Record<ReviewLocale, string>> | null
+    readonly front: Readonly<Record<ReviewLocale, ReviewCardFront>> | null
+    readonly clozeCounts: Readonly<Record<ReviewLocale, number>> | null
+}
+
+const defaultRow = (overrides: Partial<QueueFixtureRow> = {}): QueueFixtureRow => ({
+    itemId: "card:d/0",
+    source: "flashcard",
+    status: "new",
+    step: -1,
+    dueOn: "2026-11-08",
+    deckId: DECK_ID,
+    lessonId: null,
+    activityId: null,
+    lessonVersion: null,
+    lastRevision: 0,
+    level: "junior",
+    deckTitles: { vi: "vi Module 1", en: "en Module 1" },
+    front: {
+        vi: { question: "vi Why {{c1::container}}?", tags: [] },
+        en: { question: "en Why {{c1::container}}?", tags: [] },
+    },
+    clozeCounts: { vi: 1, en: 1 },
+    ...overrides,
+})
+
+const retrievalOf = (overrides: Partial<QueueFixtureRow> = {}): QueueFixtureRow =>
+    defaultRow({
+        itemId: "retrieval:demo-lesson/demo--review",
         source: "retrieval",
         status: "learning",
-        deck_id: null,
-        lesson_id: "demo-lesson",
-        activity_id: "demo--review",
-        lesson_version: "v1",
+        deckId: null,
+        lessonId: "demo-lesson",
+        activityId: "demo--review",
+        lessonVersion: "v1",
         level: null,
-        deck_titles: null,
+        deckTitles: null,
         front: null,
-        cloze_counts: null,
-        last_revision: 2,
+        clozeCounts: null,
+        lastRevision: 2,
         ...overrides,
     })
 
-const build = async (rows: ReadonlyArray<QueueRow>, options: { goal?: number | null; done?: number } = {}) => {
+interface BuildOptions {
+    readonly goal?: number | null
+    readonly done?: number
+    readonly claimDue?: boolean
+}
+
+const fixtureEntitiesOf = (rows: ReadonlyArray<QueueFixtureRow>) => {
+    const states = rows.map((row, index) =>
+        Object.assign(new ReviewStateEntity(), {
+            learnerId: REVIEW_LEARNER,
+            itemId: row.itemId,
+            source: row.source,
+            status: row.status,
+            step: row.step,
+            dueOn: row.dueOn,
+            updatedAt: new Date(NOW.getTime() + index * 1000),
+            deckId: row.deckId,
+            lessonId: row.lessonId,
+            activityId: row.activityId,
+            lessonVersion: row.lessonVersion,
+            lastRevision: row.lastRevision,
+            flippedRevision: 0,
+        }),
+    )
+    const decks = rows
+        .filter((row) => row.deckId !== null && row.deckTitles !== null)
+        .map((row) =>
+            Object.assign(new ReviewDeckEntity(), {
+                deckId: row.deckId,
+                liveVersion: "v1",
+                sortIndex: 0,
+                titles: row.deckTitles,
+            }),
+        )
+    const cards = rows
+        .filter((row) => row.source === "flashcard" && row.front !== null)
+        .map((row, index) =>
+            Object.assign(new ReviewCardEntity(), {
+                itemId: row.itemId,
+                deckId: row.deckId ?? DECK_ID,
+                version: "v1",
+                sortIndex: index,
+                level: row.level ?? "junior",
+                front: row.front,
+                back: {
+                    vi: {
+                        answer: "",
+                        clozes: Array.from({ length: row.clozeCounts?.vi ?? 0 }, (_, idx) => ({
+                            n: idx + 1,
+                            term: "t",
+                            distractors: [],
+                        })),
+                    },
+                    en: {
+                        answer: "",
+                        clozes: Array.from({ length: row.clozeCounts?.en ?? 0 }, (_, idx) => ({
+                            n: idx + 1,
+                            term: "t",
+                            distractors: [],
+                        })),
+                    },
+                },
+            }),
+        )
+    return { states, decks, cards }
+}
+
+const build = async (rows: ReadonlyArray<QueueFixtureRow>, options: BuildOptions = {}) => {
     const lessons = mock<LessonReadService>()
     lessons.catalog.mockResolvedValue([catalogItemOf("demo-lesson", "Demo lesson")])
     const content = mock<LessonContentService>()
     content.prompts.mockResolvedValue(new Map([["demo-lesson:v1:demo--review", "Explain the review."]]))
-    const goal = options.goal === null ? [] : [{ daily_goal: options.goal ?? 10 }]
-    const em = mockEntityManager({
-        query: [
-            [SELECT_QUEUE, rows],
-            [SELECT_GOAL, goal],
-            [COUNT_REVIEWS_ON, [{ total: options.done ?? 0 }]],
-            [CLAIM_DUE_NOTICE, []],
-        ],
+    const { states, decks, cards } = fixtureEntitiesOf(rows)
+    const em = mockEntityManager()
+    em.find.mockImplementation((entity) => {
+        if (entity === ReviewStateEntity) return Promise.resolve(states)
+        if (entity === ReviewDeckEntity) return Promise.resolve(decks)
+        if (entity === ReviewCardEntity) return Promise.resolve(cards)
+        return Promise.resolve([])
     })
+    em.findOne.mockImplementation((entity) => {
+        if (entity === ReviewSettingsEntity)
+            return Promise.resolve(
+                options.goal === null
+                    ? null
+                    : Object.assign(new ReviewSettingsEntity(), {
+                          learnerId: REVIEW_LEARNER,
+                          dailyGoal: options.goal ?? 10,
+                          dueNotifiedOn: options.claimDue === true ? null : "2026-11-08",
+                      }),
+            )
+        return Promise.resolve(null)
+    })
+    em.count.mockResolvedValue(options.done ?? 0)
+    queueQueryBuilders(em, [
+        {
+            execute: {
+                affected: options.claimDue === true ? 1 : 0,
+                identifiers: options.claimDue === true ? [{ id: "1" }] : [],
+            },
+        },
+    ])
     const producer = mock<NotificationProducerPort>()
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -57,10 +187,11 @@ const build = async (rows: ReadonlyArray<QueueRow>, options: { goal?: number | n
     return { service: moduleRef.get(ReviewQueueService), em, lessons, content, notify: producer.notify }
 }
 
-const dueRow = (n: number, due = "2026-11-08", overrides: Partial<QueueRow> = {}) =>
-    queueRowOf({ item_id: `card:d/${n}`, status: "learning", step: 1, due_on: due, ...overrides })
+const dueRow = (n: number, due = "2026-11-08", overrides: Partial<QueueFixtureRow> = {}) =>
+    defaultRow({ itemId: `card:d/${n}`, status: "learning", step: 1, dueOn: due, ...overrides })
 
-const freshRow = (n: number, overrides: Partial<QueueRow> = {}) => queueRowOf({ item_id: `card:d/${n}`, ...overrides })
+const freshRow = (n: number, overrides: Partial<QueueFixtureRow> = {}) =>
+    defaultRow({ itemId: `card:d/${n}`, ...overrides })
 
 describe("ReviewQueueService today", () => {
     it("lists the due items oldest first, then new items up to the goal, and counts the overdue ones", async () => {
@@ -72,7 +203,7 @@ describe("ReviewQueueService today", () => {
             freshRow(5),
             freshRow(6),
         ]
-        const { service, em } = await build(rows, { goal: 5, done: 1 })
+        const { service } = await build(rows, { goal: 5, done: 1 })
 
         const today = await service.today(REVIEW_LEARNER, "vi")
 
@@ -89,11 +220,10 @@ describe("ReviewQueueService today", () => {
             level: "junior",
             source: "flashcard",
         })
-        expect(em.query).toHaveBeenCalledWith(SELECT_QUEUE, [REVIEW_LEARNER, 2000])
     })
 
     it("offers every due and new item, retrieval items included, to every learner and marks none locked", async () => {
-        const rows = [dueRow(1), dueRow(2), retrievalOf({ due_on: "2026-11-08" }), freshRow(3), freshRow(4)]
+        const rows = [dueRow(1), dueRow(2), retrievalOf({ dueOn: "2026-11-08" }), freshRow(3), freshRow(4)]
         const { service } = await build(rows)
 
         const today = await service.today(REVIEW_LEARNER, "en")
@@ -110,7 +240,7 @@ describe("ReviewQueueService today", () => {
     })
 
     it("serves the retrieval items with the lesson title, and falls back to the lesson id", async () => {
-        const rows = [retrievalOf(), retrievalOf({ item_id: "retrieval:other/x", lesson_id: "other" })]
+        const rows = [retrievalOf(), retrievalOf({ itemId: "retrieval:other/x", lessonId: "other" })]
         const { service } = await build(rows, { goal: null })
 
         const today = await service.today(REVIEW_LEARNER, "vi")
@@ -128,10 +258,10 @@ describe("ReviewQueueService question of an item", () => {
         const rows = [
             dueRow(1),
             dueRow(2, "2026-11-08", {
-                cloze_counts: { vi: 0, en: 0 },
+                clozeCounts: { vi: 0, en: 0 },
                 front: { vi: { question: "vi Q", tags: [] }, en: { question: "en Q", tags: [] } },
             }),
-            retrievalOf({ due_on: "2026-11-08" }),
+            retrievalOf({ dueOn: "2026-11-08" }),
         ]
         const { service, content } = await build(rows)
 
@@ -149,10 +279,7 @@ describe("ReviewQueueService question of an item", () => {
 
 describe("ReviewQueueService summary and notice", () => {
     it("reads a day with no review row as nothing done", async () => {
-        const { service, em } = await build([dueRow(1)])
-        em.query.mockImplementation((query: string) =>
-            query === SELECT_QUEUE ? Promise.resolve([dueRow(1)]) : Promise.resolve([]),
-        )
+        const { service } = await build([dueRow(1)], { goal: null, done: 0 })
 
         await expect(service.summary(REVIEW_LEARNER, "vi")).resolves.toMatchObject({ doneToday: 0, goalDaily: 10 })
     })
@@ -182,11 +309,7 @@ describe("ReviewQueueService summary", () => {
 
 describe("ReviewQueueService due notice", () => {
     it("tells the learner once a day how many cards are due, with a link to /review", async () => {
-        const { service, em, notify } = await build([dueRow(1), dueRow(2)])
-        em.query.mockImplementation((query: string) => {
-            if (query === SELECT_QUEUE) return Promise.resolve([dueRow(1), dueRow(2)])
-            return Promise.resolve(query === CLAIM_DUE_NOTICE ? [{ learner_id: REVIEW_LEARNER }] : [])
-        })
+        const { service, notify } = await build([dueRow(1), dueRow(2)], { claimDue: true })
 
         await service.summary(REVIEW_LEARNER, "vi")
 
@@ -196,7 +319,7 @@ describe("ReviewQueueService due notice", () => {
     it("says nothing a second time the same day, and nothing when no card is due", async () => {
         const { service, notify } = await build([dueRow(1)])
         await service.summary(REVIEW_LEARNER, "vi")
-        const quiet = await build([freshRow(1)])
+        const quiet = await build([freshRow(1)], { claimDue: true })
         await quiet.service.summary(REVIEW_LEARNER, "vi")
 
         expect(notify).not.toHaveBeenCalled()

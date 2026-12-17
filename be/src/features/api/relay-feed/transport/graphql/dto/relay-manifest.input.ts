@@ -44,10 +44,11 @@ export class RelayManifestInput {
     /** For a lesson task: the challenge tier (easy, medium, hard, insane) whose hidden scenarios are asked. */
     @Field(() => String, { nullable: true })
     @IsOptional()
+    @MaxLength(16)
     @IsIn(["easy", "medium", "hard", "insane"])
     challenge?: string
 
-    /** For a lesson task: true to sign the Tìm sạn bug pack (its tarball and its tests). */
+    /** For a lesson task: true to sign the bug-hunt pack (its tarball and its tests). */
     @Field(() => Boolean, { nullable: true })
     @IsOptional()
     @IsBoolean()
@@ -56,6 +57,7 @@ export class RelayManifestInput {
     /** For a harness trial task: the tool whose headless run the manifest is for. */
     @Field(() => String, { nullable: true })
     @IsOptional()
+    @MaxLength(16)
     @IsIn(["claude", "codex"])
     tool?: string
 }

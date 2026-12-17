@@ -29,7 +29,7 @@ This roster declares names only. Store credential values in sealed custody and m
 | `GITHUB_CLIENT_ID`, `GITHUB_CALLBACK_URL` | Core API GitHub OAuth app client and callback (`<api>/auth/github/callback`); an unset `GITHUB_CLIENT_ID` keeps the GitHub door off |
 | `GITHUB_CLIENT_SECRET` | Core API GitHub OAuth app client secret, read only when `GITHUB_CLIENT_ID` is set; the API reads `GITHUB_CLIENT_SECRET_FILE` first |
 | `NEXT_PUBLIC_AUTH_GITHUB` | Product front-end: `false` keeps the GitHub button off |
-| `RELAY_MANIFEST_SIGNING_KEY` | Core API Ed25519 PEM (pkcs8) the task manifests of the learner relay are signed with; the core reads `RELAY_MANIFEST_SIGNING_KEY_FILE`; in dev the stack points it at `<stack data>/relay-dev/manifest-signing.pem`, made by `node scripts/integration/relay-manifest-key.mjs`; any other mode refuses to boot without it |
+| `RELAY_MANIFEST_SIGNING_KEY` | Core API Ed25519 PEM (pkcs8) the task manifests of the learner relay are signed with; the core reads `RELAY_MANIFEST_SIGNING_KEY_FILE`; in dev the stack points it at `<stack data>/relay-dev/manifest-signing.pem`, made by `node scripts/integration/relay-manifest-key.mts`; any other mode refuses to boot without it |
 | `RELAY_MANIFEST_SIGNING_KEY_FILE` | Host-local path of the manifest signing key file |
 | `STARCI_NEXT_MANIFEST_KEY` | Learner CLI (`starci-next`) only: the SPKI PEM of the public half, which it verifies manifests with; in dev `export STARCI_NEXT_MANIFEST_KEY="$(cat <stack data>/relay-dev/manifest-public.pem)"` |
 | `STARCI_NEXT_URL` | Learner CLI only: the StarCi origin (dev: `https://starci-next-api-dev.starci.org`, the core api on the tunnel, or `http://localhost:3280`, the ingress, which routes `/api`, `/graphql` and `/socket.io` to the core api) |
@@ -87,5 +87,26 @@ The core connection reads CORE_DB_POOL_MAX and CORE_DB_ACQUIRE_TIMEOUT for pool 
 
 | Key | Consumer |
 | --- | --- |
-| `CORE_DB_POOL_MAX` | Connection pool size |
-| `CORE_DB_ACQUIRE_TIMEOUT` | Connection pool wait |
+| `CORE_DB_POOL_MAX` | Learning API, worker, and CLI connection pool size |
+| `CORE_DB_ACQUIRE_TIMEOUT` | Learning API, worker, and CLI connection pool wait |
+| `IDENTITY_DB_URL` | Identity API and CLI database connection URL (host-local `IDENTITY_DB_URL_FILE` in dev) |
+| `IDENTITY_DB_SCHEMA` | Identity API and CLI schema (`identity`) |
+| `IDENTITY_DB_POOL_MAX` | Identity API and CLI connection pool size |
+| `IDENTITY_DB_ACQUIRE_TIMEOUT` | Identity API and CLI connection pool wait |
+| `COMMERCE_DB_URL` | Commerce API, worker, and CLI database connection URL (host-local `COMMERCE_DB_URL_FILE` in dev) |
+| `COMMERCE_DB_SCHEMA` | Commerce API, worker, and CLI schema (`commerce`) |
+| `COMMERCE_DB_POOL_MAX` | Commerce API, worker, and CLI connection pool size |
+| `COMMERCE_DB_ACQUIRE_TIMEOUT` | Commerce API, worker, and CLI connection pool wait |
+| `CAREER_DB_URL` | Career API, worker, and CLI database connection URL (host-local `CAREER_DB_URL_FILE` in dev) |
+| `CAREER_DB_SCHEMA` | Career API, worker, and CLI schema (`career`) |
+| `CAREER_DB_POOL_MAX` | Career API, worker, and CLI connection pool size |
+| `CAREER_DB_ACQUIRE_TIMEOUT` | Career API, worker, and CLI connection pool wait |
+
+## Messaging and queue settings
+
+| Key | Consumer |
+| --- | --- |
+| `BUS_TRANSPORT` | Domain APIs and workers event bus transport selector (`nats` or `memory`) |
+| `BUS_NATS_SERVERS` | Domain APIs and workers NATS JetStream server list |
+| `QUEUE_REDIS_HOST` | Background workers BullMQ Redis host |
+| `QUEUE_REDIS_PASSWORD` | Background workers BullMQ Redis password (optional in dev; reads `QUEUE_REDIS_PASSWORD_FILE`) |

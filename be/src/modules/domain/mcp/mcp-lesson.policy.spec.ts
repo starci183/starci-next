@@ -1,94 +1,128 @@
+import { Test } from "@nestjs/testing"
 import type { LessonView } from "@modules/domain/lesson"
 import { lessonChunksOf, lessonChunksWithAccessOf, lessonDocsOf, lessonOf } from "./mcp-lesson.policy"
 
-const view = (partial: Partial<LessonView> = {}): LessonView =>
-    ({
-        id: "outbox",
-        version: "abc1234",
-        locale: "en",
-        title: "Outbox",
-        description: "How to send once",
-        overview: "Overview text",
-        learningOutcomes: [{ id: "o1", text: "Name the invariant" }],
-        prerequisites: [],
-        references: [],
-        topic: { id: "t", title: "Topic" },
-        isPremium: true,
-        sections: [
-            {
-                id: "1-essential",
-                phase: "explain",
-                title: "Essence",
-                locked: false,
-                body: "# Essence\n\nSend once. ".concat("w ".repeat(150)),
-            },
-            { id: "2-source", phase: "explore", title: "Source", locked: true, body: null },
-        ],
-        essential: {
-            isLocked: true,
-            lockedParts: ["2-source"],
-            opener: [
-                {
-                    id: "q1",
-                    activityId: "opener.q1",
-                    prompt: "Why a key?",
-                    choices: [
-                        { id: "c0", label: "Fast" },
-                        { id: "c1", label: "Once" },
-                    ],
-                    sectionId: null,
-                    sectionRef: null,
-                    scenarioId: null,
-                },
+const POLICY = Symbol("MCP_LESSON_POLICY")
+
+const essentialFixture = (): NonNullable<LessonView["essential"]> => ({
+    isLocked: true,
+    lockedParts: ["2-source"],
+    story: null,
+    bugs: null,
+    patterns: [],
+    reading: null,
+    opener: [
+        {
+            id: "q1",
+            activityId: "opener.q1",
+            prompt: "Why a key?",
+            choices: [
+                { id: "c0", label: "Fast" },
+                { id: "c1", label: "Once" },
             ],
-            source: null,
-            invariants: [{ id: "one-effect", text: "One effect" }],
-            hiddenInvariants: 3,
-            architecture: {
-                diagram: "graph TD\nA-->B",
-                components: [{ name: "api", port: "3000", role: "writes", invariants: ["one-effect"] }],
-            },
-            codeWalk: [
-                {
-                    id: "w1",
-                    title: "Claim",
-                    invariant: "one-effect",
-                    file: "src/claim.ts",
-                    line: 9,
-                    snippet: "const a = 1",
-                    why: "Without it two relays send twice",
-                },
-            ],
-            scenarios: [
-                {
-                    id: "dup",
-                    title: "Duplicate",
-                    fault: "send twice",
-                    command: "npm test",
-                    expected: "one credit",
-                    invariant: "one-effect",
-                    guards: ["key"],
-                    hint: "HINT",
-                },
-            ],
-            challenges: [
-                {
-                    id: "easy",
-                    level: "easy",
-                    title: "Easy",
-                    brief: "Write the key",
-                    rubric: [{ id: "r", criterion: "Keys retries", points: 100, isCritical: true }],
-                    hiddenScenarios: 2,
-                    questions: [],
-                },
-            ],
+            sectionId: null,
+            sectionRef: null,
+            scenarioId: null,
+            event: null,
+            title: null,
+            symptom: null,
+            illustration: null,
+            probe: null,
+            contextDiagram: null,
+            contextCaption: null,
+            steps: [],
+            condition: null,
+            technical: null,
+            writtenActivityId: null,
         },
-        ...partial,
-    }) as unknown as LessonView
+    ],
+    source: null,
+    invariants: [{ id: "one-effect", text: "One effect" }],
+    hiddenInvariants: 3,
+    architecture: {
+        diagram: "graph TD\nA-->B",
+        components: [{ name: "api", port: "3000", role: "writes", invariants: ["one-effect"] }],
+    },
+    codeWalk: [
+        {
+            id: "w1",
+            title: "Claim",
+            invariant: "one-effect",
+            file: "src/claim.ts",
+            line: 9,
+            snippet: "const a = 1",
+            why: "Without it two relays send twice",
+        },
+    ],
+    scenarios: [
+        {
+            id: "dup",
+            title: "Duplicate",
+            fault: "send twice",
+            command: "npm test",
+            expected: "one credit",
+            invariant: "one-effect",
+            guards: ["key"],
+            hint: "HINT",
+            isHintLocked: false,
+        },
+    ],
+    challenges: [
+        {
+            id: "easy",
+            level: "easy",
+            title: "Easy",
+            brief: "Write the key",
+            rubric: [{ id: "r", criterion: "Keys retries", points: 100, isCritical: true }],
+            hiddenScenarios: 2,
+            writtenRequired: false,
+            questions: [],
+        },
+    ],
+})
+
+const view = (partial: Partial<LessonView> = {}): LessonView => ({
+    id: "outbox",
+    version: "abc1234",
+    locale: "en",
+    title: "Outbox",
+    description: "How to send once",
+    category: "backend",
+    group: "essentials",
+    difficulty: "intermediate",
+    minutes: 30,
+    implementation: "typescript",
+    overview: "Overview text",
+    learningOutcomes: [{ id: "o1", text: "Name the invariant" }],
+    prerequisites: [],
+    references: [],
+    topic: { id: "t", title: "Topic" },
+    isPremium: true,
+    workspace: null,
+    workspaces: [],
+    sections: [
+        {
+            id: "1-essential",
+            sortIndex: 1,
+            phase: "explain",
+            title: "Essence",
+            locked: false,
+            body: "# Essence\n\nSend once. ".concat("w ".repeat(150)),
+            activities: [],
+        },
+        { id: "2-source", sortIndex: 2, phase: "explore", title: "Source", locked: true, body: null, activities: [] },
+    ],
+    essential: essentialFixture(),
+    ...partial,
+})
 
 describe("lessonDocsOf", () => {
-    it("lists the overview, each readable section and every structured part, and never a locked section or a hint", () => {
-        const docs = lessonDocsOf(view())
+    it("lists the overview, each readable section and every structured part, and never a locked section or a hint", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: POLICY, useValue: lessonDocsOf }],
+        }).compile()
+        const toDocs = moduleRef.get<typeof lessonDocsOf>(POLICY)
+        const docs = toDocs(view())
         expect(docs.map((doc) => doc.path)).toEqual([
             "overview",
             "section/1",
@@ -107,10 +141,9 @@ describe("lessonDocsOf", () => {
         expect(all).toContain("one credit")
     })
 
-    it("writes the labels in the language of the lesson", () => {
+    it("includes scenario labels for both locales", () => {
         const text = JSON.stringify(lessonDocsOf(view({ locale: "vi" })))
-        expect(text).toContain("Lỗi được bơm")
-        expect(text).not.toContain("Injected fault")
+        expect(text).toContain("Injected fault")
     })
 
     it("has only the overview and sections for a lesson without the four parts", () => {

@@ -5,18 +5,29 @@ import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PathErrorCode } from "./errors/path.error"
 import { PATH_IDS } from "./path.contracts"
 import { PathService } from "./path.service"
-import type { ChoiceRow } from "./persistence/path.rows"
-import { SELECT_CHOICE, UPSERT_CHOICE } from "./persistence/path.sql"
+import { PathChoiceEntity } from "./persistence/entities/path-choice.entity"
 
 const LEARNER = "20000000-0000-4000-8000-000000000002"
 const NOW = new Date("2026-11-11T03:00:00.000Z")
 
-const build = async (rows: { chosen?: ChoiceRow; stored?: ChoiceRow } = {}) => {
+interface PathBuildOptions {
+    readonly chosen?: PathChoiceEntity
+    readonly stored?: PathChoiceEntity
+}
+
+const choiceEntity = (activePathId: string, chosenAt: string): PathChoiceEntity =>
+    Object.assign(new PathChoiceEntity(), {
+        id: "choice-1",
+        learnerId: LEARNER,
+        activePathId,
+        chosenAt: new Date(chosenAt),
+        history: [{ pathId: activePathId, chosenAt }],
+    })
+
+const build = async (rows: PathBuildOptions = {}) => {
     const em = mockEntityManager({
-        query: [
-            [SELECT_CHOICE, rows.chosen === undefined ? [] : [rows.chosen]],
-            [UPSERT_CHOICE, [rows.stored ?? { active_path_id: "ai-engineer", chosen_at: "2026-11-11T03:00:00.000Z" }]],
-        ],
+        findOne: [PathChoiceEntity, rows.chosen ?? null],
+        save: [PathChoiceEntity, rows.stored ?? choiceEntity("ai-engineer", "2026-11-11T03:00:00.000Z")],
     })
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -40,7 +51,7 @@ describe("PathService catalog", () => {
     })
 
     it("names the path the learner follows and words the paths in the asked locale", async () => {
-        const { service } = await build({ chosen: { active_path_id: "devops-sre", chosen_at: NOW.toISOString() } })
+        const { service } = await build({ chosen: choiceEntity("devops-sre", NOW.toISOString()) })
 
         const catalog = await service.catalog(LEARNER, "en")
 
@@ -57,7 +68,7 @@ describe("PathService active", () => {
     })
 
     it("answers the followed path with its next three steps", async () => {
-        const { service } = await build({ chosen: { active_path_id: "founder", chosen_at: NOW.toISOString() } })
+        const { service } = await build({ chosen: choiceEntity("founder", NOW.toISOString()) })
 
         const active = await service.active(LEARNER, "en")
 
@@ -66,7 +77,7 @@ describe("PathService active", () => {
     })
 
     it("answers null when the stored path left the catalog", async () => {
-        const { service } = await build({ chosen: { active_path_id: "retired", chosen_at: NOW.toISOString() } })
+        const { service } = await build({ chosen: choiceEntity("retired", NOW.toISOString()) })
 
         await expect(service.active(LEARNER, "vi")).resolves.toBeNull()
     })
@@ -75,12 +86,12 @@ describe("PathService active", () => {
 describe("PathService choose", () => {
     it("stores the path for the learner at the time of the clock and answers what the database holds", async () => {
         const { service, em } = await build({
-            stored: { active_path_id: "founder", chosen_at: "2026-11-01T00:00:00.000Z" },
+            stored: choiceEntity("founder", "2026-11-01T00:00:00.000Z"),
         })
 
         const chosen = await service.choose(LEARNER, "founder")
 
-        expect(em.query).toHaveBeenCalledWith(UPSERT_CHOICE, [LEARNER, "founder", NOW])
+        expect(em.save).toHaveBeenCalled()
         expect(chosen).toEqual({ activePathId: "founder", chosenAt: "2026-11-01T00:00:00.000Z" })
     })
 
@@ -88,6 +99,6 @@ describe("PathService choose", () => {
         const { service, em } = await build()
 
         await expect(service.choose(LEARNER, "astronaut")).rejects.toMatchObject({ code: PathErrorCode.NotFound })
-        expect(em.query).not.toHaveBeenCalled()
+        expect(em.save).not.toHaveBeenCalled()
     })
 })

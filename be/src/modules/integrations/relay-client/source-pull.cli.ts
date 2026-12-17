@@ -1,5 +1,6 @@
 import { join } from "node:path"
 import type { CheckRun, CliIo } from "./relay-client.contracts"
+import type { LessonSource } from "./lesson.contracts"
 import { ARCHIVE_NAME, dropArchive, hasFolder, makeFolder, removeFolder, writeArchive } from "./lesson-files.adapter"
 import { ARCHIVE_MAX_BYTES, archiveRefusal, hashHolds } from "./source-archive.policy"
 import type { RelaySession } from "./task-run.cli"
@@ -7,11 +8,16 @@ import type { RelaySession } from "./task-run.cli"
 /** How long a git or tar step may take. */
 const STEP_TIMEOUT_MS = 600_000
 
-/** The URL a signed tarball is fetched from and whether StarCi's own bearer goes with it: a path is StarCi's own endpoint, an https URL is a signed one. */
-export const sourceUrlOf = (
-    url: string,
-    session: RelaySession,
-): { readonly url: string; readonly bearer: string | undefined } =>
+/** Resolved download URL and optional bearer token for a signed source archive. */
+export interface SourceUrlTarget {
+    /** Full URL to download. */
+    readonly url: string
+    /** Device bearer token when fetching from StarCi's own origin. */
+    readonly bearer: string | undefined
+}
+
+/** The URL a signed tarball is fetched from and whether StarCi's own bearer goes with it. */
+export const sourceUrlOf = (url: string, session: RelaySession): SourceUrlTarget =>
     url.startsWith("/") ? { url: `${session.baseUrl}${url}`, bearer: session.token } : { url, bearer: undefined }
 
 /** What unpacking a signed source asks of its caller. */
@@ -19,7 +25,7 @@ export interface SourceUnpack {
     /** What the thing is called in the lines printed (`lesson`, `build`). */
     readonly noun: string
     /** The signed tarball. */
-    readonly source: { readonly url: string; readonly sha256: string; readonly commit: string }
+    readonly source: LessonSource
     /** The folder to unpack into; it must not exist yet. */
     readonly target: string
     /** The project folder that must exist in the unpacked tree. */
@@ -64,7 +70,7 @@ export const unpackSource = async (io: CliIo, session: RelaySession, plan: Sourc
         io.err(line)
         return false
     }
-    const step = async (command: string): Promise<CheckRun> =>
+    const step = (command: string): Promise<CheckRun> =>
         io.runCommand(command, target, STEP_TIMEOUT_MS, undefined, true)
     writeArchive(target, answer.bytes)
     const names = await step(`tar -tzf ${ARCHIVE_NAME}`)

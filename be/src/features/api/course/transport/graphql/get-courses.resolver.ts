@@ -13,8 +13,6 @@ export class GetCoursesResolver {
     /** Lists every course with its lessons, each marked available when a lab record of it is live. */
     @Query(() => [CourseCatalogType], {
         name: "courses",
-        description:
-            "The course catalog in the concept graph's teaching order: every course {courseId, title, summary, description, order, lessons[{lessonId, concept, conceptTerm, title, available, progress {state NOT_STARTED|IN_PROGRESS|DONE, passed, total} or null without a live lab}]}; free for every signed-in learner (the lab doors keep their Premium gate, except a lesson in a free cluster of the concept graph).",
     })
     async courses(@CurrentPrincipal() identity: IdentityPrincipal): Promise<ReadonlyArray<CourseCatalogType>> {
         return this.queryBus.execute(

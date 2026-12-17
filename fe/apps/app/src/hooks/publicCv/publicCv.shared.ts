@@ -1,7 +1,7 @@
-import type { PublicCv } from "@/hooks/swr"
+import type { PublicCvRecord } from "@/hooks/swr"
 import type { PublicCvSourceView } from "@/modules/types"
 
-/** How many lines show before "Xem thêm": ten, six on a phone. */
+/** How many lines show before "Show more": ten, six on a phone. */
 export const PUBLIC_CV_LIMIT = { wide: 10, phone: 6 } as const
 
 /** A list this short, or shorter, says under it that the CV grows as the teacher signs more. */
@@ -23,7 +23,7 @@ export const PUBLIC_CV_EVIDENCE: ReadonlySet<string> = new Set([
 ])
 
 /** One line of the read, as the API answers it. */
-export type PublicCvLine = PublicCv["lines"][number]
+export type PublicCvLine = PublicCvRecord["lines"][number]
 
 /** The source filter of a CV with its counts, in catalog order; none unless the lines come from two sources or more, since filtering one source shows the same list. */
 export const sourcesOf = (
@@ -44,3 +44,34 @@ export const linesOfSource = (lines: ReadonlyArray<PublicCvLine>, source: string
 
 /** The newest signing date of a CV: the lines come newest first. */
 export const newestSignedAt = (lines: ReadonlyArray<PublicCvLine>): string | undefined => lines[0]?.signedAt
+
+/** Codes indicating a public CV link does not exist or is private. */
+export const PUBLIC_CV_MISSING_CODES: ReadonlySet<string> = new Set([
+    "PROFILE_CV_NOT_FOUND",
+    "HTTP_SECURITY_REQUEST_INVALID",
+])
+
+type ShareProvider = { readonly id: string; readonly name: string; readonly buildUrl: (encoded: string) => string }
+
+const SHARE_PROVIDERS: ReadonlyArray<ShareProvider> = [
+    { id: "linkedin", name: "LinkedIn", buildUrl: (u) => `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+    { id: "facebook", name: "Facebook", buildUrl: (u) => `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+    { id: "zalo", name: "Zalo", buildUrl: (u) => `https://zalo.me/share?url=${u}` },
+]
+
+type ShareTarget = { readonly id: string; readonly label: string; readonly href: string }
+
+/** Builds the external share targets for a public CV URL. */
+export const shareTargetsOf = (url: string): ReadonlyArray<ShareTarget> => {
+    const encoded = encodeURIComponent(url)
+    return SHARE_PROVIDERS.map((provider) => ({
+        id: provider.id,
+        label: provider.name,
+        href: provider.buildUrl(encoded),
+    }))
+}
+
+const noop = (): void => undefined
+
+/** No-op subscription for static browser capability external stores. */
+export const subscribeNothing = (): (() => void) => noop

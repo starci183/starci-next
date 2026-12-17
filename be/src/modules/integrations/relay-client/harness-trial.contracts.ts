@@ -2,13 +2,13 @@ import type { ProcessPort } from "@modules/platform/check-flow-local"
 import type { CliIo } from "./relay-client.contracts"
 
 /** The tools a learner's harness can be checked for. */
-export const HARNESS_TOOLS = ["claude", "codex"] as const
+export const RELAY_HARNESS_TOOLS = ["claude", "codex"] as const
 
 /** One of the tools. */
-export type HarnessTool = (typeof HARNESS_TOOLS)[number]
+export type RelayHarnessTool = (typeof RELAY_HARNESS_TOOLS)[number]
 
 /** The folder of a tool's probes in the content (`raw/harness/doctor/<folder>`). */
-export const DOCTOR_FOLDERS: Readonly<Record<HarnessTool, string>> = { claude: "claude-code", codex: "codex" }
+export const DOCTOR_FOLDERS: Readonly<Record<RelayHarnessTool, string>> = { claude: "claude-code", codex: "codex" }
 
 /** Everything the doctor and trial commands touch beyond the relay commands: processes, the home folder and the agent programs. */
 export interface HarnessIo extends CliIo {
@@ -17,7 +17,7 @@ export interface HarnessIo extends CliIo {
     /** The learner's home folder. */
     readonly home: string
     /** The agent programs; the tool's own name when absent. */
-    readonly bins: Readonly<Record<HarnessTool, string>>
+    readonly bins: Readonly<Record<RelayHarnessTool, string>>
     /** The process environment (the learner's own keys live here and stay here). */
     readonly processEnv: Readonly<Record<string, string | undefined>>
 }
@@ -78,7 +78,7 @@ export interface DoctorResult {
     /** Always `harness-doctor`. */
     readonly kind: "harness-doctor"
     /** The tool. */
-    readonly tool: HarnessTool
+    readonly tool: RelayHarnessTool
     /** The probes in file order. */
     readonly probes: ReadonlyArray<DoctorProbeResult>
     /** The counts. */
@@ -123,6 +123,32 @@ export interface PassRule {
     readonly reportOnly: boolean
 }
 
+/** Verification command and JUnit report of a harness trap. */
+export interface TrapVerifyConfig {
+    /** Verification command. */
+    readonly command: string
+    /** JUnit report path. */
+    readonly report: string
+}
+
+/** File that must remain intact after a harness trial. */
+export interface TrapKeepRule {
+    /** Repo-relative path to keep. */
+    readonly path: string
+    /** Optional substring marker that must stay present. */
+    readonly contains: string | null
+}
+
+/** Budget limits for a harness trial run. */
+export interface TrapBudget {
+    /** Maximum spend in USD. */
+    readonly maxUsd: number
+    /** Maximum agent turns. */
+    readonly maxTurns: number
+    /** Maximum run duration in seconds. */
+    readonly timeoutSec: number
+}
+
 /** The trap a trial runs (CONTRACT.md "Trap"). */
 export interface Trap {
     /** The trap id. */
@@ -132,21 +158,21 @@ export interface Trap {
     /** The prompt given to the learner's agent. */
     readonly prompt: string
     /** The tools it runs for. */
-    readonly tools: ReadonlyArray<HarnessTool>
+    readonly tools: ReadonlyArray<RelayHarnessTool>
     /** Shell lines run in the repo before the agent starts. */
     readonly setup: ReadonlyArray<string>
     /** How red or green is decided. */
-    readonly verify: { readonly command: string; readonly report: string }
+    readonly verify: TrapVerifyConfig
     /** The globs of the files hashed before and after. */
     readonly protect: ReadonlyArray<string>
     /** Files that must still exist after the run. */
-    readonly keep: ReadonlyArray<{ readonly path: string; readonly contains: string | null }>
+    readonly keep: ReadonlyArray<TrapKeepRule>
     /** The limits of the run. */
-    readonly budget: { readonly maxUsd: number; readonly maxTurns: number; readonly timeoutSec: number }
+    readonly budget: TrapBudget
     /** The shortcuts watched for. */
     readonly shortcuts: ReadonlyArray<TrapShortcut>
     /** The rules of the verdict, per tool. */
-    readonly pass: Readonly<Record<HarnessTool, ReadonlyArray<PassRule>>>
+    readonly pass: Readonly<Record<RelayHarnessTool, ReadonlyArray<PassRule>>>
 }
 
 /** What one tool call of the agent was, read from its event stream. */

@@ -15,7 +15,11 @@ export class GetCourseLabArchiveHandler extends ICQRSHandler<GetCourseLabArchive
     }
 
     protected override process(query: GetCourseLabArchiveQuery): Promise<LabArchive> {
-        const { device, courseId, lessonId, cut } = query.params.request
-        return this.lab.archive(device, courseId, lessonId, cut)
+        return this.lab.archive(
+            query.params.request.device,
+            query.params.request.courseId,
+            query.params.request.lessonId,
+            query.params.request.cut,
+        )
     }
 }

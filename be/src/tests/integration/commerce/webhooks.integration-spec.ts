@@ -1,6 +1,6 @@
 import { PurchaseService } from "@modules/domain/purchase"
 import { WEBHOOK_DOORS, WEBHOOK_FORGED_KEY } from "../../fixtures/builders/webhook.builder"
-import { commerceLedgerOf } from "../../fixtures/builders/commerce-ledger.builder"
+import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
 import { premiumWorldModule } from "../../world/premium-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 

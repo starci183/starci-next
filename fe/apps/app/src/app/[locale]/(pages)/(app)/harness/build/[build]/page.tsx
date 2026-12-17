@@ -4,9 +4,11 @@ import type { ReactElement } from "react"
 /** The document title of this page, from the catalog of the requested locale. */
 export { harnessBuildPageMetadata as generateMetadata } from "@/features/pages/HarnessBuildPage"
 
+type RouteParams = { readonly build: string }
+
 /** The build route's framework inputs: the build in the address and the query that names the stage. */
 type PageProps = {
-    readonly params: Promise<{ readonly build: string }>
+    readonly params: Promise<RouteParams>
     readonly searchParams: Promise<Readonly<Record<string, string | ReadonlyArray<string> | undefined>>>
 }
 

@@ -1,8 +1,15 @@
+import { Test } from "@nestjs/testing"
 import { EMBEDDING_DIMENSIONS, chunksOf, corpusKeyOf, cosineOf, truncatedUnitVectorOf } from "./mcp-embedding.policy"
 
+const POLICY = Symbol("MCP_EMBEDDING_POLICY")
+
 describe("truncatedUnitVectorOf", () => {
-    it("cuts 4096 dimensions to 1024 and scales to unit length", () => {
-        const vector = truncatedUnitVectorOf(Array.from({ length: 4096 }, (_, index) => (index < 1024 ? 2 : 100)))
+    it("cuts 4096 dimensions to 1024 and scales to unit length", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: POLICY, useValue: truncatedUnitVectorOf }],
+        }).compile()
+        const truncate = moduleRef.get<typeof truncatedUnitVectorOf>(POLICY)
+        const vector = truncate(Array.from({ length: 4096 }, (_, index) => (index < 1024 ? 2 : 100)))
         expect(vector).toHaveLength(EMBEDDING_DIMENSIONS)
         expect(Math.sqrt((vector ?? []).reduce((sum, value) => sum + value * value, 0))).toBeCloseTo(1, 10)
     })

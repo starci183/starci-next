@@ -145,8 +145,10 @@ export const introLabViewOf = (
         more: cases.length > LAB_ROWS ? words.labMore(cases.length - LAB_ROWS) : "",
     })
 
+type OpeningQuoteOf = { readonly quote: string; readonly rest: string }
+
 /** The quote a paragraph opens with (“…”) and the words after it; undefined for a paragraph that does not open with a quote. */
-const openingQuoteOf = (paragraph: string): { readonly quote: string; readonly rest: string } | undefined => {
+const openingQuoteOf = (paragraph: string): OpeningQuoteOf | undefined => {
     const found = /^\s*“([^”]+)”\s*/u.exec(paragraph)
     if (found?.[1] === undefined) return undefined
     return { quote: found[1].trim(), rest: paragraph.slice(found[0].length).trim() }
@@ -171,9 +173,10 @@ export const patternViewOf = (
     // quote is Grammar's Quote) and keeps the rest of its first paragraph as narration; else the hook's question is quoted.
     const opening = openingQuoteOf(paragraphs[0] ?? "")
     const retell = opening === undefined ? paragraphs : [opening.rest, ...paragraphs.slice(1)].filter((each) => each !== "")
+    const hookQuestion = hook === null ? "" : unquoted(localized(hook.question, locale))
     return {
         lead: recall === null ? words.lead : localized(recall.title, locale),
-        question: opening !== undefined ? opening.quote : hook === null ? "" : unquoted(localized(hook.question, locale)),
+        question: opening !== undefined ? opening.quote : hookQuestion,
         asker: askerOf(lesson, words.narration, locale),
         terms: termsOf(lesson, locale),
         narrator: words.narration.narrator,

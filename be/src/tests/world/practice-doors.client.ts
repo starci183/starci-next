@@ -1,10 +1,11 @@
 import type { EntityManager } from "typeorm"
 import { sql } from "@modules/platform/database"
 import { eachInOrder } from "@modules/platform/primitives"
-import { persistPremium } from "../fixtures/builders/lesson.builder"
 import { persistPracticeProblems, type StoredProblem } from "../fixtures/builders/practice.builder"
 import type { Learner } from "../fixtures/builders/learner.builder"
 import { identityDoors, subjectOfBearer, type DoorsWorld, type IdentityDoors } from "./identity-doors.client"
+import { persistPremium } from "./persistence.sql"
+import { ALLOWED_ORIGIN } from "./test-apps.options"
 
 /** The stable code and platform kind of an error. */
 export interface PracticeErrorExtensions {
@@ -24,12 +25,19 @@ export interface PracticeGraphqlBody<T> {
     readonly errors?: ReadonlyArray<PracticeErrorBody>
 }
 
+/** One test example of a judged submission. */
+export interface PracticeTestExampleBody {
+    readonly input: string
+    readonly expected: string
+    readonly actual: string
+}
+
 /** One test of a judged submission as the door answers it. */
 export interface PracticeTestBody {
     readonly index: number
     readonly passed: boolean
     readonly status: string
-    readonly example: { readonly input: string; readonly expected: string; readonly actual: string } | null
+    readonly example: PracticeTestExampleBody | null
 }
 
 /** A submission as the door answers it. */
@@ -67,13 +75,25 @@ export interface PracticeHintBody {
     readonly markdown: string
 }
 
+/** One starter code entry of a problem. */
+export interface PracticeStarterCodeBody {
+    readonly language: string
+    readonly content: string
+}
+
+/** One example entry of a problem. */
+export interface PracticeExampleBody {
+    readonly input: string
+    readonly output: string
+}
+
 /** The problem as the door answers it. */
 export interface PracticeProblemBody {
     readonly slug: string
     readonly hintsTotal: number
     readonly hintsRevealed: ReadonlyArray<PracticeHintBody>
-    readonly starterCodes: ReadonlyArray<{ readonly language: string; readonly content: string }>
-    readonly examples: ReadonlyArray<{ readonly input: string; readonly output: string }>
+    readonly starterCodes: ReadonlyArray<PracticeStarterCodeBody>
+    readonly examples: ReadonlyArray<PracticeExampleBody>
 }
 
 const SUBMISSION_FIELDS = `id kind verdict compileOutput failureCode passedCount totalCount
@@ -144,7 +164,7 @@ export interface PracticeSignedIn {
     readonly subject: string
 }
 
-/** What a spec of the practice doors drives: the real core app behind the real session guard and the Judge0 fake. */
+/** What a spec of the practice doors drives: the real learning-api and identity-api apps behind the real session guard and the Judge0 fake. */
 export interface PracticeDoors {
     /** Sends one GraphQL operation with the session bearer, when there is one. */
     ask<T>(query: string, variables: object, bearer?: string): Promise<PracticeGraphqlBody<T>>
@@ -158,24 +178,41 @@ export interface PracticeDoors {
     db(): EntityManager | undefined
 }
 
+/** The Judge0 fake handle needed to reset scripted verdicts. */
+export interface PracticeJudgeFake {
+    reset(): Promise<void>
+}
+
+/** The fake handles of the practice doors world. */
+export interface PracticeWorldFakes {
+    readonly judge0?: PracticeJudgeFake | undefined
+}
+
 /** The part of a booted world the practice doors need beyond the identity doors: the judge fake to forget its script. */
 export interface PracticeDoorsWorld extends DoorsWorld {
     /** The fakes of the world. */
-    readonly fake: { readonly judge0?: { reset(): Promise<void> } | undefined }
+    readonly fake: PracticeWorldFakes
 }
 
-/** Drives the practice doors of a booted core app. */
+/** Drives the practice doors of a booted learning-api app (with sign-in through identity-api). */
 export const practiceDoors = (world: PracticeDoorsWorld): PracticeDoors => {
     const doors = (): IdentityDoors => identityDoors(world)
+    const learningApi = () => world.apps["learning-api"]?.api
     return {
-        ask: async <T>(query: string, variables: object, bearer?: string) =>
-            (
-                await doors().post<PracticeGraphqlBody<T>>(
-                    "/graphql",
-                    { query, variables },
-                    bearer === undefined ? {} : { authorization: bearer },
-                )
-            ).body,
+        ask: async <T>(query: string, variables: object, bearer?: string) => {
+            const headers = bearer === undefined ? {} : { authorization: bearer }
+            const api = learningApi()
+            if (api !== undefined) {
+                return (
+                    await api.post<PracticeGraphqlBody<T>>(
+                        "/graphql",
+                        { query, variables },
+                        { headers: { origin: ALLOWED_ORIGIN, ...headers } },
+                    )
+                ).body
+            }
+            return (await doors().post<PracticeGraphqlBody<T>>("/graphql", { query, variables }, headers)).body
+        },
         signIn: async (learner, premium) => {
             const bearer = await doors().signIn(learner)
             const subject = subjectOfBearer(bearer)

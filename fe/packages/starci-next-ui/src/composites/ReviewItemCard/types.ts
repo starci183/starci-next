@@ -57,12 +57,14 @@ export type ReviewItemScreen = {
     readonly isConflict: boolean
 }
 
+type ReviewSummaryScreenLevelsItem = { readonly id: string; readonly term: string; readonly value: string }
+
 /** The end of the session. */
 export type ReviewSummaryScreen = {
     readonly kind: "summary"
     readonly title: string
     /** One count per level, in the order Again, Hard, Good, Easy. */
-    readonly levels: ReadonlyArray<{ readonly id: string; readonly term: string; readonly value: string }>
+    readonly levels: ReadonlyArray<ReviewSummaryScreenLevelsItem>
     readonly line: string
     readonly isAllDone: boolean
 }

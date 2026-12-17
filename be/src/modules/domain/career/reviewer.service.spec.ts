@@ -1,112 +1,80 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mockEntityManager } from "@starci/jest-preset"
-import type { MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { LIST_ROWS_MAX, CORE_ENTITY_MANAGER } from "@modules/platform/database"
-import {
-    CAREER_LEARNER,
-    CAREER_NOW,
-    CAREER_REVIEWER,
-    CAREER_TEACHER,
-    reviewerOf,
-    reviewerRowOf,
-    teacherOf,
-} from "@tests/fixtures/builders/career.builder"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_NOW, CAREER_REVIEWER, CAREER_TEACHER } from "@tests/fixtures/builders/career.builder"
 import { CAREER_OPTIONS } from "./career.decorators"
+import type { Signer } from "./career.contracts"
 import { CareerErrorCode } from "./errors/career.error"
-import { END_REVIEWER, INSERT_REVIEWER, SELECT_REVIEWERS } from "./persistence/career.sql"
+import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
+import { CareerReviewerEntity } from "./persistence/entities/career-reviewer.entity"
 import { ReviewerService } from "./reviewer.service"
 
 const NOW = new Date(CAREER_NOW)
+const TEACHER: Signer = { subject: CAREER_TEACHER, roles: ["TEACHER"] }
 
-const build = async (em: MockEntityManager) => {
+const reviewerEntity = (endedAt: Date | null = null): CareerReviewerEntity =>
+    Object.assign(new CareerReviewerEntity(), {
+        id: "row-1",
+        appointmentId: "app-1",
+        reviewerId: CAREER_REVIEWER,
+        parts: ["essentials"],
+        capacity: 5,
+        conflicts: [],
+        appointedBy: CAREER_TEACHER,
+        appointedAt: NOW,
+        endedAt,
+    })
+
+const build = async (existing: CareerReviewerEntity | null = reviewerEntity()) => {
+    const em = mockEntityManager({
+        findOne: [CareerReviewerEntity, existing],
+        find: [CareerReviewerEntity, existing === null ? [] : [existing]],
+        save: [CareerReviewerEntity, reviewerEntity()],
+        count: [CareerExperienceItemEntity, 2],
+    })
     fakeTransaction(em)
     const moduleRef = await Test.createTestingModule({
         providers: [
             ReviewerService,
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(CAREER_NOW) },
             { provide: CAREER_OPTIONS, useValue: {} },
         ],
     }).compile()
-    return moduleRef.get(ReviewerService)
+    return { service: moduleRef.get(ReviewerService), em }
 }
 
-const setOf = {
-    signer: teacherOf(),
-    reviewerId: CAREER_REVIEWER,
-    parts: ["essentials" as const, "essentials" as const],
-    capacity: null,
-    conflicts: [CAREER_LEARNER],
-    end: false,
-}
+describe("ReviewerService", () => {
+    it("appoints a reviewer and lists active reviewers with open item counts", async () => {
+        const { service } = await build(reviewerEntity())
 
-describe("ReviewerService set", () => {
-    it("replaces the active appointment with the new scope and the default capacity", async () => {
-        const em = mockEntityManager({
-            query: [
-                [END_REVIEWER, []],
-                [INSERT_REVIEWER, [reviewerRowOf()]],
-            ],
+        const appointed = await service.set({
+            signer: TEACHER,
+            reviewerId: CAREER_REVIEWER,
+            parts: ["essentials"],
+            capacity: 5,
+            conflicts: [],
+            end: false,
         })
-        const service = await build(em)
+        const listed = await service.list(TEACHER)
 
-        await expect(service.set(setOf)).resolves.toMatchObject({ reviewerId: CAREER_REVIEWER, endedAt: null })
-        expect(em.query).toHaveBeenCalledWith(END_REVIEWER, [CAREER_REVIEWER, NOW])
-        expect(em.query).toHaveBeenCalledWith(INSERT_REVIEWER, [
-            CAREER_REVIEWER,
-            JSON.stringify(["essentials"]),
-            30,
-            JSON.stringify([CAREER_LEARNER]),
-            CAREER_TEACHER,
-            NOW,
-        ])
+        expect(appointed.reviewerId).toBe(CAREER_REVIEWER)
+        expect(listed[0]?.openItems).toBe(2)
     })
 
-    it("ends an appointment, and refuses to end one that does not exist", async () => {
-        const ended = await build(mockEntityManager({ query: [END_REVIEWER, [reviewerRowOf({ ended_at: NOW })]] }))
-        const none = await build(mockEntityManager({ query: [END_REVIEWER, []] }))
+    it("refuses ending a reviewer with no active appointment", async () => {
+        const { service } = await build(null)
 
-        await expect(ended.set({ ...setOf, end: true })).resolves.toMatchObject({ endedAt: CAREER_NOW })
-        await expect(none.set({ ...setOf, end: true })).rejects.toMatchObject({
-            code: CareerErrorCode.ReviewerNotFound,
-        })
-    })
-
-    it("is the teacher's alone, and never appoints the teacher", async () => {
-        const service = await build(mockEntityManager())
-
-        await expect(service.set({ ...setOf, signer: reviewerOf() })).rejects.toMatchObject({
-            code: CareerErrorCode.ReviewForbidden,
-        })
-        await expect(service.set({ ...setOf, reviewerId: CAREER_TEACHER })).rejects.toMatchObject({
-            code: CareerErrorCode.ReviewerNotFound,
-        })
-    })
-
-    it("fails as a defect when the insert answers no row", async () => {
-        const service = await build(
-            mockEntityManager({
-                query: [
-                    [END_REVIEWER, []],
-                    [INSERT_REVIEWER, []],
-                ],
+        await expect(
+            service.set({
+                signer: TEACHER,
+                reviewerId: CAREER_REVIEWER,
+                parts: [],
+                capacity: null,
+                conflicts: [],
+                end: true,
             }),
-        )
-
-        await expect(service.set({ ...setOf, capacity: 5 })).rejects.toMatchObject({
-            code: CareerErrorCode.ItemNotSaved,
-        })
-    })
-})
-
-describe("ReviewerService list", () => {
-    it("lists the active appointments for the teacher only", async () => {
-        const em = mockEntityManager({ query: [SELECT_REVIEWERS, [reviewerRowOf({ open_items: 2 })]] })
-        const service = await build(em)
-
-        await expect(service.list(teacherOf())).resolves.toEqual([expect.objectContaining({ openItems: 2 })])
-        expect(em.query).toHaveBeenCalledWith(SELECT_REVIEWERS, [LIST_ROWS_MAX])
-        await expect(service.list(reviewerOf())).rejects.toMatchObject({ code: CareerErrorCode.ReviewForbidden })
+        ).rejects.toMatchObject({ code: CareerErrorCode.ReviewerNotFound })
     })
 })

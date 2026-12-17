@@ -1,4 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
+import type { ReviewGrade } from "../../review.contracts"
 
 @Entity("review_reviews")
 /** One stored review of an item under a revision. */
@@ -17,7 +18,7 @@ export class ReviewReviewEntity {
 
     /** again, hard, good or easy. */
     @Column({ name: "grade", type: "varchar", length: 8 })
-    grade!: string
+    grade!: ReviewGrade
 
     /** Whether the cloze check was right, or null. */
     @Column({ name: "cloze_correct", type: "boolean", nullable: true })

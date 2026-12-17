@@ -8,10 +8,13 @@ import type { RelayLabContract, RelayLabCut, RelayLabFile, RelayLabHiddenFile } 
  */
 export const RELAY_LAB_CONTRACT: unique symbol = Symbol("domain.relay.lab-contract")
 
+/** Nullable lab contract returned by `RelayLabContractPort.contractOf`. */
+export type MaybeRelayLabContract = RelayLabContract | null
+
 /** What the relay asks the course capability about a lab: its contract, the files of its two cuts, its hidden grading files and ids. */
 export interface RelayLabContractPort {
     /** The lab contract of a lesson of a course, or null when the lesson has no lab (or the course does not exist). */
-    contractOf(courseId: string, lessonId: string): Promise<RelayLabContract | null>
+    contractOf(courseId: string, lessonId: string): Promise<MaybeRelayLabContract>
     /**
      * The files of one cut of the lab, paths relative to the cut: `bugs` is the lesson branch (`bugs/source/` of the seed standard,
      * what the learner gets), `solution` is the solution (`source/`) and `framework:nestjs` is the NestJS version
@@ -41,11 +44,21 @@ export interface RelayLabContractPort {
 export const InjectRelayLabContract = (): TypedParameterDecorator<RelayLabContractPort> =>
     injector<RelayLabContractPort>(RELAY_LAB_CONTRACT)
 
+/** Plain default lab contract fallback used when no course capability is bound. */
+export const UNCONFIGURED_RELAY_LAB_CONTRACT: RelayLabContractPort = {
+    contractOf: () => Promise.resolve(null),
+    labFilesOf: () => Promise.resolve([]),
+    hiddenOf: () => Promise.resolve([]),
+    hiddenTestIdsOf: () => Promise.resolve([]),
+    casesGreenOf: () => Promise.resolve(false),
+    freeLessonOf: () => Promise.resolve(false),
+}
+
 @Injectable()
 /** The default lab contract port: no course capability is bound, so no lesson has a lab and the app still boots. */
 export class RelayLabContractUnconfiguredAdapter implements RelayLabContractPort {
     /** Answers that no lesson has a lab. */
-    contractOf(): Promise<RelayLabContract | null> {
+    contractOf(): Promise<MaybeRelayLabContract> {
         return Promise.resolve(null)
     }
 

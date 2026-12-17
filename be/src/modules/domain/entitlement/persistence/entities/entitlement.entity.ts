@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from "typeorm"
 
-@Entity("entitlements")
+@Entity({ schema: "commerce", name: "entitlements" })
 @Unique("entitlements_natural_key", ["learnerId"])
 /** The single Premium entitlement held for a learner. */
 export class EntitlementEntity {

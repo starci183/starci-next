@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("profile_learners")
+@Entity({ schema: "identity", name: "profile_learners" })
 /** The profile of one learner: the name they chose and the avatar they uploaded. */
 export class ProfileLearnerEntity {
     /** The learner. */

@@ -1,9 +1,8 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { In, Like, type EntityManager } from "typeorm"
 import { LESSON_OPENER_SIZE } from "@modules/domain/lesson"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
-import type { OpenerScoreRow } from "./persistence/attempt.rows"
-import { SELECT_OPENER_SCORES } from "./persistence/attempt.sql"
+import { LessonAttemptEntity } from "./persistence/entities/lesson-attempt.entity"
 
 /** The most lessons one read scores: a topic page lists fewer. */
 export const OPENER_LESSONS_MAX = 50
@@ -48,6 +47,9 @@ export interface OpenerScoresParams {
     readonly lessonIds: ReadonlyArray<string>
 }
 
+const isCorrectResult = (result: LessonAttemptEntity["result"]): boolean =>
+    result !== null && "correct" in result && result.correct === true
+
 @Injectable()
 /**
  * Scores the five-question opener of lessons from the graded choice attempts stored under `opener.<question id>`: the first
@@ -60,20 +62,36 @@ export class AttemptOpenerService {
     /** The opener of each asked lesson, in the asked order. */
     async scores(params: OpenerScoresParams): Promise<ReadonlyArray<OpenerScoreView>> {
         const lessonIds = [...new Set(params.lessonIds)].slice(0, OPENER_LESSONS_MAX)
-        const rows: Array<OpenerScoreRow> =
+        const rows =
             lessonIds.length === 0
                 ? []
-                : await this.entityManager.query(SELECT_OPENER_SCORES, [params.learnerId, lessonIds, LIST_ROWS_MAX])
+                : await this.entityManager.find(LessonAttemptEntity, {
+                      where: {
+                          learnerId: params.learnerId,
+                          lessonId: In(lessonIds),
+                          activityId: Like("opener.%"),
+                          status: "graded",
+                      },
+                      order: { lessonId: "ASC", activityId: "ASC", submittedAt: "ASC", revision: "ASC" },
+                      take: LIST_ROWS_MAX,
+                  })
+        const grouped = new Map<string, Map<string, Array<LessonAttemptEntity>>>()
+        for (const row of rows) {
+            const byActivity = grouped.get(row.lessonId) ?? new Map<string, Array<LessonAttemptEntity>>()
+            const list = byActivity.get(row.activityId) ?? []
+            list.push(row)
+            byActivity.set(row.activityId, list)
+            grouped.set(row.lessonId, byActivity)
+        }
         return lessonIds.map((lessonId) => {
-            const questions = rows
-                .filter((row) => row.lesson_id === lessonId)
-                .map((row) => ({
-                    activityId: row.activity_id,
-                    firstCorrect: row.first_correct === true,
-                    latestCorrect: row.latest_correct === true,
-                    isSolved: row.ever_correct === true,
-                    attempts: row.attempts,
-                }))
+            const byActivity = grouped.get(lessonId) ?? new Map<string, Array<LessonAttemptEntity>>()
+            const questions: Array<OpenerQuestionScoreView> = [...byActivity.entries()].map(([activityId, list]) => ({
+                activityId,
+                firstCorrect: isCorrectResult(list[0]?.result ?? null),
+                latestCorrect: isCorrectResult(list.at(-1)?.result ?? null),
+                isSolved: list.some((entry) => isCorrectResult(entry.result)),
+                attempts: list.length,
+            }))
             const solved = questions.filter((question) => question.isSolved).length
             return {
                 lessonId,

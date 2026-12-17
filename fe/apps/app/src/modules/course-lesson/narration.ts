@@ -12,11 +12,11 @@ export const MENTOR_AVATAR_KEY = "art/mentor/thay.webp"
 
 /** The words of the narration every page shares: who narrates and how the asker of a question is named. */
 export type CourseNarrationWords = {
-    /** The mentor: his photo and the label beside it ("Thầy StarCi"). */
+    /** The mentor: his photo and the label beside it ("Mentor StarCi"). */
     readonly narrator: NarratorView
-    /** The source of a question's Quote when the record names who asks (the record's asker as written: "Thầy StarCi · CTO nivo.vn"). */
+    /** The source of a question's Quote when the record names who asks (the record's asker as written: "Mentor StarCi · CTO nivo.vn"). */
     readonly asker: (who: string) => string
-    /** The source when the record names no one: the mentor himself ("Thầy StarCi · CTO nivo.vn", owner 2026-11-28). */
+    /** The source when the record names no one: the mentor himself ("Mentor StarCi · CTO nivo.vn", owner 2026-11-28). */
     readonly askerAnyone: string
 }
 
@@ -34,7 +34,7 @@ export const askerOf = (lesson: CourseLessonRecord, words: CourseNarrationWords,
 const termKeyOf = (text: string): string => text.toLowerCase().replaceAll("-", " ").trim()
 
 /**
- * The brief of the lesson's concept, the one line under the intro's title (owner 2026-11-28: "xóa dòng này đi, khi brief về saga chứ?"):
+ * The brief of the lesson's concept, the one line under the intro's title:
  * the note the record gives the concept's term (the same line its hover shows), in the reader's language. Empty when the record has no
  * note for its concept: the header then draws no description, never a line about the lab instead.
  */

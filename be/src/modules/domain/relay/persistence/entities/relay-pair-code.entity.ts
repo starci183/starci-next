@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("relay_pair_codes")
+@Entity({ schema: "career", name: "relay_pair_codes" })
 /** A six-digit pairing code the signed-in learner asked for on the web: stored by its digest, one use, ten minutes. */
 export class RelayPairCodeEntity {
     /** The digest of the code. */

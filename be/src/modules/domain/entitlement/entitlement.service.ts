@@ -1,14 +1,16 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
+import { EntitlementGrantedEvent, EntitlementRevokedEvent } from "@modules/events/commerce"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
+import { InjectEventBus, type MessageBus } from "@modules/platform/event-bus"
 import { eachInOrder } from "@modules/platform/primitives"
 import { InjectEntitlementOptions } from "./entitlement.decorators"
 import { essentialFreePartsOf, openEssentialPartsOf } from "./entitlement-essential.policy"
 import type { EntitlementOptions } from "./entitlement.options"
 import type {
     DevGrantParams,
-    EssentialPart,
+    EssentialPartsList,
     Entitlement,
     GrantPremiumParams,
     OptionalPremiumUntil,
@@ -16,28 +18,43 @@ import type {
     RebuildPremiumParams,
 } from "./entitlement.contracts"
 import { EntitlementError, EntitlementErrorCode } from "./errors/entitlement.error"
-import { toEntitlement, type EntitlementRow } from "./persistence/entitlement.rows"
-import {
-    DELETE_ENTITLEMENT,
-    END_ENTITLEMENT,
-    GRANT_ENTITLEMENT,
-    SELECT_ENTITLEMENT,
-} from "./persistence/entitlement.sql"
+import { EntitlementEntity } from "./persistence/entities/entitlement.entity"
+
+/** Adds `months` calendar months in UTC, clamping the day of month to the target month's last day. */
+const addUtcMonths = (base: Date, months: number): Date => {
+    const year = base.getUTCFullYear()
+    const month = base.getUTCMonth() + months
+    const targetYear = year + Math.floor(month / 12)
+    const targetMonth = ((month % 12) + 12) % 12
+    const lastDay = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate()
+    const day = Math.min(base.getUTCDate(), lastDay)
+    return new Date(
+        Date.UTC(
+            targetYear,
+            targetMonth,
+            day,
+            base.getUTCHours(),
+            base.getUTCMinutes(),
+            base.getUTCSeconds(),
+            base.getUTCMilliseconds(),
+        ),
+    )
+}
 
 @Injectable()
 /** Reads Premium access and applies terms already verified by the purchase capability. */
 export class EntitlementService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("commerce") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementOptions() private readonly options: EntitlementOptions,
+        @Optional() @InjectEventBus() private readonly bus?: MessageBus,
     ) {}
 
     /** The stored end instant, or null when the learner has never held Premium. */
     async premiumUntil(params: PremiumUntilParams): Promise<OptionalPremiumUntil> {
-        const rows: Array<EntitlementRow> = await this.entityManager.query(SELECT_ENTITLEMENT, [params.learnerId])
-        const row = rows[0]
-        return row ? row.premium_until.toISOString() : null
+        const row = await this.entityManager.findOne(EntitlementEntity, { where: { learnerId: params.learnerId } })
+        return row === null ? null : row.premiumUntil.toISOString()
     }
 
     /** Whether the learner's entitlement end is later than the current injected time. */
@@ -46,13 +63,13 @@ export class EntitlementService {
         return premiumUntil !== null && new Date(premiumUntil).getTime() > this.clock.now().getTime()
     }
 
-    /** The parts of an Essentials lesson that need no Premium: the `essentialFreeParts` setting, else Bản chất alone. */
-    essentialFreeParts(): ReadonlyArray<EssentialPart> {
+    /** The parts of an Essentials lesson that need no Premium: the `essentialFreeParts` setting, else Opening alone. */
+    essentialFreeParts(): EssentialPartsList {
         return essentialFreePartsOf(this.options)
     }
 
     /** The parts of an Essentials lesson a learner may read, given whether they hold Premium (known by the caller already). */
-    openEssentialParts(isPremium: boolean): ReadonlyArray<EssentialPart> {
+    openEssentialParts(isPremium: boolean): EssentialPartsList {
         return openEssentialPartsOf(this.essentialFreeParts(), isPremium)
     }
 
@@ -60,13 +77,13 @@ export class EntitlementService {
      * Whether the learner may read one part of an Essentials lesson: a free part by anyone, every part with Premium. The one
      * question the lesson view, the relay doors and the AI tutor ask, so the free and Premium split lives here and nowhere else.
      */
-    async mayReadEssentialPart(learnerId: string, part: EssentialPart): Promise<boolean> {
-        return this.essentialFreeParts().includes(part) || (await this.isPremium(learnerId))
+    async mayReadEssentialPart(learnerId: string, part: string): Promise<boolean> {
+        return new Set<string>(this.essentialFreeParts()).has(part) || (await this.isPremium(learnerId))
     }
 
     /** Grants a verified paid term, extending a future end and starting an expired term at confirmation. */
     grant(params: GrantPremiumParams): Promise<Entitlement> {
-        return this.grantWith(this.entityManager, params)
+        return this.entityManager.transaction((manager) => this.grantWith(manager, params))
     }
 
     /**
@@ -80,37 +97,95 @@ export class EntitlementService {
 
     /**
      * Grants a verified paid term through the caller's transaction: the purchase settlement passes its own manager, so the
-     * paid mark and the grant commit together or not at all.
+     * paid mark, the grant and the EntitlementGrantedEvent outbox row commit together or not at all.
      */
     async grantWith(manager: EntityManager, params: GrantPremiumParams): Promise<Entitlement> {
-        const months = params.term === "monthly" ? 1 : 12
-        const rows: Array<EntitlementRow> = await manager.query(GRANT_ENTITLEMENT, [
-            params.learnerId,
-            params.confirmedAt,
-            this.clock.now(),
-            months,
-        ])
-        const row = rows[0]
-        if (!row) throw new EntitlementError({ code: EntitlementErrorCode.EntitlementMissing })
-        return toEntitlement(row)
+        const entitlement = await this.applyGrant(manager, params)
+        if (this.bus !== undefined) {
+            const confirmedAt = params.confirmedAt.toISOString()
+            const dedupeKey = `entitlement.granted:${entitlement.learnerId}:${confirmedAt}`
+            const event = EntitlementGrantedEvent.create(
+                {
+                    learnerId: entitlement.learnerId,
+                    entitlementId: entitlement.learnerId,
+                    term: params.term,
+                    startsAt: confirmedAt,
+                    endsAt: entitlement.premiumUntil,
+                },
+                dedupeKey,
+            )
+            await this.bus.publish(event, manager, dedupeKey)
+        }
+        return entitlement
     }
 
     /**
      * Rebuilds the learner's Premium end from the paid terms that still stand, through the caller's transaction: the stored
      * end is dropped and every standing grant is replayed in confirmation order with the same calendar arithmetic as the
      * grant, so removing one term shifts every later extension by exactly that term and touches no other. With no standing
-     * grant the entitlement ends now.
+     * grant the entitlement ends now. Publishes EntitlementRevokedEvent in the same transaction.
      */
     async rebuildWith(manager: EntityManager, params: RebuildPremiumParams): Promise<Entitlement> {
-        await manager.query(DELETE_ENTITLEMENT, [params.learnerId])
+        await manager.delete(EntitlementEntity, { learnerId: params.learnerId })
         let rebuilt: Entitlement | null = null
         await eachInOrder(params.grants, async (grant) => {
-            rebuilt = await this.grantWith(manager, { learnerId: params.learnerId, ...grant })
+            rebuilt = await this.applyGrant(manager, { learnerId: params.learnerId, ...grant })
         })
-        if (rebuilt !== null) return rebuilt
-        const rows: Array<EntitlementRow> = await manager.query(END_ENTITLEMENT, [params.learnerId, this.clock.now()])
-        const row = rows[0]
-        if (!row) throw new EntitlementError({ code: EntitlementErrorCode.EntitlementMissing })
-        return toEntitlement(row)
+        const now = this.clock.now()
+        let entitlement: Entitlement
+        if (rebuilt !== null) {
+            entitlement = rebuilt
+        } else {
+            await manager.upsert(
+                EntitlementEntity,
+                { learnerId: params.learnerId, premiumUntil: now, updatedAt: now },
+                ["learnerId"],
+            )
+            entitlement = {
+                learnerId: params.learnerId,
+                premiumUntil: now.toISOString(),
+                updatedAt: now.toISOString(),
+            }
+        }
+        if (this.bus !== undefined) {
+            const revokedAt = now.toISOString()
+            const dedupeKey = `entitlement.revoked:${entitlement.learnerId}:${revokedAt}`
+            const event = EntitlementRevokedEvent.create(
+                {
+                    learnerId: entitlement.learnerId,
+                    entitlementId: entitlement.learnerId,
+                    revokedAt,
+                    reason: null,
+                },
+                dedupeKey,
+            )
+            await this.bus.publish(event, manager, dedupeKey)
+        }
+        return entitlement
+    }
+
+    /** Applies one calendar term extension inside the caller's transaction without emitting a bus event. */
+    private async applyGrant(manager: EntityManager, params: GrantPremiumParams): Promise<Entitlement> {
+        const months = params.term === "monthly" ? 1 : 12
+        const now = this.clock.now()
+        const existing = await manager.findOne(EntitlementEntity, {
+            where: { learnerId: params.learnerId },
+            lock: { mode: "pessimistic_write" },
+        })
+        const base =
+            existing !== null && existing.premiumUntil.getTime() > params.confirmedAt.getTime()
+                ? existing.premiumUntil
+                : params.confirmedAt
+        const premiumUntil = addUtcMonths(base, months)
+        await manager.upsert(
+            EntitlementEntity,
+            { learnerId: params.learnerId, premiumUntil, updatedAt: now },
+            ["learnerId"],
+        )
+        return {
+            learnerId: params.learnerId,
+            premiumUntil: premiumUntil.toISOString(),
+            updatedAt: now.toISOString(),
+        }
     }
 }

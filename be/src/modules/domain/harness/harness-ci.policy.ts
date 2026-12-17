@@ -33,7 +33,7 @@ export interface HarnessCiDocument {
 /** What a CI delivery to the harness door carries. */
 export interface HarnessCiDelivery {
     /** The binding id the workflow sends. */
-    readonly bindingId: string | undefined
+    readonly binding: string | undefined
     /** The raw body, read as the result document. */
     readonly rawBody: Buffer | undefined
     /** The GitHub Actions OIDC token, or undefined. */

@@ -18,7 +18,7 @@
  * Practice produces through `PracticeExperienceService.claim({ learnerId, patternId })`: the learner claims one pattern, granted only
  * when every problem of it is Accepted and none had its solution revealed first (CAREER_PRACTICE_INCOMPLETE,
  * CAREER_PRACTICE_SOLUTION_VIEWED); practice is read through `ExperiencePracticeSource`, bound with
- * `CareerModule.register({ practice: PracticeReadService })`.
+ * `CareerModule.register({ practice: PracticeSummaryProjection })`.
  * Essentials produces through `EssentialsExperienceService.record({ learnerId, lessonId, project })`, and only for a lesson
  * attached to a project (null project: no item).
  *
@@ -27,7 +27,7 @@
  * `ReviewerService` keeps the appointments, and `ExperienceReadService` serves the lists, the queue, the public verification and
  * `verifiedItems(learnerId)`, the read a path engine counts: only verified items meet a done check. Verified and returned
  * decisions are told to the learner through the notifier port (`experience-notifier.port.ts`, bound by the app with
- * `CareerModule.register({ notifier: NotificationService })`, `SilentNotifierClient` otherwise), after the decision committed.
+ * `CareerModule.register({ notifier: BusNotifierClient })`, `SilentNotifierClient` otherwise), after the decision committed.
  */
 export { CAREER_ERROR_KINDS } from "./errors/career.error"
 export { CAREER_MESSAGES } from "./messages/career.messages"
@@ -36,6 +36,7 @@ export { EXPERIENCE_PARTS } from "./experience-catalog.policy"
 export { EXPERIENCE_PRODUCER, InjectExperienceProducer } from "./experience-producer.port"
 export { EssentialsExperienceService } from "./essentials-experience.service"
 export { PracticeExperienceService } from "./practice-experience.service"
+export { BusNotifierClient } from "./bus-notifier.client"
 export { CareerModule } from "./career.module"
 export { ExperienceSeedService } from "./experience-seed.service"
 export { parseCareerConfig } from "./career.config"

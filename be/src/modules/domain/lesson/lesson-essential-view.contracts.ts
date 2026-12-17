@@ -46,11 +46,11 @@ export interface LessonQuestionView {
     readonly contextDiagram: string | null
     /** The one line that says which parts the flowchart touches (not drawn by the opener); null when it ships none. */
     readonly contextCaption: string | null
-    /** Chuyện gì xảy ra: the scene in plain business words, as prose paragraphs. */
+    /** What happens: the scene in plain business words, as prose paragraphs. */
     readonly steps: ReadonlyArray<string>
     /** The condition the right option must meet (not drawn by the opener); null when it ships none. */
     readonly condition: string | null
-    /** The code and table names, the first line inside Xem kỹ thuật; null when it ships none. */
+    /** The code and table names, the first line inside Technical Details; null when it ships none. */
     readonly technical: string | null
     /** The activity id of the written explanation the question asks (`challenge.<id>.<question>.written`), or null. */
     readonly writtenActivityId: string | null
@@ -64,25 +64,44 @@ export interface LessonOpenerEventView {
     readonly text: string
 }
 
+/** The closing after the last question of the opener story. */
+export interface LessonOpenerClosingView {
+    readonly body: string
+    readonly question: string
+}
+
+/** One glossary entry in the opener story view. */
+export interface LessonOpenerGlossaryView {
+    readonly term: string
+    readonly definition: string
+    readonly more: string | null
+}
+
+/** One legend item in the opener system figure view. */
+export interface LessonOpenerFigureLegendView {
+    readonly tone: string
+    readonly label: string
+}
+
 /** The situation the opener tells, shown above the questions. */
 export interface LessonOpenerStoryView {
     /** The situation in a few words. */
     readonly title: string
-    /** Bối cảnh: the situation, paragraphs split by a blank line. */
+    /** Context: the situation, paragraphs split by a blank line. */
     readonly body: string
     /** The opening hook, the lede under the title; null when the story ships none. */
     readonly hook: string | null
-    /** The closing after the last question (Hết đêm); null when the story ships none. */
-    readonly closing: { readonly body: string; readonly question: string } | null
+    /** The closing after the last question; null when the story ships none. */
+    readonly closing: LessonOpenerClosingView | null
     /** The business line; empty when the story names none. */
     readonly company: string
     /** The key figures of the situation. */
     readonly facts: ReadonlyArray<string>
-    /** The whole system, drawn once at the top of Mở đầu; null when the lesson ships none. */
+    /** The whole system, drawn once at the top of the opener; null when the lesson ships none. */
     readonly system: LessonOpenerFigureView | null
-    /** The lesson's glossary; `more` (Học thêm) is null when a term ships none. */
-    readonly glossary: ReadonlyArray<{ readonly term: string; readonly definition: string; readonly more: string | null }>
-    /** The picture of Bối cảnh; null when the story ships none. */
+    /** The lesson's glossary; `more` (Learn more) is null when a term ships none. */
+    readonly glossary: ReadonlyArray<LessonOpenerGlossaryView>
+    /** The picture of the context; null when the story ships none. */
     readonly illustration: LessonIllustrationView | null
 }
 
@@ -96,7 +115,7 @@ export interface LessonIllustrationView {
 export interface LessonOpenerFigureView {
     readonly diagram: string
     readonly caption: string
-    readonly legend: ReadonlyArray<{ readonly tone: string; readonly label: string }>
+    readonly legend: ReadonlyArray<LessonOpenerFigureLegendView>
 }
 
 /** The source repository as the learner sees it. */
@@ -135,13 +154,13 @@ export interface LessonChallengeView {
     readonly hiddenScenarios: number
     /** The essence check. */
     readonly questions: ReadonlyArray<LessonQuestionView>
-    /** True when some essence question of the tier asks a written explanation (AI graded), from the Khó tier up. */
+    /** True when some essence question of the tier asks a written explanation (AI graded), from the Hard tier up. */
     readonly writtenRequired: boolean
 }
 
 /**
- * One test of the Tìm sạn bug pack as every reader of the part sees it: what it checks and how to run it. "Vì sao giờ đúng", "Vì sao
- * chưa pass" and the hints are not here: the learner's own runs release them (`lessonBugRuns`).
+ * One test of the bug-hunt pack as every reader of the part sees it: what it checks and how to run it. The explanation of why it now passes,
+ * why it has not passed yet, and the hints are not here: the learner's own runs release them (`lessonBugRuns`).
  */
 export interface LessonBugTestView {
     /** The test id. */
@@ -162,10 +181,23 @@ export interface LessonBugTestView {
     readonly isFinal: boolean
 }
 
-/** The bug pack of Tìm sạn as the page reads it. */
+/** The bug pack of the bug-hunt section as the page reads it. */
 export interface LessonBugPackView {
     /** The tests, in order. */
     readonly tests: ReadonlyArray<LessonBugTestView>
+}
+
+/** One main file entry in a Pattern stack view. */
+export interface LessonPatternFileView {
+    readonly path: string
+    readonly note: string
+}
+
+/** A code snippet in a Pattern stack view. */
+export interface LessonPatternSnippetView {
+    readonly lang: string
+    readonly file: string
+    readonly code: string
 }
 
 /** One Pattern stack as the page reads it. */
@@ -180,21 +212,21 @@ export interface LessonPatternView {
     readonly path: string
     /** The link to the folder on GitHub, or null for a stack without a repository. */
     readonly url: string | null
-    /** Đặt code ở đâu. */
+    /** Where to place the code. */
     readonly where: string
-    /** Áp tới mức nào. */
+    /** How far to apply it. */
     readonly howFar: string
-    /** Server sập thì sao. */
+    /** What happens when the server goes down. */
     readonly whenDown: string
     /** The main files with what each holds. */
-    readonly files: ReadonlyArray<{ readonly path: string; readonly note: string }>
+    readonly files: ReadonlyArray<LessonPatternFileView>
     /** The snippet, or null. */
-    readonly snippet: { readonly lang: string; readonly file: string; readonly code: string } | null
+    readonly snippet: LessonPatternSnippetView | null
 }
 
 /**
  * The four parts of a lesson as the learner sees them. A part the entitlement setting does not leave free (by default Source,
- * Kịch bản and Tự áp dụng) is empty without Premium; its payload is never sent, only its id in `lockedParts`.
+ * Scenarios and Apply) is empty without Premium; its payload is never sent, only its id in `lockedParts`.
  */
 export interface LessonEssentialView {
     /** True when at least one part is locked for the learner. */
@@ -219,11 +251,11 @@ export interface LessonEssentialView {
     readonly scenarios: ReadonlyArray<LessonScenarioView>
     /** The challenge ladder. */
     readonly challenges: ReadonlyArray<LessonChallengeView>
-    /** The bug pack of Tìm sạn, or null (a lesson without one, or the part is locked). */
+    /** The bug pack of the bug-hunt section, or null (a lesson without one, or the part is locked). */
     readonly bugs: LessonBugPackView | null
     /** The Pattern stacks; empty for a lesson without them or when the part is locked. */
     readonly patterns: ReadonlyArray<LessonPatternView>
-    /** The Bản chất reading's glossary and self-checks, or null (a lesson without them, or the part is locked). */
+    /** The Core reading's glossary and self-checks, or null (a lesson without them, or the part is locked). */
     readonly reading: LessonReadingView | null
 }
 
@@ -240,7 +272,7 @@ export interface LessonReadingCheckView extends LessonQuestionView {
     readonly chapter: string
 }
 
-/** The glossary and self-checks of the Bản chất reading. */
+/** The glossary and self-checks of the Core reading. */
 export interface LessonReadingView {
     readonly glossary: ReadonlyArray<LessonReadingTermView>
     readonly checks: ReadonlyArray<LessonReadingCheckView>

@@ -1,12 +1,10 @@
 import { EntitlementService } from "@modules/domain/entitlement"
 import { PurchaseService } from "@modules/domain/purchase"
-import { sql } from "@modules/platform/database"
 import { WEBHOOK_SEPAY_SECRET, sepayIpnOf, type SepayIpnFacts } from "../../fixtures/builders/webhook.builder"
-import { commerceLedgerOf } from "../../fixtures/builders/commerce-ledger.builder"
+import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
+import { countRevokedNotices } from "../../world/persistence.sql"
 import { premiumWorldModule } from "../../world/premium-world.options"
 import { useTestWorld } from "../../world/use-test-world"
-
-const REVOKED_NOTICES = sql`SELECT count(*)::int AS n FROM notifications WHERE learner_id = $1::uuid AND kind = 'premium.revoked'`
 
 /** A learner no purchase belongs to, who receives only the grant a case compares against. */
 const REFERENCE_LEARNER = "50000000-0000-4000-8000-000000000001"
@@ -27,10 +25,7 @@ describe("premium void (integration)", () => {
     const world = useTestWorld({ modules: [premiumWorldModule] })
     const purchases = (): PurchaseService => world.resolve(PurchaseService)
     const ledger = commerceLedgerOf(() => world.db.primary, 6)
-    const noticesOf = async (learnerId: string): Promise<number> => {
-        const rows: Array<{ n: number }> = (await world.db.primary?.query(REVOKED_NOTICES, [learnerId])) ?? []
-        return rows[0]?.n ?? -1
-    }
+    const noticesOf = (learnerId: string): Promise<number> => countRevokedNotices(world.db.primary, learnerId)
 
     it("commerce/void-revokes-its-own-term: voiding the first of two paid orders leaves exactly the second order's term", async () => {
         const first = await ledger.pendingOn("sepay")

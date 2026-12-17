@@ -1,0 +1,145 @@
+import type { PageHeaderContent } from "@starci/grammar/common"
+import type { DataSlot, HarnessStepView, SlotLabels } from "@/modules/types"
+
+/** Badge tone used by harness build stages and e2e cases. */
+export type HarnessBuildTone = "success" | "danger" | "muted" | "accent"
+
+/** One stage row in the build stages list. */
+export interface HarnessStageItemView {
+    readonly id: string
+    readonly title: string
+    readonly summary: string
+    readonly count: string
+    readonly outcome: string
+    readonly tone: HarnessBuildTone
+    readonly isSelected: boolean
+    readonly href: string
+}
+
+/** One e2e test case row in the selected stage. */
+export interface HarnessCaseItemView {
+    readonly id: string
+    readonly title: string
+    readonly outcome: string
+    readonly tone: HarnessBuildTone
+    readonly isOpen: boolean
+    readonly detail: string
+}
+
+/** Selected stage details including cases, log lines, and step guides. */
+export interface HarnessSelectedStageView {
+    readonly id: string
+    readonly title: string
+    readonly summary: string
+    readonly position: string
+    readonly count: string
+    readonly outcome: string
+    readonly tone: HarnessBuildTone
+    readonly isLocked: boolean
+    readonly cases: ReadonlyArray<HarnessCaseItemView>
+    readonly log: ReadonlyArray<string>
+    readonly steps: ReadonlyArray<HarnessStepView>
+}
+
+/** Bound repository metadata for a harness build. */
+export interface HarnessBuildRepositoryView {
+    readonly isBound: boolean
+    readonly name: string
+    readonly audience: string
+}
+
+/** Full resolved view data for a single harness build screen. */
+export interface HarnessBuildScreenView {
+    readonly id: string
+    readonly title: string
+    readonly summary: string
+    readonly keys: string
+    readonly repository: HarnessBuildRepositoryView
+    readonly pullCommand: string
+    readonly ranAt: string
+    readonly stages: ReadonlyArray<HarnessStageItemView>
+    readonly selected: HarnessSelectedStageView
+}
+
+/** Copy-field action labels. */
+export interface HarnessBuildCopyLabels {
+    readonly copy: string
+    readonly copied: string
+    readonly copyError: string
+}
+
+/** Markdown renderer labels. */
+export interface HarnessBuildMarkdownLabels {
+    readonly copy: string
+    readonly copied: string
+    readonly copyError: string
+    readonly diagram: string
+    readonly diagramError: string
+    readonly table: string
+}
+
+/** Shared labels needed by the build screen. */
+export interface HarnessBuildCommonLabels {
+    readonly copy: HarnessBuildCopyLabels
+    readonly markdown: HarnessBuildMarkdownLabels
+}
+
+/** Screen-specific copy labels for {@link HarnessBuildBase}. */
+export interface HarnessBuildLabels {
+    readonly stagesTitle: string
+    readonly pullLabel: string
+    readonly pullDescription: string
+    readonly casesTitle: string
+    readonly caseColumn: string
+    readonly outcomeColumn: string
+    readonly detailColumn: string
+    readonly onlyOpenLabel: string
+    readonly onlyOpenDescription: string
+    readonly casesEmpty: string
+    readonly logTitle: string
+    readonly stepsTitle: string
+    readonly lockedTitle: string
+    readonly lockedText: string
+    readonly keysLabel: string
+    readonly repoTitle: string
+    readonly repoText: string
+    readonly repoBound: string
+    readonly repoUnbound: string
+    readonly repoField: string
+    readonly repoPlaceholder: string
+    readonly repoBind: string
+    readonly repoFailed: string
+    readonly repoAudienceLabel: string
+    readonly repoAudienceDescription: string
+}
+
+/** Resolved view data for {@link HarnessBuildBase}. */
+export interface HarnessBuildData {
+    readonly header: PageHeaderContent
+    readonly slot: DataSlot<HarnessBuildScreenView>
+    readonly placeholder: HarnessBuildScreenView
+    readonly slotLabels: SlotLabels
+    readonly backLabel: string
+    readonly backHref: string
+    readonly labels: HarnessBuildLabels
+    readonly common: HarnessBuildCommonLabels
+    readonly isOnlyOpen: boolean
+    readonly repository: string
+    readonly isBinding: boolean
+    readonly isBindFailed: boolean
+}
+
+/** Actions handled by {@link HarnessBuildBase}. */
+export interface HarnessBuildHandlers {
+    readonly retry: () => void
+    readonly setOnlyOpen: (isOnlyOpen: boolean) => void
+    readonly changeRepository: (repository: string) => void
+    readonly bind: () => void
+    readonly moreStepsLabel: (n: number) => string
+}
+
+/** Props for {@link HarnessBuildBase}: the resolved screen of one build. */
+export interface HarnessBuildBaseProps {
+    readonly props: HarnessBuildData
+    readonly on: HarnessBuildHandlers
+}

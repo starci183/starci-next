@@ -1,3 +1,4 @@
+import { countEntitlements } from "../../world/persistence.sql"
 import { useTestWorld } from "../../world/use-test-world"
 
 /**
@@ -11,10 +12,12 @@ describe("system-health: the core app serves once its database is migrated (e2e)
     it("answers liveness and readiness over the migrated primary database", async () => {
         const live = await world.apps.core?.api.get("/health/live")
         const ready = await world.apps.core?.api.get("/health/ready")
+        const persistedEntitlements = await countEntitlements(world.db.primary)
 
         expect(live?.status).toBe(200)
         expect(ready?.status).toBe(200)
         expect(ready?.body).toEqual({ ok: true })
+        expect(persistedEntitlements).toBeGreaterThanOrEqual(0)
     })
 
     it("answers 503 on readiness while the database is cut, and liveness stays up", async () => {

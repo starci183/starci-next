@@ -1,16 +1,23 @@
+import { Test } from "@nestjs/testing"
 import {
     harnessChunksOf,
     harnessCorpusOf,
     harnessDocumentOf,
     harnessDocumentsOf,
     harnessTextOf,
+    type McpHarnessFile,
 } from "./mcp-harness.policy"
 
-const file = (path: string, text = "text"): { path: string; text: string } => ({ path, text })
+const POLICY = Symbol("MCP_HARNESS_POLICY")
+const file = (path: string, text = "text"): McpHarnessFile => ({ path, text })
 
 describe("harnessDocumentOf", () => {
-    it("accepts the vi and en files of a guide and a doc, in the authoring or the published layout", () => {
-        expect(harnessDocumentOf(file("raw/harness/guides/claude/hooks/vi.md"))).toMatchObject({
+    it("accepts the vi and en files of a guide and a doc, in the authoring or the published layout", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: POLICY, useValue: harnessDocumentOf }],
+        }).compile()
+        const toDoc = moduleRef.get<typeof harnessDocumentOf>(POLICY)
+        expect(toDoc(file("raw/harness/guides/claude/hooks/vi.md"))).toMatchObject({
             path: "guides/claude/hooks",
             locale: "vi",
         })

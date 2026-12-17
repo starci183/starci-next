@@ -1,15 +1,19 @@
 import { parse } from "yaml"
 import type { FlowParse, FlowPlugin } from "./check-flow.contracts"
-import { parseCheckFlow } from "./check-flow.schema"
+import { parseCheckFlow } from "./check-flow-parse.policy"
 
 /** The info string of the fenced block that holds an e2e flow inside its markdown file. */
 export const FLOW_FENCE = "starci-flow"
 
 const FENCE = /^```ya?ml[ \t]+starci-flow[ \t]*\r?\n([\s\S]*?)\r?\n```/mu
 
-const parsed = (text: string): { ok: true; value: unknown } | { ok: false; message: string } => {
+/** Result of parsing raw YAML text. */
+type ParsedYaml = { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly message: string }
+
+const parsed = (text: string): ParsedYaml => {
     try {
-        return { ok: true, value: parse(text) as unknown }
+        const value: unknown = parse(text)
+        return { ok: true, value }
     } catch (cause) {
         return { ok: false, message: cause instanceof Error ? (cause.message.split("\n")[0] ?? "") : "not YAML" }
     }

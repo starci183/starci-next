@@ -20,7 +20,7 @@ export type {
     PracticeOutcome,
 } from "./practice"
 export type {
-    ReviewDeckView,
+    ReviewDeckSummaryView,
     ReviewFlipView,
     ReviewGrade,
     ReviewGradeResultView,
@@ -34,14 +34,9 @@ export type {
     ExperienceCardView,
     ExperienceChip,
     ExperienceClaimView,
-    ExperienceEdit,
     ExperienceListView,
-    ExperienceSourceView,
-    ExperienceTabView,
-    ExperienceVerifiedLink,
     ExperienceWayView,
     ReviewerRowView,
-    ReviewQueueRowView,
     ReviewQueueScreenView,
 } from "./experience"
 export type { AppHeaderLanguage, AppHeaderTheme, AppHeaderAccountShape, AppHeaderBaseProps } from "./appHeader"
@@ -84,7 +79,6 @@ export type {
     HarnessPart,
     HarnessProbeView,
     HarnessSectionView,
-    HarnessShortcutView,
     HarnessStageView,
     HarnessStepView,
     HarnessTool,
@@ -120,7 +114,6 @@ export type {
     ConceptProbeLine,
     ProjectConceptLabels,
     ProjectConceptView,
-    RubricVerdict,
 } from "./projectConcept"
 export {
     CV_LINK_PLACEHOLDER,
@@ -138,18 +131,13 @@ export type {
     PublicCvShareLabels,
     PublicCvSourceView,
 } from "./publicCv"
-export { DEVICES_TABS } from "./devices"
 export type {
-    ConnectDialogView,
-    DevicePreview,
     DeviceRow,
     DevicesLabels,
-    DevicesInstallError,
     DevicesInstallGuide,
     DevicesPairBaseProps,
     DevicesRule,
     DevicesTab,
-    McpCommand,
-    McpView,
     TokenRow,
 } from "./devices"
+export { slotFrameOf } from "./slot"

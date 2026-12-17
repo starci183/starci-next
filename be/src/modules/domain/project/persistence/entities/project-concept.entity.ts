@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("project_concepts")
+@Entity({ schema: "career", name: "project_concepts" })
 /** Where a project shows one concept: the code location, the endpoint the probes aim at and the sample body they send. */
 export class ProjectConceptEntity {
     /** The project. */

@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl"
 import type { CourseArchitectureLabels } from "@starci-next/ui"
 import type { CourseArchitectureWords } from "@/modules/course-lesson"
 
-/** The words of the Kiến trúc page: what the composite draws with, what its builder needs, and the tab and next-page words around it. */
+/** The words of the Architecture page: what the composite draws with, what its builder needs, and the tab and next-page words around it. */
 export type CourseArchitecturePageLabels = {
     readonly labels: CourseArchitectureLabels
     readonly words: CourseArchitectureWords
@@ -17,7 +17,7 @@ export type CourseArchitecturePageLabels = {
 }
 
 /**
- * Resolves every word of the Kiến trúc page once, from its own namespace (`app.courseArchitecture`, apart from `app.courseLesson` so the
+ * Resolves every word of the Architecture page once, from its own namespace (`app.courseArchitecture`, apart from `app.courseLesson` so the
  * page's copy merges on its own). The copy follows lessons.md §8: Vietnamese sentences, English engineering terms.
  */
 export const useCourseArchitectureLabels = (): CourseArchitecturePageLabels => {

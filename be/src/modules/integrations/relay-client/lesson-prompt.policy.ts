@@ -1,4 +1,4 @@
-import type { LastRun, LessonSection } from "./lesson.contracts"
+import type { LastRun, RelayLessonSection } from "./lesson.contracts"
 
 /** What building a fix prompt answered: the text, or why there is none yet. */
 export type PromptRead =
@@ -11,7 +11,7 @@ const hintOf = (message: string): string => message.replace(/\[invariant:[a-z0-9
  * The fix prompt for the learner's AI: the scenario, what was observed and, once a run revealed it, the invariant name. It asks
  * for a diagnosis and a fix and gives none: no solution, no hidden test source, only what the learner already saw.
  */
-export const fixPromptOf = (lesson: LessonSection, scenarioId: string, last: LastRun | null): PromptRead => {
+export const fixPromptOf = (lesson: RelayLessonSection, scenarioId: string, last: LastRun | null): PromptRead => {
     const scenario = lesson.scenarios.find((item) => item.id === scenarioId)
     if (scenario === undefined)
         return { kind: "none", line: `Lesson ${lesson.lessonId} has no scenario ${scenarioId}.` }
@@ -22,9 +22,10 @@ export const fixPromptOf = (lesson: LessonSection, scenarioId: string, last: Las
         }
     if (last.passed)
         return { kind: "none", line: `Scenario ${scenarioId} passed on its last run; there is nothing to fix.` }
-    const failing = last.failing.map(
-        (test) => `- ${test.name}${test.message === "" ? "" : `: ${hintOf(test.message)}`}`,
-    )
+    const failing = last.failing.map((test) => {
+        const suffix = test.message === "" ? "" : `: ${hintOf(test.message)}`
+        return `- ${test.name}${suffix}`
+    })
     const invariant = last.invariantIds.map((id) => `${lesson.invariants[id] ?? id} (${id})`)
     const lines = [
         `I am working in the repo of the lesson "${lesson.lessonId}" (TypeScript project in "${lesson.dir}").`,

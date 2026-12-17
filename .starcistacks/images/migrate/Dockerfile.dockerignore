@@ -1,7 +1,0 @@
-*
-!package.json
-!package-lock.json
-!hfs.json
-!.starcistacks/application-stacks.yaml
-!db/
-!fe/**/package.json

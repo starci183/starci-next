@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { LessThan, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import type { RecordMutationScoreParams } from "./attempt.contracts"
 import { AttemptError, AttemptErrorCode } from "./errors/attempt.error"
 import { provedLevelOf } from "./outcome-level.policy"
-import type { IncidentScoreRow } from "./persistence/attempt.rows"
-import { RAISE_PROVED, UPSERT_INCIDENT_SCORE } from "./persistence/attempt.sql"
+import { LessonIncidentScoreEntity } from "./persistence/entities/lesson-incident-score.entity"
+import { LessonOutcomeLevelEntity } from "./persistence/entities/lesson-outcome-level.entity"
 
 @Injectable()
 /**
@@ -30,14 +30,38 @@ export class AttemptProofService {
         }
         const now = this.clock.now()
         return await this.entityManager.transaction(async (manager) => {
-            const rows: Array<IncidentScoreRow> = await manager.query(UPSERT_INCIDENT_SCORE, [
-                params.learnerId,
-                params.lessonId,
-                params.mutationScore,
-                now,
-            ])
-            const proved = provedLevelOf(rows[0]?.mutation_score ?? null)
-            if (proved > 0) await manager.query(RAISE_PROVED, [params.learnerId, params.lessonId, proved, now])
+            const existing = await manager.findOne(LessonIncidentScoreEntity, {
+                where: { learnerId: params.learnerId, lessonId: params.lessonId },
+                lock: { mode: "pessimistic_write" },
+            })
+            const best = existing === null ? params.mutationScore : Math.max(existing.mutationScore, params.mutationScore)
+            if (existing === null) {
+                await manager.insert(LessonIncidentScoreEntity, {
+                    learnerId: params.learnerId,
+                    lessonId: params.lessonId,
+                    mutationScore: best,
+                    updatedAt: now,
+                })
+            } else if (params.mutationScore > existing.mutationScore) {
+                await manager.update(
+                    LessonIncidentScoreEntity,
+                    { learnerId: params.learnerId, lessonId: params.lessonId },
+                    { mutationScore: best, updatedAt: now },
+                )
+            }
+            const proved = provedLevelOf(best)
+            if (proved > 0) {
+                await manager.update(
+                    LessonOutcomeLevelEntity,
+                    {
+                        learnerId: params.learnerId,
+                        lessonId: params.lessonId,
+                        understood: 2,
+                        proved: LessThan(proved),
+                    },
+                    { proved, updatedAt: now },
+                )
+            }
             return proved
         })
     }

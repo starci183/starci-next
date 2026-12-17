@@ -6,6 +6,7 @@ import { DataCliModule } from "./data/data.module"
 import { McpCliModule } from "./mcp/mcp.module"
 import { LessonCliModule } from "./lesson/lesson.module"
 import { PracticeCliModule } from "./practice/practice.module"
+import { QueuesModule } from "./queues/queues.module"
 import { ReviewCliModule } from "./review/review.module"
 
 @Module({
@@ -17,6 +18,7 @@ import { ReviewCliModule } from "./review/review.module"
         EntitlementCliModule.register({}),
         DataCliModule.register({}),
         McpCliModule.register({}),
+        QueuesModule.register({}),
     ],
 })
 /** The cli feature root: every command group of the back end, compiled only into apps/cli. */

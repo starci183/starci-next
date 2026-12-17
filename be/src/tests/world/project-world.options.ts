@@ -34,20 +34,52 @@ export const WORLD_CONCEPTS: ReadonlyArray<string> = [
     "unit-testing-behavior",
 ]
 
+/** One live lesson of the project world. */
+export interface WorldProjectLesson {
+    readonly id: string
+    readonly version: string
+    readonly title: string
+    readonly topicId: string
+}
+
+/** One rubric criterion of the project world. */
+export interface WorldProjectRubricCriterion {
+    readonly id: string
+    readonly criterion: string
+    readonly expectedEvidence: string
+    readonly misconception: string
+}
+
+/** One rubric of the project world. */
+export interface WorldProjectRubric {
+    readonly criteria: ReadonlyArray<WorldProjectRubricCriterion>
+}
+
+/** One graded criterion from the world's AI coach. */
+export interface WorldProjectCoachCriterion {
+    readonly criterionId: string
+    readonly level: number
+    readonly evidenceQuote: string
+}
+
+/** One reading from the world's AI coach. */
+export interface WorldProjectCoachReading {
+    readonly criteria: ReadonlyArray<WorldProjectCoachCriterion>
+    readonly question: string
+}
+
 @Injectable()
 /** The lessons of the world: the first milestone's concepts exist and each has one rubric with two criteria. */
 export class WorldProjectLessons {
     /** The live lessons by id. */
-    lessons(): Promise<ReadonlyMap<string, { id: string; version: string; title: string; topicId: string }>> {
+    lessons(): Promise<ReadonlyMap<string, WorldProjectLesson>> {
         return Promise.resolve(
             new Map(WORLD_CONCEPTS.map((id) => [id, { id, version: "v1", title: id, topicId: "http" }])),
         )
     }
 
     /** One rubric of two criteria. */
-    rubricOf(): Promise<{
-        criteria: ReadonlyArray<{ id: string; criterion: string; expectedEvidence: string; misconception: string }>
-    }> {
+    rubricOf(): Promise<WorldProjectRubric> {
         return Promise.resolve({
             criteria: ["c1", "c2"].map((id) => ({ id, criterion: id, expectedEvidence: id, misconception: id })),
         })
@@ -58,10 +90,7 @@ export class WorldProjectLessons {
 /** The AI teacher of the world: it passes every explanation with the same question. */
 export class WorldProjectCoach {
     /** A pass on both criteria. */
-    read(): Promise<{
-        criteria: ReadonlyArray<{ criterionId: string; level: number; evidenceQuote: string }>
-        question: string
-    }> {
+    read(): Promise<WorldProjectCoachReading> {
         return Promise.resolve({
             criteria: [
                 { criterionId: "c1", level: 2, evidenceQuote: "quote" },

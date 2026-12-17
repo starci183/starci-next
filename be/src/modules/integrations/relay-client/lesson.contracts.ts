@@ -40,12 +40,46 @@ export interface LessonScenario {
     readonly files: ReadonlyArray<HiddenFile>
 }
 
+/** Tarball metadata for a lesson source or bug pack. */
+export interface LessonSource {
+    /** Signed URL or route on StarCi. */
+    readonly url: string
+    /** Hex SHA-256 digest of the tarball bytes. */
+    readonly sha256: string
+    /** Content commit SHA. */
+    readonly commit: string
+}
+
+/** Challenge tier and its hidden scenarios. */
+export interface LessonChallenge {
+    /** Challenge tier identifier. */
+    readonly tier: string
+    /** Hidden scenarios of this tier. */
+    readonly scenarios: ReadonlyArray<LessonScenario>
+}
+
+/** Bug-hunt pack source and tests. */
+export interface LessonBugsPack {
+    /** Tarball of `bugs/source/`. */
+    readonly source: LessonSource
+    /** Tests of the bug pack. */
+    readonly tests: ReadonlyArray<LessonScenario>
+}
+
+/** One failing test recorded in a local last run. */
+export interface FailingTestEntry {
+    /** Test name. */
+    readonly name: string
+    /** Failure message. */
+    readonly message: string
+}
+
 /** The lesson section of a verified manifest. */
-export interface LessonSection {
+export interface RelayLessonSection {
     /** The lesson slug. */
     readonly lessonId: string
     /** The tarball of the lesson `source/` folder: where to get it, its sha256 and the content commit it was cut at. */
-    readonly source: { readonly url: string; readonly sha256: string; readonly commit: string }
+    readonly source: LessonSource
     /** The TypeScript project folder inside the unpacked source. */
     readonly dir: string
     /** The folder with docker-compose.yml, relative to the repo root. */
@@ -57,12 +91,9 @@ export interface LessonSection {
     /** The scenarios the learner may run. */
     readonly scenarios: ReadonlyArray<LessonScenario>
     /** The hidden scenarios of the asked challenge tier, when one was asked. */
-    readonly challenge?: { readonly tier: string; readonly scenarios: ReadonlyArray<LessonScenario> }
-    /** The Tìm sạn bug pack, when it was asked: the tarball of `bugs/source/` and its tests (the final one only once it is open). */
-    readonly bugs?: {
-        readonly source: { readonly url: string; readonly sha256: string; readonly commit: string }
-        readonly tests: ReadonlyArray<LessonScenario>
-    }
+    readonly challenge?: LessonChallenge
+    /** The Tim san bug pack, when it was asked: the tarball of `bugs/source/` and its tests (the final one only once it is open). */
+    readonly bugs?: LessonBugsPack
 }
 
 /** What `pull` leaves in the repo folder so `up`, `down` and `run` need no network to find it. */
@@ -79,7 +110,7 @@ export interface LessonState {
     readonly compose: string
     /** The compose project name. */
     readonly project: string
-    /** `bugs` for the folder of the Tìm sạn bug pack (`pull --bugs`); absent for the lesson source. */
+    /** `bugs` for the folder of the Tim san bug pack (`pull --bugs`); absent for the lesson source. */
     readonly pack?: "bugs"
 }
 
@@ -92,7 +123,7 @@ export interface LastRun {
     /** The guards that were off. */
     readonly guardsOff: ReadonlyArray<string>
     /** The failing tests with their messages. */
-    readonly failing: ReadonlyArray<{ readonly name: string; readonly message: string }>
+    readonly failing: ReadonlyArray<FailingTestEntry>
     /** The invariant ids the failure messages named. */
     readonly invariantIds: ReadonlyArray<string>
 }
@@ -107,6 +138,26 @@ export interface LessonRunOptions {
     readonly challenge?: string | undefined
     /** Whether to skip the question. */
     readonly yes: boolean
-    /** True to run the Tìm sạn bug pack (every test, results per test id). */
+    /** True to run the Tim san bug pack (every test, results per test id). */
     readonly bugs?: boolean | undefined
 }
+
+/** Manifest query parameters for a lesson ask. */
+export interface LessonAsk {
+    /** Optional single scenario id. */
+    readonly scenario?: string
+    /** Optional challenge tier. */
+    readonly challenge?: string
+    /** True when requesting the bug pack. */
+    readonly bugs?: boolean
+}
+
+/** Resolved guard environment or refusal line. */
+export type GuardEnvResult =
+    | { readonly kind: "env"; readonly env: Readonly<Record<string, string>>; readonly names: ReadonlyArray<string> }
+    | { readonly kind: "refused"; readonly line: string }
+
+/** Selected scenarios for a run, or a refusal line. */
+export type PickedScenarios =
+    | { readonly kind: "picked"; readonly scenarios: ReadonlyArray<LessonScenario> }
+    | { readonly kind: "refused"; readonly line: string }

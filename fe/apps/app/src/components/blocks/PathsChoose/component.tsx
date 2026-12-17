@@ -1,4 +1,3 @@
-import { Skeleton as HeroSkeleton } from "@heroui/react"
 import { AlertDialog, Button, Cluster, Grid, Page, Stack, Text } from "@starci/grammar/common"
 import {
     OutcomePathCard,
@@ -9,7 +8,7 @@ import {
     type OutcomePathDialogLabels,
     type OutcomePathView,
 } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 /** The goal screen as it is drawn, every word resolved. */
 export type PathsScreenView = {
@@ -32,60 +31,78 @@ export const PATHS_PLACEHOLDER: PathsScreenView = {
     details: [],
 }
 
+/** Intro copy for the goal-selection header. */
+export interface PathsIntroLabels {
+    readonly title: string
+    readonly description: string
+}
+
+/** Confirmation dialog copy when switching paths. */
+export interface PathsSwitchConfirmLabels {
+    readonly title: string
+    readonly body: string
+    readonly confirm: string
+    readonly cancel: string
+}
+
+/** Signed-out notice copy for {@link PathsChooseBase}. */
+export interface PathsSignedOutLabels {
+    readonly title: string
+    readonly body: string
+    readonly action: string
+}
+
 /** The fixed words of the page. */
 export type PathsLabels = {
     readonly empty: string
-    readonly intro: { readonly title: string; readonly description: string }
-    /** The stage names in the order the paths string them, shown as facts under the intro. */
+    readonly intro: PathsIntroLabels
     readonly stages: ReadonlyArray<string>
-    /** The note that a goal holds no streak and no experience of its own. */
     readonly note: string
     readonly card: OutcomePathCardLabels
     readonly dialog: OutcomePathDialogLabels
-    /** The confirmation before the learner moves from one path to another. */
-    readonly switchConfirm: {
-        readonly title: string
-        readonly body: string
-        readonly confirm: string
-        readonly cancel: string
-    }
-    readonly signedOut: { readonly title: string; readonly body: string; readonly action: string }
+    readonly switchConfirm: PathsSwitchConfirmLabels
+    readonly signedOut: PathsSignedOutLabels
+}
+
+/** Resolved view data for {@link PathsChooseBase}. */
+export interface PathsChooseData {
+    readonly slot: DataSlot<PathsScreenView>
+    readonly placeholder: PathsScreenView
+    readonly slotLabels: SlotLabels
+    readonly errorText: string
+    readonly labels: PathsLabels
+    readonly openId: string | undefined
+    readonly confirmId: string | undefined
+    readonly hasActive: boolean
+    readonly isPending: boolean
+    readonly status: string
+}
+
+/** Actions handled by {@link PathsChooseBase}. */
+export interface PathsChooseHandlers {
+    readonly retry: () => void
+    readonly view: (id: string) => void
+    readonly viewClose: () => void
+    readonly choose: (id: string) => void
+    readonly confirm: () => void
+    readonly cancel: () => void
+    readonly signIn: () => void
 }
 
 /** Props for {@link PathsChooseBase}. */
 export type PathsChooseBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<PathsScreenView>
-        readonly placeholder: PathsScreenView
-        readonly slotLabels: SlotLabels
-        readonly errorText: string
-        readonly labels: PathsLabels
-        /** The path whose dialog is open. */
-        readonly openId: string | undefined
-        /** The path the learner is asked to confirm a switch to. */
-        readonly confirmId: string | undefined
-        /** The learner follows a path already, so choosing another one is a switch. */
-        readonly hasActive: boolean
-        readonly isPending: boolean
-        /** The result of the last choice in words; empty when nothing happened. */
-        readonly status: string
-    }
-    readonly on: {
-        readonly retry: () => void
-        readonly view: (id: string) => void
-        readonly viewClose: () => void
-        readonly choose: (id: string) => void
-        readonly confirm: () => void
-        readonly cancel: () => void
-        /** Opens the sign-in dialog in place; the reader returns to this page. */
-        readonly signIn: () => void
-    }
+    readonly props: PathsChooseData
+    readonly on: PathsChooseHandlers
+}
+
+/** Props for {@link SignInAction}. */
+interface SignInActionProps {
+    readonly labels: PathsLabels
+    readonly signIn: () => void
 }
 
 /** The sign-in command shown to a reader who is not signed in. */
-const SignInAction = (
-    props: Pick<PathsChooseBaseProps["props"], "labels"> & Pick<PathsChooseBaseProps["on"], "signIn">,
-) => (
+const SignInAction = (props: SignInActionProps) => (
     <Cluster gap="inline" justify="center">
         <Button variant="primary" onPress={props.signIn}>
             {props.labels.signedOut.action}
@@ -93,45 +110,18 @@ const SignInAction = (
     </Cluster>
 )
 
-/** n text bars, the last one shorter, like a paragraph. */
-const Lines = (props: { readonly count: number }) => (
-    <Stack gap="row">
-        {Array.from({ length: props.count }, (_, index) => (
-            <HeroSkeleton
-                key={index}
-                className={
-                    index === props.count - 1 && props.count > 1 ? "h-4 w-2/3 rounded-lg" : "h-4 w-full rounded-lg"
-                }
-            />
-        ))}
-    </Stack>
-)
-
-/** The goal screen while the first read runs: the note line, then five cards of bars in the cards grid. */
-const PathsSkeleton = () => (
-    <Stack gap="region">
-        <HeroSkeleton className="h-4 w-2/3 rounded-lg" />
-        <Grid kind="cards">
-            {[1, 2, 3, 4, 5].map((card) => (
-                <Stack key={card} gap="row">
-                    <HeroSkeleton className="h-5 w-40 rounded-lg" />
-                    <Lines count={3} />
-                    <Lines count={2} />
-                </Stack>
-            ))}
-        </Grid>
-    </Stack>
-)
-
 /**
- * Draws the goal screen the way the canvas does: the intro with the stages every path strings together and the teacher beside it, the five
- * outcome paths as peer cards, each with the dialog that opens its done outcome, checks and stages, and the confirmation before a
- * switch. Data status (loading, error with retry, signed out) belongs to the slot.
+ * Draws the goal screen: the intro with the stages every path strings together, the outcome paths as peer cards,
+ * each with the dialog that opens its done outcome, checks and stages, and the confirmation before a switch.
  */
 export const PathsChooseBase = (props: PathsChooseBaseProps) => {
     const { slot, placeholder, slotLabels, labels, openId, confirmId, hasActive, isPending, status } = props.props
+    const { isLoading } = slotFrameOf(slot, placeholder)
     return (
-        <Page header={{ title: labels.intro.title, description: labels.intro.description, breadcrumbs: "root" }}>
+        <Page
+            header={{ title: labels.intro.title, description: labels.intro.description, breadcrumbs: "root" }}
+            isLoading={isLoading}
+        >
             <SlotView
                 slot={slot}
                 placeholder={placeholder}
@@ -140,57 +130,55 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                 forbiddenDescription={labels.signedOut.body}
                 forbiddenAction={<SignInAction labels={labels} signIn={props.on.signIn} />}
                 onRetry={props.on.retry}
-                render={(view, isLoading) =>
-                    isLoading ? (
-                        <PathsSkeleton />
-                    ) : (
-                        <Stack gap="region">
-                            <Text tone="muted">{[labels.stages.join(" · "), labels.note].join(" — ")}</Text>
-                            {status === "" ? null : (
-                                <Text as="p" live="polite">
-                                    {status}
-                                </Text>
-                            )}
-                            <Grid kind="cards">
-                                {view.cards.map((path) => (
-                                    <OutcomePathCard
-                                        key={path.id}
-                                        path={path}
-                                        hasActive={hasActive}
-                                        labels={labels.card}
-                                        isPending={isPending}
-                                        isLoading={isLoading}
-                                        onView={props.on.view}
-                                        onChoose={props.on.choose}
-                                    />
-                                ))}
-                            </Grid>
-                            <OutcomePathDialog
-                                path={view.details.find((detail) => detail.id === openId)}
-                                hasActive={hasActive}
-                                labels={labels.dialog}
-                                isPending={isPending}
-                                onOpenChange={(isOpen) => {
-                                    if (!isOpen) props.on.viewClose()
-                                }}
-                                onChoose={props.on.choose}
-                            />
-                            <AlertDialog
-                                isOpen={confirmId !== undefined}
-                                onOpenChange={(isOpen) => {
-                                    if (!isOpen) props.on.cancel()
-                                }}
-                                title={labels.switchConfirm.title}
-                                description={labels.switchConfirm.body}
-                                tone="informative"
-                                confirmLabel={labels.switchConfirm.confirm}
-                                cancelLabel={labels.switchConfirm.cancel}
-                                isConfirmPending={isPending}
-                                onConfirm={props.on.confirm}
-                            />
-                        </Stack>
-                    )
-                }
+                render={(view, loading) => (
+                    <Stack gap="region">
+                        <Text tone="muted" isLoading={loading}>
+                            {[labels.stages.join(" · "), labels.note].join(" — ")}
+                        </Text>
+                        {status === "" ? null : (
+                            <Text as="p" live="polite">
+                                {status}
+                            </Text>
+                        )}
+                        <Grid kind="cards">
+                            {view.cards.map((path) => (
+                                <OutcomePathCard
+                                    key={path.id}
+                                    path={path}
+                                    hasActive={hasActive}
+                                    labels={labels.card}
+                                    isPending={isPending}
+                                    isLoading={loading}
+                                    onView={props.on.view}
+                                    onChoose={props.on.choose}
+                                />
+                            ))}
+                        </Grid>
+                        <OutcomePathDialog
+                            path={view.details.find((detail) => detail.id === openId)}
+                            hasActive={hasActive}
+                            labels={labels.dialog}
+                            isPending={isPending}
+                            onOpenChange={(isOpen) => {
+                                if (!isOpen) props.on.viewClose()
+                            }}
+                            onChoose={props.on.choose}
+                        />
+                        <AlertDialog
+                            isOpen={confirmId !== undefined}
+                            onOpenChange={(isOpen) => {
+                                if (!isOpen) props.on.cancel()
+                            }}
+                            title={labels.switchConfirm.title}
+                            description={labels.switchConfirm.body}
+                            tone="informative"
+                            confirmLabel={labels.switchConfirm.confirm}
+                            cancelLabel={labels.switchConfirm.cancel}
+                            isConfirmPending={isPending}
+                            onConfirm={props.on.confirm}
+                        />
+                    </Stack>
+                )}
             />
         </Page>
     )

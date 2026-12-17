@@ -67,15 +67,42 @@ export interface LessonOption {
     readonly insight?: LessonOptionInsight
 }
 
-/** The explanation of a right option: Vì sao (analogy, term, fix), Xem kỹ thuật (the walk-through and the rest), Nói gọn. */
+/** One row of the walk-through table in an option insight. */
+export interface LessonOptionInsightStep {
+    readonly who: string
+    readonly text: string
+    readonly isFault: boolean
+    readonly state?: string
+    readonly group?: string
+}
+
+/** The interview answer broken into four beats. */
+export interface LessonOptionInterviewBeats {
+    readonly symptom: string
+    readonly cause: string
+    readonly fix: string
+    readonly cost: string
+}
+
+/** Demo code excerpt attached to an option insight. */
+export interface LessonOptionInsightCode {
+    readonly file: string
+    readonly lang: string
+    readonly start: number
+    readonly highlight: ReadonlyArray<number>
+    readonly code: string
+    readonly note: string
+}
+
+/** The explanation of a right option: Why (analogy, term, fix), Technical Details (walk-through and rest), and Summary. */
 export interface LessonOptionInsight {
-    /** Nói gọn: the essence the question tests. */
+    /** Summary: the essence the question tests. */
     readonly essence: string
-    /** The prose of Xem kỹ thuật after the walk-through table. */
+    /** The prose of Technical Details after the walk-through table. */
     readonly why: string
     /** A model interview answer. */
     readonly interview: string
-    /** Anh Senior's everyday picture of the fault; absent when the question ships none. */
+    /** Everyday analogy of the fault; absent when the question ships none. */
     readonly analogy?: string
     /** The paragraph that names the term(s), `**bold**` spans marking each; absent when the question ships none. */
     readonly term?: string
@@ -85,34 +112,16 @@ export interface LessonOptionInsight {
     readonly diagram?: string
     /** The one line that says where to look in the figure. */
     readonly diagramCaption?: string
-    /** Đi từng bước: the rows of the walk-through table, a `group` starting a group of rows, the faulty one marked. */
-    readonly happened?: ReadonlyArray<{
-        readonly who: string
-        readonly text: string
-        readonly isFault: boolean
-        readonly state?: string
-        readonly group?: string
-    }>
-    /** Cách sửa bằng lời thường. */
+    /** Step-by-step: the rows of the walk-through table, a `group` starting a group of rows, the faulty one marked. */
+    readonly happened?: ReadonlyArray<LessonOptionInsightStep>
+    /** How to fix it in plain words. */
     readonly fix?: string
-    /** Lưu ý: the cost of the fix. */
+    /** Note: the cost of the fix. */
     readonly cost?: string
     /** The interview answer in four beats. */
-    readonly interviewBeats?: {
-        readonly symptom: string
-        readonly cause: string
-        readonly fix: string
-        readonly cost: string
-    }
+    readonly interviewBeats?: LessonOptionInterviewBeats
     /** The demo code: lines of the lesson's source, their file and one line on what to look at; absent when the question ships none. */
-    readonly code?: {
-        readonly file: string
-        readonly lang: string
-        readonly start: number
-        readonly highlight: ReadonlyArray<number>
-        readonly code: string
-        readonly note: string
-    }
+    readonly code?: LessonOptionInsightCode
 }
 
 /**
@@ -391,6 +400,6 @@ export interface LessonContent {
     readonly workspaces?: ReadonlyArray<LessonWorkspaceVariant>
     /** The files of the lesson folder under `source/` (the code the learner pulls); absent when the folder has none. */
     readonly sourceCode?: ReadonlyArray<LessonSourceCode>
-    /** The files of `bugs/source/` (the Tìm sạn bug pack, the buggy copy of `source/`); a tarball of its own, never shown on a page. */
+    /** The files of `bugs/source/` (the bug-hunt pack, the buggy copy of `source/`); a tarball of its own, never shown on a page. */
     readonly bugsCode?: ReadonlyArray<LessonSourceCode>
 }

@@ -69,6 +69,21 @@ export interface ManifestLabSource {
     readonly commit: string
 }
 
+/** Framework tarball links unlocked once a lab submission passes. */
+export interface ManifestLabFramework {
+    readonly nestjs: ManifestLabSource
+}
+
+/** Test command configuration embedded in a lab manifest. */
+export interface ManifestLabTest {
+    readonly command: string
+    readonly scenario: string
+    readonly report: string
+    readonly timeoutMs: number
+    /** The install command the lab declares; absent means the relay's default (`npm ci` when a package-lock.json is there). */
+    readonly install?: string
+}
+
 /** The lab section of a manifest (task `course:<courseId>/<lessonId>`): the tarball, the compose project and what may run. */
 export interface ManifestLab {
     /** The course. */
@@ -80,7 +95,7 @@ export interface ManifestLab {
     /** The solution tarball (`source/`), present only once a submission passed. */
     readonly solution?: ManifestLabSource
     /** The framework versions of the lab, present only once a submission passed (the same rule as `solution`). */
-    readonly framework?: { readonly nestjs: ManifestLabSource }
+    readonly framework?: ManifestLabFramework
     /** The project folder inside the lab folder: every command runs there, and `compose`, `files` and `test.report` are relative to it. */
     readonly dir: string
     /**
@@ -95,14 +110,7 @@ export interface ManifestLab {
     /** The compose services whose logs are streamed. */
     readonly services: ReadonlyArray<string>
     /** The test command, the per-scenario command template (it contains `{id}`), the JUnit report and the timeout. */
-    readonly test: {
-        readonly command: string
-        readonly scenario: string
-        readonly report: string
-        readonly timeoutMs: number
-        /** The install command the lab declares; absent means the relay's default (`npm ci` when a package-lock.json is there). */
-        readonly install?: string
-    }
+    readonly test: ManifestLabTest
     /** The files the learner edits and the relay mirrors back to the web. */
     readonly files: ReadonlyArray<string>
     /** Every chaos switch of the lab. */
@@ -367,7 +375,7 @@ export interface CourseLabSubmissionTestView {
     readonly passed: boolean
 }
 
-/** The learner's newest submission of a lab, practice level ("Đang luyện"): graded on the learner's machine. */
+/** The learner's newest submission of a lab, practice level: graded on the learner's machine. */
 export interface CourseLabSubmissionView {
     /** The submission id. */
     readonly id: string

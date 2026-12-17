@@ -1,3 +1,4 @@
+import { Test } from "@nestjs/testing"
 import type { LessonScenario } from "./lesson.contracts"
 import { ledgerLinesOf, ledgerTextOf, scenarioCasesOf, scenarioResultOf } from "./scenario-report.policy"
 
@@ -87,4 +88,11 @@ describe("scenarioResultOf", () => {
         expect(result.concepts).toEqual(["idempotency", "outbox"])
         expect(result.passed).toBe(true)
     })
+})
+
+const SPEC_MODULE: unique symbol = Symbol("spec.module")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ providers: [{ provide: SPEC_MODULE, useValue: true }] }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(true)
 })

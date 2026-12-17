@@ -14,7 +14,7 @@ import {
     Tabs,
     Text,
 } from "@starci/grammar/common"
-import { Confetti } from "../../leaves/Confetti"
+import { Confetti } from "../../branches/Confetti"
 import { ITEM_TILE } from "../../leaves/Icon"
 import { LabBoot, StageRow } from "./Boot"
 import type {
@@ -45,8 +45,10 @@ type LabSetupProps = {
 /** The OS id a tab key names, or undefined for a key that is none of the three. */
 const osOf = (labels: LabSetupLabels, key: string): LabOsId | undefined => labels.os.find((os) => os.id === key)?.id
 
+type CommandFieldProps = { readonly label: string; readonly value: string; readonly labels: LabSetupLabels }
+
 /** A command the learner copies, labelled by its step. */
-const CommandField = (props: { readonly label: string; readonly value: string; readonly labels: LabSetupLabels }) => (
+const CommandField = (props: CommandFieldProps) => (
     <CopyField
         label={props.label}
         isLabelHidden
@@ -92,7 +94,7 @@ const STEP_NUMBERS: Readonly<Record<StepId, number>> = { install: 1, pair: 2, di
 type StepTileProps = { readonly id: StepId; readonly phase: StepPhase }
 
 /**
- * The leading tile of a step (owner 2026-11-28: "chốt tròn rồi mà", the numbers are round icon tiles everywhere): Grammar's round status mark
+ * The leading tile of a step: Grammar's round status mark
  * (`IconTile state`) with the step's number as its subject, the plate the step's phase: the current one waiting on the learner, a step ahead
  * not run, a finished one the mark's own tick. Decorative: the step's words and its controls say where it stands.
  */
@@ -150,24 +152,22 @@ const OsTabs = (props: Pick<LabSetupProps, "setup" | "labels" | "on">) => {
 }
 
 /** Step 2: the pairing command with its one-use code, or the machine once it is paired. */
+const pairStatusOf = (setup: LabSetupView, labels: LabSetupLabels): string => {
+    if (!setup.isOnline) return labels.notConnected
+    return setup.machine === "" ? labels.connected : `${labels.connected} ${setup.machine}`
+}
+
 const PairStep = (props: StepProps) => {
     const { setup, labels } = props
     if (setup.isPaired)
         return (
             <Stack gap="identity">
                 <StepHead id="pair" phase={props.phase} title={labels.pairStep} />
-                {/* The step's own tile already ticks it (owner 2026-11-28: "check rồi thì check gì"): the machine in plain words, no second mark. */}
-                <Text role="body" tone="muted">
-                    {setup.machine === "" || !setup.isOnline
-                        ? setup.isOnline
-                            ? labels.connected
-                            : labels.notConnected
-                        : `${labels.connected} ${setup.machine}`}
-                </Text>
+                <Text role="body" tone="muted">{pairStatusOf(setup, labels)}</Text>
             </Stack>
         )
     return (
-        <Stack gap="identity">
+        <Stack gap="row">
             <StepHead id="pair" phase={props.phase} title={labels.pairStep} />
             {setup.pairCommand === "" ? null : (
                 <CommandField label={labels.pairStep} value={setup.pairCommand} labels={labels} />
@@ -176,7 +176,7 @@ const PairStep = (props: StepProps) => {
                 {labels.codeNote}
             </Text>
             <Cluster gap="inline">
-                <Button variant="border" size="sm" isPending={setup.isIssuing} onPress={props.on.newCode}>
+                <Button variant="border" isPending={setup.isIssuing} onPress={props.on.newCode}>
                     {labels.newCode}
                 </Button>
             </Cluster>
@@ -191,7 +191,7 @@ const PairStep = (props: StepProps) => {
 const DirStep = (props: StepProps) => {
     const { setup, labels } = props
     return (
-        <Stack gap="identity">
+        <Stack gap="row">
             <StepHead id="dir" phase={props.phase} title={labels.dirStep} />
             <Input
                 id="course-lab-dir"
@@ -259,7 +259,7 @@ const RelayBadge = (props: Pick<LabSetupProps, "setup" | "labels">) => {
  * name beside the title), the stages it runs (planned until the lab is asked to start, then live with their times) and, once the first run
  * is done, the file to open.
  */
-const MachineCard = (props: LabSetupProps) => {
+const MachineCard = (props: Omit<LabSetupProps, "notice" | "on">) => {
     const { setup, labels, ready } = props
     return (
         <SurfaceCard
@@ -306,18 +306,17 @@ export const LabSetup = (props: LabSetupProps) => {
             align="start"
             primary={
                 // The main column at the reading measure, centred in its track like the intro's; the rail stays on the right edge
-                // (owner 2026-11-28: "phần giữa center còn bên phải dính vô").
+                //.
                 <Stack gap="section" measure="reading">
-                    {/* The lab built on the learner's machine is the moment the setup waited for (owner: "done thì bắn confetti"). */}
+                    {/* The lab built on the learner's machine is the moment the setup waited for. */}
                     <Confetti when={props.ready !== undefined} />
                     {props.notice}
-                    {/* The page's one section head, drawn like every other section of a lesson (title.section 16 / 500, lessons.md "Cỡ chữ"). */}
+                    {/* The page's one section head, drawn like every other section of a lesson (title.section 16 / 500, lessons.md "Type scale"). */}
                     <Section title={labels.title} headingLevel={2}>
-                        <Stack gap="section">
-                            {/* The section's intro reads first, in body (a Section description draws as a 12 caption under the body). */}
+                        <Stack gap="inline">
                             <Text tone="muted">{labels.note}</Text>
                             <OsTabs setup={props.setup} labels={labels} on={props.on} />
-                            <Stack gap="row">
+                            <Stack gap="identity">
                                 <InstallStep setup={props.setup} labels={labels} on={props.on} phase={phases.install} />
                                 <PairStep setup={props.setup} labels={labels} on={props.on} phase={phases.pair} />
                                 <DirStep setup={props.setup} labels={labels} on={props.on} phase={phases.dir} />

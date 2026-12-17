@@ -1,0 +1,30 @@
+{
+  "events": {
+    "lesson.catalog.updated": {
+      "payload": {
+        "category": "string",
+        "difficulty": "string",
+        "lessonId": "string",
+        "status": "string",
+        "titlesJson": "string",
+        "topic": "string",
+        "updatedAt": "string",
+        "version": "string"
+      },
+      "version": 1
+    },
+    "practice.updated": {
+      "payload": {
+        "acceptedSubmissions": "number",
+        "lastSubmissionAt": "string?",
+        "learnerId": "string",
+        "patternsJson": "string",
+        "solvedCount": "number",
+        "updatedAt": "string"
+      },
+      "version": 1
+    }
+  },
+  "schema": "starci/event-contract",
+  "service": "learning"
+}

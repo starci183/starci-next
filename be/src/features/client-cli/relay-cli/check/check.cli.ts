@@ -34,6 +34,6 @@ export class CheckCli extends CommandRunner {
 
     /** Checks the lesson named by the first argument. */
     async run(passed: Array<string>, options: CheckLessonOptions): Promise<void> {
-        await this.relay.lessonRun(passed[0] ?? "", { scenario: options.scenario, guards: [], yes: options.yes }, true)
+        await this.relay.lessonRun(passed[0], { scenario: options.scenario, guards: [], yes: options.yes }, true)
     }
 }

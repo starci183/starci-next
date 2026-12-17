@@ -1,5 +1,5 @@
 # The dev environment's dependencies, run by `starci app stack up --env dev/app --execute` (PROJECT-STACKS-3, PROJECT-STACKS-6); nobody runs docker by hand.
-# Only infrastructure runs here: the database, redis, qdrant, the mail sink, the object store and the dev ingress. The core api, the product app and the landing run natively
+# Only infrastructure runs here: the database, redis, nats, qdrant, the mail sink, the object store and the dev ingress. The APIs, workers, product app and landing run natively
 # on the host (environments.dev/app.local.processes). Host ports come from environments.dev/app.local.ports through STACK_PORT_<NAME>; the superuser
 # password is read from a file through the least grant STACK_GRANT_DB (a directory holding only POSTGRES_PASSWORD), never from the environment.
 name: starci-next-dev
@@ -31,6 +31,21 @@ services:
       - redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 3s
+    restart: unless-stopped
+  # The NATS JetStream event bus for cross-service domain events and projections.
+  nats:
+    image: nats:2.15.3-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "127.0.0.1:${STACK_PORT_NATS}:4222"
+    volumes:
+      - nats-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -150,7 +165,10 @@ services:
       - source: ingress-config
         target: /etc/caddy/Caddyfile
     environment:
-      CORE_PORT: "${STACK_PORT_CORE}"
+      IDENTITY_API_PORT: "${STACK_PORT_IDENTITY_API}"
+      COMMERCE_API_PORT: "${STACK_PORT_COMMERCE_API}"
+      LEARNING_API_PORT: "${STACK_PORT_LEARNING_API}"
+      CAREER_API_PORT: "${STACK_PORT_CAREER_API}"
       APP_PORT: "${STACK_PORT_APP}"
     ports:
       - "127.0.0.1:${STACK_PORT_INGRESS}:3080"
@@ -168,5 +186,6 @@ configs:
 volumes:
   db-data: {}
   redis-data: {}
+  nats-data: {}
   qdrant-data: {}
   storage-data: {}

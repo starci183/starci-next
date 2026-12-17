@@ -1,11 +1,11 @@
-{"data":{},"findings":[],"hash":"4a1d774326c53ba2bb9703e17260df08094763da02a182fa4743c91c9253af1d","path":".starcistacks/dev/app/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b22dcaac6c8e1e619a10c4312b544a75a53bffb0743f193b4e54f65477d742ae","path":".starcistacks/dev/app/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7a9148efe46951760f53a21306147274d2bd5efc756ae9d223301a2294c430c3","path":".starcistacks/dev/app/environment.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"3fe237318adcd7ffaef612b29b46a19c0dce02a85b61564dcf59b00f33612859","path":".starcistacks/dev/app/infra/compose/Caddyfile","step":"file-rules"}
-{"data":{},"findings":[],"hash":"e88133e2fb3954c7904391a60a871113e1a6fb617cb427b2a310af2ddb9a459b","path":".starcistacks/dev/app/infra/compose/compose.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"0a77d201754b9d31a5bd91a82c2800f6317e77016e6298e7b2294f11612a14ff","path":".starcistacks/dev/app/infra/compose/Caddyfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"e602afaa75f378a953473ffcd29fab36c9a0e8c3ef08656074c3ce2bb138e68c","path":".starcistacks/dev/app/infra/compose/compose.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6b802737dfd183d161257410e4670a1e31f2404889848e420f12bb31273934a0","path":".starcistacks/dev/app/infra/compose/seed-schemas/primary-lessons.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ecc8ccb9501d868f72816c2f6bdb6a122d30d6f18b67428d83ebc8078ac4630e","path":".starcistacks/dev/app/infra/compose/seed-schemas/primary-notes.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2472a452980ee3d7f270fae98453fd6fa4606dd5ade0d66b807018ffe279cdaa","path":".starcistacks/dev/app/infra/compose/seed-schemas/primary-review.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"468c148f55084dea252942aeae72cb4fe677f6bba404b5cfce9e2c8dc96f36d4","path":".starcistacks/dev/app/runtime/env/KEYS.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"8a8fa2caf3ff37c0bfb2e4ab15dc91811bb5a1d65b653200cdd2b8ceea3cee73","path":".starcistacks/dev/app/runtime/env/KEYS.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0d43bdd3125bc6c4be0ff6bbf998ea66bcee1fa548bb00391c6aac5cb5c5c394","path":".starcistacks/dev/app/secrets/ai.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7aaf514f1b15e5b3a787b2bbfcba83ed8beb96ad4152ff2d54a11294a6811980","path":".starcistacks/dev/app/secrets/auth.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d714ee17f320022bf311b5fc5e43893a397cdb54ff8d5bf9ec60a7fb323973d4","path":".starcistacks/dev/app/secrets/db.enc.yaml","step":"file-rules"}
@@ -21,5 +21,5 @@
 {"data":{},"findings":[],"hash":"0d86b4f96dbf0f0bcd4692c2d08ba7055f16f453811c533162159c7ac02110d4","path":".starcistacks/dev/app/seeds/data/primary-notes.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"239a7923b0e05fe26bca70f062a8c921054dfe8ae62aceb6f62e7f5e3395e14d","path":".starcistacks/dev/app/seeds/data/primary-review.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c4982f1128245d6f3cd98a185158c2ccfb0e43ab08adb0b9fc51461377658d9d","path":".starcistacks/dev/app/seeds/files/.gitkeep","step":"file-rules"}
-{"data":{},"findings":[],"hash":"cc8ceb98a2a48477413e8b5a1f37651c03b8b8b451020b0537288964e17d8d22","path":".starcistacks/dev/app/seeds/seeds.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"af4c69a7911f627f56717f5323e1625b5be173f3573ea8bf6396ce1100c9f803","path":".starcistacks/dev/app/seeds/seeds.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2d9f25e6298a4f661ba75aaca49173c799283747d03a40724e2cf441c70ad3a9","path":".starcistacks/dev/app/seeds/sql/.gitkeep","step":"file-rules"}

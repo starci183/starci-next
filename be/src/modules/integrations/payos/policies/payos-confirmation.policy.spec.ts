@@ -10,12 +10,14 @@ import {
 const CHECKSUM = "spec-checksum-key"
 const POLICY: unique symbol = Symbol("payos.confirmation-policy")
 
-const subject = async (): Promise<{
+interface PayosConfirmationPolicySubject {
     readonly canonicalData: typeof payosCanonicalData
     readonly signatureValid: typeof payosSignatureValid
     readonly transactionOf: typeof payosTransactionOf
     readonly webhookOf: typeof payosWebhookOf
-}> => {
+}
+
+const subject = async (): Promise<PayosConfirmationPolicySubject> => {
     const moduleRef = await Test.createTestingModule({
         providers: [
             {

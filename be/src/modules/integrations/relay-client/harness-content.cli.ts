@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import type { CliIo } from "./relay-client.contracts"
-import { DOCTOR_FOLDERS, type HarnessTool } from "./harness-trial.contracts"
+import { DOCTOR_FOLDERS, type RelayHarnessTool } from "./harness-trial.contracts"
 import { refusalLine } from "./relay-api.client"
 import { unpackSource } from "./source-pull.cli"
 import { fetchManifest, flush, sessionOf } from "./task-run.cli"
@@ -12,7 +12,7 @@ import { manifestKeyOf } from "./manifest-key.policy"
 /** Where the content of one command lives on this machine. */
 export interface HarnessContent {
     /** The folder of the doctor probes of a tool, or null when there is none. */
-    probesDir(tool: HarnessTool): string | null
+    probesDir(tool: RelayHarnessTool): string | null
     /** The folder of a trap (`trap.yaml` and `repo/`), or null when there is none. */
     trapDir(trap: string): string | null
     /** Removes what was downloaded. */
@@ -21,7 +21,7 @@ export interface HarnessContent {
 
 /** What a command asks the content for. */
 export type ContentAsk =
-    { readonly kind: "doctor"; readonly tool: HarnessTool } | { readonly kind: "trial"; readonly trap: string }
+    { readonly kind: "doctor"; readonly tool: RelayHarnessTool } | { readonly kind: "trial"; readonly trap: string }
 
 const firstExisting = (paths: ReadonlyArray<string>, marker: string): string | null =>
     paths.find((path) => existsSync(join(path, marker))) ?? null

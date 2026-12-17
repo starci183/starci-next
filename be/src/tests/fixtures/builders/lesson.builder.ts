@@ -2,23 +2,36 @@ import { createHash } from "node:crypto"
 import { mkdir, writeFile } from "node:fs/promises"
 import { dirname, join } from "node:path"
 import type { EntityManager } from "typeorm"
-import { sql } from "@modules/platform/database"
 import { builder } from "@starci/jest-preset"
-import type {
-    LessonActivity,
-    LessonActivityParams,
-    LessonContent,
-    LessonLocale,
-    LessonLocaleDocument,
-    LessonTopicCatalog,
-    LessonTopicStep,
-    LessonPhase,
-    LessonRootFile,
-    LessonSection,
-    LessonSimulation,
-    LessonSourceFile,
-    LessonWorkspaceFile,
+import { TestWorldError, TestWorldErrorCode } from "@starci/test-world"
+import {
+    lessonEntities,
+    type LessonActivity,
+    type LessonActivityParams,
+    type LessonContent,
+    type LessonLocale,
+    type LessonLocaleDocument,
+    type LessonTopicCatalog,
+    type LessonTopicStep,
+    type LessonPhase,
+    type LessonRootFile,
+    type LessonSection,
+    type LessonSimulation,
+    type LessonSourceFile,
+    type LessonWorkspaceFile,
 } from "@modules/domain/lesson"
+
+/** Finds an entity constructor by class name from a capability's entity list. */
+export const entityOf = (entities: ReadonlyArray<new () => object>, name: string): new () => object => {
+    const found = entities.find((entry) => entry.name === name)
+    if (found === undefined) {
+        throw new TestWorldError({ code: TestWorldErrorCode.NotDeclared, params: { detail: `missing entity ${name}` } })
+    }
+    return found
+}
+
+const LessonVersionEntity = entityOf(lessonEntities, "LessonVersionEntity")
+const LessonTopicEntity = entityOf(lessonEntities, "LessonTopicEntity")
 
 /** The V1 content folder the demo lesson was converted from, as its legacy reference names it. */
 export const DEMO_SOURCE_KEY = "courses/demo-course/modules/0-demo-module/contents/1-second"
@@ -359,16 +372,6 @@ export const writeFolder = async (
     )
 }
 
-const INSERT_LESSON = sql`INSERT INTO lesson_versions (
-    lesson_id, version, content_hash, status, category, difficulty, minutes_read, implementation, sort_index,
-    titles, descriptions, source_hashes, content, imported_at, lesson_group, topic, source_key
-) VALUES ($1, $2, $3, 'published', 'backend', 'intermediate', 95, 'typescript', 2,
-    $4::jsonb, $5::jsonb, '{}'::jsonb, $6::jsonb, now(), 'backend', 'demo-topic', 'courses/demo-course/modules/0-demo-module/contents/1-second')
-ON CONFLICT DO NOTHING`
-
-const INSERT_PREMIUM = sql`INSERT INTO entitlements (learner_id, premium_until, updated_at)
-VALUES ($1::uuid, $2::timestamptz, now())`
-
 /** The facts of a lesson version a door spec stores directly. */
 export interface StoredLesson {
     readonly id: string
@@ -382,20 +385,53 @@ export const persistDemoLesson = async (
 ): Promise<StoredLesson> => {
     const stored = { id: "demo-lesson", version: "v1", ...overrides }
     const content = demoContentOf()
-    await manager?.query(INSERT_LESSON, [
-        stored.id,
-        stored.version,
-        "0".repeat(64),
-        JSON.stringify({ vi: content.locales.vi.title, en: content.locales.en.title }),
-        JSON.stringify({ vi: content.locales.vi.description, en: content.locales.en.description }),
-        JSON.stringify(content),
-    ])
+    await manager
+        ?.createQueryBuilder(LessonVersionEntity, "lesson_versions")
+        .insert()
+        .into(LessonVersionEntity)
+        .values({
+            lessonId: stored.id,
+            version: stored.version,
+            contentHash: "0".repeat(64),
+            status: "published",
+            category: "backend",
+            difficulty: "intermediate",
+            minutesRead: 95,
+            implementation: "typescript",
+            sortIndex: 2,
+            titles: { vi: content.locales.vi.title, en: content.locales.en.title },
+            descriptions: { vi: content.locales.vi.description, en: content.locales.en.description },
+            sourceHashes: {},
+            content,
+            importedAt: new Date("2026-01-01T00:00:00.000Z"),
+            group: "backend",
+            topic: "demo-topic",
+            sourceKey: DEMO_SOURCE_KEY,
+        })
+        .orIgnore()
+        .execute()
     return stored
 }
 
-/** Gives a learner Premium until a future instant. */
-export const persistPremium = async (manager: EntityManager | undefined, learnerId: string): Promise<void> => {
-    await manager?.query(INSERT_PREMIUM, [learnerId, "2099-01-01T00:00:00.000Z"])
+/** Stores the demo topic with the path of one source module, as an import leaves it. */
+export const persistDemoTopic = async (manager: EntityManager | undefined): Promise<void> => {
+    await manager
+        ?.createQueryBuilder(LessonTopicEntity, "lesson_topics")
+        .insert()
+        .into(LessonTopicEntity)
+        .values({
+            topic: "demo-topic",
+            title: "Demo topic",
+            sourceNote: "Demo course module 0",
+            description: "About the demo topic.",
+            prerequisites: ["Know the demo."],
+            related: ["plain-topic"],
+            path: demoModuleStepsOf(0),
+            ref: "v1",
+            importedAt: new Date("2026-01-01T00:00:00.000Z"),
+        })
+        .orIgnore()
+        .execute()
 }
 
 /** The activity of the demo lesson a grading call asks for; override the field that matters to the case. */
@@ -406,13 +442,3 @@ export const activityParamsOf: (overrides?: Partial<LessonActivityParams>) => Le
         activityId: "demo--predict",
         locale: "vi",
     })
-
-const INSERT_TOPIC = sql`INSERT INTO lesson_topics (topic, title, source_note, description, prerequisites, related, path, ref, imported_at)
-VALUES ('demo-topic', 'Demo topic', 'Demo course module 0', 'About the demo topic.', '["Know the demo."]'::jsonb,
-    '["plain-topic"]'::jsonb, $1::jsonb, 'v1', now())
-ON CONFLICT DO NOTHING`
-
-/** Stores the demo topic with the path of one source module, as an import leaves it. */
-export const persistDemoTopic = async (manager: EntityManager | undefined): Promise<void> => {
-    await manager?.query(INSERT_TOPIC, [JSON.stringify(demoModuleStepsOf(0))])
-}

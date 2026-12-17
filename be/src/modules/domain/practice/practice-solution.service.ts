@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { LessThan, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
+import { PracticeProblemVersionEntity } from "./persistence/entities/practice-problem-version.entity"
+import { PracticeSolutionRevealEntity } from "./persistence/entities/practice-solution-reveal.entity"
+import { PracticeSubmissionEntity } from "./persistence/entities/practice-submission.entity"
 import { solutionMarkdownOf } from "./practice-solution.policy"
 import type { PracticeProblemParams, PracticeSolutionView } from "./practice.contracts"
-import type { SolutionRevealRow, SolutionRow } from "./persistence/practice.rows"
-import { INSERT_SOLUTION_REVEAL, SELECT_SOLUTION, SELECT_SOLUTION_REVEAL } from "./persistence/practice.sql"
 
 @Injectable()
 /**
@@ -23,18 +24,34 @@ export class PracticeSolutionService {
     /** Records the reveal (idempotent) and answers the solution in the locale with the standing of the reveal. */
     async reveal(params: PracticeProblemParams): Promise<PracticeSolutionView> {
         const { learnerId, slug, locale } = params
-        const found: Array<SolutionRow> = await this.entityManager.query(SELECT_SOLUTION, [slug])
-        const problem = found[0]
-        if (problem === undefined) throw new PracticeError({ code: PracticeErrorCode.ProblemNotFound })
-        await this.entityManager.query(INSERT_SOLUTION_REVEAL, [learnerId, slug, this.clock.now()])
-        const rows: Array<SolutionRevealRow> = await this.entityManager.query(SELECT_SOLUTION_REVEAL, [learnerId, slug])
-        const reveal = rows[0]
-        if (reveal === undefined) throw new PracticeError({ code: PracticeErrorCode.NotSaved })
+        const problem = await this.entityManager.findOne(PracticeProblemVersionEntity, {
+            where: { problemId: slug, status: "published" },
+        })
+        if (problem === null) throw new PracticeError({ code: PracticeErrorCode.ProblemNotFound })
+        await this.entityManager
+            .createQueryBuilder(PracticeSolutionRevealEntity, "r")
+            .insert()
+            .values({ learnerId, problemId: slug, revealedAt: this.clock.now() })
+            .orIgnore()
+            .execute()
+        const reveal = await this.entityManager.findOne(PracticeSolutionRevealEntity, {
+            where: { learnerId, problemId: slug },
+        })
+        if (reveal === null) throw new PracticeError({ code: PracticeErrorCode.NotSaved })
+        const earlierAccepted = await this.entityManager.count(PracticeSubmissionEntity, {
+            where: {
+                learnerId,
+                problemId: slug,
+                kind: "submit",
+                verdict: "accepted",
+                createdAt: LessThan(reveal.revealedAt),
+            },
+        })
         return {
             slug,
             solution: solutionMarkdownOf(problem.explanations, problem.solutions, locale),
-            revealedAt: reveal.revealed_at,
-            countedForExperience: !reveal.viewed_before_accepted,
+            revealedAt: reveal.revealedAt,
+            countedForExperience: earlierAccepted > 0,
         }
     }
 }

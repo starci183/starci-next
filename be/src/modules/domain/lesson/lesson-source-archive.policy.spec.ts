@@ -1,7 +1,22 @@
 import { createHash } from "node:crypto"
 import { gunzipSync } from "node:zlib"
+import { Test } from "@nestjs/testing"
 import type { LessonSourceFile } from "./lesson-import.contracts"
 import { sourceArchiveOf, sourceCodeOf } from "./lesson-source-archive.policy"
+
+const ARCHIVE_POLICY: unique symbol = Symbol("lesson.source-archive-policy")
+
+interface ArchivePolicyTools {
+    readonly sourceArchiveOf: typeof sourceArchiveOf
+    readonly sourceCodeOf: typeof sourceCodeOf
+}
+
+const build = async (): Promise<ArchivePolicyTools> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: ARCHIVE_POLICY, useFactory: () => ({ sourceArchiveOf, sourceCodeOf }) }],
+    }).compile()
+    return moduleRef.get<ArchivePolicyTools>(ARCHIVE_POLICY)
+}
 
 /** A file of a lesson folder as the directory reader answers it. */
 const fileOf = (path: string, text: string): LessonSourceFile => ({
@@ -41,8 +56,9 @@ const FOLDER: ReadonlyArray<LessonSourceFile> = [
 ]
 
 describe("lesson source archive", () => {
-    it("takes only the files under source/, with their paths relative to it", () => {
-        expect(sourceCodeOf(FOLDER).map((file) => file.path)).toEqual([
+    it("takes only the files under source/, with their paths relative to it", async () => {
+        const policy = await build()
+        expect(policy.sourceCodeOf(FOLDER).map((file) => file.path)).toEqual([
             ".docker/docker-compose.yml",
             "package.json",
             "src/outbox.ts",

@@ -3,7 +3,8 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { parse as parseToml } from "smol-toml"
-import type { HarnessTool } from "./harness-trial.contracts"
+import { isRecord } from "@modules/platform/primitives"
+import type { RelayHarnessTool } from "./harness-trial.contracts"
 import { matchesGlob } from "./harness-trap.policy"
 
 /** The folders never copied or hashed. */
@@ -13,7 +14,7 @@ const SKIPPED = new Set([".git", "node_modules"])
 const STATE_FOLDERS = new Set(["projects", "todos", "shell-snapshots", "ide", "statsig", "worktrees"])
 
 /** The files of the learner's project that make up the config of a tool, relative to the project folder. */
-export const CONFIG_FILES: Readonly<Record<HarnessTool, ReadonlyArray<string>>> = {
+export const CONFIG_FILES: Readonly<Record<RelayHarnessTool, ReadonlyArray<string>>> = {
     claude: ["CLAUDE.md", ".claude", ".mcp.json"],
     codex: ["AGENTS.md", ".codex"],
 }
@@ -59,7 +60,7 @@ export interface AppliedConfig {
 }
 
 /** The size of the config a learner's project holds for a tool, for the estimate. */
-export const configBytesOf = (project: string, tool: HarnessTool): number =>
+export const configBytesOf = (project: string, tool: RelayHarnessTool): number =>
     CONFIG_FILES[tool].reduce((sum, name) => {
         const path = join(project, name)
         if (!existsSync(path)) return sum
@@ -73,13 +74,22 @@ export const makeWorkspace = (trapRepo: string): string => {
     return dir
 }
 
-const hasSandboxMode = (path: string): boolean => {
+interface SandboxCheck {
+    readonly present: boolean
+    readonly cause?: unknown
+}
+
+const checkSandboxMode = (path: string): SandboxCheck => {
     try {
-        return existsSync(path) && "sandbox_mode" in (parseToml(readFileSync(path, "utf8")) as Record<string, unknown>)
-    } catch {
-        return false
+        if (!existsSync(path)) return { present: false }
+        const parsed: unknown = parseToml(readFileSync(path, "utf8"))
+        return { present: isRecord(parsed) && "sandbox_mode" in parsed }
+    } catch (cause) {
+        return { present: false, cause }
     }
 }
+
+const hasSandboxMode = (path: string): boolean => checkSandboxMode(path).present
 
 /**
  * Applies the learner's config of a tool to the trap repo: claude gets `CLAUDE.md`, `.claude/` and `.mcp.json`; codex gets `AGENTS.md`
@@ -90,7 +100,7 @@ export const applyConfig = (
     repo: string,
     project: string,
     home: string,
-    tool: HarnessTool,
+    tool: RelayHarnessTool,
     codexHomeSource: string,
 ): AppliedConfig => {
     const applied = CONFIG_FILES[tool].filter((name) => existsSync(join(project, name)))
@@ -119,8 +129,16 @@ export const removeWorkspace = (...folders: ReadonlyArray<string | null>): void 
     })
 }
 
+/** One probe YAML file discovered in a doctor folder. */
+export interface ProbeFileEntry {
+    /** File basename. */
+    readonly name: string
+    /** Absolute file path. */
+    readonly path: string
+}
+
 /** The probe files of a folder, in name order. */
-export const probeFilesIn = (folder: string): ReadonlyArray<{ readonly name: string; readonly path: string }> =>
+export const probeFilesIn = (folder: string): ReadonlyArray<ProbeFileEntry> =>
     existsSync(folder)
         ? readdirSync(folder)
               .filter((name) => /.ya?ml$/u.test(name))

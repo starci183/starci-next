@@ -1,77 +1,117 @@
+import { Test } from "@nestjs/testing"
+import { IsNull } from "typeorm"
 import { FakeClock, mockEntityManager } from "@starci/jest-preset"
-import type { EntityManager } from "typeorm"
+import { CLOCK } from "@modules/platform/clock"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { McpErrorCode } from "./errors/mcp.error"
+import { MCP_OPTIONS } from "./mcp.decorators"
 import { McpTokenService } from "./mcp-token.service"
 import { mcpTokenDigest, mcpTokenSecret } from "./mcp-token.policy"
+import { McpTokenEntity } from "./persistence/entities/mcp-token.entity"
 
 const LEARNER = "b8099f0e-58c7-4685-8292-f3a49ec994b1"
 const NOW = "2026-11-17T02:00:00.000Z"
 
-const build = (query: jest.Mock, tokenLimit = 2): McpTokenService => {
-    const manager = { ...mockEntityManager(), query } as unknown as EntityManager
-    return new McpTokenService(manager, new FakeClock(NOW), {
-        tokenLimit,
+const makeToken = (): McpTokenEntity =>
+    Object.assign(new McpTokenEntity(), {
+        tokenId: "t1",
+        learnerId: LEARNER,
+        name: "Claude",
+        hint: "abcd",
+        tokenDigest: "d",
+        createdAt: new Date(NOW),
+        lastUsedAt: null,
+        revokedAt: null,
+    })
+
+interface TokenSpecStubs {
+    readonly existing?: ReadonlyArray<McpTokenEntity>
+    readonly found?: McpTokenEntity | null
+    readonly affected?: number
+    readonly tokenLimit?: number
+}
+
+const build = async (stubs: TokenSpecStubs = {}) => {
+    const em = mockEntityManager({
+        find: [McpTokenEntity, stubs.existing ?? []],
+        findOne: [McpTokenEntity, stubs.found === undefined ? makeToken() : stubs.found],
+        save: [McpTokenEntity, makeToken()],
+        update: [McpTokenEntity, { affected: stubs.affected ?? 1 }],
+    })
+    const mcpOptions = {
+        tokenLimit: stubs.tokenLimit ?? 2,
         publicUrl: null,
         embed: null,
         qdrant: null,
-    })
-}
-
-const row = {
-    token_id: "t1",
-    learner_id: LEARNER,
-    name: "Claude",
-    hint: "abcd",
-    created_at: new Date(NOW),
-    last_used_at: null,
+    }
+    const moduleRef = await Test.createTestingModule({
+        providers: [
+            McpTokenService,
+            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: CLOCK, useValue: new FakeClock(NOW) },
+            { provide: MCP_OPTIONS, useValue: mcpOptions },
+        ],
+    }).compile()
+    return { service: moduleRef.get(McpTokenService), em }
 }
 
 describe("McpTokenService", () => {
     it("proves the learner of a working token by its digest and refuses everything else without asking the database", async () => {
         const secret = mcpTokenSecret()
-        const query = jest
-            .fn()
-            .mockResolvedValueOnce([{ learner_id: LEARNER }])
-            .mockResolvedValueOnce([])
-        const service = build(query)
+        const valid = await build({ found: makeToken() })
+        const missing = await build({ found: null })
 
-        expect(await service.authenticate(`Bearer ${secret}`)).toBe(LEARNER)
-        expect(query.mock.calls[0]?.[1]?.[0]).toBe(mcpTokenDigest(secret))
-        await expect(service.authenticate(`Bearer ${secret}`)).rejects.toMatchObject({
+        expect(await valid.service.authenticate(`Bearer ${secret}`)).toBe(LEARNER)
+        expect(valid.em.findOne).toHaveBeenCalledWith(McpTokenEntity, {
+            where: { tokenDigest: mcpTokenDigest(secret), revokedAt: IsNull() },
+        })
+        await expect(missing.service.authenticate(`Bearer ${secret}`)).rejects.toMatchObject({
             code: McpErrorCode.TokenInvalid,
         })
 
-        query.mockClear()
-        for (const header of [undefined, "", "Bearer x", `Basic ${secret}`])
-            await expect(service.authenticate(header)).rejects.toMatchObject({ code: McpErrorCode.TokenInvalid })
-        expect(query).not.toHaveBeenCalled()
+        valid.em.findOne.mockClear()
+        await expect(valid.service.authenticate(undefined)).rejects.toMatchObject({ code: McpErrorCode.TokenInvalid })
+        await expect(valid.service.authenticate("")).rejects.toMatchObject({ code: McpErrorCode.TokenInvalid })
+        await expect(valid.service.authenticate("Bearer x")).rejects.toMatchObject({ code: McpErrorCode.TokenInvalid })
+        await expect(valid.service.authenticate(`Basic ${secret}`)).rejects.toMatchObject({
+            code: McpErrorCode.TokenInvalid,
+        })
+        expect(valid.em.findOne).not.toHaveBeenCalled()
     })
 
     it("shows the secret once, stores only its digest and refuses past the limit", async () => {
-        const query = jest.fn().mockResolvedValueOnce([]).mockResolvedValueOnce([row])
-        const created = await build(query).issue(LEARNER, "  Claude ")
+        const { service, em } = await build({ existing: [] })
+        const created = await service.issue(LEARNER, "  Claude ")
 
         expect(created.secret).toMatch(/^scmcp_/u)
-        const insert = query.mock.calls[1]?.[1] as Array<unknown>
-        expect(insert).toContain(mcpTokenDigest(created.secret))
-        expect(insert).not.toContain(created.secret)
-        expect(insert).toContain("Claude")
+        expect(em.save).toHaveBeenCalledWith(
+            McpTokenEntity,
+            expect.objectContaining({
+                learnerId: LEARNER,
+                name: "Claude",
+                tokenDigest: mcpTokenDigest(created.secret),
+            }),
+        )
 
-        const full = jest.fn().mockResolvedValue([row, row])
-        await expect(build(full).issue(LEARNER, "Another")).rejects.toMatchObject({ code: McpErrorCode.TokenLimit })
-        await expect(build(jest.fn()).issue(LEARNER, "   ")).rejects.toMatchObject({
+        const full = await build({ existing: [makeToken(), makeToken()] })
+        await expect(full.service.issue(LEARNER, "Another")).rejects.toMatchObject({ code: McpErrorCode.TokenLimit })
+        await expect(service.issue(LEARNER, "   ")).rejects.toMatchObject({
             code: McpErrorCode.TokenNameInvalid,
         })
     })
 
     it("revokes only the token of the learner who asks", async () => {
-        const query = jest
-            .fn()
-            .mockResolvedValueOnce([{ token_id: "t1" }])
-            .mockResolvedValueOnce([])
-        const service = build(query)
-        expect(await service.revoke(LEARNER, "t1")).toBe("t1")
-        expect(query.mock.calls[0]?.[1]?.[1]).toBe(LEARNER)
-        await expect(service.revoke("someone-else", "t1")).rejects.toMatchObject({ code: McpErrorCode.TokenNotFound })
+        const present = await build({ affected: 1 })
+        const absent = await build({ affected: 0 })
+
+        expect(await present.service.revoke(LEARNER, "t1")).toBe("t1")
+        expect(present.em.update).toHaveBeenCalledWith(
+            McpTokenEntity,
+            expect.objectContaining({ tokenId: "t1", learnerId: LEARNER }),
+            { revokedAt: new Date(NOW) },
+        )
+        await expect(absent.service.revoke("someone-else", "t1")).rejects.toMatchObject({
+            code: McpErrorCode.TokenNotFound,
+        })
     })
 })

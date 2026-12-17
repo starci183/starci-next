@@ -15,7 +15,6 @@ export class GetCourseLessonHandler extends ICQRSHandler<GetCourseLessonQuery, C
     }
 
     protected override process(query: GetCourseLessonQuery): Promise<CourseLessonView> {
-        const { lessonId, locale } = query.params.request
-        return this.labs.lessonView(query.params.principal.id, lessonId, locale)
+        return this.labs.lessonView(query.params.principal.id, query.params.request.lessonId, query.params.request.locale)
     }
 }

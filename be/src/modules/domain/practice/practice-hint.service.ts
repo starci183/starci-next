@@ -1,11 +1,14 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf } from "@modules/platform/database"
+import { InjectEntityManagerOf, advisoryXactLock } from "@modules/platform/database"
 import { PracticeError, PracticeErrorCode } from "./errors/practice.error"
+import { PracticeHintRevealEntity } from "./persistence/entities/practice-hint-reveal.entity"
+import { PracticeProblemVersionEntity } from "./persistence/entities/practice-problem-version.entity"
 import type { PracticeHintParams, PracticeHintText } from "./practice.contracts"
-import type { HintMaxRow, ProblemRow } from "./persistence/practice.rows"
-import { INSERT_HINT_REVEAL, LOCK_LEARNER, SELECT_HINT_HIGHEST, SELECT_PROBLEM } from "./persistence/practice.sql"
+
+/** The maximum number of hint steps on one problem. */
+const HINT_STEPS_MAX = 3
 
 @Injectable()
 /**
@@ -24,17 +27,28 @@ export class PracticeHintService {
      */
     async reveal(params: PracticeHintParams): Promise<PracticeHintText> {
         const { learnerId, slug, step, locale } = params
-        const found: Array<ProblemRow> = await this.entityManager.query(SELECT_PROBLEM, [slug])
-        const problem = found[0]
-        if (problem === undefined) throw new PracticeError({ code: PracticeErrorCode.ProblemNotFound })
+        const problem = await this.entityManager.findOne(PracticeProblemVersionEntity, {
+            where: { problemId: slug, status: "published" },
+        })
+        if (problem === null) throw new PracticeError({ code: PracticeErrorCode.ProblemNotFound })
         const hint = problem.content[locale].hints.find((candidate) => candidate.step === step)
         if (hint === undefined) throw new PracticeError({ code: PracticeErrorCode.HintOutOfOrder })
         const now = this.clock.now()
         await this.entityManager.transaction(async (manager) => {
-            await manager.query(LOCK_LEARNER, [learnerId])
-            const rows: Array<HintMaxRow> = await manager.query(SELECT_HINT_HIGHEST, [learnerId, slug])
-            if (step > (rows[0]?.highest ?? 0) + 1) throw new PracticeError({ code: PracticeErrorCode.HintOutOfOrder })
-            await manager.query(INSERT_HINT_REVEAL, [learnerId, slug, step, now])
+            await advisoryXactLock(manager, learnerId)
+            const reveals = await manager.find(PracticeHintRevealEntity, {
+                where: { learnerId, problemId: slug },
+                select: { step: true },
+                take: HINT_STEPS_MAX,
+            })
+            const highest = reveals.reduce((max, row) => Math.max(max, row.step), 0)
+            if (step > highest + 1) throw new PracticeError({ code: PracticeErrorCode.HintOutOfOrder })
+            await manager
+                .createQueryBuilder(PracticeHintRevealEntity, "r")
+                .insert()
+                .values({ learnerId, problemId: slug, step, revealedAt: now })
+                .orIgnore()
+                .execute()
         })
         return hint
     }

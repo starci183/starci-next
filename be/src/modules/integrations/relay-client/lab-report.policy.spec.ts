@@ -1,6 +1,29 @@
 import { createHash } from "node:crypto"
+import { Test } from "@nestjs/testing"
 import { SNAPSHOT_TEXT_MAX_BYTES, gradeTestsOf, labTestsOf, snapshotOf } from "./lab-report.policy"
-import { REPORT_GRADE, REPORT_LAB, SEED_ORDER } from "./lab.testing"
+
+const REPORT_LAB: string = `<testsuites>
+  <testcase name="[test:orders-once] places an order once" time="0.25"/>
+  <testcase name="stock never goes negative" time="0.5"><failure message="stock was -1">x</failure></testcase>
+  <testcase name="skipped one"><skipped/></testcase>
+</testsuites>`
+
+const SEED_ORDER: ReadonlyArray<string> = ["h-pay-once", "h-order-total", "h-stock"]
+
+const REPORT_GRADE: string = `<testsuites>
+  <testcase name="[scenario:h-order-total] totals an order" time="0.1"/>
+  <testcase name="[scenario:h-stock] stock never goes negative" time="0.2"><failure message="expected 0, got -1">x</failure></testcase>
+  <testcase name="[scenario:h-pay-once] pays once" time="0.3"/>
+</testsuites>`
+
+const SPEC_MODULE: unique symbol = Symbol("spec.lab-report")
+
+beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: SPEC_MODULE, useValue: labTestsOf }],
+    }).compile()
+    expect(moduleRef.get(SPEC_MODULE)).toBe(labTestsOf)
+})
 
 describe("labTestsOf", () => {
     it("maps a JUnit report to tests: the tag or the name slug is the id, a skipped test is left out", () => {
@@ -54,8 +77,8 @@ describe("gradeTestsOf", () => {
 
     it("reads a lab@2 grader's [cell:<id>] tags as the hidden ids, the way the saga grader names its matrix cells", () => {
         const xml = `<testsuites>
-          <testcase name="[cell:order-crash] một lỗi ở một bước, hệ thống vẫn nhất quán" time="3.3"/>
-          <testcase name="[cell:stock-dup] một lỗi ở một bước, hệ thống vẫn nhất quán" time="0.2"><failure message="kho âm">x</failure></testcase>
+          <testcase name="[cell:order-crash] mot loi o mot buoc, he thong van nhat quan" time="3.3"/>
+          <testcase name="[cell:stock-dup] mot loi o mot buoc, he thong van nhat quan" time="0.2"><failure message="kho am">x</failure></testcase>
         </testsuites>`
 
         expect(
@@ -90,7 +113,7 @@ describe("gradeTestsOf", () => {
         const tests = gradeTestsOf(xml, ["a", "b", "c"])
 
         expect(tests.map((test) => [test.id, test.passed, test.durationMs, test.message])).toEqual([
-            ["a", false, 0, expect.any(String)],
+            ["a", false, 0, "No test of the grading run reported this scenario."],
             ["b", false, 300, "boom"],
             ["c", true, 300, ""],
         ])
@@ -120,9 +143,11 @@ describe("gradeTestsOf", () => {
 })
 
 describe("snapshotOf", () => {
+    const fileA = Buffer.from("export const a = 1\n")
+    const fileBig = Buffer.alloc(SNAPSHOT_TEXT_MAX_BYTES + 1, 97)
     const files: Record<string, Buffer> = {
-        "src/a.ts": Buffer.from("export const a = 1\n"),
-        "src/big.ts": Buffer.alloc(SNAPSHOT_TEXT_MAX_BYTES + 1, 97),
+        "src/a.ts": fileA,
+        "src/big.ts": fileBig,
         "src/bin.dat": Buffer.from([0, 1, 2, 255]),
         "src/other.ts": Buffer.from("not in the list"),
     }
@@ -134,9 +159,7 @@ describe("snapshotOf", () => {
 
         expect(file).toEqual({
             path: "src/a.ts",
-            sha256: createHash("sha256")
-                .update(files["src/a.ts"] as Buffer)
-                .digest("hex"),
+            sha256: createHash("sha256").update(fileA).digest("hex"),
             text: "export const a = 1\n",
         })
     })
@@ -145,11 +168,7 @@ describe("snapshotOf", () => {
         const snapshot = snapshotOf(["src/big.ts", "src/bin.dat"], allowed, read)
 
         expect(snapshot.map((file) => file.text)).toEqual([null, null])
-        expect(snapshot[0]?.sha256).toBe(
-            createHash("sha256")
-                .update(files["src/big.ts"] as Buffer)
-                .digest("hex"),
-        )
+        expect(snapshot[0]?.sha256).toBe(createHash("sha256").update(fileBig).digest("hex"))
     })
 
     it("takes exactly the text of a file at the cap", () => {

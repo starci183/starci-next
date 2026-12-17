@@ -1,4 +1,3 @@
-import { Skeleton } from "@heroui/react"
 import { Button, EmptyNotice, Grid, Page, Section, Stack, Tabs, type PageHeaderContent } from "@starci/grammar/common"
 import {
     AppointReviewerCard,
@@ -10,10 +9,16 @@ import {
     type ReviewPanelActions,
     type ReviewPanelDecision,
 } from "@starci-next/ui"
-import type { DataSlot, ReviewerRowView, ReviewPanelLabels, ReviewQueueScreenView, SlotLabels } from "@/modules/types"
-import { ReviewPanelSkeleton } from "../ReviewItem/component"
+import {
+    slotFrameOf,
+    type DataSlot,
+    type ReviewerRowView,
+    type ReviewPanelLabels,
+    type ReviewQueueScreenView,
+    type SlotLabels,
+} from "@/modules/types"
 
-/** The queue SlotView hands the render while the first read loads; the render draws {@link QueueSkeleton} instead, so it holds no words. */
+/** The queue SlotView hands the render while the first read loads. */
 export const REVIEW_QUEUE_PLACEHOLDER: ReviewQueueScreenView = {
     count: "",
     tabs: [],
@@ -25,23 +30,16 @@ export const REVIEW_QUEUE_PLACEHOLDER: ReviewQueueScreenView = {
 /** The fixed words of the queue. */
 export type ReviewQueueLabels = {
     readonly title: string
-    /** Names the breadcrumb landmark. */
     readonly crumbLabel: string
-    /** The first crumb, back to the profile. */
     readonly crumbProfile: string
     readonly listLabel: string
-    /** Names the filter row of the queue list. */
     readonly tabsLabel: string
-    /** Names the teacher's view tabs, Queue and Reviewers. */
     readonly viewsLabel: string
-    /** The Queue view tab. */
     readonly queueView: string
     readonly reviewersLabel: string
     readonly empty: string
-    /** The empty queue's notice: nothing waits, and where new items come from. */
     readonly emptyTitle: string
     readonly emptyText: string
-    /** The teacher's way on from an empty queue: the Reviewers view. */
     readonly toReviewers: string
     readonly reviewersEmpty: string
     readonly preview: string
@@ -52,68 +50,63 @@ export type ReviewQueueLabels = {
 /** What the signer does on the queue. */
 export type ReviewQueueActions = ReviewPanelActions & {
     readonly retry: () => void
-    /** Chooses a filter of the queue, or the Reviewers view. */
     readonly selectTab: (tab: string) => void
     readonly preview: (itemId: string) => void
     readonly endReviewer: (reviewerId: string) => void
 }
 
+interface ReviewQueueData {
+    readonly slot: DataSlot<ReviewQueueScreenView>
+    readonly placeholder: ReviewQueueScreenView
+    readonly slotLabels: SlotLabels
+    readonly exitLabel: string
+    readonly exitHref: string
+    readonly meta: string | undefined
+    readonly labels: ReviewQueueLabels
+    readonly panelLabels: ReviewPanelLabels
+    readonly tab: string
+    readonly isTeacher: boolean
+    readonly decision: ReviewPanelDecision
+    readonly appoint: AppointReviewerCardProps | undefined
+    readonly assign: AssignItemCardProps | undefined
+}
+
 /** Props for {@link ReviewQueueBase}. */
 export type ReviewQueueBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<ReviewQueueScreenView>
-        readonly placeholder: ReviewQueueScreenView
-        readonly slotLabels: SlotLabels
-        readonly exitLabel: string
-        readonly exitHref: string
-        /** The summary line under the heading once the queue is read: how many wait and how many are overdue. */
-        readonly meta: string | undefined
-        readonly labels: ReviewQueueLabels
-        readonly panelLabels: ReviewPanelLabels
-        /** The chosen filter of the queue, or the Reviewers view. */
-        readonly tab: string
-        /** The teacher sees the view tabs Queue and Reviewers and the filters Overdue and Unassigned. */
-        readonly isTeacher: boolean
-        readonly decision: ReviewPanelDecision
-        /** The teacher's appointment form on the Reviewers tab, or undefined for a reviewer. */
-        readonly appoint: AppointReviewerCardProps | undefined
-        /** The teacher's reassign form under a pending item, or undefined. */
-        readonly assign: AssignItemCardProps | undefined
-    }
+    readonly props: ReviewQueueData
     readonly on: ReviewQueueActions
 }
 
-/** What the queue list draws. */
-type QueueListProps = {
+interface QueueListProps {
     readonly view: ReviewQueueScreenView
     readonly labels: ReviewQueueLabels
     readonly tab: string
     readonly on: ReviewQueueActions
-    /** The teacher's empty queue leads to the Reviewers view, a reviewer's back to the profile. */
     readonly isTeacher: boolean
+    readonly isLoading: boolean
     readonly exitLabel: string
     readonly exitHref: string
 }
 
-/** What the reviewer list draws. */
-type ReviewerListProps = {
+interface ReviewerListProps {
     readonly rows: ReadonlyArray<ReviewerRowView>
     readonly labels: ReviewQueueLabels
+    readonly isLoading: boolean
     readonly on: ReviewQueueActions
 }
 
-/** What the queue body draws once read. */
-type QueueBodyProps = {
+interface QueueBodyProps {
     readonly view: ReviewQueueScreenView
     readonly base: ReviewQueueBaseProps
+    readonly isLoading: boolean
 }
 
-/** The rail: the rows of the chosen filter, under the filter pills when there is more than one filter. */
 const QueueList = (props: QueueListProps) => (
     <Section
         kind="list"
         title={props.labels.listLabel}
         headingLevel={2}
+        isLoading={props.isLoading}
         {...(props.view.rows.length === 0 ? {} : { fact: props.view.count })}
         {...(props.view.tabs.length < 2
             ? {}
@@ -152,17 +145,16 @@ const QueueList = (props: QueueListProps) => (
     />
 )
 
-/** The reviewer appointments the teacher sees on the Reviewers tab. */
 const ReviewerList = (props: ReviewerListProps) => (
     <Section
         kind="list"
         title={props.labels.reviewersLabel}
         headingLevel={2}
+        isLoading={props.isLoading}
         items={props.rows.map((row) => ({
             id: row.id,
             title: row.title,
             description: row.meta,
-            // A list row's action is a small button; the end of an appointment is the standard 40px button, so it is the row's control.
             control: (
                 <Button variant="border" onPress={() => props.on.endReviewer(row.id)}>
                     {props.labels.endReviewer}
@@ -173,42 +165,6 @@ const ReviewerList = (props: ReviewerListProps) => (
     />
 )
 
-/** One queue row while it loads: the item's line, then its learner and part, then its deadline badge. */
-const RowSkeleton = () => (
-    <Stack gap="row">
-        <Skeleton className="h-4 w-full rounded-md" />
-        <Skeleton className="h-4 w-2/3 rounded-md" />
-        <Skeleton className="h-3 w-40 rounded-md" />
-        <Skeleton className="h-3 w-24 rounded-md" />
-    </Stack>
-)
-
-/**
- * The queue while its first read loads, in the ready grid so nothing jumps: the list heading, the teacher's filter row and three
- * rows in the rail, the review panel beside them. No heading, filter word, badge or tone, only Skeleton bars.
- */
-const QueueSkeleton = (props: { readonly isTeacher: boolean }) => (
-    <Grid
-        kind="main-rail"
-        railPosition="leading"
-        railWidth="wide"
-        collapsedOrder="rail-first"
-        rail={
-            <Stack gap="row">
-                <Skeleton className="h-5 w-40 rounded-md" />
-                {props.isTeacher ? <Skeleton className="h-10 w-full rounded-xl" /> : null}
-                <Stack gap="region">
-                    <RowSkeleton />
-                    <RowSkeleton />
-                    <RowSkeleton />
-                </Stack>
-            </Stack>
-        }
-        primary={<ReviewPanelSkeleton />}
-    />
-)
-
-/** What the list draws from the queue's props. */
 const queueListOf = (props: QueueBodyProps) => (
     <QueueList
         view={props.view}
@@ -216,15 +172,12 @@ const queueListOf = (props: QueueBodyProps) => (
         tab={props.base.props.tab}
         on={props.base.on}
         isTeacher={props.base.props.isTeacher}
+        isLoading={props.isLoading}
         exitLabel={props.base.props.exitLabel}
         exitHref={props.base.props.exitHref}
     />
 )
 
-/**
- * The rail of rows beside the review panel of the chosen row; on a narrow screen the rows come first. An empty queue is the list
- * alone with its notice: there is no item to preview, so no panel.
- */
 const QueueGrid = (props: QueueBodyProps) =>
     props.view.rows.length === 0 ? (
         queueListOf(props)
@@ -249,7 +202,6 @@ const QueueGrid = (props: QueueBodyProps) =>
         />
     )
 
-/** The queue once read: the queue grid, or the teacher's appointment form and reviewer list on the Reviewers view. */
 const QueueBody = (props: QueueBodyProps) => (
     <Stack gap="region">
         {props.view.reviewers === undefined ? <QueueGrid {...props} /> : null}
@@ -257,7 +209,12 @@ const QueueBody = (props: QueueBodyProps) => (
             <AppointReviewerCard {...props.base.props.appoint} />
         )}
         {props.view.reviewers === undefined ? null : (
-            <ReviewerList rows={props.view.reviewers} labels={props.base.props.labels} on={props.base.on} />
+            <ReviewerList
+                rows={props.view.reviewers}
+                labels={props.base.props.labels}
+                isLoading={props.isLoading}
+                on={props.base.on}
+            />
         )}
     </Stack>
 )
@@ -268,8 +225,7 @@ export const REVIEWERS_VIEW = "reviewers"
 /** The Queue view tab key, which opens the queue at its first filter. */
 export const QUEUE_VIEW = "queue"
 
-/** The band: the trail from the profile, the page title, the summary of the queue once read, and the teacher's view tabs. */
-const headerOf = (props: ReviewQueueBaseProps, isLoading: boolean): PageHeaderContent => ({
+const headerOf = (props: ReviewQueueBaseProps): PageHeaderContent => ({
     title: props.props.labels.title,
     titleScale: "standard",
     breadcrumbs: {
@@ -279,12 +235,7 @@ const headerOf = (props: ReviewQueueBaseProps, isLoading: boolean): PageHeaderCo
             { id: "queue", label: props.props.labels.title },
         ],
     },
-    // While loading only the count line is a bar (the title is a fixed label and stays real), so the band does not grow when the queue arrives.
-    ...(isLoading
-        ? { meta: <Skeleton className="h-3 w-56 rounded-md" /> }
-        : props.props.meta === undefined
-          ? {}
-          : { meta: props.props.meta }),
+    ...(props.props.meta === undefined ? {} : { meta: props.props.meta }),
     ...(props.props.isTeacher
         ? {
               tabs: {
@@ -301,28 +252,25 @@ const headerOf = (props: ReviewQueueBaseProps, isLoading: boolean): PageHeaderCo
         : {}),
 })
 
-/**
- * Draws Experience review the way the canvas does (Program screen queue): for the teacher the view tabs Queue and Reviewers in the
- * band and the filter pills Waiting, Overdue and Unassigned over the list; the rows with their SLA badges, and the review panel of the chosen row. A reader with no signer
- * role gets the forbidden slot.
- */
-export const ReviewQueueBase = (props: ReviewQueueBaseProps) => (
-    <SlotView
-        slot={props.props.slot}
-        forbiddenAction={
-            <Stack gap="row" align="center">
-                <Button variant="border" href={props.props.exitHref}>
-                    {props.props.exitLabel}
-                </Button>
-            </Stack>
-        }
-        placeholder={props.props.placeholder}
-        labels={props.props.slotLabels}
-        onRetry={props.on.retry}
-        render={(view, isLoading) =>
-            // While the first read loads the content is a skeleton of the ready grid: no heading, filter, row word or panel.
-            isLoading ? <QueueSkeleton isTeacher={props.props.isTeacher} /> : <QueueBody view={view} base={props} />
-        }
-        frame={({ body, isLoading }) => <Page header={headerOf(props, isLoading)}>{body}</Page>}
-    />
-)
+/** Draws Experience review: teacher view tabs, queue list with SLA badges, and review panel. */
+export const ReviewQueueBase = (props: ReviewQueueBaseProps) => {
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+    return (
+        <Page header={headerOf(props)} isLoading={isLoading}>
+            <SlotView
+                slot={props.props.slot}
+                forbiddenAction={
+                    <Stack gap="row" align="center">
+                        <Button variant="border" href={props.props.exitHref}>
+                            {props.props.exitLabel}
+                        </Button>
+                    </Stack>
+                }
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                render={(view, loading) => <QueueBody view={view} base={props} isLoading={loading} />}
+            />
+        </Page>
+    )
+}

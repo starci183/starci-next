@@ -1,9 +1,15 @@
-/** Events the mcp capability records; fields are counts and scope names, never a text. */
+/** Structured log events emitted by the mcp capability. */
 export enum McpLogEvent {
-    /** One corpus of the semantic index was synced: how many chunks it holds, embedded, reused and pruned. */
-    Reindexed = "mcp.reindexed",
-    /** The batch job could not embed: the embedder or the vector store is off or unreachable. */
-    ReindexSkipped = "mcp.reindex-skipped",
-    /** A lesson ships no source tree, so only its text was indexed. */
-    ReindexNoSource = "mcp.reindex-no-source",
+    /** Semantic reindex completed for a corpus scope. */
+    Reindexed = "mcp.reindex.completed",
+    /** Semantic reindex skipped when the embedder or vector store is unconfigured. */
+    ReindexSkipped = "mcp.reindex.skipped",
+    /** Lesson had no source tree during reindex. */
+    ReindexNoSource = "mcp.reindex.no_source",
+    /** Semantic search fell back to keyword search after an embedder or vector store error. */
+    SemanticSearchFallback = "mcp.semantic.search_fallback",
+    /** Semantic corpus sync was skipped after an embedder or vector store error. */
+    SemanticSyncSkipped = "mcp.semantic.sync_skipped",
+    /** Embedding request failed and returned null so callers fall back to keyword search. */
+    EmbedFailed = "mcp.embed.failed",
 }

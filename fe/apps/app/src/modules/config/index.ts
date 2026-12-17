@@ -12,7 +12,7 @@ const runtime = createPublicEnv([
 ])
 
 /** Server-rendered public settings for this deployment. */
-export const publicSettingsScript = runtime.scriptProps
+export const publicSettingsScript: ReturnType<typeof createPublicEnv>["scriptProps"] = runtime.scriptProps
 
 /**
  * The only reader of `process.env` in this app. A value is read when it is asked for, not when the file loads, and a
@@ -27,9 +27,15 @@ const required = (name: string, value: string | undefined): string => {
 /** The public origin of the app, the base of every absolute metadata URL; throws when `NEXT_PUBLIC_SITE_URL` is not set. */
 export const siteUrl = (): string => required("NEXT_PUBLIC_SITE_URL", runtime.publicEnv("NEXT_PUBLIC_SITE_URL"))
 
+const trimTrailingSlashes = (value: string): string => {
+    let end = value.length
+    while (end > 0 && value[end - 1] === "/") end -= 1
+    return value.slice(0, end)
+}
+
 /** The public base of the repo-owned media: the full prefix of the statics in the project store (`<storage origin>/<bucket>/<prefix>`); throws when `NEXT_PUBLIC_STATICS_URL` is not set. */
 export const staticsBase = (): string =>
-    required("NEXT_PUBLIC_STATICS_URL", runtime.publicEnv("NEXT_PUBLIC_STATICS_URL")).replace(/\/+$/u, "")
+    trimTrailingSlashes(required("NEXT_PUBLIC_STATICS_URL", runtime.publicEnv("NEXT_PUBLIC_STATICS_URL")))
 
 /** The URL of one static from its staticsKey, the path under `statics/` (`art/topics/databases.webp`); code holds keys, never URLs. */
 export const staticsUrl = (key: string): string => `${staticsBase()}/${key}`
@@ -51,9 +57,6 @@ export const apiUrl = (): string => {
             : required("NEXT_PUBLIC_API_URL", runtime.publicEnv("NEXT_PUBLIC_API_URL"))
     return origin.endsWith("/") ? origin.slice(0, -1) : origin
 }
-
-/** The GraphQL endpoint of the back end api. */
-export const graphqlUrl = (): string => `${apiUrl()}/graphql`
 
 /** Whether the back end has Google sign-in configured (`NEXT_PUBLIC_AUTH_GOOGLE=true`, set with the back end GOOGLE_CLIENT_ID): the sign-in card draws its Google button only then, so no environment shows a dead button. */
 export const googleSignInEnabled = (): boolean => runtime.publicEnv("NEXT_PUBLIC_AUTH_GOOGLE") === "true"

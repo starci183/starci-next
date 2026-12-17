@@ -6,7 +6,7 @@ import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { GetLessonBugsArchiveQuery } from "./get-lesson-bugs-archive.query"
 
 @QueryHandler(GetLessonBugsArchiveQuery)
-/** Answers the Tìm sạn bug-pack tarball for a paired device whose learner may read Tìm sạn. */
+/** Answers the bug-hunt pack tarball for a paired device whose learner may read bug-hunt. */
 export class GetLessonBugsArchiveHandler extends ICQRSHandler<GetLessonBugsArchiveQuery, LessonSourceArchive> {
     constructor(
         @InjectLogger() logger: Logger,

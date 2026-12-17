@@ -63,6 +63,14 @@ export type ProjectMilestoneView = {
     readonly concepts: ReadonlyArray<ConceptCardView>
 }
 
+type ProjectMilestoneLabelsColumns = {
+        readonly concept: string
+        readonly evidence: string
+        readonly result: string
+        readonly level: string
+        readonly when: string
+    }
+
 /** The fixed words of the milestone page. */
 export type ProjectMilestoneLabels = {
     readonly back: string
@@ -83,13 +91,7 @@ export type ProjectMilestoneLabels = {
     readonly runsLabel: string
     readonly runsEmpty: string
     readonly runsEmptyText: string
-    readonly columns: {
-        readonly concept: string
-        readonly evidence: string
-        readonly result: string
-        readonly level: string
-        readonly when: string
-    }
+    readonly columns: ProjectMilestoneLabelsColumns
     readonly howTitle: string
     readonly how: ReadonlyArray<string>
     readonly ciTitle: string

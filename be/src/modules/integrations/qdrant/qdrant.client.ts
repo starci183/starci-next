@@ -1,14 +1,19 @@
-import { randomUUID } from "node:crypto"
 import { Injectable } from "@nestjs/common"
 import type { HttpClient, HttpResponse } from "@modules/platform/http"
-import { isRecord } from "@modules/platform/primitives"
+import { InjectIds, type Ids } from "@modules/platform/ids"
+import { eachInOrder, isRecord } from "@modules/platform/primitives"
 import { QdrantError, QdrantErrorCode } from "./errors/qdrant.error"
-import type { VectorCondition, VectorIndex, VectorMatch, VectorPoint } from "./qdrant.contracts"
+import type { VectorCondition, VectorIndex, VectorMatch, VectorPayload, VectorPoint } from "./qdrant.contracts"
 import { InjectQdrantHttp, InjectQdrantOptions } from "./qdrant.decorators"
 import type { QdrantOptions } from "./qdrant.options"
 
 /** The methods the REST calls use. */
 type Method = "GET" | "POST" | "PUT"
+
+interface CollectionShape {
+    readonly size: number
+    readonly distance: string
+}
 
 /** Qdrant's answer to creating a collection that exists: another process of the app created it first. */
 const CONFLICT = 409
@@ -32,19 +37,21 @@ const filterOf = (must: ReadonlyArray<VectorCondition>): object => {
     if (must.length === 0 || must.some((condition) => condition.any.length === 0)) {
         throw new QdrantError({ code: QdrantErrorCode.ScopeMissing })
     }
-    return { must: must.map(matchOf) }
+    return { must: must.map((condition) => matchOf(condition)) }
 }
 
 /** The points a query answer holds (`result.points`, or `result` itself for older shapes). */
 const resultsOf = (body: unknown): ReadonlyArray<Record<string, unknown>> => {
     if (!isRecord(body)) return []
     const result = body.result
-    const list = Array.isArray(result) ? result : isRecord(result) && Array.isArray(result.points) ? result.points : []
+    let list: ReadonlyArray<unknown> = []
+    if (Array.isArray(result)) list = result
+    else if (isRecord(result) && Array.isArray(result.points)) list = result.points
     return list.filter(isRecord)
 }
 
 /** The vector size and distance a collection answer holds, or null when it does not name them. */
-const shapeOf = (body: unknown): { readonly size: number; readonly distance: string } | null => {
+const shapeOf = (body: unknown): CollectionShape | null => {
     if (!isRecord(body) || !isRecord(body.result) || !isRecord(body.result.config)) return null
     const params = body.result.config.params
     if (!isRecord(params) || !isRecord(params.vectors)) return null
@@ -62,6 +69,7 @@ export class QdrantClient implements VectorIndex {
     constructor(
         @InjectQdrantHttp() private readonly http: HttpClient,
         @InjectQdrantOptions() private readonly options: QdrantOptions,
+        @InjectIds() private readonly ids: Ids,
     ) {}
 
     /** Creates the collection and its payload indexes when missing; a collection of another size or distance is refused. */
@@ -71,19 +79,19 @@ export class QdrantClient implements VectorIndex {
         const known = isRecord(exists) && isRecord(exists.result) && exists.result.exists === true
         if (known) await this.agree()
         else await this.create()
-        for (const field of this.options.payloadIndexes) {
+        await eachInOrder(this.options.payloadIndexes, async (field) => {
             await this.call(
                 "PUT",
                 `/collections/${collection}/index?wait=true`,
                 { field_name: field, field_schema: "keyword" },
                 "index",
             )
-        }
+        })
     }
 
     /** Stores points in place of the points of the same ids, in batches; acknowledged before it returns. */
     async upsert(points: ReadonlyArray<VectorPoint>): Promise<void> {
-        for (const from of startsOf(points.length, UPSERT_MAX)) {
+        await eachInOrder(startsOf(points.length, UPSERT_MAX), async (from) => {
             const batch = points
                 .slice(from, from + UPSERT_MAX)
                 .map((point) => ({ id: point.pointId, vector: [...point.vector], payload: { ...point.payload } }))
@@ -93,31 +101,31 @@ export class QdrantClient implements VectorIndex {
                 { points: batch },
                 "upsert",
             )
-        }
+        })
     }
 
     /** Replaces payload fields of the points of these ids; their vectors stay. */
-    async setPayload(pointIds: ReadonlyArray<string>, payload: Readonly<Record<string, string>>): Promise<void> {
-        for (const from of startsOf(pointIds.length, BATCH_MAX)) {
+    async setPayload(pointIds: ReadonlyArray<string>, payload: VectorPayload): Promise<void> {
+        await eachInOrder(startsOf(pointIds.length, BATCH_MAX), async (from) => {
             await this.call(
                 "POST",
                 `/collections/${this.options.collection}/points/payload?wait=true`,
                 { payload: { ...payload }, points: pointIds.slice(from, from + BATCH_MAX) },
                 "payload",
             )
-        }
+        })
     }
 
     /** Removes the points of these ids. */
     async remove(pointIds: ReadonlyArray<string>): Promise<void> {
-        for (const from of startsOf(pointIds.length, BATCH_MAX)) {
+        await eachInOrder(startsOf(pointIds.length, BATCH_MAX), async (from) => {
             await this.call(
                 "POST",
                 `/collections/${this.options.collection}/points/delete?wait=true`,
                 { points: pointIds.slice(from, from + BATCH_MAX) },
                 "delete",
             )
-        }
+        })
     }
 
     /** The points nearest to the vector among those that satisfy every condition, nearest first: ids and scores only. */
@@ -160,7 +168,7 @@ export class QdrantClient implements VectorIndex {
     private async agree(): Promise<void> {
         const collection = this.options.collection
         const shape = shapeOf(await this.call("GET", `/collections/${collection}`, undefined, "describe"))
-        if (shape !== null && shape.size === this.options.dimensions && shape.distance === DISTANCE) return
+        if (shape?.size === this.options.dimensions && shape.distance === DISTANCE) return
         throw new QdrantError({
             code: QdrantErrorCode.Mismatch,
             params: {
@@ -188,7 +196,7 @@ export class QdrantClient implements VectorIndex {
         const { apiKey } = this.options
         return this.http
             .request({
-                correlationId: randomUUID(),
+                correlationId: this.ids.next(),
                 method,
                 url: `${this.options.url}${path}`,
                 ...(body === undefined ? {} : { body }),

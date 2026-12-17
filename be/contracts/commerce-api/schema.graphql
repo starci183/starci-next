@@ -1,0 +1,60 @@
+directive @inputBounds(version: Int = 1, maxLength: Int, maxItems: Int, min: Float, max: Float, itemMaxLength: Int, itemMaxItems: Int, itemMin: Float, itemMax: Float) on INPUT_FIELD_DEFINITION
+
+type CheckoutFieldType {
+  name: String!
+  value: String!
+}
+
+type CheckoutRedirectType {
+  fields: [CheckoutFieldType!]!
+  method: String!
+  url: String!
+}
+
+type Mutation {
+  startPremiumCheckout(input: StartPremiumCheckoutInput!): StartPremiumCheckoutType!
+}
+
+type MyPremiumType {
+  isPremium: Boolean!
+  lastRail: String
+  premiumUntil: String
+}
+
+type PlanType {
+  amountVnd: Int!
+  currency: String!
+  plan: String!
+  term: String!
+}
+
+input PremiumOrderInput {
+  orderId: ID! @inputBounds(maxLength: 36)
+}
+
+type PremiumOrderType {
+  amountVnd: Int!
+  orderCode: String!
+  orderId: ID!
+  plan: String!
+  premiumUntil: String
+  rail: String!
+  status: String!
+}
+
+type Query {
+  myPremium: MyPremiumType!
+  premiumOrder(input: PremiumOrderInput!): PremiumOrderType!
+  premiumPlans: [PlanType!]!
+}
+
+input StartPremiumCheckoutInput {
+  plan: String! @inputBounds(maxLength: 32)
+  rail: String = null @inputBounds(maxLength: 16)
+}
+
+type StartPremiumCheckoutType {
+  orderId: ID!
+  rail: String!
+  redirect: CheckoutRedirectType!
+}

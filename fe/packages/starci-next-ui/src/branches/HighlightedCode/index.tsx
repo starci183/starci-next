@@ -1,7 +1,8 @@
 "use client"
 
-import { useMemo, useSyncExternalStore } from "react"
+import { useMemo, useSyncExternalStore, type ReactNode } from "react"
 import { createHighlighterCore, createJavaScriptRegexEngine } from "react-shiki/core"
+import { hastToReact } from "./hast"
 
 /**
  * The code to draw and the language its fence names (`null` for a fence that names none); for an excerpt of a file, the number of its first
@@ -73,32 +74,37 @@ const highlighterPromise: Promise<Highlighter> = createHighlighterCore({
 
 /** The loaded highlighter, `null` until the promise settles (and after it fails: a block then stays plain). */
 let loaded: Highlighter | null = null
+let startedLoading = false
 const listeners = new Set<() => void>()
-highlighterPromise.then(
-    (highlighter) => {
-        loaded = highlighter
-        listeners.forEach((listener) => listener())
-    },
-    () => undefined,
-)
+
+const ensureHighlighter = (): void => {
+    if (startedLoading) return
+    startedLoading = true
+    void highlighterPromise.then(
+        (highlighter) => {
+            loaded = highlighter
+            listeners.forEach((listener) => listener())
+        },
+        () => undefined,
+    )
+}
 
 const subscribe = (listener: () => void): (() => void) => {
+    ensureHighlighter()
     listeners.add(listener)
     return () => listeners.delete(listener)
 }
 const readLoaded = (): Highlighter | null => loaded
-/** The server (and the hydrating client) render plain code; the client then switches to the coloured HTML in the same commit it can. */
+/** The server (and the hydrating client) render plain code; the client then switches to the coloured elements in the same commit it can. */
 const readServer = (): Highlighter | null => null
 
-/** The HTML of a coloured block, `null` when Shiki cannot draw it (a failure falls back to the plain code). */
-const toHtml = (highlighter: Highlighter, code: string, language: string | null, lines: LineOptions): string | null => {
+/** The React tree of a coloured block, `null` when Shiki cannot draw it (a failure falls back to the plain code). */
+const toReact = (highlighter: Highlighter, code: string, language: string | null, lines: LineOptions): ReactNode | null => {
     try {
-        return highlighter.codeToHtml(code, {
+        const root = highlighter.codeToHast(code, {
             lang: GRAMMAR_OF[(language ?? "").toLowerCase()] ?? "text",
             themes: THEMES,
             defaultColor: false,
-            // An excerpt that is numbered or marked draws each line as Grammar's code line (its gutter number, its marked band), so a coloured
-            // excerpt reads like Grammar's own CodeBlock; the newlines between the line blocks are dropped, as the blocks already break.
             transformers:
                 !lines.numbered && lines.marked.length === 0
                     ? []
@@ -121,32 +127,27 @@ const toHtml = (highlighter: Highlighter, code: string, language: string | null,
                           },
                       ],
         })
+        return hastToReact(root, "shiki")
     } catch {
         return null
     }
 }
 
-/**
- * The body of a fenced code block, coloured by Shiki (material theme, light and dark as CSS variables) as soon as it draws: the highlighter loads at
- * import, so there is no viewport gating and no second pass. Grammar owns the frame, the language label, Copy and the scrolling (code scrolls, it does not wrap);
- * this draws only the code body, as the `renderCode` slot of Grammar's Markdown and the code view of a file. Before the highlighter is ready (the first
- * moments of the first page) it draws the plain `<pre><code>` in the same frame. It is a client file because the barrel of this package is also imported by
- * server layouts, and a hook may not load there.
- */
+/** Renders a Shiki-highlighted code block, falling back to plain text while the highlighter loads. */
 export const HighlightedCode = (props: HighlightedCodeProps) => {
     const highlighter = useSyncExternalStore(subscribe, readLoaded, readServer)
-    const html = useMemo(
+    const rendered = useMemo(
         () =>
             highlighter === null
                 ? null
-                : toHtml(highlighter, props.code, props.language, {
+                : toReact(highlighter, props.code, props.language, {
                       start: props.start ?? 1,
                       numbered: props.lineNumbers === true,
                       marked: props.highlightLines ?? [],
                   }),
         [highlighter, props.code, props.language, props.start, props.lineNumbers, props.highlightLines],
     )
-    if (html === null) {
+    if (rendered === null) {
         return (
             <div data-grammar-fenced-code-highlight="true">
                 <pre>
@@ -155,5 +156,5 @@ export const HighlightedCode = (props: HighlightedCodeProps) => {
             </div>
         )
     }
-    return <div data-grammar-fenced-code-highlight="true" dangerouslySetInnerHTML={{ __html: html }} />
+    return <div data-grammar-fenced-code-highlight="true">{rendered}</div>
 }

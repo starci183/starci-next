@@ -48,9 +48,17 @@ const VERDICT_TONE: Readonly<Record<ConceptRubricRow["verdict"], BadgeTone>> = {
     missing: "danger",
 }
 
+type ConceptCodeReadPropsConcept = { readonly id: string; readonly comingSoon: boolean; readonly needsCodeRead: boolean }
+
+type ConceptCodeReadPropsOn = {
+        readonly write: (key: keyof ConceptDraftView, value: string) => void
+        readonly savePointer: () => void
+        readonly explain: () => void
+    }
+
 /** What the code-read part of a concept needs: the concept's flags, the words, the draft, the rubric and the commands. */
 type ConceptCodeReadProps = {
-    readonly concept: { readonly id: string; readonly comingSoon: boolean; readonly needsCodeRead: boolean }
+    readonly concept: ConceptCodeReadPropsConcept
     readonly labels: ConceptCodeReadLabels
     readonly draft: ConceptDraftView
     readonly rubric: ReadonlyArray<ConceptRubricRow>
@@ -60,11 +68,7 @@ type ConceptCodeReadProps = {
     readonly isLoading: boolean
     /** The words of the last refusal of a command; empty for none. */
     readonly issueWords: string
-    readonly on: {
-        readonly write: (key: keyof ConceptDraftView, value: string) => void
-        readonly savePointer: () => void
-        readonly explain: () => void
-    }
+    readonly on: ConceptCodeReadPropsOn
 }
 
 /** What one field of the forms needs. */

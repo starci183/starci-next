@@ -21,9 +21,20 @@ export type PathsScreen = {
     readonly details: ReadonlyArray<OutcomePathDetailView>
 }
 
+type PathsLabelSetIntro = { readonly title: string; readonly description: string }
+
+type PathsLabelSetSignedOut = { readonly title: string; readonly body: string; readonly action: string }
+
+type PathsLabelSetSwitchConfirm = {
+        readonly title: string
+        readonly body: string
+        readonly confirm: string
+        readonly cancel: string
+    }
+
 /** The fixed words of the goal screen, resolved from the `app.paths` catalog. */
 export type PathsLabelSet = {
-    readonly intro: { readonly title: string; readonly description: string }
+    readonly intro: PathsLabelSetIntro
     /** The stage names in the order the paths string them. */
     readonly stages: ReadonlyArray<string>
     readonly note: string
@@ -32,13 +43,8 @@ export type PathsLabelSet = {
     readonly errorText: string
     readonly card: OutcomePathCardLabels
     readonly dialog: OutcomePathDialogLabels
-    readonly switchConfirm: {
-        readonly title: string
-        readonly body: string
-        readonly confirm: string
-        readonly cancel: string
-    }
-    readonly signedOut: { readonly title: string; readonly body: string; readonly action: string }
+    readonly switchConfirm: PathsLabelSetSwitchConfirm
+    readonly signedOut: PathsLabelSetSignedOut
 }
 
 /** The paths with their cards and their full views; the back end already worded them in the asked locale. */

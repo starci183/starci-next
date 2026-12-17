@@ -1,4 +1,10 @@
 {{- if not .Values.dataOnly }}
+{{- $databases := list
+  (dict "name" "identity" "envPrefix" "IDENTITY_DB" "adopt" false)
+  (dict "name" "commerce" "envPrefix" "COMMERCE_DB" "adopt" false)
+  (dict "name" "core" "envPrefix" "CORE_DB" "adopt" true)
+  (dict "name" "career" "envPrefix" "CAREER_DB" "adopt" false)
+}}
 {{- range $phase := list "bootstrap" "migrate" "grants" }}
 ---
 apiVersion: batch/v1
@@ -24,28 +30,36 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: {{ $phase }}
-          image: {{ include "app.ref" (list $ "migrate") | quote }}
+          image: {{ include "app.ref" (list $ "cli") | quote }}
           command: ["/bin/sh", "-ec"]
           args:
             - |
+              {{- range $db := $databases }}
               {{- if eq $phase "migrate" }}
-              npx --no-install starci app db adopt --database core --db-url-env CORE_DB_URL --if-pending --execute
-              npx --no-install starci app db migrate --database core --db-url-env CORE_DB_URL --execute
+              {{- if $db.adopt }}
+              npx --no-install starci app db adopt --database {{ $db.name }} --db-url-env {{ $db.envPrefix }}_URL --if-pending --execute
+              {{- end }}
+              npx --no-install starci app db migrate --database {{ $db.name }} --db-url-env {{ $db.envPrefix }}_URL --execute
               {{- else }}
-              npx --no-install starci app db bootstrap --database core --db-url-env DATABASE_URL --execute
+              npx --no-install starci app db bootstrap --database {{ $db.name }} --db-url-env DATABASE_URL --execute
+              {{- end }}
               {{- end }}
           env:
             - {name: STARCI_DB_ARMED, value: "1"}
             - {name: HOME, value: /tmp}
-            - name: CORE_DB_URL
-              valueFrom: {secretKeyRef: {name: db-migrate, key: CORE_DB_URL}}
+            {{- range $db := $databases }}
+            - name: {{ $db.envPrefix }}_URL
+              valueFrom: {secretKeyRef: {name: db-migrate, key: {{ $db.envPrefix }}_URL}}
+            {{- end }}
             {{- if ne $phase "migrate" }}
             - name: DATABASE_URL
               valueFrom: {secretKeyRef: {name: db-bootstrap, key: DATABASE_URL}}
-            - name: CORE_DB_APP_PASSWORD
-              valueFrom: {secretKeyRef: {name: db-bootstrap, key: CORE_DB_APP_PASSWORD}}
-            - name: CORE_DB_READONLY_PASSWORD
-              valueFrom: {secretKeyRef: {name: db-bootstrap, key: CORE_DB_READONLY_PASSWORD}}
+            {{- range $db := $databases }}
+            - name: {{ $db.envPrefix }}_APP_PASSWORD
+              valueFrom: {secretKeyRef: {name: db-bootstrap, key: {{ $db.envPrefix }}_APP_PASSWORD}}
+            - name: {{ $db.envPrefix }}_READONLY_PASSWORD
+              valueFrom: {secretKeyRef: {name: db-bootstrap, key: {{ $db.envPrefix }}_READONLY_PASSWORD}}
+            {{- end }}
             {{- end }}
           securityContext:
             allowPrivilegeEscalation: false

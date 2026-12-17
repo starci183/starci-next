@@ -1,45 +1,45 @@
-import { builder, mock, mockEntityManager } from "@starci/jest-preset"
+import { mock, mockEntityManager } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
 import { SECRET, activityParamsOf, demoContentOf } from "@tests/fixtures/builders/lesson.builder"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LessonErrorCode } from "./errors/lesson.error"
-import type { VersionRow } from "./persistence/lesson.rows"
-import { SELECT_VERSION } from "./persistence/lesson.sql"
 import { LessonContentService } from "./lesson-content.service"
+import { LessonEntitlementService } from "./lesson-entitlement.service"
+import { LessonVersionEntity } from "./persistence/entities/lesson-version.entity"
 
 const LEARNER = "10000000-0000-4000-8000-000000000052"
 
 const build = async (em: MockEntityManager, isPremium = false) => {
-    const entitlement = mock<EntitlementService>()
-    entitlement.isPremium.mockResolvedValue(isPremium)
+    const entitlement = mock<LessonEntitlementService>()
+    entitlement.hasActiveEntitlement.mockResolvedValue(isPremium)
     const moduleRef = await Test.createTestingModule({
         providers: [
             LessonContentService,
             { provide: CORE_ENTITY_MANAGER, useValue: em },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: LessonEntitlementService, useValue: entitlement },
         ],
     }).compile()
     return { service: moduleRef.get(LessonContentService), entitlement }
 }
 
-const versionRowOf = builder<VersionRow>({
-    lesson_id: "demo-lesson",
-    version: "v1",
-    category: "system-design",
-    lesson_group: "distributed",
-    topic: "communication-patterns",
-    topic_title: "Communication patterns",
-    difficulty: "intermediate",
-    minutes_read: 95,
-    implementation: "typescript",
-    content: demoContentOf(),
-})
+const versionEntityOf = (overrides: Partial<LessonVersionEntity> = {}): LessonVersionEntity =>
+    Object.assign(new LessonVersionEntity(), {
+        lessonId: "demo-lesson",
+        version: "v1",
+        category: "system-design",
+        group: "distributed",
+        topic: "communication-patterns",
+        difficulty: "intermediate",
+        minutesRead: 95,
+        implementation: "typescript",
+        content: demoContentOf(),
+        ...overrides,
+    })
 
 describe("LessonContentService activity", () => {
     it("answers the whole stored activity with its answers, options correctness and phase", async () => {
-        const em = mockEntityManager({ query: [SELECT_VERSION, [versionRowOf()]] })
+        const em = mockEntityManager({ findOne: [LessonVersionEntity, versionEntityOf()] })
         const { service } = await build(em)
 
         const found = await service.activity(activityParamsOf())
@@ -47,11 +47,10 @@ describe("LessonContentService activity", () => {
         expect(found.phase).toBe("predict")
         expect(found.activity.options?.map((option) => option.isCorrect)).toEqual([true, false, false])
         expect(found.activity.answer?.explanation).toBe(`${SECRET} choice answer`)
-        expect(em.query).toHaveBeenCalledWith(SELECT_VERSION, ["demo-lesson", "v1"])
     })
 
     it("answers the rubric of a graded activity in the locale asked", async () => {
-        const em = mockEntityManager({ query: [SELECT_VERSION, [versionRowOf()]] })
+        const em = mockEntityManager({ findOne: [LessonVersionEntity, versionEntityOf()] })
         const { service } = await build(em)
 
         const found = await service.activity(activityParamsOf({ activityId: "demo--interview", locale: "en" }))
@@ -62,7 +61,7 @@ describe("LessonContentService activity", () => {
     })
 
     it("answers a review activity with the retrieval phase", async () => {
-        const em = mockEntityManager({ query: [SELECT_VERSION, [versionRowOf()]] })
+        const em = mockEntityManager({ findOne: [LessonVersionEntity, versionEntityOf()] })
         const { service } = await build(em)
 
         await expect(service.activity(activityParamsOf({ activityId: "demo--review" }))).resolves.toMatchObject({
@@ -71,8 +70,8 @@ describe("LessonContentService activity", () => {
     })
 
     it("refuses an activity the version does not hold and a version that is not stored", async () => {
-        const stored = await build(mockEntityManager({ query: [SELECT_VERSION, [versionRowOf()]] }))
-        const missing = await build(mockEntityManager({ query: [SELECT_VERSION, []] }))
+        const stored = await build(mockEntityManager({ findOne: [LessonVersionEntity, versionEntityOf()] }))
+        const missing = await build(mockEntityManager({ findOne: [LessonVersionEntity, null] }))
 
         await expect(stored.service.activity(activityParamsOf({ activityId: "demo--nothing" }))).rejects.toMatchObject({
             code: LessonErrorCode.NotFound,
@@ -85,7 +84,7 @@ describe("LessonContentService activity", () => {
 
 describe("LessonContentService plan", () => {
     it("lists the graded activities a completion takes and the retrieval days the lesson authored", async () => {
-        const em = mockEntityManager({ query: [SELECT_VERSION, [versionRowOf()]] })
+        const em = mockEntityManager({ findOne: [LessonVersionEntity, versionEntityOf()] })
         const { service } = await build(em)
 
         const plan = await service.plan("demo-lesson", "v1")
@@ -112,8 +111,8 @@ describe("LessonContentService plan", () => {
                 },
             },
         }
-        const ok = await build(mockEntityManager({ query: [SELECT_VERSION, [versionRowOf({ content: bare })]] }))
-        const missing = await build(mockEntityManager({ query: [SELECT_VERSION, []] }))
+        const ok = await build(mockEntityManager({ findOne: [LessonVersionEntity, versionEntityOf({ content: bare })] }))
+        const missing = await build(mockEntityManager({ findOne: [LessonVersionEntity, null] }))
 
         await expect(ok.service.plan("demo-lesson", "v1")).resolves.toMatchObject({ retrieval: [] })
         await expect(missing.service.plan("demo-lesson", "v9")).rejects.toMatchObject({
@@ -123,11 +122,11 @@ describe("LessonContentService plan", () => {
 })
 
 describe("LessonContentService requireAccess", () => {
-    it("lets the free phase through for a learner without Premium, without asking the entitlement", async () => {
+    it("lets the free phase through for a learner without Premium, without querying entitlements", async () => {
         const { service, entitlement } = await build(mockEntityManager())
 
         await expect(service.requireAccess({ learnerId: LEARNER, phase: "challenge" })).resolves.toBeUndefined()
-        expect(entitlement.isPremium).not.toHaveBeenCalled()
+        expect(entitlement.hasActiveEntitlement).not.toHaveBeenCalled()
     })
 
     it.each(["predict", "explore", "explain", "apply", "reflect", "retrieval"] as const)(
@@ -138,17 +137,17 @@ describe("LessonContentService requireAccess", () => {
             await expect(service.requireAccess({ learnerId: LEARNER, phase })).rejects.toMatchObject({
                 code: LessonErrorCode.PremiumRequired,
             })
-            expect(entitlement.isPremium).toHaveBeenCalledWith(LEARNER)
+            expect(entitlement.hasActiveEntitlement).toHaveBeenCalledWith(LEARNER)
         },
     )
 
-    it("lets a phase through when the teacher marked it isPremium false, without asking the entitlement", async () => {
+    it("lets a phase through when the teacher marked it isPremium false, without querying entitlements", async () => {
         const { service, entitlement } = await build(mockEntityManager(), false)
 
         await expect(
             service.requireAccess({ learnerId: LEARNER, phase: "apply", isPremium: false }),
         ).resolves.toBeUndefined()
-        expect(entitlement.isPremium).not.toHaveBeenCalled()
+        expect(entitlement.hasActiveEntitlement).not.toHaveBeenCalled()
     })
 
     it("refuses the challenge phase when the teacher marked it isPremium true", async () => {
@@ -166,9 +165,44 @@ describe("LessonContentService requireAccess", () => {
     })
 })
 
+describe("LessonContentService requireAccess by Essentials part", () => {
+    it("lets a free learner into Core, whatever the mark or the phase says", async () => {
+        const { service } = await build(mockEntityManager(), false)
+
+        await expect(
+            service.requireAccess({ learnerId: LEARNER, phase: "explain", isPremium: true, part: "1-essential" }),
+        ).resolves.toBeUndefined()
+    })
+
+    it.each(["2-source", "3-scenarios", "4-apply"] as const)(
+        "refuses %s for a free learner, even with a free mark",
+        async (part) => {
+            const { service } = await build(mockEntityManager(), false)
+
+            await expect(
+                service.requireAccess({ learnerId: LEARNER, phase: "challenge", isPremium: false, part }),
+            ).rejects.toMatchObject({ code: LessonErrorCode.PremiumRequired })
+        },
+    )
+
+    it("lets a Premium learner into every part", async () => {
+        const { service } = await build(mockEntityManager(), true)
+
+        for (const part of ["1-essential", "2-source", "3-scenarios", "4-apply"] as const)
+            await expect(service.requireAccess({ learnerId: LEARNER, phase: "apply", part })).resolves.toBeUndefined()
+    })
+
+    it("answers the same question as a flag", async () => {
+        const { service } = await build(mockEntityManager(), false)
+
+        await expect(service.mayReadPart(LEARNER, "1-essential")).resolves.toBe(true)
+        await expect(service.mayReadPart(LEARNER, "4-apply")).resolves.toBe(false)
+    })
+})
+
 describe("LessonContentService outline", () => {
     it("lists the section activities with phase, outcomes and diagnostic mark, in the asked locale", async () => {
-        const em = mockEntityManager({ query: [SELECT_VERSION, [versionRowOf()]] })
+        const em = mockEntityManager({ findOne: [LessonVersionEntity, versionEntityOf()] })
         const { service } = await build(em)
 
         const outline = await service.outline("demo-lesson", "v1", "en")
@@ -180,7 +214,7 @@ describe("LessonContentService outline", () => {
     })
 
     it("is not found for a version that does not exist", async () => {
-        const { service } = await build(mockEntityManager({ query: [SELECT_VERSION, []] }))
+        const { service } = await build(mockEntityManager({ findOne: [LessonVersionEntity, null] }))
 
         await expect(service.outline("demo-lesson", "v9", "vi")).rejects.toMatchObject({
             code: LessonErrorCode.NotFound,

@@ -106,6 +106,52 @@ const expectCatalogOf = (paths: ReadonlyArray<PathBody>, englishFirstTitle: stri
     }
 }
 
+const registerPathChoiceCases = (
+    doors: ReturnType<typeof attemptDoors>,
+    nextLearner: ReturnType<typeof learnersOf>,
+): void => {
+    it("follows a path, shows it as active, keeps the first time when chosen again and lets the learner switch", async () => {
+        const { bearer } = await doors.signIn(nextLearner(), false)
+
+        const first = await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "ai-engineer" } }, bearer)
+        const again = await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "ai-engineer" } }, bearer)
+        const listed = await doors.ask<PathsBody>(PATHS, { input: { locale: "en" } }, bearer)
+        const hub = await doors.ask<HubBody>(HUB, { input: { locale: "en" } }, bearer)
+        const switched = await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "devops-sre" } }, bearer)
+        const hubAfter = await doors.ask<HubBody>(HUB, { input: { locale: "vi" } }, bearer)
+
+        expect(first.errors).toBeUndefined()
+        expect(first.data?.chooseOutcomePath.activePathId).toBe("ai-engineer")
+        expect(again.data?.chooseOutcomePath.chosenAt).toBe(first.data?.chooseOutcomePath.chosenAt)
+        expect(listed.data?.outcomePaths.activePathId).toBe("ai-engineer")
+        expect(hub.data?.learnerHub.activePath).toMatchObject({ pathId: "ai-engineer", title: "AI Engineer" })
+        expect(hub.data?.learnerHub.activePath?.next).toHaveLength(3)
+        expect(switched.data?.chooseOutcomePath.activePathId).toBe("devops-sre")
+        expect(hubAfter.data?.learnerHub.activePath).toMatchObject({ pathId: "devops-sre", title: "DevOps / SRE" })
+    })
+
+    it("keeps each learner's path to themselves", async () => {
+        const first = await doors.signIn(nextLearner(), false)
+        const second = await doors.signIn(nextLearner(), false)
+
+        await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "founder" } }, first.bearer)
+        const other = await doors.ask<PathsBody>(PATHS, { input: { locale: "vi" } }, second.bearer)
+
+        expect(other.data?.outcomePaths.activePathId).toBeNull()
+    })
+
+    it("answers PATH_NOT_FOUND for a path outside the catalog and keeps the path already followed", async () => {
+        const { bearer } = await doors.signIn(nextLearner(), false)
+        await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "founder" } }, bearer)
+
+        const answer = await doors.ask(CHOOSE, { input: { pathId: "astronaut" } }, bearer)
+        const listed = await doors.ask<PathsBody>(PATHS, { input: { locale: "vi" } }, bearer)
+
+        expect(answer.errors?.[0]?.extensions).toMatchObject({ code: "PATH_NOT_FOUND", kind: "not-found" })
+        expect(listed.data?.outcomePaths.activePathId).toBe("founder")
+    })
+}
+
 /**
  * The outcome path doors (integration): `outcomePaths` and `chooseOutcomePath` of the real core app behind the real session guard. It
  * proves the session gate, the five paths in both locales, choosing and switching a path, PATH_NOT_FOUND, and that the hub card
@@ -154,44 +200,5 @@ describe("outcome path doors (integration)", () => {
         expect(paths[0]?.stages[0]?.steps[0]?.link).toBe("/essentials")
     })
 
-    it("follows a path, shows it as active, keeps the first time when chosen again and lets the learner switch", async () => {
-        const { bearer } = await doors.signIn(nextLearner(), false)
-
-        const first = await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "ai-engineer" } }, bearer)
-        const again = await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "ai-engineer" } }, bearer)
-        const listed = await doors.ask<PathsBody>(PATHS, { input: { locale: "en" } }, bearer)
-        const hub = await doors.ask<HubBody>(HUB, { input: { locale: "en" } }, bearer)
-        const switched = await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "devops-sre" } }, bearer)
-        const hubAfter = await doors.ask<HubBody>(HUB, { input: { locale: "vi" } }, bearer)
-
-        expect(first.errors).toBeUndefined()
-        expect(first.data?.chooseOutcomePath.activePathId).toBe("ai-engineer")
-        expect(again.data?.chooseOutcomePath.chosenAt).toBe(first.data?.chooseOutcomePath.chosenAt)
-        expect(listed.data?.outcomePaths.activePathId).toBe("ai-engineer")
-        expect(hub.data?.learnerHub.activePath).toMatchObject({ pathId: "ai-engineer", title: "AI Engineer" })
-        expect(hub.data?.learnerHub.activePath?.next).toHaveLength(3)
-        expect(switched.data?.chooseOutcomePath.activePathId).toBe("devops-sre")
-        expect(hubAfter.data?.learnerHub.activePath).toMatchObject({ pathId: "devops-sre", title: "DevOps / SRE" })
-    })
-
-    it("keeps each learner's path to themselves", async () => {
-        const first = await doors.signIn(nextLearner(), false)
-        const second = await doors.signIn(nextLearner(), false)
-
-        await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "founder" } }, first.bearer)
-        const other = await doors.ask<PathsBody>(PATHS, { input: { locale: "vi" } }, second.bearer)
-
-        expect(other.data?.outcomePaths.activePathId).toBeNull()
-    })
-
-    it("answers PATH_NOT_FOUND for a path outside the catalog and keeps the path already followed", async () => {
-        const { bearer } = await doors.signIn(nextLearner(), false)
-        await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "founder" } }, bearer)
-
-        const answer = await doors.ask(CHOOSE, { input: { pathId: "astronaut" } }, bearer)
-        const listed = await doors.ask<PathsBody>(PATHS, { input: { locale: "vi" } }, bearer)
-
-        expect(answer.errors?.[0]?.extensions).toMatchObject({ code: "PATH_NOT_FOUND", kind: "not-found" })
-        expect(listed.data?.outcomePaths.activePathId).toBe("founder")
-    })
+    registerPathChoiceCases(doors, nextLearner)
 })

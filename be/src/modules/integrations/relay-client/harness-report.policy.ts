@@ -17,13 +17,31 @@ const e2eOutcomeOf = (cases: ReadonlyArray<ScenarioCase>, stageId: string, id: s
     }
 }
 
+/** One numbered stage requested for evaluation. */
+export interface AskedHarnessStage {
+    /** 1-based stage index. */
+    readonly n: number
+    /** Stage definition. */
+    readonly stage: AskedStageDef
+}
+
+/** Stage id and its expected e2e test ids. */
+export interface AskedStageDef {
+    /** Stage id. */
+    readonly id: string
+    /** Expected e2e test ids. */
+    readonly e2e: ReadonlyArray<string>
+}
+
+const stageStateOf = (passed: boolean, notRun: number, total: number): string => {
+    if (passed) return "PASS"
+    return notRun === total ? "NOT RUN" : "FAIL"
+}
+
 /** The outcomes of the asked stages, in order, read from the test cases of one report. Only the pairs the plan lists count. */
 export const stageOutcomesOf = (
     cases: ReadonlyArray<ScenarioCase>,
-    asked: ReadonlyArray<{
-        readonly n: number
-        readonly stage: { readonly id: string; readonly e2e: ReadonlyArray<string> }
-    }>,
+    asked: ReadonlyArray<AskedHarnessStage>,
 ): ReadonlyArray<StageOutcome> =>
     asked.map(({ n, stage }) => {
         const e2e = stage.e2e.map((id) => e2eOutcomeOf(cases, stage.id, id))
@@ -41,7 +59,7 @@ export const stageTableOf = (stages: ReadonlyArray<StageOutcome>): ReadonlyArray
     const rows = stages.map((stage) => {
         const passed = stage.e2e.filter((item) => item.passed).length
         const notRun = stage.e2e.filter((item) => item.notRun).length
-        const state = stage.passed ? "PASS" : notRun === stage.e2e.length ? "NOT RUN" : "FAIL"
+        const state = stageStateOf(stage.passed, notRun, stage.e2e.length)
         return [
             String(stage.n),
             stage.id,

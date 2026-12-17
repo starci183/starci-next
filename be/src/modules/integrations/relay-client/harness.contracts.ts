@@ -37,7 +37,7 @@ export interface HarnessBuildSection extends HarnessPlan {
     /** Always `build`. */
     readonly kind: "build"
     /** The tarball of `source/` plus `e2e/` (never `hidden/`): where to get it, its sha256 and the content commit it was cut at. */
-    readonly source: { readonly url: string; readonly sha256: string; readonly commit: string }
+    readonly source: HarnessSource
 }
 
 /** The signed tarball of a harness section: where to get it, its sha256 and the content commit it was cut at. */

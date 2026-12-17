@@ -63,14 +63,18 @@ const commandValid = (command: string): boolean =>
 const reportValid = (report: string): boolean =>
     report.length <= 200 && REPORT_PATH.test(report) && !report.split("/").includes("..")
 
+/** Resolved project run checks and plan for a manifest. */
+export interface ProjectRunManifest {
+    readonly checks: ReadonlyArray<ManifestCheck>
+    readonly plan: ManifestPlan
+}
+
 /**
  * The checks and plan of a project run, read from the learner's `starci/project.yaml`: its test command (which must write
  * the JUnit XML at the report path) is the one allowlisted check, run in the project folder. Null when the command or the
  * report cannot be one, which the service refuses as an invalid payload.
  */
-export const projectRunOf = (
-    request: ProjectRunRequest,
-): { readonly checks: ReadonlyArray<ManifestCheck>; readonly plan: ManifestPlan } | null => {
+export const projectRunOf = (request: ProjectRunRequest): ProjectRunManifest | null => {
     const command = request.testCommand ?? "npm test"
     const report = request.testReport ?? DEFAULT_REPORT
     if (!commandValid(command) || !reportValid(report)) return null

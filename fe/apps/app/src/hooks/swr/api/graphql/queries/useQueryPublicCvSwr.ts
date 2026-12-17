@@ -8,11 +8,11 @@ import { queryPublicCv } from "@/modules/api/graphql/queries/query-public-cv"
 export const QUERY_PUBLIC_CV_SWR_KEY = "QUERY_PUBLIC_CV_SWR"
 
 /** The public CV as the public page reads it. */
-export type PublicCv = PublicCvQuery["publicCv"]
+export type PublicCvRecord = PublicCvQuery["publicCv"]
 
 /** Reads the public CV behind a slug in one locale; no sign-in is needed. The server read of the page, when it has one, shows first. */
-export const useQueryPublicCvSwr = (slug: string, locale: string, initial?: PublicCv): SWRResponse<PublicCv> =>
-    useSWR<PublicCv>(
+export const useQueryPublicCvSwr = (slug: string, locale: string, initial?: PublicCvRecord): SWRResponse<PublicCvRecord> =>
+    useSWR<PublicCvRecord>(
         `${QUERY_PUBLIC_CV_SWR_KEY}:${slug}:${locale}`,
         async () => {
             const { data } = await failing(() => queryPublicCv({ request: { slug, locale } }))

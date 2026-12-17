@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 
-@Entity("relay_lab_events")
+@Entity({ schema: "career", name: "relay_lab_events" })
 /** The client event id of one lab upload a device sent, so a resend changes nothing twice. */
 export class RelayLabEventEntity {
     /** The device that uploaded it. */

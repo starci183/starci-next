@@ -18,6 +18,21 @@ interface Titled extends Span {
     readonly title: string | null
 }
 
+interface ParsedHeading {
+    readonly level: number
+    readonly text: string
+}
+
+interface DeclarationStart {
+    readonly at: number
+    readonly title: string
+}
+
+interface MemberStart {
+    readonly at: number
+    readonly name: string
+}
+
 const linesOf = (text: string): Array<string> => text.split(/\r?\n/u)
 
 const charsOf = (lines: ReadonlyArray<string>, span: Span): number => {
@@ -63,6 +78,11 @@ const piecesOf = (lines: ReadonlyArray<string>, span: Span): Array<Span> => {
 
 const textOf = (lines: ReadonlyArray<string>, span: Span): string => lines.slice(span.from, span.to).join("\n")
 
+const partTitleOf = (base: string | null, index: number, total: number): string | null => {
+    if (base === null) return null
+    return total > 1 ? `${base} (${index + 1}/${total})` : base
+}
+
 /** Builds the chunks of titled spans, cutting an over-long span and naming the pieces `(k/n)`. */
 const chunksOfSpans = (path: string, lines: ReadonlyArray<string>, spans: ReadonlyArray<Titled>): Array<Chunk> =>
     spans.flatMap((titled) => {
@@ -70,12 +90,7 @@ const chunksOfSpans = (path: string, lines: ReadonlyArray<string>, spans: Readon
         if (inside === null) return []
         const parts = charsOf(lines, inside) > CHUNK_CHARS_MAX ? piecesOf(lines, inside) : [inside]
         return parts.map((part, index): Chunk => {
-            const title =
-                titled.title === null
-                    ? null
-                    : parts.length > 1
-                      ? `${titled.title} (${index + 1}/${parts.length})`
-                      : titled.title
+            const title = partTitleOf(titled.title, index, parts.length)
             const body = textOf(lines, part).slice(0, CHUNK_CHARS_MAX)
             return {
                 path,
@@ -122,16 +137,31 @@ const joinedSmall = (lines: ReadonlyArray<string>, spans: ReadonlyArray<Titled>,
     return out
 }
 
+const stripTrailingHashes = (text: string): string => {
+    let end = text.length
+    while (end > 0 && text[end - 1] === "#") end -= 1
+    return text.slice(0, end).trimEnd()
+}
+
 /** The heading a markdown line opens (`## Title` gives level 2), or null; fenced code is the caller's concern. */
-const headingOf = (line: string): { readonly level: number; readonly text: string } | null => {
-    const match = /^(#{1,6})\s+(.+?)\s*#*\s*$/u.exec(line)
-    const hashes = match?.[1]
-    const text = match?.[2]
-    return hashes === undefined || text === undefined ? null : { level: hashes.length, text }
+const headingOf = (line: string): ParsedHeading | null => {
+    let level = 0
+    while (level < 6 && line[level] === "#") level += 1
+    if (level === 0) return null
+    const rest = line.slice(level)
+    if (rest.length === 0 || (rest[0] !== " " && rest[0] !== "\t")) return null
+    const text = stripTrailingHashes(rest.trim())
+    return text === "" ? null : { level, text }
 }
 
 /** The opening or closing of a fenced code block (three backticks or three tildes) on a line, or null. */
 const fenceOf = (line: string): string | null => /^\s{0,3}(`{3,}|~{3,})/u.exec(line)?.[1]?.[0] ?? null
+
+const nextFence = (current: string | null, mark: string | null): string | null => {
+    if (mark === null) return current
+    if (current === null) return mark
+    return current === mark ? null : current
+}
 
 /** One heading of a markdown text, for the table of contents of a section. */
 export interface MarkdownHeading {
@@ -149,7 +179,7 @@ export const headingsOf = (text: string): Array<MarkdownHeading> => {
     let fence: string | null = null
     linesOf(text).forEach((line, index) => {
         const mark = fenceOf(line)
-        if (mark !== null) fence = fence === null ? mark : fence === mark ? null : fence
+        fence = nextFence(fence, mark)
         const heading = fence === null && mark === null ? headingOf(line) : null
         if (heading !== null) found.push({ level: heading.level, title: heading.text, line: index + 1 })
     })
@@ -164,7 +194,7 @@ export const headingsOf = (text: string): Array<MarkdownHeading> => {
 export const markdownChunksOf = (path: string, text: string): Array<Chunk> => {
     const lines = linesOf(text)
     const sections: Array<Titled> = []
-    const trail: Array<{ readonly level: number; readonly text: string }> = []
+    const trail: Array<ParsedHeading> = []
     let fence: string | null = null
     let start = 0
     let title: string | null = null
@@ -173,11 +203,11 @@ export const markdownChunksOf = (path: string, text: string): Array<Chunk> => {
     }
     lines.forEach((line, index) => {
         const mark = fenceOf(line)
-        if (mark !== null) fence = fence === null ? mark : fence === mark ? null : fence
+        fence = nextFence(fence, mark)
         const heading = fence === null && mark === null ? headingOf(line) : null
         if (heading === null) return
         close(index)
-        while ((trail[trail.length - 1]?.level ?? 0) >= heading.level) trail.pop()
+        while ((trail.at(-1)?.level ?? 0) >= heading.level) trail.pop()
         trail.push(heading)
         start = index
         title = trail.map((item) => item.text).join(" > ")
@@ -197,9 +227,8 @@ const LOCKFILES: ReadonlySet<string> = new Set([
 /** True for a file a search skips (a lock file): it can still be read. */
 export const isSearchNoise = (path: string): boolean => LOCKFILES.has(path.split("/").pop() ?? "")
 
-/** A top-level declaration of a script, at column 0. */
-const DECLARATION =
-    /^(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:abstract\s+)?(?:async\s+)?(function\*?|class|interface|type|enum|namespace|const|let|var)\s+([A-Za-z_$][\w$]*)/u
+const DECLARATION_MODIFIERS = /^(?:(?:export|default|declare|abstract|async)\s+)*/u
+const DECLARATION_HEAD = /^(function\*?|class|interface|type|enum|namespace|const|let|var)\s+([A-Za-z_$][\w$]*)/u
 /** A top-level test block of a spec, at column 0. */
 const TEST_BLOCK = /^(describe|it|test)(?:\.\w+)?\(\s*(["'`])(.*?)\2/u
 /** A member of a class body, at the body's indentation. */
@@ -207,6 +236,13 @@ const MEMBER =
     /^(?:(?:public|private|protected|static|async|readonly|get|set|override|abstract)\s+)*([A-Za-z_$#][\w$]*)\s*[(<=:?!]/u
 const SCRIPT_EXTENSION = /\.(?:[cm]?[jt]sx?)$/u
 const MARKDOWN_EXTENSION = /\.(?:md|mdx)$/u
+
+const declarationTitleOf = (line: string): string | null => {
+    const rest = line.replace(DECLARATION_MODIFIERS, "")
+    const match = DECLARATION_HEAD.exec(rest)
+    if (match === null) return null
+    return `${match[1] ?? ""} ${match[2] ?? ""}`.trim()
+}
 
 /** The start of the comment and decorator lines directly above a declaration, so they stay with it. */
 const withLeadingTrivia = (lines: ReadonlyArray<string>, at: number, floor: number): number => {
@@ -216,12 +252,12 @@ const withLeadingTrivia = (lines: ReadonlyArray<string>, at: number, floor: numb
 }
 
 /** The declarations of a script at column 0 with the title each opens, in order. */
-const declarationsOf = (lines: ReadonlyArray<string>): Array<{ readonly at: number; readonly title: string }> => {
-    const found: Array<{ readonly at: number; readonly title: string }> = []
+const declarationsOf = (lines: ReadonlyArray<string>): Array<DeclarationStart> => {
+    const found: Array<DeclarationStart> = []
     lines.forEach((line, index) => {
-        const declaration = DECLARATION.exec(line)
-        if (declaration !== null) {
-            found.push({ at: index, title: `${declaration[1] ?? ""} ${declaration[2] ?? ""}`.trim() })
+        const title = declarationTitleOf(line)
+        if (title !== null) {
+            found.push({ at: index, title })
             return
         }
         const block = TEST_BLOCK.exec(line)
@@ -238,14 +274,15 @@ const membersOf = (lines: ReadonlyArray<string>, span: Span, owner: string): Arr
     )
     if (first < 0) return [{ ...span, title: owner }]
     const indent = (lines[first] ?? "").length - (lines[first] ?? "").trimStart().length
-    const starts: Array<{ readonly at: number; readonly name: string }> = []
+    const starts: Array<MemberStart> = []
     for (let index = first; index < span.to; index += 1) {
         const line = lines[index] ?? ""
         if (line.length - line.trimStart().length !== indent) continue
         const member = MEMBER.exec(line.trimStart())
         const name = member?.[1]
-        if (name !== undefined && !["return", "if", "for", "while", "switch", "throw", "else"].includes(name))
+        if (name !== undefined && !["return", "if", "for", "while", "switch", "throw", "else"].includes(name)) {
             starts.push({ at: withLeadingTrivia(lines, index, first), name })
+        }
     }
     if (starts.length === 0) return [{ ...span, title: owner }]
     const parts: Array<Titled> = [{ from: span.from, to: starts[0]?.at ?? span.to, title: owner }]
@@ -269,9 +306,11 @@ const scriptChunksOf = (path: string, lines: ReadonlyArray<string>): Array<Chunk
     if (head > 0) spans.push({ from: 0, to: head, title: "header" })
     starts.forEach((start, position) => {
         const span = { from: start.at, to: starts[position + 1]?.at ?? lines.length }
-        if (start.title.startsWith("class ") && charsOf(lines, span) > CHUNK_CHARS_MAX)
+        if (start.title.startsWith("class ") && charsOf(lines, span) > CHUNK_CHARS_MAX) {
             spans.push(...membersOf(lines, span, start.title.replace(/^class\s+/u, "")))
-        else spans.push({ ...span, title: start.title })
+        } else {
+            spans.push({ ...span, title: start.title })
+        }
     })
     return chunksOfSpans(path, lines, joinedSmall(lines, spans, ", "))
 }
@@ -299,7 +338,8 @@ export const codeChunksOf = (path: string, text: string): Array<Chunk> => {
     if (isSearchNoise(path) || text.trim() === "") return []
     const lines = linesOf(text)
     if (MARKDOWN_EXTENSION.test(path)) return markdownChunksOf(path, text)
-    if (text.length <= WHOLE_FILE_CHARS)
+    if (text.length <= WHOLE_FILE_CHARS) {
         return chunksOfSpans(path, lines, [{ from: 0, to: lines.length, title: path.split("/").pop() ?? path }])
+    }
     return SCRIPT_EXTENSION.test(path) ? scriptChunksOf(path, lines) : plainChunksOf(path, lines)
 }

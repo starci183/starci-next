@@ -1,4 +1,14 @@
+import { Test } from "@nestjs/testing"
 import { lessonSourceTreeOf } from "./lesson-source-tree.policy"
+
+const SOURCE_TREE_POLICY: unique symbol = Symbol("lesson.source-tree-policy")
+
+const build = async (): Promise<typeof lessonSourceTreeOf> => {
+    const moduleRef = await Test.createTestingModule({
+        providers: [{ provide: SOURCE_TREE_POLICY, useFactory: () => lessonSourceTreeOf }],
+    }).compile()
+    return moduleRef.get<typeof lessonSourceTreeOf>(SOURCE_TREE_POLICY)
+}
 
 const COMMIT = "abc1234def5678abc1234def5678abc1234def56"
 
@@ -38,8 +48,9 @@ const content = {
 }
 
 describe("lessonSourceTreeOf", () => {
-    it("reads the source files in path order at the content commit, with the public scenarios and where each invariant lives", () => {
-        expect(lessonSourceTreeOf(COMMIT, content)).toEqual({
+    it("reads the source files in path order at the content commit, with the public scenarios and where each invariant lives", async () => {
+        const treeOf = await build()
+        expect(treeOf(COMMIT, content)).toEqual({
             commit: COMMIT,
             files: [
                 { path: "src/a.ts", text: "a" },

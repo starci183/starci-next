@@ -1,4 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
+import type { ReviewSource, ReviewStatus } from "../../review.contracts"
 
 @Entity("review_states")
 /** The schedule of one learner for one item. */
@@ -13,11 +14,11 @@ export class ReviewStateEntity {
 
     /** flashcard or retrieval. */
     @Column({ name: "source", type: "varchar", length: 16 })
-    source!: string
+    source!: ReviewSource
 
     /** new, learning, review, done or suspended. */
     @Column({ name: "status", type: "varchar", length: 16 })
-    status!: string
+    status!: ReviewStatus
 
     /** The ladder step, -1 before the first review. */
     @Column({ name: "step", type: "smallint" })

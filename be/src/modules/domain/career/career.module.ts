@@ -1,4 +1,5 @@
 import { Module, type DynamicModule, type Provider } from "@nestjs/common"
+import { CareerNotificationOutboxService } from "./career-notification-outbox.service"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./career.module-definition"
 import { EssentialsExperienceService } from "./essentials-experience.service"
 import { EmptyPracticeClient } from "./empty-practice.client"
@@ -28,6 +29,7 @@ export class CareerModule extends ConfigurableModuleClass {
             ...base,
             providers: [
                 ...(base.providers ?? []),
+                CareerNotificationOutboxService,
                 notifierClass,
                 notifier,
                 practiceClass,

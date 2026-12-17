@@ -1,11 +1,11 @@
 import { SystemClockService } from "@modules/platform/clock"
-import { sql } from "@modules/platform/database"
 import { learnersOf, type GrantBody, type RefusalBody } from "../../fixtures/builders/learner.builder"
 import { SECRET, persistDemoTopic } from "../../fixtures/builders/lesson.builder"
 import { MONTHLY, YEARLY, FORGED_KEY } from "../../fixtures/builders/premium.builder"
 import { useAiCoachWorld, type AiCoachWorld } from "../../world/ai-coach-world.options"
 import { attemptDoors, type AttemptDoors, type GraphqlBody } from "../../world/attempt-doors.client"
 import { identityDoors, subjectOfBearer, type IdentityDoors } from "../../world/identity-doors.client"
+import { readLearnerAttempts, readLearnerPremiumUntil, readPurchaseById } from "../../world/persistence.sql"
 import { SEPAY_IPN_SECRET } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
@@ -174,22 +174,17 @@ const START = `mutation ($input: StartPremiumCheckoutInput!) { startPremiumCheck
 const ORDER = `query ($input: PremiumOrderInput!) { premiumOrder(input: $input) { orderId status premiumUntil } }`
 const MINE = `query { myPremium { isPremium premiumUntil lastRail } }`
 
-const PURCHASE = sql`SELECT order_code, status, plan, amount_vnd FROM purchases WHERE purchase_id = $1::uuid`
-const ENTITLEMENT = sql`SELECT premium_until FROM entitlements WHERE learner_id = $1::uuid`
-const ATTEMPT_ROWS = sql`SELECT activity_id, phase, status FROM lesson_attempts WHERE learner_id = $1::uuid ORDER BY activity_id, revision`
-
 const DAY_MS = 86_400_000
 
 const codeOf = (reply: GraphqlBody<unknown>): string | undefined => reply.errors?.[0]?.extensions.code
 
 const premiumUntilOf = async (journey: Journey): Promise<number> => {
-    const rows =
-        (await journey.world.db.primary?.query<Array<PremiumUntilRow>>(ENTITLEMENT, [journey.state.subject])) ?? []
+    const rows = await readLearnerPremiumUntil(journey.world.db.primary, journey.state.subject)
     return rows[0]?.premium_until.getTime() ?? 0
 }
 
-const attemptRowsOf = async (journey: Journey): Promise<Array<AttemptRow>> =>
-    (await journey.world.db.primary?.query<Array<AttemptRow>>(ATTEMPT_ROWS, [journey.state.subject])) ?? []
+const attemptRowsOf = (journey: Journey): Promise<ReadonlyArray<AttemptRow>> =>
+    readLearnerAttempts(journey.world.db.primary, journey.state.subject)
 
 /** A paid IPN in VND for the exact amount, carrying the status and currency fields SePay sends. */
 const deliverIpn = (journey: Journey, orderCode: string, amount: number, transaction: string, secret: string) =>
@@ -213,7 +208,7 @@ const deliverIpn = (journey: Journey, orderCode: string, amount: number, transac
 const buy = async (journey: Journey, plan: string): Promise<BoughtOrder> => {
     const started = await journey.ask<StartData>(START, { input: { plan, rail: "sepay" } })
     const orderId = started.data?.startPremiumCheckout.orderId ?? ""
-    const rows = (await journey.world.db.primary?.query<Array<OrderCodeRow>>(PURCHASE, [orderId])) ?? []
+    const rows = await readPurchaseById(journey.world.db.primary, orderId)
     return { orderId, orderCode: rows[0]?.order_code ?? "" }
 }
 
@@ -300,7 +295,7 @@ const checkoutCases = (journey: Journey): void => {
 
     it("starts a monthly SePay checkout as a verifying order, and a forged or unsigned IPN grants nothing", async () => {
         const { orderId, orderCode } = await buy(journey, "monthly")
-        const rows = (await journey.world.db.primary?.query<Array<PurchaseRow>>(PURCHASE, [orderId])) ?? []
+        const rows = await readPurchaseById(journey.world.db.primary, orderId)
 
         const forged = await deliverIpn(journey, orderCode, MONTHLY, "tx-forged", FORGED_KEY)
         const mine = await journey.ask<MineData>(MINE, {}, journey.state.bearer)

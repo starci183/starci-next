@@ -31,7 +31,7 @@ export class LessonAttemptInsightCodeType {
 }
 
 @ObjectType()
-/** One row of the walk-through table (Đi từng bước). */
+/** One row of the walk-through table (step by step). */
 export class LessonAttemptInsightStepType {
     /** Who acts; empty when the row names no one. */
     @Field(() => String)
@@ -71,17 +71,17 @@ export class LessonAttemptInterviewBeatsType {
 }
 
 @ObjectType()
-/** The explanation a right opener pick releases: Vì sao, Xem kỹ thuật and Nói gọn. */
+/** The explanation a right opener pick releases: Why, Technical details and Summary. */
 export class LessonAttemptInsightType {
-    /** Nói gọn: the essence the question tests. */
+    /** Summary: the essence the question tests. */
     @Field(() => String)
     essence!: string
 
-    /** The prose of Xem kỹ thuật after the walk-through table; may be empty. */
+    /** The prose of Technical details after the walk-through table; may be empty. */
     @Field(() => String)
     why!: string
 
-    /** Trả lời phỏng vấn: a model interview answer. */
+    /** Interview answer: a model interview answer. */
     @Field(() => String)
     interview!: string
 
@@ -105,15 +105,15 @@ export class LessonAttemptInsightType {
     @Field(() => String, { nullable: true })
     diagramCaption?: string | null
 
-    /** Đi từng bước: the rows of the walk-through table, grouped, the faulty one marked; null for an opener without one. */
+    /** Step by step: the rows of the walk-through table, grouped, the faulty one marked; null for an opener without one. */
     @Field(() => [LessonAttemptInsightStepType], { nullable: true })
     happened?: ReadonlyArray<LessonAttemptInsightStepType> | null
 
-    /** Cách sửa bằng lời thường, or null. */
+    /** Plain-language fix, or null. */
     @Field(() => String, { nullable: true })
     fix?: string | null
 
-    /** Lưu ý: the cost of the fix, or null. */
+    /** Note: the cost of the fix, or null. */
     @Field(() => String, { nullable: true })
     cost?: string | null
 

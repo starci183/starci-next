@@ -1,114 +1,45 @@
-import { Skeleton } from "@heroui/react"
 import {
     Alert,
     AlertDialog,
     Badge,
     Button,
     Cluster,
-    Heading,
     EmptyNotice,
+    Heading,
     Page,
     Section,
     Stack,
-    Switch,
     SurfaceCard,
+    Switch,
     Tabs,
     Text,
     Textarea,
     type ListRowData,
+    type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { DataSlot, ExperienceCardView, ExperienceListView, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type ExperienceListView } from "@/modules/types"
+import type {
+    ExperienceCardPartProps,
+    ExperienceListActions,
+    ExperienceListBaseProps,
+    ExperienceListLabels,
+} from "./types"
 
-/** The list SlotView hands the render while the first read loads; the render draws {@link ExperienceSkeleton} instead, so it holds no words. */
+export type { ExperienceListActions, ExperienceListBaseProps, ExperienceListLabels } from "./types"
+
+/** The list SlotView hands the render while the first read loads. */
 export const EXPERIENCE_PLACEHOLDER: ExperienceListView = {
-    meta: "",
-    tabs: [],
-    sources: [],
-    cards: [],
-    ways: undefined,
-    claims: [],
-    confirmLine: undefined,
+    meta: "", tabs: [], sources: [], cards: [], ways: undefined, claims: [], confirmLine: undefined,
 }
 
-/** The fixed words of the page. */
-export type ExperienceListLabels = {
-    readonly title: string
-    readonly loading: string
-    readonly crumbLabel: string
-    readonly crumbProfile: string
-    readonly crumbHref: string
-    readonly tabsLabel: string
-    readonly sourcesLabel: string
-    readonly firstTitle: string
-    readonly firstText: string
-    readonly waysLabel: string
-    readonly emptyTabTitle: string
-    readonly emptyTabText: string
-    readonly showAll: string
-    readonly returnedNote: string
-    readonly sendHint: string
-    readonly editVi: string
-    readonly editEn: string
-    readonly reopen: string
-    readonly shown: string
-    readonly hidden: string
-    readonly copyLink: string
-    readonly copiedLink: string
-    readonly confirmTitle: string
-    readonly confirmText: string
-    readonly confirmAction: string
-    readonly confirmCancel: string
-    readonly claimsTitle: string
-    readonly claimAction: string
-}
+interface ExperienceCardProps extends ExperienceCardPartProps { readonly isLoading: boolean }
+interface ReadyProps { readonly view: ExperienceListView; readonly labels: ExperienceListLabels; readonly on: ExperienceListActions; readonly source: string; readonly isLoading: boolean }
+interface FirstVisitProps { readonly view: ExperienceListView; readonly labels: ExperienceListLabels; readonly isLoading: boolean }
+interface EmptyTabProps { readonly labels: ExperienceListLabels; readonly on: ExperienceListActions }
+interface ClaimsProps { readonly view: ExperienceListView; readonly labels: ExperienceListLabels; readonly on: ExperienceListActions; readonly isLoading: boolean }
 
-/** What the reader does on the list. */
-export type ExperienceListActions = {
-    readonly retry: () => void
-    readonly selectTab: (tab: string) => void
-    readonly selectSource: (source: string) => void
-    readonly editLine: (itemId: string, locale: "vi" | "en", text: string) => void
-    readonly startEdit: (itemId: string) => void
-    readonly askSend: (itemId: string) => void
-    readonly confirmSend: () => void
-    readonly cancelSend: () => void
-    readonly toggleShown: (itemId: string) => void
-    readonly copyLink: (itemId: string, url: string) => void
-    readonly claim: (patternId: string) => void
-}
-
-/** What one card is drawn from: the card, the fixed words and the actions. */
-type ExperienceCardProps = {
-    readonly card: ExperienceCardView
-    readonly labels: ExperienceListLabels
-    readonly on: ExperienceListActions
-    readonly isLoading: boolean
-}
-
-/** Props for {@link ExperienceListBase}. */
-export type ExperienceListBaseProps = {
-    readonly props: {
-        readonly slot: DataSlot<ExperienceListView>
-        readonly placeholder: ExperienceListView
-        readonly slotLabels: SlotLabels
-        readonly labels: ExperienceListLabels
-        /** The event line under the title; undefined while nothing is known. */
-        readonly meta: string | undefined
-        /** The state tabs of the header, only once the list is settled and holds an item. */
-        readonly tabs:
-            ReadonlyArray<{ readonly id: string; readonly label: string; readonly count: number }> | undefined
-        /** The CV line a send is confirmed with. */
-        readonly confirmLine: string | undefined
-        readonly tab: string
-        readonly source: string
-        readonly isConfirmOpen: boolean
-    }
-    readonly on: ExperienceListActions
-}
-
-/** The editor of a sendable item: both lines, what the AI graded, and Send for review. */
-const CardEdit = (props: ExperienceCardProps) => {
+const CardEdit = (props: ExperienceCardPartProps) => {
     const { card, labels, on } = props
     if (card.edit === undefined) return null
     return (
@@ -142,8 +73,7 @@ const CardEdit = (props: ExperienceCardProps) => {
     )
 }
 
-/** The profile switch and the copy command of a verified item. */
-const CardVerified = (props: ExperienceCardProps) => {
+const CardVerified = (props: ExperienceCardPartProps) => {
     const { card, labels, on } = props
     if (card.verified === undefined) return null
     const verified = card.verified
@@ -164,77 +94,57 @@ const CardVerified = (props: ExperienceCardProps) => {
     )
 }
 
-/** One item: source and state with its date, the title, the chips, the returned note, then the next action. */
-const ExperienceCardBody = (props: ExperienceCardProps) => {
+const ExperienceCard = (props: ExperienceCardProps) => {
     const { card, labels, on } = props
     return (
-        <Stack gap="row">
-            <Cluster gap="inline" wrap justify="between" align="center">
-                <Cluster gap="inline" wrap align="center">
-                    <Badge tone="neutral">{card.source}</Badge>
-                    <Badge tone={card.stateTone}>{card.state}</Badge>
+        <SurfaceCard ariaLabel={card.title || labels.title} height="fill" isLoading={props.isLoading}>
+            <Stack gap="row">
+                <Cluster gap="inline" wrap justify="between" align="center">
+                    <Cluster gap="identity" wrap align="center">
+                        <Badge tone="neutral">{card.source}</Badge>
+                        <Badge tone={card.stateTone}>{card.state}</Badge>
+                    </Cluster>
+                    <Text tone="muted" isLoading={props.isLoading}>
+                        {card.dateText}
+                    </Text>
                 </Cluster>
-                <Text tone="muted" isLoading={props.isLoading}>
-                    {card.dateText}
-                </Text>
-            </Cluster>
-            <Heading level={3} isLoading={props.isLoading}>
-                {card.title}
-            </Heading>
-            {card.subtitle === undefined ? null : (
-                <Text tone="muted" isLoading={props.isLoading}>
-                    {card.subtitle}
-                </Text>
-            )}
-            {card.returnNote === undefined ? null : (
-                <Alert tone="cautionary" title={labels.returnedNote} description={card.returnNote} />
-            )}
-            {card.tags.length === 0 ? null : (
-                <Cluster gap="inline" wrap>
-                    {card.tags.map((chip) => (
-                        <Badge key={chip.id} tone="neutral">
-                            {chip.label}
-                        </Badge>
-                    ))}
-                </Cluster>
-            )}
-            {card.note === undefined ? null : <Text tone="muted">{card.note}</Text>}
-            <CardEdit {...props} />
-            {card.isReturned && !card.isEditing ? (
-                <div>
-                    <Button variant="border" onPress={() => on.startEdit(card.itemId)}>
-                        {labels.reopen}
-                    </Button>
-                </div>
-            ) : null}
-            <CardVerified {...props} />
-            {card.notice === undefined ? null : <Alert tone="negative" title={card.notice} />}
-        </Stack>
+                <Heading level={3} isLoading={props.isLoading}>
+                    {card.title}
+                </Heading>
+                {card.subtitle === undefined ? null : (
+                    <Text tone="muted" isLoading={props.isLoading}>
+                        {card.subtitle}
+                    </Text>
+                )}
+                {card.returnNote === undefined ? null : (
+                    <Alert tone="cautionary" title={labels.returnedNote} description={card.returnNote} />
+                )}
+                {card.tags.length === 0 ? null : (
+                    <Cluster gap="inline" wrap>
+                        {card.tags.map((chip) => (
+                            <Badge key={chip.id} tone="neutral">
+                                {chip.label}
+                            </Badge>
+                        ))}
+                    </Cluster>
+                )}
+                {card.note === undefined ? null : <Text tone="muted">{card.note}</Text>}
+                <CardEdit card={card} labels={labels} on={on} />
+                {card.isReturned && !card.isEditing ? (
+                    <div>
+                        <Button variant="border" onPress={() => on.startEdit(card.itemId)}>
+                            {labels.reopen}
+                        </Button>
+                    </div>
+                ) : null}
+                <CardVerified card={card} labels={labels} on={on} />
+                {card.notice === undefined ? null : <Alert tone="negative" title={card.notice} />}
+            </Stack>
+        </SurfaceCard>
     )
 }
 
-/** One item as a thin-bordered card. */
-const ExperienceCard = (props: ExperienceCardProps) => (
-    <SurfaceCard
-        ariaLabel={props.isLoading ? props.labels.title : props.card.title}
-        height="fill"
-        isLoading={props.isLoading}
-    >
-        <ExperienceCardBody {...props} />
-    </SurfaceCard>
-)
-
-/** What the ready list is drawn from. */
-type ReadyProps = {
-    readonly view: ExperienceListView
-    readonly labels: ExperienceListLabels
-    readonly on: ExperienceListActions
-    readonly source: string
-    readonly isLoading: boolean
-}
-
-/** The first visit: what an item is, then the four ways in, each a row to the place that makes one. */
-const FirstVisit = (props: ReadyProps) => (
+const FirstVisit = (props: FirstVisitProps) => (
     <Stack gap="region">
         <Alert tone="informative" title={props.labels.firstTitle} description={props.labels.firstText} />
         <Section
@@ -247,8 +157,7 @@ const FirstVisit = (props: ReadyProps) => (
     </Stack>
 )
 
-/** The tab holds no item: what it means, and the way back to the whole list. */
-const EmptyTab = (props: ReadyProps) => (
+const EmptyTab = (props: EmptyTabProps) => (
     <EmptyNotice
         message={props.labels.emptyTabTitle}
         description={props.labels.emptyTabText}
@@ -258,8 +167,7 @@ const EmptyTab = (props: ReadyProps) => (
     />
 )
 
-/** The patterns fully Accepted that wait to become an experience, each with the command that claims it. */
-const Claims = (props: ReadyProps) => (
+const Claims = (props: ClaimsProps) => (
     <Section
         kind="list"
         title={props.labels.claimsTitle}
@@ -276,105 +184,76 @@ const Claims = (props: ReadyProps) => (
     />
 )
 
-/** The list: the source chips, then the cards of the chosen tab and source, then the patterns ready to claim. */
 const Items = (props: ReadyProps) => (
     <Stack gap="region">
-        {props.isLoading ? null : (
-            <Tabs
-                kind="filter"
-                label={props.labels.sourcesLabel}
-                items={props.view.sources.map((source) => ({
-                    id: source.id,
-                    label: source.label,
-                    count: source.count,
-                }))}
-                selectedKey={props.source}
-                onSelect={props.on.selectSource}
-            />
-        )}
+        <Tabs
+            kind="filter"
+            label={props.labels.sourcesLabel}
+            items={props.view.sources.map((source) => ({ id: source.id, label: source.label, count: source.count }))}
+            selectedKey={props.source}
+            onSelect={props.on.selectSource}
+        />
         {props.view.cards.length === 0 ? (
-            <EmptyTab {...props} />
+            <EmptyTab labels={props.labels} on={props.on} />
         ) : (
             <Stack gap="row">
                 {props.view.cards.map((card) => (
-                    <ExperienceCard
-                        key={card.itemId}
-                        card={card}
-                        labels={props.labels}
-                        on={props.on}
-                        isLoading={props.isLoading}
-                    />
+                    <ExperienceCard key={card.itemId} card={card} labels={props.labels} on={props.on} isLoading={props.isLoading} />
                 ))}
             </Stack>
         )}
-        {props.view.claims.length === 0 ? null : <Claims {...props} />}
+        {props.view.claims.length === 0 ? null : (
+            <Claims view={props.view} labels={props.labels} on={props.on} isLoading={props.isLoading} />
+        )}
     </Stack>
 )
 
-/** One item card while it loads: a card-sized bone. */
-const CardSkeleton = () => <Skeleton className="h-28 w-full rounded-2xl" />
+const pageHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent => {
+    const { labels, meta, tabs, tab } = props.props
+    return {
+        breadcrumbs: {
+            label: labels.crumbLabel,
+            items: [
+                { id: "profile", label: labels.crumbProfile, href: labels.crumbHref },
+                { id: "experience", label: labels.title },
+            ],
+        },
+        title: labels.title,
+        titleScale: "standard",
+        ...(meta === undefined ? {} : { meta }),
+        ...(tabs === undefined
+            ? {}
+            : {
+                  tabs: {
+                      label: labels.tabsLabel,
+                      kind: "views" as const,
+                      items: tabs,
+                      selectedKey: tab,
+                      onSelect: props.on.selectTab,
+                  },
+              }),
+    }
+}
 
-/**
- * The list while its first read loads: the source filter row and two item cards, only Skeleton bones, so no word, badge, tone or
- * placeholder text shows and nothing jumps when the list arrives.
- */
-const ExperienceSkeleton = () => (
-    <Stack gap="region">
-        <Skeleton className="h-10 w-full rounded-xl" />
-        <Stack gap="row">
-            <CardSkeleton />
-            <CardSkeleton />
-        </Stack>
-    </Stack>
-)
-
-/**
- * Draws Experience the way the canvas does: the trail Hồ sơ / Kinh nghiệm, the event line, the state tabs with their counts, the source
- * chips, then the item cards. A returned card shows the teacher's note first; an AI-graded card opens the line in both languages and sends
- * it for review after a confirm (a sent line is locked); a verified card carries the profile switch and the copy command.
- */
+/** Draws Experience: trail Profile / Experience, state tabs, source chips, item cards, and confirmation dialog. */
 export const ExperienceListBase = (props: ExperienceListBaseProps) => {
-    const { labels, meta, tabs, confirmLine } = props.props
+    const { labels, confirmLine, source } = props.props
+    const header = pageHeaderOf(props)
+    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
     return (
-        <Page
-            header={{
-                breadcrumbs: {
-                    label: labels.crumbLabel,
-                    items: [
-                        { id: "profile", label: labels.crumbProfile, href: labels.crumbHref },
-                        { id: "experience", label: labels.title },
-                    ],
-                },
-                title: labels.title,
-                titleScale: "standard",
-                ...("isLoading" in props.props.slot
-                    ? { meta: <Skeleton className="h-3 w-56 rounded-md" /> }
-                    : meta === undefined
-                      ? {}
-                      : { meta }),
-                ...(tabs === undefined
-                    ? {}
-                    : {
-                          tabs: {
-                              label: labels.tabsLabel,
-                              kind: "views" as const,
-                              items: tabs,
-                              selectedKey: props.props.tab,
-                              onSelect: props.on.selectTab,
-                          },
-                      }),
-            }}
-        >
+        <Page isLoading={isLoading} header={header}>
             <SlotView
-                slot={props.props.slot}
-                placeholder={props.props.placeholder}
-                labels={props.props.slotLabels}
                 onRetry={props.on.retry}
-                render={(view, isLoading) => {
-                    if (isLoading) return <ExperienceSkeleton />
-                    const ready = { view, labels, on: props.on, source: props.props.source, isLoading }
-                    return view.ways === undefined ? <Items {...ready} /> : <FirstVisit {...ready} />
-                }}
+                labels={props.props.slotLabels}
+                placeholder={props.props.placeholder}
+                slot={props.props.slot}
+                render={(view, loading) =>
+                    view.ways === undefined ? (
+                        <Items view={view} labels={labels} on={props.on} source={source} isLoading={loading} />
+                    ) : (
+                        <FirstVisit view={view} labels={labels} isLoading={loading} />
+                    )
+                }
             />
             <AlertDialog
                 title={labels.confirmTitle}

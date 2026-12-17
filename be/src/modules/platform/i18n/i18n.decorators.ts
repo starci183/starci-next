@@ -24,11 +24,14 @@ export const InjectMessageCatalog = (): TypedParameterDecorator<MessageCatalog> 
 /** Injects the RequestLocale port. Parameter type: RequestLocale. */
 export const InjectRequestLocale = (): TypedParameterDecorator<RequestLocale> => injector<RequestLocale>(REQUEST_LOCALE)
 
+interface HttpRequestWithHeaders {
+    headers: Record<string, string | Array<string> | undefined>
+}
+
 /** The locale of the request: the first supported language of its `Accept-Language` header, Vietnamese by default. Argument type: Locale. */
 export const AcceptedLocale: (...dataOrPipes: Array<unknown>) => ParameterDecorator = createParamDecorator(
     (_data: unknown, context: ExecutionContext): Locale =>
         localeOfAcceptLanguage(
-            context.switchToHttp().getRequest<{ headers: Record<string, string | Array<string> | undefined> }>()
-                .headers["accept-language"],
+            context.switchToHttp().getRequest<HttpRequestWithHeaders>().headers["accept-language"],
         ),
 )

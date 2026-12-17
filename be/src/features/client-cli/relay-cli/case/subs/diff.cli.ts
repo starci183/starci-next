@@ -14,6 +14,6 @@ export class CaseDiffCli extends CommandRunner {
 
     /** Shows the reference diff through the relay client. */
     async run(passed: Array<string>): Promise<void> {
-        await this.relay.caseDiff(passed[0] ?? "")
+        await this.relay.caseDiff(passed[0])
     }
 }

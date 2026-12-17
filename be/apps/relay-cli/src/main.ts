@@ -8,7 +8,7 @@ import { createRelayCliAppOptions } from "./relay-cli.options"
 import { readRelayCliEnv } from "./relay-cli.env"
 
 /** The learner command line: reads the environment once and runs the command its arguments name (`starci-relay run <task>`). */
-async function bootstrap(): Promise<void> {
+const bootstrap = async (): Promise<void> => {
     const logger = createJsonLogger(new SystemClockService())
     await CommandFactory.run(AppModule.register(createRelayCliAppOptions(readRelayCliEnv(EnvSource.fromProcess()))), {
         cliName: "starci-relay",

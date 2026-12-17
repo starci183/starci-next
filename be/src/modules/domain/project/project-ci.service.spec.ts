@@ -1,20 +1,19 @@
 import { Test } from "@nestjs/testing"
-import { checkSetServiceOf } from "@tests/fixtures/builders/check-set.builder"
-import { ProjectCheckSetService } from "@modules/domain/project/project-check-set.service"
+import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
 import { FakeClock, fakeInbox, mock, mockEntityManager } from "@starci/jest-preset"
 import { PROJECT_ID, PROJECT_NOW, projectRowOf } from "@tests/fixtures/builders/project.builder"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { INBOX } from "@modules/platform/inbox"
 import { LOGGER, type Logger } from "@modules/platform/logging"
+import { ProjectEntity } from "./persistence/entities/project.entity"
+import { ProjectCheckSetService } from "./project-check-set.service"
 import { ciSignatureOf } from "./project-ci.policy"
 import { PROJECT_CI_ATTESTATION, type CiAttestationVerifier } from "./project-ci-attestation.port"
 import { ProjectCiService } from "./project-ci.service"
+import { PROJECT_ENTITLEMENT, type ProjectEntitlementPort } from "./project-entitlement.port"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import type { CiDelivery } from "./project-params.contracts"
-import type { RepositoryRow } from "./persistence/project.rows"
-import { SELECT_PROJECT_BY_ID, SELECT_PROJECT_REPOSITORY, SET_PROJECT_REPOSITORY_ID } from "./persistence/project.sql"
 
 const BODY = {
     runId: "gh-1",
@@ -26,15 +25,43 @@ const BODY = {
     ],
 }
 
-const BOUND: RepositoryRow = { github_repository: "starci/shop", github_repository_id: null }
+interface BindingStub {
+    readonly githubRepository: string | null
+    readonly githubRepositoryId: string | null
+}
 
-const build = async (binding: ReadonlyArray<RepositoryRow> = [BOUND], found = true) => {
+const BOUND: BindingStub = { githubRepository: "starci/shop", githubRepositoryId: null }
+
+const makeProject = (binding: BindingStub | null = BOUND): ProjectEntity => {
+    const row = projectRowOf({ ci_secret: "a".repeat(64) })
+    return Object.assign(new ProjectEntity(), {
+        projectId: row.project_id,
+        learnerId: row.learner_id,
+        name: row.name,
+        kind: row.kind,
+        topic: row.topic,
+        language: row.language,
+        stack: row.stack,
+        track: row.track,
+        repoUrl: row.repo_url,
+        deployedUrl: row.deployed_url,
+        ciSecret: row.ci_secret,
+        githubRepository: binding?.githubRepository ?? null,
+        githubRepositoryId: binding?.githubRepositoryId ?? null,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    })
+}
+
+const build = async (binding: BindingStub | null = BOUND, found = true) => {
+    const entity = found ? makeProject(binding) : null
+    const bindingEntity = binding === null ? null : makeProject(binding)
     const em = mockEntityManager({
-        query: [
-            [SELECT_PROJECT_BY_ID, found ? [projectRowOf({ ci_secret: "a".repeat(64) })] : []],
-            [SELECT_PROJECT_REPOSITORY, [...binding]],
-            [SET_PROJECT_REPOSITORY_ID, [{ project_id: PROJECT_ID }]],
+        findOne: [
+            [ProjectEntity, entity],
+            [ProjectEntity, bindingEntity],
         ],
+        update: [ProjectEntity, { affected: 1 }],
     })
     const attestation = mock<CiAttestationVerifier>()
     attestation.attest.mockResolvedValue({ kind: "attested", repositoryId: "42" })
@@ -42,17 +69,19 @@ const build = async (binding: ReadonlyArray<RepositoryRow> = [BOUND], found = tr
     const evidence = mock<ProjectEvidenceService>()
     evidence.recordCiRun.mockResolvedValue({ duplicate: false, added: 1 })
     const logger = mock<Logger>()
-    const entitlement = mock<EntitlementService>()
+    const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(true)
+    const checkSet = mock<ProjectCheckSetService>()
+    checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectCiService,
-            { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: CORE_ENTITY_MANAGER, useValue: em },
+            { provide: ProjectCheckSetService, useValue: checkSet },
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
             { provide: LOGGER, useValue: logger },
             { provide: INBOX, useValue: inbox },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: PROJECT_ENTITLEMENT, useValue: entitlement },
             { provide: ProjectEvidenceService, useValue: evidence },
             { provide: PROJECT_CI_ATTESTATION, useValue: attestation },
         ],
@@ -130,7 +159,7 @@ describe("ProjectCiService recordRun", () => {
     })
 
     it("gives the claim back and refuses a delivery that names no project", async () => {
-        const { service, inbox } = await build([BOUND], false)
+        const { service, inbox } = await build(BOUND, false)
 
         await expect(record(service)).rejects.toMatchObject({ code: "PROJECT_CI_SIGNATURE_INVALID" })
         expect(inbox.released).toEqual([{ source: "project-ci", eventId: "gh-1" }])
@@ -176,7 +205,11 @@ describe("ProjectCiService recordRun attestation", () => {
             commit: "abc1234",
             runId: "gh-1",
         })
-        expect(em.query).toHaveBeenCalledWith(SET_PROJECT_REPOSITORY_ID, [PROJECT_ID, "42"])
+        expect(em.update).toHaveBeenCalledWith(
+            ProjectEntity,
+            expect.objectContaining({ projectId: PROJECT_ID }),
+            { githubRepositoryId: "42" },
+        )
         expect(evidence.recordCiRun).toHaveBeenCalledWith(
             expect.objectContaining({
                 attestation: "attested",
@@ -186,18 +219,18 @@ describe("ProjectCiService recordRun attestation", () => {
     })
 
     it("asks GitHub with the id already recorded and records it no second time", async () => {
-        const { service, attestation, em } = await build([{ ...BOUND, github_repository_id: "42" }])
+        const { service, attestation, em } = await build({ ...BOUND, githubRepositoryId: "42" })
 
         await record(service, "oidc.jwt")
 
         expect(attestation.attest).toHaveBeenCalledWith(expect.objectContaining({ repositoryId: "42" }))
-        expect(em.query).not.toHaveBeenCalledWith(SET_PROJECT_REPOSITORY_ID, expect.anything())
+        expect(em.update).not.toHaveBeenCalled()
     })
 
     it.each([
-        ["an empty token", "", [BOUND]],
-        ["a project with no binding row", "oidc.jwt", []],
-        ["a project with no bound repository", "oidc.jwt", [{ ...BOUND, github_repository: null }]],
+        ["an empty token", "", BOUND],
+        ["a project with no binding row", "oidc.jwt", null],
+        ["a project with no bound repository", "oidc.jwt", { ...BOUND, githubRepository: null }],
     ])("keeps %s signed-only without asking GitHub", async (_name, token, binding) => {
         const { service, evidence, attestation } = await build(binding)
 
@@ -214,7 +247,7 @@ describe("ProjectCiService recordRun attestation", () => {
         await record(service, "oidc.jwt")
 
         expect(logger.info).toHaveBeenCalledWith("project.ci_unattested", { reason: "commit" })
-        expect(em.query).not.toHaveBeenCalledWith(SET_PROJECT_REPOSITORY_ID, expect.anything())
+        expect(em.update).not.toHaveBeenCalled()
         expect(evidence.recordCiRun).toHaveBeenCalledWith(
             expect.objectContaining({
                 attestation: "signed-only",

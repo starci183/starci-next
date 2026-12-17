@@ -32,8 +32,8 @@ export const requiredGroupsOf = (definition: ConceptDefinition): ReadonlyArray<s
 export const catalogIssuesOf = (definitions: ReadonlyArray<ConceptDefinition>): ReadonlyArray<CatalogIssue> =>
     definitions.flatMap((definition) => {
         const issues: Array<CatalogIssue> = []
-        const have = shapeOf(definition).split(" + ")
-        const missing = requiredGroupsOf(definition).filter((group) => !have.includes(group))
+        const have = new Set(shapeOf(definition).split(" + "))
+        const missing = requiredGroupsOf(definition).filter((group) => !have.has(group))
         if (missing.length > 0)
             issues.push({ concept: definition.id, message: `requires lacks the group ${missing.join(", ")}` })
         if (!definition.http && definition.requires.some((group) => group.includes("probe")))

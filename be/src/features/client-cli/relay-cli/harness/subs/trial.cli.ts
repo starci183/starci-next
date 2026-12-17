@@ -1,4 +1,4 @@
-import { Command, CommandRunner, Option } from "nest-commander"
+import { CommandRunner, Option, SubCommand } from "nest-commander"
 import { InjectRelayClient, type RelayClientPort } from "@modules/integrations/relay-client"
 
 /** The options of `starci-relay harness trial`, as the flags give them. */
@@ -10,7 +10,7 @@ export interface TrialCliOptions {
     /** Run without asking. */
     readonly yes: boolean
     /** Claude only: the dollar cap. */
-    readonly maxBudgetUsd?: number
+    readonly maxBudgetUsd?: number | string
     /** Claude only: the permission mode. */
     readonly permissionMode?: string
     /** False with `--no-upload`: keep the verdict here. */
@@ -19,7 +19,7 @@ export interface TrialCliOptions {
     readonly keep: boolean
 }
 
-@Command({
+@SubCommand({
     name: "trial",
     arguments: "<trap>",
     description: "Run your own agent (claude or codex, headless) on a trap repo with your config and print a verdict",
@@ -50,8 +50,8 @@ export class TrialCli extends CommandRunner {
 
     /** `--max-budget-usd`: the cap of a claude run. */
     @Option({ flags: "--max-budget-usd <usd>", description: "Claude only: the most the run may spend, in US dollars" })
-    parseBudget(value: string): number {
-        return Number(value)
+    parseBudget(value: string): string {
+        return value
     }
 
     /** `--permission-mode`: the claude mode. */
@@ -77,16 +77,13 @@ export class TrialCli extends CommandRunner {
 
     /** Runs the trial of the trap the first argument names. */
     async run(passed: Array<string>, options: TrialCliOptions): Promise<void> {
-        await this.relay.harnessTrial(passed[0] ?? "", {
+        await this.relay.harnessTrial(passed[0], {
             tool: options.tool,
             from: options.from,
             yes: options.yes,
-            maxBudgetUsd:
-                options.maxBudgetUsd !== undefined && Number.isFinite(options.maxBudgetUsd)
-                    ? options.maxBudgetUsd
-                    : undefined,
+            maxBudgetUsd: options.maxBudgetUsd,
             permissionMode: options.permissionMode,
-            noUpload: options.upload === false,
+            upload: options.upload,
             keep: options.keep,
         })
     }

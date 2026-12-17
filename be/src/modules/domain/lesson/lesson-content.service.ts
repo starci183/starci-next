@@ -1,25 +1,18 @@
 import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { InjectEntitlementService, type EntitlementService, type EssentialPart } from "@modules/domain/entitlement"
-import { InjectEntityManagerOf } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
-import type { VersionRow } from "./persistence/lesson.rows"
-import { SELECT_PUBLISHED, SELECT_VERSION, SELECT_VERSIONS_CONTENT } from "./persistence/lesson.sql"
+import { LessonEntitlementService } from "./lesson-entitlement.service"
+import { LessonVersionEntity } from "./persistence/entities/lesson-version.entity"
+import {
+    DEFAULT_LESSON_ESSENTIAL_FREE_PARTS,
+    LESSON_ESSENTIAL_PARTS,
+    openLessonEssentialPartsOf,
+    type LessonEssentialPart,
+} from "./lesson-essential-part.policy"
 import type { LessonBugPack, LessonEssential } from "./lesson-essential.contracts"
 import type { LessonSourceArchive } from "./lesson-source-archive.policy"
 import { LessonSourceService } from "./lesson-source.service"
-
-/** The live version of a lesson as the relay signs it: its four-part fields and its source tarball, when it ships one. */
-export interface LessonRunnable {
-    /** The live version: the content commit it was imported at. */
-    readonly version: string
-    /** The four-part fields, whole. */
-    readonly essential: LessonEssential
-    /** The tarball of its `source/` folder, or null. */
-    readonly source: LessonSourceArchive | null
-    /** The tarball of its Tìm sạn bug pack (`bugs/source/`), or null. */
-    readonly bugs: LessonSourceArchive | null
-}
 import { needsPremium } from "./lesson-access.policy"
 import type {
     LessonAccessParams,
@@ -32,6 +25,38 @@ import { findActivity } from "./lesson-activity.policy"
 import { outlineOf } from "./lesson-outline.policy"
 import type { LessonLocale } from "./lesson.contracts"
 
+/** The live version of a lesson as the relay signs it: its four-part fields and its source tarball, when it ships one. */
+export interface LessonRunnable {
+    /** The live version: the content commit it was imported at. */
+    readonly version: string
+    /** The four-part fields, whole. */
+    readonly essential: LessonEssential
+    /** The tarball of its `source/` folder, or null. */
+    readonly source: LessonSourceArchive | null
+    /** The tarball of its bug-hunt pack (`bugs/source/`), or null. */
+    readonly bugs: LessonSourceArchive | null
+}
+
+/** Reference to a stored activity without locale. */
+export interface LessonActivityRef {
+    readonly lessonId: string
+    readonly version: string
+    readonly activityId: string
+}
+
+/** Guest access check parameters (without a learner id). */
+export interface LessonGuestAccessParams {
+    readonly phase: LessonAccessParams["phase"]
+    readonly isPremium?: boolean | undefined
+    readonly part?: LessonEssentialPart | undefined
+}
+
+/** Optional runnable lesson result. */
+export type OptionalLessonRunnable = LessonRunnable | null
+
+/** Optional bug pack result. */
+export type OptionalLessonBugPack = LessonBugPack | null
+
 @Injectable()
 /**
  * The server-side port to the stored content: the attempts and grading side reads the whole activity here, with its
@@ -40,7 +65,7 @@ import type { LessonLocale } from "./lesson.contracts"
 export class LessonContentService {
     constructor(
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
-        @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @Optional() private readonly entitlements?: LessonEntitlementService,
         @Optional() private readonly sources?: LessonSourceService,
     ) {}
 
@@ -50,13 +75,11 @@ export class LessonContentService {
      * or the activity does not exist.
      */
     async activity(params: LessonActivityParams): Promise<LessonServerActivity> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_VERSION, [
-            params.lessonId,
-            params.version,
-        ])
-        const row = rows[0]
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId: params.lessonId, version: params.version },
+        })
         const found =
-            row === undefined
+            row === null
                 ? null
                 : findActivity(row.content.locales[params.locale], params.activityId, params.locale)
         if (found === null) throw new LessonError({ code: LessonErrorCode.NotFound })
@@ -68,17 +91,17 @@ export class LessonContentService {
      * `lessonId:version:activityId`; an activity that does not exist is left out.
      */
     async prompts(
-        refs: ReadonlyArray<Omit<LessonActivityParams, "locale">>,
+        refs: ReadonlyArray<LessonActivityRef>,
         locale: LessonLocale,
     ): Promise<ReadonlyMap<string, string>> {
         const prompts = new Map<string, string>()
         if (refs.length === 0) return prompts
         const versions = [...new Map(refs.map((ref) => [`${ref.lessonId}:${ref.version}`, ref])).values()]
-        const rows: Array<Pick<VersionRow, "lesson_id" | "version" | "content">> = await this.entityManager.query(
-            SELECT_VERSIONS_CONTENT,
-            [versions.map((ref) => ref.lessonId), versions.map((ref) => ref.version)],
-        )
-        const byVersion = new Map(rows.map((row) => [`${row.lesson_id}:${row.version}`, row]))
+        const rows = await this.entityManager.find(LessonVersionEntity, {
+            where: versions.map((ref) => ({ lessonId: ref.lessonId, version: ref.version })),
+            take: LIST_ROWS_MAX,
+        })
+        const byVersion = new Map(rows.map((row) => [`${row.lessonId}:${row.version}`, row]))
         for (const ref of refs) {
             const row = byVersion.get(`${ref.lessonId}:${ref.version}`)
             const found = row === undefined ? null : findActivity(row.content.locales[locale], ref.activityId, locale)
@@ -93,9 +116,10 @@ export class LessonContentService {
      * does not exist.
      */
     async plan(lessonId: string, version: string): Promise<LessonPlan> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_VERSION, [lessonId, version])
-        const row = rows[0]
-        if (row === undefined) throw new LessonError({ code: LessonErrorCode.NotFound })
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, version },
+        })
+        if (row === null) throw new LessonError({ code: LessonErrorCode.NotFound })
         const document = row.content.locales.vi
         return {
             required: document.sections
@@ -113,9 +137,10 @@ export class LessonContentService {
      * lesson: what a progress read judges phases and outcomes against. Not found when the version does not exist.
      */
     async outline(lessonId: string, version: string, locale: LessonLocale): Promise<LessonOutline> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_VERSION, [lessonId, version])
-        const row = rows[0]
-        if (row === undefined) throw new LessonError({ code: LessonErrorCode.NotFound })
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, version },
+        })
+        if (row === null) throw new LessonError({ code: LessonErrorCode.NotFound })
         return outlineOf(row.content.locales[locale])
     }
 
@@ -124,11 +149,12 @@ export class LessonContentService {
      * their test sources): what the relay signs into a learner CLI manifest. Null when the lesson is not live or carries none.
      * Nothing it returns may reach a browser.
      */
-    async runnable(lessonId: string): Promise<LessonRunnable | null> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [lessonId])
-        const row = rows[0]
+    async runnable(lessonId: string): Promise<OptionalLessonRunnable> {
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, status: "published" },
+        })
         const essential = row?.content.locales.vi.essential
-        if (row === undefined || essential === undefined) return null
+        if (row === null || essential === undefined) return null
         return {
             version: row.version,
             essential,
@@ -138,12 +164,14 @@ export class LessonContentService {
     }
 
     /**
-     * The Tìm sạn bug pack of the live version in one locale, whole: every test with its `pass` and `fail` texts and its hints.
+     * The bug-hunt pack of the live version in one locale, whole: every test with its `pass` and `fail` texts and its hints.
      * Null when the lesson is not live or ships none. Nothing it returns may reach a browser before the learner earned it.
      */
-    async bugPack(lessonId: string, locale: LessonLocale): Promise<LessonBugPack | null> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_PUBLISHED, [lessonId])
-        return rows[0]?.content.locales[locale].essential?.bugs ?? null
+    async bugPack(lessonId: string, locale: LessonLocale): Promise<OptionalLessonBugPack> {
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, status: "published" },
+        })
+        return row?.content.locales[locale].essential?.bugs ?? null
     }
 
     /**
@@ -151,8 +179,10 @@ export class LessonContentService {
      * nothing of `hidden/`. Not found when the version does not exist or ships no source.
      */
     async sourceArchive(lessonId: string, version: string): Promise<LessonSourceArchive> {
-        const rows: Array<VersionRow> = await this.entityManager.query(SELECT_VERSION, [lessonId, version])
-        const archive = rows[0] === undefined ? null : (this.sources?.archiveOf(rows[0]) ?? null)
+        const row = await this.entityManager.findOne(LessonVersionEntity, {
+            where: { lessonId, version },
+        })
+        const archive = row === null ? null : (this.sources?.archiveOf(row) ?? null)
         if (archive === null) throw new LessonError({ code: LessonErrorCode.NotFound })
         return archive
     }
@@ -160,14 +190,14 @@ export class LessonContentService {
     /**
      * Lets free content through for any learner and refuses the rest without Premium. Content is free when the teacher marked it
      * `isPremium: false`; with no mark only the free phase is free, and review is not. Content of an Essentials part (`part`)
-     * follows the entitlement setting of free parts instead (default: Bản chất free, Source, Kịch bản and Tự áp dụng Premium).
+     * follows the entitlement setting of free parts instead (default: Core free, Source, Scenarios and Apply Premium).
      */
     async requireAccess(params: LessonAccessParams): Promise<void> {
         if (params.part !== undefined) {
-            if (await this.entitlement.mayReadEssentialPart(params.learnerId, params.part)) return
+            if (await this.mayReadPart(params.learnerId, params.part)) return
             throw new LessonError({ code: LessonErrorCode.PremiumRequired })
         }
-        if (!needsPremium(params.phase, params.isPremium) || (await this.entitlement.isPremium(params.learnerId)))
+        if (!needsPremium(params.phase, params.isPremium) || (await this.hasPremium(params.learnerId)))
             return
         throw new LessonError({ code: LessonErrorCode.PremiumRequired })
     }
@@ -176,9 +206,9 @@ export class LessonContentService {
      * The question `requireAccess` asks, for a guest who holds nothing: only content free for everyone passes (a free Essentials part,
      * or a phase or mark the teacher left free), anything else needs Premium. It reads no learner.
      */
-    requireGuestAccess(params: Omit<LessonAccessParams, "learnerId">): void {
+    requireGuestAccess(params: LessonGuestAccessParams): void {
         if (params.part !== undefined) {
-            if (this.entitlement.openEssentialParts(false).includes(params.part)) return
+            if (openLessonEssentialPartsOf(DEFAULT_LESSON_ESSENTIAL_FREE_PARTS, false).includes(params.part)) return
             throw new LessonError({ code: LessonErrorCode.PremiumRequired })
         }
         if (!needsPremium(params.phase, params.isPremium)) return
@@ -186,7 +216,12 @@ export class LessonContentService {
     }
 
     /** Whether the learner may read one part of an Essentials lesson: the same question `requireAccess` asks, answered as a flag. */
-    mayReadPart(learnerId: string, part: EssentialPart): Promise<boolean> {
-        return this.entitlement.mayReadEssentialPart(learnerId, part)
+    async mayReadPart(learnerId: string, part: string): Promise<boolean> {
+        const known = LESSON_ESSENTIAL_PARTS.find((each) => each === part)
+        return (known !== undefined && DEFAULT_LESSON_ESSENTIAL_FREE_PARTS.includes(known)) || (await this.hasPremium(learnerId))
+    }
+
+    private async hasPremium(learnerId: string): Promise<boolean> {
+        return (await this.entitlements?.hasActiveEntitlement(learnerId)) ?? false
     }
 }

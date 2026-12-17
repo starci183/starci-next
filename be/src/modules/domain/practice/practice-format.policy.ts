@@ -17,6 +17,18 @@ export interface PracticeBlocks {
     readonly blocks: ReadonlyArray<PracticeBlock>
 }
 
+/** A mutable block accumulator used while splitting lines. */
+interface MutablePracticeBlock {
+    readonly name: string
+    readonly lines: Array<string>
+}
+
+/** A mutable hint step accumulator used while parsing hint prose. */
+interface MutableHintStep {
+    readonly title: string
+    readonly body: Array<string>
+}
+
 const linesOf = (text: string): Array<string> => text.split(/\r?\n/u)
 
 /**
@@ -26,7 +38,7 @@ const linesOf = (text: string): Array<string> => text.split(/\r?\n/u)
 export const splitBlocks = (lines: ReadonlyArray<string>, level: 1 | 2 | 3): PracticeBlocks => {
     const heading = new RegExp(`^#{${level}} (\\S.*)$`, "u")
     const head: Array<string> = []
-    const blocks: Array<{ name: string; lines: Array<string> }> = []
+    const blocks: Array<MutablePracticeBlock> = []
     let protectedValue = false
     for (const line of lines) {
         if (line.trim() === PRACTICE_MARKER) protectedValue = !protectedValue
@@ -73,7 +85,7 @@ export interface PracticeHintDraft {
  */
 export const hintStepsOf = (hint: string): Array<PracticeHintDraft> => {
     const lines = linesOf(hint)
-    const steps: Array<{ title: string; body: Array<string> }> = []
+    const steps: Array<MutableHintStep> = []
     let skip = 0
     lines.forEach((line, index) => {
         if (skip > 0) {

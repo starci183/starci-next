@@ -9,7 +9,7 @@ export const RELAY_INSTALL_COMMAND: "npm i -g @starci/next-relay" = `npm i -g ${
 /** The pairing command a learner types once after the install. */
 export const RELAY_LOGIN_COMMAND = "starci-relay login"
 
-/** The words under "Chi tiết kỹ thuật": the fold, the label of each command and the copy states. */
+/** The words under "Technical details": the fold, the label of each command and the copy states. */
 export type NoMachineDetailsLabels = {
     readonly title: string
     readonly install: string

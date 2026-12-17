@@ -143,7 +143,9 @@ describe("conceptStandingOf", () => {
 
     it("is proved for a structure concept by a test and the AI read, and by neither alone", () => {
         const [test, read] = proofRowsOf("unit-testing-behavior")
-        if (test === undefined || read === undefined) throw new Error("saga has two groups")
+        expect(test).toBeDefined()
+        expect(read).toBeDefined()
+        if (test === undefined || read === undefined) return
 
         expect(subject.conceptStandingOf(saga(), [test, read], false).state).toBe("proved")
         expect(subject.conceptStandingOf(saga(), [test], false).state).toBe("practising")

@@ -18,7 +18,10 @@ export class BindHarnessBuildHandler extends ICQRSHandler<BindHarnessBuildComman
     }
 
     protected override process(command: BindHarnessBuildCommand): Promise<HarnessBindingView> {
-        const { buildId, repository } = command.params.request
-        return this.proof.bind(command.params.principal.id, buildId, repository)
+        return this.proof.bind(
+            command.params.principal.id,
+            command.params.request.buildId,
+            command.params.request.repository,
+        )
     }
 }

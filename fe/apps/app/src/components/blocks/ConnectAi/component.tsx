@@ -15,7 +15,6 @@ import {
 } from "@starci/grammar/common"
 import { SlotView, StepRows } from "@starci-next/ui"
 import type { DataSlot, DevicesPairStep, SlotLabels } from "@/modules/types"
-import { SkeletonBlock } from "@/components/loading/SkeletonBlock"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
 const blank = (width: number): string => " ".repeat(width)
@@ -65,29 +64,39 @@ export type ConnectAiLabels = {
     readonly copyFailed: string
 }
 
+interface ConnectAiData {
+    readonly labels: ConnectAiLabels
+    readonly slotLabels: SlotLabels
+    readonly endpoint: string
+    readonly guides: ReadonlyArray<ConnectAiGuide>
+    readonly tokens: DataSlot<ReadonlyArray<ConnectAiToken>>
+    readonly placeholder: ReadonlyArray<ConnectAiToken>
+    readonly name: string
+    readonly isCreating: boolean
+    readonly createdSecret: string | undefined
+    readonly notice: string
+}
+
+interface ConnectAiHandlers {
+    readonly changeName: (value: string) => void
+    readonly create: () => void
+    readonly revoke: (id: string) => void
+    readonly dismissCreated: () => void
+    readonly retry: () => void
+}
+
 /** Props for {@link ConnectAiBase}. */
 export type ConnectAiBaseProps = {
-    readonly props: {
-        readonly labels: ConnectAiLabels
-        readonly slotLabels: SlotLabels
-        readonly endpoint: string
-        readonly guides: ReadonlyArray<ConnectAiGuide>
-        readonly tokens: DataSlot<ReadonlyArray<ConnectAiToken>>
-        readonly placeholder: ReadonlyArray<ConnectAiToken>
-        readonly name: string
-        readonly isCreating: boolean
-        /** The secret of the token just created, or undefined. */
-        readonly createdSecret: string | undefined
-        /** The words of a refused step; empty for none. */
-        readonly notice: string
-    }
-    readonly on: {
-        readonly changeName: (value: string) => void
-        readonly create: () => void
-        readonly revoke: (id: string) => void
-        readonly dismissCreated: () => void
-        readonly retry: () => void
-    }
+    readonly props: ConnectAiData
+    readonly on: ConnectAiHandlers
+}
+
+interface GuideProps {
+    readonly guide: ConnectAiGuide
+}
+
+interface AsideProps {
+    readonly labels: ConnectAiLabels
 }
 
 /** The fake token list with the geometry of a settled one. */
@@ -143,7 +152,7 @@ const CreateCard = (props: ConnectAiBaseProps) => {
     const view = props.props
     return (
         <Section title={view.labels.endpointTitle} headingLevel={2}>
-            <Stack gap="row">
+            <Stack gap="inline">
                 <Text role="body" tone="muted">
                     {view.labels.endpointHint}
                 </Text>
@@ -198,31 +207,31 @@ const CreateCard = (props: ConnectAiBaseProps) => {
 }
 
 /** One assistant: its title and numbered steps. */
-const Guide = (props: { readonly guide: ConnectAiGuide }) => (
-    <Stack gap="row">
+const Guide = (props: GuideProps) => (
+    <Stack gap="identity">
         <Text role="label.item">{props.guide.title}</Text>
         <StepRows steps={props.guide.steps} />
     </Stack>
 )
 
 /** The aside: what the AI can read and do, what it never gets, and how sign-in works today; each answer in full. */
-const Aside = (props: { readonly labels: ConnectAiLabels }) => (
-    <DescriptionList
-        layout="stacked"
-        isDivided
-        items={[
-            { id: "can", term: props.labels.canTitle, description: props.labels.canText },
-            { id: "cannot", term: props.labels.cannotTitle, description: props.labels.cannotText },
-            { id: "sign-in", term: props.labels.oauthTitle, description: props.labels.oauthNote },
-        ]}
-    />
+const Aside = (props: AsideProps) => (
+    <Section title={props.labels.canTitle} headingLevel={2}>
+        <DescriptionList
+            layout="stacked"
+            isDivided
+            items={[
+                { id: "can", term: props.labels.canTitle, description: props.labels.canText },
+                { id: "cannot", term: props.labels.cannotTitle, description: props.labels.cannotText },
+                { id: "sign-in", term: props.labels.oauthTitle, description: props.labels.oauthNote },
+            ]}
+        />
+    </Section>
 )
 
 /** The connect screen: the endpoint and the tokens, the setup steps for Claude and ChatGPT, and what the AI may and may not do. */
 export const ConnectAiBase = (props: ConnectAiBaseProps) => {
     const view = props.props
-    // While the tokens read runs the content zone is bars only (no title, label, hint or tone).
-    const isFirstLoad = "isLoading" in view.tokens
     return (
         <Page
             chrome="panes"
@@ -234,31 +243,21 @@ export const ConnectAiBase = (props: ConnectAiBaseProps) => {
                 columns={{ base: ["fill"], wide: ["fill", "standard"] }}
             >
                 <Pane area="main" scroll label={view.labels.tokensTitle}>
-                    <PaneSection>
-                        {isFirstLoad ? (
-                            <Stack gap="section">
-                                <SkeletonBlock lines={5} />
-                                <SkeletonBlock lines={4} />
-                                <SkeletonBlock lines={6} />
+                    <PaneSection gap="section">
+                        <CreateCard {...props} />
+                        <TokensCard {...props} />
+                        <Section title={view.labels.guidesTitle} headingLevel={2}>
+                            <Stack gap="inline">
+                                {view.guides.map((guide) => (
+                                    <Guide key={guide.id} guide={guide} />
+                                ))}
                             </Stack>
-                        ) : (
-                            <Stack gap="section">
-                                <CreateCard {...props} />
-                                <TokensCard {...props} />
-                                <Section title={view.labels.guidesTitle} headingLevel={2}>
-                                    <Stack gap="section">
-                                        {view.guides.map((guide) => (
-                                            <Guide key={guide.id} guide={guide} />
-                                        ))}
-                                    </Stack>
-                                </Section>
-                            </Stack>
-                        )}
+                        </Section>
                     </PaneSection>
                 </Pane>
-                <Pane area="aside" surface scroll label={view.labels.canTitle}>
-                    <PaneSection>
-                        {isFirstLoad ? <SkeletonBlock lines={9} /> : <Aside labels={view.labels} />}
+                <Pane area="aside" content="full" scroll label={view.labels.canTitle}>
+                    <PaneSection gap="section">
+                        <Aside labels={view.labels} />
                     </PaneSection>
                 </Pane>
             </PaneGrid>

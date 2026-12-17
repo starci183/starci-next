@@ -7,8 +7,20 @@ export type FlowScope = Readonly<Record<string, unknown>>
 /** A resolved template, or the name of the input it needs and lacks. */
 export type Resolved = { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly missing: string }
 
-const TEMPLATE = /\{\{\s*([\w.-]+)\s*(?:\?\?\s*([^}]*?)\s*)?\}\}/gu
-const WHOLE = /^\{\{\s*([\w.-]+)\s*(?:\?\?\s*([^}]*?)\s*)?\}\}$/u
+const TEMPLATE_NAME = /^[\w.-]+$/u
+
+interface ParsedTemplateExpr {
+    readonly name: string
+    readonly fallback: string | undefined
+}
+
+const parseTemplateExpr = (inner: string): ParsedTemplateExpr | null => {
+    const sep = inner.indexOf("??")
+    const rawName = (sep === -1 ? inner : inner.slice(0, sep)).trim()
+    if (!TEMPLATE_NAME.test(rawName)) return null
+    const fallback = sep === -1 ? undefined : inner.slice(sep + 2).trim()
+    return { name: rawName, fallback }
+}
 
 /** The text of a value as a template writes it: a string as it is, anything else as JSON. */
 export const textOf = (value: unknown): string => (typeof value === "string" ? value : JSON.stringify(value))
@@ -19,6 +31,30 @@ const lookup = (scope: FlowScope, name: string, fallback: string | undefined): R
     return fallback === undefined ? { ok: false, missing: name } : { ok: true, value: fallback }
 }
 
+const resolveSingleSegment = (raw: string, scope: FlowScope): Resolved => {
+    const expr = parseTemplateExpr(raw.slice(2, -2))
+    if (expr === null) return { ok: true, value: raw }
+    const found = lookup(scope, expr.name, expr.fallback)
+    return found.ok ? { ok: true, value: textOf(found.value) } : found
+}
+
+const resolveEmbedded = (template: string, scope: FlowScope): Resolved => {
+    let missing: string | null = null
+    let out = ""
+    let cursor = 0
+    while (cursor < template.length) {
+        const open = template.indexOf("{{", cursor)
+        const close = open === -1 ? -1 : template.indexOf("}}", open + 2)
+        if (open === -1 || close === -1) return missing === null ? { ok: true, value: out + template.slice(cursor) } : { ok: false, missing }
+        out += template.slice(cursor, open)
+        const part = resolveSingleSegment(template.slice(open, close + 2), scope)
+        if (!part.ok) missing ??= part.missing
+        else out += textOf(part.value)
+        cursor = close + 2
+    }
+    return missing === null ? { ok: true, value: out } : { ok: false, missing }
+}
+
 /**
  * Resolves a template: `{{name}}` reads the scope and `{{name ?? fallback}}` falls back to a literal. A string that is one template
  * alone keeps the value's type (a captured list stays a list); a template inside text is written as text. A name the scope lacks,
@@ -26,23 +62,28 @@ const lookup = (scope: FlowScope, name: string, fallback: string | undefined): R
  */
 export const resolveTemplate = (template: unknown, scope: FlowScope): Resolved => {
     if (typeof template !== "string") return { ok: true, value: template }
-    const whole = WHOLE.exec(template)
-    if (whole !== null) return lookup(scope, String(whole[1]), whole[2])
-    let missing: string | null = null
-    const value = template.replace(TEMPLATE, (_match, name: string, fallback: string | undefined) => {
-        const found = lookup(scope, name, fallback)
-        if (!found.ok) {
-            missing ??= found.missing
-            return ""
-        }
-        return textOf(found.value)
-    })
-    return missing === null ? { ok: true, value } : { ok: false, missing }
+    if (template.startsWith("{{") && template.endsWith("}}") && !template.slice(2, -2).includes("}}")) {
+        const expr = parseTemplateExpr(template.slice(2, -2))
+        if (expr !== null) return lookup(scope, expr.name, expr.fallback)
+    }
+    return resolveEmbedded(template, scope)
 }
 
 /** The names a template reads, without the ones that have a fallback. */
-export const templateNamesOf = (template: string): ReadonlyArray<string> =>
-    [...template.matchAll(TEMPLATE)].filter((match) => match[2] === undefined).map((match) => String(match[1]))
+export const templateNamesOf = (template: string): ReadonlyArray<string> => {
+    const names: Array<string> = []
+    let cursor = 0
+    while (cursor < template.length) {
+        const open = template.indexOf("{{", cursor)
+        if (open === -1) break
+        const close = template.indexOf("}}", open + 2)
+        if (close === -1) break
+        const expr = parseTemplateExpr(template.slice(open + 2, close))
+        if (expr !== null && expr.fallback === undefined) names.push(expr.name)
+        cursor = close + 2
+    }
+    return names
+}
 
 /** One segment of a JSON path: a key, an index, or every element. */
 type PathSegment = { readonly key: string } | { readonly index: number } | { readonly every: true }
@@ -89,13 +130,22 @@ export const valueAtPath = (root: unknown, path: string): unknown => {
     return walk(root, 0)
 }
 
+/** Outcome of parsing a JSON response body. */
+type JsonParseOutcome = { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly cause: unknown }
+
+const tryParseJson = (body: string): JsonParseOutcome => {
+    try {
+        const value: unknown = JSON.parse(body)
+        return { ok: true, value }
+    } catch (cause) {
+        return { ok: false, cause }
+    }
+}
+
 /** The body parsed as JSON, or undefined when it is not JSON. */
 export const jsonOf = (body: string): unknown => {
-    try {
-        return JSON.parse(body) as unknown
-    } catch {
-        return undefined
-    }
+    const parsed = tryParseJson(body)
+    return parsed.ok ? parsed.value : undefined
 }
 
 /** Whether a status matches a pattern: a code (`429`), a class (`2xx`) or `any`. */
@@ -179,7 +229,7 @@ export interface SelectorContext {
 
 const sortedKeysOf = (body: string): unknown => {
     const parsed = jsonOf(body)
-    return isRecord(parsed) ? Object.keys(parsed).sort().join(",") : undefined
+    return isRecord(parsed) ? Object.keys(parsed).sort((left, right) => left.localeCompare(right)).join(",") : undefined
 }
 
 /** The value of a single-response selector (`status`, `ms`, `body`, `keys`, `header <name>`, `json <path>`). */
@@ -210,7 +260,7 @@ const distinctOf = (responses: ReadonlyArray<FlowResponse>, words: ReadonlyArray
 /** The words of a selector, a JSON path kept whole. */
 const wordsOf = (expression: string): ReadonlyArray<string> => expression.trim().split(/\s+/u)
 
-const SINGLE_FIELDS: ReadonlyArray<string> = ["status", "ms", "body", "keys", "header", "json"]
+const SINGLE_FIELDS: ReadonlySet<string> = new Set(["status", "ms", "body", "keys", "header", "json"])
 
 /** The value a selector reads over a list of responses. */
 const evaluate = (responses: ReadonlyArray<FlowResponse>, words: ReadonlyArray<string>): unknown => {
@@ -228,7 +278,7 @@ const evaluate = (responses: ReadonlyArray<FlowResponse>, words: ReadonlyArray<s
     if (head === "all") {
         return responses.map((response) => singleOf(response, rest))
     }
-    return SINGLE_FIELDS.includes(head) ? singleOf(responses[0], words) : undefined
+    return SINGLE_FIELDS.has(head) ? singleOf(responses[0], words) : undefined
 }
 
 /** The heads a selector may start with, after an optional `<step>.` prefix. */
@@ -242,11 +292,16 @@ export const SELECTOR_HEADS: ReadonlyArray<string> = [
     "var",
 ]
 
+/** A selector split into its optional step prefix and expression. */
+export interface SplitSelector {
+    /** The referenced step id, or null for the current step. */
+    readonly step: string | null
+    /** The selector expression without the step prefix. */
+    readonly expression: string
+}
+
 /** The step a selector names with `<step>.`, and the rest; no prefix means the assertion's own step. */
-export const splitSelector = (
-    selector: string,
-    stepIds: ReadonlySet<string>,
-): { readonly step: string | null; readonly expression: string } => {
+export const splitSelector = (selector: string, stepIds: ReadonlySet<string>): SplitSelector => {
     const dot = selector.indexOf(".")
     const space = selector.indexOf(" ")
     const prefix = dot > 0 && (space < 0 || dot < space) ? selector.slice(0, dot) : null

@@ -14,8 +14,6 @@ export class GetCourseLessonResolver {
     /** Reads the lab@2 record: hint texts only for the levels the learner opened, no grader beyond the dimensions of its matrix. */
     @Query(() => CourseLessonType, {
         name: "courseLesson",
-        description:
-            "The lab of a lesson: stack, invariants, happy and unhappy cases with hints [{level, text, unlocked}] (text only for opened levels) and the dimensions of the grading matrix. COURSE_LESSON_NOT_FOUND, COURSE_PREMIUM_REQUIRED.",
     })
     async courseLesson(
         @CurrentPrincipal() identity: IdentityPrincipal,

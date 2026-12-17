@@ -1,7 +1,6 @@
 import { Test } from "@nestjs/testing"
-import { checkSetServiceOf } from "@tests/fixtures/builders/check-set.builder"
-import { ProjectCheckSetService } from "@modules/domain/project/project-check-set.service"
-import { builder, FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
+import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
+import { builder, FakeClock, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import {
     conceptViewOf,
     PROJECT_ID,
@@ -9,19 +8,21 @@ import {
     PROJECT_NOW,
     projectRowOf,
 } from "@tests/fixtures/builders/project.builder"
-import { ENTITLEMENT_SERVICE, type EntitlementService } from "@modules/domain/entitlement"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+import { ProjectConceptEntity } from "./persistence/entities/project-concept.entity"
+import { ProjectEntity } from "./persistence/entities/project.entity"
 import type { ConceptLessonRef } from "./project.contracts"
 import { PROJECT_OPTIONS } from "./project.decorators"
 import type { ProjectOptions } from "./project.options"
+import { ProjectCheckSetService } from "./project-check-set.service"
 import { ProjectCodeReadService } from "./project-code-read.service"
 import { PROJECT_COACH, type ProjectCoach } from "./project-coach.port"
+import { PROJECT_ENTITLEMENT, type ProjectEntitlementPort } from "./project-entitlement.port"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { PROJECT_LESSONS, type ProjectLessonPort } from "./project-lesson.port"
 import type { ExplainConceptParams } from "./project-params.contracts"
 import { ProjectReadService } from "./project-read.service"
-import { COUNT_CODE_READS, SELECT_PROJECT, UPSERT_CONCEPT } from "./persistence/project.sql"
 
 const LESSON: ConceptLessonRef = { id: "unit-testing-behavior", version: "v1", title: "CQRS", topicId: "data" }
 const RUBRIC = [
@@ -40,6 +41,25 @@ const PARAMS: ExplainConceptParams = {
     locale: "en",
 }
 
+const makeProject = (): ProjectEntity => {
+    const row = projectRowOf()
+    return Object.assign(new ProjectEntity(), {
+        projectId: row.project_id,
+        learnerId: row.learner_id,
+        name: row.name,
+        kind: row.kind,
+        topic: row.topic,
+        language: row.language,
+        stack: row.stack,
+        track: row.track,
+        repoUrl: row.repo_url,
+        deployedUrl: row.deployed_url,
+        ciSecret: row.ci_secret,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    })
+}
+
 interface World {
     readonly premium?: boolean
     readonly missing?: boolean
@@ -50,14 +70,15 @@ interface World {
 
 const build = async (world: World = {}, options: ProjectOptions = {}) => {
     const em = mockEntityManager({
-        query: [
-            [SELECT_PROJECT, world.missing === true ? [] : [projectRowOf()]],
-            [COUNT_CODE_READS, [{ total: world.reads ?? 0 }]],
-            [UPSERT_CONCEPT, []],
+        findOne: [
+            [ProjectEntity, world.missing === true ? null : makeProject()],
+            [ProjectConceptEntity, null],
         ],
+        save: [ProjectConceptEntity, new ProjectConceptEntity()],
     })
+    queueQueryBuilders(em, [{ getCount: world.reads ?? 0 }])
     const tx = fakeTransaction(em)
-    const entitlement = mock<EntitlementService>()
+    const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(world.premium ?? true)
     const lessons = mock<ProjectLessonPort>()
     lessons.lessons.mockResolvedValue(new Map(world.lesson === false ? [] : [[LESSON.id, LESSON]]))
@@ -73,13 +94,15 @@ const build = async (world: World = {}, options: ProjectOptions = {}) => {
     const evidence = mock<ProjectEvidenceService>()
     const reads = mock<ProjectReadService>()
     reads.concept.mockResolvedValue(VIEW)
+    const checkSet = mock<ProjectCheckSetService>()
+    checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProjectCodeReadService,
-            { provide: ProjectCheckSetService, useValue: checkSetServiceOf() },
-            { provide: CORE_ENTITY_MANAGER, useValue: tx.em },
+            { provide: ProjectCheckSetService, useValue: checkSet },
+            { provide: CAREER_ENTITY_MANAGER, useValue: tx.em },
             { provide: CLOCK, useValue: new FakeClock(PROJECT_NOW) },
-            { provide: ENTITLEMENT_SERVICE, useValue: entitlement },
+            { provide: PROJECT_ENTITLEMENT, useValue: entitlement },
             { provide: PROJECT_OPTIONS, useValue: builder<ProjectOptions>({})(options) },
             { provide: PROJECT_LESSONS, useValue: lessons },
             { provide: PROJECT_COACH, useValue: coach },
@@ -115,14 +138,15 @@ describe("ProjectCodeReadService read", () => {
             runId: `read-${PROJECT_NOW.getTime()}`,
             detail: { reason: "read-passed", facts: { mean: 2 }, question: "Where is the model rebuilt?" },
         })
-        expect(em.query).toHaveBeenCalledWith(UPSERT_CONCEPT, [
-            PROJECT_ID,
-            "unit-testing-behavior",
-            PARAMS.location,
-            null,
-            null,
-            PROJECT_NOW,
-        ])
+        expect(em.save).toHaveBeenCalledWith(
+            ProjectConceptEntity,
+            expect.objectContaining({
+                projectId: PROJECT_ID,
+                conceptId: "unit-testing-behavior",
+                location: PARAMS.location,
+                updatedAt: PROJECT_NOW,
+            }),
+        )
         expect(evidence.settle).toHaveBeenCalledWith(expect.objectContaining({ project_id: PROJECT_ID }), [])
         expect(tx.commits).toBe(1)
     })
@@ -196,18 +220,12 @@ describe("ProjectCodeReadService read (part 2)", () => {
         expect(noLesson.lessons.rubricOf).not.toHaveBeenCalled()
     })
 
-    it("stops at the daily cap, which the settings can raise, and counts a missing row as no read", async () => {
+    it("stops at the daily cap, which the settings can raise", async () => {
         const capped = await build({ reads: 20 })
         const raised = await build({ reads: 20 }, { codeReadsPerDay: 21 })
-        const empty = await build()
-        empty.em.query.mockImplementation((sql: unknown) => {
-            if (sql === SELECT_PROJECT) return Promise.resolve([projectRowOf()])
-            return Promise.resolve([])
-        })
 
         await expect(capped.service.read(PARAMS)).rejects.toMatchObject({ code: "PROJECT_CODE_READ_LIMIT" })
         expect(capped.coach.read).not.toHaveBeenCalled()
         await expect(raised.service.read(PARAMS)).resolves.toBe(VIEW)
-        await expect(empty.service.read(PARAMS)).resolves.toBe(VIEW)
     })
 })

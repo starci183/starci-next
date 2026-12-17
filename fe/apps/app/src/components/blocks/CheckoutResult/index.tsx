@@ -40,7 +40,19 @@ const copiesOf = (t: ResultTranslator) => ({
     signedOut: { title: t("signedOutTitle"), status: t("signedOutStatus"), body: t("signedOutBody") },
 })
 
-/** The onward destinations of each drawing, one per state: a pending order only leads back to Học, a paid one on to Projects, the rest to the plans. */
+/** Order metadata used to format the checkout result header. */
+interface OrderHeaderMeta {
+    readonly code: string | undefined
+    readonly plan: string
+}
+
+/** Combined shape and view stored inside the checkout result slot. */
+interface ResultSlotItem {
+    readonly shape: CheckoutResultShape
+    readonly view: ResultView
+}
+
+/** The onward destinations of each drawing, one per state: a pending order only leads back to Learn, a paid one on to Projects, the rest to the plans. */
 const actionsOf = (t: ResultTranslator) => {
     const plans: ResultAction = { label: t("plansLabel"), href: APP_ROUTES.premium }
     return {
@@ -51,6 +63,59 @@ const actionsOf = (t: ResultTranslator) => {
         notFound: { commit: plans, neutral: undefined },
         signedOut: { commit: { label: t("signInLabel"), href: APP_ROUTES.signIn }, neutral: undefined },
     }
+}
+
+/** Builds a {@link ResultView} for the given shape, facts, and optional order metadata. */
+const buildResultView = (
+    t: ResultTranslator,
+    shape: CheckoutResultShape,
+    facts: ReadonlyArray<ResultFact>,
+    order?: OrderHeaderMeta,
+): ResultView => {
+    const copies = copiesOf(t)
+    const actions = actionsOf(t)
+    return {
+        title: copies[shape].title,
+        body: copies[shape].body,
+        meta: order === undefined ? copies[shape].status : `${order.plan} · ${copies[shape].status}`,
+        orderCrumb: order?.code === undefined ? undefined : t("orderCrumb", { code: order.code }),
+        facts,
+        ...actions[shape],
+    }
+}
+
+/** Maps a fetched premium order into a checkout result slot item. */
+const mapOrderToSlotItem = (
+    t: ResultTranslator,
+    format: ReturnType<typeof useFormatter>,
+    found: NonNullable<ReturnType<typeof useQueryPremiumOrderSwr>["data"]>,
+): ResultSlotItem => {
+    const planNames = new Map([
+        ["monthly", t("planMonthly")],
+        ["yearly", t("planYearly")],
+    ])
+    const railNames = new Map([
+        ["sepay", t("railSepay")],
+        ["payos", t("railPayos")],
+    ])
+    const shape = SHAPE_OF_STATUS.get(found.status) ?? "verifying"
+    const plan = planNames.get(found.plan) ?? t("planOther")
+    const until = found.premiumUntil
+    const code = found.rail === "sepay" ? found.orderCode : undefined
+    const facts: ReadonlyArray<ResultFact> = [
+        ...(code === undefined ? [] : [{ id: "code", term: t("factCode"), description: code }]),
+        { id: "plan", term: t("factPlan"), description: plan },
+        {
+            id: "amount",
+            term: t("factAmount"),
+            description: format.number(found.amountVnd, { style: "currency", currency: "VND" }),
+        },
+        { id: "rail", term: t("factRail"), description: railNames.get(found.rail) ?? found.rail },
+        ...(shape === "active" && until
+            ? [{ id: "until", term: t("factUntil"), description: format.dateTime(new Date(until), { dateStyle: "medium" }) }]
+            : []),
+    ]
+    return { shape, view: buildResultView(t, shape, facts, { code, plan }) }
 }
 
 /**
@@ -65,64 +130,20 @@ export const CheckoutResult = (props: CheckoutResultProps) => {
     const session = useSession()
     const read = useQueryPremiumOrderSwr(props.orderId, session.status === "signed-in")
     const mine = useQueryMyPremiumSwr(session.status === "signed-in" && props.orderId === undefined)
-    const copies = copiesOf(t)
-    const actions = actionsOf(t)
-    const planNames = new Map([
-        ["monthly", t("planMonthly")],
-        ["yearly", t("planYearly")],
-    ])
-    const railNames = new Map([
-        ["sepay", t("railSepay")],
-        ["payos", t("railPayos")],
-    ])
-    const dateOf = (iso: string): string => format.dateTime(new Date(iso), { dateStyle: "medium" })
-    const viewOf = (
-        shape: CheckoutResultShape,
-        facts: ReadonlyArray<ResultFact>,
-        order?: { readonly code: string | undefined; readonly plan: string },
-    ): ResultView => ({
-        title: copies[shape].title,
-        body: copies[shape].body,
-        meta: order === undefined ? copies[shape].status : `${order.plan} · ${copies[shape].status}`,
-        orderCrumb: order?.code === undefined ? undefined : t("orderCrumb", { code: order.code }),
-        facts,
-        ...actions[shape],
+    const settled: DataSlot<ResultSlotItem> = mapSlot(slotOfSwr(read), (found) => mapOrderToSlotItem(t, format, found))
+    const fixed = (shape: CheckoutResultShape): DataSlot<ResultSlotItem> => ({
+        items: { shape, view: buildResultView(t, shape, []) },
     })
-    const order = slotOfSwr(read)
-    const orderShape = (status: string): CheckoutResultShape => SHAPE_OF_STATUS.get(status) ?? "verifying"
-    const settled: DataSlot<{ readonly shape: CheckoutResultShape; readonly view: ResultView }> = mapSlot(
-        order,
-        (found) => {
-            const shape = orderShape(found.status)
-            const plan = planNames.get(found.plan) ?? t("planOther")
-            const until = found.premiumUntil
-            // The app's own order code is the sepay one (SE-35); a payOS order carries the gateway's bare number, a second format, so it shows no code until the core has one of its own.
-            const code = found.rail === "sepay" ? found.orderCode : undefined
-            const facts: ReadonlyArray<ResultFact> = [
-                ...(code === undefined ? [] : [{ id: "code", term: t("factCode"), description: code }]),
-                { id: "plan", term: t("factPlan"), description: plan },
-                {
-                    id: "amount",
-                    term: t("factAmount"),
-                    description: format.number(found.amountVnd, { style: "currency", currency: "VND" }),
-                },
-                { id: "rail", term: t("factRail"), description: railNames.get(found.rail) ?? found.rail },
-                ...(shape === "active" && until
-                    ? [{ id: "until", term: t("factUntil"), description: dateOf(until) }]
-                    : []),
-            ]
-            return { shape, view: viewOf(shape, facts, { code, plan }) }
-        },
-    )
-    const fixed = (shape: CheckoutResultShape) => ({ items: { shape, view: viewOf(shape, []) } })
     const premiumUntil = mine.data?.isPremium === true ? mine.data.premiumUntil : undefined
-    const withoutOrder = (): DataSlot<{ readonly shape: CheckoutResultShape; readonly view: ResultView }> => {
+    const withoutOrder = (): DataSlot<ResultSlotItem> => {
         if (mine.data === undefined && mine.error === undefined) return loadingSlot()
         if (premiumUntil === undefined || premiumUntil === null) return fixed("notFound")
-        const facts = [{ id: "until", term: t("factUntil"), description: dateOf(premiumUntil) }]
-        return { items: { shape: "active", view: viewOf("active", facts) } }
+        const facts = [
+            { id: "until", term: t("factUntil"), description: format.dateTime(new Date(premiumUntil), { dateStyle: "medium" }) },
+        ]
+        return { items: { shape: "active", view: buildResultView(t, "active", facts) } }
     }
-    const picked = (): DataSlot<{ readonly shape: CheckoutResultShape; readonly view: ResultView }> => {
+    const picked = (): DataSlot<ResultSlotItem> => {
         if (session.status === "signed-out") return fixed("signedOut")
         if (session.status === "unknown") return loadingSlot()
         if (props.orderId === undefined) return withoutOrder()

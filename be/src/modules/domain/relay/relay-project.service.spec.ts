@@ -1,70 +1,45 @@
-import { mockEntityManager } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+import { RelayEventEntity } from "./persistence/entities/relay-event.entity"
 import { RelayProjectService } from "./relay-project.service"
-import { SELECT_TASK_RESULTS } from "./persistence/relay-events.sql"
-
-const AT = new Date("2026-11-09T02:00:00.000Z")
 
 describe("RelayProjectService", () => {
-    it("answers the project's uploaded check results as practice results, each under its client event id", async () => {
-        const em = mockEntityManager({
-            query: [
-                SELECT_TASK_RESULTS,
-                [
-                    {
-                        event_id: "e-1",
-                        run_id: "r-1",
-                        concept_id: "guard",
-                        slot: "test",
-                        ref: "guard rejects",
-                        passed: true,
-                        commit_sha: "abc1234",
-                        created_at: AT,
-                    },
-                    {
-                        event_id: "e-2",
-                        run_id: "r-1",
-                        concept_id: "pipe",
-                        slot: "e2e",
-                        ref: null,
-                        passed: null,
-                        commit_sha: null,
-                        created_at: AT,
-                    },
-                ],
-            ],
+    it("maps check results oldest first", async () => {
+        const em = mockEntityManager()
+        const row = Object.assign(new RelayEventEntity(), {
+            eventId: "11111111-1111-4111-8111-111111111111",
+            runId: "run-1",
+            conceptId: "idempotency",
+            slot: "test",
+            ref: "handles retries",
+            passed: true,
+            commitSha: "abc1234",
+            createdAt: new Date("2026-11-17T00:00:00.000Z"),
         })
+        queueQueryBuilders(em, [{ getMany: [row] }])
+
         const moduleRef = await Test.createTestingModule({
-            providers: [RelayProjectService, { provide: CORE_ENTITY_MANAGER, useValue: em }],
+            providers: [RelayProjectService, { provide: CAREER_ENTITY_MANAGER, useValue: em }],
         }).compile()
+        const service = moduleRef.get(RelayProjectService)
 
-        const results = await moduleRef
-            .get(RelayProjectService)
-            .checkResults({ learnerId: "l-1", projectId: "p-1", after: null })
-
+        const results = await service.checkResults({
+            learnerId: "learner-1",
+            projectId: "proj-1",
+            after: null,
+        })
         expect(results).toEqual([
             {
-                eventId: "e-1",
-                runId: "r-1",
-                conceptId: "guard",
+                eventId: "11111111-1111-4111-8111-111111111111",
+                runId: "run-1",
+                conceptId: "idempotency",
                 slot: "test",
-                ref: "guard rejects",
+                ref: "handles retries",
                 passed: true,
                 commit: "abc1234",
-                at: AT,
-            },
-            {
-                eventId: "e-2",
-                runId: "r-1",
-                conceptId: "pipe",
-                slot: "e2e",
-                ref: "",
-                passed: false,
-                commit: null,
-                at: AT,
+                at: new Date("2026-11-17T00:00:00.000Z"),
             },
         ])
-        expect(em.query).toHaveBeenCalledWith(SELECT_TASK_RESULTS, ["l-1", "p-1", null, 500])
     })
 })
