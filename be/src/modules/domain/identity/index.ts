@@ -1,17 +1,19 @@
 export { AuthGuard } from "./auth.guard"
 export { CredentialGuard } from "./credential.guard"
-export { IDENTITY_ERROR_KINDS } from "./errors/identity.error"
+export { IDENTITY_ERROR_KINDS, IdentityError, IdentityErrorCode } from "./errors/identity.error"
 export { IDENTITY_MESSAGES } from "./messages/identity.messages"
 export { PublicReason } from "./identity.contracts"
 export type { IdentityPrincipal } from "./identity.contracts"
 export {
+    ACCESS_TOKEN_VERIFIER,
+    CREDENTIAL_AUTHENTICATOR,
     Credential,
     CurrentCredential,
     CurrentPrincipal,
     MaybePrincipal,
     Public,
 } from "./identity.decorators"
-export type { CredentialPrincipal } from "./credential.contracts"
+export type { CredentialAuthenticator, CredentialPrincipal } from "./credential.contracts"
 export { IdentityModule } from "./identity.module"
 export { identityEntities } from "./persistence/entities"
 export { IdentityEmailService } from "./identity-email.service"
