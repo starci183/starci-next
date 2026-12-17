@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import { allowedConceptsOf, conceptGraphOf, explainOf, type ConceptGraph } from "./concept-graph.policy"
 
 const CONCEPTS_YAML: string = `
@@ -20,7 +20,7 @@ nodes:
 
 const graphOf = (text: string): ConceptGraph => {
     const read = conceptGraphOf(text)
-    if (read.kind !== "read") throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+    if (read.kind !== "read") throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
     return read.graph
 }
 

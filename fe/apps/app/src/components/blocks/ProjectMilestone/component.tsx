@@ -21,17 +21,15 @@ import {
     slotFrameOf,
     type ConceptCardView,
     type EvidenceRunView,
+    type ProjectMilestoneBaseProps,
+    type ProjectMilestoneData,
     type ProjectMilestoneLabels,
+    type ProjectMilestoneTableLabels,
+    type ProjectMilestoneTallyLabels,
     type ProjectMilestoneView,
 } from "@/modules/types"
-import type {
-    ProjectMilestoneBaseProps,
-    ProjectMilestoneData,
-    ProjectMilestoneTableLabels,
-    ProjectMilestoneTallyLabels,
-} from "./types"
 
-export type { ProjectMilestoneBaseProps, ProjectMilestoneTableLabels } from "./types"
+export type { ProjectMilestoneBaseProps, ProjectMilestoneTableLabels } from "@/modules/types"
 
 const blank = (width: number): string => "\u00a0".repeat(width)
 

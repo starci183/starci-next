@@ -1,67 +1,19 @@
 import { harnessBuildPath } from "@/modules/routes"
 import type {
+    HarnessBuildScreenView,
     HarnessBuildView,
     HarnessE2eCaseView,
     HarnessE2eOutcome,
+    HarnessSelectedStageView,
+    HarnessStageItemView,
     HarnessStageView,
-    HarnessStepView,
 } from "@/modules/types"
 import { OUTCOME_TONES, type HarnessCommonLabels } from "@/hooks/harness"
 
+export type { HarnessBuildScreenView } from "@/modules/types"
+
 /** The tone of a badge, as the grammar names it. */
 export type HarnessTone = "success" | "danger" | "muted" | "accent"
-
-/** One stage in the list beside the stage on screen. */
-export type HarnessStageItemView = {
-    readonly id: string
-    readonly title: string
-    readonly summary: string
-    readonly count: string
-    readonly outcome: string
-    readonly tone: HarnessTone
-    readonly isSelected: boolean
-    readonly href: string
-}
-
-/** One e2e case of the stage on screen. */
-export type HarnessCaseItemView = {
-    readonly id: string
-    readonly title: string
-    readonly outcome: string
-    readonly tone: HarnessTone
-    readonly isOpen: boolean
-    readonly detail: string
-}
-
-/** The stage on screen: its cases, the log of its newest run and the step guide that gets it green. */
-export type HarnessSelectedStageView = {
-    readonly id: string
-    readonly title: string
-    readonly summary: string
-    readonly position: string
-    readonly count: string
-    readonly outcome: string
-    readonly tone: HarnessTone
-    readonly isLocked: boolean
-    readonly cases: ReadonlyArray<HarnessCaseItemView>
-    readonly log: ReadonlyArray<string>
-    readonly steps: ReadonlyArray<HarnessStepView>
-}
-
-type HarnessBuildScreenViewRepository = { readonly isBound: boolean; readonly name: string; readonly audience: string }
-
-/** The build as drawn. */
-export type HarnessBuildScreenView = {
-    readonly id: string
-    readonly title: string
-    readonly summary: string
-    readonly keys: string
-    readonly repository: HarnessBuildScreenViewRepository
-    readonly pullCommand: string
-    readonly ranAt: string
-    readonly stages: ReadonlyArray<HarnessStageItemView>
-    readonly selected: HarnessSelectedStageView
-}
 
 /** The words the builder of the build view needs, resolved by the hook. */
 export type HarnessBuildWords = {

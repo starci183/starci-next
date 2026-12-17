@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import { openDeviceSocket } from "./device-socket.client"
 
 type Listener = (arg: unknown) => void
@@ -111,7 +111,7 @@ describe("openDeviceSocket", () => {
         expect(socket).not.toBeNull()
         if (socket === null) return
 
-        socket.trigger("connect_error", new RelayClientError({ code: RelayClientErrorCode.OperationFailed }))
+        socket.trigger("connect_error", new RelayClientError({ code: RelayClientErrorCode.UnsafePath }))
         await expect(connection.ended).resolves.toContain("refused this device")
         expect(socket.close).toHaveBeenCalled()
     })

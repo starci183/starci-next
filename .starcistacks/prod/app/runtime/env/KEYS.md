@@ -11,7 +11,7 @@ The service and job keys below are namespace-local Kubernetes Secrets. Provision
 - mail holds MAIL_PASSWORD
 - db-admin holds POSTGRES_PASSWORD
 - db-migrate holds CORE_DB_URL
-- db-bootstrap holds DATABASE_URL (postgres on the same database as db-migrate), CORE_DB_APP_PASSWORD (matches db-app) and CORE_DB_READONLY_PASSWORD. Only the bootstrap and grants hooks receive it.
+- db-bootstrap holds DATABASE_URL (postgres on the same database as db-migrate), CORE_DB_APP_PASSWORD (matches db-app), CORE_DB_READONLY_PASSWORD, IDENTITY_DB_APP_PASSWORD, IDENTITY_DB_READONLY_PASSWORD, COMMERCE_DB_APP_PASSWORD, COMMERCE_DB_READONLY_PASSWORD, CAREER_DB_APP_PASSWORD, and CAREER_DB_READONLY_PASSWORD. Only the bootstrap and grants hooks receive it.
 - registry-deploy holds .dockerconfigjson
 
 The API uses CORE_DB_URL as app_be, the migration hook as core_migrator. The schema and pool settings are CORE_DB_SCHEMA, CORE_DB_POOL_MAX and CORE_DB_ACQUIRE_TIMEOUT. The only credential mounted on the database server is POSTGRES_PASSWORD. MinIO and the static-assets job use MINIO_ROOT_USER_FILE and MINIO_ROOT_PASSWORD_FILE from the same namespace-local storage mount. Only statics/ is public. Retain the previous Swarm identities solely for rollback until the owner retires them.
@@ -37,14 +37,20 @@ The API uses CORE_DB_URL as app_be, the migration hook as core_migrator. The sch
 | `CORE_DB_POOL_MAX` | Connection pool size |
 | `CORE_DB_ACQUIRE_TIMEOUT` | Connection pool wait |
 | `IDENTITY_DB_URL` | Identity API and CLI database connection URL |
+| `IDENTITY_DB_APP_PASSWORD` | Identity database bootstrap and grants hook application role password |
+| `IDENTITY_DB_READONLY_PASSWORD` | Identity database bootstrap and grants hook read-only role password |
 | `IDENTITY_DB_SCHEMA` | Identity schema |
 | `IDENTITY_DB_POOL_MAX` | Identity connection pool size |
 | `IDENTITY_DB_ACQUIRE_TIMEOUT` | Identity connection pool wait |
 | `COMMERCE_DB_URL` | Commerce API, worker, and CLI database connection URL |
+| `COMMERCE_DB_APP_PASSWORD` | Commerce database bootstrap and grants hook application role password |
+| `COMMERCE_DB_READONLY_PASSWORD` | Commerce database bootstrap and grants hook read-only role password |
 | `COMMERCE_DB_SCHEMA` | Commerce schema |
 | `COMMERCE_DB_POOL_MAX` | Commerce connection pool size |
 | `COMMERCE_DB_ACQUIRE_TIMEOUT` | Commerce connection pool wait |
 | `CAREER_DB_URL` | Career API, worker, and CLI database connection URL |
+| `CAREER_DB_APP_PASSWORD` | Career database bootstrap and grants hook application role password |
+| `CAREER_DB_READONLY_PASSWORD` | Career database bootstrap and grants hook read-only role password |
 | `CAREER_DB_SCHEMA` | Career schema |
 | `CAREER_DB_POOL_MAX` | Career connection pool size |
 | `CAREER_DB_ACQUIRE_TIMEOUT` | Career connection pool wait |

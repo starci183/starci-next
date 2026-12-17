@@ -18,15 +18,16 @@ import {
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import { slotFrameOf, type ExperienceListView } from "@/modules/types"
-import type {
-    ExperienceCardPartProps,
-    ExperienceListActions,
-    ExperienceListBaseProps,
-    ExperienceListLabels,
-} from "./types"
+import {
+    slotFrameOf,
+    type ExperienceCardPartProps,
+    type ExperienceListActions,
+    type ExperienceListBaseProps,
+    type ExperienceListLabels,
+    type ExperienceListView,
+} from "@/modules/types"
 
-export type { ExperienceListActions, ExperienceListBaseProps, ExperienceListLabels } from "./types"
+export type { ExperienceListActions, ExperienceListBaseProps, ExperienceListLabels } from "@/modules/types"
 
 /** The list SlotView hands the render while the first read loads. */
 export const EXPERIENCE_PLACEHOLDER: ExperienceListView = {

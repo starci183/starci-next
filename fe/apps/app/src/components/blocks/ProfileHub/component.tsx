@@ -10,7 +10,7 @@ import {
     type Figure,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { DeviceGlyph, PathGlyph, PlanGlyph, SlotView } from "@starci-next/ui"
+import { DeviceGlyph, PathGlyph, PlanGlyph, ProfileCvSection, SlotView, type ProfileCvHandlers } from "@starci-next/ui"
 import {
     slotFrameOf,
     DEVICES_PLACEHOLDER,
@@ -24,7 +24,6 @@ import {
     type ProfileIdentityView,
     type SlotLabels,
 } from "@/modules/types"
-import { ProfileCvSection, type ProfileCvHandlers } from "./sections"
 
 interface ProfileHubData {
     readonly labels: ProfileHubLabels

@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import { envNamesIn, harnessOf, harnessStateOf, keyCheckOf, stagesAsked } from "./harness.policy"
 import { stageOutcomesOf, stageTableOf } from "./harness-report.policy"
 import { scenarioCasesOf } from "./scenario-report.policy"
@@ -163,7 +163,7 @@ describe("stage report", () => {
 </testsuites>`
 
     it("passes an e2e when every tagged test passed, fails one that failed, and counts a skipped one as not run", () => {
-        if (plan === null) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+        if (plan === null) throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
         const stages = stageOutcomesOf(scenarioCasesOf(report), stagesAsked(plan, undefined) ?? [])
 
         expect(stages.map((stage) => [stage.id, stage.passed])).toEqual([
@@ -178,7 +178,7 @@ describe("stage report", () => {
     })
 
     it("prints a table of counts and states that carries no test message", () => {
-        if (plan === null) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+        if (plan === null) throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
         const lines = stageTableOf(stageOutcomesOf(scenarioCasesOf(report), stagesAsked(plan, undefined) ?? []))
 
         expect(lines[0]).toMatch(/^#\s+Stage\s+E2E\s+Passed\s+Failed\s+Time\s+Result$/u)

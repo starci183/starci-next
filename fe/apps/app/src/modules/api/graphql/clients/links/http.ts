@@ -1,5 +1,5 @@
 import { HttpLink } from "@apollo/client"
-import { serviceForOperation, serviceGraphqlUrl, type ApiService } from "../../../endpoints"
+import { serviceForOperation, serviceGraphqlUrl, type ApiService } from "../endpoints"
 
 /** The window an operation may take before it is aborted. */
 const TIMEOUT_MS = 10_000

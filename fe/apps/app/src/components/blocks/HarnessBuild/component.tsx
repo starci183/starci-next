@@ -17,8 +17,12 @@ import {
     type ListRowData,
 } from "@starci/grammar/common"
 import { RichMarkdown, SlotView } from "@starci-next/ui"
-import { slotFrameOf } from "@/modules/types"
-import type { HarnessBuildBaseProps, HarnessBuildScreenView, HarnessStageItemView } from "./types"
+import {
+    slotFrameOf,
+    type HarnessBuildBaseProps,
+    type HarnessBuildScreenView,
+    type HarnessStageItemView,
+} from "@/modules/types"
 
 interface RegionProps {
     readonly view: HarnessBuildScreenView

@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import { estimateOf, tokensText } from "./harness-estimate.policy"
 import { globRegExp, localizedOf, matchesGlob, trapOf } from "./harness-trap.policy"
 
@@ -160,7 +160,7 @@ describe("globs", () => {
 describe("the cost estimate", () => {
     it("reads the repo, the config and the prompt again every turn, up to a cap of turns", () => {
         const read = trapOf(TRAP_YAML, "en")
-        if (!read.ok) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+        if (!read.ok) throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
 
         const small = estimateOf(read.trap, 4_000, 400)
         const large = estimateOf({ ...read.trap, budget: { ...read.trap.budget, maxTurns: 200 } }, 4_000, 400)

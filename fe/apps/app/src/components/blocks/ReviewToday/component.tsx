@@ -18,9 +18,13 @@ import {
 } from "@starci/grammar/common"
 import { BarChart } from "@starci/grammar/core/ext/recharts"
 import { SlotView } from "@starci-next/ui"
-import { slotFrameOf } from "@/modules/types"
 import { APP_ROUTES } from "@/modules/routes"
-import type { ReviewTodayBaseProps, ReviewTodayPrimaryAction, ReviewTodayScreenView } from "./types"
+import {
+    slotFrameOf,
+    type ReviewTodayBaseProps,
+    type ReviewTodayPrimaryAction,
+    type ReviewTodayScreenView,
+} from "@/modules/types"
 
 interface PieceProps {
     readonly screen: ReviewTodayBaseProps

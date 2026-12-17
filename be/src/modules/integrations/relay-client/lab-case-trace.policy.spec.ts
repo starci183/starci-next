@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import { CASE_TRACE_EVENT } from "@modules/platform/relay-protocol"
 import { caseTraceEventOf } from "./lab-case-trace.policy"
 import { caseOf, labManifestOf, type LabCase, type LabManifest } from "./lab-manifest.policy"
@@ -83,13 +83,13 @@ framework:
 
 const MANIFEST = ((): LabManifest => {
     const read = labManifestOf(manifestYaml())
-    if (read.kind !== "read") throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+    if (read.kind !== "read") throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
     return read.manifest
 })()
 
 const ITEM = ((): LabCase => {
     const item = caseOf(MANIFEST, "out-of-stock")
-    if (item === undefined) throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+    if (item === undefined) throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
     return item
 })()
 

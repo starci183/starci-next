@@ -12,10 +12,8 @@ import {
     Text,
     type ListRowData,
 } from "@starci/grammar/common"
-import { ExperienceGlyph, NotFoundNotice, SlotView } from "@starci-next/ui"
-import type { PublicCvLabels, PublicCvLineView, PublicCvScreenView } from "@/modules/types"
-import { PublicCvHero, PublicCvTopBar } from "./sections"
-import type { PublicCvBaseProps } from "./types"
+import { ExperienceGlyph, NotFoundNotice, PublicCvHero, PublicCvTopBar, SlotView } from "@starci-next/ui"
+import type { PublicCvBaseProps, PublicCvLabels, PublicCvLineView, PublicCvScreenView } from "@/modules/types"
 
 /** Placeholder view handed to SlotView while the public CV loads. */
 export const PUBLIC_CV_PLACEHOLDER: PublicCvScreenView = {

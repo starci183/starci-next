@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
+import { Test } from "@nestjs/testing"
 import { posix, win32 } from "node:path"
 import { labFolderChoiceOf, safeFolderOf, unsafeFolderLines, type LabFolderChoice } from "./lab-folder.policy"
 
@@ -108,7 +108,7 @@ describe("labFolderChoiceOf", () => {
 describe("unsafeFolderLines", () => {
     it("says it in Vietnamese then English and names the refused value and the reason", () => {
         const choice = safeFolderOf("/", HOME, undefined, "learnerDir", posix)
-        if (choice.kind !== "unsafe") throw new RelayClientError({ code: RelayClientErrorCode.OperationFailed })
+        if (choice.kind !== "unsafe") throw new RelayClientError({ code: RelayClientErrorCode.UnsafePath })
 
         const [vi, en] = unsafeFolderLines(choice)
 
