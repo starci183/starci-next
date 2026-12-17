@@ -6,9 +6,6 @@
 
 create schema if not exists identity;
 
-alter role identity_app login noinherit nocreatedb nocreaterole;
-alter role identity_readonly login noinherit nocreatedb nocreaterole;
-
 revoke all on schema identity from public;
 grant all on schema identity to identity_owner, identity_migrator;
 grant usage on schema identity to identity_app, identity_readonly;

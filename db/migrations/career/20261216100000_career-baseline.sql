@@ -10,9 +10,6 @@
 
 create schema if not exists career;
 
-alter role career_app login noinherit nocreatedb nocreaterole;
-alter role career_readonly login noinherit nocreatedb nocreaterole;
-
 revoke all on schema career from public;
 grant all on schema career to career_owner, career_migrator;
 grant usage on schema career to career_app, career_readonly;

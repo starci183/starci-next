@@ -7,9 +7,6 @@
 
 create schema if not exists commerce;
 
-alter role commerce_app login noinherit nocreatedb nocreaterole;
-alter role commerce_readonly login noinherit nocreatedb nocreaterole;
-
 revoke all on schema commerce from public;
 grant all on schema commerce to commerce_owner, commerce_migrator;
 grant usage on schema commerce to commerce_app, commerce_readonly;
