@@ -51,7 +51,7 @@ type LessonGroupProps = {
 
 /**
  * One cluster's list section: its head (the English name, the count and the Free or Premium chip) over its rows. A cluster with a picture
- * stands beside it as a compact Grammar `main-rail` (the picture in the leading compact rail, framed at Grammar `MediaFrame` compact measure); once the
+ * stands beside it as a compact Grammar `main-rail` (the picture in the leading compact rail, framed at Grammar `Image` compact measure); once the
  * catalog is too narrow for two tracks the rail goes first, so on a phone the picture sits above the head. Without a picture the section is
  * drawn alone, as before. The search filter drops a whole group, so a hidden section hides its picture too.
  */

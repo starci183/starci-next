@@ -1,4 +1,4 @@
-import { FencedCodeBlock, Section, Stack } from "@starci/grammar/common"
+import { CodeBlock, Section, Stack } from "@starci/grammar/common"
 import { RichMarkdown } from "../RichMarkdown"
 
 /** One example of a problem. */
@@ -37,8 +37,8 @@ export const PracticeProblemPanel = (props: PracticeProblemPanelProps) => (
                 <Stack gap="inline">
                     {props.examples.map((example) => (
                         <Stack key={`${example.input}-${example.output}`} gap="identity">
-                            <FencedCodeBlock label={props.labels.input} code={example.input} />
-                            <FencedCodeBlock label={props.labels.output} code={example.output} />
+                            <CodeBlock label={props.labels.input} code={example.input} lineNumbers={false} />
+                            <CodeBlock label={props.labels.output} code={example.output} lineNumbers={false} />
                         </Stack>
                     ))}
                 </Stack>

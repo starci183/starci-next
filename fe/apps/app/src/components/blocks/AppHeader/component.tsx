@@ -1,5 +1,5 @@
 import {
-    AvatarButton,
+    Avatar,
     DropdownMenu,
     IconButton,
     IdentityLockup,
@@ -85,7 +85,7 @@ const AccountControl = (props: AppHeaderBaseProps) => {
     return (
         <DropdownMenu
             placement="bottom end"
-            trigger={<AvatarButton name={p.accountName} size="md" isDisabled={shape === "unknown"} />}
+            trigger={<Avatar name={p.accountName} size="md" onPress={() => undefined} isDisabled={shape === "unknown"} />}
             entries={[
                 { kind: "section", id: "account", label: p.accountLabel, items: accountItemsOf(props) },
                 ...overflow,

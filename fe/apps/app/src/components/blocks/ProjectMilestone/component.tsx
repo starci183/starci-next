@@ -5,7 +5,7 @@ import {
     Grid,
     Link,
     Page,
-    ProgressCircle,
+    Progress,
     Section,
     Stack,
     StaticsProvider,
@@ -88,7 +88,7 @@ const Hero = (props: HeroProps) => {
             leading={
                 <Cluster gap="row" wrap>
                     <Stack gap="identity">
-                        <ProgressCircle label={tally.ring} value={value} size="lg" />
+                        <Progress label={tally.ring} value={value} />
                         <Text role="figure" tabular>
                             {`${count.proved}/${count.total}`}
                         </Text>

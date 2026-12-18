@@ -1,5 +1,5 @@
 import type { ReactElement } from "react"
-import { Image, MediaFrame, type MediaFrameProps } from "@starci/grammar/common"
+import { Image, type ImageProps } from "@starci/grammar/common"
 
 /** One piece of the lesson art as the app serves it: its staticsKey (the path under `statics/`) and its intrinsic size, so the box is reserved before it loads. */
 export type ArtAsset = {
@@ -78,29 +78,23 @@ export const groupArtOf = (group: string): ArtAsset => GROUP_ART[group] ?? ART.m
 type ArtImageProps = {
     readonly asset: ArtAsset
     /** The public base of the statics (`NEXT_PUBLIC_STATICS_URL`), read once by the app. */ readonly base: string
-    /** Semantic width measure of the art frame (maps onto Grammar `MediaFrame` measure; omit to fill host). */
-    readonly measure?: MediaFrameProps["measure"]
+    /** Semantic width measure of the art image (maps onto Grammar `Image` measure; omit to fill host). */
+    readonly measure?: ImageProps["measure"]
     /** What the picture says, for a picture that carries meaning (an explainer); a decorative picture leaves it out and stays silent. */
     readonly alt?: string
 }
 
 /** A decorative art image at its own aspect: width and height reserve the box, so nothing shifts when it loads. */
-export const ArtImage = (props: ArtImageProps): ReactElement => {
-    const image = (
-        <Image
-            src={`${props.base}/${props.asset.key}`}
-            alt={props.alt ?? ""}
-            width={props.asset.width}
-            height={props.asset.height}
-            loading="lazy"
-        />
-    )
-    return props.measure === undefined ? (
-        image
-    ) : (
-        <MediaFrame media={image} measure={props.measure} treatment="plain" aspect="auto" fit="contain" />
-    )
-}
+export const ArtImage = (props: ArtImageProps): ReactElement => (
+    <Image
+        src={`${props.base}/${props.asset.key}`}
+        alt={props.alt ?? ""}
+        width={props.asset.width}
+        height={props.asset.height}
+        loading="lazy"
+        {...(props.measure === undefined ? {} : { measure: props.measure })}
+    />
+)
 
 /** The v2 clay-3D pictures, 960 by 640, under `art/v2/`; the same sets of ids as the files in `statics/art/v2`. */
 const v2 = (name: string): ArtAsset => ({ key: `art/v2/${name}.webp`, width: 960, height: 640 })

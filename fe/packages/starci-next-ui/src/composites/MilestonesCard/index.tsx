@@ -1,4 +1,4 @@
-import { Badge, Grid, Meter, ProgressCircle, Section, Stack, SurfaceCard, Text } from "@starci/grammar/common"
+import { Badge, Grid, Meter, Progress, Section, Stack, SurfaceCard, Text } from "@starci/grammar/common"
 import { ArtImage, areaArt } from "../../leaves/Art"
 import type { MilestoneRowView } from "../ProjectAside/types"
 
@@ -22,7 +22,7 @@ const MilestoneStep = (props: MilestoneStepProps) => (
     <SurfaceCard
         label={`${props.position}. ${props.row.title}`}
         headingLevel={3}
-        labelEnd={<ProgressCircle label={`${props.label}: ${props.row.title}`} value={props.row.percent} size="sm" />}
+        labelEnd={<Progress label={`${props.label}: ${props.row.title}`} value={props.row.percent} />}
         wholeAction={{ kind: "link", href: props.row.href, label: props.row.title }}
     >
         <Stack gap="inline">
