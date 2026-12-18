@@ -78,9 +78,6 @@
     --starci-core-field-ring: color-mix(in oklab, var(--accent) 22%, transparent);
     --starci-core-field-ring-width: 3px;
     --starci-core-plate: var(--surface);
-    --starci-core-plate-border: 1px solid var(--border);
-    --starci-core-plate-selected: var(--surface-secondary);
-    --starci-core-plate-selected-foreground: var(--foreground);
     --starci-core-quote: transparent;
     --starci-core-quote-edge: 2px solid var(--border);
 }

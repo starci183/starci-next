@@ -1,5 +1,5 @@
 import type { ReactElement } from "react"
-import { Image } from "@starci/grammar/common"
+import { Image, MediaFrame, type MediaFrameProps } from "@starci/grammar/common"
 
 /** One piece of the lesson art as the app serves it: its staticsKey (the path under `statics/`) and its intrinsic size, so the box is reserved before it loads. */
 export type ArtAsset = {
@@ -78,8 +78,8 @@ export const groupArtOf = (group: string): ArtAsset => GROUP_ART[group] ?? ART.m
 type ArtImageProps = {
     readonly asset: ArtAsset
     /** The public base of the statics (`NEXT_PUBLIC_STATICS_URL`), read once by the app. */ readonly base: string
-    /** The widest the picture draws, in pixels; without it the picture fills its box (a header slot or a hero must set it). */
-    readonly maxWidth?: number
+    /** Semantic width measure of the art frame (maps onto Grammar `MediaFrame` measure; omit to fill host). */
+    readonly measure?: MediaFrameProps["measure"]
     /** What the picture says, for a picture that carries meaning (an explainer); a decorative picture leaves it out and stays silent. */
     readonly alt?: string
 }
@@ -95,10 +95,10 @@ export const ArtImage = (props: ArtImageProps): ReactElement => {
             loading="lazy"
         />
     )
-    return props.maxWidth === undefined ? (
+    return props.measure === undefined ? (
         image
     ) : (
-        <div style={{ width: "100%", maxWidth: props.maxWidth, flexShrink: 0 }}>{image}</div>
+        <MediaFrame media={image} measure={props.measure} treatment="plain" aspect="auto" fit="contain" />
     )
 }
 
