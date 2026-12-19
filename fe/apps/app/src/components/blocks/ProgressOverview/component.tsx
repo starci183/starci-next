@@ -124,6 +124,7 @@ const FirstVisit = (props: ViewSectionProps) => (
         }
         trailing={
             <Illustration
+                assetSlot="progress.first-visit"
                 staticsKey="illustrations/empty/hoc-first-visit.png"
                 ratio="4:3"
                 loading="eager"

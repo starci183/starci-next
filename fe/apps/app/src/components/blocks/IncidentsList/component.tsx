@@ -101,6 +101,7 @@ const NoneYet = (props: NoneYetProps) => (
         }
         trailing={
             <Illustration
+                assetSlot="incidents.empty"
                 staticsKey="illustrations/empty/essentials-empty.png"
                 ratio="4:3"
                 loading="eager"
