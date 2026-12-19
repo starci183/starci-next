@@ -6,8 +6,7 @@
  * neutral gray. Only a real floating layer (popover, menu, dialog, toast) carries one soft shadow.
  * Font: IBM Plex Sans (owner 2026-11-11, one font for the whole app) via next/font/google, subsets ["latin", "vietnamese"],
  *   variable "--font-sans" (fe/apps/app/src/modules/brand/font.ts).
- * The grammar renderers read these same HeroUI tokens, so a renderer and a HeroUI part paint the same colour. The `--starci-core-*`
- * names are the Grammar theme hooks (@starci/grammar/theme-hooks.json); each is optional and read with a fallback.
+ * The grammar renderers read these same HeroUI / Grammar public theme tokens, so a renderer and a HeroUI part paint the same colour.
  */
 
 :root,
@@ -71,15 +70,6 @@
     --terminal-background: oklch(20% 0 0);
     --terminal-foreground: oklch(92% 0 0);
     --terminal-title-foreground: oklch(72% 0 0);
-
-    /* Grammar theme hooks: hairline cards and one field ring; a selected nav item is the Grammar's accent-soft default (no override, no bar). */
-    --starci-core-schedule-current: var(--surface-secondary);
-    --starci-core-tabs-indicator: var(--foreground);
-    --starci-core-field-ring: color-mix(in oklab, var(--accent) 22%, transparent);
-    --starci-core-field-ring-width: 3px;
-    --starci-core-plate: var(--surface);
-    --starci-core-quote: transparent;
-    --starci-core-quote-edge: 2px solid var(--border);
 }
 
 .dark,
