@@ -3,11 +3,10 @@ import type { Reflector } from "@nestjs/core"
 import { In, LessThanOrEqual, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectReflector } from "@modules/platform/composition"
-import { InjectEntityManagerOf } from "@modules/platform/database"
 import { isRecord } from "@modules/platform/primitives"
 import { HttpSecurityError, HttpSecurityErrorCode } from "./errors/http-security.error"
 import { requestOf } from "./execution-request.mapper"
-import { InjectHttpSecurityOptions } from "./http-security.decorators"
+import { InjectHttpSecurityOptions, InjectRateWindowManagers } from "./http-security.decorators"
 import type { HttpSecurityOptions } from "./http-security.options"
 import { RateWindowEntity } from "./persistence/entities/rate-window.entity"
 
@@ -18,7 +17,7 @@ export enum RateTier {
     /** The tight tier every authentication handshake and signed webhook carries. */
     Strict = "strict",
     /**
-     * The liveness and readiness probes: never counted, because the window store is the primary database and liveness must
+     * The liveness and readiness probes: never counted, because the window store is the app's own database and liveness must
      * answer while that database is down. The ingress routes no probe path, so only the orchestrator reaches them.
      */
     Probe = "probe",
@@ -81,8 +80,8 @@ export const RateLimit = (tier: RateTier, bucket: OptionalRateBucket = undefined
 
 @Injectable()
 /**
- * The first app guard: a fixed-window counter per caller address and tier, stamped by the Clock and kept in the primary
- * database, so every replica counts against the same window. A hit that opens a fresh window also prunes a bounded batch of
+ * The first app guard: a fixed-window counter per caller address and tier, stamped by the Clock and kept in the app's own
+ * database (the connection HttpSecurityModule names), so every replica of the service counts against the same window. A hit that opens a fresh window also prunes a bounded batch of
  * expired windows.
  */
 export class RateLimitGuard implements CanActivate {
@@ -90,7 +89,7 @@ export class RateLimitGuard implements CanActivate {
         @InjectReflector() private readonly reflector: Reflector,
         @InjectClock() private readonly clock: Clock,
         @InjectHttpSecurityOptions() private readonly options: HttpSecurityOptions,
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectRateWindowManagers() private readonly managers: readonly [EntityManager],
     ) {}
 
     /** Counts the request and refuses it when the caller is over the limit of the door tier. */
@@ -119,12 +118,13 @@ export class RateLimitGuard implements CanActivate {
     }
 
     /**
-     * Counts one hit of the window, answers its hits and end, and prunes expired windows when it opened a fresh one. The window store is the primary
+     * Counts one hit of the window, answers its hits and end, and prunes expired windows when it opened a fresh one. The window store is the app's own
      * database, so a store failure answers the required dependency unavailable (503), never an unhandled 500.
      */
     private async hit(key: string, now: Date, resetAt: Date): Promise<CountedWindow> {
+        const [manager] = this.managers
         try {
-            const inserted = await this.entityManager
+            const inserted = await manager
                 .createQueryBuilder(RateWindowEntity, "window")
                 .insert()
                 .into(RateWindowEntity)
@@ -135,7 +135,7 @@ export class RateLimitGuard implements CanActivate {
             if (Array.isArray(inserted.raw) && inserted.raw.length > 0) {
                 return await this.finishFreshWindow(inserted.raw, now, resetAt)
             }
-            const reset = await this.entityManager
+            const reset = await manager
                 .createQueryBuilder(RateWindowEntity, "window")
                 .update(RateWindowEntity)
                 .set({ hits: 1, resetAt })
@@ -145,7 +145,7 @@ export class RateLimitGuard implements CanActivate {
             if (Array.isArray(reset.raw) && reset.raw.length > 0) {
                 return await this.finishFreshWindow(reset.raw, now, resetAt)
             }
-            const incremented = await this.entityManager
+            const incremented = await manager
                 .createQueryBuilder(RateWindowEntity, "window")
                 .update(RateWindowEntity)
                 .set({ hits: () => "hits + 1" })
@@ -165,12 +165,12 @@ export class RateLimitGuard implements CanActivate {
     }
 
     private async pruneExpired(now: Date): Promise<void> {
-        const expired = await this.entityManager.find(RateWindowEntity, {
+        const expired = await this.managers[0].find(RateWindowEntity, {
             where: { resetAt: LessThanOrEqual(now) },
             select: { key: true },
             take: PRUNE_BATCH_SIZE,
         })
         if (expired.length === 0) return
-        await this.entityManager.delete(RateWindowEntity, { key: In(expired.map((row) => row.key)) })
+        await this.managers[0].delete(RateWindowEntity, { key: In(expired.map((row) => row.key)) })
     }
 }

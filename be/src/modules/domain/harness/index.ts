@@ -29,7 +29,6 @@ export type {
     HarnessTool,
     HarnessTrapView,
 } from "./harness.contracts"
-export type { HarnessPack } from "./harness-read.service"
 export { HarnessModule } from "./harness.module"
 export { HarnessProofService } from "./harness-proof.service"
 export type { HarnessBindingView } from "./harness-proof.service"

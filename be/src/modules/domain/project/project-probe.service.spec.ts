@@ -79,7 +79,7 @@ const build = async (world: World = {}, options: ProjectOptions = {}) => {
     })
     const tx = fakeTransaction(em)
     const entitlement = mock<ProjectEntitlementPort>()
-    entitlement.isPremium.mockResolvedValue(world.premium ?? true)
+    entitlement.getHasActiveEntitlement.mockResolvedValue(world.premium ?? true)
     const http = mock<ProbeTransport>()
     const reply = world.reply ?? (() => ok(200))
     http.send.mockImplementation((request) => Promise.resolve(reply(request.url)))

@@ -1,4 +1,7 @@
 import { Module, type DynamicModule } from "@nestjs/common"
+import { RELAY_ENTITLEMENT } from "./relay-entitlement.port"
+import { RELAY_HARNESS_READER } from "./relay-harness.port"
+import { RELAY_LESSON_CONTENT } from "./relay-lesson.port"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./relay.module-definition"
 import { RelayDeviceService } from "./relay-device.service"
 import { RelayFeedService } from "./relay-feed.service"
@@ -16,13 +19,22 @@ import { RelayUploadService } from "./relay-upload.service"
  * that composes it also composes the realtime hub.
  */
 export class RelayModule extends ConfigurableModuleClass {
-    /** Registers the device service, the credential port, the project port and the feed. */
+    /**
+     * Registers the device service, the credential port, the project port and the feed, and binds the entitlement, harness reader
+     * and lesson content classes the app names (each reads the app's own database).
+     */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {
         const base = super.register(options)
         return {
             ...base,
             providers: [
                 ...(base.providers ?? []),
+                options.entitlement,
+                { provide: RELAY_ENTITLEMENT, useExisting: options.entitlement },
+                options.harness,
+                { provide: RELAY_HARNESS_READER, useExisting: options.harness },
+                options.lessons,
+                { provide: RELAY_LESSON_CONTENT, useExisting: options.lessons },
                 RelayLabService,
                 RelayDeviceService,
                 RelayCredentialAdapter,

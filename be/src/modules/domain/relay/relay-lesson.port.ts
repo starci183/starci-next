@@ -1,11 +1,10 @@
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
-import type { RelayEssentialPart } from "./relay-entitlement.port"
+
+/** Essential part identifier checked for relay scenario access. */
+export type RelayEssentialPart = "1-essential" | "2-source" | "3-scenarios" | "4-apply" | "5-patterns"
 
 /** Token of the lesson content port consumed by the relay feed service. */
 export const RELAY_LESSON_CONTENT: unique symbol = Symbol("domain.relay.lesson-content")
-
-/** Token of the lesson source archive port consumed by the relay feed service. */
-export const RELAY_LESSON_SOURCES: unique symbol = Symbol("domain.relay.lesson-sources")
 
 /** Prefix of bug-pack check ids in relayed lesson events. */
 export const RELAY_LESSON_BUG_CHECK_PREFIX = "bug:"
@@ -194,55 +193,39 @@ export interface RelayLessonEssentialSpec {
 /** Nullable essential lesson definition for progress calculations. */
 export type MaybeRelayLessonEssential = RelayLessonEssentialSpec | null
 
-/** Stored runnable lesson snapshot returned by `RelayLessonContentPort.runnable`. */
+/** What a manifest signs about a lesson tarball, read without its bytes. */
+export interface RelayLessonArchiveHead {
+    /** SHA-256 digest of the archive, published in the manifest so clients can verify it. */
+    readonly sha256: string
+    /** Size of the archive in bytes. */
+    readonly size: number
+}
+
+/** Stored runnable lesson snapshot returned by `RelayLessonContentPort.getRunnable`. */
 export interface RelayRunnableLesson {
     /** Version string of the stored snapshot, used as the commit reference for its source. */
     readonly version: string
     /** Essential lesson definition the snapshot was built from. */
     readonly essential: RelayLessonEssentialSpec
-    /** Packed lesson source archive, or null when none is stored. */
-    readonly source: RelayLessonSourcePack | null
-    /** Packed bug-pack archive, or null when none is stored. */
-    readonly bugs: RelayLessonSourcePack | null
+    /** Digest and size of the lesson source archive, or null when none is stored. */
+    readonly source: RelayLessonArchiveHead | null
+    /** Digest and size of the bug-pack archive, or null when none is stored. */
+    readonly bugs: RelayLessonArchiveHead | null
 }
 
 /** Nullable runnable lesson snapshot. */
 export type MaybeRelayRunnableLesson = RelayRunnableLesson | null
 
-/** Access check input for lesson content. */
-export interface RelayLessonAccessRequest {
-    /** Learner whose access to the lesson content is being checked. */
-    readonly learnerId: string
-    /** Lesson phase the access check applies to, passed through to the access rules. */
-    readonly phase: string
-    /** Whether the learner holds a premium entitlement; undefined when the entitlement is unknown. */
-    readonly isPremium: boolean | undefined
-    /** Essential part of the lesson the access check applies to. */
-    readonly part: RelayEssentialPart
-}
-
-/** Port for checking lesson access and loading runnable lesson definitions. */
+/** Port for reading the runnable lessons and their tarballs from the app's own database, never the core context. */
 export interface RelayLessonContentPort {
-    /** Resolves when the learner may access the lesson, and rejects otherwise. */
-    requireAccess(request: RelayLessonAccessRequest): Promise<void>
-    /** Resolves to true when the learner may read the given essential part of the lesson. */
-    mayReadPart(learnerId: string, part: RelayEssentialPart): Promise<boolean>
     /** Resolves to the runnable snapshot of the lesson, or null when none is stored. */
-    runnable(lessonId: string): Promise<MaybeRelayRunnableLesson>
+    getRunnable(lessonId: string): Promise<MaybeRelayRunnableLesson>
+    /** Resolves to the packed source archive of the lesson, checked against its digest, or null when none is stored. */
+    getSourceArchive(lessonId: string): Promise<MaybeRelayLessonSourcePack>
+    /** Resolves to the packed bug-pack archive of the lesson, checked against its digest, or null when none is stored. */
+    getBugsArchive(lessonId: string): Promise<MaybeRelayLessonSourcePack>
 }
 
-/** Port for fetching lesson source and bug-pack archives. */
-export interface RelayLessonSourcesPort {
-    /** Resolves to the packed source archive of the lesson, or null when none is stored. */
-    archive(lessonId: string): Promise<MaybeRelayLessonSourcePack>
-    /** Resolves to the packed bug-pack archive of the lesson, or null when none is stored. */
-    bugsArchive(lessonId: string): Promise<MaybeRelayLessonSourcePack>
-}
-
-/** Injects the optional lesson content port. */
+/** Injects the lesson content port. */
 export const InjectRelayLessonContent = (): TypedParameterDecorator<RelayLessonContentPort> =>
     injector<RelayLessonContentPort>(RELAY_LESSON_CONTENT)
-
-/** Injects the optional lesson sources port. */
-export const InjectRelayLessonSources = (): TypedParameterDecorator<RelayLessonSourcesPort> =>
-    injector<RelayLessonSourcesPort>(RELAY_LESSON_SOURCES)

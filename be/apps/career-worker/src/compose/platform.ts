@@ -10,7 +10,7 @@ import { HTTP_ERROR_KINDS, HTTP_MESSAGES, HttpModule } from "@modules/platform/h
 import { I18nModule } from "@modules/platform/i18n"
 import { IDEMPOTENCY_ERROR_KINDS, IDEMPOTENCY_MESSAGES } from "@modules/platform/idempotency"
 import { IdsModule } from "@modules/platform/ids"
-import { INBOX_ERROR_KINDS, INBOX_MESSAGES } from "@modules/platform/inbox"
+import { INBOX_ERROR_KINDS, INBOX_MESSAGES, InboxModule } from "@modules/platform/inbox"
 import { JobsModule } from "@modules/platform/jobs"
 import { LoggingModule } from "@modules/platform/logging"
 import { QueueModule } from "@modules/platform/queue"
@@ -19,7 +19,7 @@ import type { CareerWorkerOptions } from "../career-worker.options"
 import { careerAreaErrorKinds, careerAreaMessages } from "./career"
 
 /**
- * The platform area of career-worker: DB `career` over `CAREER_ENTITIES`, active queue relay/workers (`outboxOnly: false`),
+ * The platform area of career-worker: DB `career` over `CAREER_ENTITIES` (its inbox claims included), active queue relay/workers (`outboxOnly: false`),
  * active durable job runner (`requestsOnly: false`), and NATS-backed application bus (`outboxOnly: false`).
  */
 export const platformModules = (options: CareerWorkerOptions): Array<DynamicModule> => [
@@ -49,6 +49,7 @@ export const platformModules = (options: CareerWorkerOptions): Array<DynamicModu
         connections: [options.database],
         entities: CAREER_ENTITIES,
     }),
+    InboxModule.register({ isGlobal: true, connection: CAREER_ENTITY_MANAGER }),
     QueueModule.register({
         isGlobal: true,
         outboxOnly: false,

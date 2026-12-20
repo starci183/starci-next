@@ -1,6 +1,0 @@
-{"data":{},"findings":[],"hash":"c94a8783124763e10e2ec8c961940ac8695d8d1b3880b13b81fdf5f8fdcc7322","path":"terraform/app/.terraform.lock.hcl","step":"file-rules"}
-{"data":{},"findings":[],"hash":"b01919222487eac656f8bed70d510620b6ce2622d5992a58d6fa515aaf0e8f1e","path":"terraform/app/README.md","step":"file-rules"}
-{"data":{},"findings":[],"hash":"6dec9aafd59924f53ff48e2f8d2e24cb33f754f340d632494930e2518d63d6bc","path":"terraform/app/templates/user-data.yaml.tftpl","step":"file-rules"}
-{"data":{},"findings":[],"hash":"3490a9d5858f4fefe3290e12a03f9356b49ccc0a6eed7eba606c0f50350964c0","path":"terraform/app/variables.tf","step":"file-rules"}
-{"data":{},"findings":[],"hash":"3d32071282c43403516edb8a57684b721463f8f78ff2e6c75032ebbe92f46088","path":"terraform/app/versions.tf","step":"file-rules"}
-{"data":{},"findings":[],"hash":"133222a03ba26c55b0cd4c18e85f6fc5919b8c69bfbecb89effe31c562215f10","path":"terraform/app/vms.tf","step":"file-rules"}

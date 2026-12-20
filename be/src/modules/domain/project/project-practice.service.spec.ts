@@ -68,7 +68,7 @@ const build = async (options: PracticeSpecOptions = {}) => {
     reads.get.mockResolvedValue(VIEW)
     const logger = mock<Logger>()
     const entitlement = mock<ProjectEntitlementPort>()
-    entitlement.isPremium.mockResolvedValue(true)
+    entitlement.getHasActiveEntitlement.mockResolvedValue(true)
     const checkSet = mock<ProjectCheckSetService>()
     checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
@@ -97,7 +97,7 @@ const results = (): ReadonlyArray<RelayCheckResult> => [
 describe("ProjectPracticeService subscription-only", () => {
     it("refuses a learner without Premium before it asks the relay, so an old free project takes no new runs", async () => {
         const { service, relay, evidence, entitlement } = await build()
-        entitlement.isPremium.mockResolvedValue(false)
+        entitlement.getHasActiveEntitlement.mockResolvedValue(false)
 
         await expect(service.sync(LOOKUP)).rejects.toMatchObject({ code: "PROJECT_PREMIUM_REQUIRED" })
 

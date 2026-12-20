@@ -18,17 +18,17 @@ describe("assertSubscriber", () => {
     it("lets a subscriber through, asking the one entitlement question", async () => {
         const { assertSubscriber: check } = await build()
         const entitlement = mock<ProjectEntitlementPort>()
-        entitlement.isPremium.mockResolvedValue(true)
+        entitlement.getHasActiveEntitlement.mockResolvedValue(true)
 
         await expect(check(entitlement, LEARNER)).resolves.toBeUndefined()
 
-        expect(entitlement.isPremium).toHaveBeenCalledWith(LEARNER)
+        expect(entitlement.getHasActiveEntitlement).toHaveBeenCalledWith(LEARNER)
     })
 
     it("refuses a learner without Premium with the typed Projects code", async () => {
         const { assertSubscriber: check } = await build()
         const entitlement = mock<ProjectEntitlementPort>()
-        entitlement.isPremium.mockResolvedValue(false)
+        entitlement.getHasActiveEntitlement.mockResolvedValue(false)
 
         await expect(check(entitlement, LEARNER)).rejects.toMatchObject({
             code: "PROJECT_PREMIUM_REQUIRED",

@@ -23,6 +23,6 @@ export interface CareerWorkerOptions {
     readonly project: CareerWorkerEnv["project"]
     /** Parsed probe transport options. */
     readonly probe: CareerWorkerEnv["probe"]
-    /** Parsed relay settings. */
-    readonly relay: CareerWorkerEnv["relay"]
+    /** The object storage the career projections read the harness build records and Essentials definitions from. */
+    readonly objectStorage: CareerWorkerEnv["objectStorage"]
 }

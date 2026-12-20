@@ -1,4 +1,4 @@
-import { Injectable, Optional } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import type { KeyObject } from "node:crypto"
 import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
@@ -6,15 +6,20 @@ import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database
 import { InjectRealtimeHub, type RealtimeHub } from "@modules/platform/realtime"
 import { milestoneIn, ProjectCheckSetService } from "@modules/domain/project"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
-import { InjectRelayEntitlement, type RelayEssentialPart, type RelayEntitlementPort } from "./relay-entitlement.port"
-import { InjectRelayHarnessReader, type RelayHarnessReaderPort } from "./relay-harness.port"
+import { InjectRelayEntitlement, type RelayEntitlementPort } from "./relay-entitlement.port"
+import { isFreeEssentialPart } from "./relay-lesson-access.policy"
+import {
+    InjectRelayHarnessReader,
+    type RelayHarnessPack,
+    type RelayHarnessPackKind,
+    type RelayHarnessReaderPort,
+} from "./relay-harness.port"
 import {
     InjectRelayLessonContent,
-    InjectRelayLessonSources,
     relayLessonBugCheckId,
+    type RelayEssentialPart,
     type RelayLessonContentPort,
     type RelayLessonSourcePack,
-    type RelayLessonSourcesPort,
 } from "./relay-lesson.port"
 import { InjectRelayOptions } from "./relay.decorators"
 import type { RelayOptions } from "./relay.options"
@@ -62,7 +67,7 @@ import { RelayEventEntity } from "./persistence/entities/relay-event.entity"
 
 const belowIdsOf = (
     request: ManifestRequest | undefined,
-    stored: NonNullable<Awaited<ReturnType<RelayLessonContentPort["runnable"]>>>,
+    stored: NonNullable<Awaited<ReturnType<RelayLessonContentPort["getRunnable"]>>>,
 ): ReadonlyArray<string> => {
     const challenge = request?.challenge
     if (challenge === undefined) return []
@@ -86,12 +91,21 @@ export class RelayFeedService {
         @InjectRelayEntitlement() private readonly entitlement: RelayEntitlementPort,
         private readonly checks: ProjectCheckSetService,
         @InjectRelayOptions() options: RelayOptions,
-        @Optional() private readonly lessons?: RelayLessonService,
-        @Optional() @InjectRelayLessonContent() private readonly content?: RelayLessonContentPort,
-        @Optional() @InjectRelayLessonSources() private readonly sources?: RelayLessonSourcesPort,
-        @Optional() @InjectRelayHarnessReader() private readonly harness?: RelayHarnessReaderPort,
+        private readonly lessons: RelayLessonService,
+        @InjectRelayLessonContent() private readonly content: RelayLessonContentPort,
+        @InjectRelayHarnessReader() private readonly harness: RelayHarnessReaderPort,
     ) {
         this.key = signingKeyOf(options.manifestSigningKey?.reveal() ?? null)
+    }
+
+    /**
+     * The tarball of one live harness pack, from the app's own copy the harness reader reads (/harness is free, so no
+     * entitlement is asked); a pack it does not hold is RELAY_HARNESS_NOT_FOUND.
+     */
+    async harnessPack(kind: RelayHarnessPackKind, key: string): Promise<RelayHarnessPack> {
+        const pack = await this.harness.getPack(kind, key)
+        if (pack === null) throw new RelayError({ code: RelayErrorCode.HarnessNotFound })
+        return pack
     }
 
     /**
@@ -173,39 +187,39 @@ export class RelayFeedService {
     private async harnessSection(taskId: string): Promise<ManifestHarness | null> {
         const target = harnessTargetOfTask(taskId)
         if (target === null) return null
-        if (this.harness === undefined) throw new RelayError({ code: RelayErrorCode.HarnessNotFound })
-        const section = await this.harnessSectionOf(this.harness, target)
+        const section = await this.harnessSectionOf(target)
         if (section === null) throw new RelayError({ code: RelayErrorCode.HarnessNotFound })
         return section
     }
 
     private async harnessSectionOf(
-        harness: RelayHarnessReaderPort,
         target: NonNullable<ReturnType<typeof harnessTargetOfTask>>,
     ): Promise<ManifestHarness | null> {
         if (target.kind === "build") {
-            const build = (await harness.storedBuilds()).find((each) => each.id === target.key)
-            if (build === undefined) return null
-            const pack = await harness.pack("build", target.key)
+            const build = (await this.harness.getStoredBuilds()).find((each) => each.id === target.key)
+            const pack = await this.harness.getPackHead("build", target.key)
+            if (build === undefined || pack === null) return null
             return harnessBuildManifestOf(build, {
                 sha256: pack.sha256,
                 commit: pack.commit,
-                size: pack.content.length,
+                size: pack.size,
             })
         }
         if (target.kind === "doctor") {
-            const pack = await harness.pack("doctor-pack", target.key)
+            const pack = await this.harness.getPackHead("doctor-pack", target.key)
+            if (pack === null) return null
             return harnessDoctorManifestOf(target.key, {
                 sha256: pack.sha256,
                 commit: pack.commit,
-                size: pack.content.length,
+                size: pack.size,
             })
         }
-        const pack = await harness.pack("trap", target.key)
+        const pack = await this.harness.getPackHead("trap", target.key)
+        if (pack === null) return null
         return harnessTrialManifestOf(target.key, {
             sha256: pack.sha256,
             commit: pack.commit,
-            size: pack.content.length,
+            size: pack.size,
         })
     }
 
@@ -221,16 +235,9 @@ export class RelayFeedService {
                 throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
             return null
         }
-        if (this.content === undefined || this.lessons === undefined)
-            throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
         // A challenge run is Challenges; any other lesson run (the scenarios, the bug pack and the lesson section) is Scenarios.
-        await this.content.requireAccess({
-            learnerId: device.learnerId,
-            phase: "apply",
-            isPremium: undefined,
-            part: request?.challenge === undefined ? "3-scenarios" : "4-apply",
-        })
-        const stored = await this.content.runnable(lessonId)
+        await this.requirePart(device.learnerId, request?.challenge === undefined ? "3-scenarios" : "4-apply")
+        const stored = await this.content.getRunnable(lessonId)
         if (stored === null) throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
         const bugTests = stored.essential.bugs?.tests ?? []
         const belowIds = belowIdsOf(request, stored)
@@ -245,11 +252,11 @@ export class RelayFeedService {
                 : Promise.resolve(false),
         ])
         const bugsLink =
-            stored.bugs === null || stored.bugs.content.length > LESSON_SOURCE_MAX_BYTES
+            stored.bugs === null || stored.bugs.size > LESSON_SOURCE_MAX_BYTES
                 ? null
                 : { url: lessonBugsPathOf(lessonId), sha256: stored.bugs.sha256, commit: stored.version }
         const link =
-            stored.source === null || stored.source.content.length > LESSON_SOURCE_MAX_BYTES
+            stored.source === null || stored.source.size > LESSON_SOURCE_MAX_BYTES
                 ? null
                 : { url: lessonSourcePathOf(lessonId), sha256: stored.source.sha256, commit: stored.version }
         const result = lessonManifestOf(
@@ -271,7 +278,7 @@ export class RelayFeedService {
      * only, never `hidden/`; no learner-supplied path or commit is read.
      */
     sourceDownload(device: DevicePrincipal, lessonId: string): Promise<RelayLessonSourcePack> {
-        return this.downloadArchive(device, lessonId, "2-source", (sources) => sources.archive(lessonId))
+        return this.downloadArchive(device, lessonId, "2-source", (content) => content.getSourceArchive(lessonId))
     }
 
     /**
@@ -279,20 +286,18 @@ export class RelayFeedService {
      * read scenarios (Premium): the bytes the manifest signed the sha256 of. Never `source/` or `hidden/`.
      */
     bugsDownload(device: DevicePrincipal, lessonId: string): Promise<RelayLessonSourcePack> {
-        return this.downloadArchive(device, lessonId, "3-scenarios", (sources) => sources.bugsArchive(lessonId))
+        return this.downloadArchive(device, lessonId, "3-scenarios", (content) => content.getBugsArchive(lessonId))
     }
 
     private async downloadArchive(
         device: DevicePrincipal,
         lessonId: string,
         part: RelayEssentialPart,
-        fetchPack: (sources: RelayLessonSourcesPort) => Promise<RelayLessonSourcePack | null>,
+        fetchPack: (content: RelayLessonContentPort) => Promise<RelayLessonSourcePack | null>,
     ): Promise<RelayLessonSourcePack> {
         if (!/^[a-z0-9-]{1,100}$/u.test(lessonId)) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
-        if (this.content === undefined || this.sources === undefined)
-            throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
-        await this.content.requireAccess({ learnerId: device.learnerId, phase: "apply", isPremium: undefined, part })
-        const pack = await fetchPack(this.sources)
+        await this.requirePart(device.learnerId, part)
+        const pack = await fetchPack(this.content)
         if (pack === null) throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
         return pack
     }
@@ -303,14 +308,11 @@ export class RelayFeedService {
      * hides the lock), and one who may read only one part gets only that part's runs.
      */
     async lessonRuns(learnerId: string, lessonId: string): Promise<ReadonlyArray<LessonScenarioRunView>> {
-        if (this.content === undefined || this.lessons === undefined)
-            throw new RelayError({ code: RelayErrorCode.LessonNotRunnable })
         const [scenarios, challenges] = await Promise.all([
-            this.content.mayReadPart(learnerId, "3-scenarios"),
-            this.content.mayReadPart(learnerId, "4-apply"),
+            this.mayReadPart(learnerId, "3-scenarios"),
+            this.mayReadPart(learnerId, "4-apply"),
         ])
-        if (!scenarios && !challenges)
-            await this.content.requireAccess({ learnerId, phase: "apply", isPremium: undefined, part: "3-scenarios" })
+        if (!scenarios && !challenges) throw new RelayError({ code: RelayErrorCode.LessonPremiumRequired })
         const runs = await this.lessons.runs(learnerId, lessonId)
         // The bug-pack tests have their own read (lessonBugResults), which releases their texts as they are earned.
         return runs.filter((run) => !isBugRun(run) && (run.challengeTier === null ? scenarios : challenges))
@@ -323,12 +325,7 @@ export class RelayFeedService {
     async scenarioManifest(device: DevicePrincipal, request: ScenarioRunRequest): Promise<SignedManifest> {
         const check = scenarioCheckOf(request)
         if (check === null) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
-        await this.content?.requireAccess({
-            learnerId: device.learnerId,
-            phase: "apply",
-            isPremium: undefined,
-            part: "3-scenarios",
-        })
+        await this.requirePart(device.learnerId, "3-scenarios")
         const issuedAt = this.clock.now().toISOString()
         const signed = signManifest(
             {
@@ -420,13 +417,23 @@ export class RelayFeedService {
         return { eventId: upload.eventId, accepted: true }
     }
 
+    /** True when the learner may read a part of an Essentials lesson: a free part, or any part with Premium. */
+    private async mayReadPart(learnerId: string, part: RelayEssentialPart): Promise<boolean> {
+        return isFreeEssentialPart(part) || (await this.entitlement.getHasActiveEntitlement(learnerId))
+    }
+
+    /** Refuses a part of an Essentials lesson the learner may not read with RELAY_LESSON_PREMIUM_REQUIRED. */
+    private async requirePart(learnerId: string, part: RelayEssentialPart): Promise<void> {
+        if (!(await this.mayReadPart(learnerId, part))) throw new RelayError({ code: RelayErrorCode.LessonPremiumRequired })
+    }
+
     /**
      * Projects are subscription-only: a manifest or an upload of any task that is not a lesson is a project run, and a learner without
      * Premium is refused before anything is signed, stored or pushed. A lesson task keeps its own access rules, a lab task keeps the lab service's (its logs may land after Premium lapsed), and a harness task is free for everyone (owner 2026-11-17).
      */
     private async requireSubscriberForProject(learnerId: string, taskId: string): Promise<void> {
         if (lessonIdOfTask(taskId) !== null || isHarnessTask(taskId) || labIdsOfTask(taskId) !== null) return
-        if (!(await this.entitlement.isPremium(learnerId)))
+        if (!(await this.entitlement.getHasActiveEntitlement(learnerId)))
             throw new RelayError({ code: RelayErrorCode.ProjectPremiumRequired })
     }
 }

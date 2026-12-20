@@ -1,3 +1,4 @@
+import type { InjectionToken } from "@nestjs/common"
 import type { Secret } from "@modules/platform/config"
 
 /** How many requests a caller may send per window, per tier. */
@@ -32,4 +33,10 @@ export interface HttpSecurityOptions {
     readonly rateLimit: RateLimitOptions
     /** Signed-webhook providers keyed by their generated route name. */
     readonly webhooks: Readonly<Record<string, WebhookProviderOptions>>
+}
+
+/** What `HttpSecurityModule.register` takes: the options, and the connection of the app's own database that holds its rate windows. */
+export interface HttpSecurityModuleOptions extends HttpSecurityOptions {
+    /** The token of the shared entity manager of the app's own database, whose `http_security_rate_windows` table the rate limit counts in. */
+    readonly connection: InjectionToken
 }

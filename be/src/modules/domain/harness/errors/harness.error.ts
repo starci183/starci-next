@@ -18,6 +18,8 @@ export enum HarnessErrorCode {
     VersionConflict = "HARNESS_VERSION_CONFLICT",
     /** The import was not given a usable directory or ref. */
     ImportRejected = "HARNESS_IMPORT_REJECTED",
+    /** The app announces harness packs on its bus but composes no object storage to hold their bytes. */
+    ContentStoreMissing = "HARNESS_CONTENT_STORE_MISSING",
 }
 
 /** How each harness code travels. */
@@ -30,6 +32,7 @@ export const HARNESS_ERROR_KINDS: Record<HarnessErrorCode, ErrorKind> = {
     [HarnessErrorCode.ContentInvalid]: "invalid",
     [HarnessErrorCode.VersionConflict]: "conflict",
     [HarnessErrorCode.ImportRejected]: "invalid",
+    [HarnessErrorCode.ContentStoreMissing]: "internal",
 }
 
 /** The one error class of the harness capability. */

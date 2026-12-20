@@ -1,9 +1,12 @@
 import {
     OBJECT_STORAGE,
     OBJECT_STORAGE_BUCKET,
+    OBJECT_STORAGE_CONTENT,
     ObjectStorageErrorCode,
     type ObjectStorage,
+    type ObjectStorageContent,
 } from "@modules/integrations/object-storage"
+import { randomBytes } from "node:crypto"
 import { objectStorageModules } from "../../world/object-storage-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
@@ -25,6 +28,18 @@ describe("object storage (integration)", () => {
 
         expect(stored).not.toBeNull()
         expect(new TextDecoder().decode(stored?.bytes)).toBe("hello")
+    })
+
+    it("stores a 3 MiB object under its SHA-256 and reads the same bytes back by the claim check", async () => {
+        await storage().ensureBucket(bucket())
+        const content = world.resolve<ObjectStorageContent>(OBJECT_STORAGE_CONTENT)
+        const bytes = randomBytes(3 * 1024 * 1024)
+
+        const ref = await content.putContent(bytes, "application/gzip")
+        const read = await content.getContent(ref)
+
+        expect(ref).toEqual(expect.objectContaining({ key: `sha256/${ref.sha256}`, size: bytes.length }))
+        expect(Buffer.from(read ?? new Uint8Array()).equals(bytes)).toBe(true)
     })
 
     it("answers null for an object that was never written", async () => {

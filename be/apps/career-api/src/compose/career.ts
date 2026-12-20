@@ -8,24 +8,34 @@ import {
     PROJECT_MESSAGES,
     ProjectCheckSetStoreAdapter,
     ProjectModule,
-    UnconfiguredEntitlementClient,
 } from "@modules/domain/project"
 import { RELAY_ERROR_KINDS, RELAY_MESSAGES, RelayModule, RelayProjectService } from "@modules/domain/relay"
 import { PROBE_ERROR_KINDS, PROBE_MESSAGES, ProbeModule } from "@modules/integrations/probe"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
+import { CareerContentProjection, CareerContentProjectionModule } from "@modules/projections/career-content"
+import { CareerEntitlementsProjection, CareerEntitlementsProjectionModule } from "@modules/projections/career-entitlements"
 import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
 import { PracticeSummaryProjection, PracticeSummaryProjectionModule } from "@modules/projections/practice-summary"
 import type { CareerApiOptions } from "../career-api.options"
 
 /**
- * The career area of career-api: local read-model projections (`PracticeSummaryProjection`, `LessonCatalogProjection`) in
- * DB `career`, device relay, verified experience (publishing notifications via the bus), projects, and guarded probes.
+ * The career area of career-api: local read-model projections (`PracticeSummaryProjection`, `LessonCatalogProjection`,
+ * `CareerEntitlementsProjection`, which answers the relay's and the projects' entitlement questions, and `CareerContentProjection`,
+ * the harness and lesson content the relay hands to paired devices) in DB `career`, device relay, verified experience (publishing notifications via the bus), projects, and guarded probes.
  */
 export const careerModules = (options: CareerApiOptions): Array<DynamicModule> => [
     PracticeSummaryProjectionModule.register({ isGlobal: true }),
     LessonCatalogProjectionModule.register({ isGlobal: true }),
-    RelayModule.register({ isGlobal: true, ...options.relay }),
+    CareerEntitlementsProjectionModule.register({ isGlobal: true }),
+    CareerContentProjectionModule.register({ isGlobal: true }),
+    RelayModule.register({
+        isGlobal: true,
+        ...options.relay,
+        entitlement: CareerEntitlementsProjection,
+        harness: CareerContentProjection,
+        lessons: CareerContentProjection,
+    }),
     CareerModule.register({
         isGlobal: true,
         ...options.career,
@@ -40,7 +50,7 @@ export const careerModules = (options: CareerApiOptions): Array<DynamicModule> =
         lessons: LessonCatalogProjection,
         attestation: GithubOidcClient,
         checkSource: ProjectCheckSetStoreAdapter,
-        entitlement: UnconfiguredEntitlementClient,
+        entitlement: CareerEntitlementsProjection,
         streak: NoStreakClient,
     }),
     ProbeModule.register({ isGlobal: true, ...options.probe }),

@@ -110,7 +110,7 @@ const build = async (rows: Rows = {}) => {
     em.save.mockResolvedValue(new RelayLabStateEntity())
     const tx = fakeTransaction(em)
     const hub = mock<RealtimeHub>({ publish: jest.fn().mockResolvedValue(undefined) })
-    const entitlement = mock<RelayEntitlementPort>({ mayReadEssentialPart: jest.fn().mockResolvedValue(true) })
+    const entitlement = mock<RelayEntitlementPort>({ getHasActiveEntitlement: jest.fn().mockResolvedValue(true) })
     const devices = mock<RelayDeviceService>({ devices: jest.fn().mockResolvedValue([ONLINE]) })
     const feed = mock<RelayFeedService>({
         labManifest: jest.fn((_device: unknown, lab: ManifestLab) => Promise.resolve(signedOf(lab))),
@@ -200,7 +200,7 @@ describe("RelayLabService view", () => {
     it("refuses bad ids and an unknown lab, opens a free lesson and refuses a locked one", async () => {
         const { service, em, entitlement, contracts } = await build()
         queueQueryBuilders(em, [{ getMany: [] }])
-        entitlement.mayReadEssentialPart.mockResolvedValue(false)
+        entitlement.getHasActiveEntitlement.mockResolvedValue(false)
 
         await expect(service.view("learner-1", "Bad Id", "l1")).rejects.toMatchObject({
             code: RelayErrorCode.LabNotFound,

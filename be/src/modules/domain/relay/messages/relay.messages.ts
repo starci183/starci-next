@@ -34,6 +34,7 @@ export const RELAY_MESSAGES: MessageBundle = {
         "errors.RELAY_GRADE_REJECTED": "Kết quả chấm không thuộc bài nộp nào của bạn nên không được nhận.",
         "errors.RELAY_LAB_SOLUTION_LOCKED": "Lời giải của phòng lab chỉ mở sau khi bài nộp của bạn qua hết các test.",
         "errors.RELAY_HARNESS_NOT_FOUND": "Không tìm thấy gói harness này.",
+        "errors.RELAY_LESSON_PREMIUM_REQUIRED": "Phần này của bài cần Premium.",
     },
     en: {
         "errors.RELAY_CODE_NOT_FOUND": "The pairing code is wrong or has expired. Run starci-relay login again.",
@@ -70,5 +71,6 @@ export const RELAY_MESSAGES: MessageBundle = {
         "errors.RELAY_LAB_SOLUTION_LOCKED":
             "The solution of the lab and its NestJS version open only after a submission of yours passes every test.",
         "errors.RELAY_HARNESS_NOT_FOUND": "This harness target was not found.",
+        "errors.RELAY_LESSON_PREMIUM_REQUIRED": "This part of the lesson needs Premium.",
     },
 }

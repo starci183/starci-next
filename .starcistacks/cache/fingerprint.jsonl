@@ -8,7 +8,7 @@
 {"name":"file:be/src/tests/tsconfig.json","sha256":"051c09d2e086e6b75e867e9ee0e7a7afb745527529adea21204701fea3305291"}
 {"name":"file:be/tsconfig.build.json","sha256":"ddf16744e2b943d21bd9198678466e0954b46d8f4f7951393137704ce19a058f"}
 {"name":"file:be/tsconfig.json","sha256":"8c5c1ef6864461d6669857fb111d121b8e75f9ff0525683132573c8352feb941"}
-{"name":"file:codecov.yml","sha256":"07ad31f6a6e3dcb8e3a0b0fc3a4cbfdd56236c802a3089d5cdebcf8c6c78f103"}
+{"name":"file:codecov.yml","sha256":"9b8b8524a8358d9a396663c9f746bad9d53e1dc454dfa2b2ca51ac4c9d6985cb"}
 {"name":"file:eslint.config.mjs","sha256":"f67f0a1223e6b71d428764bf770d24d1525ed3536fb0277c1d3688ca8dd2c1da"}
 {"name":"file:fe/apps/app/tsconfig.json","sha256":"6c97e59edafbb1451ffdac941931ec9b319b3b184f1a7f252941dec3c9ae637c"}
 {"name":"file:fe/apps/landing/tsconfig.json","sha256":"6c97e59edafbb1451ffdac941931ec9b319b3b184f1a7f252941dec3c9ae637c"}
@@ -19,7 +19,7 @@
 {"name":"file:fe/packages/starci-next-ui/tsconfig.json","sha256":"73109e2a7ccde906d948dca16e015cf3bd6f6c99b3aff7fcd5ab2fd12fde5069"}
 {"name":"file:fe/stylelint.config.mjs","sha256":"492a27a38a841d1c7b556ba9599bcdb24a395ae86e2472028977173f8f63fcd7"}
 {"name":"file:fe/tsconfig.json","sha256":"b8e1cb6f05a72d5e193b5a55718f11a148e7e39eb0015a759aa9d525492579d3"}
-{"name":"file:hfs.json","sha256":"614956dcaeb8144dbd07db9fe240ac7bd0f14848a178c2f8dd807174c316ef4b"}
+{"name":"file:hfs.json","sha256":"3c4211cd2e98ce8da718f71295fdefa213208b95ca87869b183fb029f7ff81ac"}
 {"name":"file:sonar-project.properties","sha256":"e122f843c22bd4fca430e194ccaf0e4a967f45bdfd81124f3587ba6208e42c65"}
 {"name":"hfs","sha256":"a11ee2be79c6588bfc74cdab701341ccb8d0c7dfda1743f9a95f2ce8827dbdef"}
 {"name":"hfs:canon-pins","sha256":"a8bf6356ffb8de07453c7d85e8b6b897612cb44b6ed6348c7c4a881199ec4960"}

@@ -1,6 +1,0 @@
-{"data":{},"findings":[],"hash":"4557b48a86afe6772707ca5764b5941640d5872731024c194619978c78557a08","path":"fe/eslint.config.mjs","step":"file-rules"}
-{"data":["@starci/eslint-canon-fe","@starci/eslint-grammar-core"],"findings":[],"hash":"6aff9248468884b965d8dcdd3a633d0082fe401b40006d08943d85e7743c53d7","path":"fe/eslint.config.mjs","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"83b09a508c80af4f18fb624a6fd66a683d9f967eff3e62f3351c8d55ff22a5ed","path":"fe/i18n-dynamic-keys.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"7f9d07f56212021aa5b34026126f2e14c23574d81f14843156b41dbb070ab687","path":"fe/stylelint.config.mjs","step":"file-rules"}
-{"data":["@starci/stylelint-canon"],"findings":[],"hash":"e101f434bd070fbe18ff94f940d12d719b0323944d038c1ed86c1a7928baf536","path":"fe/stylelint.config.mjs","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"2c72e3be64f4253219fd43161df36c7536deb5bce5561cccb9f915751221a73f","path":"fe/tsconfig.json","step":"file-rules"}

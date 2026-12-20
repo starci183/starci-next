@@ -18,7 +18,7 @@ export class NotificationModule extends ConfigurableModuleClass {
                 NotificationInboxService,
                 { provide: NOTIFICATION_PRODUCER, useExisting: NotificationService },
             ],
-            exports: [NOTIFICATION_PRODUCER, NotificationInboxService],
+            exports: [NOTIFICATION_PRODUCER, NotificationService, NotificationInboxService],
         }
     }
 }

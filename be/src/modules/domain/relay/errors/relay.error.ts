@@ -48,6 +48,8 @@ export enum RelayErrorCode {
     LabSolutionLocked = "RELAY_LAB_SOLUTION_LOCKED",
     /** The requested harness build, doctor pack or trial trap was not found. */
     HarnessNotFound = "RELAY_HARNESS_NOT_FOUND",
+    /** The part of the Essentials lesson asked for (its source, scenarios or challenges) needs Premium. */
+    LessonPremiumRequired = "RELAY_LESSON_PREMIUM_REQUIRED",
 }
 
 /** How each relay code travels. */
@@ -75,6 +77,7 @@ export const RELAY_ERROR_KINDS: Record<RelayErrorCode, ErrorKind> = {
     [RelayErrorCode.GradeRejected]: "forbidden",
     [RelayErrorCode.LabSolutionLocked]: "forbidden",
     [RelayErrorCode.HarnessNotFound]: "not-found",
+    [RelayErrorCode.LessonPremiumRequired]: "forbidden",
 }
 
 /** The one error class of the relay capability. */

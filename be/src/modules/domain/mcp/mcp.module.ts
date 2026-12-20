@@ -19,6 +19,7 @@ import { McpTutorService } from "./mcp-tutor.service"
 import { McpUnconfiguredAdapter } from "./mcp-unconfigured.adapter"
 import { McpVectorService } from "./mcp-vector.service"
 import { MCP_VECTOR_STORE } from "./mcp-vector-store.port"
+import { McpReindexService } from "./mcp-reindex.service"
 
 @Module({})
 /**
@@ -28,7 +29,7 @@ import { MCP_VECTOR_STORE } from "./mcp-vector-store.port"
  * composes the lesson, entitlement and relay capabilities.
  */
 export class McpModule extends ConfigurableModuleClass {
-    /** Registers the services and the semantic index (pgvector store, local embedder, harness content). */
+    /** Registers the services and the semantic index (pgvector store, local embedder, harness content) with its batch reindex. */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {
         const base = super.register(options)
         const qdrant = options.qdrant
@@ -47,6 +48,7 @@ export class McpModule extends ConfigurableModuleClass {
                 McpHarnessService,
                 McpSourceService,
                 McpLessonIndexService,
+                McpReindexService,
                 { provide: MCP_SOURCE_TREE, useExisting: LessonSourceService },
                 { provide: MCP_EMBEDDER, useClass: McpRouterAdapter },
                 {
@@ -59,7 +61,7 @@ export class McpModule extends ConfigurableModuleClass {
                 McpServerService,
                 McpHttpService,
             ],
-            exports: [McpTokenService, McpTutorService, McpServerService, McpHttpService],
+            exports: [McpTokenService, McpTutorService, McpServerService, McpHttpService, McpReindexService],
         }
     }
 }

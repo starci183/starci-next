@@ -7,7 +7,7 @@ import { ProjectCiService } from "./project-ci.service"
 import { ProjectCiProofService } from "./project-ci-proof.service"
 import { ProjectCodeReadService } from "./project-code-read.service"
 import { PROJECT_COACH } from "./project-coach.port"
-import { PROJECT_ENTITLEMENT, UnconfiguredEntitlementClient } from "./project-entitlement.port"
+import { PROJECT_ENTITLEMENT } from "./project-entitlement.port"
 import { ProjectEvidenceService } from "./project-evidence.service"
 import { ProjectExtrasService } from "./project-extras.service"
 import { PROJECT_LESSONS } from "./project-lesson.port"
@@ -38,7 +38,7 @@ export class ProjectModule extends ConfigurableModuleClass {
         const lessonsClass = options.lessons ?? NoLessonsClient
         const attestationClass = options.attestation ?? UnattestedCiClient
         const checkSourceClass = options.checkSource ?? ProjectCheckSetStoreAdapter
-        const entitlementClass = options.entitlement ?? UnconfiguredEntitlementClient
+        const entitlementClass = options.entitlement
         const streakClass = options.streak ?? NoStreakClient
         const bindings: Array<Provider> = [
             { provide: PROJECT_RELAY, useExisting: relayClass },

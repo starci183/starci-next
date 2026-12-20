@@ -3,6 +3,7 @@ import type { EntityManager } from "typeorm"
 import type { Clock } from "@modules/platform/clock"
 import { callDbFunction } from "@modules/platform/database"
 import { eachInOrder, isRecord } from "@modules/platform/primitives"
+import { outboxSchemaOf } from "./bus-schema.policy"
 
 const DEFAULT_BUS_SCHEMA = "public"
 const DEFAULT_WORKER_ID = "bus-relay"
@@ -73,13 +74,14 @@ export const createBusDatabaseStore = (config: BusDatabaseStoreConfig): BusStore
     return {
         async writeOutbox(tx: unknown, row: BusOutboxRow): Promise<void> {
             const manager = isEntityManager(tx) ? tx : entityManager
+            const target = isEntityManager(tx) ? outboxSchemaOf(tx, schema) : schema
             const headers = {
                 version: row.version,
                 dedupeKey: row.dedupeKey,
                 correlationId: row.correlationId,
                 occurredAt: row.occurredAt,
             }
-            await callDbFunction(manager, `${schema}.message_outbox_enqueue`, [
+            await callDbFunction(manager, `${target}.message_outbox_enqueue`, [
                 row.id,
                 row.topic,
                 row.topic,
@@ -111,7 +113,8 @@ export const createBusDatabaseStore = (config: BusDatabaseStoreConfig): BusStore
 
         async claimInbox(tx: unknown, consumer: string, dedupeKey: string): Promise<boolean> {
             const manager = isEntityManager(tx) ? tx : entityManager
-            const [row] = await callDbFunction<RawInboxClaimRow>(manager, `${schema}.message_inbox_claim`, [
+            const target = isEntityManager(tx) ? outboxSchemaOf(tx, schema) : schema
+            const [row] = await callDbFunction<RawInboxClaimRow>(manager, `${target}.message_inbox_claim`, [
                 consumer,
                 dedupeKey,
                 "",

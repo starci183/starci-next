@@ -1,4 +1,5 @@
 import type { DynamicModule } from "@nestjs/common"
+import { AppBusModule } from "@modules/integrations/bus"
 import { ClockModule } from "@modules/platform/clock"
 import { DatabaseModule, CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import {
@@ -16,7 +17,7 @@ import { QueueModule } from "@modules/platform/queue"
 import { RetryModule } from "@modules/platform/retry"
 import type { CliAppOptions } from "../cli.options"
 
-/** The clock, ids, logger, selected database connections, outbox-only queues and requests-only jobs shared by CLI commands. */
+/** The clock, ids, logger, selected database connections, the outbox-only bus and queues, and requests-only jobs shared by CLI commands. */
 export const platformModules = (options: CliAppOptions): Array<DynamicModule> => [
     ClockModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
@@ -35,6 +36,9 @@ export const platformModules = (options: CliAppOptions): Array<DynamicModule> =>
     }),
     // The inbox the harness CI service dedupes deliveries with: the cli composes the same HarnessModule as the API.
     InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
+    // Outbox-only bus writer: an event a command publishes lands in the outbox of the database whose transaction writes it, and
+    // that database's worker relays it; core is only the store of a write that names no transaction.
+    AppBusModule.register({ isGlobal: true, outboxOnly: true, schema: "public", connection: CORE_ENTITY_MANAGER }),
     // Outbox-only queue writer and requests-only jobs capability for `cli queues prune` and `cli queues resume`.
     QueueModule.register({ isGlobal: true, outboxOnly: true }),
     JobsModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER, requestsOnly: true }),

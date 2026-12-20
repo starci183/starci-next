@@ -1,5 +1,25 @@
 {
   "events": {
+    "learning.harness-pack-published": {
+      "payload": {
+        "buildJson": "string?",
+        "key": "string",
+        "kind": "string",
+        "packJson": "string",
+        "version": "string"
+      },
+      "version": 1
+    },
+    "learning.lesson-runnable-published": {
+      "payload": {
+        "bugsJson": "string?",
+        "essentialJson": "string",
+        "lessonId": "string",
+        "sourceJson": "string?",
+        "version": "string"
+      },
+      "version": 1
+    },
     "lesson.catalog.updated": {
       "payload": {
         "category": "string",

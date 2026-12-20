@@ -1,9 +1,19 @@
+import type { Type } from "@nestjs/common"
 import type { Secret } from "@modules/platform/config"
+import type { RelayEntitlementPort } from "./relay-entitlement.port"
+import type { RelayHarnessReaderPort } from "./relay-harness.port"
+import type { RelayLessonContentPort } from "./relay-lesson.port"
 
 /** Options of the relay capability: how long a pairing code lives and how many devices each plan may pair. */
 export interface RelayOptions {
     /** Whether this capability is available app-wide. */
     readonly isGlobal?: boolean
+    /** The class that answers the entitlement questions (Premium, readable Essentials parts) from the app's own database. */
+    readonly entitlement: Type<RelayEntitlementPort>
+    /** The class that reads the harness builds and tarballs a paired device runs, from the app's own database. */
+    readonly harness: Type<RelayHarnessReaderPort>
+    /** The class that reads the runnable lessons and their tarballs a paired device runs, from the app's own database. */
+    readonly lessons: Type<RelayLessonContentPort>
     /** The web page a learner confirms a pairing code on. */
     readonly verifyUrl: string
     /** How long a pairing code stays valid, in seconds. */
@@ -15,3 +25,6 @@ export interface RelayOptions {
     /** The sealed Ed25519 PEM manifests are signed with, or null (development and test: a key made per process). */
     readonly manifestSigningKey: Secret | null
 }
+
+/** What `parseRelayConfig` reads from the environment; the entitlement, harness and lesson classes are the app root's choice. */
+export type RelayConfig = Omit<RelayOptions, "entitlement" | "harness" | "lessons">

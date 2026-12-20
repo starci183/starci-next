@@ -4,7 +4,6 @@
 export { MCP_ERROR_KINDS } from "./errors/mcp.error"
 export { MCP_MESSAGES } from "./messages/mcp.messages"
 export { mcpEntities } from "./persistence/entities"
-export { McpIndexModule } from "./mcp-index.module"
 export { McpReindexService } from "./mcp-reindex.service"
 export { McpModule } from "./mcp.module"
 export { McpHttpService, type McpHttpCallParams, type McpHttpRefuseParams } from "./mcp-http.service"

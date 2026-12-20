@@ -314,7 +314,6 @@ environments:
             IDENTITY_DB_SCHEMA: identity
             IDENTITY_DB_POOL_MAX: "20"
             IDENTITY_DB_ACQUIRE_TIMEOUT: 10s
-            NATS_URL: "nats://127.0.0.1:${port.nats}"
             HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
             AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
             AUTH_COOKIE_NAME: starci_next_refresh
@@ -351,7 +350,6 @@ environments:
             COMMERCE_DB_SCHEMA: commerce
             COMMERCE_DB_POOL_MAX: "20"
             COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
-            NATS_URL: "nats://127.0.0.1:${port.nats}"
             HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
             AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
             AUTH_JWT_AUDIENCE: starci-next
@@ -371,8 +369,10 @@ environments:
             COMMERCE_DB_SCHEMA: commerce
             COMMERCE_DB_POOL_MAX: "10"
             COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
-            NATS_URL: "nats://127.0.0.1:${port.nats}"
-            REDIS_URL: "redis://127.0.0.1:${port.redis}"
+            BUS_TRANSPORT: nats
+            BUS_NATS_SERVERS: "nats://127.0.0.1:${port.nats}"
+            QUEUE_REDIS_HOST: 127.0.0.1
+            QUEUE_REDIS_PORT: "${port.redis}"
             MAIL_HOST: 127.0.0.1
             MAIL_PORT: "${port.mail}"
             MAIL_SECURITY: none
@@ -393,7 +393,6 @@ environments:
             CORE_DB_SCHEMA: public
             CORE_DB_POOL_MAX: "20"
             CORE_DB_ACQUIRE_TIMEOUT: 10s
-            NATS_URL: "nats://127.0.0.1:${port.nats}"
             HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
             MCP_PUBLIC_URL: "https://starci-next-api-dev.starci.org/mcp"
             AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
@@ -421,8 +420,10 @@ environments:
             CORE_DB_SCHEMA: public
             CORE_DB_POOL_MAX: "10"
             CORE_DB_ACQUIRE_TIMEOUT: 10s
-            NATS_URL: "nats://127.0.0.1:${port.nats}"
-            REDIS_URL: "redis://127.0.0.1:${port.redis}"
+            BUS_TRANSPORT: nats
+            BUS_NATS_SERVERS: "nats://127.0.0.1:${port.nats}"
+            QUEUE_REDIS_HOST: 127.0.0.1
+            QUEUE_REDIS_PORT: "${port.redis}"
             AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
             QDRANT_URL: "http://127.0.0.1:${port.qdrant}"
             QDRANT_VECTOR_SIZE: "1024"
@@ -440,7 +441,6 @@ environments:
             CAREER_DB_SCHEMA: career
             CAREER_DB_POOL_MAX: "20"
             CAREER_DB_ACQUIRE_TIMEOUT: 10s
-            NATS_URL: "nats://127.0.0.1:${port.nats}"
             HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
             AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
             AUTH_JWT_AUDIENCE: starci-next
@@ -464,8 +464,10 @@ environments:
             CAREER_DB_SCHEMA: career
             CAREER_DB_POOL_MAX: "10"
             CAREER_DB_ACQUIRE_TIMEOUT: 10s
-            NATS_URL: "nats://127.0.0.1:${port.nats}"
-            REDIS_URL: "redis://127.0.0.1:${port.redis}"
+            BUS_TRANSPORT: nats
+            BUS_NATS_SERVERS: "nats://127.0.0.1:${port.nats}"
+            QUEUE_REDIS_HOST: 127.0.0.1
+            QUEUE_REDIS_PORT: "${port.redis}"
             STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
             STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
             STORAGE_REGION: us-east-1
@@ -759,6 +761,10 @@ gates:
 k8s:
   status: deferred
   reason: The two deployed units use k3s, with no separate full Kubernetes target.
+
+# The product branch: every landing on dev runs CI under this profile, so each landed lane gets a dev verdict (PROJECT-LINT-2).
+branches:
+  dev: { gates: { lint: report } }
 
 ci:
   github: {repository: starci183/starci-next, defaultBranch: main, visibility: public}

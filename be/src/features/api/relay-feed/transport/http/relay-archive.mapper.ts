@@ -17,7 +17,7 @@ export const toCourseLabArchiveOptions = (
 
 /** Builds StreamableFile options for a harness pack archive download. */
 export const toHarnessPackOptions = (
-    content: Buffer,
+    content: Uint8Array,
     key: string,
     suffix: RelayHarnessPackSuffix,
 ): RelayArchiveStreamOptions => toHarnessPackStreamOptions(content, key, suffix)

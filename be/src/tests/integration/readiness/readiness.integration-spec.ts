@@ -1,3 +1,4 @@
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { HttpSecurityModule, ReadinessService } from "@modules/platform/http-security"
 import { httpSecurityOf } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
@@ -8,7 +9,7 @@ import { useTestWorld } from "../../world/use-test-world"
  */
 describe("readiness: the required database (integration)", () => {
     const world = useTestWorld({
-        modules: [(w) => HttpSecurityModule.register(httpSecurityOf(w))],
+        modules: [(w) => HttpSecurityModule.register({ ...httpSecurityOf(w), connection: CORE_ENTITY_MANAGER })],
     })
 
     const readiness = (): ReadinessService => world.resolve(ReadinessService)

@@ -55,7 +55,11 @@ export const platformModules = (options: CommerceApiOptions): Array<DynamicModul
         ],
     }),
     CqrsModule.register({ isGlobal: true }),
-    HttpSecurityModule.register({ isGlobal: true, ...options.httpSecurity }),
+    HttpSecurityModule.register({
+        isGlobal: true,
+        ...options.httpSecurity,
+        connection: entityManagerToken("commerce"),
+    }),
     DatabaseModule.register({
         isGlobal: true,
         connections: [options.database],

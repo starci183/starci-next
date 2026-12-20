@@ -298,7 +298,7 @@ export const toLabArchiveStreamOptions = (
 
 /** Builds gzip StreamableFile options for a harness pack archive download. */
 export const toHarnessPackStreamOptions = (
-    content: Buffer,
+    content: Uint8Array,
     key: string,
     suffix: RelayHarnessPackSuffix,
 ): RelayArchiveStreamOptions => ({

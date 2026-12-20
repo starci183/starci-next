@@ -1,21 +1,30 @@
+import { randomBytes } from "node:crypto"
 import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import { harnessRawFiles } from "@tests/fixtures/builders/harness.builder"
 import { CLOCK } from "@modules/platform/clock"
+import { HarnessPackPublishedEvent } from "@modules/events/learning"
+import { BUS, type MessageBus } from "@modules/integrations/bus"
+import { OBJECT_STORAGE_CONTENT, type ObjectStorageContent } from "@modules/integrations/object-storage"
+import { readJson } from "@tests/fixtures/builders/json.builder"
+import { holdContentIn } from "@tests/fixtures/builders/object-storage.builder"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { HarnessErrorCode } from "./errors/harness.error"
 import { convertRawHarness } from "./harness-raw.policy"
 import { HarnessImportService } from "./harness-import.service"
 import { HARNESS_SOURCE, type HarnessSourceReader } from "./harness-source.port"
-import { storeItemsOf } from "./harness-store.policy"
+import { storeItemsOf, type HarnessStoreItem } from "./harness-store.policy"
 import { HarnessContentEntity } from "./persistence/entities/harness-content.entity"
 
 const NOW = new Date("2026-11-17T03:00:00.000Z")
+const BUCKET = "app-objects"
 const ITEMS = storeItemsOf(convertRawHarness(harnessRawFiles()))
 
 interface ContentHashStub {
     readonly contentHash: string
+    readonly version?: string
+    readonly pack?: Buffer
 }
 
 interface HarnessImportStubs {
@@ -47,6 +56,9 @@ const build = async (stubs: HarnessImportStubs = {}, files = harnessRawFiles(), 
     source.exists.mockResolvedValue(present)
     source.read.mockResolvedValue(files)
     const logger = mock<Logger>()
+    const bus = mock<MessageBus>({ publish: jest.fn().mockResolvedValue(undefined) })
+    const content = mock<ObjectStorageContent>()
+    const buckets = holdContentIn(content, BUCKET)
     const moduleRef = await Test.createTestingModule({
         providers: [
             HarnessImportService,
@@ -54,9 +66,11 @@ const build = async (stubs: HarnessImportStubs = {}, files = harnessRawFiles(), 
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: HARNESS_SOURCE, useValue: source },
             { provide: LOGGER, useValue: logger },
+            { provide: BUS, useValue: bus },
+            { provide: OBJECT_STORAGE_CONTENT, useValue: content },
         ],
     }).compile()
-    return { service: moduleRef.get(HarnessImportService), em, transaction, source }
+    return { service: moduleRef.get(HarnessImportService), em, transaction, source, bus, buckets }
 }
 
 describe("HarnessImportService import", () => {
@@ -110,6 +124,118 @@ describe("HarnessImportService import", () => {
 
         expect(reports[0]?.status).toBe("unchanged")
         expect(em.save).toHaveBeenCalledTimes(ITEMS.length - 1)
+    })
+})
+
+describe("HarnessImportService pack announcements", () => {
+    const PACKED = ITEMS.filter((item) => ["build", "doctor-pack", "trap"].includes(item.kind) && item.packFiles !== null)
+
+    it("stores each tarball and build record under its SHA-256 and announces only their claim checks", async () => {
+        const { service, bus, buckets } = await build()
+
+        await service.import({ directory: "/c", ref: "a".repeat(40) })
+
+        expect(PACKED.length).toBeGreaterThan(0)
+        const events = bus.publish.mock.calls.map((call) => call[0])
+        expect(events.every((event) => event.topic === "learning.harness-pack-published")).toBe(true)
+        const payloads = events.map((event) => HarnessPackPublishedEvent.parse(event.payload))
+        expect(payloads.map((payload) => `${payload.kind}:${payload.key}`)).toEqual(
+            PACKED.map((item) => `${item.kind}:${item.key}`),
+        )
+        const built = payloads.find((payload) => payload.kind === "build")
+        expect(built?.version).toBe("a".repeat(40))
+        const objects = buckets.get(BUCKET)
+        expect(payloads.every((payload) => objects?.has(payload.pack.key) === true)).toBe(true)
+        const record = objects?.get(built?.build?.key ?? "")
+        expect(readJson(Buffer.from(record?.bytes ?? new Uint8Array()).toString("utf8"))).toMatchObject({
+            kind: "read",
+            value: { id: built?.key },
+        })
+        // A claim check is a few hundred bytes whatever the size of the tarball it names.
+        expect(Math.max(...events.map((event) => JSON.stringify(event.payload).length))).toBeLessThan(1024)
+    })
+
+    it("announces an unchanged live item again so the career copy converges", async () => {
+        const bus = mock<MessageBus>({ publish: jest.fn().mockResolvedValue(undefined) })
+        const content = mock<ObjectStorageContent>()
+        const buckets = holdContentIn(content, BUCKET)
+        const first: HarnessStoreItem = { kind: "build", key: "shop", order: 0, hash: "h1", content: {}, packFiles: [] }
+        const em = mockEntityManager({
+            findOne: [
+                [
+                    HarnessContentEntity,
+                    contentEntityOf({ contentHash: first.hash, version: "v0", pack: Buffer.from("t") }),
+                ],
+            ],
+        })
+        const transaction = fakeTransaction(em)
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                HarnessImportService,
+                { provide: CORE_ENTITY_MANAGER, useValue: em },
+                { provide: CLOCK, useValue: new FakeClock(NOW) },
+                { provide: HARNESS_SOURCE, useValue: mock<HarnessSourceReader>() },
+                { provide: LOGGER, useValue: mock<Logger>() },
+                { provide: BUS, useValue: bus },
+                { provide: OBJECT_STORAGE_CONTENT, useValue: content },
+            ],
+        }).compile()
+
+        await expect(moduleRef.get(HarnessImportService).store(first, "v1")).resolves.toBe("unchanged")
+
+        expect(transaction.commits).toBe(1)
+        const [call] = bus.publish.mock.calls
+        const announced = HarnessPackPublishedEvent.parse(call?.[0].payload)
+        expect(announced).toMatchObject({ version: "v0", pack: { size: 1 } })
+        expect(Buffer.from(buckets.get(BUCKET)?.get(announced.pack.key)?.bytes ?? new Uint8Array()).toString("utf8")).toBe("t")
+        expect(call?.[2]).toBe("harness-pack:build:shop:h1")
+    })
+})
+
+describe("HarnessImportService pack past the bus limit", () => {
+    it("stores a tarball over 1 MiB in object storage and announces it in a message of a few hundred bytes", async () => {
+        const { service, bus, buckets } = await build({ live: null, version: null })
+        const text = randomBytes(3 * 1024 * 1024).toString("base64")
+        const item: HarnessStoreItem = {
+            kind: "trap",
+            key: "big",
+            order: 0,
+            hash: "h-big",
+            content: {},
+            packFiles: [{ path: "noise.txt", text }],
+        }
+
+        await expect(service.store(item, "v1")).resolves.toBe("created")
+
+        const [call] = bus.publish.mock.calls
+        const wire = JSON.stringify(call?.[0].payload)
+        expect(wire.length).toBeLessThan(1024)
+        const announced = HarnessPackPublishedEvent.parse(call?.[0].payload)
+        expect(announced.pack.size).toBeGreaterThan(1024 * 1024)
+        expect(buckets.get(BUCKET)?.get(announced.pack.key)?.bytes.length).toBe(announced.pack.size)
+    })
+})
+
+describe("HarnessImportService without object storage", () => {
+    it("refuses to announce on a bus with nowhere to store the tarballs, before writing the item", async () => {
+        const em = mockEntityManager({ findOne: [[HarnessContentEntity, null], [HarnessContentEntity, null]] })
+        const transaction = fakeTransaction(em)
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                HarnessImportService,
+                { provide: CORE_ENTITY_MANAGER, useValue: em },
+                { provide: CLOCK, useValue: new FakeClock(NOW) },
+                { provide: HARNESS_SOURCE, useValue: mock<HarnessSourceReader>() },
+                { provide: LOGGER, useValue: mock<Logger>() },
+                { provide: BUS, useValue: mock<MessageBus>() },
+            ],
+        }).compile()
+        const item: HarnessStoreItem = { kind: "trap", key: "t", order: 0, hash: "h1", content: {}, packFiles: [] }
+
+        await expect(moduleRef.get(HarnessImportService).store(item, "v1")).rejects.toMatchObject({
+            code: HarnessErrorCode.ContentStoreMissing,
+        })
+        expect(transaction.commits).toBe(0)
     })
 })
 

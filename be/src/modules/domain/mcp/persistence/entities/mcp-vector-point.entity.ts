@@ -19,13 +19,13 @@ export class McpVectorPointEntity {
     @Column({ name: "locale", type: "text" })
     locale!: string
 
-    /** Content hash of the chunk. */
-    @Column({ name: "content_hash", type: "text" })
+    /** Content hash of the chunk (a SHA-256 hex digest). */
+    @Column({ name: "content_hash", type: "varchar", length: 64 })
     contentHash!: string
 
-    /** Optional lesson part label. */
-    @Column({ name: "part", type: "text", nullable: true })
-    part!: string | null
+    /** Lesson part label of the chunk. */
+    @Column({ name: "part", type: "text" })
+    part!: string
 
     /** Access class (`free` or `premium`). */
     @Column({ name: "access", type: "text" })
