@@ -3,18 +3,20 @@
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import {
+    clockOf,
     PASSWORD_MAX_LENGTH,
     PASSWORD_MIN_LENGTH,
+    RESEND_WAIT_SECONDS,
     useAuthPanel,
     useSignedInGuard,
     type AuthMode,
     type AuthState,
+    type ResendCountdown,
     type SocialProvider,
 } from "@/hooks/auth"
 import { fieldErrorsOf, noticeOf, type Translator } from "@/hooks/authNotices"
 import { githubSignInEnabled, googleSignInEnabled } from "@/modules/config"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
-import { clockOf, RESEND_WAIT_SECONDS, type ResendCountdown } from "./countdown"
 import { AuthPanelBase, type AuthPanelBaseProps, type AuthPanelShape, type AuthSubtitleSegment } from "./component"
 
 /** Props for {@link AuthPanel}. */
