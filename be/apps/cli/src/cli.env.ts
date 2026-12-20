@@ -1,5 +1,5 @@
 import type { EnvSource } from "@modules/platform/config"
-import { parseCoreDatabaseSelection, type DatabaseConnectionOptions } from "@modules/platform/database"
+import { parseCliDatabaseSelection, type DatabaseConnectionOptions } from "@modules/platform/database"
 import { parseCareerConfig } from "@modules/domain/career"
 import { parseEntitlementConfig } from "@modules/domain/entitlement"
 import { parseMcpConfig } from "@modules/domain/mcp"
@@ -8,18 +8,18 @@ import { parseSepayConfig } from "@modules/integrations/sepay"
 import { parsePayosConfig } from "@modules/integrations/payos"
 
 /**
- * Parsed database connection options for the four StarCi Next databases. The core database is required: the inbox and the
- * jobs capability every command composes live on it. The others activate when their `*_DB_URL` is declared.
+ * Parsed database connection options for the four StarCi Next databases. Commerce, core and career are required because
+ * modules the cli registers read them; identity, which none reads, activates only when `IDENTITY_DB_URL` is declared.
  */
 export interface CliDatabasesEnv {
-    /** The identity database connection (`IDENTITY_DB_URL`), or undefined when not selected for this command. */
+    /** The identity database connection (`IDENTITY_DB_URL`), or undefined when it is not declared. */
     readonly identity?: DatabaseConnectionOptions | undefined
-    /** The commerce database connection (`COMMERCE_DB_URL`), or undefined when not selected for this command. */
-    readonly commerce?: DatabaseConnectionOptions | undefined
-    /** The core learning database connection (`CORE_DB_URL`), always declared: the inbox and the jobs capability run on it. */
+    /** The commerce database connection (`COMMERCE_DB_URL`), always declared: the entitlement capability reads it. */
+    readonly commerce: DatabaseConnectionOptions
+    /** The core learning database connection (`CORE_DB_URL`), always declared: the inbox, the jobs and the learning modules read it. */
     readonly core: DatabaseConnectionOptions
-    /** The career database connection (`CAREER_DB_URL`), or undefined when not selected for this command. */
-    readonly career?: DatabaseConnectionOptions | undefined
+    /** The career database connection (`CAREER_DB_URL`), always declared: the career and project capabilities read it. */
+    readonly career: DatabaseConnectionOptions
 }
 
 /** The cli environment values required before composition. */
@@ -43,12 +43,12 @@ export interface CliEnv {
 }
 
 /**
- * Reads the cli environment before composition; secrets use `_FILE` first. `CORE_DB_URL` is required and its absence
- * refuses with `CONFIG_KEY_MISSING` naming the key; the other database connections activate when their `*_DB_URL` is declared.
+ * Reads the cli environment before composition; secrets use `_FILE` first. `COMMERCE_DB_URL`, `CORE_DB_URL` and
+ * `CAREER_DB_URL` are required and an absent one refuses with `CONFIG_KEY_MISSING` naming the key; `IDENTITY_DB_URL` is optional.
  */
 export const readCliEnv = (env: EnvSource): CliEnv => {
-    // Core is required: the inbox and the jobs capability of every command run against the core database.
-    const { connections, ...databases } = parseCoreDatabaseSelection(env)
+    // Commerce, core and career are required: the entitlement, learning, career and project modules every command composes read them.
+    const { connections, ...databases } = parseCliDatabaseSelection(env)
     return {
         databases,
         databaseConnections: connections,
