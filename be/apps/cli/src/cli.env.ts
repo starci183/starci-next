@@ -1,5 +1,5 @@
 import type { EnvSource } from "@modules/platform/config"
-import { parseDatabaseConfig, type DatabaseConnectionOptions } from "@modules/platform/database"
+import { parseCoreDatabaseSelection, type DatabaseConnectionOptions } from "@modules/platform/database"
 import { parseCareerConfig } from "@modules/domain/career"
 import { parseEntitlementConfig } from "@modules/domain/entitlement"
 import { parseMcpConfig } from "@modules/domain/mcp"
@@ -7,16 +7,19 @@ import { parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
 import { parseSepayConfig } from "@modules/integrations/sepay"
 import { parsePayosConfig } from "@modules/integrations/payos"
 
-/** Parsed database connection options for the four StarCi Next databases; each activates when its `*_DB_URL` is declared. */
+/**
+ * Parsed database connection options for the four StarCi Next databases. The core database is required: the inbox and the
+ * jobs capability every command composes live on it. The others activate when their `*_DB_URL` is declared.
+ */
 export interface CliDatabasesEnv {
     /** The identity database connection (`IDENTITY_DB_URL`), or undefined when not selected for this command. */
-    readonly identity?: ReturnType<typeof parseDatabaseConfig> | undefined
+    readonly identity?: DatabaseConnectionOptions | undefined
     /** The commerce database connection (`COMMERCE_DB_URL`), or undefined when not selected for this command. */
-    readonly commerce?: ReturnType<typeof parseDatabaseConfig> | undefined
-    /** The core learning database connection (`CORE_DB_URL`), or undefined when not selected for this command. */
-    readonly core?: ReturnType<typeof parseDatabaseConfig> | undefined
+    readonly commerce?: DatabaseConnectionOptions | undefined
+    /** The core learning database connection (`CORE_DB_URL`), always declared: the inbox and the jobs capability run on it. */
+    readonly core: DatabaseConnectionOptions
     /** The career database connection (`CAREER_DB_URL`), or undefined when not selected for this command. */
-    readonly career?: ReturnType<typeof parseDatabaseConfig> | undefined
+    readonly career?: DatabaseConnectionOptions | undefined
 }
 
 /** The cli environment values required before composition. */
@@ -39,22 +42,16 @@ export interface CliEnv {
     readonly mcp: ReturnType<typeof parseMcpConfig>
 }
 
-/** Reads the cli environment before composition; database connections activate when their `*_DB_URL` is declared, and secrets use `_FILE` first. */
+/**
+ * Reads the cli environment before composition; secrets use `_FILE` first. `CORE_DB_URL` is required and its absence
+ * refuses with `CONFIG_KEY_MISSING` naming the key; the other database connections activate when their `*_DB_URL` is declared.
+ */
 export const readCliEnv = (env: EnvSource): CliEnv => {
-    const databases: CliDatabasesEnv = {
-        identity: env.has("IDENTITY_DB_URL") ? parseDatabaseConfig(env, "identity") : undefined,
-        commerce: env.has("COMMERCE_DB_URL") ? parseDatabaseConfig(env, "commerce") : undefined,
-        core: env.has("CORE_DB_URL") ? parseDatabaseConfig(env, "core") : undefined,
-        career: env.has("CAREER_DB_URL") ? parseDatabaseConfig(env, "career") : undefined,
-    }
-    const databaseConnections: Array<DatabaseConnectionOptions> = []
-    if (databases.identity !== undefined) databaseConnections.push(databases.identity)
-    if (databases.commerce !== undefined) databaseConnections.push(databases.commerce)
-    if (databases.core !== undefined) databaseConnections.push(databases.core)
-    if (databases.career !== undefined) databaseConnections.push(databases.career)
+    // Core is required: the inbox and the jobs capability of every command run against the core database.
+    const { connections, ...databases } = parseCoreDatabaseSelection(env)
     return {
         databases,
-        databaseConnections,
+        databaseConnections: connections,
         sepay: parseSepayConfig(env),
         payos: parsePayosConfig(env),
         aiGateway: parseAiGatewayConfig(env),

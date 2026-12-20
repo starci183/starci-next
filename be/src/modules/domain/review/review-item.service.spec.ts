@@ -313,3 +313,53 @@ describe("ReviewItemService submitRetrieval", () => {
         expect(retrieval.content.activity).not.toHaveBeenCalled()
     })
 })
+
+describe("ReviewItemService stale revisions", () => {
+    it("refuses a stale revision when a grade landed since the read, and reveals nothing", async () => {
+        const { service, em } = await build(stateRowOf({ last_revision: 4 }), cardRowOf())
+        em.update.mockResolvedValueOnce({ affected: 0, generatedMaps: [], raw: [] })
+
+        await expect(service.flip(REVIEW_LEARNER, CARD_ID, "en")).rejects.toMatchObject({
+            code: ReviewErrorCode.RevisionConflict,
+        })
+        expect(em.update).toHaveBeenCalledWith(
+            ReviewStateEntity,
+            { learnerId: REVIEW_LEARNER, itemId: CARD_ID, lastRevision: 4 },
+            { flippedRevision: 5 },
+        )
+    })
+
+    it("treats an update that reports no row count as a stale revision", async () => {
+        const { service, em } = await build(stateRowOf(), cardRowOf())
+        em.update.mockResolvedValueOnce({ generatedMaps: [], raw: [] })
+
+        await expect(service.flip(REVIEW_LEARNER, CARD_ID, "en")).rejects.toMatchObject({
+            code: ReviewErrorCode.RevisionConflict,
+        })
+    })
+
+    it("refuses a stale revision when a grade landed between the check and the write, and shows no sample answer", async () => {
+        const { service, em } = await build(retrievalState({ last_revision: 1 }), null)
+        em.update.mockResolvedValueOnce({ affected: 0, generatedMaps: [], raw: [] })
+
+        await expect(
+            service.submitRetrieval(REVIEW_LEARNER, RETRIEVAL_ID, 2, "My own words", "vi"),
+        ).rejects.toMatchObject({
+            code: ReviewErrorCode.RevisionConflict,
+        })
+        expect(em.update).toHaveBeenCalledWith(
+            ReviewStateEntity,
+            { learnerId: REVIEW_LEARNER, itemId: RETRIEVAL_ID, lastRevision: 1 },
+            { flippedRevision: 2 },
+        )
+    })
+
+    it("treats a retrieval write that reports no row count as a stale revision", async () => {
+        const { service, em } = await build(retrievalState(), null)
+        em.update.mockResolvedValueOnce({ generatedMaps: [], raw: [] })
+
+        await expect(service.submitRetrieval(REVIEW_LEARNER, RETRIEVAL_ID, 1, "x", "vi")).rejects.toMatchObject({
+            code: ReviewErrorCode.RevisionConflict,
+        })
+    })
+})

@@ -4,14 +4,14 @@ import type { SepayOptions } from "@modules/integrations/sepay"
 import type { PayosOptions } from "@modules/integrations/payos"
 import type { CliEnv } from "./cli.env"
 
-/** Optional database connections handed to the cli composition root. */
+/** The database connections handed to the cli composition root: core always, the others when declared. */
 export interface CliDatabaseOptions {
     /** The identity database connection, when declared. */
     readonly identity?: DatabaseConnectionOptions | undefined
     /** The commerce database connection, when declared. */
     readonly commerce?: DatabaseConnectionOptions | undefined
-    /** The core learning database connection, when declared. */
-    readonly core?: DatabaseConnectionOptions | undefined
+    /** The core learning database connection, always declared: the inbox and the jobs capability run on it. */
+    readonly core: DatabaseConnectionOptions
     /** The career database connection, when declared. */
     readonly career?: DatabaseConnectionOptions | undefined
 }

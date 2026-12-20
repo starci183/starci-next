@@ -143,16 +143,21 @@ export class ReviewItemService {
         return { correct: choice === cloze.term }
     }
 
-    /** Reveals the answer of a card with its cloze terms, and the days each grade would give. */
+    /**
+     * Reveals the answer of a card with its cloze terms, and the days each grade would give. Refuses with a revision
+     * conflict when the item was graded since it was read, so a stale revision never reveals or marks anything.
+     */
     async flip(learnerId: string, itemId: string, locale: ReviewLocale): Promise<ReviewFlipView> {
         const { state, card } = await this.hold(learnerId, itemId)
         if (card === null) throw new ReviewError({ code: ReviewErrorCode.AnswerInvalid })
         const revision = state.last_revision + 1
-        await this.entityManager.update(
+        const flipped = await this.entityManager.update(
             ReviewStateEntity,
             { learnerId, itemId, lastRevision: revision - 1 },
             { flippedRevision: revision },
         )
+        // A grade landed between the read and the flip: the revision is stale and nothing was marked flipped.
+        if ((flipped.affected ?? 0) === 0) throw new ReviewError({ code: ReviewErrorCode.RevisionConflict })
         return {
             itemId,
             revision,
@@ -161,7 +166,10 @@ export class ReviewItemService {
         }
     }
 
-    /** Stores the written answer of a learner to a retrieval item, then shows the sample answer of the lesson. */
+    /**
+     * Stores the written answer of a learner to a retrieval item, then shows the sample answer of the lesson. Refuses
+     * with a revision conflict when the revision is not the next one, also when a grade lands between the check and the write.
+     */
     async submitRetrieval(
         learnerId: string,
         itemId: string,
@@ -183,11 +191,13 @@ export class ReviewItemService {
                 .values({ learnerId, itemId, revision, answerText: answer, submittedAt: this.clock.now() })
                 .orIgnore()
                 .execute()
-            await manager.update(
+            const marked = await manager.update(
                 ReviewStateEntity,
                 { learnerId, itemId, lastRevision: revision - 1 },
                 { flippedRevision: revision },
             )
+            // A grade landed after the revision check: refuse, and the rollback drops the answer stored above.
+            if ((marked.affected ?? 0) === 0) throw new ReviewError({ code: ReviewErrorCode.RevisionConflict })
         })
         const sample = found.activity.answer?.sampleAnswer ?? found.activity.answer?.explanation ?? ""
         const retry = this.scheduler.scheduleRetrieval("again").intervalDays
