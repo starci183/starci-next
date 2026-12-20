@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing"
 import { EnvSource } from "@modules/platform/config"
-import { parseCoreDatabaseSelection } from "./database-config.mapper"
+import { parseCliDatabaseSelection } from "./database-config.mapper"
 
 const MAPPER = Symbol("DATABASE_CONFIG_MAPPER")
 
@@ -9,13 +9,14 @@ const KEY_MISSING = "CONFIG_KEY_MISSING"
 
 const DB_URL = "postgresql://app_be@127.0.0.1:5432/postgres"
 
-const CORE = { CORE_DB_URL: DB_URL, CORE_DB_SCHEMA: "public" }
+const IDENTITY = { IDENTITY_DB_URL: DB_URL, IDENTITY_DB_SCHEMA: "identity" }
 
-const OTHERS = {
-    IDENTITY_DB_URL: DB_URL,
-    IDENTITY_DB_SCHEMA: "identity",
+/** The three databases the modules of the cli read. */
+const REQUIRED = {
     COMMERCE_DB_URL: DB_URL,
     COMMERCE_DB_SCHEMA: "commerce",
+    CORE_DB_URL: DB_URL,
+    CORE_DB_SCHEMA: "public",
     CAREER_DB_URL: DB_URL,
     CAREER_DB_SCHEMA: "career",
 }
@@ -31,60 +32,65 @@ const thrown = (call: () => unknown): unknown => {
 }
 
 /** The mapper under test, resolved through a testing module. */
-const mapper = async (): Promise<typeof parseCoreDatabaseSelection> => {
+const mapper = async (): Promise<typeof parseCliDatabaseSelection> => {
     const moduleRef = await Test.createTestingModule({
-        providers: [{ provide: MAPPER, useValue: parseCoreDatabaseSelection }],
+        providers: [{ provide: MAPPER, useValue: parseCliDatabaseSelection }],
     }).compile()
-    return moduleRef.get<typeof parseCoreDatabaseSelection>(MAPPER)
+    return moduleRef.get<typeof parseCliDatabaseSelection>(MAPPER)
 }
 
-describe("parseCoreDatabaseSelection refusals", () => {
-    it("refuses without CORE_DB_URL and names the key, since the inbox and the jobs run on the core database", async () => {
-        const parse = await mapper()
+describe("parseCliDatabaseSelection refusals", () => {
+    it.each(["COMMERCE_DB_URL", "CORE_DB_URL", "CAREER_DB_URL"])(
+        "refuses without %s and names the key, since a module the cli registers reads that database",
+        async (key) => {
+            const parse = await mapper()
+            const values: Record<string, string | undefined> = { ...IDENTITY, ...REQUIRED, [key]: undefined }
 
-        expect(thrown(() => parse(new EnvSource({ ...OTHERS, CORE_DB_SCHEMA: "public" })))).toMatchObject({
-            code: KEY_MISSING,
-            params: { key: "CORE_DB_URL" },
-        })
-    })
+            expect(thrown(() => parse(new EnvSource(values)))).toMatchObject({
+                code: KEY_MISSING,
+                params: { key },
+            })
+        },
+    )
 
-    it("refuses an empty CORE_DB_URL the same way as a missing one", async () => {
-        const parse = await mapper()
+    it.each(["COMMERCE_DB_URL", "CORE_DB_URL", "CAREER_DB_URL"])(
+        "refuses an empty %s the same way as a missing one",
+        async (key) => {
+            const parse = await mapper()
 
-        expect(thrown(() => parse(new EnvSource({ ...OTHERS, ...CORE, CORE_DB_URL: "" })))).toMatchObject({
-            code: KEY_MISSING,
-            params: { key: "CORE_DB_URL" },
-        })
-    })
+            expect(thrown(() => parse(new EnvSource({ ...REQUIRED, [key]: "" })))).toMatchObject({
+                code: KEY_MISSING,
+                params: { key },
+            })
+        },
+    )
 })
 
-describe("parseCoreDatabaseSelection connections", () => {
-    it("opens the core database alone when no other database is declared", async () => {
+describe("parseCliDatabaseSelection connections", () => {
+    it("opens commerce, core and career without identity, which no module of the cli reads", async () => {
         const parse = await mapper()
 
-        const selection = parse(new EnvSource(CORE))
+        const selection = parse(new EnvSource(REQUIRED))
 
-        expect(selection.core).toMatchObject({ name: "core", schema: "public" })
-        expect(selection.core.url.reveal()).toBe(DB_URL)
-        expect(selection.core).toMatchObject({ poolMax: 20, acquireTimeoutMs: 10_000 })
         expect(selection.identity).toBeUndefined()
-        expect(selection.commerce).toBeUndefined()
-        expect(selection.career).toBeUndefined()
-        expect(selection.connections.map((connection) => connection.name)).toEqual(["core"])
+        expect(selection.commerce).toMatchObject({ name: "commerce", schema: "commerce" })
+        expect(selection.core).toMatchObject({ name: "core", schema: "public", poolMax: 20, acquireTimeoutMs: 10_000 })
+        expect(selection.core.url.reveal()).toBe(DB_URL)
+        expect(selection.career).toMatchObject({ name: "career", schema: "career" })
+        expect(selection.connections.map((connection) => connection.name)).toEqual(["commerce", "core", "career"])
     })
 
-    it("opens every declared database in registration order", async () => {
+    it("opens a declared identity database first, in registration order", async () => {
         const parse = await mapper()
 
-        const selection = parse(new EnvSource({ ...OTHERS, ...CORE }))
+        const selection = parse(new EnvSource({ ...IDENTITY, ...REQUIRED }))
 
+        expect(selection.identity).toMatchObject({ name: "identity", schema: "identity" })
         expect(selection.connections.map((connection) => connection.name)).toEqual([
             "identity",
             "commerce",
             "core",
             "career",
         ])
-        expect(selection.identity).toMatchObject({ name: "identity", schema: "identity" })
-        expect(selection.career).toMatchObject({ name: "career", schema: "career" })
     })
 })

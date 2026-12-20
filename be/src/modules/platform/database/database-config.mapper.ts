@@ -48,37 +48,33 @@ export const parseDatabaseConfig = (env: EnvSource, name: DatabaseName): Databas
 }
 
 /**
- * The databases of an app that spans all four (the cli): the core database always, since the inbox and the jobs capability
- * it composes run on it, and each of the others only when its `*_DB_URL` is declared.
+ * The databases of the cli, matched to the modules it registers: core (the inbox, the jobs and the learning modules),
+ * commerce (the entitlement capability) and career (the career and project capabilities) are always opened; identity,
+ * which no module of the cli reads, only when `IDENTITY_DB_URL` is declared.
  */
-export interface CoreDatabaseSelection {
+export interface CliDatabaseSelection {
     /** The identity database connection (`IDENTITY_DB_URL`), or undefined when it is not declared. */
     readonly identity: DatabaseConnectionOptions | undefined
-    /** The commerce database connection (`COMMERCE_DB_URL`), or undefined when it is not declared. */
-    readonly commerce: DatabaseConnectionOptions | undefined
-    /** The core learning database connection (`CORE_DB_URL`), always present. */
+    /** The commerce database connection (`COMMERCE_DB_URL`), always present: the entitlement capability reads it. */
+    readonly commerce: DatabaseConnectionOptions
+    /** The core learning database connection (`CORE_DB_URL`), always present: the inbox, the jobs and the learning modules read it. */
     readonly core: DatabaseConnectionOptions
-    /** The career database connection (`CAREER_DB_URL`), or undefined when it is not declared. */
-    readonly career: DatabaseConnectionOptions | undefined
-    /** The connections to open, in registration order: identity, commerce, core, career. */
+    /** The career database connection (`CAREER_DB_URL`), always present: the career and project capabilities read it. */
+    readonly career: DatabaseConnectionOptions
+    /** The connections to open, in registration order: identity when declared, then commerce, core and career. */
     readonly connections: ReadonlyArray<DatabaseConnectionOptions>
 }
 
-/** The connection of an optional database, or undefined when its `<KEY>` is not declared. */
-const declaredDatabase = (env: EnvSource, key: string, name: DatabaseName): DatabaseConnectionOptions | undefined =>
-    env.has(key) ? parseDatabaseConfig(env, name) : undefined
-
 /**
- * Reads the databases of an app anchored on the core database. A missing or empty `CORE_DB_URL` refuses at boot with
- * `CONFIG_KEY_MISSING` naming the key, instead of composing the inbox and the jobs over a connection that is never opened.
+ * Reads the databases of the cli. A missing or empty `COMMERCE_DB_URL`, `CORE_DB_URL` or `CAREER_DB_URL` refuses at boot
+ * with `CONFIG_KEY_MISSING` naming the key, instead of composing a module over a connection that is never opened.
  */
-export const parseCoreDatabaseSelection = (env: EnvSource): CoreDatabaseSelection => {
-    const identity = declaredDatabase(env, "IDENTITY_DB_URL", "identity")
-    const commerce = declaredDatabase(env, "COMMERCE_DB_URL", "commerce")
+export const parseCliDatabaseSelection = (env: EnvSource): CliDatabaseSelection => {
+    const identity = env.has("IDENTITY_DB_URL") ? parseDatabaseConfig(env, "identity") : undefined
+    const commerce = parseDatabaseConfig(env, "commerce")
     const core = parseDatabaseConfig(env, "core")
-    const career = declaredDatabase(env, "CAREER_DB_URL", "career")
-    const connections = [identity, commerce, core, career].filter(
-        (connection): connection is DatabaseConnectionOptions => connection !== undefined,
-    )
+    const career = parseDatabaseConfig(env, "career")
+    const required = [commerce, core, career]
+    const connections = identity === undefined ? required : [identity, ...required]
     return { identity, commerce, core, career, connections }
 }
