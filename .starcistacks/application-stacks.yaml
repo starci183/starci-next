@@ -301,86 +301,7 @@ environments:
         # The core api runs compiled (Nest reads GraphQL field types from the decorator metadata only tsc emits); the cli of the migrate seed step is in the same build.
         - {name: build-be, argv: [npm, run, build:be], heavy: build}
       processes:
-        - name: identity-api
-          argv: [node, dist/apps/identity-api/src/main.js]
-          cwd: be
-          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/identity-api/src/main.js]}
-          port: identity-api
-          files: [AUTH_JWT_PRIVATE_KEY, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
-          env:
-            NODE_ENV: development
-            PORT: "${port.identity-api}"
-            IDENTITY_DB_URL_FILE: "${data}/db/identity.url"
-            IDENTITY_DB_SCHEMA: identity
-            IDENTITY_DB_POOL_MAX: "20"
-            IDENTITY_DB_ACQUIRE_TIMEOUT: 10s
-            HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
-            AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
-            AUTH_COOKIE_NAME: starci_next_refresh
-            AUTH_WEB_ORIGIN: "https://starci-next-app-dev.starci.org"
-            AUTH_JWT_AUDIENCE: starci-next
-            AUTH_JWT_KEY_ID: dev-1
-            GOOGLE_CLIENT_ID: 512819497617-o3sk1rphqs3rs3qlkdbfo8jnr0gk34uj.apps.googleusercontent.com
-            GOOGLE_CALLBACK_URL: "https://starci-next-api-dev.starci.org/auth/google/callback"
-            GITHUB_CLIENT_ID: Ov23liIxFJxA16mDHckA
-            GITHUB_CALLBACK_URL: "https://starci-next-api-dev.starci.org/auth/github/callback"
-            STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
-            STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
-            STORAGE_REGION: us-east-1
-            STORAGE_BUCKET: starci-next-dev
-            MAIL_HOST: 127.0.0.1
-            MAIL_PORT: "${port.mail}"
-            MAIL_SECURITY: none
-            MAIL_FROM: no-reply@starci-next.localhost
-            MAIL_FROM_NAME: Starci Next
-            MAIL_DEFAULT_LANGUAGE: en
-            HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
-            HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
-          health: {url: "http://localhost:${port.identity-api}/health/live"}
-        - name: commerce-api
-          argv: [node, dist/apps/commerce-api/src/main.js]
-          cwd: be
-          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/commerce-api/src/main.js]}
-          port: commerce-api
-          files: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]
-          env:
-            NODE_ENV: development
-            PORT: "${port.commerce-api}"
-            COMMERCE_DB_URL_FILE: "${data}/db/commerce.url"
-            COMMERCE_DB_SCHEMA: commerce
-            COMMERCE_DB_POOL_MAX: "20"
-            COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
-            HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
-            AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
-            AUTH_JWT_AUDIENCE: starci-next
-            PAYOS_CLIENT_ID: sandbox-placeholder-payos-client-id
-            SEPAY_MERCHANT_ID: sandbox-placeholder-sepay-merchant-id
-            HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
-            HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
-          health: {url: "http://localhost:${port.commerce-api}/health/live"}
-        - name: commerce-worker
-          argv: [node, dist/apps/commerce-worker/src/main.js]
-          cwd: be
-          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/commerce-worker/src/main.js]}
-          files: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]
-          env:
-            NODE_ENV: development
-            COMMERCE_DB_URL_FILE: "${data}/db/commerce.url"
-            COMMERCE_DB_SCHEMA: commerce
-            COMMERCE_DB_POOL_MAX: "10"
-            COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
-            BUS_TRANSPORT: nats
-            BUS_NATS_SERVERS: "nats://127.0.0.1:${port.nats}"
-            QUEUE_REDIS_HOST: 127.0.0.1
-            QUEUE_REDIS_PORT: "${port.redis}"
-            MAIL_HOST: 127.0.0.1
-            MAIL_PORT: "${port.mail}"
-            MAIL_SECURITY: none
-            MAIL_FROM: no-reply@starci-next.localhost
-            MAIL_FROM_NAME: Starci Next
-            MAIL_DEFAULT_LANGUAGE: en
-            PAYOS_CLIENT_ID: sandbox-placeholder-payos-client-id
-            SEPAY_MERCHANT_ID: sandbox-placeholder-sepay-merchant-id
+        # The dev seed inherits the first process environment and writes to core with the app role.
         - name: learning-api
           argv: [node, dist/apps/learning-api/src/main.js]
           cwd: be
@@ -410,6 +331,86 @@ environments:
             HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
             HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
           health: {url: "http://localhost:${port.learning-api}/health/live"}
+        - name: identity-api
+          database: {name: identity, urlEnv: IDENTITY_DB_URL}
+          argv: [node, dist/apps/identity-api/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/identity-api/src/main.js]}
+          port: identity-api
+          files: [AUTH_JWT_PRIVATE_KEY, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_SECRET, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
+          env:
+            NODE_ENV: development
+            PORT: "${port.identity-api}"
+            IDENTITY_DB_SCHEMA: identity
+            IDENTITY_DB_POOL_MAX: "20"
+            IDENTITY_DB_ACQUIRE_TIMEOUT: 10s
+            HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
+            AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
+            AUTH_COOKIE_NAME: starci_next_refresh
+            AUTH_WEB_ORIGIN: "https://starci-next-app-dev.starci.org"
+            AUTH_JWT_AUDIENCE: starci-next
+            AUTH_JWT_KEY_ID: dev-1
+            GOOGLE_CLIENT_ID: 512819497617-o3sk1rphqs3rs3qlkdbfo8jnr0gk34uj.apps.googleusercontent.com
+            GOOGLE_CALLBACK_URL: "https://starci-next-api-dev.starci.org/auth/google/callback"
+            GITHUB_CLIENT_ID: Ov23liIxFJxA16mDHckA
+            GITHUB_CALLBACK_URL: "https://starci-next-api-dev.starci.org/auth/github/callback"
+            STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
+            STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
+            STORAGE_REGION: us-east-1
+            STORAGE_BUCKET: starci-next-dev
+            MAIL_HOST: 127.0.0.1
+            MAIL_PORT: "${port.mail}"
+            MAIL_SECURITY: none
+            MAIL_FROM: no-reply@starci-next.localhost
+            MAIL_FROM_NAME: Starci Next
+            MAIL_DEFAULT_LANGUAGE: en
+            HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
+            HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
+          health: {url: "http://localhost:${port.identity-api}/health/live"}
+        - name: commerce-api
+          database: {name: commerce, urlEnv: COMMERCE_DB_URL}
+          argv: [node, dist/apps/commerce-api/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/commerce-api/src/main.js]}
+          port: commerce-api
+          files: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]
+          env:
+            NODE_ENV: development
+            PORT: "${port.commerce-api}"
+            COMMERCE_DB_SCHEMA: commerce
+            COMMERCE_DB_POOL_MAX: "20"
+            COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
+            HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
+            AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
+            AUTH_JWT_AUDIENCE: starci-next
+            PAYOS_CLIENT_ID: sandbox-placeholder-payos-client-id
+            SEPAY_MERCHANT_ID: sandbox-placeholder-sepay-merchant-id
+            HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
+            HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
+          health: {url: "http://localhost:${port.commerce-api}/health/live"}
+        - name: commerce-worker
+          database: {name: commerce, urlEnv: COMMERCE_DB_URL}
+          argv: [node, dist/apps/commerce-worker/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/commerce-worker/src/main.js]}
+          files: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY, SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]
+          env:
+            NODE_ENV: development
+            COMMERCE_DB_SCHEMA: commerce
+            COMMERCE_DB_POOL_MAX: "10"
+            COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
+            BUS_TRANSPORT: nats
+            BUS_NATS_SERVERS: "nats://127.0.0.1:${port.nats}"
+            QUEUE_REDIS_HOST: 127.0.0.1
+            QUEUE_REDIS_PORT: "${port.redis}"
+            MAIL_HOST: 127.0.0.1
+            MAIL_PORT: "${port.mail}"
+            MAIL_SECURITY: none
+            MAIL_FROM: no-reply@starci-next.localhost
+            MAIL_FROM_NAME: Starci Next
+            MAIL_DEFAULT_LANGUAGE: en
+            PAYOS_CLIENT_ID: sandbox-placeholder-payos-client-id
+            SEPAY_MERCHANT_ID: sandbox-placeholder-sepay-merchant-id
         - name: learning-worker
           argv: [node, dist/apps/learning-worker/src/main.js]
           cwd: be
@@ -429,6 +430,7 @@ environments:
             QDRANT_VECTOR_SIZE: "1024"
             MCP_EMBED_URL: "https://embed.starci.org/v1"
         - name: career-api
+          database: {name: career, urlEnv: CAREER_DB_URL}
           argv: [node, dist/apps/career-api/src/main.js]
           cwd: be
           serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/career-api/src/main.js]}
@@ -437,7 +439,6 @@ environments:
           env:
             NODE_ENV: development
             PORT: "${port.career-api}"
-            CAREER_DB_URL_FILE: "${data}/db/career.url"
             CAREER_DB_SCHEMA: career
             CAREER_DB_POOL_MAX: "20"
             CAREER_DB_ACQUIRE_TIMEOUT: 10s
@@ -454,13 +455,13 @@ environments:
             HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
           health: {url: "http://localhost:${port.career-api}/health/live"}
         - name: career-worker
+          database: {name: career, urlEnv: CAREER_DB_URL}
           argv: [node, dist/apps/career-worker/src/main.js]
           cwd: be
           serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/career-worker/src/main.js]}
           files: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
           env:
             NODE_ENV: development
-            CAREER_DB_URL_FILE: "${data}/db/career.url"
             CAREER_DB_SCHEMA: career
             CAREER_DB_POOL_MAX: "10"
             CAREER_DB_ACQUIRE_TIMEOUT: 10s
