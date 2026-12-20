@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The run module takes no options yet. */
-export type RunTaskCliOptions = Record<string, never>
+export type RunTaskCliOptions = EmptyOptions

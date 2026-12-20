@@ -7,9 +7,13 @@ import type { ExperienceNotificationKind, ExperienceNotificationParams } from ".
 
 /** Payload for publishing a career notification onto the application bus. */
 export interface PublishCareerNotificationParams {
+    /** Id of the learner the notification is sent to. */
     readonly learnerId: string
+    /** Which career notification to publish, such as an experience verified or returned. */
     readonly kind: ExperienceNotificationKind
+    /** Values that fill the notification template, keyed by placeholder name. */
     readonly params: ExperienceNotificationParams
+    /** Destination the learner is sent to; together with the learner and kind it forms the dedupe key. */
     readonly link: string
 }
 

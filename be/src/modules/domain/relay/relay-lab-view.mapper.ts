@@ -19,19 +19,25 @@ import { logTailOf } from "./relay-lab.policy"
 
 /** Parsed visible tests snapshot stored in `relay_lab_states.tests`. */
 export interface LabTestsSnapshot {
+    /** Commit the visible tests were read at, from the stored snapshot. */
     readonly commit: string
+    /** Visible test results the learner's lab reported at that commit. */
     readonly tests: ReadonlyArray<RelayLabTestFact>
 }
 
 /** Parsed mirrored files snapshot stored in `relay_lab_states.files`. */
 export interface LabFilesSnapshot {
+    /** Commit the mirrored files were read at, from the stored snapshot. */
     readonly commit: string
+    /** Mirrored lab files, each with its path, hash and text (null when the file is not stored as text). */
     readonly files: ReadonlyArray<RelayLabFileFact>
 }
 
 /** One log chunk row. */
 export interface LabLogRow {
+    /** Service the log chunk belongs to, matching a service name of the lab contract. */
     readonly checkId: string
+    /** Text of one log chunk; the newest chunks come first in the query rows. */
     readonly body: string
 }
 

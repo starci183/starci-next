@@ -118,19 +118,6 @@ interface MineData {
     readonly myPremium: PremiumBody
 }
 
-interface PremiumUntilRow {
-    readonly premium_until: Date
-}
-
-interface OrderCodeRow {
-    readonly order_code: string
-}
-
-interface PurchaseRow {
-    readonly status: string
-    readonly amount_vnd: number
-}
-
 interface AttemptRow {
     readonly activity_id: string
     readonly phase: string

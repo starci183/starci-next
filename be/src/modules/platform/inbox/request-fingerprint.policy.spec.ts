@@ -1,6 +1,11 @@
 import { Test } from "@nestjs/testing"
 import { IdempotencyError, IdempotencyErrorCode } from "@modules/platform/idempotency"
 import { requestFingerprint } from "./request-fingerprint.policy"
+import {
+    ACCENTED_KEY,
+    PRIVATE_USE_KEY,
+    SUPPLEMENTARY_KEY,
+} from "@tests/fixtures/i18n/request-fingerprint-spec.messages"
 
 const FINGERPRINT = Symbol("fingerprint")
 const build = async () => {
@@ -22,9 +27,11 @@ describe("requestFingerprint", () => {
 
     it("keeps binary UTF-16 key order for non-ASCII and supplementary Unicode keys", async () => {
         const fingerprint = await build()
-        const body = { "\uE000": 5, "\u{1F600}": 4, "\u00E9": 1, a: 3, Z: 2 }
+        const body = { [PRIVATE_USE_KEY]: 5, [SUPPLEMENTARY_KEY]: 4, [ACCENTED_KEY]: 1, a: 3, Z: 2 }
 
-        expect(fingerprint(body)).toBe(fingerprint({ Z: 2, a: 3, "\u00E9": 1, "\u{1F600}": 4, "\uE000": 5 }))
+        expect(fingerprint(body)).toBe(
+            fingerprint({ Z: 2, a: 3, [ACCENTED_KEY]: 1, [SUPPLEMENTARY_KEY]: 4, [PRIVATE_USE_KEY]: 5 }),
+        )
         expect(fingerprint(body)).toBe("6eb3469044da5c7df68404ba05b90306384fc773ad605d4de06321a2092ff365")
     })
 

@@ -5,7 +5,7 @@ import {
     Button,
     CopyField,
     DataTable,
-    DisclosureList,
+    Accordion,
     Heading,
     Input,
     Page,
@@ -111,12 +111,13 @@ const GuideRegion = (props: RegionProps) => {
                             </Stack>
                         ))}
                         {extraSteps.length === 0 ? null : (
-                            <DisclosureList
+                            <Accordion
+                                allowsMultipleExpanded
                                 label={props.screen.on.moreStepsLabel(extraSteps.length)}
                                 items={extraSteps.map((step, index) => ({
                                     id: step.id,
                                     title: `${index + STEPS_IN_FULL + 1}. ${step.title}`,
-                                    body: <RichMarkdown source={step.markdown} labels={common.markdown} />,
+                                    content: <RichMarkdown source={step.markdown} labels={common.markdown} />,
                                 }))}
                             />
                         )}

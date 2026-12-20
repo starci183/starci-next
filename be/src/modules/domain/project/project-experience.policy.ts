@@ -79,6 +79,9 @@ const bothLocales = (valueOf: (locale: "vi" | "en") => Readonly<Record<string, s
     en: valueOf("en"),
 })
 
+/**
+ * Keeps the passing evidence rows that count as proof and maps each distinct CI or probe run to one evidence entry; AI-sourced rows never become proof.
+ */
 export const proofEvidenceOf = (rows: ReadonlyArray<EvidenceRow>): ReadonlyArray<ExperienceEvidence> => {
     const proof = rows.filter((row) => row.passed && SLOT_PROOF_SOURCES[row.slot].includes(row.source))
     const runs = new Map(

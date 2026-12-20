@@ -69,7 +69,10 @@ const build = async (options: Options = {}) => {
     const scheduler = mock<ReviewScheduler>()
     scheduler.schedule.mockImplementation((from, grade) => ladderScheduler.schedule(from, grade))
     scheduler.scheduleRetrieval.mockImplementation((grade) => ladderScheduler.scheduleRetrieval(grade))
-    const em = mockEntityManager()
+    const em = mockEntityManager({
+        insert: [ReviewReviewEntity, { identifiers: [{ id: "review-1" }], generatedMaps: [], raw: [] }],
+        update: [ReviewStateEntity, { affected: 1, generatedMaps: [], raw: [] }],
+    })
     em.findOne.mockImplementation((entity, findOptions) => {
         if (entity === ReviewStateEntity) {
             const hasLock =

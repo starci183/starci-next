@@ -12,7 +12,9 @@ export type LabManifest = (typeof LAB_MANIFEST)["_output"]
 
 /** The two git rungs spanned by a case reference diff. */
 export interface RungSpan {
+    /** Git ref of the first rung the span covers, as the case reference diff starts. */
     readonly from: string
+    /** Git ref of the last rung the span covers, as the case reference diff ends. */
     readonly to: string
 }
 

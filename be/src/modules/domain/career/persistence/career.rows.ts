@@ -9,6 +9,9 @@ import type {
     SignerRole,
     SlotValues,
 } from "../career.contracts"
+import type { CareerExperienceItemEntity } from "./entities/career-experience-item.entity"
+import type { CareerReviewDecisionEntity } from "./entities/career-review-decision.entity"
+import type { CareerReviewerEntity } from "./entities/career-reviewer.entity"
 
 /** One experience item as the item statements answer it. */
 export interface ItemRow {
@@ -103,10 +106,6 @@ export interface ReviewerRow {
     /** How many pending items are assigned to the reviewer. */
     readonly open_items: number
 }
-
-import type { CareerExperienceItemEntity } from "./entities/career-experience-item.entity"
-import type { CareerReviewDecisionEntity } from "./entities/career-review-decision.entity"
-import type { CareerReviewerEntity } from "./entities/career-reviewer.entity"
 
 /** Converts a `CareerExperienceItemEntity` into the snake_case `ItemRow` expected by career mappers. */
 export const itemRowOf = (row: CareerExperienceItemEntity): ItemRow => ({

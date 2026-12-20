@@ -82,8 +82,16 @@ const sampleCards = (): Array<ReviewCardEntity> => [
     }),
 ]
 
+/** What an upsert of one row answers. */
+const upserted = (identifier: object) => ({ identifiers: [identifier], generatedMaps: [], raw: [] })
+
 const build = async (exists = true) => {
-    const em = mockEntityManager()
+    const em = mockEntityManager({
+        upsert: [
+            [ReviewLearnerDeckEntity, upserted({ learnerId: REVIEW_LEARNER, deckId: DECK })],
+            [ReviewSettingsEntity, upserted({ learnerId: REVIEW_LEARNER })],
+        ],
+    })
     em.findOne.mockImplementation((entity) => {
         if (entity === ReviewDeckEntity) return Promise.resolve(exists ? deckEntity() : null)
         return Promise.resolve(null)

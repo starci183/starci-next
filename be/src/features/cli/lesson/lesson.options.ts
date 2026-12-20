@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The lesson module takes no options yet. */
-export type LessonOptions = Record<string, never>
+export type LessonOptions = EmptyOptions

@@ -65,7 +65,9 @@ const reportValid = (report: string): boolean =>
 
 /** Resolved project run checks and plan for a manifest. */
 export interface ProjectRunManifest {
+    /** Allowlisted checks the project run may execute: here, the one test command. */
     readonly checks: ReadonlyArray<ManifestCheck>
+    /** Milestone, JUnit report and concepts the project run is scored against. */
     readonly plan: ManifestPlan
 }
 

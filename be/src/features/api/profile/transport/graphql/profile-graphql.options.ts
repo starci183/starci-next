@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The profile GraphQL transport takes no options yet. */
-export type ProfileGraphqlOptions = Record<string, never>
+export type ProfileGraphqlOptions = EmptyOptions

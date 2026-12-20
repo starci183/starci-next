@@ -10,25 +10,41 @@ const LESSON_CATALOG_MAX_ROWS = 5_000
 
 /** Input for updating a lesson catalog entry in the local projection. */
 export interface RecomputeLessonCatalogParams {
+    /** Id of the lesson whose catalog row is updated. */
     readonly lessonId: string
+    /** Revision string of the lesson content being written. */
     readonly version: string
+    /** Topic slug the lesson is filed under. */
     readonly topic: string
+    /** Category slug the lesson is grouped under. */
     readonly category: string
+    /** Difficulty label of the lesson. */
     readonly difficulty: string
+    /** Lesson titles keyed by locale code. */
     readonly titles: Readonly<Record<string, string>>
+    /** Lifecycle state to store: published or superseded. */
     readonly status: LessonCatalogStatus
+    /** Id of the event that caused this update, or null or absent when none. */
     readonly sourceEventId?: string | null
 }
 
 /** Read-only view returned by `LessonCatalogProjection.getLessonMeta`. */
 export interface LessonMetaView {
+    /** Id of the lesson the metadata describes. */
     readonly lessonId: string
+    /** Revision string of the lesson content. */
     readonly version: string
+    /** Topic slug the lesson is filed under. */
     readonly topic: string
+    /** Category slug the lesson is grouped under. */
     readonly category: string
+    /** Difficulty label of the lesson. */
     readonly difficulty: string
+    /** Lesson titles keyed by locale code. */
     readonly titles: Readonly<Record<string, string>>
+    /** Lifecycle state of the lesson, published or superseded. */
     readonly status: LessonCatalogStatus
+    /** When the catalog row was last written, as an ISO-8601 string. */
     readonly updatedAt: string
 }
 
@@ -37,33 +53,45 @@ export type LessonMetaLookupResult = LessonMetaView | null
 
 /** Lookup for listing published lessons in one locale. */
 export interface LessonCatalogLookup {
+    /** Language the lesson titles are read in, Vietnamese or English. */
     readonly locale: "vi" | "en"
 }
 
 /** Minimal lesson reference returned from the local `career` catalog projection. */
 export interface LessonCatalogRef {
+    /** Id of the lesson, the key used by the lessons map. */
     readonly id: string
+    /** Revision string of the lesson this reference points to. */
     readonly version: string
+    /** Lesson title in the requested locale, falling back to Vietnamese, then English, then the id. */
     readonly title: string
+    /** Id of the topic the lesson belongs to, taken from the stored topic slug. */
     readonly topicId: string
 }
 
 /** One rubric criterion of a lesson's AI-graded activity. */
 export interface LessonRubricCriterion {
+    /** Id of the criterion within its rubric. */
     readonly id: string
+    /** What the learner's written answer is graded on. */
     readonly criterion: string
+    /** What a correct answer must show to meet this criterion. */
     readonly expectedEvidence: string
+    /** The wrong idea a learner may hold on this criterion, which the grader looks for. */
     readonly misconception: string
 }
 
 /** Request for the rubric of a projected lesson. */
 export interface LessonRubricRequest {
+    /** The projected lesson whose rubric is wanted. */
     readonly lesson: LessonCatalogRef
+    /** Language the rubric text is returned in, Vietnamese or English. */
     readonly locale: "vi" | "en"
 }
 
 /** Rubric view returned for a projected lesson. */
 export interface LessonRubricView {
+    /** Rubric criteria in grading order; empty until rubric projection is populated. */
     readonly criteria: ReadonlyArray<LessonRubricCriterion>
 }
 

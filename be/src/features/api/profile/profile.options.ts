@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The profile module takes no options yet. */
-export type ProfileApiOptions = Record<string, never>
+export type ProfileApiOptions = EmptyOptions

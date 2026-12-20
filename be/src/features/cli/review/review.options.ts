@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The review module takes no options yet. */
-export type ReviewCliOptions = Record<string, never>
+export type ReviewCliOptions = EmptyOptions

@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
-import { Button, FencedCodeBlock } from "@starci/grammar/common"
-import { HighlightedCode } from "./index"
+import type { ReactNode } from "react"
+import { CodeBlock } from "@starci/grammar/common"
+import { useCodeTokens } from "@starci/grammar/core/ext/markdown/react"
 
 /** The words of the Copy command a fence draws when the caller gives no action of its own. */
 export type HighlightedFenceCopy = { readonly copy: string; readonly copied: string }
 
-/** What a coloured code block needs: Grammar's frame (header, path, note, action) around the code, and how its lines are drawn. */
+/** What a coloured code block needs: Grammar's `CodeBlock` frame (header, path, note, copy) around the Shiki-highlighted code. */
 export type HighlightedFenceProps = {
     readonly code: string
     readonly language?: string
@@ -15,56 +15,32 @@ export type HighlightedFenceProps = {
     readonly path?: string
     readonly note?: ReactNode
     readonly showLanguage?: boolean
-    /** The action in the header; without it, `copy` draws a Copy command, and with neither the block has no action. */
-    readonly action?: ReactNode
+    /** Optional localized copy labels; when set, enables `CodeBlock` copy command. */
     readonly copy?: HighlightedFenceCopy
     readonly start?: number
     readonly lineNumbers?: boolean
     readonly highlightLines?: ReadonlyArray<number>
 }
 
-type CopyCodeProps = { readonly code: string; readonly words: HighlightedFenceCopy }
-
-/** The Copy command of a fence: writes the code as written and says so. */
-const CopyCode = (props: CopyCodeProps) => {
-    const [isCopied, setIsCopied] = useState(false)
-    const copy = (): void => {
-        navigator.clipboard
-            .writeText(props.code)
-            .then(() => setIsCopied(true))
-            .catch(() => setIsCopied(false))
-    }
-    return (
-        <Button variant="border" onPress={copy}>
-            {isCopied ? props.words.copied : props.words.copy}
-        </Button>
-    )
-}
-
 /**
- * Every code block of the app that shows code (owner: Shiki on every code block, drawn at once): Grammar's `FencedCodeBlock` frame with
- * the body coloured by {@link HighlightedCode}, so it falls under the `data-grammar-fenced-code-highlight` styles of the app's global
- * stylesheet; an excerpt of a file keeps its numbered and marked lines.
+ * Every code block of the app that shows code (owner: Shiki on every code block, drawn at once): Grammar's `CodeBlock`
+ * with Shiki tokens from `useCodeTokens`; an excerpt of a file keeps its numbered and marked lines.
  */
 export const HighlightedFence = (props: HighlightedFenceProps) => {
-    const action =
-        props.action ?? (props.copy === undefined ? undefined : <CopyCode code={props.code} words={props.copy} />)
+    const tokens = useCodeTokens(props.code, props.language)
     return (
-        <FencedCodeBlock
-            {...(props.language === undefined ? {} : { language: props.language })}
+        <CodeBlock
+            code={props.code}
+            lineNumbers={props.lineNumbers === true}
+            copyable={props.copy !== undefined}
+            {...(props.language === undefined || props.showLanguage === false ? {} : { language: props.language })}
             {...(props.label === undefined ? {} : { label: props.label })}
             {...(props.path === undefined ? {} : { path: props.path })}
             {...(props.note === undefined ? {} : { note: props.note })}
-            {...(props.showLanguage === undefined ? {} : { showLanguage: props.showLanguage })}
-            {...(action === undefined ? {} : { action })}
-        >
-            <HighlightedCode
-                code={props.code}
-                language={props.language ?? null}
-                {...(props.start === undefined ? {} : { start: props.start })}
-                {...(props.lineNumbers === undefined ? {} : { lineNumbers: props.lineNumbers })}
-                {...(props.highlightLines === undefined ? {} : { highlightLines: props.highlightLines })}
-            />
-        </FencedCodeBlock>
+            {...(props.start === undefined ? {} : { start: props.start })}
+            {...(props.highlightLines === undefined ? {} : { highlightLines: props.highlightLines })}
+            {...(tokens === undefined ? {} : { tokens })}
+            {...(props.copy === undefined ? {} : { labels: { copy: props.copy.copy, copied: props.copy.copied } })}
+        />
     )
 }

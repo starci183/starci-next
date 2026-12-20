@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The progress GraphQL transport takes no options yet. */
-export type ProgressGraphqlOptions = Record<string, never>
+export type ProgressGraphqlOptions = EmptyOptions

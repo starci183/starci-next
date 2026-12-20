@@ -5,19 +5,19 @@ import type { LessonIssue, LessonSourceFile } from "./lesson-import.contracts"
 import type { LessonLocale } from "./lesson.contracts"
 import {
     LESSON_ESSENCE_SECTION,
-    LESSON_PATTERN_STATUSES,
     type LessonBugPack,
     type LessonBugTest,
     type LessonOpenerQuestion,
-    type LessonPattern,
-    type LessonPatternFile,
     type LessonReading,
     type LessonReadingCheck,
 } from "./lesson-essential.contracts"
+import { LESSON_PATTERN_STATUSES, type LessonPattern, type LessonPatternFile } from "./lesson-pattern.contracts"
 
 /** The issue collector of one raw-lesson conversion. */
 export interface RawLessonIssues {
+    /** Issues collected so far, in the order they were added. */
     readonly list: Array<LessonIssue>
+    /** Records one issue for a file of the lesson, with the field it concerns and its message. */
     add(path: string, field: string, message: string): void
 }
 

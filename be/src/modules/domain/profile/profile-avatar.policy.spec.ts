@@ -8,6 +8,7 @@ import {
     ownsAvatarKey,
     profileSettingsOf,
 } from "./profile-avatar.policy"
+import { DISPLAY_NAME_VI, ONE_CHARACTER_LETTER } from "@tests/fixtures/i18n/profile-spec.messages"
 
 /** The functions under test, provided the way Nest provides them so the spec builds its subject from a testing module. */
 const SUBJECT = { assertAvatar, avatarKeyOf, contentTypeOf, displayNameOf, ownsAvatarKey, profileSettingsOf }
@@ -109,7 +110,7 @@ describe("displayNameOf", () => {
         const { displayNameOf: nameOf, profileSettingsOf: settingsOf } = await loadSubject()
         const settings = settingsOf({})
 
-        expect(nameOf(settings, "  Nguy\u1ec5n An  ")).toBe("Nguy\u1ec5n An")
+        expect(nameOf(settings, `  ${DISPLAY_NAME_VI}  `)).toBe(DISPLAY_NAME_VI)
         expect(nameOf(settings, "   ")).toBeNull()
         expect(nameOf(settings, null)).toBeNull()
     })
@@ -118,10 +119,8 @@ describe("displayNameOf", () => {
         const { displayNameOf: nameOf, profileSettingsOf: settingsOf } = await loadSubject()
         const settings = settingsOf({ nameMax: 5 })
 
-        expect(nameOf(settings, "\u0103\u0103\u0103\u0103\u0103")).toBe("\u0103\u0103\u0103\u0103\u0103")
-        expect(codeOf(() => nameOf(settings, "\u0103\u0103\u0103\u0103\u0103\u0103"))).toBe(
-            ProfileErrorCode.NameInvalid,
-        )
+        expect(nameOf(settings, ONE_CHARACTER_LETTER.repeat(5))).toBe(ONE_CHARACTER_LETTER.repeat(5))
+        expect(codeOf(() => nameOf(settings, ONE_CHARACTER_LETTER.repeat(6)))).toBe(ProfileErrorCode.NameInvalid)
         expect(codeOf(() => nameOf(settings, "a\nb"))).toBe(ProfileErrorCode.NameInvalid)
     })
 })

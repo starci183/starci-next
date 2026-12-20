@@ -10,6 +10,7 @@ import { PracticeSolutionRevealEntity } from "./persistence/entities/practice-so
 import { PracticeSubmissionEntity } from "./persistence/entities/practice-submission.entity"
 import { PracticeReadService } from "./practice-read.service"
 import type { PracticeTestSummary } from "./practice.contracts"
+import { ARRAYS_TITLE_VI } from "@tests/fixtures/i18n/practice-spec.messages"
 
 const NOW = new Date("2026-11-08T10:00:00.000Z")
 
@@ -146,7 +147,7 @@ describe("PracticeReadService patterns", () => {
 
         const patterns = await service.patterns({ learnerId: PRACTICE_LEARNER, locale: "vi" })
 
-        expect(patterns[0]?.title).toBe("M\u1ea3ng")
+        expect(patterns[0]?.title).toBe(ARRAYS_TITLE_VI)
     })
 
     it("answers no pattern when nothing was imported", async () => {

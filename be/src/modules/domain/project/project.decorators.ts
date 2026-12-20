@@ -8,20 +8,27 @@ export { HTTP_CLIENT } from "@modules/platform/http"
 
 /** Request shape for fetching GitHub OIDC JWKS documents. */
 export interface ProjectJwksRequest {
+    /** Correlation id the caller sends so the fetch can be traced in the logs. */
     readonly correlationId: string
+    /** HTTP verb of the request; only GET is allowed, since JWKS documents are read and never written. */
     readonly method: "GET"
+    /** Absolute URL of the GitHub OIDC JWKS document to fetch. */
     readonly url: string
+    /** Longest wait for the response, in milliseconds, before the fetch fails. */
     readonly timeoutMs: number
 }
 
 /** Response shape returned when fetching GitHub OIDC JWKS documents. */
 export interface ProjectJwksResponse {
+    /** HTTP status code the JWKS server answered with. */
     readonly status: number
+    /** Response body as parsed from the server; typed unknown, so the caller must validate it before use. */
     readonly body: unknown
 }
 
 /** Narrow HTTP port for fetching GitHub OIDC signing keys. */
 export interface ProjectJwksHttp {
+    /** Sends the JWKS request and resolves with the status and body the server returned. */
     request(req: ProjectJwksRequest): Promise<ProjectJwksResponse>
 }
 

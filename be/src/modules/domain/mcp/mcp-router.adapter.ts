@@ -49,7 +49,9 @@ const isNumberArray = (value: unknown): value is Array<number> =>
  * answers null so search falls back to keywords.
  */
 export class McpRouterAdapter implements McpEmbedder {
+    /** True when an embeddings endpoint is declared, so search may ask it for vectors; false means search uses keywords only. */
     readonly isConfigured: boolean
+    /** The embedding model name and vector size joined by a slash, or `off/<size>` when no embedder is declared. */
     readonly model: string
     private readonly client: LocalEmbeddingsClient | null
 

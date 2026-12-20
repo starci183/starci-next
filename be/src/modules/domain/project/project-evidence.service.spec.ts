@@ -110,7 +110,10 @@ const build = async (world: World = {}) => {
     const evidenceEntities = (world.evidence ?? []).map((row) => toEvidenceEntity(row))
     const probeRunEntities = (world.probeRuns ?? []).map((row) => toProbeRunEntity(row))
     const claimedList = world.claimed === "all" ? ALL_SUBJECTS : (world.claimed ?? [])
-    const em = mockEntityManager()
+    const em = mockEntityManager({
+        find: [ProjectEvidenceEntity, []],
+        save: [ProjectEvidenceEntity, []],
+    })
     const builders = queueQueryBuilders(em, [
         {
             getMany: evidenceEntities,
@@ -167,7 +170,7 @@ const build = async (world: World = {}) => {
 
 describe("ProjectEvidenceService append", () => {
     it("appends each result in the caller's transaction and counts the new ones", async () => {
-        const { service, em, builders } = await build()
+        const { service, em } = await build()
 
         const added = await service.append(em, PROJECT_ID, [
             evidenceOf({ detail: { a: 1 } }),
@@ -175,7 +178,12 @@ describe("ProjectEvidenceService append", () => {
         ])
 
         expect(added).toBe(2)
-        expect(builders[0]?.callsOf("values")[0]?.[0]).toMatchObject({
+        expect(em.find).toHaveBeenCalledWith(ProjectEvidenceEntity, expect.objectContaining({ where: { projectId: PROJECT_ID } }))
+        expect(em.save).toHaveBeenCalledTimes(1)
+        const saved: unknown = em.save.mock.calls[0]?.[1]
+        expect(saved).toHaveLength(2)
+        expect(saved).toEqual(expect.arrayContaining([expect.objectContaining({ ref: "b", commitSha: null })]))
+        expect(saved).toEqual(expect.arrayContaining([expect.objectContaining({
             projectId: PROJECT_ID,
             conceptId: "idempotent-retry",
             slot: "test",
@@ -186,7 +194,7 @@ describe("ProjectEvidenceService append", () => {
             commitSha: "abc1234def",
             detail: { a: 1 },
             at: new Date("2026-11-08T09:00:00.000Z"),
-        })
+        })]))
     })
 
     it("adds nothing for no result", async () => {
@@ -207,10 +215,12 @@ describe("ProjectEvidenceService recordCiRun", () => {
     }
 
     it("records a new run with its attestation and its results in one transaction", async () => {
-        const { service, tx, builders } = await build()
+        const { service, em, tx, builders } = await build()
 
         await expect(service.recordCiRun(RUN)).resolves.toEqual({ duplicate: false, added: 1 })
         expect(tx.commits).toBe(1)
+        expect(tx.committedWrites.map((write) => write.method)).toEqual(["save"])
+        expect(em.save).toHaveBeenCalledWith(ProjectEvidenceEntity, [expect.objectContaining({ runId: "run-1" })])
         expect(builders[0]?.callsOf("values")[0]?.[0]).toMatchObject({
             projectId: PROJECT_ID,
             runId: "run-1",

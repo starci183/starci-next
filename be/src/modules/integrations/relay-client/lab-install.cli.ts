@@ -40,14 +40,19 @@ const stampOf = (command: string, work: string): string => {
 
 /** What an install came to: whether the folder is ready to test and a short detail for a boot stage. */
 export interface InstallResult {
+    /** True when the folder is ready to test, whether it was just installed or was already installed. */
     readonly ok: boolean
+    /** A one-line account of the outcome, such as the command that failed with its exit code. */
     readonly detail: string
 }
 
 /** Options for installing lab dependencies. */
 export interface InstallDepsOptions {
+    /** Environment variables added to the install command's environment. */
     readonly env: Readonly<Record<string, string>>
+    /** When true, the install command's own output is kept out of the console. */
     readonly quiet: boolean
+    /** Receives the progress lines printed before and after the install. */
     readonly say: (line: string) => void
 }
 

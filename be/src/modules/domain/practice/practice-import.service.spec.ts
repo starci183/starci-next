@@ -28,16 +28,13 @@ interface BuildConfig {
 }
 
 const build = async (config: BuildConfig) => {
-    const em = mockEntityManager()
     const heldHash = config.heldHash ?? null
-    em.findOne.mockImplementation((entity) => {
-        if (entity === PracticeProblemVersionEntity)
-            return Promise.resolve(
-                heldHash === null
-                    ? null
-                    : Object.assign(new PracticeProblemVersionEntity(), { contentHash: heldHash }),
-            )
-        return Promise.resolve(null)
+    const held =
+        heldHash === null ? null : Object.assign(new PracticeProblemVersionEntity(), { contentHash: heldHash })
+    const em = mockEntityManager({
+        findOne: [PracticeProblemVersionEntity, held],
+        update: [PracticeProblemVersionEntity, { affected: 1, raw: [], generatedMaps: [] }],
+        upsert: [PracticePatternIntroEntity, { identifiers: [], raw: [], generatedMaps: [] }],
     })
     const insertAnswer = { execute: { identifiers: config.inserted === false ? [] : [{ id: "v1" }] } }
     queueQueryBuilders(em, [insertAnswer, insertAnswer])

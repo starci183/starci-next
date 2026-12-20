@@ -14,25 +14,33 @@ import { InjectHarnessRelayResults, type HarnessRelayResults } from "./harness-r
 
 /** Parameters for reading the hub or build list for an optional viewer. */
 export interface HarnessViewerLocaleParams {
+    /** Signed-in learner whose relayed results are merged in; undefined reads with no relayed results. */
     readonly viewerId?: string | undefined
+    /** Language the returned text is written in. */
     readonly locale: HarnessLocale
 }
 
 /** Parameters for reading one build for an optional viewer. */
 export interface HarnessViewerBuildParams extends HarnessViewerLocaleParams {
+    /** Id of the build to read, as the build list names it. */
     readonly id: string
 }
 
 /** Parameters for reading one guide for an optional viewer. */
 export interface HarnessViewerGuideParams extends HarnessViewerLocaleParams {
+    /** Tool whose guide is read. */
     readonly tool: HarnessTool
+    /** Slug of the guide inside that tool's folder. */
     readonly slug: string
 }
 
 /** Parameters for reading trial traps for a signed-in learner. */
 export interface HarnessViewerTrialsParams {
+    /** Learner whose relayed trial results are merged into the traps. */
     readonly learnerId: string
+    /** Language the trap texts are returned in. */
     readonly locale: HarnessLocale
+    /** Tool to show the newest trial result for; null or undefined takes the newest result of any tool. */
     readonly tool?: HarnessTool | null | undefined
 }
 

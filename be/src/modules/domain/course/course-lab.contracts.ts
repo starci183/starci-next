@@ -2,14 +2,12 @@ import type {
     CourseAllowedTermView,
     CourseArchitectureExcerptView,
     CourseArchitectureMarkView,
-    CourseAuditCaseNowView,
-    CourseAuditExpectedChangeView,
-    CourseAuditThinkingView,
     CourseFrameworkMapEntry,
     CourseGraderMatrixView,
     CourseLocalizedLabel,
     CourseProductionShowEntry,
 } from "./course-lab-parts.contracts"
+import type { CourseAuditView } from "./course-lab-audit.contracts"
 
 export type { CourseProductionShows } from "./course-lab-parts.contracts"
 
@@ -108,15 +106,21 @@ export interface CourseCaseSpecView {
 
 /** What the system does before the fix: the steps, what comes out and what it costs. Strings carry inline marks. */
 export interface CourseBeforeView {
+    /** The steps the system runs before the fix, one line each, with inline marks. */
     readonly steps: ReadonlyArray<string>
+    /** What comes out of the flow before the fix. */
     readonly result: string
+    /** What the broken flow costs the customer, in business words. */
     readonly damage: string
 }
 
 /** What the system does after the fix: the steps, what comes out and what it gains. Strings carry inline marks. */
 export interface CourseAfterView {
+    /** The steps the system runs once the fix is in, one line each, with inline marks. */
     readonly steps: ReadonlyArray<string>
+    /** What comes out of the flow once the fix is in. */
     readonly result: string
+    /** What the customer gains from the fix, in business words. */
     readonly gain: string
 }
 
@@ -126,6 +130,7 @@ export interface CourseAfterView {
  * hint rule, conventions rule 4) and are null until then.
  */
 export interface CourseBeforeAfterView {
+    /** The system before the fix; always present, and open from the start of the case. */
     readonly before: CourseBeforeView
     /** The system after the fix; null until the case is revealed. */
     readonly after: CourseAfterView | null
@@ -145,12 +150,15 @@ export interface CourseFocusView {
 
 /** One HTTP endpoint: its method and path. */
 export interface CourseEndpointView {
+    /** HTTP method of the endpoint, such as GET or POST. */
     readonly method: string
+    /** Route path of the endpoint, as the service serves it. */
     readonly path: string
 }
 
 /** One step of the business flow of an order, with the name of the icon that leads it. */
 export interface CourseArchitectureStepView {
+    /** The sentence of the step in both languages, in business words. */
     readonly text: CourseText
     /** The icon name the record gives (`credit-card`); the page maps it to a glyph. */
     readonly icon: string
@@ -158,12 +166,15 @@ export interface CourseArchitectureStepView {
 
 /** One HTTP request the learner file sends, numbered in the order it runs. */
 export interface CourseArchitectureRequestView {
+    /** Position of the request in the order the flow runs, starting at 1. */
     readonly n: number
     /** The calling service id. */
     readonly from: string
     /** The called service id. */
     readonly to: string
+    /** HTTP method the learner file sends, such as POST. */
     readonly method: string
+    /** Route path the learner file calls on the called service. */
     readonly path: string
     /** What the request does, in business words. */
     readonly does: CourseText
@@ -173,26 +184,33 @@ export interface CourseArchitectureRequestView {
 
 /** The tables one service's own database holds. */
 export interface CourseArchitectureTablesView {
+    /** Id of the service whose own database holds these tables. */
     readonly serviceId: string
+    /** Names of the tables that database holds. */
     readonly tables: ReadonlyArray<string>
 }
 
 /** One learner file as the Architecture page shows it: its path, its role, its excerpt and the line that sends each request. */
 export interface CourseArchitectureFileView {
+    /** Path of the learner file in the lab. */
     readonly path: string
     /** What the file does, for a lab of several files; null when the record gives no role. */
     readonly role: CourseText | null
     /** The excerpt's span and its code cut from the base rung (null code when the server holds no text for the file); null when none. */
     readonly excerpt: CourseArchitectureExcerptView | null
+    /** The lines of this file that send a request, each mapped to the number of that request. */
     readonly marks: ReadonlyArray<CourseArchitectureMarkView>
 }
 
 /** The static Architecture page of the lesson. */
 export interface CourseArchitectureView {
+    /** The business flow of one order, as icon-led steps in order. */
     readonly flow: ReadonlyArray<CourseArchitectureStepView>
+    /** Every HTTP request the learner file sends, in the order they run. */
     readonly requests: ReadonlyArray<CourseArchitectureRequestView>
     /** One entry per service that lists its tables, in the stack's order. */
     readonly tables: ReadonlyArray<CourseArchitectureTablesView>
+    /** Why the plain approach is not enough, in both languages. */
     readonly why: CourseText
     /** The learner files, one or up to three. */
     readonly files: ReadonlyArray<CourseArchitectureFileView>
@@ -200,7 +218,9 @@ export interface CourseArchitectureView {
 
 /** What page 5 says of one case. */
 export interface CourseRecapView {
+    /** What the learner did in the case, in both languages. */
     readonly did: CourseText
+    /** What the customer gains from it, in both languages. */
     readonly gain: CourseText
     /** The English name of the idea. */
     readonly en: string
@@ -268,70 +288,6 @@ export interface CourseReferenceVariant {
     readonly folder: string
 }
 
-/**
- * The read-through audit of the lesson as it is now, as the dev-only Audit tab draws it (owner 2026-11-28): a stored fact of the record,
- * passed as written, never computed. Its strings are plain Vietnamese: the audit is the editors', not the learner's.
- */
-export interface CourseAuditView {
-    /** The day the audit ran (`2026-11-28`). */
-    readonly checked: string
-    /** The reader the audit played (e.g. backend dev ~1 year). */
-    readonly reader: string
-    /** What the reader must know before the lesson; empty when the audit names nothing. */
-    readonly prerequisites: ReadonlyArray<string>
-    /** One verdict per page the audit read, in the record's order. */
-    readonly pages: ReadonlyArray<CourseAuditPageView>
-    /** Every finding, in the record's order; the ranked ones (1 to 5) are the top five. */
-    readonly findings: ReadonlyArray<CourseAuditFindingView>
-    /** Every case of the lab read as it is now, in the record's order; empty when the cases were not read yet. */
-    readonly cases: ReadonlyArray<CourseAuditCaseView>
-}
-
-/** How the reader got through one page. */
-export interface CourseAuditPageView {
-    /** The page id (`intro`, `setup`, `architecture`, `happy`, `unhappy`, `pattern`, `submit`). */
-    readonly pageId: string
-    /** `de` read through, `vap` stumbled, `mat-dau` lost the thread. */
-    readonly verdict: string
-    /** Why, in one line. */
-    readonly note: string
-}
-
-/** One finding of the audit: the words of the page it quotes, why they trip the reader, the fix and where it stands. */
-export interface CourseAuditFindingView {
-    readonly id: string
-    /** The page the quote stands on. */
-    readonly pageId: string
-    /** `lint` a rule a checker could catch, `bien-tap` an editor's judgement. */
-    readonly kind: string
-    readonly quote: string
-    readonly why: string
-    readonly fix: string
-    /** Its place in the top five (1 first), or null when it is not one of them. */
-    readonly rank: number | null
-    /** `open`, `fixed` or `deferred`; a record that names none reads `open`. */
-    readonly status: string
-}
-
-/** One case of the lab as the audit reads it today: its text, the expected changes, what they do to their thinking and the verdict. */
-export interface CourseAuditCaseView {
-    /** The case id of the lab (`u1`). */
-    readonly id: string
-    /** `happy` or `unhappy`. */
-    readonly kind: string
-    readonly title: string
-    /** The text the learner sees now; a part the case does not have is empty. */
-    readonly now: CourseAuditCaseNowView
-    /** The changes the reference solution expects for the case to turn green (rung N to N+1); empty for a case the starter passes. */
-    readonly expected: ReadonlyArray<CourseAuditExpectedChangeView>
-    readonly thinking: CourseAuditThinkingView
-    /** What the audit assumed without checking; empty when everything was verified. */
-    readonly guess: string
-    /** `de`, `vap` or `mat-dau`. */
-    readonly verdict: string
-    readonly note: string
-}
-
 /** The interview scene the first page opens with. */
 export interface CourseHookView {
     /** A title that names no concept of the lesson; null when the record has none. */
@@ -340,11 +296,15 @@ export interface CourseHookView {
     readonly when: CourseText | null
     /** Who asks the question (e.g. Tech Lead), or null: the page then names a generic interviewer. */
     readonly asker: CourseText | null
+    /** The narration of the interview scene shown on page 1, in both languages. */
     readonly scene: CourseText
+    /** The interviewer's question that opens the lesson, in both languages. */
     readonly question: CourseText
+    /** The line that shows the learner is stuck on the naive answer, in both languages. */
     readonly stuck: CourseText
     /** The mentor pressing back on the naive answer (a plain quote), or null. */
     readonly pushback: CourseText | null
+    /** The promise the lesson makes to the learner, in both languages. */
     readonly promise: CourseText
 }
 
@@ -358,6 +318,7 @@ export interface CourseTermView {
 
 /** One ticked line of the first page. */
 export interface CourseOutcomeView {
+    /** The outcome line the learner ticks, in both languages. */
     readonly can: CourseText
     /** The unhappy case id that teaches it; null for the last line. */
     readonly caseId: string | null
@@ -365,13 +326,17 @@ export interface CourseOutcomeView {
 
 /** The opening of the naming page. */
 export interface CourseRecallView {
+    /** Heading of the naming page, in both languages. */
     readonly title: CourseText
+    /** Paragraphs of the naming page, in reading order, in both languages. */
     readonly paragraphs: ReadonlyArray<CourseText>
 }
 
 /** The closing words of the submit page. */
 export interface CourseClosingView {
+    /** The closing line about what the learner can take further, in both languages. */
     readonly beyond: CourseText
+    /** The closing answer to the lesson's question, in both languages. */
     readonly answer: CourseText
 }
 
@@ -405,12 +370,17 @@ export interface CourseDepView {
 
 /** The declared stack of a course lesson. */
 export interface CourseStackView {
+    /** The language the lab is written in, such as `typescript`. */
     readonly language: string
+    /** The runtime the lab runs on, such as `node@22`. */
     readonly runtime: string
+    /** The test framework the lab's grader runs under, such as `jest`. */
     readonly test: string
     /** Where the lab runs (`docker`), or null. */
     readonly host: string | null
+    /** The services the lab runs, each with its port and its own database. */
     readonly services: ReadonlyArray<CourseServiceView>
+    /** The backing dependencies the lab runs, such as a Postgres instance. */
     readonly deps: ReadonlyArray<CourseDepView>
 }
 

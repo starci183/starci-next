@@ -4,6 +4,7 @@ import type { SetReviewGoalRequest } from "./set-review-goal.contracts"
 
 /** The persisted daily review goal. */
 export interface SetReviewGoalResult {
+    /** Number of review items the learner aims to finish each day, from 5 to 50. */
     readonly daily: number
 }
 

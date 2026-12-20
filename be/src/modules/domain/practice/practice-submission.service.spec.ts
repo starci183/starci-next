@@ -1,6 +1,7 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import { PRACTICE_LEARNER, PRACTICE_HIDDEN_MARK } from "@tests/fixtures/builders/practice.builder"
+import { TWO_BYTE_LETTER } from "@tests/fixtures/i18n/practice-spec.messages"
 import { JUDGE0_GATEWAY, Judge0Error, Judge0ErrorCode } from "@modules/integrations/judge0"
 import type { Judge0CaseResult, Judge0Gateway } from "@modules/integrations/judge0"
 import { CLOCK } from "@modules/platform/clock"
@@ -22,6 +23,8 @@ import type { PracticeTestSummary } from "./practice.contracts"
 
 const NOW = new Date("2026-11-08T10:00:00.000Z")
 const SUBMISSION = "sub-1"
+const HASH_SQL = 'SELECT * FROM "pg_catalog"."hashtextextended"($1, $2)'
+const LOCK_SQL = 'SELECT * FROM "pg_catalog"."pg_advisory_xact_lock"($1)'
 
 const problemEntity = (): PracticeProblemVersionEntity =>
     Object.assign(new PracticeProblemVersionEntity(), {
@@ -98,17 +101,18 @@ const build = async (setup: Setup = {}) => {
     for (let i = setup.rate?.inFlight ?? 0; i < (setup.rate?.recent ?? 0); i += 1) {
         recentRows.push(storedEntity({ verdict: "accepted" }))
     }
-    const em = mockEntityManager()
-    em.findOne.mockImplementation((entity) => {
-        if (entity === PracticeProblemVersionEntity) return Promise.resolve(problem)
-        if (entity === PracticeSubmissionEntity) return Promise.resolve(readRow)
-        return Promise.resolve(null)
+    const em = mockEntityManager({
+        findOne: [
+            [PracticeProblemVersionEntity, problem],
+            [PracticeSubmissionEntity, readRow],
+        ],
+        find: [PracticeSubmissionEntity, recentRows],
+        save: [PracticeSubmissionEntity, storedEntity()],
+        query: [
+            [HASH_SQL, [{ hashtextextended: "42" }]],
+            [LOCK_SQL, [{}]],
+        ],
     })
-    em.find.mockImplementation((entity) => {
-        if (entity === PracticeSubmissionEntity) return Promise.resolve(recentRows)
-        return Promise.resolve([])
-    })
-    em.save.mockResolvedValue(storedEntity())
     em.update.mockImplementation((_entity, criteria: unknown) => {
         const entries: Record<string, unknown> =
             typeof criteria === "object" && criteria !== null ? Object.fromEntries(Object.entries(criteria)) : {}
@@ -392,10 +396,10 @@ describe("PracticeSubmissionService refusals", () => {
     it("refuses a source larger than the app allows, counted in bytes", async () => {
         const { service } = await build({ options: { maxSourceBytes: 4 } })
 
-        await expect(service.run(params({ source: "\u00e9\u00e9\u00e9" }))).rejects.toMatchObject({
+        await expect(service.run(params({ source: TWO_BYTE_LETTER.repeat(3) }))).rejects.toMatchObject({
             code: PracticeErrorCode.SourceTooLarge,
         })
-        await expect(service.run(params({ source: "\u00e9\u00e9" }))).resolves.toBeDefined()
+        await expect(service.run(params({ source: TWO_BYTE_LETTER.repeat(2) }))).resolves.toBeDefined()
     })
 
     it("refuses an unknown problem", async () => {
@@ -419,6 +423,7 @@ describe("PracticeSubmissionService rate limit", () => {
 
         await expect(service.submit(params())).rejects.toMatchObject({ code: PracticeErrorCode.RateLimited })
 
+        expect(em.query).toHaveBeenCalledWith(HASH_SQL, [PRACTICE_LEARNER, 0])
         expect(em.save).not.toHaveBeenCalled()
         expect(tx.rollbacks).toBe(1)
         expect(judge.run).not.toHaveBeenCalled()

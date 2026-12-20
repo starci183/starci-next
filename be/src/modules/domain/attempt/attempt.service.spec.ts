@@ -68,20 +68,14 @@ interface BuildSetup {
 }
 
 const build = async (setup: BuildSetup) => {
-    const em = mockEntityManager()
-    const seq = [...(setup.findOneSequence ?? [])]
-    em.findOne.mockImplementation((entity) => {
-        if (entity === LessonAttemptEntity) {
-            const next = seq.shift()
-            return Promise.resolve(next === undefined || next === null ? null : toEntity(next))
-        }
-        return Promise.resolve(null)
-    })
-    em.find.mockResolvedValue([])
-    em.update.mockResolvedValue({
-        affected: setup.updated === false ? 0 : 1,
-        raw: [],
-        generatedMaps: [],
+    const reads = (setup.findOneSequence ?? []).map(
+        (row) => [LessonAttemptEntity, row === null ? null : toEntity(row)] as const,
+    )
+    const em = mockEntityManager({
+        findOne: reads,
+        find: [LessonOutcomeLevelEntity, []],
+        update: [LessonAttemptEntity, { affected: setup.updated === false ? 0 : 1, raw: [], generatedMaps: [] }],
+        upsert: [LessonOutcomeLevelEntity, { identifiers: [], raw: [], generatedMaps: [] }],
     })
     queueQueryBuilders(em, [
         { execute: { identifiers: setup.inserted === false ? [] : [{ id: ATTEMPT_ID }] } },

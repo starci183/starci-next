@@ -1,6 +1,7 @@
 import { Test } from "@nestjs/testing"
 
 import { codeReadGradeOf, codeReadMean, codeReadPassed, codeReadPromptOf } from "./project-coach.policy"
+import type { ProjectCodeReadGrade, ProjectCodeReadRequest } from "./project-params.contracts"
 
 const POLICY: unique symbol = Symbol("project.project-coach-policy")
 const policies = { codeReadGradeOf, codeReadMean, codeReadPassed, codeReadPromptOf }
@@ -11,7 +12,6 @@ const build = async (): Promise<typeof policies> => {
     }).compile()
     return moduleRef.get<typeof policies>(POLICY)
 }
-import type { ProjectCodeReadGrade, ProjectCodeReadRequest } from "./project-params.contracts"
 
 const REQUEST: ProjectCodeReadRequest = {
     requestId: "read-1",

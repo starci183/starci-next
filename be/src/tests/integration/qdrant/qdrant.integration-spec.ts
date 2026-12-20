@@ -26,7 +26,7 @@ describe("qdrant (integration)", () => {
     it("prepares the collection idempotently with the app's vector size", async () => {
         await index().ensure()
         await index().ensure()
-        await index().upsert([POINTS[0]])
+        await index().upsert(POINTS.slice(0, 1))
 
         const matches = await index().search([{ key: "scope", any: ["a"] }], [1, 0, 0], 10)
         expect(matches.map((match) => match.pointId)).toEqual([POINTS[0]?.pointId])

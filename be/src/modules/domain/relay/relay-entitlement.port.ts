@@ -8,7 +8,9 @@ export type RelayEssentialPart = "1-essential" | "2-source" | "3-scenarios" | "4
 
 /** Entitlement checks required by relay services. */
 export interface RelayEntitlementPort {
+    /** Resolves true when the learner holds an active premium entitlement. */
     isPremium(learnerId: string): Promise<boolean>
+    /** Resolves true when the learner may read the given essential part, either as a free part or through premium. */
     mayReadEssentialPart(learnerId: string, part: RelayEssentialPart): Promise<boolean>
 }
 

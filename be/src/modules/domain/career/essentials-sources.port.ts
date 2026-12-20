@@ -3,24 +3,31 @@ import type { EssentialsLessonView, EssentialsProgressView } from "./essentials-
 
 /** Lookup parameters for reading a localized lesson in Essentials evidence evaluation. */
 export interface EssentialsLessonLookup {
+    /** Id of the lesson to read. */
     readonly id: string
+    /** Id of the learner the lesson is read for. */
     readonly learnerId: string
+    /** Language the lesson texts are returned in, Vietnamese or English. */
     readonly locale: "vi" | "en"
 }
 
 /** Lookup parameters for reading a learner's attempt progress in Essentials evidence evaluation. */
 export interface EssentialsAttemptLookup {
+    /** Id of the learner whose attempt progress is read. */
     readonly learnerId: string
+    /** Id of the lesson whose attempt progress is read. */
     readonly lessonId: string
 }
 
 /** Port for reading Essentials lesson details without cross-context coupling. */
 export interface EssentialsLessonSource {
+    /** Loads the lesson view for the lookup, in the locale the lookup asks for. */
     find(lookup: EssentialsLessonLookup): Promise<EssentialsLessonView>
 }
 
 /** Port for reading learner lesson progress without cross-context coupling. */
 export interface EssentialsAttemptSource {
+    /** Loads the learner's outcome progress through the lesson the lookup names. */
     progress(lookup: EssentialsAttemptLookup): Promise<EssentialsProgressView>
 }
 

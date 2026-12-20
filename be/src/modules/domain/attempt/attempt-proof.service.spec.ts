@@ -11,20 +11,22 @@ import { LessonOutcomeLevelEntity } from "./persistence/entities/lesson-outcome-
 const NOW = new Date("2026-11-08T10:00:00.000Z")
 
 const build = async (existingScore: number | null = null) => {
-    const em = mockEntityManager()
-    em.findOne.mockImplementation((entity) => {
-        if (entity === LessonIncidentScoreEntity)
-            return Promise.resolve(
-                existingScore === null
-                    ? null
-                    : Object.assign(new LessonIncidentScoreEntity(), {
-                          learnerId: LEARNER,
-                          lessonId: "demo-lesson",
-                          mutationScore: existingScore,
-                          updatedAt: NOW,
-                      }),
-            )
-        return Promise.resolve(null)
+    const existing =
+        existingScore === null
+            ? null
+            : Object.assign(new LessonIncidentScoreEntity(), {
+                  learnerId: LEARNER,
+                  lessonId: "demo-lesson",
+                  mutationScore: existingScore,
+                  updatedAt: NOW,
+              })
+    const em = mockEntityManager({
+        findOne: [LessonIncidentScoreEntity, existing],
+        insert: [LessonIncidentScoreEntity, { identifiers: [{ learnerId: LEARNER, lessonId: "demo-lesson" }] }],
+        update: [
+            [LessonIncidentScoreEntity, { affected: 1 }],
+            [LessonOutcomeLevelEntity, { affected: 2 }],
+        ],
     })
     const tx: FakeTransaction = fakeTransaction(em)
     const moduleRef = await Test.createTestingModule({

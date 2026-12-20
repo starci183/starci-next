@@ -2,11 +2,11 @@ import { createHash } from "node:crypto"
 import { isRecord } from "@modules/platform/primitives"
 import type {
     AfterRunBeforeAfter,
-    CourseLabAudit,
     CourseLabPredict,
     CourseLabRecord,
     FullBeforeAfter,
 } from "./course-lab-record.contracts"
+import type { CourseLabAudit } from "./course-lab-record-audit.contracts"
 import {
     afterRunSchema,
     auditSchema,
@@ -21,9 +21,8 @@ export {
     AUDIT_IMPACTS,
     AUDIT_PAGES,
     AUDIT_VERDICTS,
-    PRODUCTION_SHOWS,
-    REFERENCE_VARIANT_STATUSES,
-} from "./course-lab-record.contracts"
+} from "./course-lab-record-audit.contracts"
+export { PRODUCTION_SHOWS, REFERENCE_VARIANT_STATUSES } from "./course-lab-record.contracts"
 export type { CourseLabRecord, FullBeforeAfter }
 
 /** The characters of the content hash a version label keeps: a standard names a lab by its lesson id and a version by what it holds. */

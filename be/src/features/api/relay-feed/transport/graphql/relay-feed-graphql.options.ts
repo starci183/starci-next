@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The relay feed GraphQL module takes no options yet. */
-export type RelayFeedGraphqlOptions = Record<string, never>
+export type RelayFeedGraphqlOptions = EmptyOptions

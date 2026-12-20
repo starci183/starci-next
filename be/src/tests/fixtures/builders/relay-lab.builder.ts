@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto"
+import { builder } from "@starci/jest-preset"
 
 /** One test result entry of the grade fixture. */
 export interface GradeFixtureTest {
@@ -147,3 +148,46 @@ export const LAB_MANIFEST_FIXTURE: LabManifestFixture = {
         ],
     },
 }
+
+/** A lab submission row as `relay_lab_submissions` stores it (the fields of the relay's submission entity). */
+export interface LabSubmissionRowFixture {
+    id: string
+    learnerId: string
+    courseId: string
+    lessonId: string
+    nonce: string
+    seedOrder: Array<string>
+    commitSha: string | null
+    status: string
+    tests: Array<Record<string, unknown>> | null
+    passed: boolean
+    rejectReason: string | null
+    hintsOpened: number
+    timeSpentMs: number
+    designDoc: Array<string>
+    deviceId: string
+    createdAt: Date
+    gradedAt: Date | null
+}
+
+/** A graded, passing lab submission row as `relay_lab_submissions` stores it; a case overrides the fields it is about. */
+export const labSubmissionRow: (overrides?: Partial<LabSubmissionRowFixture>) => LabSubmissionRowFixture =
+    builder<LabSubmissionRowFixture>({
+        id: "s1",
+        learnerId: "learner-1",
+        courseId: "c1",
+        lessonId: "l1",
+        nonce: "n1",
+        seedOrder: [],
+        commitSha: "abc",
+        status: "graded",
+        tests: null,
+        passed: true,
+        rejectReason: null,
+        hintsOpened: 2,
+        timeSpentMs: 60_000,
+        designDoc: [],
+        deviceId: "d1",
+        createdAt: new Date("2026-11-08T10:00:00.000Z"),
+        gradedAt: null,
+    })

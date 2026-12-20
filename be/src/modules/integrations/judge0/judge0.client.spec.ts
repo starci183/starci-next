@@ -144,16 +144,15 @@ describe("Judge0Client run refusals", () => {
         expect(logger.warn).toHaveBeenCalledWith(Judge0LogEvent.CallFailed, { code: Judge0ErrorCode.Unavailable })
     })
 
-    it("fails with JUDGE0_UNAVAILABLE when the connection is lost, keeping the cause for the log", async () => {
+    it("fails with JUDGE0_UNAVAILABLE when the connection is lost, carrying the cause for the errors filter to log once", async () => {
         const { client, http, logger } = await build(endpoint())
         const cause = new Error("econnreset")
         http.request.mockRejectedValueOnce(cause)
 
         await expect(client.run(request())).rejects.toMatchObject({ code: Judge0ErrorCode.Unavailable, cause })
 
-        expect(logger.error).toHaveBeenCalledWith(Judge0LogEvent.CallFailed, cause, {
-            code: Judge0ErrorCode.Unavailable,
-        })
+        expect(logger.error).not.toHaveBeenCalled()
+        expect(logger.warn).not.toHaveBeenCalled()
     })
 
     it("fails with JUDGE0_UNAVAILABLE on a server error and JUDGE0_REJECTED on a refusal", async () => {

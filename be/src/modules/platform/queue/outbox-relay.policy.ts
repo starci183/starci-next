@@ -13,9 +13,13 @@ import { OutboxLogEvent } from "./outbox.log-events"
  */
 /** Minimal row shape shared by outbox relays. */
 export interface OutboxRelayRow {
+    /** The primary key of the outbox row, used to mark the row sent once it has been handed over. */
     readonly id: string
 }
 
+/**
+ * Base class that runs an outbox relay loop on the app's lifecycle; subclasses supply the rows, the delivery and the outbox name.
+ */
 export abstract class OutboxRelayPolicy<Row extends OutboxRelayRow>
     implements OnApplicationBootstrap, OnApplicationShutdown
 {

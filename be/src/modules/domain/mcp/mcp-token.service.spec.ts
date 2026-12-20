@@ -63,6 +63,7 @@ describe("McpTokenService", () => {
 
         expect(await valid.service.authenticate(`Bearer ${secret}`)).toBe(LEARNER)
         expect(valid.em.findOne).toHaveBeenCalledWith(McpTokenEntity, {
+            select: { tokenId: true, learnerId: true },
             where: { tokenDigest: mcpTokenDigest(secret), revokedAt: IsNull() },
         })
         await expect(missing.service.authenticate(`Bearer ${secret}`)).rejects.toMatchObject({

@@ -1,6 +1,7 @@
 import { Test } from "@nestjs/testing"
 import * as subject from "./practice-catalog.policy"
 import { PRACTICE_PATTERN_IDS, PRACTICE_PATTERNS } from "./practice-catalog.policy"
+import { TWO_POINTERS_TITLE_VI } from "@tests/fixtures/i18n/practice-spec.messages"
 
 const SUBJECT: unique symbol = Symbol("practice.practice-catalog.policy")
 
@@ -47,7 +48,7 @@ describe("patternTitleOf", () => {
 
     it("answers the title in the asked locale", () => {
         expect(patternTitleOf("twoPointers", "en")).toBe("Two pointers")
-        expect(patternTitleOf("twoPointers", "vi")).toBe("Hai con tr\u1ecf")
+        expect(patternTitleOf("twoPointers", "vi")).toBe(TWO_POINTERS_TITLE_VI)
     })
 
     it("titles an unknown pattern by its id", () => {

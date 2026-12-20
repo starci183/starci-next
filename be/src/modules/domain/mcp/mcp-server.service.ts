@@ -92,6 +92,7 @@ const promptMessageOf = (text: string): PromptMessageResult => ({
 
 /** Port implemented by the MCP server factory so its name matches the Nest service convention. */
 export interface ServerFactory {
+    /** Builds the MCP server for one learner, scoped to one lesson when a lesson id is given. */
     create(learnerId: string, lessonId?: McpLessonScope): McpServer
 }
 

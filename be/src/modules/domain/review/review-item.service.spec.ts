@@ -74,7 +74,7 @@ const build = async (state: StateRow | null, card: CardRow | null) => {
     scheduler.scheduleRetrieval.mockImplementation((grade) => ladderScheduler.scheduleRetrieval(grade))
     const lessons = mock<LessonReadService>()
     lessons.catalog.mockResolvedValue([catalogItemOf("demo-lesson", "Demo lesson")])
-    const em = mockEntityManager()
+    const em = mockEntityManager({ update: [ReviewStateEntity, { affected: 1, generatedMaps: [], raw: [] }] })
     em.findOne.mockImplementation((entity) => {
         if (entity === ReviewStateEntity) return Promise.resolve(state === null ? null : toStateEntity(state))
         if (entity === ReviewDeckEntity)

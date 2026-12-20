@@ -2,6 +2,7 @@ import type { RefusalBody } from "../../fixtures/builders/learner.builder"
 import { identityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { useTestWorld } from "../../world/use-test-world"
+import { INVALID_OPERATION_MESSAGE_VI } from "@tests/fixtures/i18n/identity-spec.messages"
 
 interface FailureExtensions {
     readonly code?: string
@@ -66,7 +67,7 @@ describe("http error answers (integration)", () => {
             params: { fields: "operation" },
         })
         expect(en.body.errors?.[0]?.message).toBe("The submitted data is invalid: operation.")
-        expect(error?.message).toBe("D\u1eef li\u1ec7u g\u1eedi l\u00ean kh\u00f4ng h\u1ee3p l\u1ec7: operation.")
+        expect(error?.message).toBe(INVALID_OPERATION_MESSAGE_VI)
         const text = JSON.stringify(vi.body)
         expect(text).not.toMatch(/ERRORS_INTERNAL|Did you mean|Cannot query|Syntax Error|nopeNotAField|stacktrace/u)
     })

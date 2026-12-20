@@ -12,10 +12,10 @@ import {
     type LessonEssential,
     type LessonOpenerQuestion,
     type LessonOpenerStory,
-    type LessonPattern,
     type LessonReading,
     type LessonScenario,
 } from "./lesson-essential.contracts"
+import type { LessonPattern } from "./lesson-pattern.contracts"
 import type {
     LessonArchitectureView,
     LessonBugPackView,

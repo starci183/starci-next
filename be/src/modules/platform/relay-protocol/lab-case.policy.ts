@@ -37,13 +37,17 @@ export const caseTaskIdOf = (courseId: string, lessonId: string): string => `cou
 
 /** One chaos switch on the wire. */
 export interface WireChaos {
+    /** The chaos switch name, an uppercase key of the kind the lab's chaos map is keyed by. */
     readonly key: string
+    /** The switch value as a short string, which the lab reads when it runs the case. */
     readonly value: string
 }
 
 /** Queue envelope carried alongside a lab case upload. */
 export interface CaseEventEnvelope {
+    /** Unique id of this event, so the door drops a resend of the same event instead of counting it twice. */
     readonly eventId: string
+    /** The course-lesson task the event belongs to, in the form the lab's signed manifests use. */
     readonly taskId: string
 }
 
@@ -57,7 +61,9 @@ export interface RawCaseUploadInput {
 
 /** Mutation name and upload payload for one lab case event. */
 export interface CaseEventUpload {
+    /** The GraphQL mutation the upload is sent to, which determines the event type on the receiving side. */
     readonly mutation: CaseEventMutation
+    /** The mutation's input payload: the envelope and the event's fields, with the type tag removed. */
     readonly input: CaseEventInput
 }
 
@@ -76,15 +82,21 @@ export const caseEventInputOf = (event: CaseEvent, envelope: CaseEventEnvelope):
 
 /** Validated case event read from a wire upload. */
 export interface CaseEventReadValid {
+    /** Discriminant that is always "event" for a read that passed the schema check. */
     readonly kind: "event"
+    /** The validated event, ready for the case service to store. */
     readonly event: CaseEvent
+    /** The upload's event id, carried through so a duplicate can be recognised. */
     readonly eventId: string
+    /** The upload's task id, the course-lesson pair the event is recorded against. */
     readonly taskId: string
 }
 
 /** Rejected case event read from a wire upload. */
 export interface CaseEventReadInvalid {
+    /** Discriminant that is always "invalid" for a read that failed the schema check. */
     readonly kind: "invalid"
+    /** Human-readable reasons the upload was refused, one per failed field or missing envelope value. */
     readonly problems: ReadonlyArray<string>
 }
 

@@ -8,7 +8,9 @@ export const LAB_MANIFEST_FILE: string = "starci-lab.yaml"
 
 /** Localized Vietnamese/English text pair. */
 export interface LabManifestText {
+    /** The Vietnamese wording shown to learners who use Vietnamese. */
     readonly vi: string
+    /** The English wording shown to learners who use English. */
     readonly en: string
 }
 
@@ -17,132 +19,199 @@ export type LabManifestChaos = Record<string, string | number | boolean>
 
 /** One service declared in `stack.services`. */
 export interface LabManifestService {
+    /** Slug the other services and the test runner use to refer to this service. */
     readonly id: string
+    /** TCP port the service listens on inside the lab, from 1 to 65535. */
     readonly port: number
+    /** Slug of the database this service uses, or undefined when it has none. */
     readonly db?: string | undefined
+    /** Slugs of other services or deps this service calls, or undefined when it calls none. */
     readonly uses?: ReadonlyArray<string> | undefined
+    /** What the service does in the lab, shown to the learner. */
     readonly role: string
 }
 
 /** One backing dependency declared in `stack.deps`. */
 export interface LabManifestDep {
+    /** Slug the other services use to refer to this backing dependency. */
     readonly id: string
+    /** Container image reference the dependency is started from. */
     readonly image: string
+    /** What the dependency is for in the lab, shown to the learner. */
     readonly role: string
 }
 
 /** Test runner declaration of a lab@2 manifest. */
 export interface LabManifestTest {
+    /** Shell command that runs the lab's tests. */
     readonly command: string
+    /** Shell command that runs selected cases; it must contain the `{ids}` placeholder. */
     readonly cases: string
+    /** Path inside the lab to the JUnit report the test command writes. */
     readonly report: string
+    /** Upper limit in milliseconds for one test run before it is stopped. */
     readonly timeoutMs: number
+    /** Shell command that installs the lab's dependencies, or undefined when none are needed. */
     readonly install?: string | undefined
 }
 
 /** Happy case declaration. */
 export interface LabManifestHappyCase {
+    /** Slug that names this case in the test command and in reports. */
     readonly id: string
+    /** Bilingual title shown for the case. */
     readonly title: LabManifestText
+    /** Switches to set while the case runs, or null or undefined when it sets none. */
     readonly chaos?: LabManifestChaos | null | undefined
+    /** Slugs of the invariants the case must keep true. */
     readonly invariants: ReadonlyArray<string>
+    /** Git ref of the reference solution for this case, or undefined when none is given. */
     readonly ref?: string | undefined
 }
 
 /** One hint level. */
 export interface LabManifestHint {
+    /** The Vietnamese text of the hint, always present. */
     readonly vi: string
+    /** The English text of the hint, or undefined when the hint is written in Vietnamese only. */
     readonly en?: string | undefined
 }
 
 /** MCP assistant guidance for an unhappy case. */
 export interface LabManifestCaseMcp {
+    /** Phrases the MCP assistant may explain for this case. */
     readonly explain: ReadonlyArray<string>
+    /** Slugs of the inspect views the MCP assistant may open for this case. */
     readonly inspect: ReadonlyArray<string>
 }
 
 /** Unhappy case declaration. */
 export interface LabManifestUnhappyCase {
+    /** Slug that names this case in the test command and in reports. */
     readonly id: string
+    /** Bilingual title shown for the case. */
     readonly title: LabManifestText
+    /** Switches to set while the case runs, or null or undefined when it sets none. */
     readonly chaos?: LabManifestChaos | null | undefined
+    /** Slugs of the invariants the case must keep true. */
     readonly invariants: ReadonlyArray<string>
+    /** Git ref of the commit that shows the fix for this case's failure. */
     readonly ref: string
+    /** The lesson the learner takes from breaking this way. */
     readonly teaches: string
+    /** The three hint levels for this case, in the order the manifest lists them. */
     readonly hints: ReadonlyArray<LabManifestHint>
+    /** The MCP assistant guidance for this case. */
     readonly mcp: LabManifestCaseMcp
 }
 
 /** Reference fix ladder declaration. */
 export interface LabManifestLadder {
+    /** Git ref of the starting point the learner's work is compared from. */
     readonly base: string
+    /** Git refs of the intermediate fix steps, in the order they are climbed. */
     readonly refs: ReadonlyArray<string>
+    /** Git ref of the final, complete version of the lab. */
     readonly main: string
 }
 
 /** Hidden grader matrix. */
 export interface LabManifestGraderMatrix {
+    /** Slugs of the steps the hidden grader runs in each combination. */
     readonly steps: ReadonlyArray<string>
+    /** Slugs of the faults the hidden grader injects in each combination. */
     readonly faults: ReadonlyArray<string>
 }
 
 /** Hidden grader declaration. */
 export interface LabManifestGrader {
+    /** Path inside the lab to the hidden grader file, which the learner does not see. */
     readonly file: string
+    /** Shell command that runs the hidden grader. */
     readonly command: string
+    /** Path inside the lab to the grader's JUnit report, or undefined when it writes none. */
     readonly report?: string | undefined
+    /** The steps and faults the grader combines when it grades. */
     readonly matrix: LabManifestGraderMatrix
 }
 
 /** Read-only loopback inspect view. */
 export interface LabManifestInspectView {
+    /** Slug that the case's MCP guidance uses to name this view. */
     readonly id: string
+    /** Localhost http address of the view, which may hold `{name}` placeholders. */
     readonly url: string
 }
 
 /** One framework mapping entry. */
 export interface LabManifestFrameworkMapEntry {
+    /** Path or name in the base framework variant that is replaced. */
     readonly from: string
+    /** Path or name in the chosen framework variant that replaces it. */
     readonly to: string
 }
 
 /** Framework variant entry. */
 export interface LabManifestFrameworkEntry {
+    /** Name of the lab variant that runs on this framework. */
     readonly lab: string
+    /** The renames that turn the base lab into this framework's variant. */
     readonly map: ReadonlyArray<LabManifestFrameworkMapEntry>
 }
 
 /** Stack section of a lab@2 manifest. */
 export interface LabManifestStack {
+    /** Programming language the lab is written in, such as typescript. */
     readonly language: string
+    /** Runtime the lab's code runs on, such as a Node.js version. */
     readonly runtime: string
+    /** Name of the test framework the lab's tests use. */
     readonly test: string
+    /** The services the lab starts; at least one is required. */
     readonly services: ReadonlyArray<LabManifestService>
+    /** The backing dependencies the lab starts alongside its services. */
     readonly deps: ReadonlyArray<LabManifestDep>
 }
 
 /** MCP section of a lab@2 manifest. */
 export interface LabManifestMcp {
+    /** The read-only loopback views the MCP assistant may inspect. */
     readonly inspect: ReadonlyArray<LabManifestInspectView>
 }
 
 /** Parsed lab@2 manifest shape. */
 export interface LabManifestData {
+    /** Format identifier; always the lab@2 schema id, which marks the file as this format. */
     readonly schema: "starci-next-labs/lab@2"
+    /** Slug of the lab, which names its folder and its starci-lab.yaml entry. */
     readonly lab: string
+    /** Slug of the course the lab belongs to, or undefined when it belongs to none. */
     readonly course?: string | undefined
+    /** Slug of the lesson that introduces the lab. */
     readonly lessonId: string
+    /** Slug of the concept the lab teaches. */
     readonly concept: string
+    /** Slugs of the concepts the learner must know before the lab. */
     readonly requires: ReadonlyArray<string>
+    /** The language, runtime, test framework, services and deps the lab runs on. */
     readonly stack: LabManifestStack
+    /** Path inside the lab to the file the learner edits. */
     readonly learnerFile: string
+    /** Paths inside the lab that only the grader may read or change, or undefined when there are none. */
     readonly graderOnly?: ReadonlyArray<string> | undefined
+    /** How the lab's own tests are run and installed. */
     readonly test: LabManifestTest
+    /** The cases where the learner's work should pass. */
     readonly happy: ReadonlyArray<LabManifestHappyCase>
+    /** The cases where the lab breaks on purpose so the learner can find and fix the fault. */
     readonly unhappy: ReadonlyArray<LabManifestUnhappyCase>
+    /** The git refs the learner's work is compared against, from base to main. */
     readonly ladder: LabManifestLadder
+    /** The hidden grader that checks the learner's work. */
     readonly grader: LabManifestGrader
+    /** The MCP assistant's loopback views for this lab. */
     readonly mcp: LabManifestMcp
+    /** The framework variants of the lab, keyed by framework name, or undefined when there is one. */
     readonly framework?: Record<string, LabManifestFrameworkEntry> | undefined
 }
 

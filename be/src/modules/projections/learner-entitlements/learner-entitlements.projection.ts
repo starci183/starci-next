@@ -8,15 +8,21 @@ const LIFETIME_PREMIUM_UNTIL = new Date("9999-12-31T23:59:59.000Z")
 
 /** Input for recording a granted entitlement in the local projection. */
 export interface RecomputeEntitlementGrantParams {
+    /** Id of the learner who received the entitlement. */
     readonly learnerId: string
+    /** When the entitlement ends as an ISO-8601 string, or null for a lifetime grant that never expires. */
     readonly endsAt: string | null
+    /** Id of the event that caused this grant, stored with the row; null or absent when none. */
     readonly sourceEventId?: string | null
 }
 
 /** Input for recording a revoked entitlement in the local projection. */
 export interface RecomputeEntitlementRevokeParams {
+    /** Id of the learner whose entitlement was revoked. */
     readonly learnerId: string
+    /** When the entitlement was revoked, as an ISO-8601 string; it becomes the premium end time. */
     readonly revokedAt: string
+    /** Id of the event that caused the revocation, stored with the row; null or absent when none. */
     readonly sourceEventId?: string | null
 }
 

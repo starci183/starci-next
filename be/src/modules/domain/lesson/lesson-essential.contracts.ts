@@ -3,6 +3,8 @@
  * them simply lacks. Every field is added, none renamed or removed, so the format stays a superset of what the importer read.
  */
 
+import type { LessonPattern } from "./lesson-pattern.contracts"
+
 /** The languages a lesson's source repository ships; lessons are TypeScript only (owner 2026-11-17). */
 export const LESSON_SOURCE_LANGUAGES = ["typescript"] as const
 
@@ -58,7 +60,9 @@ export interface LessonOpenerClosing {
 
 /** A Mermaid figure and the one line that says where to look. */
 export interface LessonOpenerFigure {
+    /** The system figure as Mermaid text. */
     readonly diagram: string
+    /** The one line that says where to look in the diagram. */
     readonly caption: string
     /** What each colour of the figure's links means (`legend: [{ tone, label }]`); absent when the figure colours none. */
     readonly legend?: ReadonlyArray<LessonFigureLegendItem>
@@ -71,13 +75,17 @@ export type LessonFigureTone = (typeof LESSON_FIGURE_TONES)[number]
 
 /** One line of a figure's legend: a link colour and what it means (e.g. price read path). */
 export interface LessonFigureLegendItem {
+    /** Link colour of the legend item, one of the figure tones. */
     readonly tone: LessonFigureTone
+    /** What the link colour means, in words. */
     readonly label: string
 }
 
 /** One term of the lesson's glossary. */
 export interface LessonGlossaryEntry {
+    /** The glossary term as the lesson's opener text uses it. */
     readonly term: string
+    /** One-line definition of the term. */
     readonly definition: string
     /** Learn more: two or three sentences and one fenced demo code block (bilingual comments); absent when the term ships none. */
     readonly more?: string
@@ -88,8 +96,11 @@ export interface LessonGlossaryEntry {
  * group of rows it opens, and whether it is the faulty step.
  */
 export interface LessonOpenerStep {
+    /** Who acts in this step; empty when the table names no one. */
     readonly who: string
+    /** What happens in this step, in plain words. */
     readonly text: string
+    /** Whether this is the faulty step, which the table marks. */
     readonly isFault: boolean
     /** The third-column cell (what `stateLabel` names); absent when the question's table has two columns. */
     readonly state?: string
@@ -99,9 +110,13 @@ export interface LessonOpenerStep {
 
 /** The interview answer in four beats: symptom, cause, fix and cost. */
 export interface LessonOpenerInterviewBeats {
+    /** What the interviewer sees going wrong. */
     readonly symptom: string
+    /** Why it goes wrong. */
     readonly cause: string
+    /** How it is fixed. */
     readonly fix: string
+    /** What the fix costs. */
     readonly cost: string
 }
 
@@ -408,52 +423,6 @@ export interface LessonBugPack {
     readonly tests: ReadonlyArray<LessonBugTest>
 }
 
-/** The two states of a Pattern stack: ready to read, or announced. */
-export const LESSON_PATTERN_STATUSES = ["ready", "soon"] as const
-
-/** One state of a Pattern stack. */
-export type LessonPatternStatus = (typeof LESSON_PATTERN_STATUSES)[number]
-
-/** One file of a Pattern reference with what it holds. */
-export interface LessonPatternFile {
-    /** The path inside the reference folder. */
-    readonly path: string
-    /** What it holds. */
-    readonly note: string
-}
-
-/** The snippet a Pattern stack shows: the business code that only declares the event. */
-export interface LessonPatternSnippet {
-    /** The language of the code (`ts`). */
-    readonly lang: string
-    /** The file it comes from. */
-    readonly file: string
-    /** The code. */
-    readonly code: string
-}
-
-/** One stack of Pattern (`sections/5-patterns/patterns.yaml`, schema `essentials-patterns@1`): where a real project keeps the pattern. Not graded. */
-export interface LessonPattern {
-    /** The stack id (`nestjs`, `go`, `spring`, `dotnet`). */
-    readonly stack: string
-    /** Ready to read, or announced. */
-    readonly status: LessonPatternStatus
-    /** The GitHub repository (`starci183/patterns-demo`), or empty. */
-    readonly repo: string
-    /** The folder inside it, or empty. */
-    readonly path: string
-    /** Where to place the code. */
-    readonly where: string
-    /** How far to apply it. */
-    readonly howFar: string
-    /** What happens when the server goes down. */
-    readonly whenDown: string
-    /** The main files. */
-    readonly files: ReadonlyArray<LessonPatternFile>
-    /** The snippet, or null. */
-    readonly snippet: LessonPatternSnippet | null
-}
-
 /** The four-part fields of one locale; a lesson written before them has none. */
 export interface LessonEssential {
     /** The situation the opener tells, or absent for a lesson written before the story. */
@@ -489,7 +458,9 @@ export interface LessonEssential {
 export interface LessonReadingTerm {
     /** The stable id, `[a-z0-9-]+`. */
     readonly id: string
+    /** The term as that locale's prose writes it. */
     readonly term: string
+    /** What the term means, in one sentence. */
     readonly definition: string
 }
 
@@ -501,7 +472,9 @@ export interface LessonReadingCheck extends LessonOpenerQuestion {
 
 /** The glossary and the self-checks of the Core reading; the markdown names a check where it stands (`:::check{id="..."}`). */
 export interface LessonReading {
+    /** The glossary terms of the Core reading. */
     readonly glossary: ReadonlyArray<LessonReadingTerm>
+    /** The self-checks closing each chapter of the Core reading. */
     readonly checks: ReadonlyArray<LessonReadingCheck>
 }
 

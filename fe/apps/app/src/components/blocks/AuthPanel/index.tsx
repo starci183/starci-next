@@ -14,6 +14,7 @@ import {
 import { fieldErrorsOf, noticeOf, type Translator } from "@/hooks/authNotices"
 import { githubSignInEnabled, googleSignInEnabled } from "@/modules/config"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
+import { clockOf, RESEND_WAIT_SECONDS, type ResendCountdown } from "./countdown"
 import { AuthPanelBase, type AuthPanelBaseProps, type AuthPanelShape, type AuthSubtitleSegment } from "./component"
 
 /** Props for {@link AuthPanel}. */
@@ -23,11 +24,6 @@ export type AuthPanelProps = {
     readonly destination: string
     readonly returnTo: string | undefined
     readonly presentation: "page" | "modal"
-}
-
-interface ResendCountdown {
-    readonly key: string | undefined
-    readonly left: number
 }
 
 interface AuthModeCopy {
@@ -120,9 +116,6 @@ const socialLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["pr
     }),
 })
 
-const RESEND_WAIT_SECONDS = 60
-const clockOf = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
-
 /** The card of the sign-in screen: its state machine over the auth doors, drawn by its pure twin. */
 export const AuthPanel = (props: AuthPanelProps) => {
     const t = useTranslations("app.auth")
@@ -139,6 +132,7 @@ export const AuthPanel = (props: AuthPanelProps) => {
         },
     })
     const [isTermsAccepted, setIsTermsAccepted] = useState(false)
+    const [passwordCount, setPasswordCount] = useState(0)
     const [resends, setResends] = useState(0)
     const sentKey = panel.state.step === "sent" ? `${panel.state.sentTo ?? ""}#${resends}` : undefined
     const [countdown, setCountdown] = useState<ResendCountdown>({ key: sentKey, left: RESEND_WAIT_SECONDS })
@@ -153,6 +147,10 @@ export const AuthPanel = (props: AuthPanelProps) => {
         return () => window.clearInterval(timer)
     }, [sentKey])
     const waitLeft = countdown.key === sentKey ? countdown.left : RESEND_WAIT_SECONDS
+    const switchMode = (mode: AuthMode): void => {
+        setPasswordCount(0)
+        panel.switchMode(mode)
+    }
     const isSignedOut = useSignedInGuard(props.destination, props.presentation === "page")
     const { state } = panel
     if (!isSignedOut) return null
@@ -176,6 +174,7 @@ export const AuthPanel = (props: AuthPanelProps) => {
                 },
                 isPending: panel.pending,
                 isTermsAccepted,
+                passwordCount,
                 isRefused: state.problem?.kind === "credentials",
             }}
             on={{
@@ -185,11 +184,11 @@ export const AuthPanel = (props: AuthPanelProps) => {
                     panel.resend()
                 },
                 anotherEmail: panel.chooseAnotherEmail,
-                forgot: () => panel.switchMode("forgot"),
+                forgot: () => switchMode("forgot"),
                 terms: setIsTermsAccepted,
+                password: setPasswordCount,
                 social: (provider) => (provider === "github" ? panel.startGitHub() : panel.startGoogle()),
-                prompt: () =>
-                    panel.switchMode(state.mode === "signIn" && state.step === "details" ? "signUp" : "signIn"),
+                prompt: () => switchMode(state.mode === "signIn" && state.step === "details" ? "signUp" : "signIn"),
             }}
         />
     )

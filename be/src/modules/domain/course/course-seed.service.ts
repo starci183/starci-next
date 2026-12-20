@@ -13,9 +13,13 @@ import { CourseCourseEntity } from "./persistence/entities/course-course.entity"
 
 /** Judged versioned seed record: key, record object, content hash and version label. */
 export interface JudgedSeedRecord {
+    /** The identity the record is stored and looked up under, such as a course id. */
     readonly key: string
+    /** The validated record object as the check returned it, ready to store. */
     readonly record: Record<string, unknown>
+    /** The content hash of the record, compared with the stored hash to spot an unchanged re-seed. */
     readonly hash: string
+    /** The version label derived from the hash, which a stored row must match to be the same version. */
     readonly version: string
 }
 
@@ -26,10 +30,15 @@ export type SeedJudgeResult =
 
 /** Shape shared by all versioned course seed entities. */
 export interface VersionedSeedEntity {
+    /** The version label of this stored row, derived from its content hash. */
     version: string
+    /** The hash of the stored record content, compared when a seed is applied again. */
     contentHash: string
+    /** The stored record object as it was judged. */
     record: Record<string, unknown>
+    /** Whether this row is the live version of its key; only one row per key is published. */
     published: boolean
+    /** When the row was first written, taken from the service clock. */
     createdAt: Date
 }
 
@@ -55,6 +64,7 @@ export const judgeVersionedRecord = <R extends Record<string, unknown>>(
 
 /** Base class for versioned course seed sets stored as immutable rows with a single published flag per key. */
 export abstract class CourseVersionedSeedService<E extends VersionedSeedEntity> implements SeedSet {
+    /** The seed set name this service registers under, such as essentials-courses. */
     abstract readonly set: string
     protected abstract readonly entity: EntityTarget<E>
     protected abstract readonly immutableCode: string

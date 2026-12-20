@@ -7,10 +7,15 @@ import {
 
 /** Payload emitted when a learner is granted an active premium entitlement. */
 export interface EntitlementGrantedPayload {
+    /** Id of the learner who received the entitlement. */
     readonly learnerId: string
+    /** Id of the entitlement record, shared with the revoke event so the two can be matched. */
     readonly entitlementId: string
+    /** Code of the subscription term the entitlement covers. */
     readonly term: string
+    /** When the entitlement starts, as an ISO-8601 timestamp. */
     readonly startsAt: string
+    /** When the entitlement ends as an ISO-8601 timestamp, or null when it has no end date. */
     readonly endsAt: string | null
 }
 

@@ -3,8 +3,11 @@ import { Test } from "@nestjs/testing"
 
 /** One file fixture with its path, SHA-256 digest and text. */
 export interface LabFileFixture {
+    /** Path of the file inside the lab, relative to the lab root. */
     readonly path: string
+    /** Hex SHA-256 digest of the file text, as the files record stores it. */
     readonly sha256: string
+    /** Full text of the file as the lab cut it. */
     readonly text: string
 }
 

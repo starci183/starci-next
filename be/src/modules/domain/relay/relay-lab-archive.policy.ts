@@ -101,7 +101,9 @@ export const labFactsValid = (upload: RelayUpload): boolean => {
 
 /** Deterministic gzipped tar archive bytes and digest. */
 export interface TarGzArchive {
+    /** Gzipped tar archive bytes, ready to upload or to hash. */
     readonly content: Buffer
+    /** SHA-256 hex digest of `content`, which a manifest pins to the archive. */
     readonly sha256: string
 }
 

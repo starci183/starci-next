@@ -33,8 +33,11 @@ interface OptionalSeed {
 
 /** One chaos command to execute when transitioning between chaos sets. */
 export interface ChaosStep {
+    /** Id of the chaos switch this step turns on or off. */
     readonly id: string
+    /** "on" runs the step to break the lab; "off" runs it to restore it. */
     readonly turn: "on" | "off"
+    /** Shell command that is executed for this step. */
     readonly command: string
 }
 

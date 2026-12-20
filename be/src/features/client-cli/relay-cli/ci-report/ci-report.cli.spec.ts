@@ -18,6 +18,6 @@ describe("CiReportCli", () => {
                 wait: command.parseWait("45"),
             }),
         ).resolves.toBeUndefined()
-        expect(relay.ciReport).toHaveBeenCalledWith({ reports: "reports", e2e: true, waitS: 45 })
+        expect(relay.ciReport).toHaveBeenCalledWith({ reports: "reports", e2e: true, wait: "45" })
     })
 })

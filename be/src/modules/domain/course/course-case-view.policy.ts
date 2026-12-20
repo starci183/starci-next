@@ -13,37 +13,49 @@ import { recordReferenceViewOf, referenceViewOf } from "./course-reference.polic
 
 /** A text of the record in both languages, the English one optional. */
 export interface RecordText {
+    /** Vietnamese text, always present in the record. */
     readonly vi: string
+    /** English text, or undefined when the record carries none (the view then shows it as missing). */
     readonly en?: string | undefined
 }
 
 /** One option of a prediction question in the record. */
 export interface CasePredictOption {
+    /** Option id that the learner's stored choice refers to. */
     readonly id: string
+    /** Option label in both languages, as the record gives it. */
     readonly text: RecordText
 }
 
 /** Focus file and line numbers in the record. */
 export interface RecordFocus {
+    /** Path of the learner file the case checks, relative to the lab. */
     readonly file: string
+    /** 1-based line numbers of that file the case focuses on. */
     readonly lines: ReadonlyArray<number>
 }
 
 /** Endpoint method and path in the record. */
 export interface RecordEndpoint {
+    /** HTTP method of the endpoint, such as GET or POST. */
     readonly method: string
+    /** Route path of the endpoint, as the service serves it. */
     readonly path: string
 }
 
 /** Line span excerpt in a learner file entry. */
 export interface RecordExcerpt {
+    /** First 1-based line of the excerpt, inclusive. */
     readonly from: number
+    /** Last 1-based line of the excerpt, inclusive. */
     readonly to: number
 }
 
 /** Line mark in a learner file entry. */
 export interface RecordMark {
+    /** 1-based line of the learner file that the mark points at. */
     readonly line: number
+    /** Order number of the request that line sends, as the architecture numbers its requests. */
     readonly request: number
 }
 

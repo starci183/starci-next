@@ -69,28 +69,43 @@ export interface LessonOption {
 
 /** One row of the walk-through table in an option insight. */
 export interface LessonOptionInsightStep {
+    /** Who acts in the step; empty when no one is named. */
     readonly who: string
+    /** What happens in the step. */
     readonly text: string
+    /** Whether this step is the faulty one. */
     readonly isFault: boolean
+    /** What the watched part holds after the step; absent when the table has two columns. */
     readonly state?: string
+    /** Label of the group of rows this step starts; absent when it continues the current group. */
     readonly group?: string
 }
 
 /** The interview answer broken into four beats. */
 export interface LessonOptionInterviewBeats {
+    /** What the interviewer sees going wrong. */
     readonly symptom: string
+    /** Why it goes wrong. */
     readonly cause: string
+    /** How it is fixed. */
     readonly fix: string
+    /** What the fix costs. */
     readonly cost: string
 }
 
 /** Demo code excerpt attached to an option insight. */
 export interface LessonOptionInsightCode {
+    /** File the lines are taken from, relative to the lesson folder. */
     readonly file: string
+    /** Language of the lines, for highlighting, such as ts. */
     readonly lang: string
+    /** Number of the first line in the file. */
     readonly start: number
+    /** Numbers of the key lines, counted as in the file. */
     readonly highlight: ReadonlyArray<number>
+    /** The lines of code, as written in the file. */
     readonly code: string
+    /** One line on what to look at in the code. */
     readonly note: string
 }
 

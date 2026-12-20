@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The root module takes no options yet. */
-export type RootCliOptions = Record<string, never>
+export type RootCliOptions = EmptyOptions

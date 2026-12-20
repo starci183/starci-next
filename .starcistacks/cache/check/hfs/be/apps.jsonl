@@ -212,7 +212,7 @@
 {"findings":[],"hash":"11a992ecdfe78efd6c85e51fbcfd9eb51873fa3640982dac4ff27706e41094af","path":"be/apps/learning-worker/src/main.ts","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"94d34e839f8e69764d0b40fc728e4976213fc27a1c60f98660dbba13516529ae","path":"be/apps/relay-cli/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1cdcc245b40941901b413f443cb1215bd443ffc8d8049120c3d8e8652dd2fb6f","path":"be/apps/relay-cli/bundle.mts","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ccbcd1a1baa07cb673198fc7d362f3f63ef276c2ea5b51eeeb01cd5c9829d05d","path":"be/apps/relay-cli/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2ebbb3e21d8f80f99514fb47048fbd955aa6c6c2fe02297b12fcd8082dc6b805","path":"be/apps/relay-cli/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c740c6a46892e7d1c672792164c04ace2e1f5b713210d25065eeb4cfc204c207","path":"be/apps/relay-cli/src/app.module.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2c11ae6442bf386eab958575f6dc342d70cce04ee67d7b016402a647e066cfb7","path":"be/apps/relay-cli/src/compose/cli.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"af0702f030186cd1f1072ceddd046881a38b8106d68807eebfd2afaedb63b081","path":"be/apps/relay-cli/src/compose/platform.ts","step":"file-rules"}

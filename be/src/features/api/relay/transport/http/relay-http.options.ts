@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The relay-http module takes no options yet. */
-export type RelayHttpOptions = Record<string, never>
+export type RelayHttpOptions = EmptyOptions

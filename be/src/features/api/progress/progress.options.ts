@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The progress module takes no options yet. */
-export type ProgressApiOptions = Record<string, never>
+export type ProgressApiOptions = EmptyOptions

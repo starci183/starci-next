@@ -15,11 +15,11 @@ import {
     type CourseLocale,
     type CourseRunStatus,
     type CourseArchitectureFileView,
-    type CourseAuditView,
     type CourseArchitectureView,
     type CourseBeforeAfterView,
     type CourseText,
 } from "./course-lab.contracts"
+import { auditViewOf } from "./course-case-audit.policy"
 import { isFullBeforeAfter, type CourseLabRecord } from "./course-lab-record.policy"
 import {
     chaosEntriesOf as chaosOf,
@@ -53,10 +53,13 @@ export interface CaseRef {
 
 /** The question a case asks before its first run, as the record declares it. */
 export interface CasePredict {
+    /** The question the learner answers before the first run, in both languages. */
     readonly question: RecordText
+    /** The choices the learner picks from, in the order the record gives them. */
     readonly options: ReadonlyArray<CasePredictOption>
     /** The id of the real outcome's option. */
     readonly answer: string
+    /** One sentence on why the code gives the real outcome, in both languages. */
     readonly why: RecordText
 }
 
@@ -130,8 +133,11 @@ export const unlockedIdsOf = (
 
 /** One case a `case.result` upload reports: the named case or one its run covered before it. */
 export interface UploadedCaseRun {
+    /** Id of a case the upload reports on, the named case or one its run covered. */
     readonly caseId: string
+    /** Whether that case is happy or unhappy. */
     readonly kind: CourseCaseKind
+    /** How that case's run ended, as the upload reports it. */
     readonly status: CaseResultEvent["status"]
 }
 
@@ -398,50 +404,6 @@ export const architectureViewOf = (record: CourseLabRecord): CourseArchitectureV
         files: learnerFilesViewOf(record, architecture.learner),
     }
 }
-
-/**
- * The audit as the web sees it (owner 2026-11-28): a stored fact passed as written, every absent part filled (no rank is null, no status is
- * `open`, a missing text is empty), on every page and for every learner; the app alone decides where it shows it (dev only).
- */
-export const auditViewOf = (audit: NonNullable<CourseLabRecord["audit"]>): CourseAuditView => ({
-    checked: audit.checked,
-    reader: audit.reader,
-    prerequisites: audit.prerequisites ?? [],
-    pages: audit.pages.map((each) => ({ pageId: each.page, verdict: each.verdict, note: each.note })),
-    findings: audit.findings.map((each) => ({
-        id: each.id,
-        pageId: each.page,
-        kind: each.kind,
-        quote: each.quote,
-        why: each.why,
-        fix: each.fix,
-        rank: each.rank ?? null,
-        status: each.status ?? "open",
-    })),
-    cases: (audit.cases ?? []).map((each) => ({
-        id: each.id,
-        kind: each.kind,
-        title: each.title,
-        now: {
-            situation: each.now.situation ?? "",
-            question: each.now.question ?? "",
-            conditions: each.now.conditions ?? [],
-            hints: each.now.hints ?? [],
-        },
-        expected: (each.expected ?? []).map((change) => ({ file: change.file, diff: change.diff, what: change.what })),
-        thinking: {
-            learns: each.thinking.learns,
-            shift: each.thinking.shift,
-            interview: each.thinking.interview,
-            impact: each.thinking.impact,
-            mechanical: each.thinking.mechanical,
-            mechanicalWhy: each.thinking.mechanicalWhy ?? "",
-        },
-        guess: each.guess ?? "",
-        verdict: each.verdict,
-        note: each.note,
-    })),
-})
 
 /**
  * The lab record as the web may see it. Hint texts are released only for the levels a learner opened, the chaos and invariants are

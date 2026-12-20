@@ -1,4 +1,3 @@
-import { RelayClientError, RelayClientErrorCode } from "./errors/relay-client.error"
 import { Test } from "@nestjs/testing"
 import { openDeviceSocket } from "./device-socket.client"
 
@@ -111,7 +110,8 @@ describe("openDeviceSocket", () => {
         expect(socket).not.toBeNull()
         if (socket === null) return
 
-        socket.trigger("connect_error", new RelayClientError({ code: RelayClientErrorCode.UnsafePath }))
+        // socket.io-client surfaces the relay's handshake refusal as an Error carrying the relay's error code as its message.
+        socket.trigger("connect_error", new Error("RELAY_DEVICE_REVOKED"))
         await expect(connection.ended).resolves.toContain("refused this device")
         expect(socket.close).toHaveBeenCalled()
     })

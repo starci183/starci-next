@@ -16,7 +16,7 @@ describe("HarnessCiWebhook", () => {
         await expect(door.receive(REQUEST, "binding-1", "oidc.jwt")).resolves.toEqual({ received: true })
 
         expect(runs.recordRun).toHaveBeenCalledWith({
-            bindingId: "binding-1",
+            binding: "binding-1",
             rawBody: REQUEST.rawBody,
             oidcToken: "oidc.jwt",
         })

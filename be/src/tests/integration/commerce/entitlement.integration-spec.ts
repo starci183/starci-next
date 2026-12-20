@@ -1,9 +1,9 @@
 import { builder } from "@starci/jest-preset"
 import { EntitlementModule, EntitlementService } from "@modules/domain/entitlement"
+import { useTestWorld } from "../../world/use-test-world"
 
 /** What one grant is given, as the service declares it. */
 type GrantPremiumParams = Parameters<EntitlementService["grant"]>[0]
-import { useTestWorld } from "../../world/use-test-world"
 
 const grantParamsOf = builder<GrantPremiumParams>({
     learnerId: "10000000-0000-4000-8000-000000000001",

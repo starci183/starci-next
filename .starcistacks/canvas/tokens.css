@@ -1,4 +1,4 @@
-/* generated from fe/apps/app/src/modules/brand/brand.css (sha256 9314f06642b8a109d72c6823a8b4dcb3a9826d84d68b29d103b4a7339c71f6b0): do not edit; after a brand change run `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` */
+/* generated from fe/apps/app/src/modules/brand/brand.css (sha256 4a3e99c3c1aefa81e430e4a272cc775043d6b6f59e47bd7957d9b4201292ea67): do not edit; after a brand change run `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` */
 /*
  * StarCi Next brand, white theme: the one place the app writes colour. Owner 2026-11-17 (the NIVO white-theme rulings, applied to this
  * app with its OWN accent): the page and every surface are white, neutrals carry no hue (chroma 0), and layers separate by a 1px hairline,
@@ -7,8 +7,7 @@
  * neutral gray. Only a real floating layer (popover, menu, dialog, toast) carries one soft shadow.
  * Font: IBM Plex Sans (owner 2026-11-11, one font for the whole app) via next/font/google, subsets ["latin", "vietnamese"],
  *   variable "--font-sans" (fe/apps/app/src/modules/brand/font.ts).
- * The grammar renderers read these same HeroUI tokens, so a renderer and a HeroUI part paint the same colour. The `--starci-core-*`
- * names are the Grammar theme hooks (@starci/grammar/theme-hooks.json); each is optional and read with a fallback.
+ * The grammar renderers read these same HeroUI / Grammar public theme tokens, so a renderer and a HeroUI part paint the same colour.
  */
 
 :root,
@@ -72,18 +71,6 @@
     --terminal-background: oklch(20% 0 0);
     --terminal-foreground: oklch(92% 0 0);
     --terminal-title-foreground: oklch(72% 0 0);
-
-    /* Grammar theme hooks: hairline cards and one field ring; a selected nav item is the Grammar's accent-soft default (no override, no bar). */
-    --starci-core-schedule-current: var(--surface-secondary);
-    --starci-core-tabs-indicator: var(--foreground);
-    --starci-core-field-ring: color-mix(in oklab, var(--accent) 22%, transparent);
-    --starci-core-field-ring-width: 3px;
-    --starci-core-plate: var(--surface);
-    --starci-core-plate-border: 1px solid var(--border);
-    --starci-core-plate-selected: var(--surface-secondary);
-    --starci-core-plate-selected-foreground: var(--foreground);
-    --starci-core-quote: transparent;
-    --starci-core-quote-edge: 2px solid var(--border);
 }
 
 .dark,

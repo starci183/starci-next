@@ -23,7 +23,7 @@ export type CaseStatus = (typeof CASE_STATUSES)[number]
 /** Happy cases pass from the first rung; unhappy cases are the ones the learner fixes. */
 export const CASE_KINDS = ["happy", "unhappy"] as const
 
-/** The kind of a case. */
+/** Either "happy" (should pass from the first rung) or "unhappy" (a failure the learner is expected to fix). */
 export type CaseKind = (typeof CASE_KINDS)[number]
 
 /** The longest failure message a result carries. */

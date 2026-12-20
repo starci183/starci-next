@@ -1,5 +1,5 @@
 import { learnersOf } from "../../fixtures/builders/learner.builder"
-import { PATH_TITLES_VI } from "../../fixtures/builders/path.builder"
+import { PATH_TITLES_VI } from "../../fixtures/i18n/path-spec.messages"
 import { attemptDoors, type GraphqlBody } from "../../world/attempt-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { useTestWorld } from "../../world/use-test-world"

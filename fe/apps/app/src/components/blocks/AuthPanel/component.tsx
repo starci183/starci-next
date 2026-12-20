@@ -60,6 +60,7 @@ export interface AuthPanelData {
     readonly isEmbedded: boolean
     readonly isPending: boolean
     readonly isTermsAccepted: boolean
+    readonly passwordCount: number
     readonly isRefused: boolean
     readonly emailError: string | undefined
     readonly passwordError: string | undefined
@@ -75,6 +76,7 @@ export interface AuthPanelHandlers {
     readonly anotherEmail: () => void
     readonly forgot: () => void
     readonly terms: (isAccepted: boolean) => void
+    readonly password: (count: number) => void
     readonly social: (provider: AuthSocialProvider) => void
     readonly prompt: () => void
 }
@@ -156,6 +158,8 @@ const Body = (props: AuthPanelBaseProps) => {
                     passwordError={props.props.passwordError}
                     confirmError={props.props.confirmError}
                     onSubmit={props.on.submitDetails}
+                    passwordCount={props.props.passwordCount}
+                    onPasswordChange={props.on.password}
                     onTermsChange={props.on.terms}
                     onForgot={props.on.forgot}
                 />

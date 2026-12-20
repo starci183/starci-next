@@ -89,6 +89,7 @@ export const caseListCommand = (io: CliIo, cwd: string): number => {
 
 /** What a run of cases came to: the test command's exit code and the facts a `case.result` carries. */
 export interface CasesRun extends CasesRunFacts {
+    /** The exit code the test command returned for this run; 0 when the tests passed. */
     readonly exitCode: number
 }
 
@@ -148,9 +149,11 @@ export const runCases = async (
  */
 /** Result of running a case and uploading its event. */
 export interface CasesRunWithUpload extends CasesRun {
+    /** Whether the case.result event was sent right away or queued for a later flush. */
     readonly upload: CaseEventSent
 }
 
+/** Runs one case and uploads its result, plus a trace when the run was not green; resolves once the upload has been sent or queued. */
 export const runCaseAndReport = async (
     io: CliIo,
     root: string,

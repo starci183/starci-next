@@ -206,7 +206,7 @@ describe("HarnessCiService recordRun refusals and filtering", () => {
         expect(attestation.attest).toHaveBeenCalledTimes(1)
     })
 
-    it("refuses an unknown binding and a document that is not the result document", async () => {
+    it("refuses an unknown binding and a document that is not the result document, holding no claim afterwards", async () => {
         const unknown = await build({ binding: null })
         const { service, inbox } = await build()
 
@@ -220,7 +220,10 @@ describe("HarnessCiService recordRun refusals and filtering", () => {
             service.recordRun({ binding: BINDING, rawBody: Buffer.from("not json"), oidcToken: "t" }),
         ).rejects.toMatchObject({ code: HarnessErrorCode.CiPayloadInvalid })
         await expect(deliver(service, [])).rejects.toMatchObject({ code: HarnessErrorCode.CiPayloadInvalid })
-        expect(inbox.claims).toEqual([])
+        expect(unknown.inbox.claimed).toEqual([])
+        expect(unknown.inbox.released).toEqual([{ source: "harness-ci", eventId: "777-1" }])
+        expect(inbox.claimed).toEqual([])
+        expect(inbox.released).toEqual([{ source: "harness-ci", eventId: "777-1" }])
     })
 
     it("ignores another build, an unknown stage or e2e id, and makes no CV item while an e2e has no attested result", async () => {

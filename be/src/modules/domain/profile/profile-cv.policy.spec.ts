@@ -7,6 +7,7 @@ import {
     cvSlugCandidateOf,
     isUniqueViolation,
 } from "./profile-cv.policy"
+import { CV_NAME_VI, UNFOLDABLE_SYMBOLS } from "@tests/fixtures/i18n/profile-spec.messages"
 
 /** The functions under test, provided the way Nest provides them so the spec builds its subject from a testing module. */
 const SUBJECT = { cvPathOf, cvSlugBaseOf, cvSlugCandidateOf, isUniqueViolation }
@@ -30,12 +31,12 @@ describe("cvSlugBaseOf", () => {
     })
 
     it("folds Vietnamese letters to ASCII, lower-cases and joins words with a hyphen", () => {
-        expect(subject.cvSlugBaseOf("Nguy\u1ec5n V\u0103n \u0110\u1ee9c")).toBe("nguyen-van-duc")
+        expect(subject.cvSlugBaseOf(CV_NAME_VI)).toBe("nguyen-van-duc")
         expect(subject.cvSlugBaseOf("  Jane   O'Neil_99 ")).toBe("jane-o-neil-99")
     })
 
     it("falls back when nothing survives the folding", () => {
-        expect(subject.cvSlugBaseOf("\u2605\u2605")).toBe(CV_SLUG_FALLBACK)
+        expect(subject.cvSlugBaseOf(UNFOLDABLE_SYMBOLS)).toBe(CV_SLUG_FALLBACK)
         expect(subject.cvSlugBaseOf("")).toBe(CV_SLUG_FALLBACK)
     })
 

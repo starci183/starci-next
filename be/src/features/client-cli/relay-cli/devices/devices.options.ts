@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The devices module takes no options yet. */
-export type DevicesCliOptions = Record<string, never>
+export type DevicesCliOptions = EmptyOptions

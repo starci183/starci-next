@@ -67,6 +67,7 @@ export class LessonIllustrationType {
 @ObjectType()
 /** One term of the lesson's glossary. */
 export class LessonGlossaryEntryType {
+    /** The glossary word or phrase that the definition and learn-more text explain. */
     @Field(() => String)
     term!: string
 

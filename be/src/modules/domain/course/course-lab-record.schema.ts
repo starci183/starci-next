@@ -1,20 +1,22 @@
 import { z } from "zod"
 import { COURSE_HINT_LEVELS, COURSE_LAB_SCHEMA } from "./course-lab.contracts"
 import {
+    PRODUCTION_SHOWS,
+    REFERENCE_VARIANT_STATUSES,
+    type AfterRunBeforeAfter,
+    type CourseLabPredict,
+    type CourseLabRecord,
+    type FullBeforeAfter,
+} from "./course-lab-record.contracts"
+import {
     AUDIT_FINDING_KINDS,
     AUDIT_FINDING_STATUSES,
     AUDIT_IMPACTS,
     AUDIT_PAGES,
     AUDIT_VERDICTS,
-    PRODUCTION_SHOWS,
-    REFERENCE_VARIANT_STATUSES,
-    type AfterRunBeforeAfter,
     type CourseLabAudit,
-    type CourseLabPredict,
-    type CourseLabRecord,
-    type FlexTextValue,
-    type FullBeforeAfter,
-} from "./course-lab-record.contracts"
+} from "./course-lab-record-audit.contracts"
+import type { FlexTextValue } from "./course-lab-record-text.contracts"
 
 const TEXT_MAX = 4000
 const LONG_TEXT_MAX = 200_000

@@ -2,6 +2,7 @@ import { learnersOf } from "../../fixtures/builders/learner.builder"
 import { identityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { useTestWorld } from "../../world/use-test-world"
+import { CONFIRM_EMAIL_SUBJECT_VI } from "@tests/fixtures/i18n/identity-spec.messages"
 
 /** identity link-mail language (integration): the language of the confirmation mail follows the `language` of the sign-up, the default of the app when it names none. */
 describe("identity link-mail language (integration)", () => {
@@ -21,6 +22,6 @@ describe("identity link-mail language (integration)", () => {
         const englishMail = await world.mail.waitFor(english.email)
         const vietnameseMail = await world.mail.waitFor(vietnamese.email)
         expect(englishMail.subject).toBe("Confirm your email")
-        expect(vietnameseMail.subject).toBe("X\u00e1c nh\u1eadn email c\u1ee7a b\u1ea1n")
+        expect(vietnameseMail.subject).toBe(CONFIRM_EMAIL_SUBJECT_VI)
     })
 })

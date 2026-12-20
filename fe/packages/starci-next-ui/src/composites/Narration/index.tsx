@@ -186,9 +186,9 @@ const hasMarks = (text: string): boolean => text.includes("`") || text.includes(
 /** An unannotated quote with inline code rendered by the same Grammar component as plain words. */
 export const InterviewerQuote = (props: InterviewerQuoteProps) => {
     if (!hasMarks(props.quote))
-        return <Quote variant="block" text={props.quote} {...(props.source === undefined ? {} : { source: props.source })} />
+        return <Quote text={props.quote} {...(props.source === undefined ? {} : { source: props.source })} />
     return (
-        <Quote variant="block" {...(props.source === undefined ? {} : { source: props.source })}>
+        <Quote {...(props.source === undefined ? {} : { source: props.source })}>
             <NarrationText text={props.quote} terms={[]} />
         </Quote>
     )

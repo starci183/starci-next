@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The payos-http module takes no options yet. */
-export type PayosHttpOptions = Record<string, never>
+export type PayosHttpOptions = EmptyOptions

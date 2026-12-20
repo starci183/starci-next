@@ -1,6 +1,9 @@
 "use client"
 
 import { useEffect, useRef } from "react"
+import { Fragment } from "@starci/grammar/common"
+import { CONFETTI_CANVAS_CLASS_NAME } from "./classNames"
+import "./confetti.fragment.css"
 
 const TOKEN_VARS: ReadonlyArray<string> = ["--accent", "--success", "--warning", "--danger", "--foreground"]
 
@@ -71,7 +74,8 @@ type ConfettiProps = {
  * BRANCH - `Confetti`: one burst of paper over the page when something the learner waited for
  * finishes. It draws nothing in the tree; the burst is a canvas above the page that cleans itself up.
  */
-export const Confetti = ({ when }: ConfettiProps) => {
+export const Confetti = (props: ConfettiProps) => {
+    const { when } = props
     const previous = useRef(when)
     useEffect(() => {
         const shouldBurst = when && !previous.current
@@ -79,7 +83,7 @@ export const Confetti = ({ when }: ConfettiProps) => {
         if (!shouldBurst || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined
         const canvas = document.createElement("canvas")
         canvas.setAttribute("aria-hidden", "true")
-        canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000"
+        canvas.className = CONFETTI_CANVAS_CLASS_NAME
         const ratio = window.devicePixelRatio || 1
         canvas.width = window.innerWidth * ratio
         canvas.height = window.innerHeight * ratio
@@ -105,5 +109,5 @@ export const Confetti = ({ when }: ConfettiProps) => {
             canvas.remove()
         }
     }, [when])
-    return null
+    return <Fragment reason="external: canvas-confetti">{null}</Fragment>
 }

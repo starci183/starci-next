@@ -2,6 +2,7 @@ import { inflateRawSync } from "node:zlib"
 import { Test } from "@nestjs/testing"
 import type { LessonWorkspaceVariant } from "./lesson.contracts"
 import { crc32Of, safeArchivePath, workspaceEntriesOf, zipOf } from "./workspace-archive.policy"
+import { ACCENTED_SOURCE_TEXT, VIETNAMESE_FILE_PATH } from "@tests/fixtures/i18n/workspace-archive-spec.messages"
 
 const ARCHIVE_POLICY: unique symbol = Symbol("lesson.workspace-archive-policy")
 const policy = { crc32Of, safeArchivePath, workspaceEntriesOf, zipOf }
@@ -71,8 +72,8 @@ describe("safeArchivePath", () => {
 describe("zipOf", () => {
     it("packs the files so that they unpack to the same text, with UTF-8 names", async () => {
         const { zipOf: zip, crc32Of: crc } = await build()
-        const name = "src/D\u1ecbch v\u1ee5.ts"
-        const text = "export const a = '\u00e9'\n"
+        const name = VIETNAMESE_FILE_PATH
+        const text = ACCENTED_SOURCE_TEXT
 
         const entries = unzip(
             zip([

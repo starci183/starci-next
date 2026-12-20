@@ -1,4 +1,4 @@
-import { Alert, FencedCodeBlock, Section, Stack, type ListRowData } from "@starci/grammar/common"
+import { Alert, CodeBlock, Section, Stack, type ListRowData } from "@starci/grammar/common"
 
 /** The state a verdict is drawn in. */
 export type PracticeVerdictTone = "informative" | "affirmative" | "negative" | "cautionary"
@@ -71,9 +71,9 @@ type ExampleDetailProps = { readonly example: PracticeExampleRun; readonly label
 /** The detail of an example test: what went in, what was expected and what came out. */
 const ExampleDetail = (props: ExampleDetailProps) => (
     <Stack gap="inline">
-        <FencedCodeBlock label={props.labels.input} code={props.example.input} />
-        <FencedCodeBlock label={props.labels.expected} code={props.example.expected} />
-        <FencedCodeBlock label={props.labels.actual} code={props.example.actual} />
+        <CodeBlock label={props.labels.input} code={props.example.input} lineNumbers={false} />
+        <CodeBlock label={props.labels.expected} code={props.example.expected} lineNumbers={false} />
+        <CodeBlock label={props.labels.actual} code={props.example.actual} lineNumbers={false} />
     </Stack>
 )
 
@@ -110,7 +110,7 @@ export const PracticeResult = (props: PracticeResultProps) => {
             <Stack gap="inline">
                 <Alert tone={tone} title={state.title} description={state.description} />
                 {state.kind === "settled" && state.compileOutput !== "" ? (
-                    <FencedCodeBlock label={labels.compileOutput} code={state.compileOutput} />
+                    <CodeBlock label={labels.compileOutput} code={state.compileOutput} lineNumbers={false} />
                 ) : null}
                 {state.rows.length === 0 ? null : <Tests rows={state.rows} labels={labels} />}
                 {state.kind === "settled" && state.isAccepted ? (

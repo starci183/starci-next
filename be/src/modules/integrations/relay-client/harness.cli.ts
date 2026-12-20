@@ -244,6 +244,7 @@ const runInstallIfAsked = async (
     return true
 }
 
+/** Runs the e2e stages asked for in the pulled build in this folder; resolves to the exit code, 1 when the build cannot be found or fetched. */
 export const e2eBuild = async (
     io: CliIo,
     buildId: string | undefined,
@@ -298,6 +299,7 @@ export const e2eBuild = async (
     return stages.every((stage) => stage.passed) && run.exitCode === 0 ? 0 : 1
 }
 
+/** Reads the JUnit report of the build in this folder and prints its per-stage table; resolves to 1 when there is no build, stage or report. */
 export const ciReportBuild = (io: CliIo, options: HarnessCiReportOptions, cwd: string): Promise<number> => {
     const state = readHarnessState(cwd)
     if (state === null) {

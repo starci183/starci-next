@@ -128,7 +128,7 @@ export interface LastRun {
     readonly invariantIds: ReadonlyArray<string>
 }
 
-/** The options of a lesson run. */
+/** Flags for one lesson run: which scenario to run, guard overrides, the challenge tier, and whether the confirmation question is skipped. */
 export interface LessonRunOptions {
     /** One scenario id, or undefined for every scenario (check only). */
     readonly scenario?: string | undefined

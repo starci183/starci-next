@@ -1,20 +1,20 @@
 import { mock } from "@starci/jest-preset"
 import { Test } from "@nestjs/testing"
-import { ParkedJobResumeRequestsService } from "@modules/platform/jobs"
+import { PARKED_JOB_RESUME_REQUESTS, type ParkedJobResumeRequestsService } from "@modules/platform/jobs"
 import { QueuesResumeCli } from "./resume.cli"
 
 describe("QueuesResumeCli", () => {
-    it("delegates a trimmed job id to ParkedJobResumeRequestsService.request", async () => {
+    it("delegates the job id as typed to ParkedJobResumeRequestsService.request, which trims it", async () => {
         const resumeRequests = mock<ParkedJobResumeRequestsService>()
         resumeRequests.request.mockResolvedValue(undefined)
         const moduleRef = await Test.createTestingModule({
-            providers: [QueuesResumeCli, { provide: ParkedJobResumeRequestsService, useValue: resumeRequests }],
+            providers: [QueuesResumeCli, { provide: PARKED_JOB_RESUME_REQUESTS, useValue: resumeRequests }],
         }).compile()
         const cli = moduleRef.get(QueuesResumeCli)
 
         await cli.run([], { job: cli.parseJob(" job-123 ") })
 
-        expect(resumeRequests.request).toHaveBeenCalledWith("job-123")
+        expect(resumeRequests.request).toHaveBeenCalledWith(" job-123 ")
         expect(resumeRequests.request).toHaveBeenCalledTimes(1)
     })
 
@@ -22,7 +22,7 @@ describe("QueuesResumeCli", () => {
         const resumeRequests = mock<ParkedJobResumeRequestsService>()
         resumeRequests.request.mockResolvedValue(undefined)
         const moduleRef = await Test.createTestingModule({
-            providers: [QueuesResumeCli, { provide: ParkedJobResumeRequestsService, useValue: resumeRequests }],
+            providers: [QueuesResumeCli, { provide: PARKED_JOB_RESUME_REQUESTS, useValue: resumeRequests }],
         }).compile()
 
         await moduleRef.get(QueuesResumeCli).run([])
@@ -31,13 +31,9 @@ describe("QueuesResumeCli", () => {
         expect(resumeRequests.request).toHaveBeenCalledTimes(1)
     })
 
-    it("throws when ParkedJobResumeRequestsService is unavailable because CORE_DB_URL is not configured", async () => {
-        const moduleRef = await Test.createTestingModule({
-            providers: [QueuesResumeCli],
-        }).compile()
-
-        await expect(moduleRef.get(QueuesResumeCli).run([])).rejects.toThrow(
-            "CORE_DB_URL is required for `queues resume`",
+    it("cannot be built without ParkedJobResumeRequestsService, which the jobs module binds to its token", async () => {
+        await expect(Test.createTestingModule({ providers: [QueuesResumeCli] }).compile()).rejects.toThrow(
+            "Symbol(platform.jobs.parked-resume-requests)",
         )
     })
 })

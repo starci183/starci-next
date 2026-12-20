@@ -43,9 +43,6 @@ type CourseCatalogProps = {
     readonly onOpen: (id: string) => void
 }
 
-/** The widest a category picture draws beside its section, in pixels. */
-const GROUP_ART_WIDTH = 192
-
 /** What {@link LessonGroup} draws: one group of the lessons view and the catalog's words. */
 type LessonGroupProps = {
     readonly group: CourseCatalogGroupView
@@ -54,7 +51,7 @@ type LessonGroupProps = {
 
 /**
  * One cluster's list section: its head (the English name, the count and the Free or Premium chip) over its rows. A cluster with a picture
- * stands beside it as a compact Grammar `main-rail` (the picture in the leading compact rail, capped at {@link GROUP_ART_WIDTH}); once the
+ * stands beside it as a compact Grammar `main-rail` (the picture in the leading compact rail, framed at Grammar `Image` compact measure); once the
  * catalog is too narrow for two tracks the rail goes first, so on a phone the picture sits above the head. Without a picture the section is
  * drawn alone, as before. The search filter drops a whole group, so a hidden section hides its picture too.
  */
@@ -76,7 +73,7 @@ const LessonGroup = (props: LessonGroupProps) => {
         <Grid
             kind="main-rail"
             primary={section}
-            rail={<ArtImage asset={group.art.asset} base={group.art.base} alt={group.art.alt} maxWidth={GROUP_ART_WIDTH} />}
+            rail={<ArtImage asset={group.art.asset} base={group.art.base} alt={group.art.alt} measure="compact" />}
             railWidth="compact"
             railPosition="leading"
             collapsedOrder="rail-first"

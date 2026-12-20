@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The practice GraphQL transport takes no options yet. */
-export type PracticeGraphqlOptions = Record<string, never>
+export type PracticeGraphqlOptions = EmptyOptions

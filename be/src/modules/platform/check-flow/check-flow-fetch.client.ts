@@ -3,7 +3,7 @@ import { sendLocalHttp } from "@modules/platform/http"
 import { SystemTimerService } from "@modules/platform/retry"
 import type { FlowClock, FlowTransport, FlowWireReply, FlowWireRequest } from "./check-flow.port"
 
-/** The caps of the local transport. */
+/** Limits a local transport puts on each request it sends, so a slow or oversized reply cannot hold a flow open. */
 export interface LocalTransportCaps {
     /** The milliseconds one request may take. */
     readonly timeoutMs: number
