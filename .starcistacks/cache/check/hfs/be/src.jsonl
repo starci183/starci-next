@@ -7062,9 +7062,6 @@
 {"data":{},"findings":[],"hash":"8cd75836f71f680375219fdc717eefa3c6d15b13845a1909124da3b221093cc4","path":"be/src/modules/platform/database/database.client.ts","step":"file-rules"}
 {"data":["typeorm","./errors/database.error"],"findings":[],"hash":"4513a0186bf96893a7347ec2e2099b2370c30c4f042bcc266423037ad934c025","path":"be/src/modules/platform/database/database.client.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"bde3ea172a14e7b15621a817957223961c156f28dbceaefc00cd0eb51237230c","path":"be/src/modules/platform/database/database.client.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"d5be0171698e6fbb95b1e15d3703276ec36924b57252d64ec5a701da95cb3a93","path":"be/src/modules/platform/database/database.config.ts","step":"file-rules"}
-{"data":["@modules/platform/config","./database.options","./database.type"],"findings":[],"hash":"df606000227ed1f2aebc77bfc0f39c79c737856c29a284cf2711e4f0339aeb97","path":"be/src/modules/platform/database/database.config.ts","step":"unit:image-inputs-imports"}
-{"findings":[],"hash":"b992d182261f083c43dee0eeb30313e8bd0469d9fa66e8d02fce106ac491d9fa","path":"be/src/modules/platform/database/database.config.ts","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"57106739b50a4383922f86b3fd3cca62b94efb42af5be63020f7a9aa13477642","path":"be/src/modules/platform/database/database.decorators.ts","step":"file-rules"}
 {"data":["./database.type","@modules/platform/composition","typeorm","./database-probe.service"],"findings":[],"hash":"f943de325d142e6ac4c7907b39804a507956b3dab575b6a67f7cd7c6af5c3a88","path":"be/src/modules/platform/database/database.decorators.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"7291fa951aa8d13feebc61357b44e3b57df9a7183187d3aed3e5276987acaa6e","path":"be/src/modules/platform/database/database.decorators.ts","step":"unit:recurring-observations"}
