@@ -1,5 +1,11 @@
 import type { EnvSource } from "@modules/platform/config"
-import { parseCliDatabaseSelection, type DatabaseConnectionOptions } from "@modules/platform/database"
+import {
+    cliDatabaseConnections,
+    declaresDatabase,
+    parseDatabaseConfig,
+    type CliDatabaseSelection,
+    type DatabaseConnectionOptions,
+} from "@modules/platform/database"
 import { parseCareerConfig } from "@modules/domain/career"
 import { parseEntitlementConfig } from "@modules/domain/entitlement"
 import { parseMcpConfig } from "@modules/domain/mcp"
@@ -48,10 +54,15 @@ export interface CliEnv {
  */
 export const readCliEnv = (env: EnvSource): CliEnv => {
     // Commerce, core and career are required: the entitlement, learning, career and project modules every command composes read them.
-    const { connections, ...databases } = parseCliDatabaseSelection(env)
+    const databases: CliDatabaseSelection = {
+        identity: declaresDatabase(env, "identity") ? parseDatabaseConfig(env, "identity") : undefined,
+        commerce: parseDatabaseConfig(env, "commerce"),
+        core: parseDatabaseConfig(env, "core"),
+        career: parseDatabaseConfig(env, "career"),
+    }
     return {
         databases,
-        databaseConnections: connections,
+        databaseConnections: cliDatabaseConnections(databases),
         sepay: parseSepayConfig(env),
         payos: parsePayosConfig(env),
         aiGateway: parseAiGatewayConfig(env),

@@ -47,34 +47,16 @@ export const parseDatabaseConfig = (env: EnvSource, name: DatabaseName): Databas
     }
 }
 
-/**
- * The databases of the cli, matched to the modules it registers: core (the inbox, the jobs and the learning modules),
- * commerce (the entitlement capability) and career (the career and project capabilities) are always opened; identity,
- * which no module of the cli reads, only when `IDENTITY_DB_URL` is declared.
- */
-export interface CliDatabaseSelection {
-    /** The identity database connection (`IDENTITY_DB_URL`), or undefined when it is not declared. */
-    readonly identity: DatabaseConnectionOptions | undefined
-    /** The commerce database connection (`COMMERCE_DB_URL`), always present: the entitlement capability reads it. */
-    readonly commerce: DatabaseConnectionOptions
-    /** The core learning database connection (`CORE_DB_URL`), always present: the inbox, the jobs and the learning modules read it. */
-    readonly core: DatabaseConnectionOptions
-    /** The career database connection (`CAREER_DB_URL`), always present: the career and project capabilities read it. */
-    readonly career: DatabaseConnectionOptions
-    /** The connections to open, in registration order: identity when declared, then commerce, core and career. */
-    readonly connections: ReadonlyArray<DatabaseConnectionOptions>
-}
-
-/**
- * Reads the databases of the cli. A missing or empty `COMMERCE_DB_URL`, `CORE_DB_URL` or `CAREER_DB_URL` refuses at boot
- * with `CONFIG_KEY_MISSING` naming the key, instead of composing a module over a connection that is never opened.
- */
-export const parseCliDatabaseSelection = (env: EnvSource): CliDatabaseSelection => {
-    const identity = env.has("IDENTITY_DB_URL") ? parseDatabaseConfig(env, "identity") : undefined
-    const commerce = parseDatabaseConfig(env, "commerce")
-    const core = parseDatabaseConfig(env, "core")
-    const career = parseDatabaseConfig(env, "career")
-    const required = [commerce, core, career]
-    const connections = identity === undefined ? required : [identity, ...required]
-    return { identity, commerce, core, career, connections }
+/** Whether the named database is declared (its `<NAME>_DB_URL` key is set): the optional connections are opened only then. */
+export const declaresDatabase = (env: EnvSource, name: DatabaseName): boolean => {
+    switch (name) {
+        case "identity":
+            return env.has("IDENTITY_DB_URL")
+        case "commerce":
+            return env.has("COMMERCE_DB_URL")
+        case "core":
+            return env.has("CORE_DB_URL")
+        case "career":
+            return env.has("CAREER_DB_URL")
+    }
 }
