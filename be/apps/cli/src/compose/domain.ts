@@ -13,7 +13,7 @@ import {
     HarnessTrapsSeedSet,
 } from "@modules/domain/harness"
 import { LessonModule } from "@modules/domain/lesson"
-import { McpIndexModule } from "@modules/domain/mcp"
+import { McpModule } from "@modules/domain/mcp"
 import { NotificationModule } from "@modules/domain/notification"
 import { PracticeModule } from "@modules/domain/practice"
 import { ProjectCatalogSeedSet, ProjectKitSeedSet, ProjectModule, ProjectProbesSeedSet } from "@modules/domain/project"
@@ -21,6 +21,7 @@ import { ProbeModule } from "@modules/integrations/probe"
 import { DataSeedModule } from "@modules/integrations/seed"
 import { ReviewModule } from "@modules/domain/review"
 import { StreakModule } from "@modules/domain/streak"
+import { CareerEntitlementsProjection, CareerEntitlementsProjectionModule } from "@modules/projections/career-entitlements"
 import type { CliAppOptions } from "../cli.options"
 
 /** The domain capabilities the command line drives: the lesson and deck imports, the seed sets of the data standard and the entitlement and streak they depend on. */
@@ -29,9 +30,13 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
     EntitlementModule.register({ isGlobal: true, devGrant: options.entitlement.devGrant }),
     LessonModule.register({ isGlobal: true }),
     PracticeModule.register({ isGlobal: true }),
-    // The harness CI service verifies a run through the project capability's attestation port (defaults: no attestation, no relay).
-    ProjectModule.register({ isGlobal: true }),
+    // The harness CI service verifies a run through the project capability's attestation port (defaults: no attestation, no relay);
+    // its Premium questions are answered by the career database's own entitlement projection, as in career-api.
+    CareerEntitlementsProjectionModule.register({ isGlobal: true }),
+    ProjectModule.register({ isGlobal: true, entitlement: CareerEntitlementsProjection }),
     ProbeModule.register({ isGlobal: true }),
+    // The mcp capability for `cli mcp reindex`: its semantic index (the embedder and the vector store the environment names) and the batch reindex.
+    McpModule.register({ isGlobal: true, ...options.mcp }),
     HarnessModule.register({ isGlobal: true }),
     StreakModule.register({ isGlobal: true }),
     NotificationModule.register({ isGlobal: true }),
@@ -57,11 +62,5 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
             HarnessDoctorPacksSeedSet,
             HarnessTrapsSeedSet,
         ],
-    }),
-    // The semantic index for `cli mcp reindex`: the embedder, the pgvector store and the harness content, without the relay or the lessons.
-    McpIndexModule.register({
-        isGlobal: true,
-        embed: options.mcp.embed,
-        qdrant: options.mcp.qdrant,
     }),
 ]

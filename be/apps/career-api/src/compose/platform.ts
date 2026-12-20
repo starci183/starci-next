@@ -3,7 +3,7 @@ import { AppBusModule } from "@modules/integrations/bus"
 import { ClockModule } from "@modules/platform/clock"
 import { CONFIG_ERROR_KINDS } from "@modules/platform/config"
 import { CqrsModule } from "@modules/platform/cqrs"
-import { DATABASE_ERROR_KINDS, DatabaseModule } from "@modules/platform/database"
+import { DATABASE_ERROR_KINDS, DatabaseModule, entityManagerToken } from "@modules/platform/database"
 import { CAREER_ENTITIES } from "@modules/platform/database/entities"
 import { ERRORS_MESSAGES, ErrorsModule } from "@modules/platform/errors"
 import { HTTP_ERROR_KINDS, HTTP_MESSAGES, HttpModule } from "@modules/platform/http"
@@ -58,12 +58,21 @@ export const platformModules = (options: CareerApiOptions): Array<DynamicModule>
     }),
     CqrsModule.register({ isGlobal: true }),
     RealtimeModule.register({ isGlobal: true, ...options.realtime }),
-    HttpSecurityModule.register({ isGlobal: true, ...options.httpSecurity }),
+    HttpSecurityModule.register({
+        isGlobal: true,
+        ...options.httpSecurity,
+        connection: entityManagerToken("career"),
+    }),
     DatabaseModule.register({
         isGlobal: true,
         connections: [options.database],
         entities: CAREER_ENTITIES,
     }),
     QueueModule.register({ isGlobal: true, outboxOnly: true }),
-    AppBusModule.register({ isGlobal: true, outboxOnly: true }),
+    AppBusModule.register({
+        isGlobal: true,
+        outboxOnly: true,
+        schema: "career",
+        connection: entityManagerToken("career"),
+    }),
 ]

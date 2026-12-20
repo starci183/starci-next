@@ -1,6 +1,6 @@
 import type { EnvSource, Secret } from "@modules/platform/config"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
-import type { RelayOptions } from "./relay.options"
+import type { RelayConfig } from "./relay.options"
 
 /** The defaults of Q-R-2 (Premium 2 devices, free 1) and a ten-minute pairing code. */
 const PREMIUM_DEVICE_LIMIT = 2
@@ -19,7 +19,7 @@ const sealedFrom = (env: EnvSource, key: string): Secret | null => {
  * Reads the relay tunables; the confirm page is the learner web origin's /devices. The manifest signing key is the sealed
  * `RELAY_MANIFEST_SIGNING_KEY` (PEM); without it a development or test process signs with a key of its own. Any other mode refuses to boot without it.
  */
-export const parseRelayConfig = (env: EnvSource, webOrigin: string): RelayOptions => ({
+export const parseRelayConfig = (env: EnvSource, webOrigin: string): RelayConfig => ({
     manifestSigningKey: sealedFrom(env, "RELAY_MANIFEST_SIGNING_KEY"),
     verifyUrl: `${webOrigin}/devices`,
     pairingTtlSeconds: env.int("RELAY_PAIRING_TTL_SECONDS", PAIRING_TTL_SECONDS),

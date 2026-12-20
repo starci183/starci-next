@@ -70,7 +70,7 @@ const build = async (binding: BindingStub | null = BOUND, found = true) => {
     evidence.recordCiRun.mockResolvedValue({ duplicate: false, added: 1 })
     const logger = mock<Logger>()
     const entitlement = mock<ProjectEntitlementPort>()
-    entitlement.isPremium.mockResolvedValue(true)
+    entitlement.getHasActiveEntitlement.mockResolvedValue(true)
     const checkSet = mock<ProjectCheckSetService>()
     checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
@@ -106,7 +106,7 @@ const record = (service: ProjectCiService, oidcToken?: string) => service.record
 describe("ProjectCiService subscription-only", () => {
     it("refuses a CI delivery for the project of a learner without Premium, records nothing and gives the claim back", async () => {
         const { service, evidence, attestation, inbox, entitlement } = await build()
-        entitlement.isPremium.mockResolvedValue(false)
+        entitlement.getHasActiveEntitlement.mockResolvedValue(false)
 
         await expect(record(service, "oidc-token")).rejects.toMatchObject({ code: "PROJECT_PREMIUM_REQUIRED" })
 

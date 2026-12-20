@@ -79,7 +79,7 @@ const build = async (world: World = {}, options: ProjectOptions = {}) => {
     queueQueryBuilders(em, [{ getCount: world.reads ?? 0 }])
     const tx = fakeTransaction(em)
     const entitlement = mock<ProjectEntitlementPort>()
-    entitlement.isPremium.mockResolvedValue(world.premium ?? true)
+    entitlement.getHasActiveEntitlement.mockResolvedValue(world.premium ?? true)
     const lessons = mock<ProjectLessonPort>()
     lessons.lessons.mockResolvedValue(new Map(world.lesson === false ? [] : [[LESSON.id, LESSON]]))
     lessons.rubricOf.mockResolvedValue({ criteria: world.rubric ?? RUBRIC })

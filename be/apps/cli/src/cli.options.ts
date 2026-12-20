@@ -34,6 +34,8 @@ export interface CliAppOptions {
     readonly entitlement: CliEnv["entitlement"]
     /** The mcp settings the semantic index reads: the local embedder and the harness content checkout. */
     readonly mcp: CliEnv["mcp"]
+    /** The object storage the content import stores the harness and lesson tarballs in. */
+    readonly objectStorage: CliEnv["objectStorage"]
 }
 
 /** Passes the parsed environment to composition without adding registrations. */
@@ -46,4 +48,5 @@ export const createCliAppOptions = (env: CliEnv): CliAppOptions => ({
     career: env.career,
     entitlement: env.entitlement,
     mcp: env.mcp,
+    objectStorage: env.objectStorage,
 })

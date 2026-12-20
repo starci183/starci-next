@@ -15,6 +15,7 @@ on:
     branches:
       - "main"
       - "release/candidate-*"
+      - "dev"
     tags: ["v*"]
   pull_request:
     branches: ["main"]
@@ -97,6 +98,11 @@ jobs:
           fi
           if [[ "$EVENT" == push && "$REF_TYPE" == branch && "$GITHUB_REF_NAME" == main ]]; then
             git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/dev || { echo "::error::main moves only to a commit on dev (contexts/project/branches.md PROJECT-BRANCH-1)"; exit 1; }
+          fi
+          if [[ "$EVENT" == push && "$REF_TYPE" == branch ]]; then
+            case "$GITHUB_REF_NAME" in
+              "dev") sonar=blocking codecov=blocking note="branch profile dev: checks only; lint report (.starcistacks/application-stacks.yaml branches)" ;;
+            esac
           fi
           { echo "checks=$checks"; echo "images=$images"; echo "push=$push"; echo "full=$full"; echo "release=$release"; echo "ci_run=$ci_run"; echo "sonar=$sonar"; echo "codecov=$codecov"; } >> "$GITHUB_OUTPUT"
           echo "plan: $note" >> "$GITHUB_STEP_SUMMARY"

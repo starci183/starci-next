@@ -51,7 +51,11 @@ export const platformModules = (options: IdentityApiOptions): Array<DynamicModul
         ],
     }),
     CqrsModule.register({ isGlobal: true }),
-    HttpSecurityModule.register({ isGlobal: true, ...options.httpSecurity }),
+    HttpSecurityModule.register({
+        isGlobal: true,
+        ...options.httpSecurity,
+        connection: entityManagerToken("identity"),
+    }),
     DatabaseModule.register({
         isGlobal: true,
         connections: [options.database],

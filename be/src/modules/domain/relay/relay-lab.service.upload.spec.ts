@@ -112,7 +112,7 @@ const build = async (rows: Rows = {}) => {
     em.save.mockResolvedValue(new RelayLabStateEntity())
     const tx = fakeTransaction(em)
     const hub = mock<RealtimeHub>({ publish: jest.fn().mockResolvedValue(undefined) })
-    const entitlement = mock<RelayEntitlementPort>({ mayReadEssentialPart: jest.fn().mockResolvedValue(true) })
+    const entitlement = mock<RelayEntitlementPort>({ getHasActiveEntitlement: jest.fn().mockResolvedValue(true) })
     const devices = mock<RelayDeviceService>({ devices: jest.fn().mockResolvedValue([ONLINE]) })
     const feed = mock<RelayFeedService>({
         labManifest: jest.fn((_device: unknown, lab: ManifestLab) => Promise.resolve(signedOf(lab))),

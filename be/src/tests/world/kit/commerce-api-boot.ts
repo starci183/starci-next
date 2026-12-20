@@ -5,11 +5,10 @@ import { readCommerceApiEnv } from "../../../../apps/commerce-api/src/commerce-a
 
 /**
  * The root the commerce-api server boots, composed by `starci app check` (hfs.json sides.be.apps[].boot, R448): the real
- * options read from the stub environment of `boot.env`, with the database doubled so only the wiring is judged.
+ * options read from the stub environment of `boot.env`, with database connections deferred until after composition.
  */
 export const bootRoot = (): Promise<TestingModule> => {
-    const builder = Test.createTestingModule({
-        imports: [AppModule.register(readCommerceApiEnv(EnvSource.fromProcess()))],
-    })
-    return builder.compile()
+    const options = readCommerceApiEnv(EnvSource.fromProcess())
+    const database = { ...options.database, manualInitialization: true }
+    return Test.createTestingModule({ imports: [AppModule.register({ ...options, database })] }).compile()
 }

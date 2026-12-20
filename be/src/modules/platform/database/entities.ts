@@ -18,6 +18,8 @@ import { reviewEntities } from "@modules/domain/review"
 import { streakEntities } from "@modules/domain/streak"
 import { httpSecurityEntities } from "@modules/platform/http-security"
 import { inboxEntities } from "@modules/platform/inbox"
+import { careerContentEntities } from "@modules/projections/career-content"
+import { careerEntitlementsEntities } from "@modules/projections/career-entitlements"
 import { learnerEntitlementsEntities } from "@modules/projections/learner-entitlements"
 import { lessonCatalogEntities } from "@modules/projections/lesson-catalog"
 import { practiceSummaryEntities } from "@modules/projections/practice-summary"
@@ -30,11 +32,12 @@ import type { EntityClass } from "./database.options"
  * capability barrels import the database capability back.
  */
 
-/** Entities owned by the `identity` database (`schema: identity`): identity and profile. */
-export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [...identityEntities, ...profileEntities]
+/** Entities owned by the `identity` database (`schema: identity`): HTTP rate windows, identity and profile. */
+export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [...httpSecurityEntities, ...identityEntities, ...profileEntities]
 
-/** Entities owned by the `commerce` database (`schema: commerce`): purchase, entitlement, and inbox persistence. */
+/** Entities owned by the `commerce` database (`schema: commerce`): HTTP rate windows, inbox, purchase and entitlement persistence. */
 export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
+    ...httpSecurityEntities,
     ...inboxEntities,
     ...purchaseEntities,
     ...entitlementEntities,
@@ -58,9 +61,12 @@ export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...noteEntities,
 ]
 
-/** Entities owned by the `career` database (`schema: career`): career, project, relay, and inbox persistence. */
+/** Entities owned by the `career` database (`schema: career`): HTTP rate windows, inbox, local projections, career, project and relay persistence. */
 export const CAREER_ENTITIES: ReadonlyArray<EntityClass> = [
+    ...httpSecurityEntities,
     ...inboxEntities,
+    ...careerEntitlementsEntities,
+    ...careerContentEntities,
     ...lessonCatalogEntities,
     ...practiceSummaryEntities,
     ...careerEntities,

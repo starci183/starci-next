@@ -1,6 +1,5 @@
 import { Query } from "@nestjs/cqrs"
-import type { HarnessPack } from "@modules/domain/harness"
-import type { DevicePrincipal } from "@modules/domain/relay"
+import type { DevicePrincipal, RelayHarnessPack } from "@modules/domain/relay"
 import type { PublicExecuteParams } from "@modules/platform/cqrs"
 
 /** The device that asks and the harness pack it pulls: a build, a doctor tool or a trap, by its key. */
@@ -14,7 +13,7 @@ export interface GetHarnessPackRequest {
 }
 
 /** Asks for the tarball of one live harness pack, for a paired device; /harness is free, so no entitlement is asked. */
-export class GetHarnessPackQuery extends Query<HarnessPack> {
+export class GetHarnessPackQuery extends Query<RelayHarnessPack> {
     constructor(readonly params: PublicExecuteParams<GetHarnessPackRequest>) {
         super()
     }

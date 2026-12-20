@@ -69,7 +69,7 @@ const build = async (options: ProjectSpecOptions = {}) => {
     })
     const tx = fakeTransaction(em)
     const entitlement = mock<ProjectEntitlementPort>()
-    entitlement.isPremium.mockResolvedValue(options.premium ?? true)
+    entitlement.getHasActiveEntitlement.mockResolvedValue(options.premium ?? true)
     const reads = mock<ProjectReadService>()
     reads.summary.mockResolvedValue(SUMMARY)
     reads.concept.mockResolvedValue(CONCEPT)

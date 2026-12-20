@@ -4,6 +4,9 @@ import { isRecord } from "@modules/platform/primitives"
 /** Validated raw event payload object. */
 export type EventPayloadRecord = Record<string, unknown>
 
+/** Nullable record field parsed from an event payload. */
+export type OptionalPayloadRecord = EventPayloadRecord | null
+
 /** Nullable string field parsed from an event payload. */
 export type OptionalPayloadString = string | null
 
@@ -45,4 +48,45 @@ export const requirePayloadCount = (record: EventPayloadRecord, key: string): nu
         throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
     }
     return value
+}
+
+/** Reads an optional record field from an event payload record, returning null when absent. */
+export const optionalPayloadRecord = (record: EventPayloadRecord, key: string): OptionalPayloadRecord => {
+    const value = record[key]
+    if (value === null || value === undefined) return null
+    if (!isRecord(value)) {
+        throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
+    }
+    return value
+}
+
+/** The claim check of one content-addressed object an event names instead of carrying its bytes. */
+export interface PayloadContentRef {
+    /** The object key in the app's bucket, `sha256/<sha256>`. */
+    readonly key: string
+    /** The lowercase hex SHA-256 of the bytes. */
+    readonly sha256: string
+    /** The size of the bytes. */
+    readonly size: number
+}
+
+/** A claim check, or null when the event names no object for that field. */
+export type OptionalPayloadContentRef = PayloadContentRef | null
+
+/** Reads an optional claim check (`{ key, sha256, size }`) from an event payload record, returning null when absent. */
+export const optionalPayloadContentRef = (record: EventPayloadRecord, key: string): OptionalPayloadContentRef => {
+    const ref = optionalPayloadRecord(record, key)
+    if (ref === null) return null
+    return {
+        key: requirePayloadString(ref, "key"),
+        sha256: requirePayloadString(ref, "sha256"),
+        size: requirePayloadCount(ref, "size"),
+    }
+}
+
+/** Reads a required claim check (`{ key, sha256, size }`) from an event payload record. */
+export const requirePayloadContentRef = (record: EventPayloadRecord, key: string): PayloadContentRef => {
+    const ref = optionalPayloadContentRef(record, key)
+    if (ref === null) throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
+    return ref
 }

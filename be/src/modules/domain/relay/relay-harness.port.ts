@@ -73,17 +73,35 @@ export interface RelayHarnessPack {
     readonly content: Uint8Array
 }
 
+/** Nullable harness tarball: null when the app's copy holds no such pack. */
+export type MaybeRelayHarnessPack = RelayHarnessPack | null
+
+/** What a manifest signs about a harness tarball, read without its bytes. */
+export interface RelayHarnessPackHead {
+    /** SHA-256 hex digest of the pack content. */
+    readonly sha256: string
+    /** Version label of the pack, from which the manifest derives its commit. */
+    readonly commit: string
+    /** Size of the tarball in bytes. */
+    readonly size: number
+}
+
+/** Nullable harness tarball head: null when the app's copy holds no such pack. */
+export type MaybeRelayHarnessPackHead = RelayHarnessPackHead | null
+
 /** Pack kind requested from the harness reader. */
 export type RelayHarnessPackKind = "build" | "doctor-pack" | "trap"
 
-/** Port for reading harness builds and packs without coupling to the core context. */
+/** Port for reading harness builds and packs from the app's own database, never the core context. */
 export interface RelayHarnessReaderPort {
     /** Lists the harness builds stored for the relay, as the manifest builder reads them. */
-    storedBuilds(): Promise<ReadonlyArray<RelayHarnessBuild>>
-    /** Returns the tarball of one pack kind and key, with its digest and commit. */
-    pack(kind: RelayHarnessPackKind, key: string): Promise<RelayHarnessPack>
+    getStoredBuilds(): Promise<ReadonlyArray<RelayHarnessBuild>>
+    /** Returns the digest, commit and size of one pack kind and key, without its bytes, or null when none is stored. */
+    getPackHead(kind: RelayHarnessPackKind, key: string): Promise<MaybeRelayHarnessPackHead>
+    /** Returns the tarball of one pack kind and key, checked against its digest, or null when none is stored. */
+    getPack(kind: RelayHarnessPackKind, key: string): Promise<MaybeRelayHarnessPack>
 }
 
-/** Injects the optional harness reader port. */
+/** Injects the harness reader port. */
 export const InjectRelayHarnessReader = (): TypedParameterDecorator<RelayHarnessReaderPort> =>
     injector<RelayHarnessReaderPort>(RELAY_HARNESS_READER)

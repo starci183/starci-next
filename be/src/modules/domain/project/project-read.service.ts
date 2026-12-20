@@ -109,7 +109,7 @@ export class ProjectReadService {
     /** One project with its milestones, the last signed CI run, and the last probe run. */
     async get(params: ProjectLookupParams): Promise<ProjectView> {
         const { row, standing, ciRun } = await this.contextOf(params)
-        const premium = await this.entitlement.isPremium(params.learnerId)
+        const premium = await this.entitlement.getHasActiveEntitlement(params.learnerId)
         const probeRuns = await this.entityManager
             .createQueryBuilder(ProjectProbeRunEntity, "probeRun")
             .distinctOn(["probeRun.projectId"])
@@ -137,7 +137,7 @@ export class ProjectReadService {
         const context = await this.contextOf(params)
         const found = context.standing.milestones.find((candidate) => candidate.definition.id === params.milestoneId)
         if (found === undefined) throw new ProjectError({ code: ProjectErrorCode.MilestoneNotFound })
-        const locked = this.isLocked(params.milestoneId, await this.entitlement.isPremium(params.learnerId))
+        const locked = this.isLocked(params.milestoneId, await this.entitlement.getHasActiveEntitlement(params.learnerId))
         return {
             project: toSummaryView(context.row, context.standing, context.ciRun),
             milestone: toMilestoneSummaryView(found, params.locale, locked),

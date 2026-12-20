@@ -1,4 +1,5 @@
 import { SetMetadata } from "@nestjs/common"
+import type { EntityManager } from "typeorm"
 import { injector, type DoorDecorator, type TypedParameterDecorator } from "@modules/platform/composition"
 import type { HttpSecurityOptions } from "./http-security.options"
 import type { WebhookSignatureService } from "./webhook-signature.service"
@@ -11,6 +12,13 @@ export const RequireOrigin = (): DoorDecorator => SetMetadata(REQUIRE_ORIGIN_KEY
 
 /** Token of the http-security options, exported so a spec can provide it. */
 export const HTTP_SECURITY_OPTIONS: unique symbol = Symbol("platform.http-security.options")
+
+/** Token of the entity managers of the connection that holds the rate windows (the app's own database), as the options name it. */
+export const RATE_WINDOW_MANAGERS: unique symbol = Symbol("platform.http-security.rate-window-managers")
+
+/** Injects the entity managers of the connection that holds the rate windows. Parameter type: a one-manager tuple (`readonly [EntityManager]`). */
+export const InjectRateWindowManagers = (): TypedParameterDecorator<readonly [EntityManager]> =>
+    injector<readonly [EntityManager]>(RATE_WINDOW_MANAGERS)
 
 /** Token of the shared signed-webhook proof. */
 export const WEBHOOK_SIGNATURE: unique symbol = Symbol("platform.http-security.webhook-signature")

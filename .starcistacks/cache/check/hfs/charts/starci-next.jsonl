@@ -2,8 +2,8 @@
 {"data":{},"findings":[],"hash":"56d7379087a771a8bc3159042fba00bbf2def9fbdaef208c489f8bfccec0b253","path":"charts/starci-next/templates/_helpers.tpl","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c23477e6fecf96dfe790a4cd4b216b90b0149fbbfa272164acf88ff367d88d99","path":"charts/starci-next/templates/ingress.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7159af69c15114e3f425ca10b75746aeaab63b6dfc39e800f5ee1a578cf62d74","path":"charts/starci-next/templates/migrate.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"c4ab3fabdec3399d2449193a8097bef6aa33fe91f2113f9b92304b569017ed73","path":"charts/starci-next/templates/queues-prune.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"d1ec3ce08d643fa1aa114b205b551ab22605060b1c17ca4d2bfc3aa2ed238161","path":"charts/starci-next/templates/queues-prune.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b179afd9e81be3e502a673975fe8175d39f9fcfac6f36f6312f4dbcfff41d86c","path":"charts/starci-next/templates/redis-network.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c3a0d39f45b6f289d53fe4ebb7d6ba5ecc66186414ab89839fe277e989b4f5da","path":"charts/starci-next/templates/services.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"570eecd9fe56caf76462387b585330d22429fcbc380c729bd197311216ea079a","path":"charts/starci-next/templates/static-assets.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"557c8f01a7ede0f27dda7d0c8e58b85807d66374ca98e030f0f1ba7d499e2004","path":"charts/starci-next/values.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"5d3c91739803aaf3aaad77fe15175ac201b6cc524d70538090c67889b9d6d718","path":"charts/starci-next/values.yaml","step":"file-rules"}

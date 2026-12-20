@@ -6,9 +6,8 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import type { MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { HttpSecurityError, HttpSecurityErrorCode } from "./errors/http-security.error"
-import { HTTP_SECURITY_OPTIONS } from "./http-security.decorators"
+import { HTTP_SECURITY_OPTIONS, RATE_WINDOW_MANAGERS } from "./http-security.decorators"
 import type { HttpSecurityOptions } from "./http-security.options"
 import { RateWindowEntity } from "./persistence/entities/rate-window.entity"
 import { RateBucket, RateLimit, RateLimitGuard, RateTier } from "./rate-limit.guard"
@@ -45,7 +44,7 @@ const build = async (entityManager: MockEntityManager, tier?: RateTier, bucket?:
             { provide: Reflector, useValue: reflector },
             { provide: CLOCK, useValue: new FakeClock(AT) },
             { provide: HTTP_SECURITY_OPTIONS, useValue: options },
-            { provide: CORE_ENTITY_MANAGER, useValue: entityManager },
+            { provide: RATE_WINDOW_MANAGERS, useValue: [entityManager] },
         ],
     }).compile()
     return { guard: moduleRef.get(RateLimitGuard), reflector }

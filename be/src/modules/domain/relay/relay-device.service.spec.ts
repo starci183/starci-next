@@ -33,7 +33,7 @@ describe("RelayDeviceService", () => {
             insert: [RelayDeviceEntity, { identifiers: [{ deviceId: "dev-1" }], generatedMaps: [], raw: [] }],
             findOne: [RelayDeviceEntity, pending],
         })
-        const entitlement = mock<RelayEntitlementPort>({ isPremium: jest.fn().mockResolvedValue(false) })
+        const entitlement = mock<RelayEntitlementPort>({ getHasActiveEntitlement: jest.fn().mockResolvedValue(false) })
         const clock = new FakeClock(NOW.toISOString())
 
         const moduleRef = await Test.createTestingModule({

@@ -29,7 +29,6 @@ services:
       STORAGE_PUBLIC_URL: https://minio.next.starci.org
       STORAGE_REGION: us-east-1
       STORAGE_BUCKET: starci-next-production
-      NATS_URL: nats://nats:4222
       IDENTITY_DB_SCHEMA: identity
       IDENTITY_DB_POOL_MAX: "20"
       IDENTITY_DB_ACQUIRE_TIMEOUT: 10s
@@ -64,7 +63,6 @@ services:
       HTTP_SECURITY_ALLOWED_ORIGINS: https://next.starci.org
       AUTH_JWT_ISSUER: https://api.next.starci.org
       AUTH_JWT_AUDIENCE: starci-next
-      NATS_URL: nats://nats:4222
       COMMERCE_DB_SCHEMA: commerce
       COMMERCE_DB_POOL_MAX: "20"
       COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
@@ -77,8 +75,10 @@ services:
     memory: 512Mi
     env:
       NODE_ENV: production
-      NATS_URL: nats://nats:4222
-      REDIS_URL: redis://redis:6379
+      BUS_TRANSPORT: nats
+      BUS_NATS_SERVERS: nats://nats:4222
+      QUEUE_REDIS_HOST: redis
+      QUEUE_REDIS_PORT: "6379"
       MAIL_HOST: smtp.gmail.com
       MAIL_PORT: "587"
       MAIL_SECURITY: starttls
@@ -114,7 +114,6 @@ services:
       STORAGE_BUCKET: starci-next-production
       AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
       ATTEMPT_COACH_DAILY_LIMIT: "100"
-      NATS_URL: nats://nats:4222
       CORE_DB_SCHEMA: public
       CORE_DB_POOL_MAX: "20"
       CORE_DB_ACQUIRE_TIMEOUT: 10s
@@ -131,8 +130,10 @@ services:
     memory: 512Mi
     env:
       NODE_ENV: production
-      NATS_URL: nats://nats:4222
-      REDIS_URL: redis://redis:6379
+      BUS_TRANSPORT: nats
+      BUS_NATS_SERVERS: nats://nats:4222
+      QUEUE_REDIS_HOST: redis
+      QUEUE_REDIS_PORT: "6379"
       AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
       CORE_DB_SCHEMA: public
       CORE_DB_POOL_MAX: "10"
@@ -157,7 +158,6 @@ services:
       STORAGE_REGION: us-east-1
       STORAGE_BUCKET: starci-next-production
       REALTIME_HUB: memory
-      NATS_URL: nats://nats:4222
       CAREER_DB_SCHEMA: career
       CAREER_DB_POOL_MAX: "20"
       CAREER_DB_ACQUIRE_TIMEOUT: 10s
@@ -177,8 +177,10 @@ services:
     memory: 512Mi
     env:
       NODE_ENV: production
-      NATS_URL: nats://nats:4222
-      REDIS_URL: redis://redis:6379
+      BUS_TRANSPORT: nats
+      BUS_NATS_SERVERS: nats://nats:4222
+      QUEUE_REDIS_HOST: redis
+      QUEUE_REDIS_PORT: "6379"
       STORAGE_ENDPOINT: http://storage:9000
       STORAGE_PUBLIC_URL: https://minio.next.starci.org
       STORAGE_REGION: us-east-1
@@ -268,6 +270,18 @@ services:
       - /data
       - -m
       - "8222"
+# The cli image's scheduled jobs (queues-prune): the cli composes the object storage the content import stores tarballs in.
+cli:
+  env:
+    STORAGE_ENDPOINT: http://storage:9000
+    STORAGE_PUBLIC_URL: https://minio.next.starci.org
+    STORAGE_REGION: us-east-1
+    STORAGE_BUCKET: starci-next-production
+  secretFiles:
+    - name: storage
+      keys:
+        - STORAGE_ACCESS_KEY_ID
+        - STORAGE_SECRET_ACCESS_KEY
 routes:
   - host: next.starci.org
     paths:

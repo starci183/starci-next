@@ -58,7 +58,7 @@ export const platformModules = (options: LearningApiOptions): Array<DynamicModul
         ],
     }),
     CqrsModule.register({ isGlobal: true }),
-    HttpSecurityModule.register({ isGlobal: true, ...options.httpSecurity }),
+    HttpSecurityModule.register({ isGlobal: true, ...options.httpSecurity, connection: CORE_ENTITY_MANAGER }),
     DatabaseModule.register({
         isGlobal: true,
         connections: [options.database],

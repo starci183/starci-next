@@ -1,5 +1,8 @@
-/** The stable error code a door answers when the plan of the signed-in reader does not include what they asked for (contract.essentials.api). */
-const PREMIUM_REQUIRED_CODE = "LESSON_PREMIUM_REQUIRED"
+/**
+ * The stable error codes a door answers when the plan of the signed-in reader does not include what they asked for
+ * (contract.essentials.api): the lesson's own, and the relay's for a lesson part a paired device runs.
+ */
+const PREMIUM_REQUIRED_CODES: ReadonlySet<string> = new Set(["LESSON_PREMIUM_REQUIRED", "RELAY_LESSON_PREMIUM_REQUIRED"])
 
 /** A GraphQL refusal: the status the back end named, the stable error code (`extensions.code`) and how it travels (`extensions.kind`), if any. */
 export class ApiFailure extends Error {
@@ -21,7 +24,7 @@ export class ApiFailure extends Error {
 
 /** True when the failure asks for Premium. It branches on the stable code and never on the status. */
 const isPremiumRequired = (error: unknown): boolean =>
-    error instanceof ApiFailure && error.code === PREMIUM_REQUIRED_CODE
+    error instanceof ApiFailure && error.code !== undefined && PREMIUM_REQUIRED_CODES.has(error.code)
 
 /** True when the back end refused the read to this reader (kind `forbidden`, or the Premium code): the slot draws its forbidden status. */
 export const isForbidden = (error: unknown): boolean =>

@@ -8,6 +8,12 @@ import {
     demoModuleStepsOf,
     demoTopicCatalogOf,
 } from "@tests/fixtures/builders/lesson.builder"
+import { LessonRunnablePublishedEvent } from "@modules/events/learning"
+import { BUS, type MessageBus } from "@modules/integrations/bus"
+import { OBJECT_STORAGE_CONTENT, type ObjectStorageContent } from "@modules/integrations/object-storage"
+import { readJson } from "@tests/fixtures/builders/json.builder"
+import { isRecord } from "@modules/platform/primitives"
+import { holdContentIn } from "@tests/fixtures/builders/object-storage.builder"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
@@ -363,5 +369,58 @@ describe("LessonImportService import of the topic-based format", () => {
             },
             ["topic"],
         )
+    })
+})
+
+describe("LessonImportService runnable announcement", () => {
+    it("stores a runnable lesson's content in object storage and announces its claim checks in the store transaction", async () => {
+        const em = mockEntityManager({
+            findOne: [LessonVersionEntity, null],
+            update: [LessonVersionEntity, {}],
+            upsert: [LessonTopicEntity, {}],
+        })
+        queueQueryBuilders(em, [{ execute: INSERT_OK }])
+        const files = lessonFiles(field("category", "backend"))
+        const source = mock<LessonSourceReader>()
+        source.folders.mockImplementation((directory) =>
+            Promise.resolve(directory === "raw-essentials" ? ["api-reliability"] : ["outbox"]),
+        )
+        source.read.mockResolvedValue(files)
+        source.topicFile.mockResolvedValue("title: API Reliability\nfrom: seed standard\nmodules: []\n")
+        source.modules.mockResolvedValue([])
+        const bus = mock<MessageBus>({ publish: jest.fn().mockResolvedValue(undefined) })
+        const content = mock<ObjectStorageContent>()
+        const buckets = holdContentIn(content, "app-objects")
+        const transaction = fakeTransaction(em)
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                LessonImportService,
+                { provide: CORE_ENTITY_MANAGER, useValue: transaction.em },
+                { provide: CLOCK, useValue: new FakeClock(NOW) },
+                { provide: LESSON_SOURCE, useValue: source },
+                { provide: LESSON_TOPIC_CATALOG, useValue: mock<LessonTopicCatalog>(demoTopicCatalogOf()) },
+                { provide: LOGGER, useValue: mock<Logger>() },
+                { provide: BUS, useValue: bus },
+                { provide: OBJECT_STORAGE_CONTENT, useValue: content },
+            ],
+        }).compile()
+
+        const reports = await moduleRef
+            .get(LessonImportService)
+            .import({ directory: "raw-essentials", ref: REF, only: "" })
+
+        const topics = bus.publish.mock.calls.map((call) => call[0].topic)
+        expect(topics).toEqual(["learning.lesson-catalog-updated", "learning.lesson-runnable-published"])
+        const runnable = bus.publish.mock.calls[1]
+        const announced = LessonRunnablePublishedEvent.parse(runnable?.[0].payload)
+        expect(announced).toMatchObject({ lessonId: "outbox", version: REF })
+        const essential = buckets.get("app-objects")?.get(announced.essential.key)
+        const document = readJson(Buffer.from(essential?.bytes ?? new Uint8Array()).toString("utf8"))
+        expect(document.kind).toBe("read")
+        expect(document.kind === "read" && isRecord(document.value) ? Object.keys(document.value) : []).toEqual(
+            expect.arrayContaining(["scenarios", "challenges"]),
+        )
+        expect(runnable?.[2]).toBe(`lesson-runnable:outbox:${reports[0]?.contentHash ?? ""}`)
+        expect(transaction.commits).toBe(1)
     })
 })

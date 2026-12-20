@@ -32,6 +32,21 @@ export type {
     RelayPairCode,
 } from "./relay-lab.contracts"
 export type { LabArchive } from "./relay-lab.policy"
+export type {
+    MaybeRelayHarnessPack,
+    MaybeRelayHarnessPackHead,
+    RelayHarnessBuild,
+    RelayHarnessPack,
+    RelayHarnessPackKind,
+    RelayHarnessReaderPort,
+} from "./relay-harness.port"
+export type {
+    MaybeRelayLessonSourcePack,
+    MaybeRelayRunnableLesson,
+    RelayLessonArchiveHead,
+    RelayLessonContentPort,
+    RelayLessonEssentialSpec,
+} from "./relay-lesson.port"
 export { RelayCredentialAdapter } from "./relay-credential.adapter"
 export { RELAY_ERROR_KINDS, RelayError, RelayErrorCode } from "./errors/relay.error"
 export { RelayLogEvent } from "./relay.log-events"

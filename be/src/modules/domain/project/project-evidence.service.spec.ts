@@ -136,7 +136,7 @@ const build = async (world: World = {}) => {
     const streak = mock<ProjectStreakPort>()
     const logger = mock<Logger>()
     const entitlement = mock<ProjectEntitlementPort>()
-    entitlement.isPremium.mockResolvedValue(true)
+    entitlement.getHasActiveEntitlement.mockResolvedValue(true)
     const checkSet = mock<ProjectCheckSetService>()
     checkSet.current.mockResolvedValue(fixtureCheckSet())
     const moduleRef = await Test.createTestingModule({
@@ -244,7 +244,7 @@ describe("ProjectEvidenceService settle for a learner without Premium", () => {
             probeRuns: [probeRunRowOf()],
             claimed: "all",
         })
-        entitlement.isPremium.mockResolvedValue(false)
+        entitlement.getHasActiveEntitlement.mockResolvedValue(false)
 
         await service.settle(projectRowOf(), ["ci:run-1"])
 

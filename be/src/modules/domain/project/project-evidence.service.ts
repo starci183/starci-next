@@ -155,7 +155,7 @@ export class ProjectEvidenceService {
      */
     async settle(project: ProjectRow, streakActionIds: ReadonlyArray<string>): Promise<void> {
         // Defence in depth: a learner without Premium never has a proof claimed, an experience line made or a streak action counted.
-        if (!(await this.entitlement.isPremium(project.learner_id))) return
+        if (!(await this.entitlement.getHasActiveEntitlement(project.learner_id))) return
         const evidence = await this.entityManager
             .createQueryBuilder(ProjectEvidenceEntity, "evidence")
             .distinctOn(["evidence.projectId", "evidence.conceptId", "evidence.slot", "evidence.source", "evidence.ref"])

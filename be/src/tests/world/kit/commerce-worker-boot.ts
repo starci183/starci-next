@@ -5,11 +5,10 @@ import { readCommerceWorkerEnv } from "../../../../apps/commerce-worker/src/comm
 
 /**
  * The root commerce-worker boots, composed by `starci app check` (hfs.json sides.be.apps[].boot, R448): the real
- * options read from the stub environment of `boot.env`, with the database doubled so only the wiring is judged.
+ * options read from the stub environment of `boot.env`, with database connections deferred until after composition.
  */
 export const bootRoot = (): Promise<TestingModule> => {
-    const builder = Test.createTestingModule({
-        imports: [AppModule.register(readCommerceWorkerEnv(EnvSource.fromProcess()))],
-    })
-    return builder.compile()
+    const options = readCommerceWorkerEnv(EnvSource.fromProcess())
+    const database = { ...options.database, manualInitialization: true }
+    return Test.createTestingModule({ imports: [AppModule.register({ ...options, database })] }).compile()
 }

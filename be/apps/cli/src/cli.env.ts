@@ -10,6 +10,7 @@ import { parseCareerConfig } from "@modules/domain/career"
 import { parseEntitlementConfig } from "@modules/domain/entitlement"
 import { parseMcpConfig } from "@modules/domain/mcp"
 import { parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
+import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 import { parseSepayConfig } from "@modules/integrations/sepay"
 import { parsePayosConfig } from "@modules/integrations/payos"
 
@@ -46,6 +47,8 @@ export interface CliEnv {
     readonly entitlement: ReturnType<typeof parseEntitlementConfig>
     /** The mcp settings the semantic index reads: the local embedder and the harness content checkout. */
     readonly mcp: ReturnType<typeof parseMcpConfig>
+    /** The object storage the content import stores the harness and lesson tarballs in before it announces them. */
+    readonly objectStorage: ReturnType<typeof parseObjectStorageConfig>
 }
 
 /**
@@ -69,5 +72,6 @@ export const readCliEnv = (env: EnvSource): CliEnv => {
         career: parseCareerConfig(env),
         entitlement: parseEntitlementConfig(env),
         mcp: parseMcpConfig(env),
+        objectStorage: parseObjectStorageConfig(env),
     }
 }

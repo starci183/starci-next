@@ -13,7 +13,7 @@ export interface DatabaseConnectionConfig {
     readonly url: Secret
 }
 
-/** Runtime connection options add only the isolated PostgreSQL schema; lite has no entity or migration registry. */
+/** Runtime connection options for one isolated PostgreSQL database. */
 export interface DatabaseConnectionOptions extends DatabaseConnectionConfig {
     /** The schema named by the `hfs.json` isolation contract. */
     readonly schema?: string
@@ -21,6 +21,8 @@ export interface DatabaseConnectionOptions extends DatabaseConnectionConfig {
     readonly poolMax?: number
     /** How long a caller waits for a free connection before it fails with a retryable error, milliseconds (`CORE_DB_ACQUIRE_TIMEOUT`, default 10 s). */
     readonly acquireTimeoutMs?: number
+    /** Defer opening the pool when composing a root without network access. */
+    readonly manualInitialization?: boolean
 }
 
 /** Entity list scoped to one named database connection. */

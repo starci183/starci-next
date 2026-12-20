@@ -100,7 +100,7 @@ export class RelayDeviceService {
      */
     async confirm(learnerId: string, userCode: string): Promise<RelayDevice> {
         const code = this.userCodeOrRefuse(userCode)
-        const limit = (await this.entitlement.isPremium(learnerId))
+        const limit = (await this.entitlement.getHasActiveEntitlement(learnerId))
             ? this.options.premiumDeviceLimit
             : this.options.freeDeviceLimit
         const now = this.clock.now()
@@ -285,7 +285,7 @@ export class RelayDeviceService {
                 .limit(1)
                 .getOne()
             if (row === null) throw new RelayError({ code: RelayErrorCode.PairCodeNotFound })
-            const limit = (await this.entitlement.isPremium(row.learnerId))
+            const limit = (await this.entitlement.getHasActiveEntitlement(row.learnerId))
                 ? this.options.premiumDeviceLimit
                 : this.options.freeDeviceLimit
             await advisoryXactLock(manager, `relay:${row.learnerId}`)

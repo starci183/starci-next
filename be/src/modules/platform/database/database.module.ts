@@ -105,6 +105,7 @@ export class DatabaseModule extends ConfigurableModuleClass {
                             },
                             entities: [...(entitiesByName.get(connection.name) ?? options.entities ?? [])],
                             synchronize: false,
+                            manualInitialization: connection.manualInitialization ?? false,
                             ...CONNECT_RETRY,
                         }),
                     }),

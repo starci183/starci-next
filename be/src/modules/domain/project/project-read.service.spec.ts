@@ -134,7 +134,7 @@ const build = async (world: World = {}, options: ProjectOptions = { freeMileston
               : projectReadAnswers
     queueQueryBuilders(em, queryAnswers)
     const entitlement = mock<ProjectEntitlementPort>()
-    entitlement.isPremium.mockResolvedValue(world.premium ?? false)
+    entitlement.getHasActiveEntitlement.mockResolvedValue(world.premium ?? false)
     const lessons = mock<ProjectLessonPort>()
     lessons.lessons.mockResolvedValue(LESSONS)
     const checkSet = mock<ProjectCheckSetService>()

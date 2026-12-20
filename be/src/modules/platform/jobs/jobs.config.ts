@@ -1,8 +1,8 @@
 import type { EnvSource } from "@modules/platform/config"
 import type { JobsOptions } from "./jobs.options"
 
-/** What the app's `main.ts` reads for the jobs; the connection token is the app root's choice. */
-export type JobsConfig = Omit<JobsOptions, "connection">
+/** What the app reads for the jobs from its environment: the tunables; the connection and the alerts port are the app root's choice. */
+export type JobsConfig = Pick<JobsOptions, "workerId" | "leaseMs" | "build">
 
 /** Reads the jobs options: tunables with literal defaults, and the build the image stamps (`APP_BUILD_VERSION`). */
 export const parseJobsConfig = (env: EnvSource): JobsConfig => ({

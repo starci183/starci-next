@@ -6,11 +6,10 @@ import { createCliAppOptions } from "../../../../apps/cli/src/cli.options"
 
 /**
  * The root every command boots, composed by `starci app check` (hfs.json sides.be.apps[].boot, R448): the real options read from the stub
- * environment of `boot.env`, the database doubled so only the wiring is judged. The check closes the context.
+ * environment of `boot.env`, with database connections deferred until after composition. The check closes the context.
  */
 export const bootRoot = (): Promise<TestingModule> => {
-    const builder = Test.createTestingModule({
-        imports: [AppModule.register(createCliAppOptions(readCliEnv(EnvSource.fromProcess())))],
-    })
-    return builder.compile()
+    const options = createCliAppOptions(readCliEnv(EnvSource.fromProcess()))
+    const databaseConnections = options.databaseConnections.map((connection) => ({ ...connection, manualInitialization: true }))
+    return Test.createTestingModule({ imports: [AppModule.register({ ...options, databaseConnections })] }).compile()
 }

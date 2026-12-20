@@ -19,8 +19,6 @@ export interface ProjectOptions {
     readonly lessons?: Type<ProjectLessonPort>
     /** The GitHub attestation of CI runs; absent, `UnattestedCiClient`, which attests nothing, so every run stays signed-only practice. */
     readonly attestation?: Type<CiAttestationVerifier>
-    /** The entitlement port for Premium checks; absent, `UnconfiguredEntitlementClient`. */
-    readonly entitlement?: Type<ProjectEntitlementPort>
     /** The streak port for recording qualifying project runs; absent, `NoStreakClient`. */
     readonly streak?: Type<ProjectStreakPort>
     /** The audience a run's GitHub Actions OIDC token must name; absent, `starci-next`. */
@@ -49,4 +47,10 @@ export interface ProjectOptions {
     readonly checksDir?: string
     /** The public base address of the probe sink (`<base>/probe-sink/<id>`); absent, a probe with a sink step is skipped. */
     readonly probeSinkBaseUrl?: string
+}
+
+/** What `ProjectModule.register` takes: the settings above, and the class that answers Premium from the app's own database. */
+export interface ProjectModuleOptions extends ProjectOptions {
+    /** The entitlement port for Premium checks: the read model of the app's own database that answers them. */
+    readonly entitlement: Type<ProjectEntitlementPort>
 }

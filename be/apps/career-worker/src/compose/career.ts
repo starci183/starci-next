@@ -8,24 +8,31 @@ import {
     ProjectCheckSetStoreAdapter,
     ProjectModule,
 } from "@modules/domain/project"
-import { RELAY_ERROR_KINDS, RELAY_MESSAGES, RelayModule, RelayProjectService } from "@modules/domain/relay"
+import { RELAY_ERROR_KINDS, RELAY_MESSAGES, RelayProjectService } from "@modules/domain/relay"
 import { AI_GATEWAY_ERROR_KINDS, AI_GATEWAY_MESSAGES, AiGatewayModule } from "@modules/integrations/ai-gateway"
+import { OBJECT_STORAGE_ERROR_KINDS, ObjectStorageModule } from "@modules/integrations/object-storage"
 import { PROBE_ERROR_KINDS, PROBE_MESSAGES, ProbeModule } from "@modules/integrations/probe"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
+import { CareerContentProjectionModule } from "@modules/projections/career-content"
+import { CareerEntitlementsProjection, CareerEntitlementsProjectionModule } from "@modules/projections/career-entitlements"
 import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
 import { PracticeSummaryProjection, PracticeSummaryProjectionModule } from "@modules/projections/practice-summary"
 import type { CareerWorkerOptions } from "../career-worker.options"
 
 /**
- * The career area of career-worker: local read-model projections (`PracticeSummaryProjection`, `LessonCatalogProjection`)
- * in DB `career`, experience engine, projects, relay, probes, and AI gateway.
+ * The career area of career-worker: local read-model projections (`PracticeSummaryProjection`, `LessonCatalogProjection`,
+ * `CareerEntitlementsProjection`, and `CareerContentProjection`, the copy of the harness and lesson content the relay serves)
+ * in DB `career`, the object storage `CareerContentProjection` reads the claim checks of those events from, experience engine, projects (their relay check results read by `RelayProjectService`), probes, and AI gateway.
+ * The device relay itself (pairing, feed, labs) runs in career-api, the only app with the realtime hub its devices connect to.
  */
 export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule> => [
     AiGatewayModule.register({ isGlobal: true, gateway: options.aiGateway }),
+    ObjectStorageModule.register({ ...options.objectStorage, isGlobal: true }),
     PracticeSummaryProjectionModule.register({ isGlobal: true }),
     LessonCatalogProjectionModule.register({ isGlobal: true }),
-    RelayModule.register({ isGlobal: true, ...options.relay }),
+    CareerEntitlementsProjectionModule.register({ isGlobal: true }),
+    CareerContentProjectionModule.register({ isGlobal: true }),
     CareerModule.register({
         isGlobal: true,
         ...options.career,
@@ -40,6 +47,7 @@ export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule
         lessons: LessonCatalogProjection,
         attestation: GithubOidcClient,
         checkSource: ProjectCheckSetStoreAdapter,
+        entitlement: CareerEntitlementsProjection,
     }),
     ProbeModule.register({ isGlobal: true, ...options.probe }),
 ]
@@ -51,6 +59,7 @@ export const careerAreaErrorKinds: ReadonlyArray<Readonly<Record<string, ErrorKi
     PROBE_ERROR_KINDS,
     RELAY_ERROR_KINDS,
     AI_GATEWAY_ERROR_KINDS,
+    OBJECT_STORAGE_ERROR_KINDS,
 ]
 
 /** The message bundles of the career-worker domain and integration capabilities. */

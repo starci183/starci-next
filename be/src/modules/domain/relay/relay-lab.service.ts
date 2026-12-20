@@ -65,9 +65,6 @@ import { RelayLabEventEntity } from "./persistence/entities/relay-lab-event.enti
 import { RelayLabStateEntity } from "./persistence/entities/relay-lab-state.entity"
 import { RelayLabSubmissionEntity } from "./persistence/entities/relay-lab-submission.entity"
 
-/** The Essentials part the lab belongs to: hands-on work beyond the free part, so it needs what that part needs (Premium by default). */
-const LAB_ESSENTIAL_PART = "4-apply"
-
 /** The most hints and milliseconds a submission carries. */
 const HINTS_MAX = 1000
 const TIME_SPENT_MAX_MS = 2_000_000_000
@@ -575,7 +572,7 @@ export class RelayLabService {
     }
 
     private async mayOpenLab(learnerId: string, lessonId: string): Promise<boolean> {
-        if (await this.entitlement.mayReadEssentialPart(learnerId, LAB_ESSENTIAL_PART)) return true
+        if (await this.entitlement.getHasActiveEntitlement(learnerId)) return true
         return (await this.contracts.freeLessonOf(lessonId)) === true
     }
 

@@ -6,17 +6,15 @@ import { ProjectCheckSetService } from "@modules/domain/project"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { REALTIME_HUB, type RealtimeHub } from "@modules/platform/realtime"
-import { RelayError, RelayErrorCode } from "./errors/relay.error"
+import { RelayErrorCode } from "./errors/relay.error"
 import { RelayEventEntity } from "./persistence/entities/relay-event.entity"
 import { RELAY_OPTIONS } from "./relay.decorators"
 import { RELAY_ENTITLEMENT, type RelayEntitlementPort } from "./relay-entitlement.port"
 import { RELAY_HARNESS_READER, type RelayHarnessReaderPort } from "./relay-harness.port"
 import {
     RELAY_LESSON_CONTENT,
-    RELAY_LESSON_SOURCES,
     type RelayLessonContentPort,
     type RelayLessonSourcePack,
-    type RelayLessonSourcesPort,
     type RelayRunnableLesson,
 } from "./relay-lesson.port"
 import type { RelayUpload } from "./relay-feed.contracts"
@@ -44,8 +42,8 @@ const packOf = (text: string): RelayLessonSourcePack => ({
 
 const STORED: RelayRunnableLesson = {
     version: "v1-content",
-    source: packOf("source"),
-    bugs: packOf("bugs"),
+    source: { sha256: "f".repeat(64), size: 6 },
+    bugs: { sha256: "e".repeat(64), size: 4 },
     essential: {
         opener: [],
         invariants: [{ id: "once", text: "charged once" }],
@@ -77,16 +75,12 @@ const RESULT: RelayUpload = {
 const build = async () => {
     const em = mockEntityManager()
     const hub = mock<RealtimeHub>({ publish: jest.fn().mockResolvedValue(undefined) })
-    const entitlement = mock<RelayEntitlementPort>({ isPremium: jest.fn().mockResolvedValue(true) })
+    const entitlement = mock<RelayEntitlementPort>({ getHasActiveEntitlement: jest.fn().mockResolvedValue(true) })
     const checks = mock<ProjectCheckSetService>({ current: jest.fn().mockResolvedValue(fixtureCheckSet()) })
     const lessons = mock<RelayLessonService>({ allGreen: jest.fn().mockResolvedValue(true) })
-    const content = mock<RelayLessonContentPort>({
-        requireAccess: jest.fn().mockResolvedValue(undefined),
-        runnable: jest.fn().mockResolvedValue(STORED),
-    })
-    const sources = mock<RelayLessonSourcesPort>()
+    const content = mock<RelayLessonContentPort>({ getRunnable: jest.fn().mockResolvedValue(STORED) })
     const harness = mock<RelayHarnessReaderPort>({
-        storedBuilds: jest
+        getStoredBuilds: jest
             .fn()
             .mockResolvedValue([
                 {
@@ -96,7 +90,8 @@ const build = async () => {
                     stages: [],
                 },
             ]),
-        pack: jest.fn().mockResolvedValue({ sha256: "a".repeat(64), commit: "v1", content: Buffer.from("tgz") }),
+        getPackHead: jest.fn().mockResolvedValue({ sha256: "a".repeat(64), commit: "v1", size: 3 }),
+        getPack: jest.fn().mockResolvedValue({ sha256: "a".repeat(64), commit: "v1", content: Buffer.from("tgz") }),
     })
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -109,31 +104,20 @@ const build = async () => {
             { provide: RELAY_OPTIONS, useValue: OPTIONS },
             { provide: RelayLessonService, useValue: lessons },
             { provide: RELAY_LESSON_CONTENT, useValue: content },
-            { provide: RELAY_LESSON_SOURCES, useValue: sources },
             { provide: RELAY_HARNESS_READER, useValue: harness },
         ],
     }).compile()
-    return { service: moduleRef.get(RelayFeedService), em, hub, entitlement, lessons, content, sources, harness }
+    return { service: moduleRef.get(RelayFeedService), em, hub, entitlement, lessons, content, harness }
 }
 
+/** The feed for a learner without Premium. */
 const buildBare = async () => {
-    const em = mockEntityManager()
-    const hub = mock<RealtimeHub>({ publish: jest.fn().mockResolvedValue(undefined) })
-    const entitlement = mock<RelayEntitlementPort>({ isPremium: jest.fn().mockResolvedValue(false) })
-    const checks = mock<ProjectCheckSetService>()
-    const moduleRef = await Test.createTestingModule({
-        providers: [
-            RelayFeedService,
-            { provide: CAREER_ENTITY_MANAGER, useValue: em },
-            { provide: CLOCK, useValue: new FakeClock(NOW) },
-            { provide: REALTIME_HUB, useValue: hub },
-            { provide: RELAY_ENTITLEMENT, useValue: entitlement },
-            { provide: ProjectCheckSetService, useValue: checks },
-            { provide: RELAY_OPTIONS, useValue: OPTIONS },
-        ],
-    }).compile()
-    return { service: moduleRef.get(RelayFeedService), em, hub }
+    const built = await build()
+    built.entitlement.getHasActiveEntitlement.mockResolvedValue(false)
+    return built
 }
+
+const PREMIUM_REQUIRED = { code: RelayErrorCode.LessonPremiumRequired }
 
 describe("RelayFeedService project manifest", () => {
     it("signs and publishes the default check of a project for a premium learner", async () => {
@@ -181,39 +165,40 @@ describe("RelayFeedService project manifest", () => {
 })
 
 describe("RelayFeedService lesson manifest", () => {
-    it("signs the lesson section with no checks, asking Scenarios access", async () => {
-        const { service, content } = await build()
+    it("signs the lesson section with no checks for a Premium learner, from the app's own copy", async () => {
+        const { service, content, entitlement } = await build()
 
         const signed = await service.manifest(DEVICE, "lesson:idem")
 
-        expect(content.requireAccess).toHaveBeenCalledWith({
-            learnerId: "learner-1",
-            phase: "apply",
-            isPremium: undefined,
-            part: "3-scenarios",
-        })
+        expect(entitlement.getHasActiveEntitlement).toHaveBeenCalledWith("learner-1")
+        expect(content.getRunnable).toHaveBeenCalledWith("idem")
         expect(signed.body.checks).toEqual([])
         expect(signed.body.lesson?.source.url).toBe("/api/relay/lessons/idem/source.tgz")
     })
 
-    it("is not runnable without the lesson ports, a stored lesson or its source", async () => {
+    it("refuses a learner without Premium before reading the lesson", async () => {
+        const { service, content } = await buildBare()
+
+        await expect(service.manifest(DEVICE, "lesson:idem")).rejects.toMatchObject(PREMIUM_REQUIRED)
+        expect(content.getRunnable).not.toHaveBeenCalled()
+    })
+
+    it("is not runnable without a stored lesson or its source", async () => {
         const notRunnable = { code: RelayErrorCode.LessonNotRunnable }
-        await expect((await buildBare()).service.manifest(DEVICE, "lesson:idem")).rejects.toMatchObject(notRunnable)
         const { service, content } = await build()
-        content.runnable.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...STORED, source: null })
+        content.getRunnable.mockResolvedValueOnce(null).mockResolvedValueOnce({ ...STORED, source: null })
 
         await expect(service.manifest(DEVICE, "lesson:idem")).rejects.toMatchObject(notRunnable)
         await expect(service.manifest(DEVICE, "lesson:idem")).rejects.toMatchObject(notRunnable)
     })
 
-    it("locks the first tier until every bug-pack test is green, asking Apply access", async () => {
-        const { service, content, lessons } = await build()
+    it("locks the first tier until every bug-pack test is green", async () => {
+        const { service, lessons } = await build()
         lessons.allGreen.mockResolvedValue(false)
 
         await expect(service.manifest(DEVICE, "lesson:idem", { challenge: "easy" })).rejects.toMatchObject({
             code: RelayErrorCode.ChallengeLocked,
         })
-        expect(content.requireAccess).toHaveBeenCalledWith(expect.objectContaining({ part: "4-apply" }))
         expect(lessons.allGreen).toHaveBeenCalledWith("learner-1", "idem", ["bug:b1", "bug:b2"])
     })
 
@@ -234,7 +219,7 @@ describe("RelayFeedService lesson manifest", () => {
         expect(lessons.allGreen).toHaveBeenCalledWith("learner-1", "idem", ["bug:b1"])
         expect(signed.body.lesson?.bugs?.source.url).toBe("/api/relay/lessons/idem/bugs.tgz")
         expect(signed.body.lesson?.bugs?.tests.map((test) => test.id)).toEqual(["b1", "b2"])
-        content.runnable.mockResolvedValue({ ...STORED, bugs: null })
+        content.getRunnable.mockResolvedValue({ ...STORED, bugs: null })
         await expect(service.manifest(DEVICE, "lesson:idem", { bugs: true })).rejects.toMatchObject({
             code: RelayErrorCode.LessonNotRunnable,
         })
@@ -254,21 +239,33 @@ describe("RelayFeedService harness and lab manifests", () => {
             "doctor",
             "trial",
         ])
-        expect(harness.pack.mock.calls).toEqual([
+        expect(harness.getPackHead.mock.calls).toEqual([
             ["build", "shop"],
             ["doctor-pack", "claude"],
             ["trap", "skip-tests"],
         ])
     })
 
-    it("is not found without the harness port, for an unknown build or an empty pack", async () => {
+    it("is not found for an unknown build, a pack not stored or an empty pack", async () => {
         const notFound = { code: RelayErrorCode.HarnessNotFound }
-        await expect((await buildBare()).service.manifest(DEVICE, "harness:build:shop")).rejects.toMatchObject(notFound)
         const { service, harness } = await build()
 
         await expect(service.manifest(DEVICE, "harness:build:other")).rejects.toMatchObject(notFound)
-        harness.pack.mockResolvedValue({ sha256: "a".repeat(64), commit: "v1", content: new Uint8Array() })
+        harness.getPackHead.mockResolvedValueOnce(null).mockResolvedValueOnce(null)
+        await expect(service.manifest(DEVICE, "harness:build:shop")).rejects.toMatchObject(notFound)
+        await expect(service.manifest(DEVICE, "harness:doctor:claude")).rejects.toMatchObject(notFound)
+        harness.getPackHead.mockResolvedValue({ sha256: "a".repeat(64), commit: "v1", size: 0 })
         await expect(service.manifest(DEVICE, "harness:trial:t")).rejects.toMatchObject(notFound)
+    })
+
+    it("hands a stored harness pack to anyone (free), and is not found for one not stored", async () => {
+        const { service, harness } = await buildBare()
+
+        await expect(service.harnessPack("build", "shop")).resolves.toEqual(
+            expect.objectContaining({ commit: "v1", sha256: "a".repeat(64) }),
+        )
+        harness.getPack.mockResolvedValue(null)
+        await expect(service.harnessPack("trap", "t")).rejects.toMatchObject({ code: RelayErrorCode.HarnessNotFound })
     })
 
     it("signs a lab action under its course task and pushes it", async () => {
@@ -282,7 +279,7 @@ describe("RelayFeedService harness and lab manifests", () => {
     })
 
     it("signs the one allowlisted run command of a scenario, and refuses a malformed scenario id", async () => {
-        const { service, content } = await build()
+        const { service } = await build()
 
         const signed = await service.scenarioManifest(DEVICE, {
             lessonId: "idem",
@@ -292,7 +289,6 @@ describe("RelayFeedService harness and lab manifests", () => {
 
         expect(signed.body.taskId).toBe("lesson:idem")
         expect(signed.body.checks[0]?.command).toBe("starci-relay run idem --scenario retry --guard lock=off")
-        expect(content.requireAccess).toHaveBeenCalledWith(expect.objectContaining({ part: "3-scenarios" }))
         await expect(
             service.scenarioManifest(DEVICE, { lessonId: "idem", scenarioId: "Bad Id", guardsOff: [] }),
         ).rejects.toMatchObject({
@@ -302,31 +298,36 @@ describe("RelayFeedService harness and lab manifests", () => {
 })
 
 describe("RelayFeedService lesson downloads", () => {
-    it("hands the source tarball after Source access and the bug tarball after Scenarios access", async () => {
-        const { service, content, sources } = await build()
-        sources.archive.mockResolvedValue(packOf("src"))
-        sources.bugsArchive.mockResolvedValue(packOf("bug"))
+    it("hands the source and bug tarballs of the app's own copy to a Premium learner", async () => {
+        const { service, content } = await build()
+        content.getSourceArchive.mockResolvedValue(packOf("src"))
+        content.getBugsArchive.mockResolvedValue(packOf("bug"))
 
         await expect(service.sourceDownload(DEVICE, "idem")).resolves.toEqual(packOf("src"))
         await expect(service.bugsDownload(DEVICE, "idem")).resolves.toEqual(packOf("bug"))
-        expect(sources.archive).toHaveBeenCalledWith("idem")
-        expect(content.requireAccess).toHaveBeenCalledWith(expect.objectContaining({ part: "2-source" }))
+        expect(content.getSourceArchive).toHaveBeenCalledWith("idem")
+        expect(content.getBugsArchive).toHaveBeenCalledWith("idem")
     })
 
-    it("refuses a malformed lesson id before reading anything, and is not runnable without a port or a tarball", async () => {
-        const { service, content, sources } = await build()
-        sources.bugsArchive.mockResolvedValue(null)
+    it("refuses a malformed lesson id before reading anything, and is not runnable without a tarball", async () => {
+        const { service, content, entitlement } = await build()
+        content.getBugsArchive.mockResolvedValue(null)
 
         await expect(service.sourceDownload(DEVICE, "../etc")).rejects.toMatchObject({
             code: RelayErrorCode.PayloadInvalid,
         })
-        expect(content.requireAccess).not.toHaveBeenCalled()
+        expect(entitlement.getHasActiveEntitlement).not.toHaveBeenCalled()
         await expect(service.bugsDownload(DEVICE, "idem")).rejects.toMatchObject({
             code: RelayErrorCode.LessonNotRunnable,
         })
-        await expect((await buildBare()).service.sourceDownload(DEVICE, "idem")).rejects.toMatchObject({
-            code: RelayErrorCode.LessonNotRunnable,
-        })
+    })
+
+    it("refuses both tarballs to a learner without Premium", async () => {
+        const { service, content } = await buildBare()
+
+        await expect(service.sourceDownload(DEVICE, "idem")).rejects.toMatchObject(PREMIUM_REQUIRED)
+        await expect(service.bugsDownload(DEVICE, "idem")).rejects.toMatchObject(PREMIUM_REQUIRED)
+        expect(content.getSourceArchive).not.toHaveBeenCalled()
     })
 })
 
@@ -352,27 +353,19 @@ const runOf = (scenarioId: string, challengeTier: string | null): LessonScenario
 describe("RelayFeedService lessonRuns", () => {
     const RUNS = [runOf("retry", null), runOf("h1", "easy"), runOf("bug:b1", null)]
 
-    it("returns only the runs of the parts the learner may read, never bug-pack runs", async () => {
-        const { service, content, lessons } = await build()
+    it("returns the scenario and challenge runs to a Premium learner, never bug-pack runs", async () => {
+        const { service, lessons } = await build()
         lessons.runs.mockResolvedValue(RUNS)
-        content.mayReadPart.mockImplementation((_learnerId, part) => Promise.resolve(part === "3-scenarios"))
 
-        await expect(service.lessonRuns("learner-1", "idem")).resolves.toEqual([RUNS[0]])
-        content.mayReadPart.mockResolvedValue(true)
         await expect(service.lessonRuns("learner-1", "idem")).resolves.toEqual([RUNS[0], RUNS[1]])
         expect(lessons.runs).toHaveBeenCalledWith("learner-1", "idem")
     })
 
-    it("refuses a learner who may read neither part with the access error, and is not runnable without the ports", async () => {
-        const { service, content } = await build()
-        const locked = new RelayError({ code: RelayErrorCode.ChallengeLocked })
-        content.mayReadPart.mockResolvedValue(false)
-        content.requireAccess.mockRejectedValue(locked)
+    it("refuses a learner without Premium, who may read neither part, before reading any run", async () => {
+        const { service, lessons } = await buildBare()
 
-        await expect(service.lessonRuns("learner-1", "idem")).rejects.toBe(locked)
-        await expect((await buildBare()).service.lessonRuns("learner-1", "idem")).rejects.toMatchObject({
-            code: RelayErrorCode.LessonNotRunnable,
-        })
+        await expect(service.lessonRuns("learner-1", "idem")).rejects.toMatchObject(PREMIUM_REQUIRED)
+        expect(lessons.runs).not.toHaveBeenCalled()
     })
 })
 

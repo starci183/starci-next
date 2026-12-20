@@ -12,6 +12,8 @@ export enum LessonErrorCode {
     ContentInvalid = "LESSON_CONTENT_INVALID",
     /** The import was not given a usable directory or ref, or names a folder that does not exist. */
     ImportRejected = "LESSON_IMPORT_REJECTED",
+    /** The app announces runnable lessons on its bus but composes no object storage to hold their content. */
+    ContentStoreMissing = "LESSON_CONTENT_STORE_MISSING",
     /** The content is Premium and the learner holds none. */
     PremiumRequired = "LESSON_PREMIUM_REQUIRED",
 }
@@ -23,6 +25,7 @@ export const LESSON_ERROR_KINDS: Record<LessonErrorCode, ErrorKind> = {
     [LessonErrorCode.VersionImmutable]: "conflict",
     [LessonErrorCode.ContentInvalid]: "invalid",
     [LessonErrorCode.ImportRejected]: "invalid",
+    [LessonErrorCode.ContentStoreMissing]: "internal",
     [LessonErrorCode.PremiumRequired]: "forbidden",
 }
 

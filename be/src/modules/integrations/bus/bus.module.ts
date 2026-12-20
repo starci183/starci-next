@@ -14,7 +14,6 @@ import {
 import { Module, type DynamicModule, type Provider } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { CLOCK, type Clock } from "@modules/platform/clock"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { EventBusModule } from "@modules/platform/event-bus"
 import { createBusDatabaseStore } from "./bus-database.adapter"
 import { BusDeliveryService } from "./bus-delivery.service"
@@ -66,8 +65,8 @@ export class AppBusModule extends ConfigurableModuleClass {
     /** Registers the transactional bus, inbox deduplicator, and (when not `outboxOnly`) the relay and consumer registry. */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {
         const base = super.register(options)
-        const connectionToken = options.connection ?? CORE_ENTITY_MANAGER
-        const schema = options.schema ?? "public"
+        const connectionToken = options.connection
+        const schema = options.schema
         const isGlobal = options.isGlobal === true
 
         const coreProviders: ReadonlyArray<Provider> = [

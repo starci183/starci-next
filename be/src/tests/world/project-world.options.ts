@@ -3,7 +3,7 @@ import type { ModuleFactory } from "@starci/test-world"
 import type { EntityManager } from "typeorm"
 import { AttemptModule } from "@modules/domain/attempt"
 import { CareerModule, ExperienceReadService } from "@modules/domain/career"
-import { EntitlementModule } from "@modules/domain/entitlement"
+import { EntitlementModule, EntitlementService } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
 import { NotificationInboxService, NotificationModule } from "@modules/domain/notification"
 import {
@@ -117,6 +117,17 @@ export class WorldProjectRelay {
     }
 }
 
+@Injectable()
+/** The Premium of the world: the real entitlement capability of the run's database answers the project's question. */
+export class WorldProjectEntitlement {
+    constructor(private readonly entitlements: EntitlementService) {}
+
+    /** Whether the learner holds Premium in the entitlement capability. */
+    getHasActiveEntitlement(learnerId: string): Promise<boolean> {
+        return this.entitlements.isPremium(learnerId)
+    }
+}
+
 /** The OIDC token the world's GitHub vouches for: the repository, the commit and the run id it names, joined by `|`. */
 export const worldOidcTokenOf = (repository: string, commit: string, runId: string): string =>
     `${repository}|${commit}|${runId}`
@@ -174,6 +185,7 @@ export const projectModules: ReadonlyArray<ModuleFactory> = [
             coach: WorldProjectCoach,
             lessons: WorldProjectLessons,
             attestation: WorldCiAttestation,
+            entitlement: WorldProjectEntitlement,
         }),
         imports: [
             EntitlementModule.register({ isGlobal: true }),

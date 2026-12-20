@@ -29,4 +29,6 @@ export interface CareerApiOptions {
     readonly relay: CareerApiEnv["relay"]
     /** The realtime hub the device socket reads. */
     readonly realtime: CareerApiEnv["realtime"]
+    /** The object storage the relay reads the harness and lesson tarballs from. */
+    readonly objectStorage: CareerApiEnv["objectStorage"]
 }
