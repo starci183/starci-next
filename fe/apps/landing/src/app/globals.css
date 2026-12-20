@@ -1,3 +1,4 @@
+@import "@starci/grammar/layers.css";
 @import "tailwindcss";
 @import "@heroui/styles/css";
 @import "@starci/grammar/common.css";

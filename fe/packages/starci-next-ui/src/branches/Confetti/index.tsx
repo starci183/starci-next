@@ -74,7 +74,8 @@ type ConfettiProps = {
  * BRANCH - `Confetti`: one burst of paper over the page when something the learner waited for
  * finishes. It draws nothing in the tree; the burst is a canvas above the page that cleans itself up.
  */
-export const Confetti = ({ when }: ConfettiProps) => {
+export const Confetti = (props: ConfettiProps) => {
+    const { when } = props
     const previous = useRef(when)
     useEffect(() => {
         const shouldBurst = when && !previous.current

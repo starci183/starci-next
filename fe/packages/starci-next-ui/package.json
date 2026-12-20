@@ -11,13 +11,13 @@
   },
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-fragment-css.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@heroicons/react": "2.2.0",
     "@heroui/react": "3.2.6",
-    "@starci/grammar": "0.64.77",
+    "@starci/grammar": "0.64.111",
     "@starci/heroicons": "0.5.1",
     "@xyflow/react": "12.11.6",
     "d3-force": "3.0.0",
@@ -27,7 +27,6 @@
     "react": "19.2.3",
     "react-aria-components": "1.21.1",
     "react-dom": "19.2.3",
-    "react-shiki": "0.9.2",
     "remark-directive": "4.0.0",
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",

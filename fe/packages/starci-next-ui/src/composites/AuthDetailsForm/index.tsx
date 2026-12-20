@@ -1,35 +1,8 @@
-import { useState } from "react"
 import { AuthPasswordLength } from "../AuthPasswordLength"
+import type { AuthDetailsLabels, AuthDetailsShape } from "./types"
 import { Button, Checkbox, Cluster, Form, Input, Stack, Text, TextAction } from "@starci/grammar/common"
 
-type AuthDetailsShape = "signIn" | "signUp" | "forgot"
-type AuthDetailsLabelsPasswordLength = {
-    readonly label: string
-    readonly min: number
-    readonly max: number
-    readonly reading: (count: number) => string
-}
-
-/** The words of the details form, resolved by the connected block. */
-export interface AuthDetailsLabels {
-    readonly form: string
-    readonly email: string
-    readonly password: string
-    readonly newPassword: string
-    readonly confirm: string
-    /** The length rule of a new password: its words, bounds and the reading beside the gauge. */
-    readonly passwordLength: AuthDetailsLabelsPasswordLength
-    readonly emailPlaceholder: string
-    readonly passwordPlaceholder: string
-    readonly confirmPlaceholder: string
-    readonly reveal: string
-    readonly hide: string
-    readonly terms: string
-    readonly forgotLink: string
-    /** Why the sign-up submit waits: the terms are not accepted yet. */
-    readonly termsRequired: string
-    readonly submit: string
-}
+export type { AuthDetailsLabels } from "./types"
 
 /** The details form as the connected block resolves it; each `*Error` is the resolved message under that field, or undefined. */
 type AuthDetailsFormProps = {
@@ -43,6 +16,9 @@ type AuthDetailsFormProps = {
     readonly passwordError: string | undefined
     readonly confirmError: string | undefined
     readonly onSubmit: (input: FormData) => void
+    /** How many characters of the new password the reader has typed, for the length gauge. */
+    readonly passwordCount: number
+    readonly onPasswordChange: (count: number) => void
     readonly onTermsChange: (isAccepted: boolean) => void
     readonly onForgot: () => void
 }
@@ -85,6 +61,8 @@ type PasswordFieldProps = {
     readonly isSignUp: boolean
     readonly isInvalid: boolean
     readonly error: string | undefined
+    readonly count: number
+    readonly onCountChange: (count: number) => void
     /** Sign-in only: the "forgot password" action drawn beside the label of the field. */
     readonly onForgot: (() => void) | undefined
 }
@@ -104,7 +82,6 @@ const PasswordLabelRow = (props: PasswordLabelRowProps) => (
 
 /** The password field: a new password with its rule hint on sign-up, the current one otherwise. */
 const PasswordField = (props: PasswordFieldProps) => {
-    const [count, setCount] = useState(0)
     const length = props.labels.passwordLength
     return (
         <Stack gap="identity">
@@ -116,7 +93,7 @@ const PasswordField = (props: PasswordFieldProps) => {
                 isLabelHidden={props.onForgot !== undefined}
                 placeholder={props.labels.passwordPlaceholder}
                 kind={props.isSignUp ? "newPassword" : "password"}
-                onValueChange={(value) => setCount(value.length)}
+                onValueChange={(value) => props.onCountChange(value.length)}
                 revealLabel={props.labels.reveal}
                 hideLabel={props.labels.hide}
                 isRequired
@@ -126,10 +103,10 @@ const PasswordField = (props: PasswordFieldProps) => {
             {props.isSignUp ? (
                 <AuthPasswordLength
                     label={length.label}
-                    count={count}
+                    count={props.count}
                     min={length.min}
                     max={length.max}
-                    reading={length.reading(count)}
+                    reading={length.reading(props.count)}
                 />
             ) : null}
         </Stack>
@@ -161,6 +138,8 @@ const Fields = (props: FieldsProps) => {
                     isSignUp={isSignUp}
                     isInvalid={props.passwordError !== undefined || props.isRefused}
                     error={props.passwordError}
+                    count={props.passwordCount}
+                    onCountChange={props.onPasswordChange}
                     onForgot={props.shape === "signIn" ? props.onForgot : undefined}
                 />
             )}
