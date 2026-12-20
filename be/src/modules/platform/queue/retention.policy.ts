@@ -19,12 +19,15 @@ export const retentionOf = (kind: string): JobRetention =>
 
 /** Age retention setting in seconds for finished BullMQ jobs. */
 export interface RetentionAge {
+    /** Seconds a finished job is kept before BullMQ removes it. */
     readonly age: number
 }
 
 /** BullMQ completed and failed job retention options. */
 export interface BrokerRetentionOptions {
+    /** Retention applied to jobs that finished successfully, so their records are pruned after the age passes. */
     readonly removeOnComplete: RetentionAge
+    /** Retention applied to jobs that failed, which are kept longer than completed ones so a failure can be inspected. */
     readonly removeOnFail: RetentionAge
 }
 

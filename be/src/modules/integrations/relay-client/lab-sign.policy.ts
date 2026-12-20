@@ -39,9 +39,13 @@ export type GradeFailure = "no-readable-report" | "uncommitted" | "run-failed" |
 
 /** What a grade's signature covers. */
 export interface GradeStatement {
+    /** Id of the learner's submission that this grade is for. */
     readonly submissionId: string
+    /** Random value that makes this statement unique, so an old grade cannot be replayed. */
     readonly nonce: string
+    /** The git commit of the learner's code that was graded. */
     readonly commit: string
+    /** The result of each test that ran, with its id, pass state, duration and message. */
     readonly tests: ReadonlyArray<Pick<LabTest, "id" | "passed" | "durationMs" | "message">>
     /** Present only on a statement that the run failed; signed with the rest, left out of the text when absent. */
     readonly failure?: GradeFailure

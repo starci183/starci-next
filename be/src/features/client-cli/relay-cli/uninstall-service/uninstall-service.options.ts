@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The uninstall-service module takes no options yet. */
-export type UninstallServiceCliOptions = Record<string, never>
+export type UninstallServiceCliOptions = EmptyOptions

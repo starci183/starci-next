@@ -15,10 +15,10 @@ describe("RunTaskCli", () => {
 
         await expect(command.run(["task-1"], { yes: true })).resolves.toBeUndefined()
 
-        expect(relay.run).toHaveBeenCalledWith(["task-1"], true)
+        expect(relay.run).toHaveBeenCalledWith(["task-1"], { yes: true })
         expect(command.parseYes()).toBe(true)
     })
-    it("runs a lesson scenario with its guards, or a challenge tier, through the lesson door", async () => {
+    it("hands a lesson scenario with its collected guards, or a challenge tier, to the relay client to route", async () => {
         const relay = mock<RelayClientPort>()
         const moduleRef = await Test.createTestingModule({ providers: [RunTaskCli] })
             .useMocker(() => relay)
@@ -32,18 +32,13 @@ describe("RunTaskCli", () => {
         })
         await command.run(["outbox"], { yes: true, challenge: command.parseChallenge("easy") })
 
-        expect(relay.lessonRun).toHaveBeenNthCalledWith(
-            1,
-            "outbox",
-            { scenario: "dup-submit", guards: ["a=off", "idempotency-key=off"], challenge: undefined, yes: false },
-            false,
-        )
-        expect(relay.lessonRun).toHaveBeenNthCalledWith(
-            2,
-            "outbox",
-            { scenario: undefined, guards: [], challenge: "easy", yes: true },
-            false,
-        )
-        expect(relay.run).not.toHaveBeenCalled()
+        expect(relay.run).toHaveBeenNthCalledWith(1, ["outbox"], {
+            yes: false,
+            scenario: "dup-submit",
+            guard: ["a=off", "idempotency-key=off"],
+        })
+        expect(relay.run).toHaveBeenNthCalledWith(2, ["outbox"], { yes: true, challenge: "easy" })
+        expect(relay.run).toHaveBeenCalledTimes(2)
+        expect(relay.lessonRun).not.toHaveBeenCalled()
     })
 })

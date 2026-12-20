@@ -124,7 +124,7 @@ describe("JobRunnerService add", () => {
             const { runner, claims, processor } = await build()
             claims.claim.mockResolvedValue(job)
 
-            await runner.run(processor, { ...delivery, id: "k-1-r2" })
+            await runner.run(processor, { ...delivery, id: "k-1:r2" })
 
             expect(claims.claim).toHaveBeenCalledWith(expect.objectContaining({ jobKey: "k-1" }))
         })

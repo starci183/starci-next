@@ -99,7 +99,7 @@ export interface HarnessE2eOptions {
     readonly yes: boolean
 }
 
-/** The options of `harness ci-report`. */
+/** Flags for the CI report step: which JUnit file to read and which stage to report, both falling back to the saved build state. */
 export interface HarnessCiReportOptions {
     /** The JUnit report to read; the one in the state file when undefined. */
     readonly report?: string | undefined

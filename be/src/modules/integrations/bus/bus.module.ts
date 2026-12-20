@@ -18,6 +18,7 @@ import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { EventBusModule } from "@modules/platform/event-bus"
 import { createBusDatabaseStore } from "./bus-database.adapter"
 import { BusDeliveryService } from "./bus-delivery.service"
+import { BUS_DELIVERY_RUNNER } from "./bus.decorators"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./bus.module-definition"
 
 const BUS_STORE: unique symbol = Symbol("integrations.bus.store")
@@ -56,6 +57,7 @@ const createWorkerProviders = (
         useFactory: (): BusConsumerRegistry => new BusConsumerRegistry(transport),
     },
     BusDeliveryService,
+    { provide: BUS_DELIVERY_RUNNER, useExisting: BusDeliveryService },
 ]
 
 @Module({})
@@ -113,6 +115,7 @@ export class AppBusModule extends ConfigurableModuleClass {
                 OutboxRelayService,
                 BusConsumerRegistry,
                 BusDeliveryService,
+                BUS_DELIVERY_RUNNER,
             ],
         }
     }

@@ -45,8 +45,11 @@ export interface ProbeCheckMap {
 
 /** A one-step flow document built from a single probe check. */
 export interface ProbeFlowDocument {
+    /** The id the flow runs under, taken from the probe that the check belongs to. */
     readonly id: string
+    /** The steps the interpreter runs in order; a probe has exactly one, the check itself. */
     readonly steps: ReadonlyArray<ProbeCheckMap>
+    /** The reason the flow reports when every step passes; it names the check-passed outcome. */
     readonly pass: string
 }
 

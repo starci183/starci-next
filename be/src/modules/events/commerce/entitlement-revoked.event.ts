@@ -7,9 +7,13 @@ import {
 
 /** Payload emitted when a learner's premium entitlement is revoked or expires. */
 export interface EntitlementRevokedPayload {
+    /** Id of the learner whose entitlement ended. */
     readonly learnerId: string
+    /** Id of the entitlement record that is revoked, matching the grant event it refers to. */
     readonly entitlementId: string
+    /** When the entitlement was revoked or expired, as an ISO-8601 timestamp. */
     readonly revokedAt: string
+    /** Free-text reason the entitlement ended, or null when none was recorded. */
     readonly reason: string | null
 }
 

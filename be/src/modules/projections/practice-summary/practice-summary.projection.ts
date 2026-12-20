@@ -7,21 +7,33 @@ import { PracticeSummaryProjectionEntity } from "./practice-summary.projection-e
 
 /** Input for updating a learner's practice summary projection. */
 export interface RecomputePracticeSummaryParams {
+    /** Id of the learner whose summary is written. */
     readonly learnerId: string
+    /** New solved-problem total to store. */
     readonly solvedCount: number
+    /** New accepted-submission total to store. */
     readonly acceptedSubmissions: number
+    /** New per-pattern summaries to store, keyed by pattern id. */
     readonly patterns: Readonly<Record<string, PracticePatternSummary>>
+    /** Time of the learner's last submission as an ISO-8601 string, or null when there is none. */
     readonly lastSubmissionAt: string | null
+    /** Id of the event that caused this update, or null or absent when none. */
     readonly sourceEventId?: string | null
 }
 
 /** Read-only view returned by `PracticeSummaryProjection.getPracticeSummary`. */
 export interface PracticeSummaryView {
+    /** Id of the learner the summary belongs to. */
     readonly learnerId: string
+    /** Number of problems the learner has solved so far. */
     readonly solvedCount: number
+    /** Number of accepted submissions the learner has made across all patterns. */
     readonly acceptedSubmissions: number
+    /** Per-pattern summaries keyed by pattern id. */
     readonly patterns: Readonly<Record<string, PracticePatternSummary>>
+    /** When the learner last submitted, as an ISO-8601 string, or null when they never have. */
     readonly lastSubmissionAt: string | null
+    /** When the summary was last written, as an ISO-8601 string. */
     readonly updatedAt: string
 }
 
@@ -30,18 +42,27 @@ export type PracticeSummaryLookupResult = PracticeSummaryView | null
 
 /** Lookup for one practice pattern of one learner in one locale. */
 export interface PracticeCompletionLookup {
+    /** Id of the learner whose completion is read. */
     readonly learnerId: string
+    /** Id of the practice pattern to read. */
     readonly patternId: string
+    /** Language the pattern title is returned in, Vietnamese or English. */
     readonly locale: "vi" | "en"
 }
 
 /** Per-pattern completion evidence returned to the career experience engine. */
 export interface PracticeCompletionEvidence {
+    /** Id of the practice pattern the evidence describes. */
     readonly patternId: string
+    /** Pattern title in the requested locale, or the pattern id when the learner has no record of it. */
     readonly title: string
+    /** Number of problems in the pattern, zero when the learner has no record of it. */
     readonly problemCount: number
+    /** Number of the learner's accepted submissions in this pattern. */
     readonly acceptedCount: number
+    /** Number of problems in this pattern the learner has viewed. */
     readonly viewedCount: number
+    /** Language of the pattern's problems, or null when none is recorded. */
     readonly language: string | null
 }
 

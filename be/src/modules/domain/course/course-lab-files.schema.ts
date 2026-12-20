@@ -10,63 +10,91 @@ const LIST_MAX = 2000
 
 /** One file of a cut as the record holds it. */
 export interface CourseLabFileEntry {
+    /** The file path relative to the cut root, with forward slashes and no leading slash or parent segment. */
     readonly path: string
+    /** The lowercase hex SHA-256 of the file text, checked against the text when the record is judged. */
     readonly sha256: string
+    /** The full file contents, at most 2,000,000 characters. */
     readonly text: string
     readonly [key: string]: unknown
 }
 
 /** One cell of the grader matrix. */
 export interface CourseLabGraderCell {
+    /** The slug identifying this matrix cell. */
     readonly id: string
+    /** The step axis of the grader matrix that this cell grades. */
     readonly step: string
+    /** The fault axis of the grader matrix that this cell grades, a slug naming the mistake. */
     readonly fault: string
     readonly [key: string]: unknown
 }
 
 /** Grader config in a lab files record. */
 export interface CourseLabFilesGrader {
+    /** The shell command that runs the grader, required and at most 4000 characters. */
     readonly command: string
+    /** The folder, ending in a slash, under which the hidden grader files are written. */
     readonly into: string
+    /** The matrix cells the grader reports on, at least one. */
     readonly cells: ReadonlyArray<CourseLabGraderCell>
+    /** The optional path, relative to the cut root, of the report file the grader writes. */
     readonly report?: string | undefined
     readonly [key: string]: unknown
 }
 
 /** Test command config in a lab files record. */
 export interface CourseLabFilesTest {
+    /** The shell command that runs the test suite, required and at most 4000 characters. */
     readonly command: string
+    /** The command that runs a chosen set of test cases; it must contain the {ids} placeholder. */
     readonly cases: string
+    /** The path of the test report file the test command produces. */
     readonly report: string
+    /** How long a test run may take, in milliseconds, between 1000 and 3600000. */
     readonly timeoutMs: number
+    /** The optional single-line shell command that installs dependencies before the tests run. */
     readonly install?: string | undefined
     readonly [key: string]: unknown
 }
 
 /** Framework cuts in a lab files record. */
 export interface CourseLabFilesFramework {
+    /** The NestJS framework cut files, empty when the record carries none. */
     readonly nestjs: ReadonlyArray<CourseLabFileEntry>
     readonly [key: string]: unknown
 }
 
 /** One lab files record, validated. */
 export interface CourseLabFilesRecord {
+    /** The schema tag of this record format, equal to the lab files schema constant when given. */
     readonly schema?: typeof COURSE_LAB_FILES_SCHEMA | undefined
+    /** The slug of the lesson this lab files record belongs to. */
     readonly lessonId: string
+    /** The base rung text the learner starts from, a required string at most 4000 characters. */
     readonly base: string
+    /** The test command config of the lab. */
     readonly test: CourseLabFilesTest
+    /** The grader config of the lab. */
     readonly grader: CourseLabFilesGrader
+    /** The files the learner sees and works in, at least one. */
     readonly source: ReadonlyArray<CourseLabFileEntry>
+    /** The framework cuts the lab ships with. */
     readonly framework: CourseLabFilesFramework
+    /** The files only the grader sees, each under the grader's folder. */
     readonly hidden: ReadonlyArray<CourseLabFileEntry>
     readonly [key: string]: unknown
 }
 
 /** The facts of a files record the contract needs, and no file. */
 export interface CourseLabFilesMeta {
+    /** The base rung text of the record, as the full record stores it. */
     readonly base: string
+    /** The test command config of the record, without any files. */
     readonly test: CourseLabFilesTest
+    /** The grader config of the record, without any files. */
     readonly grader: CourseLabFilesGrader
+    /** How many NestJS framework files the full record carries, a whole number of zero or more. */
     readonly nestjsFiles: number
 }
 

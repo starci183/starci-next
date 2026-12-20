@@ -14,10 +14,10 @@ describe("PairCli", () => {
         await expect(moduleRef.get(PairCli).run(["123456"])).resolves.toBeUndefined()
 
         expect(relay.pair).toHaveBeenCalledTimes(1)
-        expect(relay.pair).toHaveBeenCalledWith("123456")
+        expect(relay.pair).toHaveBeenCalledWith(["123456"])
     })
 
-    it("joins a code typed with spaces, which the shell splits into several arguments", async () => {
+    it("passes every piece of a code typed with spaces, which the shell splits, for the relay client to join", async () => {
         const relay = mock<RelayClientPort>()
         relay.pair.mockResolvedValue(undefined)
         const moduleRef = await Test.createTestingModule({ providers: [PairCli] })
@@ -26,6 +26,6 @@ describe("PairCli", () => {
 
         await moduleRef.get(PairCli).run(["123", "456"])
 
-        expect(relay.pair).toHaveBeenCalledWith("123 456")
+        expect(relay.pair).toHaveBeenCalledWith(["123", "456"])
     })
 })

@@ -28,8 +28,11 @@ export interface LabMcpOptions {
 
 /** Result of a loopback GET inspect call. */
 export interface LoopbackGetResult {
+    /** The HTTP status code of the response, or 0 when no response came back. */
     readonly status: number
+    /** The response body as text, empty when the request failed. */
     readonly text: string
+    /** The error that stopped the request, present only when the call failed. */
     readonly cause?: unknown
 }
 

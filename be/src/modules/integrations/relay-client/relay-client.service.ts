@@ -237,6 +237,7 @@ export class RelayClientService implements RelayClientPort {
         this.io.exit(await projectCiReport(this.io, resolved, this.cwd))
     }
 
+    /** Writes the project kit into the current folder, using the fallback project id when no explicit project is given. */
     init(options: InitOptions): Promise<void> {
         const resolved: InitOptions = {
             ...options,

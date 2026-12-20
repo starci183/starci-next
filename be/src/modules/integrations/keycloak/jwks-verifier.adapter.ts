@@ -17,7 +17,10 @@ export interface JwksPrincipal {
 /** Access token verifier function compatible with `IdentityModule` and `PassportModule`. */
 export type JwksVerifyAccessToken<Code extends string = string> = (token: string) => Promise<Outcome<JwksPrincipal, Code>>
 
-/** Builds an offline JWT verifier backed by identity-api's cached JWKS document. */
+/**
+ * Builds an offline JWT verifier backed by identity-api's cached JWKS document. The OIDC verifier refuses a registration with no
+ * audience, so a token audience left unconfigured defaults to the issuer, as career-api already does.
+ */
 export const createJwksVerifier = <Code extends string>(
     jwks: JwksVerifierOptions,
     invalidCode: Code,
@@ -30,7 +33,7 @@ export const createJwksVerifier = <Code extends string>(
             issuerAliases: [],
             keys: { kind: "jwks", uri },
             algorithms: ["RS256", "ES256", "EdDSA"],
-            audience: jwks.audience === undefined ? [] : [jwks.audience],
+            audience: [jwks.audience ?? jwks.issuer],
             requiredClaims: ["sub"],
             identityOf: (claims) => {
                 if (typeof claims.sub !== "string" || claims.sub.length === 0) return unmapped("claims", "sub")

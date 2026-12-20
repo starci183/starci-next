@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The listen module takes no options yet. */
-export type ListenCliOptions = Record<string, never>
+export type ListenCliOptions = EmptyOptions

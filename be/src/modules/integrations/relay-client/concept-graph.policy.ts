@@ -43,9 +43,13 @@ export const allowedConceptsOf = (graph: ConceptGraph, conceptId: string): Reado
 
 /** The allowed set as the editor's model reads it: each concept with the words it may use for it. */
 export interface AllowedConcept {
+    /** Stable identifier of the concept node, used to match prerequisites and lesson references. */
     readonly id: string
+    /** The English name the learner is taught for the concept. */
     readonly term: string
+    /** The Vietnamese name, or null when the concept has no Vietnamese translation. */
     readonly vi: string | null
+    /** Alternative words the learner may use to refer to this concept. */
     readonly keywords: ReadonlyArray<string>
 }
 
@@ -67,7 +71,7 @@ const stripSurroundingQuotes = (value: string): string => {
 const normalOf = (term: string): string =>
     stripSurroundingQuotes(term.trim()).replaceAll(/\s+/gu, " ").toLowerCase()
 
-/** The answer of `explain`. */
+/** Result of `explainOf`: an explained concept with its details, or `not-yet` when the term is outside the allowed set. */
 export type ExplainAnswer =
     | {
           readonly kind: "explained"

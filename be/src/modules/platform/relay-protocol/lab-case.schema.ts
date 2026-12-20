@@ -25,69 +25,117 @@ const INSTANT = z.string().max(40).regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?
 
 /** Why a case failed: the invariant that broke and the assertion's words. */
 export interface CaseFailure {
+    /** The slug of the invariant that broke first, or null when the failure was not tied to a named invariant. */
     readonly invariant: string | null
+    /** Every failed invariant slug the run listed, capped at the schema's maximum count. */
     readonly invariants?: Array<string> | undefined
+    /** The assertion's message, shown to the learner as the reason the case went red. */
     readonly message: string
+    /** The value the assertion expected, as text, when the assertion compared two values. */
     readonly expected?: string | undefined
+    /** The value the assertion actually saw, as text, when the assertion compared two values. */
     readonly actual?: string | undefined
 }
 
 /** One covered case entry inside a `case.result` event. */
 export interface CaseUpToEntry {
+    /** The slug of a case that this run covered, one of the cases at or before the reported case. */
     readonly caseId: string
+    /** How that covered case came out in this run: green, red or error. */
     readonly status: CaseStatus
 }
 
-/** A `case.result` event. */
+/**
+ * One run of a lab case together with every earlier case it covers, as the learner's relay reports it.
+ */
 export interface CaseResultEvent {
+    /** Type tag fixed to "case.result", which selects this event shape on the receiving side. */
     readonly type: "case.result"
+    /** The slug of the lesson the case belongs to. */
     readonly lessonId: string
+    /** The slug of the case that was run. */
     readonly caseId: string
+    /** Whether the case is happy (passes from the first rung) or unhappy (a failure to fix). */
     readonly kind: CaseKind
+    /** The verdict of this run: green, red or error. */
     readonly status: CaseStatus
+    /** When the run started, as an ISO-8601 UTC instant with a Z suffix. */
     readonly ranAt: string
+    /** How long the run took, in whole milliseconds, capped at one day. */
     readonly durationMs: number
+    /** The learner's commit hash (40 lowercase hex characters) at the time of the run, or null when there was none. */
     readonly learnerCommit: string | null
+    /** The chaos switches that were on for this run, keyed by switch name. */
     readonly chaos: Record<string, string>
+    /** The cases this run covered, with the status each reached; always at least one entry. */
     readonly upTo: Array<CaseUpToEntry>
+    /** The failure details of a red or errored run; absent when the run was green. */
     readonly failed?: CaseFailure | undefined
 }
 
-/** A `case.hint` event. */
+/**
+ * One hint level the learner opened on a case.
+ */
 export interface CaseHintEvent {
+    /** Type tag fixed to "case.hint", which selects this event shape on the receiving side. */
     readonly type: "case.hint"
+    /** The slug of the lesson the hinted case belongs to. */
     readonly lessonId: string
+    /** The slug of the case the hint was opened on. */
     readonly caseId: string
+    /** The hint level the learner opened, which is 1, 2 or 3. */
     readonly level: 1 | 2 | 3
+    /** When the learner opened the hint, as an ISO-8601 UTC instant with a Z suffix. */
     readonly at: string
 }
 
-/** A `case.reset` event. */
+/**
+ * The learner's file reset to a case's reference rung, with their own attempt kept on a stash branch.
+ */
 export interface CaseResetEvent {
+    /** Type tag fixed to "case.reset", which selects this event shape on the receiving side. */
     readonly type: "case.reset"
+    /** The slug of the lesson the reset case belongs to. */
     readonly lessonId: string
+    /** The slug of the case whose reference rung the learner's file was reset to. */
     readonly caseId: string
+    /** The name of the branch that holds the learner's own work before the reset, so nothing is lost. */
     readonly stashedBranch: string
+    /** When the reset happened, as an ISO-8601 UTC instant with a Z suffix. */
     readonly at: string
 }
 
 /** One event of a timeline. */
 export interface TraceEvent {
+    /** Milliseconds from the first event of the scenario to this one, a whole number from zero to one day. */
     readonly atMs: number
+    /** The slug of the service that logged this event, such as the API or the database. */
     readonly service: string
+    /** The category of the event: a request, a response, a chaos injection or a database call. */
     readonly kind: TraceKind
+    /** The one-line description the lab logged for this event, at most 200 characters. */
     readonly text: string
+    /** A whole-number amount the event carried, up to one trillion, present only on events that carry one. */
     readonly amount?: number | undefined
+    /** The HTTP-style status code of the event, from 0 to 999, when the event carries one. */
     readonly status?: number | undefined
+    /** Set to true only on an event that failed; absent otherwise. */
     readonly failed?: true | undefined
 }
 
-/** A `case.trace` event. */
+/**
+ * The timeline of one run of a case that was not green, as the lab logged it.
+ */
 export interface CaseTraceEvent {
+    /** Type tag fixed to "case.trace", which selects this event shape on the receiving side. */
     readonly type: "case.trace"
+    /** The slug of the lesson the traced case belongs to. */
     readonly lessonId: string
+    /** The slug of the case whose run was traced. */
     readonly caseId: string
+    /** When the traced run started, as an ISO-8601 UTC instant with a Z suffix; it ties the timeline to its case.result. */
     readonly ranAt: string
+    /** The ordered timeline entries of the run, between one and one hundred of them. */
     readonly events: Array<TraceEvent>
 }
 

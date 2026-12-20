@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** Options for the learner-entitlements message transport module. */
-export type LearnerEntitlementsMessageOptions = Record<string, never>
+export type LearnerEntitlementsMessageOptions = EmptyOptions

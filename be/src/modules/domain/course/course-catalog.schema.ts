@@ -5,7 +5,9 @@ const LIST_MAX = 500
 
 /** Stored lab allowed terms entry. */
 export interface RawLabTermEntry {
+    /** The concept id the term names, as stored in the lab record and checked by the schema. */
     readonly id: string
+    /** The learner-facing word for that concept, as stored in the lab record. */
     readonly term: string
 }
 

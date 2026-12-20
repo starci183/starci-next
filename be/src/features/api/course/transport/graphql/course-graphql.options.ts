@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The course GraphQL module takes no options yet. */
-export type CourseGraphqlOptions = Record<string, never>
+export type CourseGraphqlOptions = EmptyOptions

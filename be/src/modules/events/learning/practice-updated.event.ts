@@ -9,21 +9,33 @@ import {
 
 /** Per-pattern completion summary carried inside `PracticeUpdatedPayload`. */
 export interface PracticePatternSummary {
+    /** Title of the pattern in Vietnamese. */
     readonly titleVi: string
+    /** Title of the pattern in English. */
     readonly titleEn: string
+    /** How many problems the pattern contains. */
     readonly problemCount: number
+    /** Number of the learner's accepted submissions within this pattern. */
     readonly acceptedCount: number
+    /** Number of problems in this pattern the learner has viewed. */
     readonly viewedCount: number
+    /** Language the pattern's problems are written in, or null when none is set. */
     readonly language: string | null
 }
 
 /** Payload emitted when a learner's practice summary changes in the learning context. */
 export interface PracticeUpdatedPayload {
+    /** Id of the learner whose practice summary changed. */
     readonly learnerId: string
+    /** Total number of problems the learner has solved across all patterns. */
     readonly solvedCount: number
+    /** Total number of the learner's accepted submissions across all patterns. */
     readonly acceptedSubmissions: number
+    /** Per-pattern summaries keyed by pattern id. */
     readonly patterns: Readonly<Record<string, PracticePatternSummary>>
+    /** When the learner last submitted a solution, as an ISO-8601 timestamp, or null when they have not submitted. */
     readonly lastSubmissionAt: string | null
+    /** When this summary was last recomputed, as an ISO-8601 timestamp. */
     readonly updatedAt: string
 }
 

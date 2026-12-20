@@ -1,10 +1,9 @@
 import { Test } from "@nestjs/testing"
-import { FakeClock, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import { harnessRawFiles } from "@tests/fixtures/builders/harness.builder"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
-import { isRecord } from "@modules/platform/primitives"
 import { HarnessErrorCode } from "./errors/harness.error"
 import { convertRawHarness } from "./harness-raw.policy"
 import { HarnessImportService } from "./harness-import.service"
@@ -30,21 +29,20 @@ const contentEntityOf = (stub: ContentHashStub | null | undefined): HarnessConte
 const build = async (stubs: HarnessImportStubs = {}, files = harnessRawFiles(), present = true) => {
     const liveRow = contentEntityOf(stubs.live)
     const versionRow = contentEntityOf(stubs.version)
+    // Per item: the live row, the row of the same version, and (only when both miss) the same-version re-read in the transaction.
     const findOnePairs: Array<readonly [typeof HarnessContentEntity, HarnessContentEntity | null]> = ITEMS.flatMap(
         () => [
             [HarnessContentEntity, liveRow] as const,
             [HarnessContentEntity, versionRow] as const,
+            ...(versionRow === null ? [[HarnessContentEntity, null] as const] : []),
         ],
     )
     const em = mockEntityManager({
         findOne: findOnePairs,
         update: [HarnessContentEntity, { affected: 1 }],
+        save: [HarnessContentEntity, new HarnessContentEntity()],
     })
-    fakeTransaction(em)
-    const builders = queueQueryBuilders(
-        em,
-        ITEMS.map(() => ({ execute: { raw: [{ content_key: "x" }] } })),
-    )
+    const transaction = fakeTransaction(em)
     const source = mock<HarnessSourceReader>()
     source.exists.mockResolvedValue(present)
     source.read.mockResolvedValue(files)
@@ -58,27 +56,29 @@ const build = async (stubs: HarnessImportStubs = {}, files = harnessRawFiles(), 
             { provide: LOGGER, useValue: logger },
         ],
     }).compile()
-    return { service: moduleRef.get(HarnessImportService), em, builders, source }
+    return { service: moduleRef.get(HarnessImportService), em, transaction, source }
 }
 
 describe("HarnessImportService import", () => {
     it("stores every item of a valid tree as a new live version, the packs as tarballs", async () => {
-        const { service, builders } = await build()
+        const { service, em, transaction } = await build()
 
         const reports = await service.import({ directory: "/c", ref: "a".repeat(40) })
 
         expect(reports.map((report) => `${report.kind}:${report.key}:${report.status}`)).toEqual(
             ITEMS.map((item) => `${item.kind}:${item.key}:created`),
         )
-        const insertedValues = builders
-            .map((qb) => qb.callsOf("values")[0]?.[0])
-            .filter((value): value is Record<string, unknown> => isRecord(value))
-        expect(insertedValues).toHaveLength(ITEMS.length)
-        const stored = insertedValues.find((value) => value["kind"] === "build")
-        expect(stored?.["version"]).toBe("a".repeat(40))
-        expect(Buffer.isBuffer(stored?.["pack"])).toBe(true)
-        expect(stored?.["packSha256"]).toMatch(/^[0-9a-f]{64}$/u)
-        expect(JSON.stringify(stored?.["content"])).not.toContain("secret.e2e.ts")
+        const savedRows = em.save.mock.calls
+            .map((call) => call[1])
+            .filter((value): value is HarnessContentEntity => value instanceof HarnessContentEntity)
+        expect(savedRows).toHaveLength(ITEMS.length)
+        expect(transaction.commits).toBe(ITEMS.length)
+        expect(savedRows.every((row) => row.status === "published")).toBe(true)
+        const stored = savedRows.find((row) => row.kind === "build")
+        expect(stored?.version).toBe("a".repeat(40))
+        expect(Buffer.isBuffer(stored?.pack)).toBe(true)
+        expect(stored?.packSha256).toMatch(/^[0-9a-f]{64}$/u)
+        expect(JSON.stringify(stored?.content)).not.toContain("secret.e2e.ts")
     })
 
     it("leaves an item alone when its live version has the same hash", async () => {
@@ -89,12 +89,9 @@ describe("HarnessImportService import", () => {
                 [HarnessContentEntity, null],
             ],
             update: [HarnessContentEntity, { affected: 1 }],
+            save: [HarnessContentEntity, new HarnessContentEntity()],
         })
         fakeTransaction(em)
-        queueQueryBuilders(
-            em,
-            ITEMS.map(() => ({ execute: { raw: [{ content_key: "x" }] } })),
-        )
         const source = mock<HarnessSourceReader>()
         source.exists.mockResolvedValue(true)
         source.read.mockResolvedValue(harnessRawFiles())
@@ -112,7 +109,7 @@ describe("HarnessImportService import", () => {
         const reports = await service.import({ directory: "/c", ref: "r2" })
 
         expect(reports[0]?.status).toBe("unchanged")
-        expect(em.createQueryBuilder).toHaveBeenCalledTimes(ITEMS.length - 1)
+        expect(em.save).toHaveBeenCalledTimes(ITEMS.length - 1)
     })
 })
 

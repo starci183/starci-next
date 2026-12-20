@@ -2,26 +2,35 @@ import type { ExperienceGrade, ProduceExperienceParams } from "./career.contract
 
 /** Minimal lesson outcome shape needed for Essentials evidence grading. */
 export interface EssentialsLessonOutcome {
+    /** Id of the learning outcome, matched against the learner's progress outcomes. */
     readonly id: string
+    /** The outcome sentence as the lesson states it, used as the criterion text of the grade. */
     readonly text: string
 }
 
 /** Minimal lesson view shape needed for Essentials evidence grading. */
 export interface EssentialsLessonView {
+    /** Id of the lesson, written into the evidence subject and the lesson slot. */
     readonly id: string
+    /** Title of the lesson, used as the concept slot of the granted item. */
     readonly title: string
+    /** Language the lesson is built in, or agnostic when it runs in any language. */
     readonly implementation: string
+    /** The outcomes the lesson teaches; every one must reach level 2 for the lesson to pass. */
     readonly learningOutcomes: ReadonlyArray<EssentialsLessonOutcome>
 }
 
 /** Minimal proved outcome shape needed for Essentials evidence grading. */
 export interface EssentialsProvedOutcome {
+    /** Id of the outcome this progress entry covers, matched to the lesson's learning outcomes. */
     readonly id: string
+    /** Proof level the learner reached on this outcome; the lesson needs at least 2. */
     readonly proved: number
 }
 
 /** Minimal lesson progress view shape needed for Essentials evidence grading. */
 export interface EssentialsProgressView {
+    /** Proof level the learner has reached on each outcome so far. */
     readonly outcomes: ReadonlyArray<EssentialsProvedOutcome>
 }
 

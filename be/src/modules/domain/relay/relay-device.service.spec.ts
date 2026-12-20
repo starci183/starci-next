@@ -1,4 +1,5 @@
 import { Test } from "@nestjs/testing"
+import { LessThan } from "typeorm"
 import { FakeClock, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
@@ -7,7 +8,7 @@ import { RelayDeviceEntity } from "./persistence/entities/relay-device.entity"
 import { RELAY_OPTIONS } from "./relay.decorators"
 import { RELAY_ENTITLEMENT, type RelayEntitlementPort } from "./relay-entitlement.port"
 import { RelayDeviceService } from "./relay-device.service"
-import { relaySecret } from "./relay-pairing.policy"
+import { relayDigest, relaySecret } from "./relay-pairing.policy"
 
 const NOW = new Date("2026-11-17T00:00:00.000Z")
 const OPTIONS = {
@@ -27,7 +28,11 @@ describe("RelayDeviceService", () => {
             status: "pending",
             expiresAt: new Date("2026-11-17T00:10:00.000Z"),
         })
-        const em = mockEntityManager({ findOne: [RelayDeviceEntity, pending] })
+        const em = mockEntityManager({
+            delete: [RelayDeviceEntity, { affected: 0, raw: [] }],
+            insert: [RelayDeviceEntity, { identifiers: [{ deviceId: "dev-1" }], generatedMaps: [], raw: [] }],
+            findOne: [RelayDeviceEntity, pending],
+        })
         const entitlement = mock<RelayEntitlementPort>({ isPremium: jest.fn().mockResolvedValue(false) })
         const clock = new FakeClock(NOW.toISOString())
 
@@ -45,6 +50,15 @@ describe("RelayDeviceService", () => {
         const started = await service.start({ deviceName: "Laptop", platform: "linux" })
         expect(started.verifyUrl).toBe("https://starci.org/pair")
         expect(started.expiresAt).toBe("2026-11-17T00:10:00.000Z")
+        expect(em.delete).toHaveBeenCalledWith(RelayDeviceEntity, { status: "pending", expiresAt: LessThan(NOW) })
+        expect(em.insert).toHaveBeenCalledWith(
+            RelayDeviceEntity,
+            expect.objectContaining({
+                deviceCodeDigest: relayDigest(started.deviceCode),
+                userCode: started.userCode,
+                status: "pending",
+            }),
+        )
 
         const preview = await service.preview("ABCD-EFGH")
         expect(preview).toEqual({ name: "Laptop", platform: "linux", expiresAt: "2026-11-17T00:10:00.000Z" })
@@ -88,8 +102,8 @@ describe("RelayDeviceService token exchange", () => {
             status: "confirmed",
             expiresAt: new Date("2026-11-17T00:10:00.000Z"),
         })
-        const em = mockEntityManager()
-        fakeTransaction(em)
+        const em = mockEntityManager({ update: [RelayDeviceEntity, { affected: 1, raw: [], generatedMaps: [] }] })
+        const transaction = fakeTransaction(em)
         queueQueryBuilders(em, [{ getOne: confirmed }])
         const entitlement = mock<RelayEntitlementPort>()
         const clock = new FakeClock(NOW.toISOString())
@@ -107,5 +121,11 @@ describe("RelayDeviceService token exchange", () => {
 
         const issued = await service.token("device-code")
         expect(issued.deviceToken.length).toBeGreaterThan(10)
+        expect(em.update).toHaveBeenCalledWith(
+            RelayDeviceEntity,
+            { deviceId: "dev-1", status: "confirmed" },
+            { status: "active", tokenDigest: relayDigest(issued.deviceToken) },
+        )
+        expect(transaction.commits).toBe(1)
     })
 })

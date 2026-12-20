@@ -148,8 +148,11 @@ export const catalogOf = (lessonId: string, tree: LessonSourceTree): McpCatalog 
 
 /** A searchable text entry scanned by `keywordHitsOf`. */
 export interface McpSearchableText {
+    /** Repository-relative path of the text, shown in each hit it produces. */
     readonly path: string
+    /** Full text to scan for keyword hits, read line by line. */
     readonly text: string
+    /** Optional heading of the text, copied into each hit that matches it. */
     readonly title?: string
 }
 

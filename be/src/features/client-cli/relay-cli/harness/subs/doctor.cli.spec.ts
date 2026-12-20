@@ -20,7 +20,7 @@ describe("DoctorCli", () => {
             from: "d:/data",
             yes: true,
             json: true,
-            noUpload: true,
+            upload: false,
             lang: "vi",
         })
         expect(command.parseTool("codex")).toBe("codex")
@@ -39,6 +39,6 @@ describe("DoctorCli", () => {
 
         await moduleRef.get(DoctorCli).run([], { yes: false, json: false, upload: true })
 
-        expect(relay.harnessDoctor).toHaveBeenCalledWith(expect.objectContaining({ noUpload: false, yes: false }))
+        expect(relay.harnessDoctor).toHaveBeenCalledWith(expect.objectContaining({ upload: true, yes: false }))
     })
 })

@@ -47,6 +47,7 @@ const hasEssential = (root: LessonRootFile): boolean =>
 
 /** A file text holder in a lesson folder. */
 export interface LessonFileTextEntry {
+    /** The file's full text as read from the lesson folder. */
     readonly text: string
 }
 

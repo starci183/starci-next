@@ -26,6 +26,9 @@ const REQUEST = {
 }
 const OUTCOME = { kind: "ok", value: { orderId: "order-1" } }
 
+/** The two builders of a claim that loses to an earlier one: the ignored insert, then the locked read of the existing row. */
+const existingClaim = (row: object | undefined) => [{ execute: { raw: [] } }, { getRawOne: row }]
+
 const build = async (manager: ReturnType<typeof mockEntityManager>) => {
     const clock = new FakeClock("2026-02-03T04:05:06.000Z")
     const moduleRef = await Test.createTestingModule({
@@ -129,9 +132,7 @@ describe("PostgresInbox runClient admission", () => {
 
     it("refuses an existing incomplete claim instead of applying the effect again", async () => {
         const manager = mockEntityManager()
-        queueQueryBuilders(manager, [
-            { execute: { raw: [{ request_fingerprint: requestFingerprint(REQUEST.request), outcome: {}, incomplete: true }] } },
-        ])
+        queueQueryBuilders(manager, existingClaim({ request_fingerprint: requestFingerprint(REQUEST.request), outcome: {} }))
         const inbox = await build(mockEntityManager())
         let calls = 0
         await expect(
@@ -150,7 +151,7 @@ describe("PostgresInbox runClient persistence", () => {
         const manager = mockEntityManager()
         const fingerprint = requestFingerprint(REQUEST.request)
         const [claimQb, saveQb] = queueQueryBuilders(manager, [
-            { execute: { raw: [{ request_fingerprint: fingerprint, outcome: null }] } },
+            { execute: { raw: [{ event_id: REQUEST.idempotencyKey }] } },
             { execute: { raw: [{ outcome: { value: OUTCOME } }] } },
         ])
         const transaction = fakeTransaction(manager)
@@ -185,18 +186,10 @@ describe("PostgresInbox runClient replay", () => {
         "replays the stored JSON outcome %p without running the callback",
         async (outcome) => {
             const manager = mockEntityManager()
-            queueQueryBuilders(manager, [
-                {
-                    execute: {
-                        raw: [
-                            {
-                                request_fingerprint: requestFingerprint(REQUEST.request),
-                                outcome: { value: outcome },
-                            },
-                        ],
-                    },
-                },
-            ])
+            const [, readQb] = queueQueryBuilders(
+                manager,
+                existingClaim({ request_fingerprint: requestFingerprint(REQUEST.request), outcome: { value: outcome } }),
+            )
             const inbox = await build(mockEntityManager())
             let calls = 0
 
@@ -208,7 +201,8 @@ describe("PostgresInbox runClient replay", () => {
             ).resolves.toEqual(outcome)
 
             expect(calls).toBe(0)
-            expect(manager.createQueryBuilder).toHaveBeenCalledTimes(1)
+            expect(manager.createQueryBuilder).toHaveBeenCalledTimes(2)
+            expect(readQb?.callsOf("setLock")).toEqual([["pessimistic_write"]])
         },
     )
 })
@@ -218,9 +212,7 @@ describe("PostgresInbox runClient key and request validation", () => {
         "refuses a reused key carrying fingerprint %p before any callback",
         async (fingerprint) => {
             const manager = mockEntityManager()
-            queueQueryBuilders(manager, [
-                { execute: { raw: [{ request_fingerprint: fingerprint, outcome: { value: OUTCOME } }] } },
-            ])
+            queueQueryBuilders(manager, existingClaim({ request_fingerprint: fingerprint, outcome: { value: OUTCOME } }))
             const inbox = await build(mockEntityManager())
             let calls = 0
 
@@ -234,7 +226,7 @@ describe("PostgresInbox runClient key and request validation", () => {
             })
 
             expect(calls).toBe(0)
-            expect(manager.createQueryBuilder).toHaveBeenCalledTimes(1)
+            expect(manager.createQueryBuilder).toHaveBeenCalledTimes(2)
         },
     )
 
@@ -262,7 +254,7 @@ describe("PostgresInbox runClient rollback", () => {
     it("keeps the exact key and rejects a failed callback by rolling the claim back with the domain transaction", async () => {
         const manager = mockEntityManager()
         const [claimQb] = queueQueryBuilders(manager, [
-            { execute: { raw: [{ request_fingerprint: requestFingerprint(REQUEST.request), outcome: null }] } },
+            { execute: { raw: [{ event_id: REQUEST.idempotencyKey }] } },
         ])
         const transaction = fakeTransaction(manager)
         const inbox = await build(mockEntityManager())
@@ -318,7 +310,7 @@ describe("PostgresInbox runClient outcome validation", () => {
     it("refuses a non-JSON callback outcome and rolls back its claim", async () => {
         const manager = mockEntityManager()
         queueQueryBuilders(manager, [
-            { execute: { raw: [{ request_fingerprint: requestFingerprint(REQUEST.request), outcome: null }] } },
+            { execute: { raw: [{ event_id: REQUEST.idempotencyKey }] } },
         ])
         const transaction = fakeTransaction(manager)
         const inbox = await build(mockEntityManager())
@@ -337,15 +329,12 @@ describe("PostgresInbox runClient outcome validation", () => {
 
 describe("PostgresInbox runClient write failures", () => {
     it("refuses missing claim and saved rows rather than committing an unrecorded result", async () => {
-        for (const responses of [
-            [[]],
-            [[{ request_fingerprint: requestFingerprint(REQUEST.request), outcome: null }], []],
+        for (const answers of [
+            existingClaim(undefined),
+            [{ execute: { raw: [{ event_id: REQUEST.idempotencyKey }] } }, { execute: { raw: [] } }],
         ]) {
             const manager = mockEntityManager()
-            queueQueryBuilders(
-                manager,
-                responses.map((raw) => ({ execute: { raw } })),
-            )
+            queueQueryBuilders(manager, answers)
             const transaction = fakeTransaction(manager)
             const inbox = await build(mockEntityManager())
 
@@ -363,7 +352,7 @@ describe("PostgresInbox runClient write failures", () => {
         const manager = mockEntityManager()
         const failure = new InboxError({ code: InboxErrorCode.OutcomeMissing })
         queueQueryBuilders(manager, [
-            { execute: { raw: [{ request_fingerprint: requestFingerprint(REQUEST.request), outcome: null }] } },
+            { execute: { raw: [{ event_id: REQUEST.idempotencyKey }] } },
             {
                 execute: () => {
                     throw failure

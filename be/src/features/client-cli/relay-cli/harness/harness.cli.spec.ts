@@ -5,7 +5,7 @@ import { HarnessCiReportCli } from "./subs/ci-report.cli"
 import { HarnessE2eCli } from "./subs/e2e.cli"
 import { HarnessPullCli } from "./subs/pull.cli"
 
-const commandOf = async <T>(type: new (...args: never[]) => T, relay: RelayClientPort): Promise<T> => {
+const commandOf = async <T>(type: new (...args: Array<never>) => T, relay: RelayClientPort): Promise<T> => {
     const moduleRef = await Test.createTestingModule({ providers: [type] })
         .useMocker(() => relay)
         .compile()

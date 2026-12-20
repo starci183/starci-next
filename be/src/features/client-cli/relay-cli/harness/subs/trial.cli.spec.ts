@@ -29,19 +29,19 @@ describe("TrialCli", () => {
             yes: true,
             maxBudgetUsd: 0.3,
             permissionMode: "plan",
-            noUpload: true,
+            upload: false,
             keep: true,
         })
         expect(command.parseTool("claude")).toBe("claude")
         expect(command.parseFrom("x")).toBe("x")
         expect(command.parseYes()).toBe(true)
-        expect(command.parseBudget("0.25")).toBe(0.25)
+        expect(command.parseBudget("0.25")).toBe("0.25")
         expect(command.parsePermissionMode("plan")).toBe("plan")
         expect(command.parseNoUpload()).toBe(false)
         expect(command.parseKeep()).toBe(true)
     })
 
-    it("drops a budget that is not a number and uploads by default", async () => {
+    it("hands a raw budget and a missing trap to the relay client to resolve, and uploads by default", async () => {
         const relay = mock<RelayClientPort>()
         const moduleRef = await Test.createTestingModule({ providers: [TrialCli] })
             .useMocker(() => relay)
@@ -50,13 +50,13 @@ describe("TrialCli", () => {
 
         await command.run([], { yes: false, upload: true, keep: false, maxBudgetUsd: command.parseBudget("lots") })
 
-        expect(relay.harnessTrial).toHaveBeenCalledWith("", {
+        expect(relay.harnessTrial).toHaveBeenCalledWith(undefined, {
             tool: undefined,
             from: undefined,
             yes: false,
-            maxBudgetUsd: undefined,
+            maxBudgetUsd: "lots",
             permissionMode: undefined,
-            noUpload: false,
+            upload: true,
             keep: false,
         })
     })

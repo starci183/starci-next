@@ -10,8 +10,11 @@ export const HARNESS_PACK_MAX_BYTES: number = 50 * 1024 * 1024
 
 /** Pack metadata supplied when building a harness manifest section. */
 export interface HarnessPackMeta {
+    /** SHA-256 hex digest of the packed tarball, which the CLI checks after the download. */
     readonly sha256: string
+    /** Version label of the pack; `commitOf` turns it into the 40 hex commit the manifest pins. */
     readonly commit: string
+    /** Size of the packed tarball in bytes; zero, or more than the CLI limit, makes the manifest refuse. */
     readonly size: number
 }
 

@@ -43,25 +43,37 @@ const ARCHIVE_MAX_BYTES = 50 * 1024 * 1024
 
 /** Course and lesson id pair identifying a lab task. */
 export interface LabTaskIds {
+    /** Course the lab belongs to: the first part of the task id `course:<courseId>/<lessonId>`. */
     readonly courseId: string
+    /** Lesson within that course: the second part of the lab task id. */
     readonly lessonId: string
 }
 
 /** Input to `gradeSectionOf` for building a grading manifest section. */
 export interface GradeSectionParams {
+    /** Id of the learner's submission being graded, bound into the signed section. */
     readonly submissionId: string
+    /** Nonce tying the verdict to this grading request, so a stale verdict cannot be replayed. */
     readonly nonce: string
+    /** Exact grading command the CLI runs against the submission. */
     readonly command: string
+    /** Order in which the hidden test seeds are applied; a fixed order keeps grading repeatable. */
     readonly seedOrder: ReadonlyArray<string>
+    /** Commit of the submission being graded, or null when the submission has none. */
     readonly commit: string | null
+    /** Path of the report the grading command writes; absent means the default report path. */
     readonly report?: string | undefined
+    /** Hidden test files the grader restores before it runs the command. */
     readonly hidden: ReadonlyArray<RelayLabHiddenFile>
 }
 
 /** Minimal submission fields needed to evaluate a grading verdict. */
 export interface GradeSubmissionFacts {
+    /** Learner who made the submission; the verdict must match this learner. */
     readonly learnerId: string
+    /** Nonce the submission was issued with, to compare against the grading request. */
     readonly nonce: string
+    /** Current status of the submission, such as queued, running, graded or rejected. */
     readonly status: string
 }
 

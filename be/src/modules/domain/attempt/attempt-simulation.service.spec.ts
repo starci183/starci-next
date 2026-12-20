@@ -27,8 +27,13 @@ const params = {
 } as const
 
 const build = async (phase: "explore" | "retrieval" = "explore") => {
-    const em = mockEntityManager()
-    em.findOne.mockResolvedValue(null)
+    const em = mockEntityManager({
+        findOne: [LessonSimulationProgressEntity, null],
+        upsert: [
+            LessonSimulationProgressEntity,
+            { identifiers: [{ learnerId: LEARNER, lessonId: "demo-lesson", activityId: "demo--explore" }] },
+        ],
+    })
     const tx = fakeTransaction(em)
     const content = mock<LessonContentService>()
     content.activity.mockResolvedValue({ activity, phase })

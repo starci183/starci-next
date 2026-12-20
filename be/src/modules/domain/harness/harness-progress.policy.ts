@@ -40,11 +40,15 @@ export const HARNESS_SLOTS = { stage: "harness-stage", doctor: "harness-doctor",
 
 /** A stored build as the database holds it: the record without the pack text, with the pack paths. */
 export type StoredBuild = Omit<HarnessBuildRecord, "packFiles" | "hiddenPaths" | "contentHash"> & {
+    /** Paths of the build's pack files; their text is kept out of the stored record. */
     readonly packPaths: ReadonlyArray<string>
 }
 
 /** A stored trap: the record without its files. */
-export type StoredTrap = Omit<HarnessTrapRecord, "files" | "contentHash"> & { readonly paths: ReadonlyArray<string> }
+export type StoredTrap = Omit<HarnessTrapRecord, "files" | "contentHash"> & {
+    /** Paths of the trap's files; their text is kept out of the stored record. */
+    readonly paths: ReadonlyArray<string>
+}
 
 /** The state two states of equal weight reduce to: all proved is proved, any progress is practising. */
 export const rolledState = (states: ReadonlyArray<HarnessProofState>): HarnessProofState => {

@@ -71,14 +71,19 @@ export interface ManifestLabSource {
 
 /** Framework tarball links unlocked once a lab submission passes. */
 export interface ManifestLabFramework {
+    /** Tarball link of the NestJS framework, unlocked once the submission passes. */
     readonly nestjs: ManifestLabSource
 }
 
 /** Test command configuration embedded in a lab manifest. */
 export interface ManifestLabTest {
+    /** The exact test command the CLI runs for the lab. */
     readonly command: string
+    /** Id of the scenario the test command runs against. */
     readonly scenario: string
+    /** Path of the test report the command writes. */
     readonly report: string
+    /** Longest the test command may run, in milliseconds, before it is stopped. */
     readonly timeoutMs: number
     /** The install command the lab declares; absent means the relay's default (`npm ci` when a package-lock.json is there). */
     readonly install?: string

@@ -37,7 +37,10 @@ const build = async (options: BuildOptions = {}) => {
     source.decks.mockResolvedValue([DECK, OTHER])
     source.read.mockResolvedValue(options.files ?? deckFilesOf())
     const logger = mock<Logger>()
-    const em = mockEntityManager()
+    const em = mockEntityManager({
+        insert: [ReviewCardEntity, { identifiers: [], generatedMaps: [], raw: [] }],
+        upsert: [ReviewDeckEntity, { identifiers: [{ deckId: DECK.deckId }], generatedMaps: [], raw: [] }],
+    })
     em.findOne.mockImplementation((entity) => {
         if (entity === ReviewDeckVersionEntity)
             return Promise.resolve(
@@ -47,10 +50,10 @@ const build = async (options: BuildOptions = {}) => {
             )
         return Promise.resolve(null)
     })
-    queueQueryBuilders(em, [
-        { execute: { identifiers: options.inserted === false ? [] : [{ id: "v1" }] } },
-        { execute: { identifiers: options.inserted === false ? [] : [{ id: "v2" }] } },
-    ])
+    queueQueryBuilders(
+        em,
+        [DECK, OTHER].map((deck) => ({ execute: { raw: options.inserted === false ? [] : [{ deck_id: deck.deckId }] } })),
+    )
     const tx = fakeTransaction(em)
     const moduleRef = await Test.createTestingModule({
         providers: [

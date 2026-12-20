@@ -76,8 +76,10 @@ export interface ToolEntryGroup {
 
 /** Collects findings while a converter runs. */
 export class HarnessFindingsPolicy {
+    /** Findings collected so far, in the order they were added. */
     readonly list: Array<HarnessIssue> = []
 
+    /** Records a finding for a file under the raw root, with its error code and message. */
     add(path: string, code: string, message: string): void {
         this.list.push({ path: `${HARNESS_RAW_ROOT}${path}`, code, message })
     }

@@ -46,10 +46,10 @@ export class JobPruneService {
     ) {}
 
     /** Runs `job_prune_by_kind` in bounded batches until a batch deletes fewer than `JOBS_PRUNE_BATCH` jobs or `maxBatches` is reached. */
-    prune(maxBatches: number = MAX_PRUNE_BATCHES): Promise<JobPruneResult> {
+    async prune(maxBatches: number = MAX_PRUNE_BATCHES): Promise<JobPruneResult> {
         const manager = this.writer()
         const now = this.clock.now()
-        return this.pruneNext(manager, now, maxBatches, { queueRows: 0, jobRows: 0, effectRows: 0, batches: 0 })
+        return await this.pruneNext(manager, now, maxBatches, { queueRows: 0, jobRows: 0, effectRows: 0, batches: 0 })
     }
 
     private async pruneNext(

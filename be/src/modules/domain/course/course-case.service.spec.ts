@@ -18,6 +18,8 @@ const NOW = "2026-11-25T02:00:00.000Z"
 const LEARNER = "b8099f0e-58c7-4685-8292-f3a49ec994b1"
 const LESSON = "saga-compensation"
 const EVENT = "0c9a2b1e-9a2c-4b6e-8f1a-2b3c4d5e6f70"
+const HASH_SQL = 'SELECT * FROM "pg_catalog"."hashtextextended"($1, $2)'
+const LOCK_SQL = 'SELECT * FROM "pg_catalog"."pg_advisory_xact_lock"($1)'
 
 const checked = courseLabCheckOf(LESSON, labRecordFixture())
 if (!checked.ok) throw new CourseError({ code: CourseErrorCode.PayloadInvalid })
@@ -104,7 +106,12 @@ const findCaseIdOf = (options: FindOneOptions<ObjectLiteral> | undefined): strin
 const world = async (data: WorldData = {}): Promise<World> => {
     const marks = [...(data.marks ?? [])]
     const runs = [...(data.runs ?? [])]
-    const em = mockEntityManager()
+    const em = mockEntityManager({
+        query: [
+            [HASH_SQL, [{ hashtextextended: "42" }]],
+            [LOCK_SQL, [{}]],
+        ],
+    })
     em.find.mockImplementation((entity: unknown) => {
         if (entity === CourseCaseMarkEntity) return Promise.resolve(marks)
         if (entity === CourseCaseRunEntity) return Promise.resolve(runs)
@@ -119,7 +126,6 @@ const world = async (data: WorldData = {}): Promise<World> => {
         if (entity === CourseCaseTraceEntity) return Promise.resolve(data.trace ?? null)
         return Promise.resolve(null)
     })
-    em.query.mockResolvedValue([])
     em.save.mockResolvedValue(undefined)
     em.upsert.mockResolvedValue({ identifiers: [], generatedMaps: [], raw: [] })
     const tx = fakeTransaction(em)

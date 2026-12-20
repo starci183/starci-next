@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The career feature module takes no options yet. */
-export type CareerApiOptions = Record<string, never>
+export type CareerApiOptions = EmptyOptions

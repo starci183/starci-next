@@ -1,6 +1,7 @@
 import { join } from "node:path"
 import type { CliIo, PendingUpload } from "./relay-client.contracts"
 import type { GuardEnvResult, LastRun, LessonAsk, LessonRunOptions, LessonScenario, RelayLessonSection, PickedScenarios } from "./lesson.contracts"
+import type { ConfirmedManifest, LessonFetch, RunScenarioInput, ScenarioRun } from "./lesson-run.contracts"
 import { fixPromptOf } from "./lesson-prompt.policy"
 import { bugsFolderOf, bugsRootOf, collides, excludeFromGit, hasFolder, lessonRootOf, place, readLast, readState, readText, removeFile, wipe, writeLast, writeState } from "./lesson-files.adapter"
 import { isLessonId } from "./lesson.policy"
@@ -21,27 +22,6 @@ import { LOG_TAIL_MAX, fetchManifest, flush, sessionOf, type RelaySession } from
 const LANGUAGE = "typescript"
 /** How long a git or docker step may take. */
 const STEP_TIMEOUT_MS = 600_000
-
-/** What fetching a lesson manifest answered: the lesson section, or the exit code after the line was printed. */
-type LessonFetch =
-    | {
-          readonly kind: "lesson"
-          readonly session: RelaySession
-          readonly manifestId: string
-          readonly lesson: RelayLessonSection
-      }
-    | { readonly kind: "failed" }
-
-interface RunScenarioInput {
-    readonly io: CliIo
-    readonly root: string
-    readonly lesson: RelayLessonSection
-    readonly scenario: LessonScenario
-    readonly env: Readonly<Record<string, string>>
-    readonly names: ReadonlyArray<string>
-    readonly base: Readonly<Record<string, string>>
-    readonly tier: string | undefined
-}
 
 /** Fetches and verifies the manifest of a lesson ask; prints why and answers `failed` when nothing may run. */
 const fetchLesson = async (io: CliIo, lessonId: string, ask: LessonAsk): Promise<LessonFetch> => {
@@ -209,13 +189,6 @@ const guardEnvOf = (scenario: LessonScenario, guards: ReadonlyArray<string>): Gu
     }
 }
 
-/** What one scenario run left: the result, how the command ended and the uploads of it. */
-interface ScenarioRun {
-    readonly result: ScenarioResult
-    readonly exitCode: number
-    readonly uploads: ReadonlyArray<PendingUpload>
-}
-
 const scenarioLogOf = (tier: string | undefined, output: string, result: ScenarioResult): string => {
     if (tier === undefined) return output.slice(-LOG_TAIL_MAX)
     return `${result.tests.length} test(s), ${result.passed ? "passed" : "failed"}`
@@ -362,11 +335,6 @@ const runBugs = async (io: CliIo, lessonId: string, options: LessonRunOptions, c
     return runs.every((run) => run.result.passed && run.exitCode === 0) ? 0 : 1
 }
 
-interface ConfirmedManifest {
-    readonly base: Readonly<Record<string, string>>
-    readonly acked: ReadonlyArray<PendingUpload>
-}
-
 const confirmAndAckManifest = async (
     io: CliIo,
     session: RelaySession,
@@ -475,6 +443,7 @@ const validateLessonRun = (io: CliIo, lessonId: string, options: LessonRunOption
     return root
 }
 
+/** Checks or runs one lesson's scenarios for the learner in this folder; resolves to the process exit code. */
 export const runLesson = async (
     io: CliIo,
     lessonId: string,

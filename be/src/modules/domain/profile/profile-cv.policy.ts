@@ -42,8 +42,7 @@ export const cvSlugBaseOf = (name: string): string => {
     const folded = name
         .normalize("NFD")
         .replaceAll(/\p{M}/gu, "")
-        .replaceAll("\u0111", "d")
-        .replaceAll("\u0110", "D")
+        .replaceAll(/[\u0110\u0111]/gu, "d")
         .toLowerCase()
         .replaceAll(/[^a-z0-9]+/gu, "-")
     const slug = hyphenated(hyphenated(folded).slice(0, CV_SLUG_MAX))

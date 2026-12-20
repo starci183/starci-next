@@ -16,23 +16,31 @@ const SEARCH_MAX = 200
 
 /** One file read from a lesson's source tree. */
 export interface LessonSourceRead {
+    /** Lesson the file belongs to. */
     readonly lessonId: string
+    /** Content commit the file was read at, which is the live version's commit. */
     readonly commit: string
+    /** Path of the file inside the lesson's source tree. */
     readonly path: string
+    /** Full text of the file. */
     readonly content: string
 }
 
 /** One line of a lesson's source that matches a search. */
 export interface LessonSourceMatch {
+    /** Path of the file the matching line is in. */
     readonly path: string
     /** The line number, from 1. */
     readonly line: number
+    /** The text of the matching line, split from the file on newline characters. */
     readonly text: string
 }
 
 /** The tarball of a lesson's source with the commit it was cut at. */
 export interface LessonSourcePack extends LessonSourceArchive {
+    /** Lesson the tarball belongs to. */
     readonly lessonId: string
+    /** Content commit the tarball was cut at. */
     readonly commit: string
 }
 
@@ -47,8 +55,11 @@ export type OptionalLessonSourceArchive = LessonSourceArchive | null
 
 /** Minimal version slice needed to build a deterministic tarball. */
 export interface LessonArchiveSource {
+    /** Lesson the stored version belongs to. */
     readonly lessonId: string
+    /** Version whose source files are cut into the tarball, identified by its content commit. */
     readonly version: string
+    /** The stored content that holds the version's source files. */
     readonly content: LessonContent
 }
 

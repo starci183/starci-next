@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The install-service module takes no options yet. */
-export type InstallServiceCliOptions = Record<string, never>
+export type InstallServiceCliOptions = EmptyOptions

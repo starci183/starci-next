@@ -2,7 +2,7 @@
 export interface JwksVerifierOptions {
     /** Expected token issuer (`iss`). */
     readonly issuer: string
-    /** Expected token audience (`aud`), when configured. */
+    /** Expected token audience (`aud`); the issuer when not configured. */
     readonly audience?: string
     /** Identity service JWKS document URL. */
     readonly jwksUri?: string

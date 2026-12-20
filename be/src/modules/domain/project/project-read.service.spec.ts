@@ -98,6 +98,8 @@ interface World {
     readonly premium?: boolean
     readonly noRuns?: boolean
     readonly provedOnly?: boolean
+    /** How many one-project reads (milestone, concept, summary) the spec makes; each reads the evidence, then the CI runs. */
+    readonly projectReads?: number
 }
 
 const build = async (world: World = {}, options: ProjectOptions = { freeMilestones: ["bf-http-foundation"] }) => {
@@ -120,10 +122,16 @@ const build = async (world: World = {}, options: ProjectOptions = { freeMileston
         ],
         findOne: [ProjectEntity, projects[0] ?? null],
     })
+    const projectReadAnswers = Array.from({ length: world.projectReads ?? 0 }, () => [
+        { getMany: evidenceEntities },
+        { getMany: ciRuns },
+    ]).flat()
     const queryAnswers =
         world.provedOnly === true
             ? [{ getMany: proofs }]
-            : [{ getMany: evidenceEntities }, { getMany: ciRuns }, { getMany: probeRuns }]
+            : world.projectReads === undefined
+              ? [{ getMany: evidenceEntities }, { getMany: ciRuns }, { getMany: probeRuns }]
+              : projectReadAnswers
     queueQueryBuilders(em, queryAnswers)
     const entitlement = mock<ProjectEntitlementPort>()
     entitlement.isPremium.mockResolvedValue(world.premium ?? false)
@@ -241,7 +249,7 @@ describe("ProjectReadService milestone", () => {
 
     it("shows a milestone past the free ones read-only without Premium, and knows only the milestones of the project's kind", async () => {
         const free = await build()
-        const premium = await build({ premium: true })
+        const premium = await build({ premium: true, projectReads: 2 })
 
         await expect(free.service.milestone({ ...LOOKUP, milestoneId: "bf-data-and-cache" })).resolves.toMatchObject({
             milestone: { locked: true },
@@ -259,7 +267,7 @@ describe("ProjectReadService milestone", () => {
 
 describe("ProjectReadService concept and summary", () => {
     it("shows one concept of a project, and refuses a concept it does not list", async () => {
-        const { service } = await build()
+        const { service } = await build({ projectReads: 2 })
 
         await expect(service.concept({ ...LOOKUP, conceptId: "idempotent-retry" })).resolves.toMatchObject({
             id: "idempotent-retry",

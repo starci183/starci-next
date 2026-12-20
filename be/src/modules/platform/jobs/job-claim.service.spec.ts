@@ -177,7 +177,7 @@ describe("JobClaimService claim", () => {
             const { claims } = await build(manager)
 
             await expect(claims.resume({ jobId: "j-1" })).resolves.toEqual([
-                { jobId: "j-1", kind: "mail", deliveryId: "k-1-r2", payload: { id: "m-1" }, correlationId: "resume:j-1" },
+                { jobId: "j-1", kind: "mail", deliveryId: "k-1:r2", payload: { id: "m-1" }, correlationId: "resume:j-1" },
             ])
             await claims.resume({ parkedBefore: "b-2" })
             await claims.resume({ sweep: true })

@@ -23,7 +23,9 @@ const FILES_MAX = 3000
 
 /** One readable file of the lesson source: its path and text. */
 export interface SourceText {
+    /** Repository-relative path of the file, already checked as readable by `readablePathOf`. */
     readonly path: string
+    /** Full text of the file, within the size and binary limits. */
     readonly text: string
 }
 

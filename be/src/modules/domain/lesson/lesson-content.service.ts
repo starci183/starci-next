@@ -39,15 +39,21 @@ export interface LessonRunnable {
 
 /** Reference to a stored activity without locale. */
 export interface LessonActivityRef {
+    /** Lesson that owns the activity. */
     readonly lessonId: string
+    /** Lesson version the activity is read from; superseded versions stay readable. */
     readonly version: string
+    /** Id of the activity inside that version, such as `opener.<id>`. */
     readonly activityId: string
 }
 
 /** Guest access check parameters (without a learner id). */
 export interface LessonGuestAccessParams {
+    /** Phase of the content, which decides whether a guest may read it without Premium. */
     readonly phase: LessonAccessParams["phase"]
+    /** Teacher's Premium mark on the content; undefined leaves the phase rule to decide. */
     readonly isPremium?: boolean | undefined
+    /** Essentials part the content belongs to; when set, the free-part setting decides instead of the phase. */
     readonly part?: LessonEssentialPart | undefined
 }
 

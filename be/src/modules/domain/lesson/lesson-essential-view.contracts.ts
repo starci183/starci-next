@@ -3,10 +3,10 @@ import type {
     LessonChallengeLevel,
     LessonCodeWalkEntry,
     LessonInvariant,
-    LessonPatternStatus,
     LessonScenario,
     LessonSourceLanguage,
 } from "./lesson-essential.contracts"
+import type { LessonPatternStatus } from "./lesson-pattern.contracts"
 
 /** A choice as the learner sees it before a submit: the words only. */
 export interface LessonChoiceView {
@@ -66,20 +66,27 @@ export interface LessonOpenerEventView {
 
 /** The closing after the last question of the opener story. */
 export interface LessonOpenerClosingView {
+    /** The closing paragraphs, split by a blank line. */
     readonly body: string
+    /** The one question left to the reader once the story closes. */
     readonly question: string
 }
 
 /** One glossary entry in the opener story view. */
 export interface LessonOpenerGlossaryView {
+    /** The glossary term as the story's text uses it. */
     readonly term: string
+    /** One-line meaning of the term. */
     readonly definition: string
+    /** Longer explanation with a demo code block, or null when the term ships none. */
     readonly more: string | null
 }
 
 /** One legend item in the opener system figure view. */
 export interface LessonOpenerFigureLegendView {
+    /** Link colour of the legend item, one of the figure's diagram tones. */
     readonly tone: string
+    /** What the link colour means, in words. */
     readonly label: string
 }
 
@@ -107,14 +114,19 @@ export interface LessonOpenerStoryView {
 
 /** A picture of the opener: the path under the app's `statics/` and what it shows. */
 export interface LessonIllustrationView {
+    /** Path under the app's `statics/` folder of the picture to draw. */
     readonly key: string
+    /** Words describing the picture for a reader who cannot see it. */
     readonly alt: string
 }
 
 /** The system figure: the Mermaid text, where to look and what each link colour means. */
 export interface LessonOpenerFigureView {
+    /** The system figure as Mermaid text. */
     readonly diagram: string
+    /** The one line that says where to look in the figure. */
     readonly caption: string
+    /** What each link colour of the figure means; empty when the figure colours none. */
     readonly legend: ReadonlyArray<LessonOpenerFigureLegendView>
 }
 
@@ -189,14 +201,19 @@ export interface LessonBugPackView {
 
 /** One main file entry in a Pattern stack view. */
 export interface LessonPatternFileView {
+    /** Path of the main file inside the reference folder. */
     readonly path: string
+    /** What the file holds. */
     readonly note: string
 }
 
 /** A code snippet in a Pattern stack view. */
 export interface LessonPatternSnippetView {
+    /** Language the snippet is highlighted as, such as ts. */
     readonly lang: string
+    /** The file the snippet comes from. */
     readonly file: string
+    /** The snippet's source lines, shown as written. */
     readonly code: string
 }
 
@@ -261,8 +278,11 @@ export interface LessonEssentialView {
 
 /** One glossary term of the reading. */
 export interface LessonReadingTermView {
+    /** Stable id of the glossary term, `[a-z0-9-]+`. */
     readonly id: string
+    /** The term as that locale's prose writes it. */
     readonly term: string
+    /** One-line meaning of the term. */
     readonly definition: string
 }
 
@@ -274,7 +294,9 @@ export interface LessonReadingCheckView extends LessonQuestionView {
 
 /** The glossary and self-checks of the Core reading. */
 export interface LessonReadingView {
+    /** The glossary terms of the Core reading. */
     readonly glossary: ReadonlyArray<LessonReadingTermView>
+    /** The self-checks closing each chapter of the Core reading. */
     readonly checks: ReadonlyArray<LessonReadingCheckView>
 }
 

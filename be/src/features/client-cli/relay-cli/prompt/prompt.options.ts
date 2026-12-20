@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The prompt module takes no options yet. */
-export type PromptCliOptions = Record<string, never>
+export type PromptCliOptions = EmptyOptions

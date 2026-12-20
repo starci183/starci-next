@@ -10,6 +10,8 @@ import { PracticeProblemVersionEntity } from "./persistence/entities/practice-pr
 import { PracticeHintService } from "./practice-hint.service"
 
 const NOW = new Date("2026-11-08T10:00:00.000Z")
+const HASH_SQL = 'SELECT * FROM "pg_catalog"."hashtextextended"($1, $2)'
+const LOCK_SQL = 'SELECT * FROM "pg_catalog"."pg_advisory_xact_lock"($1)'
 
 const problemEntity = (order: number): PracticeProblemVersionEntity =>
     Object.assign(new PracticeProblemVersionEntity(), {
@@ -28,20 +30,19 @@ const problemEntity = (order: number): PracticeProblemVersionEntity =>
     })
 
 const build = async (problem: PracticeProblemVersionEntity | null, highest: number | null) => {
-    const em = mockEntityManager()
-    em.findOne.mockImplementation((entity) => {
-        if (entity === PracticeProblemVersionEntity) return Promise.resolve(problem)
-        return Promise.resolve(null)
-    })
     const reveals =
         highest === null
             ? []
             : Array.from({ length: highest }, (_, index) =>
                   Object.assign(new PracticeHintRevealEntity(), { step: index + 1 }),
               )
-    em.find.mockImplementation((entity) => {
-        if (entity === PracticeHintRevealEntity) return Promise.resolve(reveals)
-        return Promise.resolve([])
+    const em = mockEntityManager({
+        findOne: [PracticeProblemVersionEntity, problem],
+        find: [PracticeHintRevealEntity, reveals],
+        query: [
+            [HASH_SQL, [{ hashtextextended: "42" }]],
+            [LOCK_SQL, [{}]],
+        ],
     })
     queueQueryBuilders(em, [{ execute: { affected: 1 } }])
     const tx: FakeTransaction = fakeTransaction(em)
@@ -67,6 +68,8 @@ describe("PracticeHintService reveal", () => {
             markdown: "vi hint 1",
         })
 
+        expect(em.query).toHaveBeenCalledWith(HASH_SQL, [PRACTICE_LEARNER, 0])
+        expect(em.query).toHaveBeenCalledWith(LOCK_SQL, ["42"])
         expect(em.createQueryBuilder).toHaveBeenCalled()
         expect(tx.commits).toBe(1)
     })

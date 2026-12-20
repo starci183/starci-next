@@ -57,15 +57,19 @@ export class LessonAttemptInsightStepType {
 @ObjectType()
 /** The interview answer in four beats. */
 export class LessonAttemptInterviewBeatsType {
+    /** What the learner sees going wrong, the first beat of the interview answer. */
     @Field(() => String)
     symptom!: string
 
+    /** Why the fault happens, the second beat of the interview answer. */
     @Field(() => String)
     cause!: string
 
+    /** The change that removes the fault, the third beat of the interview answer. */
     @Field(() => String)
     fix!: string
 
+    /** What the fix costs or trades away, the last beat of the interview answer. */
     @Field(() => String)
     cost!: string
 }

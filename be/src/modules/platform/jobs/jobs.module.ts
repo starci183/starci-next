@@ -1,6 +1,13 @@
 import { Module, type DynamicModule } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import { FLOW_ALERTS, JOB_CLAIMS, JOB_PROCESSOR_REGISTRY, JOBS_MANAGERS } from "./jobs.decorators"
+import {
+    FLOW_ALERTS,
+    JOB_CLAIMS,
+    JOB_PROCESSOR_REGISTRY,
+    JOB_PRUNE,
+    JOBS_MANAGERS,
+    PARKED_JOB_RESUME_REQUESTS,
+} from "./jobs.decorators"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./jobs.module-definition"
 import { JobClaimService } from "./job-claim.service"
 import { JobPruneService } from "./job-prune.service"
@@ -34,8 +41,10 @@ export class JobsModule extends ConfigurableModuleClass {
                     JobPruneService,
                     ParkedJobResumeRequestsService,
                     { provide: JOB_CLAIMS, useExisting: JobClaimService },
+                    { provide: JOB_PRUNE, useExisting: JobPruneService },
+                    { provide: PARKED_JOB_RESUME_REQUESTS, useExisting: ParkedJobResumeRequestsService },
                 ],
-                exports: [JOB_CLAIMS, JobPruneService, ParkedJobResumeRequestsService],
+                exports: [JOB_CLAIMS, JOB_PRUNE, PARKED_JOB_RESUME_REQUESTS, JobPruneService, ParkedJobResumeRequestsService],
             }
         }
         return {
@@ -51,10 +60,20 @@ export class JobsModule extends ConfigurableModuleClass {
                 ParkedJobResumeRequestsService,
                 ParkedJobsSweepProcessor,
                 { provide: JOB_CLAIMS, useExisting: JobClaimService },
+                { provide: JOB_PRUNE, useExisting: JobPruneService },
+                { provide: PARKED_JOB_RESUME_REQUESTS, useExisting: ParkedJobResumeRequestsService },
                 { provide: JOB_PROCESSOR_REGISTRY, useExisting: JobRunnerService },
                 { provide: FLOW_ALERTS, useExisting: options.alerts ?? LoggedFlowAlerts },
             ],
-            exports: [JOB_CLAIMS, JOB_PROCESSOR_REGISTRY, JobPruneService, ParkedJobResumerService, ParkedJobResumeRequestsService],
+            exports: [
+                JOB_CLAIMS,
+                JOB_PROCESSOR_REGISTRY,
+                JOB_PRUNE,
+                PARKED_JOB_RESUME_REQUESTS,
+                JobPruneService,
+                ParkedJobResumerService,
+                ParkedJobResumeRequestsService,
+            ],
         }
     }
 }

@@ -27,7 +27,7 @@ interface QdrantHarness {
 
 const make = async (answers: Array<StubAnswer>): Promise<QdrantHarness> => {
     const http = mock<HttpClient>()
-    const ids = fakeIds("corr")
+    const ids = fakeIds("c0")
     http.request.mockImplementation(async () => {
         await Promise.resolve()
         const next = answers.shift() ?? { status: 200, body: {} }

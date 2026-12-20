@@ -2,7 +2,12 @@
 export const COURSE_COURSE_SCHEMA = "starci-next-seed-standard/essentials-course@1"
 
 /** A text of the catalog in both languages. */
-export type CourseBilingual = { readonly vi: string; readonly en: string }
+export type CourseBilingual = {
+    /** The Vietnamese wording, shown to learners who read Vietnamese. */
+    readonly vi: string
+    /** The English wording, shown to learners who read English. */
+    readonly en: string
+}
 
 /**
  * Where the learner stands on a lesson (owner 2026-11-29): `NOT_STARTED` before any stored run of a case of its lab, `DONE` once every case is
@@ -74,7 +79,9 @@ export interface CourseSystemEdgeView {
 
 /** The system map of a course's intro. */
 export interface CourseSystemMapView {
+    /** The services and databases the map draws, one entry per node. */
     readonly nodes: ReadonlyArray<CourseSystemNodeView>
+    /** The calls the map draws between its nodes, as arrows from the caller to the callee. */
     readonly edges: ReadonlyArray<CourseSystemEdgeView>
 }
 
@@ -86,7 +93,9 @@ export interface CourseCatalogDetailView extends CourseCatalogEntryView {
 
 /** One allowed term entry of a lab record. */
 export interface CourseLabTermEntry {
+    /** The concept id this term names, matched against a lesson's concept to pick its wording. */
     readonly id: string
+    /** The learner-facing word for the concept, shown in place of the bare concept id. */
     readonly term: string
 }
 

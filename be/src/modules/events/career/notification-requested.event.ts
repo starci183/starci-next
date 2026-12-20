@@ -15,9 +15,13 @@ export type CareerNotificationKind =
 
 /** Payload emitted by career when a learner should be notified of a review decision. */
 export interface CareerNotificationRequestedPayload {
+    /** Id of the learner to notify. */
     readonly learnerId: string
+    /** Which career event the notification reports, one of the four kinds the parser accepts. */
     readonly kind: CareerNotificationKind
+    /** Values that fill the notification template, each a string or a finite number. */
     readonly params: Readonly<Record<string, string | number>>
+    /** Where the notification points the learner, or null when it links nowhere. */
     readonly link: string | null
 }
 

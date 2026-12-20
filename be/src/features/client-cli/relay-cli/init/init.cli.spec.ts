@@ -28,7 +28,7 @@ describe("InitProjectCli", () => {
         expect(command.parseForce()).toBe(true)
     })
 
-    it("takes the project id as the argument and the milestone as a flag", async () => {
+    it("hands the argument as the fallback project id and the milestone as a flag", async () => {
         const relay = mock<RelayClientPort>()
         const moduleRef = await Test.createTestingModule({ providers: [InitProjectCli] })
             .useMocker(() => relay)
@@ -38,7 +38,12 @@ describe("InitProjectCli", () => {
         await command.run(["p-9"], { milestone: command.parseMilestone("bf-data-and-cache"), force: false })
 
         expect(relay.init).toHaveBeenCalledWith(
-            expect.objectContaining({ project: "p-9", milestone: "bf-data-and-cache", force: false }),
+            expect.objectContaining({
+                project: undefined,
+                fallbackProject: "p-9",
+                milestone: "bf-data-and-cache",
+                force: false,
+            }),
         )
     })
 

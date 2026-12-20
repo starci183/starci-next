@@ -7,13 +7,21 @@ export type LessonCatalogStatus = "published" | "superseded"
 
 /** Payload emitted when a lesson's catalog metadata is imported or updated. */
 export interface LessonCatalogUpdatedPayload {
+    /** Id of the lesson whose catalog metadata changed. */
     readonly lessonId: string
+    /** Revision string of the lesson content this metadata describes. */
     readonly version: string
+    /** Topic slug the lesson is filed under in the catalog. */
     readonly topic: string
+    /** Category slug the lesson is grouped under in the catalog. */
     readonly category: string
+    /** Difficulty label of the lesson as the catalog records it. */
     readonly difficulty: string
+    /** Lesson titles keyed by locale code; every value is a non-blank string. */
     readonly titles: Readonly<Record<string, string>>
+    /** Lifecycle state: published while the lesson is live, superseded once a newer version replaces it. */
     readonly status: LessonCatalogStatus
+    /** When the catalog metadata was last changed, as an ISO-8601 timestamp. */
     readonly updatedAt: string
 }
 

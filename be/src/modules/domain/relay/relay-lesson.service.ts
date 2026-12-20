@@ -9,6 +9,7 @@ export type LessonRunStatus = "running" | "passed" | "failed"
 
 /** Minimal run reference inspected by `isBugRun`. */
 export interface LessonScenarioRunRef {
+    /** Scenario the run belongs to; `isBugRun` uses it to tell a bug-pack run from other scenarios. */
     readonly scenarioId: string
 }
 

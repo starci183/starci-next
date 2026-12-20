@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The pull module takes no options yet. */
-export type PullCliOptions = Record<string, never>
+export type PullCliOptions = EmptyOptions

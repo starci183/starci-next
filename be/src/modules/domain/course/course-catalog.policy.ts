@@ -11,13 +11,17 @@ import type { CourseRecord } from "./course-record.policy"
 
 /** Minimal case mark for progress calculation. */
 export interface ProgressCaseMark {
+    /** The case this mark belongs to, matched against the lab's case order. */
     readonly caseId: string
+    /** True once the learner has ever passed this case green, which keeps the next case open even after a later red run. */
     readonly everGreen: boolean
 }
 
 /** Minimal case run for progress calculation. */
 export interface ProgressCaseRun {
+    /** The case this run belongs to; a run of a case the lab no longer has counts for nothing. */
     readonly caseId: string
+    /** The stored run outcome, where only the value green counts as a pass. */
     readonly status: string
 }
 

@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The pair module takes no options yet. */
-export type PairCliOptions = Record<string, never>
+export type PairCliOptions = EmptyOptions

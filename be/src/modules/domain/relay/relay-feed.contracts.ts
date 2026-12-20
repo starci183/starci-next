@@ -108,38 +108,51 @@ export interface ManifestLessonScenario {
 
 /** Pinned tarball link carried in lesson and harness manifests. */
 export interface ManifestTarballSource {
+    /** Path on the StarCi origin from which the CLI downloads the tarball. */
     readonly url: string
+    /** SHA-256 hex digest of the tarball, which the CLI checks after the download. */
     readonly sha256: string
+    /** The 40 hex commit the tarball content is pinned to. */
     readonly commit: string
 }
 
 /** Challenge section embedded in a lesson manifest. */
 export interface ManifestLessonChallenge {
+    /** Challenge tier name: easy, medium, hard or insane. */
     readonly tier: string
+    /** Hidden challenge scenarios the tier asks for. */
     readonly scenarios: ReadonlyArray<ManifestLessonScenario>
 }
 
 /** Bug-pack section embedded in a lesson manifest. */
 export interface ManifestLessonBugs {
+    /** Pinned tarball of the bug pack that the CLI fetches. */
     readonly source: ManifestTarballSource
+    /** Bug-pack test scenarios the learner may run. */
     readonly tests: ReadonlyArray<ManifestLessonScenario>
 }
 
 /** Key requirement embedded in a harness build manifest. */
 export interface ManifestHarnessBuildKey {
+    /** Name of the environment key group the build needs. */
     readonly id: string
+    /** Environment variable names, any one of which satisfies the group. */
     readonly anyOf: ReadonlyArray<string>
 }
 
 /** Stage definition embedded in a harness build manifest. */
 export interface ManifestHarnessBuildStage {
+    /** Id of the build stage, matching the stage name the CLI reports. */
     readonly id: string
+    /** Ids of the end-to-end checks this stage runs. */
     readonly e2e: ReadonlyArray<string>
 }
 
 /** One shortcut observed during a harness trial run. */
 export interface RelayUploadShortcut {
+    /** Kind of shortcut the trial observed, such as a read of the environment file. */
     readonly kind: string
+    /** True when the relay blocked the shortcut, false when it went through. */
     readonly blocked: boolean
 }
 

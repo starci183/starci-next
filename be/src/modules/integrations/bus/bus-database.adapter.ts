@@ -25,10 +25,15 @@ interface RawInboxClaimRow {
 
 /** Configuration for creating a TypeORM-backed bus store adapter. */
 export interface BusDatabaseStoreConfig {
+    /** The TypeORM manager whose connection runs the bus SQL functions. */
     readonly entityManager: EntityManager
+    /** Source of the current time used for timestamps and lease expiry. */
     readonly clock: Clock
+    /** Postgres schema holding the bus functions; defaults to "public" when omitted. */
     readonly schema?: string
+    /** Identifier this relay claims outbox rows under; defaults to "bus-relay" when omitted. */
     readonly workerId?: string
+    /** How long in seconds an outbox claim stays held before others may take it; defaults to 30. */
     readonly leaseSeconds?: number
 }
 
@@ -86,7 +91,7 @@ export const createBusDatabaseStore = (config: BusDatabaseStoreConfig): BusStore
             ])
         },
 
-        async readPending(limit: number): Promise<readonly BusOutboxRow[]> {
+        async readPending(limit: number): Promise<ReadonlyArray<BusOutboxRow>> {
             const rows = await callDbFunction<RawMessageOutboxRow>(entityManager, `${schema}.message_outbox_claim`, [
                 workerId,
                 limit,
@@ -96,7 +101,7 @@ export const createBusDatabaseStore = (config: BusDatabaseStoreConfig): BusStore
             return rows.map((row) => mapOutboxRow(row, clock))
         },
 
-        async markSent(ids: readonly string[]): Promise<void> {
+        async markSent(ids: ReadonlyArray<string>): Promise<void> {
             if (ids.length === 0) return
             const now = clock.now().toISOString()
             await eachInOrder(ids, async (id) => {
