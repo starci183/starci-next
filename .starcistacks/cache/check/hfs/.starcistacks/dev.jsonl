@@ -1,4 +1,4 @@
-{"data":{},"findings":[],"hash":"b22dcaac6c8e1e619a10c4312b544a75a53bffb0743f193b4e54f65477d742ae","path":".starcistacks/dev/app/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"7dd3993e61bc7905b05a09c87214f382f1f46aa0b27f18021101d54a5cde0659","path":".starcistacks/dev/app/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7a9148efe46951760f53a21306147274d2bd5efc756ae9d223301a2294c430c3","path":".starcistacks/dev/app/environment.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0a77d201754b9d31a5bd91a82c2800f6317e77016e6298e7b2294f11612a14ff","path":".starcistacks/dev/app/infra/compose/Caddyfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e602afaa75f378a953473ffcd29fab36c9a0e8c3ef08656074c3ce2bb138e68c","path":".starcistacks/dev/app/infra/compose/compose.yaml","step":"file-rules"}

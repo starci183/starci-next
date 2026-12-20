@@ -6,6 +6,8 @@ What runs is the `local` block of `environments.dev/app` in `.starcistacks/appli
 
 ## Database and public media
 
+Keep `learning-api` first in the dev process list. The seed command inherits its environment and uses the restricted `app_be` login for the core tables with row security enabled. The identity, commerce and career processes each bind their own database in `local.processes[].database`. The stack supplies their app login through the matching `<NAME>_DB_URL_FILE` at startup.
+
 Compose pulls the same StarCi PostgreSQL and MinIO digests as the Helm chart. PostgreSQL keeps `db-data` and MinIO keeps `storage-data`. A healthy storage service means the S3 endpoint is ready.
 
 The harness runs `storage-init` once after storage becomes healthy. The job reads the storage grant and the repository's `statics/` mount in read-only mode. It copies only supported image and video files into temporary memory, hashes that snapshot and skips the upload when the bucket already records that digest. A successful mirror updates the bucket's statics digest marker and grants anonymous downloads on `statics/` only. Existing objects are retained. A failed mirror leaves the prior digest in place for the next attempt.
