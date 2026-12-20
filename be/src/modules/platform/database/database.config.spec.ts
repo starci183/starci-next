@@ -1,6 +1,6 @@
 import { Test } from "@nestjs/testing"
 import { EnvSource } from "@modules/platform/config"
-import { parseCliDatabaseSelection } from "./database-config.mapper"
+import { parseCliDatabaseSelection } from "./database.config"
 
 const MAPPER = Symbol("DATABASE_CONFIG_MAPPER")
 
