@@ -1,0 +1,13 @@
+{"data":{},"findings":[],"hash":"3cf85372e445a24d57500a412ca26325f95b42f3213ac14a7d46db24e1d40bc6","path":".starciwork/prompts/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"530b9d74f20e1a0802a3eb0c2e1593579b16a2c5028d0c9b3e2afd56e9798560","path":".starciwork/prompts/essentials/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2c42ee42ff4af02fb84d1723f21956af6798ce16e63073f3620992bd4580ab49","path":".starciwork/prompts/essentials/code.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b4fe2a85f7ec19b6b818cdaaa27fce079d1a93d0a730e591d9b567acdd0a1112","path":".starciwork/prompts/essentials/lab.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"196a0c3de70e7bc945a96904bc651c1670a2dae52c382a0e0fc0a5dd87ab0b38","path":".starciwork/prompts/shared/audience.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c6fc11afacb74c48ec3c82b1d4e5464df38f139d805d17019732d3e9432728aa","path":".starciwork/prompts/shared/diagrams.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"a81380e7641f6ae0a82a4dae236415789c662e7e68ffd42572b3b1fa58aed349","path":".starciwork/prompts/shared/numbers.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2a899c55a216a5b34cbedf367fa2ee8c2c538e32f6bd4fbff128f7634af6c97c","path":".starciwork/prompts/shared/refs.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"92b03397f54215df7d94b6385fbf84613d75fb475b5635614fea9b26fd2e9b20","path":".starciwork/prompts/shared/stack.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f16cd68b6c48347e8bca6a77aa6445dda21e78e621c7cdbbedfc8bca003da8d6","path":".starciwork/prompts/shared/title.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"063cb1165ab5c4c6404a3860a3a330c421b1691c81e4e5cf63903c16207c8952","path":".starciwork/prompts/shared/vietnamese.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2938bdd8a51e4107d986e7f971b2e667e668d2f42f86aa03f29fa0852f06e633","path":".starciwork/prompts/shared/voice.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"58bd9347a482efa894bfa3d89df55c3c4cabcfa53bc110abef21af8a0842b913","path":".starciwork/prompts/sources/viblo-samples.md","step":"file-rules"}

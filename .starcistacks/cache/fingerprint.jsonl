@@ -21,8 +21,8 @@
 {"name":"file:fe/tsconfig.json","sha256":"b8e1cb6f05a72d5e193b5a55718f11a148e7e39eb0015a759aa9d525492579d3"}
 {"name":"file:hfs.json","sha256":"3c4211cd2e98ce8da718f71295fdefa213208b95ca87869b183fb029f7ff81ac"}
 {"name":"file:sonar-project.properties","sha256":"e122f843c22bd4fca430e194ccaf0e4a967f45bdfd81124f3587ba6208e42c65"}
-{"name":"hfs","sha256":"a11ee2be79c6588bfc74cdab701341ccb8d0c7dfda1743f9a95f2ce8827dbdef"}
-{"name":"hfs:canon-pins","sha256":"a8bf6356ffb8de07453c7d85e8b6b897612cb44b6ed6348c7c4a881199ec4960"}
+{"name":"hfs","sha256":"0ac7ac7574680d263d978eb6a152839d3c3a9ecb1039e3729aef2b85b8182032"}
+{"name":"hfs:canon-pins","sha256":"848842bf3c9f8e8d02d416e326938e21d2fd71c1a0dd4a70fc8aa6a624fb9937"}
 {"name":"lock:format","sha256":"275d51588fe77bd48bc71d50a0fee3ba59de74b5b462fb49d464a1569040b0ba"}
 {"name":"lock:lint","sha256":"66c4c555be34c6ae6df8f03b71e1db800acbabca1349b76aaabc94af1a4ac547"}
 {"name":"lock:test","sha256":"c3d08f292c26bfa9f936cc895a120298ba3ffce5f39c06b712ddeb60bf3f7d45"}
@@ -37,8 +37,8 @@
 {"name":"pkg:@starci/eslint-grammar-core","sha256":"c2b68e5b6dba1fe8d35e5535433a401d2eb8eb57b0ca9d21a51d0e6def999f95"}
 {"name":"pkg:@starci/grammar","sha256":"80845952325d0c116c995a5c0a0a7310cb971d9bf72e747582db5227f27c0707"}
 {"name":"pkg:@starci/heroicons","sha256":"73fbf679a899368ff53082587a494eee949b956b07f5ab2828647f44670f9df7"}
-{"name":"pkg:@starci/hfs","sha256":"219ffc8615ce380be7a70f611d0c41b33556a5908d65793bc1d92e7e29711d46"}
-{"name":"pkg:@starci/hfs:canon-pins","sha256":"a8bf6356ffb8de07453c7d85e8b6b897612cb44b6ed6348c7c4a881199ec4960"}
+{"name":"pkg:@starci/hfs","sha256":"9aad95ca0578409bd50ea944d9e02ea8652625972abba75e59a7104f478581f3"}
+{"name":"pkg:@starci/hfs:canon-pins","sha256":"848842bf3c9f8e8d02d416e326938e21d2fd71c1a0dd4a70fc8aa6a624fb9937"}
 {"name":"pkg:@starci/jest-preset","sha256":"f7d9b4e3673b7685262d67cbf4b72ce32ffcef8f7b84526b69069ef56ba5ca04"}
 {"name":"pkg:@starci/mail","sha256":"0a50b17e67bb6116b9d0675fab950720a9ff33434827ef891ab9f573cb4a407c"}
 {"name":"pkg:@starci/nest-kit","sha256":"042e271c87d60ea373379a86365bd14f10db224f4ae7b95ae953fa74fbb351c4"}
@@ -48,7 +48,7 @@
 {"name":"pkg:@starci/prettier-config","sha256":"43e43a1d0e86793b19ab8b57f13b1fac82b5bacc75c73fb966f18292d81770e4"}
 {"name":"pkg:@starci/seed","sha256":"a28a5e52ba8366ae4eaafd3d74c190030500050dd5aa342f07361cd8fb245cd5"}
 {"name":"pkg:@starci/stylelint-canon","sha256":"d86ba944285650cb7a32ddd39dd11a19b6decd7716d3258336e0b07985972700"}
-{"name":"pkg:@starci/test-world","sha256":"38c053849bae54654b1ba50632ad098da3e5dff5214e595e0b915139f3efd5b8"}
+{"name":"pkg:@starci/test-world","sha256":"1b0a83777c7ba6265d9a3882b4638690aebec9ff457ea7812d93d121a0130445"}
 {"name":"pkg:@starci/tsconfig","sha256":"dda98f306c3f76b182ebd94dbcede22587f651dd5d8a1faa18338d27bd0ed721"}
 {"name":"pkg:@starci/visual-effects","sha256":"6ec8daef25775e88965546bfb7e44c4185c557023be76c8b8ca19a5de1e8eb20"}
 {"name":"shape:be/apps/relay-cli/package.json","sha256":"608f10ae91e7c3c122af849484a73a467dac53599bd47f00d61cf6281f56b4ae"}
@@ -57,4 +57,4 @@
 {"name":"shape:fe/packages/starci-next-i18n/package.json","sha256":"b5a5a9e207a19ff0b8d331c867127e0ace99d7d5e275dfaa963f1d0b6dd5e98d"}
 {"name":"shape:fe/packages/starci-next-ui/package.json","sha256":"563633b38dc10ddbf3efdb0f785a6324c6b172a27096cbed8c30855e12a69fca"}
 {"name":"shape:gallery/package.json","sha256":"d3a8b0c96cf97697a7455020a14bd4514051ad735834138855d0824c8afc1771"}
-{"name":"shape:package.json","sha256":"f4c8b7c78b2a6c861dc447b8252d537ecdf9ea66d6494aa30823b482c5faa19d"}
+{"name":"shape:package.json","sha256":"391b90bc41fd6c8bb4a286e85b5469feaad14c9503701ff4af4d72cfed40c09f"}
