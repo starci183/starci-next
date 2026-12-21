@@ -123,7 +123,8 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
     const [query, setQuery] = useState("")
     const [filter, setFilter] = useState<PracticeCatalogFilter>("all")
     useDocumentTitle(t("pageTitle"))
-    const patterns = read.data ?? []
+    const catalog = slotOfSwr(read)
+    const patterns = "items" in catalog ? catalog.items : []
     const stateById = new Map(patterns.map((pattern) => [pattern.patternId, stateOf(pattern)]))
     const searched = foldOf(query.trim())
     const matchesSearch = (title: string): boolean => searched === "" || foldOf(title).includes(searched)
@@ -166,7 +167,7 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
     return {
         props: {
             header,
-            slot: settledListSlot(mapSlot(slotOfSwr(read), () => shown)),
+            slot: settledListSlot(mapSlot(catalog, () => shown)),
             placeholder: PRACTICE_CATALOG_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("errorTitle") },
             errorDescription: t("errorText"),

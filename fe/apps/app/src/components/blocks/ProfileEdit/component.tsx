@@ -30,13 +30,14 @@ interface ProfileEditGoalOption {
     readonly description?: string
 }
 
+const GOAL_PLACEHOLDER: ReadonlyArray<ProfileEditGoalOption> = []
+
 interface ProfileEditGoal {
     readonly label: string
     readonly hint: string
     readonly placeholder: string
-    readonly options: ReadonlyArray<ProfileEditGoalOption>
+    readonly options: DataSlot<ReadonlyArray<ProfileEditGoalOption>>
     readonly value: string | null
-    readonly isLoading: boolean
 }
 
 interface ProfileEditData {
@@ -139,14 +140,23 @@ const NameSection = (props: ProfileEditBaseProps) => {
                             value={identity.nameValue}
                             onValueChange={props.on.changeName}
                         />
-                        <Select
-                            label={props.props.goal.label}
-                            description={props.props.goal.hint}
-                            placeholder={props.props.goal.placeholder}
-                            options={props.props.goal.options}
-                            value={props.props.goal.value}
-                            onValueChange={props.on.changeGoal}
-                            isLoading={isLoading || props.props.goal.isLoading}
+                        <SlotView
+                            forbidden="hide"
+                            slot={props.props.goal.options}
+                            placeholder={GOAL_PLACEHOLDER}
+                            labels={slotLabels}
+                            onRetry={props.on.retry}
+                            render={(options, isGoalLoading) => (
+                                <Select
+                                    label={props.props.goal.label}
+                                    description={props.props.goal.hint}
+                                    placeholder={props.props.goal.placeholder}
+                                    options={options}
+                                    value={props.props.goal.value}
+                                    onValueChange={props.on.changeGoal}
+                                    isLoading={isLoading || isGoalLoading}
+                                />
+                            )}
                         />
                     </Stack>
                 </Section>

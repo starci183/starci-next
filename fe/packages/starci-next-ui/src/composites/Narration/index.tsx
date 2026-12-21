@@ -122,8 +122,12 @@ type NarrationTextProps = {
  */
 export const NarrationText = (props: NarrationTextProps): ReadonlyArray<ReactNode> => {
     const pending = new Set(props.terms ?? [])
-    return codePiecesOf(props.text).map((piece, index) => {
-        const key = `${String(index)}-${piece.kind}`
+    const occurrences = new Map<string, number>()
+    return codePiecesOf(props.text).map((piece) => {
+        const content = `${piece.kind}:${piece.text}`
+        const occurrence = (occurrences.get(content) ?? 0) + 1
+        occurrences.set(content, occurrence)
+        const key = `${content}:${String(occurrence)}`
         if (piece.kind === "code") return <Code key={key}>{piece.text}</Code>
         if (piece.kind === "quote") return <span key={key}>{piece.text}</span>
         if (piece.kind === "strong") return <Code key={key}>{piece.text}</Code>
