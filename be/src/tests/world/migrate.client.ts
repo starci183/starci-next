@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { Client } from "pg"
 import { eachInOrder } from "@modules/platform/primitives"
+import worldSql from "../fixtures/world-sql/world-sql.json"
 
 /** What the world hands the migrate step: the run's database. */
 export interface MigrateOptions {
@@ -26,7 +27,6 @@ const sqlFilesIn = (directory: string): Array<string> =>
 export const bootstrap = async (options: MigrateOptions): Promise<void> => {
     const migrationsRoot = resolve(ROOT, "db/migrations")
     const files = [
-        resolve(__dirname, "../fixtures/database/scoped-roles.sql"),
         resolve(ROOT, "db/bootstrap.sql"),
         ...sqlFilesIn(migrationsRoot),
         ...MIGRATION_GROUPS.flatMap((group) => sqlFilesIn(resolve(migrationsRoot, group))),
@@ -34,6 +34,8 @@ export const bootstrap = async (options: MigrateOptions): Promise<void> => {
     const client = new Client({ connectionString: options.url })
     await client.connect()
     try {
+        // The test cluster needs non-login grant targets before the baseline migrations.
+        await client.query(worldSql["scoped-roles.sql"])
         await eachInOrder(files, async (file) => {
             await client.query(readFileSync(file, "utf8"))
         })
