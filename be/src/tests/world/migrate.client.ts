@@ -26,6 +26,7 @@ const sqlFilesIn = (directory: string): Array<string> =>
 export const bootstrap = async (options: MigrateOptions): Promise<void> => {
     const migrationsRoot = resolve(ROOT, "db/migrations")
     const files = [
+        resolve(__dirname, "../fixtures/database/scoped-roles.sql"),
         resolve(ROOT, "db/bootstrap.sql"),
         ...sqlFilesIn(migrationsRoot),
         ...MIGRATION_GROUPS.flatMap((group) => sqlFilesIn(resolve(migrationsRoot, group))),
