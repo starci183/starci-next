@@ -838,3 +838,38 @@ services:
     projects: [{repository: "starci-next", key: "starci-next"}]
     ci: {wiring: required}
     ownerAction: none
+heavyMemoryMiB:
+  appBuild:
+    fe/apps/app:
+      no-cache:
+        407edbf4a588: 4915
+    fe/apps/landing:
+      no-cache:
+        0ffa9d045d42: 1789
+    root:
+      no-cache:
+        90eb58da498a: 1348
+  build:
+    root:
+      no-cache:
+        6f9b6651b75c: 1066
+        79624c9733ce: 396
+        a89a99b9f4e2: 353
+  gate:
+    root:
+      no-cache: 154
+  install:
+    gallery:
+      no-cache:
+        c46ba7c8e228: 1035
+    root:
+      no-cache:
+        5437a4b3b7cd: 760
+        6049f059ff4e: 2753
+        c058c6c388b5: 3075
+  task:
+    root:
+      no-cache:
+        1bc8d5130e4e: 162
+        f97a641c235e: 326
+        fa8ee9ce8aed: 156
