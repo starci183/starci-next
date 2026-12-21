@@ -7869,6 +7869,7 @@
 {"data":{},"findings":[],"hash":"f1d90f49d002a8e118ba649e59c4610250838463268bccbccbec5a40070517e6","path":"be/src/modules/projections/practice-summary/practice-summary.projection.ts","step":"file-rules"}
 {"data":["@nestjs/common","typeorm","@modules/events/learning","@modules/platform/clock","@modules/platform/database","./practice-summary.projection-entity"],"findings":[],"hash":"740614e883e5ec0e721070361699156d15de102ac928e5320b6408f37631f114","path":"be/src/modules/projections/practice-summary/practice-summary.projection.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"1a16906deb2b0ad0d60906fe1ca4b6fb91a3fad68ff57ab405c1122d9f4e6463","path":"be/src/modules/projections/practice-summary/practice-summary.projection.ts","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"e8f6c19de535d3c62c5cd8cdf367e1de2d2237191e840e4aa085e9f930a3403a","path":"be/src/tests/contract/course/course-lab-files.contract-spec.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"a4e355365ba183cabece65caaee3ab9d8d3c8384242043be09cfcf2caebb14cd","path":"be/src/tests/contract/http-security/http-security.contract-spec.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f0b4f7884f1402d21576ac823b6dd1b9ce1d4fc0612cf00aa90b8b6ed428e259","path":"be/src/tests/contract/payos/payos.contract-spec.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"9b4523fec4ffd16bd55d223dac6381aceef1083a7ed5388ca811c78895a1664d","path":"be/src/tests/contract/sepay/sepay.contract-spec.ts","step":"file-rules"}
@@ -7901,6 +7902,7 @@
 {"data":{},"findings":[],"hash":"21a31accabcf6ef6f46e6a2750c726d454588f6be626c327cf663e8d0bbb5d88","path":"be/src/tests/fixtures/builders/review.builder.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"da8c8ed8f5f515dd18773987a16bca0bbfbb308900cd22cdb65a9ad927212b47","path":"be/src/tests/fixtures/builders/seed.builder.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4aed0592a88ee990ad2d0a88b5b89940055fca131f72b6b4b52941678c654bff","path":"be/src/tests/fixtures/builders/webhook.builder.ts","step":"file-rules"}
+{"data":{},"findings":[],"hash":"52f405b2f83901e6d9b41e4861c1435f1648837564fb8d620c22558dc42ecc3d","path":"be/src/tests/fixtures/database/scoped-roles.sql","step":"file-rules"}
 {"data":{},"findings":[],"hash":"73ff1cea0d340bbaddaf73db0e63dc99d8800412d7ac430667218bd74a884a42","path":"be/src/tests/fixtures/i18n/identity-spec.messages.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e5b77b989bef3bdc5bfafc4f1299b58dda8994bfc994b5d637a8f4b3b0690480","path":"be/src/tests/fixtures/i18n/path-spec.messages.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b4e5efc70b5a259321a024c9021214c3476247f860173b6b15468ee0be2a61d7","path":"be/src/tests/fixtures/i18n/practice-spec.messages.ts","step":"file-rules"}
@@ -8013,7 +8015,7 @@
 {"data":{},"findings":[],"hash":"b649951729d3eef43fb62bf59192182b0f5fb83a0cb625c4c369705db1dd6ba7","path":"be/src/tests/world/kit/learning-worker-boot.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b54a7bf900a087090436c544438e55064eb2b09d5f27d68c3e4423ab8ef0f923","path":"be/src/tests/world/lesson-world.options.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"de8ea2fbe3f93b5e3125306897ddb21ca937732e9292d6b1fc97e92657a3c4c5","path":"be/src/tests/world/mail-world.options.ts","step":"file-rules"}
-{"data":{},"findings":[],"hash":"1cdd245c972c05e203a67ddd54051b7807468217211eefdaafc4a73ad769e95f","path":"be/src/tests/world/migrate.client.ts","step":"file-rules"}
+{"data":{},"findings":[],"hash":"a9bc567e81c7824a8d53f7b693f533d173e881c4966725039bfc46466337bd6b","path":"be/src/tests/world/migrate.client.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"05e590daeea72b710902adfe2dc1285ae9b1fd02652b123a7ecac65c4dd9d9cd","path":"be/src/tests/world/object-storage-world.options.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6b36a66c4b2c13ea50595b5320e35713fcab7b970fa97759a6d0ed5a3f2be875","path":"be/src/tests/world/payos-world.options.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7ef7f58b4f106ee450b1408f526ec8f72c867e68ffce1723bdce2c55f464a20d","path":"be/src/tests/world/persistence.sql.ts","step":"file-rules"}
