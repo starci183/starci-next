@@ -3,6 +3,7 @@
 {"data":{},"findings":[],"hash":"095cdc6ebf72f69aa49aed5a7af23f1058199d3a2447a20d3b00ca98fbe30028","path":".starcistacks/brand/explainers/idempotency-key.used-prompt.txt","step":"file-rules"}
 {"data":{},"findings":[],"hash":"65ef77c48177bbcc490409edd5770fb93f8b45b885a50485cca08cbe61624f73","path":".starcistacks/brand/explainers/subjects.mts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e9590b56d0ceb0d495ea1963ae14921e0c2c0e5ae4e5c2a9739b5f3f410d3627","path":".starcistacks/brand/explainers/transaction-acid.generation-prompt.txt","step":"file-rules"}
+{"data":{},"findings":[],"hash":"a48f11d6aa34153f84c92d3499db4ec318617f20d97315b36ae5833a1a1c578e","path":".starcistacks/brand/icon.svg","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d4b6552e45735e4e2e070e1a88e2fedf5ea1bf3e4b45b83c87c345770214138e","path":".starcistacks/brand/illustration.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c71d27ed5cf735a9ddfdef24593f6fc3b58c6fc4ed169f29ffbd0ece454eec8e","path":".starcistacks/brand/illustration.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"eb10a75572a0579c616e77856f0469f0abac0feb27f764f19b75b20c2fddbfe2","path":".starcistacks/brand/lessons-audit.md","step":"file-rules"}
