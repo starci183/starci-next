@@ -126,7 +126,8 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
     const index = list.findIndex((each) => each.patternId === patternId)
     const pattern = index < 0 ? undefined : list[index]
     const following = index < 0 ? undefined : list[index + 1]
-    const problems = read.data ?? []
+    const problemList = slotOfSwr(read)
+    const problems = "items" in problemList ? problemList.items : []
     const accepted = problems.filter((problem) => problem.status === "ACCEPTED").length
     const title = pattern?.title ?? t("pageTitle")
     useDocumentTitle(pattern === undefined ? undefined : `${pattern.title} · ${t("catalog")}`)
@@ -160,7 +161,7 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
                         ? null
                         : { label: accepted === 0 ? t("startFirst") : t("continue"), href: practiceProblemPath(target.slug) },
             },
-            slot: settledListSlot(mapSlot(slotOfSwr(read), () => items)),
+            slot: settledListSlot(mapSlot(problemList, () => items)),
             placeholder: PRACTICE_PATTERN_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("errorTitle") },
             errorDescription: t("errorText"),

@@ -4,7 +4,7 @@ import { navigation } from "@starci-next/i18n/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useSession } from "@/hooks/auth"
-import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import {
     useMutateChooseOutcomePathSwr,
     useMutateSetCvVisibilitySwr,
@@ -26,9 +26,8 @@ export type ProfileEditGoal = {
     readonly label: string
     readonly hint: string
     readonly placeholder: string
-    readonly options: ReadonlyArray<ProfileEditGoalOptionsItem>
+    readonly options: DataSlot<ReadonlyArray<ProfileEditGoalOptionsItem>>
     readonly value: string | null
-    readonly isLoading: boolean
 }
 
 type ProfileEditStateState = {
@@ -140,9 +139,10 @@ export const useProfileEdit = (): ProfileEditState => {
             label: t("edit.goal.label"),
             hint: t("edit.goal.goalHint"),
             placeholder: t("edit.goal.placeholder"),
-            options: (paths.data?.paths ?? []).map((path) => ({ id: path.pathId, label: path.title })),
+            options: settledListSlot(mapSlot(slotOfSwr(paths), (data) =>
+                data.paths.map((path) => ({ id: path.pathId, label: path.title })),
+            )),
             value: goalDraft === undefined ? activeGoal : goalDraft,
-            isLoading: paths.data === undefined && paths.error === undefined,
         },
         state: {
             isSaving: identity.isSaving,
@@ -161,7 +161,7 @@ export const useProfileEdit = (): ProfileEditState => {
             cancelRemove: () => setIsRemoveOpen(false),
             confirmRemove: () => { setIsRemoveOpen(false); identity.removeAvatar() },
             setPublic: (isPublic) => void visibility.trigger({ isPublic }).then((next) => cvLink.mutate(next, { revalidate: false })),
-            retry: () => { void identity.read.mutate(); void cvLink.mutate() },
+            retry: () => { void identity.read.mutate(); void cvLink.mutate(); void paths.mutate() },
         },
     }
 }

@@ -91,7 +91,7 @@ export const useProfileHub = (): ProfileHubState => {
     const lines = useLineSwitches(experience)
     const { progress, devices, premium } = useProfileAccountReads(locale, isSignedIn)
     const limits = profile.data?.limits ?? { maxBytes: 2 * 1024 * 1024, nameMax: 60 }
-    const verified = (experience.data?.items ?? []).filter((item) => item.state === "verified").length
+    const hasVerified = experience.data?.items.some((item) => item.state === "verified")
     const isNew = profile.data?.displayName === null && profile.data?.avatarUrl === null
     // A failed experience read still settles the page: the learner is then not called new, and the ribbon drops the verified figure.
     const isExperienceSettled = experience.data !== undefined || experience.error !== undefined
@@ -101,7 +101,7 @@ export const useProfileHub = (): ProfileHubState => {
             ? undefined
             : [
                   session.session?.email ?? "",
-                  isNew && experience.data !== undefined && verified === 0 ? t("meta.learnerNew") : t("meta.learner"),
+                  isNew && hasVerified === false ? t("meta.learnerNew") : t("meta.learner"),
                   ...(premium.data === undefined ? [] : [premium.data.isPremium ? t("meta.premium") : t("meta.free")]),
               ]
                   .filter((part) => part !== "")
