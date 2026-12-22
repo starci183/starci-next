@@ -11,7 +11,7 @@ import {
     isSendable,
     plainLineOf,
     sourceOfPart,
-    stateToneOf,
+    runStateOf,
 } from "./experience.shared"
 import { useExperienceListCopy, type ExperienceListCopy } from "./useExperienceListCopy"
 import { useExperienceWords, type ExperienceWords } from "./useExperienceWords"
@@ -95,7 +95,7 @@ const cardOf = (item: ItemRead, context: ExperienceCardContext): ExperienceCardV
         itemId: item.itemId,
         source: words.part(item.part),
         state: words.state(item.state),
-        stateTone: stateToneOf(item.state),
+        runState: item.state === "pending-review" ? "pending" : runStateOf(item.state),
         dateText: dateTextOf(item, context),
         title: plain === "" ? item.subject : plain,
         subtitle:
@@ -143,7 +143,7 @@ const experienceListViewOf = (
         read.items.filter((item) => inSource(item) && (id === "all" || item.state === id)).length
     const sourceCountOf = (id: string): number =>
         read.items.filter((item) => id === "all" || sourceOfPart(item.part) === id).length
-    const pending = read.items.filter((item) => item.state === "pending-review" || item.state === "ai-graded").length
+    const pending = read.items.filter((item) => item.state === "pending-review").length
     const verified = read.items.filter((item) => item.state === "verified").length
     return {
         meta: [
@@ -163,7 +163,10 @@ const experienceListViewOf = (
         })),
         cards: read.items.filter((item) => inSource(item) && inTab(item)).map((item) => cardOf(item, context)),
         ways: read.items.length === 0 ? experienceWaysOf(copy.ways) : undefined,
-        claims: experienceClaimsOf(read, patterns, copy.claimText, context.claimBusy),
+        claims: experienceClaimsOf(read, patterns, copy.claimText, context.claimBusy).map((claim) => {
+            const notice = context.failures[claim.patternId]
+            return notice === undefined ? claim : { ...claim, notice }
+        }),
         confirmLine:
             context.confirmId === undefined
                 ? undefined

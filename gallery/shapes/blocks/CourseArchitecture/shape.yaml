@@ -1,0 +1,64 @@
+schema: 2
+kind: block
+title: "Bài lab: kiến trúc"
+area: essentials
+source: fe/packages/starci-next-ui/src/composites/CourseArchitecture
+component: CourseLesson
+at: /essentials/[course]/[lesson]?page=
+parts:
+  dau-bai-lab:
+    title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
+  nut-sang-happy-path:
+    title: nút Sang Happy path tô đặc
+  luong-order:
+    title: luồng order qua ba service
+  so-do-kien-truc:
+    title: sơ đồ kèm bốn nút phóng to, thu nhỏ, vừa khung, đặt lại, chú giải
+  ly-do-khong-transaction:
+    title: lý do không dùng một transaction
+  code-ban-sua:
+    title: "code bạn sửa: danh sách file, ba khối code kèm nút Copy, các request"
+  cac-tinh-huong:
+    title: các tình huống happy và unhappy
+  du-kien-kien-truc:
+    title: dữ kiện kiến trúc trên nền
+  hang-service-ha-tang:
+    title: hàng Service và hàng Hạ tầng đóng
+shapes:
+  architecture:
+    title: Kiến trúc
+    has:
+      - dau-bai-lab
+      - nut-sang-happy-path
+      - luong-order
+      - so-do-kien-truc
+      - ly-do-khong-transaction
+      - code-ban-sua
+      - cac-tinh-huong
+      - du-kien-kien-truc
+      - hang-service-ha-tang
+    loading: false
+    at: /essentials/c1/l1?page=architecture
+    data: essentials/course-architecture-architecture
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T22:00:05.437Z
+      shots:
+        architecture.1440: d9bd000715cb253f5deda68cbdcdb34df95046407fc43ce94cf97576ddc84eec
+        architecture.390: 972f48c83527d2a5b35f818fca7905e73ea718e4799d03841c824314a9fd5d4f
+      findings:
+        - shape: architecture
+          law: "MermaidDiagram"
+          says: "Nhãn \"3 POST /refund\" đè lên mép hộp RabbitMQ; nay nhãn đứng dưới hộp, không còn chạm ở cả hai khổ."
+          root: grammar
+          verdict: fixed
+        - shape: architecture
+          law: "MermaidDiagram"
+          says: "Ở 390 sơ đồ mở ra bị cắt trái, phải và dưới, nhãn \"2 POST /reserve\" cụt."
+          root: grammar
+          verdict: kept
+          why: "Luật diagram.md: sơ đồ quá rộng cho điện thoại mở ở cỡ đọc được và kéo để xem tiếp; nút vừa khung hiện cả sơ đồ."

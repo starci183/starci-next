@@ -1,0 +1,38 @@
+schema: 2
+kind: overlay
+title: Hỏi gửi thầy duyệt
+area: career
+source: fe/apps/app/src/components/blocks/ExperienceList
+at: /experience
+parts:
+  question:
+    title: câu hỏi, hậu quả và dòng sẽ gửi
+  send:
+    title: nút Gửi thầy duyệt
+  cancel:
+    title: nút Chưa gửi
+shapes:
+  confirm:
+    title: Hỏi trước khi gửi
+    has:
+      - question
+      - send
+      - cancel
+    data: career/experience-list-send-confirm-confirm
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:12.869Z
+      shots:
+        confirm.1440: b63da62b50008733ce9b5591960ce58ee6562a1f890fd62185d538c288cf9c94
+        confirm.390: 0aa0fc8adbdffdc761a95979672cf0f191c243a80c93a084bf04aab4055a88e1
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:29.006Z
+      shots:
+        confirm.1440: b63da62b50008733ce9b5591960ce58ee6562a1f890fd62185d538c288cf9c94
+        confirm.390: 31effd58c80409e6a8fc659bf3dc9b54199ecae3742fdfbcf2bef2477d9e3850
+      findings: []

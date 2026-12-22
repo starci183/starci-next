@@ -35,10 +35,8 @@ type PathsLabelSetSwitchConfirm = {
 /** The fixed words of the goal screen, resolved from the `app.paths` catalog. */
 export type PathsLabelSet = {
     readonly intro: PathsLabelSetIntro
-    /** The stage names in the order the paths string them. */
-    readonly stages: ReadonlyArray<string>
-    readonly note: string
     readonly empty: string
+    readonly emptyAction: string
     readonly errorTitle: string
     readonly errorText: string
     readonly card: OutcomePathCardLabels
@@ -53,7 +51,6 @@ export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen
         id: path.pathId,
         kind: words.kind[path.kind] ?? path.kind,
         title: path.title,
-        pitch: path.pitch,
         done: path.done,
         parts: path.parts.map((part) => part.label),
         meta: words.meta(path.stepCount, path.weeks),
@@ -64,8 +61,9 @@ export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen
         return {
             id: path.pathId,
             title: path.title,
+            pitch: path.pitch,
             done: path.done,
-            checks: path.checks.map((check) => ({ text: check.text, isSelfReported: check.selfReported })),
+            checks: path.checks.map((check) => ({ text: check.text })),
             stages: path.stages.map((stage) => ({
                 id: stage.stageId,
                 title: stage.title,

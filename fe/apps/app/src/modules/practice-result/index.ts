@@ -34,7 +34,11 @@ export type PracticeResultWords = {
     readonly acceptedUsage: (usage: string) => string
     readonly acceptedHinted: string
     readonly failedAt: (verdict: PracticeOutcome, test: number) => string
-    readonly failedNote: (passed: number, total: number) => string
+    /** Said of a failed hidden test, whose input the judge never shows. */
+    readonly hiddenNote: string
+    /** Said of a wrong answer only: a timeout or a crash printed no output to compare. */
+    readonly differsNote: string
+    readonly passedNote: (passed: number, total: number) => string
     readonly compileError: string
     readonly compileNote: string
     readonly pendingTitle: (done: number, total: number) => string
@@ -87,6 +91,18 @@ const failedTestOf = (submission: PracticeSubmissionView): number => {
     return failed === undefined ? submission.passedCount + 1 : failed.index + 1
 }
 
+/** The sentence under a failed verdict: only what is true of this verdict and this test. */
+const failedNoteOf = (submission: PracticeSubmissionView, words: PracticeResultWords): string => {
+    const failed = submission.tests.find((test) => !test.passed)
+    return [
+        (failed?.example ?? null) === null ? words.hiddenNote : "",
+        submission.verdict === "WRONG_ANSWER" ? words.differsNote : "",
+        words.passedNote(submission.passedCount, submission.totalCount),
+    ]
+        .filter((part) => part !== "")
+        .join(" ")
+}
+
 /** What the result draws for a settled submission: the verdict line, the one sentence under it and the test rows. */
 const settledOf = (
     submission: PracticeSubmissionView,
@@ -115,7 +131,10 @@ const settledOf = (
     if (submission.kind === "RUN") {
         return {
             ...base,
-            title: words.accepted(submission.passedCount, submission.totalCount),
+            title:
+                submission.verdict === "ACCEPTED"
+                    ? words.accepted(submission.passedCount, submission.totalCount)
+                    : words.failedAt(submission.verdict, failedTestOf(submission)),
             description: words.runNote(submission.passedCount, submission.totalCount),
             rows,
         }
@@ -134,7 +153,7 @@ const settledOf = (
     return {
         ...base,
         title: words.failedAt(submission.verdict, failedTestOf(submission)),
-        description: words.failedNote(submission.passedCount, submission.totalCount),
+        description: failedNoteOf(submission, words),
         rows,
     }
 }

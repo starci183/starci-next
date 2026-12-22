@@ -1,0 +1,61 @@
+{
+  "mock": {
+    "PublicCv": {
+      "data": {
+        "publicCv": {
+          "displayName": "Nguyễn Minh An",
+          "avatarUrl": null,
+          "lines": [
+            {
+              "verificationCode": "AB12-CD34-EF00",
+              "line": "Chặn trừ tiền hai lần bằng khoá idempotency",
+              "source": "essentials",
+              "subject": "Idempotency",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-20T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF01",
+              "line": "Giữ một lượt chạy cho mỗi kho hàng bằng khoá phân tán",
+              "source": "projects",
+              "subject": "Khoá phân tán",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-19T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF02",
+              "line": "Gửi lại tin nhắn lỗi qua hàng đợi chờ",
+              "source": "practice",
+              "subject": "Hàng đợi",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-18T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "click": "button:has-text('Chia sẻ CV')"
+    }
+  ]
+}

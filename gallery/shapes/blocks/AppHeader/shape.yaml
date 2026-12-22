@@ -1,0 +1,84 @@
+schema: 2
+kind: block
+title: Thanh đầu trang của ứng dụng
+area: learn
+source: fe/apps/app/src/components/blocks/AppHeader
+app: app
+at: /
+parts:
+  logo:
+    title: Logo
+  name:
+    title: Tên và dòng phụ
+  locale:
+    title: Nút ngôn ngữ
+  theme:
+    title: Công tắc sáng tối
+  avatar:
+    title: Avatar mở menu tài khoản
+  menu-button:
+    title: Nút Mở menu
+  sign-in:
+    title: Nút Đăng nhập
+shapes:
+  wide:
+    title: Màn rộng
+    has:
+      - logo
+      - name
+      - locale
+      - theme
+      - avatar
+    covers:
+      - đã đăng nhập
+      - chưa biết phiên (avatar tắt)
+    loading: false
+    widths:
+      - 1440
+  phone:
+    title: Điện thoại
+    has:
+      - menu-button
+      - logo
+      - name
+      - avatar
+    widths:
+      - 390
+  guest:
+    title: Khách
+    has:
+      - menu-button
+      - logo
+      - name
+      - locale
+      - theme
+      - sign-in
+      - avatar
+    data: learn/app-header-guest
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:17.655Z
+      shots:
+        wide.1440: 70a025731ac69c1a9a38d7c327da25424167458947f1b76ab2a05c08ccf81c24
+        phone.390: f99588244ae5cbf95eb179853d229655a97bb7e2143ba49d77bfd17d5057ecca
+        guest.1440: 06bb2c87cdcdadfa5348dfec029abe4e9549269fed91bb246a2c8d2a0c9330ed
+        guest.390: a022f845f6f815645e96006e69e6c067fa3fc0d2f6258f6cf7f9ed8f4851453c
+      findings:
+        - shape: guest
+          law: contexts/ui/presentation.md Space
+          says: Ở 390 nút Đăng nhập dính sát avatar TK, khoảng cách bằng 0, hai nút trông như một khối; ở 1440
+            vẫn cách 8px.
+          root: grammar
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T22:39:54.237Z
+      shots:
+        wide.1440: 70a025731ac69c1a9a38d7c327da25424167458947f1b76ab2a05c08ccf81c24
+        phone.390: f99588244ae5cbf95eb179853d229655a97bb7e2143ba49d77bfd17d5057ecca
+        guest.1440: 06bb2c87cdcdadfa5348dfec029abe4e9549269fed91bb246a2c8d2a0c9330ed
+        guest.390: d4d8393533f1e7682fe788faa8306c541a763c87e04fe8389a0edd27c70574df
+      findings: []

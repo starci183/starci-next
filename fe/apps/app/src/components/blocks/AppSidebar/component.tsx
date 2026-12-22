@@ -1,5 +1,5 @@
 import { Cluster, DropdownMenu, IconButton, Sidebar, Switch, type SidebarGroup } from "@starci/grammar/common"
-import { CollapseGlyph, LanguageGlyph, languageMenuEntries, LockIcon, MoonGlyph, SunGlyph } from "@starci-next/ui"
+import { CollapseGlyph, ExpandGlyph, LanguageGlyph, languageMenuEntries, LockIcon, MoonGlyph, SunGlyph } from "@starci-next/ui"
 import type { AppSidebarBaseProps } from "@/modules/types"
 
 /** Draws the white sidebar as the NIVO console sidebar (ConsoleSidebar): the collapse button, the destinations in their groups with the current one marked (navigation only, no footer: the plan lives in the top bar); the drawer carries the language and theme controls above the groups. */
@@ -65,7 +65,7 @@ export const AppSidebarBase = (props: AppSidebarBaseProps) => {
                       isCollapsed: collapse.isCollapsed,
                       collapseLabel: collapse.collapseLabel,
                       expandLabel: collapse.expandLabel,
-                      toggleSource: CollapseGlyph,
+                      toggleSource: collapse.isCollapsed ? ExpandGlyph : CollapseGlyph,
                       onCollapsedChange: collapse.onChange,
                   })}
             onAction={props.on.go}

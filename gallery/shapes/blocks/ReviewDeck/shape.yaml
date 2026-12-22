@@ -1,0 +1,103 @@
+schema: 2
+kind: block
+title: Một bộ thẻ
+area: review
+source: fe/apps/app/src/components/blocks/ReviewDeck
+at: /review/decks/{id}
+parts:
+  duong-dan:
+    title: Đường dẫn về Ôn tập và Bộ thẻ
+    actions:
+      - Ôn tập
+      - Bộ thẻ
+  nut-them:
+    title: Đầu trang có nút Thêm bộ thẻ này
+    actions:
+      - Thêm bộ thẻ này
+  mo-ta:
+    title: Mô tả của bộ
+  so-bo:
+    title: Ba con số của bộ chưa thêm
+  the-mau:
+    title: Câu hỏi mẫu kèm lời nhắc
+  nut-on:
+    title: Đầu trang có nút Ôn bộ này
+    actions:
+      - Ôn bộ này
+  so-da-them:
+    title: Bốn con số của bộ đã thêm
+  hang-doi:
+    title: Hàng trong hàng đợi, có nút bỏ ra
+    actions:
+      - Bỏ khỏi hàng đợi
+  dau-trang-chung:
+    title: Đường dẫn và tên trang chung
+  khong-tim-thay:
+    title: Trạng thái không tìm thấy
+  ve-danh-sach:
+    title: Nút Về danh sách bộ thẻ
+    actions:
+      - Về danh sách bộ thẻ
+shapes:
+  new:
+    title: Chưa thêm
+    has:
+      - duong-dan
+      - nut-them
+      - mo-ta
+      - so-bo
+      - the-mau
+    loading: true
+    at: /review/decks/abc
+    data: review/review-deck-new
+  added:
+    title: Đã thêm
+    has:
+      - duong-dan
+      - nut-on
+      - mo-ta
+      - so-da-them
+      - the-mau
+      - hang-doi
+    at: /review/decks/abc
+    data: review/review-deck-added
+  missing:
+    title: Không còn bộ này
+    has:
+      - dau-trang-chung
+      - khong-tim-thay
+      - ve-danh-sach
+    at: /review/decks/abc
+    data: review/review-deck-missing
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:00.521Z
+      shots:
+        new.1440: 5ba65dd981d69c44a52a25a8eafde2d8acf1f1282b34f99ccce916368904316f
+        new.390: a54b7da7a3c8dd867dc7da83474277e67f3f254146f9fa62091c535effdeb587
+        added.1440: 0a5f940207024dc32d8c402e58ad2646df4fa49687d1ba0e1946eeaa28689a89
+        added.390: edd1d5bc5b35d5f4cd76980a1c5de993ec5a52bfb588a95c35cb4103995322c2
+        missing.1440: c17f91760181d14122d0c360965cc4edf481464a906758b0005b12cb588dab59
+        missing.390: 5cc2c11c11203334b73b745517c774b65361febcd1067491b468e025d10e3a29
+      findings:
+        - shape: added
+          law: contexts/ui/components/list-table.md Rows at 390
+          says: Ở 390 hàng Trong hàng đợi ôn lại ép lời mô tả thành bốn dòng hẹp cạnh nút Bỏ khỏi hàng đợi;
+            lỗi này đã sửa ở chu kỳ trước, nay quay lại vì lệnh của hàng settings không xuống dưới
+            dòng dài.
+          root: grammar
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T22:40:12.838Z
+      shots:
+        new.1440: 5ba65dd981d69c44a52a25a8eafde2d8acf1f1282b34f99ccce916368904316f
+        new.390: a54b7da7a3c8dd867dc7da83474277e67f3f254146f9fa62091c535effdeb587
+        added.1440: 0a5f940207024dc32d8c402e58ad2646df4fa49687d1ba0e1946eeaa28689a89
+        added.390: f60a2917eeb47fafe9d8c7850f81108301d95466579586bd3363e454780a3081
+        missing.1440: c17f91760181d14122d0c360965cc4edf481464a906758b0005b12cb588dab59
+        missing.390: 5cc2c11c11203334b73b745517c774b65361febcd1067491b468e025d10e3a29
+      findings: []

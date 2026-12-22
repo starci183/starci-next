@@ -1,3 +1,4 @@
+import type { IconSource } from "@starci/grammar/common"
 /** The two tools the harness guides and trials are written for, in the order the picker lists them. */
 export const HARNESS_TOOLS = ["claude", "codex"] as const
 
@@ -177,4 +178,40 @@ export type HarnessHubPartView = {
     readonly practising: number
     readonly proved: number
     readonly done: number
+}
+
+/** The way off a harness screen that shows nothing: the words of the control and where it leads. */
+export interface HarnessWayBack {
+    readonly label: string
+    readonly href: string
+}
+
+/** The page notice of a harness screen whose read failed. */
+export interface HarnessPageFailure {
+    readonly reason?: "failed" | "offline" | "missing"
+    readonly message: string
+    readonly description?: string
+    readonly actionLabel: string
+    readonly actionHref?: string
+    readonly onAction?: () => void
+    readonly secondary?: HarnessWayBack
+}
+
+/** The mark a page notice stands under. */
+export interface HarnessPageMark {
+    readonly icon: IconSource
+}
+
+/** The page notice of a harness list that holds nothing. */
+export interface HarnessPageEmpty {
+    readonly media: HarnessPageMark
+    readonly message: string
+    readonly actionLabel: string
+    readonly actionHref: string
+}
+
+/** Both page notices of a harness list; each is undefined while it does not apply. */
+export interface HarnessPageNotices {
+    readonly pageNotice: HarnessPageFailure | undefined
+    readonly pageEmpty: HarnessPageEmpty | undefined
 }

@@ -1,0 +1,42 @@
+schema: 2
+kind: overlay
+title: Kết nối repo để chứng minh
+area: harness
+source: fe/apps/app/src/components/blocks/HarnessBuild
+at: /harness/build/[build]
+parts:
+  title:
+    title: tiêu đề hộp thoại
+  close:
+    title: nút đóng X
+  intro:
+    title: câu giải thích
+  repo-field:
+    title: ô Repo GitHub
+  cancel:
+    title: nút Huỷ
+  bind-disabled:
+    title: nút Kết nối repo đang tắt
+shapes:
+  form:
+    title: Nhập repo
+    has:
+      - title
+      - close
+      - intro
+      - repo-field
+      - cancel
+      - bind-disabled
+    at: /harness/build/agent
+    data: harness/harness-build-bind-repo-form
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:14.142Z
+      shots:
+        form.1440: 19423b39704c1564596414ed4b154ea4b21fd55aae874b2629123e66599ff16c
+        form.390: 71db6cfe309ef9e2c5651dfdf09c3c0fbebba9e51a42a0ab02de977c0a2b8c89
+      findings: []

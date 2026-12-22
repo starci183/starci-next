@@ -1,7 +1,7 @@
 import type { useFormatter, useTranslations } from "next-intl"
 import type { DevicePairing } from "./useDevicePairing"
 import type { McpConnectIssue } from "@/hooks/mcpConnect"
-import type { DeviceRow, DevicesInstallGuide, DevicesLabels, DevicesRule, DevicesTab, TokenRow } from "@/modules/types"
+import type { DeviceRow, DevicesLabels, DevicesTab, TokenRow } from "@/modules/types"
 import { ApiFailure } from "@/modules/failure"
 
 /** Why a pairing step did not go through, as the screen words it; each comes from a stable error code, never a status. */
@@ -41,8 +41,6 @@ export interface RawMcpToken {
 }
 
 const NOW = (): Date => new Date()
-const INSTALL_STEPS = ["prereq", "install", "login", "service", "update", "remove"] as const
-const INSTALL_ERRORS = ["notFound", "node", "permission", "code", "service"] as const
 
 /** Formats a platform identifier into localized words. */
 export const platformWords = (t: DevicesTranslate, platform: string): string =>
@@ -141,6 +139,8 @@ export const devicesLabelsOf = (t: DevicesTranslate): DevicesLabels => ({
     rulesTitle: t("rulesTitle"),
     installTitle: t("install.title"),
     installErrorsTitle: t("install.errorsTitle"),
+    guideLabel: t("guideLabel"),
+    connectMoreTitle: t("connectMoreTitle"),
     allowed: t("allowed"),
     denied: t("denied"),
     closeLabel: t("closeLabel"),
@@ -175,26 +175,3 @@ export const devicesLabelsOf = (t: DevicesTranslate): DevicesLabels => ({
     copied: t("copied"),
     copyFailed: t("copyFailed"),
 })
-
-/** Builds the relay installation guide steps and common errors. */
-export const installOf = (t: DevicesTranslate): DevicesInstallGuide => ({
-    steps: INSTALL_STEPS.map((key) => ({
-        title: t(`install.steps.${key}.title`),
-        command: t(`install.steps.${key}.command`),
-        note: t(`install.steps.${key}.note`),
-    })),
-    errors: INSTALL_ERRORS.map((key) => ({
-        id: key,
-        title: t(`install.errors.${key}.title`),
-        note: t(`install.errors.${key}.note`),
-    })),
-})
-
-/** Builds the CLI permission rules list. */
-export const rulesOf = (t: DevicesTranslate): ReadonlyArray<DevicesRule> =>
-    (["run", "send", "relay", "prove", "files"] as const).map((key) => ({
-        id: key,
-        text: t(`rule.${key}.text`),
-        note: t.has(`rule.${key}.note`) ? t(`rule.${key}.note`) : undefined,
-        isAllowed: key === "run" || key === "send" || key === "relay",
-    }))

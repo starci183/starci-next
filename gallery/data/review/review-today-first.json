@@ -1,0 +1,60 @@
+{
+  "patch": {
+    "ReviewDecks": [
+      [
+        "data.reviewDecks.0.added",
+        false
+      ],
+      [
+        "data.reviewDecks.1.added",
+        false
+      ],
+      [
+        "data.reviewDecks.2.added",
+        false
+      ]
+    ]
+  },
+  "mock": {
+    "ReviewToday": {
+      "data": {
+        "reviewToday": {
+          "date": "2026-12-22",
+          "due": 0,
+          "overdue": 0,
+          "newAvailable": 0,
+          "goal": {
+            "daily": 10,
+            "done": 0
+          },
+          "items": []
+        }
+      }
+    },
+    "ReviewStats": {
+      "data": {
+        "reviewStats": {
+          "activeDaysPerWeek": 4,
+          "recallRateByReview": [
+            {
+              "n": 1,
+              "rate": 0.62
+            },
+            {
+              "n": 2,
+              "rate": 0.74
+            },
+            {
+              "n": 3,
+              "rate": 0.83
+            },
+            {
+              "n": 4,
+              "rate": 0.9
+            }
+          ]
+        }
+      }
+    }
+  }
+}

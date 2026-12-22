@@ -1,0 +1,157 @@
+schema: 2
+kind: block
+title: Tạo dự án
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectNew
+at: /projects/new
+parts:
+  header:
+    title: đường dẫn Dự án, tiêu đề, mô tả
+  name-field:
+    title: ô tên dự án
+  kind-choice:
+    title: "chọn loại: Ứng dụng hoặc Agent"
+  repo-field:
+    title: ô repo GitHub
+  deploy-field:
+    title: ô địa chỉ deploy kèm gợi ý
+  submit:
+    title: nút Tạo dự án (khoá khi chưa có tên, kèm lý do)
+  cancel:
+    title: nút Huỷ
+  commands:
+    title: hàng đóng lệnh chạy trong repo (mở ra có terminal)
+  agent-tool:
+    title: chọn công cụ agent
+  secret-note:
+    title: lời bí mật chỉ hiện một lần
+  secret-field:
+    title: ô bí mật CI có nút sao chép
+  open-project:
+    title: nút chính Mở dự án
+  terminal:
+    title: terminal lệnh và câu StarCi không áp kiến trúc
+  header-created:
+    title: đường dẫn Dự án và tiêu đề, không còn lời dặn điền biểu mẫu
+shapes:
+  form:
+    title: Biểu mẫu ứng dụng
+    has:
+      - header
+      - name-field
+      - kind-choice
+      - repo-field
+      - deploy-field
+      - submit
+      - cancel
+      - commands
+    loading: false
+    data: projects/project-new-form
+  form-agent:
+    title: Biểu mẫu agent
+    has:
+      - header
+      - name-field
+      - kind-choice
+      - repo-field
+      - deploy-field
+      - submit
+      - cancel
+      - commands
+      - agent-tool
+    data: projects/project-new-form-agent
+  created:
+    title: Vừa tạo xong
+    has:
+      - header-created
+      - secret-note
+      - secret-field
+      - open-project
+      - terminal
+    data: projects/project-new-created
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:02:07.643Z
+      shots:
+        form.1440: 2ee293be988e52065663d886bceae4e52ec7f7d62bc3360ca9bfcb6d05ede13f
+        form.390: 35f135cab5bcec7645cd7c48c72ae551ba18acc25a221f0b31e2ccb41adb5952
+        form-agent.1440: 154e64a164061dbcd6fa9fae80116cb58f07d1ca64dfc2c211c5b9db0af3edb1
+        form-agent.390: c147d0b74ed30f05e2ede37e315d1250576cba3139798a67d8ba945f1208c53d
+        created.1440: 460bfe954b27521fe3f10820df3c83ec4c087cb3edbf2c36a1fb19c36017ffc4
+        created.390: ec8a9a8b3114ec282f9e23b00688a1723bfcaebd81afdc09afacc7317ca5b0b2
+      findings:
+        - shape: created
+          law: DISCIPLINE-1
+          says: Tạo xong rồi mà đầu trang vẫn dặn cách điền biểu mẫu; đã bỏ dòng đó.
+          root: page
+          verdict: fixed
+        - shape: created
+          law: CONTENT-1
+          says: Dòng cuối của terminal xuống dòng giữa câu ở 1440; đã rút thành "chưa có".
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:14:16.246Z
+      shots:
+        form.1440: 2ee293be988e52065663d886bceae4e52ec7f7d62bc3360ca9bfcb6d05ede13f
+        form.390: 35f135cab5bcec7645cd7c48c72ae551ba18acc25a221f0b31e2ccb41adb5952
+        form-agent.1440: 154e64a164061dbcd6fa9fae80116cb58f07d1ca64dfc2c211c5b9db0af3edb1
+        form-agent.390: c147d0b74ed30f05e2ede37e315d1250576cba3139798a67d8ba945f1208c53d
+        created.1440: db8506bf0e7c2078296b1ecdcd559eba96f5bf502d476b4ea582586fd57ed690
+        created.390: ec8a9a8b3114ec282f9e23b00688a1723bfcaebd81afdc09afacc7317ca5b0b2
+      findings:
+        - shape: created
+          law: contexts/ui/situations.md
+          says: Terminal cắt dòng lệnh giữa cột ở 390 ("đang / luyện").
+          root: grammar
+          verdict: kept
+          why: Do Terminal của Grammar xuống dòng; đã ghi vào GRAMMAR-NEXT2.md.
+    - n: 3
+      at: 2026-12-22T19:02:04.227Z
+      shots:
+        form.1440: c0bc67b174eb7d72cf2619cb98a05e864462efd518d5f3410326dc8df2a8b058
+        form.390: 178fa6a6172252662e6abf5bdae2694c6f84d95c8f537bae2a1140ba56c8b31e
+        form-agent.1440: 86ccc0aefa6c909a98af9f6e4e56ed98f97c43c3b4e0e7ff12a153c88ec2ed84
+        form-agent.390: 276a313604163e174610ac3a903807547dfceea78ad813c1102c824a231455ef
+        created.1440: 5e4ea4cd6eff180114bfbb8e37c26de3ce36d8c30f3d806b741a5395718692e8
+        created.390: 1bdbedbf6ea87ff3f6c1f8102afad89b94c820b547c6155143e9e62538cd1c90
+      findings:
+        - shape: created
+          law: contexts/ui/situations.md
+          says: Terminal cắt dòng lệnh giữa cột ở 390 ("đang / luyện").
+          root: grammar
+          verdict: fixed
+        - shape: form
+          law: contexts/ui/presentation.md#space
+          says: Nút Huỷ đứng sát nút Tạo dự án hơn mọi cặp nút khác; nay cùng khoảng cách (sửa ở vòng 3).
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:10.513Z
+      shots:
+        form.1440: 8695f8340714c68e4145e264026c843ec94712c6567d085d0322e530715ce378
+        form.390: 0df17bd0757bcb8b28563286aa6d63b26ca436a83b25294c74580b5bc32a0734
+        form-agent.1440: 86eadfebe6f05f7cd9cd80892c92141842b9a63122896e07baba6365830c7930
+        form-agent.390: cd53d01f1b64a2a5ae844d4d90e13cb0cd7c7d162279c636f2266f036c492188
+        created.1440: 6828fd1ebf25b98cb6757cd0784cc201f5b14667244d443103135b8b2036a6e2
+        created.390: 93753b98e08a3d94ec8cbacfc022d2ff9173b0632868c5f7dafa9d10ec3ba0ab
+      findings:
+        - shape: created
+          law: "contexts/ui/content.md"
+          says: "Ở 390 dòng kết quả trong terminal bị mép phải cắt giữa chữ: \"đang luy\"."
+          root: page
+          verdict: fixed
+        - shape: form
+          law: "PROJECT-GALLERY-1"
+          says: "Ảnh cắt mất nửa trên của dòng đường dẫn \"Dự án / Tạo dự án\" ở cả hai bề rộng."
+          root: grammar
+          verdict: fixed
+        - shape: form
+          law: "contexts/ui/presentation.md#space"
+          says: "Nút Huỷ đứng sát nút Tạo dự án hơn mọi cặp nút khác; nay cùng khoảng cách (sửa ở vòng 3)."
+          root: page
+          verdict: fixed

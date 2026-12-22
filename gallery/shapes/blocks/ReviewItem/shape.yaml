@@ -1,0 +1,197 @@
+schema: 2
+kind: block
+title: Một mục cần duyệt
+area: career
+source: fe/apps/app/src/components/blocks/ReviewItem
+at: /review-queue/[itemId]
+parts:
+  header:
+    title: đường dẫn và đầu trang
+  cv-card:
+    title: thẻ dòng CV
+  evidence-grade:
+    title: bằng chứng và điểm AI
+  note:
+    title: ô ghi chú
+  verify:
+    title: nút Xác minh
+  return:
+    title: nút Trả lại kèm ghi chú
+  due-line:
+    title: lời nhắc hạn duyệt
+  details:
+    title: "ba hàng gập: tiêu chí, câu hỏi bảo vệ, lịch sử"
+  revoke-reason:
+    title: ô lý do thu hồi
+  revoke:
+    title: nút Thu hồi
+  header-plain:
+    title: đường dẫn và tên trang
+  missing-notice:
+    title: trạng thái không tìm thấy
+  back-to-queue:
+    title: nút Về hàng đợi
+  forbidden-notice:
+    title: trạng thái không được xem
+  back-to-profile:
+    title: nút Về hồ sơ
+shapes:
+  pending:
+    title: Chờ quyết định
+    has:
+      - header
+      - cv-card
+      - evidence-grade
+      - note
+      - verify
+      - return
+      - due-line
+      - details
+    loading: true
+    at: /review-queue/abc
+    data: career/review-item-pending
+  verified:
+    title: Đã xác minh
+    has:
+      - header
+      - cv-card
+      - evidence-grade
+      - revoke-reason
+      - revoke
+      - details
+    at: /review-queue/abc
+    data: career/review-item-verified
+  missing:
+    title: Không còn mục này
+    has:
+      - header-plain
+      - missing-notice
+      - back-to-queue
+    at: /review-queue/abc
+    data: career/review-item-missing
+  forbidden:
+    title: Không có quyền
+    has:
+      - header-plain
+      - forbidden-notice
+      - back-to-profile
+    at: /review-queue/abc
+    data: career/review-item-forbidden
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:07:18.592Z
+      shots:
+        pending.1440: e60d1ec2bd33e5e7d55743b357571e5255aeb057e6c26a692d076179aa075d65
+        pending.390: c760b6784acfe7f5aff94b0587b134d9e56b2b41f3db98cd04d2a61808cfa8ba
+        verified.1440: e308aed74c8db2b17de191613584a5475aac6cc72f49ab9477f5e6845b298c09
+        verified.390: da00b2269657ebff3d0da09dd0ade0eb42481507ed710f1c852380fd7f4db56d
+        missing.1440: b8c97cca425df5ab87062f839d69d110c09a44e143ed1bec960e32fa00d307ae
+        missing.390: b83a1edc51e0f4c5cd13788bcced81425de3dba62d8776721e917e2bee72fa7d
+        forbidden.1440: f28b1f25dfaa372a40cddbdd2cc2978441e9eea7328247dd378e34ca855bf9e3
+        forbidden.390: 28b20dc22c4120bcdce8270a724a0f2f3d1182f382c7b8666d2998f2225b62e0
+      findings:
+        - shape: pending
+          law: DISCIPLINE-1
+          says: Dòng dưới tên trang lặp lại phần, người học và trạng thái đã có trên thẻ; đã bỏ.
+          root: page
+          verdict: fixed
+        - shape: verified
+          law: DISCIPLINE-1
+          says: Dòng dưới tên trang lặp lại phần, người học và trạng thái đã có trên thẻ; đã bỏ.
+          root: page
+          verdict: fixed
+        - shape: pending
+          law: contexts/ui/composition.md
+          says: Mắt xích cuối là tên mục bị cắt cụt, lặp lại tiêu đề ngay dưới; đã thay bằng Một mục cần
+            duyệt.
+          root: page
+          verdict: fixed
+        - shape: verified
+          law: contexts/ui/composition.md
+          says: Mắt xích cuối là tên mục bị cắt cụt, lặp lại tiêu đề ngay dưới; đã thay bằng Một mục cần
+            duyệt.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:47:25.877Z
+      shots:
+        pending.1440: 4392b9cd66caa220cc313f83c5d780e8efffe3930ffc7c52862281052a648a3b
+        pending.390: e8e063a9abcc663fb50fb0b5afb35a566017d19f921a42615395cd48e51fffcb
+        verified.1440: 7202c5c77724517d289693a6d9fde62fd0bc33ba06f2f6262e46e6e4c6339fde
+        verified.390: dffe3d6c2327e421cf66c945637648996f59156478460240ea7f4144bb5ff596
+        missing.1440: b8c97cca425df5ab87062f839d69d110c09a44e143ed1bec960e32fa00d307ae
+        missing.390: b83a1edc51e0f4c5cd13788bcced81425de3dba62d8776721e917e2bee72fa7d
+        forbidden.1440: 7540d8376a063cc03e7c7ca7a19fc6fbce17b34377b9c576549780d566c802af
+        forbidden.390: f05cb25e2caef84dff799bbb6656b3a667ea9067673819a244902168e8833f62
+      findings:
+        - shape: pending
+          law: contexts/ui/composition.md
+          says: Thẻ mục viết phần học và người học dính nhau (Projects minhan); đã nối bằng chấm giữa, sửa ở
+            vòng 2.
+          root: page
+          verdict: open
+        - shape: verified
+          law: contexts/ui/composition.md
+          says: Thẻ mục viết phần học và người học dính nhau (Projects minhan); đã nối bằng chấm giữa, sửa ở
+            vòng 2.
+          root: page
+          verdict: open
+        - shape: forbidden
+          law: contexts/ui/composition.md
+          says: Nút Về hồ sơ đứng rời dưới thông báo, khác trạng thái không tìm thấy; đã đưa vào trong thông
+            báo cỡ trang, sửa ở vòng 2.
+          root: page
+          verdict: open
+    - n: 3
+      at: 2026-12-22T19:01:57.104Z
+      shots:
+        pending.1440: bc186e8fe4ccd6cdabc214d203623831d7ceae2b806ff12aa1cf5073ba7f54b1
+        pending.390: 4f4d85f134a7c36a3edd594094c4335f7c0e71d801c1e63b6137d5d149e63cf5
+        verified.1440: b70dacf67bcba28cfd38528175e8e3d0c7e5c4f75be54e0f063b0eb6fab4b72b
+        verified.390: 6a6ae2ba2b30e2499b01f2d9928ebbf993aa86e4d22988d08ec7fedf102cc2bb
+        missing.1440: b8c97cca425df5ab87062f839d69d110c09a44e143ed1bec960e32fa00d307ae
+        missing.390: b83a1edc51e0f4c5cd13788bcced81425de3dba62d8776721e917e2bee72fa7d
+        forbidden.1440: 8a14b0bfd5fcc6c041fdbdc3e101a72b21caf78746d616dc7f9d045e4641ad1a
+        forbidden.390: ceb6252a4494a747ecbbd0a17304c7d86fac5b164d0e958dc43988d557624ce1
+      findings:
+        - shape: pending
+          law: contexts/ui/composition.md
+          says: Phần học và người học nay nối bằng chấm giữa.
+          root: page
+          verdict: fixed
+        - shape: verified
+          law: contexts/ui/composition.md
+          says: Phần học và người học nay nối bằng chấm giữa.
+          root: page
+          verdict: fixed
+        - shape: forbidden
+          law: contexts/ui/composition.md
+          says: Nút Về hồ sơ nay nằm trong thông báo cỡ trang.
+          root: page
+          verdict: fixed
+        - shape: pending
+          law: contexts/ui/content.md
+          says: Ví dụ trong ô ghi chú dùng nháy thẳng; nay dùng nháy cong như chữ khác của app (sửa ở vòng 3).
+          root: page
+          verdict: open
+    - n: 4
+      at: 2026-12-22T19:51:18.388Z
+      shots:
+        pending.1440: c95a2a4b6dae04cf5cd62b8013e581be136adbad94c33b7a8718f99836a1f5cd
+        pending.390: ee3dfe7afacdf428b279b781be1d8fc06abeaa405d081f98dace97f9e6f908af
+        verified.1440: ba1fb9bf5d5896f11337a6d92c4cc01a7cd986f892a026ab0ad0e60ba963d51d
+        verified.390: 161ca3fa71220c408e71d83c8ef20644be08b3fcad69dc171881f0339ecfcb3c
+        missing.1440: 6908efe55e6f507ae1d23414a8fbb4a422e2356196ee6d501b11ee7a2736e390
+        missing.390: 43aea9c86fa202b8d78c593212d3a82f1c3609637e820425a9c3c87a69a488da
+        forbidden.1440: a06a06b7644bef08fba59bbaa88dc8c5d402848b93604def8f87e09a8d99f64d
+        forbidden.390: e2928142cca7e0cb9c095bd27684d3ff800c8815f36dd4974b88211427712144
+      findings:
+        - shape: pending
+          law: contexts/ui/content.md
+          says: Ví dụ trong ô ghi chú dùng nháy thẳng; nay dùng nháy cong như chữ khác của app (sửa ở vòng 3).
+          root: page
+          verdict: fixed

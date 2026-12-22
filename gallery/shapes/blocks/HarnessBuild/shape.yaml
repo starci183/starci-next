@@ -1,0 +1,123 @@
+schema: 2
+kind: block
+title: "Harness: một build"
+area: harness
+source: fe/apps/app/src/components/blocks/HarnessBuild
+at: /harness/build/[build]
+parts:
+  breadcrumbs:
+    title: đường dẫn (bấm được)
+  title:
+    title: tên build, mô tả, số e2e
+  tabs:
+    title: bốn tab Tổng quan, Build, Xài, Docs
+  stages-head:
+    title: đầu mục Các chặng kèm số và giờ chạy
+  stage-rows:
+    title: ba chặng kèm số ca và kết quả, mỗi hàng bấm để mở
+  open-stage:
+    title: đầu mục chặng đang mở kèm thứ tự
+  only-open:
+    title: công tắc Chỉ ca chưa xanh
+  cases:
+    title: bảng ca e2e
+  steps:
+    title: "hướng dẫn từng bước: ba bước đầu mở, khối lệnh có nút Sao chép, bước sau là hàng gấp"
+  repo-unbound:
+    title: hàng kết nối repo chưa kết nối kèm nút Kết nối repo
+  support-folded:
+    title: hàng gấp Tải source mẫu và Lần chạy e2e gần nhất
+  pull-command:
+    title: lệnh tải source mẫu mở sẵn ở đầu, có nút sao chép, chú thích và key cần có
+  log-folded:
+    title: hàng gấp Lần chạy e2e gần nhất
+  repo-bound:
+    title: hàng repo đã kết nối kèm tên repo
+  support-bound:
+    title: hàng gấp Tải source mẫu, Lần chạy e2e gần nhất, Audience của workflow
+  locked-alert:
+    title: thông báo chặng đang khóa
+shapes:
+  running:
+    title: Đã chạy, chưa gắn repo
+    has:
+      - breadcrumbs
+      - title
+      - tabs
+      - stages-head
+      - stage-rows
+      - open-stage
+      - only-open
+      - cases
+      - steps
+      - repo-unbound
+      - support-folded
+    loading: true
+    at: /harness/build/agent
+    data: harness/harness-build-running
+  never-run:
+    title: Chưa chạy lần nào
+    has:
+      - breadcrumbs
+      - title
+      - tabs
+      - stages-head
+      - stage-rows
+      - open-stage
+      - only-open
+      - cases
+      - pull-command
+      - steps
+      - repo-unbound
+      - log-folded
+    at: /harness/build/agent
+    data: harness/harness-build-never-run
+  bound:
+    title: Đã gắn repo
+    has:
+      - breadcrumbs
+      - title
+      - tabs
+      - stages-head
+      - stage-rows
+      - open-stage
+      - only-open
+      - cases
+      - steps
+      - repo-bound
+      - support-bound
+    at: /harness/build/agent
+    data: harness/harness-build-bound
+  locked:
+    title: Chặng đang khóa
+    has:
+      - breadcrumbs
+      - title
+      - tabs
+      - stages-head
+      - stage-rows
+      - open-stage
+      - only-open
+      - cases
+      - locked-alert
+      - repo-unbound
+      - support-folded
+    at: /harness/build/agent?stage=memory
+    data: harness/harness-build-locked
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:33.507Z
+      shots:
+        running.1440: 58983cb681276a30fa24a817f521fc25e4c1bdf759da023d23b5b46c8a1a633b
+        running.390: 1d6cfb4ee8c6196d351d3ec0b65bb4625eb4d8a31970da2339d8340bf1de7334
+        never-run.1440: d55d2b13bbb0b3d0ffedf7d979f4d42a5015cfa66a8bd3aad44bfc9c3afdbef8
+        never-run.390: 78ceacc07cff91241429141a686755574e17747f171a039fb92b0a5e368373d5
+        bound.1440: 6d635a0582e1e848b472f055cbeab2c14edcafc037137f89043baef0a34acff1
+        bound.390: 9fe218cdeab79b6c99056e86c87d1306453d24e764071dc9aea572416a06162f
+        locked.1440: 4c6583d74db5a0fb54bf2fe1025dd4a8854a5a36614ea15c3c781a6151aff42e
+        locked.390: 7f39ab799a68ee440ea0b660bcb107dc259c06fd8c7f58a4e16250da6aab8112
+      findings: []

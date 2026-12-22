@@ -56,11 +56,12 @@ const cvLineOf = (input: CvInput, item: Item): ProfileCvLine => ({
     lineState: input.lineStates[item.itemId] ?? "idle",
 })
 
-/** The verified CV lines of the learner with the caption that names the hiring threshold and when the CV link appears. */
-export const cvOf = (input: CvInput): ProfileCvView => ({
-    caption: input.t("cv.caption", { min: input.data.hiringMinVerified }),
-    lines: cvItemsOf(input.data).map((item) => cvLineOf(input, item)),
-})
+/** The verified CV lines of the learner with the caption that names the hiring threshold and, while there is no line, when the CV link appears. */
+export const cvOf = (input: CvInput): ProfileCvView => {
+    const lines = cvItemsOf(input.data).map((item) => cvLineOf(input, item))
+    const key = lines.length === 0 ? "cv.captionNoLines" : "cv.caption"
+    return { caption: input.t(key, { min: input.data.hiringMinVerified }), lines }
+}
 
 /** The combined CV link: the full address, whether it is public and how many verified lines it holds. */
 export const cvLinkOf = (origin: string, data: MyCvLink): ProfileCvLinkView => ({

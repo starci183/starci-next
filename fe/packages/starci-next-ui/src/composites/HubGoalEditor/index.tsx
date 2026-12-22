@@ -1,4 +1,4 @@
-import { Button, Cluster, Select, Stack, Text } from "@starci/grammar/common"
+import { Alert, Button, Dialog, Select, Stack } from "@starci/grammar/common"
 
 /** One choice of the weekly goal. */
 export type HubGoalOption = { readonly id: string; readonly label: string }
@@ -12,16 +12,17 @@ export type HubGoalEditorState = {
 
 /** The fixed words of the goal editor. */
 export type HubGoalEditorLabels = {
-    readonly open: string
+    readonly title: string
+    readonly close: string
     readonly groupLabel: string
     readonly options: ReadonlyArray<HubGoalOption>
     readonly save: string
     readonly cancel: string
-    /** The result of the last save, or empty. */
+    /** Why the last save was refused, or empty. */
     readonly status: string
 }
 
-/** Editing the weekly goal: a command that opens the choices of 2 to 7 days, with save and close. */
+/** The dialog that edits the weekly goal. */
 type HubGoalEditorProps = {
     readonly state: HubGoalEditorState
     readonly labels: HubGoalEditorLabels
@@ -30,17 +31,26 @@ type HubGoalEditorProps = {
     readonly onSave: () => void
 }
 
-/** The weekly-goal control of the streak card. */
-export const HubGoalEditor = (props: HubGoalEditorProps) => {
-    if (!props.state.isOpen) {
-        return (
-            <Button variant="border" onPress={() => props.onOpenChange(true)}>
-                {props.labels.open}
-            </Button>
-        )
-    }
-    return (
+/** The choices of 2 to 7 days, with save and close; a refused save says why above the field. */
+export const HubGoalEditor = (props: HubGoalEditorProps) => (
+    <Dialog
+        isOpen={props.state.isOpen}
+        onOpenChange={props.onOpenChange}
+        title={props.labels.title}
+        closeLabel={props.labels.close}
+        footer={
+            <>
+                <Button variant="border" onPress={() => props.onOpenChange(false)}>
+                    {props.labels.cancel}
+                </Button>
+                <Button variant="primary" onPress={props.onSave} isPending={props.state.isPending}>
+                    {props.labels.save}
+                </Button>
+            </>
+        }
+    >
         <Stack gap="row">
+            {props.labels.status === "" ? null : <Alert tone="negative" title={props.labels.status} />}
             <Select
                 label={props.labels.groupLabel}
                 options={props.labels.options}
@@ -49,15 +59,6 @@ export const HubGoalEditor = (props: HubGoalEditorProps) => {
                     if (value !== null) props.onChoose(value)
                 }}
             />
-            <Cluster gap="inline">
-                <Button variant="border" onPress={props.onSave} isPending={props.state.isPending}>
-                    {props.labels.save}
-                </Button>
-                <Button variant="border" onPress={() => props.onOpenChange(false)}>
-                    {props.labels.cancel}
-                </Button>
-            </Cluster>
-            <Text role="caption">{props.labels.status}</Text>
         </Stack>
-    )
-}
+    </Dialog>
+)

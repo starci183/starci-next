@@ -1,0 +1,86 @@
+schema: 2
+kind: block
+title: Đặt lại mật khẩu
+area: auth
+source: fe/apps/app/src/components/blocks/ResetPassword
+at: /sign-in/reset
+parts:
+  tieu-de:
+    title: tiêu đề và câu phụ
+  o-mat-khau-moi:
+    title: ô mật khẩu mới
+  thuoc-mat-khau:
+    title: thước độ dài mật khẩu
+  o-nhap-lai:
+    title: ô nhập lại mật khẩu
+  nut-hien-hai-o:
+    title: hai nút hiện mật khẩu
+  nut-dat-mat-khau:
+    title: nút Đặt mật khẩu
+  loi-giai-het-han:
+    title: tiêu đề và câu giải thích
+  nut-xin-lien-ket-moi:
+    title: nút Đăng nhập để nhận liên kết mới
+shapes:
+  form:
+    title: Đặt mật khẩu mới
+    has:
+      - tieu-de
+      - o-mat-khau-moi
+      - thuoc-mat-khau
+      - o-nhap-lai
+      - nut-hien-hai-o
+      - nut-dat-mat-khau
+    covers:
+      - lỗi từng ô
+      - chưa thực hiện được lúc này
+    loading: false
+    at: /sign-in/reset?token=sample
+    data: auth/reset-password-form
+  expired:
+    title: Liên kết hết hiệu lực
+    has:
+      - loi-giai-het-han
+      - nut-xin-lien-ket-moi
+    covers:
+      - liên kết đã dùng
+      - hết hạn
+      - thiếu token
+    data: auth/reset-password-expired
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:12.618Z
+      shots:
+        form.1440: 55e287a18de6760e0a9b8a3f55261c7c03077fa1172370512142cd4f44eff737
+        form.390: 40d61c73a03737a4ac2490e3b77b08e1085506880c14e60370a0a7d2d2357778
+        expired.1440: c3f44fe04060a4325053a0a426804cf2913f79423858c242d7815e2bcc95311d
+        expired.390: 866044f6a7de9dc1e406368281564044d840c851c75759e4b8d36667ecc19dd0
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:35.931Z
+      shots:
+        form.1440: 55e287a18de6760e0a9b8a3f55261c7c03077fa1172370512142cd4f44eff737
+        form.390: d3577948f2cfd09572813c7fdc1d2ec57c8f622cd34c37034d49a9ba10f80b79
+        expired.1440: c3f44fe04060a4325053a0a426804cf2913f79423858c242d7815e2bcc95311d
+        expired.390: fa86715f3549fe70b243cedf2908f5464f26d4ed18283b06b4852ec12ca7f000
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:08.702Z
+      shots:
+        form.1440: 55e287a18de6760e0a9b8a3f55261c7c03077fa1172370512142cd4f44eff737
+        form.390: d3577948f2cfd09572813c7fdc1d2ec57c8f622cd34c37034d49a9ba10f80b79
+        expired.1440: c3f44fe04060a4325053a0a426804cf2913f79423858c242d7815e2bcc95311d
+        expired.390: fa86715f3549fe70b243cedf2908f5464f26d4ed18283b06b4852ec12ca7f000
+      findings: []
+    - n: 4
+      at: 2026-12-22T20:23:38.050Z
+      shots:
+        form.1440: e626a84467732b604bb909f18876bd20c46fcd471401846ed401cf35681d8176
+        form.390: 59c1b14fe74304ad82a718f2b2c0fce059f96e32be902e90f33bdadce69f8def
+        expired.1440: db30ee7d1bf6054ed4c6699f240b7f0b2c3d6c9894b2bb80fc0f87537244f610
+        expired.390: bcbcfe6994d885e6249eb69df064b5d256dd783f71d4610b34cfeb2a5f8783da
+      findings: []

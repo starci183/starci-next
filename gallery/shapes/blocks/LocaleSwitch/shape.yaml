@@ -1,0 +1,45 @@
+schema: 2
+kind: block
+title: Nút đổi ngôn ngữ của ứng dụng
+area: auth
+source: fe/apps/app/src/components/blocks/LocaleSwitch
+at: /sign-in
+parts:
+  nut-ngon-ngu:
+    title: nút quả cầu mở danh sách ngôn ngữ
+shapes:
+  globe:
+    title: Nút quả cầu
+    has:
+      - nut-ngon-ngu
+    loading: false
+    data: auth/locale-switch-globe
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:10.842Z
+      shots:
+        globe.1440: 640d869cd3e99790fbae74b9b3133ce54efcfd13434b4afcd920b6624e2135b8
+        globe.390: 3d124ca98d6d8da10e36853e1a4c10c5d486743de9ab6356713ea000f171f790
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:33.519Z
+      shots:
+        globe.1440: 640d869cd3e99790fbae74b9b3133ce54efcfd13434b4afcd920b6624e2135b8
+        globe.390: 3d124ca98d6d8da10e36853e1a4c10c5d486743de9ab6356713ea000f171f790
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:06.090Z
+      shots:
+        globe.1440: 640d869cd3e99790fbae74b9b3133ce54efcfd13434b4afcd920b6624e2135b8
+        globe.390: 3d124ca98d6d8da10e36853e1a4c10c5d486743de9ab6356713ea000f171f790
+      findings: []
+    - n: 4
+      at: 2026-12-22T20:23:27.054Z
+      shots:
+        globe.1440: 21037bbb2fc9a4bff38dbf6d5fdcc8a9f2c27dcfa52148bccdfa2d3928ab6a43
+        globe.390: 1e36e0a10ccaac71e60cb04a233dc942810e980891c2d0994809dd35b6feb045
+      findings: []

@@ -1,0 +1,104 @@
+schema: 2
+kind: page
+title: Một mục cần duyệt
+area: career
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/review-queue/[itemId]/page.tsx
+at: /review-queue/[itemId]
+parts:
+  header:
+    title: Dải đầu trang
+    why: Đường dẫn Hồ sơ / Duyệt kinh nghiệm / mục, tên mục và thông tin của mục nằm trong đầu trang,
+      thay cho liên kết "quay lại" đứng riêng.
+    place: frame
+  panel:
+    title: Bảng duyệt
+    why: "Người duyệt đến để quyết định một mục: dòng CV, bằng chứng, điểm AI, ghi chú rồi Xác minh hoặc
+      Trả lại; tiêu chí, câu hỏi bảo vệ và lịch sử gập sẵn."
+    place: open
+  missing:
+    title: Không còn mục này
+    why: Mục đã bị rút hoặc địa chỉ sai, nên trang chỉ nói vậy và chỉ đường về hàng đợi.
+    place: open
+shapes:
+  item:
+    title: Một mục
+    has:
+      - header
+      - panel
+    loading: true
+    at: /review-queue/abc
+    data: career/review-item-item
+  missing:
+    title: Không còn mục này
+    has:
+      - header
+      - missing
+    at: /review-queue/abc
+    data: career/review-item-missing-shape
+considered:
+  - option: Dùng tên mục làm tiêu đề trang
+    chosen: true
+    why: Canvas đã duyệt làm vậy; tiêu đề chung không nói đang duyệt mục nào.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:07:17.576Z
+      shots:
+        item.1440: aa17037f3d352c59fe72cd8b78fe524e418cf630d8456fc08e35e7a6914eca41
+        item.390: ad15074ad2588c05722c6f2e5af60bd83a70331d090e5d690b3153c16437e3ec
+        missing.1440: 8b22394a43b08856e84e2128f39a7bf76a18cb304910ceb3c222c1f574d1f566
+        missing.390: 11d4df3c48ba0f92be40ec34e628380b57fc8564893e74f41211e181306f8dc1
+      findings:
+        - shape: item
+          law: DISCIPLINE-1
+          says: Dòng dưới tên trang lặp lại phần, người học và trạng thái đã có trên thẻ; đã bỏ.
+          root: page
+          verdict: fixed
+        - shape: item
+          law: contexts/ui/composition.md
+          says: Mắt xích cuối là tên mục bị cắt cụt, lặp lại tiêu đề ngay dưới; đã thay bằng Một mục cần
+            duyệt.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:47:24.772Z
+      shots:
+        item.1440: b2de5035f52b71c5f7f40cb539d98816aa78d8c950ff5365ac354d3ddc4feb1c
+        item.390: df6934db5a0a25bd62dc482c4361c9ba39deb092a7a46444a4ba4bea91bde61f
+        missing.1440: f33f5cccfc6b8fc44d006049f5e1044e1065a52afbde3a806afa9261312d74a0
+        missing.390: e08e15de194c5d459b8ac23eabac17334c77bd31d60b4f27f5d29fbac0090844
+      findings:
+        - shape: item
+          law: contexts/ui/composition.md
+          says: Thẻ mục viết phần học và người học dính nhau (Projects minhan); đã nối bằng chấm giữa, sửa ở
+            vòng 2.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:02:19.752Z
+      shots:
+        item.1440: 83d12d2f33c80a6e8bed14ec8f0044a37e9ac81ac3c04cb7b47e47949aa44adf
+        item.390: ae65f1648726758b2faea7a2e1b8996ecda75bb27fe817fd796eb6a54a364053
+        missing.1440: 0f3e8ea07fcb0b52a4f264eef863b1f0b5d162020cc6fa36f303f8aefa1e4d22
+        missing.390: e08e15de194c5d459b8ac23eabac17334c77bd31d60b4f27f5d29fbac0090844
+      findings:
+        - shape: item
+          law: contexts/ui/composition.md
+          says: Phần học và người học nay nối bằng chấm giữa.
+          root: page
+          verdict: fixed
+        - shape: item
+          law: contexts/ui/content.md
+          says: Ví dụ trong ô ghi chú dùng nháy thẳng; nay dùng nháy cong như chữ khác của app (sửa ở vòng 3).
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:03.172Z
+      shots:
+        item.1440: 45f48da07faf1034275dc607a80ea0dc268827cb896a93f6731bfa80406433e8
+        item.390: 6b90e99580326cb94f4abfe24ab26f76d5ad7aa277a5d83bd4cdc4dec14851c3
+        missing.1440: 0f3e8ea07fcb0b52a4f264eef863b1f0b5d162020cc6fa36f303f8aefa1e4d22
+        missing.390: e08e15de194c5d459b8ac23eabac17334c77bd31d60b4f27f5d29fbac0090844
+      findings: []

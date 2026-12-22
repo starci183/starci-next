@@ -1,0 +1,88 @@
+schema: 2
+kind: block
+title: "Bài lab: các ca happy và unhappy path"
+area: essentials
+source: fe/packages/starci-next-ui/src/composites/CourseCaseLoop
+component: CourseLesson
+at: /essentials/[course]/[lesson]?page=
+parts:
+  dau-bai-lab:
+    title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
+  nut-sang-ca-su-co:
+    title: nút Sang ca sự cố đầu tiên có viền
+  cau-dan:
+    title: câu dẫn, số ca đã qua
+  ca-mo-chua-chay:
+    title: "ca 1 mở: tình huống, điều kiện, lệnh chạy ca kèm nút chép, hàng Kẹt quá đóng"
+  ca-dong-khoa:
+    title: hai ca còn lại đóng ghi Đã khoá
+  dong-tien-do:
+    title: dòng tiến độ
+  bang-file-ban-sua:
+    title: "bảng Những file bạn sửa: nhãn relay, ô chọn file, code kèm nút Sao chép, hai tab Kết quả và
+      Log, trạng thái ca, giờ đồng bộ"
+  ca-mo-khong-dat:
+    title: "ca 1 mở ghi Không đạt: chuyện xảy ra, điều kiện, lệnh chạy ca kèm nút chép, hàng Kẹt quá đóng"
+  ca-dong:
+    title: hai ca còn lại đóng
+  bang-file-khong-dat:
+    title: "bảng file: ô chọn file, nút Sao chép, hai tab, điều kiện không đạt, mong đợi và thực tế"
+  bao-lab-chua-dung:
+    title: thông báo lab chưa dựng kèm nút Về Cài đặt
+  ca-mo-cho-lab:
+    title: ca 1 mở kèm nút chép lệnh và hàng Kẹt quá, hai ca đóng
+shapes:
+  loop:
+    title: Vòng ca, ca đang mở chưa chạy
+    has:
+      - dau-bai-lab
+      - nut-sang-ca-su-co
+      - cau-dan
+      - ca-mo-chua-chay
+      - ca-dong-khoa
+      - dong-tien-do
+      - bang-file-ban-sua
+    covers:
+      - ca đã đạt
+    loading: false
+    at: /essentials/c1/l1?page=happy
+    data: essentials/course-case-loop-loop
+  loop-failing:
+    title: Vòng ca, ca không đạt
+    has:
+      - dau-bai-lab
+      - cau-dan
+      - ca-mo-khong-dat
+      - ca-dong
+      - dong-tien-do
+      - bang-file-khong-dat
+    covers:
+      - ca lỗi khi chạy
+    at: /essentials/c1/l1?page=unhappy
+    data: essentials/course-case-loop-loop-failing
+  loop-waiting:
+    title: Vòng ca, lab chưa dựng
+    has:
+      - dau-bai-lab
+      - nut-sang-ca-su-co
+      - bao-lab-chua-dung
+      - cau-dan
+      - ca-mo-cho-lab
+      - dong-tien-do
+    at: /essentials/c1/l1?page=happy
+    data: essentials/course-case-loop-loop-waiting
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:23.981Z
+      shots:
+        loop.1440: 156099420d945684389b5cce7fae0b669c3eef79739d94fa648757d3fbe77286
+        loop.390: 7665439bb8672f8370c8191714ce2528e855c8ec0b6177ac12a1b7a0c5fa6b56
+        loop-failing.1440: 699d3b01647eeb19d9f5dc4d5e09f51519a7d1a18fdf44366833ac73efe04e97
+        loop-failing.390: 54cee4e39d8c4c9f097b41930fe77b622a754df615a567e2b3da7da0af10e964
+        loop-waiting.1440: 63e72baad9c376c76daee495a36998d4d0376c2e0b47735ac8bd47601dbd4556
+        loop-waiting.390: 7a2f70da2a5bd3aa911b14395a26abccb239820bfb946baaf19c083fbb031d23
+      findings: []

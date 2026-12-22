@@ -32,7 +32,7 @@ export const useCourseCatalogLabels = (): CourseCatalogLabels => {
             label: t("mapLabel"),
             words: {
                 cluster: t("mapCluster"),
-                step: (step) => t("mapStep", { step }),
+                step: (step) => t("mapStep", { step: step + 1 }),
                 count: (ready, total) => t("mapCount", { ready, total }),
                 requires: t("mapLegendRequires"),
                 unlocks: t("mapUnlocks"),

@@ -1,0 +1,116 @@
+schema: 2
+kind: layout
+title: Khung ứng dụng
+area: learn
+source: fe/apps/app/src/features/layouts/AppLayout
+app: app
+at: /
+parts:
+  logo:
+    title: Logo
+  name:
+    title: Tên và dòng phụ
+  locale:
+    title: Nút ngôn ngữ
+  theme:
+    title: Công tắc sáng tối
+  avatar:
+    title: Avatar mở menu tài khoản
+  rail-toggle:
+    title: Nút thu gọn hoặc mở rộng menu
+  menu:
+    title: Menu có chữ
+  body:
+    title: Vùng thân trang
+  menu-rail:
+    title: Menu chỉ có biểu tượng
+  menu-button:
+    title: Nút Mở menu
+shapes:
+  menu-open:
+    title: Menu mở
+    has:
+      - logo
+      - name
+      - locale
+      - theme
+      - avatar
+      - rail-toggle
+      - menu
+      - body
+    widths:
+      - 1440
+    data: learn/app-layout-menu-open
+  menu-collapsed:
+    title: Menu thu gọn
+    has:
+      - logo
+      - name
+      - locale
+      - theme
+      - avatar
+      - rail-toggle
+      - menu-rail
+      - body
+    widths:
+      - 1440
+    data: learn/app-layout-menu-collapsed
+  phone:
+    title: Điện thoại
+    has:
+      - menu-button
+      - logo
+      - name
+      - avatar
+      - body
+    widths:
+      - 390
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:09:37.376Z
+      shots:
+        menu-open.1440: 4a3f8796de6da6389aa3b5d488cafba026ba75496504dadd7a6a685c760016bd
+        menu-collapsed.1440: 566a701dd8fc02325cd8d540b95132ef41c42fd92ae1682fd6f739d50c6ee252
+        phone.390: 5177f09285e68d2664d2347d1c723034426909d820694dcb7a8e00585eaf4620
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:20:19.000Z
+      shots:
+        menu-open.1440: e94699a06038907122b8ba9faaf1076a5ea77e963ad8e36a559c556a43697f7b
+        menu-collapsed.1440: a8b337f02ba67fcced9ca869cad965d4c54e11231ad88bc3b1ad0a9db716aef3
+        phone.390: fff9dfa8222c0eeea21f21ac999ff1601841cec40d992a5a6a5bc6aeab278cda
+      findings:
+        - shape: menu-collapsed
+          law: contexts/ui/components/sidebar.md
+          says: Thanh menu thu gọn mất dấu khoá của mục Projects.
+          root: grammar
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:03:03.577Z
+      shots:
+        menu-open.1440: a517e7b11596120d2e36071bd94cf2f5e5d1853f3755c9c73102ef6679d224b6
+        menu-collapsed.1440: 2fce596b589ab73d4941245c89315a7c459568d257a8709aeb25b3fdc402fbee
+        phone.390: 84b24ec39af2b47a0259eb740de6df09bcf3d598f2975509b2c18812bf00deb5
+      findings:
+        - shape: menu-collapsed
+          law: contexts/ui/components/sidebar.md
+          says: Thanh menu thu gọn mất dấu khoá của mục Dự án; nay dấu khoá đã hiện (thấy ở pages/PlansPage
+            plans.1440).
+          root: grammar
+          verdict: fixed
+        - shape: menu-collapsed
+          law: contexts/ui/components/sidebar.md
+          says: Thanh đã thu gọn mà nút mở vẫn vẽ mũi tên thu vào, chỉ ngược hướng.
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:10.166Z
+      shots:
+        menu-open.1440: a517e7b11596120d2e36071bd94cf2f5e5d1853f3755c9c73102ef6679d224b6
+        menu-collapsed.1440: 8c8da50027a5b12becf91f085fb44042878c1db87f531298525f4b20847726c2
+        phone.390: 84b24ec39af2b47a0259eb740de6df09bcf3d598f2975509b2c18812bf00deb5
+      findings: []

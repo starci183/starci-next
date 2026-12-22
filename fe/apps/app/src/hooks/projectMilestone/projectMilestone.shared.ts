@@ -39,13 +39,19 @@ export const issueWordsOf = (t: Translate, issue: ProjectIssue): string => {
 }
 
 /** The tone of a badge by the state of a concept. */
-const stateToneOf = (state: string): ConceptCardView["stateTone"] => {
-    if (state === "proved") return "success"
-    return state === "practising" ? "warning" : "muted"
+const runStateOf = (state: string): ConceptCardView["runState"] => {
+    if (state === "proved") return "done"
+    return state === "practising" ? "inProgress" : undefined
 }
 
 /** The tone of a chip by the state of its evidence slot. */
-const chipToneOf = (state: string): EvidenceChipView["tone"] => {
+const chipStateOf = (state: string): EvidenceChipView["runState"] => {
+    if (state === "pass") return "done"
+    return state === "fail" ? "error" : undefined
+}
+
+/** The tone of a result by the state of its evidence slot. */
+const resultToneOf = (state: string): "success" | "warning" | "muted" => {
     if (state === "pass") return "success"
     return state === "fail" ? "warning" : "muted"
 }
@@ -63,8 +69,9 @@ const chipsOf = (t: Translate, concept: ConceptRead): ReadonlyArray<EvidenceChip
         id: slot.slot,
         label: t(`milestone.slotShort.${slot.slot}`),
         state: t(`milestone.slotState.${slot.state}`),
-        tone: chipToneOf(slot.state),
+        runState: chipStateOf(slot.state),
         mark: chipMarkOf(t, slot),
+        isProof: slot.state === "pass" && slot.proof,
     }))
 
 /** The card of one concept, from the read. */
@@ -76,7 +83,7 @@ export const conceptCardOf = (t: Translate, concept: ConceptRead): ConceptCardVi
         id: concept.id,
         label: concept.label,
         stateLabel: t(`milestone.conceptState.${concept.state}`),
-        stateTone: stateToneOf(concept.state),
+        runState: runStateOf(concept.state),
         kindLabel: t(`milestone.kind.${concept.kind}`),
         proofLine: t("milestone.proofLine", {
             kinds: concept.slots.map((slot) => t(`milestone.proofKind.${slot.slot}`)).join(" · "),
@@ -121,7 +128,7 @@ const runsOf = (t: Translate, format: Formatter, read: ProjectMilestoneRead): Re
                 concept: concept.label,
                 evidence: t(`milestone.slot.${slot.slot}`),
                 resultLabel: t(`milestone.result.${slot.state}`),
-                resultTone: chipToneOf(slot.state),
+                resultTone: resultToneOf(slot.state),
                 levelLabel: levelOf(t, slot),
                 when: slot.at === null ? "" : format.relativeTime(new Date(slot.at)),
             })),
@@ -134,12 +141,15 @@ export const projectMilestoneViewOf = (
     read: ProjectMilestoneRead,
 ): ProjectMilestoneView => {
     const isDone = read.milestone.conceptCount > 0 && read.milestone.provedCount === read.milestone.conceptCount
+    const isTodo = !isDone && read.milestone.state === "todo"
+    const openLabel = isTodo ? "milestone.conceptState.todo" : "milestone.stateOpen"
+    const openState = isTodo ? undefined : "inProgress"
     return {
         title: read.milestone.title,
         projectName: read.project.name,
         intro: t("milestone.provedLine", { proved: read.milestone.provedCount, count: read.milestone.conceptCount }),
-        stateLabel: t(isDone ? "milestone.stateDone" : "milestone.stateOpen"),
-        stateTone: isDone ? "success" : "warning",
+        stateLabel: t(isDone ? "milestone.stateDone" : openLabel),
+        runState: isDone ? "done" : openState,
         runs: runsOf(t, format, read),
         concepts: read.concepts.map((concept) => conceptCardOf(t, concept)),
     }

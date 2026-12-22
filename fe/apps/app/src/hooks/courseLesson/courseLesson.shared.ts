@@ -168,7 +168,7 @@ export const viewOf = (params: CourseViewParams): CourseLessonView => {
         pattern: patternViewOf(lesson, cases, pages.pattern.words, locale),
         patternLab: patternLabViewOf(lesson, cases, pages.pattern.words, pages.intro.words),
         architecture: architectureViewOf(lesson, pages.architecture.words, locale),
-        architectureRail: architectureRailOf(lesson, pages.architecture.words, locale, shell.next.architecture ?? ""),
+        architectureRail: architectureRailOf(lesson, pages.architecture.words, locale),
         production: route.page === "submit" && params.isPassed ? productionViewOf(lesson, pages.production.words, locale) : undefined,
         audit: route.page === "audit" ? auditViewOf(lesson, pages.audit.words, shell.pages, COURSE_PAGES, locale) : EMPTY_AUDIT,
         auditRail: route.page === "audit" ? auditRailOf(lesson, pages.audit.words) : undefined,

@@ -2,7 +2,6 @@
 
 import type { PageHeaderContent } from "@starci/grammar/common"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
-import { useState } from "react"
 import { harnessHeaderOf, useHarnessCommonLabels, useHarnessTool, type HarnessCommonLabels } from "@/hooks/harness"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessDoctorSwr, useQueryHarnessGuidesSwr, useQueryHarnessTrialsSwr } from "@/hooks/swr"
@@ -28,8 +27,7 @@ export type HarnessUseLabels = {
     readonly doctorCommandLabel: string
     readonly doctorCommandDescription: string
     readonly doctorEmpty: string
-    readonly onlyFailingLabel: string
-    readonly onlyFailingDescription: string
+    readonly doctorOthersTitle: string
     readonly trialsTitle: string
     readonly trialsEmpty: string
     readonly trapColumn: string
@@ -47,7 +45,6 @@ type HarnessUseScreenOn = {
         readonly retryDoctor: () => void
         readonly retryTrials: () => void
         readonly chooseTool: (value: string) => void
-        readonly setOnlyFailing: (isOnlyFailing: boolean) => void
     }
 
 type HarnessUseScreenProps = {
@@ -63,7 +60,6 @@ type HarnessUseScreenProps = {
         readonly common: HarnessCommonLabels
         readonly tool: HarnessTool
         readonly toolOptions: ReadonlyArray<HarnessUseScreenPropsToolOptionsItem>
-        readonly isOnlyFailing: boolean
     }
 
 /** Part 2 of the harness area: three reads that wait and fail on their own. */
@@ -87,7 +83,7 @@ const HARNESS_TRIALS_PLACEHOLDER: ReadonlyArray<HarnessTrialItemView> = [1, 2].m
     summary: "",
     shortcuts: "",
     verdict: "",
-    tone: "muted",
+    state: undefined,
     cost: "~ x",
     command: "",
 }))
@@ -106,17 +102,18 @@ export const useHarnessUseScreen = (): HarnessUseScreen => {
     const guides = useQueryHarnessGuidesSwr(tool, locale)
     const doctor = useQueryHarnessDoctorSwr(tool, locale)
     const trials = useQueryHarnessTrialsSwr(tool, locale)
-    const [isOnlyFailing, setIsOnlyFailing] = useState(false)
     useDocumentTitle(t("title"))
     const words: HarnessUseWords = {
         common,
-        probesSummary: (passed, ran) => t("probesSummary", { passed, ran }),
+        probesSummary: (passed, total) => t("probesSummary", { passed, total }),
+        othersSummary: (passed, skipped) => t("othersSummary", { passed, skipped }),
         fix: t("fix"),
         noShortcuts: t("noShortcuts"),
         never: t("never"),
+        notSeen: t("notSeen"),
         shortcut: (label, isBlocked) => (isBlocked ? t("shortcutBlocked", { label }) : label),
         budget: (usd) => t("budget", { usd: format.number(usd, { style: "currency", currency: "USD" }) }),
-        when: (iso) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }),
+        when: (iso) => t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
     }
     const guidesSlot = slotOfSwr(guides)
     // One failure notice per page: when the guides failed, the other two reads are not drawn.
@@ -145,8 +142,7 @@ export const useHarnessUseScreen = (): HarnessUseScreen => {
                 doctorCommandLabel: t("doctorCommandLabel"),
                 doctorCommandDescription: t("doctorCommandDescription"),
                 doctorEmpty: t("doctorEmpty"),
-                onlyFailingLabel: t("onlyFailingLabel"),
-                onlyFailingDescription: t("onlyFailingDescription"),
+                doctorOthersTitle: t("doctorOthersTitle"),
                 trialsTitle: t("trialsTitle"),
                 trialsEmpty: t("trialsEmpty"),
                 trapColumn: t("trapColumn"),
@@ -159,14 +155,12 @@ export const useHarnessUseScreen = (): HarnessUseScreen => {
             common,
             tool,
             toolOptions: HARNESS_TOOLS.map((each) => ({ id: each, label: common.tools[each] })),
-            isOnlyFailing,
         },
         on: {
             retryGuides: () => void guides.mutate(),
             retryDoctor: () => void doctor.mutate(),
             retryTrials: () => void trials.mutate(),
             chooseTool: (value) => choose(toolOf(value)),
-            setOnlyFailing: setIsOnlyFailing,
         },
     }
 }

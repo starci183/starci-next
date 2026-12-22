@@ -1,0 +1,75 @@
+schema: 2
+kind: page
+title: Ứng dụng, trang bị hỏng
+area: app
+source: fe/apps/app/src/features/pages/AppErrorPage
+at: /sys-error
+parts:
+  khung-ung-dung:
+    title: Thanh đầu trang của ứng dụng
+    place: frame
+    why: Khung chung của ứng dụng vẫn đứng để người đọc đi tiếp nơi khác.
+    actions:
+      - Học
+      - Essentials
+      - Projects
+      - Harness
+      - Hồ sơ
+      - Đổi ngôn ngữ
+      - Đổi sáng tối
+  thong-bao:
+    title: Hình 500, tiêu đề, câu giải thích và lối ra
+    place: open
+    why: Trang hỏng nên việc duy nhất là biết chuyện gì xảy ra và đi tiếp hoặc thử lại.
+    actions:
+      - Về trang chủ
+      - Thử lại
+shapes:
+  broken:
+    title: Vẽ trang bị hỏng
+    has:
+      - khung-ung-dung
+      - thong-bao
+    loading: false
+    at: /sys-error
+    data: app/app-error-page-broken
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:02.770Z
+      shots:
+        broken.1440: a5a2360f68234f5009359de27e25f79adfd63f7185634ee57cd63eae402c833b
+        broken.390: 1bf9485dfcd734c745aa66b0d1d11b2c3c9ec2d2eab65bd826a48846ab7793ec
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:22.863Z
+      shots:
+        broken.1440: 2439cfba4ea17b4caf6e227837169b17c4556ca4d1e3537547fbf5105cacffb6
+        broken.390: 239e503c224effe8505c693ec883efeda9c869c0f34260d0e1732e2e1fe85f80
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:25.534Z
+      shots:
+        broken.1440: aff04f7cb206f4b5a38d942d59dfb9488a09ffee8749736440a9b6d23670d1ca
+        broken.390: 72974e954fb3cc19109db61ed64ea6bf18f8e384cd8b5adf2b423a5a0b1d219b
+      findings:
+        - shape: broken
+          law: contexts/ui/components/illustration.md
+          says: Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền
+            trong suốt.
+          root: page
+          verdict: open
+    - n: 4
+      at: 2026-12-22T19:51:24.768Z
+      shots:
+        broken.1440: a0876ca7cab39277edc1844bcb10356a612c48899694151bb1bfb6c37885d073
+        broken.390: 932e94d5f36a57db15373e6ca0cfe45b065cc777b353662630d447f20bb231bf
+      findings:
+        - shape: broken
+          law: "contexts/ui/components/illustration.md"
+          says: "Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền trong suốt."
+          root: page
+          verdict: fixed

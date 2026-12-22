@@ -10,6 +10,7 @@ import {
     type ExperienceReviewersView,
 } from "@/hooks/swr"
 import { useReviewerAdminLabels } from "./useReviewerAdminLabels"
+import { useReviewerForm } from "./useReviewerForm"
 import { useReviewerWrite } from "./useReviewerWrite"
 import { SIDEBAR_PARTS } from "./experience.shared"
 import { useExperienceReviewWords } from "./useExperienceReviewWords"
@@ -46,18 +47,22 @@ export const useReviewerAdmin = (
     const [assignTo, setAssignTo] = useState(TEACHER_QUEUE)
     const write = useReviewerWrite(() => Promise.all([reviewers.mutate(), reload()]))
     const labels = useReviewerAdminLabels()
+    const { openForm, open, close, send } = useReviewerForm(write)
     const appointCard: AppointReviewerCardProps = {
         labels: labels.appoint,
         parts: SIDEBAR_PARTS.map((part) => ({ id: part, label: words.part(part) })),
         value: form,
         isWorking: write.isWorking,
+        isOpen: openForm === "appoint",
         outcome: write.outcome,
         on: {
+            open: () => open("appoint"),
+            close,
             changeReviewer: (reviewerId) => setForm((value) => ({ ...value, reviewerId: reviewerId.trim() })),
             changeParts: (parts) => setForm((value) => ({ ...value, parts })),
             changeCapacity: (capacity) => setForm((value) => ({ ...value, capacity })),
             submit: () =>
-                void write.run(
+                send(
                     () =>
                         setReviewer.trigger({
                             reviewerId: form.reviewerId,
@@ -82,12 +87,16 @@ export const useReviewerAdmin = (
         selected: assignTo,
         isLoading: reviewers.isLoading,
         isWorking: write.isWorking,
+        isOpen: openForm === "assign",
+        outcome: write.outcome,
         on: {
+            open: () => open("assign"),
+            close,
             select: setAssignTo,
             submit: () => {
                 if (itemId === undefined) return
                 const reviewerId = assignTo === TEACHER_QUEUE ? null : assignTo
-                void write.run(() => assignWrite.trigger({ itemId, reviewerId }), labels.assigned)
+                send(() => assignWrite.trigger({ itemId, reviewerId }), labels.assigned)
             },
         },
     }

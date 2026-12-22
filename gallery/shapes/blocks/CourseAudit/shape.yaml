@@ -1,0 +1,50 @@
+schema: 2
+kind: block
+title: "Bài lab: audit cho dev"
+area: essentials
+source: fe/packages/starci-next-ui/src/composites/CourseAudit
+component: CourseLesson
+at: /essentials/[course]/[lesson]?page=
+parts:
+  dau-bai-lab:
+    title: tiêu đề, dòng số liệu, dãy tab
+  danh-gia-va-cho-sua:
+    title: bảng path, đánh giá trang, cảnh báo, năm chỗ sửa
+  hang-tung-ca-tung-trang:
+    title: hàng đóng từng ca và từng trang
+  du-kien-audit:
+    title: dữ kiện audit trên nền
+shapes:
+  audit:
+    title: Audit (bản dev)
+    has:
+      - dau-bai-lab
+      - danh-gia-va-cho-sua
+      - hang-tung-ca-tung-trang
+      - du-kien-audit
+    loading: false
+    at: /essentials/c1/l1?page=audit
+    data: essentials/course-audit-audit
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:22.791Z
+      shots:
+        audit.1440: c0f08bc57a4ecc937ba3472a994f9d6a68987057aaaf2d5bae95649af229164a
+        audit.390: f303efb058b65bfb3e6cb158cc410165c33916076b8ad18e3f7cd212aa47277a
+      findings:
+        - shape: audit
+          law: contexts/ui/components/list-table.md
+          says: "Ở 390 giá trị trong một hàng của bảng có hai cỡ chữ: Loại và Tác động to hơn Sự cố giả lập,
+            Chứng minh, Tư duy đổi."
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T22:39:58.627Z
+      shots:
+        audit.1440: dda96200ea1eb392fba351df5dade24ec927c1d15f68ade8949a4e9572683f96
+        audit.390: 6834b8e4e7c665042bb1f4b573392ad71de63c31fe308ef2e8a317e1df669d49
+      findings: []

@@ -1,13 +1,14 @@
 "use client"
 
+import type { ConceptEditor } from "@starci-next/ui"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useState } from "react"
 import { projectConceptViewOf, useConceptEvidenceExtras, useProjectConceptLabels } from "@/hooks/projectConcept"
 import { issueWordsOf } from "@/hooks/projectMilestone"
 import { isProjectMissing, useConceptForms, useProjectActions, type ProjectIssue } from "@/hooks/projects"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryProjectMilestoneSwr, useQueryProjectSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { staticsBase } from "@/modules/config"
 import { PROJECT_CONCEPT_PLACEHOLDER, ProjectConceptBase } from "./component"
 
 type Translate = ReturnType<typeof useTranslations>
@@ -47,6 +48,8 @@ export const ProjectConcept = (props: ProjectConceptProps) => {
     }
     const forms = useConceptForms(props.projectId, refresh)
     const actions = useProjectActions(props.projectId, refresh)
+    const [editor, setEditor] = useState<ConceptEditor | null>(null)
+    const closeEditor = (): void => setEditor(null)
     const labels = useProjectConceptLabels(props.projectId, props.milestoneId)
     const extras = useConceptEvidenceExtras({ projectId: props.projectId, conceptId: props.conceptId })
     const view =
@@ -61,21 +64,26 @@ export const ProjectConcept = (props: ProjectConceptProps) => {
             props={{
                 slot: settled,
                 placeholder: PROJECT_CONCEPT_PLACEHOLDER,
-                slotLabels: useSlotLabels()(t("empty")),
+                slotLabels: useSlotLabels()(t("empty"), {
+                    title: t("concept.loadFailed"),
+                    text: t("concept.loadFailedNote"),
+                }),
                 labels,
                 isNotFound: isProjectMissing(milestone.error) || (milestone.data !== undefined && view === undefined),
                 draft: forms.draftOf(props.conceptId),
                 isBusy: forms.pendingId === props.conceptId,
                 isProbing: actions.isProbing,
                 issueWords,
-                staticsBaseUrl: staticsBase(),
+                editor,
             }}
             on={{
                 retry: refresh,
                 write: (key, value) => forms.write(props.conceptId, key, value),
-                savePointer: () => forms.savePointer(props.conceptId),
-                explain: () => forms.explain(props.conceptId),
+                savePointer: () => forms.savePointer(props.conceptId, closeEditor),
+                explain: () => forms.explain(props.conceptId, closeEditor),
                 runProbes: actions.runProbes,
+                openEditor: setEditor,
+                closeEditor,
             }}
         />
     )

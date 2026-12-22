@@ -1,12 +1,14 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
+import { useState } from "react"
 import { useSession } from "@/hooks/auth"
 import { useMcpConnect, type McpConnectIssue } from "@/hooks/mcpConnect"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useDocumentTitle } from "@/hooks/title"
 import type { DevicesPairStep } from "@/modules/types"
-import { CONNECT_AI_PLACEHOLDER, ConnectAiBase, type ConnectAiLabels, type ConnectAiToken } from "./component"
+import { CONNECT_AI_PLACEHOLDER, ConnectAiBase } from "./component"
+import type { ConnectAiLabels, ConnectAiToken } from "./types"
 
 /** The moment relative times are counted from (next-intl asks for it explicitly). */
 const NOW = (): Date => new Date()
@@ -20,6 +22,7 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     endpointHint: t("endpointHint"),
     tokensTitle: t("tokensTitle"),
     tokensEmpty: t("tokensEmpty"),
+    tokensEmptyText: t("tokensEmptyText"),
     tokensLimit: t("tokensLimit"),
     nameLabel: t("nameLabel"),
     namePlaceholder: t("namePlaceholder"),
@@ -40,6 +43,12 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     copy: t("copy"),
     copied: t("copied"),
     copyFailed: t("copyFailed"),
+    createTitle: t("createTitle"),
+    cancel: t("cancel"),
+    closeLabel: t("closeLabel"),
+    claudeSummary: t("claudeSummary"),
+    chatgptSummary: t("chatgptSummary"),
+    boundarySummary: t("boundarySummary"),
 })
 
 const noticeOf = (t: Translate, issue: McpConnectIssue): string => (issue === "none" ? "" : t(`error.${issue}`))
@@ -50,6 +59,7 @@ export const ConnectAi = () => {
     const format = useFormatter()
     const session = useSession()
     const connect = useMcpConnect(session.status === "signed-in")
+    const [isCreateOpen, setIsCreateOpen] = useState(false)
     useDocumentTitle(t("pageTitle"))
     const read = { data: connect.connection, error: connect.connectionError, isLoading: connect.isConnectionLoading }
     const tokensOf = (): ReadonlyArray<ConnectAiToken> =>
@@ -86,10 +96,15 @@ export const ConnectAi = () => {
                 isCreating: connect.isCreating,
                 createdSecret: connect.created?.secret,
                 notice: noticeOf(t, connect.issue),
+                isCreateOpen,
             }}
             on={{
                 changeName: connect.setName,
-                create: connect.create,
+                create: () => {
+                    connect.create()
+                    setIsCreateOpen(false)
+                },
+                openCreate: setIsCreateOpen,
                 revoke: connect.revoke,
                 dismissCreated: connect.dismissCreated,
                 retry: connect.retry,

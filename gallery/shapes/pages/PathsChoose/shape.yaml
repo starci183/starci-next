@@ -1,0 +1,102 @@
+schema: 2
+kind: page
+title: Chọn mục tiêu
+area: paths
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/paths/choose/page.tsx
+at: /paths/choose
+parts:
+  path-cards:
+    title: Thẻ lộ trình
+    why: "Năm vật ngang hàng để so và chọn một: mỗi thẻ có đích, các phần, quy mô."
+    place: open
+    actions:
+      - Xem lộ trình
+  path-dialog:
+    title: Hộp chi tiết lộ trình
+    why: Lời hứa, đích, cách tính xong và các chặng chỉ cần khi cân nhắc một lộ trình.
+    place: dialog
+    actions:
+      - Đóng
+      - Chọn lộ trình
+      - Đổi sang lộ trình này
+      - Mở một bước
+  switch-confirm:
+    title: Hộp xác nhận đổi
+    why: Đổi lộ trình cần một lần xác nhận.
+    place: dialog
+    actions:
+      - Đổi lộ trình
+      - Giữ lộ trình hiện tại
+  save-refused:
+    title: Lưu không thành
+    why: Chỉ hiện khi lưu lựa chọn thất bại, ngay trong hộp người học vừa bấm (chi tiết hoặc xác nhận
+      đổi).
+    place: dialog
+shapes:
+  cards:
+    title: Lưới thẻ
+    has:
+      - path-cards
+      - path-dialog
+      - switch-confirm
+      - save-refused
+    loading: true
+considered:
+  - option: Đặt lại theo LAYOUT-7 và LAYOUT-8 (2026-12-22)
+    chosen: true
+    why: "Giữ thẻ vì là vật để chọn; thẻ gọn lại: lời hứa vào hộp chi tiết, các phần thành một dòng; lỗi
+      lưu thành Alert."
+  - option: Bản vẽ đã duyệt 2026-11-20 (Duyệt hết)
+    chosen: false
+    why: "Mã theo canvas đã duyệt; luật Grammar 0.50: một nút chính, nút cao 40, không minh họa trong
+      thẻ, chỉ SlotView rẽ nhánh tải"
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:01:32.957Z
+      shots:
+        cards.1440: 8465be96e065b57e681d004cc8ef9a20fbbc20173ce59b11a3d1ce5cb8f77830
+        cards.390: de547bdc4e10adff8dea0b4dfc4e70d656bf71ab877a5694a5ada0a9330d7077
+      findings:
+        - shape: cards
+          law: LAYOUT-7
+          root: page
+          says: Năm thẻ lộ trình cùng mở trong màn đầu, công cụ chụp báo quá bốn vùng.
+          verdict: kept
+          why: Đây là một lưới năm vật ngang hàng để so và chọn, không phải năm vùng việc khác nhau.
+    - n: 2
+      at: 2026-12-22T18:36:28.000Z
+      shots:
+        cards.1440: 37a35337e1a51209a7e86586391594a4119f77dafca8e61b9151d92bc482b857
+        cards.390: 4d4067ff023df0754d7b40083c02960310c76cffbea6df560aadccf88e1c9cf5
+      findings:
+        - shape: cards
+          law: chip.choose.repeat
+          says: Đang theo là việc đang chạy nhưng vẽ thành chữ mờ; theo luật chip mới phải là chip running.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:02:11.789Z
+      shots:
+        cards.1440: 9fd63c291e3d92eb5d5fb5902fee55553ff964a14e2f91e31b25ff8ed9896534
+        cards.390: 591f4f4e167338c7b8d46163893f673ead838e84cad4812d211e1033a92eb6c3
+      findings:
+        - shape: cards
+          law: chip.choose.repeat
+          says: Đang theo là việc đang làm nhưng vẫn là chữ mờ; phải là nhãn inProgress cạnh tên (phần chung
+            OutcomePath, đã ghi SHARED-NEXT3.md).
+          root: page
+          verdict: fixed
+        - shape: cards
+          law: contexts/ui/composition.md
+          says: Menu bên không đánh dấu mục nào là trang đang mở (phần chung, đã ghi SHARED-NEXT3.md).
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:17.104Z
+      shots:
+        cards.1440: 1902b84ed87a456de1b3a0a0f8a9ecf09451bb2de6b95d2a55b65d34c9fe1960
+        cards.390: caff1c2eac03b61d1f361f7d8e5a6408b1bcf7ba2e3cef1bd33387510a634c51
+      findings: []

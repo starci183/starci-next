@@ -1,7 +1,7 @@
 import {
+    Accordion,
     Button,
     EmptyNotice,
-    Grid,
     Meter,
     Page,
     SearchField,
@@ -11,102 +11,9 @@ import {
     Text,
     type ListRowData,
 } from "@starci/grammar/common"
-import { SlotView } from "@starci-next/ui"
-import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
-
-interface PracticePatternItemView {
-    readonly id: string
-    readonly title: string
-    readonly position: number
-    readonly description: string
-    readonly percent: number
-    readonly href: string
-}
-
-interface PracticeReadinessView {
-    readonly accepted: number
-    readonly total: number
-}
-
-interface PracticeResumeView {
-    readonly title: string
-    readonly description: string
-    readonly href: string
-}
-
-interface PracticeCatalogLabels {
-    readonly listTitle: string
-    readonly listCaption: string
-    readonly listLabel: string
-    readonly searchLabel: string
-    readonly searchPlaceholder: string
-    readonly filterLabel: string
-    readonly noMatchTitle: string
-    readonly noMatchText: string
-    readonly clearFilters: string
-    readonly readinessTitle: string
-    readonly readinessUnit: string
-    readonly readinessText: string
-    readonly resumeTitle: string
-    readonly resumeAction: string
-    readonly gradingTitle: string
-    readonly grading: ReadonlyArray<string>
-    readonly firstTitle: string
-    readonly firstText: string
-    readonly errorTitle: string
-}
-
-interface PracticeCatalogLinkAction {
-    readonly label: string
-    readonly href: string
-}
-
-interface PracticeCatalogRetryAction {
-    readonly label: string
-    readonly retry: true
-}
-
-type PracticeCatalogHeaderAction = PracticeCatalogLinkAction | PracticeCatalogRetryAction
-
-interface PracticeCatalogHeader {
-    readonly title: string
-    readonly meta: string
-    readonly action: PracticeCatalogHeaderAction | null
-}
-
-interface PracticeCatalogFilterOption {
-    readonly value: string
-    readonly label: string
-    readonly count: number
-}
-
-interface PracticeCatalogData {
-    readonly header: PracticeCatalogHeader
-    readonly slot: DataSlot<ReadonlyArray<PracticePatternItemView>>
-    readonly placeholder: ReadonlyArray<PracticePatternItemView>
-    readonly slotLabels: SlotLabels
-    readonly errorDescription: string
-    readonly labels: PracticeCatalogLabels
-    readonly readiness: PracticeReadinessView
-    readonly resume: PracticeResumeView | null
-    readonly isFirstVisit: boolean
-    readonly query: string
-    readonly filter: "all" | "doing" | "new" | "done"
-    readonly filterOptions: ReadonlyArray<PracticeCatalogFilterOption>
-}
-
-interface PracticeCatalogHandlers {
-    readonly retry: () => void
-    readonly setQuery: (value: string) => void
-    readonly setFilter: (value: string) => void
-    readonly clearFilters: () => void
-}
-
-/** Props for {@link PracticeCatalogBase}: the resolved screen of the catalog. */
-export interface PracticeCatalogBaseProps {
-    readonly props: PracticeCatalogData
-    readonly on: PracticeCatalogHandlers
-}
+import { PracticeGlyph, SlotView } from "@starci-next/ui"
+import { slotFrameOf } from "@/modules/types"
+import type { PracticePatternItemView, PracticeCatalogHeaderAction, PracticeCatalogBaseProps } from "./types"
 
 interface PieceProps {
     readonly screen: PracticeCatalogBaseProps
@@ -119,6 +26,8 @@ interface PatternListProps extends PieceProps {
 
 interface HeaderActionProps {
     readonly action: PracticeCatalogHeaderAction
+    /** True while the unfinished problem holds the page's one primary: the header command steps back. */
+    readonly isSecondary: boolean
 }
 
 interface FirstVisitProps {
@@ -132,12 +41,13 @@ const rowOf = (item: PracticePatternItemView, isLoading: boolean): ListRowData =
     description: item.description,
     leading: { position: item.position },
     href: item.href,
+    ...(item.progress === undefined ? {} : { badges: [item.progress] }),
     detail: <Meter label={item.description} isLabelHidden size="sm" value={item.percent} isLoading={isLoading} />,
 })
 
 const HeaderAction = (props: HeaderActionProps) =>
     "href" in props.action ? (
-        <Button variant="primary" href={props.action.href}>
+        <Button variant={props.isSecondary ? "border" : "primary"} href={props.action.href}>
             {props.action.label}
         </Button>
     ) : null
@@ -156,7 +66,6 @@ const PatternList = (props: PatternListProps) => {
             kind="list"
             title={labels.listTitle}
             headingLevel={2}
-            count={props.rows.length}
             {...(props.rows.length === 0 ? {} : { caption: labels.listCaption })}
             isLoading={props.isLoading}
             filter={
@@ -186,6 +95,7 @@ const PatternList = (props: PatternListProps) => {
                     message={labels.noMatchTitle}
                     description={labels.noMatchText}
                     actionLabel={labels.clearFilters}
+                    actionVariant="border"
                     onAction={on.clearFilters}
                     mark="none"
                     frame="frameless"
@@ -195,88 +105,122 @@ const PatternList = (props: PatternListProps) => {
     )
 }
 
-const Rail = (props: PieceProps) => {
-    const { labels, readiness, resume } = props.screen.props
+/** The problem left unfinished waits on the learner: first on the page, with the one primary. */
+const Resume = (props: PieceProps) => {
+    const { labels, resume } = props.screen.props
+    if (resume === null) return null
     return (
-        <Stack gap="region">
-            <Section title={labels.readinessTitle} headingLevel={2} isLoading={props.isLoading}>
-                <Stack gap="inline">
-                    <Text role="figure" isStrong tabular isLoading={props.isLoading}>
-                        {`${readiness.accepted}`}
-                    </Text>
-                    <Text isLoading={props.isLoading}>{labels.readinessUnit}</Text>
-                    <Text tone="muted" isLoading={props.isLoading}>
-                        {labels.readinessText}
-                    </Text>
-                </Stack>
-            </Section>
-            {resume === null ? null : (
-                <Section
-                    kind="list"
-                    title={labels.resumeTitle}
-                    headingLevel={2}
-                    isLoading={props.isLoading}
-                    items={[
-                        {
-                            id: "resume",
-                            title: resume.title,
-                            description: resume.description,
-                            action: { label: labels.resumeAction, href: resume.href, endArrow: true },
-                            actionPlacement: "below",
-                        },
-                    ]}
-                    empty={resume.title}
-                />
-            )}
-            <Section title={labels.gradingTitle} headingLevel={2} isLoading={props.isLoading}>
-                <Stack gap="inline">
-                    {labels.grading.map((line) => (
-                        <Text key={line} tone="muted">
-                            {line}
-                        </Text>
-                    ))}
-                </Stack>
-            </Section>
-        </Stack>
+        <Section
+            kind="list"
+            layout="settings"
+            title={labels.resumeTitle}
+            headingLevel={2}
+            isLoading={props.isLoading}
+            items={[
+                {
+                    id: "resume",
+                    title: resume.title,
+                    description: resume.description,
+                    action: { label: labels.resumeAction, variant: "primary", href: resume.href },
+                },
+            ]}
+            empty={null}
+        />
     )
 }
 
-/** Draws Practice code: header with primary command, pattern list with search/filters, and readiness rail. */
+/** What is only consulted: the readiness count and how answers are judged, closed, each row saying its answer. */
+const About = (props: PieceProps) => {
+    const { labels } = props.screen.props
+    return (
+        <Accordion
+            label={labels.aboutLabel}
+            headingLevel={2}
+            items={[
+                {
+                    id: "readiness",
+                    title: labels.readinessTitle,
+                    summary: (
+                        <Text tone="muted" isLoading={props.isLoading}>
+                            {labels.readinessSummary}
+                        </Text>
+                    ),
+                    content: <Text>{labels.readinessText}</Text>,
+                },
+                {
+                    id: "grading",
+                    title: labels.gradingTitle,
+                    summary: labels.gradingSummary,
+                    content: (
+                        <Stack gap="inline">
+                            {labels.grading.map((line) => (
+                                <Text key={line}>{line}</Text>
+                            ))}
+                        </Stack>
+                    ),
+                },
+            ]}
+        />
+    )
+}
+
+/** The read failed: the whole page says it once, under the title. */
+const Unread = (props: PracticeCatalogBaseProps) => {
+    const { slot, slotLabels, errorDescription } = props.props
+    const reason = "isError" in slot ? slot.reason : undefined
+    const retry = { actionLabel: slotLabels.retry, actionVariant: "border" as const, onAction: props.on.retry }
+    return (
+        <EmptyNotice
+            scope="page"
+            isError
+            {...(reason === undefined ? {} : { reason })}
+            message={slotLabels.error}
+            description={errorDescription}
+            {...(reason === "missing" ? {} : retry)}
+        />
+    )
+}
+
+/** Draws Practice code in one reading column: the unfinished problem, the patterns with search and filters, then what is consulted. */
 export const PracticeCatalogBase = (props: PracticeCatalogBaseProps) => {
-    const { header, labels, isFirstVisit } = props.props
-    const { slot, placeholder, slotLabels, errorDescription } = props.props
+    const { header, labels, isFirstVisit, resume } = props.props
+    const { slot, placeholder, slotLabels } = props.props
     const { isLoading } = slotFrameOf(slot, placeholder)
     const renderBody = (rows: ReadonlyArray<PracticePatternItemView>, loading: boolean) => (
-        <Grid
-            kind="main-rail"
-            primary={
-                <Stack gap="region">
-                    {isFirstVisit ? <FirstVisit title={labels.firstTitle} text={labels.firstText} /> : null}
-                    <PatternList screen={props} isLoading={loading} rows={rows} />
-                </Stack>
-            }
-            rail={<Rail screen={props} isLoading={loading} />}
-        />
+        <Stack gap="region">
+            {isFirstVisit ? <FirstVisit title={labels.firstTitle} text={labels.firstText} /> : null}
+            <Resume screen={props} isLoading={loading} />
+            <PatternList screen={props} isLoading={loading} rows={rows} />
+            <About screen={props} isLoading={loading} />
+        </Stack>
     )
     return (
         <Page
+            measure="reading"
             isLoading={isLoading}
             header={{
                 title: header.title,
                 titleScale: "standard",
                 breadcrumbs: "root",
                 meta: header.meta,
-                ...(header.action === null ? {} : { actions: <HeaderAction action={header.action} /> }),
+                ...(header.action === null
+                    ? {}
+                    : { actions: <HeaderAction action={header.action} isSecondary={resume !== null} /> }),
             }}
         >
-            <SlotView
-                labels={slotLabels}
-                placeholder={placeholder}
-                slot={slot}
-                errorDescription={errorDescription}
-                onRetry={props.on.retry}
-                render={renderBody}
-            />
+            {"isError" in slot ? (
+                <Unread props={props.props} on={props.on} />
+            ) : (
+                <SlotView
+                    labels={slotLabels}
+                    placeholder={placeholder}
+                    slot={slot}
+                    emptyIconSource={PracticeGlyph}
+                    emptyScope="page"
+                    emptyAction={{ label: labels.emptyAction, href: labels.emptyHref }}
+                    render={renderBody}
+                />
+            )}
         </Page>
     )
 }

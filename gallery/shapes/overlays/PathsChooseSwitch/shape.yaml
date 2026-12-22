@@ -1,0 +1,48 @@
+schema: 2
+kind: overlay
+title: Xác nhận đổi lộ trình
+area: paths
+source: fe/apps/app/src/components/blocks/PathsChoose
+at: /paths/choose
+parts:
+  question:
+    title: câu hỏi Đổi lộ trình?
+  kept-note:
+    title: câu điều được giữ
+  switch-button:
+    title: nút Đổi lộ trình
+  keep-button:
+    title: nút Giữ lộ trình hiện tại
+  refusal:
+    title: cảnh báo lưu không thành
+shapes:
+  confirm:
+    title: Hỏi trước khi đổi
+    has:
+      - question
+      - kept-note
+      - switch-button
+      - keep-button
+    data: paths/paths-choose-switch-confirm
+  refused:
+    title: Đổi không thành
+    has:
+      - question
+      - kept-note
+      - refusal
+      - switch-button
+      - keep-button
+    data: paths/paths-choose-switch-refused
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:19.084Z
+      shots:
+        confirm.1440: 049ec4a6d861e62a1d1d6277f41cec71ca0c5762a63c3c6a458d54952701c0e7
+        confirm.390: ab14ed6cbcd8915a48670eda7b3a3b7a85ea646e47b376782afec53aa06459d5
+        refused.1440: fca6ee5b1033651197ce001e22d2465392c8ab08c06c41e504a8df68bf2bd3f8
+        refused.390: f27967ef9c2be64c9085f83348183db0e46aec408179f59e79c15294f3a3f6c0
+      findings: []

@@ -1,0 +1,50 @@
+schema: 2
+kind: overlay
+title: Hỏi xoá ảnh
+area: profile
+source: fe/apps/app/src/components/blocks/ProfileEdit
+at: /profile/edit
+parts:
+  question:
+    title: câu hỏi và hậu quả
+  remove:
+    title: nút Xoá ảnh
+  keep:
+    title: nút Giữ ảnh
+shapes:
+  confirm:
+    title: Hỏi trước khi xoá ảnh
+    has:
+      - question
+      - remove
+      - keep
+    data: profile/profile-edit-remove-avatar-confirm
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:07.154Z
+      shots:
+        confirm.1440: 2047cd45114b81d614581a8879291093856d366ef6881ce45b7b43126202e633
+        confirm.390: 762f8eecb3db6e0f758c26071b2c321cab3943a2e643b66c02b1a5905a80cc9d
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:21:18.000Z
+      shots:
+        confirm.1440: 49ff8e01118aadf45b9e280faa00689a88e1d59701af3ff51053735096986746
+        confirm.390: 29312f43823e3dc138de727f631ef5aadac2eb5e4e2584696c492eea055427c7
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:13.924Z
+      shots:
+        confirm.1440: 4a8c0a54d672a5fd8b71079d9c55e80ea668dea4d9f3376d37d7ff5e8134a464
+        confirm.390: 29312f43823e3dc138de727f631ef5aadac2eb5e4e2584696c492eea055427c7
+      findings: []
+    - n: 4
+      at: 2026-12-22T19:51:25.781Z
+      shots:
+        confirm.1440: 49ff8e01118aadf45b9e280faa00689a88e1d59701af3ff51053735096986746
+        confirm.390: 29312f43823e3dc138de727f631ef5aadac2eb5e4e2584696c492eea055427c7
+      findings: []

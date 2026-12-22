@@ -1,0 +1,112 @@
+{
+  "patch": {
+    "ReviewDecks": [
+      [
+        "data.reviewDecks.0.added",
+        true
+      ]
+    ]
+  },
+  "actions": [
+    {
+      "click": "text=Đổi"
+    },
+    {
+      "click": "[role=dialog] button[aria-haspopup=listbox]"
+    },
+    {
+      "click": "role=option[name=\"Khác…\"]"
+    }
+  ],
+  "mock": {
+    "ReviewToday": {
+      "data": {
+        "reviewToday": {
+          "date": "2026-12-22",
+          "due": 3,
+          "overdue": 1,
+          "newAvailable": 3,
+          "goal": {
+            "daily": 10,
+            "done": 3
+          },
+          "items": [
+            {
+              "itemId": "card-1",
+              "source": "deck",
+              "status": "learning",
+              "deckTitle": "Idempotency trong thanh toán",
+              "lessonTitle": null,
+              "level": 1,
+              "question": "Vì sao một khoá idempotency phải được lưu trước khi trừ tiền?",
+              "kind": "qa",
+              "reviewCount": 2,
+              "dueOn": "2026-12-20"
+            },
+            {
+              "itemId": "card-2",
+              "source": "deck",
+              "status": "learning",
+              "deckTitle": "Idempotency trong thanh toán",
+              "lessonTitle": null,
+              "level": 1,
+              "question": "Hai request giống nhau đến cùng lúc thì bảng của bạn chặn bằng gì?",
+              "kind": "qa",
+              "reviewCount": 2,
+              "dueOn": "2026-12-22"
+            },
+            {
+              "itemId": "card-3",
+              "source": "deck",
+              "status": "learning",
+              "deckTitle": "Idempotency trong thanh toán",
+              "lessonTitle": null,
+              "level": 1,
+              "question": "Cổng thanh toán trả lời muộn thì đơn hàng nên đứng ở trạng thái nào?",
+              "kind": "qa",
+              "reviewCount": 2,
+              "dueOn": "2026-12-22"
+            },
+            {
+              "itemId": "card-4",
+              "source": "deck",
+              "status": "new",
+              "deckTitle": "Idempotency trong thanh toán",
+              "lessonTitle": null,
+              "level": 1,
+              "question": "Khi nào cần một bước bù thay vì một transaction?",
+              "kind": "qa",
+              "reviewCount": 0,
+              "dueOn": "2026-12-22"
+            }
+          ]
+        }
+      }
+    },
+    "ReviewStats": {
+      "data": {
+        "reviewStats": {
+          "activeDaysPerWeek": 4,
+          "recallRateByReview": [
+            {
+              "n": 1,
+              "rate": 0.62
+            },
+            {
+              "n": 2,
+              "rate": 0.74
+            },
+            {
+              "n": 3,
+              "rate": 0.83
+            },
+            {
+              "n": 4,
+              "rate": 0.9
+            }
+          ]
+        }
+      }
+    }
+  }
+}

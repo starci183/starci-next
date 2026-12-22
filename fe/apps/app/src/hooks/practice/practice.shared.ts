@@ -1,6 +1,6 @@
 import type { useTranslations } from "next-intl"
 import { ApiFailure } from "@/modules/failure"
-import { practiceProblemPath } from "@/modules/routes"
+import { APP_ROUTES, practiceProblemPath } from "@/modules/routes"
 import { PRACTICE_LANGUAGES, type PracticeLanguageId, type PracticeProblemView } from "@/modules/types"
 
 /** The words of the catalog screen. */
@@ -15,15 +15,19 @@ export type PracticeCatalogLabels = {
     readonly noMatchText: string
     readonly clearFilters: string
     readonly readinessTitle: string
-    readonly readinessUnit: string
+    readonly readinessSummary: string
     readonly readinessText: string
     readonly resumeTitle: string
     readonly resumeAction: string
+    readonly aboutLabel: string
     readonly gradingTitle: string
+    readonly gradingSummary: string
     readonly grading: ReadonlyArray<string>
     readonly firstTitle: string
     readonly firstText: string
     readonly errorTitle: string
+    readonly emptyAction: string
+    readonly emptyHref: string
 }
 
 type PracticeCatalogHeaderAction2 = { readonly label: string; readonly retry: true }
@@ -69,20 +73,6 @@ export const languageOptions = (): ReadonlyArray<LanguageOptionsItem> =>
 export const languageOf = (id: string | null | undefined): PracticeLanguageId | undefined =>
     PRACTICE_LANGUAGES.find((each) => each === id)
 
-/** The tone of a difficulty badge; the contract names it EASY, MEDIUM or HARD. */
-export const difficultyToneOf = (difficulty: string): "success" | "warning" | "danger" | "neutral" => {
-    switch (difficulty.toLowerCase()) {
-        case "easy":
-            return "success"
-        case "medium":
-            return "warning"
-        case "hard":
-            return "danger"
-        default:
-            return "neutral"
-    }
-}
-
 /** A technique tag in words: the camelCase id the data carries ("twoPointers") as a sentence-case label ("Two pointers"). */
 export const tagLabelOf = (tag: string): string => {
     const words = tag.replaceAll(/([a-z\d])([A-Z])/g, "$1 $2").toLowerCase()
@@ -114,7 +104,7 @@ export const stripLeadingHeading = (markdown: string): string => {
 type CatalogTranslator = ReturnType<typeof useTranslations<"app.practice.catalog">>
 
 /** Resolves all translated labels for the practice catalog screen. */
-export const practiceCatalogLabelsOf = (t: CatalogTranslator, total: number): PracticeCatalogLabels => ({
+export const practiceCatalogLabelsOf = (t: CatalogTranslator, accepted: number, total: number): PracticeCatalogLabels => ({
     listTitle: t("listTitle"),
     listCaption: t("listCaption"),
     listLabel: t("listLabel"),
@@ -125,15 +115,19 @@ export const practiceCatalogLabelsOf = (t: CatalogTranslator, total: number): Pr
     noMatchText: t("noMatchText"),
     clearFilters: t("clearFilters"),
     readinessTitle: t("readinessTitle"),
-    readinessUnit: t("readinessUnit", { total }),
+    readinessSummary: t("readinessSummary", { accepted, total }),
     readinessText: t("readinessText"),
     resumeTitle: t("resumeTitle"),
     resumeAction: t("resumeAction"),
+    aboutLabel: t("aboutLabel"),
     gradingTitle: t("gradingTitle"),
+    gradingSummary: t("gradingSummary"),
     grading: [t("grading.judge"), t("grading.hints"), t("grading.free")],
     firstTitle: t("firstTitle"),
     firstText: t("firstText"),
     errorTitle: t("errorTitle"),
+    emptyAction: t("emptyAction"),
+    emptyHref: APP_ROUTES.essentials,
 })
 
 type PracticeCatalogTarget = { readonly patternTitle: string; readonly slug: string }
@@ -158,7 +152,7 @@ export const practiceCatalogHeaderOf = (input: PracticeCatalogHeaderInput): Prac
             ? t("metaFirst", { patterns: patternCount, problems: total })
             : t("meta", { patterns: patternCount, problems: total, accepted })
     if (isFailed) return { title: t("pageTitle"), meta: t("metaFree"), action: { label: retryLabel, retry: true } }
-    if (!hasData) return { title: t("pageTitle"), meta: t("metaFree"), action: null }
+    if (!hasData || patternCount === 0) return { title: t("pageTitle"), meta: t("metaFree"), action: null }
     if (target === null) return { title: t("pageTitle"), meta, action: null }
     return {
         title: t("pageTitle"),
@@ -169,3 +163,13 @@ export const practiceCatalogHeaderOf = (input: PracticeCatalogHeaderInput): Prac
         },
     }
 }
+
+/** The words of the Copy command on a code block of the solve page. */
+export type CodeCopyWords = { readonly copy: string; readonly copied: string; readonly copyError: string }
+
+/** Reads the Copy words from the namespace of the solve page. */
+export const codeCopyWordsOf = (t: (key: "copy" | "copied" | "copyError") => string): CodeCopyWords => ({
+    copy: t("copy"),
+    copied: t("copied"),
+    copyError: t("copyError"),
+})

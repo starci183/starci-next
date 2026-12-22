@@ -1,0 +1,98 @@
+schema: 2
+kind: block
+title: Trang Học
+area: learn
+source: fe/apps/app/src/components/blocks/LearnHub
+app: app
+at: /
+parts:
+  page-title:
+    title: tiêu đề Học và dòng số phần học
+  guide-button:
+    title: nút Xem hướng dẫn
+  next-row:
+    title: hàng việc tiếp theo có nút Làm tiếp
+  today-rows:
+    title: các hàng việc hôm nay bấm được có nhãn phần học
+  left-caption:
+    title: dòng còn mấy việc để giữ chuỗi
+  figures:
+    title: "dải hai con số: chuỗi ngày và kinh nghiệm đã xác minh (ô kinh nghiệm bấm được)"
+  part-list:
+    title: danh sách Các phần học bấm được kèm thanh tiến độ
+  path-row:
+    title: Hàng Lộ trình có nút Chọn lộ trình
+  goal-row:
+    title: hàng Mục tiêu tuần có nút Đổi
+  seven-days:
+    title: hàng gấp 7 ngày gần đây bấm mở được
+  all-done-notice:
+    title: dấu đã xong thay danh sách Hôm nay
+  sign-in-notice:
+    title: câu cần đăng nhập và lời giải thích
+  sign-in-button:
+    title: nút Đăng nhập
+shapes:
+  today:
+    title: Còn việc hôm nay
+    has:
+      - page-title
+      - guide-button
+      - next-row
+      - today-rows
+      - left-caption
+      - figures
+      - part-list
+      - path-row
+      - goal-row
+      - seven-days
+    covers:
+      - đang theo lộ trình hay chưa
+      - phần học không đọc được có thêm nút Thử lại
+    loading: true
+    data: learn/learn-hub-today
+  all-done:
+    title: Hôm nay đã xong
+    has:
+      - page-title
+      - guide-button
+      - all-done-notice
+      - figures
+      - part-list
+      - path-row
+      - goal-row
+      - seven-days
+    data: learn/learn-hub-all-done
+  signed-out:
+    title: Chưa đăng nhập
+    has:
+      - page-title
+      - guide-button
+      - sign-in-notice
+      - sign-in-button
+    data: learn/learn-hub-signed-out
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:43.687Z
+      shots:
+        today.1440: 051212d39d81a1210ab09497ba8644998e544f31932ef1e291204d06a21fa82e
+        today.390: a0a2e003107bc0ecbe539b04feae3abc1c7a42db7e554cb1c0422863a11b23e0
+        all-done.1440: a726926608b2a48ead0a8a9341da973f414fdba470abbee8406e4cb6d7a63772
+        all-done.390: 11dea36b5afa3c8f6bdbe8a7006216cf3b5ab86f75d506003e95fbbe9861825a
+        signed-out.1440: ea3f852f2e46467ff5501a5064b515c19a43db2566d0ca67e3d6230d55ca44de
+        signed-out.390: 46ca086b3d81e6002883f9bf8e849faf33a361b36d724f60655581eb1a8d5b9d
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:04.243Z
+      shots:
+        today.1440: 051212d39d81a1210ab09497ba8644998e544f31932ef1e291204d06a21fa82e
+        today.390: c8be9dc308c0eb21eddaa9b2b342470a8bd689bf1671f813507d0d1604044123
+        all-done.1440: a726926608b2a48ead0a8a9341da973f414fdba470abbee8406e4cb6d7a63772
+        all-done.390: eff6156f13d1f628c503f0986e2d8cb46769cd0f3619193183e588cadbbdcb1c
+        signed-out.1440: ea3f852f2e46467ff5501a5064b515c19a43db2566d0ca67e3d6230d55ca44de
+        signed-out.390: 46ca086b3d81e6002883f9bf8e849faf33a361b36d724f60655581eb1a8d5b9d
+      findings: []

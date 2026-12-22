@@ -1,0 +1,159 @@
+schema: 2
+kind: page
+title: Hồ sơ của bạn
+area: profile
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/profile/page.tsx
+at: /profile
+parts:
+  header:
+    title: Tên, gói và nút sửa
+    shows: Ảnh, tên, dòng email · loại học viên · gói, nút viền "Sửa hồ sơ".
+    why: Đây là trang của ai và đang ở gói nào; lệnh sửa là lệnh của trang.
+    place: frame
+    was:
+      - s1
+    actions:
+      - Sửa hồ sơ
+  figures:
+    title: Con số tiến độ
+    shows: Dải số (khái niệm, bài Accepted, chuỗi ngày, kinh nghiệm xác minh) và liên kết Xem tiến độ.
+    why: Đọc ở mỗi lần vào, là câu trả lời "mình đang ở đâu".
+    place: open
+    was:
+      - s4
+    actions:
+      - Xem tiến độ
+      - Mở Kinh nghiệm
+  cv:
+    title: CV đã xác minh
+    shows: "Liên kết CV công khai với công tắc; mỗi dòng một hàng (người ký, ngày, bằng chứng, đang hiện
+      hay không) kèm công tắc và nút sao chép liên kết xác minh. Chưa có dòng: chữ trên nền với biểu
+      tượng Kinh nghiệm và một nút."
+    why: "Thứ người khác sẽ thấy: liên kết CV và từng dòng đã ký, đổi được ngay tại chỗ."
+    place: open
+    was:
+      - s2
+      - s3
+    actions:
+      - Xem CV công khai
+      - Sao chép liên kết CV
+      - Bật hoặc tắt liên kết CV
+      - Bật hoặc tắt từng dòng
+      - Sao chép liên kết xác minh
+      - Xem việc có thể làm
+  account:
+    title: Mục tiêu, máy và gói
+    shows: "Ba hàng: lộ trình mục tiêu, máy đã nối, gói của bạn."
+    why: 'Đọc thường, đổi ở trang khác: mỗi giá trị một hàng và một lệnh. Đọc lỗi thì chỉ hàng đó nói
+      "không tải được" và có Thử lại.'
+    place: setting
+    answer: Tên lộ trình; số máy và trạng thái; gói và ngày hết hạn
+    actions:
+      - Đổi lộ trình
+      - Quản lý máy
+      - Xem Premium
+  edit:
+    title: Sửa hồ sơ
+    shows: Trang profile/edit.
+    why: Là một việc khác (điền và lưu), có trang riêng.
+    place: page
+    to: profile/edit
+    was:
+      - s5
+shapes:
+  profile:
+    title: Hồ sơ
+    has:
+      - header
+      - figures
+      - cv
+      - account
+    loading: true
+    data: profile/profile-page-profile
+considered:
+  - option: Một cột đọc; CV là danh sách dòng gọn; mục tiêu, máy và gói là ba hàng cài đặt
+    chosen: true
+    why: 'Trước đây mỗi dòng CV mang một ô liên kết và một công tắc có chữ, còn mục tiêu là một khối
+      riêng: trang dài mà không trả lời nhanh hơn. Ô sao chép của từng dòng thành nút "Sao chép liên
+      kết xác minh".'
+  - option: Không còn ngăn nền riêng ở cột bên; công tắc một kiểu.
+    chosen: true
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Cho pass vì tên không còn là email
+    chosen: false
+    why: Lỗi email đã hết, nhưng ảnh vẫn không phải trạng thái có dữ liệu, và nhãn trung tính trùng nhãn
+      ô nhập.
+  - option: Mở chu kỳ audit mới sau khi sửa các lens còn mở ở vòng 4
+    chosen: true
+    why: 'Chu kỳ audit cũ: 4 vòng (builder mig-auth-fe, auditor next-ux-auditor, vòng cuối
+      2026-11-20T22:24:04.211Z); lens cuối: order pass, layout open, actionable pass, live pass,
+      words open, states pass, truth open. Sau vòng 4 đã sửa: lề nội dung 288/1408 (Page thường +
+      Grid main-rail thay chrome panes), tên trống hiện "Chưa đặt tên" (khoá
+      app.profile.identity.unnamed), avatar vẽ từ email tài khoản như thanh trên, dòng gói rút gọn
+      không bị cắt ở 390; ảnh chụp bằng học viên cv-multi có ba dòng đã xác minh. Các vòng cũ nằm
+      trong lịch sử git của file này. Mở chu kỳ mới theo đường harness đã duyệt (audit: null, audit
+      run).'
+  - option: "Auditor vòng 2: cho layout pass vì Grammar cho phép Switch compact trong hàng danh sách"
+    chosen: false
+    why: Grammar cho phép compact, nhưng công tắc liên kết CV cũng là hàng cài đặt có nhãn và mô tả; hai
+      kiểu trên một trang trái luật một kiểu cho mỗi phần tử và trái chính summary.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:09.155Z
+      shots:
+        profile.1440: 43eec0e33f20a430882ab428f37a57eb8e919ff57507c0fd1cac120e07b6fd68
+        profile.390: 091a3a3ee37e28d79968337f3e3ae61802d595863f0b789a02113ee42042a99a
+      findings:
+        - shape: profile
+          law: DISCIPLINE-1
+          says: Dòng CV và hàng tài khoản bị cắt chữ; đã sửa trong khối Hồ sơ.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:21:18.000Z
+      shots:
+        profile.1440: 700649a91f8c496c784ec1d9331f631a393100e7672157954fdd5ec892d198aa
+        profile.390: fbdf3fa4dac573a493281793e4665fe57a0d791c6b46912a68271db3428e534e
+      findings:
+        - shape: profile
+          law: DISCIPLINE-1
+          says: Dòng CV và hàng tài khoản không còn bị cắt chữ.
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: chip.choose.repeat
+          says: Mọi dòng CV đều ghi "Đã xác minh" dù đầu mục đã nói; đã bỏ nhãn (sửa ở vòng 2).
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:09:48.656Z
+      shots:
+        profile.1440: 24ce8dfd236bc8a7dd409b4da27626ad2e97318b7709ee805357cc2367583c78
+        profile.390: 04e84c2f36422d381ce63ed75c102f0f113570bd3d4c6950bc3b72373d7366f1
+      findings:
+        - shape: profile
+          law: chip.choose.repeat
+          says: Mọi dòng CV đều ghi "Đã xác minh" dù đầu mục đã nói; đã bỏ nhãn.
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: CONTENT-1
+          says: Mẫu lấy tên một bài học làm tên lộ trình; đã đổi thành Backend / Fullstack (sửa ở vòng 3).
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: CONTENT-1
+          says: Nút "Sao chép liên kết xác minh" khác tên cùng nút ở trang Kinh nghiệm; nay cùng là "Sao chép
+            liên kết" (sửa ở vòng 3).
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:24.878Z
+      shots:
+        profile.1440: c3b19a56ee4580db16ec9aac500e12d968e947261d9cb5004a7a4f3d800ecb67
+        profile.390: 7c2533b98124311524ee3e701a058a2f83693fb9924f874acbe878aac06b44b2
+      findings: []

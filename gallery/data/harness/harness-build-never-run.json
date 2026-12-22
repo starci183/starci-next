@@ -1,0 +1,247 @@
+{
+  "mock": {
+    "HarnessBuild": {
+      "data": {
+        "harnessBuild": {
+          "id": "agent",
+          "order": 1,
+          "title": "AI agent",
+          "summary": "Tự viết vòng lặp agent gọi công cụ, từ source mẫu sơ sài.",
+          "keys": [
+            {
+              "id": "llm",
+              "anyOf": [
+                "ANTHROPIC_API_KEY",
+                "OPENAI_API_KEY"
+              ],
+              "note": null
+            }
+          ],
+          "stageCount": 3,
+          "practisingStages": 2,
+          "provedStages": 0,
+          "state": "PRACTISING",
+          "runtime": {
+            "dir": "agent",
+            "install": "npm i",
+            "e2e": "npm run e2e",
+            "report": "report.json"
+          },
+          "repository": {
+            "bound": false,
+            "repository": null,
+            "bindingId": null,
+            "audience": "starci-next:agent"
+          },
+          "stages": [
+            {
+              "id": "chat",
+              "order": 1,
+              "title": "Gọi mô hình một lượt",
+              "summary": "Nhận câu hỏi, trả câu trả lời.",
+              "state": "NONE",
+              "e2e": [
+                {
+                  "id": "tra-loi-cau-hoi",
+                  "passed": null,
+                  "state": "DONE",
+                  "at": "2026-12-21T09:40:00.000Z",
+                  "commit": "a1b2c3"
+                },
+                {
+                  "id": "giu-lich-su",
+                  "passed": null,
+                  "state": "DONE",
+                  "at": "2026-12-21T09:40:00.000Z",
+                  "commit": "a1b2c3"
+                }
+              ],
+              "steps": [
+                {
+                  "id": "st1",
+                  "order": 1,
+                  "title": "Đọc đề và chạy thử",
+                  "body": "Chạy bộ e2e để thấy ca đang đỏ.",
+                  "run": [
+                    "npm run e2e"
+                  ]
+                },
+                {
+                  "id": "st2",
+                  "order": 1,
+                  "title": "Thêm vòng lặp gọi công cụ",
+                  "body": "Gọi mô hình, chạy công cụ nó chọn, đưa kết quả lại cho mô hình.",
+                  "run": []
+                },
+                {
+                  "id": "st3",
+                  "order": 1,
+                  "title": "Dừng khi đủ",
+                  "body": "Đặt giới hạn số vòng để agent không chạy mãi.",
+                  "run": []
+                },
+                {
+                  "id": "st4",
+                  "order": 1,
+                  "title": "Ghi log từng bước",
+                  "body": "Mỗi lần gọi công cụ ghi một dòng.",
+                  "run": []
+                },
+                {
+                  "id": "st5",
+                  "order": 1,
+                  "title": "Chạy lại e2e",
+                  "body": "Mọi ca của chặng phải xanh.",
+                  "run": [
+                    "npm run e2e -- --stage loop"
+                  ]
+                }
+              ],
+              "lastRunAt": null,
+              "lastWhy": null
+            },
+            {
+              "id": "loop",
+              "order": 2,
+              "title": "Vòng lặp gọi công cụ",
+              "summary": "Agent tự chọn công cụ và chạy tới khi xong.",
+              "state": "NONE",
+              "e2e": [
+                {
+                  "id": "goi-dung-cong-cu",
+                  "passed": null,
+                  "state": "DONE",
+                  "at": "2026-12-21T09:40:00.000Z",
+                  "commit": "a1b2c3"
+                },
+                {
+                  "id": "dung-khi-du",
+                  "passed": null,
+                  "state": "DONE",
+                  "at": "2026-12-21T09:40:00.000Z",
+                  "commit": "a1b2c3"
+                },
+                {
+                  "id": "bao-loi-cong-cu",
+                  "passed": null,
+                  "state": "DONE",
+                  "at": "2026-12-21T09:40:00.000Z",
+                  "commit": "a1b2c3"
+                }
+              ],
+              "steps": [
+                {
+                  "id": "st1",
+                  "order": 1,
+                  "title": "Đọc đề và chạy thử",
+                  "body": "Chạy bộ e2e để thấy ca đang đỏ.",
+                  "run": [
+                    "npm run e2e"
+                  ]
+                },
+                {
+                  "id": "st2",
+                  "order": 1,
+                  "title": "Thêm vòng lặp gọi công cụ",
+                  "body": "Gọi mô hình, chạy công cụ nó chọn, đưa kết quả lại cho mô hình.",
+                  "run": []
+                },
+                {
+                  "id": "st3",
+                  "order": 1,
+                  "title": "Dừng khi đủ",
+                  "body": "Đặt giới hạn số vòng để agent không chạy mãi.",
+                  "run": []
+                },
+                {
+                  "id": "st4",
+                  "order": 1,
+                  "title": "Ghi log từng bước",
+                  "body": "Mỗi lần gọi công cụ ghi một dòng.",
+                  "run": []
+                },
+                {
+                  "id": "st5",
+                  "order": 1,
+                  "title": "Chạy lại e2e",
+                  "body": "Mọi ca của chặng phải xanh.",
+                  "run": [
+                    "npm run e2e -- --stage loop"
+                  ]
+                }
+              ],
+              "lastRunAt": null,
+              "lastWhy": null
+            },
+            {
+              "id": "memory",
+              "order": 3,
+              "title": "Nhớ giữa các lượt",
+              "summary": "Tóm tắt khi context đầy.",
+              "state": "NONE",
+              "e2e": [
+                {
+                  "id": "tom-tat-khi-day",
+                  "passed": null,
+                  "state": "DONE",
+                  "at": "2026-12-21T09:40:00.000Z",
+                  "commit": "a1b2c3"
+                },
+                {
+                  "id": "khong-mat-yeu-cau",
+                  "passed": null,
+                  "state": "DONE",
+                  "at": "2026-12-21T09:40:00.000Z",
+                  "commit": "a1b2c3"
+                }
+              ],
+              "steps": [
+                {
+                  "id": "st1",
+                  "order": 1,
+                  "title": "Đọc đề và chạy thử",
+                  "body": "Chạy bộ e2e để thấy ca đang đỏ.",
+                  "run": [
+                    "npm run e2e"
+                  ]
+                },
+                {
+                  "id": "st2",
+                  "order": 1,
+                  "title": "Thêm vòng lặp gọi công cụ",
+                  "body": "Gọi mô hình, chạy công cụ nó chọn, đưa kết quả lại cho mô hình.",
+                  "run": []
+                },
+                {
+                  "id": "st3",
+                  "order": 1,
+                  "title": "Dừng khi đủ",
+                  "body": "Đặt giới hạn số vòng để agent không chạy mãi.",
+                  "run": []
+                },
+                {
+                  "id": "st4",
+                  "order": 1,
+                  "title": "Ghi log từng bước",
+                  "body": "Mỗi lần gọi công cụ ghi một dòng.",
+                  "run": []
+                },
+                {
+                  "id": "st5",
+                  "order": 1,
+                  "title": "Chạy lại e2e",
+                  "body": "Mọi ca của chặng phải xanh.",
+                  "run": [
+                    "npm run e2e -- --stage loop"
+                  ]
+                }
+              ],
+              "lastRunAt": null,
+              "lastWhy": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,19 +1,17 @@
 import {
+    Accordion,
     Alert,
     Button,
     Cluster,
-    Grid,
     Input,
     Page,
+    RadioGroup,
     Section,
     Select,
     Stack,
-    Stepper,
-    SurfaceCard,
     Terminal,
     Text,
 } from "@starci/grammar/common"
-import { ArtImage, areaArt } from "@starci-next/ui"
 
 /** One choice of a choice list, with the words that explain it. */
 export type ProjectChoice = { readonly id: string; readonly label: string; readonly description?: string }
@@ -26,8 +24,6 @@ export type ProjectNewLabels = {
     readonly description: string
     readonly infoLabel: string
     readonly kindLabel: string
-    readonly stepsLabel: string
-    readonly steps: ReadonlyArray<string>
     readonly trackLabel: string
     readonly name: string
     readonly repo: string
@@ -71,7 +67,6 @@ interface ProjectNewData {
     readonly isCreating: boolean
     readonly issueWords: string
     readonly created: ProjectCreatedView | undefined
-    readonly staticsBaseUrl: string
 }
 
 interface ProjectNewHandlers {
@@ -132,57 +127,42 @@ const Choice = (props: ChoiceProps) => (
     />
 )
 
-/** The kind of the project as two large cards: the chosen one is tinted, each a button that sets it. */
-const KindCards = (props: FormProps) => {
-    const cards = props.props.kinds.map((kind) => ({
-        kind,
-        wholeAction: {
-            kind: "button" as const,
+/** The kind of the project: one of two, each with the words that explain it. */
+const Kind = (props: FormProps) => (
+    <RadioGroup
+        label={props.props.labels.kindLabel}
+        name="project-kind"
+        options={props.props.kinds.map((kind) => ({
+            value: kind.id,
             label: kind.label,
-            press: () => {
-                if (!props.props.isCreating) props.on.set("kind", kind.id)
-            },
-        },
-    }))
-    return (
-        <Stack gap="row">
-            <Text role="label.item">{props.props.labels.kindLabel}</Text>
-            <Grid kind="cards" columns={2}>
-                {cards.map(({ kind, wholeAction }) => (
-                    <SurfaceCard
-                        key={kind.id}
-                        kind="tile"
-                        name={kind.label}
-                        {...(kind.description === undefined ? {} : { description: kind.description })}
-                        {...(props.props.state.kind === kind.id ? { groundTone: "accent" as const } : {})}
-                        wholeAction={wholeAction}
-                    />
-                ))}
-            </Grid>
-        </Stack>
-    )
-}
+            ...(kind.description === undefined ? {} : { description: kind.description }),
+        }))}
+        value={props.props.state.kind}
+        onValueChange={(next) => props.on.set("kind", next)}
+        isDisabled={props.props.isCreating}
+    />
+)
 
 /** What the form needs: the page props and its commands. */
 type FormProps = Pick<ProjectNewBaseProps, "props" | "on">
 
 /** The init panel needs: its words and the project name typed so far. */
-type InitPanelProps = { readonly labels: ProjectNewLabels; readonly name: string; readonly staticsBaseUrl: string }
+type InitPanelProps = { readonly labels: ProjectNewLabels; readonly name: string }
 
 /** The form: name, kind (and the agent tool of an agent), the repo, the deploy address, and the create action. */
 const Form = (props: FormProps) => {
     const { labels, state } = props.props
     return (
-        <Section title={labels.infoLabel} headingLevel={2}>
+        <Section ariaLabel={labels.infoLabel}>
             <TextField id="name" label={labels.name} placeholder={labels.namePlaceholder} {...props} />
-            <KindCards {...props} />
+            <Kind {...props} />
             {state.kind === "agent" ? (
                 <Choice id="track" label={labels.trackLabel} options={props.props.tracks} {...props} />
             ) : null}
             <TextField id="repoUrl" label={labels.repo} placeholder={labels.repoPlaceholder} {...props} />
             <TextField id="deployedUrl" label={labels.deployed} description={labels.deployedHint} {...props} />
             {props.props.issueWords === "" ? null : <Alert tone="negative" title={props.props.issueWords} />}
-            <Cluster gap="identity" wrap>
+            <Cluster gap="inline" wrap>
                 <Button
                     variant="primary"
                     startGlyph="plus"
@@ -204,60 +184,70 @@ const Form = (props: FormProps) => {
     )
 }
 
-/** The init panel: the commands to run in the learner's own repository, as a terminal, and the line that says what StarCi does and does not touch. */
-const InitPanel = (props: InitPanelProps) => (
-    <Section title={props.labels.initTitle} headingLevel={2}>
-        <Stack gap="inline">
-            <Terminal
-                label={props.labels.initTitle}
-                lines={props.labels.initLog.map((line) =>
-                    line.replaceAll("{name}", props.name.trim() === "" ? "my-project" : props.name.trim()),
-                )}
-            />
-            <ArtImage asset={areaArt("projects")} base={props.staticsBaseUrl} />
-            <Text tone="muted">{props.labels.initNote}</Text>
-        </Stack>
-    </Section>
-)
-
-/** What the created section needs: the words and the project just created. */
-type CreatedProps = { readonly labels: ProjectNewLabels; readonly created: ProjectCreatedView }
-
-/** The section shown after the create: the secret once, and the way into the project. */
-const Created = (props: CreatedProps) => (
-    <Section title={props.labels.createdTitle} headingLevel={2}>
-        <Alert tone="informative" title={props.labels.createdText} />
-        <Input
-            id="project-secret"
-            name="secret"
-            label={props.labels.secretLabel}
-            kind="text"
-            value={props.created.secret}
-            isReadOnly
-            isCopyable
-            copyLabel={props.labels.copy}
-            copiedLabel={props.labels.copied}
+/** The commands to run in the learner's own repository, as a terminal, and the line that says what StarCi does and does not touch. */
+const InitSteps = (props: InitPanelProps) => (
+    <Stack gap="inline">
+        <Terminal
+            label={props.labels.initTitle}
+            lines={props.labels.initLog.map((line) =>
+                line.replaceAll("{name}", props.name.trim() === "" ? "my-project" : props.name.trim()),
+            )}
         />
-        <Button variant="primary" href={props.created.href}>
-            {props.labels.openProject}
-        </Button>
-    </Section>
+        <Text tone="muted">{props.labels.initNote}</Text>
+    </Stack>
 )
 
-const stepStateOf = (isCreated: boolean, index: number): "current" | "upcoming" | "complete" => {
-    if (!isCreated) return index === 0 ? "current" : "upcoming"
-    return index < 2 ? "complete" : "current"
+/** What the created section needs: the words, the project just created and the refusal of the address, if any. */
+type CreatedProps = {
+    readonly labels: ProjectNewLabels
+    readonly created: ProjectCreatedView
+    readonly issueWords: string
+    readonly name: string
 }
 
-/** Draws the new-project page: the form on one side, the init panel with the commands of the learner's repository on the other. */
+/** What stands after the create: the secret once, the way into the project and the commands to run next. */
+const Created = (props: CreatedProps) => (
+    <Stack gap="region">
+        <Section title={props.labels.createdTitle} headingLevel={2}>
+            {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
+            <Alert tone="informative" title={props.labels.createdText} />
+            <Input
+                id="project-secret"
+                name="secret"
+                label={props.labels.secretLabel}
+                kind="text"
+                value={props.created.secret}
+                isReadOnly
+                isCopyable
+                copyLabel={props.labels.copy}
+                copiedLabel={props.labels.copied}
+            />
+            <Cluster gap="identity" wrap>
+                <Button variant="primary" href={props.created.href}>
+                    {props.labels.openProject}
+                </Button>
+            </Cluster>
+        </Section>
+        <Section title={props.labels.initTitle} headingLevel={2}>
+            <InitSteps labels={props.labels} name={props.name} />
+        </Section>
+    </Stack>
+)
+
+/**
+ * Draws the new-project page as one narrow column: the form, then the commands of the learner's repository closed below it (their first
+ * line on the closed row). Once created, the secret stands first and the commands open.
+ */
 export const ProjectNewBase = (props: ProjectNewBaseProps) => {
-    const { labels, state } = props.props
-    const isCreated = props.props.created !== undefined
+    const { labels, state, created } = props.props
+    const command = labels.initLog[0]?.replace(/^\$ /, "").replaceAll("{name}", state.name.trim() || "my-project")
     return (
         <Page
+            measure="narrow"
             header={{
                 title: labels.title,
-                description: labels.description,
+                // the sentence says how to fill the form, so it goes once the project exists
+                ...(created === undefined ? { description: labels.description } : {}),
                 breadcrumbs: {
                     label: labels.breadcrumbs,
                     items: [
@@ -267,26 +257,24 @@ export const ProjectNewBase = (props: ProjectNewBaseProps) => {
                 },
             }}
         >
-            <Stepper
-                label={labels.stepsLabel}
-                currentStepId={isCreated ? "step-2" : "step-0"}
-                steps={labels.steps.map((label, index) => ({
-                    id: `step-${index}`,
-                    label,
-                    state: stepStateOf(isCreated, index),
-                }))}
-            />
-            <Grid
-                kind="pair"
-                leading={
-                    props.props.created === undefined ? (
-                        <Form props={props.props} on={props.on} />
-                    ) : (
-                        <Created labels={labels} created={props.props.created} />
-                    )
-                }
-                trailing={<InitPanel labels={labels} name={state.name} staticsBaseUrl={props.props.staticsBaseUrl} />}
-            />
+            {created === undefined ? (
+                <Stack gap="region">
+                    <Form props={props.props} on={props.on} />
+                    <Accordion
+                        label={labels.initTitle}
+                        items={[
+                            {
+                                id: "init",
+                                title: labels.initTitle,
+                                summary: command ?? "",
+                                content: <InitSteps labels={labels} name={state.name} />,
+                            },
+                        ]}
+                    />
+                </Stack>
+            ) : (
+                <Created labels={labels} created={created} issueWords={props.props.issueWords} name={state.name} />
+            )}
         </Page>
     )
 }

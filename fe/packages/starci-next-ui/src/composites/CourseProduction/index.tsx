@@ -1,8 +1,8 @@
-import { Badge, Cluster, CopyField, IconTile, Section, Stack, Sublabel, SurfaceCard, Text } from "@starci/grammar/common"
+import { CopyField, IconTile, Section, Stack, SurfaceCard, Text } from "@starci/grammar/common"
 import { ITEM_TILE, ProjectsGlyph } from "../../leaves/Icon"
 import { ItemLines } from "../ItemLines"
 import { NarrationText, narrationTermsOf } from "../Narration"
-import { LANG_ICONS, Links, Tech, Variants } from "./parts"
+import { Links, techNameOf, Variants } from "./parts"
 import type {
     CourseProductionLabels,
     CourseProductionStandardView,
@@ -34,7 +34,7 @@ const Standard = (props: StandardProps) => {
         <SurfaceCard
             label={labels.standardTitle}
             headingLevel={3}
-            labelEnd={standard.lang === "" || (standard.variants ?? []).length > 0 ? undefined : <Badge tone="neutral">{standard.lang}</Badge>}
+            labelEnd={standard.lang === "" || (standard.variants ?? []).length > 0 ? undefined : <Text tone="muted">{standard.lang}</Text>}
         >
             <Stack gap="section">
                 <Stack gap="identity">
@@ -58,11 +58,7 @@ const Standard = (props: StandardProps) => {
                         <Text as="p" role="label.item">
                             {labels.stackLabel}
                         </Text>
-                        <Cluster gap="identity" align="center">
-                            {(standard.stack ?? []).map((icon) => (
-                                <Tech key={icon} icon={LANG_ICONS[icon] ?? icon} />
-                            ))}
-                        </Cluster>
+                        <Text as="p">{(standard.stack ?? []).map((icon) => techNameOf(icon)).join(" · ")}</Text>
                     </Stack>
                 )}
                 {(standard.libs ?? []).length === 0 ? null : (
@@ -98,14 +94,14 @@ export const CourseProduction = (props: CourseProductionProps) => {
     return (
         // The gift is one section of the submit page, headed like every section of a lesson (title.section 16 / 500, its lead a
         // body line opening it; lessons.md "Type scale"): its parts are the section's sub-sections, one level deeper.
-        <Section title={labels.title} headingLevel={2}>
-            <Stack gap="inline">
+        <Stack gap="section">
+            <Section title={labels.title} headingLevel={2}>
                 <Text as="p" tone="muted">
                     {labels.lead}
                 </Text>
+            </Section>
                 {view.standard === undefined ? null : <Standard standard={view.standard} labels={labels} />}
-                <Stack gap="identity">
-                    <Sublabel>{labels.reposTitle}</Sublabel>
+            <Section sublabel={labels.reposTitle}>
                     <Text as="p" role="caption" tone="muted">{labels.reposNote}</Text>
                     {view.repos.length === 0 ? (
                         <Text as="p" tone="muted">{labels.reposEmpty}</Text>
@@ -125,16 +121,14 @@ export const CourseProduction = (props: CourseProductionProps) => {
                             }))}
                         />
                     )}
-                </Stack>
+            </Section>
                 {view.beyond === "" ? null : (
-                    <Stack gap="identity" measure="reading">
-                        <Sublabel>{labels.beyondTitle}</Sublabel>
+                    <Section sublabel={labels.beyondTitle}>
                         <Text as="p">
                             <NarrationText text={view.beyond} terms={narrationTermsOf([view.beyond], view.terms)[0] ?? []} />
                         </Text>
-                    </Stack>
+                    </Section>
                 )}
-            </Stack>
-        </Section>
+        </Stack>
     )
 }

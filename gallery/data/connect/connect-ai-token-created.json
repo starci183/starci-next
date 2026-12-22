@@ -1,0 +1,52 @@
+{
+  "mock": {
+    "McpTokens": {
+      "data": {
+        "mcpConnectInfo": {
+          "endpoint": "https://next.starci.vn/mcp",
+          "tokenLimit": 5
+        },
+        "mcpTokens": [
+          {
+            "id": "t1",
+            "name": "Claude Code trên MacBook",
+            "hint": "a1b2",
+            "createdAt": "2026-12-21T09:40:00.000Z",
+            "lastUsedAt": "2026-12-21T09:40:00.000Z"
+          },
+          {
+            "id": "t2",
+            "name": "Codex ở nhà",
+            "hint": "9f0c",
+            "createdAt": "2026-12-21T09:40:00.000Z",
+            "lastUsedAt": null
+          }
+        ]
+      }
+    },
+    "CreateMcpToken": {
+      "data": {
+        "createMcpToken": {
+          "id": "t3",
+          "name": "Claude",
+          "hint": "7d2e",
+          "createdAt": "2026-12-21T09:40:00.000Z",
+          "lastUsedAt": null,
+          "secret": "mau-ma-truy-cap-chi-de-chup-anh"
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "click": "button:has-text('Tạo mã')"
+    },
+    {
+      "type": "Claude",
+      "into": "[role=dialog] input"
+    },
+    {
+      "click": "[role=dialog] button:has-text('Tạo mã')"
+    }
+  ]
+}

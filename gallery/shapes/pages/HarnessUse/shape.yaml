@@ -1,0 +1,79 @@
+schema: 2
+kind: page
+title: Harness, Xài
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/use/page.tsx
+at: /harness/use
+parts:
+  head:
+    title: Đường dẫn, tiêu đề, bốn tab
+    why: Biết đang ở phần nào
+    place: frame
+    was:
+      - s1
+  tool:
+    title: Công cụ bạn dùng
+    why: Một giá trị, đổi thì ba danh sách dưới đổi theo
+    place: setting
+    answer: Claude Code
+    actions:
+      - Chọn công cụ
+  doctor:
+    title: Kiểm tra máy với harness doctor
+    why: "Trạng thái máy: điều kiện chưa đạt đứng mở kèm cách sửa, rồi lệnh chạy lại"
+    place: open
+    urgent: true
+    was:
+      - s3
+    actions:
+      - Sao chép lệnh
+      - Xem cách sửa
+  doctor-others:
+    title: Điều kiện còn lại
+    why: Đạt rồi thì chỉ cần biết số; thay cho công tắc Chỉ điều kiện chưa đạt
+    place: accordion
+    answer: 2 đã đạt, 1 chưa chạy
+  guides:
+    title: Hướng dẫn
+    why: Bài đọc của công cụ đang chọn
+    place: open
+    was:
+      - s2
+    actions:
+      - Mở bài
+  trials:
+    title: Bẫy thử agent
+    why: Bảng để so các bẫy với nhau; không gấp hàng đang so
+    place: open
+    was:
+      - s4
+shapes:
+  use:
+    title: Phần Xài
+    has:
+      - head
+      - tool
+      - doctor
+      - doctor-others
+      - guides
+      - trials
+    loading: true
+    data: harness/harness-use-use
+considered:
+  - option: Chọn công cụ là Select (dropdown); công tắc một kiểu; nút một cỡ 40px.
+    chosen: false
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select (dropdown, chủ sản phẩm chốt ngày 24/11)."
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: việc đang hỏng lên trước, điều kiện đã đạt gấp lại"
+    chosen: true
+    why: Đầu trang trả lời máy đang sai gì và sửa thế nào
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:20.768Z
+      shots:
+        use.1440: 0e956f4cab1211d0e9635e31edc469c2ecfcec4f6f258be3c8257ff8a289e215
+        use.390: 9525d0889295331d9e5221b5dcfc969f222631bc534e3b1cec9f56a1db773299
+      findings: []

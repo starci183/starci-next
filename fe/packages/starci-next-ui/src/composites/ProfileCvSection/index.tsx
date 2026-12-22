@@ -5,12 +5,14 @@ import {
     Section,
     Stack,
     Switch,
-    Text,
     type ListRowData,
 } from "@starci/grammar/common"
+import { ExperienceGlyph } from "../../leaves/Icon"
+import { CvLineDetail } from "./detail"
 import { SlotView, type DataSlot, type SlotLabels } from "../SlotView"
 import {
     CV_PLACEHOLDER,
+    type CopiedLine,
     type ProfileCvLine,
     type ProfileCvLinkView,
     type ProfileHubLabels,
@@ -26,6 +28,7 @@ export {
     PLAN_PLACEHOLDER,
 } from "./types"
 export type {
+    CopiedLine,
     ProfileCvLine,
     ProfileCvLinkView,
     ProfileCvView,
@@ -42,6 +45,7 @@ export type {
 export interface ProfileCvHandlers {
     readonly setPublic: (isPublic: boolean) => void
     readonly toggleLine: (itemId: string) => void
+    readonly copyLink: (itemId: string, url: string) => void
     readonly retry: () => void
 }
 
@@ -51,6 +55,7 @@ interface ProfileCvSectionProps {
     readonly slotLabels: SlotLabels
     readonly views: ProfileHubViews
     readonly isCvLinkBusy: boolean
+    readonly copied: CopiedLine | undefined
     readonly on: ProfileCvHandlers
 }
 
@@ -64,43 +69,38 @@ interface CvLinkBlockProps {
 
 const settledOf = <T,>(slot: DataSlot<T>): T | undefined => ("items" in slot ? slot.items : undefined)
 
-const cvRowOf = (
-    line: ProfileCvLine,
-    labels: ProfileHubLabels,
-    on: ProfileCvHandlers,
-    isLoading: boolean,
-): ListRowData => ({
+const lineStateOf = (line: ProfileCvLine, labels: ProfileHubLabels): string => {
+    if (line.lineState === "saving") return labels.lineSaving
+    return line.isPublic ? labels.lineShown : labels.lineHidden
+}
+
+const copyLabelOf = (line: ProfileCvLine, props: ProfileCvSectionProps): string => {
+    if (props.copied?.itemId !== line.itemId) return props.labels.lineCopy
+    return props.copied.isDone ? props.labels.lineCopied : props.labels.cvLinkCopyError
+}
+
+/** One signed line: what it rests on, whether it shows on the public CV, and the link that proves it. */
+const cvRowOf = (line: ProfileCvLine, props: ProfileCvSectionProps): ListRowData => ({
     id: line.itemId,
     title: line.line,
-    badges: [
-        { label: labels.verified, tone: "success" },
-        { label: line.part, tone: "neutral" },
-    ],
-    detail: (
-        <Stack gap="row">
-            <Text tone="muted" isLoading={isLoading}>
-                {[line.signed, line.evidence].filter((part) => part !== "").join(" · ")}
-            </Text>
-            <CopyField
-                label={labels.verifyLinkLabel}
-                value={line.url}
-                copyLabel={labels.cvLinkCopy}
-                copiedLabel={labels.cvLinkCopied}
-                copyErrorLabel={labels.cvLinkCopyError}
-                isLoading={isLoading}
-            />
-            <Switch
-                kind="compact"
-                label={labels.lineShown}
-                description={line.lineState === "saving" ? labels.lineSaving : labels.lineShownHint}
-                {...(line.lineState === "failed" ? { errorMessage: labels.lineFailed } : {})}
-                isSelected={line.isPublic}
-                isDisabled={line.lineState === "saving"}
-                onSelectedChange={() => on.toggleLine(line.itemId)}
-                isLoading={isLoading}
-            />
-        </Stack>
+    description: [line.part, lineStateOf(line, props.labels)].filter(Boolean).join(" · "),
+    detail: <CvLineDetail line={line} failedLabel={props.labels.lineFailed} />,
+    control: (
+        <Switch
+            kind="compact"
+            label={props.labels.lineShown}
+            isLabelHidden
+            isSelected={line.isPublic}
+            isDisabled={line.lineState === "saving"}
+            onSelectedChange={() => props.on.toggleLine(line.itemId)}
+        />
     ),
+    action: {
+        label: copyLabelOf(line, props),
+        variant: "border",
+        press: () => props.on.copyLink(line.itemId, line.url),
+    },
+    actionPlacement: "foot",
 })
 
 const CvLinkBlock = (props: CvLinkBlockProps) => (
@@ -155,6 +155,7 @@ export const ProfileCvSection = (props: ProfileCvSectionProps) => {
                         isLoading={isLoading}
                     >
                         <EmptyNotice
+                            media={{ icon: ExperienceGlyph }}
                             message={props.labels.cvEmptyTitle}
                             description={props.labels.cvEmpty}
                             frame="frameless"
@@ -187,7 +188,7 @@ export const ProfileCvSection = (props: ProfileCvSectionProps) => {
                             kind="list"
                             ariaLabel={props.labels.cvTitle}
                             isLoading={isLoading}
-                            items={cv.lines.map((line) => cvRowOf(line, props.labels, props.on, isLoading))}
+                            items={cv.lines.map((line) => cvRowOf(line, props))}
                             empty={null}
                         />
                     </Stack>

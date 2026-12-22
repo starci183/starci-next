@@ -1,4 +1,4 @@
-import type { BadgeTone } from "@starci/grammar/common"
+import type { BadgeTone, InlineStatusState } from "@starci/grammar/common"
 import type { ReviewPreviewView } from "@starci-next/ui"
 
 /** One chip of an item card, already in words: the proof it rests on or who signs it. */
@@ -27,7 +27,7 @@ export type ExperienceCardView = {
     /** The source: Essentials, Du an, Harness or Practice. */
     readonly source: string
     readonly state: string
-    readonly stateTone: BadgeTone
+    readonly runState: InlineStatusState | undefined
     /** The date at the head's end: who signed when, when it was sent, graded or returned. */
     readonly dateText: string
     readonly title: string
@@ -69,6 +69,8 @@ export type ExperienceClaimView = {
     readonly title: string
     readonly description: string
     readonly isBusy: boolean
+    /** Why the claim failed, in words; absent when it did not. */
+    readonly notice?: string
 }
 
 /** The learner's list as it is drawn. */

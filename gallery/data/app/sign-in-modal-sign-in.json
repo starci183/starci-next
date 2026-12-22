@@ -1,0 +1,8 @@
+{
+  "guest": true,
+  "actions": [
+    {
+      "click": "main button:has-text('Đăng nhập')"
+    }
+  ]
+}

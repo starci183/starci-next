@@ -1,5 +1,6 @@
 "use client"
 
+import type { InlineStatusState } from "@starci/grammar/common"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
@@ -22,19 +23,21 @@ export type PracticePatternState = "new" | "doing" | "done"
 /** The filter chips of the list: every pattern, or the patterns in one state. */
 export type PracticeCatalogFilter = "all" | "doing" | "new" | "done"
 
+/** The state chip of a started pattern: its word and how it is drawn. */
+export type PracticePatternProgress = { readonly label: string; readonly state: InlineStatusState }
+
 /** One pattern as the list draws it. */
 export type PracticePatternItemView = {
     readonly id: string
     readonly title: string
     readonly position: number
     readonly description: string
+    /** How far the pattern is, once the learner has started it; a pattern not started says nothing. */
+    readonly progress: PracticePatternProgress | undefined
     /** The share of the pattern's problems accepted, 0 to 100. */
     readonly percent: number
     readonly href: string
 }
-
-/** The numbers of the readiness card. */
-export type PracticeReadinessView = { readonly accepted: number; readonly total: number }
 
 /** The problem the learner left unfinished, in words. */
 export type PracticeResumeView = { readonly title: string; readonly description: string; readonly href: string }
@@ -55,7 +58,6 @@ type PracticeCatalogScreenProps = {
         readonly slotLabels: SlotLabels
         readonly errorDescription: string
         readonly labels: PracticeCatalogLabels
-        readonly readiness: PracticeReadinessView
         readonly resume: PracticeResumeView | null
         readonly isFirstVisit: boolean
         readonly query: string
@@ -75,6 +77,7 @@ const PRACTICE_CATALOG_PLACEHOLDER: ReadonlyArray<PracticePatternItemView> = [1,
     title: "xxxxxxxxxxxx",
     position: n,
     description: "xxxxxxxxxxxxxxxx",
+    progress: undefined,
     percent: 0,
     href: `/${n}`,
 }))
@@ -132,14 +135,16 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
         patterns.filter(
             (pattern) => (each === "all" || stateById.get(pattern.patternId) === each) && matchesSearch(pattern.title),
         ).length
+    const progressOf = (state: PracticePatternState | undefined): PracticePatternProgress | undefined => {
+        if (state === "done") return { label: t("filters.done"), state: "done" }
+        return state === "doing" ? { label: t("filters.doing"), state: "inProgress" } : undefined
+    }
     const items = patterns.map((pattern, index): PracticePatternItemView => ({
         id: pattern.patternId,
         title: pattern.title,
         position: index + 1,
-        description: t(`rowState.${stateById.get(pattern.patternId) ?? "new"}`, {
-            accepted: pattern.acceptedCount,
-            total: pattern.problemCount,
-        }),
+        description: t("row", { accepted: pattern.acceptedCount, total: pattern.problemCount }),
+        progress: progressOf(stateById.get(pattern.patternId)),
         percent: pattern.problemCount === 0 ? 0 : Math.round((pattern.acceptedCount / pattern.problemCount) * 100),
         href: practicePatternPath(pattern.patternId),
     }))
@@ -166,13 +171,14 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
     })
     return {
         props: {
-            header,
-            slot: settledListSlot(mapSlot(catalog, () => shown)),
+            // When the next problem is the unfinished one, its row is the one command: the header does not say it twice.
+            header: target !== null && target.slug === resumeRead?.slug ? { ...header, action: null } : header,
+            // No pattern at all is the page's own empty notice; a filter with no match stays the list's.
+            slot: "isEmpty" in catalog ? { isEmpty: true } : settledListSlot(mapSlot(catalog, () => shown)),
             placeholder: PRACTICE_CATALOG_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("errorTitle") },
             errorDescription: t("errorText"),
-            labels: practiceCatalogLabelsOf(t, total),
-            readiness: { accepted, total },
+            labels: practiceCatalogLabelsOf(t, accepted, total),
             resume: resumeViewOf(resumeRead, t),
             isFirstVisit: read.data !== undefined && accepted === 0 && resumeRead === null,
             query,

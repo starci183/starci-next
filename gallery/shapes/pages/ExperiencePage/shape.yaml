@@ -1,0 +1,134 @@
+schema: 2
+kind: page
+title: Trang Kinh nghiệm
+area: career
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/experience/page.tsx
+at: /experience
+parts:
+  header:
+    title: Đường dẫn, số liệu và tab trạng thái
+    shows: Hồ sơ / Kinh nghiệm, dòng sự kiện, tab trạng thái có đếm.
+    why: Nói đang có gì đã xác minh, chờ gì.
+    place: frame
+    was:
+      - s1
+      - s2
+    actions:
+      - Chọn trạng thái
+      - Về Hồ sơ
+  source:
+    title: Lọc theo nguồn
+    shows: Ô chọn Nguồn có đếm.
+    why: Bộ lọc của danh sách, gọn thành ô chọn để không chồng hai dải tab.
+    place: frame
+    actions:
+      - Chọn nguồn
+  waiting:
+    title: Chờ bạn
+    shows: Mỗi việc một hàng với một nút; hàng bị trả lại hiện nguyên lời thầy.
+    why: "Đang chờ chính người học: bài bị trả lại, dòng CV chưa gửi, pattern chưa nhận."
+    place: open
+    urgent: true
+    was:
+      - s4
+    actions:
+      - Sửa dòng CV và gửi lại
+      - Gửi thầy duyệt
+      - Nhận kinh nghiệm
+  items:
+    title: Kinh nghiệm của bạn
+    shows: 'Đã xác minh, đang chờ thầy, đang luyện, đã thu hồi: một hàng mỗi mục, công tắc công khai và
+      nút sao chép ở mục đã xác minh. Lọc không ra gì: một dòng và "Xoá bộ lọc".'
+    why: Các hàng người học so sánh và bật tắt.
+    place: open
+    was:
+      - s3
+      - s5
+    actions:
+      - Bật hoặc tắt công khai
+      - Sao chép liên kết
+      - Xoá bộ lọc
+  first:
+    title: Lần đầu
+    shows: Biểu tượng Kinh nghiệm và hai câu nói cách có dòng đầu tiên.
+    why: Chưa có mục nào, người học cần biết mục đầu tiên đến từ đâu.
+    place: open
+  ways:
+    title: Bốn nơi tạo kinh nghiệm
+    shows: Essentials, Dự án, Harness, Luyện code, mỗi nơi một hàng.
+    why: Đường đi tiếp khi trang còn trống.
+    place: open
+  editor:
+    title: Sửa dòng CV
+    shows: Hai ô dòng CV (Việt, Anh), điểm AI, lời thầy; Gửi thầy duyệt đóng hộp thoại rồi hỏi xác nhận.
+    why: Mở khi chọn một việc; hai ô chữ không đứng sẵn trên trang.
+    place: dialog
+    actions:
+      - Sửa dòng CV
+      - Gửi thầy duyệt
+      - Chưa gửi
+shapes:
+  list:
+    title: Danh sách
+    has:
+      - header
+      - source
+      - waiting
+      - items
+      - editor
+    loading: true
+    data: career/experience-page-list
+  first-visit:
+    title: Lần đầu
+    has:
+      - header
+      - first
+      - waiting
+      - ways
+    data: career/experience-page-first-visit
+considered:
+  - option: Việc chờ bạn đứng trên; phần còn lại là danh sách hàng; dòng CV sửa trong hộp thoại; nguồn
+      là ô chọn
+    chosen: true
+    why: Mỗi mục là một thẻ cao, có hai ô chữ mở sẵn và hai dải lọc chồng nhau. Nay việc cần làm thấy
+      ngay, mỗi mục một hàng, chỉ một dải tab.
+  - option: Lọc theo nguồn là Tabs kind="filter" có số đếm; nút gửi duyệt trong thẻ là nút trung tính
+      (một nút chính mỗi trang).
+    chosen: true
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Nút Thu hồi trên thẻ đã xác minh của học viên
+    chosen: false
+    why: "Cần API: revokeExperience chỉ dành cho thầy (lõi từ chối học viên); canvas vẽ Thu hồi cho học
+      viên nhưng chưa có thao tác rút lại phía học viên. Tab Đã thu hồi vẫn hiện các mục thầy đã thu
+      hồi."
+  - option: Hiện khóa nội bộ của mục làm dòng phụ
+    chosen: false
+    why: Lõi đọc kinh nghiệm nay trả subjectLabel (nhãn người đọc được từ ô chủ đề của danh mục, hoặc
+      null) bên cạnh khóa subject; danh sách chỉ hiện nhãn, không đoán theo hình dạng chuỗi.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:17.028Z
+      shots:
+        list.1440: 4aaf5af759fd81bd95cd965e1fc7cdaf7726433ea89431d66d01790011a5c254
+        list.390: 6245222dc0c01695aaa593495a037f5a5acf243e9e805935de3b7f77e5888498
+        first-visit.1440: 4fd61be071897919acd91bf8329e5919a1d35aaf045a31f40110a9ca763e982b
+        first-visit.390: 3baefba4e44e11fcfb0409bf81413d6311717ebcdcc2c1c8d4a4f0b019190b79
+      findings:
+        - shape: list
+          law: contexts/ui/components/toast-alert.md
+          says: Lời thầy trong hàng Hàng đợi gửi lại chịu tải cao vẫn vẽ một khung bo góc riêng trong thẻ danh
+            sách, ở cả 1440 và 390; luật nói Alert trên thẻ không có khung.
+          root: grammar
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T22:40:16.963Z
+      shots:
+        list.1440: 5c3acfecc3e9edc44e4d869f9ddab6b2563fbef847897f8349178b721be9099e
+        list.390: 53e747e01767547a3f78bdcfb27b2fdd2c5567071679b092ebe2ab3ed94664ba
+        first-visit.1440: 4fd61be071897919acd91bf8329e5919a1d35aaf045a31f40110a9ca763e982b
+        first-visit.390: ef1d042ec087648578c7dc8dbedf4f4c20bd4a802674624e543d46eb237b1bbc
+      findings: []

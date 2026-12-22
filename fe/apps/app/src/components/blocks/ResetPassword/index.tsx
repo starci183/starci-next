@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl"
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, useResetPassword } from "@/hooks/auth"
-import { staticsBase } from "@/modules/config"
 import { ResetPasswordBase } from "./component"
 
 /** What the reset page tells the card: the token the emailed link carried (when it did), where a finished reset goes and where the sign-in screen is. */
@@ -13,7 +12,7 @@ type ResetPasswordProps = {
     readonly signInHref: string
 }
 
-/** The reset card: the new password and its confirmation, sent with the emailed token; a success leaves for the sign-in screen. */
+/** The reset panel: the new password and its confirmation, sent with the emailed token; a success leaves for the sign-in screen. */
 export const ResetPassword = (props: ResetPasswordProps) => {
     const t = useTranslations("app.auth")
     const reset = useResetPassword(props.token, props.doneHref)
@@ -23,18 +22,12 @@ export const ResetPassword = (props: ResetPasswordProps) => {
             props={{
                 title: t("reset.title"),
                 subtitle: t("reset.subtitle"),
-                staticsBase: staticsBase(),
                 notice: reset.problem === "unavailable" ? t("notice.unavailable") : undefined,
                 invalid:
                     reset.problem === "invalid"
                         ? {
                               title: t("reset.expired.title"),
                               text: t("reset.expired.text"),
-                              facts: {
-                                  once: t("reset.expired.once"),
-                                  expires: t("reset.expired.expires"),
-                                  again: t("reset.expired.again"),
-                              },
                               againLabel: t("reset.again"),
                               signInHref: props.signInHref,
                           }

@@ -1,0 +1,23 @@
+{
+  "mock": {
+    "ViewerRoles": {
+      "data": {
+        "viewerRoles": [
+          "TEACHER"
+        ]
+      }
+    },
+    "ReviewItem": {
+      "data": null,
+      "errors": [
+        {
+          "message": "x",
+          "extensions": {
+            "code": "CAREER_ITEM_NOT_FOUND",
+            "kind": "not-found"
+          }
+        }
+      ]
+    }
+  }
+}

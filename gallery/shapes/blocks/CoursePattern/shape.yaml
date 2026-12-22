@@ -1,0 +1,49 @@
+schema: 2
+kind: block
+title: "Bài lab: tổng kết"
+area: essentials
+source: fe/packages/starci-next-ui/src/composites/CoursePattern
+component: CourseLesson
+at: /essentials/[course]/[lesson]?page=
+parts:
+  dau-bai-lab:
+    title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
+  bao-con-ca-chua-qua:
+    title: thông báo còn ca chưa qua kèm nút Về Unhappy path
+  loi-ke-nguoi-day:
+    title: người dạy, lời kể, câu hỏi trích
+  ten-cach-lam:
+    title: tên cách làm
+  cau-hoi-dao-sau:
+    title: từng câu hỏi đào sâu và câu trả lời
+  cau-tra-loi:
+    title: câu trả lời phỏng vấn
+  cot-san-sang:
+    title: "cột Sẵn sàng nộp bài: thanh tiến độ, nút Sang Nộp bài có viền, ghi chú"
+shapes:
+  pattern:
+    title: Tổng kết
+    has:
+      - dau-bai-lab
+      - bao-con-ca-chua-qua
+      - loi-ke-nguoi-day
+      - ten-cach-lam
+      - cau-hoi-dao-sau
+      - cau-tra-loi
+      - cot-san-sang
+    covers:
+      - "mọi ca đã qua: không có thông báo, nút tô đặc"
+    loading: false
+    at: /essentials/c1/l1?page=pattern
+    data: essentials/course-pattern-pattern
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:29.107Z
+      shots:
+        pattern.1440: 1e9a05bdefaf1fdc011d4d3e7d4645ba68fbf6e5a45cb337f675151f03597208
+        pattern.390: 9e926c0ec14bba3c7e77b60888a859c17b84e265d0b4fe73693f0e4fe99538f5
+      findings: []

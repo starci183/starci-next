@@ -1,0 +1,81 @@
+schema: 2
+kind: overlay
+title: Gắn repo
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectDetail
+at: /projects/[projectId]
+parts:
+  title:
+    title: tiêu đề hộp thoại
+  note:
+    title: lời giải thích repo dùng để làm gì
+  url-field:
+    title: ô địa chỉ repo
+  close:
+    title: nút đóng ở góc
+  cancel:
+    title: nút Huỷ
+  save-disabled:
+    title: nút chính Lưu repo, tắt khi ô còn trống
+  field-error:
+    title: câu báo lỗi ngay dưới ô
+shapes:
+  editor:
+    title: Nhập địa chỉ repo
+    has:
+      - title
+      - note
+      - url-field
+      - close
+      - cancel
+      - save-disabled
+    at: /projects/p1
+    data: projects/project-detail-repo-editor
+  refused:
+    title: Địa chỉ sai, báo ngay dưới ô
+    has:
+      - title
+      - note
+      - url-field
+      - field-error
+      - close
+      - cancel
+    at: /projects/p1
+    data: projects/project-detail-repo-refused
+considered: []
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:41.125Z
+      shots:
+        editor.1440: fdd884e196d540d85dadba7088df4c930c8cfe7593bcd8bed37b00a57c071025
+        editor.390: 8b42ecf6f13ff8dda35f05afd166a861093033f8a2f59001376c67e039cfcd60
+      findings:
+        - shape: editor
+          law: contexts/ui/composition.md
+          says: "Lưu nhầm địa chỉ repo thì không sửa lại được: gắn xong hàng Repo và nút này biến mất, trang
+            đã nối chỉ còn dòng chữ repo, trong khi Địa chỉ deploy có nút Đổi."
+          root: page
+          verdict: open
+        - shape: editor
+          law: CONTENT-1
+          says: Địa chỉ sai (ví dụ thiếu https) thì hộp đóng lại và trang báo "kiểm tra tên, đề tài, ngôn ngữ,
+            công nghệ và địa chỉ repo", dù hộp chỉ có một ô.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T22:40:33.735Z
+      shots:
+        editor.1440: fdd884e196d540d85dadba7088df4c930c8cfe7593bcd8bed37b00a57c071025
+        editor.390: 8b42ecf6f13ff8dda35f05afd166a861093033f8a2f59001376c67e039cfcd60
+        refused.1440: 244984ed605c2238c13c1314c8f0510b63ac7faf2b5eab9d088d925d5818e8b2
+        refused.390: dbe588d5de0a24ed69c749bfb40a7d921d9c92d506155fdcc1335a3eb56916d4
+      findings:
+        - shape: editor
+          law: contexts/ui/composition.md
+          says: "Lưu nhầm địa chỉ repo thì không sửa lại được: gắn xong hàng Repo và nút này biến mất, trang
+            đã nối chỉ còn dòng chữ repo, trong khi Địa chỉ deploy có nút Đổi."
+          root: page
+          verdict: open

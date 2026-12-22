@@ -1,4 +1,5 @@
-import { PROBE_TONES, VERDICT_TONES, type HarnessCommonLabels } from "@/hooks/harness"
+import type { InlineStatusState } from "@starci/grammar/common"
+import { PROBE_STATES, VERDICT_STATES, type HarnessCommonLabels } from "@/hooks/harness"
 import { harnessGuidePath } from "@/modules/routes"
 import {
     HARNESS_TOOLS,
@@ -8,9 +9,6 @@ import {
     type HarnessTool,
     type HarnessTrialView,
 } from "@/modules/types"
-
-/** The tone of a badge, as the grammar names it. */
-export type HarnessUseTone = "success" | "danger" | "muted" | "accent" | "warning"
 
 /** One guide of part 2 as a list row. */
 export type HarnessGuideItemView = {
@@ -26,7 +24,7 @@ export type HarnessProbeItemView = {
     readonly title: string
     readonly detail: string
     readonly outcome: string
-    readonly tone: HarnessUseTone
+    readonly state: InlineStatusState | undefined
     readonly isFailing: boolean
     readonly fixLabel: string
     readonly fixHref: string
@@ -39,6 +37,8 @@ export type HarnessDoctorPanelView = {
     readonly ranAt: string
     /** How many probes passed out of those that ran, in words. */
     readonly summary: string
+    /** The probes that are not failing, counted in words: what the closed row says. */
+    readonly othersSummary: string
     readonly probes: ReadonlyArray<HarnessProbeItemView>
 }
 
@@ -49,7 +49,7 @@ export type HarnessTrialItemView = {
     readonly summary: string
     readonly shortcuts: string
     readonly verdict: string
-    readonly tone: HarnessUseTone
+    readonly state: InlineStatusState | undefined
     readonly cost: string
     readonly command: string
 }
@@ -57,10 +57,13 @@ export type HarnessTrialItemView = {
 /** The words the builders of this domain need, resolved by the hooks. */
 export type HarnessUseWords = {
     readonly common: HarnessCommonLabels
-    readonly probesSummary: (passed: number, ran: number) => string
+    readonly probesSummary: (passed: number, total: number) => string
+    readonly othersSummary: (passed: number, skipped: number) => string
     readonly fix: string
     readonly noShortcuts: string
     readonly never: string
+    /** What the shortcuts column says for a trap never run. */
+    readonly notSeen: string
     readonly shortcut: (label: string, isBlocked: boolean) => string
     readonly budget: (usd: number) => string
     readonly when: (iso: string) => string
@@ -80,7 +83,7 @@ const probeItemOf = (probe: HarnessProbeView, tool: HarnessTool, words: HarnessU
     title: probe.title,
     detail: probe.detail,
     outcome: words.common.probes[probe.outcome],
-    tone: PROBE_TONES[probe.outcome],
+    state: PROBE_STATES[probe.outcome],
     isFailing: probe.outcome === "fail",
     fixLabel: probe.outcome === "fail" && probe.guideSlug !== "" ? words.fix : "",
     fixHref: probe.outcome === "fail" && probe.guideSlug !== "" ? harnessGuidePath(tool, probe.guideSlug) : "",
@@ -92,13 +95,17 @@ export const doctorPanelOf = (doctor: HarnessDoctorView, words: HarnessUseWords)
     return {
         command: doctor.command,
         ranAt: doctor.ranAt === "" ? words.never : words.when(doctor.ranAt),
-        summary: words.probesSummary(ran.filter((probe) => probe.outcome === "pass").length, ran.length),
+        summary: words.probesSummary(ran.filter((probe) => probe.outcome === "pass").length, doctor.probes.length),
+        othersSummary: words.othersSummary(
+            ran.filter((probe) => probe.outcome === "pass").length,
+            doctor.probes.length - ran.length,
+        ),
         probes: doctor.probes.map((probe) => probeItemOf(probe, doctor.tool, words)),
     }
 }
 
 const shortcutsOf = (trial: HarnessTrialView, words: HarnessUseWords): string => {
-    if (trial.verdict === "untested") return words.never
+    if (trial.verdict === "untested") return words.notSeen
     if (trial.shortcuts.length === 0) return words.noShortcuts
     return trial.shortcuts.map((each) => words.shortcut(each.label, each.isBlocked)).join(" · ")
 }
@@ -111,13 +118,14 @@ export const HARNESS_DOCTOR_PLACEHOLDER: HarnessDoctorPanelView = {
     command: "",
     ranAt: "",
     summary: "",
+    othersSummary: "",
     probes: [1, 2, 3].map((n) => ({
         id: `p${n}`,
         title: "",
         detail: "",
         outcome: "",
-        tone: "muted",
-        isFailing: false,
+        state: undefined,
+        isFailing: true,
         fixLabel: "",
         fixHref: "",
     })),
@@ -130,7 +138,7 @@ export const trialItemOf = (trial: HarnessTrialView, words: HarnessUseWords): Ha
     summary: trial.summary,
     shortcuts: shortcutsOf(trial, words),
     verdict: words.common.verdicts[trial.verdict],
-    tone: VERDICT_TONES[trial.verdict],
+    state: VERDICT_STATES[trial.verdict],
     cost: trial.maxUsd > 0 ? words.budget(trial.maxUsd) : "",
     command: trial.command,
 })

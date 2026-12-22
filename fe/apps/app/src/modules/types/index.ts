@@ -48,8 +48,6 @@ export type {
     DevicesPairStep,
     EvidenceChipView,
     EvidenceRunView,
-    ProjectDetailBusy,
-    ProjectDetailFields,
     ProjectDetailLabels,
     ProjectDetailView,
     ProjectMilestoneLabels,
@@ -102,6 +100,7 @@ export type {
     ProgressListView,
     ProgressPageView,
     ProgressRowView,
+    ProgressWaitingView,
     CiRunView,
     CodeReadRubricRow,
     CvPreviewView,
@@ -123,7 +122,6 @@ export type {
     DevicesTab,
     TokenRow,
     PracticeSolveBaseProps,
-    PracticeSolveIssue,
     PracticeSolveView,
 } from "@starci-next/ui"
 export {
@@ -141,7 +139,6 @@ export type {
     CourseLessonTab,
 } from "./courseLesson"
 export type {
-    ExperienceCardPartProps,
     ExperienceListActions,
     ExperienceListBaseProps,
     ExperienceListLabels,
@@ -163,11 +160,20 @@ export type {
 export type {
     ProjectMilestoneBaseProps,
     ProjectMilestoneData,
-    ProjectMilestoneTableLabels,
-    ProjectMilestoneTallyLabels,
 } from "./projectMilestone"
 export type {
     ReviewTodayBaseProps,
     ReviewTodayPrimaryAction,
     ReviewTodayScreenView,
 } from "./reviewToday"
+export type {
+    ProjectDetailBaseProps,
+    ProjectDetailPartProps,
+} from "./projectDetail"
+export type {
+    ProjectRowView,
+    ProjectsListBaseProps,
+    ProjectsListData,
+    ProjectsListView,
+} from "./projectsList"
+export type { HarnessPageEmpty, HarnessPageFailure, HarnessPageNotices, HarnessWayBack } from "./harness"

@@ -92,6 +92,8 @@ export type ProfileHubLabels = {
     readonly avatarTitle: string
     readonly avatarLabel: string
     readonly upload: string
+    /** Under the picture frame while a file is over it. */
+    readonly drop: string
     readonly uploadAnother: string
     readonly remove: string
     readonly uploading: string
@@ -114,6 +116,9 @@ export type ProfileHubLabels = {
     readonly cvLinkSwitch: string
     readonly cvLinkSwitchHint: string
     readonly cvLinkEmpty: string
+    readonly cvLinkNone: string
+    readonly cvLinkPublic: string
+    readonly cvLinkPrivate: string
     readonly cvLinkOpen: string
     readonly cvTitle: string
     readonly cvEmptyTitle: string
@@ -126,6 +131,9 @@ export type ProfileHubLabels = {
     readonly lineShownHint: string
     readonly lineSaving: string
     readonly lineFailed: string
+    readonly lineHidden: string
+    readonly lineCopy: string
+    readonly lineCopied: string
     readonly accountTitle: string
     readonly devicesTitle: string
     readonly devicesManage: string
@@ -206,8 +214,11 @@ export const PLAN_PLACEHOLDER: ProfilePlanView = { isPremium: false, status: "xx
 /** The fake ribbon with the geometry of a settled one: four figures, the last with its unit. */
 export const FIGURES_PLACEHOLDER: ProfileFiguresView = {
     figures: [
-        ...[1, 2, 3].map((index) => ({ id: `f${index}`, term: "xxxxxx", value: 0 })),
-        { id: "f4", term: "xxxxxx", value: 0, unit: "/ 3" },
+        ...[1, 2, 3].map((index) => ({ id: `f${index}`, term: "\u00a0".repeat(12), value: 0 })),
+        { id: "f4", term: "\u00a0".repeat(12), value: 0, unit: "/ 3" },
     ],
     hasExperience: true,
 }
+
+/** The outcome of the last copy of a verification link: whether the clipboard took it. */
+export type CopiedLine = { readonly itemId: string; readonly isDone: boolean }

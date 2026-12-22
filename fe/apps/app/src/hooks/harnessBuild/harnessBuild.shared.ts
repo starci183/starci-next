@@ -8,12 +8,9 @@ import type {
     HarnessStageItemView,
     HarnessStageView,
 } from "@/modules/types"
-import { OUTCOME_TONES, type HarnessCommonLabels } from "@/hooks/harness"
+import { OUTCOME_STATES, type HarnessCommonLabels } from "@/hooks/harness"
 
 export type { HarnessBuildScreenView } from "@/modules/types"
-
-/** The tone of a badge, as the grammar names it. */
-export type HarnessTone = "success" | "danger" | "muted" | "accent"
 
 /** The words the builder of the build view needs, resolved by the hook. */
 export type HarnessBuildWords = {
@@ -31,14 +28,14 @@ export const HARNESS_BUILD_PLACEHOLDER: HarnessBuildScreenView = {
     keys: "",
     repository: { isBound: false, name: "", audience: "" },
     pullCommand: "",
-    ranAt: "",
+    ranAt: " ",
     stages: [1, 2, 3].map((n) => ({
         id: `s${n}`,
         title: "",
         summary: "",
         count: "",
         outcome: "",
-        tone: "muted",
+        state: undefined,
         isSelected: n === 1,
         href: "/",
     })),
@@ -49,13 +46,13 @@ export const HARNESS_BUILD_PLACEHOLDER: HarnessBuildScreenView = {
         position: "",
         count: "",
         outcome: "",
-        tone: "muted",
+        state: undefined,
         isLocked: false,
         cases: [1, 2, 3].map((n) => ({
             id: `c${n}`,
             title: "",
             outcome: "",
-            tone: "muted",
+            state: undefined,
             isOpen: false,
             detail: "",
         })),
@@ -90,7 +87,7 @@ const stageRowsOf = (build: HarnessBuildView, selectedId: string, words: Harness
         summary: each.summary,
         count: each.proof === "NONE" ? words.count(each.passed, each.total) : `${words.count(each.passed, each.total)} · ${words.common.proofs[each.proof]}`,
         outcome: words.common.outcomes[each.outcome],
-        tone: OUTCOME_TONES[each.outcome],
+        state: OUTCOME_STATES[each.outcome],
         isSelected: each.id === selectedId,
         href: harnessBuildPath(build.id, each.id),
     }))
@@ -105,13 +102,13 @@ const selectedViewOf = (build: HarnessBuildView, stage: HarnessStageView, words:
         position: words.position(build.stages.indexOf(stage) + 1, build.stages.length),
         count: words.count(stage.passed, stage.total),
         outcome: outcomeOf(stage.outcome),
-        tone: OUTCOME_TONES[stage.outcome],
+        state: OUTCOME_STATES[stage.outcome],
         isLocked: stage.isLocked,
         cases: stage.cases.map((each) => ({
             id: each.id,
             title: each.title,
             outcome: outcomeOf(each.outcome),
-            tone: OUTCOME_TONES[each.outcome],
+            state: OUTCOME_STATES[each.outcome],
             isOpen: each.outcome !== "green",
             detail: each.detail,
         })),

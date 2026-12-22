@@ -1,0 +1,112 @@
+schema: 2
+kind: block
+title: Sửa hồ sơ
+area: profile
+source: fe/apps/app/src/components/blocks/ProfileEdit
+at: /profile/edit
+parts:
+  breadcrumb-title:
+    title: đường dẫn Hồ sơ, tên trang
+  cancel-save:
+    title: nút Huỷ và nút Lưu thay đổi
+  avatar-image:
+    title: khung ảnh (bấm hoặc thả ảnh khác), lời dặn định dạng, nút Xoá ảnh
+  name-goal:
+    title: tên hiển thị và lộ trình mục tiêu
+  cv-link-row:
+    title: hàng Liên kết CV đóng, ghi rõ công khai hay riêng tư
+  avatar-empty:
+    title: khung ảnh trống (bấm hoặc thả ảnh), lời dặn định dạng
+shapes:
+  with-avatar:
+    title: Đã có ảnh
+    has:
+      - breadcrumb-title
+      - cancel-save
+      - avatar-image
+      - name-goal
+      - cv-link-row
+    loading: true
+    data: profile/profile-edit-with-avatar
+  no-avatar:
+    title: Chưa có ảnh
+    has:
+      - breadcrumb-title
+      - cancel-save
+      - avatar-empty
+      - name-goal
+      - cv-link-row
+    data: profile/profile-edit-no-avatar
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:05.161Z
+      shots:
+        with-avatar.1440: 1c68c828c978c25b9e17df5556a15e1335dc6f48cc084e28012b2ecbeafc189b
+        with-avatar.390: 9dd1f04af8d0f48573348bd9a83b8f10ebea3ea9b6ac341ad403e71a7d709fd4
+        no-avatar.1440: 22a9e5dd33da516eb82b9303ae77157c835ad191a02b30183e55efbfa067d941
+        no-avatar.390: f30739dc26089fe72097a7922f2955beeb977f91dba1cf0f5e8d5c2031cded8e
+      findings:
+        - shape: with-avatar
+          law: CONTENT-1
+          says: Mẫu làm ảnh đại diện vỡ, giới hạn ghi "tối đa 1 KB" và bộ đếm tên "14/3"; đã sửa mẫu.
+          root: page
+          verdict: fixed
+        - shape: no-avatar
+          law: CONTENT-1
+          says: Mẫu ghi giới hạn ảnh "tối đa 1 KB" và bộ đếm tên "14/3"; đã sửa mẫu.
+          root: page
+          verdict: fixed
+        - shape: with-avatar
+          law: contexts/ui/composition.md
+          says: Nút Xoá ảnh tô đỏ đặc đứng cùng nút chính Lưu thay đổi nên trang có hai nút tô; đã đổi thành
+            nút viền, hộp hỏi vẫn giữ màu đỏ.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:21:18.000Z
+      shots:
+        with-avatar.1440: a3fe062b6ed5b078b3262cec2795f704deabc0b616eaabf1ed9e4ee61faa066c
+        with-avatar.390: 6467cc97b9e83fb3c3ff759f0f0122f9b814520a7eb36e20bccf2f3f38d8a68e
+        no-avatar.1440: 62d01f121ebf1fddb5da7e55f78302e2eaa6dbae752530205a864a60510ce8ac
+        no-avatar.390: 60da888b6b58071566d75dba3123a146dc49a8862a4bf8d4767b20da09eb53f4
+      findings:
+        - shape: with-avatar
+          law: CONTENT-1
+          says: Ảnh, giới hạn 2 MB và bộ đếm 14/60 đã đúng.
+          root: page
+          verdict: fixed
+        - shape: no-avatar
+          law: CONTENT-1
+          says: Giới hạn 2 MB và bộ đếm 14/60 đã đúng.
+          root: page
+          verdict: fixed
+        - shape: with-avatar
+          law: contexts/ui/composition.md
+          says: Nút Xoá ảnh nay là nút viền, trang còn một nút tô.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:09:40.719Z
+      shots:
+        with-avatar.1440: a3fe062b6ed5b078b3262cec2795f704deabc0b616eaabf1ed9e4ee61faa066c
+        with-avatar.390: 6467cc97b9e83fb3c3ff759f0f0122f9b814520a7eb36e20bccf2f3f38d8a68e
+        no-avatar.1440: 62d01f121ebf1fddb5da7e55f78302e2eaa6dbae752530205a864a60510ce8ac
+        no-avatar.390: 60da888b6b58071566d75dba3123a146dc49a8862a4bf8d4767b20da09eb53f4
+      findings:
+        - shape: no-avatar
+          law: FileDropzone
+          says: Khi chưa có ảnh, khung nét đứt chỉ có biểu tượng, không có chữ nào nói bấm vào để chọn ảnh.
+          root: grammar
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:32.854Z
+      shots:
+        with-avatar.1440: e77747292fe4c98c31fff8922e80921c3d23da6bada38647df1268404ce27c4a
+        with-avatar.390: 7239c718b96ce218a48402359b2047e9f578b68359914d2935a958d4208b0909
+        no-avatar.1440: bba789001aeb216aea45d3dc61d6fa84a7b57d65c7e3c9b79fb92c9b96dfe678
+        no-avatar.390: 5b0422cd178b5905c69831d3019ce077d49a57b16f4e81640318ed4ac1ef9b31
+      findings: []

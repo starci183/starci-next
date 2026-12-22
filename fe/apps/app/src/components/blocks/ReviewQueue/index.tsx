@@ -11,14 +11,12 @@ import {
     useReviewQueueViews,
     useReviewerAdmin,
 } from "@/hooks/experience"
+import { REVIEW_QUEUE_PLACEHOLDER } from "@/hooks/reviewQueue"
 import { loadingSlot, mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryReviewQueueSwr } from "@/hooks/swr"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot, ReviewQueueScreenView } from "@/modules/types"
-import { QUEUE_VIEW, REVIEW_QUEUE_PLACEHOLDER, REVIEWERS_VIEW, ReviewQueueBase } from "./component"
-
-/** The filter the queue opens at. */
-const FIRST_FILTER = "pending"
+import { FIRST_FILTER, QUEUE_VIEW, REVIEWERS_VIEW, ReviewQueueBase } from "./component"
 
 /**
  * Experience review for the teacher and appointed reviewers. The role comes from the verified session and only chooses what to
@@ -65,10 +63,10 @@ export const ReviewQueue = () => {
                     viewsLabel: t("reviewViewsLabel"),
                     queueView: t("queueViewTab"),
                     reviewersLabel: t("tabReviewers"),
-                    empty: t("empty"),
+                    empty: t("queueNoMatch"),
                     emptyTitle: t("queueEmptyTitle"),
                     emptyText: t("queueEmptyText"),
-                    toReviewers: t("queueEmptyToReviewers"),
+                    toPending: t("queueEmptyToPending"),
                     reviewersEmpty: t("reviewersEmpty"),
                     preview: t("preview"),
                     open: t("open"),

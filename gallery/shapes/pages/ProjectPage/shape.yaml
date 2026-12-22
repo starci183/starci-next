@@ -1,0 +1,136 @@
+schema: 2
+kind: page
+title: Dự án, chi tiết
+area: projects
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/projects/[projectId]/page.tsx
+at: /projects/[projectId]
+parts:
+  header:
+    title: Dải tiêu đề
+    shows: đường dẫn, tên, công nghệ, trạng thái, lệnh Cập nhật kết quả từ máy
+    why: trạng thái và lệnh của cả trang
+    place: frame
+    was:
+      - s1
+    actions:
+      - Cập nhật kết quả từ máy
+  urgent:
+    title: Đang sai hoặc chờ
+    shows: lỗi của lệnh vừa bấm, bí mật CI mới chỉ hiện một lần, CI đỏ hoặc probe chưa đạt kèm hậu quả
+      và một lối ra
+    why: sai hoặc sẽ mất nếu không lưu ngay
+    place: open
+    urgent: true
+    was:
+      - s2
+      - s3
+    actions:
+      - Chạy kiểm tra
+      - Mở milestone đang làm
+      - Sao chép bí mật
+  milestones:
+    title: Milestone và nối repo
+    shows: "khi chưa có CI có chữ ký: bốn bước nối repo; rồi mỗi milestone một hàng có tiến độ"
+    why: "việc chính: làm milestone nào tiếp"
+    place: open
+    was:
+      - s2
+    actions:
+      - Mở một milestone
+  attestation:
+    title: Chứng thực
+    shows: kho mã và CI, chữ trên nền
+    why: trạng thái chỉ đọc
+    place: open
+    was:
+      - s3
+  proof-runs:
+    title: Chạy bằng chứng
+    shows: địa chỉ deploy (Đổi mở hộp thoại), kiểm tra từ server, máy của bạn, bí mật CI
+    why: giá trị đổi ít, lệnh chạy theo hàng; probe đỏ thì nút Chạy kiểm tra chỉ ở cảnh báo đầu trang
+    place: setting
+    answer: https://api.booking.minhan.dev · 1/2 probe đạt
+    was:
+      - s2
+      - s3
+    actions:
+      - Đổi địa chỉ
+      - Lưu địa chỉ
+      - Chạy kiểm tra
+      - Kết nối máy
+      - Đổi bí mật CI
+  support:
+    title: Chi tiết hỗ trợ
+    shows: kết quả từng probe, lần chạy gần đây, kinh nghiệm, đường đi của bằng chứng, thư mục starci/
+    why: hỗ trợ; mỗi dòng đóng nói câu trả lời
+    place: accordion
+    answer: "1/2 probe đạt · CI: Chưa đạt · 5 đã chứng minh · project.yaml và e2e/"
+    was:
+      - s2
+      - s3
+    actions:
+      - Xem kinh nghiệm
+shapes:
+  project:
+    title: Một dự án
+    has:
+      - header
+      - urgent
+      - milestones
+      - attestation
+      - proof-runs
+      - support
+    loading: true
+    at: /projects/p1
+    data: projects/project-page-project
+considered:
+  - option: Giữ bản vẽ cũ của ngày 17/11
+    chosen: false
+    why: Bản vẽ cũ lệch luật mới (nút nhỏ, chữ 600, danh sách có viền) và, ở Dự án, lệch mô hình của mã
+  - option: Vẽ lại theo mã đang chạy với luật Grammar 0.50
+    chosen: false
+    why: Chủ duyệt "Duyệt hết" và "projects theo code" ngày 20/11
+  - option: Xếp lại theo LAYOUT-7 và LAYOUT-8 (2026-12-22)
+    chosen: true
+    why: "một cột đo đọc: việc sai, milestone, bằng chứng, rồi phần hỗ trợ gập; bỏ ảnh, thẻ milestone,
+      bốn ô trạng thái và cột phải"
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:02:12.830Z
+      shots:
+        project.1440: 1caa3b5b8508eaaffc8d49ca1d3e66b80ebcc9e273a4e5dd91210ad08cb43f13
+        project.390: 6ffbe4df48740991748dfdaea464fc434b5737f1fdb095aeecaadd8b08b78ddd
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:14:18.770Z
+      shots:
+        project.1440: 3f07c6680efb4523fcea9d5a1ee2b48211512955a002a5d031c53965e4d6884c
+        project.390: 96b269ea70c31d33175c80f3539d744223f0199e79506bd9c565841bbedadd9f
+      findings:
+        - shape: project
+          law: CONTENT-1
+          says: 'Một thứ hai tên: "địa chỉ đã triển khai" ở đây, "địa chỉ deploy" ở trang tạo và concept; đã
+            dùng một tên (sửa ở vòng 2).'
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:02:38.244Z
+      shots:
+        project.1440: 1c1068fb6b5bd4b0487e161b82438ce3eb0d72a16253ca7d13ebf78135680eaa
+        project.390: a24782e7e0d07914d75c65c4c932681413e00e2b70e8eaa0115dfd4bd2294cb0
+      findings:
+        - shape: project
+          law: CONTENT-1
+          says: 'Một thứ hai tên: "địa chỉ đã triển khai" ở đây, "địa chỉ deploy" ở trang tạo và concept; đã
+            dùng một tên.'
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:31.296Z
+      shots:
+        project.1440: 1ca32370847c0f2aecdee46297533f5dbee71dba6998f8ce9f68ab460f18d539
+        project.390: cecc46a24dbeba657b7b369ee0ef587c29e47b9fdf7ab679531a9dd73bdc679f
+      findings: []

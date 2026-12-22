@@ -1,0 +1,128 @@
+schema: 2
+kind: block
+title: "Bài lab: cài đặt và nộp bài"
+area: essentials
+source: fe/packages/starci-next-ui/src/composites/CourseLessonLab
+component: CourseLesson
+at: /essentials/[course]/[lesson]?page=
+parts:
+  dau-bai-lab:
+    title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
+  nut-xem-kien-truc-vien:
+    title: nút Xem kiến trúc có viền
+  giai-thich-relay:
+    title: đoạn giải thích relay
+  tab-he-dieu-hanh:
+    title: ba tab Windows, macOS, Linux
+  buoc-cai-relay:
+    title: "bước 1: lệnh cài relay kèm nút chép"
+  buoc-ghep-may:
+    title: "bước 2: nút Lấy mã mới (quay khi đang lấy), lệnh ghép máy kèm nút chép khi mã đã về, dòng
+      đang chờ"
+  buoc-thu-muc:
+    title: "bước 3: ô thư mục, nút Tải code và dựng lab bị khóa kèm lý do"
+  hang-tro-giang-ai:
+    title: hàng Trợ giảng AI đóng
+  may-chua-ket-noi:
+    title: "thẻ Máy của bạn: chữ mờ chưa kết nối, năm chặng chưa chạy"
+  nut-xem-kien-truc-dac:
+    title: nút Xem kiến trúc tô đặc
+  giai-thich-va-tab:
+    title: đoạn giải thích relay, ba tab hệ điều hành
+  ba-buoc-da-xong:
+    title: ba bước đã xong, lệnh cài kèm nút chép, ô thư mục, nút dựng lại có viền
+  may-da-san-sang:
+    title: "thẻ Máy của bạn: tên máy, nhãn relay đang chạy, năm chặng đã xong, báo lab sẵn sàng kèm file
+      cần mở"
+  bao-con-ca-chua-qua:
+    title: thông báo còn ca chưa qua kèm nút Về ca chưa qua
+  bang-test-an:
+    title: đoạn giải thích bộ test ẩn, bảng bước × loại lỗi
+  dieu-kien-va-nut-cham:
+    title: hai điều kiện, nút Chấm trên máy tôi bị khóa kèm lý do
+  cot-san-sang:
+    title: cột Sẵn sàng nộp bài không nút
+  bang-cham-du-dieu-kien:
+    title: bảng chấm, hai điều kiện đã đủ, nút Chấm lại có viền
+  bao-qua-bai:
+    title: thông báo qua bài
+  ban-chuan:
+    title: "Repo tặng bạn: bản chuẩn StarCi (lệnh kèm nút chép, liên kết)"
+  repo-that:
+    title: các repo thật kèm liên kết file
+  phan-repo-chua-co:
+    title: những gì bạn làm mà repo chưa có
+  cot-san-sang-du:
+    title: cột Sẵn sàng nộp bài
+shapes:
+  setup:
+    title: Cài đặt, chưa dựng lab
+    has:
+      - dau-bai-lab
+      - nut-xem-kien-truc-vien
+      - giai-thich-relay
+      - tab-he-dieu-hanh
+      - buoc-cai-relay
+      - buoc-ghep-may
+      - buoc-thu-muc
+      - hang-tro-giang-ai
+      - may-chua-ket-noi
+    covers:
+      - máy đã ghép nhưng relay tắt
+      - đang dựng
+    loading: false
+    at: /essentials/c1/l1?page=setup
+    data: essentials/course-lesson-lab-setup
+  setup-built:
+    title: Cài đặt, lab đã dựng
+    has:
+      - dau-bai-lab
+      - nut-xem-kien-truc-dac
+      - giai-thich-va-tab
+      - ba-buoc-da-xong
+      - hang-tro-giang-ai
+      - may-da-san-sang
+    at: /essentials/c1/l1?page=setup
+    data: essentials/course-lesson-lab-setup-built
+  submit:
+    title: Nộp bài, còn thiếu ca
+    has:
+      - dau-bai-lab
+      - bao-con-ca-chua-qua
+      - bang-test-an
+      - dieu-kien-va-nut-cham
+      - cot-san-sang
+    covers:
+      - đang chấm
+      - chấm không đạt
+    at: /essentials/c1/l1?page=submit
+    data: essentials/course-lesson-lab-submit
+  submit-passed:
+    title: Nộp bài đã qua
+    has:
+      - dau-bai-lab
+      - bang-cham-du-dieu-kien
+      - bao-qua-bai
+      - ban-chuan
+      - repo-that
+      - phan-repo-chua-co
+      - cot-san-sang-du
+    at: /essentials/c1/l1?page=submit
+    data: essentials/course-lesson-lab-submit-passed
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:27.816Z
+      shots:
+        setup.1440: 530c2916c3e0c1bb51e40061f373e90289d8b48d772fb782cb4d8891232dcdd4
+        setup.390: 3f082ad60540db758308428e2833609ee3addea805bad34df2236c7c2e12a23f
+        setup-built.1440: 72e734221526bc487d646ad5f54d5996e218740e7f35e1d44ed7c8fc92f217b4
+        setup-built.390: 5fc5d7f29a0245721b84ad01ef9be957f890a300c454c5e2cab6ce96ab6ab7ec
+        submit.1440: 88d0434f645c062f84f0e76ef14db1862deadbd0c0c6bb123dca8c7832592ffe
+        submit.390: 22db241b600881e721ad572e428856bf1f9de2a24cc841dac26f6c301458cc44
+        submit-passed.1440: d04893ffe21e15321916118c684523b423135d77cbdf028fbb94b2f55eae91f5
+        submit-passed.390: 5751328717da6bfd9bb7eb5bb3a2dda467ecc81f6f394184ffe90c51d5c0c565
+      findings: []

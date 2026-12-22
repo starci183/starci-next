@@ -1,6 +1,8 @@
-import { Alert, Section, Stack, Sublabel, Text } from "@starci/grammar/common"
+import { Alert, EmptyNotice, Section, Stack, Text } from "@starci/grammar/common"
+import { EssentialsGlyph } from "../../leaves/Icon"
+import { CourseFacts } from "../CourseArchitectureRail"
 import { NarrationText } from "../Narration"
-import { CaseBlock, FindingRow, PathsTable, VerdictLine } from "./parts"
+import { AllFindings, Cases, FindingRow, PathsTable, VerdictLine } from "./parts"
 import type { CourseAuditLabels, CourseAuditRailView, CourseAuditView } from "./types"
 
 export type {
@@ -24,17 +26,24 @@ type CourseAuditProps = {
     readonly isLoading?: boolean
 }
 
-/** Main column of the dev-only Audit tab: paths table, page verdicts, cases, top findings and grouped findings. */
+/**
+ * Main column of the dev-only Audit tab: paths table, page verdicts, the cases' warnings and the top findings in the open; each case in
+ * full and every finding by page folded, each closed row saying its verdict or its count.
+ */
 export const CourseAudit = (props: CourseAuditProps) => {
     const { view, labels } = props
     const isLoading = props.isLoading === true
     if (!view.isAudited) {
         return (
             <Stack gap="region" measure="reading">
-                <Alert tone="informative" title={labels.emptyTitle} description={labels.emptyText} />
+                <EmptyNotice media={{ icon: EssentialsGlyph }} message={labels.emptyTitle} description={labels.emptyText} />
             </Stack>
         )
     }
+    const [firstTop, ...restTop] = view.top
+    const warnings = view.cases.flatMap((item) =>
+        item.warnings.map((warning) => ({ id: `${item.id}-${warning.id}`, title: `${item.title}: ${warning.title}`, text: warning.text })),
+    )
     return (
         <Stack gap="region" measure="reading">
             {view.paths.length === 0 ? null : (
@@ -49,45 +58,31 @@ export const CourseAudit = (props: CourseAuditProps) => {
                     ))}
                 </Stack>
             </Section>
-            {view.cases.length === 0 ? null : (
-                <Section title={labels.casesTitle} headingLevel={2}>
-                    <Stack gap="inline">
-                        {view.cases.map((item) => (
-                            <CaseBlock key={item.id} item={item} labels={labels} isLoading={isLoading} />
-                        ))}
-                    </Stack>
-                </Section>
+            {warnings.length === 0 ? null : (
+                <Stack gap="row">
+                    {warnings.map((warning) => (
+                        <Alert
+                            key={warning.id}
+                            tone="cautionary"
+                            title={warning.title}
+                            description={<NarrationText text={warning.text} />}
+                        />
+                    ))}
+                </Stack>
             )}
-            {view.top.length === 0 ? null : (
-                <Section title={labels.topTitle} headingLevel={2}>
-                    <Stack gap="inline">
-                        {view.top.map((finding) => (
-                            <FindingRow key={finding.id} finding={finding} labels={labels} withPage />
-                        ))}
-                    </Stack>
-                </Section>
+            {view.cases.length === 0 ? null : <Cases cases={view.cases} labels={labels} isLoading={isLoading} />}
+            {firstTop === undefined ? null : (
+                // The findings are groups of their own: they stand a section step apart, the first under the heading.
+                <Stack gap="section">
+                    <Section title={labels.topTitle} headingLevel={2}>
+                        <FindingRow finding={firstTop} labels={labels} withPage />
+                    </Section>
+                    {restTop.map((finding) => (
+                        <FindingRow key={finding.id} finding={finding} labels={labels} withPage />
+                    ))}
+                </Stack>
             )}
-            <Section title={labels.allTitle} headingLevel={2}>
-                {view.groups.length === 0 ? (
-                    <Text as="p" tone="muted">{labels.findingsEmpty}</Text>
-                ) : (
-                    <Stack gap="inline">
-                        {view.groups.map((group) => (
-                            <Stack key={group.id} gap="identity">
-                                <Sublabel>{group.title}</Sublabel>
-                                {group.findings.map((finding) => (
-                                    <FindingRow
-                                        key={finding.id}
-                                        finding={finding}
-                                        labels={labels}
-                                        withPage={false}
-                                    />
-                                ))}
-                            </Stack>
-                        ))}
-                    </Stack>
-                )}
-            </Section>
+            <AllFindings groups={view.groups} labels={labels} />
         </Stack>
     )
 }
@@ -100,15 +95,7 @@ export const CourseAuditRail = (props: CourseAuditRailProps) => {
     const isLoading = props.isLoading === true
     return (
         <Stack gap="section">
-            <Section
-                kind="list"
-                layout="keyValue"
-                title={view.title}
-                headingLevel={2}
-                isLoading={isLoading}
-                empty=""
-                items={view.facts.map((fact) => ({ id: fact.id, title: fact.label, value: fact.value }))}
-            />
+            <CourseFacts title={view.title} facts={view.facts} isLoading={isLoading} />
             {view.reader === "" ? null : (
                 <Section title={view.readerTitle} headingLevel={3}>
                     <Text as="p">
@@ -117,18 +104,15 @@ export const CourseAuditRail = (props: CourseAuditRailProps) => {
                 </Section>
             )}
             {view.prerequisites.length === 0 ? null : (
-                <Section
-                    kind="list"
-                    title={view.prerequisitesTitle}
-                    headingLevel={3}
-                    isLoading={isLoading}
-                    empty=""
-                    items={view.prerequisites.map((each) => ({
-                        id: each,
-                        title: each.replaceAll("`", ""),
-                        titleContent: <NarrationText text={each} />,
-                    }))}
-                />
+                <Section title={view.prerequisitesTitle} headingLevel={3}>
+                    <Stack gap="identity">
+                        {view.prerequisites.map((each) => (
+                            <Text key={each} as="p">
+                                <NarrationText text={each} />
+                            </Text>
+                        ))}
+                    </Stack>
+                </Section>
             )}
         </Stack>
     )

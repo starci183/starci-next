@@ -1,0 +1,47 @@
+schema: 2
+kind: overlay
+title: Danh sách ngôn ngữ
+area: auth
+source: fe/apps/app/src/components/blocks/LocaleSwitch
+at: /sign-in
+parts:
+  tieu-de:
+    title: tiêu đề Ngôn ngữ
+  muc-tieng-viet:
+    title: mục Tiếng Việt
+  muc-english:
+    title: mục English
+  dau-chon:
+    title: dấu chọn ở ngôn ngữ đang dùng
+shapes:
+  list:
+    title: Chọn ngôn ngữ
+    has:
+      - tieu-de
+      - muc-tieng-viet
+      - muc-english
+      - dau-chon
+    data: auth/locale-switch-menu-list
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:11.771Z
+      shots:
+        list.1440: 42f08a1a3783c29cfb89c8a09b295b07b0203029990d824d7a1b742187eb8b7a
+        list.390: 59ef4d874add0579115354dfcc874462fcd4a604231efe3870fc874a816ecd28
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:34.664Z
+      shots:
+        list.1440: 42f08a1a3783c29cfb89c8a09b295b07b0203029990d824d7a1b742187eb8b7a
+        list.390: 59ef4d874add0579115354dfcc874462fcd4a604231efe3870fc874a816ecd28
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:22.871Z
+      shots:
+        list.1440: 42f08a1a3783c29cfb89c8a09b295b07b0203029990d824d7a1b742187eb8b7a
+        list.390: 59ef4d874add0579115354dfcc874462fcd4a604231efe3870fc874a816ecd28
+      findings: []

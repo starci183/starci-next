@@ -4,14 +4,18 @@ import { useTranslations } from "next-intl"
 import type { ExperienceReviewersView, ReviewItemView, ReviewQueueView } from "@/hooks/swr"
 import { reviewItemPath } from "@/modules/routes"
 import type { ReviewPreviewView, ReviewQueueScreenView } from "@/modules/types"
-import { crumbOf, daysUntil, itemNameOf, itemShortNameOf, plainLineOf, slaToneOf, stateToneOf } from "./experience.shared"
+import { crumbOf, daysUntil, itemNameOf, itemShortNameOf, plainLineOf, slaToneOf, runStateOf } from "./experience.shared"
+import { reviewAnswersOf, type ReviewQueueContext as ReviewAnswerContext } from "@/hooks/reviewQueue"
 import { useExperienceReviewWords, type ExperienceReviewWords } from "./useExperienceReviewWords"
-
-/** The translator of the queue's namespace. */
-type QueueTranslator = ReturnType<typeof useTranslations<"app.experience.queue">>
 
 /** One queue row of the read. */
 type QueueItem = ReviewQueueView["items"][number]
+
+/** What the mapping of the read needs. */
+type ReviewQueueContext = ReviewAnswerContext & {
+    readonly words: ExperienceReviewWords
+    readonly isTeacher: boolean
+}
 
 /** The heading of one item's page. */
 export type ReviewItemHeaderView = {
@@ -19,13 +23,6 @@ export type ReviewItemHeaderView = {
     /** The last crumb of the trail: the short name, cut with an ellipsis so it fits a phone. */
     readonly crumb: string
     readonly meta: string
-}
-
-/** What the mapping of the read needs. */
-type ReviewQueueContext = {
-    readonly t: QueueTranslator
-    readonly words: ExperienceReviewWords
-    readonly isTeacher: boolean
 }
 
 /** The preview of one item, with its history when the item page read it. */
@@ -41,7 +38,7 @@ const previewOf = (
         part: words.part(item.part),
         who: item.learnerHandle,
         state: words.state(item.state),
-        stateTone: stateToneOf(item.state),
+        runState: runStateOf(item.state),
         line: line ? plainLineOf(line.vi) : "",
         lineEn: line ? plainLineOf(line.en) : "",
         due: dueOf(item, context),
@@ -58,6 +55,7 @@ const previewOf = (
         defense: item.defenseQuestions,
         isOpen: item.state === "pending-review",
         canRevoke: context.isTeacher && item.state === "verified",
+        ...reviewAnswersOf(item, history, context),
         history: history.map((row, index) => ({
             id: `${row.at}-${index}`,
             text: t("historyRow", {
@@ -133,7 +131,7 @@ const queueViewOf = (
                 words.part(item.part),
                 item.grade?.result === "pass" ? t("aiPass") : t("aiFail"),
                 ...(item.teacherOnly ? [t("teacherOnly")] : []),
-            ].join(", "),
+            ].join(" · "),
             sla: slaLabelOf(item, context),
             slaTone: slaToneOf(item.sla),
             href: reviewItemPath(item.itemId),

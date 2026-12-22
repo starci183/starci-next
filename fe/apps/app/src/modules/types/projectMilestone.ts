@@ -11,7 +11,17 @@ export type ProjectMilestoneTableLabels = {
     readonly legend: string
     readonly noLesson: string
     readonly columns: ProjectMilestoneTableColumns
+    readonly conceptsEmpty: string
+    readonly openEvidence: string
+    readonly detailsLabel: string
+    /** The title of the page when the milestone cannot be shown. */
+    readonly fallbackTitle: string
+    readonly runsSummary: string
+    readonly howSummary: string
 }
+
+/** The concepts whose latest result failed, on top of the page: what failed and the way into the first of them. */
+export type ProjectMilestoneAlert = { readonly title: string; readonly description: string; readonly conceptId: string }
 
 /** Tally labels for the milestone progress ring. */
 export interface ProjectMilestoneTallyLabels {
@@ -31,13 +41,14 @@ export interface ProjectMilestoneData {
     readonly isNotFound: boolean
     readonly isLocked: boolean
     readonly conceptHrefs: Readonly<Record<string, string>>
-    readonly staticsBaseUrl: string
-    readonly tally: ProjectMilestoneTallyLabels
+    readonly alert: ProjectMilestoneAlert | undefined
 }
 
 /** Actions handled by {@link ProjectMilestoneBase}. */
 export interface ProjectMilestoneHandlers {
     readonly retry: () => void
+    /** Goes to the plans from the notice of a locked milestone. */
+    readonly openPlans: () => void
 }
 
 /** Props for {@link ProjectMilestoneBase}. */

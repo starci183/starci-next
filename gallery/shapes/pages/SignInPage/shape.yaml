@@ -1,0 +1,89 @@
+schema: 2
+kind: page
+title: Trang đăng nhập
+area: auth
+source: fe/apps/app/src/app/[locale]/(pages)/(auth)/sign-in/page.tsx
+at: /sign-in
+form: "Đăng nhập là trang để điền: hai ô bắt buộc và các lối vào khác."
+parts:
+  khung-vao-app:
+    title: Khung vào app
+    why: Trang vào app không có khung ứng dụng, chỉ logo, tên và đổi ngôn ngữ.
+    place: frame
+    actions:
+      - Về trang chủ
+      - Đổi ngôn ngữ
+  phan-gioi-thieu:
+    title: Phần giới thiệu
+    why: Trang vào app chỉ còn đúng việc đang làm ở giữa; phần giới thiệu đã bỏ từ trước.
+    place: omitted
+  the-bieu-mau:
+    title: Biểu mẫu đăng nhập
+    why: "Việc duy nhất của trang: biểu mẫu mở sẵn trên nền, không thẻ bao."
+    place: open
+    actions:
+      - Đăng nhập bằng email và mật khẩu
+      - Tiếp tục với Google
+      - Tiếp tục với GitHub
+      - Quên mật khẩu?
+      - Đăng ký
+shapes:
+  sign-in:
+    title: Đăng nhập
+    has:
+      - khung-vao-app
+      - the-bieu-mau
+    covers:
+      - đã đăng xuất
+      - vừa đặt lại mật khẩu
+      - sai mật khẩu
+      - thao tác quá nhanh
+    loading: false
+    data: auth/sign-in-page-sign-in
+considered:
+  - option: Chữ và ô đứng thẳng trên nền, không thẻ trắng, không tranh
+    chosen: true
+    why: "Một trang một việc: thẻ không phân biệt được gì (LAYOUT-8), tranh trên lỗi và biểu mẫu đẩy
+      việc xuống dưới (DISCIPLINE-3)."
+  - option: "Pass lens khi mục còn lại chỉ là khoảng trống Grammar đã ghi (#11, #12, #13), nêu tên trong
+      notes"
+    chosen: true
+    why: Luật lane "chỉ dùng Grammar, thiếu thì ghi cần Grammar"; app đã làm hết phần của mình, ba
+      khoảng trống đã có hàng trong GRAMMAR-GAPS.
+  - option: Giữ lens open đến hết vòng 4 rồi chuyển chủ sản phẩm vì khoảng trống Grammar
+    chosen: false
+    why: Builder không sửa được trong app; chủ sản phẩm đã thấy các khoảng trống trong GRAMMAR-GAPS.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:14.434Z
+      shots:
+        sign-in.1440: 72f63247bf3bb45c6b598a81e439422d031546df926f49b19441cee8012adddc
+        sign-in.390: 50e9b785a01f4d7d7632b470d6c61ae0196394a77fea0b2deb79f25021085981
+      findings:
+        - shape: sign-in
+          law: contexts/ui/content.md
+          says: Logo đầu trang hiện thành ảnh hỏng trên tranh chụp.
+          root: page
+          verdict: kept
+          why: Tệp public/brand/logo.png có thật; công cụ chụp không phục vụ thư mục public (đã ghi
+            SHARED.md).
+    - n: 2
+      at: 2026-12-22T18:34:38.412Z
+      shots:
+        sign-in.1440: 0e7885727599c1b104e0e2c97dfd36983ccd5d5f059d121727fb3cc98eea2c65
+        sign-in.390: 062bd222cbe6f2bca8f32cb7ca885510705aeb32d2b7034d6b88992bd2f2e31e
+      findings:
+        - shape: sign-in
+          law: contexts/ui/content.md
+          says: Logo đầu trang đã hiện đúng trên tranh chụp mới.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:02:44.963Z
+      shots:
+        sign-in.1440: 0e7885727599c1b104e0e2c97dfd36983ccd5d5f059d121727fb3cc98eea2c65
+        sign-in.390: 062bd222cbe6f2bca8f32cb7ca885510705aeb32d2b7034d6b88992bd2f2e31e
+      findings: []

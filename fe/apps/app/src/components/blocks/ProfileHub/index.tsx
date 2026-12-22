@@ -19,6 +19,7 @@ export const ProfileHub = () => {
                 metaLine: hub.metaLine,
                 isSaved: hub.isSaved,
                 isCvLinkBusy: hub.isCvLinkBusy,
+                copied: hub.copied,
             }}
             on={{
                 ...hub.on,

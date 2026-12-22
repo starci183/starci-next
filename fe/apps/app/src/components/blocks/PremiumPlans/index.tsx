@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useSession } from "@/hooks/auth"
 import { useCheckoutCommands } from "@/hooks/checkout"
-import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { loadingSlot, mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryMyPremiumSwr, useQueryPremiumPlansSwr } from "@/hooks/swr"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import {
@@ -66,9 +66,19 @@ const faqOf = (t: PlansTranslator): ReadonlyArray<FaqRow> =>
     }))
 
 /** The words of the screen; `until` is the formatted end of an active term, when the reader has one. */
-const labelsOf = (t: PlansTranslator, until: string | undefined, rail: string | undefined): PremiumPlansLabels => ({
+const labelsOf = (
+    t: PlansTranslator,
+    until: string | undefined,
+    rail: string | undefined,
+    isPlanKnown: boolean,
+    retry: string,
+): PremiumPlansLabels => ({
     title: t("title"),
-    meta: until === undefined ? t("metaFree") : t("metaPremium", { date: until }),
+    // An active term is told by the notice above the offers, so the header says only the free plan.
+    meta: isPlanKnown && until === undefined ? t("metaFree") : undefined,
+    currentPlanTitle: t("currentPlanTitle"),
+    currentPlanFailed: t("currentPlanFailed"),
+    retry,
     compareTitle: t("compareTitle"),
     compareLabel: t("compareLabel"),
     areaColumn: t("areaColumn"),
@@ -121,6 +131,11 @@ export const PremiumPlans = () => {
         })),
     )
     const selectedPlan = chosenPlan ?? ("items" in plans ? preferredPlan(plans.items) : "")
+    // Until the reader's own plan is known nothing is said about it: not "free", and the pay button waits.
+    const isPlanPending =
+        session.status === "unknown" || (isSignedIn && mine.data === undefined && mine.error === undefined)
+    const isEntitlementFailed = isSignedIn && mine.data === undefined && mine.error !== undefined
+    const slotWords = slotLabels(t("empty"))
     const failures = new Map([
         ["session", t("failureSession")],
         ["refused", t("failureRefused")],
@@ -130,8 +145,9 @@ export const PremiumPlans = () => {
         <PremiumPlansBase
             shape={shapeOf(session.status === "signed-out", until !== undefined)}
             props={{
-                plans,
-                slotLabels: { ...slotLabels(t("empty")), error: t("unavailable") },
+                plans: isPlanPending && "items" in plans ? loadingSlot() : plans,
+                slotLabels: { ...slotWords, error: t("unavailable") },
+                isEntitlementFailed,
                 comparison: comparisonOf(t),
                 faq: faqOf(t),
                 selectedPlan,
@@ -145,11 +161,12 @@ export const PremiumPlans = () => {
                               title: t("premiumTitle", { date: until }),
                               description: t("premiumDescription", { date: until }),
                           },
-                labels: labelsOf(t, until, lastRail),
+                labels: labelsOf(t, until, lastRail, isSignedIn && !isPlanPending && !isEntitlementFailed, slotWords.retry),
             }}
             on={{
                 selectPlan: setChosenPlan,
                 retry: () => void read.mutate(),
+                retryEntitlement: () => void mine.mutate(),
                 start: () => checkout.start(selectedPlan, lastRail),
                 signIn: () => setSignInOpen(true),
             }}

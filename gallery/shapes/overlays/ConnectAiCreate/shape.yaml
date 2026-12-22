@@ -1,0 +1,37 @@
+schema: 2
+kind: overlay
+title: Tạo mã truy cập
+area: connect
+source: fe/apps/app/src/components/blocks/ConnectAi
+at: /connect
+parts:
+  title-close:
+    title: Tiêu đề hộp thoại và nút đóng
+    actions:
+      - Đóng
+  name-field:
+    title: Ô tên mã
+  footer:
+    title: Nút Huỷ và nút Tạo mã đang tắt
+    actions:
+      - Huỷ
+      - Tạo mã
+shapes:
+  form:
+    title: Đặt tên mã
+    has:
+      - title-close
+      - name-field
+      - footer
+    data: connect/connect-ai-create-form
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:07.631Z
+      shots:
+        form.1440: d034e2ed7d9def87c76cecc59a4bccd34b153130e259262a4586dbb9d31ec70b
+        form.390: 4ee0c9bbe5cbe03f251378db1072608265fade5c82756a98a513b3537c2a025c
+      findings: []

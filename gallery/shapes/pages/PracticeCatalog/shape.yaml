@@ -1,0 +1,77 @@
+schema: 2
+kind: page
+title: Luyện code, danh mục pattern
+area: practice
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/page.tsx
+at: /practice
+parts:
+  page-header:
+    title: "Đầu trang: Luyện code"
+    shows: "Đầu trang: Luyện code"
+    why: Tên trang, số pattern, số bài, số Accepted và lệnh làm bài tiếp theo; khi có bài dở lệnh này
+      lùi về viền, trùng bài thì ẩn.
+    place: frame
+    actions:
+      - Làm bài tiếp theo
+      - Bắt đầu với pattern đầu tiên
+  resume:
+    title: Đang làm dở
+    shows: Đang làm dở
+    why: "Bài chờ người học: mở, ở đầu, một nút chính."
+    place: open
+    urgent: true
+    actions:
+      - Làm tiếp
+  patterns:
+    title: Các pattern
+    shows: Các pattern
+    why: Chọn pattern là việc của trang; hàng để so sánh không bao giờ gập.
+    place: open
+    actions:
+      - Tìm pattern
+      - Lọc theo tiến độ
+      - Mở một pattern
+      - Xoá bộ lọc
+  readiness:
+    title: Sẵn sàng đi làm
+    shows: Sẵn sàng đi làm
+    why: Số Accepted đã có ở đầu trang; lời giải thích là phần tra cứu.
+    place: accordion
+    answer: 2/15 bài Accepted
+  grading:
+    title: Chấm bài thế nào
+    shows: Chấm bài thế nào
+    why: Chỉ đọc khi muốn biết cách chấm.
+    place: accordion
+    answer: Có test ẩn · Miễn phí
+  shot-note:
+    title: Ghi chú chưa chụp (không phải một vùng)
+    shows: Ghi chú chưa chụp (không phải một vùng)
+    why: Đây là ghi chú về ảnh, không phải vùng của trang.
+    place: omitted
+shapes:
+  page:
+    title: Cả trang
+    has:
+      - page-header
+      - resume
+      - patterns
+      - readiness
+      - grading
+    loading: true
+    data: practice/practice-catalog-page
+considered:
+  - option: "Một cột đọc: bài dở, danh sách pattern, hai mục gập"
+    chosen: true
+    why: Bài đang làm dở đang chờ người học nên lên đầu với nút chính; phần chỉ để tra cứu gập lại, bỏ
+      cột phải.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:26.804Z
+      shots:
+        page.1440: cecf5aaa6d3f1bb3c9a3d186f7a47f165603aa8bdc63fc0eff412501d6b87843
+        page.390: ce296840bba7390be60368ba8bd0e31e6b278b92bdc44b5eee0908ded64cb33e
+      findings: []

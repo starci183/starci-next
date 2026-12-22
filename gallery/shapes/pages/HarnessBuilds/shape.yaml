@@ -1,0 +1,50 @@
+schema: 2
+kind: page
+title: Harness, Build
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/build/page.tsx
+at: /harness/build
+parts:
+  head:
+    title: Đường dẫn, tiêu đề, bốn tab
+    why: Biết đang ở phần nào
+    place: frame
+    was:
+      - s1
+  list:
+    title: Các build và tab lọc
+    why: Chọn build để làm; lọc không có build nào thì tab vẫn còn
+    place: open
+    was:
+      - s2
+    actions:
+      - Lọc theo trạng thái
+      - Xoá bộ lọc
+      - Mở build
+shapes:
+  list:
+    title: Danh sách build
+    has:
+      - head
+      - list
+    loading: true
+    data: harness/harness-builds-list-shape
+considered:
+  - option: Bộ lọc trạng thái là Tabs kind="filter" có số đếm (Tất cả, Đang luyện, Đã chứng minh, Chưa
+      bắt đầu), lọc ở trình duyệt.
+    chosen: false
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: một cột hẹp, lọc không khớp giữ tab"
+    chosen: true
+    why: Trước đây lọc ra danh sách rỗng thì mất luôn tab lọc
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:18.275Z
+      shots:
+        list.1440: 0bc0c764a110640329501da9ca9ea84686dfff737b8d359ce5120e4ff2ab470d
+        list.390: 4434b90a8306eeb13d67d56ba4a27db75380fa85b7dd334969d92664af1fbe85
+      findings: []

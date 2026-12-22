@@ -1,4 +1,5 @@
 export {
+    EXPERIENCE_TABS,
     SIGNER_ROLES,
     failureCodeOf,
     plainLineOf,

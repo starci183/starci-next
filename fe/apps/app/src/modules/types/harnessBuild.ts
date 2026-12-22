@@ -1,9 +1,6 @@
-import type { PageHeaderContent } from "@starci/grammar/common"
+import type { PageHeaderContent, InlineStatusState } from "@starci/grammar/common"
 import type { DataSlot, SlotLabels } from "@starci-next/ui"
-import type { HarnessStepView } from "./harness"
-
-/** Badge tone used by harness build stages and e2e cases. */
-export type HarnessBuildTone = "success" | "danger" | "muted" | "accent"
+import type { HarnessPageFailure, HarnessStepView } from "./harness"
 
 /** One stage row in the build stages list. */
 export interface HarnessStageItemView {
@@ -12,7 +9,7 @@ export interface HarnessStageItemView {
     readonly summary: string
     readonly count: string
     readonly outcome: string
-    readonly tone: HarnessBuildTone
+    readonly state: InlineStatusState | undefined
     readonly isSelected: boolean
     readonly href: string
 }
@@ -22,7 +19,7 @@ export interface HarnessCaseItemView {
     readonly id: string
     readonly title: string
     readonly outcome: string
-    readonly tone: HarnessBuildTone
+    readonly state: InlineStatusState | undefined
     readonly isOpen: boolean
     readonly detail: string
 }
@@ -35,7 +32,7 @@ export interface HarnessSelectedStageView {
     readonly position: string
     readonly count: string
     readonly outcome: string
-    readonly tone: HarnessBuildTone
+    readonly state: InlineStatusState | undefined
     readonly isLocked: boolean
     readonly cases: ReadonlyArray<HarnessCaseItemView>
     readonly log: ReadonlyArray<string>
@@ -112,6 +109,8 @@ export interface HarnessBuildLabels {
     readonly repoFailed: string
     readonly repoAudienceLabel: string
     readonly repoAudienceDescription: string
+    readonly repoCancel: string
+    readonly closeLabel: string
 }
 
 /** Resolved view data for {@link HarnessBuildBase}. */
@@ -122,12 +121,14 @@ export interface HarnessBuildData {
     readonly slotLabels: SlotLabels
     readonly backLabel: string
     readonly backHref: string
+    readonly pageNotice: HarnessPageFailure | undefined
     readonly labels: HarnessBuildLabels
     readonly common: HarnessBuildCommonLabels
     readonly isOnlyOpen: boolean
     readonly repository: string
     readonly isBinding: boolean
     readonly isBindFailed: boolean
+    readonly isRepositoryOpen: boolean
 }
 
 /** Actions handled by {@link HarnessBuildBase}. */
@@ -136,7 +137,9 @@ export interface HarnessBuildHandlers {
     readonly setOnlyOpen: (isOnlyOpen: boolean) => void
     readonly changeRepository: (repository: string) => void
     readonly bind: () => void
+    readonly openRepository: (isOpen: boolean) => void
     readonly moreStepsLabel: (n: number) => string
+    readonly stepPosition: (n: number, total: number) => string
 }
 
 /** Props for {@link HarnessBuildBase}: the resolved screen of one build. */

@@ -1,0 +1,51 @@
+schema: 2
+kind: block
+title: "Harness: tiến độ và ba phần"
+area: harness
+source: fe/apps/app/src/components/blocks/HarnessHub
+at: /harness
+parts:
+  intro:
+    title: Tiêu đề và mô tả
+  tabs:
+    title: Bốn tab Tổng quan, Build, Xài, Docs
+  figures:
+    title: Bốn ô số liệu
+  sections:
+    title: Danh sách ba phần
+  tool:
+    title: Hàng chọn công cụ
+  empty:
+    title: Biểu tượng và một dòng chưa có nội dung
+shapes:
+  progress:
+    title: Có tiến độ
+    has:
+      - intro
+      - tabs
+      - figures
+      - sections
+      - tool
+    loading: true
+    data: harness/harness-hub-progress
+  no-part:
+    title: Chưa có phần nào
+    has:
+      - intro
+      - tabs
+      - empty
+      - tool
+    data: harness/harness-hub-no-part
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:37.767Z
+      shots:
+        progress.1440: f067bbb89b2d47ff843da0fa3c18112790f358f4a123a5216738b0f9cbb5ad5b
+        progress.390: 039401f2e46c2abbb191bb2de3aea894a7408c5a40c7fdd8e582ba94ccbf6e91
+        no-part.1440: e48a3af0dac974c6d4f2017d5ec4338b821b12ab6f0a3af17fc950dfc3e901f4
+        no-part.390: 0b27fad4f655c27d10ad89fe97376d6d1177bef09998595632c9d517e44f801e
+      findings: []

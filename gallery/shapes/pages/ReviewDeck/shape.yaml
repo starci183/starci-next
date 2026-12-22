@@ -1,0 +1,103 @@
+schema: 2
+kind: page
+title: Bộ thẻ
+area: review
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/review/decks/[deckId]/page.tsx
+at: /review/decks/{id}
+parts:
+  dau-trang:
+    title: Đầu trang
+    shows: đường dẫn, tên bộ, dòng thông tin và một nút chính
+    why: nói bộ nào và việc cần làm tiếp
+    place: frame
+    actions:
+      - Thêm bộ thẻ này
+      - Ôn bộ này
+  so-lieu:
+    title: Số liệu của bộ
+    shows: mô tả và các con số
+    why: đủ để quyết định có thêm bộ hay không
+    place: open
+  the-mau:
+    title: Xem trước vài thẻ
+    shows: vài câu hỏi mẫu
+    why: chỉ đọc
+    place: open
+  hang-doi:
+    title: Trong hàng đợi ôn
+    shows: hàng nói bộ đang trong hàng đợi và lệnh bỏ ra
+    why: lệnh hiếm dùng, đứng cuối
+    place: setting
+    answer: Đang trong hàng đợi ôn
+    actions:
+      - Bỏ khỏi hàng đợi
+  khong-tim-thay:
+    title: Không còn bộ này
+    shows: lời báo không tìm thấy bộ và nút về danh sách
+    why: địa chỉ cũ phải có đường về
+    place: open
+    actions:
+      - Về danh sách bộ thẻ
+shapes:
+  deck:
+    title: Một bộ thẻ chưa thêm
+    has:
+      - dau-trang
+      - so-lieu
+      - the-mau
+    loading: true
+    at: /review/decks/abc
+    data: review/review-deck-deck
+  added:
+    title: Đã thêm vào hàng đợi
+    has:
+      - dau-trang
+      - so-lieu
+      - the-mau
+      - hang-doi
+    at: /review/decks/abc
+    data: review/review-deck-added
+  missing:
+    title: Không còn bộ này
+    has:
+      - dau-trang
+      - khong-tim-thay
+    at: /review/decks/abc
+    data: review/review-deck-missing-shape
+considered:
+  - option: Sắp lại theo LAYOUT-7 và LAYOUT-8 (một cột đọc, hàng cài đặt, phần nhìn lại gập lại)
+    chosen: true
+    why: Câu đầu tiên của trang trả lời đang ở đâu và làm gì; thứ hỗ trợ cách một lần bấm
+  - option: Giữ hai cột với cột phải (mục tiêu, bộ thẻ, biểu đồ đều mở)
+    chosen: false
+    why: Quá bốn vùng mở và mặt trắng rải rác; thứ phải làm bị chia mắt nhìn
+  - option: Giữ bản vẽ cũ
+    chosen: false
+    why: Bản vẽ cũ còn nút nhỏ, chữ cỡ tay và hàng không thụt, trái luật Grammar mới
+  - option: Theo bản vẽ đã duyệt ngày 2026-11-20 với Grammar 0.50
+    chosen: true
+    why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:29.171Z
+      shots:
+        deck.1440: 061ce5a759621a228edb16a359d1fbee616c61599a7b0968577d715f21f74d62
+        deck.390: ac1b1d5f73e91b699f6ffa04c4af2f316af7f9c8348a38e94e4900927107cbe7
+        added.1440: 2a84aa6ae5ba413f546ac5fbc46f6b38fa44c52f7b91d42e7394c54529c9f23b
+        added.390: a1dcb337757a0f6ef47b8551a72e5f6295b42184a575c46574c7969eab81bf2a
+        missing.1440: ba7c800031807b3c6a908da14731ce38a5caf2272d8408620c76e1d1df42b645
+        missing.390: 2a38ddbad9c37536b931170ac8d9d43dbb5fc91b6491c2cfd79c80ff782a0ed1
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:24.053Z
+      shots:
+        deck.1440: 061ce5a759621a228edb16a359d1fbee616c61599a7b0968577d715f21f74d62
+        deck.390: ac1b1d5f73e91b699f6ffa04c4af2f316af7f9c8348a38e94e4900927107cbe7
+        added.1440: 2a84aa6ae5ba413f546ac5fbc46f6b38fa44c52f7b91d42e7394c54529c9f23b
+        added.390: fcc4b3488b43c73953269aab7c14548460c47290201aa0cce7f8b41a649264cc
+        missing.1440: ba7c800031807b3c6a908da14731ce38a5caf2272d8408620c76e1d1df42b645
+        missing.390: 2a38ddbad9c37536b931170ac8d9d43dbb5fc91b6491c2cfd79c80ff782a0ed1
+      findings: []

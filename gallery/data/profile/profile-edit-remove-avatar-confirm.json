@@ -1,0 +1,34 @@
+{
+  "mock": {
+    "MyCvLink": {
+      "data": {
+        "myCvLink": {
+          "isPublic": false,
+          "path": "/cv/an",
+          "verifiedCount": 2
+        }
+      }
+    }
+  },
+  "patch": {
+    "MyProfile": [
+      [
+        "data.myProfile.avatarUrl",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiI+PHJlY3Qgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBmaWxsPSIjOTRhM2I4Ii8+PGNpcmNsZSBjeD0iNDgiIGN5PSIzNyIgcj0iMTciIGZpbGw9IiNmMWY1ZjkiLz48cGF0aCBkPSJNMTQgOTZjNC0yNCAxOC0zNiAzNC0zNnMzMCAxMiAzNCAzNnoiIGZpbGw9IiNmMWY1ZjkiLz48L3N2Zz4="
+      ],
+      [
+        "data.myProfile.limits.maxBytes",
+        2097152
+      ],
+      [
+        "data.myProfile.limits.nameMax",
+        60
+      ]
+    ]
+  },
+  "actions": [
+    {
+      "click": "button:has-text('Xoá ảnh')"
+    }
+  ]
+}

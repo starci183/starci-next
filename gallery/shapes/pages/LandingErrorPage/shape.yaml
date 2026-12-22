@@ -1,0 +1,69 @@
+schema: 2
+kind: page
+title: Trang giới thiệu, trang bị hỏng
+area: app
+source: fe/apps/landing/src/features/pages/LandingErrorPage
+at: /
+parts:
+  thanh-tren:
+    title: Thanh trên
+    shows: Thanh trên
+    why: "Khung chung của trang giới thiệu: thương hiệu, đổi ngôn ngữ và đường vào ứng dụng."
+    place: frame
+    actions:
+      - Đổi ngôn ngữ
+      - Đăng nhập
+  hinh-500:
+    title: Hình 500
+    shows: Hình 500
+    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ.
+    place: open
+  thong-bao:
+    title: Tiêu đề và câu giải thích
+    shows: Tiêu đề lớn và một câu dưới nó
+    why: Nói chuyện gì đã xảy ra và làm gì tiếp.
+    place: open
+  nut-ve-trang-chu:
+    title: Nút Về trang chủ
+    shows: Nút Về trang chủ
+    why: Lối ra chắc chắn, là nút chính duy nhất.
+    place: open
+    actions:
+      - Về trang chủ
+  nut-thu-lai:
+    title: Nút Thử lại
+    shows: Nút Thử lại
+    why: Vẽ lại ngay khi lỗi chỉ là tạm thời.
+    place: open
+    actions:
+      - Thử lại
+shapes:
+  broken:
+    title: Vẽ trang bị hỏng
+    has:
+      - thanh-tren
+      - hinh-500
+      - thong-bao
+      - nut-ve-trang-chu
+      - nut-thu-lai
+    loading: false
+    at: /sys-error
+    data: app/landing-error-page-broken
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:23.191Z
+      shots:
+        broken.1440: e4877f677eef5b4386eda693247de6a4fd2e4165e9ad62258d19ccd0f187ae22
+        broken.390: 316c7c2a7bc0b7b043973d61d190ef19b6ddebd0566d8c3680a8ef79f253b1aa
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:18.404Z
+      shots:
+        broken.1440: e4877f677eef5b4386eda693247de6a4fd2e4165e9ad62258d19ccd0f187ae22
+        broken.390: ed4bce94130450bd6a431c0cda40cd1d5f96c562fa3bf30e7a41e67c75bb66cb
+      findings: []
+app: landing

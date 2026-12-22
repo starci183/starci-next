@@ -1,0 +1,124 @@
+schema: 2
+kind: block
+title: Kết quả thanh toán
+area: commerce
+source: fe/apps/app/src/components/blocks/CheckoutResult
+at: /premium/result
+parts:
+  trail-title:
+    title: Đường dẫn Premium và tên trang
+    actions:
+      - Về Premium
+  order-line:
+    title: Mã đơn trên đường dẫn
+  waiting:
+    title: Vòng quay, câu đang xác nhận và lời dặn
+  home-button:
+    title: Nút Về trang Học
+    actions:
+      - Về trang Học
+  facts:
+    title: "Bảng đơn: mã đơn, gói, số tiền, cổng"
+  facts-until:
+    title: Bảng đơn có thêm Premium đến ngày nào
+  unlocked:
+    title: Dấu hoàn tất Premium đã mở và nút Mở Dự án
+    actions:
+      - Mở Dự án
+  failed-alert:
+    title: Cảnh báo thanh toán không thành công
+  retry-button:
+    title: Nút Thử lại
+    actions:
+      - Thử lại
+  no-order:
+    title: Câu không tìm thấy đơn và nút Về trang gói
+    actions:
+      - Về trang gói
+  sign-in:
+    title: Câu đăng nhập để xem và nút Đăng nhập
+    actions:
+      - Đăng nhập
+shapes:
+  verifying:
+    title: Đang chờ tiền về
+    has:
+      - trail-title
+      - order-line
+      - waiting
+      - home-button
+      - facts
+    at: /premium/result?order=00000000-0000-4000-8000-000000000001
+    data: commerce/checkout-result-verifying
+  active:
+    title: Premium đã mở
+    has:
+      - trail-title
+      - order-line
+      - unlocked
+      - facts-until
+    covers:
+      - không có mã đơn trong địa chỉ mà đang có Premium
+    loading: true
+    at: /premium/result?order=00000000-0000-4000-8000-000000000001
+    data: commerce/checkout-result-active
+  closed:
+    title: Đơn không thành
+    has:
+      - trail-title
+      - order-line
+      - failed-alert
+      - retry-button
+      - facts
+    covers:
+      - thất bại
+      - hết hạn
+    at: /premium/result?order=00000000-0000-4000-8000-000000000001
+    data: commerce/checkout-result-closed
+  no-order:
+    title: Không tìm thấy đơn
+    has:
+      - trail-title
+      - no-order
+    at: /premium/result
+    data: commerce/checkout-result-no-order
+  signed-out:
+    title: Chưa đăng nhập
+    has:
+      - trail-title
+      - sign-in
+    at: /premium/result?order=x
+    data: commerce/checkout-result-signed-out
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:20.247Z
+      shots:
+        verifying.1440: c7ee0dc79b0750a5c31b93efa0c9482923540c18ecc14c94e5ce41811d3a5039
+        verifying.390: 8f2e061781a9621b63657b78793c52f1505049bb9f0aab47ff2ca551a4c25f1a
+        active.1440: 6fcdd1a270114d6754a6f5a8e04a7db41184e71842bbb8223522a01d561718e6
+        active.390: 985112989ea4fff087d191cf92d897d2d10eb4d7a8ee02afced8ee682cd6c205
+        closed.1440: f02ab281922ebc4825de9e57e65fa58f3e74083bf0d29b4980b28b4b9cb97cf8
+        closed.390: 6cb59a014534a0faa591a34efcb5549959e5606a40350cae1aac321caf2f273f
+        no-order.1440: 7d6a4e59087e782dd084bca523fc30a3257d95512367a5c9efeebbec03701054
+        no-order.390: 2f20fe93859fa88875f04944e152014dd94a8b49eb21c515a832b21306c1a6fc
+        signed-out.1440: 811558d8d91d783721df9b7aa386e8442041fe1440d0ebac628d7f22f5868b3d
+        signed-out.390: f334bc16466de0eceec47ab4cac1023fc9d5b8d001f7d9e4e6316b1aefb4233a
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:39:57.180Z
+      shots:
+        verifying.1440: ae75cfc5fb7b8becfe2d3e15608077609983d01f7ebf97325c558cc4a2f25441
+        verifying.390: 8f73e88265b6eb3225d3018292fb8bcb8328b2f4a0ff021cd75e0cd4f4b9501e
+        active.1440: 6fcdd1a270114d6754a6f5a8e04a7db41184e71842bbb8223522a01d561718e6
+        active.390: 985112989ea4fff087d191cf92d897d2d10eb4d7a8ee02afced8ee682cd6c205
+        closed.1440: f02ab281922ebc4825de9e57e65fa58f3e74083bf0d29b4980b28b4b9cb97cf8
+        closed.390: 6cb59a014534a0faa591a34efcb5549959e5606a40350cae1aac321caf2f273f
+        no-order.1440: 7d6a4e59087e782dd084bca523fc30a3257d95512367a5c9efeebbec03701054
+        no-order.390: 2f20fe93859fa88875f04944e152014dd94a8b49eb21c515a832b21306c1a6fc
+        signed-out.1440: 811558d8d91d783721df9b7aa386e8442041fe1440d0ebac628d7f22f5868b3d
+        signed-out.390: f334bc16466de0eceec47ab4cac1023fc9d5b8d001f7d9e4e6316b1aefb4233a
+      findings: []

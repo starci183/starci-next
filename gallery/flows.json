@@ -1,18 +1,50 @@
 {
-  "Vào học": ["auth/sign-in", "learn/home", "paths/choose", "essentials/catalog", "essentials/lesson"],
-  "Luyện code": ["practice/list", "practice/pattern", "practice/problem"],
-  "Ôn tập": ["review/hub", "review/decks", "review/session"],
-  "Dự án": ["projects/paywall", "projects/list", "projects/new", "projects/milestone", "projects/concept"],
-  "Premium": ["commerce/premium", "commerce/premium-result"],
-  "Kinh nghiệm": ["profile/overview", "career/experience", "career/verify"],
-  "Hồ sơ và tiến độ": ["progress/overview", "profile/overview", "profile/edit", "cv/public", "career/verify"],
+  "Vào học": [
+    "pages/SignInPage",
+    "pages/AppHome",
+    "pages/PathsChoose",
+    "pages/CourseCatalog",
+    "pages/CourseLessonPage"
+  ],
+  "Luyện code": [
+    "pages/PracticeCatalog",
+    "pages/PracticePattern",
+    "pages/PracticeSolve"
+  ],
+  "Ôn tập": [
+    "pages/ReviewToday",
+    "pages/ReviewDecks",
+    "pages/ReviewSession"
+  ],
+  "Dự án": [
+    "pages/ProjectsPage",
+    "pages/ProjectNewPage",
+    "pages/ProjectMilestonePage",
+    "pages/ProjectConcept"
+  ],
+  "Premium": [
+    "pages/PlansPage",
+    "pages/CheckoutResultPage"
+  ],
+  "Kinh nghiệm": [
+    "pages/ProfilePage",
+    "pages/ExperiencePage",
+    "pages/VerifyPage"
+  ],
+  "Hồ sơ và tiến độ": [
+    "pages/Progress",
+    "pages/ProfilePage",
+    "pages/ProfileEditPage",
+    "pages/PublicCvPage",
+    "pages/VerifyPage"
+  ],
   "Harness": [
-    "harness/hub",
-    "harness/builds",
-    "harness/build",
-    "harness/use",
-    "harness/guide",
-    "harness/docs",
-    "harness/doc"
+    "pages/HarnessHub",
+    "pages/HarnessBuilds",
+    "pages/HarnessBuild",
+    "pages/HarnessUse",
+    "pages/HarnessGuide",
+    "pages/HarnessDocs",
+    "pages/HarnessDoc"
   ]
 }

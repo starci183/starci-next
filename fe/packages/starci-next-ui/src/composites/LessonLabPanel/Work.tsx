@@ -107,7 +107,7 @@ const Failure = (props: FailureProps) => {
                 </Section>
             )}
             {details.length === 0 ? null : (
-                <Section sublabel={labels.expected}>
+                <Section sublabel={labels.compare}>
                     <DescriptionList isDivided items={details} />
                 </Section>
             )}
@@ -178,7 +178,7 @@ const Bench = (props: LabWorkSubProps) => {
 
 /** The relay's state as the badge at the end of the file card's head (the canvas puts it there): running in success, stopped in warning. */
 const RelayBadge = (props: Pick<LabWorkProps, "work" | "labels">) => (
-    <Badge isDot tone={props.work.isOnline ? "success" : "warning"}>
+    <Badge state={props.work.isOnline ? "done" : "waiting"}>
         {props.work.isOnline ? props.labels.relayOn : props.labels.relayOff}
     </Badge>
 )

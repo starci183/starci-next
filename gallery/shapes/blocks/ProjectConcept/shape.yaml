@@ -1,0 +1,122 @@
+schema: 2
+kind: block
+title: Bằng chứng của một concept
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectConcept
+at: /projects/[projectId]/[milestoneId]/[conceptId]
+parts:
+  breadcrumbs:
+    title: "đường dẫn: Dự án, tên dự án, milestone, concept"
+  title-status:
+    title: tên concept, nhãn trạng thái, dòng loại bằng chứng
+  failure-alert:
+    title: dải nói cái gì trượt và câu thầy hỏi, kèm nút Chạy probe
+  evidence-failing:
+    title: "Bằng chứng: hàng test và nhãn; hàng probe, câu lỗi và nhãn (lệnh nằm ở dải); hàng AI đọc
+      code, nhãn và nút Gửi đoạn code; hàng Code nằm ở và nút Đổi; hàng Học ở và nút Mở bài"
+  folds-all:
+    title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV"
+  rubric-open:
+    title: "Thang chấm của AI mở: từng tiêu chí và nhãn"
+  folds-without-rubric:
+    title: "ba hàng gập: probe, CI GitHub, dòng CV"
+  evidence:
+    title: "Bằng chứng: hàng test và nhãn; hàng probe, nhãn và nút Chạy probe; hàng AI đọc code, số tiêu
+      chí đạt, nhãn và nút Gửi đoạn code; hàng Code nằm ở và nút Đổi; hàng Học ở và nút Mở bài"
+  folds:
+    title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
+  not-counted-note:
+    title: một dòng nói concept chưa tính vào milestone
+  evidence-without-probe:
+    title: "Bằng chứng: hàng test và nhãn; hàng AI đọc code và nhãn; hàng Học ở và nút Mở bài"
+  not-listed-notice:
+    title: dấu không tìm thấy, tiêu đề và một câu
+  milestone-link:
+    title: liên kết Về milestone
+  folds-no-probe:
+    title: "ba hàng gập: CI GitHub, thang chấm, dòng CV (concept không cần probe)"
+shapes:
+  failing:
+    title: Có bằng chứng đang trượt
+    has:
+      - breadcrumbs
+      - title-status
+      - failure-alert
+      - evidence-failing
+      - folds-all
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-failing
+  gaps:
+    title: Thầy chấm còn tiêu chí chưa đạt
+    has:
+      - breadcrumbs
+      - title-status
+      - failure-alert
+      - evidence-failing
+      - rubric-open
+      - folds-without-rubric
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-gaps
+  steady:
+    title: Không có gì trượt
+    has:
+      - breadcrumbs
+      - title-status
+      - evidence
+      - folds
+    covers:
+      - đã chứng minh
+      - chưa chạy gì
+    loading: true
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-steady
+  coming-soon:
+    title: Bài Bản chất chưa soạn xong
+    has:
+      - breadcrumbs
+      - title-status
+      - not-counted-note
+      - evidence-without-probe
+      - folds-no-probe
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-coming-soon
+  not-listed:
+    title: Milestone không liệt kê concept này
+    has:
+      - not-listed-notice
+      - milestone-link
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-not-listed
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:49.387Z
+      shots:
+        failing.1440: 90036292f38b2fd18eb47f9dfa72f5d0eccd27b80069f74a3fb4d6b62b728e1b
+        failing.390: af3a6f7cac8ad69027fa35a878ca8d16aa8162e69a6e7d11e26272bbe2c40509
+        gaps.1440: aca93586dfc7ac8faf7633c5b5eb68f778a1de3d689ce5cbcf32c591b99ed30b
+        gaps.390: 378341d90222d5faf617c6f4be33a9ef7e5bf39e9ca9c2b1b04157729c676855
+        steady.1440: 0f008cf9d568ded7c9eb45ffb5d77a16e8fc389630f170df809c9617542f2f4a
+        steady.390: 66d078a978555078cb596bf6572551d5a0fe5dedf9f9f90d4f4085cb7cd948c0
+        coming-soon.1440: a91c2fd1c6e66b5dadad3eece092fc1796190c3007e046ac10606d81810ed730
+        coming-soon.390: 112394c2438809ea42e46b69f6165f4c382bd7522ca73d5f0575ed7079223479
+        not-listed.1440: 7734bf7bdd148c33b611d270f2284788edbb8b3691083916709d4f49883a32dc
+        not-listed.390: 69e7ad37ab9f9b306deea6c62918d6ef96d01f10834cd9b5486f43fe05e01443
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:08.500Z
+      shots:
+        failing.1440: 99331296efa04e8a859af88e43bf643485e2fd99da10d583d88e2ec0082c9295
+        failing.390: f265a75a737188b42c70924b3563c6452524f6e4b6e25d11e92f3bde08c3151b
+        gaps.1440: 8e7341ef8e1e063747d46037fa2bb9cae995456f2cd1636b4b77faddcea6dc5d
+        gaps.390: a39211b8d6af14846802c40f987e3935237d269df4a5d8fdfeac433842d83349
+        steady.1440: 7ce8351d15159ad745bea29a1199b9e6de77edcbdfe0628ef74eba22b9eaf9fb
+        steady.390: 9792b3acea59792ad4bd3faeb2d0a84e52c912a9d55ed0ce7c7f09c013372701
+        coming-soon.1440: 2ddae66826fe7b69fcf0d61b1b16b26cc1b1ff146d67b852977c0a206a7ceab1
+        coming-soon.390: 81a9bcb3f4c0f6fcaccd67b9124ce30c9976da5b6c961bd9942938e766a3accf
+        not-listed.1440: 7734bf7bdd148c33b611d270f2284788edbb8b3691083916709d4f49883a32dc
+        not-listed.390: 69e7ad37ab9f9b306deea6c62918d6ef96d01f10834cd9b5486f43fe05e01443
+      findings: []

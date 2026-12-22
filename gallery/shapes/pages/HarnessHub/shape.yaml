@@ -1,0 +1,71 @@
+schema: 2
+kind: page
+title: Harness, tổng quan
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/page.tsx
+at: /harness
+parts:
+  head:
+    title: Tiêu đề và bốn tab
+    why: Tên khu và đường sang ba phần
+    place: frame
+    was:
+      - s1
+    actions:
+      - Tổng quan
+      - Build
+      - Xài
+      - Docs
+  figures:
+    title: Số liệu tiến độ
+    why: Nói ngay học viên đang ở đâu; số liệu chính nên đứng trong mặt phẳng của chính nó (LAYOUT-8)
+    place: open
+    was:
+      - s2
+  parts:
+    title: Ba phần
+    why: "Việc làm tiếp: chọn một phần; cả hàng bấm được"
+    place: open
+    was:
+      - s3
+    actions:
+      - Mở Build
+      - Mở Xài
+      - Mở Docs
+  tool:
+    title: Công cụ bạn dùng
+    why: "Đọc thường, ít đổi: một hàng cài đặt với ô chọn ngay trên hàng"
+    place: setting
+    answer: Claude Code
+    was:
+      - s4
+    actions:
+      - Chọn Claude Code hoặc Codex
+shapes:
+  overview:
+    title: Tổng quan
+    has:
+      - head
+      - figures
+      - parts
+      - tool
+    loading: true
+    data: harness/harness-hub-overview
+considered:
+  - option: Giữ bố cục đã duyệt trên canvas
+    chosen: false
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select (dropdown, chủ sản phẩm chốt ngày 24/11)."
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: công cụ thành một hàng cài đặt"
+    chosen: true
+    why: Lựa chọn một giá trị không cần cả một vùng có tiêu đề và chú thích riêng
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:19.510Z
+      shots:
+        overview.1440: ba90249af7ca11e069cedbc2141b276589c6e17fb0461122a708c8eac99d6a21
+        overview.390: 0a0904cdf74e76ca493d7e71412485668c1648af41d5ae6443822c042311478c
+      findings: []

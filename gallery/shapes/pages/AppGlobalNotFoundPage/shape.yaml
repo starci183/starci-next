@@ -1,0 +1,61 @@
+schema: 2
+kind: page
+title: Ứng dụng, địa chỉ ngoài mọi ngôn ngữ
+area: app
+source: fe/apps/app/src/features/pages/AppGlobalNotFoundPage
+at: /sys-globalnotfound
+parts:
+  thong-bao:
+    title: Hình 404, tiêu đề, câu giải thích và lối ra
+    place: open
+    why: Địa chỉ nằm ngoài mọi ngôn ngữ, chỉ còn thông báo và lối về.
+    actions:
+      - Về trang chủ
+shapes:
+  outside:
+    title: Ngoài mọi ngôn ngữ
+    has:
+      - thong-bao
+    loading: false
+    at: /sys-globalnotfound
+    data: app/app-global-not-found-page-outside
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:04.649Z
+      shots:
+        outside.1440: 8141d2fb12230366f814dc1159df40887926a1954710a9b20ee828b8535af299
+        outside.390: b99a47ae722d0dd89608f2397a66de685091559cc8befa8b4c4d80ad8f1361f7
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:25.145Z
+      shots:
+        outside.1440: 8141d2fb12230366f814dc1159df40887926a1954710a9b20ee828b8535af299
+        outside.390: b99a47ae722d0dd89608f2397a66de685091559cc8befa8b4c4d80ad8f1361f7
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:28.195Z
+      shots:
+        outside.1440: 8141d2fb12230366f814dc1159df40887926a1954710a9b20ee828b8535af299
+        outside.390: b99a47ae722d0dd89608f2397a66de685091559cc8befa8b4c4d80ad8f1361f7
+      findings:
+        - shape: outside
+          law: contexts/ui/components/illustration.md
+          says: Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền
+            trong suốt.
+          root: page
+          verdict: open
+    - n: 4
+      at: 2026-12-22T19:51:27.330Z
+      shots:
+        outside.1440: 6258d47b7f277f632808d42e653c45177c0d82fcc79fbb73dba48b5064e21064
+        outside.390: 205d69dacf2a0144ff82711bbd6067f276839c98c996598e565ac891e1f4fef5
+      findings:
+        - shape: outside
+          law: "contexts/ui/components/illustration.md"
+          says: "Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền trong suốt."
+          root: page
+          verdict: fixed

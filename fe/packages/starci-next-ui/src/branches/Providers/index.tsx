@@ -21,7 +21,7 @@ type ProvidersProps = {
 export const Providers = (props: ProvidersProps) => (
     <NextIntlClientProvider locale={props.locale} messages={props.messages} timeZone={props.timeZone}>
         <I18nProvider locale={props.locale}>
-            <GrammarRoot>{props.content}</GrammarRoot>
+            <GrammarRoot data-grammar-family="core">{props.content}</GrammarRoot>
         </I18nProvider>
     </NextIntlClientProvider>
 )

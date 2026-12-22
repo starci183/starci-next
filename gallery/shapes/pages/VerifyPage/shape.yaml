@@ -1,0 +1,95 @@
+schema: 2
+kind: page
+title: Trang xác minh
+area: career
+source: fe/apps/app/src/app/[locale]/(pages)/(public)/verify/[code]/page.tsx
+at: /verify/[code]
+parts:
+  header:
+    title: Thanh trên công khai
+    shows: Logo, đổi ngôn ngữ, Đăng nhập.
+    why: Khung công khai.
+    place: frame
+    actions:
+      - Đổi ngôn ngữ
+      - Đăng nhập
+      - Về trang chủ
+  status:
+    title: Còn hiệu lực hay đã thu hồi
+    shows: Đã xác minh bởi StarCi hoặc Mục này đã bị thu hồi, kèm ngày.
+    why: Câu hỏi duy nhất của người vào trang.
+    place: open
+    was:
+      - s1
+  facts:
+    title: Dòng CV và thông tin công khai
+    shows: Dòng đã ký, phần học, bằng chứng, người ký, ngày ký, mã, ghi chú.
+    why: Thứ được xác minh; chỉ đọc nên đứng trên nền.
+    place: open
+shapes:
+  result:
+    title: Kết quả xác minh
+    has:
+      - header
+      - status
+      - facts
+    loading: true
+    at: /verify/AB12-CD34-EF56
+    data: career/verify-page-result
+considered:
+  - option: Cột đọc; kết quả đứng trên, sự kiện là chữ trên nền
+    chosen: true
+    why: "Trang cho nhà tuyển dụng chỉ để đọc một kết quả: thu hẹp bề rộng để nhãn và giá trị đọc trong
+      một lượt nhìn."
+  - option: Mục thông tin công khai là Section chứa DescriptionList; trạng thái tải truyền xuống từng phần.
+    chosen: true
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Hiện Chủ CV trên trang xác minh
+    chosen: false
+    why: "Cần API: lõi chưa trả tên chủ CV ở trang xác minh công khai (ghi trong FOLLOWUPS); không tự
+      dựng."
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:07:24.066Z
+      shots:
+        result.1440: 33e982f687fe53c7ecb7855cfe63a8a745ec4e7b64517bef8276b161deb68c3b
+        result.390: 5aa83c1136c2ddf0fabb87f393118aadce56fd1e0bb62083784e11bbbdf2bfd1
+      findings:
+        - shape: result
+          law: contexts/ui/content.md
+          says: Mẫu để bằng chứng lặp ba lần và mã xác minh là chữ idempotency; đã sửa mẫu.
+          root: page
+          verdict: fixed
+        - shape: result
+          law: contexts/ui/content.md
+          says: Logo trên thanh trên hiện ảnh hỏng.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:47:32.217Z
+      shots:
+        result.1440: 93647c85b2e3eae00b880113921e2239f18a10ca3726a23e3258ec53847015fb
+        result.390: 35e8c19e486b62afbe53143cf31fdb0b1d44f917aea5c0c46230522fdbe9f9eb
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:47.673Z
+      shots:
+        result.1440: 19e09b1224f1613396e7e8e25c9548410795d208b334da2cdd76616ae62f1cae
+        result.390: 91bfdef9f95fbec6bbfc7e7863eadef239862f784dd7d94b1ccd61b812127927
+      findings:
+        - shape: result
+          law: CONTENT-1
+          says: "Trang không có tên: dòng CV chỉ là chữ thường, và người ký, ngày ký nói hai lần; sửa ở vòng
+            3."
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:08.801Z
+      shots:
+        result.1440: 19e09b1224f1613396e7e8e25c9548410795d208b334da2cdd76616ae62f1cae
+        result.390: 91bfdef9f95fbec6bbfc7e7863eadef239862f784dd7d94b1ccd61b812127927
+      findings: []

@@ -1,0 +1,131 @@
+schema: 2
+kind: block
+title: Luyện code, danh mục pattern
+area: practice
+source: fe/apps/app/src/components/blocks/PracticeCatalog
+at: /practice
+parts:
+  title-counts:
+    title: tên trang và dòng số pattern, số bài
+  next-button:
+    title: nút Làm bài tiếp theo
+  patterns-title:
+    title: tiêu đề Các pattern
+  search:
+    title: ô tìm pattern
+  filters:
+    title: bộ lọc Tất cả, Đang làm, Chưa bắt đầu, Đã xong
+  pattern-rows:
+    title: hàng pattern mở được kèm nhãn Đang làm, Đã xong và thanh tiến độ
+  order-caption:
+    title: chú thích thứ tự nên học
+  readiness:
+    title: mục gập Sẵn sàng đi làm
+  grading:
+    title: mục gập Chấm bài thế nào
+  resume-row:
+    title: bài đang làm dở
+  resume-button:
+    title: nút Làm tiếp
+  start-button:
+    title: nút Bắt đầu với Mảng
+  first-visit-intro:
+    title: lời chào lần đầu
+  search-clear:
+    title: ô tìm kèm nút xoá chữ
+  no-match-text:
+    title: lời không khớp
+  clear-filters:
+    title: nút Xoá bộ lọc
+  title-free:
+    title: tên trang và dòng Miễn phí
+  empty-icon:
+    title: biểu tượng Luyện code
+  empty-line:
+    title: dòng Chưa có bài luyện nào
+  essentials-button:
+    title: nút Đi tới Essentials
+shapes:
+  patterns:
+    title: Danh sách pattern, không có bài dở
+    has:
+      - title-counts
+      - next-button
+      - patterns-title
+      - search
+      - filters
+      - pattern-rows
+      - order-caption
+      - readiness
+      - grading
+    loading: true
+    data: practice/practice-catalog-patterns
+  resume:
+    title: Có bài đang làm dở
+    has:
+      - title-counts
+      - resume-row
+      - resume-button
+      - patterns-title
+      - search
+      - filters
+      - pattern-rows
+      - order-caption
+      - readiness
+      - grading
+    data: practice/practice-catalog-resume
+  first-visit:
+    title: Lần đầu vào
+    has:
+      - title-counts
+      - start-button
+      - first-visit-intro
+      - patterns-title
+      - search
+      - filters
+      - pattern-rows
+      - order-caption
+      - readiness
+      - grading
+    data: practice/practice-catalog-first-visit
+  no-match:
+    title: Lọc không ra pattern nào
+    has:
+      - title-counts
+      - resume-row
+      - resume-button
+      - patterns-title
+      - search-clear
+      - filters
+      - no-match-text
+      - clear-filters
+      - readiness
+      - grading
+    data: practice/practice-catalog-no-match
+  none:
+    title: Chưa có pattern nào
+    has:
+      - title-free
+      - empty-icon
+      - empty-line
+      - essentials-button
+    data: practice/practice-catalog-none
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:45.066Z
+      shots:
+        patterns.1440: b0ddd76b21da520bd0532b7fb932ab7a2b92f6e33500fcff5da2130d091d0d9e
+        patterns.390: af4e30bc64dc2d3a56202d6d2756766842f629b4ebb132b587272c1a8b1b2160
+        resume.1440: 664e01806f204baa44b0ed73ecd9a9264073144c0967acf995bb0ed964da6d88
+        resume.390: a56ba1be71c23cf8f55b4046f8dc5ff4539be39cc0eb4d92193058b823f95b9f
+        first-visit.1440: 7b7576eb0283eae734c73ca55468c7de576feec0bd2f192bbca2778b92f93489
+        first-visit.390: 2e622dfa59fb7383d9f2a4813e24a56b171219a1471100e22af9fc767a765ae8
+        no-match.1440: b933dc8446d9153787d93d78c413308460360e76ddd9d893826daf289fa5cf50
+        no-match.390: 4324d81657d9f045ca6391e79bd3891ef42d93aa36043a1457b30af8c6806a58
+        none.1440: fd98aca82f44fb96c9181f01d0cbafe6ba4977458904bf28029659b9fbf7df85
+        none.390: a9d88b880961044ab6755b220fc03e924f612e822f9a45cf7b4d3d7c3aa05689
+      findings: []

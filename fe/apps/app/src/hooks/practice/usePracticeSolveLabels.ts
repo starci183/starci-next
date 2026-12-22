@@ -2,16 +2,17 @@
 
 import { useFormatter, useTranslations } from "next-intl"
 import type { PracticeResultWords } from "@/modules/practice-result"
+import { verdictOf } from "@/modules/practice-verdict"
 import { practicePatternPath, practiceProblemPath } from "@/modules/routes"
 import type { PracticeProblemView, PracticeSolveView, PracticeSubmissionView } from "@/modules/types"
-import { stripLeadingHeading } from "./practice.shared"
+import { codeCopyWordsOf, stripLeadingHeading, type CodeCopyWords } from "./practice.shared"
 import type { PracticeSubmissionRow } from "./usePracticeSolveScreen"
 
 /** The three tabs of the page. */
 export type PracticeSolveTab = "problem" | "submissions" | "solution"
 
 /** The words of the page that no data names. */
-export type PracticeSolveLabels = {
+export type PracticeSolveLabels = CodeCopyWords & {
     readonly breadcrumbs: string
     readonly catalog: string
     readonly tabsLabel: string
@@ -34,7 +35,7 @@ export type PracticeSolveLabels = {
     readonly hintsTitle: string
     readonly hintsNote: string
     readonly hintsReveal: string
-    readonly hintsOpen: string
+    readonly hintsSummary: string
     readonly hintStep: (step: number) => string
     readonly resultTitle: string
     readonly compileOutput: string
@@ -42,12 +43,13 @@ export type PracticeSolveLabels = {
     readonly actual: string
     readonly tests: string
     readonly testsEmpty: string
-    readonly solutionResultTitle: string
-    readonly solutionResultText: string
     readonly solutionResultAction: string
     readonly submissionsTitle: string
     readonly submissionsEmpty: string
     readonly submissionsMore: string
+    readonly submissionsStart: string
+    readonly submissionsFailed: string
+    readonly retry: string
     readonly solutionTitle: string
     readonly solutionText: string
     readonly solutionAction: string
@@ -67,7 +69,7 @@ type SolveTranslator = ReturnType<typeof useTranslations<"app.practice.solve">>
 type ResultTranslator = ReturnType<typeof useTranslations<"app.practice.result">>
 type VerdictTranslator = ReturnType<typeof useTranslations<"app.practice.verdict">>
 
-const solveLabelsOf = (t: SolveTranslator, result: ResultTranslator): PracticeSolveLabels => ({
+const solveLabelsOf = (t: SolveTranslator, result: ResultTranslator): Omit<PracticeSolveLabels, keyof CodeCopyWords> => ({
     breadcrumbs: t("breadcrumbs"),
     catalog: t("catalog"),
     tabsLabel: t("tabsLabel"),
@@ -90,7 +92,7 @@ const solveLabelsOf = (t: SolveTranslator, result: ResultTranslator): PracticeSo
     hintsTitle: t("hints.title"),
     hintsNote: t("hints.note"),
     hintsReveal: t("hints.reveal"),
-    hintsOpen: t("hints.open"),
+    hintsSummary: "",
     hintStep: (step) => t("hints.step", { step }),
     resultTitle: result("title"),
     compileOutput: result("compileOutput"),
@@ -98,12 +100,13 @@ const solveLabelsOf = (t: SolveTranslator, result: ResultTranslator): PracticeSo
     actual: result("actual"),
     tests: result("tests"),
     testsEmpty: result("testsEmpty"),
-    solutionResultTitle: result("solutionTitle"),
-    solutionResultText: result("solutionText"),
     solutionResultAction: t("solutionAction"),
     submissionsTitle: t("submissionsTitle"),
     submissionsEmpty: t("submissionsEmpty"),
     submissionsMore: t("submissionsMore"),
+    submissionsStart: t("submissionsStart"),
+    submissionsFailed: t("submissionsFailed"),
+    retry: t("retry"),
     solutionTitle: t("solutionTitle"),
     solutionText: t("solutionText"),
     solutionAction: t("solutionAction"),
@@ -129,7 +132,7 @@ const resultWordsOf = (result: ResultTranslator, verdict: VerdictTranslator): Pr
     acceptedUsage: (usage) => result("acceptedUsage", { usage }),
     acceptedHinted: result("acceptedHinted"),
     failedAt: (each, test) => result(`failedAt.${each}`, { test }),
-    failedNote: (passed, total) => result("failedNote", { passed, total }),
+    hiddenNote: result("hiddenNote"), differsNote: result("differsNote"), passedNote: (passed, total) => result("passedNote", { passed, total }),
     compileError: verdict("compileError"),
     compileNote: result("compileNote"),
     pendingTitle: (done, total) => result("pendingTitle", { done, total }),
@@ -174,7 +177,7 @@ export const usePracticeSolveLabels = (): PracticeSolveLabelBundle => {
     const difficulties: Readonly<Record<string, string>> = { easy: difficulty("easy"), medium: difficulty("medium"), hard: difficulty("hard") }
     return {
         t,
-        labels: solveLabelsOf(t, result),
+        labels: { ...solveLabelsOf(t, result), ...codeCopyWordsOf(t) },
         words: resultWordsOf(result, verdict),
         viewOf: (each, usedHints, position, siblingCount, submission) => ({
             title: each.title,
@@ -188,11 +191,10 @@ export const usePracticeSolveLabels = (): PracticeSolveLabelBundle => {
             isAccepted: each.status === "ACCEPTED" || (submission?.kind === "SUBMIT" && submission.verdict === "ACCEPTED"),
         }),
         submissionRowOf: (each) => ({
-            id: each.id,
-            title: each.problemTitle,
+            id: each.id, title: each.problemTitle,
             meta: t("submissionMeta", { passed: each.passedCount, total: each.totalCount, time: format.dateTime(new Date(each.submittedAt), { dateStyle: "short", timeStyle: "short" }) }),
-            verdict: verdict(each.verdict === "ACCEPTED" ? "accepted" : "wrongAnswer"),
-            isAccepted: each.verdict === "ACCEPTED",
+            verdict: verdict(verdictOf(each.verdict).word),
+            state: verdictOf(each.verdict).state,
         }),
     }
 }

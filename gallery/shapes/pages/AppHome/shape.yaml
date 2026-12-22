@@ -1,0 +1,96 @@
+schema: 2
+kind: page
+title: Trang Học
+area: learn
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/page.tsx
+app: app
+at: /
+parts:
+  header:
+    title: Đầu trang
+    why: Tên trang, một dòng phụ và lệnh của trang.
+    place: frame
+    actions:
+      - Xem hướng dẫn
+  today:
+    title: Hôm nay
+    why: Việc cần làm ngay đứng đầu với nút chính duy nhất, các việc còn lại là hàng bấm được trong cùng
+      danh sách.
+    place: open
+    was:
+      - s2
+    actions:
+      - Làm tiếp
+      - Mở một việc hôm nay
+  glance:
+    title: Chuỗi ngày và kinh nghiệm đã xác minh
+    why: Cho biết đang ở trạng thái nào; hai con số chỉ đọc, tuần này nằm ở dòng phụ của chuỗi (kinh
+      nghiệm bấm vào được).
+    place: open
+    was:
+      - s3
+    actions:
+      - Mở kinh nghiệm
+  parts:
+    title: Các phần học
+    why: Hàng để vào phần học, so sánh tiến độ giữa các phần.
+    place: open
+    actions:
+      - Mở phần học
+      - Thử lại phần không đọc được
+  yours:
+    title: Lộ trình và mục tiêu tuần
+    why: Đọc thường, đổi hiếm.
+    place: setting
+    answer: Tên lộ trình kèm bước tiếp theo; số ngày học mỗi tuần
+    was:
+      - s1
+    actions:
+      - Chọn mục tiêu
+      - Làm tiếp lộ trình
+      - Đổi mục tiêu tuần
+  goal:
+    title: Hộp đổi mục tiêu tuần
+    why: Một trường, một nút lưu.
+    place: dialog
+    actions:
+      - Lưu mục tiêu
+      - Huỷ
+  days:
+    title: 7 ngày gần đây
+    why: Chi tiết của chuỗi ngày; câu trả lời đã nằm trên hàng.
+    place: accordion
+    answer: Số ngày có học trong 7 ngày
+    actions:
+      - Mở dải 7 ngày
+shapes:
+  column:
+    title: Một cột
+    has:
+      - header
+      - today
+      - glance
+      - parts
+      - yours
+      - goal
+      - days
+    loading: true
+    data: learn/learn-hub-today
+considered:
+  - option: Đặt lại theo LAYOUT-7 và LAYOUT-8 (2026-12-22)
+    chosen: true
+    why: "Một cột đọc thay ba cột thẻ: bốn vùng mở, một nút chính."
+  - option: Bản vẽ đã duyệt 2026-11-20 (Duyệt hết)
+    chosen: false
+    why: "Mã theo canvas đã duyệt; luật Grammar 0.50: một nút chính, nút cao 40, không minh họa trong
+      thẻ, chỉ SlotView rẽ nhánh tải"
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:12.257Z
+      shots:
+        column.1440: aad62b1c7bde453095d73bdcbc9b63e6af4bd0f66cc564f6042ee4ac8149dd07
+        column.390: 5ab6fc43b33f7e30c4a738590e6ac8bf045f2b005148f62e4b1bf7ed6d0764b6
+      findings: []

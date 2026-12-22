@@ -1,0 +1,53 @@
+schema: 2
+kind: block
+title: Xác nhận email
+area: auth
+source: fe/apps/app/src/components/blocks/ConfirmEmail
+at: /sign-in/confirm
+parts:
+  ket-qua:
+    title: tiêu đề và câu kết quả
+  nut-dang-nhap:
+    title: nút Đăng nhập
+shapes:
+  result:
+    title: Kết quả liên kết
+    has:
+      - ket-qua
+      - nut-dang-nhap
+    covers:
+      - đã xác nhận
+      - liên kết đã dùng, hết hạn hoặc thiếu token
+      - chưa xác nhận được lúc này
+      - đang xác nhận (vòng quay thay nút)
+    loading: false
+    data: auth/confirm-email-result
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:09.044Z
+      shots:
+        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
+        result.390: fb2364e306ffccd86f957afb6f3df3ab1fe7523cfbe419d67c1f00c6b5d7903e
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:31.157Z
+      shots:
+        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
+        result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:01.070Z
+      shots:
+        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
+        result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
+      findings: []
+    - n: 4
+      at: 2026-12-22T20:23:21.823Z
+      shots:
+        result.1440: 4c79df96333f5bc4b5db024726c87a29182242a3b1ea956653fbaf457e9e3909
+        result.390: 5ebf09b8617e75485fdb595a09a6fe770d585cf2f6bd6a9ecb2e001914b43614
+      findings: []

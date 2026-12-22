@@ -1,0 +1,41 @@
+schema: 2
+kind: overlay
+title: Sửa dòng CV
+area: career
+source: fe/apps/app/src/components/blocks/ExperienceList
+at: /experience
+parts:
+  title:
+    title: tiêu đề, nguồn và tên mục, nút đóng
+  line-vi:
+    title: ô dòng CV tiếng Việt
+  line-en:
+    title: ô dòng CV tiếng Anh
+  send-hint:
+    title: câu báo gửi xong không sửa được
+  cancel:
+    title: nút Chưa gửi
+  send:
+    title: nút Gửi thầy duyệt
+shapes:
+  editor:
+    title: Hộp sửa dòng CV
+    has:
+      - title
+      - line-vi
+      - line-en
+      - send-hint
+      - cancel
+      - send
+    data: career/experience-list-edit-editor
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T22:40:27.835Z
+      shots:
+        editor.1440: fbe28d88e844d387f798cbd9c71fafa4df2d970074dfda45f88bd6181b717c2f
+        editor.390: 886f941381b6097a01694eb495c27a793a5e44d878164c7d92585845b4a390b2
+      findings: []

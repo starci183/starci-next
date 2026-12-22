@@ -8,23 +8,15 @@ import { useQueryReviewDecksSwr, useQueryReviewTodaySwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { useTrackTitle } from "./useTrackTitle"
 import { reviewDecksLabelsOf } from "./reviewHub.shared"
+import {
+    REVIEW_DECKS_PLACEHOLDER,
+    emptyKindOf,
+    type ReviewDeckRow,
+    type ReviewDecksEmpty,
+    type ReviewDecksFilter,
+} from "@/hooks/reviewDecks"
 import { APP_ROUTES, reviewDeckPath } from "@/modules/routes"
 import type { DataSlot, ReviewDeckSummaryView, SlotLabels } from "@/modules/types"
-
-/** The two state chips of the list. */
-export type ReviewDecksFilter = "all" | "added" | "new"
-
-/** One deck as the list draws it. */
-export type ReviewDeckRow = {
-    readonly id: string
-    readonly title: string
-    readonly description: string
-    readonly facts: string
-    readonly tracks: ReadonlyArray<string>
-    readonly isAdded: boolean
-    readonly isPending: boolean
-    readonly href: string
-}
 
 /** The one note after an add, with the way to undo it. */
 export type ReviewDecksNote = { readonly text: string; readonly title: string; readonly isFailed: boolean }
@@ -40,14 +32,14 @@ export type ReviewDecksLabels = Readonly<
         | "scrollPrevious"
         | "scrollNext"
         | "add"
-        | "added"
         | "remove"
         | "undo"
         | "emptyAdded"
         | "emptyAddedText"
         | "emptyAddedAction"
         | "errorText"
-        | "noMatch",
+        | "noMatch"
+        | "clearFilters",
         string
     >
 >
@@ -74,6 +66,7 @@ type ReviewDecksScreenProps = {
         readonly slotLabels: SlotLabels
         readonly labels: ReviewDecksLabels
         readonly filter: ReviewDecksFilter
+        readonly emptyKind: ReviewDecksEmpty
         readonly filterOptions: ReadonlyArray<ReviewDecksScreenPropsFilterOptionsItem>
         readonly track: string
         readonly trackOptions: ReadonlyArray<ReviewDecksScreenPropsTrackOptionsItem>
@@ -86,18 +79,6 @@ export type ReviewDecksScreen = {
     readonly props: ReviewDecksScreenProps
     readonly on: ReviewDecksScreenOn
 }
-
-/** The same-shape list the skeleton draws while the first read runs. */
-const REVIEW_DECKS_PLACEHOLDER: ReadonlyArray<ReviewDeckRow> = [1, 2, 3, 4].map((n) => ({
-    id: `placeholder-${n}`,
-    title: "xxxxxxxxxxxx",
-    description: "xxxxxxxxxxxxxxxxxxxxxxxx",
-    facts: "xx",
-    tracks: ["xxxx"],
-    isAdded: false,
-    isPending: false,
-    href: `/${n}`,
-}))
 
 /** The state chips, in order. */
 const FILTERS: ReadonlyArray<ReviewDecksFilter> = ["all", "added", "new"]
@@ -139,6 +120,7 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
     const [track, setTrack] = useState("all")
     const [last, setLast] = useState<ReviewDeckSummaryView | undefined>(undefined)
     useDocumentTitle(t("pageTitle"))
+    const library = slotOfSwr(read)
     const decks = listOf(read.data)
     const difficulties: Readonly<Record<string, string>> = { easy: word("easy"), medium: word("medium"), hard: word("hard") }
     const tracks = [...new Set(decks.flatMap((deck) => deck.track))].toSorted((a, b) => a.localeCompare(b))
@@ -159,14 +141,16 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
         props: {
             header: {
                 title: t("pageTitle"),
-                meta: read.data === undefined ? "" : t("meta", { total: decks.length, added: added.length, goal: today.data?.goal.daily ?? 10 }),
+                meta: decks.length === 0 ? "" : t("meta", { total: decks.length, added: added.length, goal: today.data?.goal.daily ?? 10 }),
                 rootHref: APP_ROUTES.review,
             },
-            slot: settledListSlot(mapSlot(slotOfSwr(read), () => shown.map((deck) => deckRowOf(deck, ctx)))),
+            // No deck at all is the empty page; decks that the filters hide are a settled list with its own words.
+            slot: "isEmpty" in library ? library : settledListSlot(mapSlot(library, () => shown.map((deck) => deckRowOf(deck, ctx)))),
             placeholder: REVIEW_DECKS_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("errorTitle") },
             labels: reviewDecksLabelsOf(t),
             filter,
+            emptyKind: emptyKindOf(added.length, filter, track),
             filterOptions: FILTERS.map((each) => ({ id: each, label: t(`filters.${each}`), count: countOf(each) })),
             track,
             trackOptions: [
@@ -189,7 +173,10 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
             undo: () => {
                 if (last !== undefined) actions.toggle({ ...last, added: true })
             },
-            showAll: () => setFilter("all"),
+            showAll: () => {
+                setFilter("all")
+                setTrack("all")
+            },
         },
     }
 }

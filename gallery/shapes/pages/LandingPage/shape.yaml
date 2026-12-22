@@ -1,0 +1,76 @@
+schema: 2
+kind: page
+title: Trang giới thiệu
+area: landing
+source: fe/apps/landing/src/features/pages/LandingPage
+app: landing
+at: /
+parts:
+  thanh-tren:
+    title: Thanh trên
+    shows: Logo và tên StarCi Next, nút đổi ngôn ngữ và nút phụ "Đăng nhập" dẫn sang ứng dụng.
+    why: Thương hiệu, đổi ngôn ngữ và đường vào ứng dụng là khung của trang; một thương hiệu cho cả hai
+      ứng dụng.
+    place: frame
+    actions:
+      - Đăng nhập
+      - Đổi ngôn ngữ
+  mo-dau:
+    title: Phần mở đầu
+    shows: Tiêu đề lớn, một câu dẫn và nút chính "Mở ứng dụng".
+    why: Người lạ đọc trong một lần thấy sản phẩm là gì và có đúng một việc để làm; chỉ đọc nên đứng
+      trên nền.
+    place: open
+    actions:
+      - Mở ứng dụng
+  ba-khu-vuc:
+    title: Ba khu vực
+    shows: Danh sách phẳng Essentials, Dự án, Harness, mỗi hàng một dòng mô tả và một mũi tên; bấm hàng
+      mở thẳng khu vực đó trong ứng dụng.
+    why: Ba hàng bấm được nên có một mặt trắng ôm vừa các hàng; đây là thứ khách so để chọn.
+    place: open
+    actions:
+      - Mở Essentials
+      - Mở Dự án
+      - Mở Harness
+shapes:
+  front:
+    title: Cửa vào
+    has:
+      - thanh-tren
+      - mo-dau
+      - ba-khu-vuc
+    loading: false
+considered:
+  - option: Bản vẽ đã duyệt 2026-11-20 (Duyệt hết)
+    chosen: true
+    why: "Mã theo canvas 07-landing đã duyệt; luật Grammar 0.50: một nút chính, nút cao 40, không minh
+      hoạ trong thẻ."
+  - option: Thêm phần mới cho nửa dưới trang ở 1440
+    chosen: false
+    why: Bản vẽ 07-landing không có thêm phần nào; nửa dưới trống ở 1440 đúng như bản vẽ đã duyệt, không
+      dựng thêm phần ngoài bản vẽ.
+  - option: Hàng khu vực là liên kết sang khu vực trong ứng dụng, tên "vibe‑code" giữ một dòng bằng dấu
+      gạch nối không ngắt
+    chosen: true
+    why: Khách đọc được nội dung miễn phí không cần tài khoản; đăng nhập tại chỗ khi họ thao tác (quyết
+      định chủ 2026-11-21).
+  - option: Trang hẹp theo bề rộng đọc (LAYOUT-8)
+    chosen: true
+    why: Trang chỉ có chữ và ba hàng nên tên khu vực và mũi tên nằm trong một lần liếc.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:25.558Z
+      shots:
+        front.1440: fae896b11ffd23ada744fcf6d050f385943473050e799e23ba5a8c2511fd1784
+        front.390: a5f5ba54a193b1e4169d320691c2827c57aeba1efde0bb3b042690ddb120b4a1
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:21.231Z
+      shots:
+        front.1440: fae896b11ffd23ada744fcf6d050f385943473050e799e23ba5a8c2511fd1784
+        front.390: 4eedcbdffac0057eb5ba19328193206ff0dc1e9a0a84a2975376b521a6d21bec
+      findings: []

@@ -1,0 +1,103 @@
+schema: 2
+kind: block
+title: Danh sách bộ thẻ
+area: review
+source: fe/apps/app/src/components/blocks/ReviewDecks
+at: /review/decks
+parts:
+  dau-trang:
+    title: Đường dẫn, tên trang và số bộ
+    actions:
+      - Ôn tập
+  bo-loc:
+    title: Tab lọc và ô chọn lộ trình
+    actions:
+      - Lọc đã thêm
+      - Chọn lộ trình
+  danh-sach:
+    title: Danh sách bộ thẻ bấm mở được
+    actions:
+      - Mở bộ thẻ
+  nut-them:
+    title: Nút Thêm bộ thẻ
+    actions:
+      - Thêm bộ thẻ
+  nut-bo:
+    title: Nút Bỏ khỏi hàng đợi, cũng là dấu bộ đã thêm
+    was:
+      - nhan-da-them
+    actions:
+      - Bỏ khỏi hàng đợi
+  thong-bao:
+    title: Thông báo vừa thêm, có nút Hoàn tác
+    actions:
+      - Hoàn tác
+  rong-loc:
+    title: Chưa thêm bộ nào, có nút xem tất cả
+    actions:
+      - Xem tất cả bộ thẻ
+  rong:
+    title: Chưa có bộ thẻ nào
+shapes:
+  list:
+    title: Có bộ thẻ
+    has:
+      - dau-trang
+      - bo-loc
+      - danh-sach
+      - nut-them
+      - nut-bo
+    loading: true
+    data: review/review-decks-list
+  just-added:
+    title: Vừa thêm một bộ
+    has:
+      - dau-trang
+      - thong-bao
+      - bo-loc
+      - danh-sach
+      - nut-them
+      - nut-bo
+    data: review/review-decks-just-added
+  none-added:
+    title: Lọc đã thêm mà chưa thêm bộ nào
+    has:
+      - dau-trang
+      - bo-loc
+      - rong-loc
+    data: review/review-decks-none-added
+  empty:
+    title: Chưa có bộ thẻ nào
+    has:
+      - dau-trang
+      - rong
+    data: review/review-decks-empty
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:07.334Z
+      shots:
+        list.1440: 1eff31ba24ffcb69fa2bfba4779649988df7d921b7cd9605c804ee89c6690ff4
+        list.390: 8baffc466295c2546d3e3d243987d2f2d56d2ee940eb7c5a49463b9072c683c3
+        just-added.1440: 47c64476dfdb65ebbc6cc55143dd6561d781c6d4d925490771c4ffdcc3537186
+        just-added.390: 9a94b923187717e522ff62f7553c9ae50f91a5da6ce5fc0096fbc1b166bc12e7
+        none-added.1440: 1a7011b655aa4cb5f8cbd0910b95f07df03d71a0fe4c92e62b7908ae18d284aa
+        none-added.390: ca1c168a7a2e1f74e73cbb96e8167e16b215979a209166e7a108a90ae94f48cd
+        empty.1440: 4fc6586e90473df033ec6e4c29f26c04c3a660d06819a909b7dfe6bd2b93b672
+        empty.390: f5b3090ee7b2403b6a78a9803abe8850e2dc2e67b2b4a64fb0594443e0a417a5
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:14.227Z
+      shots:
+        list.1440: 1eff31ba24ffcb69fa2bfba4779649988df7d921b7cd9605c804ee89c6690ff4
+        list.390: 8baffc466295c2546d3e3d243987d2f2d56d2ee940eb7c5a49463b9072c683c3
+        just-added.1440: 8c7ebe564c7115cd3138a27ee0e38ed6f317cc7d70485c4032e19c55bb07ad77
+        just-added.390: 9a94b923187717e522ff62f7553c9ae50f91a5da6ce5fc0096fbc1b166bc12e7
+        none-added.1440: 1a7011b655aa4cb5f8cbd0910b95f07df03d71a0fe4c92e62b7908ae18d284aa
+        none-added.390: ca1c168a7a2e1f74e73cbb96e8167e16b215979a209166e7a108a90ae94f48cd
+        empty.1440: 4fc6586e90473df033ec6e4c29f26c04c3a660d06819a909b7dfe6bd2b93b672
+        empty.390: f5b3090ee7b2403b6a78a9803abe8850e2dc2e67b2b4a64fb0594443e0a417a5
+      findings: []

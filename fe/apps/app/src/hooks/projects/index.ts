@@ -9,4 +9,4 @@ export {
 export { useProjectNewForm } from "./useProjectNewForm"
 export { useProjectActions } from "./useProjectActions"
 export { useConceptForms } from "./useConceptForms"
-export { useProjectsAccess } from "./useProjectsAccess"
+export { useProjectsAccess, type ProjectsAccess } from "./useProjectsAccess"

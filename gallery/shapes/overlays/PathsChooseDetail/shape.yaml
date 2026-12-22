@@ -1,0 +1,75 @@
+schema: 2
+kind: overlay
+title: Chi tiết lộ trình
+area: paths
+source: fe/apps/app/src/components/blocks/PathsChoose
+at: /paths/choose
+parts:
+  title:
+    title: tên lộ trình
+  close:
+    title: nút đóng ×
+  pitch:
+    title: lời hứa
+  done-outcome:
+    title: Đích của lộ trình
+  checks:
+    title: Cách tính là xong kèm các mục
+  stages:
+    title: Các chặng với liên kết từng bước và nhãn phần
+  choose-button:
+    title: nút Chọn lộ trình
+  current-badge:
+    title: nhãn Đang theo
+  refusal:
+    title: cảnh báo lưu không thành
+shapes:
+  choosable:
+    title: Lộ trình chọn được
+    has:
+      - title
+      - close
+      - pitch
+      - done-outcome
+      - checks
+      - stages
+      - choose-button
+    data: paths/paths-choose-detail-choosable
+  current:
+    title: Lộ trình đang theo
+    has:
+      - title
+      - close
+      - pitch
+      - done-outcome
+      - checks
+      - stages
+      - current-badge
+    data: paths/paths-choose-detail-current
+  refused:
+    title: Lưu lựa chọn không thành
+    has:
+      - title
+      - close
+      - pitch
+      - done-outcome
+      - checks
+      - stages
+      - refusal
+      - choose-button
+    data: paths/paths-choose-detail-refused
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:17.814Z
+      shots:
+        choosable.1440: 7a6a22363c18aa1085c1553160cb1be60191231b575d708ab923c04f500240f5
+        choosable.390: bfc333c0ff8aa6b1f1599b2b55216c73836bc3d2ed29a26d847ff68fc390afd0
+        current.1440: e54b5da28affa09c026dd909d5f73945457fc8805bb2b89fc6d1ab1bda9aac92
+        current.390: 1cf64dac24bdff5b58e3826cc9382181c73c3eaa2b48a32d94cfdc2b623d0c8d
+        refused.1440: 50c5ad0fc56846d29516d60e8429a6208ad914e64db24907f31574cd64087914
+        refused.390: bcc0fdb5965fac62a35eea89b47626011484cf41500186bf9767ac04cdc9fc98
+      findings: []

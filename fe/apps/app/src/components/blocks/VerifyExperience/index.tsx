@@ -43,8 +43,13 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                             term: t("evidence"),
                             value: view.evidenceKinds.map((kind) => words.evidence(kind)).join(", "),
                         },
-                        { term: t("signer"), value: words.role(view.signerRole) },
-                        { term: t("signedOn"), value: words.date(view.signedAt) },
+                        // the verified notice already names the signer and the day; the revoked one names only its own day
+                        ...(view.state === "revoked"
+                            ? [
+                                  { term: t("signer"), value: words.role(view.signerRole) },
+                                  { term: t("signedOn"), value: words.date(view.signedAt) },
+                              ]
+                            : []),
                         { term: t("code"), value: view.code },
                     ],
                 })),

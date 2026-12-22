@@ -43,13 +43,14 @@ export const ReviewItem = (props: ReviewItemProps) => {
                 exitHref: APP_ROUTES.profile,
                 panelLabels: useReviewPanelLabels(),
                 title: header?.title ?? t("itemTitle"),
-                crumb: header?.crumb ?? t("itemTitle"),
-                meta: header?.meta,
+                crumb: t("itemTitle"),
                 crumbLabel: crumb("label"),
                 profileLabel: crumb("profile"),
                 profileHref: APP_ROUTES.profile,
                 backLabel: t("title"),
                 backHref: APP_ROUTES.reviewQueue,
+                missingTitle: t("itemMissing"),
+                missingBack: t("backToQueue"),
                 decision,
             }}
             on={{

@@ -1,0 +1,114 @@
+schema: 2
+kind: page
+title: Trang kết quả thanh toán
+area: commerce
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/premium/result/page.tsx
+at: /premium/result
+parts:
+  header:
+    title: Đơn nào, gói gì, trạng thái
+    shows: Premium / Đơn <mã>, tên trang, gói · trạng thái. Không có đơn thì chỉ có Premium và tên trang.
+    why: Nói rõ đơn nào đang ở trạng thái nào.
+    place: frame
+    actions:
+      - Về Premium
+  notice:
+    title: Trạng thái đơn
+    shows: Đang xác nhận, Premium đã mở, hoặc tin xấu kèm lý do.
+    why: Câu trả lời của máy chủ.
+    place: open
+  action:
+    title: Nút đi tiếp
+    shows: Mở Dự án, Thử lại, Tạo đơn mới hoặc Về trang Học.
+    why: Đúng một nút theo trạng thái.
+    place: open
+    actions:
+      - Mở Dự án
+      - Thử lại
+      - Tạo đơn mới
+      - Về trang Học
+      - Đăng nhập
+      - Về trang gói
+  facts:
+    title: Thông tin đơn
+    shows: Mã đơn, gói, số tiền, cổng, Premium đến ngày nào.
+    why: Số tiền và mã đơn luôn đủ để tra khi cần.
+    place: open
+shapes:
+  result:
+    title: Kết quả một đơn
+    has:
+      - header
+      - notice
+      - action
+      - facts
+    loading: true
+    at: /premium/result?order=00000000-0000-4000-8000-000000000001
+    data: commerce/checkout-result-page-result
+considered:
+  - option: Cột đọc; trạng thái rồi nút đi tiếp rồi thông tin đơn; đơn lỗi hoặc hết hạn là Alert
+    chosen: true
+    why: Đơn thất bại hay hết hạn là tin xấu trong dữ liệu đã đọc, không phải lỗi tải; nút đi tiếp đứng
+      ngay dưới câu trạng thái.
+  - option: "Giữ bản cũ: thẻ có viền, ngăn kéo, trang riêng cho kết nối AI"
+    chosen: false
+    why: "Trái luật Grammar mới: thẻ trong khung, ngăn kéo thay hộp thoại, hai nơi cho cùng việc nối
+      công cụ"
+  - option: Dựng đúng bản vẽ đã duyệt bằng thành phần Grammar
+    chosen: true
+    why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
+      cần Grammar
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T16:59:24.462Z
+      shots:
+        result.1440: 6941d02b03669ffa108d9ff008e7a5f84530ec5a383dd2e76ac03a78bfdc1d95
+        result.390: b088e62c48a21f5c4207ebf783cd07d1a754b7fdd8e5054213cc008908992504
+      findings:
+        - shape: result
+          law: contexts/ui/composition.md
+          says: Nút Mở Projects lệch mép trái so với câu chúc đứng giữa; đã đưa vào trong thông báo.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:24:27.640Z
+      shots:
+        result.1440: f5c3ed29c94b062bf12954fb0eecf986eb8f84c17851bb4f20b3eaa6e7473311
+        result.390: 48da0ced01861db395fec599394be4e4cbc7d1eb852f208a12254a6cec22871d
+      findings:
+        - shape: result
+          law: contexts/ui/content.md
+          says: Đầu trang ghi chưa có Premium và Projects bị khoá trong khi đơn báo Premium đã mở; sửa ở vòng
+            2 (mẫu có Premium).
+          root: page
+          verdict: open
+    - n: 3
+      at: 2026-12-22T19:03:07.831Z
+      shots:
+        result.1440: 785a9158adc3908e48d96d9d9f3c8a5e39407ef01086a4e2b6ec43f549ce9289
+        result.390: 916180d9de02eb9031678b1796481c6b06ebee887c8ee7a41a7780a546a527d9
+      findings:
+        - shape: result
+          law: contexts/ui/content.md
+          says: Đầu trang nay ghi Premium, không còn trái với đơn.
+          root: page
+          verdict: fixed
+        - shape: result
+          law: contexts/ui/content.md
+          says: Nút và câu chúc gọi là Projects trong khi menu gọi là Dự án; sửa ở vòng 3.
+          root: page
+          verdict: open
+    - n: 4
+      at: 2026-12-22T19:51:31.246Z
+      shots:
+        result.1440: 785a9158adc3908e48d96d9d9f3c8a5e39407ef01086a4e2b6ec43f549ce9289
+        result.390: 916180d9de02eb9031678b1796481c6b06ebee887c8ee7a41a7780a546a527d9
+      findings:
+        - shape: result
+          law: "contexts/ui/content.md"
+          says: "Nút và câu chúc gọi là Projects trong khi menu gọi là Dự án; sửa ở vòng 3."
+          root: page
+          verdict: fixed

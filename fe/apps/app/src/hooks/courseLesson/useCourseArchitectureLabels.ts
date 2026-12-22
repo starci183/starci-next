@@ -27,6 +27,9 @@ export const useCourseArchitectureLabels = (): CourseArchitecturePageLabels => {
         tabsLabel: t("tabsLabel"),
         nextFromSetup: t("nextFromSetup"),
         labels: {
+            codeCopy: t("codeCopy"),
+            codeCopied: t("codeCopied"),
+            codeCopyFailed: t("codeCopyFailed"),
             diagramTitle: t("diagramTitle"),
             diagramLabel: t("diagramLabel"),
             diagramError: t("diagramError"),
@@ -72,7 +75,6 @@ export const useCourseArchitectureLabels = (): CourseArchitecturePageLabels => {
                 depsTitle: t("rail.depsTitle"),
                 serviceLine: (params) => t("rail.serviceLine", params),
                 uses: (names) => t("rail.uses", { names }),
-                caption: (happy) => t("rail.caption", { happy }),
             },
         },
     }

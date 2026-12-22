@@ -46,6 +46,15 @@ export type McpCommand = { readonly id: string; readonly label: string; readonly
 /** The pending pairing the learner is about to confirm, in words. */
 export type DevicePreview = { readonly name: string; readonly system: string; readonly expires: string }
 
+/** What each closed row of the screen answers, in words. */
+export type DevicesSummaries = {
+    readonly connectMore: string
+    readonly install: string
+    readonly errors: string
+    readonly rules: string
+    readonly mcpCommands: string
+}
+
 /** The fixed words of the screen. */
 export type DevicesLabels = {
     readonly pageTitle: string
@@ -63,6 +72,8 @@ export type DevicesLabels = {
     readonly rulesTitle: string
     readonly installTitle: string
     readonly installErrorsTitle: string
+    readonly guideLabel: string
+    readonly connectMoreTitle: string
     readonly allowed: string
     readonly denied: string
     readonly closeLabel: string
@@ -153,9 +164,12 @@ type DevicesPairBasePropsProps = {
         readonly meta: (deviceCount: number | undefined) => string
         /** The words under the machine list: how many places are left, and what Premium adds. */
         readonly caption: (deviceCount: number) => string
+        /** True when the plan holds no further machine: the server refuses one more, so the connect command is off. */
+        readonly isFull: (deviceCount: number) => boolean
         readonly steps: ReadonlyArray<DevicesPairStep>
         readonly install: DevicesInstallGuide
         readonly rules: ReadonlyArray<DevicesRule>
+        readonly summaries: DevicesSummaries
         readonly devices: DataSlot<ReadonlyArray<DeviceRow>>
         readonly placeholder: ReadonlyArray<DeviceRow>
         readonly dialog: ConnectDialogView

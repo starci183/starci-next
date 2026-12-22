@@ -1,12 +1,13 @@
 "use client"
 
+import type { InlineStatusState } from "@starci/grammar/common"
 import { useLocale, useTranslations } from "next-intl"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryPracticeNextSwr, useQueryPracticePatternsSwr, useQueryPracticeProblemsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES, practicePatternPath, practiceProblemPath } from "@/modules/routes"
 import type { DataSlot, PracticeProblemItemView, SlotLabels } from "@/modules/types"
-import { difficultyToneOf, listOf, tagLabelOf } from "./practice.shared"
+import { listOf, tagLabelOf } from "./practice.shared"
 
 /** One problem of the pattern as the list draws it. */
 export type PracticeProblemItem = {
@@ -14,10 +15,9 @@ export type PracticeProblemItem = {
     readonly position: number
     readonly title: string
     readonly difficulty: string
-    readonly difficultyTone: "success" | "warning" | "danger" | "neutral"
     readonly tags: ReadonlyArray<string>
     readonly status: string
-    readonly statusTone: "success" | "warning" | "muted"
+    readonly statusState: InlineStatusState | undefined
     readonly href: string
 }
 
@@ -36,8 +36,6 @@ export type PracticePatternLabels = {
     readonly introTitle: string
     readonly listTitle: string
     readonly listLabel: string
-    readonly progressTitle: string
-    readonly progressLabel: string
     readonly nextTitle: string
     readonly emptyTitle: string
     readonly emptyText: string
@@ -48,8 +46,6 @@ export type PracticePatternLabels = {
 type PracticePatternScreenOn = { readonly retry: () => void }
 
 type PracticePatternScreenPropsHeaderAction = { readonly label: string; readonly href: string }
-
-type PracticePatternScreenPropsProgress = { readonly percent: number; readonly text: string }
 
 type PracticePatternScreenPropsHeader = {
             readonly title: string
@@ -66,7 +62,6 @@ type PracticePatternScreenProps = {
         readonly errorDescription: string
         readonly labels: PracticePatternLabels
         readonly intro: string
-        readonly progress: PracticePatternScreenPropsProgress
         readonly nextPattern: PracticeNextPatternView | null
     }
 
@@ -82,17 +77,16 @@ const PRACTICE_PATTERN_PLACEHOLDER: ReadonlyArray<PracticeProblemItem> = [1, 2, 
     position: n,
     title: "xxxxxxxxxxxxxx",
     difficulty: "xxxxxx",
-    difficultyTone: "neutral",
     tags: ["xxxxxx"],
     status: "xxxxxx",
-    statusTone: "muted",
+    statusState: undefined,
     href: `/${n}`,
 }))
 
-/** The tone of a status badge. */
-const statusToneOf = (status: PracticeProblemItemView["status"]): PracticeProblemItem["statusTone"] => {
-    if (status === "ACCEPTED") return "success"
-    return status === "ATTEMPTED" ? "warning" : "muted"
+/** The run state of a problem: accepted is done, tried and not passed is still under way, not tried has none. */
+const statusStateOf = (status: PracticeProblemItemView["status"]): InlineStatusState | undefined => {
+    if (status === "ACCEPTED") return "done"
+    return status === "ATTEMPTED" ? "inProgress" : undefined
 }
 
 const patternLabelsOf = (t: ReturnType<typeof useTranslations<"app.practice.pattern">>): PracticePatternLabels => ({
@@ -101,8 +95,6 @@ const patternLabelsOf = (t: ReturnType<typeof useTranslations<"app.practice.patt
     introTitle: t("introTitle"),
     listTitle: t("listTitle"),
     listLabel: t("listLabel"),
-    progressTitle: t("progressTitle"),
-    progressLabel: t("progressLabel"),
     nextTitle: t("nextTitle"),
     emptyTitle: t("emptyTitle"),
     emptyText: t("emptyText"),
@@ -144,10 +136,9 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
         position: position + 1,
         title: problem.title,
         difficulty: difficulties[problem.difficulty.toLowerCase()] ?? problem.difficulty,
-        difficultyTone: difficultyToneOf(problem.difficulty),
         tags: problem.tags.map((tag) => tagLabelOf(tag)),
         status: statuses[problem.status],
-        statusTone: statusToneOf(problem.status),
+        statusState: statusStateOf(problem.status),
         href: practiceProblemPath(problem.slug),
     }))
     return {
@@ -167,10 +158,6 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
             errorDescription: t("errorText"),
             labels: patternLabelsOf(t),
             intro: pattern?.intro ?? "",
-            progress: {
-                percent: problems.length === 0 ? 0 : Math.round((accepted / problems.length) * 100),
-                text: t("progressText", { accepted, total: problems.length }),
-            },
             nextPattern:
                 following === undefined
                     ? null

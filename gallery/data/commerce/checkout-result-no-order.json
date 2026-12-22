@@ -1,0 +1,13 @@
+{
+  "mock": {
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": false,
+          "premiumUntil": null,
+          "lastRail": null
+        }
+      }
+    }
+  }
+}

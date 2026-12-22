@@ -1,0 +1,137 @@
+schema: 2
+kind: block
+title: Danh mục Essentials
+area: essentials
+source: fe/apps/app/src/components/blocks/CourseCatalog
+component: CourseCatalogBlock
+at: /essentials
+parts:
+  header:
+    title: tên trang và dòng giải thích
+  tabs:
+    title: hai tab Bài học, Bản đồ
+  search:
+    title: ô tìm khái niệm hoặc bài học
+  group-heads:
+    title: mỗi cụm một tiêu đề kèm số bài, chữ Miễn phí hoặc Premium
+  lesson-rows:
+    title: hàng bài mở được (số thứ tự, trạng thái học, số ca)
+  coming-rows:
+    title: hàng bài khoá mang nhãn Sắp có
+  coming-count:
+    title: dòng số khái niệm sắp có kèm nút Xem trên bản đồ
+  search-clearable:
+    title: ô tìm kèm nút xoá chữ
+  no-match-line:
+    title: dòng Không có bài nào khớp
+  clear-search:
+    title: nút Xóa tìm kiếm
+  only-ready:
+    title: công tắc Tất cả, Chỉ bài có sẵn
+  map:
+    title: "bản đồ: mỗi cụm một hàng, số bài có sẵn, khái niệm chạm được"
+  map-hint:
+    title: dòng hướng dẫn chạm một khái niệm
+  empty-glyph:
+    title: biểu tượng Essentials
+  empty-line:
+    title: dòng Chưa có khóa nào
+  back-home:
+    title: nút Về trang Học
+  lock-glyph:
+    title: biểu tượng khoá
+  sign-in-invite:
+    title: lời mời đăng nhập
+  sign-in:
+    title: nút Đăng nhập
+shapes:
+  lessons:
+    title: Danh sách bài theo cụm
+    has:
+      - header
+      - tabs
+      - search
+      - group-heads
+      - lesson-rows
+      - coming-rows
+      - coming-count
+    loading: true
+    data: essentials/course-catalog-lessons
+  no-match:
+    title: Tìm không ra bài nào
+    has:
+      - header
+      - tabs
+      - search-clearable
+      - no-match-line
+      - clear-search
+    data: essentials/course-catalog-no-match
+  map:
+    title: Bản đồ khái niệm
+    has:
+      - header
+      - tabs
+      - search
+      - only-ready
+      - map
+      - map-hint
+    data: essentials/course-catalog-map
+  none:
+    title: Chưa có khóa nào
+    has:
+      - header
+      - tabs
+      - empty-glyph
+      - empty-line
+      - back-home
+    data: essentials/course-catalog-empty
+  guest:
+    title: Khách chưa đăng nhập
+    has:
+      - header
+      - tabs
+      - lock-glyph
+      - sign-in-invite
+      - sign-in
+    covers:
+      - học viên chưa có Premium thấy nút Xem Premium
+    data: essentials/course-catalog-guest
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:25.246Z
+      shots:
+        lessons.1440: 0215cfaa8dbc7cc7c0ac1e165b0a6679da9b580195196ac76e661056271473d0
+        lessons.390: a8df2a1f3b30f55d010d714d55e8f136626022443c9852a9e9f3200ab5d76d4a
+        no-match.1440: 619761775fa07bbd94754d29e289d8548cd3d58e9b2569109e418f08f2476d45
+        no-match.390: 65f23d02a262a7f477e69a8f2ba454b0637572c44cbec5443e6cc658b56815cd
+        map.1440: 597d2e77fa3590624b99c890cd8bc50e5248f127fea659b71bbb752ac05cc3ed
+        map.390: edcd5aed4e0c54b4b27f4ba8d4133d8947fc8bb104a5f9cd0337c54311abf459
+        none.1440: 97ade362c6fc94d463cf5633acc506681a88972b5af9db23e3fe9dda3ac61d22
+        none.390: c8a37ad6e1f441dd615155aeba9159554b8afab6983c0e6704623a46a625d7d9
+        guest.1440: 5c7fe39deeb61a78a7c398e4ac26cb38dacf749536e0a712d1e6eb99f0b1c800
+        guest.390: d5d32d5e5dd6cef6456425dd16afbebd1f093879ef935006a72072ab6e056786
+      findings:
+        - shape: map
+          law: Tabs
+          says: Ở 1440 thanh Bài học / Bản đồ chỉ có hai tab và thừa chỗ mà vẫn hiện mũi tên cuộn, mũi tên cắt
+            mép phải của tab đang chọn; các hình khác cùng thanh này thì không.
+          root: grammar
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T22:40:00.026Z
+      shots:
+        lessons.1440: 0215cfaa8dbc7cc7c0ac1e165b0a6679da9b580195196ac76e661056271473d0
+        lessons.390: a8df2a1f3b30f55d010d714d55e8f136626022443c9852a9e9f3200ab5d76d4a
+        no-match.1440: 619761775fa07bbd94754d29e289d8548cd3d58e9b2569109e418f08f2476d45
+        no-match.390: 65f23d02a262a7f477e69a8f2ba454b0637572c44cbec5443e6cc658b56815cd
+        map.1440: e0bbac5032ff4aaa62c056646c7f481c0f81ce2d44664d9801d3fe1be84771de
+        map.390: edcd5aed4e0c54b4b27f4ba8d4133d8947fc8bb104a5f9cd0337c54311abf459
+        none.1440: 97ade362c6fc94d463cf5633acc506681a88972b5af9db23e3fe9dda3ac61d22
+        none.390: c8a37ad6e1f441dd615155aeba9159554b8afab6983c0e6704623a46a625d7d9
+        guest.1440: 5c7fe39deeb61a78a7c398e4ac26cb38dacf749536e0a712d1e6eb99f0b1c800
+        guest.390: d5d32d5e5dd6cef6456425dd16afbebd1f093879ef935006a72072ab6e056786
+      findings: []

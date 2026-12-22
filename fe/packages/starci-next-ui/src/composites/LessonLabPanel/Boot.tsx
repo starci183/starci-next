@@ -51,8 +51,9 @@ type LabBootProps = {
  */
 export const LabBoot = (props: LabBootProps) => {
     const { boot, labels } = props
+    const isDone = boot.stages.length > 0 && boot.stages.every((stage) => stage.state === "done")
     return (
-        <Section title={labels.title(boot.machine)} headingLevel={2} isLoading={props.isLoading}>
+        <Section title={isDone ? labels.doneTitle(boot.machine) : labels.title(boot.machine)} headingLevel={2} isLoading={props.isLoading}>
             <Stack gap="inline">
                 {boot.stages.map((stage, index) => (
                     <Stack key={stage.id} gap="identity">

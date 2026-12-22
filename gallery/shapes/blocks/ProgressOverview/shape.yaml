@@ -1,0 +1,100 @@
+schema: 2
+kind: block
+title: Tiến độ
+area: progress
+source: fe/apps/app/src/components/blocks/ProgressOverview
+at: /progress
+parts:
+  breadcrumb:
+    title: đường dẫn Hồ sơ / Tiến độ (Hồ sơ bấm được)
+  title-plan:
+    title: tiêu đề và dòng gói
+  figures:
+    title: dải bốn con số
+  domain-rows:
+    title: hàng gấp Harness, Dự án, Ôn tập, Luyện code, Hoạt động gần đây, mỗi hàng có câu trả lời và
+      bấm mở được
+  first-visit-notice:
+    title: biểu tượng, lời mời và lời giải thích
+  first-lesson-link:
+    title: liên kết Học bài đầu tiên
+shapes:
+  calm:
+    title: Đã có số liệu
+    has:
+      - breadcrumb
+      - title-plan
+      - figures
+      - domain-rows
+    covers:
+      - gói miễn phí (hàng Dự án ghi Cần Premium)
+      - có thẻ đến hạn (không mời ôn khi trang Học ẩn Ôn tập)
+    loading: true
+    data: progress/progress-overview-calm
+  first-visit:
+    title: Lần đầu
+    has:
+      - breadcrumb
+      - title-plan
+      - first-visit-notice
+      - first-lesson-link
+    data: progress/progress-overview-first-visit
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:10.998Z
+      shots:
+        calm.1440: 305d613a1f07902bf65bae84d32fab6c54cb9a1104ed0acdbf9f10421e861113
+        calm.390: 726105bfb245337344971aa0af5eb484778ae3c2e9e8eedc77a4a34f9f2977da
+        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
+        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
+      findings:
+        - shape: calm
+          law: contexts/ui/content.md
+          says: 'Số liệu mẫu trái nhau: "Bản dựng đã xong 3" trong khi hàng Harness ghi 0/3 đã chứng minh; đã
+            thêm mẫu cho khớp.'
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:21:18.000Z
+      shots:
+        calm.1440: a17ec28a92ca6a6b6c115c0b2905b2c3116275ffe05d93af2f6dd323d5cc6d7b
+        calm.390: 3e5fcb8632b251b244a7efed76ca120fe607edcd3e1bf15811eb78ce1577c052
+        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
+        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
+      findings:
+        - shape: calm
+          law: contexts/ui/content.md
+          says: Số "Bản dựng đã xong" nay khớp hàng Harness.
+          root: page
+          verdict: fixed
+        - shape: calm
+          law: contexts/ui/content.md
+          says: Mẫu gói miễn phí vẫn đếm khái niệm ở hàng Dự án thay vì "Cần Premium"; đã sửa mẫu (sửa ở vòng
+            2).
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:02:40.967Z
+      shots:
+        calm.1440: a17ec28a92ca6a6b6c115c0b2905b2c3116275ffe05d93af2f6dd323d5cc6d7b
+        calm.390: 3e5fcb8632b251b244a7efed76ca120fe607edcd3e1bf15811eb78ce1577c052
+        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
+        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
+      findings:
+        - shape: calm
+          law: contexts/ui/content.md
+          says: Hàng Dự án của gói miễn phí nay ghi Cần Premium.
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:05.390Z
+      shots:
+        calm.1440: 13bda8c6dbc3d754a0307ed7d30a718d5dfb2c312c6d04ce446d3c9d729126cf
+        calm.390: 0a6ccfa1a98672722445b7a9eb0c113381f108f5615253e59bb3c8ad74f5dfdc
+        first-visit.1440: 490fd0f90616f49ed3d1823d9eeb6d9db98e5b35efd02deac234276474306bc1
+        first-visit.390: fa8919580c627d633fd64a930cf612565780bd2c1b61e8f2ed25ef5764bec722
+      findings: []

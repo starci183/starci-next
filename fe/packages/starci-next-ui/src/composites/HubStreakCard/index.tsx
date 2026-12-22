@@ -1,5 +1,4 @@
-import { Cluster, Meter, Stack, StatusDot, SurfaceCard, Text } from "@starci/grammar/common"
-import { HubGoalEditor, type HubGoalEditorLabels, type HubGoalEditorState } from "../HubGoalEditor"
+import { Accordion, Cluster, Meter, Section, Stack, StatusDot, Text } from "@starci/grammar/common"
 
 /** One of the seven days of the strip. */
 export type HubDayView = {
@@ -16,25 +15,73 @@ export type HubStreakView = {
     /** The run as a figure and its unit (a figure, then "days in a row"). */
     readonly currentFigure: string
     readonly currentUnit: string
-    /** The one 12 muted line: the best run and the freezes left. */
+    /** The one muted line: this week against the goal, the best run and the freezes left. */
     readonly line: string
     /** The days studied this week and the weekly goal, as stored. */
     readonly weekDone: number
     readonly weekGoal: number
     /** The week in words ("3/4 days"). */
     readonly weekLabel: string
+    /** The weekly goal in words, the value of its settings row. */
+    readonly goalLine: string
+    /** The answer of the closed seven-day row. */
+    readonly daysLine: string
     readonly days: ReadonlyArray<HubDayView>
 }
 
-/** The fixed words of the streak card. */
+/** The fixed words of the streak. */
 export type HubStreakLabels = {
-    /** The card's name ("Study streak"). */
+    /** The name of the streak figure ("Study streak"). */
     readonly title: string
     /** The name of the week meter ("This week"). */
     readonly weekTitle: string
-    /** The accessible name of the seven-day strip. */
+    /** The name of the figures strip. */
+    readonly figuresLabel: string
+    /** The name of the seven-day row and strip. */
     readonly dayStripLabel: string
 }
+
+/** The verified and awaiting experience counts and their words. */
+export type HubExperienceView = {
+    readonly verifiedLabel: string
+    readonly verified: number
+    /** The awaiting count in words ("2 waiting"). */
+    readonly pendingLine: string
+    readonly moreHref: string
+}
+
+/** What the figures are given. */
+type HubStreakCardProps = {
+    readonly view: HubStreakView
+    readonly labels: HubStreakLabels
+    readonly experience: HubExperienceView
+    readonly isLoading?: boolean
+}
+
+/** The state of the learner at a glance: the run (with the week against its goal) and the verified experience, which leads to the full list. */
+export const HubStreakCard = (props: HubStreakCardProps) => (
+    <Section
+        kind="figures"
+        ariaLabel={props.labels.figuresLabel}
+        {...(props.isLoading === true ? { isLoading: true } : {})}
+        items={[
+            {
+                id: "streak",
+                term: props.labels.title,
+                value: props.view.currentFigure,
+                unit: props.view.currentUnit,
+                meta: props.view.line,
+            },
+            {
+                id: "experience",
+                term: props.experience.verifiedLabel,
+                value: props.experience.verified,
+                meta: props.experience.pendingLine,
+                href: props.experience.moreHref,
+            },
+        ]}
+    />
+)
 
 /** The tone a day dot takes. */
 type DotTone = "accent" | "warning" | "neutral"
@@ -63,57 +110,40 @@ const Day = (props: DayProps) => (
     </Stack>
 )
 
-/** What the streak card is given. */
-type HubStreakCardProps = {
+/** What the seven-day row is given. */
+type HubStreakDaysProps = {
     readonly view: HubStreakView
     readonly labels: HubStreakLabels
-    readonly goalState: HubGoalEditorState
-    readonly goalLabels: HubGoalEditorLabels
-    readonly onGoalOpenChange: (isOpen: boolean) => void
-    readonly onGoalChoose: (value: string) => void
-    readonly onGoalSave: () => void
     readonly isLoading?: boolean
 }
 
-/**
- * The streak as ONE card of the aside: the current run as a figure with its unit, the best run and the freezes left, the seven-day
- * strip, then (a section step below, inside the same card) the week: its meter of days done over the goal with the words "3/4 days", and the
- * secondary command that opens the weekly-goal editor.
- */
-export const HubStreakCard = (props: HubStreakCardProps) => (
-    <SurfaceCard label={props.labels.title} headingLevel={2} {...(props.isLoading === true ? { isLoading: true } : {})}>
-        <Stack gap="section">
-            <Stack gap="inline">
-                <Cluster gap="identity" align="baseline">
-                    <Text as="p" role="figure">
-                        {props.view.currentFigure}
-                    </Text>
-                    <Text role="figure" tone="muted">
-                        {props.view.currentUnit}
-                    </Text>
-                </Cluster>
-                <Text role="caption">{props.view.line}</Text>
-                <Cluster gap="identity" label={props.labels.dayStripLabel} justify="between">
-                    {props.view.days.map((day) => (
-                        <Day key={day.id} day={day} />
-                    ))}
-                </Cluster>
-            </Stack>
-            <Stack gap="inline">
-                <Meter
-                    label={props.labels.weekTitle}
-                    value={Math.min(props.view.weekDone, props.view.weekGoal)}
-                    maxValue={Math.max(props.view.weekGoal, 1)}
-                    valueLabel={props.view.weekLabel}
-                />
-                <HubGoalEditor
-                    state={props.goalState}
-                    labels={props.goalLabels}
-                    onOpenChange={props.onGoalOpenChange}
-                    onChoose={props.onGoalChoose}
-                    onSave={props.onGoalSave}
-                />
-            </Stack>
-        </Stack>
-    </SurfaceCard>
+/** The last seven days, folded under their answer: the days dot by dot and the week meter. */
+export const HubStreakDays = (props: HubStreakDaysProps) => (
+    <Section ariaLabel={props.labels.dayStripLabel} {...(props.isLoading === true ? { isLoading: true } : {})}>
+        <Accordion
+            label={props.labels.dayStripLabel}
+            items={[
+                {
+                    id: "days",
+                    title: props.labels.dayStripLabel,
+                    summary: props.view.daysLine,
+                    content: (
+                        <Stack gap="row">
+                            <Cluster gap="inline" label={props.labels.dayStripLabel}>
+                                {props.view.days.map((day) => (
+                                    <Day key={day.id} day={day} />
+                                ))}
+                            </Cluster>
+                            <Meter
+                                label={props.labels.weekTitle}
+                                value={Math.min(props.view.weekDone, props.view.weekGoal)}
+                                maxValue={Math.max(props.view.weekGoal, 1)}
+                                valueLabel={props.view.weekLabel}
+                            />
+                        </Stack>
+                    ),
+                },
+            ]}
+        />
+    </Section>
 )

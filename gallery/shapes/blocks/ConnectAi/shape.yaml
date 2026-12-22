@@ -1,0 +1,80 @@
+schema: 2
+kind: block
+title: Kết nối Claude / ChatGPT
+area: connect
+source: fe/apps/app/src/components/blocks/ConnectAi
+at: /connect
+parts:
+  title:
+    title: Tiêu đề và mô tả
+  address:
+    title: Địa chỉ MCP kèm lời dặn và nút sao chép
+    actions:
+      - Sao chép
+  create-button:
+    title: Nút Tạo mã ở đầu trang
+    actions:
+      - Tạo mã
+  token-list:
+    title: Danh sách mã kèm nút Thu hồi
+    actions:
+      - Thu hồi
+  limit-line:
+    title: Dòng giới hạn mã
+  guides:
+    title: Hàng gấp Claude, ChatGPT, AI đọc và làm được gì
+  no-token:
+    title: Đầu mục mã, câu chưa có mã và nút Tạo mã
+    actions:
+      - Tạo mã
+  new-token:
+    title: "Mã hiện một lần: cảnh báo, nút sao chép và nút Tôi đã lưu mã"
+    actions:
+      - Sao chép
+      - Tôi đã lưu mã
+shapes:
+  listed:
+    title: Đã có mã
+    has:
+      - title
+      - address
+      - create-button
+      - token-list
+      - limit-line
+      - guides
+    loading: true
+    data: connect/connect-ai-tokens
+  none-yet:
+    title: Chưa có mã
+    has:
+      - title
+      - address
+      - no-token
+      - guides
+    data: connect/connect-ai-no-token
+  just-created:
+    title: Mã vừa tạo
+    has:
+      - title
+      - address
+      - create-button
+      - new-token
+      - token-list
+      - limit-line
+      - guides
+    data: connect/connect-ai-token-created
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:21.561Z
+      shots:
+        listed.1440: 3259cbd02d2479574636a80f86ba5b0145c26cc8212d7cab601ca5f4dd3a7d07
+        listed.390: 6982c5b518df6c5cbcf5e27f0b07cf738074e34c3e30478f8b98663d540a23b1
+        none-yet.1440: 39706e1d2c8ece3786409f46b880889e4562b7f036bf3bc934d3d31e53fc31b7
+        none-yet.390: 31d95e0534b2b2ded5cbebb10dead35c38bbf11b4b6c237eda6bf630c7252190
+        just-created.1440: 7e34d773469e3090f873e616297b3d51d39c794c2f95f0d11652c6694819dbd5
+        just-created.390: b14c188792f7b59cc5e52d5b570989d8ae7e422a1d3579fa75503c46ca6e25e2
+      findings: []

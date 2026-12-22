@@ -1,0 +1,154 @@
+schema: 2
+kind: overlay
+title: Hộp đăng nhập
+area: app
+source: fe/apps/app/src/features/overlays/SignInModal
+parts:
+  hop-thoai:
+    title: hộp thoại có tên và nút Đóng
+  nut-google:
+    title: nút Tiếp tục với Google
+  nut-github:
+    title: nút Tiếp tục với GitHub
+  vach-hoac:
+    title: vạch chữ hoặc
+  o-email:
+    title: ô email
+  o-mat-khau:
+    title: ô mật khẩu
+  quen-mat-khau:
+    title: liên kết Quên mật khẩu?
+  nut-hien-mat-khau:
+    title: nút hiện mật khẩu
+  nut-dang-nhap:
+    title: nút Đăng nhập
+  moi-dang-ky:
+    title: câu hỏi và nút Đăng ký
+  tieu-de:
+    title: tiêu đề và câu phụ
+  o-mat-khau-moi:
+    title: ô mật khẩu mới
+  thuoc-mat-khau:
+    title: thước độ dài mật khẩu
+  o-nhap-lai:
+    title: ô nhập lại mật khẩu
+  nut-hien-hai-o:
+    title: hai nút hiện mật khẩu
+  o-dieu-khoan:
+    title: ô đồng ý điều khoản (chưa tích thì nút Đăng ký khoá)
+  nut-dang-ky:
+    title: nút Đăng ký
+  moi-dang-nhap:
+    title: câu hỏi và nút Đăng nhập
+  nut-gui-lien-ket:
+    title: nút Gửi liên kết
+  tieu-de-dia-chi:
+    title: tiêu đề và địa chỉ nhận
+  thanh-ba-buoc:
+    title: thanh ba bước Đã gửi, Mở thư, Xác nhận (ở 390 chỉ bước Mở thư có chữ)
+  nut-gui-lai:
+    title: nút Gửi lại email đang đếm ngược
+  nut-email-khac:
+    title: nút Dùng email khác
+shapes:
+  sign-in:
+    title: Đăng nhập
+    has:
+      - hop-thoai
+      - nut-google
+      - nut-github
+      - vach-hoac
+      - o-email
+      - o-mat-khau
+      - quen-mat-khau
+      - nut-hien-mat-khau
+      - nut-dang-nhap
+      - moi-dang-ky
+    covers:
+      - đã đăng xuất
+      - vừa đặt lại mật khẩu
+      - sai mật khẩu
+      - thao tác quá nhanh
+    at: /premium
+    data: app/sign-in-modal-sign-in
+  sign-up:
+    title: Đăng ký
+    has:
+      - hop-thoai
+      - tieu-de
+      - nut-google
+      - nut-github
+      - vach-hoac
+      - o-email
+      - o-mat-khau-moi
+      - thuoc-mat-khau
+      - o-nhap-lai
+      - nut-hien-hai-o
+      - o-dieu-khoan
+      - nut-dang-ky
+      - moi-dang-nhap
+    covers:
+      - lỗi từng ô
+    at: /premium
+    data: app/sign-in-modal-sign-up
+  forgot:
+    title: Quên mật khẩu
+    has:
+      - hop-thoai
+      - tieu-de
+      - o-email
+      - nut-gui-lien-ket
+      - moi-dang-nhap
+    at: /premium
+    data: app/sign-in-modal-forgot
+  sent:
+    title: Đã gửi liên kết
+    has:
+      - hop-thoai
+      - tieu-de-dia-chi
+      - thanh-ba-buoc
+      - nut-gui-lai
+      - nut-email-khac
+    covers:
+      - đăng ký
+      - quên mật khẩu
+      - email chưa xác nhận
+      - vừa gửi lại
+    at: /premium
+    data: app/sign-in-modal-sent
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:29.196Z
+      shots:
+        sign-in.1440: 16d52e5e01ae1beeaef3991696364ee83392464bcdbed477cf4b1a941d59aba3
+        sign-in.390: 7338613fec379653c6988411ae124492f9f2a34ee18bab76da9c0340c4862850
+        sign-up.1440: 22e2a53fb160010236e9282f0cad57e0aa134399af87ee287b3eebe43603d6cd
+        sign-up.390: 48ab8892f3ba1d2972b0bd5a3aa33786cfca0ab2e3fbbd73fdc2456f805e90cf
+        forgot.1440: a29bf9790da68443d4ddfc03ba342802a9b6a2c9a8f9a6dadb42c7841eb5cd14
+        forgot.390: 46a3250bdd61c9940bb6035746c611366962953e23146963470d037986ba1769
+        sent.1440: 71463737c62476f20b54a691dbc4fe0202d32bd0297e42047c49d304e910ae5a
+        sent.390: f006bc2021f3488bd624223f69b1d2f4b296884c67caab66ba936dce7e01b7ad
+      findings:
+        - shape: sign-up
+          law: DISCIPLINE-1
+          says: Hộp thoại có hai tiêu đề chồng nhau (Đăng nhập để tiếp tục, rồi tên của màn).
+          root: page
+          verdict: kept
+          why: Tiêu đề hộp thoại nói vì sao nó mở, tiêu đề trong nói đang làm gì; đổi tiêu đề theo màn là đổi
+            hành vi của hộp.
+    - n: 2
+      at: 2026-12-22T22:40:38.575Z
+      shots:
+        sign-in.1440: 6ab9b6efba5bfe0d09b47ed2446e5ae5c0bb69c4d7965e8acc0fc2c70b4cd7f4
+        sign-in.390: 7338613fec379653c6988411ae124492f9f2a34ee18bab76da9c0340c4862850
+        sign-up.1440: 22e2a53fb160010236e9282f0cad57e0aa134399af87ee287b3eebe43603d6cd
+        sign-up.390: 4387223e62bdef4283ae5d0ab1e4d372fb21f4a489713f4059cdd356f9a05c4b
+        forgot.1440: a29bf9790da68443d4ddfc03ba342802a9b6a2c9a8f9a6dadb42c7841eb5cd14
+        forgot.390: 46a3250bdd61c9940bb6035746c611366962953e23146963470d037986ba1769
+        sent.1440: 71463737c62476f20b54a691dbc4fe0202d32bd0297e42047c49d304e910ae5a
+        sent.390: f006bc2021f3488bd624223f69b1d2f4b296884c67caab66ba936dce7e01b7ad
+      findings: []

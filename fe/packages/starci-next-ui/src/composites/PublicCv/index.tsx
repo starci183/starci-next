@@ -1,5 +1,4 @@
-import { Avatar, Button, Cluster, CopyField, Drawer, Grid, Heading, Image, Popover, Stack, Text } from "@starci/grammar/common"
-import { areaArt, ArtImage } from "../../leaves/Art"
+import { Avatar, Button, Cluster, CopyField, Drawer, Heading, Image, Popover, Stack, Text } from "@starci/grammar/common"
 import { BrandLockup } from "../BrandLockup"
 import { LanguageMenu } from "../LanguageMenu"
 import type { PublicCvLabels, PublicCvScreenView, PublicCvShareLabels, PublicCvTopBarData } from "./types"
@@ -24,7 +23,6 @@ interface PublicCvHeroProps {
     readonly isShareOpen: boolean
     readonly isLoading: boolean
     readonly onSetShareOpen: (isOpen: boolean) => void
-    readonly staticsBaseUrl: string
 }
 
 interface ShareBodyProps {
@@ -139,51 +137,43 @@ const ShareAction = (props: ShareActionProps) =>
         </Popover>
     )
 
-/** Renders the CV owner hero section with avatar, metadata, share sheet, and illustration. */
+/** Renders the CV owner hero section with avatar, metadata, share sheet. */
 export const PublicCvHero = (props: PublicCvHeroProps) => (
-    <Grid
-        kind="main-rail"
-        primary={
-            <Stack gap="row">
-                <Cluster gap="inline" align="center" wrap={false}>
-                    <Avatar
-                        name={props.view.name}
-                        size="md"
-                        isLoading={props.isLoading}
-                        {...(props.view.avatarUrl === null ? {} : { src: props.view.avatarUrl })}
-                    />
-                    <Stack gap="identity">
-                        <Heading level={1} isLoading={props.isLoading}>
-                            {props.view.name}
-                        </Heading>
-                        <Text tone="muted" isLoading={props.isLoading}>
-                            {props.labels.verifiedBy}
-                        </Text>
-                        <Text tone="muted" isLoading={props.isLoading}>
-                            {props.view.facts}
-                        </Text>
-                    </Stack>
-                </Cluster>
-                <Cluster gap="inline">
-                    <ShareAction
-                        share={props.share}
-                        labels={props.labels}
-                        url={props.url}
-                        previewSrc={props.previewSrc}
-                        canShare={props.canShare}
-                        onShareNative={props.onShareNative}
-                        isPhone={props.isPhone}
-                        isShareOpen={props.isShareOpen}
-                        isLoading={props.isLoading}
-                        onSetShareOpen={props.onSetShareOpen}
-                    />
-                </Cluster>
+    <Stack gap="row">
+        <Cluster gap="inline" align="center" wrap={false}>
+            <Avatar
+                name={props.view.name}
+                size="md"
+                isLoading={props.isLoading}
+                {...(props.view.avatarUrl === null ? {} : { src: props.view.avatarUrl })}
+            />
+            <Stack gap="identity">
+                <Heading level={1} isLoading={props.isLoading}>
+                    {props.view.name}
+                </Heading>
+                <Text tone="muted" isLoading={props.isLoading}>
+                    {props.labels.verifiedBy}
+                </Text>
+                {props.view.facts === "" && !props.isLoading ? null : (
+                    <Text tone="muted" isLoading={props.isLoading}>
+                        {props.view.facts}
+                    </Text>
+                )}
             </Stack>
-        }
-        rail={<ArtImage asset={areaArt("cv")} base={props.staticsBaseUrl} />}
-        railWidth="standard"
-        align="start"
-        collapsedOrder="primary-first"
-        railPosition="trailing"
-    />
+        </Cluster>
+        <Cluster gap="inline">
+            <ShareAction
+                share={props.share}
+                labels={props.labels}
+                url={props.url}
+                previewSrc={props.previewSrc}
+                canShare={props.canShare}
+                onShareNative={props.onShareNative}
+                isPhone={props.isPhone}
+                isShareOpen={props.isShareOpen}
+                isLoading={props.isLoading}
+                onSetShareOpen={props.onSetShareOpen}
+            />
+        </Cluster>
+    </Stack>
 )

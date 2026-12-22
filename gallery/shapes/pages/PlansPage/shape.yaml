@@ -1,0 +1,97 @@
+schema: 2
+kind: page
+title: Trang Premium
+area: commerce
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/premium/page.tsx
+at: /premium
+parts:
+  header:
+    title: Tên trang và gói hiện tại
+    shows: Premium, dòng gói hiện tại.
+    why: Biết mình đang ở gói nào. Chưa đọc xong thì không nói gì, không đoán là Miễn phí.
+    place: frame
+  plan:
+    title: Chọn gói và trả tiền
+    shows: "Hai gói với giá, thanh toán qua cổng nào, có tự gia hạn không, tổng, nút trả kèm số tiền.
+      Đang có Premium: thông báo kỳ hiện tại. Đọc gói hiện tại lỗi: một hàng có Thử lại."
+    why: Quyết định của trang, đúng một nút chính.
+    place: open
+    actions:
+      - Chọn gói
+      - Thanh toán
+      - Gia hạn
+      - Đăng nhập để tiếp tục
+      - Thử lại
+  compare:
+    title: Premium mở khóa gì
+    shows: Bảng Miễn phí và Premium theo phần học.
+    why: Các hàng người đọc so sánh.
+    place: open
+  faq:
+    title: Hỏi nhanh
+    shows: Ba câu hỏi đóng.
+    why: Ba câu hỏi phụ; câu trả lời đọc khi cần. Việc không tự gia hạn đã đứng mở ở phần trả tiền.
+    place: accordion
+    answer: Tiêu đề mỗi hàng là câu hỏi
+shapes:
+  plans:
+    title: Chọn gói
+    has:
+      - header
+      - plan
+      - compare
+      - faq
+    loading: true
+    data: commerce/plans-page-plans
+considered:
+  - option: "Một cột: chọn gói và trả tiền trước, bảng so sánh sau, câu hỏi đóng ở cuối"
+    chosen: true
+    why: "Trang đứng trên một khung trắng lớn hai cột như bàn làm việc, trong khi chỉ có một việc: chọn
+      gói. Tiền, kỳ và việc không tự gia hạn đứng mở cạnh nút."
+  - option: "Giữ bản cũ: thẻ có viền, ngăn kéo, trang riêng cho kết nối AI"
+    chosen: false
+    why: "Trái luật Grammar mới: thẻ trong khung, ngăn kéo thay hộp thoại, hai nơi cho cùng việc nối
+      công cụ"
+  - option: Dựng đúng bản vẽ đã duyệt bằng thành phần Grammar
+    chosen: true
+    why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
+      cần Grammar
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T16:59:25.436Z
+      shots:
+        plans.1440: 2f9134e4bb5dc4fd235d51898259c07345c3d26661dac5bc95d4fba9b585c303
+        plans.390: 97b6ce72274813fcb34d0e5b33276f29522a23a653facaacc625b729290dc4c3
+      findings:
+        - shape: plans
+          law: contexts/ui/presentation.md
+          says: Ở 390 tên phần học trong bảng bị cắt; đã cho xuống dòng.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:24:28.775Z
+      shots:
+        plans.1440: 76449446ebfb9e6e295c6caf763e9fe90d99d36cbae248236f2b8f3351beffcb
+        plans.390: 40609dc871270dccde70deb3bae5a1dafd5d22bbdee8a0927288c971c67f6726
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:42.403Z
+      shots:
+        plans.1440: a484381510b8ee982c43f3fa03a3b48116c4ecace1efcd058e153de367044845
+        plans.390: e144afee67d635245f3c67133145d316943f3eacd2512a5f041714137f566156
+      findings:
+        - shape: plans
+          law: contexts/ui/content.md
+          says: Mô tả hai gói một có dấu chấm một không; bảng so sánh gọi Projects trong khi menu gọi Dự án;
+            sửa ở vòng 3.
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:18.403Z
+      shots:
+        plans.1440: aafb566eb4689c6a44a89b00cd38aeb7200f8e9a715c0adf90fbaeec9d424bc5
+        plans.390: ae029bf8dc130461e6c2d69f4f4092a9df89a060f27b831fc92a8317419ea3c1
+      findings: []

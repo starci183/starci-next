@@ -255,7 +255,7 @@ export const auditRailOf = (lesson: CourseLessonRecord, words: CourseAuditWords)
             },
             { id: "low", label: rail.casesLow, value: cases((each) => impactOf(each.thinking.impact) === "low") },
             { id: "mechanical", label: rail.mechanical, value: cases((each) => each.thinking.mechanical) },
-            { id: "checked", label: rail.checked, value: audit.checked },
+            { id: "checked", label: rail.checked, value: rail.day(audit.checked) },
         ],
         readerTitle: rail.readerTitle,
         reader: audit.reader,

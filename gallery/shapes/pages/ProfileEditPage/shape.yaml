@@ -1,0 +1,119 @@
+schema: 2
+kind: page
+title: Trang sửa hồ sơ
+area: profile
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/profile/edit/page.tsx
+at: /profile/edit
+form: Việc của trang này là đổi ảnh, tên hiển thị và lộ trình rồi lưu.
+parts:
+  header:
+    title: Đường dẫn, Huỷ và Lưu
+    shows: Hồ sơ / Sửa, dòng nói có thay đổi chưa lưu hay không, Huỷ và nút chính Lưu thay đổi.
+    why: Lệnh của cả trang.
+    place: frame
+    was:
+      - s1
+    actions:
+      - Huỷ
+      - Lưu thay đổi
+  avatar:
+    title: Ảnh đại diện
+    shows: Ảnh, chọn ảnh (tự lưu), xoá ảnh có hỏi xác nhận.
+    why: Ô của việc chính.
+    place: open
+    was:
+      - s2
+    actions:
+      - Chọn ảnh
+      - Xoá ảnh
+  identity:
+    title: Tên và lộ trình
+    shows: Tên hiển thị và lộ trình mục tiêu.
+    why: Ô của việc chính.
+    place: open
+    was:
+      - s3
+    actions:
+      - Đổi tên
+      - Chọn lộ trình
+  cv-link:
+    title: Liên kết CV
+    shows: Ô sao chép liên kết và công tắc công khai.
+    why: Phụ trợ cho hồ sơ, không nằm trong lần lưu.
+    place: accordion
+    answer: Đang công khai, Đang riêng tư hoặc Chưa có liên kết
+    actions:
+      - Sao chép liên kết CV
+      - Bật hoặc tắt liên kết CV
+shapes:
+  edit:
+    title: Biểu mẫu sửa hồ sơ
+    has:
+      - header
+      - avatar
+      - identity
+      - cv-link
+    loading: true
+    data: profile/profile-edit-page-edit
+considered:
+  - option: Trang điền một cột hẹp; liên kết CV đóng trong một hàng có câu trả lời
+    chosen: true
+    why: Liên kết CV không thuộc nút "Lưu thay đổi" (công tắc lưu ngay) nên không đứng mở như một ô của
+      biểu mẫu; hàng đóng nói đang công khai hay riêng tư.
+  - option: Thêm ô Lộ trình mục tiêu (Select) theo canvas; lưu cùng tên.
+    chosen: true
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Cho words pass vì chỉ là dấu thanh
+    chosen: false
+    why: Luật một thuật ngữ cho một khái niệm gồm cả chính tả; vòng 1 đã mở lăng kính vì đúng lỗi này
+      (Hủy/Huỷ).
+  - option: Mở chu kỳ audit mới sau khi sửa các lens còn mở ở vòng 4
+    chosen: true
+    why: 'Chu kỳ audit cũ: 4 vòng (builder mig-auth-fe, auditor next-ux-auditor, vòng cuối
+      2026-11-20T22:24:06.079Z); lens cuối: order pass, layout pass, actionable pass, live pass,
+      words open, states pass, truth open. Sau vòng 4 đã sửa: "Không khoá phần nào" theo canvas, gợi
+      ý tên nói "Chưa đặt tên", avatar vẽ từ email tài khoản như thanh trên. Các vòng cũ nằm trong
+      lịch sử git của file này. Mở chu kỳ mới theo đường harness đã duyệt (audit: null, audit run).'
+  - option: 'Auditor vòng 2: giữ layout mở vì "Chọn ảnh" 32px'
+    chosen: false
+    why: FileButton của Grammar cố định size sm nên đó là việc của Grammar (ghi cần Grammar); layout vẫn
+      mở vì bề ngang ô nhập, phần app sửa được.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:06.170Z
+      shots:
+        edit.1440: 863ae9ef38f7cdfb1f64c4ed26439f7b983c483e6b4a7da07593a76521e7fd47
+        edit.390: bd8a948dbdbad325a4c0db0afe6df1f3ab9ed416cef038fff5752b0a75898839
+      findings:
+        - shape: edit
+          law: CONTENT-1
+          says: Mẫu làm ảnh đại diện vỡ, giới hạn ghi "1 KB" và bộ đếm tên "14/3", nút Xoá ảnh tô đặc; đã sửa.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:21:18.000Z
+      shots:
+        edit.1440: 1fe6990afce20cfeda33a990c5b08f9e741759fc6fce57d23153c859f9a42d2a
+        edit.390: 4b982f45f3032216a7db1e28a230645346d3f5f20fb129e39cd5330bf4b9b6dc
+      findings:
+        - shape: edit
+          law: CONTENT-1
+          says: Ảnh, giới hạn, bộ đếm và nút Xoá ảnh đã đúng.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:09:47.418Z
+      shots:
+        edit.1440: bf855454eb63267083405fd8b625b7da8aaea991dbcfc7384eabedb373504e6a
+        edit.390: b2446af43b4f0883f599345a6c32f44189a3f51416cc44c451a1cb17df22c6fb
+      findings: []
+    - n: 4
+      at: 2026-12-22T19:51:23.555Z
+      shots:
+        edit.1440: 500cc9dc3cab334509dee039efbd34e5bf1811278d79f44bc62993f5fe40fee5
+        edit.390: 3bf15c7e46267ac3d2df3f572c310fd35021398d74daf6367e0870f1512b31fa
+      findings: []

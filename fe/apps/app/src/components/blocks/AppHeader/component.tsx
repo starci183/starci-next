@@ -1,6 +1,9 @@
 import {
     Avatar,
+    Button,
+    Drawer,
     DropdownMenu,
+    Icon,
     IconButton,
     IdentityLockup,
     Switch,
@@ -8,7 +11,7 @@ import {
     useTopBarOverflowEntries,
     type DropdownMenuItem,
 } from "@starci/grammar/common"
-import { BarWide, LanguageGlyph, languageMenuEntries, MoonGlyph, SunGlyph } from "@starci-next/ui"
+import { BarWide, LanguageGlyph, languageMenuEntries, MoonGlyph, MoreGlyph, SunGlyph } from "@starci-next/ui"
 import type { AppHeaderBaseProps, AppHeaderLanguage, AppHeaderTheme } from "@/modules/types"
 
 /** What the language menu reads: its words and state, and the command that chooses a language. */
@@ -98,35 +101,72 @@ const AccountControl = (props: AppHeaderBaseProps) => {
     )
 }
 
-/** The trailing actions, in the shell bar's order: the language menu, the theme switch, then the account (its menu also carries the custom buttons that left the bar at phone width). */
+/** A guest's way to sign in, in the bar itself; nothing for a signed-in reader or an unknown session. */
+const GuestSignIn = (props: AppHeaderBaseProps) => {
+    switch (props.shape) {
+        case "signedOut":
+            return (
+                <Button variant="border" onPress={props.on.signIn}>
+                    {props.props.signInLabel}
+                </Button>
+            )
+        case "signedIn":
+        case "unknown":
+            return null
+    }
+}
+
+/** The trailing actions, in the shell bar's order: the language menu, the theme switch, a guest's way to sign in, then the account (its menu also carries the custom buttons that left the bar at phone width). */
 const Actions = (props: AppHeaderBaseProps) => (
     <>
         <BarWide>
             <LanguageControl language={props.props.language} onChoose={props.on.chooseLanguage} />
             <ThemeControl theme={props.props.theme} onChange={props.on.themeChange} />
         </BarWide>
+        <GuestSignIn {...props} />
         <AccountControl {...props} />
     </>
 )
 
 /**
- * Draws the shell's top bar, composed as the NIVO console bar (ConsoleHeader): the brand lockup (logo, name over a muted role and plan
- * line) at the start; at the end the round language button and the theme switch (from the wide rail up; the navigation drawer carries them
+ * Draws the shell's top bar with the drawer of its compact menu button, composed as the NIVO console bar (ConsoleHeader): the brand lockup (logo, name over a muted role and plan
+ * line) at the start (below the wide rail the menu button leads it); at the end the round language button and the theme switch (from the wide rail up; the navigation drawer carries them
  * below it) and the account menu. The streak lives in the learn page aside; the bell is a TopBar `customButtons` entry (0.37.15) the connected block adds when the app has a notifications page. Without reading the route, the session or the copy.
  */
-export const AppHeaderBase = (props: AppHeaderBaseProps) => (
-    <TopBar
-        position="sticky"
-        brand={
-            <IdentityLockup
-                title={props.props.brand.name}
-                subtitle={props.props.brand.roleLine}
-                logoSrc={props.props.brand.logoSrc}
-                size="control"
-                onPress={props.on.goHome}
+export const AppHeaderBase = (props: AppHeaderBaseProps) => {
+    const { menu } = props.props
+    return (
+        <>
+            <TopBar
+                position="sticky"
+                menu={{
+                    icon: <Icon source={MoreGlyph} usage="control" />,
+                    openLabel: menu.openLabel,
+                    closeLabel: menu.closeLabel,
+                    isOpen: menu.isOpen,
+                    onOpenChange: props.on.menuOpenChange,
+                }}
+                brand={
+                    <IdentityLockup
+                        title={props.props.brand.name}
+                        subtitle={props.props.brand.roleLine}
+                        logoSrc={props.props.brand.logoSrc}
+                        size="control"
+                        onPress={props.on.goHome}
+                    />
+                }
+                actions={<Actions {...props} />}
+                {...(props.props.customButtons.length === 0 ? {} : { customButtons: props.props.customButtons })}
             />
-        }
-        actions={<Actions {...props} />}
-        {...(props.props.customButtons.length === 0 ? {} : { customButtons: props.props.customButtons })}
-    />
-)
+            <Drawer
+                placement="left"
+                title={menu.title}
+                closeLabel={menu.closeLabel}
+                isOpen={menu.isOpen}
+                onOpenChange={props.on.menuOpenChange}
+            >
+                {menu.content}
+            </Drawer>
+        </>
+    )
+}

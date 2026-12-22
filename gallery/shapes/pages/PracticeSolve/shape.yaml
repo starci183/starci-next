@@ -1,0 +1,137 @@
+schema: 2
+kind: page
+title: Giải bài
+area: practice
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/[slug]/page.tsx
+at: /practice/[slug]
+workspace: "ô soạn mã cạnh đề là chỗ làm việc: hai ô cuộn riêng, chiếm hết chiều cao"
+parts:
+  header:
+    title: Tiêu đề, lệnh và tab
+    why: "tên bài, độ khó, giới hạn, lệnh và ba tab: đang ở bài nào, làm gì tiếp"
+    place: frame
+    actions:
+      - Chạy thử
+      - Nộp bài
+      - Tab Đề bài
+      - Tab Bài nộp
+      - Tab Lời giải
+  problem:
+    title: Đề bài và ví dụ
+    why: đọc mỗi lần làm bài; chỉ để đọc nên đứng trên nền, ở một ô cuộn riêng cạnh ô mã
+    place: open
+    was:
+      - s1
+      - s2
+      - s3
+      - s4
+      - s5
+      - s6
+      - s7
+  editor:
+    title: Ô làm bài
+    why: "việc chính của trang: chọn ngôn ngữ, viết mã, về mã khởi đầu"
+    place: open
+    was:
+      - s8
+    actions:
+      - Chọn ngôn ngữ
+      - Viết mã
+      - Về mã khởi đầu
+  hints:
+    title: Gợi ý
+    why: chỗ dựa khi kẹt, không phải việc chính; hàng gập nói đã mở mấy gợi ý
+    place: accordion
+    answer: Đã mở 1/3
+    actions:
+      - Mở gợi ý
+  tab-content:
+    title: Nội dung tab Bài nộp hoặc Lời giải
+    why: "chỉ hiện khi chọn một trong hai tab: danh sách lần nộp, hoặc lời giải mẫu; thay cả hai ô làm
+      việc"
+    place: open
+    actions:
+      - Viết bài nộp đầu tiên
+      - Xem lời giải
+shapes:
+  workspace:
+    title: "Tab Đề bài: hai ô làm việc"
+    has:
+      - header
+      - problem
+      - editor
+      - hints
+    loading: true
+    at: /practice/two-sum
+    data: practice/practice-solve-workspace
+  column:
+    title: "Tab Bài nộp hoặc Lời giải: một cột"
+    has:
+      - header
+      - tab-content
+    at: /practice/two-sum
+    data: practice/practice-solve-column
+considered:
+  - option: Giữ bản vẽ cũ của ngày 17/11
+    chosen: false
+    why: Bản vẽ cũ lệch luật mới (nút nhỏ, chữ 600, danh sách có viền) và, ở Dự án, lệch mô hình của mã
+  - option: Vẽ lại theo mã đang chạy với luật Grammar 0.50
+    chosen: true
+    why: Chủ duyệt "Duyệt hết" và "projects theo code" ngày 20/11
+  - option: Gợi ý nằm dưới đề ở 1440 như bản vẽ
+    chosen: false
+    why: Grid kind=pair chỉ có hai ô; gợi ý đi cùng cột mã để thứ tự ở 390 vẫn là đề, mã, kết quả, gợi
+      ý. Chủ chấp nhận lệch bản vẽ 1440 (giới hạn Grammar)
+  - option: Nút Về mã khởi đầu cao 40px ở đầu mục
+    chosen: false
+    why: Nút trong đầu mục Section bắt buộc là neutral cỡ nhỏ (starci-grammar/section-head-action). Chủ
+      chấp nhận (giới hạn Grammar)
+  - option: "Hai ô làm việc (PaneGrid): đề cạnh ô mã, dải kết quả ngang trên cùng"
+    chosen: true
+    why: "LAYOUT-8: ô soạn mã là chỗ làm việc; kết quả sai phải đứng trên cùng, không nằm dưới 16 dòng
+      mã"
+  - option: Giữ hai cột Grid trên một trang cuộn, kết quả dưới ô mã
+    chosen: false
+    why: nộp xong phải cuộn mới thấy kết quả, ở 390 còn phải qua cả đề và ô mã
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:02.219Z
+      shots:
+        workspace.1440: 15200917a0d72aed96e4d3f6606778d225922ee1b2416dc74b645ce6f67f910d
+        workspace.390: 1fd0222cc3ef9d9cf917d327c10cb4ada5aebf8b75d745d75db7c5432aa4ed5b
+        column.1440: 381e6fee8c85dd3934f39c5adb64b58338c074e51bedaf93e90742c867edbb26
+        column.390: 39e07928f65eaf69e5ee5d832713f978322a9391863ab55e65c749d464b06707
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:21:18.000Z
+      shots:
+        workspace.1440: ad6a5728984684dca38f7831c54b4d0dba81a49a54ab3bf816f3588896bba6a4
+        workspace.390: 6905524a04aab462beeff4ae539260b43a866b78585eb8658a2c09bb63da90ca
+        column.1440: e34eabdc95259e8aab8d7f688da85f012c9cb24c1cb01786e7c6547edc7e4658
+        column.390: 3b1d7b2f98adf4275ff3df531e29515c1c2e8064bc3f6e88cc8d67c6253eec87
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:15.084Z
+      shots:
+        workspace.1440: 02c588421c64f4156afa10d3fbc556d8be37b53da7fb7d01866771c45fb84812
+        workspace.390: 28957abc5f0003dc3f6e56fca6a7eb7240a0a4afda513a2edacb5caa2a93cb35
+        column.1440: 699ffce0a2dfd252323672dd80c21315cfc92e6b74f42f6383246f49ed8054c9
+        column.390: dd5182c199ec5c9089b4267277e4042466b5e1179a5532f7161a629f8d08a7cc
+      findings:
+        - shape: workspace
+          law: contexts/ui/composition.md
+          says: Ô viết mã dùng chữ thường không đều nét, thụt dòng Python không thẳng cột (phần chung
+            PracticeEditor, đã ghi SHARED-NEXT3.md).
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:22.221Z
+      shots:
+        workspace.1440: a4df861991c4cb79cdf359e25b8f83f77091f51bb8e9dec6b8bc2905169f226c
+        workspace.390: 95b086ae237bf7a61076206448029012f8f65c9a59bdeeed42c2ccea767be3b1
+        column.1440: 2ce6ef7e66b5ce8db32baadbf6e7467ac3a7ed2a69ca94f2f82ef5d4b867403a
+        column.390: 43c540edc5426a19b19b6a614de53af636a9b7cdd4ec9a5fe0106a7d193a8e04
+      findings: []

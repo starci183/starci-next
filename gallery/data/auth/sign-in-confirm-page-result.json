@@ -1,0 +1,11 @@
+{
+  "guest": true,
+  "actions": [
+    {
+      "eval": "(()=>{const f=window.fetch;window.fetch=(i,o)=>/\\/auth\\/(signup|forgot|resend|confirm)/.test(String(i?.url??i))?Promise.resolve(new Response('{}',{status:200,headers:{'content-type':'application/json'}})):f(i,o)})()"
+    },
+    {
+      "eval": "(()=>{history.replaceState(null,'','/sign-in/confirm?token=ok');window.__shotNav.reroute()})()"
+    }
+  ]
+}

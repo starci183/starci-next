@@ -1,21 +1,10 @@
-import {
-    Alert,
-    Button,
-    EmptyNotice,
-    Input,
-    Section,
-    Stack,
-    Text,
-    Textarea,
-    type BadgeTone,
-    type ListRowData,
-} from "@starci/grammar/common"
+import { Alert, Button, Dialog, Input, Stack, Text, Textarea } from "@starci/grammar/common"
 import type { ConceptDraftView } from "../ConceptDrawer/types"
 
-/** The fixed words of the code-read part of a concept page. */
+/** The fixed words of the two editors of a concept page. */
 export type ConceptCodeReadLabels = {
-    readonly codeTitle: string
-    readonly comingSoon: string
+    readonly close: string
+    readonly cancel: string
     readonly pointerTitle: string
     readonly location: string
     readonly endpoint: string
@@ -28,44 +17,23 @@ export type ConceptCodeReadLabels = {
     readonly explanation: string
     readonly explain: string
     readonly explaining: string
-    readonly rubricTitle: string
-    readonly rubricEmpty: string
-    /** The hidden heading of the verdict column. */
-    readonly ciVerdict: string
 }
-
-/** One criterion of the AI rubric: its words and the verdict the teacher gave it. */
-export type ConceptRubricRow = {
-    readonly id: string
-    readonly text: string
-    readonly verdict: "met" | "partial" | "missing"
-}
-
-/** The tone of a verdict chip. */
-const VERDICT_TONE: Readonly<Record<ConceptRubricRow["verdict"], BadgeTone>> = {
-    met: "success",
-    partial: "warning",
-    missing: "danger",
-}
-
-type ConceptCodeReadPropsConcept = { readonly id: string; readonly comingSoon: boolean; readonly needsCodeRead: boolean }
 
 type ConceptCodeReadPropsOn = {
-        readonly write: (key: keyof ConceptDraftView, value: string) => void
-        readonly savePointer: () => void
-        readonly explain: () => void
-    }
+    readonly write: (key: keyof ConceptDraftView, value: string) => void
+    readonly savePointer: () => void
+    readonly explain: () => void
+    readonly close: () => void
+}
 
-/** What the code-read part of a concept needs: the concept's flags, the words, the draft, the rubric and the commands. */
+/** What the editors need: the concept they belong to, which one is open, the draft and the commands. */
 type ConceptCodeReadProps = {
-    readonly concept: ConceptCodeReadPropsConcept
+    readonly conceptId: string
+    /** The editor that is open, or null. */
+    readonly editor: "pointer" | "explain" | null
     readonly labels: ConceptCodeReadLabels
     readonly draft: ConceptDraftView
-    readonly rubric: ReadonlyArray<ConceptRubricRow>
-    /** The words of each verdict. */
-    readonly verdictLabels: Readonly<Record<ConceptRubricRow["verdict"], string>>
     readonly isBusy: boolean
-    readonly isLoading: boolean
     /** The words of the last refusal of a command; empty for none. */
     readonly issueWords: string
     readonly on: ConceptCodeReadPropsOn
@@ -83,7 +51,7 @@ type FieldProps = {
 const Field = (props: FieldProps) =>
     props.rows === undefined ? (
         <Input
-            id={`${props.props.concept.id}-${props.field}`}
+            id={`${props.props.conceptId}-${props.field}`}
             name={props.field}
             label={props.label}
             kind="text"
@@ -93,7 +61,7 @@ const Field = (props: FieldProps) =>
         />
     ) : (
         <Textarea
-            id={`${props.props.concept.id}-${props.field}`}
+            id={`${props.props.conceptId}-${props.field}`}
             name={props.field}
             label={props.label}
             rows={props.rows}
@@ -103,64 +71,76 @@ const Field = (props: FieldProps) =>
         />
     )
 
-/** The two commands of the part: where the code lives, and the excerpt the AI teacher reads. */
-const Forms = (props: ConceptCodeReadProps) => {
-    const { labels, isBusy } = props
+type EditorFooterProps = {
+    readonly props: ConceptCodeReadProps
+    readonly command: string
+    readonly pending: string
+    readonly onPress: () => void
+}
+
+/** The way out and the one save of an editor, its button naming what it sends. */
+const EditorFooter = (props: EditorFooterProps) => (
+    <>
+        <Button variant="border" onPress={props.props.on.close}>
+            {props.props.labels.cancel}
+        </Button>
+        <Button variant="primary" isPending={props.props.isBusy} isDisabled={props.props.isBusy} onPress={props.onPress}>
+            {props.props.isBusy ? props.pending : props.command}
+        </Button>
+    </>
+)
+
+/** The two editors of a concept: where the code lives, and the excerpt the AI teacher reads. */
+export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
+    const { labels } = props
+    const issue = props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />
+    const onOpenChange = (isOpen: boolean): void => {
+        if (!isOpen) props.on.close()
+    }
     return (
-        <Stack gap="section">
-            <Section title={labels.pointerTitle} headingLevel={3}>
-                <Stack gap="inline">
+        <>
+            <Dialog
+                isOpen={props.editor === "pointer"}
+                onOpenChange={onOpenChange}
+                title={labels.pointerTitle}
+                closeLabel={labels.close}
+                footer={
+                    <EditorFooter
+                        props={props}
+                        command={labels.savePointer}
+                        pending={labels.savingPointer}
+                        onPress={props.on.savePointer}
+                    />
+                }
+            >
+                <Stack gap="row">
                     <Field field="location" label={labels.location} props={props} />
                     <Field field="endpoint" label={labels.endpoint} props={props} />
                     <Field field="sampleBody" label={labels.sampleBody} props={props} />
-                    <Button variant="border" isPending={isBusy} isDisabled={isBusy} onPress={props.on.savePointer}>
-                        {isBusy ? labels.savingPointer : labels.savePointer}
-                    </Button>
+                    {issue}
                 </Stack>
-            </Section>
-            {props.concept.needsCodeRead ? (
-                <Section title={labels.explainTitle} headingLevel={3}>
-                    <Stack gap="inline">
-                        <Text tone="muted">{labels.explainText}</Text>
-                        <Field field="excerpt" label={labels.excerpt} rows={8} props={props} />
-                        <Field field="explanation" label={labels.explanation} rows={3} props={props} />
-                        <Button variant="border" isPending={isBusy} isDisabled={isBusy} onPress={props.on.explain}>
-                            {isBusy ? labels.explaining : labels.explain}
-                        </Button>
-                    </Stack>
-                </Section>
-            ) : null}
-        </Stack>
-    )
-}
-
-/** The AI code read of a concept: the forms that point at the code and send the excerpt, and the rubric the teacher answers with. */
-export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
-    const { labels } = props
-    return (
-        <Stack gap="region">
-            <Section title={labels.codeTitle} headingLevel={2} isLoading={props.isLoading}>
-                <Stack gap="inline">
-                    {props.concept.comingSoon ? (
-                        <EmptyNotice message={labels.comingSoon} mark="none" frame="frameless" />
-                    ) : (
-                        <Forms {...props} />
-                    )}
-                    {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
+            </Dialog>
+            <Dialog
+                isOpen={props.editor === "explain"}
+                onOpenChange={onOpenChange}
+                title={labels.explainTitle}
+                closeLabel={labels.close}
+                footer={
+                    <EditorFooter
+                        props={props}
+                        command={labels.explain}
+                        pending={labels.explaining}
+                        onPress={props.on.explain}
+                    />
+                }
+            >
+                <Stack gap="row">
+                    <Text tone="muted">{labels.explainText}</Text>
+                    <Field field="excerpt" label={labels.excerpt} rows={8} props={props} />
+                    <Field field="explanation" label={labels.explanation} rows={3} props={props} />
+                    {issue}
                 </Stack>
-            </Section>
-            <Section
-                kind="list"
-                title={labels.rubricTitle}
-                headingLevel={2}
-                isLoading={props.isLoading}
-                items={props.rubric.map((row): ListRowData => ({
-                    id: row.id,
-                    title: row.text,
-                    badges: [{ label: props.verdictLabels[row.verdict], tone: VERDICT_TONE[row.verdict] }],
-                }))}
-                empty={<EmptyNotice message={labels.rubricEmpty} mark="none" frame="frameless" />}
-            />
-        </Stack>
+            </Dialog>
+        </>
     )
 }

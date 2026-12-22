@@ -12,6 +12,7 @@ import {
     CheckCircleIcon,
     CheckIcon,
     ChevronDoubleLeftIcon,
+    ChevronDoubleRightIcon,
     ClockIcon,
     CodeBracketIcon,
     CommandLineIcon,
@@ -21,7 +22,6 @@ import {
     DocumentDuplicateIcon,
     DocumentTextIcon,
     EllipsisHorizontalIcon,
-    EnvelopeIcon,
     ExclamationTriangleIcon,
     FolderIcon,
     LanguageIcon,
@@ -100,6 +100,9 @@ export const MoreGlyph = (props: MoreGlyphProps) => <EllipsisHorizontalIcon {...
 type CollapseGlyphProps = IconSourceProps
 /** The outline double chevron of the sidebar's collapse button. */
 export const CollapseGlyph = (props: CollapseGlyphProps) => <ChevronDoubleLeftIcon {...props} />
+type ExpandGlyphProps = IconSourceProps
+/** The outline double chevron of the collapsed sidebar's open button. */
+export const ExpandGlyph = (props: ExpandGlyphProps) => <ChevronDoubleRightIcon {...props} />
 type FileGlyphProps = IconSourceProps
 /** The page-with-lines glyph that leads a file row or a case-study row. */
 export const FileGlyph = (props: FileGlyphProps) => <DocumentTextIcon {...props} />
@@ -137,14 +140,6 @@ type NumberLeading = { readonly step: number }
 export const numberLeading = (n: number): NumberLeading => ({ step: n })
 
 type GlyphComponent = (props: IconSourceProps) => ReactElement
-type AuthLinkGlyph = { readonly id: "once" | "expires" | "again"; readonly source: GlyphComponent }
-
-/** Auth link notice glyphs in reading order. */
-export const AUTH_LINK_GLYPHS: ReadonlyArray<AuthLinkGlyph> = [
-    { id: "once", source: (props) => <ArrowPathIcon {...props} /> },
-    { id: "expires", source: (props) => <ClockIcon {...props} /> },
-    { id: "again", source: (props) => <EnvelopeIcon {...props} /> },
-]
 
 /** Situation tile glyphs keyed by kind, with a bolt fallback. */
 export const situationGlyphOf = (kind: string): GlyphComponent => {

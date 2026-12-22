@@ -1,0 +1,84 @@
+schema: 2
+kind: overlay
+title: Kết nối máy
+area: devices
+source: fe/apps/app/src/components/blocks/DevicesPair
+at: /devices
+parts:
+  title:
+    title: tiêu đề hộp thoại
+  close:
+    title: nút đóng X
+  code-field:
+    title: ô mã 8 ký tự
+  cancel:
+    title: nút Hủy
+  confirm-disabled:
+    title: nút Xác nhận kết nối đang tắt
+  code-filled:
+    title: ô mã đã nhập
+  machine:
+    title: tên máy, hệ điều hành, hạn mã
+  check-note:
+    title: câu nhắc kiểm tra
+  confirm:
+    title: nút Xác nhận kết nối
+  limit-alert:
+    title: cảnh báo hết chỗ
+  premium:
+    title: nút Xem Premium
+shapes:
+  enter-code:
+    title: Nhập mã
+    has:
+      - title
+      - close
+      - code-field
+      - cancel
+      - confirm-disabled
+    covers:
+      - "mã sai hoặc hết hạn: câu lỗi đứng ngay dưới ô mã, nút xác nhận tắt"
+    data: devices/devices-pair-connect-enter-code
+  preview:
+    title: Đã thấy máy
+    has:
+      - title
+      - close
+      - code-filled
+      - machine
+      - check-note
+      - cancel
+      - confirm
+    data: devices/devices-pair-connect-preview
+  limit:
+    title: Đủ số máy
+    has:
+      - title
+      - close
+      - code-filled
+      - machine
+      - cancel
+      - limit-alert
+      - premium
+    data: devices/devices-pair-connect-limit
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:08.863Z
+      shots:
+        enter-code.1440: 91f2b9c58b86fe27f7328b4d640ad50bda2ea91d47646b92946e5fd7a41211ad
+        enter-code.390: 2c775213b5abc692c945debeeeeb160c05541d544f1c35b476f33aacd4355658
+        preview.1440: 1e07cc215d3fcb4321976248fc2617a96482f2b175fa87118a15e9f10baf6aef
+        preview.390: 628054ff6c7a53f29f0ac243854582e221c6b963bed5d37532e55916c6269d7f
+        limit.1440: b0eb706e884fbdc9b7ca08a981deb26f32dbcd9dba7d288ede724fd5db3e91e6
+        limit.390: 11449e254fb243bdcd349c54ed79aacf871efd0702d488f0132eee2e7951d919
+      findings:
+        - shape: preview
+          law: "contexts/ui/content.md"
+          says: "Mã hết hạn sau 1 tuần nữa trong khi trang nói mã chỉ có hiệu lực ít phút."
+          root: page
+          verdict: kept
+          why: "Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật; để vài phút thì ảnh sau sẽ ghi đã hết hạn."

@@ -1,0 +1,62 @@
+schema: 2
+kind: block
+title: Menu bên
+area: learn
+source: fe/apps/app/src/components/blocks/AppSidebar
+app: app
+at: /
+parts:
+  collapse-button:
+    title: nút thu gọn menu
+  learn-item:
+    title: mục Học
+  area-group:
+    title: "Nhóm Khu vực học: Essentials, Dự án (có khoá khi chưa có Premium), Harness"
+    was:
+      - projects-co-khoa-khi-chua
+      - harness
+  your-group:
+    title: nhóm Của bạn (Hồ sơ)
+  expand-button:
+    title: nút mở rộng menu
+  learn-icon:
+    title: Biểu tượng Học
+  area-icons:
+    title: ba icon khu vực học
+  profile-icon:
+    title: Biểu tượng Hồ sơ
+shapes:
+  rail:
+    title: Mở rộng
+    has:
+      - collapse-button
+      - learn-item
+      - area-group
+      - your-group
+    covers:
+      - gói miễn phí thì mục Dự án có khoá
+    loading: false
+    widths:
+      - 1440
+    data: learn/app-sidebar-rail
+  collapsed:
+    title: Thu gọn
+    has:
+      - expand-button
+      - learn-icon
+      - area-icons
+      - profile-icon
+    widths:
+      - 1440
+    data: learn/app-sidebar-collapsed
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T22:39:55.736Z
+      shots:
+        rail.1440: 18af87d2041c130c4a225906042877e2716d95dba99d1f5cfda2b0a42ef0c77a
+        collapsed.1440: f6f756d12b602ebbe97b0a2026ba89ffd7deb9313a2acda5ebd55533f590d9bc
+      findings: []

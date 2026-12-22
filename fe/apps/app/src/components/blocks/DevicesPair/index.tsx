@@ -11,6 +11,7 @@ import {
     pairedDevicesOf,
     platformWords,
     rulesOf,
+    summariesOf,
     tokenNoticeOf,
     tokenRowsOf,
     useDevicePairing,
@@ -21,7 +22,8 @@ import { useQueryMyPremiumSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DevicesTab } from "@/modules/types"
-import { DevicesPairBase, PAIRED_DEVICES_PLACEHOLDER, TOKENS_PLACEHOLDER } from "./component"
+import { PAIRED_DEVICES_PLACEHOLDER, TOKENS_PLACEHOLDER } from "./placeholders"
+import { DevicesPairBase } from "./component"
 
 const FREE_LIMIT = 1
 const PREMIUM_LIMIT = 2
@@ -63,7 +65,7 @@ const mcpOf = (
     ],
     tokens: tokensSlot,
     placeholder: TOKENS_PLACEHOLDER,
-    caption: t("mcpTokensCaption", { count: tokenCount, limit: tokenLimit }),
+    caption: tokenCount === 0 ? t("mcpTokensEmptyText") : t("mcpTokensCaption", { count: tokenCount, limit: tokenLimit }),
     isCreateOpen,
     name: connect.name,
     isCreating: connect.isCreating,
@@ -78,7 +80,8 @@ export const DevicesPair = () => {
     const isSignedIn = useSession().status === "signed-in"
     const pairing = useDevicePairing(isSignedIn)
     const connect = useMcpConnect(isSignedIn)
-    const isPremium = useQueryMyPremiumSwr(isSignedIn).data?.isPremium === true
+    const premium = useQueryMyPremiumSwr(isSignedIn).data
+    const isPremium = premium?.isPremium === true
     const [tab, setTab] = useState<DevicesTab>("devices")
     const [isConnectOpen, setIsConnectOpen] = useState(false)
     const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -111,6 +114,8 @@ export const DevicesPair = () => {
                     if (!isPremium) return t("captionFree")
                     return count >= PREMIUM_LIMIT ? t("captionFull") : t("captionLeft", { left: PREMIUM_LIMIT - count })
                 },
+                // On the free plan the button stays: the dialog behind it is the way to Premium.
+                isFull: (count) => isPremium && count >= limit,
                 steps: [
                     { title: t("step.run"), command: "npm i -g @starci/next-relay", note: t("step.runNote") },
                     { title: t("step.login"), command: "starci-relay login", note: t("step.loginNote") },
@@ -118,6 +123,7 @@ export const DevicesPair = () => {
                 ],
                 install: installOf(t),
                 rules: rulesOf(t),
+                summaries: summariesOf(t, installOf(t), rulesOf(t)),
                 devices: devicesSlot,
                 placeholder: PAIRED_DEVICES_PLACEHOLDER,
                 dialog: dialogOf(t, format, pairing, isConnectOpen),

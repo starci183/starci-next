@@ -1,0 +1,8 @@
+{
+  "actions": [
+    {
+      "click": "button[aria-label='Thu gọn menu']",
+      "optional": true
+    }
+  ]
+}

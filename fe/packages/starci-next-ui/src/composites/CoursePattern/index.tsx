@@ -1,4 +1,4 @@
-import { Badge, Cluster, IconTile, Section, Stack, Text } from "@starci/grammar/common"
+import { Cluster, IconTile, Section, Stack, Text } from "@starci/grammar/common"
 import { ITEM_TILE } from "../../leaves/Icon"
 import { InterviewerQuote, NarrationText, Narrator, narrationTermsOf, type NarrationTerm } from "../Narration"
 import type { CoursePatternLabels, CoursePatternStepView, CoursePatternView } from "./types"
@@ -90,7 +90,7 @@ const StepRow = (props: StepRowProps & StepRow2) => {
                 )}
                 {step.englishName === "" ? null : (
                     <span lang="en">
-                        <Badge tone="accent">{step.englishName}</Badge>
+                        <Text tone="muted">{step.englishName}</Text>
                     </span>
                 )}
             </Stack>

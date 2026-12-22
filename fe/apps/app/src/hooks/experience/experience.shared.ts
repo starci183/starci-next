@@ -1,4 +1,4 @@
-import type { BadgeTone } from "@starci/grammar/common"
+import type { BadgeTone, InlineStatusState } from "@starci/grammar/common"
 import type { LearnerProgress, MyExperienceView } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
 import { APP_ROUTES } from "@/modules/routes"
@@ -31,18 +31,18 @@ export const sourceOfPart = (part: string): ExperienceSource =>
 /** One tab of the learner's list. */
 export type ExperienceTab = (typeof EXPERIENCE_TABS)[number]
 
-/** The tone of the state badge: verified green, pending amber, graded accent, returned and revoked danger, practising neutral. */
-const STATE_TONES: Readonly<Record<string, BadgeTone>> = {
-    verified: "success",
-    "pending-review": "warning",
-    "ai-graded": "accent",
-    returned: "danger",
-    revoked: "danger",
-    practising: "neutral",
+/** The run state of the badge: verified done, pending waits, AI-graded paused until sent, returned and revoked error, practising runs. */
+const RUN_STATES: Readonly<Record<string, InlineStatusState>> = {
+    verified: "done",
+    "pending-review": "waiting",
+    "ai-graded": "pending",
+    returned: "error",
+    revoked: "error",
+    practising: "inProgress",
 }
 
-/** The badge tone of a state; an unknown state reads neutral. */
-export const stateToneOf = (state: string): BadgeTone => STATE_TONES[state] ?? "neutral"
+/** The run state of a state; an unknown state has none. */
+export const runStateOf = (state: string): InlineStatusState | undefined => RUN_STATES[state]
 
 /** The tone of an SLA badge. */
 const SLA_TONES: Readonly<Record<string, BadgeTone>> = {

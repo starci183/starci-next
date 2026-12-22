@@ -1,0 +1,205 @@
+schema: 2
+kind: block
+title: Thẻ đăng nhập
+area: auth
+source: fe/apps/app/src/components/blocks/AuthPanel
+at: /sign-in
+parts:
+  tieu-de:
+    title: tiêu đề và câu phụ
+  nut-google:
+    title: nút Tiếp tục với Google
+  nut-github:
+    title: nút Tiếp tục với GitHub
+  vach-hoac:
+    title: vạch chữ hoặc
+  o-email:
+    title: ô email
+  o-mat-khau:
+    title: ô mật khẩu
+  quen-mat-khau:
+    title: liên kết Quên mật khẩu?
+  nut-hien-mat-khau:
+    title: nút hiện mật khẩu
+  nut-dang-nhap:
+    title: nút Đăng nhập
+  moi-dang-ky:
+    title: câu hỏi và nút Đăng ký
+  o-mat-khau-moi:
+    title: ô mật khẩu mới
+  thuoc-mat-khau:
+    title: thước độ dài mật khẩu
+  o-nhap-lai:
+    title: ô nhập lại mật khẩu
+  nut-hien-hai-o:
+    title: hai nút hiện mật khẩu
+  o-dieu-khoan:
+    title: ô đồng ý điều khoản (chưa tích thì nút Đăng ký khoá)
+  nut-dang-ky:
+    title: nút Đăng ký
+  moi-dang-nhap:
+    title: câu hỏi và nút Đăng nhập
+  nut-gui-lien-ket:
+    title: nút Gửi liên kết
+  tieu-de-dia-chi:
+    title: tiêu đề và địa chỉ nhận
+  thanh-ba-buoc:
+    title: thanh ba bước Đã gửi, Mở thư, Xác nhận (ở 390 chỉ bước Mở thư có chữ)
+  nut-gui-lai:
+    title: nút Gửi lại email đang đếm ngược
+  nut-email-khac:
+    title: nút Dùng email khác
+shapes:
+  sign-in:
+    title: Đăng nhập
+    has:
+      - tieu-de
+      - nut-google
+      - nut-github
+      - vach-hoac
+      - o-email
+      - o-mat-khau
+      - quen-mat-khau
+      - nut-hien-mat-khau
+      - nut-dang-nhap
+      - moi-dang-ky
+    covers:
+      - đã đăng xuất
+      - vừa đặt lại mật khẩu
+      - sai mật khẩu
+      - thao tác quá nhanh
+    loading: false
+    data: auth/auth-panel-sign-in
+  sign-up:
+    title: Đăng ký
+    has:
+      - tieu-de
+      - nut-google
+      - nut-github
+      - vach-hoac
+      - o-email
+      - o-mat-khau-moi
+      - thuoc-mat-khau
+      - o-nhap-lai
+      - nut-hien-hai-o
+      - o-dieu-khoan
+      - nut-dang-ky
+      - moi-dang-nhap
+    covers:
+      - lỗi từng ô
+    data: auth/auth-panel-sign-up
+  forgot:
+    title: Quên mật khẩu
+    has:
+      - tieu-de
+      - o-email
+      - nut-gui-lien-ket
+      - moi-dang-nhap
+    data: auth/auth-panel-forgot
+  sent:
+    title: Đã gửi liên kết
+    has:
+      - tieu-de-dia-chi
+      - thanh-ba-buoc
+      - nut-gui-lai
+      - nut-email-khac
+    covers:
+      - đăng ký
+      - quên mật khẩu
+      - email chưa xác nhận
+      - vừa gửi lại
+    data: auth/auth-panel-sent
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:08.192Z
+      shots:
+        sign-in.1440: 2983041985b0f2f52d6b5952c3f7b1f9399ce716ebc1964810bcad9a719bcf25
+        sign-in.390: 5538918afe0fccf5257a90d0a4a10e53e294abd627c637d17d002a040c0f60b8
+        sign-up.1440: 32a167211569ec9442bf376b6df837a086df9381b96a4cdde4acf1882367001e
+        sign-up.390: c7f2524cc93846d5d00b2df787b6a48fe97baac16a390018c116102648c5c3b8
+        forgot.1440: c36f880ce80654f26e13e8d6e3d6f5e79bcb50859f270225096fca3c91fdc05d
+        forgot.390: b652be6633143d54ab344f25fe651249139505ba11c4f713d1391a2e1855abcc
+        sent.1440: 2a3a3ee43b05084fcd130b87243d72c0b0c758dd459d9c94e1945184470f00b3
+        sent.390: 2c17168529fc75d0b97339d65abc648594b6d1b765b0e1863680465fa8205416
+      findings:
+        - shape: sent
+          law: contexts/ui/content.md
+          says: Gửi liên kết đặt lại mật khẩu mà bước thứ ba ghi "Xác nhận"; đã đổi thành "Đặt lại".
+          root: page
+          verdict: fixed
+        - shape: sign-in
+          law: contexts/ui/composition.md
+          says: Ô ở màn đăng nhập không có dấu bắt buộc trong khi ô ở các màn còn lại có (thành phần dùng
+            chung, đã ghi SHARED.md).
+          root: page
+          verdict: kept
+          why: Trong màn đăng nhập hai ô cùng một quy tắc, ô nào cũng phải điền, và nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên không vẽ được dấu.
+        - shape: sign-in
+          law: contexts/ui/presentation.md
+          says: Nhãn có liên kết Quên mật khẩu? cách ô xa hơn nhãn Email.
+          root: grammar
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:34:29.976Z
+      shots:
+        sign-in.1440: 38d509cff3f24c3c07fc5932ced4d2b8286ca327a138a3a08276721b92ec444c
+        sign-in.390: 27a2f8149016ea634b07567906150199fce5cf95cfd76ad3319bac787a304636
+        sign-up.1440: 32a167211569ec9442bf376b6df837a086df9381b96a4cdde4acf1882367001e
+        sign-up.390: d8470ec1d17dde98b1f121c75f0ce87ab45a6645b1ae7ac1d8c33a249d992f3a
+        forgot.1440: c36f880ce80654f26e13e8d6e3d6f5e79bcb50859f270225096fca3c91fdc05d
+        forgot.390: 832353f48487b989c01af268e59482d1d7cccda8fc4f2e2d2b82d18be4408c45
+        sent.1440: 2a3a3ee43b05084fcd130b87243d72c0b0c758dd459d9c94e1945184470f00b3
+        sent.390: 2f2b1753442c7c9235320022c09f3604ade9f741b6903cfaa47aec44894bad68
+      findings:
+        - shape: sent
+          law: contexts/ui/content.md
+          says: Bước thứ ba đã ghi "Đặt lại".
+          root: page
+          verdict: fixed
+        - shape: sign-in
+          law: contexts/ui/composition.md
+          says: Hai ô ở màn đăng nhập không có dấu bắt buộc trong khi ô ở các màn tạo mới có.
+          root: page
+          verdict: kept
+          why: "Trong màn đăng nhập hai ô cùng một quy tắc: nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên
+            không vẽ được dấu, và đăng nhập thì ô nào cũng phải điền."
+        - shape: sign-in
+          law: contexts/ui/presentation.md
+          says: Nhãn Mật khẩu đã cách ô bằng nhãn Email.
+          root: grammar
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:01:58.305Z
+      shots:
+        sign-in.1440: 38d509cff3f24c3c07fc5932ced4d2b8286ca327a138a3a08276721b92ec444c
+        sign-in.390: 27a2f8149016ea634b07567906150199fce5cf95cfd76ad3319bac787a304636
+        sign-up.1440: 32a167211569ec9442bf376b6df837a086df9381b96a4cdde4acf1882367001e
+        sign-up.390: d8470ec1d17dde98b1f121c75f0ce87ab45a6645b1ae7ac1d8c33a249d992f3a
+        forgot.1440: c36f880ce80654f26e13e8d6e3d6f5e79bcb50859f270225096fca3c91fdc05d
+        forgot.390: 832353f48487b989c01af268e59482d1d7cccda8fc4f2e2d2b82d18be4408c45
+        sent.1440: 2a3a3ee43b05084fcd130b87243d72c0b0c758dd459d9c94e1945184470f00b3
+        sent.390: 2f2b1753442c7c9235320022c09f3604ade9f741b6903cfaa47aec44894bad68
+      findings:
+        - shape: sign-in
+          law: contexts/ui/composition.md
+          says: Hai ô ở màn đăng nhập không có dấu bắt buộc trong khi ô ở các màn tạo mới có.
+          root: page
+          verdict: kept
+          why: Nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên không vẽ được dấu, và đăng nhập thì ô nào
+            cũng phải điền.
+    - n: 4
+      at: 2026-12-22T21:58:18.936Z
+      shots:
+        sign-in.1440: 38d509cff3f24c3c07fc5932ced4d2b8286ca327a138a3a08276721b92ec444c
+        sign-in.390: 27a2f8149016ea634b07567906150199fce5cf95cfd76ad3319bac787a304636
+        sign-up.1440: d89179eb41cc965a2b86f5b8dcf8edf1589a2c2759a9db842ab2363369219569
+        sign-up.390: fc60fa8622d9ebb35652a22397f01b253858103c09e2c3397b2ba4749b193b2d
+        forgot.1440: c36f880ce80654f26e13e8d6e3d6f5e79bcb50859f270225096fca3c91fdc05d
+        forgot.390: 832353f48487b989c01af268e59482d1d7cccda8fc4f2e2d2b82d18be4408c45
+        sent.1440: 2a3a3ee43b05084fcd130b87243d72c0b0c758dd459d9c94e1945184470f00b3
+        sent.390: 2f2b1753442c7c9235320022c09f3604ade9f741b6903cfaa47aec44894bad68
+      findings: []

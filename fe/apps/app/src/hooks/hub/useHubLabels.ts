@@ -14,23 +14,32 @@ export const useHubLabels = (status: string): HubLabelSet => {
     return {
         pageTitle: t("pageTitle"),
         path: {
+            section: t("path.section"),
+            goalTitle: t("path.goalTitle"),
+            change: t("path.change"),
             title: t("path.title"),
             nextLabel: t("path.nextLabel"),
             continue: t("path.continue"),
             emptyBody: t("path.emptyBody"),
             choose: t("path.choose"),
         },
-        next: { title: t("next.title"), continue: t("next.continue"), done: t("today.titleDone") },
+        next: { continue: t("next.continue"), done: t("today.titleDone") },
         todayLabel: t("today.eyebrow"),
-        todayEmpty: t("today.empty"),
-        parts: { title: t("parts.title"), countedToday: t("parts.countedToday") },
+        parts: {
+            title: t("parts.title"),
+            countedToday: t("parts.countedToday"),
+            retry: t("parts.retry"),
+            empty: t("parts.empty"),
+        },
         streak: {
             title: t("streak.title"),
             weekTitle: t("streak.weekTitle"),
-            dayStripLabel: t("streak.title"),
+            figuresLabel: t("streak.figuresLabel"),
+            dayStripLabel: t("streak.daysTitle"),
         },
         goal: {
-            open: t("streak.editGoal"),
+            title: t("streak.editGoal"),
+            close: t("streak.goalClose"),
             groupLabel: t("streak.goalLabel"),
             options: GOAL_CHOICES.map((days) => ({
                 id: String(days),
@@ -41,10 +50,7 @@ export const useHubLabels = (status: string): HubLabelSet => {
             status,
         },
         experience: {
-            title: t("experience.title"),
             verifiedLabel: t("experience.verified"),
-            pendingLabel: t("experience.pending"),
-            moreLabel: t("experience.more"),
             moreHref: APP_ROUTES.experience,
         },
         guide: {

@@ -1,0 +1,60 @@
+schema: 2
+kind: overlay
+title: Chỉ định người duyệt
+area: career
+source: fe/apps/app/src/components/blocks/ReviewQueue
+at: /review-queue
+parts:
+  title:
+    title: tiêu đề
+  account-id:
+    title: ô mã tài khoản kèm lời nhắc
+  parts:
+    title: các phần được duyệt
+  capacity:
+    title: số mục tối đa
+  cancel:
+    title: nút Huỷ
+  appoint:
+    title: nút Chỉ định
+shapes:
+  form:
+    title: Biểu mẫu chỉ định
+    has:
+      - title
+      - account-id
+      - parts
+      - capacity
+      - cancel
+      - appoint
+    data: career/review-queue-appoint-form
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:25.400Z
+      shots:
+        form.1440: 0df793ebdb4020dea9b191cdbace6624c169f1ba37d9952f385ecfaf14f137f6
+        form.390: 045b18ad08816044d0f3817a884e7442ece5c66d09c8d0c393eee68c2177311d
+      findings:
+        - shape: form
+          law: contexts/ui/composition.md
+          says: Ở 390 nhóm ô chọn xuống dòng để lại khoảng hở lớn giữa hai hàng.
+          root: grammar
+          verdict: kept
+          why: Grammar đã bỏ khoảng cách giữa hai dòng ở bề rộng điện thoại; phần còn lại là vùng bấm cao 40
+            của mỗi ô chọn, dành cho ngón tay, không thu nhỏ.
+        - shape: form
+          law: contexts/ui/content.md
+          says: Người duyệt phải gõ tay mã tài khoản.
+          root: page
+          verdict: kept
+          why: Cần API trả tên thành viên; lõi chưa có.
+    - n: 2
+      at: 2026-12-22T22:40:36.132Z
+      shots:
+        form.1440: 0df793ebdb4020dea9b191cdbace6624c169f1ba37d9952f385ecfaf14f137f6
+        form.390: f230c29eeda075ab42cd6d568e5bf745dafdd52b2a0499403fd00ca61dc12b81
+      findings: []

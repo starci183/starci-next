@@ -1,0 +1,93 @@
+schema: 2
+kind: page
+title: Milestone
+area: projects
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/projects/[projectId]/[milestoneId]/page.tsx
+at: /projects/[projectId]/[milestoneId]
+parts:
+  header:
+    title: Dải tiêu đề
+    shows: đường dẫn, tên milestone, số concept đã chứng minh, trạng thái
+    why: đang ở đâu
+    place: frame
+    was:
+      - s1
+  concept-alert:
+    title: Concept chưa đạt
+    shows: concept có kết quả lỗi, vì sao, câu thầy hỏi, nút Mở bằng chứng
+    why: sai ngay lúc này
+    place: open
+    urgent: true
+    was:
+      - s1
+    actions:
+      - Mở bằng chứng
+  concepts:
+    title: Concept của milestone
+    shows: "một hàng cho mỗi concept: loại, bài học, từng ô bằng chứng, trạng thái; cả hàng là liên kết"
+    why: các hàng người học so sánh
+    place: open
+    was:
+      - s1
+    actions:
+      - Mở một concept
+  proof:
+    title: Cách chứng minh và lần chạy
+    shows: bốn bước, CI có chữ ký và liên kết tới bí mật; các lần chạy. Bốn bước mở sẵn khi chưa chạy
+      lần nào
+    why: hỗ trợ cho danh sách trên; dòng đóng nói số lần và lần mới nhất
+    place: accordion
+    answer: 4 bước, chỉ kết quả có chữ ký mới tính · 3 lần, mới nhất 1 ngày trước
+    was:
+      - s2
+    actions:
+      - Xem bí mật trong dự án
+shapes:
+  milestone:
+    title: Một milestone
+    has:
+      - header
+      - concept-alert
+      - concepts
+      - proof
+    loading: true
+    at: /projects/p1/m2
+    data: projects/project-milestone-page-milestone
+considered:
+  - option: Giữ bản vẽ cũ của ngày 17/11
+    chosen: false
+    why: Bản vẽ cũ lệch luật mới (nút nhỏ, chữ 600, danh sách có viền) và, ở Dự án, lệch mô hình của mã
+  - option: Vẽ lại theo mã đang chạy với luật Grammar 0.50
+    chosen: false
+    why: Chủ duyệt "Duyệt hết" và "projects theo code" ngày 20/11
+  - option: Xếp lại theo LAYOUT-7 và LAYOUT-8 (2026-12-22)
+    chosen: true
+    why: "bỏ vòng tiến độ, ảnh và lưới thẻ: số đã ở đầu trang, concept là hàng để so"
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:02:10.713Z
+      shots:
+        milestone.1440: c4f73b5eb51790ad344661d1d0feb6067a145cb7bccfefc0789711432c9e7756
+        milestone.390: de90a25a19d1655ed6a6adf0427cd76c98487589571ee82a032578ea6fad2d0f
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:14:14.955Z
+      shots:
+        milestone.1440: 798f783c3dd715b5aeed43ce35171c21e7049df07dceabdeb6b337fdf302f717
+        milestone.390: 758fd4d99524aabf96d0c06fa5ad72bd2a0f7e31fc8b7d006ca6a8cd7524dbb9
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:35.363Z
+      shots:
+        milestone.1440: fe8b0213e10f0d5cc3ef5aade78b31a680b49cbff1d7aa5bbb0d96110fbed1cc
+        milestone.390: f93e207ef3d01ec81ab45cdb1f1dab2620f2e86d5f7bf185e0fc7fe5100cebec
+      findings: []
+    - n: 4
+      at: 2026-12-22T19:51:28.755Z
+      shots:
+        milestone.1440: a2a075ca61e56629b72ad3855dd8c97541576c25a059bf526106859822d16cf7
+        milestone.390: 8dfef76755d59158d4230a631f53e0395048f83061d0444a14be6e44e209976e
+      findings: []

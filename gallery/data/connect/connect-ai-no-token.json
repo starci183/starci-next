@@ -1,0 +1,13 @@
+{
+  "mock": {
+    "McpTokens": {
+      "data": {
+        "mcpConnectInfo": {
+          "endpoint": "https://next.starci.vn/mcp",
+          "tokenLimit": 5
+        },
+        "mcpTokens": []
+      }
+    }
+  }
+}

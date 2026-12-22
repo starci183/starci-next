@@ -1,10 +1,9 @@
+import type { ReactNode } from "react"
 import { Badge, Button, Cluster, Dialog, Heading, Link, Stack, Text, Timeline } from "@starci/grammar/common"
 
 /** One check of the done outcome, in words. */
 export type OutcomeCheckView = {
     readonly text: string
-    /** True when only the learner can report it. */
-    readonly isSelfReported: boolean
 }
 
 /** One step of a stage, in words. */
@@ -27,6 +26,8 @@ export type OutcomeStageView = {
 export type OutcomePathDetailView = {
     readonly id: string
     readonly title: string
+    /** The promise of the path, the first line of the dialog. */
+    readonly pitch: string
     readonly done: string
     readonly checks: ReadonlyArray<OutcomeCheckView>
     readonly stages: ReadonlyArray<OutcomeStageView>
@@ -38,7 +39,6 @@ export type OutcomePathDialogLabels = {
     readonly doneTitle: string
     readonly checksTitle: string
     readonly checksNote: string
-    readonly selfReported: string
     readonly stagesTitle: string
     readonly timeline: string
     readonly close: string
@@ -54,6 +54,8 @@ type OutcomePathDialogProps = {
     readonly hasActive: boolean
     readonly labels: OutcomePathDialogLabels
     readonly isPending: boolean
+    /** What stands at the top of the body: why the choice made here was refused. */
+    readonly notice: ReactNode
     readonly onOpenChange: (isOpen: boolean) => void
     readonly onChoose: (id: string) => void
 }
@@ -65,20 +67,30 @@ const StageSteps = (props: StageStepsProps) => (
     <Stack gap="row">
         {props.steps.map((step) => (
             <Cluster key={step.id} gap="inline" wrap>
-                <Badge tone="neutral">{step.part}</Badge>
-                <Link variant="plain" href={step.href}>
-                    {step.title}
-                </Link>
+                <Text as="span" tone="muted">
+                    {step.part}
+                </Text>
+                <Text as="span">
+                    <Link variant="plain" href={step.href}>
+                        {step.title}
+                    </Link>
+                </Text>
             </Cluster>
         ))}
     </Stack>
 )
 
 /** The body of the dialog: the done outcome, how it is counted and the stages in order. */
-type PathBodyProps = { readonly path: OutcomePathDetailView; readonly labels: OutcomePathDialogLabels }
+type PathBodyProps = {
+    readonly path: OutcomePathDetailView
+    readonly labels: OutcomePathDialogLabels
+    readonly notice: ReactNode
+}
 
 const PathBody = (props: PathBodyProps) => (
     <Stack gap="section">
+        {props.notice}
+        <Text as="p">{props.path.pitch}</Text>
         <Stack gap="row">
             <Heading level={3}>{props.labels.doneTitle}</Heading>
             <Text as="p">{props.path.done}</Text>
@@ -89,10 +101,9 @@ const PathBody = (props: PathBodyProps) => (
                 {props.labels.checksNote}
             </Text>
             {props.path.checks.map((check) => (
-                <Cluster key={check.text} gap="inline" wrap>
-                    <Text as="span">{check.text}</Text>
-                    {check.isSelfReported ? <Badge tone="muted">{props.labels.selfReported}</Badge> : null}
-                </Cluster>
+                <Text key={check.text} as="p">
+                    {check.text}
+                </Text>
             ))}
         </Stack>
         <Stack gap="row">
@@ -109,12 +120,12 @@ const PathBody = (props: PathBodyProps) => (
     </Stack>
 )
 
-/** The footer commands: follow the path, unless the learner already follows it. */
-type PathFooterProps = Omit<OutcomePathDialogProps, "path" | "onOpenChange"> & { readonly path: OutcomePathDetailView }
+/** The footer command: follow the path, unless the learner already follows it. */
+type PathFooterProps = Omit<OutcomePathDialogProps, "path" | "onOpenChange" | "notice"> & { readonly path: OutcomePathDetailView }
 
 const PathFooter = (props: PathFooterProps) =>
     props.path.isCurrent ? (
-        <Badge tone="accent">{props.labels.current}</Badge>
+        <Badge state="inProgress">{props.labels.current}</Badge>
     ) : (
         <Button variant="primary" isPending={props.isPending} onPress={() => props.onChoose(props.path.id)}>
             {props.hasActive ? props.labels.switchTo : props.labels.choose}
@@ -133,7 +144,7 @@ export const OutcomePathDialog = (props: OutcomePathDialogProps) => {
             size="lg"
             footer={path === undefined ? undefined : <PathFooter {...props} path={path} />}
         >
-            {path === undefined ? null : <PathBody path={path} labels={props.labels} />}
+            {path === undefined ? null : <PathBody path={path} labels={props.labels} notice={path.isCurrent ? null : props.notice} />}
         </Dialog>
     )
 }

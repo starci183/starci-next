@@ -1,0 +1,121 @@
+schema: 2
+kind: block
+title: Hàng đợi duyệt
+area: career
+source: fe/apps/app/src/components/blocks/ReviewQueue
+at: /review-queue
+parts:
+  header:
+    title: đường dẫn và đầu trang
+  view-tabs:
+    title: tab Hàng đợi và Người duyệt
+  filter:
+    title: ô chọn bộ lọc
+  queue-list:
+    title: danh sách mục bấm chọn được
+  cv-card:
+    title: thẻ dòng CV
+  evidence-grade:
+    title: bằng chứng và điểm AI
+  note:
+    title: ô ghi chú
+  verify:
+    title: nút Xác minh
+  return:
+    title: nút Trả lại kèm ghi chú
+  due-line:
+    title: lời nhắc hạn duyệt
+  details:
+    title: "hai hàng gập: tiêu chí, câu hỏi bảo vệ"
+  reassign:
+    title: nút Giao lại mục này
+  all-clear:
+    title: dấu đã xong
+  appoint:
+    title: nút Chỉ định người duyệt
+  reviewer-list:
+    title: danh sách người duyệt
+  end-reviewer:
+    title: nút Kết thúc
+  no-reviewer-notice:
+    title: trạng thái rỗng có nút Chỉ định người duyệt
+  header-plain:
+    title: đường dẫn và tên trang
+  forbidden-notice:
+    title: trạng thái không được xem
+  back-to-profile:
+    title: nút Về hồ sơ
+shapes:
+  queue:
+    title: Có mục chờ duyệt
+    has:
+      - header
+      - view-tabs
+      - filter
+      - queue-list
+      - cv-card
+      - evidence-grade
+      - note
+      - verify
+      - return
+      - due-line
+      - details
+      - reassign
+    loading: true
+    data: career/review-queue-queue
+  nothing:
+    title: Không còn mục chờ
+    has:
+      - header
+      - view-tabs
+      - filter
+      - all-clear
+    data: career/review-queue-nothing
+  reviewers:
+    title: Người duyệt
+    has:
+      - header
+      - view-tabs
+      - appoint
+      - reviewer-list
+      - end-reviewer
+    data: career/review-queue-reviewers
+  no-reviewer:
+    title: Chưa có người duyệt
+    has:
+      - header
+      - view-tabs
+      - no-reviewer-notice
+    data: career/review-queue-no-reviewer
+  forbidden:
+    title: Không có quyền
+    has:
+      - header-plain
+      - forbidden-notice
+      - back-to-profile
+    data: career/review-queue-forbidden
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:08.564Z
+      shots:
+        queue.1440: 5eb43e6070963f90d9010b0a2c55816650538217f887c734c027aecb531cff71
+        queue.390: 8fd8d9497b7d1342f0965fabb2cf968d15f70f3bd3b68ad823889fe25dfffb46
+        nothing.1440: fd77022308d52c241b2e670b0e72c4b61fee004ed3cd6dc254cdfd8797388513
+        nothing.390: 8b7e133f20aca7f20cf4142a729f7690093bf4eeb3293cf92a05b6f897d96149
+        reviewers.1440: 33f4cb57b671a96d7084d8559de46709c8b44efa073d28fb04ef3aaa540d223b
+        reviewers.390: c6aa32b412813ef04ce60224a82e9d87fa9ce7c364be90d2fa30207dddf892af
+        no-reviewer.1440: 5fc1d3cbf42f5539f0837ababe9977c09e786b845042a09be71ed21b0d1fdb0c
+        no-reviewer.390: 442385e0580fd3a807f558bcf566837b04417929725c8a18d0e8a29b8acea2e8
+        forbidden.1440: 035176695d798c3a7aebd34ee346021070bef4abeb2e507aa1daaa814b499a9c
+        forbidden.390: 319c1195c3fe40ead7f7c7adb0d2a11932c653967186f35dfe4ed938263391ab
+      findings:
+        - shape: reviewers
+          law: "contexts/ui/content.md"
+          says: "Người duyệt hiện bằng mã tài khoản (0000AA) chứ không phải tên."
+          root: page
+          verdict: kept
+          why: "Cần API trả tên thành viên; lõi chưa có."

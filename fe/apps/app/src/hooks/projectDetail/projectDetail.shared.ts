@@ -7,26 +7,26 @@ type Translate = ReturnType<typeof useTranslations>
 
 /** The chip of a milestone by its state; a locked one says so. */
 const milestoneChipOf = (t: Translate, milestone: ProjectRead["milestones"][number]): ChipView => {
-    if (milestone.locked) return { label: t("detail.locked"), tone: "neutral" }
+    if (milestone.locked) return { label: t("detail.locked"), state: undefined }
     const label = t(`detail.milestoneState.${milestone.state}`)
-    if (milestone.state === "done") return { label, tone: "success" }
-    return { label, tone: milestone.state === "in-progress" ? "success" : "muted" }
+    if (milestone.state === "done") return { label, state: "done" }
+    return { label, state: milestone.state === "in-progress" ? "inProgress" : undefined }
 }
 
 /** The state chip of the whole project: proved when every concept is, practising when any result exists, else not started. */
 const stateOf = (t: Translate, project: ProjectRead): ChipView => {
     if (project.conceptCount > 0 && project.provedConceptCount === project.conceptCount) {
-        return { label: t("milestone.conceptState.proved"), tone: "success" }
+        return { label: t("milestone.conceptState.proved"), state: "done" }
     }
     if (project.provedConceptCount > 0 || project.practisingConceptCount > 0) {
-        return { label: t("milestone.conceptState.practising"), tone: "accent" }
+        return { label: t("milestone.conceptState.practising"), state: "inProgress" }
     }
-    return { label: t("detail.milestoneState.todo"), tone: "muted" }
+    return { label: t("detail.milestoneState.todo"), state: undefined }
 }
 
 /** The verdict chip of a run. */
 const verdictOf = (t: Translate, passed: boolean): ChipView =>
-    passed ? { label: t("detail.ciPassed"), tone: "success" } : { label: t("detail.ciFailed"), tone: "warning" }
+    passed ? { label: t("detail.ciPassed"), state: "done" } : { label: t("detail.ciFailed"), state: "error" }
 
 /** The words of a probe result: its name, the reason code in words and the facts the reason names. */
 const probeWordsOf = (t: Translate, probe: ProjectRead["lastProbeRun"]): ProjectDetailView["probes"] =>
@@ -38,7 +38,7 @@ const probeWordsOf = (t: Translate, probe: ProjectRead["lastProbeRun"]): Project
         return {
             id: `${result.conceptId ?? "deployment"}:${result.probeId}`,
             chip: verdictOf(t, result.passed),
-            text: `${result.probeId}: ${reason}`,
+            text: reason,
         }
     })
 
@@ -71,13 +71,53 @@ const runsOf = (t: Translate, project: ProjectRead): ProjectDetailView["runs"] =
     ]
 }
 
+/** What is failing now: a red signed run and every failed probe of the last server run, with what that costs. */
+const brokenOf = (t: Translate, project: ProjectRead): ProjectDetailView["broken"] => {
+    const ci = project.lastCiRun
+    const redRun = ci === null || ci.passed ? [] : [t("detail.brokenCi", { commit: ci.commit })]
+    const probes = probeWordsOf(t, project.lastProbeRun).filter((probe) => probe.chip.state === "error")
+    if (redRun.length === 0 && probes.length === 0) return undefined
+    return {
+        title: t("detail.brokenTitle"),
+        description: [...redRun, ...probes.map((probe) => probe.text), t("detail.brokenCost")]
+            .map((line) => line.replace(/\.$/, ""))
+            .join(". ")
+            .concat("."),
+        canProbeAgain: probes.length > 0 && (project.deployedUrl ?? "") !== "",
+    }
+}
+
+/** What each closed row of the page answers before it is opened. */
+const summariesOf = (t: Translate, project: ProjectRead): ProjectDetailView["summaries"] => {
+    const probes = probeWordsOf(t, project.lastProbeRun)
+    const runs = runsOf(t, project)
+    return {
+        probes:
+            probes.length === 0
+                ? t("detail.probesNone")
+                : t("detail.probesSummary", {
+                      passed: probes.filter((probe) => probe.chip.state === "done").length,
+                      count: probes.length,
+                  }),
+        runs:
+            runs.length === 0
+                ? t("detail.runsEmpty")
+                : runs.map((run) => `${run.kind}: ${run.verdict?.label ?? ""}`).join(" · "),
+        experience: t("detail.expSummary", {
+            proved: project.provedConceptCount,
+            practising: project.practisingConceptCount,
+        }),
+    }
+}
+
 /** The project as it is drawn, from the read. */
 export const projectDetailViewOf = (t: Translate, project: ProjectRead): ProjectDetailView => {
     const ci = project.lastCiRun
+    const broken = brokenOf(t, project)
     const repo = project.repoUrl === null ? "" : project.repoUrl.replace(/^https?:\/\//, "")
     return {
         title: project.name,
-        meta: [repo, project.stack, project.language].filter((part) => part !== "").join(" · "),
+        meta: [project.stack, project.language].filter((part) => part !== "").join(" · "),
         state: stateOf(t, project),
         repo: project.repoUrl ?? "",
         repoLabel: repo,
@@ -99,9 +139,11 @@ export const projectDetailViewOf = (t: Translate, project: ProjectRead): Project
         probes: probeWordsOf(t, project.lastProbeRun),
         ci:
             ci === null
-                ? { label: t("detail.ciNotAttested"), tone: "muted" }
-                : { label: t("detail.ciAttested"), tone: ci.passed ? "success" : "warning" },
+                ? { label: t("detail.ciNotAttested"), state: undefined }
+                : { label: t(ci.passed ? "detail.ciAttested" : "detail.ciAttestedFailed"), state: ci.passed ? "done" : "error" },
         ciLine: ci === null ? t("detail.ciNone") : t("detail.ciRun", { commit: ci.commit }),
         deployedUrl: project.deployedUrl ?? "",
+        ...(broken === undefined ? {} : { broken }),
+        summaries: summariesOf(t, project),
     }
 }

@@ -1,6 +1,7 @@
 import {
     Alert,
     Button,
+    CopyField,
     DescriptionList,
     Dialog,
     Input,
@@ -16,6 +17,7 @@ export type {
     DevicesLabels,
     DevicesPairBaseProps,
     DevicesRule,
+    DevicesSummaries,
     DevicesTab,
     TokenRow,
 } from "./types"
@@ -34,6 +36,7 @@ interface DevicesCreateDialogProps {
 export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
     const { labels, dialog } = props.props
     const alertDescription = dialog.isLimit ? labels.limitText : undefined
+    const previewCaption = dialog.isLimit ? {} : { caption: labels.previewHint }
     return (
         <Dialog
             isOpen={dialog.isOpen}
@@ -41,6 +44,27 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
             title={labels.dialogTitle}
             closeLabel={labels.closeLabel}
             size="sm"
+            footer={
+                <>
+                    <Button variant="border" onPress={() => props.on.openConnect(false)}>
+                        {labels.cancel}
+                    </Button>
+                    {dialog.isLimit ? (
+                        <Button variant="primary" href={props.props.plansHref}>
+                            {labels.plansLabel}
+                        </Button>
+                    ) : (
+                        <Button
+                            variant="primary"
+                            onPress={props.on.confirm}
+                            isDisabled={!dialog.canConfirm}
+                            isPending={dialog.isConfirming}
+                        >
+                            {dialog.isConfirming ? labels.confirming : labels.confirm}
+                        </Button>
+                    )}
+                </>
+            }
         >
             <Stack gap="section">
                 <Input
@@ -54,18 +78,15 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                     errorMessage={dialog.isCodeUnknown ? labels.codeUnknown : undefined}
                 />
                 {dialog.preview === undefined ? null : (
-                    <Section title={labels.previewName} headingLevel={3}>
-                        <Stack gap="inline">
-                            <DescriptionList
-                                isDivided
-                                items={[
-                                    { id: "name", term: labels.previewName, description: dialog.preview.name },
-                                    { id: "system", term: labels.previewSystem, description: dialog.preview.system },
-                                    { id: "expires", term: labels.previewExpires, description: dialog.preview.expires },
-                                ]}
-                            />
-                            <Text tone="muted">{labels.previewHint}</Text>
-                        </Stack>
+                    <Section ariaLabel={labels.dialogTitle} {...previewCaption}>
+                        <DescriptionList
+                            isDivided
+                            items={[
+                                { id: "name", term: labels.previewName, description: dialog.preview.name },
+                                { id: "system", term: labels.previewSystem, description: dialog.preview.system },
+                                { id: "expires", term: labels.previewExpires, description: dialog.preview.expires },
+                            ]}
+                        />
                     </Section>
                 )}
                 {dialog.notice === "" ? null : (
@@ -75,24 +96,6 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                         description={alertDescription}
                     />
                 )}
-                {dialog.isLimit ? (
-                    <Button variant="primary" width="fill" href={props.props.plansHref}>
-                        {labels.plansLabel}
-                    </Button>
-                ) : (
-                    <Button
-                        variant="primary"
-                        width="fill"
-                        onPress={props.on.confirm}
-                        isDisabled={!dialog.canConfirm}
-                        isPending={dialog.isConfirming}
-                    >
-                        {dialog.isConfirming ? labels.confirming : labels.confirm}
-                    </Button>
-                )}
-                <Button variant="border" width="fill" onPress={() => props.on.openConnect(false)}>
-                    {labels.cancel}
-                </Button>
             </Stack>
         </Dialog>
     )
@@ -108,30 +111,80 @@ export const DevicesCreateDialog = (props: DevicesCreateDialogProps) => {
             title={labels.mcpCreateTitle}
             closeLabel={labels.closeLabel}
             size="sm"
+            footer={
+                <>
+                    <Button variant="border" onPress={() => props.on.openCreate(false)}>
+                        {labels.cancel}
+                    </Button>
+                    <Button
+                        variant="primary"
+                        onPress={props.on.createToken}
+                        isDisabled={mcp.name.trim() === ""}
+                        isPending={mcp.isCreating}
+                    >
+                        {mcp.isCreating ? labels.mcpCreating : labels.mcpCreate}
+                    </Button>
+                </>
+            }
         >
-            <Stack gap="row">
-                <Input
-                    id="mcp-token-name"
-                    name="name"
-                    label={labels.mcpNameLabel}
-                    description={labels.mcpCreateHint}
-                    placeholder={labels.mcpNamePlaceholder}
-                    value={mcp.name}
-                    onValueChange={props.on.changeName}
-                />
-                <Button
-                    variant="primary"
-                    width="fill"
-                    onPress={props.on.createToken}
-                    isDisabled={mcp.name.trim() === ""}
-                    isPending={mcp.isCreating}
-                >
-                    {mcp.isCreating ? labels.mcpCreating : labels.mcpCreate}
-                </Button>
-                <Button variant="border" width="fill" onPress={() => props.on.openCreate(false)}>
-                    {labels.cancel}
-                </Button>
-            </Stack>
+            <Input
+                id="mcp-token-name"
+                name="name"
+                label={labels.mcpNameLabel}
+                description={labels.mcpCreateHint}
+                placeholder={labels.mcpNamePlaceholder}
+                value={mcp.name}
+                onValueChange={props.on.changeName}
+            />
         </Dialog>
+    )
+}
+
+/** Props for {@link DevicesCreatedToken}. */
+export type DevicesCreatedTokenProps = Pick<DevicesPairBaseProps, "props" | "on">
+
+/** The token just created, shown once: it stays until the learner says it is saved. */
+export const DevicesCreatedToken = (props: DevicesCreatedTokenProps) => {
+    const { labels, mcp } = props.props
+    return mcp.createdSecret === undefined ? null : (
+        <Alert
+            tone="cautionary"
+            title={labels.mcpCreatedTitle}
+            description={labels.mcpCreatedHint}
+            action={{ label: labels.mcpDismiss, onAction: props.on.dismissCreated }}
+            form={
+                <CopyField
+                    label={labels.mcpCreatedTitle}
+                    isLabelHidden
+                    value={mcp.createdSecret}
+                    copyLabel={labels.copy}
+                    copiedLabel={labels.copied}
+                    copyErrorLabel={labels.copyFailed}
+                />
+            }
+        />
+    )
+}
+
+/** Props for {@link DevicesCommands}. */
+export type DevicesCommandsProps = Pick<DevicesPairBaseProps, "props">
+
+/** The commands that add the MCP server to Claude Code and Codex. */
+export const DevicesCommands = (props: DevicesCommandsProps) => {
+    const { labels, mcp } = props.props
+    return (
+        <Stack gap="inline">
+            <Text tone="muted">{labels.mcpAskText}</Text>
+            {mcp.commands.map((command) => (
+                <CopyField
+                    key={command.id}
+                    label={command.label}
+                    value={command.command}
+                    copyLabel={labels.copy}
+                    copiedLabel={labels.copied}
+                    copyErrorLabel={labels.copyFailed}
+                />
+            ))}
+        </Stack>
     )
 }

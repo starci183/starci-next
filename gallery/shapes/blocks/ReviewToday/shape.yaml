@@ -1,0 +1,89 @@
+schema: 2
+kind: block
+title: Ôn tập hôm nay
+area: review
+source: fe/apps/app/src/components/blocks/ReviewToday
+at: /review
+parts:
+  dau-trang-bat-dau:
+    title: đầu trang có nút Bắt đầu ôn
+  ba-con-so:
+    title: ba con số
+  the-sap-on:
+    title: danh sách thẻ sắp ôn kèm lời nhắc thứ tự
+  hang-muc-tieu:
+    title: hàng mục tiêu có nút Đổi
+  hang-bo-the:
+    title: hàng bộ thẻ có nút Quản lý
+  ty-le-nho:
+    title: hàng gập tỷ lệ nhớ
+  dau-trang-on-them:
+    title: đầu trang có nút Ôn thêm thẻ mới
+  dau-da-xong:
+    title: dấu đã xong
+  dau-trang-chon-bo:
+    title: đầu trang có nút Chọn bộ thẻ
+  trong-khong-den-han:
+    title: trạng thái rỗng có nút Đến Essentials
+  dau-trang-bo-dau:
+    title: đầu trang có nút Chọn bộ thẻ đầu tiên
+  doan-giai-thich:
+    title: đoạn giải thích
+  o-chon-muc-tieu:
+    title: ô chọn mục tiêu kèm lời nhắc
+shapes:
+  due:
+    title: Có thẻ đến hạn
+    has:
+      - dau-trang-bat-dau
+      - ba-con-so
+      - the-sap-on
+      - hang-muc-tieu
+      - hang-bo-the
+      - ty-le-nho
+    loading: true
+    data: review/review-today-due
+  done:
+    title: Đã đạt mục tiêu
+    has:
+      - dau-trang-on-them
+      - ba-con-so
+      - dau-da-xong
+      - hang-muc-tieu
+      - hang-bo-the
+      - ty-le-nho
+    data: review/review-today-done
+  nothing:
+    title: Không có gì đến hạn
+    has:
+      - dau-trang-chon-bo
+      - ba-con-so
+      - trong-khong-den-han
+      - hang-muc-tieu
+      - hang-bo-the
+      - ty-le-nho
+    data: review/review-today-nothing
+  first:
+    title: Lần đầu
+    has:
+      - dau-trang-bo-dau
+      - doan-giai-thich
+      - o-chon-muc-tieu
+    data: review/review-today-first
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:11.047Z
+      shots:
+        due.1440: eeef0cfddae3488179adc7d5ba89c26ebb3b5ff45c835ecbd5283f0262dbfac4
+        due.390: d6dea92426d322588bb6026ac16a85398012717bd2ece8c394ba2e7c9219165f
+        done.1440: 7f465c787cca419a0be732be90255025cc3f7f09acd286945a060ba67dd07130
+        done.390: c86cdf21d61b0b5d680ea3d28ac05c2349caf9daea29260adbfb1de6eb900399
+        nothing.1440: 0383a03f4cdf62743ca7904318406db8f2e01dc6cccb331b1a3f80b8b978aa9c
+        nothing.390: 33d7db904c43d65fa8e677a73eba7709411a7850bea41ef3a51757cc493d95cc
+        first.1440: ddbaec7ebb440dbc5f0ce1f72b49617d4188f2dfc69e066b5a1d91482a9ae216
+        first.390: 977aaedb6bc17bbd94b3e1872be2cde654893eabe00b3579e16b9b15cba6b7bd
+      findings: []

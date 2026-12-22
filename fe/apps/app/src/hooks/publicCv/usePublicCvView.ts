@@ -154,10 +154,8 @@ export const usePublicCvView = (input: PublicCvViewInput): PublicCvViewState => 
         return {
             name,
             avatarUrl: cv.avatarUrl ?? null,
-            facts: [
-                t("factsCount", { count: cv.lines.length }),
-                ...(newest === undefined ? [] : [t("factsUpdated", { date: signDate(newest) })]),
-            ].join(" · "),
+            // The number of lines stands once, in the figures.
+            facts: newest === undefined ? "" : t("factsUpdated", { date: signDate(newest) }),
             total: cv.lines.length,
             figures: figuresOf(cv.lines, t),
             sources: cv.lines.length < PUBLIC_CV_CHIPS_FROM ? [] : sourcesOf(cv.lines, words.part),

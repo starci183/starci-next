@@ -1,0 +1,62 @@
+schema: 2
+kind: page
+title: Ứng dụng, hỏng toàn bộ
+area: app
+source: fe/apps/app/src/features/pages/AppGlobalErrorPage
+at: /sys-globalerror
+parts:
+  thong-bao:
+    title: Hình 500, tiêu đề, câu giải thích và lối ra
+    place: open
+    why: Cả ứng dụng không dựng được, chỉ còn thông báo và lối ra.
+    actions:
+      - Về trang chủ
+      - Thử lại
+shapes:
+  dead:
+    title: Không tiếp tục được
+    has:
+      - thong-bao
+    loading: false
+    at: /sys-globalerror
+    data: app/app-global-error-page-dead
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:03.691Z
+      shots:
+        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
+        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:23.947Z
+      shots:
+        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
+        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:26.901Z
+      shots:
+        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
+        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
+      findings:
+        - shape: dead
+          law: contexts/ui/components/illustration.md
+          says: Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền
+            trong suốt.
+          root: page
+          verdict: open
+    - n: 4
+      at: 2026-12-22T19:51:26.016Z
+      shots:
+        dead.1440: 6e76b7d438367c55e8f4f4810c63f75c1b8ee6b0779d23a74e41d9d989537ad1
+        dead.390: 7eb33a2f51539f09d43aa651b2f105092ef796ac31dc279601c8a6836bceeeb7
+      findings:
+        - shape: dead
+          law: "contexts/ui/components/illustration.md"
+          says: "Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền trong suốt."
+          root: page
+          verdict: fixed

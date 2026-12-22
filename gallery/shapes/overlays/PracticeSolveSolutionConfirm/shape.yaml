@@ -1,0 +1,49 @@
+schema: 2
+kind: overlay
+title: Xác nhận xem lời giải
+area: practice
+source: fe/apps/app/src/components/blocks/PracticeSolve
+at: /practice/[slug]
+parts:
+  question:
+    title: dấu cảnh báo và câu hỏi Xem lời giải mẫu
+  what-is-lost:
+    title: điều sẽ mất
+  keep-trying:
+    title: nút Chưa, để tôi thử
+  open-solution:
+    title: nút Xem lời giải
+shapes:
+  confirm:
+    title: Hỏi trước khi mở lời giải
+    has:
+      - question
+      - what-is-lost
+      - keep-trying
+      - open-solution
+    loading: false
+    at: /practice/two-sum
+    data: practice/practice-solve-solution-confirm-confirm
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:04.192Z
+      shots:
+        confirm.1440: a98c6745ec8e38d610fdab7bf6ef4b2b758cfd41af148c4df880ff1503930f57
+        confirm.390: f437263d9900346da171067f3a1ea1525b45cece61f33c4423186cb4711ffda0
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:21:18.000Z
+      shots:
+        confirm.1440: 64b59802592e92ffa0ebfb419626ea36d7a8e73ca228f2975c717e3c458404f7
+        confirm.390: f437263d9900346da171067f3a1ea1525b45cece61f33c4423186cb4711ffda0
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:06.978Z
+      shots:
+        confirm.1440: 64b59802592e92ffa0ebfb419626ea36d7a8e73ca228f2975c717e3c458404f7
+        confirm.390: f437263d9900346da171067f3a1ea1525b45cece61f33c4423186cb4711ffda0
+      findings: []

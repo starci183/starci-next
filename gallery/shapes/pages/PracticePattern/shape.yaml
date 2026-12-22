@@ -1,0 +1,131 @@
+schema: 2
+kind: page
+title: Một pattern
+area: practice
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/patterns/[patternId]/page.tsx
+at: /practice/patterns/[patternId]
+parts:
+  header:
+    title: "Đầu trang: tên pattern"
+    shows: "Đầu trang: tên pattern"
+    why: Đường dẫn, số bài Accepted và một nút chính.
+    place: frame
+    actions:
+      - Làm bài tiếp theo
+      - Làm bài đầu tiên
+  khi-nao-dung:
+    title: Khi nào dùng
+    shows: Khi nào dùng
+    why: "Chỉ đọc, ngắn, nói trang này về gì: đứng trên nền."
+    place: open
+  cac-bai-trong-pattern:
+    title: Các bài trong pattern
+    shows: Các bài trong pattern
+    why: Chọn bài là việc của trang.
+    place: open
+    actions:
+      - Mở một bài
+  tien-do-pattern:
+    title: Tiến độ pattern
+    shows: Tiến độ pattern
+    why: Cùng một số đã ở đầu trang (x/y bài Accepted).
+    place: omitted
+  pattern-ke-tiep:
+    title: Pattern kế tiếp
+    shows: Pattern kế tiếp
+    why: Một hàng dẫn đi tiếp, ở cuối cột.
+    place: open
+    actions:
+      - Mở pattern kế tiếp
+shapes:
+  page:
+    title: Cả trang
+    has:
+      - header
+      - khi-nao-dung
+      - cac-bai-trong-pattern
+      - pattern-ke-tiep
+    loading: true
+    data: practice/practice-pattern-page
+considered:
+  - option: "Một cột đọc: khi nào dùng, danh sách bài, pattern kế tiếp; bỏ cột tiến độ"
+    chosen: true
+    why: Tiến độ đã có ở dòng đầu trang, thanh tiến độ nói lại cùng một điều hai lần.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:00.169Z
+      shots:
+        page.1440: 515cdd7b48397bcba7e38651ad8f13b639cc0dae4756b6d778c87b5b8eb19000
+        page.390: 35100af9927a8b556222ecc7ea9c365eaf183758d32be1d8fc946c89e763f182
+      findings:
+        - shape: page
+          law: contexts/ui/content.md
+          says: Mẫu dùng mã pattern không có trong danh sách nên trang thiếu tên pattern, đoạn Khi nào dùng và
+            Pattern kế tiếp; đã sửa mẫu.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:21:18.000Z
+      shots:
+        page.1440: 23ce962a0b267ad30af8a1f5973b31f44219ff83bada4b8ab0d3562dddfec814
+        page.390: eb21788baa3464d80b457aecb56220df7db712620d715c0956d42bc090ea6d6c
+      findings:
+        - shape: page
+          law: contexts/ui/content.md
+          says: Mẫu nay có tên pattern, đoạn Khi nào dùng và Pattern kế tiếp.
+          root: page
+          verdict: fixed
+        - shape: page
+          law: DISCIPLINE-1
+          says: Dòng đầu trang nói số bài hai lần ("1/3 bài Accepted · 3 bài"); đã bỏ "3 bài" (sửa ở vòng 2).
+          root: page
+          verdict: fixed
+        - shape: page
+          law: chip.choose.repeat
+          says: Trạng thái "Accepted" và "Đã nộp, chưa qua" trên hàng bài là chữ mờ; theo luật chip mới phải
+            là nhãn có state ("Chưa làm" giữ chữ mờ).
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:03:01.738Z
+      shots:
+        page.1440: 25c1e5cfed207bb51f6cd4dda5217be343a200aa6023a09c703b8b06770ccad2
+        page.390: b4a0c7c76d629a05210ef2624d6ba4d03174d76bb540247499a4e00a453a4bd9
+      findings:
+        - shape: page
+          law: contexts/ui/content.md
+          says: Dòng đầu trang nay chỉ nói số bài một lần.
+          root: page
+          verdict: fixed
+        - shape: page
+          law: chip.choose.repeat
+          says: Accepted và Đã nộp, chưa qua nay là nhãn có state; Chưa làm giữ chữ mờ.
+          root: page
+          verdict: fixed
+        - shape: page
+          law: contexts/ui/composition.md
+          says: Độ khó, nhãn kỹ thuật và Chưa làm đứng rời không dấu nối; nay nối bằng chấm giữa một dòng (sửa
+            ở vòng 3).
+          root: page
+          verdict: fixed
+        - shape: page
+          law: contexts/ui/content.md
+          says: Mẫu đánh số Cửa sổ trượt là 2 trong khi danh mục là 3; đã sửa mẫu, và bỏ số đếm lặp ở tiêu đề
+            (sửa ở vòng 3).
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-22T19:51:20.954Z
+      shots:
+        page.1440: c3a3aeee6a14da2aa2f2259388785ccf167e536b8ffe349a357f5486274410a6
+        page.390: 9410f7f64380ffdb8199bddffcde2490ff27e9299176fc8bc785f041cbde78e9
+      findings:
+        - shape: page
+          law: chip.choose.repeat
+          says: Nhãn "Đã nộp, chưa qua" mang đồng hồ của trạng thái chờ nên đọc như đang đợi chấm; bài đã chấm và không qua, trang
+            làm bài vẽ là "Sai đáp án" màu lỗi.
+          root: page
+          verdict: fixed

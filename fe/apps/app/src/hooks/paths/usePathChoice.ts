@@ -16,18 +16,19 @@ export type PathChoiceModel = {
     /** The learner follows a path already, so choosing another one is a switch. */
     readonly hasActive: boolean
     readonly isPending: boolean
-    /** The result of the last choice in words; empty when nothing happened. */
+    /** Why the last choice was refused, in words; empty when nothing was. */
     readonly status: string
     readonly view: (id: string) => void
     readonly viewClose: () => void
     readonly choose: (id: string) => void
-    readonly confirm: () => void
+    /** Saves the switch being confirmed; rejects when it is refused. */
+    readonly confirm: () => Promise<void>
     readonly cancel: () => void
 }
 
 /**
  * The work of the goal screen: which path is open, the confirmation before a switch and the save. A saved choice leaves for the
- * hub, where the followed path shows with its next steps; a refused one becomes a sentence under the intro.
+ * hub, where the followed path shows with its next steps; a refused one becomes a sentence in the dialog that asked for it.
  */
 export const usePathChoice = (read: ReturnType<typeof useQueryOutcomePathsSwr>): PathChoiceModel => {
     const t = useTranslations("app.paths")
@@ -37,7 +38,7 @@ export const usePathChoice = (read: ReturnType<typeof useQueryOutcomePathsSwr>):
     const [confirmId, setConfirmId] = useState<string | undefined>(undefined)
     const [status, setStatus] = useState("")
     const activeId = read.data?.activePathId ?? undefined
-    const save = async (pathId: string): Promise<void> => {
+    const save = async (pathId: string): Promise<boolean> => {
         setStatus("")
         try {
             await write.trigger({ pathId })
@@ -45,9 +46,10 @@ export const usePathChoice = (read: ReturnType<typeof useQueryOutcomePathsSwr>):
             setOpenId(undefined)
             setConfirmId(undefined)
             router.push(APP_ROUTES.home)
+            return true
         } catch (error) {
-            setConfirmId(undefined)
             setStatus(isPathNotFound(error) ? t("status.notFound") : t("status.failed"))
+            return false
         }
     }
     return {
@@ -56,8 +58,14 @@ export const usePathChoice = (read: ReturnType<typeof useQueryOutcomePathsSwr>):
         hasActive: activeId !== undefined,
         isPending: write.isMutating,
         status,
-        view: setOpenId,
-        viewClose: () => setOpenId(undefined),
+        view: (pathId) => {
+            setStatus("")
+            setOpenId(pathId)
+        },
+        viewClose: () => {
+            setStatus("")
+            setOpenId(undefined)
+        },
         choose: (pathId) => {
             if (activeId !== undefined && activeId !== pathId) {
                 setOpenId(undefined)
@@ -66,9 +74,12 @@ export const usePathChoice = (read: ReturnType<typeof useQueryOutcomePathsSwr>):
             }
             void save(pathId)
         },
-        confirm: () => {
-            if (confirmId !== undefined) void save(confirmId)
+        confirm: async () => {
+            if (confirmId !== undefined && !(await save(confirmId))) throw new Error("path switch refused")
         },
-        cancel: () => setConfirmId(undefined),
+        cancel: () => {
+            setStatus("")
+            setConfirmId(undefined)
+        },
     }
 }

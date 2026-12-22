@@ -1,0 +1,126 @@
+schema: 2
+kind: page
+title: Danh mục Essentials
+area: essentials
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/essentials/page.tsx
+at: /essentials
+parts:
+  header:
+    title: Đầu trang và hai tab
+    shows: Đầu trang và hai tab
+    why: Tên trang, một dòng nói bài lab chạy ở đâu, hai cách xem cùng một danh mục.
+    place: frame
+    actions:
+      - Đổi tab Bài học, Bản đồ
+  roadmap:
+    title: Lộ trình (tab Bản đồ)
+    shows: Lộ trình (tab Bản đồ)
+    why: Bản đồ là chỗ làm việc của cả trang (khung pane), ở tab riêng.
+    place: page
+    to: /essentials
+    actions:
+      - Mở bài của một khái niệm có bài
+  groups:
+    title: Các bài theo cụm
+    shows: Các bài theo cụm
+    why: "Việc của trang là chọn một bài: ô tìm và danh sách theo cụm mở trên nền, một cột đọc, không
+      bọc pane."
+    place: open
+    actions:
+      - Tìm khái niệm hoặc bài học
+      - Mở một bài
+      - Xem trên bản đồ
+      - Xóa tìm kiếm khi không khớp
+shapes:
+  page:
+    title: Cả trang
+    has:
+      - header
+      - groups
+    loading: true
+    data: essentials/course-catalog-page
+considered:
+  - option: Tab Bài học là một cột đọc trên nền; chỉ tab Bản đồ dùng pane
+    chosen: true
+    why: "LAYOUT-8: một cột hàng không phải chỗ làm việc; bản đồ thì phải."
+  - option: Bản đồ bong bóng ở trên, danh sách bài theo cụm ở dưới, cùng một trang (phương án A).
+    chosen: true
+    why: Owner chọn 2026-11-29; bản đồ cho thấy cả lộ trình, danh sách cho thấy bài đang có để bắt đầu.
+  - option: Một hàng mỗi bài trong danh sách phẳng của khóa.
+    chosen: true
+    why: Một khóa hiện có một bài; danh sách phẳng đọc được ở 390 và lớn lên theo số bài, không cần thẻ.
+  - option: Thẻ lớn cho mỗi bài.
+    chosen: false
+    why: Bài không phải vật thật để cầm lên; luật surface-layering chỉ cho thẻ vào vật thật.
+  - option: Ẩn dòng khái niệm khi nó trùng tên bài.
+    chosen: true
+    why: "'Saga' dưới 'Saga' nói hai lần; audit next-audit-010."
+  - option: "Câu dưới tên Essentials dùng đúng từ của trang bài: ca bình thường, ca sự cố, qua."
+    chosen: true
+    why: Một khái niệm một từ; trang bài (next-lesson-final) đã thôi gọi happy, unhappy, làm xanh; audit
+      next-audit-r5 vòng 3.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:07:35.000Z
+      shots:
+        page.1440: 1fa69b207a611ed5c8bfec05cf3d981f195b115424da14072c4337ae0ecaaaaf
+        page.390: ac9710593867f58fd2098773fccce307e553fa9388b2aada0afe661c543924d0
+      findings:
+        - shape: page
+          law: PROJECT-GALLERY-11
+          root: page
+          says: Mẫu dùng chung mock của mẫu rỗng nên trang chỉ hiện "Chưa có khóa nào"; đã đổi tên mẫu rỗng và
+            sửa dữ liệu mẫu.
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T18:43:58.211Z
+      shots:
+        page.1440: c391d440407aa1ba2f36736c35f9eee1c7ee69c14cedd4db76fab1d9c5b9639d
+        page.390: 5c16875e39348958df09c8ba872f7f895fdbfd864eda462715e9aa1ba0e1b9b9
+      findings:
+        - shape: page
+          law: chip.choose.repeat
+          root: page
+          says: Đầu cụm có hai chip cạnh nhau (số bài và Miễn phí/Premium); gói học là thuộc tính, nay là chữ
+            thường (sửa ở vòng 2).
+          verdict: open
+    - n: 3
+      at: 2026-12-22T19:01:42.839Z
+      shots:
+        page.1440: e2dbae6fc01eb4aef48efa9dd18b539ae02f84639a585e0dcfadd26d6242165e
+        page.390: 00e56f5bc736fa456b10215fe495d287eed2456429fd52d4c36a2e479b15430e
+      findings:
+        - shape: page
+          law: chip.choose.repeat
+          root: page
+          says: Miễn phí, Premium và số bài nay là chữ thường.
+          verdict: fixed
+        - shape: page
+          law: DISCIPLINE-1
+          root: page
+          says: "Sửa ở vòng 3: dòng 'Học trước' đậm và rời khỏi tên bài; nay là dòng mô tả mờ."
+          verdict: open
+        - shape: page
+          law: Section
+          root: grammar
+          says: Ô tìm kiếm chỉ cách đầu cụm đầu tiên 12px trong khi các cụm cách nhau khoảng 32px.
+          verdict: open
+    - n: 4
+      at: 2026-12-22T19:51:33.799Z
+      shots:
+        page.1440: 7e5c6966272d76bffeb935d88a1b086c0a646ffa27e85d0d5098b3af8362ea12
+        page.390: 6f2281c8324359a300bd311f3eb3537e5597d1a5cab7ade50686f92a1e0a6c8a
+      findings:
+        - shape: page
+          law: DISCIPLINE-1
+          says: "Sửa ở vòng 3: dòng 'Học trước' đậm và rời khỏi tên bài; nay là dòng mô tả mờ."
+          root: page
+          verdict: fixed
+        - shape: page
+          law: Section
+          says: Ô tìm kiếm chỉ cách đầu cụm đầu tiên 12px trong khi các cụm cách nhau khoảng 32px.
+          root: grammar
+          verdict: fixed

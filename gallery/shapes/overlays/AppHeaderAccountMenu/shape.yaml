@@ -1,0 +1,58 @@
+schema: 2
+kind: overlay
+title: Menu tài khoản
+area: learn
+source: fe/apps/app/src/components/blocks/AppHeader
+app: app
+at: /
+parts:
+  title:
+    title: Tiêu đề Tài khoản
+  identity:
+    title: Email kèm tên gói
+  premium:
+    title: Mục gói Premium
+  profile:
+    title: Mục Hồ sơ
+  sign-out:
+    title: Mục Đăng xuất
+  sign-in:
+    title: Mục Đăng nhập
+shapes:
+  signed-in:
+    title: Đã đăng nhập
+    has:
+      - title
+      - identity
+      - premium
+      - profile
+      - sign-out
+    data: learn/app-header-account-menu-signed-in
+  guest:
+    title: Khách
+    has:
+      - title
+      - sign-in
+    at: /paths/choose
+    data: paths/app-header-account-menu-guest
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:37.695Z
+      shots:
+        signed-in.1440: 2e340882ec60365f7d4ed613d0f880cc67e6a40606df2387b713e542b2967b88
+        signed-in.390: fcd1daf7664eac7e56f9f241137c26455a884fa5543b1e1d3d7e455f425b4a99
+        guest.1440: cb9cc86491acf3fbca63335b24f8049f4807eb096d670d77cbb5597eb83265dc
+        guest.390: 5617eb30466d333e604521112d136ee036adddecf67447260b0d97573ca64a88
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:26.635Z
+      shots:
+        signed-in.1440: 2e340882ec60365f7d4ed613d0f880cc67e6a40606df2387b713e542b2967b88
+        signed-in.390: fcd1daf7664eac7e56f9f241137c26455a884fa5543b1e1d3d7e455f425b4a99
+        guest.1440: cb9cc86491acf3fbca63335b24f8049f4807eb096d670d77cbb5597eb83265dc
+        guest.390: 27f3e0507c673907a1a4bc6016522858ec79bfad2cc4b3011b188b58844381d5
+      findings: []

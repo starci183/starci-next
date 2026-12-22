@@ -1,8 +1,9 @@
 "use client"
 
 import { useLocale, useTranslations } from "next-intl"
-import { useState } from "react"
-import { failureCodeOf, useExperienceListView, type ExperienceDrafts } from "@/hooks/experience"
+import { useState, type Dispatch, type SetStateAction } from "react"
+import { failureCodeOf, useExperienceListView, useExperienceWords, type ExperienceDrafts } from "@/hooks/experience"
+import { EXPERIENCE_PLACEHOLDER, experienceTabsOf } from "@/hooks/experienceList"
 import { useOrigin } from "@/hooks/profile"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import {
@@ -13,7 +14,7 @@ import {
     useQueryMyExperienceSwr,
 } from "@/hooks/swr"
 import { APP_ROUTES } from "@/modules/routes"
-import { EXPERIENCE_PLACEHOLDER, ExperienceListBase, type ExperienceListLabels } from "./component"
+import { ExperienceListBase, type ExperienceListLabels } from "./component"
 
 /** The refusal codes a learner's write is worded with; any other refusal reads as a failed send. */
 const LEARNER_REFUSALS: ReadonlySet<string> = new Set([
@@ -38,7 +39,11 @@ const labelsOf = (t: ReturnType<typeof useTranslations>): ExperienceListLabels =
     waysLabel: t("first.waysLabel"),
     emptyTabTitle: t("emptyTabTitle"),
     emptyTabText: t("emptyTabText"),
-    showAll: t("showAll"),
+    clearFilters: t("clearFilters"),
+    waitingTitle: t("waitingTitle"),
+    itemsTitle: t("itemsTitle"),
+    editorTitle: t("editorTitle"),
+    editorClose: t("editorClose"),
     returnedNote: t("returnedNote"),
     sendHint: t("sendHint"),
     editVi: t("editVi"),
@@ -52,8 +57,8 @@ const labelsOf = (t: ReturnType<typeof useTranslations>): ExperienceListLabels =
     confirmText: t("confirm.text"),
     confirmAction: t("send"),
     confirmCancel: t("confirm.cancel"),
-    claimsTitle: t("claims.title"),
     claimAction: t("claims.action"),
+    claimRetry: t("claims.retry"),
 })
 
 interface ExperienceUiState {
@@ -65,6 +70,7 @@ interface ExperienceUiState {
     readonly claimBusy: string | undefined
     readonly confirmId: string | undefined
     readonly copiedId: string | undefined
+    readonly editorId: string | undefined
     readonly failures: Readonly<Record<string, string>>
 }
 
@@ -77,6 +83,7 @@ const INITIAL_UI: ExperienceUiState = {
     claimBusy: undefined,
     confirmId: undefined,
     copiedId: undefined,
+    editorId: undefined,
     failures: {},
 }
 
@@ -96,11 +103,20 @@ const viewStateOf = (ui: ExperienceUiState, origin: string) => ({
     claimBusy: ui.claimBusy,
 })
 
+/** What opens and closes the editor and the confirmation: leaving the confirmation returns to the line. */
+const dialogActionsOf = (setUi: Dispatch<SetStateAction<ExperienceUiState>>) => ({
+    closeEditor: () => setUi((prev) => ({ ...prev, editorId: undefined })),
+    clearFilters: () => setUi((prev) => ({ ...prev, tab: "all", source: "all" })),
+    askSend: (confirmId: string) => setUi((prev) => ({ ...prev, confirmId, editorId: undefined })),
+    cancelSend: () => setUi((prev) => ({ ...prev, confirmId: undefined, editorId: prev.confirmId })),
+})
+
 /** The learner's Experience: reads their items, sends one for review with an edited line, shows a verified one on the profile, claims a practice pattern. */
 export const ExperienceList = () => {
     const t = useTranslations("app.experience")
     const locale = useLocale()
     const viewOf = useExperienceListView()
+    const words = useExperienceWords()
     const read = useQueryMyExperienceSwr(undefined, locale === "en" ? "en" : "vi")
     const progress = useQueryLearnerProgressSwr(locale)
     const submit = useMutateSubmitExperienceSwr()
@@ -109,9 +125,9 @@ export const ExperienceList = () => {
     const origin = useOrigin()
     const [ui, setUi] = useState<ExperienceUiState>(INITIAL_UI)
     const patch = (next: Partial<ExperienceUiState>): void => setUi((prev) => ({ ...prev, ...next }))
-    const failed = (itemId: string, error: unknown): void => {
+    const failed = (itemId: string, error: unknown, otherKey = "failure.other"): void => {
         const code = failureCodeOf(error)
-        setUi((prev) => ({ ...prev, failures: { ...prev.failures, [itemId]: t(`failure.${LEARNER_REFUSALS.has(code) ? code : "other"}`) } }))
+        setUi((prev) => ({ ...prev, failures: { ...prev.failures, [itemId]: t(LEARNER_REFUSALS.has(code) ? `failure.${code}` : otherKey) } }))
     }
     const run = async (itemId: string, write: () => Promise<unknown>): Promise<void> => {
         setUi((prev) => ({ ...prev, busy: itemId, failures: { ...prev.failures, [itemId]: "" } }))
@@ -129,7 +145,7 @@ export const ExperienceList = () => {
     const state = viewStateOf(ui, origin)
     const filters = { tab: ui.tab, source: ui.source }
     const settled = read.data === undefined ? undefined : viewOf(read.data, filters, progress.data?.practice ?? null, state)
-    const tabs = settled === undefined || settled.ways !== undefined ? undefined : settled.tabs.map((each) => ({ id: each.id, label: each.label, count: each.count }))
+    const tabs = experienceTabsOf(settled, read.isLoading, t("tabAll"), words.state)
     return (
         <ExperienceListBase
             props={{
@@ -143,6 +159,7 @@ export const ExperienceList = () => {
                 tab: ui.tab,
                 source: ui.source,
                 isConfirmOpen: ui.confirmId !== undefined,
+                editorId: ui.editorId,
             }}
             on={{
                 retry: () => void read.mutate(),
@@ -152,9 +169,8 @@ export const ExperienceList = () => {
                     const base = lineOf(itemId) ?? { vi: "", en: "" }
                     setUi((prev) => ({ ...prev, drafts: { ...prev.drafts, [itemId]: { vi: base.vi, en: base.en, [lineLocale]: text } } }))
                 },
-                startEdit: (itemId) => setUi((prev) => ({ ...prev, editing: new Set([...prev.editing, itemId]) })),
-                askSend: (confirmId) => patch({ confirmId }),
-                cancelSend: () => patch({ confirmId: undefined }),
+                startEdit: (itemId) => setUi((prev) => ({ ...prev, editing: new Set([...prev.editing, itemId]), editorId: itemId })),
+                ...dialogActionsOf(setUi),
                 confirmSend: () => {
                     patch({ confirmId: undefined })
                     const line = ui.confirmId === undefined ? undefined : lineOf(ui.confirmId)
@@ -168,8 +184,8 @@ export const ExperienceList = () => {
                 },
                 copyLink: (itemId, url) => void navigator.clipboard.writeText(url).then(() => patch({ copiedId: itemId })),
                 claim: (patternId) => {
-                    patch({ claimBusy: patternId })
-                    void claimer.trigger({ patternId }).then(() => Promise.all([read.mutate(), progress.mutate()])).catch((error: unknown) => failed(patternId, error)).finally(() => patch({ claimBusy: undefined }))
+                    setUi((prev) => ({ ...prev, claimBusy: patternId, failures: { ...prev.failures, [patternId]: "" } }))
+                    void claimer.trigger({ patternId }).then(() => Promise.all([read.mutate(), progress.mutate()])).catch((error: unknown) => failed(patternId, error, "claims.failed")).finally(() => patch({ claimBusy: undefined }))
                 },
             }}
         />

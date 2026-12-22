@@ -1,0 +1,42 @@
+schema: 2
+kind: overlay
+title: Đổi địa chỉ đã triển khai
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectDetail
+at: /projects/[projectId]
+parts:
+  title:
+    title: tiêu đề hộp thoại
+  note:
+    title: lời giải thích probe
+  url-field:
+    title: ô địa chỉ đã triển khai
+  close:
+    title: nút đóng ở góc
+  cancel:
+    title: nút Huỷ
+  save:
+    title: nút chính Lưu địa chỉ
+shapes:
+  editor:
+    title: Sửa địa chỉ
+    has:
+      - title
+      - note
+      - url-field
+      - close
+      - cancel
+      - save
+    at: /projects/p1
+    data: projects/project-detail-deploy-editor
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T22:40:32.497Z
+      shots:
+        editor.1440: 5a62941da6fbd5f8f8b1cd22b2247f87be6d5f4364539ffc4cf87f284a63c317
+        editor.390: f15f0de93c12f0065218785b29439c918b4c4ab612c80b978ae060d824b66d78
+      findings: []

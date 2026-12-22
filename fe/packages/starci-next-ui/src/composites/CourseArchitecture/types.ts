@@ -60,6 +60,9 @@ export type CourseArchitectureView = {
 
 /** The words of the Architecture page. */
 export type CourseArchitectureLabels = {
+    readonly codeCopy: string
+    readonly codeCopied: string
+    readonly codeCopyFailed: string
     readonly diagramTitle: string
     readonly diagramLabel: string
     readonly diagramError: string

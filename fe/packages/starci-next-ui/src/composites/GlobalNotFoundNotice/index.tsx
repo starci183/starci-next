@@ -1,4 +1,4 @@
-import { GrammarRoot } from "@starci/grammar/common"
+import { GrammarRoot, WorkspaceShell } from "@starci/grammar/common"
 import { NotFoundNotice } from "../NotFoundNotice"
 
 type GlobalNotFoundNoticePropsWords = {
@@ -22,13 +22,20 @@ type GlobalNotFoundNoticeProps = {
 export const GlobalNotFoundNotice = (props: GlobalNotFoundNoticeProps) => (
     <html lang={props.lang}>
         <body>
-            <GrammarRoot>
-                <NotFoundNotice
-                    title={props.words.title}
-                    description={props.words.description}
-                    homeLabel={props.words.home}
-                    homeHref={props.homeHref}
-                    staticsBaseUrl={props.staticsBaseUrl}
+            <GrammarRoot data-grammar-family="core">
+                {/* The flow shell paints the page ground to the foot of the window: no layout above this boundary does. */}
+                <WorkspaceShell
+                    viewport="flow"
+                    primaryLabel={props.words.title}
+                    primary={
+                        <NotFoundNotice
+                            title={props.words.title}
+                            description={props.words.description}
+                            homeLabel={props.words.home}
+                            homeHref={props.homeHref}
+                            staticsBaseUrl={props.staticsBaseUrl}
+                        />
+                    }
                 />
             </GrammarRoot>
         </body>
