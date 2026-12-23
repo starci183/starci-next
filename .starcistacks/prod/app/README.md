@@ -2,8 +2,8 @@
 
 The prod/app unit runs in namespace next-prod on next-app. The host edge terminates TLS. The private ingress is port 30080.
 
-- https://next.starci.org serves /auth and /graphql/identity via identity-api, /graphql/commerce and /webhooks via commerce-api, /graphql, /graphql/learning and /mcp via learning-api, /graphql/career, /socket.io and /api/relay via career-api, / via app
-- https://api.next.starci.org serves the same service paths and /.well-known/jwks.json via identity-api
+- https://next.starci.org serves /auth and /graphql/identity via identity-api, /graphql/commerce and /webhooks via commerce-api, /graphql, /graphql/learning, /mcp, /api/lessons and /webhooks/harness-ci via learning-api, /graphql/career, /socket.io, /api/relay and /webhooks/project-ci via career-api, / via app
+- https://api.next.starci.org serves the same service paths, /.well-known/jwks.json via identity-api and /probe-sink via career-api
 - https://minio.next.starci.org serves only the public statics, the signed avatars and the liveness probe via storage
 
 ## Moving the names
