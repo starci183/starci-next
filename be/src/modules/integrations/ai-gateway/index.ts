@@ -1,5 +1,6 @@
 export { AiGatewayModule } from "./ai-gateway.module"
 export { AI_GATEWAY_KEY_ENV, parseAiGatewayConfig } from "./ai-gateway.config"
+export { aiGatewayPlaceholderKeys } from "./ai-gateway-keys.policy"
 export type { AiGatewayOptions } from "./ai-gateway.options"
 export type { AiGateway, AiGatewayReply } from "./ai-gateway.port"
 export { InjectAiGateway } from "./ai-gateway.decorators"

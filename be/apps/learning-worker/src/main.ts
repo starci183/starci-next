@@ -17,6 +17,7 @@ const bootstrap = async (): Promise<void> => {
     await app.init()
     createJsonLogger(new SystemClockService()).info(LoggingLogEvent.ServerStarted, {
         service: "learning-worker",
+        keysToFill: options.keysToFill,
     })
 }
 

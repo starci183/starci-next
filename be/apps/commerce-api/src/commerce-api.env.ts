@@ -1,4 +1,4 @@
-import { type EnvSource, parseServerConfig } from "@modules/platform/config"
+import { type EnvSource, parseServerConfig, placeholderKeys } from "@modules/platform/config"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
 import { parseHttpSecurityConfig } from "@modules/platform/http-security"
@@ -19,6 +19,8 @@ export interface JwksVerifierConfig {
 
 /** The commerce-api environment values required before composition. */
 export interface CommerceApiEnv {
+    /** The names, never the values, of the outside keys that still hold a stand-in. */
+    readonly keysToFill: ReadonlyArray<string>
     /** The HTTP listener (default port 3202). */
     readonly server: ReturnType<typeof parseServerConfig>
     /** The origin allowlist and rate limits. */
@@ -46,6 +48,7 @@ export const readCommerceApiEnv = (env: EnvSource): CommerceApiEnv => {
     const audience = env.optional("AUTH_JWT_AUDIENCE")
     const jwksUrl = env.optional("AUTH_JWKS_URL") ?? `${issuer.replace(/\/$/, "")}/.well-known/jwks.json`
     return {
+        keysToFill: placeholderKeys(env),
         server: parseServerConfig(env),
         httpSecurity,
         http: parseHttpConfig(env),

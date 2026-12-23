@@ -18,7 +18,7 @@ const bootstrap = async (): Promise<void> => {
     })
     app.enableShutdownHooks()
     await app.init()
-    logger.info(LoggingLogEvent.ServerStarted, { service: "commerce-worker" })
+    logger.info(LoggingLogEvent.ServerStarted, { service: "commerce-worker", keysToFill: options.keysToFill })
 }
 
 bootstrap().catch((error: unknown) => {

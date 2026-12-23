@@ -1,4 +1,4 @@
-import { type EnvSource, parseServerConfig } from "@modules/platform/config"
+import { type EnvSource, parseServerConfig, placeholderKeys } from "@modules/platform/config"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
 import { parseHttpSecurityConfig } from "@modules/platform/http-security"
@@ -6,7 +6,7 @@ import { parseRealtimeConfig } from "@modules/platform/realtime"
 import { parseCareerConfig } from "@modules/domain/career"
 import { parseProjectConfig } from "@modules/domain/project"
 import { parseRelayConfig } from "@modules/domain/relay"
-import { parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
+import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 import { parseProbeConfig } from "@modules/integrations/probe"
 
@@ -24,6 +24,8 @@ export interface CareerApiJwksConfig {
 
 /** The career-api environment values required before composition. */
 export interface CareerApiEnv {
+    /** The names, never the values, of the outside keys that still hold a stand-in. */
+    readonly keysToFill: ReadonlyArray<string>
     /** The HTTP listener (default port 3204). */
     readonly server: ReturnType<typeof parseServerConfig>
     /** The origin allowlist and rate limits. */
@@ -56,6 +58,7 @@ export const readCareerApiEnv = (env: EnvSource): CareerApiEnv => {
     const issuer = env.string("AUTH_JWT_ISSUER")
     const jwksUri = env.optional("AUTH_JWKS_URI") ?? `${issuer.replace(/\/$/, "")}/.well-known/jwks.json`
     return {
+        keysToFill: [...placeholderKeys(env), ...aiGatewayPlaceholderKeys(env)],
         server: parseServerConfig(env),
         httpSecurity,
         http: parseHttpConfig(env),

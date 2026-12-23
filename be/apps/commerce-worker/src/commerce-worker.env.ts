@@ -1,5 +1,5 @@
 import { parseBusConfig } from "@modules/integrations/bus"
-import type { EnvSource } from "@modules/platform/config"
+import { type EnvSource, placeholderKeys } from "@modules/platform/config"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
 import { parseJobsConfig } from "@modules/platform/jobs"
@@ -11,6 +11,8 @@ import { parseSepayConfig } from "@modules/integrations/sepay"
 
 /** The commerce-worker environment values required before composition. */
 export interface CommerceWorkerEnv {
+    /** The names, never the values, of the outside keys that still hold a stand-in. */
+    readonly keysToFill: ReadonlyArray<string>
     /** What the outbound HTTP client trusts beyond Node's bundled certificate authorities. */
     readonly http: ReturnType<typeof parseHttpConfig>
     /** The commerce database connection. */
@@ -33,6 +35,7 @@ export interface CommerceWorkerEnv {
 
 /** Reads the commerce-worker environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
 export const readCommerceWorkerEnv = (env: EnvSource): CommerceWorkerEnv => ({
+    keysToFill: placeholderKeys(env),
     http: parseHttpConfig(env),
     database: parseDatabaseConfig(env, "commerce"),
     queue: parseQueueConfig(env),

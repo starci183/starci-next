@@ -545,22 +545,22 @@ environments:
   staging/app:
     status: supported
     runtime: k3s
-    cutover:
-      state: pending
-      reason: "Provision the VM identities and registry access, verify the staged restore and obtain approval before moving traffic."
-      until: "2026-12-22"
-      keep: [db, alerts/ALERTS_TELEGRAM_BOT_TOKEN, vps, vps-ci]
     runbook: README.md
     deploy:
       kind: k3s
       dispatch: {actors: [starci183]}
-      remote: {host: next-app, sealed: vps, serverRecipient: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8}
+      remote: {host: next-app, sealed: vps-k3s, serverRecipient: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8}
       k3s:
         namespace: next-staging
         release: next-staging
         chart: charts/starci-next
         values:
           - infra/k3s/values.yaml
+        # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
+        secrets:
+          - {name: payos, member: payos, keys: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY]}
+          - {name: sepay, member: sepay, keys: [SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]}
+          - {name: ai, member: ai, keys: [OPENROUTER_API_KEY]}
         preflight:
           image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
           probes:
@@ -626,22 +626,22 @@ environments:
   prod/app:
     status: supported
     runtime: k3s
-    cutover:
-      state: pending
-      reason: "Provision the VM identities and registry access, verify the staged restore and obtain approval before moving traffic."
-      until: "2026-12-22"
-      keep: [db, alerts/ALERTS_TELEGRAM_BOT_TOKEN, vps, vps-ci]
     runbook: README.md
     deploy:
       kind: k3s
       dispatch: {actors: [starci183]}
-      remote: {host: next-app, sealed: vps, serverRecipient: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8}
+      remote: {host: next-app, sealed: vps-k3s, serverRecipient: age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8}
       k3s:
         namespace: next-prod
         release: next-prod
         chart: charts/starci-next
         values:
           - infra/k3s/values.yaml
+        # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
+        secrets:
+          - {name: payos, member: payos, keys: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY]}
+          - {name: sepay, member: sepay, keys: [SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]}
+          - {name: ai, member: ai, keys: [OPENROUTER_API_KEY]}
         preflight:
           image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
           probes:

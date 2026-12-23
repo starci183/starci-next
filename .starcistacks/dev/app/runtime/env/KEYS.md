@@ -48,12 +48,12 @@ This roster declares names only. Store credential values in sealed custody and m
 | `MAIL_FROM` | Core API sender address |
 | `MAIL_FROM_NAME` | Core API sender display name and mail brand |
 | `MAIL_DEFAULT_LANGUAGE` | Core API default mail language: `vi` or `en` |
-| `PAYOS_CLIENT_ID` | Core API payOS channel client id (non-secret; sent as `x-client-id`) |
+| `PAYOS_CLIENT_ID` | Core API payOS channel client id (non-secret; sent as `x-client-id`); a value carrying `placeholder` keeps the channel closed |
 | `PAYOS_CHECKSUM_KEY` | Core API payOS channel checksum key; the API reads `PAYOS_CHECKSUM_KEY_FILE` from the sealed member `payos` |
 | `PAYOS_CHECKSUM_KEY_FILE` | Host-local path of the payOS checksum key file |
 | `PAYOS_API_KEY` | Core API payOS API key; the API reads `PAYOS_API_KEY_FILE` from the sealed member `payos` |
 | `PAYOS_API_KEY_FILE` | Host-local path of the payOS API key file |
-| `SEPAY_MERCHANT_ID` | Core API SePay merchant id (non-secret) |
+| `SEPAY_MERCHANT_ID` | Core API SePay merchant id (non-secret); a value carrying `placeholder` keeps the channel closed |
 | `SEPAY_IPN_SECRET_KEY` | Core API SePay IPN secret key; the API reads `SEPAY_IPN_SECRET_KEY_FILE` from the sealed member `sepay` |
 | `SEPAY_IPN_SECRET_KEY_FILE` | Host-local path of the SePay IPN secret key file |
 | `SEPAY_SIGNING_SECRET_KEY` | Core API SePay form signing secret; the API reads `SEPAY_SIGNING_SECRET_KEY_FILE` from the sealed member `sepay` |

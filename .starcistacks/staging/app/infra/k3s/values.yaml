@@ -1,7 +1,7 @@
 services:
   identity-api:
     port: 3001
-    memory: 512Mi
+    memory: 288Mi
     live: /health/live
     ready: /health/ready
     env:
@@ -18,11 +18,11 @@ services:
       GOOGLE_CALLBACK_URL: https://api.next.staging.starci.org/auth/google/callback
       GITHUB_CLIENT_ID: Ov23limIIlL3EDO8bYsd
       GITHUB_CALLBACK_URL: https://api.next.staging.starci.org/auth/github/callback
-      MAIL_HOST: smtp.gmail.com
+      # No mail leaves staging: the host cannot resolve (RFC 2606), so a trial never reaches a real address. Sending fails and is logged.
+      MAIL_HOST: smtp.placeholder.invalid
       MAIL_PORT: "587"
       MAIL_SECURITY: starttls
-      MAIL_USER: cto.nivo@gmail.com
-      MAIL_FROM: cto.nivo@gmail.com
+      MAIL_FROM: no-reply@placeholder.invalid
       MAIL_FROM_NAME: StarCi Next
       MAIL_DEFAULT_LANGUAGE: vi
       STORAGE_ENDPOINT: http://storage:9000
@@ -49,12 +49,9 @@ services:
         keys:
           - STORAGE_ACCESS_KEY_ID
           - STORAGE_SECRET_ACCESS_KEY
-      - name: mail
-        keys:
-          - MAIL_PASSWORD
   commerce-api:
     port: 3002
-    memory: 512Mi
+    memory: 288Mi
     live: /health/live
     ready: /health/ready
     env:
@@ -63,6 +60,10 @@ services:
       HTTP_SECURITY_ALLOWED_ORIGINS: https://next.staging.starci.org
       AUTH_JWT_ISSUER: https://api.next.staging.starci.org
       AUTH_JWT_AUDIENCE: starci-next
+      AUTH_JWKS_URL: http://identity-api:3001/auth/jwks
+      # Payments are closed while these hold stand-ins: payOS (my.payos.vn, the payment channel) and SePay (my.sepay.vn, the payment gateway).
+      PAYOS_CLIENT_ID: placeholder-7b55a579ecf6c1c3
+      SEPAY_MERCHANT_ID: SP-PLACEHOLDER-A1F04B36D800
       COMMERCE_DB_SCHEMA: commerce
       COMMERCE_DB_POOL_MAX: "20"
       COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
@@ -70,22 +71,26 @@ services:
       - name: db-app
         keys:
           - COMMERCE_DB_URL
+      - name: payos
+        keys:
+          - PAYOS_CHECKSUM_KEY
+          - PAYOS_API_KEY
+      - name: sepay
+        keys:
+          - SEPAY_IPN_SECRET_KEY
+          - SEPAY_SIGNING_SECRET_KEY
   commerce-worker:
     headless: true
-    memory: 512Mi
+    memory: 224Mi
     env:
       NODE_ENV: production
       BUS_TRANSPORT: nats
       BUS_NATS_SERVERS: nats://nats:4222
       QUEUE_REDIS_HOST: redis
       QUEUE_REDIS_PORT: "6379"
-      MAIL_HOST: smtp.gmail.com
-      MAIL_PORT: "587"
-      MAIL_SECURITY: starttls
-      MAIL_USER: cto.nivo@gmail.com
-      MAIL_FROM: cto.nivo@gmail.com
-      MAIL_FROM_NAME: StarCi Next
-      MAIL_DEFAULT_LANGUAGE: vi
+      # Payments are closed while these hold stand-ins: payOS (my.payos.vn, the payment channel) and SePay (my.sepay.vn, the payment gateway).
+      PAYOS_CLIENT_ID: placeholder-7b55a579ecf6c1c3
+      SEPAY_MERCHANT_ID: SP-PLACEHOLDER-A1F04B36D800
       COMMERCE_DB_SCHEMA: commerce
       COMMERCE_DB_POOL_MAX: "10"
       COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
@@ -93,12 +98,17 @@ services:
       - name: db-app
         keys:
           - COMMERCE_DB_URL
-      - name: mail
+      - name: payos
         keys:
-          - MAIL_PASSWORD
+          - PAYOS_CHECKSUM_KEY
+          - PAYOS_API_KEY
+      - name: sepay
+        keys:
+          - SEPAY_IPN_SECRET_KEY
+          - SEPAY_SIGNING_SECRET_KEY
   learning-api:
     port: 3003
-    memory: 768Mi
+    memory: 288Mi
     live: /health/live
     ready: /health/ready
     env:
@@ -108,6 +118,7 @@ services:
       MCP_PUBLIC_URL: https://api.next.staging.starci.org/mcp
       AUTH_JWT_ISSUER: https://api.next.staging.starci.org
       AUTH_JWT_AUDIENCE: starci-next
+      AUTH_JWKS_URL: http://identity-api:3001/auth/jwks
       STORAGE_ENDPOINT: http://storage:9000
       STORAGE_PUBLIC_URL: https://minio.next.staging.starci.org
       STORAGE_REGION: us-east-1
@@ -125,9 +136,12 @@ services:
         keys:
           - STORAGE_ACCESS_KEY_ID
           - STORAGE_SECRET_ACCESS_KEY
+      - name: ai
+        keys:
+          - OPENROUTER_API_KEY
   learning-worker:
     headless: true
-    memory: 512Mi
+    memory: 224Mi
     env:
       NODE_ENV: production
       BUS_TRANSPORT: nats
@@ -144,7 +158,7 @@ services:
           - CORE_DB_URL
   career-api:
     port: 3004
-    memory: 512Mi
+    memory: 288Mi
     live: /health/live
     ready: /health/ready
     env:
@@ -153,6 +167,7 @@ services:
       HTTP_SECURITY_ALLOWED_ORIGINS: https://next.staging.starci.org
       AUTH_JWT_ISSUER: https://api.next.staging.starci.org
       AUTH_JWT_AUDIENCE: starci-next
+      AUTH_JWKS_URI: http://identity-api:3001/auth/jwks
       STORAGE_ENDPOINT: http://storage:9000
       STORAGE_PUBLIC_URL: https://minio.next.staging.starci.org
       STORAGE_REGION: us-east-1
@@ -172,9 +187,12 @@ services:
       - name: relay
         keys:
           - RELAY_MANIFEST_SIGNING_KEY
+      - name: ai
+        keys:
+          - OPENROUTER_API_KEY
   career-worker:
     headless: true
-    memory: 512Mi
+    memory: 224Mi
     env:
       NODE_ENV: production
       BUS_TRANSPORT: nats
@@ -196,9 +214,12 @@ services:
         keys:
           - STORAGE_ACCESS_KEY_ID
           - STORAGE_SECRET_ACCESS_KEY
+      - name: ai
+        keys:
+          - OPENROUTER_API_KEY
   app:
     port: 3000
-    memory: 768Mi
+    memory: 320Mi
     live: /health/live
     ready: /health/live
     env:
@@ -216,7 +237,7 @@ services:
     volume: 8Gi
     mount: /var/lib/postgresql/data
     gid: 70
-    memory: 1Gi
+    memory: 384Mi
     env:
       POSTGRES_USER: postgres
       POSTGRES_DB: starci_next
@@ -230,7 +251,7 @@ services:
     volume: 6Gi
     mount: /data
     gid: 1000
-    memory: 768Mi
+    memory: 320Mi
     live: /minio/health/live
     ready: /minio/health/ready
     env:
@@ -249,7 +270,7 @@ services:
     volume: 2Gi
     mount: /data
     gid: 999
-    memory: 384Mi
+    memory: 96Mi
     upstream: redis:7@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f
     args:
       - redis-server
@@ -262,7 +283,7 @@ services:
     volume: 2Gi
     mount: /data
     gid: 1000
-    memory: 384Mi
+    memory: 96Mi
     upstream: nats:2.15.3-alpine@sha256:558394a23dd3c36f2d3a64b51865fd09908010e80a542cea5e75c2af543ed62a
     args:
       - -js
@@ -321,6 +342,9 @@ routes:
   - host: api.next.staging.starci.org
     paths:
       - service: identity-api
+        path: /.well-known/jwks.json
+        type: Exact
+      - service: identity-api
         path: /auth
         type: Prefix
       - service: identity-api
@@ -352,6 +376,13 @@ routes:
         type: Prefix
   - host: minio.next.staging.starci.org
     paths:
+      # What browsers need: the public statics and the signed avatar uploads and reads. Never the S3 root, the admin API or the metrics.
       - service: storage
-        path: /
+        path: /starci-next-staging/statics
         type: Prefix
+      - service: storage
+        path: /starci-next-staging/avatars
+        type: Prefix
+      - service: storage
+        path: /minio/health/live
+        type: Exact
