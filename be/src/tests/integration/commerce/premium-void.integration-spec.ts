@@ -56,6 +56,19 @@ describe("premium void (integration)", () => {
         expect(await noticesOf(first.learnerId)).toBe(1)
     })
 
+    it("commerce/void-before-payment: a payment notice that arrives after its void grants nothing, however often it is sent", async () => {
+        const { learnerId, orderCode } = await ledger.pendingOn("sepay")
+        const paid = { orderCode, reference: "ref-early-void" }
+
+        await sepayDelivery(purchases(), { ...paid, notificationType: "TRANSACTION_VOID" })
+        await expect(sepayDelivery(purchases(), paid)).resolves.toEqual({ outcome: "refused", reason: "voided" })
+        await expect(sepayDelivery(purchases(), paid)).resolves.toEqual({ outcome: "refused", reason: "voided" })
+
+        expect(await ledger.purchaseOf("sepay", orderCode)).toEqual([{ status: "pending", provider_ref: null }])
+        expect(await ledger.eventsOf("sepay", orderCode)).toEqual(["payment-voided", "confirmation-refused"])
+        expect(await ledger.premiumOf(learnerId)).toBeNull()
+    })
+
     it("commerce/void-is-idempotent: a repeated void, or a void of the only order, never revokes twice", async () => {
         const { learnerId, orderCode } = await ledger.pendingOn("sepay")
         await sepayDelivery(purchases(), { orderCode, reference: "ref-only" })

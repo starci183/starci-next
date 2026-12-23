@@ -51,7 +51,8 @@ export class PurchaseSettlementService {
                 lock: { mode: "pessimistic_write" },
             })
             const purchase = row === null ? null : toPurchaseView(row)
-            const decision = this.decisionOf(purchase, confirmation)
+            const voided = await this.isVoided(manager, confirmation)
+            const decision = this.decisionOf(purchase, confirmation, voided)
             if (decision.kind === "duplicate") return { outcome: "duplicate" }
             if (decision.kind === "refused") {
                 await this.recordRefusal(manager, purchase, confirmation, decision.reason, now)
@@ -129,12 +130,24 @@ export class PurchaseSettlementService {
         return { outcome: "granted", granted }
     }
 
-    private decisionOf(purchase: Purchase | null, confirmation: RailConfirmation): SettlementDecision {
+    /** Whether a void of this very payment was already recorded; read under the purchase lock, so neither order of arrival is missed. */
+    private isVoided(manager: EntityManager, confirmation: RailConfirmation): Promise<boolean> {
+        return manager.exists(PurchaseEventEntity, {
+            where: { rail: confirmation.rail, providerRef: confirmation.providerRef, kind: "payment-voided" },
+        })
+    }
+
+    private decisionOf(
+        purchase: Purchase | null,
+        confirmation: RailConfirmation,
+        voided: boolean,
+    ): SettlementDecision {
         const refused = (reason: ConfirmationRefusal): SettlementDecision => ({ kind: "refused", reason })
         if (confirmation.state === "voided")
             return purchase?.status === "paid" ? { kind: "revoke", purchase } : refused("voided")
         if (purchase === null) return refused("order-unknown")
         if (confirmation.state !== "paid") return refused("not-paid")
+        if (voided) return refused("voided")
         if (purchase.status === "paid")
             return purchase.providerRef === confirmation.providerRef ? { kind: "duplicate" } : refused("already-paid")
         if (purchase.status === "failed") return refused("not-payable")
@@ -156,7 +169,7 @@ export class PurchaseSettlementService {
             .into(PurchaseEventEntity)
             .values({
                 purchaseId: purchase === null ? null : purchase.purchaseId,
-                kind: reason === "voided" ? "payment-voided" : "confirmation-refused",
+                kind: confirmation.state === "voided" ? "payment-voided" : "confirmation-refused",
                 rail: confirmation.rail,
                 providerRef: confirmation.providerRef,
                 orderCode: confirmation.orderCode,

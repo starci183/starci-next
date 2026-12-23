@@ -141,7 +141,8 @@ export interface RailConfirmation {
 
 /**
  * Why a verified delivery was recorded and not applied: it names no persisted order, a second payment of a paid order,
- * a purchase closed as failed, another amount or currency, a payment the provider does not report paid, or a voided one.
+ * a purchase closed as failed, another amount or currency, a payment the provider does not report paid, or a
+ * payment the provider voided, whichever of the two notices came first.
  */
 export type ConfirmationRefusal =
     "order-unknown" | "already-paid" | "not-payable" | "amount-mismatch" | "currency-mismatch" | "not-paid" | "voided"

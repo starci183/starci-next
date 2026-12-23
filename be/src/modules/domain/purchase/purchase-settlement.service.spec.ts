@@ -50,9 +50,10 @@ const confirmationOf = (overrides: Partial<RailConfirmation> = {}): RailConfirma
     ...overrides,
 })
 
-const build = async (locked: PurchaseEntity | null = purchaseEntity()) => {
+const build = async (locked: PurchaseEntity | null = purchaseEntity(), voided = false) => {
     const em = mockEntityManager({
         findOne: [PurchaseEntity, locked],
+        exists: [PurchaseEventEntity, voided],
         find: [PurchaseEntity, []],
         update: [PurchaseEntity, { affected: 1 }],
         insert: [PurchaseEventEntity, { identifiers: [] }],
@@ -116,6 +117,14 @@ describe("PurchaseSettlementService", () => {
             outcome: "refused",
             reason: "amount-mismatch",
         })
+    })
+
+    it("refuses a payment whose void arrived first", async () => {
+        const { service, entitlement } = await build(purchaseEntity(), true)
+
+        await expect(service.apply(confirmationOf())).resolves.toEqual({ outcome: "refused", reason: "voided" })
+
+        expect(entitlement.grantWith).not.toHaveBeenCalled()
     })
 
     it("revokes a paid purchase when voided and rebuilds entitlement", async () => {
