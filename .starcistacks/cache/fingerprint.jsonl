@@ -29,7 +29,7 @@
 {"name":"node","sha256":"c2356069e9d1e79ca924378153cfbbfb4d4416b1f99d41a2940bfdb66c5319db"}
 {"name":"pkg:@starci/ai-router","sha256":"52fcf2ae41cbf18b940ff46bd9fabdd2f5f8d59b405e60ccd7875a8021e2980d"}
 {"name":"pkg:@starci/auth","sha256":"999e9045fd72c0ac3caf6ed05f866f02122443b1ac45fa69871564d70941afb1"}
-{"name":"pkg:@starci/bus","sha256":"27e536c47ab4c5008c256783fc374a2ca8389f8ef01f7c9410e088a897443230"}
+{"name":"pkg:@starci/bus","sha256":"2b99f7940be242bf9075d79134f670384932ba6b3494f2e2566a06363932ee80"}
 {"name":"pkg:@starci/common","sha256":"7ad28801348950c2ff16f3746e14a7553b05fc0773c27e146b565d7eecd0b839"}
 {"name":"pkg:@starci/eslint-canon-be","sha256":"3a23c4ab6367c39c0b1c2857f7d446b2a86390d960fda7dea7a8447a1f9a5628"}
 {"name":"pkg:@starci/eslint-canon-fe","sha256":"3efa320d6dcba6fb6273123d312bdb1806fba34b8507795608fd5f29ff68ddb4"}
