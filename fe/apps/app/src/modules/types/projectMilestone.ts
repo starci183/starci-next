@@ -13,6 +13,8 @@ export type ProjectMilestoneTableLabels = {
     readonly columns: ProjectMilestoneTableColumns
     readonly conceptsEmpty: string
     readonly openEvidence: string
+    /** The chip of a concept whose latest result failed. */
+    readonly failingChip: string
     readonly detailsLabel: string
     /** The title of the page when the milestone cannot be shown. */
     readonly fallbackTitle: string
@@ -55,4 +57,44 @@ export interface ProjectMilestoneHandlers {
 export type ProjectMilestoneBaseProps = {
     readonly props: ProjectMilestoneData
     readonly on: ProjectMilestoneHandlers
+}
+
+const blank = (width: number): string => "\u00a0".repeat(width)
+
+/** The fake milestone with the geometry of a settled one, drawn as a skeleton while the first read runs. */
+export const PROJECT_MILESTONE_PLACEHOLDER: ProjectMilestoneView = {
+    title: blank(10),
+    projectName: blank(6),
+    intro: blank(20),
+    stateLabel: blank(6),
+    runState: undefined,
+    runs: [
+        {
+            id: "placeholder",
+            concept: blank(8),
+            evidence: "",
+            resultLabel: "",
+            resultTone: "muted",
+            levelLabel: "",
+            when: "",
+        },
+    ],
+    concepts: [1, 2, 3].map((index) => ({
+        id: `placeholder-${index}`,
+        label: blank(10),
+        stateLabel: blank(6),
+        runState: undefined,
+        kindLabel: blank(6),
+        proofLine: blank(12),
+        lessonHref: "",
+        lessonTitle: "",
+        where: blank(8),
+        comingSoon: false,
+        chips: [],
+        rejection: undefined,
+        aiQuestion: "",
+        relearnLabel: "",
+        relearnHref: "",
+        needsCodeRead: false,
+    })),
 }

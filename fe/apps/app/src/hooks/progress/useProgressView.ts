@@ -17,9 +17,6 @@ const ribbonOf = (t: ProgressTranslate, data: LearnerProgress): ProgressPageView
     { id: "proved", term: t("ribbon.proved"), value: data.ribbon.provedConcepts },
     { id: "streak", term: t("ribbon.streak"), value: data.ribbon.streak, unit: t("ribbon.days") },
     ...(data.harness === null ? [] : [{ id: "builds", term: t("ribbon.builds"), value: data.ribbon.buildsDone }]),
-    ...(data.practice === null
-        ? []
-        : [{ id: "accepted", term: t("ribbon.accepted"), value: data.practice.acceptedCount }]),
 ]
 
 /** Whether nothing has been measured yet: no lesson, proof, build, solved problem, review or activity. */
@@ -33,22 +30,23 @@ const isFirstVisitOf = (data: LearnerProgress): boolean =>
     data.activity.length === 0
 
 /** The other ways in a learner with nothing measured is shown, beside the primary one (Essentials); a part home hides is not offered. */
-const invitationsOf = (t: ProgressTranslate): NonNullable<ProgressPageView["firstVisit"]> => [
-    {
-        id: "practice",
-        title: t("firstVisit.practice.title"),
-        description: t("firstVisit.practice.text"),
-        href: APP_ROUTES.practice,
-        action: { label: t("firstVisit.start"), href: APP_ROUTES.practice, endArrow: true },
-    },
-    {
-        id: "review",
-        title: t("firstVisit.review.title"),
-        description: t("firstVisit.review.text"),
-        href: APP_ROUTES.review,
-        action: { label: t("firstVisit.start"), href: APP_ROUTES.review, endArrow: true },
-    },
-].filter((way) => !HIDDEN_SHARDS.has(way.id))
+const invitationsOf = (t: ProgressTranslate): NonNullable<ProgressPageView["firstVisit"]> =>
+    [
+        {
+            id: "practice",
+            title: t("firstVisit.practice.title"),
+            description: t("firstVisit.practice.text"),
+            href: APP_ROUTES.practice,
+            action: { label: t("firstVisit.start"), href: APP_ROUTES.practice, endArrow: true },
+        },
+        {
+            id: "review",
+            title: t("firstVisit.review.title"),
+            description: t("firstVisit.review.text"),
+            href: APP_ROUTES.review,
+            action: { label: t("firstVisit.start"), href: APP_ROUTES.review, endArrow: true },
+        },
+    ].filter((way) => !HIDDEN_SHARDS.has(way.id))
 
 /** The answer of the closed activity row: how many entries, and when the newest was. */
 const activitySummaryOf = (t: ProgressTranslate, activity: ProgressPageView["activity"]): string => {

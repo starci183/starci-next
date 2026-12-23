@@ -175,7 +175,7 @@ export const experienceClaimsOf = (
             isBusy: claimBusy === pattern.patternId,
         }))
 
-/** The event line: the facts no tab says. A zero, a narrowed count and a first visit have no tab number, so the line says it. */
+/** The event line: the facts no tab says. The verified count stays beside the hiring gate it is short of; past the gate it shows only when no tab number says it. */
 export const experienceEventLineOf = (
     read: MyExperienceView,
     onTab: number,
@@ -184,7 +184,7 @@ export const experienceEventLineOf = (
     const verified = read.items.filter((item) => item.state === "verified").length
     const pending = read.items.filter((item) => item.state === "pending-review").length
     const facts = [
-        verified > 0 && onTab === verified ? "" : copy.verifiedCount(verified),
+        verified >= read.hiringMinVerified && onTab === verified ? "" : copy.verifiedCount(verified),
         pending > 0 ? copy.pendingCount(pending) : "",
         verified < read.hiringMinVerified ? copy.hiringGate(read.hiringMinVerified) : "",
     ]

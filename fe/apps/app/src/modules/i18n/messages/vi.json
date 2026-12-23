@@ -36,7 +36,7 @@
             "localeNameEn": "English",
             "profile": "Hồ sơ",
             "themeLabel": "Giao diện tối",
-            "areasGroup": "Khu vực học",
+            "areasGroup": "Phần học",
             "drillsGroup": "Luyện",
             "mineGroup": "Của bạn",
             "premiumLocked": "Cần Premium"
@@ -72,7 +72,7 @@
         "guide": {
             "open": "Xem hướng dẫn",
             "title": "Hướng dẫn",
-            "description": "Làm việc đầu tiên ở mục Hôm nay để giữ chuỗi ngày học. Bên dưới là các phần học, lộ trình và mục tiêu tuần của bạn.",
+            "description": "Trả lời một câu được chấm ở Essentials để giữ chuỗi ngày học. Bên dưới là các phần học, lộ trình và mục tiêu tuần của bạn.",
             "close": "Đóng"
         },
         "auth": {
@@ -166,7 +166,7 @@
                 "checking": "Đang kiểm tra liên kết…",
                 "expired": {
                     "title": "Liên kết không còn hiệu lực",
-                    "text": "Liên kết đã dùng, hết hạn hoặc chưa đầy đủ. Mỗi liên kết chỉ dùng một lần và có hạn, bạn xin lại được bất kỳ lúc nào."
+                    "text": "Liên kết đã dùng, hết hạn hoặc chưa đầy đủ. Nhập email để nhận liên kết mới."
                 }
             },
             "confirm": {
@@ -181,7 +181,7 @@
                 },
                 "invalid": {
                     "title": "Liên kết không còn hiệu lực",
-                    "text": "Liên kết đã dùng, hết hạn hoặc chưa đầy đủ. Mỗi liên kết chỉ dùng một lần và có hạn, bạn xin lại được bất kỳ lúc nào."
+                    "text": "Liên kết đã dùng, hết hạn hoặc chưa đầy đủ. Nhập email để nhận liên kết mới."
                 },
                 "unavailable": {
                     "title": "Chưa thể thực hiện",
@@ -306,6 +306,7 @@
             "activeBody": "Dự án, phần 2 đến 4 của Essentials và máy thứ hai đã sẵn sàng.",
             "failedTitle": "Thanh toán không thành công",
             "failedBody": "Giao dịch đã bị huỷ hoặc không thành công, nên Premium chưa được kích hoạt.",
+            "failedTracedBody": "Giao dịch đã bị huỷ hoặc không thành công, nên Premium chưa được kích hoạt. Nếu bạn đã chuyển tiền, mã đơn bên dưới giúp chúng tôi tra lại.",
             "expiredTitle": "Đơn thanh toán đã hết hạn",
             "expiredBody": "Đơn quá hạn mà chưa thấy tiền về. Nếu bạn đã chuyển, mã đơn bên dưới giúp chúng tôi tra lại.",
             "signedOutTitle": "Đăng nhập để xem kết quả",
@@ -344,7 +345,6 @@
                 "pageTitle": "Phiên ôn tập",
                 "root": "Ôn tập",
                 "progress": "Thẻ {position}/{total} · Còn khoảng {minutes} phút",
-                "progressDone": "{total}/{total} thẻ · Đã xong",
                 "progressLabel": "Tiến độ phiên ôn",
                 "sourceCard": "Bộ thẻ · {deck}",
                 "sourceRetrieval": "Bài Essentials · {lesson}",
@@ -376,22 +376,22 @@
                 "good": "Tốt",
                 "easy": "Dễ",
                 "interval": "{days, plural, =0 {hôm nay} other {# ngày}}",
-                "shortcuts": "Phím tắt: Space để hiện đáp án, 1 đến 4 để chấm",
+                "shortcuts": "Phím tắt: 1 đến 4 để chấm",
                 "spaceHint": "Hoặc nhấn phím Space",
                 "lessonLine": "Từ bài {lesson}",
                 "saveFailedTitle": "Chưa lưu được lần chấm",
                 "saveFailedBody": "Thẻ vẫn ở đây, chưa chuyển sang thẻ kế. Thử lại nhé.",
                 "retry": "Thử lại",
-                "conflictTitle": "Thẻ này vừa được cập nhật trên thiết bị khác",
-                "conflictBody": "Bạn đã chấm thẻ này trên thiết bị khác. Tải lại thẻ để chấm theo lịch mới nhất.",
+                "conflictTitle": "Bạn đã chấm thẻ này trên thiết bị khác",
+                "conflictBody": "Tải lại thẻ để chấm theo lịch mới nhất.",
                 "reload": "Tải lại thẻ",
                 "answerError": "Câu trả lời trống hoặc quá dài.",
                 "diagram": "Sơ đồ",
                 "diagramError": "Không vẽ được sơ đồ",
                 "summaryTitle": "Xong {count} thẻ hôm nay",
-                "summaryRemaining": "Còn 0 mục hôm nay.",
-                "summaryAllDone": "Mục tiêu {done}/{daily} xong. Hôm nay bạn ôn xong mọi mục đến hạn.",
-                "summaryLeft": "Mục tiêu {done}/{daily}. Còn {count} mục hôm nay.",
+                "summaryRemaining": "Bạn chưa chấm thẻ nào trong phiên này.",
+                "summaryAllDone": "Mục tiêu {done}/{daily} xong. Hôm nay bạn ôn xong mọi thẻ đến hạn.",
+                "summaryLeft": "Mục tiêu {done}/{daily}. Còn {count} thẻ hôm nay.",
                 "summaryBack": "Về Ôn tập",
                 "summaryMore": "Ôn thêm thẻ mới",
                 "emptyTitle": "Không có thẻ nào để ôn",
@@ -430,7 +430,7 @@
                 "failed": "Chưa thêm hoặc bỏ được bộ thẻ. Thử lại sau ít giây.",
                 "addedTitle": "Đã thêm “{title}”",
                 "addedText": "{count} thẻ mới sẽ đến dần, tối đa theo mục tiêu mỗi ngày của bạn.",
-                "meta": "{total} bộ · {added} đã thêm · Mỗi ngày tối đa {goal} thẻ theo mục tiêu của bạn",
+                "meta": "Mục tiêu của bạn: {goal} thẻ mỗi ngày",
                 "cards": "{count} thẻ",
                 "filters": {
                     "all": "Tất cả",
@@ -444,9 +444,7 @@
                 "errorTitle": "Chưa tải được hàng ôn hôm nay",
                 "errorText": "Thẻ của bạn vẫn an toàn. Thử lại sau vài giây.",
                 "metaNoDecks": "Chưa có bộ thẻ nào",
-                "metaDue": "{due} thẻ đến hạn · {overdue} quá hạn",
-                "metaDone": "Đã đạt mục tiêu hôm nay {done}/{daily}",
-                "metaNothing": "Hôm nay không có thẻ đến hạn",
+                "metaDue": "{overdue, plural, =0 {Không có thẻ quá hạn} other {# thẻ quá hạn}}",
                 "start": "Bắt đầu ôn {count} thẻ",
                 "startNew": "Ôn thêm {count} thẻ mới",
                 "pickFirst": "Chọn bộ thẻ đầu tiên",
@@ -464,7 +462,7 @@
                 "listLabel": "Theo thứ tự đến hạn",
                 "listMore": "Xem cả {count} thẻ trong phiên ôn",
                 "doneTitle": "Hôm nay xong rồi",
-                "doneBody": "Bạn đã ôn đủ thẻ của hôm nay. Thẻ kế tiếp sẽ đến hạn vào ngày mai.",
+                "doneBody": "Bạn đã ôn đủ thẻ của hôm nay.",
                 "nothingTitle": "Hôm nay chưa có gì đến hạn",
                 "nothingBody": "Thêm một bộ thẻ, hoặc học một bài Essentials. Câu hỏi ôn sẽ tự đến sau 1, 7 và 21 ngày.",
                 "nothingAction": "Đến Essentials",
@@ -486,7 +484,7 @@
                 "goalOptionsLabel": "Số thẻ mỗi ngày",
                 "goalOption": "{count} thẻ",
                 "dialogTitle": "Mục tiêu mỗi ngày",
-                "dialogBody": "Số thẻ tối đa bạn nhận mỗi ngày, gồm thẻ đến hạn và thẻ mới. Đặt 0 nếu muốn tạm dừng thẻ mới.",
+                "dialogBody": "Số thẻ bạn muốn ôn mỗi ngày. Thẻ đến hạn luôn hiện đủ, thẻ mới chỉ thêm khi còn chỗ. Đặt 0 nếu muốn tạm dừng thẻ mới.",
                 "dialogCancel": "Huỷ",
                 "dialogSave": "Lưu mục tiêu",
                 "dialogOther": "Khác…",
@@ -509,7 +507,6 @@
                 "breadcrumbs": "Đường dẫn",
                 "root": "Ôn tập",
                 "decks": "Bộ thẻ",
-                "cards": "{count} thẻ",
                 "figureTotal": "Tổng thẻ",
                 "figureLearned": "Đã học",
                 "figureGood": "Đang nhớ tốt",
@@ -550,6 +547,7 @@
                 "metaFirst": "{patterns} pattern · {problems} bài · Chưa làm bài nào",
                 "start": "Bắt đầu với {pattern}",
                 "continue": "Làm bài tiếp theo",
+                "continueNamed": "Làm bài: {title}",
                 "listTitle": "Các pattern",
                 "listCaption": "Theo thứ tự nên học",
                 "listLabel": "Các pattern",
@@ -638,6 +636,8 @@
                 "hidden": "Test {position} (ẩn)",
                 "notRun": "Chưa chạy",
                 "runningTest": "Đang chạy",
+                "passed": "Đạt",
+                "failed": "Không đạt",
                 "accepted": "Accepted, {passed}/{total} test",
                 "acceptedUsage": "{usage}.",
                 "acceptedHinted": "Bạn có dùng gợi ý nên bài được ghi “có gợi ý”.",
@@ -699,9 +699,7 @@
                     "step": "Gợi ý {step}",
                     "summary": "Đã mở {opened}/{total}"
                 },
-                "limits": "{seconds} giây · {memory} MB",
-                "hintsOpened": "{count} gợi ý đã mở",
-                "position": "Bài {position}/{total}",
+                "limits": "{seconds} giây · {memory} MB",                "position": "Bài {position}/{total}",
                 "submissionsTitle": "Các lần nộp trong pattern này",
                 "submissionsEmpty": "Bạn chưa nộp bài nào trong pattern này",
                 "submissionsMore": "Xem thêm",
@@ -746,7 +744,7 @@
             },
             "today": {
                 "eyebrow": "Hôm nay",
-                "titleLeft": "Còn {count} việc để giữ chuỗi",
+                "titleLeft": "Trả lời một câu được chấm ở Essentials để giữ chuỗi",
                 "titleDone": "Hôm nay đã tính vào chuỗi ngày học",
                 "empty": "Chưa có việc nào cho hôm nay"
             },
@@ -760,9 +758,7 @@
                 "freezeDay": "Ngày nghỉ (dùng 1 lần nghỉ)",
                 "todayOpen": "Hôm nay",
                 "editGoal": "Đổi mục tiêu tuần",
-                "goalLabel": "Số ngày học mỗi tuần",
-                "goalOption": "{count} ngày",
-                "goalSave": "Lưu mục tiêu",
+                "goalLabel": "Số ngày học mỗi tuần",                "goalSave": "Lưu mục tiêu",
                 "goalCancel": "Huỷ",
                 "goalSaved": "Đã lưu mục tiêu tuần.",
                 "goalInvalid": "Mục tiêu phải từ 2 đến 7 ngày.",
@@ -802,7 +798,7 @@
         "paths": {
             "pageTitle": "Mục tiêu",
             "title": "Bạn học để làm được gì?",
-            "description": "Chọn một đích. StarCi xếp bài học, luyện code và dự án theo thứ tự; các phần vẫn học riêng được.",
+            "description": "Chọn một đích. StarCi xếp bài Essentials, dự án và hồ sơ & CV theo thứ tự; các phần vẫn học riêng được.",
             "empty": "Chưa có lộ trình nào để chọn",
             "kind": {
                 "build": "Xây sản phẩm",
@@ -818,7 +814,6 @@
                 "switchTo": "Đổi sang lộ trình này"
             },
             "dialog": {
-                "doneTitle": "Đích của lộ trình",
                 "checksTitle": "Cách tính là xong",
                 "checksNote": "Mỗi mục cần bằng chứng đã xác minh (AI chấm, thầy ký), trừ mục bạn tự báo.",
                 "stagesTitle": "Các chặng",
@@ -827,6 +822,7 @@
             },
             "switchConfirm": {
                 "title": "Đổi lộ trình?",
+                "titleNamed": "Đổi sang lộ trình {path}?",
                 "body": "Mọi tiến độ và kinh nghiệm bạn đã có vẫn được giữ. Chỉ lộ trình đang theo thay đổi.",
                 "confirm": "Đổi lộ trình",
                 "cancel": "Giữ lộ trình hiện tại"
@@ -943,15 +939,15 @@
                 "deployedHint": "http hoặc https công khai, ví dụ https://api.myblog.dev",
                 "initTitle": "Chạy trong repo",
                 "initNote": "Code do bạn (hoặc AI của bạn) viết. StarCi chỉ đọc tag trong test và chạy probe, không áp kiến trúc nào lên repo.",
-                "initLog": [
-                    "$ starci-relay init {name}",
-                    "✓ thêm starci/project.yaml",
-                    "✓ thêm starci/e2e/*.md theo milestone",
-                    "✓ thêm .github/workflows/starci.yml",
-                    "$ starci-relay run",
-                    "  request-response-lifecycle  đang luyện",
-                    "  health-probe-semantics      chưa có test"
-                ],
+                "initCommandLabel": "Lệnh thêm thư mục starci/",
+                "initCommand": "starci-relay init",
+                "initCommandFor": "starci-relay init --project {project}",
+                "initAdds": "Thêm thư mục starci/ và .github/workflows/starci.yml. Tạo dự án xong, lệnh ở đây kèm mã dự án.",
+                "initAddsCreated": "Thêm thư mục starci/ và .github/workflows/starci.yml, ghi mã dự án vào starci/project.yaml.",
+                "runCommandLabel": "Lệnh chạy kiểm tra milestone",
+                "runCommand": "starci-relay run {milestone}",
+                "runNote": "Chạy sau khi khai báo starci/project.yaml và gắn tag [concept] vào tên test. Máy cần đăng nhập bằng starci-relay login.",
+                "copyFailed": "Chưa sao chép được",
                 "kindAppText": "HTTP, chạy bằng Docker, có probe",
                 "kindAgentText": "Gọi công cụ, đánh giá bằng e2e"
             },
@@ -985,7 +981,7 @@
                 "layoutTree": "starci/\n  project.yaml   start · health · test\n  e2e/\n    [concept].md",
                 "layoutTests": "Test unit và integration",
                 "layoutTestsText": "Để đúng chỗ của ngôn ngữ (Go: _test.go cạnh code, Java: src/test, Jest/pytest). Gắn concept vào tên test, ví dụ [idempotency] đặt lịch 2 lần cùng key.",
-                "layoutFlow": "Luyện: chạy trên máy qua CLI. Chứng minh: chạy lại trên CI có chữ ký hoặc server kiểm tra địa chỉ.",
+                "layoutFlow": "Luyện: chạy trên máy qua CLI. Chứng minh: test, e2e trên CI được GitHub xác nhận, hoặc server gọi địa chỉ của bạn.",
                 "error": {
                     "other": "Chưa thực hiện được; thử lại sau.",
                     "targetRefused": "Chỉ nhận địa chỉ http hoặc https công khai, không nhận địa chỉ nội bộ.",
@@ -1000,7 +996,7 @@
                 "colDetail": "Chi tiết",
                 "colResult": "Kết quả",
                 "colAt": "Lúc",
-                "runCi": "CI có chữ ký",
+                "runCi": "CI GitHub",
                 "runProbe": "Server kiểm tra",
                 "runsEmpty": "Chưa có lần chạy nào",
                 "expTitle": "Kinh nghiệm từ dự án",
@@ -1011,10 +1007,10 @@
                 "probesTitle": "Kết quả từng probe",
                 "deployTitle": "Địa chỉ deploy",
                 "asideRepo": "Repo",
-                "asideCi": "Chứng thực CI",
-                "ciAttested": "Có chữ ký",
-                "ciAttestedFailed": "Có chữ ký, chưa đạt",
-                "ciNotAttested": "Chưa có chữ ký",
+                "asideCi": "Chạy CI",
+                "ciAttested": "Đã nhận, đạt",
+                "ciAttestedFailed": "Đã nhận, chưa đạt",
+                "ciNotAttested": "Chưa chạy",
                 "ciAttestNote": "GitHub OIDC xác nhận lần chạy trước khi tính",
                 "deviceTitle": "Máy của bạn",
                 "deviceBadge": "Đang luyện",
@@ -1054,6 +1050,7 @@
                 "brokenTitle": "Có bằng chứng chưa đạt",
                 "brokenCi": "Lần chạy CI ở commit {commit} chưa đạt",
                 "brokenCost": "Concept chưa đạt thì chưa tính là Đã chứng minh",
+                "brokenProbe": "Kiểm tra từ server: {reason}",
                 "probesNone": "Chưa chạy kiểm tra lần nào",
                 "probesSummary": "{passed}/{count} probe đạt",
                 "expSummary": "{proved} đã chứng minh · {practising} đang luyện",
@@ -1061,10 +1058,10 @@
                 "addAddress": "Thêm địa chỉ",
                 "attachRepo": "Gắn repo",
                 "changeRepo": "Đổi repo",
-                "repoText": "Cần địa chỉ một repo GitHub. StarCi chỉ tính lần chạy CI có chữ ký đến từ repo này.",
+                "repoText": "Cần địa chỉ một repo GitHub. Chỉ lần chạy CI từ repo này mới chứng minh được.",
                 "saveRepo": "Lưu repo",
                 "saveRepoNeedsUrl": "Nhập địa chỉ repo trước khi lưu.",
-                "repoNotGithub": "Cần địa chỉ một repo GitHub, ví dụ https://github.com/ban/du-an.",
+                "repoNotGithub": "Địa chỉ này không phải một repo GitHub. Dạng đúng: https://github.com/ban/du-an.",
                 "removeRepo": "Gỡ repo",
                 "removeRepoTitle": "Gỡ repo khỏi dự án?",
                 "removeRepoText": "Liên kết CI cũng bị gỡ theo và bí mật CI hiện tại hết hiệu lực, nên kết quả gửi từ repo này sẽ bị từ chối. Muốn gắn lại, bạn cần tạo bí mật CI mới. Bằng chứng đã có vẫn được giữ.",
@@ -1124,11 +1121,11 @@
                 "how": [
                     "Viết test, luồng e2e hoặc chỉ endpoint cho từng concept.",
                     "Chạy bằng CLI trên máy: kết quả hiện là Đang luyện.",
-                    "Đẩy lên GitHub: CI có chữ ký gửi kết quả về StarCi.",
-                    "Kết quả có chữ ký hoặc server chạy lại thì concept thành Đã chứng minh."
+                    "Đẩy lên GitHub: CI gửi kết quả về StarCi.",
+                    "CI được GitHub xác nhận (OIDC), probe của server hoặc AI đọc code đạt thì concept thành Đã chứng minh."
                 ],
-                "ciTitle": "CI có chữ ký",
-                "ciText": "Action ký kết quả bằng bí mật của dự án. Chỉ kết quả có chữ ký mới tính là Đã chứng minh.",
+                "ciTitle": "CI GitHub",
+                "ciText": "Chỉ ký bằng bí mật dự án thì test và e2e vẫn là đang luyện. GitHub xác nhận lần chạy (OIDC) thì mới chứng minh.",
                 "ciLink": "Xem bí mật trong dự án",
                 "conceptState": {
                     "todo": "Chưa bắt đầu",
@@ -1187,11 +1184,12 @@
                     "code-read": "AI đọc code"
                 },
                 "noLesson": "Chưa có bài",
-                "legend": "Đang luyện: chạy trên máy qua relay. Đã chứng minh: CI GitHub ký OIDC, probe của server hoặc AI đọc code.",
+                "legend": "Đang luyện: chạy trên máy, hoặc CI GitHub chưa xác nhận. Đã chứng minh: CI được GitHub xác nhận (OIDC), probe của server hoặc AI đọc code.",
                 "conceptsEmpty": "Milestone này chưa có concept",
                 "openEvidence": "Mở bằng chứng",
+                "failingChip": "Chưa đạt",
                 "detailsLabel": "Cách chứng minh và lần chạy",
-                "howSummary": "4 bước, chỉ kết quả có chữ ký mới tính",
+                "howSummary": "4 bước, chạy trên máy chỉ tính là đang luyện",
                 "runsSummary": "{count} lần, mới nhất {when}",
                 "failingOne": "{concept} chưa đạt",
                 "failingMany": "{count} concept chưa đạt",
@@ -1234,7 +1232,6 @@
             },
             "pitch": {
                 "title": "Dự án",
-                "description": "Mang repo thật vào, chứng minh từng concept bằng chứng máy kiểm được, nhận dòng CV đã xác minh.",
                 "subscribe": "Đăng ký Premium",
                 "premiumNote": "Dự án nằm trong gói Premium",
                 "stepsTitle": "Từ repo của bạn đến dòng CV",
@@ -1245,7 +1242,7 @@
                     },
                     "prove": {
                         "title": "Chứng minh từng concept",
-                        "text": "Test, e2e, probe hoặc AI đọc code. CI ký OIDC mới tính."
+                        "text": "Test, e2e, probe hoặc AI đọc code. Chạy CI thì cần GitHub xác nhận."
                     },
                     "cv": {
                         "title": "Nhận dòng CV",
@@ -1267,8 +1264,8 @@
                         "text": "Chấm theo thang tiêu chí"
                     },
                     "ci": {
-                        "title": "CI có chữ ký",
-                        "text": "GitHub OIDC xác nhận"
+                        "title": "CI GitHub",
+                        "text": "GitHub xác nhận lần chạy"
                     }
                 }
             },
@@ -1283,7 +1280,7 @@
                 "probeRun": "Chạy probe",
                 "probeRunning": "Đang chạy...",
                 "ciTitle": "CI GitHub",
-                "ciEmpty": "Chưa có lượt chạy CI nào được ký. Đẩy code lên GitHub để Action gửi kết quả.",
+                "ciEmpty": "Chưa có lượt chạy CI nào. Đẩy code lên GitHub để Action gửi kết quả.",
                 "ciRun": "Lượt chạy",
                 "ciCommit": "Commit",
                 "ciVerdict": "Kết quả",
@@ -1367,10 +1364,10 @@
             },
             "evidence": {
                 "lesson-proved": "Bài đã chứng minh",
-                "signed-ci": "CI có chữ ký",
-                "server-probe": "Probe của server",
-                "graded-session": "Phiên đã chấm",
-                "judge": "Judge0 Accepted",
+                "ci-run": "CI được GitHub xác nhận",
+                "probe-run": "Probe của server",
+                "code-read": "AI đọc code",
+                "practice-pattern": "Judge0 Accepted",
                 "other": "Đã được StarCi kiểm tra"
             },
             "queue": {
@@ -1468,7 +1465,6 @@
                 "assigned": "Đã giao lại mục.",
                 "pageMeta": "{pending} mục đang chờ · {overdue} quá hạn",
                 "itemMeta": "{part} · {who} · {state}",
-                "queueEmptyMeta": "0 mục đang chờ",
                 "queueEmptyTitle": "Không còn mục nào chờ duyệt",
                 "queueEmptyText": "Mục mới sẽ hiện ở đây khi người học gửi duyệt.",
                 "queueErrorTitle": "Không tải được hàng đợi",
@@ -1495,6 +1491,13 @@
                 "revokedSub": "StarCi thu hồi ngày {date}. Dòng CV này không còn được xác nhận.",
                 "notFoundTitle": "Không tìm thấy mã xác minh",
                 "notFoundDescription": "Mã này không khớp với kinh nghiệm nào đã được StarCi xác minh.",
+                "proof": {
+                    "lesson-proved": "Bài học đã hoàn thành và được chứng minh",
+                    "ci-run": "Kiểm thử tự động đã đạt (CI được GitHub xác nhận)",
+                    "probe-run": "Máy chủ StarCi đã chạy thử bản triển khai",
+                    "code-read": "AI đã đọc và chấm mã nguồn",
+                    "practice-pattern": "Bài code đã qua máy chấm (Accepted)"
+                },
                 "part": "Phần học",
                 "evidence": "Bằng chứng",
                 "code": "Mã xác minh",
@@ -1520,7 +1523,7 @@
             "ways": {
                 "essentials": {
                     "title": "Essentials",
-                    "text": "Qua mọi ca Happy path và Unhappy path của một bài lab"
+                    "text": "Qua mọi ca bình thường và ca sự cố của một bài lab"
                 },
                 "projects": {
                     "title": "Dự án",
@@ -1537,7 +1540,7 @@
             },
             "emptyTabTitle": "Không có mục nào ở trạng thái này",
             "shown": "Công khai",
-            "hidden": "Riêng tư",
+            "shownHint": "Hiện trên hồ sơ",
             "copyLink": "Sao chép liên kết",
             "copiedLink": "Đã sao chép",
             "confirm": {
@@ -1551,7 +1554,7 @@
                 "failed": "Chưa nhận được kinh nghiệm này."
             },
             "claimText": "{accepted} bài Accepted, chưa nhận kinh nghiệm",
-            "noteVerified": "Ký {date} · {code}",
+            "noteVerified": "{role} ký {date}",
             "noteSent": "Gửi {date} · hạn trả lời {due}",
             "noteGraded": "Chấm {date}",
             "noteReturned": "Trả {date}",
@@ -1563,7 +1566,6 @@
             "gradePass": "Đạt",
             "gradeFail": "Chưa đạt",
             "defenseChip": "{count} câu bảo vệ",
-            "signerChip": "{role} ký",
             "errorTitle": "Không tải được danh sách kinh nghiệm",
             "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
             "moment": "{date}, {time}",
@@ -1584,12 +1586,12 @@
             "offline": "Ngoại tuyến",
             "lastSeen": "{platform} · nối {paired} · thấy {when}",
             "revoke": "Thu hồi",
-            "rulesTitle": "CLI làm được gì",
+            "rulesTitle": "StarCi Relay làm được gì",
             "closeLabel": "Đóng",
             "allowed": "Được",
             "denied": "Không",
             "pageHeading": "Máy của bạn",
-            "pageSub": "CLI chạy bài có code trên máy bạn",
+            "pageSub": "StarCi Relay chạy bài có code trên máy bạn",
             "connect": "Kết nối máy",
             "connectTitle": "Kết nối máy",
             "pairedTitle": "Máy đã nối",
@@ -1635,7 +1637,7 @@
             "previewName": "Tên máy",
             "previewSystem": "Hệ điều hành",
             "previewExpires": "Mã hết hạn",
-            "previewHint": "Chỉ xác nhận nếu đây đúng là máy bạn vừa chạy CLI.",
+            "previewHint": "Chỉ xác nhận nếu đây đúng là máy bạn vừa chạy StarCi Relay.",
             "cancel": "Huỷ",
             "limitTitle": "Gói miễn phí nối được {limit} máy",
             "limitText": "Thu hồi máy cũ hoặc nâng cấp Premium để nối tối đa {premium} máy.",
@@ -1713,7 +1715,7 @@
                     }
                 }
             },
-            "guideLabel": "Hướng dẫn và giới hạn của CLI",
+            "guideLabel": "Hướng dẫn và giới hạn của StarCi Relay",
             "connectMoreTitle": "Kết nối thêm máy",
             "connectMoreSummary": "3 bước: cài, đăng nhập, nhập mã ở đây",
             "installSummary": "{count} bước, cần Node.js 22 trở lên",
@@ -1732,7 +1734,7 @@
             "tokensLimit": "Mỗi người giữ tối đa 5 mã cùng lúc. Thu hồi một mã là nó ngừng chạy ngay.",
             "tokensError": "Chưa tải được danh sách mã",
             "nameLabel": "Tên mã",
-            "namePlaceholder": "Claude",
+            "namePlaceholder": "Ví dụ: Claude trên MacBook",
             "create": "Tạo mã",
             "creating": "Đang tạo…",
             "createNeedsName": "Nhập tên mã trước khi bấm Tạo mã.",
@@ -1747,7 +1749,7 @@
             "cannotTitle": "AI không bao giờ thấy",
             "cannotText": "Bài test ẩn, bài nộp mẫu, đáp án của rubric, bằng chứng mong đợi và các lỗi bơm của Sự cố. AI giúp bạn sửa code của chính bạn là được; trạng thái Đã chứng minh vẫn chỉ đến từ CI có GitHub OIDC.",
             "oauthNote": "Hiện kết nối bằng mã truy cập cá nhân (Bearer), dùng được ngay với Claude Code và các ứng dụng cho phép thêm tiêu đề. Đăng nhập OAuth cho Claude web và ChatGPT sẽ đến ở bước sau.",
-            "guidesTitle": "Cách thêm connector",
+            "guidesTitle": "Cách nối công cụ",
             "error": {
                 "limit": "Bạn đã tạo đủ 5 mã. Thu hồi một mã rồi tạo lại.",
                 "name": "Tên mã không hợp lệ (1 đến 60 ký tự).",
@@ -1927,7 +1929,7 @@
                 "lockedText": "Làm cho chặng trước xanh hết thì hướng dẫn của chặng này mở ra.",
                 "keysLabel": "Key cần có trong .env",
                 "repoTitle": "Kết nối repo để chứng minh",
-                "repoText": "Kết quả chạy trên máy bạn chỉ tính là đang luyện. Muốn được chứng minh, build cần chạy trong CI có chữ ký của repo GitHub của bạn.",
+                "repoText": "Kết quả chạy trên máy bạn chỉ tính là đang luyện. Muốn được chứng minh, build cần chạy trên CI của repo GitHub và được GitHub xác nhận.",
                 "repoBound": "Đã kết nối",
                 "repoUnbound": "Chưa kết nối",
                 "repoField": "Repo GitHub",
@@ -2036,7 +2038,7 @@
                 "avatarLabel": "Ảnh đại diện",
                 "upload": "Chọn ảnh",
                 "remove": "Xoá ảnh",
-                "avatarHint": "PNG, JPEG hoặc WebP, tối đa {size}.",
+                "avatarHint": "PNG, JPEG hoặc WebP, tối đa {size}. Đổi ảnh là lưu ngay.",
                 "nameLabel": "Tên hiển thị",
                 "unnamed": "Chưa đặt tên",
                 "namePlaceholder": "Tên bạn muốn hiện",
@@ -2082,11 +2084,11 @@
                 "verified": "Đã xác minh",
                 "emptyTitle": "Chưa có dòng CV nào",
                 "emptyAction": "Xem việc có thể làm",
-                "caption": "Cần {min} dòng đã xác minh để được giới thiệu việc làm.",
+                "caption": "Cần {min} kinh nghiệm xác minh để được giới thiệu việc làm.",
                 "lineHidden": "Không hiện trên CV công khai",
-                "lineCopy": "Sao chép liên kết",
+                "lineCopy": "Sao chép liên kết xác minh",
                 "lineCopied": "Đã sao chép liên kết",
-                "captionNoLines": "Cần {min} dòng đã xác minh để được giới thiệu việc làm. Liên kết CV xuất hiện ở đây khi có dòng đầu tiên."
+                "captionNoLines": "Cần {min} kinh nghiệm xác minh để được giới thiệu việc làm. Liên kết CV xuất hiện ở đây khi có dòng đầu tiên."
             },
             "account": {
                 "devices": {
@@ -2141,7 +2143,7 @@
             },
             "saved": {
                 "title": "Đã cập nhật hồ sơ",
-                "text": "Ảnh và tên mới hiện ở thanh trên và trên CV công khai."
+                "text": "Ảnh và tên mới được dùng trên CV công khai."
             },
             "remove": {
                 "title": "Xoá ảnh đại diện?",
@@ -2185,9 +2187,8 @@
                 "label": "Tóm tắt tiến độ",
                 "proved": "Khái niệm đã chứng minh",
                 "streak": "Chuỗi ngày",
-                "builds": "Bản dựng đã xong",
-                "days": "ngày",
-                "accepted": "Bài Accepted"
+                "builds": "Bản dựng đã chứng minh",
+                "days": "ngày"
             },
             "harness": {
                 "title": "Harness",
@@ -2217,7 +2218,7 @@
                 "project": "{proved}/{total} khái niệm, {done}/{milestones} cột mốc",
                 "empty": "Chưa có dự án nào.",
                 "pitchTitle": "Dự án dành cho gói Premium",
-                "pitchBody": "Dự án chấm bài làm thật bằng CI có chữ ký.",
+                "pitchBody": "Dự án chấm bài làm thật: CI được GitHub xác nhận, server gọi thử, AI đọc code.",
                 "pitchCta": "Xem Premium",
                 "pitchSummary": "Cần Premium",
                 "summary": "{proved}/{total} khái niệm đã chứng minh"
@@ -2232,7 +2233,7 @@
                 "longest": "Chuỗi dài nhất",
                 "today": "Hôm nay đã tính vào chuỗi",
                 "notToday": "Hôm nay chưa tính vào chuỗi",
-                "summary": "{due} thẻ đến hạn, chuỗi {streak} ngày"
+                "summary": "{due} thẻ đến hạn"
             },
             "activity": {
                 "title": "Hoạt động gần đây",
@@ -2304,11 +2305,12 @@
             "figSigned": "Dòng đã ký",
             "figEssentials": "Essentials",
             "figProjects": "Dự án",
-            "figPractice": "Harness · Luyện code",
             "neutralName": "Học viên StarCi",
             "more": "Xem thêm {count, plural, other {# dòng}}",
             "verify": "Xác minh",
-            "aiGraded": "AI chấm đạt",
+            "aiAll": "Mọi dòng đều được AI chấm đạt.",
+            "proofAll": "Dòng nào cũng luyện xong ({kinds}) và được AI chấm đạt.",
+            "publicProfile": "Hồ sơ trên StarCi",
             "proof": "Luyện xong: {kinds}",
             "evidence": {
                 "ci-attested": "CI đã chứng thực",
@@ -2364,7 +2366,9 @@
         "courseLab": {
             "setup": {
                 "title": "Cài lab lên máy bạn",
-                "note": "Code chạy trên máy bạn và không rời máy. Relay là chương trình nhỏ nối máy bạn với trang này: nó tải code bài về, bật các service bằng Docker, chạy từng ca rồi báo kết quả lên đây. Các service chiếm vài cổng trên máy (trang Kiến trúc ghi cổng của từng service): cổng nào đang bận thì tắt chương trình đó trước khi dựng lab. Thư mục bài là một git repo: commit code của bạn trước khi nộp.",
+                "note": "Code chạy trên máy bạn và không rời máy. Relay là chương trình nhỏ nối máy bạn với trang này: nó tải code bài về, bật các service bằng Docker, chạy từng ca rồi báo kết quả lên đây.",
+                "portNote": "Các service chiếm vài cổng trên máy (trang Kiến trúc ghi cổng của từng service): cổng nào đang bận thì tắt chương trình đó trước khi dựng lab.",
+                "restart": "Dựng lại lab",
                 "osTabs": "Hệ điều hành của bạn",
                 "os": {
                     "windows": {
@@ -2392,7 +2396,7 @@
                 "mcpTitle": "Trợ giảng AI trong editor",
                 "mcpNote": "Chạy lệnh dưới đây trong thư mục bài. AI của bạn (Claude, ChatGPT) đọc được kết quả chạy thật, mở gợi ý và nhờ máy bạn chạy lại.",
                 "dirLabel": "Thư mục trên máy bạn",
-                "dirNote": "Relay tải code bài vào thư mục này. Code là của bạn, học xong mang về luôn.",
+                "dirNote": "Relay tải code bài vào thư mục này. Code là của bạn, học xong mang về luôn. Thư mục bài là một git repo: commit code của bạn trước khi nộp.",
                 "dirInvalid": "Thư mục chưa dùng được: cần một dòng, không để trống, tối đa 260 ký tự.",
                 "start": "Tải code và dựng lab",
                 "starting": "Đang dựng lab…",
@@ -2583,15 +2587,10 @@
             "codeLeadOne": "File `{path}` nằm trong `{service}`: nó gửi lần lượt {requests} request tới các service khác. Đây là file duy nhất bạn sửa trong bài.",
             "codeLeadMany": "Bạn sửa {count} file trong {services}:",
             "mark": "Dòng {line} gửi request {request}",
-            "requestsLabel": "Các request mà code của bạn gửi",
-            "numberColumn": "#",
-            "callColumn": "Hàm",
-            "endpointColumn": "Endpoint",
-            "doesColumn": "Nghiệp vụ",
             "situationsTitle": "Các tình huống kiểm tra",
-            "situationsNote": "Mỗi ca bật một tình huống trên hệ thống của bạn. Bạn chạy các ca happy path trước, rồi tới các ca unhappy path.",
-            "situationsHappy": "Happy path",
-            "situationsUnhappy": "Unhappy path",
+            "situationsNote": "Mỗi ca bật một tình huống trên hệ thống của bạn. Bạn chạy các ca bình thường trước, rồi tới các ca sự cố.",
+            "situationsHappy": "Ca bình thường",
+            "situationsUnhappy": "Ca sự cố",
             "noChaos": "Không có sự cố nào",
             "empty": "Bài này chưa có trang kiến trúc"
         },
@@ -2605,7 +2604,7 @@
             "pageTitle": "Bài lab",
             "shell": {
                 "title": "Lab {lab}",
-                "meta": "{services} service · {happy} ca happy path · {unhappy} ca unhappy path",
+                "meta": "{services} service · {happy} ca bình thường · {unhappy} ca sự cố",
                 "breadcrumbs": "Đường dẫn",
                 "essentials": "Essentials",
                 "upgrade": "Xem Premium",
@@ -2616,15 +2615,15 @@
             "pages": {
                 "intro": "Giới thiệu",
                 "setup": "Cài đặt",
-                "happy": "Happy path",
-                "unhappy": "Unhappy path",
+                "happy": "Ca bình thường",
+                "unhappy": "Ca sự cố",
                 "pattern": "Tổng kết",
                 "submit": "Nộp bài"
             },
             "next": {
                 "intro": "Bắt đầu cài đặt",
-                "architecture": "Sang Happy path",
-                "happy": "Sang ca sự cố đầu tiên"
+                "architecture": "Sang ca bình thường",
+                "happy": "Sang ca sự cố"
             },
             "intro": {
                 "entry": "Frontend",
@@ -2634,7 +2633,7 @@
                 "explainerAlt": "Sơ đồ giải thích {title}",
                 "labTitle": "Bài lab trên máy bạn",
                 "labFigure": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
-                "labMeta": "{services} service · {happy} ca happy path · {unhappy} ca unhappy path",
+                "labMeta": "{services} service · {happy} ca bình thường · {unhappy} ca sự cố",
                 "labMore": "+ {count} ca",
                 "labStart": "Bắt đầu cài đặt",
                 "labCaption": "Sửa một file tới khi cả {total} ca đều qua",
@@ -2653,8 +2652,8 @@
                 "empty": "Chưa có nội dung"
             },
             "loop": {
-                "happyTitle": "Happy path · {green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
-                "unhappyTitle": "Unhappy path · {green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
+                "happyTitle": "Ca bình thường · {green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
+                "unhappyTitle": "Ca sự cố · {green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
                 "countLine": "{green} trên {total} ca đã qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
                 "empty": "Bài này chưa có ca nào.",
                 "situationTitle": "Tình huống",
@@ -2668,7 +2667,7 @@
                 "openHint": "Xem gợi ý {level}",
                 "hintTitle": "Gợi ý {level}",
                 "lockedNote": "Mở khi ca trước qua.",
-                "lockedNoteFirst": "Mở khi các ca happy path qua.",
+                "lockedNoteFirst": "Mở khi các ca bình thường qua.",
                 "lockedNoteHappy": "Mở khi ca trước qua.",
                 "runTitle": "Chạy ca này",
                 "runNote": "Gõ lệnh trong thư mục bài. Relay chạy ca này và các ca trước nó, rồi báo kết quả lên trang.",
@@ -2677,9 +2676,9 @@
                 "resetTitle": "Lấy lời giải",
                 "resetNote": "Tải lời giải của ca này về máy bạn.",
                 "resetWarning": "File của bạn không mất: relay cất nó sang nhánh cua-toi-luu-{caseId} trước khi đổi.",
-                "happyIntro": "Code ban đầu còn sai vài chỗ nhỏ, kể cả ở happy path. Chạy từng ca, xem điều nào còn đỏ, sửa nhỏ trong file của bạn rồi chạy lại tới khi mọi ca đều qua.",
+                "happyIntro": "Code ban đầu còn sai vài chỗ nhỏ, kể cả ở ca bình thường. Chạy từng ca, xem điều nào còn đỏ, sửa nhỏ trong file của bạn rồi chạy lại tới khi mọi ca đều qua.",
                 "unhappyIntro": "Mỗi ca là một câu hỏi đào sâu mà Thầy StarCi hay hỏi tiếp. Bạn chạy ca, xem điều kiện nào chưa đạt, sửa file rồi chạy lại cho tới khi qua. Qua ca này thì ca sau mới mở.",
-                "happyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì mở Unhappy path",
+                "happyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì mở Ca sự cố",
                 "unhappyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì mở Tổng kết",
                 "timeline": {
                     "title": "Chuyện vừa xảy ra",
@@ -2736,10 +2735,11 @@
                 "answerOpenTitle": "Câu trả lời trọn vẹn cho câu phỏng vấn",
                 "didLabel": "Bạn đã làm",
                 "gainLabel": "Users được lợi",
-                "lockedNote": "Bạn chưa qua ca này. Qua ở trang Unhappy path thì phần này sẽ hiện.",
+                "lockedNote": "Bạn chưa qua ca này. Qua ở trang Ca sự cố thì phần này sẽ hiện.",
                 "green": "Đã qua",
                 "open": "Chưa qua",
                 "labTitle": "Sẵn sàng nộp bài",
+                "labPassedTitle": "Đã qua bài",
                 "labStart": "Sang Nộp bài",
                 "labCaption": "Nộp bài khi cả {total} ca đều qua ở lần chạy mới nhất"
             },
@@ -2762,16 +2762,16 @@
             },
             "missing": {
                 "setupTitle": "Lab chưa dựng xong trên máy bạn",
-                "setupText": "Các ca happy path chạy trên máy bạn, nên cần lab đã dựng xong ở trang Cài đặt. Bạn vẫn đọc được trang này.",
+                "setupText": "Các ca bình thường chạy trên máy bạn, nên cần lab đã dựng xong ở trang Cài đặt. Bạn vẫn đọc được trang này.",
                 "setupAction": "Về Cài đặt",
-                "happyTitle": "Còn {count} ca happy path chưa qua",
-                "happyText": "Các ca sự cố chạy tiếp sau happy path. Bạn vẫn đọc được trang này.",
-                "happyAction": "Về Happy path",
+                "happyTitle": "Còn {count} ca bình thường chưa qua",
+                "happyText": "Các ca sự cố chạy tiếp sau các ca bình thường. Bạn vẫn đọc được trang này.",
+                "happyAction": "Về ca bình thường",
                 "unhappyTitle": "Còn {count} ca chưa qua",
                 "unhappyText": "Trang này kể lại và gọi tên những gì bạn đã làm qua các ca; ca nào chưa qua thì còn thiếu một phần. Bạn vẫn đọc được trang này.",
-                "unhappyAction": "Về Unhappy path",
+                "unhappyAction": "Về ca sự cố",
                 "submitTitle": "Còn {count} ca chưa qua",
-                "submitText": "Bài nộp chấm cả happy path lẫn unhappy path. Bạn vẫn đọc được trang này.",
+                "submitText": "Bài nộp chấm cả ca bình thường lẫn ca sự cố. Bạn vẫn đọc được trang này.",
                 "submitAction": "Về ca chưa qua"
             },
             "hintFailure": {
@@ -2811,6 +2811,7 @@
                 "learnsLabel": "Hiểu thêm",
                 "shiftLabel": "Tư duy đổi",
                 "interviewLabel": "Thêm cho câu trả lời phỏng vấn",
+                "warningsTitle": "Cảnh báo ở từng ca",
                 "topTitle": "Những chỗ cần sửa trước",
                 "allTitle": "Mọi chỗ vấp, theo trang",
                 "findingsEmpty": "Chưa có chỗ vấp nào.",
@@ -2836,12 +2837,12 @@
                     "low": "Tác động thấp"
                 },
                 "caseKind": {
-                    "happy": "Happy path",
-                    "unhappy": "Unhappy path"
+                    "happy": "Ca bình thường",
+                    "unhappy": "Ca sự cố"
                 },
                 "pathKind": {
-                    "happy": "Happy",
-                    "unhappy": "Unhappy"
+                    "happy": "Bình thường",
+                    "unhappy": "Sự cố"
                 },
                 "pathNoFault": "Không có sự cố",
                 "pathImpact": {

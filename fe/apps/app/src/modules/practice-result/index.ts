@@ -25,7 +25,9 @@ export const isUnsettled = (submission: PracticeSubmissionView | undefined): boo
 
 /** The words the result is built with, resolved by the block. */
 export type PracticeResultWords = {
-    readonly testStatuses: Readonly<Record<string, string>>
+    /** The word on a test that passed, and on one that did not. */
+    readonly passed: string
+    readonly failed: string
     readonly example: (position: number) => string
     readonly hidden: (position: number) => string
     readonly notRun: string
@@ -71,7 +73,9 @@ const testRowsOf = (
                 test.index < 2 && example !== undefined ? words.example(test.index + 1) : words.hidden(test.index + 1),
             status: "done",
             isPassed: test.passed,
-            meta: usageOf(test.timeMs, test.memoryKb) || (words.testStatuses[test.status] ?? test.status),
+            meta: [test.passed ? words.passed : words.failed, usageOf(test.timeMs, test.memoryKb)]
+                .filter((part) => part !== "")
+                .join(" · "),
             example,
         }
     })

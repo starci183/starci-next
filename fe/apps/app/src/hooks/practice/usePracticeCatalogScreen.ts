@@ -25,7 +25,11 @@ export type PracticeCatalogFilter = "all" | "doing" | "new" | "done"
 /** The problem the learner left unfinished, in words. */
 export type PracticeResumeView = { readonly title: string; readonly description: string; readonly href: string }
 
-type PracticeCatalogScreenPropsFilterOptionsItem = { readonly value: string; readonly label: string; readonly count: number }
+type PracticeCatalogScreenPropsFilterOptionsItem = {
+    readonly value: string
+    readonly label: string
+    readonly count: number
+}
 
 type PracticeCatalogScreenOn = {
     readonly retry: () => void
@@ -35,18 +39,18 @@ type PracticeCatalogScreenOn = {
 }
 
 type PracticeCatalogScreenProps = {
-        readonly header: PracticeCatalogHeader
-        readonly slot: DataSlot<ReadonlyArray<PracticePatternItemView>>
-        readonly placeholder: ReadonlyArray<PracticePatternItemView>
-        readonly slotLabels: SlotLabels
-        readonly errorDescription: string
-        readonly labels: PracticeCatalogLabels
-        readonly resume: PracticeResumeView | null
-        readonly isFirstVisit: boolean
-        readonly query: string
-        readonly filter: PracticeCatalogFilter
-        readonly filterOptions: ReadonlyArray<PracticeCatalogScreenPropsFilterOptionsItem>
-    }
+    readonly header: PracticeCatalogHeader
+    readonly slot: DataSlot<ReadonlyArray<PracticePatternItemView>>
+    readonly placeholder: ReadonlyArray<PracticePatternItemView>
+    readonly slotLabels: SlotLabels
+    readonly errorDescription: string
+    readonly labels: PracticeCatalogLabels
+    readonly resume: PracticeResumeView | null
+    readonly isFirstVisit: boolean
+    readonly query: string
+    readonly filter: PracticeCatalogFilter
+    readonly filterOptions: ReadonlyArray<PracticeCatalogScreenPropsFilterOptionsItem>
+}
 
 /** The Practice catalog screen: every number and word resolved, the filter state and its commands. */
 export type PracticeCatalogScreen = {
@@ -95,7 +99,11 @@ const resumeViewOf = (
     const description =
         resumeRead.failedTestIndex === null
             ? t("resumeLine", { pattern: resumeRead.patternTitle, attempts: resumeRead.attempts })
-            : t("resumeLineTest", { pattern: resumeRead.patternTitle, attempts: resumeRead.attempts, test: resumeRead.failedTestIndex + 1 })
+            : t("resumeLineTest", {
+                  pattern: resumeRead.patternTitle,
+                  attempts: resumeRead.attempts,
+                  test: resumeRead.failedTestIndex + 1,
+              })
     return { title: resumeRead.title, description, href: practiceProblemPath(resumeRead.slug) }
 }
 
@@ -151,6 +159,7 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
         total,
         accepted,
         target,
+        hasResume: resumeRead !== null,
     })
     return {
         props: {

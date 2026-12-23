@@ -4,14 +4,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl"
 import type { ReviewItemView, ReviewQueueView } from "@/hooks/swr"
 import { reviewItemPath } from "@/modules/routes"
 import type { ReviewPreviewView, ReviewQueueScreenView } from "@/modules/types"
-import {
-    crumbOf,
-    itemNameOf,
-    itemShortNameOf,
-    plainLineOf,
-    slaToneOf,
-    runStateOf,
-} from "./experience.shared"
+import { crumbOf, itemNameOf, itemShortNameOf, plainLineOf, slaToneOf, runStateOf } from "./experience.shared"
 import {
     daysUntil,
     reviewerRowsOf,
@@ -100,7 +93,9 @@ const slaLabelOf = (item: QueueItem, context: ReviewQueueContext): string =>
 const dueOf = (item: QueueItem, context: ReviewQueueContext): string | undefined => {
     if (!item.dueAt) return undefined
     const left = daysLeftOf(item, context)
-    return left === undefined ? undefined : context.t("dueAtWithDaysLeft", { date: context.words.date(item.dueAt), left })
+    return left === undefined
+        ? undefined
+        : context.t("dueAtWithDaysLeft", { date: context.words.date(item.dueAt), left })
 }
 
 /** The heading of one item's page: its short name, the crumb cut from it, and the part, learner and state under it. */
@@ -166,8 +161,8 @@ export interface ReviewQueueViews {
     readonly queue: (read: ReviewQueueView, selected: string | undefined) => ReviewQueueScreenView
     /** The heading of one item's page. */
     readonly itemHeader: (item: QueueItem) => ReviewItemHeaderView
-    /** The summary line under the queue heading: how many wait and how many are overdue, or that none waits. */
-    readonly pageMeta: (read: ReviewQueueView) => string
+    /** The line under the page title while something is overdue: how many wait and how many are late. */
+    readonly pageMeta: (read: ReviewQueueView) => string | undefined
     /** The reviewer appointments of the Reviewers view. */
     readonly reviewers: (appointed: AppointedReviewers, tabs: ReviewQueueScreenView["tabs"]) => ReviewQueueScreenView
 }
@@ -184,8 +179,8 @@ export const useReviewQueueViews = (isTeacher: boolean): ReviewQueueViews => {
         queue: (read, selected) => queueViewOf(read, selected, context),
         itemHeader: (item) => itemHeaderOf(item, context),
         pageMeta: (read) =>
-            read.counts.pending === 0 && read.counts.overdue === 0
-                ? t("queueEmptyMeta")
+            read.counts.overdue === 0
+                ? undefined
                 : t("pageMeta", { pending: read.counts.pending, overdue: read.counts.overdue }),
         reviewers: (appointed, tabs) => ({
             count: "",

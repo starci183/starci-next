@@ -79,7 +79,12 @@ const brokenOf = (t: Translate, project: ProjectRead): ProjectDetailView["broken
     if (redRun.length === 0 && probes.length === 0) return undefined
     return {
         title: t("detail.brokenTitle"),
-        description: [...redRun, ...probes.map((probe) => probe.text), t("detail.brokenCost")]
+        // a probe line says it is the server's probe, the one the notice's button runs again
+        description: [
+            ...redRun,
+            ...probes.map((probe) => t("detail.brokenProbe", { reason: probe.text })),
+            t("detail.brokenCost"),
+        ]
             .map((line) => line.replace(/\.$/, ""))
             .join(". ")
             .concat("."),
@@ -140,7 +145,10 @@ export const projectDetailViewOf = (t: Translate, project: ProjectRead): Project
         ci:
             ci === null
                 ? { label: t("detail.ciNotAttested"), state: undefined }
-                : { label: t(ci.passed ? "detail.ciAttested" : "detail.ciAttestedFailed"), state: ci.passed ? "done" : "error" },
+                : {
+                      label: t(ci.passed ? "detail.ciAttested" : "detail.ciAttestedFailed"),
+                      state: ci.passed ? "done" : "error",
+                  },
         ciLine: ci === null ? t("detail.ciNone") : t("detail.ciRun", { commit: ci.commit }),
         deployedUrl: project.deployedUrl ?? "",
         ...(broken === undefined ? {} : { broken }),

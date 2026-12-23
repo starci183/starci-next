@@ -19,11 +19,13 @@ export const reviewOf = (t: ProgressTranslate, data: LearnerProgress["review"]):
     data === null
         ? null
         : {
-              summary: t("review.summary", { due: data.due, streak: data.streak }),
+              summary: t("review.summary", { due: data.due }),
               lists: [],
               figures: {
                   title: t("review.title"),
-                  ...(HIDDEN_SHARDS.has("review") ? {} : { link: { label: t("review.open"), href: APP_ROUTES.review } }),
+                  ...(HIDDEN_SHARDS.has("review")
+                      ? {}
+                      : { link: { label: t("review.open"), href: APP_ROUTES.review } }),
                   items: [
                       dueFigureOf(t, data),
                       { id: "done", term: t("review.doneToday"), value: data.doneToday, unit: `/${data.goalDaily}` },

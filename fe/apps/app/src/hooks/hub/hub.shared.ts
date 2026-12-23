@@ -1,64 +1,10 @@
-import type {
-    HubDayView, HubExperienceView, HubGoalEditorLabels, HubNextLabels, HubNextView, HubPartView,
-    HubPartsLabels, HubPathLabels, HubPathView, HubStreakLabels, HubStreakView, HubTodayRow,
-} from "@starci-next/ui"
+import type { HubDayView, HubNextView, HubPartView, HubPathView, HubStreakView, HubTodayRow } from "@starci-next/ui"
+import type { HubWords, HubScreen } from "@/modules/types"
+
 import type { LearnerHub } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
 
-/** The words the hub is built with, resolved by the block from the `app.hub` catalog. */
-export type HubWords = {
-    /** The page subtitle, from the real number of learning parts ("5 learning parts, one streak"). */
-    readonly pageSubtitle: (count: number) => string
-    readonly streakUnit: (count: number) => string
-    readonly streakLine: (week: string, longest: number, freezes: number) => string
-    readonly weekValue: (done: number, goal: number) => string
-    readonly goalValue: (days: number) => string
-    readonly daysSummary: (studied: number) => string
-    readonly pendingLine: (count: number) => string
-    readonly dayCounted: string
-    readonly dayMissed: string
-    readonly dayFreeze: string
-    readonly dayToday: string
-    readonly weekday: Readonly<Record<"sun" | "mon" | "tue" | "wed" | "thu" | "fri" | "sat", string>>
-    readonly todayLeft: (count: number) => string
-}
-
-type HubScreenExperience = { readonly verified: number; readonly pendingLine: string }
-
-/** The hub as it is drawn, every word resolved. */
-export type HubScreen = {
-    /** The page subtitle, counting the learning parts the read carries. */
-    readonly subtitle: string
-    /** The first thing left today, or undefined when today is done. */
-    readonly next: HubNextView | undefined
-    /** The caption of the today list: how many things are left to keep the streak (the next one included). */
-    readonly todayTitle: string
-    /** The things left today after the next one. */
-    readonly today: ReadonlyArray<HubTodayRow>
-    /** Every learning part in the hub's order. */
-    readonly parts: ReadonlyArray<HubPartView>
-    readonly path: HubPathView | undefined
-    readonly streak: HubStreakView
-    /** The verified count and the waiting line, summed over the learning parts. */
-    readonly experience: HubScreenExperience
-}
-
-type HubLabelSetSignedOut = { readonly title: string; readonly body: string; readonly action: string }
-type HubLabelSetGuide = { readonly trigger: string; readonly title: string; readonly description: string; readonly close: string }
-
-/** The fixed words of the hub screen. */
-export type HubLabelSet = {
-    readonly pageTitle: string
-    readonly path: HubPathLabels
-    readonly next: HubNextLabels
-    readonly todayLabel: string
-    readonly parts: HubPartsLabels
-    readonly streak: HubStreakLabels
-    readonly goal: HubGoalEditorLabels
-    readonly experience: Omit<HubExperienceView, "verified" | "pendingLine">
-    readonly guide: HubLabelSetGuide
-    readonly signedOut: HubLabelSetSignedOut
-}
+export type { HubWords, HubScreen, HubLabelSet } from "@/modules/types"
 
 /** One learning part of the read. */
 type HubShard = LearnerHub["shards"][number]
@@ -82,7 +28,12 @@ const dayStateOf = (counted: boolean, freezeUsed: boolean, isLast: boolean): Hub
 
 /** The seven days of the strip. */
 const daysOf = (hub: LearnerHub, words: HubWords): ReadonlyArray<HubDayView> => {
-    const spoken = { counted: words.dayCounted, freeze: words.dayFreeze, today: words.dayToday, missed: words.dayMissed }
+    const spoken = {
+        counted: words.dayCounted,
+        freeze: words.dayFreeze,
+        today: words.dayToday,
+        missed: words.dayMissed,
+    }
     const last = hub.streak.days.length - 1
     return hub.streak.days.map((entry, index) => {
         const state = dayStateOf(entry.counted, entry.freezeUsed, index === last)
@@ -91,7 +42,8 @@ const daysOf = (hub: LearnerHub, words: HubWords): ReadonlyArray<HubDayView> => 
 }
 
 /** The stored week against its goal, in words. */
-const weekOf = (hub: LearnerHub, words: HubWords): string => words.weekValue(hub.streak.week.activeDays, hub.streak.week.goal)
+const weekOf = (hub: LearnerHub, words: HubWords): string =>
+    words.weekValue(hub.streak.week.activeDays, hub.streak.week.goal)
 
 /** The streak: the run as a figure with its unit, one line (week, best run, freezes), the week against its goal and the strip. */
 const streakOf = (hub: LearnerHub, words: HubWords): HubStreakView => ({
@@ -121,7 +73,8 @@ const pathOf = (hub: LearnerHub): HubPathView | undefined =>
 const shardsInOrder = (hub: LearnerHub): ReadonlyArray<HubShard> => [...hub.shards].sort((a, b) => a.order - b.order)
 
 /** The part a today entry belongs to, when the read carries it. */
-const shardOf = (hub: LearnerHub, entry: HubTodayEntry): HubShard | undefined => hub.shards.find((shard) => shard.shard === entry.shard)
+const shardOf = (hub: LearnerHub, entry: HubTodayEntry): HubShard | undefined =>
+    hub.shards.find((shard) => shard.shard === entry.shard)
 
 /** The stored count behind a part's line, only when the part has a total to measure against; never invented. */
 const meterOf = (shard: HubShard): HubPartView["meter"] => {
@@ -183,7 +136,7 @@ export const hubScreenOf = (read: LearnerHub, words: HubWords): HubScreen => scr
 const screenOf = (hub: LearnerHub, words: HubWords): HubScreen => ({
     subtitle: words.pageSubtitle(hub.shards.length),
     next: nextOf(hub),
-    todayTitle: words.todayLeft(hub.today.length),
+    todayTitle: words.todayLeft,
     today: hub.today.slice(1).map((entry, index) => todayRowOf(hub, entry, index + 1)),
     parts: shardsInOrder(hub).map((shard) => partOf(shard)),
     path: pathOf(hub),

@@ -28,6 +28,6 @@ export const useHubWords = (): HubWords => {
             fri: t("streak.weekdays.fri"),
             sat: t("streak.weekdays.sat"),
         },
-        todayLeft: (count) => t("today.titleLeft", { count }),
+        todayLeft: t("today.titleLeft"),
     }
 }
