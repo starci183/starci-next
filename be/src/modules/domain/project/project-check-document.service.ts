@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util"
 import { Injectable } from "@nestjs/common"
 import { In, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
@@ -58,13 +59,13 @@ export class ProjectCheckDocumentService {
         @InjectClock() private readonly clock: Clock,
     ) {}
 
-    /** Compares a candidate document with the stored row to determine seed outcome. */
+    /** Compares a candidate document with the stored row, whatever the order of the keys: a jsonb column does not keep it. */
     async planDocument(set: string, key: string, record: Record<string, unknown>): Promise<SeedOutcome> {
         const held = await this.entityManager.findOne(ProjectCheckDocumentEntity, {
             where: { documentSet: set, documentKey: key },
         })
         if (held === null) return "created"
-        return JSON.stringify(held.body) === JSON.stringify(record) ? "unchanged" : "updated"
+        return isDeepStrictEqual(held.body, record) ? "unchanged" : "updated"
     }
 
     /** Upserts a check-set document by set and key. */

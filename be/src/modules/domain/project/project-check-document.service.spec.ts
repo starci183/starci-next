@@ -75,6 +75,19 @@ describe("ProjectCheckDocumentService against stored rows", () => {
         )
     })
 
+    it("plans unchanged for a body whose keys the jsonb column gives back in its own order", async () => {
+        const body = { id: "health", data: { path: "/", expect: [1, 2] }, text: "id: health" }
+        const held = Object.assign(new ProjectCheckDocumentEntity(), {
+            body: { id: "health", data: { expect: [1, 2], path: "/" }, text: "id: health" },
+        })
+        const { service } = await buildWith(held)
+
+        await expect(service.planDocument(CHECK_DOCUMENT_SETS.probes, "health", body)).resolves.toBe("unchanged")
+        await expect(
+            service.planDocument(CHECK_DOCUMENT_SETS.probes, "health", { ...body, data: { path: "/", expect: [2, 1] } }),
+        ).resolves.toBe("updated")
+    })
+
     it("upserts onto the held row with the new body and the clock's time", async () => {
         const held = Object.assign(new ProjectCheckDocumentEntity(), { id: "row-1", body: { text: "x" } })
         const { service, em } = await buildWith(held)
