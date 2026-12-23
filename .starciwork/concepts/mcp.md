@@ -1,14 +1,14 @@
 # mcp
 
 The StarCi Next MCP server is how a learner studies a lesson with their own Claude or ChatGPT: the AI reads what the learner may read,
-sees the learner's own runs, and asks the learner's machine to re-run a scenario. It is a module of core, in the process of the relay,
-and every lesson has it without a line of its own because every tool reads by `lessonId`.
+sees the learner's own runs, and asks the learner's machine to re-run a scenario. It is a module of learning-api (the relay runs in
+career-api), and every lesson has it without a line of its own because every tool reads by `lessonId`.
 
 ## Terms
 - **Access token**: a personal token (`scmcp_…`) the learner creates on `/connect`, shown once and kept only as a digest; the AI client
   sends it as `Authorization: Bearer`. It acts for exactly one learner. *Not to confuse with* a device token of the relay.
 - **Source tree**: the files of `essentials/<topic>/<lesson>/source/` of the seed repository (TypeScript only) as the live lesson version holds them, at the
-  content commit it was imported at, read through `LessonSourceTreeService` (the port `McpSourceTree`). `hidden/` sits beside `source/`
+  content commit it was imported at, read through `LessonSourceService` (the port `McpSourceTree`). `hidden/` sits beside `source/`
   in the seed and is not part of the tree: it travels only as signed challenge manifests.
 - **Public catalog**: the scenarios, invariants and code walk locations of the tree, projected field by field from the lesson content: a hidden
   scenario, a challenge, a rubric, an expected output or a hint is never copied.
@@ -52,7 +52,7 @@ on their machine and `my_runs` shows green.
 - Don't read a lesson or a scenario outside the services; the MCP never reaches the lesson table or a repository directly.
 
 ## Where
-`be/src/modules/domain/mcp/`, `be/src/features/api/mcp/`, `be/src/features/cli/mcp/`, `be/src/modules/domain/lesson/` (`lesson-source-tree.*`), `be/src/modules/domain/relay/` (the scenario manifest and the learner's run
+`be/src/modules/domain/mcp/`, `be/src/features/api/mcp/`, `be/src/features/cli/mcp/`, `be/src/modules/domain/lesson/` (`lesson-source.service.ts`, `lesson-source-tree.*`), `be/src/modules/domain/relay/` (the scenario manifest and the learner's run
 events), `fe/apps/app/src/components/blocks/ConnectAi/`
 
 Related: [essentials](essentials.md), [learner-cli-relay](learner-cli-relay.md), [premium](premium.md), [identity](identity.md)
