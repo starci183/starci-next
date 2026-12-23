@@ -1,5 +1,5 @@
 import { Test } from "@nestjs/testing"
-import { FakeClock, mockEntityManager, type MockEntityManager } from "@starci/jest-preset"
+import { FakeClock, mockEntityManager, queueQueryBuilders, type MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LearnerEntitlementsProjection } from "./learner-entitlements.projection"
@@ -26,68 +26,101 @@ const row = (premiumUntil: Date): LearnerEntitlementsProjectionEntity =>
         learnerId: LEARNER_ID,
         premiumUntil,
         sourceEventId: null,
+        sourceChangedAt: null,
         updatedAt: NOW,
     })
 
+/** The condition of the upsert: a row that holds a later change of commerce stays as it is. */
+const NEWER_CHANGE = '"held"."source_changed_at" IS NULL OR "held"."source_changed_at" < EXCLUDED."source_changed_at"'
+
+/** The projection over one queued insert, and what that insert was given. */
+const buildWrite = async () => {
+    const em = mockEntityManager()
+    const [write] = queueQueryBuilders(em, [{ execute: { affected: 1 } }])
+    return {
+        projection: await build(em),
+        row: () => write?.callsOf("values")[0]?.[0],
+        onConflict: () => write?.callsOf("orUpdate")[0],
+    }
+}
+
 describe("LearnerEntitlementsProjection recomputeGrant", () => {
-    it("upserts the grant end time keyed by learner, stamped with the clock", async () => {
-        const em = mockEntityManager({ upsert: [LearnerEntitlementsProjectionEntity, {}] })
-        const projection = await build(em)
+    it("records the grant end time of the learner, stamped with the clock and commerce's order", async () => {
+        const { projection, row } = await buildWrite()
 
         await projection.recomputeGrant({
             learnerId: LEARNER_ID,
             endsAt: "2027-01-01T00:00:00.000Z",
+            startsAt: "2026-11-01T00:00:00.000Z",
+            changedAt: "2026-11-01T00:00:00.007Z",
             sourceEventId: EVENT_ID,
         })
 
-        expect(em.upsert).toHaveBeenCalledWith(
-            LearnerEntitlementsProjectionEntity,
-            {
-                learnerId: LEARNER_ID,
-                premiumUntil: new Date("2027-01-01T00:00:00.000Z"),
-                sourceEventId: EVENT_ID,
-                updatedAt: NOW,
-            },
-            ["learnerId"],
-        )
+        expect(row()).toEqual({
+            learnerId: LEARNER_ID,
+            premiumUntil: new Date("2027-01-01T00:00:00.000Z"),
+            sourceEventId: EVENT_ID,
+            sourceChangedAt: new Date("2026-11-01T00:00:00.007Z"),
+            updatedAt: NOW,
+        })
     })
 
-    it("stores a lifetime grant as the year 9999 and no source event as null", async () => {
-        const em = mockEntityManager({ upsert: [LearnerEntitlementsProjectionEntity, {}] })
-        const projection = await build(em)
+    it("overwrites the learner's row only with a later change", async () => {
+        const { projection, onConflict } = await buildWrite()
 
-        await projection.recomputeGrant({ learnerId: LEARNER_ID, endsAt: null })
+        await projection.recomputeGrant({ learnerId: LEARNER_ID, endsAt: null, startsAt: "2026-11-01T00:00:00.000Z" })
 
-        expect(em.upsert).toHaveBeenCalledWith(
-            LearnerEntitlementsProjectionEntity,
-            expect.objectContaining({ premiumUntil: new Date("9999-12-31T23:59:59.000Z"), sourceEventId: null }),
-            ["learnerId"],
+        expect(onConflict()).toEqual([
+            ["premium_until", "source_event_id", "source_changed_at", "updated_at"],
+            ["learner_id"],
+            { overwriteCondition: { where: NEWER_CHANGE } },
+        ])
+    })
+
+    it("stores a lifetime grant as the year 9999 and no source event as null, ordered by its start when it carries no order", async () => {
+        const { projection, row } = await buildWrite()
+
+        await projection.recomputeGrant({ learnerId: LEARNER_ID, endsAt: null, startsAt: "2026-11-01T00:00:00.000Z" })
+
+        expect(row()).toEqual(
+            expect.objectContaining({
+                premiumUntil: new Date("9999-12-31T23:59:59.000Z"),
+                sourceEventId: null,
+                sourceChangedAt: new Date("2026-11-01T00:00:00.000Z"),
+            }),
         )
     })
 })
 
 describe("LearnerEntitlementsProjection recomputeRevoke", () => {
-    it("ends premium at the revocation time", async () => {
-        const em = mockEntityManager({ upsert: [LearnerEntitlementsProjectionEntity, {}] })
-        const projection = await build(em)
+    it("ends premium at the revocation time when the event names no standing end", async () => {
+        const { projection, row } = await buildWrite()
 
         await projection.recomputeRevoke({ learnerId: LEARNER_ID, revokedAt: "2026-11-01T00:00:00.000Z" })
 
-        expect(em.upsert).toHaveBeenCalledWith(
-            LearnerEntitlementsProjectionEntity,
-            {
-                learnerId: LEARNER_ID,
-                premiumUntil: new Date("2026-11-01T00:00:00.000Z"),
-                sourceEventId: null,
-                updatedAt: NOW,
-            },
-            ["learnerId"],
-        )
+        expect(row()).toEqual({
+            learnerId: LEARNER_ID,
+            premiumUntil: new Date("2026-11-01T00:00:00.000Z"),
+            sourceEventId: null,
+            sourceChangedAt: new Date("2026-11-01T00:00:00.000Z"),
+            updatedAt: NOW,
+        })
+    })
+
+    it("keeps the end that still stands after a partial refund", async () => {
+        const { projection, row } = await buildWrite()
+
+        await projection.recomputeRevoke({
+            learnerId: LEARNER_ID,
+            revokedAt: "2026-11-01T00:00:00.000Z",
+            endsAt: "2026-12-01T00:00:00.000Z",
+        })
+
+        expect(row()).toEqual(expect.objectContaining({ premiumUntil: new Date("2026-12-01T00:00:00.000Z") }))
     })
 
     it("keeps the source event id of the revocation", async () => {
-        const em = mockEntityManager({ upsert: [LearnerEntitlementsProjectionEntity, {}] })
-        const projection = await build(em)
+        const { projection, row } = await buildWrite()
 
         await projection.recomputeRevoke({
             learnerId: LEARNER_ID,
@@ -95,11 +128,7 @@ describe("LearnerEntitlementsProjection recomputeRevoke", () => {
             sourceEventId: EVENT_ID,
         })
 
-        expect(em.upsert).toHaveBeenCalledWith(
-            LearnerEntitlementsProjectionEntity,
-            expect.objectContaining({ sourceEventId: EVENT_ID }),
-            ["learnerId"],
-        )
+        expect(row()).toEqual(expect.objectContaining({ sourceEventId: EVENT_ID }))
     })
 })
 

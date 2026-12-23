@@ -41,6 +41,13 @@ const addUtcMonths = (base: Date, months: number): Date => {
     )
 }
 
+/**
+ * The instant of a learner's next change: now, or just after the previous change when the clock has not passed it, so commerce's
+ * changes of one learner always have a strict order that a consumer can follow whatever order the events arrive in.
+ */
+const nextChangeAt = (now: Date, previous: ReadonlyArray<Date | undefined>): Date =>
+    new Date(Math.max(now.getTime(), ...previous.map((at) => (at === undefined ? 0 : at.getTime() + 1))))
+
 @Injectable()
 /** Reads Premium access and applies terms already verified by the purchase capability. */
 export class EntitlementService {
@@ -111,6 +118,7 @@ export class EntitlementService {
                     term: params.term,
                     startsAt: confirmedAt,
                     endsAt: entitlement.premiumUntil,
+                    changedAt: entitlement.updatedAt,
                 },
                 dedupeKey,
             )
@@ -123,28 +131,33 @@ export class EntitlementService {
      * Rebuilds the learner's Premium end from the paid terms that still stand, through the caller's transaction: the stored
      * end is dropped and every standing grant is replayed in confirmation order with the same calendar arithmetic as the
      * grant, so removing one term shifts every later extension by exactly that term and touches no other. With no standing
-     * grant the entitlement ends now. Publishes EntitlementRevokedEvent in the same transaction.
+     * grant the entitlement ends now. Publishes EntitlementRevokedEvent, with the end that still stands, in the same transaction.
      */
     async rebuildWith(manager: EntityManager, params: RebuildPremiumParams): Promise<Entitlement> {
+        const previous = await manager.findOne(EntitlementEntity, {
+            where: { learnerId: params.learnerId },
+            lock: { mode: "pessimistic_write" },
+        })
         await manager.delete(EntitlementEntity, { learnerId: params.learnerId })
         let rebuilt: Entitlement | null = null
         await eachInOrder(params.grants, async (grant) => {
-            rebuilt = await this.applyGrant(manager, { learnerId: params.learnerId, ...grant })
+            rebuilt = await this.applyGrant(manager, { learnerId: params.learnerId, ...grant }, previous?.updatedAt)
         })
         const now = this.clock.now()
         let entitlement: Entitlement
         if (rebuilt !== null) {
             entitlement = rebuilt
         } else {
+            const changedAt = nextChangeAt(now, [previous?.updatedAt])
             await manager.upsert(
                 EntitlementEntity,
-                { learnerId: params.learnerId, premiumUntil: now, updatedAt: now },
+                { learnerId: params.learnerId, premiumUntil: now, updatedAt: changedAt },
                 ["learnerId"],
             )
             entitlement = {
                 learnerId: params.learnerId,
                 premiumUntil: now.toISOString(),
-                updatedAt: now.toISOString(),
+                updatedAt: changedAt.toISOString(),
             }
         }
         if (this.bus !== undefined) {
@@ -156,6 +169,8 @@ export class EntitlementService {
                     entitlementId: entitlement.learnerId,
                     revokedAt,
                     reason: null,
+                    endsAt: entitlement.premiumUntil,
+                    changedAt: entitlement.updatedAt,
                 },
                 dedupeKey,
             )
@@ -164,10 +179,13 @@ export class EntitlementService {
         return entitlement
     }
 
-    /** Applies one calendar term extension inside the caller's transaction without emitting a bus event. */
-    private async applyGrant(manager: EntityManager, params: GrantPremiumParams): Promise<Entitlement> {
+    /** Applies one calendar term extension inside the caller's transaction without emitting a bus event, dated after `previousChangeAt`. */
+    private async applyGrant(
+        manager: EntityManager,
+        params: GrantPremiumParams,
+        previousChangeAt?: Date,
+    ): Promise<Entitlement> {
         const months = params.term === "monthly" ? 1 : 12
-        const now = this.clock.now()
         const existing = await manager.findOne(EntitlementEntity, {
             where: { learnerId: params.learnerId },
             lock: { mode: "pessimistic_write" },
@@ -177,15 +195,16 @@ export class EntitlementService {
                 ? existing.premiumUntil
                 : params.confirmedAt
         const premiumUntil = addUtcMonths(base, months)
+        const changedAt = nextChangeAt(this.clock.now(), [existing?.updatedAt, previousChangeAt])
         await manager.upsert(
             EntitlementEntity,
-            { learnerId: params.learnerId, premiumUntil, updatedAt: now },
+            { learnerId: params.learnerId, premiumUntil, updatedAt: changedAt },
             ["learnerId"],
         )
         return {
             learnerId: params.learnerId,
             premiumUntil: premiumUntil.toISOString(),
-            updatedAt: now.toISOString(),
+            updatedAt: changedAt.toISOString(),
         }
     }
 }

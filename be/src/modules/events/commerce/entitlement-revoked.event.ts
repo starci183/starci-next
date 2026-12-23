@@ -15,6 +15,10 @@ export interface EntitlementRevokedPayload {
     readonly revokedAt: string
     /** Free-text reason the entitlement ended, or null when none was recorded. */
     readonly reason: string | null
+    /** When the Premium that still stands after the revocation ends. Null from a publisher that sends none: Premium ended at `revokedAt`. */
+    readonly endsAt?: string | null
+    /** Commerce's own order of the learner's changes: a later change has a later instant. Null from a publisher that sends none. */
+    readonly changedAt?: string | null
 }
 
 /** Domain event published by commerce when a learner entitlement is revoked. */
@@ -29,6 +33,8 @@ export const EntitlementRevokedEvent: EventDefinition<EntitlementRevokedPayload>
                 entitlementId: requirePayloadString(record, "entitlementId"),
                 revokedAt: requirePayloadString(record, "revokedAt"),
                 reason: optionalPayloadString(record, "reason", true),
+                endsAt: optionalPayloadString(record, "endsAt"),
+                changedAt: optionalPayloadString(record, "changedAt"),
             }
         },
     })
@@ -43,6 +49,10 @@ export interface EntitlementRevokedWirePayload {
     readonly revokedAt: string
     /** Optional revocation reason. */
     readonly reason?: string
+    /** Optional ISO-8601 end of the Premium that still stands. */
+    readonly endsAt?: string
+    /** Optional ISO-8601 instant that orders the learner's changes. */
+    readonly changedAt?: string
 }
 
 /** Typed contract class for `entitlement.revoked` v1. */
