@@ -3,7 +3,7 @@ import { PurchaseService, PurchaseSettlementService } from "@modules/domain/purc
 import { WEBHOOK_SEPAY_SECRET, sepayIpnOf, type SepayIpnFacts } from "../../fixtures/builders/webhook.builder"
 import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
 import { countRevokedNotices } from "../../world/persistence.sql"
-import { premiumWorldModule } from "../../world/premium-world.options"
+import { passOnAndKeep, passOnRecordedEvents, premiumLearningWorldModule } from "../../world/premium-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** A learner no purchase belongs to, who receives only the grant a case compares against. */
@@ -22,10 +22,13 @@ const sepayDelivery = (purchases: PurchaseService, facts: SepayIpnFacts): Promis
  * when SePay repeats it.
  */
 describe("premium void (integration)", () => {
-    const world = useTestWorld({ modules: [premiumWorldModule] })
+    const world = useTestWorld({ modules: [premiumLearningWorldModule] })
     const purchases = (): PurchaseService => world.resolve(PurchaseService)
     const ledger = commerceLedgerOf(() => world.db.primary, 6)
-    const noticesOf = (learnerId: string): Promise<number> => countRevokedNotices(world.db.primary, learnerId)
+    const noticesOf = async (learnerId: string): Promise<number> => {
+        await passOnRecordedEvents(world)
+        return countRevokedNotices(world.db.primary, learnerId)
+    }
 
     it("commerce/void-revokes-its-own-term: voiding the first of two paid orders leaves exactly the second order's term", async () => {
         const first = await ledger.pendingOn("sepay")
@@ -104,10 +107,13 @@ describe("premium void (integration)", () => {
  * order grants none either, so money that may have gone back never buys Premium and nobody loses what they paid for.
  */
 describe("premium void of another payment (integration)", () => {
-    const world = useTestWorld({ modules: [premiumWorldModule] })
+    const world = useTestWorld({ modules: [premiumLearningWorldModule] })
     const purchases = (): PurchaseService => world.resolve(PurchaseService)
     const ledger = commerceLedgerOf(() => world.db.primary, 8)
-    const noticesOf = (learnerId: string): Promise<number> => countRevokedNotices(world.db.primary, learnerId)
+    const noticesOf = async (learnerId: string): Promise<number> => {
+        await passOnRecordedEvents(world)
+        return countRevokedNotices(world.db.primary, learnerId)
+    }
 
     it("commerce/void-of-another-payment: a paid order keeps its Premium when the void names another payment", async () => {
         const { learnerId, orderCode } = await ledger.pendingOn("sepay")
@@ -172,5 +178,27 @@ describe("premium void of another payment (integration)", () => {
         await expect(sepayDelivery(purchases(), { orderCode, reference: "ref-new" })).resolves.toMatchObject({
             outcome: "granted",
         })
+    })
+})
+
+/** The bus may hand the same event over again: through the real consumer and inbox it changes nothing a second time. */
+describe("a redelivered refund (integration)", () => {
+    const world = useTestWorld({ modules: [premiumLearningWorldModule] })
+    const ledger = commerceLedgerOf(() => world.db.primary, 9)
+
+    it("commerce/redelivered-refund: the same envelope delivered twice stores one notice", async () => {
+        const { learnerId, orderCode } = await ledger.pendingOn("sepay")
+        const paid = { orderCode, reference: "ref-again" }
+        await sepayDelivery(world.resolve(PurchaseService), paid)
+        await sepayDelivery(world.resolve(PurchaseService), { ...paid, notificationType: "TRANSACTION_VOID" })
+        const { envelopes, redeliver } = await passOnAndKeep(world)
+        expect(envelopes.map((envelope) => envelope.topic)).toEqual([
+            "commerce.entitlement-granted",
+            "commerce.entitlement-revoked",
+        ])
+
+        await redeliver()
+
+        expect(await countRevokedNotices(world.db.primary, learnerId)).toBe(1)
     })
 })

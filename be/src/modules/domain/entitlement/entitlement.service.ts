@@ -170,6 +170,7 @@ export class EntitlementService {
                     revokedAt,
                     reason: null,
                     endsAt: entitlement.premiumUntil,
+                    term: params.revokedTerm,
                     changedAt: entitlement.updatedAt,
                 },
                 dedupeKey,

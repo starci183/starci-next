@@ -37,4 +37,32 @@ export class NotificationService implements NotificationProducerPort {
             this.logger.error(NotificationLogEvent.NotifyFailed, cause, { learnerId, kind })
         }
     }
+
+    /** Stores the notification of one bus event under the event's id; a repeated event leaves the stored one as it is. */
+    async notifyOnce(
+        eventId: string,
+        learnerId: string,
+        kind: NotificationKind,
+        params: NotificationParams,
+        link?: string,
+    ): Promise<void> {
+        try {
+            const prepared = preparedNotification(kind, params, link)
+            await this.entityManager
+                .createQueryBuilder(NotificationEntity, "notifications")
+                .insert()
+                .values({
+                    id: eventId,
+                    learnerId,
+                    kind,
+                    params: prepared.params,
+                    link: prepared.link,
+                    createdAt: this.clock.now(),
+                })
+                .orIgnore()
+                .execute()
+        } catch (cause) {
+            this.logger.error(NotificationLogEvent.NotifyFailed, cause, { learnerId, kind })
+        }
+    }
 }

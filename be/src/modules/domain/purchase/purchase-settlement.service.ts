@@ -148,6 +148,7 @@ export class PurchaseSettlementService {
         )
         const entitlement: Entitlement = await this.entitlement.rebuildWith(manager, {
             learnerId: purchase.learnerId,
+            revokedTerm: purchase.plan,
             grants,
         })
         return { outcome: "revoked", entitlement }

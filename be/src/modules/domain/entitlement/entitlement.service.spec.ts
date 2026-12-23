@@ -104,7 +104,7 @@ describe("EntitlementService grants and rebuilds", () => {
         })
         const service = await build(em)
 
-        const result = await service.rebuildWith(em, { learnerId: LEARNER_ID, grants: [] })
+        const result = await service.rebuildWith(em, { learnerId: LEARNER_ID, revokedTerm: "monthly", grants: [] })
 
         expect(result.premiumUntil).toBe(NOW)
     })
@@ -147,6 +147,7 @@ describe("EntitlementService events", () => {
 
         await service.rebuildWith(em, {
             learnerId: LEARNER_ID,
+            revokedTerm: "monthly",
             grants: [{ term: "monthly", confirmedAt: new Date("2026-01-20T00:00:00.000Z") }],
         })
 
@@ -157,6 +158,7 @@ describe("EntitlementService events", () => {
             revokedAt: NOW,
             reason: null,
             endsAt: "2026-02-20T00:00:00.000Z",
+            term: "monthly",
             changedAt: "2026-01-31T12:30:00.006Z",
         })
     })
