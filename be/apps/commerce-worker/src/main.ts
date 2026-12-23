@@ -25,5 +25,6 @@ bootstrap().catch((error: unknown) => {
     createJsonLogger(new SystemClockService()).error(LoggingLogEvent.StartupFailed, error, {
         service: "commerce-worker",
     })
-    process.exitCode = 1
+    // Loops that already started would keep a worker alive that never came up; it has no port a probe could ask.
+    process.exit(1)
 })
