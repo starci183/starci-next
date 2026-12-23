@@ -6,7 +6,7 @@ import type { ActorRole, ExperienceState, ReviewAction } from "../../career.cont
 /** One append-only row of an item's audit trail: who did what, from which state to which, with the snapshot of that moment. */
 export class CareerReviewDecisionEntity {
     /** The decision id. */
-    @Column({ name: "decision_id", type: "uuid" })
+    @Column({ name: "decision_id", type: "uuid", default: () => "gen_random_uuid()" })
     decisionId!: string
 
     /** The item. */

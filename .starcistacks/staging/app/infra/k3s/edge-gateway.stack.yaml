@@ -1,0 +1,45 @@
+# Swarm stack next-staging-edge on sv-hk-1: the edge's Traefik terminates TLS for the three staging names and this gateway relays the plain HTTP
+# stream to the next-app VM's k3s Traefik (NodePort 30080), which routes by Host. socat is a TCP relay: no body limit, websockets pass.
+# The old stack next-staging keeps its own routers for the same names; priority 1000 puts these before them (the old ones have at most 100 or
+# their rule's length). So deploying this stack IS the switch of the names, and removing it (docker stack rm next-staging-edge) gives them back.
+# Same certificate resolver as the old routers (cf), so no certificate is issued anew. No DNS record changes.
+version: "3.8"
+services:
+  gateway:
+    image: alpine/socat:1.8.0.1@sha256:87d88ff79bf42ca723fb360e9585c40e2923a2f4df9b9d148b127568ef6b99e7
+    command: ["TCP-LISTEN:8080,fork,reuseaddr", "TCP:192.168.122.12:30080"]
+    networks: [edge]
+    deploy:
+      replicas: 1
+      resources:
+        limits: {cpus: "0.5", memory: 64M}
+      labels:
+        traefik.enable: "true"
+        traefik.swarm.network: edge
+        # Search engines must not list staging: the header stands on every answer of the three names.
+        traefik.http.middlewares.next-staging-k3s-noindex.headers.customresponseheaders.X-Robots-Tag: "noindex, nofollow"
+        traefik.http.services.next-staging-k3s.loadbalancer.server.port: "8080"
+        traefik.http.routers.next-staging-k3s-app.rule: Host(`next.staging.starci.org`)
+        traefik.http.routers.next-staging-k3s-app.priority: "1000"
+        traefik.http.routers.next-staging-k3s-app.entrypoints: websecure
+        traefik.http.routers.next-staging-k3s-app.tls: "true"
+        traefik.http.routers.next-staging-k3s-app.tls.certresolver: cf
+        traefik.http.routers.next-staging-k3s-app.service: next-staging-k3s
+        traefik.http.routers.next-staging-k3s-app.middlewares: next-staging-k3s-noindex
+        traefik.http.routers.next-staging-k3s-api.rule: Host(`api.next.staging.starci.org`)
+        traefik.http.routers.next-staging-k3s-api.priority: "1000"
+        traefik.http.routers.next-staging-k3s-api.entrypoints: websecure
+        traefik.http.routers.next-staging-k3s-api.tls: "true"
+        traefik.http.routers.next-staging-k3s-api.tls.certresolver: cf
+        traefik.http.routers.next-staging-k3s-api.service: next-staging-k3s
+        traefik.http.routers.next-staging-k3s-api.middlewares: next-staging-k3s-noindex
+        traefik.http.routers.next-staging-k3s-minio.rule: Host(`minio.next.staging.starci.org`)
+        traefik.http.routers.next-staging-k3s-minio.priority: "1000"
+        traefik.http.routers.next-staging-k3s-minio.entrypoints: websecure
+        traefik.http.routers.next-staging-k3s-minio.tls: "true"
+        traefik.http.routers.next-staging-k3s-minio.tls.certresolver: cf
+        traefik.http.routers.next-staging-k3s-minio.service: next-staging-k3s
+        traefik.http.routers.next-staging-k3s-minio.middlewares: next-staging-k3s-noindex
+networks:
+  edge:
+    external: true

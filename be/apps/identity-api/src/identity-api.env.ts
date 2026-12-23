@@ -1,4 +1,4 @@
-import { type EnvSource, parseServerConfig } from "@modules/platform/config"
+import { type EnvSource, parseServerConfig, placeholderKeys } from "@modules/platform/config"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
 import { parseHttpSecurityConfig } from "@modules/platform/http-security"
@@ -9,6 +9,8 @@ import { parsePassportConfig } from "@modules/integrations/passport"
 
 /** The identity-api environment values required before composition. */
 export interface IdentityApiEnv {
+    /** The names, never the values, of the outside keys that still hold a stand-in. */
+    readonly keysToFill: ReadonlyArray<string>
     /** The HTTP listener (default port 3201). */
     readonly server: ReturnType<typeof parseServerConfig>
     /** The origin allowlist and rate limits. */
@@ -29,6 +31,7 @@ export interface IdentityApiEnv {
 
 /** Reads the identity-api environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
 export const readIdentityApiEnv = (env: EnvSource): IdentityApiEnv => ({
+    keysToFill: placeholderKeys(env),
     server: parseServerConfig(env),
     httpSecurity: parseHttpSecurityConfig(env),
     http: parseHttpConfig(env),

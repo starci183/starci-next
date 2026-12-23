@@ -2,10 +2,18 @@ import type { InjectionToken } from "@nestjs/common"
 import type { Secret } from "@modules/platform/config"
 import type { QueueSchedulerDefinition } from "./queue.contracts"
 
+/** Where the queue outbox is: what both registrations, the running app and a one-off producer, know of it. */
+export interface QueueLocation {
+    /** The schema that holds the queue outbox and its functions. */
+    readonly schema: string
+}
+
 /** What the queues of one app need: where the declared Redis is, how the relay and the workers run, which connections hold an outbox, and the schedulers it registers. */
 export interface QueueOptions {
     /** The runtime registration owns the relay, workers and schedulers. */
     readonly outboxOnly?: false
+    /** The schema that holds the queue outbox and its functions in the database of the connections named below. */
+    readonly schema: string
     /** The Redis host BullMQ talks to. */
     readonly redisHost: string
     /** The Redis port. */
@@ -32,6 +40,8 @@ export interface QueueOptions {
 export interface QueueOutboxOnlyOptions {
     /** Registers only the transactional outbox writer, leaving delivery to the running app. */
     readonly outboxOnly: true
+    /** The schema that holds the queue outbox and its functions. */
+    readonly schema: string
 }
 
 /** Registers either the running queue capability or only its transactional writer. */

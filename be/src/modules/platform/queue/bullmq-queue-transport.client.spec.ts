@@ -18,6 +18,7 @@ import type { BullmqCommands, BullmqJob, BullmqQueue, BullmqWorker, QueueFactory
 const MINTED_ID = "00000000-0000-4000-8000-000000000001"
 
 const options: QueueOptions = {
+    schema: "commerce_jobs",
     redisHost: "redis.test",
     redisPort: 6380,
     redisDb: 7,

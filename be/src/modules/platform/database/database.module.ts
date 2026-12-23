@@ -1,5 +1,5 @@
 import { Module, type DynamicModule, type Provider } from "@nestjs/common"
-import { TypeOrmModule, getDataSourceToken } from "@nestjs/typeorm"
+import { TypeOrmModule, getDataSourceToken, type TypeOrmModuleAsyncOptions } from "@nestjs/typeorm"
 import type { DataSource } from "typeorm"
 import { guardPool } from "./pool-guard.policy"
 import type { DatabaseProbeService } from "./database-probe.service"
@@ -18,6 +18,9 @@ import {
 /** The `schema` option of a connection, left out when the connection names none. */
 const schemaOption = (schema: string | undefined): Partial<Record<"schema", string>> =>
     schema === undefined ? {} : { schema }
+
+/** The name Nest's TypeORM module looks its data source up by when the app closes; without it it asks for the default one. */
+const connectionName = (name: string): Pick<TypeOrmModuleAsyncOptions, "name"> => ({ name })
 
 /** The pool: at most 20 connections, and a caller that waits more than 10 s for one fails (retryable) instead of waiting for ever. */
 const DEFAULT_POOL_MAX = 20
@@ -96,6 +99,7 @@ export class DatabaseModule extends ConfigurableModuleClass {
                     TypeOrmModule.forRootAsync({
                         name: connection.name,
                         useFactory: () => ({
+                            ...connectionName(connection.name),
                             type: "postgres",
                             url: connection.url.reveal(),
                             ...schemaOption(connection.schema),

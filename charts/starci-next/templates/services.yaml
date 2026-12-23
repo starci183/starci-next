@@ -25,7 +25,11 @@ spec:
   {{- if $svc.volume }}
   serviceName: {{ $key }}
   {{- end }}
-  replicas: 1
+  replicas: {{ if and $.Values.paused (not $svc.volume) }}0{{ else }}1{{ end }}
+  {{- if and $svc.headless (not $svc.volume) }}
+  # A worker has no port to probe: it counts as available only after it stayed up this long, so a deploy sees one that dies at boot.
+  minReadySeconds: 30
+  {{- end }}
   selector:
     matchLabels: {{ $labels }}
   template:

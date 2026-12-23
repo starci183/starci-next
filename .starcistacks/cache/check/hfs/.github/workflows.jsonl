@@ -2,3 +2,6 @@
 {"data":{},"findings":[],"hash":"a66ae177dc1881d575572ed308074aa40c6cff661be7e8c1a73a05c2e4048dec","path":".github/workflows/ci.yml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4f03e0e8d022301c0b93411d6ce44e405d5ef317af323e5ca0a3324603f782d4","path":".github/workflows/images.yml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c3fe274692522e5be91f1e4782902e558ec87df483b3064a5269bfd5ff7b6d65","path":".github/workflows/k3s-deploy.yml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"07d95260df5172e7c12f843db28797bd1d2dc72a6844cd3ba84049afe25c8bb1","path":".github/workflows/ci.yml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"4f03e0e8d022301c0b93411d6ce44e405d5ef317af323e5ca0a3324603f782d4","path":".github/workflows/images.yml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b13593ea66b65868c07b4219eab22ba628ca03dc64a8b807ac77bb2d83178409","path":".github/workflows/k3s-deploy.yml","step":"file-rules"}

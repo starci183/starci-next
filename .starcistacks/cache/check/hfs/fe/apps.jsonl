@@ -2,6 +2,7 @@
 {"data":{},"findings":[],"hash":"80e4e83eade0a57a6dfaf09f2de65bd31b1bd06181140cfc893999c21342d327","path":"fe/apps/app/next.config.ts","step":"file-rules"}
 {"data":["node:path","node:url","next","next-intl/plugin"],"findings":[],"hash":"df249b2b7575c40ab4e3f32bb08eaa25d272805c8dead7c8c7323f8732c2ec2e","path":"fe/apps/app/next.config.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"a688cc8491e89a99dad3569f4927c173d00e98139adbb842b6d79475aba06416","path":"fe/apps/app/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"1949c1cced34c1a354eba84c27f94d6ea127a19a2018887f372c82670cb937c2","path":"fe/apps/app/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"beac52d49d3a1d812175905420d7eca7d713b87f38f6fd06eed3c4911bec8eb2","path":"fe/apps/app/postcss.config.mjs","step":"file-rules"}
 {"findings":[],"hash":"5d158da7761fb47ebf55c90e79baaee3564bad8d4a1f9d3658d71c5541cafd74","path":"fe/apps/app/postcss.config.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"7b1733052a8afab0ea25421c7a9f7a76b94013da582874da6fece61693555305","path":"fe/apps/app/public/brand/logo.png","step":"file-rules"}
@@ -189,6 +190,20 @@
 {"findings":[],"hash":"cc092a572b0408536c608c621780b8c8f87cba5bb8ca00d379f521bdf3e53d61","path":"fe/apps/app/src/components/blocks/HarnessBuild/repository.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"8a06c672b0c9033506f4894ddc492c4a8288b5bdac6c093378ccb80fcb9da415","path":"fe/apps/app/src/components/blocks/HarnessBuilds/component.tsx","step":"file-rules"}
 {"data":["@starci/grammar/common","@starci-next/ui","@/modules/types"],"findings":[],"hash":"52dd9d0e9956a3e6541e370b0d0b806aa9ed78e605320d13be939548976dc253","path":"fe/apps/app/src/components/blocks/HarnessBuilds/component.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"6716f302a6bd45ffca3fd7f0fb913d1d2bbc2ecf13bc961778fcfda273273481","path":"fe/apps/app/src/components/blocks/DevicesPair/component.tsx","step":"file-rules"}
+{"data":["@starci/grammar/common","@starci-next/ui","@/modules/types"],"findings":[],"hash":"b0255360af794b62e2bb23a39c4f3020aafd3574a524074e7b23c4bb738ccae2","path":"fe/apps/app/src/components/blocks/DevicesPair/component.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"d1b83145051f965ce54647db563c99e0c10652daa0b4845a7ebfa32bccf1f7a9","path":"fe/apps/app/src/components/blocks/DevicesPair/index.tsx","step":"file-rules"}
+{"data":["next-intl","react","@/hooks/auth","@/hooks/devices","@/hooks/mcpConnect","@/hooks/slot","@/hooks/swr","@/hooks/title","@/modules/routes","@/modules/types","./component"],"findings":[],"hash":"636f85ba58d8a21433f28a478521dc34ba80a75bb36bba38b36fe88bbd17e22a","path":"fe/apps/app/src/components/blocks/DevicesPair/index.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"957210bc733fcaaff9b8e1aece4c33635d57c15f6d3609dac0ed6fcc298a40bf","path":"fe/apps/app/src/components/blocks/ExperienceList/component.tsx","step":"file-rules"}
+{"data":["@starci/grammar/common","@starci-next/ui","@/modules/types","@/modules/types"],"findings":[],"hash":"0fdb3b1cd41bed7523263f6314a688d433a1b5b59bd8b6363200499a4c07b78c","path":"fe/apps/app/src/components/blocks/ExperienceList/component.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"89a4bf23769d17a35ab23100b1e3702baa6f2fc6ea44517697a0ce94791dc0f4","path":"fe/apps/app/src/components/blocks/ExperienceList/index.tsx","step":"file-rules"}
+{"data":["next-intl","react","@/hooks/experience","@/hooks/profile","@/hooks/slot","@/hooks/swr","@/modules/routes","./component"],"findings":[],"hash":"7ea15587c0e154783eec848fb06d752b6f5ac09aa60642193b2efc6fdcffbe36","path":"fe/apps/app/src/components/blocks/ExperienceList/index.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"a1aace83033ee883a71f7d1aca8faa9d2d304183b34a4d1f4f8e9abb5b510105","path":"fe/apps/app/src/components/blocks/HarnessBuild/component.tsx","step":"file-rules"}
+{"data":["react","@starci/grammar/common","@starci-next/ui","@/modules/types"],"findings":[],"hash":"55c0abf78f80563e8d0cea850d86b9cdb7a5c3b59a8b247ee7f36f19419fb5be","path":"fe/apps/app/src/components/blocks/HarnessBuild/component.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"c7d0aaed6db12ffb425acae313659735ece2d8ef60922527fac5348b7eead1f1","path":"fe/apps/app/src/components/blocks/HarnessBuild/index.tsx","step":"file-rules"}
+{"data":["@/hooks/harnessBuild","./component"],"findings":[],"hash":"5a69a131acb36b7b666cc4a89e0b985d7e39df8cba25afd53ba83b41af47f3d0","path":"fe/apps/app/src/components/blocks/HarnessBuild/index.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"bdf86ac5b137cfd7853a34f91d4467dd46e8d8bcda9decc6ff46d0931935c13c","path":"fe/apps/app/src/components/blocks/HarnessBuilds/component.tsx","step":"file-rules"}
+{"data":["@starci/grammar/common","@starci-next/ui","@/modules/types"],"findings":[],"hash":"0fd383a84a22fdaa53d0b10ff4e07828d4bf4a29c782304dd675e83bbb5ca86d","path":"fe/apps/app/src/components/blocks/HarnessBuilds/component.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"384d37ad54a6763c7721ba595b0f9f81ce29c8e0a9631b018b97ec3562a2f408","path":"fe/apps/app/src/components/blocks/HarnessBuilds/index.tsx","step":"file-rules"}
 {"data":["@/hooks/harnessBuild","./component"],"findings":[],"hash":"2562d98201aba00fb784428d9b6d7f1b6de63e67892a59b8d517c39af2b03846","path":"fe/apps/app/src/components/blocks/HarnessBuilds/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"e776f037ecc925e88e5f2aee6e4c5faad5d31e5a84a58aec5ee2fc242efc23a9","path":"fe/apps/app/src/components/blocks/HarnessDoc/component.tsx","step":"file-rules"}
@@ -1478,6 +1493,7 @@
 {"data":{},"findings":[],"hash":"f96a9bd0acd8d9d66efb14a1cb5e42361c3e7c28feaafd245c6bb06e2a77329e","path":"fe/apps/landing/next.config.ts","step":"file-rules"}
 {"data":["node:path","node:url","next","next-intl/plugin"],"findings":[],"hash":"ea2e774f1d4b486c762a012bbde6cdbec230eff275e231e4309fca0e978c26a3","path":"fe/apps/landing/next.config.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"b724a72bacd2c5888ee0afb9cc1aeb02bc7f997b30bbc02a81352facb557a87b","path":"fe/apps/landing/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ea37014a24b6b5fe56f2b94403f658cd8441ff8f9fe3a09eb59a6490312ef6d7","path":"fe/apps/landing/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"beac52d49d3a1d812175905420d7eca7d713b87f38f6fd06eed3c4911bec8eb2","path":"fe/apps/landing/postcss.config.mjs","step":"file-rules"}
 {"findings":[],"hash":"5d158da7761fb47ebf55c90e79baaee3564bad8d4a1f9d3658d71c5541cafd74","path":"fe/apps/landing/postcss.config.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"7b1733052a8afab0ea25421c7a9f7a76b94013da582874da6fece61693555305","path":"fe/apps/landing/public/brand/logo.png","step":"file-rules"}

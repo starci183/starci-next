@@ -1,5 +1,5 @@
 import { Test } from "@nestjs/testing"
-import { FakeClock, mockEntityManager, type MockEntityManager } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mockEntityManager, type MockEntityManager } from "@starci/jest-preset"
 import type { PracticePatternSummary } from "@modules/events/learning"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
@@ -44,7 +44,11 @@ const row = (lastSubmissionAt: Date | null): PracticeSummaryProjectionEntity =>
 
 describe("PracticeSummaryProjection recomputeSummary", () => {
     it("upserts the summary keyed by learner, parsing the last submission time", async () => {
-        const em = mockEntityManager({ upsert: [PracticeSummaryProjectionEntity, {}] })
+        const em = mockEntityManager({
+            findOne: [PracticeSummaryProjectionEntity, null],
+            upsert: [PracticeSummaryProjectionEntity, {}],
+        })
+        fakeTransaction(em)
         const projection = await build(em)
 
         await projection.recomputeSummary({
@@ -72,7 +76,11 @@ describe("PracticeSummaryProjection recomputeSummary", () => {
     })
 
     it("stores null for a learner who never submitted and no source event", async () => {
-        const em = mockEntityManager({ upsert: [PracticeSummaryProjectionEntity, {}] })
+        const em = mockEntityManager({
+            findOne: [PracticeSummaryProjectionEntity, null],
+            upsert: [PracticeSummaryProjectionEntity, {}],
+        })
+        fakeTransaction(em)
         const projection = await build(em)
 
         await projection.recomputeSummary({
@@ -86,6 +94,61 @@ describe("PracticeSummaryProjection recomputeSummary", () => {
         expect(em.upsert).toHaveBeenCalledWith(
             PracticeSummaryProjectionEntity,
             expect.objectContaining({ lastSubmissionAt: null, sourceEventId: null }),
+            ["learnerId"],
+        )
+    })
+})
+
+describe("PracticeSummaryProjection recomputeSummary over a stored row", () => {
+    it("keeps the patterns the event does not name and counts them in the totals", async () => {
+        const em = mockEntityManager({
+            findOne: [PracticeSummaryProjectionEntity, row(new Date("2026-11-09T00:00:00.000Z"))],
+            upsert: [PracticeSummaryProjectionEntity, {}],
+        })
+        fakeTransaction(em)
+        const projection = await build(em)
+        const graphs: PracticePatternSummary = { ...PATTERN, titleEn: "Graphs", acceptedCount: 2 }
+
+        await projection.recomputeSummary({
+            learnerId: LEARNER_ID,
+            solvedCount: 2,
+            acceptedSubmissions: 2,
+            patterns: { graphs },
+            lastSubmissionAt: "2026-11-07T00:00:00.000Z",
+        })
+
+        expect(em.upsert).toHaveBeenCalledWith(
+            PracticeSummaryProjectionEntity,
+            expect.objectContaining({
+                solvedCount: 7,
+                acceptedSubmissions: 7,
+                patterns: { "two-pointers": PATTERN, graphs },
+                lastSubmissionAt: new Date("2026-11-09T00:00:00.000Z"),
+            }),
+            ["learnerId"],
+        )
+    })
+
+    it("replaces the pattern the event names", async () => {
+        const em = mockEntityManager({
+            findOne: [PracticeSummaryProjectionEntity, row(null)],
+            upsert: [PracticeSummaryProjectionEntity, {}],
+        })
+        fakeTransaction(em)
+        const projection = await build(em)
+        const solved: PracticePatternSummary = { ...PATTERN, acceptedCount: 6 }
+
+        await projection.recomputeSummary({
+            learnerId: LEARNER_ID,
+            solvedCount: 6,
+            acceptedSubmissions: 6,
+            patterns: { "two-pointers": solved },
+            lastSubmissionAt: "2026-11-07T00:00:00.000Z",
+        })
+
+        expect(em.upsert).toHaveBeenCalledWith(
+            PracticeSummaryProjectionEntity,
+            expect.objectContaining({ solvedCount: 6, patterns: { "two-pointers": solved } }),
             ["learnerId"],
         )
     })

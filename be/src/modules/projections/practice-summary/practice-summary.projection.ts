@@ -9,11 +9,11 @@ import { PracticeSummaryProjectionEntity } from "./practice-summary.projection-e
 export interface RecomputePracticeSummaryParams {
     /** Id of the learner whose summary is written. */
     readonly learnerId: string
-    /** New solved-problem total to store. */
+    /** Problems solved in the patterns named here. */
     readonly solvedCount: number
-    /** New accepted-submission total to store. */
+    /** Accepted submissions in the patterns named here. */
     readonly acceptedSubmissions: number
-    /** New per-pattern summaries to store, keyed by pattern id. */
+    /** The per-pattern summaries that changed, keyed by pattern id. */
     readonly patterns: Readonly<Record<string, PracticePatternSummary>>
     /** Time of the learner's last submission as an ISO-8601 string, or null when there is none. */
     readonly lastSubmissionAt: string | null
@@ -66,6 +66,13 @@ export interface PracticeCompletionEvidence {
     readonly language: string | null
 }
 
+/** The later of the stored submission time and the one an event carries; null when neither is known. */
+const laterOf = (held: Date | null, announced: string | null): Date | null => {
+    if (announced === null) return held
+    const at = new Date(announced)
+    return held !== null && held > at ? held : at
+}
+
 @Injectable()
 /** Local read model for learner practice summaries in `career`: the sole writer of `career.practice_summary_projections`. */
 export class PracticeSummaryProjection {
@@ -74,21 +81,33 @@ export class PracticeSummaryProjection {
         @InjectClock() private readonly clock: Clock,
     ) {}
 
-    /** Upserts a learner's practice summary row in `career`. */
+    /**
+     * Writes what an event says into the learner's row. An event names only the pattern just solved, so the patterns it does not
+     * name stay as they are and count in the totals; replaying the same event writes the same row. The row is locked while it is
+     * merged, so two events of one learner never lose each other's pattern.
+     */
     async recomputeSummary(params: RecomputePracticeSummaryParams): Promise<void> {
-        await this.entityManager.upsert(
-            PracticeSummaryProjectionEntity,
-            {
-                learnerId: params.learnerId,
-                solvedCount: params.solvedCount,
-                acceptedSubmissions: params.acceptedSubmissions,
-                patterns: params.patterns,
-                lastSubmissionAt: params.lastSubmissionAt === null ? null : new Date(params.lastSubmissionAt),
-                sourceEventId: params.sourceEventId ?? null,
-                updatedAt: this.clock.now(),
-            },
-            ["learnerId"],
-        )
+        await this.entityManager.transaction(async (manager) => {
+            const held = await manager.findOne(PracticeSummaryProjectionEntity, {
+                where: { learnerId: params.learnerId },
+                lock: { mode: "pessimistic_write" },
+            })
+            const others = Object.entries(held?.patterns ?? {}).filter(([id]) => !Object.hasOwn(params.patterns, id))
+            const accepted = others.reduce((total, [, pattern]) => total + pattern.acceptedCount, 0)
+            await manager.upsert(
+                PracticeSummaryProjectionEntity,
+                {
+                    learnerId: params.learnerId,
+                    solvedCount: accepted + params.solvedCount,
+                    acceptedSubmissions: accepted + params.acceptedSubmissions,
+                    patterns: { ...Object.fromEntries(others), ...params.patterns },
+                    lastSubmissionAt: laterOf(held?.lastSubmissionAt ?? null, params.lastSubmissionAt),
+                    sourceEventId: params.sourceEventId ?? null,
+                    updatedAt: this.clock.now(),
+                },
+                ["learnerId"],
+            )
+        })
     }
 
     /** Reads a learner's practice summary from `career` without cross-database joins. */

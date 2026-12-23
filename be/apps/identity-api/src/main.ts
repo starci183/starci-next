@@ -16,12 +16,14 @@ const bootstrap = async (): Promise<void> => {
     const options = readIdentityApiEnv(env)
     const app = await NestFactory.create<NestExpressApplication>(AppModule.register(options), { rawBody: true })
     app.useBodyParser("json", { limit: HTTP_JSON_BODY_LIMIT })
-    applyHttpSecurity(app, options.httpSecurity, { trustProxy: 1 })
+    // Two proxies stand before the API: the host edge, which names the visitor, and the ingress of the guest, which names the host.
+    applyHttpSecurity(app, options.httpSecurity, { trustProxy: 2 })
     app.enableShutdownHooks()
     await app.listen(options.server.port)
     createJsonLogger(new SystemClockService()).info(LoggingLogEvent.ServerStarted, {
         service: "identity-api",
         port: options.server.port,
+        keysToFill: options.keysToFill,
     })
 }
 

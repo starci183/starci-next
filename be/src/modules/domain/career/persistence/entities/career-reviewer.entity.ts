@@ -6,7 +6,7 @@ import type { ExperiencePart } from "../../career.contracts"
 /** One appointment of a reviewer by the teacher, with its scope; an ended appointment stays for the audit. */
 export class CareerReviewerEntity {
     /** The appointment id. */
-    @Column({ name: "appointment_id", type: "uuid" })
+    @Column({ name: "appointment_id", type: "uuid", default: () => "gen_random_uuid()" })
     appointmentId!: string
 
     /** The reviewer's provider subject. */

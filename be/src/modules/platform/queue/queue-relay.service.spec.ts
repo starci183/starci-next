@@ -11,12 +11,13 @@ import { QueueRelayService } from "./queue-relay.service"
 import type { QueueTransport } from "./queue-transport.port"
 
 // The statements callDbFunction of platform/database sends for the relay's functions.
-const SELECT_WAITING_ROWS = 'SELECT * FROM "public"."queue_waiting"($1)'
-const MARK_ROWS_SENT = 'SELECT * FROM "public"."queue_mark_sent"($1, $2)'
+const SELECT_WAITING_ROWS = 'SELECT * FROM "commerce_jobs"."queue_waiting"($1)'
+const MARK_ROWS_SENT = 'SELECT * FROM "commerce_jobs"."queue_mark_sent"($1, $2)'
 
 const AT = "2026-02-03T04:05:06.000Z"
 
 const options: QueueOptions = {
+    schema: "commerce_jobs",
     redisHost: "localhost",
     redisPort: 6379,
     redisDb: 0,

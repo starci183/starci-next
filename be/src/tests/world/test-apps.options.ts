@@ -11,7 +11,12 @@ import { parsePassportConfig, type PassportOptions } from "@modules/integrations
 import { ClockModule } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
 import { DatabaseModule, type DatabaseConnectionOptions } from "@modules/platform/database"
-import { CORE_ENTITIES } from "@modules/platform/database/entities"
+import {
+    CAREER_ENTITIES,
+    COMMERCE_ENTITIES,
+    CORE_ENTITIES,
+    IDENTITY_ENTITIES,
+} from "@modules/platform/database/entities"
 import { parseHttpSecurityConfig, type HttpSecurityOptions } from "@modules/platform/http-security"
 import { LoggingModule } from "@modules/platform/logging"
 import { RetryModule } from "@modules/platform/retry"
@@ -44,6 +49,9 @@ const AUTH_JWT_PRIVATE_KEY = generateKeyPairSync("ed25519")
 /** The SePay IPN secret key the commerce app of the world holds, generated for the run: a delivery proves itself with it in `x-secret-key`. */
 export const SEPAY_IPN_SECRET: string = randomBytes(24).toString("base64url")
 
+/** Where the signing keys are read: identity-api of the run, or the issuer itself in a world of modules, which boots no app. */
+const identityOriginOf = (w: Pick<WorldWiring, "apps">): string => w.apps["identity-api"]?.url ?? ALLOWED_ORIGIN
+
 /** The environment a deployment hands every app of the run: its mode, its origin allowlist and the URL of every connection. */
 const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {}): EnvSource =>
     new EnvSource({
@@ -63,7 +71,7 @@ const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {
         MAIL_FROM: "no-reply@starci.test",
         MAIL_FROM_NAME: "StarCi",
         AUTH_JWT_ISSUER: ALLOWED_ORIGIN,
-        AUTH_JWKS_URI: `${w.apps["identity-api"].url}/auth/jwks`,
+        AUTH_JWKS_URI: `${identityOriginOf(w)}/auth/jwks`,
         AUTH_WEB_ORIGIN: ALLOWED_ORIGIN,
         AUTH_JWT_AUDIENCE: "starci-next",
         AUTH_JWT_KEY_ID: "world-1",
@@ -124,7 +132,12 @@ export const platformBase = (w: AppWiring): ReadonlyArray<DynamicModule> => {
         DatabaseModule.register({
             isGlobal: true,
             connections,
-            entities: CORE_ENTITIES,
+            entitiesByConnection: [
+                { name: "identity", entities: IDENTITY_ENTITIES },
+                { name: "commerce", entities: COMMERCE_ENTITIES },
+                { name: "core", entities: CORE_ENTITIES },
+                { name: "career", entities: CAREER_ENTITIES },
+            ],
         }),
     ]
 }

@@ -64,6 +64,7 @@ export const platformModules = (options: LearningWorkerOptions): Array<DynamicMo
         isGlobal: true,
         outboxOnly: false,
         ...options.queue,
+        schema: "core_jobs",
         connections: [CORE_ENTITY_MANAGER],
         schedulers: [],
     }),
@@ -71,6 +72,7 @@ export const platformModules = (options: LearningWorkerOptions): Array<DynamicMo
         isGlobal: true,
         requestsOnly: false,
         ...options.jobs,
+        schema: "core_jobs",
         connection: CORE_ENTITY_MANAGER,
     }),
     AppBusModule.register({

@@ -1,4 +1,4 @@
-import type { EnvSource } from "@modules/platform/config"
+import { type EnvSource, isFilled } from "@modules/platform/config"
 import { AiGatewayError, AiGatewayErrorCode } from "./errors/ai-gateway.error"
 import type { AiGatewayOptions } from "./ai-gateway.options"
 
@@ -20,8 +20,8 @@ const MAX_ATTEMPTS = 3
 /** The environment key of the upstream OpenRouter key, held by this gateway alone (tests seed it through this name). */
 export const AI_GATEWAY_KEY_ENV = "OPENROUTER_API_KEY"
 
-/** The environment keys that declare the OpenRouter key: their presence is what makes the gateway declared. */
-const KEY_VARIABLES: ReadonlyArray<string> = [AI_GATEWAY_KEY_ENV, `${AI_GATEWAY_KEY_ENV}_FILE`]
+/** The environment key that declares the gateway; a stand-in in it leaves the gateway off. */
+const KEY_VARIABLES: ReadonlyArray<string> = [AI_GATEWAY_KEY_ENV]
 
 const invalid = (key: string): AiGatewayError =>
     new AiGatewayError({ code: AiGatewayErrorCode.ConfigInvalid, params: { key } })
@@ -33,12 +33,12 @@ const modelOf = (env: EnvSource, key: string, fallback: string): string => {
 }
 
 /**
- * Reads the AI gateway of an environment source. No declared OpenRouter key answers `null` (this instance has no AI pool);
+ * Reads the AI gateway of an environment source. No declared OpenRouter key, or a stand-in, answers `null` (this instance has no AI pool);
  * a declared key is read as a `Secret` (its `_FILE` companion works) and resolved at each attempt, so a rotated key needs
  * no restart. The models, the endpoint and the output ceiling are non-secret settings with defaults.
  */
 export const parseAiGatewayConfig = (env: EnvSource): AiGatewayOptions | null => {
-    if (!env.anyDeclared(KEY_VARIABLES)) return null
+    if (!isFilled(env, KEY_VARIABLES)) return null
     const key = env.secret(AI_GATEWAY_KEY_ENV)
     const model = modelOf(env, "AI_GATEWAY_MODEL", DEFAULT_MODEL)
     const fallback = modelOf(env, "AI_GATEWAY_FALLBACK_MODEL", DEFAULT_FALLBACK_MODEL)

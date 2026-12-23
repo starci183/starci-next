@@ -4,10 +4,10 @@ import { CLOCK } from "@modules/platform/clock"
 import { IDS } from "@modules/platform/ids"
 import { JobsErrorCode } from "./errors/jobs.error"
 import { PARKED_JOBS_SWEEP_QUEUE } from "./jobs.contracts"
-import { JOBS_MANAGERS } from "./jobs.decorators"
+import { JOBS_MANAGERS, JOBS_OPTIONS } from "./jobs.decorators"
 import { ParkedJobResumeRequestsService } from "./parked-job-resume-requests.service"
 
-const QUEUE_WRITE_SQL = 'SELECT * FROM "public"."queue_write"($1, $2, $3, $4)'
+const QUEUE_WRITE_SQL = 'SELECT * FROM "commerce_jobs"."queue_write"($1, $2, $3, $4)'
 const AT = "2026-02-03T04:05:06.000Z"
 
 const build = async (connected = true) => {
@@ -19,6 +19,7 @@ const build = async (connected = true) => {
                   ParkedJobResumeRequestsService,
                   { provide: JOBS_MANAGERS, useValue: [manager] },
                   { provide: CLOCK, useValue: new FakeClock(AT) },
+                  { provide: JOBS_OPTIONS, useValue: { schema: "commerce_jobs" } },
                   { provide: IDS, useValue: fakeIds() },
               ],
           }).compile()
@@ -27,6 +28,7 @@ const build = async (connected = true) => {
                   ParkedJobResumeRequestsService,
                   { provide: JOBS_MANAGERS, useValue: [] },
                   { provide: CLOCK, useValue: new FakeClock(AT) },
+                  { provide: JOBS_OPTIONS, useValue: { schema: "commerce_jobs" } },
                   { provide: IDS, useValue: fakeIds() },
               ],
           }).compile()

@@ -5,7 +5,8 @@ import { callDbFunction } from "@modules/platform/database"
 import { InjectIds, type Ids } from "@modules/platform/ids"
 import { JobsError, JobsErrorCode } from "./errors/jobs.error"
 import { PARKED_JOBS_SWEEP_QUEUE } from "./jobs.contracts"
-import { InjectJobsManagers } from "./jobs.decorators"
+import { InjectJobsManagers, InjectJobsLocation } from "./jobs.decorators"
+import type { JobsLocation } from "./jobs.options"
 
 @Injectable()
 /**
@@ -17,6 +18,7 @@ export class ParkedJobResumeRequestsService {
         @InjectJobsManagers() private readonly managers: ReadonlyArray<EntityManager>,
         @InjectClock() private readonly clock: Clock,
         @InjectIds() private readonly ids: Ids,
+        @InjectJobsLocation() private readonly options: JobsLocation,
     ) {}
 
     /** Writes the resume of `jobId`, or of every parked job when no id is given, on the sweep queue. */
@@ -27,7 +29,7 @@ export class ParkedJobResumeRequestsService {
         const payload = trimmed === undefined || trimmed === "" ? {} : { jobId: trimmed }
         const correlationId = `resume:${this.ids.next()}`
         await manager.transaction(async (tx) => {
-            await callDbFunction(tx, "public.queue_write", [
+            await callDbFunction(tx, `${this.options.schema}.queue_write`, [
                 PARKED_JOBS_SWEEP_QUEUE,
                 payload,
                 this.clock.now(),

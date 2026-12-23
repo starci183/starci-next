@@ -12,7 +12,7 @@ import type { JobsOptions } from "./jobs.options"
 import type { JobClaims } from "./jobs.port"
 import { ParkedJobResumerService } from "./parked-job-resumer.service"
 
-const options: JobsOptions = { connection: CORE_ENTITY_MANAGER, workerId: "w-1", leaseMs: 60000, build: "b-2" }
+const options: JobsOptions = { schema: "commerce_jobs", connection: CORE_ENTITY_MANAGER, workerId: "w-1", leaseMs: 60000, build: "b-2" }
 const resumed = (jobId: string): ResumedJob => ({ jobId, kind: "mail", deliveryId: `k-${jobId}-r1`, payload: { id: jobId }, correlationId: `resume:${jobId}` })
 
 const build = async () => {

@@ -1,5 +1,5 @@
 import { github } from "@starci/auth/server"
-import type { EnvSource } from "@modules/platform/config"
+import { type EnvSource, isFilled } from "@modules/platform/config"
 import type { PassportOptions } from "./passport.options"
 
 const ACCESS_TTL_SECONDS = 900
@@ -10,9 +10,12 @@ const LOGIN_ATTEMPTS = 10
 const RESET_ATTEMPTS = 5
 const ATTEMPT_WINDOW_MS = 900_000
 
-/** The Google client, or null when the deployment declares none (the Google door is then unavailable). */
+const GOOGLE_KEYS: ReadonlyArray<string> = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]
+const GITHUB_KEYS: ReadonlyArray<string> = ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"]
+
+/** The Google client, or null while the deployment declares none or holds stand-ins (the Google door is then unavailable); half a pair refuses the boot. */
 const readGoogle = (env: EnvSource): PassportOptions["google"] =>
-    env.has("GOOGLE_CLIENT_ID")
+    isFilled(env, GOOGLE_KEYS)
         ? {
               clientId: env.string("GOOGLE_CLIENT_ID"),
               clientSecret: env.secret("GOOGLE_CLIENT_SECRET"),
@@ -22,10 +25,11 @@ const readGoogle = (env: EnvSource): PassportOptions["google"] =>
 
 /**
  * The sign-in providers beyond email, password and Google: GitHub when the deployment declares its OAuth app (served by @starci/auth at
- * `/auth/github` and `/auth/github/callback`), none otherwise (the GitHub door is then unavailable and the web app hides its button).
+ * `/auth/github` and `/auth/github/callback`), none otherwise or while the pair holds stand-ins (the GitHub door is then
+ * unavailable and the web app hides its button).
  */
 const readProviders = (env: EnvSource): PassportOptions["providers"] =>
-    env.has("GITHUB_CLIENT_ID")
+    isFilled(env, GITHUB_KEYS)
         ? [
               github({
                   clientId: env.string("GITHUB_CLIENT_ID"),
