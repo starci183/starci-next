@@ -110,7 +110,7 @@ export class EntitlementService {
         const entitlement = await this.applyGrant(manager, params)
         if (this.bus !== undefined) {
             const confirmedAt = params.confirmedAt.toISOString()
-            const dedupeKey = `entitlement.granted:${entitlement.learnerId}:${confirmedAt}`
+            const dedupeKey = `entitlement.granted:${entitlement.learnerId}:${entitlement.updatedAt}`
             const event = EntitlementGrantedEvent.create(
                 {
                     learnerId: entitlement.learnerId,
@@ -162,7 +162,7 @@ export class EntitlementService {
         }
         if (this.bus !== undefined) {
             const revokedAt = now.toISOString()
-            const dedupeKey = `entitlement.revoked:${entitlement.learnerId}:${revokedAt}`
+            const dedupeKey = `entitlement.revoked:${entitlement.learnerId}:${entitlement.updatedAt}`
             const event = EntitlementRevokedEvent.create(
                 {
                     learnerId: entitlement.learnerId,

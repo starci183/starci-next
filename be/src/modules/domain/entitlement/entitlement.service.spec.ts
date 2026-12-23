@@ -108,6 +108,28 @@ describe("EntitlementService grants and rebuilds", () => {
 
         expect(result.premiumUntil).toBe(NOW)
     })
+})
+
+describe("EntitlementService events", () => {
+    it("gives two grants confirmed at the same instant events of their own", async () => {
+        const em = mockEntityManager({
+            findOne: [
+                [EntitlementEntity, null],
+                [EntitlementEntity, entityOf("2026-02-28T12:30:00.000Z")],
+            ],
+            upsert: [EntitlementEntity, { identifiers: [], generatedMaps: [] }],
+        })
+        const { service, bus } = await buildWithBus(em)
+        const grant = { learnerId: LEARNER_ID, term: "monthly", confirmedAt: new Date(NOW) } as const
+
+        await service.grantWith(em, grant)
+        await service.grantWith(em, grant)
+
+        expect(bus.publish.mock.calls.map(([, , dedupeKey]) => dedupeKey)).toEqual([
+            `entitlement.granted:${LEARNER_ID}:2026-01-31T12:30:00.000Z`,
+            `entitlement.granted:${LEARNER_ID}:2026-01-31T12:30:00.001Z`,
+        ])
+    })
 
     it("publishes the end that still stands when a refund removes one of two terms, dated after the change before it", async () => {
         const held = Object.assign(entityOf("2026-03-31T12:30:00.000Z"), {
