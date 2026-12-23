@@ -1,5 +1,5 @@
-import { Test } from "@nestjs/testing"
 import { DatabaseModule, type DatabaseConnectionOptions } from "@modules/platform/database"
+import { bootAndCloseAppWith } from "../../world/closing-app.client"
 import { cliOptionsOf } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
@@ -20,12 +20,8 @@ describe("closing an app with several databases (integration)", () => {
     })
 
     it("closes every named connection without looking for a default one", async () => {
-        const app = await Test.createTestingModule({
-            imports: [DatabaseModule.register({ connections: opened, entities: [] })],
-        }).compile()
-        await app.init()
-
         expect(opened).toHaveLength(2)
-        await expect(app.close()).resolves.toBeUndefined()
+
+        await expect(bootAndCloseAppWith(opened)).resolves.toBeUndefined()
     })
 })
