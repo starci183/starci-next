@@ -11,7 +11,7 @@
 {"data":["@starci/next-i18n"],"findings":[],"hash":"e829669b374ed38f08ab7e59f00da83943149e19164bce21fd2d9d3d5761f978","path":"fe/packages/starci-next-i18n/src/routing.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"08964de3707b2511d1fe3c4c0f088acdb1a12c619214f509357d2c96f723f61d","path":"fe/packages/starci-next-i18n/tsconfig.build.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"bedc99a2055f44824473970c71a0270476f624143cd100d51925928d5df00d43","path":"fe/packages/starci-next-i18n/tsconfig.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"2b99024b5e26b78761b2eb86b298c4b4e06cefed1b22788932caabb4df286513","path":"fe/packages/starci-next-ui/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"116aed8203c04d14191f1f95f25ec85eb9563b3f6efb4ba5209ced0ee97e96d1","path":"fe/packages/starci-next-ui/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"44536d7b2e43cca19551469c0f91ea236e25cbe8b40db1665618f2a361fa9c0d","path":"fe/packages/starci-next-ui/scripts/copy-fragment-css.mjs","step":"file-rules"}
 {"data":["node:fs","node:path","node:url"],"findings":[],"hash":"e8f95d64c15b863bbe339abb20f4af4d6057e273fbbd9dc84bba094091869e2a","path":"fe/packages/starci-next-ui/scripts/copy-fragment-css.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"a7de6ac83809bc89f0e1c46498366a87450bf703eb04d2f7fbd5bdf19d599f4f","path":"fe/packages/starci-next-ui/src/branches/Confetti/classNames.ts","step":"file-rules"}
@@ -101,8 +101,8 @@
 {"data":["@starci/grammar/common","./types","./types"],"findings":[],"hash":"eef485e00cd10362ca14773fbeb2994faa93a9b672697bfd868f631fe3ab6896","path":"fe/packages/starci-next-ui/src/composites/Devices/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"53400eacbf157a41ce2f4190aa3127b520cb5e520d42afdc0555161b78d8e352","path":"fe/packages/starci-next-ui/src/composites/Devices/types.ts","step":"file-rules"}
 {"data":["../SlotView","../StepRows"],"findings":[],"hash":"81d9801c3ef6aae396f0b66eedfb213455ad06438ac2f2aed6a758fb9ee07c95","path":"fe/packages/starci-next-ui/src/composites/Devices/types.ts","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"d6614dbe1b079f5b3f4c5bd32c4adc2e0065f96a120ca4a377f98a3790226090","path":"fe/packages/starci-next-ui/src/composites/ErrorNotice/index.tsx","step":"file-rules"}
-{"data":["@starci/grammar/common"],"findings":[],"hash":"00d4fd18d7b12e81d372e997c8b0807084bae827c30bb3a93b29590febfa718c","path":"fe/packages/starci-next-ui/src/composites/ErrorNotice/index.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"20857d63c6213bf525f1fb21138bd5c0b57ef35a0543b64c4033d2c9387f0950","path":"fe/packages/starci-next-ui/src/composites/ErrorNotice/index.tsx","step":"file-rules"}
+{"data":["@starci/grammar/common"],"findings":[],"hash":"d0d68b5bcf7f073f7cba7906a51a68ab4287224fc5bf6786585d4b9f01336d07","path":"fe/packages/starci-next-ui/src/composites/ErrorNotice/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"852ec8cf86ac95e7015666a8b77d71b85934d9cdd433dd3a40a86e3450d5323c","path":"fe/packages/starci-next-ui/src/composites/ExperienceCard/index.tsx","step":"file-rules"}
 {"data":["@starci/grammar/common","../../leaves/Icon","../ProjectAside/types"],"findings":[],"hash":"aacb6fbf43ef2a0ffbfd87927943b49434aa33cf577a846c14ec1ba5f3b4c92f","path":"fe/packages/starci-next-ui/src/composites/ExperienceCard/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"fd6283a5c20bd7253d5f58246dbcbc4fb461d3c929a2eea3aab39cd000986081","path":"fe/packages/starci-next-ui/src/composites/GlobalErrorNotice/index.tsx","step":"file-rules"}
@@ -161,8 +161,8 @@
 {"data":["@starci/grammar/common","react"],"findings":[],"hash":"f627b9c05e4bd3667bfb6df0f1054f5a8ff73606a3e9afacbbaf1d175bca70bf","path":"fe/packages/starci-next-ui/src/composites/Narration/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"7cdeccd971301105a52345af66daa60018d19b1f955490cec73ef03027638b93","path":"fe/packages/starci-next-ui/src/composites/NoMachineNotice/index.tsx","step":"file-rules"}
 {"data":["@starci/grammar/common"],"findings":[],"hash":"d3e85175a36ee6c392efb18bc8c210ebc998589b2029fb3a3a5e62629b9dc16e","path":"fe/packages/starci-next-ui/src/composites/NoMachineNotice/index.tsx","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"9dbacedd68b332891e67d96e26de77f6942e672c0acb97960bd5545a58b7d854","path":"fe/packages/starci-next-ui/src/composites/NotFoundNotice/index.tsx","step":"file-rules"}
-{"data":["@starci/grammar/common"],"findings":[],"hash":"760e4a1afd12c2ffeee2777b0ba7e24755ca2b41a87c36e0aff65088f205b2d5","path":"fe/packages/starci-next-ui/src/composites/NotFoundNotice/index.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"10da804353be28e3032574a457b705f26b0f03f215913ffd46433c50f324e6ba","path":"fe/packages/starci-next-ui/src/composites/NotFoundNotice/index.tsx","step":"file-rules"}
+{"data":["@starci/grammar/common"],"findings":[],"hash":"a300af076e750a54c0fbf5a052377246165ffc797c3d4e705009dfaf1679ae31","path":"fe/packages/starci-next-ui/src/composites/NotFoundNotice/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"e5d306757fe1f53427f9bae398caed3b1bd90d62704961de2dbe9543fb983bbf","path":"fe/packages/starci-next-ui/src/composites/OutcomePathCard/index.tsx","step":"file-rules"}
 {"data":["@starci/grammar/common"],"findings":[],"hash":"aece45a634b5927b7aaded80027cb03d2474226adbfed1a4005f12af3f144920","path":"fe/packages/starci-next-ui/src/composites/OutcomePathCard/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"9e8ffd3cf85662f56b24223d7aa39bebfa04264dc9a3134b57bf05f11cac2a78","path":"fe/packages/starci-next-ui/src/composites/OutcomePathDialog/index.tsx","step":"file-rules"}
@@ -219,8 +219,8 @@
 {"data":["../../branches/HighlightedCode/fence","@starci/grammar/common","@starci/grammar/core/ext/graph","react","./directives","./fileFences","./directives"],"findings":[],"hash":"6211dcd5f3080b1c5342c0069e4bcc572fbc6d586a8f748d85bf1ef4fc68ce20","path":"fe/packages/starci-next-ui/src/composites/RichMarkdown/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"08b3012b36d9ed02ec9b129392cd48000ebfb9394f314eb5ddc483cf7d1145b6","path":"fe/packages/starci-next-ui/src/composites/RunsCard/index.tsx","step":"file-rules"}
 {"data":["@starci/grammar/common","../ProjectAside/types"],"findings":[],"hash":"c7eb68b130a582adb9eaa018f1059c475a558748e1e7837cf0f1f7084a1e58d9","path":"fe/packages/starci-next-ui/src/composites/RunsCard/index.tsx","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"1534b9225a39677a8a5a1edf6e266385cb766ac30c6f6a6a37c89aa811039d20","path":"fe/packages/starci-next-ui/src/composites/SlotView/index.tsx","step":"file-rules"}
-{"data":["react","@starci/grammar/common"],"findings":[],"hash":"c3969789665bfb29f42460fc975c1dcf9f2499e9a3ec6d020733387d20e8e9c4","path":"fe/packages/starci-next-ui/src/composites/SlotView/index.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"dcb7fd4e619b419d13b1d15acccdd6fc4f7ee9cc27d1c479702fccd16c481038","path":"fe/packages/starci-next-ui/src/composites/SlotView/index.tsx","step":"file-rules"}
+{"data":["react","@starci/grammar/common"],"findings":[],"hash":"8e98ed2c6678e4707156b1306ff6f269a912447aa41bc8fc588b823c1251cb26","path":"fe/packages/starci-next-ui/src/composites/SlotView/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"152591e00b56361213413c28f8ba3c7ec3896ba4ed8a4032ac597621c54a9b44","path":"fe/packages/starci-next-ui/src/composites/StepRows/index.tsx","step":"file-rules"}
 {"data":["@starci/grammar/common","../../branches/HighlightedCode/fence"],"findings":[],"hash":"27226331c7a8968ffe54bf10cbb88e5b3c24286730b344a5129bdacab9581b05","path":"fe/packages/starci-next-ui/src/composites/StepRows/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"bf035e314f0497f8efa8d7598f1b56e4cf646f37fc5820f4a6cd6896771586fc","path":"fe/packages/starci-next-ui/src/frames/BarWide/classNames.ts","step":"file-rules"}
