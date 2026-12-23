@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto"
 import { builder } from "@starci/jest-preset"
-import { persistPendingPurchase } from "../../world/commerce-ledger.sql"
+import { persistPendingPurchase } from "../../fixtures/builders/commerce-ledger.builder"
 import {
     countEntitlements,
     countPurchaseEvents,

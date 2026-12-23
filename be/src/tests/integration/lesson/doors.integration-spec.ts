@@ -1,7 +1,7 @@
 import type { EntityManager } from "typeorm"
 import { learnersOf, type Learner } from "../../fixtures/builders/learner.builder"
 import { SECRET, persistDemoLesson, persistDemoTopic } from "../../fixtures/builders/lesson.builder"
-import { persistPremium } from "../../world/persistence.sql"
+import { persistPremium } from "../../fixtures/builders/commerce-ledger.builder"
 import { identityDoors, subjectOfBearer, type IdentityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { useTestWorld } from "../../world/use-test-world"

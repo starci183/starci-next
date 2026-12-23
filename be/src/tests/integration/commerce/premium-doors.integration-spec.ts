@@ -1,5 +1,5 @@
 import { learnersOf } from "../../fixtures/builders/learner.builder"
-import { persistPendingPurchase } from "../../world/commerce-ledger.sql"
+import { persistPendingPurchase } from "../../fixtures/builders/commerce-ledger.builder"
 import { identityDoors, subjectOfBearer } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { readPurchaseIdByOrder } from "../../world/persistence.sql"

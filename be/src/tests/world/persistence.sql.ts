@@ -8,11 +8,11 @@ FROM lesson_attempts WHERE learner_id = $1::uuid ORDER BY activity_id, revision`
 
 /** One learner's persisted entitlement row ($1 = learner id). */
 export const ENTITLEMENT_BY_LEARNER: ReturnType<typeof sql> =
-    sql`SELECT learner_id, premium_until, updated_at FROM entitlements WHERE learner_id = $1::uuid`
+    sql`SELECT learner_id, premium_until, updated_at FROM commerce.entitlements WHERE learner_id = $1::uuid`
 
 /** The identifier of the purchase persisted under a rail and an order code ($1 = rail, $2 = order code). */
 export const PURCHASE_ID_BY_ORDER: ReturnType<typeof sql> =
-    sql`SELECT purchase_id FROM purchases WHERE rail = $1 AND order_code = $2`
+    sql`SELECT purchase_id FROM commerce.purchases WHERE rail = $1 AND order_code = $2`
 
 /** The stored versions of one lesson, oldest first ($1 = lesson id). */
 export const LESSON_VERSIONS: ReturnType<typeof sql> =
@@ -51,17 +51,14 @@ export const STORE_STREAK_STATE: ReturnType<typeof sql> = sql`INSERT INTO streak
 export const STORED_STREAK_ACTIONS: ReturnType<typeof sql> = sql`SELECT action_id, shard, kind, day::text AS day
 FROM streak_actions WHERE learner_id = $1::uuid ORDER BY recorded_at, action_id`
 
-const INSERT_PREMIUM = sql`INSERT INTO entitlements (learner_id, premium_until, updated_at)
-VALUES ($1::uuid, $2::timestamptz, now())`
-
-const PURCHASE_DETAIL_BY_ORDER = sql`SELECT rail, order_code, status, provider_ref, confirmed_at FROM purchases WHERE rail = $1 AND order_code = $2`
-const EVENT_COUNT = sql`SELECT count(*)::int AS total FROM purchase_events`
-const ENTITLEMENT_COUNT = sql`SELECT count(*)::int AS total FROM entitlements`
-const PURCHASE_BY_ID = sql`SELECT order_code, status, plan, amount_vnd FROM purchases WHERE purchase_id = $1::uuid`
-const ENTITLEMENT_UNTIL = sql`SELECT premium_until FROM entitlements WHERE learner_id = $1::uuid`
+const PURCHASE_DETAIL_BY_ORDER = sql`SELECT rail, order_code, status, provider_ref, confirmed_at FROM commerce.purchases WHERE rail = $1 AND order_code = $2`
+const EVENT_COUNT = sql`SELECT count(*)::int AS total FROM commerce.purchase_events`
+const ENTITLEMENT_COUNT = sql`SELECT count(*)::int AS total FROM commerce.entitlements`
+const PURCHASE_BY_ID = sql`SELECT order_code, status, plan, amount_vnd FROM commerce.purchases WHERE purchase_id = $1::uuid`
+const ENTITLEMENT_UNTIL = sql`SELECT premium_until FROM commerce.entitlements WHERE learner_id = $1::uuid`
 const LEARNER_ATTEMPTS = sql`SELECT activity_id, phase, status FROM lesson_attempts WHERE learner_id = $1::uuid ORDER BY activity_id, revision`
-const PURCHASES_BY_LEARNER = sql`SELECT plan, amount_vnd, status FROM purchases WHERE learner_id = $1::uuid`
-const REVOKED_NOTICES = sql`SELECT count(*)::int AS n FROM notifications WHERE learner_id = $1::uuid AND kind = 'premium.revoked'`
+const PURCHASES_BY_LEARNER = sql`SELECT plan, amount_vnd, status FROM commerce.purchases WHERE learner_id = $1::uuid`
+const REVOKED_NOTICES = sql`SELECT count(*)::int AS n FROM public.notifications WHERE learner_id = $1::uuid AND kind = 'premium.revoked'`
 const GRANT_REVIEWER_ROLE = sql`UPDATE auth.users SET raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"roles":["REVIEWER"]}'::jsonb WHERE id = $1`
 const DISABLE_ACCOUNT = sql`UPDATE auth.users SET banned_until = now() + interval '1 day' WHERE id = $1`
 
@@ -136,11 +133,6 @@ interface PremiumUntilRow {
 
 interface ServerMsRow {
     readonly ms: string
-}
-
-/** Gives a learner Premium until a future instant. */
-export const persistPremium = async (manager: EntityManager | undefined, learnerId: string): Promise<void> => {
-    await manager?.query(INSERT_PREMIUM, [learnerId, "2099-01-01T00:00:00.000Z"])
 }
 
 /** Reads persisted entitlement rows for one learner. */

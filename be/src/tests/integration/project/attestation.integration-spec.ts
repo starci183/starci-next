@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto"
 import { fakeIds } from "@starci/jest-preset"
-import { persistPremium, readCiRunAttestations, readServerNowMs } from "../../world/persistence.sql"
+import { persistPremium } from "../../fixtures/builders/commerce-ledger.builder"
+import { readCiRunAttestations, readServerNowMs } from "../../world/persistence.sql"
 import { projectModules, useProjectWorld, worldOidcTokenOf } from "../../world/project-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
