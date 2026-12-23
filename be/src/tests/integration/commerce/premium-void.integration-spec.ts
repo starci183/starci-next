@@ -69,6 +69,18 @@ describe("premium void (integration)", () => {
         expect(await ledger.premiumOf(learnerId)).toBeNull()
     })
 
+    it("commerce/void-then-repeated-payment: a paid notice repeated after its void is acknowledged and grants nothing back", async () => {
+        const { learnerId, orderCode } = await ledger.pendingOn("sepay")
+        const paid = { orderCode, reference: "ref-repeated" }
+        await sepayDelivery(purchases(), paid)
+        await sepayDelivery(purchases(), { ...paid, notificationType: "TRANSACTION_VOID" })
+        const ended = await ledger.premiumOf(learnerId)
+
+        await expect(sepayDelivery(purchases(), paid)).resolves.toEqual({ outcome: "refused", reason: "voided" })
+
+        expect(await ledger.premiumOf(learnerId)).toBe(ended)
+    })
+
     it("commerce/void-is-idempotent: a repeated void, or a void of the only order, never revokes twice", async () => {
         const { learnerId, orderCode } = await ledger.pendingOn("sepay")
         await sepayDelivery(purchases(), { orderCode, reference: "ref-only" })

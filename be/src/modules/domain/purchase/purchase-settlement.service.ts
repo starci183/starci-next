@@ -190,7 +190,7 @@ export class PurchaseSettlementService {
         if (history.voided) return refused("voided")
         if (purchase.status === "paid")
             return purchase.providerRef === confirmation.providerRef ? { kind: "duplicate" } : refused("already-paid")
-        if (purchase.status === "failed") return refused("not-payable")
+        if (purchase.status === "failed" || purchase.status === "voided") return refused("not-payable")
         if (confirmation.currency !== "VND" || purchase.currency !== "VND") return refused("currency-mismatch")
         if (purchase.amountVnd !== confirmation.amount) return refused("amount-mismatch")
         if (history.unexplainedVoid) return refused("void-unmatched")

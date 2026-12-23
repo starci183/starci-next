@@ -188,6 +188,17 @@ describe("PurchaseSettlementService voids", () => {
         })
     })
 
+    it("refuses another payment of a voided purchase as not payable", async () => {
+        const { service, entitlement } = await build(purchaseEntity({ status: "voided", providerRef: "tx-1" }))
+
+        await expect(service.apply(confirmationOf({ providerRef: "tx-2" }))).resolves.toEqual({
+            outcome: "refused",
+            reason: "not-payable",
+        })
+
+        expect(entitlement.grantWith).not.toHaveBeenCalled()
+    })
+
     it("revokes a paid purchase when voided and rebuilds entitlement", async () => {
         const { service, entitlement } = await build(
             purchaseEntity({ status: "paid", providerRef: "tx-1", confirmedAt: NOW }),
