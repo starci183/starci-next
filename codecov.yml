@@ -54,7 +54,6 @@ component_management:
         - "be/src/modules/domain/practice/**"
         - "be/src/modules/domain/progress/**"
         - "be/src/modules/domain/review/**"
-        - "be/src/modules/domain/streak/**"
         - "be/src/modules/integrations/judge0/**"
         - "be/src/modules/integrations/qdrant/**"
     - component_id: platform
@@ -69,6 +68,7 @@ component_management:
         - "be/src/modules/domain/project/**"
         - "be/src/modules/domain/purchase/**"
         - "be/src/modules/domain/relay/**"
+        - "be/src/modules/domain/streak/**"
         - "be/src/modules/integrations/ai-gateway/**"
         - "be/src/modules/integrations/bus/**"
         - "be/src/modules/integrations/keycloak/**"
