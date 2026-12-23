@@ -34,7 +34,8 @@ ENV NODE_ENV=production
 ENV PORT=3201
 
 COPY --from=manifests /app ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# The root package only: the front end's workspaces and what they need (next, mermaid, media players) stay out of a back-end image.
+RUN npm ci --omit=dev --workspaces=false --ignore-scripts && npm cache clean --force
 
 COPY --from=build /app/be/dist be/dist
 

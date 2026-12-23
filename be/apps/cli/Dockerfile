@@ -45,7 +45,8 @@ ENV NODE_ENV=production NPM_CONFIG_UPDATE_NOTIFIER=false
 RUN apk add --no-cache postgresql17-client
 
 COPY --from=manifests /app ./
-RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# The root package only: the front end's workspaces and what they need (next, mermaid, media players) stay out of a back-end image.
+RUN npm ci --omit=dev --workspaces=false --ignore-scripts && npm cache clean --force
 COPY --from=build --chown=node:node /starci-out/node_modules node_modules
 
 COPY --from=build --chown=node:node /app/be/dist be/dist
