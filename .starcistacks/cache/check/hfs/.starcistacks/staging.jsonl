@@ -6,7 +6,7 @@
 {"data":{},"findings":[],"hash":"9c327e82ee1aab00b17362c945faf31a0700f499ee9cc0678649cc77d2d73f11","path":".starcistacks/staging/app/secrets/db.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"91a83a0b470443b8a8a9e23d06b754456459c24e1b4192a93a5b6224aa8fd5d2","path":".starcistacks/staging/app/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"30b234e7f0e519d4751e36265e6ba66246e44675fe61e3d0aadb3e51d4a7921d","path":".starcistacks/staging/app/infra/k3s/edge-gateway.stack.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"0ca8e39b708e9116b6d09e8fc474ec2a02ee7a4bc9de9a67220b581f4a173c33","path":".starcistacks/staging/app/infra/k3s/values.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"219dbb4271cf568e8c9065737fd7c2d8a9680a63494163de3a253422133957a5","path":".starcistacks/staging/app/infra/k3s/values.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5997eb718ec653bcba0637642e0ab6344a1c958846ee5c506c5f303adcb93bc8","path":".starcistacks/staging/app/runtime/env/KEYS.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"010c2e154d15cfbac682bd8e3c4c2e23fdbb8feb6292cf29f503591a747a64fb","path":".starcistacks/staging/app/secrets/ai.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d1528570f2e381f6c558fce151cdb708482a5ebe6bf58451391e39f4866891b8","path":".starcistacks/staging/app/secrets/auth.enc.yaml","step":"file-rules"}
