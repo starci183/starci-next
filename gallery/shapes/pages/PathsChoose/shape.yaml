@@ -18,6 +18,7 @@ parts:
     actions:
       - Đóng
       - Chọn lộ trình
+      - Đăng nhập để chọn
       - Đổi sang lộ trình này
       - Mở một bước
   switch-confirm:
@@ -42,6 +43,9 @@ shapes:
       - save-refused
     loading: true
 considered:
+  - option: Khách xem mọi lộ trình và chi tiết, chỉ lúc chọn mới đăng nhập (chủ dự án duyệt 2026-12-23)
+    chosen: true
+    why: Người chưa có tài khoản đến để xem học xong làm được gì; đăng nhập xong họ trở lại đúng lộ trình vừa xem
   - option: Đặt lại theo LAYOUT-7 và LAYOUT-8 (2026-12-22)
     chosen: true
     why: "Giữ thẻ vì là vật để chọn; thẻ gọn lại: lời hứa vào hộp chi tiết, các phần thành một dòng; lỗi

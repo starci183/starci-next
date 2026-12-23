@@ -34,6 +34,6 @@ export const usePathsLabels = (): PathsLabelSet => {
             confirm: t("switchConfirm.confirm"),
             cancel: t("switchConfirm.cancel"),
         },
-        signedOut: { title: t("signedOut.title"), body: t("signedOut.body"), action: t("signedOut.action") },
+        guestChoose: t("signedOut.choose"),
     }
 }

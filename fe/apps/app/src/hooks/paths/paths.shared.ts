@@ -24,8 +24,6 @@ export type PathsScreen = {
 
 type PathsLabelSetIntro = { readonly title: string; readonly description: string }
 
-type PathsLabelSetSignedOut = { readonly title: string; readonly body: string; readonly action: string }
-
 type PathsLabelSetSwitchConfirm = {
         readonly title: string
         readonly body: string
@@ -43,7 +41,8 @@ export type PathsLabelSet = {
     readonly card: OutcomePathCardLabels
     readonly dialog: OutcomePathDialogLabels
     readonly switchConfirm: PathsLabelSetSwitchConfirm
-    readonly signedOut: PathsLabelSetSignedOut
+    /** The choose command as a guest reads it: signing in comes first. */
+    readonly guestChoose: string
 }
 
 type OutcomePath = OutcomePaths["paths"][number]

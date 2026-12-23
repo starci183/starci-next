@@ -3,13 +3,16 @@
 import { navigation } from "@starci-next/i18n/navigation"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { useSession } from "@/hooks/auth"
+import { useLocalizedPathname } from "@/hooks/locale"
 import { useMutateChooseOutcomePathSwr, useQueryOutcomePathsSwr } from "@/hooks/swr"
-import { APP_ROUTES } from "@/modules/routes"
+import { useSignInModalStore } from "@/hooks/zustand/signInModal"
+import { APP_ROUTES, openPathSearch } from "@/modules/routes"
 import { isPathNotFound } from "./paths.shared"
 
 /** What the goal screen holds and does while the learner looks at paths and chooses one. */
 export type PathChoiceModel = {
-    /** The path whose dialog is open. */
+    /** The path whose dialog is open; none while the sign-in modal stands in front of it. */
     readonly openId: string | undefined
     /** The path the learner is asked to confirm a switch to. */
     readonly confirmId: string | undefined
@@ -29,12 +32,21 @@ export type PathChoiceModel = {
 /**
  * The work of the goal screen: which path is open, the confirmation before a switch and the save. A saved choice leaves for the
  * hub, where the followed path shows with its next steps; a refused one becomes a sentence in the dialog that asked for it.
+ * A guest looks at everything, and choosing asks for sign-in: the open path stands in the address, so the same dialog is there
+ * again whether the sign-in ends in place, leaves for Google and comes back, or is closed.
  */
-export const usePathChoice = (read: ReturnType<typeof useQueryOutcomePathsSwr>): PathChoiceModel => {
+export const usePathChoice = (
+    read: ReturnType<typeof useQueryOutcomePathsSwr>,
+    initialOpenId: string | undefined,
+): PathChoiceModel => {
     const t = useTranslations("app.paths")
     const router = navigation.useRouter()
     const write = useMutateChooseOutcomePathSwr()
-    const [openId, setOpenId] = useState<string | undefined>(undefined)
+    const pathname = useLocalizedPathname()
+    const isGuest = useSession().status === "signed-out"
+    const isSignInOpen = useSignInModalStore((state) => state.isOpen)
+    const openSignInFor = useSignInModalStore((state) => state.openFor)
+    const [openId, setOpenId] = useState<string | undefined>(initialOpenId)
     const [confirmId, setConfirmId] = useState<string | undefined>(undefined)
     const [status, setStatus] = useState("")
     const activeId = read.data?.activePathId ?? undefined
@@ -52,8 +64,13 @@ export const usePathChoice = (read: ReturnType<typeof useQueryOutcomePathsSwr>):
             return false
         }
     }
+    const askSignIn = (pathId: string): void => {
+        const search = openPathSearch(pathId)
+        router.replace(`${APP_ROUTES.pathsChoose}${search}`, { scroll: false })
+        openSignInFor(`${pathname}${search}`)
+    }
     return {
-        openId,
+        openId: isSignInOpen ? undefined : openId,
         confirmId,
         hasActive: activeId !== undefined,
         isPending: write.isMutating,
@@ -65,8 +82,13 @@ export const usePathChoice = (read: ReturnType<typeof useQueryOutcomePathsSwr>):
         viewClose: () => {
             setStatus("")
             setOpenId(undefined)
+            if (initialOpenId !== undefined) router.replace(APP_ROUTES.pathsChoose, { scroll: false })
         },
         choose: (pathId) => {
+            if (isGuest) {
+                askSignIn(pathId)
+                return
+            }
             if (activeId !== undefined && activeId !== pathId) {
                 setOpenId(undefined)
                 setConfirmId(pathId)

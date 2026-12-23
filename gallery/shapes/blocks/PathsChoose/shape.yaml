@@ -17,10 +17,6 @@ parts:
     title: biểu tượng và câu chưa có lộ trình
   home-link:
     title: liên kết Về trang Học
-  sign-in-notice:
-    title: câu cần đăng nhập và lời giải thích
-  sign-in-button:
-    title: nút Đăng nhập
 shapes:
   cards:
     title: Các lộ trình để chọn
@@ -41,14 +37,20 @@ shapes:
       - empty-notice
       - home-link
     data: paths/paths-choose-none
-  signed-out:
-    title: Chưa đăng nhập
+  guest:
+    title: Khách xem các lộ trình
     has:
       - intro
-      - sign-in-notice
-      - sign-in-button
-    data: paths/paths-choose-signed-out
-considered: []
+      - path-card
+      - view-button
+    data: paths/paths-choose-guest
+considered:
+  - option: Bắt đăng nhập mới cho xem các lộ trình
+    chosen: false
+    why: Khách mở trang này để biết học xong làm được gì; chặn ngay từ đầu là mất câu trả lời đó trước khi họ có lý do lập tài khoản
+  - option: Thêm một dòng mời đăng nhập phía trên các thẻ
+    chosen: false
+    why: Xem không cần tài khoản; việc cần đăng nhập nói ngay trên nút chọn trong hộp chi tiết là đủ
 review:
   builder: claude-sonnet-5-6
   reviewer: claude-sonnet-5-6

@@ -836,9 +836,7 @@
                 "notFound": "This path is no longer in the list"
             },
             "signedOut": {
-                "title": "Sign in to choose a path",
-                "body": "Sign in to save the path you choose and follow your progress.",
-                "action": "Sign in"
+                "choose": "Sign in to choose"
             },
             "errorTitle": "Could not load the paths",
             "errorText": "Check your connection and try again.",

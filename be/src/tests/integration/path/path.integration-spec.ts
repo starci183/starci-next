@@ -79,6 +79,19 @@ const PATHS = `query Paths($input: OutcomePathsInput!) {
   }
 }`
 
+/** Every field the door answers, so a field about a learner could not hide behind a narrower query. */
+const EVERY_PATH_FIELD = `query Paths($input: OutcomePathsInput!) {
+  outcomePaths(input: $input) {
+    activePathId
+    paths {
+      pathId kind title pitch done weeks stepCount
+      checks { text selfReported }
+      parts { part label }
+      stages { stageId title steps { stepId part title link } }
+    }
+  }
+}`
+
 const CHOOSE = `mutation Choose($input: ChooseOutcomePathInput!) {
   chooseOutcomePath(input: $input) { activePathId chosenAt }
 }`
@@ -158,7 +171,7 @@ const registerPathChoiceCases = (
  * shows the path the learner follows.
  */
 describe("outcome path doors (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = attemptDoors(world)
     const nextLearner = learnersOf("f1")
 
@@ -174,6 +187,20 @@ describe("outcome path doors (integration)", () => {
         expect(answer.data?.outcomePaths.activePathId).toBeNull()
     })
 
+    it("gives a guest catalog facts only, the same ones after a learner chose a path", async () => {
+        const before = await doors.ask<PathsBody>(EVERY_PATH_FIELD, { input: { locale: "vi" } })
+        const { bearer } = await doors.signIn(nextLearner(), false)
+        await doors.ask<ChooseBody>(CHOOSE, { input: { pathId: "founder" } }, bearer)
+        const after = await doors.ask<PathsBody>(EVERY_PATH_FIELD, { input: { locale: "vi" } })
+        const learner = await doors.ask<PathsBody>(EVERY_PATH_FIELD, { input: { locale: "vi" } }, bearer)
+
+        expect(before.errors).toBeUndefined()
+        expect(after.data).toEqual(before.data)
+        expect(after.data?.outcomePaths.activePathId).toBeNull()
+        expect(after.data?.outcomePaths.paths).toEqual(learner.data?.outcomePaths.paths)
+        expect(learner.data?.outcomePaths.activePathId).toBe("founder")
+    })
+
     it.each([[CHOOSE, { input: { pathId: "founder" } }]])(
         "refuses a caller with no session",
         async (query, variables) => {
@@ -181,7 +208,7 @@ describe("outcome path doors (integration)", () => {
 
             expect(answer.data ?? null).toBeNull()
             expect(answer.errors?.[0]?.extensions).toMatchObject({
-                code: "IDENTITY_SESSION_REQUIRED",
+                code: "IDENTITY_UNAUTHENTICATED",
                 kind: "unauthenticated",
             })
         },

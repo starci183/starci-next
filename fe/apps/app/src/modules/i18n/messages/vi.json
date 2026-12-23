@@ -836,9 +836,7 @@
                 "notFound": "Lộ trình này không còn trong danh sách"
             },
             "signedOut": {
-                "title": "Cần đăng nhập để chọn lộ trình",
-                "body": "Đăng nhập để lưu lộ trình bạn chọn và theo dõi tiến độ.",
-                "action": "Đăng nhập"
+                "choose": "Đăng nhập để chọn"
             },
             "errorTitle": "Không tải được danh sách lộ trình",
             "errorText": "Kiểm tra kết nối rồi thử lại.",

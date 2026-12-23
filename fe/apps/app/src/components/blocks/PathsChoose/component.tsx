@@ -45,13 +45,6 @@ export interface PathsSwitchConfirmLabels {
     readonly cancel: string
 }
 
-/** Signed-out notice copy for {@link PathsChooseBase}. */
-export interface PathsSignedOutLabels {
-    readonly title: string
-    readonly body: string
-    readonly action: string
-}
-
 /** The fixed words of the page. */
 export type PathsLabels = {
     readonly empty: string
@@ -61,7 +54,6 @@ export type PathsLabels = {
     readonly card: OutcomePathCardLabels
     readonly dialog: OutcomePathDialogLabels
     readonly switchConfirm: PathsSwitchConfirmLabels
-    readonly signedOut: PathsSignedOutLabels
 }
 
 /** Resolved view data for {@link PathsChooseBase}. */
@@ -89,7 +81,6 @@ export interface PathsChooseHandlers {
     /** Saves the switch; rejects when it is refused, so the confirmation stays open with the reason. */
     readonly confirm: () => Promise<void>
     readonly cancel: () => void
-    readonly signIn: () => void
 }
 
 /** Props for {@link PathsChooseBase}. */
@@ -115,10 +106,8 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                 scope="page"
                 slot={slot}
                 placeholder={placeholder}
-                labels={{ ...slotLabels, forbidden: labels.signedOut.title }}
+                labels={slotLabels}
                 errorDescription={props.props.errorText}
-                forbiddenDescription={labels.signedOut.body}
-                forbiddenAction={{ label: labels.signedOut.action, onPress: props.on.signIn }}
                 emptyIconSource={LearnGlyph}
                 emptyScope="page"
                 emptyAction={{ label: labels.emptyAction, href: props.props.homeHref }}

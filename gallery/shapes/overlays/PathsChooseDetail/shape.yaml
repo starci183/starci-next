@@ -19,6 +19,8 @@ parts:
     title: Các chặng với liên kết từng bước và nhãn phần
   choose-button:
     title: nút Chọn lộ trình
+  sign-in-choose-button:
+    title: nút Đăng nhập để chọn, mở hộp đăng nhập rồi trở lại đúng lộ trình này
   current-badge:
     title: nhãn Đang theo
   refusal:
@@ -35,6 +37,17 @@ shapes:
       - stages
       - choose-button
     data: paths/paths-choose-detail-choosable
+  guest:
+    title: Khách xem chi tiết
+    has:
+      - title
+      - close
+      - pitch
+      - done-outcome
+      - checks
+      - stages
+      - sign-in-choose-button
+    data: paths/paths-choose-detail-guest
   current:
     title: Lộ trình đang theo
     has:

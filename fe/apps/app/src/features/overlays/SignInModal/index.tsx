@@ -11,9 +11,10 @@ export const SignInModal = () => {
     const isOpen = useSignInModalStore((state) => state.isOpen)
     const setOpen = useSignInModalStore((state) => state.setOpen)
     const pathname = useLocalizedPathname()
+    const returnTo = useSignInModalStore((state) => state.returnTo) ?? pathname
     return (
         <SignInModalBase
-            props={{ isOpen, title: t("modal.title"), closeLabel: t("modal.close"), returnTo: pathname }}
+            props={{ isOpen, title: t("modal.title"), closeLabel: t("modal.close"), returnTo }}
             on={{ openChange: setOpen }}
         />
     )
