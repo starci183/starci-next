@@ -1,0 +1,10 @@
+# The projects list before the first project. Today an icon stands there (ProjectsList).
+output: statics/illustrations/empty/projects-empty.png
+place: whole page, no project yet
+subject: a closed laptop on a desk with one blank violet sticky note on its lid
+composition: desk seen whole, laptop in the middle of it, nothing else on the desk
+camera: front view, slightly from above
+accent: the sticky note only
+empty_space: even margin on all sides
+negative: [plant, cup, chair, open screen]
+ratio: "1:1"

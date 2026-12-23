@@ -1,0 +1,10 @@
+# Review today with nothing left to repeat. A person putting a card into a box was tried on 2026-12-23 and read as voting, so the cards stand alone.
+output: statics/illustrations/empty/review-done.png
+place: whole page, today's review is finished
+subject: a neat closed stack of blank white cards on a small table, held by one violet band around it
+composition: table whole and centred, the stack in the middle of it
+camera: front view, slightly from above
+accent: the band only
+empty_space: even margin on all sides
+negative: [calendar, clock, confetti, trophy, check mark, loose cards, slot, ballot box]
+ratio: "1:1"

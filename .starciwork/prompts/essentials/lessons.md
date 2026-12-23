@@ -1,6 +1,6 @@
 # starci-next lessons: luật viết một bài lab Essentials
 
-Prompt của mọi bài lab (contexts/project/brand.md: sheet của app, cùng họ với `brand.md`, `illustration.md`, `media.yaml`). Ai viết hoặc sửa một lab (repo `starci-next-essential-labs`, người hay AI) đọc hết file này trước khi đụng vào
+Luật viết của mọi bài lab, thuộc thư mục viết bài chứ không thuộc brand; hình của bài lấy prompt gốc từ brand (`.starcistacks/brand/`). Ai viết hoặc sửa một lab (repo `starci-next-essential-labs`, người hay AI) đọc hết file này trước khi đụng vào
 `starci-lab.yaml`, code mẫu hay hình. Mỗi luật ghi kèm ngày và lời gốc của thầy; thầy góp ý thêm thì ghi tiếp vào đây,
 không để góp ý chỉ nằm trong chat.
 
@@ -25,7 +25,7 @@ không để góp ý chỉ nằm trong chat.
 
 - Mỗi bài có một hình giải thích (explainer): sơ đồ có chú thích, nhìn một lần là hiểu cơ chế. Không dùng hình minh
   hoạ trang trí cho chỗ này. (2026-11-27: "không hình minh hoạ như kiến trúc ấy… nhìn phát hiểu".)
-- Prompt gốc: `media.yaml` cạnh file này, `bases.explainer` (font IBM Plex Serif cho
+- Prompt gốc: `.starcistacks/brand/media.yaml`, `bases.explainer` (font IBM Plex Serif cho
   title/description, IBM Plex Sans cho nhãn, kích thước chip, vòng số, ghim, màu cố định). Hình mới **phải** bắt đầu
   bằng đúng base đó; chỉ phần subject là của từng bài. (2026-11-27: "chốt phông chữ, height của chip, size của
   title/description… 1 size".)
