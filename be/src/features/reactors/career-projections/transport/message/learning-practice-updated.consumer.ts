@@ -9,7 +9,7 @@ import { PracticeUpdatedMessage } from "../../application/recompute-practice-sum
 @Injectable()
 /** Consumes `learning.practice-updated` in `career-worker` and dispatches `RecomputePracticeSummaryCommand`. */
 export class PracticeUpdatedConsumer implements EventConsumer<PracticeUpdatedPayload> {
-    readonly name = "reactor.career-projections.practice-updated"
+    readonly name = "reactor-career-projections-practice-updated"
     readonly event: EventClass<PracticeUpdatedPayload> = PracticeUpdatedMessage
 
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}

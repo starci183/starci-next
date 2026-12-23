@@ -12,7 +12,7 @@ export class CareerNotificationRequestedConsumer
     implements
         EventConsumer<CareerNotificationRequestedPayload, OptionalLinkPayload<CareerNotificationRequestedPayload>>
 {
-    readonly name = "reactor.career-notifications.requested"
+    readonly name = "reactor-career-notifications-requested"
     readonly event: EventClass<CareerNotificationRequestedPayload> = CareerNotificationRequestedMessage
 
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}

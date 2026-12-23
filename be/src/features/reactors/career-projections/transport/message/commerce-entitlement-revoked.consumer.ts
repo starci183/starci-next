@@ -12,7 +12,7 @@ import { CareerEntitlementRevokedMessage } from "../../application/recompute-ent
  * name is its own, so the career projection receives every event beside learning-worker's, never a share of the same consumer.
  */
 export class CareerEntitlementRevokedConsumer implements EventConsumer<EntitlementRevokedPayload> {
-    readonly name = "reactor.career-projections.entitlement-revoked"
+    readonly name = "reactor-career-projections-entitlement-revoked"
     readonly event: EventClass<EntitlementRevokedPayload> = CareerEntitlementRevokedMessage
 
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}

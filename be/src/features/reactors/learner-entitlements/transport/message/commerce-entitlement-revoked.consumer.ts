@@ -9,7 +9,7 @@ import { EntitlementRevokedMessage } from "../../application/recompute-entitleme
 @Injectable()
 /** Consumes `commerce.entitlement-revoked` and dispatches `RecomputeEntitlementRevokeCommand`. */
 export class EntitlementRevokedConsumer implements EventConsumer<EntitlementRevokedPayload> {
-    readonly name = "reactor.learner-entitlements.revoked"
+    readonly name = "reactor-learner-entitlements-revoked"
     readonly event: EventClass<EntitlementRevokedPayload> = EntitlementRevokedMessage
 
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
