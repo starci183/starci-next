@@ -103,6 +103,18 @@ describe("fenced-job after a dead worker (integration)", () => {
         expect(next.claimed).toHaveLength(1)
     })
 
+    it("fenced-job/failed-meanwhile-is-owed: a job that failed after a delivery got no claim still comes again", async () => {
+        const claims = jobs.claims()
+        const failing = new SpecProcessor(() => failure("transient"))
+        await expect(jobs.deliver(failing, "meanwhile")).rejects.toMatchObject({ failureClass: "transient" })
+        expect(await jobs.stored("meanwhile")).toMatchObject({ status: "failed" })
+        await expect(claims.heldUntil("meanwhile")).resolves.toBeInstanceOf(Date)
+
+        await jobs.deliver(new SpecProcessor(), "meanwhile", 2)
+
+        await expect(claims.heldUntil("meanwhile")).resolves.toBeNull()
+    })
+
     it("fenced-job/worker-killer-is-parked: a job whose worker stopped on every attempt is parked and not run again", async () => {
         const never = new SpecProcessor()
 
