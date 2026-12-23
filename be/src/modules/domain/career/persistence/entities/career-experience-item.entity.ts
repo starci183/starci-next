@@ -14,7 +14,7 @@ import type {
 /** One experience item of a learner: its evidence, the grader's draft, the submitted line and where its review stands. */
 export class CareerExperienceItemEntity {
     /** The item id. */
-    @Column({ name: "item_id", type: "uuid" })
+    @Column({ name: "item_id", type: "uuid", default: () => "gen_random_uuid()" })
     itemId!: string
 
     /** The public code of /verify/{code}. */

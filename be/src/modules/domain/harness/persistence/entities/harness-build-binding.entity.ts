@@ -13,7 +13,7 @@ export class HarnessBuildBindingEntity {
     buildId!: string
 
     /** The id of the binding, which the workflow sends. */
-    @Column({ name: "binding_id", type: "uuid" })
+    @Column({ name: "binding_id", type: "uuid", default: () => "gen_random_uuid()" })
     bindingId!: string
 
     /** The GitHub repository, `owner/name`. */

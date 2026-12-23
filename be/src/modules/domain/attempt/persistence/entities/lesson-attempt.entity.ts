@@ -7,7 +7,7 @@ import type { AttemptAnswer, AttemptKind, AttemptStatus, StoredAttemptResult } f
 /** One answer of a learner to a lesson activity under a revision, with where its grading stands and its result. */
 export class LessonAttemptEntity {
     /** The attempt id. */
-    @Column({ name: "attempt_id", type: "uuid" })
+    @Column({ name: "attempt_id", type: "uuid", default: () => "gen_random_uuid()" })
     attemptId!: string
 
     /** The learner who answered. */
