@@ -17,7 +17,7 @@
   "dependencies": {
     "@heroicons/react": "2.2.0",
     "@heroui/react": "3.2.9",
-    "@starci/grammar": "0.64.124",
+    "@starci/grammar": "0.64.125",
     "@starci/heroicons": "0.5.1",
     "@xyflow/react": "12.11.6",
     "d3-force": "3.0.0",
