@@ -17,6 +17,8 @@ provider stands between the learner and the product.
 2. Google and GitHub sign-in are each offered only when the app has that provider's client; without it the door answers
    `PASSPORT_GOOGLE_UNAVAILABLE` for Google and `PASSPORT_PROVIDER_UNAVAILABLE` for GitHub.
 3. Roles come only from the account record; anything the client sends grants nothing, and no door grants a role.
+   An app that does not hold the accounts (career-api) reads them for the doors marked `@ReadsAccountRoles` alone, by identity-api's `viewerRoles` with the
+   caller's own verified access token, on every request. When identity-api cannot answer, the door is `IDENTITY_ROLES_UNAVAILABLE`, never "no role".
 4. Refusals are generic and recoverable: sign-up, resend and forgot always answer 204 and a wrong pair or unknown email is one
    `IDENTITY_INVALID_CREDENTIALS`, so nothing reveals whether an account exists.
 5. A migrated account has a confirmed email and no password: the person asks for a reset link once and sets a password.

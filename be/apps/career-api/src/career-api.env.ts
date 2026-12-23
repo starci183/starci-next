@@ -18,6 +18,8 @@ export interface CareerApiJwksConfig {
     readonly audience: string
     /** Identity service JWKS document URL. */
     readonly jwksUri: string
+    /** The GraphQL address of the same identity service, where the signer doors read the caller's roles. */
+    readonly identityGraphqlUrl: string
     /** Admits `http:` JWKS addresses for cluster-internal or local development services. */
     readonly allowInsecureHttp: boolean
 }
@@ -67,6 +69,8 @@ export const readCareerApiEnv = (env: EnvSource): CareerApiEnv => {
             issuer,
             audience: env.optional("AUTH_JWT_AUDIENCE") ?? issuer,
             jwksUri,
+            // The service that serves the keys is identity-api itself; this path reaches it directly and through the ingress.
+            identityGraphqlUrl: new URL("/graphql/identity", jwksUri).href,
             allowInsecureHttp: jwksUri.startsWith("http://"),
         },
         aiGateway: parseAiGatewayConfig(env),

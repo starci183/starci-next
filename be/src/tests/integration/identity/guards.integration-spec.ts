@@ -25,12 +25,12 @@ interface RolesBody {
 const ROLES = { query: "{ viewerRoles }" }
 
 /**
- * identity guards: the real guard chain of the core app. Default deny holds: a public door is admitted without a token, a
+ * identity guards: the real guard chain of the identity-api app. Default deny holds: a public door is admitted without a token, a
  * protected door with no, a forged or a wrong-scheme bearer is refused, a signed-in learner reads the roles of the account
  * afresh on every request, and a disabled account is refused even with a token that is still valid.
  */
 describe("identity guards (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api"] })
     const doors = () => identityDoors(world)
     const nextLearner = learnersOf("a8")
     const roles = (authorization?: string) =>

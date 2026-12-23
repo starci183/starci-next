@@ -1,6 +1,6 @@
 import { Args, Mutation, Resolver } from "@nestjs/graphql"
 import type { CommandBus } from "@nestjs/cqrs"
-import { CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import { CurrentPrincipal, ReadsAccountRoles, type IdentityPrincipal } from "@modules/domain/identity"
 import { InjectCommandBus } from "@modules/platform/cqrs"
 import { DecideExperienceCommand } from "../../application/decide-experience.command"
 import { DecideExperienceInput } from "./dto/decide-experience.input"
@@ -13,6 +13,7 @@ export class DecideExperienceResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 
     /** Applies each decision on its own and answers its new state or the code that refused it. */
+    @ReadsAccountRoles()
     @Mutation(() => [DecisionResultType], { name: "decideExperience" })
     async decideExperience(
         @CurrentPrincipal() identity: IdentityPrincipal,
