@@ -2,12 +2,9 @@ import {
     BUS,
     BUS_TRANSPORT,
     BusConsumerRegistry,
-    EventEmitterTransportAdapter,
     InboxDeduplicator,
-    NatsJetStreamTransportAdapter,
     OutboxMessageBus,
     OutboxRelayService,
-    type BusAdapterConfig,
     type BusStorePort,
     type MessageTransportAdapter,
 } from "@starci/bus"
@@ -15,45 +12,31 @@ import { Module, type DynamicModule, type Provider } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
 import { CLOCK, type Clock } from "@modules/platform/clock"
 import { EventBusModule } from "@modules/platform/event-bus"
+import { LOGGER, type Logger } from "@modules/platform/logging"
 import { createBusDatabaseStore } from "./bus-database.adapter"
 import { BusDeliveryService } from "./bus-delivery.service"
+import { createBusRelay, createBusTransport } from "./bus-transport.client"
 import { BUS_DELIVERY_RUNNER } from "./bus.decorators"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./bus.module-definition"
 
 const BUS_STORE: unique symbol = Symbol("integrations.bus.store")
 
-const createTransportAdapter = (config: BusAdapterConfig | undefined): MessageTransportAdapter => {
-    const selected: BusAdapterConfig = config ?? { kind: "event-emitter" }
-    switch (selected.kind) {
-        case "event-emitter":
-            return new EventEmitterTransportAdapter()
-        case "nats":
-            return new NatsJetStreamTransportAdapter({
-                servers: selected.servers,
-                stream: selected.stream,
-            })
-        case "custom":
-            return selected.transport
-    }
-}
-
-const createWorkerProviders = (
-    transport: MessageTransportAdapter,
-    options: typeof OPTIONS_TYPE,
-): ReadonlyArray<Provider> => [
-    { provide: BUS_TRANSPORT, useValue: transport },
+const createWorkerProviders = (options: typeof OPTIONS_TYPE): ReadonlyArray<Provider> => [
+    {
+        provide: BUS_TRANSPORT,
+        useFactory: (logger: Logger): MessageTransportAdapter => createBusTransport(options.adapter, { logger }),
+        inject: [LOGGER],
+    },
     {
         provide: OutboxRelayService,
-        useFactory: (store: BusStorePort): OutboxRelayService =>
-            new OutboxRelayService(store, transport, {
-                pollIntervalMs: options.pollIntervalMs,
-                batchSize: options.batchSize,
-            }),
-        inject: [BUS_STORE],
+        useFactory: (store: BusStorePort, transport: MessageTransportAdapter, logger: Logger): OutboxRelayService =>
+            createBusRelay(store, transport, options, logger),
+        inject: [BUS_STORE, BUS_TRANSPORT, LOGGER],
     },
     {
         provide: BusConsumerRegistry,
-        useFactory: (): BusConsumerRegistry => new BusConsumerRegistry(transport),
+        useFactory: (transport: MessageTransportAdapter): BusConsumerRegistry => new BusConsumerRegistry(transport),
+        inject: [BUS_TRANSPORT],
     },
     BusDeliveryService,
     { provide: BUS_DELIVERY_RUNNER, useExisting: BusDeliveryService },
@@ -98,12 +81,11 @@ export class AppBusModule extends ConfigurableModuleClass {
             }
         }
 
-        const transport = createTransportAdapter(options.adapter)
         return {
             ...base,
             global: isGlobal,
             imports: [...(base.imports ?? []), EventBusModule.register({})],
-            providers: [...(base.providers ?? []), ...coreProviders, ...createWorkerProviders(transport, options)],
+            providers: [...(base.providers ?? []), ...coreProviders, ...createWorkerProviders(options)],
             exports: [
                 ...(base.exports ?? []),
                 EventBusModule,
