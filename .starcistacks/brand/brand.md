@@ -29,7 +29,9 @@ A colour is named by its token. The values live in one file, `fe/apps/app/src/mo
 
 - Violet is scarce: under a tenth of a content area, one filled primary button a page. Danger never shares the violet hue.
 - No second violet, red or grey is made up. The old Academy violet is gone.
-- Dark theme comes from the theme tokens (owner 2026-11-08: "tối tự code vẽ chi, có token theme"); contrast follows HeroUI's soft pairs (owner 2026-09-30).
+- Light and dark are both required (owner 2026-09-29: "dark mode light mode phai co"): the system's choice by default, the learner's own choice kept.
+  The dark theme comes from the theme tokens (owner 2026-11-08: "tối tự code vẽ chi, có token theme").
+- Contrast follows HeroUI's soft pairs (owner 2026-09-30): a text pair holds 3:1 at least and aims at 4.5:1; a status shown as text or icon uses its soft pair.
 
 ## Type and marks
 
@@ -48,8 +50,8 @@ A colour is named by its token. The values live in one file, `fe/apps/app/src/mo
 A calm, flat editorial drawing: even dark-grey outline, white and light grey shapes, one violet accent, a lot of empty space, no words.
 
 - **One literal scene.** What the reader would really see, one idea, no metaphor (owner 2026-11-24).
-- **No mascot by default** (owner 2026-11-24: "nhiều hình không cần linh vật nhé"). The Next helper, a small violet chip with a simple face, appears only when the
-  shot asks for it; then it is the only face. People are plain figures without a face.
+- **No mascot by default** (owner 2026-11-24: "nhiều hình không cần linh vật nhé"). The Next helper, a small violet chip with a simple face (`references/helper-chip.png`, character B, the owner's choice), appears only when the
+  shot asks for it, as it may on the error pages (owner 2026-11-24); then it is the only face. People are plain figures without a face.
 - **Where one may stand:** page-level states only (first visit, a whole-page empty state, the paywall, 404, 500, Premium activated) and the learning art (areas, topics,
   lessons, categories). Never on a working screen, in a list or in a form.
 - **Size:** square, 1024 px, shown at 160 px at 1440 and 120 px at 390, so it must read at 120 px. Learning art keeps the size of its slot. A picture that sits on the

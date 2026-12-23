@@ -29,7 +29,7 @@ next:
     lines are a lighter grey and never thinner than 3 px, so nothing is lost when the picture is shown at 120 px
   colour: >-
     white and light grey shapes (#FFFFFF, #F0F0F0, #D9D9D9), dark grey (#4A4A4A) only for hair-thin parts and shoes, on a plain off-white ground (#FAFAFA);
-    one accent, violet --accent (#633AE6), solid and flat, on one object or two small ones, at most a twentieth of the picture; no lighter, pinker or bluer violet
+    one accent, violet --accent (#633AE6), solid and flat, on one object or two small ones, at most a twentieth of the picture, or a tenth when it is the helper; no lighter, pinker or bluer violet
   light: >-
     soft even daylight from the upper left; one flat, slightly darker grey plane on the right side of a solid object and one pale grey ellipse on the ground
     under it; no highlight, no glow
@@ -41,7 +41,7 @@ next:
   characters:
     helper: >-
       the Next helper, only when the shot asks for it: a rounded-square chip, wider than tall, filled with exactly the violet --accent (#633AE6) in one flat tone without a shaded side, two short light-grey pins on the
-      left and two on the right, two small dark oval eyes, a small smile, two round mitten hands in the same violet touching the body, no arms, no legs, no gloves; the
+      left and two on the right, two small dark oval eyes, a small smile, two round mitten hands in the same violet touching the body or, close beside it, the one tool the shot names, no arms, no legs, no gloves; the
       only face in the picture
   references:
     - { file: references/scene-objects.webp, use: "line, greys, violet and the way objects are simplified; not its composition", keep: strict }
