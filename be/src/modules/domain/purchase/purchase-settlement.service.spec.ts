@@ -52,8 +52,13 @@ const confirmationOf = (overrides: Partial<RailConfirmation> = {}): RailConfirma
     ...overrides,
 })
 
-const noticeEntity = (kind: string, reason: string, providerRef: string): PurchaseEventEntity =>
-    Object.assign(new PurchaseEventEntity(), { kind, reason, providerRef, rail: "sepay" })
+const noticeEntity = (
+    kind: string,
+    reason: string,
+    providerRef: string,
+    purchaseId: string = PURCHASE_ID,
+): PurchaseEventEntity =>
+    Object.assign(new PurchaseEventEntity(), { kind, reason, providerRef, purchaseId, rail: "sepay" })
 
 const build = async (
     locked: PurchaseEntity | null = purchaseEntity(),
@@ -129,6 +134,39 @@ describe("PurchaseSettlementService", () => {
             outcome: "refused",
             reason: "amount-mismatch",
         })
+    })
+})
+
+describe("PurchaseSettlementService release", () => {
+    it("settles a held payment once an operator releases it", async () => {
+        const { service, entitlement, logger } = await build(purchaseEntity(), [
+            noticeEntity("payment-voided", "void-unmatched", "tx-9"),
+            noticeEntity("confirmation-refused", "void-unmatched", "tx-1"),
+        ])
+        const held = { rail: "sepay", orderCode: "SE-1", providerRef: "tx-1" } as const
+
+        await expect(service.release(held)).resolves.toMatchObject({ learnerId: LEARNER })
+
+        expect(entitlement.grantWith).toHaveBeenCalledTimes(1)
+        expect(logger.info).toHaveBeenCalledWith(PurchaseLogEvent.PaymentReleased, held)
+    })
+
+    it("releases nothing for an unknown order, a payment that is not held or an order settled meanwhile", async () => {
+        const held = { rail: "sepay", orderCode: "SE-1", providerRef: "tx-1" } as const
+        const heldNotice = noticeEntity("confirmation-refused", "void-unmatched", "tx-1")
+
+        await expect((await build(null)).service.release(held)).rejects.toMatchObject({
+            code: "PURCHASE_ORDER_NOT_FOUND",
+        })
+        await expect((await build()).service.release(held)).rejects.toMatchObject({ code: "PURCHASE_PAYMENT_NOT_HELD" })
+        const elsewhere = await build(purchaseEntity(), [
+            noticeEntity("confirmation-refused", "void-unmatched", "tx-1", "30000000-0000-4000-8000-000000000002"),
+        ])
+        await expect(elsewhere.service.release(held)).rejects.toMatchObject({ code: "PURCHASE_PAYMENT_NOT_HELD" })
+        expect(elsewhere.entitlement.grantWith).not.toHaveBeenCalled()
+        const settled = await build(purchaseEntity({ status: "paid", providerRef: "tx-3" }), [heldNotice])
+        await expect(settled.service.release(held)).rejects.toMatchObject({ code: "PURCHASE_NOT_PAYABLE" })
+        expect(settled.entitlement.grantWith).not.toHaveBeenCalled()
     })
 })
 

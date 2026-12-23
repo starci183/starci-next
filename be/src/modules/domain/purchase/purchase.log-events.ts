@@ -4,4 +4,6 @@ export enum PurchaseLogEvent {
     VoidUnmatched = "purchase.void_unmatched",
     /** Money arrived on an order that carries such a void and granted nothing: an operator must release it or pay it back. */
     PaymentHeld = "purchase.payment_held",
+    /** An operator released a held payment, and its order was settled. */
+    PaymentReleased = "purchase.payment_released",
 }

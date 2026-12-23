@@ -11,6 +11,8 @@ import {
 import { PurchaseError, PurchaseErrorCode } from "./errors/purchase.error"
 import type {
     ConfirmationRefusal,
+    GrantedSettlement,
+    HeldPayment,
     Purchase,
     PurchaseSettlement,
     RailConfirmation,
@@ -62,14 +64,45 @@ export class PurchaseSettlementService {
         return settlement
     }
 
+    /**
+     * Settles a payment that was held because its order carries a void nobody could match, once an operator found out which
+     * payment that void meant. Its amount and currency were checked before it was held. A payment that is not held, was
+     * voided itself, or whose order was settled meanwhile is refused.
+     */
+    async release(held: HeldPayment): Promise<Entitlement> {
+        const now = this.clock.now()
+        const settlement = await this.entityManager.transaction(async (manager) => {
+            const row = await this.lockedRow(manager, held)
+            if (row === null) throw new PurchaseError({ code: PurchaseErrorCode.OrderNotFound })
+            const purchase = toPurchaseView(row)
+            const history = await this.historyOf(manager, purchase, held)
+            if (history.heldOn !== purchase.purchaseId)
+                throw new PurchaseError({ code: PurchaseErrorCode.PaymentNotHeld })
+            if (purchase.status === "paid" || purchase.status === "failed" || purchase.status === "voided")
+                throw new PurchaseError({ code: PurchaseErrorCode.PurchaseNotPayable })
+            return this.settle(manager, purchase, held, now)
+        })
+        this.logger.info(PurchaseLogEvent.PaymentReleased, {
+            rail: held.rail,
+            orderCode: held.orderCode,
+            providerRef: held.providerRef,
+        })
+        return settlement.granted
+    }
+
+    /** Locks the purchase a notice names, or answers null when no order has that code. */
+    private lockedRow(manager: EntityManager, notice: HeldPayment): Promise<PurchaseEntity | null> {
+        return manager.findOne(PurchaseEntity, {
+            where: { rail: notice.rail, orderCode: notice.orderCode },
+            lock: { mode: "pessimistic_write" },
+        })
+    }
+
     /** Decides and writes one confirmation under the lock of its purchase. */
     private settleOnce(confirmation: RailConfirmation): Promise<PurchaseSettlement> {
         const now = this.clock.now()
         return this.entityManager.transaction(async (manager): Promise<PurchaseSettlement> => {
-            const row = await manager.findOne(PurchaseEntity, {
-                where: { rail: confirmation.rail, orderCode: confirmation.orderCode },
-                lock: { mode: "pessimistic_write" },
-            })
+            const row = await this.lockedRow(manager, confirmation)
             const purchase = row === null ? null : toPurchaseView(row)
             const history = await this.historyOf(manager, purchase, confirmation)
             const decision = this.decisionOf(purchase, confirmation, history)
@@ -124,9 +157,9 @@ export class PurchaseSettlementService {
     private async settle(
         manager: EntityManager,
         purchase: Purchase,
-        confirmation: RailConfirmation,
+        confirmation: HeldPayment,
         now: Date,
-    ): Promise<PurchaseSettlement> {
+    ): Promise<GrantedSettlement> {
         const late = purchase.status !== "pending" || purchase.expiresAt <= now.toISOString()
         await advisoryXactLock(manager, purchase.learnerId)
         const paid = await manager.update(
@@ -154,7 +187,7 @@ export class PurchaseSettlementService {
     private async historyOf(
         manager: EntityManager,
         purchase: Purchase | null,
-        confirmation: RailConfirmation,
+        confirmation: HeldPayment,
     ): Promise<NoticeHistory> {
         const kind = In(["payment-voided", "confirmation-refused"])
         const ofPayment = { rail: confirmation.rail, providerRef: confirmation.providerRef, kind }

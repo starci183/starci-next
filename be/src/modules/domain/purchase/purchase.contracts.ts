@@ -139,6 +139,9 @@ export interface RailConfirmation {
     readonly currency: string
 }
 
+/** The held payment an operator releases, as its alert names it. */
+export type HeldPayment = Pick<RailConfirmation, "rail" | "orderCode" | "providerRef">
+
 /**
  * Why a verified delivery was recorded and not applied: it names no persisted order, a second payment of a paid order,
  * a purchase closed as failed or voided, another amount or currency, a payment the provider does not report paid, or a
@@ -155,12 +158,20 @@ export type ConfirmationRefusal =
     | "voided"
     | "void-unmatched"
 
+/** A payment settled: the order is paid and its term granted. */
+export interface GrantedSettlement {
+    /** The payment granted its term. */
+    readonly outcome: "granted"
+    /** The learner's Premium after the grant. */
+    readonly granted: Entitlement
+}
+
 /**
  * What a delivery intake answers internally: the entitlement it granted in the settlement transaction, a duplicate of a
  * recorded confirmation, or a verified delivery it recorded as refused. The provider is acknowledged in every case.
  */
 export type PurchaseSettlement =
-    | { readonly outcome: "granted"; readonly granted: Entitlement }
+    | GrantedSettlement
     | { readonly outcome: "revoked"; readonly entitlement: Entitlement }
     | { readonly outcome: "duplicate" }
     | { readonly outcome: "refused"; readonly reason: ConfirmationRefusal }

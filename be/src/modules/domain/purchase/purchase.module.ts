@@ -13,7 +13,7 @@ export class PurchaseModule extends ConfigurableModuleClass {
         return {
             ...base,
             providers: [...(base.providers ?? []), PurchaseService, PurchaseSettlementService, PremiumReadService],
-            exports: [PurchaseService, PremiumReadService],
+            exports: [PurchaseService, PurchaseSettlementService, PremiumReadService],
         }
     }
 }

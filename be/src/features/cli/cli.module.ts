@@ -6,6 +6,7 @@ import { DataCliModule } from "./data/data.module"
 import { McpCliModule } from "./mcp/mcp.module"
 import { LessonCliModule } from "./lesson/lesson.module"
 import { PracticeCliModule } from "./practice/practice.module"
+import { PurchaseCliModule } from "./purchase/purchase.module"
 import { QueuesModule } from "./queues/queues.module"
 import { ReviewCliModule } from "./review/review.module"
 
@@ -16,6 +17,7 @@ import { ReviewCliModule } from "./review/review.module"
         ReviewCliModule.register({}),
         CareerCliModule.register({}),
         EntitlementCliModule.register({}),
+        PurchaseCliModule.register({}),
         DataCliModule.register({}),
         McpCliModule.register({}),
         QueuesModule.register({}),

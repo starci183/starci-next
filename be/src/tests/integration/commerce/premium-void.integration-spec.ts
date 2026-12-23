@@ -1,5 +1,5 @@
 import { EntitlementService } from "@modules/domain/entitlement"
-import { PurchaseService } from "@modules/domain/purchase"
+import { PurchaseService, PurchaseSettlementService } from "@modules/domain/purchase"
 import { WEBHOOK_SEPAY_SECRET, sepayIpnOf, type SepayIpnFacts } from "../../fixtures/builders/webhook.builder"
 import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
 import { countRevokedNotices } from "../../world/persistence.sql"
@@ -124,6 +124,34 @@ describe("premium void of another payment (integration)", () => {
         expect(await ledger.premiumOf(learnerId)).toBe(granted)
         expect(await ledger.purchaseOf("sepay", orderCode)).toEqual([{ status: "paid", provider_ref: "ref-kept" }])
         expect(await noticesOf(learnerId)).toBe(0)
+    })
+
+    it("commerce/held-payment-is-released: an operator settles a held payment once, and nothing that is not held", async () => {
+        const { learnerId, orderCode } = await ledger.pendingOn("sepay")
+        const settlement = world.resolve(PurchaseSettlementService)
+        const held = { rail: "sepay", orderCode, providerRef: "ref-held" } as const
+        await sepayDelivery(purchases(), {
+            orderCode,
+            reference: "ref-unknown",
+            notificationType: "TRANSACTION_VOID",
+        })
+        await expect(settlement.release(held)).rejects.toMatchObject({ code: "PURCHASE_PAYMENT_NOT_HELD" })
+        await sepayDelivery(purchases(), { orderCode, reference: "ref-held" })
+        expect(await ledger.premiumOf(learnerId)).toBeNull()
+        const other = await ledger.pendingOn("sepay")
+        await expect(settlement.release({ ...held, orderCode: other.orderCode })).rejects.toMatchObject({
+            code: "PURCHASE_PAYMENT_NOT_HELD",
+        })
+
+        const granted = await settlement.release(held)
+
+        expect(await ledger.premiumOf(learnerId)).toBe(granted.premiumUntil)
+        expect(await ledger.purchaseOf("sepay", orderCode)).toEqual([{ status: "paid", provider_ref: "ref-held" }])
+        await expect(settlement.release(held)).rejects.toMatchObject({ code: "PURCHASE_NOT_PAYABLE" })
+        await expect(sepayDelivery(purchases(), { orderCode, reference: "ref-held" })).resolves.toEqual({
+            outcome: "duplicate",
+        })
+        expect(await ledger.premiumOf(learnerId)).toBe(granted.premiumUntil)
     })
 
     it("commerce/unexplained-void-holds-the-order: a payment grants nothing until the void's own payment is on record", async () => {
