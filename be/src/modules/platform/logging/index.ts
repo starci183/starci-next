@@ -1,3 +1,4 @@
+export { createCommandFailureHandler } from "./command-failure.service"
 export type { CorrelationRequest } from "./correlation.contracts"
 export { isCorrelationId } from "./correlation.policy"
 export { createJsonLogger } from "./json-logger.service"
