@@ -8007,6 +8007,7 @@
 {"data":{},"findings":[],"hash":"9ac179958b518b12387f9a2954efd10c7705f979f0e9cb37510a29cc3a8ef257","path":"be/src/tests/world/attempt-doors.client.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b22509b54a21fea006a5827316eeb82d488325d19ded52df03d4a8b93a284981","path":"be/src/tests/world/attempt-world.options.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"44fd660b40ad67c2aab0cf2d7625418bd2140705a334675b798b5664999898b6","path":"be/src/tests/world/career-world.options.ts","step":"file-rules"}
+{"data":{},"findings":[],"hash":"23ca8458d4c9002b8e175558e4b7b453d4e61bfd48759ffde6447c3bcf70b5d5","path":"be/src/tests/world/closing-app.client.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"58cbeb503d9c98a0d751f485b882f8b9809e4809281f50baeb71561be57d5064","path":"be/src/tests/world/commerce-ledger.sql.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"530db3a17f5d974ad323f84647cd4c72c647fdccc24667b4691f981b95f417c8","path":"be/src/tests/world/concepts-directory.client.ts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"381a74086a7da757dc4c008400becf0f388b3885f2817238be4f7b75701df965","path":"be/src/tests/world/entity-connections.options.ts","step":"file-rules"}
