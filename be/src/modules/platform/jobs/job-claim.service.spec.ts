@@ -14,6 +14,7 @@ const COMPLETE_JOB = 'SELECT * FROM "commerce_jobs"."job_complete"($1, $2, $3)'
 const FAIL_JOB = 'SELECT * FROM "commerce_jobs"."job_fail"($1, $2, $3, $4)'
 const PARK_JOB = 'SELECT * FROM "commerce_jobs"."job_park"($1, $2, $3, $4, $5, $6)'
 const RESUME_JOB = 'SELECT * FROM "commerce_jobs"."job_resume"($1, $2, $3, $4)'
+const HELD_UNTIL = 'SELECT * FROM "commerce_jobs"."job_held_until"($1)'
 const AWAITING_FIX = 'SELECT * FROM "commerce_jobs"."job_awaiting_fix"()'
 
 const AT = "2026-02-03T04:05:06.000Z"
@@ -79,6 +80,18 @@ describe("JobClaimService claim", () => {
             await expect(
                 claims.claim({ correlationId: "request-1", kind: "mail", jobKey: "k-1", payload: {}, workerId: "w-1", leaseMs: 1000 }),
             ).resolves.toBeNull()
+        })
+    })
+
+    describe("heldUntil", () => {
+        it("answers when the live claim ends, and null when no worker holds one", async () => {
+            const lease = new Date("2026-11-11T03:01:00.000Z")
+            const held = mockEntityManager({ query: [HELD_UNTIL, [{ lease_expires_at: lease }]] })
+            await expect((await build(held)).claims.heldUntil("k-1")).resolves.toBe(lease)
+            expect(held.query).toHaveBeenCalledWith(HELD_UNTIL, ["k-1"])
+
+            const free = mockEntityManager({ query: [HELD_UNTIL, []] })
+            await expect((await build(free)).claims.heldUntil("k-1")).resolves.toBeNull()
         })
     })
 

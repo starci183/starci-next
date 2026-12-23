@@ -37,6 +37,7 @@ const world: TestWorldApi = defineTestWorld({
         mail: {},
         minio: { buckets: [WORLD_BUCKET] },
         qdrant: {},
+        redis: {},
     },
     fakes: {
         payos: payosFake(),

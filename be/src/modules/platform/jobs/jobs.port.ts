@@ -1,6 +1,7 @@
 import type {
     AdvanceWrite,
     ClaimedJob,
+    ClaimEnd,
     ClaimParams,
     ClaimResult,
     EffectKey,
@@ -21,6 +22,8 @@ import type { FencedProcessor } from "./fenced.processor"
 export interface JobClaims {
     /** Claims the delivery in one atomic statement and bumps the fencing token; null when the job is done or another worker holds a live claim. */
     claim(params: ClaimParams): Promise<ClaimResult>
+    /** When the live claim on the job ends; null when no worker holds one. */
+    heldUntil(jobKey: string): Promise<ClaimEnd>
     /** Records a finished step; throws `JobFencedOut` when the token is stale. */
     advance(write: AdvanceWrite): Promise<void>
     /** Completes the job; throws `JobFencedOut` when the token is stale. */
