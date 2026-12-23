@@ -5,6 +5,7 @@ import {
     JOB_CLAIMS,
     JOB_PROCESSOR_REGISTRY,
     JOB_PRUNE,
+    JOB_PRUNE_STORES,
     JOBS_MANAGERS,
     PARKED_JOB_RESUME_REQUESTS,
 } from "./jobs.decorators"
@@ -31,12 +32,20 @@ export class JobsModule extends ConfigurableModuleClass {
             useFactory: (manager: EntityManager) => [manager],
             inject: [options.connection],
         }
+        const stores = (options.requestsOnly === true ? options.pruneStores : undefined) ?? [options]
+        const pruneStores = {
+            provide: JOB_PRUNE_STORES,
+            useFactory: (...storeManagers: Array<EntityManager>) =>
+                storeManagers.map((manager, index) => ({ manager, schema: stores[index]?.schema ?? options.schema })),
+            inject: stores.map((store) => store.connection),
+        }
         if (options.requestsOnly === true) {
             return {
                 ...base,
                 providers: [
                     ...(base.providers ?? []),
                     managers,
+                    pruneStores,
                     JobClaimService,
                     JobPruneService,
                     ParkedJobResumeRequestsService,
@@ -52,6 +61,7 @@ export class JobsModule extends ConfigurableModuleClass {
             providers: [
                 ...(base.providers ?? []),
                 managers,
+                pruneStores,
                 JobClaimService,
                 JobPruneService,
                 JobRunnerService,

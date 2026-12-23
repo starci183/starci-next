@@ -1,8 +1,8 @@
 import type { EntityManager } from "typeorm"
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
 import type { JobPruneService } from "./job-prune.service"
-import type { JobsOptions } from "./jobs.options"
-import type { FlowAlerts, JobClaims, JobProcessorRegistry } from "./jobs.port"
+import type { JobsLocation, JobsOptions } from "./jobs.options"
+import type { FlowAlerts, JobClaims, JobProcessorRegistry, JobPruneStore } from "./jobs.port"
 import type { ParkedJobResumeRequestsService } from "./parked-job-resume-requests.service"
 
 /** Token of the options of the jobs, exported so a spec can provide it. */
@@ -29,8 +29,14 @@ export const PARKED_JOB_RESUME_REQUESTS: unique symbol = Symbol("platform.jobs.p
 /** Token of the entity managers of the connections that hold the job table, in the order the options name them. */
 export const JOBS_MANAGERS: unique symbol = Symbol("platform.jobs.managers")
 
+/** Token of the job tables a prune run cleans, in the order the options name them. */
+export const JOB_PRUNE_STORES: unique symbol = Symbol("platform.jobs.prune-stores")
+
 /** Injects the options of the jobs. Parameter type: JobsOptions. */
 export const InjectJobsOptions = (): TypedParameterDecorator<JobsOptions> => injector<JobsOptions>(JOBS_OPTIONS)
+
+/** Injects where the job table is, known to both registrations. Parameter type: JobsLocation. */
+export const InjectJobsLocation = (): TypedParameterDecorator<JobsLocation> => injector<JobsLocation>(JOBS_OPTIONS)
 
 /** Injects the JobClaims port. Parameter type: JobClaims. */
 export const InjectJobClaims = (): TypedParameterDecorator<JobClaims> => injector<JobClaims>(JOB_CLAIMS)
@@ -45,6 +51,10 @@ export const InjectJobProcessorRegistry = (): TypedParameterDecorator<JobProcess
 /** Injects the entity managers of the connections that hold the job table. Parameter type: ReadonlyArray<EntityManager>. */
 export const InjectJobsManagers = (): TypedParameterDecorator<ReadonlyArray<EntityManager>> =>
     injector<ReadonlyArray<EntityManager>>(JOBS_MANAGERS)
+
+/** Injects the job tables a prune run cleans. Parameter type: ReadonlyArray<JobPruneStore>. */
+export const InjectJobPruneStores = (): TypedParameterDecorator<ReadonlyArray<JobPruneStore>> =>
+    injector<ReadonlyArray<JobPruneStore>>(JOB_PRUNE_STORES)
 
 /** Injects the job prune service. Parameter type: JobPruneService. */
 export const InjectJobPruneService = (): TypedParameterDecorator<JobPruneService> =>

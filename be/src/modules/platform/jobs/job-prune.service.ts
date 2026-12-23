@@ -1,19 +1,17 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { callDbFunction } from "@modules/platform/database"
+import { eachInOrder } from "@modules/platform/primitives"
 import { databaseRetention } from "@modules/platform/queue"
 import { JobsError, JobsErrorCode } from "./errors/jobs.error"
-import { InjectJobsManagers } from "./jobs.decorators"
+import { InjectJobPruneStores } from "./jobs.decorators"
+import type { JobPruneStore } from "./jobs.port"
 
 /** Maximum completed jobs deleted in one database batch. */
 export const JOBS_PRUNE_BATCH = 2000
 
-/** Upper bound on batches per invocation so a single run always terminates in bounded time. */
+/** Upper bound on batches per job table so a single run always terminates in bounded time. */
 const MAX_PRUNE_BATCHES = 100
-
-/** Database schema that owns `job_prune_by_kind`. */
-const JOBS_SCHEMA = "public"
 
 /** One row returned by `job_prune_by_kind` (bigint arrives as text). */
 interface PruneBatchRecord {
@@ -38,28 +36,32 @@ export interface JobPruneResult {
 }
 
 @Injectable()
-/** Prunes completed jobs and their sent outbox rows according to `databaseRetention` in bounded batches. */
+/** Prunes completed jobs and their sent outbox rows of every job table it is given, according to `databaseRetention`, in bounded batches. */
 export class JobPruneService {
     constructor(
-        @InjectJobsManagers() private readonly managers: ReadonlyArray<EntityManager>,
+        @InjectJobPruneStores() private readonly stores: ReadonlyArray<JobPruneStore>,
         @InjectClock() private readonly clock: Clock,
     ) {}
 
-    /** Runs `job_prune_by_kind` in bounded batches until a batch deletes fewer than `JOBS_PRUNE_BATCH` jobs or `maxBatches` is reached. */
+    /** Runs `job_prune_by_kind` on each job table in bounded batches until a batch deletes fewer than `JOBS_PRUNE_BATCH` jobs or `maxBatches` is reached. */
     async prune(maxBatches: number = MAX_PRUNE_BATCHES): Promise<JobPruneResult> {
-        const manager = this.writer()
+        if (this.stores.length === 0) throw new JobsError({ code: JobsErrorCode.ConnectionMissing })
         const now = this.clock.now()
-        return await this.pruneNext(manager, now, maxBatches, { queueRows: 0, jobRows: 0, effectRows: 0, batches: 0 })
+        let totals: JobPruneResult = { queueRows: 0, jobRows: 0, effectRows: 0, batches: 0 }
+        await eachInOrder(this.stores, async (store) => {
+            totals = await this.pruneNext(store, now, maxBatches, totals)
+        })
+        return totals
     }
 
     private async pruneNext(
-        manager: EntityManager,
+        store: JobPruneStore,
         now: Date,
         remaining: number,
         totals: JobPruneResult,
     ): Promise<JobPruneResult> {
         if (remaining <= 0) return totals
-        const [row] = await callDbFunction<PruneBatchRecord>(manager, `${JOBS_SCHEMA}.job_prune_by_kind`, [
+        const [row] = await callDbFunction<PruneBatchRecord>(store.manager, `${store.schema}.job_prune_by_kind`, [
             now,
             JOBS_PRUNE_BATCH,
             databaseRetention,
@@ -74,13 +76,6 @@ export class JobPruneService {
             batches: totals.batches + 1,
         }
         if (removedJobs < JOBS_PRUNE_BATCH) return next
-        return this.pruneNext(manager, now, remaining - 1, next)
-    }
-
-    /** The entity manager of the connection that holds the jobs table. */
-    private writer(): EntityManager {
-        const [manager] = this.managers
-        if (manager === undefined) throw new JobsError({ code: JobsErrorCode.ConnectionMissing })
-        return manager
+        return this.pruneNext(store, now, remaining - 1, next)
     }
 }

@@ -10,6 +10,7 @@ import type { QueueTransport } from "./queue-transport.port"
 import { QueueWorkerService } from "./queue-worker.service"
 
 const options: QueueOptions = {
+    schema: "commerce_jobs",
     redisHost: "localhost",
     redisPort: 6379,
     redisDb: 0,

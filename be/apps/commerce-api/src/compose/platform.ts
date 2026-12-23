@@ -65,7 +65,7 @@ export const platformModules = (options: CommerceApiOptions): Array<DynamicModul
         connections: [options.database],
         entities: COMMERCE_ENTITIES,
     }),
-    QueueModule.register({ isGlobal: true, outboxOnly: true }),
+    QueueModule.register({ isGlobal: true, outboxOnly: true, schema: "commerce_jobs" }),
     AppBusModule.register({
         isGlobal: true,
         outboxOnly: true,

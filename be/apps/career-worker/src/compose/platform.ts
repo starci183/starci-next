@@ -54,6 +54,7 @@ export const platformModules = (options: CareerWorkerOptions): Array<DynamicModu
         isGlobal: true,
         outboxOnly: false,
         ...options.queue,
+        schema: "career_jobs",
         connections: [CAREER_ENTITY_MANAGER],
         schedulers: [],
     }),
@@ -61,6 +62,7 @@ export const platformModules = (options: CareerWorkerOptions): Array<DynamicModu
         isGlobal: true,
         requestsOnly: false,
         ...options.jobs,
+        schema: "career_jobs",
         connection: CAREER_ENTITY_MANAGER,
     }),
     AppBusModule.register({
