@@ -46,23 +46,23 @@ describe("ProjectCheckDocumentService", () => {
     })
 })
 
-describe("ProjectCheckDocumentService against stored rows", () => {
-    const buildWith = async (held: ProjectCheckDocumentEntity | null) => {
-        const em = mockEntityManager({
-            findOne: [ProjectCheckDocumentEntity, held],
-            save: [ProjectCheckDocumentEntity, new ProjectCheckDocumentEntity()],
-            find: [ProjectCheckDocumentEntity, []],
-        })
-        const moduleRef = await Test.createTestingModule({
-            providers: [
-                ProjectCheckDocumentService,
-                { provide: CAREER_ENTITY_MANAGER, useValue: em },
-                { provide: CLOCK, useValue: new FakeClock(NOW) },
-            ],
-        }).compile()
-        return { service: moduleRef.get(ProjectCheckDocumentService), em }
-    }
+const buildWith = async (held: ProjectCheckDocumentEntity | null) => {
+    const em = mockEntityManager({
+        findOne: [ProjectCheckDocumentEntity, held],
+        save: [ProjectCheckDocumentEntity, new ProjectCheckDocumentEntity()],
+        find: [ProjectCheckDocumentEntity, []],
+    })
+    const moduleRef = await Test.createTestingModule({
+        providers: [
+            ProjectCheckDocumentService,
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
+            { provide: CLOCK, useValue: new FakeClock(NOW) },
+        ],
+    }).compile()
+    return { service: moduleRef.get(ProjectCheckDocumentService), em }
+}
 
+describe("ProjectCheckDocumentService against stored rows", () => {
     it("plans unchanged for an equal body and updated for another one", async () => {
         const held = Object.assign(new ProjectCheckDocumentEntity(), { body: { text: "x" } })
         const { service } = await buildWith(held)
@@ -212,5 +212,56 @@ describe("check-set seed sets refusing records", () => {
         )
         await expect(kit.apply(".starci/run.sh", { ...KIT, text: 1 })).rejects.toMatchObject(refusal("PROJECT_KIT_INVALID"))
         await expect(kit.apply("other", KIT)).rejects.toMatchObject(refusal("PROJECT_KIT_KEY_MISMATCH"))
+    })
+})
+
+/** Shapes of the real catalog: objects in arrays in objects. */
+const milestone = (id: string, concepts: ReadonlyArray<string>) => ({
+    title: { vi: "Du lieu", en: "Data" },
+    id,
+    concepts,
+    probes: [
+        { probe: "http-status", with: { path: "/health", expect: { status: 200, body: null } } },
+        { probe: "cache-hit", with: { path: "/items" } },
+    ],
+})
+const catalog = (concepts: ReadonlyArray<string>) => ({
+    text: "kinds: {}",
+    data: {
+        milestones: [milestone("bf-data-and-cache", concepts), milestone("bf-http", ["http"])],
+        kinds: { app: ["bf-http", "bf-data-and-cache"], agent: [] },
+    },
+})
+const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+const asJsonb = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(asJsonb)
+    if (!isObject(value)) return value
+    const keys = Object.keys(value).toSorted((a, b) => a.length - b.length || (a < b ? -1 : 1))
+    return Object.fromEntries(keys.map((key) => [key, asJsonb(value[key])]))
+}
+const planAgainst = async (record: Record<string, unknown>) => {
+    const body = asJsonb(catalog(["cache", "index"]))
+    const { service } = await buildWith(Object.assign(new ProjectCheckDocumentEntity(), { body }))
+    return service.planDocument(CHECK_DOCUMENT_SETS.catalog, "catalog", record)
+}
+
+describe("a catalog as a jsonb column gives it back: keys of every object by length, then by letter", () => {
+    it("is the same document although the text differs", async () => {
+        const record = catalog(["cache", "index"])
+
+        expect(JSON.stringify(asJsonb(record))).not.toBe(JSON.stringify(record))
+        await expect(planAgainst(record)).resolves.toBe("unchanged")
+    })
+
+    it("is another document when an array deep inside changes its order", async () => {
+        await expect(planAgainst(catalog(["index", "cache"]))).resolves.toBe("updated")
+    })
+
+    it("is another document when the objects of an array change places", async () => {
+        const record = catalog(["cache", "index"])
+        const milestones = record.data.milestones.toReversed()
+
+        await expect(planAgainst({ ...record, data: { ...record.data, milestones } })).resolves.toBe("updated")
     })
 })
