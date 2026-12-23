@@ -142,10 +142,18 @@ export interface RailConfirmation {
 /**
  * Why a verified delivery was recorded and not applied: it names no persisted order, a second payment of a paid order,
  * a purchase closed as failed, another amount or currency, a payment the provider does not report paid, or a
- * payment the provider voided, whichever of the two notices came first.
+ * payment the provider voided, whichever of the two notices came first. `void-unmatched` is a void that names no payment
+ * on record, or a payment of an order that carries such a void: an operator settles it.
  */
 export type ConfirmationRefusal =
-    "order-unknown" | "already-paid" | "not-payable" | "amount-mismatch" | "currency-mismatch" | "not-paid" | "voided"
+    | "order-unknown"
+    | "already-paid"
+    | "not-payable"
+    | "amount-mismatch"
+    | "currency-mismatch"
+    | "not-paid"
+    | "voided"
+    | "void-unmatched"
 
 /**
  * What a delivery intake answers internally: the entitlement it granted in the settlement transaction, a duplicate of a

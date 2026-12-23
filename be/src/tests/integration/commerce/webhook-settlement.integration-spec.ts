@@ -87,7 +87,7 @@ describe("sepay webhook payment state (integration)", () => {
 
         await expect(
             deliverSepay({ orderCode, reference: "ref-void", notificationType: "TRANSACTION_VOID" }),
-        ).resolves.toEqual({ outcome: "refused", reason: "voided" })
+        ).resolves.toEqual({ outcome: "refused", reason: "void-unmatched" })
 
         expect(await ledger.purchaseOf("sepay", orderCode)).toEqual([{ status: "pending", provider_ref: null }])
         expect(await ledger.eventsOf("sepay", orderCode)).toEqual(["payment-voided"])

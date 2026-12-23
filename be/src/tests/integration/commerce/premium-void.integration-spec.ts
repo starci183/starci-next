@@ -86,3 +86,51 @@ describe("premium void (integration)", () => {
         expect(await noticesOf(learnerId)).toBe(1)
     })
 })
+
+/**
+ * Voids that do not name the payment that paid the order: they take no Premium away, and while one stays unexplained its
+ * order grants none either, so money that may have gone back never buys Premium and nobody loses what they paid for.
+ */
+describe("premium void of another payment (integration)", () => {
+    const world = useTestWorld({ modules: [premiumWorldModule] })
+    const purchases = (): PurchaseService => world.resolve(PurchaseService)
+    const ledger = commerceLedgerOf(() => world.db.primary, 8)
+    const noticesOf = (learnerId: string): Promise<number> => countRevokedNotices(world.db.primary, learnerId)
+
+    it("commerce/void-of-another-payment: a paid order keeps its Premium when the void names another payment", async () => {
+        const { learnerId, orderCode } = await ledger.pendingOn("sepay")
+        await sepayDelivery(purchases(), { orderCode, reference: "ref-kept" })
+        await sepayDelivery(purchases(), { orderCode, reference: "ref-second-payment" })
+        const granted = await ledger.premiumOf(learnerId)
+        const voidOf = (reference: string): Promise<unknown> =>
+            sepayDelivery(purchases(), { orderCode, reference, notificationType: "TRANSACTION_VOID" })
+
+        await expect(voidOf("ref-second-payment")).resolves.toEqual({ outcome: "refused", reason: "voided" })
+        await expect(voidOf("ref-never-seen")).resolves.toEqual({ outcome: "refused", reason: "void-unmatched" })
+
+        expect(granted).not.toBeNull()
+        expect(await ledger.premiumOf(learnerId)).toBe(granted)
+        expect(await ledger.purchaseOf("sepay", orderCode)).toEqual([{ status: "paid", provider_ref: "ref-kept" }])
+        expect(await noticesOf(learnerId)).toBe(0)
+    })
+
+    it("commerce/unexplained-void-holds-the-order: a payment grants nothing until the void's own payment is on record", async () => {
+        const { learnerId, orderCode } = await ledger.pendingOn("sepay")
+        await sepayDelivery(purchases(), {
+            orderCode,
+            reference: "ref-unexplained",
+            notificationType: "TRANSACTION_VOID",
+        })
+
+        await expect(sepayDelivery(purchases(), { orderCode, reference: "ref-new" })).resolves.toEqual({
+            outcome: "refused",
+            reason: "void-unmatched",
+        })
+        expect(await ledger.premiumOf(learnerId)).toBeNull()
+
+        await sepayDelivery(purchases(), { orderCode, reference: "ref-unexplained" })
+        await expect(sepayDelivery(purchases(), { orderCode, reference: "ref-new" })).resolves.toMatchObject({
+            outcome: "granted",
+        })
+    })
+})

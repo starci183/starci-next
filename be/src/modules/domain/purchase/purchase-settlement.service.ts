@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common"
 import { In, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { advisoryXactLock, InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
+import { InjectLogger, type Logger } from "@modules/platform/logging"
 import {
     InjectEntitlementService,
     type Entitlement,
@@ -14,7 +15,9 @@ import type {
     PurchaseSettlement,
     RailConfirmation,
 } from "./purchase.contracts"
+import { PurchaseLogEvent } from "./purchase.log-events"
 import { toPurchasePlan, toPurchaseView } from "./purchase.mapper"
+import { noticeHistoryOf, type NoticeHistory } from "./recorded-notices.policy"
 import { PurchaseEntity } from "./persistence/entities/purchase.entity"
 import { PurchaseEventEntity } from "./persistence/entities/purchase-event.entity"
 
@@ -35,15 +38,32 @@ export class PurchaseSettlementService {
         @InjectEntityManagerOf("commerce") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectEntitlementService() private readonly entitlement: EntitlementService,
+        @InjectLogger() private readonly logger: Logger,
     ) {}
 
     /**
      * Applies one verified confirmation in one transaction: it locks the purchase by rail and order code, answers a
      * duplicate by its stored provider reference, records paid with its audit event and grants the term through the same
      * transaction, so the paid mark and the grant commit together or not at all and a provider retry after any failure
-     * settles again.
+     * settles again. A void this ledger cannot match to a payment changes no Premium; it raises an operator alert once it
+     * is recorded, and again each time the provider repeats it.
      */
-    apply(confirmation: RailConfirmation): Promise<PurchaseSettlement> {
+    async apply(confirmation: RailConfirmation): Promise<PurchaseSettlement> {
+        const settlement = await this.settleOnce(confirmation)
+        if (settlement.outcome === "refused" && settlement.reason === "void-unmatched") {
+            const event =
+                confirmation.state === "voided" ? PurchaseLogEvent.VoidUnmatched : PurchaseLogEvent.PaymentHeld
+            this.logger.warn(event, {
+                rail: confirmation.rail,
+                orderCode: confirmation.orderCode,
+                providerRef: confirmation.providerRef,
+            })
+        }
+        return settlement
+    }
+
+    /** Decides and writes one confirmation under the lock of its purchase. */
+    private settleOnce(confirmation: RailConfirmation): Promise<PurchaseSettlement> {
         const now = this.clock.now()
         return this.entityManager.transaction(async (manager): Promise<PurchaseSettlement> => {
             const row = await manager.findOne(PurchaseEntity, {
@@ -51,8 +71,8 @@ export class PurchaseSettlementService {
                 lock: { mode: "pessimistic_write" },
             })
             const purchase = row === null ? null : toPurchaseView(row)
-            const voided = await this.isVoided(manager, confirmation)
-            const decision = this.decisionOf(purchase, confirmation, voided)
+            const history = await this.historyOf(manager, purchase, confirmation)
+            const decision = this.decisionOf(purchase, confirmation, history)
             if (decision.kind === "duplicate") return { outcome: "duplicate" }
             if (decision.kind === "refused") {
                 await this.recordRefusal(manager, purchase, confirmation, decision.reason, now)
@@ -130,29 +150,50 @@ export class PurchaseSettlementService {
         return { outcome: "granted", granted }
     }
 
-    /** Whether a void of this very payment was already recorded; read under the purchase lock, so neither order of arrival is missed. */
-    private isVoided(manager: EntityManager, confirmation: RailConfirmation): Promise<boolean> {
-        return manager.exists(PurchaseEventEntity, {
-            where: { rail: confirmation.rail, providerRef: confirmation.providerRef, kind: "payment-voided" },
+    /** The notices on record for this order and this payment; read under the purchase lock, so neither order of arrival is missed. */
+    private async historyOf(
+        manager: EntityManager,
+        purchase: Purchase | null,
+        confirmation: RailConfirmation,
+    ): Promise<NoticeHistory> {
+        const kind = In(["payment-voided", "confirmation-refused"])
+        const ofPayment = { rail: confirmation.rail, providerRef: confirmation.providerRef, kind }
+        const notices = await manager.find(PurchaseEventEntity, {
+            where: purchase === null ? ofPayment : [ofPayment, { purchaseId: purchase.purchaseId, kind }],
+            order: { createdAt: "DESC" },
+            take: LIST_ROWS_MAX,
         })
+        return noticeHistoryOf(notices, confirmation.providerRef)
+    }
+
+    /** A void takes back only the payment that paid the order; one that names no payment on record is left to an operator. */
+    private voidDecisionOf(
+        purchase: Purchase | null,
+        confirmation: RailConfirmation,
+        history: NoticeHistory,
+    ): SettlementDecision {
+        if (purchase?.providerRef === confirmation.providerRef) {
+            return purchase.status === "paid" ? { kind: "revoke", purchase } : { kind: "refused", reason: "voided" }
+        }
+        return { kind: "refused", reason: history.refusedBefore ? "voided" : "void-unmatched" }
     }
 
     private decisionOf(
         purchase: Purchase | null,
         confirmation: RailConfirmation,
-        voided: boolean,
+        history: NoticeHistory,
     ): SettlementDecision {
         const refused = (reason: ConfirmationRefusal): SettlementDecision => ({ kind: "refused", reason })
-        if (confirmation.state === "voided")
-            return purchase?.status === "paid" ? { kind: "revoke", purchase } : refused("voided")
+        if (confirmation.state === "voided") return this.voidDecisionOf(purchase, confirmation, history)
         if (purchase === null) return refused("order-unknown")
         if (confirmation.state !== "paid") return refused("not-paid")
-        if (voided) return refused("voided")
+        if (history.voided) return refused("voided")
         if (purchase.status === "paid")
             return purchase.providerRef === confirmation.providerRef ? { kind: "duplicate" } : refused("already-paid")
         if (purchase.status === "failed") return refused("not-payable")
         if (confirmation.currency !== "VND" || purchase.currency !== "VND") return refused("currency-mismatch")
         if (purchase.amountVnd !== confirmation.amount) return refused("amount-mismatch")
+        if (history.unexplainedVoid) return refused("void-unmatched")
         return { kind: "settle", purchase }
     }
 
