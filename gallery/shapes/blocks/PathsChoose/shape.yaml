@@ -8,7 +8,7 @@ parts:
   intro:
     title: tiêu đề và lời dẫn
   path-card:
-    title: "thẻ lộ trình: loại, tên, đích, các phần, quy mô"
+    title: "thẻ lộ trình: loại, tên, câu nói học xong làm được gì, đích, quy mô (các phần chỉ hiện khi các lộ trình khác nhau)"
   current-badge:
     title: thẻ đang theo có nhãn Đang theo
   view-button:

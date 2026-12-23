@@ -10,7 +10,7 @@ parts:
   concepts:
     title: "danh sách concept, mỗi hàng bấm mở: loại, bài học, từng ô bằng chứng, nhãn trạng thái"
   legend:
-    title: câu chú giải Đang luyện và Đã chứng minh
+    title: câu chú giải Đang luyện và Đã chứng minh (ẩn khi chưa chạy lần nào, vì bốn bước mở sẵn đã nói)
   how-to-prove:
     title: hàng đóng Cách chứng minh (bốn bước, câu CI có chữ ký, liên kết Xem bí mật trong dự án)
   runs:
@@ -53,7 +53,6 @@ shapes:
     has:
       - header
       - concepts
-      - legend
       - how-to-prove-open
       - runs
     at: /projects/p1/m2
@@ -121,7 +120,7 @@ review:
       findings:
         - shape: locked
           law: LAYOUT-8
-          says: 'Giữa tiêu đề Milestone và thông báo khoá là một khoảng trống lớn, trang trông như thiếu nội dung (locked.1440 và 390).'
+          says: "Giữa tiêu đề Milestone và thông báo khoá là một khoảng trống lớn, trang trông như thiếu nội dung (locked.1440 và 390)."
           root: page
           verdict: kept
-          why: 'Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ.'
+          why: "Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ."

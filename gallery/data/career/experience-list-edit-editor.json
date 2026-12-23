@@ -22,7 +22,7 @@
               "defenseQuestions": [],
               "evidence": [
                 {
-                  "kind": "signed-ci"
+                  "kind": "ci-run"
                 }
               ],
               "verificationCode": "AB12-CD34-EF53",

@@ -1,6 +1,6 @@
 schema: 2
 kind: block
-title: "Bài lab: các ca happy và unhappy path"
+title: "Bài lab: các ca bình thường và ca sự cố"
 area: essentials
 source: fe/packages/starci-next-ui/src/composites/CourseCaseLoop
 component: CourseLesson
@@ -9,7 +9,7 @@ parts:
   dau-bai-lab:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
   nut-sang-ca-su-co:
-    title: nút Sang ca sự cố đầu tiên có viền
+    title: nút Sang ca sự cố có viền
   cau-dan:
     title: câu dẫn, số ca đã qua
   ca-mo-chua-chay:
@@ -19,14 +19,14 @@ parts:
   dong-tien-do:
     title: dòng tiến độ
   bang-file-ban-sua:
-    title: "bảng Những file bạn sửa: nhãn relay, ô chọn file, code kèm nút Sao chép, hai tab Kết quả và
-      Log, trạng thái ca, giờ đồng bộ"
+    title: "bảng Những file bạn sửa: nhãn relay, code kèm tên file và nút Sao chép (ô chọn file đứng đầu khi có
+      hơn một file), hai tab Kết quả và Log, trạng thái ca, giờ đồng bộ"
   ca-mo-khong-dat:
     title: "ca 1 mở ghi Không đạt: chuyện xảy ra, điều kiện, lệnh chạy ca kèm nút chép, hàng Kẹt quá đóng"
   ca-dong:
     title: hai ca còn lại đóng
   bang-file-khong-dat:
-    title: "bảng file: ô chọn file, nút Sao chép, hai tab, điều kiện không đạt, mong đợi và thực tế"
+    title: "bảng file: code kèm tên file và nút Sao chép, hai tab, mong đợi và thực tế (ca đang mở đã nói điều kiện không đạt)"
   bao-lab-chua-dung:
     title: thông báo lab chưa dựng kèm nút Về Cài đặt
   ca-mo-cho-lab:

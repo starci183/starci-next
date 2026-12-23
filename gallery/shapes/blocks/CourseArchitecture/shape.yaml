@@ -9,7 +9,7 @@ parts:
   dau-bai-lab:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
   nut-sang-happy-path:
-    title: nút Sang Happy path tô đặc
+    title: nút Sang ca bình thường tô đặc
   luong-order:
     title: luồng order qua ba service
   so-do-kien-truc:
@@ -17,9 +17,9 @@ parts:
   ly-do-khong-transaction:
     title: lý do không dùng một transaction
   code-ban-sua:
-    title: "code bạn sửa: danh sách file, ba khối code kèm nút Copy, các request"
+    title: "code bạn sửa: danh sách file, ba khối code kèm nút Copy"
   cac-tinh-huong:
-    title: các tình huống happy và unhappy
+    title: các ca bình thường và ca sự cố
   du-kien-kien-truc:
     title: dữ kiện kiến trúc trên nền
   hang-service-ha-tang:

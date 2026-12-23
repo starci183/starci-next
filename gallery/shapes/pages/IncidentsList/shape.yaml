@@ -8,12 +8,12 @@ parts:
   dai-dau-trang:
     title: Dải đầu trang
     shows: Dải đầu trang
-    why: Tên trang, mô tả, điều kiện chạy sự cố và hai con số.
+    why: Tên trang, mô tả và số bài, số sự cố (số 0 không ghi).
     place: frame
   cac-nhom-theo-chu-de:
     title: Các nhóm theo chủ đề
     shows: Các nhóm theo chủ đề
-    why: Chọn một sự cố là việc của trang; hàng mở sẵn.
+    why: Chọn một sự cố là việc của trang; hàng mở sẵn, điều kiện chạy sự cố đứng thành thông báo ngay trên danh sách.
     place: open
     actions:
       - Mở sự cố
@@ -122,7 +122,7 @@ review:
       findings:
         - shape: page
           law: "CONTENT-1"
-          says: "Lời đầu trang nói chạy sự cố \"sắp có\" trong khi hàng nào cũng có nút Mở sự cố."
+          says: 'Lời đầu trang nói chạy sự cố "sắp có" trong khi hàng nào cũng có nút Mở sự cố.'
           root: page
           verdict: kept
           why: "Câu này mô tả hành vi của sản phẩm; chủ dự án quyết định khi nào bỏ."

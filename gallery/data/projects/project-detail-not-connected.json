@@ -40,7 +40,7 @@
             {
               "id": "m2",
               "title": "Không trừ tiền hai lần",
-              "conceptCount": 4,
+              "conceptCount": 3,
               "provedCount": 0,
               "state": "todo",
               "locked": true

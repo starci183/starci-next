@@ -8,7 +8,7 @@ parts:
   breadcrumb:
     title: "đường dẫn: Luyện code, dạng bài (bấm được), tên bài"
   title-limits:
-    title: tên bài và dòng độ khó, giới hạn, số gợi ý đã mở
+    title: tên bài và dòng độ khó, giới hạn
   run-submit:
     title: nút Chạy thử và nút Nộp bài
   tabs:
@@ -46,10 +46,8 @@ parts:
     title: một đoạn nói điều phải đánh đổi
   solution-button:
     title: nút Xem lời giải
-  next-button:
-    title: nút Bài tiếp theo
   solution-seen:
-    title: nhãn bài được ghi xem lời giải
+    title: nhãn bài được ghi xem lời giải, chỉ khi mở trước lần Accepted đầu tiên
   solution-body:
     title: "bài giải: tiêu đề, giải thích, khối mã có nút Copy"
 shapes:
@@ -149,11 +147,13 @@ shapes:
     has:
       - breadcrumb
       - title-limits
-      - next-button
+      - run-submit
       - tabs
       - solution-title
       - solution-seen
       - solution-body
+    covers:
+      - "đã Accepted rồi mới xem: không có dòng xem lời giải, nút Bài tiếp theo thay Chạy thử và Nộp bài"
     at: /practice/two-sum
     data: practice/practice-solve-solution-open
 considered: []

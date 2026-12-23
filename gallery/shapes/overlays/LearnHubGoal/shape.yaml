@@ -10,8 +10,8 @@ parts:
     title: tiêu đề
   close:
     title: nút đóng ×
-  days-select:
-    title: ô chọn số ngày
+  days-choice:
+    title: hàng số ngày 2 đến 7, số đang chọn được đánh dấu
   cancel:
     title: nút Huỷ
   save:
@@ -24,7 +24,7 @@ shapes:
     has:
       - title
       - close
-      - days-select
+      - days-choice
       - cancel
       - save
     data: learn/learn-hub-goal-choose
@@ -34,7 +34,7 @@ shapes:
       - title
       - close
       - refusal
-      - days-select
+      - days-choice
       - cancel
       - save
     data: learn/learn-hub-goal-refused

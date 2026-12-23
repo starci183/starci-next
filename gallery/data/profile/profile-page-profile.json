@@ -28,7 +28,7 @@
               "defenseQuestions": [],
               "evidence": [
                 {
-                  "kind": "signed-ci"
+                  "kind": "ci-run"
                 }
               ],
               "verificationCode": "AB12-CD34-EF51",
@@ -60,7 +60,7 @@
               "defenseQuestions": [],
               "evidence": [
                 {
-                  "kind": "signed-ci"
+                  "kind": "ci-run"
                 }
               ],
               "verificationCode": "AB12-CD34-EF52",
@@ -84,11 +84,6 @@
     }
   },
   "patch": {
-    "MyProfile": [
-      [
-        "data.myProfile.goal.title",
-        "Backend / Fullstack"
-      ]
-    ]
+    "MyProfile": [["data.myProfile.goal.title", "Backend / Fullstack"]]
   }
 }

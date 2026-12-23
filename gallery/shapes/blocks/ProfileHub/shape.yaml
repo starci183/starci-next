@@ -12,11 +12,12 @@ parts:
   progress-link:
     title: liên kết Xem tiến độ
   cv-heading:
-    title: "CV đã xác minh: số dòng, liên kết Xem CV công khai"
+    title: "CV đã xác minh: liên kết Xem CV công khai"
   cv-link:
     title: liên kết CV có nút sao chép, công tắc cho người khác xem, câu về ngưỡng giới thiệu
   cv-lines:
-    title: "mỗi dòng: trạng thái Đã xác minh, công tắc hiện trên CV, nút Sao chép liên kết xác minh"
+    title: "mỗi dòng: phần học, người ký, bằng chứng, công tắc có nhãn Hiện trên CV công khai,
+      nút Sao chép liên kết xác minh"
   account-rows:
     title: "ba hàng tài khoản: lộ trình (nút Đổi lộ trình), máy đã nối (nút Quản lý), gói (nút Xem
       Premium)"

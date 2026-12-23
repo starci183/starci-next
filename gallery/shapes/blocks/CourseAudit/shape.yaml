@@ -9,9 +9,9 @@ parts:
   dau-bai-lab:
     title: tiêu đề, dòng số liệu, dãy tab
   danh-gia-va-cho-sua:
-    title: bảng path, đánh giá trang, cảnh báo, năm chỗ sửa
+    title: các chỗ cần sửa trước, bảng path, đánh giá trang
   hang-tung-ca-tung-trang:
-    title: hàng đóng từng ca và từng trang
+    title: hàng đóng từng ca kèm cảnh báo; từng trang khi còn chỗ chưa xếp hạng
   du-kien-audit:
     title: dữ kiện audit trên nền
 shapes:

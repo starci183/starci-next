@@ -8,9 +8,7 @@
           "patternId": "two-pointers",
           "patternTitle": "Hai con trỏ",
           "difficulty": "medium",
-          "tags": [
-            "array"
-          ],
+          "tags": ["array"],
           "statementMarkdown": "# Chứa nhiều nước nhất\n\nCho một mảng chiều cao, chọn hai vạch sao cho phần nước chứa giữa chúng là lớn nhất.\n\n- Mảng có từ 2 đến 100 000 phần tử.\n- Không được nghiêng bình.",
           "timeLimitMs": 2000,
           "memoryLimitKb": 262144,
@@ -36,7 +34,7 @@
               "markdown": "Bắt đầu với hai con trỏ ở hai đầu mảng."
             }
           ],
-          "status": "ACCEPTED",
+          "status": "ATTEMPTED",
           "nextSlug": "three-sum"
         }
       }
@@ -84,7 +82,7 @@
         "revealPracticeSolution": {
           "slug": "two-sum",
           "revealedAt": "2026-12-22T03:00:00Z",
-          "countedForExperience": true,
+          "countedForExperience": false,
           "solution": "## Hai con trỏ\n\nDời con trỏ ở vạch thấp hơn vào trong, giữ diện tích lớn nhất đã gặp.\n\n```python\nl, r = 0, len(height) - 1\n```"
         }
       }
@@ -97,6 +95,10 @@
     },
     {
       "click": "main button:has-text(\"Xem lời giải\")",
+      "settle": 1500
+    },
+    {
+      "click": "[role=alertdialog] button:has-text('Xem lời giải')",
       "settle": 1500
     }
   ]

@@ -30,7 +30,7 @@ parts:
   probe-row-no-button:
     title: "hàng kiểm tra từ server: số probe đạt, không nút khi cảnh báo đã có nút Chạy kiểm tra"
   connect-steps:
-    title: bốn bước nối repo và câu về token OIDC
+    title: bốn bước nối repo xếp dọc và câu về token OIDC
   new-secret:
     title: lời bí mật mới chỉ hiện một lần, ô bí mật có nút sao chép
 shapes:
@@ -174,7 +174,7 @@ review:
       findings:
         - shape: connected
           law: STATE-8
-          says: 'Khung đang tải ở 390 đặt nút của hàng Địa chỉ deploy xuống dưới chữ và nút đầu trang cạnh tên dự án, trang đã tải thì ngược lại nên nút nhảy chỗ (connected.loading.390).'
+          says: "Khung đang tải ở 390 đặt nút của hàng Địa chỉ deploy xuống dưới chữ và nút đầu trang cạnh tên dự án, trang đã tải thì ngược lại nên nút nhảy chỗ (connected.loading.390)."
           root: grammar
           verdict: open
-  escalate: 'Khung đang tải ở 390 xếp nút khác trang thật: sửa trong Grammar, hay chấp nhận vì khung tải không phải một shape?'
+  escalate: "Khung đang tải ở 390 xếp nút khác trang thật: sửa trong Grammar, hay chấp nhận vì khung tải không phải một shape?"

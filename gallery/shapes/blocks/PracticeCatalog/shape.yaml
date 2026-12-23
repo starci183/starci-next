@@ -16,7 +16,7 @@ parts:
   filters:
     title: bộ lọc Tất cả, Đang làm, Chưa bắt đầu, Đã xong
   pattern-rows:
-    title: hàng pattern mở được kèm nhãn Đang làm, Đã xong và thanh tiến độ
+    title: hàng pattern mở được kèm nhãn Đang làm, Đã xong và thanh tiến độ (lần đầu chưa có thanh)
   order-caption:
     title: chú thích thứ tự nên học
   readiness:
@@ -82,7 +82,6 @@ shapes:
       - first-visit-intro
       - patterns-title
       - search
-      - filters
       - pattern-rows
       - order-caption
       - readiness
