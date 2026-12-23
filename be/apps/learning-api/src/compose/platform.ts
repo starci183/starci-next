@@ -64,7 +64,7 @@ export const platformModules = (options: LearningApiOptions): Array<DynamicModul
         connections: [options.database],
         entities: CORE_ENTITIES,
     }),
-    QueueModule.register({ isGlobal: true, outboxOnly: true }),
+    QueueModule.register({ isGlobal: true, outboxOnly: true, schema: "core_jobs" }),
     AppBusModule.register({
         isGlobal: true,
         outboxOnly: true,

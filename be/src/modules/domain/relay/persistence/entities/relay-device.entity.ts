@@ -4,7 +4,7 @@ import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 /** One learner machine paired with the relay: pending, confirmed by the learner, holding its token, or revoked. */
 export class RelayDeviceEntity {
     /** The device id. */
-    @Column({ name: "device_id", type: "uuid" })
+    @Column({ name: "device_id", type: "uuid", default: () => "gen_random_uuid()" })
     deviceId!: string
 
     /** The learner who confirmed the pairing; null while it is pending. */

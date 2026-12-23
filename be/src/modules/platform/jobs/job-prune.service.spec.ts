@@ -3,30 +3,22 @@ import { FakeClock, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { databaseRetention } from "@modules/platform/queue"
 import { JobsErrorCode } from "./errors/jobs.error"
-import { JOBS_MANAGERS } from "./jobs.decorators"
+import { JOB_PRUNE_STORES } from "./jobs.decorators"
 import { JOBS_PRUNE_BATCH, JobPruneService } from "./job-prune.service"
 
-const PRUNE_SQL = 'SELECT * FROM "public"."job_prune_by_kind"($1, $2, $3)'
+const PRUNE_SQL = 'SELECT * FROM "commerce_jobs"."job_prune_by_kind"($1, $2, $3)'
 const AT = "2026-02-03T04:05:06.000Z"
 
-const build = async (batches: ReadonlyArray<ReadonlyArray<object>>, withManager = true) => {
+const build = async (batches: ReadonlyArray<ReadonlyArray<object>>) => {
     const em = mockEntityManager()
     for (const rows of batches) em.query.mockResolvedValueOnce([...rows])
-    const moduleRef = withManager
-        ? await Test.createTestingModule({
-              providers: [
-                  JobPruneService,
-                  { provide: JOBS_MANAGERS, useValue: [em] },
-                  { provide: CLOCK, useValue: new FakeClock(AT) },
-              ],
-          }).compile()
-        : await Test.createTestingModule({
-              providers: [
-                  JobPruneService,
-                  { provide: JOBS_MANAGERS, useValue: [] },
-                  { provide: CLOCK, useValue: new FakeClock(AT) },
-              ],
-          }).compile()
+    const moduleRef = await Test.createTestingModule({
+        providers: [
+            JobPruneService,
+            { provide: JOB_PRUNE_STORES, useValue: [{ manager: em, schema: "commerce_jobs" }] },
+            { provide: CLOCK, useValue: new FakeClock(AT) },
+        ],
+    }).compile()
     return { service: moduleRef.get(JobPruneService), em }
 }
 
@@ -68,9 +60,43 @@ describe("JobPruneService", () => {
         expect(em.query).toHaveBeenCalledTimes(2)
     })
 
-    it("throws ConnectionMissing when no manager is registered", async () => {
-        const { service } = await build([], false)
+    it("cleans every job table it is given, each in its own schema, and adds up the totals", async () => {
+        const commerce = mockEntityManager()
+        const career = mockEntityManager()
+        commerce.query.mockResolvedValueOnce([{ queue_rows: "1", job_rows: "2", effect_rows: "0" }])
+        career.query.mockResolvedValueOnce([{ queue_rows: "3", job_rows: "4", effect_rows: "0" }])
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                JobPruneService,
+                {
+                    provide: JOB_PRUNE_STORES,
+                    useValue: [
+                        { manager: commerce, schema: "commerce_jobs" },
+                        { manager: career, schema: "career_jobs" },
+                    ],
+                },
+                { provide: CLOCK, useValue: new FakeClock(AT) },
+            ],
+        }).compile()
 
-        await expect(service.prune()).rejects.toMatchObject({ code: JobsErrorCode.ConnectionMissing })
+        const result = await moduleRef.get(JobPruneService).prune()
+
+        expect(result).toEqual({ queueRows: 4, jobRows: 6, effectRows: 0, batches: 2 })
+        expect(commerce.query.mock.calls[0]?.[0]).toBe(PRUNE_SQL)
+        expect(career.query.mock.calls[0]?.[0]).toBe('SELECT * FROM "career_jobs"."job_prune_by_kind"($1, $2, $3)')
+    })
+
+    it("throws ConnectionMissing when no job table is registered", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                JobPruneService,
+                { provide: JOB_PRUNE_STORES, useValue: [] },
+                { provide: CLOCK, useValue: new FakeClock(AT) },
+            ],
+        }).compile()
+
+        await expect(moduleRef.get(JobPruneService).prune()).rejects.toMatchObject({
+            code: JobsErrorCode.ConnectionMissing,
+        })
     })
 })

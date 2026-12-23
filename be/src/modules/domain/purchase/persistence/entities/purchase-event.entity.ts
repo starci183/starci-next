@@ -7,7 +7,7 @@ import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
  */
 export class PurchaseEventEntity {
     /** The event's own identifier. */
-    @Column({ name: "event_id", type: "uuid" })
+    @Column({ name: "event_id", type: "uuid", default: () => "gen_random_uuid()" })
     eventId!: string
 
     /** The purchase the event records; null only for a refused or voided delivery that names no persisted order. */

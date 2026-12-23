@@ -22,7 +22,8 @@ import {
     type ResumeFilter,
     type RunKey,
 } from "./jobs.contracts"
-import { InjectJobsManagers } from "./jobs.decorators"
+import { InjectJobsManagers, InjectJobsLocation } from "./jobs.decorators"
+import type { JobsLocation } from "./jobs.options"
 import type { JobClaims } from "./jobs.port"
 
 /** The record job_claim returns (a bigint arrives as text). */
@@ -105,12 +106,13 @@ export class JobClaimService implements JobClaims {
     constructor(
         @InjectJobsManagers() private readonly managers: ReadonlyArray<EntityManager>,
         @InjectClock() private readonly clock: Clock,
+        @InjectJobsLocation() private readonly options: JobsLocation,
     ) {}
 
     /** Claims the delivery; null when the job is done or another worker holds a claim that has not expired. */
     async claim(params: ClaimParams): Promise<ClaimResult> {
         const now = this.clock.now()
-        const rows = await callDbFunction<ClaimedRecord>(this.writer(), "public.job_claim", [
+        const rows = await callDbFunction<ClaimedRecord>(this.writer(), `${this.options.schema}.job_claim`, [
             params.kind,
             params.jobKey,
             params.workerId,
@@ -133,22 +135,22 @@ export class JobClaimService implements JobClaims {
 
     /** Records a finished step under the token the caller holds. */
     advance(write: AdvanceWrite): Promise<void> {
-        return this.guarded("public.job_advance", [write.jobId, write.expectedFencingToken, write.step, this.clock.now()], write)
+        return this.guarded("job_advance", [write.jobId, write.expectedFencingToken, write.step, this.clock.now()], write)
     }
 
     /** Completes the job under the token the caller holds. */
     complete(write: GuardedWrite): Promise<void> {
-        return this.guarded("public.job_complete", [write.jobId, write.expectedFencingToken, this.clock.now()], write)
+        return this.guarded("job_complete", [write.jobId, write.expectedFencingToken, this.clock.now()], write)
     }
 
     /** Marks the job failed under the token the caller holds, so BullMQ can retry it. */
     fail(write: FailWrite): Promise<void> {
-        return this.guarded("public.job_fail", [write.jobId, write.expectedFencingToken, write.reason, this.clock.now()], write)
+        return this.guarded("job_fail", [write.jobId, write.expectedFencingToken, write.reason, this.clock.now()], write)
     }
 
     /** Parks the job as failed_awaiting_fix under the token the caller holds; answers whether its one alert is still due. */
     async park(write: ParkWrite): Promise<ParkResult> {
-        const rows = await callDbFunction<ParkAlertRecord>(this.writer(), "public.job_park", [
+        const rows = await callDbFunction<ParkAlertRecord>(this.writer(), `${this.options.schema}.job_park`, [
             write.jobId,
             write.expectedFencingToken,
             write.failureClass,
@@ -165,7 +167,7 @@ export class JobClaimService implements JobClaims {
 
     /** Marks the parked jobs the filter names as resumed and answers each with the delivery id it goes back under. */
     async resume(filter: ResumeFilter): Promise<ReadonlyArray<ResumedJob>> {
-        const rows = await callDbFunction<ResumedRecord>(this.writer(), "public.job_resume", [
+        const rows = await callDbFunction<ResumedRecord>(this.writer(), `${this.options.schema}.job_resume`, [
             "jobId" in filter ? filter.jobId : null,
             "parkedBefore" in filter ? filter.parkedBefore : null,
             "sweep" in filter,
@@ -176,7 +178,7 @@ export class JobClaimService implements JobClaims {
 
     /** The parked jobs, oldest first. */
     async awaitingFix(): Promise<ReadonlyArray<ParkedJob>> {
-        const rows = await callDbFunction<ParkedRecord>(this.writer(), "public.job_awaiting_fix", [])
+        const rows = await callDbFunction<ParkedRecord>(this.writer(), `${this.options.schema}.job_awaiting_fix`, [])
         return rows.map((row) => parkedOf(row))
     }
 
@@ -205,11 +207,11 @@ export class JobClaimService implements JobClaims {
 
     /** Runs a guarded function that updates only when the token still matches; no row back means a newer worker owns the job. */
     private async guarded(
-        fn: "public.job_advance" | "public.job_complete" | "public.job_fail",
+        fn: "job_advance" | "job_complete" | "job_fail",
         parameters: Array<unknown>,
         write: GuardedWrite,
     ): Promise<void> {
-        const rows = await callDbFunction<object>(this.writer(), fn, parameters)
+        const rows = await callDbFunction<object>(this.writer(), `${this.options.schema}.${fn}`, parameters)
         if (rows.length === 0) {
             throw new JobsError({
                 code: JobsErrorCode.FencedOut,

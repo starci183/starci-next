@@ -14,6 +14,7 @@ import type {
     ResumeFilter,
     RunKey,
 } from "./jobs.contracts"
+import type { EntityManager } from "typeorm"
 import type { FencedProcessor } from "./fenced.processor"
 
 /** The one door to the job row; `platform/jobs` implements it and nothing else writes the table. */
@@ -36,6 +37,14 @@ export interface JobClaims {
     runKey(job: ClaimedJob, step: string): RunKey
     /** The ledger key of one effect of this job: `<jobId>:<step>`, the same after a resume, claimed in the inbox with the effect. */
     effectKey(job: ClaimedJob, step: string): EffectKey
+}
+
+/** A job table a prune run cleans. */
+export interface JobPruneStore {
+    /** The entity manager of the connection whose database holds the table. */
+    readonly manager: EntityManager
+    /** The schema that holds the table and its functions. */
+    readonly schema: string
 }
 
 /** One external effect of a job. */

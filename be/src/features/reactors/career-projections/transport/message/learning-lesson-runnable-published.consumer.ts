@@ -9,7 +9,7 @@ import { CareerLessonRunnablePublishedMessage } from "../../application/recomput
 @Injectable()
 /** Consumes `learning.lesson-runnable-published` in `career-worker` and dispatches `RecomputeCareerLessonRunnableCommand`. */
 export class CareerLessonRunnablePublishedConsumer implements EventConsumer<LessonRunnablePublishedPayload> {
-    readonly name = "reactor.career-projections.lesson-runnable-published"
+    readonly name = "reactor-career-projections-lesson-runnable-published"
     readonly event: EventClass<LessonRunnablePublishedPayload> = CareerLessonRunnablePublishedMessage
 
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}

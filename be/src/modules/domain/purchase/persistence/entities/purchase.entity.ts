@@ -4,7 +4,7 @@ import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 /** One Premium purchase attempt with its immutable plan and price snapshot. */
 export class PurchaseEntity {
     /** The purchase's own identifier. */
-    @Column({ name: "purchase_id", type: "uuid" })
+    @Column({ name: "purchase_id", type: "uuid", default: () => "gen_random_uuid()" })
     purchaseId!: string
 
     /** The learner who started the purchase. */

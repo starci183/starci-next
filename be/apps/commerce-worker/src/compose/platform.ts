@@ -64,6 +64,7 @@ export const platformModules = (options: CommerceWorkerOptions): Array<DynamicMo
         isGlobal: true,
         outboxOnly: false,
         ...options.queue,
+        schema: "commerce_jobs",
         connections: [entityManagerToken("commerce")],
         schedulers: [],
     }),
@@ -71,6 +72,7 @@ export const platformModules = (options: CommerceWorkerOptions): Array<DynamicMo
         isGlobal: true,
         requestsOnly: false,
         ...options.jobs,
+        schema: "commerce_jobs",
         connection: entityManagerToken("commerce"),
     }),
     AppBusModule.register({

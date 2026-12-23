@@ -35,8 +35,6 @@ export type SlotRead<T> = {
     readonly isValidating?: boolean
 }
 
-type SlotViewPropsEmptyArtwork = { readonly src: string; readonly assetSlot: string }
-
 /**
  * Props for {@link SlotView}. `H` and `A` are what the header and the aside are made of: a node by default, or data a frame hands on (the
  * `header` of a `Page`).
@@ -56,8 +54,6 @@ export type SlotViewProps<T, H = ReactNode, A = ReactNode> = {
     readonly errorDescription?: string
     /** Resolved supporting copy for the empty notice. */
     readonly emptyDescription?: string
-    /** The picture of the empty notice (decorative), with the slot id it is requested under. */
-    readonly emptyArtwork?: SlotViewPropsEmptyArtwork
     /** Re-runs exactly the read that failed. */
     readonly onRetry?: () => void
     /** The ready tree, drawn once with the placeholder while the first read loads (`render(placeholder, true)`). */
@@ -117,17 +113,9 @@ const errorNotice = (props: Pick<SlotViewProps<unknown>, "errorDescription" | "l
 )
 
 /** The empty notice of a read that settled with nothing to draw. */
-const emptyNotice = (props: Pick<SlotViewProps<unknown>, "emptyDescription" | "emptyArtwork" | "labels">): ReactNode =>
-    props.emptyArtwork === undefined ? (
-        <EmptyNotice message={props.labels.empty} {...descriptionOf(props.emptyDescription)} />
-    ) : (
-        <EmptyNotice
-            scope="page"
-            message={props.labels.empty}
-            {...descriptionOf(props.emptyDescription)}
-            media={{ illustration: props.emptyArtwork }}
-        />
-    )
+const emptyNotice = (props: Pick<SlotViewProps<unknown>, "emptyDescription" | "labels">): ReactNode => (
+    <EmptyNotice message={props.labels.empty} {...descriptionOf(props.emptyDescription)} />
+)
 
 /**
  * The one recipe for a slot's data status. No block writes its own loading, forbidden, error or empty branch; each one

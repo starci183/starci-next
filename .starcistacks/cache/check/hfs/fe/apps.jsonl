@@ -1,7 +1,7 @@
 {"data":{},"findings":[],"hash":"3fcb9cf3c03d72e77d131a7f3b468b9d2572eb1341766748078f525fab6b2410","path":"fe/apps/app/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"80e4e83eade0a57a6dfaf09f2de65bd31b1bd06181140cfc893999c21342d327","path":"fe/apps/app/next.config.ts","step":"file-rules"}
 {"data":["node:path","node:url","next","next-intl/plugin"],"findings":[],"hash":"df249b2b7575c40ab4e3f32bb08eaa25d272805c8dead7c8c7323f8732c2ec2e","path":"fe/apps/app/next.config.ts","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"252f5576ab66db1475229c11889cdddcf53ffed8eadac1706a3846e386f53db7","path":"fe/apps/app/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"1949c1cced34c1a354eba84c27f94d6ea127a19a2018887f372c82670cb937c2","path":"fe/apps/app/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"beac52d49d3a1d812175905420d7eca7d713b87f38f6fd06eed3c4911bec8eb2","path":"fe/apps/app/postcss.config.mjs","step":"file-rules"}
 {"findings":[],"hash":"5d158da7761fb47ebf55c90e79baaee3564bad8d4a1f9d3658d71c5541cafd74","path":"fe/apps/app/postcss.config.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"7b1733052a8afab0ea25421c7a9f7a76b94013da582874da6fece61693555305","path":"fe/apps/app/public/brand/logo.png","step":"file-rules"}
@@ -165,12 +165,12 @@
 {"data":["@starci/grammar/common","@starci-next/ui","@/modules/types"],"findings":[],"hash":"b0255360af794b62e2bb23a39c4f3020aafd3574a524074e7b23c4bb738ccae2","path":"fe/apps/app/src/components/blocks/DevicesPair/component.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"d1b83145051f965ce54647db563c99e0c10652daa0b4845a7ebfa32bccf1f7a9","path":"fe/apps/app/src/components/blocks/DevicesPair/index.tsx","step":"file-rules"}
 {"data":["next-intl","react","@/hooks/auth","@/hooks/devices","@/hooks/mcpConnect","@/hooks/slot","@/hooks/swr","@/hooks/title","@/modules/routes","@/modules/types","./component"],"findings":[],"hash":"636f85ba58d8a21433f28a478521dc34ba80a75bb36bba38b36fe88bbd17e22a","path":"fe/apps/app/src/components/blocks/DevicesPair/index.tsx","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"b53643e17c169363031390532b12fc1c4d25492077d6d41ca600879205f5c913","path":"fe/apps/app/src/components/blocks/ExperienceList/component.tsx","step":"file-rules"}
-{"data":["@starci/grammar/common","@starci-next/ui","@/modules/types","@/modules/types"],"findings":[],"hash":"e24da1d3dfa11204cfd56ec167be50c3b08681fe5c60a61ee70fdd705bb5cdf8","path":"fe/apps/app/src/components/blocks/ExperienceList/component.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"957210bc733fcaaff9b8e1aece4c33635d57c15f6d3609dac0ed6fcc298a40bf","path":"fe/apps/app/src/components/blocks/ExperienceList/component.tsx","step":"file-rules"}
+{"data":["@starci/grammar/common","@starci-next/ui","@/modules/types","@/modules/types"],"findings":[],"hash":"0fdb3b1cd41bed7523263f6314a688d433a1b5b59bd8b6363200499a4c07b78c","path":"fe/apps/app/src/components/blocks/ExperienceList/component.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"89a4bf23769d17a35ab23100b1e3702baa6f2fc6ea44517697a0ce94791dc0f4","path":"fe/apps/app/src/components/blocks/ExperienceList/index.tsx","step":"file-rules"}
 {"data":["next-intl","react","@/hooks/experience","@/hooks/profile","@/hooks/slot","@/hooks/swr","@/modules/routes","./component"],"findings":[],"hash":"7ea15587c0e154783eec848fb06d752b6f5ac09aa60642193b2efc6fdcffbe36","path":"fe/apps/app/src/components/blocks/ExperienceList/index.tsx","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"6bfa12b378713f27308513c4ab785448a94325d91e51b471105ede62f9102c98","path":"fe/apps/app/src/components/blocks/HarnessBuild/component.tsx","step":"file-rules"}
-{"data":["react","@starci/grammar/common","@starci-next/ui","@/modules/types"],"findings":[],"hash":"656699d1150026be4dda3bfc0f2a145adb6176e0ab1ac94e02f56f7c3161f6cd","path":"fe/apps/app/src/components/blocks/HarnessBuild/component.tsx","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"a1aace83033ee883a71f7d1aca8faa9d2d304183b34a4d1f4f8e9abb5b510105","path":"fe/apps/app/src/components/blocks/HarnessBuild/component.tsx","step":"file-rules"}
+{"data":["react","@starci/grammar/common","@starci-next/ui","@/modules/types"],"findings":[],"hash":"55c0abf78f80563e8d0cea850d86b9cdb7a5c3b59a8b247ee7f36f19419fb5be","path":"fe/apps/app/src/components/blocks/HarnessBuild/component.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"c7d0aaed6db12ffb425acae313659735ece2d8ef60922527fac5348b7eead1f1","path":"fe/apps/app/src/components/blocks/HarnessBuild/index.tsx","step":"file-rules"}
 {"data":["@/hooks/harnessBuild","./component"],"findings":[],"hash":"5a69a131acb36b7b666cc4a89e0b985d7e39df8cba25afd53ba83b41af47f3d0","path":"fe/apps/app/src/components/blocks/HarnessBuild/index.tsx","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"bdf86ac5b137cfd7853a34f91d4467dd46e8d8bcda9decc6ff46d0931935c13c","path":"fe/apps/app/src/components/blocks/HarnessBuilds/component.tsx","step":"file-rules"}
@@ -1381,7 +1381,7 @@
 {"data":{},"findings":[],"hash":"ac723fe4724930936c1f8c23f4618b460057439b411a36ad73e3e4142d874f75","path":"fe/apps/landing/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f96a9bd0acd8d9d66efb14a1cb5e42361c3e7c28feaafd245c6bb06e2a77329e","path":"fe/apps/landing/next.config.ts","step":"file-rules"}
 {"data":["node:path","node:url","next","next-intl/plugin"],"findings":[],"hash":"ea2e774f1d4b486c762a012bbde6cdbec230eff275e231e4309fca0e978c26a3","path":"fe/apps/landing/next.config.ts","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"ed4e2c25c10ff45df93e8a6b8091f0388096a125271680c005462ebf5da66ddd","path":"fe/apps/landing/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ea37014a24b6b5fe56f2b94403f658cd8441ff8f9fe3a09eb59a6490312ef6d7","path":"fe/apps/landing/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"beac52d49d3a1d812175905420d7eca7d713b87f38f6fd06eed3c4911bec8eb2","path":"fe/apps/landing/postcss.config.mjs","step":"file-rules"}
 {"findings":[],"hash":"5d158da7761fb47ebf55c90e79baaee3564bad8d4a1f9d3658d71c5541cafd74","path":"fe/apps/landing/postcss.config.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"7b1733052a8afab0ea25421c7a9f7a76b94013da582874da6fece61693555305","path":"fe/apps/landing/public/brand/logo.png","step":"file-rules"}

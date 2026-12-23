@@ -4,7 +4,7 @@ import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 /** One run of the StarCi probes against a deployed address, with each probe's result. */
 export class ProjectProbeRunEntity {
     /** The run id. */
-    @Column({ name: "run_id", type: "uuid" })
+    @Column({ name: "run_id", type: "uuid", default: () => "gen_random_uuid()" })
     runId!: string
 
     /** The project. */

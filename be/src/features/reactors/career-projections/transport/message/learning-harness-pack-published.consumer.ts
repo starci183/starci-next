@@ -9,7 +9,7 @@ import { CareerHarnessPackPublishedMessage } from "../../application/recompute-h
 @Injectable()
 /** Consumes `learning.harness-pack-published` in `career-worker` and dispatches `RecomputeCareerHarnessPackCommand`. */
 export class CareerHarnessPackPublishedConsumer implements EventConsumer<HarnessPackPublishedPayload> {
-    readonly name = "reactor.career-projections.harness-pack-published"
+    readonly name = "reactor-career-projections-harness-pack-published"
     readonly event: EventClass<HarnessPackPublishedPayload> = CareerHarnessPackPublishedMessage
 
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}

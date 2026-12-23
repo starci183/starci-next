@@ -1,7 +1,7 @@
 import type { DynamicModule } from "@nestjs/common"
 import { AppBusModule } from "@modules/integrations/bus"
 import { ClockModule } from "@modules/platform/clock"
-import { DatabaseModule, CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { DatabaseModule, CORE_ENTITY_MANAGER, entityManagerToken } from "@modules/platform/database"
 import {
     CAREER_ENTITIES,
     COMMERCE_ENTITIES,
@@ -40,6 +40,17 @@ export const platformModules = (options: CliAppOptions): Array<DynamicModule> =>
     // that database's worker relays it; core is only the store of a write that names no transaction.
     AppBusModule.register({ isGlobal: true, outboxOnly: true, schema: "public", connection: CORE_ENTITY_MANAGER }),
     // Outbox-only queue writer and requests-only jobs capability for `cli queues prune` and `cli queues resume`.
-    QueueModule.register({ isGlobal: true, outboxOnly: true }),
-    JobsModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER, requestsOnly: true }),
+    QueueModule.register({ isGlobal: true, outboxOnly: true, schema: "core_jobs" }),
+    // `cli queues prune` cleans the job table of every worker; a resume request goes to the learning worker's.
+    JobsModule.register({
+        isGlobal: true,
+        requestsOnly: true,
+        connection: CORE_ENTITY_MANAGER,
+        schema: "core_jobs",
+        pruneStores: [
+            { connection: CORE_ENTITY_MANAGER, schema: "core_jobs" },
+            { connection: entityManagerToken("commerce"), schema: "commerce_jobs" },
+            { connection: entityManagerToken("career"), schema: "career_jobs" },
+        ],
+    }),
 ]

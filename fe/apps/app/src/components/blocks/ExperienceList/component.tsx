@@ -129,7 +129,7 @@ const ExperienceCard = (props: ExperienceCardProps) => {
                         ))}
                     </Cluster>
                 )}
-                {card.note === undefined ? null : <Text tone="muted">{card.note}</Text>}
+                {card.note === undefined ? null : <Text tone="muted" isLoading={props.isLoading}>{card.note}</Text>}
                 <CardEdit card={card} labels={labels} on={on} />
                 {card.isReturned && !card.isEditing ? (
                     <div>

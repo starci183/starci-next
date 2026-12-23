@@ -4,7 +4,7 @@ import { Column, Entity, PrimaryGeneratedColumn } from "typeorm"
 /** One personal access token of a learner's AI client: its name and the digest of the secret, never the secret. */
 export class McpTokenEntity {
     /** The token id. */
-    @Column({ name: "token_id", type: "uuid" })
+    @Column({ name: "token_id", type: "uuid", default: () => "gen_random_uuid()" })
     tokenId!: string
 
     /** The learner the token acts for. */

@@ -9,7 +9,7 @@ import { LessonCatalogUpdatedMessage } from "../../application/recompute-lesson-
 @Injectable()
 /** Consumes `learning.lesson-catalog-updated` in `career-worker` and dispatches `RecomputeLessonCatalogCommand`. */
 export class LessonCatalogUpdatedConsumer implements EventConsumer<LessonCatalogUpdatedPayload> {
-    readonly name = "reactor.career-projections.lesson-catalog-updated"
+    readonly name = "reactor-career-projections-lesson-catalog-updated"
     readonly event: EventClass<LessonCatalogUpdatedPayload> = LessonCatalogUpdatedMessage
 
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}

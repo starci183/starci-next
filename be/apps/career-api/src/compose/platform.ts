@@ -68,7 +68,7 @@ export const platformModules = (options: CareerApiOptions): Array<DynamicModule>
         connections: [options.database],
         entities: CAREER_ENTITIES,
     }),
-    QueueModule.register({ isGlobal: true, outboxOnly: true }),
+    QueueModule.register({ isGlobal: true, outboxOnly: true, schema: "career_jobs" }),
     AppBusModule.register({
         isGlobal: true,
         outboxOnly: true,

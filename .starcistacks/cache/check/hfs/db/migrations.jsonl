@@ -4,8 +4,12 @@
 {"findings":[],"hash":"967580d9607500e52fbd9dd045f1f4278aa45c234563103a824047ee14f64e50","path":"db/migrations/career/20261220120000_career-entitlements.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"06cada4ad6f635331199af2b085c20b1ed7d432fad5f552a3c8bf490e3ce30c2","path":"db/migrations/career/20261220130000_career-content.sql","step":"file-rules"}
 {"findings":[],"hash":"1fb590cd3a7b126bacc718d2fc40033a2a1add1f321aa66543ad4bd028e63915","path":"db/migrations/career/20261220130000_career-content.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"9093f263349525e72d7759f9864e0c7d69859e4b2cdc042718d94c44b8116aed","path":"db/migrations/career/20261223090000_queue-outbox-jobs.sql","step":"file-rules"}
+{"findings":[],"hash":"b52b9369821f9bf7f447a1dd6a54fd2274ea0e9bb999f7244f507234b8cedc49","path":"db/migrations/career/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"f619abc7c7778099bdf1306f33b4392f247b0e493e683acf7773f4c3a94de868","path":"db/migrations/commerce/20261216100000_commerce-baseline.sql","step":"file-rules"}
 {"findings":[],"hash":"cffcf728d324d7b2ce33325c5980043f3eabc9647bae110a9c404ca9e0dbbcd0","path":"db/migrations/commerce/20261216100000_commerce-baseline.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"b0723b8cb0dbd38963608973476eb071b1dc6ba239f0d4de957b60c6091ff694","path":"db/migrations/commerce/20261223090000_queue-outbox-jobs.sql","step":"file-rules"}
+{"findings":[],"hash":"56466e98bf777bf2a99fb909364b440ffc53ffd1f080ba7bf10e51d8bf268bba","path":"db/migrations/commerce/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"f8c139acd348dedb7ae43d0717f89d9f3eda3e4155e834636caa3e95b8009e2e","path":"db/migrations/core/20261120150000_baseline.sql","step":"file-rules"}
 {"findings":[],"hash":"dd4564aa801003ce6337358ad2aa00987653bc438744cab1a560a90de4121609","path":"db/migrations/core/20261120150000_baseline.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"5f264a44f5c3da0b9383890e127128fcf339e71b1a3a2dcf432d8b42255f2e29","path":"db/migrations/core/20261120150100_app-role-row-security.sql","step":"file-rules"}
@@ -41,5 +45,7 @@
 {"findings":[],"hash":"b02f5438891fa0f72e18b2284ecdc57a4e01b3af2ed752bc81876284eea33a1b","path":"db/migrations/core/20261130100000_identity-provider-doors.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"b7755a4f871b928895bb21ef77b3beee145d8d76517b229dde4b6788839c2709","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"file-rules"}
 {"findings":[],"hash":"df25ddf3e5b149808275b86ef9607c2a9ae7446844f54cd3eb035a32c750346f","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"efb024f43a11e6d07a7e57503c0ed267d043f91698966ada915ee0570492ad49","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"file-rules"}
+{"findings":[],"hash":"ab9edf0bd2ab054d960c9d5544b88253f0bf540716a6267e7b903f9b57b74f98","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"903398df2f3581e413cbd06cc393284eed6c2bd89c23114b9742c1b32c734f9f","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"file-rules"}
 {"findings":[],"hash":"190d3360572f65540427b29c7af69d4fa74b187a57133417c7d5416775dcac5c","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"unit:recurring-observations"}

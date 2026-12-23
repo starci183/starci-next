@@ -5,7 +5,7 @@ import type { PracticeTestSummary } from "../../practice.contracts"
 /** One run or submit of a learner: the source, where the judging stands and the summary of each test. */
 export class PracticeSubmissionEntity {
     /** The submission id. */
-    @Column({ name: "submission_id", type: "uuid" })
+    @Column({ name: "submission_id", type: "uuid", default: () => "gen_random_uuid()" })
     submissionId!: string
 
     /** The learner who sent it. */
