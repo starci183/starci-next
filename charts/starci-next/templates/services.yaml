@@ -25,7 +25,7 @@ spec:
   {{- if $svc.volume }}
   serviceName: {{ $key }}
   {{- end }}
-  replicas: 1
+  replicas: {{ if and $.Values.paused (not $svc.volume) }}0{{ else }}1{{ end }}
   selector:
     matchLabels: {{ $labels }}
   template:

@@ -1,4 +1,4 @@
-import type { EnvSource } from "@modules/platform/config"
+import { type EnvSource, placeholderKeys } from "@modules/platform/config"
 import { parseBusConfig } from "@modules/integrations/bus"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
@@ -6,12 +6,14 @@ import { parseJobsConfig } from "@modules/platform/jobs"
 import { parseQueueConfig } from "@modules/platform/queue"
 import { parseCareerConfig } from "@modules/domain/career"
 import { parseProjectConfig } from "@modules/domain/project"
-import { parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
+import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 import { parseProbeConfig } from "@modules/integrations/probe"
 
 /** The career-worker environment values required before composition. */
 export interface CareerWorkerEnv {
+    /** The names, never the values, of the outside keys that still hold a stand-in. */
+    readonly keysToFill: ReadonlyArray<string>
     /** What the outbound HTTP client trusts beyond Node's bundled certificate authorities. */
     readonly http: ReturnType<typeof parseHttpConfig>
     /** The career database connection. */
@@ -36,6 +38,7 @@ export interface CareerWorkerEnv {
 
 /** Reads the career-worker environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
 export const readCareerWorkerEnv = (env: EnvSource): CareerWorkerEnv => ({
+    keysToFill: [...placeholderKeys(env), ...aiGatewayPlaceholderKeys(env)],
     career: parseCareerConfig(env),
     project: parseProjectConfig(env),
     probe: parseProbeConfig(env),

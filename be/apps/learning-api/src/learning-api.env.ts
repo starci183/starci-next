@@ -1,4 +1,4 @@
-import { type EnvSource, parseServerConfig } from "@modules/platform/config"
+import { type EnvSource, parseServerConfig, placeholderKeys } from "@modules/platform/config"
 import { parseDatabaseConfig } from "@modules/platform/database"
 import { parseHttpConfig } from "@modules/platform/http"
 import { parseHttpSecurityConfig } from "@modules/platform/http-security"
@@ -6,7 +6,7 @@ import { parseAttemptConfig } from "@modules/domain/attempt"
 import { parseIncidentConfig } from "@modules/domain/incident"
 import { parseMcpConfig } from "@modules/domain/mcp"
 import { parsePracticeConfig } from "@modules/domain/practice"
-import { parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
+import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
 import { parseJudge0Config } from "@modules/integrations/judge0"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 
@@ -28,6 +28,8 @@ export interface LearningApiHarnessConfig {
 
 /** The learning-api environment values required before composition. */
 export interface LearningApiEnv {
+    /** The names, never the values, of the outside keys that still hold a stand-in. */
+    readonly keysToFill: ReadonlyArray<string>
     /** The HTTP listener (default port 3203). */
     readonly server: ReturnType<typeof parseServerConfig>
     /** The origin allowlist and rate limits. */
@@ -63,6 +65,7 @@ export const readLearningApiEnv = (env: EnvSource): LearningApiEnv => {
     const jwksUrl = env.optional("AUTH_JWKS_URL") ?? `${issuer.replace(/\/$/u, "")}/.well-known/jwks.json`
     const ciOidcAudience = env.optional("PROJECT_CI_OIDC_AUDIENCE")
     return {
+        keysToFill: [...placeholderKeys(env), ...aiGatewayPlaceholderKeys(env)],
         server: parseServerConfig(env),
         httpSecurity: parseHttpSecurityConfig(env),
         http: parseHttpConfig(env),
