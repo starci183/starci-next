@@ -93,7 +93,7 @@ export interface MilestoneSummaryView {
     readonly id: string
     /** The title in the locale. */
     readonly title: string
-    /** How many concepts it lists. */
+    /** How many of its concepts can be proved: one whose lesson is still being written is left out, as it is out of `done`. */
     readonly conceptCount: number
     /** How many of them are proved in this project. */
     readonly provedCount: number

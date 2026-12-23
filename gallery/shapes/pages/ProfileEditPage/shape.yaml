@@ -81,39 +81,17 @@ considered:
       mở vì bề ngang ô nhập, phần app sửa được.
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:06.170Z
+      at: 2026-12-23T04:56:34.960Z
       shots:
-        edit.1440: 863ae9ef38f7cdfb1f64c4ed26439f7b983c483e6b4a7da07593a76521e7fd47
-        edit.390: bd8a948dbdbad325a4c0db0afe6df1f3ab9ed416cef038fff5752b0a75898839
-      findings:
-        - shape: edit
-          law: CONTENT-1
-          says: Mẫu làm ảnh đại diện vỡ, giới hạn ghi "1 KB" và bộ đếm tên "14/3", nút Xoá ảnh tô đặc; đã sửa.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:21:18.000Z
-      shots:
-        edit.1440: 1fe6990afce20cfeda33a990c5b08f9e741759fc6fce57d23153c859f9a42d2a
-        edit.390: 4b982f45f3032216a7db1e28a230645346d3f5f20fb129e39cd5330bf4b9b6dc
-      findings:
-        - shape: edit
-          law: CONTENT-1
-          says: Ảnh, giới hạn, bộ đếm và nút Xoá ảnh đã đúng.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:09:47.418Z
-      shots:
-        edit.1440: bf855454eb63267083405fd8b625b7da8aaea991dbcfc7384eabedb373504e6a
-        edit.390: b2446af43b4f0883f599345a6c32f44189a3f51416cc44c451a1cb17df22c6fb
-      findings: []
-    - n: 4
-      at: 2026-12-22T19:51:23.555Z
-      shots:
-        edit.1440: 500cc9dc3cab334509dee039efbd34e5bf1811278d79f44bc62993f5fe40fee5
+        edit.1440: b5b6d2011fa340496487b8c75a8d7a4fff0d6c7a811150037f0d2b94746e84fb
         edit.390: 3bf15c7e46267ac3d2df3f572c310fd35021398d74daf6367e0870f1512b31fa
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:53.952Z
+      shots:
+        edit.1440: b91bb2d31c819b2ffa244987be0f42003863e351136b0c7e0c09ddf7fc1cd974
+        edit.390: 5cd6def27e61c7e6d1f616b06aa96c694905ee08172f1657a238958794d5598c
       findings: []

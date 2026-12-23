@@ -92,7 +92,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:20.247Z
@@ -122,3 +122,43 @@ review:
         signed-out.1440: 811558d8d91d783721df9b7aa386e8442041fe1440d0ebac628d7f22f5868b3d
         signed-out.390: f334bc16466de0eceec47ab4cac1023fc9d5b8d001f7d9e4e6316b1aefb4233a
       findings: []
+    - n: 3
+      at: 2026-12-23T04:58:56.778Z
+      shots:
+        verifying.1440: 464d1598dd1f79fd4a2309bd48fba93250aa1adbb554e7f60031dd8716dc4ea3
+        verifying.390: 15196a1b5aea7d7c069939cc20438f6e86a84340eee9285c07164f3a9f54e2ec
+        active.1440: 6fcdd1a270114d6754a6f5a8e04a7db41184e71842bbb8223522a01d561718e6
+        active.390: 985112989ea4fff087d191cf92d897d2d10eb4d7a8ee02afced8ee682cd6c205
+        closed.1440: f02ab281922ebc4825de9e57e65fa58f3e74083bf0d29b4980b28b4b9cb97cf8
+        closed.390: 6cb59a014534a0faa591a34efcb5549959e5606a40350cae1aac321caf2f273f
+        no-order.1440: 7d6a4e59087e782dd084bca523fc30a3257d95512367a5c9efeebbec03701054
+        no-order.390: 2f20fe93859fa88875f04944e152014dd94a8b49eb21c515a832b21306c1a6fc
+        signed-out.1440: 811558d8d91d783721df9b7aa386e8442041fe1440d0ebac628d7f22f5868b3d
+        signed-out.390: f334bc16466de0eceec47ab4cac1023fc9d5b8d001f7d9e4e6316b1aefb4233a
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:59:48.941Z
+      shots:
+        verifying.1440: ba8465f09e61d0422ec4bf5d89cbdf3cc813f3cca4e011388fb90fbfda3fc79b
+        verifying.390: e2a1925b072785cea11a6e348ea42361a275094afe98f07b78e95024fc8c98d5
+        active.1440: d3a7806be7b5a6ba4c672cd7ac9831e2d175d190f114830ce435217e582112ee
+        active.390: f286936c1cef7cbd257af201a2f0bdb32287ded7bdd3ef4a36111bcfcda5381b
+        closed.1440: 9d3de21af861660c7853a116496c389675fc0213423c7d73fd1d78063f0d1bb1
+        closed.390: bffd6215cdab985ce5b2f55b20908163a1213a1bc2dfaa543a063cec07e8dd26
+        no-order.1440: e5a11c358d4ba2582e2fcaf0025be5a8c9dfbc46e9abdd26134381169b6ce619
+        no-order.390: 3f5834da43777c06efbf04c25de6a7c4e8b563d3e770331aa0e280a77f441921
+        signed-out.1440: 9325a0aec6e27397f5583aa216a37e6f7455eff3ae335dba6a005ebb7427cade
+        signed-out.390: 279676b360b1b3388999ac6bd77821935a4141a1f4d66a81940f094da76b39e7
+      findings:
+        - shape: no-order
+          law: contexts/ui/presentation.md
+          says: "Dưới tên trang là một khoảng trống gần nửa khung rồi mới tới câu báo và nút; người đọc tưởng trang chưa hiện xong."
+          root: page
+          verdict: kept
+          why: 'Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ.'
+        - shape: signed-out
+          law: contexts/ui/presentation.md
+          says: "Dưới tên trang là một khoảng trống gần nửa khung rồi mới tới câu báo và nút; người đọc tưởng trang chưa hiện xong."
+          root: page
+          verdict: kept
+          why: 'Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ.'

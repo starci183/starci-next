@@ -86,113 +86,30 @@ considered:
     why: một cột đo đọc; việc sai đứng đầu; lệnh chỉ dùng thỉnh thoảng nên gập lại
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:55.000Z
+      at: 2026-12-23T04:56:44.557Z
       shots:
-        projects.1440: 07dcdaa1eb7c85c12477727ad22b5ce392d25cab39c32b86a2b0a7026b793204
-        projects.390: c4baa82dd84e86131cd8409e4832aebbdcd9c890d65512eb7ef5ced0241cfb7e
-        empty.1440: 86ee584ae8b70241855d25cc7ae650c267e8c1f32c045b3dff8ffc22b96799f1
-        empty.390: e0b831d81f439bc35994a0be3f72621b9ccb0714e2d88b109eaa58b60788f9d1
-        locked.1440: 179a9fe1565fa970de01d35af4c49f858ad960e428c71f933a0c69db9af8351d
-        locked.390: 7523c467bd346e90c245725f5c27b65c5b2d67f668cb716d0b48e71fbe55cc3e
+        projects.1440: e0ca1130b482525248036ace95f1d501d97377f0aa74f835667403e938333ed4
+        projects.390: 8e5b24951f84892015e3bd783119de59343ac8f2e989b99cf027dbe01bb8df3c
+        empty.1440: bee0f6540ead88ccea788cd22fb45ad312bdd756e803e22dd55d846432599dad
+        empty.390: 9a8ae7596c467750484f4c4a86ce6d09fd903cfbe6051d9b87295a543c1ff843
+        locked.1440: 40eaa2b4a7e03a419106700dd1e023cf739944efba96d8ea102e2bf5a77e1698
+        locked.390: aff01174ba1c78313d78f91c5543f76001714ad0d6dd7f223d73bcbecaa153c1
       findings:
-        - shape: projects
-          law: contexts/ui/presentation.md Space
-          says: Hàng dự án dồn số concept, hai nhãn và mũi tên xuống dưới chữ bên trái, mũi tên nằm sau nhãn
-            thay vì cuối hàng (Grammar ListRow).
-          root: grammar
-          verdict: fixed
-        - shape: empty
-          law: contexts/ui/content.md
-          says: 'Menu ghi "Projects" trong khi trang ghi "Dự án": một thứ hai tên (khung ứng dụng dùng
-            chung).'
-          root: page
-          verdict: fixed
         - shape: locked
-          law: contexts/ui/situations.md
-          says: Ba bước viết tay số "1." vào nhãn và nhãn mờ hơn câu giải thích; Grammar chưa có danh sách
-            bước đánh số chỉ đọc mà chữ được xuống dòng.
-          root: grammar
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: Ba bước chỉ để đọc đứng trong ba thẻ trắng riêng; nay là các dòng đánh số trần trên nền.
+          root: page
           verdict: fixed
     - n: 2
-      at: 2026-12-22T18:17:35.000Z
+      at: 2026-12-23T09:57:47.725Z
       shots:
-        projects.1440: 8e78540c317cecc0a290e59529e24afd7da0d6e5b994b12ec6a7157d8692776c
-        projects.390: 71273972f28df4f86c2bd7e9f33e592f4eaf90124595ccfc45c90ce58335a671
-        empty.1440: ff73a9225b76a95f22af59eeb09d55aca0ec387638cd49b11609ec99b55205be
-        empty.390: 3f460b1576fb0596dd9b89505ef258f6a586aa92facb04ed5994770966d9281b
-        locked.1440: 6d635116af168bc13d291b499b9494d2ebe284ac518dab1cf18bd615b85b072e
-        locked.390: b9b57a373a75c84197023c7dbe5238d4caac0d1e2965e8fa2f92dbcd896ada26
-      findings:
-        - shape: projects
-          law: contexts/ui/presentation.md Space
-          says: Hàng dự án dồn số, nhãn và mũi tên dưới chữ; mũi tên nay đứng cuối hàng.
-          root: grammar
-          verdict: fixed
-        - shape: empty
-          law: contexts/ui/content.md
-          says: Menu ghi "Projects" trong khi trang ghi "Dự án" (khung ứng dụng dùng chung).
-          root: page
-          verdict: fixed
-        - shape: locked
-          law: contexts/ui/situations.md
-          says: Ba bước viết tay số "1." vào nhãn và nhãn mờ hơn câu giải thích; Grammar chưa có danh sách
-            bước đánh số chỉ đọc.
-          root: grammar
-          verdict: fixed
-        - shape: projects
-          law: chip.choose.repeat
-          says: CI chưa đạt là trạng thái lỗi của công việc nhưng được gọi bằng màu cảnh báo, không phải chip
-            trạng thái (state) có ký hiệu.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:39.771Z
-      shots:
-        projects.1440: 9c736f4ceda6a33b2f3181610e1452ca6a8b232501b20cb03679da943556308a
-        projects.390: 996399664a43f38ed13ca739ea8ea7b584c8bb3af6f9cf09afb13dee4d0800c2
-        empty.1440: 84d67bb93cb54aa5b4322e3baec875a279f58b5a21e4f05b01d82f4e673e76d0
-        empty.390: 3f460b1576fb0596dd9b89505ef258f6a586aa92facb04ed5994770966d9281b
-        locked.1440: fe0beac5cdbc153bea1c48dce44a19b3378b6cf9fb3a719b777a802f83929762
-        locked.390: 852b35ac0c774bfe96e315cc7e5b745dfa3e99538acca25b9d11c60421b528bd
-      findings:
-        - shape: empty
-          law: contexts/ui/content.md
-          says: Menu ghi "Projects" trong khi trang ghi "Dự án" (khung ứng dụng dùng chung).
-          root: page
-          verdict: fixed
-        - shape: locked
-          law: contexts/ui/situations.md
-          says: Ba bước viết tay số "1." vào nhãn và nhãn mờ hơn câu giải thích; Grammar chưa có danh sách
-            bước đánh số chỉ đọc.
-          root: grammar
-          verdict: fixed
-        - shape: projects
-          law: chip.choose.repeat
-          says: CI chưa đạt là trạng thái lỗi của công việc nhưng được gọi bằng màu cảnh báo, không phải chip
-            trạng thái (state) có ký hiệu.
-          root: page
-          verdict: fixed
-        - shape: projects
-          law: DISCIPLINE-1
-          says: Ở 390 hàng chỉ có số liệu bên phải, không có chip, không xếp chồng nên mô tả bị cắt "Chưa
-            nối...".
-          root: grammar
-          verdict: fixed
-        - shape: locked
-          law: CONTENT-1
-          says: '"Premium mở khóa" viết khác cách bỏ dấu của cả ứng dụng; nay là "mở khoá" (sửa ở vòng 3).'
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:32.587Z
-      shots:
-        projects.1440: 88d492b8927e9ec5c90ea93e95a26a54b952eb03501be33f889aa367ee052a13
-        projects.390: 142bbf119fb5d0ca76d738d96fafce2acc1966a53246f875cc67a6126bb29806
-        empty.1440: 34275462cd5e8f099180881ac3551b1270b2dcfc5691caa2381dd92c7f119707
-        empty.390: 9a8ae7596c467750484f4c4a86ce6d09fd903cfbe6051d9b87295a543c1ff843
-        locked.1440: 33cc42e944b0b51ce8aa7237c28f6eb4a505e4c48ca1d4110fcf8ace1027e9db
-        locked.390: 852b35ac0c774bfe96e315cc7e5b745dfa3e99538acca25b9d11c60421b528bd
+        projects.1440: e2973a6c7b8b735293c3144d5b8afa62cf65f94cc312252be3237df49a5d2ade
+        projects.390: 9b71b2a6192511246eb449511255601504bae7d0a576017f0ffc2993d9b66979
+        empty.1440: 6e88e5ff46c0a1ecbafeb1b12532f43eda5841c6dced04f129889eeb51cf9bb5
+        empty.390: c53ee9c213d00661741923e5ef699890c20b5ac71fbd44cdaff41eec49cc82e1
+        locked.1440: fdfeaa6c8f1241d4151604c09270b7c05d3a6c272eb4b8a4175fe3264a39f24b
+        locked.390: eff644d0d80d1e1a210f5d84d386c057e023b0040c3ce008b92ab53810639e51
       findings: []

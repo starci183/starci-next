@@ -52,11 +52,23 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T22:39:55.736Z
       shots:
         rail.1440: 18af87d2041c130c4a225906042877e2716d95dba99d1f5cfda2b0a42ef0c77a
         collapsed.1440: f6f756d12b602ebbe97b0a2026ba89ffd7deb9313a2acda5ebd55533f590d9bc
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:58:54.253Z
+      shots:
+        rail.1440: 18af87d2041c130c4a225906042877e2716d95dba99d1f5cfda2b0a42ef0c77a
+        collapsed.1440: 5a04e85f3e0a1c9d3de8ca301bf4a20f8baa1f9e18e2d034cee989a536abadec
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:59:45.242Z
+      shots:
+        rail.1440: 9ede857f4bc41adaaf7e68531b0450354d4a33026f2fcdec5342bc95a01e3419
+        collapsed.1440: 3ccdbb6d4ad8da9ca644249e26b2c562c884800f755101b1bf6304c735f7f604
       findings: []

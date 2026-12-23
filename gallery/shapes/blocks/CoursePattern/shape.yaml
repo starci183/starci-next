@@ -39,11 +39,29 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:29.107Z
       shots:
         pattern.1440: 1e9a05bdefaf1fdc011d4d3e7d4645ba68fbf6e5a45cb337f675151f03597208
         pattern.390: 9e926c0ec14bba3c7e77b60888a859c17b84e265d0b4fe73693f0e4fe99538f5
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:58:39.174Z
+      shots:
+        pattern.1440: 1e9a05bdefaf1fdc011d4d3e7d4645ba68fbf6e5a45cb337f675151f03597208
+        pattern.390: 51a6dfd7f384e4121b49cf8460f529591c3cde7a4710a7563134e1840d7f4381
+      findings:
+        - shape: pattern
+          law: contexts/ui/composition.md
+          says: Tiêu đề nói 'bạn đã trả lời trọn vẹn câu phỏng vấn' trong khi còn 3 ca chưa qua; nay chỉ nói
+            vậy khi mọi câu đã qua.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T09:57:34.902Z
+      shots:
+        pattern.1440: 200a37f6948b488b756a19d73f2d89dfe97f89bc58ebf6304af9de41c48a3cfe
+        pattern.390: 67aad2260c5bd7ec9f42ea3b361b7635c3b769fe8ca9b7e40b9e18986747380e
       findings: []

@@ -1,4 +1,14 @@
-import { Alert, Button, EmptyNotice, Grid, Page, Section, Select, Stack, type PageHeaderContent } from "@starci/grammar/common"
+import {
+    Alert,
+    Button,
+    EmptyNotice,
+    Grid,
+    Page,
+    Section,
+    Select,
+    Stack,
+    type PageHeaderContent,
+} from "@starci/grammar/common"
 import {
     AppointReviewerCard,
     AssignItemCard,
@@ -14,29 +24,10 @@ import {
     type DataSlot,
     type ReviewerRowView,
     type ReviewPanelLabels,
+    type ReviewQueueLabels,
     type ReviewQueueScreenView,
     type SlotLabels,
 } from "@/modules/types"
-
-/** The fixed words of the queue. */
-export type ReviewQueueLabels = {
-    readonly title: string
-    readonly crumbLabel: string
-    readonly crumbProfile: string
-    readonly listLabel: string
-    readonly tabsLabel: string
-    readonly viewsLabel: string
-    readonly queueView: string
-    readonly reviewersLabel: string
-    readonly empty: string
-    readonly emptyTitle: string
-    readonly emptyText: string
-    readonly toPending: string
-    readonly reviewersEmpty: string
-    readonly preview: string
-    readonly open: string
-    readonly endReviewer: string
-}
 
 /** What the signer does on the queue. */
 export type ReviewQueueActions = ReviewPanelActions & {
@@ -74,6 +65,8 @@ interface QueueListProps {
     readonly tab: string
     readonly on: ReviewQueueActions
     readonly isLoading: boolean
+    /** True where the page's view tabs already name the list, so it draws no heading of its own. */
+    readonly isNamedByTabs: boolean
 }
 
 interface ReviewerListProps {
@@ -107,8 +100,9 @@ const queueEmptyOf = (tab: string, labels: ReviewQueueLabels, on: ReviewQueueAct
 const QueueList = (props: QueueListProps) => (
     <Section
         kind="list"
-        title={props.labels.listLabel}
-        headingLevel={2}
+        {...(props.isNamedByTabs
+            ? { ariaLabel: props.labels.listLabel }
+            : { title: props.labels.listLabel, headingLevel: 2 as const })}
         isLoading={props.isLoading}
         {...(props.view.tabs.length < 2
             ? {}
@@ -139,16 +133,12 @@ const QueueList = (props: QueueListProps) => (
     />
 )
 
-/** The reviewers, with the command that appoints one: beside the title, or in the notice while there is nobody. */
+/** The reviewers, named by the selected view tab. The command that appoints one is the page's, or the notice's while there is nobody. */
 const ReviewerList = (props: ReviewerListProps) => (
     <Section
         kind="list"
-        title={props.labels.reviewersLabel}
-        headingLevel={2}
+        ariaLabel={props.labels.reviewersLabel}
         isLoading={props.isLoading}
-        {...(props.appoint === undefined
-            ? {}
-            : { action: <AppointReviewerCard {...props.appoint} hasTrigger={props.rows.length > 0} /> })}
         items={props.rows.map((row) => ({
             id: row.id,
             title: row.title,
@@ -177,6 +167,7 @@ const queueListOf = (props: QueueBodyProps) => (
         tab={props.base.props.tab}
         on={props.base.on}
         isLoading={props.isLoading}
+        isNamedByTabs={props.base.props.isTeacher}
     />
 )
 
@@ -224,6 +215,9 @@ const QueueBody = (props: QueueBodyProps) =>
                 appoint={props.base.props.appoint}
                 on={props.base.on}
             />
+            {props.base.props.appoint === undefined ? null : (
+                <AppointReviewerCard {...props.base.props.appoint} hasTrigger={false} />
+            )}
         </Stack>
     )
 
@@ -236,6 +230,16 @@ export const REVIEWERS_VIEW = "reviewers"
 /** The Queue view tab key, which opens the queue at its first filter. */
 export const QUEUE_VIEW = "queue"
 
+/** The Reviewers view's command at the head of the page; while nobody is appointed the empty notice owns it. */
+const appointActionOf = ({ tab, slot, appoint }: ReviewQueueBaseProps["props"]) =>
+    tab !== REVIEWERS_VIEW || !("items" in slot) || !slot.items.reviewers?.length
+        ? undefined
+        : appoint && (
+              <Button variant="primary" onPress={appoint.on.open}>
+                  {appoint.labels.title}
+              </Button>
+          )
+
 const headerOf = (props: ReviewQueueBaseProps): PageHeaderContent => ({
     title: props.props.labels.title,
     titleScale: "standard",
@@ -247,6 +251,7 @@ const headerOf = (props: ReviewQueueBaseProps): PageHeaderContent => ({
         ],
     },
     ...(props.props.meta === undefined ? {} : { meta: props.props.meta }),
+    actions: appointActionOf(props.props),
     ...(props.props.isTeacher
         ? {
               tabs: {

@@ -37,6 +37,7 @@ export type {
     ExperienceListView,
     ExperienceWayView,
     ReviewerRowView,
+    ReviewQueueLabels,
     ReviewQueueScreenView,
 } from "./experience"
 export type { AppHeaderLanguage, AppHeaderTheme, AppHeaderAccountShape, AppHeaderBaseProps } from "./appHeader"
@@ -119,8 +120,6 @@ export type {
     DevicesInstallGuide,
     DevicesPairBaseProps,
     DevicesRule,
-    DevicesTab,
-    TokenRow,
     PracticeSolveBaseProps,
     PracticeSolveView,
 } from "@starci-next/ui"
@@ -177,3 +176,25 @@ export type {
     ProjectsListView,
 } from "./projectsList"
 export type { HarnessPageEmpty, HarnessPageFailure, HarnessPageNotices, HarnessWayBack } from "./harness"
+export type {
+    ConnectAiBaseProps,
+    ConnectAiLabels,
+    ConnectAiToken,
+} from "./connectAi"
+export type {
+    HarnessGuideBaseProps,
+    HarnessGuideDoctorView,
+    HarnessGuideNavItem,
+    HarnessGuidePageView,
+} from "./harnessGuide"
+export type {
+    HarnessDoctorPanelView,
+    HarnessGuideItemView,
+    HarnessTrialItemView,
+    HarnessUseBaseProps,
+} from "./harnessUse"
+export type {
+    PracticeCatalogBaseProps,
+    PracticeCatalogHeaderAction,
+    PracticePatternItemView,
+} from "./practiceCatalog"

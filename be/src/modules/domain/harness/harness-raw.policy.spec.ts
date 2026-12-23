@@ -227,6 +227,36 @@ describe("convertRawHarness validation", () => {
     })
 })
 
+describe("convertRawHarness case titles", () => {
+    it("reads the title of a case in both languages, beside cases that have none", async () => {
+        const { convertRawHarness: convert } = await build()
+        const titled = "[{ id: loop-calls-tool, title: { vi: Goi cong cu, en: Calls a tool } }, loop-stops-on-end-turn]"
+
+        const converted = convert(
+            edit("build/agent-cli/stages.yaml", "[loop-calls-tool, loop-stops-on-end-turn]", titled),
+        )
+
+        expect(converted.issues).toEqual([])
+        expect(converted.builds[0]?.stages[0]?.e2e).toEqual(["loop-calls-tool", "loop-stops-on-end-turn"])
+        expect(converted.builds[0]?.stages[0]?.e2eTitles).toEqual([
+            { id: "loop-calls-tool", title: { vi: "Goi cong cu", en: "Calls a tool" } },
+        ])
+        expect(converted.builds[0]?.stages[1]).not.toHaveProperty("e2eTitles")
+    })
+
+    it.each([
+        ["a title in one language only", "[{ id: tool-validates-input, title: { vi: Kiem tra } }]"],
+        ["a title without an id", "[{ title: { vi: Kiem tra, en: Checks } }]"],
+        ["a title on a test kept under hidden/", "[{ id: secret, title: { vi: Bi mat, en: Secret } }]"],
+    ])("refuses %s", async (_name, e2e) => {
+        const { convertRawHarness: convert } = await build()
+
+        expect(codes(edit("build/agent-cli/stages.yaml", "[tool-validates-input]", e2e), convert)).toContain(
+            "HARNESS_BUILD_INVALID",
+        )
+    })
+})
+
 describe("convertRawHarness helpers", () => {
     it("refuses a guide or a doctor folder that is not a tool", async () => {
         const { convertRawHarness: convert } = await build()

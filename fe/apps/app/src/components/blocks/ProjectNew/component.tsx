@@ -66,6 +66,8 @@ interface ProjectNewData {
     readonly state: ProjectNewState
     readonly isCreating: boolean
     readonly issueWords: string
+    /** What is wrong with the repo address, said under its field; undefined when nothing is. */
+    readonly repoProblem: string | undefined
     readonly created: ProjectCreatedView | undefined
 }
 
@@ -86,6 +88,7 @@ type FieldProps = {
     readonly label: string
     readonly description?: string
     readonly placeholder?: string
+    readonly problem?: string | undefined
     readonly props: ProjectNewBaseProps["props"]
     readonly on: ProjectNewBaseProps["on"]
 }
@@ -100,6 +103,8 @@ const TextField = (props: FieldProps) => (
         value={props.props.state[props.id]}
         isDisabled={props.props.isCreating}
         onValueChange={(value) => props.on.set(props.id, value)}
+        isInvalid={props.problem !== undefined}
+        errorMessage={props.problem}
         {...(props.description === undefined ? {} : { description: props.description })}
         {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
     />
@@ -159,7 +164,13 @@ const Form = (props: FormProps) => {
             {state.kind === "agent" ? (
                 <Choice id="track" label={labels.trackLabel} options={props.props.tracks} {...props} />
             ) : null}
-            <TextField id="repoUrl" label={labels.repo} placeholder={labels.repoPlaceholder} {...props} />
+            <TextField
+                id="repoUrl"
+                label={labels.repo}
+                placeholder={labels.repoPlaceholder}
+                problem={props.props.repoProblem}
+                {...props}
+            />
             <TextField id="deployedUrl" label={labels.deployed} description={labels.deployedHint} {...props} />
             {props.props.issueWords === "" ? null : <Alert tone="negative" title={props.props.issueWords} />}
             <Cluster gap="inline" wrap>

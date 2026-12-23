@@ -18,10 +18,7 @@ type ProjectStatusProps = CardProps & {
     readonly on: ProjectStatusPropsOn
 }
 
-/** Whether the settled project has no repository yet: its row then stands with the commands, not with what is only read. */
-const isRepoMissing = (props: ProjectStatusProps): boolean => !props.isLoading && props.view.repo === ""
-
-/** The rows of the things the learner runs or changes: the repository while there is none, the address, the server probes, the machine and the CI secret. */
+/** The rows of the things the learner runs or changes: the repository, the deployed address, the server probes, the machine and the CI secret. */
 const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
     const { labels, view, busy } = props
     const hasUrl = view.deployedUrl !== ""
@@ -37,14 +34,13 @@ const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
                       press: props.on.runProbes,
                   },
               }
-    const repoRow: ListRowData = {
-        id: "repo",
-        title: labels.asideRepo,
-        description: labels.noRepo,
-        control: <RepoCard {...props} />,
-    }
     return [
-        ...(isRepoMissing(props) ? [repoRow] : []),
+        {
+            id: "repo",
+            title: labels.asideRepo,
+            description: view.repo === "" ? labels.noRepo : view.repoLabel,
+            control: <RepoCard {...props} />,
+        },
         {
             id: "deployed",
             title: labels.deployTitle,
@@ -77,20 +73,18 @@ const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
 }
 
 /**
- * The state of the proof of a project: what is only read (the attached repository, the signed CI run) on the ground, then the rows of
+ * The state of the proof of a project: what is only read (the signed CI run) on the ground, then the rows of
  * what the learner runs or changes.
  */
 export const ProjectStatus = (props: ProjectStatusProps) => {
     const { labels, view } = props
     const unattested = `${view.ci.label}. ${labels.ciNote}`
-    const repoFact = { id: "repo", term: labels.asideRepo, description: view.repoLabel }
     return (
         <Stack gap="section">
-            <Section ariaLabel={isRepoMissing(props) ? labels.asideCi : labels.asideRepo}>
+            <Section ariaLabel={labels.asideCi}>
                 <DescriptionList
                     isLoading={props.isLoading}
                     items={[
-                        ...(isRepoMissing(props) ? [] : [repoFact]),
                         {
                             id: "ci",
                             term: labels.asideCi,

@@ -112,7 +112,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:03:08.192Z
@@ -192,14 +192,14 @@ review:
           why: Nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên không vẽ được dấu, và đăng nhập thì ô nào
             cũng phải điền.
     - n: 4
-      at: 2026-12-22T21:58:18.936Z
+      at: 2026-12-23T09:59:47.758Z
       shots:
-        sign-in.1440: 38d509cff3f24c3c07fc5932ced4d2b8286ca327a138a3a08276721b92ec444c
-        sign-in.390: 27a2f8149016ea634b07567906150199fce5cf95cfd76ad3319bac787a304636
-        sign-up.1440: d89179eb41cc965a2b86f5b8dcf8edf1589a2c2759a9db842ab2363369219569
-        sign-up.390: fc60fa8622d9ebb35652a22397f01b253858103c09e2c3397b2ba4749b193b2d
-        forgot.1440: c36f880ce80654f26e13e8d6e3d6f5e79bcb50859f270225096fca3c91fdc05d
-        forgot.390: 832353f48487b989c01af268e59482d1d7cccda8fc4f2e2d2b82d18be4408c45
-        sent.1440: 2a3a3ee43b05084fcd130b87243d72c0b0c758dd459d9c94e1945184470f00b3
-        sent.390: 2f2b1753442c7c9235320022c09f3604ade9f741b6903cfaa47aec44894bad68
+        sign-in.1440: 2020a000a7731cdf59d2fabb4231e4ed13f45f208a681ceddb989655151b868a
+        sign-in.390: 5effbfdd4816fb637c117b6e85f45dfa364b2fe775e62f6ccaff2cc5855bc04e
+        sign-up.1440: 43d13f96f4f003ed0610b1a9cf1c5d5e3ee8cea31a6dc170cdac8c6d44861a9f
+        sign-up.390: 4f2716f0f0681c41059b04fe9560d8cca4c9dc47c8ea9a4284e76d01c4481088
+        forgot.1440: 09814052d1adc129956ac540ff2f3ea6adf884aea346757840e681fa2e3e5a6b
+        forgot.390: 489ea84a5e34164dc181813dae26015beb2a429d43e3cd52df8939425da6dde0
+        sent.1440: cb1fb94b0d75d492ee0ac33c014a7d01aed7c9aab25fa423e69c6bc9f265f096
+        sent.390: c6316f412cb547d371c6e42b694cd9aed0f7a7b9511e314d41dc1aa20d70e4d8
       findings: []

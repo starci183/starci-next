@@ -51,45 +51,11 @@ considered:
       dựng."
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:07:24.066Z
+      at: 2026-12-23T09:57:48.677Z
       shots:
-        result.1440: 33e982f687fe53c7ecb7855cfe63a8a745ec4e7b64517bef8276b161deb68c3b
-        result.390: 5aa83c1136c2ddf0fabb87f393118aadce56fd1e0bb62083784e11bbbdf2bfd1
-      findings:
-        - shape: result
-          law: contexts/ui/content.md
-          says: Mẫu để bằng chứng lặp ba lần và mã xác minh là chữ idempotency; đã sửa mẫu.
-          root: page
-          verdict: fixed
-        - shape: result
-          law: contexts/ui/content.md
-          says: Logo trên thanh trên hiện ảnh hỏng.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:47:32.217Z
-      shots:
-        result.1440: 93647c85b2e3eae00b880113921e2239f18a10ca3726a23e3258ec53847015fb
-        result.390: 35e8c19e486b62afbe53143cf31fdb0b1d44f917aea5c0c46230522fdbe9f9eb
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:47.673Z
-      shots:
-        result.1440: 19e09b1224f1613396e7e8e25c9548410795d208b334da2cdd76616ae62f1cae
-        result.390: 91bfdef9f95fbec6bbfc7e7863eadef239862f784dd7d94b1ccd61b812127927
-      findings:
-        - shape: result
-          law: CONTENT-1
-          says: "Trang không có tên: dòng CV chỉ là chữ thường, và người ký, ngày ký nói hai lần; sửa ở vòng
-            3."
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:08.801Z
-      shots:
-        result.1440: 19e09b1224f1613396e7e8e25c9548410795d208b334da2cdd76616ae62f1cae
-        result.390: 91bfdef9f95fbec6bbfc7e7863eadef239862f784dd7d94b1ccd61b812127927
+        result.1440: d12fe87fa8d16d1fcd5a6a175dfc745013270745df80d7367801da4099358501
+        result.390: ed06bccaa04dbeedebf0e1151f929bf006bb1cc309cb7ecac65b375c3d14b036
       findings: []

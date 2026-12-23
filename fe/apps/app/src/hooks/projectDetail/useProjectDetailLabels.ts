@@ -4,15 +4,19 @@ import { useTranslations } from "next-intl"
 import { APP_ROUTES } from "@/modules/routes"
 import type { ProjectDetailLabels } from "@/modules/types"
 
-/** The words of the dialog that attaches a repository. */
+/** The words of the dialog that attaches or changes a repository. */
 const repoLabels = (t: ReturnType<typeof useTranslations<"app.projects">>) => ({
     attachRepo: t("detail.attachRepo"),
+    changeRepo: t("detail.changeRepo"),
     repoText: t("detail.repoText"),
     repoField: t("new.repo"),
     repoPlaceholder: t("new.repoPlaceholder"),
     saveRepo: t("detail.saveRepo"),
     saveRepoNeedsUrl: t("detail.saveRepoNeedsUrl"),
-    repoNotAddress: t("detail.repoNotAddress"),
+    repoNotGithub: t("detail.repoNotGithub"),
+    removeRepo: t("detail.removeRepo"),
+    removeRepoTitle: t("detail.removeRepoTitle"),
+    removeRepoText: t("detail.removeRepoText"),
 })
 
 /** The fixed words of the project page, from the catalogue of the active language. */

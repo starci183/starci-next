@@ -26,15 +26,15 @@ parts:
   repo-unbound:
     title: hàng kết nối repo chưa kết nối kèm nút Kết nối repo
   support-folded:
-    title: hàng gấp Tải source mẫu và Lần chạy e2e gần nhất
+    title: hàng gấp Tải source mẫu và Lần chạy e2e gần nhất của chặng
   pull-command:
     title: lệnh tải source mẫu mở sẵn ở đầu, có nút sao chép, chú thích và key cần có
   log-folded:
-    title: hàng gấp Lần chạy e2e gần nhất
+    title: hàng gấp Lần chạy e2e gần nhất của chặng
   repo-bound:
     title: hàng repo đã kết nối kèm tên repo
   support-bound:
-    title: hàng gấp Tải source mẫu, Lần chạy e2e gần nhất, Audience của workflow
+    title: hàng gấp Tải source mẫu, Lần chạy e2e gần nhất của chặng, Audience của workflow
   locked-alert:
     title: thông báo chặng đang khóa
 shapes:
@@ -107,7 +107,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:33.507Z
@@ -120,4 +120,35 @@ review:
         bound.390: 9fe218cdeab79b6c99056e86c87d1306453d24e764071dc9aea572416a06162f
         locked.1440: 4c6583d74db5a0fb54bf2fe1025dd4a8854a5a36614ea15c3c781a6151aff42e
         locked.390: 7f39ab799a68ee440ea0b660bcb107dc259c06fd8c7f58a4e16250da6aab8112
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:23.477Z
+      shots:
+        running.1440: a08de648dcc441707ec9ba7fb6206a28f7f0902ea9fe457e8d09ecbd7cdc792e
+        running.390: 5308fb18f5851ceab3727d2a8ada0b7273dfc4ce8cc8a920571d4ac157ab57d3
+        never-run.1440: 748ba9678242062cb3147064ee81da4d28e5f60fc9a8682806479bd0be03da0b
+        never-run.390: 363abd6358f01bef72c3f6e92aefa77717446b6f5ab39aa9c91e46cc281f0c05
+        bound.1440: d5cea2b9332c0728a2726da86af15757eb6066a28101dbbb97afc9b1da2fb113
+        bound.390: 7c429c68911ca197526c4491b4092ab906425f942eb3daf498451e53f4a57cc3
+        locked.1440: 6e0b84bfb78b15155dec6c1ccfb31efaeec45f8edc83658216087b6f3ab39a1b
+        locked.390: 6d072388ca432d73a3801735d3f02691cbe32fa5ac04f5c98284a50d0348f24a
+      findings:
+        - shape: locked
+          law: contexts/ui/content.md
+          says: 'Hàng "Lần chạy e2e gần nhất" ghi "Chưa chạy" trong khi đầu trang cùng ảnh ghi "Chạy lúc 16:40
+            21 thg 12" và "e2e 3 / 7" (1440 và 390): hàng này nói theo chặng đang mở mà tên hàng
+            không nói thế.'
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T10:12:51.424Z
+      shots:
+        running.1440: 7c2027c08751f9103d738d3088fce6a9135d3e68087b83415f586057498ba9d4
+        running.390: 50c47a813981b08f7730795722a101ce5ba0b10f95b7a4b01530fa3d1da2190c
+        never-run.1440: 8f44feddc2983145d50892bbd92721fb3f6639343b9646d26f40e75b16be75ea
+        never-run.390: a439b818b7248babdbd961603d251dedb1cff963270e26fb09f7d7349e8c4523
+        bound.1440: a246dc7fa0c380fb1ca04c1209b77d05207808d2a420203df0d1b15b9e460280
+        bound.390: 103289d53617f029e5a980d289e58e0eb06dff8a79a18597c92f8f60656e26d9
+        locked.1440: d135132b70c51aec85e646e11804bc8818951d16f2bd3c3ae000f8df2e23476b
+        locked.390: 9b07e2edbe925e6381b302585a95dd9a8689edcf6cce2e75fea0de97489df580
       findings: []

@@ -59,7 +59,7 @@
   },
   "actions": [
     {
-      "eval": "[...document.querySelectorAll('[role=tab]')].find(t=>t.innerText.includes('Đã chứng minh')).click()"
+      "eval": "[...document.querySelectorAll('[role=tab]')].find(t=>(t.getAttribute('aria-label')||t.textContent).includes('Đã chứng minh')).click()"
     }
   ]
 }

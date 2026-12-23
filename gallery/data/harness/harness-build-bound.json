@@ -43,6 +43,7 @@
               "e2e": [
                 {
                   "id": "tra-loi-cau-hoi",
+                  "title": "Trả lời được một câu hỏi",
                   "passed": true,
                   "state": "DONE",
                   "at": "2026-12-21T09:40:00.000Z",
@@ -50,6 +51,7 @@
                 },
                 {
                   "id": "giu-lich-su",
+                  "title": "Nhớ các lượt nói trước",
                   "passed": true,
                   "state": "DONE",
                   "at": "2026-12-21T09:40:00.000Z",
@@ -109,6 +111,7 @@
               "e2e": [
                 {
                   "id": "goi-dung-cong-cu",
+                  "title": "Gọi đúng công cụ",
                   "passed": true,
                   "state": "DONE",
                   "at": "2026-12-21T09:40:00.000Z",
@@ -116,6 +119,7 @@
                 },
                 {
                   "id": "dung-khi-du",
+                  "title": "Dừng khi đã đủ thông tin",
                   "passed": false,
                   "state": "DONE",
                   "at": "2026-12-21T09:40:00.000Z",
@@ -123,6 +127,7 @@
                 },
                 {
                   "id": "bao-loi-cong-cu",
+                  "title": "Báo lại khi công cụ lỗi",
                   "passed": false,
                   "state": "DONE",
                   "at": "2026-12-21T09:40:00.000Z",
@@ -182,6 +187,7 @@
               "e2e": [
                 {
                   "id": "tom-tat-khi-day",
+                  "title": "Tóm tắt khi ngữ cảnh đầy",
                   "passed": null,
                   "state": "DONE",
                   "at": "2026-12-21T09:40:00.000Z",
@@ -189,6 +195,7 @@
                 },
                 {
                   "id": "khong-mat-yeu-cau",
+                  "title": "Không quên yêu cầu ban đầu",
                   "passed": null,
                   "state": "DONE",
                   "at": "2026-12-21T09:40:00.000Z",

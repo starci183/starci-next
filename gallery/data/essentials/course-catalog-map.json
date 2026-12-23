@@ -12,7 +12,7 @@
       ],
       [
         "data.courses.0.title.en",
-        "Backend căn bản"
+        "Backend basics"
       ],
       [
         "data.courses.0.summary.vi",
@@ -20,7 +20,7 @@
       ],
       [
         "data.courses.0.summary.en",
-        "Đơn hàng, thanh toán và những lỗi hay gặp khi mạng chập chờn."
+        "Orders, payments and the faults that show up when the network is flaky."
       ],
       [
         "data.courses.0.description.vi",
@@ -28,7 +28,7 @@
       ],
       [
         "data.courses.0.description.en",
-        "Đơn hàng, thanh toán và những lỗi hay gặp khi mạng chập chờn."
+        "Orders, payments and the faults that show up when the network is flaky."
       ],
       [
         "data.courses.0.lessons.0.conceptTerm",
@@ -40,7 +40,7 @@
       ],
       [
         "data.courses.0.lessons.0.title.en",
-        "Idempotency trong thanh toán"
+        "Idempotency in payments"
       ],
       [
         "data.courses.0.lessons.1.conceptTerm",
@@ -52,7 +52,7 @@
       ],
       [
         "data.courses.0.lessons.1.title.en",
-        "Transaction khi đặt hàng"
+        "Transactions when placing an order"
       ],
       [
         "data.courses.0.lessons.2.conceptTerm",
@@ -64,7 +64,7 @@
       ],
       [
         "data.courses.0.lessons.2.title.en",
-        "Gửi lại an toàn"
+        "Safe retries"
       ],
       [
         "data.courses.1.title.vi",
@@ -72,7 +72,7 @@
       ],
       [
         "data.courses.1.title.en",
-        "Cơ sở dữ liệu"
+        "Databases"
       ],
       [
         "data.courses.1.summary.vi",
@@ -80,7 +80,7 @@
       ],
       [
         "data.courses.1.summary.en",
-        "Làm cho truy vấn nhanh mà vẫn đúng khi dữ liệu lớn."
+        "Keep queries fast and still correct when the data is large."
       ],
       [
         "data.courses.1.description.vi",
@@ -88,7 +88,7 @@
       ],
       [
         "data.courses.1.description.en",
-        "Làm cho truy vấn nhanh mà vẫn đúng khi dữ liệu lớn."
+        "Keep queries fast and still correct when the data is large."
       ],
       [
         "data.courses.1.lessons.0.conceptTerm",
@@ -100,7 +100,7 @@
       ],
       [
         "data.courses.1.lessons.0.title.en",
-        "Chỉ mục cho truy vấn chậm"
+        "Indexes for slow queries"
       ],
       [
         "data.courses.1.lessons.1.conceptTerm",
@@ -112,7 +112,7 @@
       ],
       [
         "data.courses.1.lessons.1.title.en",
-        "Đọc kế hoạch truy vấn"
+        "Reading query plans"
       ],
       [
         "data.courses.1.lessons.2.conceptTerm",
@@ -124,7 +124,7 @@
       ],
       [
         "data.courses.1.lessons.2.title.en",
-        "Phân trang không trôi"
+        "Pagination that does not drift"
       ],
       [
         "data.courses.2.title.vi",
@@ -132,7 +132,7 @@
       ],
       [
         "data.courses.2.title.en",
-        "Hệ phân tán"
+        "Distributed systems"
       ],
       [
         "data.courses.2.summary.vi",
@@ -140,7 +140,7 @@
       ],
       [
         "data.courses.2.summary.en",
-        "Nhiều máy cùng làm một việc mà không giẫm lên nhau."
+        "Many machines doing one job without treading on each other."
       ],
       [
         "data.courses.2.description.vi",
@@ -148,7 +148,7 @@
       ],
       [
         "data.courses.2.description.en",
-        "Nhiều máy cùng làm một việc mà không giẫm lên nhau."
+        "Many machines doing one job without treading on each other."
       ],
       [
         "data.courses.2.lessons.0.conceptTerm",
@@ -160,7 +160,7 @@
       ],
       [
         "data.courses.2.lessons.0.title.en",
-        "Khoá phân tán với Redis"
+        "Distributed locks with Redis"
       ],
       [
         "data.courses.2.lessons.1.conceptTerm",
@@ -172,7 +172,7 @@
       ],
       [
         "data.courses.2.lessons.1.title.en",
-        "Hàng đợi và xử lý trễ"
+        "Queues and delayed work"
       ],
       [
         "data.courses.2.lessons.2.conceptTerm",
@@ -184,7 +184,7 @@
       ],
       [
         "data.courses.2.lessons.2.title.en",
-        "Giới hạn tốc độ cho API"
+        "Rate limiting for APIs"
       ],
       [
         "data.courses.0.courseId",
@@ -370,7 +370,7 @@
       ],
       [
         "data.courseConceptGraph.clusters.0.name.en",
-        "Backend căn bản"
+        "Backend basics"
       ],
       [
         "data.courseConceptGraph.clusters.1.name.vi",
@@ -378,7 +378,7 @@
       ],
       [
         "data.courseConceptGraph.clusters.1.name.en",
-        "Cơ sở dữ liệu"
+        "Databases"
       ],
       [
         "data.courseConceptGraph.clusters.2.name.vi",
@@ -386,7 +386,7 @@
       ],
       [
         "data.courseConceptGraph.clusters.2.name.en",
-        "Hệ phân tán"
+        "Distributed systems"
       ],
       [
         "data.courseConceptGraph.clusters.0.id",

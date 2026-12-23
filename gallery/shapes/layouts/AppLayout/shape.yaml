@@ -68,7 +68,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:09:37.376Z
@@ -108,9 +108,9 @@ review:
           root: page
           verdict: fixed
     - n: 4
-      at: 2026-12-22T19:51:10.166Z
+      at: 2026-12-23T09:59:42.771Z
       shots:
-        menu-open.1440: a517e7b11596120d2e36071bd94cf2f5e5d1853f3755c9c73102ef6679d224b6
-        menu-collapsed.1440: 8c8da50027a5b12becf91f085fb44042878c1db87f531298525f4b20847726c2
-        phone.390: 84b24ec39af2b47a0259eb740de6df09bcf3d598f2975509b2c18812bf00deb5
+        menu-open.1440: 0161b5590455440ab59219a05c5148c95c9e81c1a270347e38273dabeaafa1d8
+        menu-collapsed.1440: 27969608c35629723096084bd4b420eadbfd40c69b4110a5fcda119ea274c548
+        phone.390: 824027f946665d2b01fb217c2e816036207eae0df798cecf77f7f992912d6806
       findings: []

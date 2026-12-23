@@ -4,6 +4,7 @@ import type {
     OutcomePathDialogLabels,
     OutcomePathView,
 } from "@starci-next/ui"
+import { HIDDEN_SHARDS } from "@/hooks/hub"
 import type { OutcomePaths } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
 
@@ -45,6 +46,21 @@ export type PathsLabelSet = {
     readonly signedOut: PathsLabelSetSignedOut
 }
 
+type OutcomePath = OutcomePaths["paths"][number]
+
+/** The parts of a path the app shows; Practice and Review stay out while the menu hides them. */
+const shownPartsOf = (path: OutcomePath) => path.parts.filter((part) => !HIDDEN_SHARDS.has(part.part))
+
+/** The stages of a path with the steps the app shows; a stage left with none is dropped. */
+const shownStagesOf = (path: OutcomePath) =>
+    path.stages
+        .map((stage) => ({ ...stage, steps: stage.steps.filter((step) => !HIDDEN_SHARDS.has(step.part)) }))
+        .filter((stage) => stage.steps.length > 0)
+
+/** How many steps of a path the app shows. */
+const shownStepCountOf = (path: OutcomePath): number =>
+    shownStagesOf(path).reduce((count, stage) => count + stage.steps.length, 0)
+
 /** The paths with their cards and their full views; the back end already worded them in the asked locale. */
 export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen => ({
     cards: data.paths.map((path) => ({
@@ -52,8 +68,8 @@ export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen
         kind: words.kind[path.kind] ?? path.kind,
         title: path.title,
         done: path.done,
-        parts: path.parts.map((part) => part.label),
-        meta: words.meta(path.stepCount, path.weeks),
+        parts: shownPartsOf(path).map((part) => part.label),
+        meta: words.meta(shownStepCountOf(path), path.weeks),
         isCurrent: path.pathId === data.activePathId,
     })),
     details: data.paths.map((path) => {
@@ -64,7 +80,7 @@ export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen
             pitch: path.pitch,
             done: path.done,
             checks: path.checks.map((check) => ({ text: check.text })),
-            stages: path.stages.map((stage) => ({
+            stages: shownStagesOf(path).map((stage) => ({
                 id: stage.stageId,
                 title: stage.title,
                 steps: stage.steps.map((step) => ({

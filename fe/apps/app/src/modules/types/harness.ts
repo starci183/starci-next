@@ -38,6 +38,8 @@ export type HarnessStageView = {
     readonly passed: number
     readonly total: number
     readonly outcome: HarnessE2eOutcome
+    /** When the newest e2e result of the stage arrived (ISO time); empty when none did. */
+    readonly ranAt: string
     /** True while an earlier stage is not green yet. */
     readonly isLocked: boolean
     /** The stage as the back end states it: never run, practising on the learner's machine, or proved by an attested CI run. */

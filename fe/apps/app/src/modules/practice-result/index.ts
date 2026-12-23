@@ -44,6 +44,8 @@ export type PracticeResultWords = {
     readonly pendingTitle: (done: number, total: number) => string
     readonly pendingQueued: string
     readonly pendingNote: string
+    /** The title of a trial run that passed: it never says Accepted, which only a submission earns. */
+    readonly runPassed: string
     readonly runNote: (passed: number, total: number) => string
     readonly judgeDown: string
     readonly judgeDownNote: string
@@ -133,7 +135,7 @@ const settledOf = (
             ...base,
             title:
                 submission.verdict === "ACCEPTED"
-                    ? words.accepted(submission.passedCount, submission.totalCount)
+                    ? words.runPassed
                     : words.failedAt(submission.verdict, failedTestOf(submission)),
             description: words.runNote(submission.passedCount, submission.totalCount),
             rows,

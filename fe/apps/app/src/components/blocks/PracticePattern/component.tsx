@@ -177,7 +177,7 @@ export const PracticePatternBase = (props: PracticePatternBaseProps) => {
     const pageHeader: PageHeaderContent = {
         title: header.title,
         titleScale: "standard",
-        meta: header.meta,
+        meta: header.meta === "" ? undefined : header.meta,
         breadcrumbs: {
             label: labels.breadcrumbs,
             items: [

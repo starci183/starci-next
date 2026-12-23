@@ -32,7 +32,8 @@ shapes:
     covers:
       - lỗi từng ô
       - chưa thực hiện được lúc này
-      - liên kết đã dùng, hết hạn hoặc thiếu token (lời giải thích và nút về đăng nhập thay hai ô)
+      - "liên kết đã dùng, hết hạn hoặc thiếu token (báo ngay khi mở trang: lời giải thích, ô Email
+        xin liên kết mới và nút Đăng nhập thay hai ô)"
     loading: false
     at: /sign-in/reset?token=sample
     data: auth/sign-in-reset-page-form
@@ -56,7 +57,7 @@ considered:
       Link lúc nghỉ (COLOR-3).
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:03:15.328Z
@@ -87,4 +88,10 @@ review:
       shots:
         form.1440: 8011abc0d7dc49edede547c688fd880cf40524c6b61cc23aa41bea6d8d965936
         form.390: f589e1eccdcae12dfe1a51f8e8f8d720f1d75a2315df6947786cad6435ee6c2c
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:46.229Z
+      shots:
+        form.1440: c63448512e7a349cba14c874c9f402a2dfc2a654271c460386c5e855c3157f92
+        form.390: a94ab873e534d84c855bd19539efe39c3c5e3255ef31899c10d8adcb88f7f2b7
       findings: []

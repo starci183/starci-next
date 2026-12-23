@@ -163,7 +163,7 @@
                 "title": "Đặt mật khẩu mới",
                 "subtitle": "Chọn mật khẩu mới cho tài khoản của bạn.",
                 "submit": "Đặt mật khẩu",
-                "again": "Đăng nhập để nhận liên kết mới",
+                "checking": "Đang kiểm tra liên kết…",
                 "expired": {
                     "title": "Liên kết không còn hiệu lực",
                     "text": "Liên kết đã dùng, hết hạn hoặc chưa đầy đủ. Mỗi liên kết chỉ dùng một lần và có hạn, bạn xin lại được bất kỳ lúc nào."
@@ -187,6 +187,12 @@
                     "title": "Chưa thể thực hiện",
                     "text": "Chưa xác nhận được email lúc này. Sau ít phút, hãy mở lại liên kết trong thư."
                 }
+            },
+            "newLink": {
+                "submit": "Gửi liên kết mới",
+                "sentTitle": "Đã gửi yêu cầu",
+                "sentConfirm": "Nếu email này đang chờ xác nhận, liên kết mới sẽ đến trong ít phút.",
+                "sentReset": "Nếu email này có tài khoản, liên kết mới sẽ đến trong ít phút."
             }
         },
         "plans": {
@@ -218,7 +224,7 @@
             "extendLabel": "Gia hạn",
             "unavailable": "Chưa tải được các gói Premium",
             "metaFree": "Gói hiện tại: Miễn phí · Harness và phần 1 của Essentials luôn miễn phí",
-            "compareTitle": "Premium mở khoá gì",
+            "compareTitle": "Miễn phí và Premium có gì",
             "compareLabel": "So sánh gói Miễn phí và Premium",
             "areaColumn": "Phần học",
             "freeColumn": "Miễn phí",
@@ -236,19 +242,32 @@
                 },
                 "essentials2": {
                     "title": "Essentials, phần 2 đến 4",
-                    "text": "Source kèm sơ đồ, kịch bản chạy bằng CLI, hỏi Claude qua MCP, bậc tự áp dụng"
+                    "text": "Source kèm sơ đồ, kịch bản chạy bằng CLI, hỏi Claude qua MCP, bậc tự áp dụng",
+                    "free": "Khoá, trừ các cụm mở miễn phí"
                 },
                 "projects": {
                     "title": "Dự án",
                     "text": "Làm trên repo của bạn, bốn ngôn ngữ, khoảng 10 check: CI OIDC, probe server, AI đọc mã"
                 },
                 "practice": {
-                    "title": "Luyện code, Ôn tập, Kinh nghiệm",
-                    "text": "Bài luyện, thẻ ôn và hồ sơ kinh nghiệm"
+                    "title": "Luyện code",
+                    "text": "Mọi bài luyện: chạy, nộp, gợi ý và lời giải"
+                },
+                "review": {
+                    "title": "Ôn tập",
+                    "text": "Mọi thẻ ôn và lượt ôn mỗi ngày"
+                },
+                "experience": {
+                    "title": "Kinh nghiệm",
+                    "text": "Viết và lưu hồ sơ kinh nghiệm"
+                },
+                "experienceReview": {
+                    "title": "Gửi duyệt kinh nghiệm",
+                    "text": "Gửi từng dòng kinh nghiệm cho người duyệt"
                 },
                 "devices": {
                     "title": "Máy kết nối CLI",
-                    "text": "Số máy chạy kịch bản cùng lúc",
+                    "text": "Số máy được ghép cùng lúc",
                     "free": "1 máy",
                     "premium": "2 máy"
                 }
@@ -527,9 +546,8 @@
                 "emptyTitle": "Chưa có bài luyện nào",
                 "errorTitle": "Không tải được danh sách pattern",
                 "errorText": "Kết nối bị ngắt giữa chừng. Tiến độ của bạn vẫn còn nguyên.",
-                "meta": "{patterns} pattern · {problems} bài · {accepted} bài đã Accepted · Miễn phí",
-                "metaFirst": "{patterns} pattern · {problems} bài · Chưa làm bài nào · Miễn phí",
-                "metaFree": "Miễn phí",
+                "meta": "{patterns} pattern · {problems} bài · {accepted} bài đã Accepted",
+                "metaFirst": "{patterns} pattern · {problems} bài · Chưa làm bài nào",
                 "start": "Bắt đầu với {pattern}",
                 "continue": "Làm bài tiếp theo",
                 "listTitle": "Các pattern",
@@ -539,7 +557,6 @@
                 "searchPlaceholder": "Tìm pattern, ví dụ: hai con trỏ",
                 "filterLabel": "Lọc theo tiến độ",
                 "noMatchTitle": "Không có pattern nào khớp",
-                "noMatchText": "Thử bỏ một bộ lọc hoặc gõ tên khác.",
                 "clearFilters": "Xoá bộ lọc",
                 "readinessTitle": "Sẵn sàng đi làm",
                 "readinessText": "Số bài Accepted cho nhà tuyển dụng thấy bạn luyện đều. Bài làm lại không tính hai lần.",
@@ -564,7 +581,7 @@
                 },
                 "emptyAction": "Đi tới Essentials",
                 "gradingSummary": "Có test ẩn",
-                "readinessSummary": "{accepted}/{total} bài Accepted",
+                "readinessSummary": "Tính theo bài Accepted",
                 "aboutLabel": "Về việc luyện code"
             },
             "pattern": {
@@ -574,13 +591,14 @@
                 "emptyTitle": "Pattern này chưa có bài",
                 "emptyText": "Bài đang được biên soạn. Bạn có thể làm pattern khác trong lúc chờ.",
                 "emptyAction": "Về danh sách pattern",
+                "notFoundTitle": "Không tìm thấy pattern này",
+                "notFoundText": "Liên kết có thể đã cũ hoặc gõ sai. Bạn mở danh sách pattern để chọn lại.",
                 "errorTitle": "Không tải được các bài của pattern",
                 "errorText": "Có thể mạng chậm. Bạn thử lại sau vài giây.",
                 "metaFailed": "Không tải được",
                 "metaLoading": "Đang tải…",
-                "metaEmpty": "Chưa có bài",
-                "metaFirst": "{accepted}/{total} bài Accepted · Miễn phí",
-                "meta": "{accepted}/{total} bài Accepted · Miễn phí",
+                "metaFirst": "{accepted}/{total} bài Accepted",
+                "meta": "{accepted}/{total} bài Accepted",
                 "startFirst": "Làm bài đầu tiên",
                 "continue": "Làm bài tiếp theo",
                 "introTitle": "Khi nào dùng",
@@ -640,6 +658,7 @@
                 "pendingTitle": "Đang chấm, đã chạy {done}/{total} test",
                 "pendingQueued": "Đang xếp hàng chờ máy chấm",
                 "pendingNote": "Thường mất dưới 10 giây. Bạn có thể ở lại trang này.",
+                "runPassed": "Chạy thử qua hết test mẫu",
                 "runNote": "Đã qua {passed}/{total} test mẫu. Đây chỉ là chạy thử, chưa tính vào kết quả.",
                 "judgeDown": "Máy chấm chưa sẵn sàng",
                 "judgeDownNote": "Máy chấm chưa trả lời. Bài của bạn không bị tính sai, hãy thử lại sau."
@@ -687,6 +706,7 @@
                 "submissionsEmpty": "Bạn chưa nộp bài nào trong pattern này",
                 "submissionsMore": "Xem thêm",
                 "submissionMeta": "{passed}/{total} test · {time}",
+                "submissionMetaUnjudged": "{total} test · {time}",
                 "solutionTitle": "Lời giải mẫu",
                 "solutionText": "Lời giải mẫu chỉ hiện khi bạn muốn xem. Xem trước khi Accepted thì bài không vào dòng kinh nghiệm Luyện code.",
                 "solutionAction": "Xem lời giải",
@@ -1042,10 +1062,14 @@
                 "change": "Đổi",
                 "addAddress": "Thêm địa chỉ",
                 "attachRepo": "Gắn repo",
-                "repoText": "StarCi chỉ tính lần chạy CI có chữ ký đến từ repo này.",
+                "changeRepo": "Đổi repo",
+                "repoText": "Cần địa chỉ một repo GitHub. StarCi chỉ tính lần chạy CI có chữ ký đến từ repo này.",
                 "saveRepo": "Lưu repo",
                 "saveRepoNeedsUrl": "Nhập địa chỉ repo trước khi lưu.",
-                "repoNotAddress": "Địa chỉ repo phải bắt đầu bằng https://, ví dụ https://github.com/ban/du-an.",
+                "repoNotGithub": "Cần địa chỉ một repo GitHub, ví dụ https://github.com/ban/du-an.",
+                "removeRepo": "Gỡ repo",
+                "removeRepoTitle": "Gỡ repo khỏi dự án?",
+                "removeRepoText": "Liên kết CI cũng bị gỡ theo và bí mật CI hiện tại hết hiệu lực, nên kết quả gửi từ repo này sẽ bị từ chối. Muốn gắn lại, bạn cần tạo bí mật CI mới. Bằng chứng đã có vẫn được giữ.",
                 "notSaved": "Chưa lưu địa chỉ",
                 "probeRowTitle": "Kiểm tra từ server",
                 "proofTitle": "Chạy bằng chứng",
@@ -1077,7 +1101,7 @@
                     "probe": "probe",
                     "code-read": "AI đọc code"
                 },
-                "lessonLink": "Bài Bản chất",
+                "lessonLink": "Bài Essentials",
                 "editTitle": "Chỉ code cho concept",
                 "runsLabel": "Lần chạy bằng chứng",
                 "runsEmpty": "Chưa có lần chạy nào",
@@ -1117,7 +1141,7 @@
                     "behaviour": "Hành vi",
                     "structure": "Cấu trúc"
                 },
-                "comingSoon": "Thầy đang soạn bài Bản chất này, concept này chưa tính vào milestone.",
+                "comingSoon": "Thầy đang soạn bài Essentials này, concept này chưa tính vào milestone.",
                 "noWhere": "Chưa chỉ vị trí code",
                 "slot": {
                     "test": "Test của bạn",
@@ -1133,7 +1157,7 @@
                 "proofMark": "đã chứng minh",
                 "practiceMark": "đang luyện",
                 "relearn": "Học lại: {title}",
-                "relearnPlain": "Học lại bài Bản chất",
+                "relearnPlain": "Học lại bài Essentials",
                 "questionLabel": "Thầy hỏi",
                 "pointerTitle": "Chỉ code và endpoint cho concept này",
                 "location": "Vị trí code (đường dẫn hoặc đường dẫn#hàm)",
@@ -1151,7 +1175,7 @@
                     "premiumRequired": "Thầy AI đọc code cần Premium.",
                     "excerptSecret": "Đoạn code có giá trị giống bí mật nên không gửi đi; hãy đổi khoá đó ngay.",
                     "limit": "Bạn đã dùng hết lượt thầy AI đọc hôm nay; thử lại ngày mai.",
-                    "notReady": "Bài Bản chất của concept này chưa soạn xong nên chưa chấm được.",
+                    "notReady": "Bài Essentials của concept này chưa soạn xong nên chưa chấm được.",
                     "invalidLocation": "Vị trí code phải là đường dẫn tương đối trong repo, không phải file bí mật.",
                     "invalidExplanation": "Hãy giải thích trong 2 đến 3 câu, không quá 600 ký tự.",
                     "invalidEndpoint": "Endpoint phải có dạng METHOD /đường-dẫn và body mẫu phải là JSON nhỏ.",
@@ -1309,7 +1333,7 @@
             "hiringGate": "Cần {count} mục đã xác minh để được giới thiệu việc làm",
             "tabsLabel": "Trạng thái",
             "tabAll": "Tất cả",
-            "empty": "Chưa có mục kinh nghiệm nào. Mục đầu tiên đến khi một bài Bản chất đã chứng minh được gắn vào dự án của bạn.",
+            "empty": "Chưa có mục kinh nghiệm nào. Mục đầu tiên đến khi một bài Essentials đã chứng minh được gắn vào dự án của bạn.",
             "returnedNote": "Lời thầy",
             "send": "Gửi thầy duyệt",
             "resend": "Sửa dòng CV và gửi lại",
@@ -1420,11 +1444,15 @@
                 },
                 "revokeLabel": "Lý do thu hồi (bắt buộc)",
                 "revoke": "Thu hồi",
-                "dueAt": "Hạn duyệt {date}",
                 "preview": "Xem trước",
                 "gradeTitle": "AI chấm",
                 "defenseTitle": "Câu hỏi bảo vệ",
                 "reviewerTitle": "Người duyệt {handle}",
+                "reviewerNoName": "Chưa đặt tên",
+                "reviewerCode": "Mã {handle}",
+                "reviewerChoice": "{name} · {handle}",
+                "appointName": "Người được chỉ định: {name}",
+                "appointUnknown": "Không tìm thấy tài khoản với mã này",
                 "endReviewer": "Kết thúc",
                 "appointTitle": "Chỉ định người duyệt",
                 "reviewerSubject": "Mã tài khoản người duyệt",
@@ -1494,7 +1522,7 @@
             "ways": {
                 "essentials": {
                     "title": "Essentials",
-                    "text": "Học xong một bài và qua phần Kịch bản"
+                    "text": "Qua mọi ca Happy path và Unhappy path của một bài lab"
                 },
                 "projects": {
                     "title": "Dự án",
@@ -1510,7 +1538,6 @@
                 }
             },
             "emptyTabTitle": "Không có mục nào ở trạng thái này",
-            "emptyTabText": "Mục bạn gửi hoặc nhận sẽ hiện ở đây khi đổi trạng thái.",
             "shown": "Công khai",
             "hidden": "Riêng tư",
             "copyLink": "Sao chép liên kết",
@@ -1606,53 +1633,25 @@
                 "deviceLimit": "Bạn đã nối đủ số máy cho phép. Hãy thu hồi một máy rồi thử lại.",
                 "other": "Chưa xác nhận được; hãy thử lại."
             },
-            "mcpSub": "MCP cho Claude Code và Codex",
-            "devicesTab": "Máy đã nối",
-            "mcpTab": "Claude Code & MCP",
-            "tabsLabel": "Các phần của trang máy",
             "connectNewTitle": "Kết nối máy mới",
             "previewName": "Tên máy",
             "previewSystem": "Hệ điều hành",
             "previewExpires": "Mã hết hạn",
             "previewHint": "Chỉ xác nhận nếu đây đúng là máy bạn vừa chạy CLI.",
             "cancel": "Huỷ",
-            "limitTitle": "Gói miễn phí nối được 1 máy",
-            "limitText": "Thu hồi máy cũ hoặc nâng cấp Premium để nối tối đa 2 máy.",
+            "limitTitle": "Gói miễn phí nối được {limit} máy",
+            "limitText": "Thu hồi máy cũ hoặc nâng cấp Premium để nối tối đa {premium} máy.",
             "plansLabel": "Xem Premium",
+            "connectAiTitle": "Kết nối Claude, Codex, ChatGPT",
+            "connectAiText": "Địa chỉ MCP, mã truy cập và lệnh cho từng công cụ.",
+            "connectAiAction": "Mở trang kết nối",
             "metaDevices": "{count} / {limit} máy · {plan} · {text}",
             "planFree": "Gói miễn phí",
             "planPremium": "Premium",
-            "metaMcp": "{count} / {limit} mã truy cập · {text}",
-            "captionFree": "Gói miễn phí nối được 1 máy. Premium nối được tối đa 2 máy.",
-            "captionLeft": "Còn {left} chỗ trống. Gói Premium nối được tối đa 2 máy.",
-            "captionFull": "Đã nối đủ 2 máy. Thu hồi một máy để nối máy khác.",
+            "captionFree": "Gói miễn phí nối được {limit} máy. Premium nối được tối đa {premium} máy.",
+            "captionLeft": "Còn {left} chỗ trống. Gói Premium nối được tối đa {limit} máy.",
+            "captionFull": "Đã nối đủ {limit} máy. Thu hồi một máy để nối máy khác.",
             "pairedAt": "{platform} · nối {paired}",
-            "mcpAskTitle": "Hỏi Claude khi kẹt",
-            "mcpAskText": "Khi kịch bản chưa qua và bạn kẹt, Claude Code hoặc Codex trên máy đọc đề bài và kết quả chạy qua MCP để gợi ý. Thêm máy chủ MCP của StarCi Next một lần cho mỗi công cụ.",
-            "mcpClaudeLabel": "Claude Code",
-            "mcpClaudeCommand": "claude mcp add --transport http starci {endpoint} --header \"Authorization: Bearer YOUR_TOKEN\"",
-            "mcpCodexLabel": "Codex",
-            "mcpCodexCommand": "codex mcp add starci --url {endpoint} --bearer-token-env-var STARCI_TOKEN",
-            "mcpTokensTitle": "Mã truy cập MCP",
-            "mcpTokensEmpty": "Chưa có mã truy cập nào",
-            "mcpTokensEmptyText": "Tạo một mã rồi dán vào lệnh ở dưới.",
-            "mcpTokensCaption": "Thu hồi một mã là nó ngừng chạy ngay.",
-            "mcpCreate": "Tạo mã",
-            "mcpCreateTitle": "Tạo mã truy cập",
-            "mcpCreateHint": "Đặt tên theo công cụ để dễ thu hồi.",
-            "mcpNameLabel": "Tên mã",
-            "mcpNamePlaceholder": "Claude Code trên MacBook",
-            "mcpCreating": "Đang tạo…",
-            "mcpCreatedTitle": "Sao chép mã ngay bây giờ",
-            "mcpCreatedHint": "Mã chỉ hiện một lần. Mất thì thu hồi và tạo mã khác.",
-            "mcpDismiss": "Tôi đã lưu mã",
-            "mcpError": {
-                "limit": "Bạn đã tạo đủ 5 mã truy cập. Thu hồi một mã rồi tạo lại.",
-                "name": "Tên mã không hợp lệ (1 đến 60 ký tự).",
-                "other": "Chưa xử lý được. Hãy thử lại sau."
-            },
-            "tokenUsed": "…{hint} · tạo {created} · dùng {when}",
-            "tokenNeverUsed": "…{hint} · tạo {created} · chưa dùng",
             "copy": "Sao chép",
             "copied": "Đã sao chép",
             "copyFailed": "Chưa sao chép được",
@@ -1721,15 +1720,14 @@
             "connectMoreSummary": "3 bước: cài, đăng nhập, nhập mã ở đây",
             "installSummary": "{count} bước, cần Node.js 22 trở lên",
             "errorsSummary": "{count} lỗi và cách sửa",
-            "rulesSummary": "{allowed} việc được, {denied} việc không",
-            "mcpCommandsSummary": "Lệnh cho Claude Code và Codex"
+            "rulesSummary": "{allowed} việc được, {denied} việc không"
         },
         "connectAi": {
             "pageTitle": "Kết nối Claude / ChatGPT",
             "pageHeading": "Kết nối Claude / ChatGPT",
             "pageSub": "Học bài cùng AI của bạn: AI đọc bài, đọc source, xem kết quả chạy của bạn và nhờ máy bạn chạy lại kịch bản.",
             "endpointTitle": "Địa chỉ MCP của StarCi",
-            "endpointHint": "Dán địa chỉ này vào Claude hoặc ChatGPT, rồi tạo một mã truy cập bên dưới để AI đăng nhập thay bạn.",
+            "endpointHint": "Dán địa chỉ này vào Claude hoặc ChatGPT, rồi tạo một mã truy cập để AI đăng nhập thay bạn.",
             "tokensTitle": "Mã truy cập của bạn",
             "tokensEmpty": "Bạn chưa có mã nào",
             "tokensEmptyText": "Tạo một mã, đặt tên theo công cụ dùng nó, ví dụ Claude.",
@@ -1774,6 +1772,19 @@
                     "note": "Thay YOUR_TOKEN bằng mã vừa tạo. Sau đó gõ /mcp để kiểm tra, rồi hỏi: dùng prompt fix_scenario cho bài đang học."
                 }
             },
+            "codex": {
+                "title": "Codex",
+                "token": {
+                    "title": "Lưu mã vào biến môi trường",
+                    "command": "export STARCI_TOKEN=YOUR_TOKEN",
+                    "note": "Thay YOUR_TOKEN bằng mã vừa tạo. Trên Windows PowerShell dùng $env:STARCI_TOKEN=\"YOUR_TOKEN\"."
+                },
+                "add": {
+                    "title": "Thêm StarCi vào Codex",
+                    "command": "codex mcp add starci-next --url {endpoint} --bearer-token-env-var STARCI_TOKEN",
+                    "note": "Codex đọc mã từ biến STARCI_TOKEN, nên mở Codex trong terminal đã có biến này."
+                }
+            },
             "chatgpt": {
                 "title": "ChatGPT (connectors, chế độ nhà phát triển)",
                 "enable": {
@@ -1798,6 +1809,7 @@
             "cancel": "Huỷ",
             "closeLabel": "Đóng",
             "claudeSummary": "3 bước, có lệnh cho Claude Code",
+            "codexSummary": "2 bước, có lệnh",
             "chatgptSummary": "3 bước",
             "boundarySummary": "Đọc bài và kết quả chạy của bạn, không thấy đáp án"
         },
@@ -1860,12 +1872,10 @@
                 },
                 "parts": {
                     "build": {
-                        "topics": "AI agent · MCP server · Chatbot CSKH",
-                        "progress": "{done} / {total} build xong"
+                        "topics": "AI agent · MCP server · Chatbot CSKH"
                     },
                     "use": {
-                        "topics": "Claude Code · Codex · harness doctor · bẫy thử",
-                        "progress": "{done} / {total} kiểm tra đạt"
+                        "topics": "Claude Code · Codex · harness doctor · bẫy thử"
                     },
                     "docs": {
                         "topics": "Bản chất LLM · Vòng lặp agent · Context · Thiết kế harness",
@@ -1913,7 +1923,7 @@
                 "onlyOpenDescription": "Ẩn các ca đã xanh để còn thấy việc phải làm",
                 "casesEmpty": "Chặng này chưa có ca nào",
                 "ranAt": "Chạy lúc {when}",
-                "logTitle": "Lần chạy e2e gần nhất",
+                "logTitle": "Lần chạy e2e gần nhất của chặng",
                 "stepsTitle": "Hướng dẫn từng bước",
                 "lockedTitle": "Chặng này đang khoá",
                 "lockedText": "Làm cho chặng trước xanh hết thì hướng dẫn của chặng này mở ra.",
@@ -2344,11 +2354,13 @@
             "shareTitle": "Chia sẻ CV của {name}",
             "shareClose": "Đóng",
             "shareLink": "Liên kết CV",
-            "sharePreview": "Ảnh xem trước khi dán liên kết",
             "sharePreviewAlt": "Ảnh xem trước CV của {name}",
-            "shareOther": "Ứng dụng khác",
+            "sharePreviewFailed": "Chưa tải được ảnh xem trước. Liên kết vẫn sao chép và chia sẻ được.",
+            "shareOther": "Khác",
             "imageBrand": "StarCi Next",
-            "imageBadge": "CV đã xác minh",
+            "documentTitle": "CV của {name} · StarCi Next",
+            "verifiedCount": "{count, plural, other {# dòng CV đã xác minh}}",
+            "publicLine": "CV công khai trên StarCi Next",
             "imageGeneric": "CV đã xác minh bởi StarCi"
         },
         "courseLab": {
@@ -2420,7 +2432,7 @@
             },
             "work": {
                 "files": "File",
-                "learnerFile": "Những file bạn sửa. Ở đây chỉ xem, sửa trong công cụ bạn quen dùng.",
+                "learnerFile": "Ở đây chỉ xem, sửa trong công cụ bạn quen dùng.",
                 "otherFile": "File của lab, bạn không sửa file này.",
                 "omitted": "File này lớn nên không xem được ở đây. Mở nó trong editor của bạn.",
                 "noFile": "Chưa có file nào được đồng bộ",
@@ -2723,6 +2735,7 @@
                 "englishNote": "Dòng nhỏ cuối mỗi mục là tên tiếng Anh, để bạn tra tài liệu hoặc trả lời phỏng vấn bằng tiếng Anh.",
                 "stepsEmpty": "Bài này chưa có ca nào để nhìn lại.",
                 "answerTitle": "Giờ bạn đã trả lời trọn vẹn câu phỏng vấn",
+                "answerOpenTitle": "Câu trả lời trọn vẹn cho câu phỏng vấn",
                 "didLabel": "Bạn đã làm",
                 "gainLabel": "Users được lợi",
                 "lockedNote": "Bạn chưa qua ca này. Qua ở trang Unhappy path thì phần này sẽ hiện.",
@@ -2737,6 +2750,7 @@
                 "lead": "Code của bạn đã qua. Đây là bản chuẩn StarCi của bài và các repo open source đang chạy cùng ý tưởng cho user thật. Mỗi repo chỉ có bản chất và vài câu nói nó giống, khác code của bạn ở đâu; code nằm trong repo.",
                 "standardTitle": "Bản chuẩn StarCi",
                 "soon": "sắp có",
+                "variantsLabel": "Ngôn ngữ và framework",
                 "stackLabel": "Tech stack",
                 "libsLabel": "Thư viện chính",
                 "commandLabel": "Lấy bản chuẩn về cạnh lab",

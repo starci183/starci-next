@@ -7,6 +7,7 @@ export type ProjectDetailCommands = {
     readonly saveDeployed: () => void
     readonly repo: (value: string) => void
     readonly saveRepo: () => void
+    readonly removeRepo: () => void
     readonly runProbes: () => void
     readonly sync: () => void
     readonly rotate: () => void

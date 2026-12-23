@@ -82,82 +82,15 @@ considered:
     why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:55.000Z
+      at: 2026-12-23T09:57:37.602Z
       shots:
-        card.1440: 608f2fbf63b9a8112467f592e6cfb4e9c2ce955d2be2207e3929194969bff19b
-        card.390: d6cf6df45e444aa4dfa267dc131f72fc39d83c12697dbdeca0ab116c165caec5
-        summary.1440: 9ae41b0f627fe06305036a2a022339b9b7fc085cfb972e2edb7cd3d74a642429
-        summary.390: 7339892e245a3fbed76268da70d3867157159a6a15acdd59b87d9612fdbe5c99
-        empty.1440: b6589653c95d2517f98490acdc2b968b1d8e9ae652cafd5770e140a3b7553a49
-        empty.390: 09fd07df9752ff3eda6516ed1e18bc9b272f7594793f7d0dd87d83892364550e
-      findings:
-        - shape: card
-          law: contexts/ui/content.md
-          says: Dòng "1/1 thẻ" trước khi trả lời đọc như đã xong; đã đổi thành "Thẻ 1/1".
-          root: page
-          verdict: fixed
-        - shape: card
-          law: contexts/ui/presentation.md Space
-          says: Dòng "Bộ thẻ · …" trong thẻ ôn thụt vào so với câu hỏi (ReviewItemCard dùng chung).
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:17:35.000Z
-      shots:
-        card.1440: 2706869bb061f83008b59fbdc1c94b8f17700560332ee96d050bc214bb7bfcb7
-        card.390: 82b0f0ec53b6e463bb40871f536a4a4480df52dc7e44951e14d51405c1416398
-        summary.1440: bf0b1ac1da9e443b0816bfa39996b1063b0a34ced1bea7fcaa5fc76cab1ae55e
-        summary.390: eb15908b0038f30059c16b9a2b6699de36892061841cf246ee7250ad2cad8712
-        empty.1440: d7f8db2dba86c38e69804747f7e6e43103cc274aaedd4504bebeeed8060f51d2
-        empty.390: eb7594dcb04673d90351f95aa947c42c4e1a1ec6039b112fd8eb6b1b4f8771eb
-      findings:
-        - shape: card
-          law: contexts/ui/content.md
-          says: Dòng "1/1 thẻ" trước khi trả lời đọc như đã xong.
-          root: page
-          verdict: fixed
-        - shape: card
-          law: contexts/ui/presentation.md Space
-          says: Dòng "Bộ thẻ · …" thụt vào so với câu hỏi.
-          root: page
-          verdict: fixed
-        - shape: card
-          law: contexts/ui/content.md
-          says: Lời nhắc phím Space và phím tắt hiện ở 390, nơi không có bàn phím; đã ẩn ở bề rộng điện thoại
-            (sửa ở vòng 2).
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:22.203Z
-      shots:
-        card.1440: 279e9ee092ee429e214071e06ca3786e81364e0c7ba239be779f1d6014c3a32a
-        card.390: 5e43bac420289f73b523b28c7697665c7a7bd0313c53284209b30f9ddab66465
-        summary.1440: 956d23e4293b453a4105aecdd6f94bd4839d38237bcad2bb89044b8c809496b9
-        summary.390: 3245a13fc7b32b7e0ae8a49da79d5a4a3c095258942b6143b71e5be38be9a1b8
-        empty.1440: 555cfe34318fbb1c593cf425ca435be23f57c6b685c16a24ffa6251ed0a96f5a
-        empty.390: 12f65aa9af7d836f7c83a7eb3dd261572039fd77e59f744f471870c691905da7
-      findings:
-        - shape: card
-          law: contexts/ui/content.md
-          says: Lời nhắc phím tắt nay ẩn ở 390.
-          root: page
-          verdict: fixed
-        - shape: card
-          law: contexts/ui/composition.md
-          says: Nguồn thẻ và loại câu hỏi dính nhau ở 1440, thành hai dòng ở 390 (phần chung ReviewItemCard,
-            đã ghi SHARED-NEXT3.md).
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:05.998Z
-      shots:
-        card.1440: bd97a51fa3c4ddc505ac3ffe2b5029b1d5f2199a2378d1c433482621c648a47c
-        card.390: 0e302c53047842b4a88fec40a2d0d4ea3ff88dffb45c2118b63360a1ecd83c86
-        summary.1440: 754ecda4a28046fdd19fc20f98735a2b3692b8e342095bcc2a4668cb5b07660c
-        summary.390: 3245a13fc7b32b7e0ae8a49da79d5a4a3c095258942b6143b71e5be38be9a1b8
-        empty.1440: 5832075b8cae06e8ad063475bbc14213cf58259b630ca350933f129f556bd194
-        empty.390: 12f65aa9af7d836f7c83a7eb3dd261572039fd77e59f744f471870c691905da7
+        card.1440: d0326b39575f867ce1850651853f9645d56602697b040ea74a61449b52305f75
+        card.390: 181f52ac0f37c1c400222f13e1b70e77785f57b888d88593de2425bb2684e8bd
+        summary.1440: 4f2283c922a8c026ef395497e9d05e0a82a7889eb8b7ec123b8f34d1aca4c1f7
+        summary.390: f332a2175f8da57f28355aa5d97d9f0faf2b0b3654d1df586d734abcd2fb4399
+        empty.1440: 9abc53b0c25a96ffb096eb07533065d39ebd17bb7ec1b50bd7ff696670c01f73
+        empty.390: c4675c9d6d188eb9121ed30ad2eeabedf85b13a4d3073ad2b7ea06ab917a5707
       findings: []

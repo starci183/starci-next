@@ -7,6 +7,8 @@ type FieldDialogProps = {
     readonly title: string
     readonly description: string
     readonly triggerLabel: string
+    /** How the row's button is drawn: `primary` when the editor is the page's next step; `border` when left out. */
+    readonly triggerVariant?: "border" | "primary"
     readonly cancelLabel: string
     readonly saveLabel: string
     readonly fieldLabel: string
@@ -19,6 +21,8 @@ type FieldDialogProps = {
     readonly problem?: string
     readonly onValueChange: (value: string) => void
     readonly onCancel: () => void
+    /** Runs each time the editor opens. */
+    readonly onOpen?: () => void
     /** Sends the text; false keeps the dialog open, because the text was not taken. */
     readonly onSave: () => boolean
 }
@@ -29,8 +33,11 @@ export const FieldDialog = (props: FieldDialogProps) => (
         title={props.title}
         description={props.description}
         closeLabel={props.cancelLabel}
+        onOpenChange={(isOpen) => {
+            if (isOpen) props.onOpen?.()
+        }}
         trigger={
-            <Button variant="border" isPending={props.isSaving}>
+            <Button variant={props.triggerVariant ?? "border"} isPending={props.isSaving}>
                 {props.triggerLabel}
             </Button>
         }

@@ -75,7 +75,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:07.334Z
@@ -100,4 +100,46 @@ review:
         none-added.390: ca1c168a7a2e1f74e73cbb96e8167e16b215979a209166e7a108a90ae94f48cd
         empty.1440: 4fc6586e90473df033ec6e4c29f26c04c3a660d06819a909b7dfe6bd2b93b672
         empty.390: f5b3090ee7b2403b6a78a9803abe8850e2dc2e67b2b4a64fb0594443e0a417a5
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:57:52.408Z
+      shots:
+        list.1440: 1eff31ba24ffcb69fa2bfba4779649988df7d921b7cd9605c804ee89c6690ff4
+        list.390: 84df637329e298b49854c882d7cd4f5cbbb4ee155f48e91f96cb6d8286c77379
+        just-added.1440: 8c7ebe564c7115cd3138a27ee0e38ed6f317cc7d70485c4032e19c55bb07ad77
+        just-added.390: 75bb48d217cd632bc5b372d13d8d62604da94b573c5d8e69daa75bc2cc0c6f56
+        none-added.1440: bf151f442eb61fc3718a8e33f36218fa2d047868ae8d640d1632f1de07511404
+        none-added.390: e8982f4f278e6d61cf2f75639a8d8b8804a31860407df7d1fc24717804c56b37
+        empty.1440: 602d48c054cd1bcbf9ea3eb4ecdab74e11eb62d203f6384d0ea8b3da0dde5dd5
+        empty.390: f5b3090ee7b2403b6a78a9803abe8850e2dc2e67b2b4a64fb0594443e0a417a5
+      findings:
+        - shape: list
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tiêu đề Bộ thẻ đứng ngay dưới tên trang Bộ thẻ ôn tập nên cùng một danh sách có hai tên.
+          root: page
+          verdict: fixed
+          why: Bỏ tiêu đề danh sách, tên trang đã gọi tên nó
+        - shape: just-added
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tiêu đề Bộ thẻ đứng ngay dưới tên trang Bộ thẻ ôn tập nên cùng một danh sách có hai tên.
+          root: page
+          verdict: fixed
+          why: Bỏ tiêu đề danh sách, tên trang đã gọi tên nó
+        - shape: none-added
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tiêu đề Bộ thẻ đứng ngay dưới tên trang Bộ thẻ ôn tập nên cùng một danh sách có hai tên.
+          root: page
+          verdict: fixed
+          why: Bỏ tiêu đề danh sách, tên trang đã gọi tên nó
+    - n: 4
+      at: 2026-12-23T09:57:57.598Z
+      shots:
+        list.1440: 643d952b4dec1a955d365c9a9157de469c8a64cfd46e3a4a4134575373256686
+        list.390: 33294e02fef8466e726f7320dcfec838f3e91ff3e94da271571c7891973055b0
+        just-added.1440: 9e386d1636a82e313a06c5d10eb8aa14893f9d0fc7d43964f54ba33c7c8f8ba1
+        just-added.390: e3a57e99c35fc250a3eb3ecb630b4e0b207c2b3a7170a5557f4bbede0c596056
+        none-added.1440: 8319eb768091ce0c66374ba5c0846f1afda49447c178f0256e408b14f4476b48
+        none-added.390: f283565031adda4b1ca96da0a991305d0ec6189ad2bb3adfed2a03f6ff1ec6b9
+        empty.1440: f87e54935f6baf51c38c1245db004e6de5cdea58a365cd8eca775c3b8dcd7617
+        empty.390: 77ff692357efd55cd1730b170a1e182e5c5b70d5e32fc942ee76083cbc10d1a3
       findings: []

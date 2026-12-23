@@ -140,7 +140,7 @@ export const projectMilestoneViewOf = (
     format: Formatter,
     read: ProjectMilestoneRead,
 ): ProjectMilestoneView => {
-    const isDone = read.milestone.conceptCount > 0 && read.milestone.provedCount === read.milestone.conceptCount
+    const isDone = read.milestone.state === "done"
     const isTodo = !isDone && read.milestone.state === "todo"
     const openLabel = isTodo ? "milestone.conceptState.todo" : "milestone.stateOpen"
     const openState = isTodo ? undefined : "inProgress"

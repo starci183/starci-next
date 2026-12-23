@@ -63,7 +63,8 @@ const rowOf = (row: ProjectRowView, progressLabel: string, isLoading: boolean): 
         description: [row.kindLabel, row.repo, row.milestone, row.ciState === undefined ? row.ci : ""].filter((part) => part.trim() !== "").join(" · "),
         leading: { icon: ProjectsGlyph },
         ...(row.ciState === undefined ? {} : { badges: [{ label: row.ci, state: row.ciState }] }),
-        value: row.progress,
+        // In the trail, not `value`: a row with no badge keeps a value at its end, so the count would change place from row to row.
+        meta: { text: row.progress },
         detail: (
             <Meter
                 label={progressLabel}

@@ -68,63 +68,27 @@ considered:
       nay được hiện
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:02:11.695Z
+      at: 2026-12-23T04:56:39.978Z
       shots:
-        form.1440: 443d2a9b17a484b233171e53824d4a9da251d595a866a7688c1c57ca15b613c3
-        form.390: 336021690d1c5925aad4be462e15e72472cd4fdde72198910cb8f0af2951c87e
-        created.1440: 40fca5ee06b142beb70f5e419e29b87e84f9b0e7ca4ea3684418d09880fcae2c
-        created.390: e1491ac5431af83c4b968fcb7725b4615836e512b354dc4cbe6e79c80b5fad58
-      findings:
-        - shape: created
-          law: DISCIPLINE-1
-          says: Sau khi tạo, đầu trang vẫn dặn cách điền biểu mẫu; đã bỏ.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:14:17.498Z
-      shots:
-        form.1440: d713970e9dc16c36c9aa908b05fcf1921ae88f26191cf8f9235d44dbd82189dd
-        form.390: e9b74be4ea3394118c31d7adb0a2bb01ce2ec5ae797daedefd66004fb1c9eaac
-        created.1440: aa0688d17583ab52ba0115ebb955b0f9529642cba00bb9fa74ce056b8a6c1acb
-        created.390: 6ff282fc3ad83acb9a5ca54218f7b07b1df28df5267fb3c276742d28cff5e740
-      findings:
-        - shape: created
-          law: contexts/ui/situations.md
-          says: Terminal cắt dòng lệnh giữa cột ở 390 ("đang / luyện").
-          root: grammar
-          verdict: kept
-          why: Do Terminal của Grammar xuống dòng; đã ghi vào GRAMMAR-NEXT2.md.
-    - n: 3
-      at: 2026-12-22T19:02:36.783Z
-      shots:
-        form.1440: 733d30e636e44ea3745ca845400163350c835fab53d6ef9bfe2f82c17f91abec
-        form.390: a5971e01fbc502532517e282b22fa323b172b9346e59d49794c25e290db97170
-        created.1440: 330756a1360724a7af45243f896dcd320de0d391de99704eb6055c603a566486
-        created.390: 5e1905370be5869ccd248faa4792680ae38e264577d6e65613c1b20e0ceb9c55
-      findings:
-        - shape: created
-          law: contexts/ui/situations.md
-          says: Terminal cắt dòng lệnh giữa cột ở 390 ("đang / luyện").
-          root: grammar
-          verdict: fixed
-        - shape: form
-          law: contexts/ui/presentation.md#space
-          says: Nút Huỷ đứng sát nút Tạo dự án hơn mọi cặp nút khác; nay cùng khoảng cách (sửa ở vòng 3).
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:30.026Z
-      shots:
-        form.1440: 95d4441297367c5b7cad4ce2871d586fe32cafa3651b40e035da701c52cf9bbd
+        form.1440: 63ff62198d8f360f8b55554f221aed1409726475d2751d4c1e9f95b54e8c9fe9
         form.390: b48f99f65c423712e07159cb33131bc31405fa775eed36d5bd892a71256357fb
         created.1440: be169eeeaba939cf9fc9d87c268f9ee212c39e83b165172e6504f22f4d915508
         created.390: 031d85ce4227e9841f7dc5f5db073c1e99d779c9ea45db5778b5430232f093a0
       findings:
         - shape: created
-          law: Terminal
-          says: 'Ở 390 Terminal cắt chữ ở mép phải: "đang luyện" chỉ còn "đang luy", không có dấu hiệu cuộn ngang.'
-          root: grammar
+          law: contexts/ui/content.md
+          says: Bí mật CI mẫu là "sk_demo_9a1f", một giá trị người dùng thật không bao giờ thấy; mẫu nay đúng
+            dạng 64 ký tự.
+          root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-23T09:57:43.743Z
+      shots:
+        form.1440: fc4b661287eb8a853a2a36c800cdc1e8a0e8a7ce6712fd589d6fde09979c3749
+        form.390: 4016f3fb9da2d8064a66be95d1175ab640651e4d79dcbc349f07adb52e71b027
+        created.1440: 182c9d13ad41abbcba2b3f54417f45a18755c79201f45eab2f45756c38b36172
+        created.390: 72e1862c7d07a82fd9c2959f1138c44ab9de2e3bdcc3d1aacbc9fc84bc1b8f22
+      findings: []

@@ -164,8 +164,7 @@ const DeckList = (props: DeckListProps) => {
     return (
         <Section
             kind="list"
-            title={labels.listTitle}
-            headingLevel={2}
+            ariaLabel={labels.listTitle}
             isLoading={props.isLoading}
             filter={
                 <Cluster gap="inline" wrap justify="between" align="center">

@@ -39,14 +39,14 @@ parts:
       - Mở một milestone
   attestation:
     title: Chứng thực
-    shows: kho mã và CI, chữ trên nền
+    shows: CI có chữ ký, chữ trên nền
     why: trạng thái chỉ đọc
     place: open
     was:
       - s3
   proof-runs:
     title: Chạy bằng chứng
-    shows: địa chỉ deploy (Đổi mở hộp thoại), kiểm tra từ server, máy của bạn, bí mật CI
+    shows: repo và địa chỉ deploy (Đổi mở hộp thoại), kiểm tra từ server, máy của bạn, bí mật CI
     why: giá trị đổi ít, lệnh chạy theo hàng; probe đỏ thì nút Chạy kiểm tra chỉ ở cảnh báo đầu trang
     place: setting
     answer: https://api.booking.minhan.dev · 1/2 probe đạt
@@ -54,6 +54,7 @@ parts:
       - s2
       - s3
     actions:
+      - Đổi repo
       - Đổi địa chỉ
       - Lưu địa chỉ
       - Chạy kiểm tra
@@ -96,41 +97,25 @@ considered:
       bốn ô trạng thái và cột phải"
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:02:12.830Z
+      at: 2026-12-23T04:56:41.399Z
       shots:
-        project.1440: 1caa3b5b8508eaaffc8d49ca1d3e66b80ebcc9e273a4e5dd91210ad08cb43f13
-        project.390: 6ffbe4df48740991748dfdaea464fc434b5737f1fdb095aeecaadd8b08b78ddd
-      findings: []
-    - n: 2
-      at: 2026-12-22T18:14:18.770Z
-      shots:
-        project.1440: 3f07c6680efb4523fcea9d5a1ee2b48211512955a002a5d031c53965e4d6884c
-        project.390: 96b269ea70c31d33175c80f3539d744223f0199e79506bd9c565841bbedadd9f
-      findings:
-        - shape: project
-          law: CONTENT-1
-          says: 'Một thứ hai tên: "địa chỉ đã triển khai" ở đây, "địa chỉ deploy" ở trang tạo và concept; đã
-            dùng một tên (sửa ở vòng 2).'
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:38.244Z
-      shots:
-        project.1440: 1c1068fb6b5bd4b0487e161b82438ce3eb0d72a16253ca7d13ebf78135680eaa
-        project.390: a24782e7e0d07914d75c65c4c932681413e00e2b70e8eaa0115dfd4bd2294cb0
-      findings:
-        - shape: project
-          law: CONTENT-1
-          says: 'Một thứ hai tên: "địa chỉ đã triển khai" ở đây, "địa chỉ deploy" ở trang tạo và concept; đã
-            dùng một tên.'
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:31.296Z
-      shots:
-        project.1440: 1ca32370847c0f2aecdee46297533f5dbee71dba6998f8ce9f68ab460f18d539
+        project.1440: 0ab3662e6189d099159264d3c2ff7c91bf556712c971fa50a62b13603b8a1c2f
         project.390: cecc46a24dbeba657b7b369ee0ef587c29e47b9fdf7ab679531a9dd73bdc679f
+      findings:
+        - shape: project
+          law: LAYOUT-7
+          says: '"1/2 probe đạt" nói hai lần, ở hàng Kiểm tra từ server và ở dòng đóng Kết quả từng probe; giữ
+            vì dòng đóng phải nói sẵn câu trả lời.'
+          root: page
+          verdict: kept
+          why: Luật fold-shape bắt mỗi dòng accordion đóng có summary; bỏ đi thì lint lỗi, đổi sang câu khác
+            là đặt thêm chữ mới.
+    - n: 2
+      at: 2026-12-23T09:57:45.056Z
+      shots:
+        project.1440: 9c36b8b0f8fec837312685d383cf735b48e4fc4f39913b1fefa041f2e3e990c3
+        project.390: ab7c4064f40dc5b1d975f6da537c5b408cb762f23dc4d971e6786ebb983b38d4
       findings: []

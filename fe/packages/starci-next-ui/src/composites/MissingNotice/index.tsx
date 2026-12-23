@@ -4,7 +4,7 @@ import { EmptyNotice, Stack } from "@starci/grammar/common"
 /** Props for {@link MissingNotice}: the words of a thing the back end said is not there, and the way back. */
 export type MissingNoticeProps = {
     readonly message: string
-    readonly description: string
+    readonly description?: string | undefined
     readonly backLabel: string
     readonly backHref: string
     /** Why there is nothing to draw: the thing is gone (the default) or closed to the viewer. Neither is retried. */
@@ -25,7 +25,7 @@ export const MissingNotice = (props: MissingNoticeProps): ReactElement => {
             isError
             reason={props.reason ?? "missing"}
             message={props.message}
-            description={props.description}
+            {...(props.description === undefined ? {} : { description: props.description })}
             // A notice of a failed read draws a link only for its way back.
             secondary={{ label: props.backLabel, href: props.backHref }}
         />

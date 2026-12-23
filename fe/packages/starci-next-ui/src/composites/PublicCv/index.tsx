@@ -1,6 +1,7 @@
-import { Avatar, Button, Cluster, CopyField, Drawer, Heading, Image, Popover, Stack, Text } from "@starci/grammar/common"
+import { Avatar, Button, Cluster, Heading, Stack, Text } from "@starci/grammar/common"
 import { BrandLockup } from "../BrandLockup"
 import { LanguageMenu } from "../LanguageMenu"
+import { ShareAction } from "./share"
 import type { PublicCvLabels, PublicCvScreenView, PublicCvShareLabels, PublicCvTopBarData } from "./types"
 
 /** Props for {@link PublicCvTopBar}. */
@@ -19,22 +20,6 @@ interface PublicCvHeroProps {
     readonly previewSrc: string
     readonly canShare: boolean
     readonly onShareNative: () => void
-    readonly isPhone: boolean
-    readonly isShareOpen: boolean
-    readonly isLoading: boolean
-    readonly onSetShareOpen: (isOpen: boolean) => void
-}
-
-interface ShareBodyProps {
-    readonly share: PublicCvShareLabels
-    readonly labels: PublicCvLabels
-    readonly url: string
-    readonly previewSrc: string
-    readonly canShare: boolean
-    readonly onShareNative: () => void
-}
-
-interface ShareActionProps extends ShareBodyProps {
     readonly isPhone: boolean
     readonly isShareOpen: boolean
     readonly isLoading: boolean
@@ -63,81 +48,7 @@ export const PublicCvTopBar = (props: PublicCvTopBarProps) => {
     )
 }
 
-const ShareBody = (props: ShareBodyProps) => (
-    <Stack gap="row">
-        <CopyField
-            label={props.share.linkLabel}
-            isLabelHidden
-            value={props.url}
-            copyLabel={props.labels.copy}
-            copiedLabel={props.labels.copied}
-            copyErrorLabel={props.labels.copyError}
-        />
-        <Cluster gap="inline" wrap align="center">
-            {props.share.targets.map((target) => (
-                <Button key={target.id} variant="border" href={target.href} target="_blank" rel="noreferrer">
-                    {target.label}
-                </Button>
-            ))}
-            {props.canShare ? (
-                <Button variant="border" onPress={props.onShareNative}>
-                    {props.share.other}
-                </Button>
-            ) : null}
-        </Cluster>
-        <Text tone="muted">{props.share.previewTitle}</Text>
-        <Image src={props.previewSrc} alt={props.share.previewAlt} ratio="16:9" fit="cover" />
-    </Stack>
-)
-
-const ShareAction = (props: ShareActionProps) =>
-    props.isPhone ? (
-        <>
-            <Button variant="primary" isLoading={props.isLoading} onPress={() => props.onSetShareOpen(true)}>
-                {props.labels.share}
-            </Button>
-            <Drawer
-                title={props.share.title}
-                closeLabel={props.share.closeLabel}
-                placement="bottom"
-                showHandle
-                isOpen={props.isShareOpen}
-                onOpenChange={props.onSetShareOpen}
-            >
-                <ShareBody
-                    share={props.share}
-                    labels={props.labels}
-                    url={props.url}
-                    previewSrc={props.previewSrc}
-                    canShare={props.canShare}
-                    onShareNative={props.onShareNative}
-                />
-            </Drawer>
-        </>
-    ) : (
-        <Popover
-            title={props.share.title}
-            placement="bottom"
-            trigger={
-                <Button variant="primary" isLoading={props.isLoading}>
-                    {props.labels.share}
-                </Button>
-            }
-            isOpen={props.isShareOpen}
-            onOpenChange={props.onSetShareOpen}
-        >
-            <ShareBody
-                share={props.share}
-                labels={props.labels}
-                url={props.url}
-                previewSrc={props.previewSrc}
-                canShare={props.canShare}
-                onShareNative={props.onShareNative}
-            />
-        </Popover>
-    )
-
-/** Renders the CV owner hero section with avatar, metadata, share sheet. */
+/** Renders the CV owner hero section with avatar, metadata and, once there is a line to show, the share sheet. */
 export const PublicCvHero = (props: PublicCvHeroProps) => (
     <Stack gap="row">
         <Cluster gap="inline" align="center" wrap={false}>
@@ -161,19 +72,21 @@ export const PublicCvHero = (props: PublicCvHeroProps) => (
                 )}
             </Stack>
         </Cluster>
-        <Cluster gap="inline">
-            <ShareAction
-                share={props.share}
-                labels={props.labels}
-                url={props.url}
-                previewSrc={props.previewSrc}
-                canShare={props.canShare}
-                onShareNative={props.onShareNative}
-                isPhone={props.isPhone}
-                isShareOpen={props.isShareOpen}
-                isLoading={props.isLoading}
-                onSetShareOpen={props.onSetShareOpen}
-            />
-        </Cluster>
+        {props.view.total === 0 && !props.isLoading ? null : (
+            <Cluster gap="inline">
+                <ShareAction
+                    share={props.share}
+                    labels={props.labels}
+                    url={props.url}
+                    previewSrc={props.previewSrc}
+                    canShare={props.canShare}
+                    onShareNative={props.onShareNative}
+                    isPhone={props.isPhone}
+                    isShareOpen={props.isShareOpen}
+                    isLoading={props.isLoading}
+                    onSetShareOpen={props.onSetShareOpen}
+                />
+            </Cluster>
+        )}
     </Stack>
 )

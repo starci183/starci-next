@@ -73,7 +73,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:11.047Z
@@ -86,4 +86,28 @@ review:
         nothing.390: 33d7db904c43d65fa8e677a73eba7709411a7850bea41ef3a51757cc493d95cc
         first.1440: ddbaec7ebb440dbc5f0ce1f72b49617d4188f2dfc69e066b5a1d91482a9ae216
         first.390: 977aaedb6bc17bbd94b3e1872be2cde654893eabe00b3579e16b9b15cba6b7bd
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:56:38.311Z
+      shots:
+        due.1440: 585918972c1a113a253350a7d25724f1b4f0e3b7a95542940fcffd4cb9683d5f
+        due.390: 2ec58169189f87438364b8163d1cff9798656b5ebe0fe034bfde2e3f60e99276
+        done.1440: 5ea061d743d086718cad9b7578ffc3a5d7ea7655ec5d054cbefdda17dbb2da2f
+        done.390: 265808b3d92c3ddcbe197ad8bba871e7120a4e609dc5549c08570f0fc18ddfb1
+        nothing.1440: 681c6869fdbbf6865df4738f8b799961cec7bdbc67c876467e376621104a1ec4
+        nothing.390: f38fdba26aa7fcfd55e4ea97a9da7341e53d10dcc56d33bcece0fffc9d4438b4
+        first.1440: 2874268ac96159ebaf1bcfe816fc46d770b56f3b70207dcdf49b4848c0d9734e
+        first.390: 457bcda9869dd5dc903c22a1e8441aa691970520fdc89e70d9608fb580a2bace
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:38.905Z
+      shots:
+        due.1440: 7305a7bced10b38d9047cb01221742dc8a8f1e6fb358aa53f7852fad3a4ee501
+        due.390: 5b34ac26a791126af4701536daeb2114f4a5e86f3976cbac8c592308e451c846
+        done.1440: 68a131115a68d7d113df1aa056e7816b67e03dc18981d49ec4662f0b69993e31
+        done.390: 4e1ea716248531110b84a17e88a826d23165db6e40a16b899908f5b2f6c8683e
+        nothing.1440: 68ade134bf1f59f90c526ad7948c25603eb82120efe980bd8ad0f4943e58db54
+        nothing.390: 78643371c2221809b78193936c129f392b6475d29a6cef9cd605cdc0deeb4762
+        first.1440: be218d05b12e289c069a2f9f332a5ec9040f7ce14bd4b39b48a33bdd6e03de85
+        first.390: edf26df6811f9717fa4a989962f5f403d6f5d7a20bec7fe1a89dbf3e9f7feb70
       findings: []

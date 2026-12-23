@@ -1,4 +1,4 @@
-import { Cluster, Link, Stack, Text } from "@starci/grammar/common"
+import { Link, Stack, Text } from "@starci/grammar/common"
 import type { CourseProductionLinkView, CourseProductionVariantView } from "./types"
 
 type LinksProps = { readonly links: ReadonlyArray<CourseProductionLinkView>; readonly externalHint: string }
@@ -47,17 +47,22 @@ const LANG_ICONS: Readonly<Record<string, string>> = {
 /** The name of one technology. Names only: Grammar's logo chip has a size only inside a diagram, here it left an empty slot. */
 export const techNameOf = (icon: string): string => TECH_NAMES[LANG_ICONS[icon] ?? icon] ?? icon
 
-type VariantsProps = { readonly variants: ReadonlyArray<CourseProductionVariantView>; readonly soon: string }
+type VariantsProps = {
+    readonly variants: ReadonlyArray<CourseProductionVariantView>
+    readonly label: string
+    readonly soon: string
+}
 
-/** Language folders for the StarCi standard repo. */
+/** Language folders for the StarCi standard repo, under their name, one line like the stack under it. */
 export const Variants = (props: VariantsProps) => (
-    <Cluster gap="row" align="center">
-        {props.variants.map((variant) =>
-            variant.status === "ready" ? (
-                <Text key={variant.lang} tone="muted">{variant.label}</Text>
-            ) : (
-                <Text key={variant.lang} tone="muted">{`${variant.label} · ${props.soon}`}</Text>
-            ),
-        )}
-    </Cluster>
+    <Stack gap="inline">
+        <Text as="p" role="label.item">
+            {props.label}
+        </Text>
+        <Text as="p">
+            {props.variants
+                .map((variant) => (variant.status === "ready" ? variant.label : `${variant.label} (${props.soon})`))
+                .join(" · ")}
+        </Text>
+    </Stack>
 )

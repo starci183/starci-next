@@ -69,7 +69,7 @@ considered:
     why: Đầu trang trả lời máy đang sai gì và sửa thế nào
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:20.768Z
@@ -77,3 +77,15 @@ review:
         use.1440: 0e956f4cab1211d0e9635e31edc469c2ecfcec4f6f258be3c8257ff8a289e215
         use.390: 9525d0889295331d9e5221b5dcfc969f222631bc534e3b1cec9f56a1db773299
       findings: []
+    - n: 2
+      at: 2026-12-23T09:57:40.459Z
+      shots:
+        use.1440: 04aac2330ef54e008645191a2761c27e70e2252b4589b9f4f2fe71c00dd9eff5
+        use.390: 07dee21c7145f0c1c2ceef518bfcf5428d456465ecfb1fe1e4c39476aac45f45
+      findings:
+        - shape: use
+          law: DISCIPLINE-1
+          says: "Ở 390 lệnh trong ô sao chép bị cắt giữa (\"doctor --t…l claude\"), người đọc không thấy được cả lệnh."
+          root: grammar
+          verdict: kept
+          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."

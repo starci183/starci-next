@@ -33,7 +33,6 @@ export const summariesOf = (
         install: t("installSummary", { count: install.steps.length }),
         errors: t("errorsSummary", { count: install.errors.length }),
         rules: t("rulesSummary", { allowed, denied: rules.length - allowed }),
-        mcpCommands: t("mcpCommandsSummary"),
     }
 }
 

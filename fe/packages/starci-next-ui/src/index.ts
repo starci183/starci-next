@@ -1,4 +1,5 @@
 export { categoryArt, explainerArt } from "./leaves/Art"
+export { isGithubRepository } from "./composites/RepoCard"
 export { BrandLockup } from "./composites/BrandLockup"
 export { ErrorNotice } from "./composites/ErrorNotice"
 export { RELAY_INSTALL_COMMAND } from "./composites/NoMachineNotice"
@@ -126,9 +127,10 @@ export type {
     LessonLabActions,
     LessonLabLabels,
 } from "./composites/LessonLabPanel"
-export { DoneIcon } from "./leaves/Icon"
+export { DoneIcon, PreviewTickGlyph } from "./leaves/Icon"
 export { AuthSentSteps } from "./composites/AuthSentSteps"
-export { AuthLinkNotice } from "./composites/AuthLinkNotice"
+export { AuthNewLinkForm } from "./composites/AuthNewLinkForm"
+export type { AuthNewLinkFormView, AuthNewLinkNotice } from "./composites/AuthNewLinkForm"
 export { AuthPasswordLength } from "./composites/AuthPasswordLength"
 export type { NarrationTerm, NarratorView } from "./composites/Narration"
 export { CourseIntro, CourseIntroLab } from "./composites/CourseIntro"
@@ -178,15 +180,13 @@ export type {
 } from "./composites/CourseCatalog"
 export { CourseLessonLab } from "./composites/CourseLessonLab"
 export type { CourseLessonLabData, CourseLessonLabHandlers } from "./composites/CourseLessonLab"
-export { DevicesCommands, DevicesConnectDialog, DevicesCreatedToken, DevicesCreateDialog } from "./composites/Devices"
+export { DevicesConnectDialog } from "./composites/Devices"
 export type {
     DeviceRow,
     DevicesInstallGuide,
     DevicesLabels,
     DevicesPairBaseProps,
     DevicesRule,
-    DevicesTab,
-    TokenRow,
 } from "./composites/Devices"
 export { PracticeSolutionTab, PracticeSubmissionsTab } from "./composites/Practice"
 export { PracticeNotice, PracticeProblemSide, PracticeWorkSide } from "./composites/Practice/parts"
@@ -248,3 +248,5 @@ export type {
 export { DocSections } from "./composites/DocSections"
 export { DoctorCheck } from "./composites/DoctorCheck"
 export { StateMark } from "./composites/StateMark"
+export { HarnessRepositoryDialog, HarnessRepositorySetting } from "./composites/HarnessRepository"
+export { DocumentChoice } from "./composites/DocumentChoice"

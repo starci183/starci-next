@@ -32,11 +32,23 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T22:40:32.497Z
       shots:
         editor.1440: 5a62941da6fbd5f8f8b1cd22b2247f87be6d5f4364539ffc4cf87f284a63c317
         editor.390: f15f0de93c12f0065218785b29439c918b4c4ab612c80b978ae060d824b66d78
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:57:25.870Z
+      shots:
+        editor.1440: bdfab5df63f482eeb097203188449ebcfa3d11d7682b9c253adb7a892de589c9
+        editor.390: f9455e9d82812e0013d645d496df541acdc4d7ba4472369db5c8329e40fbe263
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:58:31.427Z
+      shots:
+        editor.1440: 41391e8587558ee15d0bcd7afc49789016914d08e1561dd1c78963064ec45aed
+        editor.390: 4539284897ce70356573387e97940d35b72234cd7c733de57c97f78a903e2db7
       findings: []

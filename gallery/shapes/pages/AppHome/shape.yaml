@@ -86,11 +86,23 @@ considered:
       thẻ, chỉ SlotView rẽ nhánh tải"
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:12.257Z
       shots:
         column.1440: aad62b1c7bde453095d73bdcbc9b63e6af4bd0f66cc564f6042ee4ac8149dd07
         column.390: 5ab6fc43b33f7e30c4a738590e6ac8bf045f2b005148f62e4b1bf7ed6d0764b6
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:58:52.906Z
+      shots:
+        column.1440: 5c92cef8f0f62fe782bac33e5e3f04f1817abf1d2a1eb5c4bc5498991f7f1110
+        column.390: fdbd4b0e68dac0feb9d13ef2e103eae19ba456260d514ffcd62c421ded663bac
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:59:41.553Z
+      shots:
+        column.1440: c67d76d7e804ed178bfbba783634d0e340d5ab0220d7465a0cc313113e2a9226
+        column.390: 17b06862369cb779f89b328b26a5b3f353704c08dae5303388f1c36511e426e6
       findings: []

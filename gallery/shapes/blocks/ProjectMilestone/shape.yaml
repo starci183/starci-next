@@ -69,7 +69,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:50.852Z
@@ -95,3 +95,33 @@ review:
         locked.1440: 1f9d3424106294bc6cd6d8a2820e89c7b623b582db815d90012f8e0e0a2032a8
         locked.390: 1ea7222d873635574c8bd68820fe9c85abacc251b4da0a82033007b68ac86252
       findings: []
+    - n: 3
+      at: 2026-12-23T04:57:28.286Z
+      shots:
+        in-progress.1440: e2f51eb2088555fd51255bfe5a81d953ce7569eaa3d253d0787ca1162920802b
+        in-progress.390: a94fd96d7e093e39c3843e62bfb0a731fadfa5105065aa3e9d3a55246e2cd421
+        concept-red.1440: 65a56eb37fcae5ec6e31a98db85999103a9efeaeb6a371d96017bc67ffabf836
+        concept-red.390: 82d648db416596ba8649d9be29df478be2ab012e8ef5e512563a30869edb14e6
+        nothing-run.1440: ffa32a4accb79bc797031aa5bc70f473413eb94b1c2dc779843261c797bed59d
+        nothing-run.390: 3d8e9b84d4463d08f66a9259b6ed16a510fd03a7affc917002f937283402b1d4
+        locked.1440: 1f9d3424106294bc6cd6d8a2820e89c7b623b582db815d90012f8e0e0a2032a8
+        locked.390: 1ea7222d873635574c8bd68820fe9c85abacc251b4da0a82033007b68ac86252
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:58:33.747Z
+      shots:
+        in-progress.1440: 195116305e5a3431991d50a8006ea602f145c3a0c44e205ebe657752c30f0873
+        in-progress.390: cc83ca9baff6b00fb69f3b3e966cb02968bb47ffd66a7f82a923a509fb1be096
+        concept-red.1440: 94458a9392a382bbfadb471596995300f70e2a5d0bc7d1be5a588d71d69075b1
+        concept-red.390: dc6bce2122b6d84770db45d4f2aade3628f0a709280ecbf82d7149a6ab808e55
+        nothing-run.1440: ea7b6a9ff3817995c6bdfc06d845b7256ce6948b158eecf098f0d7f0c01fcd84
+        nothing-run.390: fa3253c7b0abe2af91f895d323bc9fcdcfb113226fe790722208e80669ade8d5
+        locked.1440: 144103f17595dce48151be754a639c7c05100f5026f442524f8fca5b90c48c62
+        locked.390: 15e96e9533c495f5bf8835a5dc16a976f4a2f9ef08de6c4d3739b2346dfd695b
+      findings:
+        - shape: locked
+          law: LAYOUT-8
+          says: 'Giữa tiêu đề Milestone và thông báo khoá là một khoảng trống lớn, trang trông như thiếu nội dung (locked.1440 và 390).'
+          root: page
+          verdict: kept
+          why: 'Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ.'

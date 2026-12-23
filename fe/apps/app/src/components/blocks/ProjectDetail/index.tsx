@@ -56,7 +56,7 @@ export const ProjectDetail = (props: ProjectDetailProps) => {
                 isNotFound: isProjectMissing(read.error),
                 fields: {
                     deployed: actions.deployedDraft ?? read.data?.deployedUrl ?? "",
-                    repo: actions.repoDraft,
+                    repo: actions.repoDraft ?? read.data?.repoUrl ?? "",
                     secret: actions.secret,
                     issueWords: issueWordsOf(t, actions.issue),
                     locale,
@@ -76,6 +76,7 @@ export const ProjectDetail = (props: ProjectDetailProps) => {
                 saveDeployed: actions.saveDeployed,
                 repo: actions.setRepoDraft,
                 saveRepo: actions.saveRepo,
+                removeRepo: actions.removeRepo,
                 runProbes: actions.runProbes,
                 sync: actions.sync,
                 rotate: actions.rotate,

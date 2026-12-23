@@ -55,7 +55,7 @@ considered:
     why: Builder không sửa được trong app; chủ sản phẩm đã thấy các khoảng trống trong GRAMMAR-GAPS.
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:03:14.434Z
@@ -86,4 +86,10 @@ review:
       shots:
         sign-in.1440: 0e7885727599c1b104e0e2c97dfd36983ccd5d5f059d121727fb3cc98eea2c65
         sign-in.390: 062bd222cbe6f2bca8f32cb7ca885510705aeb32d2b7034d6b88992bd2f2e31e
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:45.001Z
+      shots:
+        sign-in.1440: 08acd1489e20e02d64703fa2ff96149a2f9d76633f0c0d9fa9945cfe134fbde3
+        sign-in.390: 657c2619f5861b7d299f3438cf49f1f6a1b337c2f1fd0bb9e3ed4f4209abeda8
       findings: []

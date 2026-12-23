@@ -107,7 +107,7 @@ considered:
       run)."
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:33.565Z
@@ -116,4 +116,20 @@ review:
         day.390: 2301c817455e924dd98576f4c3fe5c680f876136ea5b5112be46554e62ca00fa
         first.1440: b8dd51446c9b1a519a151e77e670bb4ff814d37e5d3a0dc150ef02d99b54ff5f
         first.390: 3d8f8e705b1f0b05f8257b9c4a11e4481af18b3e6ba3e97651b1e5a86d8326eb
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:56:39.674Z
+      shots:
+        day.1440: 872c98b227661d603859959428256aa702fbc0eca4847ac40a0b539ac6499dbf
+        day.390: 9f452fb57092b45a3af2095fa9d034ef4a8b5b302380e38ae5d5d8b0890952da
+        first.1440: dedc769a4006efa490f7f6feef25ccec44fc233a67d002faa8ed01c88d3f49a2
+        first.390: 7c57eb85d21ffcc6cffc9a15ecd58e0e3c1d8421d5e5cc76fe2f1074cfc05c97
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:40.099Z
+      shots:
+        day.1440: 5e6dd8535a19c5ecc5aaf022eced62aee8e42f654b4726d73d77a5dbce98ecec
+        day.390: 2ab2b32a4feb28f95284fc6d64ac68c7acdaf1e64d6d1a362889e569f5b0f35e
+        first.1440: d9d1f95265326977fa3a965683e3bd903c47a8b37a238605b0dcf13e35603465
+        first.390: 078b95b36f5b9b81dea3a904079715f86b493041f6667277829ff41ae007794d
       findings: []

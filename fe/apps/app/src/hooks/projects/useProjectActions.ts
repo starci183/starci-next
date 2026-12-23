@@ -17,10 +17,12 @@ export type ProjectActions = {
     readonly deployedDraft: string | undefined
     readonly setDeployedDraft: (value: string) => void
     readonly saveDeployed: () => void
-    /** The repository address the learner typed; empty while they have not typed. */
-    readonly repoDraft: string
+    /** The repository address the learner typed, or undefined while they have not typed. */
+    readonly repoDraft: string | undefined
     readonly setRepoDraft: (value: string) => void
     readonly saveRepo: () => void
+    /** Removes the repository; the server removes its CI link with it. */
+    readonly removeRepo: () => void
     readonly runProbes: () => void
     readonly sync: () => void
     readonly rotate: () => void
@@ -49,7 +51,7 @@ export const useProjectActions = (projectId: string, onChanged: () => void): Pro
     const sync = useMutateSyncProjectPracticeSwr()
     const rotate = useMutateRotateProjectCiSecretSwr()
     const [deployedDraft, setDeployedDraft] = useState<string | undefined>(undefined)
-    const [repoDraft, setRepoDraft] = useState("")
+    const [repoDraft, setRepoDraft] = useState<string | undefined>(undefined)
     const [issue, setIssue] = useState<ProjectIssue>("none")
     const [probeRun, setProbeRun] = useState<RunProjectProbesResult | undefined>(undefined)
     const [secret, setSecret] = useState<string | undefined>(undefined)
@@ -70,7 +72,11 @@ export const useProjectActions = (projectId: string, onChanged: () => void): Pro
         saveDeployed: () => save(update, { repoUrl: null, deployedUrl: deployedDraft ?? null }),
         repoDraft,
         setRepoDraft,
-        saveRepo: () => save(attach, { repoUrl: repoDraft.trim(), deployedUrl: null }),
+        saveRepo: () => save(attach, { repoUrl: repoDraft?.trim() ?? null, deployedUrl: null }),
+        removeRepo: () => {
+            setRepoDraft(undefined)
+            save(attach, { repoUrl: "", deployedUrl: null })
+        },
         runProbes: () => {
             setIssue("none")
             probes

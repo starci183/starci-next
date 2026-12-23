@@ -12,7 +12,7 @@
     "CreateProject": {
       "data": {
         "createProject": {
-          "ciSecret": "sk_demo_9a1f",
+          "ciSecret": "mau-bi-mat-ci-chi-de-xem",
           "project": {
             "id": "p1",
             "name": "booking-api",

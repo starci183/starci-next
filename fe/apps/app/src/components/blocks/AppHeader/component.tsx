@@ -64,7 +64,7 @@ const ThemeControl = (props: ThemeControlProps) => (
     />
 )
 
-/** The entries of the account menu: the identity row, the plan command, the profile and sign out for a signed-in reader, the way to sign in for any other drawing. */
+/** The entries of the account menu: the identity row, the plan command, the profile and sign out for a signed-in reader; none while the session is unknown (its avatar is disabled) or for a guest, who has no account menu. */
 const accountItemsOf = (props: AppHeaderBaseProps): ReadonlyArray<DropdownMenuItem> => {
     const { shape, props: p } = props
     switch (shape) {
@@ -77,11 +77,11 @@ const accountItemsOf = (props: AppHeaderBaseProps): ReadonlyArray<DropdownMenuIt
             ]
         case "signedOut":
         case "unknown":
-            return [{ id: "sign-in", label: p.signInLabel }]
+            return []
     }
 }
 
-/** The account menu: the signed-in reader's avatar with Premium and sign out, or the guest avatar (disabled while the session is unknown) with the way to sign in. */
+/** The account menu: the signed-in reader's avatar with Premium and sign out, or a disabled avatar while the session is unknown. A guest has none: the bar's own button is the way in. */
 const AccountControl = (props: AppHeaderBaseProps) => {
     const { shape, props: p } = props
     const overflow = useTopBarOverflowEntries()
@@ -95,14 +95,13 @@ const AccountControl = (props: AppHeaderBaseProps) => {
             ]}
             onAction={(id) => {
                 if (id === "sign-out") props.on.signOut()
-                if (id === "sign-in") props.on.signIn()
             }}
         />
     )
 }
 
-/** A guest's way to sign in, in the bar itself; nothing for a signed-in reader or an unknown session. */
-const GuestSignIn = (props: AppHeaderBaseProps) => {
+/** The end of the bar: a guest's way to sign in, or the account menu of a signed-in reader (disabled while the session is unknown). */
+const SessionControl = (props: AppHeaderBaseProps) => {
     switch (props.shape) {
         case "signedOut":
             return (
@@ -112,19 +111,18 @@ const GuestSignIn = (props: AppHeaderBaseProps) => {
             )
         case "signedIn":
         case "unknown":
-            return null
+            return <AccountControl {...props} />
     }
 }
 
-/** The trailing actions, in the shell bar's order: the language menu, the theme switch, a guest's way to sign in, then the account (its menu also carries the custom buttons that left the bar at phone width). */
+/** The trailing actions, in the shell bar's order: the language menu, the theme switch, then a guest's way to sign in or the account (its menu also carries the custom buttons that left the bar at phone width). */
 const Actions = (props: AppHeaderBaseProps) => (
     <>
         <BarWide>
             <LanguageControl language={props.props.language} onChoose={props.on.chooseLanguage} />
             <ThemeControl theme={props.props.theme} onChange={props.on.themeChange} />
         </BarWide>
-        <GuestSignIn {...props} />
-        <AccountControl {...props} />
+        <SessionControl {...props} />
     </>
 )
 

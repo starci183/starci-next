@@ -203,7 +203,8 @@ const BodyByShape = (props: PublicCvBaseProps) => {
                                 isLoading={isLoading}
                                 onSetShareOpen={on.setShareOpen}
                             />
-                            {view.total === 0 ? null : (
+                            {/* A long CV is filtered by source, and its tabs carry the same counts: the figures stand only without them. */}
+                            {view.total === 0 || view.sources.length > 0 ? null : (
                                 <Figures label={data.labels.figuresLabel} view={view} isLoading={isLoading} />
                             )}
                             <LinesSection

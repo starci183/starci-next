@@ -126,12 +126,18 @@ export type ProjectDetailLabels = {
     readonly addAddress: string
     /** The command that attaches the first repository, while the project has none. */
     readonly attachRepo: string
+    /** The title of the editor and its save command, once a repository is attached. */
+    readonly changeRepo: string
     readonly repoText: string
     readonly repoField: string
     readonly repoPlaceholder: string
     readonly saveRepo: string
     readonly saveRepoNeedsUrl: string
-    readonly repoNotAddress: string
+    readonly repoNotGithub: string
+    /** The command that removes the attached repository, and the question asked before it. */
+    readonly removeRepo: string
+    readonly removeRepoTitle: string
+    readonly removeRepoText: string
     readonly cancel: string
     readonly notSaved: string
     readonly probeRowTitle: string
@@ -190,7 +196,8 @@ export type DeployCardProps = CardProps & {
 export type RepoCommands = {
     readonly repo: (value: string) => void
     readonly saveRepo: () => void
+    readonly removeRepo: () => void
 }
 
-/** What the repository editor needs: the words, the field, the busy flags and the commands. */
-export type RepoCardProps = Pick<DeployCardProps, "labels" | "fields" | "busy"> & { readonly on: RepoCommands }
+/** What the repository editor needs: the project, the words, the field, the busy flags and the commands. */
+export type RepoCardProps = Pick<DeployCardProps, "view" | "labels" | "fields" | "busy"> & { readonly on: RepoCommands }

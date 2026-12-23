@@ -60,7 +60,9 @@ export const careerSocketOrigin = (): string => serviceOrigin("career")
 const OPERATION_SERVICE: Readonly<Record<string, ApiService>> = {
     // identity-api
     MyProfile: "identity",
+    ResetLinkUsable: "identity",
     ViewerRoles: "identity",
+    ReviewerNames: "identity",
     SetProfileName: "identity",
     RequestAvatarUpload: "identity",
     ConfirmAvatarUpload: "identity",
@@ -109,6 +111,7 @@ const OPERATION_SERVICE: Readonly<Record<string, ApiService>> = {
     HarnessHub: "career",
     HarnessTrials: "career",
     BindHarnessBuild: "career",
+    RelayDeviceAllowance: "career",
     RelayDevices: "career",
     RelayPairing: "career",
     ConfirmRelayDevice: "career",

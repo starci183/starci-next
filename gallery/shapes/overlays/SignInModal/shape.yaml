@@ -119,7 +119,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:29.196Z
@@ -151,4 +151,36 @@ review:
         forgot.390: 46a3250bdd61c9940bb6035746c611366962953e23146963470d037986ba1769
         sent.1440: 71463737c62476f20b54a691dbc4fe0202d32bd0297e42047c49d304e910ae5a
         sent.390: f006bc2021f3488bd624223f69b1d2f4b296884c67caab66ba936dce7e01b7ad
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:56:42.434Z
+      shots:
+        sign-in.1440: e4b36b4597e9b3e434a055dff440b8c276a374ca84e10a5076af85e49a57f388
+        sign-in.390: 7338613fec379653c6988411ae124492f9f2a34ee18bab76da9c0340c4862850
+        sign-up.1440: a9d1185ac89b7a8f43f6fc30660a293bee0b965f2fbaa4c08eab63148159f9ec
+        sign-up.390: 4387223e62bdef4283ae5d0ab1e4d372fb21f4a489713f4059cdd356f9a05c4b
+        forgot.1440: a29bf9790da68443d4ddfc03ba342802a9b6a2c9a8f9a6dadb42c7841eb5cd14
+        forgot.390: 46a3250bdd61c9940bb6035746c611366962953e23146963470d037986ba1769
+        sent.1440: fac02033a2b299a2c93c119e7078931096da7d68b57c804190eb58baf07e83e6
+        sent.390: 89f3b0e3c12dd813845e097e6662c01ef1ddc95c250fa3ab9aa2466c239ef8bb
+      findings:
+        - shape: sign-up
+          law: contexts/ui/content.md
+          says: Người đăng ký phải tích đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư nhưng hộp
+            không có liên kết nào để đọc hai văn bản đó.
+          root: page
+          verdict: kept
+          why: App chưa có trang điều khoản hay quyền riêng tư để dẫn tới; văn bản pháp lý và liên kết mới do
+            chủ dự án quyết.
+    - n: 4
+      at: 2026-12-23T09:57:43.823Z
+      shots:
+        sign-in.1440: dbe7b3f9d3e083fd6a4e72e1520cbe4e8879cb25c9a9aca7c78dbffee4a86167
+        sign-in.390: b0d96ba38a5a72bc3f6ecf63a09beaccbea592c73675d9b5fb55b57b3fbefe87
+        sign-up.1440: 260a19b419d8a96d4418b01d9a61ab0999389c10b82da12182b112fe7fe9d132
+        sign-up.390: bec174837f23579039bc2df2329f90b1ed1ed8d184e24bd8cb43e58b89a42327
+        forgot.1440: c89129bd52c6e77ed374631004a69b733393a07bb9e1a792a8dc1906cd9148b5
+        forgot.390: 6300f05d12e53af388d52c8cd31978a3e54c43b1a3299e01fea8b52625edcadc
+        sent.1440: 8cd344c784fd6f784990b51419b375fb5a83e92b54e1a9e1220280166840e7aa
+        sent.390: d2bfa090d54e063d9593dfac4885b51b126acf88a09ebbacd39f8ae4117ee82f
       findings: []

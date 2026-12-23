@@ -34,7 +34,7 @@ parts:
   no-plans:
     title: Biểu tượng và câu chưa có gói nào
   compare:
-    title: Bảng Premium mở khóa gì
+    title: Bảng Miễn phí và Premium có gì
   faq:
     title: Ba câu hỏi nhanh đóng
 shapes:
@@ -95,7 +95,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T16:59:20.276Z
@@ -182,16 +182,16 @@ review:
           root: page
           verdict: fixed
     - n: 4
-      at: 2026-12-22T19:51:31.542Z
+      at: 2026-12-23T09:57:51.467Z
       shots:
-        free.1440: 5cc8cdcb973b2167e351f2c0aef076dd4706c02804d8b63c6154f1476b3facf1
-        free.390: fb636a93ddf54c235efb1104b7801a3dc1f107ed2158ed963031313efaa14a96
-        premium.1440: bc511b5b48123549a1508bcd013297f33facf87b41bb724d365dae63716b4d86
-        premium.390: aa433c13ea77783f663dd1b3e0cd64d151a64aa00f4b87e8dcf51702e65ca8c4
-        signed-out.1440: 9252d553a54df24564f8ac781246f323bb1ead331e51522d779d460ece3551a4
-        signed-out.390: 38fa4b582612f4fa116fabcd66a32cbe29e017f5c63b02d624445aa051dfa82a
-        no-plans.1440: d9fcd68aa9f99939083c356a21bb8ab1a1c5985ff3e333ed5b04d0d41894e3cb
-        no-plans.390: 6f133d281ed092926a92f6d1af401c53995448b4ca374c6538ec1f4cb047a0f4
-        refused.1440: 4277ad09b7cd445ba98eaab998215efcd6209ba4112c6ecae298665826562c59
-        refused.390: 6724e28a4b95d9e288f8c6e592f8a1681eb9aaa41619c18c5aacaf6620845661
+        free.1440: 4db5132525a9894f544be77a5afb038959b5bbe0e20a21779b033df2de0c5f1e
+        free.390: 69f06c7d9379543015d524d585574c84c9785226884f78b294b89c75e98f0893
+        premium.1440: 45f2620f930cc063e484389da80219b86a2bbea8b76b89710535bc44a773b312
+        premium.390: c75ca3f721b0fb0336d3022b0780618cd71ac0d6aaf1c8cb43cb8e072e2df5b1
+        signed-out.1440: cde939d54eecc579f734ba308a47050d1ec0ba21fcc325fe8d4fc9078d13647f
+        signed-out.390: f45d4646bf9f9bc661b3652dbbfd3cf30376f5602c1409b571de51835535f4bf
+        no-plans.1440: 0d5ae773490d79a8bafe4be9527e7d795096b953189bb0714f3a891ef8bbecf4
+        no-plans.390: e1c8902cec69676d12a444506f1602133f63fe087206aa292442ba6e931b0006
+        refused.1440: 3ff4e37a047f60a723acce44e901a0845e6b35f2131634db4b7f89269f105d93
+        refused.390: 9e0dee5eead28a7d243f7135441f0773eec7c1eebe8d1dda3b5a8bbba8a88aff
       findings: []

@@ -8,5 +8,5 @@ export {
 } from "./projects.shared"
 export { useProjectNewForm } from "./useProjectNewForm"
 export { useProjectActions } from "./useProjectActions"
-export { useConceptForms } from "./useConceptForms"
+export { useConceptForms, type StoredPointer } from "./useConceptForms"
 export { useProjectsAccess, type ProjectsAccess } from "./useProjectsAccess"

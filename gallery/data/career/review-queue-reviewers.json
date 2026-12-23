@@ -200,6 +200,72 @@
             "appointedAt": "2026-12-01T00:00:00.000Z",
             "endedAt": null,
             "openItems": 4
+          },
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000ab",
+            "parts": [
+              "projects"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 2
+          },
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000ac",
+            "parts": [
+              "practice"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 0
+          },
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000ad",
+            "parts": [
+              "projects"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 1
+          },
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000ae",
+            "parts": [
+              "practice"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 0
+          }
+        ]
+      }
+    },
+    "ReviewerNames": {
+      "data": {
+        "reviewerNames": [
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000aa",
+            "displayName": "Trần Quốc Bảo"
+          },
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000ab",
+            "displayName": "Nguyễn Minh Anh"
+          },
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000ac",
+            "displayName": "Nguyễn Minh Anh"
+          },
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000ad",
+            "displayName": null
           }
         ]
       }

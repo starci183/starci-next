@@ -6,16 +6,21 @@ import { harnessHeaderOf, useHarnessCommonLabels, useHarnessTool, type HarnessCo
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessDoctorSwr, useQueryHarnessGuidesSwr, useQueryHarnessTrialsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { HARNESS_TOOLS, type DataSlot, type HarnessTool, type SlotLabels } from "@/modules/types"
+import {
+    HARNESS_TOOLS,
+    type DataSlot,
+    type HarnessDoctorPanelView,
+    type HarnessGuideItemView,
+    type HarnessTool,
+    type HarnessTrialItemView,
+    type SlotLabels,
+} from "@/modules/types"
 import {
     HARNESS_DOCTOR_PLACEHOLDER,
     doctorPanelOf,
     guideItemOf,
     toolOf,
     trialItemOf,
-    type HarnessDoctorPanelView,
-    type HarnessGuideItemView,
-    type HarnessTrialItemView,
     type HarnessUseWords,
 } from "./harnessUse.shared"
 
@@ -41,26 +46,26 @@ export type HarnessUseLabels = {
 type HarnessUseScreenPropsToolOptionsItem = { readonly id: string; readonly label: string }
 
 type HarnessUseScreenOn = {
-        readonly retryGuides: () => void
-        readonly retryDoctor: () => void
-        readonly retryTrials: () => void
-        readonly chooseTool: (value: string) => void
-    }
+    readonly retryGuides: () => void
+    readonly retryDoctor: () => void
+    readonly retryTrials: () => void
+    readonly chooseTool: (value: string) => void
+}
 
 type HarnessUseScreenProps = {
-        readonly header: PageHeaderContent
-        readonly guides: DataSlot<ReadonlyArray<HarnessGuideItemView>>
-        readonly guidesPlaceholder: ReadonlyArray<HarnessGuideItemView>
-        readonly doctor: DataSlot<HarnessDoctorPanelView>
-        readonly doctorPlaceholder: HarnessDoctorPanelView
-        readonly trials: DataSlot<ReadonlyArray<HarnessTrialItemView>>
-        readonly trialsPlaceholder: ReadonlyArray<HarnessTrialItemView>
-        readonly slotLabels: SlotLabels
-        readonly labels: HarnessUseLabels
-        readonly common: HarnessCommonLabels
-        readonly tool: HarnessTool
-        readonly toolOptions: ReadonlyArray<HarnessUseScreenPropsToolOptionsItem>
-    }
+    readonly header: PageHeaderContent
+    readonly guides: DataSlot<ReadonlyArray<HarnessGuideItemView>>
+    readonly guidesPlaceholder: ReadonlyArray<HarnessGuideItemView>
+    readonly doctor: DataSlot<HarnessDoctorPanelView>
+    readonly doctorPlaceholder: HarnessDoctorPanelView
+    readonly trials: DataSlot<ReadonlyArray<HarnessTrialItemView>>
+    readonly trialsPlaceholder: ReadonlyArray<HarnessTrialItemView>
+    readonly slotLabels: SlotLabels
+    readonly labels: HarnessUseLabels
+    readonly common: HarnessCommonLabels
+    readonly tool: HarnessTool
+    readonly toolOptions: ReadonlyArray<HarnessUseScreenPropsToolOptionsItem>
+}
 
 /** Part 2 of the harness area: three reads that wait and fail on their own. */
 export type HarnessUseScreen = {
@@ -113,7 +118,8 @@ export const useHarnessUseScreen = (): HarnessUseScreen => {
         notSeen: t("notSeen"),
         shortcut: (label, isBlocked) => (isBlocked ? t("shortcutBlocked", { label }) : label),
         budget: (usd) => t("budget", { usd: format.number(usd, { style: "currency", currency: "USD" }) }),
-        when: (iso) => t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
+        when: (iso) =>
+            t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
     }
     const guidesSlot = slotOfSwr(guides)
     // One failure notice per page: when the guides failed, the other two reads are not drawn.

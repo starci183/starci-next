@@ -62,7 +62,7 @@
               "id": "s2",
               "order": 1,
               "title": "Thêm hook",
-              "body": "Mở lại phiên rồi chạy lệnh sau, hook vừa thêm phải có trong danh sách.",
+              "body": "Mở menu hook bằng lệnh sau rồi thêm một hook PreToolUse chặn việc sửa file test; thêm xong hook phải có trong danh sách.",
               "run": [
                 "claude /hooks"
               ]

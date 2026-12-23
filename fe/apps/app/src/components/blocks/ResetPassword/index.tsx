@@ -1,7 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, useResetPassword } from "@/hooks/auth"
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, useNewLinkForm, useResetPassword } from "@/hooks/auth"
 import { ResetPasswordBase } from "./component"
 
 /** What the reset page tells the card: the token the emailed link carried (when it did), where a finished reset goes and where the sign-in screen is. */
@@ -12,10 +12,11 @@ type ResetPasswordProps = {
     readonly signInHref: string
 }
 
-/** The reset panel: the new password and its confirmation, sent with the emailed token; a success leaves for the sign-in screen. */
+/** The reset panel: a link that no longer works is said first, with the way to a new one; else the new password and its confirmation, sent with the emailed token; a success leaves for the sign-in screen. */
 export const ResetPassword = (props: ResetPasswordProps) => {
     const t = useTranslations("app.auth")
     const reset = useResetPassword(props.token, props.doneHref)
+    const newLink = useNewLinkForm("forgot")
     const bounds = { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH }
     return (
         <ResetPasswordBase
@@ -23,12 +24,14 @@ export const ResetPassword = (props: ResetPasswordProps) => {
                 title: t("reset.title"),
                 subtitle: t("reset.subtitle"),
                 notice: reset.problem === "unavailable" ? t("notice.unavailable") : undefined,
+                checking: reset.isChecking ? t("reset.checking") : undefined,
                 invalid:
                     reset.problem === "invalid"
                         ? {
                               title: t("reset.expired.title"),
                               text: t("reset.expired.text"),
-                              againLabel: t("reset.again"),
+                              form: newLink.form,
+                              signInLabel: t("confirm.signIn"),
                               signInHref: props.signInHref,
                           }
                         : undefined,
@@ -49,6 +52,7 @@ export const ResetPassword = (props: ResetPasswordProps) => {
             }}
             on={{
                 submit: reset.submit,
+                requestLink: newLink.submit,
                 passwordReading: (count) => t("field.passwordReading", { count, max: bounds.max }),
             }}
         />

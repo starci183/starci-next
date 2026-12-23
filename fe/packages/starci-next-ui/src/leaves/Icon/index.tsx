@@ -1,5 +1,3 @@
-"use client"
-
 import type { IconSourceProps } from "@starci/grammar/common"
 import type { ReactElement } from "react"
 import {
@@ -33,6 +31,7 @@ import {
     PlayIcon,
     PowerIcon,
     QuestionMarkCircleIcon,
+    ShareIcon,
     SignalSlashIcon,
     SparklesIcon,
     SunIcon,
@@ -128,6 +127,13 @@ type PlanGlyphProps = IconSourceProps
 /** The outline card for the learner's plan. */
 export const PlanGlyph = (props: PlanGlyphProps) => <CreditCardIcon {...props} />
 type PathGlyphProps = IconSourceProps
+/** The heavy check of the verified CV link picture, sized for its 1200 by 630 canvas. */
+export const PreviewTickGlyph = (): ReactElement => <CheckIcon width={56} height={56} strokeWidth={3} />
+
+type ShareGlyphProps = IconSourceProps
+/** The outline "share to another app" glyph. */
+export const ShareGlyph = (props: ShareGlyphProps) => <ShareIcon {...props} />
+
 /** The outline map for the learning path row. */
 export const PathGlyph = (props: PathGlyphProps) => <MapIcon {...props} />
 

@@ -51,7 +51,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:01:34.007Z
@@ -143,12 +143,12 @@ review:
           root: page
           verdict: fixed
     - n: 4
-      at: 2026-12-22T19:51:26.091Z
+      at: 2026-12-23T09:57:54.951Z
       shots:
-        cards.1440: d51da5389df463c85aba46b9b5538e071b9b7bdbe758490a7da9f6ad046006ac
-        cards.390: 7a30a37686a83ab5047c59265e9c2f9a5d41961712ff86c06b1ed3516b5d4b96
-        none.1440: 212d671439884cc7cc1e95c166ef3be26bd78db4a92d38195c6af2459d647f0f
-        none.390: d4ebe71ac22951c5ffb5570cf5ca0026b5fcf0b0d112c87849d67dac60d298b5
-        signed-out.1440: 16a88cdd0bbe41c0d923a1f1b9e14eb5a69542be1ac74c808bcbb740f0df63b9
-        signed-out.390: 1353fe8b60d66d8d344ed6bf250712901e8ca112f97d91a7aa254093460bec39
+        cards.1440: dc8f2e166a4af773e7f058dd14a19c29617af522751b8c0ef055760720cd1a45
+        cards.390: eb0f6d263844b41d2d0a8488e750918c74e629eae8a6debf96a9d8e29ba9825b
+        none.1440: e53d291e27ed6294d5b2988af0bddd6014b7cfe956d25c284613e3d0c0f60e67
+        none.390: 3432d1371e14254f3e049c1e456fede2334862bc021bf08c7322dd9e200e0b78
+        signed-out.1440: 277db38e26b4a848cd8e731e3e4f28334e32a61ad367e99dd90027f057200d39
+        signed-out.390: 6c38f9dff207e89b4cb002b520b7fe2f5145457372fb3a84b1e53b90c81258c8
       findings: []

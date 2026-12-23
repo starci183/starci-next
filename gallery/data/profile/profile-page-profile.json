@@ -12,11 +12,11 @@
               "subject": "Idempotency trong thanh toán",
               "line": {
                 "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
-                "en": "Chặn trừ tiền hai lần bằng khoá idempotency"
+                "en": "Prevented double charges with an idempotency key"
               },
               "draftLine": {
                 "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
-                "en": "Chặn trừ tiền hai lần bằng khoá idempotency"
+                "en": "Prevented double charges with an idempotency key"
               },
               "shownPublicly": true,
               "signature": {
@@ -44,11 +44,11 @@
               "subject": "Idempotency trong thanh toán",
               "line": {
                 "vi": "Khoá phân tán với Redis",
-                "en": "Khoá phân tán với Redis"
+                "en": "Distributed locks with Redis"
               },
               "draftLine": {
                 "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
-                "en": "Chặn trừ tiền hai lần bằng khoá idempotency"
+                "en": "Prevented double charges with an idempotency key"
               },
               "shownPublicly": false,
               "signature": {

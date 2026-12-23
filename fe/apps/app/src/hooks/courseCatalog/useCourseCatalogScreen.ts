@@ -96,8 +96,8 @@ export const useCourseCatalogScreen = (): CourseCatalogScreen => {
               (read, drawn) => {
                   const lessons = lessonsOf(read, drawn, locale)
                   return {
-                      roadmap: roadmapOf(drawn, lessons),
-                      groups: groupsOf(lessons, drawn, query, t("clusterOther"), staticsBase()),
+                      roadmap: roadmapOf(drawn, lessons, locale),
+                      groups: groupsOf(lessons, drawn, query, t("clusterOther"), staticsBase(), locale),
                       total: lessons.length,
                   }
               },

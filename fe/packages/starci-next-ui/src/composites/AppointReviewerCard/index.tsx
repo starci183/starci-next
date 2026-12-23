@@ -38,6 +38,12 @@ export type AppointReviewerCardProps = {
     readonly labels: AppointReviewerLabels
     readonly parts: ReadonlyArray<ReviewerChoice>
     readonly value: AppointReviewerValue
+    /** Who the typed code stands for, said under the field before the appointment can be saved. */
+    readonly preview: string | undefined
+    /** Why the typed code cannot be appointed, said on the field. */
+    readonly problem: string | undefined
+    /** False until the field holds a whole code and its account is found. */
+    readonly canSubmit: boolean
     readonly isWorking: boolean
     readonly isOpen: boolean
     /** False where the empty notice of the list owns the command: only the dialog is drawn. */
@@ -59,7 +65,12 @@ const AppointDialog = (props: Omit<AppointReviewerCardProps, "hasTrigger">) => (
                 <Button variant="border" onPress={props.on.close}>
                     {props.labels.cancel}
                 </Button>
-                <Button variant="primary" isPending={props.isWorking} onPress={props.on.submit}>
+                <Button
+                    variant="primary"
+                    isPending={props.isWorking}
+                    isDisabled={!props.canSubmit}
+                    onPress={props.on.submit}
+                >
                     {props.labels.submit}
                 </Button>
             </>
@@ -70,7 +81,8 @@ const AppointDialog = (props: Omit<AppointReviewerCardProps, "hasTrigger">) => (
                 id="appoint-reviewer"
                 name="reviewerId"
                 label={props.labels.reviewerLabel}
-                description={props.labels.reviewerHint}
+                description={props.preview ?? props.labels.reviewerHint}
+                errorMessage={props.problem}
                 value={props.value.reviewerId}
                 onValueChange={props.on.changeReviewer}
             />

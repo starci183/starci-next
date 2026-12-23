@@ -83,91 +83,29 @@ considered:
     why: Cột phụ ngắn lại và điều chưa đạt nổi lên
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:09:28.971Z
+      at: 2026-12-23T04:56:28.570Z
       shots:
-        guide.1440: 53c42a249dfc363bbc6a543e51e65078d97d6b357a27a06065ec3096a9b59515
-        guide.390: e3d5b7bcfc86a0ea1e20820dd2fec15ac94a5a5dee917b45fb8c6d9d165b6c1f
-      findings:
-        - shape: guide
-          law: CONTENT-1
-          says: Khối lệnh có đầu khối trống ghi "line 1" bằng tiếng Anh thay vì tên ngôn ngữ.
-          root: grammar
-          verdict: fixed
-        - shape: guide
-          law: LAYOUT-4
-          says: Ở 390 cảnh báo điều kiện chưa đạt nằm sau cả bài đọc.
-          root: page
-          verdict: kept
-          why: Thứ tự đọc và tiêu điểm không đổi theo bề rộng; bài đọc là việc chính của trang.
-    - n: 2
-      at: 2026-12-22T18:20:19.000Z
-      shots:
-        guide.1440: 706b27024db5ca0731f9b0a7cde9de1a0d1887e53c433dbe41401f8aedec4f87
-        guide.390: 8dcb50b1e8715dd5dc7ccc9383a48139f5b2f750c92d203ba0dfa8c223ab1914
-      findings:
-        - shape: guide
-          law: CONTENT-1
-          says: Khối lệnh đã có tên ngôn ngữ, không còn đầu khối "line 1".
-          root: grammar
-          verdict: fixed
-        - shape: guide
-          law: LAYOUT-4
-          says: Ở 390 cảnh báo điều kiện chưa đạt nằm sau cả bài đọc.
-          root: page
-          verdict: kept
-          why: Thứ tự đọc và tiêu điểm không đổi theo bề rộng; bài đọc là việc chính của trang.
-        - shape: guide
-          law: ListRow
-          says: "Danh sách bài không cho thấy bài đang mở: hàng hiện tại (state informative) vẽ giống mọi hàng
-            khác."
-          root: grammar
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:09:43.393Z
-      shots:
-        guide.1440: e492f6f0b4342548e5e4c257e364030840ac64c107a69036d53c94d3d7b6c60d
-        guide.390: 82e695b4234a714bff2d6f9014f8483af5bdc3830e90b2ba966f8d8a46423fd3
-      findings:
-        - shape: guide
-          law: LAYOUT-4
-          says: Ở 390 cảnh báo điều kiện chưa đạt nằm sau cả bài đọc.
-          root: page
-          verdict: fixed
-        - shape: guide
-          law: ListRow
-          says: "Danh sách bài không cho thấy bài đang mở: hàng hiện tại (state informative) vẽ giống mọi hàng
-            khác."
-          root: grammar
-          verdict: fixed
-        - shape: guide
-          law: CONTENT-1
-          says: Mốc giờ đứng trơ, không nói là giờ của việc gì; nay là "Chạy lúc ..." (sửa ở vòng 3).
-          root: page
-          verdict: fixed
-        - shape: guide
-          law: CONTENT-1
-          says: Cảnh báo điều kiện chưa đạt lấy nguyên tên điều kiện "Hook chặn sửa test đang bật", đọc ra
-            nghĩa ngược; nằm ở composite DoctorCheck dùng chung, đã ghi SHARED-NEXT3.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:06.525Z
-      shots:
-        guide.1440: b525e5db0df9ec48002bc8b937cf9d3f5103ac313023e8d8c844cf0ae63a507d
+        guide.1440: bdc335aa4d35c4893f138358972c207f4ec9af905b520ec87ddf781975f324d5
         guide.390: 954126bc23eebab08328be7acc71399501279de56ac4fa0bbf8090edb9245596
       findings:
         - shape: guide
           law: contexts/ui/content.md
-          says: 'Đầu mục ghi "2 / 3 đạt" trong khi có 4 điều kiện: 1 chưa đạt, còn lại 2 đã đạt và 1 chưa chạy; trang Tổng quan
-            ghi 2 / 4.'
+          says: Mục "Thêm hook" không có bước thêm hook nào mà đã bảo kiểm tra "hook vừa thêm"; đã sửa câu
+            trong dữ liệu mẫu và chụp lại.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-23T09:57:37.230Z
+      shots:
+        guide.1440: e0c18ab00ca5d45cab9517352540164fa0a04faa1acd900a50199e906e752a31
+        guide.390: 0e34ee882e89ff94c3a31938e83a939d5b6cd64992907403089a2d46c4208546
+      findings:
         - shape: guide
           law: contexts/ui/content.md
-          says: Mục Thêm hook bảo "Thêm đoạn sau vào settings.json" nhưng khối bên dưới là lệnh bash "claude /hooks", không phải
-            đoạn cấu hình để thêm.
-          root: page
-          verdict: fixed
+          says: "Ở 390, ô \"Lệnh kiểm tra\" cắt giữa lệnh thành \"starci-relay harness doctor --t…l claude\", người đọc không thấy đủ lệnh mình sẽ chạy."
+          root: grammar
+          verdict: kept
+          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."

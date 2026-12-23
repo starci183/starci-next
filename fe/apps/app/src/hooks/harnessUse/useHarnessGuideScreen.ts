@@ -10,27 +10,16 @@ import { useQueryHarnessGuideSwr, useQueryHarnessGuidesSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { doctorCommandOf } from "@/modules/harness-view"
 import { HARNESS_ROUTES, harnessGuidePath } from "@/modules/routes"
-import { HARNESS_TOOLS, type DataSlot, type HarnessOutlineEntry, type HarnessSectionView, type HarnessTool, type SlotLabels, HarnessPageFailure } from "@/modules/types"
-import { HARNESS_DOCTOR_PLACEHOLDER, doctorPanelOf, toolOf, type HarnessDoctorPanelView, type HarnessUseWords } from "./harnessUse.shared"
-
-/** One guide as drawn: its sections, its outline and the tool it is written for. */
-export type HarnessGuidePageView = {
-    readonly title: string
-    readonly summary: string
-    readonly tool: HarnessTool
-    readonly sections: ReadonlyArray<HarnessSectionView>
-    readonly outline: ReadonlyArray<HarnessOutlineEntry>
-    /** The newest `harness doctor` result of the guide's tool, read with the guide. */
-    readonly doctor: HarnessDoctorPanelView
-}
-
-/** One guide of the list beside the one on screen. */
-export type HarnessGuideNavItem = {
-    readonly id: string
-    readonly title: string
-    readonly href: string
-    readonly isCurrent: boolean
-}
+import {
+    HARNESS_TOOLS,
+    type DataSlot,
+    type HarnessGuideNavItem,
+    type HarnessGuidePageView,
+    type HarnessPageFailure,
+    type HarnessTool,
+    type SlotLabels,
+} from "@/modules/types"
+import { HARNESS_DOCTOR_PLACEHOLDER, doctorPanelOf, toolOf, type HarnessUseWords } from "./harnessUse.shared"
 
 /** The words of the guide page. */
 export type HarnessGuideLabels = {

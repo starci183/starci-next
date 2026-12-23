@@ -36,10 +36,10 @@ export const ReviewQueue = () => {
     const decision = useReviewDecision(currentId, () => queue.mutate())
     const admin = useReviewerAdmin(isTeacher, currentId, () => queue.mutate())
     const slotOf = (): DataSlot<ReviewQueueScreenView> => {
-        if (session.status !== "signed-in") return loadingSlot<ReviewQueueScreenView>()
+        if (session.status !== "signed-in" || (tab === REVIEWERS_VIEW && admin.names.isNaming)) return loadingSlot()
         if (role === undefined) return { isForbidden: true }
         const tabs = queue.data === undefined ? [] : views.queue(queue.data, selected).tabs
-        if (tab === REVIEWERS_VIEW) return mapSlot(slotOfSwr(queue), () => views.reviewers(admin.reviewers ?? [], tabs))
+        if (tab === REVIEWERS_VIEW) return mapSlot(slotOfSwr(queue), () => views.reviewers(admin.names.appointed, tabs))
         return mapSlot(slotOfSwr(queue), (read) => views.queue(read, selected))
     }
     return (

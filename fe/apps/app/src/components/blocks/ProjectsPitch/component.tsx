@@ -1,4 +1,4 @@
-import { Button, DescriptionList, Page, Section, Stack, StepSequence } from "@starci/grammar/common"
+import { Button, DescriptionList, Page, Section, Stack } from "@starci/grammar/common"
 
 /** One titled line of a list of the pitch: the step or the thing Premium opens. */
 export type PitchLine = { readonly id: string; readonly title: string; readonly text: string }
@@ -47,9 +47,19 @@ export const ProjectsPitchBase = (props: ProjectsPitchBaseProps) => {
             }}
         >
             <Stack gap="region">
-                <Section title={labels.stepsTitle} headingLevel={2}>
-                    <StepSequence orientation="vertical" label={labels.stepsTitle} steps={labels.steps.map((step) => ({ id: step.id, title: step.title, description: step.text }))} />
-                </Section>
+                {/* Steps that are only read stand bare on the ground: `StepSequence` puts each one in a card of its own. */}
+                <Section
+                    kind="list"
+                    title={labels.stepsTitle}
+                    headingLevel={2}
+                    items={labels.steps.map((step, index) => ({
+                        id: step.id,
+                        title: step.title,
+                        description: step.text,
+                        leading: { step: index + 1 },
+                    }))}
+                    empty={null}
+                />
                 <Section title={labels.includedTitle} headingLevel={2}>
                     <DescriptionList
                         items={labels.included.map((each) => ({

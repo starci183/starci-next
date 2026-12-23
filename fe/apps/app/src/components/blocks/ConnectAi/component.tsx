@@ -14,7 +14,7 @@ import {
     type ListRowData,
 } from "@starci/grammar/common"
 import { SlotView, StepRows } from "@starci-next/ui"
-import type { ConnectAiToken, ConnectAiBaseProps } from "./types"
+import type { ConnectAiToken, ConnectAiBaseProps } from "@/modules/types"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
 const blank = (width: number): string => " ".repeat(width)
@@ -159,6 +159,7 @@ const Support = (props: ConnectAiBaseProps) => {
     const view = props.props
     const summaries: Readonly<Record<string, string>> = {
         claude: view.labels.claudeSummary,
+        codex: view.labels.codexSummary,
         chatgpt: view.labels.chatgptSummary,
     }
     const copyWords = { copy: view.labels.copy, copied: view.labels.copied, copyError: view.labels.copyFailed }

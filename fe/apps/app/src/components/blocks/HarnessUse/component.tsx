@@ -12,7 +12,12 @@ import {
     type ListRowData,
 } from "@starci/grammar/common"
 import { DoctorCheck, SlotView, StateMark } from "@starci-next/ui"
-import type { HarnessGuideItemView, HarnessDoctorPanelView, HarnessTrialItemView, HarnessUseBaseProps } from "./types"
+import type {
+    HarnessGuideItemView,
+    HarnessDoctorPanelView,
+    HarnessTrialItemView,
+    HarnessUseBaseProps,
+} from "@/modules/types"
 
 interface RegionProps<View> {
     readonly view: View
@@ -74,7 +79,13 @@ const DoctorRegion = (props: RegionProps<HarnessDoctorPanelView>) => {
                 meta={view.ranAt}
                 isLoading={props.isLoading}
             >
-                <DoctorCheck failing={failing} command={view.command} labels={labels} copy={common.copy} isLoading={props.isLoading} />
+                <DoctorCheck
+                    failing={failing}
+                    command={view.command}
+                    labels={labels}
+                    copy={common.copy}
+                    isLoading={props.isLoading}
+                />
             </Section>
             {view.probes.length === 0 ? <EmptyNotice mark="none" message={labels.doctorEmpty} /> : null}
             {others.length === 0 ? null : (

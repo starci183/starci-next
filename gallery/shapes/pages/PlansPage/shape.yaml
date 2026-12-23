@@ -58,40 +58,17 @@ considered:
       cần Grammar
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T16:59:25.436Z
+      at: 2026-12-23T04:56:37.993Z
       shots:
-        plans.1440: 2f9134e4bb5dc4fd235d51898259c07345c3d26661dac5bc95d4fba9b585c303
-        plans.390: 97b6ce72274813fcb34d0e5b33276f29522a23a653facaacc625b729290dc4c3
-      findings:
-        - shape: plans
-          law: contexts/ui/presentation.md
-          says: Ở 390 tên phần học trong bảng bị cắt; đã cho xuống dòng.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:24:28.775Z
-      shots:
-        plans.1440: 76449446ebfb9e6e295c6caf763e9fe90d99d36cbae248236f2b8f3351beffcb
-        plans.390: 40609dc871270dccde70deb3bae5a1dafd5d22bbdee8a0927288c971c67f6726
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:42.403Z
-      shots:
-        plans.1440: a484381510b8ee982c43f3fa03a3b48116c4ecace1efcd058e153de367044845
-        plans.390: e144afee67d635245f3c67133145d316943f3eacd2512a5f041714137f566156
-      findings:
-        - shape: plans
-          law: contexts/ui/content.md
-          says: Mô tả hai gói một có dấu chấm một không; bảng so sánh gọi Projects trong khi menu gọi Dự án;
-            sửa ở vòng 3.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:18.403Z
-      shots:
-        plans.1440: aafb566eb4689c6a44a89b00cd38aeb7200f8e9a715c0adf90fbaeec9d424bc5
+        plans.1440: 6911263bac4f1cb5af20a307bc21dbab408af3923e682a30ebcf456339b553fc
         plans.390: ae029bf8dc130461e6c2d69f4f4092a9df89a060f27b831fc92a8317419ea3c1
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:40.716Z
+      shots:
+        plans.1440: a85186f70a865c2963770884b674367dea2a049ce198ee681d59c3f2bc9d334f
+        plans.390: 092c4edfbd1764ba7a9609e3712e08ee782899fc9688f0e3be763777dd8da7bd
       findings: []

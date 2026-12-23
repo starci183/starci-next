@@ -1,6 +1,6 @@
 "use client"
 
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useLocaleSwitch } from "@/hooks/locale"
 import { usePublicCvLabels } from "@/hooks/publicCv"
 import { failureCodeOf, plainLineOf, useExperienceWords } from "@/hooks/experience"
@@ -19,6 +19,7 @@ const NOT_FOUND_CODES: ReadonlySet<string> = new Set(["CAREER_ITEM_NOT_FOUND", "
 export const VerifyExperience = (props: VerifyExperienceProps) => {
     const t = useTranslations("app.experience.verify")
     const words = useExperienceWords()
+    const locale = useLocale()
     const publicLabels = usePublicCvLabels()
     const language = useLocaleSwitch()
     const setSignInOpen = useSignInModalStore((state) => state.setOpen)
@@ -36,7 +37,7 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                         view.state === "revoked" && view.revokedAt
                             ? t("revokedSub", { date: words.date(view.revokedAt) })
                             : t("verifiedSub", { role: words.role(view.signerRole), date: words.date(view.signedAt) }),
-                    line: plainLineOf(view.line.vi),
+                    line: plainLineOf(view.line[locale === "en" ? "en" : "vi"]),
                     facts: [
                         { term: t("part"), value: words.part(view.part) },
                         {

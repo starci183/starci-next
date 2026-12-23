@@ -42,7 +42,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:05:10.998Z
@@ -91,10 +91,10 @@ review:
           root: page
           verdict: fixed
     - n: 4
-      at: 2026-12-22T19:51:05.390Z
+      at: 2026-12-23T09:58:23.821Z
       shots:
-        calm.1440: 13bda8c6dbc3d754a0307ed7d30a718d5dfb2c312c6d04ce446d3c9d729126cf
-        calm.390: 0a6ccfa1a98672722445b7a9eb0c113381f108f5615253e59bb3c8ad74f5dfdc
-        first-visit.1440: 490fd0f90616f49ed3d1823d9eeb6d9db98e5b35efd02deac234276474306bc1
-        first-visit.390: fa8919580c627d633fd64a930cf612565780bd2c1b61e8f2ed25ef5764bec722
+        calm.1440: d3bff420ebd19c35e6916a4c7322f0143551e054806e3bc39a8bc5f5c6c18c6a
+        calm.390: 2fb90a799c7a5c13c1d7fe991a51c596b2380427f9069412f20fa2e6a8da0d1c
+        first-visit.1440: a1beda9cc610c0f26b65ff045dbfb9465d1a5f82f99d8cfdaa7144169e535e91
+        first-visit.390: 537dddec89a650b11a3df10ac8cc77410e9ee1ef875c2c69c115c991ea6b974b
       findings: []

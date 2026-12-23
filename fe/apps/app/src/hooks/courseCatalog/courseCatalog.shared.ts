@@ -26,7 +26,8 @@ const byOrder = (a: CoursesRead[number], b: CoursesRead[number]): number => {
     return a.courseId.localeCompare(b.courseId)
 }
 
-const clusterNameOf = (cluster: CourseConceptGraphRead["clusters"][number]): string => cluster.name.en ?? cluster.name.vi
+const clusterNameOf = (cluster: CourseConceptGraphRead["clusters"][number], locale: string): string =>
+    localized(cluster.name, locale)
 
 const nodeOf = (lessonId: string, concept: string, nodes: ReadonlyArray<GraphNode>): GraphNode | undefined =>
     nodes.find((node) => node.lessonId === lessonId) ?? nodes.find((node) => node.id === concept)
@@ -95,10 +96,11 @@ export const groupsOf = (
     query: string,
     otherTitle: string,
     base: string,
+    locale: string,
 ): ReadonlyArray<CourseCatalogGroupView> => {
     const folded = foldSearch(query)
     const known = new Set(graph.clusters.map((cluster) => cluster.id))
-    const nameOf = new Map(graph.clusters.map((cluster) => [cluster.id, clusterNameOf(cluster)] as const))
+    const nameOf = new Map(graph.clusters.map((cluster) => [cluster.id, clusterNameOf(cluster, locale)] as const))
     const hit = (lesson: PlacedLesson): boolean =>
         matches(folded, [
             lesson.view.title,
@@ -112,9 +114,9 @@ export const groupsOf = (
     }
     const clustered = graph.clusters.map((cluster) => ({
         id: cluster.id,
-        title: clusterNameOf(cluster),
+        title: clusterNameOf(cluster, locale),
         free: cluster.free,
-        art: artOf(cluster.id, clusterNameOf(cluster)),
+        art: artOf(cluster.id, clusterNameOf(cluster, locale)),
         lessons: lessons.filter((lesson) => lesson.clusterId === cluster.id && hit(lesson)).map((lesson) => lesson.view),
     }))
     const other = lessons.filter((lesson) => (lesson.clusterId === undefined || !known.has(lesson.clusterId)) && hit(lesson))
@@ -135,10 +137,14 @@ export const firstMatchOf = (graph: CourseConceptGraphRead | undefined, query: s
 export const isReady = (node: GraphNode): boolean => node.available && node.lessonId !== null && node.courseId !== null
 
 /** Builds the concept roadmap view from the graph and numbered lessons. */
-export const roadmapOf = (graph: CourseConceptGraphRead, lessons: ReadonlyArray<PlacedLesson>): CourseCatalogRoadmapView => {
+export const roadmapOf = (
+    graph: CourseConceptGraphRead,
+    lessons: ReadonlyArray<PlacedLesson>,
+    locale: string,
+): CourseCatalogRoadmapView => {
     const numbers = new Map(lessons.map((lesson) => [lesson.view.id, lesson.view.position] as const))
     return {
-        clusters: graph.clusters.map((cluster) => ({ id: cluster.id, name: clusterNameOf(cluster) })),
+        clusters: graph.clusters.map((cluster) => ({ id: cluster.id, name: clusterNameOf(cluster, locale) })),
         items: graph.nodes.map((node) => {
             const number = isReady(node) && node.lessonId !== null ? numbers.get(node.lessonId) : undefined
             return {

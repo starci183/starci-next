@@ -138,7 +138,7 @@ const resultWordsOf = (result: ResultTranslator, verdict: VerdictTranslator): Pr
     pendingTitle: (done, total) => result("pendingTitle", { done, total }),
     pendingQueued: result("pendingQueued"),
     pendingNote: result("pendingNote"),
-    runNote: (passed, total) => result("runNote", { passed, total }),
+    runPassed: result("runPassed"), runNote: (passed, total) => result("runNote", { passed, total }),
     judgeDown: result("judgeDown"),
     judgeDownNote: result("judgeDownNote"),
 })
@@ -190,11 +190,11 @@ export const usePracticeSolveLabels = (): PracticeSolveLabelBundle => {
             nextHref: each.nextSlug === null ? null : practiceProblemPath(each.nextSlug),
             isAccepted: each.status === "ACCEPTED" || (submission?.kind === "SUBMIT" && submission.verdict === "ACCEPTED"),
         }),
-        submissionRowOf: (each) => ({
-            id: each.id, title: each.problemTitle,
-            meta: t("submissionMeta", { passed: each.passedCount, total: each.totalCount, time: format.dateTime(new Date(each.submittedAt), { dateStyle: "short", timeStyle: "short" }) }),
-            verdict: verdict(verdictOf(each.verdict).word),
-            state: verdictOf(each.verdict).state,
-        }),
+        submissionRowOf: (each) => {
+            const { word, state } = verdictOf(each.verdict)
+            const key = state === "pending" || state === "running" ? "submissionMetaUnjudged" : "submissionMeta" // unjudged: "0 of 4" would read as failed
+            const meta = t(key, { passed: each.passedCount, total: each.totalCount, time: format.dateTime(new Date(each.submittedAt), { dateStyle: "short", timeStyle: "short" }) })
+            return { id: each.id, title: each.problemTitle, meta, verdict: verdict(word), state }
+        },
     }
 }

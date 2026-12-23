@@ -1,6 +1,5 @@
 import {
     Accordion,
-    Alert,
     Button,
     DescriptionList,
     EmptyNotice,
@@ -12,16 +11,11 @@ import {
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { DeviceGlyph, DevicesCommands, DevicesConnectDialog, DevicesCreateDialog, DevicesCreatedToken, SlotView, StepRows } from "@starci-next/ui"
-import { slotFrameOf, type DeviceRow, type DevicesPairBaseProps, type TokenRow } from "@/modules/types"
+import { DeviceGlyph, DevicesConnectDialog, SlotView, StepRows } from "@starci-next/ui"
+import { slotFrameOf, type DeviceRow, type DevicesPairBaseProps } from "@/modules/types"
 
 interface DevicesBodyProps extends DevicesPairBaseProps {
     readonly devices: ReadonlyArray<DeviceRow>
-    readonly isLoading: boolean
-}
-
-interface McpTokensViewProps extends DevicesPairBaseProps {
-    readonly tokens: ReadonlyArray<TokenRow>
     readonly isLoading: boolean
 }
 
@@ -52,15 +46,15 @@ const DevicesBody = (props: DevicesBodyProps) => {
             </Stack>
         )
     }
+    const caption = props.props.caption(props.devices.length)
     return (
         <Section
             kind="list"
-            title={labels.pairedTitle}
-            headingLevel={2}
+            ariaLabel={labels.pairedTitle}
             isLoading={props.isLoading}
             items={props.devices.map((device) => deviceRowOf(device, props))}
             empty={null}
-            caption={props.props.caption(props.devices.length)}
+            {...(caption === undefined ? {} : { caption })}
         />
     )
 }
@@ -87,15 +81,28 @@ const Rules = (props: DevicesPairBaseProps) => (
     </Section>
 )
 
-/** The rules row: its answer is how many things the CLI may and may not do. */
-const rulesItemOf = (props: DevicesPairBaseProps): AccordionItem => ({
-    id: "rules",
-    title: props.props.labels.rulesTitle,
-    summary: props.props.summaries.rules,
-    content: <Rules {...props} />,
-})
+/** The way to the page that holds the MCP address, the access tokens and the commands of the AI tools. */
+const ConnectAiRow = (props: Pick<DevicesPairBaseProps, "props">) => {
+    const { labels, connectAiHref } = props.props
+    return (
+        <Section
+            kind="list"
+            layout="settings"
+            ariaLabel={labels.connectAiTitle}
+            items={[
+                {
+                    id: "connect-ai",
+                    title: labels.connectAiTitle,
+                    description: labels.connectAiText,
+                    action: { label: labels.connectAiAction, href: connectAiHref },
+                },
+            ]}
+            empty={null}
+        />
+    )
+}
 
-/** What supports the machines tab: how to connect one more, the full install, its common errors and the CLI's limits. */
+/** What supports the list: how to connect one more, the full install, its common errors and the CLI's limits. */
 const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): ReadonlyArray<AccordionItem> => {
     const { labels, steps, install, summaries } = props.props
     return [
@@ -129,133 +136,38 @@ const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): Reado
                 </Section>
             ),
         },
-        rulesItemOf(props),
+        { id: "rules", title: labels.rulesTitle, summary: summaries.rules, content: <Rules {...props} /> },
     ]
 }
 
-const McpTokensView = (props: McpTokensViewProps) => {
-    const { labels, mcp } = props.props
-    return (
-        <Stack gap="section">
-            <DevicesCreatedToken {...props} />
-            {props.tokens.length === 0 ? (
-                <EmptyNotice
-                    media={{ icon: DeviceGlyph }}
-                    message={labels.mcpTokensEmpty}
-                    description={mcp.caption}
-                    actionLabel={labels.mcpCreate}
-                    onAction={() => props.on.openCreate(true)}
-                />
-            ) : (
-                <Section
-                    kind="list"
-                    title={labels.mcpTokensTitle}
-                    headingLevel={2}
-                    isLoading={props.isLoading}
-                    empty={null}
-                    caption={mcp.caption}
-                    items={props.tokens.map((token): ListRowData => ({
-                        id: token.id,
-                        title: token.name,
-                        description: token.detail,
-                        action: {
-                            label: labels.revoke,
-                            press: () => props.on.revokeToken(token.id),
-                            isPending: token.isRevoking,
-                        },
-                    }))}
-                />
-            )}
-            {mcp.notice === "" ? null : <Alert tone="negative" title={mcp.notice} />}
-        </Stack>
-    )
-}
-
-/**
- * The MCP tab: the tokens first, then the commands that use them. The commands stand open while there is no token yet or one was
- * just created; afterwards they wait in a row, beside the CLI's limits.
- */
-const McpBody = (props: DevicesPairBaseProps) => {
-    const { labels, mcp, summaries } = props.props
-    const isSetUp = "items" in mcp.tokens && mcp.tokens.items.length > 0 && mcp.createdSecret === undefined
-    return (
-        <Stack gap="region">
-            <SlotView
-                slot={mcp.tokens}
-                placeholder={mcp.placeholder}
-                labels={props.props.slotLabels}
-                onRetry={props.on.retryTokens}
-                errorDescription={props.props.errorText}
-                render={(tokens, isLoading) => <McpTokensView {...props} tokens={tokens} isLoading={isLoading} />}
-            />
-            {isSetUp ? null : (
-                <Section title={labels.mcpAskTitle} headingLevel={2}>
-                    <DevicesCommands {...props} />
-                </Section>
-            )}
-            <Accordion
-                label={labels.guideLabel}
-                items={[
-                    ...(isSetUp
-                        ? [
-                              {
-                                  id: "commands",
-                                  title: labels.mcpAskTitle,
-                                  summary: summaries.mcpCommands,
-                                  content: <DevicesCommands {...props} />,
-                              },
-                          ]
-                        : []),
-                    rulesItemOf(props),
-                ]}
-            />
-        </Stack>
-    )
-}
-
-/**
- * The header of the screen. Its one command follows the tab: pair a machine, or create a token; an empty list holds that command
- * itself, so the header leaves it out.
- */
+/** The header of the screen: its one command pairs a machine; an empty list holds that command itself, so the header leaves it out. */
 const bandOf = (devices: ReadonlyArray<DeviceRow> | undefined, props: DevicesPairBaseProps): PageHeaderContent => {
-    const { labels, tab, mcpCount } = props.props
-    const isConnectHere = tab === "devices" && devices?.length !== 0
-    const isFull = isConnectHere && devices !== undefined && props.props.isFull(devices.length)
-    const isCreateHere = tab === "mcp" && mcpCount !== undefined && mcpCount > 0
+    const { labels } = props.props
+    const isFull = devices !== undefined && props.props.isFull(devices.length)
+    const fullReason = isFull ? props.props.caption(devices.length) : undefined
     return {
         breadcrumbs: "root",
         title: labels.pageTitle,
         meta: props.props.meta(devices?.length),
-        ...(isConnectHere || isCreateHere
-            ? {
+        ...(devices?.length === 0
+            ? {}
+            : {
                   actions: (
                       <Button
                           variant="primary"
                           startGlyph="plus"
                           isDisabled={isFull}
-                          {...(isFull ? { disabledReason: props.props.caption(devices.length) } : {})}
-                          onPress={() => (isConnectHere ? props.on.openConnect(true) : props.on.openCreate(true))}
+                          {...(fullReason === undefined ? {} : { disabledReason: fullReason })}
+                          onPress={() => props.on.openConnect(true)}
                       >
-                          {isConnectHere ? labels.connect : labels.mcpCreate}
+                          {labels.connect}
                       </Button>
                   ),
-              }
-            : {}),
-        tabs: {
-            label: labels.tabsLabel,
-            kind: "views",
-            labelVisibility: "always",
-            selectedKey: tab,
-            onSelect: (key) => props.on.selectTab(key === "mcp" ? "mcp" : "devices"),
-            items: [
-                { id: "devices", label: labels.devicesTab, ...(devices === undefined ? {} : { count: devices.length }) },
-                { id: "mcp", label: labels.mcpTab, ...(mcpCount === undefined ? {} : { count: mcpCount }) },
-            ],
-        },
+              }),
     }
 }
 
-/** The machines screen: paired devices tab and MCP tokens tab, each with what supports it folded below, and the two dialogs. */
+/** The machines screen: the paired machines, the way to the AI connection, and what supports the list folded below. */
 export const DevicesPairBase = (props: DevicesPairBaseProps) => {
     const view = props.props
     const { isLoading, header } = slotFrameOf(view.devices, view.placeholder, {
@@ -265,23 +177,19 @@ export const DevicesPairBase = (props: DevicesPairBaseProps) => {
     const hasDevices = "items" in view.devices && view.devices.items.length > 0
     return (
         <Page measure="reading" isLoading={isLoading} header={header}>
-            {view.tab === "devices" ? (
-                <Stack gap="region">
-                    <SlotView<ReadonlyArray<DeviceRow>>
-                        slot={view.devices}
-                        placeholder={view.placeholder}
-                        labels={view.slotLabels}
-                        onRetry={props.on.retry}
-                        errorDescription={view.errorText}
-                        render={(devices, loading) => <DevicesBody {...props} devices={devices} isLoading={loading} />}
-                    />
-                    <Accordion label={view.labels.guideLabel} items={devicesGuideOf(props, hasDevices)} />
-                </Stack>
-            ) : (
-                <McpBody {...props} />
-            )}
+            <Stack gap="region">
+                <SlotView<ReadonlyArray<DeviceRow>>
+                    slot={view.devices}
+                    placeholder={view.placeholder}
+                    labels={view.slotLabels}
+                    onRetry={props.on.retry}
+                    errorDescription={view.errorText}
+                    render={(devices, loading) => <DevicesBody {...props} devices={devices} isLoading={loading} />}
+                />
+                <ConnectAiRow {...props} />
+                <Accordion label={view.labels.guideLabel} items={devicesGuideOf(props, hasDevices)} />
+            </Stack>
             <DevicesConnectDialog {...props} />
-            <DevicesCreateDialog {...props} />
         </Page>
     )
 }

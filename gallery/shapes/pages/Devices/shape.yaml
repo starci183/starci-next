@@ -6,18 +6,23 @@ source: fe/apps/app/src/app/[locale]/(pages)/(app)/devices/page.tsx
 at: /devices
 parts:
   header:
-    title: Tên trang, gói, hai phần
-    why: Số máy trên giới hạn và gói; nút của trang theo tab đang mở
+    title: Tên trang, số máy và gói
+    why: Số máy trên giới hạn máy chủ cho phép, và gói
     place: frame
     actions:
       - Kết nối máy
-      - Tạo token
   body:
     title: Máy đã nối
     why: "Việc hay làm: xem máy nào đang nối và thu hồi"
     place: open
     actions:
       - Thu hồi
+  connect-ai:
+    title: Kết nối Claude, Codex, ChatGPT
+    why: Mã truy cập và lệnh chỉ ở trang kết nối; đây là lối sang
+    place: open
+    actions:
+      - Mở trang kết nối
   connect-more:
     title: Kết nối thêm máy
     why: Đã có máy thì ba bước chỉ để tra lại
@@ -48,6 +53,7 @@ shapes:
     has:
       - header
       - body
+      - connect-ai
       - connect-more
       - install
       - install-errors
@@ -69,7 +75,7 @@ considered:
     why: Màn đầu nói máy nào đang nối; sáu bước cài và lỗi hay gặp không chiếm chỗ nữa
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:15.830Z
@@ -78,8 +84,28 @@ review:
         devices.390: 6aa1b48f29bf88baca6bd785d6eaf2c1bf325e871b84d11cfff0662a706fe3e3
       findings:
         - shape: devices
-          law: "contexts/ui/content.md"
-          says: "Máy ghi đang kết nối mà thấy 2 ngày trước."
+          law: contexts/ui/content.md
+          says: Máy ghi đang kết nối mà thấy 2 ngày trước.
           root: page
           verdict: kept
-          why: "Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật nên khoảng cách lớn dần; không phải lỗi của trang."
+          why: Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật nên khoảng cách lớn dần; không phải lỗi của
+            trang.
+    - n: 2
+      at: 2026-12-23T04:57:30.125Z
+      shots:
+        devices.1440: b5a8936bfc67bee0649eadfb883651142781bf839c3d48164a329cbdb47603eb
+        devices.390: 6aa1b48f29bf88baca6bd785d6eaf2c1bf325e871b84d11cfff0662a706fe3e3
+      findings:
+        - shape: devices
+          law: contexts/ui/composition.md
+          says: Tiêu đề "Máy đã nối" đứng ngay dưới tab đang chọn cũng ghi "Máy đã nối", một tên nói hai lần ở
+            cả 1440 và 390.
+          root: page
+          verdict: fixed
+          why: Danh sách bỏ tiêu đề hiện ra, giữ tên cho trình đọc màn hình; tab nói tên phần.
+    - n: 3
+      at: 2026-12-23T09:57:36.260Z
+      shots:
+        devices.1440: c8a6a3e5ca38b3c4e871742bc82dbdf1afd58c7db344be7b02ead00bdfae8088
+        devices.390: 53feecac023a6fd166765f719bcf11bff712a0828ad00fc28c78c70410a7caf3
+      findings: []

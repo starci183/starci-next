@@ -61,11 +61,17 @@ considered:
     why: Lựa chọn một giá trị không cần cả một vùng có tiêu đề và chú thích riêng
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:19.510Z
       shots:
         overview.1440: ba90249af7ca11e069cedbc2141b276589c6e17fb0461122a708c8eac99d6a21
         overview.390: 0a0904cdf74e76ca493d7e71412485668c1648af41d5ae6443822c042311478c
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:40.114Z
+      shots:
+        overview.1440: 5d11bab8132b17a29fd059314e379acbb7cd4767d796f106a0ebccee1fb40b05
+        overview.390: f81feae9d3a0f0ccf64eda65e7a15f912a88dbbb44212b475f8eb288163a5f90
       findings: []

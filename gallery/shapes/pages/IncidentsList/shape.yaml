@@ -51,7 +51,7 @@ considered:
     why: Lăng kính truth chấp nhận dữ liệu thật hoặc ghi rõ cần API; app đã hiện đúng dữ liệu đang có.
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:09:33.671Z
@@ -115,10 +115,10 @@ review:
           verdict: kept
           why: Câu này mô tả hành vi của sản phẩm; chủ dự án quyết định khi nào bỏ.
     - n: 4
-      at: 2026-12-22T21:58:21.985Z
+      at: 2026-12-23T09:57:42.980Z
       shots:
-        page.1440: 8e50ea57d69a5977f041a0f3729b90bc34be84196e2863acb51a402757adfccc
-        page.390: 5c93ba818e87f7c931511c1f7394969f23f0c79f1bf4f93612ec02a1a00ec9c4
+        page.1440: 8fdb0514599288b93d6acbc5c2650b68932fee97013761c444d0ad9a6d184e5f
+        page.390: fda1696dbbf6cb0e7edebff528d6f866bcc3fdfb2f61e8ae4aa0717c4335265f
       findings:
         - shape: page
           law: "CONTENT-1"

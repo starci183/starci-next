@@ -7,6 +7,10 @@ export class HarnessE2eType {
     @Field(() => String)
     id!: string
 
+    /** The title in the asked locale, or null while the content gives none. */
+    @Field(() => String, { nullable: true })
+    title!: string | null
+
     /** NONE, PRACTISING or PROVED. */
     @Field(() => String)
     state!: string

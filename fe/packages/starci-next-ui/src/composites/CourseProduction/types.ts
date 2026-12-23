@@ -50,6 +50,8 @@ export type CourseProductionLabels = {
     readonly lead: string
     readonly standardTitle: string
     readonly soon: string
+    /** The name of the standard repo's language folders. */
+    readonly variantsLabel: string
     readonly stackLabel: string
     readonly libsLabel: string
     readonly commandLabel: string

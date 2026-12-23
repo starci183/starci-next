@@ -11,26 +11,26 @@
             {
               "id": "s1",
               "order": 1,
-              "title": "Vì sao cần hook",
-              "body": "Agent hay sửa test cho xanh thay vì sửa code. Hook chặn lần gọi công cụ trước khi nó chạy.",
+              "title": "Một vòng gồm những gì",
+              "body": "Agent gửi yêu cầu kèm danh sách công cụ cho mô hình. Mô hình trả lời luôn, hoặc xin gọi một công cụ.",
               "run": []
             },
             {
               "id": "s2",
               "order": 1,
-              "title": "Thêm hook",
-              "body": "Mở lại phiên rồi chạy lệnh sau, hook vừa thêm phải có trong danh sách.",
+              "title": "Xem từng lần gọi công cụ",
+              "body": "Agent chạy công cụ mà mô hình xin, rồi đưa kết quả lại. Mở phiên bằng lệnh sau để thấy từng lượt.",
               "run": [
-                "claude /hooks"
+                "claude --verbose"
               ]
             },
             {
               "id": "s3",
               "order": 1,
-              "title": "Kiểm tra",
-              "body": "Chạy harness doctor để xem hook đã bật.",
+              "title": "Khi nào vòng lặp dừng",
+              "body": "Vòng lặp dừng khi mô hình trả lời mà không xin thêm công cụ. Đặt giới hạn số lượt để agent không chạy mãi.",
               "run": [
-                "starci-relay harness doctor --tool claude"
+                "claude -p \"Chạy test\" --max-turns 5"
               ]
             }
           ]

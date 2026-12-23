@@ -24,7 +24,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:21.692Z
@@ -33,8 +33,20 @@ review:
         form.390: f8cc4bb0d610712cbfd469124366fa96e85893cd1873c9f86ea0f59b0636e667
       findings:
         - shape: form
-          law: "CONTENT-1"
-          says: "Bấm Đổi mở ba ô trống dù hàng đang hiện vị trí code."
+          law: CONTENT-1
+          says: Bấm Đổi mở ba ô trống dù hàng đang hiện vị trí code.
           root: page
           verdict: kept
-          why: "Máy chủ giữ nguyên ô để trống; điền sẵn giá trị là đổi cách trang làm việc, chưa làm trong vòng này."
+          why: Máy chủ giữ nguyên ô để trống; điền sẵn giá trị là đổi cách trang làm việc, chưa làm trong vòng
+            này.
+    - n: 2
+      at: 2026-12-23T09:58:28.754Z
+      shots:
+        form.1440: 408a07cf7a579a6b60fc83694215debf8e53fab940da9ebf395b36bca65deb13
+        form.390: b54e5e36656105a56a184647346cd471cbc073e51fda6f44227de0250eb4f790
+      findings:
+        - shape: form
+          law: CONTENT-1
+          says: 'Bấm Đổi nay mở ba ô đã điền sẵn giá trị đang dùng.'
+          root: page
+          verdict: fixed

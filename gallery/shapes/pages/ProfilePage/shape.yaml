@@ -100,60 +100,17 @@ considered:
       kiểu trên một trang trái luật một kiểu cho mỗi phần tử và trái chính summary.
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:09.155Z
+      at: 2026-12-23T04:56:37.563Z
       shots:
-        profile.1440: 43eec0e33f20a430882ab428f37a57eb8e919ff57507c0fd1cac120e07b6fd68
-        profile.390: 091a3a3ee37e28d79968337f3e3ae61802d595863f0b789a02113ee42042a99a
-      findings:
-        - shape: profile
-          law: DISCIPLINE-1
-          says: Dòng CV và hàng tài khoản bị cắt chữ; đã sửa trong khối Hồ sơ.
-          root: page
-          verdict: fixed
+        profile.1440: 7f8d7766c202d768a03bc194dfecbb5887b546cb2858349f9193c3227acfb8a1
+        profile.390: dd0db604eb6644c68995d4a6778a8d8d91c805b2f5a988de7027cf269612de65
+      findings: []
     - n: 2
-      at: 2026-12-22T18:21:18.000Z
+      at: 2026-12-23T09:58:21.407Z
       shots:
-        profile.1440: 700649a91f8c496c784ec1d9331f631a393100e7672157954fdd5ec892d198aa
-        profile.390: fbdf3fa4dac573a493281793e4665fe57a0d791c6b46912a68271db3428e534e
-      findings:
-        - shape: profile
-          law: DISCIPLINE-1
-          says: Dòng CV và hàng tài khoản không còn bị cắt chữ.
-          root: page
-          verdict: fixed
-        - shape: profile
-          law: chip.choose.repeat
-          says: Mọi dòng CV đều ghi "Đã xác minh" dù đầu mục đã nói; đã bỏ nhãn (sửa ở vòng 2).
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:09:48.656Z
-      shots:
-        profile.1440: 24ce8dfd236bc8a7dd409b4da27626ad2e97318b7709ee805357cc2367583c78
-        profile.390: 04e84c2f36422d381ce63ed75c102f0f113570bd3d4c6950bc3b72373d7366f1
-      findings:
-        - shape: profile
-          law: chip.choose.repeat
-          says: Mọi dòng CV đều ghi "Đã xác minh" dù đầu mục đã nói; đã bỏ nhãn.
-          root: page
-          verdict: fixed
-        - shape: profile
-          law: CONTENT-1
-          says: Mẫu lấy tên một bài học làm tên lộ trình; đã đổi thành Backend / Fullstack (sửa ở vòng 3).
-          root: page
-          verdict: fixed
-        - shape: profile
-          law: CONTENT-1
-          says: Nút "Sao chép liên kết xác minh" khác tên cùng nút ở trang Kinh nghiệm; nay cùng là "Sao chép
-            liên kết" (sửa ở vòng 3).
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:24.878Z
-      shots:
-        profile.1440: c3b19a56ee4580db16ec9aac500e12d968e947261d9cb5004a7a4f3d800ecb67
-        profile.390: 7c2533b98124311524ee3e701a058a2f83693fb9924f874acbe878aac06b44b2
+        profile.1440: ce2225c6cf70e2de40d4871ad0d9f6a8f79f24117ab60173b2ae76921e36932b
+        profile.390: fc5ece6141d3108886ed6f55e41aac45322f6e392c730b1c2df6b64ac4e62be1
       findings: []

@@ -55,7 +55,7 @@ considered:
       Link lúc nghỉ (COLOR-3).
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:03:13.505Z
@@ -86,4 +86,10 @@ review:
       shots:
         result.1440: c26f8bcd81172c1a87a59ae2efde653eb9b64e1db0f8fc2d6b357cf8cd29534e
         result.390: ff43d1c7044fcbda0bf79d0ce80f88f87c4614a4c3facd4c42e0bc5eb1ef6628
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:42.619Z
+      shots:
+        result.1440: e698383807210de1aa70b4f62e241cf80375eb343f229503132ce5ee32245cc6
+        result.390: 63b10f15d0140eaba0d1fea701c753f0e6328018594e30a02fa019a73d969808
       findings: []

@@ -81,7 +81,7 @@
   },
   "actions": [
     {
-      "click": "button:has-text('Đổi')"
+      "click": "button:has-text('Đổi') >> nth=1"
     }
   ]
 }

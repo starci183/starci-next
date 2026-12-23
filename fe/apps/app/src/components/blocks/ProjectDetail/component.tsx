@@ -32,8 +32,8 @@ export const PROJECT_DETAIL_PLACEHOLDER: ProjectDetailView = {
     title: blank(10),
     meta: `${blank(8)} · ${blank(8)}`,
     state: { label: blank(6), state: undefined },
-    repo: "",
-    repoLabel: "",
+    repo: blank(24),
+    repoLabel: blank(16),
     milestones: [1, 2, 3].map((index) => ({
         id: `placeholder-${index}`,
         title: blank(10),
@@ -53,13 +53,13 @@ export const PROJECT_DETAIL_PLACEHOLDER: ProjectDetailView = {
     probes: [],
     ci: { label: blank(6), state: undefined },
     ciLine: blank(12),
-    deployedUrl: "",
+    deployedUrl: blank(20),
     summaries: { probes: blank(8), runs: blank(12), experience: blank(10) },
 }
 
 /** The milestone to work on: the first one with a way in that is not finished. */
 const currentMilestoneOf = (view: ProjectDetailView) =>
-    view.milestones.find((row) => row.href !== "" && row.percent < 100)
+    view.milestones.find((row) => row.href !== "" && row.chip.state !== "done")
 
 /** What is wrong now, on top: a refused command, the secret handed once, and the red run or probe with its one way out. */
 const Attention = (props: ProjectDetailPartProps) => {

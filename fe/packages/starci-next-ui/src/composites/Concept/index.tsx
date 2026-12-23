@@ -43,7 +43,8 @@ const fixOf = (props: ConceptPartProps) => {
         return { label: props.labels.explainOpen, onAction: () => props.on.openEditor("explain") }
     }
     const rejection = concept.rejection
-    return rejection === undefined || rejection.relearnHref === ""
+    // a lesson still being written cannot be relearned
+    return rejection === undefined || rejection.relearnHref === "" || concept.comingSoon
         ? undefined
         : { label: rejection.relearnLabel, href: rejection.relearnHref }
 }
@@ -128,6 +129,9 @@ const leadOf = (view: ProjectConceptView): string | undefined =>
                   ((chip.id === "probe" && view.deployedUrl !== "") || (chip.id === "code-read" && canExplain(view.concept))),
           )?.id
 
+/** A code address that wraps after a "/" or a "#" (a zero-width space there), never inside a name. */
+const breakableAddress = (address: string): string => address.replaceAll(/[/#]/g, "$&\u200B")
+
 /** One row per evidence the concept needs, then where its code lives and the lesson that teaches it. */
 export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
     const { concept } = props.view
@@ -155,7 +159,7 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
               {
                   id: "where",
                   title: labels.where,
-                  description: concept.where,
+                  description: breakableAddress(concept.where),
                   action: { label: labels.change, variant: "border", press: () => props.on.openEditor("pointer") },
                   actionPlacement: "end",
               },
@@ -168,8 +172,13 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
                       id: "lesson",
                       title: labels.lesson,
                       description: concept.lessonTitle,
-                      action: { label: labels.openLesson, variant: "border", href: concept.lessonHref },
-                      actionPlacement: "end",
+                      // a lesson still being written is named, but has nothing to open
+                      ...(concept.comingSoon
+                          ? {}
+                          : {
+                                action: { label: labels.openLesson, variant: "border" as const, href: concept.lessonHref },
+                                actionPlacement: "end" as const,
+                            }),
                   },
               ]
     return (

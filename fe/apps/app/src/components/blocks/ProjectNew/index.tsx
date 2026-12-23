@@ -87,6 +87,7 @@ export const ProjectNew = () => {
                 state: form.values,
                 isCreating: form.isPending,
                 issueWords: issueWordsOf(t, form.issue),
+                repoProblem: form.isRepoRefused ? t("detail.repoNotGithub") : undefined,
                 created:
                     form.created === undefined
                         ? undefined

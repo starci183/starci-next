@@ -112,7 +112,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:27.816Z
@@ -125,4 +125,46 @@ review:
         submit.390: 22db241b600881e721ad572e428856bf1f9de2a24cc841dac26f6c301458cc44
         submit-passed.1440: d04893ffe21e15321916118c684523b423135d77cbdf028fbb94b2f55eae91f5
         submit-passed.390: 5751328717da6bfd9bb7eb5bb3a2dda467ecc81f6f394184ffe90c51d5c0c565
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:58:36.084Z
+      shots:
+        setup.1440: 3a932a01fee718307d67fa14c78c96530a73ea43c86f5705c231ec5e66218569
+        setup.390: 2bb038ae2b2851ef9ec286a01bba1165558255fdfc74bc4acb55f38998bafbb6
+        setup-built.1440: b79f0e8564fcbb0cf86161ca1128b63c54a2688a1222870350d0f42ca8cc33f4
+        setup-built.390: 26ab2dd0d07fdbd60474f89e53d3e26f63189d62912180320bf618c283fb17a7
+        submit.1440: 88d0434f645c062f84f0e76ef14db1862deadbd0c0c6bb123dca8c7832592ffe
+        submit.390: 593eabe20f93fdab5c6fe7a8c0697219c37b7186fafd1f5df062074e64175111
+        submit-passed.1440: d04893ffe21e15321916118c684523b423135d77cbdf028fbb94b2f55eae91f5
+        submit-passed.390: ef8bd57038ef3f657ce7a4e1179d49d51d04923565814f36bd5aa48fd3303692
+      findings:
+        - shape: setup-built
+          law: contexts/ui/composition.md
+          says: Thẻ Máy của bạn có tiêu đề thứ hai to bằng tiêu đề ngoài và lặp tên máy laptop-an; nay là dòng
+            dẫn như lúc chưa dựng, không lặp tên máy.
+          root: page
+          verdict: fixed
+        - shape: submit-passed
+          law: contexts/ui/presentation.md
+          says: Hai mục 'Repo thật' và 'Những gì bạn làm' mang tiêu đề cỡ chú thích nên không đọc ra là mục
+            ngang hàng với Bản chuẩn StarCi; nay là tiêu đề mục con.
+          root: page
+          verdict: fixed
+        - shape: submit-passed
+          law: contexts/ui/composition.md
+          says: "'NestJS Spring Boot Go' đứng trơ không tên nhóm, ba giá trị không tách; nay có tên nhóm và
+            tách bằng dấu chấm giữa."
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T09:57:32.190Z
+      shots:
+        setup.1440: 20185b51daedf8e8e9687a18092da4fac555c560d9742b65b6afb87bd9eedc80
+        setup.390: 1a860f452a398e7b9aeb7079f4d19367659df77201ccdacf9900899cb3dfe9f9
+        setup-built.1440: ff5ef7bf6a69719b1047de20703f089ab63f3b53a6ef02d6938e6c55b7321f10
+        setup-built.390: 7f4ca27849d69f09137f442e94ed31b9f276cfd8eb77c0f786ad5c6ee2ed337d
+        submit.1440: 1c498417c2bde43a0d70bdbbf286a43f8df0559ea6a220dcf78c7d35a9d506ab
+        submit.390: aadbdb2eb7b2dff5087c9d05ba446e0fc367717611a270e605593b030c8929db
+        submit-passed.1440: fd5be0436037184254b86dc8da5de53495c8887fc6d286ea1b3347774996ae6d
+        submit-passed.390: ec5c096cc5c3867749feb6b8247aa3a18d23a35580cc2b398c4c463f96c016b7
       findings: []

@@ -1,7 +1,7 @@
-{"data":{},"findings":[],"hash":"b12c52f10dedf21c19864f03ba68181447b0ffdf2f89da8a4e167ac90a9374ad","path":".starciwork/concepts/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"5975d73ec40232425c7e38f52dafd59fed0fbd3e48cef8e84f5fc4dbe5eeae69","path":".starciwork/concepts/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"47c19cdbb92574c6bf51affe688082e9e2e82f9fd48dc03ac07423fc66207bb9","path":".starciwork/concepts/ai-teacher.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"187f9bd94fad71a9633be227aa857097b0dc283fc15c1ac1c79ef3c168732bdd","path":".starciwork/concepts/app-shell.md","step":"file-rules"}
-{"data":{},"findings":[],"hash":"0e0519624b8b556f50a062cb16a93c6b577df8c5bd9fc4c4c82d7a6bbc4b496d","path":".starciwork/concepts/content.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f992102c1161c2ff83c83be67bc34337d431b527b990b063e1da664b3512f7ee","path":".starciwork/concepts/content.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"915e0882e5af22f69c5022b601155a82d94f637b57a8d8ae64fc661fd64c337c","path":".starciwork/concepts/conventions.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c0a3386b610337dac6ced744abec6ba4242f6cb7504c768ef998a42611501593","path":".starciwork/concepts/essentials.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b20cb6095b28468ea75f6e021fc320f03a709be19aebab5279732d7943d42ade","path":".starciwork/concepts/gallery.md","step":"file-rules"}
@@ -13,7 +13,7 @@
 {"data":{},"findings":[],"hash":"af7d1e31e7849548f08e9b28fd2f7edc5bb73ca7249ed109413a3ced38a5ac18","path":".starciwork/concepts/practice.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c19706189a130061c7931f1ae15422d7d595cf8bfc272457cb9381cacd120658","path":".starciwork/concepts/premium.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8ad7fa6ff30977641bdfddce41dcb6b9c73f87b36ecde0fcc51a15550a1ca73d","path":".starciwork/concepts/profile-progress.md","step":"file-rules"}
-{"data":{},"findings":[],"hash":"6a627903eea780fe26453eace7aea5743dfeacdd25d58a193910401c1d013d12","path":".starciwork/concepts/projects.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"458781deb80a6a8c7cafe58e1311e6ab432a98f0a71620142cab89a68b62fc8d","path":".starciwork/concepts/projects.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"fd29eeee579b4724ba1d1ebe726d0aa3d6ec999465af21562894fe3a6018f871","path":".starciwork/concepts/review.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4c68e71d6a015a91d0a504175647d52191a5198b4089841fd140ae5bfbee412e","path":".starciwork/concepts/streak.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e76770a051710ac20c020257e242c3c1db9a215e901db62646425fd8197e1599","path":".starciwork/concepts/surface-layering.md","step":"file-rules"}

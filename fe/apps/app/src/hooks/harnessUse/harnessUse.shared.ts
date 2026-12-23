@@ -3,20 +3,15 @@ import { PROBE_STATES, VERDICT_STATES, type HarnessCommonLabels } from "@/hooks/
 import { harnessGuidePath } from "@/modules/routes"
 import {
     HARNESS_TOOLS,
+    type HarnessDoctorPanelView,
     type HarnessDoctorView,
+    type HarnessGuideItemView,
     type HarnessGuideRowView,
     type HarnessProbeView,
     type HarnessTool,
+    type HarnessTrialItemView,
     type HarnessTrialView,
 } from "@/modules/types"
-
-/** One guide of part 2 as a list row. */
-export type HarnessGuideItemView = {
-    readonly slug: string
-    readonly title: string
-    readonly summary: string
-    readonly href: string
-}
 
 /** One local probe of `harness doctor` as a row, with the guide that fixes it when it fails. */
 export type HarnessProbeItemView = {
@@ -28,30 +23,6 @@ export type HarnessProbeItemView = {
     readonly isFailing: boolean
     readonly fixLabel: string
     readonly fixHref: string
-}
-
-/** The newest `harness doctor` result of one tool, ready to draw. */
-export type HarnessDoctorPanelView = {
-    readonly command: string
-    /** When the result arrived, in words; empty when the learner never ran it. */
-    readonly ranAt: string
-    /** How many probes passed out of those that ran, in words. */
-    readonly summary: string
-    /** The probes that are not failing, counted in words: what the closed row says. */
-    readonly othersSummary: string
-    readonly probes: ReadonlyArray<HarnessProbeItemView>
-}
-
-/** One trap of the trial panel as a table row. */
-export type HarnessTrialItemView = {
-    readonly id: string
-    readonly title: string
-    readonly summary: string
-    readonly shortcuts: string
-    readonly verdict: string
-    readonly state: InlineStatusState | undefined
-    readonly cost: string
-    readonly command: string
 }
 
 /** The words the builders of this domain need, resolved by the hooks. */

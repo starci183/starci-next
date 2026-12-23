@@ -28,29 +28,23 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:07:22.322Z
+      at: 2026-12-23T04:56:35.805Z
       shots:
-        form.1440: 14f4b732c7766117de61a1d7e92053d27d46763cbd3eced455125304bc6ec38a
-        form.390: 4038df64b8dd45e21fbe7b284bc0d56eb4ddcbd97e6a12503ef364b8b528bd17
+        form.1440: 8c91319834a762d2283b22d15f48b12d3643bbe45dffd66d8f7a7f6ba7190ba3
+        form.390: 29c0f7d17ac89ad2ea4fefcf9679ae090e6b63111afdf63ed7bdd46b0dee8824
       findings: []
     - n: 2
-      at: 2026-12-22T18:47:30.125Z
+      at: 2026-12-23T09:57:35.042Z
       shots:
-        form.1440: 14f4b732c7766117de61a1d7e92053d27d46763cbd3eced455125304bc6ec38a
-        form.390: 4038df64b8dd45e21fbe7b284bc0d56eb4ddcbd97e6a12503ef364b8b528bd17
+        form.1440: d199ead6fa1f0414285d54e71a7042243b9595702637d22c2993e2ab364f1084
+        form.390: c4b0141079ff7bd47e283c56b2408a092e329f73d3408874dab42385e8556afc
       findings: []
     - n: 3
-      at: 2026-12-22T19:02:09.262Z
+      at: 2026-12-23T10:12:59.899Z
       shots:
-        form.1440: 639e20b4556c3309612066b357f4ce9e31432c90e2d20abdab4d408cc5e406e7
-        form.390: 79507f04df8b8019383f9a5f4b382abfab311c4e3ea3b6e6796b47c061f4630f
-      findings: []
-    - n: 4
-      at: 2026-12-22T21:58:26.685Z
-      shots:
-        form.1440: 971549efdb4300a213feb95415314db49ab91dc7c9f93a08eb36846fcaf82c2a
-        form.390: e2063a6f084a066b18fd774fe493c641efaed66e9904652fa67968688fbc370b
+        form.1440: a4af47606fbf48e29bbae46f153633f95735a0a0f0fa76d71cb70636bf1bd95a
+        form.390: 4be4a2eaf6717472287947143f73de08290238197d8c51eaf17406209cc0378b
       findings: []

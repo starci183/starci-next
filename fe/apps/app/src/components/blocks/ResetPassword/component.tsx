@@ -1,12 +1,13 @@
 import { useState } from "react"
-import { Alert, Button, Form, Input, Stack } from "@starci/grammar/common"
-import { AuthCardHeading, AuthLinkNotice, AuthPasswordLength } from "@starci-next/ui"
+import { Alert, Button, Form, Input, Spinner, Stack } from "@starci/grammar/common"
+import { AuthCardHeading, AuthNewLinkForm, AuthPasswordLength, type AuthNewLinkFormView } from "@starci-next/ui"
 
-/** Expired-link notice state for {@link ResetPasswordBase}. */
+/** The dead-link state, with the form that mails a new link, for {@link ResetPasswordBase}. */
 export interface ResetPasswordInvalid {
     readonly title: string
     readonly text: string
-    readonly againLabel: string
+    readonly form: AuthNewLinkFormView
+    readonly signInLabel: string
     readonly signInHref: string
 }
 
@@ -22,6 +23,8 @@ export interface ResetPasswordData {
     readonly title: string
     readonly subtitle: string
     readonly notice: string | undefined
+    /** Set while the link is being checked: what the page is doing, in words. */
+    readonly checking: string | undefined
     readonly invalid: ResetPasswordInvalid | undefined
     readonly newPasswordLabel: string
     readonly confirmLabel: string
@@ -39,6 +42,7 @@ export interface ResetPasswordData {
 /** Actions handled by {@link ResetPasswordBase}. */
 export interface ResetPasswordHandlers {
     readonly submit: (input: FormData) => void
+    readonly requestLink: (input: FormData) => void
     readonly passwordReading: (count: number) => string
 }
 
@@ -98,18 +102,23 @@ const NewPasswordForm = (props: ResetPasswordBaseProps) => {
     )
 }
 
-/** What the emailed reset link opens, on the ground: the new-password form, or the dead-link words when the link is no longer usable. */
-export const ResetPasswordBase = (props: ResetPasswordBaseProps) =>
-    props.props.invalid !== undefined ? (
-        <AuthLinkNotice
-            title={props.props.invalid.title}
-            text={props.props.invalid.text}
-            actionLabel={props.props.invalid.againLabel}
-            actionHref={props.props.invalid.signInHref}
-        />
-    ) : (
+/** What the emailed reset link opens, on the ground: a short wait while the link is checked, then the new-password form, or the dead-link words with the way to a new link. */
+export const ResetPasswordBase = (props: ResetPasswordBaseProps) => {
+    const { invalid, checking, title, subtitle } = props.props
+    if (invalid !== undefined)
+        return (
+            <Stack gap="section">
+                <AuthCardHeading title={invalid.title} subtitle={invalid.text} level={1} />
+                <AuthNewLinkForm form={invalid.form} onSubmit={props.on.requestLink} />
+                <Button variant="border" width="fill" href={invalid.signInHref}>
+                    {invalid.signInLabel}
+                </Button>
+            </Stack>
+        )
+    return (
         <Stack gap="section">
-            <AuthCardHeading title={props.props.title} subtitle={props.props.subtitle} level={1} />
-            <NewPasswordForm {...props} />
+            <AuthCardHeading title={title} subtitle={checking ?? subtitle} level={1} />
+            {checking === undefined ? <NewPasswordForm {...props} /> : <Spinner label={checking} />}
         </Stack>
     )
+}

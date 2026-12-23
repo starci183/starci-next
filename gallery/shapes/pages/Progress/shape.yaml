@@ -61,7 +61,7 @@ considered:
     why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:05:41.292Z
@@ -103,8 +103,8 @@ review:
           root: page
           verdict: fixed
     - n: 4
-      at: 2026-12-22T19:51:26.159Z
+      at: 2026-12-23T09:58:22.644Z
       shots:
-        column.1440: 4398e3e2948b50e3c151a7b79fd93ecbb04b77c35c4c694d038c8eccb5d9ee4f
-        column.390: f1cd178f501ece1ed334b62247c5a8dae97c2d7ba2b86c70c53732d261418a6b
+        column.1440: 8a7776047181ae8772a2ab62becea1d21b95b07cc7e58f1c8aac49bb893b6fbf
+        column.390: 1c6cbe844e716659e02cb13d21671c75b1e91080bdbc72f6586751869840f099
       findings: []

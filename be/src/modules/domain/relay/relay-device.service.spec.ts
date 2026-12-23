@@ -95,6 +95,31 @@ describe("RelayDeviceService", () => {
     })
 })
 
+describe("RelayDeviceService allowance", () => {
+    it.each([
+        ["the free limit without Premium", false, 1],
+        ["the Premium limit with Premium", true, 5],
+    ])("answers %s, and what Premium holds", async (_name, hasPremium, deviceLimit) => {
+        const entitlement = mock<RelayEntitlementPort>()
+        entitlement.getHasActiveEntitlement.mockResolvedValue(hasPremium)
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                RelayDeviceService,
+                { provide: CAREER_ENTITY_MANAGER, useValue: mockEntityManager({}) },
+                { provide: CLOCK, useValue: new FakeClock(NOW.toISOString()) },
+                { provide: RELAY_ENTITLEMENT, useValue: entitlement },
+                { provide: RELAY_OPTIONS, useValue: OPTIONS },
+            ],
+        }).compile()
+
+        await expect(moduleRef.get(RelayDeviceService).allowance("learner-1")).resolves.toEqual({
+            deviceLimit,
+            premiumDeviceLimit: 5,
+        })
+        expect(entitlement.getHasActiveEntitlement).toHaveBeenCalledWith("learner-1")
+    })
+})
+
 describe("RelayDeviceService token exchange", () => {
     it("exchanges a confirmed device code for a token once", async () => {
         const confirmed = Object.assign(new RelayDeviceEntity(), {

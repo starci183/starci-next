@@ -124,13 +124,15 @@ const CaseResult = (props: CaseResultProps) => {
     return (
         <Section title={result.title === "" ? labels.title : result.title} headingLevel={3}>
             <Stack gap="inline">
-                <InlineStatus state={MARK_OF[result.state]} label={result.stateLabel} />
-                {result.state === "failed" ? <Failure result={result} labels={labels} /> : null}
+                {/* A case not run yet says so once: the sentence, with no status line saying it again above. */}
                 {result.state === "notRun" ? (
                     <Text role="body" tone="muted">
                         {labels.notRun}
                     </Text>
-                ) : null}
+                ) : (
+                    <InlineStatus state={MARK_OF[result.state]} label={result.stateLabel} />
+                )}
+                {result.state === "failed" ? <Failure result={result} labels={labels} /> : null}
             </Stack>
         </Section>
     )

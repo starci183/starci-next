@@ -55,98 +55,15 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:07:34.119Z
+      at: 2026-12-23T09:57:47.487Z
       shots:
-        verified.1440: 8dc9762863752274b722ab1e02d527a766ae741055df74c6ca3014c10b23157d
-        verified.390: a178a2582c54aa54f916a4ca5e2ef05614d4d9443f7ddbf7497bc99c903deacf
-        revoked.1440: a8f78b46776a877eb40a01d2cf04878ee0b931635be9d35e8b51bc5911f37d3a
-        revoked.390: 07916341325447fba3b920b8b552ff21ced591bc719952ed82016a44f0f6e9ec
-        unknown-code.1440: 010862ce0518e3ffa55aa5b15752e6cdfebb8bf03a347bcb984a3d12d0866658
-        unknown-code.390: 11abd0517be93de5506e4a76f2e8dc3dec615207469d1f40a7b78017bbfdc325
-      findings:
-        - shape: verified
-          law: contexts/ui/content.md
-          says: Mẫu để bằng chứng lặp ba lần và mã xác minh là chữ idempotency; đã sửa mẫu.
-          root: page
-          verdict: fixed
-        - shape: revoked
-          law: contexts/ui/content.md
-          says: Mẫu để bằng chứng lặp ba lần và mã xác minh là chữ idempotency; đã sửa mẫu.
-          root: page
-          verdict: fixed
-        - shape: verified
-          law: contexts/ui/content.md
-          says: Logo trên thanh trên hiện ảnh hỏng.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:47:31.201Z
-      shots:
-        verified.1440: 9cc0f1e0ba28c9a9cd2adb6c0eddd6af9e3978a3fdbebd36a3529962ce2f9306
-        verified.390: 2fdcb810db987eb1a89371d8379b84be598ee688ff8ece2808e41762cd8f069d
-        revoked.1440: f91baf23effa78eed10f283ad8b3566c5808166b6b2323f90b72e2d73a97f04f
-        revoked.390: f7772004405762404e0a39cc5143ab04911e45c58709c2d0f2205d1ca5695ae3
-        unknown-code.1440: d9e136b3eb7097b7aaea88600e2346b101fa445e064467f427f4596f7f1f3909
-        unknown-code.390: 785777f09f70bc21e969821c82c357c777e01b2b550284f0d92d0a619d213fce
+        verified.1440: 8dafa2308df6edc52e2492debe394c9d701d543cbf55a0ec5667e392da9028ca
+        verified.390: a3729d53fb34306e75f42dfba57cf4aa8e101427f55eadf3c4bebd6d81eac617
+        revoked.1440: 5e4fa11352438483e8bf7585a8cfa6cad35066c8a09c6aa51a7146671a7c51cc
+        revoked.390: 7fe9944b7b7acc778da076cb1d3acedcc749c9d7ba75ce5454db94e30ccb4986
+        unknown-code.1440: 1c0c416603a0d6b82155572c2a9cd300cde988d103e9bbf3a59672d139399201
+        unknown-code.390: 31eda8d48185a7c6a7e1aea883d177d757ad82c0f735ad2b1209ea49a6601bce
       findings: []
-    - n: 3
-      at: 2026-12-22T19:02:10.129Z
-      shots:
-        verified.1440: 582d6b6517f6336da226628329b05ce3b16069533ce2f22b31f5e3abd58f9537
-        verified.390: 5cb65823e6d6e751dc5947395f7a3c4aa456f1701e7016efe135ebae8c43cb19
-        revoked.1440: f30d965667ba67e3fb8d1ba89446b10f244554656228d10daa9b210f0a79a8bc
-        revoked.390: 753dbab4a7516359222dc754c011397f18c3164c6da6dde71fb566d89b9ab4b7
-        unknown-code.1440: d9e136b3eb7097b7aaea88600e2346b101fa445e064467f427f4596f7f1f3909
-        unknown-code.390: 785777f09f70bc21e969821c82c357c777e01b2b550284f0d92d0a619d213fce
-      findings:
-        - shape: verified
-          law: CONTENT-1
-          says: "Trang không có tên: dòng CV đang được kiểm chỉ là chữ thường, nhỏ hơn đầu mục Thông tin công
-            khai; đã thành tên trang, đứng trước thông báo; sửa ở vòng 3."
-          root: page
-          verdict: open
-        - shape: revoked
-          law: CONTENT-1
-          says: Dòng CV chỉ là chữ thường dưới thông báo; đã thành tên trang; sửa ở vòng 3.
-          root: page
-          verdict: open
-        - shape: verified
-          law: DISCIPLINE-1
-          says: Người ký và ngày ký nói ở thông báo rồi lặp lại trong bảng; bảng chỉ còn nói khi mục bị thu
-            hồi; sửa ở vòng 3.
-          root: page
-          verdict: open
-    - n: 4
-      at: 2026-12-22T19:51:23.470Z
-      shots:
-        verified.1440: 4b759834957de0077ac9abb326201e81108b0fbbb09052cbe67d9105b1b5308f
-        verified.390: a81c2b94919dc242d01a3821bc830cc3e29bcf61eb2ff0d82761e443b9f3e28b
-        revoked.1440: 34e6fe0cf54b5fe473008013557fdb25ea7f5892555cdf9873bfdad4b2bb0d52
-        revoked.390: c176e7711dd7058a725d6832c256ac27724e3425a6de236c8bb6d0f1ad8a3a76
-        unknown-code.1440: 986f875ec414b456805e29175f95778ed60b5874e0af9cc036f5a84c98b26f90
-        unknown-code.390: 36463e2264da7bd6522386cc723c94d9ff3f50956a9c1a9e1a9d3253c3f48f1f
-      findings:
-        - shape: unknown-code
-          law: contexts/ui/presentation.md#space
-          says: Khung trang cao hơn màn hình 24px ở cả hai bề rộng (924 trên 900, 868 trên 844), ảnh hiện một dải trắng dưới đáy.
-          root: page
-          verdict: fixed
-        - shape: verified
-          law: CONTENT-1
-          says: "Trang không có tên: dòng CV đang được kiểm chỉ là chữ thường, nhỏ hơn đầu mục Thông tin công khai; đã thành tên
-            trang, đứng trước thông báo; sửa ở vòng 3."
-          root: page
-          verdict: fixed
-        - shape: revoked
-          law: CONTENT-1
-          says: Dòng CV chỉ là chữ thường dưới thông báo; đã thành tên trang; sửa ở vòng 3.
-          root: page
-          verdict: fixed
-        - shape: verified
-          law: DISCIPLINE-1
-          says: Người ký và ngày ký nói ở thông báo rồi lặp lại trong bảng; bảng chỉ còn nói khi mục bị thu hồi; sửa ở vòng 3.
-          root: page
-          verdict: fixed

@@ -36,7 +36,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:03:02.770Z
@@ -63,10 +63,10 @@ review:
           root: page
           verdict: open
     - n: 4
-      at: 2026-12-22T19:51:24.768Z
+      at: 2026-12-23T09:59:35.831Z
       shots:
-        broken.1440: a0876ca7cab39277edc1844bcb10356a612c48899694151bb1bfb6c37885d073
-        broken.390: 932e94d5f36a57db15373e6ca0cfe45b065cc777b353662630d447f20bb231bf
+        broken.1440: bad14d50a3e48a2a88c2852add1e901d86caa22b963c658cf8f2ae3b84a944e4
+        broken.390: 3a4fd617b1896fce466edb4fcc641a4935f1182ac9e90f4a9e0d518c91894ae1
       findings:
         - shape: broken
           law: "contexts/ui/components/illustration.md"

@@ -49,7 +49,9 @@ milestone is a list of Bản chất concepts; it passes when each concept has ev
    started), signed with the project's CI secret and carrying the run's GitHub OIDC token, which `GithubOidcClient` verifies (RS256
    against GitHub's keys, issuer, audience, lifetime, repository and its id, commit, run and attempt). A probe result from CI is refused.
    The GitHub address a learner gives (at create or on update) is also the repository the CI runs are bound to (`github_repository`); an
-   address elsewhere binds nothing, and the repository id is recorded from the first attested run.
+   address elsewhere binds nothing, and the repository id is recorded from the first attested run. Removing
+   the address removes the binding and replaces the CI secret in the same statement, so a report of the removed repository is refused; a
+   binding left without an address by an older removal is refused when a report arrives.
 8. The StarCi harness is never forced on a learner's project: no spec records, no architecture lint, no mutation score.
 9. Practice comes through the relay and is never proof. Proof is a CI run GitHub attests, the server probe runner (public http or
    https only), or the AI read of the excerpt the learner pastes; the server never clones the repository.

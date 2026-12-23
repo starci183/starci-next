@@ -9,6 +9,8 @@ parts:
     title: tiêu đề và câu kết quả
   nut-dang-nhap:
     title: nút Đăng nhập
+  xin-lien-ket-moi:
+    title: ô Email và nút Gửi liên kết mới
 shapes:
   result:
     title: Kết quả liên kết
@@ -17,15 +19,24 @@ shapes:
       - nut-dang-nhap
     covers:
       - đã xác nhận
-      - liên kết đã dùng, hết hạn hoặc thiếu token
       - chưa xác nhận được lúc này
       - đang xác nhận (vòng quay thay nút)
     loading: false
     data: auth/confirm-email-result
+  invalid:
+    title: Liên kết không còn hiệu lực
+    has:
+      - ket-qua
+      - xin-lien-ket-moi
+      - nut-dang-nhap
+    covers:
+      - liên kết đã dùng, hết hạn hoặc thiếu token
+    loading: false
+    data: auth/confirm-email-invalid
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:03:09.044Z
@@ -46,8 +57,10 @@ review:
         result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
       findings: []
     - n: 4
-      at: 2026-12-22T20:23:21.823Z
+      at: 2026-12-23T09:59:51.206Z
       shots:
-        result.1440: 4c79df96333f5bc4b5db024726c87a29182242a3b1ea956653fbaf457e9e3909
-        result.390: 5ebf09b8617e75485fdb595a09a6fe770d585cf2f6bd6a9ecb2e001914b43614
+        result.1440: f1a76d9864e9f83c45adefc6d829167d824f3aef01a457dd3a33e5fea7b840cc
+        result.390: 25ac2e8feedac0466e623666289e4b00baa9a8711f7611a45339f775fa30973e
+        invalid.1440: 146f62a566f20118b505ba4b9d5142e5213ee00d3f248be0a83fc36ec15f2ba3
+        invalid.390: 21f6851306a567480977cffa243a2fb66b3a014b580602a6f02a1cf26228aafa
       findings: []

@@ -63,60 +63,15 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:09:28.104Z
+      at: 2026-12-23T09:57:33.049Z
       shots:
-        list.1440: aeeb69099e131ae869601a094f5347e585353fc7d9a49a839c8ba1a73123e94c
-        list.390: e143bc93359de1d12b42483a103d8e45452a569c7f8e6b20a4233e01a591db8b
-        no-match.1440: 14da510b5df236555e2c62310b29e29c264a499bf77a7cc0119855f05716de98
-        no-match.390: aa0dee33def8af7a680fc297cf67a3af22e88adc31010ee23013be0c7aa6e668
-        empty.1440: d76674df76b2312eccd2aeed55cdaf97161d7036bcdd61b0e6e2a2342e418c1e
-        empty.390: 738a68056135f4610d612922282e3bec972f349574c5c5f91830e9b9a9488ee8
-      findings:
-        - shape: no-match
-          law: CONTENT-1
-          says: Nút ghi "Xóa bộ lọc" còn các trang Harness khác ghi "Xoá bộ lọc".
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:20:19.000Z
-      shots:
-        list.1440: 508e2936bd09454d22809d8013e68db0622a961405b802af60b1e89de2b74ca3
-        list.390: eaed533d06b1d48f44141746ed99f598fe405585b370765c61ff73fb8a98dc52
-        no-match.1440: 4d8f9c21c7901c377df8221c87b2035d7e8d6ec18329455eb33d634ab89c19e6
-        no-match.390: aa0dee33def8af7a680fc297cf67a3af22e88adc31010ee23013be0c7aa6e668
-        empty.1440: d76674df76b2312eccd2aeed55cdaf97161d7036bcdd61b0e6e2a2342e418c1e
-        empty.390: 738a68056135f4610d612922282e3bec972f349574c5c5f91830e9b9a9488ee8
-      findings:
-        - shape: no-match
-          law: CONTENT-1
-          says: Nút đã ghi "Xoá bộ lọc" như các trang Harness khác.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:01:53.006Z
-      shots:
-        list.1440: f8679cb8cd47e5c2e0523087ba0af186db7b5a287fc67922d69eadde360df26f
-        list.390: b953c7c913a32959e14e281954a772b9e328c703a9f9cc0a67e3f942dcf064c3
-        no-match.1440: 748eb24cdca22048bed6941164025438f30f1f955eafb199bc2ea6fa16ca7d5c
-        no-match.390: d62d5a60089c94ffa4feb91df19afbf6d27762017cabe05f13505713901752fd
-        empty.1440: d76674df76b2312eccd2aeed55cdaf97161d7036bcdd61b0e6e2a2342e418c1e
-        empty.390: 738a68056135f4610d612922282e3bec972f349574c5c5f91830e9b9a9488ee8
-      findings:
-        - shape: no-match
-          law: SearchField
-          says: Ở 390 nút xoá chữ là một mảng xám lớn chiếm hết đầu phải của ô tìm.
-          root: grammar
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:17.700Z
-      shots:
-        list.1440: f8679cb8cd47e5c2e0523087ba0af186db7b5a287fc67922d69eadde360df26f
-        list.390: b953c7c913a32959e14e281954a772b9e328c703a9f9cc0a67e3f942dcf064c3
-        no-match.1440: 6aa85605f08d3319178c495dcc04f258f077bf6f041d78f37a499ff8624b8a7a
-        no-match.390: 04a764e41effba49b3626607f96e13e50703ca0a12286d05f553719cbc858ec9
-        empty.1440: 5de8b2bed9d8c2a03f099b3c6642ed8b765ddb5e1a1f05c3bd6b06eb3c7e2016
-        empty.390: 5336b51c4589226b91749e1e69d09a5a5079b632ff2a54320ec023ab2e5fcc4f
+        list.1440: 63ee5a82b19fdbbb6dff1f85d645b4b8d07e84f4038ff7304f2aaf9f0bddb51a
+        list.390: ac03ad580fdf78faffbff1e9356eaf3c29be50306f4f3dd7fce29b3d2560029b
+        no-match.1440: 5960df81f9c6805cd5c924242bc95179526e7d058428abd2ff7a1b2de5d19251
+        no-match.390: 4b3914efdba320540eff0aa13384c43350cdfe145412965be1f8fd2bb8b91480
+        empty.1440: 3ae6c8d7f154ccf4d491f409c429e2432fce53d8558f9af8b0e6adbe3c6f9f11
+        empty.390: cafd3c736b42026a2bd8c8822c6d4bb7cab2dd179c8770414ad0cc5dd1ec2659
       findings: []

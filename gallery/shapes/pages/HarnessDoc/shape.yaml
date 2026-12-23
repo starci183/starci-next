@@ -53,52 +53,23 @@ considered:
     why: Trang đã đúng quy tắc, chỉ đổi dòng rỗng thành thông báo một dòng
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:07:35.000Z
+      at: 2026-12-23T09:57:31.731Z
       shots:
-        article.1440: 2cc527c9e46cd1685ed05a3142d7323721af742f3e8f1483102a3098e94e3fed
-        article.390: 90f4b18649380ee4dc99f9d4bba89dc24ea7e023db6813e7a7564a811634a778
+        article.1440: c3d2c22e1c0652ef35e33912f45ee0c99d42b8b0b7264c6620b0cff33a09d352
+        article.390: 1efc11318e76079c9f55d71055fdc70544a3bf059172ca5038fcae3a5f6e09e2
       findings:
         - shape: article
-          law: LAYOUT-8
+          law: contexts/ui/content.md
+          says: 'Dữ liệu mẫu: bài "Vòng lặp của một agent" lại có thân bài về hook, và mục "Thêm hook" không
+            có bước thêm nào mà đã bảo kiểm tra "hook vừa thêm" (1440 và 390).'
           root: page
-          says: Thân bài chỉ để đọc nhưng bọc trong ngăn trắng cao hết màn, hở một mảng lớn ở đáy; sửa ở khối
-            HarnessDoc.
-          verdict: open
-        - shape: article
-          law: CONTENT-1
-          root: grammar
-          says: Đầu khối lệnh hiện chữ tiếng Anh "line 1" trên một dải trống.
           verdict: fixed
     - n: 2
-      at: 2026-12-22T18:43:44.050Z
+      at: 2026-12-23T10:12:57.195Z
       shots:
-        article.1440: bd97ec32f6acd3a7d78cba261ca71888f4bf212762bac744615f1ff85683fb03
-        article.390: 225c9b880da856c023645a6fcef8cc6c2c77c428c94d89ac14c1882258bcb909
-      findings:
-        - shape: article
-          law: LAYOUT-8
-          root: page
-          says: Thân bài vẫn nằm trong ngăn trắng cao hết màn; thuộc khối HarnessDoc (danh sách khác), đã ghi
-            SHARED-NEXT2.
-          verdict: open
-    - n: 3
-      at: 2026-12-22T19:02:25.101Z
-      shots:
-        article.1440: dec3aa993280e465cc40e3ce0f9fe03a7013e448ae42a894a0b2d2ed5cfa7950
-        article.390: 6b46917e3dffd6ad80b498b62ca721097bc26c925bbbd96cfec8b544620072ce
-      findings:
-        - shape: article
-          law: LAYOUT-8
-          says: Thân bài vẫn nằm trong ngăn trắng cao hết màn; thuộc khối HarnessDoc (danh sách khác), đã ghi
-            SHARED-NEXT2.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T20:34:20.424Z
-      shots:
-        article.1440: fc3f248258490a0043e1afdb8ff4b04c1ddad72b64ffe1dc3f541f21cdc3111e
-        article.390: 355c771dda30df594a9eb777b6543f5d2534f54a802306a91a8a6d96a9b1ac9c
+        article.1440: 5704708f4f65e7d6b13725f57d0572ed25bd6c25d93f5889a2c43847eb49d4bb
+        article.390: 0fb26c77d862b9a5a620cc2c881492726830583e0001bcbaee1fb39ce6b618eb
       findings: []

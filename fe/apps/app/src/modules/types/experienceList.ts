@@ -14,7 +14,6 @@ export type ExperienceListLabels = {
     readonly firstText: string
     readonly waysLabel: string
     readonly emptyTabTitle: string
-    readonly emptyTabText: string
     readonly returnedNote: string
     readonly sendHint: string
     readonly editVi: string

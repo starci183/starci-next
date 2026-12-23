@@ -97,7 +97,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:08.564Z
@@ -114,8 +114,74 @@ review:
         forbidden.390: 319c1195c3fe40ead7f7c7adb0d2a11932c653967186f35dfe4ed938263391ab
       findings:
         - shape: reviewers
-          law: "contexts/ui/content.md"
-          says: "Người duyệt hiện bằng mã tài khoản (0000AA) chứ không phải tên."
+          law: contexts/ui/content.md
+          says: Người duyệt hiện bằng mã tài khoản (0000AA) chứ không phải tên.
           root: page
-          verdict: kept
-          why: "Cần API trả tên thành viên; lõi chưa có."
+          verdict: fixed
+          why: Hiện tên người duyệt, đọc một lần cho cả danh sách; không tên hoặc trùng tên thì kèm mã
+    - n: 2
+      at: 2026-12-23T04:57:54.927Z
+      shots:
+        queue.1440: 4aa6a174836c784d10c5fa9f47aa85b0e230a5af7ed5860ff8eb29b5b6bda121
+        queue.390: 8e1b86cbdb7a5a01bdc1b973fcda58ccc529841ca8787bf331077bcabcc655cb
+        nothing.1440: fd77022308d52c241b2e670b0e72c4b61fee004ed3cd6dc254cdfd8797388513
+        nothing.390: 8b7e133f20aca7f20cf4142a729f7690093bf4eeb3293cf92a05b6f897d96149
+        reviewers.1440: 33f4cb57b671a96d7084d8559de46709c8b44efa073d28fb04ef3aaa540d223b
+        reviewers.390: c6aa32b412813ef04ce60224a82e9d87fa9ce7c364be90d2fa30207dddf892af
+        no-reviewer.1440: 5fc1d3cbf42f5539f0837ababe9977c09e786b845042a09be71ed21b0d1fdb0c
+        no-reviewer.390: 442385e0580fd3a807f558bcf566837b04417929725c8a18d0e8a29b8acea2e8
+        forbidden.1440: c690940886884960d3131c5e6c88ee9e68c9aea1859a322d5ab201ce2eac6cbb
+        forbidden.390: 319c1195c3fe40ead7f7c7adb0d2a11932c653967186f35dfe4ed938263391ab
+      findings:
+        - shape: queue
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tab Hàng đợi đang chọn rồi ngay dưới lại có tiêu đề Hàng đợi duyệt.
+          root: page
+          verdict: fixed
+          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
+        - shape: nothing
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tab Hàng đợi đang chọn rồi ngay dưới lại có tiêu đề Hàng đợi duyệt.
+          root: page
+          verdict: fixed
+          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
+        - shape: reviewers
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tab Người duyệt đang chọn rồi ngay dưới lại có tiêu đề Người duyệt.
+          root: page
+          verdict: fixed
+          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
+        - shape: no-reviewer
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tab Người duyệt đang chọn rồi ngay dưới lại có tiêu đề Người duyệt.
+          root: page
+          verdict: fixed
+          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
+    - n: 3
+      at: 2026-12-23T09:57:31.256Z
+      shots:
+        queue.1440: e29abe252f2fe26fa9742dca1b53fac35c866f69bd303d1943bbb2833b869730
+        queue.390: 174a83fb2f10d8fc8a498a73af065f9bb29010123bcabb6d334d247b5c4ab043
+        nothing.1440: 91d7a10f0e081ee985c00dba35ad44266659041e746dc73616b808dde95dd798
+        nothing.390: 5c0d05bd6455452610317d0aaae3e695a4d0429101b8d281968119045eb14607
+        reviewers.1440: 49c9dc42950dd1f1172b1e2224dbdddef3e671674c09dea31f4e60b8a4b8fc94
+        reviewers.390: fb0216d7a3e33c1e58deab82cf4649e577eb92d8b3f1a23d794ad93e70ab7940
+        no-reviewer.1440: e3fb7dc73d03022e75b05b8ddff74f7f25d314073734557fbfa400f30e0d5ace
+        no-reviewer.390: f5fe1bc3fbd0ee7401c50d21f55332fe8300bbeaf49c1de47bbd2068a2223dbb
+        forbidden.1440: 378cec63f1d9153d55784ef856cda5711af9ac1d18079ec3294b03a5ea15b5c4
+        forbidden.390: 8c7c2fd1249b6c00c5a1308ba8b9fc6b00eabb33d3780f82744fe7f58abe8913
+      findings: []
+    - n: 4
+      at: 2026-12-23T10:12:50.406Z
+      shots:
+        queue.1440: 48a2d5aa754a3c8aa2ebaf163ec912ba6927692bb81d14ae7e5ea6296d658f33
+        queue.390: 2fb6e8f7e21f169ca4d8cb416478fcbafe19ea71a3f53b10bb2e12175b114da4
+        nothing.1440: 91d7a10f0e081ee985c00dba35ad44266659041e746dc73616b808dde95dd798
+        nothing.390: 5c0d05bd6455452610317d0aaae3e695a4d0429101b8d281968119045eb14607
+        reviewers.1440: 49c9dc42950dd1f1172b1e2224dbdddef3e671674c09dea31f4e60b8a4b8fc94
+        reviewers.390: fb0216d7a3e33c1e58deab82cf4649e577eb92d8b3f1a23d794ad93e70ab7940
+        no-reviewer.1440: e3fb7dc73d03022e75b05b8ddff74f7f25d314073734557fbfa400f30e0d5ace
+        no-reviewer.390: f5fe1bc3fbd0ee7401c50d21f55332fe8300bbeaf49c1de47bbd2068a2223dbb
+        forbidden.1440: 378cec63f1d9153d55784ef856cda5711af9ac1d18079ec3294b03a5ea15b5c4
+        forbidden.390: 8c7c2fd1249b6c00c5a1308ba8b9fc6b00eabb33d3780f82744fe7f58abe8913
+      findings: []

@@ -5,7 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { projectConceptViewOf, useConceptEvidenceExtras, useProjectConceptLabels } from "@/hooks/projectConcept"
 import { issueWordsOf } from "@/hooks/projectMilestone"
-import { isProjectMissing, useConceptForms, useProjectActions, type ProjectIssue } from "@/hooks/projects"
+import { isProjectMissing, useConceptForms, useProjectActions, type ProjectIssue, type StoredPointer } from "@/hooks/projects"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryProjectMilestoneSwr, useQueryProjectSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
@@ -46,7 +46,12 @@ export const ProjectConcept = (props: ProjectConceptProps) => {
         void milestone.mutate()
         void project.mutate()
     }
-    const forms = useConceptForms(props.projectId, refresh)
+    const storedPointerOf = (conceptId: string): StoredPointer | undefined => {
+        const stored = milestone.data?.concepts.find((concept) => concept.id === conceptId)
+        if (stored === undefined) return undefined
+        return { location: stored.location ?? "", endpoint: stored.endpoint ?? "", sampleBody: stored.sampleBody ?? "" }
+    }
+    const forms = useConceptForms(props.projectId, storedPointerOf, refresh)
     const actions = useProjectActions(props.projectId, refresh)
     const [editor, setEditor] = useState<ConceptEditor | null>(null)
     const closeEditor = (): void => setEditor(null)

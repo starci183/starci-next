@@ -225,7 +225,7 @@ considered:
     why: Đó là chính bài học; chỉ service và hạ tầng gập vì sơ đồ đã nói.
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:14.641Z
@@ -248,4 +248,20 @@ review:
         split.390: 6250e00899b6e8d4d473bc28a9942bdd7fab00e6ee77edca00b2faa8b2ad64e4
         locked-out.1440: 5501b4dcca3b75e8a5a85f686142c6b6c086f156480b4c0389af793f5cd9bf2e
         locked-out.390: 12f33c45918d9a6c7edf1aec62e35a49e940a2a851eeea8e5c2e50a8d2398ef6
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:58:37.506Z
+      shots:
+        split.1440: dc00c7b066da06a6863abe6acea089f8a5c43dc628c89ed2695ef9d29c9d1ae1
+        split.390: 4c9d88d81173eb2ff7486ffce89c6b0a40b0d30a22d17be097bf599bab4041e9
+        locked-out.1440: 5501b4dcca3b75e8a5a85f686142c6b6c086f156480b4c0389af793f5cd9bf2e
+        locked-out.390: 12f33c45918d9a6c7edf1aec62e35a49e940a2a851eeea8e5c2e50a8d2398ef6
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:33.502Z
+      shots:
+        split.1440: a41432dc7c3dc6ea00ed3885ae36ca36c8c50823b1277510a5636cb0143c7dfd
+        split.390: 78a205f27d1acaeb901ff3546dc9ea923125e6642073034258d3f07e349b961c
+        locked-out.1440: 46ac0c831152a571d65d2261731e7e612d79e577048b5e1972a8bec04b4705c3
+        locked-out.390: c394e6fe4d1ca5e694d4066c3509e2deedc933f69ea5c4791bddb3cef2fcb778
       findings: []

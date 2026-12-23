@@ -11,7 +11,6 @@
 {"data":{},"findings":[],"hash":"5f264a44f5c3da0b9383890e127128fcf339e71b1a3a2dcf432d8b42255f2e29","path":"db/migrations/core/20261120150100_app-role-row-security.sql","step":"file-rules"}
 {"findings":[],"hash":"bf0f852fd1d25decd95440fd72559bfe08a12669730f8694fbccec3f6ba1eb41","path":"db/migrations/core/20261120150100_app-role-row-security.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"f895ce6f8d555e6e072bac69a3e5d20a2e3689f69dae15214a7fdc1d0e8fc2d5","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","step":"file-rules"}
-{"findings":[{"column":0,"line":562,"message":"db/migrations/core/20261120150200_contract_converge-key-shape.sql:562 drops public.identity_sessions, which db/migrations/core/20261120150300_identity-passport.sql creates anew (replaces: identity_sessions); the rows of the old table are lost by intent","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","rule":"DB_MIGRATION_DESTRUCTIVE"}],"hash":"e390774bc0f87ef2ab2cf09ec79168d432abdf63512f726fd6c33947598f8e1f","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","step":"hfs"}
 {"findings":[],"hash":"3c5375e69152d00004c0dcb9393f95db1f6beed5bc32ddb4945eae61c0f046a4","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"683043bc23f16e8053e37c3ccf380d4351bc768c74caa667d708c90ef84eaefb","path":"db/migrations/core/20261120150300_identity-passport.sql","step":"file-rules"}
 {"findings":[],"hash":"b27c01acb95e447da9cc7d8915d430ce9658894729002af05ee03c5926bc8950","path":"db/migrations/core/20261120150300_identity-passport.sql","step":"unit:recurring-observations"}
@@ -41,5 +40,7 @@
 {"findings":[],"hash":"53c4f12945385bb5b92958331ba82bbdc0cd519eaf3be82c50273eb199706c8f","path":"db/migrations/core/20261130100000_identity-provider-doors.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"b7755a4f871b928895bb21ef77b3beee145d8d76517b229dde4b6788839c2709","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"file-rules"}
 {"findings":[],"hash":"795518063dc1157751dc54f26a0ac5bd4316f2a9c42b3ec728d5e2fa0f583841","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"287ee24b3c789c42fa6893048a156b51604d7c79d3e408427d8a8b4ef994ac5a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"file-rules"}
+{"findings":[],"hash":"e1f0ed7538ee380e875f03d8a7b3428471853740c83254c30365cd63d98ff67a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"903398df2f3581e413cbd06cc393284eed6c2bd89c23114b9742c1b32c734f9f","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"file-rules"}
 {"findings":[],"hash":"081d2b152a2dbb087efa5c8207ed7a39e534808afeffe80a0625bea598cddc7a","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"unit:recurring-observations"}

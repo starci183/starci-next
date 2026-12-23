@@ -39,7 +39,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:37.767Z
@@ -48,4 +48,12 @@ review:
         progress.390: 039401f2e46c2abbb191bb2de3aea894a7408c5a40c7fdd8e582ba94ccbf6e91
         no-part.1440: e48a3af0dac974c6d4f2017d5ec4338b821b12ab6f0a3af17fc950dfc3e901f4
         no-part.390: 0b27fad4f655c27d10ad89fe97376d6d1177bef09998595632c9d517e44f801e
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:38.730Z
+      shots:
+        progress.1440: 48a64edf3cfce213f4c96b93cc7160cfdcb7a3e8255565e59aa53c7d89b24bbb
+        progress.390: e994f287ff555ab1fb04fab310412168c1640e62ae8fde783418246139767dd9
+        no-part.1440: 8b361e9726e01d19af0c8653132f4afa9c85a3722f86f35866426b9e70f92606
+        no-part.390: 67a5d13cbbb2a5b6331746e84b755527e7425b93c95d0239904dd3233a3d9ae6
       findings: []

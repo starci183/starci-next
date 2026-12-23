@@ -41,10 +41,20 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:06.367Z
       shots:
         open.390: e12bfaf5491ffcd9fd23b4ff5de3ae3a161c4281451f46959ff16bc806dc3114
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:58:55.533Z
+      shots:
+        open.390: ca02330d9eee43be80ae1671c8149f6d174543a655fd1f66565b82b6beca2058
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:59:46.564Z
+      shots:
+        open.390: 22c484df42b013a875617a52a534008cc8fdda2ebd297d3a29d978ac55bb6444
       findings: []

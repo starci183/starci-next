@@ -25,7 +25,7 @@
             "status": "ATTEMPTED",
             "orderIndex": 2,
             "tags": [
-              "hash-table"
+              "hashTable"
             ],
             "solutionRevealed": false,
             "solutionViewedBeforeAccepted": false

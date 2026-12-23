@@ -51,7 +51,7 @@ const Standard = (props: StandardProps) => {
                     {standard.note}
                 </Text>
                 {(standard.variants ?? []).length === 0 ? null : (
-                    <Variants variants={standard.variants ?? []} soon={labels.soon} />
+                    <Variants variants={standard.variants ?? []} label={labels.variantsLabel} soon={labels.soon} />
                 )}
                 {(standard.stack ?? []).length === 0 ? null : (
                     <Stack gap="inline">
@@ -101,7 +101,7 @@ export const CourseProduction = (props: CourseProductionProps) => {
                 </Text>
             </Section>
                 {view.standard === undefined ? null : <Standard standard={view.standard} labels={labels} />}
-            <Section sublabel={labels.reposTitle}>
+            <Section title={labels.reposTitle} headingLevel={3}>
                     <Text as="p" role="caption" tone="muted">{labels.reposNote}</Text>
                     {view.repos.length === 0 ? (
                         <Text as="p" tone="muted">{labels.reposEmpty}</Text>
@@ -123,7 +123,7 @@ export const CourseProduction = (props: CourseProductionProps) => {
                     )}
             </Section>
                 {view.beyond === "" ? null : (
-                    <Section sublabel={labels.beyondTitle}>
+                    <Section title={labels.beyondTitle} headingLevel={3}>
                         <Text as="p">
                             <NarrationText text={view.beyond} terms={narrationTermsOf([view.beyond], view.terms)[0] ?? []} />
                         </Text>

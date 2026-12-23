@@ -35,23 +35,11 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:24.164Z
+      at: 2026-12-23T06:36:28.723Z
       shots:
-        share.1440: a4d500349c25f6f01efeff55580976297a06f28d0d229601e8bf440ad11c32bd
-        share.390: 1aa4c09bcd4b95b49a81e8a0dbf6c151a6903982f9921cbf9a0663d2bfda8f6a
-      findings:
-        - shape: share
-          law: PROJECT-GALLERY-11
-          says: Ảnh xem trước là ô xám và liên kết mang tên máy của công cụ chụp.
-          root: page
-          verdict: kept
-          why: Công cụ chụp chặn ảnh xem trước và tự đặt tên miền.
-    - n: 2
-      at: 2026-12-22T22:40:34.947Z
-      shots:
-        share.1440: e2b1ae9b7e6afec65e34e194939ad0b12869daaaa26cacce57fdfdb6914b76df
-        share.390: 756fa3ca6c6a8211eb95f0de7cc3ad6e89202674e1117199686a01f3622aa20a
+        share.1440: c3c92fda896a2d2698a5e21083e6b3582d13e70bd82bb0e9c74fcc6cf9d30b0d
+        share.390: b6c7b8bd9b4f3643d2de8669ee2fb7c55672909984b003c0066180c17c56500f
       findings: []

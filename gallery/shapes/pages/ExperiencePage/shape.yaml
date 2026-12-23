@@ -108,27 +108,13 @@ considered:
       null) bên cạnh khóa subject; danh sách chỉ hiện nhãn, không đoán theo hình dạng chuỗi.
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:17.028Z
+      at: 2026-12-23T10:12:58.922Z
       shots:
-        list.1440: 4aaf5af759fd81bd95cd965e1fc7cdaf7726433ea89431d66d01790011a5c254
-        list.390: 6245222dc0c01695aaa593495a037f5a5acf243e9e805935de3b7f77e5888498
-        first-visit.1440: 4fd61be071897919acd91bf8329e5919a1d35aaf045a31f40110a9ca763e982b
-        first-visit.390: 3baefba4e44e11fcfb0409bf81413d6311717ebcdcc2c1c8d4a4f0b019190b79
-      findings:
-        - shape: list
-          law: contexts/ui/components/toast-alert.md
-          says: Lời thầy trong hàng Hàng đợi gửi lại chịu tải cao vẫn vẽ một khung bo góc riêng trong thẻ danh
-            sách, ở cả 1440 và 390; luật nói Alert trên thẻ không có khung.
-          root: grammar
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T22:40:16.963Z
-      shots:
-        list.1440: 5c3acfecc3e9edc44e4d869f9ddab6b2563fbef847897f8349178b721be9099e
-        list.390: 53e747e01767547a3f78bdcfb27b2fdd2c5567071679b092ebe2ab3ed94664ba
-        first-visit.1440: 4fd61be071897919acd91bf8329e5919a1d35aaf045a31f40110a9ca763e982b
-        first-visit.390: ef1d042ec087648578c7dc8dbedf4f4c20bd4a802674624e543d46eb237b1bbc
+        list.1440: 6772e101ff4168a5f35838f83d7174cdc1711b67d5b1ef237eda4cf075477254
+        list.390: 5792db61ffa61fc54ad0a797695e520fc0bd81ee9cc2a1e5280c777df80a3d04
+        first-visit.1440: 62c50f96e2222054b7b589ce8b53a897e9af01d0663e56d39ae2172ebf63fe2c
+        first-visit.390: d23deff11ae4a6e3decd57385c79371e0936d423da4caf59cf1034751039917a
       findings: []

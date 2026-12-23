@@ -28,7 +28,8 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
+  escalate: "Grammar có nên cho dấu trạng thái cảnh báo một ký hiệu (như dấu tích, dấu chéo) thay cho vòng tròn rỗng không?"
   rounds:
     - n: 1
       at: 2026-12-22T21:58:22.791Z
@@ -48,3 +49,26 @@ review:
         audit.1440: dda96200ea1eb392fba351df5dade24ec927c1d15f68ade8949a4e9572683f96
         audit.390: 6834b8e4e7c665042bb1f4b573392ad71de63c31fe308ef2e8a317e1df669d49
       findings: []
+    - n: 3
+      at: 2026-12-23T04:58:29.802Z
+      shots:
+        audit.1440: dda96200ea1eb392fba351df5dade24ec927c1d15f68ade8949a4e9572683f96
+        audit.390: cb78f73c03d8d56a259b317bd1a3af0899d77416e46d56ce473599dd84fefbf7
+      findings:
+        - shape: audit
+          law: contexts/ui/components/identity-mark.md
+          says: Trang đọc 'Vấp' mang vòng tròn xám rỗng, trông như chưa đọc chứ không phải bị vấp (cả 1440 và
+            390).
+          root: grammar
+          verdict: open
+    - n: 4
+      at: 2026-12-23T09:57:25.328Z
+      shots:
+        audit.1440: 1ff1b65d9d0235ac6ea8439e7b4d856e8a015f11344851eca92b9b07493f896d
+        audit.390: 4d8e804b0088662977b6d61453780c43eb5f99b17825a77502e4a771a1dca278
+      findings:
+        - shape: audit
+          law: contexts/ui/components/identity-mark.md
+          says: "Trang đọc 'Vấp' vẫn là vòng tròn rỗng không có ký hiệu (nay màu hổ phách), cạnh dấu tích và dấu chéo nên trông như ô chưa chọn, ở cả 1440 và 390."
+          root: grammar
+          verdict: open

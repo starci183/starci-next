@@ -43,7 +43,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T17:05:19.134Z
@@ -70,9 +70,9 @@ review:
           root: page
           verdict: fixed
     - n: 4
-      at: 2026-12-22T19:51:11.753Z
+      at: 2026-12-23T09:57:45.417Z
       shots:
-        dead.1440: 6e76b7d438367c55e8f4f4810c63f75c1b8ee6b0779d23a74e41d9d989537ad1
-        dead.390: 7eb33a2f51539f09d43aa651b2f105092ef796ac31dc279601c8a6836bceeeb7
+        dead.1440: 5cff2a877bed8936a288922126504c6d61832b8070c2681c5911ff334451c3e8
+        dead.390: f7e826e7e7829b6c661545629f53806e494194166d07c8adeecb1e4015a23759
       findings: []
 app: landing

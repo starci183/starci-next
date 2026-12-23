@@ -7,9 +7,9 @@ import {
     useMutateAssignExperienceSwr,
     useMutateSetExperienceReviewerSwr,
     useQueryExperienceReviewersSwr,
-    type ExperienceReviewersView,
 } from "@/hooks/swr"
 import { useReviewerAdminLabels } from "./useReviewerAdminLabels"
+import { useReviewerNames, type ReviewerNames } from "./useReviewerNames"
 import { useReviewerForm } from "./useReviewerForm"
 import { useReviewerWrite } from "./useReviewerWrite"
 import { SIDEBAR_PARTS } from "./experience.shared"
@@ -23,7 +23,7 @@ const DEFAULT_CAPACITY = 30
 
 /** The teacher's reviewer appointments and reassignment: the reviewers read and the two forms, words included. */
 export interface ReviewerAdmin {
-    readonly reviewers: ExperienceReviewersView | undefined
+    readonly names: ReviewerNames
     readonly appointCard: AppointReviewerCardProps
     readonly assignCard: AssignItemCardProps
     readonly end: (reviewerId: string) => void
@@ -47,11 +47,15 @@ export const useReviewerAdmin = (
     const [assignTo, setAssignTo] = useState(TEACHER_QUEUE)
     const write = useReviewerWrite(() => Promise.all([reviewers.mutate(), reload()]))
     const labels = useReviewerAdminLabels()
+    const names = useReviewerNames(reviewers.data ?? [], form.reviewerId)
     const { openForm, open, close, send } = useReviewerForm(write)
     const appointCard: AppointReviewerCardProps = {
         labels: labels.appoint,
         parts: SIDEBAR_PARTS.map((part) => ({ id: part, label: words.part(part) })),
         value: form,
+        preview: names.preview,
+        problem: names.problem,
+        canSubmit: names.canAppoint,
         isWorking: write.isWorking,
         isOpen: openForm === "appoint",
         outcome: write.outcome,
@@ -81,11 +85,11 @@ export const useReviewerAdmin = (
             { id: TEACHER_QUEUE, label: t("teacherQueue") },
             ...(reviewers.data ?? []).map((row) => ({
                 id: row.reviewerId,
-                label: t("reviewerTitle", { handle: row.reviewerId.slice(-6).toUpperCase() }),
+                label: names.choiceOf(row.reviewerId),
             })),
         ],
         selected: assignTo,
-        isLoading: reviewers.isLoading,
+        isLoading: reviewers.isLoading || names.isNaming,
         isWorking: write.isWorking,
         isOpen: openForm === "assign",
         outcome: write.outcome,
@@ -101,7 +105,7 @@ export const useReviewerAdmin = (
         },
     }
     return {
-        reviewers: reviewers.data,
+        names,
         appointCard,
         assignCard,
         end: (reviewerId) =>

@@ -206,7 +206,6 @@ const Items = (props: ReadyProps) => {
                 <EmptyNotice
                     mark="none"
                     message={props.labels.emptyTabTitle}
-                    description={props.labels.emptyTabText}
                     actionLabel={props.labels.clearFilters}
                     actionVariant="border"
                     onAction={props.on.clearFilters}

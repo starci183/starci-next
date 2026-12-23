@@ -33,6 +33,8 @@ export interface HarnessSelectedStageView {
     readonly count: string
     readonly outcome: string
     readonly state: InlineStatusState | undefined
+    /** When the stage last ran, in words; empty when it never did. */
+    readonly ranAt: string
     readonly isLocked: boolean
     readonly cases: ReadonlyArray<HarnessCaseItemView>
     readonly log: ReadonlyArray<string>

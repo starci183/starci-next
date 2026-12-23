@@ -249,7 +249,7 @@
       ],
       [
         "data.courseLesson.terms.0.note.en",
-        "Mã đi kèm request để máy chủ nhận ra lần gửi lặp."
+        "A code sent with the request so the server recognises a repeat."
       ],
       [
         "data.courseLesson.terms.1.term",
@@ -261,7 +261,7 @@
       ],
       [
         "data.courseLesson.terms.1.note.en",
-        "Một nhóm lệnh ghi cùng thành hoặc cùng bại."
+        "A group of writes that all succeed or all fail."
       ],
       [
         "data.courseLesson.terms.2.term",
@@ -273,7 +273,7 @@
       ],
       [
         "data.courseLesson.terms.2.note.en",
-        "Gửi lại request khi chưa biết nó đã tới hay chưa."
+        "Sending a request again when you do not know whether it arrived."
       ],
       [
         "data.courseLesson.stack.services.0.role.vi",
@@ -281,7 +281,7 @@
       ],
       [
         "data.courseLesson.stack.services.0.role.en",
-        "Nhận đơn và điều phối các bước"
+        "Takes the order and coordinates the steps"
       ],
       [
         "data.courseLesson.stack.services.1.role.vi",
@@ -289,7 +289,7 @@
       ],
       [
         "data.courseLesson.stack.services.1.role.en",
-        "Gọi cổng thanh toán"
+        "Calls the payment gateway"
       ],
       [
         "data.courseLesson.stack.services.2.role.vi",
@@ -297,7 +297,7 @@
       ],
       [
         "data.courseLesson.stack.services.2.role.en",
-        "Giữ và trả hàng trong kho"
+        "Reserves and releases stock"
       ],
       [
         "data.courseLesson.stack.deps.0.role.vi",
@@ -305,7 +305,7 @@
       ],
       [
         "data.courseLesson.stack.deps.0.role.en",
-        "Nhận đơn và điều phối các bước"
+        "Takes the order and coordinates the steps"
       ],
       [
         "data.courseLesson.stack.deps.1.role.vi",
@@ -313,7 +313,7 @@
       ],
       [
         "data.courseLesson.stack.deps.1.role.en",
-        "Gọi cổng thanh toán"
+        "Calls the payment gateway"
       ],
       [
         "data.courseLesson.stack.deps.2.role.vi",
@@ -321,7 +321,7 @@
       ],
       [
         "data.courseLesson.stack.deps.2.role.en",
-        "Giữ và trả hàng trong kho"
+        "Reserves and releases stock"
       ],
       [
         "data.courseLesson.invariants.0.vi",
@@ -329,7 +329,7 @@
       ],
       [
         "data.courseLesson.invariants.0.en",
-        "Mỗi đơn chỉ trừ tiền một lần"
+        "Each order is charged only once"
       ],
       [
         "data.courseLesson.invariants.1.vi",
@@ -337,7 +337,7 @@
       ],
       [
         "data.courseLesson.invariants.1.en",
-        "Đã trừ tiền thì phải giữ được hàng"
+        "A charged order must have its stock reserved"
       ],
       [
         "data.courseLesson.invariants.2.vi",
@@ -345,7 +345,7 @@
       ],
       [
         "data.courseLesson.invariants.2.en",
-        "Mỗi đơn chỉ gửi một email"
+        "Each order sends only one email"
       ],
       [
         "data.courseLesson.happy.0.title.vi",
@@ -353,7 +353,7 @@
       ],
       [
         "data.courseLesson.happy.0.title.en",
-        "Đặt đơn và trừ tiền một lần"
+        "Order and charge once"
       ],
       [
         "data.courseLesson.happy.0.question.vi",
@@ -361,7 +361,7 @@
       ],
       [
         "data.courseLesson.happy.0.question.en",
-        "Một lần đặt thì trừ tiền mấy lần?"
+        "One order, how many charges?"
       ],
       [
         "data.courseLesson.happy.0.recap.did.vi",
@@ -369,7 +369,7 @@
       ],
       [
         "data.courseLesson.happy.0.recap.did.en",
-        "Trừ tiền đúng một lần cho mỗi đơn."
+        "Charge exactly once per order."
       ],
       [
         "data.courseLesson.happy.0.recap.gain.vi",
@@ -377,7 +377,7 @@
       ],
       [
         "data.courseLesson.happy.0.recap.gain.en",
-        "Khách trả đúng số tiền của đơn."
+        "The customer pays exactly the order amount."
       ],
       [
         "data.courseLesson.happy.0.focus.file",
@@ -389,7 +389,7 @@
       ],
       [
         "data.courseLesson.happy.0.situation.en",
-        "Khách đặt một đơn, mạng ổn định."
+        "A customer places one order on a stable network."
       ],
       [
         "data.courseLesson.happy.1.title.vi",
@@ -397,7 +397,7 @@
       ],
       [
         "data.courseLesson.happy.1.title.en",
-        "Giữ hàng trước khi trừ tiền"
+        "Reserve stock before charging"
       ],
       [
         "data.courseLesson.happy.1.question.vi",
@@ -405,7 +405,7 @@
       ],
       [
         "data.courseLesson.happy.1.question.en",
-        "Trừ tiền trước hay giữ hàng trước?"
+        "Charge first or reserve stock first?"
       ],
       [
         "data.courseLesson.happy.1.recap.did.vi",
@@ -413,7 +413,7 @@
       ],
       [
         "data.courseLesson.happy.1.recap.did.en",
-        "Giữ hàng xong mới trừ tiền."
+        "Charge only after the stock is reserved."
       ],
       [
         "data.courseLesson.happy.1.recap.gain.vi",
@@ -421,7 +421,7 @@
       ],
       [
         "data.courseLesson.happy.1.recap.gain.en",
-        "Khách không trả tiền cho món đã hết."
+        "The customer does not pay for a sold-out item."
       ],
       [
         "data.courseLesson.happy.1.focus.file",
@@ -433,7 +433,7 @@
       ],
       [
         "data.courseLesson.happy.1.situation.en",
-        "Khách mua món vẫn còn trong kho."
+        "The customer buys an item that is still in stock."
       ],
       [
         "data.courseLesson.happy.2.title.vi",
@@ -441,7 +441,7 @@
       ],
       [
         "data.courseLesson.happy.2.title.en",
-        "Gửi email sau khi đơn chốt"
+        "Send the email after the order is confirmed"
       ],
       [
         "data.courseLesson.happy.2.question.vi",
@@ -449,7 +449,7 @@
       ],
       [
         "data.courseLesson.happy.2.question.en",
-        "Lúc nào mới gửi email cho khách?"
+        "When should the customer get the email?"
       ],
       [
         "data.courseLesson.happy.2.recap.did.vi",
@@ -457,7 +457,7 @@
       ],
       [
         "data.courseLesson.happy.2.recap.did.en",
-        "Chỉ gửi email khi đơn đã chốt."
+        "Send the email only once the order is confirmed."
       ],
       [
         "data.courseLesson.happy.2.recap.gain.vi",
@@ -465,7 +465,7 @@
       ],
       [
         "data.courseLesson.happy.2.recap.gain.en",
-        "Khách không nhận email của đơn hỏng."
+        "The customer gets no email for a failed order."
       ],
       [
         "data.courseLesson.happy.2.focus.file",
@@ -477,7 +477,7 @@
       ],
       [
         "data.courseLesson.happy.2.situation.en",
-        "Đơn vừa trừ tiền và giữ hàng xong."
+        "The order has just been charged and its stock reserved."
       ],
       [
         "data.courseLesson.unhappy.0.title.vi",
@@ -485,7 +485,7 @@
       ],
       [
         "data.courseLesson.unhappy.0.title.en",
-        "Khách bấm thanh toán hai lần"
+        "The customer presses pay twice"
       ],
       [
         "data.courseLesson.unhappy.0.question.vi",
@@ -493,7 +493,7 @@
       ],
       [
         "data.courseLesson.unhappy.0.question.en",
-        "Request này đến lần hai thì máy chủ làm gì?"
+        "What does the server do when this request arrives a second time?"
       ],
       [
         "data.courseLesson.unhappy.0.recap.did.vi",
@@ -501,7 +501,7 @@
       ],
       [
         "data.courseLesson.unhappy.0.recap.did.en",
-        "Lưu khoá của mỗi request trước khi trừ tiền."
+        "Store each request's key before charging."
       ],
       [
         "data.courseLesson.unhappy.0.recap.gain.vi",
@@ -509,7 +509,7 @@
       ],
       [
         "data.courseLesson.unhappy.0.recap.gain.en",
-        "Bấm mấy lần cũng chỉ trừ một lần."
+        "However many presses, one charge."
       ],
       [
         "data.courseLesson.unhappy.0.focus.file",
@@ -521,7 +521,7 @@
       ],
       [
         "data.courseLesson.unhappy.0.situation.en",
-        "Khách bấm nút Thanh toán khi mạng đang chập chờn."
+        "The customer presses Pay while the network is flaky."
       ],
       [
         "data.courseLesson.unhappy.1.title.vi",
@@ -529,7 +529,7 @@
       ],
       [
         "data.courseLesson.unhappy.1.title.en",
-        "Cổng thanh toán quá hạn chờ"
+        "The payment gateway times out"
       ],
       [
         "data.courseLesson.unhappy.1.question.vi",
@@ -537,7 +537,7 @@
       ],
       [
         "data.courseLesson.unhappy.1.question.en",
-        "Chờ bao lâu thì coi là hỏng?"
+        "How long do you wait before calling it failed?"
       ],
       [
         "data.courseLesson.unhappy.1.recap.did.vi",
@@ -545,7 +545,7 @@
       ],
       [
         "data.courseLesson.unhappy.1.recap.did.en",
-        "Đặt hạn chờ rồi hỏi lại trạng thái."
+        "Set a timeout, then ask for the status again."
       ],
       [
         "data.courseLesson.unhappy.1.recap.gain.vi",
@@ -553,7 +553,7 @@
       ],
       [
         "data.courseLesson.unhappy.1.recap.gain.en",
-        "Đơn không còn treo vô hạn."
+        "No order hangs forever."
       ],
       [
         "data.courseLesson.unhappy.1.focus.file",
@@ -565,7 +565,7 @@
       ],
       [
         "data.courseLesson.unhappy.1.situation.en",
-        "Cổng thanh toán trả lời sau 30 giây."
+        "The payment gateway answers after 30 seconds."
       ],
       [
         "data.courseLesson.unhappy.2.title.vi",
@@ -573,7 +573,7 @@
       ],
       [
         "data.courseLesson.unhappy.2.title.en",
-        "Kho báo hết sau khi đã trừ tiền"
+        "Stock runs out after the charge"
       ],
       [
         "data.courseLesson.unhappy.2.question.vi",
@@ -581,7 +581,7 @@
       ],
       [
         "data.courseLesson.unhappy.2.question.en",
-        "Đã trừ tiền mà hết hàng thì trả lại ra sao?"
+        "The money is taken and the stock is gone: how do you give it back?"
       ],
       [
         "data.courseLesson.unhappy.2.recap.did.vi",
@@ -589,7 +589,7 @@
       ],
       [
         "data.courseLesson.unhappy.2.recap.did.en",
-        "Hoàn tiền bằng một bước bù."
+        "Refund with a compensating step."
       ],
       [
         "data.courseLesson.unhappy.2.recap.gain.vi",
@@ -597,7 +597,7 @@
       ],
       [
         "data.courseLesson.unhappy.2.recap.gain.en",
-        "Khách không mất tiền cho món đã hết."
+        "The customer loses no money on a sold-out item."
       ],
       [
         "data.courseLesson.unhappy.2.focus.file",
@@ -609,7 +609,7 @@
       ],
       [
         "data.courseLesson.unhappy.2.situation.en",
-        "Món cuối cùng vừa được người khác mua."
+        "Someone else has just bought the last item."
       ],
       [
         "data.courseLesson.architecture.flow.0.text.vi",
@@ -617,7 +617,7 @@
       ],
       [
         "data.courseLesson.architecture.flow.0.text.en",
-        "Trừ tiền của đơn ở service thanh toán"
+        "Charge the order in the payment service"
       ],
       [
         "data.courseLesson.architecture.flow.1.text.vi",
@@ -625,7 +625,7 @@
       ],
       [
         "data.courseLesson.architecture.flow.1.text.en",
-        "Giữ hàng ở service kho"
+        "Reserve stock in the inventory service"
       ],
       [
         "data.courseLesson.architecture.flow.2.text.vi",
@@ -633,7 +633,7 @@
       ],
       [
         "data.courseLesson.architecture.flow.2.text.en",
-        "Kho hết hàng thì hoàn tiền, còn hàng thì chốt đơn trong một transaction"
+        "Refund if stock is gone; otherwise confirm the order in one transaction"
       ],
       [
         "data.courseLesson.architecture.requests.0.from",
@@ -657,7 +657,7 @@
       ],
       [
         "data.courseLesson.architecture.requests.0.does.en",
-        "Trừ tiền của đơn"
+        "Charge the order"
       ],
       [
         "data.courseLesson.architecture.requests.1.from",
@@ -681,7 +681,7 @@
       ],
       [
         "data.courseLesson.architecture.requests.1.does.en",
-        "Giữ hàng của đơn"
+        "Reserve the order's stock"
       ],
       [
         "data.courseLesson.architecture.requests.2.from",
@@ -705,7 +705,7 @@
       ],
       [
         "data.courseLesson.architecture.requests.2.does.en",
-        "Hoàn tiền khi kho hết hàng"
+        "Refund when stock runs out"
       ],
       [
         "data.courseLesson.architecture.tables.0.tables.0",
@@ -749,7 +749,7 @@
       ],
       [
         "data.courseLesson.architecture.why.en",
-        "Mỗi service có database riêng, nên một transaction không bao được cả ba. Service nào hỏng giữa chừng thì phải có bước bù."
+        "Each service has its own database, so one transaction cannot cover all three. A service that fails midway needs a compensating step."
       ],
       [
         "data.courseLesson.architecture.files.0.path",
@@ -761,7 +761,7 @@
       ],
       [
         "data.courseLesson.architecture.files.0.role.en",
-        "Nhận đơn và điều phối các bước"
+        "Takes the order and coordinates the steps"
       ],
       [
         "data.courseLesson.architecture.files.1.path",
@@ -773,7 +773,7 @@
       ],
       [
         "data.courseLesson.architecture.files.1.role.en",
-        "Gọi service trừ tiền"
+        "Call the charging service"
       ],
       [
         "data.courseLesson.architecture.files.2.path",
@@ -785,7 +785,7 @@
       ],
       [
         "data.courseLesson.architecture.files.2.role.en",
-        "Gọi service giữ hàng"
+        "Call the stock service"
       ],
       [
         "data.courseLesson.chaos.0.label.vi",
@@ -793,7 +793,7 @@
       ],
       [
         "data.courseLesson.chaos.0.label.en",
-        "Gửi trùng request"
+        "Duplicate request"
       ],
       [
         "data.courseLesson.chaos.1.label.vi",
@@ -801,7 +801,7 @@
       ],
       [
         "data.courseLesson.chaos.1.label.en",
-        "Cổng thanh toán trả lời chậm"
+        "Slow payment gateway"
       ],
       [
         "data.courseLesson.chaos.2.label.vi",
@@ -809,7 +809,7 @@
       ],
       [
         "data.courseLesson.chaos.2.label.en",
-        "Kho báo hết hàng"
+        "Stock runs out"
       ],
       [
         "data.courseLesson.hook.title.vi",
@@ -817,7 +817,7 @@
       ],
       [
         "data.courseLesson.hook.title.en",
-        "Một lần bấm, hai lần tiền"
+        "One press, two charges"
       ],
       [
         "data.courseLesson.hook.when.vi",
@@ -825,7 +825,7 @@
       ],
       [
         "data.courseLesson.hook.when.en",
-        "Vòng phỏng vấn kỹ thuật"
+        "Technical interview round"
       ],
       [
         "data.courseLesson.hook.asker.vi",
@@ -833,7 +833,7 @@
       ],
       [
         "data.courseLesson.hook.asker.en",
-        "Người phỏng vấn"
+        "Interviewer"
       ],
       [
         "data.courseLesson.hook.scene.vi",
@@ -841,7 +841,7 @@
       ],
       [
         "data.courseLesson.hook.scene.en",
-        "Buổi phỏng vấn backend, câu hỏi thứ hai."
+        "A backend interview, second question."
       ],
       [
         "data.courseLesson.hook.question.vi",
@@ -849,7 +849,7 @@
       ],
       [
         "data.courseLesson.hook.question.en",
-        "Khách bấm thanh toán hai lần thì bạn làm gì?"
+        "What do you do when a customer presses pay twice?"
       ],
       [
         "data.courseLesson.hook.stuck.vi",
@@ -857,7 +857,7 @@
       ],
       [
         "data.courseLesson.hook.stuck.en",
-        "Nhiều người chỉ đáp: khoá nút bấm."
+        "Many people only answer: disable the button."
       ],
       [
         "data.courseLesson.hook.pushback.vi",
@@ -865,7 +865,7 @@
       ],
       [
         "data.courseLesson.hook.pushback.en",
-        "“Kiểm tra trước khi ghi là đủ rồi chứ?”"
+        "“Surely checking before writing is enough?”"
       ],
       [
         "data.courseLesson.hook.promise.vi",
@@ -873,7 +873,7 @@
       ],
       [
         "data.courseLesson.hook.promise.en",
-        "Học xong, bạn trả lời được và chỉ ra dòng code."
+        "After this lesson you can answer it and point to the line of code."
       ],
       [
         "data.courseLesson.outcomes.0.can.vi",
@@ -881,7 +881,7 @@
       ],
       [
         "data.courseLesson.outcomes.0.can.en",
-        "Chặn trừ tiền hai lần bằng idempotency key"
+        "Prevented double charges with an idempotency key"
       ],
       [
         "data.courseLesson.outcomes.1.can.vi",
@@ -889,7 +889,7 @@
       ],
       [
         "data.courseLesson.outcomes.1.can.en",
-        "Trả hàng về kho khi trừ tiền hỏng"
+        "Returned stock when a charge fails"
       ],
       [
         "data.courseLesson.outcomes.2.can.vi",
@@ -897,7 +897,7 @@
       ],
       [
         "data.courseLesson.outcomes.2.can.en",
-        "Gửi lại thông báo mà không gửi trùng"
+        "Resending notifications without duplicates"
       ],
       [
         "data.courseLesson.recall.title.vi",
@@ -905,7 +905,7 @@
       ],
       [
         "data.courseLesson.recall.title.en",
-        "Nhìn lại đường đi của một đơn"
+        "Retracing the path of one order"
       ],
       [
         "data.courseLesson.recall.paragraphs.0.vi",
@@ -913,7 +913,7 @@
       ],
       [
         "data.courseLesson.recall.paragraphs.0.en",
-        "Tối thứ Sáu, đợt giảm giá vừa mở."
+        "Friday night, the sale has just opened."
       ],
       [
         "data.courseLesson.recall.paragraphs.1.vi",
@@ -921,7 +921,7 @@
       ],
       [
         "data.courseLesson.recall.paragraphs.1.en",
-        "Một khách báo thẻ bị trừ tiền hai lần."
+        "A customer reports their card was charged twice."
       ],
       [
         "data.courseLesson.recall.paragraphs.2.vi",
@@ -929,7 +929,7 @@
       ],
       [
         "data.courseLesson.recall.paragraphs.2.en",
-        "Log cho thấy hai request cách nhau 40 ms."
+        "The log shows two requests 40 ms apart."
       ],
       [
         "data.courseLesson.closing.beyond.vi",
@@ -937,7 +937,7 @@
       ],
       [
         "data.courseLesson.closing.beyond.en",
-        "Bạn hoàn tiền tự động khi kho hết hàng; ba repo trên để người bán xử lý tay."
+        "You refund automatically when stock runs out; the three repos above leave it to the seller by hand."
       ],
       [
         "data.courseLesson.closing.answer.vi",
@@ -945,7 +945,7 @@
       ],
       [
         "data.courseLesson.closing.answer.en",
-        "Tôi lưu khoá của mỗi request cùng lúc với đơn. Request đến lần hai thì trả lại kết quả cũ, nên khách bấm mấy lần cũng chỉ bị trừ tiền một lần."
+        "I store each request's key together with the order. A second request gets the old result back, so however often the customer presses, they are charged once."
       ],
       [
         "data.courseLesson.production.0.shows.0.value",
@@ -965,7 +965,7 @@
       ],
       [
         "data.courseLesson.production.0.note.en",
-        "Giỏ hàng giữ một khoá cho mỗi lần thanh toán, giống cách bạn lưu khoá trước khi trừ tiền."
+        "The cart holds one key per checkout, the way you store the key before charging."
       ],
       [
         "data.courseLesson.production.1.shows.0.value",
@@ -985,7 +985,7 @@
       ],
       [
         "data.courseLesson.production.1.note.en",
-        "Khoá đơn trong lúc thanh toán, khác code của bạn ở chỗ không lưu kết quả cũ."
+        "Locks the order during payment; unlike your code it keeps no earlier result."
       ],
       [
         "data.courseLesson.production.2.shows.0.value",
@@ -1005,7 +1005,7 @@
       ],
       [
         "data.courseLesson.production.2.note.en",
-        "Mỗi lần trả tiền có một mã riêng gửi kèm sang cổng thanh toán."
+        "Each payment sends its own code along to the payment gateway."
       ],
       [
         "data.courseLesson.reference.command",
@@ -1029,7 +1029,7 @@
       ],
       [
         "data.courseLesson.reference.note.en",
-        "Lưu khoá của request cùng transaction với đơn, nên request đến lần hai nhận lại kết quả cũ."
+        "Stores the request's key in the same transaction as the order, so a second request gets the old result back."
       ],
       [
         "data.courseLesson.reference.variants.0.label",
@@ -1539,7 +1539,7 @@
       ],
       [
         "data.course.title.en",
-        "Backend căn bản"
+        "Backend basics"
       ],
       [
         "data.course.summary.vi",
@@ -1547,7 +1547,7 @@
       ],
       [
         "data.course.summary.en",
-        "Đơn hàng, thanh toán và những lỗi hay gặp khi mạng chập chờn."
+        "Orders, payments and the faults that show up when the network is flaky."
       ],
       [
         "data.course.lessons.0.conceptTerm",
@@ -1559,7 +1559,7 @@
       ],
       [
         "data.course.lessons.0.title.en",
-        "Idempotency trong thanh toán"
+        "Idempotency in payments"
       ],
       [
         "data.course.lessons.1.conceptTerm",
@@ -1571,7 +1571,7 @@
       ],
       [
         "data.course.lessons.1.title.en",
-        "Transaction khi đặt hàng"
+        "Transactions when placing an order"
       ],
       [
         "data.course.lessons.2.conceptTerm",
@@ -1583,7 +1583,7 @@
       ],
       [
         "data.course.lessons.2.title.en",
-        "Gửi lại an toàn"
+        "Safe retries"
       ]
     ]
   }

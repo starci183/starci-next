@@ -18,7 +18,7 @@ parts:
   next-pattern:
     title: hàng Pattern kế tiếp mở được
   title-empty:
-    title: tên pattern và dòng Chưa có bài
+    title: tên pattern
   empty-mark:
     title: biểu tượng Luyện code
   empty-notice:
@@ -53,92 +53,32 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:01.214Z
+      at: 2026-12-23T04:56:42.259Z
       shots:
-        problems.1440: d9a1f72019fd078651fbdf29cf53733c322b24fe7f2a5c4732d0ada5de04cf5c
-        problems.390: 04601f0d91d5447fd570cab963d4115b6e6f0af6fa401e9190e6be51e0406546
-        empty.1440: 5fce7aa68349805ab5016d3dfde70428dd566b2dc67cfbb144376868a1b2c697
-        empty.390: abc06fe1cdbb2a059e85d6e64baf2c5bc8796b399d0f601d20db58f955022d3c
+        problems.1440: 8f772b096f510878e3b0ca29fe62cbc8440479a1d9b46eacb1b6d5d6748f1d3c
+        problems.390: 00d88c9ab6c51c2f2d87e8f437c15d1eac127c86af2e652c75f67ef9957a1986
+        empty.1440: e6f1457e22d9bd382a4f1b61a783573ef486576b53c207f66cb69a2ec6168938
+        empty.390: acdec0936afc12cbfb72dfa26d4f0f82c03e497335598d273aec57abb2edb979
       findings:
-        - shape: problems
-          law: contexts/ui/content.md
-          says: Mẫu dùng mã pattern không có trong danh sách nên đầu trang chỉ ghi "Pattern", mất đoạn Khi nào
-            dùng và Pattern kế tiếp; đã sửa mẫu.
+        - shape: empty
+          law: DISCIPLINE-1
+          says: Dòng "Chưa có bài" dưới tên và lời báo "Pattern này chưa có bài" nói một điều hai lần; đã bỏ
+            dòng dưới tên.
           root: page
           verdict: fixed
-        - shape: empty
+        - shape: problems
           law: contexts/ui/content.md
-          says: Mẫu trạng thái chưa có bài không khớp mã pattern nên mất tên pattern, đoạn Khi nào dùng và
-            Pattern kế tiếp; đã sửa mẫu.
+          says: Mẫu dùng mã nhãn "hash-table" nên hiện "Hash-table"; dữ liệu thật là "hashTable", đã sửa mẫu.
           root: page
           verdict: fixed
     - n: 2
-      at: 2026-12-22T18:21:18.000Z
+      at: 2026-12-23T09:57:44.993Z
       shots:
-        problems.1440: a6cd9e7783d615b0d044a01f81e71083934931f5d6d470c068407b0db363762d
-        problems.390: dfc776844ce6d3512b02c90a65a62a824dc9d951002654d9c87e6858f292ad09
-        empty.1440: cf3ef4f3947754a5597a412526429f33f74a4005e45c29e92a9c653d42469ec2
-        empty.390: abc06fe1cdbb2a059e85d6e64baf2c5bc8796b399d0f601d20db58f955022d3c
-      findings:
-        - shape: problems
-          law: contexts/ui/content.md
-          says: Mẫu nay có tên pattern, đoạn Khi nào dùng và Pattern kế tiếp.
-          root: page
-          verdict: fixed
-        - shape: problems
-          law: DISCIPLINE-1
-          says: Dòng đầu trang nói số bài hai lần ("1/3 bài Accepted · 3 bài"); đã bỏ "3 bài" (sửa ở vòng 2).
-          root: page
-          verdict: fixed
-        - shape: problems
-          law: chip.choose.repeat
-          says: Trạng thái "Accepted" và "Đã nộp, chưa qua" trên hàng bài là chữ mờ; theo luật chip mới phải
-            là nhãn có state ("Chưa làm" giữ chữ mờ).
-          root: page
-          verdict: fixed
-        - shape: empty
-          law: contexts/ui/content.md
-          says: Mẫu chưa có bài nay đủ tên pattern, đoạn Khi nào dùng và Pattern kế tiếp.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:38.384Z
-      shots:
-        problems.1440: cc088d7b792f24e6eea3b4504ff84cd090faf1eee76b028dbfb1046389334f4b
-        problems.390: 29e9afbda52aa333c7fc1cb3371711ce3f9fae2221f37dd6c52f51e6e8f58a4f
-        empty.1440: e6f1457e22d9bd382a4f1b61a783573ef486576b53c207f66cb69a2ec6168938
-        empty.390: acdec0936afc12cbfb72dfa26d4f0f82c03e497335598d273aec57abb2edb979
-      findings:
-        - shape: problems
-          law: contexts/ui/content.md
-          says: Dòng đầu trang nay chỉ nói số bài một lần.
-          root: page
-          verdict: fixed
-        - shape: problems
-          law: chip.choose.repeat
-          says: Accepted và Đã nộp, chưa qua nay là nhãn có state; Chưa làm giữ chữ mờ.
-          root: page
-          verdict: fixed
-        - shape: problems
-          law: contexts/ui/composition.md
-          says: Độ khó, nhãn kỹ thuật và Chưa làm đứng rời không dấu nối; nay nối bằng chấm giữa một dòng (sửa
-            ở vòng 3).
-          root: page
-          verdict: fixed
-        - shape: problems
-          law: contexts/ui/content.md
-          says: Mẫu đánh số Cửa sổ trượt là 2 trong khi danh mục là 3; đã sửa mẫu, và bỏ số đếm lặp ở tiêu đề
-            (sửa ở vòng 3).
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:28.807Z
-      shots:
-        problems.1440: 5dd77081734ddf998c49edcc3431d1e19f426cf0bf533249c336720e79e3ded4
-        problems.390: aac0ed8abcbcb828363ca9c40324c6a28c0464328169a12d94e7e09af1c5c7f6
-        empty.1440: e6f1457e22d9bd382a4f1b61a783573ef486576b53c207f66cb69a2ec6168938
-        empty.390: acdec0936afc12cbfb72dfa26d4f0f82c03e497335598d273aec57abb2edb979
+        problems.1440: b59c932ad9457b7ca32700ba1fc1c86f0c42e7f316db0c4eec4b19aaa446ec60
+        problems.390: ed1e120064cc4802d8d2f4375b9b5da18cbbd348034e4f1cdcd346149fa95d0e
+        empty.1440: f478fc30318be346d51847609cc30139a3a0d7bc7d18ad43d2369b855f374dbb
+        empty.390: 4122a13d6456cdc7948e27550ecd9dd8d6363d21c96c67107cbe8f52135a460f
       findings: []

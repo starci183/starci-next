@@ -4,6 +4,8 @@ import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useSession } from "@/hooks/auth"
 import {
+    canUpgrade,
+    captionOf,
     devicesLabelsOf,
     devicesNoticeOf,
     installOf,
@@ -12,21 +14,23 @@ import {
     platformWords,
     rulesOf,
     summariesOf,
-    tokenNoticeOf,
-    tokenRowsOf,
     useDevicePairing,
 } from "@/hooks/devices"
-import { useMcpConnect } from "@/hooks/mcpConnect"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
-import { useQueryMyPremiumSwr } from "@/hooks/swr"
+import { useQueryRelayDeviceAllowanceSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES } from "@/modules/routes"
-import type { DevicesTab } from "@/modules/types"
-import { PAIRED_DEVICES_PLACEHOLDER, TOKENS_PLACEHOLDER } from "./placeholders"
+import type { DeviceRow } from "@/modules/types"
 import { DevicesPairBase } from "./component"
 
-const FREE_LIMIT = 1
-const PREMIUM_LIMIT = 2
+/** The fake device list with the geometry of a settled one. */
+const PAIRED_DEVICES_PLACEHOLDER: ReadonlyArray<DeviceRow> = [1, 2].map((index) => ({
+    id: `placeholder-${index}`,
+    name: " ".repeat(14),
+    detail: " ".repeat(30),
+    isOnline: false,
+    isRevoking: false,
+}))
 
 const dialogOf = (
     t: ReturnType<typeof useTranslations>,
@@ -51,71 +55,31 @@ const dialogOf = (
     isLimit: pairing.issue === "deviceLimit",
 })
 
-const mcpOf = (
-    t: ReturnType<typeof useTranslations>,
-    connect: ReturnType<typeof useMcpConnect>,
-    tokensSlot: ReturnType<typeof settledListSlot<ReturnType<typeof tokenRowsOf>[number]>>,
-    tokenCount: number,
-    tokenLimit: number,
-    isCreateOpen: boolean,
-) => ({
-    commands: [
-        { id: "claude", label: t("mcpClaudeLabel"), command: t("mcpClaudeCommand", { endpoint: connect.endpoint }) },
-        { id: "codex", label: t("mcpCodexLabel"), command: t("mcpCodexCommand", { endpoint: connect.endpoint }) },
-    ],
-    tokens: tokensSlot,
-    placeholder: TOKENS_PLACEHOLDER,
-    caption: tokenCount === 0 ? t("mcpTokensEmptyText") : t("mcpTokensCaption", { count: tokenCount, limit: tokenLimit }),
-    isCreateOpen,
-    name: connect.name,
-    isCreating: connect.isCreating,
-    createdSecret: connect.created?.secret,
-    notice: tokenNoticeOf(t, connect.issue),
-})
-
-/** The machines screen of the learner: pair a machine with a code from the CLI, manage paired machines, and hold MCP tokens. */
+/** The machines screen of the learner: pair a machine with a code from the CLI and manage the paired ones; the AI access tokens live on /connect. */
 export const DevicesPair = () => {
     const t = useTranslations("app.devices")
     const format = useFormatter()
     const isSignedIn = useSession().status === "signed-in"
     const pairing = useDevicePairing(isSignedIn)
-    const connect = useMcpConnect(isSignedIn)
-    const premium = useQueryMyPremiumSwr(isSignedIn).data
-    const isPremium = premium?.isPremium === true
-    const [tab, setTab] = useState<DevicesTab>("devices")
+    // The limits come from the server that enforces them; until they are read the page says no number.
+    const allowance = useQueryRelayDeviceAllowanceSwr(isSignedIn).data
     const [isConnectOpen, setIsConnectOpen] = useState(false)
-    const [isCreateOpen, setIsCreateOpen] = useState(false)
     useDocumentTitle(t("pageTitle"))
-    const limit = isPremium ? PREMIUM_LIMIT : FREE_LIMIT
-    const plan = isPremium ? t("planPremium") : t("planFree")
-    const tokenLimit = connect.connection?.mcpConnectInfo.tokenLimit ?? 5
-    const tokens = connect.connection?.mcpTokens
     const devicesSlot = settledListSlot(
         mapSlot(slotOfSwr({ data: pairing.devices, error: pairing.devicesError, isLoading: pairing.isDevicesLoading }), () =>
             pairedDevicesOf(t, format, pairing),
         ),
     )
-    const tokensSlot = settledListSlot(
-        mapSlot(
-            slotOfSwr({ data: connect.connection, error: connect.connectionError, isLoading: connect.isConnectionLoading }),
-            () => tokenRowsOf(t, format, tokens ?? [], connect.revokingId),
-        ),
-    )
     return (
         <DevicesPairBase
             props={{
-                labels: devicesLabelsOf(t),
+                labels: devicesLabelsOf(t, allowance),
                 slotLabels: { ...useSlotLabels()(t("devicesEmpty")), error: t("devicesError") },
                 errorText: t("devicesErrorHint"),
-                tab,
-                mcpCount: tokens?.length,
-                meta: (count) => metaOf(t, tab, count, limit, plan, tokens?.length ?? 0, tokenLimit),
-                caption: (count) => {
-                    if (!isPremium) return t("captionFree")
-                    return count >= PREMIUM_LIMIT ? t("captionFull") : t("captionLeft", { left: PREMIUM_LIMIT - count })
-                },
+                meta: (count) => metaOf(t, count, allowance),
+                caption: (count) => captionOf(t, count, allowance),
                 // On the free plan the button stays: the dialog behind it is the way to Premium.
-                isFull: (count) => isPremium && count >= limit,
+                isFull: (count) => allowance !== undefined && !canUpgrade(allowance) && count >= allowance.deviceLimit,
                 steps: [
                     { title: t("step.run"), command: "npm i -g @starci/next-relay", note: t("step.runNote") },
                     { title: t("step.login"), command: "starci-relay login", note: t("step.loginNote") },
@@ -127,11 +91,10 @@ export const DevicesPair = () => {
                 devices: devicesSlot,
                 placeholder: PAIRED_DEVICES_PLACEHOLDER,
                 dialog: dialogOf(t, format, pairing, isConnectOpen),
-                plansHref: APP_ROUTES.premium,
-                mcp: mcpOf(t, connect, tokensSlot, tokens?.length ?? 0, tokenLimit, isCreateOpen),
+                plansHref: allowance !== undefined && canUpgrade(allowance) ? APP_ROUTES.premium : undefined,
+                connectAiHref: APP_ROUTES.connect,
             }}
             on={{
-                selectTab: setTab,
                 openConnect: (isOpen) => {
                     if (isOpen) pairing.setCode("")
                     setIsConnectOpen(isOpen)
@@ -140,15 +103,6 @@ export const DevicesPair = () => {
                 confirm: pairing.confirm,
                 revoke: pairing.revoke,
                 retry: pairing.retryDevices,
-                openCreate: setIsCreateOpen,
-                changeName: connect.setName,
-                createToken: () => {
-                    connect.create()
-                    setIsCreateOpen(false)
-                },
-                revokeToken: connect.revoke,
-                dismissCreated: connect.dismissCreated,
-                retryTokens: connect.retry,
             }}
         />
     )

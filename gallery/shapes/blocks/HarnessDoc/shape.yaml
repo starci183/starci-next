@@ -33,51 +33,23 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:09:26.439Z
+      at: 2026-12-23T09:57:30.386Z
       shots:
-        article.1440: d5ec7ff1f9c717861f84e12dfe82c0e2ed7bd066995c3364b3b49705b4d463f2
-        article.390: 552cc24a32cfb91e1cbe63e68408c0ab86620ac077a9ed2ee7fad521c8c75193
+        article.1440: 0748582b5cd71723c2edefd2f0d789d680d4008f152d27a43113f893018d2458
+        article.390: af71da5c0a8c0023d50cb74c7bb89d2d6e69ba2ed2bb0730f19bc8e3f1b8d651
       findings:
         - shape: article
-          law: CONTENT-1
-          says: Khối lệnh có đầu khối trống ghi "line 1" bằng tiếng Anh thay vì tên ngôn ngữ.
-          root: grammar
+          law: contexts/ui/content.md
+          says: 'Dữ liệu mẫu: bài "Vòng lặp của một agent" lại có thân bài về hook, và mục "Thêm hook" không
+            có bước thêm nào mà đã bảo kiểm tra "hook vừa thêm" (1440 và 390).'
+          root: page
           verdict: fixed
     - n: 2
-      at: 2026-12-22T18:20:19.000Z
+      at: 2026-12-23T10:12:52.969Z
       shots:
-        article.1440: e54bf3fb8513f70946a8e2c8fd47655b38c8e3a7995858317bc68d8a65e502f0
-        article.390: e8559ff70b4d089f8139e6a06623baba23a1d61a181ae76286bd6ac25256e915
-      findings:
-        - shape: article
-          law: CONTENT-1
-          says: Khối lệnh đã có tên ngôn ngữ, không còn đầu khối "line 1".
-          root: grammar
-          verdict: fixed
-        - shape: article
-          law: ListRow
-          says: "Danh sách bài không cho thấy bài đang mở: hàng hiện tại (state informative) vẽ giống mọi hàng
-            khác."
-          root: grammar
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:09:35.047Z
-      shots:
-        article.1440: 3e6b3ba9e69e14a03be7b6076845fe996fb27c0ab7bad7c6f9cc8c4740e7b96d
-        article.390: 68f2341a06ea5b26bcc1eadc2390d60c90fa533d5dd642412828ec1b352491ac
-      findings:
-        - shape: article
-          law: ListRow
-          says: "Danh sách bài không cho thấy bài đang mở: hàng hiện tại (state informative) vẽ giống mọi hàng
-            khác."
-          root: grammar
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T20:23:23.495Z
-      shots:
-        article.1440: b190d48560251aed328f15baff57ac99b483298dd4a7077e343c6c22596b3b25
-        article.390: fa0c851ca1cac53bd64030f448a5ca702f7bc1abac98d3e4dd0c9c74def8f717
+        article.1440: a6f04ce913d1c6506f7afe9df48e6a45216a2935860086ca47db6ff2a5de66ae
+        article.390: 50ec5e31a58f2a0622de802eb2be26ecbdc4e4555bf4497248fdd4f740a0cf72
       findings: []

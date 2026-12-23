@@ -38,7 +38,6 @@ const labelsOf = (t: ReturnType<typeof useTranslations>): ExperienceListLabels =
     firstText: t("first.text"),
     waysLabel: t("first.waysLabel"),
     emptyTabTitle: t("emptyTabTitle"),
-    emptyTabText: t("emptyTabText"),
     clearFilters: t("clearFilters"),
     waitingTitle: t("waitingTitle"),
     itemsTitle: t("itemsTitle"),

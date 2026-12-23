@@ -57,7 +57,7 @@
       "click": "button:has-text('Gắn repo')"
     },
     {
-      "type": "github.com/ban/booking-api",
+      "type": "https://gitlab.com/minhan/booking-api",
       "into": "[role=dialog] input"
     },
     {

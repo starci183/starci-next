@@ -14,14 +14,13 @@ import {
     Text,
     type ListRowData,
 } from "@starci/grammar/common"
-import { RichMarkdown, SlotView, StateMark } from "@starci-next/ui"
+import { HarnessRepositoryDialog, HarnessRepositorySetting, RichMarkdown, SlotView, StateMark } from "@starci-next/ui"
 import {
     slotFrameOf,
     type HarnessBuildBaseProps,
     type HarnessBuildScreenView,
     type HarnessStageItemView,
 } from "@/modules/types"
-import { RepoDialog, RepoSetting } from "./repository"
 
 interface RegionProps {
     readonly view: HarnessBuildScreenView
@@ -81,7 +80,9 @@ const CasesRegion = (props: RegionProps) => {
     )
 }
 
-interface GuideStepProps extends RegionProps { readonly index: number }
+interface GuideStepProps extends RegionProps {
+    readonly index: number
+}
 
 /** One step of the guide: its number and name, then what to do. */
 const GuideStep = (props: GuideStepProps) => {
@@ -109,7 +110,12 @@ const GuideRegion = (props: RegionProps) => {
     const extraSteps = selected.isLocked ? [] : selected.steps.slice(STEPS_IN_FULL)
     return (
         <Stack gap="section">
-            <Section title={labels.stepsTitle} headingLevel={2} count={selected.steps.length} isLoading={props.isLoading}>
+            <Section
+                title={labels.stepsTitle}
+                headingLevel={2}
+                count={selected.steps.length}
+                isLoading={props.isLoading}
+            >
                 {selected.isLocked ? (
                     <Alert tone="informative" title={labels.lockedTitle} description={labels.lockedText} />
                 ) : (
@@ -182,9 +188,10 @@ const SupportRegion = (props: RegionProps) => {
                 {
                     id: "log",
                     title: labels.logTitle,
-                    summary: isNeverRun(props.view) || selected.state === undefined
-                        ? selected.outcome
-                        : [selected.count, props.view.ranAt].filter((part) => part !== "").join(" · "),
+                    summary:
+                        isNeverRun(props.view) || selected.state === undefined
+                            ? selected.outcome
+                            : [selected.count, selected.ranAt].filter((part) => part !== "").join(" · "),
                     content: <Terminal title={labels.logTitle} lines={selected.log} />,
                 },
                 ...(repository.isBound
@@ -229,16 +236,19 @@ const BuildBody = (props: RegionProps) => {
                 items={view.stages.map((stage) => stageRowOf(stage))}
                 empty={<EmptyNotice mark="none" message={labels.casesEmpty} />}
             />
-            <Section
-                title={view.selected.title}
-                headingLevel={2}
-                meta={view.selected.position}
-                isLoading={isLoading}
-            >
+            <Section title={view.selected.title} headingLevel={2} meta={view.selected.position} isLoading={isLoading}>
                 <CasesRegion {...props} />
             </Section>
             <GuideRegion {...props} />
-            <RepoSetting {...props} />
+            <HarnessRepositorySetting
+                title={labels.repoTitle}
+                description={
+                    view.repository.isBound ? `${labels.repoBound} · ${view.repository.name}` : labels.repoUnbound
+                }
+                isLoading={isLoading}
+                bindLabel={labels.repoBind}
+                onBind={view.repository.isBound ? undefined : () => props.screen.on.openRepository(true)}
+            />
             <SupportRegion {...props} />
         </Stack>
     )
@@ -263,7 +273,16 @@ export const HarnessBuildBase = (props: HarnessBuildBaseProps) => {
                 labels={slotLabels}
                 render={(view, loading) => <BuildBody view={view} isLoading={loading} screen={props} />}
             />
-            <RepoDialog screen={props} />
+            <HarnessRepositoryDialog
+                labels={props.props.labels}
+                repository={props.props.repository}
+                isOpen={props.props.isRepositoryOpen}
+                isBinding={props.props.isBinding}
+                problem={props.props.isBindFailed ? props.props.labels.repoFailed : undefined}
+                onOpenChange={props.on.openRepository}
+                onRepositoryChange={props.on.changeRepository}
+                onBind={props.on.bind}
+            />
         </Page>
     )
 }

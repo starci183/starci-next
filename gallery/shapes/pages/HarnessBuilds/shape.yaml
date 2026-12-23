@@ -40,11 +40,23 @@ considered:
     why: Trước đây lọc ra danh sách rỗng thì mất luôn tab lọc
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:18.275Z
       shots:
         list.1440: 0bc0c764a110640329501da9ca9ea84686dfff737b8d359ce5120e4ff2ab470d
         list.390: 4434b90a8306eeb13d67d56ba4a27db75380fa85b7dd334969d92664af1fbe85
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:56:24.526Z
+      shots:
+        list.1440: 0bc0c764a110640329501da9ca9ea84686dfff737b8d359ce5120e4ff2ab470d
+        list.390: af5cdd46f8053d95a1c7a29425f85102f2895ec4f491d97f34d018bc8f030f46
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:29.012Z
+      shots:
+        list.1440: a556b219272ded43c3a5389f17fafc9b904f3e9f30f8a689ac130bd3311f8afc
+        list.390: 6935b07ee2ad04d35157ba0cc541a27171c41476f4df0cc8a613c12729bbe013
       findings: []

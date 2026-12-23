@@ -95,43 +95,21 @@ considered:
     why: nộp xong phải cuộn mới thấy kết quả, ở 390 còn phải qua cả đề và ô mã
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:02.219Z
+      at: 2026-12-23T04:56:32.475Z
       shots:
-        workspace.1440: 15200917a0d72aed96e4d3f6606778d225922ee1b2416dc74b645ce6f67f910d
-        workspace.390: 1fd0222cc3ef9d9cf917d327c10cb4ada5aebf8b75d745d75db7c5432aa4ed5b
-        column.1440: 381e6fee8c85dd3934f39c5adb64b58338c074e51bedaf93e90742c867edbb26
-        column.390: 39e07928f65eaf69e5ee5d832713f978322a9391863ab55e65c749d464b06707
+        workspace.1440: f92184c1bac18512cf57f5390a1a964bcdc79c511f2618f3262150429bb40054
+        workspace.390: 95b086ae237bf7a61076206448029012f8f65c9a59bdeeed42c2ccea767be3b1
+        column.1440: 12a14369edc2a15b2e4caac4fc1f235d187034aa51db58bb0ca14866834fb971
+        column.390: 43c540edc5426a19b19b6a614de53af636a9b7cdd4ec9a5fe0106a7d193a8e04
       findings: []
     - n: 2
-      at: 2026-12-22T18:21:18.000Z
+      at: 2026-12-23T09:57:48.959Z
       shots:
-        workspace.1440: ad6a5728984684dca38f7831c54b4d0dba81a49a54ab3bf816f3588896bba6a4
-        workspace.390: 6905524a04aab462beeff4ae539260b43a866b78585eb8658a2c09bb63da90ca
-        column.1440: e34eabdc95259e8aab8d7f688da85f012c9cb24c1cb01786e7c6547edc7e4658
-        column.390: 3b1d7b2f98adf4275ff3df531e29515c1c2e8064bc3f6e88cc8d67c6253eec87
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:15.084Z
-      shots:
-        workspace.1440: 02c588421c64f4156afa10d3fbc556d8be37b53da7fb7d01866771c45fb84812
-        workspace.390: 28957abc5f0003dc3f6e56fca6a7eb7240a0a4afda513a2edacb5caa2a93cb35
-        column.1440: 699ffce0a2dfd252323672dd80c21315cfc92e6b74f42f6383246f49ed8054c9
-        column.390: dd5182c199ec5c9089b4267277e4042466b5e1179a5532f7161a629f8d08a7cc
-      findings:
-        - shape: workspace
-          law: contexts/ui/composition.md
-          says: Ô viết mã dùng chữ thường không đều nét, thụt dòng Python không thẳng cột (phần chung
-            PracticeEditor, đã ghi SHARED-NEXT3.md).
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:22.221Z
-      shots:
-        workspace.1440: a4df861991c4cb79cdf359e25b8f83f77091f51bb8e9dec6b8bc2905169f226c
-        workspace.390: 95b086ae237bf7a61076206448029012f8f65c9a59bdeeed42c2ccea767be3b1
-        column.1440: 2ce6ef7e66b5ce8db32baadbf6e7467ac3a7ed2a69ca94f2f82ef5d4b867403a
-        column.390: 43c540edc5426a19b19b6a614de53af636a9b7cdd4ec9a5fe0106a7d193a8e04
+        workspace.1440: 0e88849050253b9b44e5c72de580ad017f3fbb37e071b9069390eab888a870f6
+        workspace.390: 5357d06fde4d5defa3271e4e1868e71d93e3fbf5e66310d0fcd1a9a4212ccf7d
+        column.1440: 8ed080b2951f64860f1b36757dc66ef72ffbd7f25799b300bfc961d05392e4b8
+        column.390: e2e2c9703344361e130971a06f008124095ee1509a789c01c02f993be8842a96
       findings: []

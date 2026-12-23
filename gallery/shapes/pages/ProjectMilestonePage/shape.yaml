@@ -65,29 +65,17 @@ considered:
     why: "bỏ vòng tiến độ, ảnh và lưới thẻ: số đã ở đầu trang, concept là hàng để so"
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:02:10.713Z
+      at: 2026-12-23T04:57:29.458Z
       shots:
-        milestone.1440: c4f73b5eb51790ad344661d1d0feb6067a145cb7bccfefc0789711432c9e7756
-        milestone.390: de90a25a19d1655ed6a6adf0427cd76c98487589571ee82a032578ea6fad2d0f
+        milestone.1440: f3b0393e7010eec2f783ee7ae364cddcc14fa925bb228758959418aad04fc46a
+        milestone.390: 8dfef76755d59158d4230a631f53e0395048f83061d0444a14be6e44e209976e
       findings: []
     - n: 2
-      at: 2026-12-22T18:14:14.955Z
+      at: 2026-12-23T09:58:34.943Z
       shots:
-        milestone.1440: 798f783c3dd715b5aeed43ce35171c21e7049df07dceabdeb6b337fdf302f717
-        milestone.390: 758fd4d99524aabf96d0c06fa5ad72bd2a0f7e31fc8b7d006ca6a8cd7524dbb9
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:35.363Z
-      shots:
-        milestone.1440: fe8b0213e10f0d5cc3ef5aade78b31a680b49cbff1d7aa5bbb0d96110fbed1cc
-        milestone.390: f93e207ef3d01ec81ab45cdb1f1dab2620f2e86d5f7bf185e0fc7fe5100cebec
-      findings: []
-    - n: 4
-      at: 2026-12-22T19:51:28.755Z
-      shots:
-        milestone.1440: a2a075ca61e56629b72ad3855dd8c97541576c25a059bf526106859822d16cf7
-        milestone.390: 8dfef76755d59158d4230a631f53e0395048f83061d0444a14be6e44e209976e
+        milestone.1440: 253bbd7d658d16655b7555737a972bbe554a9cc6ff79242d9530eabcd095976f
+        milestone.390: 72be8c6cb9ec4eae583de57167876ddc9279bb1d3adda439228ff41ee78eb55f
       findings: []

@@ -6,9 +6,8 @@ import { useSession } from "@/hooks/auth"
 import { useMcpConnect, type McpConnectIssue } from "@/hooks/mcpConnect"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useDocumentTitle } from "@/hooks/title"
-import type { DevicesPairStep } from "@/modules/types"
+import type { ConnectAiLabels, ConnectAiToken, DevicesPairStep } from "@/modules/types"
 import { CONNECT_AI_PLACEHOLDER, ConnectAiBase } from "./component"
-import type { ConnectAiLabels, ConnectAiToken } from "./types"
 
 /** The moment relative times are counted from (next-intl asks for it explicitly). */
 const NOW = (): Date => new Date()
@@ -47,6 +46,7 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     cancel: t("cancel"),
     closeLabel: t("closeLabel"),
     claudeSummary: t("claudeSummary"),
+    codexSummary: t("codexSummary"),
     chatgptSummary: t("chatgptSummary"),
     boundarySummary: t("boundarySummary"),
 })
@@ -72,7 +72,7 @@ export const ConnectAi = () => {
                     : t("lastUsed", { hint: token.hint, when: format.relativeTime(new Date(token.lastUsedAt), NOW()) }),
             isRevoking: connect.revokingId === token.id,
         }))
-    const stepsOf = (guide: "claude" | "chatgpt", keys: ReadonlyArray<string>): ReadonlyArray<DevicesPairStep> =>
+    const stepsOf = (guide: "claude" | "codex" | "chatgpt", keys: ReadonlyArray<string>): ReadonlyArray<DevicesPairStep> =>
         keys.map((key) => ({
             title: t(`${guide}.${key}.title`),
             command: t.has(`${guide}.${key}.command`)
@@ -88,6 +88,7 @@ export const ConnectAi = () => {
                 endpoint: connect.endpoint,
                 guides: [
                     { id: "claude", title: t("claude.title"), steps: stepsOf("claude", ["open", "add", "code"]) },
+                    { id: "codex", title: t("codex.title"), steps: stepsOf("codex", ["token", "add"]) },
                     { id: "chatgpt", title: t("chatgpt.title"), steps: stepsOf("chatgpt", ["enable", "add", "use"]) },
                 ],
                 tokens: settledListSlot(mapSlot(slotOfSwr(read), tokensOf)),

@@ -98,7 +98,7 @@ considered:
     why: thẻ chỉ để đọc chiếm chỗ, lệnh của một bằng chứng nằm xa trạng thái của nó
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:27.989Z
@@ -111,4 +111,16 @@ review:
       shots:
         column.1440: 984dae6630f8b7afc1373787b3d090b6aa96e86c8239b94db6146ead8a812cbe
         column.390: 2681ca2bc72d7c84b6e571f8f9c6a84bf5aeeb44d7a8ce5bffb46eeff65ffbd1
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:56:40.261Z
+      shots:
+        column.1440: bdea035f7b8a7a0ecca1a906986be218648de0c5f53f0fc342946c006e3bbf52
+        column.390: 2681ca2bc72d7c84b6e571f8f9c6a84bf5aeeb44d7a8ce5bffb46eeff65ffbd1
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:58:26.382Z
+      shots:
+        column.1440: 472c179fd689e96d45ed2e4a4bc27b92dc0f89d4bbaa440668a3b283a13fdd50
+        column.390: 07e9fd77afa44eb3239ee86d18244082a36ee2df66ac6f251a959e51c50c48e3
       findings: []

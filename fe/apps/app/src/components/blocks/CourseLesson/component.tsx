@@ -1,11 +1,4 @@
-import {
-    Alert,
-    Button,
-    Grid,
-    Page,
-    Stack,
-    type PageHeaderContent,
-} from "@starci/grammar/common"
+import { Alert, Button, Grid, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
 import {
     CourseArchitecture,
     CourseArchitectureRail,
@@ -17,10 +10,10 @@ import {
     CourseLessonLab,
     CoursePattern,
     CourseProduction,
+    MissingNotice,
     SlotView,
 } from "@starci-next/ui"
 import type { ReactNode } from "react"
-import { LessonForbidden } from "./forbidden"
 import { slotFrameOf, type CourseLessonBaseProps, type CourseLessonNoticeView, type CourseLessonScreenView } from "@/modules/types"
 
 interface NoticeProps {
@@ -271,7 +264,7 @@ const headerOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): P
 
 /** One lab lesson in seven pages: intro, setup, architecture, happy/unhappy loops, recap, submit, and dev audit. */
 export const CourseLessonBase = (props: CourseLessonBaseProps) => {
-    const { slot, placeholder, slotLabels, labels } = props.props
+    const { slot, placeholder, slotLabels, labels, isGuest, signInHref, plansHref } = props.props
     const { isLoading, header } = slotFrameOf(slot, placeholder, {
         header: (view) => headerOf(view, props),
         headerFallback: { title: labels.essentials, breadcrumbs: "root" },
@@ -279,7 +272,13 @@ export const CourseLessonBase = (props: CourseLessonBaseProps) => {
     return (
         <Page isLoading={isLoading} header={header}>
             {"isForbidden" in slot ? (
-                <LessonForbidden {...props} />
+                <MissingNotice
+                    reason="forbidden"
+                    message={isGuest ? labels.forbidden : slotLabels.forbidden}
+                    description={isGuest ? undefined : labels.forbidden}
+                    backLabel={isGuest ? labels.signIn : labels.upgrade}
+                    backHref={isGuest ? signInHref : plansHref}
+                />
             ) : (
                 <SlotView<CourseLessonScreenView>
                     slot={slot}

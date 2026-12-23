@@ -1,13 +1,12 @@
 "use client"
 
-import type { InlineStatusState } from "@starci/grammar/common"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryPracticeNextSwr, useQueryPracticePatternsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { practicePatternPath, practiceProblemPath } from "@/modules/routes"
-import type { DataSlot, PracticePatternRow, SlotLabels } from "@/modules/types"
+import type { DataSlot, PracticePatternItemView, PracticePatternRow, SlotLabels } from "@/modules/types"
 import {
     practiceCatalogHeaderOf,
     practiceCatalogLabelsOf,
@@ -22,22 +21,6 @@ export type PracticePatternState = "new" | "doing" | "done"
 
 /** The filter chips of the list: every pattern, or the patterns in one state. */
 export type PracticeCatalogFilter = "all" | "doing" | "new" | "done"
-
-/** The state chip of a started pattern: its word and how it is drawn. */
-export type PracticePatternProgress = { readonly label: string; readonly state: InlineStatusState }
-
-/** One pattern as the list draws it. */
-export type PracticePatternItemView = {
-    readonly id: string
-    readonly title: string
-    readonly position: number
-    readonly description: string
-    /** How far the pattern is, once the learner has started it; a pattern not started says nothing. */
-    readonly progress: PracticePatternProgress | undefined
-    /** The share of the pattern's problems accepted, 0 to 100. */
-    readonly percent: number
-    readonly href: string
-}
 
 /** The problem the learner left unfinished, in words. */
 export type PracticeResumeView = { readonly title: string; readonly description: string; readonly href: string }
@@ -135,7 +118,7 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
         patterns.filter(
             (pattern) => (each === "all" || stateById.get(pattern.patternId) === each) && matchesSearch(pattern.title),
         ).length
-    const progressOf = (state: PracticePatternState | undefined): PracticePatternProgress | undefined => {
+    const progressOf = (state: PracticePatternState | undefined): PracticePatternItemView["progress"] => {
         if (state === "done") return { label: t("filters.done"), state: "done" }
         return state === "doing" ? { label: t("filters.doing"), state: "inProgress" } : undefined
     }
@@ -178,7 +161,7 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
             placeholder: PRACTICE_CATALOG_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("errorTitle") },
             errorDescription: t("errorText"),
-            labels: practiceCatalogLabelsOf(t, accepted, total),
+            labels: practiceCatalogLabelsOf(t),
             resume: resumeViewOf(resumeRead, t),
             isFirstVisit: read.data !== undefined && accepted === 0 && resumeRead === null,
             query,

@@ -12,8 +12,12 @@ import {
     type ListRowData,
 } from "@starci/grammar/common"
 import { PracticeGlyph, SlotView } from "@starci-next/ui"
-import { slotFrameOf } from "@/modules/types"
-import type { PracticePatternItemView, PracticeCatalogHeaderAction, PracticeCatalogBaseProps } from "./types"
+import {
+    slotFrameOf,
+    type PracticeCatalogBaseProps,
+    type PracticeCatalogHeaderAction,
+    type PracticePatternItemView,
+} from "@/modules/types"
 
 interface PieceProps {
     readonly screen: PracticeCatalogBaseProps
@@ -93,7 +97,6 @@ const PatternList = (props: PatternListProps) => {
             empty={
                 <EmptyNotice
                     message={labels.noMatchTitle}
-                    description={labels.noMatchText}
                     actionLabel={labels.clearFilters}
                     actionVariant="border"
                     onAction={on.clearFilters}
@@ -129,8 +132,8 @@ const Resume = (props: PieceProps) => {
     )
 }
 
-/** What is only consulted: the readiness count and how answers are judged, closed, each row saying its answer. */
-const About = (props: PieceProps) => {
+/** What is only consulted: what readiness means and how answers are judged, closed, each row saying its answer; the accepted count stays in the head. */
+const About = (props: Pick<PieceProps, "screen">) => {
     const { labels } = props.screen.props
     return (
         <Accordion
@@ -140,11 +143,7 @@ const About = (props: PieceProps) => {
                 {
                     id: "readiness",
                     title: labels.readinessTitle,
-                    summary: (
-                        <Text tone="muted" isLoading={props.isLoading}>
-                            {labels.readinessSummary}
-                        </Text>
-                    ),
+                    summary: labels.readinessSummary,
                     content: <Text>{labels.readinessText}</Text>,
                 },
                 {
@@ -191,7 +190,7 @@ export const PracticeCatalogBase = (props: PracticeCatalogBaseProps) => {
             {isFirstVisit ? <FirstVisit title={labels.firstTitle} text={labels.firstText} /> : null}
             <Resume screen={props} isLoading={loading} />
             <PatternList screen={props} isLoading={loading} rows={rows} />
-            <About screen={props} isLoading={loading} />
+            <About screen={props} />
         </Stack>
     )
     return (
@@ -202,7 +201,7 @@ export const PracticeCatalogBase = (props: PracticeCatalogBaseProps) => {
                 title: header.title,
                 titleScale: "standard",
                 breadcrumbs: "root",
-                meta: header.meta,
+                meta: header.meta === "" ? undefined : header.meta,
                 ...(header.action === null
                     ? {}
                     : { actions: <HeaderAction action={header.action} isSecondary={resume !== null} /> }),

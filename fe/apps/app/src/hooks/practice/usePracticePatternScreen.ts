@@ -102,6 +102,15 @@ const patternLabelsOf = (t: ReturnType<typeof useTranslations<"app.practice.patt
     catalogHref: APP_ROUTES.practice,
 })
 
+type ProblemReadSlot = ReturnType<typeof slotOfSwr<ReadonlyArray<PracticeProblemItemView>>>
+
+/** The problem read beside the catalog: an empty list is missing when the catalog has no such pattern, and waits while the catalog loads. */
+const catalogedSlotOf = (slot: ProblemReadSlot, isUnknown: boolean, isCatalogLoading: boolean): ProblemReadSlot => {
+    if (!("isEmpty" in slot)) return slot
+    if (isUnknown) return { isError: true, reason: "missing" }
+    return isCatalogLoading ? { isLoading: true } : slot
+}
+
 /** The connected pattern screen: reads the problems, the pattern list (which names it) and the next problem of this pattern. */
 export const usePracticePatternScreen = (patternId: string): PracticePatternScreen => {
     const locale = useLocale()
@@ -118,7 +127,9 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
     const index = list.findIndex((each) => each.patternId === patternId)
     const pattern = index < 0 ? undefined : list[index]
     const following = index < 0 ? undefined : list[index + 1]
-    const problemList = slotOfSwr(read)
+    // The problems of an id outside the catalog read as an empty list: only the catalog tells an unknown pattern from an empty one.
+    const isUnknown = patterns.data !== undefined && index < 0
+    const problemList = catalogedSlotOf(slotOfSwr(read), isUnknown, patterns.isLoading)
     const problems = "items" in problemList ? problemList.items : []
     const accepted = problems.filter((problem) => problem.status === "ACCEPTED").length
     const title = pattern?.title ?? t("pageTitle")
@@ -128,7 +139,8 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
     const meta = ((): string => {
         if (isFailed) return t("metaFailed")
         if (read.data === undefined) return t("metaLoading")
-        if (problems.length === 0) return t("metaEmpty")
+        // Nothing to count: the notice says the pattern has no problems, once.
+        if (problems.length === 0) return ""
         return accepted === 0 ? t("metaFirst", { accepted, total: problems.length }) : t("meta", { accepted, total: problems.length })
     })()
     const items = problems.map((problem, position): PracticeProblemItem => ({
@@ -154,8 +166,8 @@ export const usePracticePatternScreen = (patternId: string): PracticePatternScre
             },
             slot: settledListSlot(mapSlot(problemList, () => items)),
             placeholder: PRACTICE_PATTERN_PLACEHOLDER,
-            slotLabels: { ...slotLabels, error: t("errorTitle") },
-            errorDescription: t("errorText"),
+            slotLabels: { ...slotLabels, error: t(isUnknown ? "notFoundTitle" : "errorTitle") },
+            errorDescription: t(isUnknown ? "notFoundText" : "errorText"),
             labels: patternLabelsOf(t),
             intro: pattern?.intro ?? "",
             nextPattern:

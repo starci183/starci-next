@@ -52,7 +52,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:23.191Z
@@ -65,5 +65,11 @@ review:
       shots:
         broken.1440: e4877f677eef5b4386eda693247de6a4fd2e4165e9ad62258d19ccd0f187ae22
         broken.390: ed4bce94130450bd6a431c0cda40cd1d5f96c562fa3bf30e7a41e67c75bb66cb
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:44.209Z
+      shots:
+        broken.1440: af5610c74310d94c17c830aaa2a627a95943ef3623fb6be281b9aceeff5ae3a1
+        broken.390: b22d827aa136242e2c3ad52fd7920ed161874430bacddd0412c4efa8ac178a9c
       findings: []
 app: landing

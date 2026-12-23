@@ -37,7 +37,7 @@ parts:
     shows: Sẵn sàng đi làm
     why: Số Accepted đã có ở đầu trang; lời giải thích là phần tra cứu.
     place: accordion
-    answer: 2/15 bài Accepted
+    answer: Tính theo bài Accepted
   grading:
     title: Chấm bài thế nào
     shows: Chấm bài thế nào
@@ -67,11 +67,29 @@ considered:
       cột phải.
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:26.804Z
       shots:
         page.1440: cecf5aaa6d3f1bb3c9a3d186f7a47f165603aa8bdc63fc0eff412501d6b87843
         page.390: ce296840bba7390be60368ba8bd0e31e6b278b92bdc44b5eee0908ded64cb33e
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:56:40.775Z
+      shots:
+        page.1440: 04b238decbada5e6b7b7f4ce0b77fc2f9b69accb69054c38178f2857c569c5cb
+        page.390: 88e66d0946f572bfb5e971f801ed56d54660e7a9aebc0c5a9808a4cfe15c5cec
+      findings:
+        - shape: page
+          law: LAYOUT-7
+          says: Số bài Accepted đã ở đầu trang lại hiện lần nữa trên hàng Sẵn sàng đi làm; hàng gập nay nói
+            cách tính thay cho con số.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T09:57:43.666Z
+      shots:
+        page.1440: eb7ed8d34ef6d2135306d0fc8f177a32417a18ad3967fd81d2f88e6a49121d74
+        page.390: da23ddc3b7b67a9600c3a730ca93fe5672d94709b6eb896b9860b5c8b0e12886
       findings: []

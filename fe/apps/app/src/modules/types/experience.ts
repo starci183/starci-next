@@ -76,7 +76,7 @@ export type ExperienceClaimView = {
 /** The learner's list as it is drawn. */
 export type ExperienceListView = {
     /** The event line under the title: how many verified, how many waiting, what the hiring gate needs. */
-    readonly meta: string
+    readonly meta: string | undefined
     readonly tabs: ReadonlyArray<ExperienceTabView>
     readonly sources: ReadonlyArray<ExperienceSourceView>
     readonly cards: ReadonlyArray<ExperienceCardView>
@@ -107,6 +107,26 @@ export type ReviewQueueTabView = {
     readonly label: string
     readonly count?: number
     readonly isAttention?: boolean
+}
+
+/** The fixed words of the queue. */
+export type ReviewQueueLabels = {
+    readonly title: string
+    readonly crumbLabel: string
+    readonly crumbProfile: string
+    readonly listLabel: string
+    readonly tabsLabel: string
+    readonly viewsLabel: string
+    readonly queueView: string
+    readonly reviewersLabel: string
+    readonly empty: string
+    readonly emptyTitle: string
+    readonly emptyText: string
+    readonly toPending: string
+    readonly reviewersEmpty: string
+    readonly preview: string
+    readonly open: string
+    readonly endReviewer: string
 }
 
 /** The review queue as it is drawn. */

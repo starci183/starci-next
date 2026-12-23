@@ -29,58 +29,29 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:55.000Z
+      at: 2026-12-23T04:56:45.788Z
       shots:
-        pitch.1440: 4e5847566e65170615d090b832c821e540c9cd08a63a4cc74264e8ec91526aff
-        pitch.390: a2acb4eef50f58bc8f1d9d91d7b245619f778fa5198d7437bdf344cd917ad605
+        pitch.1440: b0ec7df12ef2c83b0a4d6994eec2498a6c51990ecbb0b18564f9446ecf895500
+        pitch.390: 163a72e6e9a4ce754e9f2f1a2b4a6f35bb91a81ec74f7c2a23c0172c32d93a18
       findings:
         - shape: pitch
-          law: contexts/ui/situations.md
-          says: Ba bước viết tay số "1." vào nhãn và nhãn mờ hơn câu giải thích; Grammar chưa có danh sách
-            bước đánh số chỉ đọc mà chữ được xuống dòng.
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: Ba bước chỉ để đọc đứng trong ba thẻ trắng riêng như thể bấm được; nay là các dòng đánh số
+            trần trên nền.
+          root: page
+          verdict: fixed
+        - shape: pitch
+          law: contexts/ui/composition.md
+          says: Ở 390, số bước đứng giữa hàng hai dòng chữ thay vì ngang dòng tên, và khoảng trên dưới mỗi
+            hàng không đều.
           root: grammar
           verdict: fixed
     - n: 2
-      at: 2026-12-22T18:17:35.000Z
+      at: 2026-12-23T09:57:49.031Z
       shots:
-        pitch.1440: 02e323f2285afbb73971e7ca2526f2d0068d74e60026d1a5033c542c76fb8600
-        pitch.390: a16749c5b0d219f335ab4d96946e9d92c8f0e42715775a144735b7f22658c09e
-      findings:
-        - shape: pitch
-          law: contexts/ui/situations.md
-          says: Ba bước viết tay số "1." vào nhãn và nhãn mờ hơn câu giải thích; Grammar chưa có danh sách
-            bước đánh số chỉ đọc.
-          root: grammar
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:06.978Z
-      shots:
-        pitch.1440: 116c9815bf283af912079ed54f8a7e2459f50ada0e24d57bf40c6c2b0a6a8bd6
-        pitch.390: 6ff6d2c41fb846aadc5e5536046db657cf1dd7dab857b979fb3a4199b2d48371
-      findings:
-        - shape: pitch
-          law: contexts/ui/situations.md
-          says: Ba bước viết tay số "1." vào nhãn và nhãn mờ hơn câu giải thích; Grammar chưa có danh sách
-            bước đánh số chỉ đọc.
-          root: grammar
-          verdict: fixed
-        - shape: pitch
-          law: CONTENT-1
-          says: '"Premium mở khóa" viết khác cách bỏ dấu của cả ứng dụng; nay là "mở khoá" (sửa ở vòng 3).'
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:13.159Z
-      shots:
-        pitch.1440: 6532a04b8ecb9f2512f55f6956b18b827535f2e568e79f6cd471d6c3516a6243
-        pitch.390: f26e3ce96c9de44b83ceee849f8a9683b2c6335a66504c64dc123841138b518e
-      findings:
-        - shape: pitch
-          law: "CONTENT-1"
-          says: "\"Premium mở khóa\" viết khác cách bỏ dấu của cả ứng dụng; nay là \"mở khoá\" (sửa ở vòng
-            3)."
-          root: page
-          verdict: fixed
+        pitch.1440: 262fc8818960562d0342cc40193b947ad07b7708ee68ee006aa810308d8b076f
+        pitch.390: 9d30180351b6e86ea7ca36363081b122d153793d4f18aa40fa560e65ff6bae56
+      findings: []

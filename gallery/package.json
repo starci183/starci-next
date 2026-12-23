@@ -5,11 +5,12 @@
   "type": "module",
   "description": "Screenshot gallery of every page of starci-next, a thin config over @starci/gallery.",
   "scripts": {
-    "dev": "vite --port 3250 --strictPort",
+    "dev": "vite build && vite preview --port 3250 --strictPort",
+    "live": "vite --port 3250 --strictPort",
     "build": "vite build"
   },
   "devDependencies": {
-    "@starci/gallery": "0.1.60",
+    "@starci/gallery": "0.1.71",
     "vite": "6.3.5"
   }
 }

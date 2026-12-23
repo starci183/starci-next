@@ -38,6 +38,8 @@ and verify the record sets against the store description before promoting the pi
 The core importer and the learner relay require the same exact YAML identifiers under `raw/harness/`.
 Build `stages.yaml` uses `starci/harness-build`, doctor probes use `starci/harness-probe` and trial `trap.yaml` uses
 `starci/harness-trap`. Missing identifiers and version suffixes are rejected.
+An item of a stage's `e2e` list is an id, or `{ id, title: { vi, en } }`: `/harness` shows the title instead of the id. A title says
+what the case asks for in the learner's words; a test kept under `hidden/` has none, and the importer refuses one that does.
 
 Before rolling out these readers, update the three schemas and their source documents in the external content repository.
 Regenerate the seed standard and its doctor and trial packs from those sources, so the content hashes match the new bytes.

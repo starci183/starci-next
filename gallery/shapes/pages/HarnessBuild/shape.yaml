@@ -68,7 +68,7 @@ parts:
     actions:
       - Sao chép lệnh
   log:
-    title: Lần chạy e2e gần nhất
+    title: Lần chạy e2e gần nhất của chặng
     why: Bảng ca đã nói kết quả và lý do; log để đối chiếu với máy
     place: accordion
     answer: 2 / 3, kèm giờ chạy
@@ -112,67 +112,17 @@ considered:
     why: Màn đầu nói đang ở chặng nào, ca nào đỏ, làm gì tiếp
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:07:35.000Z
+      at: 2026-12-23T09:57:24.827Z
       shots:
-        build.1440: e582874e3de2f406c6f3b31cd4cfea7b4e36a1ea1170b287caf80cee941c170c
-        build.390: e40f8b4e9cefd0acfb7f5ee4939241299c36423f6751105bbe7a0bb6ddb73e83
-      findings:
-        - shape: build
-          law: DISCIPLINE-1
-          root: page
-          says: Số ca của chặng đang mở nói hai lần và tóm tắt chặng lặp lại hàng chặng ở trên; đã bỏ bản lặp.
-          verdict: fixed
-        - shape: build
-          law: CONTENT-1
-          root: grammar
-          says: Đầu khối lệnh hiện chữ tiếng Anh "line 1" trên một dải trống.
-          verdict: fixed
+        build.1440: 7662e4f715d7e1f12332beef0c5e59bf4ac8ac22480ea7d4bbab4c05394ae37c
+        build.390: b269a034ea7639ad06fba2802f8652954a2314787f1fc979c0e04a1a1b971170
+      findings: []
     - n: 2
-      at: 2026-12-22T18:44:01.863Z
+      at: 2026-12-23T10:12:58.125Z
       shots:
-        build.1440: 693674eab99be769e710d55de1c236e9e5a52bc48787763dd786b4459198fc74
-        build.390: f7eeccd26f66ca36cce24146c319cac97884483ddd995df7e7474b9f11757e3c
-      findings:
-        - shape: build
-          law: DISCIPLINE-1
-          root: page
-          says: Đầu mục chặng đang mở còn lặp kết quả (chip) và số ca 1 / 3 đã có ở hàng chặng và bảng, lại
-            chồng hai tiêu đề; nay chỉ còn tên chặng và thứ tự (sửa ở vòng 2).
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:22.180Z
-      shots:
-        build.1440: 99395a5a32fb35e699c778a5b81515e670ef5e7da118e6fd946c609570b0bb5b
-        build.390: de103d1c7ce284fe0e6113eaf3a31375f2b769d66cb8749eb1282a93476abc72
-      findings:
-        - shape: build
-          law: DISCIPLINE-1
-          says: Đầu mục chặng đang mở còn lặp kết quả (chip) và số ca 1 / 3 đã có ở hàng chặng và bảng, lại
-            chồng hai tiêu đề; nay chỉ còn tên chặng và thứ tự.
-          root: page
-          verdict: fixed
-        - shape: build
-          law: DISCIPLINE-1
-          says: Hàng bước gập ghi "4." rồi lại "Bước 4 trên 5"; nay số bước chỉ còn ở dòng phụ (sửa ở vòng 3).
-          root: page
-          verdict: fixed
-        - shape: build
-          law: contexts/ui/presentation.md#space
-          says: Khối lệnh của bước trước dính vào tên bước sau; các bước nay cách nhau một nấc rộng hơn (sửa ở
-            vòng 3).
-          root: page
-          verdict: fixed
-        - shape: build
-          law: CONTENT-1
-          says: Mốc giờ đứng trơ, không nói là giờ của việc gì; nay là "Chạy lúc ..." (sửa ở vòng 3).
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:03.985Z
-      shots:
-        build.1440: 85a1ab06bff7f36d3a0259b71498f8842f56a90ed8a1ae5d8f3b6ecc6a950012
-        build.390: 98ddb7ceb969b2d3f4b3f698ff6a424557f6fa172fa46b6e19403f3e5f4a1f15
+        build.1440: 7662e4f715d7e1f12332beef0c5e59bf4ac8ac22480ea7d4bbab4c05394ae37c
+        build.390: b269a034ea7639ad06fba2802f8652954a2314787f1fc979c0e04a1a1b971170
       findings: []

@@ -60,7 +60,7 @@ considered:
       cần Grammar
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T16:59:24.462Z
@@ -102,10 +102,10 @@ review:
           root: page
           verdict: open
     - n: 4
-      at: 2026-12-22T19:51:31.246Z
+      at: 2026-12-23T09:59:50.033Z
       shots:
-        result.1440: 785a9158adc3908e48d96d9d9f3c8a5e39407ef01086a4e2b6ec43f549ce9289
-        result.390: 916180d9de02eb9031678b1796481c6b06ebee887c8ee7a41a7780a546a527d9
+        result.1440: fd643792a322fe282769ff0fe8721f64dc363449c413001fe6351637898b12da
+        result.390: ee2b94ebc4ca487106c684a6922a94b264f9d5e91797c7c945998a2f07b6f868
       findings:
         - shape: result
           law: "contexts/ui/content.md"

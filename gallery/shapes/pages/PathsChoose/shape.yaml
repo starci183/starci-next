@@ -52,51 +52,17 @@ considered:
       thẻ, chỉ SlotView rẽ nhánh tải"
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:01:32.957Z
+      at: 2026-12-23T04:56:35.489Z
       shots:
-        cards.1440: 8465be96e065b57e681d004cc8ef9a20fbbc20173ce59b11a3d1ce5cb8f77830
-        cards.390: de547bdc4e10adff8dea0b4dfc4e70d656bf71ab877a5694a5ada0a9330d7077
-      findings:
-        - shape: cards
-          law: LAYOUT-7
-          root: page
-          says: Năm thẻ lộ trình cùng mở trong màn đầu, công cụ chụp báo quá bốn vùng.
-          verdict: kept
-          why: Đây là một lưới năm vật ngang hàng để so và chọn, không phải năm vùng việc khác nhau.
-    - n: 2
-      at: 2026-12-22T18:36:28.000Z
-      shots:
-        cards.1440: 37a35337e1a51209a7e86586391594a4119f77dafca8e61b9151d92bc482b857
-        cards.390: 4d4067ff023df0754d7b40083c02960310c76cffbea6df560aadccf88e1c9cf5
-      findings:
-        - shape: cards
-          law: chip.choose.repeat
-          says: Đang theo là việc đang chạy nhưng vẽ thành chữ mờ; theo luật chip mới phải là chip running.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:11.789Z
-      shots:
-        cards.1440: 9fd63c291e3d92eb5d5fb5902fee55553ff964a14e2f91e31b25ff8ed9896534
-        cards.390: 591f4f4e167338c7b8d46163893f673ead838e84cad4812d211e1033a92eb6c3
-      findings:
-        - shape: cards
-          law: chip.choose.repeat
-          says: Đang theo là việc đang làm nhưng vẫn là chữ mờ; phải là nhãn inProgress cạnh tên (phần chung
-            OutcomePath, đã ghi SHARED-NEXT3.md).
-          root: page
-          verdict: fixed
-        - shape: cards
-          law: contexts/ui/composition.md
-          says: Menu bên không đánh dấu mục nào là trang đang mở (phần chung, đã ghi SHARED-NEXT3.md).
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-22T19:51:17.104Z
-      shots:
-        cards.1440: 1902b84ed87a456de1b3a0a0f8a9ecf09451bb2de6b95d2a55b65d34c9fe1960
+        cards.1440: 4e912e0bf7e8566fa347fd0d99b14f5c7e4148b7b4a675ba6d7df4273168acd6
         cards.390: caff1c2eac03b61d1f361f7d8e5a6408b1bcf7ba2e3cef1bd33387510a634c51
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:36.580Z
+      shots:
+        cards.1440: a25ecae693ea7afe54aeaf5a05d5636a9e742840a9c295340f614fbc54053556
+        cards.390: 2f1786dce3e21be3c8afbe22afdbad963cb9a08b4b605583b0b4cd71897974db
       findings: []

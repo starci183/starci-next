@@ -64,7 +64,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:08.863Z
@@ -77,8 +77,28 @@ review:
         limit.390: 11449e254fb243bdcd349c54ed79aacf871efd0702d488f0132eee2e7951d919
       findings:
         - shape: preview
-          law: "contexts/ui/content.md"
-          says: "Mã hết hạn sau 1 tuần nữa trong khi trang nói mã chỉ có hiệu lực ít phút."
+          law: contexts/ui/content.md
+          says: Mã hết hạn sau 1 tuần nữa trong khi trang nói mã chỉ có hiệu lực ít phút.
           root: page
           verdict: kept
-          why: "Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật; để vài phút thì ảnh sau sẽ ghi đã hết hạn."
+          why: Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật; để vài phút thì ảnh sau sẽ ghi đã hết hạn.
+    - n: 2
+      at: 2026-12-23T04:57:32.423Z
+      shots:
+        enter-code.1440: 190ba2ec361027a46750eb9088938ca547a2cdf7d1e29547f7742a5986fd02b1
+        enter-code.390: f3e86d85ca4a9d9fd3a6fa7551ad2c5ebf2f40430b859f28905e7aff9a05c485
+        preview.1440: 1e07cc215d3fcb4321976248fc2617a96482f2b175fa87118a15e9f10baf6aef
+        preview.390: 2979282d37efc9c3b68eb9ad6c83267cfbb441d8e32b41eab07062c2413792ba
+        limit.1440: b0eb706e884fbdc9b7ca08a981deb26f32dbcd9dba7d288ede724fd5db3e91e6
+        limit.390: 11449e254fb243bdcd349c54ed79aacf871efd0702d488f0132eee2e7951d919
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:38.862Z
+      shots:
+        enter-code.1440: fffe6f8f1e6c32ead1588a913e45bb88b5f3f0e2bc6f437aa7c8700d1833aa33
+        enter-code.390: d59ea765d287454b9eb7951adb0eba84ef1e8343b904471ca24bd990f52bf70d
+        preview.1440: 36f520a9723193263e0127aa43f7489acecc9ab9a4562d7daa837a408910305a
+        preview.390: 8d0a9d05624e20c2f1e8de707d6a89d05166f8a88157791c322fa1885487fb3a
+        limit.1440: 39e988aad14b49bdd2ed424f98d1124dfb5d1d56e6e9c2b9a581bab649ffb8b5
+        limit.390: e1a96467ff403c9c1ea0005ea95ddc8cea61286a57362388d170fda44ce4f153
+      findings: []

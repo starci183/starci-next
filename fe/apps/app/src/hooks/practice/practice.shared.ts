@@ -12,7 +12,6 @@ export type PracticeCatalogLabels = {
     readonly searchPlaceholder: string
     readonly filterLabel: string
     readonly noMatchTitle: string
-    readonly noMatchText: string
     readonly clearFilters: string
     readonly readinessTitle: string
     readonly readinessSummary: string
@@ -36,6 +35,7 @@ type PracticeCatalogHeaderAction = { readonly label: string; readonly href: stri
 /** The page header: the title, the one line of facts and the one primary command. */
 export type PracticeCatalogHeader = {
     readonly title: string
+    /** The counts of the catalog; empty while there is nothing to count. */
     readonly meta: string
     readonly action: PracticeCatalogHeaderAction | PracticeCatalogHeaderAction2 | null
 }
@@ -104,7 +104,7 @@ export const stripLeadingHeading = (markdown: string): string => {
 type CatalogTranslator = ReturnType<typeof useTranslations<"app.practice.catalog">>
 
 /** Resolves all translated labels for the practice catalog screen. */
-export const practiceCatalogLabelsOf = (t: CatalogTranslator, accepted: number, total: number): PracticeCatalogLabels => ({
+export const practiceCatalogLabelsOf = (t: CatalogTranslator): PracticeCatalogLabels => ({
     listTitle: t("listTitle"),
     listCaption: t("listCaption"),
     listLabel: t("listLabel"),
@@ -112,10 +112,9 @@ export const practiceCatalogLabelsOf = (t: CatalogTranslator, accepted: number, 
     searchPlaceholder: t("searchPlaceholder"),
     filterLabel: t("filterLabel"),
     noMatchTitle: t("noMatchTitle"),
-    noMatchText: t("noMatchText"),
     clearFilters: t("clearFilters"),
     readinessTitle: t("readinessTitle"),
-    readinessSummary: t("readinessSummary", { accepted, total }),
+    readinessSummary: t("readinessSummary"),
     readinessText: t("readinessText"),
     resumeTitle: t("resumeTitle"),
     resumeAction: t("resumeAction"),
@@ -151,8 +150,8 @@ export const practiceCatalogHeaderOf = (input: PracticeCatalogHeaderInput): Prac
         accepted === 0
             ? t("metaFirst", { patterns: patternCount, problems: total })
             : t("meta", { patterns: patternCount, problems: total, accepted })
-    if (isFailed) return { title: t("pageTitle"), meta: t("metaFree"), action: { label: retryLabel, retry: true } }
-    if (!hasData || patternCount === 0) return { title: t("pageTitle"), meta: t("metaFree"), action: null }
+    if (isFailed) return { title: t("pageTitle"), meta: "", action: { label: retryLabel, retry: true } }
+    if (!hasData || patternCount === 0) return { title: t("pageTitle"), meta: "", action: null }
     if (target === null) return { title: t("pageTitle"), meta, action: null }
     return {
         title: t("pageTitle"),

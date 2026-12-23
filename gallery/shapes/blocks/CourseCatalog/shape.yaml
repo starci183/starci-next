@@ -99,7 +99,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:25.246Z
@@ -134,4 +134,32 @@ review:
         none.390: c8a37ad6e1f441dd615155aeba9159554b8afab6983c0e6704623a46a625d7d9
         guest.1440: 5c7fe39deeb61a78a7c398e4ac26cb38dacf749536e0a712d1e6eb99f0b1c800
         guest.390: d5d32d5e5dd6cef6456425dd16afbebd1f093879ef935006a72072ab6e056786
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:58:32.316Z
+      shots:
+        lessons.1440: 0215cfaa8dbc7cc7c0ac1e165b0a6679da9b580195196ac76e661056271473d0
+        lessons.390: a8df2a1f3b30f55d010d714d55e8f136626022443c9852a9e9f3200ab5d76d4a
+        no-match.1440: 619761775fa07bbd94754d29e289d8548cd3d58e9b2569109e418f08f2476d45
+        no-match.390: 65f23d02a262a7f477e69a8f2ba454b0637572c44cbec5443e6cc658b56815cd
+        map.1440: bdcf8ce8e38cdabd69f74a6eb2a9fa7cd42fd44a8bc3d61e690a5da84e1a9a4b
+        map.390: edcd5aed4e0c54b4b27f4ba8d4133d8947fc8bb104a5f9cd0337c54311abf459
+        none.1440: 97ade362c6fc94d463cf5633acc506681a88972b5af9db23e3fe9dda3ac61d22
+        none.390: c8a37ad6e1f441dd615155aeba9159554b8afab6983c0e6704623a46a625d7d9
+        guest.1440: 5c7fe39deeb61a78a7c398e4ac26cb38dacf749536e0a712d1e6eb99f0b1c800
+        guest.390: d5d32d5e5dd6cef6456425dd16afbebd1f093879ef935006a72072ab6e056786
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:28.067Z
+      shots:
+        lessons.1440: 26525f2b4df5fbc891e439fb51f703af3e553b9fc515ffeed0b4f8352d06abdb
+        lessons.390: d5e1df77b4a03c60a2ae83dd1e6c4a405b54763824529747a8946c4bb66631be
+        no-match.1440: e94f5c586cb6cc8914aa2f46136b729e2a162ca3d389d47ef82f0278f41b50a8
+        no-match.390: 713e59f497a1c727f8b8ac032a7ef37a45c457279ad2e0886c5d87c314e4aa11
+        map.1440: f10a70803ca499f82f4aa49c33b4c96b77814cac651a7bc663e322161e1baccd
+        map.390: 719b4c3895dba43bf70f8b5e08c0b4c0b85c1910813c9fac4592f32c9f2ebedf
+        none.1440: 7099da605d459e3359b469cade9593161cbd610cfa4d44e1cbc05a55b075c410
+        none.390: 4cd9c193b90068223e73a7cb80709b2b7f739f03dc921b8b57bccc6396335329
+        guest.1440: 60e964e743a25f7a78bb8e1a51b4c38a6833bc2350e0ebb2ca175b0a93f8f271
+        guest.390: 5016dfe25a850402749b6c45fb5a44380e01b2add70ef4e5c7bd4586e3f20423
       findings: []

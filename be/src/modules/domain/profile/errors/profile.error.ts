@@ -14,6 +14,10 @@ export enum ProfileErrorCode {
     AvatarNotUploaded = "PROFILE_AVATAR_NOT_UPLOADED",
     /** No public CV has this slug: unknown, or its learner keeps it private. */
     CvNotFound = "PROFILE_CV_NOT_FOUND",
+    /** Only the teacher reads the names behind reviewer accounts. */
+    NamesForbidden = "PROFILE_NAMES_FORBIDDEN",
+    /** More reviewer accounts were asked about in one call than a list holds. */
+    NamesTooMany = "PROFILE_NAMES_TOO_MANY",
     /** No object store is configured for this environment. */
     AvatarUnavailable = "PROFILE_AVATAR_UNAVAILABLE",
 }
@@ -21,6 +25,8 @@ export enum ProfileErrorCode {
 /** How each profile code travels. */
 export const PROFILE_ERROR_KINDS: Record<ProfileErrorCode, ErrorKind> = {
     [ProfileErrorCode.NameInvalid]: "invalid",
+    [ProfileErrorCode.NamesForbidden]: "forbidden",
+    [ProfileErrorCode.NamesTooMany]: "invalid",
     [ProfileErrorCode.AvatarTypeNotAllowed]: "invalid",
     [ProfileErrorCode.AvatarTooLarge]: "invalid",
     [ProfileErrorCode.AvatarKeyInvalid]: "invalid",

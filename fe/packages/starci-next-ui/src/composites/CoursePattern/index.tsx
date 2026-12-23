@@ -107,6 +107,8 @@ export const CoursePattern = (props: CoursePatternProps) => {
     const { view, labels } = props
     const isLoading = props.isLoading === true
     const hasEnglish = view.steps.some((step) => step.englishName !== "")
+    // "You have now answered" is said only while every question is passed; a step broken again keeps the answer under a plain title.
+    const isAnswered = view.steps.length > 0 && view.steps.every((step) => step.isGreen)
     return (
         // The main column of a split page: the reading measure keeps the text
         // readable and centres it in the grid's fluid track, while the rail stays pinned to the right edge.
@@ -139,7 +141,7 @@ export const CoursePattern = (props: CoursePatternProps) => {
                 )}
             </Section>
             {view.answer === "" ? null : (
-                <Section title={labels.answerTitle} headingLevel={2}>
+                <Section title={isAnswered ? labels.answerTitle : labels.answerOpenTitle} headingLevel={2}>
                     <InterviewerQuote quote={view.answer} />
                 </Section>
             )}

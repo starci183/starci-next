@@ -47,6 +47,7 @@ export const HARNESS_BUILD_PLACEHOLDER: HarnessBuildScreenView = {
         count: "",
         outcome: "",
         state: undefined,
+        ranAt: "",
         isLocked: false,
         cases: [1, 2, 3].map((n) => ({
             id: `c${n}`,
@@ -103,6 +104,7 @@ const selectedViewOf = (build: HarnessBuildView, stage: HarnessStageView, words:
         count: words.count(stage.passed, stage.total),
         outcome: outcomeOf(stage.outcome),
         state: OUTCOME_STATES[stage.outcome],
+        ranAt: stage.ranAt === "" ? "" : words.when(stage.ranAt),
         isLocked: stage.isLocked,
         cases: stage.cases.map((each) => ({
             id: each.id,

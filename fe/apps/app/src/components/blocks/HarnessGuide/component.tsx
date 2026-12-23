@@ -9,8 +9,13 @@ import {
     type ListRowData,
 } from "@starci/grammar/common"
 import { DocReader, DocSections, DoctorCheck, SlotView, StateMark } from "@starci-next/ui"
-import type { HarnessGuideDoctorView, HarnessGuidePageView, HarnessGuideNavItem, HarnessGuideBaseProps } from "./types"
-import { slotFrameOf } from "@/modules/types"
+import {
+    slotFrameOf,
+    type HarnessGuideBaseProps,
+    type HarnessGuideDoctorView,
+    type HarnessGuideNavItem,
+    type HarnessGuidePageView,
+} from "@/modules/types"
 
 interface ToolRowProps {
     readonly view: HarnessGuidePageView
@@ -28,31 +33,31 @@ const ToolRow = (props: ToolRowProps) => {
     const { labels, common, toolOptions } = props.guide.props
     return (
         <Section
-                kind="list"
-                layout="settings"
-                ariaLabel={labels.toolTitle}
-                isLoading={props.isLoading}
-                empty={null}
-                items={[
-                    {
-                        id: "tool",
-                        title: labels.toolTitle,
-                        description: labels.toolDescription,
-                        control: (
-                            <Select
-                                label={common.toolLabel}
-                                isLabelHidden
-                                appearance="compact"
-                                options={toolOptions}
-                                value={props.view.tool}
-                                onValueChange={(tool) => {
-                                    if (tool !== null) props.guide.on.chooseTool(tool)
-                                }}
-                            />
-                        ),
-                    },
-                ]}
-            />
+            kind="list"
+            layout="settings"
+            ariaLabel={labels.toolTitle}
+            isLoading={props.isLoading}
+            empty={null}
+            items={[
+                {
+                    id: "tool",
+                    title: labels.toolTitle,
+                    description: labels.toolDescription,
+                    control: (
+                        <Select
+                            label={common.toolLabel}
+                            isLabelHidden
+                            appearance="compact"
+                            options={toolOptions}
+                            value={props.view.tool}
+                            onValueChange={(tool) => {
+                                if (tool !== null) props.guide.on.chooseTool(tool)
+                            }}
+                        />
+                    ),
+                },
+            ]}
+        />
     )
 }
 
@@ -70,11 +75,15 @@ const DoctorPanel = (props: DoctorPanelProps) => {
                 {...(props.view.ranAt === "" ? {} : { caption: props.view.ranAt })}
                 isLoading={props.isLoading}
             >
-                <DoctorCheck failing={failing} command={props.view.command} labels={labels} copy={common.copy} isLoading={props.isLoading} />
+                <DoctorCheck
+                    failing={failing}
+                    command={props.view.command}
+                    labels={labels}
+                    copy={common.copy}
+                    isLoading={props.isLoading}
+                />
             </Section>
-            {props.view.probes.length === 0 ? (
-                <EmptyNotice mark="none" message={labels.doctorEmpty} />
-            ) : null}
+            {props.view.probes.length === 0 ? <EmptyNotice mark="none" message={labels.doctorEmpty} /> : null}
             {others.length === 0 ? null : (
                 <Accordion
                     label={labels.doctorTitle}
@@ -148,10 +157,14 @@ export const HarnessGuideBase = (props: HarnessGuideBaseProps) => {
                             sections={view.sections}
                             labels={common.markdown}
                             isLoading={loading}
-                            lead={isFailing ? <DoctorPanel view={view.doctor} guide={props} isLoading={loading} /> : null}
+                            lead={
+                                isFailing ? <DoctorPanel view={view.doctor} guide={props} isLoading={loading} /> : null
+                            }
                             after={
                                 <>
-                                    {isFailing ? null : <DoctorPanel view={view.doctor} guide={props} isLoading={loading} />}
+                                    {isFailing ? null : (
+                                        <DoctorPanel view={view.doctor} guide={props} isLoading={loading} />
+                                    )}
                                     <ToolRow view={view} guide={props} isLoading={loading} />
                                 </>
                             }

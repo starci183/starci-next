@@ -44,7 +44,7 @@ shapes:
 considered: []
 review:
   builder: claude-sonnet-5-6
-  reviewer: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:24.378Z
@@ -57,5 +57,11 @@ review:
       shots:
         missing-address.1440: ecd4ec3907200b08f5393b47ec1a99683c54e9d417fff28a6fdf36c42ca5da7b
         missing-address.390: fc60b1bd00d9a181b10f31a54a53056330e3c43b8dd0455ccf976bbc46b58c4e
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:47.907Z
+      shots:
+        missing-address.1440: dc71dd5fa29a323454bedb4ed9c7e7a6999364aad9997bbd459de4b936592c99
+        missing-address.390: 23702c555c3c3bad8498bab8141ad4bcba16590c38c80cd127d74183e0517e86
       findings: []
 app: landing
