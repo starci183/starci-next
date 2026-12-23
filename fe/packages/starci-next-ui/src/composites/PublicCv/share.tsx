@@ -9,7 +9,7 @@ import {
     Text,
     type ShareTarget,
 } from "@starci/grammar/common"
-import { useState } from "react"
+import { SharePreview } from "../../branches/SharePreview"
 import { ShareGlyph } from "../../leaves/Icon"
 import type { PublicCvLabels, PublicCvShareLabels } from "./types"
 
@@ -27,21 +27,6 @@ interface ShareActionProps extends ShareBodyProps {
     readonly isShareOpen: boolean
     readonly isLoading: boolean
     readonly onSetShareOpen: (isOpen: boolean) => void
-}
-
-/** The picture a pasted link shows. An address that is missing or does not load is said in words, never left as an empty plate. */
-const SharePreview = (props: Pick<ShareBodyProps, "share" | "previewSrc">) => {
-    const [brokenSrc, setBrokenSrc] = useState<string>()
-    if (props.previewSrc === "" || props.previewSrc === brokenSrc)
-        return <Text tone="muted">{props.share.previewFailed}</Text>
-    return (
-        <Image
-            src={props.previewSrc}
-            alt={props.share.previewAlt}
-            ratio="auto"
-            onLoadStateChange={(state) => (state === "error" ? setBrokenSrc(props.previewSrc) : undefined)}
-        />
-    )
 }
 
 /** The side every mark is drawn at on its tile; each file fills its own viewBox, so one size draws them alike. */
@@ -62,7 +47,11 @@ const targetsOf = (props: Pick<ShareBodyProps, "share" | "canShare" | "onShareNa
 const ShareBody = (props: ShareBodyProps) => (
     <Stack gap="row">
         <Stack gap="identity">
-            <SharePreview share={props.share} previewSrc={props.previewSrc} />
+            <SharePreview
+                src={props.previewSrc}
+                alt={props.share.previewAlt}
+                failedText={props.share.previewFailed}
+            />
             <Text tone="muted">{props.share.previewHost}</Text>
             <Text>{props.share.previewTitle}</Text>
         </Stack>

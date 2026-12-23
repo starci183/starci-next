@@ -57,6 +57,7 @@ export const ProjectDetail = (props: ProjectDetailProps) => {
                 fields: {
                     deployed: actions.deployedDraft ?? read.data?.deployedUrl ?? "",
                     repo: actions.repoDraft ?? read.data?.repoUrl ?? "",
+                    isRepoRefused: actions.isRepoRefused,
                     secret: actions.secret,
                     issueWords: issueWordsOf(t, actions.issue),
                     locale,

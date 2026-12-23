@@ -1,5 +1,4 @@
 import { AlertDialog, Button, Cluster } from "@starci/grammar/common"
-import { useState } from "react"
 import { FieldDialog } from "../FieldDialog"
 import type { RepoCardProps } from "../ProjectAside/types"
 
@@ -12,41 +11,26 @@ export const isGithubRepository = (text: string): boolean =>
     URL.canParse(text) && GITHUB_REPOSITORY.test(new URL(text).toString())
 
 /** The command that removes the attached repository; it asks first, since the CI link goes with it. */
-const RepoRemove = (props: Pick<RepoCardProps, "labels" | "busy" | "on">) => {
-    const { labels } = props
-    const [isOpen, setIsOpen] = useState(false)
-    return (
-        <>
-            <Button variant="border" isPending={props.busy.isAttaching} onPress={() => setIsOpen(true)}>
+const RepoRemove = ({ labels, busy, on }: Pick<RepoCardProps, "labels" | "busy" | "on">) => (
+    <AlertDialog
+        title={labels.removeRepoTitle}
+        description={labels.removeRepoText}
+        tone="negative"
+        confirmLabel={labels.removeRepo}
+        cancelLabel={labels.cancel}
+        trigger={
+            <Button variant="border" isPending={busy.isAttaching}>
                 {labels.removeRepo}
             </Button>
-            <AlertDialog
-                title={labels.removeRepoTitle}
-                description={labels.removeRepoText}
-                tone="negative"
-                confirmLabel={labels.removeRepo}
-                cancelLabel={labels.cancel}
-                isOpen={isOpen}
-                onOpenChange={setIsOpen}
-                onConfirm={() => {
-                    setIsOpen(false)
-                    props.on.removeRepo()
-                }}
-                onCancel={() => setIsOpen(false)}
-            />
-        </>
-    )
-}
+        }
+        onConfirm={on.removeRepo}
+    />
+)
 
 /** The editor of the repository of a project, attached first or changed later: the row's button opens one field whose button saves it. */
 const RepoEditor = (props: RepoCardProps) => {
     const { labels, fields, view } = props
     const isAttached = view.repo !== ""
-    const [isRefused, setIsRefused] = useState(false)
-    const change = (text: string) => {
-        setIsRefused(false)
-        props.on.repo(text)
-    }
     return (
         <FieldDialog
             id="project-repo"
@@ -63,16 +47,11 @@ const RepoEditor = (props: RepoCardProps) => {
             value={fields.repo}
             isSaving={props.busy.isAttaching}
             {...(fields.repo.trim() === "" ? { blockedReason: labels.saveRepoNeedsUrl } : {})}
-            {...(isRefused ? { problem: labels.repoNotGithub } : {})}
-            onValueChange={change}
-            onOpen={() => change(view.repo)}
-            onCancel={() => change(view.repo)}
-            onSave={() => {
-                const isTaken = isGithubRepository(fields.repo.trim())
-                setIsRefused(!isTaken)
-                if (isTaken) props.on.saveRepo()
-                return isTaken
-            }}
+            {...(fields.isRepoRefused ? { problem: labels.repoNotGithub } : {})}
+            onValueChange={props.on.repo}
+            onOpen={() => props.on.repo(view.repo)}
+            onCancel={() => props.on.repo(view.repo)}
+            onSave={props.on.saveRepo}
         />
     )
 }

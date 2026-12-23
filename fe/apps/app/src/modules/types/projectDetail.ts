@@ -6,7 +6,8 @@ export type ProjectDetailCommands = {
     readonly deployed: (value: string) => void
     readonly saveDeployed: () => void
     readonly repo: (value: string) => void
-    readonly saveRepo: () => void
+    /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
+    readonly saveRepo: () => boolean
     readonly removeRepo: () => void
     readonly runProbes: () => void
     readonly sync: () => void

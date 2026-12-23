@@ -156,6 +156,8 @@ export type ProjectDetailFields = {
     readonly deployed: string
     /** The repository address in the field. */
     readonly repo: string
+    /** The address last sent is not a GitHub repository; typing clears it. */
+    readonly isRepoRefused: boolean
     readonly secret: string | undefined
     readonly issueWords: string
     /** The active language, for the times of the runs. */
@@ -195,7 +197,8 @@ export type DeployCardProps = CardProps & {
 /** The commands of the repository editor. */
 export type RepoCommands = {
     readonly repo: (value: string) => void
-    readonly saveRepo: () => void
+    /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
+    readonly saveRepo: () => boolean
     readonly removeRepo: () => void
 }
 
