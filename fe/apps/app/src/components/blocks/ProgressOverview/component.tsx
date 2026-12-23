@@ -10,8 +10,12 @@ import {
     type SlotLabels,
 } from "@/modules/types"
 
-const placeholderFigures = (id: string): ReadonlyArray<ProgressFigureView> =>
-    [1, 2, 3, 4].map((index) => ({ id: `${id}-${index}`, term: "", value: 0 }))
+const placeholderFigures = (id: string, count = 4): ReadonlyArray<ProgressFigureView> =>
+    Array.from({ length: count }, (_, index) => index + 1).map((index) => ({
+        id: `${id}-${index}`,
+        term: "",
+        value: 0,
+    }))
 
 const placeholderList = (id: string): ProgressListView => ({
     id,
@@ -22,7 +26,7 @@ const placeholderList = (id: string): ProgressListView => ({
 
 /** The fake progress with the geometry of a settled one. */
 export const PROGRESS_PLACEHOLDER: ProgressPageView = {
-    ribbon: placeholderFigures("ribbon"),
+    ribbon: placeholderFigures("ribbon", 3),
     harness: { summary: "", lists: [placeholderList("harness-builds")] },
     projects: {
         summary: "",

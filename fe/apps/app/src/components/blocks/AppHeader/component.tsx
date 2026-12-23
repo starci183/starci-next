@@ -11,7 +11,7 @@ import {
     useTopBarOverflowEntries,
     type DropdownMenuItem,
 } from "@starci/grammar/common"
-import { BarWide, LanguageGlyph, languageMenuEntries, MoonGlyph, MoreGlyph, SunGlyph } from "@starci-next/ui"
+import { BarWide, LanguageGlyph, languageMenuEntries, MenuGlyph, MoonGlyph, SunGlyph } from "@starci-next/ui"
 import type { AppHeaderBaseProps, AppHeaderLanguage, AppHeaderTheme } from "@/modules/types"
 
 /** What the language menu reads: its words and state, and the command that chooses a language. */
@@ -88,7 +88,9 @@ const AccountControl = (props: AppHeaderBaseProps) => {
     return (
         <DropdownMenu
             placement="bottom end"
-            trigger={<Avatar name={p.accountName} size="md" onPress={() => undefined} isDisabled={shape === "unknown"} />}
+            trigger={
+                <Avatar name={p.accountName} size="md" onPress={() => undefined} isDisabled={shape === "unknown"} />
+            }
             entries={[
                 { kind: "section", id: "account", label: p.accountLabel, items: accountItemsOf(props) },
                 ...overflow,
@@ -138,7 +140,7 @@ export const AppHeaderBase = (props: AppHeaderBaseProps) => {
             <TopBar
                 position="sticky"
                 menu={{
-                    icon: <Icon source={MoreGlyph} usage="control" />,
+                    icon: <Icon source={MenuGlyph} usage="control" />,
                     openLabel: menu.openLabel,
                     closeLabel: menu.closeLabel,
                     isOpen: menu.isOpen,

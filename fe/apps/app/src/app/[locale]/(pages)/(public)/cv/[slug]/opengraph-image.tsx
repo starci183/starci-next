@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { ImageResponse } from "next/og"
 import { createTranslator } from "next-intl"
-import { PreviewTickGlyph } from "@starci-next/ui/server"
+import { PreviewLogo, PreviewTickGlyph } from "@starci-next/ui/server"
 import en from "@/modules/i18n/messages/en.json"
 import vi from "@/modules/i18n/messages/vi.json"
 import { readPublicCvHead, type PublicCvHead } from "@/hooks/publicCv/publicCv.server"
@@ -39,6 +39,10 @@ const brandViolet = async (): Promise<string> => {
     return violet
 }
 
+/** The logo the app's header draws, as a data URL: the image renderer fetches no file of the app. */
+const brandLogo = async (): Promise<string> =>
+    `data:image/png;base64,${(await readFile(join(process.cwd(), "public/brand/logo.png"))).toString("base64")}`
+
 /** The longest title that stands in the large size on two lines; a longer one steps down and is cut with an ellipsis. */
 const LARGE_TITLE_LENGTH = 26
 const TITLE_LENGTH = 46
@@ -54,16 +58,15 @@ type CardProps = {
     readonly line: string
     readonly isVerified: boolean
     readonly violet: string
+    readonly logo: string
 }
 
 const Card = (props: CardProps): ReactElement => (
     <div tw={`flex flex-col justify-between w-full h-full p-16 text-white bg-[${props.violet}]`}>
         <div tw="flex items-center justify-between w-full">
             <div tw="flex items-center">
-                <div
-                    tw={`flex items-center justify-center w-20 h-20 rounded-2xl bg-white text-5xl mr-5 text-[${props.violet}]`}
-                >
-                    S
+                <div tw="flex w-20 h-20 rounded-full bg-white mr-5">
+                    <PreviewLogo source={props.logo} />
                 </div>
                 <div tw="flex text-5xl">{props.brand}</div>
             </div>
@@ -105,7 +108,8 @@ const Image = async (props: ImageProps): Promise<ImageResponse> => {
                   line: head.count === 0 ? t("publicLine") : t("verifiedCount", { count: head.count }),
                   isVerified: head.count > 0,
               }
-    return new ImageResponse(<Card brand={t("imageBrand")} violet={await brandViolet()} {...words} />, {
+    const [violet, logo] = await Promise.all([brandViolet(), brandLogo()])
+    return new ImageResponse(<Card brand={t("imageBrand")} violet={violet} logo={logo} {...words} />, {
         ...size,
         headers: CACHE_HEADERS,
     })

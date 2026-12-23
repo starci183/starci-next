@@ -6,7 +6,6 @@ export type PitchLine = { readonly id: string; readonly title: string; readonly 
 /** The fixed words of the pitch. */
 export type ProjectsPitchLabels = {
     readonly title: string
-    readonly description: string
     readonly subscribe: string
     readonly subscribeHref: string
     readonly premiumNote: string
@@ -37,7 +36,6 @@ export const ProjectsPitchBase = (props: ProjectsPitchBaseProps) => {
             header={{
                 breadcrumbs: "root",
                 title: labels.title,
-                description: labels.description,
                 meta: labels.premiumNote,
                 actions: (
                     <Button variant="primary" href={labels.subscribeHref}>

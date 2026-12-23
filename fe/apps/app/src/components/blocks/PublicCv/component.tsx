@@ -29,6 +29,7 @@ export const PUBLIC_CV_PLACEHOLDER: PublicCvScreenView = {
     hidden: 0,
     moreLabel: "",
     growNote: "",
+    proofNote: "",
 }
 
 interface FiguresProps {
@@ -77,9 +78,11 @@ const rowOf = (line: PublicCvLineView, labels: PublicCvLabels, isLoading: boolea
                 <Text role="label.item" isLoading={isLoading}>
                     {line.signText}
                 </Text>
-                <Text tone="muted" isLoading={isLoading}>
-                    {[line.proofText, labels.aiText].filter(Boolean).join(" · ")}
-                </Text>
+                {line.proofText === "" ? null : (
+                    <Text tone="muted" isLoading={isLoading}>
+                        {line.proofText}
+                    </Text>
+                )}
             </Stack>
             <Cluster gap="inline">
                 <Button variant="border" href={line.verifyHref} endArrow isLoading={isLoading}>
@@ -111,7 +114,7 @@ const LinesSection = (props: LinesSectionProps) => (
             headingLevel={2}
             {...(props.view.total === 0
                 ? {}
-                : { caption: props.labels.note })}
+                : { caption: [props.labels.note, props.view.proofNote].filter(Boolean).join(" ") })}
             isLoading={props.isLoading}
             {...(props.view.sources.length === 0 ? {} : { filter: <SourceChips {...props} /> })}
             items={props.view.lines.map((line) => rowOf(line, props.labels, props.isLoading))}

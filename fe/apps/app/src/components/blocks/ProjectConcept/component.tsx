@@ -49,7 +49,14 @@ export type ProjectConceptBaseProps = {
     readonly on: ProjectConceptHandlers
 }
 
-const blankChip = (id: string) => ({ id, label: blank(10), state: blank(6), runState: undefined, mark: blank(12), isProof: false })
+const blankChip = (id: string) => ({
+    id,
+    label: blank(10),
+    state: blank(6),
+    runState: undefined,
+    mark: blank(12),
+    isProof: false,
+})
 
 /** The fake concept page with the geometry of a settled one, drawn as a skeleton while the first read runs. */
 export const PROJECT_CONCEPT_PLACEHOLDER: ProjectConceptView = {
@@ -74,6 +81,7 @@ export const PROJECT_CONCEPT_PLACEHOLDER: ProjectConceptView = {
     projectName: blank(6),
     milestoneTitle: blank(6),
     deployedUrl: "",
+    endpoint: "",
     probeLines: [],
     ci: undefined,
     rubric: [],
@@ -173,12 +181,7 @@ export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
     return (
         <Page measure="reading" header={header} isLoading={isLoading}>
             {"isError" in slot ? (
-                <ConceptFailed
-                    slot={slot}
-                    slotLabels={slotLabels}
-                    labels={labels}
-                    onRetry={props.on.retry}
-                />
+                <ConceptFailed slot={slot} slotLabels={slotLabels} labels={labels} onRetry={props.on.retry} />
             ) : (
                 <SlotView<ProjectConceptView>
                     labels={slotLabels}

@@ -40,7 +40,7 @@ export const PLANS_PLACEHOLDER: ReadonlyArray<PlanOption> = [
     { id: "placeholder-b", name: SKELETON_NAME, priceText: SKELETON_PRICE, note: SKELETON_NOTE, tag: undefined },
 ]
 
-/** The free column holds one sentence (what a locked area keeps open), so it wraps inside a fixed width instead of widening the table on a phone. */
+/** The free column holds one sentence (what a locked area keeps open), so it wraps inside a fixed width instead of widening the table. Below 768 the table is a list and each area takes the full width. */
 const FREE_COLUMN_PX = 128
 
 interface MarkProps {
@@ -174,7 +174,7 @@ const Comparison = (props: ComparisonProps) => {
         <Section title={labels.compareTitle} headingLevel={2}>
             <DataTable<ComparisonRow>
                 label={labels.compareLabel}
-                phone="table"
+                phone="list"
                 rows={props.comparison}
                 emptyContent={null}
                 columns={[
@@ -253,11 +253,7 @@ export const PremiumPlansBase = (props: PremiumPlansBaseProps) => (
                 />
             )}
             {props.props.failureText === undefined ? null : (
-                <Alert
-                    tone="negative"
-                    title={props.props.labels.failureTitle}
-                    description={props.props.failureText}
-                />
+                <Alert tone="negative" title={props.props.labels.failureTitle} description={props.props.failureText} />
             )}
             {props.props.isEntitlementFailed ? <EntitlementFailed {...props} /> : null}
             <SlotView

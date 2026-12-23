@@ -28,8 +28,9 @@ export const PathsChoose = (props: PathsChooseProps) => {
     const locale = useLocale()
     const read = useQueryOutcomePathsSwr(locale)
     const words = usePathWords()
-    const labels = labelsFor(useSession().status === "signed-out", usePathsLabels())
     const choice = usePathChoice(read, props.openPathId)
+    const switchTo = read.data?.paths.find((path) => path.pathId === choice.confirmId)?.title
+    const labels = labelsFor(useSession().status === "signed-out", usePathsLabels(switchTo))
     return (
         <PathsChooseBase
             props={{

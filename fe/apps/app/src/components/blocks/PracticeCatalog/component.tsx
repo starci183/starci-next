@@ -39,14 +39,21 @@ interface FirstVisitProps {
     readonly text: string
 }
 
-const rowOf = (item: PracticePatternItemView, isLoading: boolean): ListRowData => ({
+/** One pattern as its row. Before the first accepted answer every bar would be empty, so the row draws none. */
+const rowOf = (item: PracticePatternItemView, isLoading: boolean, isFirstVisit: boolean): ListRowData => ({
     id: item.id,
     title: item.title,
     description: item.description,
     leading: { position: item.position },
     href: item.href,
     ...(item.progress === undefined ? {} : { badges: [item.progress] }),
-    detail: <Meter label={item.description} isLabelHidden size="sm" value={item.percent} isLoading={isLoading} />,
+    ...(isFirstVisit
+        ? {}
+        : {
+              detail: (
+                  <Meter label={item.description} isLabelHidden size="sm" value={item.percent} isLoading={isLoading} />
+              ),
+          }),
 })
 
 const HeaderAction = (props: HeaderActionProps) =>
@@ -63,7 +70,7 @@ const FirstVisit = (props: FirstVisitProps) => (
 )
 
 const PatternList = (props: PatternListProps) => {
-    const { labels, query, filter, filterOptions } = props.screen.props
+    const { labels, query, filter, filterOptions, isFirstVisit } = props.screen.props
     const { on } = props.screen
     return (
         <Section
@@ -84,16 +91,22 @@ const PatternList = (props: PatternListProps) => {
                         clearLabel={labels.clearFilters}
                         isLoading={props.isLoading}
                     />
-                    <Tabs
-                        kind="filter"
-                        label={labels.filterLabel}
-                        items={filterOptions.map((each) => ({ id: each.value, label: each.label, count: each.count }))}
-                        selectedKey={filter}
-                        onSelect={on.setFilter}
-                    />
+                    {isFirstVisit ? null : (
+                        <Tabs
+                            kind="filter"
+                            label={labels.filterLabel}
+                            items={filterOptions.map((each) => ({
+                                id: each.value,
+                                label: each.label,
+                                count: each.count,
+                            }))}
+                            selectedKey={filter}
+                            onSelect={on.setFilter}
+                        />
+                    )}
                 </>
             }
-            items={props.rows.map((row) => rowOf(row, props.isLoading))}
+            items={props.rows.map((row) => rowOf(row, props.isLoading, isFirstVisit))}
             empty={
                 <EmptyNotice
                     message={labels.noMatchTitle}

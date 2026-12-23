@@ -89,9 +89,17 @@ export type PathsChooseBaseProps = {
     readonly on: PathsChooseHandlers
 }
 
+/** True when every card strings the same parts together: the line would not help the learner tell two paths apart. */
+const sharesParts = (cards: ReadonlyArray<OutcomePathView>): boolean =>
+    cards.length > 1 && cards.every((card) => card.parts.join() === cards[0]?.parts.join())
+
+/** The cards as the grid draws them: the parts line stays only where it differs between paths. */
+const cardsOf = (view: PathsScreenView): ReadonlyArray<OutcomePathView> =>
+    sharesParts(view.cards) ? view.cards.map((card) => ({ ...card, parts: [] })) : view.cards
+
 /**
- * Draws the goal screen: a short intro, the outcome paths as peer cards, each with the dialog that opens its done outcome,
- * checks and stages and follows it, and the confirmation before a switch. A refused choice says so where it was pressed.
+ * Draws the goal screen: a short intro, the outcome paths as peer cards, each with the dialog that opens its checks
+ * and stages and follows it, and the confirmation before a switch. A refused choice says so where it was pressed.
  */
 export const PathsChooseBase = (props: PathsChooseBaseProps) => {
     const { slot, placeholder, slotLabels, labels, openId, confirmId, hasActive, isPending, status } = props.props
@@ -115,10 +123,11 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                 render={(view, loading) => (
                     <Stack gap="region">
                         <Grid kind="cards">
-                            {view.cards.map((path) => (
+                            {cardsOf(view).map((path) => (
                                 <OutcomePathCard
                                     key={path.id}
                                     path={path}
+                                    pitch={view.details.find((detail) => detail.id === path.id)?.pitch ?? ""}
                                     labels={labels.card}
                                     isLoading={loading}
                                     onView={props.on.view}

@@ -8,7 +8,8 @@ import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryProjectMilestoneSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { projectConceptPath } from "@/modules/routes"
-import { PROJECT_MILESTONE_PLACEHOLDER, ProjectMilestoneBase } from "./component"
+import { PROJECT_MILESTONE_PLACEHOLDER } from "@/modules/types"
+import { ProjectMilestoneBase } from "./component"
 
 /** What the route hands the milestone block: the segments of the address. */
 type ProjectMilestoneProps = { readonly projectId: string; readonly milestoneId: string }
@@ -38,7 +39,9 @@ export const ProjectMilestone = (props: ProjectMilestoneProps) => {
     const latestRun = latestAt === undefined ? undefined : { when: format.relativeTime(new Date(latestAt)) }
     // While the first read runs the row is a skeleton, never "nothing has run".
     const settledRuns =
-        runs.length === 0 ? labels.runsEmpty : t("milestone.runsSummary", { count: runs.length, when: latestRun?.when ?? "" })
+        runs.length === 0
+            ? labels.runsEmpty
+            : t("milestone.runsSummary", { count: runs.length, when: latestRun?.when ?? "" })
     const runsSummary = read.data === undefined ? "\u00a0".repeat(12) : settledRuns
     return (
         <ProjectMilestoneBase
@@ -55,6 +58,7 @@ export const ProjectMilestone = (props: ProjectMilestoneProps) => {
                     columns: { state: t("milestone.col.state"), lesson: t("milestone.col.lesson") },
                     conceptsEmpty: t("milestone.conceptsEmpty"),
                     openEvidence: t("milestone.openEvidence"),
+                    failingChip: t("milestone.failingChip"),
                     detailsLabel: t("milestone.detailsLabel"),
                     fallbackTitle: t("milestone.fallbackTitle"),
                     howSummary: t("milestone.howSummary"),

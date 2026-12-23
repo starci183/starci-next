@@ -1,4 +1,4 @@
-import { EmptyNotice, Page, type PageHeaderContent } from "@starci/grammar/common"
+import { Alert, EmptyNotice, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
 import { IncidentGroups, SlotView, type IncidentGroupView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 import { APP_ROUTES } from "@/modules/routes"
@@ -64,7 +64,7 @@ export type IncidentsListBaseProps = {
 /** The header of the page: the title, what it is and the facts of the read as its meta. */
 const headerOf = (labels: IncidentsLabels, meta: string | undefined): PageHeaderContent => ({
     title: labels.title,
-    description: `${labels.description} ${labels.runnerNote}`,
+    description: labels.description,
     breadcrumbs: {
         label: labels.trailLabel,
         items: [
@@ -110,12 +110,17 @@ const Body = (props: IncidentsListBaseProps) => {
             placeholder={placeholder}
             labels={slotLabels}
             render={(view, loading) => (
-                <IncidentGroups
-                    groups={view.groups}
-                    emptyLabel={labels.empty}
-                    none={{ message: labels.noneTitle, description: labels.noneBody, ...way }}
-                    isLoading={loading}
-                />
+                <Stack gap="region">
+                    {view.groups.length === 0 ? null : (
+                        <Alert kind="callout" tone="informative" title={labels.runnerNote} />
+                    )}
+                    <IncidentGroups
+                        groups={view.groups}
+                        emptyLabel={labels.empty}
+                        none={{ message: labels.noneTitle, description: labels.noneBody, ...way }}
+                        isLoading={loading}
+                    />
+                </Stack>
             )}
         />
     )

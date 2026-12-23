@@ -93,7 +93,7 @@ const rowOf = (item: PracticeProblemItem): ListRowData => ({
     leading: { position: item.position },
     href: item.href,
     ...(item.statusState === undefined ? {} : { badges: [{ label: item.status, state: item.statusState }] }),
-    description: [...(item.statusState === undefined ? [item.status] : []), item.difficulty, ...item.tags].join(" · "),
+    description: [item.difficulty, ...item.tags].join(" · "),
 })
 
 const ProblemList = (props: ProblemListProps) =>

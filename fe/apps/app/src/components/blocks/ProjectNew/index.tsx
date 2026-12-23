@@ -33,10 +33,6 @@ const issueWordsOf = (t: Translate, issue: ProjectIssue): string => {
     }
 }
 
-/** The lines of a catalogue list: only strings are kept. */
-const linesOf = (raw: unknown): ReadonlyArray<string> =>
-    Array.isArray(raw) ? raw.filter((line): line is string => typeof line === "string") : []
-
 /** The connected new-project screen: the form, the create command and the secret shown once. */
 export const ProjectNew = () => {
     const t = useTranslations("app.projects")
@@ -61,7 +57,12 @@ export const ProjectNew = () => {
                     deployedHint: t("new.deployedHint"),
                     initTitle: t("new.initTitle"),
                     initNote: t("new.initNote"),
-                    initLog: linesOf(t.raw("new.initLog")),
+                    initCommandLabel: t("new.initCommandLabel"),
+                    initCommand: t("new.initCommand"),
+                    initAdds: t("new.initAdds"),
+                    initAddsCreated: t("new.initAddsCreated"),
+                    runCommandLabel: t("new.runCommandLabel"),
+                    runNote: t("new.runNote"),
                     submit: t("new.submit"),
                     submitting: t("new.submitting"),
                     submitNeedsName: t("new.submitNeedsName"),
@@ -71,6 +72,7 @@ export const ProjectNew = () => {
                     secretLabel: t("new.secretLabel"),
                     copy: t("new.copy"),
                     copied: t("new.copied"),
+                    copyFailed: t("new.copyFailed"),
                     openProject: t("new.openProject"),
                 },
                 projectsHref: APP_ROUTES.projects,
@@ -91,7 +93,15 @@ export const ProjectNew = () => {
                 created:
                     form.created === undefined
                         ? undefined
-                        : { secret: form.created.ciSecret, href: projectPath(form.created.project.id) },
+                        : {
+                              secret: form.created.ciSecret,
+                              href: projectPath(form.created.project.id),
+                              initCommand: t("new.initCommandFor", { project: form.created.project.id }),
+                              runCommand:
+                                  form.created.project.currentMilestoneId === null
+                                      ? undefined
+                                      : t("new.runCommand", { milestone: form.created.project.currentMilestoneId }),
+                          },
             }}
             on={{ set: form.set, submit: form.submit }}
         />
