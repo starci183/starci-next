@@ -146,7 +146,7 @@ const RepoRegion = (props: RegionProps) => {
                 </Text>
                 {bound.isBound ? (
                     <>
-                        <Text role="label.item">{bound.name}</Text>
+                        <Text role="label.item" isLoading={props.isLoading}>{bound.name}</Text>
                         <CopyField
                             label={labels.repoAudienceLabel}
                             description={labels.repoAudienceDescription}
