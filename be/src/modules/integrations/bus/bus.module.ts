@@ -13,6 +13,7 @@ import type { EntityManager } from "typeorm"
 import { CLOCK, type Clock } from "@modules/platform/clock"
 import { EventBusModule } from "@modules/platform/event-bus"
 import { LOGGER, type Logger } from "@modules/platform/logging"
+import { TIMER, type Timer } from "@modules/platform/retry"
 import { createBusDatabaseStore } from "./bus-database.adapter"
 import { BusDeliveryService } from "./bus-delivery.service"
 import { createBusRelay, createBusTransport } from "./bus-transport.client"
@@ -24,8 +25,9 @@ const BUS_STORE: unique symbol = Symbol("integrations.bus.store")
 const createWorkerProviders = (options: typeof OPTIONS_TYPE): ReadonlyArray<Provider> => [
     {
         provide: BUS_TRANSPORT,
-        useFactory: (logger: Logger): MessageTransportAdapter => createBusTransport(options.adapter, { logger }),
-        inject: [LOGGER],
+        useFactory: (logger: Logger, timer: Timer): MessageTransportAdapter =>
+            createBusTransport(options.adapter, { logger, timer }),
+        inject: [LOGGER, TIMER],
     },
     {
         provide: OutboxRelayService,

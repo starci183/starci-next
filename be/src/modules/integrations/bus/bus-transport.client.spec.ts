@@ -10,7 +10,8 @@ import {
 } from "@starci/bus"
 import { mock } from "@starci/jest-preset"
 import { LOGGER, type Logger } from "@modules/platform/logging"
-import { createBusRelay, createBusTransport } from "./bus-transport.client"
+import type { Timer } from "@modules/platform/retry"
+import { createBusRelay, createBusTransport, endProcess } from "./bus-transport.client"
 import { BusLogEvent } from "./bus.log-events"
 
 const ROW: BusOutboxRow = {
@@ -67,8 +68,10 @@ const build = async (messages: ReadonlyArray<NatsMessageLike> = []) => {
             connection.settle()
             return Promise.resolve()
         },
+        closed: () => connection.settled,
     }
     const logger = mock<Logger>()
+    const onLost = jest.fn<void, []>()
     const moduleRef = await Test.createTestingModule({
         providers: [
             { provide: LOGGER, useValue: logger },
@@ -77,7 +80,7 @@ const build = async (messages: ReadonlyArray<NatsMessageLike> = []) => {
                 useFactory: (): MessageTransportAdapter =>
                     createBusTransport(
                         { kind: "nats", servers: ["nats://bus.test:4222"], stream: "SPEC" },
-                        { logger, connectFn: () => Promise.resolve(nats) },
+                        { logger, timer: mock<Timer>(), onLost, connectFn: () => Promise.resolve(nats) },
                     ),
             },
         ],
@@ -89,7 +92,7 @@ const build = async (messages: ReadonlyArray<NatsMessageLike> = []) => {
         received.push(envelope.dedupeKey)
         return Promise.resolve()
     })
-    return { transport, connection, consumer, logger, received }
+    return { transport, connection, consumer, logger, received, onLost }
 }
 
 /** Lets everything that is already settled run. */
@@ -107,6 +110,55 @@ describe("createBusTransport", () => {
         expect(unreadable.term).toHaveBeenCalledTimes(1)
         expect(logger.error).toHaveBeenCalledWith(BusLogEvent.TransportFailed, expect.any(SyntaxError))
         await transport.close?.()
+    })
+})
+
+describe("createBusTransport when the transport is lost", () => {
+    it.each(["connection", "consumer"] as const)("logs and ends the process once when the %s is lost, also with nothing to send", async (lost) => {
+        const built = await build()
+
+        built[lost].settle()
+        await settled()
+
+        expect(built.onLost).toHaveBeenCalledTimes(1)
+        expect(built.logger.error).toHaveBeenCalledWith(BusLogEvent.TransportClosed, undefined, {
+            code: "BUS_TRANSPORT_CLOSED",
+        })
+    })
+
+    it("leaves the process alone when the app shuts down", async () => {
+        const { transport, onLost, logger } = await build()
+
+        await transport.close?.()
+        await settled()
+
+        expect(onLost).not.toHaveBeenCalled()
+        expect(logger.error).not.toHaveBeenCalled()
+    })
+})
+
+describe("endProcess", () => {
+    const exitCode = process.exitCode
+    afterEach(() => {
+        jest.restoreAllMocks()
+        process.exitCode = exitCode
+    })
+
+    it("asks for a shutdown, and exits with a failure when that takes longer than ten seconds", () => {
+        const kill = jest.spyOn(process, "kill").mockReturnValue(true)
+        const exit = jest.spyOn(process, "exit").mockImplementation()
+
+        const timer = mock<Timer>()
+
+        endProcess(timer)
+
+        expect(kill).toHaveBeenCalledWith(process.pid, "SIGTERM")
+        expect(process.exitCode).toBe(1)
+        expect(exit).not.toHaveBeenCalled()
+        const [bound, delayMs] = timer.schedule.mock.calls[0] ?? []
+        expect(delayMs).toBe(10_000)
+        bound?.()
+        expect(exit).toHaveBeenCalledWith(1)
     })
 })
 
