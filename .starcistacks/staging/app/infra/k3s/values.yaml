@@ -60,7 +60,7 @@ services:
       HTTP_SECURITY_ALLOWED_ORIGINS: https://next.staging.starci.org
       AUTH_JWT_ISSUER: https://api.next.staging.starci.org
       AUTH_JWT_AUDIENCE: starci-next
-      AUTH_JWKS_URL: http://identity-api:3001/auth/jwks
+      AUTH_JWKS_URL: http://identity-api.next-staging.svc.cluster.local:3001/auth/jwks
       # Payments are closed while these hold stand-ins: payOS (my.payos.vn, the payment channel) and SePay (my.sepay.vn, the payment gateway).
       PAYOS_CLIENT_ID: placeholder-7b55a579ecf6c1c3
       SEPAY_MERCHANT_ID: SP-PLACEHOLDER-A1F04B36D800
@@ -118,7 +118,7 @@ services:
       MCP_PUBLIC_URL: https://api.next.staging.starci.org/mcp
       AUTH_JWT_ISSUER: https://api.next.staging.starci.org
       AUTH_JWT_AUDIENCE: starci-next
-      AUTH_JWKS_URL: http://identity-api:3001/auth/jwks
+      AUTH_JWKS_URL: http://identity-api.next-staging.svc.cluster.local:3001/auth/jwks
       STORAGE_ENDPOINT: http://storage:9000
       STORAGE_PUBLIC_URL: https://minio.next.staging.starci.org
       STORAGE_REGION: us-east-1
@@ -167,7 +167,7 @@ services:
       HTTP_SECURITY_ALLOWED_ORIGINS: https://next.staging.starci.org
       AUTH_JWT_ISSUER: https://api.next.staging.starci.org
       AUTH_JWT_AUDIENCE: starci-next
-      AUTH_JWKS_URI: http://identity-api:3001/auth/jwks
+      AUTH_JWKS_URI: http://identity-api.next-staging.svc.cluster.local:3001/auth/jwks
       STORAGE_ENDPOINT: http://storage:9000
       STORAGE_PUBLIC_URL: https://minio.next.staging.starci.org
       STORAGE_REGION: us-east-1
