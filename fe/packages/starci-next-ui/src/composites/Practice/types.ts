@@ -109,6 +109,8 @@ interface PracticeSolveState {
     /** Where the read of the history stands: its own region, not the page. */
     readonly submissionsStatus: "loading" | "failed" | "ready"
     readonly solution: string | null
+    /** False when the shown solution was opened before the first Accepted. */
+    readonly isSolutionCounted: boolean
     readonly isSolutionPending: boolean
     readonly isSolutionFailed: boolean
     readonly isConfirmOpen: boolean

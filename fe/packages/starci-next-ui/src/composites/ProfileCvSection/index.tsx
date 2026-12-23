@@ -1,12 +1,4 @@
-import {
-    CopyField,
-    EmptyNotice,
-    Link,
-    Section,
-    Stack,
-    Switch,
-    type ListRowData,
-} from "@starci/grammar/common"
+import { CopyField, EmptyNotice, Link, Section, Stack, Switch, type ListRowData } from "@starci/grammar/common"
 import { ExperienceGlyph } from "../../leaves/Icon"
 import { CvLineDetail } from "./detail"
 import { SlotView, type DataSlot, type SlotLabels } from "../SlotView"
@@ -69,11 +61,6 @@ interface CvLinkBlockProps {
 
 const settledOf = <T,>(slot: DataSlot<T>): T | undefined => ("items" in slot ? slot.items : undefined)
 
-const lineStateOf = (line: ProfileCvLine, labels: ProfileHubLabels): string => {
-    if (line.lineState === "saving") return labels.lineSaving
-    return line.isPublic ? labels.lineShown : labels.lineHidden
-}
-
 const copyLabelOf = (line: ProfileCvLine, props: ProfileCvSectionProps): string => {
     if (props.copied?.itemId !== line.itemId) return props.labels.lineCopy
     return props.copied.isDone ? props.labels.lineCopied : props.labels.cvLinkCopyError
@@ -83,18 +70,8 @@ const copyLabelOf = (line: ProfileCvLine, props: ProfileCvSectionProps): string 
 const cvRowOf = (line: ProfileCvLine, props: ProfileCvSectionProps): ListRowData => ({
     id: line.itemId,
     title: line.line,
-    description: [line.part, lineStateOf(line, props.labels)].filter(Boolean).join(" · "),
-    detail: <CvLineDetail line={line} failedLabel={props.labels.lineFailed} />,
-    control: (
-        <Switch
-            kind="compact"
-            label={props.labels.lineShown}
-            isLabelHidden
-            isSelected={line.isPublic}
-            isDisabled={line.lineState === "saving"}
-            onSelectedChange={() => props.on.toggleLine(line.itemId)}
-        />
-    ),
+    description: line.part,
+    detail: <CvLineDetail line={line} labels={props.labels} onToggle={() => props.on.toggleLine(line.itemId)} />,
     action: {
         label: copyLabelOf(line, props),
         variant: "border",
@@ -147,13 +124,7 @@ export const ProfileCvSection = (props: ProfileCvSectionProps) => {
             onRetry={props.on.retry}
             render={(cv, isLoading) =>
                 cv.lines.length === 0 ? (
-                    <Section
-                        title={props.labels.cvTitle}
-                        headingLevel={2}
-                        count={0}
-                        caption={cv.caption}
-                        isLoading={isLoading}
-                    >
+                    <Section title={props.labels.cvTitle} headingLevel={2} caption={cv.caption} isLoading={isLoading}>
                         <EmptyNotice
                             media={{ icon: ExperienceGlyph }}
                             message={props.labels.cvEmptyTitle}
@@ -169,7 +140,6 @@ export const ProfileCvSection = (props: ProfileCvSectionProps) => {
                         <Section
                             title={props.labels.cvTitle}
                             headingLevel={2}
-                            count={cv.lines.length}
                             caption={cv.caption}
                             isLoading={isLoading}
                             {...headerAction}

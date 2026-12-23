@@ -3,10 +3,7 @@ import { PracticeGlyph } from "../../leaves/Icon"
 import { RichMarkdown } from "../RichMarkdown"
 import type { PracticeSolveBaseProps } from "./types"
 
-export type {
-    PracticeSolveBaseProps,
-    PracticeSolveView,
-} from "./types"
+export type { PracticeSolveBaseProps, PracticeSolveView } from "./types"
 
 interface PracticeSubmissionsTabProps {
     readonly screen: PracticeSolveBaseProps
@@ -94,9 +91,11 @@ export const PracticeSolutionTab = (props: PracticeSolutionTabProps) => {
                     </>
                 ) : (
                     <>
-                        <Text role="caption" tone="muted">
-                            {labels.solutionSeenNote}
-                        </Text>
+                        {state.isSolutionCounted ? null : (
+                            <Text role="caption" tone="muted">
+                                {labels.solutionSeenNote}
+                            </Text>
+                        )}
                         <RichMarkdown
                             source={state.solution}
                             labels={{

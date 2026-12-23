@@ -1,5 +1,6 @@
 import { Alert, Section, Stack, Text, type AlertProps, type ListRowData } from "@starci/grammar/common"
 import type { ConceptCardView, EvidenceChipView } from "../ConceptDrawer/types"
+import { noteOf } from "./note"
 import type { ConceptEditor, ProjectConceptLabels, ProjectConceptView } from "./types"
 
 /** What the commands of the page do. */
@@ -75,28 +76,12 @@ export const ConceptNotice = (props: ConceptNoticeProps) => {
     )
 }
 
-/** The grade of the last pass, unless the chip of the row already says it. */
-const gradeOf = (chip: EvidenceChipView): string => (chip.isProof ? "" : chip.mark)
-
-/** The words under one evidence row: what the probe saw, the score of the code read, or the grade of a pass that is only practice (a proved pass is what its chip says). */
-const noteOf = (props: ConceptPartProps, chip: EvidenceChipView): string => {
-    const { view, labels } = props
-    if (chip.id === "probe") {
-        const failed = view.probeLines.find((line) => !line.passed)
-        if (failed !== undefined) return failed.text
-        if (view.deployedUrl === "") return labels.probeNoDeploy
-        return gradeOf(chip)
-    }
-    if (chip.id === "code-read") {
-        // the page already says the lesson is being written, once, above the list
-        if (view.concept.comingSoon) return ""
-        if (view.rubric.length > 0) return view.summaries.rubric
-    }
-    return gradeOf(chip)
-}
-
 /** The command of one evidence row; test and e2e results only arrive from a run of the learner, so they have none. */
-const commandOf = (props: ConceptPartProps, chip: EvidenceChipView, variant: "primary" | "border"): Partial<ListRowData> => {
+const commandOf = (
+    props: ConceptPartProps,
+    chip: EvidenceChipView,
+    variant: "primary" | "border",
+): Partial<ListRowData> => {
     const { view, labels } = props
     if (chip.id === "probe") {
         return {
@@ -126,7 +111,8 @@ const leadOf = (view: ProjectConceptView): string | undefined =>
         : view.concept.chips.find(
               (chip) =>
                   chip.runState !== "done" &&
-                  ((chip.id === "probe" && view.deployedUrl !== "") || (chip.id === "code-read" && canExplain(view.concept))),
+                  ((chip.id === "probe" && view.deployedUrl !== "") ||
+                      (chip.id === "code-read" && canExplain(view.concept))),
           )?.id
 
 /** A code address that wraps after a "/" or a "#" (a zero-width space there), never inside a name. */
@@ -148,7 +134,10 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
             title: chip.label,
             ...(chip.runState === undefined
                 ? { description: [chip.state, note].filter(Boolean).join(" · ") }
-                : { ...(note === "" ? {} : { description: note }), badges: [{ label: chip.state, state: chip.runState }] }),
+                : {
+                      ...(note === "" ? {} : { description: note }),
+                      badges: [{ label: chip.state, state: chip.runState }],
+                  }),
             // the banner above already carries this command
             ...(command.action !== undefined && command.action.label === offered ? {} : command),
         }
@@ -159,7 +148,8 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
               {
                   id: "where",
                   title: labels.where,
-                  description: breakableAddress(concept.where),
+                  // the same editor holds the endpoint the probe calls, so the row says it too
+                  description: [breakableAddress(concept.where), props.view.endpoint].filter(Boolean).join(" · "),
                   action: { label: labels.change, variant: "border", press: () => props.on.openEditor("pointer") },
                   actionPlacement: "end",
               },
@@ -176,7 +166,11 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
                       ...(concept.comingSoon
                           ? {}
                           : {
-                                action: { label: labels.openLesson, variant: "border" as const, href: concept.lessonHref },
+                                action: {
+                                    label: labels.openLesson,
+                                    variant: "border" as const,
+                                    href: concept.lessonHref,
+                                },
                                 actionPlacement: "end" as const,
                             }),
                   },

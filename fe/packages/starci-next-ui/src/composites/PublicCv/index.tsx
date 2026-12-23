@@ -63,7 +63,7 @@ export const PublicCvHero = (props: PublicCvHeroProps) => (
                     {props.view.name}
                 </Heading>
                 <Text tone="muted" isLoading={props.isLoading}>
-                    {props.labels.verifiedBy}
+                    {props.view.total === 0 && !props.isLoading ? props.labels.unverified : props.labels.verifiedBy}
                 </Text>
                 {props.view.facts === "" && !props.isLoading ? null : (
                     <Text tone="muted" isLoading={props.isLoading}>
