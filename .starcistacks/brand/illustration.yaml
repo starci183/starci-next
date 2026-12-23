@@ -1,4 +1,4 @@
-# The machine-readable half of illustration.md (contexts/project/brand.md PROJECT-BRAND-2). Every image prompt is basePrompt.text followed by the image's own subject;
+# The machine-readable half of brand.md (contexts/project/brand.md PROJECT-BRAND-2). Every image prompt is basePrompt.text followed by the image's own subject;
 # its prompt file records this version. Change the text, raise the version, make the images again.
 # v3 (2026-11-24, owner: "nhiều hình không cần linh vật nhé, update brand"): the Next helper is OPTIONAL, a plain scene by default; it appears only when the subject asks for it.
 # v2 (2026-11-24, owner: "kiểu này nhìn ok hơn"): the flat style of the Studio picture with the Next helper (a violet chip with a face); v1 was 3D clay.
@@ -18,3 +18,42 @@ placements: [first-visit, empty-page, paywall, not-found, server-error, premium-
 render:
   "1440": 160
   "390": 120
+# The next version, NOT in force: nothing reads it and every picture is still judged against basePrompt above. It is the same hand said in parts, so a
+# prompt can be built field by field with a shot of shots/. Switching it on = basePrompt becomes version 4 built from these parts; the 60 prompt files of
+# the base `illustration` are stale from that moment, so it happens only together with redrawing them (see brand.md "Versions").
+next:
+  version: 4
+  medium: calm flat editorial illustration, clean digital ink with flat fills
+  line: >-
+    thin even dark-grey outline (#2B2B2B), the same width on every object, light rather than bold, 4 px on a 1024 px canvas, rounded joins and closed contours; inner detail
+    lines are a lighter grey and never thinner than 3 px, so nothing is lost when the picture is shown at 120 px
+  colour: >-
+    white and light grey shapes (#FFFFFF, #F0F0F0, #D9D9D9), dark grey (#4A4A4A) only for hair-thin parts and shoes, on a plain off-white ground (#FAFAFA);
+    one accent, violet --accent (#633AE6), solid and flat, on one object or two small ones, at most a twentieth of the picture, or a tenth when it is the helper; no lighter, pinker or bluer violet
+  light: >-
+    soft even daylight from the upper left; one flat, slightly darker grey plane on the right side of a solid object and one pale grey ellipse on the ground
+    under it; no highlight, no glow
+  texture: none; every fill and the ground are one solid colour, without grain, paper or noise
+  shape: >-
+    everyday objects drawn simply, front view or a slight three-quarter view, rounded corners, true proportions; two or three objects, one readable
+    silhouette, the group centred, no wider than two thirds of the canvas, with at least a sixth of the canvas empty on every side
+  people: plain flat figures with a round blank head, no hair, no face, white or light grey clothes; at most two, and only when the shot asks
+  characters:
+    helper: >-
+      the Next helper, only when the shot asks for it: a rounded-square chip, wider than tall, filled with exactly the violet --accent (#633AE6) in one flat tone without a shaded side, two short light-grey pins on the
+      left and two on the right, two small dark oval eyes, a small smile, two round mitten hands in the same violet touching the body or, close beside it, the one tool the shot names, no arms, no legs, no gloves; the
+      only face in the picture
+  references:
+    - { file: references/scene-objects.webp, use: "line, greys, violet and the way objects are simplified; not its composition", keep: strict }
+    - { file: references/scene-figure.webp, use: "how a person and a ground are drawn; not its composition", keep: strict, when: people }
+    - { file: references/helper-chip.png, use: "shape and face of the helper only; take the violet from the colour line, not from this picture", keep: strict, when: helper }
+  negative:
+    - text, letters, numbers, logo, watermark, signature, user interface screenshot
+    # Each line below is a fault seen in the present pictures (brand.md "Faults" names them).
+    - lavender or pale violet, violet gradient, second accent colour, wood, beige or skin colour, yellow light
+    - helper with arms, legs, gloves or three pins a side
+    - person with hair, person with a face, mixed figure styles
+    - objects floating in the air, loose arrow ends, an arrow that touches nothing, a detached part
+    - subject touching or near an edge, subject off centre, tiny subject, hairline detail
+    - paper grain, mottled ground, vignette
+    - 3D render, clay, glossy plastic, neon, photo, metaphor, extra objects, decoration

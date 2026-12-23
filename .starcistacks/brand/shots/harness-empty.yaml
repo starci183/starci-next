@@ -1,0 +1,10 @@
+# One picture for the empty pages of Harness: builds, docs, use and trials.
+output: statics/illustrations/empty/harness-empty.png
+place: whole page, nothing here yet
+subject: an open toolbox with empty compartments and one violet screwdriver lying in it
+composition: toolbox whole and centred, lid open towards the back
+camera: front view, slight three-quarter
+accent: the screwdriver only
+empty_space: even margin on all sides
+negative: [other tools, loose screws, wires, robot]
+ratio: "1:1"

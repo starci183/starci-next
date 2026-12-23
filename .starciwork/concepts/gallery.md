@@ -1,11 +1,11 @@
 # gallery
 
-Every screen has a gallery folder of shots and an `explain.md` that traces each region to a law and a Grammar part, and a coded screen
+Every screen has a gallery folder of shots and a `screen.yaml` that traces each region to a law and a Grammar part, and a coded screen
 is compared with its approved drawing before anyone calls it done (owner: a screen is not done from tsc alone).
 
 ## Terms
-- **Screen folder**: `gallery/pages/<area>/<screen>/` with `1440.png`, `390.png`, the required `explain.md` and an
-  optional `links.json`.
+- **Screen folder**: `gallery/pages/<area>/<screen>/` with its shots, `1440.png` and `390.png`, and the required
+  `screen.yaml`, which names the shots by hash. Git ignores the shots; only `screen.yaml` is tracked.
 - **Flow**: a named sequence of screens in `gallery/flows.json`.
 - **Explain**: for every visible region, what it is, why it is drawn so (which owner law or concept) and its Grammar reference
   (component, prop, source or story).
@@ -19,14 +19,14 @@ is compared with its approved drawing before anyone calls it done (owner: a scre
 4. The gallery is the app's own Vite gallery, never a temporary folder or a hand-made page.
 
 ## Example
-`gallery/pages/projects/list/` holds the three shots and an `explain.md` whose region "Ô tìm kiếm" cites the card-zones law and names
-the SurfaceCard header with a search zone.
+`gallery/pages/projects/list/` holds a `screen.yaml` whose region "Bảng dự án" says what it shows (one flat table, the whole row a link)
+and why (a table is a collection, so no card wraps it).
 
 ## Don't / Instead
 - Don't report a UI as done with no shot and comparison; shoot, compare, fix, then report.
 - Don't keep old shots beside new ones; replace them.
 
 ## Where
-`gallery/pages/`, `gallery/src/`, `scripts/integration/`
+`gallery/pages/`, `gallery/flows.json`, `gallery/vite.config.js`, `scripts/integration/`
 
 Related: [surface-layering](surface-layering.md), [theme-and-type](theme-and-type.md), [app-shell](app-shell.md)
