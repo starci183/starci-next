@@ -1,6 +1,14 @@
 /** The languages the project kit ships a CI template for, in the order of the kit's `ci/<n>-<language>.yml` files. */
 export const KIT_LANGUAGES: ReadonlyArray<string> = ["typescript", "java", "csharp", "go"]
 
+/** One file of the kit in memory: its path under the kit and its text. */
+export interface KitFile {
+    /** The path under the kit, such as `starci/project.yaml` or `ci/0-typescript.yml`. */
+    readonly path: string
+    /** The text of the file. */
+    readonly text: string
+}
+
 /** What `starci/project.yaml` tells the CLI: the project StarCi knows it by, and how to run its tests. */
 export interface KitConfig {
     /** The StarCi project id, or null while the placeholder is still there. */

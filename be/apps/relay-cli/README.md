@@ -19,6 +19,7 @@ It needs Node.js 22 or later.
 | `starci-relay install-service` | Makes Relay start on its own when you sign in, at user level, with no admin rights |
 | `starci-relay uninstall-service` | Turns that start off |
 | `starci-relay run`, `pull`, `up`, `check` | Runs the lesson the way the lesson page guides you |
+| `starci-relay init [project] [--language <name>] [--milestone <id>] [--force]` | Run in your project folder: fetches the starter kit from StarCi (linked machine, Premium), checks it and adds `starci/` and `.github/workflows/starci.yml`; a file you already have is kept unless `--force` |
 | `starci-relay lab start <course>/<lesson> [--dir <folder>]` | Picks the folder of the lab (by default `~/starci/<course>/<lesson>`), then waits for the lesson page to press Start |
 | `starci-relay case list` | The cases of the lab in this folder, in learning order, with the result of their latest run |
 | `starci-relay case run <id>` | Runs that case and every case before it |

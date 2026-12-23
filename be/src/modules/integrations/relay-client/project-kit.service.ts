@@ -14,7 +14,7 @@ export class ProjectKitService {
     }
 
     /** Copies the kit into the folder; answers the exit code. */
-    init(io: CliIo, options: InitOptions, cwd: string): number {
+    init(io: CliIo, options: InitOptions, cwd: string): Promise<number> {
         return initProject(io, options, cwd)
     }
 

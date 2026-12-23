@@ -1,12 +1,12 @@
-import { generateKeyPairSync, sign } from "node:crypto"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { createHash, generateKeyPairSync, sign } from "node:crypto"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Test } from "@nestjs/testing"
 import { isRecord, jsonOf } from "./json.mapper"
 import { ManifestPolicy } from "./manifest.policy"
 import { ProjectKitService } from "./project-kit.service"
-import type { CheckRun, CliIo, FetchAnswer, FetchInit } from "./relay-client.contracts"
+import type { CheckRun, CliIo, DownloadResult, FetchAnswer, FetchInit } from "./relay-client.contracts"
 
 const KEYS = generateKeyPairSync("ed25519")
 const PUBLIC_PEM = KEYS.publicKey.export({ type: "spki", format: "pem" }).toString()
@@ -77,11 +77,18 @@ interface Setup {
     readonly exitCode?: number
     /** Extra environment settings. */
     readonly env?: Readonly<Record<string, string>>
+    /** What the kit door answers; no answer (offline) when absent. */
+    readonly kit?: DownloadResult
 }
 
 interface RecordedOperation {
     readonly name: string
     readonly input: Record<string, unknown>
+}
+
+interface RecordedDownload {
+    readonly url: string
+    readonly bearer: string | undefined
 }
 
 /** The service, and a fake terminal and StarCi: the manifest query answers `manifest`, every upload is accepted. */
@@ -93,6 +100,7 @@ const worldOf = async (manifest: FetchAnswer, setup: Setup = {}) => {
     const err: Array<string> = []
     const operations: Array<RecordedOperation> = []
     const commands: Array<string> = []
+    const downloads: Array<RecordedDownload> = []
     let counter = 0
     const moduleRef = await Test.createTestingModule({ providers: [ProjectKitService] }).compile()
     const policy = new ManifestPolicy()
@@ -105,7 +113,10 @@ const worldOf = async (manifest: FetchAnswer, setup: Setup = {}) => {
         },
         isTty: () => true,
         listen: () => ({ ended: new Promise<string>(() => undefined), close: () => undefined }),
-        download: () => Promise.resolve({ status: 0, bytes: Buffer.alloc(0) }),
+        download: (url, bearer) => {
+            downloads.push({ url, bearer })
+            return Promise.resolve(setup.kit ?? { status: 0, bytes: Buffer.alloc(0) })
+        },
         out: (line) => out.push(line),
         err: (line) => err.push(line),
         fetch: (_url: string, init: FetchInit) => {
@@ -139,7 +150,7 @@ const worldOf = async (manifest: FetchAnswer, setup: Setup = {}) => {
             )
         },
     }
-    return { kit: moduleRef.get(ProjectKitService), io, out, err, operations, commands }
+    return { kit: moduleRef.get(ProjectKitService), io, out, err, operations, commands, downloads }
 }
 
 describe("ProjectKitService run", () => {
@@ -253,7 +264,7 @@ describe("ProjectKitService init", () => {
         const cwd = mkdtempSync(join(tmpdir(), "starci-learner-"))
         const world = await worldOf(manifestAnswer(PLAN))
 
-        const code = world.kit.init(
+        const code = await world.kit.init(
             world.io,
             { from: dataCheckout(), project: "p-1", language: "go", force: false },
             cwd,
@@ -272,16 +283,16 @@ describe("ProjectKitService init", () => {
         const cwd = mkdtempSync(join(tmpdir(), "starci-learner-"))
         const data = dataCheckout()
         const world = await worldOf(manifestAnswer(PLAN))
-        world.kit.init(world.io, { from: data, force: false }, cwd)
+        await world.kit.init(world.io, { from: data, force: false }, cwd)
         writeFileSync(join(cwd, "starci", "e2e", "idempotency.md"), "mine\n")
 
-        world.kit.init(world.io, { from: data, project: "p-2", force: false }, cwd)
+        await world.kit.init(world.io, { from: data, project: "p-2", force: false }, cwd)
 
         expect(readFileSync(join(cwd, "starci", "e2e", "idempotency.md"), "utf8")).toBe("mine\n")
         expect(readFileSync(join(cwd, "starci", "project.yaml"), "utf8")).toContain('project: "p-2"')
         expect(world.out.some((line) => line.startsWith("  kept starci/e2e/idempotency.md"))).toBe(true)
 
-        world.kit.init(world.io, { from: data, force: true }, cwd)
+        await world.kit.init(world.io, { from: data, force: true }, cwd)
         expect(readFileSync(join(cwd, "starci", "e2e", "idempotency.md"), "utf8")).toBe("# idempotency\n")
     })
 
@@ -289,7 +300,7 @@ describe("ProjectKitService init", () => {
         const cwd = mkdtempSync(join(tmpdir(), "starci-learner-"))
         const world = await worldOf(manifestAnswer(PLAN), { env: { STARCI_NEXT_DATA_DIR: dataCheckout() } })
 
-        expect(world.kit.init(world.io, { force: false }, cwd)).toBe(0)
+        expect(await world.kit.init(world.io, { force: false }, cwd)).toBe(0)
         expect(existsSync(join(cwd, "starci", "project.yaml"))).toBe(true)
     })
 })
@@ -311,7 +322,7 @@ describe("ProjectKitService init detection", () => {
         writeFileSync(join(cwd, "pom.xml"), "<project/>")
         const world = await worldOf(manifestAnswer(PLAN))
 
-        expect(world.kit.init(world.io, { from: root, project: "p-3", force: false }, cwd)).toBe(0)
+        expect(await world.kit.init(world.io, { from: root, project: "p-3", force: false }, cwd)).toBe(0)
 
         expect(readFileSync(join(cwd, "starci", "project.yaml"), "utf8")).toContain("language: java")
         expect(readFileSync(join(cwd, ".github", "workflows", "starci.yml"), "utf8")).toBe("name: 1-java\n")
@@ -320,7 +331,7 @@ describe("ProjectKitService init detection", () => {
         expect(world.out[0]).toBe("Language java, milestone now.")
 
         const later = mkdtempSync(join(tmpdir(), "starci-learner-"))
-        expect(world.kit.init(world.io, { from: root, milestone: "later", language: "go", force: false }, later)).toBe(
+        expect(await world.kit.init(world.io, { from: root, milestone: "later", language: "go", force: false }, later)).toBe(
             0,
         )
         expect(existsSync(join(later, "starci", "e2e", "saga.md"))).toBe(true)
@@ -333,7 +344,7 @@ describe("ProjectKitService init detection", () => {
         writeFileSync(join(root, "projects", "catalog.yaml"), CATALOG)
         const world = await worldOf(manifestAnswer(PLAN))
 
-        const code = world.kit.init(
+        const code = await world.kit.init(
             world.io,
             { from: root, milestone: "nope", force: false },
             mkdtempSync(join(tmpdir(), "starci-learner-")),
@@ -346,14 +357,111 @@ describe("ProjectKitService init detection", () => {
     it.each([
         ["an unknown language", { language: "ruby", force: false }, "Unknown language"],
         ["an invalid project id", { project: "<x>", force: false }, "project id"],
-        ["no kit source", { force: false }, "--from"],
         ["a folder without a kit", { from: tmpdir(), force: false }, "No kit"],
     ])("refuses %s", async (_name, options, line) => {
         const world = await worldOf(manifestAnswer(PLAN))
 
-        const code = world.kit.init(world.io, options, mkdtempSync(join(tmpdir(), "starci-learner-")))
+        const code = await world.kit.init(world.io, options, mkdtempSync(join(tmpdir(), "starci-learner-")))
 
         expect(code).toBe(1)
         expect(world.err[0]).toContain(line)
+    })
+})
+
+/** One file of a kit answer with the sha256 of its text. */
+const kitFile = (path: string, text: string) => ({ path, text, sha256: createHash("sha256").update(text).digest("hex") })
+
+const KIT_ANSWER = {
+    files: [
+        kitFile("ci/0-typescript.yml", "name: 0-typescript\n"),
+        kitFile("ci/3-go.yml", "name: 3-go\n"),
+        kitFile("starci/e2e/idempotency.md", "# idempotency\n"),
+        kitFile("starci/e2e/saga.md", "# saga\n"),
+        kitFile("starci/project.yaml", KIT_YAML),
+    ],
+    milestones: [
+        { id: "now", concepts: ["idempotency"] },
+        { id: "later", concepts: ["saga"] },
+    ],
+    defaultMilestone: "now",
+}
+
+const answerOf = (status: number, body: unknown): DownloadResult => ({ status, bytes: Buffer.from(JSON.stringify(body)) })
+
+const emptyProject = (): string => mkdtempSync(join(tmpdir(), "starci-learner-"))
+
+describe("ProjectKitService init from StarCi", () => {
+    it("asks StarCi for the kit with the device token, checks it and writes the current milestone", async () => {
+        const cwd = emptyProject()
+        writeFileSync(join(cwd, "go.mod"), "module x\n")
+        const world = await worldOf(manifestAnswer(PLAN), { kit: answerOf(200, KIT_ANSWER) })
+
+        expect(await world.kit.init(world.io, { project: "p-1", force: false }, cwd)).toBe(0)
+
+        expect(world.downloads).toEqual([{ url: "https://app.test/api/relay/projects/kit", bearer: TOKEN }])
+        expect(world.out[0]).toBe("Language go, milestone now.")
+        expect(readFileSync(join(cwd, "starci", "project.yaml"), "utf8")).toContain('project: "p-1"')
+        expect(readFileSync(join(cwd, ".github", "workflows", "starci.yml"), "utf8")).toBe("name: 3-go\n")
+        expect(existsSync(join(cwd, "starci", "e2e", "idempotency.md"))).toBe(true)
+        expect(existsSync(join(cwd, "starci", "e2e", "saga.md"))).toBe(false)
+    })
+
+    it("keeps a file that is already there, takes a named milestone and refuses one the kit does not list", async () => {
+        const cwd = emptyProject()
+        mkdirSync(join(cwd, "starci", "e2e"), { recursive: true })
+        writeFileSync(join(cwd, "starci", "e2e", "saga.md"), "mine\n")
+        const world = await worldOf(manifestAnswer(PLAN), { kit: answerOf(200, KIT_ANSWER) })
+
+        expect(await world.kit.init(world.io, { milestone: "later", force: false }, cwd)).toBe(0)
+        expect(readFileSync(join(cwd, "starci", "e2e", "saga.md"), "utf8")).toBe("mine\n")
+        expect(world.out).toContain("  kept starci/e2e/saga.md (already there; --force replaces it)")
+
+        expect(await world.kit.init(world.io, { milestone: "nope", force: false }, emptyProject())).toBe(1)
+        expect(world.err[0]).toContain("No milestone nope")
+    })
+
+    it("reads the checkout and asks StarCi nothing when --from is given", async () => {
+        const world = await worldOf(manifestAnswer(PLAN), { kit: answerOf(200, KIT_ANSWER) })
+
+        expect(await world.kit.init(world.io, { from: dataCheckout(), force: false }, emptyProject())).toBe(0)
+        expect(world.downloads).toEqual([])
+    })
+
+    it.each([
+        ["offline", { status: 0, bytes: Buffer.alloc(0) }, "could not be reached"],
+        ["an unpaired device", answerOf(401, { code: "RELAY_DEVICE_REVOKED" }), "starci-relay login"],
+        ["a learner without Premium", answerOf(403, { code: "PROJECT_PREMIUM_REQUIRED" }), "need Premium"],
+        ["a server without a kit", answerOf(503, { code: "PROJECT_CHECKS_UNAVAILABLE" }), "HTTP 503"],
+        ["an answer cut short", { status: 200, bytes: Buffer.from('{"files":[') }, "not a whole kit"],
+        [
+            "a file whose sha256 does not hold",
+            answerOf(200, {
+                ...KIT_ANSWER,
+                files: KIT_ANSWER.files.map((file) => ({ ...file, text: `${file.text}# changed\n` })),
+            }),
+            "does not match its sha256",
+        ],
+        [
+            "a path outside the project folder",
+            answerOf(200, { ...KIT_ANSWER, files: [...KIT_ANSWER.files, kitFile("starci/../../evil.sh", "x")] }),
+            "not a whole kit",
+        ],
+        ["a kit without its workflow", answerOf(200, { ...KIT_ANSWER, files: [] }), "nothing was written"],
+    ])("writes nothing and says why for %s", async (_name, kit, line) => {
+        const cwd = emptyProject()
+        const world = await worldOf(manifestAnswer(PLAN), { kit })
+
+        expect(await world.kit.init(world.io, { force: false }, cwd)).toBe(1)
+        expect(world.err).toHaveLength(1)
+        expect(world.err[0]).toContain(line)
+        expect(readdirSync(cwd)).toEqual([])
+    })
+
+    it("sends an unpaired machine to the login and asks StarCi nothing", async () => {
+        const world = await worldOf(manifestAnswer(PLAN), { paired: false })
+
+        expect(await world.kit.init(world.io, { force: false }, emptyProject())).toBe(1)
+        expect(world.err[0]).toContain("starci-relay login")
+        expect(world.downloads).toEqual([])
     })
 })

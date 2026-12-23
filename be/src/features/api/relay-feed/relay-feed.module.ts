@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common"
 import { GetRelayManifestHandler } from "./application/get-relay-manifest.handler"
 import { GetHarnessPackHandler } from "./application/get-harness-pack.handler"
+import { GetProjectKitHandler } from "./application/get-project-kit.handler"
 import { GetLessonSourceArchiveHandler } from "./application/get-lesson-source-archive.handler"
 import { GetLessonBugsArchiveHandler } from "./application/get-lesson-bugs-archive.handler"
 import { UploadRelayEventHandler } from "./application/upload-relay-event.handler"
@@ -22,6 +23,7 @@ import { ConfigurableModuleClass } from "./relay-feed.module-definition"
         GetLessonSourceArchiveHandler,
         GetLessonBugsArchiveHandler,
         GetHarnessPackHandler,
+        GetProjectKitHandler,
         ClaimRelayPairCodeHandler,
         GetCourseLabHandler,
         GetCourseLabArchiveHandler,
