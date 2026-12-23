@@ -1,6 +1,6 @@
-{"data":{},"findings":[],"hash":"bfa9d1d04086856c6b6003e83867cce5e8846536e4c85f4500b3483009a2143d","path":".starcistacks/prod/app/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"5399cc6a74898911b10a37b6f1f670505595039c5eb19c323a53709260e49cd6","path":".starcistacks/prod/app/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"bd1d619cec7c5628fc0b16d6fdccc57231dbe1efe47927ec9b3af8c6a03f3e29","path":".starcistacks/prod/app/infra/k3s/edge-gateway.stack.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"a353f92163c70d58a795e87fe6d0a825fa41cac3e3c2163d7b10ad1889f192b4","path":".starcistacks/prod/app/infra/k3s/values.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"6e4ffcc01878b982d74256dabad22bed95f178058046d401e177bea3852ae683","path":".starcistacks/prod/app/infra/k3s/values.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1700cd6125c82001b50627dd0a44fded95072160e7eebc04af9f03d7ef2ff5f4","path":".starcistacks/prod/app/runtime/env/KEYS.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d1824bb149e6a5418b8176e7667b8b8149a71f8b40050422ce3ea6be3173abdf","path":".starcistacks/prod/app/secrets/ai.enc.yaml","step":"file-rules"}
 {"findings":[{"column":0,"line":0,"message":".starcistacks/prod/app/secrets/alerts.enc.yaml seals ALERTS_TELEGRAM_BOT_TOKEN, which no EnvSource reader and no declared consumer uses; unseal it or declare who consumes it","path":".starcistacks/prod/app/secrets/alerts.enc.yaml","rule":"ENV_SEALED_UNREAD"}],"hash":"e759551f1d5304b86d2fbcd363eefbffbdcfddad4786ca4ca2d008f6103a1c85","path":".starcistacks/prod/app/secrets/alerts.enc.yaml","step":"hfs"}
