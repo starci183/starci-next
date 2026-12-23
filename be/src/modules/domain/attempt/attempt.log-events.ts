@@ -4,4 +4,6 @@ export enum AttemptLogEvent {
     GradingFailed = "attempt.grading_failed",
     /** The streak or the review schedule could not be told about a graded attempt; the attempt stays graded. */
     AfterGradedFailed = "attempt.after_graded_failed",
+    /** The streak could not be told about a handled incident; the score and the proof stay stored. */
+    AfterIncidentFailed = "attempt.after_incident_failed",
 }
