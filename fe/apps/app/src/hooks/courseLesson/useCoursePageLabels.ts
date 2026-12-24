@@ -1,6 +1,7 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
+import { unbroken } from "@/hooks/day"
 import type { CourseIntroLabels, CoursePatternLabels, CourseProductionLabels } from "@starci-next/ui"
 import { useCourseArchitectureLabels, type CourseArchitecturePageLabels } from "./useCourseArchitectureLabels"
 import { useCourseNarrationWords } from "./useCourseNarrationWords"
@@ -111,14 +112,15 @@ const productionSectionOf = (t: LessonTranslator, day: DayWords): CoursePageLabe
     },
 })
 
-/** Resolves every word of the intro page, of the recap page (page 6), of the gift repos of the submit page and of the Audit tab once. */
+/** Resolves every word of the intro page, of the recap page (page 6), of the repos to compare with on the submit page and of the Audit tab once. */
 export const useCoursePageLabels = (): CoursePageLabels => {
     const t = useTranslations("app.courseLesson")
     const format = useFormatter()
     // A record's day has no hour, so it is read in UTC: the reader's own zone would move it to the day before.
     const day: DayWords = (iso) => {
         const date = new Date(iso)
-        return Number.isNaN(date.getTime()) ? iso : format.dateTime(date, { dateStyle: "medium", timeZone: "UTC" })
+        if (Number.isNaN(date.getTime())) return iso
+        return unbroken(format.dateTime(date, { dateStyle: "medium", timeZone: "UTC" }))
     }
     const architecture = useCourseArchitectureLabels()
     const audit = useCourseAuditLabels(day)

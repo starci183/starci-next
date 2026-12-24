@@ -30,7 +30,7 @@ After install or upgrade, in both data-only and full modes, the job waits for Mi
 
 ## Backups
 
-[`templates/backup.yaml`](../../../charts/starci-next/templates/backup.yaml) makes a copy every night at 18:30 UTC and one before the migrations of each deploy. A copy holds every database and the names of the roles without passwords; the nightly one also holds what people uploaded (avatars). The public files are left out: the `static-assets` image holds them. The copy is sealed with age for the recipients of this unit in `.sops.yaml` and goes to `registry.starci.org/next/db-backup`. Nothing stays on the VM, and neither the VM nor its login `next-backup` can open, replace or remove a copy. The registry removes copies after 14 days.
+[`charts/starci-next/templates/backup.yaml`](../../../charts/starci-next/templates/backup.yaml) makes a copy every night at 18:30 UTC and one before the migrations of each deploy. A copy holds every database and the names of the roles without passwords; the nightly one also holds what people uploaded (avatars). The public files are left out: the `static-assets` image holds them. The copy is sealed with age for the recipients of this unit in `.sops.yaml` and goes to `registry.starci.org/next/db-backup`. Nothing stays on the VM, and neither the VM nor its login `next-backup` can open, replace or remove a copy. The registry removes copies after 14 days.
 
 - The registry stands on the same server as the VM. What survives the loss of that server is the copy the owner's PC fetches (`backup.pull` of the harness, login `next-backup-read`).
 - If the copy before a deploy cannot be made or sent, the deploy stops before the first migration. On a database without tables there is nothing to copy and it goes on.
@@ -38,7 +38,7 @@ After install or upgrade, in both data-only and full modes, the job waits for Mi
 
 To restore into an empty stack (new machine, or a trial):
 
-1. `grant.sh` on the machine, then a data-only tag, so that the empty database and the object store run.
+1. `charts/starci-next/ci/deploy-access/grant.sh` on the machine, then a data-only tag, so that the empty database and the object store run.
 2. On the computer that holds an age key of this unit: `oras pull registry.starci.org/next/db-backup:<time>` as `next-backup-read` (or take the PC's copy), `age -d -i <key file> <file> | tar -x`, and in that folder `sha256sum -c SHA256SUMS`.
 3. The roles: `grep -vE '^(CREATE|ALTER) ROLE postgres\b' roles.sql | kubectl -n next-prod exec -i statefulset/next-prod-db -- psql -U postgres -v ON_ERROR_STOP=1`.
 4. The database: `kubectl -n next-prod exec -i statefulset/next-prod-db -- pg_restore -U postgres --single-transaction --exit-on-error -d starci_next < starci_next.dump`.
@@ -47,7 +47,7 @@ To restore into an empty stack (new machine, or a trial):
 
 ## First deployment
 
-1. Check the VM state in terraform/app and verify the node, local-path storage and Traefik. Run `grant.sh` (above): it makes the namespace and the four database Secrets. Run [`pull-login.sh`](../../../charts/starci-next/ci/deploy-access/pull-login.sh) once: it seals the login that fetches the images and the one that brings the backups. The deploy makes the other Secrets (runtime/env/KEYS.md). Keep deployment paused until a dedicated CI identity, pinned host key and the prod-app GitHub Environment are ready. A Swarm login cannot be reused.
+1. Check the VM state in terraform/app and verify the node, local-path storage and Traefik. Run `charts/starci-next/ci/deploy-access/grant.sh` (above): it makes the namespace and the four database Secrets. Run [`charts/starci-next/ci/deploy-access/pull-login.sh`](../../../charts/starci-next/ci/deploy-access/pull-login.sh) once: it seals the login that fetches the images and the one that brings the backups. The deploy makes the other Secrets (runtime/env/KEYS.md). Keep deployment paused until a dedicated CI identity, pinned host key and the prod-app GitHub Environment are ready. A Swarm login cannot be reused.
 2. Deploy a release tag of its own whose unit values say `dataOnly: true` and whose unit declares no `deploy.k3s.preflight`, because its probes ask for the services this tag installs. It goes through the `deploy k3s` workflow like any other: only CI has the age key. Check all database and storage claims. The full chart needs this running database before its pre-upgrade hooks can connect. Keep the superuser out of the application and migration jobs.
 3. Back up the corresponding Swarm database and object store. Restore to an isolated volume in the same environment, compare counts and object checksums and verify the migration ledger. Keep the original stack and volumes intact.
 4. Upgrade under the release tag with dataOnly=false. Ordered hooks bootstrap the configured roles, adopt pending history and migrate the four databases, each as its own migrator, then refresh grants before serving. app_be remains the application role. Check all workloads, ingress paths and the HTTP probes of the unit. Promote only the verified image digests after staging passes.

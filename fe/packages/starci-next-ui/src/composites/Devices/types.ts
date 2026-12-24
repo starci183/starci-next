@@ -123,7 +123,7 @@ type DevicesPairBasePropsProps = {
     /** The sentence under the failure notice of the machines read. */
     readonly errorText: string
     /** The facts under the title: the machines used, the plan and what the CLI does. */
-    readonly meta: (deviceCount: number | undefined) => string
+    readonly meta: (deviceCount: number | undefined) => string | undefined
     /** The words under the machine list: how many places are left, and what Premium adds; none until the server said the limits, and none when no place is left. */
     readonly caption: (deviceCount: number) => string | undefined
     /** Why the connect command is off: the plan holds no further machine and the server refuses one more. Undefined while a place is left. */

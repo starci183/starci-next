@@ -42,15 +42,16 @@ const previewOf = (
     context: ReviewQueueContext,
 ): ReviewPreviewView => {
     const { t, words } = context
-    const line = item.line ?? item.draftLine
+    const { vi, en } = item.line ?? item.draftLine ?? { vi: "", en: "" }
+    const [first, second] = context.locale === "en" ? [en, vi] : [vi, en]
     return {
         itemId: item.itemId,
         part: words.part(item.part),
         who: item.learnerHandle,
         state: words.state(item.state),
         runState: runStateOf(item.state),
-        line: line ? plainLineOf(line.vi) : "",
-        lineEn: line ? plainLineOf(line.en) : "",
+        line: plainLineOf(first),
+        otherLine: plainLineOf(second),
         due: dueOf(item, context),
         evidence: item.evidence.map((evidence, index) => ({
             id: `${evidence.ref}-${index}`,

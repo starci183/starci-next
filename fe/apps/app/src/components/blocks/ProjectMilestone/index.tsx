@@ -8,11 +8,23 @@ import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryProjectMilestoneSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { projectConceptPath } from "@/modules/routes"
-import { PROJECT_MILESTONE_PLACEHOLDER } from "@/modules/types"
+import { PROJECT_MILESTONE_PLACEHOLDER, type ConceptCardView } from "@/modules/types"
 import { ProjectMilestoneBase } from "./component"
 
 /** What the route hands the milestone block: the segments of the address. */
 type ProjectMilestoneProps = { readonly projectId: string; readonly milestoneId: string }
+
+/** What the alert says under its title: why the one concept failed and what the teacher asks, or each failing concept with its reason. */
+const failingTextOf = (failing: ReadonlyArray<ConceptCardView>, asks: string): string => {
+    const [only] = failing
+    if (failing.length !== 1) {
+        return failing.map((concept) => `${concept.label}: ${concept.rejection?.text ?? ""}.`).join(" ")
+    }
+    const question = only?.rejection?.question ?? ""
+    return [`${only?.rejection?.text ?? ""}.`, question === "" ? "" : `${asks}: ${question}`]
+        .filter((part) => part !== "")
+        .join(" ")
+}
 
 /** The connected milestone screen: the concept list with its proof, the evidence runs, and the forms that point at code and ask the AI teacher. */
 export const ProjectMilestone = (props: ProjectMilestoneProps) => {
@@ -72,14 +84,7 @@ export const ProjectMilestone = (props: ProjectMilestoneProps) => {
                                   failing.length === 1
                                       ? t("milestone.failingOne", { concept: first.label })
                                       : t("milestone.failingMany", { count: failing.length }),
-                              description: failing
-                                  .map((concept) =>
-                                      failing.length === 1
-                                          ? `${concept.rejection?.text ?? ""}. ${concept.rejection?.question ?? ""}`
-                                          : `${concept.label}: ${concept.rejection?.text ?? ""}.`,
-                                  )
-                                  .join(" ")
-                                  .trim(),
+                              description: failingTextOf(failing, t("milestone.questionLabel")),
                               conceptId: first.id,
                           },
                 conceptHrefs: Object.fromEntries(

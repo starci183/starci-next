@@ -18,6 +18,7 @@ export interface HarnessFigureView {
     readonly id: string
     readonly term: string
     readonly value: string
+    readonly unit?: string
 }
 
 /** Resolved view data inside the hub slot. */
@@ -34,6 +35,10 @@ export interface HarnessHubLabels {
     readonly toolTitle: string
     readonly toolDescription: string
     readonly empty: string
+    readonly emptyText: string
+    /** The one way on from an area with no part. */
+    readonly emptyAction: string
+    readonly emptyHref: string
     readonly open: string
 }
 
@@ -101,6 +106,7 @@ const HubBody = (props: HubBodyProps) => (
                 id: figure.id,
                 term: figure.term,
                 value: figure.value,
+                ...(figure.unit === undefined ? {} : { unit: figure.unit }),
             }))}
         />
         <Section
@@ -128,6 +134,8 @@ export const HarnessHubBase = (props: HarnessHubBaseProps) => {
                     placeholder={props.props.placeholder}
                     labels={props.props.slotLabels}
                     emptyIconSource={AgentsGlyph}
+                    emptyDescription={props.props.labels.emptyText}
+                    emptyAction={{ label: props.props.labels.emptyAction, href: props.props.labels.emptyHref }}
                     onRetry={props.on.retry}
                     render={(view, loading) => <HubBody view={view} hub={props} isLoading={loading} />}
                 />

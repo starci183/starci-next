@@ -36,7 +36,7 @@ export type ExperienceCardContext = {
 const dateTextOf = (item: ItemRead, context: ExperienceCardContext): string => {
     const { copy, words } = context
     if (item.state === "verified" && item.signature) {
-        return copy.noteVerified(words.date(item.signature.signedAt), words.role(item.signature.role))
+        return copy.noteVerified(words.date(item.signature.signedAt), item.signature.role)
     }
     if (item.state === "pending-review" && item.dueAt)
         return copy.noteSent(words.date(item.updatedAt), words.date(item.dueAt))
@@ -85,7 +85,7 @@ const cardOf = (item: ItemRead, context: ExperienceCardContext): ExperienceCardV
         itemId: item.itemId,
         source: words.part(item.part),
         state: words.state(item.state),
-        runState: item.state === "pending-review" ? "pending" : runStateOf(item.state),
+        runState: runStateOf(item.state),
         dateText: dateTextOf(item, context),
         title: plain === "" ? item.subject : plain,
         subtitle:

@@ -1,10 +1,11 @@
 "use client"
 
-import { useLocale, useTranslations } from "next-intl"
-import { projectDetailViewOf, useProjectDetailLabels } from "@/hooks/projectDetail"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useSession } from "@/hooks/auth"
+import { projectDetailViewOf, projectMachineOf, useProjectDetailLabels } from "@/hooks/projectDetail"
 import { isProjectMissing, useProjectActions, type ProjectIssue } from "@/hooks/projects"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
-import { useQueryProjectSwr } from "@/hooks/swr"
+import { useQueryProjectSwr, useQueryRelayDevicesSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { PROJECT_DETAIL_PLACEHOLDER } from "@/modules/types"
 import { ProjectDetailBase } from "./component"
@@ -45,6 +46,8 @@ export const ProjectDetail = (props: ProjectDetailProps) => {
     const t = useTranslations("app.projects")
     const locale = useLocale()
     const read = useQueryProjectSwr({ projectId: props.projectId, locale })
+    const format = useFormatter()
+    const devices = useQueryRelayDevicesSwr(useSession().status === "signed-in").data
     const labels = useProjectDetailLabels()
     const actions = useProjectActions(props.projectId, () => void read.mutate())
     useDocumentTitle(read.data === undefined ? undefined : `${read.data.name} · ${t("pageTitle")}`)
@@ -55,10 +58,12 @@ export const ProjectDetail = (props: ProjectDetailProps) => {
                 placeholder: PROJECT_DETAIL_PLACEHOLDER,
                 slotLabels: useSlotLabels()(t("empty")),
                 isNotFound: isProjectMissing(read.error),
+                machine: devices === undefined ? undefined : projectMachineOf(t, format, devices),
                 fields: {
                     deployed: actions.deployedDraft ?? read.data?.deployedUrl ?? "",
                     repo: actions.repoDraft ?? read.data?.repoUrl ?? "",
                     isRepoRefused: actions.isRepoRefused,
+                    repoDialog: actions.repoDialog,
                     secret: actions.secret,
                     issueWords: issueWordsOf(t, actions.issue),
                     locale,
@@ -79,6 +84,7 @@ export const ProjectDetail = (props: ProjectDetailProps) => {
                 repo: actions.setRepoDraft,
                 saveRepo: actions.saveRepo,
                 removeRepo: actions.removeRepo,
+                openRepoDialog: actions.openRepoDialog,
                 runProbes: actions.runProbes,
                 sync: actions.sync,
                 rotate: actions.rotate,

@@ -168,7 +168,7 @@ const Foot = (props: FootProps) => (
         <Divider />
         <Cluster gap="inline" justify="between" wrap>
             {props.hasLines ? <Text tone="muted">{props.labels.footNote}</Text> : null}
-            <Link variant="plain" href={props.labels.signInHref}>
+            <Link variant="head" href={props.labels.signInHref}>
                 {props.labels.footCta}
             </Link>
         </Cluster>

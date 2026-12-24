@@ -130,7 +130,13 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
     const lead = leadOf(props.view)
     const offered = waitingOf(props)?.action?.label
     const all = concept.chips.map((chip) => evidenceOf(chip, noteOf(props, chip), commandOf(props, chip, chip.id === lead ? "primary" : "border"), offered))
-    const facts = evidenceFactsOf(all)
+    const facts = [
+        ...evidenceFactsOf(all),
+        // a lesson still being written is named, but has nothing to open
+        ...(concept.comingSoon && concept.lessonHref !== ""
+            ? [{ id: "lesson", term: labels.lesson, description: concept.lessonTitle }]
+            : []),
+    ]
     const evidence = evidenceRowsOf(all)
     const where: ReadonlyArray<ListRowData> = concept.comingSoon
         ? []
@@ -145,26 +151,23 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
               },
           ]
     const lesson: ReadonlyArray<ListRowData> =
-        concept.lessonHref === ""
+        concept.lessonHref === "" || concept.comingSoon
             ? []
             : [
                   {
                       id: "lesson",
                       title: labels.lesson,
                       description: concept.lessonTitle,
-                      // a lesson still being written is named, but has nothing to open
-                      ...(concept.comingSoon
-                          ? {}
-                          : {
-                                action: {
-                                    label: labels.openLesson,
-                                    variant: "border" as const,
-                                    href: concept.lessonHref,
-                                },
-                                actionPlacement: "end" as const,
-                            }),
+                      action: { label: labels.openLesson, variant: "border", href: concept.lessonHref },
+                      actionPlacement: "end",
                   },
               ]
+    const rows = [...evidence, ...where, ...lesson]
+    // under the facts the list continues the same heading; alone it carries it
+    const head =
+        facts.length === 0
+            ? { title: labels.slotsTitle, headingLevel: 2 as const }
+            : { ariaLabel: labels.slotsTitle }
     return (
         <>
             {concept.comingSoon ? <Text tone="muted">{labels.comingSoon}</Text> : null}
@@ -173,14 +176,15 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
                     <DescriptionList isDivided isLoading={props.isLoading} items={facts} />
                 </Section>
             )}
-            <Section
-                kind="list"
-                // under the facts the list continues the same heading; alone it carries it
-                {...(facts.length === 0 ? { title: labels.slotsTitle, headingLevel: 2 as const } : { ariaLabel: labels.slotsTitle })}
-                isLoading={props.isLoading}
-                items={[...evidence, ...where, ...lesson]}
-                empty={null}
-            />
+            {rows.length === 0 ? null : (
+                <Section
+                    kind="list"
+                    {...head}
+                    isLoading={props.isLoading}
+                    items={rows}
+                    empty={null}
+                />
+            )}
         </>
     )
 }

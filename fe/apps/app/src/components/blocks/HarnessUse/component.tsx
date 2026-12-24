@@ -49,7 +49,11 @@ const failingFactOf = (probe: HarnessProbeItemView) => ({
     description: (
         <Stack gap="identity">
             {probe.detail === "" ? null : <Text>{probe.detail}</Text>}
-            {probe.fixHref === "" ? null : <Link href={probe.fixHref}>{probe.fixLabel}</Link>}
+            {probe.fixHref === "" ? null : (
+                <Link href={probe.fixHref} variant="head">
+                    {probe.fixLabel}
+                </Link>
+            )}
         </Stack>
     ),
 })
@@ -147,7 +151,9 @@ const Regions = (screen: HarnessUseBaseProps) => {
                 onRetry={on.retryGuides}
                 render={(view, isLoading) => <GuidesRegion view={view} isLoading={isLoading} screen={screen} />}
             />
-            <Link href={data.trialsHref}>{data.labels.trialsLink}</Link>
+            <Link href={data.trialsHref} variant="head">
+                {data.labels.trialsLink}
+            </Link>
         </>
     )
 }

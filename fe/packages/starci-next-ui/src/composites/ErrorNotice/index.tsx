@@ -20,9 +20,13 @@ export const ErrorNotice = (props: ErrorNoticeProps) => (
             scope="page"
             message={props.title}
             description={props.description}
-            media={{ systemPage: "server-error", illustration: { staticsKey: "illustrations/errors/server-error.png" } }}
+            media={{
+                systemPage: "server-error",
+                illustration: { staticsKey: "illustrations/errors/server-error.png" },
+            }}
             actionLabel={props.homeLabel}
             actionHref={props.homeHref}
+            actionEndArrow
             secondary={{ label: props.retryLabel, onPress: props.onRetry }}
         />
     </StaticsProvider>

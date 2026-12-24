@@ -3,11 +3,7 @@ import { ITEM_TILE, ProjectsGlyph } from "../../leaves/Icon"
 import { ItemLines } from "../ItemLines"
 import { NarrationText, narrationTermsOf } from "../Narration"
 import { Links, techNameOf, Variants } from "./parts"
-import type {
-    CourseProductionLabels,
-    CourseProductionStandardView,
-    CourseProductionView,
-} from "./types"
+import type { CourseProductionLabels, CourseProductionStandardView, CourseProductionView } from "./types"
 
 export type {
     CourseProductionLabels,
@@ -34,7 +30,11 @@ const Standard = (props: StandardProps) => {
         <SurfaceCard
             label={labels.standardTitle}
             headingLevel={3}
-            labelEnd={standard.lang === "" || (standard.variants ?? []).length > 0 ? undefined : <Text tone="muted">{standard.lang}</Text>}
+            labelEnd={
+                standard.lang === "" || (standard.variants ?? []).length > 0 ? undefined : (
+                    <Text tone="muted">{standard.lang}</Text>
+                )
+            }
         >
             <Stack gap="section">
                 <Stack gap="identity">
@@ -47,9 +47,7 @@ const Standard = (props: StandardProps) => {
                         </Text>
                     )}
                 </Stack>
-                <Text as="p">
-                    {standard.note}
-                </Text>
+                <Text as="p">{standard.note}</Text>
                 {(standard.variants ?? []).length === 0 ? null : (
                     <Variants variants={standard.variants ?? []} label={labels.variantsLabel} soon={labels.soon} />
                 )}
@@ -84,7 +82,7 @@ const Standard = (props: StandardProps) => {
 }
 
 /**
- * The second half of the submit page, shown once the learner's code passed: the gift. First the StarCi standard with the command that
+ * The second half of the submit page, shown once the learner's code passed: the repos to compare with. First the StarCi standard with the command that
  * fetches it, then the public repos that run the same idea for real users, each one the essence and a few sentences on how it is like or
  * unlike the learner's code, then what the learner did that none of them ships. No code and no diff stands on the page: the code is in
  * the repos (lessons.md §7, owner 2026-11-28).
@@ -92,7 +90,7 @@ const Standard = (props: StandardProps) => {
 export const CourseProduction = (props: CourseProductionProps) => {
     const { view, labels } = props
     return (
-        // The gift is one section of the submit page, headed like every section of a lesson (title.section 16 / 500, its lead a
+        // The repos are one section of the submit page, headed like every section of a lesson (title.section 16 / 500, its lead a
         // body line opening it; lessons.md "Type scale"): its parts are the section's sub-sections, one level deeper.
         <Stack gap="section">
             <Section title={labels.title} headingLevel={2}>
@@ -100,35 +98,46 @@ export const CourseProduction = (props: CourseProductionProps) => {
                     {labels.lead}
                 </Text>
             </Section>
-                {view.standard === undefined ? null : <Standard standard={view.standard} labels={labels} />}
+            {view.standard === undefined ? null : <Standard standard={view.standard} labels={labels} />}
             <Section title={labels.reposTitle} headingLevel={3}>
-                    <Text as="p" role="caption" tone="muted">{labels.reposNote}</Text>
-                    {view.repos.length === 0 ? (
-                        <Text as="p" tone="muted">{labels.reposEmpty}</Text>
-                    ) : (
-                        <ItemLines
-                            lines={view.repos.map((repo) => ({
-                                id: repo.id,
-                                mark: <IconTile source={ProjectsGlyph} tone="neutral" {...ITEM_TILE} />,
-                                title: repo.name,
-                                detail: (
-                                    <Stack gap="identity">
-                                        <Text as="p" tone="muted">{repo.note}</Text>
-                                        <Text as="p" role="caption" tone="muted">{repo.meta}</Text>
-                                        <Links links={repo.links} externalHint={labels.externalHint} />
-                                    </Stack>
-                                ),
-                            }))}
-                        />
-                    )}
-            </Section>
-                {view.beyond === "" ? null : (
-                    <Section title={labels.beyondTitle} headingLevel={3}>
-                        <Text as="p">
-                            <NarrationText text={view.beyond} terms={narrationTermsOf([view.beyond], view.terms)[0] ?? []} />
-                        </Text>
-                    </Section>
+                <Text as="p" role="caption" tone="muted">
+                    {labels.reposNote}
+                </Text>
+                {view.repos.length === 0 ? (
+                    <Text as="p" tone="muted">
+                        {labels.reposEmpty}
+                    </Text>
+                ) : (
+                    <ItemLines
+                        lines={view.repos.map((repo) => ({
+                            id: repo.id,
+                            mark: <IconTile source={ProjectsGlyph} tone="neutral" {...ITEM_TILE} />,
+                            title: repo.name,
+                            detail: (
+                                <Stack gap="identity">
+                                    <Text as="p" tone="muted">
+                                        {repo.note}
+                                    </Text>
+                                    <Text as="p" role="caption" tone="muted">
+                                        {repo.meta}
+                                    </Text>
+                                    <Links links={repo.links} externalHint={labels.externalHint} />
+                                </Stack>
+                            ),
+                        }))}
+                    />
                 )}
+            </Section>
+            {view.beyond === "" ? null : (
+                <Section title={labels.beyondTitle} headingLevel={3}>
+                    <Text as="p">
+                        <NarrationText
+                            text={view.beyond}
+                            terms={narrationTermsOf([view.beyond], view.terms)[0] ?? []}
+                        />
+                    </Text>
+                </Section>
+            )}
         </Stack>
     )
 }

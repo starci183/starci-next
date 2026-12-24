@@ -61,6 +61,8 @@ export const isProjectPremiumRequired = (error: unknown): boolean =>
 export type ProjectsWords = {
     readonly kind: Readonly<Record<"app" | "agent", string>>
     readonly noMilestone: string
+    /** The milestone being worked on, named as one. */
+    readonly milestone: (title: string) => string
     readonly ci: Readonly<Record<string, string>>
     readonly progress: (proved: number, count: number) => string
 }
@@ -126,14 +128,14 @@ export const projectRowsOf = (
 ): ReadonlyArray<ProjectListRow> =>
     projects.map((project) => {
         const isProved = project.conceptCount > 0 && project.provedConceptCount >= project.conceptCount
-        const milestoneId = project.currentMilestoneId
+        const milestoneTitle = project.currentMilestoneId === null ? undefined : titles[project.currentMilestoneId]
         return {
             id: project.id,
             name: project.name,
             repo: repoOf(project.repoUrl),
             kindLabel: project.kind === "agent" ? words.kind.agent : words.kind.app,
             isAgent: project.kind === "agent",
-            milestone: milestoneId === null ? words.noMilestone : (titles[milestoneId] ?? words.noMilestone),
+            milestone: milestoneTitle === undefined ? words.noMilestone : words.milestone(milestoneTitle),
             proved: project.provedConceptCount,
             count: project.conceptCount,
             progress: words.progress(project.provedConceptCount, project.conceptCount),

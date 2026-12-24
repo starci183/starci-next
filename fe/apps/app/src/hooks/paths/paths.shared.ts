@@ -33,8 +33,13 @@ type PathsLabelSetSwitchConfirm = {
 
 /** The fixed words of the goal screen, resolved from the `app.paths` catalog. */
 export type PathsLabelSet = {
+    /** The trail: the menu entry this page stands under, and the page. */
+    readonly crumbLearn: string
+    readonly trailLabel: string
+    readonly pageTitle: string
     readonly intro: PathsLabelSetIntro
     readonly empty: string
+    readonly emptyText: string
     readonly emptyAction: string
     readonly errorTitle: string
     readonly errorText: string

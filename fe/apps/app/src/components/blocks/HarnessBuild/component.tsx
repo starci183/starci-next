@@ -37,7 +37,7 @@ const stageRowOf = (stage: HarnessStageItemView): ListRowData => ({
     title: stage.title,
     description: stage.summary,
     ...(stage.state === undefined ? {} : { badges: [{ label: stage.outcome, state: stage.state }] }),
-    meta: { text: stage.state === undefined ? `${stage.outcome} · ${stage.count}` : stage.count },
+    meta: { text: stage.state === undefined ? `${stage.count} · ${stage.outcome}` : stage.count },
     href: stage.href,
     ...(stage.isSelected ? { isCurrent: true } : {}),
 })
@@ -62,7 +62,9 @@ const CasesRegion = (props: RegionProps) => {
                 onSelectedChange={props.screen.on.setOnlyOpen}
                 isLoading={props.isLoading}
             />
-            {why === "" ? null : <Alert tone="negative" title={labels.whyTitle} description={why} isLoading={props.isLoading} />}
+            {why === "" ? null : (
+                <Alert tone="negative" title={labels.whyTitle} description={why} isLoading={props.isLoading} />
+            )}
             <DataTable
                 label={labels.casesTitle}
                 isLoading={props.isLoading}
@@ -146,22 +148,20 @@ const isNeverRun = (view: HarnessBuildScreenView): boolean => view.ranAt === ""
 const PullCommand = (props: RegionProps) => {
     const { labels, common } = props.screen.props
     return (
-        <Stack gap="identity">
-            <CopyField
-                label={labels.pullLabel}
-                description={labels.pullDescription}
-                value={props.view.pullCommand}
-                copyLabel={common.copy.copy}
-                copiedLabel={common.copy.copied}
-                copyErrorLabel={common.copy.copyError}
-                isLoading={props.isLoading}
-            />
-            {props.view.keys === "" ? null : (
-                <Text tone="muted">
-                    {labels.keysLabel}: {props.view.keys}
-                </Text>
-            )}
-        </Stack>
+        <CopyField
+            label={labels.pullLabel}
+            description={[
+                labels.pullDescription,
+                props.view.keys === "" ? "" : `${labels.keysLabel}: ${props.view.keys}.`,
+            ]
+                .filter((part) => part !== "")
+                .join(" ")}
+            value={props.view.pullCommand}
+            copyLabel={common.copy.copy}
+            copiedLabel={common.copy.copied}
+            copyErrorLabel={common.copy.copyError}
+            isLoading={props.isLoading}
+        />
     )
 }
 
@@ -239,7 +239,7 @@ const BuildBody = (props: RegionProps) => {
             </Section>
             <GuideRegion {...props} />
             <HarnessRepositorySetting
-                title={labels.repoTitle}
+                title={view.repository.isBound ? labels.repoBoundTitle : labels.repoTitle}
                 description={
                     view.repository.isBound ? `${labels.repoBound} · ${view.repository.name}` : labels.repoUnbound
                 }
@@ -251,7 +251,6 @@ const BuildBody = (props: RegionProps) => {
         </Stack>
     )
 }
-
 
 /** What the bind dialog says under its field: the field was empty, or the server refused the repository; nothing before a press. */
 const bindProblemOf = (
@@ -268,13 +267,13 @@ export const HarnessBuildBase = (props: HarnessBuildBaseProps) => {
     const { isLoading } = slotFrameOf(slot, placeholder)
     if (pageNotice !== undefined) {
         return (
-            <Page header={header}>
+            <Page measure="reading" header={header}>
                 <EmptyNotice scope="page" isError {...pageNotice} />
             </Page>
         )
     }
     return (
-        <Page header={header} isLoading={isLoading}>
+        <Page measure="reading" header={header} isLoading={isLoading}>
             <SlotView
                 slot={slot}
                 placeholder={placeholder}

@@ -87,6 +87,7 @@ export const projectConceptViewOf = (
         ci,
         rubric: extras.rubric,
         cv: extras.cv,
+        cvTitle: t(extras.cv?.isProved === true ? "concept.cvTitleVerified" : "concept.cvTitle"),
         summaries: summariesOf(t, probeLines, ci, extras),
     }
 }

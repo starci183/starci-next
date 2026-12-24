@@ -1,8 +1,5 @@
 import type { NarrationTerm } from "../Narration"
 
-/** A piece of a sentence: plain words, or a name set as inline code (a file path, a service id). */
-export type CourseArchitectureSegment = { readonly text: string; readonly isCode: boolean }
-
 /** One step of the business flow of an order, led by the icon the record names. */
 export type CourseArchitectureStepView = {
     readonly id: string
@@ -41,7 +38,8 @@ export type CourseArchitectureView = {
     readonly diagram: string
     readonly why: string
     readonly codeTitle: string
-    readonly codeLead: ReadonlyArray<CourseArchitectureSegment>
+    /** What the learner edits, the paths and services in it between backticks. */
+    readonly codeLead: string
     readonly fileLines: ReadonlyArray<CourseArchitectureFileLine>
     readonly files: ReadonlyArray<CourseArchitectureFileView>
     readonly situations: ReadonlyArray<CourseArchitectureSituationView>
@@ -59,6 +57,7 @@ export type CourseArchitectureLabels = {
     readonly diagramCaption: string
     readonly diagramCalls: string
     readonly diagramData: string
+    readonly diagramMessages: string
     readonly diagramEdit: string
     readonly diagramTo: string
     readonly whyTitle: string

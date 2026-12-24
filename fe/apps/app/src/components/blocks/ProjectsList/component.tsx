@@ -97,7 +97,7 @@ const Figures = (props: BodyProps) => {
                     id: "milestones",
                     term: labels.figures.milestones,
                     value: figures.milestonesDone,
-                    unit: `/ ${figures.milestonesTotal}`,
+                    unit: `/${figures.milestonesTotal}`,
                 },
                 { id: "cv", term: labels.figures.cv, value: figures.cvLines },
             ]}
@@ -166,6 +166,7 @@ const Empty = (props: EmptyProps) => {
                 description={labels.emptyText}
                 actionLabel={labels.create}
                 actionHref={labels.createHref}
+                actionEndArrow
             />
             <AddRepo props={props.props} title={labels.addCommandLabel} />
         </Stack>

@@ -29,6 +29,7 @@ type ReviewDeckLabels = Readonly<
         | "crumbLearn"
         | "root"
         | "decks"
+        | "deck"
         | "previewTitle"
         | "previewNote"
         | "queueTitle"
@@ -152,17 +153,14 @@ const Removal = (props: ReviewDeckBaseProps) => (
     />
 )
 
-/** The trail of the page: Learn, Review, the decks and, once the deck is read, the deck itself. */
-const trailOf = (
-    props: ReviewDeckBaseProps,
-    title: string | undefined,
-): NonNullable<PageHeaderContent["breadcrumbs"]> => ({
+/** The trail of the page: Learn, Review, the decks and the deck, called "Deck" until it is read. */
+const trailOf = (props: ReviewDeckBaseProps, title: string): NonNullable<PageHeaderContent["breadcrumbs"]> => ({
     label: props.props.labels.breadcrumbs,
     items: [
         { id: "learn", label: props.props.labels.crumbLearn, href: props.props.learnHref },
         { id: "review", label: props.props.labels.root, href: props.props.rootHref },
         { id: "decks", label: props.props.labels.decks, href: props.props.decksHref },
-        ...(title === undefined || title === "" ? [] : [{ id: "deck", label: title }]),
+        { id: "deck", label: title === "" ? props.props.labels.deck : title },
     ],
 })
 
@@ -177,7 +175,7 @@ export const ReviewDeckBase = (props: ReviewDeckBaseProps) => {
             actions: <Primary {...props} />,
             breadcrumbs: trailOf(props, view.title),
         }),
-        headerFallback: { title: labels.decks, titleScale: "standard", breadcrumbs: trailOf(props, undefined) },
+        headerFallback: { title: labels.deck, titleScale: "standard", breadcrumbs: trailOf(props, "") },
     })
     return (
         <Page header={header} measure="reading" isLoading={isLoading}>

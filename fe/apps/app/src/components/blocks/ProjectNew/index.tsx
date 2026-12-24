@@ -33,7 +33,7 @@ const issueWordsOf = (t: Translate, issue: ProjectIssue): string => {
     }
 }
 
-/** The connected new-project screen: the form, the create command and the secret shown once. */
+/** The connected new-project screen: the form, the create command and the secret with its copy. */
 export const ProjectNew = () => {
     const t = useTranslations("app.projects")
     const form = useProjectNewForm()
@@ -67,7 +67,8 @@ export const ProjectNew = () => {
                     submitting: t("new.submitting"),
                     cancel: t("new.cancel"),
                     createdTitle: t("new.createdTitle"),
-                    createdText: t("new.createdText"),
+                    createdNoticeTitle: t("new.createdNoticeTitle"),
+                    createdNoticeText: t("new.createdNoticeText"),
                     secretLabel: t("new.secretLabel"),
                     copy: t("new.copy"),
                     copied: t("new.copied"),

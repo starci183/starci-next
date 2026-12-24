@@ -31,7 +31,8 @@ export type ProjectNewLabels = {
     readonly runCommandLabel: string
     readonly runNote: string
     readonly createdTitle: string
-    readonly createdText: string
+    readonly createdNoticeTitle: string
+    readonly createdNoticeText: string
     readonly secretLabel: string
     readonly copy: string
     readonly copied: string
@@ -48,7 +49,7 @@ export type ProjectNewState = {
     readonly deployedUrl: string
 }
 
-/** The project just created, already in words: the secret shown once, where the project opens and the commands to run in the repo. */
+/** The project just created, already in words: the secret the server answers once, where the project opens and the commands to run in the repo. */
 export type ProjectCreatedView = {
     readonly secret: string
     readonly href: string

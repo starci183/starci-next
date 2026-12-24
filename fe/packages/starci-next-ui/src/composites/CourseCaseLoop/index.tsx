@@ -1,8 +1,9 @@
-import { Accordion, Cluster, IconTile, InlineStatus, Stack, Text, type MarkState } from "@starci/grammar/common"
+import { Accordion, Cluster, IconTile, Stack, Text } from "@starci/grammar/common"
 import { Confetti } from "../../branches/Confetti"
 import { ITEM_TILE } from "../../leaves/Icon"
+import { CaseStatus } from "../CaseStatus"
 import { CaseDetail, CommandLine } from "./detail"
-import type { CourseCaseLoopLabels, CourseCaseLoopView, CourseCaseRowView } from "./types"
+import type { CourseCaseLoopLabels, CourseCaseLoopView } from "./types"
 
 export type {
     CourseBeforeAfterLabels,
@@ -23,15 +24,8 @@ export type {
     CourseTimelineEventView,
 } from "./types"
 
-/** The state of a case as Grammar's mark reads it. */
-const markOf = (row: CourseCaseRowView): MarkState =>
-    ({ green: "done", red: "error", error: "error", open: "notRun", locked: "skipped" } as const)[row.status]
-
 /** The tone of a case's number: green once it passes, red while it fails, grey before it runs or while it is locked. */
 const TONE_OF = { green: "success", red: "danger", error: "danger", open: "neutral", locked: "neutral" } as const
-
-/** The words of a case row's state at its end. */
-const statusOf = (row: CourseCaseRowView) => <InlineStatus state={markOf(row)} label={row.statusLabel} />
 
 /** What a loop page needs. */
 type CourseCaseLoopProps = {
@@ -93,10 +87,16 @@ export const CourseCaseLoop = (props: CourseCaseLoopProps) => {
                                 </Cluster>
                             ),
                             // The state stands at the row's end, and under the title when both do not fit.
-                            summary: statusOf(row),
+                            summary: <CaseStatus status={row.status} label={row.statusLabel} />,
                             content:
                                 row.isSelected && view.selected !== undefined ? (
-                                    <CaseDetail detail={view.selected} labels={labels} onHint={props.onHint} onSolution={props.onSolution} onPredict={props.onPredict} />
+                                    <CaseDetail
+                                        detail={view.selected}
+                                        labels={labels}
+                                        onHint={props.onHint}
+                                        onSolution={props.onSolution}
+                                        onPredict={props.onPredict}
+                                    />
                                 ) : null,
                         }))}
                     />
