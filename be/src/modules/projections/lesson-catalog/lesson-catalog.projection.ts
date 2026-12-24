@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import type { LessonCatalogStatus } from "@modules/events/learning"
+import type { LessonCatalogOutcome, LessonCatalogStatus, OptionalLessonCatalogGrading } from "@modules/events/learning"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf } from "@modules/platform/database"
+import { InjectEntityManagerOf, advisoryXactLock } from "@modules/platform/database"
 import { LessonCatalogPortBase } from "./lesson-catalog.adapter"
 import { LessonCatalogProjectionEntity } from "./lesson-catalog.projection-entity"
 
@@ -24,6 +24,10 @@ export interface RecomputeLessonCatalogParams {
     readonly titles: Readonly<Record<string, string>>
     /** Lifecycle state to store: published or superseded. */
     readonly status: LessonCatalogStatus
+    /** What a grader needs of the lesson; absent or null from an event written before those facts travelled. */
+    readonly grading?: OptionalLessonCatalogGrading
+    /** When learning last changed the lesson, as an ISO-8601 string: an older fact never replaces a newer one. */
+    readonly updatedAt: string
     /** Id of the event that caused this update, or null or absent when none. */
     readonly sourceEventId?: string | null
 }
@@ -81,6 +85,29 @@ export interface LessonRubricCriterion {
     readonly misconception: string
 }
 
+/** Lookup of one lesson with what it teaches. */
+export interface LessonOutcomesLookup {
+    /** Id of the lesson. */
+    readonly id: string
+    /** Language the texts are returned in, Vietnamese or English. */
+    readonly locale: "vi" | "en"
+}
+
+/** One lesson with what it teaches, in one locale. */
+export interface LessonOutcomesView {
+    /** Id of the lesson. */
+    readonly id: string
+    /** Lesson title in the locale, falling back as the catalogue does. */
+    readonly title: string
+    /** Language the lesson is built in, or `agnostic`. */
+    readonly implementation: string
+    /** The learning outcomes. */
+    readonly learningOutcomes: ReadonlyArray<LessonCatalogOutcome>
+}
+
+/** A lesson with what it teaches, or null when this database does not know it (yet). */
+export type OptionalLessonOutcomesView = LessonOutcomesView | null
+
 /** Request for the rubric of a projected lesson. */
 export interface LessonRubricRequest {
     /** The projected lesson whose rubric is wanted. */
@@ -91,9 +118,16 @@ export interface LessonRubricRequest {
 
 /** Rubric view returned for a projected lesson. */
 export interface LessonRubricView {
-    /** Rubric criteria in grading order; empty until rubric projection is populated. */
+    /** Rubric criteria in grading order; empty when the lesson has no AI-graded activity. */
     readonly criteria: ReadonlyArray<LessonRubricCriterion>
 }
+
+/** The rubric of a lesson, or null when this database does not know it (yet). */
+export type OptionalLessonRubricView = LessonRubricView | null
+
+/** The title in the locale, falling back to Vietnamese, then English, then the id. */
+const titleOf = (row: LessonCatalogProjectionEntity, locale: "vi" | "en"): string =>
+    row.titles[locale] ?? row.titles["vi"] ?? row.titles["en"] ?? row.lessonId
 
 @Injectable()
 /** Local read model for lesson catalog metadata in `career`: the sole writer of `career.lesson_catalog_projections`. */
@@ -105,23 +139,35 @@ export class LessonCatalogProjection extends LessonCatalogPortBase {
         super()
     }
 
-    /** Upserts a lesson catalog metadata row in `career`. */
+    /**
+     * Writes the lesson as the fact states it. Facts may arrive twice or out of order, so one older than the stored one changes
+     * nothing, and one without grading facts never takes away those the same version already has.
+     */
     async recomputeCatalog(params: RecomputeLessonCatalogParams): Promise<void> {
-        await this.entityManager.upsert(
-            LessonCatalogProjectionEntity,
-            {
-                lessonId: params.lessonId,
-                version: params.version,
-                topic: params.topic,
-                category: params.category,
-                difficulty: params.difficulty,
-                titles: params.titles,
-                status: params.status,
-                sourceEventId: params.sourceEventId ?? null,
-                updatedAt: this.clock.now(),
-            },
-            ["lessonId"],
-        )
+        const statedAt = new Date(params.updatedAt)
+        await this.entityManager.transaction(async (manager) => {
+            await advisoryXactLock(manager, `lesson-catalog:${params.lessonId}`)
+            const held = await manager.findOne(LessonCatalogProjectionEntity, { where: { lessonId: params.lessonId } })
+            if (held?.statedAt && held.statedAt.getTime() > statedAt.getTime()) return
+            const known = held?.version === params.version ? held.grading : null
+            await manager.upsert(
+                LessonCatalogProjectionEntity,
+                {
+                    lessonId: params.lessonId,
+                    version: params.version,
+                    topic: params.topic,
+                    category: params.category,
+                    difficulty: params.difficulty,
+                    titles: params.titles,
+                    status: params.status,
+                    grading: params.grading ?? known,
+                    sourceEventId: params.sourceEventId ?? null,
+                    statedAt,
+                    updatedAt: this.clock.now(),
+                },
+                ["lessonId"],
+            )
+        })
     }
 
     /** Reads lesson catalog metadata from `career` without cross-database joins. */
@@ -153,15 +199,31 @@ export class LessonCatalogProjection extends LessonCatalogPortBase {
             entries.set(row.lessonId, {
                 id: row.lessonId,
                 version: row.version,
-                title: row.titles[params.locale] ?? row.titles["vi"] ?? row.titles["en"] ?? row.lessonId,
+                title: titleOf(row, params.locale),
                 topicId: row.topic,
             })
         }
         return entries
     }
 
-    /** Returns the projected rubric for a lesson (empty until rubric projection is populated). */
-    getRubric(_request: LessonRubricRequest): Promise<LessonRubricView> {
-        return Promise.resolve({ criteria: [] })
+    /** The lesson with its outcomes in the locale; null, never a lesson that teaches nothing, while its grading facts have not arrived. */
+    async getLessonOutcomes(lookup: LessonOutcomesLookup): Promise<OptionalLessonOutcomesView> {
+        const row = await this.entityManager.findOne(LessonCatalogProjectionEntity, { where: { lessonId: lookup.id } })
+        if (row === null || row.grading === null) return null
+        return {
+            id: row.lessonId,
+            title: titleOf(row, lookup.locale),
+            implementation: row.grading.implementation,
+            learningOutcomes: row.grading.outcomes[lookup.locale],
+        }
+    }
+
+    /** The rubric of the lesson in the locale; null, never an empty rubric, while the lesson's grading facts have not arrived. */
+    async getRubric(request: LessonRubricRequest): Promise<OptionalLessonRubricView> {
+        const row = await this.entityManager.findOne(LessonCatalogProjectionEntity, {
+            where: { lessonId: request.lesson.id },
+        })
+        if (row === null || row.grading === null) return null
+        return { criteria: row.grading.rubric[request.locale] }
     }
 }
