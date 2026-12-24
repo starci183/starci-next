@@ -76,13 +76,31 @@ export const securityHeaders: RequestHandler = (_request, response, next) => {
     next()
 }
 
-/** The settings of the listening server the edge policy writes. */
+/** What the edge policy sets and calls on the listening server. */
 export interface KeepAliveListener {
     /** Milliseconds an idle connection stays open. */
     keepAliveTimeout: number
     /** Milliseconds until the headers of a request must have arrived, counted from the opening on a new connection. */
     headersTimeout: number
+    /** False from the moment the server is told to stop. */
+    readonly listening: boolean
+    /** Closes every connection that carries no request. */
+    closeIdleConnections: () => void
 }
+
+/**
+ * Lets a stopping server end with its last answer. The stop closes the connections that are idle at that moment; one that still
+ * carries a request becomes idle after it and would then hold the server open for the whole keep-alive time, longer than the
+ * grace a pod gets, so the shutdown hooks would never run.
+ */
+const closeIdleOnceStopping =
+    (listener: KeepAliveListener): RequestHandler =>
+    (_request, response, next) => {
+        response.once("close", () => {
+            if (!listener.listening) listener.closeIdleConnections()
+        })
+        next()
+    }
 
 /** Installs the API edge policy once: validated CORS, security headers, a declared numeric ingress hop count and idle connections that outlast the ingress. */
 export const applyHttpSecurity = (
@@ -102,6 +120,7 @@ export const applyHttpSecurity = (
     const listener = app.getHttpServer()
     listener.keepAliveTimeout = HTTP_KEEP_ALIVE_MS
     listener.headersTimeout = HTTP_HEADERS_TIMEOUT_MS
+    app.use(closeIdleOnceStopping(listener))
     app.use(securityHeaders)
     app.enableCors({ origin: origins, credentials: true })
 }
