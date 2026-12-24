@@ -329,6 +329,14 @@ cli:
       keys:
         - STORAGE_ACCESS_KEY_ID
         - STORAGE_SECRET_ACCESS_KEY
+# The sealed copy off the VM (templates/backup.yaml). A unit that turns it on names the repository, the robot and the public age keys that open it.
+backup:
+  enabled: false
+  schedule: "30 18 * * *"
+  repository: ""
+  user: ""
+  space: 5Gi
+  recipients: []
 routes:
   - host: next.staging.starci.org
     paths:

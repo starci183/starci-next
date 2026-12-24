@@ -98,6 +98,11 @@ jobs:
             file: fe/apps/app/Dockerfile
             deployed: true
             args: false
+          - name: dump-copy
+            file: .starcistacks/images/dump-copy/Dockerfile
+            deployed: false
+            args: false
+            job: true
           - name: static-assets
             file: .starcistacks/images/static-assets/Dockerfile
             deployed: false
