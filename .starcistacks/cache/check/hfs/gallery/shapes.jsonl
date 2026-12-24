@@ -51,7 +51,6 @@
 {"data":{},"findings":[],"hash":"cc676343113642a8f5d43d01aee9f31cc6fbf281528ef4b7c6b933a4c633260f","path":"gallery/shapes/blocks/ReviewToday/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7e1aab9ae8215dd33339c953f250905655dd1a06ee46ef933e14f95c4be46a8e","path":"gallery/shapes/blocks/VerifyExperience/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b18424230a9e8709d1fe89a103bcbbac68e18e0e0a77d4b268c84e48e994cc40","path":"gallery/shapes/layouts/AppLayout/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"bd77975bff334ffdd08757695acb15d71c00e2a6f5460b66574c019958814fe9","path":"gallery/shapes/layouts/AuthLayout/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d03befe12f2406da24e03f26d9e083d4c33a451a9c539a0e00811535781fc70d","path":"gallery/shapes/layouts/EntryLayout/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1c6536fcf098c18d61191274821e0607f3be7fadfc85217d59311358cbb67ab1","path":"gallery/shapes/layouts/LandingLayout/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"a7830cb4e6f79f64f3aa29f8f47d913bf911050cb6c945c6f0d6424a4053dfcb","path":"gallery/shapes/overlays/AppHeaderAccountMenu/shape.yaml","step":"file-rules"}

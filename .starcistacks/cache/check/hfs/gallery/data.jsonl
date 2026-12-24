@@ -10,7 +10,6 @@
 {"data":{},"findings":[],"hash":"60ad4a2a93dad49be169f991e94ca3b7078c693b7a866e450f184e3d71e963b2","path":"gallery/data/app/sign-in-modal-sent.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7cf1b184455dd496c82732a118b6093946a6d982416a7acbdedda1e6d3513081","path":"gallery/data/app/sign-in-modal-sign-in.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"684c116e39c1bca3cf88803a24f9308d691b224432562fe48718ab63014b8566","path":"gallery/data/app/sign-in-modal-sign-up.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ed8c3f9026224296d500a87b1244eb74c2bb73f6ff0c8111a8a4fb6167c2eb68","path":"gallery/data/auth/auth-layout-bare.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e2861fa9111a05c284f4f98db0b7dabd8ea018db66c3fa29d444ba040c9c0e99","path":"gallery/data/auth/auth-panel-forgot.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"250930277922c720bf3365d718748b6b3b75973e07b28653b2e27e3455facf58","path":"gallery/data/auth/auth-panel-sent.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ed8c3f9026224296d500a87b1244eb74c2bb73f6ff0c8111a8a4fb6167c2eb68","path":"gallery/data/auth/auth-panel-sign-in.json","step":"file-rules"}
@@ -41,7 +40,7 @@
 {"data":{},"findings":[],"hash":"6bbedda48492dab4b272a22a1e2eb2f8ca1e5bceb54f8c7361e5749843fddee7","path":"gallery/data/career/review-item-pending.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b6014a6df725957b4883af8f443d50f7a897251fbfb6a6e95cfdfbf0956523a4","path":"gallery/data/career/review-item-revoke-confirm.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0c4ebc7a0741deb93b410151d7bd19e06e7166f3c9fea8573f61c22c2fd02c54","path":"gallery/data/career/review-item-verified.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"600d5f042ec49bf0b0d5487985f1effc31e59ea0ce088a4dec95f3d8a6ae509d","path":"gallery/data/career/review-queue-appoint-form.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2525969ab8edfda227485fa9cff87540b4dfc399e86e90f459aad9e4d816d8e3","path":"gallery/data/career/review-queue-appoint-form.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5adce57d4fda62ed294b02ef0da218f481bccdec61090a3e2155891a6a03a0e8","path":"gallery/data/career/review-queue-assign-form.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"04a5140e5b57b67793351fbbfd974bc0e106a87deab80c84eef7db3bab861df8","path":"gallery/data/career/review-queue-end-reviewer-confirm.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8f1a31766170123ccdfefe651fcfe0281e3746663c970018518ac57a32cee02a","path":"gallery/data/career/review-queue-forbidden.json","step":"file-rules"}
