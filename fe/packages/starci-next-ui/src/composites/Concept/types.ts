@@ -109,8 +109,11 @@ export type ProjectConceptLabels = {
     readonly questionLabel: string
     readonly pointerTitle: string
     readonly location: string
+    readonly locationHint: string
     readonly endpoint: string
+    readonly endpointHint: string
     readonly sampleBody: string
+    readonly sampleBodyHint: string
     readonly savePointer: string
     readonly savingPointer: string
     readonly explainTitle: string

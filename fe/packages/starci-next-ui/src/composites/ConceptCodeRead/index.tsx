@@ -7,8 +7,11 @@ export type ConceptCodeReadLabels = {
     readonly cancel: string
     readonly pointerTitle: string
     readonly location: string
+    readonly locationHint: string
     readonly endpoint: string
+    readonly endpointHint: string
     readonly sampleBody: string
+    readonly sampleBodyHint: string
     readonly savePointer: string
     readonly savingPointer: string
     readonly explainTitle: string
@@ -43,13 +46,16 @@ type ConceptCodeReadProps = {
 type FieldProps = {
     readonly field: keyof ConceptDraftView
     readonly label: string
+    /** How to fill the field, said under it: never inside the label. */
+    readonly description?: string
     readonly rows?: number
     readonly props: ConceptCodeReadProps
 }
 
 /** One field of the concept's forms: a line, or a text area when it has rows. */
-const Field = (props: FieldProps) =>
-    props.rows === undefined ? (
+const Field = (props: FieldProps) => {
+    const help = props.description === undefined ? {} : { description: props.description }
+    return props.rows === undefined ? (
         <Input
             id={`${props.props.conceptId}-${props.field}`}
             name={props.field}
@@ -58,6 +64,7 @@ const Field = (props: FieldProps) =>
             value={props.props.draft[props.field]}
             isDisabled={props.props.isBusy}
             onValueChange={(value) => props.props.on.write(props.field, value)}
+            {...help}
         />
     ) : (
         <Textarea
@@ -70,6 +77,7 @@ const Field = (props: FieldProps) =>
             onValueChange={(value) => props.props.on.write(props.field, value)}
         />
     )
+}
 
 type EditorFooterProps = {
     readonly props: ConceptCodeReadProps
@@ -114,9 +122,14 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                 }
             >
                 <Form label={labels.pointerTitle} onSubmit={() => props.on.savePointer()} isPending={props.isBusy}>
-                    <Field field="location" label={labels.location} props={props} />
-                    <Field field="endpoint" label={labels.endpoint} props={props} />
-                    <Field field="sampleBody" label={labels.sampleBody} props={props} />
+                    <Field field="location" label={labels.location} description={labels.locationHint} props={props} />
+                    <Field field="endpoint" label={labels.endpoint} description={labels.endpointHint} props={props} />
+                    <Field
+                        field="sampleBody"
+                        label={labels.sampleBody}
+                        description={labels.sampleBodyHint}
+                        props={props}
+                    />
                     {issue}
                 </Form>
             </Dialog>

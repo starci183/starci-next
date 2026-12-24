@@ -90,6 +90,7 @@ export type ProjectDetailLabels = {
     readonly deployTitle: string
     readonly deployText: string
     readonly deployedLabel: string
+    readonly deployedHint: string
     readonly saveDeployed: string
     readonly runProbes: string
     readonly runProbesNeedsUrl: string

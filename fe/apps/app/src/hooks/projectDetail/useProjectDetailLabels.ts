@@ -47,6 +47,7 @@ export const useProjectDetailLabels = (): ProjectDetailLabels => {
         deployTitle: t("detail.deployTitle"),
         deployText: t("detail.probeText"),
         deployedLabel: t("detail.deployedLabel"),
+        deployedHint: t("new.deployedHint"),
         saveDeployed: t("detail.saveDeployed"),
         runProbes: t("detail.runProbes"),
         runProbesNeedsUrl: t("detail.runProbesNeedsUrl"),

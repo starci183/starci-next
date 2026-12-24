@@ -12,6 +12,8 @@ type FieldDialogProps = {
     readonly cancelLabel: string
     readonly saveLabel: string
     readonly fieldLabel: string
+    /** How to fill the field, said under it: never inside the label. */
+    readonly fieldDescription?: string
     readonly placeholder?: string
     readonly value: string
     readonly isSaving: boolean
@@ -72,6 +74,7 @@ export const FieldDialog = (props: FieldDialogProps) => (
             onValueChange={props.onValueChange}
             isInvalid={props.problem !== undefined}
             errorMessage={props.problem}
+            {...(props.fieldDescription === undefined ? {} : { description: props.fieldDescription })}
             {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
         />
     </Dialog>
