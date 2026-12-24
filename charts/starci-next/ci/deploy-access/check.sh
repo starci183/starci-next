@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # check.sh <staging|prod> <ssh name of the k3s machine> <public host> <public port>
 #   charts/starci-next/ci/deploy-access/check.sh staging next-app deploy.example.org 2222
-# After grant.sh, once the public port leads to the machine: asks the machine, over your own way in, whether it takes passwords or root; then comes in from
-# outside, over the public address. Every line must say PASS, or the exit code is 1: close the port again.
+# After grant.sh, once the public port leads to the machine: asks the machine, over your own way in, whether it takes passwords or root and whether the
+# four database Secrets stand (names only); then comes in from outside, over the public address. Every line must say PASS, or the exit code is 1: close the port again.
 # It opens no sealed file, so it needs no age key: it makes a key of its own, let in for the new login for ten minutes and taken out at the end. The two real
 # keys were proved by grant.sh; what is new here is the way through the public port, and that is the same for every key.
 set -euo pipefail
@@ -34,13 +34,15 @@ cp "$here/server.sh" "$work/send/"
 ssh-keygen -q -t ed25519 -N '' -C check-once -f "$work/key"
 cp "$work/key.pub" "$work/send/once.pub"
 let_in=1
-s=0; on_server "$login" "$work/send" check "$name" > "$work/hostkeys" || s=$?
+s=0; on_server "$login" "$work/send" check "$name" > "$work/said" || s=$?
 tell "$s" 'the machine takes keys only, and no root (its own settings)'
+s=0; grep -qx db-secrets-complete "$work/said" || s=1
+tell "$s" "the four database Secrets of next-$name stand with all their keys"
 
 user=deploy-next-$name
 # The machine's public host keys came over your own way in: whatever answers at the public address must hold the same.
 if [ "$port" = 22 ]; then at=$host; else at="[$host]:$port"; fi
-awk -v at="$at" 'NF >= 2 { print at, $1, $2 }' "$work/hostkeys" > "$work/known"
+awk -v at="$at" 'NF >= 2 { print at, $1, $2 }' "$work/said" > "$work/known"
 outside() { ssh -F none -p "$port" -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/known" -o ConnectTimeout=20 "$@"; }
 with_key() { outside -i "$work/key" -o IdentitiesOnly=yes "$@"; }
 

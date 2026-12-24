@@ -1,7 +1,8 @@
 #!/bin/sh
 # server.sh <grant|check|check-done|revoke> <staging|prod> [--dry-run] [--harden-ssh]: run as root ON the k3s machine by grant.sh, check.sh and revoke.sh.
 # grant (with ci.pub, operator.pub and deployer.yaml beside it) makes the Linux user, the namespace, the rights inside it and the user's own kubeconfig;
-# running it again renews the two keys. revoke takes the user, its keys and its rights away; the namespace and everything that runs in it stay.
+# running it again renews the two keys. It also makes the four database Secrets with random passwords, but only when none of them exists: nobody sees them, they
+# are nowhere else, and they are never written over. revoke takes the user, its keys and its rights away; the namespace, those Secrets and all that runs there stay.
 # check (with once.pub beside it) says whether the SSH server takes passwords or root, and lets that one key in for ten minutes; check-done takes it out again.
 # --dry-run looks and prints what would be done. It prints no secret: the output is the machine's PUBLIC host keys, messages go to stderr.
 set -eu
@@ -22,6 +23,30 @@ stop() { say "STOP: $*"; exit 1; }
 [ -r "$admin" ] || stop "$admin is not there: is this the k3s machine?"
 k() { KUBECONFIG=$admin kubectl "$@"; }
 exists() { id "$user" >/dev/null 2>&1; }
+db_secrets='db-admin db-app db-migrate db-bootstrap'
+db_keys() {
+    case "$1" in
+        db-admin) echo POSTGRES_PASSWORD ;;
+        db-app | db-migrate) echo IDENTITY_DB_URL COMMERCE_DB_URL CORE_DB_URL CAREER_DB_URL ;;
+        db-bootstrap) echo DATABASE_URL IDENTITY_DB_APP_PASSWORD IDENTITY_DB_READONLY_PASSWORD COMMERCE_DB_APP_PASSWORD COMMERCE_DB_READONLY_PASSWORD \
+            CORE_DB_APP_PASSWORD CORE_DB_READONLY_PASSWORD CAREER_DB_APP_PASSWORD CAREER_DB_READONLY_PASSWORD ;;
+    esac
+}
+# Which of the four exist, and which keys they lack. It asks for names only: no value leaves the cluster.
+look_at_db_secrets() {
+    there='' absent='' lacking=''
+    for secret in $db_secrets; do
+        if [ -z "$(k get secret "$secret" --namespace "$ns" --ignore-not-found -o name)" ]; then
+            absent="$absent $secret"
+            continue
+        fi
+        there="$there $secret"
+        held=" $(k get secret "$secret" --namespace "$ns" -o 'go-template={{range $key, $value := .data}}{{if $value}}{{$key}} {{end}}{{end}}')"
+        for key in $(db_keys "$secret"); do
+            case "$held" in *" $key "*) ;; *) lacking="$lacking $secret/$key" ;; esac
+        done
+    done
+}
 # Takes every one-time key of check.sh out of the user's keys; the two real ones stay.
 forget_once() {
     keys=$(getent passwd "$user" | cut -d: -f6)/.ssh/authorized_keys
@@ -45,7 +70,7 @@ if [ "$action" = revoke ]; then
         if exists; then would "end the sessions of $user and delete the user with its home folder and keys"; else say "there is no user $user"; fi
         would "delete $config"
         would "delete the RoleBinding, the Role, the token and the ServiceAccount deployer in $ns"
-        would "leave the namespace $ns and everything that runs in it alone"
+        would "leave the namespace $ns, its database Secrets and everything that runs in it alone"
         exit 0
     fi
     # The rights first: from here on a copied token is worth nothing.
@@ -59,7 +84,7 @@ if [ "$action" = revoke ]; then
         fi
         userdel --remove "$user" >&2
     fi
-    say "revoked: $user, its keys and its rights in $ns are gone; what runs there was not touched"
+    say "revoked: $user, its keys and its rights in $ns are gone; what runs there and the database Secrets ($db_secrets) were not touched"
     exit 0
 fi
 
@@ -82,11 +107,23 @@ if [ "$action" = check ]; then
     # It may do no more than the two real keys, and is worth nothing after ten minutes even if nobody takes it out.
     printf 'restrict,expiry-time="%s" %s check-once\n' "$(date -d '+10 minutes' +%Y%m%d%H%M)" "$(cut -d' ' -f1,2 "$here/once.pub")" >> "$keys"
     cat /etc/ssh/ssh_host_*_key.pub
+    look_at_db_secrets
+    [ -z "$absent" ] || say "$ns lacks the Secrets:$absent"
+    [ -z "$lacking" ] || say "$ns lacks the keys:$lacking"
+    if [ -z "$absent$lacking" ]; then echo db-secrets-complete; fi
     [ -z "$loose" ] || exit 1
     exit 0
 fi
 command -v pgrep >/dev/null || stop 'pgrep is not installed (package procps)'
 command -v helm >/dev/null || stop 'helm is not installed'
+command -v openssl >/dev/null || stop 'openssl is not installed'
+# Looked at before anything is changed. The four hold the same passwords in several places, so half of them is worse than none.
+look_at_db_secrets
+[ -z "$there" ] || [ -z "$absent" ] || stop "of the database Secrets in $ns these exist:$there; these do not:$absent. They belong together and none is made on its own: nothing was changed"
+[ -z "$lacking" ] || stop "the database Secrets in $ns lack the keys:$lacking. Nothing was changed"
+if [ -n "$absent" ] && [ -n "$(k get persistentvolumeclaim "data-$ns-db-0" --namespace "$ns" --ignore-not-found -o name)" ]; then
+    stop "a database already lies in $ns (data-$ns-db-0), but its Secrets do not exist: new passwords would not open it. Nothing was changed"
+fi
 if [ -n "$loose" ] && [ -z "$harden" ]; then
     say 'the SSH server of this machine accepts passwords or root. Set these lines in /etc/ssh/sshd_config and reload it, or run again with --harden-ssh:'
     printf '%s\n' "$loose" | sed 's/^/    /' >&2
@@ -115,6 +152,7 @@ if [ -n "$dry" ]; then
     would "make the namespace $ns if it is missing, with the rule that no pod may mount the machine's disk or run privileged"
     would "give the ServiceAccount deployer the rights of deployer.yaml, which end at $ns"
     would "write $config, readable by $user alone"
+    if [ -n "$absent" ]; then would "make the Secrets$absent in $ns with random passwords"; else say "the Secrets$there exist with all their keys: they would be left alone"; fi
     exit 0
 fi
 
@@ -133,6 +171,42 @@ printf '{"apiVersion":"v1","kind":"Namespace","metadata":{"name":"%s","labels":{
 # Who may make pods could otherwise mount the machine's disk and read every other unit.
 k label namespace "$ns" pod-security.kubernetes.io/enforce=baseline --overwrite >&2
 sed "s/NAMESPACE/$ns/g" "$here/deployer.yaml" | k apply -f - >&2
+
+if [ -n "$absent" ]; then
+    # Hexadecimal, so a password stands in a URL as it is. They travel on stdin only. All four carry one mark, so that a run that breaks off takes back its own.
+    random() { openssl rand -hex 24; }
+    mark=$(openssl rand -hex 8)
+    root_pw=$(random) app_urls='' migrate_urls='' role_pws=''
+    for db in identity commerce core career; do
+        upper=$(echo "$db" | tr a-z A-Z)
+        app_login=${db}_app
+        # The one login that is not named after its database: the grants of the old one stand on this name.
+        [ "$db" != core ] || app_login=app_be
+        app_pw=$(random)
+        migrate_pw=$(random)
+        read_pw=$(random)
+        app_urls="$app_urls    ${upper}_DB_URL: postgresql://$app_login:$app_pw@db:5432/starci_next
+"
+        migrate_urls="$migrate_urls    ${upper}_DB_URL: postgresql://${db}_migrator:$migrate_pw@db:5432/starci_next
+"
+        role_pws="$role_pws    ${upper}_DB_APP_PASSWORD: \"$app_pw\"
+    ${upper}_DB_READONLY_PASSWORD: \"$read_pw\"
+"
+    done
+    secret() { printf -- '---\napiVersion: v1\nkind: Secret\nmetadata:\n  name: %s\n  namespace: %s\n  labels: {starci.org/made-by-run: "%s"}\ntype: Opaque\nstringData:\n%s\n' "$1" "$ns" "$mark" "$2"; }
+    {
+        secret db-admin "    POSTGRES_PASSWORD: \"$root_pw\""
+        secret db-app "$app_urls"
+        secret db-migrate "$migrate_urls"
+        secret db-bootstrap "    DATABASE_URL: postgresql://postgres:$root_pw@db:5432/starci_next
+$role_pws"
+    } | k create -f - >&2 || { k delete secret --namespace "$ns" -l "starci.org/made-by-run=$mark" >&2; stop 'the database Secrets could not be made; what this run had made of them was taken back'; }
+    look_at_db_secrets
+    [ -z "$absent$lacking" ] || stop "the database Secrets are not complete:$absent$lacking"
+    say "made the Secrets$there in $ns; their passwords are nowhere else"
+else
+    say "the Secrets$there exist with all their keys: left alone"
+fi
 
 token=''
 for _ in 1 2 3 4 5 6 7 8 9 10; do

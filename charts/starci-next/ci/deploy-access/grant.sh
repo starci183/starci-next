@@ -6,6 +6,7 @@
 # It makes two keys (CI, operator), runs server.sh there with their public halves, tries both keys through your own way in, and seals the two logins as
 # .starcistacks/<unit>/secrets/vps-ci.enc.yaml (CI) and vps-k3s.enc.yaml (deploys from your machine). The private halves exist only in a private temporary
 # folder, deleted at the end whatever happens. It prints no secret, commits nothing and touches GitHub nowhere. Run again to replace both keys.
+# On the machine it also makes the four database Secrets of the unit, random and seen by nobody, unless they exist (server.sh says more).
 # It stops when the SSH server of the machine takes passwords or root, and names the lines to change; --harden-ssh lets it change them.
 # --dry-run looks at the machine and prints what would be done, there and here. After the port is open: check.sh. The way back: revoke.sh.
 set -euo pipefail
