@@ -1,5 +1,6 @@
-import { Alert, Section, Stack, Text, type AlertProps, type ListRowData } from "@starci/grammar/common"
+import { Alert, DescriptionList, Section, Stack, Text, type AlertProps, type ListRowData } from "@starci/grammar/common"
 import type { ConceptCardView, EvidenceChipView } from "../ConceptDrawer/types"
+import { evidenceFactsOf, evidenceOf, evidenceRowsOf } from "./evidence"
 import { noteOf } from "./note"
 import type { ConceptEditor, ProjectConceptLabels, ProjectConceptView } from "./types"
 
@@ -118,30 +119,19 @@ const leadOf = (view: ProjectConceptView): string | undefined =>
 /** A code address that wraps after a "/" or a "#" (a zero-width space there), never inside a name. */
 const breakableAddress = (address: string): string => address.replaceAll(/[/#]/g, "$&\u200B")
 
-/** One row per evidence the concept needs, then where its code lives and the lesson that teaches it. */
+/**
+ * One line per evidence the concept needs, then where its code lives and the lesson that teaches it. An evidence that is only
+ * read (its result) is a fact on the ground; the ones with a command, the code address and the lesson are rows of one list, so a
+ * row without a button never stands among rows with one.
+ */
 export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
     const { concept } = props.view
     const { labels } = props
     const lead = leadOf(props.view)
     const offered = waitingOf(props)?.action?.label
-    const evidence = concept.chips.map((chip): ListRowData => {
-        const words = noteOf(props, chip)
-        // a note is a sentence of its own under the row title, so it starts with a capital
-        const note = words.charAt(0).toLocaleUpperCase("vi") + words.slice(1)
-        const command = commandOf(props, chip, chip.id === lead ? "primary" : "border")
-        return {
-            id: chip.id,
-            title: chip.label,
-            ...(chip.runState === undefined
-                ? { description: [chip.state, note].filter(Boolean).join(" · ") }
-                : {
-                      ...(note === "" ? {} : { description: note }),
-                      badges: [{ label: chip.state, state: chip.runState }],
-                  }),
-            // the banner above already carries this command
-            ...(command.action !== undefined && command.action.label === offered ? {} : command),
-        }
-    })
+    const all = concept.chips.map((chip) => evidenceOf(chip, noteOf(props, chip), commandOf(props, chip, chip.id === lead ? "primary" : "border"), offered))
+    const facts = evidenceFactsOf(all)
+    const evidence = evidenceRowsOf(all)
     const where: ReadonlyArray<ListRowData> = concept.comingSoon
         ? []
         : [
@@ -178,10 +168,15 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
     return (
         <>
             {concept.comingSoon ? <Text tone="muted">{labels.comingSoon}</Text> : null}
+            {facts.length === 0 ? null : (
+                <Section title={labels.slotsTitle} headingLevel={2}>
+                    <DescriptionList isDivided isLoading={props.isLoading} items={facts} />
+                </Section>
+            )}
             <Section
                 kind="list"
-                title={labels.slotsTitle}
-                headingLevel={2}
+                // under the facts the list continues the same heading; alone it carries it
+                {...(facts.length === 0 ? { title: labels.slotsTitle, headingLevel: 2 as const } : { ariaLabel: labels.slotsTitle })}
                 isLoading={props.isLoading}
                 items={[...evidence, ...where, ...lesson]}
                 empty={null}

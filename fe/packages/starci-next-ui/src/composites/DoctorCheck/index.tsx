@@ -3,8 +3,8 @@ import { Alert, CopyField } from "@starci/grammar/common"
 /** One failing check: what is wrong, how it stands and, when there is one, the way to its fix. */
 export interface DoctorCheckProbe {
     readonly id: string
-    readonly title: string
-    readonly outcome: string
+    /** The condition said as a verdict ("not met: <condition>"), so its name never reads as a fact. */
+    readonly headline: string
     readonly detail: string
     readonly fixHref: string
     readonly fixLabel: string
@@ -38,7 +38,7 @@ export const DoctorCheck = (props: DoctorCheckProps) => (
                 key={probe.id}
                 tone="negative"
                 urgency="polite"
-                title={`${probe.outcome}: ${probe.title}`}
+                title={probe.headline}
                 {...(probe.detail === "" ? {} : { description: probe.detail })}
                 isLoading={props.isLoading}
                 {...(probe.fixHref === "" ? {} : { action: { label: probe.fixLabel, href: probe.fixHref } })}

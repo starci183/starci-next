@@ -9,9 +9,10 @@ import {
     RadioGroup,
     Section,
     Stack,
+    Text,
     type ListRowData,
 } from "@starci/grammar/common"
-import { SlotView, StateMark } from "@starci-next/ui"
+import { AgentsGlyph, SlotView, StateMark } from "@starci-next/ui"
 import type {
     HarnessGuideItemView,
     HarnessMachineView,
@@ -38,12 +39,19 @@ const guideRowOf = (guide: HarnessGuideItemView): ListRowData => ({
     href: guide.href,
 })
 
-/** A failing condition besides the first: its reason, and the guide that fixes it when there is one. */
-const failingRowOf = (probe: HarnessProbeItemView): ListRowData => ({
+/**
+ * A failing condition besides the first, as a fact: its reason, then the link to the guide that fixes it when there is one. Every
+ * condition has the same shape, so one with a guide never stands as a pressable row beside one without.
+ */
+const failingFactOf = (probe: HarnessProbeItemView) => ({
     id: probe.id,
-    title: probe.title,
-    ...(probe.detail === "" ? {} : { description: probe.detail }),
-    ...(probe.fixHref === "" ? {} : { href: probe.fixHref }),
+    term: probe.title,
+    description: (
+        <Stack gap="identity">
+            {probe.detail === "" ? null : <Text>{probe.detail}</Text>}
+            {probe.fixHref === "" ? null : <Link href={probe.fixHref}>{probe.fixLabel}</Link>}
+        </Stack>
+    ),
 })
 
 /** What the check says first, with the page's one primary button when there is a guide to follow. */
@@ -70,13 +78,9 @@ const MachineRegion = ({ view, isLoading, screen }: RegionProps<HarnessMachineVi
                 <Verdict verdict={view.verdict} isLoading={isLoading} />
             )}
             {view.alsoFailing.length === 0 ? null : (
-                <Section
-                    kind="list"
-                    title={labels.alsoFailingTitle}
-                    headingLevel={2}
-                    items={view.alsoFailing.map((probe) => failingRowOf(probe))}
-                    empty={null}
-                />
+                <Section title={labels.alsoFailingTitle} headingLevel={2}>
+                    <DescriptionList isDivided items={view.alsoFailing.map((probe) => failingFactOf(probe))} />
+                </Section>
             )}
             <CopyField
                 label={view.commandLabel}
@@ -167,6 +171,7 @@ export const HarnessUseBase = (props: HarnessUseBaseProps) => {
             ) : (
                 <EmptyNotice
                     scope="page"
+                    media={{ icon: AgentsGlyph }}
                     message={data.nothing.message}
                     description={data.nothing.description}
                     actionLabel={data.nothing.actionLabel}

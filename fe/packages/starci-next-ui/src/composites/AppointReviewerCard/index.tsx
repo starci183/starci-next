@@ -1,4 +1,4 @@
-import { Alert, Button, CheckboxGroup, Dialog, Form, Input, NumberField } from "@starci/grammar/common"
+import { Alert, Button, CheckboxGroup, Dialog, Form, NumberField, Textarea } from "@starci/grammar/common"
 
 /** One choice of a reviewer form: an id and its words. */
 export type ReviewerChoice = { readonly id: string; readonly label: string }
@@ -78,14 +78,17 @@ const AppointDialog = (props: Omit<AppointReviewerCardProps, "hasTrigger">) => (
         }
     >
         <Form id={FORM_ID} label={props.labels.title} isPending={props.isWorking} onSubmit={props.on.submit}>
-            <Input
+            {/* An account id is 36 characters, longer than one line of the field at phone width: two lines show it whole. */}
+            <Textarea
                 id="appoint-reviewer"
                 name="reviewerId"
                 label={props.labels.reviewerLabel}
+                rows={2}
                 description={props.preview ?? props.labels.reviewerHint}
                 errorMessage={props.problem}
                 value={props.value.reviewerId}
-                onValueChange={props.on.changeReviewer}
+                // an id holds no space or line break, so a pasted one keeps only its characters
+                onValueChange={(value) => props.on.changeReviewer(value.replaceAll(/\s/g, ""))}
             />
             <CheckboxGroup
                 label={props.labels.partsLabel}

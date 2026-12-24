@@ -78,28 +78,35 @@ interface ReadyProps extends ViewSectionProps {
     readonly onRetry: () => void
 }
 
-/** Nothing measured yet: the words, the primary way in, and the two other ways as rows. */
-const FirstVisit = (props: ViewSectionProps) => (
-    <Stack gap="region">
-        <EmptyNotice
-            media={{ icon: ProfileGlyph }}
-            message={props.labels.firstVisitTitle}
-            description={props.labels.firstVisitText}
-            actionLabel={props.labels.firstVisitAction}
-            actionHref={props.labels.firstVisitHref}
-        />
-        {(props.view.firstVisit ?? []).length === 0 ? null : (
-            <Section
-                kind="list"
-                title={props.labels.firstVisitOthers}
-                headingLevel={2}
-                isLoading={props.isLoading}
-                items={props.view.firstVisit ?? []}
-                empty={null}
-            />
-        )}
-    </Stack>
-)
+/**
+ * Nothing measured yet: the words, the primary way in, and the two other ways as rows. With no other way the notice is the whole
+ * page, so it takes the page's size and place.
+ */
+const FirstVisit = (props: ViewSectionProps) => {
+    const others = props.view.firstVisit ?? []
+    const notice = {
+        media: { icon: ProfileGlyph },
+        message: props.labels.firstVisitTitle,
+        description: props.labels.firstVisitText,
+        actionLabel: props.labels.firstVisitAction,
+        actionHref: props.labels.firstVisitHref,
+    }
+    return (
+        <Stack gap="region">
+            {others.length === 0 ? <EmptyNotice scope="page" {...notice} /> : <EmptyNotice {...notice} />}
+            {others.length === 0 ? null : (
+                <Section
+                    kind="list"
+                    title={props.labels.firstVisitOthers}
+                    headingLevel={2}
+                    isLoading={props.isLoading}
+                    items={others}
+                    empty={null}
+                />
+            )}
+        </Stack>
+    )
+}
 
 /** The cards due now, standing open on top with the page's one primary. */
 const Waiting = (props: ViewSectionProps) =>

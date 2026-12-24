@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Badge, Button, Cluster, Dialog, Heading, Link, Stack, Text, Timeline } from "@starci/grammar/common"
+import { Badge, Button, Dialog, Heading, Link, Stack, Text, Timeline } from "@starci/grammar/common"
 
 /** One check of the done outcome, in words. */
 export type OutcomeCheckView = {
@@ -58,22 +58,20 @@ type OutcomePathDialogProps = {
     readonly onChoose: (id: string) => void
 }
 
-/** The steps of one stage as the entry of the timeline holds them. */
+/** The steps of one stage as the entry of the timeline holds them: the part above, the step under it, wrapping when it is long. */
 type StageStepsProps = { readonly steps: ReadonlyArray<OutcomeStepView> }
 
 const StageSteps = (props: StageStepsProps) => (
     <Stack gap="row">
         {props.steps.map((step) => (
-            <Cluster key={step.id} gap="inline" wrap>
+            <Stack key={step.id} gap="identity">
                 <Text as="span" tone="muted">
                     {step.part}
                 </Text>
                 <Text as="span">
-                    <Link variant="head" href={step.href}>
-                        {step.title}
-                    </Link>
+                    <Link href={step.href}>{step.title}</Link>
                 </Text>
-            </Cluster>
+            </Stack>
         ))}
     </Stack>
 )
@@ -114,19 +112,16 @@ const PathBody = (props: PathBodyProps) => (
     </Stack>
 )
 
-/** The footer command: follow the path, unless the learner already follows it. */
+/** The footer command: follow the path; a path the learner already follows has none, its state stands by the title. */
 type PathFooterProps = Omit<OutcomePathDialogProps, "path" | "onOpenChange" | "notice"> & {
     readonly path: OutcomePathDetailView
 }
 
-const PathFooter = (props: PathFooterProps) =>
-    props.path.isCurrent ? (
-        <Badge state="inProgress">{props.labels.current}</Badge>
-    ) : (
-        <Button variant="primary" isPending={props.isPending} onPress={() => props.onChoose(props.path.id)}>
-            {props.hasActive ? props.labels.switchTo : props.labels.choose}
-        </Button>
-    )
+const PathFooter = (props: PathFooterProps) => (
+    <Button variant="primary" isPending={props.isPending} onPress={() => props.onChoose(props.path.id)}>
+        {props.hasActive ? props.labels.switchTo : props.labels.choose}
+    </Button>
+)
 
 /** A path opened in full: how done is counted, and its stages with the parts each step opens. */
 export const OutcomePathDialog = (props: OutcomePathDialogProps) => {
@@ -138,7 +133,8 @@ export const OutcomePathDialog = (props: OutcomePathDialogProps) => {
             title={path?.title ?? ""}
             closeLabel={props.labels.close}
             size="lg"
-            footer={path === undefined ? undefined : <PathFooter {...props} path={path} />}
+            description={path?.isCurrent === true ? <Badge state="inProgress">{props.labels.current}</Badge> : undefined}
+            footer={path === undefined || path.isCurrent ? undefined : <PathFooter {...props} path={path} />}
         >
             {path === undefined ? null : (
                 <PathBody path={path} labels={props.labels} notice={path.isCurrent ? null : props.notice} />
