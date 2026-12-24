@@ -1737,7 +1737,13 @@
                 },
                 "title": "Manage StarCi Relay on the machine",
                 "summary": "Start at login, update, remove"
-            }
+            },
+            "crumb": {
+                "label": "Breadcrumb",
+                "profile": "Profile"
+            },
+            "rowMenu": "More actions for {name}",
+            "revoking": "Revoking…"
         },
         "connectAi": {
             "pageTitle": "Connect Claude / ChatGPT",

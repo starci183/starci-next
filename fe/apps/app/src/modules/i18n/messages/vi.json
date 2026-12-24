@@ -1737,7 +1737,13 @@
                 },
                 "title": "Quản lý StarCi Relay trên máy",
                 "summary": "Tự chạy khi đăng nhập, cập nhật, gỡ"
-            }
+            },
+            "crumb": {
+                "label": "Đường dẫn",
+                "profile": "Hồ sơ"
+            },
+            "rowMenu": "Thao tác khác với {name}",
+            "revoking": "Đang thu hồi…"
         },
         "connectAi": {
             "pageTitle": "Kết nối Claude / ChatGPT",
