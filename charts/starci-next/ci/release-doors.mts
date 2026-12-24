@@ -1,6 +1,6 @@
 // release-doors.mts - asks a new server the public questions of a deployed unit BEFORE its public names lead there.
 //
-// usage: node scripts/integration/release-doors.mts --env <staging/app|prod/app> --address <http://host:port>
+// usage: node charts/starci-next/ci/release-doors.mts --env <staging/app|prod/app> --address <http://host:port>
 //   address: where the ingress of the new server answers, such as http://127.0.0.1:30080 through an ssh forward. No name is looked up: each request
 //   goes to this address and carries the public host name, as the edge will send it.
 // Every check must pass within its time, or the exit code is 1. The first one tells the new release from the single service of v0.0.13, so that an

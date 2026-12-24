@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # grant.sh <staging|prod> <your ssh login on the k3s machine> <public host> <public port> [--dry-run] [--harden-ssh]
-#   scripts/deploy-access/grant.sh staging next-app next.example.org 2222 --dry-run
+#   charts/starci-next/ci/deploy-access/grant.sh staging next-app next.example.org 2222 --dry-run
 # Run by the owner, once per unit, from this repository's folder. Your own login must reach the machine and have sudo; the public host and port are
 # what GitHub's servers will use to reach the SSH of the same machine.
 # It makes two keys (CI, operator), runs server.sh there with their public halves, tries the new login over the public address, and seals the two logins as
@@ -19,7 +19,7 @@ case "$name" in staging | prod) ;; *) echo 'the first word is staging or prod' >
 [[ $host =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ && $port =~ ^[0-9]{1,5}$ ]] || { echo 'the public address is a host name and a port' >&2; exit 2; }
 user=deploy-next-$name
 here=$(cd "$(dirname "$0")" && pwd)
-cd "$here/../.."
+cd "$here/../../../.."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
