@@ -1,7 +1,11 @@
+import type { DynamicModule } from "@nestjs/common"
 import { Test, type TestingModule } from "@nestjs/testing"
 import { EnvSource } from "@modules/platform/config"
 import { AppModule } from "../../../../apps/career-worker/src/app.module"
 import { readCareerWorkerEnv } from "../../../../apps/career-worker/src/career-worker.env"
+
+/** The root module `main.ts` of career-worker boots, over the environment it is given. */
+export const rootOf = (env: EnvSource): DynamicModule => AppModule.register(readCareerWorkerEnv(env))
 
 /**
  * The root the worker boots, composed by `starci app check` (hfs.json sides.be.apps[].boot, R448): the real options read from
