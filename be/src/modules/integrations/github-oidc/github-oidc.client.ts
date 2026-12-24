@@ -2,7 +2,7 @@ import type { JsonWebKey } from "node:crypto"
 import type { Clock } from "@modules/platform/clock"
 import type { Logger } from "@modules/platform/logging"
 import { isRecord } from "@modules/platform/primitives"
-import type { GithubKeysHttp, GithubOidcVerifier, GithubRunClaim, GithubRunVerdict } from "./github-oidc.contracts"
+import type { GithubKeysHttp, GithubOidcVerifier, GithubRun, GithubRunVerdict } from "./github-oidc.contracts"
 import { GithubOidcLogEvent } from "./github-oidc.log-events"
 import { attestationOf, GITHUB_OIDC_JWKS_URL, namesUnknownKey } from "./github-oidc.policy"
 
@@ -22,6 +22,8 @@ export interface GithubOidcVerifierConfig {
     readonly clock: Clock
     /** Told the reason, never a token, when the keys could not be read. */
     readonly logger: Logger | undefined
+    /** The audience the app asks its runs to request their token for. */
+    readonly audience: string
 }
 
 /** GitHub's signing keys and when they were read. */
@@ -43,7 +45,7 @@ const keysOf = (status: number, body: unknown): ReadonlyArray<JsonWebKey> | null
  * `unavailable`: old keys are never used past their hour, and no caller may take that for an attested run.
  */
 export const createGithubOidcVerifier = (config: GithubOidcVerifierConfig): GithubOidcVerifier => {
-    const { http, clock, logger } = config
+    const { http, clock, logger, audience } = config
     let held: HeldKeys | null = null
     let reading: Promise<HeldKeys | null> | null = null
 
@@ -80,7 +82,8 @@ export const createGithubOidcVerifier = (config: GithubOidcVerifierConfig): Gith
     const ageOf = (keys: HeldKeys): number => clock.now().getTime() - keys.fetchedAt
 
     return {
-        async verify(claim: GithubRunClaim): Promise<GithubRunVerdict> {
+        async verify(run: GithubRun): Promise<GithubRunVerdict> {
+            const claim = { ...run, audience }
             const current = held !== null && ageOf(held) < KEYS_MAX_AGE_MS ? held : await refresh()
             if (current === null) return { kind: "refused", reason: "unavailable" }
             const nowS = Math.floor(clock.now().getTime() / 1000)

@@ -3,5 +3,6 @@ export { GITHUB_OIDC_ISSUER } from "./github-oidc.policy"
 export type {
     GithubKeysHttp,
     GithubOidcVerifier,
-    GithubRunRefusal,
+    GithubRun,
+    GithubRunVerdict,
 } from "./github-oidc.contracts"

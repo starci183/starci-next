@@ -41,7 +41,6 @@ const claimOf = (kid = "k1", pair = first) => {
     const signature = sign("RSA-SHA256", Buffer.from(`${head}.${body}`), pair.privateKey).toString("base64url")
     return {
         token: `${head}.${body}.${signature}`,
-        audience: "starci-next",
         repository: "learner/agent",
         repositoryId: null,
         commit: COMMIT,
@@ -59,7 +58,7 @@ const build = async () => {
     const logger = mock<Logger>()
     const moduleRef = await Test.createTestingModule({
         providers: [
-            { provide: VERIFIER, useFactory: () => createGithubOidcVerifier({ http, clock, logger }) },
+            { provide: VERIFIER, useFactory: () => createGithubOidcVerifier({ http, clock, logger, audience: "starci-next" }) },
         ],
     }).compile()
     return { verifier: moduleRef.get<GithubOidcVerifier>(VERIFIER), http, clock, logger }

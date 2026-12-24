@@ -1,12 +1,10 @@
 /** Why GitHub does not vouch for a run: its keys could not be read, the token is not one it signed for this app, or the token names something else. */
 export type GithubRunRefusal = "unavailable" | "token" | "repository" | "commit" | "run"
 
-/** What a GitHub Actions OIDC token must say for a CI run to be attested. */
-export interface GithubRunClaim {
+/** A CI run to be attested: its token and what that must name. */
+export interface GithubRun {
     /** The token the run sent. */
     readonly token: string
-    /** The audience the token must have been issued for. */
-    readonly audience: string
     /** The bound repository, `owner/name`. */
     readonly repository: string
     /** GitHub's id of the bound repository, or null before the first attested run. */
@@ -15,6 +13,12 @@ export interface GithubRunClaim {
     readonly commit: string
     /** The run and its attempt, `<run_id>-<run_attempt>`. */
     readonly runId: string
+}
+
+/** What a GitHub Actions OIDC token must say for a CI run to be attested. */
+export interface GithubRunClaim extends GithubRun {
+    /** The audience the token must have been issued for. */
+    readonly audience: string
 }
 
 /** A run GitHub vouches for. */
@@ -65,5 +69,5 @@ export interface GithubKeysHttp {
 /** Checks a CI run against the OIDC token GitHub Actions gave it. */
 export interface GithubOidcVerifier {
     /** Answers whether GitHub vouches for the run; it never throws, and a check it cannot make is `unavailable`. */
-    verify(claim: GithubRunClaim): Promise<GithubRunVerdict>
+    verify(run: GithubRun): Promise<GithubRunVerdict>
 }

@@ -14,7 +14,6 @@ import { DEFAULT_CI_OIDC_AUDIENCE } from "./project-repository.service"
  * and the run id with the shared GitHub verifier. GitHub unreachable leaves the run signed-only (`unavailable`), never a throw.
  */
 export class GithubOidcClient implements CiAttestationVerifier {
-    private readonly audience: string
     private readonly verifier: GithubOidcVerifier
 
     constructor(
@@ -23,13 +22,13 @@ export class GithubOidcClient implements CiAttestationVerifier {
         @InjectProjectOptions() options: ProjectOptions,
         @Optional() @InjectLogger() logger?: Logger,
     ) {
-        this.audience = options.ciOidcAudience ?? DEFAULT_CI_OIDC_AUDIENCE
-        this.verifier = createGithubOidcVerifier({ http, clock, logger })
+        const audience = options.ciOidcAudience ?? DEFAULT_CI_OIDC_AUDIENCE
+        this.verifier = createGithubOidcVerifier({ http, clock, logger, audience })
     }
 
     /** Attests the run, or answers why it stays signed-only. */
     async attest(request: CiAttestationRequest): Promise<CiAttestation> {
-        const verdict = await this.verifier.verify({ ...request, audience: this.audience })
+        const verdict = await this.verifier.verify(request)
         return verdict.kind === "attested" ? verdict : { kind: "signed-only", reason: verdict.reason }
     }
 }
