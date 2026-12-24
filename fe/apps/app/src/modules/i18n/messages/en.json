@@ -1939,6 +1939,7 @@
                 "repoPlaceholder": "owner/repo-name",
                 "repoBind": "Connect repo",
                 "repoFailed": "Could not connect this repo. Check the name looks like owner/repo.",
+                "repoMissing": "Enter the GitHub repo as owner/repo before you connect it.",
                 "repoAudienceLabel": "Workflow audience",
                 "repoAudienceDescription": "The CI workflow of the repo must ask for an OIDC token with this audience.",
                 "errorTitle": "Could not load this build",

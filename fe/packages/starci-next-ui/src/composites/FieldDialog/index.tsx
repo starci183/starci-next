@@ -15,8 +15,6 @@ type FieldDialogProps = {
     readonly placeholder?: string
     readonly value: string
     readonly isSaving: boolean
-    /** Why the text cannot be saved yet; absent when it can. */
-    readonly blockedReason?: string
     /** What is wrong with the text that was sent, said under the field. */
     readonly problem?: string
     readonly onValueChange: (value: string) => void
@@ -55,9 +53,6 @@ export const FieldDialog = (props: FieldDialogProps) => (
                 <Button
                     variant="primary"
                     isPending={props.isSaving}
-                    {...(props.blockedReason === undefined
-                        ? {}
-                        : { isDisabled: true, disabledReason: props.blockedReason })}
                     onPress={() => {
                         if (props.onSave()) close()
                     }}

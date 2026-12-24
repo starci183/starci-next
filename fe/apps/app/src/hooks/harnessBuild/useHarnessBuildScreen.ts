@@ -38,6 +38,7 @@ export type HarnessBuildLabels = {
     readonly repoPlaceholder: string
     readonly repoBind: string
     readonly repoFailed: string
+    readonly repoMissing: string
     readonly repoAudienceLabel: string
     readonly repoAudienceDescription: string
     readonly repoCancel: string
@@ -67,7 +68,7 @@ type HarnessBuildScreenProps = {
         readonly isOnlyOpen: boolean
         readonly repository: string
         readonly isBinding: boolean
-        readonly isBindFailed: boolean
+        readonly bindProblem: "missing" | "failed" | undefined
         readonly isRepositoryOpen: boolean
     }
 
@@ -105,6 +106,7 @@ const buildLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.build">
     repoPlaceholder: t("repoPlaceholder"),
     repoBind: t("repoBind"),
     repoFailed: t("repoFailed"),
+    repoMissing: t("repoMissing"),
     repoAudienceLabel: t("repoAudienceLabel"),
     repoAudienceDescription: t("repoAudienceDescription"),
     repoCancel: t("repoCancel"),
@@ -126,7 +128,7 @@ export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => 
     const read = useQueryHarnessBuildSwr(route.buildId, locale)
     const [isOnlyOpen, setIsOnlyOpen] = useState(false)
     const [repository, setRepository] = useState("")
-    const [isBindFailed, setIsBindFailed] = useState(false)
+    const [bindProblem, setBindProblem] = useState<"missing" | "failed" | undefined>(undefined)
     const [isRepositoryOpen, setIsRepositoryOpen] = useState(false)
     const binder = useMutateBindHarnessBuildSwr()
     useDocumentTitle(read.data?.title)
@@ -163,29 +165,34 @@ export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => 
             isOnlyOpen,
             repository,
             isBinding: binder.isMutating,
-            isBindFailed,
+            bindProblem,
             isRepositoryOpen,
         },
         on: {
             retry: () => void read.mutate(),
             setOnlyOpen: setIsOnlyOpen,
             openRepository: (isOpen) => {
-                setIsBindFailed(false)
+                setBindProblem(undefined)
                 setIsRepositoryOpen(isOpen)
             },
             changeRepository: (value) => {
                 setRepository(value)
-                setIsBindFailed(false)
+                setBindProblem(undefined)
             },
             bind: () => {
-                setIsBindFailed(false)
+                // The button stays pressable: an empty field is said at the field when it is pressed.
+                if (repository.trim() === "") {
+                    setBindProblem("missing")
+                    return
+                }
+                setBindProblem(undefined)
                 binder
                     .trigger({ buildId: route.buildId, repository: repository.trim() })
                     .then(() => {
                         setIsRepositoryOpen(false)
                         return read.mutate()
                     })
-                    .catch(() => setIsBindFailed(true))
+                    .catch(() => setBindProblem("failed"))
             },
         },
     }

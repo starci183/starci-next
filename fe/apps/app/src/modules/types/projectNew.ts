@@ -18,7 +18,6 @@ export type ProjectNewLabels = {
     readonly deployedHint: string
     readonly submit: string
     readonly submitting: string
-    readonly submitNeedsName: string
     readonly cancel: string
     readonly initTitle: string
     readonly initNote: string

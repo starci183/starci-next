@@ -254,6 +254,16 @@ const BuildBody = (props: RegionProps) => {
     )
 }
 
+
+/** What the bind dialog says under its field: the field was empty, or the server refused the repository; nothing before a press. */
+const bindProblemOf = (
+    problem: "missing" | "failed" | undefined,
+    labels: Pick<HarnessBuildBaseProps["props"]["labels"], "repoMissing" | "repoFailed">,
+): string | undefined => {
+    if (problem === undefined) return undefined
+    return problem === "missing" ? labels.repoMissing : labels.repoFailed
+}
+
 /** Draws one build of part 1; a build that could not be read is the whole page, with the way back to the list. */
 export const HarnessBuildBase = (props: HarnessBuildBaseProps) => {
     const { header, slot, placeholder, slotLabels, pageNotice } = props.props
@@ -278,7 +288,7 @@ export const HarnessBuildBase = (props: HarnessBuildBaseProps) => {
                 repository={props.props.repository}
                 isOpen={props.props.isRepositoryOpen}
                 isBinding={props.props.isBinding}
-                problem={props.props.isBindFailed ? props.props.labels.repoFailed : undefined}
+                problem={bindProblemOf(props.props.bindProblem, props.props.labels)}
                 onOpenChange={props.on.openRepository}
                 onRepositoryChange={props.on.changeRepository}
                 onBind={props.on.bind}

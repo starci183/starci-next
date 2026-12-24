@@ -24,6 +24,8 @@ interface ProjectNewData {
     readonly issueWords: string
     /** What is wrong with the repo address, said under its field; undefined when nothing is. */
     readonly repoProblem: string | undefined
+    /** That the project still needs a name, said under its field once create is pressed; undefined when nothing is. */
+    readonly nameProblem: string | undefined
     readonly created: ProjectCreatedView | undefined
 }
 
@@ -120,7 +122,13 @@ const Form = (props: FormProps) => {
     const { labels, state } = props.props
     return (
         <Section ariaLabel={labels.infoLabel}>
-            <TextField id="name" label={labels.name} placeholder={labels.namePlaceholder} {...props} />
+            <TextField
+                id="name"
+                label={labels.name}
+                placeholder={labels.namePlaceholder}
+                problem={props.props.nameProblem}
+                {...props}
+            />
             <Kind {...props} />
             {state.kind === "agent" ? (
                 <Choice id="track" label={labels.trackLabel} options={props.props.tracks} {...props} />
@@ -139,8 +147,6 @@ const Form = (props: FormProps) => {
                     variant="primary"
                     startGlyph="plus"
                     isPending={props.props.isCreating}
-                    isDisabled={state.name.trim() === "" || props.props.isCreating}
-                    disabledReason={props.props.isCreating ? labels.submitting : labels.submitNeedsName}
                     onPress={props.on.submit}
                 >
                     {props.props.isCreating ? labels.submitting : labels.submit}
@@ -149,9 +155,6 @@ const Form = (props: FormProps) => {
                     {labels.cancel}
                 </Button>
             </Cluster>
-            {state.name.trim() === "" && !props.props.isCreating ? (
-                <Text role="caption">{labels.submitNeedsName}</Text>
-            ) : null}
         </Section>
     )
 }

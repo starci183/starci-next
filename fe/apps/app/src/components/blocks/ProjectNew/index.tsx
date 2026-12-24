@@ -65,7 +65,6 @@ export const ProjectNew = () => {
                     runNote: t("new.runNote"),
                     submit: t("new.submit"),
                     submitting: t("new.submitting"),
-                    submitNeedsName: t("new.submitNeedsName"),
                     cancel: t("new.cancel"),
                     createdTitle: t("new.createdTitle"),
                     createdText: t("new.createdText"),
@@ -90,6 +89,7 @@ export const ProjectNew = () => {
                 isCreating: form.isPending,
                 issueWords: issueWordsOf(t, form.issue),
                 repoProblem: form.isRepoRefused ? t("detail.repoNotGithub") : undefined,
+                nameProblem: form.isNameMissing ? t("new.submitNeedsName") : undefined,
                 created:
                     form.created === undefined
                         ? undefined

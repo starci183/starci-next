@@ -1939,6 +1939,7 @@
                 "repoPlaceholder": "owner/ten-repo",
                 "repoBind": "Kết nối repo",
                 "repoFailed": "Không kết nối được repo này. Kiểm tra tên có dạng owner/repo.",
+                "repoMissing": "Nhập repo GitHub dạng owner/ten-repo trước khi kết nối.",
                 "repoAudienceLabel": "Audience của workflow",
                 "repoAudienceDescription": "Workflow CI của repo phải xin token OIDC với audience này.",
                 "errorTitle": "Không tải được bản build này",

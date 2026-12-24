@@ -109,6 +109,7 @@ export interface HarnessBuildLabels {
     readonly repoPlaceholder: string
     readonly repoBind: string
     readonly repoFailed: string
+    readonly repoMissing: string
     readonly repoAudienceLabel: string
     readonly repoAudienceDescription: string
     readonly repoCancel: string
@@ -129,7 +130,8 @@ export interface HarnessBuildData {
     readonly isOnlyOpen: boolean
     readonly repository: string
     readonly isBinding: boolean
-    readonly isBindFailed: boolean
+    /** What went wrong with the last bind: the field was empty, or the server refused it. */
+    readonly bindProblem: "missing" | "failed" | undefined
     readonly isRepositoryOpen: boolean
 }
 

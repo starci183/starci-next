@@ -46,8 +46,10 @@ const RepoEditor = (props: RepoCardProps) => {
             placeholder={labels.repoPlaceholder}
             value={fields.repo}
             isSaving={props.busy.isAttaching}
-            {...(fields.repo.trim() === "" ? { blockedReason: labels.saveRepoNeedsUrl } : {})}
-            {...(fields.isRepoRefused ? { problem: labels.repoNotGithub } : {})}
+            // The save stays pressable: an empty or foreign address is said at the field when it is pressed.
+            {...(fields.isRepoRefused
+                ? { problem: fields.repo.trim() === "" ? labels.saveRepoNeedsUrl : labels.repoNotGithub }
+                : {})}
             onValueChange={props.on.repo}
             onOpen={() => props.on.repo(view.repo)}
             onCancel={() => props.on.repo(view.repo)}
