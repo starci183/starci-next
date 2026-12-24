@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Input, Stack, Text, Textarea } from "@starci/grammar/common"
+import { Alert, Button, Dialog, Form, Input, Textarea } from "@starci/grammar/common"
 import type { ConceptDraftView } from "../ConceptDrawer/types"
 
 /** The fixed words of the two editors of a concept page. */
@@ -113,17 +113,18 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                     />
                 }
             >
-                <Stack gap="row">
+                <Form label={labels.pointerTitle} onSubmit={() => props.on.savePointer()} isPending={props.isBusy}>
                     <Field field="location" label={labels.location} props={props} />
                     <Field field="endpoint" label={labels.endpoint} props={props} />
                     <Field field="sampleBody" label={labels.sampleBody} props={props} />
                     {issue}
-                </Stack>
+                </Form>
             </Dialog>
             <Dialog
                 isOpen={props.editor === "explain"}
                 onOpenChange={onOpenChange}
                 title={labels.explainTitle}
+                description={labels.explainText}
                 closeLabel={labels.close}
                 footer={
                     <EditorFooter
@@ -134,12 +135,11 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                     />
                 }
             >
-                <Stack gap="row">
-                    <Text tone="muted">{labels.explainText}</Text>
+                <Form label={labels.explainTitle} onSubmit={() => props.on.explain()} isPending={props.isBusy}>
                     <Field field="excerpt" label={labels.excerpt} rows={8} props={props} />
                     <Field field="explanation" label={labels.explanation} rows={3} props={props} />
                     {issue}
-                </Stack>
+                </Form>
             </Dialog>
         </>
     )

@@ -4,6 +4,7 @@ import {
     Button,
     Cluster,
     CopyField,
+    Form,
     Input,
     Page,
     RadioGroup,
@@ -47,6 +48,8 @@ type FieldProps = {
     readonly description?: string
     readonly placeholder?: string
     readonly problem?: string | undefined
+    /** The one field the project cannot be created without: marked as asked for, the others stay unmarked. */
+    readonly isRequired?: boolean
     readonly props: ProjectNewBaseProps["props"]
     readonly on: ProjectNewBaseProps["on"]
 }
@@ -63,6 +66,7 @@ const TextField = (props: FieldProps) => (
         onValueChange={(value) => props.on.set(props.id, value)}
         isInvalid={props.problem !== undefined}
         errorMessage={props.problem}
+        {...(props.isRequired === true ? { isRequired: true } : {})}
         {...(props.description === undefined ? {} : { description: props.description })}
         {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
     />
@@ -117,11 +121,19 @@ type InitPanelProps = {
     readonly runCommand?: string | undefined
 }
 
-/** The form: name, kind (and the agent tool of an agent), the repo, the deploy address, and the create action. */
-const Form = (props: FormProps) => {
+/**
+ * The form: name, kind (and the agent tool of an agent), the repo, the deploy address, and the create action. The Grammar form
+ * spaces the fields (FIELD-3).
+ */
+const CreateForm = (props: FormProps) => {
     const { labels, state } = props.props
     return (
-        <Section ariaLabel={labels.infoLabel}>
+        <Form
+            label={labels.infoLabel}
+            validationBehavior="aria"
+            isPending={props.props.isCreating}
+            onSubmit={() => props.on.submit()}
+        >
             <TextField
                 id="name"
                 label={labels.name}
@@ -143,19 +155,14 @@ const Form = (props: FormProps) => {
             <TextField id="deployedUrl" label={labels.deployed} description={labels.deployedHint} {...props} />
             {props.props.issueWords === "" ? null : <Alert tone="negative" title={props.props.issueWords} />}
             <Cluster gap="inline" wrap>
-                <Button
-                    variant="primary"
-                    startGlyph="plus"
-                    isPending={props.props.isCreating}
-                    onPress={props.on.submit}
-                >
+                <Button variant="primary" type="submit" startGlyph="plus" isPending={props.props.isCreating}>
                     {props.props.isCreating ? labels.submitting : labels.submit}
                 </Button>
                 <Button variant="border" href={props.props.projectsHref}>
                     {labels.cancel}
                 </Button>
             </Cluster>
-        </Section>
+        </Form>
     )
 }
 
@@ -249,7 +256,7 @@ export const ProjectNewBase = (props: ProjectNewBaseProps) => {
         >
             {created === undefined ? (
                 <Stack gap="region">
-                    <Form props={props.props} on={props.on} />
+                    <CreateForm props={props.props} on={props.on} />
                     <Accordion
                         label={labels.initTitle}
                         items={[
