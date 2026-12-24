@@ -7,13 +7,13 @@
 # db/ migrations, and compiled be/dist. No secret is built in: credentials are mounted at run time and .dockerignore
 # keeps them out of the build context.
 
-FROM node:22.20.0-alpine3.22@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af AS manifests
+FROM node:26.3.0-alpine3.22@sha256:c7932b9e5e337b0e733d6e16abc1b0e104759e8b05e59ed56586cce967d26dfe AS manifests
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY fe fe
 RUN find fe -type f ! -name package.json -delete
 
-FROM node:22.20.0-alpine3.22@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af AS build
+FROM node:26.3.0-alpine3.22@sha256:c7932b9e5e337b0e733d6e16abc1b0e104759e8b05e59ed56586cce967d26dfe AS build
 WORKDIR /app
 COPY --from=manifests /app ./
 COPY hfs.json hfs.json
@@ -37,7 +37,7 @@ COPY be/src be/src
 COPY be/apps/cli be/apps/cli
 RUN npm run build:be
 
-FROM node:22.20.0-alpine3.22@sha256:dbcedd8aeab47fbc0f4dd4bffa55b7c3c729a707875968d467aaaea42d6225af AS runtime
+FROM node:26.3.0-alpine3.22@sha256:c7932b9e5e337b0e733d6e16abc1b0e104759e8b05e59ed56586cce967d26dfe AS runtime
 WORKDIR /app
 ENV NODE_ENV=production NPM_CONFIG_UPDATE_NOTIFIER=false
 
