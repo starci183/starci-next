@@ -22,7 +22,9 @@ parts:
     title: "bảng Những file bạn sửa: nhãn relay, code kèm tên file và nút Sao chép (ô chọn file đứng đầu
       khi có hơn một file), hai tab Kết quả và Log, trạng thái ca, giờ đồng bộ"
   ca-mo-khong-dat:
-    title: "ca 1 mở ghi Không đạt: chuyện xảy ra, điều kiện, lệnh chạy ca kèm nút chép, hàng Kẹt quá đóng"
+    title: "ca 1 mở ghi Không đạt: chuyện xảy ra, chưa sửa thì hỏng, điều kiện, cách sửa còn khoá, lệnh chạy ca kèm nút chép, hàng Kẹt quá đóng"
+  ca-mo-loi-giai:
+    title: "ca 1 đã mở lời giải: chuyện xảy ra, hỏng ở đâu, cách sửa kèm hai khối Trước và Sau, ý chính"
   ca-dong:
     title: hai ca còn lại đóng
   bang-file-khong-dat:
@@ -61,6 +63,17 @@ shapes:
       - ca lỗi khi chạy
     at: /essentials/c1/l1?page=unhappy
     data: essentials/course-case-loop-loop-failing
+  loop-solved:
+    title: Vòng ca sự cố, đã mở lời giải
+    has:
+      - dau-bai-lab
+      - cau-dan
+      - ca-mo-loi-giai
+      - ca-dong
+      - dong-tien-do
+      - bang-file-khong-dat
+    at: /essentials/c1/l1?page=unhappy
+    data: essentials/course-case-loop-loop-solved
   loop-waiting:
     title: Vòng ca, lab chưa dựng
     has:

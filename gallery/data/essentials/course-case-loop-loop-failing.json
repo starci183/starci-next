@@ -1,5 +1,28 @@
 {
   "mock": {
+    "CourseLessonBeforeAfter": {
+      "data": {
+        "courseLesson": {
+          "lessonId": "l1",
+          "happy": [],
+          "unhappy": [
+            {
+              "id": "u1",
+              "beforeAfter": {
+                "before": {
+                  "steps": ["Nhận request thanh toán", "Trừ tiền ngay", "Ghi đơn rồi trả kết quả"],
+                  "result": "Request gửi lại bị trừ tiền thêm lần nữa.",
+                  "damage": "Khách bị trừ tiền hai lần."
+                },
+                "after": null,
+                "fix": null,
+                "idea": null
+              }
+            }
+          ]
+        }
+      }
+    },
     "CourseCases": {
       "data": {
         "courseCases": {
@@ -773,18 +796,18 @@
       ["data.courseLesson.happy.2.beforeAfter.after.gain", "Khách không mất tiền cho món đã hết."],
       ["data.courseLesson.happy.2.beforeAfter.fix", "Hoàn tiền bằng một bước bù."],
       ["data.courseLesson.happy.2.beforeAfter.idea", "Lưu khoá của mỗi request trước khi trừ tiền."],
-      ["data.courseLesson.unhappy.0.beforeAfter.before.steps.0", "Đọc khoá của request"],
-      ["data.courseLesson.unhappy.0.beforeAfter.before.steps.1", "Ghi đơn và khoá trong một transaction"],
-      ["data.courseLesson.unhappy.0.beforeAfter.before.steps.2", "Trả lại kết quả cũ nếu khoá đã có"],
-      ["data.courseLesson.unhappy.0.beforeAfter.before.result", "Bấm mấy lần cũng chỉ trừ một lần."],
+      ["data.courseLesson.unhappy.0.beforeAfter.before.steps.0", "Nhận request thanh toán"],
+      ["data.courseLesson.unhappy.0.beforeAfter.before.steps.1", "Trừ tiền ngay"],
+      ["data.courseLesson.unhappy.0.beforeAfter.before.steps.2", "Ghi đơn rồi trả kết quả"],
+      ["data.courseLesson.unhappy.0.beforeAfter.before.result", "Request gửi lại bị trừ tiền thêm lần nữa."],
       ["data.courseLesson.unhappy.0.beforeAfter.before.damage", "Khách bị trừ tiền hai lần."],
       ["data.courseLesson.unhappy.0.beforeAfter.after.steps.0", "Đọc khoá của request"],
       ["data.courseLesson.unhappy.0.beforeAfter.after.steps.1", "Ghi đơn và khoá trong một transaction"],
       ["data.courseLesson.unhappy.0.beforeAfter.after.steps.2", "Trả lại kết quả cũ nếu khoá đã có"],
-      ["data.courseLesson.unhappy.0.beforeAfter.after.result", "Bấm mấy lần cũng chỉ trừ một lần."],
+      ["data.courseLesson.unhappy.0.beforeAfter.after.result", "Request gửi lại nhận kết quả của lần đầu."],
       ["data.courseLesson.unhappy.0.beforeAfter.after.gain", "Bấm mấy lần cũng chỉ trừ một lần."],
       ["data.courseLesson.unhappy.0.beforeAfter.fix", "Lưu khoá của mỗi request trước khi trừ tiền."],
-      ["data.courseLesson.unhappy.0.beforeAfter.idea", "Lưu khoá của mỗi request trước khi trừ tiền."],
+      ["data.courseLesson.unhappy.0.beforeAfter.idea", "Request gửi lại phải cho cùng một kết quả."],
       ["data.courseLesson.unhappy.1.beforeAfter.before.steps.0", "Đọc khoá của request"],
       ["data.courseLesson.unhappy.1.beforeAfter.before.steps.1", "Ghi đơn và khoá trong một transaction"],
       ["data.courseLesson.unhappy.1.beforeAfter.before.steps.2", "Trả lại kết quả cũ nếu khoá đã có"],
