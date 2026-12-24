@@ -105,15 +105,11 @@ const caseOutcomeOf = (passed: boolean | null): HarnessE2eCaseView["outcome"] =>
 }
 
 /** One e2e test from its newest result: green, red, or never run. */
-const caseOf = (
-    why: string,
-    each: HarnessBuildQuery["harnessBuild"]["stages"][number]["e2e"][number],
-): HarnessE2eCaseView => ({
+const caseOf = (each: HarnessBuildQuery["harnessBuild"]["stages"][number]["e2e"][number]): HarnessE2eCaseView => ({
     id: each.id,
     // The content gives the title; a case without one keeps its id, the name the test report carries.
     title: each.title ?? each.id,
     outcome: caseOutcomeOf(each.passed),
-    detail: each.passed === false ? why : "",
 })
 
 const stageOutcomeOf = (total: number, passed: number, hasRed: boolean): HarnessStageView["outcome"] => {
@@ -123,7 +119,8 @@ const stageOutcomeOf = (total: number, passed: number, hasRed: boolean): Harness
 
 /** One stage with its e2e cases and steps. */
 const stageOf = (stage: HarnessBuildQuery["harnessBuild"]["stages"][number], isLocked: boolean): HarnessStageView => {
-    const cases = stage.e2e.map((each) => caseOf(stage.lastWhy ?? "", each))
+    // The server keeps one reason per stage, so it is said once for the stage, never copied onto each red case.
+    const cases = stage.e2e.map((each) => caseOf(each))
     const passed = cases.filter((each) => each.outcome === "green").length
     const hasRed = cases.some((each) => each.outcome === "red")
     return {
@@ -136,6 +133,7 @@ const stageOf = (stage: HarnessBuildQuery["harnessBuild"]["stages"][number], isL
         ranAt: stage.lastRunAt ?? "",
         isLocked,
         proof: stage.state === "PROVED" || stage.state === "PRACTISING" ? stage.state : "NONE",
+        why: hasRed ? (stage.lastWhy ?? "") : "",
         cases,
         steps: stage.steps.map((step) => textOf(step)),
     }
@@ -195,6 +193,7 @@ export const guideOf = (guide: HarnessGuideQuery["harnessGuide"]): HarnessGuideV
     summary: guide.summary,
     sections: guide.sections.map((section) => textOf(section)),
     probes: guide.probes.map((probe) => probeOf(probe)),
+    fixSection: (guide.sections.find((section) => section.run.length > 0) ?? guide.sections[0])?.id ?? "",
 })
 
 /** The articles of part 3 as list rows. */

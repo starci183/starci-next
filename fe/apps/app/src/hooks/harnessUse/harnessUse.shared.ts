@@ -20,13 +20,14 @@ export type HarnessUseWords = {
     readonly notRunCount: (count: number) => string
     readonly conditionCount: (count: number) => string
     readonly fix: string
+    /** The headline of a failing condition: says the condition is not met, so its name never reads as a fact. */
+    readonly failing: (title: string) => string
     readonly never: string
     readonly when: (iso: string) => string
 }
 
 /** The words of the machine check on the Use page. */
 export type HarnessMachineWords = Omit<HarnessUseWords, "never" | "probesSummary"> & {
-    readonly failing: (title: string) => string
     readonly neverTitle: string
     readonly allPassed: (total: number) => string
     readonly somePassed: (passed: number, total: number) => string
@@ -63,10 +64,11 @@ export const guideItemsOf = (
 const probeItemOf = (
     probe: HarnessProbeView,
     tool: HarnessTool,
-    words: Pick<HarnessUseWords, "common" | "fix">,
+    words: Pick<HarnessUseWords, "common" | "fix" | "failing">,
 ): HarnessProbeItemView => ({
     id: probe.id,
     title: probe.title,
+    headline: probe.outcome === "fail" ? words.failing(probe.title) : probe.title,
     detail: probe.detail,
     outcome: words.common.probes[probe.outcome],
     state: PROBE_STATES[probe.outcome],
@@ -133,7 +135,7 @@ export const machineOf = (doctor: HarnessDoctorView, words: HarnessMachineWords)
                 ? calm
                 : {
                       tone: "negative",
-                      title: words.failing(lead.title),
+                      title: lead.headline,
                       description: lead.detail,
                       fixLabel: lead.fixLabel,
                       fixHref: lead.fixHref,
@@ -159,6 +161,7 @@ export const HARNESS_DOCTOR_PLACEHOLDER: HarnessDoctorPanelView = {
     probes: [1, 2, 3].map((n) => ({
         id: `p${n}`,
         title: "",
+        headline: "",
         detail: "",
         outcome: "",
         state: undefined,

@@ -73,6 +73,8 @@ export type ProjectConceptLabels = {
     readonly milestoneHref: string
     readonly notFound: string
     readonly notFoundText: string
+    /** The page title while the concept is not on its milestone: what was asked for, never a step of the trail. */
+    readonly fallbackTitle: string
     readonly back: string
     readonly slotsTitle: string
     readonly detailsLabel: string
@@ -107,8 +109,11 @@ export type ProjectConceptLabels = {
     readonly questionLabel: string
     readonly pointerTitle: string
     readonly location: string
+    readonly locationHint: string
     readonly endpoint: string
+    readonly endpointHint: string
     readonly sampleBody: string
+    readonly sampleBodyHint: string
     readonly savePointer: string
     readonly savingPointer: string
     readonly explainTitle: string

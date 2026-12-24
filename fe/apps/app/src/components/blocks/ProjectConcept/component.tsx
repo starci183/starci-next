@@ -20,12 +20,19 @@ import {
 
 const blank = (width: number): string => "\u00a0".repeat(width)
 
+/** The project and milestone the trail names while the concept is not found; empty while they are unknown. */
+interface MissingTrail {
+    readonly projectName: string
+    readonly milestoneTitle: string
+}
+
 interface ProjectConceptData {
     readonly slot: DataSlot<ProjectConceptView>
     readonly placeholder: ProjectConceptView
     readonly slotLabels: SlotLabels
     readonly labels: ProjectConceptLabels
     readonly isNotFound: boolean
+    readonly missingTrail: MissingTrail
     readonly draft: ConceptDraftView
     readonly isBusy: boolean
     readonly isProbing: boolean
@@ -135,8 +142,23 @@ const ConceptFailed = (props: ConceptFailedProps) => {
 export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
     const { labels, slot } = props.props
     if (props.props.isNotFound) {
+        const { projectName, milestoneTitle } = props.props.missingTrail
+        const known = [
+            ...(projectName === "" ? [] : [{ id: "project", label: projectName, href: labels.projectHref }]),
+            ...(milestoneTitle === "" ? [] : [{ id: "milestone", label: milestoneTitle, href: labels.milestoneHref }]),
+        ]
         return (
-            <Page measure="reading">
+            // the trail and the title stay, so the reader still sees where the link led
+            <Page
+                measure="reading"
+                header={{
+                    breadcrumbs: {
+                        label: labels.crumbTrail,
+                        items: [{ id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref }, ...known],
+                    },
+                    title: labels.fallbackTitle,
+                }}
+            >
                 <MissingNotice
                     message={labels.notFound}
                     description={labels.notFoundText}

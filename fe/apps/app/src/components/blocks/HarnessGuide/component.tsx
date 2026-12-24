@@ -1,5 +1,6 @@
 import {
     Accordion,
+    Alert,
     DescriptionList,
     EmptyNotice,
     Page,
@@ -25,6 +26,8 @@ interface ToolRowProps {
 
 interface DoctorPanelProps {
     readonly view: HarnessGuideDoctorView
+    /** The failing conditions this guide fixes: they stand above the guide, not here. */
+    readonly fixing: HarnessGuideDoctorView["probes"]
     readonly guide: HarnessGuideBaseProps
     readonly isLoading: boolean
 }
@@ -61,38 +64,62 @@ const ToolRow = (props: ToolRowProps) => {
     )
 }
 
-/** The doctor result of the guide's tool: what fails is open with its fix; the other probes wait in one closed row. */
+/** What the notice above the guide draws from: the failing conditions this guide fixes. */
+interface FixingNoticeProps {
+    readonly probes: HarnessGuideDoctorView["probes"]
+    readonly isLoading: boolean
+}
+
+/** The failing conditions this guide fixes, above the guide: each leads down to the section that shows its fix. */
+const FixingNotice = (props: FixingNoticeProps) => (
+    <Stack gap="row">
+        {props.probes.map((probe) => (
+            <Alert
+                key={probe.id}
+                tone="negative"
+                urgency="polite"
+                title={probe.headline}
+                {...(probe.detail === "" ? {} : { description: probe.detail })}
+                isLoading={props.isLoading}
+                {...(probe.fixHref === "" ? {} : { action: { label: probe.fixLabel, href: probe.fixHref } })}
+            />
+        ))}
+    </Stack>
+)
+
+/**
+ * The rest of the doctor result of the guide's tool, after the guide and folded in one row: the other failing conditions with
+ * their fixes, the command that checks again and how the other conditions stand.
+ */
 const DoctorPanel = (props: DoctorPanelProps) => {
     const { labels, common } = props.guide.props
-    const failing = props.view.probes.filter((probe) => probe.isFailing)
+    const fixedHere = new Set(props.fixing.map((probe) => probe.id))
+    const failing = props.view.probes.filter((probe) => probe.isFailing && !fixedHere.has(probe.id))
     const others = props.view.probes.filter((probe) => !probe.isFailing)
+    const summary = [props.view.probes.length === 0 ? "" : props.view.summary, props.view.ranAt]
+        .filter((part) => part !== "")
+        .join(" · ")
     return (
-        <Stack gap="section">
-            <Section
-                title={labels.doctorTitle}
-                headingLevel={2}
-                {...(props.view.probes.length === 0 ? {} : { fact: props.view.summary })}
-                {...(props.view.ranAt === "" ? {} : { caption: props.view.ranAt })}
-                isLoading={props.isLoading}
-            >
-                <DoctorCheck
-                    failing={failing}
-                    command={props.view.command}
-                    labels={labels}
-                    copy={common.copy}
-                    isLoading={props.isLoading}
-                />
-            </Section>
-            {props.view.probes.length === 0 ? <EmptyNotice mark="none" message={labels.doctorEmpty} /> : null}
-            {others.length === 0 ? null : (
-                <Accordion
-                    label={labels.doctorTitle}
-                    items={[
-                        {
-                            id: "others",
-                            title: props.view.isEveryCondition ? labels.conditionsTitle : labels.doctorOthersTitle,
-                            summary: props.view.othersSummary,
-                            content: (
+        <Accordion
+            label={labels.doctorTitle}
+            items={[
+                {
+                    id: "doctor",
+                    title: labels.doctorTitle,
+                    summary,
+                    content: (
+                        <Stack gap="section">
+                            {props.view.probes.length === 0 ? (
+                                <EmptyNotice mark="none" message={labels.doctorEmpty} />
+                            ) : null}
+                            <DoctorCheck
+                                failing={failing}
+                                command={props.view.command}
+                                labels={labels}
+                                copy={common.copy}
+                                isLoading={props.isLoading}
+                            />
+                            {others.length === 0 ? null : (
                                 <DescriptionList
                                     layout="stacked"
                                     isDivided
@@ -102,12 +129,12 @@ const DoctorPanel = (props: DoctorPanelProps) => {
                                         description: <StateMark state={probe.state} label={probe.outcome} />,
                                     }))}
                                 />
-                            ),
-                        },
-                    ]}
-                />
-            )}
-        </Stack>
+                            )}
+                        </Stack>
+                    ),
+                },
+            ]}
+        />
     )
 }
 
@@ -123,8 +150,6 @@ export const HarnessGuideBase = (props: HarnessGuideBaseProps) => {
     const { labels, common, guides, header, pageNotice } = props.props
     const navItems = guides.map((guide) => navRowOf(guide))
     const { guide } = props.props
-    // What the doctor finds wrong stands first, above the guide.
-    const isFailing = "items" in guide && guide.items.doctor.probes.some((probe) => probe.isFailing)
     const { isLoading, aside } = slotFrameOf(guide, props.props.guidePlaceholder, {
         aside: (view) => view.outline,
         asideFallback: [],
@@ -157,14 +182,10 @@ export const HarnessGuideBase = (props: HarnessGuideBaseProps) => {
                             sections={view.sections}
                             labels={common.markdown}
                             isLoading={loading}
-                            lead={
-                                isFailing ? <DoctorPanel view={view.doctor} guide={props} isLoading={loading} /> : null
-                            }
+                            lead={view.fixing.length === 0 ? null : <FixingNotice probes={view.fixing} isLoading={loading} />}
                             after={
                                 <>
-                                    {isFailing ? null : (
-                                        <DoctorPanel view={view.doctor} guide={props} isLoading={loading} />
-                                    )}
+                                    <DoctorPanel view={view.doctor} fixing={view.fixing} guide={props} isLoading={loading} />
                                     <ToolRow view={view} guide={props} isLoading={loading} />
                                 </>
                             }

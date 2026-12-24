@@ -1,6 +1,6 @@
 // The service that owns each GraphQL operation of the front end, read from the contracts and never written by hand.
 // Run `npm run codegen && node scripts/build-operation-services.mts` after an operation or a contract changed, and commit the map it writes
-// (`src/modules/api/graphql/operation-services.ts` of each app). The map is typed by the documents codegen generates, so the typecheck of the app
+// (`src/modules/api/graphql/clients/operation-services.ts` of each app, beside the endpoints that read it). The map is typed by the documents codegen generates, so the typecheck of the app
 // fails when an operation is missing from it or no longer exists. The production build of the app (next.config.ts) runs this with `--check`, which writes
 // nothing and fails when the map names a wrong owner. The owner of an operation is the one service whose contract
 // (be/contracts/<service>-api/schema.graphql) accepts the whole document. No owner, or two of them, fails the command: nothing falls back to a default.
@@ -84,7 +84,7 @@ const ownerOf = (
 
 /** The source of the map: typed by the name of every generated document, so the compiler refuses a missing or a surplus operation. */
 const mapOf = (owners: string, lines: readonly string[]): string =>
-    `import type * as generated from "./__generated__/graphql"
+    `import type * as generated from "../__generated__/graphql"
 
 /** The name of every operation codegen generated a document for. */
 export type OperationName = {
@@ -114,7 +114,7 @@ for (const app of fs.readdirSync(FE_APPS).sort(byCodeUnit)) {
         if ("problem" in owner) problems.push(`${app} ${name}: ${owner.problem}`)
         else lines.push(`    ${name}: "${owner.service}",`)
     }
-    const target = path.join(source, "modules", "api", "graphql", "operation-services.ts")
+    const target = path.join(source, "modules", "api", "graphql", "clients", "operation-services.ts")
     const owners = [...contracts.keys()].map((service) => `"${service}"`).join(" | ")
     const map = mapOf(owners, lines)
     const committed = fs.existsSync(target) ? fs.readFileSync(target, "utf8").replaceAll("\r\n", "\n") : ""

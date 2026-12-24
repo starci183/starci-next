@@ -13,6 +13,8 @@ export interface HarnessGuideOutlineEntry {
 export interface HarnessGuideProbeView {
     readonly id: string
     readonly title: string
+    /** The title said as a verdict: a failing condition reads "not met: <title>", any other its title. */
+    readonly headline: string
     readonly detail: string
     readonly outcome: string
     readonly state: InlineStatusState | undefined
@@ -40,6 +42,8 @@ export interface HarnessGuidePageView {
     readonly sections: ReadonlyArray<HarnessSectionView>
     readonly outline: ReadonlyArray<HarnessGuideOutlineEntry>
     readonly doctor: HarnessGuideDoctorView
+    /** The failing conditions this guide fixes, each leading to the section of the guide that shows the fix. */
+    readonly fixing: ReadonlyArray<HarnessGuideProbeView>
 }
 
 /** The harness guide nav item of the guide screen. */
@@ -61,8 +65,6 @@ export interface HarnessGuideLabels {
     readonly doctorCommandLabel: string
     readonly doctorCommandDescription: string
     readonly doctorEmpty: string
-    readonly doctorOthersTitle: string
-    readonly conditionsTitle: string
     readonly toolTitle: string
     readonly backLabel: string
 }

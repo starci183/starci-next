@@ -70,7 +70,6 @@ export const HarnessRepositoryDialog = (props: HarnessRepositoryDialogProps) => 
                 <Button
                     variant="primary"
                     isPending={props.isBinding}
-                    isDisabled={props.repository.trim() === ""}
                     onPress={props.onBind}
                 >
                     {props.labels.repoBind}

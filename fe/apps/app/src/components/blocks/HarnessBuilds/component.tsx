@@ -83,20 +83,20 @@ export const HarnessBuildsBase = (props: HarnessBuildsBaseProps) => {
     const { isLoading } = slotFrameOf(slot, props.props.placeholder)
     if (pageNotice !== undefined) {
         return (
-            <Page header={header}>
+            <Page measure="reading" header={header}>
                 <EmptyNotice scope="page" isError {...pageNotice} />
             </Page>
         )
     }
     if (pageEmpty !== undefined) {
         return (
-            <Page header={header}>
+            <Page measure="reading" header={header}>
                 <EmptyNotice scope="page" {...pageEmpty} />
             </Page>
         )
     }
     return (
-        <Page header={header} isLoading={isLoading}>
+        <Page measure="reading" header={header} isLoading={isLoading}>
             <SlotView
                 slot={slot}
                 placeholder={props.props.placeholder}
