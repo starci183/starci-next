@@ -195,6 +195,7 @@ export const guideOf = (guide: HarnessGuideQuery["harnessGuide"]): HarnessGuideV
     summary: guide.summary,
     sections: guide.sections.map((section) => textOf(section)),
     probes: guide.probes.map((probe) => probeOf(probe)),
+    fixSection: (guide.sections.find((section) => section.run.length > 0) ?? guide.sections[0])?.id ?? "",
 })
 
 /** The articles of part 3 as list rows. */

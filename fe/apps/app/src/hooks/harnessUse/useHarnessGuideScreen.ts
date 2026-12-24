@@ -15,6 +15,8 @@ import {
     type DataSlot,
     type HarnessGuideNavItem,
     type HarnessGuidePageView,
+    type HarnessGuideView,
+    type HarnessTool,
     type HarnessPageFailure,
     type SlotLabels,
 } from "@/modules/types"
@@ -31,8 +33,6 @@ export type HarnessGuideLabels = {
     readonly doctorCommandLabel: string
     readonly doctorCommandDescription: string
     readonly doctorEmpty: string
-    readonly doctorOthersTitle: string
-    readonly conditionsTitle: string
     readonly toolTitle: string
     readonly backLabel: string
 }
@@ -72,6 +72,7 @@ const HARNESS_GUIDE_PLACEHOLDER: HarnessGuidePageView = {
     sections: [1, 2].map((n) => ({ id: `s${n}`, title: "", markdown: "" })),
     outline: [1, 2, 3].map((n) => ({ id: `o${n}`, label: "", href: `#o${n}` })),
     doctor: HARNESS_DOCTOR_PLACEHOLDER,
+    fixing: [],
 }
 
 /** What the route hands the guide page: the tool and the guide in the address. */
@@ -87,11 +88,35 @@ const guideLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.guide">
     doctorCommandLabel: t("doctorCommandLabel"),
     doctorCommandDescription: t("doctorCommandDescription"),
     doctorEmpty: t("doctorEmpty"),
-    doctorOthersTitle: t("doctorOthersTitle"),
-    conditionsTitle: t("conditionsTitle"),
     toolTitle: t("toolTitle"),
     backLabel: t("backToUse"),
 })
+
+/** The guide on screen: its sections and outline, the doctor panel, and the failing conditions it fixes, led down to its fix section. */
+const guidePageOf = (
+    each: HarnessGuideView | undefined,
+    route: GuideRoute,
+    tool: HarnessTool,
+    words: HarnessUseWords,
+): HarnessGuidePageView => {
+    const probes = each?.probes ?? []
+    const ranAt = probes.reduce((newest, probe) => (probe.at.localeCompare(newest) > 0 ? probe.at : newest), "")
+    const doctor = doctorPanelOf({ tool, command: doctorCommandOf(tool), ranAt, probes }, words)
+    // A condition this guide fixes leads down to the section that shows the fix, never to the page that is open.
+    const fixedHere = new Set(probes.filter((probe) => probe.guideSlug === route.slug).map((probe) => probe.id))
+    const fixSection = each?.fixSection ?? ""
+    return {
+        title: each?.title ?? "",
+        summary: (each?.summary ?? "").replaceAll("`", ""),
+        tool: each?.tool ?? tool,
+        sections: each?.sections ?? [],
+        outline: outlineOf(each?.sections ?? []),
+        doctor,
+        fixing: doctor.probes
+            .filter((probe) => probe.isFailing && fixedHere.has(probe.id))
+            .map((probe) => ({ ...probe, fixHref: fixSection === "" ? "" : `#${fixSection}` })),
+    }
+}
 
 /**
  * The connected guide page: reads the guide and cuts its markdown into anchored sections with an outline, reads the newest
@@ -122,18 +147,7 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
         never: t("never"),
         when: (iso) => t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
     }
-    const view = mapSlot(slotOfSwr(guide), (each): HarnessGuidePageView => {
-        const probes = each?.probes ?? []
-        const ranAt = probes.reduce((newest, probe) => (probe.at.localeCompare(newest) > 0 ? probe.at : newest), "")
-        return {
-            title: each?.title ?? "",
-            summary: (each?.summary ?? "").replaceAll("`", ""),
-            tool: each?.tool ?? tool,
-            sections: each?.sections ?? [],
-            outline: outlineOf(each?.sections ?? []),
-            doctor: doctorPanelOf({ tool, command: doctorCommandOf(tool), ranAt, probes }, words),
-        }
-    })
+    const view = mapSlot(slotOfSwr(guide), (each) => guidePageOf(each, route, tool, words))
     const labelsForSlot = slotLabels(t("missing"), { title: t("errorTitle"), text: t("errorText") })
     const pageNotice = pageFailureOf(view, labelsForSlot, () => void guide.mutate(), { label: t("backToUse"), href: HARNESS_ROUTES.use })
     return {

@@ -2009,10 +2009,8 @@
                 "navEmpty": "Chưa có hướng dẫn nào",
                 "errorTitle": "Không tải được bài hướng dẫn",
                 "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
-                "doctorOthersTitle": "Điều kiện còn lại",
                 "toolTitle": "Công cụ bạn dùng",
                 "backToUse": "Về phần Xài",
-                "conditionsTitle": "Các điều kiện",
                 "passedCount": "{count} đã đạt",
                 "notRunCount": "{count} chưa chạy",
                 "conditionCount": "{count} điều kiện"

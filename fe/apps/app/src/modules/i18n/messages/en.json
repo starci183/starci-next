@@ -2009,10 +2009,8 @@
                 "navEmpty": "No guides yet",
                 "errorTitle": "Could not load this guide",
                 "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",
-                "doctorOthersTitle": "Other checks",
                 "toolTitle": "Your tool",
                 "backToUse": "Back to Use",
-                "conditionsTitle": "Conditions",
                 "passedCount": "{count} passed",
                 "notRunCount": "{count} not run",
                 "conditionCount": "{count, plural, one {# condition} other {# conditions}}"

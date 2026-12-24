@@ -96,6 +96,8 @@ export type HarnessGuideRowView = {
 export type HarnessGuideView = HarnessGuideRowView & {
     readonly sections: ReadonlyArray<HarnessSectionView>
     readonly probes: ReadonlyArray<HarnessProbeView>
+    /** The section that shows the fix: the first one with a command to run, else the first; empty when the guide has none. */
+    readonly fixSection: string
 }
 
 /** One article of part 3 as the list draws it. */

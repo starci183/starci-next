@@ -40,6 +40,8 @@ export interface HarnessGuidePageView {
     readonly sections: ReadonlyArray<HarnessSectionView>
     readonly outline: ReadonlyArray<HarnessGuideOutlineEntry>
     readonly doctor: HarnessGuideDoctorView
+    /** The failing conditions this guide fixes, each leading to the section of the guide that shows the fix. */
+    readonly fixing: ReadonlyArray<HarnessGuideProbeView>
 }
 
 /** The harness guide nav item of the guide screen. */
@@ -61,8 +63,6 @@ export interface HarnessGuideLabels {
     readonly doctorCommandLabel: string
     readonly doctorCommandDescription: string
     readonly doctorEmpty: string
-    readonly doctorOthersTitle: string
-    readonly conditionsTitle: string
     readonly toolTitle: string
     readonly backLabel: string
 }
