@@ -12,6 +12,7 @@ import {
 } from "../../world/attempt-doors.client"
 import { storedAttemptsOf } from "../../world/attempt-world.options"
 import { identityModules } from "../../world/identity-world.options"
+import { signInLearningPremium } from "../../world/learning-premium.client"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** Every outcome of the demo lesson before the learner answered anything: zero levels, not started. */
@@ -21,12 +22,12 @@ const UNTOUCHED = [
 ]
 
 /**
- * Attempt doors, access and release (integration): `submitLessonAttempt`, `lessonAttempt` and `lessonProgress` of the real core
- * app behind the real session guard. It proves the session and Premium gates, that nothing of a choice is released before a
+ * Attempt doors, access and release (integration): `submitLessonAttempt`, `lessonAttempt` and `lessonProgress` of the real
+ * learning-api app behind the real session guard. It proves the session and Premium gates, that nothing of a choice is released before a
  * submit, and that an attempt is shown to its learner only.
  */
 describe("lesson attempt doors, access and release (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = attemptDoors(world)
     const nextLearner = learnersOf("c1")
 
@@ -60,7 +61,7 @@ describe("lesson attempt doors, access and release (integration)", () => {
     })
 
     it("releases the correctness and every explanation only after the submit, and shows the same on a later read", async () => {
-        const { bearer } = await doors.signIn(nextLearner(), true)
+        const { bearer } = await signInLearningPremium(doors, nextLearner())
         const before = await doors.ask<ProgressBody>(PROGRESS, { input: { lessonId: "demo-lesson" } }, bearer)
 
         const submitted = await doors.ask<SubmitBody>(SUBMIT, { input: choiceInput("demo--predict--2") }, bearer)
@@ -82,8 +83,8 @@ describe("lesson attempt doors, access and release (integration)", () => {
     })
 
     it("does not show the attempt of one learner to another", async () => {
-        const owner = await doors.signIn(nextLearner(), true)
-        const stranger = await doors.signIn(nextLearner(), true)
+        const owner = await signInLearningPremium(doors, nextLearner())
+        const stranger = await signInLearningPremium(doors, nextLearner())
         const submitted = await doors.ask<SubmitBody>(SUBMIT, { input: choiceInput("demo--predict--1") }, owner.bearer)
         const attemptId = submitted.data?.submitLessonAttempt.attemptId
 

@@ -8,7 +8,7 @@ import { useTestWorld } from "../../world/use-test-world"
  * known; the account signs in only after the link is spent; a weak password and a spent link are refused with their codes.
  */
 describe("identity sign-up doors (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api"] })
     const doors = () => identityDoors(world)
     const nextLearner = learnersOf("a3")
 

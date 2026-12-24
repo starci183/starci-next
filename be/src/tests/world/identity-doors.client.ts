@@ -66,16 +66,23 @@ export interface IdentityDoors {
     signIn(learner: Learner): Promise<string>
 }
 
-const RATE_WINDOWS = sql`DELETE FROM http_security_rate_windows`
-const ATTEMPTS = sql`DELETE FROM identity_attempts`
-const ACTIVE_SESSIONS = sql`SELECT count(*)::int AS n FROM identity_sessions`
+/** Every service keeps its rate windows in its own schema; learning-api's is the default, unqualified one. */
+const IDENTITY_WINDOWS = sql`DELETE FROM identity.http_security_rate_windows`
+const COMMERCE_WINDOWS = sql`DELETE FROM commerce.http_security_rate_windows`
+const CAREER_WINDOWS = sql`DELETE FROM career.http_security_rate_windows`
+const LEARNING_WINDOWS = sql`DELETE FROM http_security_rate_windows`
+const ATTEMPTS = sql`DELETE FROM identity.identity_attempts`
+const ACTIVE_SESSIONS = sql`SELECT count(*)::int AS n FROM identity.identity_sessions`
 
-/** The `name=value` pair of the refresh cookie in a Set-Cookie header (one value or a joined list). */
+/**
+ * The `name=value` pair a browser keeps of the refresh cookie in a Set-Cookie header (one value or a joined list): a sign-in first clears
+ * the older copies, with an empty value, and then sets the live one.
+ */
 const refreshPair = (setCookie: string | undefined): string =>
     (setCookie ?? "")
         .split(/, (?=[A-Za-z_-]+=)/u)
-        .find((cookie) => cookie.startsWith("refresh_token="))
-        ?.split(";")[0] ?? ""
+        .map((cookie) => cookie.split(";")[0] ?? "")
+        .find((pair) => /^refresh_token=.+/u.test(pair)) ?? ""
 
 const undeclared = (detail: string): Promise<never> =>
     Promise.reject(new TestWorldError({ code: TestWorldErrorCode.NotDeclared, params: { detail } }))
@@ -116,7 +123,10 @@ export const identityDoors = (world: DoorsWorld): IdentityDoors => {
         linkTokenSentTo,
         reset: async () => {
             const manager = await primary()
-            await manager.query(RATE_WINDOWS)
+            await manager.query(IDENTITY_WINDOWS)
+            await manager.query(COMMERCE_WINDOWS)
+            await manager.query(CAREER_WINDOWS)
+            await manager.query(LEARNING_WINDOWS)
             await manager.query(ATTEMPTS)
             await mailbox.clear()
         },

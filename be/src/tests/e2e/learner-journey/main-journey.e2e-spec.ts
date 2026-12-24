@@ -2,11 +2,12 @@ import { SystemClockService } from "@modules/platform/clock"
 import { learnersOf, type GrantBody, type RefusalBody } from "../../fixtures/builders/learner.builder"
 import { SECRET, persistDemoTopic } from "../../fixtures/builders/lesson.builder"
 import { MONTHLY, YEARLY, FORGED_KEY } from "../../fixtures/builders/premium.builder"
+import { appApiOf } from "../../world/app-api.client"
 import { useAiCoachWorld, type AiCoachWorld } from "../../world/ai-coach-world.options"
 import { attemptDoors, type AttemptDoors, type GraphqlBody } from "../../world/attempt-doors.client"
 import { identityDoors, subjectOfBearer, type IdentityDoors } from "../../world/identity-doors.client"
 import { readLearnerAttempts, readLearnerPremiumUntil, readPurchaseById } from "../../world/persistence.sql"
-import { SEPAY_IPN_SECRET } from "../../world/test-apps.options"
+import { ALLOWED_ORIGIN, SEPAY_IPN_SECRET } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** One activity of a lesson section. */
@@ -148,6 +149,8 @@ interface Journey {
     readonly coach: AiCoachWorld
     readonly doors: () => IdentityDoors
     readonly ask: AttemptDoors["ask"]
+    /** The Premium doors, which commerce-api serves. */
+    readonly pay: AttemptDoors["ask"]
 }
 
 const LESSONS = `query ($input: LessonsInput!) { lessons(input: $input) { id title } }`
@@ -175,7 +178,7 @@ const attemptRowsOf = (journey: Journey): Promise<ReadonlyArray<AttemptRow>> =>
 
 /** A paid IPN in VND for the exact amount, carrying the status and currency fields SePay sends. */
 const deliverIpn = (journey: Journey, orderCode: string, amount: number, transaction: string, secret: string) =>
-    journey.world.apps.core?.api.post(
+    journey.world.apps["commerce-api"]?.api.post(
         "/webhooks/sepay",
         {
             timestamp: 1_790_000_000,
@@ -193,14 +196,14 @@ const deliverIpn = (journey: Journey, orderCode: string, amount: number, transac
     )
 
 const buy = async (journey: Journey, plan: string): Promise<BoughtOrder> => {
-    const started = await journey.ask<StartData>(START, { input: { plan, rail: "sepay" } })
+    const started = await journey.pay<StartData>(START, { input: { plan, rail: "sepay" } })
     const orderId = started.data?.startPremiumCheckout.orderId ?? ""
     const rows = await readPurchaseById(journey.world.db.primary, orderId)
     return { orderId, orderCode: rows[0]?.order_code ?? "" }
 }
 
 const statusOf = async (journey: Journey, orderId: string): Promise<string | undefined> =>
-    (await journey.ask<OrderData>(ORDER, { input: { orderId } })).data?.premiumOrder.status
+    (await journey.pay<OrderData>(ORDER, { input: { orderId } })).data?.premiumOrder.status
 
 const signUpCase = (journey: Journey): void => {
     const learner = learnersOf("e1")()
@@ -285,7 +288,7 @@ const checkoutCases = (journey: Journey): void => {
         const rows = await readPurchaseById(journey.world.db.primary, orderId)
 
         const forged = await deliverIpn(journey, orderCode, MONTHLY, "tx-forged", FORGED_KEY)
-        const mine = await journey.ask<MineData>(MINE, {}, journey.state.bearer)
+        const mine = await journey.pay<MineData>(MINE, {}, journey.state.bearer)
 
         expect(orderCode).not.toBe("")
         expect(rows[0]).toMatchObject({ status: "pending", amount_vnd: MONTHLY })
@@ -303,8 +306,8 @@ const checkoutCases = (journey: Journey): void => {
         const first = await deliverIpn(journey, orderCode, MONTHLY, "tx-monthly", SEPAY_IPN_SECRET)
         const granted = await premiumUntilOf(journey)
         const duplicate = await deliverIpn(journey, orderCode, MONTHLY, "tx-monthly", SEPAY_IPN_SECRET)
-        const order = await journey.ask<OrderData>(ORDER, { input: { orderId } })
-        const mine = await journey.ask<MineData>(MINE, {}, journey.state.bearer)
+        const order = await journey.pay<OrderData>(ORDER, { input: { orderId } })
+        const mine = await journey.pay<MineData>(MINE, {}, journey.state.bearer)
         journey.state.firstEnd = granted
         const days = (granted - clock.now().getTime()) / DAY_MS
 
@@ -416,21 +419,30 @@ const signOutCase = (journey: Journey): void => {
 }
 
 /**
- * The main learner journey through the real core app over HTTP and GraphQL: sign up with the emailed link, learn as a free
+ * The main learner journey through the real identity-api, learning-api and commerce-api apps over HTTP and GraphQL: sign up with the emailed link, learn as a free
  * learner, buy Premium through SePay, learn as Premium, sign out. One learner walks every step, so each step starts from the
  * state the step before left.
  */
 describe("learner journey (e2e)", () => {
-    const world = useTestWorld({ apps: ["core"] })
+    const world = useTestWorld({ apps: ["identity-api", "commerce-api", "learning-api"] })
     const coach = useAiCoachWorld(world)
     const state: JourneyState = { bearer: "", refresh: "", subject: "", firstEnd: 0 }
     const gql = attemptDoors(world)
+    const commerce: AttemptDoors["ask"] = async <T>(query: string, variables: object, as?: string) =>
+        (
+            await appApiOf(world.apps["commerce-api"], "commerce-api").post<GraphqlBody<T>>(
+                "/graphql",
+                { query, variables },
+                { headers: { origin: ALLOWED_ORIGIN, authorization: as ?? state.bearer } },
+            )
+        ).body
     const journey: Journey = {
         world,
         state,
         coach,
         doors: () => identityDoors(world),
         ask: (query, variables, as) => gql.ask(query, variables, as ?? state.bearer),
+        pay: commerce,
     }
 
     beforeAll(async () => {

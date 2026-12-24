@@ -32,7 +32,7 @@ const GRAPHQL = "/graphql"
  * header, and a malformed GraphQL operation is answered as the request-invalid code with no schema detail.
  */
 describe("http error answers (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api"] })
     const doors = () => identityDoors(world)
 
     beforeEach(() => doors().reset())

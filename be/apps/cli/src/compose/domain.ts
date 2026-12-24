@@ -24,6 +24,7 @@ import { McpModule } from "@modules/domain/mcp"
 import { NotificationModule } from "@modules/domain/notification"
 import { PracticeModule } from "@modules/domain/practice"
 import { ProjectCatalogSeedSet, ProjectKitSeedSet, ProjectModule, ProjectProbesSeedSet } from "@modules/domain/project"
+import { PurchaseModule } from "@modules/domain/purchase"
 import { ProbeModule } from "@modules/integrations/probe"
 import { DataSeedModule } from "@modules/integrations/seed"
 import { ReviewModule } from "@modules/domain/review"
@@ -39,6 +40,8 @@ import type { CliAppOptions } from "../cli.options"
 export const domainModules = (options: CliAppOptions): Array<Type<unknown> | DynamicModule> => [
     // The development grant of `cli entitlement dev-grant` is enabled only by ENTITLEMENT_DEV_GRANT.
     EntitlementModule.register({ isGlobal: true, devGrant: options.entitlement.devGrant }),
+    // The purchase capability for `cli purchase`: an operator settles a held payment; no checkout starts here.
+    PurchaseModule.register({ isGlobal: true, ...options.purchase }),
     LessonModule.register({ isGlobal: true }),
     PracticeModule.register({ isGlobal: true }),
     // The harness CI service verifies a run through the project capability's attestation port (defaults: no attestation, no relay);
@@ -56,7 +59,11 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
     ReviewModule.register({ isGlobal: true }),
     // The experience engine for `cli career`: its essentials producer reads the attempts, and the development seed is enabled only by CAREER_DEV_SEED.
     AttemptModule.register({ isGlobal: true }),
-    CareerModule.register({ isGlobal: true, devSeed: options.career.devSeed }),
+    CareerModule.register({
+        isGlobal: true,
+        devSeed: options.career.devSeed,
+        entitlement: CareerEntitlementsProjection,
+    }),
     // The announcer of `cli account announce-disabled`, over the identity database; it refuses a run where that database is not declared.
     AccountStandingModule.register({ isGlobal: true }),
     // The seed door of the `database` store (`cli data database`): the sets a pinned seed standard fills, each written by its own capability.

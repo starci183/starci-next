@@ -16,7 +16,10 @@ import { PROBE_ERROR_KINDS, PROBE_MESSAGES, ProbeModule } from "@modules/integra
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
 import { CareerContentProjectionModule } from "@modules/projections/career-content"
-import { CareerEntitlementsProjection, CareerEntitlementsProjectionModule } from "@modules/projections/career-entitlements"
+import {
+    CareerEntitlementsProjection,
+    CareerEntitlementsProjectionModule,
+} from "@modules/projections/career-entitlements"
 import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
 import { PracticeSummaryProjection, PracticeSummaryProjectionModule } from "@modules/projections/practice-summary"
 import { DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
@@ -39,6 +42,7 @@ export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule
     CareerModule.register({
         isGlobal: true,
         ...options.career,
+        entitlement: CareerEntitlementsProjection,
         notifier: BusNotifierClient,
         practice: PracticeSummaryProjection,
     }),

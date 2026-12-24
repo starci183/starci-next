@@ -6,7 +6,7 @@ import { CONFIRM_EMAIL_SUBJECT_VI } from "@tests/fixtures/i18n/identity-spec.mes
 
 /** identity link-mail language (integration): the language of the confirmation mail follows the `language` of the sign-up, the default of the app when it names none. */
 describe("identity link-mail language (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api"] })
     const doors = () => identityDoors(world)
     const nextLearner = learnersOf("a7")
 

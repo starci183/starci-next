@@ -49,13 +49,13 @@ export class ProgressService {
     constructor(
         @InjectLogger() private readonly logger: Logger,
         @InjectProgressHarness() private readonly harness: ProgressHarnessPort,
+        @InjectProgressEntitlements() private readonly entitlements: ProgressEntitlementsPort,
         private readonly streaks: StreakService,
         private readonly reviews: ReviewQueueService,
         private readonly practice: PracticeReadService,
         private readonly lessons: LessonReadService,
         private readonly attempts: AttemptReadService,
         private readonly openers: AttemptOpenerService,
-        @Optional() @InjectProgressEntitlements() private readonly entitlements?: ProgressEntitlementsPort,
         @Optional() private readonly projects?: ProjectReadService,
         @Optional() private readonly experience?: ExperienceReadService,
     ) {}
@@ -72,8 +72,7 @@ export class ProgressService {
                 return null
             }
         }
-        const isPremium =
-            this.entitlements === undefined ? false : await this.entitlements.getHasActiveEntitlement(learnerId)
+        const isPremium = await this.entitlements.getHasActiveEntitlement(learnerId)
         const [streak, review, practice, lessons, harness, projects, verified] = await Promise.all([
             settled("streak", () => this.streakOf(learnerId)),
             settled("review", () => this.reviewOf(learnerId, locale)),

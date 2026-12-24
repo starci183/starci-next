@@ -2,6 +2,7 @@
   "events": {
     "entitlement.granted": {
       "payload": {
+        "changedAt": "string?",
         "endsAt": "string?",
         "entitlementId": "string",
         "learnerId": "string",
@@ -12,10 +13,13 @@
     },
     "entitlement.revoked": {
       "payload": {
+        "changedAt": "string?",
+        "endsAt": "string?",
         "entitlementId": "string",
         "learnerId": "string",
         "reason": "string?",
-        "revokedAt": "string"
+        "revokedAt": "string",
+        "term": "string?"
       },
       "version": 1
     }
