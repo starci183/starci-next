@@ -16,14 +16,75 @@
           "verifiedCount": 0
         }
       }
+    },
+    "OutcomePaths": {
+      "data": {
+        "outcomePaths": {
+          "activePathId": "backend-fullstack",
+          "paths": [
+            {
+              "pathId": "founder",
+              "kind": "build",
+              "title": "Khởi nghiệp",
+              "pitch": "Đi từ ý tưởng tới sản phẩm có người dùng thật, code cùng AI mà vẫn hiểu từng phần.",
+              "done": "Sản phẩm của bạn chạy trên một địa chỉ công khai mà server kiểm được, có CI có chữ ký xanh, và bạn chứng minh được 3 milestone nền.",
+              "checks": [],
+              "weeks": 16,
+              "stepCount": 6,
+              "parts": [],
+              "stages": []
+            },
+            {
+              "pathId": "ai-engineer",
+              "kind": "agent",
+              "title": "AI Engineer",
+              "pitch": "Xây agent bằng công cụ thật (Claude Code, OpenClaw, Hermes Agent) với tư duy chuẩn: giao việc rõ, quyền tối thiểu, kiểm chứng trước khi tin.",
+              "done": "Một dự án agent được server thử: sức khoẻ, chèn lệnh, quyền và lỗi giữa chừng; eval xanh trên CI có chữ ký; đủ 7 concept tư duy agent.",
+              "checks": [],
+              "weeks": 18,
+              "stepCount": 7,
+              "parts": [],
+              "stages": []
+            },
+            {
+              "pathId": "backend-fullstack",
+              "kind": "job",
+              "title": "Backend / Fullstack",
+              "pitch": "Đủ để qua vòng code, vòng thiết kế và nói chuyện tự tin về dự án của chính mình.",
+              "done": "Ba milestone concept (nền HTTP, dữ liệu và cache, an toàn và tin cậy) chứng minh ở dự án bất kỳ, cùng CV review.",
+              "checks": [],
+              "weeks": 20,
+              "stepCount": 6,
+              "parts": [],
+              "stages": []
+            },
+            {
+              "pathId": "devops-sre",
+              "kind": "job",
+              "title": "DevOps / SRE",
+              "pitch": "Từ Linux, container, Kubernetes tới Terraform, CI/CD và trực sự cố.",
+              "done": "Ba milestone concept (chạy dịch vụ, giao hàng, quan sát và phục hồi), ít nhất một dự án đã triển khai mà server kiểm được, cùng CV review.",
+              "checks": [],
+              "weeks": 18,
+              "stepCount": 5,
+              "parts": [],
+              "stages": []
+            },
+            {
+              "pathId": "system-design-senior",
+              "kind": "job",
+              "title": "Senior · System design",
+              "pitch": "Thiết kế hệ thống phân tán và bảo vệ được từng đánh đổi ở mức Senior.",
+              "done": "Ba milestone concept (dữ liệu phân tán, giao tiếp tin cậy, mở rộng), cùng CV review mức Senior.",
+              "checks": [],
+              "weeks": 14,
+              "stepCount": 5,
+              "parts": [],
+              "stages": []
+            }
+          ]
+        }
+      }
     }
-  },
-  "patch": {
-    "MyProfile": [
-      [
-        "data.myProfile.goal.title",
-        "Backend / Fullstack"
-      ]
-    ]
   }
 }
