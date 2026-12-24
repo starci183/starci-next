@@ -1,2 +1,6 @@
 export { CareerNotificationRequestedEvent } from "./notification-requested.event"
 export type { CareerNotificationRequestedPayload } from "./notification-requested.event"
+export { HarnessResultRecordedEvent } from "./harness-result-recorded.event"
+export type { HarnessResultRecordedPayload } from "./harness-result-recorded.event"
+export { LessonRunRecordedEvent } from "./lesson-run-recorded.event"
+export type { LessonRunRecordedPayload } from "./lesson-run-recorded.event"

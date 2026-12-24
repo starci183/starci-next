@@ -1,5 +1,31 @@
 {
   "events": {
+    "career.harness-result-recorded": {
+      "payload": {
+        "at": "string",
+        "checkId": "string",
+        "commit": "string?",
+        "detailJson": "string?",
+        "learnerId": "string",
+        "passed": "boolean",
+        "ref": "string?",
+        "slot": "string",
+        "taskId": "string",
+        "why": "string?"
+      },
+      "version": 1
+    },
+    "career.lesson-run-recorded": {
+      "payload": {
+        "at": "string",
+        "learnerId": "string",
+        "lessonId": "string",
+        "passed": "boolean",
+        "scenarioId": "string",
+        "slot": "string?"
+      },
+      "version": 1
+    },
     "notification.requested": {
       "payload": {
         "kind": "string",
