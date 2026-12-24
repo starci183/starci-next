@@ -1,6 +1,6 @@
 # StarCi Next canvas: API gaps
 
-Read from `origin/dev` of `D:/Repositories/starci-next-app` on 2026-11-17 (`be/contracts/core/schema.graphql`, `be/src/features/api/**`, `be/src/modules/domain/**`). Owner's rule: a missing API never blocks a drawing. Every item below is built when the page is coded. Names in `code` exist today; items marked **cần** do not.
+Read from `origin/dev` of `D:/Repositories/starci-next-app` on 2026-11-17 (the one core schema of that day, since split into `be/contracts/{identity-api,commerce-api,learning-api,career-api}/schema.graphql`; `be/src/features/api/**`, `be/src/modules/domain/**`). Owner's rule: a missing API never blocks a drawing. Every item below is built when the page is coded. Names in `code` exist today; items marked **cần** do not.
 
 ## Corrections to lane reports
 
