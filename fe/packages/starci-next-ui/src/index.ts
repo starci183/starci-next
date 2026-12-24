@@ -1,5 +1,5 @@
 export { categoryArt, explainerArt } from "./leaves/Art"
-export { isGithubRepository } from "./composites/RepoCard"
+export { RepoCard, isGithubRepository } from "./composites/RepoCard"
 export { BrandLockup } from "./composites/BrandLockup"
 export { ErrorNotice } from "./composites/ErrorNotice"
 export { RELAY_INSTALL_COMMAND } from "./composites/NoMachineNotice"

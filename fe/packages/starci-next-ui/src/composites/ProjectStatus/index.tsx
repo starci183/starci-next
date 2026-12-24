@@ -54,6 +54,18 @@ const isProbeRunHere = (props: ProjectStatusProps): boolean =>
 const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
     const { labels, view, busy } = props
     const hasUrl = view.deployedUrl !== ""
+    // With no repository and no signed run, attaching it is the current step of the connect steps above, which carry its button.
+    const repo: ReadonlyArray<ListRowData> =
+        view.repo === "" && view.ci.state === undefined
+            ? []
+            : [
+                  {
+                      id: "repo",
+                      title: labels.asideRepo,
+                      description: view.repo === "" ? labels.noRepo : view.repoLabel,
+                      control: <RepoCard {...props} />,
+                  },
+              ]
     const probes: ReadonlyArray<ListRowData> = isProbeRunHere(props)
         ? [
               {
@@ -70,12 +82,7 @@ const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
           ]
         : []
     return [
-        {
-            id: "repo",
-            title: labels.asideRepo,
-            description: view.repo === "" ? labels.noRepo : view.repoLabel,
-            control: <RepoCard {...props} />,
-        },
+        ...repo,
         {
             id: "deployed",
             title: labels.deployTitle,

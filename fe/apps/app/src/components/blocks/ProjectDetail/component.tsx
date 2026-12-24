@@ -18,6 +18,7 @@ import {
     ProjectAside,
     ProjectStatus,
     ProjectsGlyph,
+    RepoCard,
     RunsCard,
     SecretCopy,
     SlotView,
@@ -77,10 +78,22 @@ const stepStateOf = (index: number, done: number): StepperStepState => {
     return index === done ? "current" : "upcoming"
 }
 
-/** A project with no signed run yet: the four steps to the first one, the one the learner is on marked. The secret is in the rows below. */
+/**
+ * A project with no signed run yet: the four steps to the first one, the one the learner is on marked. Attaching the repository,
+ * the first step, carries its button here; the secret is in the rows below.
+ */
 const Connect = (props: ProjectDetailPartProps) => {
     const { labels } = props.props
     const done = props.view.repo === "" ? 0 : 2
+    const attach = (
+        <RepoCard
+            view={props.view}
+            labels={labels}
+            fields={props.props.fields}
+            busy={props.props.busy}
+            on={props.on}
+        />
+    )
     return (
         <Section title={labels.connectTitle} headingLevel={2} caption={labels.connectNote}>
             <Stepper
@@ -92,6 +105,7 @@ const Connect = (props: ProjectDetailPartProps) => {
                     id: `step-${index}`,
                     label,
                     state: stepStateOf(index, done),
+                    ...(index === 0 && done === 0 ? { action: attach } : {}),
                 }))}
             />
         </Section>
