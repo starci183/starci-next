@@ -38,8 +38,6 @@ shapes:
       - lines
       - why
       - foot
-    covers:
-      - "mọi dòng cùng một nguồn: số liệu theo nguồn đứng thay cho tab lọc"
     loading: true
     at: /cv/an
     data: cv/public-cv-few-lines

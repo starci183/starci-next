@@ -15,7 +15,7 @@ parts:
   view-button:
     title: một nút Xem lộ trình
   empty-notice:
-    title: biểu tượng và câu chưa có lộ trình
+    title: biểu tượng, câu chưa có lộ trình và một dòng nói trong lúc chờ học gì
   home-link:
     title: liên kết Về trang Học
 shapes:

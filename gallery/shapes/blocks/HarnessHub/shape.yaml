@@ -16,7 +16,7 @@ parts:
   tool:
     title: Hàng chọn công cụ
   empty:
-    title: Biểu tượng và một dòng chưa có nội dung
+    title: Biểu tượng, câu chưa có nội dung, một dòng giải thích và nút Về trang Học
 shapes:
   progress:
     title: Có tiến độ

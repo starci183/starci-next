@@ -48,7 +48,7 @@ parts:
   bao-qua-bai:
     title: thông báo qua bài
   ban-chuan:
-    title: "Repo tặng bạn: bản chuẩn StarCi (lệnh kèm nút chép, liên kết)"
+    title: "Repo để đối chiếu: bản chuẩn StarCi (lệnh kèm nút chép, liên kết)"
   repo-that:
     title: các repo thật kèm liên kết file
   phan-repo-chua-co:

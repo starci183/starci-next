@@ -68,7 +68,7 @@
   },
   "actions": [
     {
-      "click": "button:has-text('Gắn repo')"
+      "click": "button:has-text('Kết nối repo')"
     },
     {
       "type": "https://gitlab.com/minhan/booking-api",

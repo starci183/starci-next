@@ -8,19 +8,19 @@ parts:
   header:
     title: đường dẫn Dự án, tên dự án, nhãn trạng thái, công nghệ
   sync-button:
-    title: nút Cập nhật kết quả từ máy
+    title: nút Cập nhật kết quả từ máy, chỉ có khi đã nối máy
   milestones:
     title: "danh sách milestone, mỗi hàng bấm mở: tiến độ và trạng thái"
   ci-attestation:
     title: "Kết quả đã nhận: lần chạy CI; thêm Kiểm tra từ server khi hàng đó không có lệnh để bấm ở dưới"
   repo-row:
-    title: "hàng repo đã gắn: nút Đổi và nút đỏ Gỡ repo"
+    title: "hàng repo đã kết nối: nút Đổi, menu của hàng có Gỡ repo và hỏi lại"
   deploy-row:
     title: hàng địa chỉ đã triển khai, nút Đổi
   probe-row:
     title: hàng kiểm tra từ server, nút Chạy kiểm tra
   machine-row:
-    title: hàng máy của bạn, nút Kết nối máy
+    title: "hàng máy của bạn: đang nối, hoặc lần nối gần nhất, nút Quản lý máy; chưa có máy thì nút là Kết nối máy"
   secret-row:
     title: hàng bí mật CI, nút Đổi bí mật CI có hỏi lại
   folds:
@@ -28,9 +28,9 @@ parts:
   proof-alert:
     title: "cảnh báo bằng chứng chưa đạt, một nút: Chạy kiểm tra (probe đỏ) hoặc Mở milestone đang làm"
   connect-steps:
-    title: bốn bước nối repo xếp dọc, bước Repo mang nút Gắn repo, và câu về token OIDC
+    title: bốn bước nối repo xếp dọc, bước Repo mang nút Kết nối repo, và câu về token OIDC
   new-secret:
-    title: lời bí mật mới chỉ hiện một lần, ô bí mật che chữ có nút sao chép
+    title: "tiêu đề Bí mật cũ đã hết dùng được, lời dặn chép ngay và nơi lưu, ô bí mật che chữ có nút sao chép"
 shapes:
   connected:
     title: Đang chứng minh
@@ -72,7 +72,6 @@ shapes:
     has:
       - connect-steps
       - header
-      - sync-button
       - milestones
       - ci-attestation
       - deploy-row

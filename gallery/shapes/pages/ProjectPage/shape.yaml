@@ -7,7 +7,7 @@ at: /projects/[projectId]
 parts:
   header:
     title: Dải tiêu đề
-    shows: đường dẫn, tên, công nghệ, trạng thái, lệnh Cập nhật kết quả từ máy
+    shows: đường dẫn, tên, công nghệ, trạng thái, lệnh Cập nhật kết quả từ máy khi đã nối máy
     why: trạng thái và lệnh của cả trang
     place: frame
     was:
@@ -16,7 +16,7 @@ parts:
       - Cập nhật kết quả từ máy
   urgent:
     title: Đang sai hoặc chờ
-    shows: lỗi của lệnh vừa bấm, bí mật CI mới chỉ hiện một lần, CI đỏ hoặc probe chưa đạt kèm hậu quả
+    shows: lỗi của lệnh vừa bấm, bí mật CI mới cần chép ngay, CI đỏ hoặc probe chưa đạt kèm hậu quả
       và một lối ra
     why: sai hoặc sẽ mất nếu không lưu ngay
     place: open
@@ -59,7 +59,7 @@ parts:
       - Đổi địa chỉ
       - Lưu địa chỉ
       - Chạy kiểm tra
-      - Kết nối máy
+      - Kết nối máy, hoặc Quản lý máy khi đã nối
       - Đổi bí mật CI
   support:
     title: Chi tiết hỗ trợ

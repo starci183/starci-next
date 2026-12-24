@@ -20,15 +20,14 @@ parts:
     why: Trạng thái chung trong một dải số, chỉ đọc.
     place: open
   domains:
-    title: Harness, Dự án, Ôn tập, Luyện code
-    why: Mỗi phần là việc riêng có trang riêng; hàng đóng đã trả lời.
+    title: Harness, Dự án
+    why: Mỗi phần là việc riêng có trang riêng; hàng đóng đã trả lời. Ôn tập và Luyện code đang ẩn như ở trang Học.
     place: accordion
-    answer: Tỉ lệ đã chứng minh, số thẻ đến hạn, số bài Accepted, hoặc Cần Premium
+    answer: Tỉ lệ đã chứng minh, hoặc Cần Premium
     actions:
       - Mở Harness
       - Mở Dự án
       - Mở một dự án
-      - Mở một pattern
       - Xem Premium
   activity:
     title: Hoạt động gần đây

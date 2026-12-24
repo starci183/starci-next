@@ -68,7 +68,7 @@
   },
   "actions": [
     {
-      "click": "button:has-text('Gắn repo')"
+      "click": "button:has-text('Kết nối repo')"
     }
   ]
 }

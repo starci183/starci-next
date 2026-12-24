@@ -96,7 +96,7 @@ shapes:
       - repo-dialog
       - audience
     covers:
-      - "chưa chạy lần nào: lệnh tải source mở sẵn ở đầu; đã gắn repo: thêm Audience; hộp thoại kết
+      - "chưa chạy lần nào: lệnh tải source mở sẵn ở đầu; đã kết nối repo: thêm Audience; hộp thoại kết
         nối repo"
     loading: true
     at: /harness/build/agent

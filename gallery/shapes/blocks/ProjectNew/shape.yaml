@@ -26,7 +26,7 @@ parts:
   agent-tool:
     title: chọn công cụ agent
   secret-note:
-    title: lời bí mật chỉ hiện một lần
+    title: "tiêu đề Chép bí mật CI ngay, lời dặn rời trang là không chép lại được và nơi lưu"
   secret-field:
     title: ô bí mật CI che chữ có nút sao chép
   open-project:

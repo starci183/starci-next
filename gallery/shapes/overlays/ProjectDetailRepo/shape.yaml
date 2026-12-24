@@ -1,6 +1,6 @@
 schema: 2
 kind: overlay
-title: Gắn repo, đổi repo, gỡ repo
+title: Kết nối repo, đổi repo, gỡ repo
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectDetail
 at: /projects/[projectId]
@@ -16,7 +16,7 @@ parts:
   cancel:
     title: nút Huỷ
   save:
-    title: "nút chính: Lưu repo, hoặc Đổi repo khi đã gắn; luôn bấm được, ô trống thì báo ngay dưới ô"
+    title: "nút chính: Lưu repo, hoặc Đổi repo khi đã kết nối; luôn bấm được, ô trống thì báo ngay dưới ô"
   field-error:
     title: câu báo lỗi ngay dưới ô
   remove-question:
@@ -36,7 +36,7 @@ shapes:
       - cancel
       - save
     covers:
-      - đổi repo đã gắn, ô có sẵn địa chỉ đang dùng, nút chính là Đổi repo
+      - đổi repo đã kết nối, ô có sẵn địa chỉ đang dùng, nút chính là Đổi repo
     at: /projects/p1
     data: projects/project-detail-repo-editor
   refused:

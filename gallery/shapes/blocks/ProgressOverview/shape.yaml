@@ -12,7 +12,7 @@ parts:
   figures:
     title: "dải con số: concept, chuỗi ngày, build đã chứng minh"
   domain-rows:
-    title: hàng gấp Harness, Dự án, Ôn tập, Luyện code, Hoạt động gần đây, mỗi hàng có câu trả lời và
+    title: hàng gấp Harness, Dự án, Hoạt động gần đây (Ôn tập và Luyện code đang ẩn như ở trang Học), mỗi hàng có câu trả lời và
       bấm mở được
   first-visit-notice:
     title: biểu tượng, lời mời và lời giải thích

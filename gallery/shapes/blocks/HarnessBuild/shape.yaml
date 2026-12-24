@@ -41,7 +41,7 @@ parts:
     title: thông báo chặng đang khóa
 shapes:
   running:
-    title: Đã chạy, chưa gắn repo
+    title: Đã chạy, chưa kết nối repo
     has:
       - breadcrumbs
       - title
@@ -76,7 +76,7 @@ shapes:
     at: /harness/build/agent
     data: harness/harness-build-never-run
   bound:
-    title: Đã gắn repo
+    title: Đã kết nối repo
     has:
       - breadcrumbs
       - title
