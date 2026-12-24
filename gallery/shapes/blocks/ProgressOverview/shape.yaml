@@ -41,60 +41,28 @@ shapes:
     data: progress/progress-overview-first-visit
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:10.998Z
+      at: 2026-12-24T05:33:05.302Z
       shots:
-        calm.1440: 305d613a1f07902bf65bae84d32fab6c54cb9a1104ed0acdbf9f10421e861113
-        calm.390: 726105bfb245337344971aa0af5eb484778ae3c2e9e8eedc77a4a34f9f2977da
-        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
-        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
-      findings:
-        - shape: calm
-          law: contexts/ui/content.md
-          says: 'Số liệu mẫu trái nhau: "Bản dựng đã xong 3" trong khi hàng Harness ghi 0/3 đã chứng minh; đã
-            thêm mẫu cho khớp.'
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:21:18.000Z
-      shots:
-        calm.1440: a17ec28a92ca6a6b6c115c0b2905b2c3116275ffe05d93af2f6dd323d5cc6d7b
-        calm.390: 3e5fcb8632b251b244a7efed76ca120fe607edcd3e1bf15811eb78ce1577c052
-        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
-        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
-      findings:
-        - shape: calm
-          law: contexts/ui/content.md
-          says: Số "Bản dựng đã xong" nay khớp hàng Harness.
-          root: page
-          verdict: fixed
-        - shape: calm
-          law: contexts/ui/content.md
-          says: Mẫu gói miễn phí vẫn đếm khái niệm ở hàng Dự án thay vì "Cần Premium"; đã sửa mẫu (sửa ở vòng
-            2).
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:40.967Z
-      shots:
-        calm.1440: a17ec28a92ca6a6b6c115c0b2905b2c3116275ffe05d93af2f6dd323d5cc6d7b
-        calm.390: 3e5fcb8632b251b244a7efed76ca120fe607edcd3e1bf15811eb78ce1577c052
-        first-visit.1440: 7bc1b31662d21e6228b23e82f7d6ccffc42c6b236932e83bb039f9f6510c2f84
-        first-visit.390: f894247dc14565626c2bd8fcf910d3d12a62135b1b0465cc6c42c5eb2bacf53a
-      findings:
-        - shape: calm
-          law: contexts/ui/content.md
-          says: Hàng Dự án của gói miễn phí nay ghi Cần Premium.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-23T09:58:23.821Z
-      shots:
-        calm.1440: d3bff420ebd19c35e6916a4c7322f0143551e054806e3bc39a8bc5f5c6c18c6a
-        calm.390: 2fb90a799c7a5c13c1d7fe991a51c596b2380427f9069412f20fa2e6a8da0d1c
+        calm.1440: 489542291b7e515aa8553a51d78fe02b09307745b9b7f1dc94558dd244126fd9
+        calm.390: a7c9e4f86443fba5c7f81e994d0a10e58d7a64c2cd3c4f56cfde702e9890111a
         first-visit.1440: a1beda9cc610c0f26b65ff045dbfb9465d1a5f82f99d8cfdaa7144169e535e91
         first-visit.390: 537dddec89a650b11a3df10ac8cc77410e9ee1ef875c2c69c115c991ea6b974b
-      findings: []
+      findings:
+        - shape: first-visit
+          law: contexts/ui/components/empty-state.md (empty-state.choose.place)
+          says: 'Cả trang chưa có gì ngoài lời báo này, nhưng nó đứng sát dưới tiêu đề và mang cỡ của
+            một vùng (tiêu đề 16) ở cả 1440 và 390. Trang trống của Sự cố và Chọn mục tiêu dùng cỡ trang:
+            tiêu đề lớn, nằm giữa thân trang. Thiếu scope="page".'
+          root: page
+          verdict: open
+        - shape: calm
+          law: contexts/ui/content.md
+          says: Trang này gọi là "bản dựng đã chứng minh" và "khái niệm đã chứng minh"; bấm sang thì tab
+            Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi trang
+            một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
+          root: page
+          verdict: open

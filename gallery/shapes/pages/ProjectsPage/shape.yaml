@@ -40,7 +40,7 @@ parts:
     shows: lệnh thêm thư mục starci/ để sao chép
     why: hỗ trợ, dùng khi thêm repo; dòng đóng nói chính lệnh
     place: accordion
-    answer: starci-relay init my-project
+    answer: starci-relay init
     actions:
       - Sao chép lệnh
   gioi-thieu:
@@ -85,8 +85,8 @@ considered:
     chosen: true
     why: một cột đo đọc; việc sai đứng đầu; lệnh chỉ dùng thỉnh thoảng nên gập lại
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:44.557Z
@@ -113,3 +113,19 @@ review:
         locked.1440: fdfeaa6c8f1241d4151604c09270b7c05d3a6c272eb4b8a4175fe3264a39f24b
         locked.390: eff644d0d80d1e1a210f5d84d386c057e023b0040c3ce008b92ab53810639e51
       findings: []
+    - n: 3
+      at: 2026-12-24T05:34:23.719Z
+      shots:
+        projects.1440: 403645392646ddecf91a84169f84c338bd1a16e2d38aad2e2bbc1051311944b4
+        projects.390: dfbb80f1a025aaad999c47ad79eb472464133e18540de35b0cd777e20eb3584d
+        empty.1440: e4bfc34054057c98262df65e6769b2d72bc741ed954edef60c1c4a4e2240a4f2
+        empty.390: 9ca4206246e5335e0a899e532ed04bf4920393dfe0fdf498c7d5216210268588
+        locked.1440: 23ed67051de9ac989aaf6c94d661fa9e7b89fecede7110f96d7a80242a7977f0
+        locked.390: 727ad58887ebf916115d2cd1bd22f472b87202959d2620db464b7b2a2dca0573
+      findings:
+        - shape: projects
+          law: PROJECT-GALLERY-12
+          says: Bản ghi khai câu trả lời của hàng đóng "Mang repo tiếp theo" là "starci-relay init my-project",
+            ảnh ghi "starci-relay init". Bản ghi còn giữ lệnh cũ.
+          root: page
+          verdict: fixed

@@ -12,9 +12,9 @@ parts:
   failure-alert:
     title: dải nói cái gì trượt và câu thầy hỏi, kèm nút Chạy probe
   evidence-failing:
-    title:
-      "Bằng chứng: hàng test và nhãn; hàng probe, câu lỗi và nhãn (lệnh và câu lỗi đã nói ở dải thì không lặp); hàng AI đọc
-      code, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng Học ở và nút Mở bài"
+    title: "Bằng chứng: hàng test và nhãn; hàng probe, câu lỗi và nhãn (lệnh và câu lỗi đã nói ở dải thì
+      không lặp); hàng AI đọc code, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe
+      gọi) và nút Đổi; hàng Học ở và nút Mở bài"
   folds-all:
     title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV"
   rubric-open:
@@ -23,7 +23,8 @@ parts:
     title: "ba hàng gập: probe, CI GitHub, dòng CV"
   evidence:
     title: "Bằng chứng: hàng test và nhãn; hàng probe, nhãn và nút Chạy probe; hàng AI đọc code, số tiêu
-      chí đạt, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng Học ở và nút Mở bài"
+      chí đạt, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng
+      Học ở và nút Mở bài"
   folds:
     title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
   not-counted-note:
@@ -90,8 +91,8 @@ shapes:
     data: projects/project-concept-not-listed
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T10:14:34.660Z
@@ -107,3 +108,38 @@ review:
         not-listed.1440: f184f2a93a9d10ad367e6284503a2aa60309d3f9591231ca62665beb21567561
         not-listed.390: bc5686a10903a8807a61318ca85a5c86cd82d054316209b203922440388a9345
       findings: []
+    - n: 2
+      at: 2026-12-24T05:33:08.821Z
+      shots:
+        failing.1440: c55eb2c886f91b1746a00edaa1a5d80670b2ef1a7107829fef4a59e71f134ea3
+        failing.390: afb6794caefdb306a95ae464fb665ed264a9d6a12a772adb506a45b9e1a969fc
+        gaps.1440: ed6dd8c51bc20393a5efc5467ca002c2dfdcec22671d18e7036b26a1b2b717ab
+        gaps.390: 4867ac8de02cecf51fb5b426b46f1444f3fa8ef9a6752109c3c4b53e8e085dd4
+        steady.1440: 5bd9a86d6b01ef461a953d3388a024395351a35b2ad19f2c2dd7473976d88370
+        steady.390: 21eb7808331a68a10ee4085a11ae88ed97ab1cb084154eeac26ef74081f94930
+        coming-soon.1440: 53c8ca904ee70cfaf2346e84bd2dd02cb5c9a5c0d091c1d33c8143b64efe0eac
+        coming-soon.390: a7444826ae3255c9b6cacd28ea36d3565cec8483bb939de0f3191a43517fa4bc
+        not-listed.1440: f184f2a93a9d10ad367e6284503a2aa60309d3f9591231ca62665beb21567561
+        not-listed.390: bc5686a10903a8807a61318ca85a5c86cd82d054316209b203922440388a9345
+      findings:
+        - shape: failing
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: 'Khung "Bằng chứng" xếp hàng chỉ đọc "test" và "probe" (chỉ có nhãn kết quả) chung với
+            các hàng có nút Gửi đoạn code, Đổi, Mở bài. Hàng không nút lẫn hàng có nút thì tách: kết quả
+            chỉ đọc đứng trên nền, phần đổi được vào một khung.'
+          root: page
+          verdict: open
+        - shape: not-listed
+          law: contexts/ui/components/empty-state.md
+          says: Khi milestone không có concept này, trang mất luôn đường dẫn và tiêu đề, chỉ còn lời báo.
+            Trang milestone bị khoá thì giữ cả hai. Tiêu đề trang phải ở lại để người đọc biết mình đang
+            ở đâu.
+          root: page
+          verdict: open
+        - shape: failing
+          law: contexts/ui/content.md
+          says: Tên hàng "test" và "probe" viết thường, các hàng cùng khung viết hoa đầu câu ("AI đọc
+            code", "Code nằm ở", "Học ở"), hàng gập dưới lại ghi "Probe trên địa chỉ deploy". Đọc như
+            mã lọt ra màn hình.
+          root: page
+          verdict: open

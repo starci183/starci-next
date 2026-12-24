@@ -8,7 +8,8 @@ parts:
   intro:
     title: tiêu đề và lời dẫn
   path-card:
-    title: "thẻ lộ trình: loại, tên, câu nói học xong làm được gì, đích, quy mô (các phần chỉ hiện khi các lộ trình khác nhau)"
+    title: "thẻ lộ trình: loại, tên, câu nói học xong làm được gì, đích, quy mô (các phần chỉ hiện khi
+      các lộ trình khác nhau)"
   current-badge:
     title: thẻ đang theo có nhãn Đang theo
   view-button:
@@ -47,110 +48,22 @@ shapes:
 considered:
   - option: Bắt đăng nhập mới cho xem các lộ trình
     chosen: false
-    why: Khách mở trang này để biết học xong làm được gì; chặn ngay từ đầu là mất câu trả lời đó trước khi họ có lý do lập tài khoản
+    why: Khách mở trang này để biết học xong làm được gì; chặn ngay từ đầu là mất câu trả lời đó trước
+      khi họ có lý do lập tài khoản
   - option: Thêm một dòng mời đăng nhập phía trên các thẻ
     chosen: false
     why: Xem không cần tài khoản; việc cần đăng nhập nói ngay trên nút chọn trong hộp chi tiết là đủ
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:01:34.007Z
+      at: 2026-12-24T05:32:59.405Z
       shots:
-        cards.1440: a6e9d0db244a664ee0c41a57d62c3baa9f9d3a755ec06fe56894ed6b41848be0
-        cards.390: e51cef58757612fdf91aaabd362e224f53fc7f9a0edf61d7d992c23866813cce
-        none.1440: 0e5e6b1d4906b5fa94454e3a4d589d8260b6574067dbb8ea577940be9cc46ca2
-        none.390: 0474b277768efe463bab2fa8cc567830e8045fcca25ea1dca6aba691f9a1f74e
-        signed-out.1440: b664609d5d0153865d0ac700195e708801064244e3109eacb041f58e73fe0893
-        signed-out.390: a40895e073e1fdacd8c6786cf1e8298581ffb158d02e21b01e6f994befea94ad
-      findings:
-        - shape: cards
-          law: contexts/ui/content.md
-          root: page
-          says: Mẫu tự sinh làm thẻ hiện mã thô signed-ci, pr, probe; đã thay bằng danh mục lộ trình thật.
-          verdict: fixed
-        - shape: cards
-          law: CONTENT-1
-          root: page
-          says: Thẻ gọi phần Essentials là Bản chất, khác tên ở menu bên và trang Học (lời lấy từ máy chủ,
-            path.messages).
-          verdict: kept
-          why: "Tên phần do máy chủ gửi về và app cũng gọi là bài Bản chất ở nhiều nơi; chọn một tên là quyết
-            định sản phẩm."
-        - shape: signed-out
-          law: contexts/ui/composition.md
-          root: page
-          says: Nút Đăng nhập đứng rời xa lời báo cần đăng nhập, như một khối riêng (phần chung SlotView, đã
-            ghi SHARED.md).
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:36:28.000Z
-      shots:
-        cards.1440: c7c56fc43b0715857a3d9ce45e3999dffa5c1e403ebdff17602a7c48063fb8c0
-        cards.390: 953a1b7515c4019b3f3982d7a68f589601ff8702ca9632a3e74b54c42e911ac4
-        none.1440: 7b7ae5bcc03685d0435739f1b130352cfea233b93421d7005da301d65bf55c95
-        none.390: 0474b277768efe463bab2fa8cc567830e8045fcca25ea1dca6aba691f9a1f74e
-        signed-out.1440: ce2e210d08018dad8530362dbf83c458b10a7593435aad7dcc44172e67ef02f3
-        signed-out.390: a40895e073e1fdacd8c6786cf1e8298581ffb158d02e21b01e6f994befea94ad
-      findings:
-        - shape: cards
-          law: contexts/ui/content.md
-          says: "Thẻ hiện mã thô signed-ci, pr, probe: danh mục mẫu thật đã thay."
-          root: page
-          verdict: fixed
-        - shape: cards
-          law: CONTENT-1
-          says: Thẻ gọi phần Essentials là Bản chất, khác tên ở menu bên và trang Học.
-          root: page
-          verdict: kept
-          why: Tên phần do máy chủ gửi về và app cũng gọi là bài Bản chất ở nhiều nơi; chọn một tên là quyết
-            định sản phẩm.
-        - shape: cards
-          law: chip.choose.repeat
-          says: Đang theo là việc đang chạy nhưng vẽ thành chữ mờ; theo luật chip mới phải là chip running.
-          root: page
-          verdict: fixed
-        - shape: signed-out
-          law: contexts/ui/composition.md
-          says: Nút Đăng nhập đứng rời xa lời báo cần đăng nhập (phần chung SlotView, đã ghi SHARED-NEXT2.md).
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:02:35.757Z
-      shots:
-        cards.1440: c7c56fc43b0715857a3d9ce45e3999dffa5c1e403ebdff17602a7c48063fb8c0
-        cards.390: 953a1b7515c4019b3f3982d7a68f589601ff8702ca9632a3e74b54c42e911ac4
-        none.1440: 7b7ae5bcc03685d0435739f1b130352cfea233b93421d7005da301d65bf55c95
-        none.390: 0474b277768efe463bab2fa8cc567830e8045fcca25ea1dca6aba691f9a1f74e
-        signed-out.1440: 710169980d5e1fb64d4dd3e87a0f6f42bf9e83f1d95272b0383d3a6e2b8c635c
-        signed-out.390: f8b94c0fcf2deb7c813ab906a559128428122076d69eb743a61274c39b89aefd
-      findings:
-        - shape: cards
-          law: chip.choose.repeat
-          says: Đang theo là việc đang làm nhưng vẫn là chữ mờ; phải là nhãn inProgress cạnh tên (phần chung
-            OutcomePath, đã ghi SHARED-NEXT3.md).
-          root: page
-          verdict: fixed
-        - shape: cards
-          law: CONTENT-1
-          says: Thẻ gọi phần Essentials là Bản chất, khác tên ở menu bên và trang Học.
-          root: page
-          verdict: kept
-          why: Tên phần do máy chủ gửi về và app cũng gọi là bài Bản chất ở nhiều nơi; chọn một tên là quyết
-            định sản phẩm.
-        - shape: signed-out
-          law: contexts/ui/composition.md
-          says: Nút Đăng nhập nay nằm trong lời báo cần đăng nhập.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-23T09:57:54.951Z
-      shots:
-        cards.1440: dc8f2e166a4af773e7f058dd14a19c29617af522751b8c0ef055760720cd1a45
-        cards.390: eb0f6d263844b41d2d0a8488e750918c74e629eae8a6debf96a9d8e29ba9825b
-        none.1440: e53d291e27ed6294d5b2988af0bddd6014b7cfe956d25c284613e3d0c0f60e67
-        none.390: 3432d1371e14254f3e049c1e456fede2334862bc021bf08c7322dd9e200e0b78
-        signed-out.1440: 277db38e26b4a848cd8e731e3e4f28334e32a61ad367e99dd90027f057200d39
-        signed-out.390: 6c38f9dff207e89b4cb002b520b7fe2f5145457372fb3a84b1e53b90c81258c8
+        cards.1440: 15c69cb62655d1743809530aa885c5b15cbcccc781fa0f39c8bacae1d7427dc0
+        cards.390: d10f07ed3ce0b0a99750bf75c053f9136a196be45670997ce3f129ae9a65a353
+        none.1440: 804f679a2f632e9126c45c93a07542eda77b5897ae05f97b66446bd6aa1596a2
+        none.390: b95ea227ab5fbfae319a44d6fc63fb52348fb851529897022f1d9ec99c5b45c5
+        guest.1440: c4d88b66980609b6d06e7487c6d4af1320438914a96ef85f569ec8dcf25bc00a
+        guest.390: 6495ee904e969d2bf9a7713089ebb7cabea9f81491bd9f337a55414d389434b0
       findings: []

@@ -67,8 +67,8 @@ shapes:
     data: harness/harness-builds-empty
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:34.896Z
@@ -106,3 +106,21 @@ review:
         empty.1440: 7ffd21c3e42018a237404327a7e01e2d3885f931dbdc9bcb4326b8aa8027b89d
         empty.390: 51e6def4f96a8d94fb543088eacc474ccb36e5224be74c652a7eeff73b83140b
       findings: []
+    - n: 4
+      at: 2026-12-24T05:32:07.827Z
+      shots:
+        list.1440: cd54168a958f6c808bdc0de53d85c512f942a74ad5c1918654e3fa1ecc5384be
+        list.390: 2e56800fe9a14c3abeea586c94c8eac91831467e883e22ff34e5b69ae695a229
+        no-match.1440: ca57fc26e8496b71bf595d3b20d753baeb1c2631266fd4f5ca92ea9ec8fbaf0a
+        no-match.390: fc1589eecc3ddb6ff8df8812f11097b96012d7deae902b33f1b346d23c6671b4
+        empty.1440: 7ffd21c3e42018a237404327a7e01e2d3885f931dbdc9bcb4326b8aa8027b89d
+        empty.390: 51e6def4f96a8d94fb543088eacc474ccb36e5224be74c652a7eeff73b83140b
+      findings:
+        - shape: list
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: 'Ở 1440, trang chỉ có hàng mà rộng hết khung (1120 px): tên build ở mép trái, chip và
+            mũi tên ở mép phải, cách nhau hơn 700 px. Tab Xài và Docs của cùng dải tab lại là cột đọc
+            572 px, nên đổi tab thì tiêu đề và dải tab nhảy từ x 288 sang x 562. Trang nhiều hàng lấy
+            measure="reading", và một dải tab giữ một bề rộng.'
+          root: page
+          verdict: open

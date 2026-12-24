@@ -60,51 +60,19 @@ considered:
     chosen: false
     why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:05:41.292Z
+      at: 2026-12-24T05:34:07.335Z
       shots:
-        column.1440: 9a12ab6f03eb943789a1a76fd7660e7994031ac0c39685e4db1f3abe0669c067
-        column.390: 83c62d594a3fe217c060a1aee23c52f7e3042b97d0097f6eb2360951f1e7bf62
+        column.1440: fe80f2f23ab36c65de4ae9709908aae699ebc7fa9314f53b111369263fbb80e6
+        column.390: 689b16b34a338745dda3f620d83916b41400c47a3401bc3fcd7b9ce19e1b9f9e
       findings:
         - shape: column
           law: contexts/ui/content.md
-          says: "Số liệu mẫu trái nhau: 3 bản dựng đã xong nhưng Harness ghi 0/3; đã thêm mẫu cho khớp."
+          says: Trang này gọi là "bản dựng đã chứng minh" và "khái niệm đã chứng minh"; bấm sang thì tab
+            Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi trang
+            một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
           root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:21:18.000Z
-      shots:
-        column.1440: a54a620aa930ddbcef3ba38ce6bcd6ca0afe71902c1868758120c4feedc78ca3
-        column.390: ca9ab0d2d9c74b32ef2db3e226577c5fc350d884c3bb9b5264aa829de229b3e9
-      findings:
-        - shape: column
-          law: contexts/ui/content.md
-          says: Số "Bản dựng đã xong" nay khớp hàng Harness.
-          root: page
-          verdict: fixed
-        - shape: column
-          law: contexts/ui/content.md
-          says: Mẫu gói miễn phí vẫn đếm khái niệm ở hàng Dự án thay vì "Cần Premium"; đã sửa mẫu (sửa ở vòng
-            2).
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:03:04.390Z
-      shots:
-        column.1440: 23c39cd8e2eea48f946ba01c0e70c7d62dae52be98f70f40ded788ae6cd07124
-        column.390: c2f0482d305c0d11bedb27c0909b3c0f97c872260e2879bf84987279c2f878f7
-      findings:
-        - shape: column
-          law: contexts/ui/content.md
-          says: Hàng Dự án của gói miễn phí nay ghi Cần Premium.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-23T09:58:22.644Z
-      shots:
-        column.1440: 8a7776047181ae8772a2ab62becea1d21b95b07cc7e58f1c8aac49bb893b6fbf
-        column.390: 1c6cbe844e716659e02cb13d21671c75b1e91080bdbc72f6586751869840f099
-      findings: []
+          verdict: open

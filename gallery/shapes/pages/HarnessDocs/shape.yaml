@@ -40,12 +40,18 @@ considered:
     chosen: true
     why: Trước đây gõ từ không khớp thì mất cả ô lọc
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:34.420Z
       shots:
         list.1440: be801fe1eb6ef3f90718e7b4fe263ba7504302f87fdb857f545f7f4705e5b260
         list.390: 76a6dd4c099627ac965bb3e6f73217fa46e90e17743be43b68f15d3566c5b19c
+      findings: []
+    - n: 2
+      at: 2026-12-24T05:33:44.634Z
+      shots:
+        list.1440: 0008531690ab56b4f7fd3b3f28212232d5b8c19caba6b0927776956bd1a62476
+        list.390: 0eccd23054d2451e2ad739e284a3d29d1f758ff78f98c1a0df6f88f86c584a40
       findings: []

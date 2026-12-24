@@ -10,7 +10,7 @@ parts:
   tabs:
     title: Bốn tab Tổng quan, Build, Xài, Docs
   figures:
-    title: Bốn ô số liệu
+    title: Ba ô số liệu
   sections:
     title: Danh sách ba phần
   tool:
@@ -38,8 +38,8 @@ shapes:
     data: harness/harness-hub-no-part
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:37.767Z
@@ -57,3 +57,24 @@ review:
         no-part.1440: 8b361e9726e01d19af0c8653132f4afa9c85a3722f86f35866426b9e70f92606
         no-part.390: 67a5d13cbbb2a5b6331746e84b755527e7425b93c95d0239904dd3233a3d9ae6
       findings: []
+    - n: 3
+      at: 2026-12-24T05:32:15.763Z
+      shots:
+        progress.1440: 48a64edf3cfce213f4c96b93cc7160cfdcb7a3e8255565e59aa53c7d89b24bbb
+        progress.390: e994f287ff555ab1fb04fab310412168c1640e62ae8fde783418246139767dd9
+        no-part.1440: 334e0e2dd6bd0b5a133de4ce4ba7af279901cd247f4b26a52f2414bd7323b191
+        no-part.390: 67a5d13cbbb2a5b6331746e84b755527e7425b93c95d0239904dd3233a3d9ae6
+      findings:
+        - shape: no-part
+          law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
+          says: Biểu tượng của lời báo "Chưa có nội dung Harness" là hộp thư (inbox), trong khi Harness
+            có biểu tượng riêng ở menu và shape trống của Build, Docs đang dùng đúng biểu tượng đó. Cùng
+            một khu, hai kiểu trống.
+          root: page
+          verdict: open
+        - shape: progress
+          law: PROJECT-GALLERY-12
+          says: 'Bản ghi khai "Bốn ô số liệu" nhưng ảnh (1440 và 390) và code chỉ có ba: Build xong, Build
+            đang luyện, Kiểm tra máy đạt.'
+          root: page
+          verdict: fixed

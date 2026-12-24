@@ -45,8 +45,8 @@ shapes:
     data: incidents/incidents-list-none
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:40.776Z
@@ -64,3 +64,18 @@ review:
         none.1440: 8a6c2a195f07bf3f58e3f92ab199d978e9054656f8a14bc23138e356d05506d0
         none.390: cbb84fc6537b72f29fbe655ae7016877ed503fca3c438fee728757704d65266f
       findings: []
+    - n: 3
+      at: 2026-12-24T05:32:56.017Z
+      shots:
+        written.1440: 3a46ca849e7bbf7eb50013723ecce3f5e4b72422265f2021ca0ce91401a6489b
+        written.390: b40e4cc6a399268c0838bf51326ac3cf00f3fe120cd033065704e1c597fb629c
+        none.1440: 5a9cd1839ceedbbe76e3cb3c9a5815e5d81783ec6ebd37b64ac3ec309dbf2f4e
+        none.390: 5d274686dfebf346613f49392e345ded43dc7dbd76ff6600acd9b4c489d37932
+      findings:
+        - shape: written
+          law: contexts/ui/content.md
+          says: 'Dòng đầu trang ghi "sự cố sẵn sàng" và mỗi hàng có nút "Mở sự cố", nhưng thông báo ngay
+            giữa hai chỗ đó lại nói "Chạy sự cố cần thiết bị đã kết nối — sắp có." Người đọc không biết
+            mở ra thì làm được gì: thông báo không nói rõ phần nào dùng được bây giờ, phần nào chưa.'
+          root: page
+          verdict: open

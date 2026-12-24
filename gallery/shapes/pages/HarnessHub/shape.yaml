@@ -60,8 +60,8 @@ considered:
     chosen: true
     why: Lựa chọn một giá trị không cần cả một vùng có tiêu đề và chú thích riêng
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:19.510Z
@@ -75,3 +75,16 @@ review:
         overview.1440: 5d11bab8132b17a29fd059314e379acbb7cd4767d796f106a0ebccee1fb40b05
         overview.390: f81feae9d3a0f0ccf64eda65e7a15f912a88dbbb44212b475f8eb288163a5f90
       findings: []
+    - n: 3
+      at: 2026-12-24T05:33:50.678Z
+      shots:
+        overview.1440: d0a3d5201a5fddc495a91ad205fec92180d7b5023925dcb2c19fda776d9ad713
+        overview.390: d98c8eb9a426fead816efd279dbba9092f946c9cb12ba2e1b14b72d56a4bb825
+      findings:
+        - shape: overview
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: Ở 1440, tab Tổng quan (và Build) rộng hết khung, bắt đầu ở x 288; tab Xài và Docs là cột
+            đọc bắt đầu ở x 562. Bấm qua lại, tiêu đề và chính dải tab vừa bấm nhảy ngang 274 px. Các
+            tab của một trang giữ một bề rộng.
+          root: page
+          verdict: open

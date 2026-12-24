@@ -96,8 +96,8 @@ considered:
     why: "một cột đo đọc: việc sai, milestone, bằng chứng, rồi phần hỗ trợ gập; bỏ ảnh, thẻ milestone,
       bốn ô trạng thái và cột phải"
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:41.399Z
@@ -119,3 +119,16 @@ review:
         project.1440: 9c36b8b0f8fec837312685d383cf735b48e4fc4f39913b1fefa041f2e3e990c3
         project.390: ab7c4064f40dc5b1d975f6da537c5b408cb762f23dc4d971e6786ebb983b38d4
       findings: []
+    - n: 3
+      at: 2026-12-24T05:34:21.091Z
+      shots:
+        project.1440: d92cc1c63eceff7a5f23ed24c11636cf214d05aac70149ca85f4535468da405c
+        project.390: 191524db364bd7e35dc853bd7a4e0adf0bb5e8a1488b1d2a18fcd2e6ff0b0e97
+      findings:
+        - shape: project
+          law: CTA-4
+          says: Nút "Gỡ repo" ở hàng Repo là nút viền xám, giống hệt nút "Đổi" ngay bên cạnh (thấy ở cuối
+            màn đầu 1440), trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang variant="danger"
+            ngay từ lối vào, không chỉ ở hộp xác nhận.
+          root: page
+          verdict: open

@@ -35,8 +35,8 @@ shapes:
     data: paths/paths-choose-switch-refused
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:19.084Z
@@ -62,3 +62,17 @@ review:
         refused.1440: e7facacef86d0f31c4a472fb2640a930dca8ca4b36465c50c7dbfe4f9b2b81fe
         refused.390: 2a0590b935f425a7ce0acffa2d0c9a4907ecf04d4126f0ed4650eff52e63d9e4
       findings: []
+    - n: 4
+      at: 2026-12-24T05:37:28.773Z
+      shots:
+        confirm.1440: a1aed3c711aa91fa838a766ce59607c2d7fc9d94d642a1270fc11842ec0a078d
+        confirm.390: 028baf1baf8dcd8ace0d99a7d1b10adb20b5ae5973062289a00c8fc9ec1cb6ed
+        refused.1440: 0f754aef4e408913dcc7c7d3f1a9c2da9617f044168b5c81c0753105e2b07343
+        refused.390: faa9c5706f4199e2cbfca84fad0f25bf34973f83c0548e9abf2ab6fd004f195b
+      findings:
+        - shape: confirm
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Đổi lộ trình" nằm trên, "Giữ lộ trình hiện tại" nằm cuối,
+            ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open

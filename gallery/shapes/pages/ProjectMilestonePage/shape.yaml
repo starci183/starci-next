@@ -37,7 +37,7 @@ parts:
       lần nào
     why: hỗ trợ cho danh sách trên; dòng đóng nói số lần và lần mới nhất
     place: accordion
-    answer: 4 bước, chỉ kết quả có chữ ký mới tính · 3 lần, mới nhất 1 ngày trước
+    answer: 4 bước, chạy trên máy chỉ tính là đang luyện · 4 lần, mới nhất 1 ngày trước
     was:
       - s2
     actions:
@@ -64,8 +64,8 @@ considered:
     chosen: true
     why: "bỏ vòng tiến độ, ảnh và lưới thẻ: số đã ở đầu trang, concept là hàng để so"
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:57:29.458Z
@@ -79,3 +79,22 @@ review:
         milestone.1440: 253bbd7d658d16655b7555737a972bbe554a9cc6ff79242d9530eabcd095976f
         milestone.390: 72be8c6cb9ec4eae583de57167876ddc9279bb1d3adda439228ff41ee78eb55f
       findings: []
+    - n: 3
+      at: 2026-12-24T05:34:14.288Z
+      shots:
+        milestone.1440: adbd004fc24cbdc5229846efc881a60940f0d3b68bb74c92361ebfb15ea420c1
+        milestone.390: 951c6436e360a08611950ac2071c92091026b62c331a474ce680dcf27e6ed9eb
+      findings:
+        - shape: milestone
+          law: contexts/ui/components/chip.md (chip.choose.repeat)
+          says: 'Hai hàng "Gửi lại an toàn" và "Outbox": "Chưa bắt đầu" là chip xám. Chưa bắt đầu là chưa
+            có trạng thái nên chỉ là chữ mờ; chính tiêu đề milestone và danh sách milestone ở trang dự
+            án đã viết như vậy.'
+          root: page
+          verdict: open
+        - shape: milestone
+          law: PROJECT-GALLERY-12
+          says: Bản ghi khai câu trả lời của hàng "Cách chứng minh" là "4 bước, chỉ kết quả có chữ ký
+            mới tính", ảnh 1440 ghi "4 bước, chạy trên máy chỉ tính là đang luyện".
+          root: page
+          verdict: fixed

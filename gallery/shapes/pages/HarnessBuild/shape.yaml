@@ -111,8 +111,8 @@ considered:
     chosen: true
     why: Màn đầu nói đang ở chặng nào, ca nào đỏ, làm gì tiếp
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:24.827Z
@@ -126,3 +126,22 @@ review:
         build.1440: 7662e4f715d7e1f12332beef0c5e59bf4ac8ac22480ea7d4bbab4c05394ae37c
         build.390: b269a034ea7639ad06fba2802f8652954a2314787f1fc979c0e04a1a1b971170
       findings: []
+    - n: 3
+      at: 2026-12-24T05:33:29.440Z
+      shots:
+        build.1440: 2fd279137d11a3a6db9547a470ad37b1e0d207f9c867e64e6ad48a4a3736797c
+        build.390: 991d4923e4e3c43d666da46d649184e04da34a1bbc686e749b1290c8060bad5c
+      findings:
+        - shape: build
+          law: contexts/ui/content.md
+          says: 'Bảng ca của chặng: "Báo lại khi công cụ lỗi" ghi lý do "Agent gọi công cụ quá 10 vòng
+            mà không dừng.", giống hệt hàng "Dừng khi đã đủ thông tin" ở trên và không ăn nhập với ca.
+            Máy chủ chỉ trả một lý do cho cả chặng, code chép nó vào mọi ca đỏ, nên cột Lý do nói sai.'
+          root: page
+          verdict: open
+        - shape: build
+          law: contexts/ui/components/field.md (SWITCH-LABEL-DESCRIPTION)
+          says: Nhãn công tắc "Chỉ ca chưa xanh" vẽ 16/500, bằng đúng tiêu đề mục "Vòng lặp gọi công cụ"
+            ngay trên nó, nên đọc như hai tiêu đề liền nhau của cùng một bảng. Nhãn công tắc là 14.
+          root: grammar
+          verdict: open

@@ -23,8 +23,8 @@ shapes:
     data: projects/project-concept-pointer-form
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:21.692Z
@@ -47,6 +47,31 @@ review:
       findings:
         - shape: form
           law: CONTENT-1
-          says: 'Bấm Đổi nay mở ba ô đã điền sẵn giá trị đang dùng.'
+          says: Bấm Đổi nay mở ba ô đã điền sẵn giá trị đang dùng.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T05:37:51.164Z
+      shots:
+        form.1440: f19483cbf459dfb83026eae7a2ac127f20dd7e22e75c67fb3b23d5152547711b
+        form.390: e7ef1b2d4833a89152a0452c4599956ab9e62ec63f82432640d087b2794db609
+      findings:
+        - shape: form
+          law: contexts/ui/components/field.md
+          says: 'Cả ba nhãn chứa luôn lời dặn trong ngoặc: "(đường dẫn hoặc đường dẫn#hàm)", "(ví dụ POST
+            /bookings)", "(agent: dùng {{message}} cho tin nhắn)"; ở 390 nhãn thứ ba xuống hai dòng, và
+            dự án loại Ứng dụng vẫn thấy lời dặn dành cho agent. Lời dặn có chỗ riêng dưới ô.'
+          root: page
+          verdict: open
+        - shape: form
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Lưu chỗ để code" nằm trên, "Huỷ" nằm cuối, ngược với thứ
+            tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open
+        - shape: form
+          law: contexts/ui/components/field.md (FIELD-3)
+          says: 'Ba ô cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần như sát ô của
+            chính nó (8 px): khó thấy nhãn thuộc ô nào.'
+          root: page
+          verdict: open

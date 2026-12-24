@@ -39,8 +39,8 @@ considered:
     chosen: true
     why: Trước đây lọc ra danh sách rỗng thì mất luôn tab lọc
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:18.275Z
@@ -60,3 +60,18 @@ review:
         list.1440: a556b219272ded43c3a5389f17fafc9b904f3e9f30f8a689ac130bd3311f8afc
         list.390: 6935b07ee2ad04d35157ba0cc541a27171c41476f4df0cc8a613c12729bbe013
       findings: []
+    - n: 4
+      at: 2026-12-24T05:33:32.767Z
+      shots:
+        list.1440: 880ca2287ef94f3446c72833181006777862870a0c691cb4f0575575f77b2e2d
+        list.390: e1311a9e2b344af6efd1e56dff686f4b3dacfcaafd8532cb21fa49e567f01da6
+      findings:
+        - shape: list
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: 'Ở 1440, trang chỉ có hàng mà rộng hết khung (1120 px): tên build ở mép trái, chip và
+            mũi tên ở mép phải, cách nhau hơn 700 px. Tab Xài và Docs của cùng dải tab lại là cột đọc
+            572 px, nên đổi tab thì tiêu đề và dải tab nhảy từ x 288 sang x 562. Trang nhiều hàng lấy
+            measure="reading", và một dải tab giữ một bề rộng. Mục considered của bản ghi cũng đã chọn
+            "một cột hẹp".'
+          root: page
+          verdict: open

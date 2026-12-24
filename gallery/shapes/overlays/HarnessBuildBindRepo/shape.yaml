@@ -31,8 +31,8 @@ shapes:
     data: harness/harness-build-bind-repo-form
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:14.142Z
@@ -52,3 +52,21 @@ review:
         form.1440: d232d0d77caac8cc0e789a27845911554fec2b6212b5bdb9a80d56e8bffc8c34
         form.390: e8ab1ca68654b352b9f8d96c2b64fd3d79b55f8f5072566fb6d20ad30a09e454
       findings: []
+    - n: 4
+      at: 2026-12-24T05:34:25.925Z
+      shots:
+        form.1440: 0e73ce33d9013ea9e76db62351ac0a892ddabbea9a919cb28f0848251c94dd59
+        form.390: 504576ea7665e1dbaf266406ec360f9530da51043a82583bc424cfc45e726d40
+      findings:
+        - shape: form
+          law: CTA-5
+          says: 'Nút "Kết nối repo" tắt và mờ đi khi ô còn trống (1440 và 390), không nói thiếu gì. Ô
+            trống không làm nút mờ: nút vẫn bấm được và khi bấm thì nói ô nào còn thiếu.'
+          root: page
+          verdict: open
+        - shape: form
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Kết nối repo" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự
+            ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open

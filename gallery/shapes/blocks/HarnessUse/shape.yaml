@@ -59,7 +59,16 @@ parts:
 shapes:
   attention:
     title: Máy còn một điều kiện chưa đạt
-    has: [crumbs, intro, tabs, tool, verdict, command, rest, guides, trials-link]
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - tool
+      - verdict
+      - command
+      - rest
+      - guides
+      - trials-link
     covers:
       - không hỏng gì, còn điều kiện chưa chạy
       - mọi điều kiện đã đạt
@@ -68,11 +77,26 @@ shapes:
     data: harness/harness-use-attention
   several:
     title: Máy còn nhiều điều kiện chưa đạt
-    has: [crumbs, intro, tabs, tool, verdict, also-failing, command, rest, guides, trials-link]
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - tool
+      - verdict
+      - also-failing
+      - command
+      - rest
+      - guides
+      - trials-link
     data: harness/harness-use-several
   empty:
     title: Công cụ chưa có nội dung
-    has: [crumbs, intro, tabs, tool, nothing]
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - tool
+      - nothing
     data: harness/harness-use-empty
 considered:
   - option: Mỗi điều kiện hỏng một Alert có nút chính riêng
@@ -81,4 +105,51 @@ considered:
   - option: Lỗi đầu tiên có bài sửa là Alert, các lỗi khác là danh sách dẫn tới bài sửa
     chosen: true
     why: Trang giữ một nút chính mà không giấu lỗi nào
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T05:32:52.363Z
+      shots:
+        attention.1440: 571913dc9d78c3dbd4e88486b8e6a63fd36f1217c8e6a3c97afc8495849db3ca
+        attention.390: 1cb2d733348ca179252f2b44681f62a74db42d69b9f2d14b1d8f45a6c0553037
+        several.1440: 7e2968ccfa135149ab3593cb822065597ee11bcb910329558f5c584a6a1312cd
+        several.390: 0b8f176b97fcbda84f0055a5d8e6cb9601cad87ac75076c7559e33be052a06b8
+        empty.1440: 544cc76c2b17e0747870e1963d4bee12f6e9076edb67711c39ed257aee8f19a7
+        empty.390: 82a1f7be31de0d0cb95e3091daeb1573ce61d837a35c3e40c0624855ee665df8
+      findings:
+        - shape: attention
+          law: contexts/ui/content.md
+          says: 'Tiêu đề thông báo là "Hook chặn sửa test đang bật: chưa đạt": nửa đầu nói hook đang bật,
+            nửa sau nói chưa. Tên điều kiện ghép với chữ kết quả thành câu tự cãi nhau ở đúng chỗ người
+            đọc nhìn đầu tiên; trang bài hướng dẫn lại viết ngược thứ tự ("Chưa đạt: Hook chặn sửa test
+            đang bật").'
+          root: page
+          verdict: open
+        - shape: several
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: 'Trong khung "Điều kiện khác chưa đạt", hàng "Node.js 22 trở lên" không bấm được và không
+            nói cách sửa, hàng "Có file CLAUDE.md ở gốc repo" ngay dưới thì bấm được. Một khung trắng
+            lẫn hàng chỉ đọc với hàng bấm được: tách hai loại, hoặc cho mọi điều kiện hỏng một lối sửa.'
+          root: page
+          verdict: open
+        - shape: empty
+          law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
+          says: Biểu tượng của lời báo "Chưa có nội dung cho Claude Code" là hộp thư (inbox); Harness
+            có biểu tượng riêng ở menu, và shape trống của Build, Docs dùng biểu tượng đó.
+          root: page
+          verdict: open
+        - shape: attention
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông
+            như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+        - shape: attention
+          law: PROJECT-GALLERY-12
+          says: 'Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và
+            390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo.'
+          root: grammar
+          verdict: open

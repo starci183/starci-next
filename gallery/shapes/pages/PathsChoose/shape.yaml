@@ -45,7 +45,8 @@ shapes:
 considered:
   - option: Khách xem mọi lộ trình và chi tiết, chỉ lúc chọn mới đăng nhập (chủ dự án duyệt 2026-12-23)
     chosen: true
-    why: Người chưa có tài khoản đến để xem học xong làm được gì; đăng nhập xong họ trở lại đúng lộ trình vừa xem
+    why: Người chưa có tài khoản đến để xem học xong làm được gì; đăng nhập xong họ trở lại đúng lộ
+      trình vừa xem
   - option: Đặt lại theo LAYOUT-7 và LAYOUT-8 (2026-12-22)
     chosen: true
     why: "Giữ thẻ vì là vật để chọn; thẻ gọn lại: lời hứa vào hộp chi tiết, các phần thành một dòng; lỗi
@@ -55,8 +56,8 @@ considered:
     why: "Mã theo canvas đã duyệt; luật Grammar 0.50: một nút chính, nút cao 40, không minh họa trong
       thẻ, chỉ SlotView rẽ nhánh tải"
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:35.489Z
@@ -69,4 +70,10 @@ review:
       shots:
         cards.1440: a25ecae693ea7afe54aeaf5a05d5636a9e742840a9c295340f614fbc54053556
         cards.390: 2f1786dce3e21be3c8afbe22afdbad963cb9a08b4b605583b0b4cd71897974db
+      findings: []
+    - n: 3
+      at: 2026-12-24T05:34:04.089Z
+      shots:
+        cards.1440: df51e955ffe89c483e8196c1e983bb006574cd8419d9cc65c0b37118ec6d3768
+        cards.390: e5530cdfc413d9ca44f82addb165138aca44321f9580829631572581dc622a13
       findings: []

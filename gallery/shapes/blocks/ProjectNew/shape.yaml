@@ -86,8 +86,8 @@ shapes:
     data: projects/project-new-created
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:57:30.759Z
@@ -113,3 +113,48 @@ review:
         created.1440: 7491ec04cf834e7d5f951f6f9e2cdeca949b742b88178854aeec80d72cbff3ef
         created.390: 8c38cc8da38fc3095e493bf6e578c1ebd70beb8b881bd094fd8a79a5754469ea
       findings: []
+    - n: 3
+      at: 2026-12-24T05:33:19.561Z
+      shots:
+        form.1440: 6ee6aa31d12c9e907a55c6227ddafa6672b197aba011b40db6675810a440e650
+        form.390: ebcdaa625e02b1e61759d88d3027af6b0a56efc281a529df6b9dc3cde45cba23
+        form-agent.1440: 2d10cc0f36a91071bfb6dc21500cd1e4c310369611f3d4486f3acb4ea88ce79d
+        form-agent.390: a8380cc22b25b86e8bd87f871f5a3faa48edbc785c0ddeeafb5f4a014978c194
+        repo-refused.1440: 2fefcf487fff5b3c043be26127ef2ef17231c5c12ce7cfcfeeb5208133ab45b7
+        repo-refused.390: d2042a7d4aa1b53a54009905f837bdeb43974e0a93302b377316cc42d081843a
+        created.1440: 9777b867177a87030bea95d16c448c32e7cbeeff1091eac73ce31c88385fc05f
+        created.390: 1f89eea2db881f5edfa66f2856926f7148a364a4506417886047367b952d22fb
+      findings:
+        - shape: form
+          law: CTA-5
+          says: 'Mới vào trang, nút chính "Tạo dự án" đã tắt và mờ vì ô tên còn trống (1440 và 390), lý
+            do là một dòng 12px xám dưới nút. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô tên
+            báo còn thiếu.'
+          root: page
+          verdict: open
+        - shape: created
+          law: contexts/ui/components/text-field.md (text-field.choose.role)
+          says: 'Ô bí mật CI là một Input chỉ đọc có nút sao chép, chữ thường và biểu tượng đậm, đứng
+            ngay trên hai CopyField chữ đơn cách và biểu tượng nhạt: cùng một việc sao chép mà hai kiểu
+            trên một màn. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.'
+          root: page
+          verdict: open
+        - shape: form
+          law: contexts/ui/components/field.md (FIELD-3)
+          says: 'Các ô của biểu mẫu cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần
+            như sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào.'
+          root: page
+          verdict: open
+        - shape: form
+          law: contexts/ui/components/field.md
+          says: Chỉ ô "Địa chỉ deploy" ghi "tuỳ chọn", nên "Repo GitHub" đọc như bắt buộc; thực ra để
+            trống vẫn tạo được dự án (danh sách dự án có hàng "Chưa nối CI", trang dự án có "Chưa gắn
+            repo").
+          root: page
+          verdict: open
+        - shape: form
+          law: CTA-5
+          says: '"Tạo dự án" đứng trước "Huỷ" (1440 và 390), ngược với mọi hộp thoại của khu Dự án, nơi
+            "Huỷ" đứng trước và nút chính đứng cuối.'
+          root: page
+          verdict: open

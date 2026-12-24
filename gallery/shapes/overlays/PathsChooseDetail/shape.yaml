@@ -70,14 +70,12 @@ shapes:
       - choose-button
     data: paths/paths-choose-detail-refused
 considered:
-  - {
-      option: Nhắc lại đích của lộ trình trong hộp thoại,
-      chosen: false,
-      why: "Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ",
-    }
+  - option: Nhắc lại đích của lộ trình trong hộp thoại
+    chosen: false
+    why: Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:17.814Z
@@ -99,3 +97,37 @@ review:
         refused.1440: aa256084a7de40d4872016762928ea546e208e29526a2a8d391e8584194834b1
         refused.390: 0d2cc4e384194b161494729fcdb560d0411364b0629d069fc95875e3a9281a7b
       findings: []
+    - n: 3
+      at: 2026-12-24T05:34:28.407Z
+      shots:
+        choosable.1440: dbd38d0a66b5d2e5e35958ff988f02677785e338221287cc27be8aaef9580db3
+        choosable.390: 56b0ed2340539ff147d1b910ef55b5c23e184c599f961da4d32f1babf8619b2e
+        guest.1440: b61345ae6c3e72a0c430d17f48fd579147aa0d99a1f3ac5b77b6b3ceb46d5667
+        guest.390: bdac6362900a35775850c3daf7aa9c1516ab61120afe28c40031d492983a0abf
+        current.1440: 7b7d76633a5b4027c524d2e1b044383816ac4973466e88f7accbb4bba532f430
+        current.390: 7da8a3e91ff522018e7b67cef1062a8534ca1969c84a8e004daadf53ff4c96e3
+        refused.1440: 24ac0a1c724936a4eeeb3019a9b9a20eb0b3f044d0114341b0cbb503c0de82e0
+        refused.390: da82975b036557f33905a54f49a47d16cc4258038d62568cb22870af5ad83e51
+      findings:
+        - shape: choosable
+          law: RESPONSIVE-1
+          says: 'Ở 390, tên các bước bị cắt ngang ở mép phải, không xuống dòng: "Hiểu đăng nhập, thanh
+            toán và an toàn đủ để…", và ở shape current là "Hiểu backend, dữ liệu, cache, bảo mật và kiể…";
+            mũi tên cũng mất. Người dùng điện thoại không đọc được trọn bước nào dài. Bước dùng Link variant="head",
+            loại dành cho nhãn ngắn ở đầu mục và không bao giờ xuống dòng.'
+          root: page
+          verdict: open
+        - shape: choosable
+          law: contexts/ui/presentation.md
+          says: Ở 1440, nhãn phần ("Essentials", "Dự án") lúc đứng cùng dòng với bước, lúc đứng trên,
+            tuỳ bước dài hay ngắn, ngay trong một chặng. Các bước là hàng ngang nhau nên nhãn phải ở một
+            chỗ cố định.
+          root: page
+          verdict: open
+        - shape: current
+          law: contexts/ui/components/chip.md (chip.choose.repeat)
+          says: Chip "Đang theo" đứng một mình ở chân hộp, đúng chỗ nút "Chọn lộ trình" của các lộ trình
+            khác (1440 góc phải, 390 góc trái), nên đọc như một nút. Trên thẻ, chip này đứng cạnh tên
+            lộ trình; trong hộp cũng phải ở cạnh tiêu đề.
+          root: page
+          verdict: open

@@ -62,8 +62,8 @@ shapes:
     data: projects/projects-list-empty
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:42.881Z
@@ -90,4 +90,14 @@ review:
         ci-red.390: bec23fe3365b40a156a2958391acb68cf812e90466b5f89fbd86d6f7bfc51487
         empty.1440: 6805013ab797dc17587146c581b9062da308da1ab7470c31ccedc90132bab07d
         empty.390: 1807487a6ea05a5aab7150a0e90b7346959976527f612ffff69769eee238ce5f
+      findings: []
+    - n: 3
+      at: 2026-12-24T05:33:22.957Z
+      shots:
+        ready.1440: 4d50d515f2bbfc3028b1e715a7a40fe938d2a039ba4924f69bb43174775ab121
+        ready.390: 4344eeebea69ad9a9c6a7db761c81dae613d6fb605b94e2c69ac0066efe16b94
+        ci-red.1440: 00e2865f713a1c33894f5448fc7abe4239727d7fd494a53b46bc1500eef18a1c
+        ci-red.390: d74a3d500f48b5fef2bdf86f2535274537d46fe77ca2c05b0b8913ec3ddbed47
+        empty.1440: 14b44762ad6431a9c83d3abce629508862217c1367a9753ad3ba7c99790619b6
+        empty.390: 2b03ea4ff3d3cb0c8d64dfcf491fa9076ad60f1f8dcc20660713230b5546b68c
       findings: []

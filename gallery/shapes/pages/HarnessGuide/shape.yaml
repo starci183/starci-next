@@ -82,8 +82,8 @@ considered:
     chosen: true
     why: Cột phụ ngắn lại và điều chưa đạt nổi lên
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:28.570Z
@@ -105,7 +105,42 @@ review:
       findings:
         - shape: guide
           law: contexts/ui/content.md
-          says: "Ở 390, ô \"Lệnh kiểm tra\" cắt giữa lệnh thành \"starci-relay harness doctor --t…l claude\", người đọc không thấy đủ lệnh mình sẽ chạy."
+          says: Ở 390, ô "Lệnh kiểm tra" cắt giữa lệnh thành "starci-relay harness doctor --t…l claude", người
+            đọc không thấy đủ lệnh mình sẽ chạy.
           root: grammar
           verdict: kept
-          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."
+          why: CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh.
+    - n: 3
+      at: 2026-12-24T05:33:47.719Z
+      shots:
+        guide.1440: 81ec62b325878475b074d04216cb8105c51cc89eef50072b56676eeb2f47e50e
+        guide.390: 25ab34700e6c811a7c497c857213e04f4abde350b0e8ded4e3c59eedd2a50071
+      findings:
+        - shape: guide
+          law: ACTION-1
+          says: 'Nút chính duy nhất "Xem cách sửa" dẫn về chính bài đang mở (/harness/use/claude/hooks):
+            bấm vào không có gì đổi. Người đọc vừa bấm đúng nút này ở trang Xài để tới đây, còn cách sửa
+            nằm ở mục "Thêm hook" bên dưới.'
+          root: page
+          verdict: open
+        - shape: guide
+          law: LAYOUT-7
+          says: 'Kết quả kiểm máy chiếm chỗ của bài: thông báo, lệnh, giờ chạy rồi hàng "Điều kiện còn
+            lại" đứng trước dòng đầu tiên của bài. Ở 390 màn đầu không có dòng nào của bài, và ở 1440
+            màn đầu mở năm vùng. Trang Xài đã nói các kết quả này; ở đây chỉ cần điều kiện mà bài này
+            sửa.'
+          root: page
+          verdict: open
+        - shape: guide
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: 'Ở 1440, danh sách "Hướng dẫn" là cột bên cạnh bài mà nó mở nhưng lại đứng trong khung
+            trắng, còn bài đứng trần trên nền: thứ phụ nổi hơn thứ chính. Cột danh sách cạnh nội dung
+            của nó thì để trần; DocsFrame không báo cho danh sách biết nó là cột bên.'
+          root: grammar
+          verdict: open
+        - shape: guide
+          law: RESPONSIVE-1
+          says: 'Ở 390 mất hẳn phần "Trong bài này" mà bản ghi khai: DocsFrame ẩn mục lục khi hẹp và không
+            để lại nút hay thanh nào để nhảy tới mục.'
+          root: grammar
+          verdict: open

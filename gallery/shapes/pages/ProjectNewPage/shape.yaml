@@ -26,7 +26,7 @@ parts:
     shows: terminal lệnh khởi tạo và câu StarCi không áp kiến trúc
     why: chỉ cần sau khi tạo; dòng đóng nói lệnh đầu
     place: accordion
-    answer: starci-relay init my-project
+    answer: starci-relay init
     was:
       - s2
   after-create:
@@ -67,8 +67,8 @@ considered:
     why: một cột hẹp như trang biểu mẫu mẫu; bỏ Stepper vì nhắc lại mô tả; lỗi lưu địa chỉ sau khi tạo
       nay được hiện
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:39.978Z
@@ -92,3 +92,50 @@ review:
         created.1440: 182c9d13ad41abbcba2b3f54417f45a18755c79201f45eab2f45756c38b36172
         created.390: 72e1862c7d07a82fd9c2959f1138c44ab9de2e3bdcc3d1aacbc9fc84bc1b8f22
       findings: []
+    - n: 3
+      at: 2026-12-24T05:34:17.701Z
+      shots:
+        form.1440: 7f4d865e26f369e443d7271e4e8d664ec4ed810b20defb337b731e9459b6ac4d
+        form.390: e55479c05483ce1966bca9b21b661f39be6ceb52f3009bcd7b66c71e6ae84500
+        created.1440: 580952267e9279f256c3a56dc0750a3e3891f209ca9a45b9bcefb3cfac13b2b7
+        created.390: 6a845c57b547109de63a4220dfc70e3e0c1f9e9c654549e718de78451c56a6c4
+      findings:
+        - shape: form
+          law: CTA-5
+          says: 'Mới vào trang, nút chính "Tạo dự án" đã tắt và mờ vì ô tên còn trống (1440 và 390), lý
+            do là một dòng 12px xám dưới nút. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô tên
+            báo còn thiếu.'
+          root: page
+          verdict: open
+        - shape: created
+          law: contexts/ui/components/text-field.md (text-field.choose.role)
+          says: 'Ô bí mật CI là một Input chỉ đọc có nút sao chép, chữ thường và biểu tượng đậm, đứng
+            ngay trên hai CopyField chữ đơn cách và biểu tượng nhạt: cùng một việc sao chép mà hai kiểu
+            trên một màn. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.'
+          root: page
+          verdict: open
+        - shape: form
+          law: contexts/ui/components/field.md (FIELD-3)
+          says: 'Các ô của biểu mẫu cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần
+            như sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào.'
+          root: page
+          verdict: open
+        - shape: form
+          law: contexts/ui/components/field.md
+          says: Chỉ ô "Địa chỉ deploy" ghi "tuỳ chọn", nên "Repo GitHub" đọc như bắt buộc; thực ra để
+            trống vẫn tạo được dự án (danh sách dự án có hàng "Chưa nối CI", trang dự án có "Chưa gắn
+            repo").
+          root: page
+          verdict: open
+        - shape: form
+          law: CTA-5
+          says: '"Tạo dự án" đứng trước "Huỷ" (1440 và 390), ngược với mọi hộp thoại của khu Dự án, nơi
+            "Huỷ" đứng trước và nút chính đứng cuối.'
+          root: page
+          verdict: open
+        - shape: form
+          law: PROJECT-GALLERY-12
+          says: Bản ghi khai câu trả lời của hàng đóng "Chạy trong repo" là "starci-relay init my-project",
+            ảnh ghi "starci-relay init". Bản ghi còn giữ lệnh cũ.
+          root: page
+          verdict: fixed

@@ -62,14 +62,24 @@ parts:
 shapes:
   use:
     title: Máy còn thiếu
-    has: [head, tool, doctor, doctor-others, guides, trials]
+    has:
+      - head
+      - tool
+      - doctor
+      - doctor-others
+      - guides
+      - trials
     covers:
       - chưa kiểm máy lần nào
     loading: true
     data: harness/harness-use-use
   empty:
     title: Công cụ chưa có nội dung
-    has: [head, tool, nothing, trials]
+    has:
+      - head
+      - tool
+      - nothing
+      - trials
     data: harness/harness-use-empty
 considered:
   - option: Mỗi phần một khung trắng, xếp theo thứ tự đề bài
@@ -81,4 +91,42 @@ considered:
   - option: Công cụ là Select hoặc Tabs
     chosen: false
     why: Select giấu một trong hai tên sau một lần bấm; Tabs trông như đổi trang
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T05:33:56.949Z
+      shots:
+        use.1440: 0f54d8bb1347dc3180e0592d249accce0d888b245604dcd96f6992db5fa42f95
+        use.390: bf2a4be000ba5417f812e974c135dac71476ce1e0fab94673eb11a5769bd9b29
+        empty.1440: 3f3230233ba09c2129e88c2a28a906911719463bdc7a6b01818f862859b00152
+        empty.390: 0a7a7c63722a2e9a3fd35bd6119f8f0d7f63419103b15f58bafa80070efe24dd
+      findings:
+        - shape: use
+          law: contexts/ui/content.md
+          says: 'Tiêu đề thông báo là "Hook chặn sửa test đang bật: chưa đạt": nửa đầu nói hook đang bật,
+            nửa sau nói chưa. Tên điều kiện ghép với chữ kết quả thành câu tự cãi nhau ở đúng chỗ người
+            đọc nhìn đầu tiên; trang bài hướng dẫn lại viết ngược thứ tự ("Chưa đạt: Hook chặn sửa test
+            đang bật").'
+          root: page
+          verdict: open
+        - shape: empty
+          law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
+          says: Biểu tượng của lời báo "Chưa có nội dung cho Claude Code" là hộp thư (inbox); Harness
+            có biểu tượng riêng ở menu, và shape trống của Build, Docs dùng biểu tượng đó.
+          root: page
+          verdict: open
+        - shape: use
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông
+            như một hàng tab thứ hai to hơn hàng chính.
+          root: grammar
+          verdict: open
+        - shape: use
+          law: PROJECT-GALLERY-12
+          says: 'Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và
+            390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo.'
+          root: grammar
+          verdict: open

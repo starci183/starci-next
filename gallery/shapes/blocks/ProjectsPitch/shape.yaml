@@ -28,8 +28,8 @@ shapes:
     data: projects/projects-pitch-pitch
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:45.788Z
@@ -54,4 +54,10 @@ review:
       shots:
         pitch.1440: 262fc8818960562d0342cc40193b947ad07b7708ee68ee006aa810308d8b076f
         pitch.390: 9d30180351b6e86ea7ca36363081b122d153793d4f18aa40fa560e65ff6bae56
+      findings: []
+    - n: 3
+      at: 2026-12-24T05:33:26.050Z
+      shots:
+        pitch.1440: 3c9687d3e2162e53f63dfc10172dfdc078b2a4a99f3dfcf04b031d9b70301500
+        pitch.390: 7eeee6fd0a633413b4dd98abc95202ca38f48eb85f56678efce5cefbcedcbf80
       findings: []
