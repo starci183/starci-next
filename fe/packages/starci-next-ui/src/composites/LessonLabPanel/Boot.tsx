@@ -14,7 +14,7 @@ type StageRowProps = {
 type StageTileProps = { readonly index: number; readonly state: MarkState }
 
 /**
- * The round tile of a stage: Grammar's status mark, the plate the stage's state (waiting
+ * The round tile of a stage: Grammar's status mark, the plate the stage's state (not run
  * neutral, running with its spinning ring, failed danger) and the stage's number its subject; a finished stage is the mark's own tick. The
  * setup's three steps are square step tiles; the relay's stages are round, because they are a run's progress, not steps the learner takes.
  */
