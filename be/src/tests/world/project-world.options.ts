@@ -3,7 +3,7 @@ import type { ModuleFactory } from "@starci/test-world"
 import type { EntityManager } from "typeorm"
 import { AttemptModule } from "@modules/domain/attempt"
 import { CareerModule, ExperienceReadService } from "@modules/domain/career"
-import { EntitlementModule, EntitlementService } from "@modules/domain/entitlement"
+import { EntitlementModule, InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
 import { NotificationInboxService, NotificationModule } from "@modules/domain/notification"
 import {
@@ -23,9 +23,11 @@ import {
     type RelayResultsRequest,
 } from "@modules/domain/project"
 import { StreakModule, StreakService } from "@modules/domain/streak"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { InboxModule } from "@modules/platform/inbox"
+import { AppBusModule } from "@modules/integrations/bus"
 import { PROBE_TRANSPORT, type ProbeReply, type ProbeTransport } from "@modules/integrations/probe"
+import { FIXTURE_CHECK_FILES } from "../fixtures/builders/check-set.builder"
 
 /** The concepts of the first milestone, which the world's lessons cover; every other concept is still being written. */
 export const WORLD_CONCEPTS: ReadonlyArray<string> = [
@@ -118,9 +120,18 @@ export class WorldProjectRelay {
 }
 
 @Injectable()
+/** The check set of the world: the catalog and probes the tests carry, since no seed door ran over its database. */
+export class WorldProjectChecks {
+    /** The fixture catalog and its probes. */
+    read(): Promise<typeof FIXTURE_CHECK_FILES> {
+        return Promise.resolve(FIXTURE_CHECK_FILES)
+    }
+}
+
+@Injectable()
 /** The Premium of the world: the real entitlement capability of the run's database answers the project's question. */
 export class WorldProjectEntitlement {
-    constructor(private readonly entitlements: EntitlementService) {}
+    constructor(@InjectEntitlementService() private readonly entitlements: EntitlementService) {}
 
     /** Whether the learner holds Premium in the entitlement capability. */
     getHasActiveEntitlement(learnerId: string): Promise<boolean> {
@@ -185,16 +196,23 @@ export const projectModules: ReadonlyArray<ModuleFactory> = [
             coach: WorldProjectCoach,
             lessons: WorldProjectLessons,
             attestation: WorldCiAttestation,
+            checkSource: WorldProjectChecks,
             entitlement: WorldProjectEntitlement,
         }),
         imports: [
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
             AttemptModule.register({ isGlobal: true }),
-            CareerModule.register({ isGlobal: true }),
+            CareerModule.register({ isGlobal: true, entitlement: WorldProjectEntitlement }),
             StreakModule.register({ isGlobal: true }),
             NotificationModule.register({ isGlobal: true }),
-            InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
+            InboxModule.register({ isGlobal: true, connection: CAREER_ENTITY_MANAGER }),
+            AppBusModule.register({
+                isGlobal: true,
+                outboxOnly: true,
+                schema: "career",
+                connection: CAREER_ENTITY_MANAGER,
+            }),
             WorldProbeModule,
         ],
     }),
