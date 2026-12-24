@@ -63,12 +63,10 @@ shapes:
   use:
     title: Máy còn thiếu
     has: [head, tool, doctor, doctor-others, guides, trials]
+    covers:
+      - chưa kiểm máy lần nào
     loading: true
     data: harness/harness-use-use
-  not-run:
-    title: Chưa kiểm lần nào
-    has: [head, tool, doctor, doctor-others, guides, trials]
-    data: harness/harness-use-not-run
   empty:
     title: Công cụ chưa có nội dung
     has: [head, tool, nothing, trials]

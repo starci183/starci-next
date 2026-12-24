@@ -60,24 +60,16 @@ shapes:
   attention:
     title: Máy còn một điều kiện chưa đạt
     has: [crumbs, intro, tabs, tool, verdict, command, rest, guides, trials-link]
+    covers:
+      - không hỏng gì, còn điều kiện chưa chạy
+      - mọi điều kiện đã đạt
+      - chưa kiểm máy lần nào
     loading: true
     data: harness/harness-use-attention
   several:
     title: Máy còn nhiều điều kiện chưa đạt
     has: [crumbs, intro, tabs, tool, verdict, also-failing, command, rest, guides, trials-link]
     data: harness/harness-use-several
-  partial:
-    title: Không hỏng gì, còn điều kiện chưa chạy
-    has: [crumbs, intro, tabs, tool, verdict, command, rest, guides, trials-link]
-    data: harness/harness-use-partial
-  all-pass:
-    title: Mọi điều kiện đã đạt
-    has: [crumbs, intro, tabs, tool, verdict, command, rest, guides, trials-link]
-    data: harness/harness-use-all-pass
-  not-run:
-    title: Chưa kiểm máy lần nào
-    has: [crumbs, intro, tabs, tool, verdict, command, rest, guides, trials-link]
-    data: harness/harness-use-not-run
   empty:
     title: Công cụ chưa có nội dung
     has: [crumbs, intro, tabs, tool, nothing]
