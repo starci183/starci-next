@@ -50,6 +50,7 @@ export type {
     EvidenceRunView,
     ProjectDetailLabels,
     ProjectDetailView,
+    ProjectMachineView,
     ProjectMilestoneLabels,
     ProjectMilestoneView,
     ReviewAnswerPart,

@@ -1,27 +1,21 @@
-import {
-    AlertDialog,
-    Button,
-    DescriptionList,
-    Section,
-    Stack,
-    Text,
-    type ListRowData,
-} from "@starci/grammar/common"
+import { AlertDialog, Button, DescriptionList, Section, Stack, Text, type ListRowData } from "@starci/grammar/common"
 import { DeployCard } from "../DeployCard"
 import type {
     CardProps,
     DeployCommands,
     ProjectDetailBusy,
     ProjectDetailFields,
+    ProjectMachineView,
     RepoCommands,
 } from "../ProjectAside/types"
-import { RepoCard } from "../RepoCard"
 import { StateMark } from "../StateMark"
 
 type ProjectStatusPropsOn = DeployCommands & RepoCommands & { readonly rotate: () => void }
 
 /** What the proof part needs: the project, the words, the typed fields, the busy flags and the commands. */
 type ProjectStatusProps = CardProps & {
+    /** The learner's machine; undefined while its read runs or failed, when the row states nothing about it. */
+    readonly machine: ProjectMachineView | undefined
     readonly fields: ProjectDetailFields
     readonly busy: ProjectDetailBusy
     readonly on: ProjectStatusPropsOn
@@ -50,22 +44,56 @@ const SecretRotate = ({ labels, busy, on }: Pick<ProjectStatusProps, "labels" | 
 const isProbeRunHere = (props: ProjectStatusProps): boolean =>
     props.view.deployedUrl !== "" && props.view.broken?.canProbeAgain !== true
 
+/** The repository: its address, the command that attaches or changes it, and once attached the menu that removes it. */
+const repoRowOf = ({ labels, view, busy, on }: ProjectStatusProps): ListRowData => {
+    const isAttached = view.repo !== ""
+    return {
+        id: "repo",
+        title: labels.asideRepo,
+        description: isAttached ? view.repoLabel : labels.noRepo,
+        action: {
+            label: isAttached ? labels.change : labels.attachRepo,
+            // Attaching the repository is the next step of a project without one, unless something is broken: its alert holds the filled button.
+            variant: isAttached || view.broken !== undefined ? "border" : "primary",
+            isPending: busy.isAttaching,
+            press: () => on.openRepoDialog("edit"),
+        },
+        ...(isAttached
+            ? {
+                  menu: {
+                      label: labels.repoMenu,
+                      entries: [
+                          {
+                              id: "remove",
+                              label: labels.removeRepo,
+                              tone: "danger",
+                              onAction: () => on.openRepoDialog("remove"),
+                          },
+                      ],
+                  },
+              }
+            : {}),
+    }
+}
+
+/** The learner's machine: which one is paired and whether it is connected, or the way to connect the first. */
+const machineRowOf = ({ labels, machine }: ProjectStatusProps): ListRowData => ({
+    id: "device",
+    title: labels.deviceTitle,
+    description: machine === undefined ? labels.deviceNote : `${machine.summary}. ${labels.deviceNote}`,
+    ...(machine?.isOnline === true ? { badges: [{ label: labels.deviceOnline, state: "done" }] } : {}),
+    action: {
+        label: machine?.isPaired === false ? labels.deviceConnect : labels.deviceManage,
+        href: labels.devicesHref,
+    },
+})
+
 /** The rows of the things the learner runs or changes: the repository, the deployed address, the server probes, the machine and the CI secret. */
 const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
     const { labels, view, busy } = props
     const hasUrl = view.deployedUrl !== ""
     // With no repository and no signed run, attaching it is the current step of the connect steps above, which carry its button.
-    const repo: ReadonlyArray<ListRowData> =
-        view.repo === "" && view.ci.state === undefined
-            ? []
-            : [
-                  {
-                      id: "repo",
-                      title: labels.asideRepo,
-                      description: view.repo === "" ? labels.noRepo : view.repoLabel,
-                      control: <RepoCard {...props} />,
-                  },
-              ]
+    const repo: ReadonlyArray<ListRowData> = view.repo === "" && view.ci.state === undefined ? [] : [repoRowOf(props)]
     const probes: ReadonlyArray<ListRowData> = isProbeRunHere(props)
         ? [
               {
@@ -90,12 +118,7 @@ const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
             control: <DeployCard {...props} />,
         },
         ...probes,
-        {
-            id: "device",
-            title: labels.deviceTitle,
-            description: labels.deviceNote,
-            action: { label: labels.deviceConnect, href: labels.devicesHref },
-        },
+        machineRowOf(props),
         {
             id: "secret",
             title: labels.secretTitle,
@@ -134,7 +157,11 @@ export const ProjectStatus = (props: ProjectStatusProps) => {
     return (
         <Stack gap="section">
             <Section title={labels.factsTitle} headingLevel={2}>
-                <DescriptionList isDivided isLoading={props.isLoading} items={isProbeRunHere(props) ? [ci] : [ci, probes]} />
+                <DescriptionList
+                    isDivided
+                    isLoading={props.isLoading}
+                    items={isProbeRunHere(props) ? [ci] : [ci, probes]}
+                />
             </Section>
             <Section
                 kind="list"

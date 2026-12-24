@@ -42,7 +42,7 @@ const cvLineOf = (input: CvInput, item: Item): ProfileCvLine => ({
         item.signature === null
             ? ""
             : input.t("cv.signed", {
-                  role: input.words.role(item.signature.role),
+                  role: item.signature.role,
                   date: input.words.date(item.signature.signedAt),
               }),
     evidence: item.evidence.map((evidence) => input.words.evidence(evidence.kind)).join(", "),

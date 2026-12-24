@@ -49,11 +49,11 @@ export type HarnessStageView = {
 }
 
 type HarnessBuildViewRepository = {
-        readonly isBound: boolean
-        readonly name: string
-        readonly bindingId: string
-        readonly audience: string
-    }
+    readonly isBound: boolean
+    readonly name: string
+    readonly bindingId: string
+    readonly audience: string
+}
 
 /** One build of part 1 with its stages. */
 export type HarnessBuildView = {
@@ -210,6 +210,7 @@ export interface HarnessPageMark {
 export interface HarnessPageEmpty {
     readonly media: HarnessPageMark
     readonly message: string
+    readonly description: string
     readonly actionLabel: string
     readonly actionHref: string
 }

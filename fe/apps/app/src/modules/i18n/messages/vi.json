@@ -221,7 +221,7 @@
             "payNoteExtend": "Bạn sẽ sang trang của cổng thanh toán. Premium được gia hạn khi cổng xác nhận đã nhận tiền.",
             "extendLabel": "Gia hạn",
             "unavailable": "Chưa tải được các gói Premium",
-            "metaFree": "Gói hiện tại: Miễn phí · Harness và phần 1 của Essentials luôn miễn phí",
+            "metaFree": "Gói hiện tại: Miễn phí · Harness và các nhóm miễn phí của Essentials đang mở",
             "compareTitle": "Miễn phí và Premium có gì",
             "compareLabel": "So sánh gói Miễn phí và Premium",
             "areaColumn": "Phần học",
@@ -233,15 +233,6 @@
                 "harness": {
                     "title": "Harness",
                     "text": "Build, Xài với Claude Code & Codex, Docs"
-                },
-                "essentials1": {
-                    "title": "Essentials, phần 1",
-                    "text": "Năm câu hỏi mở bài rồi bài đọc đầy đủ của cụm"
-                },
-                "essentials2": {
-                    "title": "Essentials, phần 2 đến 4",
-                    "text": "Source kèm sơ đồ, kịch bản chạy bằng CLI, hỏi Claude qua MCP, bậc tự áp dụng",
-                    "free": "Khoá, trừ các cụm mở miễn phí"
                 },
                 "projects": {
                     "title": "Dự án",
@@ -268,6 +259,14 @@
                     "text": "Số máy được ghép cùng lúc",
                     "free": "1 máy",
                     "premium": "2 máy"
+                },
+                "essentialsFree": {
+                    "title": "Essentials, các nhóm miễn phí",
+                    "text": "Mọi bài trong nhóm ghi Miễn phí ở danh mục: bài đọc, lab chạy trên máy bạn, gợi ý và lời giải"
+                },
+                "essentialsPremium": {
+                    "title": "Essentials, các nhóm Premium",
+                    "text": "Mọi bài trong nhóm ghi Premium ở danh mục"
                 }
             },
             "faqTitle": "Hỏi nhanh",
@@ -301,7 +300,7 @@
             "verifyingTitle": "Đang xác nhận thanh toán",
             "verifyingBody": "Chưa thấy tiền về. Trang tự cập nhật, bạn có thể đóng tab, Premium vẫn mở khi tiền về.",
             "activeTitle": "Premium đã mở",
-            "activeBody": "Dự án, phần 2 đến 4 của Essentials và máy thứ hai đã sẵn sàng.",
+            "activeBody": "Dự án, các nhóm Premium của Essentials và máy thứ hai đã sẵn sàng.",
             "failedTitle": "Thanh toán không thành công",
             "failedBody": "Giao dịch đã bị huỷ hoặc không thành công, nên Premium chưa được kích hoạt.",
             "expiredTitle": "Đơn thanh toán đã hết hạn",
@@ -402,7 +401,7 @@
                 "noteHint": "Nhớ lại chủ động giúp nhớ lâu hơn."
             },
             "trackNames": {
-                "backend-fullstack": "Backend",
+                "backend-fullstack": "Backend / Fullstack",
                 "ai-engineer": "Kỹ sư AI",
                 "founder": "Người sáng lập",
                 "system-design-senior": "System design",
@@ -454,7 +453,7 @@
                 "pickDeck": "Chọn bộ thẻ",
                 "badgeDue": "Đến hạn hôm nay",
                 "badgeNew": "Thẻ mới",
-                "badgeLate": "Quá hạn {days} ngày",
+                "badgeLate": "Quá hạn {days} ngày",
                 "fromLesson": "Bài Essentials · {title}",
                 "fromDeck": "Bộ thẻ · {title}",
                 "figuresLabel": "Số thẻ hôm nay",
@@ -499,8 +498,8 @@
                 "unread": "Chưa tải được",
                 "retry": "Thử lại",
                 "recallNone": "Chưa đủ lần ôn",
-                "recallOne": "{step} nhớ {rate}",
-                "recallSpan": "{first} nhớ {firstRate}, {last} nhớ {lastRate}",
+                "recallOne": "Lần {n} nhớ {rate}",
+                "recallSpan": "Lần {first} nhớ {firstRate}, lần {last} nhớ {lastRate}",
                 "breadcrumbs": "Đường dẫn",
                 "crumbLearn": "Học",
                 "dialogClose": "Đóng"
@@ -639,7 +638,7 @@
                 "actual": "Chương trình của bạn in ra",
                 "tests": "Từng test",
                 "testsEmpty": "Máy chấm chưa trả test nào",
-                "example": "Ví dụ {position}",
+                "example": "Test {position} (ví dụ)",
                 "hidden": "Test {position} (ẩn)",
                 "notRun": "Chưa chạy",
                 "runningTest": "Đang chạy",
@@ -748,7 +747,7 @@
                 "title": "Lộ trình",
                 "nextLabel": "Bước tiếp theo",
                 "continue": "Làm tiếp",
-                "emptyBody": "Chọn một đích, StarCi xâu các phần học thành một lộ trình có thứ tự.",
+                "emptyBody": "Chọn một mục tiêu, StarCi xâu các phần học thành một lộ trình có thứ tự.",
                 "choose": "Chọn lộ trình",
                 "change": "Đổi",
                 "goalTitle": "Mục tiêu tuần",
@@ -812,7 +811,7 @@
             "trailLabel": "Vị trí trang",
             "pageTitle": "Mục tiêu",
             "title": "Bạn học để làm được gì?",
-            "description": "Chọn một đích. StarCi xếp bài Essentials, dự án và hồ sơ & CV theo thứ tự; các phần vẫn học riêng được.",
+            "description": "Chọn một mục tiêu. StarCi xếp bài Essentials, dự án và hồ sơ & CV theo thứ tự; các phần vẫn học riêng được.",
             "empty": "Chưa có lộ trình nào để chọn",
             "kind": {
                 "build": "Xây sản phẩm",
@@ -822,7 +821,7 @@
             "meta": "{steps} bước · khoảng {weeks} tuần",
             "card": {
                 "current": "Đang theo",
-                "doneLabel": "Đích",
+                "doneLabel": "Mục tiêu",
                 "view": "Xem lộ trình",
                 "choose": "Chọn lộ trình",
                 "switchTo": "Đổi sang lộ trình này"
@@ -849,7 +848,8 @@
             },
             "errorTitle": "Không tải được danh sách lộ trình",
             "errorText": "Kiểm tra kết nối rồi thử lại.",
-            "emptyAction": "Về trang Học"
+            "emptyAction": "Về trang Học",
+            "emptyText": "Lộ trình đầu tiên sẽ hiện ở đây khi sẵn sàng. Trong lúc chờ, bạn vẫn học riêng từng phần được."
         },
         "incidents": {
             "pageTitle": "Sự cố",
@@ -857,7 +857,6 @@
             "description": "Mỗi sự cố là một lỗi thật trong kho mã của thầy, viết như triệu chứng ở môi trường thật. Bạn tìm lỗi, sửa cho các luồng chạy qua, rồi nộp kèm giải thích.",
             "runnerNote": "Chạy sự cố cần thiết bị đã kết nối — sắp có.",
             "empty": "Chưa có bài học nào để liệt kê sự cố",
-            "factLessons": "{count} bài học",
             "factAuthored": "{count} sự cố sẵn sàng",
             "noneTitle": "Chưa có sự cố nào để luyện",
             "noneBody": "Sự cố gắn với bài Essentials sẽ mở dần. Học bài trước, sự cố sẽ hiện ở đây khi sẵn sàng.",
@@ -914,7 +913,8 @@
                 "ciFailed": "CI chưa đạt ở {names}",
                 "ciFailedMany": "CI chưa đạt ở {count} dự án",
                 "ciFailedOpen": "Mở {name}",
-                "ciFailedText": "Kết quả của lần chạy chưa đạt không được tính là Đã chứng minh."
+                "ciFailedText": "Kết quả của lần chạy chưa đạt không được tính là Đã chứng minh.",
+                "milestone": "Milestone: {title}"
             },
             "new": {
                 "title": "Tạo dự án",
@@ -930,7 +930,6 @@
                 "submitting": "Đang tạo...",
                 "submitNeedsName": "Đặt tên dự án trước khi tạo.",
                 "createdTitle": "Dự án đã tạo",
-                "createdText": "Bí mật CI chỉ hiện một lần. Lưu nó vào GitHub Secrets với tên STARCI_PROJECT_SECRET.",
                 "secretLabel": "Bí mật CI",
                 "openProject": "Mở dự án",
                 "breadcrumbs": "Đường dẫn",
@@ -961,7 +960,9 @@
                 "runNote": "Chạy sau khi khai báo starci/project.yaml và gắn tag [concept] vào tên test. Máy cần đăng nhập bằng starci-relay login.",
                 "copyFailed": "Chưa sao chép được",
                 "kindAppText": "HTTP, chạy bằng Docker, có probe",
-                "kindAgentText": "Gọi công cụ, đánh giá bằng e2e"
+                "kindAgentText": "Gọi công cụ, đánh giá bằng e2e",
+                "createdNoticeTitle": "Chép bí mật CI ngay",
+                "createdNoticeText": "Rời trang này là không chép lại được; khi cần, bạn đổi bí mật mới ở trang dự án. Lưu nó vào GitHub Secrets với tên STARCI_PROJECT_SECRET."
             },
             "detail": {
                 "back": "Tất cả dự án",
@@ -990,7 +991,7 @@
                 "rotate": "Đổi bí mật CI",
                 "rotating": "Đang đổi...",
                 "rotateTitle": "Đổi bí mật CI?",
-                "rotateText": "Bí mật cũ hết dùng được ngay khi đổi, nên CI báo lỗi cho đến khi bạn lưu bí mật mới vào GitHub Secrets với tên STARCI_PROJECT_SECRET. Bí mật mới chỉ hiện một lần.",
+                "rotateText": "Bí mật cũ hết dùng được ngay khi đổi, nên CI báo lỗi cho đến khi bạn lưu bí mật mới vào GitHub Secrets với tên STARCI_PROJECT_SECRET. Bí mật mới chỉ chép được một lần.",
                 "rotateConfirm": "Đổi bí mật",
                 "newSecret": "Bí mật CI mới",
                 "layoutTree": "starci/\n  project.yaml   start · health · test\n  e2e/\n    [concept].md",
@@ -1004,7 +1005,7 @@
                     "rateLimited": "Dự án vừa được kiểm tra nhiều lần; thử lại sau ít phút."
                 },
                 "breadcrumbs": "Đường dẫn",
-                "noRepo": "Chưa gắn repo",
+                "noRepo": "Chưa kết nối repo",
                 "milestoneRow": "{proved}/{count} concept đã chứng minh",
                 "runsTitle": "Lần chạy gần đây",
                 "colKind": "Loại",
@@ -1026,9 +1027,8 @@
                 "ciAttested": "Đã nhận, đạt",
                 "ciAttestedFailed": "Đã nhận, chưa đạt",
                 "ciNotAttested": "Chưa chạy",
-                "ciAttestNote": "GitHub OIDC xác nhận lần chạy trước khi tính",
+                "ciAttestNote": "GitHub OIDC xác nhận lần chạy trước khi tính.",
                 "deviceTitle": "Máy của bạn",
-                "deviceBadge": "Đang luyện",
                 "deviceNote": "Kết quả chạy trên máy chỉ là đang luyện, chưa tính chứng minh.",
                 "deviceConnect": "Kết nối máy",
                 "secretAside": "Bí mật CI",
@@ -1071,7 +1071,7 @@
                 "expSummary": "{proved} đã chứng minh · {practising} đang luyện",
                 "change": "Đổi",
                 "addAddress": "Thêm địa chỉ",
-                "attachRepo": "Gắn repo",
+                "attachRepo": "Kết nối repo",
                 "changeRepo": "Đổi repo",
                 "repoText": "Cần địa chỉ một repo GitHub. Chỉ lần chạy CI từ repo này mới chứng minh được.",
                 "saveRepo": "Lưu repo",
@@ -1085,11 +1085,17 @@
                 "proofTitle": "Chạy bằng chứng",
                 "factsTitle": "Kết quả đã nhận",
                 "openMilestone": "Mở milestone đang làm",
-                "newSecretNotice": "Bí mật cũ đã hết dùng được. Lưu bí mật mới vào GitHub Secrets với tên STARCI_PROJECT_SECRET để CI chạy lại; nó chỉ hiện một lần.",
                 "flowTitle": "Bằng chứng đi từ repo thế nào",
                 "flowSummary": "git push, GitHub Actions, StarCi, dòng CV",
                 "layoutSummary": "project.yaml và e2e/",
-                "detailsLabel": "Thông tin thêm về dự án"
+                "detailsLabel": "Thông tin thêm về dự án",
+                "newSecretTitle": "Bí mật cũ đã hết dùng được",
+                "newSecretText": "Chép bí mật mới ngay: rời trang này là không chép lại được, chỉ còn cách đổi bí mật lần nữa. Lưu nó vào GitHub Secrets với tên STARCI_PROJECT_SECRET để CI chạy lại.",
+                "deviceOnline": "Đang kết nối",
+                "deviceManage": "Quản lý máy",
+                "deviceNone": "Chưa kết nối máy nào",
+                "deviceSeen": "{name}, thấy lần cuối {when}",
+                "repoMenu": "Thao tác khác với repo"
             },
             "milestone": {
                 "back": "Về dự án",
@@ -1128,7 +1134,7 @@
                 },
                 "result": {
                     "pass": "Đạt",
-                    "fail": "Lỗi",
+                    "fail": "Chưa đạt",
                     "pending": "Chưa có"
                 },
                 "levelProved": "Đã chứng minh",
@@ -1158,7 +1164,7 @@
                     "test": "Test của bạn",
                     "e2e": "Luồng e2e",
                     "probe": "Probe StarCi",
-                    "code-read": "Thầy đọc code"
+                    "code-read": "AI đọc code"
                 },
                 "slotState": {
                     "pass": "Đạt",
@@ -1212,7 +1218,8 @@
                 "runsSummary": "{count} lần, mới nhất {when}",
                 "failingOne": "{concept} chưa đạt",
                 "failingMany": "{count} concept chưa đạt",
-                "fallbackTitle": "Milestone"
+                "fallbackTitle": "Milestone",
+                "uncounted": "{count} concept chưa tính"
             },
             "reason": {
                 "ok": "Trả 200",
@@ -1334,7 +1341,8 @@
                 "rubricSummary": "{met}/{total} tiêu chí đạt",
                 "cvNone": "Chưa đủ bằng chứng",
                 "loadFailed": "Chưa tải được concept",
-                "loadFailedNote": "Code và kết quả đã gửi vẫn còn nguyên."
+                "loadFailedNote": "Code và kết quả đã gửi vẫn còn nguyên.",
+                "cvTitleVerified": "Dòng CV"
             },
             "gate": {
                 "failed": "Chưa kiểm tra được gói của bạn",
@@ -1487,8 +1495,8 @@
                 "queueEmptyText": "Mục mới sẽ hiện ở đây khi người học gửi duyệt.",
                 "queueErrorTitle": "Không tải được hàng đợi",
                 "queueErrorText": "Các mục chưa duyệt vẫn an toàn. Thử lại sau vài giây.",
-                "dueIn": "{days, plural, =0 {Đến hạn hôm nay} other {Còn # ngày}}",
-                "overdueBy": "{days, plural, other {Quá hạn # ngày}}",
+                "dueIn": "{days, plural, =0 {Đến hạn hôm nay} other {Còn # ngày}}",
+                "overdueBy": "{days, plural, other {Quá hạn # ngày}}",
                 "cancel": "Huỷ",
                 "criteriaTitle": "Điểm AI theo tiêu chí",
                 "detailsLabel": "Chi tiết của mục",
@@ -1578,7 +1586,7 @@
                 "failed": "Chưa nhận được kinh nghiệm này."
             },
             "claimText": "{accepted} bài Accepted, chưa nhận kinh nghiệm",
-            "noteVerified": "{role} ký {date}",
+            "noteVerified": "{role, select, TEACHER {Thầy} other {Người duyệt thầy chỉ định}} ký {date}",
             "noteSent": "Gửi {date} · hạn trả lời {due}",
             "noteGraded": "Chấm {date}",
             "noteReturned": "Trả {date}",
@@ -1592,7 +1600,6 @@
             "defenseChip": "{count} câu bảo vệ",
             "errorTitle": "Không tải được danh sách kinh nghiệm",
             "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
-            "moment": "{date}, {time}",
             "clearFilters": "Xoá bộ lọc",
             "waitingTitle": "Chờ bạn",
             "itemsTitle": "Kinh nghiệm của bạn",
@@ -1616,12 +1623,11 @@
             "allowed": "Được",
             "denied": "Không",
             "pageHeading": "Máy của bạn",
-            "pageSub": "StarCi Relay chạy bài có code trên máy bạn",
             "connect": "Kết nối máy",
             "connectTitle": "Kết nối máy",
             "pairedTitle": "Máy đã nối",
             "emptyTitle": "Chưa có máy nào được nối",
-            "emptyText": "Kịch bản của Essentials chạy qua Relay trên máy bạn. Cài một lần rồi làm theo ba bước ở dưới.",
+            "emptyText": "Kịch bản của Essentials chạy qua Relay trên máy bạn. Làm theo ba bước ở dưới, chỉ cần cài một lần.",
             "platform": {
                 "windows": "Windows",
                 "macos": "macOS",
@@ -1629,11 +1635,11 @@
             },
             "step": {
                 "run": "Cài StarCi Relay trên máy",
-                "runNote": "Cần Node.js 22 trở lên, xem bằng node --version. Lệnh này cài một lần cho cả máy, các lần sau chỉ gõ starci-relay.",
+                "runNote": "Cần Node.js 22 trở lên, xem bằng `node --version`. Lệnh này cài một lần cho cả máy, các lần sau chỉ gõ `starci-relay`.",
                 "login": "Đăng nhập trên máy",
                 "loginNote": "Relay in ra mã 8 ký tự, mã chỉ có hiệu lực ít phút.",
                 "confirm": "Nhập mã ở đây",
-                "confirmNote": "Bấm Kết nối máy, nhập mã, kiểm tra tên máy rồi xác nhận. Trên máy, starci-relay status cho biết đã nối chưa."
+                "confirmNote": "Bấm Kết nối máy, nhập mã, kiểm tra tên máy rồi xác nhận. Trên máy, `starci-relay status` cho biết đã nối chưa."
             },
             "rule": {
                 "run": {
@@ -1672,7 +1678,7 @@
             "connectAiTitle": "Kết nối Claude, Codex, ChatGPT",
             "connectAiText": "Địa chỉ MCP, mã truy cập và lệnh cho từng công cụ.",
             "connectAiAction": "Mở trang kết nối",
-            "metaDevices": "{count}/{limit} máy · {plan} · {text}",
+            "metaDevices": "{count}/{limit} máy · {plan}",
             "planFree": "Gói miễn phí",
             "planPremium": "Premium",
             "captionFree": "Gói miễn phí nối được {limit} máy. Premium nối được tối đa {premium} máy.",
@@ -1689,23 +1695,23 @@
                 "errors": {
                     "notFound": {
                         "title": "starci-relay: command not found",
-                        "note": "Terminal chưa thấy thư mục lệnh global của npm. Mở terminal mới sau khi cài. Vẫn không thấy thì chạy npm config get prefix rồi thêm thư mục đó (Windows) hoặc thư mục bin trong đó (macOS, Linux) vào PATH."
+                        "note": "Terminal chưa thấy thư mục lệnh global của npm. Mở terminal mới sau khi cài. Vẫn không thấy thì chạy `npm config get prefix` rồi thêm thư mục đó (Windows) hoặc thư mục `bin` trong đó (macOS, Linux) vào PATH."
                     },
                     "node": {
                         "title": "Báo sai phiên bản Node",
-                        "note": "Relay cần Node 22 trở lên. Chạy node --version để xem bản đang dùng."
+                        "note": "Relay cần Node 22 trở lên. Chạy `node --version` để xem bản đang dùng."
                     },
                     "permission": {
                         "title": "EACCES khi cài trên macOS hoặc Linux",
-                        "note": "Đừng chạy sudo. Đặt prefix của npm về thư mục trong home của bạn (npm config set prefix ~/.npm-global) rồi thêm ~/.npm-global/bin vào PATH."
+                        "note": "Đừng chạy sudo. Đặt prefix của npm về thư mục trong home của bạn (`npm config set prefix ~/.npm-global`) rồi thêm `~/.npm-global/bin` vào PATH."
                     },
                     "code": {
                         "title": "Mã không đúng hoặc đã hết hạn",
-                        "note": "Mã chỉ sống ít phút. Chạy lại starci-relay login để lấy mã mới."
+                        "note": "Mã chỉ sống ít phút. Chạy lại `starci-relay login` để lấy mã mới."
                     },
                     "service": {
                         "title": "install-service báo chưa khởi động được ngay",
-                        "note": "File tự chạy vẫn đã được ghi, đăng nhập lại máy là Relay chạy. Gõ starci-relay status để xem nó đã bật chưa."
+                        "note": "File tự chạy vẫn đã được ghi, đăng nhập lại máy là Relay chạy. Gõ `starci-relay status` để xem nó đã bật chưa."
                     }
                 }
             },
@@ -1722,12 +1728,12 @@
                 "service": {
                     "title": "Cho Relay tự chạy khi đăng nhập (không bắt buộc)",
                     "command": "starci-relay install-service",
-                    "note": "Chỉ cần khi bạn muốn AI của mình nhờ máy chạy kịch bản mà không phải mở terminal. Lệnh chạy ở mức người dùng, không cần quyền admin. Relay chạy yêu cầu đã ký của StarCi mà không hỏi lại từng lần, nên chỉ bật trên máy của chính bạn. Tắt bằng starci-relay uninstall-service."
+                    "note": "Chỉ cần khi bạn muốn AI của mình nhờ máy chạy kịch bản mà không phải mở terminal. Lệnh chạy ở mức người dùng, không cần quyền admin. Relay chạy yêu cầu đã ký của StarCi mà không hỏi lại từng lần, nên chỉ bật trên máy của chính bạn. Tắt bằng `starci-relay uninstall-service`."
                 },
                 "update": {
                     "title": "Cập nhật",
                     "command": "npm i -g @starci/next-relay@latest",
-                    "note": "Chạy lại lệnh cài với @latest, rồi gõ starci-relay --version để xem bản mới."
+                    "note": "Chạy lại lệnh cài với `@latest`, rồi gõ `starci-relay --version` để xem bản mới."
                 },
                 "remove": {
                     "title": "Gỡ",
@@ -1795,7 +1801,7 @@
                 "code": {
                     "title": "Hoặc thêm vào Claude Code",
                     "command": "claude mcp add --transport http starci-next {endpoint} --header \"Authorization: Bearer YOUR_TOKEN\"",
-                    "note": "Thay YOUR_TOKEN bằng mã vừa tạo. Sau đó gõ /mcp để kiểm tra, rồi hỏi: dùng prompt fix_scenario cho bài đang học."
+                    "note": "Thay `YOUR_TOKEN` bằng mã vừa tạo. Sau đó gõ `/mcp` để kiểm tra, rồi hỏi: dùng prompt `fix_scenario` cho bài đang học."
                 }
             },
             "codex": {
@@ -1803,12 +1809,12 @@
                 "token": {
                     "title": "Lưu mã vào biến môi trường",
                     "command": "export STARCI_TOKEN=YOUR_TOKEN",
-                    "note": "Thay YOUR_TOKEN bằng mã vừa tạo. Trên Windows PowerShell dùng $env:STARCI_TOKEN=\"YOUR_TOKEN\"."
+                    "note": "Thay `YOUR_TOKEN` bằng mã vừa tạo. Trên Windows PowerShell dùng `$env:STARCI_TOKEN=\"YOUR_TOKEN\"`."
                 },
                 "add": {
                     "title": "Thêm StarCi vào Codex",
                     "command": "codex mcp add starci-next --url {endpoint} --bearer-token-env-var STARCI_TOKEN",
-                    "note": "Codex đọc mã từ biến STARCI_TOKEN, nên mở Codex trong terminal đã có biến này."
+                    "note": "Codex đọc mã từ biến `STARCI_TOKEN`, nên mở Codex trong terminal đã có biến này."
                 }
             },
             "chatgpt": {
@@ -1909,14 +1915,16 @@
                     }
                 },
                 "errorTitle": "Không tải được tiến độ",
-                "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây."
+                "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
+                "emptyText": "Thầy đang soạn. Phần Build, Xài và Docs sẽ hiện ở đây khi sẵn sàng.",
+                "emptyAction": "Về trang Học"
             },
             "builds": {
                 "title": "Build",
                 "description": "Tải source mẫu sơ sài, làm theo từng chặng và xem e2e chuyển xanh dần.",
                 "listTitle": "Các build",
                 "empty": "Chưa có build nào",
-                "practising": "{n}/{total} chặng đã chạy",
+                "practising": "{n}/{total} đã chạy",
                 "proved": "{n}/{total} chặng đã chứng minh",
                 "noMatch": "Không có build nào ở trạng thái này",
                 "filterLabel": "Lọc theo trạng thái",
@@ -1930,7 +1938,8 @@
                 "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
                 "needsKey": "Cần key AI của bạn",
                 "backToHub": "Về tổng quan Harness",
-                "clearFilter": "Xoá bộ lọc"
+                "clearFilter": "Xoá bộ lọc",
+                "emptyText": "Thầy đang soạn. Build đầu tiên sẽ hiện ở đây khi sẵn sàng."
             },
             "build": {
                 "title": "Build",
@@ -1971,7 +1980,9 @@
                 "moreSteps": "và {n} bước nữa",
                 "repoCancel": "Huỷ",
                 "closeLabel": "Đóng",
-                "stepPosition": "Bước {n} trên {total}"
+                "stepPosition": "Bước {n} trên {total}",
+                "repoBoundTitle": "Repo của build này",
+                "stageLocked": "Đang khoá"
             },
             "use": {
                 "title": "Xài",
@@ -2056,7 +2067,8 @@
                 "clearLabel": "Xoá bộ lọc",
                 "errorTitle": "Không tải được mục lục Docs",
                 "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
-                "backToHub": "Về tổng quan Harness"
+                "backToHub": "Về tổng quan Harness",
+                "emptyText": "Thầy đang viết. Bài đầu tiên sẽ hiện ở đây khi sẵn sàng."
             },
             "doc": {
                 "title": "Bài giải thích",
@@ -2110,7 +2122,7 @@
             },
             "cv": {
                 "title": "CV đã xác minh",
-                "signed": "{role} ký {date}",
+                "signed": "{role, select, TEACHER {Thầy} other {Người duyệt thầy chỉ định}} ký {date}",
                 "empty": "Hoàn thành một bài Essentials, bản dựng Harness, dự án hoặc nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi thầy ký.",
                 "part": {
                     "essentials": "Essentials",
@@ -2151,7 +2163,7 @@
                 "plan": {
                     "title": "Gói của bạn",
                     "until": "Premium đến {date}",
-                    "freeScope": "Essentials phần 1 và Harness",
+                    "freeScope": "Harness và các nhóm miễn phí của Essentials",
                     "manage": "Xem Premium",
                     "premiumNote": "Mở hết mọi phần"
                 },
@@ -2220,7 +2232,7 @@
         "progress": {
             "pageTitle": "Tiến độ",
             "title": "Tiến độ của bạn",
-            "description": "Đọc từ Essentials, Harness, Dự án, Luyện code và Ôn tập",
+            "description": "Đọc từ các phần bạn đang học trên StarCi Next",
             "unavailable": "Chưa tải được phần này",
             "pageError": "Không tải được tiến độ",
             "pageErrorText": "Máy chủ chưa trả lời. Tiến độ của bạn vẫn còn nguyên. Thử lại sau vài giây.",
@@ -2617,7 +2629,7 @@
             "diagramTitle": "Kiến trúc trên máy bạn",
             "diagramLabel": "Sơ đồ kiến trúc của lab: các service, database và các HTTP request giữa chúng",
             "diagramError": "Không vẽ được sơ đồ kiến trúc",
-            "diagramCaption": "Mũi tên liền có số là một HTTP request thật mà code gửi đi, đánh số theo thứ tự chạy. Mỗi database ghi tên các bảng nó giữ; chỉ service của nó đọc và ghi.",
+            "diagramCaption": "Mỗi database chỉ được service của nó đọc và ghi.",
             "diagramCalls": "HTTP request, đánh số theo thứ tự chạy",
             "diagramData": "Database riêng của service, kèm các bảng",
             "diagramEdit": "Service có file bạn sửa",
@@ -2633,7 +2645,8 @@
             "situationsHappy": "Ca bình thường",
             "situationsUnhappy": "Ca sự cố",
             "noChaos": "Không có sự cố nào",
-            "empty": "Bài này chưa có trang kiến trúc"
+            "empty": "Bài này chưa có trang kiến trúc",
+            "diagramMessages": "Tin nhắn qua hàng đợi"
         },
         "courseLesson": {
             "narration": {
@@ -2769,13 +2782,13 @@
                 "conceptTitle": "Cách làm này có tên là",
                 "conceptNote": "Đến giờ bài mới gọi tên, để bạn hiểu cách làm trước rồi mới nhớ thuật ngữ.",
                 "stepsTitle": "Bạn đã trả lời từng câu hỏi đào sâu ra sao",
-                "stepsNote": "Mỗi dòng là một câu Thầy StarCi hỏi tiếp: bạn đã làm gì, users được lợi gì.",
+                "stepsNote": "Mỗi dòng là một câu Thầy StarCi hỏi tiếp: bạn đã làm gì, người dùng được lợi gì.",
                 "englishNote": "Dòng nhỏ cuối mỗi mục là tên tiếng Anh, để bạn tra tài liệu hoặc trả lời phỏng vấn bằng tiếng Anh.",
                 "stepsEmpty": "Bài này chưa có ca nào để nhìn lại.",
                 "answerTitle": "Giờ bạn đã trả lời trọn vẹn câu phỏng vấn",
                 "answerOpenTitle": "Câu trả lời trọn vẹn cho câu phỏng vấn",
                 "didLabel": "Bạn đã làm",
-                "gainLabel": "Users được lợi",
+                "gainLabel": "Người dùng được lợi",
                 "lockedNote": "Bạn chưa qua ca này. Qua ở trang Ca sự cố thì phần này sẽ hiện.",
                 "green": "Đã qua",
                 "open": "Chưa qua",
@@ -2785,8 +2798,8 @@
                 "labCaption": "Nộp bài khi cả {total} ca đều qua ở lần chạy mới nhất"
             },
             "production": {
-                "title": "Repo tặng bạn",
-                "lead": "Code của bạn đã qua. Đây là bản chuẩn StarCi của bài và các repo open source đang chạy cùng ý tưởng cho user thật. Mỗi repo chỉ có bản chất và vài câu nói nó giống, khác code của bạn ở đâu; code nằm trong repo.",
+                "title": "Repo để đối chiếu",
+                "lead": "Code của bạn đã qua. Đây là bản chuẩn StarCi của bài và các repo open source đang chạy cùng ý tưởng cho người dùng thật. Mỗi repo có ý chính và điểm khác với code của bạn.",
                 "standardTitle": "Bản chuẩn StarCi",
                 "soon": "sắp có",
                 "variantsLabel": "Ngôn ngữ và framework",

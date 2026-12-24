@@ -1,6 +1,6 @@
 import type { NarrationTerm } from "../Narration"
 
-/** A link into a gift repo: the path it opens, as the reader sees it, and where it goes. */
+/** A link into a repo to compare with: the path it opens, as the reader sees it, and where it goes. */
 export type CourseProductionLinkView = {
     readonly path: string
     readonly url: string
@@ -14,7 +14,7 @@ export type CourseProductionVariantView = {
     readonly folder: string
 }
 
-/** The StarCi standard of the lesson, the first gift repo. */
+/** The StarCi standard of the lesson, the first repo to compare with. */
 export type CourseProductionStandardView = {
     readonly name: string
     readonly lang: string
@@ -36,7 +36,7 @@ export type CourseProductionRepoView = {
     readonly links: ReadonlyArray<CourseProductionLinkView>
 }
 
-/** What the submit page draws once the learner's code passed: the gift repos. */
+/** What the submit page draws once the learner's code passed: the repos to compare with. */
 export type CourseProductionView = {
     readonly standard: CourseProductionStandardView | undefined
     readonly repos: ReadonlyArray<CourseProductionRepoView>
@@ -44,7 +44,7 @@ export type CourseProductionView = {
     readonly terms: ReadonlyArray<NarrationTerm>
 }
 
-/** The words of the gift page. */
+/** The words of the repos to compare with. */
 export type CourseProductionLabels = {
     readonly title: string
     readonly lead: string

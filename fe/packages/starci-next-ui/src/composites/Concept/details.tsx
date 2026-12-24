@@ -21,7 +21,10 @@ interface ConceptDetailsProps {
 }
 
 /** The run state of a verdict; a criterion half met was graded, nothing waits, so it has a tone and no state glyph. */
-const VERDICT_STATE: Readonly<Record<Exclude<RubricVerdict, "partial">, InlineStatusState>> = { met: "done", missing: "error" }
+const VERDICT_STATE: Readonly<Record<Exclude<RubricVerdict, "partial">, InlineStatusState>> = {
+    met: "done",
+    missing: "error",
+}
 
 const rubricRowsOf = (view: ProjectConceptView, labels: ProjectConceptLabels): ReadonlyArray<ListRowData> =>
     view.rubric.map((row): ListRowData => ({
@@ -56,14 +59,14 @@ const ciContentOf = (view: ProjectConceptView, labels: ProjectConceptLabels) =>
                 density="compact"
                 isDivided
                 items={[
-                { id: "run", term: labels.ciRun, description: view.ci.run },
-                { id: "commit", term: labels.ciCommit, description: <Text role="code">{view.ci.commit}</Text> },
-                {
-                    id: "verdict",
-                    term: labels.ciVerdict,
-                    description: <Badge state={view.ci.verdictState}>{view.ci.verdictLabel}</Badge>,
-                },
-                { id: "when", term: labels.ciWhen, description: view.ci.when },
+                    { id: "run", term: labels.ciRun, description: view.ci.run },
+                    { id: "commit", term: labels.ciCommit, description: <Text role="code">{view.ci.commit}</Text> },
+                    {
+                        id: "verdict",
+                        term: labels.ciVerdict,
+                        description: <Badge state={view.ci.verdictState}>{view.ci.verdictLabel}</Badge>,
+                    },
+                    { id: "when", term: labels.ciWhen, description: view.ci.when },
                 ]}
             />
         </Section>
@@ -106,14 +109,26 @@ export const ConceptDetails = (props: ConceptDetailsProps) => {
                       view.rubric.length === 0 ? (
                           <Text tone="muted">{labels.rubricEmpty}</Text>
                       ) : (
-                          <Section kind="list" ariaLabel={labels.rubricTitle} items={rubricRowsOf(view, labels)} empty={null} />
+                          <Section
+                              kind="list"
+                              ariaLabel={labels.rubricTitle}
+                              items={rubricRowsOf(view, labels)}
+                              empty={null}
+                          />
                       ),
               },
           ]
     // A concept that asks for no probe and has no result of one has nothing to fold under that name.
     const hasProbe = view.probeLines.length > 0 || view.concept.chips.some((chip) => chip.id === "probe")
     const probe: ReadonlyArray<AccordionItem> = hasProbe
-        ? [{ id: "probe", title: labels.probeTitle, summary: view.summaries.probe, content: probeContentOf(view, labels) }]
+        ? [
+              {
+                  id: "probe",
+                  title: labels.probeTitle,
+                  summary: view.summaries.probe,
+                  content: probeContentOf(view, labels),
+              },
+          ]
         : []
     return (
         <Stack gap="section">
@@ -133,9 +148,19 @@ export const ConceptDetails = (props: ConceptDetailsProps) => {
                     headingLevel={2}
                     items={[
                         ...probe,
-                        { id: "ci", title: labels.ciTitle, summary: view.summaries.ci, content: ciContentOf(view, labels) },
+                        {
+                            id: "ci",
+                            title: labels.ciTitle,
+                            summary: view.summaries.ci,
+                            content: ciContentOf(view, labels),
+                        },
                         ...rubric,
-                        { id: "cv", title: labels.cvTitle, summary: view.summaries.cv, content: cvContentOf(view, labels) },
+                        {
+                            id: "cv",
+                            title: view.cvTitle,
+                            summary: view.summaries.cv,
+                            content: cvContentOf(view, labels),
+                        },
                     ]}
                 />
             </Section>

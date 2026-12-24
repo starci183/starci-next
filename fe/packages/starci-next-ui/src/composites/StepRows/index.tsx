@@ -1,6 +1,8 @@
-import { CopyField, Section, Stack, Text } from "@starci/grammar/common"
+import { CopyField, Section, Stack } from "@starci/grammar/common"
 import { HighlightedFence, type HighlightedFenceCopy } from "../../branches/HighlightedCode/fence"
-/** One install or sign-in step of a setup guide: its title, the command to run when it has one, and the line under it. */
+import { CodeText } from "../CodeText"
+
+/** One install or sign-in step of a setup guide: its title, the command to run when it has one, and the line under it, a command in it between backticks. */
 export type DevicesPairStep = { readonly title: string; readonly command: string | undefined; readonly note: string }
 
 /** The words of the Copy command, the failed copy included. */
@@ -54,9 +56,7 @@ export const StepBody = (props: StepBodyProps) => (
         {props.step.command === undefined || props.isLoading === true ? null : (
             <StepCommand title={props.step.title} command={props.step.command} copy={props.copy} />
         )}
-        <Text role="body" tone="muted" isLoading={props.isLoading === true}>
-            {props.step.note}
-        </Text>
+        <CodeText text={props.step.note} tone="muted" isLoading={props.isLoading === true} />
     </>
 )
 

@@ -1,6 +1,7 @@
 "use client"
 
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
+import { useMoment } from "@/hooks/day"
 import type { PracticeResultWords } from "@/modules/practice-result"
 import { verdictOf } from "@/modules/practice-verdict"
 import { practicePatternPath, practiceProblemPath } from "@/modules/routes"
@@ -34,7 +35,7 @@ export type PracticeSolveLabelBundle = {
 
 /** Resolves all translated labels and view mappers for the practice solve screen. */
 export const usePracticeSolveLabels = (): PracticeSolveLabelBundle => {
-    const format = useFormatter()
+    const moment = useMoment()
     const t = useTranslations("app.practice.solve")
     const { fixed, words } = useSolveFixedWords()
     const verdict = useTranslations("app.practice.verdict")
@@ -72,7 +73,7 @@ export const usePracticeSolveLabels = (): PracticeSolveLabelBundle => {
             const meta = t(key, {
                 passed: each.passedCount,
                 total: each.totalCount,
-                time: format.dateTime(new Date(each.submittedAt), { dateStyle: "short", timeStyle: "short" }),
+                time: moment(each.submittedAt),
             })
             return { id: each.id, title: each.problemTitle, meta, verdict: verdict(word), state }
         },

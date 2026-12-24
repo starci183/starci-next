@@ -34,5 +34,5 @@ export const incidentGroupsOf = (rows: IncidentRows, words: IncidentWords): Read
     })
 }
 
-/** How many of the listed lessons have their incident written. */
+/** How many incidents are written. */
 export const authoredCountOf = (rows: IncidentRows): number => rows.filter((row) => row.incidentAvailable).length

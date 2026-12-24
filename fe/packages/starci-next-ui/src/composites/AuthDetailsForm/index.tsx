@@ -161,16 +161,14 @@ const Fields = (props: FieldsProps) => {
 }
 
 /**
- * The details form of the sign-in screen: the fields of its shape and the one primary submit. The submit is always pressable and the block
+ * The details form of the sign-in screen: the fields of its shape and the one primary submit, spaced by the form itself. The submit is always pressable and the block
  * marks what is missing: `aria` keeps the browser from holding back a submit over a field the last one marked.
  */
 export const AuthDetailsForm = (props: AuthDetailsFormProps) => (
     <Form label={props.labels.form} validationBehavior="aria" isPending={props.isPending} onSubmit={props.onSubmit}>
-        <Stack gap="row">
-            <Fields {...props} />
-            <Button type="submit" variant="primary" width="fill" isPending={props.isPending}>
-                {props.labels.submit}
-            </Button>
-        </Stack>
+        <Fields {...props} />
+        <Button type="submit" variant="primary" width="fill" isPending={props.isPending}>
+            {props.labels.submit}
+        </Button>
     </Form>
 )

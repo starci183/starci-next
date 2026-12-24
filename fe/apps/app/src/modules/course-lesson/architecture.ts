@@ -1,4 +1,4 @@
-import type { CourseArchitectureRailView, CourseArchitectureSegment, CourseArchitectureView } from "@starci-next/ui"
+import type { CourseArchitectureRailView, CourseArchitectureView } from "@starci-next/ui"
 import { diagramOf, learnerServiceOf, serviceNameOf, techNameOf } from "./diagram"
 import type { CourseLessonRecord } from "./lesson"
 import { chaosWordsOf, localized } from "./views"
@@ -31,13 +31,6 @@ export const languageOf = (path: string): string => {
     const extension = baseNameOf(path).split(".").at(-1)?.toLowerCase() ?? ""
     return LANGUAGES[extension] ?? extension
 }
-
-/** A sentence with names between backticks, cut into words and inline code. */
-export const segmentsOf = (text: string): ReadonlyArray<CourseArchitectureSegment> =>
-    text
-        .split("`")
-        .map((part, index) => ({ text: part, isCode: index % 2 === 1 }))
-        .filter((part) => part.text !== "")
 
 type EntryRequestOf = { method: string; path: string }
 
@@ -112,7 +105,7 @@ const EMPTY_VIEW: CourseArchitectureView = {
     diagram: "",
     why: "",
     codeTitle: "",
-    codeLead: [],
+    codeLead: "",
     fileLines: [],
     files: [],
     situations: [],
@@ -168,7 +161,7 @@ export const architectureViewOf = (
         diagram: diagram.source,
         why: localized(architecture.why, locale),
         codeTitle: entry === undefined ? words.codeTitlePlain : words.codeTitle(entry.method, entry.path),
-        codeLead: segmentsOf(lead),
+        codeLead: lead,
         fileLines:
             files.length <= 1
                 ? []

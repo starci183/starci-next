@@ -1,6 +1,7 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
+import { useDay } from "@/hooks/day"
 import { useSession } from "@/hooks/auth"
 import { isOrderNotFound } from "@/hooks/checkout"
 import { loadingSlot, mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
@@ -97,6 +98,7 @@ const tracedBodyOf = (
 const mapOrderToSlotItem = (
     t: ResultTranslator,
     format: ReturnType<typeof useFormatter>,
+    day: (iso: string) => string,
     found: NonNullable<ReturnType<typeof useQueryPremiumOrderSwr>["data"]>,
 ): ResultSlotItem => {
     const planNames = new Map([
@@ -125,7 +127,7 @@ const mapOrderToSlotItem = (
                   {
                       id: "until",
                       term: t("factUntil"),
-                      description: format.dateTime(new Date(until), { dateStyle: "medium" }),
+                      description: day(until),
                   },
               ]
             : []),
@@ -142,11 +144,14 @@ const mapOrderToSlotItem = (
 export const CheckoutResult = (props: CheckoutResultProps) => {
     const t = useTranslations("app.checkoutResult")
     const format = useFormatter()
+    const day = useDay()
     const slotLabels = useSlotLabels()
     const session = useSession()
     const read = useQueryPremiumOrderSwr(props.orderId, session.status === "signed-in")
     const mine = useQueryMyPremiumSwr(session.status === "signed-in" && props.orderId === undefined)
-    const settled: DataSlot<ResultSlotItem> = mapSlot(slotOfSwr(read), (found) => mapOrderToSlotItem(t, format, found))
+    const settled: DataSlot<ResultSlotItem> = mapSlot(slotOfSwr(read), (found) =>
+        mapOrderToSlotItem(t, format, day, found),
+    )
     const fixed = (shape: CheckoutResultShape): DataSlot<ResultSlotItem> => ({
         items: { shape, view: buildResultView(t, shape, []) },
     })
@@ -158,7 +163,7 @@ export const CheckoutResult = (props: CheckoutResultProps) => {
             {
                 id: "until",
                 term: t("factUntil"),
-                description: format.dateTime(new Date(premiumUntil), { dateStyle: "medium" }),
+                description: day(premiumUntil),
             },
         ]
         return { items: { shape: "active", view: buildResultView(t, "active", facts) } }

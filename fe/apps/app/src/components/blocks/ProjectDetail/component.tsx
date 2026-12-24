@@ -8,17 +8,16 @@ import {
     Page,
     Section,
     Stack,
-    Stepper,
     type AccordionItem,
     type PageHeaderContent,
-    type StepperStepState,
 } from "@starci/grammar/common"
 import {
+    ConnectSteps,
     MilestonesCard,
     ProjectAside,
     ProjectStatus,
     ProjectsGlyph,
-    RepoCard,
+    RepoDialogs,
     RunsCard,
     SecretCopy,
     SlotView,
@@ -54,16 +53,15 @@ const Attention = (props: ProjectDetailPartProps) => {
         <Stack gap="row">
             {fields.issueWords === "" ? null : <Alert tone="negative" title={fields.issueWords} />}
             {fields.secret === undefined ? null : (
-                <Stack gap="inline">
-                    <Alert tone="informative" title={labels.newSecretNotice} />
-                    <SecretCopy
-                        label={labels.newSecret}
-                        secret={fields.secret}
-                        copyLabel={labels.copy}
-                        copiedLabel={labels.copied}
-                        copyErrorLabel={labels.copyFailed}
-                    />
-                </Stack>
+                <SecretCopy
+                    title={labels.newSecretTitle}
+                    text={labels.newSecretText}
+                    label={labels.newSecret}
+                    secret={fields.secret}
+                    copyLabel={labels.copy}
+                    copiedLabel={labels.copied}
+                    copyErrorLabel={labels.copyFailed}
+                />
             )}
             {broken === undefined ? null : (
                 <Alert tone="negative" title={broken.title} description={broken.description} {...way} />
@@ -72,43 +70,31 @@ const Attention = (props: ProjectDetailPartProps) => {
     )
 }
 
-/** The step a step of the connect checklist takes: the repo is the first, the first signed run the last; the first not done is the current one. */
-const stepStateOf = (index: number, done: number): StepperStepState => {
-    if (index < done) return "complete"
-    return index === done ? "current" : "upcoming"
-}
-
 /**
  * A project with no signed run yet: the four steps to the first one, the one the learner is on marked. Attaching the repository,
  * the first step, carries its button here; the secret is in the rows below.
  */
 const Connect = (props: ProjectDetailPartProps) => {
     const { labels } = props.props
-    const done = props.view.repo === "" ? 0 : 2
     const attach = (
-        <RepoCard
-            view={props.view}
-            labels={labels}
-            fields={props.props.fields}
-            busy={props.props.busy}
-            on={props.on}
-        />
+        // The next step of the page, unless something is broken: its alert holds the filled button.
+        <Button
+            variant={props.view.broken === undefined ? "primary" : "border"}
+            isPending={props.props.busy.isAttaching}
+            onPress={() => props.on.openRepoDialog("edit")}
+        >
+            {labels.attachRepo}
+        </Button>
     )
     return (
-        <Section title={labels.connectTitle} headingLevel={2} caption={labels.connectNote}>
-            <Stepper
-                label={labels.connectTitle}
-                currentStepId={`step-${done}`}
-                // across, a phone names only the current step; down, every step keeps its name
-                orientation="vertical"
-                steps={labels.connectSteps.map((label, index) => ({
-                    id: `step-${index}`,
-                    label,
-                    state: stepStateOf(index, done),
-                    ...(index === 0 && done === 0 ? { action: attach } : {}),
-                }))}
-            />
-        </Section>
+        <ConnectSteps
+            title={labels.connectTitle}
+            note={labels.connectNote}
+            steps={labels.connectSteps}
+            // The repo is the first two steps, the first signed run the last.
+            doneCount={props.view.repo === "" ? 0 : 2}
+            firstAction={attach}
+        />
     )
 }
 
@@ -202,6 +188,7 @@ const Body = (props: BodyProps) => {
             />
             <ProjectStatus
                 view={props.view}
+                machine={props.props.machine}
                 labels={labels}
                 isLoading={props.isLoading}
                 fields={props.props.fields}
@@ -209,13 +196,20 @@ const Body = (props: BodyProps) => {
                 on={props.on}
             />
             <Details {...props} />
+            <RepoDialogs
+                view={props.view}
+                labels={labels}
+                fields={props.props.fields}
+                busy={props.props.busy}
+                on={props.on}
+            />
         </Stack>
     )
 }
 
 /** The band of the page: the trail, and for a settled project its state chip, repo line and the one command. */
 const headerOf = (props: ProjectDetailBaseProps, view?: ProjectDetailView, loading = false): PageHeaderContent => {
-    const { labels, busy } = props.props
+    const { labels, busy, machine } = props.props
     const trail = [{ id: "projects", label: labels.pageTitle, href: labels.pageHref }]
     if (view === undefined) {
         return { title: labels.pageTitle, breadcrumbs: { label: labels.breadcrumbs, items: trail } }
@@ -231,11 +225,16 @@ const headerOf = (props: ProjectDetailBaseProps, view?: ProjectDetailView, loadi
         },
         meta: view.meta,
         status: <StateMark state={view.state.state} label={view.state.label} />,
-        actions: (
-            <Button variant="border" isPending={busy.isSyncing} onPress={props.on.sync}>
-                {busy.isSyncing ? labels.syncing : labels.sync}
-            </Button>
-        ),
+        // The results come from a paired machine; without one there is nothing to refresh.
+        ...(machine?.isPaired === true
+            ? {
+                  actions: (
+                      <Button variant="border" isPending={busy.isSyncing} onPress={props.on.sync}>
+                          {busy.isSyncing ? labels.syncing : labels.sync}
+                      </Button>
+                  ),
+              }
+            : {}),
     }
 }
 

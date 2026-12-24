@@ -123,8 +123,8 @@ const Checks = (props: ChecksProps) => (
 
 /**
  * The submit page: what the hidden matrix is (steps by faults, cases the learner has not seen), the matrix itself, the two preconditions
- * as ticked lines, the grading command (grey with its reason until both hold) and the newest submission worded as graded on the learner's
- * own machine. A pass hands over nothing here: the gift repos that follow it are the lesson page's, drawn beneath this panel.
+ * as ticked lines until it passed, the grading command (grey with its reason until both hold) and the newest submission worded as graded on the learner's
+ * own machine. A pass hands over nothing here: the repos to compare with that follow it are the lesson page's, drawn beneath this panel.
  */
 export const LabSubmit = (props: LabSubmitProps) => {
     const { submit, labels } = props
@@ -139,22 +139,23 @@ export const LabSubmit = (props: LabSubmitProps) => {
             </Section>
             {props.matrix === undefined ? null : <Matrix matrix={props.matrix} labels={labels} />}
             <Stack gap="row">
-                    {submit.checks.length === 0 ? null : <Checks checks={submit.checks} labels={labels} />}
-                    <Cluster gap="inline" wrap align="center">
-                            <Button
-                                variant={isPassed ? "border" : "primary"}
-                                isDisabled={submit.isDisabled}
-                                isPending={submit.isPending}
-                                onPress={props.on.submit}
-                            >
-                                {isPassed ? labels.resubmit : labels.submit}
-                            </Button>
-                            {submit.reason === "" ? null : (
-                                <Text role="body" tone="muted">
-                                    {submit.reason}
-                                </Text>
-                            )}
-                        </Cluster>
+                {/* Once passed, the conditions of the first grading say nothing any more. */}
+                {isPassed || submit.checks.length === 0 ? null : <Checks checks={submit.checks} labels={labels} />}
+                <Cluster gap="inline" wrap align="center">
+                    <Button
+                        variant={isPassed ? "border" : "primary"}
+                        isDisabled={submit.isDisabled}
+                        isPending={submit.isPending}
+                        onPress={props.on.submit}
+                    >
+                        {isPassed ? labels.resubmit : labels.submit}
+                    </Button>
+                    {submit.reason === "" ? null : (
+                        <Text role="body" tone="muted">
+                            {submit.reason}
+                        </Text>
+                    )}
+                </Cluster>
             </Stack>
             {props.submission === undefined ? null : <Submission submission={props.submission} labels={labels} />}
         </Stack>
