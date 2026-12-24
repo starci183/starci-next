@@ -26,7 +26,7 @@
 {"data":{},"findings":[],"hash":"0a43b7b8d77354c30088f6ea285e9185249d09300820cae133d5b07d69645b6f","path":"gallery/shapes/blocks/LandingLocaleSwitch/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d23270aa13e30dd19787c78fb2c028c6b3bc6f246e1b7232614fe281d16e3133","path":"gallery/shapes/blocks/LearnHub/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0cff5b207b94d61ee531c9d11c6882091fe9e8a33abd666c29e776a383bf8b2b","path":"gallery/shapes/blocks/LocaleSwitch/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"41faf0266d5c462c14bb55f7c2881bd0edba7164de360d27c66824e3e18fd7a0","path":"gallery/shapes/blocks/PathsChoose/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"195c4d01863a329e8eaf49e653d95e1fc62f57b9ef4faa175ad2a7b383d3d343","path":"gallery/shapes/blocks/PathsChoose/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"57e64f26dfd71bbc06d3e186bbd2158dcc2859909aea95883393e8ffb4ecc0dd","path":"gallery/shapes/blocks/PracticeCatalog/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"03ca67d3cbe88bf7009c6b8a16eb71f4fb9c3f869cfea162250832d91f474722","path":"gallery/shapes/blocks/PracticePattern/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2407498485818b83a7a5aeac970df48723ba5073b1f6ecc8ba04e688e2a84650","path":"gallery/shapes/blocks/PracticeSolve/shape.yaml","step":"file-rules"}
@@ -57,14 +57,13 @@
 {"data":{},"findings":[],"hash":"b3f763fcdb4a686df38aa5e9b771217a9b7e3867350e33cab02a512e61321907","path":"gallery/shapes/overlays/AppSidebarDrawer/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c6902fdc1bb00bc4fe3ce89d5d83532fad26c3bac1d181b2f327041eee856108","path":"gallery/shapes/overlays/ConnectAiCreate/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"99a164599fbbfd951a0c7b51449c22dbdf5d46c33160e764e4c4e17db55365e3","path":"gallery/shapes/overlays/DevicesPairConnect/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f2256465772712f0fe55bc406ed45c6a7c963c699c3a40ddd72dd928551483e1","path":"gallery/shapes/overlays/DevicesPairCreate/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8e0cf29b313ec68bc09d7fe4f9ff6e2d547f4264570cf70c82881c35e9da90d9","path":"gallery/shapes/overlays/ExperienceListEdit/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c3fd37e19ae91c43131185bb72f5f080500f68c3d212e2e0c5ff9fa05f7bee5b","path":"gallery/shapes/overlays/ExperienceListSendConfirm/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4e8649a736916c66021c4185488b2277a5c0c032561aa1da2e659f64d80b866c","path":"gallery/shapes/overlays/HarnessBuildBindRepo/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"9d3536323d2a73ddc23c39487a3f5171b6dff1aeff8167488e94afdf1820b902","path":"gallery/shapes/overlays/LearnHubGoal/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"25b18b79f9ea50b512a621bb18f9dc8625bd3895a7cbfb7cbd1decedd3b1eb2c","path":"gallery/shapes/overlays/LearnHubGuide/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5fdbda51a35801f7daf192059040b7102e5e4015d6ef7ac6061ba69131ca31c6","path":"gallery/shapes/overlays/LocaleSwitchMenu/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"605838114e1e55e5b71820a14941cda0d6a30eb7ae2c80e88ea3e99e33de407d","path":"gallery/shapes/overlays/PathsChooseDetail/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"3bb99be6d5ab6b600b95bb8f7afc13863babdf0c038fbbe3cef328ac2d341287","path":"gallery/shapes/overlays/PathsChooseDetail/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"08444c708ead0c5857196812389d7897837094af62aebb68b7a346176962d4c9","path":"gallery/shapes/overlays/PathsChooseSwitch/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"792f81e8b4f3c7e6682d3711622e7edc2c96d090270c00d60d1a5ca2ecefe2ef","path":"gallery/shapes/overlays/PracticeSolveSolutionConfirm/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6d1080e7cf7c76ea3ac996ed265dda8f4f371a071314aa77acd516ac7642ff7d","path":"gallery/shapes/overlays/ProfileEditRemoveAvatar/shape.yaml","step":"file-rules"}
@@ -101,7 +100,7 @@
 {"data":{},"findings":[],"hash":"4662de7d78401591db3cc30c976d8ed1db03c060e5ccd7c43ea9af6031c356a9","path":"gallery/shapes/pages/LandingGlobalNotFoundPage/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"77fa0b08d19f3c29c58bdea944f3d4446304523db7ae2f43fbe20261cb40d2a3","path":"gallery/shapes/pages/LandingNotFoundPage/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f12a4f4a171b15014c8261015c746ff35894a7bcb756bc2acf3773de263289c4","path":"gallery/shapes/pages/LandingPage/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"1a5f19990b9c066f96149908bdcb9459e69ace1fb41f5e65f403ec7091d5bf9c","path":"gallery/shapes/pages/PathsChoose/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2acdca2e564fbb1d8c01b6ff01cc010d2e7112efcc8c3a6e0d50b7fb78ed97e2","path":"gallery/shapes/pages/PathsChoose/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7168e525637a56f8a25adeeb20fa99314bebc6901886b4f5837947e617cc4621","path":"gallery/shapes/pages/PlansPage/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b41427b894cfa6e090222c499a3003e849086a2bc04e6441abd890f889e678de","path":"gallery/shapes/pages/PracticeCatalog/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c093d43aed93c19a36d54176fa3946d1cd3989b507c5eaaaf8631aa6b2d6129e","path":"gallery/shapes/pages/PracticePattern/shape.yaml","step":"file-rules"}

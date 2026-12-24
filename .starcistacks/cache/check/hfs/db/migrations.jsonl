@@ -15,7 +15,6 @@
 {"data":{},"findings":[],"hash":"5f264a44f5c3da0b9383890e127128fcf339e71b1a3a2dcf432d8b42255f2e29","path":"db/migrations/core/20261120150100_app-role-row-security.sql","step":"file-rules"}
 {"findings":[],"hash":"53ffcbe74db97c5d7ad4034fbdf87412ce9fca47ca23a6d7f6e151ac5a661344","path":"db/migrations/core/20261120150100_app-role-row-security.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"f895ce6f8d555e6e072bac69a3e5d20a2e3689f69dae15214a7fdc1d0e8fc2d5","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","step":"file-rules"}
-{"findings":[],"hash":"3c5375e69152d00004c0dcb9393f95db1f6beed5bc32ddb4945eae61c0f046a4","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","step":"unit:recurring-observations"}
 {"findings":[{"column":0,"line":562,"message":"db/migrations/core/20261120150200_contract_converge-key-shape.sql:562 drops public.identity_sessions, which db/migrations/core/20261120150300_identity-passport.sql creates anew (replaces: identity_sessions); the rows of the old table are lost by intent","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","rule":"DB_MIGRATION_DESTRUCTIVE"}],"hash":"e390774bc0f87ef2ab2cf09ec79168d432abdf63512f726fd6c33947598f8e1f","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","step":"hfs"}
 {"findings":[],"hash":"fa88bb32720f819506427e9ea2f5f0c85d231d96442b94d0e278611d77066dd1","path":"db/migrations/core/20261120150200_contract_converge-key-shape.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"683043bc23f16e8053e37c3ccf380d4351bc768c74caa667d708c90ef84eaefb","path":"db/migrations/core/20261120150300_identity-passport.sql","step":"file-rules"}
@@ -45,12 +44,10 @@
 {"data":{},"findings":[],"hash":"721eb7ce7b8a613ef870ec191a4df841f3c9f4e005bf1dd97580ca58e095c06e","path":"db/migrations/core/20261130100000_identity-provider-doors.sql","step":"file-rules"}
 {"findings":[],"hash":"78adc0fd5c83bf62e6ff9317acc89e73e91fdb0adc0e562cb7b138c8804bf0bc","path":"db/migrations/core/20261130100000_identity-provider-doors.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"b7755a4f871b928895bb21ef77b3beee145d8d76517b229dde4b6788839c2709","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"file-rules"}
-{"findings":[],"hash":"795518063dc1157751dc54f26a0ac5bd4316f2a9c42b3ec728d5e2fa0f583841","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"287ee24b3c789c42fa6893048a156b51604d7c79d3e408427d8a8b4ef994ac5a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"file-rules"}
-{"findings":[],"hash":"e1f0ed7538ee380e875f03d8a7b3428471853740c83254c30365cd63d98ff67a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"unit:recurring-observations"}
-{"findings":[],"hash":"df25ddf3e5b149808275b86ef9607c2a9ae7446844f54cd3eb035a32c750346f","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"unit:recurring-observations"}
 {"findings":[],"hash":"8c1492931fa0408adf852d1a6840345b57ac5fa09c195159bb76a3e333b32992","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"efb024f43a11e6d07a7e57503c0ed267d043f91698966ada915ee0570492ad49","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"file-rules"}
 {"findings":[],"hash":"2d3260ec5a436f6a1167cf6088b58995bd2ee2e2bb756e3b3635d5496dc22921","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"287ee24b3c789c42fa6893048a156b51604d7c79d3e408427d8a8b4ef994ac5a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"file-rules"}
+{"findings":[],"hash":"5d8fe950c24930694b3c78d07d667ae5d65eea89f0bddc913993c1559dff0f11","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"903398df2f3581e413cbd06cc393284eed6c2bd89c23114b9742c1b32c734f9f","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"file-rules"}
 {"findings":[],"hash":"e261279b59481b88fe3bb199ed6f6d9a26263b4c8731173e4d9232a36b3a8ca5","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"unit:recurring-observations"}

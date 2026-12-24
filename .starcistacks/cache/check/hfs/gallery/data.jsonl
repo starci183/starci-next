@@ -79,11 +79,7 @@
 {"data":{},"findings":[],"hash":"bda68436fb82aa26873039001e76eea6b3982c61e2b87fdfc3f1069a8e8bff50","path":"gallery/data/devices/devices-pair-connect-enter-code.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"3096ffd9d75931d837ac14b54ac4469e219171548e5edee88e8a96ad7c8906be","path":"gallery/data/devices/devices-pair-connect-limit.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"9fe4dd056516d6b3a740c99c3f8254a7498a69078d0786d2dfbb5d5963b4caa2","path":"gallery/data/devices/devices-pair-connect-preview.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f2256465772712f0fe55bc406ed45c6a7c963c699c3a40ddd72dd928551483e1","path":"gallery/data/devices/devices-pair-create-form.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"14a39929a2dd89f8741dff40f701cbf0a2d2fe73e3940bfd46f52e54e2f58198","path":"gallery/data/devices/devices-pair-devices.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f2256465772712f0fe55bc406ed45c6a7c963c699c3a40ddd72dd928551483e1","path":"gallery/data/devices/devices-pair-mcp-no-token.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f2256465772712f0fe55bc406ed45c6a7c963c699c3a40ddd72dd928551483e1","path":"gallery/data/devices/devices-pair-mcp-token-created.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f2256465772712f0fe55bc406ed45c6a7c963c699c3a40ddd72dd928551483e1","path":"gallery/data/devices/devices-pair-mcp-tokens.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5b478a941d1e15c819f1acbf740b67e7b6bab3f91d4e43a95a2458c002c86047","path":"gallery/data/devices/devices-pair-no-device.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"68c16fa37aa2761573822615589258ee58dfe0762373cc9d10731b96cd7e5f07","path":"gallery/data/essentials/course-architecture-architecture.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"55dc67bf251a7000af6444c695a37a22e049ba154f9b8c610532897f220fd269","path":"gallery/data/essentials/course-audit-audit.json","step":"file-rules"}
@@ -147,13 +143,13 @@
 {"data":{},"findings":[],"hash":"4230707ccead76b30439608c3f8cd31a4cc8dad3f3bf91626da546347c5b136c","path":"gallery/data/learn/learn-hub-guide-text.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ed8c3f9026224296d500a87b1244eb74c2bb73f6ff0c8111a8a4fb6167c2eb68","path":"gallery/data/learn/learn-hub-signed-out.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"caa43e1c1875fcf2ecc65de7be8f78582f2e9de7869877abaf9cea720adccbdd","path":"gallery/data/learn/learn-hub-today.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f2256465772712f0fe55bc406ed45c6a7c963c699c3a40ddd72dd928551483e1","path":"gallery/data/paths/app-header-account-menu-guest.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4b6c02feb2c0b3320ec0d00a35a2e0e708a9b509aa90ef7af90f533740b35d9f","path":"gallery/data/paths/paths-choose-cards.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"dc2f99a7937738a43154497787db4ad39a5ec07baf372ac85c9118d01e31225b","path":"gallery/data/paths/paths-choose-detail-choosable.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ffcd3d03cae7c57501438bc68edf3a1f7850ce2f91da2e6ce74f6a19d9822838","path":"gallery/data/paths/paths-choose-detail-current.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"2e4aeb77e9d6005a5a185e05a54e1830e173e77cd0bbdcd0e7ac50abcdc42184","path":"gallery/data/paths/paths-choose-detail-guest.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f485e00f59b0e9d4e79c6adb0890898d7a52f3324d5850c62c8314e49a8a027a","path":"gallery/data/paths/paths-choose-detail-refused.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"96564b6b24e9d742d50ddffc387ac943c9e8d6e2671c3c862fb5d768435e2665","path":"gallery/data/paths/paths-choose-guest.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7020b5bbdb830d28fc63dcd35bdc3a47a00fb53e683fcfa90cb5869225d6fffa","path":"gallery/data/paths/paths-choose-none.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ed8c3f9026224296d500a87b1244eb74c2bb73f6ff0c8111a8a4fb6167c2eb68","path":"gallery/data/paths/paths-choose-signed-out.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8e9d0b904bb911906a501d72d58f427a502ad5aa1a21fa302c49f3d2cf2aef6c","path":"gallery/data/paths/paths-choose-switch-confirm.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0453b4b40075f209e0819f47accce3d8dd13ee9f00ade4cc207a2718ffbe995a","path":"gallery/data/paths/paths-choose-switch-refused.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"3e22b38d33f56232f50a08545c9102d86fe4b98d52b4ce57a64ad5eb3c9727d5","path":"gallery/data/practice/practice-catalog-first-visit.json","step":"file-rules"}
@@ -165,7 +161,6 @@
 {"data":{},"findings":[],"hash":"a49b630c940bf0307bde7961fc60e10fa064a6723eecd942056935a6db7dd812","path":"gallery/data/practice/practice-pattern-empty.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0e7b63a109a6ed04639fd51837fbe1d9d592f626a035ba7c946fd6bae6e32127","path":"gallery/data/practice/practice-pattern-page.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0e7b63a109a6ed04639fd51837fbe1d9d592f626a035ba7c946fd6bae6e32127","path":"gallery/data/practice/practice-pattern-problems.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"f2256465772712f0fe55bc406ed45c6a7c963c699c3a40ddd72dd928551483e1","path":"gallery/data/practice/practice-solve-accepted.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ae75bc7eb6953ef82359eb59ebb3c21204ffe4385594fb973470f698f7cd7406","path":"gallery/data/practice/practice-solve-column.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"533f41c32c261f720492a8e84bde9d7d62f71d9f7fdda69a60c915c326650dae","path":"gallery/data/practice/practice-solve-judged.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b253e8fdc4c1f1a4e82571cd8018072046d3b84c6fd868c2644e7023b129cd0c","path":"gallery/data/practice/practice-solve-passed.json","step":"file-rules"}
