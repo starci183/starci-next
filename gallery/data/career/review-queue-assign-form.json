@@ -1,0 +1,279 @@
+{
+  "mock": {
+    "ViewerRoles": {
+      "data": {
+        "viewerRoles": [
+          "TEACHER"
+        ]
+      }
+    },
+    "ReviewQueue": {
+      "data": {
+        "reviewQueue": {
+          "role": "TEACHER",
+          "counts": {
+            "pending": 3,
+            "overdue": 0,
+            "unassigned": 0
+          },
+          "items": [
+            {
+              "itemId": "00000001-0000-4000-8000-000000000001",
+              "verificationCode": "SC-1",
+              "itemType": "project",
+              "part": "projects",
+              "output": "cv-line",
+              "subject": "idempotency",
+              "state": "pending-review",
+              "line": {
+                "vi": "Thiết kế khoá idempotency cho luồng thanh toán, chặn trừ tiền hai lần.",
+                "en": "Designed an idempotency key for the payment flow that prevents double charges."
+              },
+              "draftLine": null,
+              "evidence": [
+                {
+                  "kind": "pr",
+                  "ref": "pr-1",
+                  "proofForm": null
+                },
+                {
+                  "kind": "probe",
+                  "ref": "probe-1",
+                  "proofForm": null
+                }
+              ],
+              "grade": {
+                "result": "pass",
+                "criteria": [
+                  {
+                    "criterion": "Đúng phạm vi",
+                    "level": 2
+                  },
+                  {
+                    "criterion": "Có số đo",
+                    "level": 2
+                  }
+                ]
+              },
+              "defenseQuestions": [
+                "Khoá hết hạn thì sao?",
+                "Hai yêu cầu đến cùng lúc thì sao?"
+              ],
+              "dueAt": "2026-12-24T03:00:00.000Z",
+              "sla": "due-soon",
+              "teacherOnly": false,
+              "learnerHandle": "minhan",
+              "assigneeId": null,
+              "shownPublicly": false,
+              "revokedAt": null,
+              "returnNote": null,
+              "returnCount": 0,
+              "projectId": null,
+              "signature": null,
+              "updatedAt": "2026-12-21T03:00:00.000Z"
+            },
+            {
+              "itemId": "00000002-0000-4000-8000-000000000002",
+              "verificationCode": "SC-2",
+              "itemType": "project",
+              "part": "projects",
+              "output": "cv-line",
+              "subject": "retry-queue",
+              "state": "pending-review",
+              "line": {
+                "vi": "Dựng hàng đợi gửi lại có giãn cách, không mất đơn khi cổng thanh toán lỗi.",
+                "en": "Built a retry queue with backoff that keeps orders when the payment gateway fails."
+              },
+              "draftLine": null,
+              "evidence": [
+                {
+                  "kind": "pr",
+                  "ref": "pr-1",
+                  "proofForm": null
+                },
+                {
+                  "kind": "probe",
+                  "ref": "probe-1",
+                  "proofForm": null
+                }
+              ],
+              "grade": {
+                "result": "pass",
+                "criteria": [
+                  {
+                    "criterion": "Đúng phạm vi",
+                    "level": 2
+                  },
+                  {
+                    "criterion": "Có số đo",
+                    "level": 2
+                  }
+                ]
+              },
+              "defenseQuestions": [
+                "Khoá hết hạn thì sao?",
+                "Hai yêu cầu đến cùng lúc thì sao?"
+              ],
+              "dueAt": "2026-12-25T03:00:00.000Z",
+              "sla": "on-time",
+              "teacherOnly": false,
+              "learnerHandle": "khanhlinh",
+              "assigneeId": null,
+              "shownPublicly": false,
+              "revokedAt": null,
+              "returnNote": null,
+              "returnCount": 0,
+              "projectId": null,
+              "signature": null,
+              "updatedAt": "2026-12-21T03:00:00.000Z"
+            },
+            {
+              "itemId": "00000003-0000-4000-8000-000000000003",
+              "verificationCode": "SC-3",
+              "itemType": "project",
+              "part": "projects",
+              "output": "cv-line",
+              "subject": "rate-limit",
+              "state": "pending-review",
+              "line": {
+                "vi": "Giới hạn tốc độ theo khách hàng, giữ API ổn định lúc cao điểm.",
+                "en": "Rate limited requests per customer to keep the API stable at peak."
+              },
+              "draftLine": null,
+              "evidence": [
+                {
+                  "kind": "pr",
+                  "ref": "pr-1",
+                  "proofForm": null
+                },
+                {
+                  "kind": "probe",
+                  "ref": "probe-1",
+                  "proofForm": null
+                }
+              ],
+              "grade": {
+                "result": "pass",
+                "criteria": [
+                  {
+                    "criterion": "Đúng phạm vi",
+                    "level": 2
+                  },
+                  {
+                    "criterion": "Có số đo",
+                    "level": 2
+                  }
+                ]
+              },
+              "defenseQuestions": [
+                "Khoá hết hạn thì sao?",
+                "Hai yêu cầu đến cùng lúc thì sao?"
+              ],
+              "dueAt": "2026-12-25T03:00:00.000Z",
+              "sla": "on-time",
+              "teacherOnly": false,
+              "learnerHandle": "hoangnam",
+              "assigneeId": null,
+              "shownPublicly": false,
+              "revokedAt": null,
+              "returnNote": null,
+              "returnCount": 0,
+              "projectId": null,
+              "signature": null,
+              "updatedAt": "2026-12-21T03:00:00.000Z"
+            }
+          ]
+        }
+      }
+    },
+    "ExperienceReviewers": {
+      "data": {
+        "experienceReviewers": [
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000aa",
+            "parts": [
+              "projects",
+              "practice"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 4
+          },
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000ab",
+            "parts": [
+              "projects"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 2
+          },
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000ac",
+            "parts": [
+              "practice"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 0
+          },
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000ad",
+            "parts": [
+              "projects"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 1
+          },
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000ae",
+            "parts": [
+              "practice"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 0
+          }
+        ]
+      }
+    },
+    "ReviewerNames": {
+      "data": {
+        "reviewerNames": [
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000aa",
+            "displayName": "Trần Quốc Bảo"
+          },
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000ab",
+            "displayName": "Nguyễn Minh Anh"
+          },
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000ac",
+            "displayName": "Nguyễn Minh Anh"
+          },
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000ad",
+            "displayName": null
+          }
+        ]
+      }
+    }
+  },
+  "actions": [
+    {
+      "click": "text=Giao lại mục này"
+    }
+  ]
+}

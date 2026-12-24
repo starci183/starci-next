@@ -1,8 +1,10 @@
 import type { DynamicModule, Type } from "@nestjs/common"
+import { AccountStandingModule } from "@modules/domain/account-standing"
 import { AttemptModule } from "@modules/domain/attempt"
 import { CareerModule } from "@modules/domain/career"
 import {
     CourseConceptGraphSeedSet,
+    CourseLabAnnouncementService,
     CourseLabFilesSeedSet,
     CourseLabSeedSet,
     CourseSeedSet,
@@ -31,6 +33,7 @@ import {
     CareerEntitlementsProjection,
     CareerEntitlementsProjectionModule,
 } from "@modules/projections/career-entitlements"
+import { DisabledAccountsProjection, DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
 import type { CliAppOptions } from "../cli.options"
 
 /** The domain capabilities the command line drives: the lesson and deck imports, the seed sets of the data standard and the entitlement and streak they depend on. */
@@ -46,8 +49,10 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
     CareerEntitlementsProjectionModule.register({ isGlobal: true }),
     ProjectModule.register({ isGlobal: true, entitlement: CareerEntitlementsProjection }),
     ProbeModule.register({ isGlobal: true }),
+    // The core database's copy of the disabled accounts, which the mcp and relay token lookups ask.
+    DisabledAccountsProjectionModule.register({ isGlobal: true, database: "core" }),
     // The mcp capability for `cli mcp reindex`: its semantic index (the embedder and the vector store the environment names) and the batch reindex.
-    McpModule.register({ isGlobal: true, ...options.mcp }),
+    McpModule.register({ isGlobal: true, ...options.mcp, disabledAccounts: DisabledAccountsProjection }),
     HarnessModule.register({ isGlobal: true }),
     StreakModule.register({ isGlobal: true }),
     NotificationModule.register({ isGlobal: true }),
@@ -59,6 +64,8 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
         devSeed: options.career.devSeed,
         entitlement: CareerEntitlementsProjection,
     }),
+    // The announcer of `cli account announce-disabled`, over the identity database; it refuses a run where that database is not declared.
+    AccountStandingModule.register({ isGlobal: true }),
     // The seed door of the `database` store (`cli data database`): the sets a pinned seed standard fills, each written by its own capability.
     DataSeedModule.register({
         isGlobal: true,
@@ -77,5 +84,7 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
             HarnessDoctorPacksSeedSet,
             HarnessTrapsSeedSet,
         ],
+        // The labs an import changed are announced to career, whose relay runs them on the learner machines.
+        followUps: [CourseLabAnnouncementService],
     }),
 ]

@@ -1,0 +1,18 @@
+{
+  "guest": true,
+  "actions": [
+    {
+      "eval": "(()=>{const f=window.fetch;window.fetch=(i,o)=>/\\/auth\\/(signup|forgot|resend|confirm)/.test(String(i?.url??i))?Promise.resolve(new Response('{}',{status:200,headers:{'content-type':'application/json'}})):f(i,o)})()"
+    },
+    {
+      "click": "button:has-text('Quên mật khẩu?')"
+    },
+    {
+      "type": "hocvien@vidu.vn",
+      "into": "#auth-email"
+    },
+    {
+      "click": "button:has-text('Gửi liên kết')"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import type { BadgeTone } from "@starci/grammar/common"
+import type { InlineStatusState } from "@starci/grammar/common"
 import type { ConceptCardView } from "../ConceptDrawer/types"
 
 /** What the AI teacher says about one criterion of the code read. */
@@ -31,7 +31,7 @@ export type CiRunView = {
     readonly run: string
     readonly commit: string
     readonly verdictLabel: string
-    readonly verdictTone: BadgeTone
+    readonly verdictState: InlineStatusState
     readonly when: string
 }
 
@@ -41,13 +41,28 @@ export type ProjectConceptView = {
     readonly projectName: string
     readonly milestoneTitle: string
     readonly deployedUrl: string
+    /** The endpoint the probe calls; empty when none is stored or the concept needs no probe. */
+    readonly endpoint: string
     /** The log of the latest probe run, one line per result of this concept, with the opening line; empty when no probe ran. */
     readonly probeLines: ReadonlyArray<ConceptProbeLine>
     readonly ci: CiRunView | undefined
     /** Empty until the AI teacher has read the code. */
     readonly rubric: ReadonlyArray<CodeReadRubricRow>
     readonly cv: CvPreviewView | undefined
+    /** What each folded row of the page answers while closed. */
+    readonly summaries: ConceptSummaries
 }
+
+/** The one-line answers of the folded rows, already in words. */
+export type ConceptSummaries = {
+    readonly probe: string
+    readonly ci: string
+    readonly rubric: string
+    readonly cv: string
+}
+
+/** The editor open over the concept page: where the code lives, or the excerpt the AI teacher reads. */
+export type ConceptEditor = "pointer" | "explain"
 
 /** The fixed words of the concept evidence page. */
 export type ProjectConceptLabels = {
@@ -60,8 +75,14 @@ export type ProjectConceptLabels = {
     readonly notFoundText: string
     readonly back: string
     readonly slotsTitle: string
+    readonly detailsLabel: string
+    readonly where: string
+    readonly change: string
+    readonly openLesson: string
+    readonly explainOpen: string
+    readonly close: string
+    readonly cancel: string
     readonly probeTitle: string
-    readonly probeOn: string
     readonly probeEmpty: string
     readonly probeRun: string
     readonly probeRunning: string
@@ -72,8 +93,6 @@ export type ProjectConceptLabels = {
     readonly ciCommit: string
     readonly ciVerdict: string
     readonly ciWhen: string
-    readonly codeTitle: string
-    readonly codeEmpty: string
     readonly rubricTitle: string
     readonly rubricEmpty: string
     readonly verdict: Readonly<Record<RubricVerdict, string>>

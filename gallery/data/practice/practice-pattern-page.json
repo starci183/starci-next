@@ -1,0 +1,116 @@
+{
+  "params": {
+    "patternId": "00000000-0000-4000-8000-000000000000"
+  },
+  "mock": {
+    "PracticeProblems": {
+      "data": {
+        "practiceProblems": [
+          {
+            "slug": "two-sum",
+            "title": "Hai số có tổng cho trước",
+            "difficulty": "EASY",
+            "status": "ACCEPTED",
+            "orderIndex": 1,
+            "tags": [
+              "array"
+            ],
+            "solutionRevealed": false,
+            "solutionViewedBeforeAccepted": false
+          },
+          {
+            "slug": "retry-once",
+            "title": "Gửi lại đúng một lần",
+            "difficulty": "MEDIUM",
+            "status": "ATTEMPTED",
+            "orderIndex": 2,
+            "tags": [
+              "hashTable"
+            ],
+            "solutionRevealed": false,
+            "solutionViewedBeforeAccepted": false
+          },
+          {
+            "slug": "rate-limit",
+            "title": "Giới hạn tốc độ",
+            "difficulty": "HARD",
+            "status": "UNSOLVED",
+            "orderIndex": 3,
+            "tags": [
+              "queue"
+            ],
+            "solutionRevealed": false,
+            "solutionViewedBeforeAccepted": false
+          }
+        ]
+      }
+    }
+  },
+  "patch": {
+    "PracticeNext": [
+      [
+        "data.practiceNext.next",
+        {
+          "patternId": "00000000-0000-4000-8000-000000000000",
+          "patternProblemCount": 3,
+          "patternTitle": "Mảng",
+          "position": 2,
+          "slug": "two-sum",
+          "title": "Hai số có tổng cho trước"
+        }
+      ],
+      [
+        "data.practiceNext.resume.title",
+        "Chứa nhiều nước nhất"
+      ],
+      [
+        "data.practiceNext.resume.patternTitle",
+        "Hai con trỏ"
+      ]
+    ],
+    "PracticePatterns": [
+      [
+        "data.practicePatterns.0.patternId",
+        "00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "data.practicePatterns.0.title",
+        "Mảng"
+      ],
+      [
+        "data.practicePatterns.0.intro",
+        "Duyệt một dãy phần tử theo chỉ số."
+      ],
+      [
+        "data.practicePatterns.1.patternId",
+        "00000000-0000-4000-8000-000000000000"
+      ],
+      [
+        "data.practicePatterns.1.title",
+        "Hai con trỏ"
+      ],
+      [
+        "data.practicePatterns.1.intro",
+        "Hai chỉ số đi từ hai đầu hoặc cùng chiều, khi dữ liệu đã có thứ tự."
+      ],
+      [
+        "data.practicePatterns.2.patternId",
+        "00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "data.practicePatterns.2.title",
+        "Cửa sổ trượt"
+      ],
+      [
+        "data.practicePatterns.2.intro",
+        "Một đoạn liền nhau co giãn theo điều kiện."
+      ]
+    ],
+    "PracticeProblems": [
+      [
+        "data.practiceProblems.2.title",
+        "Đoạn con dài nhất không lặp"
+      ]
+    ]
+  }
+}

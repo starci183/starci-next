@@ -210,7 +210,5 @@ namespaces:
   app.publicCv:
     - key: imageBrand
       reason: read through the catalog translator of the link-preview image route, which has no request scope for the page translator
-    - key: imageBadge
-      reason: read through the catalog translator of the link-preview image route, which has no request scope for the page translator
     - key: imageGeneric
       reason: read through the catalog translator of the link-preview image route, which has no request scope for the page translator

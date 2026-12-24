@@ -1,0 +1,34 @@
+{
+  "patch": {
+    "LearnerProgress": [
+      [
+        "data.learnerProgress.ribbon.provedConcepts",
+        0
+      ],
+      [
+        "data.learnerProgress.ribbon.streak",
+        0
+      ],
+      [
+        "data.learnerProgress.ribbon.lessonsDone",
+        0
+      ],
+      [
+        "data.learnerProgress.ribbon.buildsDone",
+        0
+      ],
+      [
+        "data.learnerProgress.practice.acceptedCount",
+        0
+      ],
+      [
+        "data.learnerProgress.review.doneToday",
+        0
+      ],
+      [
+        "data.learnerProgress.activity",
+        []
+      ]
+    ]
+  }
+}

@@ -7,10 +7,11 @@ import type { Principal } from "@modules/platform/cqrs"
 import { ok, refused } from "@modules/platform/primitives"
 import { PassportErrorCode } from "@modules/integrations/passport"
 import type { VerifyAccessToken } from "@modules/integrations/passport"
-import { ACCOUNT_STANDING } from "./account-standing.port"
+import { ACCOUNT_ROLES_KEY, ACCOUNT_ROLES_READER, type AccountRolesReader } from "./account-roles.port"
 import { AccountStandingService } from "./account-standing.service"
 import { AuthGuard } from "./auth.guard"
 import type { CredentialMetadata, CredentialPrincipal } from "./credential.contracts"
+import { DISABLED_ACCOUNTS, type DisabledAccountsPort } from "./disabled-accounts.port"
 import { IdentityErrorCode } from "./errors/identity.error"
 import type { PublicMetadata } from "./identity.contracts"
 import { PublicReason } from "./identity.contracts"
@@ -50,7 +51,6 @@ const build = async (metadata: PublicMetadata | undefined, credential?: Credenti
         providers: [
             AuthGuard,
             AccountStandingService,
-            { provide: ACCOUNT_STANDING, useExisting: AccountStandingService },
             { provide: Reflector, useValue: reflector },
             { provide: ACCESS_TOKEN_VERIFIER, useFactory: () => verifier.verify },
             { provide: IDENTITY_ENTITY_MANAGER, useValue: manager },
@@ -217,5 +217,116 @@ describe("AuthGuard credential doors", () => {
         await expect(guard.canActivate(context)).rejects.toThrow(IdentityErrorCode.Unauthenticated)
 
         expect(verify).not.toHaveBeenCalled()
+    })
+})
+
+const roleMarks =
+    (readsRoles: boolean) =>
+    (key: unknown): true | undefined =>
+        key === ACCOUNT_ROLES_KEY && readsRoles ? true : undefined
+
+const buildVerifyOnly = async (readsRoles: boolean) => {
+    const verifier = mock<AccessTokenVerifierHolder>()
+    verifier.verify.mockResolvedValue(ok(principal))
+    const reflector = mock<Reflector>()
+    reflector.getAllAndOverride.mockImplementation(roleMarks(readsRoles))
+    const reader = mock<AccountRolesReader>()
+    const disabled = mock<DisabledAccountsPort>()
+    disabled.getIsDisabled.mockResolvedValue(false)
+    const moduleRef = await Test.createTestingModule({
+        providers: [
+            AuthGuard,
+            { provide: Reflector, useValue: reflector },
+            { provide: ACCESS_TOKEN_VERIFIER, useFactory: () => verifier.verify },
+            { provide: ACCOUNT_ROLES_READER, useValue: reader },
+            { provide: DISABLED_ACCOUNTS, useValue: disabled },
+        ],
+    }).compile()
+    return { guard: moduleRef.get(AuthGuard), verify: verifier.verify, reader, disabled }
+}
+
+describe("AuthGuard in an app that does not hold the accounts", () => {
+    it("records the roles the reader answers for the verified token on a door that decides by them", async () => {
+        const { guard, reader } = await buildVerifyOnly(true)
+        reader.rolesOf.mockResolvedValue(["TEACHER"])
+        const { context, request } = contextOf("Bearer signed-token")
+
+        await expect(guard.canActivate(context)).resolves.toBe(true)
+
+        expect(reader.rolesOf).toHaveBeenCalledWith("signed-token")
+        expect(request.identityPrincipal).toMatchObject({ subject: "user-1", roles: ["TEACHER"] })
+    })
+
+    it("asks for no role on any other door", async () => {
+        const { guard, reader } = await buildVerifyOnly(false)
+
+        await expect(guard.canActivate(contextOf("Bearer signed-token").context)).resolves.toBe(true)
+
+        expect(reader.rolesOf).not.toHaveBeenCalled()
+    })
+
+    it("never asks for the roles of a token it did not verify", async () => {
+        const { guard, verify, reader } = await buildVerifyOnly(true)
+        verify.mockResolvedValue(refused(PassportErrorCode.AccessTokenInvalid))
+
+        await expect(guard.canActivate(contextOf("Bearer forged-token").context)).rejects.toThrow(
+            IdentityErrorCode.Unauthenticated,
+        )
+
+        expect(reader.rolesOf).not.toHaveBeenCalled()
+    })
+
+    it("refuses the door as unavailable when the app bound no reader, instead of reading no role", async () => {
+        const verifier = mock<AccessTokenVerifierHolder>()
+        const disabled = mock<DisabledAccountsPort>()
+        disabled.getIsDisabled.mockResolvedValue(false)
+        verifier.verify.mockResolvedValue(ok(principal))
+        const reflector = mock<Reflector>()
+        reflector.getAllAndOverride.mockImplementation(roleMarks(true))
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                AuthGuard,
+                { provide: Reflector, useValue: reflector },
+                { provide: ACCESS_TOKEN_VERIFIER, useFactory: () => verifier.verify },
+                { provide: DISABLED_ACCOUNTS, useValue: disabled },
+            ],
+        }).compile()
+        const guard = moduleRef.get(AuthGuard)
+
+        await expect(guard.canActivate(contextOf("Bearer signed-token").context)).rejects.toThrow(
+            IdentityErrorCode.RolesUnavailable,
+        )
+    })
+})
+
+describe("AuthGuard and a disabled account in an app that does not hold the accounts", () => {
+    it("refuses the still valid access token of a disabled account, and admits it once the account stands again", async () => {
+        const { guard, disabled } = await buildVerifyOnly(false)
+        disabled.getIsDisabled.mockResolvedValueOnce(true)
+
+        await expect(guard.canActivate(contextOf("Bearer signed-token").context)).rejects.toThrow(
+            IdentityErrorCode.AccountDisabled,
+        )
+        await expect(guard.canActivate(contextOf("Bearer signed-token").context)).resolves.toBe(true)
+
+        expect(disabled.getIsDisabled).toHaveBeenCalledWith("user-1")
+    })
+
+    it("admits nobody when the app keeps no copy of the disabled accounts", async () => {
+        const verifier = mock<AccessTokenVerifierHolder>()
+        verifier.verify.mockResolvedValue(ok(principal))
+        const reflector = mock<Reflector>()
+        reflector.getAllAndOverride.mockReturnValue(undefined)
+        const moduleRef = await Test.createTestingModule({
+            providers: [
+                AuthGuard,
+                { provide: Reflector, useValue: reflector },
+                { provide: ACCESS_TOKEN_VERIFIER, useFactory: () => verifier.verify },
+            ],
+        }).compile()
+
+        await expect(
+            moduleRef.get(AuthGuard).canActivate(contextOf("Bearer signed-token").context),
+        ).rejects.toThrow(IdentityErrorCode.Unauthenticated)
     })
 })

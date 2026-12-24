@@ -1,6 +1,6 @@
-import { Page, Section, Tabs, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
+import { EmptyNotice, Page, Section, Tabs, Text, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels, HarnessPageEmpty, HarnessPageFailure } from "@/modules/types"
 
 /** Filter tab item for the builds list. */
 export interface HarnessBuildFilterTab {
@@ -17,7 +17,10 @@ export interface HarnessBuildItemView {
     readonly keys: string
     readonly practising: string
     readonly proved: string
+    readonly done: string
+    readonly underWay: string
     readonly isDone: boolean
+    readonly status: "proved" | "practising" | "todo"
     readonly href: string
 }
 
@@ -27,6 +30,8 @@ export interface HarnessBuildsLabels {
     readonly empty: string
     readonly noMatch: string
     readonly filterLabel: string
+    readonly clearFilter: string
+    readonly backLabel: string
 }
 
 /** Resolved view data for {@link HarnessBuildsBase}. */
@@ -38,6 +43,9 @@ export interface HarnessBuildsData {
     readonly labels: HarnessBuildsLabels
     readonly filter: string
     readonly tabs: ReadonlyArray<HarnessBuildFilterTab>
+    readonly backHref: string
+    readonly pageNotice: HarnessPageFailure | undefined
+    readonly pageEmpty: HarnessPageEmpty | undefined
 }
 
 /** Actions handled by {@link HarnessBuildsBase}. */
@@ -52,51 +60,77 @@ export interface HarnessBuildsBaseProps {
     readonly on: HarnessBuildsHandlers
 }
 
-/** One build as a row: its title and summary, the stack as its meta, the stage count and the e2e count as chips. */
+/** The chip of a build: every stage proved, or some stage under way; one not begun has none. */
+const badgesOf = (build: HarnessBuildItemView): Pick<ListRowData, "badges"> => {
+    if (build.isDone) return { badges: [{ label: build.done, state: "done" }] }
+    return build.status === "practising" ? { badges: [{ label: build.underWay, state: "inProgress" }] } : {}
+}
+
+/** One build as a row: its title and summary, the stack as its meta, the stage count as its chip, the e2e count under it. */
 const rowOf = (build: HarnessBuildItemView): ListRowData => ({
     id: build.id,
     title: build.title,
     description: build.summary,
-    badges: [
-        { label: build.proved, tone: build.isDone ? "success" : "muted" },
-        { label: build.practising, tone: "muted" },
-    ],
-    meta: { text: build.keys },
+    ...badgesOf(build),
+    detail: <Text tone="muted">{`${build.proved} · ${build.practising}`}</Text>,
+    ...(build.keys === "" ? {} : { meta: { text: build.keys } }),
     href: build.href,
 })
 
 /** Draws the builds of part 1 as one flat list, each with its e2e and stage counts. */
 export const HarnessBuildsBase = (props: HarnessBuildsBaseProps) => {
-    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+    const { header, slot, slotLabels, labels, filter, tabs, pageNotice, pageEmpty } = props.props
+    const { isLoading } = slotFrameOf(slot, props.props.placeholder)
+    if (pageNotice !== undefined) {
+        return (
+            <Page header={header}>
+                <EmptyNotice scope="page" isError {...pageNotice} />
+            </Page>
+        )
+    }
+    if (pageEmpty !== undefined) {
+        return (
+            <Page header={header}>
+                <EmptyNotice scope="page" {...pageEmpty} />
+            </Page>
+        )
+    }
     return (
-        <Page header={props.props.header} isLoading={isLoading}>
+        <Page header={header} isLoading={isLoading}>
             <SlotView
-                slot={props.props.slot}
+                slot={slot}
                 placeholder={props.props.placeholder}
-                labels={props.props.slotLabels}
-                onRetry={props.on.retry}
+                labels={slotLabels}
                 render={(builds, loading) => (
                     <Section
                         kind="list"
-                        title={props.props.labels.listTitle}
+                        title={labels.listTitle}
                         headingLevel={2}
                         count={builds.length}
                         isLoading={loading}
                         filter={
                             <Tabs
                                 kind="filter"
-                                label={props.props.labels.filterLabel}
-                                items={props.props.tabs.map((tab) => ({
+                                label={labels.filterLabel}
+                                items={tabs.map((tab) => ({
                                     id: tab.id,
                                     label: tab.label,
                                     count: tab.count,
                                 }))}
-                                selectedKey={props.props.filter}
+                                selectedKey={filter}
                                 onSelect={props.on.filter}
                             />
                         }
                         items={builds.map((build) => rowOf(build))}
-                        empty={props.props.labels.empty}
+                        empty={
+                            <EmptyNotice
+                                mark="none"
+                                message={labels.noMatch}
+                                actionLabel={labels.clearFilter}
+                                actionVariant="border"
+                                onAction={() => props.on.filter("all")}
+                            />
+                        }
                     />
                 )}
             />

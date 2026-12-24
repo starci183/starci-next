@@ -1,13 +1,12 @@
 import { Module, type DynamicModule, type Provider } from "@nestjs/common"
 import {
     ACCESS_TOKEN_VERIFIER,
-    ACCOUNT_STANDING,
+    ACCOUNT_ROLES_READER,
     AuthGuard,
     CREDENTIAL_AUTHENTICATOR,
     CredentialGuard,
     IdentityError,
     IdentityErrorCode,
-    TokenStandingService,
 } from "@modules/domain/identity"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./auth-verification.module-definition"
 
@@ -28,17 +27,27 @@ export class AuthVerificationModule extends ConfigurableModuleClass {
             options.credentialAuthenticator === undefined
                 ? failClosedCredentialProvider
                 : { provide: CREDENTIAL_AUTHENTICATOR, useClass: options.credentialAuthenticator }
+        const rolesProviders: ReadonlyArray<Provider> =
+            options.accountRolesReader === undefined
+                ? []
+                : [{ provide: ACCOUNT_ROLES_READER, useClass: options.accountRolesReader }]
         return {
             ...base,
             providers: [
                 ...(base.providers ?? []),
                 { provide: ACCESS_TOKEN_VERIFIER, useValue: options.verifyAccessToken },
                 credentialProvider,
-                { provide: ACCOUNT_STANDING, useClass: TokenStandingService },
+                ...rolesProviders,
                 CredentialGuard,
                 AuthGuard,
             ],
-            exports: [CredentialGuard, CREDENTIAL_AUTHENTICATOR, AuthGuard, ACCESS_TOKEN_VERIFIER, ACCOUNT_STANDING],
+            exports: [
+                CredentialGuard,
+                CREDENTIAL_AUTHENTICATOR,
+                AuthGuard,
+                ACCESS_TOKEN_VERIFIER,
+                ...(rolesProviders.length === 0 ? [] : [ACCOUNT_ROLES_READER]),
+            ],
         }
     }
 }

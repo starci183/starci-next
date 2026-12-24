@@ -1,0 +1,47 @@
+{
+  "mock": {
+    "ReviewDecks": {
+      "data": {
+        "reviewDecks": [
+          {
+            "deckId": "d1",
+            "course": "1-fullstack-mastery",
+            "title": "Idempotency trong thanh toán",
+            "description": "Idempotency trong thanh toán",
+            "difficulty": "easy",
+            "cardCount": 3,
+            "added": true,
+            "track": [
+              "backend-fullstack"
+            ]
+          },
+          {
+            "deckId": "d2",
+            "course": "1-fullstack-mastery",
+            "title": "Khoá phân tán với Redis",
+            "description": "Khoá phân tán với Redis",
+            "difficulty": "medium",
+            "cardCount": 5,
+            "added": false,
+            "track": [
+              "backend-fullstack",
+              "system-design-senior"
+            ]
+          },
+          {
+            "deckId": "d3",
+            "course": "1-fullstack-mastery",
+            "title": "Gọi công cụ trong agent",
+            "description": "Gọi công cụ trong agent",
+            "difficulty": "hard",
+            "cardCount": 7,
+            "added": false,
+            "track": [
+              "ai-engineer"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

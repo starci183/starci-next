@@ -1,0 +1,62 @@
+{
+  "params": {
+    "patternId": "00000000-0000-4000-8000-000000000000"
+  },
+  "mock": {
+    "PracticeProblems": {
+      "data": {
+        "practiceProblems": []
+      }
+    }
+  },
+  "patch": {
+    "PracticeNext": [
+      [
+        "data.practiceNext.resume.title",
+        "Chứa nhiều nước nhất"
+      ],
+      [
+        "data.practiceNext.resume.patternTitle",
+        "Hai con trỏ"
+      ]
+    ],
+    "PracticePatterns": [
+      [
+        "data.practicePatterns.0.patternId",
+        "00000000-0000-4000-8000-000000000001"
+      ],
+      [
+        "data.practicePatterns.0.title",
+        "Mảng"
+      ],
+      [
+        "data.practicePatterns.0.intro",
+        "Duyệt một dãy phần tử theo chỉ số."
+      ],
+      [
+        "data.practicePatterns.1.patternId",
+        "00000000-0000-4000-8000-000000000000"
+      ],
+      [
+        "data.practicePatterns.1.title",
+        "Hai con trỏ"
+      ],
+      [
+        "data.practicePatterns.1.intro",
+        "Hai chỉ số đi từ hai đầu hoặc cùng chiều, khi dữ liệu đã có thứ tự."
+      ],
+      [
+        "data.practicePatterns.2.patternId",
+        "00000000-0000-4000-8000-000000000002"
+      ],
+      [
+        "data.practicePatterns.2.title",
+        "Cửa sổ trượt"
+      ],
+      [
+        "data.practicePatterns.2.intro",
+        "Một đoạn liền nhau co giãn theo điều kiện."
+      ]
+    ]
+  }
+}

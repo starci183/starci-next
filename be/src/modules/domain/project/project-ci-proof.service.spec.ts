@@ -21,8 +21,15 @@ const BODY = {
     results: [{ concept: "idempotent-retry", slot: "test", ref: "[idempotency] twice", passed: true }],
 }
 
-const projectEntity = (): ProjectEntity => {
-    const row = projectRowOf({ ci_secret: SECRET })
+/** What the project holds of its repository when a report arrives. */
+interface ProofProjectOptions {
+    readonly isRepoRemoved?: boolean
+    readonly boundTo?: string
+    readonly secret?: string
+}
+
+const projectEntity = (options: ProofProjectOptions = {}): ProjectEntity => {
+    const row = projectRowOf({ ci_secret: options.secret ?? SECRET })
     return Object.assign(new ProjectEntity(), {
         projectId: row.project_id,
         learnerId: row.learner_id,
@@ -32,17 +39,18 @@ const projectEntity = (): ProjectEntity => {
         language: row.language,
         stack: row.stack,
         track: row.track,
-        repoUrl: row.repo_url,
+        repoUrl: options.isRepoRemoved === true ? null : row.repo_url,
         deployedUrl: row.deployed_url,
         ciSecret: row.ci_secret,
+        githubRepository: options.boundTo ?? null,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
     })
 }
 
-const build = async (found = true) => {
+const build = async (found = true, options: ProofProjectOptions = {}) => {
     const em = mockEntityManager({
-        findOne: [ProjectEntity, found ? projectEntity() : null],
+        findOne: [ProjectEntity, found ? projectEntity(options) : null],
     })
     const logger = mock<Logger>()
     const moduleRef = await Test.createTestingModule({
@@ -103,6 +111,20 @@ describe("ProjectCiProofService prove", () => {
         await expect(prove(other.verifier, {}, BODY, "b".repeat(64))).rejects.toMatchObject({
             code: "PROJECT_CI_SIGNATURE_INVALID",
         })
+    })
+
+    it("refuses a report for a binding whose repository was removed, and takes one for a project that never had either", async () => {
+        const orphan = await build(true, { isRepoRemoved: true, boundTo: "learner/old" })
+        const plain = await build(true, { isRepoRemoved: true })
+
+        await expect(prove(orphan.verifier)).rejects.toMatchObject({ code: "PROJECT_CI_SIGNATURE_INVALID" })
+        await expect(prove(plain.verifier)).resolves.toBeUndefined()
+    })
+
+    it("refuses a report signed with the secret the project had before its repository was removed", async () => {
+        const { verifier } = await build(true, { isRepoRemoved: true, secret: "b".repeat(64) })
+
+        await expect(prove(verifier)).rejects.toMatchObject({ code: "PROJECT_CI_SIGNATURE_INVALID" })
     })
 
     it("refuses a proved delivery outside the replay window", async () => {

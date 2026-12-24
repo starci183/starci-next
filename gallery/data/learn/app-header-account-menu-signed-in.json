@@ -1,0 +1,7 @@
+{
+  "actions": [
+    {
+      "click": "header button[aria-label*='@'], header button[aria-label*='Tài khoản']"
+    }
+  ]
+}

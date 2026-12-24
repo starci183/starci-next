@@ -1,0 +1,11 @@
+{
+  "guest": true,
+  "actions": [
+    {
+      "click": "main button:has-text('Đăng nhập')"
+    },
+    {
+      "click": "[role=dialog] button:has-text('Đăng ký')"
+    }
+  ]
+}

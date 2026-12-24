@@ -8,6 +8,8 @@ import { parseProjectConfig } from "@modules/domain/project"
 import { parseRelayConfig } from "@modules/domain/relay"
 import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
+import { parseIdentityApiConfig } from "@modules/integrations/identity-api"
+import { parseLearningApiConfig } from "@modules/integrations/learning-api"
 import { parseProbeConfig } from "@modules/integrations/probe"
 
 /** Offline JWT verification settings against the identity service's JWKS endpoint. */
@@ -50,6 +52,10 @@ export interface CareerApiEnv {
     readonly realtime: ReturnType<typeof parseRealtimeConfig>
     /** The object storage the relay reads the harness and lesson tarballs from, by their SHA-256. */
     readonly objectStorage: ReturnType<typeof parseObjectStorageConfig>
+    /** The address of identity-api, where the signer doors read the caller's roles. */
+    readonly identityApi: ReturnType<typeof parseIdentityApiConfig>
+    /** The address of learning-api, which answers whether a learner finished the cases of a lab. */
+    readonly learningApi: ReturnType<typeof parseLearningApiConfig>
 }
 
 /** Reads the career-api environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
@@ -76,5 +82,7 @@ export const readCareerApiEnv = (env: EnvSource): CareerApiEnv => {
         relay: parseRelayConfig(env, httpSecurity.allowedOrigins[0] ?? ""),
         realtime: parseRealtimeConfig(env),
         objectStorage: parseObjectStorageConfig(env),
+        identityApi: parseIdentityApiConfig(env),
+        learningApi: parseLearningApiConfig(env),
     }
 }

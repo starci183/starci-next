@@ -1,0 +1,53 @@
+{
+  "mock": {
+    "HarnessHub": {
+      "data": {
+        "harnessHub": {
+          "parts": [
+            {
+              "key": "BUILD",
+              "order": 1,
+              "title": "Build",
+              "summary": "Tự viết agent, MCP server và chatbot, có kiểm thử.",
+              "total": 3,
+              "practising": 1,
+              "proved": 1,
+              "done": 1,
+              "nextId": "agent"
+            },
+            {
+              "key": "USE",
+              "order": 2,
+              "title": "Xài",
+              "summary": "Cấu hình Claude Code và Codex để nó làm đúng.",
+              "total": 4,
+              "practising": 0,
+              "proved": 0,
+              "done": 2,
+              "nextId": null
+            },
+            {
+              "key": "DOCS",
+              "order": 3,
+              "title": "Docs",
+              "summary": "Hiểu agent chạy ra sao.",
+              "total": 6,
+              "practising": 0,
+              "proved": 0,
+              "done": 0,
+              "nextId": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "patch": {
+    "HarnessHub": [
+      [
+        "data.harnessHub.parts",
+        []
+      ]
+    ]
+  }
+}

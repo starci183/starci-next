@@ -1,20 +1,13 @@
 import { useState } from "react"
-import { Alert, Button, Form, Input, Stack, SurfaceCard } from "@starci/grammar/common"
-import { ArtImage, AuthCardHeading, AuthLinkNotice, AuthPasswordLength, areaArt } from "@starci-next/ui"
+import { Alert, Button, Form, Input, Spinner, Stack } from "@starci/grammar/common"
+import { AuthCardHeading, AuthNewLinkForm, AuthPasswordLength, type AuthNewLinkFormView } from "@starci-next/ui"
 
-/** Facts shown when the password-reset link is expired or already spent. */
-export interface ResetPasswordExpiredFacts {
-    readonly once: string
-    readonly expires: string
-    readonly again: string
-}
-
-/** Expired-link notice state for {@link ResetPasswordBase}. */
+/** The dead-link state, with the form that mails a new link, for {@link ResetPasswordBase}. */
 export interface ResetPasswordInvalid {
     readonly title: string
     readonly text: string
-    readonly facts: ResetPasswordExpiredFacts
-    readonly againLabel: string
+    readonly form: AuthNewLinkFormView
+    readonly signInLabel: string
     readonly signInHref: string
 }
 
@@ -29,8 +22,9 @@ export interface ResetPasswordLength {
 export interface ResetPasswordData {
     readonly title: string
     readonly subtitle: string
-    readonly staticsBase: string
     readonly notice: string | undefined
+    /** Set while the link is being checked: what the page is doing, in words. */
+    readonly checking: string | undefined
     readonly invalid: ResetPasswordInvalid | undefined
     readonly newPasswordLabel: string
     readonly confirmLabel: string
@@ -48,6 +42,7 @@ export interface ResetPasswordData {
 /** Actions handled by {@link ResetPasswordBase}. */
 export interface ResetPasswordHandlers {
     readonly submit: (input: FormData) => void
+    readonly requestLink: (input: FormData) => void
     readonly passwordReading: (count: number) => string
 }
 
@@ -107,27 +102,23 @@ const NewPasswordForm = (props: ResetPasswordBaseProps) => {
     )
 }
 
-/** The card the emailed reset link opens: the new-password form, or the expired-link card when the link is no longer usable. */
+/** What the emailed reset link opens, on the ground: a short wait while the link is checked, then the new-password form, or the dead-link words with the way to a new link. */
 export const ResetPasswordBase = (props: ResetPasswordBaseProps) => {
-    const art = <ArtImage asset={areaArt("auth")} base={props.props.staticsBase} />
+    const { invalid, checking, title, subtitle } = props.props
+    if (invalid !== undefined)
+        return (
+            <Stack gap="section">
+                <AuthCardHeading title={invalid.title} subtitle={invalid.text} level={1} />
+                <AuthNewLinkForm form={invalid.form} onSubmit={props.on.requestLink} />
+                <Button variant="border" width="fill" href={invalid.signInHref}>
+                    {invalid.signInLabel}
+                </Button>
+            </Stack>
+        )
     return (
-        <SurfaceCard ariaLabel={props.props.invalid?.title ?? props.props.title} measure="formCompact">
-            {props.props.invalid !== undefined ? (
-                <AuthLinkNotice
-                    art={art}
-                    title={props.props.invalid.title}
-                    text={props.props.invalid.text}
-                    facts={props.props.invalid.facts}
-                    actionLabel={props.props.invalid.againLabel}
-                    actionHref={props.props.invalid.signInHref}
-                />
-            ) : (
-                <Stack gap="section">
-                    {art}
-                    <AuthCardHeading title={props.props.title} subtitle={props.props.subtitle} level={1} />
-                    <NewPasswordForm {...props} />
-                </Stack>
-            )}
-        </SurfaceCard>
+        <Stack gap="section">
+            <AuthCardHeading title={title} subtitle={checking ?? subtitle} level={1} />
+            {checking === undefined ? <NewPasswordForm {...props} /> : <Spinner label={checking} />}
+        </Stack>
     )
 }

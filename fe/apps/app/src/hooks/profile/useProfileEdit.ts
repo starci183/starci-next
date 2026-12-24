@@ -148,7 +148,7 @@ export const useProfileEdit = (): ProfileEditState => {
             isSaving: identity.isSaving,
             isUploading: identity.isUploading,
             isRemoving: identity.isRemoving,
-            canSave: !identity.isUploading,
+            canSave: "items" in identitySlot && !identity.isUploading,
             isRemoveOpen,
         },
         on: {

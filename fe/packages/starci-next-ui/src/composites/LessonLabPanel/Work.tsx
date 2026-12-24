@@ -47,7 +47,10 @@ const Code = (props: Pick<LabWorkProps, "work" | "labels" | "isLoading">) => {
     // Shiki's colours made in the browser, as on the architecture page;
     // plain text until they are ready. The hook runs before the early returns.
     const shown = work.code === undefined || work.code.isOmitted ? undefined : work.code
-    const tokens = useCodeTokens(shown?.code ?? "", shown === undefined || shown.language === "" ? undefined : shown.language)
+    const tokens = useCodeTokens(
+        shown?.code ?? "",
+        shown === undefined || shown.language === "" ? undefined : shown.language,
+    )
     if (work.code === undefined) return <EmptyNotice mark="none" message={labels.noFile} />
     if (work.code.isOmitted) return <EmptyNotice mark="none" message={labels.omitted} />
     return (
@@ -55,7 +58,8 @@ const Code = (props: Pick<LabWorkProps, "work" | "labels" | "isLoading">) => {
             code={work.code.code}
             {...(tokens === undefined ? {} : { tokens })}
             language={work.code.language}
-            path={work.code.path}
+            // With a picker above, the picker names the file: the block keeps the name for assistive technology only.
+            {...(work.files.length > 1 ? { label: work.code.path } : { path: work.code.path })}
             highlightLines={work.code.highlightLines}
             note={work.code.isLearnerFile ? labels.learnerFile : labels.otherFile}
             isLoading={props.isLoading}
@@ -64,23 +68,25 @@ const Code = (props: Pick<LabWorkProps, "work" | "labels" | "isLoading">) => {
     )
 }
 
-/** The synced files to pick from, above the code. */
+/** The code, under a picker of the synced files when there is more than one to pick from. */
 const Files = (props: LabWorkProps) => (
     <Stack gap="row">
-        <Select
-            label={props.labels.files}
-            isLabelHidden
-            prefix={props.labels.files}
-            options={props.work.files.map((path) => ({ id: path, label: path }))}
-            value={props.work.selectedPath}
-            isLoading={props.isLoading}
-            onValueChange={(path) => props.on.selectFile(path ?? "")}
-        />
+        {props.work.files.length > 1 ? (
+            <Select
+                label={props.labels.files}
+                isLabelHidden
+                prefix={props.labels.files}
+                options={props.work.files.map((path) => ({ id: path, label: path }))}
+                value={props.work.selectedPath}
+                isLoading={props.isLoading}
+                onValueChange={(path) => props.on.selectFile(path ?? "")}
+            />
+        ) : null}
         <Code work={props.work} labels={props.labels} isLoading={props.isLoading} />
     </Stack>
 )
 
-type FailureProps = { readonly result: LabCaseResultView; readonly labels: LabCaseLabels }
+type FailureProps = { readonly result: LabCaseResultView; readonly labels: LabCaseLabels; readonly isCompared: boolean }
 
 const brokenInvariantsOf = (result: LabCaseResultView): ReadonlyArray<string> => {
     if (result.invariants.length > 0) return result.invariants
@@ -90,7 +96,9 @@ const brokenInvariantsOf = (result: LabCaseResultView): ReadonlyArray<string> =>
 /** The failed invariant of a red case: what it says, what was expected and what was found. */
 const Failure = (props: FailureProps) => {
     const { result, labels } = props
-    const broken = brokenInvariantsOf(result)
+    // The open case beside this tab already marks the broken condition: beside a comparison it is not said again. A condition the
+    // case cannot word (only the run's message) is still shown here.
+    const broken = props.isCompared && result.invariants.length > 0 ? [] : brokenInvariantsOf(result)
     const details = [
         { id: "expected", term: labels.expected, description: result.expected },
         { id: "actual", term: labels.actual, description: result.actual },
@@ -107,7 +115,7 @@ const Failure = (props: FailureProps) => {
                 </Section>
             )}
             {details.length === 0 ? null : (
-                <Section sublabel={labels.expected}>
+                <Section sublabel={labels.compare}>
                     <DescriptionList isDivided items={details} />
                 </Section>
             )}
@@ -121,16 +129,21 @@ type CaseResultProps = { readonly result: LabCaseResultView | undefined; readonl
 const CaseResult = (props: CaseResultProps) => {
     const { result, labels } = props
     if (result === undefined) return <EmptyNotice mark="none" message={labels.none} />
+    // A red run with something to compare: the tab is the comparison; the state already stands on the open case's row.
+    const isCompared = result.state === "failed" && (result.expected !== "" || result.actual !== "")
+    const status = isCompared ? null : <InlineStatus state={MARK_OF[result.state]} label={result.stateLabel} />
     return (
         <Section title={result.title === "" ? labels.title : result.title} headingLevel={3}>
             <Stack gap="inline">
-                <InlineStatus state={MARK_OF[result.state]} label={result.stateLabel} />
-                {result.state === "failed" ? <Failure result={result} labels={labels} /> : null}
+                {/* A case not run yet says so once: the sentence, with no status line saying it again above. */}
                 {result.state === "notRun" ? (
                     <Text role="body" tone="muted">
                         {labels.notRun}
                     </Text>
-                ) : null}
+                ) : (
+                    status
+                )}
+                {result.state === "failed" ? <Failure result={result} labels={labels} isCompared={isCompared} /> : null}
             </Stack>
         </Section>
     )
@@ -178,14 +191,14 @@ const Bench = (props: LabWorkSubProps) => {
 
 /** The relay's state as the badge at the end of the file card's head (the canvas puts it there): running in success, stopped in warning. */
 const RelayBadge = (props: Pick<LabWorkProps, "work" | "labels">) => (
-    <Badge isDot tone={props.work.isOnline ? "success" : "warning"}>
+    <Badge state={props.work.isOnline ? "done" : "waiting"}>
         {props.work.isOnline ? props.labels.relayOn : props.labels.relayOff}
     </Badge>
 )
 
 /**
  * The lab column of a loop page on the learner's machine, one card: the relay's state in its head, the ONE learner file as read-only code
- * (the faulty lines the page marks, the other synced files in the select above it), then the result of the current case or the service
+ * (the faulty lines the page marks, a select above it when other files are synced), then the result of the current case or the service
  * logs, and the line that saving the file runs the case again.
  */
 export const LabWork = (props: LabWorkProps) => (

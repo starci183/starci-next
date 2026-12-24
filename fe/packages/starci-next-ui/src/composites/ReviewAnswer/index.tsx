@@ -53,7 +53,7 @@ export const ReviewAnswer = (props: ReviewAnswerProps) => {
                     action={{ label: props.labels.retry, onAction: props.on.retry }}
                 />
             ) : null}
-            <Text role="caption">{props.labels.shortcuts}</Text>
+            {props.labels.shortcuts === "" ? null : <Text role="caption">{props.labels.shortcuts}</Text>}
         </Stack>
     )
 }

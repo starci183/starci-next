@@ -10,7 +10,7 @@ import {
     PASSPORT_SIGN_IN_BUDGET,
 } from "@modules/integrations/passport"
 import { IdentityAccountDirectoryService } from "./account-directory.service"
-import { ACCOUNT_STANDING } from "./account-standing.port"
+import { AccountPresenceService } from "./account-presence.service"
 import { AccountStandingService } from "./account-standing.service"
 import { AuthGuard } from "./auth.guard"
 import { IdentityAuthenticatorService } from "./authenticator.service"
@@ -29,6 +29,7 @@ import { IdentityRateCounterService } from "./rate-counter.service"
 import { IdentitySessionStoreService } from "./session-store.service"
 import { IdentityEmailService } from "./identity-email.service"
 import { IdentityViewerService } from "./identity-viewer.service"
+import { ResetLinkService } from "./reset-link.service"
 import { IdentitySignInService } from "./sign-in.service"
 
 const refusingAuthenticator: Provider = {
@@ -58,7 +59,7 @@ export class IdentityModule extends ConfigurableModuleClass {
                 },
                 authenticator,
                 AccountStandingService,
-                { provide: ACCOUNT_STANDING, useExisting: AccountStandingService },
+                AccountPresenceService,
                 CredentialGuard,
                 AuthGuard,
                 IdentitySessionStoreService,
@@ -68,6 +69,7 @@ export class IdentityModule extends ConfigurableModuleClass {
                 IdentitySignInService,
                 IdentityEmailService,
                 IdentityViewerService,
+                ResetLinkService,
                 { provide: IDENTITY_AUTH_DOORS, useExisting: PASSPORT_DOORS },
                 { provide: IDENTITY_AUTH_SESSIONS, useExisting: PASSPORT_SESSIONS },
                 { provide: IDENTITY_AUTH_PASSWORDS, useExisting: PASSPORT_PASSWORDS },
@@ -78,7 +80,8 @@ export class IdentityModule extends ConfigurableModuleClass {
                 { provide: PASSPORT_AUTHENTICATOR, useExisting: IdentityAuthenticatorService },
             ],
             exports: [
-                ACCOUNT_STANDING,
+                // The guards are bound at the app root, which sees only what is exported: without it the guard reads no role and no ban.
+                AccountStandingService,
                 CredentialGuard,
                 CREDENTIAL_AUTHENTICATOR,
                 AuthGuard,
@@ -86,6 +89,8 @@ export class IdentityModule extends ConfigurableModuleClass {
                 IdentitySignInService,
                 IdentityEmailService,
                 IdentityViewerService,
+                AccountPresenceService,
+                ResetLinkService,
                 PASSPORT_SESSION_STORE,
                 PASSPORT_ACCOUNTS,
                 PASSPORT_RATE_COUNTER,

@@ -1,0 +1,52 @@
+{
+  "mock": {
+    "HarnessBuilds": {
+      "data": {
+        "harnessBuilds": [
+          {
+            "id": "agent",
+            "order": 1,
+            "title": "AI agent",
+            "summary": "Tự viết vòng lặp agent gọi công cụ, từ source mẫu sơ sài.",
+            "keys": [
+              {
+                "id": "llm",
+                "anyOf": [
+                  "ANTHROPIC_API_KEY",
+                  "OPENAI_API_KEY"
+                ],
+                "note": null
+              }
+            ],
+            "stageCount": 3,
+            "practisingStages": 2,
+            "provedStages": 0,
+            "state": "PRACTISING"
+          },
+          {
+            "id": "mcp",
+            "order": 2,
+            "title": "MCP server",
+            "summary": "Đưa dữ liệu của bạn cho agent qua MCP.",
+            "keys": [],
+            "stageCount": 3,
+            "practisingStages": 3,
+            "provedStages": 3,
+            "state": "PROVED"
+          },
+          {
+            "id": "chatbot",
+            "order": 3,
+            "title": "Chatbot CSKH",
+            "summary": "Trả lời khách từ tài liệu của cửa hàng.",
+            "keys": [],
+            "stageCount": 4,
+            "practisingStages": 0,
+            "provedStages": 0,
+            "state": "NONE"
+          }
+        ]
+      }
+    }
+  }
+}

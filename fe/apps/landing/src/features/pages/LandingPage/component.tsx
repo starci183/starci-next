@@ -28,7 +28,7 @@ export type LandingPageBaseProps = {
 
 /** Draw the public front door: what the product is and for whom, the one way into the product app, and its three areas. */
 export const LandingPageBase = (props: LandingPageBaseProps) => (
-    <Page>
+    <Page measure="reading">
         <Stack gap="region">
             <Stack gap="row">
                 <Heading level={1} scale="display">
@@ -45,6 +45,7 @@ export const LandingPageBase = (props: LandingPageBaseProps) => (
             </Stack>
             <Section
                 kind="list"
+                layout="settings"
                 title={props.props.areasTitle}
                 headingLevel={2}
                 empty={null}

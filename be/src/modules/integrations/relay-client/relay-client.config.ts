@@ -19,7 +19,7 @@ export interface ConfigEnv {
     readonly STARCI_NEXT_URL?: string | undefined
     /** `STARCI_NEXT_MANIFEST_KEY`: the SPKI PEM of the StarCi key manifests are verified with. */
     readonly STARCI_NEXT_MANIFEST_KEY?: string | undefined
-    /** `STARCI_NEXT_DATA_DIR`: a checkout of starci-next-data, where `init` reads the kit when `--from` is not given. */
+    /** `STARCI_NEXT_DATA_DIR`: a checkout of starci-next-data, where `init` reads the kit instead of asking StarCi, when `--from` is not given. */
     readonly STARCI_NEXT_DATA_DIR?: string | undefined
     /** `STARCI_NEXT_CLAUDE_BIN`: the claude program the harness trial runs; `claude` when absent. */
     readonly STARCI_NEXT_CLAUDE_BIN?: string | undefined

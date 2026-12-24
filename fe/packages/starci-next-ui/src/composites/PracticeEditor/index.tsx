@@ -47,6 +47,7 @@ export const PracticeEditor = (props: PracticeEditorProps) => (
                     name="practice-language"
                     options={props.languages.map((each) => ({ id: each.id, label: each.label }))}
                     value={props.language}
+                    isLoading={props.isLoading === true}
                     onValueChange={(next) => {
                         if (next !== null) props.onLanguage(next)
                     }}
@@ -57,6 +58,7 @@ export const PracticeEditor = (props: PracticeEditorProps) => (
                 label={props.labels.code}
                 isLabelHidden
                 name="practice-code"
+                isCode
                 rows={16}
                 value={props.value}
                 onValueChange={props.onChange}

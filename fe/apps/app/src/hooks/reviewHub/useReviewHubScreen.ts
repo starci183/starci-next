@@ -13,6 +13,7 @@ import {
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot, SlotLabels } from "@/modules/types"
+import { REVIEW_HUB_PLACEHOLDER } from "@/hooks/reviewDay"
 import { reviewHubHeaderOf, reviewHubLabelsOf, reviewHubViewOf } from "./reviewHub.shared"
 
 /** What the day looks like: cards to review, the goal met, nothing due, or no deck added yet. */
@@ -30,14 +31,6 @@ export type ReviewHubRow = {
     readonly tone: "warning" | "accent" | "neutral"
 }
 
-/** One deck of the learner in the rail. */
-export type ReviewHubDeck = {
-    readonly id: string
-    readonly title: string
-    readonly description: string
-    readonly href: string
-}
-
 type ReviewHubViewBarsItem = {
         readonly id: string
         readonly label: string
@@ -52,12 +45,14 @@ export type ReviewHubView = {
     readonly rows: ReadonlyArray<ReviewHubRow>
     readonly total: number
     readonly moreLine: string
-    readonly goalDaily: number
-    readonly goalLine: string
-    /** 0 to 100, how much of the daily goal is done. */
-    readonly goalPercent: number
-    readonly streakLine: string
-    readonly decks: ReadonlyArray<ReviewHubDeck>
+    /** The value of the goal row: the daily number and the streak. */
+    readonly goalAnswer: string
+    /** The value of the decks row: how many are added and which. */
+    readonly decksAnswer: string
+    readonly areDecksFailed: boolean
+    /** The answer the closed recall row shows. */
+    readonly recallAnswer: string
+    readonly isRecallFailed: boolean
     readonly bars: ReadonlyArray<ReviewHubViewBarsItem>
 }
 
@@ -66,7 +61,7 @@ type ReviewHubHeaderPrimary = { readonly label: string; readonly href: string; r
 /** The header: title, facts line and the one command. */
 export type ReviewHubHeader = {
     readonly title: string
-    readonly meta: string
+    readonly meta: string | undefined
     readonly primary: ReviewHubHeaderPrimary | null
 }
 
@@ -75,7 +70,7 @@ export type ReviewHubLabels = Readonly<
     Record<
         | "figuresLabel" | "listTitle" | "listLabel" | "doneTitle" | "doneBody" | "nothingTitle" | "nothingBody"
         | "nothingAction" | "recallTitle" | "recallLabel" | "recallNote" | "recallEmpty" | "goalTitle"
-        | "goalChange" | "decksTitle" | "decksManage" | "decksEmpty" | "decksAddFirst" | "howTitle" | "howBody"
+        | "goalChange" | "mineTitle" | "decksTitle" | "decksManage" | "unread" | "retry" | "howTitle" | "howBody"
         | "goalFirstTitle" | "goalFirstNote" | "dialogTitle" | "dialogBody" | "dialogCancel" | "dialogSave"
         | "dialogOther" | "dialogOtherLabel" | "goalOptionsLabel" | "errorText" | "saveFailed" | "recallError",
         string
@@ -88,6 +83,7 @@ type ReviewHubScreenOn = {
     readonly retry: () => void; readonly openGoal: () => void; readonly closeGoal: () => void
     readonly chooseGoal: (value: string) => void; readonly setCustom: (value: number) => void
     readonly saveGoal: () => void; readonly quickGoal: (value: string) => void
+    readonly retryDecks: () => void; readonly retryStats: () => void
 }
 
 type ReviewHubScreenProps = {
@@ -112,21 +108,6 @@ export type ReviewHubScreen = {
     readonly on: ReviewHubScreenOn
 }
 
-/** The same-shape day the skeleton draws while the first read runs. */
-const REVIEW_HUB_PLACEHOLDER: ReviewHubView = {
-    state: "due",
-    figures: [1, 2, 3].map((n) => ({ id: `placeholder-${n}`, term: "", value: "xx" })),
-    rows: [1, 2, 3].map((n) => ({ id: `placeholder-${n}`, title: "xxxxxxxxxxxxxxxxxxxxxxxx", description: "xxxxxxxxxxxxxxxx", badge: "xxxxxx", tone: "neutral" })),
-    total: 3,
-    moreLine: "xxxxxxxx",
-    goalDaily: 10,
-    goalLine: "xxxxxxxx",
-    goalPercent: 0,
-    streakLine: "xxxxxxxxxxxxxxxx",
-    decks: [1, 2].map((n) => ({ id: `placeholder-${n}`, title: "xxxxxxxxxx", description: "xx", href: "/" })),
-    bars: [1, 2, 3, 4].map((n) => ({ id: `placeholder-${n}`, label: "", value: 50, valueLabel: "" })),
-}
-
 /** The goal values the dialog and the first-visit chips offer. */
 const GOALS: ReadonlyArray<number> = [5, 10, 20, 30]
 
@@ -149,10 +130,19 @@ export const useReviewHubScreen = (): ReviewHubScreen => {
     const mine = decks.data === undefined ? [] : decks.data.filter((deck) => deck.added)
     const current = streak.data?.current ?? 0
     const slot = mapSlot(slotOfSwr(read), (data) =>
-        reviewHubViewOf({ data, mine, hasDecks: decks.data !== undefined, current, stats: stats.data, t }),
+        reviewHubViewOf({
+            data,
+            mine,
+            hasDecks: decks.data !== undefined,
+            areDecksFailed: decks.data === undefined && decks.error !== undefined,
+            current,
+            stats: stats.data,
+            isRecallFailed: stats.data === undefined && stats.error !== undefined,
+            t,
+        }),
     )
     const view = "items" in slot ? slot.items : undefined
-    const header = reviewHubHeaderOf(view, today, current, t)
+    const header = reviewHubHeaderOf(view, today, t)
     const save = (value: number): void => {
         setIsFailed(false)
         void writer
@@ -195,6 +185,8 @@ export const useReviewHubScreen = (): ReviewHubScreen => {
             setCustom,
             saveGoal: () => save(choice === "other" ? custom : Number(choice)),
             quickGoal: (value) => save(Number(value)),
+            retryDecks: () => void decks.mutate(),
+            retryStats: () => void stats.mutate(),
         },
     }
 }

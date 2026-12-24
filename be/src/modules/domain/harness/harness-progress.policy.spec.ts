@@ -36,6 +36,7 @@ const BUILD: StoredBuild = {
             title: { vi: "Mot", en: "One" },
             summary: { vi: "a", en: "a" },
             e2e: ["a", "b"],
+            e2eTitles: [{ id: "a", title: { vi: "Tra loi mot cau hoi", en: "Answers one question" } }],
             steps: [],
         },
         { id: "s2", order: 2, title: { vi: "Hai", en: "Two" }, summary: { vi: "b", en: "b" }, e2e: ["c"], steps: [] },
@@ -103,6 +104,8 @@ describe("buildViewOf", () => {
             ["a", "practising"],
             ["b", "none"],
         ])
+        expect(result.stages[0]?.e2e.map((each) => each.title)).toEqual(["Answers one question", null])
+        expect(view(BUILD, "vi", [], [], BOUND, "starci-next").stages[0]?.e2e[0]?.title).toBe("Tra loi mot cau hoi")
         expect(result).toMatchObject({ state: "practising", practisingStages: 1, provedStages: 0, title: "Agent CLI" })
         expect(result.repository).toEqual({
             bound: true,

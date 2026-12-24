@@ -1,0 +1,118 @@
+schema: 2
+kind: block
+title: Trang Học
+area: learn
+source: fe/apps/app/src/components/blocks/LearnHub
+app: app
+at: /
+parts:
+  page-title:
+    title: tiêu đề Học và dòng số phần học
+  guide-button:
+    title: nút Xem hướng dẫn
+  next-row:
+    title: hàng việc tiếp theo có nút Làm tiếp
+  today-rows:
+    title: các hàng việc hôm nay bấm được có nhãn phần học
+  left-caption:
+    title: dòng trả lời một câu được chấm ở Essentials để giữ chuỗi
+  figures:
+    title: "dải hai con số: chuỗi ngày và kinh nghiệm đã xác minh (ô kinh nghiệm bấm được)"
+  part-list:
+    title: danh sách Các phần học bấm được kèm thanh tiến độ
+  path-row:
+    title: Hàng Lộ trình có nút Chọn lộ trình
+  goal-row:
+    title: hàng Mục tiêu tuần có nút Đổi
+  seven-days:
+    title: hàng gấp 7 ngày gần đây bấm mở được
+  all-done-notice:
+    title: dấu đã xong thay danh sách Hôm nay
+  sign-in-notice:
+    title: câu cần đăng nhập và lời giải thích
+  sign-in-button:
+    title: nút Đăng nhập
+shapes:
+  today:
+    title: Còn việc hôm nay
+    has:
+      - page-title
+      - guide-button
+      - next-row
+      - today-rows
+      - left-caption
+      - figures
+      - part-list
+      - path-row
+      - goal-row
+      - seven-days
+    covers:
+      - đang theo lộ trình hay chưa
+      - phần học không đọc được có thêm nút Thử lại
+    loading: true
+    data: learn/learn-hub-today
+  all-done:
+    title: Hôm nay đã xong
+    has:
+      - page-title
+      - guide-button
+      - all-done-notice
+      - figures
+      - part-list
+      - path-row
+      - goal-row
+      - seven-days
+    data: learn/learn-hub-all-done
+  signed-out:
+    title: Chưa đăng nhập
+    has:
+      - page-title
+      - guide-button
+      - sign-in-notice
+      - sign-in-button
+    data: learn/learn-hub-signed-out
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:43.687Z
+      shots:
+        today.1440: 051212d39d81a1210ab09497ba8644998e544f31932ef1e291204d06a21fa82e
+        today.390: a0a2e003107bc0ecbe539b04feae3abc1c7a42db7e554cb1c0422863a11b23e0
+        all-done.1440: a726926608b2a48ead0a8a9341da973f414fdba470abbee8406e4cb6d7a63772
+        all-done.390: 11dea36b5afa3c8f6bdbe8a7006216cf3b5ab86f75d506003e95fbbe9861825a
+        signed-out.1440: ea3f852f2e46467ff5501a5064b515c19a43db2566d0ca67e3d6230d55ca44de
+        signed-out.390: 46ca086b3d81e6002883f9bf8e849faf33a361b36d724f60655581eb1a8d5b9d
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:04.243Z
+      shots:
+        today.1440: 051212d39d81a1210ab09497ba8644998e544f31932ef1e291204d06a21fa82e
+        today.390: c8be9dc308c0eb21eddaa9b2b342470a8bd689bf1671f813507d0d1604044123
+        all-done.1440: a726926608b2a48ead0a8a9341da973f414fdba470abbee8406e4cb6d7a63772
+        all-done.390: eff6156f13d1f628c503f0986e2d8cb46769cd0f3619193183e588cadbbdcb1c
+        signed-out.1440: ea3f852f2e46467ff5501a5064b515c19a43db2566d0ca67e3d6230d55ca44de
+        signed-out.390: 46ca086b3d81e6002883f9bf8e849faf33a361b36d724f60655581eb1a8d5b9d
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:56:29.963Z
+      shots:
+        today.1440: da74a5833f03636e1f04d2ac3a85c39499396f0d68eca6e5ed82d00d3f0a46e6
+        today.390: 9736f13863950d2ab056a29f8ee059857e3858e4ed44236647a73984c18b7d6a
+        all-done.1440: ff7ef224e37a68d25a98f111ccef26fbde24245b7423370549389fe85216f3f8
+        all-done.390: cdc2b822ac6b77ab743fc0c6ec988e02c1c74bbaea2454e18dc038112ced2b27
+        signed-out.1440: ea3f852f2e46467ff5501a5064b515c19a43db2566d0ca67e3d6230d55ca44de
+        signed-out.390: 46ca086b3d81e6002883f9bf8e849faf33a361b36d724f60655581eb1a8d5b9d
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:50.345Z
+      shots:
+        today.1440: 689f88ab6870d0e61c9e2e51456289bbb14a603c560e66efba2fae8ead8d9522
+        today.390: 8f20fc5c867c7042277e9f16a9f39cd946b6b014399fe969302449eae7a7a3ea
+        all-done.1440: 7984c0ade867f4b6727d0a4fc596389f78d89015dc767c560e466091e0e5cb61
+        all-done.390: 53fcbad34408f6af24b190326e092f4d44e1d5f6f0e5f6114ac485e084c37c4f
+        signed-out.1440: 41d3d9d3c26ad4e4d9da359cf03957647e4376085abc18e87ba3c329c42c2425
+        signed-out.390: fc8531baaaabd7303b0630f4070c049a0c9abd2030b5d067d582aa6d6b08c1ec
+      findings: []

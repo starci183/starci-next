@@ -1,0 +1,181 @@
+{
+  "mock": {
+    "PracticeProblem": {
+      "data": {
+        "practiceProblem": {
+          "slug": "two-sum",
+          "title": "Chứa nhiều nước nhất",
+          "patternId": "two-pointers",
+          "patternTitle": "Hai con trỏ",
+          "difficulty": "medium",
+          "tags": [
+            "array"
+          ],
+          "statementMarkdown": "# Chứa nhiều nước nhất\n\nCho một mảng chiều cao, chọn hai vạch sao cho phần nước chứa giữa chúng là lớn nhất.\n\n- Mảng có từ 2 đến 100 000 phần tử.\n- Không được nghiêng bình.",
+          "timeLimitMs": 2000,
+          "memoryLimitKb": 262144,
+          "solutionRevealed": false,
+          "solutionViewedBeforeAccepted": false,
+          "starterCodes": [
+            {
+              "language": "PYTHON",
+              "content": "def max_area(height: list[int]) -> int:\n    # viết lời giải ở đây\n    return 0\n"
+            }
+          ],
+          "examples": [
+            {
+              "input": "height = [1,8,6,2,5,4,8,3,7]",
+              "output": "49"
+            },
+            {
+              "input": "height = [4,3,2,1,4]",
+              "output": "16"
+            }
+          ],
+          "hintsTotal": 3,
+          "hintsRevealed": [
+            {
+              "step": 1,
+              "title": "Gợi ý 1",
+              "markdown": "Bắt đầu với hai con trỏ ở hai đầu mảng."
+            }
+          ],
+          "status": "UNSOLVED",
+          "nextSlug": "three-sum"
+        }
+      }
+    },
+    "PracticeProblems": {
+      "data": {
+        "practiceProblems": []
+      }
+    },
+    "PracticeSubmissions": {
+      "data": {
+        "practiceSubmissions": {
+          "items": [
+            {
+              "id": "h1",
+              "slug": "two-sum",
+              "problemTitle": "Chứa nhiều nước nhất",
+              "language": "PYTHON",
+              "verdict": "WRONG_ANSWER",
+              "passedCount": 1,
+              "totalCount": 4,
+              "timeMs": 30,
+              "memoryKb": 3584,
+              "submittedAt": "2026-12-22T03:00:00Z"
+            },
+            {
+              "id": "h2",
+              "slug": "three-sum",
+              "problemTitle": "Ba số có tổng bằng không",
+              "language": "PYTHON",
+              "verdict": "ACCEPTED",
+              "passedCount": 12,
+              "totalCount": 12,
+              "timeMs": 41,
+              "memoryKb": 5120,
+              "submittedAt": "2026-12-20T09:30:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "SubmitPractice": {
+      "data": {
+        "submitPractice": {
+          "id": "s1",
+          "slug": "two-sum",
+          "language": "PYTHON",
+          "kind": "SUBMIT",
+          "verdict": "WRONG_ANSWER",
+          "compileOutput": null,
+          "failureCode": null,
+          "createdAt": "2026-12-22T03:00:00Z",
+          "tests": [
+            {
+              "index": 0,
+              "passed": true,
+              "status": "passed",
+              "timeMs": 25,
+              "memoryKb": 3584,
+              "example": {
+                "input": "height = [1,8,6,2,5,4,8,3,7]",
+                "expected": "49",
+                "actual": "49"
+              }
+            },
+            {
+              "index": 1,
+              "passed": false,
+              "status": "failed",
+              "timeMs": 25,
+              "memoryKb": 3584,
+              "example": {
+                "input": "height = [4,3,2,1,4]",
+                "expected": "16",
+                "actual": "4"
+              }
+            }
+          ],
+          "passedCount": 1,
+          "totalCount": 4,
+          "timeMs": 30,
+          "memoryKb": 3584
+        }
+      }
+    },
+    "PracticeSubmission": {
+      "data": {
+        "practiceSubmission": {
+          "id": "s1",
+          "slug": "two-sum",
+          "language": "PYTHON",
+          "kind": "SUBMIT",
+          "verdict": "WRONG_ANSWER",
+          "compileOutput": null,
+          "failureCode": null,
+          "createdAt": "2026-12-22T03:00:00Z",
+          "tests": [
+            {
+              "index": 0,
+              "passed": true,
+              "status": "passed",
+              "timeMs": 25,
+              "memoryKb": 3584,
+              "example": {
+                "input": "height = [1,8,6,2,5,4,8,3,7]",
+                "expected": "49",
+                "actual": "49"
+              }
+            },
+            {
+              "index": 1,
+              "passed": false,
+              "status": "failed",
+              "timeMs": 25,
+              "memoryKb": 3584,
+              "example": {
+                "input": "height = [4,3,2,1,4]",
+                "expected": "16",
+                "actual": "4"
+              }
+            }
+          ],
+          "passedCount": 1,
+          "totalCount": 4,
+          "timeMs": 30,
+          "memoryKb": 3584
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "click": "button:has-text(\"Nộp bài\")",
+      "settle": 1500
+    }
+  ]
+}

@@ -30,21 +30,15 @@ const SHAPE_OF_STATUS = new Map<string, CheckoutResultShape>([
 /** The translator of this block's catalog namespace. */
 type ResultTranslator = ReturnType<typeof useTranslations<"app.checkoutResult">>
 
-/** The words of each drawing: heading, status (the state in the band) and body. */
+/** The words of each drawing: heading and body. */
 const copiesOf = (t: ResultTranslator) => ({
-    verifying: { title: t("verifyingTitle"), status: t("verifyingStatus"), body: t("verifyingBody") },
-    active: { title: t("activeTitle"), status: t("activeStatus"), body: t("activeBody") },
-    failed: { title: t("failedTitle"), status: t("failedStatus"), body: t("failedBody") },
-    expired: { title: t("expiredTitle"), status: t("expiredStatus"), body: t("expiredBody") },
-    notFound: { title: t("notFoundTitle"), status: t("notFoundStatus"), body: t("notFoundBody") },
-    signedOut: { title: t("signedOutTitle"), status: t("signedOutStatus"), body: t("signedOutBody") },
+    verifying: { title: t("verifyingTitle"), body: t("verifyingBody") },
+    active: { title: t("activeTitle"), body: t("activeBody") },
+    failed: { title: t("failedTitle"), body: t("failedBody") },
+    expired: { title: t("expiredTitle"), body: t("expiredBody") },
+    notFound: { title: t("notFoundTitle"), body: t("notFoundBody") },
+    signedOut: { title: t("signedOutTitle"), body: t("signedOutBody") },
 })
-
-/** Order metadata used to format the checkout result header. */
-interface OrderHeaderMeta {
-    readonly code: string | undefined
-    readonly plan: string
-}
 
 /** Combined shape and view stored inside the checkout result slot. */
 interface ResultSlotItem {
@@ -65,20 +59,19 @@ const actionsOf = (t: ResultTranslator) => {
     }
 }
 
-/** Builds a {@link ResultView} for the given shape, facts, and optional order metadata. */
+/** Builds a {@link ResultView} for the given shape, facts, and optional order code. */
 const buildResultView = (
     t: ResultTranslator,
     shape: CheckoutResultShape,
     facts: ReadonlyArray<ResultFact>,
-    order?: OrderHeaderMeta,
+    code?: string,
 ): ResultView => {
     const copies = copiesOf(t)
     const actions = actionsOf(t)
     return {
         title: copies[shape].title,
         body: copies[shape].body,
-        meta: order === undefined ? copies[shape].status : `${order.plan} · ${copies[shape].status}`,
-        orderCrumb: order?.code === undefined ? undefined : t("orderCrumb", { code: order.code }),
+        orderCrumb: code === undefined ? undefined : t("orderCrumb", { code }),
         facts,
         ...actions[shape],
     }
@@ -112,10 +105,18 @@ const mapOrderToSlotItem = (
         },
         { id: "rail", term: t("factRail"), description: railNames.get(found.rail) ?? found.rail },
         ...(shape === "active" && until
-            ? [{ id: "until", term: t("factUntil"), description: format.dateTime(new Date(until), { dateStyle: "medium" }) }]
+            ? [
+                  {
+                      id: "until",
+                      term: t("factUntil"),
+                      description: format.dateTime(new Date(until), { dateStyle: "medium" }),
+                  },
+              ]
             : []),
     ]
-    return { shape, view: buildResultView(t, shape, facts, { code, plan }) }
+    const view = buildResultView(t, shape, facts, code)
+    // A closed order with a code tells a reader who did transfer how it is traced.
+    return { shape, view: shape === "failed" && code !== undefined ? { ...view, body: t("failedTracedBody") } : view }
 }
 
 /**
@@ -139,7 +140,11 @@ export const CheckoutResult = (props: CheckoutResultProps) => {
         if (mine.data === undefined && mine.error === undefined) return loadingSlot()
         if (premiumUntil === undefined || premiumUntil === null) return fixed("notFound")
         const facts = [
-            { id: "until", term: t("factUntil"), description: format.dateTime(new Date(premiumUntil), { dateStyle: "medium" }) },
+            {
+                id: "until",
+                term: t("factUntil"),
+                description: format.dateTime(new Date(premiumUntil), { dateStyle: "medium" }),
+            },
         ]
         return { items: { shape: "active", view: buildResultView(t, "active", facts) } }
     }
@@ -156,11 +161,15 @@ export const CheckoutResult = (props: CheckoutResultProps) => {
             shape={"items" in slot ? slot.items.shape : "verifying"}
             props={{
                 pageTitle: t("title"),
+                factsLabel: t("factsLabel"),
                 trailLabel: t("trailLabel"),
                 plansLabel: t("premiumCrumb"),
                 plansHref: APP_ROUTES.premium,
                 view: mapSlot(slot, (item) => item.view),
-                slotLabels: slotLabels(t("unavailableBody")),
+                slotLabels: slotLabels(t("notFoundTitle"), {
+                    title: t("unavailableTitle"),
+                    text: t("unavailableBody"),
+                }),
             }}
             on={{ retry: () => void read.mutate() }}
         />

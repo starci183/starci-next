@@ -1,0 +1,55 @@
+{
+  "mock": {
+    "RecallItem": {
+      "data": {
+        "recallItem": {
+          "itemId": "00000001-0000-4000-8000-000000000001",
+          "source": "card",
+          "question": "Vì sao một khoá idempotency phải được lưu trước khi trừ tiền?",
+          "level": "middle",
+          "tags": [
+            "idempotency"
+          ],
+          "langs": [
+            "vi"
+          ],
+          "cloze": [],
+          "lessonId": null,
+          "activityId": null,
+          "deckTitle": "Idempotency trong thanh toán",
+          "lessonTitle": null,
+          "revision": 1,
+          "flipped": false
+        }
+      }
+    },
+    "FlipReviewCard": {
+      "data": {
+        "flipReviewCard": {
+          "itemId": "00000001-0000-4000-8000-000000000001",
+          "revision": 1,
+          "answer": "Vì nếu trừ tiền trước rồi mới lưu khoá, yêu cầu gửi lại sẽ trừ lần hai.",
+          "intervals": {
+            "again": 0,
+            "hard": 1,
+            "good": 3,
+            "easy": 7
+          }
+        }
+      }
+    }
+  },
+  "patch": {
+    "ReviewToday": [
+      [
+        "data.reviewToday.items.length",
+        1
+      ]
+    ]
+  },
+  "actions": [
+    {
+      "click": "text=Hiện đáp án"
+    }
+  ]
+}

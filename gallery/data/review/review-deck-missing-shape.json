@@ -1,0 +1,16 @@
+{
+  "mock": {
+    "ReviewDeck": {
+      "data": null,
+      "errors": [
+        {
+          "message": "x",
+          "extensions": {
+            "code": "REVIEW_DECK_NOT_FOUND",
+            "kind": "not-found"
+          }
+        }
+      ]
+    }
+  }
+}

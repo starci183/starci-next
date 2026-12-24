@@ -12,6 +12,7 @@ import {
     STREAK_SHARD_IDS,
     type StreakActionDays,
     type StreakActionRef,
+    type StreakProjectRun,
     type StreakGoalChange,
     type StreakGoalView,
     type StreakRecorded,
@@ -136,6 +137,18 @@ export class StreakService {
             const state = this.withBadges(loaded.state, days, loaded.today)
             await this.save(manager, learnerId, state, now)
             return { counted: Array.isArray(inserted.raw) && inserted.raw.length > 0, day }
+        })
+    }
+
+    /**
+     * Counts an accepted project run, told by the career side: the run is the action, so one told or delivered again counts once.
+     * It counts for the day it was accepted, or for today when that day is already closed.
+     */
+    async recordProjectRun(run: StreakProjectRun): Promise<void> {
+        await this.recordStreakAction(run.learnerId, "projects", "project-run", {
+            actionId: run.runRef,
+            sourceRef: run.runRef,
+            at: new Date(run.acceptedAt),
         })
     }
 

@@ -1,0 +1,97 @@
+schema: 2
+kind: page
+title: Trang sửa hồ sơ
+area: profile
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/profile/edit/page.tsx
+at: /profile/edit
+form: Việc của trang này là đổi ảnh, tên hiển thị và lộ trình rồi lưu.
+parts:
+  header:
+    title: Đường dẫn, Huỷ và Lưu
+    shows: Hồ sơ / Sửa, dòng nói có thay đổi chưa lưu hay không, Huỷ và nút chính Lưu thay đổi.
+    why: Lệnh của cả trang.
+    place: frame
+    was:
+      - s1
+    actions:
+      - Huỷ
+      - Lưu thay đổi
+  avatar:
+    title: Ảnh đại diện
+    shows: Ảnh, chọn ảnh (tự lưu), xoá ảnh có hỏi xác nhận.
+    why: Ô của việc chính.
+    place: open
+    was:
+      - s2
+    actions:
+      - Chọn ảnh
+      - Xoá ảnh
+  identity:
+    title: Tên và lộ trình
+    shows: Tên hiển thị và lộ trình mục tiêu.
+    why: Ô của việc chính.
+    place: open
+    was:
+      - s3
+    actions:
+      - Đổi tên
+      - Chọn lộ trình
+  cv-link:
+    title: Liên kết CV
+    shows: Ô sao chép liên kết và công tắc công khai.
+    why: Phụ trợ cho hồ sơ, không nằm trong lần lưu.
+    place: accordion
+    answer: Đang công khai, Đang riêng tư hoặc Chưa có liên kết
+    actions:
+      - Sao chép liên kết CV
+      - Bật hoặc tắt liên kết CV
+shapes:
+  edit:
+    title: Biểu mẫu sửa hồ sơ
+    has:
+      - header
+      - avatar
+      - identity
+      - cv-link
+    loading: true
+    data: profile/profile-edit-page-edit
+considered:
+  - option: Trang điền một cột hẹp; liên kết CV đóng trong một hàng có câu trả lời
+    chosen: true
+    why: Liên kết CV không thuộc nút "Lưu thay đổi" (công tắc lưu ngay) nên không đứng mở như một ô của
+      biểu mẫu; hàng đóng nói đang công khai hay riêng tư.
+  - option: Thêm ô Lộ trình mục tiêu (Select) theo canvas; lưu cùng tên.
+    chosen: true
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Cho words pass vì chỉ là dấu thanh
+    chosen: false
+    why: Luật một thuật ngữ cho một khái niệm gồm cả chính tả; vòng 1 đã mở lăng kính vì đúng lỗi này
+      (Hủy/Huỷ).
+  - option: Mở chu kỳ audit mới sau khi sửa các lens còn mở ở vòng 4
+    chosen: true
+    why: 'Chu kỳ audit cũ: 4 vòng (builder mig-auth-fe, auditor next-ux-auditor, vòng cuối
+      2026-11-20T22:24:06.079Z); lens cuối: order pass, layout pass, actionable pass, live pass,
+      words open, states pass, truth open. Sau vòng 4 đã sửa: "Không khoá phần nào" theo canvas, gợi
+      ý tên nói "Chưa đặt tên", avatar vẽ từ email tài khoản như thanh trên. Các vòng cũ nằm trong
+      lịch sử git của file này. Mở chu kỳ mới theo đường harness đã duyệt (audit: null, audit run).'
+  - option: 'Auditor vòng 2: giữ layout mở vì "Chọn ảnh" 32px'
+    chosen: false
+    why: FileButton của Grammar cố định size sm nên đó là việc của Grammar (ghi cần Grammar); layout vẫn
+      mở vì bề ngang ô nhập, phần app sửa được.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:34.960Z
+      shots:
+        edit.1440: b5b6d2011fa340496487b8c75a8d7a4fff0d6c7a811150037f0d2b94746e84fb
+        edit.390: 3bf15c7e46267ac3d2df3f572c310fd35021398d74daf6367e0870f1512b31fa
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:53.952Z
+      shots:
+        edit.1440: b91bb2d31c819b2ffa244987be0f42003863e351136b0c7e0c09ddf7fc1cd974
+        edit.390: 5cd6def27e61c7e6d1f616b06aa96c694905ee08172f1657a238958794d5598c
+      findings: []

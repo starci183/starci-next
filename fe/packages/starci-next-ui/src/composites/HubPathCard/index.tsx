@@ -1,4 +1,4 @@
-import { Button, Stack, SurfaceCard, Text } from "@starci/grammar/common"
+import { Section } from "@starci/grammar/common"
 
 /** The active path of the learner, already in words. */
 export type HubPathView = {
@@ -7,69 +7,72 @@ export type HubPathView = {
     readonly next: ReadonlyArray<string>
 }
 
-/** The fixed words of the path card. */
+/** The fixed words of the learner's own settings. */
 export type HubPathLabels = {
-    /** The card's name ("Path"). */
+    /** The section's name ("Yours"). */
+    readonly section: string
+    /** The path row's name ("Path"). */
     readonly title: string
     readonly nextLabel: string
     readonly continue: string
     /** The one line of a learner who follows no path yet. */
     readonly emptyBody: string
     readonly choose: string
+    /** The goal row's name ("Weekly goal"). */
+    readonly goalTitle: string
+    /** The command that edits the goal. */
+    readonly change: string
 }
 
-/** What the path card is given. */
+/** What the settings are given. */
 type HubPathCardProps = {
     /** The active path, or undefined when the learner follows none. */
     readonly view: HubPathView | undefined
     readonly labels: HubPathLabels
+    /** The weekly goal in words. */
+    readonly goalLine: string
     /** Where the picker of goals lives. */
     readonly chooseHref: string
     /** Where the learner continues the active path. */
     readonly continueHref: string
+    readonly onGoalChange: () => void
     readonly isLoading?: boolean
 }
 
-/**
- * The small path card of the aside. With an active path: its title, its next steps and a SECONDARY "Continue" (the page's one primary
- * action belongs to the next card). Without one: the one empty line and a secondary "Choose a goal".
- */
-export const HubPathCard = (props: HubPathCardProps) => {
-    const { view } = props
-    const loading = props.isLoading === true ? { isLoading: true as const } : {}
-    if (view === undefined) {
-        return (
-            <SurfaceCard
-                label={props.labels.title}
-                headingLevel={2}
-                actions={
-                    <Button variant="border" href={props.chooseHref}>
-                        {props.labels.choose}
-                    </Button>
-                }
-                {...loading}
-            >
-                <Text tone="muted">{props.labels.emptyBody}</Text>
-            </SurfaceCard>
-        )
-    }
-    return (
-        <SurfaceCard
-            label={props.labels.title}
-            headingLevel={2}
-            actions={
-                <Button variant="border" endArrow href={props.continueHref}>
-                    {props.labels.continue}
-                </Button>
-            }
-            {...loading}
-        >
-            <Stack gap="identity">
-                <Text role="label.item">{view.title}</Text>
-                {view.next.length === 0 ? null : (
-                    <Text role="caption">{`${props.labels.nextLabel}: ${view.next.join(" / ")}`}</Text>
-                )}
-            </Stack>
-        </SurfaceCard>
-    )
+/** The path's line: its title and next steps, or the invitation to pick one. */
+const pathLineOf = (view: HubPathView | undefined, labels: HubPathLabels): string => {
+    if (view === undefined) return labels.emptyBody
+    return view.next.length === 0 ? view.title : `${view.title}. ${labels.nextLabel}: ${view.next.join(" / ")}`
 }
+
+/**
+ * The learner's own two values as settings rows: the path they follow (continued, or chosen on its own page) and the weekly goal
+ * (edited in a dialog). Both commands are secondary; the page's one primary action belongs to the next thing of today.
+ */
+export const HubPathCard = (props: HubPathCardProps) => (
+    <Section
+        kind="list"
+        layout="settings"
+        title={props.labels.section}
+        headingLevel={2}
+        empty={null}
+        {...(props.isLoading === true ? { isLoading: true } : {})}
+        items={[
+            {
+                id: "path",
+                title: props.labels.title,
+                description: pathLineOf(props.view, props.labels),
+                action:
+                    props.view === undefined
+                        ? { label: props.labels.choose, href: props.chooseHref }
+                        : { label: props.labels.continue, href: props.continueHref, endArrow: true },
+            },
+            {
+                id: "goal",
+                title: props.labels.goalTitle,
+                description: props.goalLine,
+                action: { label: props.labels.change, press: props.onGoalChange },
+            },
+        ]}
+    />
+)

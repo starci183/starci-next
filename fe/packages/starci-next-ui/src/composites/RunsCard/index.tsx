@@ -1,31 +1,42 @@
-import { RelativeTime, Section, type ListRowData } from "@starci/grammar/common"
+import { Badge, Cluster, DescriptionList, RelativeTime, Section, Stack, Text } from "@starci/grammar/common"
 import type { ProjectDetailLabels, ProjectDetailView, RunRowView } from "../ProjectAside/types"
 
-/** One run as a row: what ran, its detail, the verdict as a chip and when it ran. */
-const runRowOf = (row: RunRowView, locale: string): ListRowData => ({
-    id: row.id,
-    title: row.kind,
-    description: row.detail,
-    ...(row.verdict === undefined ? {} : { badges: [row.verdict] }),
-    ...(row.at === "" ? {} : { control: <RelativeTime dateTime={row.at} locale={locale} size="sm" tone="muted" /> }),
-})
+/** What one run is worded from: the run and the language of its time. */
+type RunWordsProps = { readonly row: RunRowView; readonly locale: string }
 
-/** What the runs list needs: the project, the words and the language of its times. */
+/** One run in words: what it ran on, the verdict and when. */
+const RunWords = (props: RunWordsProps) => (
+    <Stack gap="row">
+        <Cluster gap="inline" wrap align="center">
+            <Text>{[props.row.detail, props.row.verdict?.state === undefined ? props.row.verdict?.label : ""].filter(Boolean).join(" · ")}</Text>
+            {props.row.verdict?.state === undefined ? null : <Badge state={props.row.verdict.state}>{props.row.verdict.label}</Badge>}
+        </Cluster>
+        {props.row.at === "" ? null : (
+            <RelativeTime dateTime={props.row.at} locale={props.locale} size="sm" tone="muted" />
+        )}
+    </Stack>
+)
+
+/** What the runs need: the project, the words and the language of their times. */
 type RunsCardProps = {
     readonly view: ProjectDetailView
     readonly labels: ProjectDetailLabels
-    readonly isLoading: boolean
     readonly locale: string
 }
 
-/** The latest runs: a flat list under its head with the signed CI run and the server probe run. */
-export const RunsCard = (props: RunsCardProps) => (
-    <Section
-        kind="list"
-        title={props.labels.runsTitle}
-        headingLevel={2}
-        isLoading={props.isLoading}
-        items={props.view.runs.map((row) => runRowOf(row, props.locale))}
-        empty={props.labels.runsEmpty}
-    />
-)
+/** The latest runs, the signed CI run and the server probe run, as read-only facts inside the row that folds them. */
+export const RunsCard = (props: RunsCardProps) =>
+    props.view.runs.length === 0 ? (
+        <Text tone="muted">{props.labels.runsEmpty}</Text>
+    ) : (
+        <Section ariaLabel={props.labels.runsTitle}>
+            <DescriptionList
+                layout="stacked"
+                items={props.view.runs.map((row) => ({
+                    id: row.id,
+                    term: row.kind,
+                    description: <RunWords row={row} locale={props.locale} />,
+                }))}
+            />
+        </Section>
+    )

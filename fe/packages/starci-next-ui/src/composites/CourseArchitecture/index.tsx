@@ -1,4 +1,4 @@
-import { Code, CodeBlock, IconTile, Section, Stack, Sublabel, Text } from "@starci/grammar/common"
+import { Code, CodeBlock, IconTile, Section, Stack, Text } from "@starci/grammar/common"
 import { MermaidDiagram } from "@starci/grammar/core/ext/graph"
 import { useCodeTokens } from "@starci/grammar/core/ext/markdown/react"
 import { ITEM_TILE, situationGlyphOf } from "../../leaves/Icon"
@@ -15,7 +15,6 @@ import type {
 export type {
     CourseArchitectureFileView,
     CourseArchitectureLabels,
-    CourseArchitectureRequestRowView,
     CourseArchitectureSegment,
     CourseArchitectureSituationView,
     CourseArchitectureStepView,
@@ -42,7 +41,11 @@ const Sentence = (props: SentenceProps) => (
     </Text>
 )
 
-type FileCardProps = { readonly file: CourseArchitectureFileView; readonly isLoading: boolean }
+type FileCardProps = {
+    readonly file: CourseArchitectureFileView
+    readonly labels: CourseArchitectureLabels
+    readonly isLoading: boolean
+}
 
 const FileCard = (props: FileCardProps) => {
     const { file } = props
@@ -56,6 +59,11 @@ const FileCard = (props: FileCardProps) => {
             language={file.language}
             start={file.start}
             highlightLines={file.marked}
+            labels={{
+                copy: props.labels.codeCopy,
+                copied: props.labels.codeCopied,
+                copyError: props.labels.codeCopyFailed,
+            }}
             note={file.note === "" ? undefined : file.note}
             isLoading={props.isLoading}
         />
@@ -89,8 +97,8 @@ type CodeSectionProps = {
 }
 
 const CodeSection = ({ view, labels, isLoading }: CodeSectionProps) => (
-    <Section title={view.codeTitle} headingLevel={2} isLoading={isLoading}>
-        <Stack gap="inline">
+    <Stack gap="section">
+        <Section title={view.codeTitle} headingLevel={2} isLoading={isLoading}>
             <Sentence segments={view.codeLead} />
             {view.fileLines.length === 0 ? null : (
                 <Stack gap="identity">
@@ -102,22 +110,13 @@ const CodeSection = ({ view, labels, isLoading }: CodeSectionProps) => (
                     ))}
                 </Stack>
             )}
+        </Section>
+        <Stack gap="row">
             {view.files.map((file) => (
-                <FileCard key={file.id} file={file} isLoading={isLoading} />
+                <FileCard key={file.id} file={file} labels={labels} isLoading={isLoading} />
             ))}
-            <Stack gap="identity">
-                <Sublabel>{labels.requestsLabel}</Sublabel>
-                <ItemLines
-                    lines={view.requests.map((row) => ({
-                        id: row.id,
-                        mark: <IconTile step={Number(row.n)} tone="neutral" {...ITEM_TILE} />,
-                        title: <Code>{row.endpoint}</Code>,
-                        description: row.call === "" ? row.does : `${row.does} · ${row.call}`,
-                    }))}
-                />
-            </Stack>
         </Stack>
-    </Section>
+    </Stack>
 )
 
 /** Renders the static Architecture page of a lab: business flow, diagram, rationale, learner files, and situations. */
@@ -125,9 +124,16 @@ export const CourseArchitecture = (props: CourseArchitectureProps) => {
     const { view, labels } = props
     const isLoading = props.isLoading === true
     if (!view.hasArchitecture && !isLoading) {
-        return <Text as="p" tone="muted">{labels.empty}</Text>
+        return (
+            <Text as="p" tone="muted">
+                {labels.empty}
+            </Text>
+        )
     }
-    const flowMarks = narrationTermsOf(view.flow.map((step) => step.text), view.terms)
+    const flowMarks = narrationTermsOf(
+        view.flow.map((step) => step.text),
+        view.terms,
+    )
     const whyMarks = narrationTermsOf([view.why], view.terms)
     const diagramWords = {
         calls: labels.diagramCalls,
@@ -163,12 +169,23 @@ export const CourseArchitecture = (props: CourseArchitectureProps) => {
                 </Text>
             </Section>
             <CodeSection view={view} labels={labels} isLoading={isLoading} />
-            <Section title={labels.situationsTitle} caption={labels.situationsNote} headingLevel={2} isLoading={isLoading}>
-                <Stack gap="inline">
-                    <SituationList title={labels.situationsHappy} rows={view.situations.filter((each) => each.isNormal)} isLoading={isLoading} />
-                    <SituationList title={labels.situationsUnhappy} rows={view.situations.filter((each) => !each.isNormal)} isLoading={isLoading} />
-                </Stack>
-            </Section>
+            <Stack gap="section">
+                <Section title={labels.situationsTitle} headingLevel={2} isLoading={isLoading}>
+                    <Text as="p" tone="muted">
+                        {labels.situationsNote}
+                    </Text>
+                </Section>
+                <SituationList
+                    title={labels.situationsHappy}
+                    rows={view.situations.filter((each) => each.isNormal)}
+                    isLoading={isLoading}
+                />
+                <SituationList
+                    title={labels.situationsUnhappy}
+                    rows={view.situations.filter((each) => !each.isNormal)}
+                    isLoading={isLoading}
+                />
+            </Stack>
         </Stack>
     )
 }

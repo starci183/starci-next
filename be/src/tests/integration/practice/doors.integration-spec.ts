@@ -164,7 +164,7 @@ describe("practice doors, problem reads and locks (integration)", () => {
         expect(JSON.stringify(answer)).not.toMatch(/solution/iu)
     })
 
-    it("runs and opens a hint on a problem beyond the first of its pattern for a learner without Premium", async () => {
+    it("runs, opens a hint on and submits a problem beyond the first of its pattern for a learner without Premium", async () => {
         const free = await doors.signIn(nextLearner(), false)
 
         const run = await doors.ask<RunData>(
@@ -174,8 +174,12 @@ describe("practice doors, problem reads and locks (integration)", () => {
         )
         const hint = await doors.ask(HINT, { input: { locale: "en", slug: "sum-two", step: 1 } }, free.bearer)
 
+        const submit = await doors.ask<SubmitData>(SUBMIT, solveInput("sum-two", PLAIN), free.bearer)
+
         expect(run.data?.runPractice.verdict).toBe("ACCEPTED")
         expect(hint.errors).toBeUndefined()
+        expect(submit.errors).toBeUndefined()
+        expect(submit.data?.submitPractice).toMatchObject({ kind: "SUBMIT", verdict: "ACCEPTED" })
     })
 })
 

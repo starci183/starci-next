@@ -72,7 +72,7 @@ export const PublicCvMissing = () => {
                 placeholder: PUBLIC_CV_PLACEHOLDER,
                 slotLabels,
                 labels,
-                share: { title: "", linkLabel: "", closeLabel: "", previewTitle: "", previewAlt: "", other: "", targets: [] },
+                share: { title: "", linkLabel: "", closeLabel: "", previewHost: "", previewTitle: "", previewAlt: "", previewFailed: "", other: "", targets: [] },
                 source: "all",
                 isShareOpen: false,
                 isPhone: false,

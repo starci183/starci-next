@@ -16,7 +16,8 @@ export const DEFAULT_CI_OIDC_AUDIENCE = "starci-next"
 /**
  * The GitHub repository of a learner's project (decision Q-PJ-1): only CI runs whose GitHub OIDC token names this repository are
  * attested proof. Binding another repository forgets the GitHub id the old one was seen with; the id of a bound repository is
- * recorded from its first attested run. Another learner's project is not found.
+ * recorded from its first attested run. The address of the project follows the binding, so a project never holds one without the
+ * other. Another learner's project is not found.
  */
 export class ProjectRepositoryService {
     private readonly audience: string
@@ -49,7 +50,12 @@ export class ProjectRepositoryService {
         await this.entityManager.update(
             ProjectEntity,
             { projectId: params.projectId, learnerId: params.learnerId },
-            { githubRepository: repository, githubRepositoryId: nextRepoId, updatedAt: this.clock.now() },
+            {
+                repoUrl: `https://github.com/${repository}`,
+                githubRepository: repository,
+                githubRepositoryId: nextRepoId,
+                updatedAt: this.clock.now(),
+            },
         )
         return {
             projectId: params.projectId,

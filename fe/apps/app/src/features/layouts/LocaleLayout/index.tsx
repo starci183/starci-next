@@ -1,6 +1,6 @@
 import { publicSettingsScript } from "@/modules/config"
 import { LocaleShell } from "@starci-next/ui"
-import { brandFont } from "@/modules/brand"
+import { brandFontClass } from "@/modules/brand"
 import { appI18n } from "@/modules/i18n"
 import type { ReactNode, ReactElement } from "react"
 
@@ -17,7 +17,7 @@ export const LocaleLayout = async (props: LocaleLayoutProps): Promise<ReactEleme
     <LocaleShell
         {...await appI18n.readLocaleSegment(props.params)}
         head={<script {...publicSettingsScript()} />}
-        typeface={brandFont.variable}
+        typeface={brandFontClass}
         content={props.content}
     />
 )

@@ -1,0 +1,140 @@
+schema: 2
+kind: overlay
+title: Gắn repo, đổi repo, gỡ repo
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectDetail
+at: /projects/[projectId]
+parts:
+  title:
+    title: tiêu đề hộp thoại
+  note:
+    title: lời nói cần một repo GitHub và repo dùng để làm gì
+  url-field:
+    title: ô địa chỉ repo
+  close:
+    title: nút đóng ở góc
+  cancel:
+    title: nút Huỷ
+  save-disabled:
+    title: nút chính Lưu repo, tắt khi ô còn trống
+  save:
+    title: "nút chính: Lưu repo, hoặc Đổi repo khi đã gắn"
+  field-error:
+    title: câu báo lỗi ngay dưới ô
+  remove-question:
+    title: dấu cảnh báo và câu hỏi Gỡ repo khỏi dự án
+  remove-cost:
+    title: "điều sẽ mất: liên kết CI và bí mật CI hiện tại"
+  remove:
+    title: nút Gỡ repo
+shapes:
+  editor:
+    title: Nhập địa chỉ repo
+    has:
+      - title
+      - note
+      - url-field
+      - close
+      - cancel
+      - save-disabled
+    at: /projects/p1
+    data: projects/project-detail-repo-editor
+  change:
+    title: Đổi repo đã gắn, ô có sẵn địa chỉ đang dùng
+    has:
+      - title
+      - note
+      - url-field
+      - close
+      - cancel
+      - save
+    at: /projects/p1
+    data: projects/project-detail-repo-change
+  refused:
+    title: Không phải repo GitHub, báo ngay dưới ô
+    has:
+      - title
+      - note
+      - url-field
+      - field-error
+      - close
+      - cancel
+      - save
+    covers:
+      - địa chỉ ở trang khác
+      - địa chỉ GitHub không phải repo
+      - không phải địa chỉ web
+    at: /projects/p1
+    data: projects/project-detail-repo-refused
+  remove:
+    title: Hỏi trước khi gỡ repo
+    has:
+      - remove-question
+      - remove-cost
+      - cancel
+      - remove
+    at: /projects/p1
+    data: projects/project-detail-repo-remove
+considered: []
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:41.125Z
+      shots:
+        editor.1440: fdd884e196d540d85dadba7088df4c930c8cfe7593bcd8bed37b00a57c071025
+        editor.390: 8b42ecf6f13ff8dda35f05afd166a861093033f8a2f59001376c67e039cfcd60
+      findings:
+        - shape: editor
+          law: contexts/ui/composition.md
+          says: "Lưu nhầm địa chỉ repo thì không sửa lại được: gắn xong hàng Repo và nút này biến mất, trang
+            đã nối chỉ còn dòng chữ repo, trong khi Địa chỉ deploy có nút Đổi."
+          root: page
+          verdict: fixed
+          why: Hàng Repo luôn đứng cạnh Địa chỉ deploy; đã gắn thì có nút Đổi mở hộp này với địa chỉ đang
+            dùng.
+        - shape: editor
+          law: CONTENT-1
+          says: Địa chỉ sai (ví dụ thiếu https) thì hộp đóng lại và trang báo "kiểm tra tên, đề tài, ngôn ngữ,
+            công nghệ và địa chỉ repo", dù hộp chỉ có một ô.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T22:40:33.735Z
+      shots:
+        editor.1440: fdd884e196d540d85dadba7088df4c930c8cfe7593bcd8bed37b00a57c071025
+        editor.390: 8b42ecf6f13ff8dda35f05afd166a861093033f8a2f59001376c67e039cfcd60
+        refused.1440: 244984ed605c2238c13c1314c8f0510b63ac7faf2b5eab9d088d925d5818e8b2
+        refused.390: dbe588d5de0a24ed69c749bfb40a7d921d9c92d506155fdcc1335a3eb56916d4
+      findings:
+        - shape: editor
+          law: contexts/ui/composition.md
+          says: "Lưu nhầm địa chỉ repo thì không sửa lại được: gắn xong hàng Repo và nút này biến mất, trang
+            đã nối chỉ còn dòng chữ repo, trong khi Địa chỉ deploy có nút Đổi."
+          root: page
+          verdict: fixed
+          why: Hàng Repo luôn đứng cạnh Địa chỉ deploy; đã gắn thì có nút Đổi mở hộp này với địa chỉ đang
+            dùng.
+    - n: 3
+      at: 2026-12-23T04:57:27.062Z
+      shots:
+        editor.1440: c874add52839f9fcacfe4de88b00de6024239b24fb6ae52de22057078b2c3542
+        editor.390: 91c33df498ab0c7f2acd67430be72c4c2b3d8defff3ed25950eac41aafd5c800
+        change.1440: 0c2f3e7f750ff91f59159913b003492f34ef6223e0a560ee1c1dd6d216effba4
+        change.390: 260ab38a19e271a1f76444d1aa8a2c710c2179eae7de4dc99fe47bf5110ec8db
+        refused.1440: 50fa672114e115df8e059cc7e86310c2dda142edcaeebcd9a6756e287406bce4
+        refused.390: 34a26ed9addf8a824d108a209ccbc71fa8570c7892cce285317dd65d220f1298
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:58:32.591Z
+      shots:
+        editor.1440: f48291b222cae87e4888a8a363d54ab4ddb68e3b253b32604becf1029167ff7e
+        editor.390: 5999865b595eea492f37a1821daa62b3d862cb09519f1d7a17fbaaf669e47adb
+        change.1440: cfdf3ff41e62ee250540356f975a3a09d822f844099041ee99bbe53252160913
+        change.390: d6c645101f9e45cad031d2708924db0aa358cda7952639d66c47413427872188
+        refused.1440: c18a89a822d50189340fccb30ad06f89adc6127e6d8e756ca746c8f29e848f5a
+        refused.390: ef499acc9a2b998d19b77ebcd1043f1b1ddc72fb3c6ee084647792ab7b8a63d8
+        remove.1440: d43578af6baf8af161879bb20acfbdb76a131e485ddbe42ed2fc99468af407ea
+        remove.390: b6e71d2f816818dbe4debd495ac2a033d98762c610c14e3b32659fdeae62e478
+      findings: []

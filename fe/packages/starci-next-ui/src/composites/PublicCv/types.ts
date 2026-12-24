@@ -56,6 +56,8 @@ export type PublicCvScreenView = {
     readonly moreLabel: string
     /** The line under a short list that says the CV grows as lines are signed, or empty when the list is not short. */
     readonly growNote: string
+    /** What holds for every line, said once under the list title: the AI grading, and the proof when the lines share it. */
+    readonly proofNote: string
 }
 
 type PublicCvLabelsStepsItem = { readonly id: string; readonly label: string; readonly description: string }
@@ -68,6 +70,8 @@ export type PublicCvLabels = {
     readonly signIn: string
     readonly signInHref: string
     readonly verifiedBy: string
+    /** Stands in place of {@link verifiedBy} while the CV has no line. */
+    readonly unverified: string
     readonly share: string
     readonly linesTitle: string
     readonly note: string
@@ -76,7 +80,6 @@ export type PublicCvLabels = {
     readonly sourcesLabel: string
     readonly figuresLabel: string
     readonly verify: string
-    readonly aiText: string
     readonly whyTitle: string
     readonly steps: ReadonlyArray<PublicCvLabelsStepsItem>
     readonly whyNote: string
@@ -90,15 +93,25 @@ export type PublicCvLabels = {
     readonly copyError: string
 }
 
-type PublicCvShareLabelsTargetsItem = { readonly id: string; readonly label: string; readonly href: string }
+type PublicCvShareLabelsTargetsItem = {
+    readonly id: string
+    readonly label: string
+    readonly href: string
+    /** The target's own mark, drawn above its name. */
+    readonly markSrc: string
+}
 
 /** The words and the targets of the share sheet. */
 export type PublicCvShareLabels = {
     readonly title: string
     readonly closeLabel: string
     readonly linkLabel: string
+    /** The host shown under the preview, as the receiver of the link reads it. */
+    readonly previewHost: string
+    /** The page's own title, shown under the preview as the receiver reads it. */
     readonly previewTitle: string
     readonly previewAlt: string
+    readonly previewFailed: string
     readonly other: string
     readonly targets: ReadonlyArray<PublicCvShareLabelsTargetsItem>
 }

@@ -1,0 +1,123 @@
+schema: 2
+kind: block
+title: Một bộ thẻ
+area: review
+source: fe/apps/app/src/components/blocks/ReviewDeck
+at: /review/decks/{id}
+parts:
+  duong-dan:
+    title: Đường dẫn về Ôn tập và Bộ thẻ
+    actions:
+      - Ôn tập
+      - Bộ thẻ
+  nut-them:
+    title: Đầu trang có nút Thêm bộ thẻ này
+    actions:
+      - Thêm bộ thẻ này
+  mo-ta:
+    title: Mô tả của bộ
+  so-bo:
+    title: Ba con số của bộ chưa thêm
+  the-mau:
+    title: Câu hỏi mẫu kèm lời nhắc
+  nut-on:
+    title: Đầu trang có nút Ôn bộ này
+    actions:
+      - Ôn bộ này
+  so-da-them:
+    title: Bốn con số của bộ đã thêm
+  hang-doi:
+    title: Hàng trong hàng đợi, có nút bỏ ra
+    actions:
+      - Bỏ khỏi hàng đợi
+  dau-trang-chung:
+    title: Đường dẫn và tên trang chung
+  khong-tim-thay:
+    title: Trạng thái không tìm thấy
+  ve-danh-sach:
+    title: Nút Về danh sách bộ thẻ
+    actions:
+      - Về danh sách bộ thẻ
+shapes:
+  new:
+    title: Chưa thêm
+    has:
+      - duong-dan
+      - nut-them
+      - mo-ta
+      - so-bo
+      - the-mau
+    loading: true
+    at: /review/decks/abc
+    data: review/review-deck-new
+  added:
+    title: Đã thêm
+    has:
+      - duong-dan
+      - nut-on
+      - mo-ta
+      - so-da-them
+      - the-mau
+      - hang-doi
+    at: /review/decks/abc
+    data: review/review-deck-added
+  missing:
+    title: Không còn bộ này
+    has:
+      - dau-trang-chung
+      - khong-tim-thay
+      - ve-danh-sach
+    at: /review/decks/abc
+    data: review/review-deck-missing
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:00.521Z
+      shots:
+        new.1440: 5ba65dd981d69c44a52a25a8eafde2d8acf1f1282b34f99ccce916368904316f
+        new.390: a54b7da7a3c8dd867dc7da83474277e67f3f254146f9fa62091c535effdeb587
+        added.1440: 0a5f940207024dc32d8c402e58ad2646df4fa49687d1ba0e1946eeaa28689a89
+        added.390: edd1d5bc5b35d5f4cd76980a1c5de993ec5a52bfb588a95c35cb4103995322c2
+        missing.1440: c17f91760181d14122d0c360965cc4edf481464a906758b0005b12cb588dab59
+        missing.390: 5cc2c11c11203334b73b745517c774b65361febcd1067491b468e025d10e3a29
+      findings:
+        - shape: added
+          law: contexts/ui/components/list-table.md Rows at 390
+          says: Ở 390 hàng Trong hàng đợi ôn lại ép lời mô tả thành bốn dòng hẹp cạnh nút Bỏ khỏi hàng đợi;
+            lỗi này đã sửa ở chu kỳ trước, nay quay lại vì lệnh của hàng settings không xuống dưới
+            dòng dài.
+          root: grammar
+          verdict: fixed
+    - n: 2
+      at: 2026-12-22T22:40:12.838Z
+      shots:
+        new.1440: 5ba65dd981d69c44a52a25a8eafde2d8acf1f1282b34f99ccce916368904316f
+        new.390: a54b7da7a3c8dd867dc7da83474277e67f3f254146f9fa62091c535effdeb587
+        added.1440: 0a5f940207024dc32d8c402e58ad2646df4fa49687d1ba0e1946eeaa28689a89
+        added.390: f60a2917eeb47fafe9d8c7850f81108301d95466579586bd3363e454780a3081
+        missing.1440: c17f91760181d14122d0c360965cc4edf481464a906758b0005b12cb588dab59
+        missing.390: 5cc2c11c11203334b73b745517c774b65361febcd1067491b468e025d10e3a29
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:57:36.845Z
+      shots:
+        new.1440: c09421682689e1378c2384f6493407a1275ec9e6dde9b9307fed640b202d72f5
+        new.390: eb9062de114b8dfc9277155a8f5dcaaa3fb03c20aea82bf3fbd19c782f2bbedb
+        added.1440: 1ef0d72b3b6c5bf35b06b564fdf378e2bc300a101f18a2567d738c46f8dd37ca
+        added.390: 38819d2ee6df4eb0e5911e982be400ad544def51b3838ed249817a3dfcd21cf0
+        missing.1440: c17f91760181d14122d0c360965cc4edf481464a906758b0005b12cb588dab59
+        missing.390: 5cc2c11c11203334b73b745517c774b65361febcd1067491b468e025d10e3a29
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:55.220Z
+      shots:
+        new.1440: 5183b2084a4add53262c0e68ea717dc2219d0153971076d8a2a5e124030f83d0
+        new.390: c964bef8d0399cbc43537be4929b82955ab48266b3facd970727d5c5121c5fbc
+        added.1440: f75de8ca77cb0c8e58e7813aea075b6394a7ee5abd9aa4c6fdb6c1b68814787a
+        added.390: 5b5731be99175665b02edef49791ab9024db0b3c6a52621498f3558e80392067
+        missing.1440: 654947e04b7b254945d1468c64bc387279e9c2a2e37e27071803b876449807c0
+        missing.390: 900a6b96fd3c5f999d4959c288f8d0ffc901bfe5854c273ab687dd054c0ab804
+      findings: []

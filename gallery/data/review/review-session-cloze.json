@@ -1,0 +1,44 @@
+{
+  "mock": {
+    "RecallItem": {
+      "data": {
+        "recallItem": {
+          "itemId": "00000001-0000-4000-8000-000000000001",
+          "source": "card",
+          "question": "Máy chủ phải ___ idempotency trước khi trừ tiền.",
+          "level": "middle",
+          "tags": [
+            "idempotency"
+          ],
+          "langs": [
+            "vi"
+          ],
+          "cloze": [
+            {
+              "n": 1,
+              "choices": [
+                "lưu khoá",
+                "xoá khoá",
+                "đổi khoá"
+              ]
+            }
+          ],
+          "lessonId": null,
+          "activityId": null,
+          "deckTitle": "Idempotency trong thanh toán",
+          "lessonTitle": null,
+          "revision": 1,
+          "flipped": false
+        }
+      }
+    }
+  },
+  "patch": {
+    "ReviewToday": [
+      [
+        "data.reviewToday.items.length",
+        1
+      ]
+    ]
+  }
+}

@@ -9,7 +9,7 @@ import { toSubmitPracticeParams } from "./submit-practice.mapper"
 import { toPracticeSubmissionType } from "./practice-view.mapper"
 
 @Resolver()
-/** GraphQL door of submitting a solution against every test; it needs a session, and Premium beyond the free problems of a pattern. */
+/** GraphQL door of submitting a solution against every test; it needs a session and no Premium. */
 export class SubmitPracticeResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 

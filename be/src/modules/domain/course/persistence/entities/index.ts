@@ -3,6 +3,7 @@ import { CourseCaseRunEntity } from "./course-case-run.entity"
 import { CourseCaseTraceEntity } from "./course-case-trace.entity"
 import { CourseConceptGraphEntity } from "./course-concept-graph.entity"
 import { CourseCourseEntity } from "./course-course.entity"
+import { CourseLabAnnouncementEntity } from "./course-lab-announcement.entity"
 import { CourseLabEntity } from "./course-lab.entity"
 import { CourseLabFileEntity } from "./course-lab-file.entity"
 
@@ -12,6 +13,7 @@ export {
     CourseCaseTraceEntity,
     CourseConceptGraphEntity,
     CourseCourseEntity,
+    CourseLabAnnouncementEntity,
     CourseLabEntity,
     CourseLabFileEntity,
 }
@@ -20,6 +22,7 @@ export {
 export const courseEntities: ReadonlyArray<new () => object> = [
     CourseLabEntity,
     CourseLabFileEntity,
+    CourseLabAnnouncementEntity,
     CourseCourseEntity,
     CourseConceptGraphEntity,
     CourseCaseRunEntity,

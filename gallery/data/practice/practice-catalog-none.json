@@ -1,0 +1,17 @@
+{
+  "mock": {
+    "PracticePatterns": {
+      "data": {
+        "practicePatterns": []
+      }
+    },
+    "PracticeNext": {
+      "data": {
+        "practiceNext": {
+          "next": null,
+          "resume": null
+        }
+      }
+    }
+  }
+}

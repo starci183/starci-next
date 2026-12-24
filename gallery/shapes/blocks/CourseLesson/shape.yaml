@@ -1,0 +1,72 @@
+schema: 2
+kind: block
+title: Bài lab
+area: essentials
+source: fe/apps/app/src/components/blocks/CourseLesson
+at: /essentials/[course]/[lesson]?page=
+parts:
+  header:
+    title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab kèm mô tả bài
+  start:
+    title: nút Bắt đầu cài đặt tô đặc
+  story:
+    title: người dạy, lời kể, câu hỏi trích, từ có chú giải bấm xem được
+  outcomes:
+    title: danh sách việc làm được
+  lab-progress:
+    title: "cột tiến độ lab: số ca, thanh tiến độ, ba ca đầu và trạng thái, số ca còn lại, ghi chú;
+      không nút"
+  bare-header:
+    title: đường dẫn Essentials, tiêu đề Essentials
+  forbidden:
+    title: "một thông báo cỡ trang: không được xem, nút Đăng nhập nằm trong thông báo"
+shapes:
+  intro:
+    title: Giới thiệu
+    has:
+      - header
+      - start
+      - story
+      - outcomes
+      - lab-progress
+    loading: true
+    at: /essentials/c1/l1?page=intro
+    data: essentials/course-lesson-intro
+  locked-out:
+    title: Khách chưa đăng nhập
+    has:
+      - bare-header
+      - forbidden
+    covers:
+      - "đã đăng nhập nhưng chưa Premium: nút Xem Premium"
+    at: /essentials/c1/l1
+    data: essentials/course-lesson-locked-out
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:26.540Z
+      shots:
+        intro.1440: b591d3b8629f8940badcf4e5bd06b7b4702d2129c68f6a962910b009f8b53c35
+        intro.390: b2a46683a4fb4912323255376326ad0acab44b4c3fb7c3f9b0b8db4b34fbd2e8
+        locked-out.1440: 1e73e8b8a2d6c1802b9e10600fde66c68e13988671abd07dd4d2f44962b47f19
+        locked-out.390: a884874dd5f4cfd915846a90c11d359959328b25be89787357a846d002f2d9f1
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:58:34.949Z
+      shots:
+        intro.1440: acd001b06345d08e103e194d6aa0d916c775e916b28ffa42d37c8097e622007c
+        intro.390: 4949cc711afd854f42df325b1015d7f9d67d040e567782329c80233673ebb167
+        locked-out.1440: 1e73e8b8a2d6c1802b9e10600fde66c68e13988671abd07dd4d2f44962b47f19
+        locked-out.390: a884874dd5f4cfd915846a90c11d359959328b25be89787357a846d002f2d9f1
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:30.852Z
+      shots:
+        intro.1440: 06d1e3794cd31f798a9fa24ac2b1037fb59d97fab8a9283b16eb13590f234884
+        intro.390: 2805b097e096dabfcd5eba4673132891af5c655dde320c17f983d66fe0fb1f3c
+        locked-out.1440: f7008ce6c4da69d55ccf687a1f681a8082ee3aac60941c8e6321c5cd9a037d26
+        locked-out.390: 5e54b3f6934cf96414304eee51228b9e232e09b7de3f9d72894f8c3b61d9ad0b
+      findings: []

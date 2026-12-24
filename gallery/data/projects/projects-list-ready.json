@@ -1,0 +1,101 @@
+{
+  "mock": {
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true,
+          "premiumUntil": "2027-06-01T00:00:00Z",
+          "lastRail": null
+        }
+      }
+    },
+    "Projects": {
+      "data": {
+        "projects": [
+          {
+            "id": "p1",
+            "name": "booking-api",
+            "kind": "app",
+            "topic": "",
+            "language": "Go",
+            "stack": "Postgres",
+            "track": null,
+            "repoUrl": "https://github.com/minhan/booking-api",
+            "deployedUrl": null,
+            "provedConceptCount": 5,
+            "conceptCount": 12,
+            "currentMilestoneId": "m2",
+            "doneMilestoneCount": 1,
+            "milestoneCount": 5,
+            "practisingConceptCount": 3,
+            "latestCiStatus": "passed",
+            "latestCiAt": null,
+            "createdAt": "2026-11-02T10:00:00Z"
+          },
+          {
+            "id": "p2",
+            "name": "support-agent",
+            "kind": "agent",
+            "topic": "",
+            "language": "Go",
+            "stack": "Postgres",
+            "track": null,
+            "repoUrl": "https://github.com/minhan/support-agent",
+            "deployedUrl": null,
+            "provedConceptCount": 2,
+            "conceptCount": 9,
+            "currentMilestoneId": "m1",
+            "doneMilestoneCount": 0,
+            "milestoneCount": 4,
+            "practisingConceptCount": 1,
+            "latestCiStatus": "passed",
+            "latestCiAt": null,
+            "createdAt": "2026-11-02T10:00:00Z"
+          },
+          {
+            "id": "p3",
+            "name": "blog-api",
+            "kind": "app",
+            "topic": "",
+            "language": "Go",
+            "stack": "Postgres",
+            "track": null,
+            "repoUrl": null,
+            "deployedUrl": null,
+            "provedConceptCount": 0,
+            "conceptCount": 12,
+            "currentMilestoneId": null,
+            "doneMilestoneCount": 0,
+            "milestoneCount": 5,
+            "practisingConceptCount": 0,
+            "latestCiStatus": "none",
+            "latestCiAt": null,
+            "createdAt": "2026-11-02T10:00:00Z"
+          }
+        ]
+      }
+    },
+    "ProjectCatalog": {
+      "data": {
+        "projectCatalog": {
+          "milestones": [
+            {
+              "id": "m1",
+              "title": "Request và response",
+              "concepts": [],
+              "free": true
+            },
+            {
+              "id": "m2",
+              "title": "Không trừ tiền hai lần",
+              "concepts": [],
+              "free": false
+            }
+          ],
+          "concepts": [],
+          "freeProjects": 0
+        }
+      }
+    }
+  }
+}

@@ -38,6 +38,16 @@ export interface StreakActionRef {
     readonly at?: Date
 }
 
+/** An accepted run of a learner's project, as the career side tells it. */
+export interface StreakProjectRun {
+    /** The learner whose project ran. */
+    readonly learnerId: string
+    /** The stable reference of the run. */
+    readonly runRef: string
+    /** When the run was accepted, as an ISO instant. */
+    readonly acceptedAt: string
+}
+
 /** What recording an action answers. */
 export interface StreakRecorded {
     /** True when the action was stored now; false when the same action id was already stored. */

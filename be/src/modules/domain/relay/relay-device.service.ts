@@ -3,6 +3,7 @@ import { In, IsNull, LessThan, MoreThan, Not, type EntityManager } from "typeorm
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { advisoryXactLock, InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
+import { InjectRelayDisabledAccounts, type RelayDisabledAccountsPort } from "./relay-disabled-accounts.port"
 import { InjectRelayEntitlement, type RelayEntitlementPort } from "./relay-entitlement.port"
 import { InjectRelayOptions } from "./relay.decorators"
 import type { RelayOptions } from "./relay.options"
@@ -12,6 +13,7 @@ import type {
     DeviceToken,
     PairingPreview,
     RelayDevice,
+    RelayDeviceAllowance,
     StartPairingInput,
 } from "./relay.contracts"
 import {
@@ -52,6 +54,7 @@ export class RelayDeviceService {
         @InjectClock() private readonly clock: Clock,
         @InjectRelayEntitlement() private readonly entitlement: RelayEntitlementPort,
         @InjectRelayOptions() private readonly options: RelayOptions,
+        @InjectRelayDisabledAccounts() private readonly disabled: RelayDisabledAccountsPort,
     ) {}
 
     /** Opens a pairing for a CLI; a name or platform outside its bounds is refused before anything is stored. */
@@ -94,15 +97,28 @@ export class RelayDeviceService {
         }
     }
 
+    /** How many devices the learner may pair, and how many Premium holds: the limits the pairing itself enforces. */
+    async allowance(learnerId: string): Promise<RelayDeviceAllowance> {
+        return {
+            deviceLimit: await this.limitOf(learnerId),
+            premiumDeviceLimit: this.options.premiumDeviceLimit,
+        }
+    }
+
+    /** The device limit of the learner's plan. */
+    private async limitOf(learnerId: string): Promise<number> {
+        return (await this.entitlement.getHasActiveEntitlement(learnerId))
+            ? this.options.premiumDeviceLimit
+            : this.options.freeDeviceLimit
+    }
+
     /**
      * Confirms a live pending pairing for the signed-in learner, within the plan's device limit; an unknown or lapsed code
      * is not found whatever the count, and concurrent confirmations of one learner are serialized, so the limit holds.
      */
     async confirm(learnerId: string, userCode: string): Promise<RelayDevice> {
         const code = this.userCodeOrRefuse(userCode)
-        const limit = (await this.entitlement.getHasActiveEntitlement(learnerId))
-            ? this.options.premiumDeviceLimit
-            : this.options.freeDeviceLimit
+        const limit = await this.limitOf(learnerId)
         const now = this.clock.now()
         const confirmed = await this.entityManager.transaction(async (manager): Promise<RelayDeviceEntity | null> => {
             await advisoryXactLock(manager, `relay:${learnerId}`)
@@ -154,7 +170,10 @@ export class RelayDeviceService {
         return { deviceToken }
     }
 
-    /** The device a bearer device token proves, touching its last contact; an unknown or revoked token is refused. */
+    /**
+     * The device a bearer device token proves, touching its last contact; an unknown or revoked token is refused, and so is a device of a
+     * disabled account, which works again when the account does, unless it was revoked.
+     */
     async authenticate(deviceToken: string): Promise<DevicePrincipal> {
         if (!deviceTokenShaped(deviceToken)) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
         const digest = relayDigest(deviceToken)
@@ -163,7 +182,8 @@ export class RelayDeviceService {
             const found = await this.entityManager.findOne(RelayDeviceEntity, {
                 where: { tokenDigest: digest, status: "active" },
             })
-            if (found === null) return null
+            if (found === null || found.learnerId === null) return null
+            if (await this.disabled.getIsDisabled(found.learnerId)) return null
             await this.entityManager.update(
                 RelayDeviceEntity,
                 { deviceId: found.deviceId, status: "active" },
@@ -173,6 +193,17 @@ export class RelayDeviceService {
         })
         if (row === null || row.learnerId === null) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
         return { learnerId: row.learnerId, deviceId: row.deviceId }
+    }
+
+    /** The device a credential proved, read again for a service that does not hold the devices: refused once it is no longer paired. */
+    async self(device: DevicePrincipal): Promise<DevicePrincipal> {
+        const found = await this.runDb(() =>
+            this.entityManager.findOne(RelayDeviceEntity, {
+                where: { deviceId: device.deviceId, learnerId: device.learnerId, status: "active" },
+            }),
+        )
+        if (found === null) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
+        return { learnerId: device.learnerId, deviceId: device.deviceId }
     }
 
     /** Opens or closes the socket presence of a device; a revoked device is left alone. */
@@ -285,9 +316,7 @@ export class RelayDeviceService {
                 .limit(1)
                 .getOne()
             if (row === null) throw new RelayError({ code: RelayErrorCode.PairCodeNotFound })
-            const limit = (await this.entitlement.getHasActiveEntitlement(row.learnerId))
-                ? this.options.premiumDeviceLimit
-                : this.options.freeDeviceLimit
+            const limit = await this.limitOf(row.learnerId)
             await advisoryXactLock(manager, `relay:${row.learnerId}`)
             const paired = await manager.count(RelayDeviceEntity, {
                 where: { learnerId: row.learnerId, status: In([...PAIRED_STATUSES]) },

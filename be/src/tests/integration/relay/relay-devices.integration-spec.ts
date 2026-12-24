@@ -52,6 +52,7 @@ interface Pairing {
 const PREVIEW = `query ($input: RelayUserCodeInput!) { relayPairing(input: $input) { name platform expiresAt } }`
 const CONFIRM = `mutation ($input: RelayUserCodeInput!) { confirmRelayDevice(input: $input) { id name platform online } }`
 const DEVICES = `query { relayDevices { id name platform online lastSeenAt } }`
+const ALLOWANCE = `query { relayDeviceAllowance { deviceLimit premiumDeviceLimit } }`
 const REVOKE = `mutation ($input: RevokeRelayDeviceInput!) { revokeRelayDevice(input: $input) { id } }`
 
 /** The doors of career-api the pairing goes through, called from the allowed origin. */
@@ -114,8 +115,7 @@ describe("relay devices (integration)", () => {
         expect(issued.body.deviceToken).toMatch(/^[A-Za-z0-9_-]{43}$/u)
         expect([again.status, again.body.code]).toEqual([404, "RELAY_CODE_NOT_FOUND"])
         const devices = listed.data?.relayDevices ?? []
-        expect(devices).toHaveLength(1)
-        expect(devices[0]?.online).toBe(false)
+        expect(devices.map((device) => device.online)).toEqual([false])
 
         const revoked = await ask(bearer, REVOKE, { input: { id: devices[0]?.id } })
         const twice = await ask(bearer, REVOKE, { input: { id: devices[0]?.id } })
@@ -131,22 +131,23 @@ describe("relay devices (integration)", () => {
         const first = await start("Desktop")
         const second = await start("Laptop")
 
+        const allowance = await ask(bearer, ALLOWANCE)
         await ask(bearer, CONFIRM, { input: { userCode: first.userCode } })
         const refused = await ask(bearer, CONFIRM, { input: { userCode: second.userCode } })
         const unknown = await ask(bearer, CONFIRM, { input: { userCode: "ZZZZ-ZZZZ" } })
         const bad = await career<Refusal>("/api/relay/devices/start", { deviceName: "x", platform: "beos" })
 
+        expect(allowance.data).toEqual({ relayDeviceAllowance: { deviceLimit: 1, premiumDeviceLimit: 2 } })
         expect(codeOf(refused)).toBe("RELAY_DEVICE_LIMIT")
         expect(codeOf(unknown)).toBe("RELAY_CODE_NOT_FOUND")
         expect([bad.status, bad.body.code]).toEqual([400, "RELAY_PAIRING_INVALID"])
     })
 
     it("relay/session-required: the learner doors need a session", async () => {
-        const pairing = await start()
+        const { userCode } = await start()
+        const preview = await ask("", PREVIEW, { input: { userCode } })
+        const reads = [await ask("", DEVICES), await ask("", ALLOWANCE)]
 
-        const preview = await ask("", PREVIEW, { input: { userCode: pairing.userCode } })
-        const listed = await ask("", DEVICES)
-
-        expect([codeOf(preview), codeOf(listed)]).toEqual(["IDENTITY_UNAUTHENTICATED", "IDENTITY_UNAUTHENTICATED"])
+        expect(new Set([preview, ...reads].map((reply) => codeOf(reply)))).toEqual(new Set(["IDENTITY_UNAUTHENTICATED"]))
     })
 })

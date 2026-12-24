@@ -116,9 +116,13 @@ export type CourseAuditLabels = {
     readonly learnsLabel: string
     readonly shiftLabel: string
     readonly interviewLabel: string
+    /** The title of the one caution that lists what the cases warn of. */
+    readonly warningsTitle: string
     readonly topTitle: string
     readonly allTitle: string
     readonly findingsEmpty: string
+    /** The answer of a closed page of findings: how many it holds. */
+    readonly findingsCount: (count: number) => string
     readonly whyLabel: string
     readonly fixLabel: string
 }

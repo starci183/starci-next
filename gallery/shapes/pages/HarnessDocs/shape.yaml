@@ -1,0 +1,51 @@
+schema: 2
+kind: page
+title: Harness, Docs
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/docs/page.tsx
+at: /harness/docs
+parts:
+  head:
+    title: Đường dẫn, tiêu đề, bốn tab
+    why: Biết đang ở phần nào
+    place: frame
+  list:
+    title: Các bài và ô lọc
+    why: Tìm và mở một bài; lọc không khớp thì danh sách vẫn giữ ô lọc
+    place: open
+    was:
+      - s1
+    actions:
+      - Lọc theo tên bài
+      - Xoá bộ lọc
+      - Mở bài
+shapes:
+  list:
+    title: Danh sách bài
+    has:
+      - head
+      - list
+    loading: true
+    data: harness/harness-docs-list-shape
+considered:
+  - option: Ô lọc theo tên bài (SearchField) trong hàng lọc của danh sách; không có bài khớp thì nói rõ.
+    chosen: false
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Vẽ bộ lọc thành nhóm chip như canvas
+    chosen: false
+    why: 'Theo quyết định của điều phối ngày 20/11: bộ lọc một danh sách là Grammar Tabs kind="filter"
+      có số đếm; chip chỉ dành cho giá trị của biểu mẫu'
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: một cột hẹp, lọc không khớp giữ ô lọc"
+    chosen: true
+    why: Trước đây gõ từ không khớp thì mất cả ô lọc
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:34.420Z
+      shots:
+        list.1440: be801fe1eb6ef3f90718e7b4fe263ba7504302f87fdb857f545f7f4705e5b260
+        list.390: 76a6dd4c099627ac965bb3e6f73217fa46e90e17743be43b68f15d3566c5b19c
+      findings: []

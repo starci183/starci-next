@@ -34,7 +34,8 @@ export class ProjectCiProofService {
 
     /**
      * Proves one delivery. A delivery for no project, or with a signature that does not match the project's secret, is
-     * PROJECT_CI_SIGNATURE_INVALID before anything else is read; a timestamp outside the window is PROJECT_CI_STALE. It answers
+     * PROJECT_CI_SIGNATURE_INVALID before anything else is read; so is one for a project whose repository was removed while its CI
+     * binding stayed (rows from before a removal took the binding with it). A timestamp outside the window is PROJECT_CI_STALE. It answers
      * nothing: a delivery that returns is proved, and the intake that follows reads the document.
      */
     async prove(proof: CiProof): Promise<void> {
@@ -49,6 +50,9 @@ export class ProjectCiProofService {
         if (!UUID.test(projectId)) throw refused(ProjectErrorCode.CiSignatureInvalid)
         const project = await this.entityManager.findOne(ProjectEntity, { where: { projectId } })
         if (project === null || !isCiSignatureValid(project.ciSecret, timestamp, rawBody, signature)) {
+            throw refused(ProjectErrorCode.CiSignatureInvalid)
+        }
+        if (project.repoUrl === null && project.githubRepository !== null) {
             throw refused(ProjectErrorCode.CiSignatureInvalid)
         }
         if (!isCiFresh(timestamp, this.clock.now(), this.settings.ciToleranceMs)) {

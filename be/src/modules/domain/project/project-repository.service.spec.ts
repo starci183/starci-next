@@ -73,7 +73,11 @@ describe("ProjectRepositoryService set", () => {
         expect(em.update).toHaveBeenCalledWith(
             ProjectEntity,
             { projectId: PROJECT_ID, learnerId: LEARNER_ID },
-            expect.objectContaining({ githubRepository: "starci/shop", updatedAt: PROJECT_NOW }),
+            expect.objectContaining({
+                repoUrl: "https://github.com/starci/shop",
+                githubRepository: "starci/shop",
+                updatedAt: PROJECT_NOW,
+            }),
         )
     })
 

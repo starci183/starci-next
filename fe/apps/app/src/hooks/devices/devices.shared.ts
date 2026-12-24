@@ -1,7 +1,7 @@
 import type { useFormatter, useTranslations } from "next-intl"
 import type { DevicePairing } from "./useDevicePairing"
-import type { McpConnectIssue } from "@/hooks/mcpConnect"
-import type { DeviceRow, DevicesInstallGuide, DevicesLabels, DevicesRule, DevicesTab, TokenRow } from "@/modules/types"
+import type { RelayDeviceAllowance } from "@/hooks/swr"
+import type { DeviceRow, DevicesLabels } from "@/modules/types"
 import { ApiFailure } from "@/modules/failure"
 
 /** Why a pairing step did not go through, as the screen words it; each comes from a stable error code, never a status. */
@@ -31,18 +31,7 @@ export type DevicesTranslate = ReturnType<typeof useTranslations>
 /** Date/time formatter for the devices block. */
 export type DevicesFormatter = ReturnType<typeof useFormatter>
 
-/** Raw MCP token fields returned by the connection query. */
-export interface RawMcpToken {
-    readonly id: string
-    readonly name: string
-    readonly hint: string
-    readonly createdAt: string
-    readonly lastUsedAt: string | null
-}
-
 const NOW = (): Date => new Date()
-const INSTALL_STEPS = ["prereq", "install", "login", "service", "update", "remove"] as const
-const INSTALL_ERRORS = ["notFound", "node", "permission", "code", "service"] as const
 
 /** Formats a platform identifier into localized words. */
 export const platformWords = (t: DevicesTranslate, platform: string): string =>
@@ -55,10 +44,6 @@ export const devicesNoticeOf = (t: DevicesTranslate, pairing: DevicePairing): st
     if (pairing.issue === "other") return t("error.other")
     return ""
 }
-
-/** Maps an MCP token issue to user-facing copy. */
-export const tokenNoticeOf = (t: DevicesTranslate, issue: McpConnectIssue): string =>
-    issue === "none" ? "" : t(`mcpError.${issue}`)
 
 /** Converts paired devices into display rows. */
 export const pairedDevicesOf = (
@@ -73,7 +58,8 @@ export const pairedDevicesOf = (
             id: device.id,
             name: device.name,
             detail:
-                device.lastSeenAt === null
+                // A machine connected now says no "seen": the server writes that time only at sign-in, connect and disconnect.
+                device.online || device.lastSeenAt === null
                     ? t("pairedAt", { platform, paired })
                     : t("lastSeen", {
                           platform,
@@ -85,51 +71,52 @@ export const pairedDevicesOf = (
         }
     })
 
-/** Converts MCP tokens into display rows. */
-export const tokenRowsOf = (
-    t: DevicesTranslate,
-    format: DevicesFormatter,
-    tokens: ReadonlyArray<RawMcpToken>,
-    revokingId: string | undefined,
-): ReadonlyArray<TokenRow> =>
-    tokens.map((token) => {
-        const hint = token.hint
-        const created = format.dateTime(new Date(token.createdAt), { dateStyle: "short" })
-        return {
-            id: token.id,
-            name: token.name,
-            detail:
-                token.lastUsedAt === null
-                    ? t("tokenNeverUsed", { hint, created })
-                    : t("tokenUsed", {
-                          hint,
-                          created,
-                          when: format.relativeTime(new Date(token.lastUsedAt), NOW()),
-                      }),
-            isRevoking: revokingId === token.id,
-        }
-    })
+/** Whether Premium holds more machines than the learner's plan does. */
+export const canUpgrade = (allowance: RelayDeviceAllowance): boolean =>
+    allowance.deviceLimit < allowance.premiumDeviceLimit
 
-/** Builds the header meta string for the active tab. */
+/** The line under the title: the machines used out of the limit the server states, and what the CLI does. */
 export const metaOf = (
     t: DevicesTranslate,
-    tab: DevicesTab,
     count: number | undefined,
-    limit: number,
-    plan: string,
-    mcpCount: number,
-    tokenLimit: number,
-): string => {
-    if (tab !== "devices") return t("metaMcp", { count: mcpCount, limit: tokenLimit, text: t("mcpSub") })
-    return count === undefined ? t("pageSub") : t("metaDevices", { count, limit, plan, text: t("pageSub") })
+    allowance: RelayDeviceAllowance | undefined,
+): string =>
+    count === undefined || allowance === undefined
+        ? t("pageSub")
+        : t("metaDevices", {
+              count,
+              limit: allowance.deviceLimit,
+              plan: canUpgrade(allowance) ? t("planFree") : t("planPremium"),
+              text: t("pageSub"),
+          })
+
+/** The words under the list: how many places are left, and what Premium adds; none until the server said the limits. */
+export const captionOf = (
+    t: DevicesTranslate,
+    count: number,
+    allowance: RelayDeviceAllowance | undefined,
+): string | undefined => {
+    if (allowance === undefined) return undefined
+    const { deviceLimit: limit, premiumDeviceLimit: premium } = allowance
+    if (canUpgrade(allowance)) return t("captionFree", { limit, premium })
+    return count >= limit ? t("captionFull", { limit }) : t("captionLeft", { left: limit - count, limit })
+}
+
+/** The notice of a pairing the plan has no room for, in the limits the server states. */
+const limitLabelsOf = (
+    t: DevicesTranslate,
+    allowance: RelayDeviceAllowance | undefined,
+): Pick<DevicesLabels, "limitTitle" | "limitText"> => {
+    if (allowance === undefined) return { limitTitle: t("error.deviceLimit"), limitText: undefined }
+    const { deviceLimit: limit, premiumDeviceLimit: premium } = allowance
+    return canUpgrade(allowance)
+        ? { limitTitle: t("limitTitle", { limit }), limitText: t("limitText", { premium }) }
+        : { limitTitle: t("captionFull", { limit }), limitText: undefined }
 }
 
 /** Builds the fixed label bundle for {@link DevicesPairBase}. */
-export const devicesLabelsOf = (t: DevicesTranslate): DevicesLabels => ({
+export const devicesLabelsOf = (t: DevicesTranslate, allowance: RelayDeviceAllowance | undefined): DevicesLabels => ({
     pageTitle: t("pageHeading"),
-    devicesTab: t("devicesTab"),
-    mcpTab: t("mcpTab"),
-    tabsLabel: t("tabsLabel"),
     connect: t("connect"),
     connectNewTitle: t("connectNewTitle"),
     pairedTitle: t("pairedTitle"),
@@ -141,6 +128,8 @@ export const devicesLabelsOf = (t: DevicesTranslate): DevicesLabels => ({
     rulesTitle: t("rulesTitle"),
     installTitle: t("install.title"),
     installErrorsTitle: t("install.errorsTitle"),
+    guideLabel: t("guideLabel"),
+    connectMoreTitle: t("connectMoreTitle"),
     allowed: t("allowed"),
     denied: t("denied"),
     closeLabel: t("closeLabel"),
@@ -155,46 +144,12 @@ export const devicesLabelsOf = (t: DevicesTranslate): DevicesLabels => ({
     confirm: t("confirm"),
     confirming: t("confirming"),
     cancel: t("cancel"),
-    limitTitle: t("limitTitle"),
-    limitText: t("limitText"),
+    ...limitLabelsOf(t, allowance),
     plansLabel: t("plansLabel"),
-    mcpAskTitle: t("mcpAskTitle"),
-    mcpAskText: t("mcpAskText"),
-    mcpTokensTitle: t("mcpTokensTitle"),
-    mcpTokensEmpty: t("mcpTokensEmpty"),
-    mcpCreate: t("mcpCreate"),
-    mcpCreateTitle: t("mcpCreateTitle"),
-    mcpCreateHint: t("mcpCreateHint"),
-    mcpNameLabel: t("mcpNameLabel"),
-    mcpNamePlaceholder: t("mcpNamePlaceholder"),
-    mcpCreating: t("mcpCreating"),
-    mcpCreatedTitle: t("mcpCreatedTitle"),
-    mcpCreatedHint: t("mcpCreatedHint"),
-    mcpDismiss: t("mcpDismiss"),
+    connectAiTitle: t("connectAiTitle"),
+    connectAiText: t("connectAiText"),
+    connectAiAction: t("connectAiAction"),
     copy: t("copy"),
     copied: t("copied"),
     copyFailed: t("copyFailed"),
 })
-
-/** Builds the relay installation guide steps and common errors. */
-export const installOf = (t: DevicesTranslate): DevicesInstallGuide => ({
-    steps: INSTALL_STEPS.map((key) => ({
-        title: t(`install.steps.${key}.title`),
-        command: t(`install.steps.${key}.command`),
-        note: t(`install.steps.${key}.note`),
-    })),
-    errors: INSTALL_ERRORS.map((key) => ({
-        id: key,
-        title: t(`install.errors.${key}.title`),
-        note: t(`install.errors.${key}.note`),
-    })),
-})
-
-/** Builds the CLI permission rules list. */
-export const rulesOf = (t: DevicesTranslate): ReadonlyArray<DevicesRule> =>
-    (["run", "send", "relay", "prove", "files"] as const).map((key) => ({
-        id: key,
-        text: t(`rule.${key}.text`),
-        note: t.has(`rule.${key}.note`) ? t(`rule.${key}.note`) : undefined,
-        isAllowed: key === "run" || key === "send" || key === "relay",
-    }))

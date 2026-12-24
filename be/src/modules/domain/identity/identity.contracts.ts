@@ -13,9 +13,6 @@ export interface IdentityPrincipal {
     readonly email: string | null
 }
 
-/** The email claim of a verified access token, when the token carries one. */
-export type OptionalTokenEmail = string | undefined
-
 declare module "express-serve-static-core" {
     /** The request carries the separate principals established by the identity guards. */
     interface Request {

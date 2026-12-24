@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common"
+import { AccountCliModule } from "./account/account.module"
 import { CareerCliModule } from "./career/career.module"
 import { ConfigurableModuleClass } from "./cli.module-definition"
+import { CourseCliModule } from "./course/course.module"
 import { EntitlementCliModule } from "./entitlement/entitlement.module"
 import { DataCliModule } from "./data/data.module"
 import { McpCliModule } from "./mcp/mcp.module"
@@ -16,6 +18,8 @@ import { ReviewCliModule } from "./review/review.module"
         PracticeCliModule.register({}),
         ReviewCliModule.register({}),
         CareerCliModule.register({}),
+        CourseCliModule.register({}),
+        AccountCliModule.register({}),
         EntitlementCliModule.register({}),
         PurchaseCliModule.register({}),
         DataCliModule.register({}),

@@ -1,0 +1,102 @@
+schema: 2
+kind: page
+title: Duyệt kinh nghiệm
+area: career
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/review-queue/page.tsx
+at: /review-queue
+parts:
+  header:
+    title: Dải đầu trang
+    why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt. Câu phụ chỉ hiện khi có mục quá hạn.
+    place: frame
+  filter:
+    title: Lọc hàng chờ
+    why: Chờ duyệt, Quá hạn, Chưa giao là giá trị của một ô chọn có số đếm, đặt ngay trên danh sách nó
+      lọc. Khi không bộ lọc nào còn mục thì không vẽ.
+    place: frame
+  queue:
+    title: Hàng chờ
+    why: "Người duyệt đến để chọn mục: mỗi mục một hàng với hạn duyệt, bấm để xem bảng duyệt bên cạnh."
+    place: open
+  panel:
+    title: Bảng duyệt
+    why: Mục đang chọn cần quyết định ngay cạnh danh sách; phần bổ trợ gập sẵn.
+    place: open
+  reviewers:
+    title: Người duyệt (thầy)
+    why: "Việc riêng của thầy nên nằm ở tab khác: danh sách người duyệt, mỗi hàng một nút Kết thúc, lệnh
+      chỉ định mở hộp thoại."
+    place: open
+shapes:
+  work:
+    title: Danh sách cạnh chi tiết
+    has:
+      - header
+      - filter
+      - queue
+      - panel
+    loading: true
+    data: career/review-queue-work
+  rows:
+    title: Danh sách người duyệt
+    has:
+      - header
+      - reviewers
+    data: career/review-queue-rows
+considered:
+  - option: Ở 390 giữ bảng duyệt trên danh sách
+    chosen: false
+    why: Người duyệt đến để chọn mục; danh sách là việc đầu tiên, và trang con career/review-item đã có
+      sẵn bảng duyệt.
+  - option: Coi mã HV-… là ẩn danh có chủ ý
+    chosen: false
+    why: Canvas đã duyệt hiện tên người học cho người duyệt; nếu ẩn danh là luật mới thì cần ghi vào
+      screen.yaml.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:32.129Z
+      shots:
+        work.1440: 1be800dbe34dd91ad72eea82d36805f7c75ec2178cf8cc31a165a0fdc8e0ca39
+        work.390: d21ec2596d04be439c8027d4319d38258657a15ff909e93d88103c6d17f567dc
+        rows.1440: 644e9347bfe57539246dd6014e1e78e545561f97a27a2bb8855e52d4d4ffb840
+        rows.390: d2448db22b718abf4f7bdabc4578f0182efe88e98506e75657b7d79cb272496c
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:57:56.118Z
+      shots:
+        work.1440: faf331c30d348b7789091f2a428f3b45790d3d57fd6b31b2bd191cedcf03f189
+        work.390: d5e33f63a17799d3b4f4ad2b1e8058ac81dcc431d23504c642d95ea079e679c5
+        rows.1440: 594528e2500b8dc4fb681f265a4386847727dd7f77e72e8b566b9d3e248ba51c
+        rows.390: d2448db22b718abf4f7bdabc4578f0182efe88e98506e75657b7d79cb272496c
+      findings:
+        - shape: work
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tab Hàng đợi đang chọn rồi ngay dưới lại có tiêu đề Hàng đợi duyệt.
+          root: page
+          verdict: fixed
+          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
+        - shape: rows
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tab Người duyệt đang chọn rồi ngay dưới lại có tiêu đề Người duyệt.
+          root: page
+          verdict: fixed
+          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
+    - n: 3
+      at: 2026-12-23T09:57:32.516Z
+      shots:
+        work.1440: c2b98b649602fde3488aaaa08812f70285a30025c4a4d5c5f461c0c907e76b9d
+        work.390: 75d7922bad7bbc502f9d60d73907f6cd652e2e04c2916a88eefa04a3bbec4e66
+        rows.1440: 2638dd6ae0f38e26b853d29e2ebd48b52817f04e485101b0ecb92a8d8c7e803f
+        rows.390: 2abb9afdfd41042b9295eaeb740832344ecc109d89a96518516a4077362a0a8f
+      findings: []
+    - n: 4
+      at: 2026-12-23T10:12:56.161Z
+      shots:
+        work.1440: d21ac1728b5be188feb0157899990144342d76429fe79fdc842131eb4738aab0
+        work.390: dccd3d1f570852ae7648a8b7e013b7ff218ae66137b6ffa8a91e72a184d967ea
+        rows.1440: 2638dd6ae0f38e26b853d29e2ebd48b52817f04e485101b0ecb92a8d8c7e803f
+        rows.390: 2abb9afdfd41042b9295eaeb740832344ecc109d89a96518516a4077362a0a8f
+      findings: []

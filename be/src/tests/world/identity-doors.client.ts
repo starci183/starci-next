@@ -74,12 +74,15 @@ const LEARNING_WINDOWS = sql`DELETE FROM http_security_rate_windows`
 const ATTEMPTS = sql`DELETE FROM identity.identity_attempts`
 const ACTIVE_SESSIONS = sql`SELECT count(*)::int AS n FROM identity.identity_sessions`
 
-/** The `name=value` pair of the refresh cookie in a Set-Cookie header (one value or a joined list). */
+/**
+ * The `name=value` pair a browser keeps of the refresh cookie in a Set-Cookie header (one value or a joined list): a sign-in first clears
+ * the older copies, with an empty value, and then sets the live one.
+ */
 const refreshPair = (setCookie: string | undefined): string =>
     (setCookie ?? "")
         .split(/, (?=[A-Za-z_-]+=)/u)
-        .find((cookie) => cookie.startsWith("refresh_token="))
-        ?.split(";")[0] ?? ""
+        .map((cookie) => cookie.split(";")[0] ?? "")
+        .find((pair) => /^refresh_token=.+/u.test(pair)) ?? ""
 
 const undeclared = (detail: string): Promise<never> =>
     Promise.reject(new TestWorldError({ code: TestWorldErrorCode.NotDeclared, params: { detail } }))

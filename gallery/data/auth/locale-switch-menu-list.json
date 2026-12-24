@@ -1,0 +1,8 @@
+{
+  "guest": true,
+  "actions": [
+    {
+      "click": "button[aria-label='Ngôn ngữ']"
+    }
+  ]
+}

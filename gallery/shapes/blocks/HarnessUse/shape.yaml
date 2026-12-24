@@ -1,0 +1,84 @@
+schema: 2
+kind: block
+title: "Harness: phần Xài"
+area: harness
+source: fe/apps/app/src/components/blocks/HarnessUse
+at: /harness/use
+questions:
+  - Máy mình dùng được chưa?
+  - Thiếu gì và sửa sao?
+  - Nên đọc bài nào?
+parts:
+  crumbs:
+    title: Đường dẫn
+  intro:
+    title: Tiêu đề, không có mô tả
+  tabs:
+    title: Bốn tab Tổng quan, Build, Xài, Docs
+  tool:
+    title: Công cụ bạn dùng, hai lựa chọn mở sẵn có logo
+    actions:
+      - Chọn công cụ
+  verdict:
+    title: Câu trả lời của lần kiểm máy, điều kiện hỏng kèm cách sửa đứng trước
+    was:
+      - doctor-head
+      - unmet
+    actions:
+      - Xem cách sửa
+  also-failing:
+    title: Các điều kiện khác chưa đạt
+    actions:
+      - Mở bài sửa
+  command:
+    title: Lệnh kiểm tra có nút sao chép và giờ chạy gần nhất
+    actions:
+      - Sao chép lệnh
+  rest:
+    title: Hàng gấp Điều kiện còn lại
+    actions:
+      - Mở hàng
+  guides:
+    title: Danh sách hướng dẫn, bài sửa lỗi đang gặp đứng đầu
+    actions:
+      - Mở bài
+  trials-link:
+    title: Link sang trang Bẫy thử agent
+    was:
+      - trials
+    actions:
+      - Mở trang Bẫy thử agent
+  nothing:
+    title: Một lời báo cho cả trang khi công cụ chưa có gì
+    was:
+      - no-condition
+      - no-guide
+    actions:
+      - Xem công cụ kia
+      - Mở trang Bẫy thử agent
+shapes:
+  attention:
+    title: Máy còn một điều kiện chưa đạt
+    has: [crumbs, intro, tabs, tool, verdict, command, rest, guides, trials-link]
+    covers:
+      - không hỏng gì, còn điều kiện chưa chạy
+      - mọi điều kiện đã đạt
+      - chưa kiểm máy lần nào
+    loading: true
+    data: harness/harness-use-attention
+  several:
+    title: Máy còn nhiều điều kiện chưa đạt
+    has: [crumbs, intro, tabs, tool, verdict, also-failing, command, rest, guides, trials-link]
+    data: harness/harness-use-several
+  empty:
+    title: Công cụ chưa có nội dung
+    has: [crumbs, intro, tabs, tool, nothing]
+    data: harness/harness-use-empty
+considered:
+  - option: Mỗi điều kiện hỏng một Alert có nút chính riêng
+    chosen: false
+    why: Ba lỗi thì có ba nút chính, không biết bấm nút nào trước
+  - option: Lỗi đầu tiên có bài sửa là Alert, các lỗi khác là danh sách dẫn tới bài sửa
+    chosen: true
+    why: Trang giữ một nút chính mà không giấu lỗi nào
+review: null

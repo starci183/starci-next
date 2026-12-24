@@ -1,0 +1,75 @@
+schema: 2
+kind: page
+title: Harness, bài giải thích
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/docs/[doc]/page.tsx
+at: /harness/docs/[doc]
+workspace: "Bài đọc ba cột: danh sách bài, nội dung, mục lục"
+parts:
+  head:
+    title: Đường dẫn, tiêu đề, bốn tab
+    why: Biết đang đọc bài nào
+    place: frame
+    was:
+      - s1
+  nav:
+    title: Danh sách bài
+    why: Cột chọn
+    place: open
+    actions:
+      - Mở bài khác
+  body:
+    title: Nội dung bài
+    why: Việc chính
+    place: open
+    was:
+      - s2
+    actions:
+      - Sao chép lệnh
+  outline:
+    title: Trong bài này
+    why: Nhảy tới mục
+    place: open
+    actions:
+      - Nhảy tới mục
+shapes:
+  article:
+    title: Bài giải thích
+    has:
+      - head
+      - nav
+      - body
+      - outline
+    loading: true
+    at: /harness/docs/vong-lap-agent
+    data: harness/harness-doc-article-shape
+considered:
+  - option: "Ba ngăn đọc một lần: danh sách bài, thân bài, mục lục bài; lỗi chỉ hiện một thông báo."
+    chosen: false
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: giữ ba cột đọc"
+    chosen: true
+    why: Trang đã đúng quy tắc, chỉ đổi dòng rỗng thành thông báo một dòng
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:31.731Z
+      shots:
+        article.1440: c3d2c22e1c0652ef35e33912f45ee0c99d42b8b0b7264c6620b0cff33a09d352
+        article.390: 1efc11318e76079c9f55d71055fdc70544a3bf059172ca5038fcae3a5f6e09e2
+      findings:
+        - shape: article
+          law: contexts/ui/content.md
+          says: 'Dữ liệu mẫu: bài "Vòng lặp của một agent" lại có thân bài về hook, và mục "Thêm hook" không
+            có bước thêm nào mà đã bảo kiểm tra "hook vừa thêm" (1440 và 390).'
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-23T10:12:57.195Z
+      shots:
+        article.1440: 5704708f4f65e7d6b13725f57d0572ed25bd6c25d93f5889a2c43847eb49d4bb
+        article.390: 0fb26c77d862b9a5a620cc2c881492726830583e0001bcbaee1fb39ce6b618eb
+      findings: []
