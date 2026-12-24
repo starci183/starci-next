@@ -23,7 +23,11 @@ const cellKindOf = (
 const MARK_OF_CELL = { passed: "done", failed: "error", running: "running", waiting: undefined } as const
 
 /** Builds the hidden grader matrix view for a lab submission. */
-export const matrixOf = (lab: CourseLabRead, words: CourseLabWords, isGradingNow: boolean): LabMatrixView | undefined => {
+export const matrixOf = (
+    lab: CourseLabRead,
+    words: CourseLabWords,
+    isGradingNow: boolean,
+): LabMatrixView | undefined => {
     const matrix = lab.matrix
     if (matrix === null) return undefined
     const verdicts = new Map((lab.latestSubmission?.tests ?? []).map((test) => [test.id, test.passed]))
@@ -53,8 +57,7 @@ export const submissionOf = (
     const latest = lab.latestSubmission
     if (latest === null) return undefined
     const text = words.submit
-    if (isGradingNow)
-        return { outcome: "waiting", title: text.waitingTitle, description: text.waitingNote, failed: [] }
+    if (isGradingNow) return { outcome: "waiting", title: text.waitingTitle, description: text.waitingNote, failed: [] }
     if (latest.status === "rejected")
         return {
             outcome: "rejected",
@@ -93,7 +96,8 @@ export const submitOf = (
             { id: "machine", label: text.checkMachine, isMet: !lab.connectionLost && device === "online" },
         ],
         isDisabled: reason !== "",
-        reason,
+        // The unticked line above already says that a case is still red: the command does not say it again.
+        reason: reason === text.reasonRed ? "" : reason,
         isPending: isSubmitting || isGradingNow,
     }
 }

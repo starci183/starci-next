@@ -14,7 +14,15 @@ import {
     type PageHeaderContent,
     type StepperStepState,
 } from "@starci/grammar/common"
-import { MilestonesCard, ProjectAside, ProjectStatus, ProjectsGlyph, RunsCard, SlotView, StateMark } from "@starci-next/ui"
+import {
+    MilestonesCard,
+    ProjectAside,
+    ProjectStatus,
+    ProjectsGlyph,
+    RunsCard,
+    SlotView,
+    StateMark,
+} from "@starci-next/ui"
 import {
     slotFrameOf,
     type ProjectDetailView,
@@ -23,39 +31,6 @@ import {
 } from "@/modules/types"
 
 export type { ProjectDetailBaseProps } from "@/modules/types"
-
-/** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
-const blank = (width: number): string => " ".repeat(width)
-
-/** The fake project with the geometry of a settled one, drawn as a skeleton while the first read runs. */
-export const PROJECT_DETAIL_PLACEHOLDER: ProjectDetailView = {
-    title: blank(10),
-    meta: `${blank(8)} · ${blank(8)}`,
-    state: { label: blank(6), state: undefined },
-    repo: blank(24),
-    repoLabel: blank(16),
-    milestones: [1, 2, 3].map((index) => ({
-        id: `placeholder-${index}`,
-        title: blank(10),
-        meta: blank(8),
-        percent: 0,
-        chip: { label: blank(6), state: undefined },
-        href: "",
-    })),
-    runs: [1, 2].map((index) => ({
-        id: `placeholder-${index}`,
-        kind: blank(8),
-        detail: blank(12),
-        verdict: { label: blank(6), state: undefined },
-        at: "",
-    })),
-    experience: [1, 2, 3].map((index) => ({ id: `placeholder-${index}`, title: blank(10), count: 0 })),
-    probes: [],
-    ci: { label: blank(6), state: undefined },
-    ciLine: blank(12),
-    deployedUrl: blank(20),
-    summaries: { probes: blank(8), runs: blank(12), experience: blank(10) },
-}
 
 /** The milestone to work on: the first one with a way in that is not finished. */
 const currentMilestoneOf = (view: ProjectDetailView) =>
@@ -94,12 +69,7 @@ const Attention = (props: ProjectDetailPartProps) => {
                 </Stack>
             )}
             {broken === undefined ? null : (
-                <Alert
-                    tone="negative"
-                    title={broken.title}
-                    description={broken.description}
-                    {...way}
-                />
+                <Alert tone="negative" title={broken.title} description={broken.description} {...way} />
             )}
         </Stack>
     )
@@ -120,6 +90,8 @@ const Connect = (props: ProjectDetailPartProps) => {
             <Stepper
                 label={labels.connectTitle}
                 currentStepId={`step-${done}`}
+                // across, a phone names only the current step; down, every step keeps its name
+                orientation="vertical"
                 steps={labels.connectSteps.map((label, index) => ({
                     id: `step-${index}`,
                     label,
@@ -144,7 +116,11 @@ const Details = (props: ProjectDetailPartProps) => {
                 <Section ariaLabel={labels.probesTitle}>
                     <DescriptionList
                         layout="stacked"
-                        items={view.probes.map((probe) => ({ id: probe.id, term: <StateMark state={probe.chip.state} label={probe.chip.label} />, description: probe.text }))}
+                        items={view.probes.map((probe) => ({
+                            id: probe.id,
+                            term: <StateMark state={probe.chip.state} label={probe.chip.label} />,
+                            description: probe.text,
+                        }))}
                     />
                 </Section>
             ),
@@ -178,7 +154,11 @@ const Details = (props: ProjectDetailPartProps) => {
                 <Section ariaLabel={labels.flowTitle}>
                     <DescriptionList
                         layout="stacked"
-                        items={labels.connectFlow.map((box) => ({ id: box.title, term: box.title, description: box.note }))}
+                        items={labels.connectFlow.map((box) => ({
+                            id: box.title,
+                            term: box.title,
+                            description: box.note,
+                        }))}
                     />
                 </Section>
             ),
@@ -234,7 +214,10 @@ const headerOf = (props: ProjectDetailBaseProps, view?: ProjectDetailView, loadi
         title: view.title,
         breadcrumbs: {
             label: labels.breadcrumbs,
-            items: [...trail, { id: "project", ...(loading ? { label: "", isLoading: true as const } : { label: view.title }) }],
+            items: [
+                ...trail,
+                { id: "project", ...(loading ? { label: "", isLoading: true as const } : { label: view.title }) },
+            ],
         },
         meta: view.meta,
         status: <StateMark state={view.state.state} label={view.state.label} />,

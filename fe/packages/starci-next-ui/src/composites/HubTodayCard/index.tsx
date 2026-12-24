@@ -34,7 +34,7 @@ export type HubTodayRow = {
 /** What the today list is given. */
 type HubTodayCardProps = {
     readonly label: string
-    /** The muted line under the list: how many things are left to keep the streak. */
+    /** The muted line under the list: what keeps the streak. */
     readonly summary: string
     /** The first thing left today, or undefined when today is already done. */
     readonly next: HubNextView | undefined
@@ -66,7 +66,7 @@ const rowsOf = (props: HubTodayCardProps): ReadonlyArray<ListRowData> => [
 
 /**
  * The one list of today: the next thing first with the page's primary command, then the other things left, one navigation row each,
- * with the count line as the caption. When nothing is left, the all-clear line stands in its place and offers no command.
+ * with the streak line as the caption. When nothing is left, the all-clear line stands in its place and offers no command.
  */
 export const HubTodayCard = (props: HubTodayCardProps) => (
     <Section

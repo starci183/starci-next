@@ -90,7 +90,7 @@ const DoctorPanel = (props: DoctorPanelProps) => {
                     items={[
                         {
                             id: "others",
-                            title: labels.doctorOthersTitle,
+                            title: props.view.isEveryCondition ? labels.conditionsTitle : labels.doctorOthersTitle,
                             summary: props.view.othersSummary,
                             content: (
                                 <DescriptionList

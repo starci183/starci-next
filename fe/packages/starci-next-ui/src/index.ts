@@ -25,8 +25,8 @@ export {
     LanguageGlyph,
     LearnGlyph,
     LockIcon,
+    MenuGlyph,
     MoonGlyph,
-    MoreGlyph,
     PathGlyph,
     PlanGlyph,
     PracticeGlyph,
@@ -127,7 +127,7 @@ export type {
     LessonLabActions,
     LessonLabLabels,
 } from "./composites/LessonLabPanel"
-export { DoneIcon, PreviewTickGlyph } from "./leaves/Icon"
+export { DoneIcon, PreviewLogo, PreviewTickGlyph } from "./leaves/Icon"
 export { AuthSentSteps } from "./composites/AuthSentSteps"
 export { AuthNewLinkForm } from "./composites/AuthNewLinkForm"
 export type { AuthNewLinkFormView, AuthNewLinkNotice } from "./composites/AuthNewLinkForm"

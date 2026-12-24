@@ -168,17 +168,21 @@ const Body = (props: AuthPanelBaseProps) => {
 }
 
 /**
- * The head of the panel. In the sign-in modal the details form of the sign-in mode draws none: the dialog's title already says
- * "sign in to continue" and the submit says the rest.
+ * The head of the panel. In the sign-in modal the dialog's title is the only heading (it follows the step), so the panel adds
+ * just the support line, and none on the first sign-in, where the submit says the rest.
  */
-const Head = (props: Pick<AuthPanelBaseProps, "shape" | "props">) =>
-    props.props.isEmbedded && props.shape === "signIn" ? null : (
-        <AuthCardHeading
-            title={props.props.title}
-            subtitle={renderSubtitle(props.props.subtitle)}
-            level={props.props.isEmbedded ? 2 : 1}
-        />
-    )
+const Head = (props: Pick<AuthPanelBaseProps, "shape" | "props">) => {
+    if (!props.props.isEmbedded)
+        return <AuthCardHeading title={props.props.title} subtitle={renderSubtitle(props.props.subtitle)} level={1} />
+    switch (props.shape) {
+        case "signIn":
+            return null
+        case "signUp":
+        case "forgot":
+        case "sent":
+            return <Text tone="muted">{renderSubtitle(props.props.subtitle)}</Text>
+    }
+}
 
 /**
  * The sign-in panel of ui.identity.sign-in, on the ground with no card round it (the entry frame and the dialog own its measure):

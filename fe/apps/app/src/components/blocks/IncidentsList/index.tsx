@@ -18,7 +18,7 @@ export const IncidentsList = () => {
                 slot: mapSlot(slotOfSwr(read), (rows) => ({
                     facts: [
                         t("factLessons", { count: rows.length }),
-                        t("factAuthored", { count: authoredCountOf(rows) }),
+                        ...(authoredCountOf(rows) > 0 ? [t("factAuthored", { count: authoredCountOf(rows) })] : []),
                     ],
                     groups: incidentGroupsOf(rows, words),
                 })),

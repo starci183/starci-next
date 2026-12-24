@@ -9,10 +9,11 @@ parts:
     title: "Đầu trang: Luyện code"
     shows: "Đầu trang: Luyện code"
     why: Tên trang, số pattern, số bài, số Accepted và lệnh làm bài tiếp theo; khi có bài dở lệnh này
-      lùi về viền, trùng bài thì ẩn.
+      lùi về viền và ghi tên bài nó mở, trùng bài thì ẩn.
     place: frame
     actions:
       - Làm bài tiếp theo
+      - "Làm bài: <tên bài> (khi có bài dở)"
       - Bắt đầu với pattern đầu tiên
   resume:
     title: Đang làm dở

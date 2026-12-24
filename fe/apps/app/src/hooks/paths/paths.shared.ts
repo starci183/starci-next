@@ -25,11 +25,11 @@ export type PathsScreen = {
 type PathsLabelSetIntro = { readonly title: string; readonly description: string }
 
 type PathsLabelSetSwitchConfirm = {
-        readonly title: string
-        readonly body: string
-        readonly confirm: string
-        readonly cancel: string
-    }
+    readonly title: string
+    readonly body: string
+    readonly confirm: string
+    readonly cancel: string
+}
 
 /** The fixed words of the goal screen, resolved from the `app.paths` catalog. */
 export type PathsLabelSet = {
@@ -77,7 +77,6 @@ export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen
             id: path.pathId,
             title: path.title,
             pitch: path.pitch,
-            done: path.done,
             checks: path.checks.map((check) => ({ text: check.text })),
             stages: shownStagesOf(path).map((stage) => ({
                 id: stage.stageId,

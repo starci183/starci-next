@@ -13,10 +13,12 @@ parts:
     title: lời hứa
   done-outcome:
     title: Đích của lộ trình
+    why: Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ
+    place: omitted
   checks:
     title: Cách tính là xong kèm các mục
   stages:
-    title: Các chặng với liên kết từng bước và nhãn phần
+    title: Các chặng với liên kết từng bước (có mũi tên) và nhãn phần
   choose-button:
     title: nút Chọn lộ trình
   sign-in-choose-button:
@@ -32,7 +34,6 @@ shapes:
       - title
       - close
       - pitch
-      - done-outcome
       - checks
       - stages
       - choose-button
@@ -43,7 +44,6 @@ shapes:
       - title
       - close
       - pitch
-      - done-outcome
       - checks
       - stages
       - sign-in-choose-button
@@ -54,7 +54,6 @@ shapes:
       - title
       - close
       - pitch
-      - done-outcome
       - checks
       - stages
       - current-badge
@@ -65,13 +64,17 @@ shapes:
       - title
       - close
       - pitch
-      - done-outcome
       - checks
       - stages
       - refusal
       - choose-button
     data: paths/paths-choose-detail-refused
-considered: []
+considered:
+  - {
+      option: Nhắc lại đích của lộ trình trong hộp thoại,
+      chosen: false,
+      why: "Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ",
+    }
 review:
   builder: claude-sonnet-5-6
   reviewer: claude-sonnet-5-6

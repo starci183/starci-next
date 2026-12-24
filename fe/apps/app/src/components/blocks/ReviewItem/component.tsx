@@ -26,7 +26,6 @@ export const REVIEW_ITEM_PLACEHOLDER: ReviewPreviewView = {
     history: [{ id: "placeholder", text: "xxxxxx", note: undefined }],
     evidenceLine: "xxxxxxxxxxxx",
     gradeLine: "xxxxxxxxxxxx",
-    gradeSummary: "",
     defenseSummary: "",
     historySummary: "",
 }

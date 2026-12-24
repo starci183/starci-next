@@ -11,7 +11,7 @@ parts:
   learn-item:
     title: mục Học
   area-group:
-    title: "Nhóm Khu vực học: Essentials, Dự án (có khoá khi chưa có Premium), Harness"
+    title: "Nhóm Phần học: Essentials, Dự án (có khoá khi chưa có Premium), Harness"
     was:
       - projects-co-khoa-khi-chua
       - harness

@@ -83,7 +83,7 @@ export const itemScreenOf = (
 }
 
 const summaryLineOf = (last: ReviewTally["last"], isAllDone: boolean, t: ReviewWords["t"]): string => {
-    if (last === undefined) return t("session.summaryRemaining", { count: 0 })
+    if (last === undefined) return t("session.summaryRemaining")
     const key = isAllDone ? "session.summaryAllDone" : "session.summaryLeft"
     return t(key, { done: last.goal.done, daily: last.goal.daily, count: last.remainingToday })
 }

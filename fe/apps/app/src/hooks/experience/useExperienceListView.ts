@@ -46,7 +46,7 @@ type ExperienceCardContext = {
 const dateTextOf = (item: ItemRead, context: ExperienceCardContext): string => {
     const { copy, words } = context
     if (item.state === "verified" && item.signature) {
-        return copy.noteVerified(words.date(item.signature.signedAt), item.verificationCode)
+        return copy.noteVerified(words.date(item.signature.signedAt), words.role(item.signature.role))
     }
     if (item.state === "pending-review" && item.dueAt)
         return copy.noteSent(words.date(item.updatedAt), words.date(item.dueAt))
@@ -56,16 +56,12 @@ const dateTextOf = (item: ItemRead, context: ExperienceCardContext): string => {
     return copy.noteNone
 }
 
-/** The chips under a title: the proofs it rests on, then who signs a verified item. */
-const tagsOf = (item: ItemRead, context: ExperienceCardContext): ReadonlyArray<ExperienceChip> => [
-    ...item.evidence.map((evidence, index) => ({
+/** The chips under a title: the proofs it rests on. */
+const tagsOf = (item: ItemRead, context: ExperienceCardContext): ReadonlyArray<ExperienceChip> =>
+    item.evidence.map((evidence, index) => ({
         id: `${evidence.kind}-${index}`,
         label: context.words.evidence(evidence.kind),
-    })),
-    ...(item.state === "verified" && item.signature
-        ? [{ id: "signer", label: context.copy.signerChip(context.words.role(item.signature.role)) }]
-        : []),
-]
+    }))
 
 /** The chips of the AI's grade and of the defense questions of a graded item. */
 const gradeChipsOf = (item: ItemRead, copy: ExperienceListCopy): ReadonlyArray<ExperienceChip> => {

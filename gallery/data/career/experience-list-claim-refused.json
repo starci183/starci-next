@@ -44,7 +44,7 @@
               "defenseQuestions": [],
               "evidence": [
                 {
-                  "kind": "signed-ci"
+                  "kind": "ci-run"
                 }
               ],
               "verificationCode": "AB12-CD34-EF51",
@@ -73,7 +73,7 @@
               "defenseQuestions": [],
               "evidence": [
                 {
-                  "kind": "signed-ci"
+                  "kind": "ci-run"
                 }
               ],
               "verificationCode": "AB12-CD34-EF52",
@@ -99,7 +99,7 @@
               "defenseQuestions": [],
               "evidence": [
                 {
-                  "kind": "signed-ci"
+                  "kind": "ci-run"
                 }
               ],
               "verificationCode": "AB12-CD34-EF53",
@@ -128,7 +128,7 @@
               "defenseQuestions": [],
               "evidence": [
                 {
-                  "kind": "signed-ci"
+                  "kind": "ci-run"
                 }
               ],
               "verificationCode": "AB12-CD34-EF54",

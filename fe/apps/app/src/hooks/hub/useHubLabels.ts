@@ -43,7 +43,7 @@ export const useHubLabels = (status: string): HubLabelSet => {
             groupLabel: t("streak.goalLabel"),
             options: GOAL_CHOICES.map((days) => ({
                 id: String(days),
-                label: t("streak.goalOption", { count: days }),
+                label: String(days),
             })),
             save: t("streak.goalSave"),
             cancel: t("streak.goalCancel"),

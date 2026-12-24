@@ -62,7 +62,7 @@ const Body = (props: BodyProps) => {
 const headerOf = (props: ReviewSessionBaseProps): PageHeaderContent => ({
     title: props.props.labels.pageTitle,
     titleScale: "standard",
-    meta: props.props.labels.progressText,
+    ...(props.props.labels.progressText === "" ? {} : { meta: props.props.labels.progressText }),
     breadcrumbs: {
         label: props.props.labels.root,
         items: [
@@ -72,7 +72,7 @@ const headerOf = (props: ReviewSessionBaseProps): PageHeaderContent => ({
     },
 })
 
-/** The review session: progress, then one item at a time, or the summary. */
+/** The review session: progress and one item at a time, or the summary alone. */
 export const ReviewSessionBase = (props: ReviewSessionBaseProps) => {
     const { isLoading, header } = slotFrameOf(props.props.slot, props.props.placeholder, {
         header: () => headerOf(props),
@@ -91,11 +91,13 @@ export const ReviewSessionBase = (props: ReviewSessionBaseProps) => {
                 onRetry={props.on.retry}
                 render={(screen, loading) => (
                     <Stack gap="region">
-                        <Progress
-                            label={props.props.labels.progressLabel}
-                            value={props.props.percent}
-                            isLoading={loading}
-                        />
+                        {screen.kind === "summary" ? null : (
+                            <Progress
+                                label={props.props.labels.progressLabel}
+                                value={props.props.percent}
+                                isLoading={loading}
+                            />
+                        )}
                         <Body {...props} screen={screen} isLoading={loading} />
                     </Stack>
                 )}

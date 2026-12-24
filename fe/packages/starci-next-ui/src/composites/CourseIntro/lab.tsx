@@ -65,16 +65,20 @@ export const CourseIntroLab = (props: CourseIntroLabProps) => {
                         {view.more}
                     </Text>
                 )}
-                <Stack gap="identity" align="start">
-                    {view.start === "" ? null : (
-                        <Button variant={props.startVariant ?? "primary"} onPress={props.onStart}>
-                            {view.start}
-                        </Button>
-                    )}
-                    <Text role="caption" tone="muted">
-                        {view.caption}
-                    </Text>
-                </Stack>
+                {view.start === "" && view.caption === "" ? null : (
+                    <Stack gap="identity" align="start">
+                        {view.start === "" ? null : (
+                            <Button variant={props.startVariant ?? "primary"} onPress={props.onStart}>
+                                {view.start}
+                            </Button>
+                        )}
+                        {view.caption === "" ? null : (
+                            <Text role="caption" tone="muted">
+                                {view.caption}
+                            </Text>
+                        )}
+                    </Stack>
+                )}
             </Stack>
         </Section>
     )

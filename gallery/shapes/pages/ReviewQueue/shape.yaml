@@ -7,12 +7,12 @@ at: /review-queue
 parts:
   header:
     title: Dải đầu trang
-    why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt.
+    why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt. Câu phụ chỉ hiện khi có mục quá hạn.
     place: frame
   filter:
     title: Lọc hàng chờ
     why: Chờ duyệt, Quá hạn, Chưa giao là giá trị của một ô chọn có số đếm, đặt ngay trên danh sách nó
-      lọc.
+      lọc. Khi không bộ lọc nào còn mục thì không vẽ.
     place: frame
   queue:
     title: Hàng chờ

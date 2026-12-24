@@ -56,6 +56,8 @@ export type PublicCvScreenView = {
     readonly moreLabel: string
     /** The line under a short list that says the CV grows as lines are signed, or empty when the list is not short. */
     readonly growNote: string
+    /** What holds for every line, said once under the list title: the AI grading, and the proof when the lines share it. */
+    readonly proofNote: string
 }
 
 type PublicCvLabelsStepsItem = { readonly id: string; readonly label: string; readonly description: string }
@@ -68,6 +70,8 @@ export type PublicCvLabels = {
     readonly signIn: string
     readonly signInHref: string
     readonly verifiedBy: string
+    /** Stands in place of {@link verifiedBy} while the CV has no line. */
+    readonly unverified: string
     readonly share: string
     readonly linesTitle: string
     readonly note: string
@@ -76,7 +80,6 @@ export type PublicCvLabels = {
     readonly sourcesLabel: string
     readonly figuresLabel: string
     readonly verify: string
-    readonly aiText: string
     readonly whyTitle: string
     readonly steps: ReadonlyArray<PublicCvLabelsStepsItem>
     readonly whyNote: string

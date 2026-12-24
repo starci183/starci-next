@@ -90,11 +90,11 @@ export const reviewHubViewOf = (input: HubViewInput): ReviewHubView => {
     }
 }
 
-const stateLeadOf = (state: ReviewHubState, today: TodayData, t: HubTranslator): string => {
+/** The status sentence under the title. A finished or empty day has none: the figures and the notice below say it. */
+const stateLeadOf = (state: ReviewHubState, today: TodayData, t: HubTranslator): string | undefined => {
     if (state === "first") return t("metaNoDecks")
-    if (state === "due") return t("metaDue", { due: today.due, overdue: today.overdue })
-    if (state === "done") return t("metaDone", { done: today.goal.done, daily: today.goal.daily })
-    return t("metaNothing")
+    if (state === "due") return t("metaDue", { overdue: today.overdue })
+    return undefined
 }
 
 /** Builds the review hub header title, metadata summary, and primary CTA. */
@@ -110,13 +110,21 @@ export const reviewHubHeaderOf = (
         return {
             title,
             meta,
-            primary: { label: t("start", { count: today.items.length }), href: APP_ROUTES.reviewSession, intent: "commit" },
+            primary: {
+                label: t("start", { count: today.items.length }),
+                href: APP_ROUTES.reviewSession,
+                intent: "commit",
+            },
         }
     }
     if (view.state === "done") {
         const primary =
             today.newAvailable > 0
-                ? { label: t("startNew", { count: Math.min(5, today.newAvailable) }), href: APP_ROUTES.reviewSession, intent: "neutral" as const }
+                ? {
+                      label: t("startNew", { count: Math.min(5, today.newAvailable) }),
+                      href: APP_ROUTES.reviewSession,
+                      intent: "neutral" as const,
+                  }
                 : null
         return { title, meta, primary }
     }

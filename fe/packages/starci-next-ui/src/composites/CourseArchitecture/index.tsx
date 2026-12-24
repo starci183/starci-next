@@ -15,7 +15,6 @@ import type {
 export type {
     CourseArchitectureFileView,
     CourseArchitectureLabels,
-    CourseArchitectureRequestRowView,
     CourseArchitectureSegment,
     CourseArchitectureSituationView,
     CourseArchitectureStepView,
@@ -60,7 +59,11 @@ const FileCard = (props: FileCardProps) => {
             language={file.language}
             start={file.start}
             highlightLines={file.marked}
-            labels={{ copy: props.labels.codeCopy, copied: props.labels.codeCopied, copyError: props.labels.codeCopyFailed }}
+            labels={{
+                copy: props.labels.codeCopy,
+                copied: props.labels.codeCopied,
+                copyError: props.labels.codeCopyFailed,
+            }}
             note={file.note === "" ? undefined : file.note}
             isLoading={props.isLoading}
         />
@@ -113,16 +116,6 @@ const CodeSection = ({ view, labels, isLoading }: CodeSectionProps) => (
                 <FileCard key={file.id} file={file} labels={labels} isLoading={isLoading} />
             ))}
         </Stack>
-        <Section sublabel={labels.requestsLabel} isLoading={isLoading}>
-                <ItemLines
-                    lines={view.requests.map((row) => ({
-                        id: row.id,
-                        mark: <IconTile step={Number(row.n)} tone="neutral" {...ITEM_TILE} />,
-                        title: <Code>{row.endpoint}</Code>,
-                        description: row.call === "" ? row.does : `${row.does} · ${row.call}`,
-                    }))}
-                />
-        </Section>
     </Stack>
 )
 
@@ -131,9 +124,16 @@ export const CourseArchitecture = (props: CourseArchitectureProps) => {
     const { view, labels } = props
     const isLoading = props.isLoading === true
     if (!view.hasArchitecture && !isLoading) {
-        return <Text as="p" tone="muted">{labels.empty}</Text>
+        return (
+            <Text as="p" tone="muted">
+                {labels.empty}
+            </Text>
+        )
     }
-    const flowMarks = narrationTermsOf(view.flow.map((step) => step.text), view.terms)
+    const flowMarks = narrationTermsOf(
+        view.flow.map((step) => step.text),
+        view.terms,
+    )
     const whyMarks = narrationTermsOf([view.why], view.terms)
     const diagramWords = {
         calls: labels.diagramCalls,
@@ -171,10 +171,20 @@ export const CourseArchitecture = (props: CourseArchitectureProps) => {
             <CodeSection view={view} labels={labels} isLoading={isLoading} />
             <Stack gap="section">
                 <Section title={labels.situationsTitle} headingLevel={2} isLoading={isLoading}>
-                    <Text as="p" tone="muted">{labels.situationsNote}</Text>
+                    <Text as="p" tone="muted">
+                        {labels.situationsNote}
+                    </Text>
                 </Section>
-                    <SituationList title={labels.situationsHappy} rows={view.situations.filter((each) => each.isNormal)} isLoading={isLoading} />
-                    <SituationList title={labels.situationsUnhappy} rows={view.situations.filter((each) => !each.isNormal)} isLoading={isLoading} />
+                <SituationList
+                    title={labels.situationsHappy}
+                    rows={view.situations.filter((each) => each.isNormal)}
+                    isLoading={isLoading}
+                />
+                <SituationList
+                    title={labels.situationsUnhappy}
+                    rows={view.situations.filter((each) => !each.isNormal)}
+                    isLoading={isLoading}
+                />
             </Stack>
         </Stack>
     )

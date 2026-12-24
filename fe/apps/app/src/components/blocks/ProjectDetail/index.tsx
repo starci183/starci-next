@@ -6,7 +6,8 @@ import { isProjectMissing, useProjectActions, type ProjectIssue } from "@/hooks/
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryProjectSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { PROJECT_DETAIL_PLACEHOLDER, ProjectDetailBase } from "./component"
+import { PROJECT_DETAIL_PLACEHOLDER } from "@/modules/types"
+import { ProjectDetailBase } from "./component"
 
 type Translate = ReturnType<typeof useTranslations>
 

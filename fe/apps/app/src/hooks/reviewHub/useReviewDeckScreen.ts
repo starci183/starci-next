@@ -58,19 +58,16 @@ type ReviewDeckScreenPropsPrimary2 = { readonly label: string; readonly isPendin
 type ReviewDeckScreenOn = { readonly retry: () => void; readonly add: () => void; readonly remove: () => void }
 
 type ReviewDeckScreenProps = {
-        readonly slot: DataSlot<ReviewDeckView>
-        readonly placeholder: ReviewDeckView
-        readonly slotLabels: SlotLabels
-        readonly labels: ReviewDeckLabels
-        readonly primary:
-            | ReviewDeckScreenPropsPrimary
-            | ReviewDeckScreenPropsPrimary2
-            | ReviewDeckScreenPropsPrimary3
-        readonly rootHref: string
-        readonly decksHref: string
-        readonly isRemoving: boolean
-        readonly isFailed: boolean
-    }
+    readonly slot: DataSlot<ReviewDeckView>
+    readonly placeholder: ReviewDeckView
+    readonly slotLabels: SlotLabels
+    readonly labels: ReviewDeckLabels
+    readonly primary: ReviewDeckScreenPropsPrimary | ReviewDeckScreenPropsPrimary2 | ReviewDeckScreenPropsPrimary3
+    readonly rootHref: string
+    readonly decksHref: string
+    readonly isRemoving: boolean
+    readonly isFailed: boolean
+}
 
 /** The deck screen: the deck, its commands and where a change stands. */
 export type ReviewDeckScreen = {
@@ -101,7 +98,6 @@ const deckViewOf = (
     return {
         title: deck.title,
         meta: [
-            t("cards", { count: deck.cardCount }),
             difficulties[deck.difficulty.toLowerCase()] ?? deck.difficulty,
             ...deck.track.map((each) => trackTitle(each)),
             trackTitle(deck.course.replace(/^\d+-/, "").replaceAll("-", " ")),

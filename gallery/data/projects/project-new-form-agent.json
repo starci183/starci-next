@@ -42,7 +42,7 @@
               {
                 "id": "m2",
                 "title": "Không trừ tiền hai lần",
-                "conceptCount": 4,
+                "conceptCount": 3,
                 "provedCount": 1,
                 "state": "in-progress",
                 "locked": false
@@ -124,7 +124,7 @@
             {
               "id": "m2",
               "title": "Không trừ tiền hai lần",
-              "conceptCount": 4,
+              "conceptCount": 3,
               "provedCount": 1,
               "state": "in-progress",
               "locked": false

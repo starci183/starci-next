@@ -8,27 +8,8 @@ import { termsOf } from "./narration"
 /** The architecture the record carries for the Architecture page. */
 type RecordArchitecture = NonNullable<CourseLessonRecord["architecture"]>
 
-/** One learner file of the record's architecture. */
-type RecordFile = RecordArchitecture["files"][number]
-
 /** An HTTP request written in a sentence (`POST /checkout`): its method and path. */
 const REQUEST_IN_TEXT = /\b(GET|POST|PUT|PATCH|DELETE)\s+(\/[\w\-/:{}]*)/u
-
-const isIdentChar = (ch: string): boolean => /[\w$.]/u.test(ch)
-
-/** The first dotted call on a line of code (`ctx.payments.charge(` gives `ctx.payments.charge`). */
-const callOnLine = (line: string): string | undefined => {
-    for (let i = 0; i < line.length; i += 1) {
-        if (line[i] !== "(") continue
-        let end = i
-        while (end > 0 && (line[end - 1] === " " || line[end - 1] === "\t")) end -= 1
-        let start = end
-        while (start > 0 && isIdentChar(line[start - 1] ?? "")) start -= 1
-        const token = line.slice(start, end)
-        if (token.includes(".") && /^[A-Za-z_$]/u.test(token) && !token.endsWith(".")) return token
-    }
-    return undefined
-}
 
 /** The language badge of a file by its extension; a file of any other extension shows the extension itself. */
 const LANGUAGES: Readonly<Record<string, string>> = {
@@ -76,19 +57,6 @@ export const entryRequestOf = (architecture: RecordArchitecture): EntryRequestOf
 const serviceOfPath = (lesson: CourseLessonRecord, path: string): string | undefined => {
     const folders = new Set(path.split("/"))
     return lesson.stack.services.find((each) => folders.has(each.id))?.id ?? learnerServiceOf(lesson)?.id
-}
-
-/** The call on the line that sends request `n`, read from the excerpt that marks it; empty when no excerpt holds that line. */
-const callOf = (files: ReadonlyArray<RecordFile>, n: number): string => {
-    for (const file of files) {
-        const mark = file.marks.find((each) => each.request === n)
-        const excerpt = file.excerpt
-        if (mark === undefined || excerpt === null || excerpt.code === null) continue
-        const line = excerpt.code.split("\n")[mark.line - excerpt.from]
-        const found = line === undefined ? undefined : callOnLine(line)
-        if (found !== undefined) return found
-    }
-    return ""
 }
 
 /** The kind of a case's situation for its tile: the most telling chaos switch it turns on, `normal` for a normal case with none. */
@@ -147,7 +115,6 @@ const EMPTY_VIEW: CourseArchitectureView = {
     codeLead: [],
     fileLines: [],
     files: [],
-    requests: [],
     situations: [],
     terms: [],
 }
@@ -156,7 +123,7 @@ const EMPTY_VIEW: CourseArchitectureView = {
  * The static Architecture page (lessons.md §7) from the record alone: one order through the services in business words, the architecture
  * drawn with the real requests on its edges, the tables of each database and the learner file names on their services, why the plain
  * approach is not enough, the code that runs when the frontend sends its request (the learner files with their sending lines marked by
- * request number, and the table number → call → endpoint → business effect) and every case as the situation it creates. Nothing in it
+ * request number) and every case as the situation it creates. Nothing in it
  * depends on the learner's progress: it holds no button and no case state.
  */
 export const architectureViewOf = (
@@ -220,13 +187,6 @@ export const architectureViewOf = (
             marked: file.marks.map((each) => each.line),
             note: file.marks.map((each) => words.mark(each.line, each.request)).join(" · "),
         })),
-        requests: architecture.requests.map((each) => ({
-            id: `request-${String(each.n)}`,
-            n: String(each.n),
-            call: callOf(files, each.n),
-            endpoint: `${each.to} ${each.method} ${each.path}`,
-            does: localized(each.does, locale),
-        })),
         situations: situationsOf(lesson, words, locale),
         terms: termsOf(lesson, locale),
     }
@@ -238,7 +198,13 @@ export const PLACEHOLDER_ARCHITECTURE: CourseArchitectureView = {
     hasArchitecture: true,
     diagram: ["flowchart LR", "    a[ ]"].join("\n"),
     flow: [1, 2, 3].map((n) => ({ id: `step-${String(n)}`, text: "", icon: "" })),
-    situations: [1, 2, 3].map((n) => ({ id: `case-${String(n)}`, title: "", situation: "", icon: "", isNormal: n === 1 })),
+    situations: [1, 2, 3].map((n) => ({
+        id: `case-${String(n)}`,
+        title: "",
+        situation: "",
+        icon: "",
+        isNormal: n === 1,
+    })),
 }
 
 /**
@@ -263,7 +229,9 @@ export const architectureRailOf = (
             {
                 id: "language",
                 label: rail.languageLabel,
-                value: [stack.language === "typescript" ? "TypeScript" : stack.language, stack.runtime].filter((each) => each !== "").join(" · "),
+                value: [stack.language === "typescript" ? "TypeScript" : stack.language, stack.runtime]
+                    .filter((each) => each !== "")
+                    .join(" · "),
             },
             ...(stack.host === "docker" ? [{ id: "host", label: rail.hostLabel, value: rail.hostDocker }] : []),
         ],

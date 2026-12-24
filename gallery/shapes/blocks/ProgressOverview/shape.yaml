@@ -10,7 +10,7 @@ parts:
   title-plan:
     title: tiêu đề và dòng gói
   figures:
-    title: dải bốn con số
+    title: "dải con số: khái niệm, chuỗi ngày, bản dựng đã chứng minh"
   domain-rows:
     title: hàng gấp Harness, Dự án, Ôn tập, Luyện code, Hoạt động gần đây, mỗi hàng có câu trả lời và
       bấm mở được

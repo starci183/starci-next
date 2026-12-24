@@ -41,6 +41,8 @@ export type ProjectConceptView = {
     readonly projectName: string
     readonly milestoneTitle: string
     readonly deployedUrl: string
+    /** The endpoint the probe calls; empty when none is stored or the concept needs no probe. */
+    readonly endpoint: string
     /** The log of the latest probe run, one line per result of this concept, with the opening line; empty when no probe ran. */
     readonly probeLines: ReadonlyArray<ConceptProbeLine>
     readonly ci: CiRunView | undefined

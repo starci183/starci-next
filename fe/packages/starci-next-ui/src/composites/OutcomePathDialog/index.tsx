@@ -28,7 +28,6 @@ export type OutcomePathDetailView = {
     readonly title: string
     /** The promise of the path, the first line of the dialog. */
     readonly pitch: string
-    readonly done: string
     readonly checks: ReadonlyArray<OutcomeCheckView>
     readonly stages: ReadonlyArray<OutcomeStageView>
     readonly isCurrent: boolean
@@ -36,7 +35,6 @@ export type OutcomePathDetailView = {
 
 /** The fixed words of the path dialog. */
 export type OutcomePathDialogLabels = {
-    readonly doneTitle: string
     readonly checksTitle: string
     readonly checksNote: string
     readonly stagesTitle: string
@@ -71,7 +69,7 @@ const StageSteps = (props: StageStepsProps) => (
                     {step.part}
                 </Text>
                 <Text as="span">
-                    <Link variant="plain" href={step.href}>
+                    <Link variant="head" href={step.href}>
                         {step.title}
                     </Link>
                 </Text>
@@ -80,7 +78,7 @@ const StageSteps = (props: StageStepsProps) => (
     </Stack>
 )
 
-/** The body of the dialog: the done outcome, how it is counted and the stages in order. */
+/** The body of the dialog: how done is counted and the stages in order; the done statement was read on the card. */
 type PathBodyProps = {
     readonly path: OutcomePathDetailView
     readonly labels: OutcomePathDialogLabels
@@ -91,10 +89,6 @@ const PathBody = (props: PathBodyProps) => (
     <Stack gap="section">
         {props.notice}
         <Text as="p">{props.path.pitch}</Text>
-        <Stack gap="row">
-            <Heading level={3}>{props.labels.doneTitle}</Heading>
-            <Text as="p">{props.path.done}</Text>
-        </Stack>
         <Stack gap="row">
             <Heading level={3}>{props.labels.checksTitle}</Heading>
             <Text as="p" tone="muted">
@@ -121,7 +115,9 @@ const PathBody = (props: PathBodyProps) => (
 )
 
 /** The footer command: follow the path, unless the learner already follows it. */
-type PathFooterProps = Omit<OutcomePathDialogProps, "path" | "onOpenChange" | "notice"> & { readonly path: OutcomePathDetailView }
+type PathFooterProps = Omit<OutcomePathDialogProps, "path" | "onOpenChange" | "notice"> & {
+    readonly path: OutcomePathDetailView
+}
 
 const PathFooter = (props: PathFooterProps) =>
     props.path.isCurrent ? (
@@ -132,7 +128,7 @@ const PathFooter = (props: PathFooterProps) =>
         </Button>
     )
 
-/** A path opened in full: what ends it, how that is counted, and its stages with the parts each step opens. */
+/** A path opened in full: how done is counted, and its stages with the parts each step opens. */
 export const OutcomePathDialog = (props: OutcomePathDialogProps) => {
     const { path } = props
     return (
@@ -144,7 +140,9 @@ export const OutcomePathDialog = (props: OutcomePathDialogProps) => {
             size="lg"
             footer={path === undefined ? undefined : <PathFooter {...props} path={path} />}
         >
-            {path === undefined ? null : <PathBody path={path} labels={props.labels} notice={path.isCurrent ? null : props.notice} />}
+            {path === undefined ? null : (
+                <PathBody path={path} labels={props.labels} notice={path.isCurrent ? null : props.notice} />
+            )}
         </Dialog>
     )
 }

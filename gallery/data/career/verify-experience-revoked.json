@@ -1,25 +1,10 @@
 {
   "patch": {
     "VerifyExperience": [
-      [
-        "data.verifyExperience.state",
-        "revoked"
-      ],
-      [
-        "data.verifyExperience.revokedAt",
-        "2026-12-20T09:00:00Z"
-      ],
-      [
-        "data.verifyExperience.evidenceKinds",
-        [
-          "signed-ci",
-          "server-probe"
-        ]
-      ],
-      [
-        "data.verifyExperience.code",
-        "AB12-CD34-EF56"
-      ]
+      ["data.verifyExperience.state", "revoked"],
+      ["data.verifyExperience.revokedAt", "2026-12-20T09:00:00Z"],
+      ["data.verifyExperience.evidenceKinds", ["ci-run", "probe-run"]],
+      ["data.verifyExperience.code", "AB12-CD34-EF56"]
     ]
   }
 }

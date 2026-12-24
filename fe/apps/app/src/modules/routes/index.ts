@@ -99,14 +99,16 @@ type HarnessRoutes = {
     readonly hub: "/harness"
     readonly build: "/harness/build"
     readonly use: "/harness/use"
+    readonly trials: "/harness/trials"
     readonly docs: "/harness/docs"
 }
 
-/** The harness area: its hub and the three parts. */
+/** The harness area: its hub, the three parts and the traps that test an agent, which part 2 links to. */
 export const HARNESS_ROUTES: HarnessRoutes = {
     hub: "/harness",
     build: "/harness/build",
     use: "/harness/use",
+    trials: "/harness/trials",
     docs: "/harness/docs",
 }
 

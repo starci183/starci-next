@@ -12,8 +12,9 @@ parts:
   failure-alert:
     title: dải nói cái gì trượt và câu thầy hỏi, kèm nút Chạy probe
   evidence-failing:
-    title: "Bằng chứng: hàng test và nhãn; hàng probe, câu lỗi và nhãn (lệnh nằm ở dải); hàng AI đọc
-      code, nhãn và nút Gửi đoạn code; hàng Code nằm ở và nút Đổi; hàng Học ở và nút Mở bài"
+    title:
+      "Bằng chứng: hàng test và nhãn; hàng probe, câu lỗi và nhãn (lệnh và câu lỗi đã nói ở dải thì không lặp); hàng AI đọc
+      code, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng Học ở và nút Mở bài"
   folds-all:
     title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV"
   rubric-open:
@@ -22,7 +23,7 @@ parts:
     title: "ba hàng gập: probe, CI GitHub, dòng CV"
   evidence:
     title: "Bằng chứng: hàng test và nhãn; hàng probe, nhãn và nút Chạy probe; hàng AI đọc code, số tiêu
-      chí đạt, nhãn và nút Gửi đoạn code; hàng Code nằm ở và nút Đổi; hàng Học ở và nút Mở bài"
+      chí đạt, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng Học ở và nút Mở bài"
   folds:
     title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
   not-counted-note:

@@ -15,7 +15,7 @@
               "signedAt": "2026-12-20T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -29,7 +29,7 @@
               "signedAt": "2026-12-19T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -43,7 +43,7 @@
               "signedAt": "2026-12-18T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -57,7 +57,7 @@
               "signedAt": "2026-12-17T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -71,7 +71,7 @@
               "signedAt": "2026-12-16T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -85,7 +85,7 @@
               "signedAt": "2026-12-15T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -99,7 +99,7 @@
               "signedAt": "2026-12-14T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -113,7 +113,7 @@
               "signedAt": "2026-12-13T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -127,7 +127,7 @@
               "signedAt": "2026-12-12T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -141,7 +141,7 @@
               "signedAt": "2026-12-11T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -155,7 +155,7 @@
               "signedAt": "2026-12-10T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]
@@ -169,7 +169,7 @@
               "signedAt": "2026-12-09T09:00:00Z",
               "evidence": [
                 {
-                  "kind": "signed-ci",
+                  "kind": "ci-attested",
                   "count": 1
                 }
               ]

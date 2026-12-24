@@ -1,14 +1,13 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
-import type { CourseAuditLabels, CourseIntroLabels, CoursePatternLabels, CourseProductionLabels } from "@starci-next/ui"
+import type { CourseIntroLabels, CoursePatternLabels, CourseProductionLabels } from "@starci-next/ui"
 import { useCourseArchitectureLabels, type CourseArchitecturePageLabels } from "./useCourseArchitectureLabels"
 import { useCourseNarrationWords } from "./useCourseNarrationWords"
-import type { CourseAuditWords, CourseIntroWords, CoursePatternWords, CourseProductionWords } from "@/modules/course-lesson"
+import { useCourseAuditLabels, type CoursePageLabelsAudit } from "./useCourseAuditLabels"
+import type { CourseIntroWords, CoursePatternWords, CourseProductionWords } from "@/modules/course-lesson"
 
 type CoursePageLabelsIntro = { readonly labels: CourseIntroLabels; readonly words: CourseIntroWords }
-
-type CoursePageLabelsAudit = { readonly labels: CourseAuditLabels; readonly words: CourseAuditWords }
 
 type CoursePageLabelsPattern = { readonly labels: CoursePatternLabels; readonly words: CoursePatternWords }
 
@@ -27,69 +26,6 @@ export type CoursePageLabels = {
 type LessonTranslator = ReturnType<typeof useTranslations<"app.courseLesson">>
 type DayWords = (iso: string) => string
 type NarrationWords = ReturnType<typeof useCourseNarrationWords>
-
-const auditSectionOf = (t: LessonTranslator, day: DayWords): CoursePageLabelsAudit => ({
-    labels: {
-        emptyTitle: t("audit.emptyTitle"),
-        emptyText: t("audit.emptyText"),
-        pathsTitle: t("audit.pathsTitle"),
-        paths: {
-            number: t("audit.paths.number"),
-            path: t("audit.paths.path"),
-            kind: t("audit.paths.kind"),
-            fault: t("audit.paths.fault"),
-            proves: t("audit.paths.proves"),
-            shift: t("audit.paths.shift"),
-            impact: t("audit.paths.impact"),
-            mechanical: t("audit.paths.mechanical"),
-        },
-        mechanicalMark: t("audit.mechanicalMark"),
-        pagesTitle: t("audit.pagesTitle"),
-        casesTitle: t("audit.casesTitle"),
-        questionLabel: t("audit.questionLabel"),
-        conditionsLabel: t("audit.conditionsLabel"),
-        hintsLabel: t("audit.hintsLabel"),
-        expectedTitle: t("audit.expectedTitle"),
-        expectedEmpty: t("audit.expectedEmpty"),
-        learnsLabel: t("audit.learnsLabel"),
-        shiftLabel: t("audit.shiftLabel"),
-        interviewLabel: t("audit.interviewLabel"),
-        topTitle: t("audit.topTitle"),
-        allTitle: t("audit.allTitle"),
-        findingsEmpty: t("audit.findingsEmpty"),
-        findingsCount: (count) => t("audit.findingsCount", { count }),
-        whyLabel: t("audit.whyLabel"),
-        fixLabel: t("audit.fixLabel"),
-    },
-    words: {
-        verdict: { de: t("audit.verdict.de"), vap: t("audit.verdict.vap"), matDau: t("audit.verdict.mat-dau") },
-        kind: { lint: t("audit.kind.lint"), edit: t("audit.kind.bien-tap") },
-        status: { open: t("audit.status.open"), fixed: t("audit.status.fixed"), deferred: t("audit.status.deferred") },
-        impact: { high: t("audit.impact.high"), medium: t("audit.impact.medium"), low: t("audit.impact.low") },
-        caseKind: { happy: t("audit.caseKind.happy"), unhappy: t("audit.caseKind.unhappy") },
-        pathKind: { happy: t("audit.pathKind.happy"), unhappy: t("audit.pathKind.unhappy") },
-        pathNoFault: t("audit.pathNoFault"),
-        pathImpact: { high: t("audit.pathImpact.high"), medium: t("audit.pathImpact.medium"), low: t("audit.pathImpact.low") },
-        mechanicalTitle: t("audit.mechanicalTitle"),
-        mechanicalText: t("audit.mechanicalText"),
-        guessTitle: t("audit.guessTitle"),
-        rail: {
-            title: t("audit.rail.title"),
-            findingsOpen: t("audit.rail.findingsOpen"),
-            findingsFixed: t("audit.rail.findingsFixed"),
-            lint: t("audit.rail.lint"),
-            edit: t("audit.rail.edit"),
-            casesHigh: t("audit.rail.casesHigh"),
-            casesMedium: t("audit.rail.casesMedium"),
-            casesLow: t("audit.rail.casesLow"),
-            mechanical: t("audit.rail.mechanical"),
-            checked: t("audit.rail.checked"),
-            day,
-            readerTitle: t("audit.rail.readerTitle"),
-            prerequisitesTitle: t("audit.rail.prerequisitesTitle"),
-        },
-    },
-})
 
 const introSectionOf = (t: LessonTranslator, narration: NarrationWords): CoursePageLabelsIntro => ({
     labels: {
@@ -142,6 +78,7 @@ const patternSectionOf = (t: LessonTranslator, narration: NarrationWords): Cours
         greenLabel: t("pattern.green"),
         openLabel: t("pattern.open"),
         labTitle: t("pattern.labTitle"),
+        labPassedTitle: t("pattern.labPassedTitle"),
         labStart: t("pattern.labStart"),
         labCaption: (total) => t("pattern.labCaption", { total }),
         narration,
@@ -168,7 +105,8 @@ const productionSectionOf = (t: LessonTranslator, day: DayWords): CoursePageLabe
         copyFailed: t("copy.failed"),
     },
     words: {
-        repoMeta: (lang, checked) => t("production.repoMeta", { lang, checked: checked === undefined ? "none" : day(checked) }),
+        repoMeta: (lang, checked) =>
+            t("production.repoMeta", { lang, checked: checked === undefined ? "none" : day(checked) }),
         referenceMeta: (checked) => t("production.referenceMeta", { checked: day(checked) }),
     },
 })
@@ -183,10 +121,11 @@ export const useCoursePageLabels = (): CoursePageLabels => {
         return Number.isNaN(date.getTime()) ? iso : format.dateTime(date, { dateStyle: "medium", timeZone: "UTC" })
     }
     const architecture = useCourseArchitectureLabels()
+    const audit = useCourseAuditLabels(day)
     const narration = useCourseNarrationWords()
     return {
         architecture,
-        audit: auditSectionOf(t, day),
+        audit,
         intro: introSectionOf(t, narration),
         pattern: patternSectionOf(t, narration),
         production: productionSectionOf(t, day),

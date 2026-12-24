@@ -3,60 +3,16 @@ import {
     Alert,
     Button,
     Cluster,
+    CopyField,
     Input,
     Page,
     RadioGroup,
     Section,
     Select,
     Stack,
-    Terminal,
     Text,
 } from "@starci/grammar/common"
-
-/** One choice of a choice list, with the words that explain it. */
-export type ProjectChoice = { readonly id: string; readonly label: string; readonly description?: string }
-
-/** The fixed words of the new-project screen. */
-export type ProjectNewLabels = {
-    readonly breadcrumbs: string
-    readonly projects: string
-    readonly title: string
-    readonly description: string
-    readonly infoLabel: string
-    readonly kindLabel: string
-    readonly trackLabel: string
-    readonly name: string
-    readonly repo: string
-    readonly namePlaceholder: string
-    readonly repoPlaceholder: string
-    readonly deployed: string
-    readonly deployedHint: string
-    readonly submit: string
-    readonly submitting: string
-    readonly submitNeedsName: string
-    readonly cancel: string
-    readonly initTitle: string
-    readonly initNote: string
-    readonly initLog: ReadonlyArray<string>
-    readonly createdTitle: string
-    readonly createdText: string
-    readonly secretLabel: string
-    readonly copy: string
-    readonly copied: string
-    readonly openProject: string
-}
-
-/** What the form holds. */
-export type ProjectNewState = {
-    readonly name: string
-    readonly kind: string
-    readonly track: string
-    readonly repoUrl: string
-    readonly deployedUrl: string
-}
-
-/** The project just created, already in words: the secret shown once and where the project opens. */
-export type ProjectCreatedView = { readonly secret: string; readonly href: string }
+import type { ProjectChoice, ProjectNewLabels, ProjectNewState, ProjectCreatedView } from "@/modules/types"
 
 interface ProjectNewData {
     readonly labels: ProjectNewLabels
@@ -151,8 +107,13 @@ const Kind = (props: FormProps) => (
 /** What the form needs: the page props and its commands. */
 type FormProps = Pick<ProjectNewBaseProps, "props" | "on">
 
-/** The init panel needs: its words and the project name typed so far. */
-type InitPanelProps = { readonly labels: ProjectNewLabels; readonly name: string }
+/** The init panel needs: its words, the command that adds the kit, what it adds and, for a created project, the run command. */
+type InitPanelProps = {
+    readonly labels: ProjectNewLabels
+    readonly command: string
+    readonly adds: string
+    readonly runCommand?: string | undefined
+}
 
 /** The form: name, kind (and the agent tool of an agent), the repo, the deploy address, and the create action. */
 const Form = (props: FormProps) => {
@@ -195,15 +156,27 @@ const Form = (props: FormProps) => {
     )
 }
 
-/** The commands to run in the learner's own repository, as a terminal, and the line that says what StarCi does and does not touch. */
+/** The commands to run in the learner's own repository, each with its copy action, and the line that says what StarCi does and does not touch. */
 const InitSteps = (props: InitPanelProps) => (
     <Stack gap="inline">
-        <Terminal
-            label={props.labels.initTitle}
-            lines={props.labels.initLog.map((line) =>
-                line.replaceAll("{name}", props.name.trim() === "" ? "my-project" : props.name.trim()),
-            )}
+        <CopyField
+            label={props.labels.initCommandLabel}
+            description={props.adds}
+            value={props.command}
+            copyLabel={props.labels.copy}
+            copiedLabel={props.labels.copied}
+            copyErrorLabel={props.labels.copyFailed}
         />
+        {props.runCommand === undefined ? null : (
+            <CopyField
+                label={props.labels.runCommandLabel}
+                description={props.labels.runNote}
+                value={props.runCommand}
+                copyLabel={props.labels.copy}
+                copiedLabel={props.labels.copied}
+                copyErrorLabel={props.labels.copyFailed}
+            />
+        )}
         <Text tone="muted">{props.labels.initNote}</Text>
     </Stack>
 )
@@ -213,7 +186,6 @@ type CreatedProps = {
     readonly labels: ProjectNewLabels
     readonly created: ProjectCreatedView
     readonly issueWords: string
-    readonly name: string
 }
 
 /** What stands after the create: the secret once, the way into the project and the commands to run next. */
@@ -240,18 +212,22 @@ const Created = (props: CreatedProps) => (
             </Cluster>
         </Section>
         <Section title={props.labels.initTitle} headingLevel={2}>
-            <InitSteps labels={props.labels} name={props.name} />
+            <InitSteps
+                labels={props.labels}
+                command={props.created.initCommand}
+                adds={props.labels.initAddsCreated}
+                runCommand={props.created.runCommand}
+            />
         </Section>
     </Stack>
 )
 
 /**
- * Draws the new-project page as one narrow column: the form, then the commands of the learner's repository closed below it (their first
- * line on the closed row). Once created, the secret stands first and the commands open.
+ * Draws the new-project page as one narrow column: the form, then the command of the learner's repository closed below it (the command
+ * on the closed row). Once created, the secret stands first and the commands open, with the project id in them.
  */
 export const ProjectNewBase = (props: ProjectNewBaseProps) => {
-    const { labels, state, created } = props.props
-    const command = labels.initLog[0]?.replace(/^\$ /, "").replaceAll("{name}", state.name.trim() || "my-project")
+    const { labels, created } = props.props
     return (
         <Page
             measure="narrow"
@@ -277,14 +253,16 @@ export const ProjectNewBase = (props: ProjectNewBaseProps) => {
                             {
                                 id: "init",
                                 title: labels.initTitle,
-                                summary: command ?? "",
-                                content: <InitSteps labels={labels} name={state.name} />,
+                                summary: labels.initCommand,
+                                content: (
+                                    <InitSteps labels={labels} command={labels.initCommand} adds={labels.initAdds} />
+                                ),
                             },
                         ]}
                     />
                 </Stack>
             ) : (
-                <Created labels={labels} created={created} issueWords={props.props.issueWords} name={state.name} />
+                <Created labels={labels} created={created} issueWords={props.props.issueWords} />
             )}
         </Page>
     )

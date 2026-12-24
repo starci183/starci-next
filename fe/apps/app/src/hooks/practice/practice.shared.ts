@@ -129,7 +129,7 @@ export const practiceCatalogLabelsOf = (t: CatalogTranslator): PracticeCatalogLa
     emptyHref: APP_ROUTES.essentials,
 })
 
-type PracticeCatalogTarget = { readonly patternTitle: string; readonly slug: string }
+type PracticeCatalogTarget = { readonly patternTitle: string; readonly title: string; readonly slug: string }
 
 /** Inputs required to construct the practice catalog page header. */
 export type PracticeCatalogHeaderInput = {
@@ -141,11 +141,13 @@ export type PracticeCatalogHeaderInput = {
     readonly total: number
     readonly accepted: number
     readonly target: PracticeCatalogTarget | null
+    /** True while an unfinished problem stands on the page: the header command then names its own problem. */
+    readonly hasResume: boolean
 }
 
 /** Builds the practice catalog page header and primary action. */
 export const practiceCatalogHeaderOf = (input: PracticeCatalogHeaderInput): PracticeCatalogHeader => {
-    const { t, retryLabel, isFailed, hasData, patternCount, total, accepted, target } = input
+    const { t, retryLabel, isFailed, hasData, patternCount, total, accepted, target, hasResume } = input
     const meta =
         accepted === 0
             ? t("metaFirst", { patterns: patternCount, problems: total })
@@ -153,11 +155,12 @@ export const practiceCatalogHeaderOf = (input: PracticeCatalogHeaderInput): Prac
     if (isFailed) return { title: t("pageTitle"), meta: "", action: { label: retryLabel, retry: true } }
     if (!hasData || patternCount === 0) return { title: t("pageTitle"), meta: "", action: null }
     if (target === null) return { title: t("pageTitle"), meta, action: null }
+    const startLabel = accepted === 0 ? t("start", { pattern: target.patternTitle }) : t("continue")
     return {
         title: t("pageTitle"),
         meta,
         action: {
-            label: accepted === 0 ? t("start", { pattern: target.patternTitle }) : t("continue"),
+            label: hasResume ? t("continueNamed", { title: target.title }) : startLabel,
             href: practiceProblemPath(target.slug),
         },
     }

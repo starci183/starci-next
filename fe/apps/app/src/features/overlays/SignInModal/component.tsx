@@ -12,6 +12,7 @@ export type SignInModalBaseView = {
 /** Handlers of the sign-in modal. */
 export type SignInModalBaseOn = {
     readonly openChange: (isOpen: boolean) => void
+    readonly headingChange: (title: string | undefined) => void
 }
 
 /** The modal's words, whether it is open, and the path the reader keeps (also where a social sign-in returns to). */
@@ -35,6 +36,7 @@ export const SignInModalBase = (props: SignInModalBaseProps) => (
             destination={props.props.returnTo}
             returnTo={props.props.returnTo}
             presentation="modal"
+            onHeadingChange={props.on.headingChange}
         />
     </Dialog>
 )

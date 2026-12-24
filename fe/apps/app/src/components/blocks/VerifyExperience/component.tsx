@@ -1,16 +1,5 @@
-import {
-    Alert,
-    Button,
-    Cluster,
-    DescriptionList,
-    EmptyNotice,
-    Heading,
-    Page,
-    Section,
-    Stack,
-    Text,
-} from "@starci/grammar/common"
-import { BrandLockup, LanguageMenu, SlotView } from "@starci-next/ui"
+import { Alert, Button, Cluster, DescriptionList, Heading, Page, Section, Stack, Text } from "@starci/grammar/common"
+import { BrandLockup, LanguageMenu, NotFoundNotice, SlotView } from "@starci-next/ui"
 import type { DataSlot, SlotLabels } from "@/modules/types"
 
 interface VerificationFact {
@@ -68,6 +57,7 @@ interface VerifyExperienceData {
     readonly topBar: VerifyTopBarData
     readonly homeLabel: string
     readonly homeHref: string
+    readonly staticsBaseUrl: string
 }
 
 interface VerifyExperienceHandlers {
@@ -110,14 +100,12 @@ export const VerifyExperienceBase = (props: VerifyExperienceBaseProps) => {
                     </Cluster>
                 </Cluster>
                 {props.shape === "notFound" ? (
-                    <EmptyNotice
-                        scope="page"
-                        isError
-                        reason="missing"
-                        message={props.props.notFoundTitle}
+                    <NotFoundNotice
+                        title={props.props.notFoundTitle}
                         description={props.props.notFoundDescription}
-                        actionLabel={props.props.homeLabel}
-                        actionHref={props.props.homeHref}
+                        homeLabel={props.props.homeLabel}
+                        homeHref={props.props.homeHref}
+                        staticsBaseUrl={props.props.staticsBaseUrl}
                     />
                 ) : (
                     <SlotView
