@@ -1,0 +1,28 @@
+schema: 2
+kind: overlay
+title: Xác nhận về mã khởi đầu
+area: practice
+source: fe/apps/app/src/components/blocks/PracticeSolve
+at: /practice/[slug]
+parts:
+  question:
+    title: dấu nguy hiểm và câu hỏi Về mã khởi đầu
+  what-is-lost:
+    title: code đã viết và bản nháp đã lưu sẽ mất
+  keep-code:
+    title: nút Giữ code của tôi
+  delete-code:
+    title: nút đỏ Xoá code của tôi
+shapes:
+  confirm:
+    title: Hỏi trước khi xoá code đã viết
+    has:
+      - question
+      - what-is-lost
+      - keep-code
+      - delete-code
+    loading: false
+    at: /practice/two-sum
+    data: practice/practice-solve-reset-confirm-confirm
+considered: []
+review: null

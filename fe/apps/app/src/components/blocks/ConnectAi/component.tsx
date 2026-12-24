@@ -1,6 +1,7 @@
 import {
     Accordion,
     Alert,
+    AlertDialog,
     Button,
     CopyField,
     DescriptionList,
@@ -31,7 +32,12 @@ const tokenRowOf = (token: ConnectAiToken, props: ConnectAiBaseProps): ListRowDa
     id: token.id,
     title: token.name,
     description: token.detail,
-    action: { label: props.props.labels.revoke, press: () => props.on.revoke(token.id), isPending: token.isRevoking },
+    action: {
+        label: props.props.labels.revoke,
+        variant: "danger",
+        press: () => props.on.askRevoke(token.id),
+        isPending: token.isRevoking,
+    },
 })
 
 /** The token just created, shown once: it stays until the learner says it is saved. */
@@ -154,6 +160,25 @@ const CreateDialog = (props: ConnectAiBaseProps) => {
     )
 }
 
+/** The question before a token stops: which one, and that the tool using it is cut off for good. */
+const RevokeDialog = (props: ConnectAiBaseProps) => {
+    const view = props.props
+    return (
+        <AlertDialog
+            title={view.revokeTitle}
+            description={view.labels.revokeText}
+            confirmLabel={view.labels.revokeConfirm}
+            cancelLabel={view.labels.revokeKeep}
+            isOpen={view.isRevokeOpen}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) props.on.closeRevoke()
+            }}
+            onConfirm={props.on.confirmRevoke}
+            onCancel={props.on.closeRevoke}
+        />
+    )
+}
+
 /** How each assistant is set up and what it may see: read now and then, each answer on its closed row. */
 const Support = (props: ConnectAiBaseProps) => {
     const view = props.props
@@ -241,6 +266,7 @@ export const ConnectAiBase = (props: ConnectAiBaseProps) => {
                 <Support {...props} />
             </Stack>
             <CreateDialog {...props} />
+            <RevokeDialog {...props} />
         </Page>
     )
 }

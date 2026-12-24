@@ -181,6 +181,26 @@ const SolutionDialog = (props: SolvePartProps) => {
     )
 }
 
+/** The question asked before the starter code replaces what the learner wrote and its saved draft. */
+const ResetDialog = (props: SolvePartProps) => {
+    const { labels, state } = props.screen.props
+    const { on } = props.screen
+    return (
+        <AlertDialog
+            title={labels.resetTitle}
+            description={labels.resetText}
+            confirmLabel={labels.resetConfirm}
+            cancelLabel={labels.resetKeep}
+            isOpen={state.isResetOpen}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) on.cancelReset()
+            }}
+            onConfirm={on.confirmReset}
+            onCancel={on.cancelReset}
+        />
+    )
+}
+
 /** Draws the solve page: header with trail, actions and tabs; the problem tab is a two-pane working surface, the others one column. */
 export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
     const { slot, placeholder, labels, state } = props.props
@@ -218,6 +238,7 @@ export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
                         <PaneSection gap="section">
                             <PracticeWorkSide screen={props} isLoading={isLoading} />
                             {dialog}
+                            <ResetDialog screen={props} />
                         </PaneSection>
                     </Pane>
                 </PaneGrid>
