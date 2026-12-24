@@ -1,5 +1,5 @@
 // gallery-seed.mts - DEV ONLY: puts the dev stack into the states the screenshot gallery cannot reach with one fresh learner, with REAL data.
-// Every learner below is a named gallery learner (`gallery-<state>@example.test`) created and driven through the core's own doors:
+// Every learner below is a named gallery learner (`gallery-<state>@example.test`) created and driven through the services' own doors:
 //   - sign-up (the emailed confirmation link, read from the mail sink) and sign-in through the app's own auth doors (`/auth/*`, bearer access token);
 //   - the device relay through its own doors (`/api/relay/devices/*`, `confirmRelayDevice`, the device socket `/device`, the `relayCheck*` uploads);
 //   - Premium and the sample experience items through the cli app's dev-only doors (`entitlement dev-grant`, `career seed`), which the
@@ -11,15 +11,23 @@
 //   --hold   keeps the device sockets of the "online" learners open (a device is online only while its socket is) until Ctrl+C; run the
 //            gallery capture while it holds. Without it the seed ends and those devices read offline again.
 //   --out    where the Playwright storage states and manifest.json go (default `.tmp-gallery-states`, gitignored).
-// Refuses anything but the loopback dev core, the loopback mail sink, the dev custody and a loopback database.
+// Refuses anything but the loopback dev ingress, the loopback mail sink, the dev custody and a loopback database.
 import { spawnSync } from "node:child_process"
 import { randomBytes, randomUUID } from "node:crypto"
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
-import { dirname, join, resolve } from "node:path"
+import { join, resolve } from "node:path"
 import pg from "pg"
+import {
+    adminDatabaseUrl,
+    databaseUrl,
+    databaseUrlFile,
+    DEV_INGRESS,
+    devSecretFile,
+    graphqlPathOf,
+    loopbackUrl,
+} from "./dev-stack.mts"
 
-const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]", "::1"])
 const fail = (message) => {
     console.error(`gallery-seed: ${message}`)
     process.exit(1)
@@ -41,17 +49,13 @@ const option = (name) => {
     return at === -1 ? undefined : args[at + 1]
 }
 if (process.env.NODE_ENV === "production") fail("refusing to run with NODE_ENV=production")
-const loopback = (value, what) => {
-    const url = new URL(value)
-    if (!LOOPBACK.has(url.hostname)) fail(`refusing ${url.origin}: ${what} must be on loopback`)
-    return url
-}
-const CORE = loopback(option("--core") ?? "http://localhost:3201", "the core api")
-const ENTRY = loopback(option("--entry") ?? "http://localhost:3280", "the dev entry origin")
-const MAIL = loopback(option("--mail") ?? "http://localhost:3292", "the mail sink")
-/** The auth doors of the core (`/auth/*`); `--auth` names another prefix when the app mounts them elsewhere. */
+/** The origin every service door is called on: the ingress routes each path to the service that serves it. */
+const CORE = loopbackUrl(option("--core") ?? DEV_INGRESS, "the api origin")
+const ENTRY = loopbackUrl(option("--entry") ?? DEV_INGRESS, "the dev entry origin")
+const MAIL = loopbackUrl(option("--mail") ?? "http://localhost:3292", "the mail sink")
+/** The auth doors of identity-api (`/auth/*`); `--auth` names another prefix when the app mounts them elsewhere. */
 const AUTH = new URL(`${(option("--auth") ?? `${CORE.origin}/auth`).replace(/\/$/, "")}/`)
-loopback(AUTH.href, "the auth doors")
+loopbackUrl(AUTH.href, "the auth doors")
 const OUT = resolve(option("--out") ?? ".tmp-gallery-states")
 const HOLD = args.includes("--hold")
 const ONLY = option("--only")?.split(",")
@@ -79,47 +83,8 @@ const emailOf = (key) => `gallery-${key}@example.test`
 
 // ---------------------------------------------------------------------------------------------------------------- custody and database
 
-/** Runs `starci app secret get --env dev/app` (never any other env); the value is never printed, only the host-local file path. */
-const devSecretFile = (slug, key) => {
-    const run = spawnSync(`npx starci app secret get --env dev/app ${slug} ${key} --to-file`, {
-        encoding: "utf8",
-        shell: true,
-    })
-    const match = /^[A-Z0-9_]+_FILE=([^\r\n]+)/m.exec(`${run.stdout ?? ""}\n${run.stderr ?? ""}`)
-    if (run.status !== 0 || !match) fail(`could not open the dev custody for ${slug}/${key} (exit ${run.status})`)
-    return match[1].trim()
-}
-let dbUrlPath
-/** The dev custody file of the database url (member db, key CORE_DB_URL), opened on first use. */
-/**
- * The dev database url of the back end (the app_be role): the sealed member key when it is there, else the file `stack up` materializes beside the
- * members of the db custody (its directory is the one of the real db key DB_OWNER_PASSWORD). Opened on first use.
- */
-const dbUrlFile = () => {
-    if (dbUrlPath !== undefined) return dbUrlPath
-    const owner = devSecretFile("db", "DB_OWNER_PASSWORD")
-    const sealed = spawnSync("npx starci app secret get --env dev/app db CORE_DB_URL --to-file", {
-        encoding: "utf8",
-        shell: true,
-    })
-    const named = /^[A-Z0-9_]+_FILE=([^\r\n]+)/m.exec(`${sealed.stdout ?? ""}\n${sealed.stderr ?? ""}`)
-    const materialized = join(dirname(owner), "CORE_DB_URL")
-    dbUrlPath = sealed.status === 0 && named ? named[1].trim() : materialized
-    if (!existsSync(dbUrlPath)) fail("could not open the dev database url (start the dev stack first)")
-    return dbUrlPath
-}
-/** The dev database url of the database OWNER (the role named like the database, password of the sealed DB_OWNER_PASSWORD): auth.users is reachable only by it. */
-const ownerUrl = () => {
-    const url = new URL(readFileSync(dbUrlFile(), "utf8").trim())
-    url.username = url.pathname.replace(/^\//, "")
-    url.password = encodeURIComponent(readFileSync(devSecretFile("db", "DB_OWNER_PASSWORD"), "utf8").trim())
-    return url.href
-}
-/** Refuses a database that is not on loopback (the dev stack's database never is anything else). */
-const requireLoopbackDatabase = () => {
-    if (!LOOPBACK.has(new URL(readFileSync(dbUrlFile(), "utf8").trim()).hostname))
-        fail("refusing: the dev database is not on loopback")
-}
+/** A client of one service's dev database (its app role); its statements name the schema of the service. */
+const databaseClient = (database) => new pg.Client({ connectionString: databaseUrl(database) })
 
 // ---------------------------------------------------------------------------------------------------------------- http helpers
 
@@ -161,7 +126,7 @@ const call = async (jar, base, path, { method = "GET", body, headers = {} } = {}
 const gql = async (auth, query, variables = {}) => {
     const operationName = /(?:query|mutation)\s+(\w+)/.exec(query)?.[1]
     const body = { query, variables, ...(operationName === undefined ? {} : { operationName }) }
-    const answer = await call(undefined, CORE, "/graphql", {
+    const answer = await call(undefined, CORE, graphqlPathOf(query), {
         method: "POST",
         body,
         headers: { authorization: `Bearer ${auth.token}` },
@@ -268,8 +233,12 @@ const cli = (verbArgs) => {
         env: {
             ...process.env,
             NODE_ENV: "development",
-            CORE_DB_URL_FILE: dbUrlFile(),
-            CORE_DB_SCHEMA: process.env.CORE_DB_SCHEMA ?? "public",
+            COMMERCE_DB_URL_FILE: databaseUrlFile("commerce"),
+            COMMERCE_DB_SCHEMA: "commerce",
+            CORE_DB_URL_FILE: databaseUrlFile("core"),
+            CORE_DB_SCHEMA: "public",
+            CAREER_DB_URL_FILE: databaseUrlFile("career"),
+            CAREER_DB_SCHEMA: "career",
             ENTITLEMENT_DEV_GRANT: "true",
             CAREER_DEV_SEED: "true",
         },
@@ -281,13 +250,40 @@ const cli = (verbArgs) => {
     return run.stdout
 }
 
+/**
+ * Gives a learner Premium through the cli's dev-only grant, then waits until learning and career have heard of it: each answers Premium from its own
+ * copy, which its worker writes from the event of commerce, so a premium door asked right after the grant would still refuse.
+ */
+const grantPremium = async (learner) => {
+    cli(["entitlement", "dev-grant", "--learner", learner.subject])
+    for (const [database, table] of [
+        ["core", "public.learner_entitlement_projections"],
+        ["career", "career.career_entitlement_projections"],
+    ]) {
+        const db = databaseClient(database)
+        await db.connect()
+        try {
+            let isHeard = false
+            for (let attempt = 0; attempt < 60 && !isHeard; attempt++) {
+                if (attempt > 0) await sleep(500)
+                const { rows } = await db.query(
+                    `select 1 from ${table} where learner_id = $1::uuid and premium_until > now()`,
+                    [learner.subject],
+                )
+                isHeard = rows.length > 0
+            }
+            if (!isHeard) fail(`${learner.email}: ${table} never heard of the Premium grant (are the workers running?)`)
+        } finally {
+            await db.end()
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------------------------- roles (dev database)
 
 /** Gives a learner an account role (teacher or reviewer): roles live in auth.users.raw_user_meta_data.roles and identity reads them on every request. Loopback database only. */
 const grantRole = async (subject, roleName) => {
-    const url = ownerUrl()
-    if (!LOOPBACK.has(new URL(url).hostname)) fail("refusing: the dev database is not on loopback")
-    const client = new pg.Client({ connectionString: url })
+    const client = new pg.Client({ connectionString: adminDatabaseUrl() })
     await client.connect()
     try {
         const done = await client.query(
@@ -607,11 +603,9 @@ if (args.includes("--grade-elsewhere")) {
     process.exit(0)
 }
 
-requireLoopbackDatabase()
-
 for (const spec of ESSENTIALS.filter((each) => want(each.key))) {
     const learner = await signIn(spec.key)
-    cli(["entitlement", "dev-grant", "--learner", learner.subject])
+    await grantPremium(learner)
     const commit = await liveCommit(learner)
     const device = await pairDevice(learner, { name: `May Gallery ${spec.key}`, platform: "windows", online: true })
     await spec.runs(device, commit, learner)
@@ -663,7 +657,7 @@ if (want("career-teacher") || want("career-states") || want("career-revoked") ||
     // The sample items of the career cli: one ai-graded (a draft), one waiting in the teacher's queue, one verified (signed by the dev signer).
     const states = await signIn("career-states")
     cli(["career", "seed", "--learner", states.subject])
-    cli(["entitlement", "dev-grant", "--learner", states.subject])
+    await grantPremium(states)
     // A second learner whose verified item the teacher then revokes: an item in each of draft, waiting and revoked.
     const revoked = await signIn("career-revoked")
     cli(["career", "seed", "--learner", revoked.subject])
@@ -781,7 +775,7 @@ if (want("cv-multi")) {
     )
     const learner = await signIn("cv-multi")
     cli(["career", "seed", "--learner", learner.subject])
-    cli(["entitlement", "dev-grant", "--learner", learner.subject])
+    await grantPremium(learner)
     const ITEMS = `query MyExperience($input: MyExperienceInput!) { myExperience(input: $input) { items { itemId state part draftLine { vi en } } } }`
     const read = async () => (await gql({ token: learner.token }, ITEMS, { input: {} })).myExperience.items
     const decide = (who, itemId) =>
@@ -878,7 +872,7 @@ if (want("cv-eight")) {
     const teacher = await grantAndSignIn("career-teacher", "TEACHER")
     const reviewer = await grantAndSignIn("career-reviewer", "REVIEWER")
     const learner = await signIn("cv-eight")
-    cli(["entitlement", "dev-grant", "--learner", learner.subject])
+    await grantPremium(learner)
     cli(["career", "seed", "--learner", learner.subject])
     await gql(
         { token: learner.token },
@@ -888,8 +882,7 @@ if (want("cv-eight")) {
     const { CAREER_MESSAGES } = createRequire(import.meta.url)(
         resolve("be", "dist", "src", "modules", "domain", "career", "messages", "career.messages.js"),
     )
-    requireLoopbackDatabase()
-    const db = new pg.Client({ connectionString: readFileSync(dbUrlFile(), "utf8").trim() })
+    const db = databaseClient("career")
     await db.connect()
     try {
         for (const item of CV_EIGHT_ITEMS) {
@@ -904,7 +897,7 @@ if (want("cv-eight")) {
                 criteria: [{ criterion: "gallery seed", level: 2, evidenceQuote: "proved level 2/2" }],
             }
             const { rows } = await db.query(
-                `INSERT INTO career_experience_items (
+                `INSERT INTO career.career_experience_items (
                     verification_code, learner_id, item_type, part, subject, project_id, evidence, slot_values, grade, draft_line, state,
                     created_at, updated_at
                 )
@@ -929,7 +922,7 @@ if (want("cv-eight")) {
             const created = rows[0]
             if (created !== undefined)
                 await db.query(
-                    `INSERT INTO career_review_decisions (
+                    `INSERT INTO career.career_review_decisions (
                         career_experience_item_id, action, actor_id, actor_role, from_state, to_state, note, snapshot, at
                     ) VALUES ($1::uuid, 'grade', NULL, 'system', NULL, 'ai-graded', NULL, $2::jsonb, $3::timestamptz)`,
                     [
@@ -999,11 +992,11 @@ if (want("cv-eight")) {
 
 /** The purchase rows of a learner, read only (the dev database, as simulate-sepay-ipn.mts reads them): the checkout door answers no id when the provider refuses. */
 const purchasesOf = async (learner) => {
-    const db = new pg.Client({ connectionString: readFileSync(dbUrlFile(), "utf8").trim() })
+    const db = databaseClient("commerce")
     await db.connect()
     try {
         const { rows } = await db.query(
-            "select purchase_id, order_code, status, rail, amount_vnd from purchases where learner_id = $1 order by created_at desc",
+            "select purchase_id, order_code, status, rail, amount_vnd from commerce.purchases where learner_id = $1 order by created_at desc",
             [learner.subject],
         )
         return rows
@@ -1082,11 +1075,13 @@ if (want("devices-free-limit")) {
 
 if (want("projects-owner")) {
     const learner = await signIn("projects-owner")
-    cli(["entitlement", "dev-grant", "--learner", learner.subject])
-    const existing = await gql({ token: learner.token }, `query Projects { projects { items { id name } } }`).catch(
-        () => undefined,
+    await grantPremium(learner)
+    const { projects } = await gql(
+        { token: learner.token },
+        `query Projects($input: ProjectsInput!) { projects(input: $input) { id name } }`,
+        { input: { locale: "vi" } },
     )
-    if (existing === undefined || (existing.projects.items ?? []).length === 0)
+    if (projects.length === 0)
         await gql(
             { token: learner.token },
             `mutation CreateProject($input: CreateProjectInput!) { createProject(input: $input) { project { id name } } }`,
