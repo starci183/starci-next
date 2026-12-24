@@ -7,6 +7,7 @@ import { AttemptError, AttemptErrorCode } from "./errors/attempt.error"
 import { provedLevelOf } from "./outcome-level.policy"
 import { LessonIncidentScoreEntity } from "./persistence/entities/lesson-incident-score.entity"
 import { LessonOutcomeLevelEntity } from "./persistence/entities/lesson-outcome-level.entity"
+import { AttemptProofAnnouncementService } from "./attempt-proof-announcement.service"
 
 @Injectable()
 /**
@@ -15,6 +16,7 @@ import { LessonOutcomeLevelEntity } from "./persistence/entities/lesson-outcome-
  */
 export class AttemptProofService {
     constructor(
+        private readonly announcement: AttemptProofAnnouncementService,
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
@@ -34,7 +36,8 @@ export class AttemptProofService {
                 where: { learnerId: params.learnerId, lessonId: params.lessonId },
                 lock: { mode: "pessimistic_write" },
             })
-            const best = existing === null ? params.mutationScore : Math.max(existing.mutationScore, params.mutationScore)
+            const best =
+                existing === null ? params.mutationScore : Math.max(existing.mutationScore, params.mutationScore)
             if (existing === null) {
                 await manager.insert(LessonIncidentScoreEntity, {
                     learnerId: params.learnerId,
@@ -51,7 +54,7 @@ export class AttemptProofService {
             }
             const proved = provedLevelOf(best)
             if (proved > 0) {
-                await manager.update(
+                const raised = await manager.update(
                     LessonOutcomeLevelEntity,
                     {
                         learnerId: params.learnerId,
@@ -61,6 +64,7 @@ export class AttemptProofService {
                     },
                     { proved, updatedAt: now },
                 )
+                if ((raised.affected ?? 0) > 0) await this.announcement.announce(manager, params)
             }
             return proved
         })

@@ -22,7 +22,9 @@ import { careerContentEntities } from "@modules/projections/career-content"
 import { careerEntitlementsEntities } from "@modules/projections/career-entitlements"
 import { learnerEntitlementsEntities } from "@modules/projections/learner-entitlements"
 import { lessonCatalogEntities } from "@modules/projections/lesson-catalog"
+import { lessonProgressEntities } from "@modules/projections/lesson-progress"
 import { practiceSummaryEntities } from "@modules/projections/practice-summary"
+import { profileExperienceEntities } from "@modules/projections/profile-experience"
 import type { EntityClass } from "./database.options"
 
 /**
@@ -32,8 +34,13 @@ import type { EntityClass } from "./database.options"
  * capability barrels import the database capability back.
  */
 
-/** Entities owned by the `identity` database (`schema: identity`): HTTP rate windows, identity and profile. */
-export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [...httpSecurityEntities, ...identityEntities, ...profileEntities]
+/** Entities owned by the `identity` database (`schema: identity`): HTTP rate windows, identity, profile and the read model of signed experience. */
+export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
+    ...httpSecurityEntities,
+    ...identityEntities,
+    ...profileEntities,
+    ...profileExperienceEntities,
+]
 
 /** Entities owned by the `commerce` database (`schema: commerce`): HTTP rate windows, inbox, purchase and entitlement persistence. */
 export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
@@ -68,6 +75,7 @@ export const CAREER_ENTITIES: ReadonlyArray<EntityClass> = [
     ...careerEntitlementsEntities,
     ...careerContentEntities,
     ...lessonCatalogEntities,
+    ...lessonProgressEntities,
     ...practiceSummaryEntities,
     ...careerEntities,
     ...projectEntities,

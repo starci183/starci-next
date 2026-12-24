@@ -4,4 +4,6 @@ export enum AttemptLogEvent {
     GradingFailed = "attempt.grading_failed",
     /** The streak or the review schedule could not be told about a graded attempt; the attempt stays graded. */
     AfterGradedFailed = "attempt.after_graded_failed",
+    /** Every proved outcome was told to the other services again: a run of `cli lessons announce-progress` ended. */
+    ProofsAnnounced = "attempt.proofs_announced",
 }
