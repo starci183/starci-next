@@ -59,12 +59,12 @@
 {"findings":[],"hash":"8c1492931fa0408adf852d1a6840345b57ac5fa09c195159bb76a3e333b32992","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"efb024f43a11e6d07a7e57503c0ed267d043f91698966ada915ee0570492ad49","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"file-rules"}
 {"findings":[],"hash":"2d3260ec5a436f6a1167cf6088b58995bd2ee2e2bb756e3b3635d5496dc22921","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"287ee24b3c789c42fa6893048a156b51604d7c79d3e408427d8a8b4ef994ac5a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"file-rules"}
+{"findings":[],"hash":"5d8fe950c24930694b3c78d07d667ae5d65eea89f0bddc913993c1559dff0f11","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"aef4620a189e9d9b5e0d197fa126902fa77bce9b35cf6d39d017d96ed8fd4cae","path":"db/migrations/core/20261223101500_entitlement-change-order.sql","step":"file-rules"}
 {"findings":[],"hash":"4f8e7b6607923b8799679f79de99894f3acbaaa3baded4c7c5016f068244480d","path":"db/migrations/core/20261223101500_entitlement-change-order.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"59b87c78b81cb0eeddcdc6b6a1a238c293c98ac79df940c2c1db8d9a470b9a98","path":"db/migrations/core/20261223113000_job-held-until.sql","step":"file-rules"}
 {"findings":[],"hash":"6994d91097d82eac1c23663e455ad32c3d11c360813aebcc93daec2f028b9e8a","path":"db/migrations/core/20261223113000_job-held-until.sql","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"287ee24b3c789c42fa6893048a156b51604d7c79d3e408427d8a8b4ef994ac5a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"file-rules"}
-{"findings":[],"hash":"5d8fe950c24930694b3c78d07d667ae5d65eea89f0bddc913993c1559dff0f11","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"c81b5f9f9a3303ad18d95812dd7ad66453a9d1083bdba78b014ab9d23b34b7ae","path":"db/migrations/core/20261224020000_course-lab-announcements.sql","step":"file-rules"}
 {"findings":[],"hash":"f9f01d41f5d79b6eae8e941fd1773f50db66d0f5d0ade83f944b6f90cfd4bcef","path":"db/migrations/core/20261224020000_course-lab-announcements.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"985f5ef5131bdd9b159ae31bb157c2df8702e37a6c309beb3256f569f2954cbf","path":"db/migrations/core/20261224021000_disabled-accounts.sql","step":"file-rules"}
