@@ -273,6 +273,8 @@ services:
       STATICS_BUCKET: starci-next-staging
       STATICS_PREFIX: statics
       STATICS_PUBLIC: download
+      # Longer than the 90 seconds the ingress keeps an idle connection (MinIO closes after 30 by itself).
+      MINIO_IDLE_TIMEOUT: 120s
       MINIO_ROOT_USER_FILE: /run/app/storage/STORAGE_ACCESS_KEY_ID
       MINIO_ROOT_PASSWORD_FILE: /run/app/storage/STORAGE_SECRET_ACCESS_KEY
     secretFiles:

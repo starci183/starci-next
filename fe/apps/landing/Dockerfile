@@ -49,6 +49,10 @@ ENV HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/fe/apps/landing/.next/standalone ./
 COPY --from=build --chown=node:node /app/fe/apps/landing/.next/static ./fe/apps/landing/.next/static
 COPY --from=build --chown=node:node /app/fe/apps/landing/public ./fe/apps/landing/public
+# Idle connections outlast the ingress, and a stop ends with the last answer.
+COPY --chown=node:node scripts/next-keep-alive.mts ./next-keep-alive.mts
+# Node loads the file above before Next's server; whoever sets NODE_OPTIONS from outside has to repeat this value.
+ENV NODE_OPTIONS=--import=/app/next-keep-alive.mts
 
 USER node
 EXPOSE 3000

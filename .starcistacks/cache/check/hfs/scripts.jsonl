@@ -2,3 +2,5 @@
 {"data":["node:fs","node:path","node:url","graphql","../__generated__/graphql"],"findings":[],"hash":"ac5b5028acafaadd27c9d412f3f3df951a6b76db5d0b1cc2562d9f6f68e8c136","path":"scripts/build-operation-services.mts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"ccefd0dfff81f16726c3ed8075a81f9404e23f174fa70d2d684920b166814d36","path":"scripts/codegen.mts","step":"file-rules"}
 {"data":["node:fs","node:path","node:crypto","starci-harness/input-bounds","graphql","starci-harness/input-bounds","@graphql-codegen/cli","starci-harness/input-bounds"],"findings":[],"hash":"5957992f6bbdbb285f6bd00e2d32cfebe11622812819e16f2ee5248d4c773b02","path":"scripts/codegen.mts","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"4a883abddb68394c2a8b59204fb5ec8e9cb935dbc0ec2376ad4df430562d91b7","path":"scripts/next-keep-alive.mts","step":"file-rules"}
+{"data":["node:diagnostics_channel","node:http","node:net"],"findings":[],"hash":"6641550bdb51de82a8ac8045fa45f8c58e5311d13a58d0243a093b4c1cdfcd50","path":"scripts/next-keep-alive.mts","step":"unit:image-inputs-imports"}
