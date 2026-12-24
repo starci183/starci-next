@@ -1,5 +1,15 @@
 {
   "events": {
+    "career.experience-changed": {
+      "payload": {
+        "itemId": "string",
+        "learnerId": "string",
+        "publicLineJson": "string?",
+        "revision": "number",
+        "state": "string"
+      },
+      "version": 1
+    },
     "career.harness-result-recorded": {
       "payload": {
         "at": "string",

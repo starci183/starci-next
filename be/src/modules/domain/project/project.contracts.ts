@@ -228,3 +228,6 @@ export interface ProjectRubric {
     /** The criteria in order. */
     readonly criteria: ReadonlyArray<ProjectCriterion>
 }
+
+/** The rubric of a lesson, or null when the source does not know it: unavailable, never "none". */
+export type OptionalProjectRubric = ProjectRubric | null

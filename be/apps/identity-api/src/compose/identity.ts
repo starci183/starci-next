@@ -10,15 +10,22 @@ import {
 import { PASSPORT_ERROR_KINDS, type VerifyAccessToken } from "@modules/integrations/passport"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
+import { ProfileExperienceProjection, ProfileExperienceProjectionModule } from "@modules/projections/profile-experience"
 import type { IdentityApiOptions } from "../identity-api.options"
 
-/** The identity area of identity-api: sign-in, session verification, learner profiles and liveness. */
+/** The identity area of identity-api: sign-in, session verification, learner profiles over the local read model of signed experience, and liveness. */
 export const identityModules = (
     options: IdentityApiOptions,
     verifyAccessToken: VerifyAccessToken,
 ): Array<DynamicModule> => [
     IdentityModule.register({ isGlobal: true, verifyAccessToken }),
-    ProfileModule.register({ isGlobal: true, ...options.profile, store: ObjectStorageAvatarClient }),
+    ProfileExperienceProjectionModule.register({ isGlobal: true }),
+    ProfileModule.register({
+        isGlobal: true,
+        ...options.profile,
+        store: ObjectStorageAvatarClient,
+        experience: ProfileExperienceProjection,
+    }),
     LivenessModule.register({ isGlobal: true }),
 ]
 

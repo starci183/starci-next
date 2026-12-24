@@ -1,6 +1,6 @@
 import { Args, Query, Resolver } from "@nestjs/graphql"
 import type { QueryBus } from "@nestjs/cqrs"
-import { CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import { CurrentAccessToken, CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
 import { InjectQueryBus } from "@modules/platform/cqrs"
 import { GetLearnerProgressQuery } from "../../application/get-learner-progress.query"
 import { LearnerProgressInput } from "./dto/learner-progress.input"
@@ -16,10 +16,11 @@ export class LearnerProgressResolver {
     @Query(() => LearnerProgressType, { name: "learnerProgress" })
     async learnerProgress(
         @CurrentPrincipal() identity: IdentityPrincipal,
+        @CurrentAccessToken() accessToken: string,
         @Args("input") input: LearnerProgressInput,
     ): Promise<LearnerProgressType> {
         const result = await this.queryBus.execute(
-            new GetLearnerProgressQuery(toLearnerProgressParams(identity, input)),
+            new GetLearnerProgressQuery(toLearnerProgressParams(identity, accessToken, input)),
         )
         return toLearnerProgressType(result)
     }

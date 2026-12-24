@@ -1,5 +1,5 @@
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
-import type { ConceptLessonRef, ProjectRubric } from "./project.contracts"
+import type { ConceptLessonRef, OptionalProjectRubric } from "./project.contracts"
 import type { CatalogParams, RubricRequest } from "./project-params.contracts"
 
 /**
@@ -10,8 +10,8 @@ import type { CatalogParams, RubricRequest } from "./project-params.contracts"
 export interface ProjectLessonPort {
     /** The live lessons by id, titled in the locale. */
     lessons(params: CatalogParams): Promise<ReadonlyMap<string, ConceptLessonRef>>
-    /** The rubric of the lesson's AI-graded written activity; no criteria when it has none. */
-    rubricOf(request: RubricRequest): Promise<ProjectRubric>
+    /** The rubric of the lesson's AI-graded written activity; no criteria when it has none, null when the source does not know. */
+    rubricOf(request: RubricRequest): Promise<OptionalProjectRubric>
 }
 
 /** Token of the lesson port. */

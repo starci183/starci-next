@@ -1,6 +1,16 @@
 /** The locales the progress read model speaks. */
 export type ProgressLocale = "vi" | "en"
 
+/** Whose progress is read, and in which locale. */
+export interface ReadProgressParams {
+    /** The learner. */
+    readonly learnerId: string
+    /** The learner's own verified access token: what lives in another service is asked with it. */
+    readonly accessToken: string
+    /** The locale of the titles. */
+    readonly locale: ProgressLocale
+}
+
 /** The plan a learner reads the app under. */
 export type ProgressPlan = "free" | "premium"
 

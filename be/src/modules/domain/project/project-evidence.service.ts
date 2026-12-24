@@ -35,6 +35,8 @@ import { projectKindOf, toEvidenceRows } from "./project-view.mapper"
 interface ProofEffect {
     /** `concept:<id>`, `milestone:<id>` or `deployed`. */
     readonly subject: string
+    /** Whether the rest of the app can take the proof now; absent, always. A proof that cannot be handed on is claimed at a later settle. */
+    readonly isReady?: () => Promise<boolean>
     /** Hands the rest of the app what it wants of the proof. */
     readonly run: () => Promise<void>
 }
@@ -158,7 +160,13 @@ export class ProjectEvidenceService {
         if (!(await this.entitlement.getHasActiveEntitlement(project.learner_id))) return
         const evidence = await this.entityManager
             .createQueryBuilder(ProjectEvidenceEntity, "evidence")
-            .distinctOn(["evidence.projectId", "evidence.conceptId", "evidence.slot", "evidence.source", "evidence.ref"])
+            .distinctOn([
+                "evidence.projectId",
+                "evidence.conceptId",
+                "evidence.slot",
+                "evidence.source",
+                "evidence.ref",
+            ])
             .where("evidence.projectId = :projectId", { projectId: project.project_id })
             .orderBy("evidence.projectId", "ASC")
             .addOrderBy("evidence.conceptId", "ASC")
@@ -183,7 +191,7 @@ export class ProjectEvidenceService {
         const lessonIds = new Set(lessons.keys())
         const standing = projectStandingOf(set, projectKindOf(project), rows, lessonIds)
         const probeRun = probeRuns[0] === undefined ? null : probeRunRowOf(probeRuns[0])
-        const candidates = this.effectsOf({ project, standing, rows, probeRun, set, lessonIds })
+        const candidates = await this.readyOf(this.effectsOf({ project, standing, rows, probeRun, set, lessonIds }))
         const claimed = await this.claimSubjects(project.project_id, candidates)
         const fresh = new Set(claimed)
         await eachInOrder(
@@ -199,6 +207,12 @@ export class ProjectEvidenceService {
                 })
             }),
         )
+    }
+
+    /** The proofs the rest of the app can take now: one claimed before its lesson can be read would lose its experience item. */
+    private async readyOf(effects: ReadonlyArray<ProofEffect>): Promise<ReadonlyArray<ProofEffect>> {
+        const ready = await Promise.all(effects.map((effect) => effect.isReady?.() ?? Promise.resolve(true)))
+        return effects.filter((_effect, index) => ready[index] === true)
     }
 
     private async claimSubjects(
@@ -237,6 +251,7 @@ export class ProjectEvidenceService {
         })
         return taught.map(({ id, lessonId }): ProofEffect => ({
             subject: `${CONCEPT_PREFIX}${id}`,
+            isReady: () => this.essentials.isReady({ learnerId: project.learner_id, lessonId }),
             run: async () => {
                 await this.essentials.record({
                     learnerId: project.learner_id,

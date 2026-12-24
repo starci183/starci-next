@@ -4,6 +4,7 @@ import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { criteriaOf } from "./lesson-rubric.policy"
 import { ProjectConceptEntity } from "./persistence/entities/project-concept.entity"
 import { ProjectEntity } from "./persistence/entities/project.entity"
 import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
@@ -53,7 +54,8 @@ export class ProjectCodeReadService {
     /**
      * Grades one explanation of a concept against the code the learner points to and answers the concept as it now stands. The
      * grade is stored as `code-read` evidence of the AI teacher (a pass is proof); a read that falls below the bar is kept as a
-     * failing result with the teacher's question. A concept whose lesson or rubric is not written yet is PROJECT_CONCEPT_NOT_READY.
+     * failing result with the teacher's question. A concept whose lesson or rubric is not written yet is PROJECT_CONCEPT_NOT_READY; a
+     * rubric that has not reached this service is PROJECT_LESSON_UNAVAILABLE.
      */
     async read(params: ExplainConceptParams): Promise<ConceptView> {
         await assertSubscriber(this.entitlement, params.learnerId)
@@ -72,8 +74,7 @@ export class ProjectCodeReadService {
         const live = await this.lessons.lessons({ locale: params.locale })
         const lessonId = learnLessonOf(definition, new Set(live.keys()))
         const lesson = lessonId === null ? undefined : live.get(lessonId)
-        const rubric =
-            lesson === undefined ? [] : (await this.lessons.rubricOf({ lesson, locale: params.locale })).criteria
+        const rubric = await criteriaOf(this.lessons, lesson, params.locale)
         if (rubric.length === 0) throw new ProjectError({ code: ProjectErrorCode.ConceptNotReady })
         const now = this.clock.now()
         const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))

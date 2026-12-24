@@ -2,12 +2,15 @@ import { Test } from "@nestjs/testing"
 import { mock } from "@starci/jest-preset"
 import { catalogItemOf, progressOf } from "@tests/fixtures/builders/lesson-read.builder"
 import { AttemptOpenerService, AttemptReadService } from "@modules/domain/attempt"
-import { ExperienceReadService } from "@modules/domain/career"
 import { LessonReadService } from "@modules/domain/lesson"
 import { PracticeReadService } from "@modules/domain/practice"
-import { ProjectReadService } from "@modules/domain/project"
 import { ReviewQueueService } from "@modules/domain/review"
 import { STREAK_SHARD_IDS, StreakService, type StreakSummary } from "@modules/domain/streak"
+import {
+    CAREER_API_GATEWAY,
+    type CareerProjectView,
+    type CareerApiGateway,
+} from "@modules/integrations/career-api"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { PROGRESS_ENTITLEMENTS, type ProgressEntitlementsPort } from "./progress-entitlements.port"
 import { PROGRESS_HARNESS, type ProgressHarnessPort } from "./progress-harness.port"
@@ -16,6 +19,7 @@ import type { HarnessSource } from "./progress.contracts"
 import { ProgressService } from "./progress.service"
 
 const LEARNER = "20000000-0000-4000-8000-000000000009"
+const TOKEN = "learner-access-token"
 
 const STREAK: StreakSummary = {
     today: "2026-11-17",
@@ -46,8 +50,7 @@ type Doubles = {
     readonly lessons: jest.Mocked<LessonReadService>
     readonly openers: jest.Mocked<AttemptOpenerService>
     readonly attempts: jest.Mocked<AttemptReadService>
-    readonly projects: jest.Mocked<ProjectReadService>
-    readonly experience: jest.Mocked<ExperienceReadService>
+    readonly career: jest.Mocked<CareerApiGateway>
 }
 
 /** The answers of every capability for a learner who finished one of two lessons. */
@@ -77,9 +80,8 @@ const answer = (d: Doubles): void => {
             completedAt: lessonId === "l1" ? "2026-11-16T08:00:00.000Z" : null,
         }),
     )
-    d.projects.list.mockResolvedValue([])
-    d.projects.provedConcepts.mockResolvedValue([])
-    d.experience.mine.mockResolvedValue({ items: [], hiringMinVerified: 3 })
+    d.career.projects.mockResolvedValue({ projects: [], proved: [] })
+    d.career.verifiedItems.mockResolvedValue([])
 }
 
 const build = async (isPremium: boolean) => {
@@ -91,11 +93,10 @@ const build = async (isPremium: boolean) => {
     const lessons = mock<LessonReadService>()
     const openers = mock<AttemptOpenerService>()
     const attempts = mock<AttemptReadService>()
-    const projects = mock<ProjectReadService>()
-    const experience = mock<ExperienceReadService>()
+    const career = mock<CareerApiGateway>()
     const logger = mock<Logger>()
     entitlement.getHasActiveEntitlement.mockResolvedValue(isPremium)
-    answer({ harness, streaks, reviews, practice, lessons, openers, attempts, projects, experience })
+    answer({ harness, streaks, reviews, practice, lessons, openers, attempts, career })
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProgressService,
@@ -106,8 +107,7 @@ const build = async (isPremium: boolean) => {
             { provide: LessonReadService, useValue: lessons },
             { provide: AttemptReadService, useValue: attempts },
             { provide: AttemptOpenerService, useValue: openers },
-            { provide: ProjectReadService, useValue: projects },
-            { provide: ExperienceReadService, useValue: experience },
+            { provide: CAREER_API_GATEWAY, useValue: career },
             { provide: PROGRESS_HARNESS, useValue: harness },
             { provide: LOGGER, useValue: logger },
         ],
@@ -118,65 +118,26 @@ const build = async (isPremium: boolean) => {
         reviews,
         practice,
         attempts,
-        projects,
-        experience,
+        career,
         logger,
     }
 }
 
-type ProjectList = Awaited<ReturnType<ProjectReadService["list"]>>
-type MyExperience = Awaited<ReturnType<ExperienceReadService["mine"]>>
-
-const summaryOf = (id: string): ProjectList[number] => ({
-    id,
+const PROJECT: CareerProjectView = {
+    id: "p1",
     name: "Shop",
-    kind: "app",
-    topic: "api",
-    language: "ts",
-    stack: "nest",
-    track: null,
-    repoUrl: null,
-    deployedUrl: null,
     provedConceptCount: 2,
     practisingConceptCount: 3,
-    latestCiStatus: "none",
-    latestCiAt: null,
     conceptCount: 6,
-    currentMilestoneId: null,
     doneMilestoneCount: 1,
     milestoneCount: 3,
-    createdAt: "2026-11-01T00:00:00.000Z",
-})
-
-const experienceOf = (part: string, itemId: string): MyExperience["items"][number] => ({
-    itemId,
-    verificationCode: `code-${itemId}`,
-    itemType: "type",
-    part: part === "practice" ? "practice" : "essentials",
-    output: "cv-line",
-    subject: "subject",
-    subjectLabel: null,
-    projectId: null,
-    state: "verified",
-    line: { vi: "Dong vi", en: "Line en" },
-    draftLine: null,
-    evidence: [],
-    grade: null,
-    returnNote: null,
-    returnCount: 0,
-    dueAt: null,
-    signature: { role: "TEACHER", signedAt: "2026-11-16T00:00:00.000Z" },
-    revokedAt: null,
-    shownPublicly: true,
-    defenseQuestions: [],
-    updatedAt: "2026-11-16T00:00:00.000Z",
-})
+}
 
 describe("ProgressService read", () => {
     it("builds the page from the streak, review, lessons with their opener and the harness", async () => {
         const { service } = await build(false)
 
-        const view = await service.read(LEARNER, "en")
+        const view = await service.read({ learnerId: LEARNER, accessToken: TOKEN, locale: "en" })
 
         expect(view.plan).toBe("free")
         expect(view.ribbon).toMatchObject({ streak: 5, lessonsDone: 1 })
@@ -199,23 +160,23 @@ describe("ProgressService read", () => {
     })
 
     it("does not read projects for a learner without a subscription, and says they are locked", async () => {
-        const { service, projects } = await build(false)
+        const { service, career } = await build(false)
 
-        const view = await service.read(LEARNER, "vi")
+        const view = await service.read({ learnerId: LEARNER, accessToken: TOKEN, locale: "vi" })
 
-        expect(projects.list).not.toHaveBeenCalled()
+        expect(career.projects).not.toHaveBeenCalled()
         expect(view.projects).toBeNull()
         expect(view.projectsLocked).toBe(true)
     })
 
     it("reads each project of a subscriber with its practising concepts and the concepts proved", async () => {
-        const { service, projects } = await build(true)
-        projects.list.mockResolvedValue([summaryOf("p1")])
-        projects.provedConcepts.mockResolvedValue([
-            { projectId: "p1", conceptId: "idempotency", provedAt: "2026-11-17T00:00:00.000Z" },
-        ])
+        const { service, career } = await build(true)
+        career.projects.mockResolvedValue({
+            projects: [PROJECT],
+            proved: [{ projectId: "p1", conceptId: "idempotency", provedAt: "2026-11-17T00:00:00.000Z" }],
+        })
 
-        const view = await service.read(LEARNER, "vi")
+        const view = await service.read({ learnerId: LEARNER, accessToken: TOKEN, locale: "vi" })
 
         expect(view.projects).toMatchObject({
             conceptsProved: 2,
@@ -223,6 +184,7 @@ describe("ProgressService read", () => {
             conceptsTotal: 6,
             milestonesDone: 1,
         })
+        expect(career.projects).toHaveBeenCalledWith({ accessToken: TOKEN, locale: "vi" })
         expect(view.ribbon.provedConcepts).toBe(1)
         expect(view.activity[0]).toMatchObject({ kind: "concept-proved" })
     })
@@ -235,7 +197,7 @@ describe("ProgressService read sources", () => {
         reviews.summary.mockRejectedValue(cause)
         harness.read.mockRejectedValue(new Error("harness down"))
 
-        const view = await service.read(LEARNER, "vi")
+        const view = await service.read({ learnerId: LEARNER, accessToken: TOKEN, locale: "vi" })
 
         expect(view.unavailable.toSorted()).toEqual(["harness", "review"])
         expect(view.review).toMatchObject({ due: 0, streak: 5 })
@@ -249,24 +211,37 @@ describe("ProgressService read sources", () => {
         const cause = new Error("gone")
         attempts.progress.mockRejectedValue(cause)
 
-        const view = await service.read(LEARNER, "vi")
+        const view = await service.read({ learnerId: LEARNER, accessToken: TOKEN, locale: "vi" })
 
         expect(view.essentials?.lessonsDone).toBe(0)
         expect(view.essentials?.lessonsStarted).toBe(1)
         expect(logger.error).toHaveBeenCalledWith(ProgressLogEvent.LessonFailed, cause, { lessonId: "l1" })
     })
 
-    it("words a verified item in the asked locale and leaves an unsigned one out", async () => {
-        const { service, experience } = await build(false)
-        experience.mine.mockResolvedValue({
-            hiringMinVerified: 3,
-            items: [experienceOf("essentials", "i1"), { ...experienceOf("practice", "i2"), signature: null }],
-        })
+    it("puts the verified experience of the learner on the timeline", async () => {
+        const { service, career } = await build(false)
+        career.verifiedItems.mockResolvedValue([
+            { itemId: "i1", title: "Line en", signedAt: "2026-11-16T00:00:00.000Z" },
+        ])
 
-        const view = await service.read(LEARNER, "en")
+        const view = await service.read({ learnerId: LEARNER, accessToken: TOKEN, locale: "en" })
 
+        expect(career.verifiedItems).toHaveBeenCalledWith({ accessToken: TOKEN, locale: "en" })
         const verified = view.activity.filter((line) => line.kind === "experience-verified")
         expect(verified.map((line) => line.id)).toEqual(["item:i1"])
         expect(verified[0]?.title).toBe("Line en")
+    })
+
+    it("says projects and experience are unavailable when career-api does not answer, never that there are none", async () => {
+        const { service, career } = await build(true)
+        career.projects.mockRejectedValue(new Error("career down"))
+        career.verifiedItems.mockRejectedValue(new Error("career down"))
+
+        const view = await service.read({ learnerId: LEARNER, accessToken: TOKEN, locale: "vi" })
+
+        expect(view.unavailable.toSorted()).toEqual(["experience", "projects"])
+        expect(view.projects).toBeNull()
+        expect(view.projectsLocked).toBe(false)
+        expect(view.essentials).not.toBeNull()
     })
 })

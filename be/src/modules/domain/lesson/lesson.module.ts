@@ -4,6 +4,7 @@ import { LESSON_SOURCE } from "./lesson-source.port"
 import { DEFAULT_TOPIC_CATALOG } from "./lesson-topic-catalog.policy"
 import { LESSON_TOPIC_CATALOG } from "./lesson.decorators"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./lesson.module-definition"
+import { LessonCatalogAnnouncementService } from "./lesson-catalog-announcement.service"
 import { LessonContentService } from "./lesson-content.service"
 import { LessonEntitlementService } from "./lesson-entitlement.service"
 import { LessonImportService } from "./lesson-import.service"
@@ -22,6 +23,7 @@ export class LessonModule extends ConfigurableModuleClass {
             providers: [
                 ...(base.providers ?? []),
                 LessonImportService,
+                LessonCatalogAnnouncementService,
                 LessonEntitlementService,
                 LessonReadService,
                 LessonContentService,
@@ -32,6 +34,7 @@ export class LessonModule extends ConfigurableModuleClass {
             ],
             exports: [
                 LessonImportService,
+                LessonCatalogAnnouncementService,
                 LessonEntitlementService,
                 LessonReadService,
                 LessonContentService,

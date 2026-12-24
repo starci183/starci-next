@@ -20,7 +20,9 @@
  * CAREER_PRACTICE_SOLUTION_VIEWED); practice is read through `ExperiencePracticeSource`, bound with
  * `CareerModule.register({ practice: PracticeSummaryProjection })`.
  * Essentials produces through `EssentialsExperienceService.record({ learnerId, lessonId, project })`, and only for a lesson
- * attached to a project (null project: no item).
+ * attached to a project (null project: no item). It reads the lesson and the learner's proof through `EssentialsLessonSource` and
+ * `EssentialsAttemptSource`, bound with `CareerModule.register({ lessons: LessonCatalogProjection, progress: LessonProgressProjection })`;
+ * `EssentialsRegradeService` grades a practising item again when a proof arrives later.
  *
  * A harness build learning says is proved (`learning.harness-build-proved`) becomes an item through
  * `HarnessExperienceService.record(proved)`; a fact no newer than the item's evidence changes nothing.
@@ -38,12 +40,14 @@ export { previewLineOf } from "./cv-line.policy"
 export { EXPERIENCE_PARTS } from "./experience-catalog.policy"
 export { EXPERIENCE_PRODUCER, InjectExperienceProducer } from "./experience-producer.port"
 export { EssentialsExperienceService } from "./essentials-experience.service"
+export { EssentialsRegradeService } from "./essentials-regrade.service"
 export { PracticeExperienceService } from "./practice-experience.service"
 export { HarnessExperienceService } from "./harness-experience.service"
 export { BusNotifierClient } from "./bus-notifier.client"
 export { CareerModule } from "./career.module"
 export { ExperienceSeedService } from "./experience-seed.service"
 export { parseCareerConfig } from "./career.config"
+export { ExperienceAnnouncementService } from "./experience-announcement.service"
 export { ExperienceReadService } from "./experience-read.service"
 export { ExperienceReviewService } from "./experience-review.service"
 export { ExperienceService } from "./experience.service"

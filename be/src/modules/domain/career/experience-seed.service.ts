@@ -8,6 +8,7 @@ import type { ExperienceItemView, ProduceExperienceParams, SlotValues } from "./
 import { toExperienceItemView } from "./career.mapper"
 import type { CareerOptions } from "./career.options"
 import { CareerError, CareerErrorCode } from "./errors/career.error"
+import { ExperienceAnnouncementService } from "./experience-announcement.service"
 import { ExperienceAuditService } from "./experience-audit.service"
 import { ExperienceService } from "./experience.service"
 import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
@@ -99,6 +100,7 @@ export class ExperienceSeedService {
         @InjectCareerOptions() private readonly options: CareerOptions,
         private readonly experiences: ExperienceService,
         private readonly audit: ExperienceAuditService,
+        private readonly announcement: ExperienceAnnouncementService,
     ) {}
 
     /** Creates the samples, or moves them on when they already exist, and answers them as they stand. */
@@ -192,6 +194,7 @@ export class ExperienceSeedService {
             note: null,
             at: now,
         })
+        await this.announcement.announce(manager, signed)
         return signed
     }
 }

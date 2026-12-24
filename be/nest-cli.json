@@ -11,6 +11,12 @@
       "entryFile": "main",
       "sourceRoot": "apps/identity-api/src"
     },
+    "identity-worker": {
+      "type": "application",
+      "root": "apps/identity-worker",
+      "entryFile": "main",
+      "sourceRoot": "apps/identity-worker/src"
+    },
     "commerce-api": {
       "type": "application",
       "root": "apps/commerce-api",

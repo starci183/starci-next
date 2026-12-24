@@ -4,7 +4,7 @@ import { CAREER_API_GATEWAY } from "./career-api.decorators"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./career-api.module-definition"
 
 @Module({})
-/** The synchronous reads another app makes of career-api, the service that holds the paired devices. */
+/** The synchronous reads another app makes of career-api, the service that holds the paired devices, the projects and the experience. */
 export class CareerApiGatewayModule extends ConfigurableModuleClass {
     /** Registers the client over the declared address. */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {

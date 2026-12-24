@@ -20,6 +20,7 @@ come, across the whole app). Neither owns learning state; both read it from the 
 ## Rules
 1. The progress stores nothing and owns no table. Every number is a read; a source that fails is logged, listed in `unavailable` and
    its section shows "could not load" while the rest of the page still answers (`conventions.md` rule 5).
+   Projects and verified experience live in career-api; learning-api asks it with the learner's own access token (`CAREER_API_URL`).
 2. Access follows the owner's settings in one place ([premium](premium.md)): Harness is free for everyone; Essentials part 1 is free and
    parts 2 to 4 need Premium; Projects are for subscribers only. A learner without a subscription gets `projectsLocked` and the page
    draws the pitch, never a crippled tool, and the back end does not read Projects for that learner.
@@ -30,6 +31,8 @@ come, across the whole app). Neither owns learning state; both read it from the 
    fails the learner.
 4. Only Verified items are CV lines and only they get a public verify link (`/verify/{code}`); the link never shows a score or a
    reviewer name ([verified-experience](verified-experience.md) rules 4 and 7). Practising, graded and pending items never show here.
+   The CV reads its own copy: career announces every signature, show, hide and revocation (`career.experience-changed`) and identity keeps
+   the newest revision of each item, with text only while the item is verified and shown. `cli career announce-experience` fills it again.
 5. The streak and the review counts are readiness, never a CV line (`verified-experience.md` rule 10); the ribbon shows them beside the
    proved concepts without joining them.
 6. The display name is 1 to `PROFILE_NAME_MAX` (60) characters with no control character; empty clears it and the account name shows.

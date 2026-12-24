@@ -42,7 +42,7 @@ const learnerRow = (input: ProfileRowInput = {}): ProfileLearnerEntity =>
         updatedAt: NOW,
     })
 
-const build = async (row: ProfileLearnerEntity | null = null, options: ProfileOptions = {}) => {
+const build = async (row: ProfileLearnerEntity | null = null, options: Partial<ProfileOptions> = {}) => {
     const em = mockEntityManager({
         findOne: [ProfileLearnerEntity, row],
         upsert: [ProfileLearnerEntity, { identifiers: [], generatedMaps: [] }],
@@ -69,7 +69,7 @@ const build = async (row: ProfileLearnerEntity | null = null, options: ProfileOp
             { provide: IDS, useValue: fakeIds() },
             { provide: LOGGER, useValue: logger },
             { provide: PROFILE_AVATAR_STORE, useValue: store },
-            { provide: PROFILE_OPTIONS, useValue: builder<ProfileOptions>({})(options) },
+            { provide: PROFILE_OPTIONS, useValue: builder<Partial<ProfileOptions>>({})(options) },
         ],
     }).compile()
     return { service: moduleRef.get(ProfileService), em, store, logger, accounts }
