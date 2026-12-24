@@ -17,6 +17,7 @@ describe("McpUnconfiguredAdapter", () => {
         const unconfigured = { code: McpErrorCode.VectorStoreUnconfigured }
 
         await expect(store.known()).rejects.toMatchObject(unconfigured)
+        await expect(store.held()).rejects.toMatchObject(unconfigured)
         await expect(store.put()).rejects.toMatchObject(unconfigured)
         await expect(store.retag()).rejects.toMatchObject(unconfigured)
         await expect(store.nearest()).rejects.toMatchObject(unconfigured)

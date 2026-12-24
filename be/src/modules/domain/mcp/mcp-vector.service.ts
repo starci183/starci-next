@@ -53,11 +53,22 @@ export interface McpSyncReport {
     readonly chunks: number
     /** The chunks embedded now because their hash was not stored. */
     readonly embedded: number
+    /**
+     * The chunks among `embedded` that the rows said were stored but whose vector Qdrant no longer held (a lost collection or
+     * volume): their vectors are kept nowhere else, so they were embedded again.
+     */
+    readonly restored: number
     /** The chunks whose stored vector was reused. */
     readonly reused: number
     /** The stored chunks deleted because the corpus no longer holds them. */
     readonly pruned: number
 }
+
+/** The best chunks of a semantic search, or null when it fell back to keywords. */
+export type McpSemanticHits = ReadonlyArray<McpSearchHit> | null
+
+/** What one sync of a corpus did, or null when the embedder or the store was off or unreachable. */
+export type McpSyncOutcome = McpSyncReport | null
 
 /** How a search reads the store: among the hashes of the corpus the caller passed, or the whole scope (a public corpus). */
 export type McpSearchReach = "corpus" | "scope"
@@ -65,7 +76,17 @@ export type McpSearchReach = "corpus" | "scope"
 interface Embedded {
     readonly byHash: ReadonlyMap<string, Chunk>
     readonly embedded: number
+    readonly restored: number
 }
+
+/** What `ensure` found stored, and how many chunks the store had lost. */
+interface StoredChunks {
+    readonly known: ReadonlyMap<string, McpAccess>
+    readonly lost: number
+}
+
+/** How `ensure` learns what is stored: from the rows (a search, every call) or from Qdrant itself (the batch job). */
+type StoredReading = "rows" | "index"
 
 @Injectable()
 /**
@@ -93,10 +114,10 @@ export class McpVectorService {
         chunks: ReadonlyArray<Chunk>,
         query: string,
         reach: McpSearchReach = "corpus",
-    ): Promise<ReadonlyArray<McpSearchHit> | null> {
+    ): Promise<McpSemanticHits> {
         if (!this.isConfigured || chunks.length === 0) return null
         try {
-            const embedded = await this.ensure(corpus, chunks.slice(0, CHUNKS_MAX))
+            const embedded = await this.ensure(corpus, chunks.slice(0, CHUNKS_MAX), "rows")
             if (embedded === null) return null
             const asked = await this.embedder.embed([`${QUERY_PREFIX}${query}`])
             const vector = asked?.[0]
@@ -134,19 +155,21 @@ export class McpVectorService {
     }
 
     /**
-     * The batch job of a corpus: embeds only the chunks whose hash is not stored and, when `prune` is true, deletes the stored
-     * chunks of the scope the corpus no longer holds. Null when the embedder or the store is off or unreachable.
+     * The batch job of a corpus: embeds only the chunks whose vector Qdrant does not hold (asked of Qdrant itself, so a lost
+     * collection is built again) and, when `prune` is true, deletes the stored chunks of the scope the corpus no longer holds.
+     * Null when the embedder or the store is off or unreachable.
      */
-    async sync(corpus: McpCorpus, chunks: ReadonlyArray<Chunk>, prune: boolean): Promise<McpSyncReport | null> {
+    async sync(corpus: McpCorpus, chunks: ReadonlyArray<Chunk>, prune: boolean): Promise<McpSyncOutcome> {
         if (!this.isConfigured) return null
         try {
-            const embedded = await this.ensure(corpus, chunks)
+            const embedded = await this.ensure(corpus, chunks, "index")
             if (embedded === null) return null
             const pruned = prune ? await this.store.prune(corpus.scope, [...embedded.byHash.keys()]) : 0
             return {
                 scope: `${corpus.scope.kind}:${corpus.scope.sourceId}:${corpus.scope.locale}`,
                 chunks: embedded.byHash.size,
                 embedded: embedded.embedded,
+                restored: embedded.restored,
                 reused: embedded.byHash.size - embedded.embedded,
                 pruned,
             }
@@ -156,14 +179,14 @@ export class McpVectorService {
         }
     }
 
-    private async ensure(corpus: McpCorpus, chunks: ReadonlyArray<Chunk>): Promise<Embedded | null> {
+    private async ensure(corpus: McpCorpus, chunks: ReadonlyArray<Chunk>, reading: StoredReading): Promise<Embedded | null> {
         const byHash = new Map<string, Chunk>()
         for (const chunk of chunks) {
             const hash = chunkHashOf(this.embedder.model, embedTextOf(chunk))
             if (!byHash.has(hash)) byHash.set(hash, chunk)
         }
         const accessOf = (chunk: Chunk): McpAccess => chunk.access ?? corpus.access
-        const known = await this.store.known(corpus.scope, [...byHash.keys()])
+        const { known, lost } = await this.storedOf(corpus.scope, [...byHash.keys()], reading)
         // A chunk stored as premium that its reader may read as free is opened to every free reader, with no new embedding.
         const reopened = [...known].flatMap(([hash, access]) => {
             const chunk = byHash.get(hash)
@@ -171,7 +194,7 @@ export class McpVectorService {
         })
         if (reopened.length > 0) await this.store.retag(corpus.scope, reopened, "free")
         const missing = [...byHash.entries()].filter(([hash]) => !known.has(hash))
-        if (missing.length === 0) return { byHash, embedded: 0 }
+        if (missing.length === 0) return { byHash, embedded: 0, restored: 0 }
         const vectors = await this.embedder.embed(missing.map(([, chunk]) => embedTextOf(chunk)))
         if (vectors?.length !== missing.length) return null
         await ACCESS_CLASSES.reduce<Promise<void>>(async (prev, access) => {
@@ -181,6 +204,13 @@ export class McpVectorService {
             )
             await this.store.put(corpus.scope, group, access)
         }, Promise.resolve())
-        return { byHash, embedded: missing.length }
+        return { byHash, embedded: missing.length, restored: lost }
+    }
+
+    /** What the store holds of the hashes: as its rows say, or as Qdrant itself holds it, with how many it lost. */
+    private async storedOf(scope: McpScope, hashes: ReadonlyArray<string>, reading: StoredReading): Promise<StoredChunks> {
+        if (reading === "rows") return { known: await this.store.known(scope, hashes), lost: 0 }
+        const { held, lost } = await this.store.held(scope, hashes)
+        return { known: held, lost }
     }
 }

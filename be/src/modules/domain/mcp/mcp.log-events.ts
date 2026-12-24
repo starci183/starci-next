@@ -2,6 +2,8 @@
 export enum McpLogEvent {
     /** Semantic reindex completed for a corpus scope. */
     Reindexed = "mcp.reindex.completed",
+    /** Semantic reindex embedded chunks again whose vectors Qdrant had lost (a lost collection or volume). */
+    ReindexRestored = "mcp.reindex.restored",
     /** Semantic reindex skipped when the embedder or vector store is unconfigured. */
     ReindexSkipped = "mcp.reindex.skipped",
     /** Lesson had no source tree during reindex. */

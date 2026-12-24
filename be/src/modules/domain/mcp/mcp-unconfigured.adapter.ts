@@ -11,6 +11,7 @@ const failUnconfigured = (): Promise<never> =>
 export class McpUnconfiguredAdapter implements McpVectorStore {
     readonly isConfigured = false
     known: () => Promise<never> = failUnconfigured
+    held: () => Promise<never> = failUnconfigured
     put: () => Promise<never> = failUnconfigured
     retag: () => Promise<never> = failUnconfigured
     nearest: () => Promise<never> = failUnconfigured

@@ -119,6 +119,20 @@ describe("QdrantClient operations", () => {
         expect(isRecord(body) ? body.with_payload : undefined).toBe(false)
     })
 
+    it("reads which points the collection holds in batches, without vectors or payloads", async () => {
+        const { client, http } = await make([
+            { status: 200, body: { result: [{ id: "id0" }, { id: 7 }] } },
+            { status: 200, body: { result: [{ id: "id300" }] } },
+        ])
+        const held = await client.present(Array.from({ length: 301 }, (_, index) => `id${index}`))
+        expect([...held]).toEqual(["id0", "id300"])
+        expect(http.request).toHaveBeenCalledTimes(2)
+        const body = requestAt(http, 0)?.body
+        expect(isRecord(body) && Array.isArray(body.ids) ? body.ids : []).toHaveLength(256)
+        expect(isRecord(body) ? [body.with_payload, body.with_vector] : []).toEqual([false, false])
+        expect(requestAt(http, 0)?.url).toBe("http://127.0.0.1:3293/collections/starci-next/points")
+    })
+
     it("refuses an unfiltered search and a condition with no value", async () => {
         const { client, http } = await make([])
         await expect(client.search([], [1], 5)).rejects.toMatchObject({ code: QdrantErrorCode.ScopeMissing })

@@ -32,6 +32,7 @@ const build = async () => {
     index.upsert.mockResolvedValue()
     index.search.mockResolvedValue([{ pointId, score: 0.9 }])
     index.remove.mockResolvedValue()
+    index.present.mockResolvedValue(new Set([pointId]))
     const moduleRef = await Test.createTestingModule({
         providers: [
             McpQdrantService,
@@ -64,5 +65,18 @@ describe("McpQdrantVectorStore", () => {
         expect(removed).toBe(1)
         expect(index.remove).toHaveBeenCalledTimes(1)
         expect(em.delete).toHaveBeenCalledTimes(1)
+    })
+
+    it("answers the stored chunks from the rows for a search, and from Qdrant itself for the batch job", async () => {
+        const { store, index } = await build()
+
+        expect(await store.known(SCOPE, ["h1"])).toEqual(new Map([["h1", "free"]]))
+        expect(index.present).not.toHaveBeenCalled()
+
+        expect(await store.held(SCOPE, ["h1"])).toEqual({ held: new Map([["h1", "free"]]), lost: 0 })
+        index.present.mockResolvedValueOnce(new Set())
+        expect(await store.held(SCOPE, ["h1"])).toEqual({ held: new Map(), lost: 1 })
+        // the batch job prepares the collection anew each time, so one lost with its volume is created before it is read
+        expect(index.ensure).toHaveBeenCalledTimes(2)
     })
 })
