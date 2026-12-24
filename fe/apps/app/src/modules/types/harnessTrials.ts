@@ -27,6 +27,8 @@ export interface HarnessTrialsLabels {
     readonly trialNote: string
     /** The accessible name of one trap's command. */
     readonly commandLabel: (title: string) => string
+    /** The name the command passes, said under it: a narrow screen cuts the command in the middle. */
+    readonly trapName: (name: string) => string
     readonly copy: string
     readonly copied: string
     readonly copyError: string

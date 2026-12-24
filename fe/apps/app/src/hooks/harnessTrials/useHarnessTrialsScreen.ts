@@ -49,6 +49,7 @@ export const useHarnessTrialsScreen = (): HarnessTrialsBaseProps => {
                 costColumn: t("costColumn"),
                 trialNote: t("trialNote"),
                 commandLabel: (title) => t("commandLabel", { title }),
+                trapName: (name) => t("trapName", { name }),
                 copy: common.copy.copy,
                 copied: common.copy.copied,
                 copyError: common.copy.copyError,

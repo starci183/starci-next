@@ -25,6 +25,7 @@ const trialRowOf = (trial: HarnessTrialItemView, labels: HarnessTrialsLabels): C
                     <CopyField
                         label={labels.commandLabel(trial.title)}
                         isLabelHidden
+                        description={labels.trapName(trial.id)}
                         value={trial.command}
                         copyLabel={labels.copy}
                         copiedLabel={labels.copied}

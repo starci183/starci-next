@@ -1992,6 +1992,7 @@
                 "costColumn": "Estimated cost",
                 "trialNote": "Copy the command of a trap and run it in your repo. The CLI asks you to confirm the cost before it runs.",
                 "commandLabel": "Command that runs the trap {title}",
+                "trapName": "Trap name: {name}",
                 "noShortcuts": "None",
                 "notSeen": "None yet",
                 "shortcutBlocked": "{label} (blocked)",
