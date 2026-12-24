@@ -54,7 +54,6 @@ component_management:
         - "be/src/modules/domain/practice/**"
         - "be/src/modules/domain/progress/**"
         - "be/src/modules/domain/review/**"
-        - "be/src/modules/domain/streak/**"
         - "be/src/modules/integrations/career-api/**"
         - "be/src/modules/integrations/judge0/**"
         - "be/src/modules/integrations/qdrant/**"
