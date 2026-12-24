@@ -49,8 +49,8 @@ const AUTH_JWT_PRIVATE_KEY = generateKeyPairSync("ed25519")
 /** The SePay IPN secret key the commerce app of the world holds, generated for the run: a delivery proves itself with it in `x-secret-key`. */
 export const SEPAY_IPN_SECRET: string = randomBytes(24).toString("base64url")
 
-/** Where the signing keys are read: identity-api of the run, or the issuer itself in a world of modules, which boots no app. */
-const identityOriginOf = (w: Pick<WorldWiring, "apps">): string => w.apps["identity-api"]?.url ?? ALLOWED_ORIGIN
+/** Where an app of the run is reached, or the issuer itself in a world that does not boot it. */
+const originOf = (w: Pick<WorldWiring, "apps">, name: WorldAppName): string => w.apps[name]?.url ?? ALLOWED_ORIGIN
 
 /** The environment a deployment hands every app of the run: its mode, its origin allowlist and the URL of every connection. */
 const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {}): EnvSource =>
@@ -72,8 +72,10 @@ const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {
         MAIL_FROM_NAME: "StarCi",
         AUTH_JWT_ISSUER: ALLOWED_ORIGIN,
         // The deployment names the key address twice, as the apps read it: AUTH_JWKS_URL for commerce-api and learning-api, AUTH_JWKS_URI for career-api.
-        AUTH_JWKS_URL: `${identityOriginOf(w)}/auth/jwks`,
-        AUTH_JWKS_URI: `${identityOriginOf(w)}/auth/jwks`,
+        AUTH_JWKS_URL: `${originOf(w, "identity-api")}/auth/jwks`,
+        AUTH_JWKS_URI: `${originOf(w, "identity-api")}/auth/jwks`,
+        CAREER_API_URL: originOf(w, "career-api"),
+        LEARNING_API_URL: originOf(w, "learning-api"),
         AUTH_WEB_ORIGIN: ALLOWED_ORIGIN,
         AUTH_JWT_AUDIENCE: "starci-next",
         AUTH_JWT_KEY_ID: "world-1",

@@ -208,7 +208,8 @@ export class McpServerService implements ServerFactory {
                 inputSchema: { id: idSchema, locale: MCP_LOCALE_SCHEMA, part: MCP_PART_SCHEMA.optional() },
                 annotations: READ_ONLY_ANNOTATIONS,
             },
-            ({ id, locale, part }) => act(() => this.tutor.lesson(learnerId, lessonIn(scope, id), locale, part ?? null)),
+            ({ id, locale, part }) =>
+                act(() => this.tutor.lesson(learnerId, lessonIn(scope, id), locale, part ?? null)),
         )
         server.registerTool(
             "lesson_outline",
@@ -354,7 +355,7 @@ export class McpServerService implements ServerFactory {
             {
                 title: "Request a scenario run",
                 description:
-                    "Ask the learner's own machine to run one scenario. The StarCi CLI shows the exact command and asks the learner to confirm; read the result with my_runs. If delivered is false, no device is listening: tell the learner to run the returned command in their terminal.",
+                    "Ask the learner's own machine to run one scenario. The StarCi CLI shows the exact command and asks the learner to confirm; read the result with my_runs. If delivered is false, nothing was sent: tell the learner to run the returned command in their terminal (for a lab, in the folder of the lab).",
                 inputSchema: {
                     id: lessonIdIn,
                     scenario: MCP_SLUG_SCHEMA,
@@ -390,7 +391,8 @@ export class McpServerService implements ServerFactory {
                 description: "Explain where an invariant lives in the code.",
                 argsSchema: { ...lesson, invariant: MCP_INVARIANT_SCHEMA },
             },
-            ({ lesson: id, invariant, locale }) => promptMessageOf(explainInvariantPrompt(locale ?? "vi", id, invariant)),
+            ({ lesson: id, invariant, locale }) =>
+                promptMessageOf(explainInvariantPrompt(locale ?? "vi", id, invariant)),
         )
         server.registerPrompt(
             "why_scenario_red",

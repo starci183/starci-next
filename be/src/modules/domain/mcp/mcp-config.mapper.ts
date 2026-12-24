@@ -11,8 +11,8 @@ const QDRANT_COLLECTION = "starci-next"
 /** The default Qdrant timeout in milliseconds. */
 const QDRANT_TIMEOUT_MS = 5000
 
-/** Parsed MCP options without the module-level `isGlobal` flag. */
-export type McpConfig = Omit<McpOptions, "isGlobal">
+/** Parsed MCP options without the module-level `isGlobal` flag and the disabled-accounts provider the app root names. */
+export type McpConfig = Omit<McpOptions, "isGlobal" | "disabledAccounts">
 
 const qdrantConfigOf = (env: EnvSource): QdrantConfig | null =>
     env.has("QDRANT_URL")

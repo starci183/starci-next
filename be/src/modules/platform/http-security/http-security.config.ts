@@ -26,6 +26,7 @@ export const parseHttpSecurityConfig = (env: EnvSource): HttpSecurityOptions => 
             defaultLimit: env.int("HTTP_SECURITY_RATE_DEFAULT_LIMIT", 600),
             strictLimit: env.int("HTTP_SECURITY_RATE_STRICT_LIMIT", 30),
             webhookLimit: env.int("HTTP_SECURITY_RATE_WEBHOOK_LIMIT", 300),
+            serviceLimit: env.int("HTTP_SECURITY_RATE_SERVICE_LIMIT", 30_000),
         },
         webhooks: {},
     }

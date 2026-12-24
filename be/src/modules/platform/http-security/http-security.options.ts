@@ -11,6 +11,8 @@ export interface RateLimitOptions {
     readonly strictLimit: number
     /** Requests per window for the webhook tier (signed provider webhooks), counted apart from the strict tier. */
     readonly webhookLimit: number
+    /** Requests per window from one address on the doors other services call with the credential of a person or device: one address there is a whole service. */
+    readonly serviceLimit: number
 }
 
 /** The signing proof configured for one webhook provider. */

@@ -14,6 +14,11 @@ import {
     IdentityApiGatewayModule,
 } from "@modules/integrations/identity-api"
 import { createJwksVerifier } from "@modules/integrations/keycloak"
+import {
+    LEARNING_API_ERROR_KINDS,
+    LEARNING_API_MESSAGES,
+    LearningApiGatewayModule,
+} from "@modules/integrations/learning-api"
 import { OBJECT_STORAGE_ERROR_KINDS, ObjectStorageModule } from "@modules/integrations/object-storage"
 import { PASSPORT_ERROR_KINDS, PassportErrorCode } from "@modules/integrations/passport"
 import type { ErrorKind } from "@modules/platform/errors"
@@ -22,11 +27,12 @@ import type { CareerApiOptions } from "../career-api.options"
 
 /**
  * Integrations and auth verification for career-api: offline JWT verification via JWKS, the roles of a signer read from
- * identity-api, relay device credential authentication, liveness probe, the AI gateway for project code reads, and the object
+ * identity-api, a learner's cases read from learning-api, relay device credential authentication, liveness probe, the AI gateway for project code reads, and the object
  * storage the relay reads the harness and lesson tarballs from.
  */
 export const integrationsModules = (options: CareerApiOptions): Array<DynamicModule> => [
     IdentityApiGatewayModule.register({ isGlobal: true, graphqlUrl: options.jwks.identityGraphqlUrl }),
+    LearningApiGatewayModule.register({ isGlobal: true, graphqlUrl: options.learningGraphqlUrl }),
     AuthVerificationModule.register({
         isGlobal: true,
         verifyAccessToken: createJwksVerifier(options.jwks, PassportErrorCode.AccessTokenInvalid),
@@ -42,6 +48,7 @@ export const integrationsModules = (options: CareerApiOptions): Array<DynamicMod
 export const integrationsErrorKinds: ReadonlyArray<Readonly<Record<string, ErrorKind>>> = [
     IDENTITY_ERROR_KINDS,
     IDENTITY_API_ERROR_KINDS,
+    LEARNING_API_ERROR_KINDS,
     PASSPORT_ERROR_KINDS,
     AI_GATEWAY_ERROR_KINDS,
     OBJECT_STORAGE_ERROR_KINDS,
@@ -51,5 +58,6 @@ export const integrationsErrorKinds: ReadonlyArray<Readonly<Record<string, Error
 export const integrationsMessages: ReadonlyArray<MessageBundle> = [
     IDENTITY_MESSAGES,
     IDENTITY_API_MESSAGES,
+    LEARNING_API_MESSAGES,
     AI_GATEWAY_MESSAGES,
 ]

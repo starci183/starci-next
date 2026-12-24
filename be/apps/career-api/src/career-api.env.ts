@@ -52,6 +52,8 @@ export interface CareerApiEnv {
     readonly realtime: ReturnType<typeof parseRealtimeConfig>
     /** The object storage the relay reads the harness and lesson tarballs from, by their SHA-256. */
     readonly objectStorage: ReturnType<typeof parseObjectStorageConfig>
+    /** The GraphQL address of learning-api, which answers whether a learner finished the cases of a lab. */
+    readonly learningGraphqlUrl: string
 }
 
 /** Reads the career-api environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
@@ -80,5 +82,7 @@ export const readCareerApiEnv = (env: EnvSource): CareerApiEnv => {
         relay: parseRelayConfig(env, httpSecurity.allowedOrigins[0] ?? ""),
         realtime: parseRealtimeConfig(env),
         objectStorage: parseObjectStorageConfig(env),
+        // The issuer is the public origin whose ingress routes every service; a deployment may name the origin inside the cluster.
+        learningGraphqlUrl: new URL("/graphql/learning", env.optional("LEARNING_API_URL") ?? issuer).href,
     }
 }

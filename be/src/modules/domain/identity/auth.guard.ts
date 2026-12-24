@@ -9,6 +9,7 @@ import { ACCOUNT_ROLES_KEY, InjectAccountRolesReader, type AccountRolesReader } 
 import { AccountStandingService } from "./account-standing.service"
 import { admit } from "./admission.policy"
 import type { CredentialMetadata } from "./credential.contracts"
+import { InjectDisabledAccounts, type DisabledAccountsPort } from "./disabled-accounts.port"
 import { IdentityError, IdentityErrorCode } from "./errors/identity.error"
 import { PublicReason, type IdentityPrincipal, type PublicMetadata } from "./identity.contracts"
 import { CREDENTIAL_KEY, InjectAccessTokenVerifier, PUBLIC_KEY } from "./identity.decorators"
@@ -29,7 +30,8 @@ const bearerToken = (authorization: string | undefined): string | undefined => {
  * The fourth app guard and default-deny gate: a credential door requires the matching principal from `CredentialGuard`,
  * a public door states its reason, and every other door requires a principal verified from the app's own access token whose
  * account still stands. The roles and name of the account are read from it afresh on every request; an app that does not hold the
- * accounts asks for the roles on the doors marked `@ReadsAccountRoles` alone. It never calls another guard.
+ * accounts reads its own copy of the disabled ones on every request, admits nobody while it has none, and asks for the roles on the doors
+ * marked `@ReadsAccountRoles` alone. It never calls another guard.
  */
 export class AuthGuard implements CanActivate {
     constructor(
@@ -37,6 +39,7 @@ export class AuthGuard implements CanActivate {
         @InjectAccessTokenVerifier() private readonly verifyAccessToken: VerifyAccessToken,
         @Optional() private readonly accounts?: AccountStandingService,
         @Optional() @InjectAccountRolesReader() private readonly roles?: AccountRolesReader,
+        @Optional() @InjectDisabledAccounts() private readonly disabled?: DisabledAccountsPort,
     ) {}
 
     /** Verifies session tokens only for doors without public or credential metadata, then applies the admission policy. */
@@ -114,15 +117,10 @@ export class AuthGuard implements CanActivate {
         return { ...identity, roles: await this.roles.rolesOf(accessToken) }
     }
 
-    private standing(userId: string, tokenEmail: string | undefined): Promise<IdentityPrincipal> {
-        if (this.accounts === undefined) {
-            return Promise.resolve({
-                subject: userId,
-                roles: [],
-                displayName: null,
-                email: tokenEmail ?? null,
-            })
-        }
-        return this.accounts.standing(userId, tokenEmail)
+    private async standing(userId: string, tokenEmail: string | undefined): Promise<IdentityPrincipal> {
+        if (this.accounts !== undefined) return this.accounts.standing(userId, tokenEmail)
+        if (this.disabled === undefined) throw new IdentityError({ code: IdentityErrorCode.Unauthenticated })
+        if (await this.disabled.getIsDisabled(userId)) throw new IdentityError({ code: IdentityErrorCode.AccountDisabled })
+        return { subject: userId, roles: [], displayName: null, email: tokenEmail ?? null }
     }
 }

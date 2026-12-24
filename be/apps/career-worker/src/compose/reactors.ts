@@ -1,5 +1,11 @@
 import type { DynamicModule, Type } from "@nestjs/common"
+import { CareerLabsMessageModule } from "@features/reactors/career-labs"
 import { CareerProjectionsMessageModule } from "@features/reactors/career-projections"
+import { CareerDisabledAccountsMessageModule } from "@features/reactors/career-disabled-accounts"
 
-/** The event reactors of career-worker: consumes `learning.*` (including the harness and lesson content the relay serves) and `commerce.entitlement-*` events to keep local career DB projections current. */
-export const reactorsModules = (): Array<Type<unknown> | DynamicModule> => [CareerProjectionsMessageModule]
+/** The event reactors of career-worker: consumes `learning.*` (including the harness, lesson and lab content the relay serves) and `commerce.entitlement-*`, and `identity.account-disabled` events to keep local career DB projections current. */
+export const reactorsModules = (): Array<Type<unknown> | DynamicModule> => [
+    CareerProjectionsMessageModule,
+    CareerLabsMessageModule,
+    CareerDisabledAccountsMessageModule,
+]

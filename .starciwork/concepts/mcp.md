@@ -21,6 +21,12 @@ career-api), and every lesson has it without a line of its own because every too
    criteria, exactly what the page shows. Two things the page releases late are released late here too: the key and the explanations of an opener
    question appear only once the learner submitted that question in the app (`AttemptOpenerService`, then `LessonReadService.openerAnswers`), and a
    scenario hint appears only after the learner's own red run of that scenario (`my_runs` events).
+1a. A lesson with a live lab is read through `McpLabService`, only from `CourseLabService.lessonView` and `CourseCaseService` (the services of the lesson page), so
+   their gate (Premium or a free lesson) and their release rules hold: a closed hint, the fix of an unrevealed case and the naming pages are not there. The projection
+   names its fields and leaves out the concept, what a case teaches, the grading matrix, the framework map, the references, the audit and the code excerpt.
+   `list_scenarios` answers the cases, `invariants` those the page shows, and `my_runs` the learner's own newest run of each case with its failure and timeline.
+   Lab files are not served (`read_file`, `list_files`, `search_code`): only the relay carries them. `search_lesson` answers a lab by keywords. `request_run`
+   answers the command of a case (`starci-relay case run <id>`) for the learner to run in the folder of the lab; it sends nothing to the device. The rules below about parts, guards and semantic search are about lessons without a lab.
 2. Access follows the one entitlement question the lesson read already answers (`isPremium`): Essentials Part 1 (opener and article) is free; Part 2 to 4 sections stay locked and have no text, and source, `read_file`, `search_code`, scenarios, invariants, `my_runs` and `request_run` need Premium. The harness (`search_harness`, its guides and docs) is free for every learner with a token and asks no entitlement. Projects are subscription-only and the MCP offers no project tool. A tool never keeps a second gate.
 3. Invariants that only the hidden challenge scenarios judge are stored apart from the public ones (`hiddenInvariants`, content form 2) and the page and the MCP only count them: their names hint at hidden tests. The AI never reads, lists, searches or embeds a hidden test, a mutant, a challenge submission, a rubric or its expected evidence, an
    answer key, a credential file, a path outside `repo/` (a `..` or a symlink included) or a prefix the teacher denied. One path rule

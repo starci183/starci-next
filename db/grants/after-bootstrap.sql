@@ -19,6 +19,7 @@ grant execute on function public.be_auth_touch_user to identity_app;
 grant execute on function public.be_auth_confirm_user to identity_app;
 grant execute on function public.be_auth_set_password to identity_app;
 grant execute on function public.be_auth_live_accounts to identity_app;
+grant execute on function public.be_auth_disabled_accounts to identity_app;
 
 -- The ledger of the release before the split: `starci app db adopt --database core` reads it as core_migrator. A database that never ran that release has
 -- no such schema, and the two lines wait there for good.

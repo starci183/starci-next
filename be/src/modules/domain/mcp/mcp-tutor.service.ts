@@ -15,6 +15,8 @@ import type {
     McpScenario,
     McpSearchResult,
 } from "./mcp.contracts"
+import type { McpLab } from "./mcp-lab.contracts"
+import { McpLabService } from "./mcp-lab.service"
 import { lessonChunksOf, lessonDocsOf, lessonOf, type McpEssentialPart } from "./mcp-lesson.policy"
 import {
     InjectMcpRelayDevices,
@@ -31,6 +33,9 @@ import { McpVectorService } from "./mcp-vector.service"
 /** Optional essential part filter accepted by `McpTutorService.lesson`. */
 export type McpLessonPartFilter = McpEssentialPart | null
 
+/** What the `lesson` tool answers: the lab of a lesson that has one, else the lesson of the older store. */
+export type McpLessonAnswer = McpLesson | McpLab
+
 /** The most characters of log one run shows: its tail, where the failure is. */
 const LOG_TAIL_MAX = 4000
 /** The task id the learner CLI uploads a lesson's results under. */
@@ -40,6 +45,8 @@ const scenarioCommandOf = (lessonId: string, scenarioId: string, guardsOff: Read
     const flags = guardsOff.map((guard) => ` --guard ${guard}=off`).join("")
     return `starci-relay run ${lessonId} --scenario ${scenarioId}${flags}`
 }
+/** The phase the outline names for a page of a lab. */
+const LAB_PHASE = "lab"
 /** The most runs `my_runs` answers. */
 const RUNS_MAX = 20
 
@@ -69,8 +76,8 @@ export interface McpLessonOutline {
     readonly outcomes: ReadonlyArray<string>
     /** The sections in order, locked ones included without their text. */
     readonly sections: ReadonlyArray<McpSectionOutline>
-    /** Whether the learner holds Premium (source, scenarios and runs need it). */
-    readonly isPremium: boolean
+    /** Whether the learner holds Premium (source, scenarios and runs need it); null for a lab, which its own gate opened (Premium or a free lesson). */
+    readonly isPremium: boolean | null
 }
 
 /** One unlocked section with its text. */
@@ -81,7 +88,8 @@ export interface McpSection extends McpSectionOutline {
 
 @Injectable()
 /**
- * What the learner's AI may read and do for one lesson, every call on behalf of one learner. Lesson text comes only from
+ * What the learner's AI may read and do for one lesson, every call on behalf of one learner. A lesson with a live lab is read through
+ * `McpLabService`; its source files are not served (only the relay carries them). Any other lesson's text comes only from
  * `LessonReadService.find`, the same projection and gating the app serves (a locked section has no body; no answer key, expected
  * evidence or option correctness is in it). Source comes only from `McpSourceService`, scenarios and invariants only from its
  * public catalog, runs only from the learner's own relay events, and the one act is a scenario manifest the CLI confirms.
@@ -93,6 +101,7 @@ export class McpTutorService {
         private readonly vectors: McpVectorService,
         private readonly harness: McpHarnessService,
         private readonly openers: AttemptOpenerService,
+        private readonly labs: McpLabService,
         @InjectMcpOptions() private readonly options: McpOptions,
         @Optional() @InjectMcpRelayDevices() private readonly devices?: McpRelayDevices,
         @Optional() @InjectMcpRelayFeed() private readonly feed?: McpRelayFeed,
@@ -110,6 +119,23 @@ export class McpTutorService {
 
     /** The outline of a lesson; a lesson that is not live is not found. */
     async outline(learnerId: string, id: string, locale: LessonLocale): Promise<McpLessonOutline> {
+        const lab = await this.labOf(learnerId, id, locale)
+        if (lab !== null) {
+            return {
+                id: lab.id,
+                title: lab.title,
+                description: lab.description,
+                outcomes: lab.outcomes,
+                sections: lab.sections.map(({ n, id: sectionId, title }) => ({
+                    n,
+                    id: sectionId,
+                    phase: LAB_PHASE,
+                    title,
+                    locked: false,
+                })),
+                isPremium: null,
+            }
+        }
         const view = await this.view(learnerId, id, locale)
         return {
             id: view.id,
@@ -131,9 +157,16 @@ export class McpTutorService {
      * The whole lesson as the learner may read it, or one part of it: every readable section in full with its headings, the opener
      * (with the key and the explanations of the questions the learner already solved in the app; a question only picked wrong keeps them), the invariants, the code walk,
      * the scenarios (a hint only after the learner's own red run of that scenario) and the challenge briefs and rubrics. A locked
-     * part has no text; asking for it is MCP_PREMIUM_REQUIRED.
+     * part has no text; asking for it is MCP_PREMIUM_REQUIRED. A lab has no such parts: it is answered whole, whatever `part` says.
      */
-    async lesson(learnerId: string, id: string, locale: LessonLocale, part: McpLessonPartFilter): Promise<McpLesson> {
+    async lesson(
+        learnerId: string,
+        id: string,
+        locale: LessonLocale,
+        part: McpLessonPartFilter,
+    ): Promise<McpLessonAnswer> {
+        const lab = await this.labOf(learnerId, id, locale)
+        if (lab !== null) return lab
         const view = await this.view(learnerId, id, locale)
         if (part !== null && view.essential?.lockedParts.includes(part) === true)
             throw new McpError({ code: McpErrorCode.PremiumRequired })
@@ -148,20 +181,19 @@ export class McpTutorService {
                 : []
         const answers =
             answered.length === 0 ? [] : await this.lessons.openerAnswers({ id, locale, activityIds: answered })
-        const red = new Set<string>()
-        if (showsScenarios && (view.essential?.scenarios.length ?? 0) > 0 && this.feed !== undefined) {
-            const seen = new Set<string>()
-            for (const event of await this.feed.runEvents(learnerId, taskOf(id))) {
-                if (event.kind !== "check.result" || seen.has(event.checkId)) continue
-                seen.add(event.checkId)
-                if (event.passed === false) red.add(event.checkId)
-            }
-        }
+        const hasScenarios = showsScenarios && (view.essential?.scenarios.length ?? 0) > 0
+        const red = hasScenarios ? await this.redScenariosOf(learnerId, id) : new Set<string>()
         return lessonOf(view, { part, answers, redScenarios: red })
     }
 
     /** One section by its 1-based number; a locked one is MCP_PREMIUM_REQUIRED, never its text. */
     async section(learnerId: string, id: string, n: number, locale: LessonLocale): Promise<McpSection> {
+        const lab = await this.labOf(learnerId, id, locale)
+        if (lab !== null) {
+            const page = lab.sections[n - 1]
+            if (page === undefined) throw new McpError({ code: McpErrorCode.SectionUnknown })
+            return { ...page, phase: LAB_PHASE, locked: false }
+        }
         const view = await this.view(learnerId, id, locale)
         const section = view.sections[n - 1]
         if (section === undefined || section.locked || section.body === null)
@@ -204,6 +236,11 @@ export class McpTutorService {
         query: string,
         semantic: boolean,
     ): Promise<McpSearchResult> {
+        const lab = await this.labOf(learnerId, id, locale)
+        if (lab !== null) {
+            const pages = lab.sections.map(({ n, title, body }) => ({ path: `section/${n}`, title, text: body }))
+            return { mode: "keyword", fellBack: semantic, hits: keywordHitsOf(pages, query) }
+        }
         const view = await this.view(learnerId, id, locale)
         const docs = lessonDocsOf(view)
         if (semantic && this.vectors.isConfigured) {
@@ -229,12 +266,14 @@ export class McpTutorService {
 
     /** The public scenarios of the lesson; a hidden scenario is not in the catalog at all. */
     async scenarios(learnerId: string, id: string): Promise<ReadonlyArray<McpScenario>> {
+        if (await this.labs.has(id)) return this.labs.scenarios(learnerId, id)
         await this.requirePart(learnerId, id, "3-scenarios")
         return (await this.source.catalog(id)).scenarios
     }
 
     /** The invariants this learner has revealed: open ones, and those whose scenario they have run. */
     async invariants(learnerId: string, id: string): Promise<ReadonlyArray<McpInvariant>> {
+        if (await this.labs.has(id)) return this.labs.invariants(learnerId, id)
         await this.requirePart(learnerId, id, "3-scenarios")
         const catalog = await this.source.catalog(id)
         const ran = new Set(
@@ -254,6 +293,7 @@ export class McpTutorService {
 
     /** The learner's own recent runs of the lesson's public scenarios, newest first, with the CLI's log tail. */
     async myRuns(learnerId: string, id: string): Promise<ReadonlyArray<McpRun>> {
+        if (await this.labs.has(id)) return this.labs.runs(learnerId, id)
         await this.requirePart(learnerId, id, "3-scenarios")
         const known = new Set((await this.source.catalog(id)).scenarios.map((scenario) => scenario.id))
         const events = (this.feed === undefined ? [] : await this.feed.runEvents(learnerId, taskOf(id))).filter(
@@ -267,7 +307,8 @@ export class McpTutorService {
     /**
      * Sends a manifest for one public scenario to the learner's online device. The CLI shows the command and asks the learner
      * before it runs; the result comes back through `my_runs`. With no device listening nothing is sent and the answer carries the
-     * exact command for the learner to run in their own terminal, which asks the same confirmation.
+     * exact command for the learner to run in their own terminal, which asks the same confirmation. A case of a lab is always run by the
+     * learner in the folder of the lab: the answer is its command, and the result comes back through `my_runs` just the same.
      */
     async requestRun(
         learnerId: string,
@@ -275,6 +316,7 @@ export class McpTutorService {
         scenarioId: string,
         guardsOff: ReadonlyArray<string>,
     ): Promise<McpRunRequested> {
+        if (await this.labs.has(id)) return this.labRunOf(learnerId, id, scenarioId, guardsOff)
         await this.requirePart(learnerId, id, "3-scenarios")
         const scenario = (await this.source.catalog(id)).scenarios.find((item) => item.id === scenarioId)
         if (scenario === undefined || !guardsOff.every((guard) => scenario.guards.includes(guard)))
@@ -294,6 +336,36 @@ export class McpTutorService {
             command: manifest.body.checks[0]?.command ?? command,
             manifestId: manifest.body.manifestId,
         }
+    }
+
+    /** The lab of a lesson that has one, or null; the gate of the course capability refuses a learner who may not open it. */
+    private async labOf(learnerId: string, id: string, locale: LessonLocale): Promise<McpLab | null> {
+        return (await this.labs.has(id)) ? this.labs.lab(learnerId, id, locale) : null
+    }
+
+    /** The command of one case of a lab; a case the lab does not have, or a guard, which no lab has, is unknown. */
+    private async labRunOf(
+        learnerId: string,
+        id: string,
+        caseId: string,
+        guardsOff: ReadonlyArray<string>,
+    ): Promise<McpRunRequested> {
+        const found = (await this.labs.scenarios(learnerId, id)).find((item) => item.id === caseId)
+        if (found === undefined || guardsOff.length > 0) throw new McpError({ code: McpErrorCode.ScenarioUnknown })
+        return { delivered: false, device: null, command: found.command, manifestId: null }
+    }
+
+    /** The scenarios whose newest result on the learner's machine is red. */
+    private async redScenariosOf(learnerId: string, id: string): Promise<Set<string>> {
+        const red = new Set<string>()
+        if (this.feed === undefined) return red
+        const seen = new Set<string>()
+        for (const event of await this.feed.runEvents(learnerId, taskOf(id))) {
+            if (event.kind !== "check.result" || seen.has(event.checkId)) continue
+            seen.add(event.checkId)
+            if (event.passed === false) red.add(event.checkId)
+        }
+        return red
     }
 
     private view(learnerId: string, id: string, locale: LessonLocale): Promise<LessonView> {

@@ -8,7 +8,9 @@ line never rests on a self-reported result.
 - **relay-cli**: the learner CLI, a nest-commander app published as `@starci/next-relay` with bin `starci-relay` (installed with `npm i -g @starci/next-relay`) (owner). *Not to confuse
   with* `be/apps/cli`, the ops CLI (database, imports, dev-grant), which never ships to learners.
 - **Relay**: the realtime hub, the push-only device socket (`/socket.io`) and the feed (signed manifests and uploads over `/graphql`),
-  all inside one process, career-api's (owner).
+  all inside career-api's process (owner). The case doors of a lab (`relayLabCaseResult|Hint|Reset|Trace`, the rung doors) belong to learning-api, which holds the
+  learner's cases: it asks career-api's `relayDeviceSelf` with the device's own token on every call whose token it is, so a revoked device is refused at once, and
+  answers "try again" while career-api is away.
 - **Device**: a learner machine paired to the account with `starci-relay pair <code>`, the six-digit code the web issues on the devices page (one use, ten minutes). It holds a **device key**, an Ed25519 pair made at pairing: the private half stays in the settings folder (this user only, never printed or sent), the public half is registered once.
 - **Lab**: the hands-on part of an Essentials lesson. Its content is cut from the seed standard: `source/` is the starting checkout the learner gets, `framework/nestjs/` the NestJS version, `hidden/` holds the grader files.
 - **Đang luyện**: a relayed or merely HMAC-signed result. **Đã chấm trên máy học viên**: a lab graded on the learner's own machine and signed with the device key; still the practice level. **Đã chứng minh**: a CI run GitHub attests, or a server rerun.

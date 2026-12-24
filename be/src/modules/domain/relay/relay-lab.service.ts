@@ -1,4 +1,4 @@
-import { Injectable, Optional } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { In, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { advisoryXactLock, InjectEntityManagerOf } from "@modules/platform/database"
@@ -21,11 +21,8 @@ import {
     type RelayLabCut,
     type RelayLabGradeFacts,
 } from "./relay-lab.contracts"
-import {
-    InjectRelayLabContract,
-    UNCONFIGURED_RELAY_LAB_CONTRACT,
-    type RelayLabContractPort,
-} from "./relay-lab-contract.port"
+import { InjectRelayLabCases, type RelayLabCasesPort } from "./relay-lab-cases.port"
+import { InjectRelayLabContract, type RelayLabContractPort } from "./relay-lab-contract.port"
 import {
     LAB_LOG_EVENTS_MAX,
     LAB_SUBMISSION_TIMEOUT_MS,
@@ -69,6 +66,14 @@ import { RelayLabSubmissionEntity } from "./persistence/entities/relay-lab-submi
 const HINTS_MAX = 1000
 const TIME_SPENT_MAX_MS = 2_000_000_000
 
+/** The learner who submits: who they are and the access token that proves it, with which their cases are read. */
+export interface CourseLabSubmitter {
+    /** The learner id. */
+    readonly learnerId: string
+    /** The learner's own access token; it goes to the service that holds their cases and nowhere else. */
+    readonly accessToken: string
+}
+
 /** What the learner supplies with a submission. */
 export interface CourseLabSubmission {
     /** The hints the learner opened. */
@@ -91,8 +96,6 @@ interface LabIds {
  * hidden test text is ever in a read.
  */
 export class RelayLabService {
-    private readonly contracts: RelayLabContractPort
-
     constructor(
         @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
@@ -100,10 +103,9 @@ export class RelayLabService {
         @InjectRelayEntitlement() private readonly entitlement: RelayEntitlementPort,
         private readonly devices: RelayDeviceService,
         private readonly feed: RelayFeedService,
-        @Optional() @InjectRelayLabContract() contracts?: RelayLabContractPort,
-    ) {
-        this.contracts = contracts ?? UNCONFIGURED_RELAY_LAB_CONTRACT
-    }
+        @InjectRelayLabContract() private readonly contracts: RelayLabContractPort,
+        @InjectRelayLabCases() private readonly cases: RelayLabCasesPort,
+    ) {}
 
     /** The lab of one lesson for the learner: what their machine last synced, with the device state and the newest submission. */
     async view(learnerId: string, courseId: string, lessonId: string): Promise<CourseLabView> {
@@ -208,18 +210,19 @@ export class RelayLabService {
      * Creates a submission and asks the learner's online device to grade it on a clean checkout of its committed sha.
      */
     async submit(
-        learnerId: string,
+        submitter: CourseLabSubmitter,
         courseId: string,
         lessonId: string,
         submission: CourseLabSubmission,
     ): Promise<CourseLabSubmitted> {
+        const { learnerId, accessToken } = submitter
         if (!submissionValid(submission)) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
         const contract = await this.requireLab(learnerId, courseId, lessonId)
-        if (!(await this.contracts.casesGreenOf(learnerId, courseId, lessonId)))
+        if (!(await this.cases.allGreen(accessToken, lessonId)))
             throw new RelayError({ code: RelayErrorCode.LabCasesNotGreen })
         const [hiddenIds, hidden] = await Promise.all([
-            this.contracts.hiddenTestIdsOf(courseId, lessonId),
-            this.contracts.hiddenOf(courseId, lessonId),
+            this.contracts.getHiddenTestIds(courseId, lessonId),
+            this.contracts.getHiddenFiles(courseId, lessonId),
         ])
         const { grading } = contract
         if (hiddenIds.length === 0 || grading === null) throw new RelayError({ code: RelayErrorCode.LabNotFound })
@@ -326,12 +329,12 @@ export class RelayLabService {
     async upload(device: DevicePrincipal, upload: RelayUpload): Promise<UploadReceipt> {
         const ids = labIdsOfTask(upload.taskId)
         if (!uploadValid(upload) || ids === null) throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
-        const contract = await this.contracts.contractOf(ids.courseId, ids.lessonId)
+        const contract = await this.contracts.getContract(ids.courseId, ids.lessonId)
         if (contract === null) throw new RelayError({ code: RelayErrorCode.LabNotFound })
         if (upload.kind === "lab.files" && !filesAllowed(upload, contract))
             throw new RelayError({ code: RelayErrorCode.PayloadInvalid })
         const hiddenIds =
-            upload.kind === "lab.grade" ? await this.contracts.hiddenTestIdsOf(ids.courseId, ids.lessonId) : []
+            upload.kind === "lab.grade" ? await this.contracts.getHiddenTestIds(ids.courseId, ids.lessonId) : []
         const deviceRow =
             upload.kind === "lab.grade"
                 ? await this.entityManager.findOne(RelayDeviceEntity, {
@@ -553,7 +556,7 @@ export class RelayLabService {
     }
 
     private async archiveOf(ids: LabIds, contract: RelayLabContract, cut: RelayLabCut): Promise<LabArchive | null> {
-        return labArchiveOf(contract, await this.contracts.labFilesOf(ids.courseId, ids.lessonId, cut))
+        return labArchiveOf(contract, await this.contracts.getLabFiles(ids.courseId, ids.lessonId, cut))
     }
 
     private async isSolved(learnerId: string, courseId: string, lessonId: string): Promise<boolean> {
@@ -565,15 +568,16 @@ export class RelayLabService {
 
     private async requireLab(learnerId: string, courseId: string, lessonId: string): Promise<RelayLabContract> {
         if (!labIdValid(courseId) || !labIdValid(lessonId)) throw new RelayError({ code: RelayErrorCode.LabNotFound })
-        if (!(await this.mayOpenLab(learnerId, lessonId))) throw new RelayError({ code: RelayErrorCode.LabPremiumRequired })
-        const contract = await this.contracts.contractOf(courseId, lessonId)
+        if (!(await this.mayOpenLab(learnerId, lessonId)))
+            throw new RelayError({ code: RelayErrorCode.LabPremiumRequired })
+        const contract = await this.contracts.getContract(courseId, lessonId)
         if (contract === null) throw new RelayError({ code: RelayErrorCode.LabNotFound })
         return contract
     }
 
     private async mayOpenLab(learnerId: string, lessonId: string): Promise<boolean> {
         if (await this.entitlement.getHasActiveEntitlement(learnerId)) return true
-        return (await this.contracts.freeLessonOf(lessonId)) === true
+        return (await this.contracts.getIsFreeLesson(lessonId)) === true
     }
 
     private async onlineDevice(learnerId: string): Promise<RelayDevice> {

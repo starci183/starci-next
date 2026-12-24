@@ -50,6 +50,15 @@ export const requirePayloadCount = (record: EventPayloadRecord, key: string): nu
     return value
 }
 
+/** Reads a required true-or-false field from an event payload record. */
+export const requirePayloadBoolean = (record: EventPayloadRecord, key: string): boolean => {
+    const value = record[key]
+    if (typeof value !== "boolean") {
+        throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
+    }
+    return value
+}
+
 /** Reads an optional record field from an event payload record, returning null when absent. */
 export const optionalPayloadRecord = (record: EventPayloadRecord, key: string): OptionalPayloadRecord => {
     const value = record[key]
