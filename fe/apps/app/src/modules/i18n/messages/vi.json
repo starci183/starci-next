@@ -1071,6 +1071,7 @@
                 "notSaved": "Chưa lưu địa chỉ",
                 "probeRowTitle": "Kiểm tra từ server",
                 "proofTitle": "Chạy bằng chứng",
+                "factsTitle": "Kết quả đã nhận",
                 "openMilestone": "Mở milestone đang làm",
                 "newSecretNotice": "Bí mật cũ đã hết dùng được. Lưu bí mật mới vào GitHub Secrets với tên STARCI_PROJECT_SECRET để CI chạy lại; nó chỉ hiện một lần.",
                 "flowTitle": "Bằng chứng đi từ repo thế nào",

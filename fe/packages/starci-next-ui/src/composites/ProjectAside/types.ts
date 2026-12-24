@@ -146,6 +146,7 @@ export type ProjectDetailLabels = {
     readonly notSaved: string
     readonly probeRowTitle: string
     readonly proofTitle: string
+    readonly factsTitle: string
     readonly openMilestone: string
     readonly newSecretNotice: string
     readonly flowTitle: string

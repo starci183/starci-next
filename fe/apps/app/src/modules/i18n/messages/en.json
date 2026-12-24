@@ -1071,6 +1071,7 @@
                 "notSaved": "No address saved",
                 "probeRowTitle": "Probe from the server",
                 "proofTitle": "Run the proof",
+                "factsTitle": "Results received",
                 "openMilestone": "Open the current milestone",
                 "newSecretNotice": "The old secret no longer works. Save the new one in GitHub Secrets as STARCI_PROJECT_SECRET so CI runs again; it is shown only once.",
                 "flowTitle": "How proof travels from your repo",

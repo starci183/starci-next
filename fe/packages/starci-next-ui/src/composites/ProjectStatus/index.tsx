@@ -1,8 +1,6 @@
 import {
     AlertDialog,
-    Badge,
     Button,
-    Cluster,
     DescriptionList,
     Section,
     Stack,
@@ -18,6 +16,7 @@ import type {
     RepoCommands,
 } from "../ProjectAside/types"
 import { RepoCard } from "../RepoCard"
+import { StateMark } from "../StateMark"
 
 type ProjectStatusPropsOn = DeployCommands & RepoCommands & { readonly rotate: () => void }
 
@@ -44,22 +43,32 @@ const SecretRotate = ({ labels, busy, on }: Pick<ProjectStatusProps, "labels" | 
     />
 )
 
+/**
+ * Whether the server probes are run from their row: only with a deployed address, and not while a red probe offers the run in
+ * the page's notice at the top. Otherwise the probes are a fact, said with the CI run, never a row without its command.
+ */
+const isProbeRunHere = (props: ProjectStatusProps): boolean =>
+    props.view.deployedUrl !== "" && props.view.broken?.canProbeAgain !== true
+
 /** The rows of the things the learner runs or changes: the repository, the deployed address, the server probes, the machine and the CI secret. */
 const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
     const { labels, view, busy } = props
     const hasUrl = view.deployedUrl !== ""
-    // A red probe already offers the run in the page's notice at the top: the row then only says the count.
-    const probeAction =
-        view.broken?.canProbeAgain === true
-            ? {}
-            : {
+    const probes: ReadonlyArray<ListRowData> = isProbeRunHere(props)
+        ? [
+              {
+                  id: "probes",
+                  title: labels.probeRowTitle,
+                  description: view.summaries.probes,
                   action: {
                       label: busy.isProbing ? labels.runningProbes : labels.runProbes,
                       isPending: busy.isProbing,
-                      isDisabled: !hasUrl || busy.isProbing,
+                      isDisabled: busy.isProbing,
                       press: props.on.runProbes,
                   },
-              }
+              },
+          ]
+        : []
     return [
         {
             id: "repo",
@@ -73,12 +82,7 @@ const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
             description: hasUrl ? view.deployedUrl : labels.notSaved,
             control: <DeployCard {...props} />,
         },
-        {
-            id: "probes",
-            title: labels.probeRowTitle,
-            description: hasUrl ? view.summaries.probes : labels.runProbesNeedsUrl,
-            ...probeAction,
-        },
+        ...probes,
         {
             id: "device",
             title: labels.deviceTitle,
@@ -101,27 +105,29 @@ const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
 export const ProjectStatus = (props: ProjectStatusProps) => {
     const { labels, view } = props
     const unattested = `${view.ci.label}. ${labels.ciNote}`
+    const hasUrl = view.deployedUrl !== ""
+    const ci = {
+        id: "ci",
+        term: labels.asideCi,
+        description:
+            view.ci.state === undefined ? (
+                unattested
+            ) : (
+                <Stack gap="identity">
+                    <StateMark state={view.ci.state} label={view.ci.label} />
+                    <Text tone="muted">{view.ciLine}</Text>
+                </Stack>
+            ),
+    }
+    const probes = {
+        id: "probes",
+        term: labels.probeRowTitle,
+        description: hasUrl ? view.summaries.probes : labels.runProbesNeedsUrl,
+    }
     return (
         <Stack gap="section">
-            <Section ariaLabel={labels.asideCi}>
-                <DescriptionList
-                    isLoading={props.isLoading}
-                    items={[
-                        {
-                            id: "ci",
-                            term: labels.asideCi,
-                            description:
-                                view.ci.state === undefined ? (
-                                    unattested
-                                ) : (
-                                    <Cluster gap="inline" wrap align="center">
-                                        <Badge state={view.ci.state}>{view.ci.label}</Badge>
-                                        <Text>{view.ciLine}</Text>
-                                    </Cluster>
-                                ),
-                        },
-                    ]}
-                />
+            <Section title={labels.factsTitle} headingLevel={2}>
+                <DescriptionList isDivided isLoading={props.isLoading} items={isProbeRunHere(props) ? [ci] : [ci, probes]} />
             </Section>
             <Section
                 kind="list"

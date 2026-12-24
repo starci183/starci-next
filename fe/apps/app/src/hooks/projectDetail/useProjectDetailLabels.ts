@@ -90,6 +90,7 @@ export const useProjectDetailLabels = (): ProjectDetailLabels => {
         notSaved: t("detail.notSaved"),
         probeRowTitle: t("detail.probeRowTitle"),
         proofTitle: t("detail.proofTitle"),
+        factsTitle: t("detail.factsTitle"),
         openMilestone: t("detail.openMilestone"),
         newSecretNotice: t("detail.newSecretNotice"),
         flowTitle: t("detail.flowTitle"),
