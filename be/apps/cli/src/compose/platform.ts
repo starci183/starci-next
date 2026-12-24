@@ -34,7 +34,7 @@ export const platformModules = (options: CliAppOptions): Array<DynamicModule> =>
             { name: "career", entities: CAREER_ENTITIES },
         ],
     }),
-    // The inbox the harness CI service dedupes deliveries with: the cli composes the same HarnessModule as the API.
+    // The inbox the project CI service dedupes deliveries with: the cli composes the same ProjectModule as the API.
     InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
     // Outbox-only bus writer: an event a command publishes lands in the outbox of the database whose transaction writes it, and
     // that database's worker relays it; core is only the store of a write that names no transaction.
