@@ -66,17 +66,15 @@ export { ReviewPanel } from "./composites/ReviewPanel"
 export type { ReviewPanelLabels, ReviewPreviewView } from "./composites/ReviewPanel"
 export type { ReviewOutcomeView, ReviewPanelActions, ReviewPanelDecision } from "./composites/ReviewDecisionCard"
 export { AppointReviewerCard } from "./composites/AppointReviewerCard"
-export type {
-    AppointReviewerCardProps,
-    AppointReviewerValue,
-    ReviewerAdminOutcome,
-} from "./composites/AppointReviewerCard"
+export type { AppointReviewerCardProps, AppointReviewerValue } from "./composites/AppointReviewerCard"
+export type { ReviewerAdminOutcome } from "./composites/ReviewerFormActions"
 export { AssignItemCard } from "./composites/AssignItemCard"
 export type { AssignItemCardProps } from "./composites/AssignItemCard"
 export { MissingNotice } from "./composites/MissingNotice"
 export { ConceptCodeRead } from "./composites/ConceptCodeRead"
-export { ExperienceLineDialogs } from "./composites/ExperienceCard/LineDialogs"
-export type { ExperienceLineDraft } from "./composites/ExperienceCard/LineDialogs"
+export { ExperienceSourceFilter } from "./composites/ExperienceSourceFilter"
+export { ExperienceLineEditor } from "./composites/ExperienceCard/LineEditor"
+export type { ExperienceLineDraft } from "./composites/ExperienceCard/LineEditor"
 export { MilestonesCard } from "./composites/MilestonesCard"
 export { ProjectAside } from "./composites/ProjectAside"
 export { ProjectStatus } from "./composites/ProjectStatus"
@@ -235,7 +233,7 @@ export type {
     ProjectConceptLabels,
     ProjectConceptView,
 } from "./composites/Concept/types"
-export { PublicCvHero } from "./composites/PublicCv"
+export { PublicCvShare } from "./composites/PublicCv"
 export type {
     PublicCvBaseProps,
     PublicCvFigureView,

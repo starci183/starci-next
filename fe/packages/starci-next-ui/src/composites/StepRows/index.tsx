@@ -1,4 +1,4 @@
-import { CopyField, Stack, Text } from "@starci/grammar/common"
+import { CopyField, Section, Stack, Text } from "@starci/grammar/common"
 import { HighlightedFence, type HighlightedFenceCopy } from "../../branches/HighlightedCode/fence"
 /** One install or sign-in step of a setup guide: its title, the command to run when it has one, and the line under it. */
 export type DevicesPairStep = { readonly title: string; readonly command: string | undefined; readonly note: string }
@@ -6,8 +6,10 @@ export type DevicesPairStep = { readonly title: string; readonly command: string
 /** The words of the Copy command, the failed copy included. */
 export type StepRowsCopy = HighlightedFenceCopy & { readonly copyError: string }
 
-/** What the step rows need: the steps. */
+/** What the step rows need: the steps and what they lead to. */
 type StepRowsProps = {
+    /** Names the list of steps. */
+    readonly label: string
     readonly steps: ReadonlyArray<DevicesPairStep>
     /** The first read has no data yet: the words draw as skeleton geometry and no command shows. */
     readonly isLoading?: boolean
@@ -58,14 +60,22 @@ export const StepBody = (props: StepBodyProps) => (
     </>
 )
 
-/** The pairing steps as numbered rows, with the command of a step under its title. */
+/** The steps of a setup as numbered rows, with the command of a step, ready to copy, under its title. */
 export const StepRows = (props: StepRowsProps) => (
-    <Stack gap="row">
-        {props.steps.map((step, index) => (
-            <Stack key={step.title} gap="identity">
-                <Text role="label.item" isLoading={props.isLoading === true}>{`${index + 1}. ${step.title}`}</Text>
-                <StepBody step={step} isLoading={props.isLoading === true} copy={props.copy} />
-            </Stack>
-        ))}
-    </Stack>
+    <Section
+        kind="list"
+        ariaLabel={props.label}
+        isLoading={props.isLoading === true}
+        items={props.steps.map((step, index) => ({
+            id: step.title,
+            title: step.title,
+            leading: { step: index + 1 },
+            detail: (
+                <Stack gap="identity">
+                    <StepBody step={step} isLoading={props.isLoading === true} copy={props.copy} />
+                </Stack>
+            ),
+        }))}
+        empty={null}
+    />
 )

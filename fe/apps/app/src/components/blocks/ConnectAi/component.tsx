@@ -197,7 +197,7 @@ const Support = (props: ConnectAiBaseProps) => {
                         id: guide.id,
                         title: guide.title,
                         summary: summaries[guide.id],
-                        content: <StepRows steps={guide.steps} copy={copyWords} />,
+                        content: <StepRows label={guide.title} steps={guide.steps} copy={copyWords} />,
                     }))}
                 />
             </Section>

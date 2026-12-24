@@ -352,7 +352,7 @@
                 "reviewCount": "Review number {n}",
                 "reviewFirst": "First time",
                 "noteLabel": "What you remember (optional)",
-                "notePlaceholder": "Quickly type what you remember before you see the answer. Active recall helps you remember longer.",
+                "notePlaceholder": "Quickly type what you remember before you see the answer.",
                 "retrievalLabel": "Your answer",
                 "retrievalPlaceholder": "Write the answer in your own words before you see the sample answer.",
                 "flip": "Show answer",
@@ -396,7 +396,10 @@
                 "emptyText": "No card is due today. Add a deck to get review questions every day.",
                 "emptyDecks": "Pick a deck",
                 "loadFailedTitle": "The review session could not load",
-                "loadFailedText": "Your cards are safe. Check your connection and try again."
+                "loadFailedText": "Your cards are safe. Check your connection and try again.",
+                "breadcrumbs": "Breadcrumb",
+                "crumbLearn": "Learn",
+                "noteHint": "Active recall helps you remember longer."
             },
             "trackNames": {
                 "backend-fullstack": "Backend fullstack",
@@ -435,7 +438,9 @@
                     "added": "Added",
                     "new": "Not added"
                 },
-                "clearFilters": "Clear filters"
+                "clearFilters": "Clear filters",
+                "crumbLearn": "Learn",
+                "emptyText": "StarCi has not opened a deck yet. Review questions from Essentials lessons still arrive by themselves."
             },
             "hub": {
                 "pageTitle": "Review",
@@ -495,7 +500,10 @@
                 "retry": "Try again",
                 "recallNone": "Not enough reviews yet",
                 "recallOne": "{step}: {rate} remembered",
-                "recallSpan": "{firstRate} → {lastRate}"
+                "recallSpan": "{first}: {firstRate}, {last}: {lastRate} remembered",
+                "breadcrumbs": "Breadcrumb",
+                "crumbLearn": "Learn",
+                "dialogClose": "Close"
             },
             "deck": {
                 "pageTitle": "Deck",
@@ -504,7 +512,7 @@
                 "errorText": "Try again in a few seconds.",
                 "breadcrumbs": "Breadcrumb",
                 "root": "Review",
-                "decks": "Decks",
+                "decks": "Review decks",
                 "figureTotal": "Total cards",
                 "figureLearned": "Learned",
                 "figureGood": "Remembered well",
@@ -522,7 +530,8 @@
                 "failed": "Could not add or remove the deck. Try again in a few seconds.",
                 "queueTitle": "In your review queue",
                 "missingText": "The deck may have been renamed. Go back to the list and pick again.",
-                "errorTitle": "The deck could not load"
+                "errorTitle": "The deck could not load",
+                "crumbLearn": "Learn"
             },
             "difficulty": {
                 "easy": "Easy",
@@ -1483,8 +1492,8 @@
                 "cancel": "Cancel",
                 "criteriaTitle": "AI grade by criterion",
                 "detailsLabel": "About this item",
-                "gradeFull": "{full}/{total} criteria met in full",
-                "gradeWeak": "{full}; short on: {names}",
+                "gradeFull": "{full}/{total} criteria fully met",
+                "gradeWeak": "{full}. Not fully met: “{names}”",
                 "defenseCount": "{count, plural, one {# question} other {# questions}}",
                 "historyCount": "{count, plural, one {# entry} other {# entries}}, latest {date}",
                 "itemMissing": "This item was not found",
@@ -1498,7 +1507,10 @@
                 "revokeText": "The line leaves the profile and the public CV of {who} at once, and its verification page says it was revoked. A revoked item cannot be restored.",
                 "revokeKeep": "Keep the CV line",
                 "revokeNoteRequired": "Write the reason before you revoke.",
-                "reviewerSubjectMissing": "Enter the whole 36-character account id."
+                "reviewerSubjectMissing": "Enter the whole 36-character account id.",
+                "rowMenu": "More actions for {name}",
+                "reviewerGone": "This account no longer exists",
+                "formClose": "Close"
             },
             "verify": {
                 "pageTitle": "Experience verification",
@@ -1560,11 +1572,6 @@
             "shownHint": "Off, the public CV leaves this line out.",
             "copyLink": "Copy link",
             "copiedLink": "Copied",
-            "confirm": {
-                "title": "Send for review?",
-                "text": "The teacher reads the CV line and asks the defense questions. While you wait you cannot edit this line:",
-                "cancel": "Not yet"
-            },
             "claims": {
                 "action": "Claim experience",
                 "retry": "Try again",
@@ -1590,7 +1597,8 @@
             "waitingTitle": "Waiting for you",
             "itemsTitle": "Your experience",
             "editorTitle": "Edit CV line",
-            "editorClose": "Close"
+            "editorClose": "Close",
+            "editorCancel": "Cancel"
         },
         "devices": {
             "pageTitle": "Devices",
@@ -1728,7 +1736,13 @@
                 },
                 "title": "Manage StarCi Relay on the machine",
                 "summary": "Start at login, update, remove"
-            }
+            },
+            "crumb": {
+                "label": "Breadcrumb",
+                "profile": "Profile"
+            },
+            "rowMenu": "More actions for {name}",
+            "revoking": "Revoking…"
         },
         "connectAi": {
             "pageTitle": "Connect Claude / ChatGPT",
@@ -2105,8 +2119,6 @@
                 },
                 "partProjects": "Projects",
                 "emptyWays": "Finish an Essentials lesson, a Harness build, a project or a Practice pattern to get the first line. A CV line exists only once it is signed.",
-                "signerTeacher": "the teacher",
-                "signerReviewer": "a reviewer",
                 "lineShown": "Shown on the public CV",
                 "lineShownHint": "Off, the public CV leaves this line out.",
                 "lineSaving": "Saving…",
@@ -2116,9 +2128,8 @@
                 "emptyTitle": "No CV line yet",
                 "emptyAction": "See what you can do",
                 "caption": "{min} verified experience items are needed to be referred for jobs.",
-                "lineHidden": "Hidden from the public CV",
-                "lineCopy": "Copy verification link",
-                "lineCopied": "Link copied",
+                "lineCopy": "Copy link",
+                "lineCopied": "Copied",
                 "captionNoLines": "{min} verified experience items are needed to be referred for jobs. The CV link appears here once you have the first line."
             },
             "account": {
@@ -2134,7 +2145,8 @@
                         "macos": "macOS",
                         "linux": "Linux"
                     },
-                    "count": "{count, plural, one {# machine} other {# machines}}"
+                    "count": "{count, plural, one {# machine} other {# machines}}",
+                    "someOnline": "{count} online"
                 },
                 "plan": {
                     "title": "Your plan",

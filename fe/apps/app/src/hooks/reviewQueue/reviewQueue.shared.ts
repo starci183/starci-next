@@ -37,7 +37,7 @@ export const reviewAnswersOf = (
     return {
         evidenceLine: [...new Set(item.evidence.map((evidence) => words.evidence(evidence.kind)))].join(", "),
         gradeLine:
-            weak.length === 0 ? full : t("gradeWeak", { full, names: weak.map((each) => each.criterion).join(", ") }),
+            weak.length === 0 ? full : t("gradeWeak", { full, names: weak.map((each) => each.criterion).join("”, “") }),
         defenseSummary: t("defenseCount", { count: item.defenseQuestions.length }),
         historySummary:
             last === undefined ? "" : t("historyCount", { count: history.length, date: words.moment(last.at) }),
@@ -123,7 +123,7 @@ export type ReviewerWords = {
 }
 
 /**
- * The words of each reviewer account. A reviewer with no name is said to have none; that one, and two of one name, carry their
+ * The words of each reviewer account. An account that is gone says so; a reviewer with no name is said to have none; that one, and two of one name, carry their
  * code. Without the names read (`names` undefined) the reviewer is said by the code, as nothing else is known.
  */
 export const reviewerWordsOf = (
@@ -139,10 +139,10 @@ export const reviewerWordsOf = (
             const title = t("reviewerTitle", { handle })
             return { name: title, code: undefined, choice: title }
         }
-        // An account the read left out does not stand: it is said by its code alone, never as a person without a name.
+        // An account the read left out does not stand any more: the row says so, and its code tells which one it was.
         if (!byId.has(accountId)) {
-            const code = t("reviewerCode", { handle })
-            return { name: code, code: undefined, choice: code }
+            const name = t("reviewerGone")
+            return { name, code: t("reviewerCode", { handle }), choice: t("reviewerChoice", { name, handle }) }
         }
         const known = byId.get(accountId) ?? null
         const name = known ?? t("reviewerNoName")

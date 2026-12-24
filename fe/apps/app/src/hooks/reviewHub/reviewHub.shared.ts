@@ -1,14 +1,8 @@
 import type { useTranslations } from "next-intl"
 import { APP_ROUTES } from "@/modules/routes"
-import type { ReviewDeckSummaryView, ReviewQueueItemView } from "@/modules/types"
+import type { ReviewDeckSummaryView, ReviewQueueItemView, ReviewTodayLabels } from "@/modules/types"
 import type { useQueryReviewStatsSwr, useQueryReviewTodaySwr } from "@/hooks/swr"
-import type {
-    ReviewHubHeader,
-    ReviewHubLabels,
-    ReviewHubRow,
-    ReviewHubState,
-    ReviewHubView,
-} from "./useReviewHubScreen"
+import type { ReviewHubHeader, ReviewHubRow, ReviewHubState, ReviewHubView } from "./useReviewHubScreen"
 import type { ReviewDecksLabels } from "./useReviewDecksScreen"
 import { decksAnswerOf, recallAnswerOf } from "@/hooks/reviewDay"
 
@@ -76,7 +70,7 @@ export const reviewHubViewOf = (input: HubViewInput): ReviewHubView => {
         figures: [
             { id: "due", term: t("figureDue"), value: `${data.due}` },
             { id: "new", term: t("figureNew"), value: `${data.newAvailable}` },
-            { id: "done", term: t("figureDone"), value: `${data.goal.done}/${data.goal.daily}` },
+            { id: "done", term: t("figureDone"), value: `${data.goal.done}`, unit: `/${data.goal.daily}` },
         ],
         rows: data.items.slice(0, 5).map((item) => hubRowOf(item, data.date, t)),
         total: data.items.length,
@@ -140,7 +134,9 @@ export const reviewHubHeaderOf = (
 }
 
 /** Resolves all translated labels for the review hub screen. */
-export const reviewHubLabelsOf = (t: HubTranslator): ReviewHubLabels => ({
+export const reviewHubLabelsOf = (t: HubTranslator): ReviewTodayLabels => ({
+    breadcrumbs: t("breadcrumbs"),
+    crumbLearn: t("crumbLearn"),
     figuresLabel: t("figuresLabel"),
     listTitle: t("listTitle"),
     listLabel: t("listLabel"),
@@ -167,6 +163,7 @@ export const reviewHubLabelsOf = (t: HubTranslator): ReviewHubLabels => ({
     dialogTitle: t("dialogTitle"),
     dialogBody: t("dialogBody"),
     dialogCancel: t("dialogCancel"),
+    dialogClose: t("dialogClose"),
     dialogSave: t("dialogSave"),
     dialogOther: t("dialogOther"),
     dialogOtherLabel: t("dialogOtherLabel"),
@@ -179,6 +176,7 @@ export const reviewHubLabelsOf = (t: HubTranslator): ReviewHubLabels => ({
 /** Resolves all translated labels for the review decks screen. */
 export const reviewDecksLabelsOf = (t: DecksTranslator): ReviewDecksLabels => ({
     breadcrumbs: t("breadcrumbs"),
+    crumbLearn: t("crumbLearn"),
     root: t("root"),
     listTitle: t("listTitle"),
     filterLabel: t("filterLabel"),
@@ -192,5 +190,6 @@ export const reviewDecksLabelsOf = (t: DecksTranslator): ReviewDecksLabels => ({
     emptyAddedAction: t("emptyAddedAction"),
     errorText: t("errorText"),
     noMatch: t("noMatch"),
+    emptyText: t("emptyText"),
     clearFilters: t("clearFilters"),
 })

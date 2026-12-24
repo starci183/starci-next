@@ -7,6 +7,8 @@ interface ReviewTodayFigure {
     readonly id: string
     readonly term: string
     readonly value: string
+    /** The total the value counts towards, in the lighter face. */
+    readonly unit?: string
 }
 
 interface ReviewTodayRow {
@@ -55,8 +57,11 @@ interface ReviewTodayHeader {
     readonly primary: ReviewTodayPrimaryAction | null
 }
 
-type ReviewTodayLabels = Readonly<
+/** The words of the daily review hub. */
+export type ReviewTodayLabels = Readonly<
     Record<
+        | "breadcrumbs"
+        | "crumbLearn"
         | "figuresLabel"
         | "listTitle"
         | "listLabel"
@@ -83,6 +88,7 @@ type ReviewTodayLabels = Readonly<
         | "dialogTitle"
         | "dialogBody"
         | "dialogCancel"
+        | "dialogClose"
         | "dialogSave"
         | "dialogOther"
         | "dialogOtherLabel"

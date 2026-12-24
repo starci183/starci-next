@@ -22,12 +22,10 @@ const LEARNER_REFUSALS: ReadonlySet<string> = new Set([
     "CAREER_NOT_VERIFIED",
 ])
 
-/** What opens and closes the editor and the confirmation: leaving the confirmation returns to the line. */
-const dialogActionsOf = (setUi: Dispatch<SetStateAction<ExperienceUiState>>) => ({
+/** What closes the editor and what shows every item again. */
+const viewActionsOf = (setUi: Dispatch<SetStateAction<ExperienceUiState>>) => ({
     closeEditor: () => setUi((prev) => ({ ...prev, editorId: undefined })),
     clearFilters: () => setUi((prev) => ({ ...prev, tab: "all", source: "all" })),
-    askSend: (confirmId: string) => setUi((prev) => ({ ...prev, confirmId, editorId: undefined })),
-    cancelSend: () => setUi((prev) => ({ ...prev, confirmId: undefined, editorId: prev.confirmId })),
 })
 
 /** What the writes of the page read and change. */
@@ -79,13 +77,12 @@ export const useExperienceListActions = (input: ExperienceActionsInput): Experie
         },
         startEdit: (itemId) =>
             setUi((prev) => ({ ...prev, editing: new Set([...prev.editing, itemId]), editorId: itemId })),
-        ...dialogActionsOf(setUi),
-        confirmSend: () => {
-            patch({ confirmId: undefined })
-            const line = ui.confirmId === undefined ? undefined : lineOf(ui.confirmId)
-            if (ui.confirmId === undefined || line === undefined || line === null) return
-            const confirmed = ui.confirmId
-            void run(confirmed, () => submit.trigger({ itemId: confirmed, line: { vi: line.vi, en: line.en } }))
+        ...viewActionsOf(setUi),
+        send: (itemId) => {
+            patch({ editorId: undefined })
+            const line = lineOf(itemId)
+            if (line === undefined || line === null) return
+            void run(itemId, () => submit.trigger({ itemId, line: { vi: line.vi, en: line.en } }))
         },
         toggleShown: (itemId) => {
             const item = itemOf(itemId)

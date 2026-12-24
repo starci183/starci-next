@@ -18,6 +18,7 @@ export const ReviewSession = () => {
                 slotLabels: view.slotLabels,
                 percent: view.percent,
                 labels: isPhone ? { ...view.labels, spaceHint: "", shortcuts: "" } : view.labels,
+                learnHref: APP_ROUTES.home,
                 todayHref: APP_ROUTES.review,
             }}
             on={{

@@ -34,6 +34,7 @@ const labelsOf = (t: ReturnType<typeof useTranslations>): ExperienceListLabels =
     itemsTitle: t("itemsTitle"),
     editorTitle: t("editorTitle"),
     editorClose: t("editorClose"),
+    editorCancel: t("editorCancel"),
     returnedNote: t("returnedNote"),
     sendHint: t("sendHint"),
     editVi: t("editVi"),
@@ -44,16 +45,12 @@ const labelsOf = (t: ReturnType<typeof useTranslations>): ExperienceListLabels =
     codeLabel: t("verify.code"),
     copyLink: t("copyLink"),
     copiedLink: t("copiedLink"),
-    confirmTitle: t("confirm.title"),
-    confirmText: t("confirm.text"),
-    confirmAction: t("send"),
-    confirmCancel: t("confirm.cancel"),
     claimAction: t("claims.action"),
     claimRetry: t("claims.retry"),
 })
 
-const metaOf = (settledMeta: string | undefined, isLoading: boolean, loadingLabel: string): string | undefined => {
-    if (settledMeta !== undefined) return settledMeta
+const hiringGateOf = (settled: string | undefined, isLoading: boolean, loadingLabel: string): string | undefined => {
+    if (settled !== undefined) return settled
     return isLoading ? loadingLabel : undefined
 }
 
@@ -64,7 +61,6 @@ const viewStateOf = (ui: ExperienceUiState, origin: string) => ({
     editing: ui.editing,
     copiedId: ui.copiedId,
     origin,
-    confirmId: ui.confirmId,
     claimBusy: ui.claimBusy,
 })
 
@@ -88,15 +84,13 @@ export const ExperienceList = () => {
         <ExperienceListBase
             props={{
                 slot: mapSlot(slotOfSwr(read), (data) => viewOf(data, filters, progress.data?.practice ?? null, state)),
-                meta: metaOf(settled?.meta, read.isLoading, t("loading")),
+                hiringGate: hiringGateOf(settled?.hiringGate, read.isLoading, t("loading")),
                 tabs,
-                confirmLine: settled?.confirmLine,
                 placeholder: EXPERIENCE_PLACEHOLDER,
                 slotLabels: useSlotLabels()(t("empty"), { title: t("errorTitle"), text: t("errorText") }),
                 labels: labelsOf(t),
                 tab: ui.tab,
                 source: ui.source,
-                isConfirmOpen: ui.confirmId !== undefined,
                 editorId: ui.editorId,
             }}
             on={on}

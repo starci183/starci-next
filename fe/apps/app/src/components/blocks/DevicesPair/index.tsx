@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useSession } from "@/hooks/auth"
+import { useDay } from "@/hooks/day"
 import {
     canUpgrade,
     captionOf,
@@ -61,6 +62,7 @@ const dialogOf = (
 export const DevicesPair = () => {
     const t = useTranslations("app.devices")
     const format = useFormatter()
+    const dayOf = useDay()
     const isSignedIn = useSession().status === "signed-in"
     const pairing = useDevicePairing(isSignedIn)
     // The limits come from the server that enforces them; until they are read the page says no number.
@@ -69,8 +71,9 @@ export const DevicesPair = () => {
     const guide = relayGuideOf(t)
     useDocumentTitle(t("pageTitle"))
     const devicesSlot = settledListSlot(
-        mapSlot(slotOfSwr({ data: pairing.devices, error: pairing.devicesError, isLoading: pairing.isDevicesLoading }), () =>
-            pairedDevicesOf(t, format, pairing),
+        mapSlot(
+            slotOfSwr({ data: pairing.devices, error: pairing.devicesError, isLoading: pairing.isDevicesLoading }),
+            () => pairedDevicesOf(t, format, dayOf, pairing),
         ),
     )
     return (

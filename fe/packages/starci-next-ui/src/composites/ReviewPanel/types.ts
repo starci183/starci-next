@@ -17,7 +17,8 @@ export type ReviewPreviewView = {
     readonly itemId: string
     readonly part: string
     readonly who: string
-    readonly state: string
+    /** The state in words; undefined where the page around the item says it already. */
+    readonly state: string | undefined
     readonly runState: InlineStatusState | undefined
     readonly line: string
     readonly lineEn: string

@@ -33,10 +33,6 @@ export type CvInput = {
     readonly data: MyExperienceView
 }
 
-/** Who signed a line, in the words of this page: the teacher, or a reviewer the teacher appointed. */
-const signerOf = (t: ProfileTranslate, role: string): string =>
-    role === "TEACHER" ? t("cv.signerTeacher") : t("cv.signerReviewer")
-
 /** The CV line of one verified item with who signed it, the proof it rests on and its public link. */
 const cvLineOf = (input: CvInput, item: Item): ProfileCvLine => ({
     itemId: item.itemId,
@@ -46,7 +42,7 @@ const cvLineOf = (input: CvInput, item: Item): ProfileCvLine => ({
         item.signature === null
             ? ""
             : input.t("cv.signed", {
-                  role: signerOf(input.t, item.signature.role),
+                  role: input.words.role(item.signature.role),
                   date: input.words.date(item.signature.signedAt),
               }),
     evidence: item.evidence.map((evidence) => input.words.evidence(evidence.kind)).join(", "),

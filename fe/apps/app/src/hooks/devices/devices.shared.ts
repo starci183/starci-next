@@ -3,6 +3,7 @@ import type { DevicePairing } from "./useDevicePairing"
 import type { RelayDeviceAllowance } from "@/hooks/swr"
 import type { DeviceRow, DevicesLabels } from "@/modules/types"
 import { ApiFailure } from "@/modules/failure"
+import { APP_ROUTES } from "@/modules/routes"
 
 /** Why a pairing step did not go through, as the screen words it; each comes from a stable error code, never a status. */
 export type PairingIssue = "none" | "codeIncomplete" | "codeNotFound" | "deviceLimit" | "other"
@@ -55,11 +56,12 @@ export const codeProblemOf = (t: DevicesTranslate, pairing: DevicePairing): stri
 export const pairedDevicesOf = (
     t: DevicesTranslate,
     format: DevicesFormatter,
+    dayOf: (iso: string) => string,
     pairing: DevicePairing,
 ): ReadonlyArray<DeviceRow> =>
     (pairing.devices ?? []).map((device) => {
         const platform = platformWords(t, device.platform)
-        const paired = format.dateTime(new Date(device.pairedAt), { dateStyle: "short" })
+        const paired = dayOf(device.pairedAt)
         return {
             id: device.id,
             name: device.name,
@@ -94,10 +96,7 @@ export const fullReasonOf = (
         ? undefined
         : t("captionFull", { limit: allowance.deviceLimit })
 
-/**
- * The line under the title: the machines used out of the limit the server states, and what the CLI does. With no place left it
- * says why the command beside it is off and what frees a place.
- */
+/** The facts under the title: the machines used out of the limit the server states, the plan, and what the CLI does. */
 export const metaOf = (
     t: DevicesTranslate,
     count: number | undefined,
@@ -105,13 +104,12 @@ export const metaOf = (
 ): string =>
     count === undefined || allowance === undefined
         ? t("pageSub")
-        : (fullReasonOf(t, count, allowance) ??
-          t("metaDevices", {
+        : t("metaDevices", {
               count,
               limit: allowance.deviceLimit,
               plan: canUpgrade(allowance) ? t("planFree") : t("planPremium"),
               text: t("pageSub"),
-          }))
+          })
 
 /** The words under the list: how many places are left, and what Premium adds; none until the server said the limits, and none when no place is left (the line under the title says that). */
 export const captionOf = (
@@ -140,6 +138,9 @@ const limitLabelsOf = (
 /** Builds the fixed label bundle for {@link DevicesPairBase}. */
 export const devicesLabelsOf = (t: DevicesTranslate, allowance: RelayDeviceAllowance | undefined): DevicesLabels => ({
     pageTitle: t("pageHeading"),
+    crumbLabel: t("crumb.label"),
+    crumbProfile: t("crumb.profile"),
+    crumbHref: APP_ROUTES.profile,
     connect: t("connect"),
     connectNewTitle: t("connectNewTitle"),
     pairedTitle: t("pairedTitle"),
@@ -148,6 +149,8 @@ export const devicesLabelsOf = (t: DevicesTranslate, allowance: RelayDeviceAllow
     online: t("online"),
     offline: t("offline"),
     revoke: t("revoke"),
+    revoking: t("revoking"),
+    rowMenu: (name) => t("rowMenu", { name }),
     revokeTitle: (name) => t("revokeTitle", { name }),
     revokeText: t("revokeText"),
     revokeConfirm: t("revokeConfirm"),

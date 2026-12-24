@@ -33,19 +33,16 @@ export const ReviewItem = (props: ReviewItemProps) => {
         if (role === undefined) return { isForbidden: true }
         return mapSlot(slotOfSwr(read), (item) => views.preview(item.item, item.history))
     }
-    const slot = slotOf()
-    // A gone item has no name of its own: the page keeps the queue's title over the not-found notice.
-    const isMissing = "isError" in slot && slot.reason === "missing"
     return (
         <ReviewItemBase
             props={{
-                slot,
+                slot: slotOf(),
                 placeholder: REVIEW_ITEM_PLACEHOLDER,
                 slotLabels: { ...useSlotLabels()(t("empty")), forbidden: t("forbiddenTitle") },
                 exitLabel: t("backToProfile"),
                 exitHref: APP_ROUTES.profile,
                 panelLabels: useReviewPanelLabels(),
-                title: isMissing ? t("title") : (header?.title ?? t("itemTitle")),
+                title: header?.title ?? t("itemTitle"),
                 crumb: header?.crumb ?? t("itemTitle"),
                 crumbLabel: crumb("label"),
                 profileLabel: crumb("profile"),

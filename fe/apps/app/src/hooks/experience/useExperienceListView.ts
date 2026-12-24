@@ -1,39 +1,23 @@
 "use client"
 
 import type { LearnerProgress, MyExperienceView } from "@/hooks/swr"
-import { localized } from "@/modules/course-lesson"
 import type { ExperienceListView } from "@/modules/types"
 import {
     claimsIn,
     EXPERIENCE_SOURCES,
     EXPERIENCE_TABS,
     experienceClaimsOf,
-    experienceEventLineOf,
+    hiringGateOf,
     experienceWaysOf,
-    plainLineOf,
     sourceOfPart,
 } from "./experience.shared"
-import {
-    useExperienceCards,
-    type ExperienceCardContext,
-    type ExperienceCards,
-    type ExperienceCardState,
-    type ItemRead,
-} from "./useExperienceCards"
+import { useExperienceCards, type ExperienceCards, type ExperienceCardState, type ItemRead } from "./useExperienceCards"
 
 /** The state tab and the source the learner looks at. */
 type ExperienceListViewOfChoice = { readonly tab: string; readonly source: string }
 
-/** The line the learner is about to send, as they last wrote it; none while no question is open. */
-const confirmLineOf = (read: MyExperienceView, context: ExperienceCardContext): string | undefined => {
-    if (context.confirmId === undefined) return undefined
-    const item = read.items.find((each) => each.itemId === context.confirmId)
-    const draft = context.drafts[context.confirmId] ?? item?.line ?? item?.draftLine
-    return draft === undefined || draft === null ? undefined : plainLineOf(localized(draft, context.locale))
-}
-
 /**
- * The list as it is drawn: the event line, the tabs with their counts, the source choice and the rows of the chosen tab and source.
+ * The list as it is drawn: the hiring gate, the tabs with their counts, the source choice and the rows of the chosen tab and source.
  * Every number is the number of rows it opens, the patterns to claim included.
  */
 const experienceListViewOf = (
@@ -53,7 +37,7 @@ const experienceListViewOf = (
         read.items.filter((item) => inTab(item) && (id === "all" || sourceOfPart(item.part) === id)).length +
         claimsIn(claims, choice.tab, id).length
     return {
-        meta: experienceEventLineOf(read, copy),
+        hiringGate: hiringGateOf(read, copy),
         tabs: EXPERIENCE_TABS.map((id) => ({
             id,
             label: id === "all" ? copy.tabAll : words.state(id),
@@ -70,7 +54,6 @@ const experienceListViewOf = (
             const notice = context.failures[claim.patternId]
             return notice === undefined ? claim : { ...claim, notice }
         }),
-        confirmLine: confirmLineOf(read, context),
     }
 }
 

@@ -1,6 +1,7 @@
 "use client"
 
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
+import { useDay } from "@/hooks/day"
 
 /** The words every experience screen is drawn with. */
 export interface ExperienceWords {
@@ -41,12 +42,12 @@ const known = (keys: ReadonlySet<string>, key: string, fallback: string): string
 /** Resolves the state, part, role, evidence and date words of the experience screens. */
 export const useExperienceWords = (): ExperienceWords => {
     const t = useTranslations("app.experience")
-    const format = useFormatter()
+    const date = useDay()
     return {
         state: (state) => (STATES.has(state) ? t(`state.${state}`) : state),
         part: (part) => (PARTS.has(part) ? t(`part.${part}`) : part),
         role: (role) => t(`role.${known(ROLES, role, "REVIEWER")}`),
         evidence: (kind) => t(`evidence.${known(EVIDENCE, kind, "other")}`),
-        date: (iso) => format.dateTime(new Date(iso), { dateStyle: "medium" }),
+        date,
     }
 }
