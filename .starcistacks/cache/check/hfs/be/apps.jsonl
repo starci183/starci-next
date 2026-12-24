@@ -1,4 +1,4 @@
-{"data":{},"findings":[],"hash":"8b57f8ca304fd2e67f832fc79598126c84810cac0ed66048669f407c3cdc37f9","path":"be/apps/career-api/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"5749b8e3bdf0439d69518a6fb81f271c72430ca0ccf4c3c51fb14589bbdb51cf","path":"be/apps/career-api/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ca8890f15e51a7eafd8d859ca3668611cacaca73e8db0d6b563a6bd871f6e2cf","path":"be/apps/career-api/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","@nestjs/core","@modules/domain/identity","@modules/platform/errors","@modules/platform/http-security","./compose/platform","./compose/integrations","./compose/career","./compose/api","./compose/realtime","./compose/system","./compose/webhooks","./career-api.options"],"findings":[],"hash":"d89e7ed6254b7f9c288ae35733a672f740947ee92183ddf59d9a344860349352","path":"be/apps/career-api/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"21dec2690d4bf48ad4e8fa3dcc331192ccbf7ba0a63247b39df6534ac6006a12","path":"be/apps/career-api/src/app.module.ts","step":"unit:recurring-observations"}
@@ -32,7 +32,7 @@
 {"data":{},"findings":[],"hash":"9d04b8ba140c779fbbe5eab530af474521f0a41a5b21cd4c67f76a4f567a8403","path":"be/apps/career-api/src/main.ts","step":"file-rules"}
 {"data":["@nestjs/core","@nestjs/platform-express","@modules/platform/clock","@modules/platform/config","@modules/platform/http-security","@modules/platform/logging","@modules/platform/realtime","./app.module","./career-api.env"],"findings":[],"hash":"1671b282155f34d2ceb104a3fabc9f6decbfcadf782e3d70214e7bd8513a3ded","path":"be/apps/career-api/src/main.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"51097a39e06e307f8763ea62389472735bc539e31ef1b9d918dff25e97c388cd","path":"be/apps/career-api/src/main.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"4b7ba773d93c351389af586eb40890368ed124f640c9c3e0cc25a90ac594377d","path":"be/apps/career-worker/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"6b8ae3bc9c1e439f297dab8b77fadbea682a0225ad8e6e73b4c76f0925ba8d47","path":"be/apps/career-worker/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5b357ba9311c664085586b8d9dce82c4b4ac3e229922c84fb1bdcf1ac12fe965","path":"be/apps/career-worker/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","./compose/platform","./compose/career","./compose/reactors","./career-worker.options"],"findings":[],"hash":"a1e954f6324176c107f76d025e38d206bc2da360563f6b4b67d645a6d54f22a8","path":"be/apps/career-worker/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"e333317a19c080827f98f5ddd06efb6b27e83a8d72258759710aa6f0235e5733","path":"be/apps/career-worker/src/app.module.ts","step":"unit:recurring-observations"}
@@ -79,7 +79,7 @@
 {"data":{},"findings":[],"hash":"0fa12555683b04781f47bbc5913c6520c8305f7d85b008cf088d98775d07910b","path":"be/apps/cli/src/main.ts","step":"file-rules"}
 {"data":["reflect-metadata","nest-commander","@modules/platform/clock","@modules/platform/config","@modules/platform/logging","./app.module","./cli.env","./cli.options"],"findings":[],"hash":"df831d8235abb5b4e1a4900a937a148362cc3be36a6e29526caced3cbcc79d6b","path":"be/apps/cli/src/main.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"58a1561c3107d125477c32fbf9768fa89dd0371607342084f3ff7c4d1a7c1bf9","path":"be/apps/cli/src/main.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"d30025dac22e156fc0ee77d5a5d99bd526c86246f2d427b221390f2811de7dee","path":"be/apps/commerce-api/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"0131e88246f23a1418a2ae854267241c7600a5ae2eb648374216e1ce0e15e165","path":"be/apps/commerce-api/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ae88c9b9ea7c75d8addf3404624c00ccdb519a9fb2f0b94cedaa10ef1dd43d0c","path":"be/apps/commerce-api/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","@nestjs/core","@modules/domain/identity","@modules/platform/errors","@modules/platform/http-security","@modules/integrations/keycloak","@modules/integrations/passport","./compose/api","./compose/commerce","./compose/integrations","./compose/platform","./compose/system","./compose/webhooks","./commerce-api.options"],"findings":[],"hash":"dfb3ed53734ae6c35785ff244e3c3015515867ba84b6426b533f6bd53f8faa70","path":"be/apps/commerce-api/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"59a1bb6807e0a93fcf90d7a7219b5337bb6382fa3f15fea0d6f8c13d85071f4a","path":"be/apps/commerce-api/src/app.module.ts","step":"unit:recurring-observations"}
@@ -110,7 +110,7 @@
 {"data":{},"findings":[],"hash":"e7bbdf7c95e20bad5e7a4d6773c5050190ca7aa425aadbb036a04cd3a918677c","path":"be/apps/commerce-api/src/main.ts","step":"file-rules"}
 {"data":["@nestjs/core","@nestjs/platform-express","@modules/platform/clock","@modules/platform/config","@modules/platform/http-security","@modules/platform/logging","./app.module","./commerce-api.env"],"findings":[],"hash":"6874113bf2fc7c55e31b00fbb81c31ceca5dd208a22d2bf171a70f3355539b4d","path":"be/apps/commerce-api/src/main.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"8fa459e5871156a66d7dbe03471ac89637de35d6f3f4356ae052dab1409d620d","path":"be/apps/commerce-api/src/main.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"6ba51beec39827cb26f4342db17f2de34ec2f6286ee186afb6e5129ff806c1d0","path":"be/apps/commerce-worker/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c91c86a0311389ce4d3203b245cac3ed70bfd06fdc5972eca368c0b9093cc7fe","path":"be/apps/commerce-worker/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"a62b31891ccd3eaee2880c807079b70bdcdc0d1b9f1f643ea5764eeba284e9cd","path":"be/apps/commerce-worker/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","./compose/commerce","./compose/platform","./compose/reactors","./commerce-worker.options"],"findings":[],"hash":"64137325f6e1a7d67b4f05bc5cd7af391ea187356b834fa4840b8fef11e8c93b","path":"be/apps/commerce-worker/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"705ca1779cd1c3a887b9f1a810fdef7c5712e511365004b3a880e1bbce8d7151","path":"be/apps/commerce-worker/src/app.module.ts","step":"unit:recurring-observations"}
@@ -132,7 +132,7 @@
 {"data":{},"findings":[],"hash":"1d599afb86a8ee19ae3c9a8dcbfc12a95ce2b4cf35a65444e16880b1659c463a","path":"be/apps/commerce-worker/src/main.ts","step":"file-rules"}
 {"data":["@nestjs/core","@modules/platform/clock","@modules/platform/config","@modules/platform/logging","./app.module","./commerce-worker.env"],"findings":[],"hash":"f3c98b5dc709a6904dd38cd2812efc40aa5f31a1c3015b64c46b9a551de1eb98","path":"be/apps/commerce-worker/src/main.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"116468bdec9d663d66ee119ffc38d7928fa87e5c61c6dd227049187afc3e5a33","path":"be/apps/commerce-worker/src/main.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"b198a591adb79501055087f367cee721a74849876ea2a73cb15110caef68dbf1","path":"be/apps/identity-api/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"fe827e235c43aa492540910504f82e2a1e5acbc990dae01e27ea643b959513d4","path":"be/apps/identity-api/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e49537003e71edc3d2f03be0795fc3650b11a911aa762477b4443919a7bc76a0","path":"be/apps/identity-api/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","@nestjs/core","@modules/domain/identity","@modules/integrations/passport","@modules/platform/errors","@modules/platform/http-security","./compose/api","./compose/identity","./compose/integrations","./compose/platform","./compose/system","./identity-api.options"],"findings":[],"hash":"1f65d45be29998010fcfee6ddff917ee56d89d7c66ccdcd327a203304099dd6e","path":"be/apps/identity-api/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"4434ba7147126676db77bcf02170818253300d2d77790d4263acedc915d2d544","path":"be/apps/identity-api/src/app.module.ts","step":"unit:recurring-observations"}
@@ -160,7 +160,7 @@
 {"data":{},"findings":[],"hash":"f90745600f99a1529cdc82ba7aa1aa7834d8a7bc46835f992c9cdaed9a2d319f","path":"be/apps/identity-api/src/main.ts","step":"file-rules"}
 {"data":["@nestjs/core","@nestjs/platform-express","@modules/platform/clock","@modules/platform/config","@modules/platform/http-security","@modules/platform/logging","./app.module","./identity-api.env"],"findings":[],"hash":"da6ffa5a8baf0f3d05540483add715ed4411b6648d11858264da039ddee32364","path":"be/apps/identity-api/src/main.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"b65e8a3e5c7c3fd880474aa8f17c31a1dcb5f8eb9c1f0e3229e0a95abbf4e44f","path":"be/apps/identity-api/src/main.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"c50c8e5744d5a38e965d62f0f1615cee48d97f175d056f5b8bec68a8580f448c","path":"be/apps/identity-worker/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"89b1b27f2a3425bb4f8325a2dcc270b09f3170b84a4e98028d841a8e7b72e27e","path":"be/apps/identity-worker/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"24d218958df7ed941a12804038163d42eabfbc7f92a53dbcef65823beec2f3de","path":"be/apps/identity-worker/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","./compose/platform","./compose/reactors","./identity-worker.options"],"findings":[],"hash":"b9c32c7676fe39047064b8bf7aea9000457e905d5e820df03f0e37a35462a4ec","path":"be/apps/identity-worker/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"296dd126b74b4e179cdd92d31b04dc5f0431e40a6bed247244d2d39b5787aacc","path":"be/apps/identity-worker/src/app.module.ts","step":"unit:recurring-observations"}
@@ -179,7 +179,7 @@
 {"data":{},"findings":[],"hash":"ac8e3c5d8e529595f5813991d8028bb7fbf5346f9cde0daecccda41b4be75f05","path":"be/apps/identity-worker/src/main.ts","step":"file-rules"}
 {"data":["@nestjs/core","@modules/platform/clock","@modules/platform/config","@modules/platform/logging","./app.module","./identity-worker.env"],"findings":[],"hash":"226238aac43b59ea3605838749c6ccd813bf565d3452473fa73a3f523791c7e6","path":"be/apps/identity-worker/src/main.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"822c4638aa76749d4e79bcbf1e80eb394eedcce951b2857d51d626b5718f2569","path":"be/apps/identity-worker/src/main.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"a2e998e6097afdd3e70d43fe98a8e0fee89419f80dbd7c7650963c3b29baed6c","path":"be/apps/learning-api/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"3cd6c60887d4f477d8fb935761ed1ea7d47022a3434f9232e371045b0e08105a","path":"be/apps/learning-api/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"bd49fc94fd2cd07267eab13f21f8f9d96b7f8c7ad554e50eafe3faed4322c16c","path":"be/apps/learning-api/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","@nestjs/core","@modules/domain/identity","@modules/platform/errors","@modules/platform/http-security","@modules/integrations/keycloak","@modules/integrations/passport","./compose/api","./compose/integrations","./compose/learning","./compose/platform","./compose/system","./compose/webhooks","./learning-api.options"],"findings":[],"hash":"cb606817cbd1076f868d88e73ada1daccf55c9bedb98040830d8dc0da85469f1","path":"be/apps/learning-api/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"b956442337f09e888443217810a15c011fab8966d92c702f453c97115e9bcbe0","path":"be/apps/learning-api/src/app.module.ts","step":"unit:recurring-observations"}
@@ -210,7 +210,7 @@
 {"data":{},"findings":[],"hash":"e6f81bdee4cc0007493c46a282679434a3c3756ab6d12a100729c4ab154fb356","path":"be/apps/learning-api/src/main.ts","step":"file-rules"}
 {"data":["@nestjs/core","@nestjs/platform-express","@modules/platform/clock","@modules/platform/config","@modules/platform/http-security","@modules/platform/logging","./app.module","./learning-api.env"],"findings":[],"hash":"f0f75536cd55d88b09253c9c32aad050764c195664988f9a583b25ce3907ef5e","path":"be/apps/learning-api/src/main.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"c30555691ae7fc879662caccefdb05abd56da3a965a5ddd5fd7f38017a738f4f","path":"be/apps/learning-api/src/main.ts","step":"unit:recurring-observations"}
-{"data":{},"findings":[],"hash":"98e6bd2d4f132742a55c058f79ea3107af78a786820fb84add36cb07da47c606","path":"be/apps/learning-worker/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"90730945550d3c07f023f72a452cc74753b179077f87da3fab5f26e323045cb7","path":"be/apps/learning-worker/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"90f0c6da09342f346f03e255e92946debd2dd8a9befd8a2c7dfdfade34fc3c0e","path":"be/apps/learning-worker/src/app.module.ts","step":"file-rules"}
 {"data":["@nestjs/common","./compose/learning","./compose/platform","./compose/reactors","./learning-worker.options"],"findings":[],"hash":"3ae1b9053caea00d49ddd8718299533c0b230178fbefebc0300713a0d88db81d","path":"be/apps/learning-worker/src/app.module.ts","step":"unit:image-inputs-imports"}
 {"findings":[],"hash":"599eecaaac856b3773bd6f4e4620327c655bd21b2839037527d870738bb75ea5","path":"be/apps/learning-worker/src/app.module.ts","step":"unit:recurring-observations"}

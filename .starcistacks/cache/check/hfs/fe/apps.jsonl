@@ -1,4 +1,4 @@
-{"data":{},"findings":[],"hash":"3fcb9cf3c03d72e77d131a7f3b468b9d2572eb1341766748078f525fab6b2410","path":"fe/apps/app/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"95d5ae94a857181dfece7cff699496adff37618eaa52e2444cf0259a4a7ded4f","path":"fe/apps/app/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6df126e2857d0a3c0139770743ed7d7e15bfe8fa658db358b2af827517834b31","path":"fe/apps/app/next.config.ts","step":"file-rules"}
 {"data":["node:child_process","node:path","node:url","next","next-intl/plugin","next/constants"],"findings":[],"hash":"778c2fffd8e33786c60417d510aa11f19f99d912e87964a0d9d8c8f0242ed0fa","path":"fe/apps/app/next.config.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"a688cc8491e89a99dad3569f4927c173d00e98139adbb842b6d79475aba06416","path":"fe/apps/app/package.json","step":"file-rules"}
@@ -1510,7 +1510,7 @@
 {"data":{},"findings":[],"hash":"0c2f9dca383383166f338c9d4a1f607ed20c9771a08ccbf56360f54a1c119367","path":"fe/apps/app/src/redux/store.ts","step":"file-rules"}
 {"data":["@reduxjs/toolkit","./slices/session"],"findings":[],"hash":"d5075d55348636f791f1b33f8884dc1b54afc40009605bf9a5da7db9cd9ac876","path":"fe/apps/app/src/redux/store.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"cd2da3bab0b466292a94257c3e751e453e6f177325e8eca050e7e1ab4c2b23d3","path":"fe/apps/app/tsconfig.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ac723fe4724930936c1f8c23f4618b460057439b411a36ad73e3e4142d874f75","path":"fe/apps/landing/Dockerfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"fc7832483f62970be851759b86338d8cd1c26580f72b804b3254f9bbf1b6ebfb","path":"fe/apps/landing/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f96a9bd0acd8d9d66efb14a1cb5e42361c3e7c28feaafd245c6bb06e2a77329e","path":"fe/apps/landing/next.config.ts","step":"file-rules"}
 {"data":["node:path","node:url","next","next-intl/plugin"],"findings":[],"hash":"ea2e774f1d4b486c762a012bbde6cdbec230eff275e231e4309fca0e978c26a3","path":"fe/apps/landing/next.config.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"b724a72bacd2c5888ee0afb9cc1aeb02bc7f997b30bbc02a81352facb557a87b","path":"fe/apps/landing/package.json","step":"file-rules"}
