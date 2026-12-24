@@ -21,7 +21,7 @@ if (values.env !== "staging/app" && values.env !== "prod/app") throw new Error("
 if (values.address === undefined) throw new Error("--address <http://host:port> is required")
 const address = new URL(values.address)
 
-const file = new URL(`../../.starcistacks/${values.env}/infra/k3s/values.yaml`, import.meta.url)
+const file = new URL(`../../../.starcistacks/${values.env}/infra/k3s/values.yaml`, import.meta.url)
 const { routes } = parse(readFileSync(file, "utf8")) as { readonly routes: ReadonlyArray<{ readonly host: string }> }
 const hostOf = (start: string): string => {
     const found = routes.find(({ host }) => host.startsWith(start))
