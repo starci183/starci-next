@@ -69,12 +69,6 @@
                 "home": "Về trang chủ"
             }
         },
-        "guide": {
-            "open": "Xem hướng dẫn",
-            "title": "Hướng dẫn",
-            "description": "Trả lời một câu được chấm ở Essentials để giữ chuỗi ngày học. Bên dưới là các phần học, lộ trình và mục tiêu tuần của bạn.",
-            "close": "Đóng"
-        },
         "auth": {
             "title": "Đăng nhập StarCi Next",
             "modal": {
@@ -782,7 +776,6 @@
                 "daysTitle": "7 ngày gần đây",
                 "figuresLabel": "Chuỗi ngày và kinh nghiệm"
             },
-            "pageSubtitle": "{count, plural, other {# phần học}}, một chuỗi ngày",
             "experience": {
                 "verified": "Kinh nghiệm đã xác minh",
                 "pendingLine": "{count} mục chờ thầy duyệt"

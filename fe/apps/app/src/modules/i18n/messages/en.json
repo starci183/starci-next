@@ -69,12 +69,6 @@
                 "home": "Return home"
             }
         },
-        "guide": {
-            "open": "View guide",
-            "title": "Guide",
-            "description": "Answer one graded Essentials question to keep your study streak. Below are the learning parts, your path and your weekly goal.",
-            "close": "Close"
-        },
         "auth": {
             "title": "Sign in to StarCi Next",
             "modal": {
@@ -782,7 +776,6 @@
                 "daysTitle": "Last 7 days",
                 "figuresLabel": "Streak and experience"
             },
-            "pageSubtitle": "{count, plural, one {# learning part} other {# learning parts}}, one streak",
             "experience": {
                 "verified": "Verified experience",
                 "pendingLine": "{count} waiting for review"

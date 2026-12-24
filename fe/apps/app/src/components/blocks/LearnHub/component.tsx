@@ -1,4 +1,4 @@
-import { Button, Dialog, Page, Stack, Text } from "@starci/grammar/common"
+import { Page, Stack } from "@starci/grammar/common"
 import {
     HubGoalEditor,
     HubPathCard,
@@ -33,11 +33,9 @@ export interface HubExperienceCounts {
 
 /** The hub as it is drawn, every word resolved. */
 export type HubScreenView = {
-    /** The page subtitle, counting the learning parts the read carries. */
-    readonly subtitle: string
     /** The first thing left today, or undefined when today is done. */
     readonly next: HubNextView | undefined
-    /** The caption of the today list: what keeps the streak. */
+    /** What keeps the streak: the line under the page's title while something is left today. */
     readonly todayTitle: string
     /** The things left today after the next one. */
     readonly today: ReadonlyArray<HubTodayRow>
@@ -54,7 +52,6 @@ const PLACEHOLDER_SHARDS = ["essentials", "review", "practice", "projects", "inc
 
 /** The fake hub with the geometry of a settled one, drawn as a skeleton while the first read runs. */
 export const HUB_PLACEHOLDER: HubScreenView = {
-    subtitle: blank(24),
     next: { title: blank(20), shard: "essentials", caption: blank(14), href: "/" },
     todayTitle: blank(16),
     today: [1, 2].map((index) => ({
@@ -92,13 +89,6 @@ export const HUB_PLACEHOLDER: HubScreenView = {
     experience: { verified: 0, pendingLine: blank(10) },
 }
 
-/** Copy for the guide dialog opened from the page header. */
-export interface HubGuideLabels {
-    readonly trigger: string
-    readonly title: string
-    readonly description: string
-    readonly close: string
-}
 
 /** Copy for a signed-out reader's notice. */
 export interface HubSignedOutLabels {
@@ -117,7 +107,6 @@ export type HubLabels = {
     readonly streak: HubStreakLabels
     readonly goal: HubGoalEditorLabels
     readonly experience: Omit<HubExperienceView, "verified" | "pendingLine">
-    readonly guide: HubGuideLabels
     readonly signedOut: HubSignedOutLabels
 }
 
@@ -136,7 +125,6 @@ export interface LearnHubData {
     readonly labels: HubLabels
     readonly links: HubLinks
     readonly goal: HubGoalEditorState
-    readonly isGuideOpen: boolean
 }
 
 /** Actions handled by {@link LearnHubBase}. */
@@ -145,7 +133,6 @@ export interface LearnHubHandlers {
     readonly goalOpenChange: (isOpen: boolean) => void
     readonly goalChoose: (value: string) => void
     readonly goalSave: () => void
-    readonly guideOpenChange: (isOpen: boolean) => void
 }
 
 /** Props for {@link LearnHubBase}. */
@@ -154,25 +141,7 @@ export type LearnHubBaseProps = {
     readonly on: LearnHubHandlers
 }
 
-/** What the guide dialog is given. */
-type GuideProps = {
-    readonly labels: HubLabels["guide"]
-    readonly isOpen: boolean
-    readonly onOpenChange: (isOpen: boolean) => void
-}
 
-/** The guide of the home page: a command in the page header that opens a short explanation. */
-const Guide = (props: GuideProps) => (
-    <Dialog
-        isOpen={props.isOpen}
-        onOpenChange={props.onOpenChange}
-        title={props.labels.title}
-        closeLabel={props.labels.close}
-        trigger={<Button variant="border">{props.labels.trigger}</Button>}
-    >
-        <Text>{props.labels.description}</Text>
-    </Dialog>
-)
 
 /** What the body of the page is drawn from. */
 type BodyProps = {
@@ -193,7 +162,6 @@ const HubBody = (props: BodyProps) => {
         <Stack gap="region">
             <HubTodayCard
                 label={labels.todayLabel}
-                summary={view.todayTitle}
                 next={view.next}
                 rows={view.today}
                 labels={labels.next}
@@ -228,14 +196,14 @@ const HubBody = (props: BodyProps) => {
 }
 
 /**
- * Draws the learn hub as one column: the header (title, the subtitle counting the real parts, the guide) and the body. Data status
+ * Draws the learn hub as one column: the header (the title, and what keeps the streak) and the body. Data status
  * (loading, empty, error with retry, signed out) belongs to the slot; while the first read loads, the same tree is drawn from the
  * placeholder with every Grammar part told to draw its skeleton.
  */
 export const LearnHubBase = (props: LearnHubBaseProps) => {
     const own = props.props
     const { isLoading, header } = slotFrameOf(own.slot, own.placeholder, {
-        header: (view: HubScreenView) => view.subtitle,
+        header: (view: HubScreenView) => (view.next === undefined ? undefined : view.todayTitle),
         headerFallback: undefined,
     })
     return (
@@ -246,9 +214,6 @@ export const LearnHubBase = (props: LearnHubBaseProps) => {
                 breadcrumbs: "root",
                 title: own.labels.pageTitle,
                 ...(header === undefined ? {} : { description: header }),
-                actions: (
-                    <Guide labels={own.labels.guide} isOpen={own.isGuideOpen} onOpenChange={props.on.guideOpenChange} />
-                ),
             }}
         >
             <SlotView<HubScreenView>
