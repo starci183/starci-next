@@ -45,7 +45,7 @@ parts:
   tieu-de-dia-chi:
     title: câu phụ ghi địa chỉ nhận
   thanh-ba-buoc:
-    title: thanh ba bước Đã gửi, Mở thư, Xác nhận (ở 390 chỉ bước Mở thư có chữ)
+    title: thanh ba bước Đã gửi, Mở thư, rồi Xác nhận hoặc Đặt lại
   nut-gui-lai:
     title: nút Gửi lại email đang đếm ngược
   nut-email-khac:
@@ -118,69 +118,30 @@ shapes:
     data: app/sign-in-modal-sent
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:29.196Z
-      shots:
-        sign-in.1440: 16d52e5e01ae1beeaef3991696364ee83392464bcdbed477cf4b1a941d59aba3
-        sign-in.390: 7338613fec379653c6988411ae124492f9f2a34ee18bab76da9c0340c4862850
-        sign-up.1440: 22e2a53fb160010236e9282f0cad57e0aa134399af87ee287b3eebe43603d6cd
-        sign-up.390: 48ab8892f3ba1d2972b0bd5a3aa33786cfca0ab2e3fbbd73fdc2456f805e90cf
-        forgot.1440: a29bf9790da68443d4ddfc03ba342802a9b6a2c9a8f9a6dadb42c7841eb5cd14
-        forgot.390: 46a3250bdd61c9940bb6035746c611366962953e23146963470d037986ba1769
-        sent.1440: 71463737c62476f20b54a691dbc4fe0202d32bd0297e42047c49d304e910ae5a
-        sent.390: f006bc2021f3488bd624223f69b1d2f4b296884c67caab66ba936dce7e01b7ad
-      findings:
-        - shape: sign-up
-          law: DISCIPLINE-1
-          says: Hộp thoại có hai tiêu đề chồng nhau (Đăng nhập để tiếp tục, rồi tên của màn).
-          root: page
-          verdict: kept
-          why: Tiêu đề hộp thoại nói vì sao nó mở, tiêu đề trong nói đang làm gì; đổi tiêu đề theo màn là đổi
-            hành vi của hộp.
-    - n: 2
-      at: 2026-12-22T22:40:38.575Z
-      shots:
-        sign-in.1440: 6ab9b6efba5bfe0d09b47ed2446e5ae5c0bb69c4d7965e8acc0fc2c70b4cd7f4
-        sign-in.390: 7338613fec379653c6988411ae124492f9f2a34ee18bab76da9c0340c4862850
-        sign-up.1440: 22e2a53fb160010236e9282f0cad57e0aa134399af87ee287b3eebe43603d6cd
-        sign-up.390: 4387223e62bdef4283ae5d0ab1e4d372fb21f4a489713f4059cdd356f9a05c4b
-        forgot.1440: a29bf9790da68443d4ddfc03ba342802a9b6a2c9a8f9a6dadb42c7841eb5cd14
-        forgot.390: 46a3250bdd61c9940bb6035746c611366962953e23146963470d037986ba1769
-        sent.1440: 71463737c62476f20b54a691dbc4fe0202d32bd0297e42047c49d304e910ae5a
-        sent.390: f006bc2021f3488bd624223f69b1d2f4b296884c67caab66ba936dce7e01b7ad
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:56:42.434Z
-      shots:
-        sign-in.1440: e4b36b4597e9b3e434a055dff440b8c276a374ca84e10a5076af85e49a57f388
-        sign-in.390: 7338613fec379653c6988411ae124492f9f2a34ee18bab76da9c0340c4862850
-        sign-up.1440: a9d1185ac89b7a8f43f6fc30660a293bee0b965f2fbaa4c08eab63148159f9ec
-        sign-up.390: 4387223e62bdef4283ae5d0ab1e4d372fb21f4a489713f4059cdd356f9a05c4b
-        forgot.1440: a29bf9790da68443d4ddfc03ba342802a9b6a2c9a8f9a6dadb42c7841eb5cd14
-        forgot.390: 46a3250bdd61c9940bb6035746c611366962953e23146963470d037986ba1769
-        sent.1440: fac02033a2b299a2c93c119e7078931096da7d68b57c804190eb58baf07e83e6
-        sent.390: 89f3b0e3c12dd813845e097e6662c01ef1ddc95c250fa3ab9aa2466c239ef8bb
-      findings:
-        - shape: sign-up
-          law: contexts/ui/content.md
-          says: Người đăng ký phải tích đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư nhưng hộp
-            không có liên kết nào để đọc hai văn bản đó.
-          root: page
-          verdict: kept
-          why: App chưa có trang điều khoản hay quyền riêng tư để dẫn tới; văn bản pháp lý và liên kết mới do
-            chủ dự án quyết.
-    - n: 4
-      at: 2026-12-23T09:57:43.823Z
+      at: 2026-12-24T05:56:05.146Z
       shots:
         sign-in.1440: dbe7b3f9d3e083fd6a4e72e1520cbe4e8879cb25c9a9aca7c78dbffee4a86167
-        sign-in.390: b0d96ba38a5a72bc3f6ecf63a09beaccbea592c73675d9b5fb55b57b3fbefe87
-        sign-up.1440: 260a19b419d8a96d4418b01d9a61ab0999389c10b82da12182b112fe7fe9d132
-        sign-up.390: bec174837f23579039bc2df2329f90b1ed1ed8d184e24bd8cb43e58b89a42327
-        forgot.1440: c89129bd52c6e77ed374631004a69b733393a07bb9e1a792a8dc1906cd9148b5
-        forgot.390: 6300f05d12e53af388d52c8cd31978a3e54c43b1a3299e01fea8b52625edcadc
-        sent.1440: 8cd344c784fd6f784990b51419b375fb5a83e92b54e1a9e1220280166840e7aa
-        sent.390: d2bfa090d54e063d9593dfac4885b51b126acf88a09ebbacd39f8ae4117ee82f
-      findings: []
+        sign-in.390: b28be2adf2a28a1ad1ffe3ac8b592e771d8a5d90cc702179263be781882fb668
+        sign-up.1440: aedcb8ef9bb6da7d7e07b00e16dbe0322348d9f8da8782932cf2765e61cd075b
+        sign-up.390: c2491935a8afb867afd46e941169a0c4347b1b22806512664516cba791309023
+        forgot.1440: 9965725c7f1a5a3ed46505e2de4ac13523c99fd1f6ff66c4c3bef3ddb507b268
+        forgot.390: e5ca53b2c8cb6199b84c47034c4140f564c7bff24caaab7959ef17e0d6924925
+        sent.1440: 1a6a66980059109ed75f8efca6943091882e38d1bd5402249dac372a84141d14
+        sent.390: d63034acf4b51aaec53ad8365f56ae43c2cf0b302da19a2e286d84290aa2cea3
+      findings:
+        - shape: sign-up
+          law: CTA-5
+          says: Nút Đăng ký ở cuối thẻ mờ và khoá khi ô điều khoản chưa tích, ở cả 390 và 1440, và trên hình
+            không có chữ nào nói còn thiếu gì; luật là nút vẫn đứng rõ, bấm vào thì báo ở ô còn thiếu.
+          root: page
+          verdict: open
+        - shape: sign-up
+          law: CTA-2
+          says: 'Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
+            nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được.'
+          root: page
+          verdict: open

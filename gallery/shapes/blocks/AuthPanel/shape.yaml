@@ -44,7 +44,7 @@ parts:
   tieu-de-dia-chi:
     title: tiêu đề và địa chỉ nhận
   thanh-ba-buoc:
-    title: thanh ba bước Đã gửi, Mở thư, Xác nhận (ở 390 chỉ bước Mở thư có chữ)
+    title: thanh ba bước Đã gửi, Mở thư, rồi Xác nhận hoặc Đặt lại
   nut-gui-lai:
     title: nút Gửi lại email đang đếm ngược
   nut-email-khac:
@@ -111,95 +111,30 @@ shapes:
     data: auth/auth-panel-sent
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:03:08.192Z
-      shots:
-        sign-in.1440: 2983041985b0f2f52d6b5952c3f7b1f9399ce716ebc1964810bcad9a719bcf25
-        sign-in.390: 5538918afe0fccf5257a90d0a4a10e53e294abd627c637d17d002a040c0f60b8
-        sign-up.1440: 32a167211569ec9442bf376b6df837a086df9381b96a4cdde4acf1882367001e
-        sign-up.390: c7f2524cc93846d5d00b2df787b6a48fe97baac16a390018c116102648c5c3b8
-        forgot.1440: c36f880ce80654f26e13e8d6e3d6f5e79bcb50859f270225096fca3c91fdc05d
-        forgot.390: b652be6633143d54ab344f25fe651249139505ba11c4f713d1391a2e1855abcc
-        sent.1440: 2a3a3ee43b05084fcd130b87243d72c0b0c758dd459d9c94e1945184470f00b3
-        sent.390: 2c17168529fc75d0b97339d65abc648594b6d1b765b0e1863680465fa8205416
-      findings:
-        - shape: sent
-          law: contexts/ui/content.md
-          says: Gửi liên kết đặt lại mật khẩu mà bước thứ ba ghi "Xác nhận"; đã đổi thành "Đặt lại".
-          root: page
-          verdict: fixed
-        - shape: sign-in
-          law: contexts/ui/composition.md
-          says: Ô ở màn đăng nhập không có dấu bắt buộc trong khi ô ở các màn còn lại có (thành phần dùng
-            chung, đã ghi SHARED.md).
-          root: page
-          verdict: kept
-          why: Trong màn đăng nhập hai ô cùng một quy tắc, ô nào cũng phải điền, và nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên không vẽ được dấu.
-        - shape: sign-in
-          law: contexts/ui/presentation.md
-          says: Nhãn có liên kết Quên mật khẩu? cách ô xa hơn nhãn Email.
-          root: grammar
-          verdict: fixed
-    - n: 2
-      at: 2026-12-22T18:34:29.976Z
-      shots:
-        sign-in.1440: 38d509cff3f24c3c07fc5932ced4d2b8286ca327a138a3a08276721b92ec444c
-        sign-in.390: 27a2f8149016ea634b07567906150199fce5cf95cfd76ad3319bac787a304636
-        sign-up.1440: 32a167211569ec9442bf376b6df837a086df9381b96a4cdde4acf1882367001e
-        sign-up.390: d8470ec1d17dde98b1f121c75f0ce87ab45a6645b1ae7ac1d8c33a249d992f3a
-        forgot.1440: c36f880ce80654f26e13e8d6e3d6f5e79bcb50859f270225096fca3c91fdc05d
-        forgot.390: 832353f48487b989c01af268e59482d1d7cccda8fc4f2e2d2b82d18be4408c45
-        sent.1440: 2a3a3ee43b05084fcd130b87243d72c0b0c758dd459d9c94e1945184470f00b3
-        sent.390: 2f2b1753442c7c9235320022c09f3604ade9f741b6903cfaa47aec44894bad68
-      findings:
-        - shape: sent
-          law: contexts/ui/content.md
-          says: Bước thứ ba đã ghi "Đặt lại".
-          root: page
-          verdict: fixed
-        - shape: sign-in
-          law: contexts/ui/composition.md
-          says: Hai ô ở màn đăng nhập không có dấu bắt buộc trong khi ô ở các màn tạo mới có.
-          root: page
-          verdict: kept
-          why: "Trong màn đăng nhập hai ô cùng một quy tắc: nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên
-            không vẽ được dấu, và đăng nhập thì ô nào cũng phải điền."
-        - shape: sign-in
-          law: contexts/ui/presentation.md
-          says: Nhãn Mật khẩu đã cách ô bằng nhãn Email.
-          root: grammar
-          verdict: fixed
-    - n: 3
-      at: 2026-12-22T19:01:58.305Z
-      shots:
-        sign-in.1440: 38d509cff3f24c3c07fc5932ced4d2b8286ca327a138a3a08276721b92ec444c
-        sign-in.390: 27a2f8149016ea634b07567906150199fce5cf95cfd76ad3319bac787a304636
-        sign-up.1440: 32a167211569ec9442bf376b6df837a086df9381b96a4cdde4acf1882367001e
-        sign-up.390: d8470ec1d17dde98b1f121c75f0ce87ab45a6645b1ae7ac1d8c33a249d992f3a
-        forgot.1440: c36f880ce80654f26e13e8d6e3d6f5e79bcb50859f270225096fca3c91fdc05d
-        forgot.390: 832353f48487b989c01af268e59482d1d7cccda8fc4f2e2d2b82d18be4408c45
-        sent.1440: 2a3a3ee43b05084fcd130b87243d72c0b0c758dd459d9c94e1945184470f00b3
-        sent.390: 2f2b1753442c7c9235320022c09f3604ade9f741b6903cfaa47aec44894bad68
-      findings:
-        - shape: sign-in
-          law: contexts/ui/composition.md
-          says: Hai ô ở màn đăng nhập không có dấu bắt buộc trong khi ô ở các màn tạo mới có.
-          root: page
-          verdict: kept
-          why: Nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên không vẽ được dấu, và đăng nhập thì ô nào
-            cũng phải điền.
-    - n: 4
-      at: 2026-12-23T09:59:47.758Z
+      at: 2026-12-24T05:45:35.629Z
       shots:
         sign-in.1440: 2020a000a7731cdf59d2fabb4231e4ed13f45f208a681ceddb989655151b868a
         sign-in.390: 5effbfdd4816fb637c117b6e85f45dfa364b2fe775e62f6ccaff2cc5855bc04e
-        sign-up.1440: 43d13f96f4f003ed0610b1a9cf1c5d5e3ee8cea31a6dc170cdac8c6d44861a9f
-        sign-up.390: 4f2716f0f0681c41059b04fe9560d8cca4c9dc47c8ea9a4284e76d01c4481088
+        sign-up.1440: ad6f3cbeec61db448f6b9e0ab7c8fe4f0385261840deb9d5b57624f995a9edcd
+        sign-up.390: e8a0bde666baa54de4b2edd62d5b2e518620a91492f652cc793a6a78a64e66a1
         forgot.1440: 09814052d1adc129956ac540ff2f3ea6adf884aea346757840e681fa2e3e5a6b
         forgot.390: 489ea84a5e34164dc181813dae26015beb2a429d43e3cd52df8939425da6dde0
         sent.1440: cb1fb94b0d75d492ee0ac33c014a7d01aed7c9aab25fa423e69c6bc9f265f096
         sent.390: c6316f412cb547d371c6e42b694cd9aed0f7a7b9511e314d41dc1aa20d70e4d8
-      findings: []
+      findings:
+        - shape: sign-up
+          law: CTA-5
+          says: Nút Đăng ký ở cuối thẻ mờ và khoá khi ô điều khoản chưa tích, ở cả 390 và 1440, và trên hình
+            không có chữ nào nói còn thiếu gì; luật là nút vẫn đứng rõ, bấm vào thì báo ở ô còn thiếu.
+          root: page
+          verdict: open
+        - shape: sign-up
+          law: CTA-2
+          says: 'Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
+            nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được.'
+          root: page
+          verdict: open

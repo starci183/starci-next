@@ -38,7 +38,7 @@ parts:
   clear-filters:
     title: nút Xoá bộ lọc
   title-free:
-    title: tên trang và dòng Miễn phí
+    title: tên trang
   empty-icon:
     title: biểu tượng Luyện code
   empty-line:
@@ -111,8 +111,8 @@ shapes:
     data: practice/practice-catalog-none
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:45.066Z
@@ -165,6 +165,20 @@ review:
         first-visit.390: 9f9ea696d1c57e7332b4c80b605c8b4c9b66ab8681fef81f6840ce1054c0a339
         no-match.1440: df614e026ee78c313270db18590fb3084b74b890d6663fe7dbe9f9b0400d7c76
         no-match.390: 6022842887a9e90473bd32575c3945ff8e929bb2c61e6b1eaba07e4825703d14
+        none.1440: 5fac6cd199a5573a75af11f06655845a5bf04024430e599fee82b3c7ce1f7080
+        none.390: 7bd4ab7e0da84c7a002b04a73b84bf4e92c91a741eea954a01036486b4c464ef
+      findings: []
+    - n: 4
+      at: 2026-12-24T05:47:06.320Z
+      shots:
+        patterns.1440: 1cb1eda6ab0cf4f82f0f01e159ae0cb235cd1843476aab709670f9d9e5df773a
+        patterns.390: 2fcc972fffe41213501af54b40bd2b2d0e5146abc1de90b6f76b5304aca610ca
+        resume.1440: 6c13a5f62bc397db62908b1129324deb23e2cfdf5dd0e331c4e1f26fa3e83491
+        resume.390: acbca47ceb56f65cbc9c97aea508a8467ad22288af8e3dd08b5b8023a185b657
+        first-visit.1440: f92864f5d3d6ecdb525581e494a23234683a18a49b26e7a485925913a352908e
+        first-visit.390: 407f0e3b9709d3971c0bbba853241c170f9d377d85798f1f5fbc192d97ee142a
+        no-match.1440: 687777e156e8009a7359d2388c1abbc468feb4ac39b45b0ae3fdc2d45d6b9c40
+        no-match.390: da020cab171999a2fe8bf3242538eefcda113680ce9b114a11c0b073be00660b
         none.1440: 5fac6cd199a5573a75af11f06655845a5bf04024430e599fee82b3c7ce1f7080
         none.390: 7bd4ab7e0da84c7a002b04a73b84bf4e92c91a741eea954a01036486b4c464ef
       findings: []

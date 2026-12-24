@@ -60,8 +60,8 @@ considered:
     why: Một khái niệm một từ; trang bài (next-lesson-final) đã thôi gọi happy, unhappy, làm xanh; audit
       next-audit-r5 vòng 3.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:58:33.718Z
@@ -74,4 +74,10 @@ review:
       shots:
         page.1440: 09e2ca20e2d0e6b993f2281d96c834c86b944f8e93ebb00ab0e8f36524f4eee3
         page.390: e5033b958a409116e8d4e3689172ffed2f5ffb81d28fd4ffff81c01246faa49a
+      findings: []
+    - n: 3
+      at: 2026-12-24T05:50:12.049Z
+      shots:
+        page.1440: 66398c364f357f33923485f8183ac63db969f271d4e11233ab3224df1eb8095b
+        page.390: 489cb3da25a3d0aac32ac96627420caa2fc996fa23fe430dfbf6247e9dbb65ed
       findings: []

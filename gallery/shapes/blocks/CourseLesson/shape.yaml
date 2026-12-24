@@ -43,8 +43,8 @@ shapes:
     data: essentials/course-lesson-locked-out
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:26.540Z
@@ -70,3 +70,17 @@ review:
         locked-out.1440: f7008ce6c4da69d55ccf687a1f681a8082ee3aac60941c8e6321c5cd9a037d26
         locked-out.390: 5e54b3f6934cf96414304eee51228b9e232e09b7de3f9d72894f8c3b61d9ad0b
       findings: []
+    - n: 4
+      at: 2026-12-24T05:46:24.955Z
+      shots:
+        intro.1440: ef99f5126b07a24237a31ded47a45e78ad1895c818ac9c3b424019072b128e6f
+        intro.390: a0a67d2f3233c2ce63caa82003f5fde57afa4608bc46e89df019b98ff095fe38
+        locked-out.1440: adedbf42ddc5b66be35225383edcf0d6d1009e1cd82bbad69b9da10eea291255
+        locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
+      findings:
+        - shape: intro
+          law: CONTENT-1
+          says: Dòng cuối cột Bài lab ghi Sửa một file tới khi cả 6 ca đều qua, trong khi tab Kiến trúc của
+            chính bài này nói Bạn sửa 3 file. Số file viết cứng trong câu, không lấy theo bài.
+          root: page
+          verdict: open

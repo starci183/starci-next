@@ -65,8 +65,8 @@ shapes:
     data: connect/connect-ai-token-created
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:21.561Z
@@ -108,3 +108,39 @@ review:
         just-created.1440: 2327435ee0f066c2379b6c53840a3ae2e79eb978ce94acb58de40a7b3b9b850e
         just-created.390: 0ba15d8dec461df47c9d76b5bc1fb28b7d7abe145f41f9a8080d550ea32688fa
       findings: []
+    - n: 4
+      at: 2026-12-24T05:46:04.645Z
+      shots:
+        listed.1440: c772484f927b10ea773621c033f1c306f566b0618c86e2183095725dd309b159
+        listed.390: 6b23b2f8b47d0ce129b9f8b88182c470a66a04acf304e6e769dc26181de493e0
+        none-yet.1440: d115c9aa96cf4ca1590292be3777ec89efa03e9c689dcef2ebcf0c8288c5fdb7
+        none-yet.390: 544ee3f5d791c26af41fa69db40259765453d938915f84d1f69028f221b1d409
+        just-created.1440: ecc30924f1dac6cdbcc18753e8dd972d602408cb52200b527d5622a5123d4829
+        just-created.390: 7483da44d012fdcfd174a2d82fc835bc31c15d7e1d845bce24ef545f7580573b
+      findings:
+        - shape: listed
+          law: CTA-4
+          says: 'Nút Thu hồi ở cuối mỗi hàng mã là nút xám như nút thường và bấm là mã ngừng chạy ngay, không
+            hỏi lại (1440 và 390). Thu hồi không lấy lại được: nút phải mang màu nguy hiểm và mở hộp hỏi lại
+            nói mã nào ngừng.'
+          root: page
+          verdict: open
+        - shape: just-created
+          law: CTA-4
+          says: Ba nút Thu hồi trong danh sách mã cũng là nút xám và rút mã ngay, không hỏi lại, kể cả mã Claude
+            vừa tạo ở hàng cuối.
+          root: page
+          verdict: open
+        - shape: just-created
+          law: CTA-1
+          says: Mã mới chỉ hiện một lần đang chờ được lưu, nhưng nút tím duy nhất vẫn là Tạo mã ở đầu trang;
+            ở 390 nó còn đứng trên cả thẻ mã mới, còn Tôi đã lưu mã là nút xám. Việc đang chờ giữ nút chính,
+            lúc đó Tạo mã là nút viền.
+          root: page
+          verdict: open
+        - shape: just-created
+          law: contexts/grammars/core/look.md
+          says: Ô chứa mã mới trong thẻ cảnh báo là ô trắng trên nền thẻ trắng, chỉ còn một viền rất mờ (1440
+            và 390). Ô đứng trong mặt trắng phải có nền xám.
+          root: grammar
+          verdict: open

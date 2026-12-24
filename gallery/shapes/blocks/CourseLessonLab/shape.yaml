@@ -20,7 +20,8 @@ parts:
     title: "bước 2: nút Lấy mã mới (quay khi đang lấy), lệnh ghép máy kèm nút chép khi mã đã về, dòng
       đang chờ"
   buoc-thu-muc:
-    title: "bước 3: ô thư mục kèm lời nhắc commit, lời nhắc cổng, nút Tải code và dựng lab bị khóa kèm lý do"
+    title: "bước 3: ô thư mục kèm lời nhắc commit, lời nhắc cổng, nút Tải code và dựng lab bị khóa kèm
+      lý do"
   hang-tro-giang-ai:
     title: hàng Trợ giảng AI đóng
   may-chua-ket-noi:
@@ -111,8 +112,8 @@ shapes:
     data: essentials/course-lesson-lab-submit-passed
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:27.816Z
@@ -168,3 +169,34 @@ review:
         submit-passed.1440: fd5be0436037184254b86dc8da5de53495c8887fc6d286ea1b3347774996ae6d
         submit-passed.390: ec5c096cc5c3867749feb6b8247aa3a18d23a35580cc2b398c4c463f96c016b7
       findings: []
+    - n: 4
+      at: 2026-12-24T05:47:01.278Z
+      shots:
+        setup.1440: 44a9b850251f21f95902335dafbfe93f6f99de93d444a0e23f0e07767d825893
+        setup.390: 04a4b0ef898d663eef777e5ac15b78f17f9b67c2440df8f4af29f4985b6076a8
+        setup-built.1440: 563b5a06546e2f31b75fef3cd7d80c2af848fdeb1b037e77cce5bb90adf70601
+        setup-built.390: 37d607bf25bd22cd136d762e451dc4c0894ce26b7639f9666283b4a90c5180f7
+        submit.1440: 9828aadfe5b39908a19d19889441700919b215cbd5c64335a643e9ae9f0f923e
+        submit.390: 6287f36f3544af537db45dea94594cc6e1cfae6af6fe748f26131571254373fe
+        submit-passed.1440: 76befd9fd7d4ed11351faf98c93076730ca56621c2724cb304d93674f0bc47b0
+        submit-passed.390: ac593df723ad56608f2530de24aba66f9517fddf5045f441aab401ca612fcd9d
+      findings:
+        - shape: setup
+          law: ACCENT-5
+          says: Năm bước relay sẽ làm chưa chạy bước nào mà cả năm vòng tròn đều màu cam cảnh báo; ở trang Nộp
+            bài và Tổng kết việc chưa làm là vòng xám. Chưa có gì phải lưu ý thì vòng phải xám.
+          root: page
+          verdict: open
+        - shape: submit
+          law: CONTENT-1
+          says: 'Bảng Bước × loại lỗi in mã thô: charge, reserve, notify, timeout, duplicate (cả submit-passed),
+            trong khi ứng dụng đã có chữ Trừ tiền, Tạo reservation, Request tới hai lần. Dữ liệu mẫu dùng mã
+            mà ứng dụng không có chữ.'
+          root: page
+          verdict: open
+        - shape: setup
+          law: contexts/ui/content.md
+          says: Câu dưới lệnh ghép máy nói Mã dùng một lần nhưng lệnh là starci-relay pair idempotency, tên
+            bài chứ không phải mã. Dữ liệu mẫu phải có một mã trông như mã.
+          root: page
+          verdict: open

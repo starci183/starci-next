@@ -57,8 +57,8 @@ considered:
     why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
       cần Grammar
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:37.993Z
@@ -72,3 +72,16 @@ review:
         plans.1440: a85186f70a865c2963770884b674367dea2a049ce198ee681d59c3f2bc9d334f
         plans.390: 092c4edfbd1764ba7a9609e3712e08ee782899fc9688f0e3be763777dd8da7bd
       findings: []
+    - n: 3
+      at: 2026-12-24T05:51:22.813Z
+      shots:
+        plans.1440: b26ca459f5fafabaae1b9464d536cc067639075a04190486986facbb52e16154
+        plans.390: d9be50d26b9de9f944a6345e76aa8f26dd7aa48222d47ab566485cbafc04d480
+      findings:
+        - shape: plans
+          law: ACCENT-5
+          says: 'Nhãn "Tiết kiệm 2 tháng" trong ô gói năm là chip xanh lá, màu của một kết quả đã xong, trong
+            khi nó chỉ là lời giới thiệu giá (1440 và 390). Màu trạng thái không dùng để quảng cáo: nhãn này
+            phải là chip trung tính hoặc chữ thường.'
+          root: page
+          verdict: open

@@ -42,8 +42,8 @@ shapes:
     data: essentials/course-architecture-architecture
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T22:00:05.437Z
@@ -99,3 +99,16 @@ review:
         architecture.1440: b379e2b21873f8dd7a4f4c5c2c7886061c98bb91d9cbd3e8186d3fef4a496ff9
         architecture.390: 925a8b14ae7ce3531c517105d96b7e1cba8a85142c34430d36c73fcf0e9ac282
       findings: []
+    - n: 4
+      at: 2026-12-24T05:46:14.570Z
+      shots:
+        architecture.1440: 58cd23bc9704ddb043ac62d8de10a9d143b96207fa3eb0c39fdb3c0824c3784d
+        architecture.390: d049a452e913349898a1b49d9ec15eb170f0ffa115a7af02d8515e05210c3303
+      findings:
+        - shape: architecture
+          law: CONTENT-1
+          says: Câu dưới sơ đồ nói mỗi mũi tên là một HTTP request thật, đánh số theo thứ tự chạy, trong khi
+            chú giải ngay trên nó ghi mũi tên đứt xanh là Messages, mũi tên chấm là database, và mũi tên từ
+            Frontend không có số. Câu này chỉ đúng với mũi tên liền có số.
+          root: page
+          verdict: open

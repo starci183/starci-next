@@ -12,7 +12,7 @@ parts:
     actions:
       - Học
       - Essentials
-      - Projects
+      - Dự án
       - Harness
       - Hồ sơ
       - Đổi ngôn ngữ
@@ -35,41 +35,12 @@ shapes:
     data: app/app-error-page-broken
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:03:02.770Z
+      at: 2026-12-24T05:48:01.311Z
       shots:
-        broken.1440: a5a2360f68234f5009359de27e25f79adfd63f7185634ee57cd63eae402c833b
-        broken.390: 1bf9485dfcd734c745aa66b0d1d11b2c3c9ec2d2eab65bd826a48846ab7793ec
+        broken.1440: bd877159515396162bb14d3c09b1d0fb4035261ba967e121e0eacae028fc032d
+        broken.390: 1a26174a24a43bb0ff36c1622682ce3b51b0356073e6e7fe6c2af3b22abb0e3c
       findings: []
-    - n: 2
-      at: 2026-12-22T18:34:22.863Z
-      shots:
-        broken.1440: 2439cfba4ea17b4caf6e227837169b17c4556ca4d1e3537547fbf5105cacffb6
-        broken.390: 239e503c224effe8505c693ec883efeda9c869c0f34260d0e1732e2e1fe85f80
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:25.534Z
-      shots:
-        broken.1440: aff04f7cb206f4b5a38d942d59dfb9488a09ffee8749736440a9b6d23670d1ca
-        broken.390: 72974e954fb3cc19109db61ed64ea6bf18f8e384cd8b5adf2b423a5a0b1d219b
-      findings:
-        - shape: broken
-          law: contexts/ui/components/illustration.md
-          says: Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền
-            trong suốt.
-          root: page
-          verdict: open
-    - n: 4
-      at: 2026-12-23T09:59:35.831Z
-      shots:
-        broken.1440: bad14d50a3e48a2a88c2852add1e901d86caa22b963c658cf8f2ae3b84a944e4
-        broken.390: 3a4fd617b1896fce466edb4fcc641a4935f1182ac9e90f4a9e0d518c91894ae1
-      findings:
-        - shape: broken
-          law: "contexts/ui/components/illustration.md"
-          says: "Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền trong suốt."
-          root: page
-          verdict: fixed

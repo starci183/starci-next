@@ -35,32 +35,14 @@ shapes:
     data: auth/confirm-email-invalid
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T17:03:09.044Z
-      shots:
-        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
-        result.390: fb2364e306ffccd86f957afb6f3df3ab1fe7523cfbe419d67c1f00c6b5d7903e
-      findings: []
-    - n: 2
-      at: 2026-12-22T18:34:31.157Z
-      shots:
-        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
-        result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
-      findings: []
-    - n: 3
-      at: 2026-12-22T19:02:01.070Z
-      shots:
-        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
-        result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:59:51.206Z
+      at: 2026-12-24T05:46:02.006Z
       shots:
         result.1440: f1a76d9864e9f83c45adefc6d829167d824f3aef01a457dd3a33e5fea7b840cc
         result.390: 25ac2e8feedac0466e623666289e4b00baa9a8711f7611a45339f775fa30973e
-        invalid.1440: 146f62a566f20118b505ba4b9d5142e5213ee00d3f248be0a83fc36ec15f2ba3
-        invalid.390: 21f6851306a567480977cffa243a2fb66b3a014b580602a6f02a1cf26228aafa
+        invalid.1440: 6acf68a6d8b7d89d7214d6a2783f08828e5bb1631ee10a9f1b3eee0554b9d461
+        invalid.390: 16f7fcd1460e62caf530d32044d1bd011ac96d87ac38d02dcf4fcfe85303646d
       findings: []

@@ -52,8 +52,8 @@ shapes:
     data: practice/practice-pattern-empty
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:42.259Z
@@ -79,6 +79,14 @@ review:
       shots:
         problems.1440: b59c932ad9457b7ca32700ba1fc1c86f0c42e7f316db0c4eec4b19aaa446ec60
         problems.390: ed1e120064cc4802d8d2f4375b9b5da18cbbd348034e4f1cdcd346149fa95d0e
+        empty.1440: f478fc30318be346d51847609cc30139a3a0d7bc7d18ad43d2369b855f374dbb
+        empty.390: 4122a13d6456cdc7948e27550ecd9dd8d6363d21c96c67107cbe8f52135a460f
+      findings: []
+    - n: 3
+      at: 2026-12-24T05:47:08.770Z
+      shots:
+        problems.1440: 1d6be107cba50e1ed9a19f6d8ccfc440f36640759a7efb16fc59cce027e22dcb
+        problems.390: 89d5386d9d97e58f89058f3f2565900e757475331c9d2b7edeee276652c8febd
         empty.1440: f478fc30318be346d51847609cc30139a3a0d7bc7d18ad43d2369b855f374dbb
         empty.390: 4122a13d6456cdc7948e27550ecd9dd8d6363d21c96c67107cbe8f52135a460f
       findings: []

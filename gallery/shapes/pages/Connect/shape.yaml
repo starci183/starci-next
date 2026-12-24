@@ -67,8 +67,8 @@ considered:
     chosen: true
     why: Màn đầu nói có địa chỉ nào, mã nào và tạo mã ở đâu
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:13.458Z
@@ -99,3 +99,16 @@ review:
         connect.1440: 9da51c7d93983c15724bf116add048d040ec1c79a85a52ef955ceb0dff37d21b
         connect.390: 919905aa11a59f3c5ebdce07ee08b2dd9d35964c638b3e23df6aa77d7b6d8652
       findings: []
+    - n: 4
+      at: 2026-12-24T05:50:09.435Z
+      shots:
+        connect.1440: 92a6d5a17afd39bc54d54239181863fd42c57629c869a87b98b5ae86b34a3ffb
+        connect.390: af07e4d42c53afb8efac30ca323ead42c50580168c6594b98f6ce0d54080e946
+      findings:
+        - shape: connect
+          law: CTA-4
+          says: 'Nút Thu hồi ở hai hàng Mã truy cập của bạn là nút xám như nút thường và bấm là mã ngừng chạy
+            ngay, không hỏi lại (1440 và 390). Thu hồi không lấy lại được: nút phải mang màu nguy hiểm và mở
+            hộp hỏi lại nói mã nào ngừng.'
+          root: page
+          verdict: open

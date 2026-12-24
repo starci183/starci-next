@@ -52,8 +52,8 @@ considered:
     chosen: true
     why: Tiến độ đã có ở dòng đầu trang, thanh tiến độ nói lại cùng một điều hai lần.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:44.097Z
@@ -71,4 +71,10 @@ review:
       shots:
         page.1440: 1af8d57f4c22775550280fcda57ac9372cc640335ef0ab436184a37f9613589f
         page.390: 8305325e52069ee02bf7af2328ac92b835c61b51bd661ba5d4d72d96cb9154b1
+      findings: []
+    - n: 3
+      at: 2026-12-24T05:52:33.051Z
+      shots:
+        page.1440: 610afad45b61161bc2a974a17c7b660c9a050cd204826224b4a0e3adf404aca7
+        page.390: 9ee4fce435d044f80fb05f9bab41a6884f79b416f25e408ee3d537aeaf47d23b
       findings: []

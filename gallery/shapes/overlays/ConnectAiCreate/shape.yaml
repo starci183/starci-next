@@ -26,8 +26,8 @@ shapes:
     data: connect/connect-ai-create-form
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:07.631Z
@@ -41,3 +41,21 @@ review:
         form.1440: 6dc17c08cc57a36366c84e542a09daa4f78ac2db15f1f09fcc04a757f0ed2e8b
         form.390: ea744c73c48e07d6b0c9ee74130c49cc08fb251a83f868a13559a4c5c03434e7
       findings: []
+    - n: 3
+      at: 2026-12-24T05:54:46.271Z
+      shots:
+        form.1440: ef0a31edd6861fdf9a430979c91cd70baeac5e63ad426b73edaed282a8844c53
+        form.390: 147063ffb985003297040d1024996b5fb0670cec7e0956a2b8c8d93edf4f0303
+      findings:
+        - shape: form
+          law: CTA-5
+          says: 'Hộp vừa mở thì nút Tạo mã đã mờ và khoá vì ô Tên mã còn trống (1440 và 390), không chữ nào
+            trên hình nói vì sao. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô Tên mã báo còn thiếu.'
+          root: page
+          verdict: open
+        - shape: form
+          law: CTA-5
+          says: 'Ở 390 chân hộp xếp Tạo mã trên, Huỷ dưới, ngược với 1440 và ngược luật: khi nút xếp chồng,
+            thứ tự giữ nguyên và nút chính đứng cuối, gần ngón cái nhất.'
+          root: grammar
+          verdict: open

@@ -44,7 +44,7 @@ parts:
     shows: Chấm bài thế nào
     why: Chỉ đọc khi muốn biết cách chấm.
     place: accordion
-    answer: Có test ẩn · Miễn phí
+    answer: Có test ẩn
   shot-note:
     title: Ghi chú chưa chụp (không phải một vùng)
     shows: Ghi chú chưa chụp (không phải một vùng)
@@ -67,8 +67,8 @@ considered:
     why: Bài đang làm dở đang chờ người học nên lên đầu với nút chính; phần chỉ để tra cứu gập lại, bỏ
       cột phải.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:26.804Z
@@ -93,4 +93,10 @@ review:
       shots:
         page.1440: eb7ed8d34ef6d2135306d0fc8f177a32417a18ad3967fd81d2f88e6a49121d74
         page.390: da23ddc3b7b67a9600c3a730ca93fe5672d94709b6eb896b9860b5c8b0e12886
+      findings: []
+    - n: 4
+      at: 2026-12-24T05:52:27.195Z
+      shots:
+        page.1440: 9f8d1cde3ed1383757fcf59a20027e8387ca1b35832c88a4a0dd4fdb63092f31
+        page.390: 145474aa899fe6eaeffd2427aa71addbb586a2861e91f48a985a98e768ec08bd
       findings: []

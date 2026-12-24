@@ -19,7 +19,8 @@ parts:
   cau-tra-loi:
     title: câu trả lời phỏng vấn
   cot-san-sang:
-    title: "cột Bài lab trên máy bạn (đủ ca qua thì ghi Sẵn sàng nộp bài): thanh tiến độ, nút Sang Nộp bài có viền, ghi chú"
+    title: "cột Bài lab trên máy bạn (đủ ca qua thì ghi Sẵn sàng nộp bài): thanh tiến độ, nút Sang Nộp
+      bài có viền, ghi chú"
 shapes:
   pattern:
     title: Tổng kết
@@ -38,8 +39,8 @@ shapes:
     data: essentials/course-pattern-pattern
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:29.107Z
@@ -64,4 +65,10 @@ review:
       shots:
         pattern.1440: 200a37f6948b488b756a19d73f2d89dfe97f89bc58ebf6304af9de41c48a3cfe
         pattern.390: 67aad2260c5bd7ec9f42ea3b361b7635c3b769fe8ca9b7e40b9e18986747380e
+      findings: []
+    - n: 4
+      at: 2026-12-24T05:47:03.759Z
+      shots:
+        pattern.1440: 30a3e008459def098fee1b0cd073cb0c6ef67e62b6ddc07b05425bfbb90366d1
+        pattern.390: 0905640ea1ec68cade623e6bcef269e41ff05e317e820f4fa83e5ca7f71cf101
       findings: []
