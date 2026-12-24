@@ -2344,7 +2344,7 @@
             "publicProfile": "Profile on StarCi",
             "proof": "Practised: {kinds}",
             "evidence": {
-                "ci-attested": "attested CI",
+                "ci-attested": "GitHub-confirmed CI",
                 "cli-scenario": "CLI scenario run",
                 "server-probe": "server probe",
                 "proved-lesson": "concept proof",

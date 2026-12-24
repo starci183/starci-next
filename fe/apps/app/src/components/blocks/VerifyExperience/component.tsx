@@ -1,5 +1,5 @@
-import { Alert, Button, Cluster, DescriptionList, Heading, Page, Section, Stack, Text } from "@starci/grammar/common"
-import { BrandLockup, LanguageMenu, NotFoundNotice, SlotView } from "@starci-next/ui"
+import { Alert, DescriptionList, Heading, Page, Section, Stack, Text } from "@starci/grammar/common"
+import { NotFoundNotice, SlotView } from "@starci-next/ui"
 import type { DataSlot, SlotLabels } from "@/modules/types"
 
 interface VerificationFact {
@@ -25,27 +25,6 @@ export const VERIFICATION_PLACEHOLDER: VerificationScreenView = {
     facts: [1, 2, 3].map((size) => ({ term: "\u00a0".repeat(size + 6), value: "\u00a0".repeat(30) })),
 }
 
-interface TopBarLanguageOption {
-    readonly value: string
-    readonly label: string
-    readonly name: string
-}
-
-interface TopBarLanguage {
-    readonly label: string
-    readonly locale: string
-    readonly isPending: boolean
-    readonly options: ReadonlyArray<TopBarLanguageOption>
-}
-
-interface VerifyTopBarData {
-    readonly brand: string
-    readonly logoSrc: string
-    readonly homeHref: string
-    readonly signIn: string
-    readonly language: TopBarLanguage
-}
-
 interface VerifyExperienceData {
     readonly slot: DataSlot<VerificationScreenView>
     readonly placeholder: VerificationScreenView
@@ -54,7 +33,6 @@ interface VerifyExperienceData {
     readonly factsTitle: string
     readonly notFoundTitle: string
     readonly notFoundDescription: string
-    readonly topBar: VerifyTopBarData
     readonly homeLabel: string
     readonly homeHref: string
     readonly staticsBaseUrl: string
@@ -62,8 +40,6 @@ interface VerifyExperienceData {
 
 interface VerifyExperienceHandlers {
     readonly retry: () => void
-    readonly chooseLanguage: (locale: string) => void
-    readonly openSignIn: () => void
 }
 
 /** Props for {@link VerifyExperienceBase}. */
@@ -74,76 +50,51 @@ export type VerifyExperienceBaseProps = {
 }
 
 /** Draws the public verification of one CV line for a recruiter: Verified by StarCi or Revoked, the line, and public facts. */
-export const VerifyExperienceBase = (props: VerifyExperienceBaseProps) => {
-    const { topBar } = props.props
-    return (
-        <Page measure="reading">
-            <Stack gap="region">
-                <Cluster gap="row" align="center" justify="between">
-                    <BrandLockup
-                        brand={topBar.brand}
-                        logoSrc={topBar.logoSrc}
-                        homeHref={topBar.homeHref}
-                        size="header"
-                    />
-                    <Cluster gap="inline" align="center">
-                        <LanguageMenu
-                            label={topBar.language.label}
-                            value={topBar.language.locale}
-                            options={topBar.language.options}
-                            isDisabled={topBar.language.isPending}
-                            onChange={props.on.chooseLanguage}
+export const VerifyExperienceBase = (props: VerifyExperienceBaseProps) => (
+    <Page measure="reading">
+        {props.shape === "notFound" ? (
+            <NotFoundNotice
+                title={props.props.notFoundTitle}
+                description={props.props.notFoundDescription}
+                homeLabel={props.props.homeLabel}
+                homeHref={props.props.homeHref}
+                staticsBaseUrl={props.props.staticsBaseUrl}
+            />
+        ) : (
+            <SlotView
+                scope="page"
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                render={(view, isLoading) => (
+                    <Stack gap="section">
+                        <Heading level={1} scale="standard" isLoading={isLoading}>
+                            {view.line}
+                        </Heading>
+                        <Alert
+                            tone={view.isRevoked ? "negative" : "affirmative"}
+                            isLoading={isLoading}
+                            title={view.title}
+                            description={view.sub}
                         />
-                        <Button variant="border" onPress={props.on.openSignIn}>
-                            {topBar.signIn}
-                        </Button>
-                    </Cluster>
-                </Cluster>
-                {props.shape === "notFound" ? (
-                    <NotFoundNotice
-                        title={props.props.notFoundTitle}
-                        description={props.props.notFoundDescription}
-                        homeLabel={props.props.homeLabel}
-                        homeHref={props.props.homeHref}
-                        staticsBaseUrl={props.props.staticsBaseUrl}
-                    />
-                ) : (
-                    <SlotView
-                        scope="page"
-                        slot={props.props.slot}
-                        placeholder={props.props.placeholder}
-                        labels={props.props.slotLabels}
-                        onRetry={props.on.retry}
-                        render={(view, isLoading) => (
-                            <Stack gap="section">
-                                <Heading level={1} scale="standard" isLoading={isLoading}>
-                                    {view.line}
-                                </Heading>
-                                <Alert
-                                    tone={view.isRevoked ? "negative" : "affirmative"}
-                                    isLoading={isLoading}
-                                    title={view.title}
-                                    description={view.sub}
-                                />
-                                <Section title={props.props.factsTitle} headingLevel={2} isLoading={isLoading}>
-                                    <DescriptionList
-                                        isDivided
-                                        isLoading={isLoading}
-                                        items={view.facts.map((fact) => ({
-                                            id: fact.term,
-                                            term: fact.term,
-                                            description: fact.value,
-                                        }))}
-                                    />
-                                </Section>
-                                <Text tone="muted" isLoading={isLoading}>
-                                    {props.props.note}
-                                </Text>
-                            </Stack>
-                        )}
-                    />
+                        <Section title={props.props.factsTitle} headingLevel={2} isLoading={isLoading}>
+                            <DescriptionList
+                                isDivided
+                                isLoading={isLoading}
+                                items={view.facts.map((fact) => ({
+                                    id: fact.term,
+                                    term: fact.term,
+                                    description: fact.value,
+                                }))}
+                            />
+                        </Section>
+                        <Text tone="muted" isLoading={isLoading}>
+                            {props.props.note}
+                        </Text>
+                    </Stack>
                 )}
-            </Stack>
-        </Page>
-    )
-}
+            />
+        )}
+    </Page>
+)

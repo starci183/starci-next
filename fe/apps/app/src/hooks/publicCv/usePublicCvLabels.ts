@@ -11,12 +11,8 @@ const STEP_IDS = ["proved", "graded", "signed"] as const
 export const usePublicCvLabels = (): PublicCvLabels => {
     const t = useTranslations("app.publicCv")
     const locale = useLocale()
-    const shell = useTranslations("app.shell")
     return {
-        brand: shell("brand"),
-        logoSrc: "/brand/logo.png",
         homeHref: navigation.getPathname({ href: APP_ROUTES.home, locale }),
-        signIn: t("signIn"),
         signInHref: navigation.getPathname({ href: APP_ROUTES.signIn, locale }),
         verifiedBy: t("verifiedBy"),
         unverified: t("publicProfile"),

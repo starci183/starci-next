@@ -235,7 +235,7 @@ export type {
     ProjectConceptLabels,
     ProjectConceptView,
 } from "./composites/Concept/types"
-export { PublicCvHero, PublicCvTopBar } from "./composites/PublicCv"
+export { PublicCvHero } from "./composites/PublicCv"
 export type {
     PublicCvBaseProps,
     PublicCvFigureView,

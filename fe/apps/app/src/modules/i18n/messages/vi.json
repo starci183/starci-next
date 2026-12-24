@@ -2344,7 +2344,7 @@
             "publicProfile": "Hồ sơ trên StarCi",
             "proof": "Luyện xong: {kinds}",
             "evidence": {
-                "ci-attested": "CI đã chứng thực",
+                "ci-attested": "CI được GitHub xác nhận",
                 "cli-scenario": "Kịch bản chạy qua CLI",
                 "server-probe": "Thăm dò máy chủ",
                 "proved-lesson": "Bài chứng minh khái niệm",
