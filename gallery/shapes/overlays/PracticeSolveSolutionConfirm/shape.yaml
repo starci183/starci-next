@@ -34,4 +34,4 @@ review:
       shots:
         confirm.1440: ee92cce090f9799b6ce5c03b190c8338cd8afb3a7a7c7548eebee3e6b7df33b5
         confirm.390: a96b7359ac5ae8798238cd4ef3ca033bfc047c872092c3409aee2d29da47303f
-      findings: null
+      findings: []

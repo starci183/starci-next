@@ -58,4 +58,4 @@ review:
       shots:
         article.1440: 32fbe5bcb4ed5a5a7c71dc72d834ebedff221de5708c4c39a556421f72a64c0f
         article.390: aa054926f03c51d84ddc1974f527ed6189a4215d9637a9724a880769dde441ac
-      findings: null
+      findings: []

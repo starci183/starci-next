@@ -125,4 +125,4 @@ review:
       shots:
         column.1440: 65d0b3fcbcd0ab81a799dba430933c9bfcbc062710f69fdb8e9f42e2551034d9
         column.390: 2b33aeae5b765a0f10728294a8157b338cbf06b59b2963806d1c10ef08203d33
-      findings: null
+      findings: []

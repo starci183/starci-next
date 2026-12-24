@@ -138,4 +138,9 @@ review:
         empty.390: c663014fa756b733399d3b101489d7fceee91576d07ae4349baebdafa363082c
         locked.1440: 15986cf61e42e9a05de38e00d022d278f369b77203bfab42eb77a59a1deb0bad
         locked.390: a17b679cebc4af4e85f3eef797c3676c281beea19750ffbd46126db2315ed95d
-      findings: null
+      findings:
+        - shape: empty
+          law: "contexts/ui/components/empty-state.md"
+          says: "Nút \"Tạo dự án\" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi nút cùng loại ở Sự cố có."
+          root: page
+          verdict: fixed

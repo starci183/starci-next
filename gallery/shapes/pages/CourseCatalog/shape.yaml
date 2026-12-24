@@ -86,4 +86,4 @@ review:
       shots:
         page.1440: 8c05ec1744a0e96cd73ca46d0985b191b379c90702929c943ec94c19702b838d
         page.390: ab565867af15626e963a3e71c57af6998cc50a541b008e2b6578674fbb04ed09
-      findings: null
+      findings: []

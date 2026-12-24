@@ -53,4 +53,9 @@ review:
         intro.390: 910c8462cb828c4514f06fa66c4ecbe950ed102a2c5273c38a723cfa822a33a8
         locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
         locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
-      findings: null
+      findings:
+        - shape: intro
+          law: "content.md"
+          says: "Mục tiêu \"Trả hàng về kho khi trừ tiền hỏng\" trái với bài: bài trừ tiền trước, giữ hàng sau, nên bước hoàn lại là hoàn tiền (mẫu)."
+          root: page
+          verdict: fixed

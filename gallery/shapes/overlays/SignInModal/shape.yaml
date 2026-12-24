@@ -117,10 +117,9 @@ shapes:
     at: /premium
     data: app/sign-in-modal-sent
 considered:
-  - option: Hai tiêu đề trong hộp, Đăng nhập để tiếp tục rồi tên của màn.
+  - option: Một tên hộp, đổi theo bước đang làm.
     chosen: true
-    why: Tiêu đề hộp thoại nói vì sao nó mở, tiêu đề trong nói đang làm gì; đổi tiêu đề theo màn là đổi
-      hành vi của hộp.
+    why: Tên hộp nói bước đang làm; tiêu đề thứ hai trong hộp chỉ nói lại điều đó.
   - option: Tự đặt trang hay liên kết cho Điều khoản sử dụng và Chính sách quyền riêng tư.
     chosen: false
     why: App chưa có hai trang đó; văn bản pháp lý và liên kết do chủ dự án quyết, đã hỏi 2026-12-24.
@@ -165,4 +164,21 @@ review:
         forgot.390: 35e4e49e9f16fc29ec5c3b50cb0bdaabbd99bdfa1e99c97ce2af753a3c2c8eb6
         sent.1440: d52e17a21bb659ecc9fcff5f86d95aa77a9bc89eac24ea5d24536907835b58c4
         sent.390: dadbb529540486c3e93bdb98b778c10339c206cd6012c9f71ba0afbe5e1378c4
-      findings: null
+      findings:
+        - shape: sign-up
+          law: "CTA-2"
+          says: "Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được."
+          root: page
+          verdict: open
+          why: "Chờ chủ dự án: chưa có trang điều khoản và trang quyền riêng tư để dẫn tới."
+        - shape: sign-in
+          law: "contexts/ui/scale.md (scale.one-control-size)"
+          says: "Ở 1440 nút Google và GitHub cao 42, ô nhập và nút chính cạnh đó cao 40."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: SocialSignIn, ghi ở GRAMMAR-FINDINGS-NEXT mục 13, chờ lane Grammar."
+        - shape: sign-in
+          law: "PROJECT-GALLERY-12"
+          says: "Hồ sơ ghi hai tiêu đề trong hộp, tranh chỉ có một tên hộp."
+          root: page
+          verdict: fixed

@@ -14,7 +14,7 @@ parts:
   topics:
     title: Tiêu đề từng chủ đề kèm số
   rows:
-    title: Hàng sự cố mở được
+    title: Hàng sự cố, cả hàng mở và kết bằng mũi chevron
   empty-icon:
     title: Biểu tượng sự cố
   empty-line:
@@ -89,4 +89,9 @@ review:
         written.390: 3c0b20ec8fe087aa5ccbcad2d41c68d86a034492e1c4a5f098eaa11b07ca80cc
         none.1440: 99eea884b52cdb431ad33154b02fe441d9105f96e52be4e8bf734d7eb1518d45
         none.390: 96a47723cb961c7153b021d0127553d9c786b0d6be87e7554776788576e900a6
-      findings: null
+      findings:
+        - shape: written
+          law: "contexts/ui/components/card.md"
+          says: "Mỗi hàng có nút \"Mở sự cố\" dẫn tới đúng địa chỉ của hàng; cả hàng phải tự mở và kết bằng mũi chevron, không có nút Mở."
+          root: page
+          verdict: fixed

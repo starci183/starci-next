@@ -58,7 +58,7 @@
               "verdict": "WRONG_ANSWER",
               "passedCount": 1,
               "totalCount": 4,
-              "timeMs": 30,
+              "timeMs": 25,
               "memoryKb": 3584,
               "submittedAt": "2026-12-22T03:00:00Z"
             },
@@ -126,7 +126,7 @@
           ],
           "passedCount": 4,
           "totalCount": 4,
-          "timeMs": 30,
+          "timeMs": 25,
           "memoryKb": 3584
         }
       }
@@ -178,7 +178,7 @@
           ],
           "passedCount": 4,
           "totalCount": 4,
-          "timeMs": 30,
+          "timeMs": 25,
           "memoryKb": 3584
         }
       }

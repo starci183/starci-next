@@ -57,4 +57,10 @@ review:
       shots:
         form.1440: 49dc2060e95492e747fc0f824452dad9b71b578e46e4951f955db24ebfec931a
         form.390: 6abd717d49abe0054e2ec54345fb968a83f57aebac2cd7efb8f7eda89bb6aa93
-      findings: null
+      findings:
+        - shape: form
+          law: "CTA-5"
+          says: "Ở 390 hai nút xếp chồng thì \"Gửi thầy AI đọc\" nằm trên, \"Huỷ\" nằm cuối, ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

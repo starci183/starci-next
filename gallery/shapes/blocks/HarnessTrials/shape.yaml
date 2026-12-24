@@ -101,4 +101,16 @@ review:
         list.390: 0569185bc0e5cf6a77139bd197a7aa3216a33a522f774120f20248c74397ff22
         empty.1440: 2c44fb5b53b144edc1aba9c03e7388a515c84c9316a2f4427f96cd92000826f5
         empty.390: 9f1ad023d4bb2487f6f332c6b35d1760a2cca3708cf6f027e9c90e62ffabbfde
-      findings: null
+      findings:
+        - shape: list
+          law: "contexts/ui/scale.md (scale.one-control-size)"
+          says: "Ô chọn \"Công cụ bạn dùng\" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông như một hàng tab thứ hai to hơn hàng chính."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: list
+          law: "PROJECT-GALLERY-12"
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."

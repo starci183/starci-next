@@ -169,4 +169,9 @@ review:
         repo-refused.390: 99e3e96286befba67860f32737899f49d825fb4dd225a8d71adaf601c653cf69
         created.1440: b1827912ae1bfb635f24e4a6cd252cc6d4328b908732958b9567b66377047a52
         created.390: b8e71a0b13df4d90b2db38a600a67c3e20b2d388685fb0f054129b770603978f
-      findings: null
+      findings:
+        - shape: created
+          law: "FIELD-3"
+          says: "Chú thích của lệnh thứ nhất cách nhãn của lệnh thứ hai 12 px; các ô cách nhau 24."
+          root: page
+          verdict: fixed

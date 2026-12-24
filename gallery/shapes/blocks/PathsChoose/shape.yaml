@@ -6,7 +6,7 @@ source: fe/apps/app/src/components/blocks/PathsChoose
 at: /paths/choose
 parts:
   intro:
-    title: tiêu đề và lời dẫn
+    title: đường dẫn Học, tiêu đề và lời dẫn
   path-card:
     title: "thẻ lộ trình: loại, tên, câu nói học xong làm được gì, đích, quy mô (các phần chỉ hiện khi
       các lộ trình khác nhau)"
@@ -80,4 +80,14 @@ review:
         none.390: b95ea227ab5fbfae319a44d6fc63fb52348fb851529897022f1d9ec99c5b45c5
         guest.1440: 8306fca2bf86d7e80e4a8e46bfffec2c07b5d61bf32393e5df6e739a8a83081f
         guest.390: 6495ee904e969d2bf9a7713089ebb7cabea9f81491bd9f337a55414d389434b0
-      findings: null
+      findings:
+        - shape: cards
+          law: "contexts/ui/components/page-header.md"
+          says: "Trang không có đường dẫn, dù thực đơn sáng mục Học và Sự cố, cũng dưới Học, có \"Học / Sự cố\"."
+          root: page
+          verdict: fixed
+        - shape: none
+          law: "contexts/ui/components/empty-state.md"
+          says: "Nút \"Về trang Học\" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi nút cùng loại ở Sự cố có."
+          root: page
+          verdict: fixed

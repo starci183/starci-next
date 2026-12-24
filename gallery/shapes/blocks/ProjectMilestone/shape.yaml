@@ -12,15 +12,15 @@ parts:
   legend:
     title: câu chú giải Đang luyện và Đã chứng minh (ẩn khi chưa chạy lần nào, vì bốn bước mở sẵn đã nói)
   how-to-prove:
-    title: hàng đóng Cách chứng minh (bốn bước, câu CI có chữ ký, liên kết Xem bí mật trong dự án)
+    title: hàng đóng Cách chứng minh (bốn bước, câu CI có chữ ký, liên kết Mở dự án để nối CI)
   runs:
     title: hàng đóng Lần chạy bằng chứng
   concept-alert:
     title: cảnh báo concept chưa đạt, lý do và câu thầy hỏi, nút Mở bằng chứng
   how-to-prove-open:
-    title: bốn bước chứng minh mở sẵn, câu CI có chữ ký, liên kết Xem bí mật trong dự án
+    title: bốn bước chứng minh mở sẵn, câu CI có chữ ký, liên kết Mở dự án để nối CI
   locked-header:
-    title: đường dẫn Dự án, tiêu đề Milestone
+    title: đường dẫn Dự án rồi Milestone, tiêu đề Milestone
   locked-notice:
     title: "một thông báo cỡ trang dấu khoá: milestone cần Premium"
   locked-actions:
@@ -112,4 +112,24 @@ review:
         nothing-run.390: 429da8e412fe509de56fc8bb4d86460512015be13167e653445763c106f47037
         locked.1440: 458a4352b97719aab8a40454254378c9bf2de65921229b042c6aad3e22ccd467
         locked.390: b501c1b41890e8b593cb7ec777663eef1e9b1a7e94c3d31724782a39b90c26b8
-      findings: null
+      findings:
+        - shape: locked
+          law: "contexts/ui/components/page-header.md"
+          says: "Đường dẫn chỉ có \"Dự án\", vẽ như trang đang đứng, dưới tiêu đề \"Milestone\"."
+          root: page
+          verdict: fixed
+        - shape: nothing-run
+          law: "PROJECT-GALLERY-12"
+          says: "Hồ sơ còn ghi liên kết \"Xem bí mật trong dự án\"; trang ghi \"Mở dự án để nối CI\"."
+          root: page
+          verdict: fixed
+        - shape: nothing-run
+          law: "content.md"
+          says: "Câu CI gọi là \"bí mật dự án\", mọi nơi khác gọi là \"Bí mật CI\"."
+          root: page
+          verdict: fixed
+        - shape: concept-red
+          law: "content.md"
+          says: "Dải báo nối thẳng câu thầy hỏi vào lý do, không nói ai hỏi; trang concept viết \"Thầy hỏi: ...\" trước câu đó."
+          root: page
+          verdict: fixed

@@ -82,4 +82,9 @@ review:
       shots:
         cards.1440: cb828ea717e130eaed0fd8924f91f2b2dec66e1771653c3fbb313abc6f8323f9
         cards.390: 6a4c31a94f2399a3f5bfe112fa46382621ff53ccaabe88c62051731a96f82a48
-      findings: null
+      findings:
+        - shape: cards
+          law: "contexts/ui/components/page-header.md"
+          says: "Trang không có đường dẫn, dù thực đơn sáng mục Học và Sự cố, cũng dưới Học, có \"Học / Sự cố\"."
+          root: page
+          verdict: fixed

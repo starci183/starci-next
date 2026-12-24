@@ -46,4 +46,4 @@ review:
       shots:
         audit.1440: dc72881f46bf48642ba7774a16973deec5a186a2ba11964ae822ae4079e42e0f
         audit.390: 38ea918d61f3ed730de78bde554cc135c37cfb07515caccc2b43a0513d377490
-      findings: null
+      findings: []

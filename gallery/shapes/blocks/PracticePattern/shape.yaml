@@ -97,4 +97,9 @@ review:
         problems.390: f62c734c5a4de347eb598f358b5487e66739dcfa49975c1e0d7fd946e8a55a37
         empty.1440: ff052bd54708ad1976b870af9426d48077d211e2669f15cde77043359aa5daa4
         empty.390: 989c610714410d1de40064ab31eca04e5a77df3dda2a6cc5dc8b31b257bf7494
-      findings: null
+      findings:
+        - shape: problems
+          law: "content.md"
+          says: "\"Hai con trỏ\" liệt kê ba bài mà không có \"Chứa nhiều nước nhất\", bài mà trang làm bài xếp vào pattern đó (mẫu)."
+          root: page
+          verdict: fixed

@@ -78,4 +78,4 @@ review:
         none-yet.390: 544ee3f5d791c26af41fa69db40259765453d938915f84d1f69028f221b1d409
         just-created.1440: 7a5a0ae57d1a0c04f8b005d8283ee2defa0e477953daa5cba2b812c7a0476574
         just-created.390: d0971c8f70c4fa23553fec299ed046e7a0a7cf6bb466117e7349aaeadda63aeb
-      findings: null
+      findings: []

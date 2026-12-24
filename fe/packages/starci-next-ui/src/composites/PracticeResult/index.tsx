@@ -1,8 +1,8 @@
 import { Alert, CodeBlock, Section, Stack, type ListRowData } from "@starci/grammar/common"
 import type { CodeCopyWords } from "../PracticeProblemPanel"
 
-/** The state a verdict is drawn in. */
-export type PracticeVerdictTone = "informative" | "affirmative" | "negative" | "cautionary"
+/** The state a settled verdict is drawn in: it passed or it did not. */
+export type PracticeVerdictTone = "affirmative" | "negative"
 
 /** What an example test shows: its input, the expected output and what the code printed. Hidden tests never carry one. */
 export type PracticeExampleRun = {

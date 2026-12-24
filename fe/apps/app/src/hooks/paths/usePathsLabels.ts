@@ -7,6 +7,9 @@ import type { PathsLabelSet } from "./paths.shared"
 export const usePathsLabels = (switchTo?: string): PathsLabelSet => {
     const t = useTranslations("app.paths")
     return {
+        pageTitle: t("pageTitle"),
+        crumbLearn: t("crumbLearn"),
+        trailLabel: t("trailLabel"),
         intro: { title: t("title"), description: t("description") },
         empty: t("empty"),
         emptyAction: t("emptyAction"),
@@ -21,7 +24,6 @@ export const usePathsLabels = (switchTo?: string): PathsLabelSet => {
             checksTitle: t("dialog.checksTitle"),
             checksNote: t("dialog.checksNote"),
             stagesTitle: t("dialog.stagesTitle"),
-            timeline: t("dialog.timeline"),
             close: t("dialog.close"),
             choose: t("card.choose"),
             switchTo: t("card.switchTo"),

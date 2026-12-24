@@ -138,4 +138,4 @@ review:
       shots:
         project.1440: f52b0ee6dd4e1548af6e4b61e2c92072d80e8849c4fe8528127bce3a214a7a31
         project.390: 8a797c9bd564fe614e61b4c6540726022cc6b00cdbd4c076b10e0098495eb40c
-      findings: null
+      findings: []

@@ -153,4 +153,10 @@ review:
         no-order.390: c1714a7bfd6ead87000d3f9661eb4c293bb77ea4bd21b5fa8a603efa6ac7d0d0
         signed-out.1440: eb25675f847f39786cc501f1bdd39f98c00a721ac0b990839e62ce4fbb76ba90
         signed-out.390: 27011ebf2745fc464a9c7ac11a2483880453764fd27608068ec7c9e08e6ad853
-      findings: null
+      findings:
+        - shape: closed
+          law: "CONTENT-1"
+          says: "Thẻ báo lỗi nói nếu đã chuyển tiền thì mã đơn bên dưới \"giúp chúng tôi tra lại\", nhưng cả hình không có chỗ nào để gửi mã hay hỏi (1440 và 390): việc duy nhất bấm được là Thử lại, tức quay về mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ này."
+          root: page
+          verdict: open
+          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."

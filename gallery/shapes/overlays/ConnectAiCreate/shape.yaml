@@ -67,4 +67,10 @@ review:
       shots:
         form.1440: a5337a0766fc99b6d576069710ed46bbcaae79beb2d49636b303c45fdf7298eb
         form.390: 347eed2802dfbdeb5d025d1d65aa5f9572da31773414088d7e5adabb21c60833
-      findings: null
+      findings:
+        - shape: form
+          law: "CTA-5"
+          says: "Ở 390 chân hộp xếp Tạo mã trên, Huỷ dưới, ngược với 1440 và ngược luật: khi nút xếp chồng, thứ tự giữ nguyên và nút chính đứng cuối, gần ngón cái nhất."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

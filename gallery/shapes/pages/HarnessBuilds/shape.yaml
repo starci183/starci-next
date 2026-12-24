@@ -47,4 +47,4 @@ review:
       shots:
         list.1440: 0709e96d834e2445e09333a70cbf7927c534577756427c0874e2a952fce7ba3a
         list.390: 32a35acfd76f6a6cc1b6e509aa786c4dac617201b23f1ebb5233b6ed58687253
-      findings: null
+      findings: []

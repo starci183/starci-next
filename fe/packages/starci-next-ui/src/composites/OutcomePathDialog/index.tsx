@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Badge, Button, Dialog, Heading, Link, Stack, Text, Timeline } from "@starci/grammar/common"
+import { Badge, Button, Dialog, Heading, Section, Stack, Text } from "@starci/grammar/common"
 
 /** One check of the done outcome, in words. */
 export type OutcomeCheckView = {
@@ -38,7 +38,6 @@ export type OutcomePathDialogLabels = {
     readonly checksTitle: string
     readonly checksNote: string
     readonly stagesTitle: string
-    readonly timeline: string
     readonly close: string
     readonly choose: string
     readonly switchTo: string
@@ -58,22 +57,21 @@ type OutcomePathDialogProps = {
     readonly onChoose: (id: string) => void
 }
 
-/** The steps of one stage as the entry of the timeline holds them: the part above, the step under it, wrapping when it is long. */
-type StageStepsProps = { readonly steps: ReadonlyArray<OutcomeStepView> }
+type StageProps = { readonly stage: OutcomeStageView }
 
-const StageSteps = (props: StageStepsProps) => (
-    <Stack gap="row">
-        {props.steps.map((step) => (
-            <Stack key={step.id} gap="identity">
-                <Text as="span" tone="muted">
-                    {step.part}
-                </Text>
-                <Text as="span">
-                    <Link href={step.href}>{step.title}</Link>
-                </Text>
-            </Stack>
-        ))}
-    </Stack>
+/** One stage: its name over its steps, each step a row that opens the part it sends to. */
+const Stage = (props: StageProps) => (
+    <Section
+        kind="list"
+        sublabel={props.stage.title}
+        items={props.stage.steps.map((step) => ({
+            id: step.id,
+            title: step.title,
+            description: step.part,
+            href: step.href,
+        }))}
+        empty={null}
+    />
 )
 
 /** The body of the dialog: how done is counted and the stages in order; the done statement was read on the card. */
@@ -98,17 +96,11 @@ const PathBody = (props: PathBodyProps) => (
                 </Text>
             ))}
         </Stack>
-        <Stack gap="row">
-            <Heading level={3}>{props.labels.stagesTitle}</Heading>
-            <Timeline
-                label={props.labels.timeline}
-                items={props.path.stages.map((stage) => ({
-                    id: stage.id,
-                    title: stage.title,
-                    description: <StageSteps steps={stage.steps} />,
-                }))}
-            />
-        </Stack>
+        <Section title={props.labels.stagesTitle} headingLevel={3}>
+            {props.path.stages.map((stage) => (
+                <Stage key={stage.id} stage={stage} />
+            ))}
+        </Section>
     </Stack>
 )
 

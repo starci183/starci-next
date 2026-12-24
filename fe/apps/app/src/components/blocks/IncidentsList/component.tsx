@@ -23,7 +23,6 @@ export const INCIDENTS_PLACEHOLDER: IncidentsScreenView = {
                 badge: "",
                 badgeTone: "success" as const,
                 href: "",
-                cta: "",
             })),
         },
     ],

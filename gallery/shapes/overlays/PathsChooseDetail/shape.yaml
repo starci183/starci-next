@@ -18,7 +18,7 @@ parts:
   checks:
     title: Cách tính là xong kèm các mục
   stages:
-    title: Các chặng; nhãn phần đứng trên các bước của nó, mỗi bước là một liên kết
+    title: Các chặng; tên chặng là đầu mục của danh sách bước, mỗi bước là một hàng mở được, ghi phần nó dẫn tới
   choose-button:
     title: nút Chọn lộ trình
   sign-in-choose-button:
@@ -142,4 +142,9 @@ review:
         current.390: 53759b6d71a0b46896359e06933c38a16cf3bb6e4ec8b8456f33222d57c3ace6
         refused.1440: 9d7e0326e8fd812ad7f66c4a59182eb751440163c5e3e2461b6430683fa5ec7b
         refused.390: b50a7b2d554f31b8ad0772e0ceb091fda931d25ae221fe27746af11033123250
-      findings: null
+      findings:
+        - shape: choosable
+          law: "HIERARCHY"
+          says: "Tên chặng và các bước dưới nó cùng cỡ, cùng độ đậm, cùng mép trái: chặng không đọc ra là đầu mục, và không thấy bước nào bấm được."
+          root: page
+          verdict: fixed

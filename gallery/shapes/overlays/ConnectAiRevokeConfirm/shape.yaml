@@ -33,4 +33,10 @@ review:
       shots:
         confirm.1440: 5ebc5db69f34a5f40f08ec5dd1d7431f8b10cb086d43619156b40479d84d0b0e
         confirm.390: 3514fb3e00f166e2d9e76eacde8300afca78304175e0aaa9d67dfa6a096c836b
-      findings: null
+      findings:
+        - shape: confirm
+          law: CTA-4
+          says: "Ở 390 hai nút xếp chồng thì nút chính nằm trên, nút thoát nằm cuối, ngược thứ tự ở 1440."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

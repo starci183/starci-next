@@ -38,7 +38,7 @@ parts:
   bao-con-ca-chua-qua:
     title: thông báo còn ca chưa qua kèm nút Về ca chưa qua
   bang-test-an:
-    title: đoạn giải thích bộ test ẩn, bảng bước × loại lỗi
+    title: đoạn giải thích bộ test ẩn, bảng loại lỗi × bước
   dieu-kien-va-nut-cham:
     title: hai điều kiện, nút Chấm trên máy tôi bị khóa, dòng điều kiện chưa đủ là lý do
   cot-san-sang:
@@ -110,7 +110,11 @@ shapes:
       - cot-san-sang-du
     at: /essentials/c1/l1?page=submit
     data: essentials/course-lesson-lab-submit-passed
-considered: []
+considered:
+  - option: Hỏi trước khi dựng lại lab
+    chosen: false
+    why: Dựng lại không ghi đè gì của người học; thư mục đã có kho git thì relay giữ nguyên, chỉ dựng lại các
+      service.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -126,4 +130,9 @@ review:
         submit.390: 2efed4e53b19de8904be199c59014795f694c8f238f26c232240c23113276f5c
         submit-passed.1440: 95a6a93852fc2919327037f462f01b8853553411292833d03472f3cf12597a75
         submit-passed.390: d724cfd249258151e1fbe57b616b60833da535be36812d9eadbf46e14d9a1a02
-      findings: null
+      findings:
+        - shape: submit
+          law: "FLOW-4"
+          says: "Ở 1440 bảng cắt tên bước thành \"Tạo reserv…\" và cột thứ tư chạy khỏi mép phải."
+          root: page
+          verdict: fixed

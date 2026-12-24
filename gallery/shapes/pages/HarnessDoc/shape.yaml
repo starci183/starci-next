@@ -107,4 +107,16 @@ review:
       shots:
         article.1440: b704816dde5e5fcb131d2b89cab0089513498605b433a41b066f98848e7545b5
         article.390: 240d5be106fb4c764d049964e2307ed73dd297d1fe6b3bb03ffe5565f094596a
-      findings: null
+      findings:
+        - shape: article
+          law: "contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason"
+          says: "Ở 1440, danh sách \"Docs\" là cột bên cạnh bài mà nó mở nhưng lại đứng trong khung trắng, còn bài đứng trần trên nền: thứ phụ nổi hơn thứ chính. Cột danh sách cạnh nội dung của nó thì để trần; DocsFrame không báo cho danh sách biết nó là cột bên."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: article
+          law: "RESPONSIVE-1"
+          says: "Ở 390 mất hẳn phần \"Trong bài này\" mà bản ghi khai: DocsFrame ẩn mục lục khi hẹp và không để lại nút hay thanh nào để nhảy tới mục."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại trên bản đó."

@@ -86,4 +86,4 @@ review:
       shots:
         result.1440: 4a5b5c015219fbb0bd5e5a6bff00a331ff71018468221b941c1146b6832ff96c
         result.390: 1dfdabdfe22a46036abb50304863268c127d538aa5289cd0f8e0b3a2e0771fd5
-      findings: null
+      findings: []

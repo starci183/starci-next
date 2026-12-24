@@ -181,4 +181,15 @@ review:
         not-connected.390: fa7e7c8b602cbf3c0f9446c8abaf46005c1cbbbb449bc7a007a8856aa00256ca
         just-rotated.1440: d6b45cb939b703fef03fccf745cc17be8dab45eb31e4f402cb4554f6ffacac41
         just-rotated.390: 59b56809398fbc9253edf0cc3836070b5e8a0a015b2dd356411529b9b255c6df
-      findings: null
+      findings:
+        - shape: just-rotated
+          law: "contexts/grammars/core/look.md"
+          says: "Hàng đang được rê chuột (\"3. Chịu tải\" ở 1440) tô nền xám gần trùng màu đường ray trống của thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: just-rotated
+          law: "CTA-4"
+          says: "Nút \"Đổi bí mật CI\" màu xám trong khi hộp xác nhận của nó màu đỏ; đổi là CI dừng ngay, nên lối vào cũng phải là nút nguy hiểm."
+          root: page
+          verdict: fixed

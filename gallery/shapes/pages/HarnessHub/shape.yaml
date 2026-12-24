@@ -93,4 +93,9 @@ review:
       shots:
         overview.1440: 6616e57a79e7ea8634966782332568ad34c45357d0c63fc5aff72addcd85904e
         overview.390: 747a870ea198dccc2b1f90f3caf277d81a6f81a9868b66aeedb6e0691ba77504
-      findings: null
+      findings:
+        - shape: overview
+          law: "contexts/ui/components/list-table.md"
+          says: "Con số \"1 / 3\" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ."
+          root: page
+          verdict: fixed

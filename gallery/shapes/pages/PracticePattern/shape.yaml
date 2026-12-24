@@ -83,4 +83,9 @@ review:
       shots:
         page.1440: 9a88514cd8cdae1d447bcba0645bada737366f69da87fcace96a4ef936b20726
         page.390: 94edfe8a8dd2f0c3b1aa09ace17332180950f32b894a8d1e4026b9fd14a0eca3
-      findings: null
+      findings:
+        - shape: page
+          law: "content.md"
+          says: "\"Hai con trỏ\" liệt kê ba bài mà không có \"Chứa nhiều nước nhất\", bài mà trang làm bài xếp vào pattern đó (mẫu)."
+          root: page
+          verdict: fixed

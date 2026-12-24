@@ -234,4 +234,20 @@ review:
         solution-locked.390: 95aaaa57969032380b2062cbb7a6081604106986fcb73539aa6fe4b81b7a789f
         solution-open.1440: a2a9d2f40f6187570a2b5812b351df379fb529ba2062ae741dd92b9f85424004
         solution-open.390: 1c210c3100f4e78ca214c0f9f2f78a5f0afbe6a932e0cc03de2514f32bffe455
-      findings: null
+      findings:
+        - shape: judged
+          law: "LAYOUT-8"
+          says: "Danh sách Kết quả ở 390 nằm trong thẻ trắng, các khối mã có viền lồng bên trong, còn ở 1440 và ở hình Accepted 390 thì trần trên nền; hàng Gợi ý cũng trần trên nền xám ở 1440 mà thành thẻ trắng ở 390. Một thứ phải giữ một hình ở mọi khổ."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên danh sách và hàng Gợi ý đứng trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."
+        - shape: will-not-compile
+          law: "ACCENT-5"
+          says: "\"Lỗi biên dịch\" màu vàng ở dải kết quả, màu đỏ ở danh sách bài nộp."
+          root: page
+          verdict: fixed
+        - shape: accepted
+          law: "content.md"
+          says: "Dải nói 30 ms, cả bốn test bên dưới nói 25 ms (số của mẫu)."
+          root: page
+          verdict: fixed

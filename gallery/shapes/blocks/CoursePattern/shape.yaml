@@ -47,4 +47,4 @@ review:
       shots:
         pattern.1440: 20e5d86612d4af49442bcdc110c1e17bdbb8878c0ad0c22c8d17b10acf340e89
         pattern.390: b78a862e88ca363bb6f45a75a9d7b47cfb16ec61e6607f45c211bf3f779697a9
-      findings: null
+      findings: []

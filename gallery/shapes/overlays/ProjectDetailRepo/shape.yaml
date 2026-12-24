@@ -112,4 +112,16 @@ review:
         refused.390: 702d21326819b197e2c63076c4aba606d7b9e843df76ef36456bbb837583aecf
         remove.1440: 3f972dec3f932e056d10a59b3632815e40443184f74ce8963278a44a3176460b
         remove.390: 268ba2e8b1d660521b4781b86d070dfca5762a654aaaadfe70303cf5405aaaf6
-      findings: null
+      findings:
+        - shape: editor
+          law: "CTA-5"
+          says: "Ở 390 hai nút xếp chồng thì \"Đổi repo\" nằm trên, \"Huỷ\" nằm cuối, ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: remove
+          law: "CTA-4"
+          says: "Ở 390 nút đỏ \"Gỡ repo\" nằm trên, \"Huỷ\" nằm dưới. Hộp hỏi trước khi phá huỷ đặt lối thoát trước, nút đỏ sau cùng, ở mọi bề rộng."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

@@ -90,4 +90,4 @@ review:
       shots:
         plans.1440: e7ddfd4d273ac91f20721eb1e1219b64628015d8ef5608132523b4a8fb2ebc17
         plans.390: 36d34226be347496ec29e956568edc278a540e87aa88142ceced4a3a0b50f206
-      findings: null
+      findings: []

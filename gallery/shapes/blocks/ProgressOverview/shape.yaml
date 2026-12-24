@@ -73,4 +73,14 @@ review:
         calm.390: 6b9eada5c3833579f313c7df6973196e7580aba4b128010998fa9f609b3878f4
         first-visit.1440: 4f3464ed93214bc5df97a41ed0fb335acfd8019663bf5cf13ba2c4ef0f8297bd
         first-visit.390: cffa51c506fbac302b4c7dd71ba9f9f679b5cfd054d75db1dca1e88b1e5edb5a
-      findings: null
+      findings:
+        - shape: first-visit
+          law: "content.md"
+          says: "Câu mời \"luyện một bài hoặc ôn một thẻ\" trong khi app đang ẩn cả hai lối đó, chỉ có nút học bài đầu tiên."
+          root: page
+          verdict: fixed
+        - shape: first-visit
+          law: "contexts/ui/components/empty-state.md"
+          says: "Nút \"Học bài đầu tiên\" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi nút cùng loại ở Sự cố có."
+          root: page
+          verdict: fixed

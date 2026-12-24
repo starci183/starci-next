@@ -79,4 +79,14 @@ review:
         no-match.390: bc3e79d50dc2c056a5b3a7cbf0065289e1ca3b2a9bb1ff749e523dc354829e37
         empty.1440: f2de4cd3826948da322563c55476bb0ffa83782baab3200a227c67644216351b
         empty.390: cdc10aacdc42970cf7efe30b066239d2ad429cbb8edf25a768a911733455e9ce
-      findings: null
+      findings:
+        - shape: empty
+          law: "contexts/ui/components/empty-state.md"
+          says: "Nút \"Về tổng quan Harness\" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi nút cùng loại ở Sự cố có."
+          root: page
+          verdict: fixed
+        - shape: list
+          law: "content.md"
+          says: "Số viết \"0 / 3\" có khoảng trắng, còn Tiến độ và Dự án viết \"0/3\"."
+          root: page
+          verdict: fixed

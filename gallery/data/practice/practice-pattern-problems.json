@@ -33,11 +33,11 @@
           {
             "slug": "rate-limit",
             "title": "Giới hạn tốc độ",
-            "difficulty": "HARD",
+            "difficulty": "MEDIUM",
             "status": "UNSOLVED",
             "orderIndex": 3,
             "tags": [
-              "queue"
+              "array"
             ],
             "solutionRevealed": false,
             "solutionViewedBeforeAccepted": false
@@ -109,7 +109,7 @@
     "PracticeProblems": [
       [
         "data.practiceProblems.2.title",
-        "Đoạn con dài nhất không lặp"
+        "Chứa nhiều nước nhất"
       ]
     ]
   }

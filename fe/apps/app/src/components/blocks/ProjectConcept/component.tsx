@@ -138,27 +138,29 @@ const ConceptFailed = (props: ConceptFailedProps) => {
     )
 }
 
+/**
+ * The header while the concept has no name: the trail still ends at this page, by the kind of thing it is, after the project and the
+ * milestone where they are known.
+ */
+const unnamedHeaderOf = (labels: ProjectConceptLabels, { projectName, milestoneTitle }: MissingTrail): PageHeaderContent => ({
+    breadcrumbs: {
+        label: labels.crumbTrail,
+        items: [
+            { id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref },
+            ...(projectName === "" ? [] : [{ id: "project", label: projectName, href: labels.projectHref }]),
+            ...(milestoneTitle === "" ? [] : [{ id: "milestone", label: milestoneTitle, href: labels.milestoneHref }]),
+            { id: "concept", label: labels.fallbackTitle },
+        ],
+    },
+    title: labels.fallbackTitle,
+})
+
 /** Draws the evidence page of one concept: what waits on the learner, one row per evidence, the folded support and the two editors. */
 export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
     const { labels, slot } = props.props
     if (props.props.isNotFound) {
-        const { projectName, milestoneTitle } = props.props.missingTrail
-        const known = [
-            ...(projectName === "" ? [] : [{ id: "project", label: projectName, href: labels.projectHref }]),
-            ...(milestoneTitle === "" ? [] : [{ id: "milestone", label: milestoneTitle, href: labels.milestoneHref }]),
-        ]
         return (
-            // the trail and the title stay, so the reader still sees where the link led
-            <Page
-                measure="reading"
-                header={{
-                    breadcrumbs: {
-                        label: labels.crumbTrail,
-                        items: [{ id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref }, ...known],
-                    },
-                    title: labels.fallbackTitle,
-                }}
-            >
+            <Page measure="reading" header={unnamedHeaderOf(labels, props.props.missingTrail)}>
                 <MissingNotice
                     message={labels.notFound}
                     description={labels.notFoundText}
@@ -171,10 +173,7 @@ export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
     const { placeholder, slotLabels, isProbing, draft, isBusy, issueWords, editor } = props.props
     const { isLoading, header } = slotFrameOf(slot, placeholder, {
         header: (view) => conceptHeaderOf(labels, view),
-        headerFallback: {
-            breadcrumbs: { label: labels.crumbTrail, items: [{ id: "projects", label: labels.crumbRoot }] },
-            title: labels.crumbRoot,
-        },
+        headerFallback: unnamedHeaderOf(labels, props.props.missingTrail),
     })
     const renderConcept = (data: ProjectConceptView, loading: boolean) => {
         const part = { view: data, labels, isProbing, on: props.on }

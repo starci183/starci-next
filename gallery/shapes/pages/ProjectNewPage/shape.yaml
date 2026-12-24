@@ -146,4 +146,9 @@ review:
         form.390: 1381c873480b318871b468320a60d401d3324a3d067f45402acd7d3879df4738
         created.1440: d43a53291382e17918bb1153832adf1aaed73377b30cfa186a7bcd4603b22f70
         created.390: a047e0a917b81fb0d16a86dc005f6bbe3fda951e70f12c85ede936c2350a52a9
-      findings: null
+      findings:
+        - shape: created
+          law: "FIELD-3"
+          says: "Chú thích của lệnh thứ nhất cách nhãn của lệnh thứ hai 12 px; các ô cách nhau 24."
+          root: page
+          verdict: fixed

@@ -33,7 +33,7 @@ parts:
       - Mở một concept
   proof:
     title: Cách chứng minh và lần chạy
-    shows: bốn bước, CI có chữ ký và liên kết tới bí mật; các lần chạy. Bốn bước mở sẵn khi chưa chạy
+    shows: bốn bước, CI có chữ ký và liên kết mở dự án; các lần chạy. Bốn bước mở sẵn khi chưa chạy
       lần nào
     why: hỗ trợ cho danh sách trên; dòng đóng nói số lần và lần mới nhất
     place: accordion
@@ -41,7 +41,7 @@ parts:
     was:
       - s2
     actions:
-      - Xem bí mật trong dự án
+      - Mở dự án để nối CI
 shapes:
   milestone:
     title: Một milestone
@@ -103,4 +103,14 @@ review:
       shots:
         milestone.1440: 70614b458c784d17e449849cf5618fee4d7ddc7a610e6b43073b491155b8fd72
         milestone.390: aa7d4b6bb94649d9ee6d94680b3d419814b7d90c880f508ea5f52bd980f120cc
-      findings: null
+      findings:
+        - shape: milestone
+          law: "PROJECT-GALLERY-12"
+          says: "Hồ sơ còn ghi hành động \"Xem bí mật trong dự án\"; liên kết nay là \"Mở dự án để nối CI\"."
+          root: page
+          verdict: fixed
+        - shape: milestone
+          law: "content.md"
+          says: "Dải báo nối thẳng câu thầy hỏi vào lý do, không nói ai hỏi; trang concept viết \"Thầy hỏi: ...\" trước câu đó."
+          root: page
+          verdict: fixed

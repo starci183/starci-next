@@ -82,4 +82,10 @@ review:
       shots:
         form.1440: 85364311dbb438d2ce72cea126d117b6a4020fdfb9b802a1ebb1eb0132a9b099
         form.390: 9882881848babc6f8e194d3221a3656425d1f1f5b2b0e4d3c65fa62720264f99
-      findings: null
+      findings:
+        - shape: form
+          law: "CTA-5"
+          says: "Ở 390 hai nút xếp chồng thì \"Lưu chỗ để code\" nằm trên, \"Huỷ\" nằm cuối, ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

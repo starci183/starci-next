@@ -48,4 +48,4 @@ review:
       shots:
         missing-address.1440: 1b8950da3c47e850f810c06d063b97dd09e2dd7fc426e0c07279620430748eea
         missing-address.390: 3531f32e828f6905fb4df89fb382f59919594ce2cc6c010ebb0e4364e3592aed
-      findings: null
+      findings: []

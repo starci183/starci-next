@@ -30,9 +30,9 @@ parts:
   not-counted-note:
     title: một dòng nói concept chưa tính vào milestone
   evidence-without-probe:
-    title: "Bằng chứng: Test và AI đọc code là chữ trên nền; Học ở, không nút"
+    title: "Bằng chứng: Test, AI đọc code và Học ở là chữ trên nền, không nút"
   header-not-listed:
-    title: "đường dẫn: Dự án, tên dự án, milestone, và tên trang Concept"
+    title: "đường dẫn: Dự án, tên dự án, milestone, Concept; tiêu đề Concept"
   not-listed-notice:
     title: dấu không tìm thấy, tiêu đề và một câu
   milestone-link:
@@ -159,4 +159,26 @@ review:
         coming-soon.390: 3476c615a0ff42247b82ab1ba8ee000e6040d09140fd91d5c527d2f6ce25b3b1
         not-listed.1440: 7328103b8d0a4700065ecc86bb65db27c6da515773d1a6610c2c4962f29727ae
         not-listed.390: 3676748ecd103da85e2cf42dd6a12598ebe70290680125dd5112ebe6b796291d
-      findings: null
+      findings:
+        - shape: not-listed
+          law: "contexts/ui/components/page-header.md"
+          says: "Đường dẫn kết thúc ở tên milestone, vẽ như trang đang đứng, trong khi trang tên là \"Concept\"."
+          root: page
+          verdict: fixed
+        - shape: coming-soon
+          law: "LAYOUT-8"
+          says: "\"Học ở\" không có nút vẫn là một hàng danh sách đứng lẻ, lệch 8 px với các chữ chỉ để đọc ngay trên."
+          root: page
+          verdict: fixed
+        - shape: gaps
+          law: "same thing, same look"
+          says: "Trong thang chấm, nhãn \"Một phần\" không có dấu, còn \"Đạt\" và \"Chưa đạt\" có."
+          root: page
+          verdict: kept
+          why: "Dấu của nhãn nói trạng thái chạy; tiêu chí đạt một phần đã chấm xong, không có gì đang chờ, nên chỉ có màu."
+        - shape: failing
+          law: "contexts/grammars/core/look.md"
+          says: "Ở 1440 chữ của tên trong hàng thông tin nằm thấp hơn chữ trong nhãn cạnh nó 2 đến 3 px."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: DescriptionList có nhãn chip, ghi ở GRAMMAR-FINDINGS-NEXT mục 14, chờ lane Grammar."

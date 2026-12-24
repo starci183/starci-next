@@ -18,7 +18,19 @@
               "shownPublicly": false,
               "signature": null,
               "returnNote": null,
-              "grade": null,
+              "grade": {
+                "result": "pass",
+                "criteria": [
+                  {
+                    "criterion": "Đúng phạm vi",
+                    "level": 2
+                  },
+                  {
+                    "criterion": "Có số đo",
+                    "level": 1
+                  }
+                ]
+              },
               "defenseQuestions": [],
               "evidence": [
                 {

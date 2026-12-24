@@ -49,4 +49,4 @@ review:
       shots:
         broken.1440: 0da0759ec6b153f50a82b7e43e74df924d1e1fd6ab28781307ecd55d56b6bca9
         broken.390: bcf3363b640d347f42e4b69059c47782ee2a351cede569c1726cfbda08ae7937
-      findings: null
+      findings: []
