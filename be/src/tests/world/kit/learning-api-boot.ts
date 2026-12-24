@@ -1,7 +1,11 @@
+import type { DynamicModule } from "@nestjs/common"
 import { Test, type TestingModule } from "@nestjs/testing"
 import { EnvSource } from "@modules/platform/config"
 import { AppModule } from "../../../../apps/learning-api/src/app.module"
 import { readLearningApiEnv } from "../../../../apps/learning-api/src/learning-api.env"
+
+/** The root module `main.ts` of learning-api boots, over the environment it is given. */
+export const rootOf = (env: EnvSource): DynamicModule => AppModule.register(readLearningApiEnv(env))
 
 /**
  * The root the server boots, composed by `starci app check` (hfs.json sides.be.apps[].boot, R448): the real options read from the

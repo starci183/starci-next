@@ -9,12 +9,14 @@ import { ERRORS_MESSAGES, ErrorsModule } from "@modules/platform/errors"
 import { I18nModule } from "@modules/platform/i18n"
 import { IdsModule } from "@modules/platform/ids"
 import { LoggingModule } from "@modules/platform/logging"
+import { RetryModule } from "@modules/platform/retry"
 import type { IdentityWorkerOptions } from "../identity-worker.options"
 
 /** The platform area of identity-worker: IDENTITY_ENTITIES and the NATS bus that relays the identity outbox (`outboxOnly: false`); no queue, no jobs. */
 export const platformModules = (options: IdentityWorkerOptions): Array<DynamicModule> => [
     ClockModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
+    RetryModule.register({ isGlobal: true }),
     LoggingModule.register({ isGlobal: true }),
     I18nModule.register({ isGlobal: true, bundles: [ERRORS_MESSAGES] }),
     ErrorsModule.register({ isGlobal: true, kinds: [CONFIG_ERROR_KINDS, DATABASE_ERROR_KINDS] }),
