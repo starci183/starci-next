@@ -5,7 +5,7 @@
 {"data":{},"findings":[],"hash":"f33547480ff98512faa68e5a05806003decd4b823238b58ac6c2a4797ff92d89","path":"gallery/shapes/blocks/ConfirmEmail/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d0db51ce10365ea82b6a556835d9812eb9ce6a492c6a106ce1554a0d85edb3b0","path":"gallery/shapes/blocks/ConnectAi/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"3f6b3ed88b6e514d5a5b2f69448c04ef2b3bb6900a0fa2eecd5dd1f1b0975d0f","path":"gallery/shapes/blocks/CourseArchitecture/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"16fbd3d28b3f1b0253b868cfe90662d49866ee848cb2859c8ebc5dc15b989760","path":"gallery/shapes/blocks/CourseAudit/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"89b442c30c697bc00e908f2e6d1920e42e24129d5f49a1b741adf0acd2b8852d","path":"gallery/shapes/blocks/CourseAudit/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e9883b9bafd600f6486b111090fc8fc6eacd45dee38d4a92a997fbfbac0ac3c8","path":"gallery/shapes/blocks/CourseCaseLoop/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"048f29078b921f3ca531c39eaa41b07c2f887f8ec932ae37d41e7d6fe671182a","path":"gallery/shapes/blocks/CourseCatalog/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"61e628769bc43a24fb8f853d6d242d5e6767f8cf162d3eb92632759f0848de2d","path":"gallery/shapes/blocks/CourseLesson/shape.yaml","step":"file-rules"}
@@ -21,7 +21,8 @@
 {"data":{},"findings":[],"hash":"cd2c7111368862b3facb76b2d0df21af8c71cc1e7b2d3e5f807f8d05ea82c561","path":"gallery/shapes/blocks/HarnessDocs/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"3a6d1df201dfd2a5c012d9a76679438bcf7c3bc2fb4ad1ccd1fe51010fc1bed3","path":"gallery/shapes/blocks/HarnessGuide/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"981b38305da08251d200372acb191c2b6b464b1b2e4a336227b3a07a11399188","path":"gallery/shapes/blocks/HarnessHub/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"534195a0f6a1c30740e98b9732dff6a32da2096df68edfea9527adc1458fd991","path":"gallery/shapes/blocks/HarnessUse/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"8409b9c0e3533d1b747719a01182fc70b75a430b5ae7d02268dddc67c2880354","path":"gallery/shapes/blocks/HarnessTrials/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"a56cc902aca8b8a63098dfa6a319c564882bd78c97c75cc4445e049292a4f4d3","path":"gallery/shapes/blocks/HarnessUse/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"75ec629209ad6b567fb5aa90507d9b2b16549ad43e0ecdfc4a7352946283c317","path":"gallery/shapes/blocks/IncidentsList/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0a43b7b8d77354c30088f6ea285e9185249d09300820cae133d5b07d69645b6f","path":"gallery/shapes/blocks/LandingLocaleSwitch/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e7619869648df0a651c97ddbd40b367b9f498373dcd7e6ec6a9823618f581aea","path":"gallery/shapes/blocks/LearnHub/shape.yaml","step":"file-rules"}
@@ -29,13 +30,13 @@
 {"data":{},"findings":[],"hash":"940b857c602655468fc6e2a28545024de9d061d2445d9d70959d2eee1ea7318a","path":"gallery/shapes/blocks/PathsChoose/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5ebe05efdb13fa8386f3613451704d08bf7a265ded4980b3745a193a853d900a","path":"gallery/shapes/blocks/PracticeCatalog/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"03ca67d3cbe88bf7009c6b8a16eb71f4fb9c3f869cfea162250832d91f474722","path":"gallery/shapes/blocks/PracticePattern/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"7fa8fb6de7561ecc4978c80b02f6c334c70cfb1991cc58d04baa48179c6099cf","path":"gallery/shapes/blocks/PracticeSolve/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"8f9ec2f22f54ebcdbf908bd5c357452d3c4281c1c8cd1b258b0f360e52c0d9db","path":"gallery/shapes/blocks/PracticeSolve/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f0019f01a94ebd769c8812848179788a15fa58aa367b8533c6c014c184668193","path":"gallery/shapes/blocks/PremiumPlans/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"dc9ac37a3a26f629b061222059c3455659f071f1a1376a960805f320af3f899a","path":"gallery/shapes/blocks/ProfileEdit/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ae5d0e2fb4d5ca70e5dd73f12ff10338d1459d95c71f3e3b3b39c55db051ad6a","path":"gallery/shapes/blocks/ProfileHub/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"477d99efdb929cd5330be12ceb2efc96b863d24e7462204e97700a91917660f9","path":"gallery/shapes/blocks/ProgressOverview/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6b1770439e8c32a4e5e9fb2acd775f0a3ec299996c606328df7f09638a471140","path":"gallery/shapes/blocks/ProjectConcept/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"1478e4a26d1a78c674872c40dfbfbd4e08a93dc6c53d66bb7800dd3bc399b04c","path":"gallery/shapes/blocks/ProjectDetail/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"496a688b90a87b6acee71d00ead36008386a01488275387e021b0184a76547e2","path":"gallery/shapes/blocks/ProjectDetail/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2193ac5c47527769bd9a0be1bcedcc855386a9ada155592855525533544ecfb1","path":"gallery/shapes/blocks/ProjectMilestone/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e0c7c97abb091f047d550be08b96ea902a5588e6894f2962264ef5dc50bdf736","path":"gallery/shapes/blocks/ProjectNew/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4cc8a330f4e9918d6566ce4cc66035294b9a88a1407f078dd3a2686f48eac117","path":"gallery/shapes/blocks/ProjectsList/shape.yaml","step":"file-rules"}
@@ -60,10 +61,10 @@
 {"data":{},"findings":[],"hash":"8e0cf29b313ec68bc09d7fe4f9ff6e2d547f4264570cf70c82881c35e9da90d9","path":"gallery/shapes/overlays/ExperienceListEdit/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c3fd37e19ae91c43131185bb72f5f080500f68c3d212e2e0c5ff9fa05f7bee5b","path":"gallery/shapes/overlays/ExperienceListSendConfirm/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4e8649a736916c66021c4185488b2277a5c0c032561aa1da2e659f64d80b866c","path":"gallery/shapes/overlays/HarnessBuildBindRepo/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"5a378d8a4b3fbea09d66befe9eec1093326b3373086578f0a55e21b8cf485a01","path":"gallery/shapes/overlays/LearnHubGoal/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c269269759fbbc29e4bdf1d0d70586037fb222cb4629732dbe76b920e454cd49","path":"gallery/shapes/overlays/LearnHubGoal/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"25b18b79f9ea50b512a621bb18f9dc8625bd3895a7cbfb7cbd1decedd3b1eb2c","path":"gallery/shapes/overlays/LearnHubGuide/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5fdbda51a35801f7daf192059040b7102e5e4015d6ef7ac6061ba69131ca31c6","path":"gallery/shapes/overlays/LocaleSwitchMenu/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"b89289dee6383d92aef73c8e1c8fd086341a0b524857fcfd0c2a7e160fb33f1c","path":"gallery/shapes/overlays/PathsChooseDetail/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b5d55fd4112b7198197f808ca1c19f7776d2afc676246687a5c0c86bd5ad8ef5","path":"gallery/shapes/overlays/PathsChooseDetail/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7f83ac8f287606f197ed0788357e2b6c1d4c8ab7127d0d8709d3710c1dff3177","path":"gallery/shapes/overlays/PathsChooseSwitch/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"792f81e8b4f3c7e6682d3711622e7edc2c96d090270c00d60d1a5ca2ecefe2ef","path":"gallery/shapes/overlays/PracticeSolveSolutionConfirm/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6d1080e7cf7c76ea3ac996ed265dda8f4f371a071314aa77acd516ac7642ff7d","path":"gallery/shapes/overlays/ProfileEditRemoveAvatar/shape.yaml","step":"file-rules"}
@@ -93,7 +94,8 @@
 {"data":{},"findings":[],"hash":"06a77ed147744eeff703bac1b31028b2b6ac3d3c95992d7fa5c2f051e20aaac7","path":"gallery/shapes/pages/HarnessDocs/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5810b512ac5e2a5a9941d558a0a05265ab6147e7172b9a883ce28d01ba86cb08","path":"gallery/shapes/pages/HarnessGuide/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"fd25edab0b8d703a58e2646302c12116e845c6038011529d624133a05f282d45","path":"gallery/shapes/pages/HarnessHub/shape.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"7675af3b3d1349f76343dcab001b7388405a676d712b8ae6fcfeabc755b3d18b","path":"gallery/shapes/pages/HarnessUse/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"00ef7a8b6aaa300be8215ece465cc46cb0a2b8f60e1c76e50452c7512922cda7","path":"gallery/shapes/pages/HarnessTrials/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"d3fd25f1783f0137370b65c5c126d08862357d414568e71d18ebea607402f1f7","path":"gallery/shapes/pages/HarnessUse/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"77f7489232a293729b2456cd30e9218b834bc6549396dc28958a6173990cfede","path":"gallery/shapes/pages/IncidentsList/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b84ae6c67802629332e2b37955597671d494c68380edef10902b3b6f7b29037e","path":"gallery/shapes/pages/LandingErrorPage/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d1d42d380d4dd529c5455e95327093d920d1ae472753733b4252fd2ef8f94956","path":"gallery/shapes/pages/LandingGlobalErrorPage/shape.yaml","step":"file-rules"}

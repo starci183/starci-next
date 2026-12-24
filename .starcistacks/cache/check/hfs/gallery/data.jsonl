@@ -123,10 +123,12 @@
 {"data":{},"findings":[],"hash":"7d6d6d102f58b82941d0de183851e179781712fcc472ffdfae8c218b6e316702","path":"gallery/data/harness/harness-hub-no-part.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b9ae610ed1719bfd59330cace882bfd52bee380e559e6b18125684d8985237cd","path":"gallery/data/harness/harness-hub-overview.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b9ae610ed1719bfd59330cace882bfd52bee380e559e6b18125684d8985237cd","path":"gallery/data/harness/harness-hub-progress.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"37a65f0a5e627b36ac4d593e504f00c825ebe795a560730daf34c80ac2b5b4a8","path":"gallery/data/harness/harness-use-all-pass.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"8d861830f4fe685f9cde159fe05d4fb22a8c358da2dc5a8acf4e10e9185b914c","path":"gallery/data/harness/harness-use-attention.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ff54af5ff3e6e8c1e1c696c90a5cfb55e0dc0d723dea458135146596384324f5","path":"gallery/data/harness/harness-use-empty.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"8d861830f4fe685f9cde159fe05d4fb22a8c358da2dc5a8acf4e10e9185b914c","path":"gallery/data/harness/harness-use-use.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ced9df69a4a4cfc4ccc268fb11d6dd08de389bd10404887b21a3bd4b7a870a65","path":"gallery/data/harness/harness-trials-empty.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"a740bf61808296196f496a8fa028fc50da18eb4823d609625e69575acebbce60","path":"gallery/data/harness/harness-trials-list.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"159c56f7499004ab31f8fa7f753ff7fdcfee0fd01831036cd156447c9405406c","path":"gallery/data/harness/harness-use-attention.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"4099736670b39dd70ce92336636c5a20feb40ae489256609beaf4ce48a1f0a66","path":"gallery/data/harness/harness-use-empty.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"5cac130c47bad9e3d7fd2f42801573bb80315d6281ec9737f586ad8aa2cc8888","path":"gallery/data/harness/harness-use-several.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"159c56f7499004ab31f8fa7f753ff7fdcfee0fd01831036cd156447c9405406c","path":"gallery/data/harness/harness-use-use.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7a90ee09f38838aaec0a0c621cd495694d903b80e81ab3d389cc82d1d22e0d10","path":"gallery/data/incidents/incidents-list-none.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f3876f6ef97e6f1abff95cb20e0bce419dcbcd8abcdf4c7e027c82e94c8631a6","path":"gallery/data/incidents/incidents-list-page.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"39483f573b3d8f42fb31fa3cf7e7eb358e815ff53c65af5d533b2dc8cd93fcca","path":"gallery/data/incidents/incidents-list-written.json","step":"file-rules"}
