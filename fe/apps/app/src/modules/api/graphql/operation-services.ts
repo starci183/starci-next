@@ -1,5 +1,12 @@
+import type * as generated from "./__generated__/graphql"
+
+/** The name of every operation codegen generated a document for. */
+export type OperationName = {
+    [Key in keyof typeof generated]: Key extends `${infer Name}Document` ? Name : never
+}[keyof typeof generated]
+
 /** The service that serves each operation, from be/contracts; never edited by hand (scripts/build-operation-services.mts). */
-export const operationServices: Readonly<Record<string, "career" | "commerce" | "identity" | "learning">> = {
+export const operationServices: Readonly<Record<OperationName, "career" | "commerce" | "identity" | "learning">> = {
     AddReviewDeck: "learning",
     AssignExperience: "career",
     BindHarnessBuild: "learning",

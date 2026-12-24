@@ -1,17 +1,16 @@
 // The service that owns each GraphQL operation of the front end, read from the contracts and never written by hand.
 // Run `npm run codegen && node scripts/build-operation-services.mts` after an operation or a contract changed, and commit the map it writes
-// (`src/modules/api/graphql/operation-services.ts` of each app). The build and the typecheck of the app run it with `--check` first, which writes
-// nothing and fails when the committed map is stale. The owner of an operation is the one service whose contract
+// (`src/modules/api/graphql/operation-services.ts` of each app). The map is typed by the documents codegen generates, so the typecheck of the app
+// fails when an operation is missing from it or no longer exists. The owner of an operation is the one service whose contract
 // (be/contracts/<service>-api/schema.graphql) accepts the whole document. No owner, or two of them, fails the command: nothing falls back to a default.
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { buildSchema, Kind, validate, type DocumentNode, type GraphQLSchema } from "graphql"
 
-// The app runs it from its own folder: every path below is read from the repository root.
+// Every path below is read from the repository root, whatever folder it is started in.
 process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."))
 
-const isCheck = process.argv.includes("--check")
 const CONTRACTS = path.join("be", "contracts")
 const FE_APPS = path.join("fe", "apps")
 const CONTRACT_FOLDER = /^(.+)-api$/u
@@ -81,6 +80,21 @@ const ownerOf = (
     return owners.length === 1 ? { service } : { problem: `more than one service serves it (${owners.join(", ")})` }
 }
 
+/** The source of the map: typed by the name of every generated document, so the compiler refuses a missing or a surplus operation. */
+const mapOf = (owners: string, lines: readonly string[]): string =>
+    `import type * as generated from "./__generated__/graphql"
+
+/** The name of every operation codegen generated a document for. */
+export type OperationName = {
+    [Key in keyof typeof generated]: Key extends \`\${infer Name}Document\` ? Name : never
+}[keyof typeof generated]
+
+/** The service that serves each operation, from be/contracts; never edited by hand (scripts/build-operation-services.mts). */
+export const operationServices: Readonly<Record<OperationName, ${owners}>> = {
+${lines.join("\n")}
+}
+`
+
 const contracts = readContracts()
 const problems: string[] = []
 for (const app of fs.readdirSync(FE_APPS).sort(byCodeUnit)) {
@@ -99,13 +113,8 @@ for (const app of fs.readdirSync(FE_APPS).sort(byCodeUnit)) {
         else lines.push(`    ${name}: "${owner.service}",`)
     }
     const target = path.join(source, "modules", "api", "graphql", "operation-services.ts")
-    const header = "/** The service that serves each operation, from be/contracts; never edited by hand (scripts/build-operation-services.mts). */"
     const owners = [...contracts.keys()].map((service) => `"${service}"`).join(" | ")
-    const map = `${header}\nexport const operationServices: Readonly<Record<string, ${owners}>> = {\n${lines.join("\n")}\n}\n`
-    const committed = fs.existsSync(target) ? fs.readFileSync(target, "utf8").replaceAll("\r\n", "\n") : ""
-    if (isCheck && committed !== map)
-        problems.push(`${app}: ${target} is stale; run npm run codegen && node scripts/build-operation-services.mts`)
-    if (!isCheck && problems.length === 0) fs.writeFileSync(target, map)
+    if (problems.length === 0) fs.writeFileSync(target, mapOf(owners, lines))
 }
 if (problems.length > 0) {
     process.stderr.write(`operation services: ${problems.length} problem(s)\n  ${problems.join("\n  ")}\n`)

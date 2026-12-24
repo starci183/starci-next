@@ -1,6 +1,6 @@
 import { createPublicEnv } from "@starci/next-data"
 import { apiUrl } from "@/modules/config"
-import { operationServices } from "../operation-services"
+import { operationServices, type OperationName } from "../operation-services"
 
 /** The four StarCi Next backend API services that serve GraphQL, REST, auth, and realtime doors. */
 export type ApiService = "identity" | "commerce" | "learning" | "career"
@@ -53,9 +53,12 @@ export const identityAuthOrigin = (): string => serviceOrigin("identity")
 /** Resolves the origin that serves `/socket.io` and `/api/relay/*` doors (`career-api`). */
 export const careerSocketOrigin = (): string => serviceOrigin("career")
 
+const isOperationName = (name: string | undefined): name is OperationName =>
+    name !== undefined && Object.hasOwn(operationServices, name)
+
 /** Resolves the service that owns a GraphQL operation; an operation the contracts give no owner is a programming error, never a default service. */
 export const serviceForOperation = (operationName: string | undefined): ApiService => {
-    const service = operationName === undefined ? undefined : operationServices[operationName]
-    if (service === undefined) throw new Error(`GraphQL operation ${operationName ?? "(unnamed)"} has no owning service`)
-    return service
+    if (!isOperationName(operationName))
+        throw new Error(`GraphQL operation ${operationName ?? "(unnamed)"} has no owning service`)
+    return operationServices[operationName]
 }
