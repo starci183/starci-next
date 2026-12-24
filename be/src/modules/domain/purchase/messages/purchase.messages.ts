@@ -11,6 +11,7 @@ export const PURCHASE_MESSAGES: MessageBundle = {
         "errors.PURCHASE_MISSING": "Không thể lưu giao dịch Premium.",
         "errors.PURCHASE_RAIL_UNKNOWN": "Cổng thanh toán này không được hỗ trợ.",
         "errors.PURCHASE_ORDER_NOT_FOUND": "Không tìm thấy đơn hàng này.",
+        "errors.PURCHASE_PAYMENT_NOT_HELD": "Khoản thanh toán này không đang bị giữ, hoặc đã bị hủy.",
     },
     en: {
         "errors.PURCHASE_PLAN_UNKNOWN": "This Premium plan does not exist.",
@@ -21,5 +22,6 @@ export const PURCHASE_MESSAGES: MessageBundle = {
         "errors.PURCHASE_MISSING": "Could not save the Premium purchase.",
         "errors.PURCHASE_RAIL_UNKNOWN": "This payment rail is not supported.",
         "errors.PURCHASE_ORDER_NOT_FOUND": "This order was not found.",
+        "errors.PURCHASE_PAYMENT_NOT_HELD": "This payment is not held, or it was voided.",
     },
 }

@@ -2,6 +2,7 @@ import type { DatabaseConnectionOptions } from "@modules/platform/database"
 import type { AiGatewayOptions } from "@modules/integrations/ai-gateway"
 import type { SepayOptions } from "@modules/integrations/sepay"
 import type { PayosOptions } from "@modules/integrations/payos"
+import type { PurchaseOptions } from "@modules/domain/purchase"
 import type { CliEnv } from "./cli.env"
 
 /** The database connections handed to the cli composition root: commerce, core and career always, identity when declared. */
@@ -26,6 +27,8 @@ export interface CliAppOptions {
     readonly sepay: SepayOptions | null
     /** The payOS channel, or null when this instance serves no payOS rail. */
     readonly payos: PayosOptions | null
+    /** The purchase settings: the provider return base. */
+    readonly purchase: PurchaseOptions
     /** The AI pool the bank calibration grades through, or null when this instance has none. */
     readonly aiGateway: AiGatewayOptions | null
     /** The career settings: whether the development seed of experience items may run. */
@@ -44,6 +47,7 @@ export const createCliAppOptions = (env: CliEnv): CliAppOptions => ({
     databaseConnections: env.databaseConnections,
     sepay: env.sepay,
     payos: env.payos,
+    purchase: env.purchase,
     aiGateway: env.aiGateway,
     career: env.career,
     entitlement: env.entitlement,

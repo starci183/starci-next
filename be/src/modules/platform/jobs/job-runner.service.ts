@@ -6,6 +6,7 @@ import {
     ATTEMPTS,
     InjectQueueWorkerRegistry,
     type QueueDelivery,
+    type QueueHandling,
     type QueueWorkerRegistry,
 } from "@modules/platform/queue"
 import { JobsError, JobsErrorCode } from "./errors/jobs.error"
@@ -15,6 +16,9 @@ import { JobsLogEvent } from "./jobs.log-events"
 import type { JobsOptions } from "./jobs.options"
 import type { FlowAlerts, JobClaims, JobProcessorRegistry } from "./jobs.port"
 import type { FencedProcessor } from "./fenced.processor"
+
+/** How long past the end of a claim its delivery comes again, so the claim has surely ended. */
+const HELD_MARGIN_MS = 1000
 
 const isFencedOut = (cause: unknown): boolean => cause instanceof JobsError && cause.code === JobsErrorCode.FencedOut
 
@@ -27,7 +31,8 @@ const reasonOf = (cause: unknown): string => (cause instanceof Error ? cause.mes
  * job: this worker stops with no further effect and the delivery is acknowledged. A transient failure with attempts left marks the job
  * failed and is rethrown, so BullMQ retries it with backoff; any other failure, or a transient one on the last attempt, parks the job
  * as `failed_awaiting_fix` with its one alert and acknowledges the delivery, so no failure ends as a silent dead letter
- * (BE-RESILIENCE-2). A resumed delivery (`<jobKey>:r<n>`) claims the same row, which keeps its recorded steps.
+ * (BE-RESILIENCE-2). A delivery that meets a live claim is not finished: the worker that holds it may have died, so the delivery is
+ * put back until the claim ends. A job whose worker stopped on every attempt is parked like any other failure. A resumed delivery (`<jobKey>:r<n>`) claims the same row, which keeps its recorded steps.
  */
 export class JobRunnerService implements JobProcessorRegistry {
     constructor(
@@ -44,23 +49,33 @@ export class JobRunnerService implements JobProcessorRegistry {
     }
 
     /** Runs one delivery of the processor's queue. */
-    async run(processor: FencedProcessor, delivery: QueueDelivery): Promise<void> {
+    async run(processor: FencedProcessor, delivery: QueueDelivery): Promise<QueueHandling> {
+        const jobKey = jobKeyOf(delivery.id)
         const job = await this.claims.claim({
             kind: processor.queue,
-            jobKey: jobKeyOf(delivery.id),
+            jobKey,
             correlationId: delivery.correlationId,
             payload: delivery.payload,
             workerId: this.options.workerId,
             leaseMs: this.options.leaseMs,
         })
-        if (job === null) return
+        if (job === null) return this.deferHeld(jobKey)
+        if (delivery.attempt > ATTEMPTS) {
+            await this.park(
+                job,
+                "code",
+                new JobsError({ code: JobsErrorCode.WorkerLost, params: { jobId: job.jobId } }),
+            )
+            return undefined
+        }
         try {
             await processor.process(job)
             await this.claims.complete({ jobId: job.jobId, expectedFencingToken: job.fencingToken })
+            return undefined
         } catch (cause) {
             if (isFencedOut(cause)) {
                 this.logger.warn(JobsLogEvent.FencedOut, { jobId: job.jobId })
-                return
+                return undefined
             }
             const failureClass = classifyFailure(cause, DomainError)
             if (failureClass === "transient" && delivery.attempt < ATTEMPTS) {
@@ -68,7 +83,16 @@ export class JobRunnerService implements JobProcessorRegistry {
                 throw cause
             }
             await this.park(job, failureClass, cause)
+            return undefined
         }
+    }
+
+    /** A delivery without a claim: finished when the job is done, put back until the live claim of another worker ends. */
+    private async deferHeld(jobKey: string): Promise<QueueHandling> {
+        const heldUntil = await this.claims.heldUntil(jobKey)
+        if (heldUntil === null) return undefined
+        this.logger.warn(JobsLogEvent.Held, { jobKey, heldUntil: heldUntil.toISOString() })
+        return { redeliverAt: new Date(heldUntil.getTime() + HELD_MARGIN_MS) }
     }
 
     private async recordFailure(job: ClaimedJob, cause: unknown): Promise<void> {

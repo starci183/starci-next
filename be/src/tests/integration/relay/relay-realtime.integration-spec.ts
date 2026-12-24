@@ -15,6 +15,7 @@ const TASK = { input: { taskId: "project-1" } }
 /** Requests a manifest as the device and answers the id of the frame the relay pushes for it. */
 const pushedFor = async ({ relay }: RelayContext, deviceToken: string): Promise<string> => {
     const answer = await relay().bearing(deviceToken).graphql<ManifestData>(MANIFEST, TASK)
+    expect(answer.errorCode).toBeNull()
     return `manifest:${answer.data?.relayManifest.manifestId ?? ""}`
 }
 
@@ -29,11 +30,11 @@ const frameOf = (stream: DeviceStream, id: string): Promise<Frame> => stream.fra
  * of one publisher to several connections.
  */
 describe("relay realtime (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "career-api"] })
     const context = relayContext(world, "d3")
 
     it("realtime/subscriber-receives-push: a manifest the device asked for arrives on its open socket", async () => {
-        const device = await context.paired()
+        const device = await context.pairedPremium()
         const stream = await context.streamOf(device.deviceToken)
         await stream.frame((frame) => frame.type === "hello")
 
@@ -44,8 +45,8 @@ describe("relay realtime (integration)", () => {
     })
 
     it("realtime/foreign-topic-is-isolated: a push to one learner's device never reaches another learner's socket", async () => {
-        const mine = await context.paired()
-        const theirs = await context.paired()
+        const mine = await context.pairedPremium()
+        const theirs = await context.pairedPremium()
         const mineStream = await context.streamOf(mine.deviceToken)
         const theirsStream = await context.streamOf(theirs.deviceToken)
 
@@ -59,7 +60,7 @@ describe("relay realtime (integration)", () => {
     })
 
     it("realtime/disconnect-releases-subscription: a closed socket goes offline and a reconnect takes the missed frame once", async () => {
-        const device = await context.paired()
+        const device = await context.pairedPremium()
         const first = await context.streamOf(device.deviceToken)
         const firstId = await pushedFor(context, device.deviceToken)
         await frameOf(first, firstId)
@@ -80,7 +81,7 @@ describe("relay realtime (integration)", () => {
     })
 
     it("realtime/push-crosses-replicas: one publish reaches every open connection of the topic, whichever connection asked for it", async () => {
-        const device = await context.paired()
+        const device = await context.pairedPremium()
         const one = await context.streamOf(device.deviceToken)
         const other = await context.streamOf(device.deviceToken)
 
@@ -92,7 +93,7 @@ describe("relay realtime (integration)", () => {
     })
 
     it("realtime/resume-after-reconnect: a reconnect with the last frame id takes what it missed and nothing it had", async () => {
-        const device = await context.paired()
+        const device = await context.pairedPremium()
         const stream = await context.streamOf(device.deviceToken)
         const firstId = await pushedFor(context, device.deviceToken)
         await frameOf(stream, firstId)

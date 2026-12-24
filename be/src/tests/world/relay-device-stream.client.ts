@@ -1,7 +1,8 @@
 import { io, type Socket } from "socket.io-client"
 import { TestWorldError, TestWorldErrorCode, type TestApi } from "@starci/test-world"
+import { persistCareerPremium } from "../fixtures/builders/career-premium.builder"
 import { learnersOf } from "../fixtures/builders/learner.builder"
-import { RELAY_DEVICE_PRESENCE } from "./persistence.sql"
+import { RELAY_DEVICE_PRESENCE } from "./career-relay.sql"
 import { identityDoors, type IdentityDoors } from "./identity-doors.client"
 import { ALLOWED_ORIGIN } from "./test-apps.options"
 import type { useTestWorld } from "./use-test-world"
@@ -135,11 +136,17 @@ export const connect = (baseUrl: string, deviceToken: string, after?: string): P
 /** The booted relay world a relay spec drives: what `useTestWorld({ modules: identityModules, apps: ["identity-api", "career-api"] })` answers. */
 export type RelayWorld = ReturnType<typeof useTestWorld>
 
-/** A paired device: its id, its token and the session bearer of the learner it belongs to. */
-export interface PairedDevice {
-    readonly bearer: string
+/** What a pairing leaves the device with. */
+interface DeviceCredentials {
     readonly deviceId: string
     readonly deviceToken: string
+}
+
+/** A paired device: its id, its token and the session bearer of the learner it belongs to. */
+export interface PairedDevice extends DeviceCredentials {
+    readonly bearer: string
+    /** The learner the device belongs to. */
+    readonly subject: string
 }
 
 /** What every relay scenario drives: the booted world, the doors of its identity-api and career-api apps, a paired device and the device sockets. */
@@ -153,10 +160,32 @@ export interface RelayContext {
     primary(): NonNullable<RelayWorld["db"]["primary"]>
     /** Signs a new learner in and pairs one device. */
     paired(): Promise<PairedDevice>
+    /** Pairs one device of a new learner who holds Premium, which a project task needs. */
+    pairedPremium(): Promise<PairedDevice>
     /** The presence row of a device. */
     presenceOf(deviceId: string): Promise<PresenceRow | undefined>
     /** Opens the device socket with a token, resuming after a frame id when given; it is closed after the scenario. */
     streamOf(deviceToken: string, after?: string): Promise<DeviceStream>
+}
+
+/** Pairs one device through the real doors: the device starts, the signed-in learner confirms, the device takes its token. */
+const pairDevice = async (relay: TestApi, bearer: string): Promise<DeviceCredentials> => {
+    const pairing = await relay.post<PairingStart>(
+        "/api/relay/devices/start",
+        { deviceName: "Laptop", platform: "linux" },
+        { headers: { origin: ALLOWED_ORIGIN } },
+    )
+    const confirmed = await relay.post<ConfirmBody>(
+        "/graphql",
+        { query: CONFIRM, variables: { input: { userCode: pairing.body.userCode } } },
+        { headers: { origin: ALLOWED_ORIGIN, authorization: bearer } },
+    )
+    const token = await relay.post<DeviceTokenBody>(
+        "/api/relay/devices/token",
+        { deviceCode: pairing.body.deviceCode },
+        { headers: { origin: ALLOWED_ORIGIN } },
+    )
+    return { deviceId: confirmed.body.data.confirmRelayDevice.id, deviceToken: token.body.deviceToken }
 }
 
 /**
@@ -190,25 +219,13 @@ export const relayContext = (world: RelayWorld, learnerPrefix: string): RelayCon
     afterEach(() => open.splice(0).forEach((socket) => socket.disconnect()))
 
     const paired = async (): Promise<PairedDevice> => {
-        const bearer = await doors().signIn(nextLearner())
-        const pairing = (
-            await relay().post<PairingStart>(
-                "/api/relay/devices/start",
-                { deviceName: "Laptop", platform: "linux" },
-                { headers: { origin: ALLOWED_ORIGIN } },
-            )
-        ).body
-        const confirmed = await relay().post<ConfirmBody>(
-            "/graphql",
-            { query: CONFIRM, variables: { input: { userCode: pairing.userCode } } },
-            { headers: { origin: ALLOWED_ORIGIN, authorization: bearer } },
-        )
-        const token = await relay().post<DeviceTokenBody>(
-            "/api/relay/devices/token",
-            { deviceCode: pairing.deviceCode },
-            { headers: { origin: ALLOWED_ORIGIN } },
-        )
-        return { bearer, deviceId: confirmed.body.data.confirmRelayDevice.id, deviceToken: token.body.deviceToken }
+        const { bearer, subject } = await doors().signInSession(nextLearner())
+        return { bearer, subject, ...(await pairDevice(relay(), bearer)) }
+    }
+    const pairedPremium = async (): Promise<PairedDevice> => {
+        const device = await paired()
+        await persistCareerPremium(primary(), device.subject)
+        return device
     }
     const presenceOf = async (deviceId: string): Promise<PresenceRow | undefined> =>
         (await primary().query<Array<PresenceRow>>(RELAY_DEVICE_PRESENCE, [deviceId]))[0]
@@ -217,5 +234,5 @@ export const relayContext = (world: RelayWorld, learnerPrefix: string): RelayCon
         open.push(stream.socket)
         return stream
     }
-    return { world, doors, relay, primary, paired, presenceOf, streamOf }
+    return { world, doors, relay, primary, paired, pairedPremium, presenceOf, streamOf }
 }
