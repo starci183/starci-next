@@ -34,7 +34,7 @@
     /* The text-safe accent: the violet that reads on white (inline links, a soft accent pair). */
     --accent-soft: oklch(95.5% 0.03 287);
     --accent-soft-foreground: #6a3cf2;
-    --link: var(--accent-soft-foreground);
+    --link: var(--foreground);
 
     --terminal-background: oklch(20% 0 0);
     --terminal-foreground: oklch(92% 0 0);
@@ -68,7 +68,7 @@
 
     --accent-soft: oklch(30% 0.07 287);
     --accent-soft-foreground: #a48bff;
-    --link: var(--accent-soft-foreground);
+    --link: var(--foreground);
 
     --terminal-background: oklch(20% 0 0);
     --terminal-foreground: oklch(92% 0 0);
