@@ -1276,6 +1276,7 @@
             "concept": {
                 "notFound": "This concept is not here",
                 "notFoundText": "This milestone does not list that concept.",
+                "fallbackTitle": "Concept",
                 "back": "Back to the milestone",
                 "slotsTitle": "Evidence",
                 "probeTitle": "Probe on the deploy address",

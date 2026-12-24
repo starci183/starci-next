@@ -16,6 +16,7 @@ export const useProjectConceptLabels = (projectId: string, milestoneId: string):
         milestoneHref: projectMilestonePath(projectId, milestoneId),
         notFound: c("notFound"),
         notFoundText: c("notFoundText"),
+        fallbackTitle: c("fallbackTitle"),
         back: c("back"),
         slotsTitle: c("slotsTitle"),
         detailsLabel: c("detailsLabel"),

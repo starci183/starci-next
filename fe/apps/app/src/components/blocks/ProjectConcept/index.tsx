@@ -75,6 +75,10 @@ export const ProjectConcept = (props: ProjectConceptProps) => {
                 }),
                 labels,
                 isNotFound: isProjectMissing(milestone.error) || (milestone.data !== undefined && view === undefined),
+                missingTrail: {
+                    projectName: project.data?.name ?? milestone.data?.project.name ?? "",
+                    milestoneTitle: milestone.data?.milestone.title ?? "",
+                },
                 draft: forms.draftOf(props.conceptId),
                 isBusy: forms.pendingId === props.conceptId,
                 isProbing: actions.isProbing,

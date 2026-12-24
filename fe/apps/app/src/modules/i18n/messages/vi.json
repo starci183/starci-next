@@ -1276,6 +1276,7 @@
             "concept": {
                 "notFound": "Không có concept này",
                 "notFoundText": "Milestone này không liệt kê concept đó.",
+                "fallbackTitle": "Concept",
                 "back": "Về milestone",
                 "slotsTitle": "Bằng chứng",
                 "probeTitle": "Probe trên địa chỉ deploy",
