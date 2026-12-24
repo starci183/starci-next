@@ -1,15 +1,6 @@
-import { Avatar, Button, Cluster, Heading, Stack, Text } from "@starci/grammar/common"
-import { BrandLockup } from "../BrandLockup"
-import { LanguageMenu } from "../LanguageMenu"
+import { Avatar, Cluster, Heading, Stack, Text } from "@starci/grammar/common"
 import { ShareAction } from "./share"
-import type { PublicCvLabels, PublicCvScreenView, PublicCvShareLabels, PublicCvTopBarData } from "./types"
-
-/** Props for {@link PublicCvTopBar}. */
-interface PublicCvTopBarProps {
-    readonly topBar: PublicCvTopBarData
-    readonly onChooseLanguage: (locale: string) => void
-    readonly onOpenSignIn: () => void
-}
+import type { PublicCvLabels, PublicCvScreenView, PublicCvShareLabels } from "./types"
 
 /** Props for {@link PublicCvHero}. */
 interface PublicCvHeroProps {
@@ -26,31 +17,9 @@ interface PublicCvHeroProps {
     readonly onSetShareOpen: (isOpen: boolean) => void
 }
 
-/** Renders the unauthenticated top bar with brand lockup, language menu, and sign-in trigger. */
-export const PublicCvTopBar = (props: PublicCvTopBarProps) => {
-    const { topBar } = props
-    return (
-        <Cluster gap="row" align="center" justify="between">
-            <BrandLockup brand={topBar.brand} logoSrc={topBar.logoSrc} homeHref={topBar.homeHref} size="header" />
-            <Cluster gap="inline" align="center">
-                <LanguageMenu
-                    label={topBar.language.label}
-                    value={topBar.language.locale}
-                    options={topBar.language.options}
-                    isDisabled={topBar.language.isPending}
-                    onChange={props.onChooseLanguage}
-                />
-                <Button variant="border" onPress={props.onOpenSignIn}>
-                    {topBar.signIn}
-                </Button>
-            </Cluster>
-        </Cluster>
-    )
-}
-
 /** Renders the CV owner hero section with avatar, metadata and, once there is a line to show, the share sheet. */
 export const PublicCvHero = (props: PublicCvHeroProps) => (
-    <Stack gap="row">
+    <Cluster gap="row" align="center" justify="between" wrap>
         <Cluster gap="inline" align="center" wrap={false}>
             <Avatar
                 name={props.view.name}
@@ -73,20 +42,18 @@ export const PublicCvHero = (props: PublicCvHeroProps) => (
             </Stack>
         </Cluster>
         {props.view.total === 0 && !props.isLoading ? null : (
-            <Cluster gap="inline">
-                <ShareAction
-                    share={props.share}
-                    labels={props.labels}
-                    url={props.url}
-                    previewSrc={props.previewSrc}
-                    canShare={props.canShare}
-                    onShareNative={props.onShareNative}
-                    isPhone={props.isPhone}
-                    isShareOpen={props.isShareOpen}
-                    isLoading={props.isLoading}
-                    onSetShareOpen={props.onSetShareOpen}
-                />
-            </Cluster>
+            <ShareAction
+                share={props.share}
+                labels={props.labels}
+                url={props.url}
+                previewSrc={props.previewSrc}
+                canShare={props.canShare}
+                onShareNative={props.onShareNative}
+                isPhone={props.isPhone}
+                isShareOpen={props.isShareOpen}
+                isLoading={props.isLoading}
+                onSetShareOpen={props.onSetShareOpen}
+            />
         )}
-    </Stack>
+    </Cluster>
 )

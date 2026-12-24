@@ -1,0 +1,91 @@
+{
+  "mock": {
+    "ViewerRoles": {
+      "data": {
+        "viewerRoles": [
+          "TEACHER"
+        ]
+      }
+    },
+    "ReviewItem": {
+      "data": {
+        "reviewItem": {
+          "item": {
+            "itemId": "00000001-0000-4000-8000-000000000001",
+            "verificationCode": "SC-1",
+            "itemType": "project",
+            "part": "projects",
+            "output": "cv-line",
+            "subject": "idempotency",
+            "state": "verified",
+            "line": {
+              "vi": "Thiết kế khoá idempotency cho luồng thanh toán, chặn trừ tiền hai lần.",
+              "en": "Designed an idempotency key for the payment flow that prevents double charges."
+            },
+            "draftLine": null,
+            "evidence": [
+              {
+                "kind": "pr",
+                "ref": "pr-1",
+                "proofForm": null
+              },
+              {
+                "kind": "probe",
+                "ref": "probe-1",
+                "proofForm": null
+              }
+            ],
+            "grade": {
+              "result": "pass",
+              "criteria": [
+                {
+                  "criterion": "Đúng phạm vi",
+                  "level": 2
+                },
+                {
+                  "criterion": "Có số đo",
+                  "level": 1
+                }
+              ]
+            },
+            "defenseQuestions": [
+              "Khoá hết hạn thì sao?",
+              "Hai yêu cầu đến cùng lúc thì sao?"
+            ],
+            "dueAt": "2026-12-24T03:00:00.000Z",
+            "sla": "due-soon",
+            "teacherOnly": false,
+            "learnerHandle": "minhan",
+            "assigneeId": null,
+            "shownPublicly": false,
+            "revokedAt": null,
+            "returnNote": null,
+            "returnCount": 0,
+            "projectId": null,
+            "signature": null,
+            "updatedAt": "2026-12-21T03:00:00.000Z"
+          },
+          "history": [
+            {
+              "action": "submit",
+              "actorRole": "learner",
+              "at": "2026-12-20T02:00:00.000Z",
+              "fromState": "ai-graded",
+              "toState": "pending-review",
+              "note": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "type": "Bằng chứng không còn mở được.",
+      "into": "textarea"
+    },
+    {
+      "click": "button:has-text('Thu hồi dòng CV')"
+    }
+  ]
+}

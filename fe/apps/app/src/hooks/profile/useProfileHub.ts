@@ -142,7 +142,7 @@ export const useProfileHub = (): ProfileHubState => {
                 nameValue: data.displayName ?? "",
                 email: session.session?.email ?? "",
                 avatarUrl: data.avatarUrl,
-                avatarName: session.session?.email ?? "",
+                avatarName: data.displayName ?? session.session?.email ?? "",
                 goalTitle: data.goal?.title ?? null,
                 canSaveName: false,
                 isNew: data.displayName === null && data.avatarUrl === null,

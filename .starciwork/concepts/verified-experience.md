@@ -16,8 +16,9 @@ appoints, signs each item (owner: "AI chấm, thầy ký từng mục"). Only ve
 2. The AI fills the template only from evidence; a number the learner typed is never used, and no CV line says more than the evidence
    backs. The learner may reword within the template; the reviewer sees exactly the line and evidence that will be exported.
 3. The AI alone never makes an item verified. A reviewer never reviews their own item or a learner they mentor privately.
-4. Only Đã xác minh items count toward the profile, a path's done, the CV export and the hiring bridge; ai-graded and pending items
-   show to the learner as pending, never publicly.
+4. A pattern whose claim is still open is a row of the learner's list with no state: it is counted and shown under "Tất cả" and the
+   practice source, never under a state tab. Only Đã xác minh items count toward the profile, a path's done, the CV export and the
+   hiring bridge; ai-graded and pending items show to the learner as pending, never publicly.
 5. Every decision (approve, return, revoke, reassign) records the signer, role and time; return and revoke need a note
    (`CAREER_REVIEW_NOTE_REQUIRED`). Every state change is appended to an audit trail; nothing is edited in place.
 6. The teacher, or the signer with his approval, may revoke a verified item; profile, path progress and future exports drop it at

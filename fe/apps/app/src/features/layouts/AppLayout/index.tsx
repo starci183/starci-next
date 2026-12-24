@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
 import type { ReactNode, ReactElement } from "react"
-import { WorkspaceShell } from "@starci/grammar/common"
+import { Toaster, WorkspaceShell } from "@starci/grammar/common"
 import { AppHeader } from "@/components/blocks/AppHeader"
 import { AppSidebar } from "@/components/blocks/AppSidebar"
 import { SignInModal } from "@/features/overlays/SignInModal"
@@ -49,6 +49,7 @@ export const AppLayout = async (props: AppLayoutProps): Promise<ReactElement> =>
                 <>
                     {props.content}
                     <SignInModal />
+                    <Toaster label={t("toasts")} dismissLabel={t("toastDismiss")} />
                 </>
             }
         />

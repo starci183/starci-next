@@ -64,10 +64,7 @@ type PublicCvLabelsStepsItem = { readonly id: string; readonly label: string; re
 
 /** The fixed words of the public CV page. */
 export type PublicCvLabels = {
-    readonly brand: string
-    readonly logoSrc: string
     readonly homeHref: string
-    readonly signIn: string
     readonly signInHref: string
     readonly verifiedBy: string
     /** Stands in place of {@link verifiedBy} while the CV has no line. */
@@ -116,30 +113,6 @@ export type PublicCvShareLabels = {
     readonly targets: ReadonlyArray<PublicCvShareLabelsTargetsItem>
 }
 
-/** One language menu option in the public top bar. */
-export interface PublicCvLanguageOption {
-    readonly value: string
-    readonly label: string
-    readonly name: string
-}
-
-/** Language selector state for the public CV top bar. */
-export interface PublicCvLanguage {
-    readonly label: string
-    readonly locale: string
-    readonly isPending: boolean
-    readonly options: ReadonlyArray<PublicCvLanguageOption>
-}
-
-/** Public top bar branding and language atoms. */
-export interface PublicCvTopBarData {
-    readonly brand: string
-    readonly logoSrc: string
-    readonly homeHref: string
-    readonly signIn: string
-    readonly language: PublicCvLanguage
-}
-
 /** Resolved view data for {@link PublicCvBase}. */
 export interface PublicCvData {
     readonly slot: DataSlot<PublicCvScreenView>
@@ -154,8 +127,6 @@ export interface PublicCvData {
     readonly url: string
     readonly previewSrc: string
     readonly staticsBaseUrl: string
-    readonly topBar: PublicCvTopBarData
-    readonly isStandaloneNotFound?: boolean
 }
 
 /** Actions handled by {@link PublicCvBase}. */
@@ -165,8 +136,6 @@ export interface PublicCvHandlers {
     readonly showMore: () => void
     readonly setShareOpen: (isOpen: boolean) => void
     readonly shareNative: () => void
-    readonly chooseLanguage: (locale: string) => void
-    readonly openSignIn: () => void
 }
 
 /** Props for {@link PublicCvBase}. */

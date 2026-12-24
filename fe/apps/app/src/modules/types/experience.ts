@@ -99,7 +99,7 @@ export type ReviewQueueRowView = {
 }
 
 /** One reviewer appointment, in words. */
-export type ReviewerRowView = { readonly id: string; readonly title: string; readonly meta: string }
+type ReviewerRowView = { readonly id: string; readonly title: string; readonly meta: string }
 
 /** One tab of the review queue. */
 export type ReviewQueueTabView = {

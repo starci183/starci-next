@@ -14,8 +14,6 @@ import type {
 
 /** The words the hub is built with, resolved by the block from the `app.hub` catalog. */
 export type HubWords = {
-    /** The page subtitle, from the real number of learning parts ("5 learning parts, one streak"). */
-    readonly pageSubtitle: (count: number) => string
     readonly streakUnit: (count: number) => string
     readonly streakLine: (week: string, longest: number, freezes: number) => string
     readonly weekValue: (done: number, goal: number) => string
@@ -34,11 +32,9 @@ type HubScreenExperience = { readonly verified: number; readonly pendingLine: st
 
 /** The hub as it is drawn, every word resolved. */
 export type HubScreen = {
-    /** The page subtitle, counting the learning parts the read carries. */
-    readonly subtitle: string
     /** The first thing left today, or undefined when today is done. */
     readonly next: HubNextView | undefined
-    /** The caption of the today list: what keeps the streak. */
+    /** What keeps the streak: the line under the page's title while something is left today. */
     readonly todayTitle: string
     /** The things left today after the next one. */
     readonly today: ReadonlyArray<HubTodayRow>
@@ -51,12 +47,6 @@ export type HubScreen = {
 }
 
 type HubLabelSetSignedOut = { readonly title: string; readonly body: string; readonly action: string }
-type HubLabelSetGuide = {
-    readonly trigger: string
-    readonly title: string
-    readonly description: string
-    readonly close: string
-}
 
 /** The fixed words of the hub screen. */
 export type HubLabelSet = {
@@ -68,6 +58,5 @@ export type HubLabelSet = {
     readonly streak: HubStreakLabels
     readonly goal: HubGoalEditorLabels
     readonly experience: Omit<HubExperienceView, "verified" | "pendingLine">
-    readonly guide: HubLabelSetGuide
     readonly signedOut: HubLabelSetSignedOut
 }

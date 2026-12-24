@@ -5,7 +5,7 @@ import type { DeviceRow, DevicesLabels } from "@/modules/types"
 import { ApiFailure } from "@/modules/failure"
 
 /** Why a pairing step did not go through, as the screen words it; each comes from a stable error code, never a status. */
-export type PairingIssue = "none" | "codeNotFound" | "deviceLimit" | "other"
+export type PairingIssue = "none" | "codeIncomplete" | "codeNotFound" | "deviceLimit" | "other"
 
 /** The stable relay codes a pairing step answers, by the issue each one is. */
 const ISSUE_OF_CODE: Readonly<Record<string, PairingIssue>> = {
@@ -45,6 +45,12 @@ export const devicesNoticeOf = (t: DevicesTranslate, pairing: DevicePairing): st
     return ""
 }
 
+/** What is wrong with the typed code, said on its field: no pairing has it, or it is not whole when the learner confirms. */
+export const codeProblemOf = (t: DevicesTranslate, pairing: DevicePairing): string | undefined => {
+    if (pairing.isCodeUnknown) return t("error.codeNotFound")
+    return pairing.issue === "codeIncomplete" ? t("error.codeIncomplete") : undefined
+}
+
 /** Converts paired devices into display rows. */
 export const pairedDevicesOf = (
     t: DevicesTranslate,
@@ -75,7 +81,23 @@ export const pairedDevicesOf = (
 export const canUpgrade = (allowance: RelayDeviceAllowance): boolean =>
     allowance.deviceLimit < allowance.premiumDeviceLimit
 
-/** The line under the title: the machines used out of the limit the server states, and what the CLI does. */
+/**
+ * Why no further machine can be paired: the largest plan is full. On the free plan the command stays, since the dialog behind
+ * it is the way to Premium, so there is no reason to say.
+ */
+export const fullReasonOf = (
+    t: DevicesTranslate,
+    count: number,
+    allowance: RelayDeviceAllowance | undefined,
+): string | undefined =>
+    allowance === undefined || canUpgrade(allowance) || count < allowance.deviceLimit
+        ? undefined
+        : t("captionFull", { limit: allowance.deviceLimit })
+
+/**
+ * The line under the title: the machines used out of the limit the server states, and what the CLI does. With no place left it
+ * says why the command beside it is off and what frees a place.
+ */
 export const metaOf = (
     t: DevicesTranslate,
     count: number | undefined,
@@ -83,14 +105,15 @@ export const metaOf = (
 ): string =>
     count === undefined || allowance === undefined
         ? t("pageSub")
-        : t("metaDevices", {
+        : (fullReasonOf(t, count, allowance) ??
+          t("metaDevices", {
               count,
               limit: allowance.deviceLimit,
               plan: canUpgrade(allowance) ? t("planFree") : t("planPremium"),
               text: t("pageSub"),
-          })
+          }))
 
-/** The words under the list: how many places are left, and what Premium adds; none until the server said the limits. */
+/** The words under the list: how many places are left, and what Premium adds; none until the server said the limits, and none when no place is left (the line under the title says that). */
 export const captionOf = (
     t: DevicesTranslate,
     count: number,
@@ -99,7 +122,7 @@ export const captionOf = (
     if (allowance === undefined) return undefined
     const { deviceLimit: limit, premiumDeviceLimit: premium } = allowance
     if (canUpgrade(allowance)) return t("captionFree", { limit, premium })
-    return count >= limit ? t("captionFull", { limit }) : t("captionLeft", { left: limit - count, limit })
+    return count >= limit ? undefined : t("captionLeft", { left: limit - count, limit })
 }
 
 /** The notice of a pairing the plan has no room for, in the limits the server states. */
@@ -125,8 +148,12 @@ export const devicesLabelsOf = (t: DevicesTranslate, allowance: RelayDeviceAllow
     online: t("online"),
     offline: t("offline"),
     revoke: t("revoke"),
+    revokeTitle: (name) => t("revokeTitle", { name }),
+    revokeText: t("revokeText"),
+    revokeConfirm: t("revokeConfirm"),
+    revokeKeep: t("revokeKeep"),
     rulesTitle: t("rulesTitle"),
-    installTitle: t("install.title"),
+    tasksTitle: t("tasks.title"),
     installErrorsTitle: t("install.errorsTitle"),
     guideLabel: t("guideLabel"),
     connectMoreTitle: t("connectMoreTitle"),
@@ -136,7 +163,6 @@ export const devicesLabelsOf = (t: DevicesTranslate, allowance: RelayDeviceAllow
     dialogTitle: t("connectTitle"),
     codeLabel: t("codeLabel"),
     codePlaceholder: t("codePlaceholder"),
-    codeUnknown: t("error.codeNotFound"),
     previewName: t("previewName"),
     previewSystem: t("previewSystem"),
     previewExpires: t("previewExpires"),

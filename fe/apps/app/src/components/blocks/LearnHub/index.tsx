@@ -6,7 +6,6 @@ import { useSession } from "@/hooks/auth"
 import { hubScreenOf, isGoalInvalid, useHubLabels, useHubWords } from "@/hooks/hub"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useMutateStreakGoalSwr, useQueryLearnerHubSwr, useQueryStreakSwr } from "@/hooks/swr"
-import { useAppGuideStore } from "@/hooks/zustand/appGuide"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot } from "@/modules/types"
 import { HUB_PLACEHOLDER, LearnHubBase, type HubScreenView } from "./component"
@@ -32,8 +31,6 @@ export const LearnHub = () => {
     const [choice, setChoice] = useState<string | undefined>(undefined)
     const [status, setStatus] = useState("")
     const labels = useHubLabels(status)
-    const isGuideOpen = useAppGuideStore((state) => state.isOpen)
-    const setGuideOpen = useAppGuideStore((state) => state.setOpen)
     const chosen = choice ?? String(read.data?.streak.week.goal ?? DEFAULT_GOAL)
     const save = async (): Promise<void> => {
         try {
@@ -61,7 +58,6 @@ export const LearnHub = () => {
                     signInHref: APP_ROUTES.signIn,
                 },
                 goal: { isOpen: isGoalOpen, value: chosen, isPending: write.isMutating },
-                isGuideOpen,
             }}
             on={{
                 retry: () => void read.mutate(),
@@ -71,7 +67,6 @@ export const LearnHub = () => {
                 },
                 goalChoose: setChoice,
                 goalSave: () => void save(),
-                guideOpenChange: setGuideOpen,
             }}
         />
     )

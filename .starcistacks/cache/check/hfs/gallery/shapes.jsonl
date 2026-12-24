@@ -59,6 +59,7 @@
 {"data":{},"findings":[],"hash":"c6902fdc1bb00bc4fe3ce89d5d83532fad26c3bac1d181b2f327041eee856108","path":"gallery/shapes/overlays/ConnectAiCreate/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"49d231cc649dc08c1a4db35c561082eb8b9c3942fb16c4745f0c90987eb38381","path":"gallery/shapes/overlays/ConnectAiRevokeConfirm/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"99a164599fbbfd951a0c7b51449c22dbdf5d46c33160e764e4c4e17db55365e3","path":"gallery/shapes/overlays/DevicesPairConnect/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"19c3543d67352334c53653635351715069649deb7f6bd873a50231e8be67a624","path":"gallery/shapes/overlays/DevicesPairRevoke/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8e0cf29b313ec68bc09d7fe4f9ff6e2d547f4264570cf70c82881c35e9da90d9","path":"gallery/shapes/overlays/ExperienceListEdit/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c3fd37e19ae91c43131185bb72f5f080500f68c3d212e2e0c5ff9fa05f7bee5b","path":"gallery/shapes/overlays/ExperienceListSendConfirm/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4e8649a736916c66021c4185488b2277a5c0c032561aa1da2e659f64d80b866c","path":"gallery/shapes/overlays/HarnessBuildBindRepo/shape.yaml","step":"file-rules"}
@@ -75,8 +76,10 @@
 {"data":{},"findings":[],"hash":"2224cdaadbe542186e7184ef339e39756c3d1fd0742fad093d88df12b7272372","path":"gallery/shapes/overlays/ProjectDetailDeploy/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"33894e1d6052b617abde76706c5a216b9a0d406545ca4867d4052329d1311875","path":"gallery/shapes/overlays/ProjectDetailRepo/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8cfe78ee2179bb3a5f9f7e51708ab60e5fc2b0f0e39604802f0f0007154df707","path":"gallery/shapes/overlays/PublicCvShare/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"eff2bca9d296cc392d6c5f0234e5415c208130aac373d92b23bff177a2f51530","path":"gallery/shapes/overlays/ReviewItemRevoke/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6c525c87b4ca26d95ad834db4dba8f246e384839c4e18020d2e63ded91e3ac3d","path":"gallery/shapes/overlays/ReviewQueueAppoint/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"751324fd868c312abf92fc5e2551a2e91933ea8cace3e5f2e2af750df144699d","path":"gallery/shapes/overlays/ReviewQueueAssign/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"d4fc1f3defea68666e91cc97214e7aaa41e6f068cb068e82c90cee27eafdc2bf","path":"gallery/shapes/overlays/ReviewQueueEndReviewer/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f18c6799b60e2379859ceb0b743d07646395005c3fa51be54c70463428a61b71","path":"gallery/shapes/overlays/ReviewTodayGoal/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b452027ebc2847f227c551c61ad2aaa12833a556af19353ab15705569f1b7fe2","path":"gallery/shapes/overlays/SignInModal/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6ea9ce252ff5eab69b725e765db0d6f38c15bf3b8ca51e8387639340abc9fecb","path":"gallery/shapes/pages/AppErrorPage/shape.yaml","step":"file-rules"}
