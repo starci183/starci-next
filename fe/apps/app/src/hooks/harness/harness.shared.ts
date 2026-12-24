@@ -1,14 +1,16 @@
-import type { PageHeaderContent } from "@starci/grammar/common"
+import type { PageHeaderContent, InlineStatusState } from "@starci/grammar/common"
 import { HARNESS_ROUTES } from "@/modules/routes"
-import type {
-    HarnessE2eOutcome,
-    HarnessOutlineEntry,
-    HarnessPart,
-    HarnessProbeView,
-    HarnessStageView,
-    HarnessSectionView,
-    HarnessTool,
-    HarnessVerdict,
+import {
+    HARNESS_TOOLS,
+    type HarnessE2eOutcome,
+    type HarnessOutlineEntry,
+    type HarnessPart,
+    type HarnessProbeView,
+    type HarnessStageView,
+    type HarnessSectionView,
+    type HarnessTool,
+    type HarnessVerdict,
+    type HarnessUseToolOption,
 } from "@/modules/types"
 
 /** The tab of the harness band the reader is on: the hub or one of the three parts. */
@@ -93,28 +95,38 @@ const TAB_ORDER: ReadonlyArray<HarnessTab> = ["overview", "build", "use", "docs"
 export const outlineOf = (sections: ReadonlyArray<HarnessSectionView>): ReadonlyArray<HarnessOutlineEntry> =>
     sections.map((section) => ({ id: section.id, label: section.title, href: `#${section.id}` }))
 
-type OutcomeTone = "success" | "danger" | "muted"
-/** The tone a badge takes for each e2e outcome. */
-export const OUTCOME_TONES: Readonly<Record<HarnessE2eOutcome, OutcomeTone>> = {
-    green: "success",
-    red: "danger",
-    untested: "muted",
-    running: "success",
+/** The run state of each e2e outcome; an untested one has none. */
+export const OUTCOME_STATES: Readonly<Record<HarnessE2eOutcome, InlineStatusState | undefined>> = {
+    green: "done",
+    red: "error",
+    untested: undefined,
+    running: "running",
 }
 
-type ProbeTone = "success" | "danger" | "muted"
-/** The tone a badge takes for each probe outcome. */
-export const PROBE_TONES: Readonly<Record<HarnessProbeView["outcome"], ProbeTone>> = {
-    pass: "success",
-    fail: "danger",
-    skipped: "muted",
+/** The run state of each probe outcome; a skipped one has none. */
+export const PROBE_STATES: Readonly<Record<HarnessProbeView["outcome"], InlineStatusState | undefined>> = {
+    pass: "done",
+    fail: "error",
+    skipped: undefined,
 }
 
-type VerdictTone = "success" | "danger" | "warning" | "muted"
-/** The tone a badge takes for each verdict of a trial. */
-export const VERDICT_TONES: Readonly<Record<HarnessVerdict, VerdictTone>> = {
-    clean: "success",
-    shortcut: "danger",
-    incomplete: "warning",
-    untested: "muted",
+/** The run state of each verdict of a trial; an untested one has none. */
+export const VERDICT_STATES: Readonly<Record<HarnessVerdict, InlineStatusState | undefined>> = {
+    clean: "done",
+    shortcut: "error",
+    incomplete: "waiting",
+    untested: undefined,
 }
+
+/** The tool a picker value names; anything else is the first tool. */
+export const toolOf = (value: string): HarnessTool => HARNESS_TOOLS.find((each) => each === value) ?? "claude"
+
+/** The logo of each tool, by its name in the Core set. */
+const TOOL_LOGOS: Readonly<Record<HarnessTool, HarnessUseToolOption["logo"]>> = { claude: "claude", codex: "openai" }
+
+/** The tools of the picker, each with its logo. */
+export const toolOptionsOf = (common: HarnessCommonLabels): ReadonlyArray<HarnessUseToolOption> =>
+    HARNESS_TOOLS.map((tool) => ({ value: tool, label: common.tools[tool], logo: TOOL_LOGOS[tool] }))
+
+/** The tool that is not the one in use. */
+export const otherToolOf = (tool: HarnessTool): HarnessTool => (tool === "claude" ? "codex" : "claude")

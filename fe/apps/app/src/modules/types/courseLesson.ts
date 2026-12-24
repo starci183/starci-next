@@ -1,3 +1,4 @@
+import type { AlertAction } from "@starci/grammar/common"
 import type {
     CourseArchitectureLabels,
     CourseArchitectureRailView,
@@ -125,4 +126,34 @@ export interface CourseLessonHandlers {
 export interface CourseLessonBaseProps {
     readonly props: CourseLessonData
     readonly on: CourseLessonHandlers
+}
+
+/** The one way out a page notice offers: the plans, the page it names, or else putting the notice away. */
+export const noticeActionOf = (notice: CourseLessonNoticeView, base: CourseLessonBaseProps): AlertAction => {
+    const { action } = notice
+    if (action !== undefined && notice.isPlans) return { label: action.label, href: base.props.plansHref }
+    const { page } = action ?? { page: undefined }
+    if (action !== undefined && page !== undefined) {
+        return { label: action.label, onAction: () => base.on.openPage(page, action.caseId) }
+    }
+    return { label: base.props.labels.dismiss, onAction: base.on.dismissHint }
+}
+
+/**
+ * The header's next command is filled only while nothing on the page claims the reader first: a page that came too early (its notice
+ * holds the way back), a setup whose lab is not built yet (the build button is the task) and a loop with a case still to pass leave it bordered.
+ */
+export const nextVariantOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): "primary" | "border" => {
+    if (view.missing !== undefined) return "border"
+    const { lab } = props.props.lab
+    if (
+        view.page === "setup" &&
+        "items" in lab &&
+        lab.items.body.shape === "setup" &&
+        lab.items.body.ready === undefined
+    )
+        return "border"
+    if ((view.page === "happy" || view.page === "unhappy") && view.loop.cases.some((each) => each.status !== "green"))
+        return "border"
+    return "primary"
 }

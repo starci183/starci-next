@@ -1,11 +1,14 @@
 import { isValidElement, type ReactNode } from "react"
-import { Alert, EmptyNotice } from "@starci/grammar/common"
+import { EmptyNotice, type IconSource } from "@starci/grammar/common"
+
+/** Why a read failed: the `ReadFailure` of @starci/next-data less `forbidden`, which is its own status. */
+export type SlotFailure = "failed" | "offline" | "missing"
 
 /** One read's exclusive status; only a settled ready slot carries items, and revalidation keeps its settled drawing. */
 export type DataSlot<T> =
     | { readonly isLoading: true }
     | { readonly isForbidden: true }
-    | { readonly isError: true }
+    | { readonly isError: true; readonly reason?: SlotFailure }
     | { readonly isEmpty: true; readonly isValidating?: boolean }
     | { readonly items: T; readonly isValidating?: boolean }
 
@@ -46,14 +49,22 @@ export type SlotViewProps<T, H = ReactNode, A = ReactNode> = {
     readonly labels: SlotLabels
     /** A secondary slot disappears on a refusal; a primary slot says so in place. */
     readonly forbidden?: "hide" | "notice"
-    /** Drawn under the forbidden notice of a primary slot: the way out (a link to the plans). */
-    readonly forbiddenAction?: ReactNode
+    /** The way out of a primary slot's forbidden notice (sign in, the plans), drawn as the notice's own action. */
+    readonly forbiddenAction?: SlotEmptyAction
     /** Resolved supporting copy for the primary forbidden notice. */
     readonly forbiddenDescription?: string
     /** Resolved supporting copy for the failure notice. */
     readonly errorDescription?: string
     /** Resolved supporting copy for the empty notice. */
     readonly emptyDescription?: string
+    /** The mark of the empty notice: the icon the subject has in the menu. */
+    readonly emptyIconSource?: IconSource
+    /** Where the empty notice stands: a region of a page (default), or the whole page that has never held anything. */
+    readonly emptyScope?: "region" | "page"
+    /** The one next step an empty notice invites. */
+    readonly emptyAction?: SlotEmptyAction
+    /** Set on the page's main read, the one the page cannot stand without: its failure or refusal is drawn at page size, under the page header. */
+    readonly scope?: "page"
     /** Re-runs exactly the read that failed. */
     readonly onRetry?: () => void
     /** The ready tree, drawn once with the placeholder while the first read loads (`render(placeholder, true)`). */
@@ -83,38 +94,70 @@ export type SlotParts<H = ReactNode, A = ReactNode> = {
     readonly isLoading: boolean
 }
 
+/** The one action of an empty notice: a place to go or a thing to do. */
+export type SlotEmptyAction =
+    | { readonly label: string; readonly href: string }
+    | { readonly label: string; readonly onPress: () => void }
+
 type DescriptionOf = { readonly description?: string }
 
 /** The words under a notice, when the block supplies them. */
 const descriptionOf = (description: string | undefined): DescriptionOf =>
     description === undefined ? {} : { description }
 
-/** The forbidden recipe either collapses the secondary region or keeps its exit action visible. */
+const scopeOf = (scope: "page" | undefined) => (scope === undefined ? {} : { scope })
+
+/** Where the action of an empty notice leads. */
+const emptyActionOf = (action: SlotEmptyAction | undefined) => {
+    if (action === undefined) return {}
+    return "href" in action
+        ? { actionLabel: action.label, actionHref: action.href }
+        : { actionLabel: action.label, onAction: action.onPress }
+}
+
+/** A forbidden secondary region collapses; a primary one says so, with its way out inside the notice. */
 const forbiddenNotice = (
-    props: Pick<SlotViewProps<unknown>, "forbidden" | "forbiddenAction" | "forbiddenDescription" | "labels">,
+    props: Pick<SlotViewProps<unknown>, "forbidden" | "forbiddenAction" | "forbiddenDescription" | "labels" | "scope">,
 ): ReactNode => {
     if (props.forbidden === "hide") return null
     return (
-        <>
-            <EmptyNotice message={props.labels.forbidden} {...descriptionOf(props.forbiddenDescription)} />
-            {props.forbiddenAction}
-        </>
+        <EmptyNotice {...scopeOf(props.scope)} isError reason="forbidden" message={props.labels.forbidden} {...descriptionOf(props.forbiddenDescription)} {...emptyActionOf(props.forbiddenAction)} />
     )
 }
 
-/** The failed read keeps its own retry and supporting copy. */
-const errorNotice = (props: Pick<SlotViewProps<unknown>, "errorDescription" | "labels" | "onRetry">): ReactNode => (
-    <Alert
-        tone="negative"
-        title={props.labels.error}
+/** A failed read, drawn in the region's own place (or at page size for the page's main read); a thing that is gone offers no retry, asking again gives the same answer. */
+const errorNotice = (
+    props: Pick<SlotViewProps<unknown>, "errorDescription" | "labels" | "onRetry" | "scope">,
+    reason: SlotFailure | undefined,
+): ReactNode => (
+    <EmptyNotice
+        {...scopeOf(props.scope)}
+        isError
+        {...(reason === undefined ? {} : { reason })}
+        message={props.labels.error}
         {...descriptionOf(props.errorDescription ?? props.labels.errorDescription)}
-        {...(props.onRetry === undefined ? {} : { action: { label: props.labels.retry, onAction: props.onRetry } })}
+        {...(props.onRetry === undefined || reason === "missing"
+            ? {}
+            : { actionLabel: props.labels.retry, onAction: props.onRetry })}
     />
 )
 
+/** The subject's own mark, at the scope the notice stands at. */
+const emptyMedia = (props: Pick<SlotViewProps<unknown>, "emptyIconSource" | "emptyScope">) => {
+    const media = props.emptyIconSource === undefined ? {} : { media: { icon: props.emptyIconSource } }
+    return props.emptyScope === "page" ? ({ scope: "page", ...media } as const) : media
+}
+
 /** The empty notice of a read that settled with nothing to draw. */
-const emptyNotice = (props: Pick<SlotViewProps<unknown>, "emptyDescription" | "labels">): ReactNode => (
-    <EmptyNotice message={props.labels.empty} {...descriptionOf(props.emptyDescription)} />
+const emptyNotice = (
+    props: Pick<SlotViewProps<unknown>, "emptyAction" | "emptyDescription" | "emptyIconSource" | "emptyScope" | "labels">,
+): ReactNode => (
+    <EmptyNotice
+        message={props.labels.empty}
+        {...descriptionOf(props.emptyDescription)}
+        {...emptyMedia(props)}
+        {...emptyActionOf(props.emptyAction)}
+    />
 )
 
 /**
@@ -148,7 +191,7 @@ export const SlotView = <T, H = ReactNode, A = ReactNode>(props: SlotViewProps<T
     }
     if ("isLoading" in slot) return parts(props.render(props.placeholder, true), props.placeholder, true)
     if ("isForbidden" in slot) return parts(forbiddenNotice(props), undefined, false)
-    if ("isError" in slot) return parts(errorNotice(props), undefined, false)
+    if ("isError" in slot) return parts(errorNotice(props, slot.reason), undefined, false)
     if ("isEmpty" in slot) return parts(emptyNotice(props), undefined, false)
     return parts(props.render(slot.items, false), slot.items, false)
 }

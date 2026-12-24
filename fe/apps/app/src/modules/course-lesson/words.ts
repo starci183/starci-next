@@ -4,17 +4,17 @@ import type { CourseNarrationWords } from "./narration"
 type CourseLoopWordsLockedNote = { readonly happy: string; readonly firstQuestion: string; readonly question: string }
 
 type CourseLoopWordsPredict = {
-        readonly guessed: (guess: string) => string
-        readonly told: (guess: string, actual: string) => string
-        readonly toldOnly: (actual: string) => string
-    }
+    readonly guessed: (guess: string) => string
+    readonly told: (guess: string, actual: string) => string
+    readonly toldOnly: (actual: string) => string
+}
 
 type CourseLoopWordsTimeline = {
-        readonly title: string
-        readonly kind: Readonly<Record<"request" | "response" | "chaos" | "db", string>>
-        readonly failed: string
-        readonly noResponse: string
-    }
+    readonly title: string
+    readonly kind: Readonly<Record<"request" | "response" | "chaos" | "db", string>>
+    readonly failed: string
+    readonly noResponse: string
+}
 
 /** The words of a loop page that depend on the case or on the record. */
 export type CourseLoopWords = {
@@ -81,6 +81,8 @@ export type CoursePatternWords = {
     readonly openLabel: string
     /** The progress card in the rail: its title, the command to the submission and what finishing means under it. */
     readonly labTitle: string
+    /** The card's title once the submission passed. */
+    readonly labPassedTitle: string
     readonly labStart: string
     readonly labCaption: (total: number) => string
     /** Who narrates and who asks (lessons.md §9). */
@@ -102,24 +104,22 @@ type ParamsInput3 = { readonly port: number; readonly tech: string; readonly db:
 type ParamsInput = { readonly path: string; readonly service: string; readonly requests: number }
 
 type CourseArchitectureWordsRail = {
-        readonly title: string
-        readonly kindLabel: string
-        readonly kindMicro: string
-        readonly kindSingle: string
-        readonly talkLabel: string
-        readonly talkHttp: string
-        readonly languageLabel: string
-        readonly hostLabel: string
-        readonly hostDocker: string
-        readonly servicesTitle: string
-        readonly depsTitle: string
-        /** `:4001 · Express · database orders`. */
-        readonly serviceLine: (params: ParamsInput3) => string
-        /** ` · dung Redis`, appended when the service uses a dependency. */
-        readonly uses: (names: string) => string
-        /** `Chay 2 ca happy path voi code nay`. */
-        readonly caption: (happy: number) => string
-    }
+    readonly title: string
+    readonly kindLabel: string
+    readonly kindMicro: string
+    readonly kindSingle: string
+    readonly talkLabel: string
+    readonly talkHttp: string
+    readonly languageLabel: string
+    readonly hostLabel: string
+    readonly hostDocker: string
+    readonly servicesTitle: string
+    readonly depsTitle: string
+    /** `:4001 · Express · database orders`. */
+    readonly serviceLine: (params: ParamsInput3) => string
+    /** ` · dung Redis`, appended when the service uses a dependency. */
+    readonly uses: (names: string) => string
+}
 
 /** The words of the Architecture page that depend on the record (lessons.md §7, §8: Vietnamese sentences, English engineering terms). */
 export type CourseArchitectureWords = {
@@ -161,19 +161,21 @@ type CourseAuditWordsPathImpact = { readonly high: string; readonly medium: stri
 type CourseAuditWordsStatus = { readonly open: string; readonly fixed: string; readonly deferred: string }
 
 type CourseAuditWordsRail = {
-        readonly title: string
-        readonly findingsOpen: string
-        readonly findingsFixed: string
-        readonly lint: string
-        readonly edit: string
-        readonly casesHigh: string
-        readonly casesMedium: string
-        readonly casesLow: string
-        readonly mechanical: string
-        readonly checked: string
-        readonly readerTitle: string
-        readonly prerequisitesTitle: string
-    }
+    readonly title: string
+    readonly findingsOpen: string
+    readonly findingsFixed: string
+    readonly lint: string
+    readonly edit: string
+    readonly casesHigh: string
+    readonly casesMedium: string
+    readonly casesLow: string
+    readonly mechanical: string
+    readonly checked: string
+    /** A record's day in the learner's language. */
+    readonly day: (iso: string) => string
+    readonly readerTitle: string
+    readonly prerequisitesTitle: string
+}
 
 /**
  * The words the dev-only Audit tab's builders map the record's codes onto (owner 2026-11-28): the verdicts, the finding kinds and statuses,

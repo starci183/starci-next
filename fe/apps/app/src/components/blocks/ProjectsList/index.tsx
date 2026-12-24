@@ -5,26 +5,12 @@ import { projectRowsOf, projectsFiguresOf } from "@/hooks/projects"
 import { loadingSlot, mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { type ProjectsRead, useQueryProjectCatalogSwr, useQueryProjectsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { staticsBase } from "@/modules/config"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot } from "@/modules/types"
 import { PROJECTS_LIST_PLACEHOLDER, ProjectsListBase, type ProjectsListView } from "./component"
 
 /** The states of the latest CI run a project can be in. */
 const CI_STATES = ["none", "passed", "failed"] as const
-
-/** The project name the new-project screen puts in its init command before the learner types one. */
-const SAMPLE_NAME = "my-project"
-
-/**
- * The command that adds the `starci/` folder to a repository: the first command line ("$ ...") of the new-project init log, so the
- * list and the new-project screen show one command, with the sample name in place of `{name}`.
- */
-const addCommandOf = (raw: unknown): string => {
-    const lines = Array.isArray(raw) ? raw.filter((line): line is string => typeof line === "string") : []
-    const command = lines.find((line) => line.startsWith("$ ")) ?? ""
-    return command.slice(2).replaceAll("{name}", SAMPLE_NAME)
-}
 
 /** The connected projects screen: reads the learner's projects and the milestone titles, and words the ribbon, every row and the command that adds the next repo. */
 export const ProjectsList = () => {
@@ -48,8 +34,24 @@ export const ProjectsList = () => {
             progress: (proved, count) => t("list.progress", { proved, count }),
         }),
     }))
+    const withAlert = mapSlot(mapped, (view): ProjectsListView => {
+        const failed = view.rows.filter((row) => row.ciState === "error")
+        const first = failed[0]
+        if (first === undefined) return view
+        return {
+            ...view,
+            ciAlert: {
+                title:
+                    failed.length > 3
+                        ? t("list.ciFailedMany", { count: failed.length })
+                        : t("list.ciFailed", { names: failed.map((row) => row.name).join(", ") }),
+                action: t("list.ciFailedOpen", { name: first.name }),
+                href: first.href,
+            },
+        }
+    })
     const slot: DataSlot<ProjectsListView> =
-        "isEmpty" in mapped ? { items: { figures: PROJECTS_LIST_PLACEHOLDER.figures, rows: [] } } : mapped
+        "isEmpty" in withAlert ? { items: { figures: PROJECTS_LIST_PLACEHOLDER.figures, rows: [] } } : withAlert
     return (
         <ProjectsListBase
             props={{
@@ -78,9 +80,9 @@ export const ProjectsList = () => {
                     copy: t("list.copy"),
                     copied: t("list.copied"),
                     copyFailed: t("list.copyFailed"),
+                    ciFailedText: t("list.ciFailedText"),
                 },
-                addCommand: addCommandOf(t.raw("new.initLog")),
-                staticsBaseUrl: staticsBase(),
+                addCommand: t("new.initCommand"),
             }}
             on={{ retry: () => void read.mutate() }}
         />

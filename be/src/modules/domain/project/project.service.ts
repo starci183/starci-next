@@ -105,13 +105,19 @@ export class ProjectService {
         return { project, ciSecret: secret }
     }
 
-    /** Changes the name, topic, language, stack, repository or deployed address of a project and answers it. */
+    /**
+     * Changes the name, topic, language, stack, repository or deployed address of a project and answers it. An empty repository
+     * address removes the repository with its CI binding in the same statement; a project that was bound also gets a new CI secret
+     * there, so a report signed for the removed repository is refused.
+     */
     async update(params: UpdateProjectParams): Promise<ProjectSummaryView> {
         const entity = await this.ownedProjectEntity(params.learnerId, params.projectId)
-        const repository = githubRepositoryOf(params.repoUrl)
-        const nextRepo = repository ?? entity.githubRepository
-        const nextRepoId =
-            repository === null || repository === entity.githubRepository ? entity.githubRepositoryId : null
+        const repoUrl = repoUrlOf(params.repoUrl)
+        const repository = githubRepositoryOf(repoUrl)
+        const isRepoKept = params.repoUrl === null
+        const nextRepo = isRepoKept ? entity.githubRepository : repository
+        const nextRepoId = nextRepo !== null && nextRepo === entity.githubRepository ? entity.githubRepositoryId : null
+        const isUnbound = nextRepo === null && entity.githubRepository !== null
         await this.entityManager.update(
             ProjectEntity,
             { projectId: entity.projectId, learnerId: entity.learnerId },
@@ -123,10 +129,11 @@ export class ProjectService {
                         ? entity.language
                         : optionalTextOf(params.language, "language", INPUT_LIMITS.language),
                 stack: params.stack === null ? entity.stack : optionalTextOf(params.stack, "stack", INPUT_LIMITS.stack),
-                repoUrl: params.repoUrl === null ? entity.repoUrl : repoUrlOf(params.repoUrl),
+                repoUrl: isRepoKept ? entity.repoUrl : repoUrl,
                 deployedUrl: await this.deployedUrlChecked(params.deployedUrl, entity.deployedUrl),
                 githubRepository: nextRepo,
                 githubRepositoryId: nextRepoId,
+                ...(isUnbound ? { ciSecret: newCiSecret() } : {}),
                 updatedAt: this.clock.now(),
             },
         )

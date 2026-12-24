@@ -1,6 +1,6 @@
 # Viblo samples: 50 bài đã đọc (2026-11-24)
 
-Nguồn cho [viet-dev-blog-voice.md](viet-dev-blog-voice.md). Đọc bằng trình duyệt có sẵn, không đăng nhập, không bình luận.
+Nguồn cho [voice.md](../shared/voice.md). Đọc bằng trình duyệt có sẵn, không đăng nhập, không bình luận.
 44 bài lấy từ https://viblo.asia/newest (trang 1–7, đăng trong khoảng 20–24/11/2026), 6 bài từ https://viblo.asia/editors-choice (2024)
 để có thêm system design, phỏng vấn và giọng hài cũ của cộng đồng. Bỏ qua bài tiếng Anh, tiếng Nhật, tiếng Trung và series HTML/CSS
 toàn tiêu đề dài kiểu SEO.

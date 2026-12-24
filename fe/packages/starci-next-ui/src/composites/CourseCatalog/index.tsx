@@ -2,6 +2,7 @@ import { Grid, SearchField, Section, Stack } from "@starci/grammar/common"
 import { KnowledgeLanes } from "@starci/grammar/core/ext/graph"
 import { ArtImage } from "../../leaves/Art"
 import { itemOf } from "./items"
+import { Unlisted } from "./Unlisted"
 import type {
     CourseCatalogGroupView,
     CourseCatalogLabels,
@@ -50,7 +51,7 @@ type LessonGroupProps = {
 }
 
 /**
- * One cluster's list section: its head (the English name, the count and the Free or Premium chip) over its rows. A cluster with a picture
+ * One cluster's list section: its head (the English name, the count and Free or Premium as plain words) over its rows. A cluster with a picture
  * stands beside it as a compact Grammar `main-rail` (the picture in the leading compact rail, framed at Grammar `Image` compact measure); once the
  * catalog is too narrow for two tracks the rail goes first, so on a phone the picture sits above the head. Without a picture the section is
  * drawn alone, as before. The search filter drops a whole group, so a hidden section hides its picture too.
@@ -62,7 +63,7 @@ const LessonGroup = (props: LessonGroupProps) => {
             kind="list"
             title={group.title}
             count={group.lessons.length}
-            {...(group.free === undefined ? {} : { fact: group.free ? labels.free : labels.premium })}
+            {...(group.free === undefined ? {} : { meta: group.free ? labels.free : labels.premium })}
             empty={labels.search.noMatch}
             items={group.lessons.map((lesson) => itemOf(lesson, labels))}
         />
@@ -84,7 +85,7 @@ const LessonGroup = (props: LessonGroupProps) => {
 
 type LessonGroupsProps = Pick<
     CourseCatalogProps,
-    "roadmap" | "groups" | "labels" | "query" | "onShowMap" | "isLoading"
+    "roadmap" | "groups" | "labels" | "query" | "onQueryChange" | "onShowMap" | "isLoading"
 >
 
 /** The lessons view: one list section per cluster that holds a matching lesson, then the line that opens the map. */
@@ -96,15 +97,8 @@ const LessonGroups = (props: LessonGroupsProps) => {
     const groups = props.groups.filter((group) => group.lessons.length > 0)
     return (
         <Stack gap="section">
-            {isLoading || groups.length === 0 ? (
-                // While loading, the placeholder rows; with nothing to show, the list's own empty line (no lesson yet, or no match).
-                <Section
-                    kind="list"
-                    ariaLabel={labels.listLabel}
-                    isLoading={isLoading}
-                    empty={searching ? labels.search.noMatch : labels.lessonsEmpty}
-                    items={props.groups.flatMap((group) => group.lessons.map((lesson) => itemOf(lesson, labels)))}
-                />
+            {groups.length === 0 || isLoading ? (
+                <Unlisted {...props} />
             ) : (
                 groups.map((group) => <LessonGroup key={group.id} group={group} labels={labels} />)
             )}
@@ -131,7 +125,7 @@ const LessonGroups = (props: LessonGroupsProps) => {
  * The Essentials catalog: one search bar (Grammar `SearchField` as the region's
  * `filter`), the query kept across the tabs, over one of the two views:
  * - `lessons` (the default): the lessons by cluster, one list per cluster in the graph's drawing order, titled with its English name, its
- *   count and its Free or Premium chip, its category picture beside the head when the cluster has one; each row with what to learn first and the learner's progress; a last line counts the concepts still
+ *   count and Free or Premium as plain words, its category picture beside the head when the cluster has one; each row with what to learn first and the learner's progress; a last line counts the concepts still
  *   to come and opens the map (hidden while searching);
  * - `map`: the whole concept graph as Grammar's `KnowledgeLanes`, a lane per cluster and a column per learning step, a ready concept
  *   opening its lesson; the query selects its first matching concept (the page sets `selectedId`).
@@ -178,6 +172,7 @@ export const CourseCatalog = (props: CourseCatalogProps) => {
                     groups={props.groups}
                     labels={props.labels}
                     query={props.query}
+                    onQueryChange={props.onQueryChange}
                     onShowMap={props.onShowMap}
                     isLoading={isLoading}
                 />

@@ -1,0 +1,40 @@
+{
+  "mock": {
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true,
+          "premiumUntil": "2027-06-01T00:00:00Z",
+          "lastRail": null
+        }
+      }
+    },
+    "Projects": {
+      "data": {
+        "projects": []
+      }
+    },
+    "ProjectCatalog": {
+      "data": {
+        "projectCatalog": {
+          "milestones": [
+            {
+              "id": "m1",
+              "title": "Request và response",
+              "concepts": [],
+              "free": true
+            },
+            {
+              "id": "m2",
+              "title": "Không trừ tiền hai lần",
+              "concepts": [],
+              "free": false
+            }
+          ],
+          "concepts": [],
+          "freeProjects": 0
+        }
+      }
+    }
+  }
+}

@@ -97,8 +97,9 @@ describe("repoUrlOf", () => {
         subject = await build()
     })
 
-    it("keeps an https address and clears an empty one", () => {
+    it("keeps the address of a GitHub repository and clears an empty one", () => {
         expect(subject.repoUrlOf("https://github.com/a/b")).toBe("https://github.com/a/b")
+        expect(subject.repoUrlOf(" https://GitHub.com/a/b.git ")).toBe("https://github.com/a/b.git")
         expect(subject.repoUrlOf(null)).toBeNull()
         expect(subject.repoUrlOf("  ")).toBeNull()
     })
@@ -108,6 +109,20 @@ describe("repoUrlOf", () => {
         expect(() => subject.repoUrlOf("https://user:pw@github.com/a/b")).toThrow("PROJECT_INPUT_INVALID")
         expect(() => subject.repoUrlOf("https://user@github.com/a/b")).toThrow("PROJECT_INPUT_INVALID")
         expect(() => subject.repoUrlOf("not a url")).toThrow("PROJECT_INPUT_INVALID")
+    })
+
+    it.each([
+        "https://gitlab.com/a/b",
+        "https://github.com.evil.test/a/b",
+        "https://gist.github.com/a/b",
+        "https://github.com:8443/a/b",
+        "https://github.com",
+        "https://github.com/a",
+        "https://github.com/a/b/issues",
+        "https://github.com/a/b?tab=readme",
+        "https://github.com/a/b#readme",
+    ])("refuses %j, which is not the address of a GitHub repository", (address) => {
+        expect(() => subject.repoUrlOf(address)).toThrow("PROJECT_INPUT_INVALID")
     })
 })
 

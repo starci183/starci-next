@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util"
 import { Injectable, Optional } from "@nestjs/common"
 import { In, type EntityManager } from "typeorm"
 import { LessonContentService, type LessonActivity, type LessonPhase } from "@modules/domain/lesson"
@@ -55,8 +56,6 @@ const toAttemptRow = (entity: LessonAttemptEntity): AttemptRow => ({
     graded_at: entity.gradedAt,
 })
 
-const answersMatch = (left: AttemptAnswer, right: AttemptAnswer): boolean =>
-    JSON.stringify(left) === JSON.stringify(right)
 
 /** The one thing a provider sees of an attempt: the answer as quoted data, the rubric and an opaque id that names no learner. */
 const requestOf = (row: AttemptRow, activity: LessonActivity): CoachGradeRequest => ({
@@ -162,8 +161,9 @@ export class AttemptService {
                     updatedAt: now,
                 })
                 .orIgnore()
+                .returning(["id"])
                 .execute()
-            if (inserted.identifiers.length === 0) return null
+            if (!Array.isArray(inserted.raw) || inserted.raw.length === 0) return null
             const entity = await manager.findOne(LessonAttemptEntity, {
                 where: {
                     learnerId: params.learnerId,
@@ -187,7 +187,10 @@ export class AttemptService {
         })
     }
 
-    /** Finds the attempt a resend repeats; another answer under the same revision is a conflict. */
+    /**
+     * Finds the attempt a resend repeats; another answer under the same revision is a conflict. The order of the keys does
+     * not count, because a jsonb column does not keep it; the order of a list does.
+     */
     private async replay(params: SubmitAttemptParams, answer: AttemptAnswer): Promise<AttemptRow> {
         const entity = await this.entityManager.findOne(LessonAttemptEntity, {
             where: {
@@ -199,7 +202,7 @@ export class AttemptService {
             },
         })
         if (entity === null) throw new AttemptError({ code: AttemptErrorCode.NotSaved })
-        if (!answersMatch(entity.answer, answer)) throw new AttemptError({ code: AttemptErrorCode.RevisionConflict })
+        if (!isDeepStrictEqual(entity.answer, answer)) throw new AttemptError({ code: AttemptErrorCode.RevisionConflict })
         return toAttemptRow(entity)
     }
 

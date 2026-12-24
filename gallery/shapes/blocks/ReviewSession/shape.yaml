@@ -1,0 +1,167 @@
+schema: 2
+kind: block
+title: Phiên ôn tập
+area: review
+source: fe/apps/app/src/components/blocks/ReviewSession
+at: /review/session
+parts:
+  dau-trang:
+    title: Đường dẫn và số thẻ đã ôn
+    actions:
+      - Ôn tập
+  tien-do:
+    title: Thanh tiến độ
+  cau-hoi:
+    title: Thẻ câu hỏi
+  ghi-nho:
+    title: Ô ghi điều nhớ
+  hien-dap-an:
+    title: Nút Hiện đáp án
+    actions:
+      - Hiện đáp án
+  phim-space:
+    title: Lời nhắc phím Space
+  cho-trong:
+    title: Ô chọn cho chỗ trống
+  dap-an:
+    title: Đáp án
+  bon-muc:
+    title: Bốn nút chấm kèm khoảng cách ôn
+    actions:
+      - Lại
+      - Khó
+      - Tốt
+      - Dễ
+  phim-tat:
+    title: Lời nhắc phím tắt
+  tong-ket:
+    title: Câu tổng kết
+  so-theo-muc:
+    title: Bốn con số theo mức
+  ve-on-tap:
+    title: Nút Về Ôn tập
+    actions:
+      - Về Ôn tập
+  the-doi:
+    title: Cảnh báo thẻ đã đổi, có nút tải lại
+    actions:
+      - Tải lại thẻ
+  dau-trang-rong:
+    title: Đường dẫn và tên trang
+    actions:
+      - Ôn tập
+  khong-co-the:
+    title: Trạng thái rỗng cả trang
+  chon-bo:
+    title: Nút Chọn bộ thẻ
+    actions:
+      - Chọn bộ thẻ
+shapes:
+  question:
+    title: Câu hỏi
+    has:
+      - dau-trang
+      - tien-do
+      - cau-hoi
+      - ghi-nho
+      - hien-dap-an
+      - phim-space
+    loading: true
+    data: review/review-session-question
+  cloze:
+    title: Điền chỗ trống
+    has:
+      - dau-trang
+      - tien-do
+      - cau-hoi
+      - cho-trong
+      - ghi-nho
+      - hien-dap-an
+      - phim-space
+    data: review/review-session-cloze
+  answer:
+    title: Đáp án và chấm
+    has:
+      - dau-trang
+      - tien-do
+      - cau-hoi
+      - dap-an
+      - bon-muc
+      - phim-tat
+    data: review/review-session-answer
+  summary:
+    title: Tổng kết phiên
+    has:
+      - dau-trang
+      - tong-ket
+      - so-theo-muc
+      - ve-on-tap
+    data: review/review-session-summary
+  conflict:
+    title: Thẻ đã đổi ở thiết bị khác
+    has:
+      - dau-trang
+      - tien-do
+      - cau-hoi
+      - the-doi
+    data: review/review-session-conflict
+  empty:
+    title: Không có thẻ để ôn
+    has:
+      - dau-trang-rong
+      - khong-co-the
+      - chon-bo
+    data: review/review-session-empty
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:09.771Z
+      shots:
+        question.1440: 0dc6dfb5942b60077c94042c2869aff072d6b3cc59e8d8f98659dbe097fcafb7
+        question.390: 698085e5015ac8470e4c10572e4da842f7d8bee73685334f7f7c01f33c53931a
+        cloze.1440: b9b60cc332eb0e3b80aa19f3c18db32f922f44e3f3319ca23fee4df56a3eeb4c
+        cloze.390: 10f96a0d1cfd99e3c28e00ee51d1ae608fe5401531cb11c6c4e5fc4640742b18
+        answer.1440: 8a610ef94b4468525aea8d4b287f9af2ced35b88c4eb54488f95dd36aa6c85f6
+        answer.390: 9199529e883b7c8988df0239d1ece09de9b6f176c402011dd9f395dff5a4f050
+        summary.1440: bddea381218daba250f14800293e21833e3b62faa8d4043be605ab44ccd561f3
+        summary.390: 417ae193bbd0b4284059f6fffbc02ffd46524af1b667c2eac2a3293986c0311d
+        conflict.1440: 9cc65f6c4372aad63338e8877391af2a5936e3fd4a567dffef5827b9bc0fcd5b
+        conflict.390: ccab70f58dedf65e4c9a9b6b91dc020818f0a193b7b045c1a76b5ab0ed097e74
+        empty.1440: 8e3fb348c555e4ce70b79221471b89a197b470164c3d0fbbca8c257b2262d81a
+        empty.390: fab0806c06e5629cb053d2cd2bcf36eca587e4a0a0028415b5d0ad8601b6ea42
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:56:37.042Z
+      shots:
+        question.1440: cabbcc054710623498ad20fbfe402fbb82325e44728e9114fb0387ceca06f083
+        question.390: 698085e5015ac8470e4c10572e4da842f7d8bee73685334f7f7c01f33c53931a
+        cloze.1440: b9b60cc332eb0e3b80aa19f3c18db32f922f44e3f3319ca23fee4df56a3eeb4c
+        cloze.390: 10f96a0d1cfd99e3c28e00ee51d1ae608fe5401531cb11c6c4e5fc4640742b18
+        answer.1440: 8a610ef94b4468525aea8d4b287f9af2ced35b88c4eb54488f95dd36aa6c85f6
+        answer.390: 9199529e883b7c8988df0239d1ece09de9b6f176c402011dd9f395dff5a4f050
+        summary.1440: bddea381218daba250f14800293e21833e3b62faa8d4043be605ab44ccd561f3
+        summary.390: 417ae193bbd0b4284059f6fffbc02ffd46524af1b667c2eac2a3293986c0311d
+        conflict.1440: 50300a14be7189d79bbae9a10d99d4b257f12ac24c9c7f90b3575dbd157f6739
+        conflict.390: ccab70f58dedf65e4c9a9b6b91dc020818f0a193b7b045c1a76b5ab0ed097e74
+        empty.1440: 00d86f38c11a4527900f11d34b1a6a7c2c60e2729374da8df1657fe9fb5ded3f
+        empty.390: fab0806c06e5629cb053d2cd2bcf36eca587e4a0a0028415b5d0ad8601b6ea42
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:36.288Z
+      shots:
+        question.1440: aa937d29bf106af023d573499f0407c33741d1a6c5974117f3ffb47b20ff8ec8
+        question.390: f0cb15a738a9bbacdb0cd0fe3ab781e5843791c6a24195d081bbecab1d9acabb
+        cloze.1440: 592d25cc14fb709c1a60e857fb57f5c96fc6192ec37b423f9b7d2d342780cd0c
+        cloze.390: bbd95262272aa39bdf635c5fb631711b4e68e6c8ef9bd64584b7ee3a19eebff3
+        answer.1440: ad55418b9b01cf9442e1025948a78d9cdeb1c5a49661a7db11ae5ece64907531
+        answer.390: 26def210a54d3967e7dd75cb90d5c8a11e233e2e5607959f6720e05322272393
+        summary.1440: 57f21e64ce350fa8d1f717776e4b8453b7b9884b1c01e8441df18d551c45ab61
+        summary.390: 45d99b37646f499a38fb9be01a3501f80bb341901420719b4642dcfc2724c90d
+        conflict.1440: e950f55a9259827fe06a91e4665b514e464797408406f358e07447c69c009a1a
+        conflict.390: 96afe4577cdee227ca17a40410fd5cf96deca6e0698c7d057de5c12826a3ac67
+        empty.1440: 24142067295b55932ee35fc5faa58552c131a9708cbbda7191e9acdfde63d652
+        empty.390: 7f9cf8b303ba07d0da0cfda44ceb480ec9fb7a716aa79c2e04ae57450c174b3e
+      findings: []

@@ -1,0 +1,10 @@
+# The Essentials catalog with no published course.
+output: statics/illustrations/empty/catalog-empty.png
+place: whole page, no lesson published yet
+subject: a small open light-grey bookcase with two empty shelves and one violet book lying flat on the lower shelf
+composition: bookcase whole and centred
+camera: front view, slight three-quarter
+accent: the one book only
+empty_space: even margin on all sides
+negative: [other books, wooden shelf, bookmark hanging in the air, plant]
+ratio: "1:1"

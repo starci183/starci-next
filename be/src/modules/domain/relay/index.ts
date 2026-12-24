@@ -1,4 +1,11 @@
-export type { DevicePairing, DevicePrincipal, DeviceToken, PairingPreview, RelayDevice } from "./relay.contracts"
+export type {
+    DevicePairing,
+    DevicePrincipal,
+    DeviceToken,
+    PairingPreview,
+    RelayDevice,
+    RelayDeviceAllowance,
+} from "./relay.contracts"
 export type { RelayFrame, RelayUpload, SignedManifest, UploadReceipt } from "./relay-feed.contracts"
 export { relayDeviceTopic } from "./relay-feed.policy"
 export { RelayProjectService } from "./relay-project.service"
@@ -19,6 +26,7 @@ export {
     type RelayHarnessPackSuffix,
     type RelayLessonArchiveSuffix,
 } from "./relay-wire.mapper"
+export type { RelayLabContractPort } from "./relay-lab-contract.port"
 export { RelayLabService } from "./relay-lab.service"
 export type { CourseLabSubmission } from "./relay-lab.service"
 export type {

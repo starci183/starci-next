@@ -1,0 +1,109 @@
+schema: 2
+kind: block
+title: Bằng chứng của một concept
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectConcept
+at: /projects/[projectId]/[milestoneId]/[conceptId]
+parts:
+  breadcrumbs:
+    title: "đường dẫn: Dự án, tên dự án, milestone, concept"
+  title-status:
+    title: tên concept, nhãn trạng thái, dòng loại bằng chứng
+  failure-alert:
+    title: dải nói cái gì trượt và câu thầy hỏi, kèm nút Chạy probe
+  evidence-failing:
+    title:
+      "Bằng chứng: hàng test và nhãn; hàng probe, câu lỗi và nhãn (lệnh và câu lỗi đã nói ở dải thì không lặp); hàng AI đọc
+      code, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng Học ở và nút Mở bài"
+  folds-all:
+    title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV"
+  rubric-open:
+    title: "Thang chấm của AI mở: từng tiêu chí và nhãn"
+  folds-without-rubric:
+    title: "ba hàng gập: probe, CI GitHub, dòng CV"
+  evidence:
+    title: "Bằng chứng: hàng test và nhãn; hàng probe, nhãn và nút Chạy probe; hàng AI đọc code, số tiêu
+      chí đạt, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng Học ở và nút Mở bài"
+  folds:
+    title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
+  not-counted-note:
+    title: một dòng nói concept chưa tính vào milestone
+  evidence-without-probe:
+    title: "Bằng chứng: hàng test và nhãn; hàng AI đọc code và nhãn; hàng Học ở, không nút"
+  not-listed-notice:
+    title: dấu không tìm thấy, tiêu đề và một câu
+  milestone-link:
+    title: liên kết Về milestone
+  folds-no-probe:
+    title: "ba hàng gập: CI GitHub, thang chấm, dòng CV (concept không cần probe)"
+shapes:
+  failing:
+    title: Có bằng chứng đang trượt
+    has:
+      - breadcrumbs
+      - title-status
+      - failure-alert
+      - evidence-failing
+      - folds-all
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-failing
+  gaps:
+    title: Thầy chấm còn tiêu chí chưa đạt
+    has:
+      - breadcrumbs
+      - title-status
+      - failure-alert
+      - evidence-failing
+      - rubric-open
+      - folds-without-rubric
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-gaps
+  steady:
+    title: Không có gì trượt
+    has:
+      - breadcrumbs
+      - title-status
+      - evidence
+      - folds
+    covers:
+      - đã chứng minh
+      - chưa chạy gì
+    loading: true
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-steady
+  coming-soon:
+    title: Bài Bản chất chưa soạn xong
+    has:
+      - breadcrumbs
+      - title-status
+      - not-counted-note
+      - evidence-without-probe
+      - folds-no-probe
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-coming-soon
+  not-listed:
+    title: Milestone không liệt kê concept này
+    has:
+      - not-listed-notice
+      - milestone-link
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-not-listed
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T10:14:34.660Z
+      shots:
+        failing.1440: 65eceb679d9a5025f25d36ab213e74db1f9f66acbde8c82aee9e75afb689cdc1
+        failing.390: c452315a5fc188f0dd7cb312abf7606d47fa8d7151ce9ce9755f359811461407
+        gaps.1440: 857b8fa38df5d0c8b83ea7cebc0f6ec486ca445fafd2096cec88d495b146ffee
+        gaps.390: 0256f328a293b8dc3093d38b412945f3b84497cf0d00356ad7f0bf4a3c7d385b
+        steady.1440: 86720874ce753721b6789eed1e096dc9c1c6a90123550dae4db42dbb51a852a3
+        steady.390: 4dc630be57929ac5f77af5943c530fa21cab641ef5d6bf3e3045347e6835956c
+        coming-soon.1440: 53c8ca904ee70cfaf2346e84bd2dd02cb5c9a5c0d091c1d33c8143b64efe0eac
+        coming-soon.390: a7444826ae3255c9b6cacd28ea36d3565cec8483bb939de0f3191a43517fa4bc
+        not-listed.1440: f184f2a93a9d10ad367e6284503a2aa60309d3f9591231ca62665beb21567561
+        not-listed.390: bc5686a10903a8807a61318ca85a5c86cd82d054316209b203922440388a9345
+      findings: []

@@ -1,17 +1,20 @@
 "use client"
 
+import { useLocale } from "next-intl"
 import type { LearnerProgress, MyExperienceView } from "@/hooks/swr"
+import { localized } from "@/modules/course-lesson"
 import { verifyPath } from "@/modules/routes"
 import type { ExperienceCardView, ExperienceChip, ExperienceListView } from "@/modules/types"
 import {
     EXPERIENCE_SOURCES,
     EXPERIENCE_TABS,
     experienceClaimsOf,
+    experienceEventLineOf,
     experienceWaysOf,
     isSendable,
     plainLineOf,
     sourceOfPart,
-    stateToneOf,
+    runStateOf,
 } from "./experience.shared"
 import { useExperienceListCopy, type ExperienceListCopy } from "./useExperienceListCopy"
 import { useExperienceWords, type ExperienceWords } from "./useExperienceWords"
@@ -28,6 +31,7 @@ export type ExperienceDrafts = Readonly<Record<string, ExperienceDrafts2>>
 type ExperienceCardContext = {
     readonly copy: ExperienceListCopy
     readonly words: ExperienceWords
+    readonly locale: string
     readonly drafts: ExperienceDrafts
     readonly busy: string | undefined
     readonly failures: Readonly<Record<string, string>>
@@ -42,7 +46,7 @@ type ExperienceCardContext = {
 const dateTextOf = (item: ItemRead, context: ExperienceCardContext): string => {
     const { copy, words } = context
     if (item.state === "verified" && item.signature) {
-        return copy.noteVerified(words.date(item.signature.signedAt), item.verificationCode)
+        return copy.noteVerified(words.date(item.signature.signedAt), words.role(item.signature.role))
     }
     if (item.state === "pending-review" && item.dueAt)
         return copy.noteSent(words.date(item.updatedAt), words.date(item.dueAt))
@@ -52,16 +56,12 @@ const dateTextOf = (item: ItemRead, context: ExperienceCardContext): string => {
     return copy.noteNone
 }
 
-/** The chips under a title: the proofs it rests on, then who signs a verified item. */
-const tagsOf = (item: ItemRead, context: ExperienceCardContext): ReadonlyArray<ExperienceChip> => [
-    ...item.evidence.map((evidence, index) => ({
+/** The chips under a title: the proofs it rests on. */
+const tagsOf = (item: ItemRead, context: ExperienceCardContext): ReadonlyArray<ExperienceChip> =>
+    item.evidence.map((evidence, index) => ({
         id: `${evidence.kind}-${index}`,
         label: context.words.evidence(evidence.kind),
-    })),
-    ...(item.state === "verified" && item.signature
-        ? [{ id: "signer", label: context.copy.signerChip(context.words.role(item.signature.role)) }]
-        : []),
-]
+    }))
 
 /** The chips of the AI's grade and of the defense questions of a graded item. */
 const gradeChipsOf = (item: ItemRead, copy: ExperienceListCopy): ReadonlyArray<ExperienceChip> => {
@@ -87,7 +87,7 @@ const noteOf = (item: ItemRead, copy: ExperienceListCopy): string | undefined =>
 const cardOf = (item: ItemRead, context: ExperienceCardContext): ExperienceCardView => {
     const { copy, words, drafts } = context
     const line = item.line ?? item.draftLine
-    const plain = line === null ? "" : plainLineOf(line.vi)
+    const plain = line === null ? "" : plainLineOf(localized(line, context.locale))
     const draft = drafts[item.itemId] ?? (line === null ? undefined : { vi: line.vi, en: line.en })
     const isReturned = item.state === "returned"
     const isOpen = isReturned ? context.editing.has(item.itemId) : isSendable(item.state)
@@ -95,7 +95,7 @@ const cardOf = (item: ItemRead, context: ExperienceCardContext): ExperienceCardV
         itemId: item.itemId,
         source: words.part(item.part),
         state: words.state(item.state),
-        stateTone: stateToneOf(item.state),
+        runState: item.state === "pending-review" ? "pending" : runStateOf(item.state),
         dateText: dateTextOf(item, context),
         title: plain === "" ? item.subject : plain,
         subtitle:
@@ -143,14 +143,8 @@ const experienceListViewOf = (
         read.items.filter((item) => inSource(item) && (id === "all" || item.state === id)).length
     const sourceCountOf = (id: string): number =>
         read.items.filter((item) => id === "all" || sourceOfPart(item.part) === id).length
-    const pending = read.items.filter((item) => item.state === "pending-review" || item.state === "ai-graded").length
-    const verified = read.items.filter((item) => item.state === "verified").length
     return {
-        meta: [
-            copy.verifiedCount(verified),
-            ...(pending > 0 ? [copy.pendingCount(pending)] : []),
-            ...(verified < read.hiringMinVerified ? [copy.hiringGate(read.hiringMinVerified)] : []),
-        ].join(" · "),
+        meta: experienceEventLineOf(read, countOf("verified"), copy),
         tabs: EXPERIENCE_TABS.map((id) => ({
             id,
             label: id === "all" ? copy.tabAll : words.state(id),
@@ -163,14 +157,17 @@ const experienceListViewOf = (
         })),
         cards: read.items.filter((item) => inSource(item) && inTab(item)).map((item) => cardOf(item, context)),
         ways: read.items.length === 0 ? experienceWaysOf(copy.ways) : undefined,
-        claims: experienceClaimsOf(read, patterns, copy.claimText, context.claimBusy),
+        claims: experienceClaimsOf(read, patterns, copy.claimText, context.claimBusy).map((claim) => {
+            const notice = context.failures[claim.patternId]
+            return notice === undefined ? claim : { ...claim, notice }
+        }),
         confirmLine:
             context.confirmId === undefined
                 ? undefined
                 : (() => {
                       const item = read.items.find((each) => each.itemId === context.confirmId)
                       const draft = context.drafts[context.confirmId] ?? item?.line ?? item?.draftLine ?? undefined
-                      return draft === undefined ? undefined : plainLineOf(draft.vi)
+                      return draft === undefined ? undefined : plainLineOf(localized(draft, context.locale))
                   })(),
     }
 }
@@ -192,5 +189,7 @@ export const useExperienceListView = (): ((
 ) => ExperienceListView) => {
     const copy = useExperienceListCopy()
     const words = useExperienceWords()
-    return (read, choice, patterns, state) => experienceListViewOf(read, choice, patterns, { copy, words, ...state })
+    const locale = useLocale()
+    return (read, choice, patterns, state) =>
+        experienceListViewOf(read, choice, patterns, { copy, words, locale, ...state })
 }

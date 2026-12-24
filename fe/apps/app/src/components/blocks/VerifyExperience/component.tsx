@@ -1,15 +1,5 @@
-import {
-    Alert,
-    Button,
-    Cluster,
-    DescriptionList,
-    EmptyNotice,
-    Page,
-    Section,
-    Stack,
-    Text,
-} from "@starci/grammar/common"
-import { BrandLockup, LanguageMenu, SlotView } from "@starci-next/ui"
+import { Alert, Button, Cluster, DescriptionList, Heading, Page, Section, Stack, Text } from "@starci/grammar/common"
+import { BrandLockup, LanguageMenu, NotFoundNotice, SlotView } from "@starci-next/ui"
 import type { DataSlot, SlotLabels } from "@/modules/types"
 
 interface VerificationFact {
@@ -29,10 +19,10 @@ export type VerificationScreenView = {
 /** The view SlotView is handed for its loading branch. */
 export const VERIFICATION_PLACEHOLDER: VerificationScreenView = {
     isRevoked: false,
-    title: "",
-    sub: "",
-    line: "",
-    facts: [],
+    title: "\u00a0".repeat(30),
+    sub: "\u00a0".repeat(60),
+    line: "\u00a0".repeat(60),
+    facts: [1, 2, 3].map((size) => ({ term: "\u00a0".repeat(size + 6), value: "\u00a0".repeat(30) })),
 }
 
 interface TopBarLanguageOption {
@@ -67,6 +57,7 @@ interface VerifyExperienceData {
     readonly topBar: VerifyTopBarData
     readonly homeLabel: string
     readonly homeHref: string
+    readonly staticsBaseUrl: string
 }
 
 interface VerifyExperienceHandlers {
@@ -86,7 +77,7 @@ export type VerifyExperienceBaseProps = {
 export const VerifyExperienceBase = (props: VerifyExperienceBaseProps) => {
     const { topBar } = props.props
     return (
-        <Page>
+        <Page measure="reading">
             <Stack gap="region">
                 <Cluster gap="row" align="center" justify="between">
                     <BrandLockup
@@ -109,30 +100,31 @@ export const VerifyExperienceBase = (props: VerifyExperienceBaseProps) => {
                     </Cluster>
                 </Cluster>
                 {props.shape === "notFound" ? (
-                    <EmptyNotice
-                        scope="page"
-                        message={props.props.notFoundTitle}
+                    <NotFoundNotice
+                        title={props.props.notFoundTitle}
                         description={props.props.notFoundDescription}
-                        actionLabel={props.props.homeLabel}
-                        actionHref={props.props.homeHref}
+                        homeLabel={props.props.homeLabel}
+                        homeHref={props.props.homeHref}
+                        staticsBaseUrl={props.props.staticsBaseUrl}
                     />
                 ) : (
                     <SlotView
+                        scope="page"
                         slot={props.props.slot}
                         placeholder={props.props.placeholder}
                         labels={props.props.slotLabels}
                         onRetry={props.on.retry}
                         render={(view, isLoading) => (
                             <Stack gap="section">
+                                <Heading level={1} scale="standard" isLoading={isLoading}>
+                                    {view.line}
+                                </Heading>
                                 <Alert
                                     tone={view.isRevoked ? "negative" : "affirmative"}
                                     isLoading={isLoading}
                                     title={view.title}
                                     description={view.sub}
                                 />
-                                <Text as="p" isLoading={isLoading}>
-                                    {view.line}
-                                </Text>
                                 <Section title={props.props.factsTitle} headingLevel={2} isLoading={isLoading}>
                                     <DescriptionList
                                         isDivided

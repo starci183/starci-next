@@ -1,0 +1,57 @@
+schema: 2
+kind: layout
+title: Khung vào cửa
+area: auth
+source: fe/apps/app/src/features/layouts/EntryLayout
+select: "[data-grammar-entry-form]"
+at: /sign-in
+parts:
+  logo-ten-san-pham:
+    title: logo làm liên kết về trang chủ và tên sản phẩm
+  nut-ngon-ngu:
+    title: nút ngôn ngữ
+  vung-than:
+    title: vùng thân giữa trang
+shapes:
+  centred:
+    title: Thẻ giữa trang
+    has:
+      - logo-ten-san-pham
+      - nut-ngon-ngu
+      - vung-than
+    data: auth/entry-layout-centred
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:09.941Z
+      shots:
+        centred.1440: 0a39e260fdaeb078ed7e21c38ac0c7b5f9fe1a360734e4bc5addc752739b43f4
+        centred.390: 54d09d6e643e628ead99383dd8cc29c4fb5edf2d21a59ed430583c37b77d0441
+      findings:
+        - shape: centred
+          law: contexts/ui/content.md
+          says: Logo đầu trang hiện thành ảnh hỏng trên tranh chụp.
+          root: page
+          verdict: kept
+          why: Tệp public/brand/logo.png có thật; công cụ chụp không phục vụ thư mục public (đã ghi
+            SHARED.md).
+    - n: 2
+      at: 2026-12-22T18:34:32.383Z
+      shots:
+        centred.1440: 143ea0bee34b694fdf9eec21c97b9232c30302f783bee13ff000575e23c80e17
+        centred.390: 4303de08519dd4eed4b8143f446e92b41c11d47bfc43e37adb34a5cb7642e7d2
+      findings:
+        - shape: centred
+          law: contexts/ui/content.md
+          says: Logo đầu trang đã hiện đúng trên tranh chụp mới.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:02:13.845Z
+      shots:
+        centred.1440: 143ea0bee34b694fdf9eec21c97b9232c30302f783bee13ff000575e23c80e17
+        centred.390: 4303de08519dd4eed4b8143f446e92b41c11d47bfc43e37adb34a5cb7642e7d2
+      findings: []

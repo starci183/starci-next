@@ -3,11 +3,12 @@
 import type { PageHeaderContent } from "@starci/grammar/common"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
-import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { pageNoticesOf } from "@/hooks/harnessPage"
+import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessBuildsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { harnessBuildPath } from "@/modules/routes"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { HARNESS_ROUTES, harnessBuildPath } from "@/modules/routes"
+import type { DataSlot, SlotLabels, HarnessPageEmpty, HarnessPageFailure } from "@/modules/types"
 import { harnessHeaderOf, useHarnessCommonLabels } from "@/hooks/harness"
 
 /** Where a build stands: every stage proved, some stage run on the learner's machine, or not begun. */
@@ -27,6 +28,10 @@ export type HarnessBuildItemView = {
     readonly keys: string
     readonly practising: string
     readonly proved: string
+    /** The word of the chip of a build with every stage proved. */
+    readonly done: string
+    /** The word of the chip of a build under way. */
+    readonly underWay: string
     readonly isDone: boolean
     readonly status: HarnessBuildStatus
     readonly href: string
@@ -38,6 +43,8 @@ export type HarnessBuildsLabels = {
     readonly empty: string
     readonly noMatch: string
     readonly filterLabel: string
+    readonly clearFilter: string
+    readonly backLabel: string
 }
 
 type HarnessBuildsScreenOn = { readonly retry: () => void; readonly filter: (id: string) => void }
@@ -50,6 +57,9 @@ type HarnessBuildsScreenProps = {
         readonly labels: HarnessBuildsLabels
         readonly filter: HarnessBuildFilter
         readonly tabs: ReadonlyArray<HarnessBuildFilterTab>
+        readonly backHref: string
+        readonly pageNotice: HarnessPageFailure | undefined
+        readonly pageEmpty: HarnessPageEmpty | undefined
     }
 
 /** The list of builds of part 1. */
@@ -66,6 +76,8 @@ const HARNESS_BUILDS_PLACEHOLDER: ReadonlyArray<HarnessBuildItemView> = [1, 2, 3
     keys: "",
     practising: "",
     proved: "",
+    done: "",
+    underWay: "",
     isDone: false,
     status: "todo" as const,
     href: `/${n}`,
@@ -93,6 +105,34 @@ export const useHarnessBuildsScreen = (): HarnessBuildsScreen => {
     const read = useQueryHarnessBuildsSwr(locale)
     const [filter, setFilter] = useState<HarnessBuildFilter>("all")
     useDocumentTitle(t("title"))
+    const slot = settledListSlot(mapSlot(slotOfSwr(read), (builds) =>
+        builds
+            .map((build): HarnessBuildItemView => ({
+                id: build.id,
+                title: build.title,
+                summary: build.summary,
+                keys: build.keys.length === 0 ? "" : t("needsKey"),
+                practising: t("practising", { n: build.practisingStages, total: build.stageCount }),
+                proved: t("proved", { n: build.provedStages, total: build.stageCount }),
+                done: t("filter.proved"),
+                underWay: t("filter.practising"),
+                isDone: build.stageCount > 0 && build.provedStages === build.stageCount,
+                status: statusOf(build),
+                href: harnessBuildPath(build.id),
+            }))
+            .filter((item) => filter === "all" || item.status === filter),
+    ))
+    const labelsForSlot = slotLabels(t("empty"), { title: t("errorTitle"), text: t("errorText") })
+    const back = { label: t("backToHub"), href: HARNESS_ROUTES.hub }
+    const notices = pageNoticesOf(slot, labelsForSlot, () => void read.mutate(), back, filter !== "all")
+    const tabs = (["all", "practising", "proved", "todo"] as const).map((id) => ({
+        id,
+        label: t(`filter.${id}`),
+        count:
+            read.data === undefined
+                ? 0
+                : read.data.filter((build) => id === "all" || statusOf(build) === id).length,
+    }))
     return {
         props: {
             header: harnessHeaderOf(common, {
@@ -101,38 +141,21 @@ export const useHarnessBuildsScreen = (): HarnessBuildsScreen => {
                 description: t("description"),
                 trail: [],
             }),
-            slot: mapSlot(slotOfSwr(read), (builds) =>
-                builds
-                    .map((build): HarnessBuildItemView => ({
-                        id: build.id,
-                        title: build.title,
-                        summary: build.summary,
-                        keys: build.keys.length === 0 ? "" : t("needsKey"),
-                        practising: t("practising", { n: build.practisingStages, total: build.stageCount }),
-                        proved: t("proved", { n: build.provedStages, total: build.stageCount }),
-                        isDone: build.stageCount > 0 && build.provedStages === build.stageCount,
-                        status: statusOf(build),
-                        href: harnessBuildPath(build.id),
-                    }))
-                    .filter((item) => filter === "all" || item.status === filter),
-            ),
+            slot,
             placeholder: HARNESS_BUILDS_PLACEHOLDER,
-            slotLabels: slotLabels(t("empty"), { title: t("errorTitle"), text: t("errorText") }),
+            slotLabels: labelsForSlot,
+            ...notices,
             labels: {
                 listTitle: t("listTitle"),
-                empty: filter === "all" ? t("empty") : t("noMatch"),
+                empty: t("empty"),
                 noMatch: t("noMatch"),
                 filterLabel: t("filterLabel"),
+                clearFilter: t("clearFilter"),
+                backLabel: t("backToHub"),
             },
             filter,
-            tabs: (["all", "practising", "proved", "todo"] as const).map((id) => ({
-                id,
-                label: t(`filter.${id}`),
-                count:
-                    read.data === undefined
-                        ? 0
-                        : read.data.filter((build) => id === "all" || statusOf(build) === id).length,
-            })),
+            backHref: HARNESS_ROUTES.hub,
+            tabs,
         },
         on: {
             retry: () => void read.mutate(),

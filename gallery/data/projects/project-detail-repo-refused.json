@@ -1,0 +1,67 @@
+{
+  "mock": {
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true,
+          "premiumUntil": "2027-06-01T00:00:00Z",
+          "lastRail": null
+        }
+      }
+    },
+    "Project": {
+      "data": {
+        "project": {
+          "id": "p1",
+          "name": "booking-api",
+          "kind": "app",
+          "topic": "",
+          "language": "Go",
+          "stack": "Postgres",
+          "track": null,
+          "repoUrl": null,
+          "deployedUrl": null,
+          "provedConceptCount": 0,
+          "conceptCount": 12,
+          "practisingConceptCount": 0,
+          "currentMilestoneId": "m2",
+          "doneMilestoneCount": 0,
+          "milestoneCount": 3,
+          "createdAt": "2026-11-02T10:00:00Z",
+          "milestones": [
+            {
+              "id": "m1",
+              "title": "Request và response",
+              "conceptCount": 4,
+              "provedCount": 0,
+              "state": "todo",
+              "locked": false
+            },
+            {
+              "id": "m2",
+              "title": "Không trừ tiền hai lần",
+              "conceptCount": 3,
+              "provedCount": 0,
+              "state": "todo",
+              "locked": true
+            }
+          ],
+          "lastCiRun": null,
+          "lastProbeRun": null
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "click": "button:has-text('Gắn repo')"
+    },
+    {
+      "type": "https://gitlab.com/minhan/booking-api",
+      "into": "[role=dialog] input"
+    },
+    {
+      "click": "button:has-text('Lưu repo')"
+    }
+  ]
+}

@@ -17,13 +17,6 @@ interface ReviewTodayRow {
     readonly tone: "warning" | "accent" | "neutral"
 }
 
-interface ReviewTodayDeck {
-    readonly id: string
-    readonly title: string
-    readonly description: string
-    readonly href: string
-}
-
 interface ReviewTodayBar {
     readonly id: string
     readonly label: string
@@ -38,11 +31,14 @@ export interface ReviewTodayScreenView {
     readonly rows: ReadonlyArray<ReviewTodayRow>
     readonly total: number
     readonly moreLine: string
-    readonly goalDaily: number
-    readonly goalLine: string
-    readonly goalPercent: number
-    readonly streakLine: string
-    readonly decks: ReadonlyArray<ReviewTodayDeck>
+    /** The value of the goal row. */
+    readonly goalAnswer: string
+    /** The value of the decks row. */
+    readonly decksAnswer: string
+    readonly areDecksFailed: boolean
+    /** The answer the closed recall row shows. */
+    readonly recallAnswer: string
+    readonly isRecallFailed: boolean
     readonly bars: ReadonlyArray<ReviewTodayBar>
 }
 
@@ -55,7 +51,7 @@ export interface ReviewTodayPrimaryAction {
 
 interface ReviewTodayHeader {
     readonly title: string
-    readonly meta: string
+    readonly meta: string | undefined
     readonly primary: ReviewTodayPrimaryAction | null
 }
 
@@ -75,10 +71,11 @@ type ReviewTodayLabels = Readonly<
         | "recallEmpty"
         | "goalTitle"
         | "goalChange"
+        | "mineTitle"
         | "decksTitle"
         | "decksManage"
-        | "decksEmpty"
-        | "decksAddFirst"
+        | "unread"
+        | "retry"
         | "howTitle"
         | "howBody"
         | "goalFirstTitle"
@@ -126,6 +123,8 @@ interface ReviewTodayHandlers {
     readonly setCustom: (value: number) => void
     readonly saveGoal: () => void
     readonly quickGoal: (value: string) => void
+    readonly retryDecks: () => void
+    readonly retryStats: () => void
 }
 
 /** Props for {@link ReviewTodayBase}: the resolved screen of the day. */

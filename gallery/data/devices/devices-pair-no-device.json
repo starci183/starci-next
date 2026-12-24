@@ -1,0 +1,24 @@
+{
+  "mock": {
+    "RelayDevices": {
+      "data": {
+        "relayDevices": []
+      }
+    },
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true
+        }
+      }
+    },
+    "RelayDeviceAllowance": {
+      "data": {
+        "relayDeviceAllowance": {
+          "deviceLimit": 2,
+          "premiumDeviceLimit": 2
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "mock": {
+    "MyExperience": {
+      "data": {
+        "myExperience": {
+          "hiringMinVerified": 3,
+          "items": []
+        }
+      }
+    },
+    "MyCvLink": {
+      "data": {
+        "myCvLink": {
+          "isPublic": false,
+          "path": "/cv/an",
+          "verifiedCount": 0
+        }
+      }
+    }
+  },
+  "patch": {
+    "MyProfile": [
+      [
+        "data.myProfile.goal.title",
+        "Backend / Fullstack"
+      ]
+    ]
+  }
+}

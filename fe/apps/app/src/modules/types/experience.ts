@@ -1,4 +1,4 @@
-import type { BadgeTone } from "@starci/grammar/common"
+import type { BadgeTone, InlineStatusState } from "@starci/grammar/common"
 import type { ReviewPreviewView } from "@starci-next/ui"
 
 /** One chip of an item card, already in words: the proof it rests on or who signs it. */
@@ -27,7 +27,7 @@ export type ExperienceCardView = {
     /** The source: Essentials, Du an, Harness or Practice. */
     readonly source: string
     readonly state: string
-    readonly stateTone: BadgeTone
+    readonly runState: InlineStatusState | undefined
     /** The date at the head's end: who signed when, when it was sent, graded or returned. */
     readonly dateText: string
     readonly title: string
@@ -69,12 +69,14 @@ export type ExperienceClaimView = {
     readonly title: string
     readonly description: string
     readonly isBusy: boolean
+    /** Why the claim failed, in words; absent when it did not. */
+    readonly notice?: string
 }
 
 /** The learner's list as it is drawn. */
 export type ExperienceListView = {
     /** The event line under the title: how many verified, how many waiting, what the hiring gate needs. */
-    readonly meta: string
+    readonly meta: string | undefined
     readonly tabs: ReadonlyArray<ExperienceTabView>
     readonly sources: ReadonlyArray<ExperienceSourceView>
     readonly cards: ReadonlyArray<ExperienceCardView>
@@ -105,6 +107,26 @@ export type ReviewQueueTabView = {
     readonly label: string
     readonly count?: number
     readonly isAttention?: boolean
+}
+
+/** The fixed words of the queue. */
+export type ReviewQueueLabels = {
+    readonly title: string
+    readonly crumbLabel: string
+    readonly crumbProfile: string
+    readonly listLabel: string
+    readonly tabsLabel: string
+    readonly viewsLabel: string
+    readonly queueView: string
+    readonly reviewersLabel: string
+    readonly empty: string
+    readonly emptyTitle: string
+    readonly emptyText: string
+    readonly toPending: string
+    readonly reviewersEmpty: string
+    readonly preview: string
+    readonly open: string
+    readonly endReviewer: string
 }
 
 /** The review queue as it is drawn. */

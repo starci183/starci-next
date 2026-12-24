@@ -1,0 +1,77 @@
+schema: 2
+kind: page
+title: Danh mục Essentials
+area: essentials
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/essentials/page.tsx
+at: /essentials
+parts:
+  header:
+    title: Đầu trang và hai tab
+    shows: Đầu trang và hai tab
+    why: Tên trang, một dòng nói bài lab chạy ở đâu, hai cách xem cùng một danh mục.
+    place: frame
+    actions:
+      - Đổi tab Bài học, Bản đồ
+  roadmap:
+    title: Lộ trình (tab Bản đồ)
+    shows: Lộ trình (tab Bản đồ)
+    why: Bản đồ là chỗ làm việc của cả trang (khung pane), ở tab riêng.
+    place: page
+    to: /essentials
+    actions:
+      - Mở bài của một khái niệm có bài
+  groups:
+    title: Các bài theo cụm
+    shows: Các bài theo cụm
+    why: "Việc của trang là chọn một bài: ô tìm và danh sách theo cụm mở trên nền, một cột đọc, không
+      bọc pane."
+    place: open
+    actions:
+      - Tìm khái niệm hoặc bài học
+      - Mở một bài
+      - Xem trên bản đồ
+      - Xóa tìm kiếm khi không khớp
+shapes:
+  page:
+    title: Cả trang
+    has:
+      - header
+      - groups
+    loading: true
+    data: essentials/course-catalog-page
+considered:
+  - option: Tab Bài học là một cột đọc trên nền; chỉ tab Bản đồ dùng pane
+    chosen: true
+    why: "LAYOUT-8: một cột hàng không phải chỗ làm việc; bản đồ thì phải."
+  - option: Bản đồ bong bóng ở trên, danh sách bài theo cụm ở dưới, cùng một trang (phương án A).
+    chosen: true
+    why: Owner chọn 2026-11-29; bản đồ cho thấy cả lộ trình, danh sách cho thấy bài đang có để bắt đầu.
+  - option: Một hàng mỗi bài trong danh sách phẳng của khóa.
+    chosen: true
+    why: Một khóa hiện có một bài; danh sách phẳng đọc được ở 390 và lớn lên theo số bài, không cần thẻ.
+  - option: Thẻ lớn cho mỗi bài.
+    chosen: false
+    why: Bài không phải vật thật để cầm lên; luật surface-layering chỉ cho thẻ vào vật thật.
+  - option: Ẩn dòng khái niệm khi nó trùng tên bài.
+    chosen: true
+    why: "'Saga' dưới 'Saga' nói hai lần; audit next-audit-010."
+  - option: "Câu dưới tên Essentials dùng đúng từ của trang bài: ca bình thường, ca sự cố, qua."
+    chosen: true
+    why: Một khái niệm một từ; trang bài (next-lesson-final) đã thôi gọi happy, unhappy, làm xanh; audit
+      next-audit-r5 vòng 3.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:58:33.718Z
+      shots:
+        page.1440: 8603029cff6313292329dc17c7a273a0db9ad1b2bdb65ccddc87e456740aac50
+        page.390: 6f2281c8324359a300bd311f3eb3537e5597d1a5cab7ade50686f92a1e0a6c8a
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:29.420Z
+      shots:
+        page.1440: 09e2ca20e2d0e6b993f2281d96c834c86b944f8e93ebb00ab0e8f36524f4eee3
+        page.390: e5033b958a409116e8d4e3689172ffed2f5ffb81d28fd4ffff81c01246faa49a
+      findings: []

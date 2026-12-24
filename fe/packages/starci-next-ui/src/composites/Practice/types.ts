@@ -1,3 +1,4 @@
+import type { InlineStatusState } from "@starci/grammar/common"
 import type { PracticeHintItem } from "../PracticeHints"
 import type { PracticeExample } from "../PracticeProblemPanel"
 import type { PracticeResultState } from "../PracticeResult"
@@ -27,7 +28,7 @@ interface PracticeSubmissionRow {
     readonly title: string
     readonly meta: string
     readonly verdict: string
-    readonly isAccepted: boolean
+    readonly state: InlineStatusState
 }
 
 interface PracticeSolveLanguageOption {
@@ -58,19 +59,20 @@ interface PracticeSolveLabels {
     readonly hintsTitle: string
     readonly hintsNote: string
     readonly hintsReveal: string
-    readonly hintsOpen: string
+    readonly hintsSummary: string
     readonly resultTitle: string
     readonly compileOutput: string
     readonly expected: string
     readonly actual: string
     readonly tests: string
     readonly testsEmpty: string
-    readonly solutionResultTitle: string
-    readonly solutionResultText: string
     readonly solutionResultAction: string
     readonly submissionsTitle: string
     readonly submissionsEmpty: string
     readonly submissionsMore: string
+    readonly submissionsStart: string
+    readonly submissionsFailed: string
+    readonly retry: string
     readonly solutionTitle: string
     readonly solutionText: string
     readonly solutionAction: string
@@ -84,6 +86,9 @@ interface PracticeSolveLabels {
     readonly hintFailed: string
     readonly loadFailedCrumb: string
     readonly loadFailedNote: string
+    readonly copy: string
+    readonly copied: string
+    readonly copyError: string
 }
 
 interface PracticeSolveState {
@@ -101,7 +106,11 @@ interface PracticeSolveState {
     readonly submissionsTotal: number
     readonly hasMoreSubmissions: boolean
     readonly isLoadingMoreSubmissions: boolean
+    /** Where the read of the history stands: its own region, not the page. */
+    readonly submissionsStatus: "loading" | "failed" | "ready"
     readonly solution: string | null
+    /** False when the shown solution was opened before the first Accepted. */
+    readonly isSolutionCounted: boolean
     readonly isSolutionPending: boolean
     readonly isSolutionFailed: boolean
     readonly isConfirmOpen: boolean
@@ -130,6 +139,7 @@ interface PracticeSolveHandlers {
     readonly confirmSolution: () => void
     readonly cancelSolution: () => void
     readonly moreSubmissions: () => void
+    readonly retrySubmissions: () => void
     readonly hintStep: (step: number) => string
 }
 

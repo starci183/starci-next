@@ -187,3 +187,19 @@ export interface PublicCvView {
     /** The verified lines the learner shows, newest signature first. */
     readonly lines: Array<PublicCvLine>
 }
+
+/** What reads the names behind some accounts takes. */
+export interface AccountNamesParams {
+    /** The roles the verified session asserts. */
+    readonly roles: ReadonlyArray<string>
+    /** The accounts asked about. */
+    readonly accountIds: ReadonlyArray<string>
+}
+
+/** One account and the name it is known by. */
+export interface AccountNameView {
+    /** The account. */
+    readonly accountId: string
+    /** The name, or null when the profile holds none. */
+    readonly displayName: string | null
+}

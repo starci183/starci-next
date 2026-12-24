@@ -1,10 +1,10 @@
 import {
+    Accordion,
     AlertDialog,
-    Avatar,
     Button,
     Cluster,
     CopyField,
-    FileButton,
+    FileDropzone,
     Input,
     Page,
     Section,
@@ -78,6 +78,7 @@ const AvatarSection = (props: ProfileEditBaseProps) => {
     const { labels, slotLabels, accept, isUploading, isRemoving } = props.props
     return (
         <SlotView
+            scope="page"
             slot={props.props.identity}
             placeholder={IDENTITY_PLACEHOLDER}
             labels={slotLabels}
@@ -85,17 +86,17 @@ const AvatarSection = (props: ProfileEditBaseProps) => {
             render={(identity, isLoading) => (
                 <Section title={labels.avatarTitle} headingLevel={2} isLoading={isLoading}>
                     <Cluster gap="inline" align="center" wrap>
-                        <Avatar
-                            name={identity.avatarName}
-                            size="md"
-                            {...(identity.avatarUrl === null ? {} : { src: identity.avatarUrl })}
-                        />
-                        <FileButton
-                            text={identity.avatarUrl === null ? labels.upload : labels.uploadAnother}
+                        <FileDropzone
                             label={labels.avatarLabel}
+                            isLabelHidden
+                            prompt={isUploading ? labels.uploading : labels.avatarHint}
+                            image={{
+                                src: identity.avatarUrl,
+                                alt: labels.avatarLabel,
+                                labels: { choose: labels.upload, change: labels.uploadAnother, drop: labels.drop },
+                            }}
                             accept={accept}
                             isDisabled={isUploading}
-                            description={isUploading ? labels.uploading : labels.avatarHint}
                             {...(labels.issue === "" ? {} : { errorMessage: labels.issue })}
                             onFilesChange={(files) => {
                                 const [file] = files
@@ -165,6 +166,13 @@ const NameSection = (props: ProfileEditBaseProps) => {
     )
 }
 
+/** The answer of the closed CV link row: none yet, open to others, or private. */
+const cvLinkSummaryOf = (link: ProfileCvLinkView, labels: ProfileHubLabels): string => {
+    if (link.verifiedCount === 0) return labels.cvLinkNone
+    return link.isPublic ? labels.cvLinkPublic : labels.cvLinkPrivate
+}
+
+/** The CV link is support for this profile, not part of what Save sends: it stands closed and its row says whether it is public. */
 const CvLinkSection = (props: ProfileEditBaseProps) => {
     const { labels, slotLabels } = props.props
     return (
@@ -175,29 +183,39 @@ const CvLinkSection = (props: ProfileEditBaseProps) => {
             forbidden="hide"
             onRetry={props.on.retry}
             render={(link, isLoading) => (
-                <Section title={labels.cvLinkTitle} headingLevel={2} isLoading={isLoading}>
-                    {link.verifiedCount === 0 ? (
-                        <Text tone="muted">{labels.cvLinkEmpty}</Text>
-                    ) : (
-                        <Stack gap="inline">
-                            <CopyField
-                                label={labels.cvLinkLabel}
-                                isLabelHidden
-                                value={link.url}
-                                copyLabel={labels.cvLinkCopy}
-                                copiedLabel={labels.cvLinkCopied}
-                                copyErrorLabel={labels.cvLinkCopyError}
-                                isLoading={isLoading}
-                            />
-                            <Switch
-                                label={labels.cvLinkSwitch}
-                                description={labels.cvLinkSwitchHint}
-                                isSelected={link.isPublic}
-                                onSelectedChange={props.on.setPublic}
-                                isLoading={isLoading}
-                            />
-                        </Stack>
-                    )}
+                <Section ariaLabel={labels.cvLinkTitle} isLoading={isLoading}>
+                    <Accordion
+                        label={labels.cvLinkTitle}
+                        headingLevel={2}
+                        items={[
+                            {
+                                id: "cv-link",
+                                title: labels.cvLinkTitle,
+                                summary: cvLinkSummaryOf(link, labels),
+                                content:
+                                    link.verifiedCount === 0 ? (
+                                        <Text tone="muted">{labels.cvLinkEmpty}</Text>
+                                    ) : (
+                                        <Stack gap="inline">
+                                            <CopyField
+                                                label={labels.cvLinkLabel}
+                                                isLabelHidden
+                                                value={link.url}
+                                                copyLabel={labels.cvLinkCopy}
+                                                copiedLabel={labels.cvLinkCopied}
+                                                copyErrorLabel={labels.cvLinkCopyError}
+                                            />
+                                            <Switch
+                                                label={labels.cvLinkSwitch}
+                                                description={labels.cvLinkSwitchHint}
+                                                isSelected={link.isPublic}
+                                                onSelectedChange={props.on.setPublic}
+                                            />
+                                        </Stack>
+                                    ),
+                            },
+                        ]}
+                    />
                 </Section>
             )}
         />
@@ -209,6 +227,7 @@ export const ProfileEditBase = (props: ProfileEditBaseProps) => {
     const { labels, canSave, isSaving, isRemoveOpen } = props.props
     return (
         <Page
+            measure="narrow"
             header={{
                 title: labels.editTitle,
                 titleScale: "standard",
@@ -245,7 +264,7 @@ export const ProfileEditBase = (props: ProfileEditBaseProps) => {
             <AlertDialog
                 title={labels.removeTitle}
                 description={labels.removeText}
-                tone="cautionary"
+                tone="negative"
                 confirmLabel={labels.removeConfirm}
                 cancelLabel={labels.removeKeep}
                 isOpen={isRemoveOpen}

@@ -128,6 +128,17 @@ describe("normalizeAnswer for a written answer", () => {
         expect(normalize(explainActivityOf("vi"), "explain", answer)).toEqual(answerOf({ text: "it lags" }))
     })
 
+    it("keeps the files of an exercise as plain records, whatever class the request made of them", async () => {
+        class SentFile {
+            readonly relativePath = "log.txt"
+            readonly content = "red"
+        }
+        const { normalizeAnswer: normalize } = await build()
+        const answer = answerOf({ text: "done", files: [new SentFile()] })
+
+        expect(normalize(exerciseActivityOf("vi"), "exercise", answer)).toStrictEqual(answerOf({ text: "done", files }))
+    })
+
     it("keeps the files of an exercise, or none", async () => {
         const { normalizeAnswer: normalize } = await build()
 

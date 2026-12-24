@@ -14,8 +14,17 @@ provider stands between the learner and the product.
 ## Rules
 1. A learner signs up with email and password; the account is usable only after the link mailed to the address is opened (confirm).
    Forgot password mails a reset link, which also confirms the mailbox and ends every session of the account.
-2. Google sign-in is offered only when the app has a Google client; without it the door answers `PASSPORT_GOOGLE_UNAVAILABLE`.
+2. Google and GitHub sign-in are each offered only when the app has that provider's client; without it the door answers
+   `PASSPORT_GOOGLE_UNAVAILABLE` for Google and `PASSPORT_PROVIDER_UNAVAILABLE` for GitHub.
 3. Roles come only from the account record; anything the client sends grants nothing, and no door grants a role.
+   An app that does not hold the accounts (career-api) reads them for the doors marked `@ReadsAccountRoles` alone, by identity-api's `viewerRoles` with the
+   caller's own verified access token, on every request. When identity-api cannot answer, the door is `IDENTITY_ROLES_UNAVAILABLE`, never "no role".
+3a. A disabled account (banned or deleted in the account record) is refused everywhere: identity-api reads the record on every request; career-api, learning-api
+   and commerce-api read their own copy (`disabled_account_projections`), written from `identity.account-disabled`, for the session, the paired devices and the MCP tokens.
+   Disabling revokes no token: when the account stands again its devices and tokens work again, except those revoked by hand. Nothing in the app disables an
+   account: it is done in the database, and a job runs `cli account announce-disabled` every five minutes, so a disabled account is refused by every service
+   within about five minutes (identity-api refuses it at once). A run is safe to repeat, says nothing when nothing changed and fails its job when it cannot announce;
+   the first run announces everybody disabled before.
 4. Refusals are generic and recoverable: sign-up, resend and forgot always answer 204 and a wrong pair or unknown email is one
    `IDENTITY_INVALID_CREDENTIALS`, so nothing reveals whether an account exists.
 5. A migrated account has a confirmed email and no password: the person asks for a reset link once and sets a password.
@@ -25,8 +34,8 @@ provider stands between the learner and the product.
    ([app-shell](app-shell.md)).
 
 ## Example
-A learner on `/essentials/kubernetes` is asked to sign in, enters email and password in the modal, and lands back on
-`/essentials/kubernetes` holding an access token and the refresh cookie.
+A learner on `/essentials/saga/saga-compensation` is asked to sign in, enters email and password in the modal, and lands back on
+`/essentials/saga/saga-compensation` holding an access token and the refresh cookie.
 
 ## Don't / Instead
 - Don't keep tokens in `localStorage`; the refresh token stays in the HttpOnly cookie and the access token in memory.

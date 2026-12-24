@@ -69,3 +69,12 @@ export const githubSignInEnabled = (): boolean => runtime.publicEnv("NEXT_PUBLIC
  * staging and production images build it "false", so there the tab and its `?page=audit` address do not exist.
  */
 export const lessonAuditEnabled = (): boolean => runtime.publicEnv("NEXT_PUBLIC_LESSON_AUDIT") === "true"
+
+/** The theme the switch of this app stored in the browser; null when there is none or the storage is closed. */
+export const readStoredTheme = (): string | null => {
+    try {
+        return window.localStorage.getItem("theme")
+    } catch {
+        return null
+    }
+}

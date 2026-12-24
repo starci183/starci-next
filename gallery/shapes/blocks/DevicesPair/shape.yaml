@@ -1,0 +1,110 @@
+schema: 2
+kind: block
+title: Máy của bạn
+area: devices
+source: fe/apps/app/src/components/blocks/DevicesPair
+at: /devices
+parts:
+  title-devices:
+    title: Tiêu đề, số máy trên giới hạn và gói
+  connect-button:
+    title: Nút Kết nối máy ở đầu trang
+    actions:
+      - Kết nối máy
+  device-list:
+    title: "Danh sách máy: tên, hệ điều hành, trạng thái, nút Thu hồi"
+    actions:
+      - Thu hồi
+  device-limit:
+    title: Dòng giới hạn số máy
+  connect-more:
+    title: Hàng gấp Kết nối thêm máy
+  install-rows:
+    title: Hàng gấp Cài StarCi Relay, Lỗi hay gặp, StarCi Relay làm được gì
+  no-device:
+    title: Câu chưa có máy và nút Kết nối máy
+    actions:
+      - Kết nối máy
+  steps:
+    title: Ba bước kết nối mở sẵn kèm lệnh
+  connect-ai:
+    title: Hàng dẫn sang trang kết nối Claude, Codex, ChatGPT
+    actions:
+      - Mở trang kết nối
+shapes:
+  devices:
+    title: Có máy đã nối
+    has:
+      - title-devices
+      - connect-button
+      - device-list
+      - device-limit
+      - connect-ai
+      - connect-more
+      - install-rows
+    loading: true
+    data: devices/devices-pair-devices
+  no-device:
+    title: Chưa có máy
+    has:
+      - title-devices
+      - no-device
+      - steps
+      - connect-ai
+      - install-rows
+    data: devices/devices-pair-no-device
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:30.655Z
+      shots:
+        devices.1440: 89c98817d479008e49f8183bbbcb674e06dc197ba33afc2e87ae88fe989e765a
+        devices.390: dab6f683836213bf58c2671fbb2ae5ebaf131de90d0f2ef83c30a4197df57c7d
+        no-device.1440: 02eb82735b9a5033204e2c15af21d191a1cfb02a4f37d2ab78e6a22bfe303129
+        no-device.390: 521e41d9821b5bdf23ed1402eef5932080cd6e955c7ff6f1e8f31ab67a15dd64
+        mcp-listed.1440: e51ef3412fdf7d299c3191d294f6381cce67c49c3f972925b53dfd997d7a13c3
+        mcp-listed.390: 0e230338b16ae25b52e3db0fc3084bfd6195cfd53b476e36652aaf3f87590849
+        mcp-none-yet.1440: 41ce5271cda41d9aaabcd280f1b292feaa3328db7e1d89d4dc38955826421c6b
+        mcp-none-yet.390: d7dcfdc723f55d3867a5db2049aa594f66f8ddc17f392e2ae5bf4fea1b5611d7
+        mcp-just-created.1440: eb3ad1e5a06d884a6d58667e1e76fd1fe91ef834f52a7a628f74772404f30d69
+        mcp-just-created.390: 9899420680e8e0ecbd5bf0e42c208a728f77c9a3a771def1ab299f9140d60cb8
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:57:31.287Z
+      shots:
+        devices.1440: 289051224978ec5a13c50674dcf371a2e4f629011fd2e71b7066f0a44552fe1f
+        devices.390: dab6f683836213bf58c2671fbb2ae5ebaf131de90d0f2ef83c30a4197df57c7d
+        no-device.1440: 02eb82735b9a5033204e2c15af21d191a1cfb02a4f37d2ab78e6a22bfe303129
+        no-device.390: 521e41d9821b5bdf23ed1402eef5932080cd6e955c7ff6f1e8f31ab67a15dd64
+        mcp-listed.1440: 2fd6373c0262efe0c279114ab6ef1ea7fc697a201505974ccbbe574a40f4184d
+        mcp-listed.390: d32a3f2579244f34e83678ca16bb28ce2512d9d3ebe499e40c2c31f3a3123938
+        mcp-none-yet.1440: 41ce5271cda41d9aaabcd280f1b292feaa3328db7e1d89d4dc38955826421c6b
+        mcp-none-yet.390: d7dcfdc723f55d3867a5db2049aa594f66f8ddc17f392e2ae5bf4fea1b5611d7
+        mcp-just-created.1440: 306e75f3b8fcb5a02e3ac59fd490d0c7be6d15df5f72f2c2ea4ff5e0770e54f3
+        mcp-just-created.390: 5cee4f7e744c75f03e2ed1e73dca70a488d6b09416b07c6052185fbe6f5f2007
+      findings:
+        - shape: devices
+          law: contexts/ui/composition.md
+          says: Tiêu đề "Máy đã nối" đứng ngay dưới tab đang chọn cũng ghi "Máy đã nối", một tên nói hai lần ở
+            cả 1440 và 390.
+          root: page
+          verdict: fixed
+          why: Danh sách bỏ tiêu đề hiện ra, giữ tên cho trình đọc màn hình; tab nói tên phần.
+        - shape: devices
+          law: contexts/ui/content.md
+          says: (Ở hình mcp-just-created, nay không còn thuộc bản ghi này.) Ô mã vừa tạo hiện chữ
+            "mau-ma-truy-cap-chi-de-chup-anh", một giá trị mẫu người dùng thật không bao giờ thấy.
+          root: page
+          verdict: fixed
+          why: Mẫu nay dùng mã giả đúng dạng scmcp_.
+    - n: 3
+      at: 2026-12-23T09:59:33.032Z
+      shots:
+        devices.1440: b22854626b28cb764bee0bd6c65c6659e903f95a91c89fafe904bc21d9f5f22e
+        devices.390: 781b2dfe559852b6cf704b478e71ca64895774e57d751fffcc1707867f2bef54
+        no-device.1440: 86fc8ba03dc4b57f3552a067a9fb9d78be0f087e374159ace0b2a6df599ecc46
+        no-device.390: c9dc2e06026d759db40be1967ccd4cacdd07c2663a4205dd56f818cc96fadb51
+      findings: []

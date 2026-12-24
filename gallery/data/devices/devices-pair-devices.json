@@ -1,0 +1,41 @@
+{
+  "mock": {
+    "RelayDevices": {
+      "data": {
+        "relayDevices": [
+          {
+            "id": "d1",
+            "name": "MacBook của An",
+            "platform": "macos",
+            "pairedAt": "2026-12-21T09:40:00.000Z",
+            "lastSeenAt": "2026-12-21T09:40:00.000Z",
+            "online": true
+          },
+          {
+            "id": "d2",
+            "name": "PC ở nhà",
+            "platform": "windows",
+            "pairedAt": "2026-12-21T09:40:00.000Z",
+            "lastSeenAt": null,
+            "online": false
+          }
+        ]
+      }
+    },
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true
+        }
+      }
+    },
+    "RelayDeviceAllowance": {
+      "data": {
+        "relayDeviceAllowance": {
+          "deviceLimit": 2,
+          "premiumDeviceLimit": 2
+        }
+      }
+    }
+  }
+}

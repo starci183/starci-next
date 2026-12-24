@@ -6,12 +6,11 @@ import {
     clockOf,
     PASSWORD_MAX_LENGTH,
     PASSWORD_MIN_LENGTH,
-    RESEND_WAIT_SECONDS,
     useAuthPanel,
+    useResendCountdown,
     useSignedInGuard,
     type AuthMode,
     type AuthState,
-    type ResendCountdown,
     type SocialProvider,
 } from "@/hooks/auth"
 import { fieldErrorsOf, noticeOf, type Translator } from "@/hooks/authNotices"
@@ -26,6 +25,8 @@ export type AuthPanelProps = {
     readonly destination: string
     readonly returnTo: string | undefined
     readonly presentation: "page" | "modal"
+    /** The modal's own title follows the step: told the heading of every step past the first sign-in, else nothing. */
+    readonly onHeadingChange?: (title: string | undefined) => void
 }
 
 interface AuthModeCopy {
@@ -118,7 +119,7 @@ const socialLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["pr
     }),
 })
 
-/** The card of the sign-in screen: its state machine over the auth doors, drawn by its pure twin. */
+/** The sign-in panel of the sign-in screen and modal: its state machine over the auth doors, drawn by its pure twin. */
 export const AuthPanel = (props: AuthPanelProps) => {
     const t = useTranslations("app.auth")
     const setSignInOpen = useSignInModalStore((state) => state.setOpen)
@@ -137,30 +138,25 @@ export const AuthPanel = (props: AuthPanelProps) => {
     const [passwordCount, setPasswordCount] = useState(0)
     const [resends, setResends] = useState(0)
     const sentKey = panel.state.step === "sent" ? `${panel.state.sentTo ?? ""}#${resends}` : undefined
-    const [countdown, setCountdown] = useState<ResendCountdown>({ key: sentKey, left: RESEND_WAIT_SECONDS })
-    useEffect(() => {
-        if (sentKey === undefined) return
-        const timer = window.setInterval(() => {
-            setCountdown((current) => {
-                const base = current.key === sentKey ? current.left : RESEND_WAIT_SECONDS
-                return { key: sentKey, left: Math.max(0, base - 1) }
-            })
-        }, 1000)
-        return () => window.clearInterval(timer)
-    }, [sentKey])
-    const waitLeft = countdown.key === sentKey ? countdown.left : RESEND_WAIT_SECONDS
+    const waitLeft = useResendCountdown(sentKey)
     const switchMode = (mode: AuthMode): void => {
         setPasswordCount(0)
         panel.switchMode(mode)
     }
     const isSignedOut = useSignedInGuard(props.destination, props.presentation === "page")
     const { state } = panel
+    const heading = headingOf(state, t)
+    const stepTitle = shapeOf(state) === "signIn" ? undefined : heading.title
+    const { onHeadingChange } = props
+    useEffect(() => {
+        onHeadingChange?.(stepTitle)
+    }, [onHeadingChange, stepTitle])
     if (!isSignedOut) return null
     return (
         <AuthPanelBase
             shape={shapeOf(state)}
             props={{
-                ...headingOf(state, t),
+                ...heading,
                 isEmbedded: props.presentation === "modal",
                 ...fieldErrorsOf(state, t),
                 notice: noticeOf(state, t),
@@ -171,7 +167,11 @@ export const AuthPanel = (props: AuthPanelProps) => {
                     resend: t("sent.resend"),
                     resendWait: waitLeft > 0 ? t("sent.resendIn", { time: clockOf(waitLeft) }) : undefined,
                     stepsLabel: t("sent.steps.label"),
-                    steps: { sent: t("sent.steps.sent"), open: t("sent.steps.open"), confirm: t("sent.steps.confirm") },
+                    steps: {
+                        sent: t("sent.steps.sent"),
+                        open: t("sent.steps.open"),
+                        confirm: t(state.mode === "forgot" ? "sent.steps.newPassword" : "sent.steps.confirm"),
+                    },
                     anotherEmail: t("sent.anotherEmail"),
                 },
                 isPending: panel.pending,

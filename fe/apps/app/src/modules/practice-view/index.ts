@@ -38,7 +38,7 @@ const languageOf = (raw: string): PracticeLanguageId => {
 }
 
 /** The verdict of the answer: one the judge reports. */
-const outcomeOf = (raw: string): PracticeOutcome => {
+export const outcomeOf = (raw: string): PracticeOutcome => {
     const outcome = OUTCOMES.find((each) => each === raw)
     if (outcome === undefined) throw new Error(`unknown practice verdict ${raw}`)
     return outcome

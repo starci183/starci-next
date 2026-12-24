@@ -3,6 +3,7 @@ import { IsNull, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { McpError, McpErrorCode } from "./errors/mcp.error"
+import { InjectMcpDisabledAccounts, type McpDisabledAccountsPort } from "./mcp-disabled-accounts.port"
 import { InjectMcpOptions } from "./mcp.decorators"
 import type { McpOptions } from "./mcp.options"
 import type { McpTokenIssued, McpTokenView } from "./mcp.contracts"
@@ -30,6 +31,7 @@ export class McpTokenService {
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         @InjectMcpOptions() private readonly options: McpOptions,
+        @InjectMcpDisabledAccounts() private readonly disabled: McpDisabledAccountsPort,
     ) {}
 
     /** Creates a token for the learner within the limit; the secret comes back once. */
@@ -76,7 +78,10 @@ export class McpTokenService {
         return tokenId
     }
 
-    /** The learner an `Authorization` header proves, touching the token's last use; anything else is MCP_TOKEN_INVALID. */
+    /**
+     * The learner an `Authorization` header proves, touching the token's last use; anything else is MCP_TOKEN_INVALID,
+     * a token of a disabled account too: it works again when the account does, unless it was revoked.
+     */
     async authenticate(authorization: OptionalAuthorizationHeader): Promise<string> {
         const secret = bearerTokenOf(authorization)
         if (secret === null) throw new McpError({ code: McpErrorCode.TokenInvalid })
@@ -85,7 +90,8 @@ export class McpTokenService {
             select: { tokenId: true, learnerId: true },
             where: { tokenDigest: digest, revokedAt: IsNull() },
         })
-        if (token === null) throw new McpError({ code: McpErrorCode.TokenInvalid })
+        if (token === null || (await this.disabled.getIsDisabled(token.learnerId)))
+            throw new McpError({ code: McpErrorCode.TokenInvalid })
         await this.entityManager.update(
             McpTokenEntity,
             { tokenId: token.tokenId, revokedAt: IsNull() },

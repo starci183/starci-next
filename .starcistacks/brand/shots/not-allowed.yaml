@@ -1,0 +1,10 @@
+# A page that exists but is not open to this account (the forbidden state of the catalog and the incidents).
+output: statics/illustrations/errors/not-allowed.png
+place: whole page, this account may not open the page
+subject: a closed plain door with a card reader beside it that shows one violet light
+composition: door whole and centred, card reader on the wall right of the handle
+camera: front view, eye level
+accent: the light of the card reader only
+empty_space: even margin on all sides
+negative: [padlock, person, stop sign, cross]
+ratio: "1:1"

@@ -15,11 +15,11 @@ type HarnessBuildProps = {
  */
 export const HarnessBuild = (props: HarnessBuildProps) => {
     const screen = useHarnessBuildScreen(props)
-    const { moreStepsLabel, ...labels } = screen.props.labels
+    const { moreStepsLabel, stepPosition, ...labels } = screen.props.labels
     return (
         <HarnessBuildBase
             props={{ ...screen.props, labels }}
-            on={{ ...screen.on, moreStepsLabel }}
+            on={{ ...screen.on, moreStepsLabel, stepPosition }}
         />
     )
 }

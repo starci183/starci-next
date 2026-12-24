@@ -130,6 +130,21 @@ describe("StreakService recordStreakAction", () => {
     })
 })
 
+describe("StreakService recordProjectRun", () => {
+    it("records the run as one project action under its reference, for the day it was accepted", async () => {
+        const { service } = await build()
+        const record = jest.spyOn(service, "recordStreakAction")
+
+        await service.recordProjectRun({ learnerId: LEARNER, runRef: "ci:p:1", acceptedAt: "2026-11-11T03:00:00.000Z" })
+
+        expect(record).toHaveBeenCalledWith(LEARNER, "projects", "project-run", {
+            actionId: "ci:p:1",
+            sourceRef: "ci:p:1",
+            at: new Date("2026-11-11T03:00:00.000Z"),
+        })
+    })
+})
+
 describe("StreakService recordStreakAction badges", () => {
     it("grants the blazing-fox badge when today completes seven days", async () => {
         const { service, em } = await build({

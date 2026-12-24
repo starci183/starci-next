@@ -34,6 +34,8 @@ export type CoursePatternLabels = {
     readonly englishNote: string
     readonly stepsEmpty: string
     readonly answerTitle: string
+    /** The answer's title while a question is still to pass. */
+    readonly answerOpenTitle: string
     readonly didLabel: string
     readonly gainLabel: string
     readonly lockedNote: string

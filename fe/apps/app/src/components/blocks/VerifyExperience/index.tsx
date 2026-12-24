@@ -1,10 +1,11 @@
 "use client"
 
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useLocaleSwitch } from "@/hooks/locale"
 import { usePublicCvLabels } from "@/hooks/publicCv"
 import { failureCodeOf, plainLineOf, useExperienceWords } from "@/hooks/experience"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { staticsBase } from "@/modules/config"
 import { useQueryVerifyExperienceSwr } from "@/hooks/swr"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { VERIFICATION_PLACEHOLDER, VerifyExperienceBase } from "./component"
@@ -15,10 +16,20 @@ type VerifyExperienceProps = { readonly code: string }
 /** The codes a door answers for a code StarCi never verified: an unknown one, and one that is not three groups of four letters and digits. */
 const NOT_FOUND_CODES: ReadonlySet<string> = new Set(["CAREER_ITEM_NOT_FOUND", "HTTP_SECURITY_REQUEST_INVALID"])
 
+/** The evidence kinds a verification answers, each worded here in plain words for a recruiter. */
+const PROOF_KINDS: ReadonlySet<string> = new Set([
+    "lesson-proved",
+    "ci-run",
+    "probe-run",
+    "code-read",
+    "practice-pattern",
+])
+
 /** The public verification page: reads one code without a session and words the signed line, the role and the date. */
 export const VerifyExperience = (props: VerifyExperienceProps) => {
     const t = useTranslations("app.experience.verify")
     const words = useExperienceWords()
+    const locale = useLocale()
     const publicLabels = usePublicCvLabels()
     const language = useLocaleSwitch()
     const setSignInOpen = useSignInModalStore((state) => state.setOpen)
@@ -36,15 +47,22 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                         view.state === "revoked" && view.revokedAt
                             ? t("revokedSub", { date: words.date(view.revokedAt) })
                             : t("verifiedSub", { role: words.role(view.signerRole), date: words.date(view.signedAt) }),
-                    line: plainLineOf(view.line.vi),
+                    line: plainLineOf(view.line[locale === "en" ? "en" : "vi"]),
                     facts: [
                         { term: t("part"), value: words.part(view.part) },
                         {
                             term: t("evidence"),
-                            value: view.evidenceKinds.map((kind) => words.evidence(kind)).join(", "),
+                            value: view.evidenceKinds
+                                .map((kind) => (PROOF_KINDS.has(kind) ? t(`proof.${kind}`) : words.evidence(kind)))
+                                .join("; "),
                         },
-                        { term: t("signer"), value: words.role(view.signerRole) },
-                        { term: t("signedOn"), value: words.date(view.signedAt) },
+                        // the verified notice already names the signer and the day; the revoked one names only its own day
+                        ...(view.state === "revoked"
+                            ? [
+                                  { term: t("signer"), value: words.role(view.signerRole) },
+                                  { term: t("signedOn"), value: words.date(view.signedAt) },
+                              ]
+                            : []),
                         { term: t("code"), value: view.code },
                     ],
                 })),
@@ -68,6 +86,7 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                 },
                 homeLabel: publicLabels.notFoundHome,
                 homeHref: publicLabels.homeHref,
+                staticsBaseUrl: staticsBase(),
             }}
             on={{
                 retry: () => void read.mutate(),

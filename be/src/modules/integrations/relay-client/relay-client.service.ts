@@ -238,13 +238,12 @@ export class RelayClientService implements RelayClientPort {
     }
 
     /** Writes the project kit into the current folder, using the fallback project id when no explicit project is given. */
-    init(options: InitOptions): Promise<void> {
+    async init(options: InitOptions): Promise<void> {
         const resolved: InitOptions = {
             ...options,
             project: options.project ?? options.fallbackProject,
         }
-        this.io.exit(this.kit.init(this.io, resolved, this.cwd))
-        return Promise.resolve()
+        this.io.exit(await this.kit.init(this.io, resolved, this.cwd))
     }
 
     /** Runs the doctor probes of the content against this machine and the project in the current folder. */

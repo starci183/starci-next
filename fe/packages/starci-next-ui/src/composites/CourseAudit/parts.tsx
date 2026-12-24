@@ -1,5 +1,6 @@
 import {
-    Alert,
+    Accordion,
+    Section,
     Badge,
     Cluster,
     CodeBlock,
@@ -7,7 +8,6 @@ import {
     diffCode,
     Disclosure,
     IconTile,
-    Section,
     Stack,
     Sublabel,
     Text,
@@ -20,6 +20,7 @@ import { InterviewerQuote, NarrationText } from "../Narration"
 import type {
     CourseAuditCaseView,
     CourseAuditExpectedView,
+    CourseAuditFindingGroupView,
     CourseAuditFindingView,
     CourseAuditLabels,
     CourseAuditPathView,
@@ -27,9 +28,7 @@ import type {
 } from "./types"
 
 const VERDICT_STATE = { easy: "done", stumble: "waiting", lost: "error" } as const
-const IMPACT_TONE = { high: "success", medium: "info", low: "muted" } as const
-const STATUS_TONE = { open: "warning", fixed: "success", deferred: "muted" } as const
-const KIND_TONE = { happy: "neutral", unhappy: "accent" } as const
+const STATUS_STATE = { open: "waiting", fixed: "done", deferred: "pending" } as const
 
 type VerdictLineProps = { readonly line: CourseAuditVerdictView; readonly isLoading: boolean }
 
@@ -90,71 +89,65 @@ type CaseBlockProps = {
     readonly isLoading: boolean
 }
 
-/** One audited case block with warnings, prompt, expected changes, and learning shift. */
+/** The body of one audited case: verdict, prompt, expected changes and learning shift (its warnings stand open above the list). */
 export const CaseBlock = (props: CaseBlockProps) => {
     const { item, labels, isLoading } = props
     return (
-        <Section title={item.title} headingLevel={3} caption={item.kindLabel} isLoading={isLoading}>
-            <Stack gap="inline">
-                <VerdictLine line={{ ...item.verdict, title: "" }} isLoading={isLoading} />
-                {item.warnings.map((warning) => (
-                    <Alert
-                        key={warning.id}
-                        tone="cautionary"
-                        title={warning.title}
-                        description={<NarrationText text={warning.text} />}
-                    />
-                ))}
-                {item.situation === "" ? null : <InterviewerQuote quote={item.situation} />}
-                <Labelled label={labels.questionLabel} text={item.question} />
-                {item.conditions.length === 0 ? null : (
-                    <Stack gap="identity">
-                        <Text as="p" tone="muted">{labels.conditionsLabel}</Text>
-                        {item.conditions.map((condition) => (
-                            <Text key={condition} as="p">
-                                {"· "}
-                                <NarrationText text={condition} />
-                            </Text>
-                        ))}
-                    </Stack>
-                )}
-                {item.hints.length === 0 ? null : (
-                    <Disclosure
-                        kind="quiet"
-                        headingLevel={4}
-                        title={`${labels.hintsLabel} (${String(item.hints.length)})`}
-                        body={
-                            <Stack gap="identity">
-                                {item.hints.map((hint, index) => (
-                                    <Text key={hint} as="p">
-                                        {`${String(index + 1)}. `}
-                                        <NarrationText text={hint} />
-                                    </Text>
-                                ))}
-                            </Stack>
-                        }
-                    />
-                )}
+        <Stack gap="inline">
+            <VerdictLine line={{ ...item.verdict, title: "" }} isLoading={isLoading} />
+            {item.situation === "" ? null : <InterviewerQuote quote={item.situation} />}
+            <Labelled label={labels.questionLabel} text={item.question} />
+            {item.conditions.length === 0 ? null : (
                 <Stack gap="identity">
-                    <Sublabel>{labels.expectedTitle}</Sublabel>
-                    {item.expected.length === 0 ? (
-                        <Text as="p" tone="muted">{labels.expectedEmpty}</Text>
-                    ) : (
-                        item.expected.map((change) => (
-                            <ExpectedChange key={change.id} change={change} isLoading={isLoading} />
-                        ))
-                    )}
+                    <Text as="p" tone="muted">
+                        {labels.conditionsLabel}
+                    </Text>
+                    {item.conditions.map((condition) => (
+                        <Text key={condition} as="p">
+                            {"· "}
+                            <NarrationText text={condition} />
+                        </Text>
+                    ))}
                 </Stack>
-                <Stack gap="identity">
-                    <Labelled label={labels.learnsLabel} text={item.learns} />
-                    <Labelled label={labels.shiftLabel} text={item.shift} />
-                    <Labelled label={labels.interviewLabel} text={item.interview} />
-                    <div>
-                        <Badge tone={IMPACT_TONE[item.impact]}>{item.impactLabel}</Badge>
-                    </div>
-                </Stack>
+            )}
+            {item.hints.length === 0 ? null : (
+                <Disclosure
+                    kind="quiet"
+                    headingLevel={4}
+                    title={`${labels.hintsLabel} (${String(item.hints.length)})`}
+                    body={
+                        <Stack gap="identity">
+                            {item.hints.map((hint, index) => (
+                                <Text key={hint} as="p">
+                                    {`${String(index + 1)}. `}
+                                    <NarrationText text={hint} />
+                                </Text>
+                            ))}
+                        </Stack>
+                    }
+                />
+            )}
+            <Stack gap="identity">
+                <Sublabel>{labels.expectedTitle}</Sublabel>
+                {item.expected.length === 0 ? (
+                    <Text as="p" tone="muted">
+                        {labels.expectedEmpty}
+                    </Text>
+                ) : (
+                    item.expected.map((change) => (
+                        <ExpectedChange key={change.id} change={change} isLoading={isLoading} />
+                    ))
+                )}
             </Stack>
-        </Section>
+            <Stack gap="identity">
+                <Labelled label={labels.learnsLabel} text={item.learns} />
+                <Labelled label={labels.shiftLabel} text={item.shift} />
+                <Labelled label={labels.interviewLabel} text={item.interview} />
+                <div>
+                    <Text tone="muted">{item.impactLabel}</Text>
+                </div>
+            </Stack>
+        </Stack>
     )
 }
 
@@ -173,9 +166,10 @@ export const FindingRow = (props: FindingRowProps) => {
             <Labelled label={labels.whyLabel} text={finding.why} />
             <Labelled label={labels.fixLabel} text={finding.fix} />
             <Cluster gap="inline">
-                {props.withPage ? <Badge tone="neutral">{finding.pageLabel}</Badge> : null}
-                <Badge tone={finding.kind === "lint" ? "info" : "accent"}>{finding.kindLabel}</Badge>
-                <Badge tone={STATUS_TONE[finding.status]}>{finding.statusLabel}</Badge>
+                <Text tone="muted">
+                    {props.withPage ? `${finding.pageLabel} · ${finding.kindLabel}` : finding.kindLabel}
+                </Text>
+                <Badge state={STATUS_STATE[finding.status]}>{finding.statusLabel}</Badge>
             </Cluster>
         </Stack>
     )
@@ -198,16 +192,39 @@ export const PathsTable = (props: PathsTableProps) => {
         { id: "proves", label: labels.paths.proves, priority: "low", width: 220, truncate: false },
         { id: "shift", label: labels.paths.shift, priority: "low", width: 220, truncate: false },
         { id: "impact", label: labels.paths.impact, width: "fit" },
-        { id: "mechanical", label: labels.paths.mechanical, width: "fit" },
+        // The mark stands only on the exception: with none the column would be an empty hole.
+        ...(props.paths.some((path) => path.isMechanical)
+            ? [{ id: "mechanical", label: labels.paths.mechanical, width: "fit" as const }]
+            : []),
     ]
     const renderCell = (row: CourseAuditPathView, columnId: string): ReactElement | null => {
         if (columnId === "number") return <Text>{String(row.number)}</Text>
-        if (columnId === "path") return <Text overflow="wrap"><NarrationText text={row.title} /></Text>
-        if (columnId === "kind") return <Badge tone={KIND_TONE[row.kind]}>{row.kindLabel}</Badge>
-        if (columnId === "fault") return <NarrationText text={row.fault} />
-        if (columnId === "proves") return <NarrationText text={row.proves} />
-        if (columnId === "shift") return <NarrationText text={row.shift} />
-        if (columnId === "impact") return <Badge tone={IMPACT_TONE[row.impact]}>{row.impactLabel}</Badge>
+        if (columnId === "path")
+            return (
+                <Text overflow="wrap">
+                    <NarrationText text={row.title} />
+                </Text>
+            )
+        if (columnId === "kind") return <Text>{row.kindLabel}</Text>
+        if (columnId === "fault")
+            return (
+                <Text overflow="wrap">
+                    <NarrationText text={row.fault} />
+                </Text>
+            )
+        if (columnId === "proves")
+            return (
+                <Text overflow="wrap">
+                    <NarrationText text={row.proves} />
+                </Text>
+            )
+        if (columnId === "shift")
+            return (
+                <Text overflow="wrap">
+                    <NarrationText text={row.shift} />
+                </Text>
+            )
+        if (columnId === "impact") return <Text>{row.impactLabel}</Text>
         return row.isMechanical ? <Badge tone="warning">{labels.mechanicalMark}</Badge> : null
     }
     return (
@@ -222,3 +239,65 @@ export const PathsTable = (props: PathsTableProps) => {
         />
     )
 }
+
+type CasesProps = {
+    readonly cases: ReadonlyArray<CourseAuditCaseView>
+    readonly labels: CourseAuditLabels
+    readonly isLoading: boolean
+}
+
+/** Every audited case, closed, its row saying its kind, how the reader got through it, how much it teaches and what it warns of. */
+export const Cases = (props: CasesProps) => (
+    <Section title={props.labels.casesTitle} headingLevel={2} isLoading={props.isLoading}>
+        <Accordion
+            label={props.labels.casesTitle}
+            headingLevel={3}
+            allowsMultipleExpanded
+            items={props.cases.map((item) => ({
+                id: item.id,
+                title: item.title,
+                summary: [
+                    item.kindLabel,
+                    item.verdict.verdictLabel,
+                    item.impactLabel,
+                    ...item.warnings.map((warning) => warning.title),
+                ].join(" · "),
+                content: <CaseBlock item={item} labels={props.labels} isLoading={props.isLoading} />,
+            }))}
+        />
+    </Section>
+)
+
+type AllFindingsProps = {
+    readonly groups: ReadonlyArray<CourseAuditFindingGroupView>
+    readonly labels: CourseAuditLabels
+}
+
+/** Every finding by page, one closed row a page with its count. */
+export const AllFindings = (props: AllFindingsProps) => (
+    <Section title={props.labels.allTitle} headingLevel={2}>
+        {props.groups.length === 0 ? (
+            <Text as="p" tone="muted">
+                {props.labels.findingsEmpty}
+            </Text>
+        ) : (
+            <Accordion
+                label={props.labels.allTitle}
+                headingLevel={3}
+                allowsMultipleExpanded
+                items={props.groups.map((group) => ({
+                    id: group.id,
+                    title: group.title,
+                    summary: props.labels.findingsCount(group.findings.length),
+                    content: (
+                        <Stack gap="section">
+                            {group.findings.map((finding) => (
+                                <FindingRow key={finding.id} finding={finding} labels={props.labels} withPage={false} />
+                            ))}
+                        </Stack>
+                    ),
+                }))}
+            />
+        )}
+    </Section>
+)

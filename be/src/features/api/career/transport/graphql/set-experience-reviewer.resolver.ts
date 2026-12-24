@@ -1,6 +1,6 @@
 import { Args, Mutation, Resolver } from "@nestjs/graphql"
 import type { CommandBus } from "@nestjs/cqrs"
-import { CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import { CurrentPrincipal, ReadsAccountRoles, type IdentityPrincipal } from "@modules/domain/identity"
 import { InjectCommandBus } from "@modules/platform/cqrs"
 import { SetExperienceReviewerCommand } from "../../application/set-experience-reviewer.command"
 import { SetExperienceReviewerInput } from "./dto/set-experience-reviewer.input"
@@ -13,6 +13,7 @@ export class SetExperienceReviewerResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 
     /** Appoints the reviewer with a scope, or ends the appointment, and answers it. */
+    @ReadsAccountRoles()
     @Mutation(() => ReviewerType, { name: "setExperienceReviewer" })
     async setExperienceReviewer(
         @CurrentPrincipal() identity: IdentityPrincipal,

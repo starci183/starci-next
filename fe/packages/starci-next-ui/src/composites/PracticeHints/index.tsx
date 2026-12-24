@@ -1,4 +1,5 @@
-import { Section, type ListRowData } from "@starci/grammar/common"
+import { Accordion, Button, Cluster, Section, Stack, Text } from "@starci/grammar/common"
+import type { CodeCopyWords } from "../PracticeProblemPanel"
 import { RichMarkdown } from "../RichMarkdown"
 
 /** One revealed hint of the ladder. */
@@ -14,10 +15,13 @@ export type PracticeHintsLabels = {
     /** "AI only hints, never writes your code". */
     readonly note: string
     readonly reveal: string
-    readonly open: string
+    /** The answer the closed row gives: how many hints are open. */
+    readonly summary: string
     readonly step: (step: number) => string
     readonly diagram: string
     readonly diagramError: string
+    /** The words of the Copy command on a code block inside a hint. */
+    readonly code: CodeCopyWords
 }
 
 /** The three-step hint ladder of a problem. */
@@ -32,47 +36,50 @@ type PracticeHintsProps = {
     readonly isLoading?: boolean
 }
 
-/** The hint ladder as one flat list: each step is a row, an opened one carries its text, the next one the command that opens it, the rest wait. */
+/**
+ * The hint ladder, folded under the problem: the closed row says how many steps are open. Inside, each opened step carries its
+ * text and the next one the command that opens it; the steps after it are only counted.
+ */
 export const PracticeHints = (props: PracticeHintsProps) => {
-    const markdownLabels = { diagram: props.labels.diagram, diagramError: props.labels.diagramError }
-    const rows: ReadonlyArray<ListRowData> = Array.from({ length: props.total }, (_, index): ListRowData => {
-        const step = index + 1
-        const opened = props.revealed.find((hint) => hint.step === step)
-        if (opened !== undefined) {
-            return {
-                id: `hint-${step}`,
-                title: props.labels.step(step),
-                badges: [{ label: props.labels.open, tone: "success" }],
-                detail: <RichMarkdown source={opened.markdown} labels={markdownLabels} />,
-            }
-        }
-        const isNext = step === props.revealed.length + 1
-        return {
-            id: `hint-${step}`,
-            title: props.labels.step(step),
-            ...(isNext
-                ? {
-                      action: {
-                          label: props.labels.reveal,
-                          variant: "border",
-                          isPending: props.isRevealing,
-                          isDisabled: props.isDisabled || props.isRevealing,
-                          press: props.onReveal,
-                      },
-                      actionPlacement: "end" as const,
-                  }
-                : {}),
-        }
-    })
+    if (props.total === 0) return null
+    const markdownLabels = { diagram: props.labels.diagram, diagramError: props.labels.diagramError, ...props.labels.code }
+    const hasNext = props.revealed.length < props.total
     return (
-        <Section
-            kind="list"
-            title={props.labels.title}
-            headingLevel={2}
-            caption={props.labels.note}
-            isLoading={props.isLoading === true}
-            items={rows}
-            empty={props.labels.note}
-        />
+        <Section ariaLabel={props.labels.title} isLoading={props.isLoading === true}>
+            <Accordion
+                label={props.labels.title}
+                headingLevel={2}
+                items={[
+                    {
+                        id: "hints",
+                        title: props.labels.title,
+                        summary: props.labels.summary,
+                        content: (
+                            <Stack gap="row">
+                                <Text tone="muted">{props.labels.note}</Text>
+                                {props.revealed.map((hint) => (
+                                    <Stack key={hint.step} gap="identity">
+                                        <Text>{props.labels.step(hint.step)}</Text>
+                                        <RichMarkdown source={hint.markdown} labels={markdownLabels} />
+                                    </Stack>
+                                ))}
+                                {hasNext ? (
+                                    <Cluster gap="identity">
+                                        <Button
+                                            variant="border"
+                                            isPending={props.isRevealing}
+                                            isDisabled={props.isDisabled || props.isRevealing}
+                                            onPress={props.onReveal}
+                                        >
+                                            {`${props.labels.reveal} ${props.revealed.length + 1}`}
+                                        </Button>
+                                    </Cluster>
+                                ) : null}
+                            </Stack>
+                        ),
+                    },
+                ]}
+            />
+        </Section>
     )
 }

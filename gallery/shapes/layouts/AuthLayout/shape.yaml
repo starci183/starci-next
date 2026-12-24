@@ -1,0 +1,44 @@
+schema: 2
+kind: layout
+title: Khung đăng nhập
+area: auth
+source: fe/apps/app/src/features/layouts/AuthLayout
+at: /sign-in
+parts:
+  vung-noi-dung:
+    title: chỉ vùng nội dung chính của trang
+shapes:
+  bare:
+    title: Không có khung
+    has:
+      - vung-noi-dung
+    data: auth/auth-layout-bare
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:07.293Z
+      shots:
+        bare.1440: fa6a921898445f8f815f90c5ca0439d026cef41d823b9f86fa82168a38b87fae
+        bare.390: 811bc028f2db57574ea9b935d43e9512ad7aae1b416417fa7bba87d5d3c49a07
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:28.768Z
+      shots:
+        bare.1440: fa6a921898445f8f815f90c5ca0439d026cef41d823b9f86fa82168a38b87fae
+        bare.390: 811bc028f2db57574ea9b935d43e9512ad7aae1b416417fa7bba87d5d3c49a07
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:12.560Z
+      shots:
+        bare.1440: b244699c6281587a3faeb5ad0912a4a26131127befd987d6b76f69854fec115e
+        bare.390: 911a442466c5dfe6c9cb036c89ba7a82120a068d4ce9a72f1e052794b68c2328
+      findings: []
+    - n: 4
+      at: 2026-12-22T21:58:34.930Z
+      shots:
+        bare.1440: 988f004172dcf87927efc04c4168ad626decac0fc1c0c360232dbcbe9927b76e
+        bare.390: 1e9d6f4775135f6a32e346a93108172dcdee2782253aa209361522b5c24044cc
+      findings: []

@@ -2,12 +2,13 @@
 
 import type { PageHeaderContent } from "@starci/grammar/common"
 import { useLocale, useTranslations } from "next-intl"
+import { pageFailureOf } from "@/hooks/harnessPage"
 import { harnessHeaderOf, outlineOf, useHarnessCommonLabels, type HarnessCommonLabels } from "@/hooks/harness"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessDocSwr, useQueryHarnessDocsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { HARNESS_ROUTES, harnessDocPath } from "@/modules/routes"
-import type { DataSlot, HarnessOutlineEntry, HarnessSectionView, SlotLabels } from "@/modules/types"
+import type { DataSlot, HarnessOutlineEntry, HarnessSectionView, SlotLabels, HarnessPageFailure } from "@/modules/types"
 
 /** One article as drawn: its sections and its outline. */
 export type HarnessDocPageView = {
@@ -31,6 +32,7 @@ export type HarnessDocLabels = {
     readonly navEmpty: string
     readonly outlineTitle: string
     readonly outlineEmpty: string
+    readonly backLabel: string
 }
 
 type HarnessDocScreenOn = { readonly retry: () => void }
@@ -43,6 +45,9 @@ type HarnessDocScreenProps = {
         readonly labels: HarnessDocLabels
         readonly docs: ReadonlyArray<HarnessDocNavItem>
         readonly common: HarnessCommonLabels
+        /** Where the way back of an article that could not be read leads. */
+        readonly backHref: string
+        readonly pageNotice: HarnessPageFailure | undefined
     }
 
 /** The article page. */
@@ -78,6 +83,14 @@ export const useHarnessDocScreen = (route: DocRoute): HarnessDocScreen => {
     const read = useQueryHarnessDocSwr(route.slug, locale)
     const list = useQueryHarnessDocsSwr(locale)
     useDocumentTitle(read.data?.title)
+    const slot = mapSlot(slotOfSwr(read), (doc): HarnessDocPageView => ({
+        title: doc?.title ?? "",
+        summary: (doc?.summary ?? "").replaceAll("`", ""),
+        sections: doc?.sections ?? [],
+        outline: outlineOf(doc?.sections ?? []),
+    }))
+    const labelsForSlot = slotLabels(t("missing"), { title: t("errorTitle"), text: t("errorText") })
+    const pageNotice = pageFailureOf(slot, labelsForSlot, () => void Promise.all([read.mutate(), list.mutate()]), { label: t("backToDocs"), href: HARNESS_ROUTES.docs })
     return {
         props: {
             header: harnessHeaderOf(common, {
@@ -86,20 +99,18 @@ export const useHarnessDocScreen = (route: DocRoute): HarnessDocScreen => {
                 ...(read.data === undefined ? {} : { description: read.data.summary.replaceAll("`", "") }),
                 trail: [[common.tabs.docs, HARNESS_ROUTES.docs]],
             }),
-            slot: mapSlot(slotOfSwr(read), (doc): HarnessDocPageView => ({
-                title: doc?.title ?? "",
-                summary: (doc?.summary ?? "").replaceAll("`", ""),
-                sections: doc?.sections ?? [],
-                outline: outlineOf(doc?.sections ?? []),
-            })),
+            slot,
             placeholder: HARNESS_DOC_PLACEHOLDER,
-            slotLabels: slotLabels(t("missing"), { title: t("errorTitle"), text: t("errorText") }),
+            slotLabels: labelsForSlot,
+            pageNotice,
             labels: {
                 navTitle: t("navTitle"),
                 navEmpty: t("navEmpty"),
                 outlineTitle: t("outlineTitle"),
                 outlineEmpty: t("outlineEmpty"),
+                backLabel: t("backToDocs"),
             },
+            backHref: HARNESS_ROUTES.docs,
             docs:
                 list.data === undefined
                     ? []

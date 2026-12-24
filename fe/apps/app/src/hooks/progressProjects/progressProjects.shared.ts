@@ -5,6 +5,7 @@ import type { ProgressTranslate } from "@/hooks/progressWords"
 
 /** The Projects part when the plan has no subscription: one row that invites, never a crippled tool. */
 const pitchOf = (t: ProgressTranslate): ProgressBlockView => ({
+    summary: t("projects.pitchSummary"),
     lists: [
         {
             id: "projects-pitch",
@@ -28,6 +29,7 @@ export const projectsOf = (t: ProgressTranslate, data: LearnerProgress): Progres
     const projects = data.projects
     if (projects === null) return null
     return {
+        summary: t("projects.summary", { proved: projects.conceptsProved, total: projects.conceptsTotal }),
         figures: {
             title: t("projects.title"),
             link: { label: t("projects.open"), href: APP_ROUTES.projects },

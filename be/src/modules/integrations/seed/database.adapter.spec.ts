@@ -1,9 +1,10 @@
 import { Test } from "@nestjs/testing"
+import { mock } from "@starci/jest-preset"
 import { recordEntry, type DataEntry } from "@starci/seed"
 import { DatabaseStore, RETIRED_SETS } from "./database.adapter"
 import { SeedError, SeedErrorCode } from "./errors/seed.error"
-import { DATABASE_SEED_SETS } from "./seed.decorators"
-import type { SeedOutcome, SeedSet } from "./seed.contracts"
+import { DATABASE_SEED_FOLLOW_UPS, DATABASE_SEED_SETS } from "./seed.decorators"
+import type { SeedFollowUp, SeedOutcome, SeedSet } from "./seed.contracts"
 
 const entriesOf = (list: ReadonlyArray<DataEntry>): AsyncIterable<DataEntry> => ({
     [Symbol.asyncIterator]: async function* () {
@@ -28,10 +29,18 @@ const setOf = (outcomes: Record<string, SeedOutcome | "refuse">, held: ReadonlyA
     identityOf: (key) => Promise.resolve(key),
 })
 
-const buildStore = async (sets: ReadonlyArray<SeedSet>): Promise<DatabaseStore> => {
+const buildStore = async (
+    sets: ReadonlyArray<SeedSet>,
+    followUps: ReadonlyArray<SeedFollowUp> = [],
+): Promise<DatabaseStore> => {
     const provided = [...sets]
+    const following = [...followUps]
     const moduleRef = await Test.createTestingModule({
-        providers: [DatabaseStore, { provide: DATABASE_SEED_SETS, useValue: provided }],
+        providers: [
+            DatabaseStore,
+            { provide: DATABASE_SEED_SETS, useValue: provided },
+            { provide: DATABASE_SEED_FOLLOW_UPS, useValue: following },
+        ],
     }).compile()
     return moduleRef.get(DatabaseStore)
 }
@@ -127,6 +136,28 @@ describe("DatabaseStore import", () => {
 
         expect(report.sets[0]?.removed).toBe(1)
         expect(report.outcome).toBe("unchanged")
+    })
+
+    it("runs the follow-ups once after a written import, and never after a dry run", async () => {
+        const followUp = mock<SeedFollowUp>()
+        followUp.afterImport.mockResolvedValue(undefined)
+        const store = await buildStore([setOf({ a: "updated" })], [followUp])
+        const entries = () =>
+            entriesOf([recordEntry("lessons", "a", { id: "a" }), recordEntry("lessons", "b", { id: "b" })])
+
+        await store.import(entries(), { dryRun: true, mode: "merge" })
+        expect(followUp.afterImport).not.toHaveBeenCalled()
+        await store.import(entries(), { dryRun: false, mode: "merge" })
+
+        expect(followUp.afterImport).toHaveBeenCalledTimes(1)
+    })
+
+    it("fails the import when a follow-up fails, so the loader runs it again", async () => {
+        const followUp = mock<SeedFollowUp>()
+        followUp.afterImport.mockRejectedValue(new SeedError({ code: SeedErrorCode.SetNotHeld }))
+        const store = await buildStore([setOf({})], [followUp])
+
+        await expect(store.import(entriesOf([]), { dryRun: false, mode: "merge" })).rejects.toBeInstanceOf(SeedError)
     })
 
     it("refuses a mirror that would write", async () => {

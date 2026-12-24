@@ -42,8 +42,17 @@ type ProgressBlockViewFigures = {
 
 /** A part of the page: its figures and lists, or null when its source could not be read. */
 export type ProgressBlockView = {
+    /** The answer of the closed row of this part. */
+    readonly summary: string
     readonly figures?: ProgressBlockViewFigures
     readonly lists: ReadonlyArray<ProgressListView>
+}
+
+/** What waits on the learner right now, in words. */
+export type ProgressWaitingView = {
+    readonly title: string
+    readonly description?: string
+    readonly href: string
 }
 
 /** The progress page as it is drawn. */
@@ -54,6 +63,10 @@ export type ProgressPageView = {
     readonly practice: ProgressBlockView | null
     readonly review: ProgressBlockView | null
     readonly activity: ReadonlyArray<ProgressActivityEntry>
+    /** The answer of the closed activity row. */
+    readonly activitySummary: string
+    /** The cards due now, or null when nothing waits. */
+    readonly waiting: ProgressWaitingView | null
     /** Set when nothing has been measured yet: the invitation rows stand in for the sections. */
     readonly firstVisit: ReadonlyArray<ListRowData> | null
     /** The plan line under the page title: "Goi mien phi" for a free learner, nothing for a subscriber. */
@@ -86,4 +99,13 @@ export type ProgressLabels = {
     readonly retry: string
     readonly firstVisitTitle: string
     readonly firstVisitText: string
+    /** The primary way in of a learner with nothing measured, and where it leads. */
+    readonly firstVisitAction: string
+    readonly firstVisitHref: string
+    readonly firstVisitOthers: string
+    /** The section of what waits, and its command. */
+    readonly waitingTitle: string
+    readonly waitingAction: string
+    /** The name of the folded parts. */
+    readonly detailsLabel: string
 }

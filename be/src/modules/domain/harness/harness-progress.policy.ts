@@ -77,6 +77,7 @@ const stageViewOf = (
         const newest = proved ? proof : run
         return {
             id,
+            title: stage.e2eTitles?.find((each) => each.id === id)?.title[locale] ?? null,
             state,
             passed: newest === undefined ? null : newest.passed,
             commit: newest?.commit ?? null,

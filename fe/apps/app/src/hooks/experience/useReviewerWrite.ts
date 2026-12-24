@@ -17,7 +17,10 @@ const ADMIN_REFUSALS: ReadonlySet<string> = new Set([
 export interface ReviewerWrite {
     readonly isWorking: boolean
     readonly outcome: ReviewerAdminOutcome | undefined
-    readonly run: (write: () => Promise<unknown>, done: string) => Promise<void>
+    /** True when the write was accepted. */
+    readonly run: (write: () => Promise<unknown>, done: string) => Promise<boolean>
+    /** Forgets the last outcome, so a form opens clean. */
+    readonly clear: () => void
 }
 
 /** Runs one reviewer write at a time, reloads the reads after it, and words a refusal from its stable code. */
@@ -25,18 +28,20 @@ export const useReviewerWrite = (reload: () => Promise<unknown>): ReviewerWrite 
     const t = useTranslations("app.experience.queue")
     const [isWorking, setIsWorking] = useState(false)
     const [outcome, setOutcome] = useState<ReviewerAdminOutcome>()
-    const run = async (write: () => Promise<unknown>, done: string): Promise<void> => {
+    const run = async (write: () => Promise<unknown>, done: string): Promise<boolean> => {
         setIsWorking(true)
         try {
             await write()
             setOutcome({ text: done, tone: "affirmative" })
             await reload()
+            return true
         } catch (error: unknown) {
             const code = failureCodeOf(error)
             setOutcome({ text: t(`refusal.${ADMIN_REFUSALS.has(code) ? code : "other"}`), tone: "negative" })
+            return false
         } finally {
             setIsWorking(false)
         }
     }
-    return { isWorking, outcome, run }
+    return { isWorking, outcome, run, clear: () => setOutcome(undefined) }
 }

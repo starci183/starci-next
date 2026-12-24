@@ -1,4 +1,4 @@
-import { Button, Page, Stack } from "@starci/grammar/common"
+import { EmptyNotice, Page } from "@starci/grammar/common"
 import { ReviewPanel, SlotView, type ReviewPanelActions, type ReviewPanelDecision } from "@starci-next/ui"
 import {
     slotFrameOf,
@@ -11,19 +11,23 @@ import {
 /** The item SlotView hands the render while the first read loads. */
 export const REVIEW_ITEM_PLACEHOLDER: ReviewPreviewView = {
     itemId: "placeholder",
-    part: "",
-    who: "",
-    state: "",
-    stateTone: "neutral",
-    line: "",
-    lineEn: "",
+    part: "xxxxxx",
+    who: "xxxxxx",
+    state: "xxxxxx",
+    runState: undefined,
+    line: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    lineEn: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     due: undefined,
-    evidence: [],
-    criteria: [],
-    defense: [],
-    isOpen: false,
+    evidence: [{ id: "placeholder", label: "xxxxxx" }],
+    criteria: [{ id: "placeholder", criterion: "xxxxxx", level: "xxxxxx", tone: "neutral" }],
+    defense: ["xxxxxx"],
+    isOpen: true,
     canRevoke: false,
-    history: [],
+    history: [{ id: "placeholder", text: "xxxxxx", note: undefined }],
+    evidenceLine: "xxxxxxxxxxxx",
+    gradeLine: "xxxxxxxxxxxx",
+    defenseSummary: "",
+    historySummary: "",
 }
 
 interface ReviewItemData {
@@ -35,12 +39,13 @@ interface ReviewItemData {
     readonly panelLabels: ReviewPanelLabels
     readonly title: string
     readonly crumb: string
-    readonly meta: string | undefined
     readonly crumbLabel: string
     readonly profileLabel: string
     readonly profileHref: string
     readonly backLabel: string
     readonly backHref: string
+    readonly missingTitle: string
+    readonly missingBack: string
     readonly decision: ReviewPanelDecision
 }
 
@@ -54,14 +59,60 @@ export interface ReviewItemBaseProps {
     readonly on: ReviewItemHandlers
 }
 
+/** The body: an item that is gone or closed to the reader says so with its way out, else the panel of the read. */
+const bodyOf = ({ props, on }: ReviewItemBaseProps) => {
+    if ("isError" in props.slot && props.slot.reason === "missing") {
+        return (
+            <EmptyNotice
+                scope="page"
+                isError
+                reason="missing"
+                message={props.missingTitle}
+                actionLabel={props.missingBack}
+                actionHref={props.backHref}
+            />
+        )
+    }
+    if ("isForbidden" in props.slot) {
+        return (
+            <EmptyNotice
+                scope="page"
+                isError
+                reason="forbidden"
+                message={props.slotLabels.forbidden}
+                actionLabel={props.exitLabel}
+                actionHref={props.exitHref}
+            />
+        )
+    }
+    return (
+        <SlotView
+            slot={props.slot}
+            placeholder={props.placeholder}
+            labels={props.slotLabels}
+            onRetry={on.retry}
+            render={(item, loading) => (
+                <ReviewPanel
+                    isLoading={loading}
+                    item={item}
+                    labels={props.panelLabels}
+                    decision={props.decision}
+                    on={on}
+                />
+            )}
+        />
+    )
+}
+
 /**
- * Draws one item under review on /review-queue/{itemId}: the trail through the profile and the queue, the item's name and facts,
+ * Draws one item under review on /review-queue/{itemId}: the trail through the profile and the queue, the item's name,
  * then the review panel with the item's history, and Revoke for the teacher on a verified item.
  */
 export const ReviewItemBase = (props: ReviewItemBaseProps) => {
     const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
     return (
         <Page
+            measure="reading"
             isLoading={isLoading}
             header={{
                 title: props.props.title,
@@ -74,30 +125,9 @@ export const ReviewItemBase = (props: ReviewItemBaseProps) => {
                         { id: "item", label: props.props.crumb },
                     ],
                 },
-                ...(props.props.meta === undefined ? {} : { meta: props.props.meta }),
             }}
         >
-            <SlotView
-                slot={props.props.slot}
-                forbiddenAction={
-                    <Stack gap="row" align="center">
-                        <Button variant="border" href={props.props.exitHref}>
-                            {props.props.exitLabel}
-                        </Button>
-                    </Stack>
-                }
-                placeholder={props.props.placeholder}
-                labels={props.props.slotLabels}
-                onRetry={props.on.retry}
-                render={(item) => (
-                    <ReviewPanel
-                        item={item}
-                        labels={props.props.panelLabels}
-                        decision={props.props.decision}
-                        on={props.on}
-                    />
-                )}
-            />
+            {bodyOf(props)}
         </Page>
     )
 }

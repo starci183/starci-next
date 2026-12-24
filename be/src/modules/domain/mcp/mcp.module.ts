@@ -2,12 +2,14 @@ import { Module, type DynamicModule } from "@nestjs/common"
 import { LessonSourceService } from "@modules/domain/lesson"
 import { QdrantModule } from "@modules/integrations/qdrant"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./mcp.module-definition"
+import { MCP_DISABLED_ACCOUNTS } from "./mcp-disabled-accounts.port"
 import { MCP_EMBEDDER } from "./mcp-embedder.port"
 import { McpHarnessStoreAdapter } from "./mcp-harness-store.adapter"
 import { MCP_HARNESS_SOURCE } from "./mcp-harness-source.port"
 import { McpHarnessService } from "./mcp-harness.service"
 import { McpHttpService } from "./mcp-http.service"
 import { MCP_INDEX_OPTIONS } from "./mcp-index.decorators"
+import { McpLabService } from "./mcp-lab.service"
 import { McpLessonIndexService } from "./mcp-lesson-index.service"
 import { MCP_PAYLOAD_INDEXES, McpQdrantService } from "./mcp-qdrant.service"
 import { McpRouterAdapter } from "./mcp-router.adapter"
@@ -56,7 +58,9 @@ export class McpModule extends ConfigurableModuleClass {
                     useClass: qdrant === null ? McpUnconfiguredAdapter : McpQdrantService,
                 },
                 { provide: MCP_HARNESS_SOURCE, useClass: McpHarnessStoreAdapter },
+                { provide: MCP_DISABLED_ACCOUNTS, useExisting: options.disabledAccounts },
                 McpTokenService,
+                McpLabService,
                 McpTutorService,
                 McpServerService,
                 McpHttpService,

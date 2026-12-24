@@ -1,0 +1,47 @@
+{
+  "mock": {
+    "MyExperience": {
+      "data": {
+        "myExperience": {
+          "hiringMinVerified": 3,
+          "items": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000003",
+              "state": "ai-graded",
+              "part": "essentials",
+              "subject": "Idempotency trong thanh toán",
+              "line": null,
+              "draftLine": {
+                "vi": "Khoá phân tán với Redis cho đơn hàng",
+                "en": "Used a Redis distributed lock to serialise order processing"
+              },
+              "shownPublicly": false,
+              "signature": null,
+              "returnNote": null,
+              "grade": null,
+              "defenseQuestions": [],
+              "evidence": [
+                {
+                  "kind": "ci-run"
+                }
+              ],
+              "verificationCode": "AB12-CD34-EF53",
+              "dueAt": null,
+              "revokedAt": null,
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "subjectLabel": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "click": "button:has-text('Gửi thầy duyệt')"
+    },
+    {
+      "click": "[role=dialog] button:has-text('Gửi thầy duyệt')"
+    }
+  ]
+}

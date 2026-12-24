@@ -1,3 +1,4 @@
+import type { InlineStatusState } from "@starci/grammar/common"
 import type { useFormatter, useTranslations } from "next-intl"
 
 /** The translator of the `app.progress` catalog. */
@@ -6,15 +7,12 @@ export type ProgressTranslate = ReturnType<typeof useTranslations>
 /** The formatter of the reader's locale. */
 export type ProgressFormatter = ReturnType<typeof useFormatter>
 
-/** The tones the progress badges take. */
-export type ProgressTone = "success" | "accent" | "muted" | "danger" | "warning"
+/** A status chip. */
+export type ProgressBadge = { readonly label: string; readonly state: InlineStatusState }
 
-/** A status chip with its leading dot. */
-export type ProgressBadge = { readonly label: string; readonly tone: ProgressTone; readonly isDot: true }
-
-/** The chip of a proof state: proved green, practising accent, nothing yet muted. */
-export const proofBadgeOf = (t: ProgressTranslate, state: string): ProgressBadge => {
-    if (state === "proved") return { label: t("harness.proved"), tone: "success", isDot: true }
-    if (state === "practising") return { label: t("harness.practising"), tone: "accent", isDot: true }
-    return { label: t("harness.none"), tone: "muted", isDot: true }
+/** The chip of a proof state: proved is done, practising runs, nothing yet has none. */
+export const proofBadgeOf = (t: ProgressTranslate, state: string): ProgressBadge | undefined => {
+    if (state === "proved") return { label: t("harness.proved"), state: "done" }
+    if (state === "practising") return { label: t("harness.practising"), state: "inProgress" }
+    return undefined
 }

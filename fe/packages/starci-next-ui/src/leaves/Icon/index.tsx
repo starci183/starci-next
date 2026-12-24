@@ -1,5 +1,3 @@
-"use client"
-
 import type { IconSourceProps } from "@starci/grammar/common"
 import type { ReactElement } from "react"
 import {
@@ -12,6 +10,7 @@ import {
     CheckCircleIcon,
     CheckIcon,
     ChevronDoubleLeftIcon,
+    ChevronDoubleRightIcon,
     ClockIcon,
     CodeBracketIcon,
     CommandLineIcon,
@@ -20,8 +19,6 @@ import {
     CubeIcon,
     DocumentDuplicateIcon,
     DocumentTextIcon,
-    EllipsisHorizontalIcon,
-    EnvelopeIcon,
     ExclamationTriangleIcon,
     FolderIcon,
     LanguageIcon,
@@ -33,6 +30,7 @@ import {
     PlayIcon,
     PowerIcon,
     QuestionMarkCircleIcon,
+    ShareIcon,
     SignalSlashIcon,
     SparklesIcon,
     SunIcon,
@@ -43,21 +41,23 @@ import {
 export const Icon = () => <CheckIcon width={24} height={24} aria-hidden="true" />
 type LockIconProps = { readonly label: string }
 /** The lock that marks what needs Premium, named for assistive technology by `label`. */
-export const LockIcon = (props: LockIconProps) => <LockClosedIcon width={16} height={16} role="img" aria-label={props.label} />
+export const LockIcon = (props: LockIconProps) => (
+    <LockClosedIcon width={16} height={16} role="img" aria-label={props.label} />
+)
 type InterviewerGlyphProps = IconSourceProps
 /** The interviewer's glyph, for the icon tile beside the question the interviewer asks. */
 export const InterviewerGlyph = (props: InterviewerGlyphProps): ReactElement => <UserCircleIcon {...props} />
-type LockGlyphProps = IconSourceProps
-/** The padlock glyph, for the icon tile of a notice about a part that needs Premium. */
-export const LockGlyph = (props: LockGlyphProps): ReactElement => <LockClosedIcon {...props} />
 type DoneIconProps = { readonly label: string }
 /** The check that marks a finished part, named for assistive technology by `label`. */
-export const DoneIcon = (props: DoneIconProps): ReactElement => <CheckIcon width={16} height={16} role="img" aria-label={props.label} />
+export const DoneIcon = (props: DoneIconProps): ReactElement => (
+    <CheckIcon width={16} height={16} role="img" aria-label={props.label} />
+)
 type LanguageGlyphProps = IconSourceProps
 /** The translate glyph that stands for choosing the language. */
 export const LanguageGlyph = (props: LanguageGlyphProps) => <LanguageIcon {...props} />
+type MenuGlyphProps = IconSourceProps
 /** The three-bar glyph of the menu trigger that replaces inline navigation on compact width. */
-export const MenuGlyph = () => <Bars3Icon width={24} height={24} aria-hidden="true" />
+export const MenuGlyph = (props: MenuGlyphProps) => <Bars3Icon {...props} />
 type BellGlyphProps = IconSourceProps
 /** The bell that stands for the reader's notifications. */
 export const BellGlyph = (props: BellGlyphProps) => <BellIcon {...props} />
@@ -94,12 +94,12 @@ export const ExperienceGlyph = (props: ExperienceGlyphProps) => <CheckBadgeIcon 
 type ProfileGlyphProps = IconSourceProps
 /** The outline glyph of the profile; the sidebar draws it. */
 export const ProfileGlyph = (props: ProfileGlyphProps) => <UserCircleIcon {...props} />
-type MoreGlyphProps = IconSourceProps
-/** The outline glyph of the compact navigation opener; the sidebar draws it. */
-export const MoreGlyph = (props: MoreGlyphProps) => <EllipsisHorizontalIcon {...props} />
 type CollapseGlyphProps = IconSourceProps
 /** The outline double chevron of the sidebar's collapse button. */
 export const CollapseGlyph = (props: CollapseGlyphProps) => <ChevronDoubleLeftIcon {...props} />
+type ExpandGlyphProps = IconSourceProps
+/** The outline double chevron of the collapsed sidebar's open button. */
+export const ExpandGlyph = (props: ExpandGlyphProps) => <ChevronDoubleRightIcon {...props} />
 type FileGlyphProps = IconSourceProps
 /** The page-with-lines glyph that leads a file row or a case-study row. */
 export const FileGlyph = (props: FileGlyphProps) => <DocumentTextIcon {...props} />
@@ -125,6 +125,23 @@ type PlanGlyphProps = IconSourceProps
 /** The outline card for the learner's plan. */
 export const PlanGlyph = (props: PlanGlyphProps) => <CreditCardIcon {...props} />
 type PathGlyphProps = IconSourceProps
+/** The heavy check of the verified CV link picture, sized for its 1200 by 630 canvas. */
+export const PreviewTickGlyph = (): ReactElement => <CheckIcon width={56} height={56} strokeWidth={3} />
+
+type PreviewLogoProps = { readonly source: string }
+/** The product logo on the verified CV link picture, inside a vector frame: the picture renderer draws no component that loads.
+ * @brand-mark
+ */
+export const PreviewLogo = (props: PreviewLogoProps): ReactElement => (
+    <svg width={80} height={80} viewBox="0 0 80 80">
+        <image href={props.source} width={80} height={80} />
+    </svg>
+)
+
+type ShareGlyphProps = IconSourceProps
+/** The outline "share to another app" glyph. */
+export const ShareGlyph = (props: ShareGlyphProps) => <ShareIcon {...props} />
+
 /** The outline map for the learning path row. */
 export const PathGlyph = (props: PathGlyphProps) => <MapIcon {...props} />
 
@@ -137,14 +154,6 @@ type NumberLeading = { readonly step: number }
 export const numberLeading = (n: number): NumberLeading => ({ step: n })
 
 type GlyphComponent = (props: IconSourceProps) => ReactElement
-type AuthLinkGlyph = { readonly id: "once" | "expires" | "again"; readonly source: GlyphComponent }
-
-/** Auth link notice glyphs in reading order. */
-export const AUTH_LINK_GLYPHS: ReadonlyArray<AuthLinkGlyph> = [
-    { id: "once", source: (props) => <ArrowPathIcon {...props} /> },
-    { id: "expires", source: (props) => <ClockIcon {...props} /> },
-    { id: "again", source: (props) => <EnvelopeIcon {...props} /> },
-]
 
 /** Situation tile glyphs keyed by kind, with a bolt fallback. */
 export const situationGlyphOf = (kind: string): GlyphComponent => {

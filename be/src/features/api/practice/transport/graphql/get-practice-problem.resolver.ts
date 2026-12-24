@@ -13,7 +13,7 @@ import { toPracticeProblemType } from "./practice-view.mapper"
 export class GetPracticeProblemResolver {
     constructor(@InjectQueryBus() private readonly queryBus: QueryBus) {}
 
-    /** Reads one problem; a locked one answers its statement only. */
+    /** Reads one problem; every problem answers in full. */
     @Public({ reason: PublicReason.GuestRead })
     @Query(() => PracticeProblemType, { name: "practiceProblem" })
     async practiceProblem(

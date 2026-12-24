@@ -13,6 +13,7 @@ export const MCP_MESSAGES: MessageBundle = {
         "errors.MCP_SOURCE_UNAVAILABLE": "Bài này chưa có source hoặc kịch bản trên máy chủ.",
         "errors.MCP_PATH_FORBIDDEN": "Đường dẫn này nằm ngoài source của bài hoặc không được mở cho AI đọc.",
         "errors.MCP_FILE_NOT_FOUND": "Không có tệp này trong source của bài.",
+        "errors.MCP_SECTION_UNKNOWN": "Bài lab không có trang mang số này.",
         "errors.MCP_SCENARIO_UNKNOWN": "Kịch bản hoặc công tắc guard này không có trong bài.",
     },
     en: {
@@ -26,6 +27,7 @@ export const MCP_MESSAGES: MessageBundle = {
         "errors.MCP_SOURCE_UNAVAILABLE": "This lesson has no source or scenarios on the server yet.",
         "errors.MCP_PATH_FORBIDDEN": "This path is outside the lesson source or is not open to the AI.",
         "errors.MCP_FILE_NOT_FOUND": "The lesson source has no such file.",
+        "errors.MCP_SECTION_UNKNOWN": "The lab has no page with this number.",
         "errors.MCP_SCENARIO_UNKNOWN": "This scenario or guard switch is not part of the lesson.",
     },
 }

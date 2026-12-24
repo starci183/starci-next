@@ -1,6 +1,6 @@
 import { Args, Query, Resolver } from "@nestjs/graphql"
 import type { QueryBus } from "@nestjs/cqrs"
-import { CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import { CurrentPrincipal, ReadsAccountRoles, type IdentityPrincipal } from "@modules/domain/identity"
 import { InjectQueryBus } from "@modules/platform/cqrs"
 import { GetReviewItemQuery } from "../../application/get-review-item.query"
 import { ReviewItemInput } from "./dto/review-item.input"
@@ -13,6 +13,7 @@ export class GetReviewItemResolver {
     constructor(@InjectQueryBus() private readonly queryBus: QueryBus) {}
 
     /** Reads the item with its line, grade, evidence and history. */
+    @ReadsAccountRoles()
     @Query(() => ReviewItemType, { name: "reviewItem" })
     async reviewItem(
         @CurrentPrincipal() identity: IdentityPrincipal,

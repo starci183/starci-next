@@ -2,6 +2,7 @@
 
 import { navigation } from "@starci-next/i18n/navigation"
 import { useTranslations } from "next-intl"
+import { useState, type ReactNode } from "react"
 import { useViewerPlan } from "@/hooks/plan"
 import { useSession, useSignOut } from "@/hooks/auth"
 import { useLocaleSwitch } from "@/hooks/locale"
@@ -18,6 +19,8 @@ type AppHeaderProps = {
     readonly premiumHref: string
     readonly profileHref: string
     readonly signInHref: string
+    /** The navigation the compact menu button opens in a drawer. */
+    readonly menuContent: ReactNode
 }
 
 /** The drawing the session selects. */
@@ -51,6 +54,7 @@ export const AppHeader = (props: AppHeaderProps) => {
     const out = useTranslations("app.signOut")
     const { pending, signOut } = useSignOut()
     const setSignInOpen = useSignInModalStore((state) => state.setOpen)
+    const [isMenuOpen, setIsMenuOpen] = useState(false)
     const planName = plan === "premium" ? t("planPremium") : t("planFree")
     const roleLine = roleLineOf(session.status, t("roleLearner"), t("roleGuest"), planName)
     return (
@@ -78,6 +82,13 @@ export const AppHeader = (props: AppHeaderProps) => {
                 signOutLabel: pending ? out("working") : out("submit"),
                 signInLabel: out("signIn"),
                 signOutPending: pending,
+                menu: {
+                    title: t("menuTitle"),
+                    openLabel: t("menuOpen"),
+                    closeLabel: t("menuClose"),
+                    isOpen: isMenuOpen,
+                    content: props.menuContent,
+                },
             }}
             on={{
                 chooseLanguage: language.choose,
@@ -85,6 +96,7 @@ export const AppHeader = (props: AppHeaderProps) => {
                 goHome: () => router.push(APP_ROUTES.home),
                 signOut: () => signOut(props.signInHref + signInSearch({ signedOut: true })),
                 signIn: () => setSignInOpen(true),
+                menuOpenChange: setIsMenuOpen,
             }}
         />
     )

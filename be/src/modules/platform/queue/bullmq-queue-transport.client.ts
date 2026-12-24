@@ -98,9 +98,10 @@ export class BullmqQueueTransportClient implements QueueTransport {
         const worker = this.factory.worker(
             handler.queue,
             async (job) => {
-                await handler.handle(this.deliveryOf(handler.queue, job))
+                const handling = await handler.handle(this.deliveryOf(handler.queue, job))
+                return handling
             },
-            { ...this.connection(), concurrency },
+            { ...this.connection(), concurrency, maxStalledCount: ATTEMPTS },
         )
         worker.on("error", (cause) => this.logger.error(QueueLogEvent.WorkerFailed, cause, { queue: handler.queue }))
         this.workers.push(worker)
@@ -141,7 +142,7 @@ export class BullmqQueueTransportClient implements QueueTransport {
             queue,
             correlationId: correlationId ?? this.ids.next(),
             payload: data.payload,
-            attempt: job.attemptsMade + 1,
+            attempt: job.attemptsMade + job.stalledCounter + 1,
         }
     }
 

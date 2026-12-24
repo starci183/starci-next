@@ -54,10 +54,14 @@ const simulationAnswer = (answer: AttemptAnswer): AttemptAnswer => {
     }
 }
 
+/** The files as plain records: a request hands them over as instances of its input class, which equal no stored record. */
+const plainFiles = (files: AttemptAnswer["files"]): AttemptAnswer["files"] =>
+    (files ?? []).map(({ relativePath, content }) => ({ relativePath, content }))
+
 const writtenAnswer = (kind: AttemptKind, answer: AttemptAnswer): AttemptAnswer => {
     const text = trimmed(answer.text)
     if (text === null) throw invalid()
-    return { ...EMPTY_ANSWER, text, files: kind === "exercise" ? (answer.files ?? []) : null }
+    return { ...EMPTY_ANSWER, text, files: kind === "exercise" ? plainFiles(answer.files) : null }
 }
 
 /**

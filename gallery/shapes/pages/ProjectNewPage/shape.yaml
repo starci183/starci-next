@@ -1,0 +1,94 @@
+schema: 2
+kind: page
+title: Tạo dự án
+area: projects
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/projects/new/page.tsx
+at: /projects/new
+form: trang tạo dự án, điền là việc chính
+parts:
+  header:
+    title: Dải tiêu đề
+    shows: đường dẫn Dự án, tiêu đề, mô tả
+    why: đang làm gì, và đường quay lại
+    place: frame
+  form-fields:
+    title: Biểu mẫu
+    shows: tên, loại (RadioGroup), công cụ agent khi là agent, repo, địa chỉ deploy, Tạo dự án và Huỷ
+    why: việc của trang
+    place: open
+    was:
+      - s1
+    actions:
+      - Tạo dự án
+      - Huỷ
+  commands:
+    title: Chạy trong repo của bạn
+    shows: terminal lệnh khởi tạo và câu StarCi không áp kiến trúc
+    why: chỉ cần sau khi tạo; dòng đóng nói lệnh đầu
+    place: accordion
+    answer: starci-relay init my-project
+    was:
+      - s2
+  after-create:
+    title: Sau khi tạo
+    shows: bí mật CI hiện một lần, lỗi lưu địa chỉ nếu có, nút Mở dự án, rồi terminal mở sẵn
+    why: "không được gập: chỉ hiện một lần"
+    place: open
+    was:
+      - s1
+      - s2
+    actions:
+      - Sao chép bí mật
+      - Mở dự án
+shapes:
+  form:
+    title: Biểu mẫu
+    has:
+      - header
+      - form-fields
+      - commands
+    loading: false
+    data: projects/project-new-page-form
+  created:
+    title: Đã tạo
+    has:
+      - header
+      - after-create
+    data: projects/project-new-page-created
+considered:
+  - option: Giữ bản vẽ cũ của ngày 17/11
+    chosen: false
+    why: Bản vẽ cũ lệch luật mới (nút nhỏ, chữ 600, danh sách có viền) và, ở Dự án, lệch mô hình của mã
+  - option: Vẽ lại theo mã đang chạy với luật Grammar 0.50
+    chosen: false
+    why: Chủ duyệt "Duyệt hết" và "projects theo code" ngày 20/11
+  - option: Xếp lại theo LAYOUT-7 và LAYOUT-8 (2026-12-22)
+    chosen: true
+    why: một cột hẹp như trang biểu mẫu mẫu; bỏ Stepper vì nhắc lại mô tả; lỗi lưu địa chỉ sau khi tạo
+      nay được hiện
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:39.978Z
+      shots:
+        form.1440: 63ff62198d8f360f8b55554f221aed1409726475d2751d4c1e9f95b54e8c9fe9
+        form.390: b48f99f65c423712e07159cb33131bc31405fa775eed36d5bd892a71256357fb
+        created.1440: be169eeeaba939cf9fc9d87c268f9ee212c39e83b165172e6504f22f4d915508
+        created.390: 031d85ce4227e9841f7dc5f5db073c1e99d779c9ea45db5778b5430232f093a0
+      findings:
+        - shape: created
+          law: contexts/ui/content.md
+          says: Bí mật CI mẫu là "sk_demo_9a1f", một giá trị người dùng thật không bao giờ thấy; mẫu nay đúng
+            dạng 64 ký tự.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-23T09:57:43.743Z
+      shots:
+        form.1440: fc4b661287eb8a853a2a36c800cdc1e8a0e8a7ce6712fd589d6fde09979c3749
+        form.390: 4016f3fb9da2d8064a66be95d1175ab640651e4d79dcbc349f07adb52e71b027
+        created.1440: 182c9d13ad41abbcba2b3f54417f45a18755c79201f45eab2f45756c38b36172
+        created.390: 72e1862c7d07a82fd9c2959f1138c44ab9de2e3bdcc3d1aacbc9fc84bc1b8f22
+      findings: []

@@ -1,0 +1,120 @@
+schema: 2
+kind: page
+title: Trang Kinh nghiệm
+area: career
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/experience/page.tsx
+at: /experience
+parts:
+  header:
+    title: Đường dẫn, số liệu và tab trạng thái
+    shows: Hồ sơ / Kinh nghiệm, dòng sự kiện, tab trạng thái có đếm.
+    why: Nói đang có gì đã xác minh, chờ gì.
+    place: frame
+    was:
+      - s1
+      - s2
+    actions:
+      - Chọn trạng thái
+      - Về Hồ sơ
+  source:
+    title: Lọc theo nguồn
+    shows: Ô chọn Nguồn có đếm.
+    why: Bộ lọc của danh sách, gọn thành ô chọn để không chồng hai dải tab.
+    place: frame
+    actions:
+      - Chọn nguồn
+  waiting:
+    title: Chờ bạn
+    shows: Mỗi việc một hàng với một nút; hàng bị trả lại hiện nguyên lời thầy.
+    why: "Đang chờ chính người học: bài bị trả lại, dòng CV chưa gửi, pattern chưa nhận."
+    place: open
+    urgent: true
+    was:
+      - s4
+    actions:
+      - Sửa dòng CV và gửi lại
+      - Gửi thầy duyệt
+      - Nhận kinh nghiệm
+  items:
+    title: Kinh nghiệm của bạn
+    shows: 'Đã xác minh, đang chờ thầy, đang luyện, đã thu hồi: một hàng mỗi mục, công tắc công khai và
+      nút sao chép ở mục đã xác minh. Lọc không ra gì: một dòng và "Xoá bộ lọc".'
+    why: Các hàng người học so sánh và bật tắt.
+    place: open
+    was:
+      - s3
+      - s5
+    actions:
+      - Bật hoặc tắt công khai
+      - Sao chép liên kết
+      - Xoá bộ lọc
+  first:
+    title: Lần đầu
+    shows: Biểu tượng Kinh nghiệm và hai câu nói cách có dòng đầu tiên.
+    why: Chưa có mục nào, người học cần biết mục đầu tiên đến từ đâu.
+    place: open
+  ways:
+    title: Bốn nơi tạo kinh nghiệm
+    shows: Essentials, Dự án, Harness, Luyện code, mỗi nơi một hàng.
+    why: Đường đi tiếp khi trang còn trống.
+    place: open
+  editor:
+    title: Sửa dòng CV
+    shows: Hai ô dòng CV (Việt, Anh), điểm AI, lời thầy; Gửi thầy duyệt đóng hộp thoại rồi hỏi xác nhận.
+    why: Mở khi chọn một việc; hai ô chữ không đứng sẵn trên trang.
+    place: dialog
+    actions:
+      - Sửa dòng CV
+      - Gửi thầy duyệt
+      - Chưa gửi
+shapes:
+  list:
+    title: Danh sách
+    has:
+      - header
+      - source
+      - waiting
+      - items
+      - editor
+    loading: true
+    data: career/experience-page-list
+  first-visit:
+    title: Lần đầu
+    has:
+      - header
+      - first
+      - waiting
+      - ways
+    data: career/experience-page-first-visit
+considered:
+  - option: Việc chờ bạn đứng trên; phần còn lại là danh sách hàng; dòng CV sửa trong hộp thoại; nguồn
+      là ô chọn
+    chosen: true
+    why: Mỗi mục là một thẻ cao, có hai ô chữ mở sẵn và hai dải lọc chồng nhau. Nay việc cần làm thấy
+      ngay, mỗi mục một hàng, chỉ một dải tab.
+  - option: Lọc theo nguồn là Tabs kind="filter" có số đếm; nút gửi duyệt trong thẻ là nút trung tính
+      (một nút chính mỗi trang).
+    chosen: true
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Nút Thu hồi trên thẻ đã xác minh của học viên
+    chosen: false
+    why: "Cần API: revokeExperience chỉ dành cho thầy (lõi từ chối học viên); canvas vẽ Thu hồi cho học
+      viên nhưng chưa có thao tác rút lại phía học viên. Tab Đã thu hồi vẫn hiện các mục thầy đã thu
+      hồi."
+  - option: Hiện khóa nội bộ của mục làm dòng phụ
+    chosen: false
+    why: Lõi đọc kinh nghiệm nay trả subjectLabel (nhãn người đọc được từ ô chủ đề của danh mục, hoặc
+      null) bên cạnh khóa subject; danh sách chỉ hiện nhãn, không đoán theo hình dạng chuỗi.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T10:12:58.922Z
+      shots:
+        list.1440: 6772e101ff4168a5f35838f83d7174cdc1711b67d5b1ef237eda4cf075477254
+        list.390: 5792db61ffa61fc54ad0a797695e520fc0bd81ee9cc2a1e5280c777df80a3d04
+        first-visit.1440: 62c50f96e2222054b7b589ce8b53a897e9af01d0663e56d39ae2172ebf63fe2c
+        first-visit.390: d23deff11ae4a6e3decd57385c79371e0936d423da4caf59cf1034751039917a
+      findings: []

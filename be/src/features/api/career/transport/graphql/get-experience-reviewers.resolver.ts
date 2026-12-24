@@ -1,6 +1,6 @@
 import { Query, Resolver } from "@nestjs/graphql"
 import type { QueryBus } from "@nestjs/cqrs"
-import { CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import { CurrentPrincipal, ReadsAccountRoles, type IdentityPrincipal } from "@modules/domain/identity"
 import { InjectQueryBus } from "@modules/platform/cqrs"
 import { GetExperienceReviewersQuery } from "../../application/get-experience-reviewers.query"
 import { ReviewerType } from "./dto/reviewer.type"
@@ -12,6 +12,7 @@ export class GetExperienceReviewersResolver {
     constructor(@InjectQueryBus() private readonly queryBus: QueryBus) {}
 
     /** Reads the active appointments with their open items. */
+    @ReadsAccountRoles()
     @Query(() => [ReviewerType], { name: "experienceReviewers" })
     async experienceReviewers(@CurrentPrincipal() identity: IdentityPrincipal): Promise<Array<ReviewerType>> {
         const result = await this.queryBus.execute(

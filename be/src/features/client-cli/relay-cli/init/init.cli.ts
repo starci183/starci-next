@@ -3,7 +3,7 @@ import { InjectRelayClient, type RelayClientPort } from "@modules/integrations/r
 
 /** The options of `starci-relay init`, as the flags give them. */
 export interface InitProjectOptions {
-    /** A starci-next-data checkout to read the kit from. */
+    /** A starci-next-data checkout to read the kit from instead of StarCi. */
     readonly from?: string
     /** The StarCi project id to write into starci/project.yaml. */
     readonly project?: string
@@ -28,7 +28,7 @@ export class InitProjectCli extends CommandRunner {
     }
 
     /** `--from <dir>`: a starci-next-data checkout. */
-    @Option({ flags: "--from <dir>", description: "A starci-next-data checkout to read the kit from" })
+    @Option({ flags: "--from <dir>", description: "Read the kit from this starci-next-data checkout instead of StarCi" })
     parseFrom(value: string): string {
         return value
     }

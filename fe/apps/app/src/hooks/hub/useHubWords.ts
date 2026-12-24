@@ -9,9 +9,12 @@ export const useHubWords = (): HubWords => {
     return {
         pageSubtitle: (count) => t("pageSubtitle", { count }),
         streakUnit: (count) => t("streak.current", { count }),
-        streakLine: (longest, freezes) =>
-            t("streak.line", { longest, freezes: t("streak.freezes", { count: freezes }) }),
+        streakLine: (week, longest, freezes) =>
+            t("streak.line", { week, longest, freezes: t("streak.freezes", { count: freezes }) }),
         weekValue: (done, goal) => t("streak.weekGoal", { done, goal }),
+        goalValue: (count) => t("streak.goalValue", { count }),
+        daysSummary: (count) => t("streak.daysSummary", { count }),
+        pendingLine: (count) => t("experience.pendingLine", { count }),
         dayCounted: t("streak.counted"),
         dayMissed: t("streak.missed"),
         dayFreeze: t("streak.freezeDay"),
@@ -25,6 +28,6 @@ export const useHubWords = (): HubWords => {
             fri: t("streak.weekdays.fri"),
             sat: t("streak.weekdays.sat"),
         },
-        todayLeft: (count) => t("today.titleLeft", { count }),
+        todayLeft: t("today.titleLeft"),
     }
 }

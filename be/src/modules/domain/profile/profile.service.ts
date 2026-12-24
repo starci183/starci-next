@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common"
-import type { EntityManager } from "typeorm"
+import { In, type EntityManager } from "typeorm"
+import { AccountPresenceService } from "@modules/domain/identity"
 import { InjectClock, type Clock } from "@modules/platform/clock"
-import { InjectEntityManagerOf } from "@modules/platform/database"
+import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { InjectIds, type Ids } from "@modules/platform/ids"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { ProfileError, ProfileErrorCode } from "./errors/profile.error"
@@ -15,7 +16,10 @@ import {
     type ProfileSettings,
 } from "./profile-avatar.policy"
 import { InjectAvatarStore, type AvatarStorePort } from "./profile-store.port"
+import { knownNameOf } from "./profile-cv.policy"
 import type {
+    AccountNamesParams,
+    AccountNameView,
     AvatarConfirmParams,
     AvatarReadUrl,
     AvatarLimitsView,
@@ -29,6 +33,9 @@ import { ProfileLogEvent } from "./profile.log-events"
 import { InjectProfileOptions } from "./profile.decorators"
 import type { ProfileOptions } from "./profile.options"
 import { ProfileLearnerEntity } from "./persistence/entities/profile-learner.entity"
+
+/** The account role that reads the names behind reviewer accounts. */
+const NAMES_READER_ROLE = "TEACHER"
 
 @Injectable()
 /**
@@ -46,6 +53,7 @@ export class ProfileService {
         @InjectLogger() private readonly logger: Logger,
         @InjectAvatarStore() private readonly store: AvatarStorePort,
         @InjectProfileOptions() options: ProfileOptions,
+        private readonly accounts: AccountPresenceService,
     ) {
         this.settings = profileSettingsOf(options)
     }
@@ -61,6 +69,27 @@ export class ProfileService {
             goal: null,
             limits: this.limits(),
         }
+    }
+
+    /**
+     * The names behind some accounts, two reads for all of them, in the order asked; only the teacher reads them, and nothing but
+     * the name leaves the profile. A standing account with no name answers null; an unknown, deleted or banned one is left out.
+     */
+    async names(params: AccountNamesParams): Promise<ReadonlyArray<AccountNameView>> {
+        if (!params.roles.includes(NAMES_READER_ROLE)) throw new ProfileError({ code: ProfileErrorCode.NamesForbidden })
+        const accountIds = [...new Set(params.accountIds)]
+        if (accountIds.length > LIST_ROWS_MAX) throw new ProfileError({ code: ProfileErrorCode.NamesTooMany })
+        if (accountIds.length === 0) return []
+        const live = await this.accounts.live(accountIds)
+        const rows = await this.entityManager.find(ProfileLearnerEntity, {
+            where: { learnerId: In(accountIds) },
+            select: { learnerId: true, displayName: true, accountName: true },
+            take: accountIds.length,
+        })
+        const byId = new Map(rows.map((row) => [row.learnerId, knownNameOf(row.displayName, row.accountName)]))
+        return accountIds
+            .filter((accountId) => live.has(accountId))
+            .map((accountId) => ({ accountId, displayName: byId.get(accountId) ?? null }))
     }
 
     /** Sets the display name, or clears it with an empty one; an invalid one is PROFILE_NAME_INVALID. */

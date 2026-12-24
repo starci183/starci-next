@@ -1,0 +1,29 @@
+{
+  "mock": {
+    "MyCvLink": {
+      "data": {
+        "myCvLink": {
+          "isPublic": false,
+          "path": "/cv/an",
+          "verifiedCount": 2
+        }
+      }
+    }
+  },
+  "patch": {
+    "MyProfile": [
+      [
+        "data.myProfile.avatarUrl",
+        null
+      ],
+      [
+        "data.myProfile.limits.maxBytes",
+        2097152
+      ],
+      [
+        "data.myProfile.limits.nameMax",
+        60
+      ]
+    ]
+  }
+}

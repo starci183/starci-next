@@ -1,9 +1,16 @@
-import type { Type } from "@nestjs/common"
+import type { DynamicModule, Type } from "@nestjs/common"
 import { CareerNotificationsMessageModule } from "@features/reactors/career-notifications"
 import { LearnerEntitlementsMessageModule } from "@features/reactors/learner-entitlements"
+import { LearningDisabledAccountsMessageModule } from "@features/reactors/learning-disabled-accounts"
+import { ProjectStreakMessageModule } from "@features/reactors/project-streak"
 
-/** The event bus reactors hosted by learning-worker: entitlement projection updates and career notification delivery. */
-export const reactorsModules = (): Array<Type<unknown>> => [
+/**
+ * The event bus reactors hosted by learning-worker: entitlement projection updates, career notification delivery, the streak of
+ * project runs and the disabled accounts.
+ */
+export const reactorsModules = (): Array<Type<unknown> | DynamicModule> => [
     LearnerEntitlementsMessageModule,
     CareerNotificationsMessageModule,
+    ProjectStreakMessageModule,
+    LearningDisabledAccountsMessageModule,
 ]

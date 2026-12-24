@@ -1,0 +1,67 @@
+schema: 2
+kind: page
+title: Trang giới thiệu, không tìm thấy trang
+area: app
+source: fe/apps/landing/src/features/pages/LandingNotFoundPage
+at: /[...rest]
+parts:
+  thanh-tren:
+    title: Thanh trên
+    shows: Thanh trên
+    why: "Khung chung của trang giới thiệu: thương hiệu, đổi ngôn ngữ và đường vào ứng dụng."
+    place: frame
+    actions:
+      - Đổi ngôn ngữ
+      - Đăng nhập
+  hinh-404:
+    title: Hình 404
+    shows: Hình 404
+    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ.
+    place: open
+  thong-bao:
+    title: Tiêu đề và câu giải thích
+    shows: Tiêu đề lớn và một câu dưới nó
+    why: Nói chuyện gì đã xảy ra và làm gì tiếp.
+    place: open
+  nut-ve-trang-chu:
+    title: Nút Về trang chủ
+    shows: Nút Về trang chủ
+    why: Lối ra chắc chắn, là nút chính duy nhất.
+    place: open
+    actions:
+      - Về trang chủ
+shapes:
+  missing-address:
+    title: Địa chỉ không có
+    has:
+      - thanh-tren
+      - hinh-404
+      - thong-bao
+      - nut-ve-trang-chu
+    loading: false
+    at: /sys-notfound
+    data: app/landing-not-found-page-missing-address
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:24.378Z
+      shots:
+        missing-address.1440: ecd4ec3907200b08f5393b47ec1a99683c54e9d417fff28a6fdf36c42ca5da7b
+        missing-address.390: b00b80f18f55495e3926b61df022d12ee7e5ab223a1d4a30a930dffd1b98e48b
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:19.814Z
+      shots:
+        missing-address.1440: ecd4ec3907200b08f5393b47ec1a99683c54e9d417fff28a6fdf36c42ca5da7b
+        missing-address.390: fc60b1bd00d9a181b10f31a54a53056330e3c43b8dd0455ccf976bbc46b58c4e
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:47.907Z
+      shots:
+        missing-address.1440: dc71dd5fa29a323454bedb4ed9c7e7a6999364aad9997bbd459de4b936592c99
+        missing-address.390: 23702c555c3c3bad8498bab8141ad4bcba16590c38c80cd127d74183e0517e86
+      findings: []
+app: landing

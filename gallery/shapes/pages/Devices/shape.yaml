@@ -1,0 +1,111 @@
+schema: 2
+kind: page
+title: Máy của bạn
+area: devices
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/devices/page.tsx
+at: /devices
+parts:
+  header:
+    title: Tên trang, số máy và gói
+    why: Số máy trên giới hạn máy chủ cho phép, và gói
+    place: frame
+    actions:
+      - Kết nối máy
+  body:
+    title: Máy đã nối
+    why: "Việc hay làm: xem máy nào đang nối và thu hồi"
+    place: open
+    actions:
+      - Thu hồi
+  connect-ai:
+    title: Kết nối Claude, Codex, ChatGPT
+    why: Mã truy cập và lệnh chỉ ở trang kết nối; đây là lối sang
+    place: open
+    actions:
+      - Mở trang kết nối
+  connect-more:
+    title: Kết nối thêm máy
+    why: Đã có máy thì ba bước chỉ để tra lại
+    place: accordion
+    answer: "3 bước: cài, đăng nhập, nhập mã ở đây"
+    actions:
+      - Sao chép lệnh
+  install:
+    title: Cài StarCi Relay
+    why: Làm một lần cho cả máy
+    place: accordion
+    answer: 6 bước, cần Node.js 22 trở lên
+    actions:
+      - Sao chép lệnh
+  install-errors:
+    title: Lỗi hay gặp
+    why: Chỉ đọc khi cài hỏng
+    place: accordion
+    answer: 5 lỗi và cách sửa
+  aside:
+    title: StarCi Relay làm được gì
+    why: Đọc một lần trước khi cho StarCi Relay chạy; hàng đóng đã nói số việc được và không
+    place: accordion
+    answer: 3 việc được, 2 việc không
+shapes:
+  devices:
+    title: Trang máy
+    has:
+      - header
+      - body
+      - connect-ai
+      - connect-more
+      - install
+      - install-errors
+      - aside
+    loading: true
+    data: devices/devices-devices
+considered:
+  - option: "Giữ bản cũ: thẻ có viền, ngăn kéo, trang riêng cho kết nối AI"
+    chosen: false
+    why: "Trái luật Grammar mới: thẻ trong khung, ngăn kéo thay hộp thoại, hai nơi cho cùng việc nối
+      công cụ"
+  - option: Dựng đúng bản vẽ đã duyệt bằng thành phần Grammar
+    chosen: false
+    why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
+      cần Grammar
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: một cột, máy và token mở, hướng dẫn và giới hạn CLI gấp
+      lại"
+    chosen: true
+    why: Màn đầu nói máy nào đang nối; sáu bước cài và lỗi hay gặp không chiếm chỗ nữa
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:15.830Z
+      shots:
+        devices.1440: 1b6d3acc414dc8de6390655b6fb58e5859ab25fbcd4d5bf708008fb6458d5e8f
+        devices.390: 6aa1b48f29bf88baca6bd785d6eaf2c1bf325e871b84d11cfff0662a706fe3e3
+      findings:
+        - shape: devices
+          law: contexts/ui/content.md
+          says: Máy ghi đang kết nối mà thấy 2 ngày trước.
+          root: page
+          verdict: kept
+          why: Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật nên khoảng cách lớn dần; không phải lỗi của
+            trang.
+    - n: 2
+      at: 2026-12-23T04:57:30.125Z
+      shots:
+        devices.1440: b5a8936bfc67bee0649eadfb883651142781bf839c3d48164a329cbdb47603eb
+        devices.390: 6aa1b48f29bf88baca6bd785d6eaf2c1bf325e871b84d11cfff0662a706fe3e3
+      findings:
+        - shape: devices
+          law: contexts/ui/composition.md
+          says: Tiêu đề "Máy đã nối" đứng ngay dưới tab đang chọn cũng ghi "Máy đã nối", một tên nói hai lần ở
+            cả 1440 và 390.
+          root: page
+          verdict: fixed
+          why: Danh sách bỏ tiêu đề hiện ra, giữ tên cho trình đọc màn hình; tab nói tên phần.
+    - n: 3
+      at: 2026-12-23T09:57:36.260Z
+      shots:
+        devices.1440: c8a6a3e5ca38b3c4e871742bc82dbdf1afd58c7db344be7b02ead00bdfae8088
+        devices.390: 53feecac023a6fd166765f719bcf11bff712a0828ad00fc28c78c70410a7caf3
+      findings: []
