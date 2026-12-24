@@ -121,7 +121,7 @@ const HubBody = (props: HubBodyProps) => (
 export const HarnessHubBase = (props: HarnessHubBaseProps) => {
     const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
     return (
-        <Page header={props.props.header} isLoading={isLoading}>
+        <Page measure="reading" header={props.props.header} isLoading={isLoading}>
             <Stack gap="region">
                 <SlotView
                     slot={props.props.slot}
