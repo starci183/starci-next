@@ -1,13 +1,11 @@
 import { Alert, Button, Dialog, Form, Select, Stack } from "@starci/grammar/common"
-import type { ReviewerAdminOutcome, ReviewerChoice } from "../AppointReviewerCard"
+import type { ReviewerChoice } from "../AppointReviewerCard"
+import { ReviewerFormActions, type ReviewerAdminOutcome, type ReviewerFormLabels } from "../ReviewerFormActions"
 
 /** The words of the reassign form. */
-export type AssignItemLabels = {
-    readonly title: string
+export type AssignItemLabels = ReviewerFormLabels & {
     readonly reviewerLabel: string
     readonly hint: string
-    readonly submit: string
-    readonly cancel: string
 }
 
 type AssignItemCardPropsOn = {
@@ -45,19 +43,18 @@ export const AssignItemCard = (props: AssignItemCardProps) => (
         )}
         <Dialog
             title={props.labels.title}
+            closeLabel={props.labels.closeLabel}
             isOpen={props.isOpen}
             onOpenChange={(isOpen) => {
                 if (!isOpen) props.on.close()
             }}
             footer={
-                <>
-                    <Button variant="border" onPress={props.on.close}>
-                        {props.labels.cancel}
-                    </Button>
-                    <Button type="submit" form={FORM_ID} variant="primary" isPending={props.isWorking}>
-                        {props.labels.submit}
-                    </Button>
-                </>
+                <ReviewerFormActions
+                    formId={FORM_ID}
+                    labels={props.labels}
+                    isWorking={props.isWorking}
+                    onClose={props.on.close}
+                />
             }
         >
             <Form id={FORM_ID} label={props.labels.title} isPending={props.isWorking} onSubmit={props.on.submit}>

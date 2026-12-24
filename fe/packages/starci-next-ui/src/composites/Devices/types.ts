@@ -41,6 +41,9 @@ export type DevicesSummaries = {
 /** The fixed words of the screen. */
 export type DevicesLabels = {
     readonly pageTitle: string
+    readonly crumbLabel: string
+    readonly crumbProfile: string
+    readonly crumbHref: string
     readonly connect: string
     readonly connectNewTitle: string
     readonly pairedTitle: string
@@ -49,6 +52,10 @@ export type DevicesLabels = {
     readonly online: string
     readonly offline: string
     readonly revoke: string
+    /** Stands in a machine's line while its revoke is on the way. */
+    readonly revoking: string
+    /** The accessible name of a machine's menu of further commands. */
+    readonly rowMenu: (name: string) => string
     readonly revokeTitle: (name: string) => string
     readonly revokeText: string
     readonly revokeConfirm: string
@@ -100,42 +107,42 @@ export type ConnectDialogView = {
 }
 
 type DevicesPairBasePropsOn = {
-        readonly openConnect: (isOpen: boolean) => void
-        readonly changeCode: (value: string) => void
-        readonly confirm: () => void
-        /** Asks before this machine is revoked. */
-        readonly askRevoke: (id: string) => void
-        readonly cancelRevoke: () => void
-        readonly confirmRevoke: () => void
-        readonly retry: () => void
-    }
+    readonly openConnect: (isOpen: boolean) => void
+    readonly changeCode: (value: string) => void
+    readonly confirm: () => void
+    /** Asks before this machine is revoked. */
+    readonly askRevoke: (id: string) => void
+    readonly cancelRevoke: () => void
+    readonly confirmRevoke: () => void
+    readonly retry: () => void
+}
 
 type DevicesPairBasePropsProps = {
-        readonly labels: DevicesLabels
-        readonly slotLabels: SlotLabels
-        /** The sentence under the failure notice of the machines read. */
-        readonly errorText: string
-        /** The line under the title: the machines used, the plan and what the CLI does; with no place left, why and what to do. */
-        readonly meta: (deviceCount: number | undefined) => string
-        /** The words under the machine list: how many places are left, and what Premium adds; none until the server said the limits, and none when no place is left. */
-        readonly caption: (deviceCount: number) => string | undefined
-        /** Why the connect command is off: the plan holds no further machine and the server refuses one more. Undefined while a place is left. */
-        readonly fullReason: (deviceCount: number) => string | undefined
-        readonly steps: ReadonlyArray<DevicesPairStep>
-        readonly guide: DevicesRelayGuide
-        readonly rules: ReadonlyArray<DevicesRule>
-        readonly summaries: DevicesSummaries
-        readonly devices: DataSlot<ReadonlyArray<DeviceRow>>
-        readonly placeholder: ReadonlyArray<DeviceRow>
-        readonly dialog: ConnectDialogView
-        /** The name of the machine the learner is about to revoke, while the question is on screen. */
-        readonly revokingName: string | undefined
-        /** Which machine could not be revoked, in words. */
-        readonly revokeIssue: string | undefined
-        /** The way to a larger plan; absent when the learner already holds the largest. */
-        readonly plansHref: string | undefined
-        readonly connectAiHref: string
-    }
+    readonly labels: DevicesLabels
+    readonly slotLabels: SlotLabels
+    /** The sentence under the failure notice of the machines read. */
+    readonly errorText: string
+    /** The facts under the title: the machines used, the plan and what the CLI does. */
+    readonly meta: (deviceCount: number | undefined) => string
+    /** The words under the machine list: how many places are left, and what Premium adds; none until the server said the limits, and none when no place is left. */
+    readonly caption: (deviceCount: number) => string | undefined
+    /** Why the connect command is off: the plan holds no further machine and the server refuses one more. Undefined while a place is left. */
+    readonly fullReason: (deviceCount: number) => string | undefined
+    readonly steps: ReadonlyArray<DevicesPairStep>
+    readonly guide: DevicesRelayGuide
+    readonly rules: ReadonlyArray<DevicesRule>
+    readonly summaries: DevicesSummaries
+    readonly devices: DataSlot<ReadonlyArray<DeviceRow>>
+    readonly placeholder: ReadonlyArray<DeviceRow>
+    readonly dialog: ConnectDialogView
+    /** The name of the machine the learner is about to revoke, while the question is on screen. */
+    readonly revokingName: string | undefined
+    /** Which machine could not be revoked, in words. */
+    readonly revokeIssue: string | undefined
+    /** The way to a larger plan; absent when the learner already holds the largest. */
+    readonly plansHref: string | undefined
+    readonly connectAiHref: string
+}
 
 /** Props for {@link DevicesPairBase}. */
 export type DevicesPairBaseProps = {

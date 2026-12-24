@@ -40,13 +40,13 @@ export type PublicCvFigureView = {
 export type PublicCvScreenView = {
     readonly name: string
     readonly avatarUrl: string | null
-    /** The event line under the name: the signed count and the newest signing date. */
+    /** The newest signing date, said after who verified the CV; empty while no line is signed. */
     readonly facts: string
     /** How many lines the CV holds in all. */
     readonly total: number
     /** The key figures: the signed lines, then the lines of each source group; never a score. */
     readonly figures: ReadonlyArray<PublicCvFigureView>
-    /** The source chips, only from the count the screen filters at; empty below it. */
+    /** The source chips, once the lines come from two sources or more; empty below that. */
     readonly sources: ReadonlyArray<PublicCvSourceView>
     /** The lines that show now: the chosen source, up to the limit. */
     readonly lines: ReadonlyArray<PublicCvLineView>

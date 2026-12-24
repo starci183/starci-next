@@ -25,10 +25,7 @@ import { usePreviewSrc } from "./usePreviewSrc"
 import { useKindWords } from "./useKindWords"
 import { useLineWords } from "./useLineWords"
 import { useShareLabels } from "./useShareLabels"
-import { useSignDate } from "./useSignDate"
 import { usePublicCvLabels } from "./usePublicCvLabels"
-
-const PUBLIC_CV_CHIPS_FROM = 8
 
 type PublicCvViewInput = { readonly slug: string }
 
@@ -80,7 +77,6 @@ export const usePublicCvView = (input: PublicCvViewInput): PublicCvViewState => 
     const t = useTranslations("app.publicCv")
     const locale = useLocale()
     const words = useExperienceWords()
-    const signDate = useSignDate()
     const lineView = useLineWords()
     const kindsOf = useKindWords()
     const read = useQueryPublicCvSwr(decodeURIComponent(input.slug), locale)
@@ -113,10 +109,10 @@ export const usePublicCvView = (input: PublicCvViewInput): PublicCvViewState => 
             name,
             avatarUrl: cv.avatarUrl ?? null,
             // The number of lines stands once, in the figures.
-            facts: newest === undefined ? "" : t("factsUpdated", { date: signDate(newest) }),
+            facts: newest === undefined ? "" : t("factsUpdated", { date: words.date(newest) }),
             total: cv.lines.length,
             figures: cvFiguresOf(cv.lines, t, words.part),
-            sources: cv.lines.length < PUBLIC_CV_CHIPS_FROM ? [] : sourcesOf(cv.lines, words.part),
+            sources: sourcesOf(cv.lines, words.part),
             lines: sharedProof === undefined ? lines : lines.map((line) => ({ ...line, proofText: "" })),
             proofNote: proofs.length === 0 ? "" : everyNote,
             hidden,

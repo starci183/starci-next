@@ -12,7 +12,7 @@ import {
 } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES } from "@/modules/routes"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import type { DataSlot, ReviewTodayLabels, SlotLabels } from "@/modules/types"
 import { REVIEW_HUB_PLACEHOLDER } from "@/hooks/reviewDay"
 import { reviewHubHeaderOf, reviewHubLabelsOf, reviewHubViewOf } from "./reviewHub.shared"
 
@@ -20,7 +20,13 @@ import { reviewHubHeaderOf, reviewHubLabelsOf, reviewHubViewOf } from "./reviewH
 export type ReviewHubState = "due" | "done" | "nothing" | "first"
 
 /** One number of the strip under the header. */
-export type ReviewHubFigure = { readonly id: string; readonly term: string; readonly value: string }
+export type ReviewHubFigure = {
+    readonly id: string
+    readonly term: string
+    readonly value: string
+    /** The total the value counts towards, in the lighter face. */
+    readonly unit?: string
+}
 
 /** One card of the list of the next cards. */
 export type ReviewHubRow = {
@@ -32,11 +38,11 @@ export type ReviewHubRow = {
 }
 
 type ReviewHubViewBarsItem = {
-        readonly id: string
-        readonly label: string
-        readonly value: number
-        readonly valueLabel: string
-    }
+    readonly id: string
+    readonly label: string
+    readonly value: number
+    readonly valueLabel: string
+}
 
 /** The day as the hub draws it. */
 export type ReviewHubView = {
@@ -65,42 +71,35 @@ export type ReviewHubHeader = {
     readonly primary: ReviewHubHeaderPrimary | null
 }
 
-/** The words of the hub. */
-export type ReviewHubLabels = Readonly<
-    Record<
-        | "figuresLabel" | "listTitle" | "listLabel" | "doneTitle" | "doneBody" | "nothingTitle" | "nothingBody"
-        | "nothingAction" | "recallTitle" | "recallLabel" | "recallNote" | "recallEmpty" | "goalTitle"
-        | "goalChange" | "mineTitle" | "decksTitle" | "decksManage" | "unread" | "retry" | "howTitle" | "howBody"
-        | "goalFirstTitle" | "goalFirstNote" | "dialogTitle" | "dialogBody" | "dialogCancel" | "dialogSave"
-        | "dialogOther" | "dialogOtherLabel" | "goalOptionsLabel" | "errorText" | "saveFailed" | "recallError",
-        string
-    >
->
-
 type ReviewHubScreenPropsGoalOptionsItem = { readonly id: string; readonly label: string }
 
 type ReviewHubScreenOn = {
-    readonly retry: () => void; readonly openGoal: () => void; readonly closeGoal: () => void
-    readonly chooseGoal: (value: string) => void; readonly setCustom: (value: number) => void
-    readonly saveGoal: () => void; readonly quickGoal: (value: string) => void
-    readonly retryDecks: () => void; readonly retryStats: () => void
+    readonly retry: () => void
+    readonly openGoal: () => void
+    readonly closeGoal: () => void
+    readonly chooseGoal: (value: string) => void
+    readonly setCustom: (value: number) => void
+    readonly saveGoal: () => void
+    readonly quickGoal: (value: string) => void
+    readonly retryDecks: () => void
+    readonly retryStats: () => void
 }
 
 type ReviewHubScreenProps = {
-        readonly header: ReviewHubHeader
-        readonly slot: DataSlot<ReviewHubView>
-        readonly placeholder: ReviewHubView
-        readonly slotLabels: SlotLabels
-        readonly labels: ReviewHubLabels
-        readonly goalOptions: ReadonlyArray<ReviewHubScreenPropsGoalOptionsItem>
-        readonly goalChoice: string
-        readonly goalCustom: number
-        readonly isGoalOpen: boolean
-        readonly isGoalSaving: boolean
-        readonly isGoalFailed: boolean
-        readonly sessionHref: string
-        readonly decksHref: string
-    }
+    readonly header: ReviewHubHeader
+    readonly slot: DataSlot<ReviewHubView>
+    readonly placeholder: ReviewHubView
+    readonly slotLabels: SlotLabels
+    readonly labels: ReviewTodayLabels
+    readonly goalOptions: ReadonlyArray<ReviewHubScreenPropsGoalOptionsItem>
+    readonly goalChoice: string
+    readonly goalCustom: number
+    readonly isGoalOpen: boolean
+    readonly isGoalSaving: boolean
+    readonly isGoalFailed: boolean
+    readonly sessionHref: string
+    readonly decksHref: string
+}
 
 /** The hub screen: the day, its header, the goal dialog and its commands. */
 export type ReviewHubScreen = {

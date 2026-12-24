@@ -175,8 +175,8 @@ export const experienceClaimsOf = (
             isBusy: claimBusy === pattern.patternId,
         }))
 
-/** The line under the page title: the hiring gate while the learner is short of it. How many items stand in each state is on the tabs. */
-export const experienceEventLineOf = (read: MyExperienceView, copy: ExperienceListCopy): string | undefined =>
+/** The sentence under the page title: the hiring gate while the learner is short of it. How many items stand in each state is on the tabs. */
+export const hiringGateOf = (read: MyExperienceView, copy: ExperienceListCopy): string | undefined =>
     read.items.filter((item) => item.state === "verified").length < read.hiringMinVerified
         ? copy.hiringGate(read.hiringMinVerified)
         : undefined

@@ -1,20 +1,15 @@
 import { Alert, Button, CheckboxGroup, Dialog, Form, NumberField, Textarea } from "@starci/grammar/common"
+import { ReviewerFormActions, type ReviewerAdminOutcome, type ReviewerFormLabels } from "../ReviewerFormActions"
 
 /** One choice of a reviewer form: an id and its words. */
 export type ReviewerChoice = { readonly id: string; readonly label: string }
 
-/** What the last reviewer write did, or why it was refused, with its tone. */
-export type ReviewerAdminOutcome = { readonly text: string; readonly tone: "affirmative" | "negative" }
-
 /** The words of the appointment form. */
-export type AppointReviewerLabels = {
-    readonly title: string
+export type AppointReviewerLabels = ReviewerFormLabels & {
     readonly reviewerLabel: string
     readonly reviewerHint: string
     readonly partsLabel: string
     readonly capacityLabel: string
-    readonly submit: string
-    readonly cancel: string
 }
 
 /** The values of the appointment form. */
@@ -25,13 +20,13 @@ export type AppointReviewerValue = {
 }
 
 type AppointReviewerCardPropsOn = {
-        readonly open: () => void
-        readonly close: () => void
-        readonly changeReviewer: (value: string) => void
-        readonly changeParts: (value: ReadonlyArray<string>) => void
-        readonly changeCapacity: (value: number) => void
-        readonly submit: () => void
-    }
+    readonly open: () => void
+    readonly close: () => void
+    readonly changeReviewer: (value: string) => void
+    readonly changeParts: (value: ReadonlyArray<string>) => void
+    readonly changeCapacity: (value: number) => void
+    readonly submit: () => void
+}
 
 /** Props for {@link AppointReviewerCard}. */
 export type AppointReviewerCardProps = {
@@ -57,24 +52,18 @@ const FORM_ID = "appoint-reviewer-form"
 const AppointDialog = (props: Omit<AppointReviewerCardProps, "hasTrigger">) => (
     <Dialog
         title={props.labels.title}
+        closeLabel={props.labels.closeLabel}
         isOpen={props.isOpen}
         onOpenChange={(isOpen) => {
             if (!isOpen) props.on.close()
         }}
         footer={
-            <>
-                <Button variant="border" onPress={props.on.close}>
-                    {props.labels.cancel}
-                </Button>
-                <Button
-                    type="submit"
-                    form={FORM_ID}
-                    variant="primary"
-                    isPending={props.isWorking}
-                >
-                    {props.labels.submit}
-                </Button>
-            </>
+            <ReviewerFormActions
+                formId={FORM_ID}
+                labels={props.labels}
+                isWorking={props.isWorking}
+                onClose={props.on.close}
+            />
         }
     >
         <Form id={FORM_ID} label={props.labels.title} isPending={props.isWorking} onSubmit={props.on.submit}>

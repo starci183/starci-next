@@ -36,7 +36,6 @@ export type {
     ExperienceClaimView,
     ExperienceListView,
     ExperienceWayView,
-
     ReviewQueueLabels,
     ReviewQueueScreenView,
 } from "./experience"
@@ -153,7 +152,12 @@ export type {
     PremiumPlansShape,
 } from "./premiumPlans"
 export type { ProjectMilestoneBaseProps, ProjectMilestoneData } from "./projectMilestone"
-export type { ReviewTodayBaseProps, ReviewTodayPrimaryAction, ReviewTodayScreenView } from "./reviewToday"
+export type {
+    ReviewTodayBaseProps,
+    ReviewTodayLabels,
+    ReviewTodayPrimaryAction,
+    ReviewTodayScreenView,
+} from "./reviewToday"
 export type { ProjectDetailBaseProps, ProjectDetailPartProps } from "./projectDetail"
 export type { ProjectRowView, ProjectsListBaseProps, ProjectsListData, ProjectsListView } from "./projectsList"
 export type { HarnessPageEmpty, HarnessPageFailure, HarnessPageNotices, HarnessWayBack } from "./harness"

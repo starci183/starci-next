@@ -23,6 +23,7 @@ import type { DataSlot, ReviewDeckSummaryView, SlotLabels } from "@/modules/type
 export type ReviewDecksLabels = Readonly<
     Record<
         | "breadcrumbs"
+        | "crumbLearn"
         | "root"
         | "listTitle"
         | "filterLabel"
@@ -36,6 +37,7 @@ export type ReviewDecksLabels = Readonly<
         | "emptyAddedAction"
         | "errorText"
         | "noMatch"
+        | "emptyText"
         | "clearFilters",
         string
     >
@@ -45,7 +47,12 @@ type ReviewDecksScreenPropsTrackOptionsItem = { readonly id: string; readonly la
 
 type ReviewDecksScreenPropsFilterOptionsItem = { readonly id: string; readonly label: string; readonly count: number }
 
-type ReviewDecksScreenPropsHeader = { readonly title: string; readonly meta: string; readonly rootHref: string }
+type ReviewDecksScreenPropsHeader = {
+    readonly title: string
+    readonly meta: string
+    readonly learnHref: string
+    readonly rootHref: string
+}
 
 type ReviewDecksScreenOn = {
     readonly retry: () => void
@@ -139,6 +146,7 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
             header: {
                 title: t("pageTitle"),
                 meta: decks.length === 0 ? "" : t("meta", { goal: today.data?.goal.daily ?? 10 }),
+                learnHref: APP_ROUTES.home,
                 rootHref: APP_ROUTES.review,
             },
             // No deck at all is the empty page; decks that the filters hide are a settled list with its own words.
