@@ -39,7 +39,9 @@
             "areasGroup": "Phần học",
             "drillsGroup": "Luyện",
             "mineGroup": "Của bạn",
-            "premiumLocked": "Cần Premium"
+            "premiumLocked": "Cần Premium",
+            "toasts": "Thông báo",
+            "toastDismiss": "Đóng thông báo"
         },
         "signOut": {
             "submit": "Đăng xuất",
@@ -384,8 +386,8 @@
                 "diagramError": "Không vẽ được sơ đồ",
                 "summaryTitle": "Xong {count} thẻ hôm nay",
                 "summaryRemaining": "Bạn chưa chấm thẻ nào trong phiên này.",
-                "summaryAllDone": "Mục tiêu {done}/{daily} xong. Hôm nay bạn ôn xong mọi thẻ đến hạn.",
-                "summaryLeft": "Mục tiêu {done}/{daily}. Còn {count} thẻ hôm nay.",
+                "summaryAllDone": "Đã ôn {done}/{daily} thẻ của mục tiêu. Hôm nay không còn thẻ đến hạn.",
+                "summaryLeft": "Đã ôn {done}/{daily} thẻ của mục tiêu. Còn {count} thẻ hôm nay.",
                 "summaryBack": "Về Ôn tập",
                 "summaryMore": "Ôn thêm thẻ mới",
                 "emptyTitle": "Không có thẻ nào để ôn",
@@ -423,7 +425,7 @@
                 "noMatch": "Không có bộ thẻ nào khớp",
                 "failed": "Chưa thêm hoặc bỏ được bộ thẻ. Thử lại sau ít giây.",
                 "addedTitle": "Đã thêm “{title}”",
-                "addedText": "{count} thẻ mới sẽ đến dần, tối đa theo mục tiêu mỗi ngày của bạn.",
+                "addedText": "{count} thẻ mới sẽ đến dần mỗi ngày.",
                 "meta": "Mục tiêu của bạn: {goal} thẻ mỗi ngày",
                 "cards": "{count} thẻ",
                 "filters": {

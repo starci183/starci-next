@@ -39,7 +39,9 @@
             "areasGroup": "Learning parts",
             "drillsGroup": "Drills",
             "mineGroup": "Yours",
-            "premiumLocked": "Premium required"
+            "premiumLocked": "Premium required",
+            "toasts": "Notifications",
+            "toastDismiss": "Close the notification"
         },
         "signOut": {
             "submit": "Sign out",
@@ -384,8 +386,8 @@
                 "diagramError": "The diagram could not be drawn",
                 "summaryTitle": "Done with {count, plural, one {# card} other {# cards}} today",
                 "summaryRemaining": "You did not grade any card in this session.",
-                "summaryAllDone": "Goal {done}/{daily} done. You reviewed every due card today.",
-                "summaryLeft": "Goal {done}/{daily}. {count, plural, one {# card} other {# cards}} left today.",
+                "summaryAllDone": "{done} of the {daily} cards of your goal reviewed. No more cards are due today.",
+                "summaryLeft": "{done} of the {daily} cards of your goal reviewed. {count, plural, one {# card} other {# cards}} left today.",
                 "summaryBack": "Back to Review",
                 "summaryMore": "Review more new cards",
                 "emptyTitle": "No card to review",
@@ -423,7 +425,7 @@
                 "noMatch": "No deck matches",
                 "failed": "Could not add or remove the deck. Try again in a few seconds.",
                 "addedTitle": "Added “{title}”",
-                "addedText": "{count, plural, one {# new card} other {# new cards}} will arrive over time, up to your daily goal.",
+                "addedText": "{count, plural, one {# new card comes} other {# new cards come}} in day by day.",
                 "meta": "Your goal: {goal, plural, one {# card} other {# cards}} a day",
                 "cards": "{count, plural, one {# card} other {# cards}}",
                 "filters": {
