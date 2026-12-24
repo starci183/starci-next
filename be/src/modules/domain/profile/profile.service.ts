@@ -39,7 +39,7 @@ const NAMES_READER_ROLE = "TEACHER"
 
 @Injectable()
 /**
- * The profile of a learner: the name they chose, the avatar they uploaded and the goal path they follow. The avatar goes from the
+ * The profile of a learner: the name they chose and the avatar they uploaded. The avatar goes from the
  * browser straight to the object store through a signed upload that fixes its type and size; the profile keeps only the storage key
  * (`avatars/<learner>/<id>.<ext>`), never the bytes, and a new upload is a new key so an old address never shows a new image.
  */

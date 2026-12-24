@@ -55,7 +55,7 @@ type ProfileType {
   avatarUpdatedAt: String
   avatarUrl: String
   displayName: String
-  goal: ProfileGoalType
+  goal: ProfileGoalType @deprecated(reason: "Always null: read outcomePaths.activePathId from learning-api")
   limits: AvatarLimitsType!
 }
 

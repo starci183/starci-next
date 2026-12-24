@@ -9,10 +9,6 @@ const query1: TypedDocumentNode<MyProfileQuery, MyProfileQueryVariables> = gql`
             displayName
             avatarUrl
             avatarUpdatedAt
-            goal {
-                pathId
-                title
-            }
             limits {
                 maxBytes
                 contentTypes
@@ -25,7 +21,7 @@ const query1: TypedDocumentNode<MyProfileQuery, MyProfileQueryVariables> = gql`
 /** The request of the profile read: the locale of the goal title. */
 type QueryMyProfileRequest = ProfileInput
 
-/** Reads the profile of the signed-in learner: the name, the avatar address, the goal path and the avatar limits (the back end `myProfile` query). */
+/** Reads the profile of the signed-in learner: the name, the avatar address and the avatar limits (the back end `myProfile` query); the goal path is learning's, see query-outcome-paths. */
 export const queryMyProfile = async ({
     request,
     signal,
