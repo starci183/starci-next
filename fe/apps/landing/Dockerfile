@@ -45,6 +45,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+# An idle connection outlasts the ingress, which keeps one for 90 seconds: a server that closes first gives a visitor a 502 now and then.
+ENV KEEP_ALIVE_TIMEOUT=120000
 
 COPY --from=build --chown=node:node /app/fe/apps/landing/.next/standalone ./
 COPY --from=build --chown=node:node /app/fe/apps/landing/.next/static ./fe/apps/landing/.next/static

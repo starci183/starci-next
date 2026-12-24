@@ -2,7 +2,13 @@ import type { INestApplication } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import type { Express, NextFunction, Request, Response } from "express"
 import { mock } from "@starci/jest-preset"
-import { applyHttpSecurity, securityHeaders, validateAllowedOrigins } from "./edge-security.service"
+import {
+    applyHttpSecurity,
+    HTTP_KEEP_ALIVE_MS,
+    type KeepAliveListener,
+    securityHeaders,
+    validateAllowedOrigins,
+} from "./edge-security.service"
 import type { HttpSecurityOptions } from "./http-security.options"
 
 const HTTP_EDGE = Symbol("HTTP_EDGE")
@@ -24,8 +30,9 @@ const appWithServer = () => {
     const server = mock<Express>()
     const adapter = mock<ReturnType<INestApplication["getHttpAdapter"]>>()
     adapter.getInstance.mockReturnValue(server)
-    const app = mock<INestApplication>()
+    const app = mock<INestApplication<KeepAliveListener>>()
     app.getHttpAdapter.mockReturnValue(adapter)
+    app.getHttpServer.mockReturnValue({ keepAliveTimeout: 0 })
     return { app, server }
 }
 
@@ -89,6 +96,20 @@ describe("HTTP edge installation", () => {
         expect(app.use).toHaveBeenCalledWith(edge.securityHeaders)
         expect(app.enableCors).toHaveBeenCalledWith({ origin: ["https://web.example"], credentials: true })
         expect(app.use.mock.invocationCallOrder[0]).toBeLessThan(app.enableCors.mock.invocationCallOrder[0] ?? 0)
+    })
+
+    it("keeps an idle connection longer than the ingress does, so the server never closes it first", async () => {
+        const moduleRef = await Test.createTestingModule({
+            providers: [{ provide: HTTP_EDGE, useValue: { applyHttpSecurity, securityHeaders, validateAllowedOrigins } }],
+        }).compile()
+        const edge = moduleRef.get<typeof import("./edge-security.service")>(HTTP_EDGE)
+        const app = moduleRef.createNestApplication<INestApplication<KeepAliveListener>>()
+        const ingressIdleMs = 90_000
+        expect(app.getHttpServer().keepAliveTimeout).toBeLessThan(ingressIdleMs)
+        edge.applyHttpSecurity(app, options, { trustProxy: 1 })
+        expect(app.getHttpServer().keepAliveTimeout).toBe(HTTP_KEEP_ALIVE_MS)
+        expect(app.getHttpServer().keepAliveTimeout).toBeGreaterThan(ingressIdleMs)
+        await app.close()
     })
 
     it("defaults manually supplied options to HTTPS and accepts explicit zero proxy hops", async () => {

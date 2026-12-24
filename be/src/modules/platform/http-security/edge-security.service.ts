@@ -24,6 +24,13 @@ const expressOf = (app: INestApplication): Express => {
  */
 export const HTTP_JSON_BODY_LIMIT = "7mb"
 
+/**
+ * How long the API keeps an idle connection. The ingress reuses its connections to the API and drops an idle one after 90
+ * seconds (Traefik's default); a server that closes first (Node's default is 5 seconds) can close just as the ingress sends
+ * the next request on it, and the visitor gets a 502. So the API always outlasts the ingress.
+ */
+export const HTTP_KEEP_ALIVE_MS = 120_000
+
 /** The declared ingress hop count and the environment in which HTTP origins may be used. */
 export interface HttpEdgeOptions {
     /** Exact trusted proxy hops; the standard API stack has one ingress in front of it. */
@@ -63,8 +70,18 @@ export const securityHeaders: RequestHandler = (_request, response, next) => {
     next()
 }
 
-/** Installs the API edge policy once: validated CORS, security headers and a declared numeric ingress hop count. */
-export const applyHttpSecurity = (app: INestApplication, options: HttpSecurityOptions, edge: HttpEdgeOptions): void => {
+/** The one setting of the listening server the edge policy writes. */
+export interface KeepAliveListener {
+    /** Milliseconds an idle connection stays open. */
+    keepAliveTimeout: number
+}
+
+/** Installs the API edge policy once: validated CORS, security headers, a declared numeric ingress hop count and idle connections that outlast the ingress. */
+export const applyHttpSecurity = (
+    app: INestApplication<KeepAliveListener>,
+    options: HttpSecurityOptions,
+    edge: HttpEdgeOptions,
+): void => {
     const origins = validateAllowedOrigins(options.allowedOrigins, options.allowHttpOrigins === true)
     if (!Number.isSafeInteger(edge.trustProxy) || edge.trustProxy < 0)
         throw new HttpSecurityError({
@@ -74,6 +91,7 @@ export const applyHttpSecurity = (app: INestApplication, options: HttpSecurityOp
     const server = expressOf(app)
     server.disable("x-powered-by")
     server.set("trust proxy", edge.trustProxy)
+    app.getHttpServer().keepAliveTimeout = HTTP_KEEP_ALIVE_MS
     app.use(securityHeaders)
     app.enableCors({ origin: origins, credentials: true })
 }
