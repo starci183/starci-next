@@ -24,6 +24,7 @@ export const ProfileHub = () => {
             on={{
                 ...hub.on,
                 devicesCount: (count) => t("account.devices.count", { count }),
+                devicesOnline: (count) => t("account.devices.someOnline", { count }),
             }}
         />
     )

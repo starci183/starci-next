@@ -1492,8 +1492,8 @@
                 "cancel": "Huỷ",
                 "criteriaTitle": "Điểm AI theo tiêu chí",
                 "detailsLabel": "Chi tiết của mục",
-                "gradeFull": "Đạt đủ {full}/{total} tiêu chí",
-                "gradeWeak": "{full}; chưa đủ: {names}",
+                "gradeFull": "Đạt trọn {full}/{total} tiêu chí",
+                "gradeWeak": "{full}. Tiêu chí chưa đạt trọn: “{names}”",
                 "defenseCount": "{count} câu",
                 "historyCount": "{count} mốc, mới nhất {date}",
                 "itemMissing": "Không tìm thấy mục này",
@@ -1507,7 +1507,10 @@
                 "revokeText": "Dòng này rời hồ sơ và CV công khai của {who} ngay, và trang xác minh của nó ghi là đã thu hồi. Không khôi phục được mục đã thu hồi.",
                 "revokeKeep": "Giữ dòng CV",
                 "revokeNoteRequired": "Ghi lý do trước khi thu hồi.",
-                "reviewerSubjectMissing": "Nhập đủ ID tài khoản 36 ký tự."
+                "reviewerSubjectMissing": "Nhập đủ ID tài khoản 36 ký tự.",
+                "rowMenu": "Thao tác khác với {name}",
+                "reviewerGone": "Tài khoản không còn",
+                "formClose": "Đóng"
             },
             "verify": {
                 "pageTitle": "Xác minh kinh nghiệm",
@@ -1569,11 +1572,6 @@
             "shownHint": "Tắt thì CV công khai không có dòng này.",
             "copyLink": "Sao chép liên kết",
             "copiedLink": "Đã sao chép",
-            "confirm": {
-                "title": "Gửi thầy duyệt?",
-                "text": "Thầy sẽ đọc dòng CV và hỏi câu bảo vệ. Trong lúc chờ bạn không sửa được dòng này:",
-                "cancel": "Chưa gửi"
-            },
             "claims": {
                 "action": "Nhận kinh nghiệm",
                 "retry": "Thử lại",
@@ -1599,7 +1597,8 @@
             "waitingTitle": "Chờ bạn",
             "itemsTitle": "Kinh nghiệm của bạn",
             "editorTitle": "Sửa dòng CV",
-            "editorClose": "Đóng"
+            "editorClose": "Đóng",
+            "editorCancel": "Huỷ"
         },
         "devices": {
             "pageTitle": "Thiết bị",
@@ -2111,7 +2110,7 @@
             },
             "cv": {
                 "title": "CV đã xác minh",
-                "signed": "Ký bởi {role} ngày {date}",
+                "signed": "{role} ký {date}",
                 "empty": "Hoàn thành một bài Essentials, bản dựng Harness, dự án hoặc nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi thầy ký.",
                 "part": {
                     "essentials": "Essentials",
@@ -2120,8 +2119,6 @@
                 },
                 "partProjects": "Dự án",
                 "emptyWays": "Hoàn thành một bài Essentials, một bản dựng Harness, một dự án hoặc một nhóm bài Luyện code để có dòng đầu tiên. Dòng CV chỉ có khi đã được ký.",
-                "signerTeacher": "Thầy",
-                "signerReviewer": "Người duyệt",
                 "lineShown": "Hiện trên CV công khai",
                 "lineShownHint": "Tắt thì CV công khai không có dòng này.",
                 "lineSaving": "Đang lưu…",
@@ -2131,9 +2128,8 @@
                 "emptyTitle": "Chưa có dòng CV nào",
                 "emptyAction": "Xem việc có thể làm",
                 "caption": "Cần {min} kinh nghiệm xác minh để được giới thiệu việc làm.",
-                "lineHidden": "Không hiện trên CV công khai",
-                "lineCopy": "Sao chép liên kết xác minh",
-                "lineCopied": "Đã sao chép liên kết",
+                "lineCopy": "Sao chép liên kết",
+                "lineCopied": "Đã sao chép",
                 "captionNoLines": "Cần {min} kinh nghiệm xác minh để được giới thiệu việc làm. Liên kết CV xuất hiện ở đây khi có dòng đầu tiên."
             },
             "account": {
@@ -2149,7 +2145,8 @@
                         "macos": "macOS",
                         "linux": "Linux"
                     },
-                    "count": "{count} máy"
+                    "count": "{count} máy",
+                    "someOnline": "{count} đang kết nối"
                 },
                 "plan": {
                     "title": "Gói của bạn",

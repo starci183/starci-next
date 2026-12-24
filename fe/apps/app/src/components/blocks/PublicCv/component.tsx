@@ -1,5 +1,6 @@
 import {
     Accordion,
+    Avatar,
     Button,
     Cluster,
     DescriptionList,
@@ -12,15 +13,22 @@ import {
     Tabs,
     Text,
     type ListRowData,
+    type PageHeaderContent,
 } from "@starci/grammar/common"
-import { ExperienceGlyph, NotFoundNotice, PublicCvHero, SlotView } from "@starci-next/ui"
-import type { PublicCvBaseProps, PublicCvLabels, PublicCvLineView, PublicCvScreenView } from "@/modules/types"
+import { ExperienceGlyph, NotFoundNotice, PublicCvShare, SlotView } from "@starci-next/ui"
+import {
+    slotFrameOf,
+    type PublicCvBaseProps,
+    type PublicCvLabels,
+    type PublicCvLineView,
+    type PublicCvScreenView,
+} from "@/modules/types"
 
 /** Placeholder view handed to SlotView while the public CV loads. */
 export const PUBLIC_CV_PLACEHOLDER: PublicCvScreenView = {
-    name: "",
+    name: "\u00a0".repeat(16),
     avatarUrl: null,
-    facts: "",
+    facts: "\u00a0".repeat(24),
     // Above zero, so the skeleton keeps the count and the figures a CV with lines draws.
     total: 1,
     figures: [1, 2, 3, 4].map((size) => ({ id: `figure-${size}`, term: "\u00a0".repeat(12), value: 0 })),
@@ -56,6 +64,7 @@ interface WhySectionProps {
 
 interface FootProps {
     readonly labels: PublicCvLabels
+    readonly hasLines: boolean
 }
 
 const Figures = (props: FiguresProps) => (
@@ -72,23 +81,18 @@ const rowOf = (line: PublicCvLineView, labels: PublicCvLabels, isLoading: boolea
     title: line.title,
     description: [line.sourceLabel, line.subject].filter(Boolean).join(" · "),
     leading: { icon: ExperienceGlyph },
+    action: { label: `${labels.verify} ${line.code}`, variant: "border", href: line.verifyHref, endArrow: true },
+    actionPlacement: "end",
     detail: (
-        <Stack gap="row">
-            <Stack gap="identity">
+        <Stack gap="identity">
+            <Text tone="muted" isLoading={isLoading}>
+                {line.signText}
+            </Text>
+            {line.proofText === "" ? null : (
                 <Text tone="muted" isLoading={isLoading}>
-                    {line.signText}
+                    {line.proofText}
                 </Text>
-                {line.proofText === "" ? null : (
-                    <Text tone="muted" isLoading={isLoading}>
-                        {line.proofText}
-                    </Text>
-                )}
-            </Stack>
-            <Cluster gap="inline">
-                <Button variant="border" href={line.verifyHref} endArrow isLoading={isLoading}>
-                    {`${labels.verify} ${line.code}`}
-                </Button>
-            </Cluster>
+            )}
         </Stack>
     ),
 })
@@ -158,11 +162,12 @@ const WhySection = (props: WhySectionProps) => (
     />
 )
 
+/** The foot of the page: how the codes of the lines are read, said only while a line with a code shows, and the reader's own way in. */
 const Foot = (props: FootProps) => (
     <Stack gap="row">
         <Divider />
         <Cluster gap="inline" justify="between" wrap>
-            <Text tone="muted">{props.labels.footNote}</Text>
+            {props.hasLines ? <Text tone="muted">{props.labels.footNote}</Text> : null}
             <Link variant="plain" href={props.labels.signInHref}>
                 {props.labels.footCta}
             </Link>
@@ -193,20 +198,7 @@ const BodyByShape = (props: PublicCvBaseProps) => {
                     onRetry={on.retry}
                     render={(view, isLoading) => (
                         <Stack gap="region">
-                            <PublicCvHero
-                                view={view}
-                                share={data.share}
-                                labels={data.labels}
-                                url={data.url}
-                                previewSrc={data.previewSrc}
-                                canShare={data.canShare}
-                                onShareNative={on.shareNative}
-                                isPhone={data.isPhone}
-                                isShareOpen={data.isShareOpen}
-                                isLoading={isLoading}
-                                onSetShareOpen={on.setShareOpen}
-                            />
-                            {/* A long CV is filtered by source, and its tabs carry the same counts: the figures stand only without them. */}
+                            {/* The tabs of the source filter carry the same counts: the figures stand only without them. */}
                             {view.total === 0 || view.sources.length > 0 ? null : (
                                 <Figures label={data.labels.figuresLabel} view={view} isLoading={isLoading} />
                             )}
@@ -218,7 +210,7 @@ const BodyByShape = (props: PublicCvBaseProps) => {
                                 isLoading={isLoading}
                                 onShowMore={on.showMore}
                             />
-                            <WhySection labels={data.labels} />
+                            {view.total === 0 ? null : <WhySection labels={data.labels} />}
                         </Stack>
                     )}
                 />
@@ -226,12 +218,51 @@ const BodyByShape = (props: PublicCvBaseProps) => {
     }
 }
 
-/** Draws the public CV for recruiters at the reading measure: owner hero, figures, verified lines, why to trust them, and share sheet. */
-export const PublicCvBase = (props: PublicCvBaseProps) => (
-    <Page measure="reading">
-        <Stack gap="region">
-            <BodyByShape {...props} />
-            <Foot labels={props.props.labels} />
-        </Stack>
-    </Page>
-)
+/** The header of a CV that was read: whose it is, that StarCi verified it and when, and, once there is a line to show, the share sheet. */
+const headerOf = (view: PublicCvScreenView, isLoading: boolean, props: PublicCvBaseProps): PageHeaderContent => {
+    const { props: data, on } = props
+    return {
+        title: view.name,
+        titleScale: "standard",
+        mark: <Avatar name={view.name} size="md" {...(view.avatarUrl === null ? {} : { src: view.avatarUrl })} />,
+        meta: [view.total === 0 ? data.labels.unverified : data.labels.verifiedBy, view.facts]
+            .filter(Boolean)
+            .join(" · "),
+        ...(view.total === 0
+            ? {}
+            : {
+                  actions: (
+                      <PublicCvShare
+                          share={data.share}
+                          labels={data.labels}
+                          url={data.url}
+                          previewSrc={data.previewSrc}
+                          canShare={data.canShare}
+                          onShareNative={on.shareNative}
+                          isPhone={data.isPhone}
+                          isShareOpen={data.isShareOpen}
+                          isLoading={isLoading}
+                          onSetShareOpen={on.setShareOpen}
+                      />
+                  ),
+              }),
+    }
+}
+
+/** Draws the public CV for recruiters at the reading measure: the owner in the page header with the share sheet, the figures, the verified lines and why to trust them. A CV that was not read has no owner to head the page. */
+export const PublicCvBase = (props: PublicCvBaseProps) => {
+    const { slot, placeholder, labels } = props.props
+    const { isLoading, header } = slotFrameOf<PublicCvScreenView, PageHeaderContent | undefined>(slot, placeholder, {
+        header: (view, loading) => headerOf(view, loading, props),
+        headerFallback: undefined,
+    })
+    const hasLines = "items" in slot && slot.items.total > 0
+    return (
+        <Page measure="reading" isLoading={isLoading} {...(header === undefined ? {} : { header })}>
+            <Stack gap="region">
+                <BodyByShape {...props} />
+                <Foot labels={labels} hasLines={hasLines} />
+            </Stack>
+        </Page>
+    )
+}

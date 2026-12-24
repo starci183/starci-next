@@ -29,7 +29,6 @@ export type ExperienceCardContext = {
     readonly editing: ReadonlySet<string>
     readonly copiedId: string | undefined
     readonly origin: string
-    readonly confirmId: string | undefined
     readonly claimBusy: string | undefined
 }
 
@@ -121,7 +120,7 @@ const cardOf = (item: ItemRead, context: ExperienceCardContext): ExperienceCardV
 /** What the list draws besides the read: the drafts, the editors open, the item being written, the refusals in words and the copy marks. */
 export type ExperienceCardState = Pick<
     ExperienceCardContext,
-    "drafts" | "busy" | "failures" | "editing" | "copiedId" | "origin" | "confirmId" | "claimBusy"
+    "drafts" | "busy" | "failures" | "editing" | "copiedId" | "origin" | "claimBusy"
 >
 
 /** The items of the read as the list draws them: the context they are worded in, and the card of one item. */

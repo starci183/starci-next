@@ -132,7 +132,6 @@ export type ProfileHubLabels = {
     readonly lineShownHint: string
     readonly lineSaving: string
     readonly lineFailed: string
-    readonly lineHidden: string
     readonly lineCopy: string
     readonly lineCopied: string
     readonly accountTitle: string

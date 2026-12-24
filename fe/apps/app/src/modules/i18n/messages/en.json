@@ -1492,8 +1492,8 @@
                 "cancel": "Cancel",
                 "criteriaTitle": "AI grade by criterion",
                 "detailsLabel": "About this item",
-                "gradeFull": "{full}/{total} criteria met in full",
-                "gradeWeak": "{full}; short on: {names}",
+                "gradeFull": "{full}/{total} criteria fully met",
+                "gradeWeak": "{full}. Not fully met: “{names}”",
                 "defenseCount": "{count, plural, one {# question} other {# questions}}",
                 "historyCount": "{count, plural, one {# entry} other {# entries}}, latest {date}",
                 "itemMissing": "This item was not found",
@@ -1507,7 +1507,10 @@
                 "revokeText": "The line leaves the profile and the public CV of {who} at once, and its verification page says it was revoked. A revoked item cannot be restored.",
                 "revokeKeep": "Keep the CV line",
                 "revokeNoteRequired": "Write the reason before you revoke.",
-                "reviewerSubjectMissing": "Enter the whole 36-character account id."
+                "reviewerSubjectMissing": "Enter the whole 36-character account id.",
+                "rowMenu": "More actions for {name}",
+                "reviewerGone": "This account no longer exists",
+                "formClose": "Close"
             },
             "verify": {
                 "pageTitle": "Experience verification",
@@ -1569,11 +1572,6 @@
             "shownHint": "Off, the public CV leaves this line out.",
             "copyLink": "Copy link",
             "copiedLink": "Copied",
-            "confirm": {
-                "title": "Send for review?",
-                "text": "The teacher reads the CV line and asks the defense questions. While you wait you cannot edit this line:",
-                "cancel": "Not yet"
-            },
             "claims": {
                 "action": "Claim experience",
                 "retry": "Try again",
@@ -1599,7 +1597,8 @@
             "waitingTitle": "Waiting for you",
             "itemsTitle": "Your experience",
             "editorTitle": "Edit CV line",
-            "editorClose": "Close"
+            "editorClose": "Close",
+            "editorCancel": "Cancel"
         },
         "devices": {
             "pageTitle": "Devices",
@@ -2120,8 +2119,6 @@
                 },
                 "partProjects": "Projects",
                 "emptyWays": "Finish an Essentials lesson, a Harness build, a project or a Practice pattern to get the first line. A CV line exists only once it is signed.",
-                "signerTeacher": "the teacher",
-                "signerReviewer": "a reviewer",
                 "lineShown": "Shown on the public CV",
                 "lineShownHint": "Off, the public CV leaves this line out.",
                 "lineSaving": "Saving…",
@@ -2131,9 +2128,8 @@
                 "emptyTitle": "No CV line yet",
                 "emptyAction": "See what you can do",
                 "caption": "{min} verified experience items are needed to be referred for jobs.",
-                "lineHidden": "Hidden from the public CV",
-                "lineCopy": "Copy verification link",
-                "lineCopied": "Link copied",
+                "lineCopy": "Copy link",
+                "lineCopied": "Copied",
                 "captionNoLines": "{min} verified experience items are needed to be referred for jobs. The CV link appears here once you have the first line."
             },
             "account": {
@@ -2149,7 +2145,8 @@
                         "macos": "macOS",
                         "linux": "Linux"
                     },
-                    "count": "{count, plural, one {# machine} other {# machines}}"
+                    "count": "{count, plural, one {# machine} other {# machines}}",
+                    "someOnline": "{count} online"
                 },
                 "plan": {
                     "title": "Your plan",

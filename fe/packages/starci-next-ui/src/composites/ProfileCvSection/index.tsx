@@ -66,18 +66,18 @@ const copyLabelOf = (line: ProfileCvLine, props: ProfileCvSectionProps): string 
     return props.copied.isDone ? props.labels.lineCopied : props.labels.cvLinkCopyError
 }
 
-/** One signed line: what it rests on, whether it shows on the public CV, and the link that proves it. */
+/** One signed line: where it comes from, who signed it and on what, whether it shows on the public CV, and the link that proves it. */
 const cvRowOf = (line: ProfileCvLine, props: ProfileCvSectionProps): ListRowData => ({
     id: line.itemId,
     title: line.line,
-    description: line.part,
+    description: [line.part, line.signed, line.evidence].filter(Boolean).join(" · "),
     detail: <CvLineDetail line={line} labels={props.labels} onToggle={() => props.on.toggleLine(line.itemId)} />,
     action: {
         label: copyLabelOf(line, props),
         variant: "border",
         press: () => props.on.copyLink(line.itemId, line.url),
     },
-    actionPlacement: "foot",
+    actionPlacement: "end",
 })
 
 const CvLinkBlock = (props: CvLinkBlockProps) => (
