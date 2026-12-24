@@ -39,6 +39,7 @@ export type PathsLabelSet = {
     readonly pageTitle: string
     readonly intro: PathsLabelSetIntro
     readonly empty: string
+    readonly emptyText: string
     readonly emptyAction: string
     readonly errorTitle: string
     readonly errorText: string

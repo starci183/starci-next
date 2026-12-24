@@ -1,4 +1,5 @@
-import { Button, Cluster, InlineStatus, Progress, Section, Stack, Text } from "@starci/grammar/common"
+import { Button, Cluster, Progress, Section, Stack, Text } from "@starci/grammar/common"
+import { CaseStatus } from "../CaseStatus"
 import type { CourseCaseStatus } from "../CourseCaseLoop/types"
 
 /** One case as the intro's lab card lists it: its title and where the learner stands in it. */
@@ -31,9 +32,6 @@ export type CourseIntroLabView = {
     readonly caption: string
 }
 
-/** The glyph state of a case, the same mapping as the loop pages. */
-const STATE = { green: "done", red: "error", error: "error", open: "notRun", locked: "skipped" } as const
-
 /** What the lab card needs. */
 type CourseIntroLabProps = {
     readonly view: CourseIntroLabView
@@ -55,9 +53,9 @@ export const CourseIntroLab = (props: CourseIntroLabProps) => {
             <Stack gap="inline">
                 <Progress label={view.figure} value={view.percent} isLoading={isLoading} />
                 {view.rows.map((row) => (
-                    <Cluster key={row.id} gap="identity" justify="between" align="center">
+                    <Cluster key={row.id} gap="identity" justify="between" align="center" wrap={false}>
                         <Text isLoading={isLoading}>{row.title}</Text>
-                        <InlineStatus state={STATE[row.status]} label={row.statusLabel} />
+                        <CaseStatus status={row.status} label={row.statusLabel} />
                     </Cluster>
                 ))}
                 {view.more === "" ? null : (

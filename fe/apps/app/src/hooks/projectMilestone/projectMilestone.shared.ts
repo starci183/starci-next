@@ -144,10 +144,15 @@ export const projectMilestoneViewOf = (
     const isTodo = !isDone && read.milestone.state === "todo"
     const openLabel = isTodo ? "milestone.conceptState.todo" : "milestone.stateOpen"
     const openState = isTodo ? undefined : "inProgress"
+    // The proved count leaves out a concept whose lesson is still being written, so the head says how many it leaves out.
+    const uncounted = read.concepts.filter((concept) => concept.comingSoon).length
     return {
         title: read.milestone.title,
         projectName: read.project.name,
-        intro: t("milestone.provedLine", { proved: read.milestone.provedCount, count: read.milestone.conceptCount }),
+        intro: [
+            t("milestone.provedLine", { proved: read.milestone.provedCount, count: read.milestone.conceptCount }),
+            ...(uncounted === 0 ? [] : [t("milestone.uncounted", { count: uncounted })]),
+        ].join(" · "),
         stateLabel: t(isDone ? "milestone.stateDone" : openLabel),
         runState: isDone ? "done" : openState,
         runs: runsOf(t, format, read),

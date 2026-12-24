@@ -15,7 +15,7 @@ import type { MessageBundle } from "@modules/platform/i18n"
 import { CoreDisabledAccountsProjection } from "@modules/projections/core-disabled-accounts"
 import type { LearningApiOptions } from "../learning-api.options"
 
-/** The shared integrations of learning-api: offline JWKS verification, paired devices proved by career-api, liveness, AI coach pool, and object storage. */
+/** The shared integrations of learning-api: offline JWKS verification, the paired devices, projects and experience career-api holds, liveness, AI coach pool, and object storage. */
 export const integrationsModules = (
     options: LearningApiOptions,
     verifyAccessToken: VerifyAccessToken,

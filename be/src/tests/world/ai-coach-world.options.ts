@@ -6,6 +6,8 @@ import { AiCoachClient, AttemptModule, AttemptService } from "@modules/domain/at
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
 import { AiGatewayModule } from "@modules/integrations/ai-gateway"
+import { AppBusModule } from "@modules/integrations/bus"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { RelayResultsProjection } from "@modules/projections/relay-results"
 import { aiGatewayOptionsOf } from "./ai-gateway-world.options"
 import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
@@ -29,6 +31,13 @@ export const aiCoachModules: ReadonlyArray<ModuleFactory> = [
         }),
         imports: [{ ...LessonModule.register({}), imports: [EntitlementModule.register({})] }],
     }),
+    () =>
+        AppBusModule.register({
+            isGlobal: true,
+            outboxOnly: true,
+            schema: "public",
+            connection: CORE_ENTITY_MANAGER,
+        }),
 ]
 
 /** The databases of a booted AI coach world. */

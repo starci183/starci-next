@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from "typeorm"
-import type { LessonCatalogStatus } from "@modules/events/learning"
+import type { LessonCatalogStatus, OptionalLessonCatalogGrading } from "@modules/events/learning"
 
 @Entity({ name: "lesson_catalog_projections", schema: "career" })
 @Unique("lesson_catalog_projections_natural_key", ["lessonId"])
@@ -37,9 +37,17 @@ export class LessonCatalogProjectionEntity {
     @Column({ name: "status", type: "varchar", length: 16, default: "published" })
     status!: LessonCatalogStatus
 
+    /** What a grader needs of the lesson, or null when the row was written before those facts travelled: unknown, not "none". */
+    @Column({ name: "grading", type: "jsonb", nullable: true })
+    grading!: OptionalLessonCatalogGrading
+
     /** Id of the event that last changed this row, or null when none was recorded. */
     @Column({ name: "source_event_id", type: "uuid", nullable: true })
     sourceEventId!: string | null
+
+    /** When learning last changed the lesson, or null when the row was written before that was kept: any fact is newer. */
+    @Column({ name: "stated_at", type: "timestamptz", nullable: true })
+    statedAt!: Date | null
 
     /** When this row was last written, as a timestamp with time zone. */
     @Column({ name: "updated_at", type: "timestamptz" })

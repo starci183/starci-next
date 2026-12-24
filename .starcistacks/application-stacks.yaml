@@ -14,6 +14,9 @@ components:
   identity-api:
     role: service
     image: "starci-next/identity-api:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  identity-worker:
+    role: service
+    image: "starci-next/identity-worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
   commerce-api:
     role: service
     image: "starci-next/commerce-api:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"
@@ -95,6 +98,11 @@ jobs:
     component: cli
     command: [node, be/dist/apps/cli/src/main.js, queues, prune]
     purpose: Nightly cleanup of completed and expired queue jobs across all databases.
+  accounts-announce-disabled:
+    schedule: "*/3 * * * *"
+    component: cli
+    command: [node, be/dist/apps/cli/src/main.js, account, announce-disabled]
+    purpose: Tells commerce, learning and career which accounts an operator disabled or let stand again, within five minutes; writes nothing when nothing changed.
 k3ses:
   next-app:
     vps: sv-hk-1
@@ -118,6 +126,7 @@ environments:
     composeFiles: [infra/compose/compose.yaml]
     components:
       identity-api: { port: 3206 }
+      identity-worker: {}
       commerce-api: { port: 3203 }
       commerce-worker: {}
       learning-api: { port: 3204 }
@@ -311,6 +320,7 @@ environments:
           env:
             NODE_ENV: development
             PORT: "${port.learning-api}"
+            CAREER_API_URL: "http://localhost:${port.career-api}"
             CORE_DB_SCHEMA: public
             CORE_DB_POOL_MAX: "20"
             CORE_DB_ACQUIRE_TIMEOUT: 10s
@@ -368,6 +378,18 @@ environments:
             HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
             HTTP_SECURITY_RATE_STRICT_LIMIT: "600"
           health: {url: "http://localhost:${port.identity-api}/health/live"}
+        - name: identity-worker
+          database: {name: identity, urlEnv: IDENTITY_DB_URL}
+          argv: [node, dist/apps/identity-worker/src/main.js]
+          cwd: be
+          serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/identity-worker/src/main.js]}
+          env:
+            NODE_ENV: development
+            BUS_TRANSPORT: nats
+            BUS_NATS_SERVERS: "nats://127.0.0.1:${port.nats}"
+            IDENTITY_DB_SCHEMA: identity
+            IDENTITY_DB_POOL_MAX: "5"
+            IDENTITY_DB_ACQUIRE_TIMEOUT: 10s
         - name: commerce-api
           database: {name: commerce, urlEnv: COMMERCE_DB_URL}
           argv: [node, dist/apps/commerce-api/src/main.js]
@@ -558,6 +580,8 @@ environments:
         namespace: next-staging
         release: next-staging
         chart: charts/starci-next
+        # Rights in this namespace alone (charts/starci-next/ci/deploy-access), never the file of the whole cluster.
+        kubeconfig: /etc/starci/kube/next-staging.yaml
         values:
           - infra/k3s/values.yaml
         # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
@@ -577,6 +601,8 @@ environments:
       images:
         identity-api:
           app: identity-api
+        identity-worker:
+          app: identity-worker
         commerce-api:
           app: commerce-api
         commerce-worker:
@@ -639,6 +665,8 @@ environments:
         namespace: next-prod
         release: next-prod
         chart: charts/starci-next
+        # Rights in this namespace alone (charts/starci-next/ci/deploy-access), never the file of the whole cluster.
+        kubeconfig: /etc/starci/kube/next-prod.yaml
         values:
           - infra/k3s/values.yaml
         # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
@@ -658,6 +686,8 @@ environments:
       images:
         identity-api:
           app: identity-api
+        identity-worker:
+          app: identity-worker
         commerce-api:
           app: commerce-api
         commerce-worker:

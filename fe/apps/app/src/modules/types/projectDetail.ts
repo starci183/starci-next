@@ -3,6 +3,8 @@ import type {
     ProjectDetailFields,
     ProjectDetailLabels,
     ProjectDetailView,
+    ProjectMachineView,
+    RepoDialog,
     DataSlot,
     SlotLabels,
 } from "@starci-next/ui"
@@ -16,6 +18,8 @@ export type ProjectDetailCommands = {
     /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
     readonly saveRepo: () => boolean
     readonly removeRepo: () => void
+    /** Opens a dialog of the repository, or closes it. */
+    readonly openRepoDialog: (dialog: RepoDialog) => void
     readonly runProbes: () => void
     readonly sync: () => void
     readonly rotate: () => void
@@ -30,6 +34,8 @@ export interface ProjectDetailData {
     readonly fields: ProjectDetailFields
     readonly busy: ProjectDetailBusy
     readonly isNotFound: boolean
+    /** The learner's machine; undefined while its read runs or failed. */
+    readonly machine: ProjectMachineView | undefined
 }
 
 /** Props for {@link ProjectDetailBase}. */

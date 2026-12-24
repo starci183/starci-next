@@ -49,7 +49,11 @@ const failingFactOf = (probe: HarnessProbeItemView) => ({
     description: (
         <Stack gap="identity">
             {probe.detail === "" ? null : <Text>{probe.detail}</Text>}
-            {probe.fixHref === "" ? null : <Link href={probe.fixHref}>{probe.fixLabel}</Link>}
+            {probe.fixHref === "" ? null : (
+                <Link href={probe.fixHref} variant="head">
+                    {probe.fixLabel}
+                </Link>
+            )}
         </Stack>
     ),
 })

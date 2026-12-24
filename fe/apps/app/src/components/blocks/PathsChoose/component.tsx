@@ -52,6 +52,7 @@ export type PathsLabels = {
     readonly trailLabel: string
     readonly pageTitle: string
     readonly empty: string
+    readonly emptyText: string
     /** The one way on from a catalog with no path. */
     readonly emptyAction: string
     readonly intro: PathsIntroLabels
@@ -132,11 +133,12 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                 errorDescription={props.props.errorText}
                 emptyIconSource={LearnGlyph}
                 emptyScope="page"
+                emptyDescription={labels.emptyText}
                 emptyAction={{ label: labels.emptyAction, href: props.props.homeHref }}
                 onRetry={props.on.retry}
                 render={(view, loading) => (
                     <Stack gap="region">
-                        <Grid kind="cards">
+                        <Grid kind="cards" columns="balanced">
                             {cardsOf(view).map((path) => (
                                 <OutcomePathCard
                                     key={path.id}

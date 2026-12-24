@@ -2,12 +2,12 @@ import { Code, CodeBlock, IconTile, Section, Stack, Text } from "@starci/grammar
 import { MermaidDiagram } from "@starci/grammar/core/ext/graph"
 import { useCodeTokens } from "@starci/grammar/core/ext/markdown/react"
 import { ITEM_TILE, situationGlyphOf } from "../../leaves/Icon"
+import { CodeText } from "../CodeText"
 import { ItemLines } from "../ItemLines"
 import { NarrationText, narrationTermsOf } from "../Narration"
 import type {
     CourseArchitectureFileView,
     CourseArchitectureLabels,
-    CourseArchitectureSegment,
     CourseArchitectureSituationView,
     CourseArchitectureView,
 } from "./types"
@@ -15,7 +15,6 @@ import type {
 export type {
     CourseArchitectureFileView,
     CourseArchitectureLabels,
-    CourseArchitectureSegment,
     CourseArchitectureSituationView,
     CourseArchitectureStepView,
     CourseArchitectureView,
@@ -26,20 +25,6 @@ type CourseArchitectureProps = {
     readonly labels: CourseArchitectureLabels
     readonly isLoading?: boolean
 }
-
-type SentenceProps = { readonly segments: ReadonlyArray<CourseArchitectureSegment> }
-
-const Sentence = (props: SentenceProps) => (
-    <Text as="p">
-        {props.segments.map((segment) =>
-            segment.isCode ? (
-                <Code key={`c:${segment.text}`}>{segment.text}</Code>
-            ) : (
-                <span key={`t:${segment.text}`}>{segment.text}</span>
-            ),
-        )}
-    </Text>
-)
 
 type FileCardProps = {
     readonly file: CourseArchitectureFileView
@@ -99,7 +84,7 @@ type CodeSectionProps = {
 const CodeSection = ({ view, labels, isLoading }: CodeSectionProps) => (
     <Stack gap="section">
         <Section title={view.codeTitle} headingLevel={2} isLoading={isLoading}>
-            <Sentence segments={view.codeLead} />
+            <CodeText text={view.codeLead} />
             {view.fileLines.length === 0 ? null : (
                 <Stack gap="identity">
                     {view.fileLines.map((line) => (
@@ -138,6 +123,7 @@ export const CourseArchitecture = (props: CourseArchitectureProps) => {
     const diagramWords = {
         calls: labels.diagramCalls,
         data: labels.diagramData,
+        messages: labels.diagramMessages,
         edit: labels.diagramEdit,
         to: labels.diagramTo,
     }

@@ -7,7 +7,9 @@ import { InjectVectorIndex, type VectorIndex } from "@modules/integrations/qdran
 import {
     scopeKeyOf,
     type McpAccess,
+    type McpHeldChunks,
     type McpNearest,
+    type McpNearestOnly,
     type McpScope,
     type McpStoredChunk,
     type McpVectorStore,
@@ -56,21 +58,26 @@ export class McpQdrantService implements McpVectorStore {
         @InjectClock() private readonly clock: Clock,
     ) {}
 
-    /** The synced chunks of the scope among the hashes, with their access class. */
+    /** The synced chunks of the scope among the hashes, with their access class, as the rows say. */
     async known(scope: McpScope, hashes: ReadonlyArray<string>): Promise<ReadonlyMap<string, McpAccess>> {
-        if (hashes.length === 0) return new Map()
-        const rows = await this.entityManager.find(McpVectorPointEntity, {
-            select: { contentHash: true, access: true },
-            where: {
-                kind: scope.kind,
-                sourceId: scope.sourceId,
-                locale: scope.locale,
-                contentHash: In([...hashes]),
-                syncedAt: Not(IsNull()),
-            },
-            take: LIST_ROWS_MAX,
-        })
+        const rows = await this.syncedRows(scope, hashes)
         return new Map(rows.map((row) => [row.contentHash, toAccess(row.access)]))
+    }
+
+    /**
+     * The synced chunks whose point Qdrant still holds. The collection is prepared anew first, so one lost with its volume is
+     * created empty and every chunk of it counts as lost. The points are read in batches, for the batch job only.
+     */
+    async held(scope: McpScope, hashes: ReadonlyArray<string>): Promise<McpHeldChunks> {
+        this.ready = null
+        await this.prepared()
+        const rows = await this.syncedRows(scope, hashes)
+        const present = await this.index.present(rows.map((row) => row.pointId))
+        const kept = rows.filter((row) => present.has(row.pointId))
+        return {
+            held: new Map(kept.map((row) => [row.contentHash, toAccess(row.access)])),
+            lost: rows.length - kept.length,
+        }
     }
 
     /** Writes the chunks: pending rows, then the Qdrant points, then the sync time. */
@@ -134,7 +141,7 @@ export class McpQdrantService implements McpVectorStore {
         vector: ReadonlyArray<number>,
         limit: number,
         readable: ReadonlyArray<McpAccess>,
-        only: ReadonlyArray<string> | null,
+        only: McpNearestOnly,
     ): Promise<ReadonlyArray<McpNearest>> {
         const must = [
             { key: "kind", any: [scope.kind] },
@@ -170,6 +177,22 @@ export class McpQdrantService implements McpVectorStore {
         await this.index.remove(ids)
         await this.entityManager.delete(McpVectorPointEntity, { pointId: In(ids) })
         return ids.length
+    }
+
+    /** The rows of the scope among the hashes that were written to Qdrant (their sync time is set). */
+    private async syncedRows(scope: McpScope, hashes: ReadonlyArray<string>): Promise<ReadonlyArray<McpVectorPointEntity>> {
+        if (hashes.length === 0) return []
+        return this.entityManager.find(McpVectorPointEntity, {
+            select: { pointId: true, contentHash: true, access: true },
+            where: {
+                kind: scope.kind,
+                sourceId: scope.sourceId,
+                locale: scope.locale,
+                contentHash: In([...hashes]),
+                syncedAt: Not(IsNull()),
+            },
+            take: LIST_ROWS_MAX,
+        })
     }
 
     /** Prepares the collection once per process; a failure is tried again by the next call. */

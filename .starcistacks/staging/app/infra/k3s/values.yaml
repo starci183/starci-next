@@ -49,6 +49,20 @@ services:
         keys:
           - STORAGE_ACCESS_KEY_ID
           - STORAGE_SECRET_ACCESS_KEY
+  identity-worker:
+    headless: true
+    memory: 224Mi
+    env:
+      NODE_ENV: production
+      BUS_TRANSPORT: nats
+      BUS_NATS_SERVERS: nats://nats:4222
+      IDENTITY_DB_SCHEMA: identity
+      IDENTITY_DB_POOL_MAX: "5"
+      IDENTITY_DB_ACQUIRE_TIMEOUT: 10s
+    secretFiles:
+      - name: db-app
+        keys:
+          - IDENTITY_DB_URL
   commerce-api:
     port: 3002
     memory: 288Mi
@@ -119,6 +133,7 @@ services:
       AUTH_JWT_ISSUER: https://api.next.staging.starci.org
       AUTH_JWT_AUDIENCE: starci-next
       AUTH_JWKS_URL: http://identity-api.next-staging.svc.cluster.local:3001/auth/jwks
+      CAREER_API_URL: http://career-api.next-staging.svc.cluster.local:3004
       STORAGE_ENDPOINT: http://storage:9000
       STORAGE_PUBLIC_URL: https://minio.next.staging.starci.org
       STORAGE_REGION: us-east-1
@@ -291,8 +306,10 @@ services:
       - /data
       - -m
       - "8222"
-# The cli image's scheduled jobs (queues-prune): the cli composes the object storage the content import stores tarballs in.
+# The cli image's scheduled jobs (queues-prune, accounts-announce-disabled): the cli composes the object storage the content import stores tarballs in.
 cli:
+  # The one-time commands of the move to the split databases run in this pod.
+  deployment: true
   env:
     STORAGE_ENDPOINT: http://storage:9000
     STORAGE_PUBLIC_URL: https://minio.next.staging.starci.org

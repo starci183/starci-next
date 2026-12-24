@@ -22,9 +22,11 @@ provider stands between the learner and the product.
 3a. A disabled account (banned or deleted in the account record) is refused everywhere: identity-api reads the record on every request; career-api, learning-api
    and commerce-api read their own copy (`disabled_account_projections`), written from `identity.account-disabled`, for the session, the paired devices and the MCP tokens.
    Disabling revokes no token: when the account stands again its devices and tokens work again, except those revoked by hand. Nothing in the app disables an
-   account: it is done in the database, and a job runs `cli account announce-disabled` every five minutes, so a disabled account is refused by every service
-   within about five minutes (identity-api refuses it at once). A run is safe to repeat, says nothing when nothing changed and fails its job when it cannot announce;
-   the first run announces everybody disabled before.
+   account: it is done in the database, and identity-api refuses the account at once. The other services hear of it within five minutes: every three minutes the
+   scheduled job `accounts-announce-disabled` runs `cli account announce-disabled`, which compares the accounts with what it last announced and writes the news,
+   and identity-worker delivers it. Letting an account stand again takes the same way; a ban with an end is over at that instant without any run. A run says
+   nothing when nothing changed, two at once announce once, and one that cannot announce ends red. The first run, at the move to the split databases,
+   announces everybody disabled before. No job runs on the local dev stack: run the command there.
 4. Refusals are generic and recoverable: sign-up, resend and forgot always answer 204 and a wrong pair or unknown email is one
    `IDENTITY_INVALID_CREDENTIALS`, so nothing reveals whether an account exists.
 5. A migrated account has a confirmed email and no password: the person asks for a reset link once and sets a password.

@@ -15,6 +15,6 @@ export class GetLearnerProgressHandler extends ICQRSHandler<GetLearnerProgressQu
     }
 
     protected override process(query: GetLearnerProgressQuery): Promise<LearnerProgressView> {
-        return this.progress.read(query.params.principal.id, query.params.request.locale)
+        return this.progress.read({ learnerId: query.params.principal.id, ...query.params.request })
     }
 }

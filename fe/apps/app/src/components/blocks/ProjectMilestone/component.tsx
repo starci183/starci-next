@@ -76,7 +76,7 @@ const conceptBadgeOf = (concept: ConceptCardView, failingChip: string) => {
 const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAllSoon: boolean): ListRowData => {
     const { labels, table } = data
     const href = data.conceptHrefs[concept.id] ?? ""
-    const soonNote = !isAllSoon && concept.comingSoon ? labels.comingSoon.replace(/\.$/, "") : ""
+    const soonNote = !isAllSoon && concept.comingSoon ? labels.comingSoon : ""
     const badge = conceptBadgeOf(concept, table.failingChip)
     const about = [
         concept.kindLabel,
@@ -86,7 +86,6 @@ const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAl
         .join(" · ")
     const evidence = [
         badge === undefined ? concept.stateLabel : "",
-        soonNote,
         ...concept.chips.map(
             (chip) => `${chip.label}: ${(chip.mark === "" ? chip.state : chip.mark).toLocaleLowerCase("vi")}`,
         ),
@@ -98,7 +97,16 @@ const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAl
         title: concept.label,
         description: about,
         ...(badge === undefined ? {} : { badges: [badge] }),
-        ...(evidence === "" ? {} : { detail: <Text tone="muted">{evidence}</Text> }),
+        ...(evidence === "" && soonNote === ""
+            ? {}
+            : {
+                  detail: (
+                      <Stack gap="identity">
+                          {evidence === "" ? null : <Text tone="muted">{evidence}</Text>}
+                          {soonNote === "" ? null : <Text tone="muted">{soonNote}</Text>}
+                      </Stack>
+                  ),
+              }),
         ...(href === "" ? {} : { href }),
     }
 }

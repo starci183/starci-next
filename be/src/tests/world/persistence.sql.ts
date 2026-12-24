@@ -52,6 +52,8 @@ const PURCHASES_BY_LEARNER = sql`SELECT plan, amount_vnd, status FROM commerce.p
 const REVOKED_NOTICES = sql`SELECT count(*)::int AS n FROM public.notifications WHERE learner_id = $1::uuid AND kind = 'premium.revoked'`
 const GRANT_ACCOUNT_ROLE = sql`UPDATE auth.users SET raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('roles', jsonb_build_array($2::text)) WHERE id = $1`
 const DISABLE_ACCOUNT = sql`UPDATE auth.users SET banned_until = now() + interval '1 day' WHERE id = $1`
+const DISABLE_ACCOUNT_FOR = sql`UPDATE auth.users SET banned_until = now() + make_interval(secs => $2) WHERE id = $1`
+const ENABLE_ACCOUNT = sql`UPDATE auth.users SET banned_until = NULL WHERE id = $1`
 
 /** One persisted entitlement row. */
 export interface EntitlementRow {
@@ -210,6 +212,20 @@ export const grantAccountRole = async (
 /** Marks an identity account disabled in the test world. */
 export const disableIdentityAccount = async (manager: EntityManager | undefined, accountId: string): Promise<void> => {
     await manager?.query(DISABLE_ACCOUNT, [accountId])
+}
+
+/** Disables an identity account of the test world for some seconds; the ban ends by itself. */
+export const disableIdentityAccountFor = async (
+    manager: EntityManager | undefined,
+    accountId: string,
+    seconds: number,
+): Promise<void> => {
+    await manager?.query(DISABLE_ACCOUNT_FOR, [accountId, seconds])
+}
+
+/** Lets a disabled identity account of the test world stand again. */
+export const enableIdentityAccount = async (manager: EntityManager | undefined, accountId: string): Promise<void> => {
+    await manager?.query(ENABLE_ACCOUNT, [accountId])
 }
 
 /** Reads stored versions of one lesson. */

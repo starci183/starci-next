@@ -27,10 +27,39 @@ export class WorldCareerEntitlement {
     }
 }
 
+/** What a learner of the world proved in a lesson: nothing. */
+export interface WorldCareerProgress {
+    readonly outcomes: ReadonlyArray<never>
+}
+
+@Injectable()
+/** The Essentials sources of the world: no lesson is known and nothing is proved, since no career spec produces from a lesson. */
+export class WorldCareerEssentials {
+    /** No lesson is known. */
+    find(): Promise<null> {
+        return Promise.resolve(null)
+    }
+
+    /** Nothing is proved. */
+    getProgress(): Promise<WorldCareerProgress> {
+        return Promise.resolve({ outcomes: [] })
+    }
+
+    /** No proof is taken in. */
+    recomputeProgress(): Promise<void> {
+        return Promise.resolve()
+    }
+}
+
 /** The modules of a career world, with or without the development seed enabled. */
 const careerModulesOf = (devSeed: boolean): ReadonlyArray<ModuleFactory> => [
     () => ({
-        ...CareerModule.register({ devSeed, entitlement: WorldCareerEntitlement }),
+        ...CareerModule.register({
+            devSeed,
+            entitlement: WorldCareerEntitlement,
+            lessons: WorldCareerEssentials,
+            progress: WorldCareerEssentials,
+        }),
         imports: [
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),

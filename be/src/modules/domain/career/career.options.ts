@@ -1,5 +1,6 @@
 import type { Type } from "@nestjs/common"
 import type { CareerPremiumSource } from "./career-premium.port"
+import type { EssentialsAttemptSource, EssentialsLessonSource } from "./essentials-sources.port"
 import type { ExperienceNotifier } from "./experience-notifier.port"
 import type { ExperiencePracticeSource } from "./experience-practice.port"
 
@@ -9,6 +10,10 @@ export interface CareerOptions {
     readonly isGlobal?: boolean
     /** The entitlement source asked before an item is sent for review; required, so no app runs without the Premium gate. */
     readonly entitlement: Type<CareerPremiumSource>
+    /** The source of the Essentials lessons an item is graded against; required, so no app grades against an empty lesson. */
+    readonly lessons: Type<EssentialsLessonSource>
+    /** The source of what a learner proved in a lesson; required, so no app takes "unknown" for "not proved". */
+    readonly progress: Type<EssentialsAttemptSource>
     /** Working days a signer has from pending review; absent, 3. */
     readonly reviewWorkingDays?: number
     /** Working days after which a pending item is due soon; absent, 2. */

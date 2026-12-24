@@ -14,7 +14,7 @@ import { CqrsModule } from "@modules/platform/cqrs"
 import { CAREER_ENTITY_MANAGER, CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { HTTP_CLIENT, type HttpClient } from "@modules/platform/http"
 import { RelayResultsProjection, RelayResultsProjectionModule } from "@modules/projections/relay-results"
-import { WorldCareerEntitlement } from "./career-world.options"
+import { WorldCareerEntitlement, WorldCareerEssentials } from "./career-world.options"
 import { RedeliveringTransport } from "./project-streak-world.options"
 
 /** Long enough that the relay never polls by itself inside a spec: a spec drains the outbox when it wants to. */
@@ -82,7 +82,13 @@ export const provedAnnouncementWorld = (): AnnouncementWorld => {
             () => EntitlementModule.register({ isGlobal: true }),
             () => LessonModule.register({ isGlobal: true }),
             () => AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
-            () => CareerModule.register({ isGlobal: true, entitlement: WorldCareerEntitlement }),
+            () =>
+                CareerModule.register({
+                    isGlobal: true,
+                    entitlement: WorldCareerEntitlement,
+                    lessons: WorldCareerEssentials,
+                    progress: WorldCareerEssentials,
+                }),
             () => HarnessModule.register({ isGlobal: true, relay: RelayResultsProjection }),
             () => HarnessExperienceMessageModule.register({}),
         ],

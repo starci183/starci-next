@@ -35,6 +35,10 @@ export interface HarnessHubLabels {
     readonly toolTitle: string
     readonly toolDescription: string
     readonly empty: string
+    readonly emptyText: string
+    /** The one way on from an area with no part. */
+    readonly emptyAction: string
+    readonly emptyHref: string
     readonly open: string
 }
 
@@ -130,6 +134,8 @@ export const HarnessHubBase = (props: HarnessHubBaseProps) => {
                     placeholder={props.props.placeholder}
                     labels={props.props.slotLabels}
                     emptyIconSource={AgentsGlyph}
+                    emptyDescription={props.props.labels.emptyText}
+                    emptyAction={{ label: props.props.labels.emptyAction, href: props.props.labels.emptyHref }}
                     onRetry={props.on.retry}
                     render={(view, loading) => <HubBody view={view} hub={props} isLoading={loading} />}
                 />

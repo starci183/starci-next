@@ -12,6 +12,7 @@ export const usePathsLabels = (switchTo?: string): PathsLabelSet => {
         trailLabel: t("trailLabel"),
         intro: { title: t("title"), description: t("description") },
         empty: t("empty"),
+        emptyText: t("emptyText"),
         emptyAction: t("emptyAction"),
         errorTitle: t("errorTitle"),
         errorText: t("errorText"),

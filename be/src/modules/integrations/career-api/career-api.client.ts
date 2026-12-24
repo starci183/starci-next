@@ -1,14 +1,27 @@
 import { Injectable } from "@nestjs/common"
-import { graphqlDataOf, graphqlReadRequestOf, graphqlRefusalOf, type HttpClient } from "@modules/platform/http"
+import { graphqlDataOf, graphqlReadRequestOf, graphqlRefusalOf, type GraphqlRead, type HttpClient } from "@modules/platform/http"
 import { InjectIds, type Ids } from "@modules/platform/ids"
 import { isRecord } from "@modules/platform/primitives"
 import { CareerApiError, CareerApiErrorCode } from "./errors/career-api.error"
 import { InjectCareerApiHttp, InjectCareerApiOptions } from "./career-api.decorators"
 import type { CareerApiModuleOptions } from "./career-api.options"
-import type { CareerApiDevice, CareerApiGateway } from "./career-api.port"
+import { dataOf, projectsIn, verifiedItemsIn } from "./career-api.policy"
+import type {
+    CareerApiDevice,
+    CareerApiGateway,
+    CareerApiReadRequest,
+    CareerProjectsView,
+    CareerVerifiedItemView,
+} from "./career-api.port"
 
-/** The one operation this client sends, a door of `be/contracts/career-api/schema.graphql`. */
+/** The operations this client sends, each over doors of `be/contracts/career-api/schema.graphql`. */
 const DEVICE_SELF_QUERY = "query DeviceSelf { relayDeviceSelf { deviceId learnerId } }"
+const PROJECTS_QUERY =
+    "query LearnerProjects($locale: String!) { projects(input: { locale: $locale }) { id name provedConceptCount " +
+    "practisingConceptCount conceptCount doneMilestoneCount milestoneCount } provedProjectConcepts { projectId conceptId provedAt } }"
+const VERIFIED_QUERY =
+    'query LearnerVerifiedExperience($locale: String!) { myExperience(input: { locale: $locale, state: "verified" }) { items ' +
+    "{ itemId subject line { vi en } draftLine { vi en } signature { signedAt } } } }"
 
 /** How long a door waits for the answer before it says "try again". */
 const TIMEOUT_MS = 5_000
@@ -28,8 +41,8 @@ const deviceIn = (body: unknown): CareerApiDevice | null => {
 
 @Injectable()
 /**
- * Asks career-api which device a token proves, with that same token, on every call: a revoked device is refused at once. Every failure
- * throws; none reads as a device.
+ * Asks career-api about the holder of a token, with that same token, on every call: a revoked device is refused at once, and a learner
+ * reads only what is theirs. Every failure throws; none reads as a device or as an empty list.
  */
 export class CareerApiClient implements CareerApiGateway {
     constructor(
@@ -40,24 +53,38 @@ export class CareerApiClient implements CareerApiGateway {
 
     /** The device this token proves now. */
     async relayDeviceSelf(deviceToken: string): Promise<CareerApiDevice> {
+        const body = await this.ask({ query: DEVICE_SELF_QUERY, bearer: deviceToken })
+        const device = deviceIn(body)
+        if (device !== null) return device
+        const isRefused = graphqlRefusalOf(body) === DEVICE_REFUSAL
+        throw new CareerApiError({
+            code: isRefused ? CareerApiErrorCode.DeviceRefused : CareerApiErrorCode.Unavailable,
+        })
+    }
+
+    /** The projects of the learner and the concepts proved in them. */
+    async projects(request: CareerApiReadRequest): Promise<CareerProjectsView> {
+        const { accessToken: bearer, locale } = request
+        return projectsIn(dataOf(await this.ask({ query: PROJECTS_QUERY, bearer, variables: { locale } })))
+    }
+
+    /** The verified experience items of the learner. */
+    async verifiedItems(request: CareerApiReadRequest): Promise<ReadonlyArray<CareerVerifiedItemView>> {
+        const { accessToken: bearer, locale } = request
+        return verifiedItemsIn(dataOf(await this.ask({ query: VERIFIED_QUERY, bearer, variables: { locale } })), locale)
+    }
+
+    /** Sends one query and answers the body as it came. */
+    private async ask(read: Omit<GraphqlRead, "graphqlUrl">): Promise<unknown> {
         const answer = await this.http
             .request({
                 correlationId: this.ids.next(),
-                ...graphqlReadRequestOf({
-                    graphqlUrl: this.options.graphqlUrl,
-                    query: DEVICE_SELF_QUERY,
-                    bearer: deviceToken,
-                }),
+                ...graphqlReadRequestOf({ graphqlUrl: this.options.graphqlUrl, ...read }),
                 timeoutMs: TIMEOUT_MS,
             })
             .catch((cause: unknown) => {
                 throw new CareerApiError({ code: CareerApiErrorCode.Unavailable, cause })
             })
-        const device = deviceIn(answer.body)
-        if (device !== null) return device
-        const isRefused = graphqlRefusalOf(answer.body) === DEVICE_REFUSAL
-        throw new CareerApiError({
-            code: isRefused ? CareerApiErrorCode.DeviceRefused : CareerApiErrorCode.Unavailable,
-        })
+        return answer.body
     }
 }

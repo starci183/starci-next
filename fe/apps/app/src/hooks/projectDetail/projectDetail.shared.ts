@@ -1,7 +1,7 @@
-import type { useTranslations } from "next-intl"
-import type { ProjectRead } from "@/hooks/swr"
+import type { useFormatter, useTranslations } from "next-intl"
+import type { ProjectRead, RelayDevices } from "@/hooks/swr"
 import { projectMilestonePath } from "@/modules/routes"
-import type { ChipView, ProjectDetailView } from "@/modules/types"
+import type { ChipView, ProjectDetailView, ProjectMachineView } from "@/modules/types"
 
 type Translate = ReturnType<typeof useTranslations>
 
@@ -112,6 +112,30 @@ const summariesOf = (t: Translate, project: ProjectRead): ProjectDetailView["sum
             proved: project.provedConceptCount,
             practising: project.practisingConceptCount,
         }),
+    }
+}
+
+/** The machine the page names: the connected one, else the one seen last; with none paired it says so. */
+export const projectMachineOf = (
+    t: Translate,
+    format: ReturnType<typeof useFormatter>,
+    devices: RelayDevices,
+): ProjectMachineView => {
+    const [named] = devices.toSorted(
+        (left, right) =>
+            Number(right.online) - Number(left.online) || (right.lastSeenAt ?? "").localeCompare(left.lastSeenAt ?? ""),
+    )
+    if (named === undefined) return { isPaired: false, isOnline: false, summary: t("detail.deviceNone") }
+    return {
+        isPaired: true,
+        isOnline: named.online,
+        summary:
+            named.online || named.lastSeenAt === null
+                ? named.name
+                : t("detail.deviceSeen", {
+                      name: named.name,
+                      when: format.relativeTime(new Date(named.lastSeenAt), new Date()),
+                  }),
     }
 }
 

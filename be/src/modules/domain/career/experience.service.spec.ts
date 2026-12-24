@@ -28,6 +28,7 @@ import { CAREER_OPTIONS } from "./career.decorators"
 import { CAREER_PREMIUM, type CareerPremiumSource } from "./career-premium.port"
 import type { ExperienceState } from "./career.contracts"
 import { CareerErrorCode } from "./errors/career.error"
+import { ExperienceAnnouncementService } from "./experience-announcement.service"
 import { ExperienceAuditService } from "./experience-audit.service"
 import { ExperienceService } from "./experience.service"
 import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
@@ -92,6 +93,7 @@ const BUSY_REVIEWER = "10000000-0000-4000-8000-0000000000d3"
 const buildWith = async (em: MockEntityManager, premium = true) => {
     fakeTransaction(em)
     const audit = mock<ExperienceAuditService>()
+    const announcement = mock<ExperienceAnnouncementService>()
     const entitlement = mock<CareerPremiumSource>()
     entitlement.getHasActiveEntitlement.mockResolvedValue(premium)
     const moduleRef = await Test.createTestingModule({
@@ -102,10 +104,11 @@ const buildWith = async (em: MockEntityManager, premium = true) => {
             { provide: IDS, useValue: fakeIds("abcd1234") },
             { provide: CAREER_OPTIONS, useValue: {} },
             { provide: ExperienceAuditService, useValue: audit },
+            { provide: ExperienceAnnouncementService, useValue: announcement },
             { provide: CAREER_PREMIUM, useValue: entitlement },
         ],
     }).compile()
-    return { service: moduleRef.get(ExperienceService), em, audit, entitlement }
+    return { service: moduleRef.get(ExperienceService), em, audit, announcement, entitlement }
 }
 
 const build = (existing: CareerExperienceItemEntity | null = null, premium = true): ReturnType<typeof buildWith> =>
@@ -335,17 +338,34 @@ describe("ExperienceService submit to the teacher", () => {
 })
 
 describe("ExperienceService show", () => {
-    it("toggles visibility on verified items", async () => {
-        const { service, em } = await build(stateItem("verified"))
+    it.each([true, false])(
+        "announces the item with its next revision when shown is set to %s",
+        async (shownPublicly) => {
+            const { service, em, announcement } = await build(
+                itemEntity({ state: "verified", line: ESSENTIALS_DRAFT, shownPublicly: !shownPublicly }),
+            )
 
-        const view = await service.show({ learnerId: CAREER_LEARNER, itemId: CAREER_ITEM, shownPublicly: true })
+            const view = await service.show({ learnerId: CAREER_LEARNER, itemId: CAREER_ITEM, shownPublicly })
 
-        expect(view.itemId).toBe(CAREER_ITEM)
-        expect(em.update).toHaveBeenCalledWith(
-            CareerExperienceItemEntity,
-            { learnerId: CAREER_LEARNER, itemId: CAREER_ITEM, state: "verified" },
-            { shownPublicly: true, updatedAt: NOW },
-        )
+            expect(view.shownPublicly).toBe(shownPublicly)
+            expect(em.update).toHaveBeenCalledWith(
+                CareerExperienceItemEntity,
+                { itemId: CAREER_ITEM },
+                { shownPublicly, revision: 2, updatedAt: NOW },
+            )
+            const [manager, item] = announcement.announce.mock.calls[0] ?? []
+            expect(item).toMatchObject({ item_id: CAREER_ITEM, shown_publicly: shownPublicly, revision: 2 })
+            expect(manager).not.toBe(em)
+        },
+    )
+
+    it("changes and announces nothing when the item already stands as asked", async () => {
+        const { service, em, announcement } = await build(stateItem("verified"))
+
+        await service.show({ learnerId: CAREER_LEARNER, itemId: CAREER_ITEM, shownPublicly: false })
+
+        expect(em.update).not.toHaveBeenCalled()
+        expect(announcement.announce).not.toHaveBeenCalled()
     })
 
     it("refuses an item of the learner that is not verified", async () => {

@@ -62,7 +62,9 @@ const CasesRegion = (props: RegionProps) => {
                 onSelectedChange={props.screen.on.setOnlyOpen}
                 isLoading={props.isLoading}
             />
-            {why === "" ? null : <Alert tone="negative" title={labels.whyTitle} description={why} isLoading={props.isLoading} />}
+            {why === "" ? null : (
+                <Alert tone="negative" title={labels.whyTitle} description={why} isLoading={props.isLoading} />
+            )}
             <DataTable
                 label={labels.casesTitle}
                 isLoading={props.isLoading}
@@ -148,7 +150,10 @@ const PullCommand = (props: RegionProps) => {
     return (
         <CopyField
             label={labels.pullLabel}
-            description={[labels.pullDescription, props.view.keys === "" ? "" : `${labels.keysLabel}: ${props.view.keys}.`]
+            description={[
+                labels.pullDescription,
+                props.view.keys === "" ? "" : `${labels.keysLabel}: ${props.view.keys}.`,
+            ]
                 .filter((part) => part !== "")
                 .join(" ")}
             value={props.view.pullCommand}
@@ -234,7 +239,7 @@ const BuildBody = (props: RegionProps) => {
             </Section>
             <GuideRegion {...props} />
             <HarnessRepositorySetting
-                title={labels.repoTitle}
+                title={view.repository.isBound ? labels.repoBoundTitle : labels.repoTitle}
                 description={
                     view.repository.isBound ? `${labels.repoBound} · ${view.repository.name}` : labels.repoUnbound
                 }
@@ -246,7 +251,6 @@ const BuildBody = (props: RegionProps) => {
         </Stack>
     )
 }
-
 
 /** What the bind dialog says under its field: the field was empty, or the server refused the repository; nothing before a press. */
 const bindProblemOf = (

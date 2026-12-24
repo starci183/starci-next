@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessHubSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { HARNESS_ROUTES } from "@/modules/routes"
+import { APP_ROUTES, HARNESS_ROUTES } from "@/modules/routes"
 import {
     HARNESS_PARTS,
     HARNESS_TOOLS,
@@ -54,26 +54,30 @@ export type HarnessHubLabels = {
     readonly toolTitle: string
     readonly toolDescription: string
     readonly empty: string
+    readonly emptyText: string
+    /** The one way on from an area with no part. */
+    readonly emptyAction: string
+    readonly emptyHref: string
     readonly open: string
 }
 
 type HarnessHubScreenPropsToolOptionsItem = { readonly id: string; readonly label: string }
 
 type HarnessHubScreenOn = {
-        readonly retry: () => void
-        readonly chooseTool: (value: string) => void
-    }
+    readonly retry: () => void
+    readonly chooseTool: (value: string) => void
+}
 
 type HarnessHubScreenProps = {
-        readonly header: PageHeaderContent
-        readonly slot: DataSlot<HarnessHubView>
-        readonly placeholder: HarnessHubView
-        readonly slotLabels: SlotLabels
-        readonly labels: HarnessHubLabels
-        readonly common: HarnessCommonLabels
-        readonly tool: HarnessTool
-        readonly toolOptions: ReadonlyArray<HarnessHubScreenPropsToolOptionsItem>
-    }
+    readonly header: PageHeaderContent
+    readonly slot: DataSlot<HarnessHubView>
+    readonly placeholder: HarnessHubView
+    readonly slotLabels: SlotLabels
+    readonly labels: HarnessHubLabels
+    readonly common: HarnessCommonLabels
+    readonly tool: HarnessTool
+    readonly toolOptions: ReadonlyArray<HarnessHubScreenPropsToolOptionsItem>
+}
 
 /** The hub of the harness area. */
 export type HarnessHubScreen = {
@@ -120,16 +124,19 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
         const use = part("use")
         return {
             figures: [
-                { id: "builds", term: t("figures.builds"), value: String(build?.done ?? 0), unit: `/${build?.total ?? 0}` },
+                {
+                    id: "builds",
+                    term: t("figures.builds"),
+                    value: String(build?.done ?? 0),
+                    unit: `/${build?.total ?? 0}`,
+                },
                 { id: "practising", term: t("figures.practising"), value: String(build?.practising ?? 0) },
                 { id: "checks", term: t("figures.checks"), value: String(use?.done ?? 0), unit: `/${use?.total ?? 0}` },
             ],
             parts: hub.map((each) =>
                 hubPartRowOf(
                     each,
-                    each.key === "docs"
-                        ? t("parts.docs.progress", { count: each.total })
-                        : "",
+                    each.key === "docs" ? t("parts.docs.progress", { count: each.total }) : "",
                     t(`parts.${each.key}.topics`),
                 ),
             ),
@@ -155,6 +162,9 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
                 toolTitle: t("toolTitle"),
                 toolDescription: t("toolDescription"),
                 empty: t("empty"),
+                emptyText: t("emptyText"),
+                emptyAction: t("emptyAction"),
+                emptyHref: APP_ROUTES.home,
                 open: t("open"),
             },
             common,

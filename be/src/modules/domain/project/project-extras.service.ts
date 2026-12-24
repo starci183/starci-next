@@ -5,6 +5,7 @@ import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { isRecord } from "@modules/platform/primitives"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { criteriaOf } from "./lesson-rubric.policy"
 import { ProjectEntity } from "./persistence/entities/project.entity"
 import { ProjectEvidenceEntity } from "./persistence/entities/project-evidence.entity"
 import type { ProjectRow } from "./persistence/project.rows"
@@ -105,8 +106,7 @@ export class ProjectExtrasService {
         const live = await this.lessons.lessons({ locale: params.locale })
         const lessonId = learnLessonOf(concept, new Set(live.keys()))
         const lesson = lessonId === null ? undefined : live.get(lessonId)
-        const rubric =
-            lesson === undefined ? [] : (await this.lessons.rubricOf({ lesson, locale: params.locale })).criteria
+        const rubric = await criteriaOf(this.lessons, lesson, params.locale)
         const texts = new Map(rubric.map((criterion) => [criterion.id, criterion.criterion]))
         const stored = Array.isArray(read.detail["levels"]) ? read.detail["levels"] : []
         const criteria = stored.flatMap((entry): ReadonlyArray<CodeReadCriterionView> => {

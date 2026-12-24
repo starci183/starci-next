@@ -1,5 +1,5 @@
 export { categoryArt, explainerArt } from "./leaves/Art"
-export { RepoCard, isGithubRepository } from "./composites/RepoCard"
+export { RepoDialogs, isGithubRepository } from "./composites/RepoDialogs"
 export { BrandLockup } from "./composites/BrandLockup"
 export { ErrorNotice } from "./composites/ErrorNotice"
 export { RELAY_INSTALL_COMMAND } from "./composites/NoMachineNotice"
@@ -97,6 +97,8 @@ export type {
     ProjectDetailFields,
     ProjectDetailLabels,
     ProjectDetailView,
+    ProjectMachineView,
+    RepoDialog,
 } from "./composites/ProjectAside/types"
 export type {
     ReviewAnswerPart,
@@ -156,13 +158,10 @@ export type {
     CourseAuditVerdict,
     CourseAuditView,
 } from "./composites/CourseAudit"
+export { CodeText } from "./composites/CodeText"
 export { CourseArchitectureRail } from "./composites/CourseArchitectureRail"
 export type { CourseArchitectureRailView } from "./composites/CourseArchitectureRail"
-export type {
-    CourseArchitectureLabels,
-    CourseArchitectureSegment,
-    CourseArchitectureView,
-} from "./composites/CourseArchitecture"
+export type { CourseArchitectureLabels, CourseArchitectureView } from "./composites/CourseArchitecture"
 export { CoursePattern } from "./composites/CoursePattern"
 export type { CoursePatternLabels, CoursePatternView } from "./composites/CoursePattern"
 export { CourseProduction } from "./composites/CourseProduction"
@@ -245,6 +244,7 @@ export type {
 } from "./composites/PublicCv/types"
 export { DocSections } from "./composites/DocSections"
 export { DoctorCheck } from "./composites/DoctorCheck"
+export { ConnectSteps } from "./composites/ConnectSteps"
 export { SecretCopy } from "./composites/SecretCopy"
 export { StateMark } from "./composites/StateMark"
 export { HarnessRepositoryDialog, HarnessRepositorySetting } from "./composites/HarnessRepository"

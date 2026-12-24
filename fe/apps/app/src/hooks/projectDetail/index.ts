@@ -1,2 +1,2 @@
-export { projectDetailViewOf } from "./projectDetail.shared"
+export { projectDetailViewOf, projectMachineOf } from "./projectDetail.shared"
 export { useProjectDetailLabels } from "./useProjectDetailLabels"

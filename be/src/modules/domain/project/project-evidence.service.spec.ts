@@ -104,6 +104,7 @@ interface World {
     readonly probeRuns?: ReadonlyArray<ReturnType<typeof probeRunRowOf>>
     readonly claimed?: ReadonlyArray<string> | "all"
     readonly duplicateCiRun?: boolean
+    readonly lessonsReady?: boolean
 }
 
 const build = async (world: World = {}) => {
@@ -132,6 +133,7 @@ const build = async (world: World = {}) => {
     lessons.lessons.mockResolvedValue(LESSONS)
     const experiences = mock<ExperienceProducer>()
     const essentials = mock<EssentialsExperienceService>()
+    essentials.isReady.mockResolvedValue(world.lessonsReady ?? true)
     const bus = mock<MessageBus>()
     const streak = mock<ProjectStreakPort>()
     const logger = mock<Logger>()
@@ -178,23 +180,30 @@ describe("ProjectEvidenceService append", () => {
         ])
 
         expect(added).toBe(2)
-        expect(em.find).toHaveBeenCalledWith(ProjectEvidenceEntity, expect.objectContaining({ where: { projectId: PROJECT_ID } }))
+        expect(em.find).toHaveBeenCalledWith(
+            ProjectEvidenceEntity,
+            expect.objectContaining({ where: { projectId: PROJECT_ID } }),
+        )
         expect(em.save).toHaveBeenCalledTimes(1)
         const saved: unknown = em.save.mock.calls[0]?.[1]
         expect(saved).toHaveLength(2)
         expect(saved).toEqual(expect.arrayContaining([expect.objectContaining({ ref: "b", commitSha: null })]))
-        expect(saved).toEqual(expect.arrayContaining([expect.objectContaining({
-            projectId: PROJECT_ID,
-            conceptId: "idempotent-retry",
-            slot: "test",
-            source: "ci",
-            passed: true,
-            ref: "[idempotency] booking twice with the same key",
-            runId: "run-1",
-            commitSha: "abc1234def",
-            detail: { a: 1 },
-            at: new Date("2026-11-08T09:00:00.000Z"),
-        })]))
+        expect(saved).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({
+                    projectId: PROJECT_ID,
+                    conceptId: "idempotent-retry",
+                    slot: "test",
+                    source: "ci",
+                    passed: true,
+                    ref: "[idempotency] booking twice with the same key",
+                    runId: "run-1",
+                    commitSha: "abc1234def",
+                    detail: { a: 1 },
+                    at: new Date("2026-11-08T09:00:00.000Z"),
+                }),
+            ]),
+        )
     })
 
     it("adds nothing for no result", async () => {
@@ -277,6 +286,16 @@ describe("ProjectEvidenceService settle", () => {
 
         expect(essentials.record).toHaveBeenCalledTimes(1)
         expect(experiences.produce).not.toHaveBeenCalled()
+    })
+
+    it("leaves a concept unclaimed while its lesson cannot be read, so a later settle still makes the item", async () => {
+        const { service, builders } = await build({ evidence: provedRows(), lessonsReady: false })
+
+        await service.settle(projectRowOf(), [])
+
+        const claimed = JSON.stringify(builders[2]?.callsOf("values") ?? [])
+        expect(claimed).toContain("milestone:")
+        expect(claimed).not.toContain("concept:")
     })
 })
 

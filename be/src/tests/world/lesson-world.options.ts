@@ -3,10 +3,19 @@ import type { ModuleFactory } from "@starci/test-world"
 import { demoTopicCatalogOf } from "../fixtures/builders/lesson.builder"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonContentService, LessonModule } from "@modules/domain/lesson"
+import { AppBusModule } from "@modules/integrations/bus"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 
-/** The modules of the lesson worlds: the lesson capability over the entitlement it reads for the Premium gate. */
+/** The modules of the lesson worlds: the lesson capability over the entitlement it reads for the Premium gate, and the outbox an import tells its lessons in. */
 export const lessonModules: ReadonlyArray<ModuleFactory> = [
     () => ({ ...LessonModule.register({ topics: demoTopicCatalogOf() }), imports: [EntitlementModule.register({})] }),
+    () =>
+        AppBusModule.register({
+            isGlobal: true,
+            outboxOnly: true,
+            schema: "public",
+            connection: CORE_ENTITY_MANAGER,
+        }),
 ]
 
 /** What a booted world resolves providers with. */

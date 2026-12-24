@@ -20,7 +20,7 @@ const countOf = (raw: string | undefined): number | undefined => {
  * Reads the profile settings an environment declares, each optional with a default in `profileSettingsOf`:
  * `PROFILE_AVATAR_MAX_BYTES`, `PROFILE_AVATAR_TYPES` (comma separated), `PROFILE_NAME_MAX` and `PROFILE_AVATAR_UPLOAD_TTL_SECONDS`.
  */
-export const parseProfileConfig = (env: EnvSource): Omit<ProfileOptions, "isGlobal" | "store"> => {
+export const parseProfileConfig = (env: EnvSource): Omit<ProfileOptions, "isGlobal" | "store" | "experience"> => {
     const avatarMaxBytes = countOf(env.optional("PROFILE_AVATAR_MAX_BYTES"))
     const avatarContentTypes = typesOf(env.optional("PROFILE_AVATAR_TYPES"))
     const nameMax = countOf(env.optional("PROFILE_NAME_MAX"))

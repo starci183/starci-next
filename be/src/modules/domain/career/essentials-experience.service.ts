@@ -1,12 +1,8 @@
-import { Injectable, Optional } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import type { ProduceExperienceParams, RecordedExperience } from "./career.contracts"
-import {
-    essentialsExperienceOf,
-    type AttachedProject,
-    type EssentialsLessonView,
-    type EssentialsProgressView,
-} from "./essentials-evidence.policy"
+import { CareerError, CareerErrorCode } from "./errors/career.error"
+import { essentialsExperienceOf, type AttachedProject } from "./essentials-evidence.policy"
 import {
     InjectEssentialsAttempts,
     InjectEssentialsLessons,
@@ -25,6 +21,14 @@ export interface RecordLessonExperienceParams {
     readonly project: AttachedProject | null
 }
 
+/** A lesson asked about for a learner. */
+export interface LessonReadyParams {
+    /** The learner. */
+    readonly learnerId: string
+    /** The lesson. */
+    readonly lessonId: string
+}
+
 /** A lesson attached to a non-null project, ready for previewing or recording. */
 export interface AttachedLessonExperienceParams {
     /** The learner. */
@@ -35,27 +39,24 @@ export interface AttachedLessonExperienceParams {
     readonly project: AttachedProject
 }
 
-const emptyLesson = (id: string): EssentialsLessonView => ({
-    id,
-    title: id,
-    implementation: "agnostic",
-    learningOutcomes: [],
-})
-
-const EMPTY_PROGRESS: EssentialsProgressView = { outcomes: [] }
-
 @Injectable()
 /**
  * The Essentials producer: it reads the learner's proved outcomes of a lesson and the lesson in both
- * locales, and hands the experience engine the item only when the lesson is attached to a project.
+ * locales, and hands the experience engine the item only when the lesson is attached to a project. A lesson whose outcomes have not
+ * reached the career database is refused CAREER_LESSON_UNAVAILABLE: an item is never graded against a lesson nobody could read.
  */
 export class EssentialsExperienceService {
     constructor(
         @InjectClock() private readonly clock: Clock,
         @InjectExperienceProducer() private readonly producer: ExperienceProducer,
-        @Optional() @InjectEssentialsAttempts() private readonly attempts?: EssentialsAttemptSource,
-        @Optional() @InjectEssentialsLessons() private readonly lessons?: EssentialsLessonSource,
+        @InjectEssentialsAttempts() private readonly attempts: EssentialsAttemptSource,
+        @InjectEssentialsLessons() private readonly lessons: EssentialsLessonSource,
     ) {}
+
+    /** Whether the lesson can be graded now: its outcomes have reached the career database. */
+    async isReady(params: LessonReadyParams): Promise<boolean> {
+        return (await this.lessons.find({ id: params.lessonId, learnerId: params.learnerId, locale: "vi" })) !== null
+    }
 
     /** Creates or regrades the item of a lesson attached to a project; answers null, creating nothing, without a project. */
     async record(params: RecordLessonExperienceParams): Promise<RecordedExperience> {
@@ -71,16 +72,11 @@ export class EssentialsExperienceService {
     private async paramsOf(params: AttachedLessonExperienceParams): Promise<ProduceExperienceParams> {
         const lookup = { id: params.lessonId, learnerId: params.learnerId }
         const [lessonVi, lessonEn, progress] = await Promise.all([
-            this.lessons === undefined
-                ? Promise.resolve(emptyLesson(params.lessonId))
-                : this.lessons.find({ ...lookup, locale: "vi" }),
-            this.lessons === undefined
-                ? Promise.resolve(emptyLesson(params.lessonId))
-                : this.lessons.find({ ...lookup, locale: "en" }),
-            this.attempts === undefined
-                ? Promise.resolve(EMPTY_PROGRESS)
-                : this.attempts.progress({ learnerId: params.learnerId, lessonId: params.lessonId }),
+            this.lessons.find({ ...lookup, locale: "vi" }),
+            this.lessons.find({ ...lookup, locale: "en" }),
+            this.attempts.getProgress({ learnerId: params.learnerId, lessonId: params.lessonId }),
         ])
+        if (lessonVi === null || lessonEn === null) throw new CareerError({ code: CareerErrorCode.LessonUnavailable })
         return essentialsExperienceOf({
             learnerId: params.learnerId,
             lessonVi,

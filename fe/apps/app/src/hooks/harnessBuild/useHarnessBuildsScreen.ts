@@ -50,17 +50,17 @@ export type HarnessBuildsLabels = {
 type HarnessBuildsScreenOn = { readonly retry: () => void; readonly filter: (id: string) => void }
 
 type HarnessBuildsScreenProps = {
-        readonly header: PageHeaderContent
-        readonly slot: DataSlot<ReadonlyArray<HarnessBuildItemView>>
-        readonly placeholder: ReadonlyArray<HarnessBuildItemView>
-        readonly slotLabels: SlotLabels
-        readonly labels: HarnessBuildsLabels
-        readonly filter: HarnessBuildFilter
-        readonly tabs: ReadonlyArray<HarnessBuildFilterTab>
-        readonly backHref: string
-        readonly pageNotice: HarnessPageFailure | undefined
-        readonly pageEmpty: HarnessPageEmpty | undefined
-    }
+    readonly header: PageHeaderContent
+    readonly slot: DataSlot<ReadonlyArray<HarnessBuildItemView>>
+    readonly placeholder: ReadonlyArray<HarnessBuildItemView>
+    readonly slotLabels: SlotLabels
+    readonly labels: HarnessBuildsLabels
+    readonly filter: HarnessBuildFilter
+    readonly tabs: ReadonlyArray<HarnessBuildFilterTab>
+    readonly backHref: string
+    readonly pageNotice: HarnessPageFailure | undefined
+    readonly pageEmpty: HarnessPageEmpty | undefined
+}
 
 /** The list of builds of part 1. */
 export type HarnessBuildsScreen = {
@@ -105,33 +105,32 @@ export const useHarnessBuildsScreen = (): HarnessBuildsScreen => {
     const read = useQueryHarnessBuildsSwr(locale)
     const [filter, setFilter] = useState<HarnessBuildFilter>("all")
     useDocumentTitle(t("title"))
-    const slot = settledListSlot(mapSlot(slotOfSwr(read), (builds) =>
-        builds
-            .map((build): HarnessBuildItemView => ({
-                id: build.id,
-                title: build.title,
-                summary: build.summary,
-                keys: build.keys.length === 0 ? "" : t("needsKey"),
-                practising: t("practising", { n: build.practisingStages, total: build.stageCount }),
-                proved: t("proved", { n: build.provedStages, total: build.stageCount }),
-                done: t("filter.proved"),
-                underWay: t("filter.practising"),
-                isDone: build.stageCount > 0 && build.provedStages === build.stageCount,
-                status: statusOf(build),
-                href: harnessBuildPath(build.id),
-            }))
-            .filter((item) => filter === "all" || item.status === filter),
-    ))
+    const slot = settledListSlot(
+        mapSlot(slotOfSwr(read), (builds) =>
+            builds
+                .map((build): HarnessBuildItemView => ({
+                    id: build.id,
+                    title: build.title,
+                    summary: build.summary,
+                    keys: build.keys.length === 0 ? "" : t("needsKey"),
+                    practising: t("practising", { n: build.practisingStages, total: build.stageCount }),
+                    proved: t("proved", { n: build.provedStages, total: build.stageCount }),
+                    done: t("filter.proved"),
+                    underWay: t("filter.practising"),
+                    isDone: build.stageCount > 0 && build.provedStages === build.stageCount,
+                    status: statusOf(build),
+                    href: harnessBuildPath(build.id),
+                }))
+                .filter((item) => filter === "all" || item.status === filter),
+        ),
+    )
     const labelsForSlot = slotLabels(t("empty"), { title: t("errorTitle"), text: t("errorText") })
     const back = { label: t("backToHub"), href: HARNESS_ROUTES.hub }
-    const notices = pageNoticesOf(slot, labelsForSlot, () => void read.mutate(), back, filter !== "all")
+    const notices = pageNoticesOf(slot, labelsForSlot, t("emptyText"), () => void read.mutate(), back, filter !== "all")
     const tabs = (["all", "practising", "proved", "todo"] as const).map((id) => ({
         id,
         label: t(`filter.${id}`),
-        count:
-            read.data === undefined
-                ? 0
-                : read.data.filter((build) => id === "all" || statusOf(build) === id).length,
+        count: read.data === undefined ? 0 : read.data.filter((build) => id === "all" || statusOf(build) === id).length,
     }))
     return {
         props: {

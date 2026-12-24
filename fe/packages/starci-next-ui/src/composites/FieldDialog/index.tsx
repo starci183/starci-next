@@ -1,14 +1,18 @@
 import { Button, Dialog, Input } from "@starci/grammar/common"
 
+/** The state of an editor whose command stands elsewhere: open or not, and the change of it. */
+type FieldDialogOpen = { readonly isOpen: boolean; readonly onOpenChange: (isOpen: boolean) => void }
+
 /** What the editor of one saved text needs: its words, the field, whether the save runs, and the commands. */
 type FieldDialogProps = {
     readonly id: string
     readonly name: string
     readonly title: string
     readonly description: string
-    readonly triggerLabel: string
-    /** How the row's button is drawn: `primary` when the editor is the page's next step; `border` when left out. */
-    readonly triggerVariant?: "border" | "primary"
+    /** The words of the button that opens the editor; an editor opened by a command elsewhere has none and takes `open`. */
+    readonly triggerLabel?: string
+    /** Whether the editor stands open, for one opened by a command elsewhere. */
+    readonly open?: FieldDialogOpen
     readonly cancelLabel: string
     readonly saveLabel: string
     readonly fieldLabel: string
@@ -21,26 +25,26 @@ type FieldDialogProps = {
     readonly problem?: string
     readonly onValueChange: (value: string) => void
     readonly onCancel: () => void
-    /** Runs each time the editor opens. */
-    readonly onOpen?: () => void
     /** Sends the text; false keeps the dialog open, because the text was not taken. */
     readonly onSave: () => boolean
 }
 
-/** The editor of one saved text of a settings row: the row's button opens one field whose button saves it. */
+/** The editor of one saved text of a settings row: the row's command opens one field whose button saves it. */
 export const FieldDialog = (props: FieldDialogProps) => (
     <Dialog
         title={props.title}
         description={props.description}
         closeLabel={props.cancelLabel}
-        onOpenChange={(isOpen) => {
-            if (isOpen) props.onOpen?.()
-        }}
-        trigger={
-            <Button variant={props.triggerVariant ?? "border"} isPending={props.isSaving}>
-                {props.triggerLabel}
-            </Button>
-        }
+        {...props.open}
+        {...(props.triggerLabel === undefined
+            ? {}
+            : {
+                  trigger: (
+                      <Button variant="border" isPending={props.isSaving}>
+                          {props.triggerLabel}
+                      </Button>
+                  ),
+              })}
         footer={(close) => (
             <>
                 <Button

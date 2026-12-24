@@ -1,6 +1,7 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
+import { useDay } from "@/hooks/day"
 import { useState } from "react"
 import { useSession } from "@/hooks/auth"
 import { useCheckoutCommands } from "@/hooks/checkout"
@@ -33,18 +34,17 @@ const shapeOf = (isSignedOut: boolean, hasTerm: boolean): PremiumPlansShape => {
 const comparisonOf = (t: PlansTranslator): ReadonlyArray<ComparisonRow> => [
     { id: "harness", title: t("area.harness.title"), text: t("area.harness.text"), free: "yes", premium: "yes" },
     {
-        id: "essentials1",
-        title: t("area.essentials1.title"),
-        text: t("area.essentials1.text"),
+        id: "essentialsFree",
+        title: t("area.essentialsFree.title"),
+        text: t("area.essentialsFree.text"),
         free: "yes",
         premium: "yes",
     },
     {
-        id: "essentials2",
-        title: t("area.essentials2.title"),
-        text: t("area.essentials2.text"),
+        id: "essentialsPremium",
+        title: t("area.essentialsPremium.title"),
+        text: t("area.essentialsPremium.text"),
         free: "locked",
-        freeText: t("area.essentials2.free"),
         premium: "yes",
     },
     { id: "projects", title: t("area.projects.title"), text: t("area.projects.text"), free: "locked", premium: "yes" },
@@ -122,6 +122,7 @@ const labelsOf = (
 export const PremiumPlans = () => {
     const t = useTranslations("app.plans")
     const format = useFormatter()
+    const day = useDay()
     const slotLabels = useSlotLabels()
     const session = useSession()
     const isSignedIn = session.status === "signed-in"
@@ -132,7 +133,7 @@ export const PremiumPlans = () => {
     const [chosenPlan, setChosenPlan] = useState<string>()
     const entitlement = mine.data
     const premiumUntil = entitlement?.isPremium === true ? entitlement.premiumUntil : undefined
-    const until = premiumUntil ? format.dateTime(new Date(premiumUntil), { dateStyle: "medium" }) : undefined
+    const until = premiumUntil ? day(premiumUntil) : undefined
     const lastRail = entitlement?.lastRail ?? undefined
     const copies = new Map([
         ["monthly", { name: t("monthlyName"), note: t("monthlyNote"), tag: undefined }],
@@ -177,7 +178,13 @@ export const PremiumPlans = () => {
                               title: t("premiumTitle", { date: until }),
                               description: t("premiumDescription", { date: until }),
                           },
-                labels: labelsOf(t, until, lastRail, isSignedIn && !isPlanPending && !isEntitlementFailed, slotWords.retry),
+                labels: labelsOf(
+                    t,
+                    until,
+                    lastRail,
+                    isSignedIn && !isPlanPending && !isEntitlementFailed,
+                    slotWords.retry,
+                ),
             }}
             on={{
                 selectPlan: setChosenPlan,

@@ -93,6 +93,7 @@ export const PROJECT_CONCEPT_PLACEHOLDER: ProjectConceptView = {
     ci: undefined,
     rubric: [],
     cv: undefined,
+    cvTitle: blank(10),
     summaries: { probe: blank(8), ci: blank(8), rubric: blank(8), cv: blank(8) },
 }
 
@@ -142,7 +143,10 @@ const ConceptFailed = (props: ConceptFailedProps) => {
  * The header while the concept has no name: the trail still ends at this page, by the kind of thing it is, after the project and the
  * milestone where they are known.
  */
-const unnamedHeaderOf = (labels: ProjectConceptLabels, { projectName, milestoneTitle }: MissingTrail): PageHeaderContent => ({
+const unnamedHeaderOf = (
+    labels: ProjectConceptLabels,
+    { projectName, milestoneTitle }: MissingTrail,
+): PageHeaderContent => ({
     breadcrumbs: {
         label: labels.crumbTrail,
         items: [

@@ -13,6 +13,7 @@ import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { eachInOrder } from "@modules/platform/primitives"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
 import { contentHashOf, buildLessonDraft, lessonIdOf } from "./lesson-draft.policy"
+import { lessonCatalogFactOf } from "./lesson-catalog-fact.policy"
 import { lessonRunnableUploadOf, type LessonRunnableSource } from "./lesson-runnable.policy"
 import { convertRawLesson, isRawLesson } from "./lesson-raw.policy"
 import { InjectLessonSource, type LessonSourceReader } from "./lesson-source.port"
@@ -194,7 +195,11 @@ export class LessonImportService {
     ): Promise<void> {
         return this.entityManager.transaction(async (manager) => {
             const now = this.clock.now()
-            await manager.update(LessonVersionEntity, { lessonId: draft.id, status: "published" }, { status: "superseded" })
+            await manager.update(
+                LessonVersionEntity,
+                { lessonId: draft.id, status: "published" },
+                { status: "superseded" },
+            )
             const insertResult = await manager
                 .createQueryBuilder(LessonVersionEntity, "v")
                 .insert()
@@ -240,19 +245,16 @@ export class LessonImportService {
             )
             if (this.bus !== undefined) {
                 const event = LessonCatalogUpdatedEvent.create(
-                    {
+                    lessonCatalogFactOf({
                         lessonId: draft.id,
                         version,
                         topic: draft.topic,
                         category: draft.category,
                         difficulty: draft.difficulty,
-                        titles: {
-                            vi: draft.content.locales.vi.title,
-                            en: draft.content.locales.en.title,
-                        },
-                        status: "published",
-                        updatedAt: now.toISOString(),
-                    },
+                        implementation: draft.implementation,
+                        content: draft.content,
+                        importedAt: now,
+                    }),
                     `lesson-catalog:${draft.id}:${version}`,
                 )
                 await this.bus.publish(event, manager, `lesson-import:${draft.id}:${version}`)

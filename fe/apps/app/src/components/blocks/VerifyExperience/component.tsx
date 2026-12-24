@@ -4,7 +4,8 @@ import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 interface VerificationFact {
     readonly term: string
-    readonly value: string
+    /** What the fact says, one line for each: a proof has its own. */
+    readonly lines: ReadonlyArray<string>
 }
 
 /** The verification as it is drawn: verified or revoked, the signed line and the public facts. */
@@ -22,7 +23,7 @@ export const VERIFICATION_PLACEHOLDER: VerificationScreenView = {
     title: "\u00a0".repeat(30),
     sub: "\u00a0".repeat(60),
     line: "\u00a0".repeat(60),
-    facts: [1, 2, 3].map((size) => ({ term: "\u00a0".repeat(size + 6), value: "\u00a0".repeat(30) })),
+    facts: [1, 2, 3].map((size) => ({ term: "\u00a0".repeat(size + 6), lines: ["\u00a0".repeat(30)] })),
 }
 
 interface VerifyExperienceData {
@@ -90,7 +91,13 @@ export const VerifyExperienceBase = (props: VerifyExperienceBaseProps) => {
                                     items={view.facts.map((fact) => ({
                                         id: fact.term,
                                         term: fact.term,
-                                        description: fact.value,
+                                        description: (
+                                            <Stack gap="identity">
+                                                {fact.lines.map((line) => (
+                                                    <Text key={line}>{line}</Text>
+                                                ))}
+                                            </Stack>
+                                        ),
                                     }))}
                                 />
                             </Section>

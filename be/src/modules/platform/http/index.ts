@@ -1,4 +1,4 @@
-export { graphqlDataOf, graphqlReadRequestOf, graphqlRefusalOf } from "./graphql-read.policy"
+export { graphqlDataOf, graphqlReadRequestOf, graphqlRefusalOf, type GraphqlRead } from "./graphql-read.policy"
 export { HTTP_ERROR_KINDS } from "./errors/http.error"
 export { HTTP_MESSAGES } from "./messages/http.messages"
 export { parseHttpConfig } from "./http.config"

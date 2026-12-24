@@ -33,12 +33,8 @@ export const PROGRESS_PLACEHOLDER: ProgressPageView = {
         figures: { title: "", items: placeholderFigures("projects") },
         lists: [placeholderList("projects")],
     },
-    practice: {
-        summary: "",
-        figures: { title: "", items: placeholderFigures("practice") },
-        lists: [placeholderList("practice")],
-    },
-    review: { summary: "", figures: { title: "", items: placeholderFigures("review") }, lists: [] },
+    practice: undefined,
+    review: undefined,
     activity: [1, 2, 3].map((index) => ({
         id: `a${index}`,
         title: "",
@@ -132,13 +128,14 @@ const Waiting = (props: ViewSectionProps) =>
         />
     )
 
-/** The domains in their order, each with the title its row or its failure notice wears. */
-const domainsOf = (view: ProgressPageView, labels: ProgressLabels) => [
-    { id: "harness", title: labels.harnessTitle, block: view.harness },
-    { id: "projects", title: labels.projectsTitle, block: view.projects },
-    { id: "review", title: labels.reviewTitle, block: view.review },
-    { id: "practice", title: labels.practiceTitle, block: view.practice },
-]
+/** The domains the page shows in their order, each with the title its row or its failure notice wears; one the menu hides has no block. */
+const domainsOf = (view: ProgressPageView, labels: ProgressLabels) =>
+    [
+        { id: "harness", title: labels.harnessTitle, block: view.harness },
+        { id: "projects", title: labels.projectsTitle, block: view.projects },
+        { id: "review", title: labels.reviewTitle, block: view.review },
+        { id: "practice", title: labels.practiceTitle, block: view.practice },
+    ].flatMap(({ block, ...domain }) => (block === undefined ? [] : [{ ...domain, block }]))
 
 /** One closed row per domain that answered, then the recent activity. */
 const Details = (props: ViewSectionProps) => {

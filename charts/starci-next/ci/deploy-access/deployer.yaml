@@ -1,0 +1,39 @@
+# The rights of one unit's deploy login on the shared k3s machine. They end at its namespace: server.sh replaces NAMESPACE and applies this once per unit.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: deployer, namespace: NAMESPACE}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: deployer-token
+  namespace: NAMESPACE
+  annotations: {kubernetes.io/service-account.name: deployer}
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: deployer, namespace: NAMESPACE}
+rules:
+  # The deploy applies the Namespace it stands in. Unchanged, that is one read; without `patch` nobody can take the pod security label off.
+  - {apiGroups: [""], resources: [namespaces], resourceNames: [NAMESPACE], verbs: [get]}
+  # Helm keeps its releases as Secrets; the deploy makes the app's Secrets and rotate-login patches them.
+  - {apiGroups: [""], resources: [secrets], verbs: [get, list, watch, create, update, patch, delete]}
+  - {apiGroups: [""], resources: [services], verbs: [get, list, watch, create, update, patch, delete]}
+  # The volumes are read and never deleted: the data outlives every release.
+  - {apiGroups: [""], resources: [persistentvolumeclaims, events], verbs: [get, list, watch]}
+  # The probes of the preflight and the seed step are short pods; run-command and rotate-login enter a running one.
+  - {apiGroups: [""], resources: [pods], verbs: [get, list, watch, create, delete]}
+  - {apiGroups: [""], resources: [pods/log], verbs: [get]}
+  - {apiGroups: [""], resources: [pods/exec, pods/attach], verbs: [get, create]}
+  - {apiGroups: [apps], resources: [deployments, statefulsets], verbs: [get, list, watch, create, update, patch, delete]}
+  - {apiGroups: [apps], resources: [replicasets], verbs: [get, list, watch]}
+  - {apiGroups: [batch], resources: [jobs, cronjobs], verbs: [get, list, watch, create, update, patch, delete]}
+  - {apiGroups: [networking.k8s.io], resources: [ingresses, networkpolicies], verbs: [get, list, watch, create, update, patch, delete]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: deployer, namespace: NAMESPACE}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: deployer}
+subjects: [{kind: ServiceAccount, name: deployer, namespace: NAMESPACE}]

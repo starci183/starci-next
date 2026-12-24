@@ -25,10 +25,13 @@ export const pageFailureOf = (
           }
 }
 
+/** The words of an empty list: that it holds nothing, and why. */
+type HarnessEmptyWords = { readonly message: string; readonly description: string }
+
 /** The mark of the menu, the words and the way back. */
-export const pageEmptyOf = (message: string, back: HarnessWayBack): HarnessPageEmpty => ({
+export const pageEmptyOf = (empty: HarnessEmptyWords, back: HarnessWayBack): HarnessPageEmpty => ({
     media: { icon: AgentsGlyph },
-    message,
+    ...empty,
     actionLabel: back.label,
     actionHref: back.href,
 })
@@ -37,11 +40,14 @@ export const pageEmptyOf = (message: string, back: HarnessWayBack): HarnessPageE
 export const pageNoticesOf = (
     slot: DataSlot<ReadonlyArray<unknown>>,
     labels: SlotLabels,
+    emptyText: string,
     retry: () => void,
     back: HarnessWayBack,
     isNarrowed: boolean,
 ): HarnessPageNotices => ({
     pageNotice: pageFailureOf(slot, labels, retry, back),
-    pageEmpty: "items" in slot && slot.items.length === 0 && !isNarrowed ? pageEmptyOf(labels.empty, back) : undefined,
+    pageEmpty:
+        "items" in slot && slot.items.length === 0 && !isNarrowed
+            ? pageEmptyOf({ message: labels.empty, description: emptyText }, back)
+            : undefined,
 })
-

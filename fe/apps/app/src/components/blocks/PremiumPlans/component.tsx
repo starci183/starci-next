@@ -40,12 +40,8 @@ export const PLANS_PLACEHOLDER: ReadonlyArray<PlanOption> = [
     { id: "placeholder-b", name: SKELETON_NAME, priceText: SKELETON_PRICE, note: SKELETON_NOTE, tag: undefined },
 ]
 
-/** The free column holds one sentence (what a locked area keeps open), so it wraps inside a fixed width instead of widening the table. Below 768 the table is a list and each area takes the full width. */
-const FREE_COLUMN_PX = 128
-
 interface MarkProps {
     readonly value: string
-    readonly lockedText?: string | undefined
     readonly labels: PremiumPlansLabels
 }
 
@@ -80,8 +76,8 @@ const Mark = (props: MarkProps) => {
         return <Text startContent={<DoneIcon label={props.labels.yes} />}>{props.labels.yes}</Text>
     if (props.value === "locked")
         return (
-            <Text tone="muted" overflow="wrap" startContent={<LockIcon label={props.labels.locked} />}>
-                {props.lockedText ?? props.labels.locked}
+            <Text tone="muted" startContent={<LockIcon label={props.labels.locked} />}>
+                {props.labels.locked}
             </Text>
         )
     return <Text>{props.value}</Text>
@@ -179,11 +175,11 @@ const Comparison = (props: ComparisonProps) => {
                 emptyContent={null}
                 columns={[
                     { id: "area", label: labels.areaColumn, isRowHeader: true },
-                    { id: "free", label: labels.freeColumn, width: FREE_COLUMN_PX },
+                    { id: "free", label: labels.freeColumn, width: "fit" },
                     { id: "premium", label: labels.premiumColumn, width: "fit" },
                 ]}
                 renderCell={(row, columnId) => {
-                    if (columnId === "free") return <Mark value={row.free} lockedText={row.freeText} labels={labels} />
+                    if (columnId === "free") return <Mark value={row.free} labels={labels} />
                     if (columnId === "premium") return <Mark value={row.premium} labels={labels} />
                     return (
                         <Stack gap="identity">

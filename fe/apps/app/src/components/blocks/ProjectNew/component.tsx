@@ -205,8 +205,9 @@ const Created = (props: CreatedProps) => (
     <Stack gap="region">
         <Section title={props.labels.createdTitle} headingLevel={2}>
             {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
-            <Alert tone="informative" title={props.labels.createdText} />
             <SecretCopy
+                title={props.labels.createdNoticeTitle}
+                text={props.labels.createdNoticeText}
                 label={props.labels.secretLabel}
                 secret={props.created.secret}
                 copyLabel={props.labels.copy}

@@ -36,6 +36,7 @@ export type ReviewDeckLabels = Readonly<
         | "crumbLearn"
         | "root"
         | "decks"
+        | "deck"
         | "previewTitle"
         | "previewNote"
         | "queueTitle"
@@ -162,6 +163,7 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
                 crumbLearn: t("crumbLearn"),
                 root: t("root"),
                 decks: t("decks"),
+                deck: t("pageTitle"),
                 previewTitle: t("previewTitle"),
                 previewNote: t("previewNote"),
                 queueTitle: t("queueTitle"),

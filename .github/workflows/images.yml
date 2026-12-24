@@ -58,6 +58,10 @@ jobs:
             file: be/apps/identity-api/Dockerfile
             deployed: true
             args: false
+          - name: identity-worker
+            file: be/apps/identity-worker/Dockerfile
+            deployed: true
+            args: false
           - name: commerce-api
             file: be/apps/commerce-api/Dockerfile
             deployed: true
@@ -436,6 +440,7 @@ jobs:
             refs=$(jq -c --arg service "$service" --arg ref "$repo@$digest" '. + {($service): $ref}' <<<"$refs")
           done <<'LIST'
           identity-api identity-api false
+          identity-worker identity-worker false
           commerce-api commerce-api false
           commerce-worker commerce-worker false
           learning-api learning-api false
