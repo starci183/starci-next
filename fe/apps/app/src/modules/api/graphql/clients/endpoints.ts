@@ -1,5 +1,6 @@
 import { createPublicEnv } from "@starci/next-data"
 import { apiUrl } from "@/modules/config"
+import { operationServices } from "../operation-services"
 
 /** The four StarCi Next backend API services that serve GraphQL, REST, auth, and realtime doors. */
 export type ApiService = "identity" | "commerce" | "learning" | "career"
@@ -52,70 +53,9 @@ export const identityAuthOrigin = (): string => serviceOrigin("identity")
 /** Resolves the origin that serves `/socket.io` and `/api/relay/*` doors (`career-api`). */
 export const careerSocketOrigin = (): string => serviceOrigin("career")
 
-/**
- * Maps every GraphQL operation name owned by `identity`, `commerce`, or `career` to its service.
- * Learning operations (`course`, `lesson`, `attempt`, `practice`, `review`, `streak`, `path`, `hub`, `incident`,
- * `notification`, `mcp`) default to `"learning"`.
- */
-const OPERATION_SERVICE: Readonly<Record<string, ApiService>> = {
-    // identity-api
-    MyProfile: "identity",
-    ViewerRoles: "identity",
-    SetProfileName: "identity",
-    RequestAvatarUpload: "identity",
-    ConfirmAvatarUpload: "identity",
-    RemoveAvatar: "identity",
-
-    // commerce-api
-    MyPremium: "commerce",
-    PremiumPlans: "commerce",
-    PremiumOrder: "commerce",
-    StartPremiumCheckout: "commerce",
-
-    // career-api (experience, CV, projects, harness, relay)
-    MyExperience: "career",
-    MyCvLink: "career",
-    PublicCv: "career",
-    VerifyExperience: "career",
-    ExperienceReviewers: "career",
-    AssignExperience: "career",
-    ClaimPracticeExperience: "career",
-    DecideExperience: "career",
-    RevokeExperience: "career",
-    SetCvVisibility: "career",
-    SetExperienceReviewer: "career",
-    ShowExperience: "career",
-    SubmitExperience: "career",
-    Project: "career",
-    Projects: "career",
-    ProjectCatalog: "career",
-    ProjectCodeRead: "career",
-    ProjectCvPreview: "career",
-    ProjectMilestone: "career",
-    CreateProject: "career",
-    ExplainProjectConcept: "career",
-    RotateProjectCiSecret: "career",
-    RunProjectProbes: "career",
-    SetProjectConcept: "career",
-    SyncProjectPractice: "career",
-    UpdateProject: "career",
-    HarnessBuild: "career",
-    HarnessBuilds: "career",
-    HarnessDoc: "career",
-    HarnessDocs: "career",
-    HarnessDoctor: "career",
-    HarnessGuide: "career",
-    HarnessGuides: "career",
-    HarnessHub: "career",
-    HarnessTrials: "career",
-    BindHarnessBuild: "career",
-    RelayDevices: "career",
-    RelayPairing: "career",
-    ConfirmRelayDevice: "career",
-    IssueRelayPairCode: "career",
-    RevokeRelayDevice: "career",
+/** Resolves the service that owns a GraphQL operation; an operation the contracts give no owner is a programming error, never a default service. */
+export const serviceForOperation = (operationName: string | undefined): ApiService => {
+    const service = operationName === undefined ? undefined : operationServices[operationName]
+    if (service === undefined) throw new Error(`GraphQL operation ${operationName ?? "(unnamed)"} has no owning service`)
+    return service
 }
-
-/** Resolves the owning backend service for a GraphQL operation name, defaulting to `"learning"`. */
-export const serviceForOperation = (operationName: string | undefined): ApiService =>
-    operationName !== undefined ? (OPERATION_SERVICE[operationName] ?? "learning") : "learning"

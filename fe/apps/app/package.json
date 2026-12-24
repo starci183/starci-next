@@ -3,9 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "prebuild": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../../../scripts/build-operation-services.mts --check",
     "build": "next build",
     "dev": "next dev",
     "start": "next start",
+    "pretypecheck": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../../../scripts/build-operation-services.mts --check",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
