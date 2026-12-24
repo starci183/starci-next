@@ -1,11 +1,7 @@
 import type { HttpResponse } from "@starci/test-world"
+import { persistCareerPremium } from "../../fixtures/builders/career-premium.builder"
 import { SECRET } from "../../fixtures/builders/lesson.builder"
-import {
-    WORLD_KIT,
-    persistCareerPremium,
-    persistProjectKit,
-    type KitFileRecord,
-} from "../../fixtures/builders/project-kit.builder"
+import { WORLD_KIT, persistProjectKit, type KitFileRecord } from "../../fixtures/builders/project-kit.builder"
 import { subjectOfBearer } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { relayContext } from "../../world/relay-device-stream.client"

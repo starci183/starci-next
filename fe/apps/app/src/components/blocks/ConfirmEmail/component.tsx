@@ -1,3 +1,4 @@
+import type { SyntheticEvent } from "react"
 import { Button, Spinner, Stack } from "@starci/grammar/common"
 import { AuthCardHeading, AuthNewLinkForm, type AuthNewLinkFormView } from "@starci-next/ui"
 
@@ -14,7 +15,7 @@ export interface ConfirmEmailData {
 
 /** Actions handled by {@link ConfirmEmailBase}. */
 export interface ConfirmEmailHandlers {
-    readonly resend: (input: FormData) => void
+    readonly resend: (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
 }
 
 /** Props for {@link ConfirmEmailBase}. */

@@ -1,9 +1,9 @@
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
 
-/** Port for checking whether a learner holds active Premium access in the career context. */
+/** Port for checking whether a learner holds active Premium access in the career context; the app names the read model that answers it. */
 export interface CareerPremiumSource {
-    /** Returns true when the learner holds active Premium access. */
-    isPremium(learnerId: string): Promise<boolean>
+    /** True while the learner's Premium window is open now. */
+    getHasActiveEntitlement(learnerId: string): Promise<boolean>
 }
 
 /** Injection token for the career Premium access check. */

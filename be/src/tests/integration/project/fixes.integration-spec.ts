@@ -1,5 +1,6 @@
 import { fakeIds } from "@starci/jest-preset"
-import { projectModules, useProjectWorld } from "../../world/project-world.options"
+import { persistPremium } from "../../fixtures/builders/commerce-ledger.builder"
+import { projectModules, soundAppOf, useProjectWorld } from "../../world/project-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 const CREATE = {
@@ -27,6 +28,7 @@ describe("projects fixes (integration)", () => {
 
     it("moves no concept when every probe was refused, then proves one when the project answers", async () => {
         const learnerId = ids.next()
+        await persistPremium(w.db(), learnerId)
         const { project } = await w.projects().create({ learnerId, ...CREATE })
         await w.projects().update({
             learnerId,
@@ -40,20 +42,24 @@ describe("projects fixes (integration)", () => {
         const refused = await w.probeRuns().run(learnerId, project.id)
         const afterRefused = await w.reads().get(lookup)
 
-        w.probes().reply = { ok: true, status: 200, headers: { "x-request-id": "r" }, body: "" }
+        w.probes().answer = soundAppOf()
         const answered = await w.probeRuns().run(learnerId, project.id)
         const afterAnswered = await w.reads().get(lookup)
 
         expect(refused.passed).toBe(false)
-        expect(refused.results.every((result) => result.reason === "target-refused")).toBe(true)
+        const sent = refused.results.filter((result) => !result.reason.startsWith("needs-"))
+        expect(sent.map((result) => result.probeId)).toEqual(expect.arrayContaining(["health", "readiness"]))
+        expect(sent.every((result) => result.reason === "target-refused")).toBe(true)
         expect(afterRefused.practisingConceptCount).toBe(0)
         expect(afterRefused.milestones.every((milestone) => milestone.provedCount === 0)).toBe(true)
-        expect(answered.results.length).toBeGreaterThan(0)
+        expect(answered.passed).toBe(true)
+        expect(afterAnswered.practisingConceptCount).toBe(1)
         expect(afterAnswered.lastProbeRun).not.toBeNull()
     })
 
     it("refuses at save a deployed address whose host name resolves inside, and keeps the saved one", async () => {
         const learnerId = ids.next()
+        await persistPremium(w.db(), learnerId)
         const { project } = await w.projects().create({ learnerId, ...CREATE })
         const change = { learnerId, projectId: project.id, locale: "en" as const, ...NO_CHANGE }
 
@@ -69,6 +75,7 @@ describe("projects fixes (integration)", () => {
 
     it("deletes a project with everything on it and then does not find it", async () => {
         const learnerId = ids.next()
+        await persistPremium(w.db(), learnerId)
         const { project } = await w.projects().create({ learnerId, ...CREATE })
 
         await expect(w.projects().remove(learnerId, project.id)).resolves.toEqual({ id: project.id })

@@ -11,6 +11,7 @@ import {
 } from "../../world/attempt-doors.client"
 import { storedAttemptsOf } from "../../world/attempt-world.options"
 import { identityModules } from "../../world/identity-world.options"
+import { signInLearningPremium } from "../../world/learning-premium.client"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** The outcomes after one correct answer to the choice: the first is being learned, the second is not started. */
@@ -20,13 +21,13 @@ const AFTER_PREDICT = [
 ]
 
 /**
- * Attempt doors, the flow of a learner (integration): the real core app, whose AI gateway reaches the world's OpenRouter fake
+ * Attempt doors, the flow of a learner (integration): the real learning-api app, whose AI gateway reaches the world's OpenRouter fake
  * that answers a grade holding no criteria until a spec scripts it, so a written answer is saved and fails with a stable code
  * instead of being graded. It proves idempotency over the door, the progress read and the
  * refusals of input and of a locked phase.
  */
 describe("lesson attempt doors, the flow of a learner (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = attemptDoors(world)
     const nextLearner = learnersOf("c2")
 
@@ -35,7 +36,7 @@ describe("lesson attempt doors, the flow of a learner (integration)", () => {
     })
 
     it("is idempotent per revision over the door and refuses another answer under the same revision", async () => {
-        const { bearer, subject } = await doors.signIn(nextLearner(), true)
+        const { bearer, subject } = await signInLearningPremium(doors, nextLearner())
 
         const first = await doors.ask<SubmitBody>(SUBMIT, { input: choiceInput("demo--predict--1") }, bearer)
         const again = await doors.ask<SubmitBody>(SUBMIT, { input: choiceInput("demo--predict--1") }, bearer)
@@ -47,7 +48,7 @@ describe("lesson attempt doors, the flow of a learner (integration)", () => {
     })
 
     it("reports the phase reached, the outcome levels and the attempts of the learner", async () => {
-        const { bearer } = await doors.signIn(nextLearner(), true)
+        const { bearer } = await signInLearningPremium(doors, nextLearner())
         await doors.ask(SUBMIT, { input: choiceInput("demo--predict--1") }, bearer)
 
         const progress = await doors.ask<ProgressBody>(PROGRESS, { input: { lessonId: "demo-lesson" } }, bearer)
@@ -94,7 +95,7 @@ describe("lesson attempt doors, the flow of a learner (integration)", () => {
         ["an unsupported locale", { ...choiceInput("demo--predict--1"), locale: "fr" }],
         ["a path of more than 200 actions", { ...choiceInput("x"), answer: { actionIds: Array(201).fill("a") } }],
     ])("refuses %s as invalid input", async (_name, input) => {
-        const { bearer } = await doors.signIn(nextLearner(), true)
+        const { bearer } = await signInLearningPremium(doors, nextLearner())
 
         const answer = await doors.ask(SUBMIT, { input }, bearer)
 

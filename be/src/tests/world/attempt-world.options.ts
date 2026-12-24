@@ -15,7 +15,8 @@ import {
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
 import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
-import { STORED_ATTEMPTS, persistPremium } from "./persistence.sql"
+import { persistLearningPremium } from "../fixtures/builders/premium-projection.builder"
+import { STORED_ATTEMPTS } from "./persistence.sql"
 
 /** How the scripted coach answers one request. */
 type CoachScript = (request: CoachGradeRequest) => Promise<CoachGrade>
@@ -165,7 +166,7 @@ export const useAttemptWorld = (world: AttemptWorldHandle): AttemptWorld => {
         newLearner: () => ids.next(),
         premiumLearner: async () => {
             const learner = ids.next()
-            await persistPremium(world.db.primary, learner)
+            await persistLearningPremium(world.db.primary, learner)
             return learner
         },
     }

@@ -17,6 +17,8 @@ export interface EntitlementGrantedPayload {
     readonly startsAt: string
     /** When the entitlement ends as an ISO-8601 timestamp, or null when it has no end date. */
     readonly endsAt: string | null
+    /** Commerce's own order of the learner's changes: a later change has a later instant. Null from a publisher that sends none. */
+    readonly changedAt?: string | null
 }
 
 /** Domain event published by commerce when a learner entitlement is granted. */
@@ -32,6 +34,7 @@ export const EntitlementGrantedEvent: EventDefinition<EntitlementGrantedPayload>
                 term: requirePayloadString(record, "term"),
                 startsAt: requirePayloadString(record, "startsAt"),
                 endsAt: optionalPayloadString(record, "endsAt"),
+                changedAt: optionalPayloadString(record, "changedAt"),
             }
         },
     })
@@ -48,6 +51,8 @@ export interface EntitlementGrantedWirePayload {
     readonly startsAt: string
     /** Optional ISO-8601 end timestamp. */
     readonly endsAt?: string
+    /** Optional ISO-8601 instant that orders the learner's changes. */
+    readonly changedAt?: string
 }
 
 /** Typed contract class for `entitlement.granted` v1. */

@@ -23,6 +23,7 @@ const fenced = (): JobsError => new JobsError({ code: JobsErrorCode.FencedOut, p
 const build = async () => {
     const claims = mock<JobClaims>()
     claims.fail.mockResolvedValue(undefined)
+    claims.heldUntil.mockResolvedValue(null)
     claims.park.mockResolvedValue({ alertDue: true })
     const alerts = mock<FlowAlerts>()
     alerts.raise.mockResolvedValue(undefined)
@@ -98,12 +99,42 @@ describe("JobRunnerService add", () => {
             expect(processor.process.mock.calls.map(([claimed]) => claimed.fencingToken)).toEqual([2, 3])
             expect(claims.complete).toHaveBeenCalledWith({ jobId: "j-1", expectedFencingToken: 3 })
         })
+    })
 
-        it("does nothing when the job is done or another worker holds a live claim", async () => {
+    describe("JobRunnerService deliveries without a run", () => {
+        it("puts a delivery back until the live claim of another worker ends, for that worker may be dead", async () => {
+            const { runner, claims, logger, processor } = await build()
+            claims.claim.mockResolvedValue(null)
+            claims.heldUntil.mockResolvedValue(new Date("2026-11-11T03:01:00.000Z"))
+
+            await expect(runner.run(processor, { ...delivery, id: "k-1:r2" })).resolves.toEqual({
+                redeliverAt: new Date("2026-11-11T03:01:01.000Z"),
+            })
+
+            expect(claims.heldUntil).toHaveBeenCalledWith("k-1")
+            expect(processor.process).not.toHaveBeenCalled()
+            expect(logger.warn).toHaveBeenCalledWith(JobsLogEvent.Held, {
+                jobKey: "k-1",
+                heldUntil: "2026-11-11T03:01:00.000Z",
+            })
+        })
+
+        it("parks a job whose worker stopped on every attempt, without running it again", async () => {
+            const { runner, claims, alerts, processor } = await build()
+            claims.claim.mockResolvedValue(job)
+
+            await runner.run(processor, { ...delivery, attempt: 6 })
+
+            expect(processor.process).not.toHaveBeenCalled()
+            expect(claims.park).toHaveBeenCalledWith(expect.objectContaining({ jobId: "j-1", failureClass: "code" }))
+            expect(alerts.raise).toHaveBeenCalledTimes(1)
+        })
+
+        it("does nothing when the job is done", async () => {
             const { runner, claims, processor } = await build()
             claims.claim.mockResolvedValue(null)
 
-            await runner.run(processor, delivery)
+            await expect(runner.run(processor, delivery)).resolves.toBeUndefined()
 
             expect(processor.process).not.toHaveBeenCalled()
             expect(claims.complete).not.toHaveBeenCalled()

@@ -252,13 +252,13 @@ const registerPremiumTierCase = (ask: AskTool, premium: string): void => {
 }
 
 /**
- * The learner's MCP over HTTP (e2e): the real core app and its database. It proves the bearer token proves the learner (an unknown
+ * The learner's MCP over HTTP (e2e): the real learning-api app and its database. It proves the bearer token proves the learner (an unknown
  * well-formed token is refused, a revoked one too), a free learner reads Essence only, a Premium learner reads every part, the
  * source files and the scenarios, and nothing hidden or still unreleased (an unanswered opener key, a hint before a red run, a
  * hidden test or solution) is in any answer.
  */
 describe("the learner MCP (e2e)", () => {
-    const world = useTestWorld({ apps: ["core"] })
+    const world = useTestWorld({ apps: ["identity-api", "learning-api"] })
     const free = createWorldMcpTokenSecret()
     const premium = createWorldMcpTokenSecret()
     const revoked = createWorldMcpTokenSecret()
@@ -277,7 +277,7 @@ describe("the learner MCP (e2e)", () => {
     })
 
     const ask: AskTool = async (token, name, args) => {
-        const response = await world.apps.core?.api.post<McpRpcEnvelope>(
+        const response = await world.apps["learning-api"]?.api.post<McpRpcEnvelope>(
             "/mcp",
             { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } },
             { headers: { authorization: `Bearer ${token}`, accept: "application/json, text/event-stream" } },

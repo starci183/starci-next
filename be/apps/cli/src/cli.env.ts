@@ -8,6 +8,7 @@ import {
 } from "@modules/platform/database"
 import { parseCareerConfig } from "@modules/domain/career"
 import { parseEntitlementConfig } from "@modules/domain/entitlement"
+import type { PurchaseOptions } from "@modules/domain/purchase"
 import { parseMcpConfig } from "@modules/domain/mcp"
 import { parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
@@ -39,6 +40,8 @@ export interface CliEnv {
     readonly sepay: ReturnType<typeof parseSepayConfig>
     /** The payOS channel, or null when the environment declares none. */
     readonly payos: ReturnType<typeof parsePayosConfig>
+    /** The purchase capability: where a provider sends the buyer back to; the cli starts no checkout. */
+    readonly purchase: PurchaseOptions
     /** The AI pool the bank calibration grades through, or null when the environment declares none. */
     readonly aiGateway: ReturnType<typeof parseAiGatewayConfig>
     /** The career settings: whether the development seed of experience items may run. */
@@ -68,6 +71,7 @@ export const readCliEnv = (env: EnvSource): CliEnv => {
         databaseConnections: cliDatabaseConnections(databases),
         sepay: parseSepayConfig(env),
         payos: parsePayosConfig(env),
+        purchase: { returnBaseUrl: env.optional("PURCHASE_RETURN_BASE_URL") ?? "" },
         aiGateway: parseAiGatewayConfig(env),
         career: parseCareerConfig(env),
         entitlement: parseEntitlementConfig(env),

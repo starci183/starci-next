@@ -166,7 +166,7 @@ const registerPathChoiceCases = (
 }
 
 /**
- * The outcome path doors (integration): `outcomePaths` and `chooseOutcomePath` of the real core app behind the real session guard. It
+ * The outcome path doors (integration): `outcomePaths` and `chooseOutcomePath` of the real learning-api app behind the real session guard. It
  * proves the session gate, the five paths in both locales, choosing and switching a path, PATH_NOT_FOUND, and that the hub card
  * shows the path the learner follows.
  */

@@ -5,6 +5,7 @@ import { useSession } from "@/hooks/auth"
 import { isOrderNotFound } from "@/hooks/checkout"
 import { loadingSlot, mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryMyPremiumSwr, useQueryPremiumOrderSwr } from "@/hooks/swr"
+import { supportContact } from "@/modules/config"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot } from "@/modules/types"
 import {
@@ -77,6 +78,21 @@ const buildResultView = (
     }
 }
 
+/** The states in which a reader who did pay may need a person to look the order up. */
+const TRACED_SHAPES: ReadonlySet<CheckoutResultShape> = new Set(["failed", "expired"])
+
+/** The body with where to send the order code, only on a closed order that has one and only when this deployment names a contact. */
+const tracedBodyOf = (
+    t: ResultTranslator,
+    view: ResultView,
+    shape: CheckoutResultShape,
+    code: string | undefined,
+): string => {
+    const contact = supportContact()
+    if (contact === undefined || code === undefined || !TRACED_SHAPES.has(shape)) return view.body
+    return `${view.body} ${t("supportBody", { contact })}`
+}
+
 /** Maps a fetched premium order into a checkout result slot item. */
 const mapOrderToSlotItem = (
     t: ResultTranslator,
@@ -115,8 +131,7 @@ const mapOrderToSlotItem = (
             : []),
     ]
     const view = buildResultView(t, shape, facts, code)
-    // A closed order with a code tells a reader who did transfer how it is traced.
-    return { shape, view: shape === "failed" && code !== undefined ? { ...view, body: t("failedTracedBody") } : view }
+    return { shape, view: { ...view, body: tracedBodyOf(t, view, shape, code) } }
 }
 
 /**

@@ -116,11 +116,11 @@ const GOAL = `mutation Goal($input: SetStreakGoalInput!) {
 }`
 
 /**
- * The hub and streak doors (integration): `learnerHub`, `streak` and `setStreakGoal` of the real core app behind the real session
- * guard. It proves the session gate, that opening the hub counts nothing, the six shards and three layers, and the goal range.
+ * The hub and streak doors (integration): `learnerHub`, `streak` and `setStreakGoal` of the real learning-api app behind the real session
+ * guard. It proves the session gate, that opening the hub counts nothing, the five shards and three layers, and the goal range.
  */
 describe("hub and streak doors (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = attemptDoors(world)
     const nextLearner = learnersOf("c9")
 
@@ -142,7 +142,7 @@ describe("hub and streak doors (integration)", () => {
         })
     })
 
-    it("shows a new learner the six shards in order, the three layers and a streak that counts nothing", async () => {
+    it("shows a new learner the five shards in order, the three layers and a streak that counts nothing", async () => {
         const { bearer } = await doors.signIn(nextLearner(), false)
 
         const answer: GraphqlBody<HubBody> = await doors.ask<HubBody>(HUB, { input: { locale: "vi" } }, bearer)
@@ -172,7 +172,7 @@ describe("hub and streak doors (integration)", () => {
         const streak = await doors.ask<StreakBody>(STREAK, {}, bearer)
         expect(streak.data?.streak).toMatchObject({ current: 0, badges: [] })
         expect(streak.data?.streak.days).toHaveLength(30)
-        expect(streak.data?.streak.shardCounters).toHaveLength(6)
+        expect(streak.data?.streak.shardCounters).toHaveLength(5)
     })
 
     it("stores the weekly goal and the reminder and shows the goal on the hub", async () => {

@@ -130,8 +130,8 @@
           "frameworkUnlocked": false,
           "learnerFile": "checkout.ts",
           "matrix": {
-            "steps": ["charge", "reserve", "notify"],
-            "faults": ["timeout", "duplicate"]
+            "steps": ["order", "payment", "stock"],
+            "faults": ["fail-before", "lost-response", "crash", "dup"]
           },
           "chaosOn": [],
           "chaos": [],
@@ -198,27 +198,51 @@
             "gradedAt": "2026-12-22T03:00:00Z",
             "tests": [
               {
-                "id": "charge-timeout",
+                "id": "order-fail-before",
                 "passed": true
               },
               {
-                "id": "charge-duplicate",
+                "id": "order-lost-response",
                 "passed": true
               },
               {
-                "id": "reserve-timeout",
+                "id": "order-crash",
                 "passed": true
               },
               {
-                "id": "reserve-duplicate",
+                "id": "order-dup",
                 "passed": true
               },
               {
-                "id": "notify-timeout",
+                "id": "payment-fail-before",
                 "passed": true
               },
               {
-                "id": "notify-duplicate",
+                "id": "payment-lost-response",
+                "passed": true
+              },
+              {
+                "id": "payment-crash",
+                "passed": true
+              },
+              {
+                "id": "payment-dup",
+                "passed": true
+              },
+              {
+                "id": "stock-fail-before",
+                "passed": true
+              },
+              {
+                "id": "stock-lost-response",
+                "passed": true
+              },
+              {
+                "id": "stock-crash",
+                "passed": true
+              },
+              {
+                "id": "stock-dup",
                 "passed": true
               }
             ]

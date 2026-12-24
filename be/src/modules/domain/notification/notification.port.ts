@@ -13,6 +13,18 @@ export interface NotificationProducerPort {
      * It is not idempotent: a caller that can repeat the same event calls it once per event, behind its own once-only guard.
      */
     notify(learnerId: string, kind: NotificationKind, params: NotificationParams, link?: string): Promise<void>
+
+    /**
+     * Like `notify`, for a bus event that may be delivered again: the notification takes the event's id as its own, so the same
+     * event stores one notification however often it arrives.
+     */
+    notifyOnce(
+        eventId: string,
+        learnerId: string,
+        kind: NotificationKind,
+        params: NotificationParams,
+        link?: string,
+    ): Promise<void>
 }
 
 /** Token of the notification producer port. */

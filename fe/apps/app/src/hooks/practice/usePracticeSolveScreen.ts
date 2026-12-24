@@ -9,12 +9,19 @@ import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryPracticeProblemSwr, useQueryPracticeProblemsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES } from "@/modules/routes"
-import { PRACTICE_SOLVE_PLACEHOLDER, type DataSlot, type PracticeSolveView, type SlotLabels } from "@/modules/types"
+import {
+    PRACTICE_SOLVE_PLACEHOLDER,
+    type DataSlot,
+    type PracticeSolveBaseProps,
+    type PracticeSolveView,
+    type SlotLabels,
+} from "@/modules/types"
 import { languageOf, languageOptions, type PracticeIssue } from "./practice.shared"
 import { usePracticeSolve } from "./usePracticeSolve"
 import type { PracticeSolveLabels, PracticeSolveTab } from "./useSolveFixedWords"
 import { usePracticeSolveLabels, type PracticeSolveLabelBundle } from "./usePracticeSolveLabels"
 import { useSolutionReveal, type SolutionReveal } from "./useSolutionReveal"
+import { useStarterReset } from "./useStarterReset"
 import { useSubmissionHistory, type SubmissionHistory } from "./useSubmissionHistory"
 
 export type { PracticeSolveLabels, PracticeSolveTab } from "./useSolveFixedWords"
@@ -55,6 +62,7 @@ export type PracticeSolveState = {
     readonly isSolutionFailed: boolean
     readonly isConfirmOpen: boolean
     readonly confirmText: string
+    readonly isResetOpen: boolean
 }
 
 type PracticeSolveScreenProps = {
@@ -66,21 +74,8 @@ type PracticeSolveScreenProps = {
     readonly catalogHref: string
 }
 
-type PracticeSolveScreenOn = {
-    readonly retry: () => void
-    readonly selectTab: (tab: string) => void
-    readonly language: (language: string) => void
-    readonly write: (code: string) => void
-    readonly reset: () => void
-    readonly run: () => void
-    readonly submit: () => void
-    readonly reveal: () => void
-    readonly openSolution: () => void
-    readonly confirmSolution: () => void
-    readonly cancelSolution: () => void
-    readonly moreSubmissions: () => void
-    readonly retrySubmissions: () => void
-}
+/** The commands of the screen; the words of a hint step come from the labels. */
+type PracticeSolveScreenOn = Omit<PracticeSolveBaseProps["on"], "hintStep">
 
 /** The solve screen: the resolved problem with its status, the learner work and the commands. */
 export type PracticeSolveScreen = {
@@ -126,6 +121,7 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
     const problem = read.data
     const siblings = useQueryPracticeProblemsSwr(problem?.patternId, locale).data ?? []
     const work = usePracticeSolve(slug, problem)
+    const starter = useStarterReset(work.draft)
     const [tab, setTab] = useState<PracticeSolveTab>("problem")
     useDocumentTitle(problem === undefined ? undefined : `${problem.title} · ${t("catalog")}`)
     const submissions = useSubmissionHistory(problem?.patternId, locale)
@@ -167,6 +163,7 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
                     used: usedHints,
                     total: problem?.hintsTotal ?? 3,
                 }),
+                isResetOpen: starter.isOpen,
             },
             catalogHref: APP_ROUTES.practice,
         },
@@ -182,7 +179,9 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
                 if (next !== undefined) work.draft.chooseLanguage(next)
             },
             write: work.draft.write,
-            reset: work.draft.reset,
+            askReset: starter.ask,
+            confirmReset: starter.confirm,
+            cancelReset: starter.cancel,
             run: work.run,
             submit: work.submit,
             reveal: work.hints.reveal,

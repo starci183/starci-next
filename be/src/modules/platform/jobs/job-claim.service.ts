@@ -10,6 +10,7 @@ import {
     resumedDeliveryId,
     type AdvanceWrite,
     type ClaimedJob,
+    type ClaimEnd,
     type ClaimParams,
     type ClaimResult,
     type EffectKey,
@@ -92,6 +93,12 @@ const parkedOf = (row: ParkedRecord): ParkedJob => ({
     resumeCount: row.resume_count,
 })
 
+/** The record job_held_until returns. */
+interface HeldRecord {
+    /** When the claim of the running job ends. */
+    readonly lease_expires_at: Date
+}
+
 interface ParkAlertRecord {
     readonly alert_due: boolean
 }
@@ -131,6 +138,12 @@ export class JobClaimService implements JobClaims {
             currentStep: row.current_step,
             payload: row.payload,
         }
+    }
+
+    /** When the live claim on the job ends; null when no worker holds one. */
+    async heldUntil(jobKey: string): Promise<ClaimEnd> {
+        const rows = await callDbFunction<HeldRecord>(this.writer(), `${this.options.schema}.job_held_until`, [jobKey])
+        return rows[0]?.lease_expires_at ?? null
     }
 
     /** Records a finished step under the token the caller holds. */

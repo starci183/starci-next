@@ -15,7 +15,7 @@ import {
     type HarnessTool,
     type SlotLabels,
 } from "@/modules/types"
-import { harnessHeaderOf, type HarnessCommonLabels } from "./harness.shared"
+import { harnessHeaderOf, toolOf, type HarnessCommonLabels } from "./harness.shared"
 import { useHarnessCommonLabels } from "./useHarnessCommonLabels"
 import { useHarnessTool } from "./useHarnessTool"
 
@@ -93,9 +93,6 @@ const HARNESS_HUB_PLACEHOLDER: HarnessHubView = {
         href: `/${index}`,
     })),
 }
-
-/** The tool a picker value names; anything else is the first tool. */
-const toolOf = (value: string): HarnessTool => HARNESS_TOOLS.find((each) => each === value) ?? "claude"
 
 const hubPartRowOf = (each: HarnessHubPartView, progress: string, topics: string): HarnessPartRowView => ({
     id: each.key,

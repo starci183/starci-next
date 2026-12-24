@@ -1,4 +1,5 @@
 import type { Type } from "@nestjs/common"
+import type { CareerPremiumSource } from "./career-premium.port"
 import type { ExperienceNotifier } from "./experience-notifier.port"
 import type { ExperiencePracticeSource } from "./experience-practice.port"
 
@@ -6,6 +7,8 @@ import type { ExperiencePracticeSource } from "./experience-practice.port"
 export interface CareerOptions {
     /** Whether this capability is available app-wide. */
     readonly isGlobal?: boolean
+    /** The entitlement source asked before an item is sent for review; required, so no app runs without the Premium gate. */
+    readonly entitlement: Type<CareerPremiumSource>
     /** Working days a signer has from pending review; absent, 3. */
     readonly reviewWorkingDays?: number
     /** Working days after which a pending item is due soon; absent, 2. */

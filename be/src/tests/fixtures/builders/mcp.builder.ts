@@ -2,14 +2,13 @@ import { createHash } from "node:crypto"
 import { fakeIds } from "@starci/jest-preset"
 import type { EntityManager } from "typeorm"
 import { attemptEntities } from "@modules/domain/attempt"
-import { entitlementEntities } from "@modules/domain/entitlement"
 import { lessonEntities, type LessonContent } from "@modules/domain/lesson"
 import { mcpEntities } from "@modules/domain/mcp"
 import { entityOf, persistDemoTopic } from "./lesson.builder"
+import { persistLearningPremium } from "./premium-projection.builder"
 
 const LessonVersionEntity = entityOf(lessonEntities, "LessonVersionEntity")
 const McpTokenEntity = entityOf(mcpEntities, "McpTokenEntity")
-const EntitlementEntity = entityOf(entitlementEntities, "EntitlementEntity")
 const LessonAttemptEntity = entityOf(attemptEntities, "LessonAttemptEntity")
 
 /** Inputs to seed the MCP companion e2e fixture. */
@@ -35,11 +34,7 @@ const digestMcpToken = (secret: string): string => createHash("sha256").update(s
 const isLessonContent = (value: unknown): value is LessonContent =>
     typeof value === "object" && value !== null && "locales" in value && "workspace" in value && "files" in value
 
-const insertMcpLesson = async (
-    manager: EntityManager,
-    input: McpCompanionSeedInput,
-    now: Date,
-): Promise<void> => {
+const insertMcpLesson = async (manager: EntityManager, input: McpCompanionSeedInput, now: Date): Promise<void> => {
     if (!isLessonContent(input.content)) return
     await manager
         .createQueryBuilder(LessonVersionEntity, "lesson_versions")
@@ -68,11 +63,7 @@ const insertMcpLesson = async (
         .execute()
 }
 
-const insertMcpTokens = async (
-    manager: EntityManager,
-    input: McpCompanionSeedInput,
-    now: Date,
-): Promise<void> => {
+const insertMcpTokens = async (manager: EntityManager, input: McpCompanionSeedInput, now: Date): Promise<void> => {
     await manager
         .createQueryBuilder(McpTokenEntity, "mcp_access_tokens")
         .insert()
@@ -113,16 +104,7 @@ export const seedMcpCompanionFixture = async (
     const now = new Date("2026-01-01T00:00:00.000Z")
     await persistDemoTopic(manager)
     await insertMcpLesson(manager, input, now)
-    await manager
-        .createQueryBuilder(EntitlementEntity, "entitlements")
-        .insert()
-        .into(EntitlementEntity)
-        .values({
-            learnerId: input.premiumLearnerId,
-            premiumUntil: new Date("2099-01-01T00:00:00.000Z"),
-            updatedAt: now,
-        })
-        .execute()
+    await persistLearningPremium(manager, input.premiumLearnerId)
     await insertMcpTokens(manager, input, now)
     await manager
         .createQueryBuilder(LessonAttemptEntity, "lesson_attempts")
