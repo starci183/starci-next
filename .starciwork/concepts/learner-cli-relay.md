@@ -18,11 +18,15 @@ line never rests on a self-reported result.
 2. The relay signs a manifest naming the command and the concepts; the CLI verifies it, runs only that allowlisted command, reads the
    test report's `[concept]` tags and uploads one practice result per concept, queued while offline.
 3. Proof needs the GitHub Actions OIDC token of the run to name the bound repository, the commit and the run id; the per-project HMAC
-   secret stays only the transport check. Code first, credentials later: the attestation is wired once the owner provides them.
+   secret stays only the transport check. One verifier (`integrations/github-oidc`) checks it for the project and the harness door:
+   GitHub's keys are kept an hour at most, and a check that cannot be made is refused, never taken as attested.
 4. Learner-written tests count as evidence; the proved level of an incident needs its mutation score ([essentials](essentials.md)).
 5. A lesson scenario run is tagged task `lesson:<lesson id>` with check id = the scenario id (slot `scenario`); a hidden challenge
    scenario has slot `challenge` and ref = the challenge id. The lesson page reads the newest run per check through
-   `lessonScenarioRuns` and polls it while a run is in flight.
+   `lessonScenarioRuns` and polls it while a run is in flight. The relay lives in career: each stored result of a lesson or of /harness
+   is told to learning in the same transaction (`career.lesson-run-recorded`, `career.harness-result-recorded`), whose own copy
+   (`projections/relay-results`, newest result per check) feeds the /harness states and the hint a failed run opens. `cli career
+   announce-relay-runs` tells the stored ones again.
 6. Core runs one replica while the hub is in memory; a device on another replica would miss frames.
 7. A learner installs Relay once with `npm i -g @starci/next-relay` and then types `starci-relay` (BE-CLI-6). The package is one bundled file with `--version`, `status` and, because `listen` keeps a connection open, `install-service` / `uninstall-service` (Windows Startup, macOS launchd user agent, Linux systemd user unit, no admin). The app shows the same commands in the devices guide "Cài StarCi Relay" and under "Chi tiết kỹ thuật" of the no-machine notice.
 8. Every call of the CLI is a door of the core's schema (`be/contracts/core/schema.graphql`) and takes one `input`: `claimRelayPairCode(input: {code, deviceName, platform})`, `registerRelayDeviceKey(input: {publicKey})`, `relayLabBoot|Tests|Files|Grade(input: …)`. A spec validates the CLI's operations and uploads against that snapshot.

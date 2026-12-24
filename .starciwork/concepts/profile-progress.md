@@ -15,7 +15,7 @@ come, across the whole app). Neither owns learning state; both read it from the 
 - **Opener before and after**: of a lesson's five opener questions, how many were right the first time (before) and are right now
   (after); read from the attempt capability.
 - **Harness read**: the builds with their stages, the doctor of each tool and the newest trial of each trap, read through
-  `ProgressHarnessPort`; the app binds `ProgressHarnessClient`, which asks the harness capability and the results the learner relayed.
+  `ProgressHarnessPort`; the app binds `ProgressHarnessClient`, which asks the harness capability and learning's own copy of the results the learner relayed.
 
 ## Rules
 1. The progress stores nothing and owns no table. Every number is a read; a source that fails is logged, listed in `unavailable` and
