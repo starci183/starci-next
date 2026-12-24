@@ -26,11 +26,30 @@ The chart pulls PostgreSQL and MinIO directly from the StarCi repositories on GH
 
 Use the verified release tag with `image.tag` or its exact `sha-<commit>` candidate image tag. The `static-assets` job resolves the same registry prefix and tag as `cli`. For an explicit digest override set `images.static-assets` to the verified payload reference. The registry pull secret and the namespace's storage credentials must exist before the first data-only install.
 
-After install or upgrade, in both data-only and full modes, the job waits for MinIO and mirrors the packaged public files into the configured bucket and prefix via S3. It adds or overwrites matching keys and leaves other objects intact. Only the configured prefix receives public download access. The job has a five-minute deadline. On failure inspect its status, verify access and repeat the Helm upgrade before switching traffic. Restore user uploads from the environment's own backup.
+After install or upgrade, in both data-only and full modes, the job waits for MinIO and mirrors the packaged public files into the configured bucket and prefix via S3. It adds or overwrites matching keys and leaves other objects intact. Only the configured prefix receives public download access. The job has a five-minute deadline. On failure inspect its status, verify access and repeat the Helm upgrade before switching traffic. Restore user uploads from a backup (below).
+
+## Backups
+
+[`templates/backup.yaml`](../../../charts/starci-next/templates/backup.yaml) makes a copy every night at 18:30 UTC and one before the migrations of each deploy. A copy holds every database and the names of the roles without passwords; the nightly one also holds what people uploaded (avatars). The public files are left out: the `static-assets` image holds them. The copy is sealed with age for the recipients of this unit in `.sops.yaml` and goes to `registry.starci.org/next/db-backup`. Nothing stays on the VM, and neither the VM nor its login `next-backup` can open, replace or remove a copy. The registry removes copies after 14 days.
+
+- The registry stands on the same server as the VM. What survives the loss of that server is the copy the owner's PC fetches (`backup.pull` of the harness, login `next-backup-read`).
+- If the copy before a deploy cannot be made or sent, the deploy stops before the first migration. On a database without tables there is nothing to copy and it goes on.
+- A failed night is seen on the PC: after some days without a newer copy it warns. The monitor's rule `BackupLate` would say it after 26 hours, but its pushgateway is declared off on this server and the job does not report to it.
+
+Staging shares production's repository, because one robot writes one repository. Its tags begin with `staging-`, and the owner's PC does not fetch those. They show that the road works before production uses it.
+
+To restore into an empty stack (new machine, or a trial):
+
+1. `grant.sh` on the machine, then a data-only tag, so that the empty database and the object store run.
+2. On the computer that holds an age key of this unit: `oras pull registry.starci.org/next/db-backup:staging-<time>` as `next-backup-read` (or take the PC's copy), `age -d -i <key file> <file> | tar -x`, and in that folder `sha256sum -c SHA256SUMS`.
+3. The roles: `grep -vE '^(CREATE|ALTER) ROLE postgres\b' roles.sql | kubectl -n next-staging exec -i statefulset/next-staging-db -- psql -U postgres -v ON_ERROR_STOP=1`.
+4. The database: `kubectl -n next-staging exec -i statefulset/next-staging-db -- pg_restore -U postgres --single-transaction --exit-on-error -d starci_next < starci_next.dump`.
+5. The uploads: `mc mirror files <store>/starci-next-staging`, through `kubectl port-forward service/storage 9000` with the login of the Secret `storage`.
+6. Deploy the full tag. Its first job gives the roles the passwords of the new Secrets.
 
 ## First deployment
 
-1. Check the VM state in terraform/app and verify the node, local-path storage and Traefik. Run `grant.sh` (above): it makes the namespace and the four database Secrets. Run [`pull-login.sh`](../../../charts/starci-next/ci/deploy-access/pull-login.sh) once: it seals the login that fetches the images. The deploy makes the other Secrets (runtime/env/KEYS.md). Keep deployment paused until a dedicated CI identity, pinned host key and the staging-app GitHub Environment are ready. A Swarm login cannot be reused.
+1. Check the VM state in terraform/app and verify the node, local-path storage and Traefik. Run `grant.sh` (above): it makes the namespace and the four database Secrets. Run [`pull-login.sh`](../../../charts/starci-next/ci/deploy-access/pull-login.sh) once: it seals the login that fetches the images and the one that brings the backups. The deploy makes the other Secrets (runtime/env/KEYS.md). Keep deployment paused until a dedicated CI identity, pinned host key and the staging-app GitHub Environment are ready. A Swarm login cannot be reused.
 2. Deploy a release tag of its own whose unit values say `dataOnly: true` and whose unit declares no `deploy.k3s.preflight`, because its probes ask for the services this tag installs. It goes through the `deploy k3s` workflow like any other: only CI has the age key. Check all database and storage claims. The full chart needs this running database before its pre-upgrade hooks can connect. Keep the superuser out of the application and migration jobs.
 3. Back up the corresponding Swarm database and object store. Restore to an isolated volume in the same environment, compare counts and object checksums and verify the migration ledger. Keep the original stack and volumes intact.
 4. Upgrade under the release tag with dataOnly=false. Ordered hooks bootstrap the configured roles, adopt pending history and migrate the four databases, each as its own migrator, then refresh grants before serving. app_be remains the application role. Check all workloads, ingress paths and the HTTP probes of the unit. Promote only the verified image digests after staging passes.

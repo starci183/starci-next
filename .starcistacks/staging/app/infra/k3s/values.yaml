@@ -320,6 +320,22 @@ cli:
       keys:
         - STORAGE_ACCESS_KEY_ID
         - STORAGE_SECRET_ACCESS_KEY
+# Nightly and before each deploy: the databases (nightly also the uploads), sealed, to the registry. Nothing stays on the VM. The registry stands on the same
+# server as the VM; what survives that server is the copy the owner's PC fetches (backup.pull). The registry removes copies after 14 days.
+backup:
+  enabled: true
+  schedule: "30 18 * * *"
+  repository: registry.starci.org/next/db-backup
+  user: next-backup
+  # One robot writes one repository, so staging shares production's. The PC fetches plain times only and so never takes a staging copy.
+  tagPrefix: "staging-"
+  # Room for the copy while it is made.
+  space: 5Gi
+  # The recipients of this unit in .sops.yaml: the VM can make copies and open none.
+  recipients:
+    - age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8
+    - age1dxx0qpp3xsanw7y39pmzny6yyvp2ml6ym67pk82zlzvee3jpq9gsp2ny4t
+    - age1r5sg06278pzgfhus06xa5u3z60veulyn9weh0dtukzkeeh5khseqjzz0wj
 routes:
   - host: next.staging.starci.org
     paths:

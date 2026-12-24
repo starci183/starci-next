@@ -111,6 +111,7 @@ images:
     visibility: private
   jobs:
     - static-assets
+    - dump-copy
   charts:
     - path: charts/starci-next
       repository: oci://registry.starci.org/next/charts
@@ -771,7 +772,7 @@ data:
     - {id: swarm-database, kind: database, level: logical, component: postgres, adapter: {module: be/src/modules/integrations/seed/database.adapter.ts, command: [node, be/dist/apps/cli/src/main.js, data, database]}}
   derived:
     # Dev storage-init and the Helm job restore repo-owned statics. Learner uploads (avatars) have no
-    # store adapter yet, so a lost volume loses them (owner follow-up: a storage StoreAdapter like the database's).
+    # store adapter yet: on staging and prod the nightly backup of the chart holds them.
     - {component: storage, rebuild: "storage-init mirrors statics/ at dev startup and static-assets on Helm install and upgrade. Uploaded objects are re-uploaded by their owners"}
     - {component: ingress, rebuild: the ingress re-issues its certificates (ACME)}
     - {component: qdrant, from: database, rebuild: "cli mcp reindex rebuilds the vector index from the database and the content sources; points of removed content are deleted by the same job"}
