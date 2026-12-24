@@ -85,4 +85,4 @@ review:
       shots:
         front.1440: 669741da4f320c9f3ae4ad727d5296bf2c03ff50ae4d14866ce290de774ac7ae
         front.390: 724a1bfc948025c6b1fd00bf79c3d17f3babec20614ff1aecf84eec89df476e7
-      findings: null
+      findings: []

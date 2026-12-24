@@ -40,7 +40,7 @@ review:
           says: Ở 390 hai nút xếp chồng thì nút chính nằm trên, "Huỷ" nằm cuối, ngược thứ tự ở 1440.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
             lại trên bản đó."
     - n: 2
       at: 2026-12-24T12:22:22.019Z
@@ -53,7 +53,7 @@ review:
           says: Ở 390 hai nút xếp chồng thì nút chính nằm trên, "Huỷ" nằm cuối, ngược thứ tự ở 1440.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
             lại trên bản đó."
         - shape: confirm
           law: content.md
@@ -71,4 +71,4 @@ review:
       shots:
         confirm.1440: 8605f332e990ce7693a2e0817b1721e76592795a2ed2f22200d76189ba931ac3
         confirm.390: 169bdbbebd20ef924fd2a8d3c5cf124bc901c7ee2366d1652182a7144b6fb03c
-      findings: null
+      findings: []

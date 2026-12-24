@@ -71,4 +71,4 @@ review:
         revoked.390: e8b6998ecb56ac7e67cc0c534dd341108c821f600a1b26d46f197e8ae138e965
         unknown-code.1440: 8abb7752c6ee91f1c5b3e3f5518913e268db091b4a28de4534cb8cd141e738c0
         unknown-code.390: 979636a7265c8d531d1f37ec39d63fc2567f20a48c93338543e197de1706ea3c
-      findings: null
+      findings: []

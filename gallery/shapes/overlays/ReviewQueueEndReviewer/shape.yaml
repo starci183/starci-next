@@ -35,7 +35,7 @@ review:
           says: Ở 390 hai nút xếp chồng thì nút chính nằm trên, nút thoát nằm cuối, ngược thứ tự ở 1440.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
             lại trên bản đó."
     - n: 2
       at: 2026-12-24T12:24:17.166Z
@@ -48,4 +48,4 @@ review:
           says: "Ở 390 hai nút xếp chồng thì nút chính nằm trên, nút thoát nằm cuối, ngược thứ tự ở 1440."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp lại trên bản đó."

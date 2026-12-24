@@ -60,4 +60,4 @@ review:
             Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp lại trên bản đó."

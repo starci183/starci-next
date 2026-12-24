@@ -118,4 +118,4 @@ review:
         current.390: 8d79d0ee963724e931b97582a9ef9ba826806f5dcf75ca6754a34e2c0a3582fd
         refused.1440: cf15217bd6aeaa34fbaa7810075111a27d8baf00926ddc0ffab819a9490bd1ab
         refused.390: 8797f8237d2020e3724d5194c74b692c905672ef93f6a5c4929c35ffdfbea3a2
-      findings: null
+      findings: []

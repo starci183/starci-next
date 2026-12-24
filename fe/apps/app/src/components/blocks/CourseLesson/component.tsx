@@ -248,16 +248,18 @@ const headerOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): P
             if (tab !== undefined) props.on.openPage(tab.id)
         },
     },
-    ...(view.next === undefined
+    ...(view.next === undefined && !view.isDone
         ? {}
         : {
               actions: (
                   <Button
                       variant={nextVariantOf(view, props)}
-                      onPress={() => props.on.openPage(view.next?.page ?? "intro")}
+                      {...(view.isDone
+                          ? { href: props.props.catalogHref }
+                          : { onPress: () => props.on.openPage(view.next?.page ?? "intro") })}
                       endArrow
                   >
-                      {view.next.label}
+                      {(view.isDone ? props.props.labels.nextLesson : view.next?.label) ?? ""}
                   </Button>
               ),
           }),

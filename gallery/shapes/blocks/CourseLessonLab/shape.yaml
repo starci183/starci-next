@@ -55,6 +55,8 @@ parts:
     title: những gì bạn làm mà repo chưa có
   cot-san-sang-du:
     title: cột Đã qua bài
+  nut-bai-tiep-theo:
+    title: nút Chọn bài tiếp theo
 shapes:
   setup:
     title: Cài đặt, chưa dựng lab
@@ -102,6 +104,7 @@ shapes:
     title: Nộp bài đã qua
     has:
       - dau-bai-lab
+      - nut-bai-tiep-theo
       - bang-cham-du-dieu-kien
       - bao-qua-bai
       - ban-chuan
@@ -186,4 +189,14 @@ review:
         submit.390: a1ce02e74d719efa322b48ff7cd8bb1ccd535390e7a6a38b767f3a07cea19a3a
         submit-passed.1440: 75045387a33b5e6f3030dd645ec3cd086cebf60fc9638df8ad2fc1805355d586
         submit-passed.390: 14f49321482e12094c397f4b1ab009f5c51102948ae957011315c49c3d66ae28
-      findings: null
+      findings:
+        - shape: setup-built
+          law: contexts/ui/content.md
+          says: 'Bản tiếng Anh: "Connected laptop-an" thiếu chữ "to".'
+          root: page
+          verdict: fixed
+        - shape: submit-passed
+          law: CTA-1
+          says: 'Bài đã qua mà cả trang chỉ có Chấm lại và liên kết repo, không có lối sang bài sau.'
+          root: page
+          verdict: fixed

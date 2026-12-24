@@ -90,4 +90,4 @@ review:
         added.390: b90f7dcc534fbcd053be8432b8d758a3b9b78ee086fe586f066b55ed2b900784
         missing.1440: 5eb913539d2ea60ad6a66cb8da4c0ee2ba79a8ad995df55bc2fd718a6b0aada1
         missing.390: 1778b52d50bf384edb0c030201d6805e35f7388917a0aad29485bad2ff6e24dd
-      findings: null
+      findings: []

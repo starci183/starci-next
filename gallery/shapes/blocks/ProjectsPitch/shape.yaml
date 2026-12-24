@@ -66,4 +66,4 @@ review:
       shots:
         pitch.1440: 5202fc46760d8c1a774dfa3286950adf0dabbbcd9d7d45b16d57ba786ee3135f
         pitch.390: 53140afab39e1f843c84fcf8a3942319ea47971e8eaf7379d5ecc715cf981580
-      findings: null
+      findings: []

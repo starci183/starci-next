@@ -92,4 +92,4 @@ review:
         progress.390: 4d25a6ba6c3528ca3c3159885363fe50695b8c7f6900b465225aea4eedfa13d0
         no-part.1440: b7714c7f4808cccd78fb563fb312ad0532c1b8e77a5ef444175884f5c9534c15
         no-part.390: b08a672e6801290514751e4f18990f9aaf067d4b04bfb391b6893a34eea3ee7b
-      findings: null
+      findings: []

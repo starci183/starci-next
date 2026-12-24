@@ -184,4 +184,4 @@ review:
         no-match.390: a11ea08e8e598831f00dd05cc8cbc815c71e6ba8aceb025028469514731c1e0b
         none.1440: d13df5aff6ed4414003231f42abbaf2c2dc65f4e19821fe2ab43d4db43a25acd
         none.390: 9756f146a10434f980d48b0cfc6be07b330355716a14a547b72772745661a9dc
-      findings: null
+      findings: []

@@ -61,6 +61,8 @@ export interface CourseLessonScreenView {
     readonly description: string
     readonly meta: string
     readonly next: CourseLessonNext | undefined
+    /** The submit page of a lesson that passed: what comes next is another lesson. */
+    readonly isDone: boolean
     readonly missing: CourseLessonNoticeView | undefined
     readonly hintNotice: CourseLessonNoticeView | undefined
     readonly intro: CourseIntroView
@@ -85,6 +87,7 @@ export interface CourseLessonLabels {
     readonly pageTabs: ReadonlyArray<CourseLessonTabTab>
     readonly upgrade: string
     readonly dismiss: string
+    readonly nextLesson: string
     readonly intro: CourseIntroLabels
     readonly pattern: CoursePatternLabels
     readonly architecture: CourseArchitectureLabels

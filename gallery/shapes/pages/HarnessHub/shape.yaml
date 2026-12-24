@@ -97,4 +97,4 @@ review:
       shots:
         overview.1440: ca2c0f0e17cc134aa4b3f0e8d36277bcf2cbfb7419c6b7886f675f9ea29d9b60
         overview.390: 08dbc82e6df580d28a833acee41ae881a14e926fad73d9f55ee9fac2f5425631
-      findings: null
+      findings: []

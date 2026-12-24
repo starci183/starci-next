@@ -159,4 +159,4 @@ review:
         nothing.390: 4a467c44c04cc3e01d0868aa98afb388488afd61a1ca1fb05b33c9f1d32516c7
         first.1440: 9f78fb0f6114cc7172a922570b83b104eabce2b1f38fe70ad5a9320de5313c76
         first.390: b5b94a429ecf6b514fd7df63aeaa4bb502aa0a6ae6fd0e34fc6c7c31c0ee3255
-      findings: null
+      findings: []

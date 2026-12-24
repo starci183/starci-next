@@ -184,4 +184,4 @@ review:
         solution-locked.390: 95aaaa57969032380b2062cbb7a6081604106986fcb73539aa6fe4b81b7a789f
         solution-open.1440: a2a9d2f40f6187570a2b5812b351df379fb529ba2062ae741dd92b9f85424004
         solution-open.390: 1c210c3100f4e78ca214c0f9f2f78a5f0afbe6a932e0cc03de2514f32bffe455
-      findings: null
+      findings: []

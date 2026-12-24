@@ -64,7 +64,7 @@ review:
             trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp lại
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
             trên bản đó."
     - n: 2
       at: 2026-12-24T10:55:41.767Z
@@ -79,7 +79,7 @@ review:
             trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp lại
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
             trên bản đó."
     - n: 3
       at: 2026-12-24T12:21:32.233Z
@@ -94,7 +94,7 @@ review:
             trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp lại
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại
             trên bản đó."
     - n: 4
       at: 2026-12-24T20:29:09.244Z

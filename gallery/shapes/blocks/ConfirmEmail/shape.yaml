@@ -66,4 +66,4 @@ review:
         result.390: 2440cba2b6765273c41e5400aeea0951c7e3421f9237fab897cc341be4d384f0
         invalid.1440: cf4ba0a824914d860b13ac1add82b64b85c8f2ee450c98db7af01c98103f9163
         invalid.390: 0fb18fcd3167d6b2ba77f4fae1ce7d2b324e860efe5c39738db09427d8ae390d
-      findings: null
+      findings: []

@@ -134,4 +134,19 @@ review:
       shots:
         profile.1440: 199e9cd9c4b4b2a235ae5354c23a2bb5095f293affcb5fae161003d5edd825f4
         profile.390: 436704721abd80a367a8ee3094fd9b67b468e711190fbdbe66ecc023c333c0e2
-      findings: null
+      findings:
+        - shape: profile
+          law: contexts/ui/content.md
+          says: '"Người duyệt thầy chỉ định" đọc thành một người, thiếu chữ "do".'
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: contexts/ui/content.md
+          says: 'Số đo ghi "Khái niệm đã chứng minh", trang Dự án và Tiến độ ghi "Concept đã chứng minh".'
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: contexts/ui/content.md
+          says: 'Tài khoản là Trần Quốc Bảo nhưng địa chỉ CV công khai là /cv/an.'
+          root: page
+          verdict: fixed

@@ -146,7 +146,7 @@ review:
             trên nó, nên đọc như hai tiêu đề liền nhau của cùng một bảng. Nhãn công tắc là 14.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: nhãn Switch 16/500. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp lại trên bản
+          why: "Gốc ở Grammar: nhãn Switch 16/500. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại trên bản
             đó."
     - n: 4
       at: 2026-12-24T10:55:15.321Z
@@ -159,7 +159,7 @@ review:
           says: "Nhãn công tắc \"Chỉ ca chưa xanh\" vẽ 16/500, bằng đúng tiêu đề mục \"Vòng lặp gọi công cụ\" ngay trên nó, nên đọc như hai tiêu đề liền nhau của cùng một bảng. Nhãn công tắc là 14."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: nhãn Switch 16/500. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: nhãn Switch 16/500. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại trên bản đó."
         - shape: build
           law: "same thing, same look"
           says: "Cuối hàng chặng đổi thứ tự: \"2 / 2 · Đang luyện\" nhưng \"Chưa chạy · 0 / 2\", nên không so được số theo cột."

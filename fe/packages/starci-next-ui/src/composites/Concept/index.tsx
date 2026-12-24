@@ -116,8 +116,8 @@ const leadOf = (view: ProjectConceptView): string | undefined =>
                       (chip.id === "code-read" && canExplain(view.concept))),
           )?.id
 
-/** A code address that wraps after a "/" or a "#" (a zero-width space there), never inside a name. */
-const breakableAddress = (address: string): string => address.replaceAll(/[/#]/g, "$&\u200B")
+/** A code address that wraps after a "/" or before the "#" of its symbol, never inside a name or between the "#" and the symbol. */
+const breakableAddress = (address: string): string => address.replaceAll("/", "/\u200B").replaceAll("#", "\u200B#\u2060")
 
 /**
  * One line per evidence the concept needs, then where its code lives and the lesson that teaches it. An evidence that is only

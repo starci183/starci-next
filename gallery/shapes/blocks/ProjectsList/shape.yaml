@@ -84,4 +84,4 @@ review:
         ci-red.390: 7ab018d5b986e84eea24d5d327ccd27d8998ba46f44ea55c7752f7d735577518
         empty.1440: 689fbd5094d45cac665f9d245c4db18955ba848e499381b6ece7f06ce6ba6467
         empty.390: 17c6fafaea728059be967bb69988483988b38f87825c022d3e5cee2f10178dc1
-      findings: null
+      findings: []

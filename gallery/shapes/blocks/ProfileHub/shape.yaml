@@ -60,4 +60,19 @@ review:
         lines.390: d73a322f1853fea6e8d80afd0970139417d13459164f533451041a53f1acbb2f
         no-lines.1440: a067ec1db1ffcd449653319e4c391023368a157fc4d938219c0b959307208847
         no-lines.390: 96e02c2982597189db2c347c2f6670270514bc1683f10efcbea0d4ed2aba6738
-      findings: null
+      findings:
+        - shape: lines
+          law: contexts/ui/content.md
+          says: '"Người duyệt thầy chỉ định" đọc thành một người, thiếu chữ "do".'
+          root: page
+          verdict: fixed
+        - shape: lines
+          law: contexts/ui/content.md
+          says: 'Số đo ghi "Khái niệm đã chứng minh", trang Dự án và Tiến độ ghi "Concept đã chứng minh".'
+          root: page
+          verdict: fixed
+        - shape: lines
+          law: contexts/ui/content.md
+          says: 'Tài khoản là Trần Quốc Bảo nhưng địa chỉ CV công khai là /cv/an.'
+          root: page
+          verdict: fixed

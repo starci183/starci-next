@@ -43,6 +43,7 @@ export type CourseShellLabels = {
     readonly pages: Readonly<Record<CoursePage, string>>
     /** The command that goes on from a page; the last page has none. */
     readonly next: Readonly<Partial<Record<CoursePage, string>>>
+    readonly nextLesson: string
     readonly upgrade: string
     readonly signIn: string
     /** The line under the notice a reader without the plan, or not signed in, sees instead of the lesson. */
@@ -81,6 +82,7 @@ export const useCourseShellLabels = (): CourseShellLabels => {
             architecture: t("next.architecture"),
             happy: t("next.happy"),
         },
+        nextLesson: t("next.lesson"),
         upgrade: t("shell.upgrade"),
         signIn: t("shell.signIn"),
         forbiddenGuest: t("shell.forbiddenGuest"),

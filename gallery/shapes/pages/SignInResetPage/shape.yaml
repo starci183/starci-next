@@ -73,4 +73,4 @@ review:
       shots:
         form.1440: 16db5828df12e0cba6e42583608046975b62f604e0770d24a2d988b1a52ec9ad
         form.390: 5042b3816ff8d41367e23f19863baa3ac9192958f0a2db993536dcbdec6428f8
-      findings: null
+      findings: []

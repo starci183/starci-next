@@ -123,4 +123,4 @@ review:
       shots:
         devices.1440: 524aef30ec63df5b5748e9a2b5854536e3e84259cdcc3f34a1334770db22c0d3
         devices.390: 0e10daa4112d6303ad236d65adc58ad59f7bbffea47f89d71e70e7e10a7c8181
-      findings: null
+      findings: []

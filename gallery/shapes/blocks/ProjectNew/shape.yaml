@@ -129,4 +129,9 @@ review:
         repo-refused.390: fbff6363d11c1ad34c54055623b4dc9e4593dd72eced9d9ea9d3fb08d2b3ce96
         created.1440: 5dbe9074c244c84fcea79ffee2f177ac2d1711b2980085d24ab1799d1a5ffa71
         created.390: 299e2d926d3a418bdaf015c4755839aa03451f899b383a23623515187382aff6
-      findings: null
+      findings:
+        - shape: created
+          law: contexts/ui/presentation.md
+          says: 'Tên "Bí mật CI" đứng khoảng 10 px dưới thông báo, gần hơn các khối quanh nó nên đọc như phần của thông báo.'
+          root: page
+          verdict: fixed

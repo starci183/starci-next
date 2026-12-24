@@ -232,7 +232,8 @@ export type LabSetupLabels = {
     readonly pairStep: string
     readonly codeNote: string
     readonly newCode: string
-    readonly connected: string
+    /** That the machine is connected, by its name when it has one. */
+    readonly connected: (machine: string) => string
     readonly notConnected: string
     /** The badge of the machine card's head: no machine paired yet, the relay running, the relay stopped. */
     readonly notPaired: string

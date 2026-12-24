@@ -83,4 +83,4 @@ review:
         added.390: 3513b0799f3606e5746f7617e7af31e7b9ba635b914562078a2af74b864dd37c
         missing.1440: 45943a3f82716501a80e5aa6a389fc517f8bcdedcb1fa751711b4b1b9ca397a2
         missing.390: 5d158cd0a227bc20c7d48a1421cb570a913494375a2dcacb7fdccd731ffa7632
-      findings: null
+      findings: []

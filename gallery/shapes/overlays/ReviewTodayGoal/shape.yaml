@@ -49,4 +49,4 @@ review:
         choose.390: c693300dee3fbc959acf50a6bef9ab7c3bbbb4cc8ae393d374122bafad62a9e4
         custom.1440: 78928c12edd4c748d916797a371beb2248044840ccae8658fbf75ca1c2e81e2d
         custom.390: 8dae22e65cfdad1c50551c868b897253e3b00d31e963f14adb2d84f55e022c3c
-      findings: null
+      findings: []

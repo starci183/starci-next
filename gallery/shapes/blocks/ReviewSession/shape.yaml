@@ -174,4 +174,4 @@ review:
         conflict.390: ccce19acea7b4cc604a6259ce0f6a4bd290708e55a54ca134efec84b1a7ff846
         empty.1440: 3cb63bb5189d3471f715c5e4df05514ac75621a6dbfa7d92627a89c4b219a3d4
         empty.390: b7f708d7b1931f02cfd40f09b6fb9d6f5c3f198587255c81214c02a5bdb81a0d
-      findings: null
+      findings: []

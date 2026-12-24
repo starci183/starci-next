@@ -113,4 +113,4 @@ review:
       shots:
         page.1440: f1ba5f6079821ac4af0cb74144d446a5508fdd3883cb9696da8924aa2c1efba2
         page.390: 440730add800ec9f9038672dc5a8d851d2ff51bce0847a7b12808a67556d8712
-      findings: null
+      findings: []

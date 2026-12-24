@@ -48,5 +48,5 @@ review:
       shots:
         outside.1440: f5783df88653c78ca4d41c54cbad276b58a5bd317e2ba96db25b07ef078e66db
         outside.390: a2c49b5dbc47298cf9268352264b745338c58d72b93c190effbcbe02332fd42e
-      findings: null
+      findings: []
 app: landing

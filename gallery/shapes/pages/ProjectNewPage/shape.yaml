@@ -104,4 +104,9 @@ review:
         form.390: 1381c873480b318871b468320a60d401d3324a3d067f45402acd7d3879df4738
         created.1440: c95bd3dd644287c7c32e91526e3762d7be88baeb861965c9247db9fe46e3a5a8
         created.390: fdc2ef6e20d65817ee93002e29b213636b2093d4f0bcc1c2d5dec97e28b94720
-      findings: null
+      findings:
+        - shape: created
+          law: contexts/ui/presentation.md
+          says: 'Tên "Bí mật CI" đứng khoảng 10 px dưới thông báo, gần hơn các khối quanh nó nên đọc như phần của thông báo.'
+          root: page
+          verdict: fixed

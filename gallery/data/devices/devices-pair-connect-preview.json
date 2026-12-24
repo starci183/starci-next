@@ -26,7 +26,7 @@
         "relayPairing": {
           "name": "Laptop mới",
           "platform": "linux",
-          "expiresAt": "2027-01-01T00:00:00.000Z"
+          "expiresAt": "2026-12-23T03:38:00.000Z"
         }
       }
     },
@@ -40,6 +40,9 @@
     }
   },
   "actions": [
+    {
+      "eval": "const T=Date.parse('2026-12-23T03:30:00.000Z'),D=Date;globalThis.Date=class extends D{constructor(...a){super(...(a.length?a:[T]))}static now(){return T}}"
+    },
     {
       "click": "button:has-text('Kết nối máy')"
     },

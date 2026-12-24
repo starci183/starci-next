@@ -138,4 +138,9 @@ review:
       shots:
         project.1440: 46d0173379bb2cd146e3945ab87201286e00d778ca8d609697c24ce8d02d902b
         project.390: d1204500ee082f3de144aefa6fc21c3ce70123b6ce34e8244fce34302fefcd7d
-      findings: null
+      findings:
+        - shape: project
+          law: contexts/ui/content.md
+          says: 'Bản tiếng Anh: "Probe from the server: Both requests…" viết hoa sau dấu hai chấm, hai câu ghép làm một.'
+          root: page
+          verdict: fixed

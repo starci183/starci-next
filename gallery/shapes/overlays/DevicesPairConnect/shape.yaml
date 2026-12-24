@@ -59,10 +59,7 @@ shapes:
       - limit-alert
       - premium
     data: devices/devices-pair-connect-limit
-considered:
-  - option: "Coi hạn của mã trên ảnh (1 tuần nữa) là lỗi của trang."
-    chosen: false
-    why: "Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật; để vài phút thì ảnh sau sẽ ghi đã hết hạn."
+considered: []
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -125,4 +122,4 @@ review:
             tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp lại trên bản đó."

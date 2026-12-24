@@ -82,4 +82,4 @@ review:
       shots:
         architecture.1440: 76f7263b8e6f2f70de5ad1e276416a084483a7fcf5e532f099a77d8d9f4bafcb
         architecture.390: 1ae404b789918fa45e16649c3ffbb365d2024511dff96cde4d1e3e3ee5d13af1
-      findings: null
+      findings: []

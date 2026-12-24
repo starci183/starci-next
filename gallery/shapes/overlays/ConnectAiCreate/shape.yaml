@@ -60,7 +60,7 @@ review:
             thứ tự giữ nguyên và nút chính đứng cuối, gần ngón cái nhất."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp
             lại trên bản đó."
     - n: 4
       at: 2026-12-24T11:01:10.285Z
@@ -73,4 +73,4 @@ review:
           says: "Ở 390 chân hộp xếp Tạo mã trên, Huỷ dưới, ngược với 1440 và ngược luật: khi nút xếp chồng, thứ tự giữ nguyên và nút chính đứng cuối, gần ngón cái nhất."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp lại trên bản đó."

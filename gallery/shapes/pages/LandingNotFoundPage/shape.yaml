@@ -51,5 +51,5 @@ review:
       shots:
         missing-address.1440: d782135c857737354ce9b8680519bf25beb4b3c6eedcc51c618d5e7e417070c7
         missing-address.390: 380a2f238b543991282cc4cc9b757dc5c3b6167f931c51d018d5f95c9978e94a
-      findings: null
+      findings: []
 app: landing

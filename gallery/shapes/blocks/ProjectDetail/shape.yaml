@@ -125,4 +125,14 @@ review:
         not-connected.390: deb7e69dfdf1a758d3ce0ef7441e89d7bc6c24da1ae71c51636b8631b5f1ec9f
         just-rotated.1440: b33345245d589c23084f4520728073af0fcfbb0fe49f1dfd3b26131e570b5856
         just-rotated.390: 81eab5c06b08bcf620bd1f909ae735e53b564d7dd075e2ed5c1b92d8357c3b37
-      findings: null
+      findings:
+        - shape: broken
+          law: contexts/ui/content.md
+          says: 'Bản tiếng Anh: "Probe from the server: Both requests…" viết hoa sau dấu hai chấm, hai câu ghép làm một.'
+          root: page
+          verdict: fixed
+        - shape: broken
+          law: contexts/ui/content.md
+          says: 'Bản tiếng Anh: một thứ có hai tên trên cùng trang, "evidence" ở thông báo và "proof" ở các mục dưới.'
+          root: page
+          verdict: fixed

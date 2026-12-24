@@ -41,4 +41,4 @@ review:
       shots:
         outside.1440: f5783df88653c78ca4d41c54cbad276b58a5bd317e2ba96db25b07ef078e66db
         outside.390: bb13fcdb32d9d7290485b51ae448f244cc947134a8ffcf3981c1b02338fe1bb9
-      findings: null
+      findings: []

@@ -98,4 +98,4 @@ review:
         problems.390: 89c6f1cf38803478b6cc927213d7fde9818eb2e0882de36a5243e36d8d7ba913
         empty.1440: bb809b8b90945175a402b7bcdee27bb4cde6ed5ecace11a1523fcb1940b2221e
         empty.390: 0f83a1d4bc4d770288efc9db6cf4e45ddaea42216c4589f77bcc5b8315524b04
-      findings: null
+      findings: []

@@ -41,7 +41,10 @@ shapes:
       - "đã đăng nhập nhưng chưa Premium: nút Xem Premium"
     at: /essentials/c1/l1
     data: essentials/course-lesson-locked-out
-considered: []
+considered:
+  - option: "Kéo cột đọc của trang giới thiệu sang trái cho thẳng với tiêu đề ở 1440."
+    chosen: false
+    why: "Cột đọc đứng giữa ở bề rộng đọc (measure reading của Grammar), còn tiêu đề và thanh tab chạy theo cả trang vì các tab khác dùng hết bề ngang."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -108,4 +111,10 @@ review:
         intro.390: 9c5a95c35dd1776d584b6c607900d2dc533361d772b708d7fa38b3dddbd6b208
         locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
         locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
-      findings: null
+      findings:
+        - shape: intro
+          law: contexts/ui/presentation.md
+          says: 'Ở 1440 cột đọc lùi vào khoảng 80 px so với tiêu đề và thanh tab.'
+          root: page
+          verdict: kept
+          why: 'Cột đọc đứng giữa ở bề rộng đọc của Grammar; tiêu đề và tab chạy theo cả trang vì các tab khác dùng hết bề ngang.'

@@ -155,4 +155,4 @@ review:
         revoking.390: 454feeba04c452aa5536ff4c093e1d1aaa54848bd1d5db1cfa951678c49255ea
         no-device.1440: 2c226800ffed6ce7cdf10c74466cc7bf6f43efb9b0960c1b00690c908b7618e5
         no-device.390: 1e37f056e890fbf04993d43bb6a8dad8f96a2716e45dbb5f53a3b28b1c40baed
-      findings: null
+      findings: []
