@@ -330,7 +330,6 @@ backup:
   schedule: "30 18 * * *"
   repository: registry.starci.org/next/db-backup
   user: next-backup
-  tagPrefix: ""
   # Room for the copy while it is made.
   space: 5Gi
   # The recipients of this unit in .sops.yaml: the VM can make copies and open none.

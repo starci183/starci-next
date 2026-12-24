@@ -20,7 +20,7 @@ What each one holds:
 - db-migrate holds IDENTITY_DB_URL, COMMERCE_DB_URL, CORE_DB_URL, CAREER_DB_URL, as identity_migrator, commerce_migrator, core_migrator and career_migrator
 - db-bootstrap holds DATABASE_URL (postgres on the same database as db-migrate), CORE_DB_APP_PASSWORD (matches db-app), CORE_DB_READONLY_PASSWORD, IDENTITY_DB_APP_PASSWORD, IDENTITY_DB_READONLY_PASSWORD, COMMERCE_DB_APP_PASSWORD, COMMERCE_DB_READONLY_PASSWORD, CAREER_DB_APP_PASSWORD, and CAREER_DB_READONLY_PASSWORD. Only the bootstrap and grants hooks receive it.
 - registry-deploy holds .dockerconfigjson
-- registry-backup holds REGISTRY_BACKUP_PASSWORD, the login `next-backup` of the registry. Only the backup jobs receive it.
+- registry-backup holds REGISTRY_BACKUP_PASSWORD, the login `next-staging-backup` of the registry. Only the backup jobs receive it.
 
 The API uses CORE_DB_URL as app_be, the migration hook as core_migrator. The schema and pool settings are CORE_DB_SCHEMA, CORE_DB_POOL_MAX and CORE_DB_ACQUIRE_TIMEOUT. The only credential mounted on the database server is POSTGRES_PASSWORD. MinIO and the static-assets job use MINIO_ROOT_USER_FILE and MINIO_ROOT_PASSWORD_FILE from the same namespace-local storage mount. Only statics/ is public. Retain the previous Swarm identities solely for rollback until the owner retires them.
 

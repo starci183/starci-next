@@ -335,7 +335,6 @@ backup:
   schedule: "30 18 * * *"
   repository: ""
   user: ""
-  tagPrefix: ""
   space: 5Gi
   recipients: []
 routes:

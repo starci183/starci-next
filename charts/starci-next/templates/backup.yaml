@@ -127,17 +127,16 @@ template:
             (cd copy && find . -type f ! -name SHA256SUMS -exec sha256sum {} + > SHA256SUMS)
             at=$(date -u +%Y%m%dT%H%M%SZ)
             mv copy "$at"
-            tag="{{ $backup.tagPrefix }}$at"
             tar -cf - "$at" | age{{ range $backup.recipients }} -r {{ . }}{{ end }} -o "$at.tar.age"
             test "$(head -c 21 "$at.tar.age")" = "age-encryption.org/v1"
-            if ! oras push "{{ $backup.repository }}:$tag" "$at.tar.age:application/age" \
+            if ! oras push "{{ $backup.repository }}:$at" "$at.tar.age:application/age" \
               --artifact-type application/vnd.starci.db-backup --username {{ $backup.user }} --password-stdin \
               < /run/app/registry-backup/REGISTRY_BACKUP_PASSWORD > push.log 2>&1; then
-              echo "the copy $tag did not reach the registry:" >&2
+              echo "the copy $at did not reach the registry:" >&2
               tail -n 3 push.log >&2
               exit 1
             fi
-            echo "copied $tag: $(($(stat -c %s "$at.tar.age") / 1024)) KiB sealed"
+            echo "copied $at: $(($(stat -c %s "$at.tar.age") / 1024)) KiB sealed"
         env:
           - {name: HOME, value: /work}
         securityContext: {{ $closed }}

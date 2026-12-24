@@ -30,18 +30,16 @@ After install or upgrade, in both data-only and full modes, the job waits for Mi
 
 ## Backups
 
-[`charts/starci-next/templates/backup.yaml`](../../../charts/starci-next/templates/backup.yaml) makes a copy every night at 18:30 UTC and one before the migrations of each deploy. A copy holds every database and the names of the roles without passwords; the nightly one also holds what people uploaded (avatars). The public files are left out: the `static-assets` image holds them. The copy is sealed with age for the recipients of this unit in `.sops.yaml` and goes to `registry.starci.org/next/db-backup`. Nothing stays on the VM, and neither the VM nor its login `next-backup` can open, replace or remove a copy. The registry removes copies after 14 days.
+[`charts/starci-next/templates/backup.yaml`](../../../charts/starci-next/templates/backup.yaml) makes a copy every night at 18:30 UTC and one before the migrations of each deploy. A copy holds every database and the names of the roles without passwords; the nightly one also holds what people uploaded (avatars). The public files are left out: the `static-assets` image holds them. The copy is sealed with age for the recipients of this unit in `.sops.yaml` and goes to `registry.starci.org/next-staging/db-backup`, apart from production's, with a login of its own. Nothing stays on the VM, and neither the VM nor its login `next-staging-backup` can open, replace or remove a copy. The registry removes copies after 3 days.
 
-- The registry stands on the same server as the VM. What survives the loss of that server is the copy the owner's PC fetches (`backup.pull` of the harness, login `next-backup-read`).
+- The owner's PC fetches production's copies only. Staging's show that the road works before production uses it.
 - If the copy before a deploy cannot be made or sent, the deploy stops before the first migration. On a database without tables there is nothing to copy and it goes on.
-- A failed night is seen on the PC: after some days without a newer copy it warns. The monitor's rule `BackupLate` would say it after 26 hours, but its pushgateway is declared off on this server and the job does not report to it.
-
-Staging shares production's repository, because one robot writes one repository. Its tags begin with `staging-`, and the owner's PC does not fetch those. They show that the road works before production uses it.
+- Nothing reports a failed night yet: `kubectl -n next-staging get jobs` shows the last three failed ones.
 
 To restore into an empty stack (new machine, or a trial):
 
 1. `charts/starci-next/ci/deploy-access/grant.sh` on the machine, then a data-only tag, so that the empty database and the object store run.
-2. On the computer that holds an age key of this unit: `oras pull registry.starci.org/next/db-backup:staging-<time>` as `next-backup-read` (or take the PC's copy), `age -d -i <key file> <file> | tar -x`, and in that folder `sha256sum -c SHA256SUMS`.
+2. On the computer that holds an age key of this unit: `oras pull registry.starci.org/next-staging/db-backup:<time>` as `next-staging-backup-read`, `age -d -i <key file> <file> | tar -x`, and in that folder `sha256sum -c SHA256SUMS`.
 3. The roles: `grep -vE '^(CREATE|ALTER) ROLE postgres\b' roles.sql | kubectl -n next-staging exec -i statefulset/next-staging-db -- psql -U postgres -v ON_ERROR_STOP=1`.
 4. The database: `kubectl -n next-staging exec -i statefulset/next-staging-db -- pg_restore -U postgres --single-transaction --exit-on-error -d starci_next < starci_next.dump`.
 5. The uploads: `mc mirror files <store>/starci-next-staging`, through `kubectl port-forward service/storage 9000` with the login of the Secret `storage`.

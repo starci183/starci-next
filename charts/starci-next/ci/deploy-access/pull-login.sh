@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # pull-login.sh <ssh name of the machine that runs registry.starci.org> [<folder with the password files there>]
 #   charts/starci-next/ci/deploy-access/pull-login.sh registry-host
-# Run by the owner, once, from this repository's folder. The cluster needs two logins of the registry, and the registry made both itself:
+# Run by the owner, once, from this repository's folder. The cluster needs these logins of the registry, and the registry made them itself:
 #   next-pull    fetches the images; it may only read, and only below next/
-#   next-backup  brings the sealed backups to next/db-backup; it can neither remove nor replace one
+#   next-backup, next-staging-backup  bring the sealed backups of prod and staging, each to its own place; they can neither remove nor replace one
 # Their passwords lie on that machine in files only root reads. This takes them from there, tries each at the registry (what it must be able to do, and what it
 # must not) and seals them for staging and prod as .starcistacks/<unit>/app/secrets/registry.enc.yaml and registry-backup.enc.yaml, made for the deploy to
 # read. It shows no password, changes nothing on that machine, needs no age key and commits nothing. Your login there needs sudo without a password.
@@ -21,7 +21,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 way_in "$login"
 # The folder is <data of the registry>.accounts; the registry's data lies in /srv or one folder deeper.
-for robot in next-pull next-backup; do
+for robot in next-pull next-backup next-staging-backup; do
     files="/srv/*.accounts/$robot /srv/*/*.accounts/$robot"
     [ -z "$folder" ] || files="$folder/$robot"
     said=0
@@ -38,7 +38,7 @@ cat "\$found"
 END
     if [ "$said" -eq 3 ]; then
         echo "there is no file $robot in ${folder:-a folder /srv/*.accounts or /srv/*/*.accounts} on that machine: nothing was sealed." >&2
-        if [ "$robot" = next-backup ]; then echo 'The registry makes it once its host file says backups: [{namespace: next, keepDays: 14}] and that was applied.' >&2; fi
+        if [ "$robot" != next-pull ]; then echo "The registry makes it once ${robot%-backup} is declared under backups in the registry's host file and that was applied." >&2; fi
         exit 1
     fi
     [ "$said" -eq 0 ] || { echo "the password of $robot could not be read on that machine: nothing was sealed" >&2; exit 1; }
@@ -55,17 +55,21 @@ must() {
 }
 must next-pull 'cannot read the images' 200 "$registry/v2/next/cli/tags/list"
 must next-pull 'may write to the registry; the cluster must get one that only reads' '401 403' -X POST "$registry/v2/next/cli/blobs/uploads/"
-# Before the first backup the repository does not exist yet: 404 is as good as 200.
-must next-backup 'does not reach the backups' '200 404' "$registry/v2/next/db-backup/tags/list"
-must next-backup 'may write images; the cluster must get one that only brings backups' '401 403' -X POST "$registry/v2/next/cli/blobs/uploads/"
-must next-backup 'may remove a backup' '401 403' -X DELETE "$registry/v2/next/db-backup/manifests/00000000T000000Z"
+for space in next next-staging; do
+    # Before the first backup the repository does not exist yet: 404 is as good as 200.
+    must "$space-backup" 'does not reach its backups' '200 404' "$registry/v2/$space/db-backup/tags/list"
+    must "$space-backup" 'may write images; the cluster must get one that only brings backups' '401 403' -X POST "$registry/v2/$space/cli/blobs/uploads/"
+    must "$space-backup" 'may remove a backup' '401 403' -X DELETE "$registry/v2/$space/db-backup/manifests/00000000T000000Z"
+done
+must next-staging-backup "may write beside production's backups" '401 403' -X POST "$registry/v2/next/db-backup/blobs/uploads/"
 printf '%s' next-pull > "$work/user"
 for unit in staging prod; do
+    if [ "$unit" = staging ]; then backup=next-staging-backup; else backup=next-backup; fi
     # A file of an earlier run is replaced whole: adding to it would need the private key it is sealed for.
     rm -f ".starcistacks/$unit/app/secrets/registry.enc.yaml" ".starcistacks/$unit/app/secrets/registry-backup.enc.yaml"
     npx --no-install starci app secret set --env "$unit/app" registry REGISTRY_PULL_USER REGISTRY_PULL_PASSWORD \
         --from-file REGISTRY_PULL_USER="$work/user" --from-file REGISTRY_PULL_PASSWORD="$work/next-pull"
-    npx --no-install starci app secret set --env "$unit/app" registry-backup REGISTRY_BACKUP_PASSWORD --from-file REGISTRY_BACKUP_PASSWORD="$work/next-backup"
+    npx --no-install starci app secret set --env "$unit/app" registry-backup REGISTRY_BACKUP_PASSWORD --from-file REGISTRY_BACKUP_PASSWORD="$work/$backup"
 done
-echo 'done: both logins can do what they are for and no more. Next the four sealed files (registry and registry-backup of staging and prod) are committed together with'
+echo 'done: each login can do what it is for and no more. Next the four sealed files (registry and registry-backup of staging and prod) are committed together with'
 echo 'images.registry.pullSecret and the registry-backup Secret in .starcistacks/application-stacks.yaml.'
