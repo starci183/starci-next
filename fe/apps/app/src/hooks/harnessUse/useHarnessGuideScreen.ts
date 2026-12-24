@@ -144,6 +144,7 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
         notRunCount: (count) => t("notRunCount", { count }),
         conditionCount: (count) => t("conditionCount", { count }),
         fix: t("fix"),
+        failing: (title) => t("failing", { title }),
         never: t("never"),
         when: (iso) => t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
     }

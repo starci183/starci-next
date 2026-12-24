@@ -13,6 +13,8 @@ export interface HarnessGuideOutlineEntry {
 export interface HarnessGuideProbeView {
     readonly id: string
     readonly title: string
+    /** The title said as a verdict: a failing condition reads "not met: <title>", any other its title. */
+    readonly headline: string
     readonly detail: string
     readonly outcome: string
     readonly state: InlineStatusState | undefined

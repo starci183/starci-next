@@ -78,7 +78,7 @@ const FixingNotice = (props: FixingNoticeProps) => (
                 key={probe.id}
                 tone="negative"
                 urgency="polite"
-                title={probe.title}
+                title={probe.headline}
                 {...(probe.detail === "" ? {} : { description: probe.detail })}
                 isLoading={props.isLoading}
                 {...(probe.fixHref === "" ? {} : { action: { label: probe.fixLabel, href: probe.fixHref } })}
