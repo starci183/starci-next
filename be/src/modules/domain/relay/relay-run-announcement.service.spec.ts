@@ -2,6 +2,7 @@ import { Test } from "@nestjs/testing"
 import { builder, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { BUS, type MessageBus } from "@modules/integrations/bus"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+import { LOGGER, type Logger } from "@modules/platform/logging"
 import type { RelayEventEntity } from "./persistence/entities/relay-event.entity"
 import { RelayRunAnnouncementService } from "./relay-run-announcement.service"
 
@@ -42,14 +43,16 @@ const build = async () => {
     const em = mockEntityManager()
     const transaction = fakeTransaction(em)
     const bus = mock<MessageBus>({ publish: jest.fn().mockResolvedValue(undefined) })
+    const logger = mock<Logger>()
     const moduleRef = await Test.createTestingModule({
         providers: [
             RelayRunAnnouncementService,
             { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: BUS, useValue: bus },
+            { provide: LOGGER, useValue: logger },
         ],
     }).compile()
-    return { service: moduleRef.get(RelayRunAnnouncementService), em, transaction, bus }
+    return { service: moduleRef.get(RelayRunAnnouncementService), em, transaction, bus, logger }
 }
 
 describe("RelayRunAnnouncementService announce", () => {
@@ -107,7 +110,7 @@ describe("RelayRunAnnouncementService announce", () => {
 
 describe("RelayRunAnnouncementService announceStored", () => {
     it("tells the results already stored under the same keys, so it may run twice", async () => {
-        const { service, em, transaction, bus } = await build()
+        const { service, em, transaction, bus, logger } = await build()
         const page = [relayEventRow(), relayDoctorRow()]
         queueQueryBuilders(em, [{ getMany: page }, { getMany: page }])
 
@@ -117,5 +120,6 @@ describe("RelayRunAnnouncementService announceStored", () => {
         const keys = bus.publish.mock.calls.map((call) => call[2])
         expect(keys.slice(0, 2)).toEqual(keys.slice(2))
         expect(transaction.commits).toBe(2)
+        expect(logger.info).toHaveBeenLastCalledWith("relay.stored_runs_announced", { told: 2 })
     })
 })

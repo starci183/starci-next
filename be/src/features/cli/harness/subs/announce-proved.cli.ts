@@ -3,7 +3,7 @@ import { HarnessProvedAnnouncementService } from "@modules/domain/harness"
 
 @SubCommand({
     name: "announce-proved",
-    description: "Tell career again every harness build learners have proved",
+    description: "Tell career again every harness build learners have proved (safe to run again)",
 })
 /**
  * `cli harness announce-proved`: publishes every build proved by the attested CI runs already stored, so career makes the CV items
@@ -14,7 +14,7 @@ export class AnnounceProvedCli extends CommandRunner {
         super()
     }
 
-    /** Announces the stored proof. */
+    /** Announces and counts the stored proof. */
     async run(): Promise<void> {
         await this.announcements.announceStored()
     }

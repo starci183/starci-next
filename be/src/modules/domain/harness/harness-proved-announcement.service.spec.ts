@@ -2,6 +2,7 @@ import { Test } from "@nestjs/testing"
 import { fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { BUS, type MessageBus } from "@modules/integrations/bus"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { LOGGER, type Logger } from "@modules/platform/logging"
 import type { HarnessProofRow } from "./harness.contracts"
 import type { StoredBuild } from "./harness-progress.policy"
 import { HarnessProvedAnnouncementService } from "./harness-proved-announcement.service"
@@ -40,15 +41,17 @@ const build = async () => {
     reads.storedBuilds.mockResolvedValue([BUILD])
     reads.proofs.mockImplementation((learnerId: string) => Promise.resolve([proofOf(learnerId === LEARNER)]))
     const bus = mock<MessageBus>({ publish: jest.fn().mockResolvedValue(undefined) })
+    const logger = mock<Logger>()
     const moduleRef = await Test.createTestingModule({
         providers: [
             HarnessProvedAnnouncementService,
             { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: HarnessReadService, useValue: reads },
             { provide: BUS, useValue: bus },
+            { provide: LOGGER, useValue: logger },
         ],
     }).compile()
-    return { service: moduleRef.get(HarnessProvedAnnouncementService), em, transaction, reads, bus }
+    return { service: moduleRef.get(HarnessProvedAnnouncementService), em, transaction, reads, bus, logger }
 }
 
 describe("HarnessProvedAnnouncementService announce", () => {
@@ -79,12 +82,13 @@ describe("HarnessProvedAnnouncementService announce", () => {
 
 describe("HarnessProvedAnnouncementService announceStored", () => {
     it("tells every proof already stored, one transaction per learner", async () => {
-        const { service, em, transaction, bus } = await build()
+        const { service, em, transaction, bus, logger } = await build()
         queueQueryBuilders(em, [{ getRawMany: [{ learnerId: LEARNER }, { learnerId: OTHER }] }])
 
         await expect(service.announceStored()).resolves.toEqual({ learners: 2, proved: 1 })
 
         expect(transaction.commits).toBe(2)
+        expect(logger.info).toHaveBeenCalledWith("harness.proved-announced", { learners: 2, proved: 1 })
         expect(bus.publish).toHaveBeenCalledTimes(1)
     })
 })

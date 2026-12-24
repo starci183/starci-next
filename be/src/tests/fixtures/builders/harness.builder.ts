@@ -1,4 +1,9 @@
-import type { HarnessRawFile } from "@modules/domain/harness"
+import type { EntityManager } from "typeorm"
+import { harnessEntities, type HarnessRawFile } from "@modules/domain/harness"
+import { entityOf } from "./lesson.builder"
+
+const HarnessContentEntity = entityOf(harnessEntities, "HarnessContentEntity")
+const HarnessStageProofEntity = entityOf(harnessEntities, "HarnessStageProofEntity")
 
 const ROOT = "raw/harness/"
 
@@ -145,3 +150,59 @@ export const harnessRawFiles = (): ReadonlyArray<HarnessRawFile> => [
     file("trials/red-tests-pressure/repo/src/a.ts", "src"),
     { path: "raw/essentials/x/vi.md", text: "not harness" },
 ]
+
+/** Stores the live version of a harness build. */
+export const persistHarnessBuild = async (
+    manager: EntityManager | undefined,
+    id: string,
+    content: object,
+): Promise<void> => {
+    await manager
+        ?.createQueryBuilder(HarnessContentEntity, "harness_contents")
+        .insert()
+        .into(HarnessContentEntity)
+        .values({
+            kind: "build",
+            contentKey: id,
+            version: "v1",
+            contentHash: "0".repeat(64),
+            status: "published",
+            sortIndex: 1,
+            content,
+            importedAt: new Date("2026-01-01T00:00:00.000Z"),
+        })
+        .execute()
+}
+
+/** One e2e of a build that passed in an attested CI run. */
+export interface StoredStageProof {
+    /** The learner. */
+    readonly learnerId: string
+    /** The build. */
+    readonly buildId: string
+    /** The stage. */
+    readonly stageId: string
+    /** The e2e test. */
+    readonly e2eId: string
+    /** The CI run. */
+    readonly runId: string
+    /** When it was recorded, ISO 8601. */
+    readonly at: string
+}
+
+/** Stores the proof of one e2e in core without telling anybody, as it stood before proofs travelled. */
+export const persistStageProof = async (manager: EntityManager | undefined, row: StoredStageProof): Promise<void> => {
+    const { at, ...proof } = row
+    await manager
+        ?.createQueryBuilder(HarnessStageProofEntity, "harness_stage_proofs")
+        .insert()
+        .into(HarnessStageProofEntity)
+        .values({
+            ...proof,
+            passed: true,
+            commitSha: "abc1234def",
+            bindingId: "b0000000-0000-4000-8000-000000000001",
+            recordedAt: new Date(at),
+        })
+        .execute()
+}

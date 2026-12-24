@@ -62,7 +62,7 @@ const build = async (
     held: HarnessBuildBindingEntity | null = bindingOf(),
     raws: ReadonlyArray<ReadonlyArray<unknown>> = [[{ e2e_id: "a" }], [{ e2e_id: "b" }]],
 ) => {
-    const em = mockEntityManager()
+    const em = mockEntityManager({ update: [HarnessBuildBindingEntity, { affected: 1 }] })
     em.findOne.mockResolvedValue(held)
     const transaction = fakeTransaction(em)
     const builders = queueQueryBuilders(

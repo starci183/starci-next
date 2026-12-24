@@ -3,10 +3,12 @@ import type { EntityManager } from "typeorm"
 import { HarnessResultRecordedEvent, LessonRunRecordedEvent } from "@modules/events/career"
 import { BATCH_ROWS, InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectEventBus, type MessageBus } from "@modules/platform/event-bus"
+import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { eachInOrder } from "@modules/platform/primitives"
 import { RelayEventEntity } from "./persistence/entities/relay-event.entity"
 import { HARNESS_RESULT_SLOTS, harnessWhyOf, isHarnessTask } from "./relay-harness.policy"
 import { lessonIdOfTask } from "./relay-lesson-manifest.policy"
+import { RelayLogEvent } from "./relay.log-events"
 
 @Injectable()
 /**
@@ -19,6 +21,7 @@ export class RelayRunAnnouncementService {
     constructor(
         @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectEventBus() private readonly bus: MessageBus,
+        @InjectLogger() private readonly logger: Logger,
     ) {}
 
     /** Publishes the fact of one stored relay event in the transaction given; answers whether there was one. */
@@ -62,9 +65,11 @@ export class RelayRunAnnouncementService {
         return true
     }
 
-    /** Tells every /harness and lesson result already stored, one transaction per page; answers how many it told. */
-    announceStored(): Promise<number> {
-        return this.announceAfter(null)
+    /** Tells every /harness and lesson result already stored, one transaction per page; answers, and logs, how many it told. */
+    async announceStored(): Promise<number> {
+        const told = await this.announceAfter(null)
+        this.logger.info(RelayLogEvent.StoredRunsAnnounced, { told })
+        return told
     }
 
     /** One page of results after the one given, then the pages that follow. */

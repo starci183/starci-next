@@ -3,10 +3,12 @@ import type { EntityManager } from "typeorm"
 import { HarnessBuildProvedEvent } from "@modules/events/learning"
 import { BATCH_ROWS, InjectEntityManagerOf } from "@modules/platform/database"
 import { InjectEventBus, type MessageBus } from "@modules/platform/event-bus"
+import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { eachInOrder } from "@modules/platform/primitives"
 import { buildProvedOf } from "./harness-build-proved.policy"
 import type { StoredBuild } from "./harness-progress.policy"
 import { HarnessReadService } from "./harness-read.service"
+import { HarnessLogEvent } from "./harness.log-events"
 import { HarnessStageProofEntity } from "./persistence/entities/harness-stage-proof.entity"
 
 /** What a run of the announcement over the stored proof told. */
@@ -34,6 +36,7 @@ export class HarnessProvedAnnouncementService {
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         private readonly reads: HarnessReadService,
         @InjectEventBus() private readonly bus: MessageBus,
+        @InjectLogger() private readonly logger: Logger,
     ) {}
 
     /** Publishes the fact in the transaction given when the build is proved; answers whether it was. */
@@ -46,9 +49,11 @@ export class HarnessProvedAnnouncementService {
         return true
     }
 
-    /** Tells every proved build of every learner with a stored proof, one transaction per learner. */
+    /** Tells every proved build of every learner with a stored proof, one transaction per learner, and logs how many there were. */
     async announceStored(): Promise<HarnessProvedAnnouncement> {
-        return this.announceAfter(null, await this.reads.storedBuilds())
+        const report = await this.announceAfter(null, await this.reads.storedBuilds())
+        this.logger.info(HarnessLogEvent.ProvedAnnounced, { ...report })
+        return report
     }
 
     /** One page of learners after the one given, then the pages that follow. */
