@@ -28,7 +28,8 @@ parts:
     actions:
       - Tạo mã
   new-token:
-    title: "Mã hiện một lần: cảnh báo, nút sao chép và nút Tôi đã lưu mã"
+    title: "Mã hiện một lần: tiêu đề, lời dặn, ô sao chép và nút chính Tôi đã lưu mã; lúc này nút Tạo mã ở đầu
+      trang là nút viền"
     actions:
       - Sao chép
       - Tôi đã lưu mã
@@ -124,23 +125,23 @@ review:
             hỏi lại (1440 và 390). Thu hồi không lấy lại được: nút phải mang màu nguy hiểm và mở hộp hỏi lại
             nói mã nào ngừng.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: just-created
           law: CTA-4
           says: Ba nút Thu hồi trong danh sách mã cũng là nút xám và rút mã ngay, không hỏi lại, kể cả mã Claude
             vừa tạo ở hàng cuối.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: just-created
           law: CTA-1
           says: Mã mới chỉ hiện một lần đang chờ được lưu, nhưng nút tím duy nhất vẫn là Tạo mã ở đầu trang;
             ở 390 nó còn đứng trên cả thẻ mã mới, còn Tôi đã lưu mã là nút xám. Việc đang chờ giữ nút chính,
             lúc đó Tạo mã là nút viền.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: just-created
           law: contexts/grammars/core/look.md
           says: Ô chứa mã mới trong thẻ cảnh báo là ô trắng trên nền thẻ trắng, chỉ còn một viền rất mờ (1440
             và 390). Ô đứng trong mặt trắng phải có nền xám.
           root: grammar
-          verdict: open
+          verdict: fixed

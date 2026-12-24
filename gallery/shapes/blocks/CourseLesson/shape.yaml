@@ -83,4 +83,4 @@ review:
           says: Dòng cuối cột Bài lab ghi Sửa một file tới khi cả 6 ca đều qua, trong khi tab Kiến trúc của
             chính bài này nói Bạn sửa 3 file. Số file viết cứng trong câu, không lấy theo bài.
           root: page
-          verdict: open
+          verdict: fixed

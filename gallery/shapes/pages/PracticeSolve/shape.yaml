@@ -126,10 +126,11 @@ review:
           says: 'Nút Về mã khởi đầu ở đầu ô làm bài xoá hết mã đang viết ngay khi bấm, không hỏi lại và không
             có đường lấy lại (1440 và 390). Bấm nhầm là mất bài: phải hỏi lại trước khi thay mã.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: workspace
           law: LAYOUT-8
           says: Hàng Gợi ý ở 1440 là chữ trần trên nền xám, ở 390 lại là thẻ trắng như mọi mục gập khác của
             ứng dụng. Một nhóm hàng bấm được phải đứng trong một mặt trắng ở cả hai khổ.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên hàng Gợi ý đứng trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."

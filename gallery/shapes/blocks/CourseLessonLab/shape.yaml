@@ -186,17 +186,17 @@ review:
           says: Năm bước relay sẽ làm chưa chạy bước nào mà cả năm vòng tròn đều màu cam cảnh báo; ở trang Nộp
             bài và Tổng kết việc chưa làm là vòng xám. Chưa có gì phải lưu ý thì vòng phải xám.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: submit
           law: CONTENT-1
           says: 'Bảng Bước × loại lỗi in mã thô: charge, reserve, notify, timeout, duplicate (cả submit-passed),
             trong khi ứng dụng đã có chữ Trừ tiền, Tạo reservation, Request tới hai lần. Dữ liệu mẫu dùng mã
             mà ứng dụng không có chữ.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: setup
           law: contexts/ui/content.md
           says: Câu dưới lệnh ghép máy nói Mã dùng một lần nhưng lệnh là starci-relay pair idempotency, tên
             bài chứ không phải mã. Dữ liệu mẫu phải có một mã trông như mã.
           root: page
-          verdict: open
+          verdict: fixed

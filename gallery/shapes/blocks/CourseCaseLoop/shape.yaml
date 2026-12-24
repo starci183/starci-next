@@ -135,10 +135,11 @@ review:
             ở đầu trang và tab Ca sự cố vẫn bấm vào được; loop-failing cũng nói vậy về Tổng kết. Lời nói trang
             bị khoá trong khi trang không khoá.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: loop
           law: contexts/grammars/core/look.md
           says: Ô lệnh starci-relay case run nằm trong thẻ trắng mà nền cũng trắng, chỉ còn một viền rất mờ
             (cả ba hình, 1440 và 390); ô trong mặt trắng phải nền xám như ô gh repo clone ở trang Nộp bài.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: CopyField trong thẻ trắng. Đã sửa ở 96af2a736 cho bản 1.0.30, chờ chụp lại trên bản đó."

@@ -35,7 +35,7 @@ parts:
   nut-hien-hai-o:
     title: hai nút hiện mật khẩu
   o-dieu-khoan:
-    title: ô đồng ý điều khoản (chưa tích thì nút Đăng ký khoá)
+    title: ô đồng ý điều khoản (chưa tích mà bấm Đăng ký thì ô báo còn thiếu)
   nut-dang-ky:
     title: nút Đăng ký
   moi-dang-nhap:
@@ -144,10 +144,11 @@ review:
           says: Nút Đăng ký ở cuối thẻ mờ và khoá khi ô điều khoản chưa tích, ở cả 390 và 1440, và trên hình
             không có chữ nào nói còn thiếu gì; luật là nút vẫn đứng rõ, bấm vào thì báo ở ô còn thiếu.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: sign-up
           law: CTA-2
           says: 'Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
             nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được.'
           root: page
           verdict: open
+          why: "Chờ chủ dự án: chưa có trang điều khoản và trang quyền riêng tư để dẫn tới."

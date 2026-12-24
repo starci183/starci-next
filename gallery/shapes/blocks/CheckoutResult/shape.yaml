@@ -22,13 +22,13 @@ parts:
   facts-until:
     title: Bảng đơn có thêm Premium đến ngày nào
   unlocked:
-    title: Dấu hoàn tất Premium đã mở và nút Mở Dự án
+    title: Thông báo thành công Premium đã mở, nút Mở Dự án nằm trong thông báo
     actions:
       - Mở Dự án
   failed-alert:
     title: Cảnh báo thanh toán không thành công
   retry-button:
-    title: Nút Thử lại
+    title: Nút Thử lại nằm trong cảnh báo
     actions:
       - Thử lại
   no-order:
@@ -121,16 +121,17 @@ review:
             mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ này.'
           root: page
           verdict: open
+          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."
         - shape: closed
           law: CTA-1
           says: Nút Thử lại đứng rời dưới thẻ báo lỗi, giữa thẻ và bảng đơn, như một lệnh của trang; lối ra
             khỏi chỗ hỏng phải là nút đặc nằm trong chính thẻ báo lỗi.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: active
           law: contexts/ui/situations.md
           says: Tin trả tiền xong, Premium đã mở, vẽ bằng thông báo trống (biểu tượng xám, chữ giữa trang) là
             hình của chỗ chưa có gì, trong khi đang chờ và không thành của cùng trang đứng sát lề trái. Một
             kết quả trong trang là Alert báo thành công, kèm nút Mở Dự án.
           root: page
-          verdict: open
+          verdict: fixed

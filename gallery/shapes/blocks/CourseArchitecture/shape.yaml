@@ -114,4 +114,4 @@ review:
             chú giải ngay trên nó ghi mũi tên đứt xanh là Messages, mũi tên chấm là database, và mũi tên từ
             Frontend không có số. Câu này chỉ đúng với mũi tên liền có số.
           root: page
-          verdict: open
+          verdict: fixed

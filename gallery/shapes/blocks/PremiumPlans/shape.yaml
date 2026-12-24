@@ -117,4 +117,4 @@ review:
             nó chỉ là lời giới thiệu giá (1440 và 390, cả bốn hình có gói). Màu trạng thái không dùng để quảng
             cáo: nhãn này phải là chip trung tính hoặc chữ thường.'
           root: page
-          verdict: open
+          verdict: fixed

@@ -19,7 +19,7 @@ parts:
     place: open
   action:
     title: Nút đi tiếp
-    shows: Mở Dự án, Thử lại, Tạo đơn mới hoặc Về trang Học.
+    shows: Mở Dự án, Thử lại, Tạo đơn mới hoặc Về trang Học; đơn đã xong hay không thành thì nút nằm trong thông báo.
     why: Đúng một nút theo trạng thái.
     place: open
     actions:
@@ -77,4 +77,4 @@ review:
             và 390), là hình của chỗ chưa có gì. Một kết quả trong trang là Alert báo thành công, kèm nút Mở
             Dự án.
           root: page
-          verdict: open
+          verdict: fixed

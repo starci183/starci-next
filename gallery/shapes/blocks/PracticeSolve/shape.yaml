@@ -19,8 +19,8 @@ parts:
     title: "ô đề: đề bài; Ví dụ gồm khối đầu vào và đầu ra, mỗi khối có nút Copy; hàng Gợi ý gập kèm số
       đã mở"
   editor-pane:
-    title: "ô làm bài: tiêu đề Bài làm của bạn, nút Về mã khởi đầu, ô chọn ngôn ngữ, câu về máy chấm, ô
-      mã"
+    title: "ô làm bài: tiêu đề Bài làm của bạn, ô chọn ngôn ngữ, câu về máy chấm, ô mã, nút đỏ Về mã
+      khởi đầu dưới ô mã"
   verdict-band:
     title: dải kết quả chấm trên cùng
   test-results:
@@ -41,7 +41,7 @@ parts:
   submission-rows:
     title: "mỗi lần nộp: tên bài, số test và giờ nộp, nhãn kết quả"
   submissions-none:
-    title: dấu trống, một câu, nút viền Viết bài nộp đầu tiên
+    title: dấu trống, một câu, nút chính Viết bài nộp đầu tiên
   solution-title:
     title: tiêu đề Lời giải mẫu
   solution-tradeoff:
@@ -66,7 +66,7 @@ shapes:
     at: /practice/two-sum
     data: practice/practice-solve-solving
   judged:
-    title: Đã có kết quả chấm, chưa đạt
+    title: Vừa chạy thử, đạt 1/2 ví dụ
     has:
       - breadcrumb
       - title-limits
@@ -77,8 +77,7 @@ shapes:
       - editor-pane
       - test-results
     covers:
-      - chạy thử
-      - sai đáp án
+      - bài nộp sai đáp án (chỉ có số test, không có đầu vào và đầu ra)
       - quá thời gian
       - lỗi khi chạy
       - đang chấm
@@ -126,7 +125,6 @@ shapes:
     has:
       - breadcrumb
       - title-limits
-      - run-submit
       - tabs
       - submissions-title
       - submissions-none
@@ -159,7 +157,10 @@ shapes:
         bài"
     at: /practice/two-sum
     data: practice/practice-solve-solution-open
-considered: []
+considered:
+  - option: "Hình đã có kết quả là một lần chạy thử, không phải một bài nộp."
+    chosen: true
+    why: "Máy chủ chỉ trả đầu vào và đầu ra cho lần chạy thử; điều phối đồng ý 2026-12-24."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -190,14 +191,14 @@ review:
             có đường lấy lại, lại là nút xám đứng sát ô chọn ngôn ngữ (1440 và 390). Bấm nhầm là mất bài: phải
             hỏi lại trước khi thay mã.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: judged
           law: contexts/ui/content.md
           says: Mã trong ô là return 0 nhưng kết quả ghi chương trình in ra 4, và Ví dụ 1 cần ra 49 vẫn Đạt.
             Cùng mã đó ở hình Accepted qua 4/4 test, ở hình lỗi biên dịch lại báo SyntaxError. Dữ liệu mẫu phải
             có mã khớp với kết quả.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: judged
           law: LAYOUT-8
           says: Danh sách Kết quả ở 390 nằm trong thẻ trắng, các khối mã có viền lồng bên trong, còn ở 1440
@@ -205,10 +206,11 @@ review:
             trắng ở 390. Một thứ phải giữ một hình ở mọi khổ.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên danh sách và hàng Gợi ý đứng trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."
         - shape: submissions-empty
           law: CTA-1
           says: Chưa nộp bài nào mà nút tím vẫn là Nộp bài ở đầu trang, bấm là gửi mã đang không hiện trên màn,
             còn việc nên làm, Viết bài nộp đầu tiên, là nút xám. Khi danh sách trống, nút chính thuộc về thông
             báo trống.
           root: page
-          verdict: open
+          verdict: fixed

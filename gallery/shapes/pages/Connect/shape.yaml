@@ -114,4 +114,4 @@ review:
             ngay, không hỏi lại (1440 và 390). Thu hồi không lấy lại được: nút phải mang màu nguy hiểm và mở
             hộp hỏi lại nói mã nào ngừng.'
           root: page
-          verdict: open
+          verdict: fixed
