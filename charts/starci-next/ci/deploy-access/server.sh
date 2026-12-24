@@ -1,14 +1,14 @@
 #!/bin/sh
-# server.sh <grant|check|revoke> <staging|prod> [--dry-run] [--harden-ssh]: run as root ON the k3s machine by grant.sh, check.sh and revoke.sh.
+# server.sh <grant|check|check-done|revoke> <staging|prod> [--dry-run] [--harden-ssh]: run as root ON the k3s machine by grant.sh, check.sh and revoke.sh.
 # grant (with ci.pub, operator.pub and deployer.yaml beside it) makes the Linux user, the namespace, the rights inside it and the user's own kubeconfig;
 # running it again renews the two keys. revoke takes the user, its keys and its rights away; the namespace and everything that runs in it stay.
-# check says whether the SSH server takes passwords or root, and changes nothing.
+# check (with once.pub beside it) says whether the SSH server takes passwords or root, and lets that one key in for ten minutes; check-done takes it out again.
 # --dry-run looks and prints what would be done. It prints no secret: the output is the machine's PUBLIC host keys, messages go to stderr.
 set -eu
 umask 077
 here=$(cd "$(dirname "$0")" && pwd)
 action=${1:-} unit=${2:-} dry='' harden=''
-case "$action:$unit" in grant:staging | grant:prod | check:staging | check:prod | revoke:staging | revoke:prod) shift 2 ;; *) echo 'usage: server.sh <grant|check|revoke> <staging|prod> [--dry-run] [--harden-ssh]' >&2; exit 2 ;; esac
+case "$action:$unit" in grant:staging | grant:prod | check:staging | check:prod | check-done:staging | check-done:prod | revoke:staging | revoke:prod) shift 2 ;; *) echo 'usage: server.sh <grant|check|check-done|revoke> <staging|prod> [--dry-run] [--harden-ssh]' >&2; exit 2 ;; esac
 for flag in "$@"; do case "$flag" in --dry-run) dry=1 ;; --harden-ssh) harden=1 ;; *) echo "unknown: $flag" >&2; exit 2 ;; esac; done
 ns=next-$unit
 user=deploy-$ns
@@ -22,6 +22,23 @@ stop() { say "STOP: $*"; exit 1; }
 [ -r "$admin" ] || stop "$admin is not there: is this the k3s machine?"
 k() { KUBECONFIG=$admin kubectl "$@"; }
 exists() { id "$user" >/dev/null 2>&1; }
+# Takes every one-time key of check.sh out of the user's keys; the two real ones stay.
+forget_once() {
+    keys=$(getent passwd "$user" | cut -d: -f6)/.ssh/authorized_keys
+    awk '$NF != "check-once"' "$keys" > "$keys.new"
+    chown "$user:$user" "$keys.new"
+    mv "$keys.new" "$keys"
+}
+
+if [ "$action" = check-done ]; then
+    if exists; then
+        forget_once
+        say "the one-time key of the check is gone; $user has $(wc -l < "$keys") keys"
+    else
+        say "there is no user $user, so no key to take out"
+    fi
+    exit 0
+fi
 
 if [ "$action" = revoke ]; then
     if [ -n "$dry" ]; then
@@ -60,6 +77,10 @@ sshd -T >/dev/null 2>&1 || stop 'sshd does not tell its settings (sshd -T)'
 loose=$(open_doors)
 if [ "$action" = check ]; then
     [ -z "$loose" ] || { say 'the SSH server of this machine must be set to:'; printf '%s\n' "$loose" | sed 's/^/    /' >&2; }
+    exists || stop "there is no user $user: run grant.sh first"
+    forget_once
+    # It may do no more than the two real keys, and is worth nothing after ten minutes even if nobody takes it out.
+    printf 'restrict,expiry-time="%s" %s check-once\n' "$(date -d '+10 minutes' +%Y%m%d%H%M)" "$(cut -d' ' -f1,2 "$here/once.pub")" >> "$keys"
     cat /etc/ssh/ssh_host_*_key.pub
     [ -z "$loose" ] || exit 1
     exit 0
