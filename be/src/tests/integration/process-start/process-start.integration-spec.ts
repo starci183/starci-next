@@ -1,7 +1,5 @@
-import { EnvSource } from "@modules/platform/config"
-import { LoggingModule } from "@modules/platform/logging"
 import { PROCESSES, startProcess } from "../../world/process-start.client"
-import { processEnvironmentOf, type AppWiring } from "../../world/test-apps.options"
+import { runEnvironment } from "../../world/run-environment.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /**
@@ -9,18 +7,11 @@ import { useTestWorld } from "../../world/use-test-world"
  * storage of the run. A module world registers its own platform, so it cannot see a module that a real process forgot.
  */
 describe("process-start: every process of the back end (integration)", () => {
-    let environment = new EnvSource({})
-    useTestWorld({
-        modules: [
-            (w: AppWiring) => {
-                environment = processEnvironmentOf(w)
-                return LoggingModule.register({})
-            },
-        ],
-    })
+    const environment = runEnvironment()
+    useTestWorld({ modules: [environment.module] })
 
     it.each(PROCESSES)("starts %s", async (name) => {
-        const consumers = await startProcess(name, environment)
+        const consumers = await startProcess(name, environment.current())
         expect(consumers.length > 0).toBe(name.endsWith("-worker"))
     })
 })
