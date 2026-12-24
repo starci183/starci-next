@@ -47,7 +47,7 @@ describe("project CI attestation (integration)", () => {
     it("attests only a run whose token names the bound repository, its commit and its run, and keeps the rest practice", async () => {
         const learnerId = ids.next()
         await persistPremium(w.db(), learnerId)
-        const { project, ciSecret } = await w.projects().create({ learnerId, ...CREATE })
+        const { project, ciSecret } = await w.projects().create({ learnerId, ...CREATE, repoUrl: null })
 
         await deliver(ciSecret, project.id, "gh-1", worldOidcTokenOf("learner/clinic", "abc1234", "gh-1"))
         const bound = await w.repositories().set({ learnerId, projectId: project.id, repository: "learner/clinic" })

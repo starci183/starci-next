@@ -1,6 +1,6 @@
 import { fakeIds } from "@starci/jest-preset"
 import { persistPremium } from "../../fixtures/builders/commerce-ledger.builder"
-import { projectModules, useProjectWorld } from "../../world/project-world.options"
+import { projectModules, soundAppOf, useProjectWorld } from "../../world/project-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 const CREATE = {
@@ -42,15 +42,18 @@ describe("projects fixes (integration)", () => {
         const refused = await w.probeRuns().run(learnerId, project.id)
         const afterRefused = await w.reads().get(lookup)
 
-        w.probes().reply = { ok: true, status: 200, headers: { "x-request-id": "r" }, body: "" }
+        w.probes().answer = soundAppOf()
         const answered = await w.probeRuns().run(learnerId, project.id)
         const afterAnswered = await w.reads().get(lookup)
 
         expect(refused.passed).toBe(false)
-        expect(refused.results.every((result) => result.reason === "target-refused")).toBe(true)
+        const sent = refused.results.filter((result) => !result.reason.startsWith("needs-"))
+        expect(sent.map((result) => result.probeId)).toEqual(expect.arrayContaining(["health", "readiness"]))
+        expect(sent.every((result) => result.reason === "target-refused")).toBe(true)
         expect(afterRefused.practisingConceptCount).toBe(0)
         expect(afterRefused.milestones.every((milestone) => milestone.provedCount === 0)).toBe(true)
-        expect(answered.results.length).toBeGreaterThan(0)
+        expect(answered.passed).toBe(true)
+        expect(afterAnswered.practisingConceptCount).toBe(1)
         expect(afterAnswered.lastProbeRun).not.toBeNull()
     })
 
