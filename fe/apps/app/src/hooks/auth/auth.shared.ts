@@ -1,4 +1,5 @@
 import { authErrorKey, EMAIL_PATTERN, PASSWORD_MIN_LENGTH } from "@starci/auth/client"
+import type { SyntheticEvent } from "react"
 
 /** The three ways the sign-in screen takes a learner in: password sign-in, sign-up, and a password reset by emailed link. */
 export type AuthMode = "signIn" | "signUp" | "forgot"
@@ -12,12 +13,19 @@ export type SocialProvider = "google" | "github"
 /** One-off notices above the form. */
 export type AuthNotice = "signedOut" | "passwordReset" | "linkResent" | "notConfirmed" | "socialFailed" | "unavailable"
 
-/** The fields of the details form that are wrong as submitted, each by its flag. */
-export type WrongFields = {
-    readonly email: boolean
+/** The submit of a form as Grammar hands it over: the values, and the event that knows the form. */
+export type FormSubmit = (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
+
+/** What is wrong with a new password and its confirmation, each under the name of its field. */
+export type WrongNewPassword = {
     readonly password: boolean
-    readonly mismatch: boolean
-    readonly terms: boolean
+    readonly confirm: "missing" | "mismatch" | undefined
+}
+
+/** The fields of the details form that are wrong as submitted, each under the name of its field. */
+export type WrongFields = WrongNewPassword & {
+    readonly email: boolean
+    readonly acceptTerms: boolean
 }
 
 /** Why the form refuses, by the stable error code of the answer; the screen words each from the catalog. */
@@ -78,17 +86,46 @@ export const fieldOf = (input: FormData, name: string): string => {
 /** The address of the form as the doors take it. */
 export const emailOf = (form: FormData): string => fieldOf(form, "email").trim().toLowerCase()
 
+/** The names of the fields that are wrong. */
+const wrongNamesOf = (wrong: Partial<WrongFields>): ReadonlyArray<string> =>
+    Object.entries(wrong)
+        .filter(([, fault]) => fault !== false && fault !== undefined)
+        .map(([name]) => name)
+
+/** The confirmation of a new password: left empty, or not the same as the password. */
+const confirmFaultOf = (password: string, confirm: string): WrongNewPassword["confirm"] => {
+    if (confirm === "") return "missing"
+    return confirm === password ? undefined : "mismatch"
+}
+
+/** What is wrong with a new password and its confirmation; undefined when they may be sent. */
+export const wrongNewPasswordOf = (form: FormData): WrongNewPassword | undefined => {
+    const password = fieldOf(form, "password")
+    const wrong = { password: !passwordFits(password), confirm: confirmFaultOf(password, fieldOf(form, "confirm")) }
+    return wrongNamesOf(wrong).length > 0 ? wrong : undefined
+}
+
 /** What is wrong in the form of a mode, every field at once so one submit shows all that needs fixing; undefined when it may be sent. */
 export const wrongFieldsOf = (mode: AuthMode, form: FormData): WrongFields | undefined => {
-    const password = fieldOf(form, "password")
     const isSignUp = mode === "signUp"
+    const newPassword = isSignUp ? wrongNewPasswordOf(form) : undefined
     const wrong: WrongFields = {
         email: !EMAIL_PATTERN.test(emailOf(form)),
-        password: isSignUp ? !passwordFits(password) : mode === "signIn" && password === "",
-        mismatch: isSignUp && password !== fieldOf(form, "confirm"),
-        terms: isSignUp && !form.has("acceptTerms"),
+        password: newPassword?.password === true || (mode === "signIn" && fieldOf(form, "password") === ""),
+        confirm: newPassword?.confirm,
+        acceptTerms: isSignUp && !form.has("acceptTerms"),
     }
-    return Object.values(wrong).includes(true) ? wrong : undefined
+    return wrongNamesOf(wrong).length > 0 ? wrong : undefined
+}
+
+/**
+ * Puts the reader in the first wrong field of a refused submit. Grammar's `Form` does this only when the browser judges the fields
+ * (`validationBehavior="native"`), which words them in the browser's language; these forms judge and word their fields themselves.
+ */
+export const focusFirstWrong = (form: HTMLFormElement, wrong: Partial<WrongFields>): void => {
+    const names = wrongNamesOf(wrong)
+    const first = Array.from(form.elements).find((field) => names.includes(field.getAttribute("name") ?? ""))
+    if (first instanceof HTMLElement) first.focus()
 }
 
 /** The seconds the learner waits before the emailed link can be sent again. */

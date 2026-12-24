@@ -9,11 +9,13 @@ import {
     emailOf,
     failurePatch,
     fieldOf,
+    focusFirstWrong,
     startState,
     wrongFieldsOf,
     type AuthMode,
     type AuthNotice,
     type AuthState,
+    type FormSubmit,
     type SocialProvider,
 } from "./auth.shared"
 
@@ -33,7 +35,7 @@ type AuthPanelInput = {
 type AuthPanelHook = {
     readonly state: AuthState
     readonly pending: boolean
-    readonly submitDetails: (input: FormData) => void
+    readonly submitDetails: FormSubmit
     readonly resend: () => void
     readonly chooseAnotherEmail: () => void
     readonly switchMode: (mode: AuthMode) => void
@@ -70,12 +72,12 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
                 : failurePatch(failure.code),
         )
     }
-    const submitDetails = (form: FormData): void => {
+    const submitDetails: FormSubmit = (form, event) => {
         const email = emailOf(form)
         const password = fieldOf(form, "password")
         const wrong = wrongFieldsOf(state.mode, form)
         patch({ problem: wrong === undefined ? undefined : { kind: "fields", ...wrong }, notice: undefined })
-        if (wrong !== undefined) return
+        if (wrong !== undefined) return focusFirstWrong(event.currentTarget, wrong)
         if (state.mode === "signUp") void send("signup", { email, password, language }, email)
         else if (state.mode === "forgot") void send("forgot", { email, language }, email)
         else void signIn(email, password)

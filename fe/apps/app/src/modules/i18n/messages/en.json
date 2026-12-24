@@ -142,6 +142,7 @@
                 "email": "Enter a valid email address.",
                 "password": "The password needs {min} to {max} characters.",
                 "passwordMissing": "Enter your password.",
+                "confirmMissing": "Confirm your password.",
                 "mismatch": "The passwords do not match.",
                 "terms": "Accept the terms to sign up."
             },

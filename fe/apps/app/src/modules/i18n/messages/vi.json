@@ -142,6 +142,7 @@
                 "email": "Hãy nhập địa chỉ email hợp lệ.",
                 "password": "Mật khẩu cần từ {min} đến {max} ký tự.",
                 "passwordMissing": "Hãy nhập mật khẩu.",
+                "confirmMissing": "Hãy nhập lại mật khẩu.",
                 "mismatch": "Mật khẩu nhập lại chưa khớp.",
                 "terms": "Hãy đồng ý điều khoản để đăng ký."
             },

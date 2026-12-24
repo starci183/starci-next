@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl"
 import type { AuthNewLinkFormView, AuthNewLinkNotice } from "@starci-next/ui"
+import type { FormSubmit } from "./auth.shared"
 import { useNewLink, type NewLinkOutcome } from "./useNewLink"
 
 /** What useNewLinkForm answers: the form of a new link in words, and its submit. */
-type NewLinkFormHook = { readonly form: AuthNewLinkFormView; readonly submit: (input: FormData) => void }
+type NewLinkFormHook = { readonly form: AuthNewLinkFormView; readonly submit: FormSubmit }
 
 /** The notice of a request for a new link: sent, or why it did not go; none while nothing was asked or the address itself is wrong. */
 const noticeOf = (

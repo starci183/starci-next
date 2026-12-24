@@ -1,6 +1,6 @@
 import { AuthPasswordLength } from "../AuthPasswordLength"
 import type { AuthDetailsLabels, AuthDetailsShape } from "./types"
-import { Button, Checkbox, Cluster, Form, Input, Stack, Text, TextAction } from "@starci/grammar/common"
+import { Button, Checkbox, Cluster, Form, Input, Stack, Text, TextAction, type FormProps } from "@starci/grammar/common"
 
 export type { AuthDetailsLabels } from "./types"
 
@@ -16,7 +16,7 @@ type AuthDetailsFormProps = {
     readonly passwordError: string | undefined
     readonly confirmError: string | undefined
     readonly termsError: string | undefined
-    readonly onSubmit: (input: FormData) => void
+    readonly onSubmit: NonNullable<FormProps["onSubmit"]>
     /** How many characters of the new password the reader has typed, for the length gauge. */
     readonly passwordCount: number
     readonly onPasswordChange: (count: number) => void
