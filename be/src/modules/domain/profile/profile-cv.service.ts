@@ -13,6 +13,7 @@ import {
     isUniqueViolation,
     publicNameOf,
 } from "./profile-cv.policy"
+import { InjectProfileExperience, type ProfileExperienceSource } from "./profile-experience.port"
 import type { CvLinkParams, CvLinkView, CvVisibilityParams, PublicCvParams, PublicCvView } from "./profile.contracts"
 import { ProfileLearnerEntity } from "./persistence/entities/profile-learner.entity"
 import { ProfileService } from "./profile.service"
@@ -32,6 +33,7 @@ export class ProfileCvService {
         @InjectEntityManagerOf("identity") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly profiles: ProfileService,
+        @InjectProfileExperience() private readonly experience: ProfileExperienceSource,
     ) {}
 
     /** The CV link of a learner; the first read makes the slug. */
@@ -58,10 +60,11 @@ export class ProfileCvService {
             where: { cvSlug: params.slug, cvPublic: true },
         })
         if (row === null) throw new ProfileError({ code: ProfileErrorCode.CvNotFound })
+        const lines = await this.experience.getPublicLines({ learnerId: row.learnerId, locale: params.locale })
         return {
             displayName: publicNameOf(row.displayName, row.accountName),
             avatarUrl: row.avatarKey === null ? null : await this.profiles.avatarUrlOf(row.avatarKey),
-            lines: [],
+            lines: [...lines],
         }
     }
 
@@ -118,12 +121,12 @@ export class ProfileCvService {
         if (!stored) throw new ProfileError({ code: ProfileErrorCode.CvNotFound })
     }
 
-    private viewOf(row: CvLearnerWithSlug): CvLinkView {
+    private async viewOf(row: CvLearnerWithSlug): Promise<CvLinkView> {
         return {
             slug: row.cvSlug,
             path: cvPathOf(row.cvSlug),
             isPublic: row.cvPublic,
-            verifiedCount: 0,
+            verifiedCount: await this.experience.getVerifiedCount(row.learnerId),
         }
     }
 

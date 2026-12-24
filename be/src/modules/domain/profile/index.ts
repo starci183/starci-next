@@ -11,6 +11,8 @@
  * - `ProfileCvService`: the CV link (`link` makes a slug once from the display or account name; `setVisibility` makes the CV public)
  *   and `publicCv(slug, locale)`, the verified lines the learner shows publicly (PROFILE_CV_NOT_FOUND for a private or unknown CV).
  *
+ * What StarCi verified is read through `ProfileExperienceSource`, a required port: the app binds the read model of its own database.
+ *
  * The object store is a port (`AvatarStorePort`) the app binds; without one an upload is PROFILE_AVATAR_UNAVAILABLE and the profile
  * shows no avatar. The goal path is read from the path capability, never copied.
  */
