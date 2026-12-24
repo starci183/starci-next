@@ -1,11 +1,14 @@
 import { Test } from "@nestjs/testing"
-import { FakeClock, mockEntityManager, type MockEntityManager } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mockEntityManager, type MockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
-import { LessonCatalogProjection } from "./lesson-catalog.projection"
+import type { LessonCatalogGrading } from "@modules/events/learning"
+import { LessonCatalogProjection, type RecomputeLessonCatalogParams } from "./lesson-catalog.projection"
 import { LessonCatalogProjectionEntity } from "./lesson-catalog.projection-entity"
 
 const NOW = new Date("2026-11-08T10:00:00.000Z")
+/** When learning last changed the lesson. */
+const STATED_AT = "2026-11-08T09:00:00.000Z"
 const EVENT_ID = "22222222-2222-4222-8222-222222222222"
 
 const build = async (em: MockEntityManager) => {
@@ -19,6 +22,15 @@ const build = async (em: MockEntityManager) => {
     return moduleRef.get(LessonCatalogProjection)
 }
 
+const GRADING: LessonCatalogGrading = {
+    implementation: "typescript",
+    outcomes: { vi: [{ id: "o1", text: "Guards vi" }], en: [{ id: "o1", text: "Guards" }] },
+    rubric: {
+        vi: [{ id: "c1", criterion: "Criterion vi", expectedEvidence: "evidence vi", misconception: "wrong idea vi" }],
+        en: [{ id: "c1", criterion: "Criterion", expectedEvidence: "evidence", misconception: "wrong idea" }],
+    },
+}
+
 const row = (lessonId: string, titles: Readonly<Record<string, string>>): LessonCatalogProjectionEntity =>
     Object.assign(new LessonCatalogProjectionEntity(), {
         id: "33333333-3333-4333-8333-333333333333",
@@ -29,25 +41,42 @@ const row = (lessonId: string, titles: Readonly<Record<string, string>>): Lesson
         difficulty: "medium",
         titles,
         status: "published",
+        grading: GRADING,
         sourceEventId: null,
+        statedAt: new Date(STATED_AT),
         updatedAt: NOW,
     })
 
-describe("LessonCatalogProjection recomputeCatalog", () => {
-    it("upserts the catalog row keyed by lesson, stamped with the clock", async () => {
-        const em = mockEntityManager({ upsert: [LessonCatalogProjectionEntity, {}] })
-        const projection = await build(em)
+const fact = (overrides: Partial<RecomputeLessonCatalogParams> = {}): RecomputeLessonCatalogParams => ({
+    lessonId: "lesson-1",
+    version: "v2",
+    topic: "http",
+    category: "backend",
+    difficulty: "medium",
+    titles: { en: "Caching" },
+    status: "published",
+    grading: GRADING,
+    updatedAt: STATED_AT,
+    sourceEventId: EVENT_ID,
+    ...overrides,
+})
 
-        await projection.recomputeCatalog({
-            lessonId: "lesson-1",
-            version: "v2",
-            topic: "http",
-            category: "backend",
-            difficulty: "medium",
-            titles: { en: "Caching" },
-            status: "published",
-            sourceEventId: EVENT_ID,
-        })
+/** A projection whose lesson is held as given; the lock's two function calls answer a hash. */
+const writing = async (held: LessonCatalogProjectionEntity | null) => {
+    const em = mockEntityManager({
+        findOne: [LessonCatalogProjectionEntity, held],
+        upsert: [LessonCatalogProjectionEntity, {}],
+    })
+    em.query.mockResolvedValue([{ hashtextextended: "1" }])
+    fakeTransaction(em)
+    return { em, projection: await build(em) }
+}
+
+describe("LessonCatalogProjection recomputeCatalog", () => {
+    it("upserts the catalog row keyed by lesson, with the time of the fact and stamped with the clock", async () => {
+        const { em, projection } = await writing(null)
+
+        await projection.recomputeCatalog(fact())
 
         expect(em.upsert).toHaveBeenCalledWith(
             LessonCatalogProjectionEntity,
@@ -59,30 +88,34 @@ describe("LessonCatalogProjection recomputeCatalog", () => {
                 difficulty: "medium",
                 titles: { en: "Caching" },
                 status: "published",
+                grading: GRADING,
                 sourceEventId: EVENT_ID,
+                statedAt: new Date(STATED_AT),
                 updatedAt: NOW,
             },
             ["lessonId"],
         )
     })
 
-    it("stores no source event as null", async () => {
-        const em = mockEntityManager({ upsert: [LessonCatalogProjectionEntity, {}] })
-        const projection = await build(em)
+    it("does not bring an older version back when its fact arrives late", async () => {
+        const { em, projection } = await writing(row("lesson-1", { en: "Caching" }))
 
-        await projection.recomputeCatalog({
-            lessonId: "lesson-1",
-            version: "v3",
-            topic: "http",
-            category: "backend",
-            difficulty: "hard",
-            titles: {},
-            status: "superseded",
-        })
+        await projection.recomputeCatalog(fact({ version: "v1", updatedAt: "2026-11-01T09:00:00.000Z" }))
+
+        expect(em.upsert).not.toHaveBeenCalled()
+    })
+
+    it.each([
+        ["keeps the grading facts of the same version", "v2", GRADING],
+        ["does not lend another version the old grading facts", "v3", null],
+    ])("when a fact brings none, %s", async (_name, version, grading) => {
+        const { em, projection } = await writing(row("lesson-1", { en: "Caching" }))
+
+        await projection.recomputeCatalog(fact({ version, grading: null, sourceEventId: null }))
 
         expect(em.upsert).toHaveBeenCalledWith(
             LessonCatalogProjectionEntity,
-            expect.objectContaining({ status: "superseded", sourceEventId: null }),
+            expect.objectContaining({ version, grading, sourceEventId: null }),
             ["lessonId"],
         )
     })
@@ -159,18 +192,48 @@ describe("LessonCatalogProjection getLessons", () => {
     })
 })
 
+describe("LessonCatalogProjection find", () => {
+    it("answers the lesson with its outcomes and its language", async () => {
+        const held = row("a", { vi: "A vi", en: "A en" })
+        const projection = await build(mockEntityManager({ findOne: [LessonCatalogProjectionEntity, held] }))
+
+        await expect(projection.find({ id: "a", locale: "en" })).resolves.toEqual({
+            id: "a",
+            title: "A en",
+            implementation: "typescript",
+            learningOutcomes: GRADING.outcomes.en,
+        })
+    })
+
+    it("answers null, never a lesson that teaches nothing, while its grading facts have not arrived", async () => {
+        const held = Object.assign(row("a", {}), { grading: null })
+        const projection = await build(mockEntityManager({ findOne: [LessonCatalogProjectionEntity, held] }))
+
+        await expect(projection.find({ id: "a", locale: "en" })).resolves.toBeNull()
+    })
+})
+
 describe("LessonCatalogProjection getRubric", () => {
     const lesson = { id: "a", version: "v2", title: "A", topicId: "http" }
 
-    it("is empty until the rubric projection is populated", async () => {
-        const projection = await build(mockEntityManager())
+    it("answers the rubric of the lesson in the locale", async () => {
+        const projection = await build(mockEntityManager({ findOne: [LessonCatalogProjectionEntity, row("a", {})] }))
 
-        await expect(projection.getRubric({ lesson, locale: "en" })).resolves.toEqual({ criteria: [] })
+        await expect(projection.getRubric({ lesson, locale: "en" })).resolves.toEqual({ criteria: GRADING.rubric.en })
+    })
+
+    it.each([
+        ["the lesson is not known", null],
+        ["its grading facts have not arrived", Object.assign(row("a", {}), { grading: null })],
+    ])("answers null, never an empty rubric, when %s", async (_case, held) => {
+        const projection = await build(mockEntityManager({ findOne: [LessonCatalogProjectionEntity, held] }))
+
+        await expect(projection.getRubric({ lesson, locale: "en" })).resolves.toBeNull()
     })
 
     it("answers the port alias rubricOf through getRubric", async () => {
-        const projection = await build(mockEntityManager())
+        const projection = await build(mockEntityManager({ findOne: [LessonCatalogProjectionEntity, row("a", {})] }))
 
-        await expect(projection.rubricOf({ lesson, locale: "vi" })).resolves.toEqual({ criteria: [] })
+        await expect(projection.rubricOf({ lesson, locale: "vi" })).resolves.toEqual({ criteria: GRADING.rubric.vi })
     })
 })

@@ -8,7 +8,7 @@ const build = async (): Promise<NoLessonsClient> => {
 }
 
 describe("NoLessonsClient", () => {
-    it("answers an empty lesson map and an empty rubric when no projection is bound", async () => {
+    it("answers an empty lesson map and no known rubric when no projection is bound", async () => {
         const client = await build()
         const catalog: CatalogParams = { locale: "vi" }
         const rubric: RubricRequest = {
@@ -19,6 +19,6 @@ describe("NoLessonsClient", () => {
         const lessons = await client.lessons(catalog)
 
         expect(lessons.size).toBe(0)
-        await expect(client.rubricOf(rubric)).resolves.toEqual({ criteria: [] })
+        await expect(client.rubricOf(rubric)).resolves.toBeNull()
     })
 })

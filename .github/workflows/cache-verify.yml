@@ -161,7 +161,7 @@ jobs:
         run: |
           set -euo pipefail
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          images=("identity-api be/apps/identity-api/Dockerfile false" "commerce-api be/apps/commerce-api/Dockerfile false" "commerce-worker be/apps/commerce-worker/Dockerfile false" "learning-api be/apps/learning-api/Dockerfile false" "learning-worker be/apps/learning-worker/Dockerfile false" "career-api be/apps/career-api/Dockerfile false" "career-worker be/apps/career-worker/Dockerfile false" "cli be/apps/cli/Dockerfile false" "app fe/apps/app/Dockerfile false")
+          images=("identity-api be/apps/identity-api/Dockerfile false" "identity-worker be/apps/identity-worker/Dockerfile false" "commerce-api be/apps/commerce-api/Dockerfile false" "commerce-worker be/apps/commerce-worker/Dockerfile false" "learning-api be/apps/learning-api/Dockerfile false" "learning-worker be/apps/learning-worker/Dockerfile false" "career-api be/apps/career-api/Dockerfile false" "career-worker be/apps/career-worker/Dockerfile false" "cli be/apps/cli/Dockerfile false" "app fe/apps/app/Dockerfile false")
           read -r name file args <<<"${images[RANDOM % ${#images[@]}]}"
           {
             echo "name=$name"; echo "file=$file"; echo "args=$args"

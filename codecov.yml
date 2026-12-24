@@ -95,7 +95,9 @@ component_management:
         - "be/src/modules/projections/core-disabled-accounts/**"
         - "be/src/modules/projections/learner-entitlements/**"
         - "be/src/modules/projections/lesson-catalog/**"
+        - "be/src/modules/projections/lesson-progress/**"
         - "be/src/modules/projections/practice-summary/**"
+        - "be/src/modules/projections/profile-experience/**"
         - "be/src/modules/projections/relay-results/**"
     - component_id: tier-b
       name: tier-b
@@ -171,7 +173,9 @@ component_management:
         - "be/src/modules/projections/core-disabled-accounts/**"
         - "be/src/modules/projections/learner-entitlements/**"
         - "be/src/modules/projections/lesson-catalog/**"
+        - "be/src/modules/projections/lesson-progress/**"
         - "be/src/modules/projections/practice-summary/**"
+        - "be/src/modules/projections/profile-experience/**"
         - "be/src/modules/projections/relay-results/**"
       statuses:
         - type: project

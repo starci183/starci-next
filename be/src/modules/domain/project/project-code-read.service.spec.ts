@@ -220,6 +220,14 @@ describe("ProjectCodeReadService read (part 2)", () => {
         expect(noLesson.lessons.rubricOf).not.toHaveBeenCalled()
     })
 
+    it("says the lesson is unavailable, not that it is being written, when its rubric has not arrived", async () => {
+        const { service, lessons, coach } = await build()
+        lessons.rubricOf.mockResolvedValue(null)
+
+        await expect(service.read(PARAMS)).rejects.toMatchObject({ code: "PROJECT_LESSON_UNAVAILABLE" })
+        expect(coach.read).not.toHaveBeenCalled()
+    })
+
     it("stops at the daily cap, which the settings can raise", async () => {
         const capped = await build({ reads: 20 })
         const raised = await build({ reads: 20 }, { codeReadsPerDay: 21 })

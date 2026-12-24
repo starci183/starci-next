@@ -77,6 +77,7 @@ Until a payment pair is real, buying is closed. After filling, deploy the unit a
 | `QUEUE_REDIS_HOST` | BullMQ Redis host |
 | `QUEUE_REDIS_PASSWORD` | BullMQ Redis password |
 | `AUTH_JWKS_URL` | Commerce API and learning API: the sign-in keys, read from identity-api inside the namespace |
+| `CAREER_API_URL` | Learning API: the origin of career-api, asked for the projects and the verified experience of the progress page |
 | `AUTH_JWKS_URI` | Career API: the same address |
 | `PAYOS_CLIENT_ID` | Commerce API and worker payOS channel client id |
 | `SEPAY_MERCHANT_ID` | Commerce API and worker SePay merchant id |

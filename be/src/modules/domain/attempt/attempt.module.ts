@@ -7,6 +7,7 @@ import { AttemptGuestService } from "./attempt-guest.service"
 import { AttemptMarkService } from "./attempt-mark.service"
 import { AttemptOpenerService } from "./attempt-opener.service"
 import { AttemptProgressService } from "./attempt-progress.service"
+import { AttemptProofAnnouncementService } from "./attempt-proof-announcement.service"
 import { AttemptProofService } from "./attempt-proof.service"
 import { AttemptReadService } from "./attempt-read.service"
 import { ATTEMPT_RELAY_RUNS } from "./attempt-relay.port"
@@ -35,6 +36,7 @@ export class AttemptModule extends ConfigurableModuleClass {
                 AttemptReadService,
                 AttemptFairUseService,
                 AttemptProofService,
+                AttemptProofAnnouncementService,
                 AttemptSimulationService,
                 AttemptOpenerService,
                 AttemptMarkService,
@@ -50,6 +52,7 @@ export class AttemptModule extends ConfigurableModuleClass {
                 AttemptReadService,
                 AttemptFairUseService,
                 AttemptProofService,
+                AttemptProofAnnouncementService,
                 AttemptSimulationService,
             ],
         }

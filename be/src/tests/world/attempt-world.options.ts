@@ -14,6 +14,8 @@ import {
 } from "@modules/domain/attempt"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
+import { AppBusModule } from "@modules/integrations/bus"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { RelayResultsProjection } from "@modules/projections/relay-results"
 import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
 import { persistLearningPremium } from "../fixtures/builders/premium-projection.builder"
@@ -75,6 +77,13 @@ export const attemptModules: ReadonlyArray<ModuleFactory> = [
         ...AttemptModule.register({ coach: ScriptedCoachClient, relayRuns: RelayResultsProjection }),
         imports: [{ ...LessonModule.register({}), imports: [EntitlementModule.register({})] }],
     }),
+    () =>
+        AppBusModule.register({
+            isGlobal: true,
+            outboxOnly: true,
+            schema: "public",
+            connection: CORE_ENTITY_MANAGER,
+        }),
 ]
 
 /** What a booted world resolves providers with. */

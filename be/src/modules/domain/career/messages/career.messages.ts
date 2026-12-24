@@ -21,6 +21,7 @@ export const CAREER_MESSAGES: MessageBundle = {
             "Hãy giải xong và đạt Accepted mọi bài của nhóm này trước khi nhận kinh nghiệm.",
         "errors.CAREER_PRACTICE_SOLUTION_VIEWED":
             "Bạn đã xem lời giải mẫu trước khi đạt Accepted ở một bài của nhóm này nên chưa nhận được kinh nghiệm.",
+        "errors.CAREER_LESSON_UNAVAILABLE": "Chưa đọc được nội dung bài Essentials này; hãy thử lại sau.",
         "errors.CAREER_DEV_SEED_DISABLED": "Dữ liệu mẫu kinh nghiệm chỉ chạy được trong môi trường phát triển.",
         "lines.essentials.concept-proved":
             "Áp dụng **<concept>** trong dự án <project> bằng **<language>**: tự viết test bắt được lỗi được gieo sẵn ở bài <lesson> (StarCi Essentials).",
@@ -58,6 +59,7 @@ export const CAREER_MESSAGES: MessageBundle = {
             "Get every problem of this pattern Accepted before you claim its experience.",
         "errors.CAREER_PRACTICE_SOLUTION_VIEWED":
             "You viewed the reference solution of a problem of this pattern before it was Accepted, so its experience cannot be claimed.",
+        "errors.CAREER_LESSON_UNAVAILABLE": "This Essentials lesson cannot be read right now; try again later.",
         "errors.CAREER_DEV_SEED_DISABLED": "The sample experience items run in the development environment only.",
         "lines.essentials.concept-proved":
             "Applied **<concept>** in the <project> project in **<language>**: wrote tests that caught the seeded bug of the <lesson> lesson (StarCi Essentials).",

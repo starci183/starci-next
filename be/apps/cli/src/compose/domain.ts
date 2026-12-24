@@ -33,6 +33,8 @@ import {
     CareerEntitlementsProjection,
     CareerEntitlementsProjectionModule,
 } from "@modules/projections/career-entitlements"
+import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
+import { LessonProgressProjection, LessonProgressProjectionModule } from "@modules/projections/lesson-progress"
 import { CoreDisabledAccountsProjection, CoreDisabledAccountsProjectionModule } from "@modules/projections/core-disabled-accounts"
 import { RelayResultsProjection } from "@modules/projections/relay-results"
 import type { CliAppOptions } from "../cli.options"
@@ -47,6 +49,8 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
     PracticeModule.register({ isGlobal: true }),
     // The project capability's Premium questions are answered by the career database's own entitlement projection, as in career-api.
     CareerEntitlementsProjectionModule.register({ isGlobal: true }),
+    LessonCatalogProjectionModule.register({ isGlobal: true }),
+    LessonProgressProjectionModule.register({ isGlobal: true }),
     ProjectModule.register({ isGlobal: true, entitlement: CareerEntitlementsProjection }),
     ProbeModule.register({ isGlobal: true }),
     // The core database's copy of the disabled accounts, which the mcp and relay token lookups ask.
@@ -57,12 +61,14 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
     StreakModule.register({ isGlobal: true }),
     NotificationModule.register({ isGlobal: true }),
     ReviewModule.register({ isGlobal: true }),
-    // The experience engine for `cli career`: its essentials producer reads the attempts, and the development seed is enabled only by CAREER_DEV_SEED.
+    // The experience engine for `cli career`: its essentials producer reads the lessons and the proofs of the career database, and the development seed is enabled only by CAREER_DEV_SEED.
     AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
     CareerModule.register({
         isGlobal: true,
         devSeed: options.career.devSeed,
         entitlement: CareerEntitlementsProjection,
+        lessons: LessonCatalogProjection,
+        progress: LessonProgressProjection,
     }),
     // The announcer of `cli account announce-disabled`, over the identity database; it refuses a run where that database is not declared.
     AccountStandingModule.register({ isGlobal: true }),

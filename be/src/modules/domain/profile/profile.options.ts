@@ -1,4 +1,5 @@
 import type { Type } from "@nestjs/common"
+import type { ProfileExperienceSource } from "./profile-experience.port"
 import type { AvatarStorePort } from "./profile-store.port"
 
 /** Options of the profile capability. */
@@ -15,4 +16,6 @@ export interface ProfileOptions {
     readonly uploadTtlSeconds?: number
     /** The object store of avatars; absent, none is configured and an upload is refused as unavailable. */
     readonly store?: Type<AvatarStorePort>
+    /** The read model of verified experience a CV is made of. Required: a CV without it would show an empty one as the truth. */
+    readonly experience: Type<ProfileExperienceSource>
 }

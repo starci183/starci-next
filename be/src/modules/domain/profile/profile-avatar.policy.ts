@@ -34,7 +34,7 @@ const hasControl = (text: string): boolean =>
     [...text].some((character) => (character.codePointAt(0) ?? 0) <= CONTROL_MAX || character.codePointAt(0) === DELETE)
 
 /** Reads the settings from the options, each with its default; a type outside the three images is dropped. */
-export const profileSettingsOf = (options: ProfileOptions): ProfileSettings => ({
+export const profileSettingsOf = (options: Partial<ProfileOptions>): ProfileSettings => ({
     avatarMaxBytes: options.avatarMaxBytes ?? AVATAR_MAX_BYTES_DEFAULT,
     avatarContentTypes: (options.avatarContentTypes ?? Object.keys(AVATAR_EXTENSIONS)).filter(
         (type) => AVATAR_EXTENSIONS[type] !== undefined,

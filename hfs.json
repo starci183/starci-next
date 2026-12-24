@@ -11,7 +11,7 @@
   "databases": {
     "identity": {
       "schema": "identity",
-      "apps": ["identity-api", "cli"],
+      "apps": ["identity-api", "identity-worker", "cli"],
       "roles": { "app": "identity_app" }
     },
     "commerce": {
@@ -72,6 +72,21 @@
           }
         },
         {
+          "name": "identity-worker",
+          "kind": "worker",
+          "boot": {
+            "module": "src/tests/world/kit/identity-worker-boot.ts",
+            "factory": "bootRoot",
+            "env": {
+              "IDENTITY_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
+              "IDENTITY_DB_SCHEMA": "identity",
+              "BUS_TRANSPORT": "nats",
+              "BUS_NATS_SERVERS": "nats://127.0.0.1:4222"
+            },
+            "timeoutMs": 60000
+          }
+        },
+        {
           "name": "commerce-api",
           "kind": "api",
           "boot": {
@@ -115,6 +130,7 @@
               "CORE_DB_URL": "postgresql://app_be@127.0.0.1:5432/postgres",
               "CORE_DB_SCHEMA": "public",
               "AUTH_JWT_ISSUER": "https://api.fixture.example",
+              "CAREER_API_URL": "http://127.0.0.1:3004",
               "STORAGE_ENDPOINT": "http://127.0.0.1:9000",
               "STORAGE_REGION": "us-east-1",
               "STORAGE_BUCKET": "fixture",

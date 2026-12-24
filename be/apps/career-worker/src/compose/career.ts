@@ -21,6 +21,7 @@ import {
     CareerEntitlementsProjectionModule,
 } from "@modules/projections/career-entitlements"
 import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
+import { LessonProgressProjection, LessonProgressProjectionModule } from "@modules/projections/lesson-progress"
 import { PracticeSummaryProjection, PracticeSummaryProjectionModule } from "@modules/projections/practice-summary"
 import { CareerDisabledAccountsProjectionModule } from "@modules/projections/career-disabled-accounts"
 import type { CareerWorkerOptions } from "../career-worker.options"
@@ -45,6 +46,8 @@ export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule
         entitlement: CareerEntitlementsProjection,
         notifier: BusNotifierClient,
         practice: PracticeSummaryProjection,
+        lessons: LessonCatalogProjection,
+        progress: LessonProgressProjection,
     }),
     ProjectModule.register({
         isGlobal: true,
@@ -58,6 +61,7 @@ export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule
         streak: BusStreakClient,
     }),
     ProbeModule.register({ isGlobal: true, ...options.probe }),
+    LessonProgressProjectionModule.register({ isGlobal: true }),
 ]
 
 /** The error kind tables of the career-worker domain and integration capabilities. */
