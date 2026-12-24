@@ -4,16 +4,20 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ .Release.Name }}-cli
-  labels: &labels
+  labels:
     app.kubernetes.io/name: cli
     app.kubernetes.io/instance: {{ .Release.Name }}
 spec:
   replicas: 1
   selector:
-    matchLabels: *labels
+    matchLabels:
+      app.kubernetes.io/name: cli
+      app.kubernetes.io/instance: {{ .Release.Name }}
   template:
     metadata:
-      labels: *labels
+      labels:
+        app.kubernetes.io/name: cli
+        app.kubernetes.io/instance: {{ .Release.Name }}
     spec:
       automountServiceAccountToken: false
       imagePullSecrets: [{name: registry-deploy}]

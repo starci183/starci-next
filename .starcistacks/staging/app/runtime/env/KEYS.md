@@ -1,6 +1,11 @@
 # next-staging configuration
 
-The service and job keys below are namespace-local Kubernetes Secrets. Provision them before the chart upgrade. No credential is embedded in the values file.
+The service and job keys below are namespace-local Kubernetes Secrets. No credential is embedded in the values file. They come from two places:
+
+- The deploy makes the ones declared under `deploy.k3s.secrets` in [application-stacks.yaml](../../../../application-stacks.yaml) from the sealed files.
+- [`grant.sh`](../../../../../charts/starci-next/ci/deploy-access/grant.sh) makes `db-admin`, `db-app`, `db-migrate` and `db-bootstrap` once, on the machine, with random passwords. They are in no file and nobody has seen them. Never seal a copy: a deploy would put it back after a `rotate-login`. A new machine gets new ones, before the database is restored there.
+
+What each one holds:
 
 - db-app holds IDENTITY_DB_URL, COMMERCE_DB_URL, CORE_DB_URL, CAREER_DB_URL, as identity_app, commerce_app, app_be and career_app
 - auth holds AUTH_JWT_PRIVATE_KEY

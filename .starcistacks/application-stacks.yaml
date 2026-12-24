@@ -584,11 +584,17 @@ environments:
         kubeconfig: /etc/starci/kube/next-staging.yaml
         values:
           - infra/k3s/values.yaml
-        # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
+        # Sealed here, made into Secrets by the deploy; payos, sepay and ai still hold stand-ins (KEYS.md "Chờ điền"). The four db-* Secrets are not here:
+        # charts/starci-next/ci/deploy-access/grant.sh makes them on the machine and nobody sees them. A sealed copy would undo every rotate-login.
         secrets:
           - {name: payos, member: payos, keys: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY]}
           - {name: sepay, member: sepay, keys: [SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]}
           - {name: ai, member: ai, keys: [OPENROUTER_API_KEY]}
+          - {name: storage, member: storage, keys: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]}
+          - {name: auth, member: auth, keys: [AUTH_JWT_PRIVATE_KEY]}
+          - {name: google, member: google, keys: [GOOGLE_CLIENT_SECRET]}
+          - {name: github, member: github, keys: [GITHUB_CLIENT_SECRET]}
+          - {name: relay, member: relay, keys: [RELAY_MANIFEST_SIGNING_KEY]}
         preflight:
           image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
           probes:
@@ -669,11 +675,18 @@ environments:
         kubeconfig: /etc/starci/kube/next-prod.yaml
         values:
           - infra/k3s/values.yaml
-        # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
+        # Sealed here, made into Secrets by the deploy; payos, sepay and ai still hold stand-ins (KEYS.md "Chờ điền"). The four db-* Secrets are not here:
+        # charts/starci-next/ci/deploy-access/grant.sh makes them on the machine and nobody sees them. A sealed copy would undo every rotate-login.
         secrets:
           - {name: payos, member: payos, keys: [PAYOS_CHECKSUM_KEY, PAYOS_API_KEY]}
           - {name: sepay, member: sepay, keys: [SEPAY_IPN_SECRET_KEY, SEPAY_SIGNING_SECRET_KEY]}
           - {name: ai, member: ai, keys: [OPENROUTER_API_KEY]}
+          - {name: storage, member: storage, keys: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]}
+          - {name: auth, member: auth, keys: [AUTH_JWT_PRIVATE_KEY]}
+          - {name: google, member: google, keys: [GOOGLE_CLIENT_SECRET]}
+          - {name: github, member: github, keys: [GITHUB_CLIENT_SECRET]}
+          - {name: relay, member: relay, keys: [RELAY_MANIFEST_SIGNING_KEY]}
+          - {name: mail, member: mail, keys: [MAIL_PASSWORD]}
         preflight:
           image: docker.io/library/busybox:1.37@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
           probes:
