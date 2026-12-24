@@ -2602,7 +2602,7 @@
             "diagramTitle": "The architecture on your machine",
             "diagramLabel": "The lab's architecture: its services, databases and the HTTP requests between them",
             "diagramError": "The architecture diagram could not be drawn",
-            "diagramCaption": "Each arrow is a real HTTP request your code sends, numbered in the order it runs. Each database lists the tables it holds; only its own service reads and writes them.",
+            "diagramCaption": "A solid arrow with a number is a real HTTP request your code sends, numbered in the order it runs. Each database lists the tables it holds; only its own service reads and writes them.",
             "diagramCalls": "HTTP request, numbered in the order it runs",
             "diagramData": "A service's own database, with its tables",
             "diagramEdit": "The service with the file you edit",
@@ -2662,7 +2662,7 @@
                 "labMeta": "{services} services · {happy} normal cases · {unhappy} failure cases",
                 "labMore": "+ {count, plural, one {# case} other {# cases}}",
                 "labStart": "Start the setup",
-                "labCaption": "Edit one file until all {total} cases pass",
+                "labCaption": "Edit {files, plural, one {one file} other {# files}} until all {total} cases pass",
                 "architectureTitle": "The system on your machine",
                 "diagramLabel": "Diagram of the lab's services: the frontend sends a request to the entry service, which sends HTTP requests to the others, and each service has its own database",
                 "diagramError": "The diagram could not be drawn",
@@ -2704,8 +2704,8 @@
                 "resetWarning": "Your file is not lost: the relay keeps it on the branch cua-toi-luu-{caseId} before it changes anything.",
                 "happyIntro": "The starting code is wrong in a few small places, the normal cases included. Run each case, see which check is still red, make a small fix in your file and run again until every case passes.",
                 "unhappyIntro": "Each case is a follow-up an interviewer would throw at you. Run it, see what is not right yet, edit your file and run it again until it passes. The next case opens when the one before it passes.",
-                "happyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open Failure cases",
-                "unhappyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the recap",
+                "happyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the first failure case",
+                "unhappyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · the recap tells each case you pass",
                 "timeline": {
                     "title": "What just happened",
                     "kind": {

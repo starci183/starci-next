@@ -348,7 +348,7 @@ export const caseResultOf = (
     }
 }
 
-/** How many cases of the record were never green: what still keeps the next page closed. */
+/** How many cases of the record were never green: what a page that builds on them still misses. */
 export const missingCountOf = (cases: ReadonlyArray<CourseCase>, kind?: CourseLoopKind): number =>
     cases.filter((each) => (kind === undefined || each.kind === kind) && !isEverGreen(each)).length
 
