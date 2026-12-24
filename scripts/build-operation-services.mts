@@ -1,7 +1,8 @@
 // The service that owns each GraphQL operation of the front end, read from the contracts and never written by hand.
 // Run `npm run codegen && node scripts/build-operation-services.mts` after an operation or a contract changed, and commit the map it writes
 // (`src/modules/api/graphql/operation-services.ts` of each app). The map is typed by the documents codegen generates, so the typecheck of the app
-// fails when an operation is missing from it or no longer exists. The owner of an operation is the one service whose contract
+// fails when an operation is missing from it or no longer exists. The production build of the app (next.config.ts) runs this with `--check`, which writes
+// nothing and fails when the map names a wrong owner. The owner of an operation is the one service whose contract
 // (be/contracts/<service>-api/schema.graphql) accepts the whole document. No owner, or two of them, fails the command: nothing falls back to a default.
 import fs from "node:fs"
 import path from "node:path"
@@ -11,6 +12,7 @@ import { buildSchema, Kind, validate, type DocumentNode, type GraphQLSchema } fr
 // Every path below is read from the repository root, whatever folder it is started in.
 process.chdir(path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."))
 
+const isCheck = process.argv.includes("--check")
 const CONTRACTS = path.join("be", "contracts")
 const FE_APPS = path.join("fe", "apps")
 const CONTRACT_FOLDER = /^(.+)-api$/u
@@ -114,7 +116,11 @@ for (const app of fs.readdirSync(FE_APPS).sort(byCodeUnit)) {
     }
     const target = path.join(source, "modules", "api", "graphql", "operation-services.ts")
     const owners = [...contracts.keys()].map((service) => `"${service}"`).join(" | ")
-    if (problems.length === 0) fs.writeFileSync(target, mapOf(owners, lines))
+    const map = mapOf(owners, lines)
+    const committed = fs.existsSync(target) ? fs.readFileSync(target, "utf8").replaceAll("\r\n", "\n") : ""
+    if (isCheck && committed !== map)
+        problems.push(`${app}: ${target} is stale; run npm run codegen && node scripts/build-operation-services.mts`)
+    if (!isCheck && problems.length === 0) fs.writeFileSync(target, map)
 }
 if (problems.length > 0) {
     process.stderr.write(`operation services: ${problems.length} problem(s)\n  ${problems.join("\n  ")}\n`)

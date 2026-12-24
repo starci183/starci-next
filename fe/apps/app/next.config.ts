@@ -1,13 +1,22 @@
+import { execFileSync } from "node:child_process"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
+import { PHASE_PRODUCTION_BUILD } from "next/constants"
 
 /** The request config lives in this app's i18n module; next-intl resolves it from the directory the build runs in. */
 const withNextIntl = createNextIntlPlugin("./src/modules/i18n/request.ts")
 
 /** The npm workspace root (three levels above this app): Turbopack resolves the built workspace packages from it, and output tracing is pinned to it. */
 const WORKSPACE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")
+
+/** Refuses to build an app that would send an operation to a service whose contract does not serve it: the committed map is compared with be/contracts. */
+const checkOperationOwners = (): void => {
+    execFileSync(process.execPath, [join(WORKSPACE_ROOT, "scripts", "build-operation-services.mts"), "--check"], {
+        stdio: "inherit",
+    })
+}
 
 /**
  * The links of the emailed mails name the doors of the back end service (`/auth/confirm?token=`, `/auth/reset?token=`) on the web origin
@@ -42,4 +51,7 @@ const nextConfig: NextConfig = {
     redirects: async () => [...mailLinkRedirects(), ...essentialsV2Redirects()],
 }
 
-export default withNextIntl(nextConfig)
+export default (phase: string): NextConfig => {
+    if (phase === PHASE_PRODUCTION_BUILD) checkOperationOwners()
+    return withNextIntl(nextConfig)
+}
