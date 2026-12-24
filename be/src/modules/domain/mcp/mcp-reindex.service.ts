@@ -16,11 +16,18 @@ export class McpReindexService {
         @InjectLogger() private readonly logger: Logger,
     ) {}
 
-    /** Runs both harness and lesson reindexing and records what each corpus embedded, reused, and pruned. */
+    /**
+     * Runs both harness and lesson reindexing and records what each corpus embedded, reused, and pruned, and in one warning how
+     * many chunks were embedded again because Qdrant had lost their vectors.
+     */
     async reindexAll(): Promise<void> {
         const report = await this.harness.reindex()
         const lessons = await this.lessons.reindex()
-        for (const scope of [...report.scopes, ...lessons.scopes]) this.logger.info(McpLogEvent.Reindexed, { ...scope })
+        const scopes = [...report.scopes, ...lessons.scopes]
+        for (const scope of scopes) this.logger.info(McpLogEvent.Reindexed, { ...scope })
+        const restored = scopes.reduce((sum, scope) => sum + scope.restored, 0)
+        // Qdrant had lost vectors the rows still named; they are kept nowhere else, so they were embedded again.
+        if (restored > 0) this.logger.warn(McpLogEvent.ReindexRestored, { restored, scopes: scopes.filter((scope) => scope.restored > 0).length })
         if (report.scopes.length + lessons.scopes.length === 0)
             this.logger.warn(McpLogEvent.ReindexSkipped, { documents: report.documents, lessons: lessons.lessons })
         if (lessons.withoutSource.length > 0)

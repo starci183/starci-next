@@ -15,6 +15,7 @@ describe("McpVectorService", () => {
         const store = mock<McpVectorStore>({
             isConfigured: true,
             known: jest.fn().mockResolvedValue(new Map()),
+            held: jest.fn().mockResolvedValue({ held: new Map(), lost: 0 }),
             put: jest.fn().mockResolvedValue(undefined),
             retag: jest.fn().mockResolvedValue(undefined),
             nearest: jest.fn().mockResolvedValue([]),
@@ -36,7 +37,17 @@ describe("McpVectorService", () => {
             readable: ["free" as const],
         }
         const report = await service.sync(corpus, [{ path: "section/1", line: 1, text: "Outbox invariant" }], true)
-        expect(report).toMatchObject({ scope: "lesson:outbox:en", chunks: 1, embedded: 1, reused: 0, pruned: 0 })
+        expect(report).toMatchObject({ scope: "lesson:outbox:en", chunks: 1, embedded: 1, restored: 0, reused: 0, pruned: 0 })
+        expect(store.held).toHaveBeenCalledTimes(1)
+        expect(store.known).not.toHaveBeenCalled()
+
+        jest.mocked(store.held).mockResolvedValueOnce({ held: new Map(), lost: 1 })
+        const rebuilt = await service.sync(corpus, [{ path: "section/1", line: 1, text: "Outbox invariant" }], true)
+        expect(rebuilt).toMatchObject({ chunks: 1, embedded: 1, restored: 1, reused: 0 })
+
+        await service.search(corpus, [{ path: "section/1", line: 1, text: "Outbox invariant" }], "outbox")
+        expect(store.known).toHaveBeenCalledTimes(1)
+        expect(store.held).toHaveBeenCalledTimes(2)
     })
 
     it("returns null when unconfigured", async () => {
