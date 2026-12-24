@@ -6,7 +6,7 @@ export type {
     SlotLabels,
     SlotRead,
 } from "@starci-next/ui"
-export { DEFAULT_PRACTICE_LANGUAGE, PRACTICE_LANGUAGES } from "./practice"
+export { DEFAULT_PRACTICE_LANGUAGE, PRACTICE_LANGUAGES, PRACTICE_SOLVE_PLACEHOLDER } from "./practice"
 export type {
     PracticeHintView,
     PracticeNextView,
@@ -36,7 +36,7 @@ export type {
     ExperienceClaimView,
     ExperienceListView,
     ExperienceWayView,
-    ReviewerRowView,
+    ReviewQueueLabels,
     ReviewQueueScreenView,
 } from "./experience"
 export type { AppHeaderLanguage, AppHeaderTheme, AppHeaderAccountShape, AppHeaderBaseProps } from "./appHeader"
@@ -48,8 +48,6 @@ export type {
     DevicesPairStep,
     EvidenceChipView,
     EvidenceRunView,
-    ProjectDetailBusy,
-    ProjectDetailFields,
     ProjectDetailLabels,
     ProjectDetailView,
     ProjectMilestoneLabels,
@@ -102,6 +100,7 @@ export type {
     ProgressListView,
     ProgressPageView,
     ProgressRowView,
+    ProgressWaitingView,
     CiRunView,
     CodeReadRubricRow,
     CvPreviewView,
@@ -117,13 +116,10 @@ export type {
     PublicCvSourceView,
     DeviceRow,
     DevicesLabels,
-    DevicesInstallGuide,
+    DevicesRelayGuide,
     DevicesPairBaseProps,
     DevicesRule,
-    DevicesTab,
-    TokenRow,
     PracticeSolveBaseProps,
-    PracticeSolveIssue,
     PracticeSolveView,
 } from "@starci-next/ui"
 export {
@@ -140,12 +136,7 @@ export type {
     CourseLessonScreenView,
     CourseLessonTab,
 } from "./courseLesson"
-export type {
-    ExperienceCardPartProps,
-    ExperienceListActions,
-    ExperienceListBaseProps,
-    ExperienceListLabels,
-} from "./experienceList"
+export type { ExperienceListActions, ExperienceListBaseProps, ExperienceListLabels } from "./experienceList"
 export type {
     HarnessBuildBaseProps,
     HarnessBuildScreenView,
@@ -160,14 +151,37 @@ export type {
     PremiumPlansLabels,
     PremiumPlansShape,
 } from "./premiumPlans"
-export type {
-    ProjectMilestoneBaseProps,
-    ProjectMilestoneData,
-    ProjectMilestoneTableLabels,
-    ProjectMilestoneTallyLabels,
-} from "./projectMilestone"
+export type { ProjectMilestoneBaseProps, ProjectMilestoneData } from "./projectMilestone"
 export type {
     ReviewTodayBaseProps,
+    ReviewTodayLabels,
     ReviewTodayPrimaryAction,
     ReviewTodayScreenView,
 } from "./reviewToday"
+export type { ProjectDetailBaseProps, ProjectDetailPartProps } from "./projectDetail"
+export type { ProjectRowView, ProjectsListBaseProps, ProjectsListData, ProjectsListView } from "./projectsList"
+export type { HarnessPageEmpty, HarnessPageFailure, HarnessPageNotices, HarnessWayBack } from "./harness"
+export type { ConnectAiBaseProps, ConnectAiLabels, ConnectAiToken } from "./connectAi"
+export type {
+    HarnessGuideBaseProps,
+    HarnessGuideDoctorView,
+    HarnessGuideNavItem,
+    HarnessGuidePageView,
+} from "./harnessGuide"
+export type { HarnessTrialItemView, HarnessTrialsBaseProps, HarnessTrialsLabels } from "./harnessTrials"
+export type {
+    HarnessDoctorPanelView,
+    HarnessGuideItemView,
+    HarnessMachineView,
+    HarnessProbeItemView,
+    HarnessUseBaseProps,
+    HarnessUseToolOption,
+    HarnessVerdictView,
+} from "./harnessUse"
+export type { PracticeCatalogBaseProps, PracticeCatalogHeaderAction, PracticePatternItemView } from "./practiceCatalog"
+export type { ProjectChoice, ProjectNewLabels, ProjectNewState, ProjectCreatedView } from "./projectNew"
+export type { EndReviewerQuestion, ReviewQueueActions, ReviewQueueData } from "./reviewQueue"
+export { PROJECT_DETAIL_PLACEHOLDER } from "./projectDetail"
+export { PROJECT_MILESTONE_PLACEHOLDER } from "./projectMilestone"
+export type { HubWords, HubScreen, HubLabelSet } from "./hub"
+export { nextVariantOf, noticeActionOf } from "./courseLesson"

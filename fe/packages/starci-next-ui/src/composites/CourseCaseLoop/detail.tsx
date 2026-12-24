@@ -232,36 +232,29 @@ type RunTimelineProps = { readonly view: CourseRunTimelineView }
 /**
  * "What just happened": what the lab logged during the newest red run, one line per event in time order. Each line leads with Grammar's round
  * 20 step tile (its order; the danger tone on the line where the condition broke), then the service as code and what happened; the small
- * line under it carries the time, the kind, the money and the status. Collapsible, open by default: it is what the red run teaches.
+ * line under it carries the time, the kind, the money and the status. It is what the red run teaches, so it never folds.
  */
 const RunTimeline = (props: RunTimelineProps) => (
-    // Open at first: the story is what a red run teaches; the learner may fold it. (A Disclosure inside the case’s Accordion panel stayed
-    // shut until Grammar 0.64.12 stood it outside the Accordion’s group state; the dev overlay carries that, prod needs the public release.)
-    <Disclosure
-        kind="quiet"
-        headingLevel={4}
-        defaultExpanded
-        title={props.view.title}
-        body={
-            <Stack gap="row">
-                {props.view.events.map((event, index) => (
-                    <Cluster key={event.id} gap="inline" align="start" wrap={false}>
-                        <IconTile step={index + 1} tone={event.isBroken === true ? "danger" : "neutral"} {...ITEM_TILE} />
-                        <Stack gap="identity">
-                            <Text as="p" isStrong={event.isBroken === true}>
-                                {event.service === "" ? null : <Code>{event.service}</Code>}
-                                {event.service === "" ? "" : " "}
-                                {event.text}
-                            </Text>
-                            <Text as="p" role="caption" tone="muted">
-                                {event.meta}
-                            </Text>
-                        </Stack>
-                    </Cluster>
-                ))}
-            </Stack>
-        }
-    />
+    <Stack gap="row">
+        <Text as="p" role="label.item">
+            {props.view.title}
+        </Text>
+        {props.view.events.map((event, index) => (
+            <Cluster key={event.id} gap="inline" align="start" wrap={false}>
+                <IconTile step={index + 1} tone={event.isBroken === true ? "danger" : "neutral"} {...ITEM_TILE} />
+                <Stack gap="identity">
+                    <Text as="p" isStrong={event.isBroken === true}>
+                        {event.service === "" ? null : <Code>{event.service}</Code>}
+                        {event.service === "" ? "" : " "}
+                        {event.text}
+                    </Text>
+                    <Text as="p" role="caption" tone="muted">
+                        {event.meta}
+                    </Text>
+                </Stack>
+            </Cluster>
+        ))}
+    </Stack>
 )
 
 /** What the hint ladder needs. */
@@ -292,7 +285,7 @@ const NextHintAction = (props: NextHintActionProps) => {
     )
 }
 
-/** The hint ladder: each opened level a disclosure (open by default), then the one button that opens the next level. */
+/** The hint ladder: each opened level in the open (the learner asked for it), then the one button that opens the next level. */
 const HintLadder = (props: HintLadderProps) => {
     const next = props.levels.find((each) => each.isNext)
     return (
@@ -300,18 +293,14 @@ const HintLadder = (props: HintLadderProps) => {
             {props.levels
                 .filter((each) => each.isOpen)
                 .map((each) => (
-                    <Disclosure
-                        key={each.level}
-                        kind="quiet"
-                        headingLevel={4}
-                        defaultExpanded
-                        title={each.title}
-                        body={
-                            <Text as="p">
-                                <NarrationText text={each.text} terms={props.marks.get(each.level) ?? []} />
-                            </Text>
-                        }
-                    />
+                    <Stack key={each.level} gap="identity">
+                        <Text as="p" role="label.item">
+                            {each.title}
+                        </Text>
+                        <Text as="p">
+                            <NarrationText text={each.text} terms={props.marks.get(each.level) ?? []} />
+                        </Text>
+                    </Stack>
                 ))}
             <NextHintAction next={next} labels={props.labels} onOpen={props.onOpen} />
         </Stack>

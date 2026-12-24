@@ -8,9 +8,18 @@ import {
     Section,
     Stack,
     type Figure,
+    type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { DeviceGlyph, PathGlyph, PlanGlyph, ProfileCvSection, SlotView, type ProfileCvHandlers } from "@starci-next/ui"
+import {
+    DeviceGlyph,
+    PathGlyph,
+    PlanGlyph,
+    ProfileCvSection,
+    SlotView,
+    type CopiedLine,
+    type ProfileCvHandlers,
+} from "@starci-next/ui"
 import {
     slotFrameOf,
     DEVICES_PLACEHOLDER,
@@ -18,6 +27,7 @@ import {
     IDENTITY_PLACEHOLDER,
     PLAN_PLACEHOLDER,
     type DataSlot,
+    type ProfileDeviceView,
     type ProfileFigure,
     type ProfileHubLabels,
     type ProfileHubViews,
@@ -32,10 +42,12 @@ interface ProfileHubData {
     readonly metaLine: string | undefined
     readonly isSaved: boolean
     readonly isCvLinkBusy: boolean
+    readonly copied: CopiedLine | undefined
 }
 
 interface ProfileHubHandlers extends ProfileCvHandlers {
     readonly devicesCount: (count: number) => string
+    readonly devicesOnline: (count: number) => string
 }
 
 /** Props for {@link ProfileHubBase}. */
@@ -54,13 +66,10 @@ interface FiguresPartProps extends PartProps {
     readonly views: ProfileHubViews
 }
 
-interface GoalSectionProps extends PartProps {
-    readonly slot: DataSlot<ProfileIdentityView>
-}
-
 interface AccountSectionProps extends PartProps {
     readonly views: ProfileHubViews
     readonly devicesCount: (count: number) => string
+    readonly devicesOnline: (count: number) => string
 }
 
 const headerOf = (
@@ -98,16 +107,19 @@ const figureOf = (figure: ProfileFigure): Figure => ({
     ...(figure.href === undefined ? {} : { href: figure.href }),
 })
 
-const devicesDescriptionOf = (
-    count: number,
-    isOnline: boolean | undefined,
-    labels: ProfileHubLabels,
-    formatCount: (count: number) => string,
-): string => {
-    if (isOnline === undefined) return labels.devicesEmpty
-    const status = isOnline ? labels.online : labels.offline
-    return `${formatCount(count)} · ${status}`
+/** How many of the machines are online, true of all of them: every one, some of them by number, or none. */
+const connectionOf = (onlineCount: number, count: number, props: AccountSectionProps): string => {
+    if (onlineCount === 0) return props.labels.offline
+    return onlineCount === count ? props.labels.online : props.devicesOnline(onlineCount)
 }
+
+const devicesDescriptionOf = (devices: ReadonlyArray<ProfileDeviceView>, props: AccountSectionProps): string =>
+    devices.length === 0
+        ? props.labels.devicesEmpty
+        : [
+              props.devicesCount(devices.length),
+              connectionOf(devices.filter((device) => device.isOnline).length, devices.length, props),
+          ].join(" · ")
 
 const FiguresPart = (props: FiguresPartProps) => (
     <SlotView
@@ -139,90 +151,69 @@ const FiguresPart = (props: FiguresPartProps) => (
     />
 )
 
-const GoalSection = (props: GoalSectionProps) => (
-    <SlotView
-        slot={props.slot}
-        placeholder={IDENTITY_PLACEHOLDER}
-        labels={props.slotLabels}
-        onRetry={props.onRetry}
-        render={(identity, isLoading) => (
-            <Section
-                kind="list"
-                title={props.labels.goalTitle}
-                headingLevel={2}
-                isLoading={isLoading}
-                items={[
-                    {
-                        id: "goal",
-                        title: identity.goalTitle ?? props.labels.goalNone,
-                        description: props.labels.goalDescription,
-                        leading: { icon: PathGlyph },
-                        action: {
-                            label: identity.goalTitle === null ? props.labels.goalChoose : props.labels.goalChange,
-                            href: props.labels.goalHref,
-                        },
-                        actionPlacement: "end",
-                    },
-                ]}
-                empty={null}
-            />
-        )}
-    />
-)
+/** A row whose read is still out, failed or settled: the value in words, or that it could not be read with its own retry. */
+const rowOf = <T,>(
+    slot: DataSlot<T>,
+    placeholder: T,
+    props: AccountSectionProps,
+    row: (value: T) => ListRowData,
+): ReadonlyArray<ListRowData> => {
+    if ("isForbidden" in slot) return []
+    if ("items" in slot) return [row(slot.items)]
+    if ("isError" in slot) {
+        const { id, title, leading } = row(placeholder)
+        return [
+            {
+                id,
+                title,
+                ...(leading === undefined ? {} : { leading }),
+                description: props.slotLabels.error,
+                action: { label: props.slotLabels.retry, variant: "border", press: props.onRetry },
+            },
+        ]
+    }
+    return [row(placeholder)]
+}
 
-const AccountSection = (props: AccountSectionProps) => (
-    <SlotView
-        slot={props.views.devices}
-        placeholder={DEVICES_PLACEHOLDER}
-        labels={props.slotLabels}
-        forbidden="hide"
-        onRetry={props.onRetry}
-        render={(devices, isDevicesLoading) => {
-            const first = devices[0]
-            return (
-                <SlotView
-                    slot={props.views.plan}
-                    placeholder={PLAN_PLACEHOLDER}
-                    labels={props.slotLabels}
-                    forbidden="hide"
-                    onRetry={props.onRetry}
-                    render={(plan, isPlanLoading) => (
-                        <Section
-                            kind="list"
-                            title={props.labels.accountTitle}
-                            headingLevel={2}
-                            isLoading={isDevicesLoading || isPlanLoading}
-                            items={[
-                                {
-                                    id: "devices",
-                                    title: props.labels.devicesTitle,
-                                    description: devicesDescriptionOf(
-                                        devices.length,
-                                        first?.isOnline,
-                                        props.labels,
-                                        props.devicesCount,
-                                    ),
-                                    leading: { icon: DeviceGlyph },
-                                    action: { label: props.labels.devicesManage, href: props.labels.devicesHref },
-                                    actionPlacement: "end",
-                                },
-                                {
-                                    id: "plan",
-                                    title: props.labels.planTitle,
-                                    description: `${plan.status} · ${plan.note}`,
-                                    leading: { icon: PlanGlyph },
-                                    action: { label: props.labels.planManage, href: props.labels.planHref },
-                                    actionPlacement: "end",
-                                },
-                            ]}
-                            empty={null}
-                        />
-                    )}
-                />
-            )
-        }}
-    />
-)
+/** The values read often and changed elsewhere: the goal path, the paired devices and the plan, one row each. */
+const AccountSection = (props: AccountSectionProps) => {
+    const { labels, views } = props
+    const goal = rowOf(views.identity, IDENTITY_PLACEHOLDER, props, (identity) => ({
+        id: "goal",
+        title: labels.goalTitle,
+        description: identity.goalTitle ?? labels.goalNone,
+        leading: { icon: PathGlyph },
+        action: {
+            label: identity.goalTitle === null ? labels.goalChoose : labels.goalChange,
+            variant: "border",
+            href: labels.goalHref,
+        },
+    }))
+    const devices = rowOf(views.devices, DEVICES_PLACEHOLDER, props, (list) => ({
+        id: "devices",
+        title: labels.devicesTitle,
+        description: devicesDescriptionOf(list, props),
+        leading: { icon: DeviceGlyph },
+        action: { label: labels.devicesManage, variant: "border", href: labels.devicesHref },
+    }))
+    const plan = rowOf(views.plan, PLAN_PLACEHOLDER, props, (value) => ({
+        id: "plan",
+        title: labels.planTitle,
+        description: `${value.status} · ${value.note}`,
+        leading: { icon: PlanGlyph },
+        action: { label: labels.planManage, variant: "border", href: labels.planHref },
+    }))
+    return (
+        <Section
+            kind="list"
+            title={labels.accountTitle}
+            headingLevel={2}
+            isLoading={"isLoading" in views.identity || "isLoading" in views.devices || "isLoading" in views.plan}
+            items={[...goal, ...devices, ...plan]}
+            empty={null}
+        />
+    )
+}
 
 /** Draws the profile in one column: identity header, figures ribbon, verified CV lines, goal path, and account rows. */
 export const ProfileHubBase = (props: ProfileHubBaseProps) => {
@@ -233,8 +224,9 @@ export const ProfileHubBase = (props: ProfileHubBaseProps) => {
         headerFallback: headerOf(labels, props.props.metaLine, IDENTITY_PLACEHOLDER),
     })
     return (
-        <Page header={header} isLoading={isLoading}>
+        <Page measure="reading" header={header} isLoading={isLoading}>
             <SlotView
+                scope="page"
                 slot={views.identity}
                 placeholder={IDENTITY_PLACEHOLDER}
                 labels={slotLabels}
@@ -250,10 +242,15 @@ export const ProfileHubBase = (props: ProfileHubBaseProps) => {
                             slotLabels={slotLabels}
                             views={views}
                             isCvLinkBusy={props.props.isCvLinkBusy}
+                            copied={props.props.copied}
                             on={props.on}
                         />
-                        <GoalSection {...part} slot={views.identity} />
-                        <AccountSection {...part} views={views} devicesCount={props.on.devicesCount} />
+                        <AccountSection
+                            {...part}
+                            views={views}
+                            devicesCount={props.on.devicesCount}
+                            devicesOnline={props.on.devicesOnline}
+                        />
                     </Stack>
                 )}
             />

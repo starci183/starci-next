@@ -1,3 +1,4 @@
+import { accountStandingEntities } from "@modules/domain/account-standing"
 import { courseEntities } from "@modules/domain/course"
 import { careerEntities } from "@modules/domain/career"
 import { attemptEntities } from "@modules/domain/attempt"
@@ -20,11 +21,15 @@ import { httpSecurityEntities } from "@modules/platform/http-security"
 import { inboxEntities } from "@modules/platform/inbox"
 import { careerContentEntities } from "@modules/projections/career-content"
 import { careerEntitlementsEntities } from "@modules/projections/career-entitlements"
+import { careerDisabledAccountsEntities } from "@modules/projections/career-disabled-accounts"
+import { commerceDisabledAccountsEntities } from "@modules/projections/commerce-disabled-accounts"
+import { coreDisabledAccountsEntities } from "@modules/projections/core-disabled-accounts"
 import { learnerEntitlementsEntities } from "@modules/projections/learner-entitlements"
 import { lessonCatalogEntities } from "@modules/projections/lesson-catalog"
 import { lessonProgressEntities } from "@modules/projections/lesson-progress"
 import { practiceSummaryEntities } from "@modules/projections/practice-summary"
 import { profileExperienceEntities } from "@modules/projections/profile-experience"
+import { relayResultsEntities } from "@modules/projections/relay-results"
 import type { EntityClass } from "./database.options"
 
 /**
@@ -34,10 +39,11 @@ import type { EntityClass } from "./database.options"
  * capability barrels import the database capability back.
  */
 
-/** Entities owned by the `identity` database (`schema: identity`): HTTP rate windows, identity, profile and the read model of signed experience. */
+/** Entities owned by the `identity` database (`schema: identity`): HTTP rate windows, identity, account standing, profile and the read model of signed experience. */
 export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...identityEntities,
+    ...accountStandingEntities,
     ...profileEntities,
     ...profileExperienceEntities,
 ]
@@ -46,6 +52,7 @@ export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
 export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
+    ...commerceDisabledAccountsEntities,
     ...purchaseEntities,
     ...entitlementEntities,
 ]
@@ -54,7 +61,9 @@ export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
 export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
+    ...coreDisabledAccountsEntities,
     ...learnerEntitlementsEntities,
+    ...relayResultsEntities,
     ...pathEntities,
     ...notificationEntities,
     ...streakEntities,
@@ -72,6 +81,7 @@ export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
 export const CAREER_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
+    ...careerDisabledAccountsEntities,
     ...careerEntitlementsEntities,
     ...careerContentEntities,
     ...lessonCatalogEntities,

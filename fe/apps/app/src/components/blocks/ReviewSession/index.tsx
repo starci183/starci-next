@@ -1,5 +1,6 @@
 "use client"
 
+import { useIsPhone } from "@/hooks/publicCv"
 import { useReviewSessionView } from "@/hooks/reviewView"
 import { APP_ROUTES } from "@/modules/routes"
 import { REVIEW_SESSION_PLACEHOLDER, ReviewSessionBase } from "./component"
@@ -7,6 +8,8 @@ import { REVIEW_SESSION_PLACEHOLDER, ReviewSessionBase } from "./component"
 /** The connected review session: walks the queue of today and hands the resolved screen to its pure half. */
 export const ReviewSession = () => {
     const view = useReviewSessionView()
+    // A phone has no keyboard, so the key hints are left unsaid there.
+    const isPhone = useIsPhone()
     return (
         <ReviewSessionBase
             props={{
@@ -14,7 +17,8 @@ export const ReviewSession = () => {
                 placeholder: REVIEW_SESSION_PLACEHOLDER,
                 slotLabels: view.slotLabels,
                 percent: view.percent,
-                labels: view.labels,
+                labels: isPhone ? { ...view.labels, spaceHint: "", shortcuts: "" } : view.labels,
+                learnHref: APP_ROUTES.home,
                 todayHref: APP_ROUTES.review,
             }}
             on={{

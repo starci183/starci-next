@@ -4,4 +4,6 @@ export enum RelayLogEvent {
     SocketRefused = "relay.socket_refused",
     /** A device stream ended on a failure (presence or the hub); the socket was closed and the device reconnects. */
     StreamFailed = "relay.stream_failed",
+    /** The results already stored were told to learning again: a run of `cli career announce-relay-runs` ended. */
+    StoredRunsAnnounced = "relay.stored_runs_announced",
 }

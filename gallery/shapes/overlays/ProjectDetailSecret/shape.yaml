@@ -1,0 +1,27 @@
+schema: 2
+kind: overlay
+title: Đổi bí mật CI
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectDetail
+at: /projects/[projectId]
+parts:
+  question:
+    title: "câu hỏi Đổi bí mật CI?"
+  cost:
+    title: "điều sẽ xảy ra: bí mật cũ hết dùng được ngay, CI báo lỗi cho đến khi lưu bí mật mới vào GitHub Secrets với tên STARCI_PROJECT_SECRET, bí mật mới chỉ hiện một lần"
+  cancel:
+    title: nút Huỷ
+  confirm:
+    title: nút Đổi bí mật
+shapes:
+  confirm:
+    title: Hỏi trước khi đổi bí mật CI
+    has:
+      - question
+      - cost
+      - cancel
+      - confirm
+    at: /projects/p1
+    data: projects/project-detail-secret-rotate
+considered: []
+review: null

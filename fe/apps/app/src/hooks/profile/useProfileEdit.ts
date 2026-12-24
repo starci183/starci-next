@@ -74,15 +74,15 @@ const DEFAULT_LIMITS = {
 
 type ProfileIdentityData = NonNullable<ReturnType<typeof useProfileIdentity>["read"]["data"]>
 
-const identityViewOf = (data: ProfileIdentityData, draft: string | undefined, email: string, nameMax: number) => {
+const identityViewOf = (data: ProfileIdentityData, draft: string | undefined, email: string, nameMax: number, goalTitle: string | null) => {
     const name = draft ?? data.displayName ?? ""
     return {
         shownName: data.displayName ?? "",
         nameValue: name,
         email,
         avatarUrl: data.avatarUrl,
-        avatarName: email,
-        goalTitle: data.goal?.title ?? null,
+        avatarName: data.displayName ?? email,
+        goalTitle,
         canSaveName: draft !== undefined && draft !== (data.displayName ?? ""),
         isNew: false,
         nameCount: `${name.length}/${nameMax}`,
@@ -104,9 +104,10 @@ export const useProfileEdit = (): ProfileEditState => {
     const [goalDraft, setGoalDraft] = useState<string | null | undefined>(undefined)
     const [isRemoveOpen, setIsRemoveOpen] = useState(false)
     const activeGoal = paths.data?.activePathId ?? null
+    const goalTitle = paths.data?.paths.find((path) => path.pathId === activeGoal)?.title ?? null
     const limits = identity.read.data?.limits ?? DEFAULT_LIMITS
     const email = session.session?.email ?? ""
-    const identitySlot = mapSlot(slotOfSwr(identity.read), (data) => identityViewOf(data, identity.draft, email, limits.nameMax))
+    const identitySlot = mapSlot(slotOfSwr(identity.read), (data) => identityViewOf(data, identity.draft, email, limits.nameMax, goalTitle))
     const isIdentityFailed = "isError" in identitySlot
     const back = (): void => router.push(APP_ROUTES.profile)
     const save = (): void => {
@@ -128,7 +129,7 @@ export const useProfileEdit = (): ProfileEditState => {
         pageTitle: t("edit.title"),
         labels: {
             ...labelsOf(t, profileIssueWordsOf(t, identity.issue, limits), limits.maxBytes),
-            editMeta: identity.draft !== undefined || goalDraft !== undefined ? t("edit.unsaved") : t("edit.clean"),
+            editMeta: identity.draft !== undefined || goalDraft !== undefined ? t("edit.unsaved") : undefined,
         },
         accept: limits.contentTypes.join(","),
         slotLabels: useSlotLabels()(t("cv.emptyWays"), { title: t("edit.errorTitle"), text: t("edit.errorText") }),
@@ -148,7 +149,7 @@ export const useProfileEdit = (): ProfileEditState => {
             isSaving: identity.isSaving,
             isUploading: identity.isUploading,
             isRemoving: identity.isRemoving,
-            canSave: !identity.isUploading,
+            canSave: "items" in identitySlot && !identity.isUploading,
             isRemoveOpen,
         },
         on: {

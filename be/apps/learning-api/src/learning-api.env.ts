@@ -7,7 +7,7 @@ import { parseIncidentConfig } from "@modules/domain/incident"
 import { parseMcpConfig } from "@modules/domain/mcp"
 import { parsePracticeConfig } from "@modules/domain/practice"
 import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
-import { parseCareerReadsConfig } from "@modules/integrations/career-reads"
+import { parseCareerApiConfig } from "@modules/integrations/career-api"
 import { parseJudge0Config } from "@modules/integrations/judge0"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 
@@ -41,8 +41,6 @@ export interface LearningApiEnv {
     readonly database: ReturnType<typeof parseDatabaseConfig>
     /** Offline JWKS verifier settings pointing at identity-api. */
     readonly jwks: JwksVerifierConfig
-    /** Where career-api answers: the projects and the verified experience of the progress page. */
-    readonly careerReads: ReturnType<typeof parseCareerReadsConfig>
     /** S3-compatible object storage: the endpoint, the public origin links are built on, the bucket and the keys. */
     readonly objectStorage: ReturnType<typeof parseObjectStorageConfig>
     /** The AI pool of the coach, or null when the environment declares no OpenRouter key. */
@@ -59,6 +57,8 @@ export interface LearningApiEnv {
     readonly incident: ReturnType<typeof parseIncidentConfig>
     /** Optional GitHub OIDC audience override for harness CI bindings. */
     readonly harness: LearningApiHarnessConfig
+    /** The address of career-api, which answers whose device token a relay door was given. */
+    readonly careerApi: ReturnType<typeof parseCareerApiConfig>
 }
 
 /** Reads the learning-api environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
@@ -78,7 +78,6 @@ export const readLearningApiEnv = (env: EnvSource): LearningApiEnv => {
             ...(audience === undefined ? {} : { audience }),
             jwksUrl,
         },
-        careerReads: parseCareerReadsConfig(env),
         objectStorage: parseObjectStorageConfig(env),
         aiGateway: parseAiGatewayConfig(env),
         attempt: parseAttemptConfig(env),
@@ -86,6 +85,7 @@ export const readLearningApiEnv = (env: EnvSource): LearningApiEnv => {
         practice: parsePracticeConfig(env),
         mcp: parseMcpConfig(env),
         incident: parseIncidentConfig(env),
+        careerApi: parseCareerApiConfig(env),
         harness: ciOidcAudience === undefined ? {} : { ciOidcAudience },
     }
 }

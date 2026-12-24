@@ -1,9 +1,7 @@
 "use client"
 
-import { useLocaleSwitch } from "@/hooks/locale"
 import { usePublicCvLabels, usePublicCvView } from "@/hooks/publicCv"
 import { useSlotLabels } from "@/hooks/slot"
-import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { staticsBase } from "@/modules/config"
 import type { PublicCvRecord as PublicCvRead } from "@/hooks/swr"
 import { PUBLIC_CV_PLACEHOLDER, PublicCvBase } from "./component"
@@ -16,8 +14,6 @@ const NOOP = (): void => undefined
 /** The public CV: reads one slug without a session, filters and folds its signed lines, and holds the share sheet. */
 export const PublicCv = (props: PublicCvProps) => {
     const cv = usePublicCvView(props)
-    const language = useLocaleSwitch()
-    const setSignInOpen = useSignInModalStore((state) => state.setOpen)
     return (
         <PublicCvBase
             shape={cv.shape === "notFound" ? "notFound" : "read"}
@@ -34,18 +30,6 @@ export const PublicCv = (props: PublicCvProps) => {
                 url: cv.url,
                 previewSrc: cv.previewSrc,
                 staticsBaseUrl: staticsBase(),
-                topBar: {
-                    brand: cv.labels.brand,
-                    logoSrc: cv.labels.logoSrc,
-                    homeHref: cv.labels.homeHref,
-                    signIn: cv.labels.signIn,
-                    language: {
-                        label: language.label,
-                        locale: language.locale,
-                        isPending: language.isPending,
-                        options: language.options,
-                    },
-                },
             }}
             on={{
                 retry: cv.retry,
@@ -53,8 +37,6 @@ export const PublicCv = (props: PublicCvProps) => {
                 showMore: cv.showMore,
                 setShareOpen: cv.setShareOpen,
                 shareNative: cv.shareNative,
-                chooseLanguage: language.choose,
-                openSignIn: () => setSignInOpen(true),
             }}
         />
     )
@@ -72,7 +54,7 @@ export const PublicCvMissing = () => {
                 placeholder: PUBLIC_CV_PLACEHOLDER,
                 slotLabels,
                 labels,
-                share: { title: "", linkLabel: "", closeLabel: "", previewTitle: "", previewAlt: "", other: "", targets: [] },
+                share: { title: "", linkLabel: "", closeLabel: "", previewHost: "", previewTitle: "", previewAlt: "", previewFailed: "", other: "", targets: [] },
                 source: "all",
                 isShareOpen: false,
                 isPhone: false,
@@ -80,14 +62,6 @@ export const PublicCvMissing = () => {
                 url: "",
                 previewSrc: "",
                 staticsBaseUrl: staticsBase(),
-                isStandaloneNotFound: true,
-                topBar: {
-                    brand: labels.brand,
-                    logoSrc: labels.logoSrc,
-                    homeHref: labels.homeHref,
-                    signIn: labels.signIn,
-                    language: { label: "", locale: "en", isPending: false, options: [] },
-                },
             }}
             on={{
                 retry: NOOP,
@@ -95,8 +69,6 @@ export const PublicCvMissing = () => {
                 showMore: NOOP,
                 setShareOpen: NOOP,
                 shareNative: NOOP,
-                chooseLanguage: NOOP,
-                openSignIn: NOOP,
             }}
         />
     )

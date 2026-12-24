@@ -6,19 +6,28 @@
 # The dev entry origin routes each API path prefix to its owning service and everything else to the Next app.
 # Plain http on localhost (a secure context for Chrome).
 :3080 {
-    @identity path /auth /auth/* /graphql/identity /graphql/identity/*
+    @identity path /.well-known/jwks.json /auth /auth/* /graphql/identity /graphql/identity/*
     handle @identity {
         reverse_proxy host.docker.internal:{$IDENTITY_API_PORT}
+    }
+    # The two CI doors live with their owners, ahead of the payment rails' /webhooks.
+    @projectCi path /webhooks/project-ci /webhooks/project-ci/*
+    handle @projectCi {
+        reverse_proxy host.docker.internal:{$CAREER_API_PORT}
+    }
+    @harnessCi path /webhooks/harness-ci /webhooks/harness-ci/*
+    handle @harnessCi {
+        reverse_proxy host.docker.internal:{$LEARNING_API_PORT}
     }
     @commerce path /webhooks /webhooks/* /graphql/commerce /graphql/commerce/*
     handle @commerce {
         reverse_proxy host.docker.internal:{$COMMERCE_API_PORT}
     }
-    @learning path /mcp /mcp/* /graphql/learning /graphql/learning/* /graphql
+    @learning path /mcp /mcp/* /api/lessons /api/lessons/* /graphql/learning /graphql/learning/* /graphql
     handle @learning {
         reverse_proxy host.docker.internal:{$LEARNING_API_PORT}
     }
-    @career path /socket.io/* /api/relay /api/relay/* /graphql/career /graphql/career/*
+    @career path /socket.io/* /api/relay /api/relay/* /probe-sink /probe-sink/* /graphql/career /graphql/career/*
     handle @career {
         reverse_proxy host.docker.internal:{$CAREER_API_PORT}
     }

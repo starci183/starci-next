@@ -4,12 +4,12 @@ import { identityModules } from "../../world/identity-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /**
- * identity sign-in doors (integration): the real core app and the SMTP fake. It proves a confirmed account signs in with
+ * identity sign-in doors (integration): the real identity-api app and the SMTP fake. It proves a confirmed account signs in with
  * email and password, that the answer is an access token and the refresh token travels only as an httpOnly cookie, that
  * refusals are generic, and that an unconfirmed mailbox cannot sign in.
  */
 describe("identity sign-in doors (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api"] })
     const doors = () => identityDoors(world)
     const nextLearner = learnersOf("a1")
 

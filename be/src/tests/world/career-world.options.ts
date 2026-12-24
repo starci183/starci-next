@@ -10,15 +10,16 @@ import {
     ExperienceSeedService,
     ReviewerService,
 } from "@modules/domain/career"
-import { EntitlementModule, EntitlementService } from "@modules/domain/entitlement"
+import { EntitlementModule, InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
 import { AppBusModule } from "@modules/integrations/bus"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 
 @Injectable()
 /** The entitlement source of the world: the real entitlement capability, asked through the career port. */
 export class WorldCareerEntitlement {
-    constructor(private readonly entitlements: EntitlementService) {}
+    constructor(@InjectEntitlementService() private readonly entitlements: EntitlementService) {}
 
     /** Whether the learner holds Premium in the entitlement capability. */
     getHasActiveEntitlement(learnerId: string): Promise<boolean> {
@@ -60,15 +61,15 @@ const careerModulesOf = (devSeed: boolean): ReadonlyArray<ModuleFactory> => [
             progress: WorldCareerEssentials,
         }),
         imports: [
+            EntitlementModule.register({ isGlobal: true }),
+            LessonModule.register({ isGlobal: true }),
+            AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
             AppBusModule.register({
                 isGlobal: true,
                 outboxOnly: true,
                 schema: "career",
                 connection: CAREER_ENTITY_MANAGER,
             }),
-            EntitlementModule.register({ isGlobal: true }),
-            LessonModule.register({ isGlobal: true }),
-            AttemptModule.register({ isGlobal: true }),
         ],
     }),
 ]

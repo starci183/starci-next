@@ -1,75 +1,33 @@
-import { Button, EmptyNotice, Grid, Page, Section, Stack, Tabs, type PageHeaderContent } from "@starci/grammar/common"
+import {
+    Alert,
+    AlertDialog,
+    Button,
+    EmptyNotice,
+    Page,
+    Pane,
+    PaneGrid,
+    PaneSection,
+    Section,
+    Select,
+    Stack,
+    type PageHeaderContent,
+} from "@starci/grammar/common"
 import {
     AppointReviewerCard,
     AssignItemCard,
+    ReviewerList,
     ReviewPanel,
     SlotView,
     type AppointReviewerCardProps,
-    type AssignItemCardProps,
-    type ReviewPanelActions,
-    type ReviewPanelDecision,
 } from "@starci-next/ui"
 import {
     slotFrameOf,
-    type DataSlot,
-    type ReviewerRowView,
-    type ReviewPanelLabels,
+    type EndReviewerQuestion,
+    type ReviewQueueLabels,
+    type ReviewQueueActions,
+    type ReviewQueueData,
     type ReviewQueueScreenView,
-    type SlotLabels,
 } from "@/modules/types"
-
-/** The queue SlotView hands the render while the first read loads. */
-export const REVIEW_QUEUE_PLACEHOLDER: ReviewQueueScreenView = {
-    count: "",
-    tabs: [],
-    rows: [],
-    preview: undefined,
-    reviewers: undefined,
-}
-
-/** The fixed words of the queue. */
-export type ReviewQueueLabels = {
-    readonly title: string
-    readonly crumbLabel: string
-    readonly crumbProfile: string
-    readonly listLabel: string
-    readonly tabsLabel: string
-    readonly viewsLabel: string
-    readonly queueView: string
-    readonly reviewersLabel: string
-    readonly empty: string
-    readonly emptyTitle: string
-    readonly emptyText: string
-    readonly toReviewers: string
-    readonly reviewersEmpty: string
-    readonly preview: string
-    readonly open: string
-    readonly endReviewer: string
-}
-
-/** What the signer does on the queue. */
-export type ReviewQueueActions = ReviewPanelActions & {
-    readonly retry: () => void
-    readonly selectTab: (tab: string) => void
-    readonly preview: (itemId: string) => void
-    readonly endReviewer: (reviewerId: string) => void
-}
-
-interface ReviewQueueData {
-    readonly slot: DataSlot<ReviewQueueScreenView>
-    readonly placeholder: ReviewQueueScreenView
-    readonly slotLabels: SlotLabels
-    readonly exitLabel: string
-    readonly exitHref: string
-    readonly meta: string | undefined
-    readonly labels: ReviewQueueLabels
-    readonly panelLabels: ReviewPanelLabels
-    readonly tab: string
-    readonly isTeacher: boolean
-    readonly decision: ReviewPanelDecision
-    readonly appoint: AppointReviewerCardProps | undefined
-    readonly assign: AssignItemCardProps | undefined
-}
 
 /** Props for {@link ReviewQueueBase}. */
 export type ReviewQueueBaseProps = {
@@ -82,17 +40,9 @@ interface QueueListProps {
     readonly labels: ReviewQueueLabels
     readonly tab: string
     readonly on: ReviewQueueActions
-    readonly isTeacher: boolean
     readonly isLoading: boolean
-    readonly exitLabel: string
-    readonly exitHref: string
-}
-
-interface ReviewerListProps {
-    readonly rows: ReadonlyArray<ReviewerRowView>
-    readonly labels: ReviewQueueLabels
-    readonly isLoading: boolean
-    readonly on: ReviewQueueActions
+    /** True where the page's view tabs already name the list, so it draws no heading of its own. */
+    readonly isNamedByTabs: boolean
 }
 
 interface QueueBodyProps {
@@ -101,67 +51,57 @@ interface QueueBodyProps {
     readonly isLoading: boolean
 }
 
+/** Nothing under the chosen filter: all clear when nobody waits, else one line and the way back to the pending items. */
+const queueEmptyOf = (tab: string, labels: ReviewQueueLabels, on: ReviewQueueActions) =>
+    tab === FIRST_FILTER ? (
+        <EmptyNotice isAllClear message={labels.emptyTitle} description={labels.emptyText} />
+    ) : (
+        <EmptyNotice
+            mark="none"
+            message={labels.empty}
+            actionLabel={labels.toPending}
+            actionVariant="border"
+            onAction={() => on.selectTab(QUEUE_VIEW)}
+        />
+    )
+
+/** True at the first filter while no filter holds an item: there is nothing to switch to. */
+const isNothingToFilter = (props: QueueListProps) =>
+    props.tab === FIRST_FILTER && props.view.tabs.every((each) => each.count === 0)
+
 const QueueList = (props: QueueListProps) => (
     <Section
         kind="list"
-        title={props.labels.listLabel}
-        headingLevel={2}
+        {...(props.isNamedByTabs
+            ? { ariaLabel: props.labels.listLabel }
+            : { title: props.labels.listLabel, headingLevel: 2 as const })}
         isLoading={props.isLoading}
-        {...(props.view.rows.length === 0 ? {} : { fact: props.view.count })}
-        {...(props.view.tabs.length < 2
+        {...(props.view.tabs.length < 2 || isNothingToFilter(props)
             ? {}
             : {
                   filter: (
-                      <Tabs
+                      <Select
                           label={props.labels.tabsLabel}
-                          kind="filter"
-                          shape="pill"
-                          items={props.view.tabs}
-                          selectedKey={props.tab}
-                          onSelect={props.on.selectTab}
+                          isLabelHidden
+                          appearance="compact"
+                          value={props.tab}
+                          onValueChange={(next) => props.on.selectTab(next ?? QUEUE_VIEW)}
+                          options={props.view.tabs.map((each) => ({
+                              id: each.id,
+                              label: each.count === undefined ? each.label : `${each.label} (${each.count})`,
+                          }))}
                       />
                   ),
               })}
         items={props.view.rows.map((row) => ({
             id: row.itemId,
             title: row.title,
-            description: row.meta,
-            badges: [{ label: row.sla, tone: row.slaTone }],
+            description: row.slaTone === "neutral" ? `${row.meta} · ${row.sla}` : row.meta,
+            ...(row.slaTone === "neutral" ? {} : { badges: [{ label: row.sla, tone: row.slaTone }] }),
             onPress: () => props.on.preview(row.itemId),
-            ...(row.isSelected ? { edgeTone: "accent" as const } : {}),
+            isCurrent: row.isSelected,
         }))}
-        empty={
-            <EmptyNotice
-                message={props.labels.emptyTitle}
-                description={props.labels.emptyText}
-                {...(props.isTeacher
-                    ? {
-                          actionLabel: props.labels.toReviewers,
-                          onAction: () => props.on.selectTab(REVIEWERS_VIEW),
-                      }
-                    : { actionLabel: props.exitLabel, actionHref: props.exitHref })}
-            />
-        }
-    />
-)
-
-const ReviewerList = (props: ReviewerListProps) => (
-    <Section
-        kind="list"
-        title={props.labels.reviewersLabel}
-        headingLevel={2}
-        isLoading={props.isLoading}
-        items={props.rows.map((row) => ({
-            id: row.id,
-            title: row.title,
-            description: row.meta,
-            control: (
-                <Button variant="border" onPress={() => props.on.endReviewer(row.id)}>
-                    {props.labels.endReviewer}
-                </Button>
-            ),
-        }))}
-        empty={props.labels.reviewersEmpty}
+        empty={queueEmptyOf(props.tab, props.labels, props.on)}
     />
 )
 
@@ -171,59 +111,81 @@ const queueListOf = (props: QueueBodyProps) => (
         labels={props.base.props.labels}
         tab={props.base.props.tab}
         on={props.base.on}
-        isTeacher={props.base.props.isTeacher}
         isLoading={props.isLoading}
-        exitLabel={props.base.props.exitLabel}
-        exitHref={props.base.props.exitHref}
+        isNamedByTabs={props.base.props.isTeacher}
     />
 )
 
-const QueueGrid = (props: QueueBodyProps) =>
-    props.view.rows.length === 0 ? (
-        queueListOf(props)
-    ) : (
-        <Grid
-            kind="main-rail"
-            railPosition="leading"
-            railWidth="wide"
-            collapsedOrder="rail-first"
-            rail={queueListOf(props)}
-            primary={
-                <Stack gap="section">
-                    <ReviewPanel
-                        item={props.view.preview}
-                        labels={props.base.props.panelLabels}
-                        decision={props.base.props.decision}
-                        on={props.base.on}
-                    />
-                    {props.base.props.assign === undefined ? null : <AssignItemCard {...props.base.props.assign} />}
-                </Stack>
-            }
-        />
+/** The command an empty list of reviewers carries. */
+const appointCommandOf = (appoint: AppointReviewerCardProps | undefined) =>
+    appoint && { label: appoint.labels.title, open: appoint.on.open }
+
+/** The last reviewer write, said above the list once its form is closed (ending an appointment has no form). */
+const reviewerOutcomeOf = (appoint: AppointReviewerCardProps | undefined) =>
+    appoint?.outcome === undefined || appoint.isOpen ? null : (
+        <Alert tone={appoint.outcome.tone} title={appoint.outcome.text} />
     )
 
-const QueueBody = (props: QueueBodyProps) => (
-    <Stack gap="region">
-        {props.view.reviewers === undefined ? <QueueGrid {...props} /> : null}
-        {props.view.reviewers === undefined || props.base.props.appoint === undefined ? null : (
-            <AppointReviewerCard {...props.base.props.appoint} />
-        )}
-        {props.view.reviewers === undefined ? null : (
+/** What the question before an appointment ends needs. */
+interface EndReviewerDialogProps {
+    readonly ending: EndReviewerQuestion
+}
+
+/** Asked before an appointment ends: the reviewer by name, and what becomes of their right and their open items. */
+const EndReviewerDialog = (props: EndReviewerDialogProps) => (
+    <AlertDialog
+        title={props.ending.title}
+        description={props.ending.text}
+        tone="negative"
+        confirmLabel={props.ending.confirm}
+        cancelLabel={props.ending.keep}
+        isOpen
+        onOpenChange={(isOpen) => {
+            if (!isOpen) props.ending.on.cancel()
+        }}
+        onConfirm={props.ending.on.confirm}
+        onCancel={props.ending.on.cancel}
+    />
+)
+
+const QueueBody = (props: QueueBodyProps) =>
+    props.view.reviewers === undefined ? (
+        queueListOf(props)
+    ) : (
+        <Stack gap="section">
+            {reviewerOutcomeOf(props.base.props.appoint)}
             <ReviewerList
                 rows={props.view.reviewers}
                 labels={props.base.props.labels}
                 isLoading={props.isLoading}
-                on={props.base.on}
+                appoint={appointCommandOf(props.base.props.appoint)}
+                onAskEnd={props.base.on.askEndReviewer}
             />
-        )}
-    </Stack>
-)
+            {props.base.props.appoint === undefined ? null : (
+                <AppointReviewerCard {...props.base.props.appoint} hasTrigger={false} />
+            )}
+            {props.base.props.ending === undefined ? null : <EndReviewerDialog ending={props.base.props.ending} />}
+        </Stack>
+    )
+
+/** The filter the queue opens at. */
+export const FIRST_FILTER = "pending"
 
 /** The view the teacher's Reviewers tab opens; every other tab key is a filter of the Queue view. */
 export const REVIEWERS_VIEW = "reviewers"
 
 /** The Queue view tab key, which opens the queue at its first filter. */
 export const QUEUE_VIEW = "queue"
+
+/** The Reviewers view's command at the head of the page; while nobody is appointed the empty notice owns it. */
+const appointActionOf = ({ tab, slot, appoint }: ReviewQueueBaseProps["props"]) =>
+    tab !== REVIEWERS_VIEW || !("items" in slot) || !slot.items.reviewers?.length
+        ? undefined
+        : appoint && (
+              <Button variant="primary" onPress={appoint.on.open}>
+                  {appoint.labels.title}
+              </Button>
+          )
 
 const headerOf = (props: ReviewQueueBaseProps): PageHeaderContent => ({
     title: props.props.labels.title,
@@ -236,6 +198,7 @@ const headerOf = (props: ReviewQueueBaseProps): PageHeaderContent => ({
         ],
     },
     ...(props.props.meta === undefined ? {} : { meta: props.props.meta }),
+    actions: appointActionOf(props.props),
     ...(props.props.isTeacher
         ? {
               tabs: {
@@ -252,25 +215,69 @@ const headerOf = (props: ReviewQueueBaseProps): PageHeaderContent => ({
         : {}),
 })
 
-/** Draws Experience review: teacher view tabs, queue list with SLA badges, and review panel. */
+/** The Queue view while it works: the queue has items, or is being read. Undefined on the Reviewers view, an empty queue and a failed read. */
+const workingViewOf = ({
+    slot,
+    placeholder,
+    tab,
+}: ReviewQueueBaseProps["props"]): ReviewQueueScreenView | undefined => {
+    if (tab === REVIEWERS_VIEW) return undefined
+    if ("isLoading" in slot) return placeholder
+    return "items" in slot && slot.items.rows.length > 0 ? slot.items : undefined
+}
+
+/** Draws Experience review: teacher view tabs, then the working area (the queue bare at the side, the item it opens beside it), or the reviewers. */
 export const ReviewQueueBase = (props: ReviewQueueBaseProps) => {
     const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+    const working = workingViewOf(props.props)
+    if (working !== undefined) {
+        return (
+            <Page chrome="panes" layout="workspace" header={headerOf(props)} isLoading={isLoading}>
+                <PaneGrid
+                    label={props.props.labels.title}
+                    areas={{ base: ["queue", "item"], medium: ["queue item"] }}
+                    columns={{ base: ["fill"], medium: ["list", "fill"] }}
+                    rows={{ base: ["auto", "auto"], medium: ["fill"] }}
+                >
+                    <Pane area="queue" content="full" scroll label={props.props.labels.listLabel}>
+                        <PaneSection>{queueListOf({ view: working, base: props, isLoading })}</PaneSection>
+                    </Pane>
+                    <Pane area="item" scroll label={props.props.labels.preview}>
+                        <PaneSection gap="section">
+                            <ReviewPanel
+                                item={working.preview}
+                                isLoading={isLoading}
+                                labels={props.props.panelLabels}
+                                decision={props.props.decision}
+                                on={props.on}
+                            />
+                            {props.props.assign === undefined ? null : <AssignItemCard {...props.props.assign} />}
+                        </PaneSection>
+                    </Pane>
+                </PaneGrid>
+            </Page>
+        )
+    }
     return (
-        <Page header={headerOf(props)} isLoading={isLoading}>
-            <SlotView
-                slot={props.props.slot}
-                forbiddenAction={
-                    <Stack gap="row" align="center">
-                        <Button variant="border" href={props.props.exitHref}>
-                            {props.props.exitLabel}
-                        </Button>
-                    </Stack>
-                }
-                placeholder={props.props.placeholder}
-                labels={props.props.slotLabels}
-                onRetry={props.on.retry}
-                render={(view, loading) => <QueueBody view={view} base={props} isLoading={loading} />}
-            />
+        <Page header={headerOf(props)} isLoading={isLoading} measure="reading">
+            {"isForbidden" in props.props.slot ? (
+                <EmptyNotice
+                    scope="page"
+                    isError
+                    reason="forbidden"
+                    message={props.props.slotLabels.forbidden}
+                    actionLabel={props.props.exitLabel}
+                    actionHref={props.props.exitHref}
+                />
+            ) : (
+                <SlotView
+                    slot={props.props.slot}
+                    placeholder={props.props.placeholder}
+                    labels={props.props.slotLabels}
+                    onRetry={props.on.retry}
+                    render={(view, loading) => <QueueBody view={view} base={props} isLoading={loading} />}
+                />
+            )}
         </Page>
     )
 }

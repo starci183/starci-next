@@ -32,6 +32,8 @@ export interface StandingGrant {
 export interface RebuildPremiumParams {
     /** The learner whose Premium end is rebuilt. */
     readonly learnerId: string
+    /** The plan of the order that was taken back, named in the event. */
+    readonly revokedTerm: PremiumTerm
     /** The standing grants, in the order they were confirmed. */
     readonly grants: ReadonlyArray<StandingGrant>
 }

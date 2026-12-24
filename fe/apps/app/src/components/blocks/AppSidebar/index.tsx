@@ -60,6 +60,13 @@ const PROFILE_PAGES: ReadonlyArray<string> = [
     APP_ROUTES.connect,
 ]
 
+/** The pages reached from Learn that have no line of their own in the menu: they keep Learn marked. */
+const LEARN_PAGES: ReadonlyArray<string> = [
+    APP_ROUTES.pathsChoose,
+    APP_ROUTES.incidents,
+    ...(DRILLS_HIDDEN ? [APP_ROUTES.practice, APP_ROUTES.review] : []),
+]
+
 /** True when the localized pathname is the route (or, unless exact, below it); the locale prefix is dropped first. */
 const isOnRoute = (pathname: string, route: string, exact: boolean): boolean => {
     const bare = pathname.replace(/^\/(vi|en)(?=\/|$)/u, "") || "/"
@@ -91,8 +98,10 @@ export const AppSidebar = (props: AppSidebarProps) => {
             ...(isLocked(d) ? { isLocked: true, lockedLabel: t("premiumLocked") } : {}),
         }))
     // A page that belongs to a destination without being below its route keeps that destination marked: Progress, Experience, Premium and Devices are part of Profile.
-    const belongsTo = PROFILE_PAGES.some((route) => isOnRoute(pathname, route, false)) ? "profile" : undefined
-    const selected = belongsTo ?? all.find((d) => isOnRoute(pathname, d.route, d.id === "learn"))?.id
+    const isUnder = (routes: ReadonlyArray<string>): boolean => routes.some((route) => isOnRoute(pathname, route, false))
+    const belongsTo = isUnder(PROFILE_PAGES) ? "profile" : undefined
+    const startsAt = isUnder(LEARN_PAGES) ? "learn" : undefined
+    const selected = belongsTo ?? startsAt ?? all.find((d) => isOnRoute(pathname, d.route, d.id === "learn"))?.id
     return (
         <AppSidebarBase
             props={{

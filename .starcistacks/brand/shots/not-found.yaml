@@ -1,0 +1,13 @@
+# 404, the app and the landing. A picture exists (statics/illustrations/errors/not-found.png, v3); this is its next drawing.
+output: statics/illustrations/errors/not-found.png
+place: whole page, "page not found"
+helper: true
+subject: the Next helper looks through a magnifying glass at an empty dashed outline where a sheet of paper should be
+composition: helper left of centre, the dashed outline right of centre on the same ground, the glass between them; one group, centred
+camera: front view, eye level with the helper
+pose: { helper: "leaning slightly right, one hand on the handle of the glass" }
+expression: { helper: "curious, small smile" }
+accent: the helper only
+empty_space: even margin on all sides
+negative: [a second sheet of paper, question mark, map, footprints]
+ratio: "1:1"

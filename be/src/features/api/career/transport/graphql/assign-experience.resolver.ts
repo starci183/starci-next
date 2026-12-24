@@ -1,6 +1,6 @@
 import { Args, Mutation, Resolver } from "@nestjs/graphql"
 import type { CommandBus } from "@nestjs/cqrs"
-import { CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import { CurrentPrincipal, ReadsAccountRoles, type IdentityPrincipal } from "@modules/domain/identity"
 import { InjectCommandBus } from "@modules/platform/cqrs"
 import { AssignExperienceCommand } from "../../application/assign-experience.command"
 import { AssignExperienceInput } from "./dto/assign-experience.input"
@@ -13,6 +13,7 @@ export class AssignExperienceResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 
     /** Assigns the item to a reviewer or to the teacher's queue and answers it. */
+    @ReadsAccountRoles()
     @Mutation(() => ExperienceItemType, { name: "assignExperience" })
     async assignExperience(
         @CurrentPrincipal() identity: IdentityPrincipal,

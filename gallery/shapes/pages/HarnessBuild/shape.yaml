@@ -1,0 +1,128 @@
+schema: 2
+kind: page
+title: Harness, một build
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/build/[build]/page.tsx
+at: /harness/build/[build]
+parts:
+  head:
+    title: Đường dẫn, tên build, mô tả, e2e
+    why: Build nào và đã xanh bao nhiêu ca
+    place: frame
+    was:
+      - s1
+  pull-first:
+    title: Lệnh tải source mẫu khi chưa chạy lần nào
+    why: Lúc đó đây là việc đầu tiên; chạy rồi thì xuống hàng gấp
+    place: open
+    actions:
+      - Sao chép lệnh
+  stages:
+    title: Các chặng
+    why: Đang ở chặng nào; hàng bấm để mở chặng
+    place: open
+    was:
+      - s2
+    actions:
+      - Chọn chặng
+  cases:
+    title: Chặng đang mở và ca e2e
+    why: Ca đỏ kèm lý do là việc phải sửa; bảng để so, không gấp
+    place: open
+    was:
+      - s5
+    actions:
+      - Chỉ ca chưa xanh
+  steps:
+    title: Hướng dẫn từng bước
+    why: Cách làm chặng này; ba bước đầu mở, bước sau gấp kèm số thứ tự
+    place: open
+    was:
+      - s7
+    actions:
+      - Mở bước
+      - Sao chép lệnh
+  repo:
+    title: Kết nối repo để chứng minh
+    why: "Đặt một lần: một hàng nói đã nối hay chưa, ô nhập nằm trong hộp thoại"
+    place: setting
+    answer: Chưa kết nối
+    was:
+      - s3
+    actions:
+      - Kết nối repo
+  repo-dialog:
+    title: Hộp thoại kết nối repo
+    why: Một ô owner/repo và nút của nó
+    place: dialog
+    actions:
+      - Kết nối repo
+      - Huỷ
+  pull:
+    title: Tải source mẫu
+    why: Dùng một lần, sau đó chỉ tra lại
+    place: accordion
+    answer: starci-relay harness pull <build>
+    was:
+      - s4
+    actions:
+      - Sao chép lệnh
+  log:
+    title: Lần chạy e2e gần nhất của chặng
+    why: Bảng ca đã nói kết quả và lý do; log để đối chiếu với máy
+    place: accordion
+    answer: 2 / 3, kèm giờ chạy
+    was:
+      - s6
+  audience:
+    title: Audience của workflow
+    why: Chỉ cần khi viết workflow, hiện sau khi nối repo
+    place: accordion
+    answer: starci-next:<build>
+    actions:
+      - Sao chép
+shapes:
+  build:
+    title: Trang một build
+    has:
+      - head
+      - stages
+      - cases
+      - steps
+      - repo
+      - pull
+      - log
+      - pull-first
+      - repo-dialog
+      - audience
+    covers:
+      - "chưa chạy lần nào: lệnh tải source mở sẵn ở đầu; đã gắn repo: thêm Audience; hộp thoại kết
+        nối repo"
+    loading: true
+    at: /harness/build/agent
+    data: harness/harness-build-build
+considered:
+  - option: Chặng đang khóa nói bằng Alert thông tin, không còn chữ in đậm tự dựng.
+    chosen: false
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: chặng, ca và bước mở; repo thành hàng cài đặt; lệnh tải,
+      log, audience gấp lại"
+    chosen: true
+    why: Màn đầu nói đang ở chặng nào, ca nào đỏ, làm gì tiếp
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:24.827Z
+      shots:
+        build.1440: 7662e4f715d7e1f12332beef0c5e59bf4ac8ac22480ea7d4bbab4c05394ae37c
+        build.390: b269a034ea7639ad06fba2802f8652954a2314787f1fc979c0e04a1a1b971170
+      findings: []
+    - n: 2
+      at: 2026-12-23T10:12:58.125Z
+      shots:
+        build.1440: 7662e4f715d7e1f12332beef0c5e59bf4ac8ac22480ea7d4bbab4c05394ae37c
+        build.390: b269a034ea7639ad06fba2802f8652954a2314787f1fc979c0e04a1a1b971170
+      findings: []

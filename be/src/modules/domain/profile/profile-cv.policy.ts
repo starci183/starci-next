@@ -11,14 +11,20 @@ export const CV_NEUTRAL_NAME = "StarCi Learner"
 export const isEmailLike = (text: string): boolean => text.includes("@")
 
 /**
+ * The name a person is known by: the name they chose, else the name of the account, never an email; null when neither is set.
+ */
+export const knownNameOf = (displayName: string | null, accountName: string | null): string | null => {
+    if (displayName !== null && displayName.trim() !== "" && !isEmailLike(displayName)) return displayName
+    if (accountName !== null && accountName.trim() !== "" && !isEmailLike(accountName)) return accountName
+    return null
+}
+
+/**
  * The name a public CV shows: the name the learner chose, else the name of the account unless it is an email, else the neutral label.
  * A public page never carries an email.
  */
-export const publicNameOf = (displayName: string | null, accountName: string | null): string => {
-    if (displayName !== null && displayName.trim() !== "" && !isEmailLike(displayName)) return displayName
-    if (accountName !== null && accountName.trim() !== "" && !isEmailLike(accountName)) return accountName
-    return CV_NEUTRAL_NAME
-}
+export const publicNameOf = (displayName: string | null, accountName: string | null): string =>
+    knownNameOf(displayName, accountName) ?? CV_NEUTRAL_NAME
 
 /** The most suffixes tried before the slug gives up on a numeric suffix. */
 export const CV_SLUG_ATTEMPTS = 50

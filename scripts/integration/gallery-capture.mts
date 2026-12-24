@@ -6,6 +6,7 @@ import { createRequire } from "node:module"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
+import { DEV_INGRESS, graphqlPathOf, loopbackUrl } from "./dev-stack.mts"
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repoRoot = path.resolve(here, "..", "..")
@@ -178,38 +179,44 @@ const openMcpTab = async (p) => {
         .catch(() => {})
     await p.waitForTimeout(1500)
 }
+// The api origin of the direct door calls: the ingress, which routes each path to the service that serves it.
+const CORE = process.env.CAPTURE_CORE || DEV_INGRESS
+/**
+ * Asks the services as the learner of the page: the refresh cookie of its context buys an access token at the auth door, and each operation goes to
+ * the service that owns it. A refusal throws, so a shot is never taken of a state that was not reached.
+ */
+const learnerDoor = async (p) => {
+    const headers = { origin: process.env.CAPTURE_ORIGIN_AS || ENTRY }
+    const session = await p.request.post(`${CORE}/auth/refresh`, { headers })
+    if (!session.ok()) throw new Error(`the session of the learner was refused (${session.status()})`)
+    const { accessToken } = await session.json()
+    return async (query, variables) => {
+        const answer = await p.request.post(CORE + graphqlPathOf(query), {
+            headers: { ...headers, authorization: `Bearer ${accessToken}` },
+            data: { query, variables },
+        })
+        const body = await answer.json()
+        if (!body.data || body.errors?.length)
+            throw new Error(body.errors?.[0]?.message ?? `answered ${answer.status()}`)
+        return body.data
+    }
+}
 // Revokes the learner's MCP tokens through the product's own commands, so the "no token yet" screens read what a fresh learner sees.
 const revokeAllTokens = async (p) => {
-    await p.evaluate(async () => {
-        const call = (query, variables) =>
-            fetch("/graphql", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: JSON.stringify({ query, variables }),
-            }).then((r) => r.json())
-        const listed = await call("query { mcpTokens { id } }")
-        for (const token of listed.data?.mcpTokens ?? [])
-            await call("mutation R($input: RevokeMcpTokenInput!) { revokeMcpToken(input: $input) }", {
-                input: { id: token.id },
-            })
-    })
+    const ask = await learnerDoor(p)
+    const { mcpTokens } = await ask("query { mcpTokens { id } }")
+    for (const token of mcpTokens)
+        await ask("mutation R($input: RevokeMcpTokenInput!) { revokeMcpToken(input: $input) }", {
+            input: { id: token.id },
+        })
     await p.reload({ waitUntil: "load" })
     await p.waitForTimeout(2500)
 }
 // The auth board states play the doors through the product's own form; the emailed-link states read the link from the loopback mail sink (CAPTURE_MAIL).
-const CORE = process.env.CAPTURE_CORE || "http://localhost:3201"
 const MAIL = process.env.CAPTURE_MAIL || "http://localhost:3292"
 // These states create accounts and read a mail sink: refuse anything but loopback.
-for (const [name, value] of [
-    ["CAPTURE_CORE", CORE],
-    ["CAPTURE_MAIL", MAIL],
-])
-    if (!["localhost", "127.0.0.1", "[::1]", "::1"].includes(new URL(value).hostname)) {
-        console.error(
-            `gallery-capture: refusing ${name}=${value}: the auth states sign learners up on a loopback stack only`,
-        )
-        process.exit(1)
-    }
+loopbackUrl(CORE, "CAPTURE_CORE")
+loopbackUrl(MAIL, "CAPTURE_MAIL")
 // A confirmed learner for the wrong-password shot: GALLERY_STATES/cred.json ({ email }), the one gallery-sign-in made.
 const knownEmail = () => {
     try {
@@ -254,7 +261,7 @@ const openMode = async (p, name) => {
     await p.mouse.move(2, 2)
     await p.waitForTimeout(800)
 }
-// Signs a learner up through the core door (the account stays unconfirmed) and answers the address.
+// Signs a learner up through the auth door (the account stays unconfirmed) and answers the address.
 const signUpAtCore = async (email) => {
     const answer = await fetch(CORE + "/auth/signup", {
         method: "POST",
@@ -560,25 +567,14 @@ const SCREENS = [
         learnerState: learnerOf("review-nothing"),
         act: async (p) => {
             // A real order: the product's own command starts one, and the result page is opened on the order it made (the gateway page it would leave for is not this screen).
-            const order = await p.evaluate(async () => {
-                const call = (query, variables) =>
-                    fetch("/graphql", {
-                        method: "POST",
-                        headers: { "content-type": "application/json" },
-                        body: JSON.stringify({ query, variables }),
-                    }).then((r) => r.json())
-                const plans = await call("query { premiumPlans { plan } }")
-                const plan = plans.data?.premiumPlans?.[0]?.plan
-                const made = await call(
-                    "mutation S($input: StartPremiumCheckoutInput!) { startPremiumCheckout(input: $input) { orderId } }",
-                    { input: { plan } },
-                )
-                return made.data?.startPremiumCheckout?.orderId
-            })
-            if (order) {
-                await p.goto(ENTRY + "/premium/result?order=" + order, { waitUntil: "load" })
-                await p.waitForTimeout(2500)
-            }
+            const ask = await learnerDoor(p)
+            const { premiumPlans } = await ask("query { premiumPlans { plan } }")
+            const { startPremiumCheckout } = await ask(
+                "mutation S($input: StartPremiumCheckoutInput!) { startPremiumCheckout(input: $input) { orderId } }",
+                { input: { plan: premiumPlans[0].plan } },
+            )
+            await p.goto(ENTRY + "/premium/result?order=" + startPremiumCheckout.orderId, { waitUntil: "load" })
+            await p.waitForTimeout(2500)
         },
     }),
     S("commerce", "premium-result-unlocked", "/premium/result", { learnerState: learnerOf("scenarios-none") }),
@@ -608,14 +604,11 @@ const SCREENS = [
         learnerState: learnerOf("scenarios-none"),
         act: async (p) => {
             // A real pending pairing: a machine starts one the way the learner CLI does, and the learner types its code.
-            const started = await fetch(
-                (process.env.CAPTURE_CORE || "http://127.0.0.1:3201") + "/api/relay/devices/start",
-                {
-                    method: "POST",
-                    headers: { "content-type": "application/json", origin: process.env.CAPTURE_ORIGIN_AS || ENTRY },
-                    body: JSON.stringify({ deviceName: "MacBook Pro của Lan", platform: "macos" }),
-                },
-            ).then((r) => r.json())
+            const started = await fetch(CORE + "/api/relay/devices/start", {
+                method: "POST",
+                headers: { "content-type": "application/json", origin: process.env.CAPTURE_ORIGIN_AS || ENTRY },
+                body: JSON.stringify({ deviceName: "MacBook Pro của Lan", platform: "macos" }),
+            }).then((r) => r.json())
             await tap(p, /^Kết nối máy$/)
             await p.waitForTimeout(800)
             await p.getByLabel(/Mã 8 ký tự/).fill(started.userCode)
@@ -793,17 +786,14 @@ if (SEEDED) {
             ...(id === "devices/list-limit-reached"
                 ? {
                       act: async (p) => {
-                          const started = await fetch(
-                              (process.env.CAPTURE_CORE || "http://127.0.0.1:3201") + "/api/relay/devices/start",
-                              {
-                                  method: "POST",
-                                  headers: {
-                                      "content-type": "application/json",
-                                      origin: process.env.CAPTURE_ORIGIN_AS || ENTRY,
-                                  },
-                                  body: JSON.stringify({ deviceName: "Máy thứ hai", platform: "macos" }),
+                          const started = await fetch(CORE + "/api/relay/devices/start", {
+                              method: "POST",
+                              headers: {
+                                  "content-type": "application/json",
+                                  origin: process.env.CAPTURE_ORIGIN_AS || ENTRY,
                               },
-                          ).then((r) => r.json())
+                              body: JSON.stringify({ deviceName: "Máy thứ hai", platform: "macos" }),
+                          }).then((r) => r.json())
                           await tap(p, /^Kết nối máy$/)
                           await p.waitForTimeout(800)
                           await p.getByLabel(/Mã 8 ký tự/).fill(started.userCode)
@@ -1028,7 +1018,14 @@ const norm = (href) => {
             }
             if (s.act) {
                 await p.waitForTimeout(2500)
-                await s.act(p)
+                try {
+                    await s.act(p)
+                } catch (error) {
+                    // The state was not reached: this shot is reported and left as it was, and the run goes on.
+                    report.push(`${s.area}/${s.screen} ${w}: NOT SHOT, ${error.message}`)
+                    await p.close()
+                    continue
+                }
             }
             if (s.fill) {
                 await p

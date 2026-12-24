@@ -1,16 +1,5 @@
-import {
-    Grid,
-    Heading,
-    Illustration,
-    Page,
-    Section,
-    Stack,
-    StaticsProvider,
-    Text,
-    Timeline,
-    type PageHeaderContent,
-} from "@starci/grammar/common"
-import { ProgressBlockSection, SlotView } from "@starci-next/ui"
+import { Accordion, EmptyNotice, Page, Section, Stack, Timeline, type PageHeaderContent } from "@starci/grammar/common"
+import { ProfileGlyph, ProgressBlockSection, SlotView } from "@starci-next/ui"
 import {
     slotFrameOf,
     type DataSlot,
@@ -21,8 +10,12 @@ import {
     type SlotLabels,
 } from "@/modules/types"
 
-const placeholderFigures = (id: string): ReadonlyArray<ProgressFigureView> =>
-    [1, 2, 3, 4].map((index) => ({ id: `${id}-${index}`, term: "", value: 0 }))
+const placeholderFigures = (id: string, count = 4): ReadonlyArray<ProgressFigureView> =>
+    Array.from({ length: count }, (_, index) => index + 1).map((index) => ({
+        id: `${id}-${index}`,
+        term: "",
+        value: 0,
+    }))
 
 const placeholderList = (id: string): ProgressListView => ({
     id,
@@ -33,23 +26,27 @@ const placeholderList = (id: string): ProgressListView => ({
 
 /** The fake progress with the geometry of a settled one. */
 export const PROGRESS_PLACEHOLDER: ProgressPageView = {
-    ribbon: placeholderFigures("ribbon"),
-    harness: { lists: [placeholderList("harness-builds")] },
+    ribbon: placeholderFigures("ribbon", 3),
+    harness: { summary: "", lists: [placeholderList("harness-builds")] },
     projects: {
+        summary: "",
         figures: { title: "", items: placeholderFigures("projects") },
         lists: [placeholderList("projects")],
     },
     practice: {
+        summary: "",
         figures: { title: "", items: placeholderFigures("practice") },
         lists: [placeholderList("practice")],
     },
-    review: { figures: { title: "", items: placeholderFigures("review") }, lists: [] },
+    review: { summary: "", figures: { title: "", items: placeholderFigures("review") }, lists: [] },
     activity: [1, 2, 3].map((index) => ({
         id: `a${index}`,
         title: "",
         at: "2026-01-01T00:00:00.000Z",
         when: "",
     })),
+    activitySummary: "",
+    waiting: null,
     firstVisit: null,
     isFree: false,
 }
@@ -59,7 +56,6 @@ interface ProgressOverviewData {
     readonly placeholder: ProgressPageView
     readonly slotLabels: SlotLabels
     readonly labels: ProgressLabels
-    readonly staticsBaseUrl: string
 }
 
 interface ProgressOverviewHandlers {
@@ -82,80 +78,132 @@ interface ReadyProps extends ViewSectionProps {
     readonly onRetry: () => void
 }
 
-const ActivitySection = (props: ViewSectionProps) => (
-    <Section title={props.labels.activityTitle} headingLevel={2} isLoading={props.isLoading}>
-        {props.view.activity.length === 0 ? (
-            <Text tone="muted">{props.labels.activityEmpty}</Text>
-        ) : (
-            <Timeline
-                label={props.labels.activityLabel}
-                items={props.view.activity.map((entry) => ({
-                    id: entry.id,
-                    title: entry.title,
-                    dateTime: entry.at,
-                    timeLabel: entry.when,
-                }))}
-            />
-        )}
-    </Section>
-)
-
-const FirstVisit = (props: ViewSectionProps) => (
-    <Grid
-        kind="pair"
-        leading={
-            <Stack gap="region">
-                <Stack gap="row">
-                    <Heading level={2} scale="standard">
-                        {props.labels.firstVisitTitle}
-                    </Heading>
-                    <Text as="p" tone="muted">
-                        {props.labels.firstVisitText}
-                    </Text>
-                </Stack>
+/**
+ * Nothing measured yet: the words, the primary way in, and the two other ways as rows. With no other way the notice is the whole
+ * page, so it takes the page's size and place.
+ */
+const FirstVisit = (props: ViewSectionProps) => {
+    const others = props.view.firstVisit ?? []
+    const notice = {
+        media: { icon: ProfileGlyph },
+        message: props.labels.firstVisitTitle,
+        description: props.labels.firstVisitText,
+        actionLabel: props.labels.firstVisitAction,
+        actionHref: props.labels.firstVisitHref,
+    }
+    return (
+        <Stack gap="region">
+            {others.length === 0 ? <EmptyNotice scope="page" {...notice} /> : <EmptyNotice {...notice} />}
+            {others.length === 0 ? null : (
                 <Section
                     kind="list"
-                    ariaLabel={props.labels.firstVisitTitle}
+                    title={props.labels.firstVisitOthers}
+                    headingLevel={2}
                     isLoading={props.isLoading}
-                    items={props.view.firstVisit ?? []}
-                    empty={<Text tone="muted">{props.labels.unavailable}</Text>}
+                    items={others}
+                    empty={null}
                 />
-            </Stack>
-        }
-        trailing={
-            <Illustration
-                assetSlot="progress.first-visit"
-                staticsKey="illustrations/empty/hoc-first-visit.png"
-                ratio="4:3"
-                loading="eager"
-                isLoading={props.isLoading}
-            />
-        }
-    />
-)
+            )}
+        </Stack>
+    )
+}
+
+/** The cards due now, standing open on top with the page's one primary. */
+const Waiting = (props: ViewSectionProps) =>
+    props.view.waiting === null ? null : (
+        <Section
+            kind="list"
+            layout="settings"
+            title={props.labels.waitingTitle}
+            headingLevel={2}
+            isLoading={props.isLoading}
+            empty={null}
+            items={[
+                {
+                    id: "review",
+                    title: props.view.waiting.title,
+                    ...(props.view.waiting.description === undefined
+                        ? {}
+                        : { description: props.view.waiting.description }),
+                    action: { label: props.labels.waitingAction, variant: "primary", href: props.view.waiting.href },
+                },
+            ]}
+        />
+    )
+
+/** The domains in their order, each with the title its row or its failure notice wears. */
+const domainsOf = (view: ProgressPageView, labels: ProgressLabels) => [
+    { id: "harness", title: labels.harnessTitle, block: view.harness },
+    { id: "projects", title: labels.projectsTitle, block: view.projects },
+    { id: "review", title: labels.reviewTitle, block: view.review },
+    { id: "practice", title: labels.practiceTitle, block: view.practice },
+]
+
+/** One closed row per domain that answered, then the recent activity. */
+const Details = (props: ViewSectionProps) => {
+    const domains = domainsOf(props.view, props.labels).flatMap((domain) =>
+        domain.block === null ? [] : [{ ...domain, block: domain.block }],
+    )
+    return (
+        <Accordion
+            label={props.labels.detailsLabel}
+            allowsMultipleExpanded
+            items={[
+                ...domains.map((domain) => ({
+                    id: domain.id,
+                    title: domain.title,
+                    summary: domain.block.summary,
+                    content: <ProgressBlockSection view={domain.block} isLoading={props.isLoading} />,
+                })),
+                {
+                    id: "activity",
+                    title: props.labels.activityTitle,
+                    summary: props.view.activitySummary,
+                    content:
+                        props.view.activity.length === 0 ? (
+                            <EmptyNotice mark="none" message={props.labels.activityEmpty} />
+                        ) : (
+                            <Timeline
+                                label={props.labels.activityLabel}
+                                items={props.view.activity.map((entry) => ({
+                                    id: entry.id,
+                                    title: entry.title,
+                                    dateTime: entry.at,
+                                    timeLabel: entry.when,
+                                }))}
+                            />
+                        ),
+                },
+            ]}
+        />
+    )
+}
 
 const Ready = (props: ReadyProps) => {
     if (props.view.firstVisit !== null) {
         return <FirstVisit view={props.view} labels={props.labels} isLoading={props.isLoading} />
     }
-    const common = {
-        unavailable: props.labels.unavailable,
-        retry: props.labels.retry,
-        onRetry: props.onRetry,
-        isLoading: props.isLoading,
-    }
+    const failed = domainsOf(props.view, props.labels).filter((domain) => domain.block === null)
     return (
         <Stack gap="region">
+            <Waiting view={props.view} labels={props.labels} isLoading={props.isLoading} />
+            {failed.map((domain) => (
+                <Section key={domain.id} title={domain.title} headingLevel={2}>
+                    <EmptyNotice
+                        isError
+                        message={props.labels.unavailable}
+                        actionLabel={props.labels.retry}
+                        onAction={props.onRetry}
+                    />
+                </Section>
+            ))}
             <Section
                 kind="figures"
                 ariaLabel={props.labels.ribbonLabel}
                 items={props.view.ribbon}
                 isLoading={props.isLoading}
             />
-            <ProgressBlockSection {...common} view={props.view.harness} title={props.labels.harnessTitle} />
-            <ProgressBlockSection {...common} view={props.view.projects} title={props.labels.projectsTitle} />
-            <ProgressBlockSection {...common} view={props.view.review} title={props.labels.reviewTitle} />
-            <ProgressBlockSection {...common} view={props.view.practice} title={props.labels.practiceTitle} />
+            <Details view={props.view} labels={props.labels} isLoading={props.isLoading} />
         </Stack>
     )
 }
@@ -178,33 +226,26 @@ const headerOf = (labels: ProgressLabels, description: string | undefined): Page
     ...(description === undefined ? {} : { description }),
 })
 
-/** Draws Progress across the app: ribbon of figures, domain blocks, and recent activity rail. */
+/** Draws Progress across the app: what waits, the ribbon of figures, then one closed row per domain and the recent activity. */
 export const ProgressOverviewBase = (props: ProgressOverviewBaseProps) => {
     const labels = props.props.labels
-    const { isLoading, header, aside } = slotFrameOf(props.props.slot, props.props.placeholder, {
+    const { isLoading, header } = slotFrameOf(props.props.slot, props.props.placeholder, {
         header: (view: ProgressPageView) => headerOf(labels, descriptionOf(labels, view)),
         headerFallback: headerOf(labels, undefined),
-        aside: (view: ProgressPageView, loading: boolean) =>
-            view.firstVisit === null ? <ActivitySection view={view} labels={labels} isLoading={loading} /> : null,
-        asideFallback: null,
     })
-    const body = (
-        <SlotView<ProgressPageView>
-            slot={props.props.slot}
-            placeholder={props.props.placeholder}
-            labels={props.props.slotLabels}
-            onRetry={props.on.retry}
-            errorDescription={labels.pageErrorText}
-            render={(view, loading) => (
-                <StaticsProvider baseUrl={props.props.staticsBaseUrl}>
-                    <Ready view={view} labels={labels} onRetry={props.on.retry} isLoading={loading} />
-                </StaticsProvider>
-            )}
-        />
-    )
     return (
-        <Page header={header} isLoading={isLoading}>
-            {aside === null ? body : <Grid kind="main-rail" primary={body} rail={aside} />}
+        <Page measure="reading" header={header} isLoading={isLoading}>
+            <SlotView<ProgressPageView>
+                scope="page"
+                slot={props.props.slot}
+                placeholder={props.props.placeholder}
+                labels={props.props.slotLabels}
+                onRetry={props.on.retry}
+                errorDescription={labels.pageErrorText}
+                render={(view, loading) => (
+                    <Ready view={view} labels={labels} onRetry={props.on.retry} isLoading={loading} />
+                )}
+            />
         </Page>
     )
 }

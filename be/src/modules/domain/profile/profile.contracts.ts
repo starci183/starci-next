@@ -27,7 +27,7 @@ export interface ProfileView {
     readonly avatarUrl: string | null
     /** When the avatar was set, or null. */
     readonly avatarUpdatedAt: string | null
-    /** The goal path, or null when none is chosen. */
+    /** Always null: the goal path belongs to learning-api (`outcomePaths`), so null never means "none is chosen". */
     readonly goal: ProfileGoalView | null
     /** The limits an avatar upload is held to. */
     readonly limits: AvatarLimitsView
@@ -186,4 +186,20 @@ export interface PublicCvView {
     readonly avatarUrl: string | null
     /** The verified lines the learner shows, newest signature first. */
     readonly lines: Array<PublicCvLine>
+}
+
+/** What reads the names behind some accounts takes. */
+export interface AccountNamesParams {
+    /** The roles the verified session asserts. */
+    readonly roles: ReadonlyArray<string>
+    /** The accounts asked about. */
+    readonly accountIds: ReadonlyArray<string>
+}
+
+/** One account and the name it is known by. */
+export interface AccountNameView {
+    /** The account. */
+    readonly accountId: string
+    /** The name, or null when the profile holds none. */
+    readonly displayName: string | null
 }

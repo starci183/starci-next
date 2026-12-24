@@ -101,6 +101,15 @@ export class ProjectCheckDocumentService {
             take: LIST_ROWS_MAX,
         })
     }
+
+    /** Reads the documents of the starter kit, in path order. */
+    readKit(): Promise<ReadonlyArray<ProjectCheckDocumentEntity>> {
+        return this.entityManager.find(ProjectCheckDocumentEntity, {
+            where: { documentSet: CHECK_DOCUMENT_SETS.kit },
+            order: { documentKey: "ASC" },
+            take: LIST_ROWS_MAX,
+        })
+    }
 }
 
 /** One document of the check set held in the database, keyed by set and natural key; a record is stored verbatim. */

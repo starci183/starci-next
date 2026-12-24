@@ -1,0 +1,69 @@
+schema: 2
+kind: block
+title: Xác minh một dòng CV
+area: career
+source: fe/apps/app/src/components/blocks/VerifyExperience
+at: /verify/[code]
+parts:
+  top-bar:
+    title: "thanh trên: logo StarCi Next, nút đổi ngôn ngữ, nút Đăng nhập"
+  verified-alert:
+    title: báo Đã xác minh bởi StarCi, vai trò người ký và ngày
+  cv-line:
+    title: dòng CV, là tên trang
+  public-facts:
+    title: "bảng thông tin công khai: phần học, bằng chứng, mã; thêm người ký, ngày ký khi đã thu hồi"
+  recruiter-note:
+    title: ghi chú cho nhà tuyển dụng
+  revoked-alert:
+    title: báo Mục này đã bị thu hồi, ngày thu hồi
+  not-found-notice:
+    title: báo không tìm thấy mã xác minh
+  back-home:
+    title: nút Về trang chủ
+shapes:
+  verified:
+    title: Còn hiệu lực
+    has:
+      - top-bar
+      - verified-alert
+      - cv-line
+      - public-facts
+      - recruiter-note
+    loading: true
+    at: /verify/AB12-CD34-EF56
+    data: career/verify-experience-verified
+  revoked:
+    title: Đã thu hồi
+    has:
+      - top-bar
+      - revoked-alert
+      - cv-line
+      - public-facts
+      - recruiter-note
+    at: /verify/AB12-CD34-EF56
+    data: career/verify-experience-revoked
+  unknown-code:
+    title: Mã không có thật
+    has:
+      - top-bar
+      - not-found-notice
+      - back-home
+    at: /verify/AB12-CD34-EF56
+    data: career/verify-experience-not-found
+    select: main
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:47.487Z
+      shots:
+        verified.1440: 8dafa2308df6edc52e2492debe394c9d701d543cbf55a0ec5667e392da9028ca
+        verified.390: a3729d53fb34306e75f42dfba57cf4aa8e101427f55eadf3c4bebd6d81eac617
+        revoked.1440: 5e4fa11352438483e8bf7585a8cfa6cad35066c8a09c6aa51a7146671a7c51cc
+        revoked.390: 7fe9944b7b7acc778da076cb1d3acedcc749c9d7ba75ce5454db94e30ccb4986
+        unknown-code.1440: 1c0c416603a0d6b82155572c2a9cd300cde988d103e9bbf3a59672d139399201
+        unknown-code.390: 31eda8d48185a7c6a7e1aea883d177d757ad82c0f735ad2b1209ea49a6601bce
+      findings: []

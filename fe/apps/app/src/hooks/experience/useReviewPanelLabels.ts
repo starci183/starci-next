@@ -18,7 +18,12 @@ export const useReviewPanelLabels = (): ReviewPanelLabels => {
         giveBack: t("return"),
         rules: t("rules"),
         historyTitle: t("historyTitle"),
+        criteriaTitle: t("criteriaTitle"),
+        detailsLabel: t("detailsLabel"),
         revokeLabel: t("revokeLabel"),
         revoke: t("revoke"),
+        revokeTitle: (who) => t("revokeTitle", { who }),
+        revokeText: (who) => t("revokeText", { who }),
+        revokeKeep: t("revokeKeep"),
     }
 }

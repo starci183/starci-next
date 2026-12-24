@@ -22,7 +22,7 @@ const BUILD_ROWS = [rowOf("build")]
 const DOCTOR_ROWS = [rowOf("doctor")]
 const TRIAL_ROWS = [rowOf("trial")]
 
-const build = async (withRelay = true) => {
+const build = async () => {
     const harness = mock<HarnessReadService>({
         hub: jest.fn().mockResolvedValue({ parts: [] }),
         build: jest.fn().mockResolvedValue({ id: "agent-cli" }),
@@ -32,21 +32,17 @@ const build = async (withRelay = true) => {
         trials: jest.fn().mockResolvedValue([]),
     })
     const relay = mock<HarnessRelayResults>({
-        buildResults: jest.fn().mockResolvedValue(BUILD_ROWS),
-        doctorResults: jest.fn().mockResolvedValue(DOCTOR_ROWS),
-        trialResults: jest.fn().mockResolvedValue(TRIAL_ROWS),
+        getBuildResults: jest.fn().mockResolvedValue(BUILD_ROWS),
+        getDoctorResults: jest.fn().mockResolvedValue(DOCTOR_ROWS),
+        getTrialResults: jest.fn().mockResolvedValue(TRIAL_ROWS),
     })
-    const moduleRef = withRelay
-        ? await Test.createTestingModule({
-              providers: [
-                  HarnessViewerService,
-                  { provide: HarnessReadService, useValue: harness },
-                  { provide: HARNESS_RELAY_RESULTS, useValue: relay },
-              ],
-          }).compile()
-        : await Test.createTestingModule({
-              providers: [HarnessViewerService, { provide: HarnessReadService, useValue: harness }],
-          }).compile()
+    const moduleRef = await Test.createTestingModule({
+        providers: [
+            HarnessViewerService,
+            { provide: HarnessReadService, useValue: harness },
+            { provide: HARNESS_RELAY_RESULTS, useValue: relay },
+        ],
+    }).compile()
     return { service: moduleRef.get(HarnessViewerService), harness, relay }
 }
 
@@ -56,7 +52,7 @@ describe("HarnessViewerService hub", () => {
 
         await expect(service.hub({ locale: "en" })).resolves.toEqual({ parts: [] })
         expect(harness.hub).toHaveBeenCalledWith(undefined, "en", [], [])
-        expect(relay.buildResults).not.toHaveBeenCalled()
+        expect(relay.getBuildResults).not.toHaveBeenCalled()
     })
 
     it("merges the viewer's relayed build and doctor results into the hub", async () => {
@@ -67,12 +63,11 @@ describe("HarnessViewerService hub", () => {
         expect(harness.hub).toHaveBeenCalledWith(LEARNER, "vi", BUILD_ROWS, DOCTOR_ROWS)
     })
 
-    it("reads with empty results when no relay is wired", async () => {
-        const { service, harness } = await build(false)
+    it("fails instead of showing no result when the relayed results cannot be read", async () => {
+        const { service, relay } = await build()
+        relay.getBuildResults.mockRejectedValue(new Error("down"))
 
-        await service.hub({ viewerId: LEARNER, locale: "vi" })
-
-        expect(harness.hub).toHaveBeenCalledWith(LEARNER, "vi", [], [])
+        await expect(service.hub({ viewerId: LEARNER, locale: "vi" })).rejects.toThrow("down")
     })
 })
 
@@ -83,7 +78,7 @@ describe("HarnessViewerService builds", () => {
         await expect(service.build({ viewerId: LEARNER, locale: "en", id: "agent-cli" })).resolves.toEqual({
             id: "agent-cli",
         })
-        expect(relay.buildResults).toHaveBeenCalledWith(LEARNER)
+        expect(relay.getBuildResults).toHaveBeenCalledWith(LEARNER)
         expect(harness.build).toHaveBeenCalledWith(LEARNER, "en", "agent-cli", BUILD_ROWS)
     })
 
@@ -92,7 +87,7 @@ describe("HarnessViewerService builds", () => {
 
         await service.build({ locale: "en", id: "agent-cli" })
 
-        expect(relay.buildResults).not.toHaveBeenCalled()
+        expect(relay.getBuildResults).not.toHaveBeenCalled()
         expect(harness.build).toHaveBeenCalledWith(undefined, "en", "agent-cli", [])
     })
 
@@ -113,16 +108,8 @@ describe("HarnessViewerService doctor and guide", () => {
 
         await service.doctor(LEARNER, "codex", "en")
 
-        expect(relay.doctorResults).toHaveBeenCalledWith(LEARNER)
+        expect(relay.getDoctorResults).toHaveBeenCalledWith(LEARNER)
         expect(harness.doctor).toHaveBeenCalledWith("codex", "en", DOCTOR_ROWS)
-    })
-
-    it("reads the doctor with no results when no relay is wired", async () => {
-        const { service, harness } = await build(false)
-
-        await service.doctor(LEARNER, "claude", "vi")
-
-        expect(harness.doctor).toHaveBeenCalledWith("claude", "vi", [])
     })
 
     it("reads a guide with the viewer's probe results, and none for a guest", async () => {
@@ -142,15 +129,15 @@ describe("HarnessViewerService trials", () => {
 
         await service.trials({ learnerId: LEARNER, locale: "en", tool: "codex" })
 
-        expect(relay.trialResults).toHaveBeenCalledWith(LEARNER)
+        expect(relay.getTrialResults).toHaveBeenCalledWith(LEARNER)
         expect(harness.trials).toHaveBeenCalledWith("en", "codex", TRIAL_ROWS)
     })
 
-    it("takes any tool when none is chosen and no results without a relay", async () => {
-        const { service, harness } = await build(false)
+    it("takes any tool when none is chosen", async () => {
+        const { service, harness } = await build()
 
         await service.trials({ learnerId: LEARNER, locale: "vi" })
 
-        expect(harness.trials).toHaveBeenCalledWith("vi", null, [])
+        expect(harness.trials).toHaveBeenCalledWith("vi", null, TRIAL_ROWS)
     })
 })

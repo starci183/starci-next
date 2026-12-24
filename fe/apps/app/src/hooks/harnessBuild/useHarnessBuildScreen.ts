@@ -3,12 +3,13 @@
 import type { PageHeaderContent } from "@starci/grammar/common"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import { pageFailureOf } from "@/hooks/harnessPage"
 import { harnessHeaderOf, useHarnessCommonLabels, type HarnessCommonLabels } from "@/hooks/harness"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useMutateBindHarnessBuildSwr, useQueryHarnessBuildSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { HARNESS_ROUTES } from "@/modules/routes"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import type { DataSlot, SlotLabels, HarnessPageFailure } from "@/modules/types"
 import { buildViewOf, HARNESS_BUILD_PLACEHOLDER, type HarnessBuildScreenView } from "./harnessBuild.shared"
 
 /** The words of the build page. */
@@ -19,7 +20,7 @@ export type HarnessBuildLabels = {
     readonly casesTitle: string
     readonly caseColumn: string
     readonly outcomeColumn: string
-    readonly detailColumn: string
+    readonly whyTitle: string
     readonly onlyOpenLabel: string
     readonly onlyOpenDescription: string
     readonly casesEmpty: string
@@ -37,8 +38,12 @@ export type HarnessBuildLabels = {
     readonly repoPlaceholder: string
     readonly repoBind: string
     readonly repoFailed: string
+    readonly repoMissing: string
     readonly repoAudienceLabel: string
     readonly repoAudienceDescription: string
+    readonly repoCancel: string
+    readonly closeLabel: string
+    readonly stepPosition: (n: number, total: number) => string
 }
 
 type HarnessBuildScreenOn = {
@@ -46,6 +51,7 @@ type HarnessBuildScreenOn = {
         readonly setOnlyOpen: (isOnlyOpen: boolean) => void
         readonly changeRepository: (repository: string) => void
         readonly bind: () => void
+        readonly openRepository: (isOpen: boolean) => void
     }
 
 type HarnessBuildScreenProps = {
@@ -56,12 +62,14 @@ type HarnessBuildScreenProps = {
         /** The way back to the list, set only when the read failed; empty otherwise. */
         readonly backLabel: string
         readonly backHref: string
+        readonly pageNotice: HarnessPageFailure | undefined
         readonly labels: HarnessBuildLabels
         readonly common: HarnessCommonLabels
         readonly isOnlyOpen: boolean
         readonly repository: string
         readonly isBinding: boolean
-        readonly isBindFailed: boolean
+        readonly bindProblem: "missing" | "failed" | undefined
+        readonly isRepositoryOpen: boolean
     }
 
 /** The build page: the stages with their e2e status, the stage on screen and its step guide. */
@@ -80,7 +88,7 @@ const buildLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.build">
     casesTitle: t("casesTitle"),
     caseColumn: t("caseColumn"),
     outcomeColumn: t("outcomeColumn"),
-    detailColumn: t("detailColumn"),
+    whyTitle: t("whyTitle"),
     onlyOpenLabel: t("onlyOpenLabel"),
     onlyOpenDescription: t("onlyOpenDescription"),
     casesEmpty: t("casesEmpty"),
@@ -98,8 +106,12 @@ const buildLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.build">
     repoPlaceholder: t("repoPlaceholder"),
     repoBind: t("repoBind"),
     repoFailed: t("repoFailed"),
+    repoMissing: t("repoMissing"),
     repoAudienceLabel: t("repoAudienceLabel"),
     repoAudienceDescription: t("repoAudienceDescription"),
+    repoCancel: t("repoCancel"),
+    closeLabel: t("closeLabel"),
+    stepPosition: (n, total) => t("stepPosition", { n, total }),
 })
 
 /**
@@ -116,18 +128,22 @@ export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => 
     const read = useQueryHarnessBuildSwr(route.buildId, locale)
     const [isOnlyOpen, setIsOnlyOpen] = useState(false)
     const [repository, setRepository] = useState("")
-    const [isBindFailed, setIsBindFailed] = useState(false)
+    const [bindProblem, setBindProblem] = useState<"missing" | "failed" | undefined>(undefined)
+    const [isRepositoryOpen, setIsRepositoryOpen] = useState(false)
     const binder = useMutateBindHarnessBuildSwr()
     useDocumentTitle(read.data?.title)
     const words = {
         common,
         count: (passed: number, total: number): string => t("count", { passed, total }),
         position: (n: number, total: number): string => t("position", { n, total }),
-        when: (iso: string): string => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }),
+        when: (iso: string): string => t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
     }
     const stages = read.data === undefined ? [] : read.data.stages
     const passed = stages.reduce((sum, stage) => sum + stage.passed, 0)
     const total = stages.reduce((sum, stage) => sum + stage.total, 0)
+    const slot = mapSlot(slotOfSwr(read), (build) => buildViewOf(build, route.stage, words))
+    const labelsForSlot = slotLabels(t("missing"), { title: t("errorTitle"), text: t("errorText") })
+    const pageNotice = pageFailureOf(slot, labelsForSlot, () => void read.mutate(), { label: t("backToBuilds"), href: HARNESS_ROUTES.build })
     return {
         props: {
             header: harnessHeaderOf(common, {
@@ -140,29 +156,43 @@ export const useHarnessBuildScreen = (route: BuildRoute): HarnessBuildScreen => 
             }),
             backLabel: "isError" in slotOfSwr(read) ? t("backToBuilds") : "",
             backHref: HARNESS_ROUTES.build,
-            slot: mapSlot(slotOfSwr(read), (build) => buildViewOf(build, route.stage, words)),
+            slot,
             placeholder: HARNESS_BUILD_PLACEHOLDER,
-            slotLabels: slotLabels(t("missing"), { title: t("errorTitle"), text: t("errorText") }),
+            slotLabels: labelsForSlot,
+            pageNotice,
             labels: buildLabelsOf(t),
             common,
             isOnlyOpen,
             repository,
             isBinding: binder.isMutating,
-            isBindFailed,
+            bindProblem,
+            isRepositoryOpen,
         },
         on: {
             retry: () => void read.mutate(),
             setOnlyOpen: setIsOnlyOpen,
+            openRepository: (isOpen) => {
+                setBindProblem(undefined)
+                setIsRepositoryOpen(isOpen)
+            },
             changeRepository: (value) => {
                 setRepository(value)
-                setIsBindFailed(false)
+                setBindProblem(undefined)
             },
             bind: () => {
-                setIsBindFailed(false)
+                // The button stays pressable: an empty field is said at the field when it is pressed.
+                if (repository.trim() === "") {
+                    setBindProblem("missing")
+                    return
+                }
+                setBindProblem(undefined)
                 binder
                     .trigger({ buildId: route.buildId, repository: repository.trim() })
-                    .then(() => read.mutate())
-                    .catch(() => setIsBindFailed(true))
+                    .then(() => {
+                        setIsRepositoryOpen(false)
+                        return read.mutate()
+                    })
+                    .catch(() => setBindProblem("failed"))
             },
         },
     }

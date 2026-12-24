@@ -1,4 +1,5 @@
 import "reflect-metadata"
+import { createHash } from "node:crypto"
 import type { ExecutionContext, Type } from "@nestjs/common"
 import type { Request } from "express"
 import { Reflector } from "@nestjs/core"
@@ -16,7 +17,7 @@ const AT = "2026-02-03T04:05:06.000Z"
 const RESET_AT = "2026-02-03T04:06:06.000Z"
 const options: HttpSecurityOptions = {
     allowedOrigins: [],
-    rateLimit: { windowMs: 60_000, defaultLimit: 2, strictLimit: 1, webhookLimit: 4 },
+    rateLimit: { windowMs: 60_000, defaultLimit: 2, strictLimit: 1, webhookLimit: 4, serviceLimit: 6 },
     webhooks: {},
 }
 
@@ -51,9 +52,14 @@ const build = async (entityManager: MockEntityManager, tier?: RateTier, bucket?:
 }
 
 /** An execution context of one POST from `ip` on the door; the handler and the class carry the tier metadata. */
-const contextOf = (ip: string | undefined, handler = () => undefined, door: Type<unknown> = class Door {}) => {
+const contextOf = (
+    ip: string | undefined,
+    handler = () => undefined,
+    door: Type<unknown> = class Door {},
+    headers: Request["headers"] = {},
+) => {
     const http = mock<ReturnType<ExecutionContext["switchToHttp"]>>()
-    http.getRequest.mockImplementation(() => mock<Request>({ headers: {}, method: "POST", ip }))
+    http.getRequest.mockImplementation(() => mock<Request>({ headers, method: "POST", ip }))
     const context = mock<ExecutionContext>()
     context.switchToHttp.mockReturnValue(http)
     context.getHandler.mockReturnValue(handler)
@@ -221,5 +227,56 @@ describe("RateLimitGuard retry-after", () => {
         await expect(guard.canActivate(contextOf("127.0.0.1"))).rejects.toMatchObject({
             params: { retryAfterSeconds: 60 },
         })
+    })
+})
+
+describe("RateLimitGuard on a door other services call with a credential", () => {
+    const SERVICE = "10.0.0.7"
+    const digestOf = (credential: string) => createHash("sha256").update(credential).digest("hex")
+    const callWith = (authorization?: string) =>
+        contextOf(SERVICE, undefined, undefined, authorization === undefined ? {} : { authorization })
+    /** A guard of such a door over a store that answers these hits, one statement after the other. */
+    const storeOf = async (...hits: ReadonlyArray<number>) => {
+        const entityManager = mockEntityManager()
+        const statements = queueQueryBuilders(
+            entityManager,
+            hits.map((count) => ({ execute: { raw: [{ hits: count, resetAt: RESET_AT }] } })),
+        )
+        const { guard } = await build(entityManager, RateTier.Default, RateBucket.Forwarded)
+        const keys = () =>
+            statements.flatMap((statement) => statement.callsOf("values")).map(([values]) => values)
+        return { guard, keys }
+    }
+    const windowOf = (key: string) => ({ key, hits: 1, resetAt: new Date(RESET_AT) })
+
+    it("refuses one noisy device and still admits another through the same service", async () => {
+        const { guard, keys } = await storeOf(3, 2, 5)
+
+        await expect(guard.canActivate(callWith("Bearer noisy"))).rejects.toMatchObject({
+            code: HttpSecurityErrorCode.RateLimited,
+        })
+        await expect(guard.canActivate(callWith("Bearer quiet"))).resolves.toBe(true)
+
+        // The refused call of the noisy device never reached the window of the service.
+        expect(keys()).toEqual([
+            windowOf(`default:forwarded:${digestOf("Bearer noisy")}`),
+            windowOf(`default:forwarded:${digestOf("Bearer quiet")}`),
+            windowOf(`default:service:${SERVICE}`),
+        ])
+    })
+
+    it("refuses a service over its own, higher ceiling", async () => {
+        const { guard } = await storeOf(2, 7)
+
+        await expect(guard.canActivate(callWith("Bearer quiet"))).rejects.toMatchObject({
+            code: HttpSecurityErrorCode.RateLimited,
+        })
+    })
+
+    it("counts a call without a credential by its address, under the ordinary limit", async () => {
+        const { guard, keys } = await storeOf(3)
+
+        await expect(guard.canActivate(callWith())).rejects.toMatchObject({ code: HttpSecurityErrorCode.RateLimited })
+        expect(keys()).toEqual([windowOf(`default:${SERVICE}`)])
     })
 })

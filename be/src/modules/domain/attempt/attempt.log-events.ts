@@ -6,4 +6,6 @@ export enum AttemptLogEvent {
     AfterGradedFailed = "attempt.after_graded_failed",
     /** Every proved outcome was told to the other services again: a run of `cli lessons announce-progress` ended. */
     ProofsAnnounced = "attempt.proofs_announced",
+    /** The streak could not be told about a handled incident; the score and the proof stay stored. */
+    AfterIncidentFailed = "attempt.after_incident_failed",
 }

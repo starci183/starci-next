@@ -14,3 +14,7 @@ export { HarnessPackPublishedEvent } from "./learning-harness-pack-published.eve
 export type { HarnessPackPublishedKind, HarnessPackPublishedPayload } from "./learning-harness-pack-published.event"
 export { LessonRunnablePublishedEvent } from "./learning-lesson-runnable-published.event"
 export type { LessonRunnablePublishedPayload } from "./learning-lesson-runnable-published.event"
+export { CourseLabPublishedEvent } from "./learning-course-lab-published.event"
+export type { CourseLabPublishedPayload } from "./learning-course-lab-published.event"
+export { HarnessBuildProvedEvent } from "./learning-harness-build-proved.event"
+export type { HarnessBuildProvedPayload } from "./learning-harness-build-proved.event"

@@ -1,9 +1,9 @@
 import type { ReactNode, ReactElement } from "react"
-import { AuthLayout } from "@/features/layouts/AuthLayout"
+import { PublicLayout } from "@/features/layouts/PublicLayout"
 
 type LayoutProps = { readonly children: ReactNode }
 
-/** The sign-in pages' layout slot: the auth frame, with no app header band. */
-const Layout = (props: LayoutProps): ReactElement => <AuthLayout content={props.children} />
+/** The public pages' layout slot: the public chrome around the routed page. */
+const Layout = (props: LayoutProps): ReactElement => <PublicLayout content={props.children} />
 
 export default Layout

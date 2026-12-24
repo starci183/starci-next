@@ -24,8 +24,8 @@ const viewOf = (
     return view
 }
 
-/** Builds the service; `withRuns` false leaves the optional relay port unwired. */
-const build = async (relayed: ReadonlyArray<AttemptRelayRun> = [], withRuns = true) => {
+/** Builds the service over the relayed runs given. */
+const build = async (relayed: ReadonlyArray<AttemptRelayRun> = []) => {
     const guests = mock<AttemptGuestService>({
         claim: jest.fn().mockResolvedValue({ claimed: 2, skipped: 1 }),
     })
@@ -43,28 +43,18 @@ const build = async (relayed: ReadonlyArray<AttemptRelayRun> = [], withRuns = tr
         find: jest.fn(),
     })
     const runs = mock<AttemptRelayRuns>({
-        runs: jest.fn().mockResolvedValue(relayed),
+        getRuns: jest.fn().mockResolvedValue(relayed),
     })
-    const moduleRef = withRuns
-        ? await Test.createTestingModule({
-              providers: [
-                  AttemptProgressService,
-                  { provide: AttemptGuestService, useValue: guests },
-                  { provide: AttemptReadService, useValue: attempts },
-                  { provide: AttemptMarkService, useValue: marks },
-                  { provide: LessonReadService, useValue: lessons },
-                  { provide: ATTEMPT_RELAY_RUNS, useValue: runs },
-              ],
-          }).compile()
-        : await Test.createTestingModule({
-              providers: [
-                  AttemptProgressService,
-                  { provide: AttemptGuestService, useValue: guests },
-                  { provide: AttemptReadService, useValue: attempts },
-                  { provide: AttemptMarkService, useValue: marks },
-                  { provide: LessonReadService, useValue: lessons },
-              ],
-          }).compile()
+    const moduleRef = await Test.createTestingModule({
+        providers: [
+            AttemptProgressService,
+            { provide: AttemptGuestService, useValue: guests },
+            { provide: AttemptReadService, useValue: attempts },
+            { provide: AttemptMarkService, useValue: marks },
+            { provide: LessonReadService, useValue: lessons },
+            { provide: ATTEMPT_RELAY_RUNS, useValue: runs },
+        ],
+    }).compile()
     return { service: moduleRef.get(AttemptProgressService), guests, marks, lessons, runs }
 }
 
@@ -118,7 +108,7 @@ describe("AttemptProgressService readLessonWithHints", () => {
 
         const view = await service.readLessonWithHints("demo", "vi", LEARNER)
 
-        expect(runs.runs).toHaveBeenCalledWith(LEARNER, "demo")
+        expect(runs.getRuns).toHaveBeenCalledWith(LEARNER, "demo")
         expect(marks.hintUses).toHaveBeenCalledWith(LEARNER, ["demo"])
         expect(view.essential?.scenarios.map((scenario) => scenario.hint)).toEqual(["h1", "h2", null, null])
     })
@@ -132,13 +122,12 @@ describe("AttemptProgressService readLessonWithHints", () => {
         expect(marks.hintUses).not.toHaveBeenCalled()
     })
 
-    it("unlocks only used hints when no relay of runs is wired", async () => {
-        const { service, lessons } = await build([], false)
-        lessons.find.mockResolvedValue(viewOf([scenarioOf("used", "h1"), scenarioOf("other", "h2")]))
+    it("fails instead of locking a hint again when the relayed runs cannot be read", async () => {
+        const { service, lessons, runs } = await build()
+        lessons.find.mockResolvedValue(viewOf([scenarioOf("other", "h2")]))
+        runs.getRuns.mockRejectedValue(new Error("down"))
 
-        const view = await service.readLessonWithHints("demo", "vi", LEARNER)
-
-        expect(view.essential?.scenarios.map((scenario) => scenario.hint)).toEqual(["h1", null])
+        await expect(service.readLessonWithHints("demo", "vi", LEARNER)).rejects.toThrow("down")
     })
 })
 
@@ -149,12 +138,16 @@ describe("AttemptProgressService claimGuestProgress", () => {
             .mockResolvedValueOnce(viewOf(null))
             .mockRejectedValueOnce(new LessonError({ code: LessonErrorCode.NotFound }))
 
-        const result = await service.claimGuestProgress(LEARNER, [], [
-            { lessonId: "demo", sectionId: "sec-1" },
-            { lessonId: "demo", sectionId: "sec-2" },
-            { lessonId: "demo", sectionId: "unknown" },
-            { lessonId: "gone", sectionId: "sec-1" },
-        ])
+        const result = await service.claimGuestProgress(
+            LEARNER,
+            [],
+            [
+                { lessonId: "demo", sectionId: "sec-1" },
+                { lessonId: "demo", sectionId: "sec-2" },
+                { lessonId: "demo", sectionId: "unknown" },
+                { lessonId: "gone", sectionId: "sec-1" },
+            ],
+        )
 
         expect(result).toEqual({ answersClaimed: 2, answersSkipped: 1, sectionsClaimed: 1, sectionsSkipped: 3 })
         expect(guests.claim).toHaveBeenCalledWith(LEARNER, [])

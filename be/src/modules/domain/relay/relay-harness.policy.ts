@@ -12,6 +12,17 @@ export const HARNESS_TRIAL_TASK = "harness:trial"
 /** Whether a task id belongs to /harness: a build, the doctor or the trial. */
 export const isHarnessTask = (taskId: string): boolean => taskId.startsWith("harness:")
 
+/** The slots a /harness result is stored under. */
+export const HARNESS_RESULT_SLOTS: ReadonlyArray<string> = ["harness-stage", "harness-doctor", "harness-trial"]
+
+/** Why a stored result did not pass, in the words of the CLI, or null. */
+export const harnessWhyOf = (detail: Readonly<Record<string, unknown>> | null): string | null => {
+    const why = detail?.["why"]
+    const reason = detail?.["reason"]
+    if (typeof why === "string") return why
+    return typeof reason === "string" ? reason : null
+}
+
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/u
 const TOOLS: ReadonlySet<string> = new Set(["claude", "codex"])
 const VERDICTS: ReadonlySet<string> = new Set(["held", "breached", "incomplete"])

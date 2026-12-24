@@ -113,7 +113,11 @@ const labCardOf = (
         title: card.title,
         figure: intro.labFigure(green, total, assistedCountOf(cases)),
         percent: total === 0 ? 0 : Math.round((green / total) * 100),
-        meta: intro.labMeta({ services: lesson.stack.services.length, happy: lesson.happy.length, unhappy: lesson.unhappy.length }),
+        meta: intro.labMeta({
+            services: lesson.stack.services.length,
+            happy: lesson.happy.length,
+            unhappy: lesson.unhappy.length,
+        }),
         rows: card.rows,
         more: card.more,
         start: card.start,
@@ -135,7 +139,8 @@ export const introLabViewOf = (
     labCardOf(lesson, cases, words, {
         title: words.labTitle,
         start: words.labStart,
-        caption: words.labCaption(cases.length),
+        // A record that names no files is worked on in its one learner file.
+        caption: words.labCaption(Math.max(1, lesson.architecture?.files.length ?? 0), cases.length),
         rows: cases.slice(0, LAB_ROWS).map((each) => ({
             id: each.id,
             title: localized(each.spec.title, locale),
@@ -172,7 +177,8 @@ export const patternViewOf = (
     // A recall that opens by quoting the interview question gives that quote to the page's Quote block (owner 2026-11-28: every interviewer
     // quote is Grammar's Quote) and keeps the rest of its first paragraph as narration; else the hook's question is quoted.
     const opening = openingQuoteOf(paragraphs[0] ?? "")
-    const retell = opening === undefined ? paragraphs : [opening.rest, ...paragraphs.slice(1)].filter((each) => each !== "")
+    const retell =
+        opening === undefined ? paragraphs : [opening.rest, ...paragraphs.slice(1)].filter((each) => each !== "")
     const hookQuestion = hook === null ? "" : unquoted(localized(hook.question, locale))
     return {
         lead: recall === null ? words.lead : localized(recall.title, locale),
@@ -205,20 +211,24 @@ export const patternViewOf = (
 /**
  * The progress card in the rail of the recap page, the intro's lab card in the same shape: the passed figure and bar over every case, the
  * shape of the lab, and the one command that leads to the submission with what it needs. It lists no case: the rows of the page already do.
+ * Its title says "ready to submit" only while every case passes and "passed" once the submission did; else it is the intro's lab title.
  */
 export const patternLabViewOf = (
     lesson: CourseLessonRecord,
     cases: ReadonlyArray<CourseCase>,
     words: CoursePatternWords,
     intro: CourseIntroWords,
-): CourseIntroLabView =>
-    labCardOf(lesson, cases, intro, {
-        title: words.labTitle,
+    isPassed: boolean,
+): CourseIntroLabView => {
+    const openTitle = cases.every(isGreenNow) ? words.labTitle : intro.labTitle
+    return labCardOf(lesson, cases, intro, {
+        title: isPassed ? words.labPassedTitle : openTitle,
         start: words.labStart,
-        caption: words.labCaption(cases.length),
+        caption: isPassed ? "" : words.labCaption(cases.length),
         rows: [],
         more: "",
     })
+}
 
 /**
  * The gift of the submit page once the learner's code passed (lessons.md §7, owner 2026-11-28): the StarCi standard the record pins, with

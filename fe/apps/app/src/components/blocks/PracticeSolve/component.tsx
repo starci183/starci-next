@@ -1,49 +1,32 @@
 import {
-    Alert,
     AlertDialog,
     Button,
     Cluster,
-    Grid,
+    EmptyNotice,
     Page,
+    Pane,
+    PaneGrid,
+    PaneSection,
     Stack,
     type PageHeaderContent,
 } from "@starci/grammar/common"
 import {
-    PracticeEditor,
-    PracticeHints,
-    PracticeProblemPanel,
-    PracticeResult,
+    PracticeNotice,
+    PracticeProblemSide,
     PracticeSolutionTab,
     PracticeSubmissionsTab,
+    PracticeWorkSide,
     SlotView,
 } from "@starci-next/ui"
 import {
     slotFrameOf,
     type PracticeSolveBaseProps,
-    type PracticeSolveIssue,
     type PracticeSolveView,
 } from "@/modules/types"
-
-interface PieceProps {
-    readonly screen: PracticeSolveBaseProps
-    readonly view: PracticeSolveView
-    readonly isLoading: boolean
-}
-
-interface WorkProps {
-    readonly screen: PracticeSolveBaseProps
-    readonly isLoading: boolean
-}
 
 interface HeaderActionsProps {
     readonly screen: PracticeSolveBaseProps
     readonly view: PracticeSolveView
-}
-
-interface IssueNoticeProps {
-    readonly issue: PracticeSolveIssue
-    readonly wait: string
-    readonly failed: string
 }
 
 const HeaderActions = (props: HeaderActionsProps) => {
@@ -74,6 +57,10 @@ const HeaderActions = (props: HeaderActionsProps) => {
     )
 }
 
+/** The submissions tab with nothing in it: its notice holds the one command, writing the first submission, so the header offers none. */
+const isWithoutSubmission = (state: PracticeSolveBaseProps["props"]["state"]): boolean =>
+    state.tab === "submissions" && state.submissionsStatus === "ready" && state.submissions.length === 0
+
 const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageHeaderContent => {
     const { labels, state, catalogHref } = props.props
     return {
@@ -88,7 +75,7 @@ const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageH
                 { id: "problem", label: view.title },
             ],
         },
-        actions: <HeaderActions screen={props} view={view} />,
+        ...(isWithoutSubmission(state) ? {} : { actions: <HeaderActions screen={props} view={view} /> }),
         tabs: {
             label: labels.tabsLabel,
             selectedKey: state.tab,
@@ -106,155 +93,166 @@ const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageH
     }
 }
 
-const IssueNotice = (props: IssueNoticeProps) =>
-    props.issue === "none" ? null : (
-        <Alert
-            tone={props.issue === "rateLimited" ? "cautionary" : "negative"}
-            title={props.issue === "rateLimited" ? props.wait : props.failed}
-        />
-    )
+/** True while the last run or submission has something to say: it then stands on top of whichever tab is open. */
+const hasNotice = (props: PracticeSolveBaseProps): boolean =>
+    props.props.state.issue !== "none" || props.props.state.result.kind !== "idle"
 
-const Work = (props: WorkProps) => {
-    const { labels, state } = props.screen.props
-    const { on } = props.screen
-    return (
-        <Stack gap="region">
-            <PracticeEditor
-                labels={{
-                    title: labels.editorTitle,
-                    language: labels.language,
-                    code: labels.code,
-                    judgeNote: labels.judgeNote,
-                    reset: labels.reset,
-                }}
-                languages={state.languages}
-                language={state.language}
-                value={state.code}
-                onLanguage={on.language}
-                onChange={on.write}
-                onReset={on.reset}
-                isLoading={props.isLoading}
-            />
-            <IssueNotice issue={state.issue} wait={labels.rateLimited} failed={labels.failed} />
-            <PracticeResult
-                state={state.result}
-                onSolution={on.openSolution}
-                labels={{
-                    title: labels.resultTitle,
-                    compileOutput: labels.compileOutput,
-                    input: labels.input,
-                    expected: labels.expected,
-                    actual: labels.actual,
-                    tests: labels.tests,
-                    testsEmpty: labels.testsEmpty,
-                    solutionTitle: labels.solutionResultTitle,
-                    solutionText: labels.solutionResultText,
-                    solutionAction: labels.solutionResultAction,
-                }}
-            />
-        </Stack>
-    )
+/** The pane arrangement of the working surface, with and without the verdict band across the top. */
+const PLAIN_PANES = {
+    areas: { base: ["problem", "work"], medium: ["problem work"] },
+    rows: { base: ["auto", "auto"], medium: ["fill"] },
+} as const
+
+const NOTICED_PANES = {
+    areas: { base: ["notice", "problem", "work"], medium: ["notice notice", "problem work"] },
+    rows: { base: ["auto", "auto", "auto"], medium: ["auto", "fill"] },
+} as const
+
+interface SolvePartProps {
+    readonly screen: PracticeSolveBaseProps
 }
 
-const Hints = (props: PieceProps) => {
-    const { labels, state } = props.screen.props
-    const { on } = props.screen
+/** The problem could not be read: one notice; a problem that is gone offers the way back instead of a retry. */
+const ProblemFailed = (props: SolvePartProps) => {
+    const { labels, slotLabels, catalogHref, slot } = props.screen.props
+    const reason = "isError" in slot ? slot.reason : undefined
+    const way =
+        reason === "missing"
+            ? { secondary: { label: labels.catalog, href: catalogHref } }
+            : { actionLabel: slotLabels.retry, onAction: props.screen.on.retry }
     return (
-        <Stack gap="row">
-            <PracticeHints
-                labels={{
-                    title: labels.hintsTitle,
-                    note: labels.hintsNote,
-                    reveal: labels.hintsReveal,
-                    open: labels.hintsOpen,
-                    step: on.hintStep,
-                    diagram: labels.diagram,
-                    diagramError: labels.diagramError,
-                }}
-                total={props.view.hintsTotal}
-                revealed={state.hints}
-                isRevealing={state.isRevealingHint}
-                isDisabled={props.isLoading}
-                onReveal={on.reveal}
-                isLoading={props.isLoading}
-            />
-            <IssueNotice issue={state.hintIssue} wait={labels.hintFailed} failed={labels.hintFailed} />
-        </Stack>
-    )
-}
-
-const ProblemTab = (props: PieceProps) => {
-    const { labels } = props.screen.props
-    return (
-        <Grid
-            kind="pair"
-            leading={
-                <PracticeProblemPanel
-                    markdown={props.view.markdown}
-                    examples={props.view.examples}
-                    isLoading={props.isLoading}
-                    labels={{
-                        title: labels.problemTitle,
-                        examples: labels.examples,
-                        input: labels.input,
-                        output: labels.output,
-                        diagram: labels.diagram,
-                        diagramError: labels.diagramError,
-                    }}
-                />
-            }
-            trailing={
-                <Stack gap="region">
-                    <Work screen={props.screen} isLoading={props.isLoading} />
-                    <Hints {...props} />
-                </Stack>
-            }
+        <EmptyNotice
+            scope="page"
+            isError
+            {...(reason === undefined ? {} : { reason })}
+            message={slotLabels.error}
+            description={labels.loadFailedNote}
+            {...way}
         />
     )
 }
 
-/** Draws the solve page: header with trail, actions and tabs; problem statement, editor, result and hints. */
-export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
-    const { slot, placeholder, labels, state } = props.props
-    const fallback: PageHeaderContent = {
+/** The header of a problem that could not be read: the way back to the catalog and nothing to press. */
+const fallbackHeaderOf = (props: PracticeSolveBaseProps): PageHeaderContent => {
+    const { labels, catalogHref } = props.props
+    return {
         title: labels.loadFailedCrumb,
         titleScale: "standard",
-        breadcrumbs: {
-            label: labels.breadcrumbs,
-            items: [{ id: "practice", label: labels.catalog, href: props.props.catalogHref }],
-        },
+        breadcrumbs: { label: labels.breadcrumbs, items: [{ id: "practice", label: labels.catalog, href: catalogHref }] },
     }
+}
+
+/** The one-column tabs, submissions and solution, under whatever the last run said. */
+const ColumnBody = (props: SolvePartProps) => {
+    const { slot, placeholder, slotLabels, state } = props.screen.props
+    return (
+        <SlotView<PracticeSolveView>
+            slot={slot}
+            placeholder={placeholder}
+            labels={slotLabels}
+            render={(_, loading) => (
+                <Stack gap="section">
+                    {hasNotice(props.screen) ? <PracticeNotice screen={props.screen} /> : null}
+                    {state.tab === "submissions" ? (
+                        <PracticeSubmissionsTab screen={props.screen} isLoading={loading} />
+                    ) : (
+                        <PracticeSolutionTab screen={props.screen} isLoading={loading} />
+                    )}
+                </Stack>
+            )}
+        />
+    )
+}
+
+/** The question asked before the model solution is shown to someone who has not solved the problem. */
+const SolutionDialog = (props: SolvePartProps) => {
+    const { labels, state } = props.screen.props
+    const { on } = props.screen
+    return (
+        <AlertDialog
+            title={labels.confirmTitle}
+            description={state.confirmText}
+            tone="cautionary"
+            confirmLabel={labels.confirmAction}
+            cancelLabel={labels.confirmCancel}
+            isOpen={state.isConfirmOpen}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) on.cancelSolution()
+            }}
+            onConfirm={on.confirmSolution}
+            onCancel={on.cancelSolution}
+        />
+    )
+}
+
+/** The question asked before the starter code replaces what the learner wrote and its saved draft. */
+const ResetDialog = (props: SolvePartProps) => {
+    const { labels, state } = props.screen.props
+    const { on } = props.screen
+    return (
+        <AlertDialog
+            title={labels.resetTitle}
+            description={labels.resetText}
+            confirmLabel={labels.resetConfirm}
+            cancelLabel={labels.resetKeep}
+            isOpen={state.isResetOpen}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) on.cancelReset()
+            }}
+            onConfirm={on.confirmReset}
+            onCancel={on.cancelReset}
+        />
+    )
+}
+
+/** Draws the solve page: header with trail, actions and tabs; the problem tab is a two-pane working surface, the others one column. */
+export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
+    const { slot, placeholder, labels, state } = props.props
     const { isLoading, header } = slotFrameOf(slot, placeholder, {
         header: (view) => headerOf(props, view),
-        headerFallback: fallback,
+        headerFallback: fallbackHeaderOf(props),
     })
+    const isWorkspace = state.tab === "problem" && ("items" in slot || "isLoading" in slot)
+    const dialog = <SolutionDialog screen={props} />
+    if (isWorkspace) {
+        const view = "items" in slot ? slot.items : placeholder
+        const isNoticed = hasNotice(props)
+        const panes = isNoticed ? NOTICED_PANES : PLAIN_PANES
+        return (
+            <Page chrome="panes" layout="workspace" header={header} isLoading={isLoading}>
+                <PaneGrid
+                    label={labels.tabs.problem}
+                    areas={panes.areas}
+                    columns={{ base: ["fill"], medium: ["fill", "fill"] }}
+                    rows={panes.rows}
+                >
+                    {isNoticed ? (
+                        <Pane area="notice" content="full">
+                            <PaneSection>
+                                <PracticeNotice screen={props} />
+                            </PaneSection>
+                        </Pane>
+                    ) : null}
+                    <Pane area="problem" content="full" scroll label={labels.problemTitle}>
+                        <PaneSection gap="section">
+                            <PracticeProblemSide screen={props} view={view} isLoading={isLoading} />
+                        </PaneSection>
+                    </Pane>
+                    <Pane area="work" content="full" scroll label={labels.editorTitle}>
+                        <PaneSection gap="section">
+                            <PracticeWorkSide screen={props} isLoading={isLoading} />
+                            {dialog}
+                            <ResetDialog screen={props} />
+                        </PaneSection>
+                    </Pane>
+                </PaneGrid>
+            </Page>
+        )
+    }
     return (
-        <Page header={header} isLoading={isLoading}>
-            <SlotView<PracticeSolveView>
-                slot={slot}
-                placeholder={placeholder}
-                labels={props.props.slotLabels}
-                errorDescription={labels.loadFailedNote}
-                onRetry={props.on.retry}
-                render={(each, loading) => {
-                    if (state.tab === "submissions") return <PracticeSubmissionsTab screen={props} isLoading={loading} />
-                    if (state.tab === "solution") return <PracticeSolutionTab screen={props} isLoading={loading} />
-                    return <ProblemTab screen={props} view={each} isLoading={loading} />
-                }}
-            />
-            <AlertDialog
-                title={labels.confirmTitle}
-                description={state.confirmText}
-                tone="cautionary"
-                confirmLabel={labels.confirmAction}
-                cancelLabel={labels.confirmCancel}
-                isOpen={state.isConfirmOpen}
-                onOpenChange={(isOpen) => {
-                    if (!isOpen) props.on.cancelSolution()
-                }}
-                onConfirm={props.on.confirmSolution}
-                onCancel={props.on.cancelSolution}
-            />
+        <Page measure="reading" header={header} isLoading={isLoading}>
+            {"isError" in slot ? <ProblemFailed screen={props} /> : <ColumnBody screen={props} />}
+            {dialog}
         </Page>
     )
 }

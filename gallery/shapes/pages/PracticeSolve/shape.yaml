@@ -1,0 +1,115 @@
+schema: 2
+kind: page
+title: Giải bài
+area: practice
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/[slug]/page.tsx
+at: /practice/[slug]
+workspace: "ô soạn mã cạnh đề là chỗ làm việc: hai ô cuộn riêng, chiếm hết chiều cao"
+parts:
+  header:
+    title: Tiêu đề, lệnh và tab
+    why: "tên bài, độ khó, giới hạn, lệnh và ba tab: đang ở bài nào, làm gì tiếp"
+    place: frame
+    actions:
+      - Chạy thử
+      - Nộp bài
+      - Tab Đề bài
+      - Tab Bài nộp
+      - Tab Lời giải
+  problem:
+    title: Đề bài và ví dụ
+    why: đọc mỗi lần làm bài; chỉ để đọc nên đứng trên nền, ở một ô cuộn riêng cạnh ô mã
+    place: open
+    was:
+      - s1
+      - s2
+      - s3
+      - s4
+      - s5
+      - s6
+      - s7
+  editor:
+    title: Ô làm bài
+    why: "việc chính của trang: chọn ngôn ngữ, viết mã, về mã khởi đầu"
+    place: open
+    was:
+      - s8
+    actions:
+      - Chọn ngôn ngữ
+      - Viết mã
+      - Về mã khởi đầu
+  hints:
+    title: Gợi ý
+    why: chỗ dựa khi kẹt, không phải việc chính; hàng gập nói đã mở mấy gợi ý
+    place: accordion
+    answer: Đã mở 1/3
+    actions:
+      - Mở gợi ý
+  tab-content:
+    title: Nội dung tab Bài nộp hoặc Lời giải
+    why: "chỉ hiện khi chọn một trong hai tab: danh sách lần nộp, hoặc lời giải mẫu; thay cả hai ô làm
+      việc"
+    place: open
+    actions:
+      - Viết bài nộp đầu tiên
+      - Xem lời giải
+shapes:
+  workspace:
+    title: "Tab Đề bài: hai ô làm việc"
+    has:
+      - header
+      - problem
+      - editor
+      - hints
+    loading: true
+    at: /practice/two-sum
+    data: practice/practice-solve-workspace
+  column:
+    title: "Tab Bài nộp hoặc Lời giải: một cột"
+    has:
+      - header
+      - tab-content
+    at: /practice/two-sum
+    data: practice/practice-solve-column
+considered:
+  - option: Giữ bản vẽ cũ của ngày 17/11
+    chosen: false
+    why: Bản vẽ cũ lệch luật mới (nút nhỏ, chữ 600, danh sách có viền) và, ở Dự án, lệch mô hình của mã
+  - option: Vẽ lại theo mã đang chạy với luật Grammar 0.50
+    chosen: true
+    why: Chủ duyệt "Duyệt hết" và "projects theo code" ngày 20/11
+  - option: Gợi ý nằm dưới đề ở 1440 như bản vẽ
+    chosen: false
+    why: Grid kind=pair chỉ có hai ô; gợi ý đi cùng cột mã để thứ tự ở 390 vẫn là đề, mã, kết quả, gợi
+      ý. Chủ chấp nhận lệch bản vẽ 1440 (giới hạn Grammar)
+  - option: Nút Về mã khởi đầu cao 40px ở đầu mục
+    chosen: false
+    why: Nút trong đầu mục Section bắt buộc là neutral cỡ nhỏ (starci-grammar/section-head-action). Chủ
+      chấp nhận (giới hạn Grammar)
+  - option: "Hai ô làm việc (PaneGrid): đề cạnh ô mã, dải kết quả ngang trên cùng"
+    chosen: true
+    why: "LAYOUT-8: ô soạn mã là chỗ làm việc; kết quả sai phải đứng trên cùng, không nằm dưới 16 dòng
+      mã"
+  - option: Giữ hai cột Grid trên một trang cuộn, kết quả dưới ô mã
+    chosen: false
+    why: nộp xong phải cuộn mới thấy kết quả, ở 390 còn phải qua cả đề và ô mã
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:32.475Z
+      shots:
+        workspace.1440: f92184c1bac18512cf57f5390a1a964bcdc79c511f2618f3262150429bb40054
+        workspace.390: 95b086ae237bf7a61076206448029012f8f65c9a59bdeeed42c2ccea767be3b1
+        column.1440: 12a14369edc2a15b2e4caac4fc1f235d187034aa51db58bb0ca14866834fb971
+        column.390: 43c540edc5426a19b19b6a614de53af636a9b7cdd4ec9a5fe0106a7d193a8e04
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:48.959Z
+      shots:
+        workspace.1440: 0e88849050253b9b44e5c72de580ad017f3fbb37e071b9069390eab888a870f6
+        workspace.390: 5357d06fde4d5defa3271e4e1868e71d93e3fbf5e66310d0fcd1a9a4212ccf7d
+        column.1440: 8ed080b2951f64860f1b36757dc66ef72ffbd7f25799b300bfc961d05392e4b8
+        column.390: e2e2c9703344361e130971a06f008124095ee1509a789c01c02f993be8842a96
+      findings: []

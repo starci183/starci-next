@@ -1,5 +1,11 @@
-import { Injectable, Optional } from "@nestjs/common"
-import { LessonError, LessonErrorCode, LessonReadService, type LessonLocale, type LessonView } from "@modules/domain/lesson"
+import { Injectable } from "@nestjs/common"
+import {
+    LessonError,
+    LessonErrorCode,
+    LessonReadService,
+    type LessonLocale,
+    type LessonView,
+} from "@modules/domain/lesson"
 import { eachInOrder } from "@modules/platform/primitives"
 import type { GuestChoiceAnswer, LessonProgressView } from "./attempt.contracts"
 import { AttemptGuestService } from "./attempt-guest.service"
@@ -67,7 +73,7 @@ export class AttemptProgressService {
         private readonly attempts: AttemptReadService,
         private readonly marks: AttemptMarkService,
         private readonly lessons: LessonReadService,
-        @Optional() @InjectAttemptRelayRuns() private readonly runs?: AttemptRelayRuns,
+        @InjectAttemptRelayRuns() private readonly runs: AttemptRelayRuns,
     ) {}
 
     /** Reads the public projection of one lesson, withholding scenario hints the viewer has not yet unlocked. */
@@ -80,7 +86,7 @@ export class AttemptProgressService {
         const scenarios = view.essential?.scenarios ?? []
         if (!scenarios.some((scenario) => scenario.hint !== null)) return view
         const [runs, uses] = await Promise.all([
-            this.runs === undefined ? Promise.resolve([]) : this.runs.runs(learnerId, view.id),
+            this.runs.getRuns(learnerId, view.id),
             this.marks.hintUses(learnerId, [view.id]),
         ])
         const unlocked = new Set(uses.get(view.id) ?? [])

@@ -1,0 +1,31 @@
+{
+  "mock": {
+    "PremiumPlans": {
+      "data": {
+        "premiumPlans": [
+          {
+            "plan": "monthly",
+            "term": "month",
+            "amountVnd": 199000,
+            "currency": "VND"
+          },
+          {
+            "plan": "yearly",
+            "term": "year",
+            "amountVnd": 1990000,
+            "currency": "VND"
+          }
+        ]
+      }
+    },
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true,
+          "premiumUntil": "2027-01-20T00:00:00Z",
+          "lastRail": "sepay"
+        }
+      }
+    }
+  }
+}

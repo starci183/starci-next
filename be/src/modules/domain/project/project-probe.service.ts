@@ -150,7 +150,8 @@ export class ProjectProbeService {
             await this.evidence.append(manager, project.project_id, evidenceOf(judged, saved.runId, now))
             return saved.runId
         })
-        await this.evidence.settle(project, [`probe:${runId}`])
+        // A run in which the address answered no probe checked nothing, so it is no learning action of the day.
+        await this.evidence.settle(project, judged.length > 0 ? [`probe:${runId}`] : [])
         return toProbeRunView({ project_id: project.project_id, run_id: runId, url: base, passed, results, at: now })
     }
 

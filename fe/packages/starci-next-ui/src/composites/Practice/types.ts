@@ -1,3 +1,4 @@
+import type { InlineStatusState } from "@starci/grammar/common"
 import type { PracticeHintItem } from "../PracticeHints"
 import type { PracticeExample } from "../PracticeProblemPanel"
 import type { PracticeResultState } from "../PracticeResult"
@@ -27,7 +28,7 @@ interface PracticeSubmissionRow {
     readonly title: string
     readonly meta: string
     readonly verdict: string
-    readonly isAccepted: boolean
+    readonly state: InlineStatusState
 }
 
 interface PracticeSolveLanguageOption {
@@ -50,6 +51,10 @@ interface PracticeSolveLabels {
     readonly code: string
     readonly judgeNote: string
     readonly reset: string
+    readonly resetTitle: string
+    readonly resetText: string
+    readonly resetConfirm: string
+    readonly resetKeep: string
     readonly examples: string
     readonly input: string
     readonly output: string
@@ -58,19 +63,20 @@ interface PracticeSolveLabels {
     readonly hintsTitle: string
     readonly hintsNote: string
     readonly hintsReveal: string
-    readonly hintsOpen: string
+    readonly hintsSummary: string
     readonly resultTitle: string
     readonly compileOutput: string
     readonly expected: string
     readonly actual: string
     readonly tests: string
     readonly testsEmpty: string
-    readonly solutionResultTitle: string
-    readonly solutionResultText: string
     readonly solutionResultAction: string
     readonly submissionsTitle: string
     readonly submissionsEmpty: string
     readonly submissionsMore: string
+    readonly submissionsStart: string
+    readonly submissionsFailed: string
+    readonly retry: string
     readonly solutionTitle: string
     readonly solutionText: string
     readonly solutionAction: string
@@ -84,6 +90,9 @@ interface PracticeSolveLabels {
     readonly hintFailed: string
     readonly loadFailedCrumb: string
     readonly loadFailedNote: string
+    readonly copy: string
+    readonly copied: string
+    readonly copyError: string
 }
 
 interface PracticeSolveState {
@@ -101,11 +110,17 @@ interface PracticeSolveState {
     readonly submissionsTotal: number
     readonly hasMoreSubmissions: boolean
     readonly isLoadingMoreSubmissions: boolean
+    /** Where the read of the history stands: its own region, not the page. */
+    readonly submissionsStatus: "loading" | "failed" | "ready"
     readonly solution: string | null
+    /** False when the shown solution was opened before the first Accepted. */
+    readonly isSolutionCounted: boolean
     readonly isSolutionPending: boolean
     readonly isSolutionFailed: boolean
     readonly isConfirmOpen: boolean
     readonly confirmText: string
+    /** The question before the starter code replaces what the learner wrote. */
+    readonly isResetOpen: boolean
 }
 
 interface PracticeSolveData {
@@ -122,7 +137,9 @@ interface PracticeSolveHandlers {
     readonly selectTab: (tab: string) => void
     readonly language: (language: string) => void
     readonly write: (code: string) => void
-    readonly reset: () => void
+    readonly askReset: () => void
+    readonly confirmReset: () => void
+    readonly cancelReset: () => void
     readonly run: () => void
     readonly submit: () => void
     readonly reveal: () => void
@@ -130,6 +147,7 @@ interface PracticeSolveHandlers {
     readonly confirmSolution: () => void
     readonly cancelSolution: () => void
     readonly moreSubmissions: () => void
+    readonly retrySubmissions: () => void
     readonly hintStep: (step: number) => string
 }
 

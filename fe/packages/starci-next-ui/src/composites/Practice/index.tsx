@@ -1,12 +1,9 @@
-import { Alert, Badge, Button, Cluster, Section, Stack } from "@starci/grammar/common"
+import { Alert, Button, Cluster, EmptyNotice, Section, Stack, Text } from "@starci/grammar/common"
+import { PracticeGlyph } from "../../leaves/Icon"
 import { RichMarkdown } from "../RichMarkdown"
 import type { PracticeSolveBaseProps } from "./types"
 
-export type {
-    PracticeSolveBaseProps,
-    PracticeSolveIssue,
-    PracticeSolveView,
-} from "./types"
+export type { PracticeSolveBaseProps, PracticeSolveView } from "./types"
 
 interface PracticeSubmissionsTabProps {
     readonly screen: PracticeSolveBaseProps
@@ -21,19 +18,40 @@ interface PracticeSolutionTabProps {
 /** Renders the submissions list tab on the practice solve page. */
 export const PracticeSubmissionsTab = (props: PracticeSubmissionsTabProps) => {
     const { labels, state } = props.screen.props
+    if (!props.isLoading && state.submissionsStatus === "failed") {
+        return (
+            <Section title={labels.submissionsTitle} headingLevel={2}>
+                <EmptyNotice
+                    isError
+                    message={labels.submissionsFailed}
+                    actionLabel={labels.retry}
+                    onAction={props.screen.on.retrySubmissions}
+                />
+            </Section>
+        )
+    }
     return (
         <Section
             kind="list"
             title={labels.submissionsTitle}
             headingLevel={2}
-            isLoading={props.isLoading}
+            isLoading={props.isLoading || state.submissionsStatus === "loading"}
             items={state.submissions.map((row) => ({
                 id: row.id,
                 title: row.title,
                 description: row.meta,
-                badges: [{ label: row.verdict, tone: row.isAccepted ? ("success" as const) : ("danger" as const) }],
+                badges: [{ label: row.verdict, state: row.state }],
             }))}
-            empty={labels.submissionsEmpty}
+            empty={
+                <EmptyNotice
+                    media={{ icon: PracticeGlyph }}
+                    message={labels.submissionsEmpty}
+                    actionLabel={labels.submissionsStart}
+                    onAction={() => {
+                        props.screen.on.selectTab("problem")
+                    }}
+                />
+            }
             {...(state.hasMoreSubmissions
                 ? {
                       action: (
@@ -59,7 +77,7 @@ export const PracticeSolutionTab = (props: PracticeSolutionTabProps) => {
             <Stack gap="inline">
                 {state.solution === null ? (
                     <>
-                        <Alert tone="neutral" title={labels.solutionText} />
+                        <Text>{labels.solutionText}</Text>
                         <Cluster gap="identity">
                             <Button
                                 variant="border"
@@ -72,10 +90,20 @@ export const PracticeSolutionTab = (props: PracticeSolutionTabProps) => {
                     </>
                 ) : (
                     <>
-                        <Badge tone="muted">{labels.solutionSeenNote}</Badge>
+                        {state.isSolutionCounted ? null : (
+                            <Text role="caption" tone="muted">
+                                {labels.solutionSeenNote}
+                            </Text>
+                        )}
                         <RichMarkdown
                             source={state.solution}
-                            labels={{ diagram: labels.diagram, diagramError: labels.diagramError }}
+                            labels={{
+                                diagram: labels.diagram,
+                                diagramError: labels.diagramError,
+                                copy: labels.copy,
+                                copied: labels.copied,
+                                copyError: labels.copyError,
+                            }}
                         />
                     </>
                 )}

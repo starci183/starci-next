@@ -38,12 +38,7 @@ import type { CoursePredict } from "./useCoursePredictions"
 import type { CourseNoticeWords, CourseShellLabels } from "./useCourseShellLabels"
 
 export { PLACEHOLDER_VIEW } from "@/modules/course-lesson"
-export type {
-    CourseLessonRoute,
-    CourseLessonScreen,
-    CourseLessonView,
-    CourseNoticeView,
-} from "@/modules/course-lesson"
+export type { CourseLessonRoute, CourseLessonScreen, CourseLessonView, CourseNoticeView } from "@/modules/course-lesson"
 
 const lessonTitleOf = (params: CourseViewParams): string => {
     const entry = params.course?.lessons.find((each) => each.lessonId === params.route.lessonId)
@@ -66,12 +61,17 @@ const missingOf = (
     labPhase: string | undefined,
     shell: CourseShellLabels,
 ): CourseNoticeView | undefined => {
-    if (page === "happy" && labPhase !== undefined && labPhase !== "ready") return noticeOf(shell.missing.setup, "setup")
+    if (page === "happy" && labPhase !== undefined && labPhase !== "ready")
+        return noticeOf(shell.missing.setup, "setup")
     if (page === "unhappy" && missingCountOf(cases, "happy") > 0) {
         return noticeOf(shell.missing.happy(missingCountOf(cases, "happy")), "happy", firstOpenOf(cases, "happy")?.id)
     }
     if (page === "pattern" && missingCountOf(cases, "unhappy") > 0) {
-        return noticeOf(shell.missing.unhappy(missingCountOf(cases, "unhappy")), "unhappy", firstOpenOf(cases, "unhappy")?.id)
+        return noticeOf(
+            shell.missing.unhappy(missingCountOf(cases, "unhappy")),
+            "unhappy",
+            firstOpenOf(cases, "unhappy")?.id,
+        )
     }
     const next = cases.find((each) => !isGreenNow(each))
     if (page === "submit" && next !== undefined) {
@@ -80,7 +80,10 @@ const missingOf = (
     return undefined
 }
 
-const hintNoticeOf = (failure: CourseHintFailure | undefined, shell: CourseShellLabels): CourseNoticeView | undefined => {
+const hintNoticeOf = (
+    failure: CourseHintFailure | undefined,
+    shell: CourseShellLabels,
+): CourseNoticeView | undefined => {
     if (failure === undefined) return undefined
     if (failure === "other") return noticeOf(shell.hintFailure.other, undefined)
     const { premium } = shell.hintFailure
@@ -103,7 +106,11 @@ export const faultyOf = (lesson: CourseLessonRecord, selected: CourseCase | unde
     return withFocus.map((file) => ({ file, lines: focus?.file === file ? focus.lines : [] }))
 }
 
-type CourseViewParamsRoute = { readonly lessonId: string; readonly page: CoursePage; readonly caseId: string | undefined }
+type CourseViewParamsRoute = {
+    readonly lessonId: string
+    readonly page: CoursePage
+    readonly caseId: string | undefined
+}
 
 /** Inputs required to construct the complete course lesson view model. */
 export type CourseViewParams = {
@@ -166,11 +173,17 @@ export const viewOf = (params: CourseViewParams): CourseLessonView => {
         }),
         loopKind: kind,
         pattern: patternViewOf(lesson, cases, pages.pattern.words, locale),
-        patternLab: patternLabViewOf(lesson, cases, pages.pattern.words, pages.intro.words),
+        patternLab: patternLabViewOf(lesson, cases, pages.pattern.words, pages.intro.words, params.isPassed),
         architecture: architectureViewOf(lesson, pages.architecture.words, locale),
-        architectureRail: architectureRailOf(lesson, pages.architecture.words, locale, shell.next.architecture ?? ""),
-        production: route.page === "submit" && params.isPassed ? productionViewOf(lesson, pages.production.words, locale) : undefined,
-        audit: route.page === "audit" ? auditViewOf(lesson, pages.audit.words, shell.pages, COURSE_PAGES, locale) : EMPTY_AUDIT,
+        architectureRail: architectureRailOf(lesson, pages.architecture.words, locale),
+        production:
+            route.page === "submit" && params.isPassed
+                ? productionViewOf(lesson, pages.production.words, locale)
+                : undefined,
+        audit:
+            route.page === "audit"
+                ? auditViewOf(lesson, pages.audit.words, shell.pages, COURSE_PAGES, locale)
+                : EMPTY_AUDIT,
         auditRail: route.page === "audit" ? auditRailOf(lesson, pages.audit.words) : undefined,
         caseResult: isLoop ? caseResultOf(lesson, selected, locale) : undefined,
         faulty: faultyOf(lesson, isLoop ? selected : undefined),

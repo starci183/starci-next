@@ -7,6 +7,8 @@ interface ReviewTodayFigure {
     readonly id: string
     readonly term: string
     readonly value: string
+    /** The total the value counts towards, in the lighter face. */
+    readonly unit?: string
 }
 
 interface ReviewTodayRow {
@@ -15,13 +17,6 @@ interface ReviewTodayRow {
     readonly description: string
     readonly badge: string
     readonly tone: "warning" | "accent" | "neutral"
-}
-
-interface ReviewTodayDeck {
-    readonly id: string
-    readonly title: string
-    readonly description: string
-    readonly href: string
 }
 
 interface ReviewTodayBar {
@@ -38,11 +33,14 @@ export interface ReviewTodayScreenView {
     readonly rows: ReadonlyArray<ReviewTodayRow>
     readonly total: number
     readonly moreLine: string
-    readonly goalDaily: number
-    readonly goalLine: string
-    readonly goalPercent: number
-    readonly streakLine: string
-    readonly decks: ReadonlyArray<ReviewTodayDeck>
+    /** The value of the goal row. */
+    readonly goalAnswer: string
+    /** The value of the decks row. */
+    readonly decksAnswer: string
+    readonly areDecksFailed: boolean
+    /** The answer the closed recall row shows. */
+    readonly recallAnswer: string
+    readonly isRecallFailed: boolean
     readonly bars: ReadonlyArray<ReviewTodayBar>
 }
 
@@ -55,12 +53,15 @@ export interface ReviewTodayPrimaryAction {
 
 interface ReviewTodayHeader {
     readonly title: string
-    readonly meta: string
+    readonly meta: string | undefined
     readonly primary: ReviewTodayPrimaryAction | null
 }
 
-type ReviewTodayLabels = Readonly<
+/** The words of the daily review hub. */
+export type ReviewTodayLabels = Readonly<
     Record<
+        | "breadcrumbs"
+        | "crumbLearn"
         | "figuresLabel"
         | "listTitle"
         | "listLabel"
@@ -75,10 +76,11 @@ type ReviewTodayLabels = Readonly<
         | "recallEmpty"
         | "goalTitle"
         | "goalChange"
+        | "mineTitle"
         | "decksTitle"
         | "decksManage"
-        | "decksEmpty"
-        | "decksAddFirst"
+        | "unread"
+        | "retry"
         | "howTitle"
         | "howBody"
         | "goalFirstTitle"
@@ -86,6 +88,7 @@ type ReviewTodayLabels = Readonly<
         | "dialogTitle"
         | "dialogBody"
         | "dialogCancel"
+        | "dialogClose"
         | "dialogSave"
         | "dialogOther"
         | "dialogOtherLabel"
@@ -126,6 +129,8 @@ interface ReviewTodayHandlers {
     readonly setCustom: (value: number) => void
     readonly saveGoal: () => void
     readonly quickGoal: (value: string) => void
+    readonly retryDecks: () => void
+    readonly retryStats: () => void
 }
 
 /** Props for {@link ReviewTodayBase}: the resolved screen of the day. */

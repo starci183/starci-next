@@ -1,0 +1,75 @@
+schema: 2
+kind: page
+title: Một mục cần duyệt
+area: career
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/review-queue/[itemId]/page.tsx
+at: /review-queue/[itemId]
+parts:
+  header:
+    title: Dải đầu trang
+    why: Đường dẫn Hồ sơ / Duyệt kinh nghiệm / mục, tên mục và thông tin của mục nằm trong đầu trang,
+      thay cho liên kết "quay lại" đứng riêng.
+    place: frame
+  panel:
+    title: Bảng duyệt
+    why: "Người duyệt đến để quyết định một mục: dòng CV, bằng chứng, điểm AI, ghi chú rồi Xác minh hoặc
+      Trả lại; tiêu chí, câu hỏi bảo vệ và lịch sử gập sẵn."
+    place: open
+  missing:
+    title: Không còn mục này
+    why: Mục đã bị rút hoặc địa chỉ sai, nên trang chỉ nói vậy và chỉ đường về hàng đợi.
+    place: open
+shapes:
+  item:
+    title: Một mục
+    has:
+      - header
+      - panel
+    loading: true
+    at: /review-queue/abc
+    data: career/review-item-item
+  missing:
+    title: Không còn mục này
+    has:
+      - header
+      - missing
+    at: /review-queue/abc
+    data: career/review-item-missing-shape
+considered:
+  - option: Dùng tên mục làm tiêu đề trang
+    chosen: true
+    why: Canvas đã duyệt làm vậy; tiêu đề chung không nói đang duyệt mục nào.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:57:51.197Z
+      shots:
+        item.1440: 82499a6d14e3a2163995bd2567b1f4af3d6ce62c218722b32e5ab186e8c9dcab
+        item.390: 4ad5405529d12b229978772f532597c1422296e850151fcc2ba4ad01f329bd48
+        missing.1440: 0f3e8ea07fcb0b52a4f264eef863b1f0b5d162020cc6fa36f303f8aefa1e4d22
+        missing.390: e08e15de194c5d459b8ac23eabac17334c77bd31d60b4f27f5d29fbac0090844
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:58:01.123Z
+      shots:
+        item.1440: 506775ba8e7f09b449cdd62eb5b80549522bbb245e451c56b806e851f95ac93c
+        item.390: 28007168099924037920c13fc6a859b5e16590b3dc3fe459efb3a58ff2bc3751
+        missing.1440: 1742b5e9b9335025eb3ec45e8e3abd26e5a7982ab5660aa1727c7b8976d1a78f
+        missing.390: 16336f14f7acdc6bdcd092cdca40c9152b8f88f0cd53c746502f5cc11654712f
+      findings:
+        - shape: item
+          law: contexts/ui/content.md
+          says: "Thẻ ghi Hạn duyệt 24 thg 12, 2026 · Đến hạn hôm nay trong khi ảnh chụp ngày 23/12: còn dưới
+            24 giờ bị tính là hôm nay, nên ngày và lời nói trái nhau (1440 và 390)."
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T10:12:55.282Z
+      shots:
+        item.1440: 977f188464fd3a28f6165ab38f9c73c06540765c7b849ad8acb2b6a057c9e160
+        item.390: 8b4760e57f62565c4ed89d3d386c7b28cb099389425b8b4af002c7c44a2f495f
+        missing.1440: 1742b5e9b9335025eb3ec45e8e3abd26e5a7982ab5660aa1727c7b8976d1a78f
+        missing.390: 16336f14f7acdc6bdcd092cdca40c9152b8f88f0cd53c746502f5cc11654712f
+      findings: []

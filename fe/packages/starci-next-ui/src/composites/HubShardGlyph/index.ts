@@ -1,12 +1,13 @@
 import type { IconSource } from "@starci/grammar/common"
-import { EssentialsGlyph, IncidentsGlyph, PracticeGlyph, ProjectsGlyph, ReviewGlyph } from "../../leaves/Icon"
+import { AgentsGlyph, EssentialsGlyph, IncidentsGlyph, PracticeGlyph, ProjectsGlyph, ReviewGlyph } from "../../leaves/Icon"
 
-/** The icon of each learning part of the hub, by its key (`essentials`, `review`, `practice`, `projects`, `incidents`). */
+/** The icon of each learning part of the hub, by its key (`essentials`, `review`, `practice`, `projects`, `harness`, `incidents`). */
 const SHARD_GLYPHS: Readonly<Record<string, IconSource>> = {
     essentials: EssentialsGlyph,
     review: ReviewGlyph,
     practice: PracticeGlyph,
     projects: ProjectsGlyph,
+    harness: AgentsGlyph,
     incidents: IncidentsGlyph,
 }
 

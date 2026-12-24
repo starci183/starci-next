@@ -22,7 +22,7 @@ const options: QueueOptions = {
     schedulers: [{ queue: "sweep", id: "sweep-every-minute", everyMs: 60000 }],
 }
 
-const handlerOf = (queue: string): QueueHandler => ({ queue, handle: () => Promise.resolve() })
+const handlerOf = (queue: string): QueueHandler => ({ queue, handle: () => Promise.resolve(undefined) })
 
 const build = async () => {
     const transport = mock<QueueTransport>()

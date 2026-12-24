@@ -1,6 +1,6 @@
 import { AuthPasswordLength } from "../AuthPasswordLength"
 import type { AuthDetailsLabels, AuthDetailsShape } from "./types"
-import { Button, Checkbox, Cluster, Form, Input, Stack, Text, TextAction } from "@starci/grammar/common"
+import { Button, Checkbox, Cluster, Form, Input, Stack, Text, TextAction, type FormProps } from "@starci/grammar/common"
 
 export type { AuthDetailsLabels } from "./types"
 
@@ -15,7 +15,8 @@ type AuthDetailsFormProps = {
     readonly emailError: string | undefined
     readonly passwordError: string | undefined
     readonly confirmError: string | undefined
-    readonly onSubmit: (input: FormData) => void
+    readonly termsError: string | undefined
+    readonly onSubmit: NonNullable<FormProps["onSubmit"]>
     /** How many characters of the new password the reader has typed, for the length gauge. */
     readonly passwordCount: number
     readonly onPasswordChange: (count: number) => void
@@ -28,6 +29,7 @@ type SignUpExtrasProps = {
     readonly labels: AuthDetailsLabels
     readonly isTermsAccepted: boolean
     readonly confirmError: string | undefined
+    readonly termsError: string | undefined
     readonly onTermsChange: (isAccepted: boolean) => void
 }
 
@@ -50,6 +52,8 @@ const SignUpExtras = (props: SignUpExtrasProps) => (
             name="acceptTerms"
             label={props.labels.terms}
             isSelected={props.isTermsAccepted}
+            isInvalid={props.termsError !== undefined}
+            errorMessage={props.termsError}
             onSelectedChange={props.onTermsChange}
         />
     </>
@@ -148,6 +152,7 @@ const Fields = (props: FieldsProps) => {
                     labels={props.labels}
                     isTermsAccepted={props.isTermsAccepted}
                     confirmError={props.confirmError}
+                    termsError={props.termsError}
                     onTermsChange={props.onTermsChange}
                 />
             ) : null}
@@ -155,21 +160,15 @@ const Fields = (props: FieldsProps) => {
     )
 }
 
-/** The details form of the sign-in screen: the fields of its shape and the one primary submit. */
+/**
+ * The details form of the sign-in screen: the fields of its shape and the one primary submit. The submit is always pressable and the block
+ * marks what is missing: `aria` keeps the browser from holding back a submit over a field the last one marked.
+ */
 export const AuthDetailsForm = (props: AuthDetailsFormProps) => (
-    <Form label={props.labels.form} isPending={props.isPending} onSubmit={props.onSubmit}>
+    <Form label={props.labels.form} validationBehavior="aria" isPending={props.isPending} onSubmit={props.onSubmit}>
         <Stack gap="row">
             <Fields {...props} />
-            <Button
-                type="submit"
-                variant="primary"
-                width="fill"
-                isPending={props.isPending}
-                isDisabled={props.shape === "signUp" && !props.isTermsAccepted}
-                {...(props.shape === "signUp" && !props.isTermsAccepted
-                    ? { disabledReason: props.labels.termsRequired }
-                    : {})}
-            >
+            <Button type="submit" variant="primary" width="fill" isPending={props.isPending}>
                 {props.labels.submit}
             </Button>
         </Stack>

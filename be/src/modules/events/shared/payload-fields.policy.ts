@@ -50,6 +50,15 @@ export const requirePayloadCount = (record: EventPayloadRecord, key: string): nu
     return value
 }
 
+/** Reads a required true-or-false field from an event payload record. */
+export const requirePayloadBoolean = (record: EventPayloadRecord, key: string): boolean => {
+    const value = record[key]
+    if (typeof value !== "boolean") {
+        throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
+    }
+    return value
+}
+
 /** Reads an optional record field from an event payload record, returning null when absent. */
 export const optionalPayloadRecord = (record: EventPayloadRecord, key: string): OptionalPayloadRecord => {
     const value = record[key]
@@ -89,4 +98,12 @@ export const requirePayloadContentRef = (record: EventPayloadRecord, key: string
     const ref = optionalPayloadContentRef(record, key)
     if (ref === null) throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
     return ref
+}
+
+/** Reads a required instant from an event payload record and answers it as an ISO 8601 string in UTC. */
+export const requirePayloadInstant = (record: EventPayloadRecord, key: string): string => {
+    const value = record[key]
+    const at = typeof value === "string" ? Date.parse(value) : Number.NaN
+    if (Number.isNaN(at)) throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
+    return new Date(at).toISOString()
 }

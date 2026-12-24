@@ -15,6 +15,7 @@ import { ExperienceReadService } from "./experience-read.service"
 import { ExperienceReviewService } from "./experience-review.service"
 import { ExperienceSeedService } from "./experience-seed.service"
 import { ExperienceService } from "./experience.service"
+import { HarnessExperienceService } from "./harness-experience.service"
 import { PracticeExperienceService } from "./practice-experience.service"
 import { ReviewerService } from "./reviewer.service"
 import { SilentNotifierClient } from "./silent-notifier.client"
@@ -54,6 +55,7 @@ export class CareerModule extends ConfigurableModuleClass {
                 EssentialsExperienceService,
                 EssentialsRegradeService,
                 PracticeExperienceService,
+                HarnessExperienceService,
                 ExperienceSeedService,
             ],
             exports: [
@@ -66,6 +68,7 @@ export class CareerModule extends ConfigurableModuleClass {
                 EssentialsExperienceService,
                 EssentialsRegradeService,
                 PracticeExperienceService,
+                HarnessExperienceService,
                 ExperienceSeedService,
             ],
         }

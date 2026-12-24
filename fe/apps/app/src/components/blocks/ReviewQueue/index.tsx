@@ -11,14 +11,36 @@ import {
     useReviewQueueViews,
     useReviewerAdmin,
 } from "@/hooks/experience"
+import { REVIEW_QUEUE_PLACEHOLDER } from "@/hooks/reviewQueue"
 import { loadingSlot, mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryReviewQueueSwr } from "@/hooks/swr"
 import { APP_ROUTES } from "@/modules/routes"
-import type { DataSlot, ReviewQueueScreenView } from "@/modules/types"
-import { QUEUE_VIEW, REVIEW_QUEUE_PLACEHOLDER, REVIEWERS_VIEW, ReviewQueueBase } from "./component"
+import type { DataSlot, ReviewQueueLabels, ReviewQueueScreenView } from "@/modules/types"
+import { FIRST_FILTER, QUEUE_VIEW, REVIEWERS_VIEW, ReviewQueueBase } from "./component"
 
-/** The filter the queue opens at. */
-const FIRST_FILTER = "pending"
+/** The fixed words of the queue page. */
+const labelsOf = (
+    t: ReturnType<typeof useTranslations<"app.experience.queue">>,
+    crumb: ReturnType<typeof useTranslations<"app.experience.crumb">>,
+): ReviewQueueLabels => ({
+    title: t("title"),
+    crumbLabel: crumb("label"),
+    crumbProfile: crumb("profile"),
+    listLabel: t("listLabel"),
+    tabsLabel: t("tabsLabel"),
+    viewsLabel: t("reviewViewsLabel"),
+    queueView: t("queueViewTab"),
+    reviewersLabel: t("tabReviewers"),
+    empty: t("queueNoMatch"),
+    emptyTitle: t("queueEmptyTitle"),
+    emptyText: t("queueEmptyText"),
+    toPending: t("queueEmptyToPending"),
+    reviewersEmpty: t("reviewersEmpty"),
+    preview: t("preview"),
+    open: t("open"),
+    endReviewer: t("endReviewer"),
+    rowMenu: (name) => t("rowMenu", { name }),
+})
 
 /**
  * Experience review for the teacher and appointed reviewers. The role comes from the verified session and only chooses what to
@@ -38,10 +60,10 @@ export const ReviewQueue = () => {
     const decision = useReviewDecision(currentId, () => queue.mutate())
     const admin = useReviewerAdmin(isTeacher, currentId, () => queue.mutate())
     const slotOf = (): DataSlot<ReviewQueueScreenView> => {
-        if (session.status !== "signed-in") return loadingSlot<ReviewQueueScreenView>()
+        if (session.status !== "signed-in" || (tab === REVIEWERS_VIEW && admin.names.isNaming)) return loadingSlot()
         if (role === undefined) return { isForbidden: true }
         const tabs = queue.data === undefined ? [] : views.queue(queue.data, selected).tabs
-        if (tab === REVIEWERS_VIEW) return mapSlot(slotOfSwr(queue), () => views.reviewers(admin.reviewers ?? [], tabs))
+        if (tab === REVIEWERS_VIEW) return mapSlot(slotOfSwr(queue), () => views.reviewers(admin.names.appointed, tabs))
         return mapSlot(slotOfSwr(queue), (read) => views.queue(read, selected))
     }
     return (
@@ -56,29 +78,13 @@ export const ReviewQueue = () => {
                 exitLabel: t("backToProfile"),
                 exitHref: APP_ROUTES.profile,
                 meta: role === undefined || queue.data === undefined ? undefined : views.pageMeta(queue.data),
-                labels: {
-                    title: t("title"),
-                    crumbLabel: crumb("label"),
-                    crumbProfile: crumb("profile"),
-                    listLabel: t("listLabel"),
-                    tabsLabel: t("tabsLabel"),
-                    viewsLabel: t("reviewViewsLabel"),
-                    queueView: t("queueViewTab"),
-                    reviewersLabel: t("tabReviewers"),
-                    empty: t("empty"),
-                    emptyTitle: t("queueEmptyTitle"),
-                    emptyText: t("queueEmptyText"),
-                    toReviewers: t("queueEmptyToReviewers"),
-                    reviewersEmpty: t("reviewersEmpty"),
-                    preview: t("preview"),
-                    open: t("open"),
-                    endReviewer: t("endReviewer"),
-                },
+                labels: labelsOf(t, crumb),
                 panelLabels: useReviewPanelLabels(),
                 tab,
                 isTeacher,
                 decision,
                 appoint: isTeacher ? admin.appointCard : undefined,
+                ending: admin.ending,
                 assign:
                     isTeacher && queue.data?.items.some((item) => item.itemId === currentId)
                         ? admin.assignCard
@@ -99,7 +105,9 @@ export const ReviewQueue = () => {
                 approve: decision.approve,
                 giveBack: decision.giveBack,
                 revoke: decision.revoke,
-                endReviewer: admin.end,
+                askEndReviewer: admin.askEnd,
+                askRevoke: decision.askRevoke,
+                cancelRevoke: decision.cancelRevoke,
             }}
         />
     )

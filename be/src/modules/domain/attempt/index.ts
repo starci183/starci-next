@@ -18,11 +18,13 @@ export { AttemptModule } from "./attempt.module"
 export { AttemptReadService } from "./attempt-read.service"
 export { AttemptGuestService } from "./attempt-guest.service"
 export { AttemptProgressService } from "./attempt-progress.service"
+export { AttemptProofService } from "./attempt-proof.service"
 export { AttemptProofAnnouncementService } from "./attempt-proof-announcement.service"
 export { AttemptOpenerService } from "./attempt-opener.service"
 export type { OpenerScoreView } from "./attempt-opener.service"
 export { AttemptService } from "./attempt.service"
 export { AttemptSimulationService } from "./attempt-simulation.service"
+export type { AttemptRelayRun, AttemptRelayRuns } from "./attempt-relay.port"
 export { attemptEntities } from "./persistence/entities"
 export type {
     AttemptAnswer,

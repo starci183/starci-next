@@ -2,6 +2,7 @@ import type { DynamicModule } from "@nestjs/common"
 import { BusNotifierClient, CAREER_ERROR_KINDS, CAREER_MESSAGES, CareerModule } from "@modules/domain/career"
 import {
     AiProjectCoachClient,
+    BusStreakClient,
     GithubOidcClient,
     PROJECT_ERROR_KINDS,
     PROJECT_MESSAGES,
@@ -22,6 +23,7 @@ import {
 import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
 import { LessonProgressProjection, LessonProgressProjectionModule } from "@modules/projections/lesson-progress"
 import { PracticeSummaryProjection, PracticeSummaryProjectionModule } from "@modules/projections/practice-summary"
+import { CareerDisabledAccountsProjectionModule } from "@modules/projections/career-disabled-accounts"
 import type { CareerWorkerOptions } from "../career-worker.options"
 
 /**
@@ -33,6 +35,7 @@ import type { CareerWorkerOptions } from "../career-worker.options"
 export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule> => [
     AiGatewayModule.register({ isGlobal: true, gateway: options.aiGateway }),
     ObjectStorageModule.register({ ...options.objectStorage, isGlobal: true }),
+    CareerDisabledAccountsProjectionModule.register({ isGlobal: true }),
     PracticeSummaryProjectionModule.register({ isGlobal: true }),
     LessonCatalogProjectionModule.register({ isGlobal: true }),
     CareerEntitlementsProjectionModule.register({ isGlobal: true }),
@@ -55,6 +58,7 @@ export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule
         attestation: GithubOidcClient,
         checkSource: ProjectCheckSetStoreAdapter,
         entitlement: CareerEntitlementsProjection,
+        streak: BusStreakClient,
     }),
     ProbeModule.register({ isGlobal: true, ...options.probe }),
     LessonProgressProjectionModule.register({ isGlobal: true }),

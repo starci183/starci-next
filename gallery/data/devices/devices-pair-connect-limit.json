@@ -1,0 +1,65 @@
+{
+  "mock": {
+    "RelayDevices": {
+      "data": {
+        "relayDevices": [
+          {
+            "id": "d1",
+            "name": "MacBook của An",
+            "platform": "macos",
+            "pairedAt": "2026-12-21T09:40:00.000Z",
+            "lastSeenAt": "2026-12-21T09:40:00.000Z",
+            "online": true
+          }
+        ]
+      }
+    },
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": false
+        }
+      }
+    },
+    "RelayPairing": {
+      "data": {
+        "relayPairing": {
+          "name": "Laptop mới",
+          "platform": "linux",
+          "expiresAt": "2027-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "ConfirmRelayDevice": {
+      "errors": [
+        {
+          "message": "x",
+          "extensions": {
+            "code": "RELAY_DEVICE_LIMIT"
+          }
+        }
+      ],
+      "data": null
+    },
+    "RelayDeviceAllowance": {
+      "data": {
+        "relayDeviceAllowance": {
+          "deviceLimit": 1,
+          "premiumDeviceLimit": 2
+        }
+      }
+    }
+  },
+  "actions": [
+    {
+      "click": "button:has-text('Kết nối máy')"
+    },
+    {
+      "type": "ABCD1234",
+      "into": "[role=dialog] input"
+    },
+    {
+      "click": "[role=dialog] button:has-text('Xác nhận kết nối')"
+    }
+  ]
+}

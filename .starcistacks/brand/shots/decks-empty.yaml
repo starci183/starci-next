@@ -1,0 +1,10 @@
+# The review decks before the first deck.
+output: statics/illustrations/empty/decks-empty.png
+place: whole page, no deck yet
+subject: an open empty card tray with one blank violet divider card standing in it
+composition: tray whole and centred
+camera: front view, slightly from above
+accent: the divider card only
+empty_space: even margin on all sides
+negative: [other cards, hands, pencil]
+ratio: "1:1"

@@ -9,7 +9,7 @@ export type ExperienceListCopy = {
     readonly send: string
     readonly tabAll: string
     readonly sourceAll: string
-    readonly noteVerified: (date: string, code: string) => string
+    readonly noteVerified: (date: string, role: string) => string
     readonly noteSent: (date: string, due: string) => string
     readonly noteGraded: (date: string) => string
     readonly noteReturned: (date: string) => string
@@ -19,9 +19,6 @@ export type ExperienceListCopy = {
     readonly practisingNote: string
     readonly gradeChip: (result: string, passed: number, total: number) => string
     readonly defenseChip: (count: number) => string
-    readonly signerChip: (role: string) => string
-    readonly verifiedCount: (count: number) => string
-    readonly pendingCount: (count: number) => string
     readonly hiringGate: (count: number) => string
     readonly ways: ReadonlyArray<ListCopyWaysItem>
     readonly claimText: (accepted: number) => string
@@ -34,7 +31,7 @@ export const useExperienceListCopy = (): ExperienceListCopy => {
         send: t("send"),
         tabAll: t("tabAll"),
         sourceAll: t("sourceAll"),
-        noteVerified: (date, code) => t("noteVerified", { date, code }),
+        noteVerified: (date, role) => t("noteVerified", { date, role }),
         noteSent: (date, due) => t("noteSent", { date, due }),
         noteGraded: (date) => t("noteGraded", { date }),
         noteReturned: (date) => t("noteReturned", { date }),
@@ -45,9 +42,6 @@ export const useExperienceListCopy = (): ExperienceListCopy => {
         gradeChip: (result, passed, total) =>
             t("gradeChip", { result: result === "pass" ? t("gradePass") : t("gradeFail"), passed, total }),
         defenseChip: (count) => t("defenseChip", { count }),
-        signerChip: (role) => t("signerChip", { role }),
-        verifiedCount: (count) => t("verifiedCount", { count }),
-        pendingCount: (count) => t("pendingCount", { count }),
         hiringGate: (count) => t("hiringGate", { count }),
         ways: [
             { id: "essentials", title: t("ways.essentials.title"), text: t("ways.essentials.text") },

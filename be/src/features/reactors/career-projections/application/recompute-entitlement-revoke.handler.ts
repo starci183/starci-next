@@ -6,7 +6,10 @@ import { RecomputeCareerEntitlementRevokeCommand } from "./recompute-entitlement
 
 @CommandHandler(RecomputeCareerEntitlementRevokeCommand)
 /** Hands an entitlement revoked event to the career database's `CareerEntitlementsProjection`. */
-export class RecomputeCareerEntitlementRevokeHandler extends ICQRSHandler<RecomputeCareerEntitlementRevokeCommand, void> {
+export class RecomputeCareerEntitlementRevokeHandler extends ICQRSHandler<
+    RecomputeCareerEntitlementRevokeCommand,
+    void
+> {
     constructor(
         @InjectLogger() logger: Logger,
         private readonly projection: CareerEntitlementsProjection,
@@ -15,9 +18,8 @@ export class RecomputeCareerEntitlementRevokeHandler extends ICQRSHandler<Recomp
     }
 
     protected override process(command: RecomputeCareerEntitlementRevokeCommand): Promise<void> {
-        return this.projection.recomputeWindow({
-            learnerId: command.params.request.payload.learnerId,
-            until: command.params.request.payload.revokedAt,
+        return this.projection.recomputeRevoke({
+            ...command.params.request.payload,
             sourceEventId: command.params.request.eventId,
         })
     }

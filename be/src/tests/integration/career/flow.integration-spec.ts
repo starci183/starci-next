@@ -1,6 +1,6 @@
 import { fakeIds } from "@starci/jest-preset"
 import { ESSENTIALS_DRAFT, produceParamsOf } from "../../fixtures/builders/career.builder"
-import { persistPremium } from "../../world/persistence.sql"
+import { persistPremium } from "../../fixtures/builders/commerce-ledger.builder"
 import { careerModules, useCareerWorld, type CareerWorld } from "../../world/career-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 

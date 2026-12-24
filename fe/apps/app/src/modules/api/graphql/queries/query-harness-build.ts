@@ -39,6 +39,7 @@ const query1: TypedDocumentNode<HarnessBuildQuery, HarnessBuildQueryVariables> =
                 state
                 e2e {
                     id
+                    title
                     state
                     passed
                     commit

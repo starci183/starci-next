@@ -24,7 +24,7 @@ export const CAREER_MESSAGES: MessageBundle = {
         "errors.CAREER_LESSON_UNAVAILABLE": "Chưa đọc được nội dung bài Essentials này; hãy thử lại sau.",
         "errors.CAREER_DEV_SEED_DISABLED": "Dữ liệu mẫu kinh nghiệm chỉ chạy được trong môi trường phát triển.",
         "lines.essentials.concept-proved":
-            "Áp dụng **<concept>** trong dự án <project> bằng **<language>**: tự viết test bắt được lỗi được gieo sẵn ở bài <lesson> (StarCi Bản chất).",
+            "Áp dụng **<concept>** trong dự án <project> bằng **<language>**: tự viết test bắt được lỗi được gieo sẵn ở bài <lesson> (StarCi Essentials).",
         "lines.projects.milestone":
             "Xây <project> bằng **<stack>**, áp dụng **<concepts>**; mỗi khái niệm có test hoặc luồng e2e chạy trong CI <ci>.",
         "lines.projects.deployed":

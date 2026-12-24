@@ -1,60 +1,50 @@
-import { Alert, Button, Spinner, Stack, SurfaceCard } from "@starci/grammar/common"
-import { ArtImage, AuthCardHeading, AuthLinkNotice, areaArt } from "@starci-next/ui"
-
-/** Facts shown when the confirmation link has expired or been spent. */
-export interface ConfirmEmailExpiredFacts {
-    readonly once: string
-    readonly expires: string
-    readonly again: string
-}
+import type { SyntheticEvent } from "react"
+import { Button, Spinner, Stack } from "@starci/grammar/common"
+import { AuthCardHeading, AuthNewLinkForm, type AuthNewLinkFormView } from "@starci-next/ui"
 
 /** Resolved view data for {@link ConfirmEmailBase}. */
 export interface ConfirmEmailData {
     readonly title: string
     readonly text: string
-    readonly artKind: "milestone" | "auth"
-    readonly staticsBase: string
     readonly isWorking: boolean
-    readonly failureTitle: string | undefined
     readonly signInLabel: string
     readonly signInHref: string
-    readonly expiredFacts: ConfirmEmailExpiredFacts | undefined
+    /** Set for a link that is no good: the way to a new one. */
+    readonly resend: AuthNewLinkFormView | undefined
+}
+
+/** Actions handled by {@link ConfirmEmailBase}. */
+export interface ConfirmEmailHandlers {
+    readonly resend: (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
 }
 
 /** Props for {@link ConfirmEmailBase}. */
 export interface ConfirmEmailBaseProps {
     readonly props: ConfirmEmailData
+    readonly on: ConfirmEmailHandlers
 }
 
-/** The card the emailed confirmation link opens: what the link came to in words, and the way on to sign in. */
+/**
+ * What the emailed confirmation link came to, in words on the ground, and the way on: to sign in, or to a new link when this one is
+ * no good. Waiting, done, a dead link and a failed call share one drawing, so the answer takes the place of the wait without the page moving.
+ */
 export const ConfirmEmailBase = (props: ConfirmEmailBaseProps) => {
-    const art = <ArtImage asset={areaArt(props.props.artKind)} base={props.props.staticsBase} />
+    const { resend } = props.props
     return (
-        <SurfaceCard ariaLabel={props.props.title} measure="formCompact">
-            {props.props.expiredFacts !== undefined ? (
-                <AuthLinkNotice
-                    art={art}
-                    title={props.props.title}
-                    text={props.props.text}
-                    facts={props.props.expiredFacts}
-                    actionLabel={props.props.signInLabel}
-                    actionHref={props.props.signInHref}
-                />
+        <Stack gap="section">
+            <AuthCardHeading title={props.props.title} subtitle={props.props.text} level={1} />
+            {resend === undefined ? null : <AuthNewLinkForm form={resend} onSubmit={props.on.resend} />}
+            {props.props.isWorking ? (
+                <Spinner label={props.props.text} />
             ) : (
-                <Stack gap="section">
-                    {art}
-                    <AuthCardHeading title={props.props.title} subtitle={props.props.text} level={1} />
-                    {props.props.isWorking ? <Spinner label={props.props.text} /> : null}
-                    {props.props.failureTitle === undefined ? null : (
-                        <Alert tone="negative" title={props.props.failureTitle} />
-                    )}
-                    {props.props.isWorking ? null : (
-                        <Button variant="primary" width="fill" href={props.props.signInHref}>
-                            {props.props.signInLabel}
-                        </Button>
-                    )}
-                </Stack>
+                <Button
+                    variant={resend === undefined ? "primary" : "border"}
+                    width="fill"
+                    href={props.props.signInHref}
+                >
+                    {props.props.signInLabel}
+                </Button>
             )}
-        </SurfaceCard>
+        </Stack>
     )
 }

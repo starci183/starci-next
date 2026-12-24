@@ -1,0 +1,8 @@
+{
+  "actions": [
+    {
+      "click": "button[aria-label='Mở rộng menu']",
+      "optional": true
+    }
+  ]
+}

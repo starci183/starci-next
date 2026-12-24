@@ -1,12 +1,13 @@
-import { Injectable, Optional } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import {
     HARNESS_TOOLS,
     HarnessReadService,
+    InjectHarnessRelayResults,
     type HarnessBuildView,
     type HarnessDoctorView,
+    type HarnessRelayResults,
     type HarnessTrapView,
 } from "@modules/domain/harness"
-import { RelayHarnessService } from "@modules/domain/relay"
 import type { ProgressHarnessPort } from "./progress-harness.port"
 import type {
     HarnessBuildSource,
@@ -65,19 +66,16 @@ const trialOf = (trap: HarnessTrapView): HarnessTrialSource => ({
 export class ProgressHarnessClient implements ProgressHarnessPort {
     constructor(
         private readonly harness: HarnessReadService,
-        @Optional() private readonly relay?: RelayHarnessService,
+        @InjectHarnessRelayResults() private readonly relay: HarnessRelayResults,
     ) {}
 
     /** What the harness holds for a learner, worded in a locale. */
     async read(learnerId: string, locale: ProgressLocale): Promise<HarnessSource> {
-        const [buildRows, doctorRows, trialRows] =
-            this.relay === undefined
-                ? [[], [], []]
-                : await Promise.all([
-                      this.relay.buildResults(learnerId),
-                      this.relay.doctorResults(learnerId),
-                      this.relay.trialResults(learnerId),
-                  ])
+        const [buildRows, doctorRows, trialRows] = await Promise.all([
+            this.relay.getBuildResults(learnerId),
+            this.relay.getDoctorResults(learnerId),
+            this.relay.getTrialResults(learnerId),
+        ])
         const summaries = await this.harness.builds(learnerId, locale, buildRows)
         const [builds, doctors, traps] = await Promise.all([
             Promise.all(summaries.map((summary) => this.harness.build(learnerId, locale, summary.id, buildRows))),

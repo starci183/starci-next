@@ -1,0 +1,17 @@
+{
+  "mock": {
+    "Courses": {
+      "data": {
+        "courses": []
+      }
+    },
+    "CourseConceptGraph": {
+      "data": {
+        "courseConceptGraph": {
+          "clusters": [],
+          "nodes": []
+        }
+      }
+    }
+  }
+}

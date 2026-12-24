@@ -20,8 +20,6 @@ export interface LearningApiOptions {
     readonly jwks: JwksVerifierConfig
     /** Parsed object storage settings: the store, its public origin and the bucket of the app's objects. */
     readonly objectStorage: LearningApiEnv["objectStorage"]
-    /** Where career-api answers: the projects and the verified experience of the progress page. */
-    readonly careerReads: LearningApiEnv["careerReads"]
     /** The AI pool of the coach, or null when this instance has none and written answers are saved but not graded. */
     readonly aiGateway: AiGatewayOptions | null
     /** Parsed attempt settings: the fair-use limit of coach gradings. */
@@ -36,4 +34,6 @@ export interface LearningApiOptions {
     readonly incident: LearningApiEnv["incident"]
     /** Optional GitHub OIDC audience override for harness CI bindings. */
     readonly harness: LearningApiEnv["harness"]
+    /** The address of career-api. */
+    readonly careerApi: LearningApiEnv["careerApi"]
 }

@@ -4,6 +4,7 @@ import { CLOCK } from "@modules/platform/clock"
 import { IDENTITY_ENTITY_MANAGER } from "@modules/platform/database"
 import { IDS } from "@modules/platform/ids"
 import { LOGGER, type Logger } from "@modules/platform/logging"
+import { AccountPresenceService } from "@modules/domain/identity"
 import { ProfileErrorCode } from "./errors/profile.error"
 import { ProfileLearnerEntity } from "./persistence/entities/profile-learner.entity"
 import { PROFILE_OPTIONS } from "./profile.decorators"
@@ -49,6 +50,8 @@ const build = async (row: ProfileLearnerEntity | null = null, options: Partial<P
     })
     const store = mock<AvatarStorePort>()
     const logger = mock<Logger>()
+    const accounts = mock<AccountPresenceService>()
+    accounts.live.mockImplementation((ids) => Promise.resolve(new Set(ids)))
     store.presignRead.mockResolvedValue("https://store.example/read")
     store.presignUpload.mockResolvedValue({
         url: "https://store.example/put",
@@ -60,6 +63,7 @@ const build = async (row: ProfileLearnerEntity | null = null, options: Partial<P
     const moduleRef = await Test.createTestingModule({
         providers: [
             ProfileService,
+            { provide: AccountPresenceService, useValue: accounts },
             { provide: IDENTITY_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: IDS, useValue: fakeIds() },
@@ -68,7 +72,7 @@ const build = async (row: ProfileLearnerEntity | null = null, options: Partial<P
             { provide: PROFILE_OPTIONS, useValue: builder<Partial<ProfileOptions>>({})(options) },
         ],
     }).compile()
-    return { service: moduleRef.get(ProfileService), em, store, logger }
+    return { service: moduleRef.get(ProfileService), em, store, logger, accounts }
 }
 
 describe("ProfileService read", () => {
@@ -182,5 +186,68 @@ describe("ProfileService avatar lifecycle", () => {
 
         expect(em.update).toHaveBeenCalled()
         expect(store.remove).toHaveBeenCalledWith(OLD_KEY)
+    })
+})
+
+describe("ProfileService names", () => {
+    const OTHER = "20000000-0000-4000-8000-000000000007"
+
+    it("answers each asked account with its chosen name, else its account name, never an email, else null", async () => {
+        const { service, em } = await build()
+        const bare = "20000000-0000-4000-8000-000000000008"
+        em.find.mockResolvedValue([
+            Object.assign(learnerRow({ displayName: "Tran Minh" }), { accountName: "tran.minh" }),
+            Object.assign(learnerRow(), { learnerId: OTHER, accountName: "minh@example.com" }),
+        ])
+
+        const names = await service.names({ roles: ["TEACHER"], accountIds: [LEARNER, OTHER, bare] })
+
+        expect(names).toEqual([
+            { accountId: LEARNER, displayName: "Tran Minh" },
+            { accountId: OTHER, displayName: null },
+            { accountId: bare, displayName: null },
+        ])
+        expect(em.find).toHaveBeenCalledTimes(1)
+    })
+
+    it("leaves out an id no account has", async () => {
+        const { service, accounts, em } = await build()
+        em.find.mockResolvedValue([])
+        accounts.live.mockResolvedValue(new Set([LEARNER]))
+
+        const names = await service.names({ roles: ["TEACHER"], accountIds: [LEARNER, OTHER] })
+
+        expect(names).toEqual([{ accountId: LEARNER, displayName: null }])
+    })
+
+    it("keeps two accounts of one name apart by their ids", async () => {
+        const { service, em } = await build()
+        em.find.mockResolvedValue([
+            learnerRow({ displayName: "Tran Minh" }),
+            Object.assign(learnerRow({ displayName: "Tran Minh" }), { learnerId: OTHER }),
+        ])
+
+        const names = await service.names({ roles: ["TEACHER"], accountIds: [LEARNER, OTHER] })
+
+        expect(names.map((each) => each.accountId)).toEqual([LEARNER, OTHER])
+    })
+
+    it("refuses more ids than one list holds, before reading", async () => {
+        const { service, em } = await build()
+        const many = Array.from({ length: 501 }, (_unused, index) => `account-${index}`)
+
+        await expect(service.names({ roles: ["TEACHER"], accountIds: many })).rejects.toMatchObject({
+            code: ProfileErrorCode.NamesTooMany,
+        })
+        expect(em.find).not.toHaveBeenCalled()
+    })
+
+    it("refuses anyone but the teacher before reading", async () => {
+        const { service, em } = await build()
+
+        await expect(service.names({ roles: ["REVIEWER"], accountIds: [OTHER] })).rejects.toMatchObject({
+            code: ProfileErrorCode.NamesForbidden,
+        })
+        expect(em.find).not.toHaveBeenCalled()
     })
 })

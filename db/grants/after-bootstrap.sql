@@ -7,7 +7,7 @@
 --
 -- The account doors: identity-api logs in as identity_app and reaches accounts only through these SECURITY DEFINER functions of the core migrations. A new
 -- door is a new line here, in the same commit as its migration: earlier, the grants phase fails because no migration makes it; without the line, identity-api
--- is refused at its first call. be_auth_live_accounts comes this way with migration 20261223100000.
+-- is refused at its first call.
 grant execute on function public.be_auth_user_by_email to identity_app;
 grant execute on function public.be_auth_user_by_id to identity_app;
 grant execute on function public.be_auth_user_by_google to identity_app;
@@ -18,6 +18,8 @@ grant execute on function public.be_auth_link_provider to identity_app;
 grant execute on function public.be_auth_touch_user to identity_app;
 grant execute on function public.be_auth_confirm_user to identity_app;
 grant execute on function public.be_auth_set_password to identity_app;
+grant execute on function public.be_auth_live_accounts to identity_app;
+grant execute on function public.be_auth_disabled_accounts to identity_app;
 
 -- The ledger of the release before the split: `starci app db adopt --database core` reads it as core_migrator. A database that never ran that release has
 -- no such schema, and the two lines wait there for good.

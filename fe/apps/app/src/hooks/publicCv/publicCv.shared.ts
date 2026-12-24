@@ -1,5 +1,6 @@
 import type { PublicCvRecord } from "@/hooks/swr"
-import type { PublicCvSourceView } from "@/modules/types"
+import { staticsUrl } from "@/modules/config"
+import type { PublicCvFigureView, PublicCvSourceView } from "@/modules/types"
 
 /** How many lines show before "Show more": ten, six on a phone. */
 export const PUBLIC_CV_LIMIT = { wide: 10, phone: 6 } as const
@@ -51,15 +52,36 @@ export const PUBLIC_CV_MISSING_CODES: ReadonlySet<string> = new Set([
     "HTTP_SECURITY_REQUEST_INVALID",
 ])
 
-type ShareProvider = { readonly id: string; readonly name: string; readonly buildUrl: (encoded: string) => string }
+type ShareProvider = {
+    readonly id: string
+    readonly name: string
+    readonly buildUrl: (encoded: string) => string
+    /** The staticsKey of the product's own mark under `statics/logos/`. */
+    readonly markKey: string
+}
 
+/**
+ * The targets of the share sheet with their marks. The LinkedIn and Facebook marks are the shapes of simple-icons 13.21.0
+ * (CC0-1.0) in the brands' own colours, white behind the cut-out letter; the Zalo mark is the file NIVO ships. The names
+ * and marks are their owners' trademarks. Never recolour or reshape them.
+ */
 const SHARE_PROVIDERS: ReadonlyArray<ShareProvider> = [
-    { id: "linkedin", name: "LinkedIn", buildUrl: (u) => `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
-    { id: "facebook", name: "Facebook", buildUrl: (u) => `https://www.facebook.com/sharer/sharer.php?u=${u}` },
-    { id: "zalo", name: "Zalo", buildUrl: (u) => `https://zalo.me/share?url=${u}` },
+    {
+        id: "linkedin",
+        name: "LinkedIn",
+        markKey: "logos/linkedin.svg",
+        buildUrl: (u) => `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+    },
+    {
+        id: "facebook",
+        name: "Facebook",
+        markKey: "logos/facebook.svg",
+        buildUrl: (u) => `https://www.facebook.com/sharer/sharer.php?u=${u}`,
+    },
+    { id: "zalo", name: "Zalo", markKey: "logos/zalo.svg", buildUrl: (u) => `https://zalo.me/share?url=${u}` },
 ]
 
-type ShareTarget = { readonly id: string; readonly label: string; readonly href: string }
+type ShareTarget = { readonly id: string; readonly label: string; readonly href: string; readonly markSrc: string }
 
 /** Builds the external share targets for a public CV URL. */
 export const shareTargetsOf = (url: string): ReadonlyArray<ShareTarget> => {
@@ -68,6 +90,7 @@ export const shareTargetsOf = (url: string): ReadonlyArray<ShareTarget> => {
         id: provider.id,
         label: provider.name,
         href: provider.buildUrl(encoded),
+        markSrc: staticsUrl(provider.markKey),
     }))
 }
 
@@ -75,3 +98,22 @@ const noop = (): void => undefined
 
 /** No-op subscription for static browser capability external stores. */
 export const subscribeNothing = (): (() => void) => noop
+
+/** The four figures over the lines: every signed line, then by the part that made it. */
+export const cvFiguresOf = (
+    lines: ReadonlyArray<PublicCvLine>,
+    t: (key: "figSigned" | "figEssentials" | "figProjects") => string,
+    partOf: (source: string) => string,
+): ReadonlyArray<PublicCvFigureView> => {
+    const count = (...sources: ReadonlyArray<string>) => lines.filter((line) => sources.includes(line.source)).length
+    // The last figure names the sources it counts with the words the rows use.
+    const drills = ["harness", "practice", "incidents"]
+    const held = drills.filter((source) => count(source) > 0)
+    const drillTerm = (held.length === 0 ? ["practice"] : held).map((source) => partOf(source)).join(" · ")
+    return [
+        { id: "signed", term: t("figSigned"), value: lines.length },
+        { id: "essentials", term: t("figEssentials"), value: count("essentials") },
+        { id: "projects", term: t("figProjects"), value: count("projects") },
+        { id: "practice", term: drillTerm, value: count(...drills) },
+    ]
+}

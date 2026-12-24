@@ -9,7 +9,7 @@ describe("HTTP security environment contract", () => {
         expect(config.allowedOrigins).toEqual(["http://localhost:3000"])
         expect(config.allowHttpOrigins).toBe(true)
         expect(config.exposeSchema).toBe(true)
-        expect(config.rateLimit).toEqual({ windowMs: 60_000, defaultLimit: 600, strictLimit: 30, webhookLimit: 300 })
+        expect(config.rateLimit).toEqual({ windowMs: 60_000, defaultLimit: 600, strictLimit: 30, webhookLimit: 300, serviceLimit: 30_000 })
         expect(config.webhooks).toEqual({})
     })
 
@@ -30,12 +30,13 @@ describe("HTTP security environment contract", () => {
                 HTTP_SECURITY_RATE_DEFAULT_LIMIT: "100",
                 HTTP_SECURITY_RATE_STRICT_LIMIT: "10",
                 HTTP_SECURITY_RATE_WEBHOOK_LIMIT: "50",
+                HTTP_SECURITY_RATE_SERVICE_LIMIT: "5000",
             }),
         )
         expect(config.allowedOrigins).toEqual(["https://web.example", "https://admin.example:8443"])
         expect(config.allowHttpOrigins).toBe(false)
         expect(config.exposeSchema).toBe(false)
-        expect(config.rateLimit).toEqual({ windowMs: 2_000, defaultLimit: 100, strictLimit: 10, webhookLimit: 50 })
+        expect(config.rateLimit).toEqual({ windowMs: 2_000, defaultLimit: 100, strictLimit: 10, webhookLimit: 50, serviceLimit: 5_000 })
     })
 
     it.each(["production", "staging"])("rejects HTTP origins in %s", (mode) => {

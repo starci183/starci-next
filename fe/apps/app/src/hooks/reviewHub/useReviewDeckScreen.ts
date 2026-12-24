@@ -10,7 +10,6 @@ import {
     useQueryReviewTodaySwr,
 } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { navigation } from "@starci-next/i18n/navigation"
 import { useTrackTitle } from "./useTrackTitle"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot, SlotLabels } from "@/modules/types"
@@ -34,11 +33,15 @@ export type ReviewDeckView = {
 export type ReviewDeckLabels = Readonly<
     Record<
         | "breadcrumbs"
+        | "crumbLearn"
         | "root"
         | "decks"
         | "previewTitle"
         | "previewNote"
-        | "removeTitle"
+        | "queueTitle"
+        | "missingTitle"
+        | "missingText"
+        | "backToDecks"
         | "removeText"
         | "remove"
         | "errorText"
@@ -56,19 +59,17 @@ type ReviewDeckScreenPropsPrimary2 = { readonly label: string; readonly isPendin
 type ReviewDeckScreenOn = { readonly retry: () => void; readonly add: () => void; readonly remove: () => void }
 
 type ReviewDeckScreenProps = {
-        readonly slot: DataSlot<ReviewDeckView>
-        readonly placeholder: ReviewDeckView
-        readonly slotLabels: SlotLabels
-        readonly labels: ReviewDeckLabels
-        readonly primary:
-            | ReviewDeckScreenPropsPrimary
-            | ReviewDeckScreenPropsPrimary2
-            | ReviewDeckScreenPropsPrimary3
-        readonly rootHref: string
-        readonly decksHref: string
-        readonly isRemoving: boolean
-        readonly isFailed: boolean
-    }
+    readonly slot: DataSlot<ReviewDeckView>
+    readonly placeholder: ReviewDeckView
+    readonly slotLabels: SlotLabels
+    readonly labels: ReviewDeckLabels
+    readonly primary: ReviewDeckScreenPropsPrimary | ReviewDeckScreenPropsPrimary2 | ReviewDeckScreenPropsPrimary3
+    readonly learnHref: string
+    readonly rootHref: string
+    readonly decksHref: string
+    readonly isRemoving: boolean
+    readonly isFailed: boolean
+}
 
 /** The deck screen: the deck, its commands and where a change stands. */
 export type ReviewDeckScreen = {
@@ -78,7 +79,7 @@ export type ReviewDeckScreen = {
 
 /** The same-shape deck the skeleton draws while the first read runs. */
 const REVIEW_DECK_PLACEHOLDER: ReviewDeckView = {
-    title: "xxxxxxxxxxxx",
+    title: "",
     meta: "xx · xxxxxx · xxxxxx",
     description: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     isAdded: false,
@@ -99,7 +100,6 @@ const deckViewOf = (
     return {
         title: deck.title,
         meta: [
-            t("cards", { count: deck.cardCount }),
             difficulties[deck.difficulty.toLowerCase()] ?? deck.difficulty,
             ...deck.track.map((each) => trackTitle(each)),
             trackTitle(deck.course.replace(/^\d+-/, "").replaceAll("-", " ")),
@@ -132,7 +132,6 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
     const t = useTranslations("app.review.deck")
     const word = useTranslations("app.review.difficulty")
     const trackTitle = useTrackTitle()
-    const router = navigation.useRouter()
     const slotLabels = useSlotLabels()(t("notFound"))
     const read = useQueryReviewDeckSwr(deckId, locale)
     const today = useQueryReviewTodaySwr(locale)
@@ -157,27 +156,32 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
         props: {
             slot: mapSlot(slotOfSwr(read), (data) => deckViewOf(data, t, difficulties, trackTitle)),
             placeholder: REVIEW_DECK_PLACEHOLDER,
-            slotLabels: { ...slotLabels, error: t("notFound"), retry: t("backToDecks") },
+            slotLabels: { ...slotLabels, error: t("errorTitle") },
             labels: {
                 breadcrumbs: t("breadcrumbs"),
+                crumbLearn: t("crumbLearn"),
                 root: t("root"),
                 decks: t("decks"),
                 previewTitle: t("previewTitle"),
                 previewNote: t("previewNote"),
-                removeTitle: t("removeTitle"),
+                queueTitle: t("queueTitle"),
+                missingTitle: t("notFound"),
+                missingText: t("missingText"),
+                backToDecks: t("backToDecks"),
                 removeText: t("removeText"),
                 remove: t("remove"),
                 errorText: t("errorText"),
                 failed: t("failed"),
             },
             primary,
+            learnHref: APP_ROUTES.home,
             rootHref: APP_ROUTES.review,
             decksHref: APP_ROUTES.reviewDecks,
             isRemoving: remover.isMutating,
             isFailed,
         },
         on: {
-            retry: () => router.push(APP_ROUTES.reviewDecks),
+            retry: () => void read.mutate(),
             add: () => settle(adder.trigger({ deckId })),
             remove: () => settle(remover.trigger({ deckId })),
         },

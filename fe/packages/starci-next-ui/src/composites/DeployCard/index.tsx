@@ -1,39 +1,28 @@
-import { Alert, Button, Cluster, Input, Section, Stack, Text } from "@starci/grammar/common"
+import { FieldDialog } from "../FieldDialog"
 import type { DeployCardProps } from "../ProjectAside/types"
 
-/** The form that saves the deployed address and asks the server to probe it. */
+/** The editor of the deployed address: the row's change button opens one field whose button saves it. */
 export const DeployCard = (props: DeployCardProps) => {
-    const { labels, busy, fields, view } = props
+    const { labels, view } = props
     return (
-        <Section title={labels.deployTitle} isLoading={props.isLoading}>
-            <Stack gap="inline">
-                <Text tone="muted">{labels.deployText}</Text>
-                {fields.issueWords === "" ? null : <Alert tone="negative" title={fields.issueWords} />}
-                <Input
-                    id="project-deployed"
-                    name="deployed"
-                    label={labels.deployedLabel}
-                    kind="text"
-                    value={fields.deployed}
-                    isDisabled={busy.isSaving}
-                    onValueChange={props.on.deployed}
-                />
-                <Cluster gap="identity" wrap align="center">
-                    <Button variant="border" isPending={busy.isSaving} onPress={props.on.saveDeployed}>
-                        {labels.saveDeployed}
-                    </Button>
-                    <Button
-                        variant="border"
-                        isPending={busy.isProbing}
-                        isDisabled={view.deployedUrl === "" || busy.isProbing}
-                        {...(view.deployedUrl === "" ? { disabledReason: labels.runProbesNeedsUrl } : {})}
-                        onPress={props.on.runProbes}
-                    >
-                        {busy.isProbing ? labels.runningProbes : labels.runProbes}
-                    </Button>
-                </Cluster>
-                {view.deployedUrl === "" ? <Text role="caption">{labels.runProbesNeedsUrl}</Text> : null}
-            </Stack>
-        </Section>
+        <FieldDialog
+            id="project-deployed"
+            name="deployed"
+            title={labels.deployTitle}
+            description={labels.deployText}
+            triggerLabel={view.deployedUrl === "" ? labels.addAddress : labels.change}
+            cancelLabel={labels.cancel}
+            saveLabel={labels.saveDeployed}
+            fieldLabel={labels.deployedLabel}
+            fieldDescription={labels.deployedHint}
+            value={props.fields.deployed}
+            isSaving={props.busy.isSaving}
+            onValueChange={props.on.deployed}
+            onCancel={() => props.on.deployed(view.deployedUrl)}
+            onSave={() => {
+                props.on.saveDeployed()
+                return true
+            }}
+        />
     )
 }

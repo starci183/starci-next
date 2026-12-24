@@ -1,7 +1,7 @@
 import type { EntityManager } from "typeorm"
 import { WRITTEN_ANSWER } from "../fixtures/builders/attempt.builder"
 import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
-import { persistPremium } from "./persistence.sql"
+import { persistPremium } from "../fixtures/builders/commerce-ledger.builder"
 import type { Learner } from "../fixtures/builders/learner.builder"
 import { identityDoors, subjectOfBearer, type DoorsWorld, type IdentityDoors } from "./identity-doors.client"
 import { ALLOWED_ORIGIN } from "./test-apps.options"

@@ -1,0 +1,126 @@
+schema: 2
+kind: block
+title: Một milestone
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectMilestone
+at: /projects/[projectId]/[milestoneId]
+parts:
+  header:
+    title: đường dẫn Dự án và tên dự án, tên milestone, nhãn trạng thái, số concept đã chứng minh
+  concepts:
+    title: "danh sách concept, mỗi hàng bấm mở: loại, bài học, từng ô bằng chứng, nhãn trạng thái"
+  legend:
+    title: câu chú giải Đang luyện và Đã chứng minh (ẩn khi chưa chạy lần nào, vì bốn bước mở sẵn đã nói)
+  how-to-prove:
+    title: hàng đóng Cách chứng minh (bốn bước, câu CI có chữ ký, liên kết Xem bí mật trong dự án)
+  runs:
+    title: hàng đóng Lần chạy bằng chứng
+  concept-alert:
+    title: cảnh báo concept chưa đạt, lý do và câu thầy hỏi, nút Mở bằng chứng
+  how-to-prove-open:
+    title: bốn bước chứng minh mở sẵn, câu CI có chữ ký, liên kết Xem bí mật trong dự án
+  locked-header:
+    title: đường dẫn Dự án, tiêu đề Milestone
+  locked-notice:
+    title: "một thông báo cỡ trang dấu khoá: milestone cần Premium"
+  locked-actions:
+    title: nút Xem Premium và nút Về dự án, nằm trong thông báo
+shapes:
+  in-progress:
+    title: Đang làm, không có lỗi
+    has:
+      - header
+      - concepts
+      - legend
+      - how-to-prove
+      - runs
+    loading: true
+    at: /projects/p1/m2
+    data: projects/project-milestone-in-progress
+  concept-red:
+    title: Có concept chưa đạt
+    has:
+      - concept-alert
+      - header
+      - concepts
+      - legend
+      - how-to-prove
+      - runs
+    at: /projects/p1/m2
+    data: projects/project-milestone-concept-red
+  nothing-run:
+    title: Chưa chạy lần nào
+    has:
+      - header
+      - concepts
+      - how-to-prove-open
+      - runs
+    at: /projects/p1/m2
+    data: projects/project-milestone-nothing-run
+  locked:
+    title: Cần Premium
+    has:
+      - locked-header
+      - locked-notice
+      - locked-actions
+    at: /projects/p1/m2
+    data: projects/project-milestone-locked
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:50.852Z
+      shots:
+        in-progress.1440: a083307e004e1951b0511e891c39b65a429bb5cb0777016249e5c4b6b2322691
+        in-progress.390: 0ac71dff6c461127e8acb4997cb761cf7b1603752568b4191c12acca71568c72
+        concept-red.1440: 6b8ea6115fb0f809077f1f226b5c262f27d7fecebcc98fd0c1ba1c22de7cff87
+        concept-red.390: 0c6ee7979cd177fe0ff72f5bec1228c9f77b8419be8ce870cee1fd001f73de9c
+        nothing-run.1440: ffa32a4accb79bc797031aa5bc70f473413eb94b1c2dc779843261c797bed59d
+        nothing-run.390: 3d8e9b84d4463d08f66a9259b6ed16a510fd03a7affc917002f937283402b1d4
+        locked.1440: 1f9d3424106294bc6cd6d8a2820e89c7b623b582db815d90012f8e0e0a2032a8
+        locked.390: 1ea7222d873635574c8bd68820fe9c85abacc251b4da0a82033007b68ac86252
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:11.387Z
+      shots:
+        in-progress.1440: 0012e6c861292c7aeeed6de5f6279bf0d0248226b26d247916c471835979f440
+        in-progress.390: 1c37c8a8acb57970d82627509da48a8cf71114293c3a02db896d81c8017029df
+        concept-red.1440: 39a0e9ed42ccbe47a5e6b4db21e558eda5eeb4601af3cc4acbe7daea2cfb6bb1
+        concept-red.390: 186d784506c1bd618ec4d812a5f6bdce47f52d90f4773fbd66fdfd9c8f438aac
+        nothing-run.1440: ffa32a4accb79bc797031aa5bc70f473413eb94b1c2dc779843261c797bed59d
+        nothing-run.390: 3d8e9b84d4463d08f66a9259b6ed16a510fd03a7affc917002f937283402b1d4
+        locked.1440: 1f9d3424106294bc6cd6d8a2820e89c7b623b582db815d90012f8e0e0a2032a8
+        locked.390: 1ea7222d873635574c8bd68820fe9c85abacc251b4da0a82033007b68ac86252
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:57:28.286Z
+      shots:
+        in-progress.1440: e2f51eb2088555fd51255bfe5a81d953ce7569eaa3d253d0787ca1162920802b
+        in-progress.390: a94fd96d7e093e39c3843e62bfb0a731fadfa5105065aa3e9d3a55246e2cd421
+        concept-red.1440: 65a56eb37fcae5ec6e31a98db85999103a9efeaeb6a371d96017bc67ffabf836
+        concept-red.390: 82d648db416596ba8649d9be29df478be2ab012e8ef5e512563a30869edb14e6
+        nothing-run.1440: ffa32a4accb79bc797031aa5bc70f473413eb94b1c2dc779843261c797bed59d
+        nothing-run.390: 3d8e9b84d4463d08f66a9259b6ed16a510fd03a7affc917002f937283402b1d4
+        locked.1440: 1f9d3424106294bc6cd6d8a2820e89c7b623b582db815d90012f8e0e0a2032a8
+        locked.390: 1ea7222d873635574c8bd68820fe9c85abacc251b4da0a82033007b68ac86252
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:58:33.747Z
+      shots:
+        in-progress.1440: 195116305e5a3431991d50a8006ea602f145c3a0c44e205ebe657752c30f0873
+        in-progress.390: cc83ca9baff6b00fb69f3b3e966cb02968bb47ffd66a7f82a923a509fb1be096
+        concept-red.1440: 94458a9392a382bbfadb471596995300f70e2a5d0bc7d1be5a588d71d69075b1
+        concept-red.390: dc6bce2122b6d84770db45d4f2aade3628f0a709280ecbf82d7149a6ab808e55
+        nothing-run.1440: ea7b6a9ff3817995c6bdfc06d845b7256ce6948b158eecf098f0d7f0c01fcd84
+        nothing-run.390: fa3253c7b0abe2af91f895d323bc9fcdcfb113226fe790722208e80669ade8d5
+        locked.1440: 144103f17595dce48151be754a639c7c05100f5026f442524f8fca5b90c48c62
+        locked.390: 15e96e9533c495f5bf8835a5dc16a976f4a2f9ef08de6c4d3739b2346dfd695b
+      findings:
+        - shape: locked
+          law: LAYOUT-8
+          says: "Giữa tiêu đề Milestone và thông báo khoá là một khoảng trống lớn, trang trông như thiếu nội dung (locked.1440 và 390)."
+          root: page
+          verdict: kept
+          why: "Thông báo đứng một mình trên trang thì đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có lỗ."

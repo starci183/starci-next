@@ -1,77 +1,150 @@
-import { Badge, Button, Grid, Input, Stack, SurfaceCard, Text } from "@starci/grammar/common"
-import type { CardProps, ProjectDetailBusy, ProjectDetailFields } from "../ProjectAside/types"
+import {
+    AlertDialog,
+    Button,
+    DescriptionList,
+    Section,
+    Stack,
+    Text,
+    type ListRowData,
+} from "@starci/grammar/common"
+import { DeployCard } from "../DeployCard"
+import type {
+    CardProps,
+    DeployCommands,
+    ProjectDetailBusy,
+    ProjectDetailFields,
+    RepoCommands,
+} from "../ProjectAside/types"
+import { RepoCard } from "../RepoCard"
+import { StateMark } from "../StateMark"
 
-type ProjectStatusPropsOn = { readonly rotate: () => void }
+type ProjectStatusPropsOn = DeployCommands & RepoCommands & { readonly rotate: () => void }
 
-/** What the four status tiles need: the project, the words, the secret handed once, the busy flags and the rotate command. */
+/** What the proof part needs: the project, the words, the typed fields, the busy flags and the commands. */
 type ProjectStatusProps = CardProps & {
     readonly fields: ProjectDetailFields
     readonly busy: ProjectDetailBusy
     readonly on: ProjectStatusPropsOn
 }
 
-/** The four status tiles of a project: the repository, the signed CI, the learner machine and the CI secret, each one word of state. */
+/** The command that rotates the CI secret: it asks first, since the old secret stops working and CI fails until the new one is saved. */
+const SecretRotate = ({ labels, busy, on }: Pick<ProjectStatusProps, "labels" | "busy" | "on">) => (
+    <AlertDialog
+        title={labels.rotateTitle}
+        description={labels.rotateText}
+        confirmLabel={labels.rotateConfirm}
+        cancelLabel={labels.cancel}
+        trigger={
+            <Button variant="border" isPending={busy.isRotating}>
+                {busy.isRotating ? labels.rotating : labels.rotate}
+            </Button>
+        }
+        onConfirm={on.rotate}
+    />
+)
+
+/**
+ * Whether the server probes are run from their row: only with a deployed address, and not while a red probe offers the run in
+ * the page's notice at the top. Otherwise the probes are a fact, said with the CI run, never a row without its command.
+ */
+const isProbeRunHere = (props: ProjectStatusProps): boolean =>
+    props.view.deployedUrl !== "" && props.view.broken?.canProbeAgain !== true
+
+/** The rows of the things the learner runs or changes: the repository, the deployed address, the server probes, the machine and the CI secret. */
+const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
+    const { labels, view, busy } = props
+    const hasUrl = view.deployedUrl !== ""
+    // With no repository and no signed run, attaching it is the current step of the connect steps above, which carry its button.
+    const repo: ReadonlyArray<ListRowData> =
+        view.repo === "" && view.ci.state === undefined
+            ? []
+            : [
+                  {
+                      id: "repo",
+                      title: labels.asideRepo,
+                      description: view.repo === "" ? labels.noRepo : view.repoLabel,
+                      control: <RepoCard {...props} />,
+                  },
+              ]
+    const probes: ReadonlyArray<ListRowData> = isProbeRunHere(props)
+        ? [
+              {
+                  id: "probes",
+                  title: labels.probeRowTitle,
+                  description: view.summaries.probes,
+                  action: {
+                      label: busy.isProbing ? labels.runningProbes : labels.runProbes,
+                      isPending: busy.isProbing,
+                      isDisabled: busy.isProbing,
+                      press: props.on.runProbes,
+                  },
+              },
+          ]
+        : []
+    return [
+        ...repo,
+        {
+            id: "deployed",
+            title: labels.deployTitle,
+            description: hasUrl ? view.deployedUrl : labels.notSaved,
+            control: <DeployCard {...props} />,
+        },
+        ...probes,
+        {
+            id: "device",
+            title: labels.deviceTitle,
+            description: labels.deviceNote,
+            action: { label: labels.deviceConnect, href: labels.devicesHref },
+        },
+        {
+            id: "secret",
+            title: labels.secretTitle,
+            description: labels.secretText,
+            control: <SecretRotate {...props} />,
+        },
+    ]
+}
+
+/**
+ * The state of the proof of a project: what is only read (the signed CI run) on the ground, then the rows of
+ * what the learner runs or changes.
+ */
 export const ProjectStatus = (props: ProjectStatusProps) => {
-    const { labels, view, fields, busy } = props
-    const hasRun = view.ci.tone !== "muted"
+    const { labels, view } = props
+    const unattested = `${view.ci.label}. ${labels.ciNote}`
+    const hasUrl = view.deployedUrl !== ""
+    const ci = {
+        id: "ci",
+        term: labels.asideCi,
+        description:
+            view.ci.state === undefined ? (
+                unattested
+            ) : (
+                <Stack gap="identity">
+                    <StateMark state={view.ci.state} label={view.ci.label} />
+                    <Text tone="muted">{view.ciLine}</Text>
+                </Stack>
+            ),
+    }
+    const probes = {
+        id: "probes",
+        term: labels.probeRowTitle,
+        description: hasUrl ? view.summaries.probes : labels.runProbesNeedsUrl,
+    }
     return (
-        <Grid kind="cards" columns={4}>
-            <SurfaceCard
+        <Stack gap="section">
+            <Section title={labels.factsTitle} headingLevel={2}>
+                <DescriptionList isDivided isLoading={props.isLoading} items={isProbeRunHere(props) ? [ci] : [ci, probes]} />
+            </Section>
+            <Section
+                kind="list"
+                layout="settings"
+                title={labels.proofTitle}
+                headingLevel={2}
                 isLoading={props.isLoading}
-                state={view.repo === "" ? "neutral" : "affirmative"}
-            >
-                <Stack gap="inline">
-                    <Text isStrong>{labels.asideRepo}</Text>
-                    <Badge isDot tone={view.repo === "" ? "muted" : "success"}>
-                        {view.repo === "" ? labels.noRepo : labels.repoLinked}
-                    </Badge>
-                    <Text tone="muted">{view.repoLabel}</Text>
-                </Stack>
-            </SurfaceCard>
-            <SurfaceCard isLoading={props.isLoading}>
-                <Stack gap="inline">
-                    <Text isStrong>{labels.asideCi}</Text>
-                    <Badge isDot tone={view.ci.tone}>
-                        {view.ci.label}
-                    </Badge>
-                    <Text tone="muted">{hasRun ? view.ciLine : labels.ciNote}</Text>
-                </Stack>
-            </SurfaceCard>
-            <SurfaceCard
-                isLoading={props.isLoading}
-                wholeAction={{ kind: "link", href: labels.devicesHref, label: labels.deviceConnect }}
-            >
-                <Stack gap="inline">
-                    <Text isStrong>{labels.deviceTitle}</Text>
-                    <Badge isDot tone="accent">
-                        {labels.deviceBadge}
-                    </Badge>
-                    <Text tone="muted">{labels.deviceNote}</Text>
-                </Stack>
-            </SurfaceCard>
-            <SurfaceCard isLoading={props.isLoading}>
-                <Stack gap="inline">
-                    <Text isStrong>{labels.secretTitle}</Text>
-                    {fields.secret === undefined ? (
-                        <Text tone="muted">{labels.secretText}</Text>
-                    ) : (
-                        <Input
-                            id="project-new-secret"
-                            name="secret"
-                            label={labels.newSecret}
-                            kind="text"
-                            value={fields.secret}
-                            isReadOnly
-                            isCopyable
-                            copyLabel={labels.copy}
-                            copiedLabel={labels.copied}
-                        />
-                    )}
-                    <Button variant="border" isPending={busy.isRotating} onPress={props.on.rotate}>
-                        {busy.isRotating ? labels.rotating : labels.rotate}
-                    </Button>
-                </Stack>
-            </SurfaceCard>
-        </Grid>
+                items={proofRowsOf(props)}
+                empty={null}
+            />
+        </Stack>
     )
 }

@@ -1,0 +1,128 @@
+schema: 2
+kind: page
+title: Danh sách sự cố
+area: incidents
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/incidents/page.tsx
+at: /incidents
+parts:
+  dai-dau-trang:
+    title: Dải đầu trang
+    shows: Dải đầu trang
+    why: Tên trang, mô tả và số bài, số sự cố (số 0 không ghi).
+    place: frame
+  cac-nhom-theo-chu-de:
+    title: Các nhóm theo chủ đề
+    shows: Các nhóm theo chủ đề
+    why: Chọn một sự cố là việc của trang; hàng mở sẵn, điều kiện chạy sự cố đứng thành thông báo ngay trên danh sách.
+    place: open
+    actions:
+      - Mở sự cố
+shapes:
+  page:
+    title: Cả trang
+    has:
+      - dai-dau-trang
+      - cac-nhom-theo-chu-de
+    loading: true
+    data: incidents/incidents-list-page
+considered:
+  - option: Một cột đọc; chưa có sự cố thì biểu tượng sự cố thay cho minh hoạ
+    chosen: true
+    why: Hàng và chữ đọc được ở bề rộng đọc; minh hoạ chỉ dành cho 404 và 500.
+  - option: Giữ hàng theo bài (tên bài, cấp độ, thời lượng) như mã đang chạy
+    chosen: false
+    why: Trang là danh sách sự cố; canvas đã duyệt đặt tên sự cố làm tên hàng và bài gốc ở dòng phụ.
+  - option: Cho nút "Mở sự cố" cỡ sm vì nằm trong hàng danh sách
+    chosen: false
+    why: Luật cho phép sm trong hàng, nhưng chính phần màn và canvas hứa 40px, và ở 390 nút là mục tiêu
+      chạm chính.
+  - option: Đổi huy hiệu "Đã mở" thành "Sẵn sàng" như canvas
+    chosen: true
+    why: Tách nghĩa trạng thái khỏi động từ của nút, một thuật ngữ cho một khái niệm.
+  - option: Bắt "Mở sự cố" phải cao 40px
+    chosen: false
+    why: Checklist cho phép control sm lồng trong hàng danh sách, và cả hàng là liên kết; chỉ cần sửa
+      lời trong phần màn cho khớp.
+  - option: Chấm words theo mã vi.json thay vì theo ảnh
+    chosen: false
+    why: Người kiểm chỉ chấm theo ảnh; ảnh incidents/list chụp trước khi đổi chữ nên vẫn sai.
+  - option: Giữ truth mở tới khi có tên sự cố
+    chosen: false
+    why: Lăng kính truth chấp nhận dữ liệu thật hoặc ghi rõ cần API; app đã hiện đúng dữ liệu đang có.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:09:33.671Z
+      shots:
+        page.1440: a0bfbbb08e6c74f29d02f5ffc4f421104649651cd3a6778d46c13a661d6bb188
+        page.390: f8f08f7ce65f24b8db13f9dbb9eb8176d58627547621ff7f36169f43bb9fc89f
+      findings:
+        - shape: page
+          law: CONTENT-1
+          says: Mẫu cho độ khó là mã "EASY", "MEDIUM" thay vì giá trị của hợp đồng nên hiện nguyên mã; đã sửa
+            mẫu.
+          root: page
+          verdict: open
+        - shape: page
+          law: DISCIPLINE-1
+          says: Hàng nào cũng mang nhãn "Sẵn sàng" vì chỉ sự cố đã viết mới được liệt kê; nhãn không nói thêm
+            gì (IncidentGroups dùng chung).
+          root: page
+          verdict: open
+        - shape: page
+          law: ListRow
+          says: Nhãn và nút xếp chồng dưới tên, nửa phải của hàng để trống.
+          root: grammar
+          verdict: open
+    - n: 2
+      at: 2026-12-22T18:20:19.000Z
+      shots:
+        page.1440: 06548ccdaa1afb581d5a93f95cd6521a5c533deccf210aa85927413ffa8ba503
+        page.390: 5f287974fd6fff13a6d9ab3f2a1b35771f7faf10050e17d92e8695914bb05b2f
+      findings:
+        - shape: page
+          law: CONTENT-1
+          says: Độ khó đã hiện bằng chữ.
+          root: page
+          verdict: fixed
+        - shape: page
+          law: chip.choose.repeat
+          says: 'Sửa ở vòng 2: bỏ chữ "Sẵn sàng" lặp ở mọi hàng vì trang chỉ liệt kê sự cố đã viết.'
+          root: page
+          verdict: open
+        - shape: page
+          law: ListRow
+          says: Ở 1440 lệnh đã đứng cuối hàng, không còn nửa hàng trống.
+          root: grammar
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:01:59.259Z
+      shots:
+        page.1440: 8e50ea57d69a5977f041a0f3729b90bc34be84196e2863acb51a402757adfccc
+        page.390: 4b91342c7516d7004e1f939d23f9d4eb62b808704ae09558b3af005da4fd022c
+      findings:
+        - shape: page
+          law: chip.choose.repeat
+          root: page
+          says: Chữ "Sẵn sàng" không còn lặp ở mọi hàng.
+          verdict: fixed
+        - shape: page
+          law: CONTENT-1
+          root: page
+          says: Lời đầu trang nói chạy sự cố "sắp có" trong khi hàng nào cũng có nút Mở sự cố.
+          verdict: kept
+          why: Câu này mô tả hành vi của sản phẩm; chủ dự án quyết định khi nào bỏ.
+    - n: 4
+      at: 2026-12-23T09:57:42.980Z
+      shots:
+        page.1440: 8fdb0514599288b93d6acbc5c2650b68932fee97013761c444d0ad9a6d184e5f
+        page.390: fda1696dbbf6cb0e7edebff528d6f866bcc3fdfb2f61e8ae4aa0717c4335265f
+      findings:
+        - shape: page
+          law: "CONTENT-1"
+          says: 'Lời đầu trang nói chạy sự cố "sắp có" trong khi hàng nào cũng có nút Mở sự cố.'
+          root: page
+          verdict: kept
+          why: "Câu này mô tả hành vi của sản phẩm; chủ dự án quyết định khi nào bỏ."

@@ -24,6 +24,9 @@
  * `EssentialsAttemptSource`, bound with `CareerModule.register({ lessons: LessonCatalogProjection, progress: LessonProgressProjection })`;
  * `EssentialsRegradeService` grades a practising item again when a proof arrives later.
  *
+ * A harness build learning says is proved (`learning.harness-build-proved`) becomes an item through
+ * `HarnessExperienceService.record(proved)`; a fact no newer than the item's evidence changes nothing.
+ *
  * `ExperienceService` submits and shows items for their learner, `ExperienceReviewService` approves, returns, revokes,
  * reassigns and escalates for the TEACHER and REVIEWER roles (roles of the signed-in account; a REVIEWER also needs an appointment),
  * `ReviewerService` keeps the appointments, and `ExperienceReadService` serves the lists, the queue, the public verification and
@@ -39,6 +42,7 @@ export { EXPERIENCE_PRODUCER, InjectExperienceProducer } from "./experience-prod
 export { EssentialsExperienceService } from "./essentials-experience.service"
 export { EssentialsRegradeService } from "./essentials-regrade.service"
 export { PracticeExperienceService } from "./practice-experience.service"
+export { HarnessExperienceService } from "./harness-experience.service"
 export { BusNotifierClient } from "./bus-notifier.client"
 export { CareerModule } from "./career.module"
 export { ExperienceSeedService } from "./experience-seed.service"

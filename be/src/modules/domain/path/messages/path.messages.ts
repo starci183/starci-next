@@ -13,7 +13,7 @@ export const PATH_MESSAGES: MessageBundle = {
 /** The copy of the catalog of outcome paths (names, promises, done outcomes, checks, steps, stages, parts), by key and locale. */
 export const PATH_COPY: MessageBundle = {
     vi: {
-        "part.essentials": "Bản chất",
+        "part.essentials": "Essentials",
         "part.review": "Ôn tập",
         "part.practice": "Luyện code",
         "part.projects": "Dự án",

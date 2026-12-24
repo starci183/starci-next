@@ -1,0 +1,52 @@
+{
+  "mock": {
+    "ViewerRoles": {
+      "data": {
+        "viewerRoles": [
+          "TEACHER"
+        ]
+      }
+    },
+    "ReviewQueue": {
+      "data": {
+        "reviewQueue": {
+          "role": "TEACHER",
+          "counts": {
+            "pending": 0,
+            "overdue": 0,
+            "unassigned": 0
+          },
+          "items": []
+        }
+      }
+    },
+    "ExperienceReviewers": {
+      "data": {
+        "experienceReviewers": [
+          {
+            "reviewerId": "0000000a-0000-4000-8000-0000000000aa",
+            "parts": [
+              "projects",
+              "practice"
+            ],
+            "capacity": 30,
+            "conflicts": [],
+            "appointedAt": "2026-12-01T00:00:00.000Z",
+            "endedAt": null,
+            "openItems": 4
+          }
+        ]
+      }
+    },
+    "ReviewerNames": {
+      "data": {
+        "reviewerNames": [
+          {
+            "accountId": "0000000a-0000-4000-8000-0000000000aa",
+            "displayName": "Trần Quốc Bảo"
+          }
+        ]
+      }
+    }
+  }
+}

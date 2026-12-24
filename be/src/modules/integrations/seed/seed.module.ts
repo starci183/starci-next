@@ -1,7 +1,7 @@
 import { Module, type DynamicModule, type Provider } from "@nestjs/common"
 import { DatabaseStore } from "./database.adapter"
 import { SeedDoorService } from "./seed-door.service"
-import { DATABASE_SEED_SETS, DATABASE_STORE } from "./seed.decorators"
+import { DATABASE_SEED_FOLLOW_UPS, DATABASE_SEED_SETS, DATABASE_STORE } from "./seed.decorators"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./seed.module-definition"
 
 @Module({})
@@ -21,16 +21,24 @@ export class DataSeedModule extends ConfigurableModuleClass {
             useFactory: (...held: Array<unknown>) => held,
             inject: [...setClasses],
         }
+        const followUpClasses = options.followUps ?? []
+        const followUps: Provider = {
+            provide: DATABASE_SEED_FOLLOW_UPS,
+            useFactory: (...held: Array<unknown>) => held,
+            inject: [...followUpClasses],
+        }
         return {
             ...base,
             providers: [
                 ...(base.providers ?? []),
                 ...setClasses,
                 sets,
+                ...followUpClasses,
+                followUps,
                 { provide: DATABASE_STORE, useClass: DatabaseStore },
                 SeedDoorService,
             ],
-            exports: [DATABASE_STORE, SeedDoorService],
+            exports: [DATABASE_STORE, SeedDoorService, ...followUpClasses],
         }
     }
 }

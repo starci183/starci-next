@@ -7,10 +7,10 @@ import { PracticeReadService } from "@modules/domain/practice"
 import { ReviewQueueService } from "@modules/domain/review"
 import { STREAK_SHARD_IDS, StreakService, type StreakSummary } from "@modules/domain/streak"
 import {
-    CAREER_READS_GATEWAY,
+    CAREER_API_GATEWAY,
     type CareerProjectView,
-    type CareerReadsGateway,
-} from "@modules/integrations/career-reads"
+    type CareerApiGateway,
+} from "@modules/integrations/career-api"
 import { LOGGER, type Logger } from "@modules/platform/logging"
 import { PROGRESS_ENTITLEMENTS, type ProgressEntitlementsPort } from "./progress-entitlements.port"
 import { PROGRESS_HARNESS, type ProgressHarnessPort } from "./progress-harness.port"
@@ -50,7 +50,7 @@ type Doubles = {
     readonly lessons: jest.Mocked<LessonReadService>
     readonly openers: jest.Mocked<AttemptOpenerService>
     readonly attempts: jest.Mocked<AttemptReadService>
-    readonly career: jest.Mocked<CareerReadsGateway>
+    readonly career: jest.Mocked<CareerApiGateway>
 }
 
 /** The answers of every capability for a learner who finished one of two lessons. */
@@ -93,7 +93,7 @@ const build = async (isPremium: boolean) => {
     const lessons = mock<LessonReadService>()
     const openers = mock<AttemptOpenerService>()
     const attempts = mock<AttemptReadService>()
-    const career = mock<CareerReadsGateway>()
+    const career = mock<CareerApiGateway>()
     const logger = mock<Logger>()
     entitlement.getHasActiveEntitlement.mockResolvedValue(isPremium)
     answer({ harness, streaks, reviews, practice, lessons, openers, attempts, career })
@@ -107,7 +107,7 @@ const build = async (isPremium: boolean) => {
             { provide: LessonReadService, useValue: lessons },
             { provide: AttemptReadService, useValue: attempts },
             { provide: AttemptOpenerService, useValue: openers },
-            { provide: CAREER_READS_GATEWAY, useValue: career },
+            { provide: CAREER_API_GATEWAY, useValue: career },
             { provide: PROGRESS_HARNESS, useValue: harness },
             { provide: LOGGER, useValue: logger },
         ],

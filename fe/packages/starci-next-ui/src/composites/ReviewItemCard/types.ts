@@ -72,11 +72,14 @@ export type ReviewSummaryScreen = {
 /** The fixed words of the session. */
 export type ReviewSessionLabels = {
     readonly pageTitle: string
+    readonly breadcrumbs: string
+    readonly crumbLearn: string
     readonly root: string
     readonly progressLabel: string
     readonly progressText: string
     readonly noteLabel: string
     readonly notePlaceholder: string
+    readonly noteHint: string
     readonly retrievalLabel: string
     readonly retrievalPlaceholder: string
     readonly flip: string
@@ -85,6 +88,7 @@ export type ReviewSessionLabels = {
     readonly retrievalSoonNote: string
     readonly skip: string
     readonly clozeTitle: string
+    readonly clozeChoose: string
     readonly clozeCorrect: string
     readonly clozeWrong: string
     readonly rateQuestion: string
@@ -109,7 +113,6 @@ export type ReviewSessionLabels = {
     readonly summaryBack: string
     readonly summaryMore: string
     readonly moreHref: string
-    readonly emptyBack: string
 }
 
 /** The commands of the item the learner works on. */

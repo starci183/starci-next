@@ -7,7 +7,7 @@ import type { LabStartOptions } from "./lab-start.cli"
 
 /** What `starci-relay init` is given. */
 export interface InitOptions {
-    /** A checkout of starci-next-data to read the kit from, or undefined for the environment's or the relay's. */
+    /** A checkout of starci-next-data to read the kit from, or undefined for the environment's, else the kit StarCi serves to this paired machine. */
     readonly from?: string | undefined
     /** The StarCi project id to write into `starci/project.yaml`, or undefined to leave the placeholder. */
     readonly project?: string | undefined

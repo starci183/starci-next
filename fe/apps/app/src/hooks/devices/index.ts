@@ -1,12 +1,13 @@
 export { useDevicePairing } from "./useDevicePairing"
 export {
+    canUpgrade,
+    captionOf,
+    codeProblemOf,
     devicesLabelsOf,
     devicesNoticeOf,
-    installOf,
+    fullReasonOf,
     metaOf,
     pairedDevicesOf,
     platformWords,
-    rulesOf,
-    tokenNoticeOf,
-    tokenRowsOf,
 } from "./devices.shared"
+export { relayGuideOf, rulesOf, summariesOf } from "@/modules/devices-guide"

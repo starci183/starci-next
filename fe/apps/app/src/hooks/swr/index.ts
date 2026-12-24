@@ -30,6 +30,7 @@ export {
     usePostAuthSignInSwr,
     usePostAuthSignOutSwr,
     useQueryExperienceReviewersSwr,
+    useQueryReviewerNamesSwr,
     useQueryMyExperienceSwr,
     useQueryReviewItemSwr,
     useQueryReviewQueueSwr,
@@ -49,7 +50,9 @@ export {
     usePutAvatarSwr,
     useQueryOutcomePathsSwr,
     useQueryMyPremiumSwr,
+    useQueryResetLinkUsableSwr,
     useQueryViewerRolesSwr,
+    useQueryRelayDeviceAllowanceSwr,
     useQueryRelayDevicesSwr,
     useQueryCourseLabSwr,
     useQueryCourseLessonSwr,
@@ -110,6 +113,7 @@ export {
 } from "./api"
 export type {
     ExperienceReviewersView,
+    ReviewerNamesView,
     MyExperienceView,
     ReviewItemView,
     ReviewQueueView,
@@ -126,6 +130,7 @@ export type {
     ProjectsRead,
     CreateProjectResult,
     RunProjectProbesResult,
+    RelayDeviceAllowance,
     RelayDevices,
     IssuedRelayPairCode,
     RelayPairing,

@@ -1,11 +1,11 @@
-import { Injectable, Optional } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { AttemptOpenerService, AttemptReadService } from "@modules/domain/attempt"
 import { DEFAULT_ESSENTIAL_FREE_PARTS, openEssentialPartsOf } from "@modules/domain/entitlement"
 import { LessonReadService } from "@modules/domain/lesson"
 import { PracticeReadService } from "@modules/domain/practice"
 import { ReviewQueueService } from "@modules/domain/review"
 import { StreakService } from "@modules/domain/streak"
-import { InjectCareerReads, type CareerReadsGateway, type CareerReadsRequest } from "@modules/integrations/career-reads"
+import { InjectCareerApiGateway, type CareerApiGateway, type CareerApiReadRequest } from "@modules/integrations/career-api"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { InjectProgressEntitlements, type ProgressEntitlementsPort } from "./progress-entitlements.port"
 import { InjectProgressHarness, type ProgressHarnessPort } from "./progress-harness.port"
@@ -49,14 +49,14 @@ export class ProgressService {
     constructor(
         @InjectLogger() private readonly logger: Logger,
         @InjectProgressHarness() private readonly harness: ProgressHarnessPort,
+        @InjectProgressEntitlements() private readonly entitlements: ProgressEntitlementsPort,
         private readonly streaks: StreakService,
         private readonly reviews: ReviewQueueService,
-        @InjectCareerReads() private readonly career: CareerReadsGateway,
+        @InjectCareerApiGateway() private readonly career: CareerApiGateway,
         private readonly practice: PracticeReadService,
         private readonly lessons: LessonReadService,
         private readonly attempts: AttemptReadService,
         private readonly openers: AttemptOpenerService,
-        @Optional() @InjectProgressEntitlements() private readonly entitlements?: ProgressEntitlementsPort,
     ) {}
 
     /** Builds the progress page of a learner in a locale. */
@@ -72,8 +72,7 @@ export class ProgressService {
                 return null
             }
         }
-        const isPremium =
-            this.entitlements === undefined ? false : await this.entitlements.getHasActiveEntitlement(learnerId)
+        const isPremium = await this.entitlements.getHasActiveEntitlement(learnerId)
         const [streak, review, practice, lessons, harness, projects, verified] = await Promise.all([
             settled("streak", () => this.streakOf(learnerId)),
             settled("review", () => this.reviewOf(learnerId, locale)),
@@ -125,7 +124,7 @@ export class ProgressService {
         }))
     }
 
-    private async projectsOf(request: CareerReadsRequest): Promise<ProjectsSnapshot> {
+    private async projectsOf(request: CareerApiReadRequest): Promise<ProjectsSnapshot> {
         const { projects, proved } = await this.career.projects(request)
         const list = projects.map((project): ProjectSource => ({
             id: project.id,

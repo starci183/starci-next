@@ -1,12 +1,13 @@
 "use client"
 
 import { useFormatter, useTranslations } from "next-intl"
+import { useState } from "react"
 import { useSession } from "@/hooks/auth"
-import { useMcpConnect, type McpConnectIssue } from "@/hooks/mcpConnect"
+import { useMcpConnect, useRevokeQuestion, type McpConnectIssue } from "@/hooks/mcpConnect"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useDocumentTitle } from "@/hooks/title"
-import type { DevicesPairStep } from "@/modules/types"
-import { CONNECT_AI_PLACEHOLDER, ConnectAiBase, type ConnectAiLabels, type ConnectAiToken } from "./component"
+import type { ConnectAiLabels, ConnectAiToken, DevicesPairStep } from "@/modules/types"
+import { CONNECT_AI_PLACEHOLDER, ConnectAiBase } from "./component"
 
 /** The moment relative times are counted from (next-intl asks for it explicitly). */
 const NOW = (): Date => new Date()
@@ -20,6 +21,7 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     endpointHint: t("endpointHint"),
     tokensTitle: t("tokensTitle"),
     tokensEmpty: t("tokensEmpty"),
+    tokensEmptyText: t("tokensEmptyText"),
     tokensLimit: t("tokensLimit"),
     nameLabel: t("nameLabel"),
     namePlaceholder: t("namePlaceholder"),
@@ -27,6 +29,9 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     creating: t("creating"),
     createNeedsName: t("createNeedsName"),
     revoke: t("revoke"),
+    revokeText: t("revokeText"),
+    revokeConfirm: t("revokeConfirm"),
+    revokeKeep: t("revokeKeep"),
     createdTitle: t("createdTitle"),
     createdHint: t("createdHint"),
     dismiss: t("dismiss"),
@@ -40,6 +45,13 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     copy: t("copy"),
     copied: t("copied"),
     copyFailed: t("copyFailed"),
+    createTitle: t("createTitle"),
+    cancel: t("cancel"),
+    closeLabel: t("closeLabel"),
+    claudeSummary: t("claudeSummary"),
+    codexSummary: t("codexSummary"),
+    chatgptSummary: t("chatgptSummary"),
+    boundarySummary: t("boundarySummary"),
 })
 
 const noticeOf = (t: Translate, issue: McpConnectIssue): string => (issue === "none" ? "" : t(`error.${issue}`))
@@ -50,6 +62,9 @@ export const ConnectAi = () => {
     const format = useFormatter()
     const session = useSession()
     const connect = useMcpConnect(session.status === "signed-in")
+    const [isCreateOpen, setIsCreateOpen] = useState(false)
+    const [isNameMissing, setIsNameMissing] = useState(false)
+    const question = useRevokeQuestion(connect.revoke)
     useDocumentTitle(t("pageTitle"))
     const read = { data: connect.connection, error: connect.connectionError, isLoading: connect.isConnectionLoading }
     const tokensOf = (): ReadonlyArray<ConnectAiToken> =>
@@ -62,7 +77,7 @@ export const ConnectAi = () => {
                     : t("lastUsed", { hint: token.hint, when: format.relativeTime(new Date(token.lastUsedAt), NOW()) }),
             isRevoking: connect.revokingId === token.id,
         }))
-    const stepsOf = (guide: "claude" | "chatgpt", keys: ReadonlyArray<string>): ReadonlyArray<DevicesPairStep> =>
+    const stepsOf = (guide: "claude" | "codex" | "chatgpt", keys: ReadonlyArray<string>): ReadonlyArray<DevicesPairStep> =>
         keys.map((key) => ({
             title: t(`${guide}.${key}.title`),
             command: t.has(`${guide}.${key}.command`)
@@ -78,19 +93,40 @@ export const ConnectAi = () => {
                 endpoint: connect.endpoint,
                 guides: [
                     { id: "claude", title: t("claude.title"), steps: stepsOf("claude", ["open", "add", "code"]) },
+                    { id: "codex", title: t("codex.title"), steps: stepsOf("codex", ["token", "add"]) },
                     { id: "chatgpt", title: t("chatgpt.title"), steps: stepsOf("chatgpt", ["enable", "add", "use"]) },
                 ],
                 tokens: settledListSlot(mapSlot(slotOfSwr(read), tokensOf)),
                 placeholder: CONNECT_AI_PLACEHOLDER,
                 name: connect.name,
+                isNameMissing,
                 isCreating: connect.isCreating,
                 createdSecret: connect.created?.secret,
                 notice: noticeOf(t, connect.issue),
+                isCreateOpen,
+                revokeTitle: t("revokeTitle", { name: question.name }),
+                isRevokeOpen: question.isOpen,
             }}
             on={{
-                changeName: connect.setName,
-                create: connect.create,
-                revoke: connect.revoke,
+                changeName: (value) => {
+                    connect.setName(value)
+                    setIsNameMissing(false)
+                },
+                create: () => {
+                    if (connect.name.trim() === "") {
+                        setIsNameMissing(true)
+                        return
+                    }
+                    connect.create()
+                    setIsCreateOpen(false)
+                },
+                openCreate: (isOpen) => {
+                    setIsNameMissing(false)
+                    setIsCreateOpen(isOpen)
+                },
+                askRevoke: (id) => question.ask(tokensOf().find((token) => token.id === id)),
+                confirmRevoke: question.confirm,
+                closeRevoke: question.close,
                 dismissCreated: connect.dismissCreated,
                 retry: connect.retry,
             }}

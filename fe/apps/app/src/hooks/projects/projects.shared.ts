@@ -1,3 +1,5 @@
+import type { InlineStatusState } from "@starci/grammar/common"
+
 import type { ProjectsRead } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
 import { projectPath } from "@/modules/routes"
@@ -86,7 +88,7 @@ export type ProjectListRow = {
     readonly count: number
     readonly progress: string
     readonly ci: string
-    readonly ciTone: "success" | "warning" | "muted"
+    readonly ciState: InlineStatusState | undefined
     readonly isProved: boolean
     readonly href: string
 }
@@ -110,10 +112,10 @@ export const projectsFiguresOf = (projects: ProjectsRead): ProjectsFigures => ({
     cvLines: projects.reduce((sum, project) => sum + project.doneMilestoneCount, 0),
 })
 
-const ciToneOf = (status: string): "success" | "warning" | "muted" => {
-    if (status === "passed") return "success"
-    if (status === "failed") return "warning"
-    return "muted"
+const ciStateOf = (status: string): InlineStatusState | undefined => {
+    if (status === "passed") return "done"
+    if (status === "failed") return "error"
+    return undefined
 }
 
 /** The projects as rows of the list: proved when every concept of the project is proved; the current milestone by its catalog title. */
@@ -136,7 +138,7 @@ export const projectRowsOf = (
             count: project.conceptCount,
             progress: words.progress(project.provedConceptCount, project.conceptCount),
             ci: words.ci[project.latestCiStatus] ?? words.ci.none ?? "",
-            ciTone: ciToneOf(project.latestCiStatus),
+            ciState: ciStateOf(project.latestCiStatus),
             isProved,
             href: projectPath(project.id),
         }

@@ -3,7 +3,7 @@ import { NotificationInboxService, NotificationService } from "@modules/domain/n
 import { PurchaseService } from "@modules/domain/purchase"
 import { WEBHOOK_SEPAY_SECRET, sepayIpnOf } from "../../fixtures/builders/webhook.builder"
 import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
-import { premiumWorldModule } from "../../world/premium-world.options"
+import { passOnRecordedEvents, premiumLearningWorldModule, premiumWorldModule } from "../../world/premium-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** One page of the inbox and one item of it, as the inbox service answers them. */
@@ -25,7 +25,7 @@ const isNewestFirst = (items: InboxPage["items"]): boolean =>
  * a verified Premium grant tells the learner once, and that a refused notification stores nothing and never rejects.
  */
 describe("the notification producer (integration)", () => {
-    const world = useTestWorld({ modules: [premiumWorldModule] })
+    const world = useTestWorld({ modules: [premiumLearningWorldModule] })
     const notifications = (): NotificationService => world.resolve(NotificationService)
     const inbox = (): NotificationInboxService => world.resolve(NotificationInboxService)
     const ledger = commerceLedgerOf(() => world.db.primary, 5)
@@ -41,6 +41,7 @@ describe("the notification producer (integration)", () => {
 
         await deliver()
         await deliver()
+        await passOnRecordedEvents(world)
         const page = await inbox().page(learnerId, {})
 
         expect(page.items).toHaveLength(1)

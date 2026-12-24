@@ -8,7 +8,7 @@
  *
  * It stores nothing and owns no table: every number is read from the capability that owns it. A source that fails is logged and
  * listed in `unavailable`, and the page still answers. Projects and verified experience are read from career-api
- * (`integrations/career-reads`) with the learner's own access token. The harness is read through `ProgressHarnessPort`, bound to the harness
+ * (`integrations/career-api`) with the learner's own access token. The harness is read through `ProgressHarnessPort`, bound to the harness
  * capability and the results the learner relayed.
  */
 export type { LearnerProgressView, ProgressLocale } from "./progress.contracts"

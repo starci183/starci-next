@@ -8,12 +8,9 @@ import type {
     HarnessStageItemView,
     HarnessStageView,
 } from "@/modules/types"
-import { OUTCOME_TONES, type HarnessCommonLabels } from "@/hooks/harness"
+import { OUTCOME_STATES, type HarnessCommonLabels } from "@/hooks/harness"
 
 export type { HarnessBuildScreenView } from "@/modules/types"
-
-/** The tone of a badge, as the grammar names it. */
-export type HarnessTone = "success" | "danger" | "muted" | "accent"
 
 /** The words the builder of the build view needs, resolved by the hook. */
 export type HarnessBuildWords = {
@@ -31,14 +28,14 @@ export const HARNESS_BUILD_PLACEHOLDER: HarnessBuildScreenView = {
     keys: "",
     repository: { isBound: false, name: "", audience: "" },
     pullCommand: "",
-    ranAt: "",
+    ranAt: " ",
     stages: [1, 2, 3].map((n) => ({
         id: `s${n}`,
         title: "",
         summary: "",
         count: "",
         outcome: "",
-        tone: "muted",
+        state: undefined,
         isSelected: n === 1,
         href: "/",
     })),
@@ -49,15 +46,16 @@ export const HARNESS_BUILD_PLACEHOLDER: HarnessBuildScreenView = {
         position: "",
         count: "",
         outcome: "",
-        tone: "muted",
+        state: undefined,
+        ranAt: "",
         isLocked: false,
+        why: "",
         cases: [1, 2, 3].map((n) => ({
             id: `c${n}`,
             title: "",
             outcome: "",
-            tone: "muted",
+            state: undefined,
             isOpen: false,
-            detail: "",
         })),
         log: [],
         steps: [{ id: "step", title: "", markdown: "" }],
@@ -76,10 +74,8 @@ const MARKS: Readonly<Record<HarnessE2eCaseView["outcome"], string>> = { green: 
 /** The log of the newest run of a stage, as the terminal of the learner's machine printed it. */
 const logOf = (stage: HarnessStageView): ReadonlyArray<string> => [
     `$ npm run e2e -- --stage ${stage.id}`,
-    ...stage.cases.map((each) => {
-        const suffix = each.detail === "" ? "" : `  ${each.detail}`
-        return `  ${MARKS[each.outcome]} ${each.title}${suffix}`
-    }),
+    ...stage.cases.map((each) => `  ${MARKS[each.outcome]} ${each.title}`),
+    ...(stage.why === "" ? [] : [`  ${stage.why}`]),
 ]
 
 /** The stage rows of a build, the one named selected. */
@@ -90,7 +86,7 @@ const stageRowsOf = (build: HarnessBuildView, selectedId: string, words: Harness
         summary: each.summary,
         count: each.proof === "NONE" ? words.count(each.passed, each.total) : `${words.count(each.passed, each.total)} · ${words.common.proofs[each.proof]}`,
         outcome: words.common.outcomes[each.outcome],
-        tone: OUTCOME_TONES[each.outcome],
+        state: OUTCOME_STATES[each.outcome],
         isSelected: each.id === selectedId,
         href: harnessBuildPath(build.id, each.id),
     }))
@@ -105,15 +101,16 @@ const selectedViewOf = (build: HarnessBuildView, stage: HarnessStageView, words:
         position: words.position(build.stages.indexOf(stage) + 1, build.stages.length),
         count: words.count(stage.passed, stage.total),
         outcome: outcomeOf(stage.outcome),
-        tone: OUTCOME_TONES[stage.outcome],
+        state: OUTCOME_STATES[stage.outcome],
+        ranAt: stage.ranAt === "" ? "" : words.when(stage.ranAt),
         isLocked: stage.isLocked,
+        why: stage.why,
         cases: stage.cases.map((each) => ({
             id: each.id,
             title: each.title,
             outcome: outcomeOf(each.outcome),
-            tone: OUTCOME_TONES[each.outcome],
+            state: OUTCOME_STATES[each.outcome],
             isOpen: each.outcome !== "green",
-            detail: each.detail,
         })),
         log: logOf(stage),
         steps: stage.steps,

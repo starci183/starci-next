@@ -1,31 +1,24 @@
 "use client"
 
-import type { AppointReviewerCardProps, AppointReviewerValue, AssignItemCardProps } from "@starci-next/ui"
-import { useTranslations } from "next-intl"
-import { useState } from "react"
-import {
-    useMutateAssignExperienceSwr,
-    useMutateSetExperienceReviewerSwr,
-    useQueryExperienceReviewersSwr,
-    type ExperienceReviewersView,
-} from "@/hooks/swr"
+import type { AppointReviewerCardProps, AssignItemCardProps } from "@starci-next/ui"
+import { useQueryExperienceReviewersSwr } from "@/hooks/swr"
+import type { EndReviewerQuestion } from "@/modules/types"
+import { useAppointReviewer } from "./useAppointReviewer"
+import { useAssignItem } from "./useAssignItem"
+import { useEndReviewer } from "./useEndReviewer"
 import { useReviewerAdminLabels } from "./useReviewerAdminLabels"
+import { useReviewerForm } from "./useReviewerForm"
+import type { ReviewerNames } from "./useReviewerNames"
 import { useReviewerWrite } from "./useReviewerWrite"
-import { SIDEBAR_PARTS } from "./experience.shared"
-import { useExperienceReviewWords } from "./useExperienceReviewWords"
-
-/** The choice of the reassign form that sends the item back to the teacher's queue. */
-const TEACHER_QUEUE = "teacher"
-
-/** The capacity the form proposes, the proposed default of Q-CA-3. */
-const DEFAULT_CAPACITY = 30
 
 /** The teacher's reviewer appointments and reassignment: the reviewers read and the two forms, words included. */
 export interface ReviewerAdmin {
-    readonly reviewers: ExperienceReviewersView | undefined
+    readonly names: ReviewerNames
     readonly appointCard: AppointReviewerCardProps
     readonly assignCard: AssignItemCardProps
-    readonly end: (reviewerId: string) => void
+    /** Asks before the appointment of this reviewer ends; nothing is written until the question is confirmed. */
+    readonly askEnd: (reviewerId: string) => void
+    readonly ending: EndReviewerQuestion | undefined
 }
 
 /**
@@ -37,68 +30,21 @@ export const useReviewerAdmin = (
     itemId: string | undefined,
     reload: () => Promise<unknown>,
 ): ReviewerAdmin => {
-    const t = useTranslations("app.experience.queue")
-    const words = useExperienceReviewWords()
-    const reviewers = useQueryExperienceReviewersSwr(isTeacher)
-    const setReviewer = useMutateSetExperienceReviewerSwr()
-    const assignWrite = useMutateAssignExperienceSwr()
-    const [form, setForm] = useState<AppointReviewerValue>({ reviewerId: "", parts: [], capacity: DEFAULT_CAPACITY })
-    const [assignTo, setAssignTo] = useState(TEACHER_QUEUE)
-    const write = useReviewerWrite(() => Promise.all([reviewers.mutate(), reload()]))
+    const read = useQueryExperienceReviewersSwr(isTeacher)
+    const reviewers = read.data ?? []
+    const write = useReviewerWrite(() => Promise.all([read.mutate(), reload()]))
+    const form = useReviewerForm(write)
     const labels = useReviewerAdminLabels()
-    const appointCard: AppointReviewerCardProps = {
-        labels: labels.appoint,
-        parts: SIDEBAR_PARTS.map((part) => ({ id: part, label: words.part(part) })),
-        value: form,
-        isWorking: write.isWorking,
-        outcome: write.outcome,
-        on: {
-            changeReviewer: (reviewerId) => setForm((value) => ({ ...value, reviewerId: reviewerId.trim() })),
-            changeParts: (parts) => setForm((value) => ({ ...value, parts })),
-            changeCapacity: (capacity) => setForm((value) => ({ ...value, capacity })),
-            submit: () =>
-                void write.run(
-                    () =>
-                        setReviewer.trigger({
-                            reviewerId: form.reviewerId,
-                            parts: [...form.parts],
-                            capacity: form.capacity,
-                            conflicts: [],
-                            end: false,
-                        }),
-                    labels.appointed,
-                ),
-        },
-    }
-    const assignCard: AssignItemCardProps = {
-        labels: labels.assign,
-        choices: [
-            { id: TEACHER_QUEUE, label: t("teacherQueue") },
-            ...(reviewers.data ?? []).map((row) => ({
-                id: row.reviewerId,
-                label: t("reviewerTitle", { handle: row.reviewerId.slice(-6).toUpperCase() }),
-            })),
-        ],
-        selected: assignTo,
-        isLoading: reviewers.isLoading,
-        isWorking: write.isWorking,
-        on: {
-            select: setAssignTo,
-            submit: () => {
-                if (itemId === undefined) return
-                const reviewerId = assignTo === TEACHER_QUEUE ? null : assignTo
-                void write.run(() => assignWrite.trigger({ itemId, reviewerId }), labels.assigned)
-            },
-        },
-    }
-    return {
-        reviewers: reviewers.data,
-        appointCard,
-        assignCard,
-        end: (reviewerId) =>
-            void write.run(
-                () => setReviewer.trigger({ reviewerId, parts: [], capacity: null, conflicts: [], end: true }),
-                labels.ended,
-            ),
-    }
+    const { names, card: appointCard } = useAppointReviewer({ reviewers, write, form, labels })
+    const assignCard = useAssignItem({
+        itemId,
+        reviewers,
+        areReviewersLoading: read.isLoading,
+        names,
+        write,
+        form,
+        labels,
+    })
+    const ending = useEndReviewer({ reviewers, names, write, done: labels.ended })
+    return { names, appointCard, assignCard, askEnd: ending.ask, ending: ending.question }
 }

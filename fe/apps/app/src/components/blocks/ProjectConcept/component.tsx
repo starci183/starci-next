@@ -1,13 +1,13 @@
-import { Badge, Grid, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
+import { EmptyNotice, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
 import {
-    ConceptCiSection,
     ConceptCodeRead,
-    ConceptCvPreview,
-    ConceptEvidenceTiles,
-    ConceptProbeSection,
-    ConceptSlotsSection,
+    ConceptDetails,
+    ConceptEvidenceList,
+    ConceptNotice,
     MissingNotice,
     SlotView,
+    type ConceptEditor,
+    StateMark,
 } from "@starci-next/ui"
 import {
     slotFrameOf,
@@ -20,17 +20,24 @@ import {
 
 const blank = (width: number): string => "\u00a0".repeat(width)
 
+/** The project and milestone the trail names while the concept is not found; empty while they are unknown. */
+interface MissingTrail {
+    readonly projectName: string
+    readonly milestoneTitle: string
+}
+
 interface ProjectConceptData {
     readonly slot: DataSlot<ProjectConceptView>
     readonly placeholder: ProjectConceptView
     readonly slotLabels: SlotLabels
     readonly labels: ProjectConceptLabels
     readonly isNotFound: boolean
+    readonly missingTrail: MissingTrail
     readonly draft: ConceptDraftView
     readonly isBusy: boolean
     readonly isProbing: boolean
     readonly issueWords: string
-    readonly staticsBaseUrl: string
+    readonly editor: ConceptEditor | null
 }
 
 interface ProjectConceptHandlers {
@@ -39,6 +46,8 @@ interface ProjectConceptHandlers {
     readonly savePointer: () => void
     readonly explain: () => void
     readonly runProbes: () => void
+    readonly openEditor: (editor: ConceptEditor) => void
+    readonly closeEditor: () => void
 }
 
 /** Props for {@link ProjectConceptBase}. */
@@ -47,20 +56,29 @@ export type ProjectConceptBaseProps = {
     readonly on: ProjectConceptHandlers
 }
 
+const blankChip = (id: string) => ({
+    id,
+    label: blank(10),
+    state: blank(6),
+    runState: undefined,
+    mark: blank(12),
+    isProof: false,
+})
+
 /** The fake concept page with the geometry of a settled one, drawn as a skeleton while the first read runs. */
 export const PROJECT_CONCEPT_PLACEHOLDER: ProjectConceptView = {
     concept: {
         id: "placeholder",
         label: blank(10),
         stateLabel: blank(6),
-        stateTone: "muted",
+        runState: undefined,
         kindLabel: blank(6),
         proofLine: blank(12),
         lessonHref: "",
         lessonTitle: "",
         where: blank(8),
         comingSoon: false,
-        chips: [],
+        chips: [blankChip("test"), blankChip("e2e")],
         rejection: undefined,
         aiQuestion: "",
         relearnLabel: "",
@@ -70,10 +88,12 @@ export const PROJECT_CONCEPT_PLACEHOLDER: ProjectConceptView = {
     projectName: blank(6),
     milestoneTitle: blank(6),
     deployedUrl: "",
+    endpoint: "",
     probeLines: [],
     ci: undefined,
     rubric: [],
     cv: undefined,
+    summaries: { probe: blank(8), ci: blank(8), rubric: blank(8), cv: blank(8) },
 }
 
 const conceptHeaderOf = (labels: ProjectConceptLabels, view: ProjectConceptView): PageHeaderContent => ({
@@ -88,19 +108,57 @@ const conceptHeaderOf = (labels: ProjectConceptLabels, view: ProjectConceptView)
     },
     title: view.concept.label,
     meta: view.concept.proofLine,
-    status: (
-        <Badge isDot tone={view.concept.stateTone}>
-            {view.concept.stateLabel}
-        </Badge>
-    ),
+    status: <StateMark state={view.concept.runState} label={view.concept.stateLabel} />,
 })
 
-/** Draws the evidence page of one concept: evidence tiles, probe log, CI run, AI code read, and CV preview. */
+interface ConceptFailedProps {
+    readonly slot: DataSlot<ProjectConceptView>
+    readonly slotLabels: SlotLabels
+    readonly labels: ProjectConceptLabels
+    readonly onRetry: () => void
+}
+
+/** The whole page could not be read: one notice; a concept that is gone offers the way back instead of a retry. */
+const ConceptFailed = (props: ConceptFailedProps) => {
+    const { slotLabels, labels } = props
+    const reason = "isError" in props.slot ? props.slot.reason : undefined
+    const way =
+        reason === "missing"
+            ? { secondary: { label: labels.back, href: labels.milestoneHref } }
+            : { actionLabel: slotLabels.retry, onAction: props.onRetry }
+    return (
+        <EmptyNotice
+            scope="page"
+            isError
+            {...(reason === undefined ? {} : { reason })}
+            message={slotLabels.error}
+            {...(slotLabels.errorDescription === undefined ? {} : { description: slotLabels.errorDescription })}
+            {...way}
+        />
+    )
+}
+
+/** Draws the evidence page of one concept: what waits on the learner, one row per evidence, the folded support and the two editors. */
 export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
     const { labels, slot } = props.props
     if (props.props.isNotFound) {
+        const { projectName, milestoneTitle } = props.props.missingTrail
+        const known = [
+            ...(projectName === "" ? [] : [{ id: "project", label: projectName, href: labels.projectHref }]),
+            ...(milestoneTitle === "" ? [] : [{ id: "milestone", label: milestoneTitle, href: labels.milestoneHref }]),
+        ]
         return (
-            <Page>
+            // the trail and the title stay, so the reader still sees where the link led
+            <Page
+                measure="reading"
+                header={{
+                    breadcrumbs: {
+                        label: labels.crumbTrail,
+                        items: [{ id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref }, ...known],
+                    },
+                    title: labels.fallbackTitle,
+                }}
+            >
                 <MissingNotice
                     message={labels.notFound}
                     description={labels.notFoundText}
@@ -110,7 +168,7 @@ export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
             </Page>
         )
     }
-    const { placeholder, slotLabels, isProbing, draft, isBusy, issueWords, staticsBaseUrl } = props.props
+    const { placeholder, slotLabels, isProbing, draft, isBusy, issueWords, editor } = props.props
     const { isLoading, header } = slotFrameOf(slot, placeholder, {
         header: (view) => conceptHeaderOf(labels, view),
         headerFallback: {
@@ -118,52 +176,43 @@ export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
             title: labels.crumbRoot,
         },
     })
-    const renderConcept = (data: ProjectConceptView, loading: boolean) => (
-        <Stack gap="region">
-            <ConceptEvidenceTiles view={data} isLoading={loading} />
-            <ConceptSlotsSection view={data} labels={labels} isLoading={loading} />
-            <Grid
-                kind="pair"
-                leading={
-                    <Stack gap="section">
-                        <ConceptProbeSection
-                            view={data}
-                            labels={labels}
-                            isLoading={loading}
-                            isProbing={isProbing}
-                            onRunProbes={props.on.runProbes}
-                        />
-                        <ConceptCiSection view={data} labels={labels} isLoading={loading} />
-                    </Stack>
-                }
-                trailing={
-                    <Stack gap="section">
-                        <ConceptCodeRead
-                            concept={data.concept}
-                            labels={labels}
-                            draft={draft}
-                            rubric={data.rubric}
-                            verdictLabels={labels.verdict}
-                            isBusy={isBusy}
-                            isLoading={loading}
-                            issueWords={issueWords}
-                            on={props.on}
-                        />
-                    </Stack>
-                }
-            />
-            <ConceptCvPreview view={data} labels={labels} isLoading={loading} staticsBaseUrl={staticsBaseUrl} />
-        </Stack>
-    )
+    const renderConcept = (data: ProjectConceptView, loading: boolean) => {
+        const part = { view: data, labels, isProbing, on: props.on }
+        return (
+            <Stack gap="section">
+                <ConceptNotice {...part} issueWords={editor === null ? issueWords : ""} />
+                <ConceptEvidenceList {...part} isLoading={loading} />
+                <ConceptDetails view={data} labels={labels} isLoading={loading} />
+                <ConceptCodeRead
+                    conceptId={data.concept.id}
+                    editor={editor}
+                    labels={labels}
+                    draft={draft}
+                    isBusy={isBusy}
+                    issueWords={issueWords}
+                    on={{
+                        write: props.on.write,
+                        savePointer: props.on.savePointer,
+                        explain: props.on.explain,
+                        close: props.on.closeEditor,
+                    }}
+                />
+            </Stack>
+        )
+    }
     return (
-        <Page header={header} isLoading={isLoading}>
-            <SlotView<ProjectConceptView>
-                labels={slotLabels}
-                placeholder={placeholder}
-                slot={slot}
-                onRetry={props.on.retry}
-                render={renderConcept}
-            />
+        <Page measure="reading" header={header} isLoading={isLoading}>
+            {"isError" in slot ? (
+                <ConceptFailed slot={slot} slotLabels={slotLabels} labels={labels} onRetry={props.on.retry} />
+            ) : (
+                <SlotView<ProjectConceptView>
+                    labels={slotLabels}
+                    placeholder={placeholder}
+                    slot={slot}
+                    onRetry={props.on.retry}
+                    render={renderConcept}
+                />
+            )}
         </Page>
     )
 }

@@ -1,8 +1,10 @@
-import type { BadgeTone } from "@starci/grammar/common"
+import type { BadgeTone, InlineStatusState } from "@starci/grammar/common"
 import type { LearnerProgress, MyExperienceView } from "@/hooks/swr"
+import { localized } from "@/modules/course-lesson"
 import { ApiFailure } from "@/modules/failure"
 import { APP_ROUTES } from "@/modules/routes"
 import type { ExperienceClaimView, ExperienceWayView } from "@/modules/types"
+import type { ExperienceListCopy } from "./useExperienceListCopy"
 
 /** The account roles of the review side (data.career.reviewer); a role in the browser only chooses what to draw. */
 export const SIGNER_ROLES = { teacher: "TEACHER", reviewer: "REVIEWER" } as const
@@ -31,25 +33,21 @@ export const sourceOfPart = (part: string): ExperienceSource =>
 /** One tab of the learner's list. */
 export type ExperienceTab = (typeof EXPERIENCE_TABS)[number]
 
-/** The tone of the state badge: verified green, pending amber, graded accent, returned and revoked danger, practising neutral. */
-const STATE_TONES: Readonly<Record<string, BadgeTone>> = {
-    verified: "success",
-    "pending-review": "warning",
-    "ai-graded": "accent",
-    returned: "danger",
-    revoked: "danger",
-    practising: "neutral",
+/** The run state of the badge: verified done, pending waits, AI-graded paused until sent, returned and revoked error, practising runs. */
+const RUN_STATES: Readonly<Record<string, InlineStatusState>> = {
+    verified: "done",
+    "pending-review": "waiting",
+    "ai-graded": "pending",
+    returned: "error",
+    revoked: "error",
+    practising: "inProgress",
 }
 
-/** The badge tone of a state; an unknown state reads neutral. */
-export const stateToneOf = (state: string): BadgeTone => STATE_TONES[state] ?? "neutral"
+/** The run state of a state; an unknown state has none. */
+export const runStateOf = (state: string): InlineStatusState | undefined => RUN_STATES[state]
 
 /** The tone of an SLA badge. */
-const SLA_TONES: Readonly<Record<string, BadgeTone>> = {
-    "on-time": "neutral",
-    "due-soon": "warning",
-    overdue: "danger",
-}
+const SLA_TONES: Record<string, BadgeTone> = { "on-time": "neutral", "due-soon": "warning", overdue: "danger" }
 
 /** The badge tone of where a pending item stands against its deadline. */
 export const slaToneOf = (sla: string): BadgeTone => SLA_TONES[sla] ?? "neutral"
@@ -79,7 +77,7 @@ export const REVIEW_REFUSALS: ReadonlySet<string> = new Set([
     "CAREER_NOT_VERIFIED",
 ])
 
-type NamedItemLine = { readonly vi: string }
+type NamedItemLine = { readonly vi: string; readonly en?: string | null }
 
 /** What naming an item reads: its submitted and drafted lines and its subject. */
 export type NamedItem = {
@@ -88,15 +86,15 @@ export type NamedItem = {
     readonly subject: string
 }
 
-/** The name of an item under review: its line once drafted, else its subject. */
-export const itemNameOf = (item: NamedItem): string => {
-    const plain = plainLineOf((item.line ?? item.draftLine)?.vi ?? "")
+/** The name of an item under review: its line once drafted, in the reader's language, else its subject. */
+export const itemNameOf = (item: NamedItem, locale: string): string => {
+    const line = item.line ?? item.draftLine
+    const plain = line === null ? "" : plainLineOf(localized(line, locale))
     return plain === "" ? item.subject : plain
 }
 
 const CLAUSE_END = /[;,(]|:(?!\/\/)|\.(?=\s|$)/
 const CRUMB_MAX = 28
-const DAY_MS = 24 * 60 * 60 * 1000
 
 const stripUrlTail = (text: string): string => {
     const lower = text.toLowerCase()
@@ -111,8 +109,8 @@ const stripUrlTail = (text: string): string => {
 }
 
 /** The short name of an item for its page heading: the first clause of its line before any web address. */
-export const itemShortNameOf = (item: NamedItem): string => {
-    const name = itemNameOf(item)
+export const itemShortNameOf = (item: NamedItem, locale: string): string => {
+    const name = itemNameOf(item, locale)
     const clause = stripUrlTail(name.split(CLAUSE_END)[0] ?? "")
     return clause === "" ? name : clause
 }
@@ -123,12 +121,6 @@ export const crumbOf = (name: string): string => {
     const cut = name.slice(0, CRUMB_MAX)
     const space = cut.lastIndexOf(" ")
     return `${(space > 0 ? cut.slice(0, space) : cut).trimEnd()}…`
-}
-
-/** Whole days from now to the deadline: positive while time is left, negative once passed, 0 on the day itself. */
-export const daysUntil = (iso: string, now: number): number => {
-    const left = new Date(iso).getTime() - now
-    return left >= 0 ? Math.floor(left / DAY_MS) : -Math.ceil(-left / DAY_MS)
 }
 
 /** The parts the sidebar names and reviewers may be appointed to. */
@@ -182,3 +174,16 @@ export const experienceClaimsOf = (
             description: claimText(pattern.acceptedCount),
             isBusy: claimBusy === pattern.patternId,
         }))
+
+/** The sentence under the page title: the hiring gate while the learner is short of it. How many items stand in each state is on the tabs. */
+export const hiringGateOf = (read: MyExperienceView, copy: ExperienceListCopy): string | undefined =>
+    read.items.filter((item) => item.state === "verified").length < read.hiringMinVerified
+        ? copy.hiringGate(read.hiringMinVerified)
+        : undefined
+
+/** The source a pattern to claim belongs to, whichever state tab is open. */
+const CLAIM_SOURCE: ExperienceSource = "practice"
+
+/** The claims a tab and a source show: a pattern to claim is a row with no state yet, so it stands under "all" and its own source, and under no state tab. */
+export const claimsIn = <T>(claims: ReadonlyArray<T>, tab: string, source: string): ReadonlyArray<T> =>
+    tab === "all" && (source === "all" || source === CLAIM_SOURCE) ? claims : []

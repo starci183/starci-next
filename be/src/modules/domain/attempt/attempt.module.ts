@@ -10,6 +10,7 @@ import { AttemptProgressService } from "./attempt-progress.service"
 import { AttemptProofAnnouncementService } from "./attempt-proof-announcement.service"
 import { AttemptProofService } from "./attempt-proof.service"
 import { AttemptReadService } from "./attempt-read.service"
+import { ATTEMPT_RELAY_RUNS } from "./attempt-relay.port"
 import { AttemptService } from "./attempt.service"
 import { AttemptSimulationService } from "./attempt-simulation.service"
 import { UnconfiguredCoachClient } from "./unconfigured-coach.client"
@@ -17,7 +18,7 @@ import { UnconfiguredCoachClient } from "./unconfigured-coach.client"
 @Module({})
 /** The lesson attempts capability: stored answers, grading, outcome levels and progress. */
 export class AttemptModule extends ConfigurableModuleClass {
-    /** Registers the attempt services and binds the coach the app names, or the one that grades nothing. */
+    /** Registers the attempt services, binds the relayed lesson runs the app names, and the coach it names or the one that grades nothing. */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {
         const base = super.register(options)
         const coachClass = options.coach ?? UnconfiguredCoachClient
@@ -28,6 +29,8 @@ export class AttemptModule extends ConfigurableModuleClass {
                 ...(base.providers ?? []),
                 coachClass,
                 coach,
+                options.relayRuns,
+                { provide: ATTEMPT_RELAY_RUNS, useExisting: options.relayRuns },
                 AttemptService,
                 AttemptCompletionService,
                 AttemptReadService,

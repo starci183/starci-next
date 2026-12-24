@@ -1,0 +1,55 @@
+schema: 2
+kind: block
+title: "Harness: một bài giải thích"
+area: harness
+source: fe/apps/app/src/components/blocks/HarnessDoc
+at: /harness/docs/[doc]
+parts:
+  crumbs:
+    title: Đường dẫn
+  intro:
+    title: Tiêu đề và mô tả
+  tabs:
+    title: Bốn tab Tổng quan, Build, Xài, Docs
+  nav:
+    title: Cột danh sách bài
+  body:
+    title: Nội dung bài theo mục
+  toc:
+    title: Mục lục bài
+shapes:
+  article:
+    title: Bài giải thích
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - nav
+      - body
+      - toc
+    loading: true
+    at: /harness/docs/vong-lap-agent
+    data: harness/harness-doc-article
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:30.386Z
+      shots:
+        article.1440: 0748582b5cd71723c2edefd2f0d789d680d4008f152d27a43113f893018d2458
+        article.390: af71da5c0a8c0023d50cb74c7bb89d2d6e69ba2ed2bb0730f19bc8e3f1b8d651
+      findings:
+        - shape: article
+          law: contexts/ui/content.md
+          says: 'Dữ liệu mẫu: bài "Vòng lặp của một agent" lại có thân bài về hook, và mục "Thêm hook" không
+            có bước thêm nào mà đã bảo kiểm tra "hook vừa thêm" (1440 và 390).'
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-23T10:12:52.969Z
+      shots:
+        article.1440: a6f04ce913d1c6506f7afe9df48e6a45216a2935860086ca47db6ff2a5de66ae
+        article.390: 50ec5e31a58f2a0622de802eb2be26ecbdc4e4555bf4497248fdd4f740a0cf72
+      findings: []

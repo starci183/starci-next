@@ -23,15 +23,23 @@ import type { CreateProjectParams } from "./project-params.contracts"
 const SUMMARY = summaryViewOf()
 const CONCEPT = conceptViewOf()
 
+/** A repository as the project row binds it. */
+interface BoundRepository {
+    readonly repository: string
+    readonly id: string
+}
+
 interface ProjectSpecOptions {
     readonly premium?: boolean
     readonly found?: boolean
     readonly changed?: boolean
     readonly publicHost?: boolean
     readonly deployedUrl?: string
+    /** The bound repository and the GitHub id its first attested run recorded. */
+    readonly bound?: BoundRepository
 }
 
-const makeProject = (deployedUrl?: string): ProjectEntity => {
+const makeProject = (deployedUrl?: string, bound?: BoundRepository): ProjectEntity => {
     const row = projectRowOf(deployedUrl === undefined ? {} : { deployed_url: deployedUrl })
     return Object.assign(new ProjectEntity(), {
         projectId: row.project_id,
@@ -45,15 +53,15 @@ const makeProject = (deployedUrl?: string): ProjectEntity => {
         repoUrl: row.repo_url,
         deployedUrl: row.deployed_url,
         ciSecret: row.ci_secret,
-        githubRepository: null,
-        githubRepositoryId: null,
+        githubRepository: bound?.repository ?? null,
+        githubRepositoryId: bound?.id ?? null,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
     })
 }
 
 const build = async (options: ProjectSpecOptions = {}) => {
-    const projectEntity = options.found === false ? null : makeProject(options.deployedUrl)
+    const projectEntity = options.found === false ? null : makeProject(options.deployedUrl, options.bound)
     const affected = options.changed === false ? 0 : 1
     const em = mockEntityManager({
         findOne: [
@@ -173,7 +181,7 @@ describe("ProjectService create refusals", () => {
         await expect(service.create({ ...CREATE, track: "claude" })).rejects.toMatchObject({
             code: "PROJECT_INPUT_INVALID",
         })
-        await expect(service.create({ ...CREATE, repoUrl: "http://x.test" })).rejects.toMatchObject({
+        await expect(service.create({ ...CREATE, repoUrl: "https://gitlab.com/a/b" })).rejects.toMatchObject({
             code: "PROJECT_INPUT_INVALID",
         })
         expect(em.save).not.toHaveBeenCalled()
@@ -255,6 +263,110 @@ describe("ProjectService update", () => {
             ProjectEntity,
             { projectId: PROJECT_ID, learnerId: PROJECT_LEARNER },
             expect.objectContaining({ repoUrl: null, deployedUrl: null }),
+        )
+    })
+})
+
+describe("ProjectService update (repository)", () => {
+    const UPDATE = {
+        learnerId: PROJECT_LEARNER,
+        projectId: PROJECT_ID,
+        name: null,
+        topic: null,
+        language: null,
+        stack: null,
+        repoUrl: null,
+        deployedUrl: null,
+        locale: "en",
+    } as const
+
+    it("changes an attached repository and binds the project to the new one, however its host is typed", async () => {
+        const { service, em } = await build()
+
+        await service.update({ ...UPDATE, repoUrl: "https://GitHub.com/a/other" })
+
+        expect(em.update).toHaveBeenCalledWith(
+            ProjectEntity,
+            { projectId: PROJECT_ID, learnerId: PROJECT_LEARNER },
+            expect.objectContaining({ repoUrl: "https://github.com/a/other", githubRepository: "a/other" }),
+        )
+    })
+
+    it("refuses an address that is not a GitHub repository and writes nothing", async () => {
+        const { service, em } = await build()
+
+        await expect(service.update({ ...UPDATE, repoUrl: "https://gitlab.com/a/b" })).rejects.toMatchObject({
+            code: "PROJECT_INPUT_INVALID",
+        })
+        await expect(service.update({ ...UPDATE, repoUrl: "https://github.com/a" })).rejects.toMatchObject({
+            code: "PROJECT_INPUT_INVALID",
+        })
+
+        expect(em.update).not.toHaveBeenCalled()
+    })
+})
+
+describe("ProjectService update (CI binding)", () => {
+    const UPDATE = {
+        learnerId: PROJECT_LEARNER,
+        projectId: PROJECT_ID,
+        name: null,
+        topic: null,
+        language: null,
+        stack: null,
+        repoUrl: null,
+        deployedUrl: null,
+        locale: "en",
+    } as const
+
+    it("removes the repository with its CI binding and replaces the CI secret in one statement", async () => {
+        const { service, em } = await build({ bound: { repository: "learner/old", id: "42" } })
+        const newSecret: unknown = expect.stringMatching(/^[0-9a-f]{64}$/u)
+
+        await service.update({ ...UPDATE, repoUrl: "" })
+
+        expect(em.update).toHaveBeenCalledTimes(1)
+        expect(em.update).toHaveBeenCalledWith(
+            ProjectEntity,
+            { projectId: PROJECT_ID, learnerId: PROJECT_LEARNER },
+            expect.objectContaining({
+                repoUrl: null,
+                githubRepository: null,
+                githubRepositoryId: null,
+                ciSecret: newSecret,
+            }),
+        )
+        expect(em.update).not.toHaveBeenCalledWith(
+            ProjectEntity,
+            expect.anything(),
+            expect.objectContaining({ ciSecret: makeProject().ciSecret }),
+        )
+    })
+
+    it("keeps the binding and the CI secret when the repository is left out, and forgets the GitHub id when it changes", async () => {
+        const { service, em } = await build({ bound: { repository: "learner/old", id: "42" } })
+
+        const anySecret: unknown = expect.anything()
+
+        await service.update({ ...UPDATE, name: "New" })
+        await service.update({ ...UPDATE, repoUrl: "https://github.com/learner/new" })
+
+        expect(em.update).toHaveBeenNthCalledWith(
+            1,
+            ProjectEntity,
+            expect.anything(),
+            expect.objectContaining({ githubRepository: "learner/old", githubRepositoryId: "42" }),
+        )
+        expect(em.update).toHaveBeenNthCalledWith(
+            2,
+            ProjectEntity,
+            expect.anything(),
+            expect.objectContaining({ githubRepository: "learner/new", githubRepositoryId: null }),
+        )
+        expect(em.update).not.toHaveBeenCalledWith(
+            ProjectEntity,
+            expect.anything(),
+            expect.objectContaining({ ciSecret: anySecret }),
         )
     })
 })

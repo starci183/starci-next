@@ -115,7 +115,7 @@ export const toMilestoneSummaryView = (
 ): MilestoneSummaryView => ({
     id: milestone.definition.id,
     title: milestone.definition.title[locale],
-    conceptCount: milestone.concepts.length,
+    conceptCount: milestone.concepts.filter((concept) => !concept.comingSoon).length,
     provedCount: milestone.concepts.filter((concept) => concept.state === "proved").length,
     state: milestone.state,
     locked,
@@ -204,7 +204,7 @@ export const toConceptView = (
         label: definition.label[locale],
         kind: definition.kind,
         state: standing.state,
-        comingSoon: lesson === undefined,
+        comingSoon: standing.comingSoon,
         lesson: lesson === undefined ? null : { id: lesson.id, topicId: lesson.topicId, title: lesson.title },
         location: pointer?.location ?? null,
         endpoint: pointer?.endpoint ?? null,

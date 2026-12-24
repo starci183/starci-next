@@ -54,13 +54,18 @@ component_management:
         - "be/src/modules/domain/practice/**"
         - "be/src/modules/domain/progress/**"
         - "be/src/modules/domain/review/**"
-        - "be/src/modules/domain/streak/**"
-        - "be/src/modules/integrations/career-reads/**"
+        - "be/src/modules/integrations/career-api/**"
         - "be/src/modules/integrations/judge0/**"
         - "be/src/modules/integrations/qdrant/**"
+    - component_id: career-api
+      name: career-api
+      paths:
+        - "be/src/modules/integrations/identity-api/**"
+        - "be/src/modules/integrations/learning-api/**"
     - component_id: platform
       name: platform
       paths:
+        - "be/src/modules/domain/account-standing/**"
         - "be/src/modules/domain/auth-verification/**"
         - "be/src/modules/domain/career/**"
         - "be/src/modules/domain/entitlement/**"
@@ -70,8 +75,10 @@ component_management:
         - "be/src/modules/domain/project/**"
         - "be/src/modules/domain/purchase/**"
         - "be/src/modules/domain/relay/**"
+        - "be/src/modules/domain/streak/**"
         - "be/src/modules/integrations/ai-gateway/**"
         - "be/src/modules/integrations/bus/**"
+        - "be/src/modules/integrations/github-oidc/**"
         - "be/src/modules/integrations/keycloak/**"
         - "be/src/modules/integrations/object-storage/**"
         - "be/src/modules/integrations/passport/**"
@@ -82,15 +89,20 @@ component_management:
         - "be/src/modules/integrations/sepay/**"
         - "be/src/modules/platform/*/**"
         - "be/src/modules/projections/career-content/**"
+        - "be/src/modules/projections/career-disabled-accounts/**"
         - "be/src/modules/projections/career-entitlements/**"
+        - "be/src/modules/projections/commerce-disabled-accounts/**"
+        - "be/src/modules/projections/core-disabled-accounts/**"
         - "be/src/modules/projections/learner-entitlements/**"
         - "be/src/modules/projections/lesson-catalog/**"
         - "be/src/modules/projections/lesson-progress/**"
         - "be/src/modules/projections/practice-summary/**"
         - "be/src/modules/projections/profile-experience/**"
+        - "be/src/modules/projections/relay-results/**"
     - component_id: tier-b
       name: tier-b
       paths:
+        - "be/src/modules/domain/account-standing/**"
         - "be/src/modules/domain/attempt/**"
         - "be/src/modules/domain/auth-verification/**"
         - "be/src/modules/domain/career/**"
@@ -116,9 +128,12 @@ component_management:
         - "be/src/modules/domain/streak/**"
         - "be/src/modules/integrations/ai-gateway/**"
         - "be/src/modules/integrations/bus/**"
-        - "be/src/modules/integrations/career-reads/**"
+        - "be/src/modules/integrations/career-api/**"
+        - "be/src/modules/integrations/github-oidc/**"
+        - "be/src/modules/integrations/identity-api/**"
         - "be/src/modules/integrations/judge0/**"
         - "be/src/modules/integrations/keycloak/**"
+        - "be/src/modules/integrations/learning-api/**"
         - "be/src/modules/integrations/mail/**"
         - "be/src/modules/integrations/object-storage/**"
         - "be/src/modules/integrations/passport/**"
@@ -152,12 +167,16 @@ component_management:
         - "be/src/modules/platform/relay-protocol/**"
         - "be/src/modules/platform/retry/**"
         - "be/src/modules/projections/career-content/**"
+        - "be/src/modules/projections/career-disabled-accounts/**"
         - "be/src/modules/projections/career-entitlements/**"
+        - "be/src/modules/projections/commerce-disabled-accounts/**"
+        - "be/src/modules/projections/core-disabled-accounts/**"
         - "be/src/modules/projections/learner-entitlements/**"
         - "be/src/modules/projections/lesson-catalog/**"
         - "be/src/modules/projections/lesson-progress/**"
         - "be/src/modules/projections/practice-summary/**"
         - "be/src/modules/projections/profile-experience/**"
+        - "be/src/modules/projections/relay-results/**"
       statuses:
         - type: project
           target: 75%

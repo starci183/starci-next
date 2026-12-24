@@ -20,3 +20,12 @@ const trimTrailingSlashes = (value: string): string => {
 /** The public base of the repo-owned media: the full prefix of the statics in the project store; throws when `NEXT_PUBLIC_STATICS_URL` is not set. */
 export const landingStaticsBase = (): string =>
     trimTrailingSlashes(required("NEXT_PUBLIC_STATICS_URL", process.env.NEXT_PUBLIC_STATICS_URL))
+
+/** The theme the switch of this app stored in the browser; null when there is none or the storage is closed. */
+export const readStoredTheme = (): string | null => {
+    try {
+        return window.localStorage.getItem("theme")
+    } catch {
+        return null
+    }
+}

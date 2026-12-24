@@ -10,13 +10,13 @@ The look is the white theme the owner ruled on 2026-11-17 with StarCi Next's own
 
 ## Rules
 1. The page and every surface are white (`oklch(100% 0 0)`); every neutral has chroma 0. Layers separate by a 1px hairline (`--border`, `--separator`), never by a tinted fill; a shadow only on a real floating layer (popover, menu, dialog, toast).
-2. A selected nav item or selectable list row is the accent-soft background (`--accent-soft`, text and icon `--accent-soft-foreground`), rounded like the item, with no one-sided accent bar (owner 2026-11-24); hover is the neutral `--default` background. A selected chip or table row stays gray; a tab underline is the foreground colour.
+2. A selected nav item is the accent-soft background (`--accent-soft`, text and icon `--accent-soft-foreground`), rounded like the item, with no one-sided accent bar (owner 2026-11-24). The open row of a list beside its content is Grammar's `isCurrent`: a neutral fill, no accent and no bar. Hover is the neutral `--default` background. A selected chip or table row stays gray; a tab underline is the foreground colour.
 3. A field has one look: white with a 1px border; focus is the accent border with a 3px soft ring. Buttons are pills; a Switch is `kind="compact"` in a settings or list row and `kind="toggle"` standing alone.
 4. Info is a neutral gray; a status badge is a soft pair (the colour's soft background with its soft foreground).
 5. One font everywhere, lesson markdown included.
 6. No 13 and no 16 for UI text (the owner measured 16 px labels live and rejected them); hierarchy comes from weight and the muted tone, never from a bigger size.
 7. Dark mode is never drawn or hand-picked: it resolves only from theme tokens, with no literal dark value or hex colour in app code.
-8. Inline links use the text-safe accent (`--link`). A standalone secondary or navigation link (back, cancel, "Xem Premium", aside and resource links, legal footer) is `variant="plain"`, never the accent.
+8. A link is ink: `--link` is Grammar's own foreground value, which `brand.css` does not set, so breadcrumbs and links carry no accent. A standalone secondary or navigation link (back, cancel, "Xem Premium", aside and resource links, legal footer) is `variant="plain"`, never the accent.
 9. An informative Alert or Toast is neutral gray, never on an accent ground.
 10. There is no second brand palette (the old Academy `#7547ff` is gone).
 

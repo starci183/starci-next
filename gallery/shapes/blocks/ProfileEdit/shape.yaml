@@ -1,0 +1,60 @@
+schema: 2
+kind: block
+title: Sửa hồ sơ
+area: profile
+source: fe/apps/app/src/components/blocks/ProfileEdit
+at: /profile/edit
+parts:
+  breadcrumb-title:
+    title: đường dẫn Hồ sơ, tên trang
+  cancel-save:
+    title: nút Huỷ và nút Lưu thay đổi
+  avatar-image:
+    title: khung ảnh (bấm hoặc thả ảnh khác), lời dặn định dạng và ảnh được lưu ngay, nút Xoá ảnh
+  name-goal:
+    title: tên hiển thị và lộ trình mục tiêu
+  cv-link-row:
+    title: hàng Liên kết CV đóng, ghi rõ công khai hay riêng tư
+  avatar-empty:
+    title: khung ảnh trống (bấm hoặc thả ảnh), lời dặn định dạng và ảnh được lưu ngay
+shapes:
+  with-avatar:
+    title: Đã có ảnh
+    has:
+      - breadcrumb-title
+      - cancel-save
+      - avatar-image
+      - name-goal
+      - cv-link-row
+    loading: true
+    data: profile/profile-edit-with-avatar
+  no-avatar:
+    title: Chưa có ảnh
+    has:
+      - breadcrumb-title
+      - cancel-save
+      - avatar-empty
+      - name-goal
+      - cv-link-row
+    data: profile/profile-edit-no-avatar
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:33.662Z
+      shots:
+        with-avatar.1440: 8a4df8eae2a9d25843a1eda54a84067142cab575577ec34fd4a13d1e135286f5
+        with-avatar.390: 7239c718b96ce218a48402359b2047e9f578b68359914d2935a958d4208b0909
+        no-avatar.1440: c0647d6ad7029ffdd24e3c65d1aceb2b3d8a6aeb2f06c5dea33ea34043251d8f
+        no-avatar.390: 5b0422cd178b5905c69831d3019ce077d49a57b16f4e81640318ed4ac1ef9b31
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:52.682Z
+      shots:
+        with-avatar.1440: d804db3e4cabe567c6a82af352774cdcbd47e84039453b5f529ad13c4aaf557c
+        with-avatar.390: fb93517b7726fe79e8a7cd4c8f2a0248063404bca6d7f9659348e3f2d0c9d51a
+        no-avatar.1440: d1df46fa15567ed33369c0696bbe9c833da1c0a109aea314c5f2fb641d29c9fd
+        no-avatar.390: 13cd258a2878df1b136d44775f02b867f7bdb88ae68556113d33d8e35ecdd658
+      findings: []

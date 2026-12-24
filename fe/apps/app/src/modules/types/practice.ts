@@ -1,3 +1,5 @@
+import type { PracticeSolveView } from "@starci-next/ui"
+
 /** The five languages the judge runs, as the practice door names them. */
 export type PracticeLanguageId = "CPP" | "JAVA" | "JAVASCRIPT" | "PYTHON" | "TYPESCRIPT"
 
@@ -142,4 +144,18 @@ export type PracticeSolutionView = {
     readonly solution: string
     readonly revealedAt: string
     readonly countedForExperience: boolean
+}
+
+/** The fake problem the skeleton draws while the first read runs. */
+export const PRACTICE_SOLVE_PLACEHOLDER: PracticeSolveView = {
+    title: "xxxxxxxxxxxxxx",
+    patternTitle: "xxxxxx",
+    patternHref: "/",
+    meta: "xxxxxxxx · xxxxxxxx · xxxxxxxx",
+    markdown:
+        "xxxxxxxx xxxxxxx xxxxxxxxx xxxxxx xxxxxxxx xxxxxxx xxxxxxxxx xxxxxx xxxxxxxx xxxxxxx xxxxxxxxx xxxxxxx xxxxxx xxxxxxxxx xxxxxxxx xxxxxxx",
+    examples: [{ input: "xxxxxxxxxxxxxx", output: "xx" }],
+    hintsTotal: 3,
+    nextHref: null,
+    isAccepted: false,
 }

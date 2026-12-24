@@ -40,13 +40,13 @@ export type PublicCvFigureView = {
 export type PublicCvScreenView = {
     readonly name: string
     readonly avatarUrl: string | null
-    /** The event line under the name: the signed count and the newest signing date. */
+    /** The newest signing date, said after who verified the CV; empty while no line is signed. */
     readonly facts: string
     /** How many lines the CV holds in all. */
     readonly total: number
     /** The key figures: the signed lines, then the lines of each source group; never a score. */
     readonly figures: ReadonlyArray<PublicCvFigureView>
-    /** The source chips, only from the count the screen filters at; empty below it. */
+    /** The source chips, once the lines come from two sources or more; empty below that. */
     readonly sources: ReadonlyArray<PublicCvSourceView>
     /** The lines that show now: the chosen source, up to the limit. */
     readonly lines: ReadonlyArray<PublicCvLineView>
@@ -56,18 +56,19 @@ export type PublicCvScreenView = {
     readonly moreLabel: string
     /** The line under a short list that says the CV grows as lines are signed, or empty when the list is not short. */
     readonly growNote: string
+    /** What holds for every line, said once under the list title: the AI grading, and the proof when the lines share it. */
+    readonly proofNote: string
 }
 
 type PublicCvLabelsStepsItem = { readonly id: string; readonly label: string; readonly description: string }
 
 /** The fixed words of the public CV page. */
 export type PublicCvLabels = {
-    readonly brand: string
-    readonly logoSrc: string
     readonly homeHref: string
-    readonly signIn: string
     readonly signInHref: string
     readonly verifiedBy: string
+    /** Stands in place of {@link verifiedBy} while the CV has no line. */
+    readonly unverified: string
     readonly share: string
     readonly linesTitle: string
     readonly note: string
@@ -76,7 +77,6 @@ export type PublicCvLabels = {
     readonly sourcesLabel: string
     readonly figuresLabel: string
     readonly verify: string
-    readonly aiText: string
     readonly whyTitle: string
     readonly steps: ReadonlyArray<PublicCvLabelsStepsItem>
     readonly whyNote: string
@@ -90,41 +90,27 @@ export type PublicCvLabels = {
     readonly copyError: string
 }
 
-type PublicCvShareLabelsTargetsItem = { readonly id: string; readonly label: string; readonly href: string }
+type PublicCvShareLabelsTargetsItem = {
+    readonly id: string
+    readonly label: string
+    readonly href: string
+    /** The target's own mark, drawn above its name. */
+    readonly markSrc: string
+}
 
 /** The words and the targets of the share sheet. */
 export type PublicCvShareLabels = {
     readonly title: string
     readonly closeLabel: string
     readonly linkLabel: string
+    /** The host shown under the preview, as the receiver of the link reads it. */
+    readonly previewHost: string
+    /** The page's own title, shown under the preview as the receiver reads it. */
     readonly previewTitle: string
     readonly previewAlt: string
+    readonly previewFailed: string
     readonly other: string
     readonly targets: ReadonlyArray<PublicCvShareLabelsTargetsItem>
-}
-
-/** One language menu option in the public top bar. */
-export interface PublicCvLanguageOption {
-    readonly value: string
-    readonly label: string
-    readonly name: string
-}
-
-/** Language selector state for the public CV top bar. */
-export interface PublicCvLanguage {
-    readonly label: string
-    readonly locale: string
-    readonly isPending: boolean
-    readonly options: ReadonlyArray<PublicCvLanguageOption>
-}
-
-/** Public top bar branding and language atoms. */
-export interface PublicCvTopBarData {
-    readonly brand: string
-    readonly logoSrc: string
-    readonly homeHref: string
-    readonly signIn: string
-    readonly language: PublicCvLanguage
 }
 
 /** Resolved view data for {@link PublicCvBase}. */
@@ -141,8 +127,6 @@ export interface PublicCvData {
     readonly url: string
     readonly previewSrc: string
     readonly staticsBaseUrl: string
-    readonly topBar: PublicCvTopBarData
-    readonly isStandaloneNotFound?: boolean
 }
 
 /** Actions handled by {@link PublicCvBase}. */
@@ -152,8 +136,6 @@ export interface PublicCvHandlers {
     readonly showMore: () => void
     readonly setShareOpen: (isOpen: boolean) => void
     readonly shareNative: () => void
-    readonly chooseLanguage: (locale: string) => void
-    readonly openSignIn: () => void
 }
 
 /** Props for {@link PublicCvBase}. */

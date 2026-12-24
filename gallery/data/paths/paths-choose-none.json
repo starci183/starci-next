@@ -1,0 +1,576 @@
+{
+  "patch": {
+    "OutcomePaths": [
+      [
+        "data.outcomePaths.paths",
+        []
+      ]
+    ]
+  },
+  "mock": {
+    "OutcomePaths": {
+      "data": {
+        "outcomePaths": {
+          "activePathId": "backend-fullstack",
+          "paths": [
+            {
+              "pathId": "founder",
+              "kind": "build",
+              "title": "Khởi nghiệp",
+              "pitch": "Đi từ ý tưởng tới sản phẩm có người dùng thật, code cùng AI mà vẫn hiểu từng phần.",
+              "done": "Sản phẩm của bạn chạy trên một địa chỉ công khai mà server kiểm được, có CI có chữ ký xanh, và bạn chứng minh được 3 milestone nền.",
+              "checks": [
+                {
+                  "text": "Sản phẩm triển khai trên địa chỉ công khai; server kiểm sức khoẻ và đăng ký hoặc thanh toán",
+                  "selfReported": false
+                },
+                {
+                  "text": "Test và luồng e2e xanh trong một lần chạy CI có chữ ký",
+                  "selfReported": false
+                },
+                {
+                  "text": "Ba milestone: Nền tảng HTTP, Code cùng agent đúng tư duy, Ra mắt",
+                  "selfReported": false
+                },
+                {
+                  "text": "Người dùng thật đầu tiên hoặc doanh thu đầu tiên (bạn tự báo)",
+                  "selfReported": true
+                }
+              ],
+              "weeks": 16,
+              "stepCount": 6,
+              "parts": [
+                {
+                  "part": "essentials",
+                  "label": "Essentials"
+                },
+                {
+                  "part": "projects",
+                  "label": "Dự án"
+                },
+                {
+                  "part": "profile",
+                  "label": "Hồ sơ & CV"
+                }
+              ],
+              "stages": [
+                {
+                  "stageId": "understand",
+                  "title": "Hiểu",
+                  "steps": [
+                    {
+                      "stepId": "understand-http",
+                      "part": "essentials",
+                      "title": "Hiểu vòng đời request và sức khoẻ dịch vụ",
+                      "link": "/essentials"
+                    },
+                    {
+                      "stepId": "understand-launch",
+                      "part": "essentials",
+                      "title": "Hiểu đăng nhập, thanh toán và an toàn đủ để ra mắt",
+                      "link": "/essentials"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build",
+                  "title": "Xây",
+                  "steps": [
+                    {
+                      "stepId": "build-with-agent",
+                      "part": "projects",
+                      "title": "Luyện năm kỹ năng làm việc với agent code trên máy bạn",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build-ai",
+                  "title": "Xây cùng AI",
+                  "steps": [
+                    {
+                      "stepId": "build-product",
+                      "part": "projects",
+                      "title": "Xây sản phẩm của riêng bạn bằng agent code",
+                      "link": "/projects"
+                    },
+                    {
+                      "stepId": "build-launch",
+                      "part": "projects",
+                      "title": "Ra mắt trên địa chỉ công khai có đăng ký hoặc thanh toán",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "prove",
+                  "title": "Chứng minh & kết nối",
+                  "steps": [
+                    {
+                      "stepId": "prove-profile",
+                      "part": "profile",
+                      "title": "Đưa sản phẩm đã xác minh vào hồ sơ",
+                      "link": "/profile"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "pathId": "ai-engineer",
+              "kind": "agent",
+              "title": "AI Engineer",
+              "pitch": "Xây agent bằng công cụ thật (Claude Code, OpenClaw, Hermes Agent) với tư duy chuẩn: giao việc rõ, quyền tối thiểu, kiểm chứng trước khi tin.",
+              "done": "Một dự án agent được server thử: sức khoẻ, chèn lệnh, quyền và lỗi giữa chừng; eval xanh trên CI có chữ ký; đủ 7 concept tư duy agent.",
+              "checks": [
+                {
+                  "text": "Dự án agent trên một công cụ (Claude, OpenClaw hoặc Hermes) có địa chỉ để server thử",
+                  "selfReported": false
+                },
+                {
+                  "text": "Server thử: sức khoẻ, chèn lệnh, quyền, lỗi giữa chừng",
+                  "selfReported": false
+                },
+                {
+                  "text": "Test và eval xanh trên CI có chữ ký",
+                  "selfReported": false
+                },
+                {
+                  "text": "Đủ 7 concept tư duy agent và bài vòng điều khiển agent",
+                  "selfReported": false
+                },
+                {
+                  "text": "Một offer AI engineer hoặc agent có người dùng thật (bạn tự báo)",
+                  "selfReported": true
+                }
+              ],
+              "weeks": 18,
+              "stepCount": 7,
+              "parts": [
+                {
+                  "part": "essentials",
+                  "label": "Essentials"
+                },
+                {
+                  "part": "review",
+                  "label": "Ôn tập"
+                },
+                {
+                  "part": "projects",
+                  "label": "Dự án"
+                },
+                {
+                  "part": "profile",
+                  "label": "Hồ sơ & CV"
+                }
+              ],
+              "stages": [
+                {
+                  "stageId": "understand",
+                  "title": "Hiểu",
+                  "steps": [
+                    {
+                      "stepId": "understand-loop",
+                      "part": "essentials",
+                      "title": "Hiểu vòng điều khiển agent: đề xuất, hành động, kiểm chứng",
+                      "link": "/essentials"
+                    },
+                    {
+                      "stepId": "understand-http",
+                      "part": "essentials",
+                      "title": "Dựng nền HTTP để có ứng dụng cho agent kết nối",
+                      "link": "/essentials"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "remember",
+                  "title": "Nhớ",
+                  "steps": [
+                    {
+                      "stepId": "remember-ai",
+                      "part": "review",
+                      "title": "Ôn thẻ AI và LLM mỗi ngày",
+                      "link": "/review"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build",
+                  "title": "Xây",
+                  "steps": [
+                    {
+                      "stepId": "build-labs",
+                      "part": "projects",
+                      "title": "Làm bảy concept tư duy agent trên một công cụ bạn chọn",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build-ai",
+                  "title": "Xây cùng AI",
+                  "steps": [
+                    {
+                      "stepId": "build-agent",
+                      "part": "projects",
+                      "title": "Xây dự án agent trên đề tài của riêng bạn",
+                      "link": "/projects"
+                    },
+                    {
+                      "stepId": "build-deploy",
+                      "part": "projects",
+                      "title": "Triển khai agent để server kiểm trực tiếp",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "prove",
+                  "title": "Chứng minh & kết nối",
+                  "steps": [
+                    {
+                      "stepId": "prove-profile",
+                      "part": "profile",
+                      "title": "Hồ sơ đã xác minh và CV có dự án agent",
+                      "link": "/profile"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "pathId": "backend-fullstack",
+              "kind": "job",
+              "title": "Backend / Fullstack",
+              "pitch": "Đủ để qua vòng code, vòng thiết kế và nói chuyện tự tin về dự án của chính mình.",
+              "done": "Ba milestone concept (nền HTTP, dữ liệu và cache, an toàn và tin cậy) chứng minh ở dự án bất kỳ, cùng CV review.",
+              "checks": [
+                {
+                  "text": "Ba milestone: nền HTTP, dữ liệu và cache, an toàn và tin cậy",
+                  "selfReported": false
+                },
+                {
+                  "text": "CV review đạt ngưỡng của rubric",
+                  "selfReported": false
+                },
+                {
+                  "text": "Một offer việc làm (bạn tự báo)",
+                  "selfReported": true
+                }
+              ],
+              "weeks": 20,
+              "stepCount": 6,
+              "parts": [
+                {
+                  "part": "essentials",
+                  "label": "Essentials"
+                },
+                {
+                  "part": "review",
+                  "label": "Ôn tập"
+                },
+                {
+                  "part": "practice",
+                  "label": "Luyện code"
+                },
+                {
+                  "part": "projects",
+                  "label": "Dự án"
+                },
+                {
+                  "part": "profile",
+                  "label": "Hồ sơ & CV"
+                }
+              ],
+              "stages": [
+                {
+                  "stageId": "understand",
+                  "title": "Hiểu",
+                  "steps": [
+                    {
+                      "stepId": "understand-backend",
+                      "part": "essentials",
+                      "title": "Hiểu backend, dữ liệu, cache, bảo mật và kiểm thử",
+                      "link": "/essentials"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "remember",
+                  "title": "Nhớ",
+                  "steps": [
+                    {
+                      "stepId": "remember-decks",
+                      "part": "review",
+                      "title": "Ôn bộ thẻ Fullstack mỗi ngày",
+                      "link": "/review"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "solve",
+                  "title": "Giải bài",
+                  "steps": [
+                    {
+                      "stepId": "solve-patterns",
+                      "part": "practice",
+                      "title": "Giải bài theo từng mẫu, bắt đầu từ hai con trỏ và cửa sổ trượt",
+                      "link": "/practice"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build",
+                  "title": "Xây",
+                  "steps": [
+                    {
+                      "stepId": "build-apps",
+                      "part": "projects",
+                      "title": "Xây một hoặc nhiều ứng dụng thật của riêng bạn",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build-ai",
+                  "title": "Xây cùng AI",
+                  "steps": [
+                    {
+                      "stepId": "build-ai",
+                      "part": "projects",
+                      "title": "Chứng minh tư duy code cùng AI trong một dự án",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "prove",
+                  "title": "Chứng minh & kết nối",
+                  "steps": [
+                    {
+                      "stepId": "prove-profile",
+                      "part": "profile",
+                      "title": "Hồ sơ đã xác minh, CV review và kết nối việc làm",
+                      "link": "/profile"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "pathId": "devops-sre",
+              "kind": "job",
+              "title": "DevOps / SRE",
+              "pitch": "Từ Linux, container, Kubernetes tới Terraform, CI/CD và trực sự cố.",
+              "done": "Ba milestone concept (chạy dịch vụ, giao hàng, quan sát và phục hồi), ít nhất một dự án đã triển khai mà server kiểm được, cùng CV review.",
+              "checks": [
+                {
+                  "text": "Ba milestone: chạy dịch vụ, giao hàng, quan sát và phục hồi",
+                  "selfReported": false
+                },
+                {
+                  "text": "Ít nhất một dự án đã triển khai, server kiểm được địa chỉ",
+                  "selfReported": false
+                },
+                {
+                  "text": "CV review đạt",
+                  "selfReported": false
+                },
+                {
+                  "text": "Một offer việc làm (bạn tự báo)",
+                  "selfReported": true
+                }
+              ],
+              "weeks": 18,
+              "stepCount": 5,
+              "parts": [
+                {
+                  "part": "essentials",
+                  "label": "Essentials"
+                },
+                {
+                  "part": "review",
+                  "label": "Ôn tập"
+                },
+                {
+                  "part": "projects",
+                  "label": "Dự án"
+                },
+                {
+                  "part": "profile",
+                  "label": "Hồ sơ & CV"
+                }
+              ],
+              "stages": [
+                {
+                  "stageId": "understand",
+                  "title": "Hiểu",
+                  "steps": [
+                    {
+                      "stepId": "understand-infra",
+                      "part": "essentials",
+                      "title": "Hiểu hạ tầng, giao hàng, đám mây, quan sát và bảo mật",
+                      "link": "/essentials"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "remember",
+                  "title": "Nhớ",
+                  "steps": [
+                    {
+                      "stepId": "remember-decks",
+                      "part": "review",
+                      "title": "Ôn bộ thẻ DevOps mỗi ngày",
+                      "link": "/review"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build",
+                  "title": "Xây",
+                  "steps": [
+                    {
+                      "stepId": "build-containerise",
+                      "part": "projects",
+                      "title": "Đóng gói, giao và quan sát một dự án của chính bạn",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build-ai",
+                  "title": "Xây cùng AI",
+                  "steps": [
+                    {
+                      "stepId": "build-ai",
+                      "part": "projects",
+                      "title": "Để agent code viết hạ tầng dưới dạng code, bạn kiểm kế hoạch trước khi áp dụng",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "prove",
+                  "title": "Chứng minh & kết nối",
+                  "steps": [
+                    {
+                      "stepId": "prove-profile",
+                      "part": "profile",
+                      "title": "Hồ sơ đã xác minh, CV review và kết nối việc làm",
+                      "link": "/profile"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "pathId": "system-design-senior",
+              "kind": "job",
+              "title": "Senior · System design",
+              "pitch": "Thiết kế hệ thống phân tán và bảo vệ được từng đánh đổi ở mức Senior.",
+              "done": "Ba milestone concept (dữ liệu phân tán, giao tiếp tin cậy, mở rộng), cùng CV review mức Senior.",
+              "checks": [
+                {
+                  "text": "Ba milestone: dữ liệu phân tán, giao tiếp tin cậy, mở rộng",
+                  "selfReported": false
+                },
+                {
+                  "text": "CV review đạt ở rubric Senior",
+                  "selfReported": false
+                },
+                {
+                  "text": "Một offer Senior (bạn tự báo)",
+                  "selfReported": true
+                }
+              ],
+              "weeks": 14,
+              "stepCount": 5,
+              "parts": [
+                {
+                  "part": "essentials",
+                  "label": "Essentials"
+                },
+                {
+                  "part": "review",
+                  "label": "Ôn tập"
+                },
+                {
+                  "part": "projects",
+                  "label": "Dự án"
+                },
+                {
+                  "part": "profile",
+                  "label": "Hồ sơ & CV"
+                }
+              ],
+              "stages": [
+                {
+                  "stageId": "understand",
+                  "title": "Hiểu",
+                  "steps": [
+                    {
+                      "stepId": "understand-distributed",
+                      "part": "essentials",
+                      "title": "Hiểu hệ phân tán, bài toán thực chiến, thông điệp và cache",
+                      "link": "/essentials"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "remember",
+                  "title": "Nhớ",
+                  "steps": [
+                    {
+                      "stepId": "remember-decks",
+                      "part": "review",
+                      "title": "Ôn bộ thẻ System Design, mức senior trước",
+                      "link": "/review"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build",
+                  "title": "Xây",
+                  "steps": [
+                    {
+                      "stepId": "build-services",
+                      "part": "projects",
+                      "title": "Xây một dự án ít nhất hai dịch vụ của riêng bạn",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "build-ai",
+                  "title": "Xây cùng AI",
+                  "steps": [
+                    {
+                      "stepId": "build-ai",
+                      "part": "projects",
+                      "title": "Chứng minh việc chia nhỏ công việc cho nhiều agent trên một dịch vụ",
+                      "link": "/projects"
+                    }
+                  ]
+                },
+                {
+                  "stageId": "prove",
+                  "title": "Chứng minh & kết nối",
+                  "steps": [
+                    {
+                      "stepId": "prove-profile",
+                      "part": "profile",
+                      "title": "Hồ sơ đã xác minh, CV review Senior và kết nối việc làm",
+                      "link": "/profile"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

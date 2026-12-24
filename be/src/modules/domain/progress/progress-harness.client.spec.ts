@@ -1,16 +1,18 @@
 import { Test } from "@nestjs/testing"
 import { mock } from "@starci/jest-preset"
 import {
+    HARNESS_RELAY_RESULTS,
     HarnessReadService,
     type HarnessBuildSummaryView,
     type HarnessBuildView,
     type HarnessProbeResultView,
     type HarnessProbeStatus,
     type HarnessProofState,
+    type HarnessRelayResults,
+    type HarnessRunRow,
     type HarnessStageView,
     type HarnessTrapView,
 } from "@modules/domain/harness"
-import { RelayHarnessService } from "@modules/domain/relay"
 import { ProgressHarnessClient } from "./progress-harness.client"
 
 const LEARNER = "20000000-0000-4000-8000-000000000011"
@@ -50,6 +52,17 @@ const BUILD: HarnessBuildView = {
     ],
 }
 
+const RUN: HarnessRunRow = {
+    taskId: "harness:build:agent-cli",
+    checkId: "s1",
+    ref: "a",
+    passed: true,
+    commit: null,
+    why: null,
+    detail: null,
+    at: "2026-11-14T08:00:00.000Z",
+}
+
 const probeOf = (id: string, status: HarnessProbeStatus): HarnessProbeResultView => ({
     id,
     order: 1,
@@ -78,10 +91,10 @@ const trapOf = (id: string, verdict: string | null): HarnessTrapView => ({
 
 const build = async () => {
     const harness = mock<HarnessReadService>()
-    const relay = mock<RelayHarnessService>()
-    relay.buildResults.mockResolvedValue([])
-    relay.doctorResults.mockResolvedValue([])
-    relay.trialResults.mockResolvedValue([])
+    const relay = mock<HarnessRelayResults>()
+    relay.getBuildResults.mockResolvedValue([])
+    relay.getDoctorResults.mockResolvedValue([])
+    relay.getTrialResults.mockResolvedValue([])
     harness.builds.mockResolvedValue([SUMMARY])
     harness.build.mockResolvedValue(BUILD)
     harness.doctor.mockImplementation((tool) =>
@@ -96,7 +109,7 @@ const build = async () => {
         providers: [
             ProgressHarnessClient,
             { provide: HarnessReadService, useValue: harness },
-            { provide: RelayHarnessService, useValue: relay },
+            { provide: HARNESS_RELAY_RESULTS, useValue: relay },
         ],
     }).compile()
     return { client: moduleRef.get(ProgressHarnessClient), harness, relay }
@@ -144,9 +157,11 @@ describe("ProgressHarnessClient read", () => {
     it("asks for the results of the learner in the asked locale", async () => {
         const { client, relay, harness } = await build()
 
+        relay.getBuildResults.mockResolvedValue([RUN])
+
         await client.read(LEARNER, "vi")
 
-        expect(relay.buildResults).toHaveBeenCalledWith(LEARNER)
-        expect(harness.builds).toHaveBeenCalledWith(LEARNER, "vi", [])
+        expect(relay.getBuildResults).toHaveBeenCalledWith(LEARNER)
+        expect(harness.builds).toHaveBeenCalledWith(LEARNER, "vi", [RUN])
     })
 })

@@ -78,7 +78,7 @@ const build = async (setup: BuildSetup) => {
         upsert: [LessonOutcomeLevelEntity, { identifiers: [], raw: [], generatedMaps: [] }],
     })
     queueQueryBuilders(em, [
-        { execute: { identifiers: setup.inserted === false ? [] : [{ id: ATTEMPT_ID }] } },
+        { execute: { identifiers: [{ id: ATTEMPT_ID }], raw: setup.inserted === false ? [] : [{ id: ATTEMPT_ID }] } },
         { execute: { affected: setup.claimed === false ? 0 : 1 } },
     ])
     const tx: FakeTransaction = fakeTransaction(em)
@@ -345,6 +345,27 @@ describe("AttemptService submit of a resend", () => {
         expect(await service.submit(submitParamsOf())).toMatchObject({ attemptId: ATTEMPT_ID, status: "graded" })
         expect(em.upsert).not.toHaveBeenCalled()
         expect(coach.grade).not.toHaveBeenCalled()
+    })
+
+    it("takes the answer for the same when the stored one has its keys in the order of a jsonb column", async () => {
+        const { service } = await build({
+            found: choiceFound,
+            inserted: false,
+            findOneSequence: [
+                attemptRowOf({
+                    answer: {
+                        text: null,
+                        files: null,
+                        debrief: null,
+                        optionId: "demo--predict--1",
+                        actionIds: null,
+                        reachedStateId: null,
+                    },
+                }),
+            ],
+        })
+
+        expect(await service.submit(submitParamsOf())).toMatchObject({ attemptId: ATTEMPT_ID, status: "graded" })
     })
 
     it("refuses the same revision with another answer", async () => {

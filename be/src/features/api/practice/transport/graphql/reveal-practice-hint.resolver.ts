@@ -9,7 +9,7 @@ import { toRevealPracticeHintParams } from "./reveal-practice-hint.mapper"
 import { toPracticeHintType } from "./practice-view.mapper"
 
 @Resolver()
-/** GraphQL door of opening a hint step; it needs a session, and Premium beyond the free problems of a pattern. */
+/** GraphQL door of opening a hint step; it needs a session and no Premium. */
 export class RevealPracticeHintResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 

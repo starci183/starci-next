@@ -93,7 +93,7 @@ export class ProjectCiService {
         if (attestation.kind === "attested" && binding.githubRepositoryId === null) {
             await this.entityManager.update(
                 ProjectEntity,
-                { projectId: project.project_id, githubRepositoryId: IsNull() },
+                { projectId: project.project_id, githubRepository: repository, githubRepositoryId: IsNull() },
                 { githubRepositoryId: attestation.repositoryId },
             )
         }

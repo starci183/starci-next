@@ -1,5 +1,5 @@
 import type { useTranslations } from "next-intl"
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, type AuthState } from "@/hooks/auth"
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, type AuthState, type WrongNewPassword } from "@/hooks/auth"
 import type { AuthNoticeTone, AuthNoticeView, FieldErrors } from "@/modules/types"
 
 /** The translator of the sign-in catalog namespace. */
@@ -35,16 +35,26 @@ export const noticeOf = (state: AuthState, t: Translator): AuthNoticeView | unde
     }
 }
 
-/** The message under each field, from the problem of the last refusal. */
-export const fieldErrorsOf = (state: AuthState, t: Translator): FieldErrors => {
+const passwordErrorOf = (state: AuthState, t: Translator): string =>
+    state.mode === "signIn"
+        ? t("error.passwordMissing")
+        : t("error.password", { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })
+
+/** The message under the confirmation of a new password: what it still needs, or that it differs. */
+export const confirmErrorOf = (fault: WrongNewPassword["confirm"], t: Translator): string | undefined => {
+    if (fault === undefined) return undefined
+    return t(fault === "missing" ? "error.confirmMissing" : "error.mismatch")
+}
+
+/** The message under each field, from the problem of the last refusal; the one of the terms goes as soon as they are accepted. */
+export const fieldErrorsOf = (state: AuthState, isTermsAccepted: boolean, t: Translator): FieldErrors => {
     const problem = state.problem
     const fields = problem?.kind === "fields" ? problem : undefined
     return {
-        emailError: problem?.kind === "email" || fields?.email === true ? t("error.email") : undefined,
+        emailError: fields?.email === true ? t("error.email") : undefined,
         passwordError:
-            problem?.kind === "password" || fields?.password === true
-                ? t("error.password", { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })
-                : undefined,
-        confirmError: fields?.mismatch === true ? t("error.mismatch") : undefined,
+            problem?.kind === "password" || fields?.password === true ? passwordErrorOf(state, t) : undefined,
+        confirmError: confirmErrorOf(fields?.confirm, t),
+        termsError: fields?.acceptTerms === true && !isTermsAccepted ? t("error.terms") : undefined,
     }
 }

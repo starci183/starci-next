@@ -16,8 +16,10 @@ import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
 import { AppBusModule } from "@modules/integrations/bus"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
-import { STORED_ATTEMPTS, persistPremium } from "./persistence.sql"
+import { persistLearningPremium } from "../fixtures/builders/premium-projection.builder"
+import { STORED_ATTEMPTS } from "./persistence.sql"
 
 /** How the scripted coach answers one request. */
 type CoachScript = (request: CoachGradeRequest) => Promise<CoachGrade>
@@ -72,7 +74,7 @@ export class ScriptedCoachClient {
 /** The modules of the attempt worlds: the lesson content and entitlement the attempts read, then the attempts over the scripted coach. */
 export const attemptModules: ReadonlyArray<ModuleFactory> = [
     () => ({
-        ...AttemptModule.register({ coach: ScriptedCoachClient }),
+        ...AttemptModule.register({ coach: ScriptedCoachClient, relayRuns: RelayResultsProjection }),
         imports: [{ ...LessonModule.register({}), imports: [EntitlementModule.register({})] }],
     }),
     () =>
@@ -174,7 +176,7 @@ export const useAttemptWorld = (world: AttemptWorldHandle): AttemptWorld => {
         newLearner: () => ids.next(),
         premiumLearner: async () => {
             const learner = ids.next()
-            await persistPremium(world.db.primary, learner)
+            await persistLearningPremium(world.db.primary, learner)
             return learner
         },
     }

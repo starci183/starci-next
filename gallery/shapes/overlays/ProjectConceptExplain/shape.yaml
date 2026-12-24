@@ -1,0 +1,58 @@
+schema: 2
+kind: overlay
+title: Gửi đoạn code cho thầy đọc
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectConcept
+at: /projects/[projectId]/[milestoneId]/[conceptId]
+parts:
+  title-close:
+    title: tiêu đề và nút đóng
+  note:
+    title: lời dặn
+  code-field:
+    title: ô Đoạn code
+  explanation-field:
+    title: ô Giải thích
+  footer:
+    title: nút Huỷ và nút Gửi thầy AI đọc
+shapes:
+  form:
+    title: Đoạn code và lời giải thích
+    has:
+      - title-close
+      - note
+      - code-field
+      - explanation-field
+      - footer
+    loading: false
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-explain-form
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:20.413Z
+      shots:
+        form.1440: b045f79d321e958399dcc7b428ca20b3b2ee43e04bd634f68d15cf2400d057be
+        form.390: 3d3a3ddc984fa6cda053ff203f7ef7a343727c409d11c6de2d3f907ff042768b
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:31.326Z
+      shots:
+        form.1440: b045f79d321e958399dcc7b428ca20b3b2ee43e04bd634f68d15cf2400d057be
+        form.390: 39d1c499d473fe4c97942be492c121bafb9c07e23f76cbe216409e0647bc93cc
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:57:15.552Z
+      shots:
+        form.1440: b045f79d321e958399dcc7b428ca20b3b2ee43e04bd634f68d15cf2400d057be
+        form.390: 0c6e2abc6790496a3ce33cb8491da3b256a725fe0cb8616982407015c98545c9
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:58:27.599Z
+      shots:
+        form.1440: 1e4b9c7ab98904ee5cd578f33d715d5775c5b15212fe3df8c897a7ffd99f1490
+        form.390: f54f14e68a36e8a88b6a82b531da238d8cd32f480f5de4ea0bdb81e0197da8c0
+      findings: []

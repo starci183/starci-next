@@ -5,12 +5,14 @@ import { useMemo, useState } from "react"
 import { useSession } from "@/hooks/auth"
 import { useExperienceWords } from "@/hooks/experience"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import type { CopiedLine } from "@starci-next/ui"
 import {
     useMutateSetCvVisibilitySwr,
     useMutateShowExperienceSwr,
     useQueryMyCvLinkSwr,
     useQueryMyExperienceSwr,
     useQueryMyProfileSwr,
+    useQueryOutcomePathsSwr,
 } from "@/hooks/swr"
 import { consumeProfileSaved } from "@/modules/profile-notice"
 import type { DataSlot, ProfileHubLabels, ProfileHubViews } from "@/modules/types"
@@ -20,10 +22,11 @@ import { useOrigin } from "./useOrigin"
 import { useProfileAccountReads } from "./useProfileAccountReads"
 
 type ProfileHubStateOn = {
-        readonly setPublic: (isPublic: boolean) => void
-        readonly toggleLine: (itemId: string) => void
-        readonly retry: () => void
-    }
+    readonly setPublic: (isPublic: boolean) => void
+    readonly toggleLine: (itemId: string) => void
+    readonly copyLink: (itemId: string, url: string) => void
+    readonly retry: () => void
+}
 
 /** What the profile page is drawn from and the commands it sends. */
 export type ProfileHubState = {
@@ -36,6 +39,8 @@ export type ProfileHubState = {
     readonly isSaved: boolean
     readonly slotLabels: ReturnType<ReturnType<typeof useSlotLabels>>
     readonly isCvLinkBusy: boolean
+    /** The line whose verification link was last copied, and whether the clipboard took it. */
+    readonly copied: CopiedLine | undefined
     readonly on: ProfileHubStateOn
 }
 
@@ -44,6 +49,13 @@ type SlotSource<T> = { readonly data: T | undefined; readonly error: unknown; re
 
 /** The slot of one read, worded by `map` once it settles. */
 const slotOf = <T, U>(read: SlotSource<T>, map: (data: T) => U): DataSlot<U> => mapSlot(slotOfSwr(read), map)
+
+/** A read that stays loading until the read it is shown with settles, so a page never words a half of the answer. */
+const heldUntil = <T>(read: SlotSource<T>, isSettled: boolean): SlotSource<T> => ({
+    data: isSettled ? read.data : undefined,
+    error: read.error,
+    isLoading: read.isLoading || (read.data !== undefined && !isSettled),
+})
 
 /** Whether the editor just saved: read once from session storage, then cleared. */
 const useJustSaved = (): boolean => useMemo(() => consumeProfileSaved(), [])
@@ -75,6 +87,28 @@ const useLineSwitches = (experience: ExperienceRead) => {
     return { states, toggle }
 }
 
+/** The goal of the learner, which learning owns and the profile does not: a failed read shows `failedLabel` instead of "no goal chosen". */
+const useGoal = (locale: string, failedLabel: string) => {
+    const paths = useQueryOutcomePathsSwr(locale)
+    const activePath = paths.data?.paths.find((path) => path.pathId === paths.data?.activePathId)
+    return {
+        title: paths.data === undefined ? failedLabel : (activePath?.title ?? null),
+        isSettled: paths.data !== undefined || paths.error !== undefined,
+        mutate: paths.mutate,
+    }
+}
+
+/** Copies the verification link of one line and remembers whether the clipboard took it. */
+const useLineCopy = () => {
+    const [copied, setCopied] = useState<CopiedLine>()
+    const copyLink = (itemId: string, url: string): void =>
+        void navigator.clipboard.writeText(url).then(
+            () => setCopied({ itemId, isDone: true }),
+            () => setCopied({ itemId, isDone: false }),
+        )
+    return { copied, copyLink }
+}
+
 /** The connected profile: identity, CV link, verified CV lines and the account panels, worded in the reader language. */
 export const useProfileHub = (): ProfileHubState => {
     const t = useTranslations("app.profile")
@@ -85,10 +119,13 @@ export const useProfileHub = (): ProfileHubState => {
     const isSignedIn = session.status === "signed-in"
     const origin = useOrigin()
     const profile = useQueryMyProfileSwr(locale)
+    const slotLabels = useSlotLabels()(t("cv.empty"))
+    const goal = useGoal(locale, slotLabels.error)
     const cvLink = useQueryMyCvLinkSwr()
     const visibility = useMutateSetCvVisibilitySwr()
     const experience = useQueryMyExperienceSwr(undefined)
     const lines = useLineSwitches(experience)
+    const { copied, copyLink } = useLineCopy()
     const { progress, devices, premium } = useProfileAccountReads(locale, isSignedIn)
     const limits = profile.data?.limits ?? { maxBytes: 2 * 1024 * 1024, nameMax: 60 }
     const hasVerified = experience.data?.items.some((item) => item.state === "verified")
@@ -106,27 +143,22 @@ export const useProfileHub = (): ProfileHubState => {
               ]
                   .filter((part) => part !== "")
                   .join(" · ")
-    // The ribbon waits for both reads it counts from, so the verified figure never shows a zero that has not been read.
-    const figuresRead: SlotSource<NonNullable<typeof progress.data>> = {
-        data: isExperienceSettled ? progress.data : undefined,
-        error: progress.error,
-        isLoading: progress.isLoading || (progress.data !== undefined && !isExperienceSettled),
-    }
     return {
         pageTitle: t("pageTitle"),
         labels: labelsOf(t, "", limits.maxBytes),
-        slotLabels: useSlotLabels()(t("cv.empty")),
+        slotLabels,
         metaLine,
         isSaved: useJustSaved(),
         isCvLinkBusy: visibility.isMutating,
+        copied,
         views: {
-            identity: slotOf(profile, (data) => ({
+            identity: slotOf(heldUntil(profile, goal.isSettled), (data) => ({
                 shownName: data.displayName ?? t("identity.unnamed"),
                 nameValue: data.displayName ?? "",
                 email: session.session?.email ?? "",
                 avatarUrl: data.avatarUrl,
-                avatarName: session.session?.email ?? "",
-                goalTitle: data.goal?.title ?? null,
+                avatarName: data.displayName ?? session.session?.email ?? "",
+                goalTitle: goal.title,
                 canSaveName: false,
                 isNew: data.displayName === null && data.avatarUrl === null,
                 nameCount: `${(data.displayName ?? "").length}/${limits.nameMax}`,
@@ -135,15 +167,18 @@ export const useProfileHub = (): ProfileHubState => {
             cv: slotOf(experience, (data) => cvOf({ t, words, locale, origin, lineStates: lines.states, data })),
             devices: settledListSlot(slotOf(devices, (list) => devicesOf(t, format, list))),
             plan: slotOf(premium, (data) => planOf(t, words, data)),
-            figures: slotOf(figuresRead, (data) => figuresOf(t, data, experience.data)),
+            // The ribbon waits for both reads it counts from, so the verified figure never shows a zero that has not been read.
+            figures: slotOf(heldUntil(progress, isExperienceSettled), (data) => figuresOf(t, data, experience.data)),
         },
         on: {
             setPublic: (isPublic) => {
                 void visibility.trigger({ isPublic }).then((next) => cvLink.mutate(next, { revalidate: false }))
             },
             toggleLine: lines.toggle,
+            copyLink,
             retry: () => {
                 void profile.mutate()
+                void goal.mutate()
                 void cvLink.mutate()
                 void experience.mutate()
                 void progress.mutate()

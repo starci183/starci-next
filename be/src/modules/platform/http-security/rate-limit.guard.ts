@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto"
 import { applyDecorators, Injectable, SetMetadata, type CanActivate, type ExecutionContext } from "@nestjs/common"
 import type { Reflector } from "@nestjs/core"
 import { In, LessThanOrEqual, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectReflector } from "@modules/platform/composition"
-import { isRecord } from "@modules/platform/primitives"
+import { eachInOrder, isRecord } from "@modules/platform/primitives"
 import { HttpSecurityError, HttpSecurityErrorCode } from "./errors/http-security.error"
 import { requestOf } from "./execution-request.mapper"
 import { InjectHttpSecurityOptions, InjectRateWindowManagers } from "./http-security.decorators"
@@ -32,6 +33,12 @@ export enum RateBucket {
     Webhook = "webhook",
     /** The grading of a free choice for a guest: strict, in a window of its own, so a guest answering never delays a sign-in and a sign-in flood never blocks a guest. */
     GuestGrade = "guest-grade",
+    /**
+     * A door another service calls with the credential of a person or device it serves. All those calls come from one address, so each
+     * credential has a window of its own under the tier's limit, and the address one under the much higher service limit: one noisy
+     * device never locks out the others.
+     */
+    Forwarded = "forwarded",
 }
 
 /** Optional bucket override for a rate-limited door. */
@@ -68,6 +75,18 @@ const parseHitRow = (raw: unknown, fallbackResetAt: Date): CountedWindow => {
     return { hits, resetAt }
 }
 
+/** One window a request counts in, and how many requests it admits. */
+interface CountedKey {
+    readonly key: string
+    readonly limit: number
+}
+
+/** The digest a bearer credential is counted under, or null when the request carries none; the credential itself is never stored. */
+const credentialDigestOf = (authorization: string | undefined): string | null =>
+    authorization === undefined || authorization === ""
+        ? null
+        : createHash("sha256").update(authorization).digest("hex")
+
 /** What `RateLimit` answers: a decorator that marks a method or a whole class. */
 export type RateLimitDecorator = MethodDecorator & ClassDecorator
 
@@ -99,22 +118,48 @@ export class RateLimitGuard implements CanActivate {
                 context.getHandler(),
                 context.getClass(),
             ]) ?? RateTier.Default
-        if (tier === RateTier.Probe) return true
-        const bucket = this.reflector.getAllAndOverride<RateBucket | undefined>(RATE_BUCKET_KEY, [
-            context.getHandler(),
-            context.getClass(),
-        ])
-        const limit = limitOf(tier, bucket, this.options.rateLimit)
-        const now = this.clock.now()
-        const window = bucket === undefined ? tier : `${tier}:${bucket}`
-        const key = `${window}:${requestOf(context).ip ?? "unknown"}`.slice(0, KEY_MAX)
-        const resetAt = new Date(now.getTime() + this.options.rateLimit.windowMs)
-        const counted = await this.hit(key, now, resetAt)
-        if (counted.hits > limit) {
-            const retryAfterSeconds = Math.max(1, Math.ceil((counted.resetAt.getTime() - now.getTime()) / 1000))
-            throw new HttpSecurityError({ code: HttpSecurityErrorCode.RateLimited, params: { retryAfterSeconds } })
+        // A probe door is never counted; every other door counts in each of its windows, and a window over its limit throws.
+        if (tier !== RateTier.Probe) {
+            const bucket = this.reflector.getAllAndOverride<RateBucket | undefined>(RATE_BUCKET_KEY, [
+                context.getHandler(),
+                context.getClass(),
+            ])
+            await eachInOrder(this.windowsOf(tier, bucket, requestOf(context)), (window) => this.admit(window))
         }
         return true
+    }
+
+    /**
+     * The windows a request counts in, in order. On a credential door the credential comes first: what it sends over its own limit is
+     * refused there and never uses up the window of the service that forwards it. A request without a credential counts like any other.
+     */
+    private windowsOf(
+        tier: RateTier,
+        bucket: RateBucket | undefined,
+        request: ReturnType<typeof requestOf>,
+    ): ReadonlyArray<CountedKey> {
+        const limit = limitOf(tier, bucket, this.options.rateLimit)
+        const address = request.ip ?? "unknown"
+        if (bucket !== RateBucket.Forwarded) {
+            const window = bucket === undefined ? tier : `${tier}:${bucket}`
+            return [{ key: `${window}:${address}`, limit }]
+        }
+        const digest = credentialDigestOf(request.headers.authorization)
+        if (digest === null) return [{ key: `${tier}:${address}`, limit }]
+        return [
+            { key: `${tier}:${bucket}:${digest}`, limit },
+            { key: `${tier}:service:${address}`, limit: this.options.rateLimit.serviceLimit },
+        ]
+    }
+
+    /** Counts the request in one window and refuses it when the window is over its limit. */
+    private async admit(window: CountedKey): Promise<void> {
+        const now = this.clock.now()
+        const resetAt = new Date(now.getTime() + this.options.rateLimit.windowMs)
+        const counted = await this.hit(window.key.slice(0, KEY_MAX), now, resetAt)
+        if (counted.hits <= window.limit) return
+        const retryAfterSeconds = Math.max(1, Math.ceil((counted.resetAt.getTime() - now.getTime()) / 1000))
+        throw new HttpSecurityError({ code: HttpSecurityErrorCode.RateLimited, params: { retryAfterSeconds } })
     }
 
     /**

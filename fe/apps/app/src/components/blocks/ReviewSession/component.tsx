@@ -1,5 +1,5 @@
-import { Button, Page, Progress, Stack, type PageHeaderContent } from "@starci/grammar/common"
-import { ReviewItemCard, ReviewSummaryCard, SlotView } from "@starci-next/ui"
+import { Page, Progress, Stack, type PageHeaderContent } from "@starci/grammar/common"
+import { ReviewGlyph, ReviewItemCard, ReviewSummaryCard, SlotView } from "@starci-next/ui"
 import {
     slotFrameOf,
     type DataSlot,
@@ -35,6 +35,7 @@ interface ReviewSessionData {
     readonly slotLabels: SlotLabels
     readonly percent: number
     readonly labels: ReviewSessionLabels
+    readonly learnHref: string
     readonly todayHref: string
 }
 
@@ -49,12 +50,6 @@ interface BodyProps extends ReviewSessionBaseProps {
     readonly isLoading: boolean
 }
 
-interface ExitProps {
-    readonly screen: ReviewSessionScreen
-    readonly todayHref: string
-    readonly label: string
-}
-
 const Body = (props: BodyProps) => {
     if (props.screen.kind === "summary") {
         return (
@@ -64,40 +59,26 @@ const Body = (props: BodyProps) => {
     return <ReviewItemCard item={props.screen} labels={props.props.labels} isLoading={props.isLoading} on={props.on} />
 }
 
-/** The header of the session: the title, the progress words and the way back to Review. */
+/** The header of the session: the title, the progress words and the way back to Learn and Review. */
 const headerOf = (props: ReviewSessionBaseProps): PageHeaderContent => ({
     title: props.props.labels.pageTitle,
     titleScale: "standard",
-    meta: props.props.labels.progressText,
+    ...(props.props.labels.progressText === "" ? {} : { meta: props.props.labels.progressText }),
     breadcrumbs: {
-        label: props.props.labels.root,
+        label: props.props.labels.breadcrumbs,
         items: [
+            { id: "learn", label: props.props.labels.crumbLearn, href: props.props.learnHref },
             { id: "review", label: props.props.labels.root, href: props.props.todayHref },
             { id: "session", label: props.props.labels.pageTitle },
         ],
     },
 })
 
-/** The way back to Review under a question, until the summary offers its own. */
-const Exit = (props: ExitProps) =>
-    props.screen.kind === "summary" ? null : (
-        <Button variant="border" href={props.todayHref}>
-            {props.label}
-        </Button>
-    )
-
-/** The review session: progress, then one item at a time, or the summary. */
+/** The review session: progress and one item at a time, or the summary alone. */
 export const ReviewSessionBase = (props: ReviewSessionBaseProps) => {
     const { isLoading, header } = slotFrameOf(props.props.slot, props.props.placeholder, {
         header: () => headerOf(props),
-        headerFallback: {
-            ...headerOf(props),
-            actions: (
-                <Button variant="primary" href={props.props.labels.decksHref}>
-                    {props.props.labels.emptyDecks}
-                </Button>
-            ),
-        },
+        headerFallback: headerOf(props),
     })
     return (
         <Page header={header} measure="reading" isLoading={isLoading}>
@@ -105,18 +86,21 @@ export const ReviewSessionBase = (props: ReviewSessionBaseProps) => {
                 slot={props.props.slot}
                 placeholder={props.props.placeholder}
                 labels={props.props.slotLabels}
-                errorDescription={props.props.labels.saveFailedBody}
                 emptyDescription={props.props.labels.emptyText}
+                emptyIconSource={ReviewGlyph}
+                emptyScope="page"
+                emptyAction={{ label: props.props.labels.emptyDecks, href: props.props.labels.decksHref }}
                 onRetry={props.on.retry}
                 render={(screen, loading) => (
                     <Stack gap="region">
-                        <Progress
-                            label={props.props.labels.progressLabel}
-                            value={props.props.percent}
-                            isLoading={loading}
-                        />
+                        {screen.kind === "summary" ? null : (
+                            <Progress
+                                label={props.props.labels.progressLabel}
+                                value={props.props.percent}
+                                isLoading={loading}
+                            />
+                        )}
                         <Body {...props} screen={screen} isLoading={loading} />
-                        <Exit screen={screen} todayHref={props.props.todayHref} label={props.props.labels.emptyBack} />
                     </Stack>
                 )}
             />

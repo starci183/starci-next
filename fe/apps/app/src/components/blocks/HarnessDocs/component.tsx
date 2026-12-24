@@ -1,6 +1,6 @@
-import { Page, Section, SearchField, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
+import { EmptyNotice, Page, Section, SearchField, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import type { DataSlot, SlotLabels, HarnessPageEmpty, HarnessPageFailure } from "@/modules/types"
 
 /** One article item in the docs list. */
 export interface HarnessDocItemView {
@@ -14,6 +14,8 @@ export interface HarnessDocItemView {
 export interface HarnessDocsLabels {
     readonly listTitle: string
     readonly empty: string
+    readonly noMatch: string
+    readonly backLabel: string
     readonly filterLabel: string
     readonly filterPlaceholder: string
     readonly clearLabel: string
@@ -27,6 +29,9 @@ export interface HarnessDocsData {
     readonly slotLabels: SlotLabels
     readonly labels: HarnessDocsLabels
     readonly query: string
+    readonly backHref: string
+    readonly pageNotice: HarnessPageFailure | undefined
+    readonly pageEmpty: HarnessPageEmpty | undefined
 }
 
 /** Actions handled by {@link HarnessDocsBase}. */
@@ -49,16 +54,29 @@ const docRowOf = (doc: HarnessDocItemView): ListRowData => ({
     href: doc.href,
 })
 
-/** Draws the articles of part 3 as one flat list. */
+/** Draws the articles of part 3 as one flat list; the whole page says it when it has none or could not be read. */
 export const HarnessDocsBase = (props: HarnessDocsBaseProps) => {
-    const { labels, query } = props.props
+    const { labels, query, header, slot, slotLabels, pageNotice, pageEmpty } = props.props
+    if (pageNotice !== undefined) {
+        return (
+            <Page header={header} measure="reading">
+                <EmptyNotice scope="page" isError {...pageNotice} />
+            </Page>
+        )
+    }
+    if (pageEmpty !== undefined) {
+        return (
+            <Page header={header} measure="reading">
+                <EmptyNotice scope="page" {...pageEmpty} />
+            </Page>
+        )
+    }
     return (
-        <Page header={props.props.header}>
+        <Page header={header} measure="reading">
             <SlotView
-                slot={props.props.slot}
+                slot={slot}
                 placeholder={props.props.placeholder}
-                labels={props.props.slotLabels}
-                onRetry={props.on.retry}
+                labels={slotLabels}
                 render={(docs, isLoading) => (
                     <Section
                         kind="list"
@@ -79,7 +97,15 @@ export const HarnessDocsBase = (props: HarnessDocsBaseProps) => {
                             />
                         }
                         items={docs.map((doc) => docRowOf(doc))}
-                        empty={labels.empty}
+                        empty={
+                            <EmptyNotice
+                                mark="none"
+                                message={labels.noMatch}
+                                actionLabel={labels.clearLabel}
+                                actionVariant="border"
+                                onAction={() => props.on.search("")}
+                            />
+                        }
                     />
                 )}
             />

@@ -18,8 +18,12 @@ the upgrade live in the top bar's lockup line and the avatar menu; the sidebar i
 4. The plan sits in the lockup line. The avatar menu carries "Nâng cấp Premium" without Premium and "Gói của bạn" with it, linking to
    the Premium page; its identity row shows the plan. There is no sidebar footer, plan chip or upgrade button elsewhere.
 5. The streak lives only in the aside of the Học page, never in the header.
-6. A bell comes only through the TopBar `customButtons` slot, as NIVO wires its own; until then the header has no bell.
-7. The status dot and chip are exactly NIVO's (Badge isDot as it is); no hollow-ring variant, no app-only status component.
+6. The account avatar draws its initials from the learner's display name, and from the account email only while there is no name; the
+   profile pages do the same. The app mounts one `Toaster` in its layout; a done act that can be undone answers there.
+7. The public pages (`/cv/{slug}`, `/verify/{code}`) take their bar from `PublicLayout`: the brand, `LocaleSwitch` and the way to
+   sign in, composed of the same parts as the app's bar.
+8. A bell comes only through the TopBar `customButtons` slot, as NIVO wires its own; until then the header has no bell.
+9. The status dot and chip are exactly NIVO's (Badge isDot as it is); no hollow-ring variant, no app-only status component.
 
 ## Example
 A signed-out visitor opens the avatar menu, presses "Đăng nhập", and the modal opens over the same page; after signing in the

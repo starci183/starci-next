@@ -1,5 +1,25 @@
 {
   "events": {
+    "learning.course-lab-published": {
+      "payload": {
+        "courseId": "string",
+        "isFree": "boolean",
+        "labJson": "string?",
+        "lessonId": "string",
+        "revision": "number"
+      },
+      "version": 1
+    },
+    "learning.harness-build-proved": {
+      "payload": {
+        "buildId": "string",
+        "learnerId": "string",
+        "runsJson": "string",
+        "slotValuesJson": "string",
+        "stagesJson": "string"
+      },
+      "version": 1
+    },
     "learning.harness-pack-published": {
       "payload": {
         "buildJson": "string?",

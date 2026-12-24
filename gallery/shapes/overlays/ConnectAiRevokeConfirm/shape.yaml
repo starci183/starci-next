@@ -1,0 +1,27 @@
+schema: 2
+kind: overlay
+title: Xác nhận thu hồi mã
+area: connect
+source: fe/apps/app/src/components/blocks/ConnectAi
+at: /connect
+parts:
+  question:
+    title: dấu nguy hiểm và câu hỏi có tên mã
+  what-is-lost:
+    title: công cụ dùng mã mất kết nối ngay, mã không khôi phục được
+  keep-token:
+    title: nút Giữ mã
+  revoke-token:
+    title: nút đỏ Thu hồi mã
+shapes:
+  confirm:
+    title: Hỏi trước khi thu hồi
+    has:
+      - question
+      - what-is-lost
+      - keep-token
+      - revoke-token
+    loading: false
+    data: connect/connect-ai-revoke-confirm-confirm
+considered: []
+review: null

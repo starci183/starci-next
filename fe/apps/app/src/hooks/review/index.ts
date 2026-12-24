@@ -1,9 +1,4 @@
-export {
-    REVIEW_GRADE_ORDER,
-    answerPartsOf,
-    intervalOf,
-    sessionLabelsOf,
-} from "./review.shared"
+export { REVIEW_GRADE_ORDER, answerPartsOf, intervalOf, sessionLabelsOf } from "./review.shared"
 export { useReviewCard } from "./useReviewCard"
 export type { ReviewCard } from "./useReviewCard"
 export { useReviewDeckActions } from "./useReviewDeckActions"

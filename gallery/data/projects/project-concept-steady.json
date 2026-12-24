@@ -1,0 +1,191 @@
+{
+  "mock": {
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true,
+          "premiumUntil": "2027-06-01T00:00:00Z",
+          "lastRail": null
+        }
+      }
+    },
+    "ProjectMilestone": {
+      "data": {
+        "projectMilestone": {
+          "project": {
+            "id": "p1",
+            "name": "Đặt lịch phòng khám",
+            "kind": "own",
+            "topic": "booking",
+            "language": "typescript",
+            "stack": "NestJS",
+            "track": "backend",
+            "repoUrl": "https://github.com/vidu/dat-lich",
+            "deployedUrl": "https://dat-lich.vidu.vn",
+            "provedConceptCount": 1,
+            "conceptCount": 3,
+            "currentMilestoneId": "m1",
+            "doneMilestoneCount": 0,
+            "milestoneCount": 3,
+            "createdAt": "2026-12-01T03:00:00Z"
+          },
+          "milestone": {
+            "id": "m1",
+            "title": "Đặt lịch an toàn",
+            "conceptCount": 3,
+            "provedCount": 1,
+            "state": "open",
+            "locked": false
+          },
+          "concepts": [
+            {
+              "id": "c1",
+              "label": "Idempotency khi đặt lịch",
+              "kind": "behaviour",
+              "state": "proved",
+              "comingSoon": false,
+              "lesson": {
+                "id": "l1",
+                "topicId": "t1",
+                "title": "Idempotency key"
+              },
+              "location": "src/booking/booking.service.ts#create",
+              "endpoint": "POST /bookings",
+              "sampleBody": "{\"slot\":\"09:00\"}",
+              "slots": [
+                {
+                  "slot": "test",
+                  "required": true,
+                  "state": "pass",
+                  "proof": true,
+                  "source": "ci",
+                  "ref": "a1b2c3d",
+                  "at": "2026-12-22T01:00:00Z"
+                },
+                {
+                  "slot": "probe",
+                  "required": true,
+                  "state": "pass",
+                  "proof": true,
+                  "source": "ci",
+                  "ref": "a1b2c3d",
+                  "at": "2026-12-22T01:00:00Z"
+                },
+                {
+                  "slot": "code-read",
+                  "required": true,
+                  "state": "pass",
+                  "proof": true,
+                  "source": "ci",
+                  "ref": "a1b2c3d",
+                  "at": "2026-12-22T01:00:00Z"
+                }
+              ],
+              "failing": null,
+              "aiQuestion": null
+            }
+          ]
+        }
+      }
+    },
+    "Project": {
+      "data": {
+        "project": {
+          "id": "p1",
+          "name": "Đặt lịch phòng khám",
+          "kind": "own",
+          "topic": "booking",
+          "language": "typescript",
+          "stack": "NestJS",
+          "track": "backend",
+          "repoUrl": "https://github.com/vidu/dat-lich",
+          "deployedUrl": "https://dat-lich.vidu.vn",
+          "provedConceptCount": 1,
+          "conceptCount": 3,
+          "currentMilestoneId": "m1",
+          "doneMilestoneCount": 0,
+          "milestoneCount": 3,
+          "createdAt": "2026-12-01T03:00:00Z",
+          "milestones": [],
+          "practisingConceptCount": 1,
+          "lastCiRun": {
+            "runId": "8812",
+            "commit": "a1b2c3d",
+            "passed": true,
+            "at": "2026-12-22T01:00:00Z"
+          },
+          "lastProbeRun": {
+            "runId": "pr1",
+            "url": "https://dat-lich.vidu.vn",
+            "passed": true,
+            "at": "2026-12-22T01:00:00Z",
+            "results": [
+              {
+                "probeId": "health",
+                "conceptId": "c1",
+                "passed": true,
+                "reason": "ok",
+                "facts": []
+              }
+            ]
+          }
+        }
+      }
+    },
+    "ProjectCodeRead": {
+      "data": {
+        "projectCodeRead": {
+          "projectId": "p1",
+          "conceptId": "c1",
+          "location": "src/booking/booking.service.ts#create",
+          "passed": false,
+          "mean": 0.5,
+          "gradedAt": "2026-12-22T01:00:00Z",
+          "question": null,
+          "criteria": [
+            {
+              "criterionId": "k0",
+              "criterion": "Khoá lưu trong cùng giao dịch với lịch hẹn",
+              "level": 1,
+              "verdict": "met",
+              "evidenceQuote": ""
+            },
+            {
+              "criterionId": "k1",
+              "criterion": "Request lặp trả lại đúng kết quả cũ",
+              "level": 1,
+              "verdict": "met",
+              "evidenceQuote": ""
+            },
+            {
+              "criterionId": "k2",
+              "criterion": "Khoá có hạn dùng",
+              "level": 1,
+              "verdict": "met",
+              "evidenceQuote": ""
+            }
+          ]
+        }
+      }
+    },
+    "ProjectCvPreview": {
+      "data": {
+        "projectCvPreview": {
+          "projectId": "p1",
+          "subjectKind": "concept",
+          "subjectId": "c1",
+          "proved": true,
+          "text": "Chống đặt trùng lịch bằng idempotency key lưu cùng giao dịch",
+          "evidence": [
+            {
+              "kind": "ci",
+              "proofForm": "signed",
+              "ref": "a1b2c3d",
+              "at": "2026-12-22T01:00:00Z"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

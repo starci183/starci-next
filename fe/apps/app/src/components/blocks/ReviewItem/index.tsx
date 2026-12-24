@@ -44,12 +44,13 @@ export const ReviewItem = (props: ReviewItemProps) => {
                 panelLabels: useReviewPanelLabels(),
                 title: header?.title ?? t("itemTitle"),
                 crumb: header?.crumb ?? t("itemTitle"),
-                meta: header?.meta,
                 crumbLabel: crumb("label"),
                 profileLabel: crumb("profile"),
                 profileHref: APP_ROUTES.profile,
                 backLabel: t("title"),
                 backHref: APP_ROUTES.reviewQueue,
+                missingTitle: t("itemMissing"),
+                missingBack: t("backToQueue"),
                 decision,
             }}
             on={{
@@ -57,6 +58,8 @@ export const ReviewItem = (props: ReviewItemProps) => {
                 editNote: decision.editNote,
                 approve: decision.approve,
                 giveBack: decision.giveBack,
+                askRevoke: decision.askRevoke,
+                cancelRevoke: decision.cancelRevoke,
                 revoke: decision.revoke,
             }}
         />

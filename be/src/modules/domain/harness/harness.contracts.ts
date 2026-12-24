@@ -78,6 +78,14 @@ export interface HarnessStepRecord {
     readonly run: ReadonlyArray<string>
 }
 
+/** The name a learner reads for one e2e test. */
+export interface HarnessE2eTitle {
+    /** The e2e test id. */
+    readonly id: string
+    /** The title. */
+    readonly title: Localized
+}
+
 /** One stage of a build. */
 export interface HarnessStageRecord {
     /** The stage id. */
@@ -90,6 +98,8 @@ export interface HarnessStageRecord {
     readonly summary: Localized
     /** The e2e test ids of the stage. */
     readonly e2e: ReadonlyArray<string>
+    /** The titles of the e2e tests that have one; absent in a build stored before titles. */
+    readonly e2eTitles?: ReadonlyArray<HarnessE2eTitle>
     /** The guide steps. */
     readonly steps: ReadonlyArray<HarnessStepRecord>
 }
@@ -349,6 +359,8 @@ export interface HarnessTextView {
 export interface HarnessE2eView {
     /** The e2e id. */
     readonly id: string
+    /** The title in the asked locale, null while the content gives none. */
+    readonly title: string | null
     /** The state. */
     readonly state: HarnessProofState
     /** Whether the newest result passed, null when none. */

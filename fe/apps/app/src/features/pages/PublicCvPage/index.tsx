@@ -1,19 +1,24 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { PublicCv, PublicCvMissing } from "@/components/blocks/PublicCv"
+import { readPublicCvHead } from "@/hooks/publicCv/publicCv.server"
+import { publicCvTitleOf } from "@/modules/public-cv-head"
 import type { ReactElement } from "react"
 
 /** What the route hands the page: the segment of the address. */
 type PublicCvPageProps = { readonly slug: string }
 
 /**
- * The document head of a public CV: the generic StarCi head and `noindex` until the owner rules on search engines,
- * so the head never leaks whether a link exists or is private.
+ * The document head of a public CV: the learner's name and the number of verified lines (owner), always `noindex`.
+ * A link that is private or missing, or whose read fails, keeps the generic title, so the head never tells them apart.
  */
-export const publicCvMetadata = async (): Promise<Metadata> => {
+export const publicCvMetadata = async (slug: string, locale: string): Promise<Metadata> => {
     const t = await getTranslations("app.publicCv")
     const robots = { index: false, follow: false }
-    return { title: t("pageTitle"), robots }
+    const head = await readPublicCvHead(slug, locale, t("neutralName"))
+    if (head === undefined) return { title: t("pageTitle"), robots }
+    const description = head.count === 0 ? t("publicLine") : t("verifiedCount", { count: head.count })
+    return { title: { absolute: publicCvTitleOf(t, head.name) }, description, robots }
 }
 
 /**

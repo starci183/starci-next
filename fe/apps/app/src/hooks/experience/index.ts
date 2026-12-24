@@ -1,11 +1,12 @@
 export {
+    EXPERIENCE_TABS,
     SIGNER_ROLES,
     failureCodeOf,
     plainLineOf,
     signerRoleOf,
 } from "./experience.shared"
 export { useExperienceListView } from "./useExperienceListView"
-export type { ExperienceDrafts } from "./useExperienceListView"
+export type { ExperienceDrafts } from "./useExperienceCards"
 export { useExperienceWords } from "./useExperienceWords"
 export type { ExperienceWords } from "./useExperienceWords"
 export { useReviewDecision } from "./useReviewDecision"

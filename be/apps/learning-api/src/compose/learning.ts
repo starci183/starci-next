@@ -15,9 +15,14 @@ import { REVIEW_ERROR_KINDS, REVIEW_MESSAGES, ReviewModule } from "@modules/doma
 import { STREAK_ERROR_KINDS, STREAK_MESSAGES, StreakModule } from "@modules/domain/streak"
 import { JUDGE0_ERROR_KINDS, JUDGE0_MESSAGES, Judge0Module } from "@modules/integrations/judge0"
 import { QDRANT_ERROR_KINDS, QDRANT_MESSAGES } from "@modules/integrations/qdrant"
-import { LearnerEntitlementsProjectionModule } from "@modules/projections/learner-entitlements"
+import {
+    LearnerEntitlementsProjection,
+    LearnerEntitlementsProjectionModule,
+} from "@modules/projections/learner-entitlements"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
+import { CoreDisabledAccountsProjection, CoreDisabledAccountsProjectionModule } from "@modules/projections/core-disabled-accounts"
 import type { LearningApiOptions } from "../learning-api.options"
 
 /**
@@ -25,15 +30,16 @@ import type { LearningApiOptions } from "../learning-api.options"
  * Judge0, review, incidents, streak, paths, harness, hub, progress, notes, and notifications.
  */
 export const learningModules = (options: LearningApiOptions): Array<DynamicModule> => [
+    CoreDisabledAccountsProjectionModule.register({ isGlobal: true }),
     LearnerEntitlementsProjectionModule.register({ isGlobal: true }),
     LessonModule.register({ isGlobal: true }),
     CourseModule.register({ isGlobal: true }),
-    McpModule.register({ isGlobal: true, ...options.mcp }),
+    McpModule.register({ isGlobal: true, ...options.mcp, disabledAccounts: CoreDisabledAccountsProjection }),
     StreakModule.register({ isGlobal: true }),
     PathModule.register({ isGlobal: true }),
-    HarnessModule.register({ isGlobal: true, ...options.harness }),
+    HarnessModule.register({ isGlobal: true, ...options.harness, relay: RelayResultsProjection }),
     HubModule.register({ isGlobal: true }),
-    ProgressModule.register({ isGlobal: true }),
+    ProgressModule.register({ isGlobal: true, entitlement: LearnerEntitlementsProjection }),
     NotificationModule.register({ isGlobal: true }),
     NoteModule.register({ isGlobal: true }),
     PracticeModule.register({ isGlobal: true, ...options.practice, streak: StreakServiceClient }),
@@ -42,6 +48,7 @@ export const learningModules = (options: LearningApiOptions): Array<DynamicModul
         isGlobal: true,
         dailyGradingLimit: options.attempt.dailyGradingLimit,
         coach: AiCoachClient,
+        relayRuns: RelayResultsProjection,
     }),
     IncidentModule.register({ isGlobal: true, ...options.incident }),
     Judge0Module.register({ isGlobal: true, judge0: options.judge0 }),

@@ -4,6 +4,12 @@
  * run through the cli app and boots the api apps in process.
  */
 import { defineTestWorld, type TestWorldApi } from "@starci/test-world"
+import {
+    CAREER_ENTITIES,
+    COMMERCE_ENTITIES,
+    CORE_ENTITIES,
+    IDENTITY_ENTITIES,
+} from "@modules/platform/database/entities"
 import { judge0Fake } from "./fakes/judge0/judge0.client"
 import { openrouterFake } from "./fakes/openrouter/openrouter.client"
 import { payosFake } from "./fakes/payos/payos.client"
@@ -21,13 +27,17 @@ import {
 } from "./test-apps.options"
 import { bootstrap } from "./migrate.client"
 
+/** The entities of every context, so a builder can store its rows through the run's one connection. */
+const WORLD_ENTITIES = [...new Set([...IDENTITY_ENTITIES, ...COMMERCE_ENTITIES, ...CORE_ENTITIES, ...CAREER_ENTITIES])]
+
 const world: TestWorldApi = defineTestWorld({
     stack: ".starcistacks/dev/app",
     stacks: {
-        postgresql: { connections: [{ name: "primary" }] },
+        postgresql: { connections: [{ name: "primary", entities: WORLD_ENTITIES }] },
         mail: {},
         minio: { buckets: [WORLD_BUCKET] },
         qdrant: {},
+        redis: {},
     },
     fakes: {
         payos: payosFake(),

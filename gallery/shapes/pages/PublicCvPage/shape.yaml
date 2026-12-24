@@ -1,0 +1,94 @@
+schema: 2
+kind: page
+title: Trang CV công khai
+area: cv
+source: fe/apps/app/src/app/[locale]/(pages)/(public)/cv/[slug]/page.tsx
+at: /cv/{slug}
+parts:
+  topbar:
+    title: Thanh trên công khai
+    shows: Logo, đổi ngôn ngữ, Đăng nhập.
+    why: Khung công khai.
+    place: frame
+    was:
+      - s1
+    actions:
+      - Đổi ngôn ngữ
+      - Đăng nhập
+  owner:
+    title: Chủ CV và con số
+    shows: Ảnh, tên, số dòng và ngày cập nhật, nút chính Chia sẻ CV, dải số.
+    why: CV của ai, có bao nhiêu dòng đã ký.
+    place: open
+    was:
+      - s2
+    actions:
+      - Chia sẻ CV
+  lines:
+    title: Dòng CV đã ký
+    shows: Danh sách dòng, lọc theo nguồn khi từ 8 dòng, Xem thêm.
+    why: Nội dung chính; mỗi dòng mở được trang xác minh.
+    place: open
+    was:
+      - s3
+      - s6
+    actions:
+      - Lọc theo nguồn
+      - Xác minh
+      - Xem thêm
+  why:
+    title: Vì sao tin được CV này
+    shows: Ba bước và một câu về việc ký.
+    why: Giải thích phụ, đọc khi cần.
+    place: accordion
+    answer: Luyện xong · AI chấm · Thầy ký
+    was:
+      - s4
+  foot:
+    title: Chân trang xác minh
+    shows: Câu về mã xác minh và liên kết tạo CV của bạn.
+    why: Lời nhắn cuối trang.
+    place: frame
+    was:
+      - s5
+    actions:
+      - Tạo CV của bạn
+shapes:
+  cv:
+    title: CV của một người
+    has:
+      - topbar
+      - owner
+      - lines
+      - why
+      - foot
+    loading: true
+    at: /cv/an
+    data: cv/public-cv-page-cv
+considered:
+  - option: Phần "Vì sao tin được" đóng thành một hàng nói ba bước
+    chosen: true
+    why: Ba thẻ trắng chỉ để đọc; người đã tin thì không cần, người muốn biết bấm một lần.
+  - option: Giữ bố cục đã duyệt trên canvas
+    chosen: true
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Vẽ bộ lọc thành nhóm chip như canvas
+    chosen: false
+    why: 'Theo quyết định của điều phối ngày 20/11: bộ lọc một danh sách là Grammar Tabs kind="filter"
+      có số đếm; chip chỉ dành cho giá trị của biểu mẫu'
+  - option: Hiện bộ lọc Mọi nguồn theo số dòng
+    chosen: false
+    why: "Quy tắc đã chọn: hiện Mọi nguồn khi các dòng của CV đến từ hai nguồn trở lên, vì lọc một nguồn
+      chỉ cho ra đúng danh sách cũ. Khung 4 dòng của canvas và CV 3 dòng của seed (Dự án và
+      Essentials) đều có bộ lọc vì lý do đó."
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:51.504Z
+      shots:
+        cv.1440: 00b13096e2bc8f992f8e7a865c8c0bb65bbbc17d4a13fb1d179864faab4f6b7d
+        cv.390: fe6d29d5982f0a3f81384457268deb88a8db9179d2ca0a071e4116d880a742aa
+      findings: []

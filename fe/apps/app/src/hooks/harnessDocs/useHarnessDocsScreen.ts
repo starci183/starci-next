@@ -3,12 +3,13 @@
 import type { PageHeaderContent } from "@starci/grammar/common"
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
+import { pageNoticesOf } from "@/hooks/harnessPage"
 import { harnessHeaderOf, useHarnessCommonLabels } from "@/hooks/harness"
-import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessDocsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { harnessDocPath } from "@/modules/routes"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { HARNESS_ROUTES, harnessDocPath } from "@/modules/routes"
+import type { DataSlot, SlotLabels, HarnessPageEmpty, HarnessPageFailure } from "@/modules/types"
 
 /** One article of part 3 as the list draws it. */
 export type HarnessDocItemView = {
@@ -22,6 +23,8 @@ export type HarnessDocItemView = {
 export type HarnessDocsLabels = {
     readonly listTitle: string
     readonly empty: string
+    readonly noMatch: string
+    readonly backLabel: string
     readonly filterLabel: string
     readonly filterPlaceholder: string
     readonly clearLabel: string
@@ -36,6 +39,9 @@ type HarnessDocsScreenProps = {
         readonly slotLabels: SlotLabels
         readonly labels: HarnessDocsLabels
         readonly query: string
+        readonly backHref: string
+        readonly pageNotice: HarnessPageFailure | undefined
+        readonly pageEmpty: HarnessPageEmpty | undefined
     }
 
 /** The list of articles of part 3. */
@@ -62,6 +68,19 @@ export const useHarnessDocsScreen = (): HarnessDocsScreen => {
     const [query, setQuery] = useState("")
     const needle = query.trim().toLowerCase()
     useDocumentTitle(t("title"))
+    const slot = settledListSlot(mapSlot(slotOfSwr(read), (docs) =>
+        docs
+            .filter((doc) => needle === "" || `${doc.title} ${doc.summary}`.toLowerCase().includes(needle))
+            .map((doc): HarnessDocItemView => ({
+                slug: doc.slug,
+                title: doc.title.replaceAll("`", ""),
+                summary: doc.summary.replaceAll("`", ""),
+                href: harnessDocPath(doc.slug),
+            })),
+    ))
+    const labelsForSlot = slotLabels(t("empty"), { title: t("errorTitle"), text: t("errorText") })
+    const back = { label: t("backToHub"), href: HARNESS_ROUTES.hub }
+    const notices = pageNoticesOf(slot, labelsForSlot, () => void read.mutate(), back, needle !== "")
     return {
         props: {
             header: harnessHeaderOf(common, {
@@ -70,26 +89,21 @@ export const useHarnessDocsScreen = (): HarnessDocsScreen => {
                 description: t("description"),
                 trail: [],
             }),
-            slot: mapSlot(slotOfSwr(read), (docs) =>
-                docs
-                    .filter((doc) => needle === "" || `${doc.title} ${doc.summary}`.toLowerCase().includes(needle))
-                    .map((doc): HarnessDocItemView => ({
-                        slug: doc.slug,
-                        title: doc.title.replaceAll("`", ""),
-                        summary: doc.summary.replaceAll("`", ""),
-                        href: harnessDocPath(doc.slug),
-                    })),
-            ),
+            slot,
             placeholder: HARNESS_DOCS_PLACEHOLDER,
-            slotLabels: slotLabels(t("empty"), { title: t("errorTitle"), text: t("errorText") }),
+            slotLabels: labelsForSlot,
+            ...notices,
             labels: {
                 listTitle: t("listTitle"),
-                empty: needle === "" ? t("empty") : t("noMatch"),
+                empty: t("empty"),
+                noMatch: t("noMatch"),
+                backLabel: t("backToHub"),
                 filterLabel: t("filterLabel"),
                 filterPlaceholder: t("filterPlaceholder"),
                 clearLabel: t("clearLabel"),
             },
             query,
+            backHref: HARNESS_ROUTES.hub,
         },
         on: { retry: () => void read.mutate(), search: setQuery },
     }

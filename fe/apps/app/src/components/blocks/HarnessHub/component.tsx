@@ -1,5 +1,5 @@
 import { Page, Section, Select, Stack, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
-import { SlotView } from "@starci-next/ui"
+import { AgentsGlyph, SlotView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type HarnessPart, type HarnessTool, type SlotLabels } from "@/modules/types"
 
 /** One part row in the harness hub list. */
@@ -30,6 +30,7 @@ export interface HarnessHubView {
 export interface HarnessHubLabels {
     readonly figuresLabel: string
     readonly partsTitle: string
+    readonly partDone: string
     readonly toolTitle: string
     readonly toolDescription: string
     readonly empty: string
@@ -79,13 +80,13 @@ interface HubBodyProps {
 }
 
 /** One part as a list row: its number, what it holds and where the learner stands in it. */
-const rowOf = (row: HarnessPartRowView, index: number): ListRowData => ({
+const rowOf = (row: HarnessPartRowView, index: number, labels: HarnessHubLabels): ListRowData => ({
     id: row.id,
     title: row.title,
     description: row.description,
     leading: { position: index + 1 },
-    badges: [{ label: row.progress, tone: row.isDone ? "success" : "muted" }],
-    meta: { text: row.topics },
+    ...(row.isDone ? { badges: [{ label: labels.partDone, state: "done" }] as const } : {}),
+    meta: { text: [row.progress, row.topics].filter((part) => part !== "").join(" · ") },
     href: row.href,
 })
 
@@ -106,9 +107,8 @@ const HubBody = (props: HubBodyProps) => (
             kind="list"
             title={props.hub.props.labels.partsTitle}
             headingLevel={2}
-            count={props.view.parts.length}
             isLoading={props.isLoading}
-            items={props.view.parts.map((part, index) => rowOf(part, index))}
+            items={props.view.parts.map((part, index) => rowOf(part, index, props.hub.props.labels))}
             empty={props.hub.props.labels.empty}
         />
     </Stack>
@@ -121,32 +121,42 @@ const HubBody = (props: HubBodyProps) => (
 export const HarnessHubBase = (props: HarnessHubBaseProps) => {
     const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
     return (
-        <Page header={props.props.header} isLoading={isLoading}>
+        <Page measure="reading" header={props.props.header} isLoading={isLoading}>
             <Stack gap="region">
                 <SlotView
                     slot={props.props.slot}
                     placeholder={props.props.placeholder}
                     labels={props.props.slotLabels}
+                    emptyIconSource={AgentsGlyph}
                     onRetry={props.on.retry}
                     render={(view, loading) => <HubBody view={view} hub={props} isLoading={loading} />}
                 />
                 <Section
-                    title={props.props.labels.toolTitle}
-                    headingLevel={2}
-                    caption={props.props.labels.toolDescription}
+                    kind="list"
+                    layout="settings"
+                    ariaLabel={props.props.labels.toolTitle}
                     isLoading={isLoading}
-                >
-                    <Select
-                        label={props.props.common.toolLabel}
-                        isLabelHidden
-                        appearance="compact"
-                        options={props.props.toolOptions}
-                        value={props.props.tool}
-                        onValueChange={(tool) => {
-                            if (tool !== null) props.on.chooseTool(tool)
-                        }}
-                    />
-                </Section>
+                    empty={null}
+                    items={[
+                        {
+                            id: "tool",
+                            title: props.props.labels.toolTitle,
+                            description: props.props.labels.toolDescription,
+                            control: (
+                                <Select
+                                    label={props.props.common.toolLabel}
+                                    isLabelHidden
+                                    appearance="compact"
+                                    options={props.props.toolOptions}
+                                    value={props.props.tool}
+                                    onValueChange={(tool) => {
+                                        if (tool !== null) props.on.chooseTool(tool)
+                                    }}
+                                />
+                            ),
+                        },
+                    ]}
+                />
             </Stack>
         </Page>
     )
