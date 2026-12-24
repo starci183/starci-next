@@ -808,6 +808,8 @@
             }
         },
         "paths": {
+            "crumbLearn": "Học",
+            "trailLabel": "Vị trí trang",
             "pageTitle": "Mục tiêu",
             "title": "Bạn học để làm được gì?",
             "description": "Chọn một đích. StarCi xếp bài Essentials, dự án và hồ sơ & CV theo thứ tự; các phần vẫn học riêng được.",
@@ -829,7 +831,6 @@
                 "checksTitle": "Cách tính là xong",
                 "checksNote": "Mỗi mục cần bằng chứng đã xác minh (AI chấm, thầy ký), trừ mục bạn tự báo.",
                 "stagesTitle": "Các chặng",
-                "timeline": "Các chặng của lộ trình",
                 "close": "Đóng"
             },
             "switchConfirm": {
@@ -862,7 +863,6 @@
             "noneBody": "Sự cố gắn với bài Essentials sẽ mở dần. Học bài trước, sự cố sẽ hiện ở đây khi sẵn sàng.",
             "noneAction": "Đi tới Essentials",
             "open": "Sẵn sàng",
-            "cta": "Mở sự cố",
             "meta": "{difficulty} · {minutes} phút",
             "crumbLearn": "Học",
             "trailLabel": "Vị trí trang",
@@ -1141,7 +1141,7 @@
                     "CI được GitHub xác nhận (OIDC), probe của server hoặc AI đọc code đạt thì concept thành Đã chứng minh."
                 ],
                 "ciTitle": "CI GitHub",
-                "ciText": "Chỉ ký bằng bí mật dự án thì test và e2e vẫn là đang luyện. GitHub xác nhận lần chạy (OIDC) thì mới chứng minh.",
+                "ciText": "Chỉ ký bằng bí mật CI thì test và e2e vẫn là đang luyện. GitHub xác nhận lần chạy (OIDC) thì mới chứng minh.",
                 "ciLink": "Mở dự án để nối CI",
                 "conceptState": {
                     "todo": "Chưa bắt đầu",
@@ -1672,7 +1672,7 @@
             "connectAiTitle": "Kết nối Claude, Codex, ChatGPT",
             "connectAiText": "Địa chỉ MCP, mã truy cập và lệnh cho từng công cụ.",
             "connectAiAction": "Mở trang kết nối",
-            "metaDevices": "{count} / {limit} máy · {plan} · {text}",
+            "metaDevices": "{count}/{limit} máy · {plan} · {text}",
             "planFree": "Gói miễn phí",
             "planPremium": "Premium",
             "captionFree": "Gói miễn phí nối được {limit} máy. Premium nối được tối đa {premium} máy.",
@@ -1916,8 +1916,8 @@
                 "description": "Tải source mẫu sơ sài, làm theo từng chặng và xem e2e chuyển xanh dần.",
                 "listTitle": "Các build",
                 "empty": "Chưa có build nào",
-                "practising": "{n} / {total} chặng đã chạy",
-                "proved": "{n} / {total} chặng đã chứng minh",
+                "practising": "{n}/{total} chặng đã chạy",
+                "proved": "{n}/{total} chặng đã chứng minh",
                 "noMatch": "Không có build nào ở trạng thái này",
                 "filterLabel": "Lọc theo trạng thái",
                 "filter": {
@@ -1935,8 +1935,8 @@
             "build": {
                 "title": "Build",
                 "missing": "Không tìm thấy build này",
-                "e2e": "e2e {passed} / {total}",
-                "count": "{passed} / {total}",
+                "e2e": "e2e {passed}/{total}",
+                "count": "{passed}/{total}",
                 "position": "Chặng {n} trên {total}",
                 "stagesTitle": "Các chặng",
                 "pullLabel": "Tải source mẫu",
@@ -1987,7 +1987,7 @@
                 "neverTitle": "Chưa kiểm máy lần nào",
                 "failing": "Chưa đạt điều kiện: {title}",
                 "allPassed": "Máy đã đạt đủ {total} điều kiện",
-                "somePassed": "Máy đạt {passed} / {total} điều kiện",
+                "somePassed": "Máy đạt {passed}/{total} điều kiện",
                 "alsoFailingTitle": "Điều kiện khác chưa đạt",
                 "runLabel": "Chạy lệnh này để kiểm máy",
                 "runAgainLabel": "Chạy lại để kiểm tra",
@@ -2023,7 +2023,7 @@
             "guide": {
                 "title": "Hướng dẫn",
                 "missing": "Không tìm thấy hướng dẫn này",
-                "probesSummary": "{passed} / {total} đạt",
+                "probesSummary": "{passed}/{total} đạt",
                 "fix": "Xem cách sửa",
                 "failing": "Chưa đạt điều kiện: {title}",
                 "ranAt": "Chạy lúc {when}",
@@ -2212,7 +2212,7 @@
                 "accepted": "Bài Accepted",
                 "streak": "Chuỗi ngày",
                 "verified": "Kinh nghiệm xác minh",
-                "verifiedUnit": "/ {min}",
+                "verifiedUnit": "/{min}",
                 "progressLink": "Xem tiến độ",
                 "experienceLink": "Mở Kinh nghiệm"
             }
@@ -2304,7 +2304,7 @@
             "firstVisit": {
                 "title": "Chưa có gì để đo, và đó là bình thường",
                 "start": "Bắt đầu",
-                "text": "Mọi con số ở đây là việc bạn làm thật. Học một bài, luyện một bài hoặc ôn một thẻ là có số đầu tiên.",
+                "text": "Mọi con số ở đây là việc bạn làm thật. Học một bài là có số đầu tiên.",
                 "practice": {
                     "title": "Luyện code",
                     "text": "Làm bài đầu tiên"
@@ -2526,8 +2526,8 @@
                 "checkMachine": "Máy của bạn đang kết nối, relay đang chạy",
                 "checkMet": "Đã đủ",
                 "checkUnmet": "Chưa đủ",
-                "matrix": "Bước × loại lỗi",
-                "step": "Bước",
+                "matrix": "Loại lỗi × bước",
+                "fault": "Loại lỗi",
                 "submit": "Chấm trên máy tôi",
                 "resubmit": "Chấm lại",
                 "reasonNoRun": "Chạy các ca trước khi nộp.",
@@ -2673,7 +2673,7 @@
                 "outcomeCase": "Ca: {title}",
                 "explainerAlt": "Sơ đồ giải thích {title}",
                 "labTitle": "Bài lab trên máy bạn",
-                "labFigure": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
+                "labFigure": "{green}/{total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}}",
                 "labMeta": "{services} service · {happy} ca bình thường · {unhappy} ca sự cố",
                 "labMore": "+ {count} ca",
                 "labStart": "Bắt đầu cài đặt",
@@ -2719,8 +2719,8 @@
                 "resetWarning": "File của bạn không mất: relay cất nó sang nhánh cua-toi-luu-{caseId} trước khi đổi.",
                 "happyIntro": "Code ban đầu còn sai vài chỗ nhỏ, kể cả ở ca bình thường. Chạy từng ca, xem điều nào còn đỏ, sửa nhỏ trong file của bạn rồi chạy lại tới khi mọi ca đều qua.",
                 "unhappyIntro": "Mỗi ca là một câu hỏi đào sâu mà Thầy StarCi hay hỏi tiếp. Bạn chạy ca, xem điều kiện nào chưa đạt, sửa file rồi chạy lại cho tới khi qua. Qua ca này thì ca sau mới mở.",
-                "happyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì ca sự cố đầu tiên mở",
-                "unhappyProgress": "{green} / {total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · ca nào qua thì Tổng kết kể thêm ca đó",
+                "happyProgress": "{green}/{total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · qua cả {total} ca thì ca sự cố đầu tiên mở",
+                "unhappyProgress": "{green}/{total} ca qua{assisted, plural, =0 {} other { · # có trợ giúp}} · ca nào qua thì Tổng kết kể thêm ca đó",
                 "timeline": {
                     "title": "Chuyện vừa xảy ra",
                     "kind": {
@@ -2937,7 +2937,7 @@
             "seeMap": "Xem trên bản đồ",
             "mapCluster": "Nhóm",
             "mapStep": "Bậc {step}",
-            "mapCount": "{ready} / {total} có bài",
+            "mapCount": "{ready}/{total} có bài",
             "mapUnlocks": "Mở ra",
             "mapNone": "Không có",
             "mapOpen": "Vào bài",

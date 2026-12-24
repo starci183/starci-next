@@ -32,11 +32,12 @@ export type HarnessPartRowView = {
     readonly href: string
 }
 
-/** One figure of the ribbon: what it measures and its value. */
+/** One figure of the ribbon: what it measures, its value and the total it counts towards ("/3"). */
 export type HarnessFigureView = {
     readonly id: string
     readonly term: string
     readonly value: string
+    readonly unit?: string
 }
 
 /** The hub as drawn: the ribbon of figures and the three parts. */
@@ -119,9 +120,9 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
         const use = part("use")
         return {
             figures: [
-                { id: "builds", term: t("figures.builds"), value: `${build?.done ?? 0} / ${build?.total ?? 0}` },
+                { id: "builds", term: t("figures.builds"), value: String(build?.done ?? 0), unit: `/${build?.total ?? 0}` },
                 { id: "practising", term: t("figures.practising"), value: String(build?.practising ?? 0) },
-                { id: "checks", term: t("figures.checks"), value: `${use?.done ?? 0} / ${use?.total ?? 0}` },
+                { id: "checks", term: t("figures.checks"), value: String(use?.done ?? 0), unit: `/${use?.total ?? 0}` },
             ],
             parts: hub.map((each) =>
                 hubPartRowOf(

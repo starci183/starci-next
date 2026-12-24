@@ -9,7 +9,6 @@ export const useIncidentWords = (): IncidentWords => {
     const lessons = useTranslations("app.essentials")
     return {
         open: t("open"),
-        cta: t("cta"),
         difficulty: {
             foundation: lessons("difficulty.foundation"),
             intermediate: lessons("difficulty.intermediate"),

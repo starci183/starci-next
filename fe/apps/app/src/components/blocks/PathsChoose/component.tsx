@@ -47,6 +47,10 @@ export interface PathsSwitchConfirmLabels {
 
 /** The fixed words of the page. */
 export type PathsLabels = {
+    /** The trail: the menu entry this page stands under, and the page. */
+    readonly crumbLearn: string
+    readonly trailLabel: string
+    readonly pageTitle: string
     readonly empty: string
     /** The one way on from a catalog with no path. */
     readonly emptyAction: string
@@ -107,7 +111,17 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
     const refusal = status === "" ? null : <Alert tone="negative" title={status} />
     return (
         <Page
-            header={{ title: labels.intro.title, description: labels.intro.description, breadcrumbs: "root" }}
+            header={{
+                title: labels.intro.title,
+                description: labels.intro.description,
+                breadcrumbs: {
+                    label: labels.trailLabel,
+                    items: [
+                        { id: "learn", label: labels.crumbLearn, href: props.props.homeHref },
+                        { id: "paths", label: labels.pageTitle },
+                    ],
+                },
+            }}
             isLoading={isLoading}
         >
             <SlotView

@@ -147,7 +147,9 @@ const Regions = (screen: HarnessUseBaseProps) => {
                 onRetry={on.retryGuides}
                 render={(view, isLoading) => <GuidesRegion view={view} isLoading={isLoading} screen={screen} />}
             />
-            <Link href={data.trialsHref}>{data.labels.trialsLink}</Link>
+            <Link href={data.trialsHref} variant="head">
+                {data.labels.trialsLink}
+            </Link>
         </>
     )
 }

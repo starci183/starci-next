@@ -325,7 +325,8 @@ export type LabSubmitLabels = {
     readonly checkMet: string
     readonly checkUnmet: string
     readonly matrix: string
-    readonly step: string
+    /** The head of the column that names the faults. */
+    readonly fault: string
     readonly submit: string
     readonly resubmit: string
     readonly graded: string

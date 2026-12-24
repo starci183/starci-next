@@ -18,6 +18,7 @@ export interface HarnessFigureView {
     readonly id: string
     readonly term: string
     readonly value: string
+    readonly unit?: string
 }
 
 /** Resolved view data inside the hub slot. */
@@ -101,6 +102,7 @@ const HubBody = (props: HubBodyProps) => (
                 id: figure.id,
                 term: figure.term,
                 value: figure.value,
+                ...(figure.unit === undefined ? {} : { unit: figure.unit }),
             }))}
         />
         <Section

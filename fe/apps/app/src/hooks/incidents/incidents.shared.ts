@@ -7,7 +7,6 @@ export type IncidentWords = {
     /** The badge of a lesson whose incident is written. */
     readonly open: string
     /** The words of the action that opens an authored incident. */
-    readonly cta: string
     /** The spoken names of the lesson difficulties. */
     readonly difficulty: Readonly<Record<string, string>>
     /** The line under a lesson: its difficulty and its minutes. */
@@ -30,7 +29,6 @@ export const incidentGroupsOf = (rows: IncidentRows, words: IncidentWords): Read
                 badge: words.open,
                 badgeTone: "success" as const,
                 href: APP_ROUTES.essentials,
-                cta: words.cta,
             })),
         }
     })

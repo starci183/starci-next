@@ -35,7 +35,7 @@ const SecretRotate = ({ labels, busy, on }: Pick<ProjectStatusProps, "labels" | 
         confirmLabel={labels.rotateConfirm}
         cancelLabel={labels.cancel}
         trigger={
-            <Button variant="border" isPending={busy.isRotating}>
+            <Button variant="danger" isPending={busy.isRotating}>
                 {busy.isRotating ? labels.rotating : labels.rotate}
             </Button>
         }

@@ -808,6 +808,8 @@
             }
         },
         "paths": {
+            "crumbLearn": "Learn",
+            "trailLabel": "Page location",
             "pageTitle": "Goals",
             "title": "What do you want to be able to do?",
             "description": "Pick a target. StarCi orders Essentials lessons, projects and your profile and CV; every part still works alone.",
@@ -829,7 +831,6 @@
                 "checksTitle": "How done is counted",
                 "checksNote": "Each item needs verified evidence (the AI grades, the teacher signs), except the ones you report yourself.",
                 "stagesTitle": "Stages",
-                "timeline": "The stages of this path",
                 "close": "Close"
             },
             "switchConfirm": {
@@ -862,7 +863,6 @@
             "noneBody": "Incidents tied to Essentials lessons open one by one. Learn a lesson first; its incident shows here once it is ready.",
             "noneAction": "Go to Essentials",
             "open": "Ready",
-            "cta": "Open incident",
             "meta": "{difficulty} · {minutes} min",
             "crumbLearn": "Learn",
             "trailLabel": "Page location",
@@ -1141,7 +1141,7 @@
                     "GitHub-attested CI (OIDC), a server probe or a passing AI code read turns the concept into Proved."
                 ],
                 "ciTitle": "GitHub CI",
-                "ciText": "Signed with the project secret alone, tests and e2e are practice. They prove only when GitHub confirms the run (OIDC).",
+                "ciText": "Signed with the CI secret alone, tests and e2e are practice. They prove only when GitHub confirms the run (OIDC).",
                 "ciLink": "Open the project to connect CI",
                 "conceptState": {
                     "todo": "Not started",
@@ -1578,7 +1578,7 @@
                 "failed": "This experience could not be claimed."
             },
             "claimText": "{accepted, plural, one {# problem} other {# problems}} Accepted, experience not claimed yet",
-            "noteVerified": "Signed by {role} on {date}",
+            "noteVerified": "Signed on {date} · {role}",
             "noteSent": "Sent {date} · reply due {due}",
             "noteGraded": "Graded {date}",
             "noteReturned": "Returned {date}",
@@ -1672,12 +1672,12 @@
             "connectAiTitle": "Connect Claude, Codex, ChatGPT",
             "connectAiText": "The MCP address, the access tokens and the commands for each tool.",
             "connectAiAction": "Open the connect page",
-            "metaDevices": "{count} / {limit} machines · {plan} · {text}",
+            "metaDevices": "{count}/{limit} machines · {plan} · {text}",
             "planFree": "Free plan",
             "planPremium": "Premium",
             "captionFree": "The free plan pairs {limit, plural, one {# machine} other {# machines}}. Premium pairs up to {premium}.",
             "captionLeft": "{left, plural, one {# place} other {# places}} left. Premium pairs up to {limit} machines.",
-            "captionFull": "All {limit} machines are paired. Revoke one to pair another.",
+            "captionFull": "You have paired {limit} of {limit} machines. Revoke one to pair another.",
             "pairedAt": "{platform} · paired {paired}",
             "copy": "Copy",
             "copied": "Copied",
@@ -1916,8 +1916,8 @@
                 "description": "Pull a rough starter, follow it stage by stage and watch the e2e turn green.",
                 "listTitle": "Builds",
                 "empty": "There are no builds yet",
-                "practising": "{n} / {total} stages run",
-                "proved": "{n} / {total} stages proved",
+                "practising": "{n}/{total} stages run",
+                "proved": "{n}/{total} stages proved",
                 "noMatch": "No build in this state",
                 "filterLabel": "Filter by state",
                 "filter": {
@@ -1935,8 +1935,8 @@
             "build": {
                 "title": "Build",
                 "missing": "This build was not found",
-                "e2e": "e2e {passed} / {total}",
-                "count": "{passed} / {total}",
+                "e2e": "e2e {passed}/{total}",
+                "count": "{passed}/{total}",
                 "position": "Stage {n} of {total}",
                 "stagesTitle": "Stages",
                 "pullLabel": "Pull the starter source",
@@ -1987,7 +1987,7 @@
                 "neverTitle": "This machine has not been checked yet",
                 "failing": "Not met: {title}",
                 "allPassed": "This machine meets all {total} conditions",
-                "somePassed": "This machine meets {passed} / {total} conditions",
+                "somePassed": "This machine meets {passed}/{total} conditions",
                 "alsoFailingTitle": "Other conditions not met",
                 "runLabel": "Run this to check your machine",
                 "runAgainLabel": "Run it again to check",
@@ -2023,7 +2023,7 @@
             "guide": {
                 "title": "Guide",
                 "missing": "This guide was not found",
-                "probesSummary": "{passed} / {total} passed",
+                "probesSummary": "{passed}/{total} passed",
                 "fix": "See how to fix it",
                 "failing": "Not met: {title}",
                 "ranAt": "Run {when}",
@@ -2110,7 +2110,7 @@
             },
             "cv": {
                 "title": "Verified CV",
-                "signed": "Signed by {role} on {date}",
+                "signed": "Signed on {date} · {role}",
                 "empty": "Finish an Essentials lesson, a Harness build, a project or a Practice pattern to get the first one. A CV line only exists once the teacher signs it.",
                 "part": {
                     "essentials": "Essentials",
@@ -2212,7 +2212,7 @@
                 "accepted": "Accepted problems",
                 "streak": "Day streak",
                 "verified": "Verified experience",
-                "verifiedUnit": "/ {min}",
+                "verifiedUnit": "/{min}",
                 "progressLink": "See progress",
                 "experienceLink": "Open Experience"
             }
@@ -2304,7 +2304,7 @@
             "firstVisit": {
                 "title": "Nothing to measure yet, and that is normal",
                 "start": "Start",
-                "text": "Every number here is work you really did. Study a lesson, solve a problem or review a card and the first one appears.",
+                "text": "Every number here is work you really did. Study a lesson and the first one appears.",
                 "practice": {
                     "title": "Practice",
                     "text": "Solve your first problem"
@@ -2526,8 +2526,8 @@
                 "checkMachine": "Your machine is connected and the relay is running",
                 "checkMet": "Met",
                 "checkUnmet": "Not yet",
-                "matrix": "Step × failure",
-                "step": "Step",
+                "matrix": "Failure × step",
+                "fault": "Failure",
                 "submit": "Grade on my machine",
                 "resubmit": "Grade again",
                 "reasonNoRun": "Run the cases before you submit.",
@@ -2673,7 +2673,7 @@
                 "outcomeCase": "Case: {title}",
                 "explainerAlt": "Diagram explaining {title}",
                 "labTitle": "The lab on your machine",
-                "labFigure": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}}",
+                "labFigure": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}}",
                 "labMeta": "{services} services · {happy} normal cases · {unhappy} failure cases",
                 "labMore": "+ {count, plural, one {# case} other {# cases}}",
                 "labStart": "Start the setup",
@@ -2719,8 +2719,8 @@
                 "resetWarning": "Your file is not lost: the relay keeps it on the branch cua-toi-luu-{caseId} before it changes anything.",
                 "happyIntro": "The starting code is wrong in a few small places, the normal cases included. Run each case, see which check is still red, make a small fix in your file and run again until every case passes.",
                 "unhappyIntro": "Each case is a follow-up an interviewer would throw at you. Run it, see what is not right yet, edit your file and run it again until it passes. The next case opens when the one before it passes.",
-                "happyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the first failure case",
-                "unhappyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · the recap tells each case you pass",
+                "happyProgress": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the first failure case",
+                "unhappyProgress": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}} · the recap tells each case you pass",
                 "timeline": {
                     "title": "What just happened",
                     "kind": {
@@ -2937,7 +2937,7 @@
             "seeMap": "See them on the map",
             "mapCluster": "Group",
             "mapStep": "Step {step}",
-            "mapCount": "{ready} / {total} ready",
+            "mapCount": "{ready}/{total} ready",
             "mapUnlocks": "Unlocks",
             "mapNone": "None",
             "mapOpen": "Open lesson",

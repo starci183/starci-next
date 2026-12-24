@@ -90,6 +90,7 @@ const FirstVisit = (props: ViewSectionProps) => {
         description: props.labels.firstVisitText,
         actionLabel: props.labels.firstVisitAction,
         actionHref: props.labels.firstVisitHref,
+        actionEndArrow: true,
     }
     return (
         <Stack gap="region">
