@@ -12,7 +12,7 @@ import {
     type BreadcrumbItem,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { SlotView, TickGlyph } from "@starci-next/ui"
+import { SlotView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 /** The drawings of the checkout result: what the server says about the order, that it cannot be found, or that the reader must sign in to ask. */
@@ -40,7 +40,9 @@ export interface ResultView {
     /** The crumb of the order ("Order STARCI 8F2K41"), or undefined when no order is named. */
     readonly orderCrumb: string | undefined
     readonly facts: ReadonlyArray<ResultFact>
+    /** The way on, drawn inside the notice that says why it is needed. */
     readonly commit: ResultAction | undefined
+    /** The way back while the state asks nothing of the reader, drawn under the notice. */
     readonly neutral: ResultAction | undefined
 }
 
@@ -94,12 +96,13 @@ interface ResultBodyProps extends ResultNoticeProps {
 }
 
 /**
- * The state of the order, in the drawing its answer asks for: waiting turns, a paid order is the good news, a failed or overdue
- * one is bad news in content that was read, and an order that cannot be shown says why, with the way out inside the notice.
+ * The state of the order, in the drawing its answer asks for: waiting turns, a paid order is a result, a failed or overdue one is
+ * bad news in content that was read, and an order that cannot be shown says why. The way on stands inside the notice.
  */
 const ResultNotice = (props: ResultNoticeProps) => {
     const { view, isLoading } = props
     const way = view.commit === undefined ? {} : { actionLabel: view.commit.label, actionHref: view.commit.href }
+    const action = view.commit === undefined ? {} : { action: view.commit }
     switch (props.shape) {
         case "verifying":
             return (
@@ -116,15 +119,11 @@ const ResultNotice = (props: ResultNoticeProps) => {
                 </Stack>
             )
         case "active":
-            return view.commit === undefined ? (
-                <EmptyNotice isAllClear message={view.title} description={view.body} />
-            ) : (
-                <EmptyNotice media={{ icon: TickGlyph }} message={view.title} description={view.body} {...way} />
-            )
+            return <Alert tone="affirmative" title={view.title} description={view.body} {...action} />
         case "failed":
-            return <Alert tone="negative" title={view.title} description={view.body} />
+            return <Alert tone="negative" title={view.title} description={view.body} {...action} />
         case "expired":
-            return <Alert tone="cautionary" title={view.title} description={view.body} />
+            return <Alert tone="cautionary" title={view.title} description={view.body} {...action} />
         case "notFound":
             return (
                 <EmptyNotice
@@ -150,33 +149,16 @@ const ResultNotice = (props: ResultNoticeProps) => {
     }
 }
 
-/** Whether the way out stands inside the notice itself, so the body draws no second button. */
-const isActionInNotice = (shape: CheckoutResultShape): boolean =>
-    shape === "active" || shape === "notFound" || shape === "signedOut"
-
-const ResultActions = (props: Pick<ResultNoticeProps, "shape" | "view">) => {
-    const { view } = props
-    if (isActionInNotice(props.shape)) return null
-    return (
-        <Cluster gap="inline" wrap>
-            {view.commit === undefined ? null : (
-                <Button variant="primary" href={view.commit.href}>
-                    {view.commit.label}
-                </Button>
-            )}
-            {view.neutral === undefined ? null : (
-                <Button variant="border" href={view.neutral.href}>
-                    {view.neutral.label}
-                </Button>
-            )}
-        </Cluster>
-    )
-}
-
 const ResultBody = (props: ResultBodyProps) => (
     <Stack gap="section">
         <ResultNotice shape={props.shape} view={props.view} isLoading={props.isLoading} />
-        <ResultActions shape={props.shape} view={props.view} />
+        {props.view.neutral === undefined ? null : (
+            <Cluster gap="inline" wrap>
+                <Button variant="border" href={props.view.neutral.href}>
+                    {props.view.neutral.label}
+                </Button>
+            </Cluster>
+        )}
         {props.view.facts.length > 0 ? (
             <Section ariaLabel={props.factsLabel} isLoading={props.isLoading}>
                 <DescriptionList

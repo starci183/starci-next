@@ -127,7 +127,7 @@ export const PracticeWorkSide = (props: PracticeWorkSideProps) => {
                 value={state.code}
                 onLanguage={on.language}
                 onChange={on.write}
-                onReset={on.reset}
+                onReset={on.askReset}
                 isLoading={props.isLoading}
             />
             <PracticeResult

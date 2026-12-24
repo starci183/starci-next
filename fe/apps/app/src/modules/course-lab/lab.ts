@@ -123,11 +123,11 @@ export const defaultPathOf = (lab: CourseLabRead, faulty: ReadonlyArray<CourseLa
     return learnerPath ?? faultyPath ?? paths[0] ?? ""
 }
 
-/** One boot stage: the one the machine reported, or a waiting one for what it has not reached. */
+/** One boot stage: the one the machine reported, or one not run yet for what it has not reached. */
 const stageOf = (id: string, lab: CourseLabRead, words: CourseLabWords): LabStageView => {
     const reported = lab.boot.find((each) => each.stage === id)
     const state = (() => {
-        if (reported === undefined) return "waiting" as const
+        if (reported === undefined) return "notRun" as const
         if (reported.status === "done") return "done" as const
         return reported.status === "failed" ? ("error" as const) : ("running" as const)
     })()
@@ -141,7 +141,7 @@ const stageOf = (id: string, lab: CourseLabRead, words: CourseLabWords): LabStag
 }
 
 /**
- * The boot of a run the machine has not reported yet: every stage waiting, or, once the learner pressed start, the first one running. The
+ * The boot of a run the machine has not reported yet: no stage run yet, or, once the learner pressed start, the first one running. The
  * last run's times never stand in for this one's.
  */
 const freshBootOf = (machine: string, words: CourseLabWords, isStarting: boolean): LabBootView => ({
@@ -149,7 +149,7 @@ const freshBootOf = (machine: string, words: CourseLabWords, isStarting: boolean
     stages: BOOT_STAGE_IDS.map((id, index) => ({
         id,
         label: words.stage(id),
-        state: isStarting && index === 0 ? ("running" as const) : ("waiting" as const),
+        state: isStarting && index === 0 ? ("running" as const) : ("notRun" as const),
         duration: "",
         detail: "",
     })),
@@ -228,7 +228,7 @@ const setupBodyOf = (lab: CourseLabRead, context: CourseLabContext, pairing: Cou
             dirError: isDirValid(context.dir) ? "" : context.words.dirInvalid,
             isStarting: context.isStartRequested,
         },
-        // The five things the relay does stand on the page before the button is pressed, each waiting, so the learner knows what pressing does.
+        // The five things the relay does stand on the page before the button is pressed, none run yet, so the learner knows what pressing does.
         boot: isStale ? freshBootOf(context.machine, context.words, context.isStartRequested) : bootOf(lab, context.machine, context.words),
         // The closing line is this run's: hidden while a new run is on its way or with no machine, so its arrival is the moment to celebrate.
         ready: phase === "ready" && !isStale ? { learnerFile: lab.learnerFile ?? "" } : undefined,

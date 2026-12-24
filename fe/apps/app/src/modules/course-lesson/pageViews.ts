@@ -139,7 +139,8 @@ export const introLabViewOf = (
     labCardOf(lesson, cases, words, {
         title: words.labTitle,
         start: words.labStart,
-        caption: words.labCaption(cases.length),
+        // A record that names no files is worked on in its one learner file.
+        caption: words.labCaption(Math.max(1, lesson.architecture?.files.length ?? 0), cases.length),
         rows: cases.slice(0, LAB_ROWS).map((each) => ({
             id: each.id,
             title: localized(each.spec.title, locale),

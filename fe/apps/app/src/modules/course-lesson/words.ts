@@ -42,7 +42,7 @@ export type CourseLoopWords = {
     /** What a loop is, one line above its cases. */
     readonly happyIntro: string
     readonly unhappyIntro: string
-    /** The line under a loop's cases: how many pass and the page that opens once all do. */
+    /** The line under a loop's cases: how many pass and what passing them brings. */
     readonly progress: (kind: CourseLoopKind, green: number, total: number, assisted: number) => string
     /** Who narrates and who asks (lessons.md §9). */
     readonly narration: CourseNarrationWords
@@ -68,7 +68,7 @@ export type CourseIntroWords = {
     readonly labMeta: (counts: CountsInput) => string
     readonly labMore: (count: number) => string
     readonly labStart: string
-    readonly labCaption: (total: number) => string
+    readonly labCaption: (files: number, total: number) => string
     /** Who narrates and who asks (lessons.md §9). */
     readonly narration: CourseNarrationWords
 }

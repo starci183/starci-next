@@ -1,7 +1,9 @@
 import {
     Accordion,
     Alert,
+    AlertDialog,
     Button,
+    Cluster,
     CopyField,
     DescriptionList,
     Dialog,
@@ -31,19 +33,23 @@ const tokenRowOf = (token: ConnectAiToken, props: ConnectAiBaseProps): ListRowDa
     id: token.id,
     title: token.name,
     description: token.detail,
-    action: { label: props.props.labels.revoke, press: () => props.on.revoke(token.id), isPending: token.isRevoking },
+    action: {
+        label: props.props.labels.revoke,
+        variant: "danger",
+        press: () => props.on.askRevoke(token.id),
+        isPending: token.isRevoking,
+    },
 })
 
-/** The token just created, shown once: it stays until the learner says it is saved. */
+/** The token just created, shown once: it stays until the learner says it is saved, which is the page's main command meanwhile. */
 const CreatedToken = (props: ConnectAiBaseProps) => {
     const view = props.props
     return view.createdSecret === undefined ? null : (
-        <Alert
-            tone="cautionary"
-            title={view.labels.createdTitle}
-            description={view.labels.createdHint}
-            action={{ label: view.labels.dismiss, onAction: props.on.dismissCreated }}
-            form={
+        <Section title={view.labels.createdTitle} headingLevel={2}>
+            <Stack gap="inline">
+                <Text role="body" tone="muted">
+                    {view.labels.createdHint}
+                </Text>
                 <CopyField
                     label={view.labels.createdTitle}
                     isLabelHidden
@@ -52,8 +58,13 @@ const CreatedToken = (props: ConnectAiBaseProps) => {
                     copiedLabel={view.labels.copied}
                     copyErrorLabel={view.labels.copyFailed}
                 />
-            }
-        />
+                <Cluster gap="identity">
+                    <Button variant="primary" onPress={props.on.dismissCreated}>
+                        {view.labels.dismiss}
+                    </Button>
+                </Cluster>
+            </Stack>
+        </Section>
     )
 }
 
@@ -130,13 +141,7 @@ const CreateDialog = (props: ConnectAiBaseProps) => {
                     <Button variant="border" onPress={() => props.on.openCreate(false)}>
                         {view.labels.cancel}
                     </Button>
-                    <Button
-                        variant="primary"
-                        onPress={props.on.create}
-                        isDisabled={view.name.trim() === ""}
-                        disabledReason={view.labels.createNeedsName}
-                        isPending={view.isCreating}
-                    >
+                    <Button variant="primary" onPress={props.on.create} isPending={view.isCreating}>
                         {view.isCreating ? view.labels.creating : view.labels.create}
                     </Button>
                 </>
@@ -149,8 +154,28 @@ const CreateDialog = (props: ConnectAiBaseProps) => {
                 placeholder={view.labels.namePlaceholder}
                 value={view.name}
                 onValueChange={props.on.changeName}
+                {...(view.isNameMissing ? { errorMessage: view.labels.createNeedsName } : {})}
             />
         </Dialog>
+    )
+}
+
+/** The question before a token stops: which one, and that the tool using it is cut off for good. */
+const RevokeDialog = (props: ConnectAiBaseProps) => {
+    const view = props.props
+    return (
+        <AlertDialog
+            title={view.revokeTitle}
+            description={view.labels.revokeText}
+            confirmLabel={view.labels.revokeConfirm}
+            cancelLabel={view.labels.revokeKeep}
+            isOpen={view.isRevokeOpen}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) props.on.closeRevoke()
+            }}
+            onConfirm={props.on.confirmRevoke}
+            onCancel={props.on.closeRevoke}
+        />
     )
 }
 
@@ -206,6 +231,21 @@ const Support = (props: ConnectAiBaseProps) => {
     )
 }
 
+/** The page command: the main one, but second while a new token waits to be saved. */
+const CreateButton = (props: ConnectAiBaseProps) => {
+    const { createdSecret, labels } = props.props
+    const open = (): void => props.on.openCreate(true)
+    return createdSecret === undefined ? (
+        <Button variant="primary" startGlyph="plus" onPress={open}>
+            {labels.create}
+        </Button>
+    ) : (
+        <Button variant="border" onPress={open}>
+            {labels.create}
+        </Button>
+    )
+}
+
 /**
  * The connect screen, one column: a new token first while it shows, the address, the tokens, then the setup steps and the
  * limits of the AI folded. Making a token is the page command; an empty list holds it itself.
@@ -220,15 +260,7 @@ export const ConnectAiBase = (props: ConnectAiBaseProps) => {
                 breadcrumbs: "root",
                 title: view.labels.pageHeading,
                 meta: view.labels.pageSub,
-                ...(hasNoToken
-                    ? {}
-                    : {
-                          actions: (
-                              <Button variant="primary" startGlyph="plus" onPress={() => props.on.openCreate(true)}>
-                                  {view.labels.create}
-                              </Button>
-                          ),
-                      }),
+                ...(hasNoToken ? {} : { actions: <CreateButton {...props} /> }),
             }}
         >
             <Stack gap="region">
@@ -241,6 +273,7 @@ export const ConnectAiBase = (props: ConnectAiBaseProps) => {
                 <Support {...props} />
             </Stack>
             <CreateDialog {...props} />
+            <RevokeDialog {...props} />
         </Page>
     )
 }

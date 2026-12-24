@@ -31,7 +31,6 @@ export {
     PlanGlyph,
     PracticeGlyph,
     ProfileGlyph,
-    TickGlyph,
     ProjectsGlyph,
     ReviewGlyph,
     SunGlyph,

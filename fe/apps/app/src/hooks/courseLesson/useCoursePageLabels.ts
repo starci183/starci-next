@@ -54,7 +54,7 @@ const introSectionOf = (t: LessonTranslator, narration: NarrationWords): CourseP
         labMeta: (counts) => t("intro.labMeta", counts),
         labMore: (count) => t("intro.labMore", { count }),
         labStart: t("intro.labStart"),
-        labCaption: (total) => t("intro.labCaption", { total }),
+        labCaption: (files, total) => t("intro.labCaption", { files, total }),
         narration,
     },
 })

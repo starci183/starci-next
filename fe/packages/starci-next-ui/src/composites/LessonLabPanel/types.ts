@@ -46,7 +46,7 @@ export type LabSetupView = {
 export type LabStageView = {
     readonly id: string
     readonly label: string
-    /** `done`, `running`, `waiting` or `error`. */
+    /** `done`, `running`, `notRun` (not reached yet) or `error`. */
     readonly state: MarkState
     /** The time it took, in words ("38s"); empty before it ends. */
     readonly duration: string

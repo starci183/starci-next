@@ -9,6 +9,8 @@ import { languageOf, starterOf } from "./practice.shared"
 export type PracticeDraft = {
     readonly language: PracticeLanguageId
     readonly code: string
+    /** The code is no longer the starter: going back to the starter loses what the learner wrote. */
+    readonly isChanged: boolean
     readonly chooseLanguage: (language: PracticeLanguageId) => void
     readonly write: (code: string) => void
     readonly reset: () => void
@@ -48,5 +50,5 @@ export const usePracticeDraft = (slug: string, problem: PracticeProblemView | un
         clearDraft(slug, language)
         setDrafts((current) => ({ ...current, [language]: starter }))
     }, [slug, language, starter])
-    return { language, code, chooseLanguage, write, reset }
+    return { language, code, isChanged: isLoaded && code !== starter, chooseLanguage, write, reset }
 }

@@ -100,8 +100,8 @@
           "frameworkUnlocked": false,
           "learnerFile": "checkout.ts",
           "matrix": {
-            "steps": ["charge", "reserve", "notify"],
-            "faults": ["timeout", "duplicate"]
+            "steps": ["order", "payment", "stock"],
+            "faults": ["fail-before", "lost-response", "crash", "dup"]
           },
           "chaosOn": [],
           "chaos": [],
@@ -110,6 +110,14 @@
           "files": [],
           "logs": [],
           "latestSubmission": null
+        }
+      }
+    },
+    "IssueRelayPairCode": {
+      "data": {
+        "issueRelayPairCode": {
+          "code": "482913",
+          "expiresAt": "2026-12-23T03:40:00Z"
         }
       }
     },

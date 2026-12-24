@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, type SyntheticEvent } from "react"
 import { Alert, Button, Form, Input, Spinner, Stack } from "@starci/grammar/common"
 import { AuthCardHeading, AuthNewLinkForm, AuthPasswordLength, type AuthNewLinkFormView } from "@starci-next/ui"
 
@@ -41,8 +41,8 @@ export interface ResetPasswordData {
 
 /** Actions handled by {@link ResetPasswordBase}. */
 export interface ResetPasswordHandlers {
-    readonly submit: (input: FormData) => void
-    readonly requestLink: (input: FormData) => void
+    readonly submit: (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
+    readonly requestLink: (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
     readonly passwordReading: (count: number) => string
 }
 
@@ -52,12 +52,20 @@ export interface ResetPasswordBaseProps {
     readonly on: ResetPasswordHandlers
 }
 
-/** The new-password form of the emailed reset link, with the length gauge under the first field. */
+/**
+ * The new-password form of the emailed reset link, with the length gauge under the first field. The block marks what is wrong: `aria`
+ * keeps the browser from holding back a submit over a field the last one marked.
+ */
 const NewPasswordForm = (props: ResetPasswordBaseProps) => {
     const [count, setCount] = useState(0)
     const length = props.props.passwordLength
     return (
-        <Form label={props.props.title} isPending={props.props.isPending} onSubmit={props.on.submit}>
+        <Form
+            label={props.props.title}
+            validationBehavior="aria"
+            isPending={props.props.isPending}
+            onSubmit={props.on.submit}
+        >
             <Stack gap="row">
                 {props.props.notice === undefined ? null : <Alert tone="negative" title={props.props.notice} />}
                 <Stack gap="identity">

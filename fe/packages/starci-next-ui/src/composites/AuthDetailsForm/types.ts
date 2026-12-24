@@ -23,7 +23,5 @@ export interface AuthDetailsLabels {
     readonly hide: string
     readonly terms: string
     readonly forgotLink: string
-    /** Why the sign-up submit waits: the terms are not accepted yet. */
-    readonly termsRequired: string
     readonly submit: string
 }
