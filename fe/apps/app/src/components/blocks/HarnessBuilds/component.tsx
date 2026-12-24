@@ -91,7 +91,7 @@ export const HarnessBuildsBase = (props: HarnessBuildsBaseProps) => {
     if (pageEmpty !== undefined) {
         return (
             <Page measure="reading" header={header}>
-                <EmptyNotice scope="page" {...pageEmpty} />
+                <EmptyNotice scope="page" {...pageEmpty} actionEndArrow />
             </Page>
         )
     }

@@ -20,8 +20,10 @@ export type ReviewPreviewView = {
     /** The state in words; undefined where the page around the item says it already. */
     readonly state: string | undefined
     readonly runState: InlineStatusState | undefined
+    /** The CV line in the reader's language. */
     readonly line: string
-    readonly lineEn: string
+    /** The same line in the other language: the signer signs both. */
+    readonly otherLine: string
     readonly due: string | undefined
     readonly evidence: ReadonlyArray<ReviewEvidenceView>
     readonly criteria: ReadonlyArray<ReviewCriterionView>

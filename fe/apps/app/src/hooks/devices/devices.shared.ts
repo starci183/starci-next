@@ -96,19 +96,18 @@ export const fullReasonOf = (
         ? undefined
         : t("captionFull", { limit: allowance.deviceLimit })
 
-/** The facts under the title: the machines used out of the limit the server states, the plan, and what the CLI does. */
+/** The facts under the title: the machines used out of the limit the server states and the plan; none until both are read. */
 export const metaOf = (
     t: DevicesTranslate,
     count: number | undefined,
     allowance: RelayDeviceAllowance | undefined,
-): string =>
+): string | undefined =>
     count === undefined || allowance === undefined
-        ? t("pageSub")
+        ? undefined
         : t("metaDevices", {
               count,
               limit: allowance.deviceLimit,
               plan: canUpgrade(allowance) ? t("planFree") : t("planPremium"),
-              text: t("pageSub"),
           })
 
 /** The words under the list: how many places are left, and what Premium adds; none until the server said the limits, and none when no place is left (the line under the title says that). */

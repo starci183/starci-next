@@ -28,7 +28,7 @@ export const MissingNotice = (props: MissingNoticeProps): ReactElement => {
             {...(props.description === undefined ? {} : { description: props.description })}
             // A closed page's link is the invitation in (sign in, the plans), the page's one primary; a missing thing only has its way back.
             {...(props.reason === "forbidden"
-                ? { actionLabel: props.backLabel, actionHref: props.backHref }
+                ? { actionLabel: props.backLabel, actionHref: props.backHref, actionEndArrow: true }
                 : { secondary: { label: props.backLabel, href: props.backHref } })}
         />
     )

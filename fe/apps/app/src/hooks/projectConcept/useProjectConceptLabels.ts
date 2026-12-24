@@ -40,7 +40,6 @@ export const useProjectConceptLabels = (projectId: string, milestoneId: string):
         rubricTitle: c("rubricTitle"),
         rubricEmpty: c("rubricEmpty"),
         verdict: { met: c("verdict.met"), partial: c("verdict.partial"), missing: c("verdict.missing") },
-        cvTitle: c("cvTitle"),
         cvEmpty: c("cvEmpty"),
         cvVerified: c("cvVerified"),
         cvPreview: c("cvPreview"),

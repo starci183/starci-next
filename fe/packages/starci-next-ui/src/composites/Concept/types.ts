@@ -49,6 +49,8 @@ export type ProjectConceptView = {
     /** Empty until the AI teacher has read the code. */
     readonly rubric: ReadonlyArray<CodeReadRubricRow>
     readonly cv: CvPreviewView | undefined
+    /** The name of the CV row: the line once it is verified, until then the line the evidence will give. */
+    readonly cvTitle: string
     /** What each folded row of the page answers while closed. */
     readonly summaries: ConceptSummaries
 }
@@ -98,7 +100,6 @@ export type ProjectConceptLabels = {
     readonly rubricTitle: string
     readonly rubricEmpty: string
     readonly verdict: Readonly<Record<RubricVerdict, string>>
-    readonly cvTitle: string
     readonly cvEmpty: string
     readonly cvVerified: string
     readonly cvPreview: string

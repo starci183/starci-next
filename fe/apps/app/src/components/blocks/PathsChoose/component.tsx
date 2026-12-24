@@ -47,7 +47,12 @@ export interface PathsSwitchConfirmLabels {
 
 /** The fixed words of the page. */
 export type PathsLabels = {
+    /** The trail: the menu entry this page stands under, and the page. */
+    readonly crumbLearn: string
+    readonly trailLabel: string
+    readonly pageTitle: string
     readonly empty: string
+    readonly emptyText: string
     /** The one way on from a catalog with no path. */
     readonly emptyAction: string
     readonly intro: PathsIntroLabels
@@ -107,7 +112,17 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
     const refusal = status === "" ? null : <Alert tone="negative" title={status} />
     return (
         <Page
-            header={{ title: labels.intro.title, description: labels.intro.description, breadcrumbs: "root" }}
+            header={{
+                title: labels.intro.title,
+                description: labels.intro.description,
+                breadcrumbs: {
+                    label: labels.trailLabel,
+                    items: [
+                        { id: "learn", label: labels.crumbLearn, href: props.props.homeHref },
+                        { id: "paths", label: labels.pageTitle },
+                    ],
+                },
+            }}
             isLoading={isLoading}
         >
             <SlotView
@@ -118,11 +133,12 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                 errorDescription={props.props.errorText}
                 emptyIconSource={LearnGlyph}
                 emptyScope="page"
+                emptyDescription={labels.emptyText}
                 emptyAction={{ label: labels.emptyAction, href: props.props.homeHref }}
                 onRetry={props.on.retry}
                 render={(view, loading) => (
                     <Stack gap="region">
-                        <Grid kind="cards">
+                        <Grid kind="cards" columns="balanced">
                             {cardsOf(view).map((path) => (
                                 <OutcomePathCard
                                     key={path.id}

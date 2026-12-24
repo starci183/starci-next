@@ -15,7 +15,13 @@ type ReviewDayInput = {
 export const REVIEW_HUB_PLACEHOLDER: ReviewTodayScreenView = {
     state: "due",
     figures: [1, 2, 3].map((n) => ({ id: `placeholder-${n}`, term: "", value: "xx" })),
-    rows: [1, 2, 3].map((n) => ({ id: `placeholder-${n}`, title: "xxxxxxxxxxxxxxxxxxxxxxxx", description: "xxxxxxxxxxxxxxxx", badge: "xxxxxx", tone: "neutral" })),
+    rows: [1, 2, 3].map((n) => ({
+        id: `placeholder-${n}`,
+        title: "xxxxxxxxxxxxxxxxxxxxxxxx",
+        description: "xxxxxxxxxxxxxxxx",
+        badge: "xxxxxx",
+        tone: "neutral",
+    })),
     total: 3,
     moreLine: "xxxxxxxx",
     goalAnswer: "xxxxxxxxxxxxxxxx",
@@ -33,11 +39,17 @@ export const recallAnswerOf = (bars: ReadonlyArray<RecallBar>, input: ReviewDayI
     const { stats, isRecallFailed, t } = input
     if (isRecallFailed) return t("unread")
     if (stats === undefined) return ""
+    const steps = stats.recallRateByReview.map((each) => each.n)
     const first = bars[0]
     const last = bars.at(-1)
     if (first === undefined || last === undefined) return t("recallNone")
-    if (bars.length === 1) return t("recallOne", { step: first.label, rate: first.valueLabel })
-    return t("recallSpan", { first: first.label, firstRate: first.valueLabel, last: last.label, lastRate: last.valueLabel })
+    if (bars.length === 1) return t("recallOne", { n: steps[0] ?? 1, rate: first.valueLabel })
+    return t("recallSpan", {
+        first: steps[0] ?? 1,
+        firstRate: first.valueLabel,
+        last: steps.at(-1) ?? 1,
+        lastRate: last.valueLabel,
+    })
 }
 
 /** The decks row: how many are added and the first names, or that none is. */

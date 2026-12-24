@@ -5,19 +5,12 @@ import type {
     PracticeTestRow,
     PracticeVerdictTone,
 } from "@starci-next/ui"
+import { verdictOf } from "@/modules/practice-verdict"
 import type { PracticeHintView, PracticeOutcome, PracticeSubmissionView } from "@/modules/types"
 
-/** The tone each verdict is drawn in. */
-const VERDICT_TONES: Readonly<Record<PracticeOutcome, PracticeVerdictTone>> = {
-    QUEUED: "informative",
-    RUNNING: "affirmative",
-    ACCEPTED: "affirmative",
-    WRONG_ANSWER: "negative",
-    TIME_LIMIT_EXCEEDED: "cautionary",
-    COMPILE_ERROR: "cautionary",
-    RUNTIME_ERROR: "negative",
-    INTERNAL_ERROR: "cautionary",
-}
+/** The tone of a settled verdict, from the state the list of submissions draws it in: one verdict never has two colours. */
+const toneOf = (verdict: PracticeOutcome): PracticeVerdictTone =>
+    verdictOf(verdict).state === "done" ? "affirmative" : "negative"
 
 /** True while the judge has not settled the submission. */
 export const isUnsettled = (submission: PracticeSubmissionView | undefined): boolean =>
@@ -117,7 +110,7 @@ const settledOf = (
 ): PracticeResultState => {
     const base = {
         kind: "settled" as const,
-        tone: VERDICT_TONES[submission.verdict],
+        tone: toneOf(submission.verdict),
         compileOutput: "",
         isAccepted: false,
     }

@@ -16,15 +16,13 @@ export const IncidentsList = () => {
         <IncidentsListBase
             props={{
                 slot: mapSlot(slotOfSwr(read), (rows) => ({
-                    facts: [
-                        t("factLessons", { count: rows.length }),
-                        ...(authoredCountOf(rows) > 0 ? [t("factAuthored", { count: authoredCountOf(rows) })] : []),
-                    ],
+                    count:
+                        authoredCountOf(rows) === 0 ? undefined : t("factAuthored", { count: authoredCountOf(rows) }),
                     groups: incidentGroupsOf(rows, words),
                 })),
                 placeholder: {
                     ...INCIDENTS_PLACEHOLDER,
-                    facts: [t("factLessons", { count: 0 }), t("factAuthored", { count: 0 })],
+                    count: t("factAuthored", { count: 0 }),
                 },
                 slotLabels: useSlotLabels()(t("empty"), { title: t("errorTitle"), text: t("errorText") }),
                 labels: {

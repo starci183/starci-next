@@ -102,7 +102,7 @@ export const useCourseLabPanelLabels = (): LessonLabLabels => {
             checkMet: t("submit.checkMet"),
             checkUnmet: t("submit.checkUnmet"),
             matrix: t("submit.matrix"),
-            step: t("submit.step"),
+            fault: t("submit.fault"),
             submit: t("submit.submit"),
             resubmit: t("submit.resubmit"),
             graded: t("submit.graded"),

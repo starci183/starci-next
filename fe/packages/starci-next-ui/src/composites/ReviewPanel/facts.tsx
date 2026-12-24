@@ -9,7 +9,7 @@ type ReviewFactsProps = {
     readonly isLoading: boolean
 }
 
-/** What the item says: part, learner, state, the line in both locales, its due time, the proofs and the grade. */
+/** What the item says: part, learner, state, the line in the reader's language and under it in the other, its due time, the proofs and the grade. */
 export const ReviewFacts = (props: ReviewFactsProps) => (
     <Stack gap="section">
         <Stack gap="row">
@@ -26,7 +26,7 @@ export const ReviewFacts = (props: ReviewFactsProps) => (
                 {props.item.line}
             </Text>
             <Text as="p" tone="muted" isLoading={props.isLoading}>
-                {props.item.lineEn}
+                {props.item.otherLine}
             </Text>
             {props.item.due === undefined ? null : <Text tone="muted">{props.item.due}</Text>}
         </Stack>

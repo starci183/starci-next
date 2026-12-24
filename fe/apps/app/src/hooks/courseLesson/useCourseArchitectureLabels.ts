@@ -36,6 +36,7 @@ export const useCourseArchitectureLabels = (): CourseArchitecturePageLabels => {
             diagramCaption: t("diagramCaption"),
             diagramCalls: t("diagramCalls"),
             diagramData: t("diagramData"),
+            diagramMessages: t("diagramMessages"),
             diagramEdit: t("diagramEdit"),
             diagramTo: t("diagramTo"),
             whyTitle: t("whyTitle"),
