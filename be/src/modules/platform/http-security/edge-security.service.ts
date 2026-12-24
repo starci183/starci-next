@@ -25,9 +25,9 @@ const expressOf = (app: INestApplication): Express => {
 export const HTTP_JSON_BODY_LIMIT = "7mb"
 
 /**
- * How long the API keeps an idle connection. The ingress reuses its connections to the API and drops an idle one after 90
- * seconds (Traefik's default); a server that closes first (Node's default is 5 seconds) can close just as the ingress sends
- * the next request on it, and the visitor gets a 502. So the API always outlasts the ingress.
+ * How long a server of the app keeps an idle connection. The ingress reuses its connections to a service and drops an idle one
+ * after 90 seconds (Traefik's default); a server that closes first (Node's default is 5 seconds) can close just as the ingress
+ * sends the next request on it, and the visitor gets a 502. So every server outlasts the ingress.
  */
 export const HTTP_KEEP_ALIVE_MS = 120_000
 
@@ -76,7 +76,31 @@ export const securityHeaders: RequestHandler = (_request, response, next) => {
     next()
 }
 
-/** What the edge policy sets and calls on the listening server. */
+/** A connection the server accepted, as far as the edge policy follows it. */
+export interface ServerConnection {
+    /** Bytes that arrived on it; none means that no request was ever begun. */
+    readonly bytesRead: number
+    /** Closes it at once. */
+    destroy: () => unknown
+    /** Runs `ended` when it is closed. */
+    once: (event: "close", ended: () => void) => unknown
+}
+
+/** The answer to one request, as far as the edge policy follows it. */
+export interface ServerAnswer {
+    /** Runs `ended` when the answer is through or its connection is gone. */
+    once: (event: "close", ended: () => void) => unknown
+}
+
+/** The events of a listening server the edge policy follows, with what each one hands over. */
+export interface ListenerEvents {
+    /** A connection was opened. */
+    connection: [connection: ServerConnection]
+    /** A request begins, with the answer it will get. */
+    request: [request: unknown, response: ServerAnswer]
+}
+
+/** What the edge policy sets, follows and calls on a listening server. */
 export interface KeepAliveListener {
     /** Milliseconds an idle connection stays open. */
     keepAliveTimeout: number
@@ -84,23 +108,40 @@ export interface KeepAliveListener {
     headersTimeout: number
     /** False from the moment the server is told to stop. */
     readonly listening: boolean
-    /** Closes every connection that carries no request. */
+    /** Closes every connection that has answered a request and carries none now. */
     closeIdleConnections: () => void
+    /** Stops listening; `ended` runs once the last connection is gone. */
+    close: (ended?: (error?: Error) => void) => unknown
+    /** Follows one event of the server. */
+    on: <E extends keyof ListenerEvents>(event: E, told: (...args: ListenerEvents[E]) => void) => unknown
 }
 
 /**
- * Lets a stopping server end with its last answer. The stop closes the connections that are idle at that moment; one that still
- * carries a request becomes idle after it and would then hold the server open for the whole keep-alive time, longer than the
- * grace a pod gets, so the shutdown hooks would never run.
+ * Lets idle connections, used or not, outlast the ingress, and lets a stopping server end with its last answer. By itself Node
+ * closes at a stop only the connections that are idle after a request. One that still carries a request becomes idle later, and
+ * one the ingress opened and never used does not count as idle at all; each would hold the server open for the whole keep-alive
+ * time, longer than the grace a pod gets, so it would be killed and the shutdown hooks would never run.
  */
-const closeIdleOnceStopping =
-    (listener: KeepAliveListener): RequestHandler =>
-    (_request, response, next) => {
+export const outlastIngress = (listener: KeepAliveListener): void => {
+    listener.keepAliveTimeout = HTTP_KEEP_ALIVE_MS
+    listener.headersTimeout = HTTP_HEADERS_TIMEOUT_MS
+    const open = new Set<ServerConnection>()
+    listener.on("connection", (connection) => {
+        open.add(connection)
+        connection.once("close", () => open.delete(connection))
+    })
+    listener.on("request", (_request, response) => {
         response.once("close", () => {
             if (!listener.listening) listener.closeIdleConnections()
         })
-        next()
+    })
+    const close = listener.close.bind(listener)
+    listener.close = (ended) => {
+        const closing = close(ended)
+        for (const connection of open) if (connection.bytesRead === 0) connection.destroy()
+        return closing
     }
+}
 
 /** Installs the API edge policy once: validated CORS, security headers, a declared numeric ingress hop count and idle connections that outlast the ingress. */
 export const applyHttpSecurity = (
@@ -117,10 +158,7 @@ export const applyHttpSecurity = (
     const server = expressOf(app)
     server.disable("x-powered-by")
     server.set("trust proxy", edge.trustProxy)
-    const listener = app.getHttpServer()
-    listener.keepAliveTimeout = HTTP_KEEP_ALIVE_MS
-    listener.headersTimeout = HTTP_HEADERS_TIMEOUT_MS
-    app.use(closeIdleOnceStopping(listener))
+    outlastIngress(app.getHttpServer())
     app.use(securityHeaders)
     app.enableCors({ origin: origins, credentials: true })
 }
