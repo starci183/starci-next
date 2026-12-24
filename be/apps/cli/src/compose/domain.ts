@@ -33,7 +33,7 @@ import {
     CareerEntitlementsProjection,
     CareerEntitlementsProjectionModule,
 } from "@modules/projections/career-entitlements"
-import { DisabledAccountsProjection, DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
+import { CoreDisabledAccountsProjection, CoreDisabledAccountsProjectionModule } from "@modules/projections/core-disabled-accounts"
 import type { CliAppOptions } from "../cli.options"
 
 /** The domain capabilities the command line drives: the lesson and deck imports, the seed sets of the data standard and the entitlement and streak they depend on. */
@@ -50,9 +50,9 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
     ProjectModule.register({ isGlobal: true, entitlement: CareerEntitlementsProjection }),
     ProbeModule.register({ isGlobal: true }),
     // The core database's copy of the disabled accounts, which the mcp and relay token lookups ask.
-    DisabledAccountsProjectionModule.register({ isGlobal: true, database: "core" }),
+    CoreDisabledAccountsProjectionModule.register({ isGlobal: true }),
     // The mcp capability for `cli mcp reindex`: its semantic index (the embedder and the vector store the environment names) and the batch reindex.
-    McpModule.register({ isGlobal: true, ...options.mcp, disabledAccounts: DisabledAccountsProjection }),
+    McpModule.register({ isGlobal: true, ...options.mcp, disabledAccounts: CoreDisabledAccountsProjection }),
     HarnessModule.register({ isGlobal: true }),
     StreakModule.register({ isGlobal: true }),
     NotificationModule.register({ isGlobal: true }),
