@@ -64,9 +64,10 @@ review:
             1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: editor
           law: contexts/ui/components/field.md
           says: Lời dặn cách điền nằm trong nhãn "Địa chỉ deploy (http hoặc https công khai)", lại lặp
             tiêu đề hộp. Cùng ô này ở trang tạo dự án để lời dặn thành dòng nhỏ dưới ô, đúng chỗ của nó.
           root: page
-          verdict: open
+          verdict: fixed

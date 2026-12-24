@@ -8,7 +8,7 @@ parts:
   title-close:
     title: tiêu đề và nút đóng
   note:
-    title: lời dặn
+    title: lời dặn, là câu mô tả của hộp thoại
   code-field:
     title: ô Đoạn code
   explanation-field:
@@ -44,9 +44,10 @@ review:
             tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: form
           law: contexts/ui/components/field.md (FIELD-3)
           says: 'Lời dặn, ô "Đoạn code" và ô "Giải thích" cách nhau 12 px thay vì 24, nên nhãn của ô sau
             đứng sát ô trước gần như sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào.'
           root: page
-          verdict: open
+          verdict: fixed

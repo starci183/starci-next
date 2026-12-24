@@ -87,4 +87,4 @@ review:
             đọc bắt đầu ở x 562. Bấm qua lại, tiêu đề và chính dải tab vừa bấm nhảy ngang 274 px. Các
             tab của một trang giữ một bề rộng.
           root: page
-          verdict: open
+          verdict: fixed

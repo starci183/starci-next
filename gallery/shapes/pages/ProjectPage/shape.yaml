@@ -38,8 +38,8 @@ parts:
     actions:
       - Mở một milestone
   attestation:
-    title: Chứng thực
-    shows: CI có chữ ký, chữ trên nền
+    title: Kết quả đã nhận
+    shows: CI có chữ ký, thêm kiểm tra từ server khi chưa có lệnh để bấm; chữ trên nền
     why: trạng thái chỉ đọc
     place: open
     was:
@@ -55,6 +55,7 @@ parts:
       - s3
     actions:
       - Đổi repo
+      - Gỡ repo
       - Đổi địa chỉ
       - Lưu địa chỉ
       - Chạy kiểm tra
@@ -131,4 +132,4 @@ review:
             màn đầu 1440), trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang variant="danger"
             ngay từ lối vào, không chỉ ở hộp xác nhận.
           root: page
-          verdict: open
+          verdict: fixed

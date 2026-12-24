@@ -19,8 +19,10 @@ parts:
     title: đầu mục chặng đang mở kèm thứ tự
   only-open:
     title: công tắc Chỉ ca chưa xanh
+  stage-reason:
+    title: thông báo Lý do chặng chưa đạt, nói một lần trên bảng ca
   cases:
-    title: bảng ca e2e
+    title: bảng ca e2e, không có cột lý do
   steps:
     title: "hướng dẫn từng bước: ba bước đầu mở, khối lệnh có nút Sao chép, bước sau là hàng gấp"
   repo-unbound:
@@ -48,6 +50,7 @@ shapes:
       - stage-rows
       - open-stage
       - only-open
+      - stage-reason
       - cases
       - steps
       - repo-unbound
@@ -82,6 +85,7 @@ shapes:
       - stage-rows
       - open-stage
       - only-open
+      - stage-reason
       - cases
       - steps
       - repo-bound

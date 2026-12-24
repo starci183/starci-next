@@ -91,7 +91,7 @@ review:
             có trạng thái nên chỉ là chữ mờ; chính tiêu đề milestone và danh sách milestone ở trang dự
             án đã viết như vậy.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: milestone
           law: PROJECT-GALLERY-12
           says: Bản ghi khai câu trả lời của hàng "Cách chứng minh" là "4 bước, chỉ kết quả có chữ ký

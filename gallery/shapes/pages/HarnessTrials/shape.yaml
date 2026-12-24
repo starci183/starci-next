@@ -55,7 +55,7 @@ review:
             mà bảng chỉ ghi "Test đỏ khó sửa", "Hook chặn commit", không ghi tên phải gõ, và vẫn viết
             "claude hoặc codex" dù đã chọn công cụ ở trên. Lời hướng dẫn đứng trước bảng, không làm caption.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: list
           law: contexts/ui/scale.md (scale.one-control-size)
           says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
@@ -63,3 +63,4 @@ review:
             như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."

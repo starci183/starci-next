@@ -18,13 +18,13 @@ parts:
   checks:
     title: Cách tính là xong kèm các mục
   stages:
-    title: Các chặng với liên kết từng bước (có mũi tên) và nhãn phần
+    title: Các chặng; nhãn phần đứng trên các bước của nó, mỗi bước là một liên kết
   choose-button:
     title: nút Chọn lộ trình
   sign-in-choose-button:
     title: nút Đăng nhập để chọn, mở hộp đăng nhập rồi trở lại đúng lộ trình này
   current-badge:
-    title: nhãn Đang theo
+    title: nhãn Đang theo cạnh tên lộ trình, không có chân hộp thoại
   refusal:
     title: cảnh báo lưu không thành
 shapes:
@@ -52,11 +52,11 @@ shapes:
     title: Lộ trình đang theo
     has:
       - title
+      - current-badge
       - close
       - pitch
       - checks
       - stages
-      - current-badge
     data: paths/paths-choose-detail-current
   refused:
     title: Lưu lựa chọn không thành
@@ -116,18 +116,18 @@ review:
             mũi tên cũng mất. Người dùng điện thoại không đọc được trọn bước nào dài. Bước dùng Link variant="head",
             loại dành cho nhãn ngắn ở đầu mục và không bao giờ xuống dòng.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: choosable
           law: contexts/ui/presentation.md
           says: Ở 1440, nhãn phần ("Essentials", "Dự án") lúc đứng cùng dòng với bước, lúc đứng trên,
             tuỳ bước dài hay ngắn, ngay trong một chặng. Các bước là hàng ngang nhau nên nhãn phải ở một
             chỗ cố định.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: current
           law: contexts/ui/components/chip.md (chip.choose.repeat)
           says: Chip "Đang theo" đứng một mình ở chân hộp, đúng chỗ nút "Chọn lộ trình" của các lộ trình
             khác (1440 góc phải, 390 góc trái), nên đọc như một nút. Trên thẻ, chip này đứng cạnh tên
             lộ trình; trong hộp cũng phải ở cạnh tiêu đề.
           root: page
-          verdict: open
+          verdict: fixed

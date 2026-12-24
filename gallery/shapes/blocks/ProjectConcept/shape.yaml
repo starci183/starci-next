@@ -12,9 +12,9 @@ parts:
   failure-alert:
     title: dải nói cái gì trượt và câu thầy hỏi, kèm nút Chạy probe
   evidence-failing:
-    title: "Bằng chứng: hàng test và nhãn; hàng probe, câu lỗi và nhãn (lệnh và câu lỗi đã nói ở dải thì
-      không lặp); hàng AI đọc code, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe
-      gọi) và nút Đổi; hàng Học ở và nút Mở bài"
+    title: "Bằng chứng: Test và Probe là chữ trên nền kèm nhãn (lệnh và câu lỗi đã nói ở dải thì không
+      lặp); rồi một danh sách: AI đọc code và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi)
+      và nút Đổi, Học ở và nút Mở bài"
   folds-all:
     title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV"
   rubric-open:
@@ -22,15 +22,17 @@ parts:
   folds-without-rubric:
     title: "ba hàng gập: probe, CI GitHub, dòng CV"
   evidence:
-    title: "Bằng chứng: hàng test và nhãn; hàng probe, nhãn và nút Chạy probe; hàng AI đọc code, số tiêu
-      chí đạt, nhãn và nút Gửi đoạn code; hàng Code nằm ở (kèm endpoint probe gọi) và nút Đổi; hàng
-      Học ở và nút Mở bài"
+    title: "Bằng chứng: Test là chữ trên nền kèm nhãn; rồi một danh sách: Probe và nút Chạy probe, AI đọc
+      code, số tiêu chí đạt và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi) và nút Đổi, Học
+      ở và nút Mở bài"
   folds:
     title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
   not-counted-note:
     title: một dòng nói concept chưa tính vào milestone
   evidence-without-probe:
-    title: "Bằng chứng: hàng test và nhãn; hàng AI đọc code và nhãn; hàng Học ở, không nút"
+    title: "Bằng chứng: Test và AI đọc code là chữ trên nền; Học ở, không nút"
+  header-not-listed:
+    title: "đường dẫn: Dự án, tên dự án, milestone, và tên trang Concept"
   not-listed-notice:
     title: dấu không tìm thấy, tiêu đề và một câu
   milestone-link:
@@ -85,6 +87,7 @@ shapes:
   not-listed:
     title: Milestone không liệt kê concept này
     has:
+      - header-not-listed
       - not-listed-notice
       - milestone-link
     at: /projects/p1/m1/c1
@@ -128,18 +131,18 @@ review:
             các hàng có nút Gửi đoạn code, Đổi, Mở bài. Hàng không nút lẫn hàng có nút thì tách: kết quả
             chỉ đọc đứng trên nền, phần đổi được vào một khung.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: not-listed
           law: contexts/ui/components/empty-state.md
           says: Khi milestone không có concept này, trang mất luôn đường dẫn và tiêu đề, chỉ còn lời báo.
             Trang milestone bị khoá thì giữ cả hai. Tiêu đề trang phải ở lại để người đọc biết mình đang
             ở đâu.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: failing
           law: contexts/ui/content.md
           says: Tên hàng "test" và "probe" viết thường, các hàng cùng khung viết hoa đầu câu ("AI đọc
             code", "Code nằm ở", "Học ở"), hàng gập dưới lại ghi "Probe trên địa chỉ deploy". Đọc như
             mã lọt ra màn hình.
           root: page
-          verdict: open
+          verdict: fixed

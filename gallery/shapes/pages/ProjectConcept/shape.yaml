@@ -112,11 +112,11 @@ review:
             các hàng có nút Gửi đoạn code, Đổi, Mở bài. Hàng không nút lẫn hàng có nút thì tách: kết quả
             chỉ đọc đứng trên nền, phần đổi được vào một khung.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: column
           law: contexts/ui/content.md
           says: Tên hàng "test" và "probe" viết thường, các hàng cùng khung viết hoa đầu câu ("AI đọc
             code", "Code nằm ở", "Học ở"), hàng gập dưới lại ghi "Probe trên địa chỉ deploy". Đọc như
             mã lọt ra màn hình.
           root: page
-          verdict: open
+          verdict: fixed

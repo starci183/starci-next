@@ -13,14 +13,14 @@ parts:
     place: frame
   form-fields:
     title: Biểu mẫu
-    shows: tên, loại (RadioGroup), công cụ agent khi là agent, repo, địa chỉ deploy, Tạo dự án và Huỷ
+    shows: tên, loại (RadioGroup), công cụ agent khi là agent, repo, địa chỉ deploy, Huỷ rồi Tạo dự án
     why: việc của trang
     place: open
     was:
       - s1
     actions:
-      - Tạo dự án
       - Huỷ
+      - Tạo dự án
   commands:
     title: Chạy trong repo của bạn
     shows: terminal lệnh khởi tạo và câu StarCi không áp kiến trúc
@@ -106,33 +106,33 @@ review:
             do là một dòng 12px xám dưới nút. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô tên
             báo còn thiếu.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: created
           law: contexts/ui/components/text-field.md (text-field.choose.role)
           says: 'Ô bí mật CI là một Input chỉ đọc có nút sao chép, chữ thường và biểu tượng đậm, đứng
             ngay trên hai CopyField chữ đơn cách và biểu tượng nhạt: cùng một việc sao chép mà hai kiểu
             trên một màn. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: contexts/ui/components/field.md (FIELD-3)
           says: 'Các ô của biểu mẫu cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần
             như sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: contexts/ui/components/field.md
           says: Chỉ ô "Địa chỉ deploy" ghi "tuỳ chọn", nên "Repo GitHub" đọc như bắt buộc; thực ra để
             trống vẫn tạo được dự án (danh sách dự án có hàng "Chưa nối CI", trang dự án có "Chưa gắn
             repo").
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: CTA-5
           says: '"Tạo dự án" đứng trước "Huỷ" (1440 và 390), ngược với mọi hộp thoại của khu Dự án, nơi
             "Huỷ" đứng trước và nút chính đứng cuối.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: PROJECT-GALLERY-12
           says: Bản ghi khai câu trả lời của hàng đóng "Chạy trong repo" là "starci-relay init my-project",

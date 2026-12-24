@@ -75,4 +75,4 @@ review:
             Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi trang
             một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
           root: page
-          verdict: open
+          verdict: fixed

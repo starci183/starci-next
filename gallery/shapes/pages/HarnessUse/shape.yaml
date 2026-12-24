@@ -110,13 +110,13 @@ review:
             đọc nhìn đầu tiên; trang bài hướng dẫn lại viết ngược thứ tự ("Chưa đạt: Hook chặn sửa test
             đang bật").'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: empty
           law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
           says: Biểu tượng của lời báo "Chưa có nội dung cho Claude Code" là hộp thư (inbox); Harness
             có biểu tượng riêng ở menu, và shape trống của Build, Docs dùng biểu tượng đó.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: use
           law: contexts/ui/scale.md (scale.one-control-size)
           says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
@@ -124,9 +124,11 @@ review:
             như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: use
           law: PROJECT-GALLERY-12
           says: 'Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và
             390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo.'
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."

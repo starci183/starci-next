@@ -91,11 +91,11 @@ review:
             hàng là chip: "Chưa bắt đầu" là chip xám. Chưa bắt đầu là chưa có trạng thái nên chỉ là chữ
             mờ; chính tiêu đề milestone và danh sách milestone ở trang dự án đã viết như vậy.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: nothing-run
           law: contexts/ui/content.md
           says: Liên kết "Xem bí mật trong dự án" hứa cho xem bí mật, nhưng trang dự án không hiện lại
             bí mật được, chỉ có nút "Đổi bí mật CI" (bí mật chỉ hiện một lần lúc tạo). Người học bấm sang
             sẽ không thấy thứ được hứa.
           root: page
-          verdict: open
+          verdict: fixed

@@ -71,7 +71,7 @@ review:
             có biểu tượng riêng ở menu và shape trống của Build, Docs đang dùng đúng biểu tượng đó. Cùng
             một khu, hai kiểu trống.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: progress
           law: PROJECT-GALLERY-12
           says: 'Bản ghi khai "Bốn ô số liệu" nhưng ảnh (1440 và 390) và code chỉ có ba: Build xong, Build

@@ -27,9 +27,9 @@ parts:
     actions:
       - Xem cách sửa
   also-failing:
-    title: Các điều kiện khác chưa đạt
+    title: "Điều kiện khác chưa đạt: từng điều kiện, điều máy thấy, và Xem cách sửa khi có bài"
     actions:
-      - Mở bài sửa
+      - Xem cách sửa
   command:
     title: Lệnh kiểm tra có nút sao chép và giờ chạy gần nhất
     actions:
@@ -126,20 +126,20 @@ review:
             đọc nhìn đầu tiên; trang bài hướng dẫn lại viết ngược thứ tự ("Chưa đạt: Hook chặn sửa test
             đang bật").'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: several
           law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
           says: 'Trong khung "Điều kiện khác chưa đạt", hàng "Node.js 22 trở lên" không bấm được và không
             nói cách sửa, hàng "Có file CLAUDE.md ở gốc repo" ngay dưới thì bấm được. Một khung trắng
             lẫn hàng chỉ đọc với hàng bấm được: tách hai loại, hoặc cho mọi điều kiện hỏng một lối sửa.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: empty
           law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
           says: Biểu tượng của lời báo "Chưa có nội dung cho Claude Code" là hộp thư (inbox); Harness
             có biểu tượng riêng ở menu, và shape trống của Build, Docs dùng biểu tượng đó.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: attention
           law: contexts/ui/scale.md (scale.one-control-size)
           says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
@@ -147,9 +147,11 @@ review:
             như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: attention
           law: PROJECT-GALLERY-12
           says: 'Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và
             390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo.'
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."

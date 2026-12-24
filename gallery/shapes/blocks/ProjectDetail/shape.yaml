@@ -12,9 +12,9 @@ parts:
   milestones:
     title: "danh sách milestone, mỗi hàng bấm mở: tiến độ và trạng thái"
   ci-attestation:
-    title: chứng thực CI
+    title: "Kết quả đã nhận: lần chạy CI; thêm Kiểm tra từ server khi hàng đó không có lệnh để bấm ở dưới"
   repo-row:
-    title: "hàng repo: nút Gắn repo khi chưa gắn, nút Đổi và nút Gỡ repo khi đã gắn"
+    title: "hàng repo đã gắn: nút Đổi và nút đỏ Gỡ repo"
   deploy-row:
     title: hàng địa chỉ đã triển khai, nút Đổi
   probe-row:
@@ -22,17 +22,15 @@ parts:
   machine-row:
     title: hàng máy của bạn, nút Kết nối máy
   secret-row:
-    title: hàng bí mật CI, nút Đổi bí mật CI
+    title: hàng bí mật CI, nút Đổi bí mật CI có hỏi lại
   folds:
     title: "hàng đóng: probe (khi đã chạy), lần chạy, kinh nghiệm, đường đi bằng chứng, thư mục starci/"
   proof-alert:
     title: "cảnh báo bằng chứng chưa đạt, một nút: Chạy kiểm tra (probe đỏ) hoặc Mở milestone đang làm"
-  probe-row-no-button:
-    title: "hàng kiểm tra từ server: số probe đạt, không nút khi cảnh báo đã có nút Chạy kiểm tra"
   connect-steps:
-    title: bốn bước nối repo xếp dọc và câu về token OIDC
+    title: "bốn bước nối repo xếp dọc, bước Repo mang nút Gắn repo, và câu về token OIDC"
   new-secret:
-    title: lời bí mật mới chỉ hiện một lần, ô bí mật có nút sao chép
+    title: lời bí mật mới chỉ hiện một lần, ô bí mật che chữ có nút sao chép
 shapes:
   connected:
     title: Đang chứng minh
@@ -60,7 +58,6 @@ shapes:
       - ci-attestation
       - repo-row
       - deploy-row
-      - probe-row-no-button
       - machine-row
       - secret-row
       - folds
@@ -78,9 +75,7 @@ shapes:
       - sync-button
       - milestones
       - ci-attestation
-      - repo-row
       - deploy-row
-      - probe-row
       - machine-row
       - secret-row
       - folds
@@ -131,43 +126,44 @@ review:
             là bước hiện tại nhưng không có nút. Nút chính "Gắn repo" nằm ở khối thứ tư, dưới Milestone
             và Chạy CI (y 799 ở 1440, y 861 ở 390, ra ngoài màn đầu). Bước đang mở phải mang nút của nó.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: connected
           law: CTA-4
           says: Nút "Gỡ repo" ở hàng Repo là nút viền xám, giống hệt nút "Đổi" ngay bên cạnh (1440 và
             390), trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang variant="danger" ngay
             từ lối vào, không chỉ ở hộp xác nhận.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: just-rotated
           law: CTA-4
           says: '"Đổi bí mật CI" bấm là đổi ngay, không hỏi. Thông báo sau đó chỉ nói "Bí mật CI mới chỉ
             hiện một lần. Lưu vào GitHub Secrets ngay.": không nói bí mật cũ hết dùng được, cũng không
             nói lưu dưới tên nào, trong khi trang tạo dự án có ghi STARCI_PROJECT_SECRET.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: just-rotated
           law: contexts/ui/components/text-field.md (text-field.choose.role)
           says: Ô bí mật CI là một Input chỉ đọc có nút sao chép, khác với ô sao chép lệnh ở trang tạo
             dự án. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: broken
           law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
           says: 'Trong khung "Chạy bằng chứng", hàng "Kiểm tra từ server" không có nút, đứng giữa bốn
             hàng có nút. Hàng chỉ đọc lẫn giữa hàng bấm được là dấu của nhóm phải tách: số probe đạt đứng
             cùng "Chạy CI" ở phần chỉ đọc phía trên.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: not-connected
           law: contexts/ui/content.md
           says: 'Bước 3 ghi "Bí mật ký kết quả", hàng bên dưới ghi "Bí mật CI": cùng một thứ, hai tên
             trên một màn, nên người học đi tìm một mục không có.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: just-rotated
           law: contexts/grammars/core/look.md
           says: Hàng đang được rê chuột ("3. Chịu tải" ở 1440) tô nền xám gần trùng màu đường ray trống
             của thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."

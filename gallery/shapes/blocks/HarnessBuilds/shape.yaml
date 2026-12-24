@@ -123,4 +123,4 @@ review:
             572 px, nên đổi tab thì tiêu đề và dải tab nhảy từ x 288 sang x 562. Trang nhiều hàng lấy
             measure="reading", và một dải tab giữ một bề rộng.'
           root: page
-          verdict: open
+          verdict: fixed

@@ -74,4 +74,4 @@ review:
             measure="reading", và một dải tab giữ một bề rộng. Mục considered của bản ghi cũng đã chọn
             "một cột hẹp".'
           root: page
-          verdict: open
+          verdict: fixed

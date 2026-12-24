@@ -62,16 +62,17 @@ review:
             /bookings)", "(agent: dùng {{message}} cho tin nhắn)"; ở 390 nhãn thứ ba xuống hai dòng, và
             dự án loại Ứng dụng vẫn thấy lời dặn dành cho agent. Lời dặn có chỗ riêng dưới ô.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: CTA-5
           says: Ở 390 hai nút xếp chồng thì "Lưu chỗ để code" nằm trên, "Huỷ" nằm cuối, ngược với thứ
             tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: form
           law: contexts/ui/components/field.md (FIELD-3)
           says: 'Ba ô cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần như sát ô của
             chính nó (8 px): khó thấy nhãn thuộc ô nào.'
           root: page
-          verdict: open
+          verdict: fixed

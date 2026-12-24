@@ -78,4 +78,5 @@ review:
             giữa hai chỗ đó lại nói "Chạy sự cố cần thiết bị đã kết nối — sắp có." Người đọc không biết
             mở ra thì làm được gì: thông báo không nói rõ phần nào dùng được bây giờ, phần nào chưa.'
           root: page
-          verdict: open
+          verdict: kept
+          why: "Lời báo nói đúng tình trạng: đọc được sự cố, còn chạy trên thiết bị thì chưa có. Người điều phối quyết giữ ngày 2026-12-24."

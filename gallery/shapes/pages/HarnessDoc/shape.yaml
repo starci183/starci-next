@@ -86,15 +86,17 @@ review:
             thì để trần; DocsFrame không báo cho danh sách biết nó là cột bên.'
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: article
           law: RESPONSIVE-1
           says: 'Ở 390 mất hẳn phần "Trong bài này" mà bản ghi khai: DocsFrame ẩn mục lục khi hẹp và không
             để lại nút hay thanh nào để nhảy tới mục.'
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: article
           law: contexts/ui/presentation.md (T4)
           says: Danh sách bài mang tiêu đề "Docs" ngay dưới tab "Docs" và đường dẫn "Docs" (ở 390 cách
             nhau chưa tới 40 px); trang danh sách gọi đúng các hàng này là "Các bài".
           root: page
-          verdict: open
+          verdict: fixed

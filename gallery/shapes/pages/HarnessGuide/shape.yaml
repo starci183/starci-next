@@ -29,20 +29,19 @@ parts:
     actions:
       - Sao chép lệnh
   doctor:
-    title: Kết quả harness doctor
-    why: Điều kiện chưa đạt mở kèm cách sửa, rồi lệnh chạy lại
+    title: Điều kiện chưa đạt mà bài này sửa
+    why: Một lời báo trước bài, nút nhảy tới đúng mục có cách sửa
     place: open
     urgent: true
     was:
       - s5
     actions:
-      - Sao chép lệnh
       - Xem cách sửa
   doctor-others:
-    title: Điều kiện còn lại
-    why: Đạt rồi thì chỉ cần biết số; thay cho công tắc Chỉ điều kiện chưa đạt
+    title: Kết quả harness doctor
+    why: Trang Xài đã nói đủ kết quả; ở bài chỉ cần con số và lệnh chạy lại
     place: accordion
-    answer: 2 đã đạt, 1 chưa chạy
+    answer: 2 / 4 đạt, kèm giờ chạy
   outline:
     title: Trong bài này
     why: Nhảy tới mục
@@ -64,8 +63,8 @@ shapes:
     has:
       - head
       - nav
-      - body
       - doctor
+      - body
       - doctor-others
       - outline
       - tool
@@ -122,7 +121,7 @@ review:
             bấm vào không có gì đổi. Người đọc vừa bấm đúng nút này ở trang Xài để tới đây, còn cách sửa
             nằm ở mục "Thêm hook" bên dưới.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: guide
           law: LAYOUT-7
           says: 'Kết quả kiểm máy chiếm chỗ của bài: thông báo, lệnh, giờ chạy rồi hàng "Điều kiện còn
@@ -130,7 +129,7 @@ review:
             màn đầu mở năm vùng. Trang Xài đã nói các kết quả này; ở đây chỉ cần điều kiện mà bài này
             sửa.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: guide
           law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
           says: 'Ở 1440, danh sách "Hướng dẫn" là cột bên cạnh bài mà nó mở nhưng lại đứng trong khung
@@ -138,9 +137,11 @@ review:
             của nó thì để trần; DocsFrame không báo cho danh sách biết nó là cột bên.'
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: guide
           law: RESPONSIVE-1
           says: 'Ở 390 mất hẳn phần "Trong bài này" mà bản ghi khai: DocsFrame ẩn mục lục khi hẹp và không
             để lại nút hay thanh nào để nhảy tới mục.'
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại trên bản đó."

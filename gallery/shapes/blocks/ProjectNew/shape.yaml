@@ -8,7 +8,7 @@ parts:
   header:
     title: đường dẫn Dự án, tiêu đề, mô tả
   name-field:
-    title: ô tên dự án
+    title: ô tên dự án, ô duy nhất bắt buộc
   kind-choice:
     title: "chọn loại: Ứng dụng hoặc Agent"
   repo-field:
@@ -18,7 +18,7 @@ parts:
   deploy-field:
     title: ô địa chỉ deploy kèm gợi ý
   submit:
-    title: nút Tạo dự án (khoá khi chưa có tên, kèm lý do)
+    title: nút Tạo dự án, đứng cuối, luôn bấm được; thiếu tên thì báo ngay ở ô tên
   cancel:
     title: nút Huỷ
   commands:
@@ -28,7 +28,7 @@ parts:
   secret-note:
     title: lời bí mật chỉ hiện một lần
   secret-field:
-    title: ô bí mật CI có nút sao chép
+    title: ô bí mật CI che chữ có nút sao chép
   open-project:
     title: nút chính Mở dự án
   terminal:
@@ -44,8 +44,8 @@ shapes:
       - kind-choice
       - repo-field
       - deploy-field
-      - submit
       - cancel
+      - submit
       - commands
     loading: false
     data: projects/project-new-form
@@ -57,8 +57,8 @@ shapes:
       - kind-choice
       - repo-field
       - deploy-field
-      - submit
       - cancel
+      - submit
       - commands
       - agent-tool
     data: projects/project-new-form-agent
@@ -71,8 +71,8 @@ shapes:
       - repo-field
       - repo-error
       - deploy-field
-      - submit
       - cancel
+      - submit
       - commands
     data: projects/project-new-form-repo-refused
   created:
@@ -131,30 +131,30 @@ review:
             do là một dòng 12px xám dưới nút. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô tên
             báo còn thiếu.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: created
           law: contexts/ui/components/text-field.md (text-field.choose.role)
           says: 'Ô bí mật CI là một Input chỉ đọc có nút sao chép, chữ thường và biểu tượng đậm, đứng
             ngay trên hai CopyField chữ đơn cách và biểu tượng nhạt: cùng một việc sao chép mà hai kiểu
             trên một màn. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: contexts/ui/components/field.md (FIELD-3)
           says: 'Các ô của biểu mẫu cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần
             như sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: contexts/ui/components/field.md
           says: Chỉ ô "Địa chỉ deploy" ghi "tuỳ chọn", nên "Repo GitHub" đọc như bắt buộc; thực ra để
             trống vẫn tạo được dự án (danh sách dự án có hàng "Chưa nối CI", trang dự án có "Chưa gắn
             repo").
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: CTA-5
           says: '"Tạo dự án" đứng trước "Huỷ" (1440 và 390), ngược với mọi hộp thoại của khu Dự án, nơi
             "Huỷ" đứng trước và nút chính đứng cuối.'
           root: page
-          verdict: open
+          verdict: fixed

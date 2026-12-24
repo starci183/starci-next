@@ -77,4 +77,4 @@ review:
             Chọn mục tiêu cũng đi từ Học thì mục Học sáng, trang Tiến độ thì mục Hồ sơ sáng: riêng /incidents
             bị sót trong danh sách trang con của Học.'
           root: page
-          verdict: open
+          verdict: fixed

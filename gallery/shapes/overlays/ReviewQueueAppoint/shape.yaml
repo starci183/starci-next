@@ -58,8 +58,7 @@ review:
             0000AB" là mã sáu ký tự (1440 và 390); ở 390 mã dài còn bị cắt mất phần đầu. Hai thứ khác
             nhau không được cùng tên "Mã".
           root: page
-          verdict: open
-          why: "Tên gọi đã sửa (ID tài khoản, Mã). Ở 390 ID vẫn bị cắt phần đầu; next-gallery-fix-1 sửa trong ứng dụng."
+          verdict: fixed
         - shape: form
           law: CTA-5
           says: Ở 390 hai nút xếp chồng thì "Chỉ định" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.

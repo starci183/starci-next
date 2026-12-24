@@ -15,10 +15,8 @@ parts:
     title: nút đóng ở góc
   cancel:
     title: nút Huỷ
-  save-disabled:
-    title: nút chính Lưu repo, tắt khi ô còn trống
   save:
-    title: "nút chính: Lưu repo, hoặc Đổi repo khi đã gắn"
+    title: "nút chính: Lưu repo, hoặc Đổi repo khi đã gắn; luôn bấm được, ô trống thì báo ngay dưới ô"
   field-error:
     title: câu báo lỗi ngay dưới ô
   remove-question:
@@ -36,7 +34,7 @@ shapes:
       - url-field
       - close
       - cancel
-      - save-disabled
+      - save
     at: /projects/p1
     data: projects/project-detail-repo-editor
   change:
@@ -97,16 +95,18 @@ review:
           says: Nút "Lưu repo" tắt và mờ khi ô còn trống (1440 và 390), không nói thiếu gì. Nút vẫn phải
             bấm được và khi bấm thì ô báo còn thiếu.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: change
           law: CTA-5
           says: Ở 390 hai nút xếp chồng thì "Đổi repo" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
             Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: remove
           law: CTA-4
           says: Ở 390 nút đỏ "Gỡ repo" nằm trên, "Huỷ" nằm dưới. Hộp hỏi trước khi phá huỷ đặt lối thoát
             trước, nút đỏ sau cùng, ở mọi bề rộng.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

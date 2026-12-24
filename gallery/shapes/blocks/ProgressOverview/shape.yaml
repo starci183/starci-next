@@ -10,7 +10,7 @@ parts:
   title-plan:
     title: tiêu đề và dòng gói
   figures:
-    title: "dải con số: khái niệm, chuỗi ngày, bản dựng đã chứng minh"
+    title: "dải con số: concept, chuỗi ngày, build đã chứng minh"
   domain-rows:
     title: hàng gấp Harness, Dự án, Ôn tập, Luyện code, Hoạt động gần đây, mỗi hàng có câu trả lời và
       bấm mở được
@@ -58,11 +58,11 @@ review:
             một vùng (tiêu đề 16) ở cả 1440 và 390. Trang trống của Sự cố và Chọn mục tiêu dùng cỡ trang:
             tiêu đề lớn, nằm giữa thân trang. Thiếu scope="page".'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: calm
           law: contexts/ui/content.md
           says: Trang này gọi là "bản dựng đã chứng minh" và "khái niệm đã chứng minh"; bấm sang thì tab
             Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi trang
             một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
           root: page
-          verdict: open
+          verdict: fixed
