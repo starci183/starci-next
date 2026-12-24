@@ -61,7 +61,10 @@ shapes:
       - limit-alert
       - premium
     data: devices/devices-pair-connect-limit
-considered: []
+considered:
+  - option: "Coi hạn của mã trên ảnh (1 tuần nữa) là lỗi của trang."
+    chosen: false
+    why: "Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật; để vài phút thì ảnh sau sẽ ghi đã hết hạn."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6

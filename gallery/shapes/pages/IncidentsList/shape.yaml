@@ -50,6 +50,9 @@ considered:
   - option: Giữ truth mở tới khi có tên sự cố
     chosen: false
     why: Lăng kính truth chấp nhận dữ liệu thật hoặc ghi rõ cần API; app đã hiện đúng dữ liệu đang có.
+  - option: "Bỏ câu chạy sự cố \"sắp có\" dù hàng nào cũng có nút Mở sự cố."
+    chosen: false
+    why: "Câu này mô tả hành vi của sản phẩm; chủ dự án quyết định khi nào bỏ."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -66,7 +69,8 @@ review:
             giữa hai chỗ đó lại nói "Chạy sự cố cần thiết bị đã kết nối — sắp có." Người đọc không biết
             mở ra thì làm được gì: thông báo không nói rõ phần nào dùng được bây giờ, phần nào chưa.'
           root: page
-          verdict: open
+          verdict: kept
+          why: "Lời \"sắp có\" chủ dự án quyết định khi nào bỏ; xem considered."
         - shape: page
           law: contexts/ui/components/sidebar.md
           says: 'Ở 1440, menu trái không mục nào được đánh dấu, dù đường dẫn ghi "Học / Sự cố". Trang

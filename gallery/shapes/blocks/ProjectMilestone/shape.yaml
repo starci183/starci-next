@@ -65,7 +65,10 @@ shapes:
       - locked-actions
     at: /projects/p1/m2
     data: projects/project-milestone-locked
-considered: []
+considered:
+  - option: "Kéo thông báo khoá lên sát dưới tiêu đề Milestone."
+    chosen: false
+    why: "Thông báo của một trang trống đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6

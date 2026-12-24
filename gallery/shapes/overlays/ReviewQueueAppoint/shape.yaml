@@ -28,7 +28,13 @@ shapes:
       - cancel
       - appoint
     data: career/review-queue-appoint-form
-considered: []
+considered:
+  - option: "Thu nhỏ khoảng giữa hai hàng ô chọn ở 390."
+    chosen: false
+    why: "Grammar đã bỏ khoảng cách giữa hai dòng ở bề rộng điện thoại; phần còn lại là vùng bấm cao 40 của mỗi ô chọn, dành cho ngón tay."
+  - option: "Người duyệt được chọn bằng cách gõ mã tài khoản."
+    chosen: true
+    why: "Chọn theo tên cần API trả tên thành viên; lõi chưa có."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6

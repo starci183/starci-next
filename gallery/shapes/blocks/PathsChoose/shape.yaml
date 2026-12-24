@@ -53,6 +53,9 @@ considered:
   - option: Thêm một dòng mời đăng nhập phía trên các thẻ
     chosen: false
     why: Xem không cần tài khoản; việc cần đăng nhập nói ngay trên nút chọn trong hộp chi tiết là đủ
+  - option: "Đổi tên phần Essentials trên thẻ (Bản chất) cho trùng menu bên và trang Học."
+    chosen: false
+    why: "Tên phần do máy chủ gửi về và app cũng gọi là bài Bản chất ở nhiều nơi; chọn một tên là quyết định sản phẩm."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6

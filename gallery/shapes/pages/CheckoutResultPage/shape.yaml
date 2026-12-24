@@ -58,6 +58,9 @@ considered:
     chosen: true
     why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
       cần Grammar
+  - option: "Báo Premium đã mở bằng thông báo trống ở giữa trang."
+    chosen: false
+    why: "Trả tiền xong là một kết quả, không phải chỗ trống: contexts/ui/components/empty-state.md chỉ nói về chỗ trống. Kết quả trong trang là Alert báo thành công kèm nút Mở Dự án (contexts/ui/situations.md); điều phối chốt 2026-12-24."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6

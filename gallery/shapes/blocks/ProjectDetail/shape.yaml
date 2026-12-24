@@ -102,7 +102,13 @@ shapes:
       - folds
     at: /projects/p1
     data: projects/project-detail-new-secret
-considered: []
+considered:
+  - option: "Số probe đạt đứng cả ở hàng Kiểm tra từ server và ở hàng gập Kết quả từng probe."
+    chosen: true
+    why: "Hàng gập phải nói câu trả lời khi đóng, còn hàng trên cần số để người học biết có nên chạy lại."
+  - option: "Sửa riêng trong trang chỗ nút xuống dòng khi đang tải ở 390."
+    chosen: false
+    why: "STATE-8: trang đã đưa đúng các nút của trang thật vào cùng chỗ; chỗ nút xuống dòng là Grammar đặt theo độ dài chữ trống. Owner giao 2026-12-24: không thêm component, CSS hay lời mới."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6

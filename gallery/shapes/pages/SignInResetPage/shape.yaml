@@ -55,6 +55,9 @@ considered:
     chosen: false
     why: Đây là TextAction đổi chế độ thẻ tại chỗ, không phải Link tới trang khác; Grammar chỉ gạch chân
       Link lúc nghỉ (COLOR-3).
+  - option: "Coi logo hỏng trên ảnh cũ là lỗi của trang."
+    chosen: false
+    why: "Tệp public/brand/logo.png có thật; công cụ chụp lúc đó không phục vụ thư mục public."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6

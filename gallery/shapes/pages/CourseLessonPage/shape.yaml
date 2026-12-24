@@ -223,6 +223,9 @@ considered:
   - option: Gập nội dung trang Kiến trúc (code, tình huống) vào accordion.
     chosen: false
     why: Đó là chính bài học; chỉ service và hạ tầng gập vì sơ đồ đã nói.
+  - option: "Cột đọc đứng giữa phần chính, mép trái lệch vào so với tiêu đề và hàng tab ở 1440."
+    chosen: true
+    why: "Chủ dự án chốt ngày 2026-11-28."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
