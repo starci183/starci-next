@@ -1,5 +1,5 @@
 import { Page, Section, Select, Stack, type ListRowData, type PageHeaderContent } from "@starci/grammar/common"
-import { SlotView } from "@starci-next/ui"
+import { AgentsGlyph, SlotView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type HarnessPart, type HarnessTool, type SlotLabels } from "@/modules/types"
 
 /** One part row in the harness hub list. */
@@ -127,6 +127,7 @@ export const HarnessHubBase = (props: HarnessHubBaseProps) => {
                     slot={props.props.slot}
                     placeholder={props.props.placeholder}
                     labels={props.props.slotLabels}
+                    emptyIconSource={AgentsGlyph}
                     onRetry={props.on.retry}
                     render={(view, loading) => <HubBody view={view} hub={props} isLoading={loading} />}
                 />

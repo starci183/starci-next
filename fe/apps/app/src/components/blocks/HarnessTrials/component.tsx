@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { DataTable, Page, RadioGroup, Section, Stack, Text } from "@starci/grammar/common"
-import { SlotView, StateMark } from "@starci-next/ui"
+import { AgentsGlyph, SlotView, StateMark } from "@starci-next/ui"
 import type { HarnessTrialItemView, HarnessTrialsBaseProps, HarnessTrialsLabels } from "@/modules/types"
 
 type CellsRow = { readonly id: string; readonly cells: Readonly<Record<string, ReactNode>> }
@@ -67,6 +67,7 @@ export const HarnessTrialsBase = (props: HarnessTrialsBaseProps) => {
             placeholder={data.trialsPlaceholder}
             labels={data.slotLabels}
             emptyScope="page"
+            emptyIconSource={AgentsGlyph}
             emptyAction={{ label: data.labels.seeOther, onPress: () => on.chooseTool(data.otherTool) }}
             onRetry={on.retry}
             render={(trials, isLoading) => (

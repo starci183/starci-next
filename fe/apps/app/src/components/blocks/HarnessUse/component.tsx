@@ -12,7 +12,7 @@ import {
     Text,
     type ListRowData,
 } from "@starci/grammar/common"
-import { SlotView, StateMark } from "@starci-next/ui"
+import { AgentsGlyph, SlotView, StateMark } from "@starci-next/ui"
 import type {
     HarnessGuideItemView,
     HarnessMachineView,
@@ -171,6 +171,7 @@ export const HarnessUseBase = (props: HarnessUseBaseProps) => {
             ) : (
                 <EmptyNotice
                     scope="page"
+                    media={{ icon: AgentsGlyph }}
                     message={data.nothing.message}
                     description={data.nothing.description}
                     actionLabel={data.nothing.actionLabel}
