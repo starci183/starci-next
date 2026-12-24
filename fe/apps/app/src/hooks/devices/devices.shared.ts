@@ -58,7 +58,8 @@ export const pairedDevicesOf = (
             id: device.id,
             name: device.name,
             detail:
-                device.lastSeenAt === null
+                // A machine connected now says no "seen": the server writes that time only at sign-in, connect and disconnect.
+                device.online || device.lastSeenAt === null
                     ? t("pairedAt", { platform, paired })
                     : t("lastSeen", {
                           platform,
@@ -114,10 +115,7 @@ const limitLabelsOf = (
 }
 
 /** Builds the fixed label bundle for {@link DevicesPairBase}. */
-export const devicesLabelsOf = (
-    t: DevicesTranslate,
-    allowance: RelayDeviceAllowance | undefined,
-): DevicesLabels => ({
+export const devicesLabelsOf = (t: DevicesTranslate, allowance: RelayDeviceAllowance | undefined): DevicesLabels => ({
     pageTitle: t("pageHeading"),
     connect: t("connect"),
     connectNewTitle: t("connectNewTitle"),

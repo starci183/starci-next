@@ -10,15 +10,6 @@ export type CourseArchitectureStepView = {
     readonly icon: string
 }
 
-/** One request the learner file sends: its number, the function that sends it, the real endpoint and what it does in business words. */
-export type CourseArchitectureRequestRowView = {
-    readonly id: string
-    readonly n: string
-    readonly call: string
-    readonly endpoint: string
-    readonly does: string
-}
-
 /** One learner file as a card: its path, its role, its code excerpt and the lines that send a request. */
 export type CourseArchitectureFileView = {
     readonly id: string
@@ -53,7 +44,6 @@ export type CourseArchitectureView = {
     readonly codeLead: ReadonlyArray<CourseArchitectureSegment>
     readonly fileLines: ReadonlyArray<CourseArchitectureFileLine>
     readonly files: ReadonlyArray<CourseArchitectureFileView>
-    readonly requests: ReadonlyArray<CourseArchitectureRequestRowView>
     readonly situations: ReadonlyArray<CourseArchitectureSituationView>
     readonly terms: ReadonlyArray<NarrationTerm>
 }
@@ -72,11 +62,6 @@ export type CourseArchitectureLabels = {
     readonly diagramEdit: string
     readonly diagramTo: string
     readonly whyTitle: string
-    readonly requestsLabel: string
-    readonly numberColumn: string
-    readonly callColumn: string
-    readonly endpointColumn: string
-    readonly doesColumn: string
     readonly situationsTitle: string
     readonly situationsNote: string
     readonly situationsHappy: string

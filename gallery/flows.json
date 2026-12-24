@@ -43,6 +43,7 @@
     "pages/HarnessBuilds",
     "pages/HarnessBuild",
     "pages/HarnessUse",
+    "pages/HarnessTrials",
     "pages/HarnessGuide",
     "pages/HarnessDocs",
     "pages/HarnessDoc"

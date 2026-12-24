@@ -6,7 +6,7 @@ source: fe/apps/app/src/components/blocks/ProjectsPitch
 at: /projects
 parts:
   dau-trang:
-    title: Tiêu đề, mô tả và dòng gói Premium
+    title: Tiêu đề và dòng gói Premium
   dang-ky:
     title: Nút chính Đăng ký Premium
     actions:

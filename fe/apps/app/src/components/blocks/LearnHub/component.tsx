@@ -37,7 +37,7 @@ export type HubScreenView = {
     readonly subtitle: string
     /** The first thing left today, or undefined when today is done. */
     readonly next: HubNextView | undefined
-    /** The caption of the today list: how many things are left to keep the streak. */
+    /** The caption of the today list: what keeps the streak. */
     readonly todayTitle: string
     /** The things left today after the next one. */
     readonly today: ReadonlyArray<HubTodayRow>
@@ -247,11 +247,7 @@ export const LearnHubBase = (props: LearnHubBaseProps) => {
                 title: own.labels.pageTitle,
                 ...(header === undefined ? {} : { description: header }),
                 actions: (
-                    <Guide
-                        labels={own.labels.guide}
-                        isOpen={own.isGuideOpen}
-                        onOpenChange={props.on.guideOpenChange}
-                    />
+                    <Guide labels={own.labels.guide} isOpen={own.isGuideOpen} onOpenChange={props.on.guideOpenChange} />
                 ),
             }}
         >
@@ -263,9 +259,7 @@ export const LearnHubBase = (props: LearnHubBaseProps) => {
                 forbiddenDescription={own.labels.signedOut.body}
                 forbiddenAction={{ label: own.labels.signedOut.action, href: own.links.signInHref }}
                 onRetry={props.on.retry}
-                render={(view, loading) => (
-                    <HubBody view={view} isLoading={loading} props={own} on={props.on} />
-                )}
+                render={(view, loading) => <HubBody view={view} isLoading={loading} props={own} on={props.on} />}
             />
         </Page>
     )

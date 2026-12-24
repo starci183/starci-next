@@ -15,7 +15,8 @@ parts:
     title: "mục Chờ bạn: mục bị trả (nút Sửa dòng CV và gửi lại, lời thầy), mục AI đã chấm (nút Gửi thầy
       duyệt), ba nhóm bài (nút Nhận kinh nghiệm)"
   kinh-nghiem-cua-ban:
-    title: "mục Kinh nghiệm của bạn: hàng đã xác minh (công tắc hiện CV, nút Sao chép liên kết), hàng
+    title:
+      "mục Kinh nghiệm của bạn: hàng đã xác minh (người ký và ngày ký, mã xác minh trên dòng riêng, công tắc Công khai, nút Sao chép liên kết), hàng
       chờ thầy duyệt"
   loc-khong-ra:
     title: câu không có mục ở trạng thái này

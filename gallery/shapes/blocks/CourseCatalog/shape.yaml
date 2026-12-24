@@ -17,7 +17,7 @@ parts:
   lesson-rows:
     title: hàng bài mở được (số thứ tự, trạng thái học, số ca)
   coming-rows:
-    title: hàng bài khoá mang nhãn Sắp có
+    title: hàng bài chưa viết mang số thứ tự và nhãn Sắp có
   coming-count:
     title: dòng số khái niệm sắp có kèm nút Xem trên bản đồ
   search-clearable:

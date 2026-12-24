@@ -33,6 +33,8 @@ const setupLabelsOf = (t: LabTranslator): LessonLabLabels["setup"] => ({
     dirLabel: t("setup.dirLabel"),
     dirNote: t("setup.dirNote"),
     start: t("setup.start"),
+    restart: t("setup.restart"),
+    portNote: t("setup.portNote"),
     starting: t("setup.starting"),
     startReason: t("setup.startReason"),
     startReasonOffline: t("setup.startReasonOffline"),
@@ -77,8 +79,7 @@ export const useCourseLabPanelLabels = (): LessonLabLabels => {
         setup: setupLabelsOf(t),
         boot: {
             title: (machine) => (machine === "" ? t("boot.titleNoMachine") : t("boot.title", { machine })),
-            doneTitle: (machine) =>
-                machine === "" ? t("boot.doneTitleNoMachine") : t("boot.doneTitle", { machine }),
+            doneTitle: (machine) => (machine === "" ? t("boot.doneTitleNoMachine") : t("boot.doneTitle", { machine })),
             firstTime: t("boot.firstTime"),
             plan: [
                 t("boot.stage.machine"),

@@ -164,33 +164,45 @@ const Support = (props: ConnectAiBaseProps) => {
     }
     const copyWords = { copy: view.labels.copy, copied: view.labels.copied, copyError: view.labels.copyFailed }
     return (
-        <Accordion
-            label={view.labels.guidesTitle}
-            items={[
-                ...view.guides.map((guide) => ({
-                    id: guide.id,
-                    title: guide.title,
-                    summary: summaries[guide.id],
-                    content: <StepRows steps={guide.steps} copy={copyWords} />,
-                })),
-                {
-                    id: "boundary",
-                    title: view.labels.canTitle,
-                    summary: view.labels.boundarySummary,
-                    content: (
-                        <DescriptionList
-                            layout="stacked"
-                            isDivided
-                            items={[
-                                { id: "can", term: view.labels.canTitle, description: view.labels.canText },
-                                { id: "cannot", term: view.labels.cannotTitle, description: view.labels.cannotText },
-                                { id: "sign-in", term: view.labels.oauthTitle, description: view.labels.oauthNote },
-                            ]}
-                        />
-                    ),
-                },
-            ]}
-        />
+        <>
+            <Section title={view.labels.guidesTitle} headingLevel={2}>
+                <Accordion
+                    label={view.labels.guidesTitle}
+                    items={view.guides.map((guide) => ({
+                        id: guide.id,
+                        title: guide.title,
+                        summary: summaries[guide.id],
+                        content: <StepRows steps={guide.steps} copy={copyWords} />,
+                    }))}
+                />
+            </Section>
+            <Accordion
+                label={view.labels.canTitle}
+                headingLevel={2}
+                items={[
+                    {
+                        id: "boundary",
+                        title: view.labels.canTitle,
+                        summary: view.labels.boundarySummary,
+                        content: (
+                            <DescriptionList
+                                layout="stacked"
+                                isDivided
+                                items={[
+                                    { id: "can", term: view.labels.canTitle, description: view.labels.canText },
+                                    {
+                                        id: "cannot",
+                                        term: view.labels.cannotTitle,
+                                        description: view.labels.cannotText,
+                                    },
+                                    { id: "sign-in", term: view.labels.oauthTitle, description: view.labels.oauthNote },
+                                ]}
+                            />
+                        ),
+                    },
+                ]}
+            />
+        </>
     )
 }
 

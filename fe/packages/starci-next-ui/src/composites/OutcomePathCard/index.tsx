@@ -29,14 +29,17 @@ export type OutcomePathCardLabels = {
 /** A path card. */
 type OutcomePathCardProps = {
     readonly path: OutcomePathView
+    /** What the learner will be able to do, in one sentence: it opens the card. */
+    readonly pitch: string
     readonly labels: OutcomePathCardLabels
     readonly isLoading?: boolean
     readonly onView: (id: string) => void
 }
 
 /**
- * One outcome path as a card: its kind, name, the done outcome that ends it, the parts it strings together (one line) and its size,
- * with the one command that opens its promise and stages, where it is followed.
+ * One outcome path as a card: its kind, name, what it makes the learner able to do, the done outcome that ends it, the parts it
+ * strings together (one line, left out when there is nothing to tell apart) and its size, with the one command that opens its
+ * checks and stages, where it is followed.
  */
 export const OutcomePathCard = (props: OutcomePathCardProps) => (
     <SurfaceCard
@@ -68,14 +71,19 @@ export const OutcomePathCard = (props: OutcomePathCardProps) => (
                 </Cluster>
             </Stack>
             <Text as="p" isLoading={props.isLoading === true}>
+                {props.pitch}
+            </Text>
+            <Text as="p" isLoading={props.isLoading === true}>
                 <Text as="span" role="label.item">
                     {`${props.labels.doneLabel}: `}
                 </Text>
                 {props.path.done}
             </Text>
-            <Text role="caption" isLoading={props.isLoading === true}>
-                {props.path.parts.join(" · ")}
-            </Text>
+            {props.path.parts.length === 0 ? null : (
+                <Text role="caption" isLoading={props.isLoading === true}>
+                    {props.path.parts.join(" · ")}
+                </Text>
+            )}
             <Text tone="muted" isLoading={props.isLoading === true}>
                 {props.path.meta}
             </Text>

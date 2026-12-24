@@ -15,7 +15,7 @@ parts:
   today-rows:
     title: các hàng việc hôm nay bấm được có nhãn phần học
   left-caption:
-    title: dòng còn mấy việc để giữ chuỗi
+    title: dòng trả lời một câu được chấm ở Essentials để giữ chuỗi
   figures:
     title: "dải hai con số: chuỗi ngày và kinh nghiệm đã xác minh (ô kinh nghiệm bấm được)"
   part-list:

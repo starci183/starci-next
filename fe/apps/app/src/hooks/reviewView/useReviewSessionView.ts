@@ -51,8 +51,8 @@ const slotOf = (
 }
 
 const progressTextOf = (session: ReviewSessionState, words: ReviewWords): string => {
-    if (session.total === 0) return ""
-    if (session.isDone) return words.t("session.progressDone", { total: session.total })
+    // The summary already says how many cards are done, so the header says nothing more there.
+    if (session.total === 0 || session.isDone) return ""
     const position = Math.min(session.step + 1, session.total)
     const minutes = Math.max(1, Math.ceil((session.total - session.step) / 2))
     return words.t("session.progress", { position, total: session.total, minutes })

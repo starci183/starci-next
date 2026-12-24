@@ -80,7 +80,8 @@ export const devicesOf = (
         id: device.id,
         name: device.name,
         detail:
-            device.lastSeenAt === null
+            // A machine connected now says no "seen": the server writes that time only at sign-in, connect and disconnect.
+            device.online || device.lastSeenAt === null
                 ? platformWordsOf(t, device.platform)
                 : t("account.devices.seen", {
                       platform: platformWordsOf(t, device.platform),

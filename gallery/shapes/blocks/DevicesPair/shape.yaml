@@ -20,7 +20,7 @@ parts:
   connect-more:
     title: Hàng gấp Kết nối thêm máy
   install-rows:
-    title: Hàng gấp Cài StarCi Relay, Lỗi hay gặp, CLI làm được gì
+    title: Hàng gấp Cài StarCi Relay, Lỗi hay gặp, StarCi Relay làm được gì
   no-device:
     title: Câu chưa có máy và nút Kết nối máy
     actions:

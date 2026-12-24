@@ -35,7 +35,6 @@ export type ReviewPreviewView = {
     /** How many criteria are met in full, and which are not. */
     readonly gradeLine: string
     /** The answers the closed rows show. */
-    readonly gradeSummary: string
     readonly defenseSummary: string
     readonly historySummary: string
 }

@@ -6,7 +6,7 @@ source: fe/apps/app/src/components/blocks/PathsChoose
 at: /paths/choose
 parts:
   question:
-    title: câu hỏi Đổi lộ trình?
+    title: câu hỏi đổi sang lộ trình nêu tên
   kept-note:
     title: câu điều được giữ
   switch-button:

@@ -5,6 +5,7 @@ import { useLocaleSwitch } from "@/hooks/locale"
 import { usePublicCvLabels } from "@/hooks/publicCv"
 import { failureCodeOf, plainLineOf, useExperienceWords } from "@/hooks/experience"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { staticsBase } from "@/modules/config"
 import { useQueryVerifyExperienceSwr } from "@/hooks/swr"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { VERIFICATION_PLACEHOLDER, VerifyExperienceBase } from "./component"
@@ -14,6 +15,15 @@ type VerifyExperienceProps = { readonly code: string }
 
 /** The codes a door answers for a code StarCi never verified: an unknown one, and one that is not three groups of four letters and digits. */
 const NOT_FOUND_CODES: ReadonlySet<string> = new Set(["CAREER_ITEM_NOT_FOUND", "HTTP_SECURITY_REQUEST_INVALID"])
+
+/** The evidence kinds a verification answers, each worded here in plain words for a recruiter. */
+const PROOF_KINDS: ReadonlySet<string> = new Set([
+    "lesson-proved",
+    "ci-run",
+    "probe-run",
+    "code-read",
+    "practice-pattern",
+])
 
 /** The public verification page: reads one code without a session and words the signed line, the role and the date. */
 export const VerifyExperience = (props: VerifyExperienceProps) => {
@@ -42,7 +52,9 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                         { term: t("part"), value: words.part(view.part) },
                         {
                             term: t("evidence"),
-                            value: view.evidenceKinds.map((kind) => words.evidence(kind)).join(", "),
+                            value: view.evidenceKinds
+                                .map((kind) => (PROOF_KINDS.has(kind) ? t(`proof.${kind}`) : words.evidence(kind)))
+                                .join("; "),
                         },
                         // the verified notice already names the signer and the day; the revoked one names only its own day
                         ...(view.state === "revoked"
@@ -74,6 +86,7 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                 },
                 homeLabel: publicLabels.notFoundHome,
                 homeHref: publicLabels.homeHref,
+                staticsBaseUrl: staticsBase(),
             }}
             on={{
                 retry: () => void read.mutate(),

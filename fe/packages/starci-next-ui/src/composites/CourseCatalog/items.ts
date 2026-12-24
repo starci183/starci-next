@@ -1,5 +1,5 @@
 import type { ListRowData } from "@starci/grammar/common"
-import { LockGlyph, numberLeading } from "../../leaves/Icon"
+import { numberLeading } from "../../leaves/Icon"
 import type { CourseCatalogLabels, CourseCatalogLessonView } from "./types"
 
 const PROGRESS_STATE = { notStarted: undefined, inProgress: "inProgress", done: "done" } as const
@@ -20,7 +20,8 @@ export const itemOf = (lesson: CourseCatalogLessonView, labels: CourseCatalogLab
         ...(lesson.description === undefined || requires === undefined ? {} : { detail: requires }),
     }
     if (lesson.href === undefined) {
-        return { ...words, leading: { icon: LockGlyph }, meta: { text: labels.soon } }
+        // Not written yet, not locked: the same number as any lesson, and "soon" says why it does not open. A padlock reads as a paywall.
+        return { ...words, leading: numberLeading(lesson.position), meta: { text: labels.soon } }
     }
     const progress = lesson.progress
     const state = progress === undefined ? undefined : PROGRESS_STATE[progress.state]

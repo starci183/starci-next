@@ -14,7 +14,13 @@ import { StateMark } from "../StateMark"
 import { ReviewDecisionCard, type ReviewPanelActions, type ReviewPanelDecision } from "../ReviewDecisionCard"
 import type { ReviewPanelLabels, ReviewPreviewView } from "./types"
 
-export type { ReviewCriterionView, ReviewEvidenceView, ReviewHistoryView, ReviewPanelLabels, ReviewPreviewView } from "./types"
+export type {
+    ReviewCriterionView,
+    ReviewEvidenceView,
+    ReviewHistoryView,
+    ReviewPanelLabels,
+    ReviewPreviewView,
+} from "./types"
 
 /** Props for {@link ReviewPanel}. */
 type ReviewPanelProps = {
@@ -46,7 +52,6 @@ const detailsOf = (props: ReviewPartProps): ReadonlyArray<AccordionItem> => [
               {
                   id: "criteria",
                   title: props.labels.criteriaTitle,
-                  summary: props.item.gradeSummary,
                   content: (
                       <Section
                           kind="list"
@@ -128,7 +133,13 @@ const ReviewItemCard = (props: ReviewCardProps) => {
                         items={[
                             ...(props.item.evidence.length === 0
                                 ? []
-                                : [{ id: "evidence", term: props.labels.evidenceTitle, description: props.item.evidenceLine }]),
+                                : [
+                                      {
+                                          id: "evidence",
+                                          term: props.labels.evidenceTitle,
+                                          description: props.item.evidenceLine,
+                                      },
+                                  ]),
                             ...(props.item.criteria.length === 0
                                 ? []
                                 : [{ id: "grade", term: props.labels.gradeTitle, description: props.item.gradeLine }]),

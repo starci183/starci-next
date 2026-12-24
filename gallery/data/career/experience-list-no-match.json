@@ -25,7 +25,7 @@
               "defenseQuestions": [],
               "evidence": [
                 {
-                  "kind": "signed-ci"
+                  "kind": "ci-run"
                 }
               ],
               "verificationCode": "AB12-CD34-EF51",
@@ -45,11 +45,6 @@
     }
   ],
   "patch": {
-    "LearnerProgress": [
-      [
-        "data.learnerProgress.practice.patterns",
-        []
-      ]
-    ]
+    "LearnerProgress": [["data.learnerProgress.practice.patterns", []]]
   }
 }

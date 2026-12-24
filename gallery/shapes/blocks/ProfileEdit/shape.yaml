@@ -10,13 +10,13 @@ parts:
   cancel-save:
     title: nút Huỷ và nút Lưu thay đổi
   avatar-image:
-    title: khung ảnh (bấm hoặc thả ảnh khác), lời dặn định dạng, nút Xoá ảnh
+    title: khung ảnh (bấm hoặc thả ảnh khác), lời dặn định dạng và ảnh được lưu ngay, nút Xoá ảnh
   name-goal:
     title: tên hiển thị và lộ trình mục tiêu
   cv-link-row:
     title: hàng Liên kết CV đóng, ghi rõ công khai hay riêng tư
   avatar-empty:
-    title: khung ảnh trống (bấm hoặc thả ảnh), lời dặn định dạng
+    title: khung ảnh trống (bấm hoặc thả ảnh), lời dặn định dạng và ảnh được lưu ngay
 shapes:
   with-avatar:
     title: Đã có ảnh

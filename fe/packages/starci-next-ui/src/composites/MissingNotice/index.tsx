@@ -26,8 +26,10 @@ export const MissingNotice = (props: MissingNoticeProps): ReactElement => {
             reason={props.reason ?? "missing"}
             message={props.message}
             {...(props.description === undefined ? {} : { description: props.description })}
-            // A notice of a failed read draws a link only for its way back.
-            secondary={{ label: props.backLabel, href: props.backHref }}
+            // A closed page's link is the invitation in (sign in, the plans), the page's one primary; a missing thing only has its way back.
+            {...(props.reason === "forbidden"
+                ? { actionLabel: props.backLabel, actionHref: props.backHref }
+                : { secondary: { label: props.backLabel, href: props.backHref } })}
         />
     )
     if (!hasAction) return notice

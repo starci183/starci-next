@@ -7,6 +7,7 @@ import {
     Select,
     Stack,
     Switch,
+    Text,
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
@@ -47,22 +48,9 @@ const joinedWords = (parts: ReadonlyArray<string | undefined>): string =>
 const waitingSummaryOf = (card: ExperienceCardView): string =>
     joinedWords([card.source, card.subtitle, card.dateText, ...(card.edit?.chips.map((chip) => chip.label) ?? [])])
 
-/** Whether a verified item is public, in words; an item with no switch says nothing. */
-const shownWordOf = (card: ExperienceCardView, labels: ExperienceListLabels): string | undefined => {
-    if (card.verified === undefined) return undefined
-    return card.verified.isShown ? labels.shown : labels.hidden
-}
-
-/** The line under an item that asks nothing now: source, whether a verified one is public (its switch draws no words), date, proofs, what comes next. */
-const settledSummaryOf = (card: ExperienceCardView, labels: ExperienceListLabels): string =>
-    joinedWords([
-        card.source,
-        shownWordOf(card, labels),
-        card.subtitle,
-        card.dateText,
-        ...card.tags.map((tag) => tag.label),
-        card.note,
-    ])
+/** The line under an item that asks nothing now: source, date (with who signed), proofs, what comes next. */
+const settledSummaryOf = (card: ExperienceCardView): string =>
+    joinedWords([card.source, card.subtitle, card.dateText, ...card.tags.map((tag) => tag.label), card.note])
 
 /** The page header: the trail through Profile, the event line and the state tabs. */
 const experienceHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent => {
@@ -92,13 +80,16 @@ const experienceHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent =
     }
 }
 
-/** The words under a row: what a failed write said, and the note the reviewer returned the item with. */
+/** The words under a row: a verified item's code on its own line (it is read out and copied whole), what a failed write said, and the note the reviewer returned the item with. */
 const detailOf = (card: ExperienceCardView, labels: ExperienceListLabels): Pick<ListRowData, "detail"> =>
-    card.returnNote === undefined && card.notice === undefined
+    card.verified === undefined && card.returnNote === undefined && card.notice === undefined
         ? {}
         : {
               detail: (
                   <Stack gap="row">
+                      {card.verified === undefined ? null : (
+                          <Text tone="muted">{`${labels.codeLabel} ${card.verified.code}`}</Text>
+                      )}
                       {card.returnNote === undefined ? null : (
                           <Alert tone="cautionary" title={labels.returnedNote} description={card.returnNote} />
                       )}
@@ -129,7 +120,7 @@ const itemRowOf = (card: ExperienceCardView, props: ReadyProps): ListRowData => 
     return {
         id: card.itemId,
         title: card.title,
-        description: card.runState === undefined ? `${card.state} · ${settledSummaryOf(card, labels)}` : settledSummaryOf(card, labels),
+        description: card.runState === undefined ? `${card.state} · ${settledSummaryOf(card)}` : settledSummaryOf(card),
         ...(card.runState === undefined ? {} : { badges: [{ label: card.state, state: card.runState }] }),
         ...detailOf(card, labels),
         ...(verified === undefined
@@ -137,8 +128,9 @@ const itemRowOf = (card: ExperienceCardView, props: ReadyProps): ListRowData => 
             : {
                   control: (
                       <Switch
-                          label={verified.isShown ? labels.shown : labels.hidden}
-                          isLabelHidden
+                          kind="compact"
+                          label={labels.shown}
+                          description={labels.shownHint}
                           isSelected={verified.isShown}
                           isDisabled={card.isBusy}
                           onSelectedChange={() => on.toggleShown(card.itemId)}
@@ -155,27 +147,36 @@ const itemRowOf = (card: ExperienceCardView, props: ReadyProps): ListRowData => 
 
 /** What waits on the learner: returned and sendable items, then the finished patterns not yet claimed. */
 const Waiting = (props: ReadyProps) => {
-    const cards = props.view.cards.filter((card) => isWaiting(card)).sort((a, b) => Number(b.isReturned) - Number(a.isReturned))
+    const cards = props.view.cards
+        .filter((card) => isWaiting(card))
+        .sort((a, b) => Number(b.isReturned) - Number(a.isReturned))
     const rows = [
         ...cards.map((card, index) => waitingRowOf(card, index === 0, props)),
-        ...props.view.claims.map(
-            (claim, index): ListRowData => ({
-                id: claim.patternId,
-                title: claim.title,
-                description: claim.description,
-                ...(claim.notice === undefined ? {} : { detail: <Alert tone="negative" title={claim.notice} /> }),
-                action: {
-                    label: claim.notice === undefined ? props.labels.claimAction : props.labels.claimRetry,
-                    variant: cards.length === 0 && index === 0 ? "primary" : "border",
-                    isPending: claim.isBusy,
-                    press: () => props.on.claim(claim.patternId),
-                },
-            }),
-        ),
+        ...props.view.claims.map((claim, index): ListRowData => ({
+            id: claim.patternId,
+            title: claim.title,
+            description: claim.description,
+            ...(claim.notice === undefined ? {} : { detail: <Alert tone="negative" title={claim.notice} /> }),
+            action: {
+                label: claim.notice === undefined ? props.labels.claimAction : props.labels.claimRetry,
+                variant: cards.length === 0 && index === 0 ? "primary" : "border",
+                isPending: claim.isBusy,
+                press: () => props.on.claim(claim.patternId),
+            },
+        })),
     ]
     if (rows.length === 0) return null
     const { waitingTitle } = props.labels
-    return <Section kind="list" title={waitingTitle} headingLevel={2} isLoading={props.isLoading} items={rows} empty={null} />
+    return (
+        <Section
+            kind="list"
+            title={waitingTitle}
+            headingLevel={2}
+            isLoading={props.isLoading}
+            items={rows}
+            empty={null}
+        />
+    )
 }
 
 const Items = (props: ReadyProps) => {

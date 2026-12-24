@@ -7,7 +7,7 @@ at: /review/decks
 parts:
   dau-trang:
     title: Đầu trang
-    shows: đường dẫn, tên trang và một dòng số bộ, số đã thêm
+    shows: đường dẫn, tên trang và một dòng mục tiêu thẻ mỗi ngày
     why: nói đang ở đâu
     place: frame
     actions:

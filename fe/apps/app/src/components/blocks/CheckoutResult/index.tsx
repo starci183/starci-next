@@ -105,10 +105,18 @@ const mapOrderToSlotItem = (
         },
         { id: "rail", term: t("factRail"), description: railNames.get(found.rail) ?? found.rail },
         ...(shape === "active" && until
-            ? [{ id: "until", term: t("factUntil"), description: format.dateTime(new Date(until), { dateStyle: "medium" }) }]
+            ? [
+                  {
+                      id: "until",
+                      term: t("factUntil"),
+                      description: format.dateTime(new Date(until), { dateStyle: "medium" }),
+                  },
+              ]
             : []),
     ]
-    return { shape, view: buildResultView(t, shape, facts, code) }
+    const view = buildResultView(t, shape, facts, code)
+    // A closed order with a code tells a reader who did transfer how it is traced.
+    return { shape, view: shape === "failed" && code !== undefined ? { ...view, body: t("failedTracedBody") } : view }
 }
 
 /**
@@ -132,7 +140,11 @@ export const CheckoutResult = (props: CheckoutResultProps) => {
         if (mine.data === undefined && mine.error === undefined) return loadingSlot()
         if (premiumUntil === undefined || premiumUntil === null) return fixed("notFound")
         const facts = [
-            { id: "until", term: t("factUntil"), description: format.dateTime(new Date(premiumUntil), { dateStyle: "medium" }) },
+            {
+                id: "until",
+                term: t("factUntil"),
+                description: format.dateTime(new Date(premiumUntil), { dateStyle: "medium" }),
+            },
         ]
         return { items: { shape: "active", view: buildResultView(t, "active", facts) } }
     }

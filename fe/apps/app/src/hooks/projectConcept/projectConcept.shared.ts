@@ -82,6 +82,7 @@ export const projectConceptViewOf = (
         projectName: milestone.project.name,
         milestoneTitle: milestone.milestone.title,
         deployedUrl: milestone.project.deployedUrl ?? "",
+        endpoint: concept.slots.some((slot) => slot.slot === "probe") ? (concept.endpoint ?? "") : "",
         probeLines,
         ci,
         rubric: extras.rubric,

@@ -9,6 +9,8 @@ parts:
     title: Đường dẫn
   intro:
     title: Tiêu đề và mô tả
+  runner-note:
+    title: Thông báo chạy sự cố cần thiết bị đã kết nối
   topics:
     title: Tiêu đề từng chủ đề kèm số
   rows:
@@ -25,6 +27,7 @@ shapes:
     has:
       - crumbs
       - intro
+      - runner-note
       - topics
       - rows
     loading: true

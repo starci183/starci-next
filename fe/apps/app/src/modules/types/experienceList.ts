@@ -20,7 +20,8 @@ export type ExperienceListLabels = {
     readonly editEn: string
     readonly reopen: string
     readonly shown: string
-    readonly hidden: string
+    readonly shownHint: string
+    readonly codeLabel: string
     readonly copyLink: string
     readonly copiedLink: string
     readonly confirmTitle: string

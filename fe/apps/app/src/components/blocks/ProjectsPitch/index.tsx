@@ -19,7 +19,6 @@ export const ProjectsPitch = () => {
             props={{
                 labels: {
                     title: t("title"),
-                    description: t("description"),
                     subscribe: t("subscribe"),
                     subscribeHref: APP_ROUTES.premium,
                     premiumNote: t("premiumNote"),

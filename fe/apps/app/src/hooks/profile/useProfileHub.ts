@@ -21,11 +21,11 @@ import { useOrigin } from "./useOrigin"
 import { useProfileAccountReads } from "./useProfileAccountReads"
 
 type ProfileHubStateOn = {
-        readonly setPublic: (isPublic: boolean) => void
-        readonly toggleLine: (itemId: string) => void
-        readonly copyLink: (itemId: string, url: string) => void
-        readonly retry: () => void
-    }
+    readonly setPublic: (isPublic: boolean) => void
+    readonly toggleLine: (itemId: string) => void
+    readonly copyLink: (itemId: string, url: string) => void
+    readonly retry: () => void
+}
 
 /** What the profile page is drawn from and the commands it sends. */
 export type ProfileHubState = {
@@ -142,7 +142,7 @@ export const useProfileHub = (): ProfileHubState => {
                 nameValue: data.displayName ?? "",
                 email: session.session?.email ?? "",
                 avatarUrl: data.avatarUrl,
-                avatarName: data.displayName ?? session.session?.email ?? "",
+                avatarName: session.session?.email ?? "",
                 goalTitle: data.goal?.title ?? null,
                 canSaveName: false,
                 isNew: data.displayName === null && data.avatarUrl === null,

@@ -9,7 +9,7 @@ parts:
   dau-bai-lab:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
   bao-con-ca-chua-qua:
-    title: thông báo còn ca chưa qua kèm nút Về Unhappy path
+    title: thông báo còn ca chưa qua kèm nút Về ca sự cố
   loi-ke-nguoi-day:
     title: người dạy, lời kể, câu hỏi trích
   ten-cach-lam:
@@ -19,7 +19,7 @@ parts:
   cau-tra-loi:
     title: câu trả lời phỏng vấn
   cot-san-sang:
-    title: "cột Sẵn sàng nộp bài: thanh tiến độ, nút Sang Nộp bài có viền, ghi chú"
+    title: "cột Bài lab trên máy bạn (đủ ca qua thì ghi Sẵn sàng nộp bài): thanh tiến độ, nút Sang Nộp bài có viền, ghi chú"
 shapes:
   pattern:
     title: Tổng kết

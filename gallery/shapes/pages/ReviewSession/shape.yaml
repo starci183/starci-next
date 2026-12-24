@@ -8,7 +8,7 @@ form: "Thẻ ôn là một bài trả lời: các ô điền chỗ trống và �
 parts:
   dau-trang:
     title: Đầu trang
-    shows: đường dẫn về Ôn tập, tên trang và số thẻ đã ôn
+    shows: đường dẫn về Ôn tập, tên trang; khi đang ôn thêm số thẻ đã ôn
     why: đường dẫn thay cho nút quay lại cuối trang
     place: frame
     actions:
@@ -58,7 +58,6 @@ shapes:
     title: Tổng kết phiên
     has:
       - dau-trang
-      - tien-do
       - tong-ket
     data: review/review-session-summary
   empty:

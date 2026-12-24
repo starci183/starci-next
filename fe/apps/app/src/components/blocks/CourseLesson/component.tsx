@@ -14,7 +14,14 @@ import {
     SlotView,
 } from "@starci-next/ui"
 import type { ReactNode } from "react"
-import { slotFrameOf, type CourseLessonBaseProps, type CourseLessonNoticeView, type CourseLessonScreenView } from "@/modules/types"
+import {
+    nextVariantOf,
+    noticeActionOf,
+    slotFrameOf,
+    type CourseLessonBaseProps,
+    type CourseLessonNoticeView,
+    type CourseLessonScreenView,
+} from "@/modules/types"
 
 interface NoticeProps {
     readonly notice: CourseLessonNoticeView
@@ -26,23 +33,12 @@ interface NoticesProps {
     readonly view: CourseLessonScreenView
 }
 
-const noticeActionOf = (props: NoticeProps) => {
-    const { notice, base } = props
-    const { action } = notice
-    if (action !== undefined && notice.isPlans) return { label: action.label, href: base.props.plansHref }
-    const { page } = action ?? { page: undefined }
-    if (action !== undefined && page !== undefined) {
-        return { label: action.label, onAction: () => base.on.openPage(page, action.caseId) }
-    }
-    return { label: base.props.labels.dismiss, onAction: base.on.dismissHint }
-}
-
 const Notice = (props: NoticeProps) => (
     <Alert
         tone="cautionary"
         title={props.notice.title}
         description={props.notice.text}
-        action={noticeActionOf(props)}
+        action={noticeActionOf(props.notice, props.base)}
     />
 )
 
@@ -90,7 +86,11 @@ const splitLabBodyOf = (
     />
 )
 
-const architectureBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScreenView, isLoading: boolean): ReactNode => (
+const architectureBodyOf = (
+    props: CourseLessonBaseProps,
+    view: CourseLessonScreenView,
+    isLoading: boolean,
+): ReactNode => (
     <Grid
         kind="main-rail"
         railWidth="wide"
@@ -98,7 +98,11 @@ const architectureBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScre
         primary={withNotices(
             props,
             view,
-            <CourseArchitecture view={view.architecture} labels={props.props.labels.architecture} isLoading={isLoading} />,
+            <CourseArchitecture
+                view={view.architecture}
+                labels={props.props.labels.architecture}
+                isLoading={isLoading}
+            />,
         )}
         rail={<CourseArchitectureRail view={view.architectureRail} isLoading={isLoading} />}
     />
@@ -120,9 +124,10 @@ const submitBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScreenView
             </Stack>,
         )}
         rail={
-            // The notice above already holds the one way back to the case still red: the rail only says how far the learner is.
+            // The notice above already holds the one way back to the case still red, and the submission lists what it needs:
+            // the rail only says how far the learner is.
             <CourseIntroLab
-                view={{ ...view.patternLab, start: "" }}
+                view={{ ...view.patternLab, start: "", caption: "" }}
                 isLoading={isLoading}
                 onStart={() => props.on.openPage("submit")}
             />
@@ -168,7 +173,11 @@ const loopBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScreenView, 
             </Stack>,
         )}
         // The notice above already says the lab is not built yet: the rail would only repeat it.
-        rail={view.missing === undefined ? <CourseLessonLab data={props.props.lab} on={props.on.lab} part="panel" /> : null}
+        rail={
+            view.missing === undefined ? (
+                <CourseLessonLab data={props.props.lab} on={props.on.lab} part="panel" />
+            ) : null
+        }
     />
 )
 
@@ -214,18 +223,6 @@ const pageContentOf = (props: CourseLessonBaseProps, view: CourseLessonScreenVie
     }
 }
 
-/**
- * The header's next command is filled only while nothing on the page claims the reader first: a page that came too early (its notice
- * holds the way back), a setup whose lab is not built yet (the build button is the task) and a loop with a case still to pass leave it bordered.
- */
-const nextVariantOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): "primary" | "border" => {
-    if (view.missing !== undefined) return "border"
-    const { lab } = props.props.lab
-    if (view.page === "setup" && "items" in lab && lab.items.body.shape === "setup" && lab.items.body.ready === undefined) return "border"
-    if ((view.page === "happy" || view.page === "unhappy") && view.loop.cases.some((each) => each.status !== "green")) return "border"
-    return "primary"
-}
-
 const headerOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): PageHeaderContent => ({
     breadcrumbs: {
         label: props.props.labels.breadcrumbs,
@@ -255,7 +252,10 @@ const headerOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): P
         ? {}
         : {
               actions: (
-                  <Button variant={nextVariantOf(view, props)} onPress={() => props.on.openPage(view.next?.page ?? "intro")}>
+                  <Button
+                      variant={nextVariantOf(view, props)}
+                      onPress={() => props.on.openPage(view.next?.page ?? "intro")}
+                  >
                       {view.next.label}
                   </Button>
               ),

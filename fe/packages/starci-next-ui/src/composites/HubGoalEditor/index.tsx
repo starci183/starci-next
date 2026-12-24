@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Select, Stack } from "@starci/grammar/common"
+import { Alert, Button, Dialog, RadioGroup, Stack } from "@starci/grammar/common"
 
 /** One choice of the weekly goal. */
 export type HubGoalOption = { readonly id: string; readonly label: string }
@@ -31,7 +31,7 @@ type HubGoalEditorProps = {
     readonly onSave: () => void
 }
 
-/** The choices of 2 to 7 days, with save and close; a refused save says why above the field. */
+/** The choices of 2 to 7 days, all in one row, with save and close; a refused save says why above them. */
 export const HubGoalEditor = (props: HubGoalEditorProps) => (
     <Dialog
         isOpen={props.state.isOpen}
@@ -51,13 +51,12 @@ export const HubGoalEditor = (props: HubGoalEditorProps) => (
     >
         <Stack gap="row">
             {props.labels.status === "" ? null : <Alert tone="negative" title={props.labels.status} />}
-            <Select
+            <RadioGroup
                 label={props.labels.groupLabel}
-                options={props.labels.options}
+                options={props.labels.options.map((option) => ({ value: option.id, label: option.label }))}
                 value={props.state.value}
-                onValueChange={(value) => {
-                    if (value !== null) props.onChoose(value)
-                }}
+                onValueChange={props.onChoose}
+                orientation="horizontal"
             />
         </Stack>
     </Dialog>

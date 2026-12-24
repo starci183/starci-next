@@ -30,7 +30,7 @@ const STATES: ReadonlySet<string> = new Set([
 const PARTS: ReadonlySet<string> = new Set(["essentials", "projects", "harness", "incidents", "practice"])
 
 /** The evidence kinds the catalog words. */
-const EVIDENCE: ReadonlySet<string> = new Set(["lesson-proved", "signed-ci", "server-probe", "graded-session", "judge"])
+const EVIDENCE: ReadonlySet<string> = new Set(["lesson-proved", "ci-run", "probe-run", "code-read", "practice-pattern"])
 
 /** The signer roles the catalog words. */
 const ROLES: ReadonlySet<string> = new Set(["TEACHER", "REVIEWER"])

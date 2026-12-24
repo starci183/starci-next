@@ -22,7 +22,7 @@ parts:
   limit-line:
     title: Dòng giới hạn mã
   guides:
-    title: Hàng gấp Claude, Codex, ChatGPT, AI đọc và làm được gì
+    title: Mục Cách nối công cụ (hàng gấp Claude, Codex, ChatGPT) và hàng gấp riêng AI đọc và làm được gì
   no-token:
     title: Đầu mục mã, câu chưa có mã và nút Tạo mã
     actions:

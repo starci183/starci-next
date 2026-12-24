@@ -70,10 +70,7 @@ type StepId = "install" | "pair" | "dir"
  * Where each step stands, read from the facts the page has: the relay was installed once the machine is paired, the machine is paired and
  * reachable once its relay is online, and the folder step is done once the lab is ready. The first step not done is the current one.
  */
-const stepPhasesOf = (
-    setup: LabSetupView,
-    ready: LabReadyView | undefined,
-): Readonly<Record<StepId, StepPhase>> => {
+const stepPhasesOf = (setup: LabSetupView, ready: LabReadyView | undefined): Readonly<Record<StepId, StepPhase>> => {
     const done: Readonly<Record<StepId, boolean>> = {
         install: setup.isPaired,
         pair: setup.isOnline,
@@ -102,7 +99,13 @@ type StepTileProps = { readonly id: StepId; readonly phase: StepPhase }
 const StepTile = (props: StepTileProps) => {
     // A step of a procedure is a line to read: the round 20 (owner 2026-11-28, the tile sizes), its number, the tick once done.
     if (props.phase === "done") return <IconTile state="done" {...ITEM_TILE} />
-    return <IconTile step={STEP_NUMBERS[props.id]} tone={props.phase === "current" ? "warning" : "neutral"} {...ITEM_TILE} />
+    return (
+        <IconTile
+            step={STEP_NUMBERS[props.id]}
+            tone={props.phase === "current" ? "warning" : "neutral"}
+            {...ITEM_TILE}
+        />
+    )
 }
 
 /** What a step's head needs: its tile's step and phase, and its title. */
@@ -167,7 +170,9 @@ const PairStep = (props: StepProps) => {
         return (
             <Stack gap="row">
                 <StepHead id="pair" phase={props.phase} title={labels.pairStep} />
-                <Text role="body" tone="muted">{pairStatusOf(setup, labels)}</Text>
+                <Text role="body" tone="muted">
+                    {pairStatusOf(setup, labels)}
+                </Text>
             </Stack>
         )
     return (
@@ -194,6 +199,7 @@ const PairStep = (props: StepProps) => {
 /** Step 3: the folder on the learner's machine and the one command that downloads the code and builds the lab. */
 const DirStep = (props: DirStepProps) => {
     const { setup, labels } = props
+    const startLabel = props.isBuilt ? labels.restart : labels.start
     return (
         <Stack gap="row">
             <StepHead id="dir" phase={props.phase} title={labels.dirStep} />
@@ -207,6 +213,9 @@ const DirStep = (props: DirStepProps) => {
                 isInvalid={setup.dirError !== ""}
                 errorMessage={setup.dirError === "" ? undefined : setup.dirError}
             />
+            <Text role="body" tone="muted">
+                {labels.portNote}
+            </Text>
             <Cluster gap="inline" wrap align="center">
                 <Button
                     variant={props.isBuilt ? "border" : "primary"}
@@ -214,7 +223,7 @@ const DirStep = (props: DirStepProps) => {
                     isPending={setup.isStarting}
                     onPress={props.on.startLab}
                 >
-                    {setup.isStarting ? labels.starting : labels.start}
+                    {setup.isStarting ? labels.starting : startLabel}
                 </Button>
                 {setup.isOnline ? null : (
                     <Text role="body" tone="muted">
@@ -243,14 +252,13 @@ const BootPlan = (props: Pick<LabSetupProps, "bootLabels">) => (
 const RelayBadge = (props: Pick<LabSetupProps, "setup" | "labels">) => {
     const { setup, labels } = props
     return (
-        <Badge state={setup.isOnline ? "done" : "waiting"}>
-            {setup.isOnline ? labels.relayOn : labels.relayOff}
-        </Badge>
+        <Badge state={setup.isOnline ? "done" : "waiting"}>{setup.isOnline ? labels.relayOn : labels.relayOff}</Badge>
     )
 }
 
 /** The muted words beside the card's title: the machine's name, or that no machine is paired yet (nothing started, so no badge). */
-const machineFactOf = (setup: LabSetupView, labels: LabSetupLabels): string => (setup.isPaired ? setup.machine : labels.notPaired)
+const machineFactOf = (setup: LabSetupView, labels: LabSetupLabels): string =>
+    setup.isPaired ? setup.machine : labels.notPaired
 
 /**
  * The machine card in the rail of the setup page: the relay's state on the learner's machine as the badge of its head (the online machine's
@@ -320,28 +328,38 @@ export const LabSetup = (props: LabSetupProps) => {
                     {/* Each step is a group of its own: the steps stand further apart than the parts of one step. */}
                     <InstallStep setup={props.setup} labels={labels} on={props.on} phase={phases.install} />
                     <PairStep setup={props.setup} labels={labels} on={props.on} phase={phases.pair} />
-                    <DirStep setup={props.setup} labels={labels} on={props.on} phase={phases.dir} isBuilt={props.ready !== undefined} />
-                            {/* The AI tutor, optional and set up once here (owner 2026-11-28): support of the three steps, so it folds
+                    <DirStep
+                        setup={props.setup}
+                        labels={labels}
+                        on={props.on}
+                        phase={phases.dir}
+                        isBuilt={props.ready !== undefined}
+                    />
+                    {/* The AI tutor, optional and set up once here (owner 2026-11-28): support of the three steps, so it folds
                                 under them: the lab's MCP server for the assistant in the learner's editor, run in the lab folder. */}
-                            <Accordion
-                                label={labels.mcpTitle}
-                                headingLevel={3}
-                                items={[
-                                    {
-                                        id: "mcp",
-                                        title: labels.mcpTitle,
-                                        summary: labels.mcpSummary,
-                                        content: (
-                                            <Stack gap="identity">
-                                                <Text role="body" tone="muted">
-                                                    {labels.mcpNote}
-                                                </Text>
-                                                <CommandField label={labels.mcpTitle} value={labels.mcpCommand} labels={labels} />
-                                            </Stack>
-                                        ),
-                                    },
-                                ]}
-                            />
+                    <Accordion
+                        label={labels.mcpTitle}
+                        headingLevel={3}
+                        items={[
+                            {
+                                id: "mcp",
+                                title: labels.mcpTitle,
+                                summary: labels.mcpSummary,
+                                content: (
+                                    <Stack gap="identity">
+                                        <Text role="body" tone="muted">
+                                            {labels.mcpNote}
+                                        </Text>
+                                        <CommandField
+                                            label={labels.mcpTitle}
+                                            value={labels.mcpCommand}
+                                            labels={labels}
+                                        />
+                                    </Stack>
+                                ),
+                            },
+                        ]}
+                    />
                 </Stack>
             }
             rail={<MachineCard {...props} />}

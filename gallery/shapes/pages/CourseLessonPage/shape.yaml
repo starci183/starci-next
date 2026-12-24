@@ -9,7 +9,7 @@ parts:
     title: Đầu trang và các tab
     shows: dấu vết khu học và khóa, tên bài, dòng số liệu (service, số ca, số ca đã qua), tab gạch chân,
       nút đi tiếp; nút có viền khi trang đang nhắc việc còn thiếu, khi lab chưa dựng xong ở trang
-      Cài đặt, hoặc còn ca chưa qua ở Happy path và Unhappy path
+      Cài đặt, hoặc còn ca chưa qua ở ca bình thường và ca sự cố
     why: Tên bài, tiến độ, tab trang và một lệnh đi tiếp. Lệnh đi tiếp chỉ tô đặc khi trang không còn
       việc nào đứng trước nó.
     place: frame
@@ -80,7 +80,7 @@ parts:
     to: /essentials/[course]/[lesson]?page=architecture
     actions:
       - Phóng to, thu nhỏ sơ đồ
-      - Sang Happy path (nút ở đầu trang)
+      - Sang ca bình thường (nút ở đầu trang)
   architecture-parts:
     title: Service và hạ tầng
     shows: hai hàng Service và Hạ tầng, mỗi phần một dòng cổng, công nghệ, database
@@ -90,7 +90,7 @@ parts:
     actions:
       - Mở Service hoặc Hạ tầng
   loop:
-    title: Happy path và Unhappy path
+    title: Ca bình thường và Ca sự cố
     shows: "câu dẫn, số ca đã qua, danh sách ca; trong ca mở: tình huống, điều kiện, lệnh chạy, chuyện
       vừa xảy ra và gợi ý đã mở đứng sẵn, lời giải đóng lại; bên phải file của học viên, kết quả ca,
       nhật ký service"
@@ -217,7 +217,7 @@ considered:
     chosen: true
     why: "LAYOUT-8: một vùng thì không phải lưới pane; chữ đọc đứng trên nền, cả bảy tab cùng một độ
       rộng."
-  - option: Giữ nút Bắt đầu cài đặt, Sang Happy path ở cả đầu trang và cột phụ.
+  - option: Giữ nút Bắt đầu cài đặt, Sang ca bình thường ở cả đầu trang và cột phụ.
     chosen: false
     why: "Một màn một nút tô đặc và một lệnh chỉ cần một chỗ: giữ ở đầu trang."
   - option: Gập nội dung trang Kiến trúc (code, tình huống) vào accordion.

@@ -101,10 +101,8 @@ const Unread = (props: CourseCatalogBaseProps) => {
                 isError
                 reason="forbidden"
                 message={view.forbidden}
-                secondary={{
-                    label: view.isGuest ? view.signIn : view.upgrade,
-                    href: view.isGuest ? view.signInHref : view.plansHref,
-                }}
+                actionLabel={view.isGuest ? view.signIn : view.upgrade}
+                actionHref={view.isGuest ? view.signInHref : view.plansHref}
             />
         )
     }

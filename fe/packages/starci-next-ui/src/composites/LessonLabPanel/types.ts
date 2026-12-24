@@ -17,8 +17,7 @@ export type LabNoticeView = {
     readonly title: string
     readonly description: string
     /** The one button of the notice; `href` is set only for a destination (the plans). */
-    readonly action:
-        LabNoticeViewAction | undefined
+    readonly action: LabNoticeViewAction | undefined
 }
 
 /** Step 1 to 3 of the setup page: the OS on screen, the commands, the machine and the folder the lab goes in. */
@@ -244,7 +243,11 @@ export type LabSetupLabels = {
     readonly dirLabel: string
     readonly dirNote: string
     readonly start: string
+    /** The same command once the lab is built. */
+    readonly restart: string
     readonly starting: string
+    /** The ports the services take, said beside the command that starts them. */
+    readonly portNote: string
     /** Why the build button waits: the machine is not paired yet. */
     readonly startReason: string
     /** Why the build button waits: the machine is paired but its relay is not running. */

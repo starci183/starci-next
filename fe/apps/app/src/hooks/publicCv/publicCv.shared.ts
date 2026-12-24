@@ -1,6 +1,6 @@
 import type { PublicCvRecord } from "@/hooks/swr"
 import { staticsUrl } from "@/modules/config"
-import type { PublicCvSourceView } from "@/modules/types"
+import type { PublicCvFigureView, PublicCvSourceView } from "@/modules/types"
 
 /** How many lines show before "Show more": ten, six on a phone. */
 export const PUBLIC_CV_LIMIT = { wide: 10, phone: 6 } as const
@@ -98,3 +98,22 @@ const noop = (): void => undefined
 
 /** No-op subscription for static browser capability external stores. */
 export const subscribeNothing = (): (() => void) => noop
+
+/** The four figures over the lines: every signed line, then by the part that made it. */
+export const cvFiguresOf = (
+    lines: ReadonlyArray<PublicCvLine>,
+    t: (key: "figSigned" | "figEssentials" | "figProjects") => string,
+    partOf: (source: string) => string,
+): ReadonlyArray<PublicCvFigureView> => {
+    const count = (...sources: ReadonlyArray<string>) => lines.filter((line) => sources.includes(line.source)).length
+    // The last figure names the sources it counts with the words the rows use.
+    const drills = ["harness", "practice", "incidents"]
+    const held = drills.filter((source) => count(source) > 0)
+    const drillTerm = (held.length === 0 ? ["practice"] : held).map((source) => partOf(source)).join(" · ")
+    return [
+        { id: "signed", term: t("figSigned"), value: lines.length },
+        { id: "essentials", term: t("figEssentials"), value: count("essentials") },
+        { id: "projects", term: t("figProjects"), value: count("projects") },
+        { id: "practice", term: drillTerm, value: count(...drills) },
+    ]
+}

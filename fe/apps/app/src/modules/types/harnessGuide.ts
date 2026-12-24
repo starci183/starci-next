@@ -26,6 +26,8 @@ export interface HarnessGuideDoctorView {
     readonly command: string
     readonly ranAt: string
     readonly summary: string
+    /** True when no condition fails and all stand alike (all passed, or none ran), so nothing is "left over". */
+    readonly isEveryCondition: boolean
     readonly othersSummary: string
     readonly probes: ReadonlyArray<HarnessGuideProbeView>
 }
@@ -60,6 +62,7 @@ export interface HarnessGuideLabels {
     readonly doctorCommandDescription: string
     readonly doctorEmpty: string
     readonly doctorOthersTitle: string
+    readonly conditionsTitle: string
     readonly toolTitle: string
     readonly backLabel: string
 }

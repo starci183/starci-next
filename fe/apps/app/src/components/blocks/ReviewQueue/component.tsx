@@ -15,43 +15,15 @@ import {
     ReviewPanel,
     SlotView,
     type AppointReviewerCardProps,
-    type AssignItemCardProps,
-    type ReviewPanelActions,
-    type ReviewPanelDecision,
 } from "@starci-next/ui"
 import {
     slotFrameOf,
-    type DataSlot,
     type ReviewerRowView,
-    type ReviewPanelLabels,
     type ReviewQueueLabels,
+    type ReviewQueueActions,
+    type ReviewQueueData,
     type ReviewQueueScreenView,
-    type SlotLabels,
 } from "@/modules/types"
-
-/** What the signer does on the queue. */
-export type ReviewQueueActions = ReviewPanelActions & {
-    readonly retry: () => void
-    readonly selectTab: (tab: string) => void
-    readonly preview: (itemId: string) => void
-    readonly endReviewer: (reviewerId: string) => void
-}
-
-interface ReviewQueueData {
-    readonly slot: DataSlot<ReviewQueueScreenView>
-    readonly placeholder: ReviewQueueScreenView
-    readonly slotLabels: SlotLabels
-    readonly exitLabel: string
-    readonly exitHref: string
-    readonly meta: string | undefined
-    readonly labels: ReviewQueueLabels
-    readonly panelLabels: ReviewPanelLabels
-    readonly tab: string
-    readonly isTeacher: boolean
-    readonly decision: ReviewPanelDecision
-    readonly appoint: AppointReviewerCardProps | undefined
-    readonly assign: AssignItemCardProps | undefined
-}
 
 /** Props for {@link ReviewQueueBase}. */
 export type ReviewQueueBaseProps = {
@@ -97,6 +69,10 @@ const queueEmptyOf = (tab: string, labels: ReviewQueueLabels, on: ReviewQueueAct
         />
     )
 
+/** True at the first filter while no filter holds an item: there is nothing to switch to. */
+const isNothingToFilter = (props: QueueListProps) =>
+    props.tab === FIRST_FILTER && props.view.tabs.every((each) => each.count === 0)
+
 const QueueList = (props: QueueListProps) => (
     <Section
         kind="list"
@@ -104,7 +80,7 @@ const QueueList = (props: QueueListProps) => (
             ? { ariaLabel: props.labels.listLabel }
             : { title: props.labels.listLabel, headingLevel: 2 as const })}
         isLoading={props.isLoading}
-        {...(props.view.tabs.length < 2
+        {...(props.view.tabs.length < 2 || isNothingToFilter(props)
             ? {}
             : {
                   filter: (

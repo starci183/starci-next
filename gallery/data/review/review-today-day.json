@@ -1,11 +1,6 @@
 {
   "patch": {
-    "ReviewDecks": [
-      [
-        "data.reviewDecks.0.added",
-        true
-      ]
-    ]
+    "ReviewDecks": [["data.reviewDecks.0.added", true]]
   },
   "mock": {
     "ReviewToday": {
@@ -14,7 +9,7 @@
           "date": "2026-12-22",
           "due": 3,
           "overdue": 1,
-          "newAvailable": 3,
+          "newAvailable": 1,
           "goal": {
             "daily": 10,
             "done": 3

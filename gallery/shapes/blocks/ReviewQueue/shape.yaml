@@ -68,7 +68,6 @@ shapes:
     has:
       - header
       - view-tabs
-      - filter
       - all-clear
     data: career/review-queue-nothing
   reviewers:

@@ -20,7 +20,7 @@ parts:
     title: "bước 2: nút Lấy mã mới (quay khi đang lấy), lệnh ghép máy kèm nút chép khi mã đã về, dòng
       đang chờ"
   buoc-thu-muc:
-    title: "bước 3: ô thư mục, nút Tải code và dựng lab bị khóa kèm lý do"
+    title: "bước 3: ô thư mục kèm lời nhắc commit, lời nhắc cổng, nút Tải code và dựng lab bị khóa kèm lý do"
   hang-tro-giang-ai:
     title: hàng Trợ giảng AI đóng
   may-chua-ket-noi:
@@ -30,7 +30,7 @@ parts:
   giai-thich-va-tab:
     title: đoạn giải thích relay, ba tab hệ điều hành
   ba-buoc-da-xong:
-    title: ba bước đã xong, lệnh cài kèm nút chép, ô thư mục, nút dựng lại có viền
+    title: ba bước đã xong, lệnh cài kèm nút chép, ô thư mục, lời nhắc cổng, nút Dựng lại lab có viền
   may-da-san-sang:
     title: "thẻ Máy của bạn: tên máy, nhãn relay đang chạy, năm chặng đã xong, báo lab sẵn sàng kèm file
       cần mở"
@@ -39,9 +39,9 @@ parts:
   bang-test-an:
     title: đoạn giải thích bộ test ẩn, bảng bước × loại lỗi
   dieu-kien-va-nut-cham:
-    title: hai điều kiện, nút Chấm trên máy tôi bị khóa kèm lý do
+    title: hai điều kiện, nút Chấm trên máy tôi bị khóa, dòng điều kiện chưa đủ là lý do
   cot-san-sang:
-    title: cột Sẵn sàng nộp bài không nút
+    title: cột Bài lab trên máy bạn (đủ ca qua thì ghi Sẵn sàng nộp bài), chỉ số ca đã qua
   bang-cham-du-dieu-kien:
     title: bảng chấm, hai điều kiện đã đủ, nút Chấm lại có viền
   bao-qua-bai:
@@ -53,7 +53,7 @@ parts:
   phan-repo-chua-co:
     title: những gì bạn làm mà repo chưa có
   cot-san-sang-du:
-    title: cột Sẵn sàng nộp bài
+    title: cột Đã qua bài
 shapes:
   setup:
     title: Cài đặt, chưa dựng lab

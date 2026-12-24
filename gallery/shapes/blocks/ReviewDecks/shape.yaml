@@ -6,7 +6,7 @@ source: fe/apps/app/src/components/blocks/ReviewDecks
 at: /review/decks
 parts:
   dau-trang:
-    title: Đường dẫn, tên trang và số bộ
+    title: Đường dẫn, tên trang và mục tiêu thẻ mỗi ngày
     actions:
       - Ôn tập
   bo-loc:

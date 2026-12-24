@@ -5,7 +5,7 @@ area: app
 source: fe/apps/app/src/features/overlays/SignInModal
 parts:
   hop-thoai:
-    title: hộp thoại có tên và nút Đóng
+    title: hộp thoại có tên đổi theo bước và nút Đóng
   nut-google:
     title: nút Tiếp tục với Google
   nut-github:
@@ -25,7 +25,7 @@ parts:
   moi-dang-ky:
     title: câu hỏi và nút Đăng ký
   tieu-de:
-    title: tiêu đề và câu phụ
+    title: câu phụ dưới tên hộp
   o-mat-khau-moi:
     title: ô mật khẩu mới
   thuoc-mat-khau:
@@ -43,7 +43,7 @@ parts:
   nut-gui-lien-ket:
     title: nút Gửi liên kết
   tieu-de-dia-chi:
-    title: tiêu đề và địa chỉ nhận
+    title: câu phụ ghi địa chỉ nhận
   thanh-ba-buoc:
     title: thanh ba bước Đã gửi, Mở thư, Xác nhận (ở 390 chỉ bước Mở thư có chữ)
   nut-gui-lai:

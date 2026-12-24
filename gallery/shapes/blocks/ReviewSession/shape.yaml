@@ -93,7 +93,6 @@ shapes:
     title: Tổng kết phiên
     has:
       - dau-trang
-      - tien-do
       - tong-ket
       - so-theo-muc
       - ve-on-tap

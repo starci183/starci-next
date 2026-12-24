@@ -43,8 +43,8 @@ parts:
     place: accordion
     answer: 5 lỗi và cách sửa
   aside:
-    title: CLI làm được gì
-    why: Đọc một lần trước khi cho CLI chạy; hàng đóng đã nói số việc được và không
+    title: StarCi Relay làm được gì
+    why: Đọc một lần trước khi cho StarCi Relay chạy; hàng đóng đã nói số việc được và không
     place: accordion
     answer: 3 việc được, 2 việc không
 shapes:

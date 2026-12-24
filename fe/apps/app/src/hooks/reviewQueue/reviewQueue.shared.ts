@@ -21,10 +21,7 @@ export type ReviewQueueContext = {
 }
 
 /** The answers of the folded parts of one item. */
-export type ReviewAnswers = Pick<
-    ReviewPreviewView,
-    "evidenceLine" | "gradeLine" | "gradeSummary" | "defenseSummary" | "historySummary"
->
+export type ReviewAnswers = Pick<ReviewPreviewView, "evidenceLine" | "gradeLine" | "defenseSummary" | "historySummary">
 
 /** The lines the folded parts of the panel answer with: the evidence, the grade and the counts. */
 export const reviewAnswersOf = (
@@ -41,7 +38,6 @@ export const reviewAnswersOf = (
         evidenceLine: [...new Set(item.evidence.map((evidence) => words.evidence(evidence.kind)))].join(", "),
         gradeLine:
             weak.length === 0 ? full : t("gradeWeak", { full, names: weak.map((each) => each.criterion).join(", ") }),
-        gradeSummary: full,
         defenseSummary: t("defenseCount", { count: item.defenseQuestions.length }),
         historySummary:
             last === undefined ? "" : t("historyCount", { count: history.length, date: words.moment(last.at) }),
@@ -98,7 +94,6 @@ export const REVIEW_QUEUE_PLACEHOLDER: ReviewQueueScreenView = {
         history: [],
         evidenceLine: "xxxxxxxxxxxx",
         gradeLine: "xxxxxxxxxxxx",
-        gradeSummary: "",
         defenseSummary: "",
         historySummary: "",
     },

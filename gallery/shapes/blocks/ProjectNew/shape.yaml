@@ -22,7 +22,7 @@ parts:
   cancel:
     title: nút Huỷ
   commands:
-    title: hàng đóng lệnh chạy trong repo (mở ra có terminal)
+    title: hàng đóng lệnh chạy trong repo (mở ra có ô sao chép lệnh)
   agent-tool:
     title: chọn công cụ agent
   secret-note:
@@ -32,7 +32,7 @@ parts:
   open-project:
     title: nút chính Mở dự án
   terminal:
-    title: terminal lệnh và câu StarCi không áp kiến trúc
+    title: ô sao chép lệnh init và run kèm mã dự án, câu StarCi không áp kiến trúc
   header-created:
     title: đường dẫn Dự án và tiêu đề, không còn lời dặn điền biểu mẫu
 shapes:

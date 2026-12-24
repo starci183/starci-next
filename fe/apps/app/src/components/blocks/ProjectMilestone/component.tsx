@@ -23,41 +23,16 @@ import {
 
 export type { ProjectMilestoneBaseProps } from "@/modules/types"
 
-const blank = (width: number): string => "\u00a0".repeat(width)
-
-/** The fake milestone with the geometry of a settled one, drawn as a skeleton while the first read runs. */
-export const PROJECT_MILESTONE_PLACEHOLDER: ProjectMilestoneView = {
-    title: blank(10),
-    projectName: blank(6),
-    intro: blank(20),
-    stateLabel: blank(6),
-    runState: undefined,
-    runs: [{ id: "placeholder", concept: blank(8), evidence: "", resultLabel: "", resultTone: "muted", levelLabel: "", when: "" }],
-    concepts: [1, 2, 3].map((index) => ({
-        id: `placeholder-${index}`,
-        label: blank(10),
-        stateLabel: blank(6),
-        runState: undefined,
-        kindLabel: blank(6),
-        proofLine: blank(12),
-        lessonHref: "",
-        lessonTitle: "",
-        where: blank(8),
-        comingSoon: false,
-        chips: [],
-        rejection: undefined,
-        aiQuestion: "",
-        relearnLabel: "",
-        relearnHref: "",
-        needsCodeRead: false,
-    })),
+/** What every part of the page reads: the block data and the milestone, settled or fake. */
+interface PartProps {
+    readonly props: ProjectMilestoneData
+    readonly view: ProjectMilestoneView
 }
 
-/** What every part of the page reads: the block data and the milestone, settled or fake. */
-interface PartProps { readonly props: ProjectMilestoneData; readonly view: ProjectMilestoneView }
-
 /** A part that draws its own skeleton. */
-interface BodyProps extends PartProps { readonly isLoading: boolean }
+interface BodyProps extends PartProps {
+    readonly isLoading: boolean
+}
 
 const currentStepOf = (proved: number, practising: number, length: number): number => {
     if (proved > 0) return length - 1
@@ -87,22 +62,40 @@ const ProofFlow = (props: PartProps) => {
     )
 }
 
+/** The one chip of a concept: its failed result before anything else, then where it stands, grey while nothing ran. */
+const conceptBadgeOf = (concept: ConceptCardView, failingChip: string) => {
+    if (concept.rejection !== undefined && concept.runState !== "done")
+        return { label: failingChip, state: "error" as const }
+    return concept.runState === undefined
+        ? { label: concept.stateLabel, tone: "neutral" as const }
+        : { label: concept.stateLabel, state: concept.runState }
+}
+
 /** One concept as a row: its kind and lesson, the state of each evidence slot and the whole row into its proof. */
 const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAllSoon: boolean): ListRowData => {
     const { labels, table } = data
     const href = data.conceptHrefs[concept.id] ?? ""
     const soonNote = !isAllSoon && concept.comingSoon ? labels.comingSoon.replace(/\.$/, "") : ""
-    const about = [concept.runState === undefined ? concept.stateLabel : "", concept.kindLabel, concept.lessonHref === "" ? "" : `${table.columns.lesson}: ${concept.lessonTitle}`]
+    const badge = conceptBadgeOf(concept, table.failingChip)
+    const about = [
+        concept.kindLabel,
+        concept.lessonHref === "" ? "" : `${table.columns.lesson}: ${concept.lessonTitle}`,
+    ]
         .filter((part) => part !== "")
         .join(" · ")
-    const evidence = [soonNote, ...concept.chips.map((chip) => `${chip.label}: ${(chip.mark === "" ? chip.state : chip.mark).toLocaleLowerCase("vi")}`)]
+    const evidence = [
+        soonNote,
+        ...concept.chips.map(
+            (chip) => `${chip.label}: ${(chip.mark === "" ? chip.state : chip.mark).toLocaleLowerCase("vi")}`,
+        ),
+    ]
         .filter((part) => part !== "")
         .join(" · ")
     return {
         id: concept.id,
         title: concept.label,
         description: about,
-        ...(concept.runState === undefined ? {} : { badges: [{ label: concept.stateLabel, state: concept.runState }] }),
+        badges: [badge],
         ...(evidence === "" ? {} : { detail: <Text tone="muted">{evidence}</Text> }),
         ...(href === "" ? {} : { href }),
     }
@@ -112,6 +105,9 @@ const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAl
 const Concepts = (props: BodyProps) => {
     const { labels, table } = props.props
     const isAllSoon = props.view.concepts.length > 0 && props.view.concepts.every((concept) => concept.comingSoon)
+    // With nothing run the how-to stands open below and tells both states, so the legend is not said twice.
+    const legend = props.view.runs.length === 0 ? "" : table.legend
+    const caption = [legend, isAllSoon ? labels.comingSoon : ""].filter((part) => part !== "").join(" ")
     return (
         <Section
             kind="list"
@@ -119,7 +115,7 @@ const Concepts = (props: BodyProps) => {
             headingLevel={2}
             count={props.view.concepts.length}
             isLoading={props.isLoading}
-            caption={isAllSoon ? `${table.legend} ${labels.comingSoon}` : table.legend}
+            {...(caption === "" ? {} : { caption })}
             items={props.view.concepts.map((concept) => conceptRowOf(concept, props.props, isAllSoon))}
             empty={<EmptyNotice message={table.conceptsEmpty} mark="none" frame="frameless" />}
         />
@@ -175,12 +171,7 @@ const Body = (props: BodyProps) => {
     return (
         <Stack gap="region">
             {alert === undefined ? null : (
-                <Alert
-                    tone="negative"
-                    title={alert.title}
-                    description={alert.description}
-                    {...way}
-                />
+                <Alert tone="negative" title={alert.title} description={alert.description} {...way} />
             )}
             <Concepts {...props} />
             <Details props={props.props} view={props.view} />
