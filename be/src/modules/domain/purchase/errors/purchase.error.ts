@@ -18,6 +18,8 @@ export enum PurchaseErrorCode {
     RailUnknown = "PURCHASE_RAIL_UNKNOWN",
     /** The order does not exist or belongs to another learner; the two are indistinguishable. */
     OrderNotFound = "PURCHASE_ORDER_NOT_FOUND",
+    /** The payment an operator asked to release is not held, or was voided. */
+    PaymentNotHeld = "PURCHASE_PAYMENT_NOT_HELD",
 }
 
 /** How each purchase code travels. */
@@ -30,6 +32,7 @@ export const PURCHASE_ERROR_KINDS: Record<PurchaseErrorCode, ErrorKind> = {
     [PurchaseErrorCode.PurchaseMissing]: "internal",
     [PurchaseErrorCode.RailUnknown]: "invalid",
     [PurchaseErrorCode.OrderNotFound]: "not-found",
+    [PurchaseErrorCode.PaymentNotHeld]: "conflict",
 }
 
 /** The one error class of the purchase capability. */

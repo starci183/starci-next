@@ -21,7 +21,7 @@ export const DEFAULT_CAREER_SETTINGS: CareerSettings = {
 }
 
 /** The settings the app registered, each falling back to its proposed default. */
-export const careerSettingsOf = (options: CareerOptions): CareerSettings => ({
+export const careerSettingsOf = (options: Partial<CareerOptions>): CareerSettings => ({
     reviewWorkingDays: options.reviewWorkingDays ?? DEFAULT_CAREER_SETTINGS.reviewWorkingDays,
     reminderWorkingDays: options.reminderWorkingDays ?? DEFAULT_CAREER_SETTINGS.reminderWorkingDays,
     returnsBeforeTeacher: options.returnsBeforeTeacher ?? DEFAULT_CAREER_SETTINGS.returnsBeforeTeacher,

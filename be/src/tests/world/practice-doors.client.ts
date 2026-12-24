@@ -4,7 +4,7 @@ import { eachInOrder } from "@modules/platform/primitives"
 import { persistPracticeProblems, type StoredProblem } from "../fixtures/builders/practice.builder"
 import type { Learner } from "../fixtures/builders/learner.builder"
 import { identityDoors, subjectOfBearer, type DoorsWorld, type IdentityDoors } from "./identity-doors.client"
-import { persistPremium } from "./persistence.sql"
+import { persistPremium } from "../fixtures/builders/commerce-ledger.builder"
 import { ALLOWED_ORIGIN } from "./test-apps.options"
 
 /** The stable code and platform kind of an error. */

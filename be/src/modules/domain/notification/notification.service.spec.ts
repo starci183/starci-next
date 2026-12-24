@@ -1,5 +1,5 @@
 import { Test } from "@nestjs/testing"
-import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { LOGGER, type Logger } from "@modules/platform/logging"
@@ -81,5 +81,37 @@ describe("NotificationService", () => {
                 kind: "experience.verified",
             })
         })
+    })
+})
+
+describe("NotificationService notifyOnce", () => {
+    const EVENT_ID = "22222222-2222-4222-8222-222222222222"
+
+    it("stores the notification under the event's id and ignores a repeat", async () => {
+        const { service, em, logger } = await build()
+        const [write] = queueQueryBuilders(em, [{ execute: { affected: 1 } }])
+
+        await service.notifyOnce(EVENT_ID, LEARNER, "premium.revoked", { plan: "monthly" }, "/premium")
+
+        expect(write?.callsOf("values")[0]?.[0]).toEqual({
+            id: EVENT_ID,
+            learnerId: LEARNER,
+            kind: "premium.revoked",
+            params: { plan: "monthly" },
+            link: "/premium",
+            createdAt: NOW,
+        })
+        expect(write?.callsOf("orIgnore")).toHaveLength(1)
+        expect(logger.error).not.toHaveBeenCalled()
+    })
+
+    it("logs a refusal and does not reject", async () => {
+        const { service, logger } = await build()
+
+        await expect(
+            service.notifyOnce(EVENT_ID, LEARNER, "premium.revoked", {}, "//evil.test"),
+        ).resolves.toBeUndefined()
+
+        expect(logger.error).toHaveBeenCalledTimes(1)
     })
 })

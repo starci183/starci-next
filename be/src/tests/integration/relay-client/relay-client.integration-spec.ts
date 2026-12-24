@@ -1,7 +1,9 @@
 import { RelayRefusalCode } from "@modules/integrations/relay-client"
 import { learnersOf } from "../../fixtures/builders/learner.builder"
 import { identityDoors } from "../../world/identity-doors.client"
+import { appApiOf } from "../../world/app-api.client"
 import { RelayClientHolder, relayClientModules } from "../../world/relay-client-world.options"
+import { ALLOWED_ORIGIN } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** The code the CLI prints for the learner to type on the web. */
@@ -24,15 +26,20 @@ interface DeviceStartBody {
 }
 
 /**
- * relay-client (integration): the learner CLI's client against the real core app of the world (the relay doors of
+ * relay-client (integration): the learner CLI's client against the real career-api app of the world (the relay doors of
  * contract.relay.channel). It proves the login prints the pairing code, waits while the door answers RELAY_PENDING, stores the
- * device token once the learner confirmed on the web, and refuses without a crash while core is down.
+ * device token once the learner confirmed on the web, and refuses without a crash while career-api is down.
  */
 describe("relay-client (integration)", () => {
-    const world = useTestWorld({ modules: relayClientModules, apps: ["core"] })
+    const world = useTestWorld({ modules: relayClientModules, apps: ["identity-api", "career-api"] })
     const doors = () => identityDoors(world)
     const client = () => world.resolve(RelayClientHolder).client
     const nextLearner = learnersOf("d4")
+    /** Posts to a door of career-api from the allowed origin. */
+    const career = <T>(path: string, body: object, headers: Readonly<Record<string, string>> = {}) =>
+        appApiOf(world.apps["career-api"], "career-api").post<T>(path, body, {
+            headers: { origin: ALLOWED_ORIGIN, ...headers },
+        })
 
     let printed: Array<string> = []
     let failed: Array<string> = []
@@ -65,7 +72,7 @@ describe("relay-client (integration)", () => {
         )
         const userCode = line?.[1] ?? ""
         const bearer = await doors().signIn(nextLearner())
-        const confirmed = await doors().post<GraphqlErrorsBody>(
+        const confirmed = await career<GraphqlErrorsBody>(
             "/graphql",
             { query: CONFIRM, variables: { input: { userCode } } },
             { authorization: bearer },
@@ -78,20 +85,20 @@ describe("relay-client (integration)", () => {
     })
 
     it("relay-client/pending: the token door answers the code the client waits on until the learner confirms", async () => {
-        const started = await doors().post<DeviceStartBody>("/api/relay/devices/start", {
+        const started = await career<DeviceStartBody>("/api/relay/devices/start", {
             deviceName: "Laptop",
             platform: "linux",
         })
 
-        const polled = await doors().post<TokenBody>("/api/relay/devices/token", {
+        const polled = await career<TokenBody>("/api/relay/devices/token", {
             deviceCode: started.body.deviceCode,
         })
 
         expect(polled.body.code).toBe(RelayRefusalCode.Pending)
     })
 
-    it("relay-client/outage: refuses with a line, not a crash, while core is down", async () => {
-        await world.apps.core?.during(() => client().login())
+    it("relay-client/outage: refuses with a line, not a crash, while career-api is down", async () => {
+        await world.apps["career-api"]?.during(() => client().login())
 
         expect(failed.join("")).toContain("StarCi could not be reached.")
         expect(process.exitCode).toBe(1)

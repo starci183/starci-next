@@ -18,7 +18,7 @@ const LINK = "query ($input: ResetLinkInput!) { resetLinkUsable(input: $input) }
  * registered one is mailed; the link sets the new password and ends every session of the learner.
  */
 describe("identity password-reset doors (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api"] })
     const doors = () => identityDoors(world)
     const nextLearner = learnersOf("a4")
 

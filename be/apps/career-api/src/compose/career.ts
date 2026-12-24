@@ -50,6 +50,7 @@ export const careerModules = (options: CareerApiOptions): Array<DynamicModule> =
     CareerModule.register({
         isGlobal: true,
         ...options.career,
+        entitlement: CareerEntitlementsProjection,
         notifier: BusNotifierClient,
         practice: PracticeSummaryProjection,
     }),

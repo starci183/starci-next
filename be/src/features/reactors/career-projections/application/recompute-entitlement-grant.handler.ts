@@ -15,9 +15,8 @@ export class RecomputeCareerEntitlementGrantHandler extends ICQRSHandler<Recompu
     }
 
     protected override process(command: RecomputeCareerEntitlementGrantCommand): Promise<void> {
-        return this.projection.recomputeWindow({
-            learnerId: command.params.request.payload.learnerId,
-            until: command.params.request.payload.endsAt,
+        return this.projection.recomputeGrant({
+            ...command.params.request.payload,
             sourceEventId: command.params.request.eventId,
         })
     }
