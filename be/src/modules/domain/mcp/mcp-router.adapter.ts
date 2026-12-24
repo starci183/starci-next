@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common"
 import { createLocalEmbeddingsClient, type LocalEmbeddingsClient } from "@modules/integrations/ai-gateway"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
-import type { McpEmbedder } from "./mcp-embedder.port"
+import type { McpEmbedder, McpEmbeddings } from "./mcp-embedder.port"
 import { EMBEDDING_DIMENSIONS, truncatedUnitVectorOf } from "./mcp-embedding.policy"
 import { InjectMcpIndexOptions } from "./mcp-index.decorators"
 import type { McpIndexOptions } from "./mcp-index.options"
@@ -75,7 +75,7 @@ export class McpRouterAdapter implements McpEmbedder {
     }
 
     /** Embeds the texts in batches; null when the embedder is off, unreachable or answers vectors of another size. */
-    async embed(texts: ReadonlyArray<string>): Promise<ReadonlyArray<ReadonlyArray<number>> | null> {
+    async embed(texts: ReadonlyArray<string>): Promise<McpEmbeddings> {
         const client = this.client
         if (client === null) return null
         const vectors: Array<Array<number>> = []

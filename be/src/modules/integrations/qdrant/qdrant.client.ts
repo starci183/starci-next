@@ -128,6 +128,21 @@ export class QdrantClient implements VectorIndex {
         })
     }
 
+    /** The ids among these whose points the collection holds, read in batches without their vectors or payloads. */
+    async present(pointIds: ReadonlyArray<string>): Promise<ReadonlySet<string>> {
+        const held = new Set<string>()
+        await eachInOrder(startsOf(pointIds.length, BATCH_MAX), async (from) => {
+            const body = await this.call(
+                "POST",
+                `/collections/${this.options.collection}/points`,
+                { ids: pointIds.slice(from, from + BATCH_MAX), with_payload: false, with_vector: false },
+                "retrieve",
+            )
+            for (const row of resultsOf(body)) if (typeof row.id === "string") held.add(row.id)
+        })
+        return held
+    }
+
     /** The points nearest to the vector among those that satisfy every condition, nearest first: ids and scores only. */
     async search(
         must: ReadonlyArray<VectorCondition>,

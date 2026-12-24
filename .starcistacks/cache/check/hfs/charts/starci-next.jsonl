@@ -1,9 +1,11 @@
 {"data":{},"findings":[],"hash":"38e9c87d39108020a4a39c4e07f45bb4c1d8e74ed01896b40548fba8f1c874f7","path":"charts/starci-next/.helmignore","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2f2a943a8a65cfecec5fba909df0f963646cc5a7d2c500476ca9ba10f77a12ac","path":"charts/starci-next/Chart.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"8d4a2d7d866c79a643f737f0737aa9b8680b684b90325fe533070a69e44468eb","path":"charts/starci-next/ci/deploy-access/check.sh","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1b81a44c0799093c21212f087c10a6dd315eea168d4217b99c4cbbd7442ef7be","path":"charts/starci-next/ci/deploy-access/deployer.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ba3bbb0de10a37f131480f73270c9205f2cb446f36e4c8718381f03e28cb76ab","path":"charts/starci-next/ci/deploy-access/grant.sh","step":"file-rules"}
-{"data":{},"findings":[],"hash":"754b02ea07e5e1e936a814bbd1aac768428305744d4285d5d53cb358e56a14dd","path":"charts/starci-next/ci/deploy-access/revoke.sh","step":"file-rules"}
-{"data":{},"findings":[],"hash":"fe0f3c3cb8d96e493d3cba1efb53d4d45e8cb709fd3348a736eddaea62e67674","path":"charts/starci-next/ci/deploy-access/server.sh","step":"file-rules"}
+{"data":{},"findings":[],"hash":"08bfd56a422ab38184ac7177b31faee559c24f43beddae45f1c9cd6d5228f6c3","path":"charts/starci-next/ci/deploy-access/grant.sh","step":"file-rules"}
+{"data":{},"findings":[],"hash":"1fd4ff7ed8cc7256a954d57ccd07c1c6d0fe61bbe6764631ac552c3bfae32285","path":"charts/starci-next/ci/deploy-access/lib.sh","step":"file-rules"}
+{"data":{},"findings":[],"hash":"9b920959e43e8859aea4807e291498fca1e39f07283a75f1d698457b829280a1","path":"charts/starci-next/ci/deploy-access/revoke.sh","step":"file-rules"}
+{"data":{},"findings":[],"hash":"23f0b5fb08dd33e8ec5bbda961bb41873e9394bd9b8eb78a6f2469433c66474b","path":"charts/starci-next/ci/deploy-access/server.sh","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6f697cfa5c9656094d08ecf64574464aad6ec222173e080e29372714a0cd930c","path":"charts/starci-next/ci/release-doors.mts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d0631e65bf0132d8c9cf99831aba9544f46eb908a6b10d5a364c5841669f3ade","path":"charts/starci-next/templates/_helpers.tpl","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7fa8f34f064ba8ca7e44e2b2555049e0bf321cfd0383882568cf0b82c5d3052c","path":"charts/starci-next/templates/cli.yaml","step":"file-rules"}

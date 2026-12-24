@@ -42,6 +42,8 @@ export interface VectorIndex {
     setPayload(pointIds: ReadonlyArray<string>, payload: VectorPayload): Promise<void>
     /** Removes the points of these ids. */
     remove(pointIds: ReadonlyArray<string>): Promise<void>
+    /** The ids among these whose points the collection holds; the collection must exist (`ensure` first). */
+    present(pointIds: ReadonlyArray<string>): Promise<ReadonlySet<string>>
     /** The points nearest to the vector among those that satisfy every condition, nearest first. */
     search(
         must: ReadonlyArray<VectorCondition>,

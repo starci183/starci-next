@@ -1,13 +1,14 @@
 #!/bin/sh
-# server.sh <grant|revoke> <staging|prod> [--dry-run] [--harden-ssh]: run as root ON the k3s machine by grant.sh and revoke.sh.
+# server.sh <grant|check|revoke> <staging|prod> [--dry-run] [--harden-ssh]: run as root ON the k3s machine by grant.sh, check.sh and revoke.sh.
 # grant (with ci.pub, operator.pub and deployer.yaml beside it) makes the Linux user, the namespace, the rights inside it and the user's own kubeconfig;
 # running it again renews the two keys. revoke takes the user, its keys and its rights away; the namespace and everything that runs in it stay.
+# check says whether the SSH server takes passwords or root, and changes nothing.
 # --dry-run looks and prints what would be done. It prints no secret: the output is the machine's PUBLIC host keys, messages go to stderr.
 set -eu
 umask 077
 here=$(cd "$(dirname "$0")" && pwd)
 action=${1:-} unit=${2:-} dry='' harden=''
-case "$action:$unit" in grant:staging | grant:prod | revoke:staging | revoke:prod) shift 2 ;; *) echo 'usage: server.sh <grant|revoke> <staging|prod> [--dry-run] [--harden-ssh]' >&2; exit 2 ;; esac
+case "$action:$unit" in grant:staging | grant:prod | check:staging | check:prod | revoke:staging | revoke:prod) shift 2 ;; *) echo 'usage: server.sh <grant|check|revoke> <staging|prod> [--dry-run] [--harden-ssh]' >&2; exit 2 ;; esac
 for flag in "$@"; do case "$flag" in --dry-run) dry=1 ;; --harden-ssh) harden=1 ;; *) echo "unknown: $flag" >&2; exit 2 ;; esac; done
 ns=next-$unit
 user=deploy-$ns
@@ -45,10 +46,8 @@ if [ "$action" = revoke ]; then
     exit 0
 fi
 
-command -v pgrep >/dev/null || stop 'pgrep is not installed (package procps)'
-command -v helm >/dev/null || stop 'helm is not installed'
 
-# The port is open to the internet: keys only, and never root. `sshd -T` prints the settings in force, Match blocks included.
+# The port will be open to the internet: keys only, and never root. `sshd -T` prints the settings in force, Match blocks included.
 open_doors() {
     for who in root "$user"; do
         sshd -T -C "user=$who,host=outside.invalid,addr=203.0.113.1" 2>/dev/null | awk '
@@ -59,6 +58,14 @@ open_doors() {
 }
 sshd -T >/dev/null 2>&1 || stop 'sshd does not tell its settings (sshd -T)'
 loose=$(open_doors)
+if [ "$action" = check ]; then
+    [ -z "$loose" ] || { say 'the SSH server of this machine must be set to:'; printf '%s\n' "$loose" | sed 's/^/    /' >&2; }
+    cat /etc/ssh/ssh_host_*_key.pub
+    [ -z "$loose" ] || exit 1
+    exit 0
+fi
+command -v pgrep >/dev/null || stop 'pgrep is not installed (package procps)'
+command -v helm >/dev/null || stop 'helm is not installed'
 if [ -n "$loose" ] && [ -z "$harden" ]; then
     say 'the SSH server of this machine accepts passwords or root. Set these lines in /etc/ssh/sshd_config and reload it, or run again with --harden-ssh:'
     printf '%s\n' "$loose" | sed 's/^/    /' >&2
