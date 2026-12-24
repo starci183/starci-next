@@ -15,6 +15,7 @@ import type {
 } from "./career.contracts"
 import { toExperienceItemView } from "./career.mapper"
 import { CareerError, CareerErrorCode } from "./errors/career.error"
+import { ExperienceAnnouncementService } from "./experience-announcement.service"
 import { ExperienceAuditService } from "./experience-audit.service"
 import { InjectExperienceNotifier, type ExperienceNotifier } from "./experience-notifier.port"
 import { CareerExperienceItemEntity } from "./persistence/entities/career-experience-item.entity"
@@ -45,6 +46,7 @@ export class ExperienceReviewService {
         @InjectEntityManagerOf("career") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
         private readonly audit: ExperienceAuditService,
+        private readonly announcement: ExperienceAnnouncementService,
         @InjectExperienceNotifier() private readonly notifier: ExperienceNotifier,
     ) {}
 
@@ -84,6 +86,7 @@ export class ExperienceReviewService {
                 note,
                 at: now,
             })
+            await this.announcement.announce(manager, revoked)
             return toExperienceItemView(revoked)
         })
     }
@@ -216,6 +219,7 @@ export class ExperienceReviewService {
                 note,
                 at: now,
             })
+            await this.announcement.announce(manager, changed)
             return changed
         })
     }
@@ -254,7 +258,11 @@ export class ExperienceReviewService {
         return itemRowOf(entity)
     }
 
-    private async reloadChanged(manager: EntityManager, itemId: string, affected: number | undefined): Promise<ItemRow> {
+    private async reloadChanged(
+        manager: EntityManager,
+        itemId: string,
+        affected: number | undefined,
+    ): Promise<ItemRow> {
         if ((affected ?? 0) === 0) throw new CareerError({ code: CareerErrorCode.ReviewConflict })
         const entity = await manager.findOne(CareerExperienceItemEntity, { where: { itemId } })
         if (entity === null) throw new CareerError({ code: CareerErrorCode.ReviewConflict })

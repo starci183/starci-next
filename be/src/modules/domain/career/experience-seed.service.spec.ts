@@ -2,10 +2,17 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mock, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
-import { CAREER_ITEM, CAREER_LEARNER, CAREER_NOW, CAREER_TEACHER, ESSENTIALS_DRAFT } from "@tests/fixtures/builders/career.builder"
+import {
+    CAREER_ITEM,
+    CAREER_LEARNER,
+    CAREER_NOW,
+    CAREER_TEACHER,
+    ESSENTIALS_DRAFT,
+} from "@tests/fixtures/builders/career.builder"
 import { CAREER_OPTIONS } from "./career.decorators"
 import type { ExperienceItemView } from "./career.contracts"
 import { CareerErrorCode } from "./errors/career.error"
+import { ExperienceAnnouncementService } from "./experience-announcement.service"
 import { ExperienceAuditService } from "./experience-audit.service"
 import { ExperienceSeedService } from "./experience-seed.service"
 import { ExperienceService } from "./experience.service"
@@ -56,9 +63,7 @@ const build = async (devSeed = true) => {
     })
     fakeTransaction(em)
     const experiences = mock<ExperienceService>()
-    experiences.produce.mockResolvedValue(
-        mock<ExperienceItemView>({ itemId: CAREER_ITEM, state: "ai-graded" }),
-    )
+    experiences.produce.mockResolvedValue(mock<ExperienceItemView>({ itemId: CAREER_ITEM, state: "ai-graded" }))
     const audit = mock<ExperienceAuditService>()
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -68,6 +73,7 @@ const build = async (devSeed = true) => {
             { provide: CAREER_OPTIONS, useValue: { devSeed } },
             { provide: ExperienceService, useValue: experiences },
             { provide: ExperienceAuditService, useValue: audit },
+            { provide: ExperienceAnnouncementService, useValue: mock<ExperienceAnnouncementService>() },
         ],
     }).compile()
     return { service: moduleRef.get(ExperienceSeedService), em, experiences, audit }

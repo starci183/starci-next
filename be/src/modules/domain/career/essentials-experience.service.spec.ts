@@ -25,7 +25,7 @@ const build = async () => {
     producer.produce.mockResolvedValue(mock<ExperienceItemView>())
     const attempts = mock<EssentialsAttemptSource>()
     const progress: EssentialsProgressView = { outcomes: [{ id: "o1", proved: 2 }] }
-    attempts.progress.mockResolvedValue(progress)
+    attempts.getProgress.mockResolvedValue(progress)
     const lessons = mock<EssentialsLessonSource>()
     lessons.find.mockImplementation((params) =>
         Promise.resolve(lessonOf(params.locale === "vi" ? "Lifecycle VI" : "Lifecycle")),
@@ -51,6 +51,21 @@ describe("EssentialsExperienceService preview", () => {
 
         expect(params).toMatchObject({ subject: "request-lifecycle@p-1", projectId: "p-1" })
         expect(params.slotValues.vi["project"]).toBe("Shop")
+        expect(producer.produce).not.toHaveBeenCalled()
+    })
+})
+
+describe("EssentialsExperienceService with a lesson the career database does not know yet", () => {
+    it("is not ready, and refuses to grade instead of storing an item about an empty lesson", async () => {
+        const { service, producer, lessons } = await build()
+        lessons.find.mockResolvedValue(null)
+        const params = { learnerId: CAREER_LEARNER, lessonId: "request-lifecycle" }
+        const project = { projectId: "p-1", title: "Shop", language: "go" }
+
+        await expect(service.isReady(params)).resolves.toBe(false)
+        await expect(service.record({ ...params, project })).rejects.toMatchObject({
+            code: "CAREER_LESSON_UNAVAILABLE",
+        })
         expect(producer.produce).not.toHaveBeenCalled()
     })
 })

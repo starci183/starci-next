@@ -1,4 +1,4 @@
-import { Injectable, Optional } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { In, IsNull, Not, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
@@ -17,6 +17,7 @@ import { toExperienceItemView } from "./career.mapper"
 import type { CareerOptions } from "./career.options"
 import { acceptLine, draftLineOf, sameLine } from "./cv-line.policy"
 import { CareerError, CareerErrorCode } from "./errors/career.error"
+import { ExperienceAnnouncementService } from "./experience-announcement.service"
 import { ExperienceAuditService, type AppendDecisionParams } from "./experience-audit.service"
 import { catalogItemOf, type CatalogItem } from "./experience-catalog.policy"
 import type { ExperienceProducer } from "./experience-producer.port"
@@ -57,7 +58,8 @@ export class ExperienceService implements ExperienceProducer {
         @InjectIds() private readonly ids: Ids,
         @InjectCareerOptions() options: CareerOptions,
         private readonly audit: ExperienceAuditService,
-        @Optional() @InjectCareerPremium() private readonly entitlement?: CareerPremiumSource,
+        private readonly announcement: ExperienceAnnouncementService,
+        @InjectCareerPremium() private readonly entitlement: CareerPremiumSource,
     ) {
         this.settings = careerSettingsOf(options)
     }
@@ -163,8 +165,7 @@ export class ExperienceService implements ExperienceProducer {
 
     /** Sends an ai-graded or returned item to pending review with the learner's line. */
     async submit(params: SubmitExperienceParams): Promise<ExperienceItemView> {
-        const isPremium = this.entitlement === undefined ? true : await this.entitlement.isPremium(params.learnerId)
-        if (!isPremium) {
+        if (!(await this.entitlement.getHasActiveEntitlement(params.learnerId))) {
             throw new CareerError({ code: CareerErrorCode.PremiumRequired })
         }
         const now = this.clock.now()
@@ -212,23 +213,26 @@ export class ExperienceService implements ExperienceProducer {
     }
 
     /** Shows a verified item of the learner on the public profile, or hides it; any other item is refused CAREER_NOT_VERIFIED. */
-    async show(params: ShowExperienceParams): Promise<ExperienceItemView> {
-        const updated = await this.entityManager.update(
-            CareerExperienceItemEntity,
-            { learnerId: params.learnerId, itemId: params.itemId, state: "verified" },
-            { shownPublicly: params.shownPublicly, updatedAt: this.clock.now() },
-        )
-        if ((updated.affected ?? 0) > 0) {
-            const entity = await this.entityManager.findOne(CareerExperienceItemEntity, {
-                where: { learnerId: params.learnerId, itemId: params.itemId },
-            })
-            if (entity !== null) return toExperienceItemView(itemRowOf(entity))
-        }
-        const found = await this.entityManager.findOne(CareerExperienceItemEntity, {
-            where: { learnerId: params.learnerId, itemId: params.itemId },
+    show(params: ShowExperienceParams): Promise<ExperienceItemView> {
+        return this.entityManager.transaction(async (manager) => {
+            const row = await this.lockOwn(manager, params.learnerId, params.itemId)
+            if (row.state !== "verified") throw new CareerError({ code: CareerErrorCode.NotVerified })
+            if (row.shown_publicly === params.shownPublicly) return toExperienceItemView(row)
+            const change = {
+                shownPublicly: params.shownPublicly,
+                revision: row.revision + 1,
+                updatedAt: this.clock.now(),
+            }
+            await manager.update(CareerExperienceItemEntity, { itemId: row.item_id }, change)
+            const shown: ItemRow = {
+                ...row,
+                shown_publicly: change.shownPublicly,
+                revision: change.revision,
+                updated_at: change.updatedAt,
+            }
+            await this.announcement.announce(manager, shown)
+            return toExperienceItemView(shown)
         })
-        if (found === null) throw new CareerError({ code: CareerErrorCode.ItemNotFound })
-        throw new CareerError({ code: CareerErrorCode.NotVerified })
     }
 
     /** Locks an item of the learner; another learner's item is not found. */
@@ -250,9 +254,7 @@ export class ExperienceService implements ExperienceProducer {
         })
         const eligible = candidates.filter(
             (r) =>
-                r.reviewerId !== row.learner_id &&
-                r.parts.includes(row.part) &&
-                !r.conflicts.includes(row.learner_id),
+                r.reviewerId !== row.learner_id && r.parts.includes(row.part) && !r.conflicts.includes(row.learner_id),
         )
         if (eligible.length === 0) return null
         const openItems = await manager.find(CareerExperienceItemEntity, {

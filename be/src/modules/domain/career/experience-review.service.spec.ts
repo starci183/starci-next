@@ -12,6 +12,7 @@ import {
 } from "@tests/fixtures/builders/career.builder"
 import type { ExperienceState, Signer } from "./career.contracts"
 import { CareerErrorCode } from "./errors/career.error"
+import { ExperienceAnnouncementService } from "./experience-announcement.service"
 import { ExperienceAuditService } from "./experience-audit.service"
 import { EXPERIENCE_NOTIFIER, type ExperienceNotifier } from "./experience-notifier.port"
 import { ExperienceReviewService } from "./experience-review.service"
@@ -69,7 +70,10 @@ const reviewerEntity = (): CareerReviewerEntity =>
         endedAt: null,
     })
 
-const build = async (locked: CareerExperienceItemEntity = itemEntity(), reloaded: CareerExperienceItemEntity = itemEntity("verified")) => {
+const build = async (
+    locked: CareerExperienceItemEntity = itemEntity(),
+    reloaded: CareerExperienceItemEntity = itemEntity("verified"),
+) => {
     const em = mockEntityManager({
         findOne: [
             [CareerExperienceItemEntity, locked],
@@ -82,6 +86,7 @@ const build = async (locked: CareerExperienceItemEntity = itemEntity(), reloaded
     })
     fakeTransaction(em)
     const audit = mock<ExperienceAuditService>()
+    const announcement = mock<ExperienceAnnouncementService>()
     const notifier = mock<ExperienceNotifier>()
     const moduleRef = await Test.createTestingModule({
         providers: [
@@ -89,15 +94,19 @@ const build = async (locked: CareerExperienceItemEntity = itemEntity(), reloaded
             { provide: CAREER_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(CAREER_NOW) },
             { provide: ExperienceAuditService, useValue: audit },
+            { provide: ExperienceAnnouncementService, useValue: announcement },
             { provide: EXPERIENCE_NOTIFIER, useValue: notifier },
         ],
     }).compile()
-    return { service: moduleRef.get(ExperienceReviewService), em, audit, notifier }
+    return { service: moduleRef.get(ExperienceReviewService), em, audit, announcement, notifier }
 }
 
 describe("ExperienceReviewService", () => {
-    it("approves pending items and notifies the learner", async () => {
-        const { service, notifier } = await build(itemEntity("pending-review"), itemEntity("verified"))
+    it("approves pending items, announces the verified item and notifies the learner", async () => {
+        const { service, em, announcement, notifier } = await build(
+            itemEntity("pending-review"),
+            itemEntity("verified"),
+        )
 
         const results = await service.decide({
             signer: TEACHER,
@@ -105,17 +114,24 @@ describe("ExperienceReviewService", () => {
         })
 
         expect(results).toEqual([{ itemId: CAREER_ITEM, state: "verified", refusal: null }])
+        const [manager, item] = announcement.announce.mock.calls[0] ?? []
+        expect(item).toMatchObject({ state: "verified" })
+        expect(manager).not.toBe(em)
         expect(notifier.notify).toHaveBeenCalledTimes(1)
     })
 
-    it("revokes verified items with a note and refuses missing notes", async () => {
-        const { service } = await build(itemEntity("verified"), itemEntity("revoked"))
+    it("revokes verified items with a note, announces it, and refuses missing notes", async () => {
+        const { service, em, announcement } = await build(itemEntity("verified"), itemEntity("revoked"))
 
         await expect(service.revoke({ signer: TEACHER, itemId: CAREER_ITEM, reason: "  " })).rejects.toMatchObject({
             code: CareerErrorCode.ReviewNoteRequired,
         })
         const revoked = await service.revoke({ signer: TEACHER, itemId: CAREER_ITEM, reason: "policy" })
         expect(revoked.state).toBe("revoked")
+        expect(announcement.announce).toHaveBeenCalledTimes(1)
+        const [manager, item] = announcement.announce.mock.calls[0] ?? []
+        expect(item).toMatchObject({ state: "revoked" })
+        expect(manager).not.toBe(em)
     })
 
     it("reassigns pending items and escalates overdue ones", async () => {
