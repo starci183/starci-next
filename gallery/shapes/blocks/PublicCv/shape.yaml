@@ -5,11 +5,6 @@ area: cv
 source: fe/apps/app/src/components/blocks/PublicCv
 at: /cv/{slug}
 parts:
-  topbar:
-    title: "Thanh trên: logo StarCi Next, nút đổi ngôn ngữ, nút Đăng nhập"
-    actions:
-      - Đổi ngôn ngữ
-      - Đăng nhập
   owner:
     title: "Chủ CV: ảnh, tên, số dòng, nút Chia sẻ CV"
     actions:
@@ -40,7 +35,6 @@ shapes:
   few-lines:
     title: Ít dòng
     has:
-      - topbar
       - owner
       - figures
       - lines
@@ -52,7 +46,6 @@ shapes:
   many-lines:
     title: Nhiều dòng
     has:
-      - topbar
       - owner
       - source-tabs
       - lines
@@ -64,7 +57,6 @@ shapes:
   no-lines:
     title: Chưa có dòng
     has:
-      - topbar
       - owner
       - no-lines
       - why
@@ -92,24 +84,24 @@ review:
             của khung trắng để trống, nút Chia sẻ CV rơi xuống dưới tên. Trang chỉ gồm hàng và sự kiện
             để đọc thì dùng bề rộng đọc, như trang xác minh mà từng dòng dẫn tới.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: few-lines
           law: FONT-7a
           says: Trong mỗi hàng, dòng "Thầy ký 20/12/2026" đậm hơn cả tên dòng CV phía trên (1440 và 390),
             nên mắt đọc ngày ký trước nội dung. Tên hàng là chữ chính; ngày ký là chữ phụ, cỡ 14 màu nhạt.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: few-lines
           law: contexts/ui/content.md
           says: Chú thích dưới danh sách gọi bằng chứng là "CI đã chứng thực", còn trang Hồ sơ, Kinh nghiệm
             và trang xác minh gọi là "CI được GitHub xác nhận" (1440 và 390). Một bằng chứng chỉ có một
             tên, và nhà tuyển dụng cần tên dễ hiểu hơn.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: few-lines
           law: contexts/grammars/core/look.md
           says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
             trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
             thanh công khai đang được ghép tay thay vì dùng TopBar.
           root: page
-          verdict: open
+          verdict: fixed

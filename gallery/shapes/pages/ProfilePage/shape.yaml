@@ -126,4 +126,4 @@ review:
             không từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
             viết tắt của bạn. Chữ tắt phải lấy từ tên hiển thị, email chỉ dùng khi chưa có tên.'
           root: page
-          verdict: open
+          verdict: fixed

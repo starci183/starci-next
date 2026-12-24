@@ -31,10 +31,10 @@ parts:
     actions:
       - Sao chép lệnh
   install:
-    title: Cài StarCi Relay
-    why: Làm một lần cho cả máy
+    title: Quản lý StarCi Relay trên máy
+    why: Chỉ cần khi muốn tự chạy, cập nhật hay gỡ
     place: accordion
-    answer: 6 bước, cần Node.js 22 trở lên
+    answer: Tự chạy khi đăng nhập, cập nhật, gỡ
     actions:
       - Sao chép lệnh
   install-errors:
@@ -124,4 +124,4 @@ review:
             không hỏi lại (1440 và 390). Thu hồi là việc phá bỏ: nút phải mang màu nguy hiểm và mở một
             hộp hỏi lại nói máy nào bị ngắt.'
           root: page
-          verdict: open
+          verdict: fixed

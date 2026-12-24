@@ -109,3 +109,4 @@ review:
             một Cluster riêng nên hàng lọc của Grammar không xếp được.
           root: page
           verdict: open
+          why: "Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó."

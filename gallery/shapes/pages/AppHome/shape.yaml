@@ -8,10 +8,8 @@ at: /
 parts:
   header:
     title: Đầu trang
-    why: Tên trang, một dòng phụ và lệnh của trang.
+    why: Tên trang và một dòng phụ.
     place: frame
-    actions:
-      - Xem hướng dẫn
   today:
     title: Hôm nay
     why: Việc cần làm ngay đứng đầu với nút chính duy nhất, các việc còn lại là hàng bấm được trong cùng
@@ -118,10 +116,10 @@ review:
             chỉ là dòng chữ 12 mờ nằm dưới danh sách Hôm nay (1440 và 390). Lời chỉ dẫn phải đọc được
             trước thứ nó giải thích, không làm chú thích cuối danh sách.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: column
           law: LAYOUT-7
           says: Dòng dưới tên trang "3 phần học, một chuỗi ngày" chỉ đếm lại thứ đang bày ngay bên dưới,
             không cho biết điều gì mới (1440 và 390). Bỏ dòng này, hoặc để nó nói điều trang chưa nói.
           root: page
-          verdict: open
+          verdict: fixed

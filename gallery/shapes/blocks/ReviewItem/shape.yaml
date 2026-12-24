@@ -13,10 +13,10 @@ parts:
     title: bằng chứng và điểm AI
   note:
     title: ô ghi chú
-  verify:
-    title: nút Xác minh
   return:
-    title: nút Trả lại kèm ghi chú
+    title: nút Trả lại kèm ghi chú, trong thẻ của mục
+  verify:
+    title: nút Xác minh, nút chính đứng sau cùng
   due-line:
     title: lời nhắc hạn duyệt
   details:
@@ -24,7 +24,7 @@ parts:
   revoke-reason:
     title: ô lý do thu hồi
   revoke:
-    title: nút Thu hồi
+    title: nút Thu hồi dòng CV, hỏi lại trước khi làm
   header-plain:
     title: đường dẫn và tên trang
   missing-notice:
@@ -43,8 +43,8 @@ shapes:
       - cv-card
       - evidence-grade
       - note
-      - verify
       - return
+      - verify
       - due-line
       - details
     loading: true
@@ -142,31 +142,31 @@ review:
             trang xác minh công khai sẽ đổi thành đã bị thu hồi. Việc phá bỏ dữ liệu đã lưu phải qua một
             hộp hỏi lại nói mục nào của ai bị thu hồi.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: pending
           law: CTA-5
           says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi
             hộp thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
             bề rộng.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: verified
           law: contexts/ui/content.md
           says: Đường dẫn vẫn ghi "Một mục cần duyệt" trong khi nhãn trên thẻ ghi "Đã xác minh" (1440
             và 390). Tên trên đường dẫn phải đúng với mọi trạng thái, tốt nhất là tên của mục.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: pending
           law: contexts/ui/components/action-group.md
           says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú
             và hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
             thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: pending
           law: contexts/grammars/core/look.md
           says: 'Mục hiện tại "Một mục cần duyệt" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440
             và 390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn
             ở nút chính.'
           root: page
-          verdict: open
+          verdict: fixed

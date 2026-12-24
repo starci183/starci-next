@@ -11,9 +11,7 @@ parts:
   close:
     title: nút đóng ×
   days-choice:
-    title: hàng số ngày 2 đến 7, số đang chọn được đánh dấu
-    was:
-      - days-select
+    title: ô chọn số ngày học mỗi tuần, từ 2 đến 7
   cancel:
     title: nút Huỷ
   save:
@@ -59,10 +57,11 @@ review:
             Mục tiêu mỗi ngày của trang Ôn tập dùng ô chọn cho cùng kiểu câu hỏi. Dãy nhãn ngắn chỉ dành
             cho hai, ba lựa chọn; một con số trong danh sách biết trước là ô chọn (Select).'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: choose
           law: CTA-5
           says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự
             ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

@@ -25,7 +25,7 @@ parts:
     place: open
   reviewers:
     title: Người duyệt (thầy)
-    why: "Việc riêng của thầy nên nằm ở tab khác: danh sách người duyệt, mỗi hàng một nút Kết thúc, lệnh
+    why: "Việc riêng của thầy nên nằm ở tab khác: danh sách người duyệt, mỗi hàng một nút Kết thúc chỉ định có hỏi lại, lệnh
       chỉ định mở hộp thoại."
     place: open
 shapes:
@@ -71,31 +71,31 @@ review:
             ngay, không hỏi lại, dù người đó còn mục đang mở (1440 và 390). Đây là việc phá bỏ: nút mang
             màu nguy hiểm, nói rõ kết thúc gì, và mở hộp hỏi lại.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: work
           law: CTA-5
           says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi
             hộp thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
             bề rộng.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: work
           law: LAYOUT-8
           says: Ở 1440 cột hàng đợi bên trái nằm trong một khung trắng cạnh các khung trắng của phần chi
             tiết, nên hai bên nặng như nhau. Cột danh sách đứng cạnh nội dung nó mở thì để trần trên nền;
             khung thuộc về nội dung.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: work
           law: contexts/grammars/core/look.md
           says: Hàng đang chọn được đánh dấu bằng một vạch tím bên trái (1440 và 390), là dấu dành cho
             hàng đang chờ xử lý. Hàng đang mở mang nền xám nhạt (isCurrent), không vạch và không màu nhấn.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: work
           law: contexts/ui/components/action-group.md
           says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú
             và hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
             thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
           root: page
-          verdict: open
+          verdict: fixed

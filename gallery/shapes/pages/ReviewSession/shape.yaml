@@ -109,4 +109,4 @@ review:
             như mục tiêu đã đạt mà con số lại nói chưa. Chữ "xong" chỉ dùng khi đủ; ở đây nói đã ôn 1
             trên 10 thẻ của mục tiêu và hết thẻ đến hạn.
           root: page
-          verdict: open
+          verdict: fixed

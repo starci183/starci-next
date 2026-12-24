@@ -12,9 +12,7 @@ parts:
   code-field:
     title: ô mã 8 ký tự
   cancel:
-    title: nút Hủy
-  confirm-disabled:
-    title: nút Xác nhận kết nối đang tắt
+    title: nút Huỷ
   code-filled:
     title: ô mã đã nhập
   machine:
@@ -35,9 +33,9 @@ shapes:
       - close
       - code-field
       - cancel
-      - confirm-disabled
+      - confirm
     covers:
-      - "mã sai hoặc hết hạn: câu lỗi đứng ngay dưới ô mã, nút xác nhận tắt"
+      - "mã sai hoặc hết hạn: câu lỗi đứng ngay dưới ô mã, nút xác nhận vẫn bấm được"
     data: devices/devices-pair-connect-enter-code
   preview:
     title: Đã thấy máy
@@ -120,10 +118,11 @@ review:
           says: 'Nút "Xác nhận kết nối" tắt và mờ đi khi ô còn trống (1440 và 390), không nói thiếu gì.
             Ô trống không làm nút mờ: nút vẫn bấm được và khi bấm thì nói ô nào còn thiếu.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: enter-code
           law: CTA-5
           says: Ở 390 hai nút xếp chồng thì "Xác nhận kết nối" nằm trên, "Huỷ" nằm cuối, ngược với thứ
             tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

@@ -107,18 +107,18 @@ review:
             tên trong hộp hỏi lại màu đỏ. Lệnh xoá mang màu nguy hiểm ngay ở chỗ bắt đầu, không chỉ ở
             bước hỏi lại.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: edit
           law: FIELD-3
           says: Ô "Tên hiển thị" và ô "Lộ trình mục tiêu" chỉ cách nhau 8px (1440 và 390), gần bằng khoảng
             từ nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu cách
             nhau 24px.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: edit
           law: LAYOUT-7
           says: Dòng dưới tên trang "Sửa ảnh, tên hiển thị và lộ trình mục tiêu" chỉ kể lại tên ba ô đang
             bày ngay bên dưới (1440 và 390). Khi chưa có thay đổi thì không cần dòng này; nó chỉ có ích
             khi nói "Thay đổi chưa lưu".
           root: page
-          verdict: open
+          verdict: fixed

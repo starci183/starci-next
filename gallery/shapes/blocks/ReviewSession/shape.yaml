@@ -187,25 +187,25 @@ review:
             như mục tiêu đã đạt mà con số lại nói chưa. Chữ "xong" chỉ dùng khi đủ; ở đây nói đã ôn 1
             trên 10 thẻ của mục tiêu và hết thẻ đến hạn.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: cloze
           law: FIELD-3
           says: Ô "Chỗ trống 1" và ô "Điều bạn nhớ" chỉ cách nhau 8px (1440 và 390), bằng khoảng từ nhãn
             xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu cách nhau
             24px.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: answer
           law: FONT-7a
           says: '"Bạn nhớ mức nào?" là câu hỏi mà bốn nút bên dưới trả lời, nhưng là dòng chữ 12 mờ, nhỏ
             hơn cả đáp án phía trên (1440 và 390). Việc duy nhất còn lại trên màn hình phải đọc được trước:
             nhãn của nhóm nút là chữ chính, không phải chú thích.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: question
           law: contexts/grammars/core/look.md
           says: 'Mục hiện tại "Phiên ôn tập" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390.
             Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở nút
             chính.'
           root: page
-          verdict: open
+          verdict: fixed

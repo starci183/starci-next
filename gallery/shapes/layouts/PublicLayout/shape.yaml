@@ -1,0 +1,26 @@
+schema: 2
+kind: layout
+title: Khung công khai cho nhà tuyển dụng
+area: cv
+source: fe/apps/app/src/features/layouts/PublicLayout
+at: /cv/an
+parts:
+  logo:
+    title: logo và tên StarCi Next, bấm về trang chủ
+  ngon-ngu:
+    title: nút đổi ngôn ngữ
+  dang-nhap:
+    title: nút Đăng nhập
+  vung-noi-dung:
+    title: vùng nội dung của trang
+shapes:
+  public:
+    title: Thanh trên và vùng nội dung
+    has:
+      - logo
+      - ngon-ngu
+      - dang-nhap
+      - vung-noi-dung
+    data: cv/public-cv-few-lines
+considered: []
+review: null

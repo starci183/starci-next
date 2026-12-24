@@ -12,8 +12,8 @@ parts:
     place: frame
   panel:
     title: Bảng duyệt
-    why: "Người duyệt đến để quyết định một mục: dòng CV, bằng chứng, điểm AI, ghi chú rồi Xác minh hoặc
-      Trả lại; tiêu chí, câu hỏi bảo vệ và lịch sử gập sẵn."
+    why: "Người duyệt đến để quyết định một mục: dòng CV, bằng chứng, điểm AI, ghi chú rồi Trả lại hoặc
+      Xác minh; tiêu chí, câu hỏi bảo vệ và lịch sử gập sẵn."
     place: open
   missing:
     title: Không còn mục này
@@ -87,11 +87,11 @@ review:
             hộp thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
             bề rộng.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: item
           law: contexts/ui/components/action-group.md
           says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú
             và hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
             thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
           root: page
-          verdict: open
+          verdict: fixed

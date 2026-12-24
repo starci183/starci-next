@@ -104,17 +104,17 @@ review:
             của khung trắng để trống, nút Chia sẻ CV rơi xuống dưới tên. Trang chỉ gồm hàng và sự kiện
             để đọc thì dùng bề rộng đọc, như trang xác minh mà từng dòng dẫn tới.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: cv
           law: FONT-7a
           says: Trong mỗi hàng, dòng "Thầy ký 20/12/2026" đậm hơn cả tên dòng CV phía trên (1440 và 390),
             nên mắt đọc ngày ký trước nội dung. Tên hàng là chữ chính; ngày ký là chữ phụ, cỡ 14 màu nhạt.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: cv
           law: contexts/grammars/core/look.md
           says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
             trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
             thanh công khai đang được ghép tay thay vì dùng TopBar.
           root: page
-          verdict: open
+          verdict: fixed

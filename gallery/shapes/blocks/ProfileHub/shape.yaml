@@ -67,10 +67,10 @@ review:
             không từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
             viết tắt của bạn. Chữ tắt phải lấy từ tên hiển thị, email chỉ dùng khi chưa có tên.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: lines
           law: contexts/grammars/core/look.md
           says: 'Liên kết "Xem tiến độ" và "Xem CV công khai" mang màu tím nhấn ở cả 1440 và 390. Điều
             hướng không dùng màu nhấn: liên kết là chữ màu thường kèm mũi tên.'
           root: page
-          verdict: open
+          verdict: fixed

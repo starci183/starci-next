@@ -51,7 +51,7 @@ review:
             nhau 12px (1440 và 390), gần bằng khoảng từ nhãn xuống ô của nó, nên khó thấy nhãn nào thuộc
             ô nào. Hai ô liền nhau trong một biểu mẫu cách nhau 24px.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: form
           law: contexts/ui/content.md
           says: Ô "Mã tài khoản" đòi mã dài 36 ký tự, còn danh sách người duyệt ngay phía sau gọi "Mã
@@ -59,9 +59,11 @@ review:
             nhau không được cùng tên "Mã".
           root: page
           verdict: open
+          why: "Tên gọi đã sửa (ID tài khoản, Mã). Ở 390 ID vẫn bị cắt phần đầu; next-gallery-fix-1 sửa trong ứng dụng."
         - shape: form
           law: CTA-5
           says: Ở 390 hai nút xếp chồng thì "Chỉ định" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
             Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."

@@ -132,18 +132,18 @@ review:
             màu xám, chỉ vì nó đứng đầu (1440 và 390). Các việc ngang nhau thì không nút nào được tô:
             cả ba là nút thường.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: list
           law: contexts/ui/content.md
           says: Tab "Tất cả" và ô "Mọi nguồn" cùng ghi 4 trong khi trang đang bày 7 mục, vì các mục gợi
             ý ở phần Chờ bạn không được đếm (1440 và 390). Số trên tab phải bằng số mục người dùng thấy,
             hoặc tab phải nói rõ nó đếm gì.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: list
           law: LAYOUT-7
           says: 'Dòng dưới tên trang mở đầu bằng "1 đã xác minh · 1 đang chờ thầy", lặp lại đúng hai con
             số trên tab "Đã xác minh" và "Chờ thầy duyệt" ngay bên dưới (thấy rõ ở 1440). Một con số nói
             một lần: dòng này chỉ cần giữ điều kiện 3 mục để được giới thiệu việc làm.'
           root: page
-          verdict: open
+          verdict: fixed

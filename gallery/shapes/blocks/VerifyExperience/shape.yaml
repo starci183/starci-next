@@ -5,8 +5,6 @@ area: career
 source: fe/apps/app/src/components/blocks/VerifyExperience
 at: /verify/[code]
 parts:
-  top-bar:
-    title: "thanh trên: logo StarCi Next, nút đổi ngôn ngữ, nút Đăng nhập"
   verified-alert:
     title: báo Đã xác minh bởi StarCi, vai trò người ký và ngày
   cv-line:
@@ -25,7 +23,6 @@ shapes:
   verified:
     title: Còn hiệu lực
     has:
-      - top-bar
       - verified-alert
       - cv-line
       - public-facts
@@ -36,7 +33,6 @@ shapes:
   revoked:
     title: Đã thu hồi
     has:
-      - top-bar
       - revoked-alert
       - cv-line
       - public-facts
@@ -46,7 +42,6 @@ shapes:
   unknown-code:
     title: Mã không có thật
     has:
-      - top-bar
       - not-found-notice
       - back-home
     at: /verify/AB12-CD34-EF56
@@ -83,4 +78,4 @@ review:
             trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
             thanh công khai đang được ghép tay thay vì dùng TopBar.
           root: page
-          verdict: open
+          verdict: fixed

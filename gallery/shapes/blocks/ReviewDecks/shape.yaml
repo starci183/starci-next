@@ -29,7 +29,7 @@ parts:
     actions:
       - Bỏ khỏi hàng đợi
   thong-bao:
-    title: Thông báo vừa thêm, có nút Hoàn tác
+    title: Thông báo nổi vừa thêm ở mép dưới khung ứng dụng, có nút Hoàn tác và nút đóng
     actions:
       - Hoàn tác
   rong-loc:
@@ -53,12 +53,13 @@ shapes:
     title: Vừa thêm một bộ
     has:
       - dau-trang
-      - thong-bao
       - bo-loc
       - danh-sach
       - nut-them
       - nut-bo
+      - thong-bao
     data: review/review-decks-just-added
+    select: body
   none-added:
     title: Lọc đã thêm mà chưa thêm bộ nào
     has:
@@ -96,17 +97,18 @@ review:
             một Cluster riêng nên hàng lọc của Grammar không xếp được.
           root: page
           verdict: open
+          why: "Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: just-added
           law: contexts/ui/components/toast-alert.md
           says: Vừa thêm một bộ thì một khung thông báo lớn chen vào trên dãy tab, đẩy cả danh sách xuống
             hơn 110px ngay dưới tay người đang bấm (1440 và 390). Lời báo một việc vừa xong có nút Hoàn
             tác là toast; khung trên trang dành cho điều cần người đọc xử lý.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: list
           law: contexts/grammars/core/look.md
           says: 'Mục hiện tại "Bộ thẻ ôn tập" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và
             390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở
             nút chính.'
           root: page
-          verdict: open
+          verdict: fixed

@@ -71,4 +71,4 @@ review:
             trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
             thanh công khai đang được ghép tay thay vì dùng TopBar.
           root: page
-          verdict: open
+          verdict: fixed

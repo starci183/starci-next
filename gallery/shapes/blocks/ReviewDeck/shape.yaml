@@ -90,4 +90,4 @@ review:
             ở cả 1440 và 390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu
             tím chỉ còn ở nút chính.'
           root: page
-          verdict: open
+          verdict: fixed

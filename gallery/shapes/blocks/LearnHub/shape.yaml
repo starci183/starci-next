@@ -7,9 +7,7 @@ app: app
 at: /
 parts:
   page-title:
-    title: tiêu đề Học và dòng số phần học
-  guide-button:
-    title: nút Xem hướng dẫn
+    title: tiêu đề Học và dòng phụ của trang
   next-row:
     title: hàng việc tiếp theo có nút Làm tiếp
   today-rows:
@@ -37,7 +35,6 @@ shapes:
     title: Còn việc hôm nay
     has:
       - page-title
-      - guide-button
       - next-row
       - today-rows
       - left-caption
@@ -55,7 +52,6 @@ shapes:
     title: Hôm nay đã xong
     has:
       - page-title
-      - guide-button
       - all-done-notice
       - figures
       - part-list
@@ -67,7 +63,6 @@ shapes:
     title: Chưa đăng nhập
     has:
       - page-title
-      - guide-button
       - sign-in-notice
       - sign-in-button
     data: learn/learn-hub-signed-out
@@ -92,10 +87,10 @@ review:
             chỉ là dòng chữ 12 mờ nằm dưới danh sách Hôm nay (1440 và 390). Lời chỉ dẫn phải đọc được
             trước thứ nó giải thích, không làm chú thích cuối danh sách.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: today
           law: LAYOUT-7
           says: Dòng dưới tên trang "3 phần học, một chuỗi ngày" chỉ đếm lại thứ đang bày ngay bên dưới,
             không cho biết điều gì mới (1440 và 390). Bỏ dòng này, hoặc để nó nói điều trang chưa nói.
           root: page
-          verdict: open
+          verdict: fixed

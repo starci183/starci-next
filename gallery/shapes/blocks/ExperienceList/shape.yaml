@@ -16,7 +16,7 @@ parts:
       duyệt), ba nhóm bài (nút Nhận kinh nghiệm)"
   kinh-nghiem-cua-ban:
     title: "mục Kinh nghiệm của bạn: hàng đã xác minh (người ký và ngày ký, mã xác minh trên dòng riêng,
-      công tắc Công khai, nút Sao chép liên kết), hàng chờ thầy duyệt"
+      công tắc Hiện trên CV công khai, nút Sao chép liên kết), hàng chờ thầy duyệt"
   loc-khong-ra:
     title: câu không có mục ở trạng thái này
   nut-xoa-loc:
@@ -113,32 +113,32 @@ review:
             màu xám, chỉ vì nó đứng đầu (1440 và 390). Các việc ngang nhau thì không nút nào được tô:
             cả ba là nút thường.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: waiting
           law: contexts/ui/content.md
           says: Tab "Tất cả" và ô "Mọi nguồn" cùng ghi 4 trong khi trang đang bày 7 mục, vì các mục gợi
             ý ở phần Chờ bạn không được đếm (1440 và 390). Số trên tab phải bằng số mục người dùng thấy,
             hoặc tab phải nói rõ nó đếm gì.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: waiting
           law: LAYOUT-7
           says: 'Dòng dưới tên trang mở đầu bằng "1 đã xác minh · 1 đang chờ thầy", lặp lại đúng hai con
             số trên tab "Đã xác minh" và "Chờ thầy duyệt" ngay bên dưới (thấy rõ ở 1440). Một con số nói
             một lần: dòng này chỉ cần giữ điều kiện 3 mục để được giới thiệu việc làm.'
           root: page
-          verdict: open
+          verdict: fixed
         - shape: waiting
           law: contexts/ui/content.md
           says: Công tắc trên mục đã xác minh ghi "Công khai", "Hiện trên hồ sơ", còn trang Hồ sơ gọi
             đúng công tắc đó là "Hiện trên CV công khai" (1440 và 390). Trang Hồ sơ chỉ mình bạn xem,
             nên chữ ở đây còn nói sai nơi hiện. Một công tắc chỉ có một tên.
           root: page
-          verdict: open
+          verdict: fixed
         - shape: waiting
           law: contexts/grammars/core/look.md
           says: 'Mục hiện tại "Kinh nghiệm" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390.
             Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở nút
             chính.'
           root: page
-          verdict: open
+          verdict: fixed
