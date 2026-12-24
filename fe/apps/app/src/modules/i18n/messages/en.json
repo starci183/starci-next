@@ -39,7 +39,9 @@
             "areasGroup": "Learning parts",
             "drillsGroup": "Drills",
             "mineGroup": "Yours",
-            "premiumLocked": "Premium required"
+            "premiumLocked": "Premium required",
+            "toasts": "Notifications",
+            "toastDismiss": "Close the notification"
         },
         "signOut": {
             "submit": "Sign out",
@@ -68,12 +70,6 @@
                 "description": "The application could not continue. Try again, or go back to the home page.",
                 "home": "Return home"
             }
-        },
-        "guide": {
-            "open": "View guide",
-            "title": "Guide",
-            "description": "Answer one graded Essentials question to keep your study streak. Below are the learning parts, your path and your weekly goal.",
-            "close": "Close"
         },
         "auth": {
             "title": "Sign in to StarCi Next",
@@ -392,8 +388,8 @@
                 "diagramError": "The diagram could not be drawn",
                 "summaryTitle": "Done with {count, plural, one {# card} other {# cards}} today",
                 "summaryRemaining": "You did not grade any card in this session.",
-                "summaryAllDone": "Goal {done}/{daily} done. You reviewed every due card today.",
-                "summaryLeft": "Goal {done}/{daily}. {count, plural, one {# card} other {# cards}} left today.",
+                "summaryAllDone": "{done} of the {daily} cards of your goal reviewed. No more cards are due today.",
+                "summaryLeft": "{done} of the {daily} cards of your goal reviewed. {count, plural, one {# card} other {# cards}} left today.",
                 "summaryBack": "Back to Review",
                 "summaryMore": "Review more new cards",
                 "emptyTitle": "No card to review",
@@ -431,7 +427,7 @@
                 "noMatch": "No deck matches",
                 "failed": "Could not add or remove the deck. Try again in a few seconds.",
                 "addedTitle": "Added “{title}”",
-                "addedText": "{count, plural, one {# new card} other {# new cards}} will arrive over time, up to your daily goal.",
+                "addedText": "{count, plural, one {# new card} other {# new cards}}",
                 "meta": "Your goal: {goal, plural, one {# card} other {# cards}} a day",
                 "cards": "{count, plural, one {# card} other {# cards}}",
                 "filters": {
@@ -705,7 +701,8 @@
                     "step": "Hint {step}",
                     "summary": "{opened}/{total} opened"
                 },
-                "limits": "{seconds} s · {memory} MB",                "position": "Problem {position}/{total}",
+                "limits": "{seconds} s · {memory} MB",
+                "position": "Problem {position}/{total}",
                 "submissionsTitle": "Your submissions in this pattern",
                 "submissionsEmpty": "You have not submitted anything in this pattern",
                 "submissionsMore": "Show more",
@@ -764,7 +761,8 @@
                 "freezeDay": "Rest day (used 1 freeze)",
                 "todayOpen": "Today",
                 "editGoal": "Change weekly goal",
-                "goalLabel": "Study days per week",                "goalSave": "Save goal",
+                "goalLabel": "Study days per week",
+                "goalSave": "Save goal",
                 "goalCancel": "Cancel",
                 "goalSaved": "Weekly goal saved.",
                 "goalInvalid": "The goal must be 2 to 7 days.",
@@ -786,7 +784,6 @@
                 "daysTitle": "Last 7 days",
                 "figuresLabel": "Streak and experience"
             },
-            "pageSubtitle": "{count, plural, one {# learning part} other {# learning parts}}, one streak",
             "experience": {
                 "verified": "Verified experience",
                 "pendingLine": "{count} waiting for review"
@@ -1329,8 +1326,6 @@
         },
         "experience": {
             "pageTitle": "Experience",
-            "verifiedCount": "{count} verified",
-            "pendingCount": "{count} waiting for the teacher",
             "hiringGate": "{count, plural, one {# verified item is} other {# verified items are}} needed to be referred for jobs",
             "tabsLabel": "State",
             "tabAll": "All",
@@ -1379,7 +1374,7 @@
             "queue": {
                 "pageTitle": "Experience review",
                 "title": "Experience review",
-                "itemTitle": "One item to review",
+                "itemTitle": "Experience item",
                 "backToProfile": "Back to profile",
                 "forbiddenTitle": "Only the teacher and reviewers can open this page",
                 "listLabel": "Review queue",
@@ -1444,7 +1439,7 @@
                     "system": "StarCi"
                 },
                 "revokeLabel": "Reason for the revoke (required)",
-                "revoke": "Revoke",
+                "revoke": "Revoke the CV line",
                 "preview": "Preview",
                 "gradeTitle": "AI grade",
                 "defenseTitle": "Defense questions",
@@ -1453,11 +1448,11 @@
                 "reviewerCode": "Code {handle}",
                 "reviewerChoice": "{name} · {handle}",
                 "appointName": "Appointing: {name}",
-                "appointUnknown": "No account has this code",
-                "endReviewer": "End",
+                "appointUnknown": "No account has this id",
+                "endReviewer": "End the appointment",
                 "appointTitle": "Appoint a reviewer",
                 "reviewerSubject": "Reviewer account id",
-                "reviewerSubjectHint": "The account id of an account that holds the Reviewer role.",
+                "reviewerSubjectHint": "The full 36-character id of an account that holds the Reviewer role.",
                 "partsLabel": "Parts they review",
                 "capacityLabel": "Most items at once",
                 "appoint": "Appoint",
@@ -1487,7 +1482,15 @@
                 "itemMissing": "This item was not found",
                 "backToQueue": "Back to the queue",
                 "queueEmptyToPending": "See pending items",
-                "queueNoMatch": "No items under this filter"
+                "queueNoMatch": "No items under this filter",
+                "endTitle": "End the appointment of {name}?",
+                "endText": "They lose the right to review at once. {open, plural, =0 {No item is waiting for their decision.} one {# item waiting for them stays in their name until you reassign it; once overdue it returns to the teacher's queue.} other {# items waiting for them stay in their name until you reassign them; overdue ones return to the teacher's queue.}}",
+                "endKeep": "Keep the appointment",
+                "revokeTitle": "Revoke the CV line of {who}?",
+                "revokeText": "The line leaves the profile and the public CV of {who} at once, and its verification page says it was revoked. A revoked item cannot be restored.",
+                "revokeKeep": "Keep the CV line",
+                "revokeNoteRequired": "Write the reason before you revoke.",
+                "reviewerSubjectMissing": "Enter the whole 36-character account id."
             },
             "verify": {
                 "pageTitle": "Experience verification",
@@ -1545,8 +1548,8 @@
                 }
             },
             "emptyTabTitle": "No item in this state",
-            "shown": "Public",
-            "shownHint": "Shows on your profile",
+            "shown": "Shown on the public CV",
+            "shownHint": "Off, the public CV leaves this line out.",
             "copyLink": "Copy link",
             "copiedLink": "Copied",
             "confirm": {
@@ -1610,11 +1613,11 @@
             },
             "step": {
                 "run": "Install StarCi Relay on the machine",
-                "runNote": "Needs Node.js 22 or newer. One install for the whole machine; afterwards you only type starci-relay.",
+                "runNote": "Needs Node.js 22 or newer; node --version shows yours. One install for the whole machine; afterwards you only type starci-relay.",
                 "login": "Sign in on the machine",
                 "loginNote": "Relay prints an 8-character code that is valid for a few minutes.",
                 "confirm": "Enter the code here",
-                "confirmNote": "Press Connect a machine, enter the code, check the machine name and confirm."
+                "confirmNote": "Press Connect a machine, enter the code, check the machine name and confirm. On the machine, starci-relay status says whether it is connected."
             },
             "rule": {
                 "run": {
@@ -1637,7 +1640,9 @@
             "error": {
                 "codeNotFound": "The code is wrong or has expired. Run starci-relay login again for a new one.",
                 "deviceLimit": "You have paired as many machines as your plan allows. Revoke one and try again.",
-                "other": "Could not confirm; try again."
+                "other": "Could not confirm; try again.",
+                "revokeFailed": "{name} could not be revoked; try again.",
+                "codeIncomplete": "Enter the whole 8-character code shown on the machine."
             },
             "connectNewTitle": "Connect a new machine",
             "previewName": "Machine name",
@@ -1664,40 +1669,7 @@
             "devicesError": "The machine list could not be loaded",
             "devicesErrorHint": "Check your connection and try again.",
             "install": {
-                "title": "Install StarCi Relay",
                 "errorsTitle": "Common errors",
-                "steps": {
-                    "prereq": {
-                        "title": "Check Node.js",
-                        "command": "node --version",
-                        "note": "You need v22 or newer. If it is older, install a current version from nodejs.org and reopen the terminal."
-                    },
-                    "install": {
-                        "title": "Install Relay once for the whole machine",
-                        "command": "npm i -g @starci/next-relay",
-                        "note": "Then type starci-relay --version. A version number means it worked; from now on you only type starci-relay."
-                    },
-                    "login": {
-                        "title": "Connect the machine to your account",
-                        "command": "starci-relay login",
-                        "note": "Relay prints an 8-character code. Press Connect a machine, enter the code, check the machine name and confirm. Check with starci-relay status."
-                    },
-                    "service": {
-                        "title": "Start Relay at login (optional)",
-                        "command": "starci-relay install-service",
-                        "note": "Only needed when you want your AI to run scenarios on this machine without a terminal open. It runs at user level, with no admin right. Relay runs StarCi-signed requests without asking each time, so turn it on only on your own machine. Turn it off with starci-relay uninstall-service."
-                    },
-                    "update": {
-                        "title": "Update",
-                        "command": "npm i -g @starci/next-relay@latest",
-                        "note": "Run the install command again with @latest, then type starci-relay --version to see the new version."
-                    },
-                    "remove": {
-                        "title": "Remove",
-                        "command": "starci-relay uninstall-service\nnpm rm -g @starci/next-relay",
-                        "note": "Turn off the auto-start first, then remove the package. To drop the machine from your account, revoke it in the paired machines list."
-                    }
-                },
                 "errors": {
                     "notFound": {
                         "title": "starci-relay: command not found",
@@ -1724,9 +1696,31 @@
             "guideLabel": "Guides and limits of StarCi Relay",
             "connectMoreTitle": "Connect another machine",
             "connectMoreSummary": "3 steps: install, sign in, enter the code here",
-            "installSummary": "{count, plural, one {# step} other {# steps}}, needs Node.js 22 or later",
             "errorsSummary": "{count, plural, one {# error and its fix} other {# errors and their fixes}}",
-            "rulesSummary": "{allowed} allowed, {denied} not allowed"
+            "rulesSummary": "{allowed} allowed, {denied} not allowed",
+            "revokeTitle": "Revoke {name}?",
+            "revokeText": "StarCi Relay on this machine stops running lessons for you at once. To use it again you sign in on the machine and enter a new code.",
+            "revokeConfirm": "Revoke the machine",
+            "revokeKeep": "Keep the machine",
+            "tasks": {
+                "service": {
+                    "title": "Start Relay at login (optional)",
+                    "command": "starci-relay install-service",
+                    "note": "Only needed when you want your AI to run scenarios on this machine without a terminal open. It runs at user level, with no admin right. Relay runs StarCi-signed requests without asking each time, so turn it on only on your own machine. Turn it off with starci-relay uninstall-service."
+                },
+                "update": {
+                    "title": "Update",
+                    "command": "npm i -g @starci/next-relay@latest",
+                    "note": "Run the install command again with @latest, then type starci-relay --version to see the new version."
+                },
+                "remove": {
+                    "title": "Remove",
+                    "command": "starci-relay uninstall-service\nnpm rm -g @starci/next-relay",
+                    "note": "Turn off the auto-start first, then remove the package. To drop the machine from your account, revoke it in the paired machines list."
+                },
+                "title": "Manage StarCi Relay on the machine",
+                "summary": "Start at login, update, remove"
+            }
         },
         "connectAi": {
             "pageTitle": "Connect Claude / ChatGPT",
@@ -2150,7 +2144,6 @@
             },
             "edit": {
                 "title": "Edit profile",
-                "meta": "Changes not saved",
                 "open": "Edit profile",
                 "cancel": "Cancel",
                 "save": "Save changes",
@@ -2161,8 +2154,7 @@
                     "placeholder": "Choose a path"
                 },
                 "errorTitle": "Could not load your profile",
-                "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",
-                "clean": "Edit your photo, name and goal path"
+                "errorText": "The server did not answer. Your data is safe. Try again in a few seconds."
             },
             "crumb": {
                 "label": "Breadcrumb",
@@ -2340,7 +2332,7 @@
             "publicProfile": "Profile on StarCi",
             "proof": "Practised: {kinds}",
             "evidence": {
-                "ci-attested": "attested CI",
+                "ci-attested": "GitHub-confirmed CI",
                 "cli-scenario": "CLI scenario run",
                 "server-probe": "server probe",
                 "proved-lesson": "concept proof",

@@ -20,7 +20,7 @@ type ClozeProps = {
 /** The cloze checks: pick the hidden term among the choices; the check answers at once and calls no AI. */
 const Cloze = (props: ClozeProps) =>
     props.item.cloze.length === 0 ? null : (
-        <Stack gap="row">
+        <Stack gap="section">
             {props.item.cloze.map((each) => (
                 <Stack key={each.n} gap="inline">
                     <Select
@@ -85,7 +85,7 @@ const Recall = (props: RecallProps) => {
                     <Button
                         variant="primary"
                         isPending={props.item.isFlipping}
-                        isDisabled={props.isLoading || (isRetrieval && props.item.note.trim() === "")}
+                        isDisabled={props.isLoading}
                         onPress={isRetrieval ? props.on.submitAnswer : props.on.flip}
                     >
                         {isRetrieval ? props.labels.revealRetrieval : props.labels.flip}
@@ -111,7 +111,7 @@ const ReviewItemBody = (props: ReviewItemCardProps) => {
     }
     if (props.item.back === undefined) {
         return (
-            <Stack gap="inline">
+            <Stack gap="section">
                 <Cloze item={props.item} labels={props.labels} onPick={props.on.pick} />
                 <Recall item={props.item} labels={props.labels} on={props.on} isLoading={props.isLoading} />
             </Stack>

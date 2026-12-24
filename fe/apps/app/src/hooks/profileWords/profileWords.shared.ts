@@ -49,7 +49,7 @@ export const profileIssueWordsOf = (t: ProfileTranslate, issue: ProfileIssue, li
 export const labelsOf = (t: ProfileTranslate, issue: string, maxBytes: number): ProfileHubLabels => ({
     title: t("title"),
     editTitle: t("edit.title"),
-    editMeta: t("edit.meta"),
+    editMeta: undefined,
     edit: t("edit.open"),
     cancel: t("edit.cancel"),
     saveChanges: t("edit.save"),

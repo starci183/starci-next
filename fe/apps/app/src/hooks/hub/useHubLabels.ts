@@ -10,7 +10,6 @@ const GOAL_CHOICES: ReadonlyArray<number> = [2, 3, 4, 5, 6, 7]
 /** Resolves the fixed words of the hub screen from the `app.hub` catalog; `status` is the result of the last goal save. */
 export const useHubLabels = (status: string): HubLabelSet => {
     const t = useTranslations("app.hub")
-    const guide = useTranslations("app.guide")
     return {
         pageTitle: t("pageTitle"),
         path: {
@@ -52,12 +51,6 @@ export const useHubLabels = (status: string): HubLabelSet => {
         experience: {
             verifiedLabel: t("experience.verified"),
             moreHref: APP_ROUTES.experience,
-        },
-        guide: {
-            trigger: guide("open"),
-            title: guide("title"),
-            description: guide("description"),
-            close: guide("close"),
         },
         signedOut: { title: t("signedOut.title"), body: t("signedOut.body"), action: t("signedOut.action") },
     }

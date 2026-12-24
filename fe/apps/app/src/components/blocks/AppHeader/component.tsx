@@ -164,6 +164,7 @@ export const AppHeaderBase = (props: AppHeaderBaseProps) => {
                 closeLabel={menu.closeLabel}
                 isOpen={menu.isOpen}
                 onOpenChange={props.on.menuOpenChange}
+                bodyInset="none"
             >
                 {menu.content}
             </Drawer>

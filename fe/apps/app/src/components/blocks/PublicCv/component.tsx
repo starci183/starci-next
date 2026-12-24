@@ -13,7 +13,7 @@ import {
     Text,
     type ListRowData,
 } from "@starci/grammar/common"
-import { ExperienceGlyph, NotFoundNotice, PublicCvHero, PublicCvTopBar, SlotView } from "@starci-next/ui"
+import { ExperienceGlyph, NotFoundNotice, PublicCvHero, SlotView } from "@starci-next/ui"
 import type { PublicCvBaseProps, PublicCvLabels, PublicCvLineView, PublicCvScreenView } from "@/modules/types"
 
 /** Placeholder view handed to SlotView while the public CV loads. */
@@ -75,7 +75,7 @@ const rowOf = (line: PublicCvLineView, labels: PublicCvLabels, isLoading: boolea
     detail: (
         <Stack gap="row">
             <Stack gap="identity">
-                <Text role="label.item" isLoading={isLoading}>
+                <Text tone="muted" isLoading={isLoading}>
                     {line.signText}
                 </Text>
                 {line.proofText === "" ? null : (
@@ -226,32 +226,12 @@ const BodyByShape = (props: PublicCvBaseProps) => {
     }
 }
 
-/** Draws the public CV for recruiters: top bar, owner hero, figures, verified lines, trust cards, and share sheet. */
-export const PublicCvBase = (props: PublicCvBaseProps) => {
-    if (props.shape === "notFound" && props.props.isStandaloneNotFound) {
-        return (
-            <Page>
-                <NotFoundNotice
-                    title={props.props.labels.notFoundTitle}
-                    description={props.props.labels.notFoundDescription}
-                    homeLabel={props.props.labels.notFoundHome}
-                    homeHref={props.props.labels.homeHref}
-                    staticsBaseUrl={props.props.staticsBaseUrl}
-                />
-            </Page>
-        )
-    }
-    return (
-        <Page>
-            <Stack gap="region">
-                <PublicCvTopBar
-                    topBar={props.props.topBar}
-                    onChooseLanguage={props.on.chooseLanguage}
-                    onOpenSignIn={props.on.openSignIn}
-                />
-                <BodyByShape {...props} />
-                <Foot labels={props.props.labels} />
-            </Stack>
-        </Page>
-    )
-}
+/** Draws the public CV for recruiters at the reading measure: owner hero, figures, verified lines, why to trust them, and share sheet. */
+export const PublicCvBase = (props: PublicCvBaseProps) => (
+    <Page measure="reading">
+        <Stack gap="region">
+            <BodyByShape {...props} />
+            <Foot labels={props.props.labels} />
+        </Stack>
+    </Page>
+)

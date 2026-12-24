@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, RadioGroup, Stack } from "@starci/grammar/common"
+import { Alert, Button, Dialog, Form, Select } from "@starci/grammar/common"
 
 /** One choice of the weekly goal. */
 export type HubGoalOption = { readonly id: string; readonly label: string }
@@ -31,7 +31,10 @@ type HubGoalEditorProps = {
     readonly onSave: () => void
 }
 
-/** The choices of 2 to 7 days, all in one row, with save and close; a refused save says why above them. */
+/** The form the dialog's primary submits. */
+const FORM_ID = "hub-goal-form"
+
+/** The choice of 2 to 7 days, with save and close; a refused save says why above it. */
 export const HubGoalEditor = (props: HubGoalEditorProps) => (
     <Dialog
         isOpen={props.state.isOpen}
@@ -43,21 +46,22 @@ export const HubGoalEditor = (props: HubGoalEditorProps) => (
                 <Button variant="border" onPress={() => props.onOpenChange(false)}>
                     {props.labels.cancel}
                 </Button>
-                <Button variant="primary" onPress={props.onSave} isPending={props.state.isPending}>
+                <Button type="submit" form={FORM_ID} variant="primary" isPending={props.state.isPending}>
                     {props.labels.save}
                 </Button>
             </>
         }
     >
-        <Stack gap="row">
+        <Form id={FORM_ID} label={props.labels.title} isPending={props.state.isPending} onSubmit={props.onSave}>
             {props.labels.status === "" ? null : <Alert tone="negative" title={props.labels.status} />}
-            <RadioGroup
+            <Select
                 label={props.labels.groupLabel}
-                options={props.labels.options.map((option) => ({ value: option.id, label: option.label }))}
+                options={props.labels.options}
                 value={props.state.value}
-                onValueChange={props.onChoose}
-                orientation="horizontal"
+                onValueChange={(next) => {
+                    if (next !== null) props.onChoose(next)
+                }}
             />
-        </Stack>
+        </Form>
     </Dialog>
 )

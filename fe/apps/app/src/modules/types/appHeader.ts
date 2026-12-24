@@ -50,6 +50,7 @@ type AppHeaderBasePropsProps = {
         readonly customButtons: ReadonlyArray<AppHeaderCustomButton>
         readonly language: AppHeaderLanguage
         readonly theme: AppHeaderTheme
+        /** The name the avatar's initials are drawn from: the reader's own name, the account email while there is none. */
         readonly accountName: string
         readonly accountLabel: string
         /** The identity row at the head of the account menu: the reader's email over the plan line. */

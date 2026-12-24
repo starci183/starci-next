@@ -1,6 +1,6 @@
 {"data":{},"findings":[],"hash":"b1608edba62bc0c9217b73060d0717b0bc6d561bb0ab9511e943d21baa89bd7b","path":".starciwork/concepts/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"47c19cdbb92574c6bf51affe688082e9e2e82f9fd48dc03ac07423fc66207bb9","path":".starciwork/concepts/ai-teacher.md","step":"file-rules"}
-{"data":{},"findings":[],"hash":"187f9bd94fad71a9633be227aa857097b0dc283fc15c1ac1c79ef3c168732bdd","path":".starciwork/concepts/app-shell.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"6298c64d123efcddf1e477c7fb0a2abf4a6b494b70c8f6244f2a85b3a3f0d00f","path":".starciwork/concepts/app-shell.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8793e28f0b37b64be6318ecde85d4020e3d3dc7067a0865e54b69c2ceb0db6bc","path":".starciwork/concepts/content.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"231525641833f78b43a7126f918c9ef9c36de024b34a296fcf683e40a7c12d6b","path":".starciwork/concepts/conventions.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"57fd420de3f95fef29990ef14db16bd9a1b5342f435a7604e0c1d9b20602ed0f","path":".starciwork/concepts/essentials.md","step":"file-rules"}
@@ -17,5 +17,5 @@
 {"data":{},"findings":[],"hash":"fd29eeee579b4724ba1d1ebe726d0aa3d6ec999465af21562894fe3a6018f871","path":".starciwork/concepts/review.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"4c68e71d6a015a91d0a504175647d52191a5198b4089841fd140ae5bfbee412e","path":".starciwork/concepts/streak.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e76770a051710ac20c020257e242c3c1db9a215e901db62646425fd8197e1599","path":".starciwork/concepts/surface-layering.md","step":"file-rules"}
-{"data":{},"findings":[],"hash":"3e40653673429e0afd2bd713bf4b19eb96fb33bdeb7de17683dc21436caa3b79","path":".starciwork/concepts/theme-and-type.md","step":"file-rules"}
-{"data":{},"findings":[],"hash":"79d8e9b13e5c8dd5795cf192cfa0df23123b7188249ad89de43516cb3a0a6a2f","path":".starciwork/concepts/verified-experience.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"a44ad14662d797c757597a99d302a4e15096c47d0dd00bd6e7fac8abea8e1592","path":".starciwork/concepts/theme-and-type.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"301500f305d23bce2398ab995c824973b277be824ca0743c0cf162fb3005faa1","path":".starciwork/concepts/verified-experience.md","step":"file-rules"}

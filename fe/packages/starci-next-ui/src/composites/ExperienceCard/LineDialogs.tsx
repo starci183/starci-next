@@ -1,4 +1,4 @@
-import { Alert, AlertDialog, Button, Dialog, Stack, Text, Textarea } from "@starci/grammar/common"
+import { Alert, AlertDialog, Button, Dialog, Form, Text, Textarea } from "@starci/grammar/common"
 
 /** The CV line open in the editor: its two languages and what its send button says. */
 export interface ExperienceLineDraft {
@@ -45,6 +45,9 @@ type ExperienceLineDialogsProps = {
     readonly isConfirmOpen: boolean
 }
 
+/** The form the editor's primary submits. */
+const FORM_ID = "experience-line-form"
+
 /** The editor of one CV line: two languages, the grade it rests on and the send. */
 const LineEditor = (props: Pick<ExperienceLineDialogsProps, "draft" | "labels" | "on">) => {
     const { draft, labels, on } = props
@@ -63,7 +66,7 @@ const LineEditor = (props: Pick<ExperienceLineDialogsProps, "draft" | "labels" |
                         <Button variant="border" onPress={on.closeEditor}>
                             {labels.confirmCancel}
                         </Button>
-                        <Button variant="primary" isPending={draft.isBusy} onPress={() => on.askSend(draft.itemId)}>
+                        <Button type="submit" form={FORM_ID} variant="primary" isPending={draft.isBusy}>
                             {draft.sendLabel}
                         </Button>
                     </>
@@ -71,7 +74,12 @@ const LineEditor = (props: Pick<ExperienceLineDialogsProps, "draft" | "labels" |
             }
         >
             {draft === undefined ? null : (
-                <Stack gap="row">
+                <Form
+                    id={FORM_ID}
+                    label={labels.editorTitle}
+                    isPending={draft.isBusy}
+                    onSubmit={() => on.askSend(draft.itemId)}
+                >
                     {draft.returnNote === undefined ? null : (
                         <Alert tone="cautionary" title={labels.returnedNote} description={draft.returnNote} />
                     )}
@@ -88,7 +96,7 @@ const LineEditor = (props: Pick<ExperienceLineDialogsProps, "draft" | "labels" |
                         onValueChange={(text) => on.editLine(draft.itemId, "en", text)}
                     />
                     <Text tone="muted">{labels.sendHint}</Text>
-                </Stack>
+                </Form>
             )}
         </Dialog>
     )
