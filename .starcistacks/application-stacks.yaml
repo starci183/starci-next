@@ -575,6 +575,8 @@ environments:
         namespace: next-staging
         release: next-staging
         chart: charts/starci-next
+        # Rights in this namespace alone (charts/starci-next/ci/deploy-access), never the file of the whole cluster.
+        kubeconfig: /etc/starci/kube/next-staging.yaml
         values:
           - infra/k3s/values.yaml
         # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.
@@ -658,6 +660,8 @@ environments:
         namespace: next-prod
         release: next-prod
         chart: charts/starci-next
+        # Rights in this namespace alone (charts/starci-next/ci/deploy-access), never the file of the whole cluster.
+        kubeconfig: /etc/starci/kube/next-prod.yaml
         values:
           - infra/k3s/values.yaml
         # Outside keys that still hold stand-ins (KEYS.md "Chờ điền"): sealed here, made into Secrets by the deploy.

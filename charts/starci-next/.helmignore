@@ -1,0 +1,2 @@
+# The owner's and the release's tools beside the chart: never part of the packaged chart.
+ci/

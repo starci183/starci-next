@@ -317,6 +317,8 @@ services:
       - "8222"
 # The cli image's scheduled jobs (queues-prune): the cli composes the object storage the content import stores tarballs in.
 cli:
+  # true: an idle Deployment <release>-cli, which `starci app stack run-command` enters.
+  deployment: false
   env:
     STORAGE_ENDPOINT: http://storage:9000
     STORAGE_PUBLIC_URL: https://minio.next.staging.starci.org
