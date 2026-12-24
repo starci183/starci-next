@@ -306,7 +306,7 @@ services:
       - /data
       - -m
       - "8222"
-# The cli image's scheduled jobs (queues-prune): the cli composes the object storage the content import stores tarballs in.
+# The cli image's scheduled jobs (queues-prune, accounts-announce-disabled): the cli composes the object storage the content import stores tarballs in.
 cli:
   # The one-time commands of the move to the split databases run in this pod.
   deployment: true

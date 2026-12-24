@@ -1,7 +1,7 @@
 import { TestWorldError, TestWorldErrorCode, type TestApi } from "@starci/test-world"
 
 /** A booted app of a world, as far as its HTTP doors. */
-interface AppHandle {
+export interface AppHandle {
     readonly api: TestApi
 }
 
