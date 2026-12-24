@@ -23,6 +23,7 @@ import { OBJECT_STORAGE_ERROR_KINDS, ObjectStorageModule } from "@modules/integr
 import { PASSPORT_ERROR_KINDS, PassportErrorCode } from "@modules/integrations/passport"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
+import { CareerDisabledAccountsProjection } from "@modules/projections/career-disabled-accounts"
 import type { CareerApiOptions } from "../career-api.options"
 
 /**
@@ -38,6 +39,7 @@ export const integrationsModules = (options: CareerApiOptions): Array<DynamicMod
         verifyAccessToken: createJwksVerifier(options.jwks, PassportErrorCode.AccessTokenInvalid),
         credentialAuthenticator: RelayCredentialAdapter,
         accountRolesReader: IdentityRolesService,
+        disabledAccounts: CareerDisabledAccountsProjection,
     }),
     LivenessModule.register({ isGlobal: true }),
     AiGatewayModule.register({ isGlobal: true, gateway: options.aiGateway }),

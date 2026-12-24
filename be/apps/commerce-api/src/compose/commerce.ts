@@ -5,7 +5,7 @@ import { PAYOS_ERROR_KINDS, PAYOS_MESSAGES, PayosModule } from "@modules/integra
 import { SEPAY_ERROR_KINDS, SEPAY_MESSAGES, SepayModule } from "@modules/integrations/sepay"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
-import { DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
+import { CommerceDisabledAccountsProjectionModule } from "@modules/projections/commerce-disabled-accounts"
 import type { CommerceApiOptions } from "../commerce-api.options"
 
 /**
@@ -13,7 +13,7 @@ import type { CommerceApiOptions } from "../commerce-api.options"
  * composes the rail: every call refuses instead of trusting a channel nobody named.
  */
 export const commerceModules = (options: CommerceApiOptions): Array<DynamicModule> => [
-    DisabledAccountsProjectionModule.register({ isGlobal: true, database: "commerce" }),
+    CommerceDisabledAccountsProjectionModule.register({ isGlobal: true }),
     EntitlementModule.register({ isGlobal: true, ...options.entitlement }),
     PurchaseModule.register({ isGlobal: true, ...options.purchase }),
     SepayModule.register({ isGlobal: true, channel: options.sepay }),
