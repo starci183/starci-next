@@ -16,6 +16,8 @@ export type { HarnessBuildScreenView } from "@/modules/types"
 export type HarnessBuildWords = {
     readonly common: HarnessCommonLabels
     readonly count: (passed: number, total: number) => string
+    /** What the row of a stage that is still locked says in place of its outcome. */
+    readonly locked: string
     readonly position: (n: number, total: number) => string
     readonly when: (iso: string) => string
 }
@@ -79,20 +81,31 @@ const logOf = (stage: HarnessStageView): ReadonlyArray<string> => [
 ]
 
 /** The stage rows of a build, the one named selected. */
-const stageRowsOf = (build: HarnessBuildView, selectedId: string, words: HarnessBuildWords): ReadonlyArray<HarnessStageItemView> =>
+const stageRowsOf = (
+    build: HarnessBuildView,
+    selectedId: string,
+    words: HarnessBuildWords,
+): ReadonlyArray<HarnessStageItemView> =>
     build.stages.map((each) => ({
         id: each.id,
         title: each.title,
         summary: each.summary,
-        count: each.proof === "NONE" ? words.count(each.passed, each.total) : `${words.count(each.passed, each.total)} · ${words.common.proofs[each.proof]}`,
-        outcome: words.common.outcomes[each.outcome],
+        count:
+            each.proof === "NONE"
+                ? words.count(each.passed, each.total)
+                : `${words.count(each.passed, each.total)} · ${words.common.proofs[each.proof]}`,
+        outcome: each.isLocked ? words.locked : words.common.outcomes[each.outcome],
         state: OUTCOME_STATES[each.outcome],
         isSelected: each.id === selectedId,
         href: harnessBuildPath(build.id, each.id),
     }))
 
 /** The stage on screen as drawn. */
-const selectedViewOf = (build: HarnessBuildView, stage: HarnessStageView, words: HarnessBuildWords): HarnessSelectedStageView => {
+const selectedViewOf = (
+    build: HarnessBuildView,
+    stage: HarnessStageView,
+    words: HarnessBuildWords,
+): HarnessSelectedStageView => {
     const outcomeOf = (outcome: HarnessE2eOutcome): string => words.common.outcomes[outcome]
     return {
         id: stage.id,

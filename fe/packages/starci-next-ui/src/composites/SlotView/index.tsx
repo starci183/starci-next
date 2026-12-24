@@ -107,11 +107,11 @@ const descriptionOf = (description: string | undefined): DescriptionOf =>
 
 const scopeOf = (scope: "page" | undefined) => (scope === undefined ? {} : { scope })
 
-/** Where the action of an empty notice leads. */
+/** Where the action of an empty notice leads; one that opens a page ends in the arrow. */
 const emptyActionOf = (action: SlotEmptyAction | undefined) => {
     if (action === undefined) return {}
     return "href" in action
-        ? { actionLabel: action.label, actionHref: action.href }
+        ? { actionLabel: action.label, actionHref: action.href, actionEndArrow: true }
         : { actionLabel: action.label, onAction: action.onPress }
 }
 

@@ -4,6 +4,7 @@ import type {
     HarnessDoctorPanelView,
     HarnessDoctorView,
     HarnessGuideItemView,
+    HarnessGuidePageView,
     HarnessGuideRowView,
     HarnessMachineView,
     HarnessProbeItemView,
@@ -184,4 +185,15 @@ export const HARNESS_MACHINE_PLACEHOLDER: HarnessMachineView = {
     others: HARNESS_DOCTOR_PLACEHOLDER.probes,
     isEveryCondition: false,
     othersSummary: blank(20),
+}
+
+/** The same-shape guide the skeleton draws while the first read runs. */
+export const HARNESS_GUIDE_PLACEHOLDER: HarnessGuidePageView = {
+    title: "",
+    summary: "",
+    tool: "claude",
+    sections: [1, 2].map((n) => ({ id: `s${n}`, title: "", markdown: "" })),
+    outline: [1, 2, 3].map((n) => ({ id: `o${n}`, label: "", href: `#o${n}` })),
+    doctor: HARNESS_DOCTOR_PLACEHOLDER,
+    fixing: [],
 }

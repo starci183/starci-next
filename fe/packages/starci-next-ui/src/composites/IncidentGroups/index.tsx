@@ -12,8 +12,6 @@ export type IncidentRowView = {
     readonly badgeTone: "success"
     /** Where an authored incident opens; empty while it is coming soon (the row then links nowhere). */
     readonly href: string
-    /** The words of the row action; used only with a destination. */
-    readonly cta: string
 }
 
 /** The lessons of one topic. */
@@ -42,7 +40,7 @@ type IncidentGroupsProps = {
 }
 
 /**
- * The incident list: one flat list per topic, each row a lesson with a written incident and the command that opens it. With no group
+ * The incident list: one flat list per topic, each row a lesson with a written incident, the whole row opening it. With no group
  * the page is empty: the subject's icon on the ground and the one way on.
  */
 export const IncidentGroups = (props: IncidentGroupsProps) =>
@@ -63,7 +61,6 @@ export const IncidentGroups = (props: IncidentGroupsProps) =>
                         title: row.title,
                         description: row.description,
                         href: row.href,
-                        action: { label: row.cta, href: row.href },
                     }))}
                     headingLevel={2}
                 />

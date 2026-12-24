@@ -84,7 +84,7 @@ export const REVIEW_QUEUE_PLACEHOLDER: ReviewQueueScreenView = {
         state: "xxxxxx",
         runState: undefined,
         line: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-        lineEn: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        otherLine: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
         due: undefined,
         evidence: [{ id: "placeholder", label: "xxxxxx" }],
         criteria: [{ id: "placeholder", criterion: "xxxxxx", level: "xxxxxx", tone: "neutral" }],

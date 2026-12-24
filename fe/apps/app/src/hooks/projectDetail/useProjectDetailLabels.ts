@@ -14,12 +14,13 @@ const repoLabels = (t: ReturnType<typeof useTranslations<"app.projects">>) => ({
     saveRepo: t("detail.saveRepo"),
     saveRepoNeedsUrl: t("detail.saveRepoNeedsUrl"),
     repoNotGithub: t("detail.repoNotGithub"),
+    repoMenu: t("detail.repoMenu"),
     removeRepo: t("detail.removeRepo"),
     removeRepoTitle: t("detail.removeRepoTitle"),
     removeRepoText: t("detail.removeRepoText"),
 })
 
-/** The words of the CI secret: the question before it is rotated, and the new secret shown once with its copy. */
+/** The words of the CI secret: the question before it is rotated, and the new secret, masked, with its copy. */
 const secretLabels = (t: ReturnType<typeof useTranslations<"app.projects">>) => ({
     rotateTitle: t("detail.rotateTitle"),
     rotateText: t("detail.rotateText"),
@@ -28,7 +29,8 @@ const secretLabels = (t: ReturnType<typeof useTranslations<"app.projects">>) => 
     copy: t("new.copy"),
     copied: t("new.copied"),
     copyFailed: t("new.copyFailed"),
-    newSecretNotice: t("detail.newSecretNotice"),
+    newSecretTitle: t("detail.newSecretTitle"),
+    newSecretText: t("detail.newSecretText"),
 })
 
 /** The fixed words of the project page, from the catalogue of the active language. */
@@ -70,9 +72,10 @@ export const useProjectDetailLabels = (): ProjectDetailLabels => {
         asideCi: t("detail.asideCi"),
         ciNote: t("detail.ciAttestNote"),
         deviceTitle: t("detail.deviceTitle"),
-        deviceBadge: t("detail.deviceBadge"),
+        deviceOnline: t("detail.deviceOnline"),
         deviceNote: t("detail.deviceNote"),
         deviceConnect: t("detail.deviceConnect"),
+        deviceManage: t("detail.deviceManage"),
         secretTitle: t("detail.secretAside"),
         secretText: t("detail.secretText"),
         rotate: t("detail.rotate"),

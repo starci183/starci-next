@@ -11,7 +11,6 @@ import {
     type DataTableColumn,
 } from "@starci/grammar/common"
 import type {
-    LabMatrixRowView,
     LabSubmitCheckView,
     LabMatrixView,
     LabSubmissionView,
@@ -40,7 +39,7 @@ const toneOf = (outcome: LabSubmissionView["outcome"]) => {
 
 type MatrixProps = { readonly matrix: LabMatrixView; readonly labels: LabSubmitLabels }
 
-/** The hidden grader matrix: a row per step, a column per fault, a cell that says in words whether that fault at that step was survived. */
+/** The hidden grader matrix: a row per fault, a column per step (the steps have the short names, so every column fits), a cell that says in words whether that fault at that step was survived. */
 const Matrix = (props: MatrixProps) => {
     const { matrix, labels } = props
     return (
@@ -50,15 +49,16 @@ const Matrix = (props: MatrixProps) => {
                 phone="table"
                 columns={
                     [
-                        { id: "step", label: labels.step, width: "fill", minWidth: 120 },
-                        ...matrix.faults.map((fault) => ({ id: fault.id, label: fault.label, width: "fit" as const })),
+                        { id: "fault", label: labels.fault, width: "fill", minWidth: 120 },
+                        ...matrix.rows.map((step) => ({ id: step.id, label: step.label, width: "fit" as const })),
                     ] satisfies DataTableColumn[]
                 }
-                rows={matrix.rows}
+                rows={matrix.faults}
                 emptyContent={labels.matrix}
-                renderCell={(row: LabMatrixRowView, column): ReactElement => {
-                    if (column === "step") return <Text>{row.label}</Text>
-                    const cell = row.cells.find((each) => each.id === `${row.id}-${column}`)
+                renderCell={(fault: LabMatrixView["faults"][number], column): ReactElement => {
+                    if (column === "fault") return <Text>{fault.label}</Text>
+                    const step = matrix.rows.find((each) => each.id === column)
+                    const cell = step?.cells.find((each) => each.id === `${column}-${fault.id}`)
                     if (cell === undefined) return <Text>{""}</Text>
                     if (cell.state === undefined) return <Text tone="muted">{cell.stateLabel}</Text>
                     return <InlineStatus state={cell.state} label={cell.stateLabel} />
@@ -123,8 +123,8 @@ const Checks = (props: ChecksProps) => (
 
 /**
  * The submit page: what the hidden matrix is (steps by faults, cases the learner has not seen), the matrix itself, the two preconditions
- * as ticked lines, the grading command (grey with its reason until both hold) and the newest submission worded as graded on the learner's
- * own machine. A pass hands over nothing here: the gift repos that follow it are the lesson page's, drawn beneath this panel.
+ * as ticked lines until it passed, the grading command (grey with its reason until both hold) and the newest submission worded as graded on the learner's
+ * own machine. A pass hands over nothing here: the repos to compare with that follow it are the lesson page's, drawn beneath this panel.
  */
 export const LabSubmit = (props: LabSubmitProps) => {
     const { submit, labels } = props
@@ -139,22 +139,23 @@ export const LabSubmit = (props: LabSubmitProps) => {
             </Section>
             {props.matrix === undefined ? null : <Matrix matrix={props.matrix} labels={labels} />}
             <Stack gap="row">
-                    {submit.checks.length === 0 ? null : <Checks checks={submit.checks} labels={labels} />}
-                    <Cluster gap="inline" wrap align="center">
-                            <Button
-                                variant={isPassed ? "border" : "primary"}
-                                isDisabled={submit.isDisabled}
-                                isPending={submit.isPending}
-                                onPress={props.on.submit}
-                            >
-                                {isPassed ? labels.resubmit : labels.submit}
-                            </Button>
-                            {submit.reason === "" ? null : (
-                                <Text role="body" tone="muted">
-                                    {submit.reason}
-                                </Text>
-                            )}
-                        </Cluster>
+                {/* Once passed, the conditions of the first grading say nothing any more. */}
+                {isPassed || submit.checks.length === 0 ? null : <Checks checks={submit.checks} labels={labels} />}
+                <Cluster gap="inline" wrap align="center">
+                    <Button
+                        variant={isPassed ? "border" : "primary"}
+                        isDisabled={submit.isDisabled}
+                        isPending={submit.isPending}
+                        onPress={props.on.submit}
+                    >
+                        {isPassed ? labels.resubmit : labels.submit}
+                    </Button>
+                    {submit.reason === "" ? null : (
+                        <Text role="body" tone="muted">
+                            {submit.reason}
+                        </Text>
+                    )}
+                </Cluster>
             </Stack>
             {props.submission === undefined ? null : <Submission submission={props.submission} labels={labels} />}
         </Stack>

@@ -8,6 +8,14 @@ export type ChipView = { readonly label: string; readonly state: InlineStatusSta
 /** One probe of the last run, already in words. */
 export type ProbeLineView = { readonly id: string; readonly text: string; readonly chip: ChipView }
 
+/** The learner's machine as the page states it: whether one is paired, whether it is connected now, and which one it is. */
+export type ProjectMachineView = {
+    readonly isPaired: boolean
+    readonly isOnline: boolean
+    /** The machine's name and, while it is away, when it was last seen; for no machine, that there is none. */
+    readonly summary: string
+}
+
 /** One milestone row: name, the proved count in words, a bar from 0 to 100 and its state chip. */
 export type MilestoneRowView = {
     readonly id: string
@@ -101,9 +109,11 @@ export type ProjectDetailLabels = {
     readonly asideCi: string
     readonly ciNote: string
     readonly deviceTitle: string
-    readonly deviceBadge: string
+    readonly deviceOnline: string
     readonly deviceNote: string
     readonly deviceConnect: string
+    /** The way to the page of the machines, when one is paired or the state is not known. */
+    readonly deviceManage: string
     readonly secretTitle: string
     readonly secretText: string
     readonly rotate: string
@@ -140,6 +150,8 @@ export type ProjectDetailLabels = {
     readonly saveRepo: string
     readonly saveRepoNeedsUrl: string
     readonly repoNotGithub: string
+    /** The accessible name of the repository row's menu of further commands. */
+    readonly repoMenu: string
     /** The command that removes the attached repository, and the question asked before it. */
     readonly removeRepo: string
     readonly removeRepoTitle: string
@@ -150,12 +162,16 @@ export type ProjectDetailLabels = {
     readonly proofTitle: string
     readonly factsTitle: string
     readonly openMilestone: string
-    readonly newSecretNotice: string
+    readonly newSecretTitle: string
+    readonly newSecretText: string
     readonly flowTitle: string
     readonly flowSummary: string
     readonly layoutSummary: string
     readonly detailsLabel: string
 }
+
+/** Which dialog of the repository stands open. */
+export type RepoDialog = "edit" | "remove" | undefined
 
 /** What the learner typed or was handed on the page, apart from the read. */
 export type ProjectDetailFields = {
@@ -165,6 +181,7 @@ export type ProjectDetailFields = {
     readonly repo: string
     /** The address last sent is not a GitHub repository; typing clears it. */
     readonly isRepoRefused: boolean
+    readonly repoDialog: RepoDialog
     readonly secret: string | undefined
     readonly issueWords: string
     /** The active language, for the times of the runs. */
@@ -207,7 +224,11 @@ export type RepoCommands = {
     /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
     readonly saveRepo: () => boolean
     readonly removeRepo: () => void
+    /** Opens a dialog of the repository, or closes it. */
+    readonly openRepoDialog: (dialog: RepoDialog) => void
 }
 
-/** What the repository editor needs: the project, the words, the field, the busy flags and the commands. */
-export type RepoCardProps = Pick<DeployCardProps, "view" | "labels" | "fields" | "busy"> & { readonly on: RepoCommands }
+/** What the dialogs of the repository need: the project, the words, the field, the busy flags and the commands. */
+export type RepoDialogsProps = Pick<DeployCardProps, "view" | "labels" | "fields" | "busy"> & {
+    readonly on: RepoCommands
+}

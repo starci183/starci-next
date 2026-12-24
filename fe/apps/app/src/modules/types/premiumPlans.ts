@@ -21,8 +21,6 @@ export interface ComparisonRow extends DataTableRow {
     readonly title: string
     readonly text: string
     readonly free: string
-    /** What a locked area still keeps open, said in place of the plain "locked". */
-    readonly freeText?: string
     readonly premium: string
 }
 
