@@ -22,7 +22,7 @@ import {
 } from "@modules/projections/career-entitlements"
 import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
 import { PracticeSummaryProjection, PracticeSummaryProjectionModule } from "@modules/projections/practice-summary"
-import { DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
+import { CareerDisabledAccountsProjectionModule } from "@modules/projections/career-disabled-accounts"
 import type { CareerWorkerOptions } from "../career-worker.options"
 
 /**
@@ -34,7 +34,7 @@ import type { CareerWorkerOptions } from "../career-worker.options"
 export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule> => [
     AiGatewayModule.register({ isGlobal: true, gateway: options.aiGateway }),
     ObjectStorageModule.register({ ...options.objectStorage, isGlobal: true }),
-    DisabledAccountsProjectionModule.register({ isGlobal: true, database: "career" }),
+    CareerDisabledAccountsProjectionModule.register({ isGlobal: true }),
     PracticeSummaryProjectionModule.register({ isGlobal: true }),
     LessonCatalogProjectionModule.register({ isGlobal: true }),
     CareerEntitlementsProjectionModule.register({ isGlobal: true }),

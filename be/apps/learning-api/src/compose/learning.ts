@@ -22,7 +22,7 @@ import {
 import { RelayResultsProjection } from "@modules/projections/relay-results"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
-import { DisabledAccountsProjection, DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
+import { CoreDisabledAccountsProjection, CoreDisabledAccountsProjectionModule } from "@modules/projections/core-disabled-accounts"
 import type { LearningApiOptions } from "../learning-api.options"
 
 /**
@@ -30,11 +30,11 @@ import type { LearningApiOptions } from "../learning-api.options"
  * Judge0, review, incidents, streak, paths, harness, hub, progress, notes, and notifications.
  */
 export const learningModules = (options: LearningApiOptions): Array<DynamicModule> => [
-    DisabledAccountsProjectionModule.register({ isGlobal: true, database: "core" }),
+    CoreDisabledAccountsProjectionModule.register({ isGlobal: true }),
     LearnerEntitlementsProjectionModule.register({ isGlobal: true }),
     LessonModule.register({ isGlobal: true }),
     CourseModule.register({ isGlobal: true }),
-    McpModule.register({ isGlobal: true, ...options.mcp, disabledAccounts: DisabledAccountsProjection }),
+    McpModule.register({ isGlobal: true, ...options.mcp, disabledAccounts: CoreDisabledAccountsProjection }),
     StreakModule.register({ isGlobal: true }),
     PathModule.register({ isGlobal: true }),
     HarnessModule.register({ isGlobal: true, ...options.harness, relay: RelayResultsProjection }),

@@ -1,15 +1,15 @@
 import { CommandHandler } from "@nestjs/cqrs"
 import { ICQRSHandler } from "@modules/platform/cqrs"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
-import { DisabledAccountsProjection } from "@modules/projections/disabled-accounts"
+import { CoreDisabledAccountsProjection } from "@modules/projections/core-disabled-accounts"
 import { RecomputeLearningDisabledAccountCommand } from "./recompute-disabled-account.command"
 
 @CommandHandler(RecomputeLearningDisabledAccountCommand)
-/** Hands an account disabled event to `DisabledAccountsProjection` of the `core` database. */
+/** Hands an account disabled event to `CoreDisabledAccountsProjection` of the `core` database. */
 export class RecomputeLearningDisabledAccountHandler extends ICQRSHandler<RecomputeLearningDisabledAccountCommand, void> {
     constructor(
         @InjectLogger() logger: Logger,
-        private readonly projection: DisabledAccountsProjection,
+        private readonly projection: CoreDisabledAccountsProjection,
     ) {
         super(logger)
     }
