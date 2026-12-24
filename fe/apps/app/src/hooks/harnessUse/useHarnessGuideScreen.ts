@@ -4,7 +4,7 @@ import type { PageHeaderContent } from "@starci/grammar/common"
 import { navigation } from "@starci-next/i18n/navigation"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { pageFailureOf } from "@/hooks/harnessPage"
-import { harnessHeaderOf, outlineOf, useHarnessCommonLabels, useHarnessTool, type HarnessCommonLabels } from "@/hooks/harness"
+import { otherToolOf, toolOf, harnessHeaderOf, outlineOf, useHarnessCommonLabels, useHarnessTool, type HarnessCommonLabels } from "@/hooks/harness"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessGuideSwr, useQueryHarnessGuidesSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
@@ -16,10 +16,9 @@ import {
     type HarnessGuideNavItem,
     type HarnessGuidePageView,
     type HarnessPageFailure,
-    type HarnessTool,
     type SlotLabels,
 } from "@/modules/types"
-import { HARNESS_DOCTOR_PLACEHOLDER, doctorPanelOf, toolOf, type HarnessUseWords } from "./harnessUse.shared"
+import { HARNESS_DOCTOR_PLACEHOLDER, doctorPanelOf, type HarnessUseWords } from "./harnessUse.shared"
 
 /** The words of the guide page. */
 export type HarnessGuideLabels = {
@@ -33,6 +32,7 @@ export type HarnessGuideLabels = {
     readonly doctorCommandDescription: string
     readonly doctorEmpty: string
     readonly doctorOthersTitle: string
+    readonly conditionsTitle: string
     readonly toolTitle: string
     readonly backLabel: string
 }
@@ -88,6 +88,7 @@ const guideLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.guide">
     doctorCommandDescription: t("doctorCommandDescription"),
     doctorEmpty: t("doctorEmpty"),
     doctorOthersTitle: t("doctorOthersTitle"),
+    conditionsTitle: t("conditionsTitle"),
     toolTitle: t("toolTitle"),
     backLabel: t("backToUse"),
 })
@@ -105,7 +106,7 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
     const common = useHarnessCommonLabels()
     const slotLabels = useSlotLabels()
     const tool = toolOf(route.tool)
-    const other: HarnessTool = tool === "claude" ? "codex" : "claude"
+    const other = otherToolOf(tool)
     const guide = useQueryHarnessGuideSwr(tool, route.slug, locale)
     const own = useQueryHarnessGuidesSwr(tool, locale)
     const twins = useQueryHarnessGuidesSwr(other, locale)
@@ -114,13 +115,11 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
     const words: HarnessUseWords = {
         common,
         probesSummary: (passed, total) => t("probesSummary", { passed, total }),
-        othersSummary: (passed, skipped) => t("othersSummary", { passed, skipped }),
+        passedCount: (count) => t("passedCount", { count }),
+        notRunCount: (count) => t("notRunCount", { count }),
+        conditionCount: (count) => t("conditionCount", { count }),
         fix: t("fix"),
-        noShortcuts: "",
         never: t("never"),
-        notSeen: "",
-        shortcut: (label) => label,
-        budget: () => "",
         when: (iso) => t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
     }
     const view = mapSlot(slotOfSwr(guide), (each): HarnessGuidePageView => {

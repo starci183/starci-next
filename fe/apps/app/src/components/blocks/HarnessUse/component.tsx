@@ -1,22 +1,23 @@
-import type { ReactNode } from "react"
 import {
     Accordion,
-    DataTable,
+    Alert,
+    CopyField,
     DescriptionList,
     EmptyNotice,
+    Link,
     Page,
+    RadioGroup,
     Section,
-    Select,
     Stack,
-    Text,
     type ListRowData,
 } from "@starci/grammar/common"
-import { DoctorCheck, SlotView, StateMark } from "@starci-next/ui"
+import { SlotView, StateMark } from "@starci-next/ui"
 import type {
     HarnessGuideItemView,
-    HarnessDoctorPanelView,
-    HarnessTrialItemView,
+    HarnessMachineView,
+    HarnessProbeItemView,
     HarnessUseBaseProps,
+    HarnessVerdictView,
 } from "@/modules/types"
 
 interface RegionProps<View> {
@@ -25,7 +26,10 @@ interface RegionProps<View> {
     readonly screen: HarnessUseBaseProps
 }
 
-type CellsRow = { readonly id: string; readonly cells: Readonly<Record<string, ReactNode>> }
+interface VerdictProps {
+    readonly verdict: HarnessVerdictView
+    readonly isLoading: boolean
+}
 
 const guideRowOf = (guide: HarnessGuideItemView): ListRowData => ({
     id: guide.slug,
@@ -34,72 +38,67 @@ const guideRowOf = (guide: HarnessGuideItemView): ListRowData => ({
     href: guide.href,
 })
 
-const trialRowOf = (trial: HarnessTrialItemView): CellsRow => ({
-    id: trial.id,
-    cells: {
-        trap: (
-            <Stack gap="identity">
-                <Text role="label.item">{trial.title}</Text>
-                <Text tone="muted">{trial.summary}</Text>
-            </Stack>
-        ),
-        shortcuts: <Text>{trial.shortcuts}</Text>,
-        verdict: <StateMark state={trial.state} label={trial.verdict} />,
-        cost: <Text tone="muted">{trial.cost}</Text>,
-    },
+/** A failing condition besides the first: its reason, and the guide that fixes it when there is one. */
+const failingRowOf = (probe: HarnessProbeItemView): ListRowData => ({
+    id: probe.id,
+    title: probe.title,
+    ...(probe.detail === "" ? {} : { description: probe.detail }),
+    ...(probe.fixHref === "" ? {} : { href: probe.fixHref }),
 })
 
-const GuidesRegion = (props: RegionProps<ReadonlyArray<HarnessGuideItemView>>) => (
-    <Section
-        kind="list"
-        title={props.screen.props.labels.guidesTitle}
-        headingLevel={2}
-        count={props.view.length}
-        isLoading={props.isLoading}
-        items={props.view.map((guide) => guideRowOf(guide))}
-        empty={<EmptyNotice mark="none" message={props.screen.props.labels.guidesEmpty} />}
+/** What the check says first, with the page's one primary button when there is a guide to follow. */
+const Verdict = ({ verdict, isLoading }: VerdictProps) => (
+    <Alert
+        tone={verdict.tone}
+        urgency="polite"
+        title={verdict.title}
+        {...(verdict.description === "" ? {} : { description: verdict.description })}
+        {...(verdict.fixHref === "" ? {} : { action: { label: verdict.fixLabel, href: verdict.fixHref } })}
+        isLoading={isLoading}
     />
 )
 
-/**
- * The newest `harness doctor` result: what is failing stands open with its fix, then the command that runs the check again; the
- * probes that are not failing wait in one closed row that says how they stand.
- */
-const DoctorRegion = (props: RegionProps<HarnessDoctorPanelView>) => {
-    const { labels, common } = props.screen.props
-    const { view } = props
-    const failing = view.probes.filter((probe) => probe.isFailing)
-    const others = view.probes.filter((probe) => !probe.isFailing)
+/** The learner's machine: the condition to fix, the command that checks again, then the conditions that need nothing, folded. */
+const MachineRegion = ({ view, isLoading, screen }: RegionProps<HarnessMachineView>) => {
+    const { labels, common } = screen.props
+    const othersTitle = view.isEveryCondition ? labels.conditionsTitle : labels.doctorOthersTitle
     return (
         <Stack gap="section">
-            <Section
-                title={labels.doctorTitle}
-                headingLevel={2}
-                {...(view.probes.length === 0 ? {} : { fact: view.summary })}
-                meta={view.ranAt}
-                isLoading={props.isLoading}
-            >
-                <DoctorCheck
-                    failing={failing}
-                    command={view.command}
-                    labels={labels}
-                    copy={common.copy}
-                    isLoading={props.isLoading}
+            {view.verdict === undefined ? (
+                <EmptyNotice mark="none" message={labels.doctorEmpty} />
+            ) : (
+                <Verdict verdict={view.verdict} isLoading={isLoading} />
+            )}
+            {view.alsoFailing.length === 0 ? null : (
+                <Section
+                    kind="list"
+                    title={labels.alsoFailingTitle}
+                    headingLevel={2}
+                    items={view.alsoFailing.map((probe) => failingRowOf(probe))}
+                    empty={null}
                 />
-            </Section>
-            {view.probes.length === 0 ? <EmptyNotice mark="none" message={labels.doctorEmpty} /> : null}
-            {others.length === 0 ? null : (
+            )}
+            <CopyField
+                label={view.commandLabel}
+                description={view.commandDescription}
+                value={view.command}
+                copyLabel={common.copy.copy}
+                copiedLabel={common.copy.copied}
+                copyErrorLabel={common.copy.copyError}
+                isLoading={isLoading}
+            />
+            {view.others.length === 0 ? null : (
                 <Accordion
-                    label={labels.doctorTitle}
+                    label={othersTitle}
                     items={[
                         {
                             id: "others",
-                            title: labels.doctorOthersTitle,
+                            title: othersTitle,
                             summary: view.othersSummary,
                             content: (
                                 <DescriptionList
                                     isDivided
-                                    items={others.map((probe) => ({
+                                    items={view.others.map((probe) => ({
                                         id: probe.id,
                                         term: probe.title,
                                         description: <StateMark state={probe.state} label={probe.outcome} />,
@@ -114,88 +113,69 @@ const DoctorRegion = (props: RegionProps<HarnessDoctorPanelView>) => {
     )
 }
 
-const TrialsRegion = (props: RegionProps<ReadonlyArray<HarnessTrialItemView>>) => {
-    const { labels } = props.screen.props
+const GuidesRegion = ({ view, isLoading, screen }: RegionProps<ReadonlyArray<HarnessGuideItemView>>) => (
+    <Section
+        kind="list"
+        title={screen.props.labels.guidesTitle}
+        headingLevel={2}
+        isLoading={isLoading}
+        items={view.map((guide) => guideRowOf(guide))}
+        empty={<EmptyNotice mark="none" message={screen.props.labels.guidesEmpty} />}
+    />
+)
+
+const Regions = (screen: HarnessUseBaseProps) => {
+    const { props: data, on } = screen
     return (
-        <Section
-            title={labels.trialsTitle}
-            headingLevel={2}
-            count={props.view.length}
-            caption={labels.trialCommand}
-            isLoading={props.isLoading}
-        >
-            <DataTable
-                label={labels.trialsTitle}
-                isLoading={props.isLoading}
-                columns={[
-                    { id: "trap", label: labels.trapColumn },
-                    { id: "shortcuts", label: labels.shortcutsColumn },
-                    { id: "verdict", label: labels.verdictColumn, width: "fit" },
-                    { id: "cost", label: labels.costColumn, width: "fit" },
-                ]}
-                rows={props.view.map((trial) => trialRowOf(trial))}
-                renderCell={(row, columnId) => row.cells[columnId]}
-                emptyContent={<EmptyNotice mark="none" message={labels.trialsEmpty} />}
+        <>
+            <SlotView
+                slot={data.machine}
+                forbidden="hide"
+                placeholder={data.machinePlaceholder}
+                labels={data.slotLabels}
+                onRetry={on.retryMachine}
+                render={(view, isLoading) => <MachineRegion view={view} isLoading={isLoading} screen={screen} />}
             />
-        </Section>
+            <SlotView
+                slot={data.guides}
+                placeholder={data.guidesPlaceholder}
+                labels={data.slotLabels}
+                onRetry={on.retryGuides}
+                render={(view, isLoading) => <GuidesRegion view={view} isLoading={isLoading} screen={screen} />}
+            />
+            <Link href={data.trialsHref}>{data.labels.trialsLink}</Link>
+        </>
     )
 }
 
-/** Draws part 2: the tool, what the doctor says about the learner machine, the guides, then the trials. */
+/**
+ * Draws part 2: the tool, whether the learner's machine is ready and what to fix, the guides, then the way to the trials. A tool the
+ * server has nothing for says so once.
+ */
 export const HarnessUseBase = (props: HarnessUseBaseProps) => {
     const { props: data, on } = props
     return (
-        <Page header={data.header}>
-            <Stack gap="region">
-                <Section
-                    kind="list"
-                    layout="settings"
-                    ariaLabel={data.common.toolLabel}
-                    empty={null}
-                    items={[
-                        {
-                            id: "tool",
-                            title: data.common.toolLabel,
-                            description: data.labels.toolDescription,
-                            control: (
-                                <Select
-                                    label={data.common.toolLabel}
-                                    isLabelHidden
-                                    appearance="compact"
-                                    options={data.toolOptions}
-                                    value={data.tool}
-                                    onValueChange={(tool) => {
-                                        if (tool !== null) on.chooseTool(tool)
-                                    }}
-                                />
-                            ),
-                        },
-                    ]}
+        <Page measure="reading" header={data.header}>
+            <RadioGroup
+                label={data.common.toolLabel}
+                options={data.toolOptions}
+                value={data.tool}
+                onValueChange={on.chooseTool}
+            />
+            {data.nothing === undefined ? (
+                <Regions {...props} />
+            ) : (
+                <EmptyNotice
+                    scope="page"
+                    message={data.nothing.message}
+                    description={data.nothing.description}
+                    actionLabel={data.nothing.actionLabel}
+                    onAction={() => {
+                        if (data.nothing !== undefined) on.chooseTool(data.nothing.otherTool)
+                    }}
+                    secondary={{ label: data.labels.trialsLink, href: data.trialsHref }}
                 />
-                <SlotView
-                    slot={data.doctor}
-                    forbidden="hide"
-                    placeholder={data.doctorPlaceholder}
-                    labels={data.slotLabels}
-                    onRetry={on.retryDoctor}
-                    render={(view, isLoading) => <DoctorRegion view={view} isLoading={isLoading} screen={props} />}
-                />
-                <SlotView
-                    slot={data.guides}
-                    placeholder={data.guidesPlaceholder}
-                    labels={data.slotLabels}
-                    onRetry={on.retryGuides}
-                    render={(view, isLoading) => <GuidesRegion view={view} isLoading={isLoading} screen={props} />}
-                />
-                <SlotView
-                    slot={data.trials}
-                    forbidden="hide"
-                    placeholder={data.trialsPlaceholder}
-                    labels={data.slotLabels}
-                    onRetry={on.retryTrials}
-                    render={(view, isLoading) => <TrialsRegion view={view} isLoading={isLoading} screen={props} />}
-                />
-            </Stack>
+            )}
         </Page>
     )
 }

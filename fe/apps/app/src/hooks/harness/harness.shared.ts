@@ -1,14 +1,16 @@
 import type { PageHeaderContent, InlineStatusState } from "@starci/grammar/common"
 import { HARNESS_ROUTES } from "@/modules/routes"
-import type {
-    HarnessE2eOutcome,
-    HarnessOutlineEntry,
-    HarnessPart,
-    HarnessProbeView,
-    HarnessStageView,
-    HarnessSectionView,
-    HarnessTool,
-    HarnessVerdict,
+import {
+    HARNESS_TOOLS,
+    type HarnessE2eOutcome,
+    type HarnessOutlineEntry,
+    type HarnessPart,
+    type HarnessProbeView,
+    type HarnessStageView,
+    type HarnessSectionView,
+    type HarnessTool,
+    type HarnessVerdict,
+    type HarnessUseToolOption,
 } from "@/modules/types"
 
 /** The tab of the harness band the reader is on: the hub or one of the three parts. */
@@ -115,3 +117,16 @@ export const VERDICT_STATES: Readonly<Record<HarnessVerdict, InlineStatusState |
     incomplete: "waiting",
     untested: undefined,
 }
+
+/** The tool a picker value names; anything else is the first tool. */
+export const toolOf = (value: string): HarnessTool => HARNESS_TOOLS.find((each) => each === value) ?? "claude"
+
+/** The logo of each tool, by its name in the Core set. */
+const TOOL_LOGOS: Readonly<Record<HarnessTool, HarnessUseToolOption["logo"]>> = { claude: "claude", codex: "openai" }
+
+/** The tools of the picker, each with its logo. */
+export const toolOptionsOf = (common: HarnessCommonLabels): ReadonlyArray<HarnessUseToolOption> =>
+    HARNESS_TOOLS.map((tool) => ({ value: tool, label: common.tools[tool], logo: TOOL_LOGOS[tool] }))
+
+/** The tool that is not the one in use. */
+export const otherToolOf = (tool: HarnessTool): HarnessTool => (tool === "claude" ? "codex" : "claude")

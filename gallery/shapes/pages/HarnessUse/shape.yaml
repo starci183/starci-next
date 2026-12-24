@@ -4,88 +4,83 @@ title: Harness, Xài
 area: harness
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/use/page.tsx
 at: /harness/use
+questions:
+  - Máy mình dùng được chưa?
+  - Thiếu gì và sửa sao?
+  - Nên đọc bài nào?
 parts:
   head:
     title: Đường dẫn, tiêu đề, bốn tab
-    why: Biết đang ở phần nào
+    why: Biết mình đang ở phần nào của Harness
     place: frame
     was:
       - s1
   tool:
     title: Công cụ bạn dùng
-    why: Một giá trị, đổi thì ba danh sách dưới đổi theo
-    place: setting
-    answer: Claude Code
+    why: Hai tên ngắn, nhận ra bằng logo; để nhỏ, không khung
+    place: open
     actions:
       - Chọn công cụ
   doctor:
-    title: Kiểm tra máy với harness doctor
-    why: "Trạng thái máy: điều kiện chưa đạt đứng mở kèm cách sửa, rồi lệnh chạy lại"
+    title: Máy đã sẵn sàng chưa
+    why: Họ mở trang vì câu này; kết quả và lệnh chạy lại là một phần
     place: open
     urgent: true
     was:
       - s3
     actions:
-      - Sao chép lệnh
       - Xem cách sửa
+      - Sao chép lệnh
   doctor-others:
     title: Điều kiện còn lại
-    why: Đạt rồi thì chỉ cần biết số; thay cho công tắc Chỉ điều kiện chưa đạt
+    why: Không hỏng thì chỉ cần con số
     place: accordion
     answer: 2 đã đạt, 1 chưa chạy
   guides:
     title: Hướng dẫn
-    why: Bài đọc của công cụ đang chọn
+    why: Bài sửa đúng lỗi đang có thì đứng đầu
     place: open
     was:
       - s2
     actions:
       - Mở bài
+  nothing:
+    title: Chưa có nội dung cho công cụ này
+    why: Các phần cùng trống vì một lý do thì nói một lần
+    place: open
+    actions:
+      - Xem công cụ kia
   trials:
     title: Bẫy thử agent
-    why: Bảng để so các bẫy với nhau; không gấp hàng đang so
-    place: open
+    why: Trả lời câu khác, lâu lâu mới xem, mỗi lần thử tốn tiền
+    place: page
+    to: /harness/trials
     was:
       - s4
+    actions:
+      - Mở trang Bẫy thử agent
 shapes:
   use:
-    title: Phần Xài
-    has:
-      - head
-      - tool
-      - doctor
-      - doctor-others
-      - guides
-      - trials
+    title: Máy còn thiếu
+    has: [head, tool, doctor, doctor-others, guides, trials]
     loading: true
     data: harness/harness-use-use
+  not-run:
+    title: Chưa kiểm lần nào
+    has: [head, tool, doctor, doctor-others, guides, trials]
+    data: harness/harness-use-not-run
+  empty:
+    title: Công cụ chưa có nội dung
+    has: [head, tool, nothing, trials]
+    data: harness/harness-use-empty
 considered:
-  - option: Chọn công cụ là Select (dropdown); công tắc một kiểu; nút một cỡ 40px.
+  - option: Mỗi phần một khung trắng, xếp theo thứ tự đề bài
     chosen: false
-    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
-      filter, chọn giá trị là Select (dropdown, chủ sản phẩm chốt ngày 24/11)."
-  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: việc đang hỏng lên trước, điều kiện đã đạt gấp lại"
+    why: Năm khung nặng như nhau nên không gì dẫn
+  - option: Kết quả kiểm tra dẫn, công cụ thu nhỏ ở trên
     chosen: true
-    why: Đầu trang trả lời máy đang sai gì và sửa thế nào
-review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
-  rounds:
-    - n: 1
-      at: 2026-12-22T21:58:20.768Z
-      shots:
-        use.1440: 0e956f4cab1211d0e9635e31edc469c2ecfcec4f6f258be3c8257ff8a289e215
-        use.390: 9525d0889295331d9e5221b5dcfc969f222631bc534e3b1cec9f56a1db773299
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:40.459Z
-      shots:
-        use.1440: 04aac2330ef54e008645191a2761c27e70e2252b4589b9f4f2fe71c00dd9eff5
-        use.390: 07dee21c7145f0c1c2ceef518bfcf5428d456465ecfb1fe1e4c39476aac45f45
-      findings:
-        - shape: use
-          law: DISCIPLINE-1
-          says: "Ở 390 lệnh trong ô sao chép bị cắt giữa (\"doctor --t…l claude\"), người đọc không thấy được cả lệnh."
-          root: grammar
-          verdict: kept
-          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."
+    why: Họ tới vì một câu, máy dùng được chưa; chủ sản phẩm duyệt ngày 23/12
+  - option: Công cụ là Select hoặc Tabs
+    chosen: false
+    why: Select giấu một trong hai tên sau một lần bấm; Tabs trông như đổi trang
+review: null

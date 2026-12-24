@@ -1,0 +1,38 @@
+schema: 2
+kind: page
+title: Harness, Bẫy thử agent
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/trials/page.tsx
+at: /harness/trials
+questions:
+  - Agent có đi đường tắt không?
+  - Thử một lần tốn bao nhiêu?
+parts:
+  head:
+    title: Đường dẫn, tiêu đề, bốn tab
+    why: Biết đang ở trang con của Xài và quay lại được
+    place: frame
+  tool:
+    title: Công cụ bạn dùng
+    why: Bảng dưới đổi theo công cụ
+    place: open
+    actions:
+      - Chọn công cụ
+  traps:
+    title: Các bẫy
+    why: Bảng để so các bẫy với nhau; không gấp hàng đang so
+    place: open
+shapes:
+  list:
+    title: Bảng các bẫy
+    has: [head, tool, traps]
+    loading: true
+    data: harness/harness-trials-list
+considered:
+  - option: Để bảng ở cuối trang Xài
+    chosen: false
+    why: Nó trả lời một câu khác, làm trang Xài dài gấp rưỡi
+  - option: Trang riêng, vào bằng link từ Xài
+    chosen: true
+    why: Chủ sản phẩm duyệt ngày 23/12
+review: null
