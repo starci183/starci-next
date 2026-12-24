@@ -51,6 +51,10 @@ interface PracticeSolveLabels {
     readonly code: string
     readonly judgeNote: string
     readonly reset: string
+    readonly resetTitle: string
+    readonly resetText: string
+    readonly resetConfirm: string
+    readonly resetKeep: string
     readonly examples: string
     readonly input: string
     readonly output: string
@@ -115,6 +119,8 @@ interface PracticeSolveState {
     readonly isSolutionFailed: boolean
     readonly isConfirmOpen: boolean
     readonly confirmText: string
+    /** The question before the starter code replaces what the learner wrote. */
+    readonly isResetOpen: boolean
 }
 
 interface PracticeSolveData {
@@ -131,7 +137,9 @@ interface PracticeSolveHandlers {
     readonly selectTab: (tab: string) => void
     readonly language: (language: string) => void
     readonly write: (code: string) => void
-    readonly reset: () => void
+    readonly askReset: () => void
+    readonly confirmReset: () => void
+    readonly cancelReset: () => void
     readonly run: () => void
     readonly submit: () => void
     readonly reveal: () => void

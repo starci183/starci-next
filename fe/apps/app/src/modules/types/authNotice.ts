@@ -13,4 +13,5 @@ export type FieldErrors = {
     readonly emailError: string | undefined
     readonly passwordError: string | undefined
     readonly confirmError: string | undefined
+    readonly termsError: string | undefined
 }

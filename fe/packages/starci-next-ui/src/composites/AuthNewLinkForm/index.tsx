@@ -1,4 +1,4 @@
-import { Alert, Button, Form, Input, Stack } from "@starci/grammar/common"
+import { Alert, Button, Form, Input, Stack, type FormProps } from "@starci/grammar/common"
 
 /** What a request for a new link came to: sent, or why it did not go. */
 export type AuthNewLinkNotice = {
@@ -20,7 +20,7 @@ export type AuthNewLinkFormView = {
 /** Props for {@link AuthNewLinkForm}. */
 type AuthNewLinkFormProps = {
     readonly form: AuthNewLinkFormView
-    readonly onSubmit: (input: FormData) => void
+    readonly onSubmit: NonNullable<FormProps["onSubmit"]>
 }
 
 /** Props for the notice over the field. */
@@ -33,11 +33,14 @@ const NewLinkNotice = (props: NewLinkNoticeProps) => {
     return <Alert tone={tone} title={title} {...(text === undefined ? {} : { description: text })} />
 }
 
-/** The way on from a dead emailed link: the address field and the button that mails a new one, with what the last request came to above. */
+/**
+ * The way on from a dead emailed link: the address field and the button that mails a new one, with what the last request came to above.
+ * The block marks a wrong address: `aria` keeps the browser from holding back a submit over a field the last one marked.
+ */
 export const AuthNewLinkForm = (props: AuthNewLinkFormProps) => {
     const { form } = props
     return (
-        <Form label={form.submitLabel} isPending={form.isPending} onSubmit={props.onSubmit}>
+        <Form label={form.submitLabel} validationBehavior="aria" isPending={form.isPending} onSubmit={props.onSubmit}>
             <Stack gap="row">
                 <NewLinkNotice notice={form.notice} />
                 <Input

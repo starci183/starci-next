@@ -106,9 +106,6 @@ export const FileGlyph = (props: FileGlyphProps) => <DocumentTextIcon {...props}
 type PlayGlyphProps = IconSourceProps
 /** The outline play triangle for primary continue/start buttons. */
 export const PlayGlyph = (props: PlayGlyphProps) => <PlayIcon {...props} />
-type TickGlyphProps = IconSourceProps
-/** The outline check for done tiles. */
-export const TickGlyph = (props: TickGlyphProps) => <CheckIcon {...props} />
 type TerminalGlyphProps = IconSourceProps
 /** The outline terminal prompt for relay install steps. */
 export const TerminalGlyph = (props: TerminalGlyphProps) => <CommandLineIcon {...props} />

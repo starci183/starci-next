@@ -31,6 +31,9 @@ export type ConnectAiLabels = {
     readonly creating: string
     readonly createNeedsName: string
     readonly revoke: string
+    readonly revokeText: string
+    readonly revokeConfirm: string
+    readonly revokeKeep: string
     readonly createdTitle: string
     readonly createdHint: string
     readonly dismiss: string
@@ -62,17 +65,24 @@ export interface ConnectAiData {
     readonly tokens: DataSlot<ReadonlyArray<ConnectAiToken>>
     readonly placeholder: ReadonlyArray<ConnectAiToken>
     readonly name: string
+    /** The dialog was submitted with no name: the field says so. */
+    readonly isNameMissing: boolean
     readonly isCreating: boolean
     readonly createdSecret: string | undefined
     readonly notice: string
     readonly isCreateOpen: boolean
+    /** The question before a token is revoked, naming the token it is about. */
+    readonly revokeTitle: string
+    readonly isRevokeOpen: boolean
 }
 
 /** The connect ai handlers of the connect screen. */
 export interface ConnectAiHandlers {
     readonly changeName: (value: string) => void
     readonly create: () => void
-    readonly revoke: (id: string) => void
+    readonly askRevoke: (id: string) => void
+    readonly confirmRevoke: () => void
+    readonly closeRevoke: () => void
     readonly dismissCreated: () => void
     readonly retry: () => void
     readonly openCreate: (isOpen: boolean) => void
