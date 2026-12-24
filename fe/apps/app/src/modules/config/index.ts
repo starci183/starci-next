@@ -9,6 +9,7 @@ const runtime = createPublicEnv([
     "NEXT_PUBLIC_AUTH_GOOGLE",
     "NEXT_PUBLIC_AUTH_GITHUB",
     "NEXT_PUBLIC_LESSON_AUDIT",
+    "NEXT_PUBLIC_SUPPORT_CONTACT",
 ])
 
 /** Server-rendered public settings for this deployment. */
@@ -69,6 +70,15 @@ export const githubSignInEnabled = (): boolean => runtime.publicEnv("NEXT_PUBLIC
  * staging and production images build it "false", so there the tab and its `?page=audit` address do not exist.
  */
 export const lessonAuditEnabled = (): boolean => runtime.publicEnv("NEXT_PUBLIC_LESSON_AUDIT") === "true"
+
+/**
+ * Where a learner writes to a person (`NEXT_PUBLIC_SUPPORT_CONTACT`: an email address, a phone number or the address of a page), as it is shown;
+ * undefined while the deployment names none, and the screens then promise no contact.
+ */
+export const supportContact = (): string | undefined => {
+    const contact = runtime.publicEnv("NEXT_PUBLIC_SUPPORT_CONTACT")?.trim()
+    return contact === undefined || contact === "" ? undefined : contact
+}
 
 /** The theme the switch of this app stored in the browser; null when there is none or the storage is closed. */
 export const readStoredTheme = (): string | null => {

@@ -94,19 +94,15 @@
             {
               "index": 0,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
-              "example": {
-                "input": "height = [1,8,6,2,5,4,8,3,7]",
-                "expected": "49",
-                "actual": "49"
-              }
+              "example": null
             },
             {
               "index": 1,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": null
@@ -114,7 +110,7 @@
             {
               "index": 2,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": null
@@ -122,7 +118,7 @@
             {
               "index": 3,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": null
@@ -150,19 +146,15 @@
             {
               "index": 0,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
-              "example": {
-                "input": "height = [1,8,6,2,5,4,8,3,7]",
-                "expected": "49",
-                "actual": "49"
-              }
+              "example": null
             },
             {
               "index": 1,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": null
@@ -170,7 +162,7 @@
             {
               "index": 2,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": null
@@ -178,7 +170,7 @@
             {
               "index": 3,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": null
@@ -193,6 +185,11 @@
     }
   },
   "actions": [
+    {
+      "type": "def max_area(height: list[int]) -> int:\n    left, right, best = 0, len(height) - 1, 0\n    while left < right:\n        best = max(best, min(height[left], height[right]) * (right - left))\n        if height[left] < height[right]:\n            left += 1\n        else:\n            right -= 1\n    return best\n",
+      "into": "textarea",
+      "settle": 600
+    },
     {
       "click": "button:has-text(\"Nộp bài\")",
       "settle": 1500

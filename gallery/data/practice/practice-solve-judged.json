@@ -83,13 +83,13 @@
         }
       }
     },
-    "SubmitPractice": {
+    "RunPractice": {
       "data": {
-        "submitPractice": {
+        "runPractice": {
           "id": "s1",
           "slug": "two-sum",
           "language": "PYTHON",
-          "kind": "SUBMIT",
+          "kind": "RUN",
           "verdict": "WRONG_ANSWER",
           "compileOutput": null,
           "failureCode": null,
@@ -98,7 +98,7 @@
             {
               "index": 0,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": {
@@ -110,7 +110,7 @@
             {
               "index": 1,
               "passed": false,
-              "status": "failed",
+              "status": "Wrong Answer",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": {
@@ -121,7 +121,7 @@
             }
           ],
           "passedCount": 1,
-          "totalCount": 4,
+          "totalCount": 2,
           "timeMs": 30,
           "memoryKb": 3584
         }
@@ -133,7 +133,7 @@
           "id": "s1",
           "slug": "two-sum",
           "language": "PYTHON",
-          "kind": "SUBMIT",
+          "kind": "RUN",
           "verdict": "WRONG_ANSWER",
           "compileOutput": null,
           "failureCode": null,
@@ -142,7 +142,7 @@
             {
               "index": 0,
               "passed": true,
-              "status": "passed",
+              "status": "Accepted",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": {
@@ -154,7 +154,7 @@
             {
               "index": 1,
               "passed": false,
-              "status": "failed",
+              "status": "Wrong Answer",
               "timeMs": 25,
               "memoryKb": 3584,
               "example": {
@@ -165,7 +165,7 @@
             }
           ],
           "passedCount": 1,
-          "totalCount": 4,
+          "totalCount": 2,
           "timeMs": 30,
           "memoryKb": 3584
         }
@@ -174,7 +174,12 @@
   },
   "actions": [
     {
-      "click": "button:has-text(\"Nộp bài\")",
+      "type": "def max_area(height: list[int]) -> int:\n    left, right, best = 0, len(height) - 1, 0\n    while left < right:\n        if height[left] < height[right]:\n            left += 1\n        else:\n            right -= 1\n        best = max(best, min(height[left], height[right]) * (right - left))\n    return best\n",
+      "into": "textarea",
+      "settle": 600
+    },
+    {
+      "click": "button:has-text(\"Chạy thử\")",
       "settle": 1500
     }
   ]

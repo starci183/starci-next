@@ -46,7 +46,6 @@ export const PracticeSubmissionsTab = (props: PracticeSubmissionsTabProps) => {
                 <EmptyNotice
                     media={{ icon: PracticeGlyph }}
                     message={labels.submissionsEmpty}
-                    actionVariant="border"
                     actionLabel={labels.submissionsStart}
                     onAction={() => {
                         props.screen.on.selectTab("problem")

@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useSession } from "@/hooks/auth"
-import { useMcpConnect, type McpConnectIssue } from "@/hooks/mcpConnect"
+import { useMcpConnect, useRevokeQuestion, type McpConnectIssue } from "@/hooks/mcpConnect"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useDocumentTitle } from "@/hooks/title"
 import type { ConnectAiLabels, ConnectAiToken, DevicesPairStep } from "@/modules/types"
@@ -29,6 +29,9 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     creating: t("creating"),
     createNeedsName: t("createNeedsName"),
     revoke: t("revoke"),
+    revokeText: t("revokeText"),
+    revokeConfirm: t("revokeConfirm"),
+    revokeKeep: t("revokeKeep"),
     createdTitle: t("createdTitle"),
     createdHint: t("createdHint"),
     dismiss: t("dismiss"),
@@ -60,6 +63,8 @@ export const ConnectAi = () => {
     const session = useSession()
     const connect = useMcpConnect(session.status === "signed-in")
     const [isCreateOpen, setIsCreateOpen] = useState(false)
+    const [isNameMissing, setIsNameMissing] = useState(false)
+    const question = useRevokeQuestion(connect.revoke)
     useDocumentTitle(t("pageTitle"))
     const read = { data: connect.connection, error: connect.connectionError, isLoading: connect.isConnectionLoading }
     const tokensOf = (): ReadonlyArray<ConnectAiToken> =>
@@ -94,19 +99,34 @@ export const ConnectAi = () => {
                 tokens: settledListSlot(mapSlot(slotOfSwr(read), tokensOf)),
                 placeholder: CONNECT_AI_PLACEHOLDER,
                 name: connect.name,
+                isNameMissing,
                 isCreating: connect.isCreating,
                 createdSecret: connect.created?.secret,
                 notice: noticeOf(t, connect.issue),
                 isCreateOpen,
+                revokeTitle: t("revokeTitle", { name: question.name }),
+                isRevokeOpen: question.isOpen,
             }}
             on={{
-                changeName: connect.setName,
+                changeName: (value) => {
+                    connect.setName(value)
+                    setIsNameMissing(false)
+                },
                 create: () => {
+                    if (connect.name.trim() === "") {
+                        setIsNameMissing(true)
+                        return
+                    }
                     connect.create()
                     setIsCreateOpen(false)
                 },
-                openCreate: setIsCreateOpen,
-                revoke: connect.revoke,
+                openCreate: (isOpen) => {
+                    setIsNameMissing(false)
+                    setIsCreateOpen(isOpen)
+                },
+                askRevoke: (id) => question.ask(tokensOf().find((token) => token.id === id)),
+                confirmRevoke: question.confirm,
+                closeRevoke: question.close,
                 dismissCreated: connect.dismissCreated,
                 retry: connect.retry,
             }}

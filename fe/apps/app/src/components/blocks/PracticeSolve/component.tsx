@@ -57,6 +57,10 @@ const HeaderActions = (props: HeaderActionsProps) => {
     )
 }
 
+/** The submissions tab with nothing in it: its notice holds the one command, writing the first submission, so the header offers none. */
+const isWithoutSubmission = (state: PracticeSolveBaseProps["props"]["state"]): boolean =>
+    state.tab === "submissions" && state.submissionsStatus === "ready" && state.submissions.length === 0
+
 const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageHeaderContent => {
     const { labels, state, catalogHref } = props.props
     return {
@@ -71,7 +75,7 @@ const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageH
                 { id: "problem", label: view.title },
             ],
         },
-        actions: <HeaderActions screen={props} view={view} />,
+        ...(isWithoutSubmission(state) ? {} : { actions: <HeaderActions screen={props} view={view} /> }),
         tabs: {
             label: labels.tabsLabel,
             selectedKey: state.tab,
@@ -181,6 +185,26 @@ const SolutionDialog = (props: SolvePartProps) => {
     )
 }
 
+/** The question asked before the starter code replaces what the learner wrote and its saved draft. */
+const ResetDialog = (props: SolvePartProps) => {
+    const { labels, state } = props.screen.props
+    const { on } = props.screen
+    return (
+        <AlertDialog
+            title={labels.resetTitle}
+            description={labels.resetText}
+            confirmLabel={labels.resetConfirm}
+            cancelLabel={labels.resetKeep}
+            isOpen={state.isResetOpen}
+            onOpenChange={(isOpen) => {
+                if (!isOpen) on.cancelReset()
+            }}
+            onConfirm={on.confirmReset}
+            onCancel={on.cancelReset}
+        />
+    )
+}
+
 /** Draws the solve page: header with trail, actions and tabs; the problem tab is a two-pane working surface, the others one column. */
 export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
     const { slot, placeholder, labels, state } = props.props
@@ -218,6 +242,7 @@ export const PracticeSolveBase = (props: PracticeSolveBaseProps) => {
                         <PaneSection gap="section">
                             <PracticeWorkSide screen={props} isLoading={isLoading} />
                             {dialog}
+                            <ResetDialog screen={props} />
                         </PaneSection>
                     </Pane>
                 </PaneGrid>

@@ -83,7 +83,7 @@ export const casesOf = (
 export const loopOf = (cases: ReadonlyArray<CourseCase>, kind: CourseLoopKind): ReadonlyArray<CourseCase> =>
     cases.filter((each) => each.kind === kind)
 
-/** True once the learner made a case green at least once: what opens the next case and the next page, never lowered by a later red run. */
+/** True once the learner made a case green at least once: what opens the next case, never lowered by a later red run. */
 export const isEverGreen = (each: CourseCase): boolean => each.mark?.everGreen === true
 
 /**
