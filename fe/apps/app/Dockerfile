@@ -36,8 +36,10 @@ COPY --from=build --chown=node:node /app/fe/apps/app/.next/static ./fe/apps/app/
 COPY --from=build --chown=node:node /app/fe/apps/app/public ./fe/apps/app/public
 # Idle connections outlast the ingress, and a stop ends with the last answer.
 COPY --chown=node:node scripts/next-keep-alive.mts ./next-keep-alive.mts
+# Node loads the file above before Next's server; whoever sets NODE_OPTIONS from outside has to repeat this value.
+ENV NODE_OPTIONS=--import=/app/next-keep-alive.mts
 
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "--import", "./next-keep-alive.mts", "fe/apps/app/server.js"]
+CMD ["node", "fe/apps/app/server.js"]
