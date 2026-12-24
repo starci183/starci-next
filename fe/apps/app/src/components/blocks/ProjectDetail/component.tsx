@@ -4,7 +4,6 @@ import {
     Button,
     DescriptionList,
     EmptyNotice,
-    Input,
     Link,
     Page,
     Section,
@@ -20,6 +19,7 @@ import {
     ProjectStatus,
     ProjectsGlyph,
     RunsCard,
+    SecretCopy,
     SlotView,
     StateMark,
 } from "@starci-next/ui"
@@ -55,16 +55,12 @@ const Attention = (props: ProjectDetailPartProps) => {
             {fields.secret === undefined ? null : (
                 <Stack gap="inline">
                     <Alert tone="informative" title={labels.newSecretNotice} />
-                    <Input
-                        id="project-new-secret"
-                        name="secret"
+                    <SecretCopy
                         label={labels.newSecret}
-                        kind="text"
-                        value={fields.secret}
-                        isReadOnly
-                        isCopyable
+                        secret={fields.secret}
                         copyLabel={labels.copy}
                         copiedLabel={labels.copied}
+                        copyErrorLabel={labels.copyFailed}
                     />
                 </Stack>
             )}

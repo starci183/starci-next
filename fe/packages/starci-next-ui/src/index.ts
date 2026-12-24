@@ -247,6 +247,7 @@ export type {
 } from "./composites/PublicCv/types"
 export { DocSections } from "./composites/DocSections"
 export { DoctorCheck } from "./composites/DoctorCheck"
+export { SecretCopy } from "./composites/SecretCopy"
 export { StateMark } from "./composites/StateMark"
 export { HarnessRepositoryDialog, HarnessRepositorySetting } from "./composites/HarnessRepository"
 export { DocumentChoice } from "./branches/DocumentChoice"

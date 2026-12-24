@@ -13,6 +13,7 @@ import {
     Stack,
     Text,
 } from "@starci/grammar/common"
+import { SecretCopy } from "@starci-next/ui"
 import type { ProjectChoice, ProjectNewLabels, ProjectNewState, ProjectCreatedView } from "@/modules/types"
 
 interface ProjectNewData {
@@ -205,16 +206,12 @@ const Created = (props: CreatedProps) => (
         <Section title={props.labels.createdTitle} headingLevel={2}>
             {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
             <Alert tone="informative" title={props.labels.createdText} />
-            <Input
-                id="project-secret"
-                name="secret"
+            <SecretCopy
                 label={props.labels.secretLabel}
-                kind="text"
-                value={props.created.secret}
-                isReadOnly
-                isCopyable
+                secret={props.created.secret}
                 copyLabel={props.labels.copy}
                 copiedLabel={props.labels.copied}
+                copyErrorLabel={props.labels.copyFailed}
             />
             <Cluster gap="identity" wrap>
                 <Button variant="primary" href={props.created.href}>

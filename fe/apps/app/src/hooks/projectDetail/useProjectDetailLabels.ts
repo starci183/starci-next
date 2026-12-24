@@ -19,6 +19,18 @@ const repoLabels = (t: ReturnType<typeof useTranslations<"app.projects">>) => ({
     removeRepoText: t("detail.removeRepoText"),
 })
 
+/** The words of the CI secret: the question before it is rotated, and the new secret shown once with its copy. */
+const secretLabels = (t: ReturnType<typeof useTranslations<"app.projects">>) => ({
+    rotateTitle: t("detail.rotateTitle"),
+    rotateText: t("detail.rotateText"),
+    rotateConfirm: t("detail.rotateConfirm"),
+    newSecret: t("detail.newSecret"),
+    copy: t("new.copy"),
+    copied: t("new.copied"),
+    copyFailed: t("new.copyFailed"),
+    newSecretNotice: t("detail.newSecretNotice"),
+})
+
 /** The fixed words of the project page, from the catalogue of the active language. */
 export const useProjectDetailLabels = (): ProjectDetailLabels => {
     const t = useTranslations("app.projects")
@@ -65,12 +77,6 @@ export const useProjectDetailLabels = (): ProjectDetailLabels => {
         secretText: t("detail.secretText"),
         rotate: t("detail.rotate"),
         rotating: t("detail.rotating"),
-        rotateTitle: t("detail.rotateTitle"),
-        rotateText: t("detail.rotateText"),
-        rotateConfirm: t("detail.rotateConfirm"),
-        newSecret: t("detail.newSecret"),
-        copy: t("new.copy"),
-        copied: t("new.copied"),
         layoutTitle: t("detail.layoutAside"),
         layoutTree: t("detail.layoutTree"),
         layoutTests: t("detail.layoutTests"),
@@ -87,13 +93,13 @@ export const useProjectDetailLabels = (): ProjectDetailLabels => {
         change: t("detail.change"),
         addAddress: t("detail.addAddress"),
         ...repoLabels(t),
+        ...secretLabels(t),
         cancel: t("new.cancel"),
         notSaved: t("detail.notSaved"),
         probeRowTitle: t("detail.probeRowTitle"),
         proofTitle: t("detail.proofTitle"),
         factsTitle: t("detail.factsTitle"),
         openMilestone: t("detail.openMilestone"),
-        newSecretNotice: t("detail.newSecretNotice"),
         flowTitle: t("detail.flowTitle"),
         flowSummary: t("detail.flowSummary"),
         layoutSummary: t("detail.layoutSummary"),

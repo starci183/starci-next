@@ -115,6 +115,7 @@ export type ProjectDetailLabels = {
     readonly newSecret: string
     readonly copy: string
     readonly copied: string
+    readonly copyFailed: string
     readonly layoutTitle: string
     readonly layoutTree: string
     readonly layoutTests: string
