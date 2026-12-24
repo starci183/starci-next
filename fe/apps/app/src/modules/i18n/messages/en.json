@@ -1614,11 +1614,11 @@
             },
             "step": {
                 "run": "Install StarCi Relay on the machine",
-                "runNote": "Needs Node.js 22 or newer. One install for the whole machine; afterwards you only type starci-relay.",
+                "runNote": "Needs Node.js 22 or newer; node --version shows yours. One install for the whole machine; afterwards you only type starci-relay.",
                 "login": "Sign in on the machine",
                 "loginNote": "Relay prints an 8-character code that is valid for a few minutes.",
                 "confirm": "Enter the code here",
-                "confirmNote": "Press Connect a machine, enter the code, check the machine name and confirm."
+                "confirmNote": "Press Connect a machine, enter the code, check the machine name and confirm. On the machine, starci-relay status says whether it is connected."
             },
             "rule": {
                 "run": {
@@ -1642,7 +1642,8 @@
                 "codeNotFound": "The code is wrong or has expired. Run starci-relay login again for a new one.",
                 "deviceLimit": "You have paired as many machines as your plan allows. Revoke one and try again.",
                 "other": "Could not confirm; try again.",
-                "revokeFailed": "{name} could not be revoked; try again."
+                "revokeFailed": "{name} could not be revoked; try again.",
+                "codeIncomplete": "Enter the whole 8-character code shown on the machine."
             },
             "connectNewTitle": "Connect a new machine",
             "previewName": "Machine name",
@@ -1669,40 +1670,7 @@
             "devicesError": "The machine list could not be loaded",
             "devicesErrorHint": "Check your connection and try again.",
             "install": {
-                "title": "Install StarCi Relay",
                 "errorsTitle": "Common errors",
-                "steps": {
-                    "prereq": {
-                        "title": "Check Node.js",
-                        "command": "node --version",
-                        "note": "You need v22 or newer. If it is older, install a current version from nodejs.org and reopen the terminal."
-                    },
-                    "install": {
-                        "title": "Install Relay once for the whole machine",
-                        "command": "npm i -g @starci/next-relay",
-                        "note": "Then type starci-relay --version. A version number means it worked; from now on you only type starci-relay."
-                    },
-                    "login": {
-                        "title": "Connect the machine to your account",
-                        "command": "starci-relay login",
-                        "note": "Relay prints an 8-character code. Press Connect a machine, enter the code, check the machine name and confirm. Check with starci-relay status."
-                    },
-                    "service": {
-                        "title": "Start Relay at login (optional)",
-                        "command": "starci-relay install-service",
-                        "note": "Only needed when you want your AI to run scenarios on this machine without a terminal open. It runs at user level, with no admin right. Relay runs StarCi-signed requests without asking each time, so turn it on only on your own machine. Turn it off with starci-relay uninstall-service."
-                    },
-                    "update": {
-                        "title": "Update",
-                        "command": "npm i -g @starci/next-relay@latest",
-                        "note": "Run the install command again with @latest, then type starci-relay --version to see the new version."
-                    },
-                    "remove": {
-                        "title": "Remove",
-                        "command": "starci-relay uninstall-service\nnpm rm -g @starci/next-relay",
-                        "note": "Turn off the auto-start first, then remove the package. To drop the machine from your account, revoke it in the paired machines list."
-                    }
-                },
                 "errors": {
                     "notFound": {
                         "title": "starci-relay: command not found",
@@ -1729,13 +1697,31 @@
             "guideLabel": "Guides and limits of StarCi Relay",
             "connectMoreTitle": "Connect another machine",
             "connectMoreSummary": "3 steps: install, sign in, enter the code here",
-            "installSummary": "{count, plural, one {# step} other {# steps}}, needs Node.js 22 or later",
             "errorsSummary": "{count, plural, one {# error and its fix} other {# errors and their fixes}}",
             "rulesSummary": "{allowed} allowed, {denied} not allowed",
             "revokeTitle": "Revoke {name}?",
             "revokeText": "StarCi Relay on this machine stops running lessons for you at once. To use it again you sign in on the machine and enter a new code.",
             "revokeConfirm": "Revoke the machine",
-            "revokeKeep": "Keep the machine"
+            "revokeKeep": "Keep the machine",
+            "tasks": {
+                "service": {
+                    "title": "Start Relay at login (optional)",
+                    "command": "starci-relay install-service",
+                    "note": "Only needed when you want your AI to run scenarios on this machine without a terminal open. It runs at user level, with no admin right. Relay runs StarCi-signed requests without asking each time, so turn it on only on your own machine. Turn it off with starci-relay uninstall-service."
+                },
+                "update": {
+                    "title": "Update",
+                    "command": "npm i -g @starci/next-relay@latest",
+                    "note": "Run the install command again with @latest, then type starci-relay --version to see the new version."
+                },
+                "remove": {
+                    "title": "Remove",
+                    "command": "starci-relay uninstall-service\nnpm rm -g @starci/next-relay",
+                    "note": "Turn off the auto-start first, then remove the package. To drop the machine from your account, revoke it in the paired machines list."
+                },
+                "title": "Manage StarCi Relay on the machine",
+                "summary": "Start at login, update, remove"
+            }
         },
         "connectAi": {
             "pageTitle": "Connect Claude / ChatGPT",

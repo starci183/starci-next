@@ -6,12 +6,14 @@ import { useSession } from "@/hooks/auth"
 import {
     canUpgrade,
     captionOf,
+    codeProblemOf,
     devicesLabelsOf,
     devicesNoticeOf,
-    installOf,
+    fullReasonOf,
     metaOf,
     pairedDevicesOf,
     platformWords,
+    relayGuideOf,
     rulesOf,
     summariesOf,
     useDevicePairing,
@@ -48,8 +50,8 @@ const dialogOf = (
                   system: platformWords(t, pairing.preview.platform),
                   expires: format.relativeTime(new Date(pairing.preview.expiresAt), new Date()),
               },
-    isCodeUnknown: pairing.isCodeUnknown,
-    canConfirm: pairing.preview !== undefined && !pairing.isConfirming,
+    codeProblem: codeProblemOf(t, pairing),
+    isReading: pairing.isReading,
     isConfirming: pairing.isConfirming,
     notice: pairing.isCodeUnknown ? "" : devicesNoticeOf(t, pairing),
     isLimit: pairing.issue === "deviceLimit",
@@ -64,6 +66,7 @@ export const DevicesPair = () => {
     // The limits come from the server that enforces them; until they are read the page says no number.
     const allowance = useQueryRelayDeviceAllowanceSwr(isSignedIn).data
     const [isConnectOpen, setIsConnectOpen] = useState(false)
+    const guide = relayGuideOf(t)
     useDocumentTitle(t("pageTitle"))
     const devicesSlot = settledListSlot(
         mapSlot(slotOfSwr({ data: pairing.devices, error: pairing.devicesError, isLoading: pairing.isDevicesLoading }), () =>
@@ -78,16 +81,15 @@ export const DevicesPair = () => {
                 errorText: t("devicesErrorHint"),
                 meta: (count) => metaOf(t, count, allowance),
                 caption: (count) => captionOf(t, count, allowance),
-                // On the free plan the button stays: the dialog behind it is the way to Premium.
-                isFull: (count) => allowance !== undefined && !canUpgrade(allowance) && count >= allowance.deviceLimit,
+                fullReason: (count) => fullReasonOf(t, count, allowance),
                 steps: [
                     { title: t("step.run"), command: "npm i -g @starci/next-relay", note: t("step.runNote") },
                     { title: t("step.login"), command: "starci-relay login", note: t("step.loginNote") },
                     { title: t("step.confirm"), command: undefined, note: t("step.confirmNote") },
                 ],
-                install: installOf(t),
+                guide,
                 rules: rulesOf(t),
-                summaries: summariesOf(t, installOf(t), rulesOf(t)),
+                summaries: summariesOf(t, guide, rulesOf(t)),
                 devices: devicesSlot,
                 placeholder: PAIRED_DEVICES_PLACEHOLDER,
                 dialog: dialogOf(t, format, pairing, isConnectOpen),

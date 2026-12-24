@@ -13,7 +13,7 @@ import {
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { DeviceGlyph, DevicesConnectDialog, SlotView, StepRows } from "@starci-next/ui"
+import { DeviceGlyph, DevicesConnectDialog, SlotView, StepBody, StepRows } from "@starci-next/ui"
 import { slotFrameOf, type DeviceRow, type DevicesPairBaseProps } from "@/modules/types"
 
 interface DevicesBodyProps extends DevicesPairBaseProps {
@@ -109,9 +109,27 @@ const ConnectAiRow = (props: Pick<DevicesPairBaseProps, "props">) => {
     )
 }
 
-/** What supports the list: how to connect one more, the full install, its common errors and the CLI's limits. */
+/** What a machine that has StarCi Relay may still need: start with the machine, update, remove. They are tasks, not steps, so they carry no number. */
+const RelayTasks = (props: DevicesPairBaseProps) => (
+    <Section
+        kind="list"
+        ariaLabel={props.props.labels.tasksTitle}
+        items={props.props.guide.tasks.map((task) => ({
+            id: task.title,
+            title: task.title,
+            detail: (
+                <Stack gap="identity">
+                    <StepBody step={task} copy={copyOf(props)} />
+                </Stack>
+            ),
+        }))}
+        empty={null}
+    />
+)
+
+/** What supports the list: how to connect one more, the tasks of a machine that has Relay, the common errors and the CLI's limits. */
 const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): ReadonlyArray<AccordionItem> => {
-    const { labels, steps, install, summaries } = props.props
+    const { labels, steps, guide, summaries } = props.props
     return [
         ...(hasDevices
             ? [
@@ -124,10 +142,10 @@ const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): Reado
               ]
             : []),
         {
-            id: "install",
-            title: labels.installTitle,
-            summary: summaries.install,
-            content: <StepRows steps={install.steps} copy={copyOf(props)} />,
+            id: "tasks",
+            title: labels.tasksTitle,
+            summary: summaries.tasks,
+            content: <RelayTasks {...props} />,
         },
         {
             id: "install-errors",
@@ -138,7 +156,7 @@ const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): Reado
                     <DescriptionList
                         layout="stacked"
                         isDivided
-                        items={install.errors.map((error) => ({ id: error.id, term: error.title, description: error.note }))}
+                        items={guide.errors.map((error) => ({ id: error.id, term: error.title, description: error.note }))}
                     />
                 </Section>
             ),
@@ -170,8 +188,7 @@ const RevokeDialog = (props: DevicesPairBaseProps) => {
 /** The header of the screen: its one command pairs a machine; an empty list holds that command itself, so the header leaves it out. */
 const bandOf = (devices: ReadonlyArray<DeviceRow> | undefined, props: DevicesPairBaseProps): PageHeaderContent => {
     const { labels } = props.props
-    const isFull = devices !== undefined && props.props.isFull(devices.length)
-    const fullReason = isFull ? props.props.caption(devices.length) : undefined
+    const fullReason = devices === undefined ? undefined : props.props.fullReason(devices.length)
     return {
         breadcrumbs: "root",
         title: labels.pageTitle,
@@ -183,8 +200,7 @@ const bandOf = (devices: ReadonlyArray<DeviceRow> | undefined, props: DevicesPai
                       <Button
                           variant="primary"
                           startGlyph="plus"
-                          isDisabled={isFull}
-                          {...(fullReason === undefined ? {} : { disabledReason: fullReason })}
+                          {...(fullReason === undefined ? {} : { isDisabled: true, disabledReason: fullReason })}
                           onPress={() => props.on.openConnect(true)}
                       >
                           {labels.connect}

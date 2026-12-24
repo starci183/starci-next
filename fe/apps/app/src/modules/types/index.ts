@@ -36,7 +36,7 @@ export type {
     ExperienceClaimView,
     ExperienceListView,
     ExperienceWayView,
-    ReviewerRowView,
+
     ReviewQueueLabels,
     ReviewQueueScreenView,
 } from "./experience"
@@ -117,7 +117,7 @@ export type {
     PublicCvSourceView,
     DeviceRow,
     DevicesLabels,
-    DevicesInstallGuide,
+    DevicesRelayGuide,
     DevicesPairBaseProps,
     DevicesRule,
     PracticeSolveBaseProps,

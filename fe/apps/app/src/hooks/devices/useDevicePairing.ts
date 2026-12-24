@@ -19,6 +19,8 @@ export type DevicePairing = {
     readonly preview: RelayPairing | undefined
     /** True while the complete code names no pending pairing. */
     readonly isCodeUnknown: boolean
+    /** True while the pairing behind the complete code is read. */
+    readonly isReading: boolean
     readonly confirm: () => void
     readonly isConfirming: boolean
     /** The name of the device just paired, or undefined. */
@@ -53,7 +55,12 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
     const confirmer = useMutateConfirmRelayDeviceSwr()
     const revoker = useMutateRevokeRelayDeviceSwr()
     const confirm = (): void => {
-        if (complete === undefined) return
+        if (complete === undefined) {
+            setIssue("codeIncomplete")
+            return
+        }
+        // A code no pairing has is said on its field already.
+        if (preview.data === undefined) return
         setIssue("none")
         confirmer
             .trigger(complete)
@@ -84,6 +91,7 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
         },
         preview: preview.data,
         isCodeUnknown: complete !== undefined && preview.error !== undefined,
+        isReading: preview.isLoading,
         confirm,
         isConfirming: confirmer.isMutating,
         confirmedName,

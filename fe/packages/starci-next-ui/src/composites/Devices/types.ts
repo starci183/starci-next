@@ -21,9 +21,9 @@ export type DevicesRule = {
 /** One common error of the install, with what to do. */
 export type DevicesInstallError = { readonly id: string; readonly title: string; readonly note: string }
 
-/** The guide "Cai StarCi Relay": the steps with their commands, then the common errors. */
-export type DevicesInstallGuide = {
-    readonly steps: ReadonlyArray<DevicesPairStep>
+/** What follows the three pairing steps: the tasks of a machine that has StarCi Relay, then the common errors of the install. */
+export type DevicesRelayGuide = {
+    readonly tasks: ReadonlyArray<DevicesPairStep>
     readonly errors: ReadonlyArray<DevicesInstallError>
 }
 
@@ -33,7 +33,7 @@ export type DevicePreview = { readonly name: string; readonly system: string; re
 /** What each closed row of the screen answers, in words. */
 export type DevicesSummaries = {
     readonly connectMore: string
-    readonly install: string
+    readonly tasks: string
     readonly errors: string
     readonly rules: string
 }
@@ -54,7 +54,7 @@ export type DevicesLabels = {
     readonly revokeConfirm: string
     readonly revokeKeep: string
     readonly rulesTitle: string
-    readonly installTitle: string
+    readonly tasksTitle: string
     readonly installErrorsTitle: string
     readonly guideLabel: string
     readonly connectMoreTitle: string
@@ -64,7 +64,6 @@ export type DevicesLabels = {
     readonly dialogTitle: string
     readonly codeLabel: string
     readonly codePlaceholder: string
-    readonly codeUnknown: string
     readonly previewName: string
     readonly previewSystem: string
     readonly previewExpires: string
@@ -90,8 +89,10 @@ export type ConnectDialogView = {
     readonly isOpen: boolean
     readonly code: string
     readonly preview: DevicePreview | undefined
-    readonly isCodeUnknown: boolean
-    readonly canConfirm: boolean
+    /** What is wrong with the code, said on its field: not whole yet, or no pairing has it. */
+    readonly codeProblem: string | undefined
+    /** The machine behind the code is being read. */
+    readonly isReading: boolean
     readonly isConfirming: boolean
     /** The words of a refused confirm, or empty. */
     readonly notice: string
@@ -114,14 +115,14 @@ type DevicesPairBasePropsProps = {
         readonly slotLabels: SlotLabels
         /** The sentence under the failure notice of the machines read. */
         readonly errorText: string
-        /** The line under the title: the machines used, the plan and what the CLI does. */
+        /** The line under the title: the machines used, the plan and what the CLI does; with no place left, why and what to do. */
         readonly meta: (deviceCount: number | undefined) => string
-        /** The words under the machine list: how many places are left, and what Premium adds; none until the server said the limits. */
+        /** The words under the machine list: how many places are left, and what Premium adds; none until the server said the limits, and none when no place is left. */
         readonly caption: (deviceCount: number) => string | undefined
-        /** True when the plan holds no further machine: the server refuses one more, so the connect command is off. */
-        readonly isFull: (deviceCount: number) => boolean
+        /** Why the connect command is off: the plan holds no further machine and the server refuses one more. Undefined while a place is left. */
+        readonly fullReason: (deviceCount: number) => string | undefined
         readonly steps: ReadonlyArray<DevicesPairStep>
-        readonly install: DevicesInstallGuide
+        readonly guide: DevicesRelayGuide
         readonly rules: ReadonlyArray<DevicesRule>
         readonly summaries: DevicesSummaries
         readonly devices: DataSlot<ReadonlyArray<DeviceRow>>
