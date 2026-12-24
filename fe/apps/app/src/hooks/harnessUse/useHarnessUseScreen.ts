@@ -1,77 +1,18 @@
 "use client"
 
-import type { PageHeaderContent } from "@starci/grammar/common"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
-import { harnessHeaderOf, useHarnessCommonLabels, useHarnessTool, type HarnessCommonLabels } from "@/hooks/harness"
-import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
-import { useQueryHarnessDoctorSwr, useQueryHarnessGuidesSwr, useQueryHarnessTrialsSwr } from "@/hooks/swr"
+import { otherToolOf, toolOf, toolOptionsOf, harnessHeaderOf, useHarnessCommonLabels, useHarnessTool } from "@/hooks/harness"
+import { loadingSlot, mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import { useQueryHarnessDoctorSwr, useQueryHarnessGuidesSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
+import { HARNESS_ROUTES } from "@/modules/routes"
+import type { HarnessGuideItemView, HarnessUseBaseProps } from "@/modules/types"
 import {
-    HARNESS_TOOLS,
-    type DataSlot,
-    type HarnessDoctorPanelView,
-    type HarnessGuideItemView,
-    type HarnessTool,
-    type HarnessTrialItemView,
-    type SlotLabels,
-} from "@/modules/types"
-import {
-    HARNESS_DOCTOR_PLACEHOLDER,
-    doctorPanelOf,
-    guideItemOf,
-    toolOf,
-    trialItemOf,
-    type HarnessUseWords,
+    HARNESS_MACHINE_PLACEHOLDER,
+    guideItemsOf,
+    machineOf,
+    type HarnessMachineWords,
 } from "./harnessUse.shared"
-
-/** The words of part 2. */
-export type HarnessUseLabels = {
-    readonly guidesTitle: string
-    readonly guidesEmpty: string
-    readonly doctorTitle: string
-    readonly doctorCommandLabel: string
-    readonly doctorCommandDescription: string
-    readonly doctorEmpty: string
-    readonly doctorOthersTitle: string
-    readonly trialsTitle: string
-    readonly trialsEmpty: string
-    readonly trapColumn: string
-    readonly shortcutsColumn: string
-    readonly verdictColumn: string
-    readonly costColumn: string
-    readonly trialCommand: string
-    readonly toolDescription: string
-}
-
-type HarnessUseScreenPropsToolOptionsItem = { readonly id: string; readonly label: string }
-
-type HarnessUseScreenOn = {
-    readonly retryGuides: () => void
-    readonly retryDoctor: () => void
-    readonly retryTrials: () => void
-    readonly chooseTool: (value: string) => void
-}
-
-type HarnessUseScreenProps = {
-    readonly header: PageHeaderContent
-    readonly guides: DataSlot<ReadonlyArray<HarnessGuideItemView>>
-    readonly guidesPlaceholder: ReadonlyArray<HarnessGuideItemView>
-    readonly doctor: DataSlot<HarnessDoctorPanelView>
-    readonly doctorPlaceholder: HarnessDoctorPanelView
-    readonly trials: DataSlot<ReadonlyArray<HarnessTrialItemView>>
-    readonly trialsPlaceholder: ReadonlyArray<HarnessTrialItemView>
-    readonly slotLabels: SlotLabels
-    readonly labels: HarnessUseLabels
-    readonly common: HarnessCommonLabels
-    readonly tool: HarnessTool
-    readonly toolOptions: ReadonlyArray<HarnessUseScreenPropsToolOptionsItem>
-}
-
-/** Part 2 of the harness area: three reads that wait and fail on their own. */
-export type HarnessUseScreen = {
-    readonly props: HarnessUseScreenProps
-    readonly on: HarnessUseScreenOn
-}
 
 /** The same-shape guide list the skeleton draws while the first read runs. */
 const HARNESS_GUIDES_PLACEHOLDER: ReadonlyArray<HarnessGuideItemView> = [1, 2, 3].map((n) => ({
@@ -81,91 +22,90 @@ const HARNESS_GUIDES_PLACEHOLDER: ReadonlyArray<HarnessGuideItemView> = [1, 2, 3
     href: "/",
 }))
 
-/** The same-shape trial table the skeleton draws while the first read runs. */
-const HARNESS_TRIALS_PLACEHOLDER: ReadonlyArray<HarnessTrialItemView> = [1, 2].map((n) => ({
-    id: `t${n}`,
-    title: "",
-    summary: "",
-    shortcuts: "",
-    verdict: "",
-    state: undefined,
-    cost: "~ x",
-    command: "",
-}))
-
-/**
- * The connected part 2: the guides, the newest `harness doctor` result and the trials of the tool the learner picked, three reads
- * that the CLI's relayed results refresh every few seconds without a reload.
- */
-export const useHarnessUseScreen = (): HarnessUseScreen => {
-    const locale = useLocale()
+/** The words of the machine check, resolved from the catalog of the Use page. */
+const useMachineWords = (): HarnessMachineWords => {
     const t = useTranslations("app.harness.use")
     const format = useFormatter()
+    return {
+        common: useHarnessCommonLabels(),
+        passedCount: (count) => t("passedCount", { count }),
+        notRunCount: (count) => t("notRunCount", { count }),
+        conditionCount: (count) => t("conditionCount", { count }),
+        fix: t("fix"),
+        when: (iso) =>
+            t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
+        failing: (title) => t("failing", { title }),
+        neverTitle: t("neverTitle"),
+        allPassed: (total) => t("allPassed", { total }),
+        somePassed: (passed, total) => t("somePassed", { passed, total }),
+        runLabel: t("runLabel"),
+        runAgainLabel: t("runAgainLabel"),
+        runDescription: t("runDescription"),
+    }
+}
+
+/**
+ * The connected part 2: the newest `harness doctor` result and the guides of the tool the learner picked, two reads that the CLI's
+ * relayed results refresh every few seconds without a reload.
+ */
+export const useHarnessUseScreen = (): HarnessUseBaseProps => {
+    const locale = useLocale()
+    const t = useTranslations("app.harness.use")
     const common = useHarnessCommonLabels()
+    const words = useMachineWords()
     const slotLabels = useSlotLabels()
     const { tool, choose } = useHarnessTool()
     const guides = useQueryHarnessGuidesSwr(tool, locale)
     const doctor = useQueryHarnessDoctorSwr(tool, locale)
-    const trials = useQueryHarnessTrialsSwr(tool, locale)
     useDocumentTitle(t("title"))
-    const words: HarnessUseWords = {
-        common,
-        probesSummary: (passed, total) => t("probesSummary", { passed, total }),
-        othersSummary: (passed, skipped) => t("othersSummary", { passed, skipped }),
-        fix: t("fix"),
-        noShortcuts: t("noShortcuts"),
-        never: t("never"),
-        notSeen: t("notSeen"),
-        shortcut: (label, isBlocked) => (isBlocked ? t("shortcutBlocked", { label }) : label),
-        budget: (usd) => t("budget", { usd: format.number(usd, { style: "currency", currency: "USD" }) }),
-        when: (iso) =>
-            t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
-    }
     const guidesSlot = slotOfSwr(guides)
-    // One failure notice per page: when the guides failed, the other two reads are not drawn.
-    const hideRest = "isError" in guidesSlot
+    const machineSlot = mapSlot(slotOfSwr(doctor), (each) => machineOf(each, words))
+    const otherTool = otherToolOf(tool)
+    const hasNoGuide = "isEmpty" in guidesSlot
+    const hasNoCondition = "items" in machineSlot && machineSlot.items.verdict === undefined
+    // No guide yet, and the check has not answered: wait, so the page never says "no guides" and then "nothing" one after the other.
+    const isWaiting = hasNoGuide && "isLoading" in machineSlot
     return {
         props: {
-            header: harnessHeaderOf(common, {
-                active: "use",
-                title: t("title"),
-                description: t("description"),
-                trail: [],
-            }),
-            guides: mapSlot(guidesSlot, (rows) => rows.map((each) => guideItemOf(each))),
+            header: harnessHeaderOf(common, { active: "use", title: t("title"), trail: [] }),
+            guides: isWaiting
+                ? loadingSlot()
+                : settledListSlot(
+                      mapSlot(guidesSlot, (rows) =>
+                          guideItemsOf(rows, doctor.data, (summary) => t("fixesFault", { summary })),
+                      ),
+                  ),
             guidesPlaceholder: HARNESS_GUIDES_PLACEHOLDER,
-            doctor: hideRest ? { isForbidden: true } : mapSlot(slotOfSwr(doctor), (each) => doctorPanelOf(each, words)),
-            doctorPlaceholder: HARNESS_DOCTOR_PLACEHOLDER,
-            trials: hideRest
-                ? { isForbidden: true }
-                : settledListSlot(mapSlot(slotOfSwr(trials), (rows) => rows.map((each) => trialItemOf(each, words)))),
-            trialsPlaceholder: HARNESS_TRIALS_PLACEHOLDER,
-            slotLabels: slotLabels(t("empty"), { title: t("errorTitle"), text: t("errorText") }),
+            // One failure notice per page: when the guides failed, the check is not drawn.
+            machine: "isError" in guidesSlot ? { isForbidden: true } : machineSlot,
+            machinePlaceholder: HARNESS_MACHINE_PLACEHOLDER,
+            nothing:
+                hasNoGuide && hasNoCondition
+                    ? {
+                          message: t("nothingTitle", { tool: common.tools[tool] }),
+                          description: t("nothingText"),
+                          actionLabel: t("seeOther", { tool: common.tools[otherTool] }),
+                          otherTool,
+                      }
+                    : undefined,
+            trialsHref: HARNESS_ROUTES.trials,
+            slotLabels: slotLabels(t("guidesEmpty"), { title: t("errorTitle"), text: t("errorText") }),
             labels: {
                 guidesTitle: t("guidesTitle"),
                 guidesEmpty: t("guidesEmpty"),
-                doctorTitle: t("doctorTitle"),
-                doctorCommandLabel: t("doctorCommandLabel"),
-                doctorCommandDescription: t("doctorCommandDescription"),
                 doctorEmpty: t("doctorEmpty"),
+                alsoFailingTitle: t("alsoFailingTitle"),
                 doctorOthersTitle: t("doctorOthersTitle"),
-                trialsTitle: t("trialsTitle"),
-                trialsEmpty: t("trialsEmpty"),
-                trapColumn: t("trapColumn"),
-                shortcutsColumn: t("shortcutsColumn"),
-                verdictColumn: t("verdictColumn"),
-                costColumn: t("costColumn"),
-                trialCommand: t("trialCommand"),
-                toolDescription: t("toolDescription"),
+                conditionsTitle: t("conditionsTitle"),
+                trialsLink: t("trialsLink"),
             },
             common,
             tool,
-            toolOptions: HARNESS_TOOLS.map((each) => ({ id: each, label: common.tools[each] })),
+            toolOptions: toolOptionsOf(common),
         },
         on: {
             retryGuides: () => void guides.mutate(),
-            retryDoctor: () => void doctor.mutate(),
-            retryTrials: () => void trials.mutate(),
+            retryMachine: () => void doctor.mutate(),
             chooseTool: (value) => choose(toolOf(value)),
         },
     }

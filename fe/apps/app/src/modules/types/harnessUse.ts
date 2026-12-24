@@ -22,44 +22,61 @@ export interface HarnessProbeItemView {
     readonly fixHref: string
 }
 
-/** The harness doctor panel view of part 2 of the harness. */
+/** The harness doctor panel view of a guide page. */
 export interface HarnessDoctorPanelView {
     readonly command: string
     readonly ranAt: string
     readonly summary: string
+    /** True when no condition fails and all stand alike (all passed, or none ran), so nothing is "left over". */
+    readonly isEveryCondition: boolean
     readonly othersSummary: string
     readonly probes: ReadonlyArray<HarnessProbeItemView>
 }
 
-/** The harness trial item view of part 2 of the harness. */
-export interface HarnessTrialItemView {
-    readonly id: string
+/** What the newest check of the machine says first: the condition to fix, never run, or how many conditions stand. */
+export interface HarnessVerdictView {
+    readonly tone: "negative" | "informative" | "affirmative"
     readonly title: string
-    readonly summary: string
-    readonly shortcuts: string
-    readonly verdict: string
-    readonly state: InlineStatusState | undefined
-    readonly cost: string
+    /** The reason behind the title; empty when the title says it all. */
+    readonly description: string
+    readonly fixLabel: string
+    /** The guide that fixes it; empty when there is nothing to fix or no guide for it. */
+    readonly fixHref: string
+}
+
+/** The check of the learner's machine on the Use page. */
+export interface HarnessMachineView {
+    /** Undefined when the server names no condition for this tool. */
+    readonly verdict: HarnessVerdictView | undefined
     readonly command: string
+    readonly commandLabel: string
+    readonly commandDescription: string
+    /** The conditions that fail besides the one the verdict names. */
+    readonly alsoFailing: ReadonlyArray<HarnessProbeItemView>
+    /** The conditions that passed or were not run. */
+    readonly others: ReadonlyArray<HarnessProbeItemView>
+    /** True when `others` is every condition and all stand alike (all passed, or none ran), so nothing is "left over". */
+    readonly isEveryCondition: boolean
+    readonly othersSummary: string
+}
+
+/** The one notice of a tool the server has nothing for yet. */
+export interface HarnessNothingView {
+    readonly message: string
+    readonly description: string
+    readonly actionLabel: string
+    readonly otherTool: HarnessTool
 }
 
 /** The harness use labels of part 2 of the harness. */
 export interface HarnessUseLabels {
     readonly guidesTitle: string
     readonly guidesEmpty: string
-    readonly doctorTitle: string
-    readonly doctorCommandLabel: string
-    readonly doctorCommandDescription: string
     readonly doctorEmpty: string
+    readonly alsoFailingTitle: string
     readonly doctorOthersTitle: string
-    readonly trialsTitle: string
-    readonly trialsEmpty: string
-    readonly trapColumn: string
-    readonly shortcutsColumn: string
-    readonly verdictColumn: string
-    readonly costColumn: string
-    readonly trialCommand: string
-    readonly toolDescription: string
+    readonly conditionsTitle: string
+    readonly trialsLink: string
 }
 
 /** The harness use copy labels of part 2 of the harness. */
@@ -75,10 +92,11 @@ export interface HarnessUseCommonLabels {
     readonly copy: HarnessUseCopyLabels
 }
 
-/** The harness use tool option of part 2 of the harness. */
+/** One tool of the picker, with the name of its logo in the Core set. */
 export interface HarnessUseToolOption {
-    readonly id: string
+    readonly value: HarnessTool
     readonly label: string
+    readonly logo: "claude" | "openai"
 }
 
 /** The harness use data of part 2 of the harness. */
@@ -86,10 +104,11 @@ export interface HarnessUseData {
     readonly header: PageHeaderContent
     readonly guides: DataSlot<ReadonlyArray<HarnessGuideItemView>>
     readonly guidesPlaceholder: ReadonlyArray<HarnessGuideItemView>
-    readonly doctor: DataSlot<HarnessDoctorPanelView>
-    readonly doctorPlaceholder: HarnessDoctorPanelView
-    readonly trials: DataSlot<ReadonlyArray<HarnessTrialItemView>>
-    readonly trialsPlaceholder: ReadonlyArray<HarnessTrialItemView>
+    readonly machine: DataSlot<HarnessMachineView>
+    readonly machinePlaceholder: HarnessMachineView
+    /** Set when both reads settled with nothing for this tool: it stands in place of every region. */
+    readonly nothing: HarnessNothingView | undefined
+    readonly trialsHref: string
     readonly slotLabels: SlotLabels
     readonly labels: HarnessUseLabels
     readonly common: HarnessUseCommonLabels
@@ -100,8 +119,7 @@ export interface HarnessUseData {
 /** The harness use handlers of part 2 of the harness. */
 export interface HarnessUseHandlers {
     readonly retryGuides: () => void
-    readonly retryDoctor: () => void
-    readonly retryTrials: () => void
+    readonly retryMachine: () => void
     readonly chooseTool: (value: string) => void
 }
 

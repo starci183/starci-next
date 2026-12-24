@@ -164,11 +164,15 @@ export type {
     HarnessGuideNavItem,
     HarnessGuidePageView,
 } from "./harnessGuide"
+export type { HarnessTrialItemView, HarnessTrialsBaseProps, HarnessTrialsLabels } from "./harnessTrials"
 export type {
     HarnessDoctorPanelView,
     HarnessGuideItemView,
-    HarnessTrialItemView,
+    HarnessMachineView,
+    HarnessProbeItemView,
     HarnessUseBaseProps,
+    HarnessUseToolOption,
+    HarnessVerdictView,
 } from "./harnessUse"
 export type { PracticeCatalogBaseProps, PracticeCatalogHeaderAction, PracticePatternItemView } from "./practiceCatalog"
 export type { ProjectChoice, ProjectNewLabels, ProjectNewState, ProjectCreatedView } from "./projectNew"
