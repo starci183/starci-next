@@ -98,7 +98,13 @@ review:
         page.390: c7f093ececb2dd7630203f3cca4eacfd8e8cb3027f80268206f47f41c6f963cb
       findings:
         - shape: page
-          law: "content.md"
-          says: "Trang sự cố đếm bài học ở dòng đầu; lúc trống nó là con số duy nhất và nói về thứ khác."
+          law: content.md
+          says: Trang sự cố đếm bài học ở dòng đầu; lúc trống nó là con số duy nhất và nói về thứ khác.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:29:13.621Z
+      shots:
+        page.1440: 072d265f2dde755a67586c22b6c09bde349139b12c25900e9cc77750957992c9
+        page.390: 86606aa9337c0aa4318f50e73bed708b1d49d2f1004c1563d596e5c282cabf43
+      findings: null

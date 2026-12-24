@@ -80,130 +80,16 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T10:14:35.861Z
+      at: 2026-12-24T20:23:03.212Z
       shots:
-        waiting.1440: 4e92f73936c81ce9e8f13b0c1bcf776e7a19b9cb1bcc989db66fa2e5ed63d1d8
-        waiting.390: 90681eb437373d8bb37cf751f83bd7d225701e6dc0c11daaed6220b166c1ed15
-        settled.1440: 7b3ad7a32c5100545ee640610c7e1264ab35d8bd3a46b9f81c8ea232c1c481fe
-        settled.390: a06e7df9f7ba050a2a250988a0ebea8a78821433329fb26e9de94ed32036b128
-        no-match.1440: 6602284ece8eb762db9698480c7964876982c5db1b98db6a04ab5e0f2421fedd
-        no-match.390: 80f4c8f580f8298a2b66191cfbc3cae035048ac248e3f8a5932b62461480a533
-        first-visit.1440: c0f66bcd55101641bdee242dc3254155b5a99c8fa92a695aa2d0059b5591c59c
-        first-visit.390: e036a8810851de5ac5b3c7f49606dff1efe11b120d17365bea6cfac951c6a28f
-        claim-refused.1440: 51f6f6ad86edd19e3efb9c4063b72a7037d82c0819f0aea677e9cd0419c41243
-        claim-refused.390: da54d05517b5adae67800bd9617bf19b9d189ab124520e1cacfd85a11d8965d0
-      findings: []
-    - n: 2
-      at: 2026-12-24T05:39:54.860Z
-      shots:
-        waiting.1440: 8ccf76a88bd36a600c1498aaff6057c5f824b3c83aa01d7daa94a6683c4a1581
-        waiting.390: 7058258bea1d6a6fc450df5ac740fbab710d3e0119731b82dfe0af22822839c2
-        settled.1440: 6a97fb3fc6df789d772d0237bec0531ce36f7e8612926127f086a74923357323
-        settled.390: c730b53dabb70b0010d483970fef5fe8db73d6f3d484cd7055a1dd17adc2c995
-        no-match.1440: 8cc64bfaf970cca22ac53a65b8e77ff3fc769803d609f2d616778b9957d0d24d
-        no-match.390: 80f4c8f580f8298a2b66191cfbc3cae035048ac248e3f8a5932b62461480a533
-        first-visit.1440: 2933fb855124dba8cb0d321d228535d13ecab38cc520cce15cad25bd445be16c
-        first-visit.390: e5f72658ca19df65694546f01851fbd08f9f91ee034781c002baf7d090206890
-        claim-refused.1440: 08090e57b3e052ac18d46d3172a4159ff1e6294c4b11d72a8a3939b2d0397a01
-        claim-refused.390: 4f3d611e828c635f651ed790ac40a245c51522d933efeb03cc290b8e4cd57bda
-      findings:
-        - shape: first-visit
-          law: CTA-1
-          says: 'Ba hàng cùng một việc "Nhận kinh nghiệm" nhưng chỉ nút của hàng đầu tô tím, hai nút dưới màu
-            xám, chỉ vì nó đứng đầu (1440 và 390). Các việc ngang nhau thì không nút nào được tô: cả
-            ba là nút thường.'
-          root: page
-          verdict: fixed
-        - shape: waiting
-          law: contexts/ui/content.md
-          says: Tab "Tất cả" và ô "Mọi nguồn" cùng ghi 4 trong khi trang đang bày 7 mục, vì các mục gợi ý ở
-            phần Chờ bạn không được đếm (1440 và 390). Số trên tab phải bằng số mục người dùng thấy,
-            hoặc tab phải nói rõ nó đếm gì.
-          root: page
-          verdict: fixed
-        - shape: waiting
-          law: LAYOUT-7
-          says: 'Dòng dưới tên trang mở đầu bằng "1 đã xác minh · 1 đang chờ thầy", lặp lại đúng hai con số
-            trên tab "Đã xác minh" và "Chờ thầy duyệt" ngay bên dưới (thấy rõ ở 1440). Một con số
-            nói một lần: dòng này chỉ cần giữ điều kiện 3 mục để được giới thiệu việc làm.'
-          root: page
-          verdict: fixed
-        - shape: waiting
-          law: contexts/ui/content.md
-          says: Công tắc trên mục đã xác minh ghi "Công khai", "Hiện trên hồ sơ", còn trang Hồ sơ gọi đúng
-            công tắc đó là "Hiện trên CV công khai" (1440 và 390). Trang Hồ sơ chỉ mình bạn xem, nên
-            chữ ở đây còn nói sai nơi hiện. Một công tắc chỉ có một tên.
-          root: page
-          verdict: fixed
-        - shape: waiting
-          law: contexts/grammars/core/look.md
-          says: 'Mục hiện tại "Kinh nghiệm" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390. Điều
-            hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở nút
-            chính.'
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T10:57:03.067Z
-      shots:
-        waiting.1440: 7b3b2b46e10e722bf1cc0552872dfb81b567935a6dcc2fe5ac4e9dcf42c70ce9
-        waiting.390: 3b2714cc71b065d454cdf934c2afb708c07004fd143ddcb41a724cc9ea13a53d
-        settled.1440: e386b477c310293880cc4865cb28a02a85937de976b3ea4c70f62772b4d81ba7
-        settled.390: cd2073970c0f1df7f93eee4608ef49228212dbc4f3917cd47cb6482094012f3e
-        no-match.1440: 94e30b41eda9d9f58444bdd4740fffaeb1edda9182ffa556bebedfe8c335e0f9
-        no-match.390: 32455d6a759be8bbb55b58fba6e8f600355f932a4e07314eeba149fa13163255
-        first-visit.1440: 98b0247fbd9e25fec8358b38ba5ad32b4b8f429e1339ebd01bded4596753d20c
-        first-visit.390: 219e432dc9dc3d5922f4452f751240beffc8f8b02f99b5e9143f2c6d07fcaaff
-        claim-refused.1440: 79cafcee5195185be3fc92e92e026719597272c5efcd447da95526233648e9f5
-        claim-refused.390: 6a95ff324b62854780ee0cc239113b09885f08e2865e3e3121694ffe6e36b375
-      findings:
-        - shape: waiting
-          law: contexts/ui/components/page-header.md
-          says: Ô chọn nguồn đứng một mình ở hàng thứ hai mở đầu thân trang; bộ lọc của trang nằm trong dải
-            tiêu đề.
-          root: page
-          verdict: fixed
-        - shape: waiting
-          law: contexts/ui/components/page-header.md
-          says: '"Cần 3 mục đã xác minh để được giới thiệu việc làm" là một câu có điều kiện mà vẽ thành dòng
-            meta 12.'
-          root: page
-          verdict: fixed
-        - shape: waiting
-          law: content.md
-          says: Hàng ghi "AI đã chấm" mà không có điểm (mẫu).
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T12:22:33.103Z
-      shots:
-        waiting.1440: d7d190208e80d227991fbebd88573be176cfda0a848f12d5eec0f75fc96c08a7
-        waiting.390: b9b4c37c2fe7d3db2f042c45d2eeba7b89b6e6eeb70b496ad4e8edeba42d5230
-        settled.1440: 259cb4a3fc547e71ac1cd96fdab1a85ce2d6d10b723418d9e85b355cab8f2b08
-        settled.390: f19fd44d58a6b3fe02c5e4676d800e5cea573109d06f36580ad3d42fd36fd784
+        waiting.1440: 1f64ccc8ab93a9fcd167f00635e85a6eae2144826698d3ab5785816d3deb3e12
+        waiting.390: 509c85fa6ea4592f80ef89ad4176b2a566352e5631fd22f59c5e4e2fe6204cc0
+        settled.1440: 79b2671267b63706193a3eb821edfb3b6deef7ce853e8c006641c2342ab80050
+        settled.390: 740e579607b26d7c09babeaf848f7e9b09c981b58b06e4abc3844eb71d0ff833
         no-match.1440: 8b931b9e46a899de49bd836a238fcf2a1bf8b80a2cb417bb0753c1f8d3cc9f08
         no-match.390: 034f4b5c4affe4d5d2e3867f2674bcf2bd79c4ab80f72e0f9756ae24ece3a974
         first-visit.1440: a704d84f0a5f8575f6ef44d91205eef2f8a48c35cfe708e1be06fe1715dc29d9
         first-visit.390: 2b707ee2a34cc32e1ea030c5604d8cbf7d9ed92344e339083b93d17dddf817c5
-        claim-refused.1440: 531ade38240a133f4b6d1cc6c29f4a66842465cf060ec51ad45d51de9509f0de
-        claim-refused.390: 6d4cf758a1c7199cc4dfce1fb7695843e9ea177e2f406a7c57a89698f80b22c7
-      findings:
-        - shape: settled
-          law: "FLOW-2"
-          says: "Ngày và số gãy ở giữa: \"10 thg 12,\" rồi \"2026\" xuống dòng."
-          root: page
-          verdict: fixed
-        - shape: settled
-          law: "content.md"
-          says: "Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ \"Teacher\"."
-          root: page
-          verdict: fixed
-        - shape: settled
-          law: "content.md"
-          says: "Bản tiếng Anh: câu về giới thiệu việc và điểm AI đọc sai nghĩa."
-          root: page
-          verdict: fixed
-        - shape: waiting
-          law: "ACCENT-5"
-          says: "\"Chờ thầy duyệt\" xám với dấu tạm dừng ở trang người học, vàng với đồng hồ ở trang của thầy."
-          root: page
-          verdict: fixed
+        claim-refused.1440: 88079563b127cebf2c52a591365bd6fd84a178539e6d682dbb11cb69cf416f52
+        claim-refused.390: 258e1e3169892d67e1418b17a43f837d8034dcc8b9cda13d2da42d5f8e9342a5
+      findings: null

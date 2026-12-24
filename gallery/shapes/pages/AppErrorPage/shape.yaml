@@ -57,12 +57,18 @@ review:
         broken.390: bcf3363b640d347f42e4b69059c47782ee2a351cede569c1726cfbda08ae7937
       findings:
         - shape: broken
-          law: "contexts/ui/components/button.md"
-          says: "Nút mở trang khác không có mũi tên cuối."
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối.
           root: page
           verdict: fixed
         - shape: broken
-          law: "content.md"
+          law: content.md
           says: "Bản tiếng Anh: câu báo lỗi không tự nhiên."
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:28:22.807Z
+      shots:
+        broken.1440: 79ae581cdbb6a0a7569fb79d997ba021f7971c3604e8663d285df5e141644b4b
+        broken.390: c4e4fd798c8aadf102448577789f2bc6833dfcf4dc0db3caf086f6edd7e0dae0
+      findings: null

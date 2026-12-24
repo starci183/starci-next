@@ -75,8 +75,18 @@ review:
         refused.390: a8029b97c074c0055989f6d39a8beb82dd43753c1514bcaa87670c8dcef18eaa
       findings:
         - shape: choose
-          law: "CTA-5"
-          says: "Ở 390 hai nút xếp chồng thì \"Lưu mục tiêu\" nằm trên, \"Huỷ\" nằm cuối, ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất."
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
+            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
+    - n: 3
+      at: 2026-12-24T20:27:37.570Z
+      shots:
+        choose.1440: af3f74ee7b77866e31a0ba81515934b2cfef42a1e6488b82e2744983d9339114
+        choose.390: 4dc9bd308f3ecda2876ba03f0b39b79a29d1f2435102979853baf42f14e064ac
+        refused.1440: 7a62ffd66963e0c0b27c7b9214444597110b866734cf96353de13e5d27ac1424
+        refused.390: a6b478c02adebb158623c66f804176d1cb507078f1e0ac4a76d6f002eadc0674
+      findings: null

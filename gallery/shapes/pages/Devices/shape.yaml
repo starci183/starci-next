@@ -108,7 +108,13 @@ review:
         devices.390: 45384acdf16a9742d13e98568466edadfdd7dbcdb10f65aab3f0c71280f793de
       findings:
         - shape: devices
-          law: "contexts/ui/components/page-header.md"
-          says: "Dòng số liệu chứa cả một câu và lặp lại câu ngay trên nó."
+          law: contexts/ui/components/page-header.md
+          says: Dòng số liệu chứa cả một câu và lặp lại câu ngay trên nó.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:28:52.911Z
+      shots:
+        devices.1440: 5aadbe3fe15041e40ac072dc352ea7ef313b00b826c72957d7d662ec741d82ba
+        devices.390: c802cb1f8a38214974b23d9df1396089ce7ea106ef6e9896946e3c07717268ae
+      findings: null

@@ -94,17 +94,23 @@ review:
         result.390: 1dfdabdfe22a46036abb50304863268c127d538aa5289cd0f8e0b3a2e0771fd5
       findings:
         - shape: result
-          law: "content.md"
-          says: "\"phần 1\", \"phần 2 đến 4\" không khớp danh mục, nơi các nhóm có tên."
+          law: content.md
+          says: '"phần 1", "phần 2 đến 4" không khớp danh mục, nơi các nhóm có tên.'
           root: page
           verdict: fixed
         - shape: result
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Premium is open\" thay vì đang dùng được."
+          law: content.md
+          says: 'Bản tiếng Anh: "Premium is open" thay vì đang dùng được.'
           root: page
           verdict: fixed
         - shape: result
-          law: "PROJECT-GALLERY-12"
-          says: "Chữ của phần trong hồ sơ tả thứ ảnh không có."
-          root: record
+          law: PROJECT-GALLERY-12
+          says: Chữ của phần trong hồ sơ tả thứ ảnh không có.
+          root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:30:52.860Z
+      shots:
+        result.1440: 286673f17196b2ec4974c94baa50b7e4407a0daf662bb674f1d21a506d8e44df
+        result.390: 1bfe4d4d56bb3cc8651c6a17489ffa4afe7be31c1aa0ca1f25d4ee01b0e5a4a4
+      findings: null

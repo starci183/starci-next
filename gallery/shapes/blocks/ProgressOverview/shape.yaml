@@ -12,8 +12,8 @@ parts:
   figures:
     title: "dải con số: concept, chuỗi ngày, build đã chứng minh"
   domain-rows:
-    title: hàng gấp Harness, Dự án, Hoạt động gần đây (Ôn tập và Luyện code đang ẩn như ở trang Học), mỗi hàng có câu trả lời và
-      bấm mở được
+    title: hàng gấp Harness, Dự án, Hoạt động gần đây (Ôn tập và Luyện code đang ẩn như ở trang Học),
+      mỗi hàng có câu trả lời và bấm mở được
   first-visit-notice:
     title: biểu tượng, lời mời và lời giải thích
   first-lesson-link:
@@ -95,12 +95,20 @@ review:
         first-visit.390: b42bf253002d95a6aef82aaeebc6a2be65a8727bb12b2889e63c2da289d1ab98
       findings:
         - shape: calm
-          law: "content.md"
-          says: "Hàng \"Ôn tập\" và \"Luyện code\" báo việc cần làm trong khi hai phần đó đang ẩn khỏi thực đơn."
+          law: content.md
+          says: Hàng "Ôn tập" và "Luyện code" báo việc cần làm trong khi hai phần đó đang ẩn khỏi thực đơn.
           root: page
           verdict: fixed
         - shape: calm
-          law: "content.md"
-          says: "Bản tiếng Anh: \"3 milestones\" cho ba mốc hoạt động, trong khi milestone là chặng của dự án."
+          law: content.md
+          says: 'Bản tiếng Anh: "3 milestones" cho ba mốc hoạt động, trong khi milestone là chặng của dự án.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:26:52.863Z
+      shots:
+        calm.1440: 819402839f1a4166ac8e653cf5e4e22776baed6ba1727969e0f583adc779cdce
+        calm.390: b130721b4c490cc4f31ec51a8930d405f4319ec401644919a39d583f791fd472
+        first-visit.1440: 51baed2d8f05b924196bf781749cfda559343234659a6356f4116a99aff19c6f
+        first-visit.390: b42bf253002d95a6aef82aaeebc6a2be65a8727bb12b2889e63c2da289d1ab98
+      findings: null

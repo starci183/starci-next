@@ -111,87 +111,10 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T10:12:58.922Z
-      shots:
-        list.1440: 6772e101ff4168a5f35838f83d7174cdc1711b67d5b1ef237eda4cf075477254
-        list.390: 5792db61ffa61fc54ad0a797695e520fc0bd81ee9cc2a1e5280c777df80a3d04
-        first-visit.1440: 62c50f96e2222054b7b589ce8b53a897e9af01d0663e56d39ae2172ebf63fe2c
-        first-visit.390: d23deff11ae4a6e3decd57385c79371e0936d423da4caf59cf1034751039917a
-      findings: []
-    - n: 2
-      at: 2026-12-24T05:41:08.423Z
-      shots:
-        list.1440: 8c6d2e751eaf0c2bfbe0e931cbc583cd6a257de24302fd127fd924eb1023c4c3
-        list.390: 5241999c3831e8379e10078d2245ad20481d0dc12fd2150366d7d725286004ad
-        first-visit.1440: c82d49c4b682819ef72e922d04fe31872db130f03a50f398a5945723584bb2ed
-        first-visit.390: 0f4a067f12ef3e34e1767d6ee67b2b42c2fc7243d6715df699914941b9d4391a
-      findings:
-        - shape: first-visit
-          law: CTA-1
-          says: 'Ba hàng cùng một việc "Nhận kinh nghiệm" nhưng chỉ nút của hàng đầu tô tím, hai nút dưới màu
-            xám, chỉ vì nó đứng đầu (1440 và 390). Các việc ngang nhau thì không nút nào được tô: cả
-            ba là nút thường.'
-          root: page
-          verdict: fixed
-        - shape: list
-          law: contexts/ui/content.md
-          says: Tab "Tất cả" và ô "Mọi nguồn" cùng ghi 4 trong khi trang đang bày 7 mục, vì các mục gợi ý ở
-            phần Chờ bạn không được đếm (1440 và 390). Số trên tab phải bằng số mục người dùng thấy,
-            hoặc tab phải nói rõ nó đếm gì.
-          root: page
-          verdict: fixed
-        - shape: list
-          law: LAYOUT-7
-          says: 'Dòng dưới tên trang mở đầu bằng "1 đã xác minh · 1 đang chờ thầy", lặp lại đúng hai con số
-            trên tab "Đã xác minh" và "Chờ thầy duyệt" ngay bên dưới (thấy rõ ở 1440). Một con số
-            nói một lần: dòng này chỉ cần giữ điều kiện 3 mục để được giới thiệu việc làm.'
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T10:57:53.268Z
-      shots:
-        list.1440: 6686a5314050b61774cebe4357ec846493e3d39b5543bcf09903a289f6f494b5
-        list.390: dc25870422f67e431ac3ebd3f83857aa5e5e7c9ace9eb9516fc4bf5088859c91
-        first-visit.1440: 8b6b75bfb109a2bd9990f506409309c24cb9c34742360fc96b0d44b77e904764
-        first-visit.390: 6fd6d1e1c5c02e0c66cd65ad3374afd14fe2bf1e8321c3262db3db3b772434bc
-      findings:
-        - shape: list
-          law: contexts/ui/components/page-header.md
-          says: Ô chọn nguồn đứng một mình ở hàng thứ hai mở đầu thân trang; bộ lọc của trang nằm trong dải
-            tiêu đề.
-          root: page
-          verdict: fixed
-        - shape: list
-          law: contexts/ui/components/page-header.md
-          says: '"Cần 3 mục đã xác minh để được giới thiệu việc làm" là một câu có điều kiện mà vẽ thành dòng
-            meta 12.'
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T12:23:06.664Z
+      at: 2026-12-24T20:28:55.014Z
       shots:
         list.1440: 9a20c856d6233fbcd2622b193ac1590d886889e3bdd41e2a8be340942887a9fa
         list.390: 2d32c631169f7d8a434c04773b0a904aea804163fe9c2bb9b3d4985a82618a00
         first-visit.1440: f4f88422c0a4cb3819bed787797b949efedd6ed44063a43474dd431fc917d80e
         first-visit.390: 3ba7a62ec8dd020e6de8cf98cad0a764359895ae905575e1dbfb48f48a7f9665
-      findings:
-        - shape: list
-          law: "FLOW-2"
-          says: "Ngày và số gãy ở giữa: \"10 thg 12,\" rồi \"2026\" xuống dòng."
-          root: page
-          verdict: fixed
-        - shape: list
-          law: "content.md"
-          says: "Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ \"Teacher\"."
-          root: page
-          verdict: fixed
-        - shape: list
-          law: "content.md"
-          says: "Bản tiếng Anh: câu về giới thiệu việc và điểm AI đọc sai nghĩa."
-          root: page
-          verdict: fixed
-        - shape: list
-          law: "ACCENT-5"
-          says: "\"Chờ thầy duyệt\" xám với dấu tạm dừng ở trang người học, vàng với đồng hồ ở trang của thầy."
-          root: page
-          verdict: fixed
+      findings: null

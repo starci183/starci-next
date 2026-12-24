@@ -69,27 +69,35 @@ review:
         locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
       findings:
         - shape: intro
-          law: "PROJECT-GALLERY-12"
-          says: "Bản tiếng Anh: sau \"you can\" là động từ quá khứ."
-          root: sample
+          law: PROJECT-GALLERY-12
+          says: 'Bản tiếng Anh: sau "you can" là động từ quá khứ.'
+          root: page
           verdict: fixed
         - shape: intro
-          law: "RESPONSIVE-1"
+          law: RESPONSIVE-1
           says: "Bản tiếng Anh ở 390: trạng thái của ca thứ ba rơi xuống dưới tên ca."
           root: page
           verdict: fixed
         - shape: intro
-          law: "ACCENT-5"
-          says: "\"Chưa chạy\" và \"Đã khoá\" cùng một dấu."
+          law: ACCENT-5
+          says: '"Chưa chạy" và "Đã khoá" cùng một dấu.'
           root: page
           verdict: fixed
         - shape: locked-out
-          law: "contexts/ui/components/button.md"
-          says: "Nút mở trang khác không có mũi tên cuối."
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối.
           root: page
           verdict: fixed
         - shape: locked-out
-          law: "PROJECT-GALLERY-12"
-          says: "Chữ của phần trong hồ sơ tả thứ ảnh không có."
-          root: record
+          law: PROJECT-GALLERY-12
+          says: Chữ của phần trong hồ sơ tả thứ ảnh không có.
+          root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:30:40.204Z
+      shots:
+        intro.1440: e09540c5f59a6d0331bd676226c0e93dbd7c313b523098a02117ca92e1ecc2e3
+        intro.390: cf557958b1ad05bebc0a5f6d52150fe5e0bd183cc4f864e5a2393db36184a04e
+        locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
+        locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
+      findings: null

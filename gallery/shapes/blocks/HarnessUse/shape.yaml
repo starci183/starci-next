@@ -202,34 +202,49 @@ review:
         empty.390: 422ee9f0ada5fef90a55dd3bcda891bfb9356ff8d66fc0ab1aa41d4dc9363f54
       findings:
         - shape: attention
-          law: "contexts/ui/scale.md (scale.one-control-size)"
-          says: "Ô chọn \"Công cụ bạn dùng\" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông như một hàng tab thứ hai to hơn hàng chính."
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại
+            trên bản đó."
         - shape: attention
-          law: "PROJECT-GALLERY-12"
-          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          law: PROJECT-GALLERY-12
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390)
+            chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
         - shape: several
-          law: "contexts/ui/components/text.md"
-          says: "\"Xem cách sửa\" đứng riêng mà không có mũi tên, đọc như thêm một dòng của câu trên."
+          law: contexts/ui/components/text.md
+          says: '"Xem cách sửa" đứng riêng mà không có mũi tên, đọc như thêm một dòng của câu trên.'
           root: page
           verdict: fixed
         - shape: empty
-          law: "contexts/ui/components/empty-state.md"
-          says: "\"Bẫy thử agent\" mở trang khác mà không có mũi tên cuối."
+          law: contexts/ui/components/empty-state.md
+          says: '"Bẫy thử agent" mở trang khác mà không có mũi tên cuối.'
           root: page
           verdict: fixed
         - shape: attention
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Run Dec 21\" đọc thành một câu lệnh, ý là lần chạy gần nhất."
+          law: content.md
+          says: 'Bản tiếng Anh: "Run Dec 21" đọc thành một câu lệnh, ý là lần chạy gần nhất.'
           root: page
           verdict: fixed
         - shape: attention
-          law: "content.md"
+          law: content.md
           says: "Bản tiếng Anh: một thứ gọi là conditions rồi checks."
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:26:33.895Z
+      shots:
+        attention.1440: e850774612fac876f1fd84c3586e53dc5b462f2adf212b5403c663340e13c779
+        attention.390: 431c64dfee8e031d281a95e9f368b30461d1daf125f7bc4b400f9255df3efa4d
+        several.1440: f22f78fdaea6809f14c877d0f065aea5e62ecebfec677ff5d7ea9808fa026723
+        several.390: 149e6b7ca33021e0521d69e099ca05ffec0b6c29252fcbb5d8c9033ebf7de61e
+        empty.1440: 1d5919baf1a77c0079f9f90b879099ac104e6d742140867165cd2b08c0a32b8f
+        empty.390: 422ee9f0ada5fef90a55dd3bcda891bfb9356ff8d66fc0ab1aa41d4dc9363f54
+      findings: null

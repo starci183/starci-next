@@ -54,44 +54,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T09:57:48.677Z
+      at: 2026-12-24T20:30:16.393Z
       shots:
-        result.1440: d12fe87fa8d16d1fcd5a6a175dfc745013270745df80d7367801da4099358501
-        result.390: ed06bccaa04dbeedebf0e1151f929bf006bb1cc309cb7ecac65b375c3d14b036
-      findings: []
-    - n: 2
-      at: 2026-12-24T05:41:37.436Z
-      shots:
-        result.1440: 74782d982bee5689ea35beb1bcc94c977f782b60c994939e931a74889a79f114
-        result.390: 376830118984873573456078840cd99bbc4ba6aee0f3e8d8354f3026adece800
-      findings:
-        - shape: result
-          law: contexts/grammars/core/look.md
-          says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
-            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay
-            viền; thanh công khai đang được ghép tay thay vì dùng TopBar.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T10:58:27.978Z
-      shots:
-        result.1440: 73a2da2753b7726fab108d97fdc45711a2d2b0760b8dfbecfe50e8f211b1c152
-        result.390: 93f4903450afca39893988282f31b587f152b610028bea8a081d524279fbf759
-      findings:
-        - shape: result
-          law: contexts/ui/components/page-header.md
-          says: Tiêu đề trang là một Heading cỡ 18 trong thân, không phải tiêu đề của trang, với khoảng trống
-            lớn dưới thanh trên.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T12:23:40.413Z
-      shots:
-        result.1440: eeb2fbd11398c01e314022247dc0213c72e3ce8f1d6fb95b5cf0fda546ef8ee2
-        result.390: 33fa9627595f38d4f0b970d66b5ebf1346cd0f2981a237a6a83b7e50e87cda5a
-      findings:
-        - shape: result
-          law: "content.md"
-          says: "Các bằng chứng nối bằng dấu chấm phẩy rồi lại viết hoa."
-          root: page
-          verdict: fixed
+        result.1440: daa0fcb9f124023f2b691d73fc2a6b095107d2f7f026f8923fb958cde9b8bc32
+        result.390: c16ff7eb897de6b2ed5d0e733e5ec8b076dfbb8dd4a23cb93812444675a159a4
+      findings: null

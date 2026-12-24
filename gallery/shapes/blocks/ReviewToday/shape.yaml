@@ -127,7 +127,19 @@ review:
         first.390: 70ba08d4b7e7836fdab2c5ed73b55c1e2e0448e058b15a0ae12a940e2f3c0a85
       findings:
         - shape: due
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Overdue 2 days\", \"Reason for the revoke\" sai cách nói."
+          law: content.md
+          says: 'Bản tiếng Anh: "Overdue 2 days", "Reason for the revoke" sai cách nói.'
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:27:19.804Z
+      shots:
+        due.1440: 13192118f1221f72b878566dd7a257acddc4affcc9555680a15e1dcca98cb3d0
+        due.390: c4328ec607769d27ee8e11777981d2e1ae1f2565b9ea3a7d49a357a220430628
+        done.1440: 22eba7baaa3c000a58f723a2334356a3300822af31fb02fffd21090c1b82b3ce
+        done.390: c4022eb122dc0e78ab4752c530d5cf2779c08b3b9d24975a8cf3ccb0f49bea43
+        nothing.1440: 73338e305bc6fe9e3fbc44fb4d92f922c6ad5f33f8e7f3c40a92624fcf38f7b6
+        nothing.390: 90280a6bfd2ca6d4b159d95a3ea52a50f297e1d10ec0b0c798a5ec7a9f515812
+        first.1440: d594fb9c0998eb568a05d5e9be6dff118d90a09682217a08b0037193f075ff31
+        first.390: 70ba08d4b7e7836fdab2c5ed73b55c1e2e0448e058b15a0ae12a940e2f3c0a85
+      findings: null

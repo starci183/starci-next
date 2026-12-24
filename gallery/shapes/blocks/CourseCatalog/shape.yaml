@@ -144,13 +144,27 @@ review:
         guest.390: 6686644c8e3572834705d50f53cd411463dbbf207024977b5ac84bf08c9507b7
       findings:
         - shape: lessons
-          law: "PROJECT-GALLERY-12"
-          says: "Thuật ngữ trên bản đồ là tiếng Việt trong khi hợp đồng đòi từ người làm nghề dùng."
-          root: sample
+          law: PROJECT-GALLERY-12
+          says: Thuật ngữ trên bản đồ là tiếng Việt trong khi hợp đồng đòi từ người làm nghề dùng.
+          root: page
           verdict: fixed
         - shape: lessons
-          law: "LAYOUT-8"
-          says: "Hàng \"Sắp có\" nằm trên nền trắng khi có bài mở, trơ khi không có."
+          law: LAYOUT-8
+          says: Hàng "Sắp có" nằm trên nền trắng khi có bài mở, trơ khi không có.
           root: grammar
           verdict: kept
-          why: "Hàng tự nói bằng chữ và thứ tự giữ nguyên; nền của nhóm là CSS của Grammar, đã ghi cho bản sau."
+          why: Hàng tự nói bằng chữ và thứ tự giữ nguyên; nền của nhóm là CSS của Grammar, đã ghi cho bản sau.
+    - n: 4
+      at: 2026-12-24T20:30:38.016Z
+      shots:
+        lessons.1440: 4c1ebde0f44e627a3fecffb4dc0067ddaf5a528956e1636e80c124fec3b5cf2c
+        lessons.390: f17632b448c859860635f69c8237ce606c7e285db4fdc4bdfd07b8029cb2f700
+        no-match.1440: a9451d655d7ca8870eb262c03d11718786b75bd55e33708d970532f4b750c2b8
+        no-match.390: 713e59f497a1c727f8b8ac032a7ef37a45c457279ad2e0886c5d87c314e4aa11
+        map.1440: f2bd1b768bcca48b502dfe0b8073acd99fa640d93957936ebd91490d864554af
+        map.390: 65d9c0fe0441f29d1160a4afbcd688533380f4dcb2990a12a8e04ff2486529f0
+        none.1440: 48d67e3649b37da4d0bd7eec34900fe661f422913afe8790ea2fdcd5ef121387
+        none.390: abe0ea5088326d92ba28460b3d3137b0f30791705144c5c00021affb040f1089
+        guest.1440: 020deb2da8f3690a4b593c644a2f75f3b0d05fe66d85af5ff6b43363fa9c7708
+        guest.390: 6686644c8e3572834705d50f53cd411463dbbf207024977b5ac84bf08c9507b7
+      findings: null

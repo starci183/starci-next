@@ -23,8 +23,8 @@ shapes:
     data: app/app-global-not-found-page-outside
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:55.189Z
@@ -32,3 +32,9 @@ review:
         outside.1440: b8497b9ac2f454cd61588ff40ba466f1df6b357f135afb7614d45fb93d6093cb
         outside.390: 5bbd7f5c28fc1058472fce4df34fa9705b4802be3397866fdd84774225e316e8
       findings: []
+    - n: 2
+      at: 2026-12-24T20:23:12.699Z
+      shots:
+        outside.1440: 8754c06ab9e50c2b275aee4e38d297879bef59a74b00e2b875bcc41e4a5721b1
+        outside.390: 681341ae74e3ac466d25b9b92a93a678be9a71e8a4f5976cfe4b8ef1d59bdc96
+      findings: null

@@ -38,31 +38,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T06:36:28.723Z
-      shots:
-        share.1440: c3c92fda896a2d2698a5e21083e6b3582d13e70bd82bb0e9c74fcc6cf9d30b0d
-        share.390: b6c7b8bd9b4f3643d2de8669ee2fb7c55672909984b003c0066180c17c56500f
-      findings: []
-    - n: 2
-      at: 2026-12-24T05:44:24.710Z
-      shots:
-        share.1440: d8e3c134df802af4f2c7619c07027bc1c835fd30713cce4a9b380e49f900cffc
-        share.390: ef429e81b25cbdabf0fe3a713c39b3f9f6fbe5472076f2c0443e26082027f1b1
-      findings: []
-    - n: 3
-      at: 2026-12-24T10:59:01.199Z
-      shots:
-        share.1440: be526255d08878cc0e18db03d8f8d2bc7c05e427bd482035e9b06eb664573b35
-        share.390: 022db1fee5daf95c74921aa0318b1685603124ac31279e7131a986e0b8ee5f86
-      findings: []
-    - n: 4
-      at: 2026-12-24T12:24:04.285Z
+      at: 2026-12-24T20:30:48.547Z
       shots:
         share.1440: 9541850a187bd42bfcf063d561fc7936f8842555a680dd80744209e559f8a1f0
         share.390: a781546e03ea5d4bb352850cd00bdba8c1034d9f31370373369360d95b385d27
-      findings:
-        - shape: share
-          law: "PROJECT-GALLERY-12"
-          says: "Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3."
-          root: sample
-          verdict: fixed
+      findings: null

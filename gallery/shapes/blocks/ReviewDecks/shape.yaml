@@ -152,18 +152,33 @@ review:
         empty.390: d01619078b894721f3bc1f381ae6da07bca1fd023eefa865f97418b211cb1717
       findings:
         - shape: list
-          law: "contexts/ui/components/list-table.md"
-          says: "Ở 1440 ô \"Mọi lộ trình\" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ trong một Cluster riêng nên hàng lọc của Grammar không xếp được."
+          law: contexts/ui/components/list-table.md
+          says: Ở 1440 ô "Mọi lộ trình" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab
+            còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ
+            trong một Cluster riêng nên hàng lọc của Grammar không xếp được.
           root: page
           verdict: open
-          why: "Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
+            sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó.
         - shape: list
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Overdue 2 days\", \"Reason for the revoke\" sai cách nói."
+          law: content.md
+          says: 'Bản tiếng Anh: "Overdue 2 days", "Reason for the revoke" sai cách nói.'
           root: page
           verdict: fixed
         - shape: list
-          law: "content.md"
+          law: content.md
           says: "Một lộ trình có ba tên: Backend, Backend fullstack, Backend / Fullstack."
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:27:13.038Z
+      shots:
+        list.1440: 1773a48588466c6a5499e1acceda5b1704e38c2f868da53e6187f1a33e2f1b45
+        list.390: c97e59e2bdc0a44cf76ff1e86f49bce5641580bc4b0217e20eeff3b6cc91d0bb
+        just-added.1440: d94e3db464a8fe4869e62492d59a597114be8b88757be4042a18cf0411ebe06e
+        just-added.390: cb67117824a2308166937c5a990a767d1d45bc734ba81ee0ae1ad6dbdb029c26
+        none-added.1440: be0c0ac9449f10ab27961ad0feb0ca9c4ea0db5adff2472c0af877f9f5199b3d
+        none-added.390: 1d5559e4384dc9613d8f33525f141dea508f78b57f005772568cf02f952fc7fc
+        empty.1440: 51e194d3704a204570ee7c28981500cbccd6de471eafffa2d88cc8d5a221d45d
+        empty.390: d01619078b894721f3bc1f381ae6da07bca1fd023eefa865f97418b211cb1717
+      findings: null

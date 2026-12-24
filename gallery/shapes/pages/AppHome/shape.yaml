@@ -99,7 +99,13 @@ review:
         column.390: 57dd88b70842c0f191021ed6b879edb306afdc20e9b8f5d8f46bb5b794a4fc15
       findings:
         - shape: column
-          law: "PROJECT-GALLERY-12"
-          says: "Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3."
-          root: sample
+          law: PROJECT-GALLERY-12
+          says: Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3.
+          root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:30:50.667Z
+      shots:
+        column.1440: a5ac97ac92b4b62aa8c7635e81c9bf44e01101b6349d2c6a7dafc99955c6f090
+        column.390: 57dd88b70842c0f191021ed6b879edb306afdc20e9b8f5d8f46bb5b794a4fc15
+      findings: null

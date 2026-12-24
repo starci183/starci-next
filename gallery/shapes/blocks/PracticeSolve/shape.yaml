@@ -275,23 +275,46 @@ review:
         solution-open.390: 1c210c3100f4e78ca214c0f9f2f78a5f0afbe6a932e0cc03de2514f32bffe455
       findings:
         - shape: judged
-          law: "LAYOUT-8"
-          says: "Danh sách Kết quả ở 390 nằm trong thẻ trắng, các khối mã có viền lồng bên trong, còn ở 1440 và ở hình Accepted 390 thì trần trên nền; hàng Gợi ý cũng trần trên nền xám ở 1440 mà thành thẻ trắng ở 390. Một thứ phải giữ một hình ở mọi khổ."
+          law: LAYOUT-8
+          says: Danh sách Kết quả ở 390 nằm trong thẻ trắng, các khối mã có viền lồng bên trong, còn ở 1440 và
+            ở hình Accepted 390 thì trần trên nền; hàng Gợi ý cũng trần trên nền xám ở 1440 mà thành
+            thẻ trắng ở 390. Một thứ phải giữ một hình ở mọi khổ.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên danh sách và hàng Gợi ý đứng trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."
+          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên danh sách và hàng Gợi ý đứng
+            trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."
         - shape: solving
-          law: "PROJECT-GALLERY-12"
+          law: PROJECT-GALLERY-12
           says: "Cùng một bài mà ba trang kể ba chuyện: trạng thái, số test và bài tiếp theo không khớp."
-          root: sample
+          root: page
           verdict: fixed
         - shape: submissions
-          law: "content.md"
-          says: "Bản tiếng Anh ghi ngày kiểu ngắn, khác mọi trang."
+          law: content.md
+          says: Bản tiếng Anh ghi ngày kiểu ngắn, khác mọi trang.
           root: page
           verdict: fixed
         - shape: judged
-          law: "content.md"
-          says: "Một test có hai tên: \"test 2\" và \"Ví dụ 2\"."
+          law: content.md
+          says: 'Một test có hai tên: "test 2" và "Ví dụ 2".'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:30:44.449Z
+      shots:
+        solving.1440: 2ad860abb716f3f5bca998f4f48dd1b083e29c6723e215e3cffb3c591ad9f67c
+        solving.390: 5f85e77df04b839992dad465187211c3c021096ffb846c75e63bf691f5baaa12
+        judged.1440: 8bdb4b47501818a0c47b7c873a4cced010d0fee46370bc8c19cf3683fdd97ddf
+        judged.390: c148d249e2b532d40fa0dae0ba882e88630cae0a76ccbeb7530e466bcdd1f806
+        will-not-compile.1440: 7043019e3bcd32f3aca13a365e88841e4ff035ff3be637e382d57f7ceb600f4c
+        will-not-compile.390: 7282a02b52dbe49d64d3250179c162dce7f7011a0b10a7e1ec4f8b84cd556cfc
+        accepted.1440: 9c1b62156ccdff388dfdda85711407bd4e22252c5d564cbf1d48f150e70f3658
+        accepted.390: 2965aaabeb5dab839e0e70727dd8e859984fa71f85aa3fe58361aaf49b9d27a8
+        submissions.1440: 14b3e68b8b0da4b50c6fbe7d92f0c990c7ea6bf16e2626bcd5df3efa7926e4b2
+        submissions.390: 7e39c9d1a0dade66bc17f96ed934b2014595d7fb3f9c0304de21c884465cdfdd
+        submissions-empty.1440: 13caafbd78e6acb809c73dabb09ac7763e13a667b4725149716e8126cff67381
+        submissions-empty.390: f0aad658ad61a19b09ea24b3de20451d6406ef99df3dfac14974e43d9d3f3a1c
+        solution-locked.1440: 857931bfa30dafb2c72d6d55bd62989d2ff7fe9e157d110b3943361674803d95
+        solution-locked.390: 95aaaa57969032380b2062cbb7a6081604106986fcb73539aa6fe4b81b7a789f
+        solution-open.1440: a2a9d2f40f6187570a2b5812b351df379fb529ba2062ae741dd92b9f85424004
+        solution-open.390: 1c210c3100f4e78ca214c0f9f2f78a5f0afbe6a932e0cc03de2514f32bffe455
+      findings: null

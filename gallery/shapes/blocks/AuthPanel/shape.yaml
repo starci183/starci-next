@@ -185,19 +185,32 @@ review:
         sent.390: 30cdea0f34ee3dc1eaa69e9f047b207d280981ea2e07d6b4c9e5b856ff4d1a68
       findings:
         - shape: sign-up
-          law: "CTA-2"
-          says: "Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được."
+          law: CTA-2
+          says: "Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
+            nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được."
           root: page
           verdict: open
           why: "Chờ chủ dự án: chưa có trang điều khoản và trang quyền riêng tư để dẫn tới."
         - shape: sign-in
-          law: "contexts/ui/scale.md (scale.one-control-size)"
-          says: "Ở 1440 nút Google và GitHub cao 42, ô nhập và nút chính cạnh đó cao 40."
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ở 1440 nút Google và GitHub cao 42, ô nhập và nút chính cạnh đó cao 40.
           root: grammar
           verdict: open
           why: "Gốc ở Grammar: SocialSignIn, ghi ở GRAMMAR-FINDINGS-NEXT mục 13, chờ lane Grammar."
         - shape: sign-up
-          law: "FIELD-3"
-          says: "Các ô cách nhau 12, đúng ra là 24."
+          law: FIELD-3
+          says: Các ô cách nhau 12, đúng ra là 24.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:22:40.916Z
+      shots:
+        sign-in.1440: fa8d07a7914aff874e01a9e02912bd20719f903be5f4634a1f2a4f475c554ff5
+        sign-in.390: d6db469a35bb83fe11d2fb37c06107f6b7c4470977777993895d846716401af4
+        sign-up.1440: 78a6910291630aa669dc6329f6f2920d14638774847307ecb1b3be7451100879
+        sign-up.390: a078fb9ca212ea7b54edc220d08c525d11bfc51c34cb83e88d10ea57da99323e
+        forgot.1440: a327875c1d5e89250d227ad4f78310734a436b48116caa7d2a5b89c2cc0e2c2a
+        forgot.390: a222aa31314dbfc7a254aa6ba8db9e9445837cb0062183056a33cd9e29df79ae
+        sent.1440: fec9c139cd16d0e21ce3b3c29c0e83312c8c6d49c15d6a9f779f96a871c8d75c
+        sent.390: 30cdea0f34ee3dc1eaa69e9f047b207d280981ea2e07d6b4c9e5b856ff4d1a68
+      findings: null

@@ -83,12 +83,18 @@ review:
         page.390: 29c1e3089e63844f5b4bc4aa6a073343063f9521ac3f5eae25a2d869dbbd00bc
       findings:
         - shape: page
-          law: "PROJECT-GALLERY-12"
+          law: PROJECT-GALLERY-12
           says: "Cùng một bài mà ba trang kể ba chuyện: trạng thái, số test và bài tiếp theo không khớp."
-          root: sample
+          root: page
           verdict: fixed
         - shape: page
-          law: "content.md"
+          law: content.md
           says: "Bản tiếng Anh: câu về thứ tự học không tự nhiên."
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:31:06.581Z
+      shots:
+        page.1440: 093ad1539c46a0a206170b5114882673fdcf4e0e513743d974cebc9927414718
+        page.390: 4a678ae297f3282039a5b9210a1d8657950efdaad11607667d22d71addff46f4
+      findings: null

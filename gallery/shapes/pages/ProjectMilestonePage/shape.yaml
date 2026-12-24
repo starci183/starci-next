@@ -74,17 +74,25 @@ review:
         milestone.390: f992d9bceb7d710082128f0eb7086bedc36b3af0d1461ed52f1a5429a0c2efb6
       findings:
         - shape: milestone
-          law: "content.md"
-          says: "Đầu trang ghi 1/3 concept còn danh sách có 4; lý do nằm lẫn trong một dòng nối bằng dấu chấm giữa."
+          law: content.md
+          says: Đầu trang ghi 1/3 concept còn danh sách có 4; lý do nằm lẫn trong một dòng nối bằng dấu chấm
+            giữa.
           root: page
           verdict: fixed
         - shape: milestone
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Pending\" cho thứ chưa ai gửi; không đạt có ba cách nói trên các trang nối nhau."
+          law: content.md
+          says: 'Bản tiếng Anh: "Pending" cho thứ chưa ai gửi; không đạt có ba cách nói trên các trang nối
+            nhau.'
           root: page
           verdict: fixed
         - shape: milestone
-          law: "content.md"
-          says: "Bản tiếng Anh: chú giải \"CI GitHub has not confirmed\" sai trật tự từ."
+          law: content.md
+          says: 'Bản tiếng Anh: chú giải "CI GitHub has not confirmed" sai trật tự từ.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T20:29:50.254Z
+      shots:
+        milestone.1440: 3f7a2ed54802c83c00aa0a783d43c3b634b7b18f438abde49b813460543f07dc
+        milestone.390: 2c980aa6940953cd7ccf0a45bc09928850d66e93be9cf86c9eab0453000a0730
+      findings: null

@@ -84,54 +84,7 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T09:57:37.602Z
-      shots:
-        card.1440: d0326b39575f867ce1850651853f9645d56602697b040ea74a61449b52305f75
-        card.390: 181f52ac0f37c1c400222f13e1b70e77785f57b888d88593de2425bb2684e8bd
-        summary.1440: 4f2283c922a8c026ef395497e9d05e0a82a7889eb8b7ec123b8f34d1aca4c1f7
-        summary.390: f332a2175f8da57f28355aa5d97d9f0faf2b0b3654d1df586d734abcd2fb4399
-        empty.1440: 9abc53b0c25a96ffb096eb07533065d39ebd17bb7ec1b50bd7ff696670c01f73
-        empty.390: c4675c9d6d188eb9121ed30ad2eeabedf85b13a4d3073ad2b7ea06ab917a5707
-      findings: []
-    - n: 2
-      at: 2026-12-24T05:41:30.238Z
-      shots:
-        card.1440: 0a50cba634df4ce9fc997ac7ccff9dcf1b0713afca12c8cde50513915c1637cc
-        card.390: b38c7e715fcbf46c5685a3e5fc2fad7c7e88aafaee04e75621e337ee795a9faf
-        summary.1440: bbb2f60c6520e8fcd50b004a4ae709baa1e12611fd9d754bfdcf1421c78f55fd
-        summary.390: b97c06e319ba8958f74f6b6b838ff18c4bb288e39fc4ec1a1e4dcd2e9d87d6f8
-        empty.1440: 8929e37a527c087353ae4c603689d0af56add40858a7d48df5cf0bef52ec0270
-        empty.390: dcc7abfa124cba648a66aded6379564179e53cc4d6efe3d190cd09eb524b61db
-      findings:
-        - shape: summary
-          law: contexts/ui/content.md
-          says: Câu tổng kết ghi "Mục tiêu 1/10 xong" khi mới ôn 1 trên 10 thẻ (1440 và 390), nên đọc như mục
-            tiêu đã đạt mà con số lại nói chưa. Chữ "xong" chỉ dùng khi đủ; ở đây nói đã ôn 1 trên
-            10 thẻ của mục tiêu và hết thẻ đến hạn.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T10:58:21.230Z
-      shots:
-        card.1440: 0f50e4fb3965af19b7331c072e584ca3b7d16472082e50de1fd3b08297fa0150
-        card.390: 3c6f60305bf72e75b4654fb2a220d566574d8d09248edea590b931de7d7b4164
-        summary.1440: db56e969cc7be7a015d558f37372007388b797e410109a6fc4985f34a02e9c59
-        summary.390: 3f8f25671336a1b5f0b4fb317d34e29962e277910cfd7de186dfd764ceb5f4d7
-        empty.1440: d80e804a1355fde3e20e6bdc0becd399c78b9039fc15cc241896679fad47a203
-        empty.390: 90928f0a3faa80d65016fdba922ba6e3c44bb1cf969283ad5d1251cd48a4441f
-      findings:
-        - shape: card
-          law: contexts/ui/components/text-field.md
-          says: Lời hướng dẫn nằm trong ô nhập, gõ một chữ là mất.
-          root: page
-          verdict: fixed
-        - shape: empty
-          law: contexts/ui/components/empty-state.md
-          says: Nút "Chọn bộ thẻ" dẫn sang trang khác mà không có mũi tên cuối.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T12:23:34.924Z
+      at: 2026-12-24T20:30:09.613Z
       shots:
         card.1440: 7a22ad41e1bc48c87b9c43452348833fced7b61cb1ebf70b246ebddadc2c35d3
         card.390: 5419ba99e36c5ce17e28dfe721ccb5a824f1e665d4f253ea88d1bab8a5737009
@@ -139,4 +92,4 @@ review:
         summary.390: 4f4546ce4c13345ddc7361ceca30dda345bcb53b017f35f2fc98034b629c690e
         empty.1440: 7768b8d7748c11a642fae2af9186c759441234253f64375081d750e831cb4ed5
         empty.390: bac69e67edacb73b71a3386d44032e0cf90d7d890945a1e062766fbac5f5dad9
-      findings: []
+      findings: null

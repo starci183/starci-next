@@ -133,7 +133,14 @@ review:
         column.390: 2b33aeae5b765a0f10728294a8157b338cbf06b59b2963806d1c10ef08203d33
       findings:
         - shape: column
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Pending\" cho thứ chưa ai gửi; không đạt có ba cách nói trên các trang nối nhau."
+          law: content.md
+          says: 'Bản tiếng Anh: "Pending" cho thứ chưa ai gửi; không đạt có ba cách nói trên các trang nối
+            nhau.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:29:48.025Z
+      shots:
+        column.1440: 562e6a9922f7421a87f781e4a42a3115ba313bf2f156c66eb3e5ca3592a2f96f
+        column.390: 2b33aeae5b765a0f10728294a8157b338cbf06b59b2963806d1c10ef08203d33
+      findings: null

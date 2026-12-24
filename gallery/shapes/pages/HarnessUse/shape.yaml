@@ -168,24 +168,37 @@ review:
         empty.390: 7577da433d9bd1a7ce939b832a7e42a6cafbb527480db992afc2c266871b01f2
       findings:
         - shape: use
-          law: "contexts/ui/scale.md (scale.one-control-size)"
-          says: "Ô chọn \"Công cụ bạn dùng\" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông như một hàng tab thứ hai to hơn hàng chính."
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại
+            trên bản đó."
         - shape: use
-          law: "PROJECT-GALLERY-12"
-          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          law: PROJECT-GALLERY-12
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390)
+            chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
         - shape: empty
-          law: "contexts/ui/components/empty-state.md"
-          says: "\"Bẫy thử agent\" mở trang khác mà không có mũi tên cuối."
+          law: contexts/ui/components/empty-state.md
+          says: '"Bẫy thử agent" mở trang khác mà không có mũi tên cuối.'
           root: page
           verdict: fixed
         - shape: use
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Run Dec 21\" đọc thành một câu lệnh, ý là lần chạy gần nhất."
+          law: content.md
+          says: 'Bản tiếng Anh: "Run Dec 21" đọc thành một câu lệnh, ý là lần chạy gần nhất.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:29:11.348Z
+      shots:
+        use.1440: dab0642e1b7af4bbbcd4f745b8ed42ba5e8bb35053e65e6d8cd615e7fca4f9b3
+        use.390: a5154621989338ccab8fc61b621d919605d6c042c649028a4f7f3503bc7bad1d
+        empty.1440: e1a662a801e2425dcb794bc5aee74997b9b27ef231b53b2e2c1863334ed1f3c8
+        empty.390: 7577da433d9bd1a7ce939b832a7e42a6cafbb527480db992afc2c266871b01f2
+      findings: null

@@ -123,17 +123,29 @@ review:
         forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
       findings:
         - shape: pending
-          law: "content.md"
-          says: "Lịch sử ghi \"20/12\" cạnh thẻ ghi \"24 thg 12, 2026\": hai kiểu ngày trên một trang."
+          law: content.md
+          says: 'Lịch sử ghi "20/12" cạnh thẻ ghi "24 thg 12, 2026": hai kiểu ngày trên một trang.'
           root: page
           verdict: fixed
         - shape: pending
-          law: "HIERARCHY-6"
+          law: HIERARCHY-6
           says: "Bản tiếng Anh: dòng tiếng Việt đứng trước, màu đen, dòng của người đọc nằm dưới màu xám."
           root: page
           verdict: fixed
         - shape: pending
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Overdue 2 days\", \"Reason for the revoke\" sai cách nói."
+          law: content.md
+          says: 'Bản tiếng Anh: "Overdue 2 days", "Reason for the revoke" sai cách nói.'
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:27:15.293Z
+      shots:
+        pending.1440: 2384185e8b236d3ff22d391a2909620d2dfc59f41710ebc0662336f205b1a146
+        pending.390: 866e4d0383bef4324b236a5e878d4a2346365cd6c517b7fb8dd7efe60772fca0
+        verified.1440: 06f312cc5e95c3493aa8ce64f18c085a7aa1db7c2f1423384edf7f5a490d6006
+        verified.390: 9337e15c3d7ee3e94d74252a906d4ea448d0453e11517dace5df62884b1e6b70
+        missing.1440: a61cafc259450b97800dd86c836b22c0109280ac22e85dfbec5ef21aba08f7ba
+        missing.390: a59f12bb1af92a83825fa1b69296865bc1eb7d21a0de4fea2df216707c1e5cfd
+        forbidden.1440: 8218e930412e3458f463e71c7bc79436936b46243003a4af8dd38a61a377e0b4
+        forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
+      findings: null

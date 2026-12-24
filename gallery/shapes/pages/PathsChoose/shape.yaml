@@ -66,18 +66,25 @@ review:
         cards.390: c66346b17dee2d25eda490f708999128cf8e34026e694e464cd74fe6201971c5
       findings:
         - shape: cards
-          law: "RESPONSIVE-1"
+          law: RESPONSIVE-1
           says: "Năm thẻ trong bốn cột: thẻ thứ năm đứng một mình cạnh một khoảng trống rộng ba cột."
           root: page
           verdict: fixed
         - shape: cards
-          law: "LAYOUT-7"
-          says: "Chip \"Đang theo\" sát tiêu đề thẻ 4 px; bản tiếng Anh chip rơi xuống dưới và đẩy chữ của riêng thẻ đó."
+          law: LAYOUT-7
+          says: Chip "Đang theo" sát tiêu đề thẻ 4 px; bản tiếng Anh chip rơi xuống dưới và đẩy chữ của riêng
+            thẻ đó.
           root: grammar
           verdict: open
-          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
         - shape: cards
-          law: "content.md"
-          says: "Bản tiếng Anh: \"StarCi orders\" đọc thành đặt mua."
+          law: content.md
+          says: 'Bản tiếng Anh: "StarCi orders" đọc thành đặt mua.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T20:29:24.249Z
+      shots:
+        cards.1440: ee4be24116c19c2219413e140323edc5e85f01745cede2017923ce501c522a55
+        cards.390: 010c8ad0329944a2ebd5af2e8211405897e6aa36621084531ad7b2bd80168595
+      findings: null

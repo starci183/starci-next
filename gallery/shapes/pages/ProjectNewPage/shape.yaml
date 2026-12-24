@@ -79,13 +79,21 @@ review:
         created.390: c646618e398bce935b26312f2b7609d636d668fb1d10c3533f96b6fc00b6d302
       findings:
         - shape: created
-          law: "content.md"
-          says: "Nói bí mật CI \"chỉ hiện một lần\" trong khi nó luôn bị che và chỉ chép được."
+          law: content.md
+          says: Nói bí mật CI "chỉ hiện một lần" trong khi nó luôn bị che và chỉ chép được.
           root: page
           verdict: fixed
         - shape: created
-          law: "LAYOUT-7"
-          says: "Ở 390 đầu trang co lại cho vừa màn hình, tiêu đề mục dính lên tiêu đề trang."
+          law: LAYOUT-7
+          says: Ở 390 đầu trang co lại cho vừa màn hình, tiêu đề mục dính lên tiêu đề trang.
           root: grammar
           verdict: open
-          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
+    - n: 2
+      at: 2026-12-24T20:29:52.413Z
+      shots:
+        form.1440: c4917d7642405858199839da8f935dbe4ea86fd742b6a23be36e4864f24a1c98
+        form.390: 1381c873480b318871b468320a60d401d3324a3d067f45402acd7d3879df4738
+        created.1440: dd45afb239396369ca6731f6d4600704d9df7e019af5ba34f3a04661c8a718c4
+        created.390: 31a227227058a20c6e0bb984d601174566c18eeadbcc8d134bcd252beeafaede
+      findings: null

@@ -20,7 +20,8 @@ parts:
   probe-row:
     title: hàng kiểm tra từ server, nút Chạy kiểm tra
   machine-row:
-    title: "hàng máy của bạn: đang nối, hoặc lần nối gần nhất, nút Quản lý máy; chưa có máy thì nút là Kết nối máy"
+    title: "hàng máy của bạn: đang nối, hoặc lần nối gần nhất, nút Quản lý máy; chưa có máy thì nút là
+      Kết nối máy"
   secret-row:
     title: hàng bí mật CI, nút Đổi bí mật CI có hỏi lại
   folds:
@@ -30,7 +31,8 @@ parts:
   connect-steps:
     title: bốn bước nối repo xếp dọc, bước Repo mang nút Kết nối repo, và câu về token OIDC
   new-secret:
-    title: "tiêu đề Bí mật cũ đã hết dùng được, lời dặn chép ngay và nơi lưu, ô bí mật che chữ có nút sao chép"
+    title: tiêu đề Bí mật cũ đã hết dùng được, lời dặn chép ngay và nơi lưu, ô bí mật che chữ có nút sao
+      chép
 shapes:
   connected:
     title: Đang chứng minh
@@ -208,54 +210,69 @@ review:
         just-rotated.390: 9120f92b6625b652c6ece4a3477aef1ac8447b5ec46b355c0a1a81e799ae94cf
       findings:
         - shape: just-rotated
-          law: "contexts/grammars/core/look.md"
-          says: "Hàng đang được rê chuột (\"3. Chịu tải\" ở 1440) tô nền xám gần trùng màu đường ray trống của thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất."
+          law: contexts/grammars/core/look.md
+          says: Hàng đang được rê chuột ("3. Chịu tải" ở 1440) tô nền xám gần trùng màu đường ray trống của
+            thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho
+            bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: just-rotated
-          law: "content.md"
-          says: "Nói bí mật CI \"chỉ hiện một lần\" trong khi nó luôn bị che và chỉ chép được."
+          law: content.md
+          says: Nói bí mật CI "chỉ hiện một lần" trong khi nó luôn bị che và chỉ chép được.
           root: page
           verdict: fixed
         - shape: connected
-          law: "content.md"
-          says: "Trang không nói máy đã nối hay chưa: đầu trang mời cập nhật kết quả từ máy, hàng máy lại mời kết nối."
+          law: content.md
+          says: "Trang không nói máy đã nối hay chưa: đầu trang mời cập nhật kết quả từ máy, hàng máy lại mời
+            kết nối."
           root: page
           verdict: fixed
         - shape: connected
-          law: "contexts/ui/components/menu.md"
-          says: "\"Gỡ repo\" là nút đỏ to thứ hai trong hàng, nổi hơn nút chính của trang."
+          law: contexts/ui/components/menu.md
+          says: '"Gỡ repo" là nút đỏ to thứ hai trong hàng, nổi hơn nút chính của trang.'
           root: page
           verdict: fixed
         - shape: connected
-          law: "contexts/ui/components/identity-mark.md"
-          says: "Số thứ tự milestone gõ tay vào tiêu đề hàng."
+          law: contexts/ui/components/identity-mark.md
+          says: Số thứ tự milestone gõ tay vào tiêu đề hàng.
           root: page
           verdict: fixed
         - shape: just-rotated
-          law: "contexts/ui/components/alert.md"
-          says: "Thông báo là một tiêu đề ba câu, bốn dòng ở 390, không có phần mô tả."
+          law: contexts/ui/components/alert.md
+          says: Thông báo là một tiêu đề ba câu, bốn dòng ở 390, không có phần mô tả.
           root: page
           verdict: fixed
         - shape: not-connected
-          law: "content.md"
+          law: content.md
           says: "Một việc có ba động từ: kết nối, gắn, gỡ repo; câu này có dấu chấm, câu dưới không."
           root: page
           verdict: fixed
         - shape: connected
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Milestone 3\" trên ba hàng đọc thành milestone thứ ba."
+          law: content.md
+          says: 'Bản tiếng Anh: "Milestone 3" trên ba hàng đọc thành milestone thứ ba.'
           root: page
           verdict: fixed
         - shape: connected
-          law: "RESPONSIVE-1"
+          law: RESPONSIVE-1
           says: "Bản tiếng Anh ở 390: nút lúc nằm cạnh lúc rơi xuống dưới tuỳ độ dài chữ."
           root: grammar
           verdict: open
-          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
         - shape: broken
-          law: "content.md"
-          says: "Bản tiếng Anh: \"2 requests all created\" sai ngữ pháp."
+          law: content.md
+          says: 'Bản tiếng Anh: "2 requests all created" sai ngữ pháp.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:26:57.042Z
+      shots:
+        connected.1440: fdcceea6b6fc75d0d77e21cf32cb680369ac5694576c30d8ef1819fb7e3baab8
+        connected.390: 8da11ca6ed11139c1ce18d9304a389f8b73c91bdc4ad991b2e2edf403e8ea0dc
+        broken.1440: 185ad371dc3ac22d8aaff729c8419dfafbba6e2edeebaac7652cf6dcb7ee44a6
+        broken.390: 4cb6eb450d7f2740b6be3d34618e15fd2dc8b543b451218a74d49a54e2447b27
+        not-connected.1440: a4bcb764c5575b8f5a24b38ce72471d38b846fc43a8ce28b488043f07a130597
+        not-connected.390: 7f2b2a575ccf793ff695068dcff14d0cbf7f547fa02aa52df8751010e2ee1a36
+        just-rotated.1440: bc23da284ac18bc2fb60384ae54ef8c729f5cdb7edff23e4a6a9b200016bbcfc
+        just-rotated.390: ada2018edeee0717bfa144f591758d26d94f3eac54374841ea0c38c074697be0
+      findings: null

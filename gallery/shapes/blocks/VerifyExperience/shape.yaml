@@ -53,60 +53,12 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T09:57:47.487Z
+      at: 2026-12-24T20:27:22.060Z
       shots:
-        verified.1440: 8dafa2308df6edc52e2492debe394c9d701d543cbf55a0ec5667e392da9028ca
-        verified.390: a3729d53fb34306e75f42dfba57cf4aa8e101427f55eadf3c4bebd6d81eac617
-        revoked.1440: 5e4fa11352438483e8bf7585a8cfa6cad35066c8a09c6aa51a7146671a7c51cc
-        revoked.390: 7fe9944b7b7acc778da076cb1d3acedcc749c9d7ba75ce5454db94e30ccb4986
-        unknown-code.1440: 1c0c416603a0d6b82155572c2a9cd300cde988d103e9bbf3a59672d139399201
-        unknown-code.390: 31eda8d48185a7c6a7e1aea883d177d757ad82c0f735ad2b1209ea49a6601bce
-      findings: []
-    - n: 2
-      at: 2026-12-24T05:41:00.466Z
-      shots:
-        verified.1440: aee5c9776c4be7ee3b3fb0564309a7593e78c3cc20981eb862728b94e28514b1
-        verified.390: 2d11053905ba46fda38a42a92a81f2ff95d845bcea54d4ca544f5191ccc4868d
-        revoked.1440: c0f61dc3889d2772ab05c5797939a8b30e7ea5c19778119023f11568a54e93a5
-        revoked.390: e88b0793e9df8e705ed37d5ca8178c482fa78e127b6aa806901af0611ec740fd
-        unknown-code.1440: aeea5aca7f5bbf51c6cc937e0e900316dd4dc4d0d756cfa68ddd5541f0f1f806
-        unknown-code.390: 08b763c50e61eb20a56a3efe268724c180cbd8fe22cd129ce2d7e385d305b24e
-      findings:
-        - shape: verified
-          law: contexts/grammars/core/look.md
-          says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
-            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay
-            viền; thanh công khai đang được ghép tay thay vì dùng TopBar.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T10:57:40.972Z
-      shots:
-        verified.1440: 1df30fe5462e8aafe7a5cff1c369d9d6fb5c9f066e878561dd85b96b6d243e49
-        verified.390: ada1f73c51927c745b4a150d5ebc3c3224cc5a6c4fd345af45222a2f0ce7e9de
-        revoked.1440: f8da76a89e94cac9c6dd80d5575b060845eec4a7041cc30f1c10ee48c5eed694
-        revoked.390: 0bea0797be1cbd5bbb5aba5404b15ae92f912f3d88fc6f728af4660cc781c6b5
-        unknown-code.1440: 8e5e56127b43abd52b95571334d5287261244f2b93e07719e26c2895605d3349
-        unknown-code.390: 31b994d1c56f63ea4ea1f3c5a8e7802db91cbfa8c1c1c24038423d3537b72150
-      findings:
-        - shape: verified
-          law: contexts/ui/components/page-header.md
-          says: Tiêu đề trang là một Heading cỡ 18 trong thân, không phải tiêu đề của trang, với khoảng trống
-            lớn dưới thanh trên.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T12:22:57.062Z
-      shots:
-        verified.1440: 68c7d0265ffc4e7cffddfccf61782cc7de5e0f4d3893b1dfde544942eb974153
-        verified.390: dcbb380c8ee8ea787b14f29f3382684b99afd0dff4e11bec29f182a96be24fa3
-        revoked.1440: 06cf8177ac2b212c982241bf9c827e777a09913b2c746a9095e6c0a240125752
-        revoked.390: 594454bec69f8efa5dbd6960ea8a1d63947e3007e6bb52230cc6bff6af158d60
-        unknown-code.1440: 8e5e56127b43abd52b95571334d5287261244f2b93e07719e26c2895605d3349
-        unknown-code.390: 31b994d1c56f63ea4ea1f3c5a8e7802db91cbfa8c1c1c24038423d3537b72150
-      findings:
-        - shape: verified
-          law: "content.md"
-          says: "Các bằng chứng nối bằng dấu chấm phẩy rồi lại viết hoa."
-          root: page
-          verdict: fixed
+        verified.1440: f81959b04e7545f86d65a151e9b05e87c60b123d4554a55880ef60df2a2b1b91
+        verified.390: e29ec12ba545f2cac49541d84274c08b170e971109a946d877fe131b16813d2a
+        revoked.1440: fea3561ed11442781bce994fbe6c8665153be46c9c43a4c5af5025d4d78bf4d4
+        revoked.390: e8b6998ecb56ac7e67cc0c534dd341108c821f600a1b26d46f197e8ae138e965
+        unknown-code.1440: f54fd095fe270c8835af4e6045d4f014a1ab6b16a9bfeab205e10af69063cc3c
+        unknown-code.390: 979636a7265c8d531d1f37ec39d63fc2567f20a48c93338543e197de1706ea3c
+      findings: null

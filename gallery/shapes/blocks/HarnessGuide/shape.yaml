@@ -53,9 +53,10 @@ shapes:
     at: /harness/use/claude/hooks
     data: harness/harness-guide-all-pass
 considered:
-  - option: "Giữ nguyên dù soát ghi: Ở 390, ô \"Lệnh kiểm tra\" cắt giữa lệnh thành \"starci-relay harness doctor --t…l claude\", người đọc không thấy đủ lệnh mình sẽ chạy."
+  - option: 'Giữ nguyên dù soát ghi: Ở 390, ô "Lệnh kiểm tra" cắt giữa lệnh thành "starci-relay harness
+      doctor --t…l claude", người đọc không thấy đủ lệnh mình sẽ chạy.'
     chosen: true
-    why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."
+    why: CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -69,7 +70,15 @@ review:
         all-pass.390: d30290165f148504c27b57593716f486ee3ab3e692f592d78420dfdf4752743a
       findings:
         - shape: attention
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Run Dec 21\" đọc thành một câu lệnh, ý là lần chạy gần nhất."
+          law: content.md
+          says: 'Bản tiếng Anh: "Run Dec 21" đọc thành một câu lệnh, ý là lần chạy gần nhất.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T20:26:29.362Z
+      shots:
+        attention.1440: 9beb0719d174c68b5b22804185d9baa5392f54f7453119cfd15770ce0df6a466
+        attention.390: 75c6d79a7b3fbd204bd24943637819e7900e994c1cb1309a172bd20e5b6d0dbd
+        all-pass.1440: 994dfe8281047e93a94d2669a6aab6f94c19c0653a54738b3f3390ad56f8850f
+        all-pass.390: 2ee9cb53e6bd77dac6fa58744903679fc4dbcfd99b6a98fc0166110ac2a07196
+      findings: null

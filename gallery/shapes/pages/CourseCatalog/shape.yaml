@@ -70,13 +70,19 @@ review:
         page.390: ab565867af15626e963a3e71c57af6998cc50a541b008e2b6578674fbb04ed09
       findings:
         - shape: page
-          law: "PROJECT-GALLERY-12"
-          says: "Thuật ngữ trên bản đồ là tiếng Việt trong khi hợp đồng đòi từ người làm nghề dùng."
-          root: sample
+          law: PROJECT-GALLERY-12
+          says: Thuật ngữ trên bản đồ là tiếng Việt trong khi hợp đồng đòi từ người làm nghề dùng.
+          root: page
           verdict: fixed
         - shape: page
-          law: "LAYOUT-8"
-          says: "Hàng \"Sắp có\" nằm trên nền trắng khi có bài mở, trơ khi không có."
+          law: LAYOUT-8
+          says: Hàng "Sắp có" nằm trên nền trắng khi có bài mở, trơ khi không có.
           root: grammar
           verdict: kept
-          why: "Hàng tự nói bằng chữ và thứ tự giữ nguyên; nền của nhóm là CSS của Grammar, đã ghi cho bản sau."
+          why: Hàng tự nói bằng chữ và thứ tự giữ nguyên; nền của nhóm là CSS của Grammar, đã ghi cho bản sau.
+    - n: 2
+      at: 2026-12-24T20:31:02.157Z
+      shots:
+        page.1440: 8890e7d3b23c088f3fc441268cdfb353a44efce99f10f5497eed6e6b3657958b
+        page.390: e3f22414ce925667b1ee22c01f9a08115d6619eff88bd9e756aecf3d1e659be2
+      findings: null

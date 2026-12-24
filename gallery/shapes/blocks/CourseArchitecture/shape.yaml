@@ -62,12 +62,18 @@ review:
         architecture.390: c853774f947a56cd7c5085309f04e1eb83c2d27d7213dca8b13fc3359a59005c
       findings:
         - shape: architecture
-          law: "content.md"
-          says: "Chú thích lặp lại chú giải; chú giải bản tiếng Việt còn chữ \"Messages\"."
+          law: content.md
+          says: Chú thích lặp lại chú giải; chú giải bản tiếng Việt còn chữ "Messages".
           root: page
           verdict: fixed
         - shape: architecture
-          law: "PROJECT-GALLERY-12"
+          law: PROJECT-GALLERY-12
           says: "Bản tiếng Anh: một dịch vụ có hai tên trong sơ đồ và trong lời."
-          root: sample
+          root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:30:35.770Z
+      shots:
+        architecture.1440: ac7209ba11af66d485d0ab65dc22697e13b4a8b2281279d1517f9814ee6cb5c7
+        architecture.390: c0dd42421eac829daca66da1599d34c1fccc5782db8550d028fdbb3ab5f732ee
+      findings: null

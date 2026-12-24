@@ -66,58 +66,12 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:42.881Z
+      at: 2026-12-24T20:27:03.898Z
       shots:
-        ready.1440: a8dffafd6cf6bd353ca2cbc2e31b5a542de3c356a89e472ec7b9fa6ccc06cb53
-        ready.390: 4c50e15053350132a0b1db8ea9dc2b7cd159b3d7e088a1ad63b525bd36475615
-        ci-red.1440: e8d03bb0c079a7f38c00a03003d7a02710296cd6d7c8be3fe9830d8f4b81e0db
-        ci-red.390: 367fb8ff3731c4f5fc71d430618da5ac271b387c82e2105cf25d853bb26e9182
-        empty.1440: 6c42a72f5fa3683baef7bde8a8a07bb45444848e62fe51f5e7a05e52c997f77f
-        empty.390: b0de12eebefb259915936ffa55ca61be5dec350cce6196f9c79d89cf2df3cb4d
-      findings:
-        - shape: ci-red
-          law: contexts/ui/components/list-table.md
-          says: Ở 390 số concept của blog-api đứng bên phải còn hai hàng trên đứng dưới chữ; nay mọi hàng đặt
-            cùng một chỗ.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-23T09:57:46.409Z
-      shots:
-        ready.1440: 4f7d34323c8d57fcf2b981395314c4ad70e70fb957bf94613e9424641440c12b
-        ready.390: 0af870b1ae89761dd87f3bd860cb636bf1497fce26f500c2cb7a38a2f55e37ac
-        ci-red.1440: 5b6028a19daaf2d8331af6bb4322421f1bfcf649605c942bc8d0bc976fab69c0
-        ci-red.390: bec23fe3365b40a156a2958391acb68cf812e90466b5f89fbd86d6f7bfc51487
-        empty.1440: 6805013ab797dc17587146c581b9062da308da1ab7470c31ccedc90132bab07d
-        empty.390: 1807487a6ea05a5aab7150a0e90b7346959976527f612ffff69769eee238ce5f
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:33:22.957Z
-      shots:
-        ready.1440: 4d50d515f2bbfc3028b1e715a7a40fe938d2a039ba4924f69bb43174775ab121
-        ready.390: 4344eeebea69ad9a9c6a7db761c81dae613d6fb605b94e2c69ac0066efe16b94
-        ci-red.1440: 00e2865f713a1c33894f5448fc7abe4239727d7fd494a53b46bc1500eef18a1c
-        ci-red.390: d74a3d500f48b5fef2bdf86f2535274537d46fe77ca2c05b0b8913ec3ddbed47
-        empty.1440: 14b44762ad6431a9c83d3abce629508862217c1367a9753ad3ba7c99790619b6
-        empty.390: 2b03ea4ff3d3cb0c8d64dfcf491fa9076ad60f1f8dcc20660713230b5546b68c
-      findings: []
-    - n: 4
-      at: 2026-12-24T12:21:13.060Z
-      shots:
-        ready.1440: 10dc32bb68f2bf5b96fdd578082e1cbcffcdb68c4eb6abd2b0a301e12f1cdbbc
-        ready.390: e2268f9766c2694136ba1cb81fecaa69d11b39450ad0563e4f76cbac1ad21b65
-        ci-red.1440: a791558ab5df12184d00e29cb4b69e85aa845e08530fb6104284c52c419a57e9
-        ci-red.390: 409780d6b18bc5735b1ca9cbf161ab52a6e5ce938013fdffebaa174a2161d33d
+        ready.1440: 82aece870fca5095e64b5ad3d03eb512ab860071473c2ca0c29c3edb939e12f8
+        ready.390: 654b29c2e2d0b9cdcaa853a76d4cfdc32604bd009d228337b3e2d373643740bb
+        ci-red.1440: 745063c9620e477a6b7cf52e2391f091c9c2a2119130a8be70608cc9519c179c
+        ci-red.390: 0cc9d95189463f505ac0495fd044626ecd8c01a28a3d6e8c673573061328bc29
         empty.1440: 689fbd5094d45cac665f9d245c4db18955ba848e499381b6ece7f06ce6ba6467
         empty.390: 17c6fafaea728059be967bb69988483988b38f87825c022d3e5cee2f10178dc1
-      findings:
-        - shape: ready
-          law: "content.md"
-          says: "Cuối hàng là một cái tên trơ, không nói đó là milestone đang làm."
-          root: page
-          verdict: fixed
-        - shape: ready
-          law: "content.md"
-          says: "Bản tiếng Anh: \"In practice\" nghĩa là trên thực tế; \"Concepts practising\" thì concept không tự luyện."
-          root: page
-          verdict: fixed
+      findings: null

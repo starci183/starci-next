@@ -21,7 +21,8 @@ parts:
     place: open
   domains:
     title: Harness, Dự án
-    why: Mỗi phần là việc riêng có trang riêng; hàng đóng đã trả lời. Ôn tập và Luyện code đang ẩn như ở trang Học.
+    why: Mỗi phần là việc riêng có trang riêng; hàng đóng đã trả lời. Ôn tập và Luyện code đang ẩn như ở
+      trang Học.
     place: accordion
     answer: Tỉ lệ đã chứng minh, hoặc Cần Premium
     actions:
@@ -88,12 +89,18 @@ review:
         column.390: 09d1b8528ee3f8176afff0c25e69553ae53698231a71d16de53fe491fe59fab0
       findings:
         - shape: column
-          law: "content.md"
-          says: "Hàng \"Ôn tập\" và \"Luyện code\" báo việc cần làm trong khi hai phần đó đang ẩn khỏi thực đơn."
+          law: content.md
+          says: Hàng "Ôn tập" và "Luyện code" báo việc cần làm trong khi hai phần đó đang ẩn khỏi thực đơn.
           root: page
           verdict: fixed
         - shape: column
-          law: "content.md"
-          says: "Bản tiếng Anh: \"3 milestones\" cho ba mốc hoạt động, trong khi milestone là chặng của dự án."
+          law: content.md
+          says: 'Bản tiếng Anh: "3 milestones" cho ba mốc hoạt động, trong khi milestone là chặng của dự án.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:29:45.838Z
+      shots:
+        column.1440: 29750424988e4d8e94011ffd1a2243e93478c7c9ea8396dfd25ae7c4a5907c78
+        column.390: dd42a54c064830570d14f3cc15ef306df892dffabe1497cdb7ef2d687105140a
+      findings: null

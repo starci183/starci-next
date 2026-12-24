@@ -55,7 +55,13 @@ review:
         pattern.390: 42db658b7b1b0344d1cb537fcd6897597ae33f561cbf5740c086366323e9f2b0
       findings:
         - shape: pattern
-          law: "content.md"
-          says: "Bản tiếng Anh gọi StarCi mentor là người phỏng vấn; bản tiếng Việt lẫn chữ \"users\"."
+          law: content.md
+          says: Bản tiếng Anh gọi StarCi mentor là người phỏng vấn; bản tiếng Việt lẫn chữ "users".
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:22:58.459Z
+      shots:
+        pattern.1440: d65e16a89fc1005b9668b5b664616b7a95da25bbb7dff8c09f816cb4ee2ca541
+        pattern.390: 0c67e4bd68928199a615d98c587b2800b4819d14b458e05e4ee49c66048451fa
+      findings: null

@@ -8,9 +8,8 @@ parts:
   header:
     title: Đầu trang và các tab
     shows: dấu vết khu học và khóa, tên bài, dòng số liệu (service, số ca, số ca đã qua), bảy tab viên
-      thuốc trong một rãnh xám,
-      nút đi tiếp; nút có viền khi trang đang nhắc việc còn thiếu, khi lab chưa dựng xong ở trang
-      Cài đặt, hoặc còn ca chưa qua ở ca bình thường và ca sự cố
+      thuốc trong một rãnh xám, nút đi tiếp; nút có viền khi trang đang nhắc việc còn thiếu, khi lab
+      chưa dựng xong ở trang Cài đặt, hoặc còn ca chưa qua ở ca bình thường và ca sự cố
     why: Tên bài, tiến độ, tab trang và một lệnh đi tiếp. Lệnh đi tiếp chỉ tô đặc khi trang không còn
       việc nào đứng trước nó.
     place: frame
@@ -268,22 +267,30 @@ review:
         locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
       findings:
         - shape: split
-          law: "PROJECT-GALLERY-12"
-          says: "Bản tiếng Anh: sau \"you can\" là động từ quá khứ."
-          root: sample
+          law: PROJECT-GALLERY-12
+          says: 'Bản tiếng Anh: sau "you can" là động từ quá khứ.'
+          root: page
           verdict: fixed
         - shape: split
-          law: "ACCENT-5"
-          says: "\"Chưa chạy\" và \"Đã khoá\" cùng một dấu."
+          law: ACCENT-5
+          says: '"Chưa chạy" và "Đã khoá" cùng một dấu.'
           root: page
           verdict: fixed
         - shape: locked-out
-          law: "contexts/ui/components/button.md"
-          says: "Nút mở trang khác không có mũi tên cuối."
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối.
           root: page
           verdict: fixed
         - shape: split
-          law: "PROJECT-GALLERY-12"
-          says: "Chữ của phần trong hồ sơ tả thứ ảnh không có."
-          root: record
+          law: PROJECT-GALLERY-12
+          says: Chữ của phần trong hồ sơ tả thứ ảnh không có.
+          root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:31:04.358Z
+      shots:
+        split.1440: ad30541b23515ba76ce1daa70f3eba25f97b10bd541ca17a063c1de45f84972d
+        split.390: 16ac0831ca894b9309f1c5a78ce4a7f6bfab71576cfb952e6f50453e9d60752f
+        locked-out.1440: cc7c9637cc98552ff0242941b2a31978bb4ef78897f5469fcd1ba95289552f91
+        locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
+      findings: null

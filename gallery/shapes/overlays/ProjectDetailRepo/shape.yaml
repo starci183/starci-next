@@ -114,14 +114,28 @@ review:
         remove.390: 268ba2e8b1d660521b4781b86d070dfca5762a654aaaadfe70303cf5405aaaf6
       findings:
         - shape: editor
-          law: "CTA-5"
-          says: "Ở 390 hai nút xếp chồng thì \"Đổi repo\" nằm trên, \"Huỷ\" nằm cuối, ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất."
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Đổi repo" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440. Khi
+            xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
         - shape: remove
-          law: "CTA-4"
-          says: "Ở 390 nút đỏ \"Gỡ repo\" nằm trên, \"Huỷ\" nằm dưới. Hộp hỏi trước khi phá huỷ đặt lối thoát trước, nút đỏ sau cùng, ở mọi bề rộng."
+          law: CTA-4
+          says: Ở 390 nút đỏ "Gỡ repo" nằm trên, "Huỷ" nằm dưới. Hộp hỏi trước khi phá huỷ đặt lối thoát
+            trước, nút đỏ sau cùng, ở mọi bề rộng.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
+    - n: 3
+      at: 2026-12-24T20:27:45.316Z
+      shots:
+        editor.1440: a13a5d2932f0f485d929a0157f8acda795f21d87f259f051b28a429c4baed85e
+        editor.390: bc9d790b4b0287f9fa0e4b5f4a5491f6ca3dfc88cbeef49d928a66ed20a9826c
+        refused.1440: 45f435ff30a1de09e06bf53bff3708cd57a950bf5f0cc54e91f4bc1bdedbcb64
+        refused.390: 1a9230baf0dc21bb59c0f1bd4d1cd3646e0c2f7f0c049bb6d4db2e062c04add6
+        remove.1440: ff1642d57025e39b8b65fb555875ef25b78db9d2be7cc2830b4331c0e4573c03
+        remove.390: 78e7257f256226d1bddf577a9ad26b4d7f6c132b52c2e89341c29fbace563b74
+      findings: null

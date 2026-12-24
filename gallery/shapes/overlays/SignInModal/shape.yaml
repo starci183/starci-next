@@ -166,19 +166,32 @@ review:
         sent.390: dadbb529540486c3e93bdb98b778c10339c206cd6012c9f71ba0afbe5e1378c4
       findings:
         - shape: sign-up
-          law: "CTA-2"
-          says: "Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được."
+          law: CTA-2
+          says: "Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
+            nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được."
           root: page
           verdict: open
           why: "Chờ chủ dự án: chưa có trang điều khoản và trang quyền riêng tư để dẫn tới."
         - shape: sign-in
-          law: "contexts/ui/scale.md (scale.one-control-size)"
-          says: "Ở 1440 nút Google và GitHub cao 42, ô nhập và nút chính cạnh đó cao 40."
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ở 1440 nút Google và GitHub cao 42, ô nhập và nút chính cạnh đó cao 40.
           root: grammar
           verdict: open
           why: "Gốc ở Grammar: SocialSignIn, ghi ở GRAMMAR-FINDINGS-NEXT mục 13, chờ lane Grammar."
         - shape: sign-in
-          law: "PROJECT-GALLERY-12"
-          says: "Hồ sơ ghi hai tiêu đề trong hộp, tranh chỉ có một tên hộp."
+          law: PROJECT-GALLERY-12
+          says: Hồ sơ ghi hai tiêu đề trong hộp, tranh chỉ có một tên hộp.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:28:08.801Z
+      shots:
+        sign-in.1440: 23458eb59983b1f3187837f891e906750705fd6aac18056f36ba97f3389514ba
+        sign-in.390: 8be830ec892d2852323968f544bc3fea4b0b359dc61c1abee3f982dcc04e0405
+        sign-up.1440: 602c9696f5d4f39a42aedbda84941afe045ba26e9f860b2d79ebb10ca540cd19
+        sign-up.390: 0a9ae600919b713aa00cb7c5833852f23e5e612e99627c92f0b3ed2bb125926e
+        forgot.1440: 8f51b8532c606cb9232608c5476b41460c52d613dd89f1ab7e7b78c4a37feb53
+        forgot.390: a5bb75c1c3359812814fe5e82018b2a5810e2b965c777a2d779d392119ac327b
+        sent.1440: ad04963b9e5708c85de4b002fcdd67670b6f1f0c8fc3fd619245c906be121879
+        sent.390: dadbb529540486c3e93bdb98b778c10339c206cd6012c9f71ba0afbe5e1378c4
+      findings: null

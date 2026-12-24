@@ -103,28 +103,39 @@ review:
         guest.390: e8ec93386aab893df27ba81ca5cfc17a7817540c84e0b367e343c19f11eeadb8
       findings:
         - shape: cards
-          law: "RESPONSIVE-1"
+          law: RESPONSIVE-1
           says: "Năm thẻ trong bốn cột: thẻ thứ năm đứng một mình cạnh một khoảng trống rộng ba cột."
           root: page
           verdict: fixed
         - shape: none
-          law: "contexts/ui/components/empty-state.md"
-          says: "Trang trống chỉ có tiêu đề, không có câu nói vì sao trống."
+          law: contexts/ui/components/empty-state.md
+          says: Trang trống chỉ có tiêu đề, không có câu nói vì sao trống.
           root: page
           verdict: fixed
         - shape: cards
-          law: "LAYOUT-7"
-          says: "Chip \"Đang theo\" sát tiêu đề thẻ 4 px; bản tiếng Anh chip rơi xuống dưới và đẩy chữ của riêng thẻ đó."
+          law: LAYOUT-7
+          says: Chip "Đang theo" sát tiêu đề thẻ 4 px; bản tiếng Anh chip rơi xuống dưới và đẩy chữ của riêng
+            thẻ đó.
           root: grammar
           verdict: open
-          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
         - shape: cards
-          law: "content.md"
+          law: content.md
           says: "Một thứ có bốn tên trên một màn: mục tiêu, đích, goal, target."
           root: page
           verdict: fixed
         - shape: cards
-          law: "content.md"
-          says: "Bản tiếng Anh: \"StarCi orders\" đọc thành đặt mua."
+          law: content.md
+          says: 'Bản tiếng Anh: "StarCi orders" đọc thành đặt mua.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:26:40.105Z
+      shots:
+        cards.1440: a46ce11427de77d88f54a70d0d64d1c5aa7c4bf0291944007cb4882c70e318fe
+        cards.390: 9496a85d2b40d8e84f63782a4827e8e1a20ee9f7aa3bb84ca52f1b8f3d524034
+        none.1440: acf892435f7c8b3f11100ef0f2e0c3fdef2f8b75e6e888342d72fbd67ec7e6c3
+        none.390: 80e85f8f5cc16635b4f9f9dceea1fd5b5b1240b009695fdcc132727e8dce10a0
+        guest.1440: 1b8591e64e80cfd372ec2838fe65a420108de0001cb3fd67f840cdef51e73109
+        guest.390: 1655769e0a91c4f6743f2be52d1e2e1478a0b408c63463fbbe56b7e6cd063aa7
+      findings: null

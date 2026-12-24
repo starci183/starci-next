@@ -91,7 +91,19 @@ review:
         refused.390: a144824e0575d437c26f129470b4d2f6e86cd35fce987d368354e97616a3202c
       findings:
         - shape: choosable
-          law: "content.md"
-          says: "Bản tiếng Anh: \"How done is counted\" không phải câu người ta nói."
+          law: content.md
+          says: 'Bản tiếng Anh: "How done is counted" không phải câu người ta nói.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T20:27:39.523Z
+      shots:
+        choosable.1440: 8367c56a5164421adcbe239286ea410d8e476cd4295d450584f1f0cc1b3e0003
+        choosable.390: ca736df3d0e09fa89f4e728d1bbae28b9e4a6e1a3eb8c9acc74ce33ff258de08
+        guest.1440: 029398cdf1acdaa301496d259f1b2a85de357ed74b44ef566c7d8d581806ddf9
+        guest.390: 871274b375c0525a04928e40e9c1dc96a2f649d344ae5f48aab2e7e02b37c582
+        current.1440: 15685c46d50cf4fef3f0b16d5ad1aa839189f80bfe0db7f26af8e591511cafe0
+        current.390: 8d79d0ee963724e931b97582a9ef9ba826806f5dcf75ca6754a34e2c0a3582fd
+        refused.1440: d077b21c0abe13e6fb03ac2a3e5212299e27869b0dd0e33700c388a13abbcf19
+        refused.390: 8797f8237d2020e3724d5194c74b692c905672ef93f6a5c4929c35ffdfbea3a2
+      findings: null

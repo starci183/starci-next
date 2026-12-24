@@ -133,12 +133,20 @@ review:
         rows.390: ac00d7854b8182d87317fa32948f167b88755c5b57012e1f9635f2224ba8190d
       findings:
         - shape: work
-          law: "FLOW-2"
-          says: "Ngày và số gãy ở giữa: \"10 thg 12,\" rồi \"2026\" xuống dòng."
+          law: FLOW-2
+          says: 'Ngày và số gãy ở giữa: "10 thg 12," rồi "2026" xuống dòng.'
           root: page
           verdict: fixed
         - shape: work
-          law: "HIERARCHY-6"
+          law: HIERARCHY-6
           says: "Bản tiếng Anh: dòng tiếng Việt đứng trước, màu đen, dòng của người đọc nằm dưới màu xám."
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:30:07.440Z
+      shots:
+        work.1440: 04348399b7ffbee5173d5bbc15c64d8235c688696d9bc58facd846dd46103687
+        work.390: 351d5f6fafbe63a7692386db119425640bc93df12cee48d08a495271977373a3
+        rows.1440: d56209f50508356d808f277a7118bc6fba8bee99623bfa6fade2a6c2416dfd23
+        rows.390: ac00d7854b8182d87317fa32948f167b88755c5b57012e1f9635f2224ba8190d
+      findings: null

@@ -117,12 +117,22 @@ review:
         missing.390: 768eea293493be60aca491297066285404b37058040e84ab019b9c32a4a988d2
       findings:
         - shape: missing
-          law: "contexts/ui/components/page-header.md"
-          says: "Bộ thẻ không tồn tại lại mang tên trang danh sách, cả ở tiêu đề lẫn bước cuối đường dẫn."
+          law: contexts/ui/components/page-header.md
+          says: Bộ thẻ không tồn tại lại mang tên trang danh sách, cả ở tiêu đề lẫn bước cuối đường dẫn.
           root: page
           verdict: fixed
         - shape: deck
-          law: "content.md"
+          law: content.md
           says: "Một lộ trình có ba tên: Backend, Backend fullstack, Backend / Fullstack."
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:30:00.873Z
+      shots:
+        deck.1440: 471c12a66c6b1c74b7e10bbbefd260e0484888470b5f205bb78206568de8355d
+        deck.390: 05c70bf9901b73c3ce48343eb3727ef66e4c60780ec272f33442ca5234bfe52d
+        added.1440: 93cb893ba5dcd3bbbbf2d4e65ddab550ce42f118cf80fd785a828a07feaad607
+        added.390: f8f0d6a7b42bfdd8b2e7635a0c84d8e66ef42e1b3e0bdd7292552760e5d2f714
+        missing.1440: 5eb913539d2ea60ad6a66cb8da4c0ee2ba79a8ad995df55bc2fd718a6b0aada1
+        missing.390: 1778b52d50bf384edb0c030201d6805e35f7388917a0aad29485bad2ff6e24dd
+      findings: null

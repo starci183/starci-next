@@ -126,22 +126,34 @@ review:
         locked.390: 6f46cb39beb2b793d3b92578afaa3b919e3f5d9f5e2ae693f114984b7c965c6b
       findings:
         - shape: bound
-          law: "content.md"
-          says: "Repo đã kết nối mà tiêu đề vẫn mời \"Kết nối repo để chứng minh\"."
+          law: content.md
+          says: Repo đã kết nối mà tiêu đề vẫn mời "Kết nối repo để chứng minh".
           root: page
           verdict: fixed
         - shape: locked
-          law: "HIERARCHY-6"
-          says: "Hàng chặng bị khoá chỉ ghi \"0/2 · Chưa chạy\"; việc nó khoá nằm mãi dưới bảng."
+          law: HIERARCHY-6
+          says: Hàng chặng bị khoá chỉ ghi "0/2 · Chưa chạy"; việc nó khoá nằm mãi dưới bảng.
           root: page
           verdict: fixed
         - shape: running
-          law: "content.md"
-          says: "Bản tiếng Anh: \"Run Dec 21\" đọc thành một câu lệnh, ý là lần chạy gần nhất."
+          law: content.md
+          says: 'Bản tiếng Anh: "Run Dec 21" đọc thành một câu lệnh, ý là lần chạy gần nhất.'
           root: page
           verdict: fixed
         - shape: locked
-          law: "content.md"
+          law: content.md
           says: "Bản tiếng Anh: câu nói khi nào hướng dẫn mở viết ngược, khó hiểu."
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T20:23:14.738Z
+      shots:
+        running.1440: 7a8948ea4fcad879c9072539a1c4ff76cf527f6e1d9b2aa353051a88b5661f40
+        running.390: b0a6c3d4ee5cd4ee6848295a515af8c8c2a63e158ba427f29f7bd320e7195243
+        never-run.1440: e3bb8e1f90272b444403d7272080ad8637aeec5af0f8c63988c699ad65c8e42f
+        never-run.390: ccaa0adec74b238dbabe38d91c4fbd390e19673ca007632af7de0d5d84716f83
+        bound.1440: 319ef4ffaa63c0c1e1779c3048cc71c3cc878e9e175eceb44c4ff9669283fc55
+        bound.390: 2bb59c527acf58c535ef892945caa02becf8a8c868b1c45d2bce5d3c17ece5f7
+        locked.1440: 25980f376abac94c13a4530fd05c5a09437c9264989f816933d29ff08d69e4b3
+        locked.390: 13a1c10bd67addccd4f3168f0825f39b186319c69eddd519f43914a7a9802c11
+      findings: null

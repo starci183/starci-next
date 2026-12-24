@@ -46,3 +46,11 @@ review:
         invalid.1440: 6acf68a6d8b7d89d7214d6a2783f08828e5bb1631ee10a9f1b3eee0554b9d461
         invalid.390: 16f7fcd1460e62caf530d32044d1bd011ac96d87ac38d02dcf4fcfe85303646d
       findings: []
+    - n: 2
+      at: 2026-12-24T20:22:45.761Z
+      shots:
+        result.1440: f1a76d9864e9f83c45adefc6d829167d824f3aef01a457dd3a33e5fea7b840cc
+        result.390: 25ac2e8feedac0466e623666289e4b00baa9a8711f7611a45339f775fa30973e
+        invalid.1440: 5df57512de95581b9b8393ee75222bc3c25b2fc7178c4881924aef5369c0961d
+        invalid.390: 95b42fc912c43768069ff60b7355fbfde47c6636ecca5a4ccd4dfbc60f97da7a
+      findings: null

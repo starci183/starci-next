@@ -109,17 +109,23 @@ review:
         profile.390: b4441f2daaa857a115fa37acc971b92809028fba343b9e8298d25a3dafbf9136
       findings:
         - shape: profile
-          law: "FLOW-2"
-          says: "Ngày và số gãy ở giữa: \"10 thg 12,\" rồi \"2026\" xuống dòng."
+          law: FLOW-2
+          says: 'Ngày và số gãy ở giữa: "10 thg 12," rồi "2026" xuống dòng.'
           root: page
           verdict: fixed
         - shape: profile
-          law: "content.md"
-          says: "Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ \"Teacher\"."
+          law: content.md
+          says: 'Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ "Teacher".'
           root: page
           verdict: fixed
         - shape: profile
-          law: "content.md"
+          law: content.md
           says: "Bản tiếng Anh: câu về giới thiệu việc và điểm AI đọc sai nghĩa."
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T20:29:43.595Z
+      shots:
+        profile.1440: 80e63186ca64d0b58ca7d7cc77d4d6ecb81b3613d259d1c761e701b0284bccd2
+        profile.390: 3b05bffcfa4e8f1ec7f6d3874894850c6fdcca3df63a3ad4d063efba4c882794
+      findings: null

@@ -149,17 +149,29 @@ review:
         submit-passed.390: 4c09063b39cfa638a9bd704cc211355d45a88833d58e1ff935c5cf125eb74f64
       findings:
         - shape: submit
-          law: "content.md"
-          says: "Bản tiếng Anh dài và sai cách nói; bản tiếng Việt gọi repo mẫu là quà tặng."
+          law: content.md
+          says: Bản tiếng Anh dài và sai cách nói; bản tiếng Việt gọi repo mẫu là quà tặng.
           root: page
           verdict: fixed
         - shape: submit-passed
-          law: "content.md"
-          says: "Bản tiếng Anh dài và sai cách nói; bản tiếng Việt gọi repo mẫu là quà tặng."
+          law: content.md
+          says: Bản tiếng Anh dài và sai cách nói; bản tiếng Việt gọi repo mẫu là quà tặng.
           root: page
           verdict: fixed
         - shape: submit-passed
-          law: "HIERARCHY-6"
-          says: "Đã đạt rồi mà mục \"Cần đủ hai điều kiện trước khi chấm\" vẫn mở."
+          law: HIERARCHY-6
+          says: Đã đạt rồi mà mục "Cần đủ hai điều kiện trước khi chấm" vẫn mở.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:22:55.950Z
+      shots:
+        setup.1440: 5d309b1dd504822194a59f75a1d4bc1a9d4bd457564295abfc1cb77160796317
+        setup.390: 0837accd2f9ec1ee2395cf75c49a6569eec0fd20a37cdf9fcf7ecfc57cddd884
+        setup-built.1440: 5146a63eff457ba137498ce169e3059cca41725e11a9ecf7cc844a51593799ff
+        setup-built.390: 843204692b31af73eaa5879f1b658eb5245ac1fea351188f06679191c4ee019f
+        submit.1440: 08f4fda716fad24ac2b0786c01fd8c115a500ff238500f43ba26ee8d0c8b94f4
+        submit.390: a1ce02e74d719efa322b48ff7cd8bb1ccd535390e7a6a38b767f3a07cea19a3a
+        submit-passed.1440: 75045387a33b5e6f3030dd645ec3cd086cebf60fc9638df8ad2fc1805355d586
+        submit-passed.390: 14f49321482e12094c397f4b1ab009f5c51102948ae957011315c49c3d66ae28
+      findings: null

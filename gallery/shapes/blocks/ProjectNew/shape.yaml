@@ -26,7 +26,7 @@ parts:
   agent-tool:
     title: chọn công cụ agent
   secret-note:
-    title: "tiêu đề Chép bí mật CI ngay, lời dặn rời trang là không chép lại được và nơi lưu"
+    title: tiêu đề Chép bí mật CI ngay, lời dặn rời trang là không chép lại được và nơi lưu
   secret-field:
     title: ô bí mật CI che chữ có nút sao chép
   open-project:
@@ -102,7 +102,19 @@ review:
         created.390: c4843d5be700dcacadea22f4094914c98532c93c06ccb3320aa1b603bda71281
       findings:
         - shape: created
-          law: "content.md"
-          says: "Nói bí mật CI \"chỉ hiện một lần\" trong khi nó luôn bị che và chỉ chép được."
+          law: content.md
+          says: Nói bí mật CI "chỉ hiện một lần" trong khi nó luôn bị che và chỉ chép được.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T20:27:01.520Z
+      shots:
+        form.1440: 79b4295f96882a905b1f896de36fb1c7952dc499bc120208caa12c035ec56be9
+        form.390: 27f33b5b23770a823a6f372367d8fbed471b466e153ad0a0182a7c4e6760d986
+        form-agent.1440: f22f340417b3d96357c9618cf3e70db16854531793ea35e81bfafa402189ae1d
+        form-agent.390: 99b19aff200ac9a628599ca4ec94cd63950a8a5aa5fec9c00463b26421909cef
+        repo-refused.1440: a7f4ac87a28a4b45739a4f0f4289ea7a8da4d334fe3e7fa6f03bd368e128dab9
+        repo-refused.390: fbff6363d11c1ad34c54055623b4dc9e4593dd72eced9d9ea9d3fb08d2b3ce96
+        created.1440: 8da936ba7f03b3975693d23354d4db237eda8620f334ef52d341691139159f2f
+        created.390: 8f85df6f49cbb70931e8e4db555229e243e93164b229ee242dab3588b6a8f89d
+      findings: null

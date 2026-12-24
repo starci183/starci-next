@@ -145,28 +145,38 @@ review:
         no-lines.390: 5ee234ed11abff8c5e2bcb9e30b390485195e621ef272df9bde81268ec4c3e23
       findings:
         - shape: many-lines
-          law: "content.md"
-          says: "Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ \"Teacher\"."
+          law: content.md
+          says: 'Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ "Teacher".'
           root: page
           verdict: fixed
         - shape: few-lines
-          law: "PROJECT-GALLERY-12"
+          law: PROJECT-GALLERY-12
           says: "Phần ghi trong hồ sơ không khớp ảnh: thiếu tab nguồn, thừa con số."
-          root: record
+          root: page
           verdict: fixed
         - shape: many-lines
-          law: "PROJECT-GALLERY-12"
-          says: "Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3."
-          root: sample
+          law: PROJECT-GALLERY-12
+          says: Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3.
+          root: page
           verdict: fixed
         - shape: many-lines
-          law: "HIERARCHY-6"
-          says: "Nút mang cả mã xác minh nên rộng 240 và nổi hơn thành tích."
+          law: HIERARCHY-6
+          says: Nút mang cả mã xác minh nên rộng 240 và nổi hơn thành tích.
           root: page
           verdict: kept
-          why: "Mã là thứ phân biệt nút của các dòng; Grammar chưa cho nút của hàng một tên đọc riêng."
+          why: Mã là thứ phân biệt nút của các dòng; Grammar chưa cho nút của hàng một tên đọc riêng.
         - shape: many-lines
-          law: "PROJECT-GALLERY-11"
-          says: "Lời mời tạo CV ở cuối là chữ đen, không có dấu hiệu bấm được."
+          law: PROJECT-GALLERY-11
+          says: Lời mời tạo CV ở cuối là chữ đen, không có dấu hiệu bấm được.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T20:30:46.565Z
+      shots:
+        few-lines.1440: 009d278de5aac0b34a947f7a2f74f5285403dcfa5c4527dbb65bf8e074b24ef5
+        few-lines.390: 1f3b88aa871c626182564e654f450e1546709ed25ed834b7e12bac1c4ea55396
+        many-lines.1440: b69db1d0c896d8c25de52d2e3c889ca34cbd695679361e45a2cc14aaf6bed37e
+        many-lines.390: 2e8f818f9b07dd2feb809eeae2b5f002d57de3503ff02f0b6bbe09e5acd720aa
+        no-lines.1440: fb181fc14cf15a3e529c5497bd6718fb5a24124a64bcd6262c97218f10645318
+        no-lines.390: d561210a98fc37951bb25b48486415f1b27d49b705f0691927ea74330d88c922
+      findings: null

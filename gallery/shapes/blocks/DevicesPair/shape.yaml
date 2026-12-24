@@ -116,23 +116,33 @@ review:
         no-device.390: dbd51c3d0982e7abdd29cf2f84e5147dfbdd3dbaf195c64769c14569be0bd569
       findings:
         - shape: no-device
-          law: "content.md"
-          says: "\"Cài một lần rồi làm ba bước\": cài chính là bước một."
+          law: content.md
+          says: '"Cài một lần rồi làm ba bước": cài chính là bước một.'
           root: page
           verdict: fixed
         - shape: no-device
-          law: "contexts/ui/components/markdown.md"
-          says: "Lệnh trong câu chú thích là chữ thường và gãy giữa \"node --version\" ở 390."
+          law: contexts/ui/components/markdown.md
+          says: Lệnh trong câu chú thích là chữ thường và gãy giữa "node --version" ở 390.
           root: page
           verdict: fixed
         - shape: no-device
-          law: "contexts/ui/components/markdown.md"
-          says: "Mã trong dòng của Grammar vẫn được phép gãy giữa lệnh ở 390."
+          law: contexts/ui/components/markdown.md
+          says: Mã trong dòng của Grammar vẫn được phép gãy giữa lệnh ở 390.
           root: grammar
           verdict: open
-          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
         - shape: devices
-          law: "contexts/ui/components/page-header.md"
-          says: "Dòng số liệu chứa cả một câu và lặp lại câu ngay trên nó."
+          law: contexts/ui/components/page-header.md
+          says: Dòng số liệu chứa cả một câu và lặp lại câu ngay trên nó.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T20:23:00.829Z
+      shots:
+        devices.1440: 3395dd418c8fd0ece5f09f43fdab667747566ef724e874566bd73c552fdacf00
+        devices.390: 22187652decb00f48742d1d5d4c5a1b6f10051c2fb7dbe44e3c97635713ca4fc
+        revoking.1440: 0d122e2ae15bec2ba0aa42a26b75675dd414005b4bdbe48689484e387baea1e4
+        revoking.390: 78247d27de20ad6c4cedc85cbd9cea4c3d96d892ef2e4fd89d21d2c8dfc03a2a
+        no-device.1440: 9b91e0e12c3741a36d8d0558e156a039d7d67bb6645d540c01843d9990c14b85
+        no-device.390: 122bddab1afbcf636c088a9e2482da7aa143468a67e7716dc9a4cb86d228dd61
+      findings: null
