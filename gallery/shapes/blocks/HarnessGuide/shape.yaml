@@ -67,4 +67,9 @@ review:
         attention.390: c720899e77bdcd982a1caef01e77159a6804089bca9139269a44f99205bafda3
         all-pass.1440: fa4db25e802c819a589ec135ccf9c1f04df5de94ed6dccfe5b22a2c2e75b832d
         all-pass.390: d30290165f148504c27b57593716f486ee3ab3e692f592d78420dfdf4752743a
-      findings: null
+      findings:
+        - shape: attention
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Run Dec 21\" đọc thành một câu lệnh, ý là lần chạy gần nhất."
+          root: page
+          verdict: fixed

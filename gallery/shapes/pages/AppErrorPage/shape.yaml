@@ -55,4 +55,14 @@ review:
       shots:
         broken.1440: cd6b41584f4f69662bada415ed2b4313bd1602ea3c1b177422b4c3a377dc9aad
         broken.390: bcf3363b640d347f42e4b69059c47782ee2a351cede569c1726cfbda08ae7937
-      findings: null
+      findings:
+        - shape: broken
+          law: "contexts/ui/components/button.md"
+          says: "Nút mở trang khác không có mũi tên cuối."
+          root: page
+          verdict: fixed
+        - shape: broken
+          law: "content.md"
+          says: "Bản tiếng Anh: câu báo lỗi không tự nhiên."
+          root: page
+          verdict: fixed

@@ -84,4 +84,4 @@ review:
       shots:
         connect.1440: 881fc8151c1af7ce12c3beec0ab6268c7d9891b2627dabf01beb35ceede93421
         connect.390: aa87e6ec76965c163d56217625978f533eb63b3d8d605bdb7d4d3e031d92933c
-      findings: null
+      findings: []

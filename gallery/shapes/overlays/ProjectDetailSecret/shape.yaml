@@ -47,4 +47,15 @@ review:
       shots:
         confirm.1440: e3b79f14ec7b84af115633831c0bd774e9862e5605543ee2500061b48b9553a9
         confirm.390: c6940247755e11169c0bbbc729823258cb3571c776cd937e1a803f86d31d4525
-      findings: null
+      findings:
+        - shape: confirm
+          law: "CTA-4"
+          says: "Ở 390 hai nút xếp chồng thì nút chính nằm trên, \"Huỷ\" nằm cuối, ngược thứ tự ở 1440."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: confirm
+          law: "content.md"
+          says: "Nói bí mật CI \"chỉ hiện một lần\" trong khi nó luôn bị che và chỉ chép được."
+          root: page
+          verdict: fixed

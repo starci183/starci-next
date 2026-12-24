@@ -183,4 +183,21 @@ review:
         forgot.390: 489ea84a5e34164dc181813dae26015beb2a429d43e3cd52df8939425da6dde0
         sent.1440: fec9c139cd16d0e21ce3b3c29c0e83312c8c6d49c15d6a9f779f96a871c8d75c
         sent.390: 30cdea0f34ee3dc1eaa69e9f047b207d280981ea2e07d6b4c9e5b856ff4d1a68
-      findings: null
+      findings:
+        - shape: sign-up
+          law: "CTA-2"
+          says: "Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được."
+          root: page
+          verdict: open
+          why: "Chờ chủ dự án: chưa có trang điều khoản và trang quyền riêng tư để dẫn tới."
+        - shape: sign-in
+          law: "contexts/ui/scale.md (scale.one-control-size)"
+          says: "Ở 1440 nút Google và GitHub cao 42, ô nhập và nút chính cạnh đó cao 40."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: SocialSignIn, ghi ở GRAMMAR-FINDINGS-NEXT mục 13, chờ lane Grammar."
+        - shape: sign-up
+          law: "FIELD-3"
+          says: "Các ô cách nhau 12, đúng ra là 24."
+          root: page
+          verdict: fixed

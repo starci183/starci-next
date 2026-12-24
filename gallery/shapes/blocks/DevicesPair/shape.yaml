@@ -114,4 +114,25 @@ review:
         revoking.390: 8beaac511857aacce5e01d065be935b8cf774579aa9fa6fe22a562bf1d5fd277
         no-device.1440: 169db3f1843d68c9db7f88e354a543786ed1626a56eeb39c0070a6ddbd18743f
         no-device.390: dbd51c3d0982e7abdd29cf2f84e5147dfbdd3dbaf195c64769c14569be0bd569
-      findings: null
+      findings:
+        - shape: no-device
+          law: "content.md"
+          says: "\"Cài một lần rồi làm ba bước\": cài chính là bước một."
+          root: page
+          verdict: fixed
+        - shape: no-device
+          law: "contexts/ui/components/markdown.md"
+          says: "Lệnh trong câu chú thích là chữ thường và gãy giữa \"node --version\" ở 390."
+          root: page
+          verdict: fixed
+        - shape: no-device
+          law: "contexts/ui/components/markdown.md"
+          says: "Mã trong dòng của Grammar vẫn được phép gãy giữa lệnh ở 390."
+          root: grammar
+          verdict: open
+          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+        - shape: devices
+          law: "contexts/ui/components/page-header.md"
+          says: "Dòng số liệu chứa cả một câu và lặp lại câu ngay trên nó."
+          root: page
+          verdict: fixed

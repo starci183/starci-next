@@ -68,4 +68,15 @@ review:
       shots:
         overview.1440: 549e0ba57816d1c2f8adb7d9242522f9b9e6fb10180bc242beee4dff93d4998e
         overview.390: 08dbc82e6df580d28a833acee41ae881a14e926fad73d9f55ee9fac2f5425631
-      findings: null
+      findings:
+        - shape: overview
+          law: "RESPONSIVE-1"
+          says: "Số thứ tự đứng giữa hàng ở 1440 nhưng ngang tiêu đề ở 390."
+          root: grammar
+          verdict: open
+          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+        - shape: overview
+          law: "content.md"
+          says: "Bản tiếng Anh: \"to the bottom\" không phải tiếng Anh; bẫy thử có hai tên."
+          root: page
+          verdict: fixed

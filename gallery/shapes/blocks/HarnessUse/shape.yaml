@@ -200,4 +200,36 @@ review:
         several.390: 4575e5e7b719b1331c8e75182d1c2dc9bf2ee118f3440bc9d8fb685d87cd167b
         empty.1440: 1d5919baf1a77c0079f9f90b879099ac104e6d742140867165cd2b08c0a32b8f
         empty.390: 422ee9f0ada5fef90a55dd3bcda891bfb9356ff8d66fc0ab1aa41d4dc9363f54
-      findings: null
+      findings:
+        - shape: attention
+          law: "contexts/ui/scale.md (scale.one-control-size)"
+          says: "Ô chọn \"Công cụ bạn dùng\" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông như một hàng tab thứ hai to hơn hàng chính."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: attention
+          law: "PROJECT-GALLERY-12"
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: several
+          law: "contexts/ui/components/text.md"
+          says: "\"Xem cách sửa\" đứng riêng mà không có mũi tên, đọc như thêm một dòng của câu trên."
+          root: page
+          verdict: fixed
+        - shape: empty
+          law: "contexts/ui/components/empty-state.md"
+          says: "\"Bẫy thử agent\" mở trang khác mà không có mũi tên cuối."
+          root: page
+          verdict: fixed
+        - shape: attention
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Run Dec 21\" đọc thành một câu lệnh, ý là lần chạy gần nhất."
+          root: page
+          verdict: fixed
+        - shape: attention
+          law: "content.md"
+          says: "Bản tiếng Anh: một thứ gọi là conditions rồi checks."
+          root: page
+          verdict: fixed

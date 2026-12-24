@@ -60,4 +60,9 @@ review:
       shots:
         share.1440: 9541850a187bd42bfcf063d561fc7936f8842555a680dd80744209e559f8a1f0
         share.390: a781546e03ea5d4bb352850cd00bdba8c1034d9f31370373369360d95b385d27
-      findings: null
+      findings:
+        - shape: share
+          law: "PROJECT-GALLERY-12"
+          says: "Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3."
+          root: sample
+          verdict: fixed

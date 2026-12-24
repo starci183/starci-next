@@ -121,4 +121,19 @@ review:
         missing.390: a59f12bb1af92a83825fa1b69296865bc1eb7d21a0de4fea2df216707c1e5cfd
         forbidden.1440: 8218e930412e3458f463e71c7bc79436936b46243003a4af8dd38a61a377e0b4
         forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
-      findings: null
+      findings:
+        - shape: pending
+          law: "content.md"
+          says: "Lịch sử ghi \"20/12\" cạnh thẻ ghi \"24 thg 12, 2026\": hai kiểu ngày trên một trang."
+          root: page
+          verdict: fixed
+        - shape: pending
+          law: "HIERARCHY-6"
+          says: "Bản tiếng Anh: dòng tiếng Việt đứng trước, màu đen, dòng của người đọc nằm dưới màu xám."
+          root: page
+          verdict: fixed
+        - shape: pending
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Overdue 2 days\", \"Reason for the revoke\" sai cách nói."
+          root: page
+          verdict: fixed

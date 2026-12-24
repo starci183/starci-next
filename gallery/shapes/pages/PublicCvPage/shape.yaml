@@ -147,4 +147,25 @@ review:
       shots:
         cv.1440: 7722428523f38268ba0aab3a36581bbb9d2fa879055fe819e0abd4de228a73cb
         cv.390: 5767d6d85ef2692be57f16091ffafdb94b281430b91ef880f5421c85f6b05995
-      findings: null
+      findings:
+        - shape: cv
+          law: "content.md"
+          says: "Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ \"Teacher\"."
+          root: page
+          verdict: fixed
+        - shape: cv
+          law: "PROJECT-GALLERY-12"
+          says: "Dữ liệu mẫu trả tiếng Việt cho người đọc tiếng Anh, và ảnh chia sẻ đếm 12 dòng trên CV có 3."
+          root: sample
+          verdict: fixed
+        - shape: cv
+          law: "HIERARCHY-6"
+          says: "Nút mang cả mã xác minh nên rộng 240 và nổi hơn thành tích."
+          root: page
+          verdict: kept
+          why: "Mã là thứ phân biệt nút của các dòng; Grammar chưa cho nút của hàng một tên đọc riêng."
+        - shape: cv
+          law: "PROJECT-GALLERY-11"
+          says: "Lời mời tạo CV ở cuối là chữ đen, không có dấu hiệu bấm được."
+          root: page
+          verdict: fixed

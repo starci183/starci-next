@@ -125,4 +125,9 @@ review:
         nothing.390: be65c5e089fb0a76d8b567b3f886c5e90b9d23143a0fcdf0b4f7294b94777fe2
         first.1440: d594fb9c0998eb568a05d5e9be6dff118d90a09682217a08b0037193f075ff31
         first.390: 70ba08d4b7e7836fdab2c5ed73b55c1e2e0448e058b15a0ae12a940e2f3c0a85
-      findings: null
+      findings:
+        - shape: due
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Overdue 2 days\", \"Reason for the revoke\" sai cách nói."
+          root: page
+          verdict: fixed

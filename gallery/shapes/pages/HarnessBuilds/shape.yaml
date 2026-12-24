@@ -53,4 +53,20 @@ review:
       shots:
         list.1440: b25f3bc95445058ee1e14c5820d87db68657637472820a90959db93823e9002b
         list.390: c446cc90f782b6da8d044e8df9def8ca98066adf90a90bd1d2b6e48b29190edd
-      findings: null
+      findings:
+        - shape: list
+          law: "RESPONSIVE-1"
+          says: "Bản tiếng Việt: tab lọc cuối ẩn hẳn sau mũi tên, để lại một khoảng trống, không ai biết còn tab nào."
+          root: grammar
+          verdict: open
+          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+        - shape: list
+          law: "content.md"
+          says: "\"chặng\" lặp hai lần trong một dòng nên ở 390 chữ \"chạy\" rơi xuống một mình."
+          root: page
+          verdict: fixed
+        - shape: list
+          law: "content.md"
+          says: "Bản tiếng Anh: \"In practice\" nghĩa là trên thực tế; \"Concepts practising\" thì concept không tự luyện."
+          root: page
+          verdict: fixed

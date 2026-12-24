@@ -104,4 +104,9 @@ review:
         revoked.390: 594454bec69f8efa5dbd6960ea8a1d63947e3007e6bb52230cc6bff6af158d60
         unknown-code.1440: 8e5e56127b43abd52b95571334d5287261244f2b93e07719e26c2895605d3349
         unknown-code.390: 31b994d1c56f63ea4ea1f3c5a8e7802db91cbfa8c1c1c24038423d3537b72150
-      findings: null
+      findings:
+        - shape: verified
+          law: "content.md"
+          says: "Các bằng chứng nối bằng dấu chấm phẩy rồi lại viết hoa."
+          root: page
+          verdict: fixed

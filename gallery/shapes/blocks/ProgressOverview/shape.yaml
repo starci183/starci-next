@@ -93,4 +93,14 @@ review:
         calm.390: 6b9eada5c3833579f313c7df6973196e7580aba4b128010998fa9f609b3878f4
         first-visit.1440: 51baed2d8f05b924196bf781749cfda559343234659a6356f4116a99aff19c6f
         first-visit.390: b42bf253002d95a6aef82aaeebc6a2be65a8727bb12b2889e63c2da289d1ab98
-      findings: null
+      findings:
+        - shape: calm
+          law: "content.md"
+          says: "Hàng \"Ôn tập\" và \"Luyện code\" báo việc cần làm trong khi hai phần đó đang ẩn khỏi thực đơn."
+          root: page
+          verdict: fixed
+        - shape: calm
+          law: "content.md"
+          says: "Bản tiếng Anh: \"3 milestones\" cho ba mốc hoạt động, trong khi milestone là chặng của dự án."
+          root: page
+          verdict: fixed

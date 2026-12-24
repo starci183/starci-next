@@ -97,4 +97,19 @@ review:
         empty.390: 81f298109ce5076f246c3430559f97e117057604d88011a16ec658aaee02e715
         locked.1440: a14d1d7487a80022fb5d4206062382451d7d382ce0404c4da9e83f5196325a84
         locked.390: a17b679cebc4af4e85f3eef797c3676c281beea19750ffbd46126db2315ed95d
-      findings: null
+      findings:
+        - shape: projects
+          law: "content.md"
+          says: "Cuối hàng là một cái tên trơ, không nói đó là milestone đang làm."
+          root: page
+          verdict: fixed
+        - shape: projects
+          law: "content.md"
+          says: "Bản tiếng Anh: \"In practice\" nghĩa là trên thực tế; \"Concepts practising\" thì concept không tự luyện."
+          root: page
+          verdict: fixed
+        - shape: locked
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Premium opens\" đọc như Premium tự mở."
+          root: page
+          verdict: fixed

@@ -89,4 +89,9 @@ review:
         current.390: 68e6a359467e5b091d3d75c603ba660d717e785062a369179ad40c612cfad258
         refused.1440: 19dc5cd46c27fb55907f3f185d01224e2527c03a0507ae60b578543ebb8ce0e0
         refused.390: a144824e0575d437c26f129470b4d2f6e86cd35fce987d368354e97616a3202c
-      findings: null
+      findings:
+        - shape: choosable
+          law: "content.md"
+          says: "Bản tiếng Anh: \"How done is counted\" không phải câu người ta nói."
+          root: page
+          verdict: fixed

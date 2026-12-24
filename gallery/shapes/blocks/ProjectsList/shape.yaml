@@ -110,4 +110,14 @@ review:
         ci-red.390: 409780d6b18bc5735b1ca9cbf161ab52a6e5ce938013fdffebaa174a2161d33d
         empty.1440: 689fbd5094d45cac665f9d245c4db18955ba848e499381b6ece7f06ce6ba6467
         empty.390: 17c6fafaea728059be967bb69988483988b38f87825c022d3e5cee2f10178dc1
-      findings: null
+      findings:
+        - shape: ready
+          law: "content.md"
+          says: "Cuối hàng là một cái tên trơ, không nói đó là milestone đang làm."
+          root: page
+          verdict: fixed
+        - shape: ready
+          law: "content.md"
+          says: "Bản tiếng Anh: \"In practice\" nghĩa là trên thực tế; \"Concepts practising\" thì concept không tự luyện."
+          root: page
+          verdict: fixed

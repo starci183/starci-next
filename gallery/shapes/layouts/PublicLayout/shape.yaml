@@ -38,4 +38,4 @@ review:
       shots:
         public.1440: ada3e7ac2efb78d942ff08db6f6434e44f765df2ffef5ef9174c47ad44776521
         public.390: 9ec21fc79c7bdf6e02932accbb69a265b06a4df19d4c49313cab14c40f963591
-      findings: null
+      findings: []

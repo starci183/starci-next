@@ -54,4 +54,9 @@ review:
       shots:
         missing-address.1440: 1b072e0d32915d8cac61efc2884eb42bcf8006234ee8d8279b2efae9e81c27d1
         missing-address.390: 3531f32e828f6905fb4df89fb382f59919594ce2cc6c010ebb0e4364e3592aed
-      findings: null
+      findings:
+        - shape: missing-address
+          law: "contexts/ui/components/button.md"
+          says: "Nút mở trang khác không có mũi tên cuối."
+          root: page
+          verdict: fixed

@@ -147,4 +147,19 @@ review:
         submit.390: a1ce02e74d719efa322b48ff7cd8bb1ccd535390e7a6a38b767f3a07cea19a3a
         submit-passed.1440: edc8ea79649ded01705b663ac5a8c0392d6988a4c48cfb5c13c7d1eb2f6cff09
         submit-passed.390: 4c09063b39cfa638a9bd704cc211355d45a88833d58e1ff935c5cf125eb74f64
-      findings: null
+      findings:
+        - shape: submit
+          law: "content.md"
+          says: "Bản tiếng Anh dài và sai cách nói; bản tiếng Việt gọi repo mẫu là quà tặng."
+          root: page
+          verdict: fixed
+        - shape: submit-passed
+          law: "content.md"
+          says: "Bản tiếng Anh dài và sai cách nói; bản tiếng Việt gọi repo mẫu là quà tặng."
+          root: page
+          verdict: fixed
+        - shape: submit-passed
+          law: "HIERARCHY-6"
+          says: "Đã đạt rồi mà mục \"Cần đủ hai điều kiện trước khi chấm\" vẫn mở."
+          root: page
+          verdict: fixed

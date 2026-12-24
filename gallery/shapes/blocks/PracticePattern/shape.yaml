@@ -62,4 +62,14 @@ review:
         problems.390: 88fe878a88a9058894d7fbf2aa94db12e5a0a9e823c904636aa5839776397c34
         empty.1440: ff052bd54708ad1976b870af9426d48077d211e2669f15cde77043359aa5daa4
         empty.390: 989c610714410d1de40064ab31eca04e5a77df3dda2a6cc5dc8b31b257bf7494
-      findings: null
+      findings:
+        - shape: problems
+          law: "PROJECT-GALLERY-12"
+          says: "Cùng một bài mà ba trang kể ba chuyện: trạng thái, số test và bài tiếp theo không khớp."
+          root: sample
+          verdict: fixed
+        - shape: empty
+          law: "contexts/ui/components/button.md"
+          says: "Nút mở trang khác không có mũi tên cuối."
+          root: page
+          verdict: fixed

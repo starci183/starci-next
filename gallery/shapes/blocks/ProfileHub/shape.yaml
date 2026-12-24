@@ -100,4 +100,19 @@ review:
         lines.390: 9bed65ad862bc4abad793fb0e7f98068875c3aae0dff42747c22eeee4cf579e1
         no-lines.1440: bf06861758627bad48e67f735b6dab38c3002d9dd382a9628e536d77502c5969
         no-lines.390: c3aeda788454b0d5fb4f3ef5bbef1099deabefa375e3c406038469cb6236290b
-      findings: null
+      findings:
+        - shape: lines
+          law: "FLOW-2"
+          says: "Ngày và số gãy ở giữa: \"10 thg 12,\" rồi \"2026\" xuống dòng."
+          root: page
+          verdict: fixed
+        - shape: lines
+          law: "content.md"
+          says: "Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ \"Teacher\"."
+          root: page
+          verdict: fixed
+        - shape: lines
+          law: "content.md"
+          says: "Bản tiếng Anh: câu về giới thiệu việc và điểm AI đọc sai nghĩa."
+          root: page
+          verdict: fixed

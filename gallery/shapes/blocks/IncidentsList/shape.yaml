@@ -58,4 +58,9 @@ review:
         written.390: 6947fcab45986515fe77e1006979e796494f11a170ab06e3fc71e6bc33b6f879
         none.1440: 99eea884b52cdb431ad33154b02fe441d9105f96e52be4e8bf734d7eb1518d45
         none.390: 96a47723cb961c7153b021d0127553d9c786b0d6be87e7554776788576e900a6
-      findings: null
+      findings:
+        - shape: none
+          law: "content.md"
+          says: "Trang sự cố đếm bài học ở dòng đầu; lúc trống nó là con số duy nhất và nói về thứ khác."
+          root: page
+          verdict: fixed

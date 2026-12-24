@@ -150,4 +150,20 @@ review:
         none-added.390: 1d5559e4384dc9613d8f33525f141dea508f78b57f005772568cf02f952fc7fc
         empty.1440: 51e194d3704a204570ee7c28981500cbccd6de471eafffa2d88cc8d5a221d45d
         empty.390: d01619078b894721f3bc1f381ae6da07bca1fd023eefa865f97418b211cb1717
-      findings: null
+      findings:
+        - shape: list
+          law: "contexts/ui/components/list-table.md"
+          says: "Ở 1440 ô \"Mọi lộ trình\" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ trong một Cluster riêng nên hàng lọc của Grammar không xếp được."
+          root: page
+          verdict: open
+          why: "Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: list
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Overdue 2 days\", \"Reason for the revoke\" sai cách nói."
+          root: page
+          verdict: fixed
+        - shape: list
+          law: "content.md"
+          says: "Một lộ trình có ba tên: Backend, Backend fullstack, Backend / Fullstack."
+          root: page
+          verdict: fixed

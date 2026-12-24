@@ -60,4 +60,9 @@ review:
       shots:
         page.1440: d9f6f4badfac433e63dba795b12b98ba01280f1fe1e06572cf6078c9c2b76212
         page.390: d9c478da5775c9c2fd1f09219af163b53fd582e1633584d2e77a33a496732f5f
-      findings: null
+      findings:
+        - shape: page
+          law: "PROJECT-GALLERY-12"
+          says: "Cùng một bài mà ba trang kể ba chuyện: trạng thái, số test và bài tiếp theo không khớp."
+          root: sample
+          verdict: fixed

@@ -101,4 +101,30 @@ review:
         none.390: 04f95a0a7c89d2d5ddef5f4db9cd5cca37bf597e4b482b87155d291d6febe4cc
         guest.1440: 2dd29fafb7378fd577983b33326214c8fa7a68045498514eea793cda450f8522
         guest.390: e8ec93386aab893df27ba81ca5cfc17a7817540c84e0b367e343c19f11eeadb8
-      findings: null
+      findings:
+        - shape: cards
+          law: "RESPONSIVE-1"
+          says: "Năm thẻ trong bốn cột: thẻ thứ năm đứng một mình cạnh một khoảng trống rộng ba cột."
+          root: page
+          verdict: fixed
+        - shape: none
+          law: "contexts/ui/components/empty-state.md"
+          says: "Trang trống chỉ có tiêu đề, không có câu nói vì sao trống."
+          root: page
+          verdict: fixed
+        - shape: cards
+          law: "LAYOUT-7"
+          says: "Chip \"Đang theo\" sát tiêu đề thẻ 4 px; bản tiếng Anh chip rơi xuống dưới và đẩy chữ của riêng thẻ đó."
+          root: grammar
+          verdict: open
+          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+        - shape: cards
+          law: "content.md"
+          says: "Một thứ có bốn tên trên một màn: mục tiêu, đích, goal, target."
+          root: page
+          verdict: fixed
+        - shape: cards
+          law: "content.md"
+          says: "Bản tiếng Anh: \"StarCi orders\" đọc thành đặt mua."
+          root: page
+          verdict: fixed

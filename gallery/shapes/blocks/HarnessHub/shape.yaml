@@ -48,4 +48,25 @@ review:
         progress.390: 4d25a6ba6c3528ca3c3159885363fe50695b8c7f6900b465225aea4eedfa13d0
         no-part.1440: 48a179c4031e191bc37f0d7321f5e14efb4ea466f03d4d7a7dda6fc46e96345c
         no-part.390: 99953d438150943b281fe9163a16596907039a7d0ffb8a2e4723f153e21f9213
-      findings: null
+      findings:
+        - shape: no-part
+          law: "contexts/ui/components/empty-state.md"
+          says: "Trang trống chỉ có tiêu đề, không có câu nói vì sao trống."
+          root: page
+          verdict: fixed
+        - shape: progress
+          law: "RESPONSIVE-1"
+          says: "Số thứ tự đứng giữa hàng ở 1440 nhưng ngang tiêu đề ở 390."
+          root: grammar
+          verdict: open
+          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+        - shape: progress
+          law: "content.md"
+          says: "Bản tiếng Anh: \"In practice\" nghĩa là trên thực tế; \"Concepts practising\" thì concept không tự luyện."
+          root: page
+          verdict: fixed
+        - shape: progress
+          law: "content.md"
+          says: "Bản tiếng Anh: \"to the bottom\" không phải tiếng Anh; bẫy thử có hai tên."
+          root: page
+          verdict: fixed

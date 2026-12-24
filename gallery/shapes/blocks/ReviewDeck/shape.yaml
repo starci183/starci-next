@@ -115,4 +115,14 @@ review:
         added.390: d4c3a6862ef8c47811cf0c0fd27a1146d7c6d1562e85d64ea6ae8c91e39a465d
         missing.1440: fc36d22d19cd1f45a77abb99fcf789faed475851193db95b325928cd8ad3fbfd
         missing.390: 6c464b118d206533ae13193e2b33d5d4dfb71f6ee3a9fc76bd60e93524054516
-      findings: null
+      findings:
+        - shape: missing
+          law: "contexts/ui/components/page-header.md"
+          says: "Bộ thẻ không tồn tại lại mang tên trang danh sách, cả ở tiêu đề lẫn bước cuối đường dẫn."
+          root: page
+          verdict: fixed
+        - shape: new
+          law: "content.md"
+          says: "Một lộ trình có ba tên: Backend, Backend fullstack, Backend / Fullstack."
+          root: page
+          verdict: fixed

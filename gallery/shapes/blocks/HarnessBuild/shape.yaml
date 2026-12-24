@@ -124,4 +124,24 @@ review:
         bound.390: 00d61f9d080d14d14f2332dbc1204ca9a5685c6c3560d36985d06f5f5e6f06ec
         locked.1440: 3c804b3624d2744c24bbd6279aba6ee6b29d401fdc310f787d42202cc5f80eef
         locked.390: 6f46cb39beb2b793d3b92578afaa3b919e3f5d9f5e2ae693f114984b7c965c6b
-      findings: null
+      findings:
+        - shape: bound
+          law: "content.md"
+          says: "Repo đã kết nối mà tiêu đề vẫn mời \"Kết nối repo để chứng minh\"."
+          root: page
+          verdict: fixed
+        - shape: locked
+          law: "HIERARCHY-6"
+          says: "Hàng chặng bị khoá chỉ ghi \"0/2 · Chưa chạy\"; việc nó khoá nằm mãi dưới bảng."
+          root: page
+          verdict: fixed
+        - shape: running
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Run Dec 21\" đọc thành một câu lệnh, ý là lần chạy gần nhất."
+          root: page
+          verdict: fixed
+        - shape: locked
+          law: "content.md"
+          says: "Bản tiếng Anh: câu nói khi nào hướng dẫn mở viết ngược, khó hiểu."
+          root: page
+          verdict: fixed

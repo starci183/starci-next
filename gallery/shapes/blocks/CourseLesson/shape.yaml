@@ -67,4 +67,29 @@ review:
         intro.390: 6ee6efe48f01b3350f4e5b5fc2fe4057ad00a48227dbeb86c023b758daad6337
         locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
         locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
-      findings: null
+      findings:
+        - shape: intro
+          law: "PROJECT-GALLERY-12"
+          says: "Bản tiếng Anh: sau \"you can\" là động từ quá khứ."
+          root: sample
+          verdict: fixed
+        - shape: intro
+          law: "RESPONSIVE-1"
+          says: "Bản tiếng Anh ở 390: trạng thái của ca thứ ba rơi xuống dưới tên ca."
+          root: page
+          verdict: fixed
+        - shape: intro
+          law: "ACCENT-5"
+          says: "\"Chưa chạy\" và \"Đã khoá\" cùng một dấu."
+          root: page
+          verdict: fixed
+        - shape: locked-out
+          law: "contexts/ui/components/button.md"
+          says: "Nút mở trang khác không có mũi tên cuối."
+          root: page
+          verdict: fixed
+        - shape: locked-out
+          law: "PROJECT-GALLERY-12"
+          says: "Chữ của phần trong hồ sơ tả thứ ảnh không có."
+          root: record
+          verdict: fixed

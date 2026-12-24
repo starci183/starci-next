@@ -100,4 +100,25 @@ review:
         no-match.390: bc3e79d50dc2c056a5b3a7cbf0065289e1ca3b2a9bb1ff749e523dc354829e37
         empty.1440: 1fca421f1a84fb69071c64dc2d52c38c36249707363f3145fd366b45ccb4305e
         empty.390: 387db53172b8319cd90baf3f9a002ccfd79904db90b077f0097b8ff070b5a93a
-      findings: null
+      findings:
+        - shape: list
+          law: "RESPONSIVE-1"
+          says: "Bản tiếng Việt: tab lọc cuối ẩn hẳn sau mũi tên, để lại một khoảng trống, không ai biết còn tab nào."
+          root: grammar
+          verdict: open
+          why: "Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."
+        - shape: list
+          law: "content.md"
+          says: "\"chặng\" lặp hai lần trong một dòng nên ở 390 chữ \"chạy\" rơi xuống một mình."
+          root: page
+          verdict: fixed
+        - shape: empty
+          law: "contexts/ui/components/empty-state.md"
+          says: "Trang trống chỉ có tiêu đề, không có câu nói vì sao trống."
+          root: page
+          verdict: fixed
+        - shape: list
+          law: "content.md"
+          says: "Bản tiếng Anh: \"In practice\" nghĩa là trên thực tế; \"Concepts practising\" thì concept không tự luyện."
+          root: page
+          verdict: fixed

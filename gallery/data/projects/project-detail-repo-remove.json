@@ -95,7 +95,10 @@
   },
   "actions": [
     {
-      "click": "main button:has-text('Gỡ repo')"
+      "click": "role=button[name=/Thao tác khác với repo/]"
+    },
+    {
+      "click": "role=menuitem[name=/Gỡ repo/]"
     }
   ]
 }

@@ -108,4 +108,19 @@ review:
       shots:
         project.1440: 62456f84194f4a4fa9280e7c24a2bf00f5cfc2028ac287570c749344929a8eda
         project.390: 8a797c9bd564fe614e61b4c6540726022cc6b00cdbd4c076b10e0098495eb40c
-      findings: null
+      findings:
+        - shape: project
+          law: "content.md"
+          says: "Trang không nói máy đã nối hay chưa: đầu trang mời cập nhật kết quả từ máy, hàng máy lại mời kết nối."
+          root: page
+          verdict: fixed
+        - shape: project
+          law: "contexts/ui/components/identity-mark.md"
+          says: "Số thứ tự milestone gõ tay vào tiêu đề hàng."
+          root: page
+          verdict: fixed
+        - shape: project
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Milestone 3\" trên ba hàng đọc thành milestone thứ ba."
+          root: page
+          verdict: fixed

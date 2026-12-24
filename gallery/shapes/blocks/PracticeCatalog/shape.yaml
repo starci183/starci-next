@@ -141,4 +141,4 @@ review:
         no-match.390: df407b126597d6ce9b5a21f30d44b7feeb8e01e1556c1ea83fef3ce23b257d51
         none.1440: 59358e994ea0dbd31ca47f089d8ee59eb6c45cb2bf4edf6ce21fde243588b50f
         none.390: db840b9957ff596d7e432c232ac3ee6092a043236f5930816a32ec08808159ad
-      findings: null
+      findings: []

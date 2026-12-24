@@ -198,4 +198,25 @@ review:
         coming-soon.390: 52bf34591ff45a2c28f6d056c374402843346fd80097740b5e1acbaf58eb0795
         not-listed.1440: 8b520d292366390e0c83242090fcd8ec867521c1a21e01d98718a1edd0deb15a
         not-listed.390: 547003d301b0af6ec8a527ea8f6c15016526e70d757f4167c29e121b8398eeec
-      findings: null
+      findings:
+        - shape: failing
+          law: "contexts/grammars/core/look.md"
+          says: "Ở 1440 chữ của tên trong hàng thông tin nằm thấp hơn chữ trong nhãn cạnh nó 2 đến 3 px."
+          root: grammar
+          verdict: open
+          why: "Gốc ở Grammar: DescriptionList có nhãn chip, ghi ở GRAMMAR-FINDINGS-NEXT mục 14, chờ lane Grammar."
+        - shape: steady
+          law: "content.md"
+          says: "Bằng chứng đã đủ mà hàng CV vẫn ghi điều kiện \"khi đủ bằng chứng\"."
+          root: page
+          verdict: fixed
+        - shape: failing
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Pending\" cho thứ chưa ai gửi; không đạt có ba cách nói trên các trang nối nhau."
+          root: page
+          verdict: fixed
+        - shape: failing
+          law: "content.md"
+          says: "Bản tiếng Anh: bằng chứng là \"Proof\" ở đầu trang, \"Evidence\" ở mục dưới."
+          root: page
+          verdict: fixed

@@ -100,4 +100,9 @@ review:
         repo-refused.390: fbff6363d11c1ad34c54055623b4dc9e4593dd72eced9d9ea9d3fb08d2b3ce96
         created.1440: b7af9ee6c1194f591d8e23e98a02c45da8fb70b2607c3f7f12e708cdc391d147
         created.390: c4843d5be700dcacadea22f4094914c98532c93c06ccb3320aa1b603bda71281
-      findings: null
+      findings:
+        - shape: created
+          law: "content.md"
+          says: "Nói bí mật CI \"chỉ hiện một lần\" trong khi nó luôn bị che và chỉ chép được."
+          root: page
+          verdict: fixed

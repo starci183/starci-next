@@ -139,4 +139,4 @@ review:
         summary.390: 4f4546ce4c13345ddc7361ceca30dda345bcb53b017f35f2fc98034b629c690e
         empty.1440: 7768b8d7748c11a642fae2af9186c759441234253f64375081d750e831cb4ed5
         empty.390: bac69e67edacb73b71a3386d44032e0cf90d7d890945a1e062766fbac5f5dad9
-      findings: null
+      findings: []

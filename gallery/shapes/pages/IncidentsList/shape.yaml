@@ -96,4 +96,9 @@ review:
       shots:
         page.1440: 41e77084a3fb5e7d576cedd5fead111ffdacb8a2eaabbd57bf3b1f447fbb822e
         page.390: c7f093ececb2dd7630203f3cca4eacfd8e8cb3027f80268206f47f41c6f963cb
-      findings: null
+      findings:
+        - shape: page
+          law: "content.md"
+          says: "Trang sự cố đếm bài học ở dòng đầu; lúc trống nó là con số duy nhất và nói về thứ khác."
+          root: page
+          verdict: fixed

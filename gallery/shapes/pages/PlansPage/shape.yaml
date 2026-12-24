@@ -65,4 +65,9 @@ review:
       shots:
         plans.1440: 0436284a3f079b15fa3a6c179450e7c2d097df280c93ad266ef20bb6cf970eff
         plans.390: 36d34226be347496ec29e956568edc278a540e87aa88142ceced4a3a0b50f206
-      findings: null
+      findings:
+        - shape: plans
+          law: "content.md"
+          says: "\"phần 1\", \"phần 2 đến 4\" không khớp danh mục, nơi các nhóm có tên."
+          root: page
+          verdict: fixed

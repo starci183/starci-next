@@ -87,4 +87,14 @@ review:
       shots:
         column.1440: 75267e1564499e720f086cd3415792e6a700b40c09dd7bc552183c06e97471df
         column.390: 09d1b8528ee3f8176afff0c25e69553ae53698231a71d16de53fe491fe59fab0
-      findings: null
+      findings:
+        - shape: column
+          law: "content.md"
+          says: "Hàng \"Ôn tập\" và \"Luyện code\" báo việc cần làm trong khi hai phần đó đang ẩn khỏi thực đơn."
+          root: page
+          verdict: fixed
+        - shape: column
+          law: "content.md"
+          says: "Bản tiếng Anh: \"3 milestones\" cho ba mốc hoạt động, trong khi milestone là chặng của dự án."
+          root: page
+          verdict: fixed

@@ -145,4 +145,19 @@ review:
         nothing-run.390: a3b6aedd53b65fc0ed0facfbfe157f3a87a7b026947a6faadd203bc6e5a33e8d
         locked.1440: b05679fe31b3b1a4bb252c7eb99e006c3caaf2004a26751ae5f37db45d61ac3c
         locked.390: 0b1df3cd12e4e367cda74ddfa9c02a56bfcbb29dc733f92d483a03edd720e0ab
-      findings: null
+      findings:
+        - shape: in-progress
+          law: "content.md"
+          says: "Đầu trang ghi 1/3 concept còn danh sách có 4; lý do nằm lẫn trong một dòng nối bằng dấu chấm giữa."
+          root: page
+          verdict: fixed
+        - shape: in-progress
+          law: "content.md"
+          says: "Bản tiếng Anh: \"Pending\" cho thứ chưa ai gửi; không đạt có ba cách nói trên các trang nối nhau."
+          root: page
+          verdict: fixed
+        - shape: in-progress
+          law: "content.md"
+          says: "Bản tiếng Anh: chú giải \"CI GitHub has not confirmed\" sai trật tự từ."
+          root: page
+          verdict: fixed

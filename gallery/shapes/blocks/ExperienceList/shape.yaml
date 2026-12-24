@@ -186,4 +186,24 @@ review:
         first-visit.390: 2b707ee2a34cc32e1ea030c5604d8cbf7d9ed92344e339083b93d17dddf817c5
         claim-refused.1440: 531ade38240a133f4b6d1cc6c29f4a66842465cf060ec51ad45d51de9509f0de
         claim-refused.390: 6d4cf758a1c7199cc4dfce1fb7695843e9ea177e2f406a7c57a89698f80b22c7
-      findings: null
+      findings:
+        - shape: settled
+          law: "FLOW-2"
+          says: "Ngày và số gãy ở giữa: \"10 thg 12,\" rồi \"2026\" xuống dòng."
+          root: page
+          verdict: fixed
+        - shape: settled
+          law: "content.md"
+          says: "Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ \"Teacher\"."
+          root: page
+          verdict: fixed
+        - shape: settled
+          law: "content.md"
+          says: "Bản tiếng Anh: câu về giới thiệu việc và điểm AI đọc sai nghĩa."
+          root: page
+          verdict: fixed
+        - shape: waiting
+          law: "ACCENT-5"
+          says: "\"Chờ thầy duyệt\" xám với dấu tạm dừng ở trang người học, vàng với đồng hồ ở trang của thầy."
+          root: page
+          verdict: fixed
