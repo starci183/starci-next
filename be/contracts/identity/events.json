@@ -1,0 +1,15 @@
+{
+  "events": {
+    "identity.account-disabled": {
+      "payload": {
+        "accountId": "string",
+        "disabled": "boolean",
+        "disabledUntil": "string?",
+        "revision": "number"
+      },
+      "version": 1
+    }
+  },
+  "schema": "starci/event-contract",
+  "service": "identity"
+}

@@ -13,6 +13,7 @@ import { RelayDeviceService } from "./relay-device.service"
 import { RELAY_ENTITLEMENT, type RelayEntitlementPort } from "./relay-entitlement.port"
 import type { RelayUpload, SignedManifest } from "./relay-feed.contracts"
 import { RelayFeedService } from "./relay-feed.service"
+import { RELAY_LAB_CASES, type RelayLabCasesPort } from "./relay-lab-cases.port"
 import { RELAY_LAB_CONTRACT, type RelayLabContractPort } from "./relay-lab-contract.port"
 import type { ManifestLab, RelayLabContract, RelayLabGradeFacts } from "./relay-lab.contracts"
 import { gradePayloadOf } from "./relay-lab.policy"
@@ -118,12 +119,11 @@ const build = async (rows: Rows = {}) => {
         labManifest: jest.fn((_device: unknown, lab: ManifestLab) => Promise.resolve(signedOf(lab))),
     })
     const contracts = mock<RelayLabContractPort>({
-        contractOf: jest.fn().mockResolvedValue(CONTRACT),
-        labFilesOf: jest.fn().mockResolvedValue([{ path: "src/app.ts", text: "export {}\n" }]),
-        freeLessonOf: jest.fn().mockResolvedValue(false),
-        casesGreenOf: jest.fn().mockResolvedValue(true),
-        hiddenTestIdsOf: jest.fn().mockResolvedValue(["h1"]),
-        hiddenOf: jest.fn().mockResolvedValue([
+        getContract: jest.fn().mockResolvedValue(CONTRACT),
+        getLabFiles: jest.fn().mockResolvedValue([{ path: "src/app.ts", text: "export {}\n" }]),
+        getIsFreeLesson: jest.fn().mockResolvedValue(false),
+        getHiddenTestIds: jest.fn().mockResolvedValue(["h1"]),
+        getHiddenFiles: jest.fn().mockResolvedValue([
             {
                 path: "tests/hidden/h1.spec.ts",
                 text: HIDDEN_TEXT,
@@ -131,6 +131,7 @@ const build = async (rows: Rows = {}) => {
             },
         ]),
     })
+    const cases = mock<RelayLabCasesPort>({ allGreen: jest.fn().mockResolvedValue(true) })
     const moduleRef = await Test.createTestingModule({
         providers: [
             RelayLabService,
@@ -141,9 +142,10 @@ const build = async (rows: Rows = {}) => {
             { provide: RelayDeviceService, useValue: devices },
             { provide: RelayFeedService, useValue: feed },
             { provide: RELAY_LAB_CONTRACT, useValue: contracts },
+            { provide: RELAY_LAB_CASES, useValue: cases },
         ],
     }).compile()
-    return { service: moduleRef.get(RelayLabService), em, tx, hub, entitlement, devices, feed, contracts }
+    return { service: moduleRef.get(RelayLabService), em, tx, hub, entitlement, devices, feed, contracts, cases }
 }
 
 const labUpload = (facts: Partial<RelayUpload>): RelayUpload => ({
@@ -248,7 +250,7 @@ describe("RelayLabService upload of test runs and files", () => {
         await expect(service.upload(DEVICE, labUpload({ taskId: "proj-1" }))).rejects.toMatchObject({
             code: RelayErrorCode.PayloadInvalid,
         })
-        contracts.contractOf.mockResolvedValue(null)
+        contracts.getContract.mockResolvedValue(null)
         await expect(
             service.upload(DEVICE, labUpload({ boot: { stage: "seed", status: "done", detail: "", durationMs: 1 } })),
         ).rejects.toMatchObject({ code: RelayErrorCode.LabNotFound })

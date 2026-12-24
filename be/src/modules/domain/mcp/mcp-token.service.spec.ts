@@ -1,10 +1,11 @@
 import { Test } from "@nestjs/testing"
 import { IsNull } from "typeorm"
-import { FakeClock, mockEntityManager } from "@starci/jest-preset"
+import { FakeClock, mock, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { McpErrorCode } from "./errors/mcp.error"
 import { MCP_OPTIONS } from "./mcp.decorators"
+import { MCP_DISABLED_ACCOUNTS, type McpDisabledAccountsPort } from "./mcp-disabled-accounts.port"
 import { McpTokenService } from "./mcp-token.service"
 import { mcpTokenDigest, mcpTokenSecret } from "./mcp-token.policy"
 import { McpTokenEntity } from "./persistence/entities/mcp-token.entity"
@@ -38,6 +39,8 @@ const build = async (stubs: TokenSpecStubs = {}) => {
         save: [McpTokenEntity, makeToken()],
         update: [McpTokenEntity, { affected: stubs.affected ?? 1 }],
     })
+    const disabled = mock<McpDisabledAccountsPort>()
+    disabled.getIsDisabled.mockResolvedValue(false)
     const mcpOptions = {
         tokenLimit: stubs.tokenLimit ?? 2,
         publicUrl: null,
@@ -50,9 +53,10 @@ const build = async (stubs: TokenSpecStubs = {}) => {
             { provide: CORE_ENTITY_MANAGER, useValue: em },
             { provide: CLOCK, useValue: new FakeClock(NOW) },
             { provide: MCP_OPTIONS, useValue: mcpOptions },
+            { provide: MCP_DISABLED_ACCOUNTS, useValue: disabled },
         ],
     }).compile()
-    return { service: moduleRef.get(McpTokenService), em }
+    return { service: moduleRef.get(McpTokenService), em, disabled }
 }
 
 describe("McpTokenService", () => {
@@ -78,6 +82,17 @@ describe("McpTokenService", () => {
             code: McpErrorCode.TokenInvalid,
         })
         expect(valid.em.findOne).not.toHaveBeenCalled()
+    })
+
+    it("refuses the working token of a disabled account, leaves it unrevoked, and takes it again when the account stands", async () => {
+        const { service, em, disabled } = await build()
+        const secret = mcpTokenSecret()
+        disabled.getIsDisabled.mockResolvedValueOnce(true)
+
+        await expect(service.authenticate(`Bearer ${secret}`)).rejects.toMatchObject({ code: McpErrorCode.TokenInvalid })
+
+        expect(em.update).not.toHaveBeenCalled()
+        await expect(service.authenticate(`Bearer ${secret}`)).resolves.toBe(LEARNER)
     })
 
     it("shows the secret once, stores only its digest and refuses past the limit", async () => {

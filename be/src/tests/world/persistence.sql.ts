@@ -62,7 +62,7 @@ const ENTITLEMENT_UNTIL = sql`SELECT premium_until FROM entitlements WHERE learn
 const LEARNER_ATTEMPTS = sql`SELECT activity_id, phase, status FROM lesson_attempts WHERE learner_id = $1::uuid ORDER BY activity_id, revision`
 const PURCHASES_BY_LEARNER = sql`SELECT plan, amount_vnd, status FROM purchases WHERE learner_id = $1::uuid`
 const REVOKED_NOTICES = sql`SELECT count(*)::int AS n FROM notifications WHERE learner_id = $1::uuid AND kind = 'premium.revoked'`
-const GRANT_REVIEWER_ROLE = sql`UPDATE auth.users SET raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || '{"roles":["REVIEWER"]}'::jsonb WHERE id = $1`
+const GRANT_ACCOUNT_ROLE = sql`UPDATE auth.users SET raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('roles', jsonb_build_array($2::text)) WHERE id = $1`
 const DISABLE_ACCOUNT = sql`UPDATE auth.users SET banned_until = now() + interval '1 day' WHERE id = $1`
 
 /** One persisted entitlement row. */
@@ -215,9 +215,13 @@ export const countRevokedNotices = async (
     return rows[0]?.n ?? 0
 }
 
-/** Grants the `REVIEWER` role to an identity account in the test world. */
-export const grantReviewerRole = async (manager: EntityManager | undefined, accountId: string): Promise<void> => {
-    await manager?.query(GRANT_REVIEWER_ROLE, [accountId])
+/** Gives an identity account of the test world one account role, in place of any it held. */
+export const grantAccountRole = async (
+    manager: EntityManager | undefined,
+    accountId: string,
+    role: "TEACHER" | "REVIEWER",
+): Promise<void> => {
+    await manager?.query(GRANT_ACCOUNT_ROLE, [accountId, role])
 }
 
 /** Marks an identity account disabled in the test world. */

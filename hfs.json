@@ -38,7 +38,6 @@
   "project": "starci-next",
   "sides": {
     "be": {
-      "dbFunctions": [{ "name": "public.be_auth_live_accounts", "reason": "an account lives in schema auth, which the application role reads only through a SECURITY DEFINER door" }],
       "connections": [
         { "name": "identity", "envPrefix": "IDENTITY_DB", "owner": "identity-api", "isolation": "schema", "provider": "postgres" },
         { "name": "commerce", "envPrefix": "COMMERCE_DB", "owner": "commerce-api", "isolation": "schema", "provider": "postgres" },
@@ -219,7 +218,11 @@
       "kinds": ["api", "cli", "client-cli", "realtime", "webhooks", "reactors"],
       "patterns": ["webhooks", "realtime", "queue", "fenced-job", "event-bus", "projection"],
       "optionalSlots": ["be.contract.graphql", "be.contract.events", "be.contract.mcp-tools", "repo.i18n-dynamic-keys"],
-      "backing": ["redis", "qdrant"]
+      "backing": ["redis", "qdrant"],
+      "dbFunctions": [
+        { "name": "public.be_auth_live_accounts", "reason": "an account lives in schema auth, which the application role reads only through a SECURITY DEFINER door" },
+        { "name": "public.be_auth_disabled_accounts", "reason": "domain/account-standing (announce-disabled): every disabled account and the end of its ban, through the account-doors definer beside be_auth_user_by_id" }
+      ]
     },
     "fe": {
       "apps": [

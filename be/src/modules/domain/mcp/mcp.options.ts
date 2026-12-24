@@ -1,5 +1,7 @@
+import type { Abstract } from "@nestjs/common"
 import type { Secret } from "@modules/platform/config"
 import type { QdrantConfig } from "@modules/integrations/qdrant"
+import type { McpDisabledAccountsPort } from "./mcp-disabled-accounts.port"
 
 /** The embedder semantic search asks: the OpenAI-compatible address of a `local` ai-router provider, its token and its model. */
 export interface McpEmbedOptions {
@@ -23,4 +25,6 @@ export interface McpOptions {
     readonly embed: McpEmbedOptions | null
     /** The Qdrant service of the semantic index, or null when `QDRANT_URL` is not declared (keywords answer). */
     readonly qdrant: QdrantConfig | null
+    /** The provider, registered by the app, that answers whether an account is disabled from the app's own database. */
+    readonly disabledAccounts: Abstract<McpDisabledAccountsPort>
 }

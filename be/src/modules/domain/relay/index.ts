@@ -26,6 +26,7 @@ export {
     type RelayHarnessPackSuffix,
     type RelayLessonArchiveSuffix,
 } from "./relay-wire.mapper"
+export type { RelayLabContractPort } from "./relay-lab-contract.port"
 export { RelayLabService } from "./relay-lab.service"
 export type { CourseLabSubmission } from "./relay-lab.service"
 export type {

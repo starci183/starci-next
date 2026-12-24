@@ -31,4 +31,8 @@ export interface CareerApiOptions {
     readonly realtime: CareerApiEnv["realtime"]
     /** The object storage the relay reads the harness and lesson tarballs from. */
     readonly objectStorage: CareerApiEnv["objectStorage"]
+    /** The address of identity-api. */
+    readonly identityApi: CareerApiEnv["identityApi"]
+    /** The address of learning-api. */
+    readonly learningApi: CareerApiEnv["learningApi"]
 }

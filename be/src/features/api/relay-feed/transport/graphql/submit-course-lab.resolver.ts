@@ -1,6 +1,6 @@
 import { Args, Mutation, Resolver } from "@nestjs/graphql"
 import type { CommandBus } from "@nestjs/cqrs"
-import { CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import { CurrentAccessToken, CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
 import { InjectCommandBus } from "@modules/platform/cqrs"
 import { SubmitCourseLabCommand } from "../../application/submit-course-lab.command"
 import { SubmitCourseLabInput } from "./dto/course-lab.input"
@@ -15,11 +15,13 @@ export class SubmitCourseLabResolver {
     @Mutation(() => CourseLabSubmittedType, { name: "submitCourseLab" })
     async submitCourseLab(
         @CurrentPrincipal() identity: IdentityPrincipal,
+        @CurrentAccessToken() accessToken: string,
         @Args("input") input: SubmitCourseLabInput,
     ): Promise<CourseLabSubmittedType> {
         return this.commandBus.execute(
             new SubmitCourseLabCommand({
                 request: {
+                    accessToken,
                     courseId: input.courseId,
                     lessonId: input.lessonId,
                     hintsOpened: input.hintsOpened,

@@ -3,6 +3,7 @@ import { In, IsNull, LessThan, MoreThan, Not, type EntityManager } from "typeorm
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { advisoryXactLock, InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
 import { RelayError, RelayErrorCode } from "./errors/relay.error"
+import { InjectRelayDisabledAccounts, type RelayDisabledAccountsPort } from "./relay-disabled-accounts.port"
 import { InjectRelayEntitlement, type RelayEntitlementPort } from "./relay-entitlement.port"
 import { InjectRelayOptions } from "./relay.decorators"
 import type { RelayOptions } from "./relay.options"
@@ -53,6 +54,7 @@ export class RelayDeviceService {
         @InjectClock() private readonly clock: Clock,
         @InjectRelayEntitlement() private readonly entitlement: RelayEntitlementPort,
         @InjectRelayOptions() private readonly options: RelayOptions,
+        @InjectRelayDisabledAccounts() private readonly disabled: RelayDisabledAccountsPort,
     ) {}
 
     /** Opens a pairing for a CLI; a name or platform outside its bounds is refused before anything is stored. */
@@ -168,7 +170,10 @@ export class RelayDeviceService {
         return { deviceToken }
     }
 
-    /** The device a bearer device token proves, touching its last contact; an unknown or revoked token is refused. */
+    /**
+     * The device a bearer device token proves, touching its last contact; an unknown or revoked token is refused, and so is a device of a
+     * disabled account, which works again when the account does, unless it was revoked.
+     */
     async authenticate(deviceToken: string): Promise<DevicePrincipal> {
         if (!deviceTokenShaped(deviceToken)) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
         const digest = relayDigest(deviceToken)
@@ -177,7 +182,8 @@ export class RelayDeviceService {
             const found = await this.entityManager.findOne(RelayDeviceEntity, {
                 where: { tokenDigest: digest, status: "active" },
             })
-            if (found === null) return null
+            if (found === null || found.learnerId === null) return null
+            if (await this.disabled.getIsDisabled(found.learnerId)) return null
             await this.entityManager.update(
                 RelayDeviceEntity,
                 { deviceId: found.deviceId, status: "active" },
@@ -187,6 +193,17 @@ export class RelayDeviceService {
         })
         if (row === null || row.learnerId === null) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
         return { learnerId: row.learnerId, deviceId: row.deviceId }
+    }
+
+    /** The device a credential proved, read again for a service that does not hold the devices: refused once it is no longer paired. */
+    async self(device: DevicePrincipal): Promise<DevicePrincipal> {
+        const found = await this.runDb(() =>
+            this.entityManager.findOne(RelayDeviceEntity, {
+                where: { deviceId: device.deviceId, learnerId: device.learnerId, status: "active" },
+            }),
+        )
+        if (found === null) throw new RelayError({ code: RelayErrorCode.DeviceRevoked })
+        return { learnerId: device.learnerId, deviceId: device.deviceId }
     }
 
     /** Opens or closes the socket presence of a device; a revoked device is left alone. */

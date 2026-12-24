@@ -80,6 +80,8 @@ export class IdentityModule extends ConfigurableModuleClass {
                 { provide: PASSPORT_AUTHENTICATOR, useExisting: IdentityAuthenticatorService },
             ],
             exports: [
+                // The guards are bound at the app root, which sees only what is exported: without it the guard reads no role and no ban.
+                AccountStandingService,
                 CredentialGuard,
                 CREDENTIAL_AUTHENTICATOR,
                 AuthGuard,
