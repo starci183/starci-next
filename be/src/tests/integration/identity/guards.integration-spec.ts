@@ -1,7 +1,7 @@
 import { learnersOf, type RefusalBody } from "../../fixtures/builders/learner.builder"
 import { identityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
-import { disableIdentityAccount, grantReviewerRole } from "../../world/persistence.sql"
+import { disableIdentityAccount, grantAccountRole } from "../../world/persistence.sql"
 import { useTestWorld } from "../../world/use-test-world"
 
 interface RolesDataBody {
@@ -60,7 +60,7 @@ describe("identity guards (integration)", () => {
     it("answers the roles of the account afresh on every request", async () => {
         const signedIn = await doors().signInSession(nextLearner())
         const before = await roles(signedIn.bearer)
-        await grantReviewerRole(world.db.primary, signedIn.subject)
+        await grantAccountRole(world.db.primary, signedIn.subject, "REVIEWER")
         const after = await roles(signedIn.bearer)
 
         expect(before.body.data?.viewerRoles).toEqual([])

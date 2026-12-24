@@ -2,7 +2,7 @@ import { TestWorldError, TestWorldErrorCode, type TestApi } from "@starci/test-w
 import { learnersOf } from "../../fixtures/builders/learner.builder"
 import { identityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
-import { disableIdentityAccount, grantReviewerRole } from "../../world/persistence.sql"
+import { disableIdentityAccount, grantAccountRole } from "../../world/persistence.sql"
 import { ALLOWED_ORIGIN } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
@@ -31,7 +31,8 @@ const QUEUE = `query Queue($input: ReviewQueueInput!) { reviewQueue(input: $inpu
 
 /**
  * The signer doors of the real career-api app beside the real identity-api app: the role is the one the account holds in identity
- * at that moment, read over the wire, and no token has to be issued again.
+ * at that moment, read over the wire, and no token has to be issued again. The specs give TEACHER: it opens the queue on the
+ * role alone, while a REVIEWER also needs an active appointment in career.
  */
 describe("career signer roles (integration)", () => {
     const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "career-api"] })
@@ -57,21 +58,21 @@ describe("career signer roles (integration)", () => {
 
     beforeEach(() => doors().reset())
 
-    it("opens the queue to a reviewer from the request after the role is given, with the token they already hold", async () => {
+    it("opens the queue to a teacher from the request after the role is given, with the token they already hold", async () => {
         const signedIn = await doors().signInSession(nextLearner())
 
         const before = await queueFor(signedIn.bearer)
-        await grantReviewerRole(world.db.primary, signedIn.subject)
+        await grantAccountRole(world.db.primary, signedIn.subject, "TEACHER")
         const after = await queueFor(signedIn.bearer)
 
         expect(before.errors?.[0]?.extensions.code).toBe("CAREER_REVIEW_FORBIDDEN")
         expect(after.errors).toBeUndefined()
-        expect(after.data?.reviewQueue?.role).toBe("REVIEWER")
+        expect(after.data?.reviewQueue?.role).toBe("TEACHER")
     })
 
-    it("refuses a reviewer whose account was disabled, even with a token that is still valid", async () => {
+    it("refuses a teacher whose account was disabled, even with a token that is still valid", async () => {
         const signedIn = await doors().signInSession(nextLearner())
-        await grantReviewerRole(world.db.primary, signedIn.subject)
+        await grantAccountRole(world.db.primary, signedIn.subject, "TEACHER")
         await disableIdentityAccount(world.db.primary, signedIn.subject)
 
         const answer = await queueFor(signedIn.bearer)
