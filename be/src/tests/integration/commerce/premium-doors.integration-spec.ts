@@ -1,8 +1,10 @@
 import { learnersOf } from "../../fixtures/builders/learner.builder"
 import { persistPendingPurchase } from "../../fixtures/builders/commerce-ledger.builder"
+import { appApiOf } from "../../world/app-api.client"
 import { identityDoors, subjectOfBearer } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
 import { readPurchaseIdByOrder } from "../../world/persistence.sql"
+import { ALLOWED_ORIGIN } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** The stable code and kind a refused GraphQL operation carries. */
@@ -33,11 +35,11 @@ const refusalOf = (reply: GraphqlReply): RefusalExtensions | undefined => reply.
 const subjectOf = (bearer: string): Promise<string> => Promise.resolve(subjectOfBearer(bearer))
 
 /**
- * The Premium doors of the real core app over a signed-in session: every door needs the session, a learner reads only
+ * The Premium doors of the real commerce-api app over a signed-in session: every door needs the session, a learner reads only
  * their own order, and a plan or rail no offer carries is refused with its stable code.
  */
 describe("premium doors (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "commerce-api"] })
     const doors = () => identityDoors(world)
     const nextLearner = learnersOf("c7")
 
@@ -45,10 +47,10 @@ describe("premium doors (integration)", () => {
 
     const ask = async (bearer: string, query: string, variables?: unknown): Promise<GraphqlReply> =>
         (
-            await doors().post<GraphqlReply>(
+            await appApiOf(world.apps["commerce-api"], "commerce-api").post<GraphqlReply>(
                 "/graphql",
                 { query, variables },
-                bearer === "" ? {} : { authorization: bearer },
+                { headers: { origin: ALLOWED_ORIGIN, ...(bearer === "" ? {} : { authorization: bearer }) } },
             )
         ).body
     const orderIdOf = async (orderCode: string): Promise<string> => {

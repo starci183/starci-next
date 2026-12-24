@@ -12,7 +12,7 @@ const PASSWORD = randomBytes(12).toString("hex")
  * are refused before any account is read, and the strict rate tier answers 429 before the door runs.
  */
 describe("identity door refusals (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api"] })
     const doors = () => identityDoors(world)
     const nextLearner = learnersOf("a5")
 
@@ -28,9 +28,9 @@ describe("identity door refusals (integration)", () => {
         ["/auth/refresh", undefined],
         ["/auth/logout", undefined],
     ])("refuses %s without an allowed Origin", async (path, body) => {
-        const core = world.apps.core?.api
-        const absent = await core?.post<RefusalBody>(path, body)
-        const foreign = await core?.post<RefusalBody>(path, body, { headers: { origin: "https://evil.test" } })
+        const api = world.apps["identity-api"]?.api
+        const absent = await api?.post<RefusalBody>(path, body)
+        const foreign = await api?.post<RefusalBody>(path, body, { headers: { origin: "https://evil.test" } })
 
         expect([absent?.status, absent?.body.code]).toEqual([403, "HTTP_SECURITY_ORIGIN_REJECTED"])
         expect([foreign?.status, foreign?.body.code]).toEqual([403, "HTTP_SECURITY_ORIGIN_REJECTED"])

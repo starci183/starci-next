@@ -72,13 +72,13 @@ const PLAIN = "print(sum(map(int, input().split())))"
 const input = { input: { locale: "en" } }
 
 /**
- * Practice doors (integration): the Luyen code doors of the real core app behind the real session guard, judging through the
+ * Practice doors (integration): the Luyen code doors of the real learning-api app behind the real session guard, judging through the
  * real Judge0 client against the world's Judge0 fake (steered by markers in the source). It proves that every problem is open,
  * that hidden tests and solutions never leave the server, the four verdicts with a per-test summary, the hint ladder, the
  * per-learner rate limit, the readiness per pattern and the one streak action of a graded submit.
  */
 const setup = () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = practiceDoors(world)
     const nextLearner = learnersOf("c3")
 

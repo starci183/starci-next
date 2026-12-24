@@ -115,21 +115,23 @@ describe("projects flow (integration)", () => {
         expect(actions.filter((action) => action.shard === "projects" && action.kind === "project-run")).toHaveLength(2)
     })
 
-    it("refuses a delivery signed with another secret and a second project without Premium", async () => {
+    it("refuses a delivery signed with another secret, and any project without Premium", async () => {
         const now = await serverNowOf(w)
         const learnerId = ids.next()
+        await persistPremium(w.db(), learnerId)
         const { project } = await w.projects().create({ learnerId, ...CREATE })
 
         await expect(deliver(w, project.id, signed("b".repeat(64), RUN, now))).rejects.toMatchObject({
             code: "PROJECT_CI_SIGNATURE_INVALID",
         })
-        await expect(w.projects().create({ learnerId, ...CREATE })).rejects.toMatchObject({
+        await expect(w.projects().create({ learnerId: ids.next(), ...CREATE })).rejects.toMatchObject({
             code: "PROJECT_PREMIUM_REQUIRED",
         })
     })
 
     it("keeps a project, its evidence and its secret to its owner", async () => {
         const owner = ids.next()
+        await persistPremium(w.db(), owner)
         const other = ids.next()
         const { project } = await w.projects().create({ learnerId: owner, ...CREATE })
 

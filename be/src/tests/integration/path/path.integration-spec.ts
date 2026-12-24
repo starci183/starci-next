@@ -153,12 +153,12 @@ const registerPathChoiceCases = (
 }
 
 /**
- * The outcome path doors (integration): `outcomePaths` and `chooseOutcomePath` of the real core app behind the real session guard. It
+ * The outcome path doors (integration): `outcomePaths` and `chooseOutcomePath` of the real learning-api app behind the real session guard. It
  * proves the session gate, the five paths in both locales, choosing and switching a path, PATH_NOT_FOUND, and that the hub card
  * shows the path the learner follows.
  */
 describe("outcome path doors (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = attemptDoors(world)
     const nextLearner = learnersOf("f1")
 
@@ -181,7 +181,7 @@ describe("outcome path doors (integration)", () => {
 
             expect(answer.data ?? null).toBeNull()
             expect(answer.errors?.[0]?.extensions).toMatchObject({
-                code: "IDENTITY_SESSION_REQUIRED",
+                code: "IDENTITY_UNAUTHENTICATED",
                 kind: "unauthenticated",
             })
         },

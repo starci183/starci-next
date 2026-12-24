@@ -18,6 +18,7 @@ import {
     IDENTITY_ENTITIES,
 } from "@modules/platform/database/entities"
 import { parseHttpSecurityConfig, type HttpSecurityOptions } from "@modules/platform/http-security"
+import { IdsModule } from "@modules/platform/ids"
 import { LoggingModule } from "@modules/platform/logging"
 import { RetryModule } from "@modules/platform/retry"
 import { readCareerApiEnv } from "../../../apps/career-api/src/career-api.env"
@@ -94,17 +95,20 @@ const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {
         ...extra,
     })
 
+/** The signing keys of the run under the name commerce-api and learning-api read them by: identity-api serves them. */
+const jwksUrlOf = (w: AppWiring): string => `${w.apps["identity-api"]?.url ?? ALLOWED_ORIGIN}/auth/jwks`
+
 /** The identity-api app (auth doors, JWKS, profile, roles), listening on its reserved world port. */
 export const identityApiOptionsOf = (w: AppWiring): IdentityApiOptions =>
     readIdentityApiEnv(environmentOf(w, { PORT: String(w.apps["identity-api"].port) }))
 
 /** The commerce-api app (premium checkout, plans, payment webhooks), listening on its reserved world port. */
 export const commerceApiOptionsOf = (w: AppWiring): CommerceApiOptions =>
-    readCommerceApiEnv(environmentOf(w, { PORT: String(w.apps["commerce-api"].port) }))
+    readCommerceApiEnv(environmentOf(w, { PORT: String(w.apps["commerce-api"].port), AUTH_JWKS_URL: jwksUrlOf(w) }))
 
 /** The learning-api app (courses, lessons, attempts, practice, review, streak, hub, mcp), listening on its reserved world port. */
 export const learningApiOptionsOf = (w: AppWiring): LearningApiOptions =>
-    readLearningApiEnv(environmentOf(w, { PORT: String(w.apps["learning-api"].port) }))
+    readLearningApiEnv(environmentOf(w, { PORT: String(w.apps["learning-api"].port), AUTH_JWKS_URL: jwksUrlOf(w) }))
 
 /** The career-api app (experience, CV, projects, harness, relay device socket), listening on its reserved world port with the memory hub. */
 export const careerApiOptionsOf = (w: AppWiring): CareerApiOptions =>
@@ -119,7 +123,7 @@ export const passportOptionsOf = (w: AppWiring): PassportOptions => parsePasspor
 /** The cli app over the run's databases, read the way its `main.ts` reads its environment. */
 export const cliOptionsOf = (w: AppWiring): CliAppOptions => createCliAppOptions(readCliEnv(environmentOf(w)))
 
-/** The platform base of a modules world: the clock, the timer, the logger and the database over the run's connections. */
+/** The platform base of a modules world: the clock, the ids, the timer, the logger and the database over the run's connections. */
 export const platformBase = (w: AppWiring): ReadonlyArray<DynamicModule> => {
     const databases = cliOptionsOf(w).databases
     const connections = [databases.identity, databases.commerce, databases.core, databases.career].filter(
@@ -127,6 +131,7 @@ export const platformBase = (w: AppWiring): ReadonlyArray<DynamicModule> => {
     )
     return [
         ClockModule.register({ isGlobal: true }),
+        IdsModule.register({ isGlobal: true }),
         RetryModule.register({ isGlobal: true }),
         LoggingModule.register({ isGlobal: true }),
         DatabaseModule.register({

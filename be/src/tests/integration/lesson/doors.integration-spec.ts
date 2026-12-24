@@ -1,9 +1,12 @@
+import type { TestApi } from "@starci/test-world"
 import type { EntityManager } from "typeorm"
 import { learnersOf, type Learner } from "../../fixtures/builders/learner.builder"
 import { SECRET, persistDemoLesson, persistDemoTopic } from "../../fixtures/builders/lesson.builder"
-import { persistPremium } from "../../fixtures/builders/commerce-ledger.builder"
+import { persistLearningPremium } from "../../fixtures/builders/premium-projection.builder"
+import { appApiOf } from "../../world/app-api.client"
 import { identityDoors, subjectOfBearer, type IdentityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
+import { ALLOWED_ORIGIN } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 interface GraphqlErrorExtensions {
@@ -115,34 +118,35 @@ const CATALOG_QUERY = `query Lessons($input: LessonsInput!) {
   lessons(input: $input) { id title description category group topic { id title } difficulty minutes languages providers }
 }`
 
-/** Sends one GraphQL operation with the session bearer, when there is one. */
+/** Sends one GraphQL operation to learning-api with the session bearer, when there is one. */
 const askOf =
-    (doors: IdentityDoors) =>
+    (learning: TestApi) =>
     <T>(query: string, variables: object, bearer?: string) =>
-        doors.post<GraphqlBody<T>>(
+        learning.post<GraphqlBody<T>>(
             "/graphql",
             { query, variables },
-            bearer === undefined ? {} : { authorization: bearer },
+            { headers: { origin: ALLOWED_ORIGIN, ...(bearer === undefined ? {} : { authorization: bearer }) } },
         )
 
-/** Signs a new learner in and gives them Premium until a future instant. */
+/** Signs a new learner in and gives them Premium the way learning-api knows it. */
 const signInWithPremium = async (
     doors: IdentityDoors,
     manager: EntityManager | undefined,
     learner: Learner,
 ): Promise<string> => {
     const bearer = await doors.signIn(learner)
-    await persistPremium(manager, subjectOfBearer(bearer))
+    await persistLearningPremium(manager, subjectOfBearer(bearer))
     return bearer
 }
 
 /**
- * Lesson doors (integration): the `lessons` and `lesson` queries of the real core app behind the real session guard. It proves
+ * Lesson doors (integration): the `lessons` and `lesson` queries of the real learning-api app behind the real session guard. It proves
  * a door needs a session, the catalog filters and the refusals of an unknown lesson and of a bad locale.
  */
 describe("lesson catalog and refusals (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = () => identityDoors(world)
+    const learning = () => appApiOf(world.apps["learning-api"], "learning-api")
     const nextLearner = learnersOf("b1")
 
     beforeEach(async () => {
@@ -155,7 +159,7 @@ describe("lesson catalog and refusals (integration)", () => {
         [CATALOG_QUERY, { input: { locale: "vi" } }],
         [LESSON_QUERY, { input: { id: "demo-lesson", locale: "vi" } }],
     ])("answers a caller with no session as a guest", async (query, variables) => {
-        const answer = await askOf(doors())(query, variables)
+        const answer = await askOf(learning())(query, variables)
 
         expect(answer.body.errors).toBeUndefined()
         expect(answer.body.data ?? null).not.toBeNull()
@@ -164,11 +168,11 @@ describe("lesson catalog and refusals (integration)", () => {
     it("lists the live lessons titled in the asked locale and narrowed by each filter", async () => {
         const bearer = await doors().signIn(nextLearner())
         const idsOf = async (input: object): Promise<Array<string>> =>
-            ((await askOf(doors())<CatalogBody>(CATALOG_QUERY, { input }, bearer)).body.data?.lessons ?? []).map(
+            ((await askOf(learning())<CatalogBody>(CATALOG_QUERY, { input }, bearer)).body.data?.lessons ?? []).map(
                 (item) => item.id,
             )
 
-        const english = await askOf(doors())<CatalogBody>(CATALOG_QUERY, { input: { locale: "en" } }, bearer)
+        const english = await askOf(learning())<CatalogBody>(CATALOG_QUERY, { input: { locale: "en" } }, bearer)
 
         expect(english.body.data?.lessons.find((item) => item.id === "demo-lesson")).toMatchObject({
             title: "en: Demo lesson",
@@ -196,8 +200,9 @@ describe("lesson catalog and refusals (integration)", () => {
 
 /** Lesson topic page (integration): the path of a topic linked to its published lessons. */
 describe("lesson topic page (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = () => identityDoors(world)
+    const learning = () => appApiOf(world.apps["learning-api"], "learning-api")
     const nextLearner = learnersOf("b3")
 
     beforeEach(async () => {
@@ -209,7 +214,7 @@ describe("lesson topic page (integration)", () => {
     it("reads a topic page with its path linked to the published lesson and the copy of the topic", async () => {
         const bearer = await doors().signIn(nextLearner())
 
-        const answer = await askOf(doors())<TopicBody>(
+        const answer = await askOf(learning())<TopicBody>(
             TOPIC_QUERY,
             { input: { topic: "demo-topic", locale: "vi" } },
             bearer,
@@ -234,15 +239,16 @@ describe("lesson topic page (integration)", () => {
     it("answers LESSON_TOPIC_NOT_FOUND for a topic nobody stored", async () => {
         const bearer = await doors().signIn(nextLearner())
 
-        const answer = await askOf(doors())(TOPIC_QUERY, { input: { topic: "no-such-topic", locale: "vi" } }, bearer)
+        const answer = await askOf(learning())(TOPIC_QUERY, { input: { topic: "no-such-topic", locale: "vi" } }, bearer)
 
         expect(answer.body.errors?.[0]?.extensions).toMatchObject({ code: "LESSON_TOPIC_NOT_FOUND", kind: "not-found" })
     })
 })
 
 describe("lesson refusals (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = () => identityDoors(world)
+    const learning = () => appApiOf(world.apps["learning-api"], "learning-api")
     const nextLearner = learnersOf("b4")
 
     beforeEach(async () => {
@@ -254,7 +260,7 @@ describe("lesson refusals (integration)", () => {
     it("answers LESSON_NOT_FOUND for a lesson that is not live", async () => {
         const bearer = await doors().signIn(nextLearner())
 
-        const answer = await askOf(doors())(LESSON_QUERY, { input: { id: "no-such-lesson", locale: "vi" } }, bearer)
+        const answer = await askOf(learning())(LESSON_QUERY, { input: { id: "no-such-lesson", locale: "vi" } }, bearer)
 
         expect(answer.body.errors?.[0]?.extensions).toMatchObject({ code: "LESSON_NOT_FOUND", kind: "not-found" })
     })
@@ -262,7 +268,7 @@ describe("lesson refusals (integration)", () => {
     it("refuses an unsupported locale as invalid input", async () => {
         const bearer = await doors().signIn(nextLearner())
 
-        const answer = await askOf(doors())(LESSON_QUERY, { input: { id: "demo-lesson", locale: "fr" } }, bearer)
+        const answer = await askOf(learning())(LESSON_QUERY, { input: { id: "demo-lesson", locale: "fr" } }, bearer)
 
         expect(answer.body.errors?.[0]?.extensions.kind).toBe("invalid")
     })
@@ -273,8 +279,9 @@ describe("lesson refusals (integration)", () => {
  * evidence or option correctness in any response before a submit.
  */
 describe("lesson premium gate (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = () => identityDoors(world)
+    const learning = () => appApiOf(world.apps["learning-api"], "learning-api")
     const nextLearner = learnersOf("b2")
 
     beforeEach(async () => {
@@ -286,7 +293,7 @@ describe("lesson premium gate (integration)", () => {
     it("opens the overview and the challenge phase and locks every other phase for a learner without Premium", async () => {
         const bearer = await doors().signIn(nextLearner())
 
-        const answer = await askOf(doors())<LessonBody>(
+        const answer = await askOf(learning())<LessonBody>(
             LESSON_QUERY,
             { input: { id: "demo-lesson", locale: "vi" } },
             bearer,
@@ -316,7 +323,7 @@ describe("lesson premium gate (integration)", () => {
     it("opens every phase and the lab workspace for a learner with Premium", async () => {
         const bearer = await signInWithPremium(doors(), world.db.primary, nextLearner())
 
-        const answer = await askOf(doors())<LessonBody>(
+        const answer = await askOf(learning())<LessonBody>(
             LESSON_QUERY,
             { input: { id: "demo-lesson", locale: "en" } },
             bearer,
@@ -338,7 +345,7 @@ describe("lesson premium gate (integration)", () => {
                 ? await signInWithPremium(doors(), world.db.primary, nextLearner())
                 : await doors().signIn(nextLearner())
 
-            const answer = await askOf(doors())<LessonBody>(
+            const answer = await askOf(learning())<LessonBody>(
                 LESSON_QUERY,
                 { input: { id: "demo-lesson", locale: "vi" } },
                 bearer,

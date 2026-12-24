@@ -1,4 +1,5 @@
 import { fakeIds } from "@starci/jest-preset"
+import { persistPremium } from "../../fixtures/builders/commerce-ledger.builder"
 import { projectModules, useProjectWorld } from "../../world/project-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
@@ -27,6 +28,7 @@ describe("projects fixes (integration)", () => {
 
     it("moves no concept when every probe was refused, then proves one when the project answers", async () => {
         const learnerId = ids.next()
+        await persistPremium(w.db(), learnerId)
         const { project } = await w.projects().create({ learnerId, ...CREATE })
         await w.projects().update({
             learnerId,
@@ -54,6 +56,7 @@ describe("projects fixes (integration)", () => {
 
     it("refuses at save a deployed address whose host name resolves inside, and keeps the saved one", async () => {
         const learnerId = ids.next()
+        await persistPremium(w.db(), learnerId)
         const { project } = await w.projects().create({ learnerId, ...CREATE })
         const change = { learnerId, projectId: project.id, locale: "en" as const, ...NO_CHANGE }
 
@@ -69,6 +72,7 @@ describe("projects fixes (integration)", () => {
 
     it("deletes a project with everything on it and then does not find it", async () => {
         const learnerId = ids.next()
+        await persistPremium(w.db(), learnerId)
         const { project } = await w.projects().create({ learnerId, ...CREATE })
 
         await expect(w.projects().remove(learnerId, project.id)).resolves.toEqual({ id: project.id })

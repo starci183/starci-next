@@ -1,6 +1,9 @@
 import { learnersOf } from "../../fixtures/builders/learner.builder"
+import { appApiOf } from "../../world/app-api.client"
 import { identityDoors } from "../../world/identity-doors.client"
 import { identityModules } from "../../world/identity-world.options"
+import type { RelayWorld } from "../../world/relay-device-stream.client"
+import { ALLOWED_ORIGIN } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** The stable code a refused door or GraphQL operation carries. */
@@ -51,32 +54,44 @@ const CONFIRM = `mutation ($input: RelayUserCodeInput!) { confirmRelayDevice(inp
 const DEVICES = `query { relayDevices { id name platform online lastSeenAt } }`
 const REVOKE = `mutation ($input: RevokeRelayDeviceInput!) { revokeRelayDevice(input: $input) { id } }`
 
-/**
- * The relay pairing doors of the real core app (contract.relay.channel, fr.relay.pair-device): the CLI starts a pairing
- * without a session, the signed-in learner previews and confirms the short code, the CLI takes its token once, the
- * device is listed, and once revoked it is gone. Errors carry the stable relay codes.
- */
-describe("relay devices (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
-    const doors = () => identityDoors(world)
-    const nextLearner = learnersOf("e4")
-
-    beforeEach(() => doors().reset())
-
-    const ask = async (bearer: string, query: string, variables?: unknown): Promise<GraphqlReply> =>
+/** The doors of career-api the pairing goes through, called from the allowed origin. */
+const deviceDoorsOf = (world: RelayWorld) => {
+    const career = <T>(path: string, body: object, headers: Readonly<Record<string, string>> = {}) =>
+        appApiOf(world.apps["career-api"], "career-api").post<T>(path, body, {
+            headers: { origin: ALLOWED_ORIGIN, ...headers },
+        })
+    const askAs = async <T>(bearer: string, query: string, variables?: unknown): Promise<GraphqlReply<T>> =>
         (
-            await doors().post<GraphqlReply>(
+            await career<GraphqlReply<T>>(
                 "/graphql",
                 { query, variables },
                 bearer === "" ? {} : { authorization: bearer },
             )
         ).body
-    const devicesOf = async (bearer: string): Promise<GraphqlReply<DevicesData>> =>
-        (await doors().post<GraphqlReply<DevicesData>>("/graphql", { query: DEVICES }, { authorization: bearer })).body
-    const start = async (deviceName = "Minh laptop"): Promise<Pairing> =>
-        (await doors().post<Pairing>("/api/relay/devices/start", { deviceName, platform: "linux" })).body
-    const token = (deviceCode: string) =>
-        doors().post<DeviceTokenReply>("/api/relay/devices/token", { deviceCode })
+    return {
+        career,
+        ask: (bearer: string, query: string, variables?: unknown): Promise<GraphqlReply> =>
+            askAs(bearer, query, variables),
+        devicesOf: (bearer: string): Promise<GraphqlReply<DevicesData>> => askAs<DevicesData>(bearer, DEVICES),
+        start: async (deviceName = "Minh laptop"): Promise<Pairing> =>
+            (await career<Pairing>("/api/relay/devices/start", { deviceName, platform: "linux" })).body,
+        token: (deviceCode: string) => career<DeviceTokenReply>("/api/relay/devices/token", { deviceCode }),
+    }
+}
+
+/**
+ * The relay pairing doors of the real career-api app (contract.relay.channel, fr.relay.pair-device): the CLI starts a pairing
+ * without a session, the signed-in learner previews and confirms the short code, the CLI takes its token once, the
+ * device is listed, and once revoked it is gone. Errors carry the stable relay codes.
+ */
+describe("relay devices (integration)", () => {
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "career-api"] })
+    const doors = () => identityDoors(world)
+    const nextLearner = learnersOf("e4")
+
+    beforeEach(() => doors().reset())
+
+    const { career, ask, devicesOf, start, token } = deviceDoorsOf(world)
 
     it("relay/pair-device: start, preview, confirm, take the token once, list, then revoke", async () => {
         const bearer = await doors().signIn(nextLearner())
@@ -120,7 +135,7 @@ describe("relay devices (integration)", () => {
         await ask(bearer, CONFIRM, { input: { userCode: first.userCode } })
         const refused = await ask(bearer, CONFIRM, { input: { userCode: second.userCode } })
         const unknown = await ask(bearer, CONFIRM, { input: { userCode: "ZZZZ-ZZZZ" } })
-        const bad = await doors().post<Refusal>("/api/relay/devices/start", { deviceName: "x", platform: "beos" })
+        const bad = await career<Refusal>("/api/relay/devices/start", { deviceName: "x", platform: "beos" })
 
         expect(codeOf(refused)).toBe("RELAY_DEVICE_LIMIT")
         expect(codeOf(unknown)).toBe("RELAY_CODE_NOT_FOUND")

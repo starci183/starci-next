@@ -32,15 +32,6 @@ JOIN project_evidence e ON e.project_id = r.project_id AND e.run_id = r.run_id
 WHERE r.project_id = $1::uuid
 ORDER BY r.run_id`
 
-/** How many practice events a device stored ($1 device). */
-export const COUNT_RELAY_EVENTS: ReturnType<typeof sql> =
-    sql`SELECT count(*)::int AS n FROM relay_events WHERE device_id = $1::uuid`
-
-/** The presence and last activity of a device ($1 device). */
-export const RELAY_DEVICE_PRESENCE: ReturnType<typeof sql> =
-    sql`SELECT online_since IS NOT NULL AS online, last_seen_at IS NOT NULL AS seen
-FROM relay_devices WHERE device_id = $1::uuid`
-
 /** Stores the state of a learner who was last seen some days ago. */
 export const STORE_STREAK_STATE: ReturnType<typeof sql> = sql`INSERT INTO streak_states (
     learner_id, current_streak, longest_streak, last_closed_day, last_grant_week, weekly_goal, freezes_held,
@@ -236,9 +227,3 @@ export const readCiRunAttestations = async (
     projectId: string,
 ): Promise<ReadonlyArray<CiRunAttestationRow>> =>
     (await manager?.query<Array<CiRunAttestationRow>>(CI_RUN_ATTESTATIONS, [projectId])) ?? []
-
-/** Counts persisted relay events for one device. */
-export const countRelayEvents = async (manager: EntityManager | undefined, deviceId: string): Promise<number> => {
-    const rows = await manager?.query<Array<CountRow>>(COUNT_RELAY_EVENTS, [deviceId])
-    return rows?.[0]?.n ?? 0
-}

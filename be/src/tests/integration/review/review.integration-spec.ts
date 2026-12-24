@@ -99,9 +99,9 @@ const GOAL = `mutation Goal($input: SetRecallGoalInput!) { setReviewGoal(input: 
 
 const codeOf = (answer: GraphqlBody<unknown>): unknown => answer.errors?.[0]?.extensions
 
-/** Boots the core app and stores the dev subset of the decks before each spec. */
+/** Boots learning-api and identity-api and stores the dev subset of the decks before each spec. */
 const useReviewDoors = (): AttemptDoors => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api", "learning-api"] })
     const doors = attemptDoors(world)
     beforeEach(async () => {
         await doors.reset()
@@ -111,7 +111,7 @@ const useReviewDoors = (): AttemptDoors => {
 }
 
 /**
- * The review doors (integration): the real core app behind the real session guard, over the dev subset of the teacher's decks.
+ * The review doors (integration): the real learning-api app behind the real session guard, over the dev subset of the teacher's decks.
  * It proves the session gate, that a card's answer is not served before the flip, that every card is open to every learner,
  * the self-grade once per revision and the goal range.
  */

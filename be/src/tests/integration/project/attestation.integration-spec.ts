@@ -70,6 +70,7 @@ describe("project CI attestation (integration)", () => {
 
     it("binds only the learner's own project and refuses a repository that is not owner/name", async () => {
         const owner = ids.next()
+        await persistPremium(w.db(), owner)
         const { project } = await w.projects().create({ learnerId: owner, ...CREATE })
 
         await expect(
