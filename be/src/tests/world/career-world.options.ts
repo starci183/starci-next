@@ -1,4 +1,4 @@
-import type { Type } from "@nestjs/common"
+import { Injectable, type Type } from "@nestjs/common"
 import type { ModuleFactory } from "@starci/test-world"
 import type { EntityManager } from "typeorm"
 import { AttemptModule } from "@modules/domain/attempt"
@@ -10,14 +10,62 @@ import {
     ExperienceSeedService,
     ReviewerService,
 } from "@modules/domain/career"
-import { EntitlementModule } from "@modules/domain/entitlement"
+import { EntitlementModule, EntitlementService } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
+import { AppBusModule } from "@modules/integrations/bus"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+
+@Injectable()
+/** The entitlement source of the world: the real entitlement capability, asked through the career port. */
+export class WorldCareerEntitlement {
+    constructor(private readonly entitlements: EntitlementService) {}
+
+    /** Whether the learner holds Premium in the entitlement capability. */
+    getHasActiveEntitlement(learnerId: string): Promise<boolean> {
+        return this.entitlements.isPremium(learnerId)
+    }
+}
+
+/** What a learner of the world proved in a lesson: nothing. */
+export interface WorldCareerProgress {
+    readonly outcomes: ReadonlyArray<never>
+}
+
+@Injectable()
+/** The Essentials sources of the world: no lesson is known and nothing is proved, since no career spec produces from a lesson. */
+export class WorldCareerEssentials {
+    /** No lesson is known. */
+    find(): Promise<null> {
+        return Promise.resolve(null)
+    }
+
+    /** Nothing is proved. */
+    getProgress(): Promise<WorldCareerProgress> {
+        return Promise.resolve({ outcomes: [] })
+    }
+
+    /** No proof is taken in. */
+    recomputeProgress(): Promise<void> {
+        return Promise.resolve()
+    }
+}
 
 /** The modules of a career world, with or without the development seed enabled. */
 const careerModulesOf = (devSeed: boolean): ReadonlyArray<ModuleFactory> => [
     () => ({
-        ...CareerModule.register({ devSeed }),
+        ...CareerModule.register({
+            devSeed,
+            entitlement: WorldCareerEntitlement,
+            lessons: WorldCareerEssentials,
+            progress: WorldCareerEssentials,
+        }),
         imports: [
+            AppBusModule.register({
+                isGlobal: true,
+                outboxOnly: true,
+                schema: "career",
+                connection: CAREER_ENTITY_MANAGER,
+            }),
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
             AttemptModule.register({ isGlobal: true }),

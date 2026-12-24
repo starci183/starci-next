@@ -76,6 +76,7 @@ const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {
         AUTH_JWT_AUDIENCE: "starci-next",
         AUTH_JWT_KEY_ID: "world-1",
         AUTH_JWT_PRIVATE_KEY: AUTH_JWT_PRIVATE_KEY,
+        CAREER_API_URL: w.apps["career-api"]?.url ?? ALLOWED_ORIGIN,
         STORAGE_ENDPOINT: w.minio.endpoint,
         STORAGE_REGION: "us-east-1",
         STORAGE_BUCKET: w.minio.bucket(WORLD_BUCKET),

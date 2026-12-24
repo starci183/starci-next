@@ -25,6 +25,7 @@ import {
 import { StreakModule, StreakService } from "@modules/domain/streak"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { InboxModule } from "@modules/platform/inbox"
+import { AppBusModule } from "@modules/integrations/bus"
 import { PROBE_TRANSPORT, type ProbeReply, type ProbeTransport } from "@modules/integrations/probe"
 
 /** The concepts of the first milestone, which the world's lessons cover; every other concept is still being written. */
@@ -117,6 +118,36 @@ export class WorldProjectRelay {
     }
 }
 
+/** The lesson the Essentials producer asks the world for. */
+export interface WorldEssentialsLookup {
+    readonly id: string
+}
+
+/** One outcome of a world lesson. */
+export interface WorldEssentialsOutcome {
+    readonly id: string
+    readonly text: string
+}
+
+/** One lesson as the world's Essentials producer reads it. */
+export interface WorldEssentialsLesson {
+    readonly id: string
+    readonly title: string
+    readonly implementation: string
+    readonly learningOutcomes: ReadonlyArray<WorldEssentialsOutcome>
+}
+
+/** One proved outcome of the world. */
+export interface WorldEssentialsProof {
+    readonly id: string
+    readonly proved: number
+}
+
+/** What a learner of the world proved in a lesson. */
+export interface WorldEssentialsProgress {
+    readonly outcomes: ReadonlyArray<WorldEssentialsProof>
+}
+
 @Injectable()
 /** The Premium of the world: the real entitlement capability of the run's database answers the project's question. */
 export class WorldProjectEntitlement {
@@ -125,6 +156,30 @@ export class WorldProjectEntitlement {
     /** Whether the learner holds Premium in the entitlement capability. */
     getHasActiveEntitlement(learnerId: string): Promise<boolean> {
         return this.entitlements.isPremium(learnerId)
+    }
+}
+
+@Injectable()
+/** The Essentials lessons and proofs of the world: every lesson teaches one outcome, which no learner has proved. */
+export class WorldProjectEssentials {
+    /** The lesson, titled by its id. */
+    find(lookup: WorldEssentialsLookup): Promise<WorldEssentialsLesson> {
+        return Promise.resolve({
+            id: lookup.id,
+            title: lookup.id,
+            implementation: "agnostic",
+            learningOutcomes: [{ id: "o1", text: "Outcome one" }],
+        })
+    }
+
+    /** Nothing is proved. */
+    getProgress(): Promise<WorldEssentialsProgress> {
+        return Promise.resolve({ outcomes: [] })
+    }
+
+    /** No proof is taken in. */
+    recomputeProgress(): Promise<void> {
+        return Promise.resolve()
     }
 }
 
@@ -191,11 +246,22 @@ export const projectModules: ReadonlyArray<ModuleFactory> = [
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
             AttemptModule.register({ isGlobal: true }),
-            CareerModule.register({ isGlobal: true }),
+            CareerModule.register({
+                isGlobal: true,
+                entitlement: WorldProjectEntitlement,
+                lessons: WorldProjectEssentials,
+                progress: WorldProjectEssentials,
+            }),
             StreakModule.register({ isGlobal: true }),
             NotificationModule.register({ isGlobal: true }),
             InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
             WorldProbeModule,
+            AppBusModule.register({
+                isGlobal: true,
+                outboxOnly: true,
+                schema: "public",
+                connection: CORE_ENTITY_MANAGER,
+            }),
         ],
     }),
 ]

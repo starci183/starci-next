@@ -14,6 +14,8 @@ import {
 } from "@modules/domain/attempt"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
+import { AppBusModule } from "@modules/integrations/bus"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
 import { STORED_ATTEMPTS, persistPremium } from "./persistence.sql"
 
@@ -73,6 +75,13 @@ export const attemptModules: ReadonlyArray<ModuleFactory> = [
         ...AttemptModule.register({ coach: ScriptedCoachClient }),
         imports: [{ ...LessonModule.register({}), imports: [EntitlementModule.register({})] }],
     }),
+    () =>
+        AppBusModule.register({
+            isGlobal: true,
+            outboxOnly: true,
+            schema: "public",
+            connection: CORE_ENTITY_MANAGER,
+        }),
 ]
 
 /** What a booted world resolves providers with. */
