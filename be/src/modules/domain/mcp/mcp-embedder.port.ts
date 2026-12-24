@@ -1,5 +1,8 @@
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
 
+/** One unit vector per text in order, or null when the embedder is off or unreachable. */
+export type McpEmbeddings = ReadonlyArray<ReadonlyArray<number>> | null
+
 /**
  * The port that turns texts into unit vectors of `EMBEDDING_DIMENSIONS` values. It answers null when no embedder is configured
  * or it cannot be reached, so a caller falls back to keywords; it never throws for an outage. An object, not a bare function, so
@@ -15,7 +18,7 @@ export interface McpEmbedder {
      */
     readonly model: string
     /** One vector per text in order, or null when the embedder is off or unreachable. */
-    embed(texts: ReadonlyArray<string>): Promise<ReadonlyArray<ReadonlyArray<number>> | null>
+    embed(texts: ReadonlyArray<string>): Promise<McpEmbeddings>
 }
 
 /** Token of the port that embeds texts. */
