@@ -1320,8 +1320,6 @@
         },
         "experience": {
             "pageTitle": "Kinh nghiệm",
-            "verifiedCount": "{count} đã xác minh",
-            "pendingCount": "{count} đang chờ thầy",
             "hiringGate": "Cần {count} mục đã xác minh để được giới thiệu việc làm",
             "tabsLabel": "Trạng thái",
             "tabAll": "Tất cả",
@@ -1544,8 +1542,8 @@
                 }
             },
             "emptyTabTitle": "Không có mục nào ở trạng thái này",
-            "shown": "Công khai",
-            "shownHint": "Hiện trên hồ sơ",
+            "shown": "Hiện trên CV công khai",
+            "shownHint": "Tắt thì CV công khai không có dòng này.",
             "copyLink": "Sao chép liên kết",
             "copiedLink": "Đã sao chép",
             "confirm": {
@@ -2136,7 +2134,6 @@
             },
             "edit": {
                 "title": "Sửa hồ sơ",
-                "meta": "Thay đổi chưa lưu",
                 "open": "Sửa hồ sơ",
                 "cancel": "Huỷ",
                 "save": "Lưu thay đổi",
@@ -2147,8 +2144,7 @@
                     "placeholder": "Chọn lộ trình"
                 },
                 "errorTitle": "Không tải được hồ sơ",
-                "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
-                "clean": "Sửa ảnh, tên hiển thị và lộ trình mục tiêu"
+                "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây."
             },
             "crumb": {
                 "label": "Đường dẫn",

@@ -1320,8 +1320,6 @@
         },
         "experience": {
             "pageTitle": "Experience",
-            "verifiedCount": "{count} verified",
-            "pendingCount": "{count} waiting for the teacher",
             "hiringGate": "{count, plural, one {# verified item is} other {# verified items are}} needed to be referred for jobs",
             "tabsLabel": "State",
             "tabAll": "All",
@@ -1544,8 +1542,8 @@
                 }
             },
             "emptyTabTitle": "No item in this state",
-            "shown": "Public",
-            "shownHint": "Shows on your profile",
+            "shown": "Shown on the public CV",
+            "shownHint": "Off, the public CV leaves this line out.",
             "copyLink": "Copy link",
             "copiedLink": "Copied",
             "confirm": {
@@ -2136,7 +2134,6 @@
             },
             "edit": {
                 "title": "Edit profile",
-                "meta": "Changes not saved",
                 "open": "Edit profile",
                 "cancel": "Cancel",
                 "save": "Save changes",
@@ -2147,8 +2144,7 @@
                     "placeholder": "Choose a path"
                 },
                 "errorTitle": "Could not load your profile",
-                "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",
-                "clean": "Edit your photo, name and goal path"
+                "errorText": "The server did not answer. Your data is safe. Try again in a few seconds."
             },
             "crumb": {
                 "label": "Breadcrumb",
