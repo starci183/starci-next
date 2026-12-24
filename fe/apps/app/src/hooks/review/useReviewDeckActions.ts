@@ -11,7 +11,7 @@ import {
 import type { ReviewDeckSummaryView } from "@/modules/types"
 
 /** What an add or a removal did to a deck, and how many cards it touched. */
-export type ReviewDeckResult = { readonly kind: "added" | "removed" | "failed"; readonly count: number }
+type ReviewDeckResult = { readonly kind: "added" | "removed" | "failed"; readonly count: number }
 
 /** The add and remove actions of the decks screen. */
 export type ReviewDeckActions = {
