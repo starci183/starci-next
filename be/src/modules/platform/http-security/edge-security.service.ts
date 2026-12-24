@@ -31,6 +31,12 @@ export const HTTP_JSON_BODY_LIMIT = "7mb"
  */
 export const HTTP_KEEP_ALIVE_MS = 120_000
 
+/**
+ * How long a connection may stay open before its first request is complete. The ingress also keeps connections it opened and
+ * has not used yet; Node counts those from their opening and closes them after 60 seconds by default, before the ingress does.
+ */
+export const HTTP_HEADERS_TIMEOUT_MS = 125_000
+
 /** The declared ingress hop count and the environment in which HTTP origins may be used. */
 export interface HttpEdgeOptions {
     /** Exact trusted proxy hops; the standard API stack has one ingress in front of it. */
@@ -70,10 +76,12 @@ export const securityHeaders: RequestHandler = (_request, response, next) => {
     next()
 }
 
-/** The one setting of the listening server the edge policy writes. */
+/** The settings of the listening server the edge policy writes. */
 export interface KeepAliveListener {
     /** Milliseconds an idle connection stays open. */
     keepAliveTimeout: number
+    /** Milliseconds until the headers of a request must have arrived, counted from the opening on a new connection. */
+    headersTimeout: number
 }
 
 /** Installs the API edge policy once: validated CORS, security headers, a declared numeric ingress hop count and idle connections that outlast the ingress. */
@@ -91,7 +99,9 @@ export const applyHttpSecurity = (
     const server = expressOf(app)
     server.disable("x-powered-by")
     server.set("trust proxy", edge.trustProxy)
-    app.getHttpServer().keepAliveTimeout = HTTP_KEEP_ALIVE_MS
+    const listener = app.getHttpServer()
+    listener.keepAliveTimeout = HTTP_KEEP_ALIVE_MS
+    listener.headersTimeout = HTTP_HEADERS_TIMEOUT_MS
     app.use(securityHeaders)
     app.enableCors({ origin: origins, credentials: true })
 }
