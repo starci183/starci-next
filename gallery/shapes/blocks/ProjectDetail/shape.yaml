@@ -159,7 +159,8 @@ review:
           says: Khung đang tải ở 390 đặt nút của hàng Repo và Địa chỉ deploy xuống dưới chữ, nút đầu trang thì
             cạnh tên dự án, còn trang đã tải thì ngược lại nên nút nhảy chỗ (connected.loading.390).
           root: grammar
-          verdict: open
+          verdict: kept
+          why: "Theo STATE-8 (contexts/ui/composition.md) trang đang tải đưa đúng các nút của trang thật vào cùng chỗ, và việc đó trang đã làm: chỗ nút xuống dòng ở 390 là Grammar đặt theo độ dài chữ trống, nên sửa là CSS của Grammar, không phải của trang; trang dùng đúng công thức chung slotFrameOf và SlotView như mọi trang đang tải (owner giao 2026-12-24: không thêm component, CSS hay lời mới)."
     - n: 4
       at: 2026-12-23T09:58:29.958Z
       shots:
@@ -176,5 +177,5 @@ review:
           law: STATE-8
           says: 'Khung đang tải ở 390 đặt nút của hàng Địa chỉ deploy xuống dưới chữ và nút đầu trang cạnh tên dự án, trang đã tải thì ngược lại nên nút nhảy chỗ (connected.loading.390).'
           root: grammar
-          verdict: open
-  escalate: 'Khung đang tải ở 390 xếp nút khác trang thật: sửa trong Grammar, hay chấp nhận vì khung tải không phải một shape?'
+          verdict: kept
+          why: "Theo STATE-8 (contexts/ui/composition.md) trang đang tải đưa đúng các nút của trang thật vào cùng chỗ, và việc đó trang đã làm: chỗ nút xuống dòng ở 390 là Grammar đặt theo độ dài chữ trống, nên sửa là CSS của Grammar, không phải của trang; trang dùng đúng công thức chung slotFrameOf và SlotView như mọi trang đang tải (owner giao 2026-12-24: không thêm component, CSS hay lời mới)."

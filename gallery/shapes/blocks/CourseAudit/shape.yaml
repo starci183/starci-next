@@ -29,7 +29,6 @@ considered: []
 review:
   builder: claude-sonnet-5-6
   reviewer: claude-sonnet-5-6
-  escalate: "Grammar có nên cho dấu trạng thái cảnh báo một ký hiệu (như dấu tích, dấu chéo) thay cho vòng tròn rỗng không?"
   rounds:
     - n: 1
       at: 2026-12-22T21:58:22.791Z
@@ -60,7 +59,8 @@ review:
           says: Trang đọc 'Vấp' mang vòng tròn xám rỗng, trông như chưa đọc chứ không phải bị vấp (cả 1440 và
             390).
           root: grammar
-          verdict: open
+          verdict: kept
+          why: "Luật dấu trạng thái của Grammar (owner chốt, contexts/ui/components/identity-mark.md): chỉ ba ký hiệu là trạng thái, đang chờ là vòng tròn trơn trên nền hổ phách; Vấp dùng waiting như huy hiệu Chỗ vấp còn mở trong cùng khối, chữ Vấp bên cạnh nói trạng thái; không thêm ký hiệu, component hay CSS (owner giao 2026-12-24)."
     - n: 4
       at: 2026-12-23T09:57:25.328Z
       shots:
@@ -71,4 +71,5 @@ review:
           law: contexts/ui/components/identity-mark.md
           says: "Trang đọc 'Vấp' vẫn là vòng tròn rỗng không có ký hiệu (nay màu hổ phách), cạnh dấu tích và dấu chéo nên trông như ô chưa chọn, ở cả 1440 và 390."
           root: grammar
-          verdict: open
+          verdict: kept
+          why: "Luật dấu trạng thái của Grammar (owner chốt, contexts/ui/components/identity-mark.md): chỉ ba ký hiệu là trạng thái, đang chờ là vòng tròn trơn trên nền hổ phách; Vấp dùng waiting như huy hiệu Chỗ vấp còn mở trong cùng khối, chữ Vấp bên cạnh nói trạng thái; không thêm ký hiệu, component hay CSS (owner giao 2026-12-24)."
