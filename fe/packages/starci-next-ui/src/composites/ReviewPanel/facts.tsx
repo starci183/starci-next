@@ -17,7 +17,9 @@ export const ReviewFacts = (props: ReviewFactsProps) => (
                 <Text role="caption" isLoading={props.isLoading}>
                     {`${props.item.part} · ${props.item.who}`}
                 </Text>
-                <StateMark state={props.item.runState} label={props.item.state} />
+                {props.item.state === undefined ? null : (
+                    <StateMark state={props.item.runState} label={props.item.state} />
+                )}
             </Cluster>
             <Text role="caption">{props.labels.aiLine}</Text>
             <Text as="p" isLoading={props.isLoading}>

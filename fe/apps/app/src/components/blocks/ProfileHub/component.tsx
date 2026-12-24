@@ -27,6 +27,7 @@ import {
     IDENTITY_PLACEHOLDER,
     PLAN_PLACEHOLDER,
     type DataSlot,
+    type ProfileDeviceView,
     type ProfileFigure,
     type ProfileHubLabels,
     type ProfileHubViews,
@@ -46,6 +47,7 @@ interface ProfileHubData {
 
 interface ProfileHubHandlers extends ProfileCvHandlers {
     readonly devicesCount: (count: number) => string
+    readonly devicesOnline: (count: number) => string
 }
 
 /** Props for {@link ProfileHubBase}. */
@@ -67,6 +69,7 @@ interface FiguresPartProps extends PartProps {
 interface AccountSectionProps extends PartProps {
     readonly views: ProfileHubViews
     readonly devicesCount: (count: number) => string
+    readonly devicesOnline: (count: number) => string
 }
 
 const headerOf = (
@@ -104,16 +107,19 @@ const figureOf = (figure: ProfileFigure): Figure => ({
     ...(figure.href === undefined ? {} : { href: figure.href }),
 })
 
-const devicesDescriptionOf = (
-    count: number,
-    isOnline: boolean | undefined,
-    labels: ProfileHubLabels,
-    formatCount: (count: number) => string,
-): string => {
-    if (isOnline === undefined) return labels.devicesEmpty
-    const status = isOnline ? labels.online : labels.offline
-    return `${formatCount(count)} · ${status}`
+/** How many of the machines are online, true of all of them: every one, some of them by number, or none. */
+const connectionOf = (onlineCount: number, count: number, props: AccountSectionProps): string => {
+    if (onlineCount === 0) return props.labels.offline
+    return onlineCount === count ? props.labels.online : props.devicesOnline(onlineCount)
 }
+
+const devicesDescriptionOf = (devices: ReadonlyArray<ProfileDeviceView>, props: AccountSectionProps): string =>
+    devices.length === 0
+        ? props.labels.devicesEmpty
+        : [
+              props.devicesCount(devices.length),
+              connectionOf(devices.filter((device) => device.isOnline).length, devices.length, props),
+          ].join(" · ")
 
 const FiguresPart = (props: FiguresPartProps) => (
     <SlotView
@@ -186,7 +192,7 @@ const AccountSection = (props: AccountSectionProps) => {
     const devices = rowOf(views.devices, DEVICES_PLACEHOLDER, props, (list) => ({
         id: "devices",
         title: labels.devicesTitle,
-        description: devicesDescriptionOf(list.length, list[0]?.isOnline, labels, props.devicesCount),
+        description: devicesDescriptionOf(list, props),
         leading: { icon: DeviceGlyph },
         action: { label: labels.devicesManage, variant: "border", href: labels.devicesHref },
     }))
@@ -239,7 +245,12 @@ export const ProfileHubBase = (props: ProfileHubBaseProps) => {
                             copied={props.props.copied}
                             on={props.on}
                         />
-                        <AccountSection {...part} views={views} devicesCount={props.on.devicesCount} />
+                        <AccountSection
+                            {...part}
+                            views={views}
+                            devicesCount={props.on.devicesCount}
+                            devicesOnline={props.on.devicesOnline}
+                        />
                     </Stack>
                 )}
             />

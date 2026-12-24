@@ -100,7 +100,6 @@ export const labelsOf = (t: ProfileTranslate, issue: string, maxBytes: number): 
     lineShownHint: t("cv.lineShownHint"),
     lineSaving: t("cv.lineSaving"),
     lineFailed: t("cv.lineFailed"),
-    lineHidden: t("cv.lineHidden"),
     lineCopy: t("cv.lineCopy"),
     lineCopied: t("cv.lineCopied"),
     accountTitle: t("account.title"),

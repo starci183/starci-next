@@ -24,6 +24,7 @@ export const useReviewerAdminLabels = (): ReviewerAdminLabels => {
             capacityLabel: t("capacityLabel"),
             submit: t("appoint"),
             cancel: t("cancel"),
+            closeLabel: t("formClose"),
         },
         assign: {
             title: t("assignTitle"),
@@ -31,6 +32,7 @@ export const useReviewerAdminLabels = (): ReviewerAdminLabels => {
             hint: t("assignHint"),
             submit: t("assign"),
             cancel: t("cancel"),
+            closeLabel: t("formClose"),
         },
         appointed: t("appointed"),
         ended: t("ended"),

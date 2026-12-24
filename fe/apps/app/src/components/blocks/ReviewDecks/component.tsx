@@ -23,10 +23,10 @@ interface ReviewDeckRow {
     readonly href: string
 }
 
-
 type ReviewDecksLabels = Readonly<
     Record<
         | "breadcrumbs"
+        | "crumbLearn"
         | "root"
         | "listTitle"
         | "filterLabel"
@@ -40,6 +40,7 @@ type ReviewDecksLabels = Readonly<
         | "emptyAddedAction"
         | "errorText"
         | "noMatch"
+        | "emptyText"
         | "clearFilters",
         string
     >
@@ -48,6 +49,7 @@ type ReviewDecksLabels = Readonly<
 interface ReviewDecksHeader {
     readonly title: string
     readonly meta: string
+    readonly learnHref: string
     readonly rootHref: string
 }
 
@@ -111,7 +113,6 @@ const rowOf = (deck: ReviewDeckRow, props: ReviewDecksBaseProps): ListRowData =>
     },
     actionPlacement: "end",
 })
-
 
 /** What stands where the decks would: each cause has its own words and its one way on. */
 const emptyOf = (props: ReviewDecksBaseProps) => {
@@ -182,6 +183,7 @@ export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
         breadcrumbs: {
             label: labels.breadcrumbs,
             items: [
+                { id: "learn", label: labels.crumbLearn, href: header.learnHref },
                 { id: "review", label: labels.root, href: header.rootHref },
                 { id: "decks", label: header.title },
             ],
@@ -195,6 +197,7 @@ export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
                 placeholder={props.props.placeholder}
                 labels={props.props.slotLabels}
                 errorDescription={labels.errorText}
+                emptyDescription={labels.emptyText}
                 emptyIconSource={ReviewGlyph}
                 emptyScope="page"
                 onRetry={props.on.retry}

@@ -1,6 +1,6 @@
-import { Alert, DescriptionList, Heading, Page, Section, Stack, Text } from "@starci/grammar/common"
+import { Alert, DescriptionList, Page, Section, Stack, Text, type PageHeaderContent } from "@starci/grammar/common"
 import { NotFoundNotice, SlotView } from "@starci-next/ui"
-import type { DataSlot, SlotLabels } from "@/modules/types"
+import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 interface VerificationFact {
     readonly term: string
@@ -50,51 +50,57 @@ export type VerifyExperienceBaseProps = {
 }
 
 /** Draws the public verification of one CV line for a recruiter: Verified by StarCi or Revoked, the line, and public facts. */
-export const VerifyExperienceBase = (props: VerifyExperienceBaseProps) => (
-    <Page measure="reading">
-        {props.shape === "notFound" ? (
-            <NotFoundNotice
-                title={props.props.notFoundTitle}
-                description={props.props.notFoundDescription}
-                homeLabel={props.props.homeLabel}
-                homeHref={props.props.homeHref}
-                staticsBaseUrl={props.props.staticsBaseUrl}
-            />
-        ) : (
-            <SlotView
-                scope="page"
-                slot={props.props.slot}
-                placeholder={props.props.placeholder}
-                labels={props.props.slotLabels}
-                onRetry={props.on.retry}
-                render={(view, isLoading) => (
-                    <Stack gap="section">
-                        <Heading level={1} scale="standard" isLoading={isLoading}>
-                            {view.line}
-                        </Heading>
-                        <Alert
-                            tone={view.isRevoked ? "negative" : "affirmative"}
-                            isLoading={isLoading}
-                            title={view.title}
-                            description={view.sub}
-                        />
-                        <Section title={props.props.factsTitle} headingLevel={2} isLoading={isLoading}>
-                            <DescriptionList
-                                isDivided
+export const VerifyExperienceBase = (props: VerifyExperienceBaseProps) => {
+    const { slot, placeholder } = props.props
+    // A code that was not read has no line to head the page: its notice says what happened.
+    const { isLoading: isReading, header } = slotFrameOf<VerificationScreenView, PageHeaderContent | undefined>(
+        slot,
+        placeholder,
+        { header: (view) => ({ title: view.line, titleScale: "standard" }), headerFallback: undefined },
+    )
+    return (
+        <Page measure="reading" isLoading={isReading} {...(header === undefined ? {} : { header })}>
+            {props.shape === "notFound" ? (
+                <NotFoundNotice
+                    title={props.props.notFoundTitle}
+                    description={props.props.notFoundDescription}
+                    homeLabel={props.props.homeLabel}
+                    homeHref={props.props.homeHref}
+                    staticsBaseUrl={props.props.staticsBaseUrl}
+                />
+            ) : (
+                <SlotView
+                    scope="page"
+                    slot={props.props.slot}
+                    placeholder={props.props.placeholder}
+                    labels={props.props.slotLabels}
+                    onRetry={props.on.retry}
+                    render={(view, isLoading) => (
+                        <Stack gap="section">
+                            <Alert
+                                tone={view.isRevoked ? "negative" : "affirmative"}
                                 isLoading={isLoading}
-                                items={view.facts.map((fact) => ({
-                                    id: fact.term,
-                                    term: fact.term,
-                                    description: fact.value,
-                                }))}
+                                title={view.title}
+                                description={view.sub}
                             />
-                        </Section>
-                        <Text tone="muted" isLoading={isLoading}>
-                            {props.props.note}
-                        </Text>
-                    </Stack>
-                )}
-            />
-        )}
-    </Page>
-)
+                            <Section title={props.props.factsTitle} headingLevel={2} isLoading={isLoading}>
+                                <DescriptionList
+                                    isDivided
+                                    isLoading={isLoading}
+                                    items={view.facts.map((fact) => ({
+                                        id: fact.term,
+                                        term: fact.term,
+                                        description: fact.value,
+                                    }))}
+                                />
+                            </Section>
+                            <Text tone="muted" isLoading={isLoading}>
+                                {props.props.note}
+                            </Text>
+                        </Stack>
+                    )}
+                />
+            )}
+        </Page>
+    )
+}

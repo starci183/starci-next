@@ -75,16 +75,14 @@ export type ExperienceClaimView = {
 
 /** The learner's list as it is drawn. */
 export type ExperienceListView = {
-    /** The event line under the title: how many verified, how many waiting, what the hiring gate needs. */
-    readonly meta: string | undefined
+    /** What the learner still needs to be referred for jobs, or undefined once they have it. */
+    readonly hiringGate: string | undefined
     readonly tabs: ReadonlyArray<ExperienceTabView>
     readonly sources: ReadonlyArray<ExperienceSourceView>
     readonly cards: ReadonlyArray<ExperienceCardView>
     /** The four ways in, set only when the learner has no item at all. */
     readonly ways: ReadonlyArray<ExperienceWayView> | undefined
     readonly claims: ReadonlyArray<ExperienceClaimView>
-    /** The line a send is confirmed with: the CV line to be sent, or undefined when no send is waiting. */
-    readonly confirmLine: string | undefined
 }
 
 /** One row of the review queue, every word resolved. */
@@ -127,6 +125,8 @@ export type ReviewQueueLabels = {
     readonly preview: string
     readonly open: string
     readonly endReviewer: string
+    /** The accessible name of a reviewer's menu of further commands. */
+    readonly rowMenu: (name: string) => string
 }
 
 /** The review queue as it is drawn. */

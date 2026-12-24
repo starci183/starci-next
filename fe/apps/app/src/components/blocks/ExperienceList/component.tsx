@@ -2,16 +2,20 @@ import {
     Alert,
     EmptyNotice,
     Page,
-    PageToolbar,
     Section,
-    Select,
     Stack,
     Switch,
     Text,
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { ExperienceGlyph, ExperienceLineDialogs, SlotView, type ExperienceLineDraft } from "@starci-next/ui"
+import {
+    ExperienceGlyph,
+    ExperienceLineEditor,
+    ExperienceSourceFilter,
+    SlotView,
+    type ExperienceLineDraft,
+} from "@starci-next/ui"
 import {
     slotFrameOf,
     type ExperienceCardView,
@@ -27,16 +31,8 @@ interface ReadyProps {
     readonly view: ExperienceListView
     readonly labels: ExperienceListLabels
     readonly on: ExperienceListActions
-    readonly source: string
     readonly isLoading: boolean
 }
-interface FirstVisitProps {
-    readonly view: ExperienceListView
-    readonly labels: ExperienceListLabels
-    readonly on: ExperienceListActions
-    readonly isLoading: boolean
-}
-
 /** Whether an item waits on the learner: it was returned, or its drafted line is ready to be sent. */
 const isWaiting = (card: ExperienceCardView): boolean => card.isReturned || card.edit !== undefined
 
@@ -52,9 +48,13 @@ const waitingSummaryOf = (card: ExperienceCardView): string =>
 const settledSummaryOf = (card: ExperienceCardView): string =>
     joinedWords([card.source, card.subtitle, card.dateText, ...card.tags.map((tag) => tag.label), card.note])
 
-/** The page header: the trail through Profile, the event line and the state tabs. */
-const experienceHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent => {
-    const { labels, meta, tabs, tab } = props.props
+/** The page header: the trail through Profile, what the learner still needs for a referral, the state tabs and the source filter. */
+const experienceHeaderOf = (
+    props: ExperienceListBaseProps,
+    sources: ExperienceListView["sources"],
+    isLoading: boolean,
+): PageHeaderContent => {
+    const { labels, hiringGate, tabs, tab, source } = props.props
     return {
         breadcrumbs: {
             label: labels.crumbLabel,
@@ -65,7 +65,7 @@ const experienceHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent =
         },
         title: labels.title,
         titleScale: "standard",
-        ...(meta === undefined ? {} : { meta }),
+        ...(hiringGate === undefined ? {} : { description: hiringGate }),
         ...(tabs === undefined
             ? {}
             : {
@@ -76,6 +76,15 @@ const experienceHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent =
                       selectedKey: tab,
                       onSelect: props.on.selectTab,
                   },
+                  toolbar: (
+                      <ExperienceSourceFilter
+                          label={labels.sourcesLabel}
+                          sources={sources}
+                          source={source}
+                          isLoading={isLoading}
+                          onSelect={props.on.selectSource}
+                      />
+                  ),
               }),
     }
 }
@@ -145,6 +154,7 @@ const itemRowOf = (card: ExperienceCardView, props: ReadyProps): ListRowData => 
                       variant: "border",
                       press: () => on.copyLink(card.itemId, verified.url),
                   },
+                  actionPlacement: "end",
               }),
     }
 }
@@ -187,25 +197,6 @@ const Items = (props: ReadyProps) => {
     const settled = props.view.cards.filter((card) => !isWaiting(card))
     return (
         <Stack gap="region">
-            <PageToolbar
-                label={props.labels.sourcesLabel}
-                isLoading={props.isLoading}
-                filters={
-                    <Select
-                        label={props.labels.sourcesLabel}
-                        isLabelHidden
-                        appearance="compact"
-                        prefix={`${props.labels.sourcesLabel}:`}
-                        isLoading={props.isLoading}
-                        value={props.source}
-                        onValueChange={(next) => props.on.selectSource(next ?? "all")}
-                        options={props.view.sources.map((source) => ({
-                            id: source.id,
-                            label: `${source.label} (${source.count})`,
-                        }))}
-                    />
-                }
-            />
             <Waiting {...props} />
             {props.view.cards.length + props.view.claims.length === 0 ? (
                 <EmptyNotice
@@ -230,14 +221,14 @@ const Items = (props: ReadyProps) => {
     )
 }
 
-const FirstVisit = (props: FirstVisitProps) => (
+const FirstVisit = (props: ReadyProps) => (
     <Stack gap="region">
         <EmptyNotice
             media={{ icon: ExperienceGlyph }}
             message={props.labels.firstTitle}
             description={props.labels.firstText}
         />
-        <Waiting view={props.view} labels={props.labels} on={props.on} source="all" isLoading={props.isLoading} />
+        <Waiting view={props.view} labels={props.labels} on={props.on} isLoading={props.isLoading} />
         <Section
             kind="list"
             title={props.labels.waysLabel}
@@ -263,11 +254,13 @@ const draftOf = (card: ExperienceCardView | undefined): ExperienceLineDraft | un
               isBusy: card.isBusy,
           }
 
-/** Draws Experience: trail Profile / Experience, state tabs, what waits, the other items, and the edit and confirm dialogs. */
+/** Draws Experience: trail Profile / Experience, state tabs and source filter, what waits, the other items, and the editor of a line. */
 export const ExperienceListBase = (props: ExperienceListBaseProps) => {
-    const { labels, confirmLine, source, editorId, slot } = props.props
-    const header = experienceHeaderOf(props)
-    const { isLoading } = slotFrameOf(slot, props.props.placeholder)
+    const { labels, editorId, slot, placeholder } = props.props
+    const { isLoading, header } = slotFrameOf(slot, placeholder, {
+        header: (view, loading) => experienceHeaderOf(props, view.sources, loading),
+        headerFallback: experienceHeaderOf(props, [], false),
+    })
     const editing = "items" in slot ? slot.items.cards.find((card) => card.itemId === editorId) : undefined
     return (
         <Page measure="reading" isLoading={isLoading} header={header}>
@@ -275,25 +268,19 @@ export const ExperienceListBase = (props: ExperienceListBaseProps) => {
                 scope="page"
                 onRetry={props.on.retry}
                 labels={props.props.slotLabels}
-                placeholder={props.props.placeholder}
+                placeholder={placeholder}
                 slot={slot}
                 emptyIconSource={ExperienceGlyph}
                 emptyScope="page"
                 render={(view, loading) =>
                     view.ways === undefined ? (
-                        <Items view={view} labels={labels} on={props.on} source={source} isLoading={loading} />
+                        <Items view={view} labels={labels} on={props.on} isLoading={loading} />
                     ) : (
                         <FirstVisit view={view} labels={labels} on={props.on} isLoading={loading} />
                     )
                 }
             />
-            <ExperienceLineDialogs
-                draft={draftOf(editing)}
-                labels={labels}
-                on={props.on}
-                confirmLine={confirmLine}
-                isConfirmOpen={props.props.isConfirmOpen}
-            />
+            <ExperienceLineEditor draft={draftOf(editing)} labels={labels} on={props.on} />
         </Page>
     )
 }

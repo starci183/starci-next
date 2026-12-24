@@ -39,6 +39,7 @@ const labelsOf = (
     preview: t("preview"),
     open: t("open"),
     endReviewer: t("endReviewer"),
+    rowMenu: (name) => t("rowMenu", { name }),
 })
 
 /**

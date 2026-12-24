@@ -33,6 +33,7 @@ export type ReviewDeckView = {
 export type ReviewDeckLabels = Readonly<
     Record<
         | "breadcrumbs"
+        | "crumbLearn"
         | "root"
         | "decks"
         | "previewTitle"
@@ -63,6 +64,7 @@ type ReviewDeckScreenProps = {
     readonly slotLabels: SlotLabels
     readonly labels: ReviewDeckLabels
     readonly primary: ReviewDeckScreenPropsPrimary | ReviewDeckScreenPropsPrimary2 | ReviewDeckScreenPropsPrimary3
+    readonly learnHref: string
     readonly rootHref: string
     readonly decksHref: string
     readonly isRemoving: boolean
@@ -157,6 +159,7 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
             slotLabels: { ...slotLabels, error: t("errorTitle") },
             labels: {
                 breadcrumbs: t("breadcrumbs"),
+                crumbLearn: t("crumbLearn"),
                 root: t("root"),
                 decks: t("decks"),
                 previewTitle: t("previewTitle"),
@@ -171,6 +174,7 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
                 failed: t("failed"),
             },
             primary,
+            learnHref: APP_ROUTES.home,
             rootHref: APP_ROUTES.review,
             decksHref: APP_ROUTES.reviewDecks,
             isRemoving: remover.isMutating,

@@ -69,6 +69,7 @@ const Recall = (props: RecallProps) => {
             <Textarea
                 label={isRetrieval ? props.labels.retrievalLabel : props.labels.noteLabel}
                 placeholder={isRetrieval ? props.labels.retrievalPlaceholder : props.labels.notePlaceholder}
+                {...(isRetrieval ? {} : { description: props.labels.noteHint })}
                 rows={3}
                 value={props.item.note}
                 isDisabled={props.item.isFlipping || isSoon}
@@ -91,7 +92,9 @@ const Recall = (props: RecallProps) => {
                         {isRetrieval ? props.labels.revealRetrieval : props.labels.flip}
                     </Button>
                 )}
-                {isRetrieval || props.labels.spaceHint === "" ? null : <Text role="caption">{props.labels.spaceHint}</Text>}
+                {isRetrieval || props.labels.spaceHint === "" ? null : (
+                    <Text role="caption">{props.labels.spaceHint}</Text>
+                )}
             </Cluster>
         </Stack>
     )

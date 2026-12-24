@@ -21,20 +21,33 @@ interface DevicesBodyProps extends DevicesPairBaseProps {
     readonly isLoading: boolean
 }
 
+/** What a machine's line says: its revoke under way, else the machine, and that it is connected now. */
+const deviceLineOf = (device: DeviceRow, { online, revoking }: DevicesPairBaseProps["props"]["labels"]): string => {
+    if (device.isRevoking) return revoking
+    return device.isOnline ? `${online} · ${device.detail}` : device.detail
+}
+
 const deviceRowOf = (device: DeviceRow, props: DevicesPairBaseProps): ListRowData => ({
     id: device.id,
     title: device.name,
-    description: device.isOnline ? `${props.props.labels.online} · ${device.detail}` : device.detail,
+    description: deviceLineOf(device, props.props.labels),
     ...(device.isOnline ? {} : { badges: [{ label: props.props.labels.offline, tone: "warning" }] as const }),
-    action: {
-        label: props.props.labels.revoke,
-        variant: "danger",
-        press: () => props.on.askRevoke(device.id),
-        isPending: device.isRevoking,
+    menu: {
+        label: props.props.labels.rowMenu(device.name),
+        entries: [
+            {
+                id: "revoke",
+                label: props.props.labels.revoke,
+                tone: "danger",
+                isDisabled: device.isRevoking,
+                onAction: () => props.on.askRevoke(device.id),
+            },
+        ],
     },
+    actionPlacement: "end",
 })
 
-/** The paired machines: what stands connected, each with its revoke; none yet says so with the one way to add one. */
+/** The paired machines: what stands connected, each with its revoke in the row's menu; none yet says so with the one way to add one. */
 const DevicesBody = (props: DevicesBodyProps) => {
     const { labels } = props.props
     if (props.devices.length === 0) {
@@ -48,7 +61,7 @@ const DevicesBody = (props: DevicesBodyProps) => {
                     onAction={() => props.on.openConnect(true)}
                 />
                 <Section title={labels.connectNewTitle} headingLevel={2}>
-                    <StepRows steps={props.props.steps} copy={copyOf(props)} />
+                    <StepRows label={labels.connectNewTitle} steps={props.props.steps} copy={copyOf(props)} />
                 </Section>
             </Stack>
         )
@@ -81,7 +94,9 @@ const Rules = (props: DevicesPairBaseProps) => (
             isDivided
             items={props.props.rules.map((rule) => ({
                 id: rule.id,
-                term: <Text tone="muted">{rule.isAllowed ? props.props.labels.allowed : props.props.labels.denied}</Text>,
+                term: (
+                    <Text tone="muted">{rule.isAllowed ? props.props.labels.allowed : props.props.labels.denied}</Text>
+                ),
                 description: rule.note === undefined ? rule.text : `${rule.text}. ${rule.note}`,
             }))}
         />
@@ -137,7 +152,7 @@ const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): Reado
                       id: "connect-more",
                       title: labels.connectMoreTitle,
                       summary: summaries.connectMore,
-                      content: <StepRows steps={steps} copy={copyOf(props)} />,
+                      content: <StepRows label={labels.connectMoreTitle} steps={steps} copy={copyOf(props)} />,
                   },
               ]
             : []),
@@ -156,7 +171,11 @@ const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): Reado
                     <DescriptionList
                         layout="stacked"
                         isDivided
-                        items={guide.errors.map((error) => ({ id: error.id, term: error.title, description: error.note }))}
+                        items={guide.errors.map((error) => ({
+                            id: error.id,
+                            term: error.title,
+                            description: error.note,
+                        }))}
                     />
                 </Section>
             ),
@@ -185,14 +204,21 @@ const RevokeDialog = (props: DevicesPairBaseProps) => {
     )
 }
 
-/** The header of the screen: its one command pairs a machine; an empty list holds that command itself, so the header leaves it out. */
+/** The header of the screen: the trail from Profile, the plan's places, why no further machine fits, and the one command, which pairs a machine; an empty list holds that command itself, so the header leaves it out. */
 const bandOf = (devices: ReadonlyArray<DeviceRow> | undefined, props: DevicesPairBaseProps): PageHeaderContent => {
     const { labels } = props.props
     const fullReason = devices === undefined ? undefined : props.props.fullReason(devices.length)
     return {
-        breadcrumbs: "root",
+        breadcrumbs: {
+            label: labels.crumbLabel,
+            items: [
+                { id: "profile", label: labels.crumbProfile, href: labels.crumbHref },
+                { id: "devices", label: labels.pageTitle },
+            ],
+        },
         title: labels.pageTitle,
         meta: props.props.meta(devices?.length),
+        ...(fullReason === undefined ? {} : { description: fullReason }),
         ...(devices?.length === 0
             ? {}
             : {

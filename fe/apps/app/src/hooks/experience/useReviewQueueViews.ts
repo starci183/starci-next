@@ -148,7 +148,8 @@ const queueViewOf = (
             href: reviewItemPath(item.itemId),
             isSelected: item.itemId === current?.itemId,
         })),
-        preview: current === undefined ? undefined : previewOf(current, [], context),
+        // The chosen filter says the state of every item in the queue, so the open one does not say it again.
+        preview: current === undefined ? undefined : { ...previewOf(current, [], context), state: undefined },
         reviewers: undefined,
     }
 }

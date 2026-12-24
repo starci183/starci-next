@@ -1,4 +1,4 @@
-import { Alert, AlertDialog, Button, Dialog, Form, Text, Textarea } from "@starci/grammar/common"
+import { Alert, Button, Dialog, Form, Text, Textarea } from "@starci/grammar/common"
 
 /** The CV line open in the editor: its two languages and what its send button says. */
 export interface ExperienceLineDraft {
@@ -12,7 +12,7 @@ export interface ExperienceLineDraft {
     readonly isBusy: boolean
 }
 
-/** The fixed words of the editor and of the question asked before a line is sent. */
+/** The fixed words of the editor. */
 export interface ExperienceLineWords {
     readonly editorTitle: string
     readonly editorClose: string
@@ -20,36 +20,29 @@ export interface ExperienceLineWords {
     readonly editVi: string
     readonly editEn: string
     readonly sendHint: string
-    readonly confirmTitle: string
-    readonly confirmText: string
-    readonly confirmAction: string
-    readonly confirmCancel: string
+    readonly editorCancel: string
 }
 
-/** What a reader can do in the two dialogs. */
+/** What a reader can do in the editor. */
 export interface ExperienceLineActions {
     readonly closeEditor: () => void
     readonly editLine: (itemId: string, locale: "vi" | "en", text: string) => void
-    readonly askSend: (itemId: string) => void
-    readonly cancelSend: () => void
-    readonly confirmSend: () => void
+    /** Sends the line for review as it stands in the editor. */
+    readonly send: (itemId: string) => void
 }
 
-/** What the two dialogs of a CV line need. */
-type ExperienceLineDialogsProps = {
+/** What the editor of a CV line needs; without a draft it is closed. */
+type ExperienceLineEditorProps = {
     readonly draft: ExperienceLineDraft | undefined
     readonly labels: ExperienceLineWords
     readonly on: ExperienceLineActions
-    /** The line the confirmation is about to send. */
-    readonly confirmLine: string | undefined
-    readonly isConfirmOpen: boolean
 }
 
 /** The form the editor's primary submits. */
 const FORM_ID = "experience-line-form"
 
-/** The editor of one CV line: two languages, the grade it rests on and the send. */
-const LineEditor = (props: Pick<ExperienceLineDialogsProps, "draft" | "labels" | "on">) => {
+/** The editor of one CV line: two languages, the grade it rests on, what sending does and the send itself. */
+export const ExperienceLineEditor = (props: ExperienceLineEditorProps) => {
     const { draft, labels, on } = props
     return (
         <Dialog
@@ -64,7 +57,7 @@ const LineEditor = (props: Pick<ExperienceLineDialogsProps, "draft" | "labels" |
                 draft === undefined ? undefined : (
                     <>
                         <Button variant="border" onPress={on.closeEditor}>
-                            {labels.confirmCancel}
+                            {labels.editorCancel}
                         </Button>
                         <Button type="submit" form={FORM_ID} variant="primary" isPending={draft.isBusy}>
                             {draft.sendLabel}
@@ -78,7 +71,7 @@ const LineEditor = (props: Pick<ExperienceLineDialogsProps, "draft" | "labels" |
                     id={FORM_ID}
                     label={labels.editorTitle}
                     isPending={draft.isBusy}
-                    onSubmit={() => on.askSend(draft.itemId)}
+                    onSubmit={() => on.send(draft.itemId)}
                 >
                     {draft.returnNote === undefined ? null : (
                         <Alert tone="cautionary" title={labels.returnedNote} description={draft.returnNote} />
@@ -99,28 +92,5 @@ const LineEditor = (props: Pick<ExperienceLineDialogsProps, "draft" | "labels" |
                 </Form>
             )}
         </Dialog>
-    )
-}
-
-/** The two dialogs of a CV line: its editor, and the question asked before it is sent for review. */
-export const ExperienceLineDialogs = (props: ExperienceLineDialogsProps) => {
-    const { labels, on } = props
-    return (
-        <>
-            <LineEditor draft={props.draft} labels={labels} on={on} />
-            <AlertDialog
-                title={labels.confirmTitle}
-                description={`${labels.confirmText} "${props.confirmLine ?? ""}"`}
-                tone="cautionary"
-                confirmLabel={labels.confirmAction}
-                cancelLabel={labels.confirmCancel}
-                isOpen={props.isConfirmOpen}
-                onOpenChange={(isOpen) => {
-                    if (!isOpen) on.cancelSend()
-                }}
-                onConfirm={on.confirmSend}
-                onCancel={on.cancelSend}
-            />
-        </>
     )
 }

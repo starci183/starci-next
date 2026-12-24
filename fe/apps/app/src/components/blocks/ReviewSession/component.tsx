@@ -35,6 +35,7 @@ interface ReviewSessionData {
     readonly slotLabels: SlotLabels
     readonly percent: number
     readonly labels: ReviewSessionLabels
+    readonly learnHref: string
     readonly todayHref: string
 }
 
@@ -58,14 +59,15 @@ const Body = (props: BodyProps) => {
     return <ReviewItemCard item={props.screen} labels={props.props.labels} isLoading={props.isLoading} on={props.on} />
 }
 
-/** The header of the session: the title, the progress words and the way back to Review. */
+/** The header of the session: the title, the progress words and the way back to Learn and Review. */
 const headerOf = (props: ReviewSessionBaseProps): PageHeaderContent => ({
     title: props.props.labels.pageTitle,
     titleScale: "standard",
     ...(props.props.labels.progressText === "" ? {} : { meta: props.props.labels.progressText }),
     breadcrumbs: {
-        label: props.props.labels.root,
+        label: props.props.labels.breadcrumbs,
         items: [
+            { id: "learn", label: props.props.labels.crumbLearn, href: props.props.learnHref },
             { id: "review", label: props.props.labels.root, href: props.props.todayHref },
             { id: "session", label: props.props.labels.pageTitle },
         ],

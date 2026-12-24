@@ -23,7 +23,7 @@ const placeholderCardOf = (itemId: string): ExperienceCardView => ({
 
 /** The list SlotView hands the render while the first read loads. */
 export const EXPERIENCE_PLACEHOLDER: ExperienceListView = {
-    meta: "",
+    hiringGate: "",
     tabs: [],
     sources: [],
     // One item that waits on the learner and two settled ones, so the skeleton has both lists.
@@ -34,7 +34,6 @@ export const EXPERIENCE_PLACEHOLDER: ExperienceListView = {
     ],
     ways: undefined,
     claims: [],
-    confirmLine: undefined,
 }
 
 /**
@@ -60,7 +59,6 @@ export interface ExperienceUiState {
     readonly editing: ReadonlySet<string>
     readonly busy: string | undefined
     readonly claimBusy: string | undefined
-    readonly confirmId: string | undefined
     readonly copiedId: string | undefined
     readonly editorId: string | undefined
     readonly failures: Readonly<Record<string, string>>
@@ -74,7 +72,6 @@ export const INITIAL_EXPERIENCE_UI: ExperienceUiState = {
     editing: new Set(),
     busy: undefined,
     claimBusy: undefined,
-    confirmId: undefined,
     copiedId: undefined,
     editorId: undefined,
     failures: {},
