@@ -1,12 +1,11 @@
 import { Injectable, Optional } from "@nestjs/common"
 import { AttemptOpenerService, AttemptReadService } from "@modules/domain/attempt"
-import { ExperienceReadService } from "@modules/domain/career"
 import { DEFAULT_ESSENTIAL_FREE_PARTS, openEssentialPartsOf } from "@modules/domain/entitlement"
 import { LessonReadService } from "@modules/domain/lesson"
 import { PracticeReadService } from "@modules/domain/practice"
-import { ProjectReadService } from "@modules/domain/project"
 import { ReviewQueueService } from "@modules/domain/review"
 import { StreakService } from "@modules/domain/streak"
+import { InjectCareerReads, type CareerReadsGateway, type CareerReadsRequest } from "@modules/integrations/career-reads"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { InjectProgressEntitlements, type ProgressEntitlementsPort } from "./progress-entitlements.port"
 import { InjectProgressHarness, type ProgressHarnessPort } from "./progress-harness.port"
@@ -20,9 +19,9 @@ import type {
     ProgressSourceId,
     ProjectSource,
     ProvedConceptSource,
+    ReadProgressParams,
     ReviewSource,
     StreakSource,
-    VerifiedItemSource,
 } from "./progress.contracts"
 import { ProgressLogEvent } from "./progress.log-events"
 
@@ -43,7 +42,8 @@ interface LessonCompletionSnapshot {
 /**
  * The progress of a learner across the whole app: one read model over the streak, review, practice, Essentials (lessons and their opener
  * before and after), the harness, projects and the verified experience. It stores nothing and owns no table; each source is read on
- * its own, so one that fails is logged and listed in `unavailable` while the page still answers.
+ * its own, so one that fails is logged and listed in `unavailable` while the page still answers. Projects and verified experience live in
+ * career-api, which is asked with the learner's own access token.
  */
 export class ProgressService {
     constructor(
@@ -51,17 +51,17 @@ export class ProgressService {
         @InjectProgressHarness() private readonly harness: ProgressHarnessPort,
         private readonly streaks: StreakService,
         private readonly reviews: ReviewQueueService,
+        @InjectCareerReads() private readonly career: CareerReadsGateway,
         private readonly practice: PracticeReadService,
         private readonly lessons: LessonReadService,
         private readonly attempts: AttemptReadService,
         private readonly openers: AttemptOpenerService,
         @Optional() @InjectProgressEntitlements() private readonly entitlements?: ProgressEntitlementsPort,
-        @Optional() private readonly projects?: ProjectReadService,
-        @Optional() private readonly experience?: ExperienceReadService,
     ) {}
 
     /** Builds the progress page of a learner in a locale. */
-    async read(learnerId: string, locale: ProgressLocale): Promise<LearnerProgressView> {
+    async read(params: ReadProgressParams): Promise<LearnerProgressView> {
+        const { learnerId, accessToken, locale } = params
         const failed: Array<ProgressSourceId> = []
         const settled = async <T>(source: ProgressSourceId, read: () => Promise<T>): Promise<T | null> => {
             try {
@@ -80,12 +80,8 @@ export class ProgressService {
             settled("practice", () => this.practiceOf(learnerId, locale)),
             settled("essentials", () => this.lessonsOf(learnerId, locale)),
             settled("harness", () => this.harness.read(learnerId, locale)),
-            isPremium && this.projects !== undefined
-                ? settled("projects", () => this.projectsOf(learnerId, locale))
-                : Promise.resolve(null),
-            this.experience !== undefined
-                ? settled("experience", () => this.verifiedOf(learnerId, locale))
-                : Promise.resolve([]),
+            isPremium ? settled("projects", () => this.projectsOf({ accessToken, locale })) : Promise.resolve(null),
+            settled("experience", () => this.career.verifiedItems({ accessToken, locale })),
         ])
         return buildProgress({
             plan: isPremium ? "premium" : "free",
@@ -129,31 +125,16 @@ export class ProgressService {
         }))
     }
 
-    private async verifiedOf(learnerId: string, locale: ProgressLocale): Promise<Array<VerifiedItemSource>> {
-        if (this.experience === undefined) return []
-        const mine = await this.experience.mine({ learnerId, state: "verified" })
-        return mine.items.flatMap((item): Array<VerifiedItemSource> => {
-            const line = item.line ?? item.draftLine
-            return item.signature === null
-                ? []
-                : [{ itemId: item.itemId, title: line?.[locale] ?? item.subject, signedAt: item.signature.signedAt }]
-        })
-    }
-
-    private async projectsOf(learnerId: string, locale: ProgressLocale): Promise<ProjectsSnapshot> {
-        if (this.projects === undefined) return { list: [], proved: [] }
-        const [summaries, proved] = await Promise.all([
-            this.projects.list({ learnerId, locale }),
-            this.projects.provedConcepts(learnerId),
-        ])
-        const list = summaries.map((summary): ProjectSource => ({
-            id: summary.id,
-            name: summary.name,
-            provedConcepts: summary.provedConceptCount,
-            practisingConcepts: summary.practisingConceptCount,
-            totalConcepts: summary.conceptCount,
-            doneMilestones: summary.doneMilestoneCount,
-            totalMilestones: summary.milestoneCount,
+    private async projectsOf(request: CareerReadsRequest): Promise<ProjectsSnapshot> {
+        const { projects, proved } = await this.career.projects(request)
+        const list = projects.map((project): ProjectSource => ({
+            id: project.id,
+            name: project.name,
+            provedConcepts: project.provedConceptCount,
+            practisingConcepts: project.practisingConceptCount,
+            totalConcepts: project.conceptCount,
+            doneMilestones: project.doneMilestoneCount,
+            totalMilestones: project.milestoneCount,
         }))
         return { list, proved }
     }

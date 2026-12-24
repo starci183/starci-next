@@ -1,4 +1,5 @@
 export { AuthGuard } from "./auth.guard"
+export { CurrentAccessToken } from "./access-token.decorators"
 export { CredentialGuard } from "./credential.guard"
 export { IDENTITY_ERROR_KINDS, IdentityError, IdentityErrorCode } from "./errors/identity.error"
 export { IDENTITY_MESSAGES } from "./messages/identity.messages"
