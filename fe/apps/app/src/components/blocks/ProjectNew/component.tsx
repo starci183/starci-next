@@ -123,7 +123,7 @@ type InitPanelProps = {
 
 /**
  * The form: name, kind (and the agent tool of an agent), the repo, the deploy address, and the create action. The Grammar form
- * spaces the fields (FIELD-3).
+ * spaces the fields (FIELD-3); only the name is asked for, so only it carries the mark; the way out comes first, the create last.
  */
 const CreateForm = (props: FormProps) => {
     const { labels, state } = props.props
@@ -139,6 +139,7 @@ const CreateForm = (props: FormProps) => {
                 label={labels.name}
                 placeholder={labels.namePlaceholder}
                 problem={props.props.nameProblem}
+                isRequired
                 {...props}
             />
             <Kind {...props} />
@@ -155,11 +156,11 @@ const CreateForm = (props: FormProps) => {
             <TextField id="deployedUrl" label={labels.deployed} description={labels.deployedHint} {...props} />
             {props.props.issueWords === "" ? null : <Alert tone="negative" title={props.props.issueWords} />}
             <Cluster gap="inline" wrap>
-                <Button variant="primary" type="submit" startGlyph="plus" isPending={props.props.isCreating}>
-                    {props.props.isCreating ? labels.submitting : labels.submit}
-                </Button>
                 <Button variant="border" href={props.props.projectsHref}>
                     {labels.cancel}
+                </Button>
+                <Button variant="primary" type="submit" startGlyph="plus" isPending={props.props.isCreating}>
+                    {props.props.isCreating ? labels.submitting : labels.submit}
                 </Button>
             </Cluster>
         </Form>
