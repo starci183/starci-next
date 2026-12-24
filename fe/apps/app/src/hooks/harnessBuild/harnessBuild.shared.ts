@@ -49,13 +49,13 @@ export const HARNESS_BUILD_PLACEHOLDER: HarnessBuildScreenView = {
         state: undefined,
         ranAt: "",
         isLocked: false,
+        why: "",
         cases: [1, 2, 3].map((n) => ({
             id: `c${n}`,
             title: "",
             outcome: "",
             state: undefined,
             isOpen: false,
-            detail: "",
         })),
         log: [],
         steps: [{ id: "step", title: "", markdown: "" }],
@@ -74,10 +74,8 @@ const MARKS: Readonly<Record<HarnessE2eCaseView["outcome"], string>> = { green: 
 /** The log of the newest run of a stage, as the terminal of the learner's machine printed it. */
 const logOf = (stage: HarnessStageView): ReadonlyArray<string> => [
     `$ npm run e2e -- --stage ${stage.id}`,
-    ...stage.cases.map((each) => {
-        const suffix = each.detail === "" ? "" : `  ${each.detail}`
-        return `  ${MARKS[each.outcome]} ${each.title}${suffix}`
-    }),
+    ...stage.cases.map((each) => `  ${MARKS[each.outcome]} ${each.title}`),
+    ...(stage.why === "" ? [] : [`  ${stage.why}`]),
 ]
 
 /** The stage rows of a build, the one named selected. */
@@ -106,13 +104,13 @@ const selectedViewOf = (build: HarnessBuildView, stage: HarnessStageView, words:
         state: OUTCOME_STATES[stage.outcome],
         ranAt: stage.ranAt === "" ? "" : words.when(stage.ranAt),
         isLocked: stage.isLocked,
+        why: stage.why,
         cases: stage.cases.map((each) => ({
             id: each.id,
             title: each.title,
             outcome: outcomeOf(each.outcome),
             state: OUTCOME_STATES[each.outcome],
             isOpen: each.outcome !== "green",
-            detail: each.detail,
         })),
         log: logOf(stage),
         steps: stage.steps,

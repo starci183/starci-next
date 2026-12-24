@@ -21,7 +21,6 @@ export interface HarnessCaseItemView {
     readonly outcome: string
     readonly state: InlineStatusState | undefined
     readonly isOpen: boolean
-    readonly detail: string
 }
 
 /** Selected stage details including cases, log lines, and step guides. */
@@ -36,6 +35,8 @@ export interface HarnessSelectedStageView {
     /** When the stage last ran, in words; empty when it never did. */
     readonly ranAt: string
     readonly isLocked: boolean
+    /** Why the newest run was red, said once for the stage; empty while no case is red. */
+    readonly why: string
     readonly cases: ReadonlyArray<HarnessCaseItemView>
     readonly log: ReadonlyArray<string>
     readonly steps: ReadonlyArray<HarnessStepView>
@@ -92,7 +93,7 @@ export interface HarnessBuildLabels {
     readonly casesTitle: string
     readonly caseColumn: string
     readonly outcomeColumn: string
-    readonly detailColumn: string
+    readonly whyTitle: string
     readonly onlyOpenLabel: string
     readonly onlyOpenDescription: string
     readonly casesEmpty: string

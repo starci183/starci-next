@@ -20,7 +20,7 @@ export type HarnessBuildLabels = {
     readonly casesTitle: string
     readonly caseColumn: string
     readonly outcomeColumn: string
-    readonly detailColumn: string
+    readonly whyTitle: string
     readonly onlyOpenLabel: string
     readonly onlyOpenDescription: string
     readonly casesEmpty: string
@@ -88,7 +88,7 @@ const buildLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.build">
     casesTitle: t("casesTitle"),
     caseColumn: t("caseColumn"),
     outcomeColumn: t("outcomeColumn"),
-    detailColumn: t("detailColumn"),
+    whyTitle: t("whyTitle"),
     onlyOpenLabel: t("onlyOpenLabel"),
     onlyOpenDescription: t("onlyOpenDescription"),
     casesEmpty: t("casesEmpty"),

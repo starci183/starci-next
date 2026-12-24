@@ -19,8 +19,6 @@ export type HarnessE2eCaseView = {
     readonly id: string
     readonly title: string
     readonly outcome: "green" | "red" | "untested"
-    /** Why a red case failed, in the runner's words; empty for the others. */
-    readonly detail: string
 }
 
 /** One step of the guide of a stage: a title and its markdown with copyable code blocks and commands. */
@@ -44,6 +42,8 @@ export type HarnessStageView = {
     readonly isLocked: boolean
     /** The stage as the back end states it: never run, practising on the learner's machine, or proved by an attested CI run. */
     readonly proof: "NONE" | "PRACTISING" | "PROVED"
+    /** Why the newest run of the stage was red, in the runner's words: one reason for the stage, empty while no case is red. */
+    readonly why: string
     readonly cases: ReadonlyArray<HarnessE2eCaseView>
     readonly steps: ReadonlyArray<HarnessStepView>
 }

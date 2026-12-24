@@ -1926,7 +1926,7 @@
                 "casesTitle": "Ca e2e của chặng",
                 "caseColumn": "Ca",
                 "outcomeColumn": "Kết quả",
-                "detailColumn": "Lý do",
+                "whyTitle": "Lý do chặng chưa đạt",
                 "onlyOpenLabel": "Chỉ ca chưa xanh",
                 "onlyOpenDescription": "Ẩn các ca đã xanh để còn thấy việc phải làm",
                 "casesEmpty": "Chặng này chưa có ca nào",

@@ -45,13 +45,12 @@ const stageRowOf = (stage: HarnessStageItemView): ListRowData => ({
 const CasesRegion = (props: RegionProps) => {
     const { labels, isOnlyOpen } = props.screen.props
     const cases = props.view.selected.cases.filter((each) => !isOnlyOpen || each.isOpen)
-    const hasDetail = props.isLoading || cases.some((each) => each.detail !== "")
+    const { why } = props.view.selected
     const rows: ReadonlyArray<CellsRow> = cases.map((each) => ({
         id: each.id,
         cells: {
             case: <Text>{each.title}</Text>,
             outcome: <StateMark state={each.state} label={each.outcome} />,
-            detail: <Text tone="muted">{each.detail}</Text>,
         },
     }))
     return (
@@ -63,14 +62,13 @@ const CasesRegion = (props: RegionProps) => {
                 onSelectedChange={props.screen.on.setOnlyOpen}
                 isLoading={props.isLoading}
             />
+            {why === "" ? null : <Alert tone="negative" title={labels.whyTitle} description={why} isLoading={props.isLoading} />}
             <DataTable
                 label={labels.casesTitle}
                 isLoading={props.isLoading}
                 columns={[
                     { id: "case", label: labels.caseColumn },
                     { id: "outcome", label: labels.outcomeColumn, width: "fit" },
-                    // a column with nothing in any row is not drawn
-                    ...(rows.length === 0 || hasDetail ? [{ id: "detail", label: labels.detailColumn }] : []),
                 ]}
                 rows={rows}
                 renderCell={(row, columnId) => row.cells[columnId]}

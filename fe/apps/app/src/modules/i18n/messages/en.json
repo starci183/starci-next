@@ -1926,7 +1926,7 @@
                 "casesTitle": "e2e cases of the stage",
                 "caseColumn": "Case",
                 "outcomeColumn": "Result",
-                "detailColumn": "Why",
+                "whyTitle": "Why the stage is not green",
                 "onlyOpenLabel": "Open cases only",
                 "onlyOpenDescription": "Hide the green cases so the work left stands out",
                 "casesEmpty": "This stage has no cases yet",
