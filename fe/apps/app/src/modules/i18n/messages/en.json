@@ -1047,7 +1047,7 @@
                 "connectSteps": {
                     "repo": "Repo",
                     "audience": "OIDC audience",
-                    "secret": "Signing secret",
+                    "secret": "CI secret",
                     "run": "First run"
                 },
                 "brokenTitle": "Some evidence did not pass",
@@ -1130,7 +1130,7 @@
                 ],
                 "ciTitle": "GitHub CI",
                 "ciText": "Signed with the project secret alone, tests and e2e are practice. They prove only when GitHub confirms the run (OIDC).",
-                "ciLink": "See the secret in the project",
+                "ciLink": "Open the project to connect CI",
                 "conceptState": {
                     "todo": "Not started",
                     "practising": "Practising",
@@ -1185,9 +1185,9 @@
                     "other": "That did not work; try again."
                 },
                 "slotShort": {
-                    "test": "test",
-                    "e2e": "e2e",
-                    "probe": "probe",
+                    "test": "Test",
+                    "e2e": "E2E",
+                    "probe": "Probe",
                     "code-read": "AI code read"
                 },
                 "noLesson": "No lesson yet",
@@ -2043,7 +2043,7 @@
                 "missing": "This article was not found",
                 "outlineTitle": "In this article",
                 "outlineEmpty": "This article has no sections yet",
-                "navTitle": "Docs",
+                "navTitle": "Articles",
                 "navEmpty": "No articles yet",
                 "errorTitle": "Could not load this article",
                 "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",

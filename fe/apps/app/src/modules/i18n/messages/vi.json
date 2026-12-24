@@ -1047,7 +1047,7 @@
                 "connectSteps": {
                     "repo": "Repo",
                     "audience": "Audience OIDC",
-                    "secret": "Bí mật ký kết quả",
+                    "secret": "Bí mật CI",
                     "run": "Lần chạy đầu"
                 },
                 "brokenTitle": "Có bằng chứng chưa đạt",
@@ -1130,7 +1130,7 @@
                 ],
                 "ciTitle": "CI GitHub",
                 "ciText": "Chỉ ký bằng bí mật dự án thì test và e2e vẫn là đang luyện. GitHub xác nhận lần chạy (OIDC) thì mới chứng minh.",
-                "ciLink": "Xem bí mật trong dự án",
+                "ciLink": "Mở dự án để nối CI",
                 "conceptState": {
                     "todo": "Chưa bắt đầu",
                     "practising": "Đang luyện",
@@ -1185,9 +1185,9 @@
                     "other": "Chưa thực hiện được; thử lại sau."
                 },
                 "slotShort": {
-                    "test": "test",
-                    "e2e": "e2e",
-                    "probe": "probe",
+                    "test": "Test",
+                    "e2e": "E2E",
+                    "probe": "Probe",
                     "code-read": "AI đọc code"
                 },
                 "noLesson": "Chưa có bài",
@@ -2043,7 +2043,7 @@
                 "missing": "Không tìm thấy bài này",
                 "outlineTitle": "Trong bài này",
                 "outlineEmpty": "Bài chưa có mục nào",
-                "navTitle": "Docs",
+                "navTitle": "Các bài",
                 "navEmpty": "Chưa có bài nào",
                 "errorTitle": "Không tải được bài này",
                 "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
@@ -2210,9 +2210,9 @@
             "pageErrorText": "Máy chủ chưa trả lời. Tiến độ của bạn vẫn còn nguyên. Thử lại sau vài giây.",
             "ribbon": {
                 "label": "Tóm tắt tiến độ",
-                "proved": "Khái niệm đã chứng minh",
+                "proved": "Concept đã chứng minh",
                 "streak": "Chuỗi ngày",
-                "builds": "Bản dựng đã chứng minh",
+                "builds": "Build đã chứng minh",
                 "days": "ngày"
             },
             "harness": {
@@ -2231,22 +2231,22 @@
                     "codex": "Codex"
                 },
                 "incomplete": "Chưa xong",
-                "empty": "Chưa có bản dựng nào.",
-                "summary": "{proved}/{total} bản dựng đã chứng minh"
+                "empty": "Chưa có build nào.",
+                "summary": "{proved}/{total} build đã chứng minh"
             },
             "projects": {
                 "title": "Dự án",
                 "open": "Mở Dự án",
-                "proved": "Khái niệm đã chứng minh",
-                "practising": "Khái niệm đang luyện",
-                "milestones": "Cột mốc xong",
-                "project": "{proved}/{total} khái niệm, {done}/{milestones} cột mốc",
+                "proved": "Concept đã chứng minh",
+                "practising": "Concept đang luyện",
+                "milestones": "Milestone xong",
+                "project": "{proved}/{total} concept, {done}/{milestones} milestone",
                 "empty": "Chưa có dự án nào.",
                 "pitchTitle": "Dự án dành cho gói Premium",
                 "pitchBody": "Dự án chấm bài làm thật: CI được GitHub xác nhận, server gọi thử, AI đọc code.",
                 "pitchCta": "Xem Premium",
                 "pitchSummary": "Cần Premium",
-                "summary": "{proved}/{total} khái niệm đã chứng minh"
+                "summary": "{proved}/{total} concept đã chứng minh"
             },
             "review": {
                 "title": "Ôn tập",
@@ -2265,7 +2265,7 @@
                 "label": "Dòng thời gian hoạt động",
                 "empty": "Chưa có hoạt động nào.",
                 "lesson": "Học xong bài {title}",
-                "concept": "Chứng minh khái niệm {title}",
+                "concept": "Chứng minh concept {title}",
                 "verified": "Được xác minh: {title}",
                 "harness": "Giai đoạn Harness: {title}",
                 "summary": "{count} mốc · {when}"
