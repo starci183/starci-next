@@ -82,12 +82,23 @@ review:
         guest.390: 6495ee904e969d2bf9a7713089ebb7cabea9f81491bd9f337a55414d389434b0
       findings:
         - shape: cards
-          law: "contexts/ui/components/page-header.md"
-          says: "Trang không có đường dẫn, dù thực đơn sáng mục Học và Sự cố, cũng dưới Học, có \"Học / Sự cố\"."
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn, dù thực đơn sáng mục Học và Sự cố, cũng dưới Học, có "Học / Sự cố".
           root: page
           verdict: fixed
         - shape: none
-          law: "contexts/ui/components/empty-state.md"
-          says: "Nút \"Về trang Học\" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi nút cùng loại ở Sự cố có."
+          law: contexts/ui/components/empty-state.md
+          says: Nút "Về trang Học" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi nút
+            cùng loại ở Sự cố có.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:20:56.311Z
+      shots:
+        cards.1440: ecbf06dcaa40ee3183fd8c7f7622997136c8891922a80038833b0c14f2e7180e
+        cards.390: d463f772d343618913a5a3393ad8f3b5aaab7252e0e01ad7aafbb39d8da3590e
+        none.1440: af0b61a033d989937c6d4a4cb15c67a80be8643cfd099a7211d43ac3294dfaa8
+        none.390: 04f95a0a7c89d2d5ddef5f4db9cd5cca37bf597e4b482b87155d291d6febe4cc
+        guest.1440: 2dd29fafb7378fd577983b33326214c8fa7a68045498514eea793cda450f8522
+        guest.390: e8ec93386aab893df27ba81ca5cfc17a7817540c84e0b367e343c19f11eeadb8
+      findings: null

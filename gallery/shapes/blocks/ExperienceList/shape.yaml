@@ -157,17 +157,33 @@ review:
         claim-refused.390: 6a95ff324b62854780ee0cc239113b09885f08e2865e3e3121694ffe6e36b375
       findings:
         - shape: waiting
-          law: "contexts/ui/components/page-header.md"
-          says: "Ô chọn nguồn đứng một mình ở hàng thứ hai mở đầu thân trang; bộ lọc của trang nằm trong dải tiêu đề."
+          law: contexts/ui/components/page-header.md
+          says: Ô chọn nguồn đứng một mình ở hàng thứ hai mở đầu thân trang; bộ lọc của trang nằm trong dải
+            tiêu đề.
           root: page
           verdict: fixed
         - shape: waiting
-          law: "contexts/ui/components/page-header.md"
-          says: "\"Cần 3 mục đã xác minh để được giới thiệu việc làm\" là một câu có điều kiện mà vẽ thành dòng meta 12."
+          law: contexts/ui/components/page-header.md
+          says: '"Cần 3 mục đã xác minh để được giới thiệu việc làm" là một câu có điều kiện mà vẽ thành dòng
+            meta 12.'
           root: page
           verdict: fixed
         - shape: waiting
-          law: "content.md"
-          says: "Hàng ghi \"AI đã chấm\" mà không có điểm (mẫu)."
+          law: content.md
+          says: Hàng ghi "AI đã chấm" mà không có điểm (mẫu).
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T12:22:33.103Z
+      shots:
+        waiting.1440: d7d190208e80d227991fbebd88573be176cfda0a848f12d5eec0f75fc96c08a7
+        waiting.390: b9b4c37c2fe7d3db2f042c45d2eeba7b89b6e6eeb70b496ad4e8edeba42d5230
+        settled.1440: 259cb4a3fc547e71ac1cd96fdab1a85ce2d6d10b723418d9e85b355cab8f2b08
+        settled.390: f19fd44d58a6b3fe02c5e4676d800e5cea573109d06f36580ad3d42fd36fd784
+        no-match.1440: 8b931b9e46a899de49bd836a238fcf2a1bf8b80a2cb417bb0753c1f8d3cc9f08
+        no-match.390: 034f4b5c4affe4d5d2e3867f2674bcf2bd79c4ab80f72e0f9756ae24ece3a974
+        first-visit.1440: a704d84f0a5f8575f6ef44d91205eef2f8a48c35cfe708e1be06fe1715dc29d9
+        first-visit.390: 2b707ee2a34cc32e1ea030c5604d8cbf7d9ed92344e339083b93d17dddf817c5
+        claim-refused.1440: 531ade38240a133f4b6d1cc6c29f4a66842465cf060ec51ad45d51de9509f0de
+        claim-refused.390: 6d4cf758a1c7199cc4dfce1fb7695843e9ea177e2f406a7c57a89698f80b22c7
+      findings: null

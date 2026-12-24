@@ -87,17 +87,23 @@ review:
         devices.390: 767717da10d27508cfbf81afabc1bf01b200f769bc1a4a93593c2647266ebecd
       findings:
         - shape: devices
-          law: "contexts/ui/components/page-header.md"
-          says: "Trang không có đường dẫn dù thực đơn sáng Hồ sơ; các trang cạnh nó có \"Hồ sơ / ...\"."
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn dù thực đơn sáng Hồ sơ; các trang cạnh nó có "Hồ sơ / ...".
           root: page
           verdict: fixed
         - shape: devices
-          law: "contexts/ui/components/page-header.md"
-          says: "Câu nói vì sao nút Kết nối máy mờ nằm ở dòng meta 12, chiếm chỗ số máy và gói."
+          law: contexts/ui/components/page-header.md
+          says: Câu nói vì sao nút Kết nối máy mờ nằm ở dòng meta 12, chiếm chỗ số máy và gói.
           root: page
           verdict: fixed
         - shape: devices
-          law: "HIERARCHY-6"
-          says: "Hai nút đỏ \"Thu hồi\" đứng dọc danh sách, cạnh một nút chính đang mờ."
+          law: HIERARCHY-6
+          says: Hai nút đỏ "Thu hồi" đứng dọc danh sách, cạnh một nút chính đang mờ.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:23:03.040Z
+      shots:
+        devices.1440: e69c450b25d761564691a3bfb94c0f548772e529f71887fdeb69debf4e37b129
+        devices.390: 45384acdf16a9742d13e98568466edadfdd7dbcdb10f65aab3f0c71280f793de
+      findings: null

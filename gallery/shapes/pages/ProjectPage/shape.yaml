@@ -96,46 +96,16 @@ considered:
     chosen: true
     why: "một cột đo đọc: việc sai, milestone, bằng chứng, rồi phần hỗ trợ gập; bỏ ảnh, thẻ milestone,
       bốn ô trạng thái và cột phải"
+  - option: "Giữ nguyên dù soát ghi: \"1/2 probe đạt\" nói hai lần, ở hàng Kiểm tra từ server và ở dòng đóng Kết quả từng probe; giữ vì dòng đóng phải nói sẵn câu trả lời."
+    chosen: true
+    why: "Luật fold-shape bắt mỗi dòng accordion đóng có summary; bỏ đi thì lint lỗi, đổi sang câu khác là đặt thêm chữ mới."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:41.399Z
+      at: 2026-12-24T12:21:55.995Z
       shots:
-        project.1440: 0ab3662e6189d099159264d3c2ff7c91bf556712c971fa50a62b13603b8a1c2f
-        project.390: cecc46a24dbeba657b7b369ee0ef587c29e47b9fdf7ab679531a9dd73bdc679f
-      findings:
-        - shape: project
-          law: LAYOUT-7
-          says: '"1/2 probe đạt" nói hai lần, ở hàng Kiểm tra từ server và ở dòng đóng Kết quả từng probe; giữ
-            vì dòng đóng phải nói sẵn câu trả lời.'
-          root: page
-          verdict: kept
-          why: Luật fold-shape bắt mỗi dòng accordion đóng có summary; bỏ đi thì lint lỗi, đổi sang câu khác
-            là đặt thêm chữ mới.
-    - n: 2
-      at: 2026-12-23T09:57:45.056Z
-      shots:
-        project.1440: 9c36b8b0f8fec837312685d383cf735b48e4fc4f39913b1fefa041f2e3e990c3
-        project.390: ab7c4064f40dc5b1d975f6da537c5b408cb762f23dc4d971e6786ebb983b38d4
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:34:21.091Z
-      shots:
-        project.1440: d92cc1c63eceff7a5f23ed24c11636cf214d05aac70149ca85f4535468da405c
-        project.390: 191524db364bd7e35dc853bd7a4e0adf0bb5e8a1488b1d2a18fcd2e6ff0b0e97
-      findings:
-        - shape: project
-          law: CTA-4
-          says: Nút "Gỡ repo" ở hàng Repo là nút viền xám, giống hệt nút "Đổi" ngay bên cạnh (thấy ở cuối màn
-            đầu 1440), trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang
-            variant="danger" ngay từ lối vào, không chỉ ở hộp xác nhận.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T10:56:08.567Z
-      shots:
-        project.1440: f52b0ee6dd4e1548af6e4b61e2c92072d80e8849c4fe8528127bce3a214a7a31
+        project.1440: 62456f84194f4a4fa9280e7c24a2bf00f5cfc2028ac287570c749344929a8eda
         project.390: 8a797c9bd564fe614e61b4c6540726022cc6b00cdbd4c076b10e0098495eb40c
-      findings: []
+      findings: null

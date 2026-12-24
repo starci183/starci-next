@@ -102,7 +102,17 @@ review:
         missing.390: bc5f09f2edb93a0ecb18402dfd49b1c7b613125bde5d48826f064a12d7d0d2c0
       findings:
         - shape: new
-          law: "content.md"
-          says: "Đường dẫn gọi danh sách là \"Bộ thẻ\", danh sách tự gọi là \"Bộ thẻ ôn tập\"."
+          law: content.md
+          says: Đường dẫn gọi danh sách là "Bộ thẻ", danh sách tự gọi là "Bộ thẻ ôn tập".
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:22:41.241Z
+      shots:
+        new.1440: eb818376ca8cf8beda9017d471fcf74c7e5105357d493650685e326af72c141e
+        new.390: 319f22e5a2460a5053ba827854e453e96efc1224ff8dfc2425b5add4edeefbd1
+        added.1440: 0fabef194b4f69691b61d4730c10164662f017e3d6879b85399cbd3c737282b1
+        added.390: d4c3a6862ef8c47811cf0c0fd27a1146d7c6d1562e85d64ea6ae8c91e39a465d
+        missing.1440: fc36d22d19cd1f45a77abb99fcf789faed475851193db95b325928cd8ad3fbfd
+        missing.390: 6c464b118d206533ae13193e2b33d5d4dfb71f6ee3a9fc76bd60e93524054516
+      findings: null

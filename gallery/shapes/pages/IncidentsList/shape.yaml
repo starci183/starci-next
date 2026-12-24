@@ -86,7 +86,14 @@ review:
         page.390: 90c32deedba728d157009aca2ce306ef3ec4fd5d776fa6d0745cb51ee9e7aa18
       findings:
         - shape: page
-          law: "contexts/ui/components/card.md"
-          says: "Mỗi hàng có nút \"Mở sự cố\" dẫn tới đúng địa chỉ của hàng; cả hàng phải tự mở và kết bằng mũi chevron, không có nút Mở."
+          law: contexts/ui/components/card.md
+          says: Mỗi hàng có nút "Mở sự cố" dẫn tới đúng địa chỉ của hàng; cả hàng phải tự mở và kết bằng mũi
+            chevron, không có nút Mở.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:21:38.306Z
+      shots:
+        page.1440: 41e77084a3fb5e7d576cedd5fead111ffdacb8a2eaabbd57bf3b1f447fbb822e
+        page.390: c7f093ececb2dd7630203f3cca4eacfd8e8cb3027f80268206f47f41c6f963cb
+      findings: null

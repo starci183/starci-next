@@ -55,3 +55,9 @@ review:
         architecture.1440: 72beecbdbe8ab6449f032c5e92b00eb84a46f5fba12eb7bde641c6697f373bc2
         architecture.390: f8dcc939ff418a761c87fd1424919d13ff8880fcbb762102563724006d25cad2
       findings: []
+    - n: 2
+      at: 2026-12-24T12:24:32.476Z
+      shots:
+        architecture.1440: 59f336af6d3f1d4a2b1fc070cd823ec2a74d64fd9e7ff2992b67fd41d418089c
+        architecture.390: c853774f947a56cd7c5085309f04e1eb83c2d27d7213dca8b13fc3359a59005c
+      findings: null

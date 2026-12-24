@@ -75,19 +75,27 @@ review:
         form.390: 08c25f55d5a73e6b03e58b6d24a8b85b82ac6fccd9d1a8ce51905bda30be31c4
       findings:
         - shape: form
-          law: "CTA-5"
-          says: "Ở 390 hai nút xếp chồng thì \"Chỉ định\" nằm trên, \"Huỷ\" nằm cuối, ngược với thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất."
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Chỉ định" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440. Khi
+            xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
         - shape: form
-          law: "PROJECT-GALLERY-11"
-          says: "Hộp thoại không có nút × để đóng, các hộp thoại khác đều có."
+          law: PROJECT-GALLERY-11
+          says: Hộp thoại không có nút × để đóng, các hộp thoại khác đều có.
           root: page
           verdict: fixed
         - shape: form
-          law: "contexts/ui/components/text-field.md"
-          says: "Một mã 36 ký tự gõ trong ô hai dòng kéo được."
+          law: contexts/ui/components/text-field.md
+          says: Một mã 36 ký tự gõ trong ô hai dòng kéo được.
           root: page
           verdict: kept
-          why: "Ô một dòng cắt mã 36 ký tự ở 390, đó là lỗi của vòng trước; người chỉ định phải đọc được cả mã."
+          why: Ô một dòng cắt mã 36 ký tự ở 390, đó là lỗi của vòng trước; người chỉ định phải đọc được cả mã.
+    - n: 3
+      at: 2026-12-24T12:24:10.408Z
+      shots:
+        form.1440: 8451dc079dfc432a0e2922c8a512569280a29e9fb5541e7c80dc53774efb2697
+        form.390: 32df72d15e7bacf305620f9016d85f16c2f29a40d5e06a5e1116f9fe1853ff0c
+      findings: null

@@ -56,36 +56,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:44.097Z
+      at: 2026-12-24T12:25:22.506Z
       shots:
-        page.1440: b65b63bfc84792c1d7cf4df6a16455e6ebfaf2c13bc7f66a28e9ce26b165229d
-        page.390: c9588f593a0971d5729a2d85ec7e917054fc36abf5a1c14631549b44d74a5745
-      findings:
-        - shape: page
-          law: contexts/ui/content.md
-          says: Mẫu dùng mã nhãn "hash-table" nên hiện "Hash-table"; dữ liệu thật là "hashTable", đã sửa mẫu.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-23T09:57:46.331Z
-      shots:
-        page.1440: 1af8d57f4c22775550280fcda57ac9372cc640335ef0ab436184a37f9613589f
-        page.390: 8305325e52069ee02bf7af2328ac92b835c61b51bd661ba5d4d72d96cb9154b1
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:52:33.051Z
-      shots:
-        page.1440: 610afad45b61161bc2a974a17c7b660c9a050cd204826224b4a0e3adf404aca7
-        page.390: 9ee4fce435d044f80fb05f9bab41a6884f79b416f25e408ee3d537aeaf47d23b
-      findings: []
-    - n: 4
-      at: 2026-12-24T11:00:51.996Z
-      shots:
-        page.1440: 9a88514cd8cdae1d447bcba0645bada737366f69da87fcace96a4ef936b20726
-        page.390: 94edfe8a8dd2f0c3b1aa09ace17332180950f32b894a8d1e4026b9fd14a0eca3
-      findings:
-        - shape: page
-          law: "content.md"
-          says: "\"Hai con trỏ\" liệt kê ba bài mà không có \"Chứa nhiều nước nhất\", bài mà trang làm bài xếp vào pattern đó (mẫu)."
-          root: page
-          verdict: fixed
+        page.1440: d9f6f4badfac433e63dba795b12b98ba01280f1fe1e06572cf6078c9c2b76212
+        page.390: d9c478da5775c9c2fd1f09219af163b53fd582e1633584d2e77a33a496732f5f
+      findings: null

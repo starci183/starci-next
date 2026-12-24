@@ -90,7 +90,18 @@ review:
         unknown-code.390: 31b994d1c56f63ea4ea1f3c5a8e7802db91cbfa8c1c1c24038423d3537b72150
       findings:
         - shape: verified
-          law: "contexts/ui/components/page-header.md"
-          says: "Tiêu đề trang là một Heading cỡ 18 trong thân, không phải tiêu đề của trang, với khoảng trống lớn dưới thanh trên."
+          law: contexts/ui/components/page-header.md
+          says: Tiêu đề trang là một Heading cỡ 18 trong thân, không phải tiêu đề của trang, với khoảng trống
+            lớn dưới thanh trên.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T12:22:57.062Z
+      shots:
+        verified.1440: 68c7d0265ffc4e7cffddfccf61782cc7de5e0f4d3893b1dfde544942eb974153
+        verified.390: dcbb380c8ee8ea787b14f29f3382684b99afd0dff4e11bec29f182a96be24fa3
+        revoked.1440: 06cf8177ac2b212c982241bf9c827e777a09913b2c746a9095e6c0a240125752
+        revoked.390: 594454bec69f8efa5dbd6960ea8a1d63947e3007e6bb52230cc6bff6af158d60
+        unknown-code.1440: 8e5e56127b43abd52b95571334d5287261244f2b93e07719e26c2895605d3349
+        unknown-code.390: 31b994d1c56f63ea4ea1f3c5a8e7802db91cbfa8c1c1c24038423d3537b72150
+      findings: null

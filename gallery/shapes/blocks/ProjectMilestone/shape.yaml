@@ -114,22 +114,35 @@ review:
         locked.390: b501c1b41890e8b593cb7ec777663eef1e9b1a7e94c3d31724782a39b90c26b8
       findings:
         - shape: locked
-          law: "contexts/ui/components/page-header.md"
-          says: "Đường dẫn chỉ có \"Dự án\", vẽ như trang đang đứng, dưới tiêu đề \"Milestone\"."
+          law: contexts/ui/components/page-header.md
+          says: Đường dẫn chỉ có "Dự án", vẽ như trang đang đứng, dưới tiêu đề "Milestone".
           root: page
           verdict: fixed
         - shape: nothing-run
-          law: "PROJECT-GALLERY-12"
-          says: "Hồ sơ còn ghi liên kết \"Xem bí mật trong dự án\"; trang ghi \"Mở dự án để nối CI\"."
+          law: PROJECT-GALLERY-12
+          says: Hồ sơ còn ghi liên kết "Xem bí mật trong dự án"; trang ghi "Mở dự án để nối CI".
           root: page
           verdict: fixed
         - shape: nothing-run
-          law: "content.md"
-          says: "Câu CI gọi là \"bí mật dự án\", mọi nơi khác gọi là \"Bí mật CI\"."
+          law: content.md
+          says: Câu CI gọi là "bí mật dự án", mọi nơi khác gọi là "Bí mật CI".
           root: page
           verdict: fixed
         - shape: concept-red
-          law: "content.md"
-          says: "Dải báo nối thẳng câu thầy hỏi vào lý do, không nói ai hỏi; trang concept viết \"Thầy hỏi: ...\" trước câu đó."
+          law: content.md
+          says: 'Dải báo nối thẳng câu thầy hỏi vào lý do, không nói ai hỏi; trang concept viết "Thầy hỏi:
+            ..." trước câu đó.'
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:21:07.613Z
+      shots:
+        in-progress.1440: 417a8c7e66d47d3b9a7525e82014e428dbd41e596a8148efe064d3553f90d426
+        in-progress.390: b9827ee12e1720d6034b8412416478ccebca117af61cff9377feb08a1a3a71eb
+        concept-red.1440: 430b05976ac355d98ff55ac8b96e686107b1583af5fe78f7e76fc4b1e3e95757
+        concept-red.390: dd85fe93b7fed7a2ee263cf81fa868c9f8b51b905dafcbed83597dcca8e7370c
+        nothing-run.1440: 82542d8f2084f3d81d05b745a8a4cf75ea81ec0cabb52cd63a23d30a1df588de
+        nothing-run.390: a3b6aedd53b65fc0ed0facfbfe157f3a87a7b026947a6faadd203bc6e5a33e8d
+        locked.1440: b05679fe31b3b1a4bb252c7eb99e006c3caaf2004a26751ae5f37db45d61ac3c
+        locked.390: 0b1df3cd12e4e367cda74ddfa9c02a56bfcbb29dc733f92d483a03edd720e0ab
+      findings: null

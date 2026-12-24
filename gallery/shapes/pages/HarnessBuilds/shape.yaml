@@ -48,3 +48,9 @@ review:
         list.1440: 0709e96d834e2445e09333a70cbf7927c534577756427c0874e2a952fce7ba3a
         list.390: 32a35acfd76f6a6cc1b6e509aa786c4dac617201b23f1ebb5233b6ed58687253
       findings: []
+    - n: 2
+      at: 2026-12-24T12:21:18.555Z
+      shots:
+        list.1440: b25f3bc95445058ee1e14c5820d87db68657637472820a90959db93823e9002b
+        list.390: c446cc90f782b6da8d044e8df9def8ca98066adf90a90bd1d2b6e48b29190edd
+      findings: null

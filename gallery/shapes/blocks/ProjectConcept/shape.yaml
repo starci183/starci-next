@@ -161,24 +161,41 @@ review:
         not-listed.390: 3676748ecd103da85e2cf42dd6a12598ebe70290680125dd5112ebe6b796291d
       findings:
         - shape: not-listed
-          law: "contexts/ui/components/page-header.md"
-          says: "Đường dẫn kết thúc ở tên milestone, vẽ như trang đang đứng, trong khi trang tên là \"Concept\"."
+          law: contexts/ui/components/page-header.md
+          says: Đường dẫn kết thúc ở tên milestone, vẽ như trang đang đứng, trong khi trang tên là "Concept".
           root: page
           verdict: fixed
         - shape: coming-soon
-          law: "LAYOUT-8"
-          says: "\"Học ở\" không có nút vẫn là một hàng danh sách đứng lẻ, lệch 8 px với các chữ chỉ để đọc ngay trên."
+          law: LAYOUT-8
+          says: '"Học ở" không có nút vẫn là một hàng danh sách đứng lẻ, lệch 8 px với các chữ chỉ để đọc ngay
+            trên.'
           root: page
           verdict: fixed
         - shape: gaps
-          law: "same thing, same look"
-          says: "Trong thang chấm, nhãn \"Một phần\" không có dấu, còn \"Đạt\" và \"Chưa đạt\" có."
+          law: same thing, same look
+          says: Trong thang chấm, nhãn "Một phần" không có dấu, còn "Đạt" và "Chưa đạt" có.
           root: page
           verdict: kept
-          why: "Dấu của nhãn nói trạng thái chạy; tiêu chí đạt một phần đã chấm xong, không có gì đang chờ, nên chỉ có màu."
+          why: Dấu của nhãn nói trạng thái chạy; tiêu chí đạt một phần đã chấm xong, không có gì đang chờ, nên
+            chỉ có màu.
         - shape: failing
-          law: "contexts/grammars/core/look.md"
-          says: "Ở 1440 chữ của tên trong hàng thông tin nằm thấp hơn chữ trong nhãn cạnh nó 2 đến 3 px."
+          law: contexts/grammars/core/look.md
+          says: Ở 1440 chữ của tên trong hàng thông tin nằm thấp hơn chữ trong nhãn cạnh nó 2 đến 3 px.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: DescriptionList có nhãn chip, ghi ở GRAMMAR-FINDINGS-NEXT mục 14, chờ lane Grammar."
+          why: "Gốc ở Grammar: DescriptionList có nhãn chip, ghi ở GRAMMAR-FINDINGS-NEXT mục 14, chờ lane
+            Grammar."
+    - n: 4
+      at: 2026-12-24T12:21:02.100Z
+      shots:
+        failing.1440: 4169ec4d5beca74812118507ce6c4b9cdfaa40140fff62f0f7c57ca132c98b2a
+        failing.390: 2b549a05db95bd1d278bf4d5d7b5b6631713e0e49fa86d6e78cbea9f22cf15a8
+        gaps.1440: 09c0417a58b3b4b1802287dd1108e2a5ea438005e5ad335875c3e0f50816ce2b
+        gaps.390: 7d4fd93ff602d5fe47a16e912cd1dacb267ac659300aac2fd53f5914b4dffd4b
+        steady.1440: 6007c502f013e220c416b3449d61fab1bd5ce263841e4a4d03108f580aa3936d
+        steady.390: 208587cd8161b143f4d889d34bf928b6450da800833c4105708cdf8e30a24605
+        coming-soon.1440: 374bbcf9ad9cbe1177b4d59e3026cb592cca9c3efbcbcf1306ff83f4518223f8
+        coming-soon.390: 52bf34591ff45a2c28f6d056c374402843346fd80097740b5e1acbaf58eb0795
+        not-listed.1440: 8b520d292366390e0c83242090fcd8ec867521c1a21e01d98718a1edd0deb15a
+        not-listed.390: 547003d301b0af6ec8a527ea8f6c15016526e70d757f4167c29e121b8398eeec
+      findings: null

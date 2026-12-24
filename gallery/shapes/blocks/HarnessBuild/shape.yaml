@@ -114,67 +114,14 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:33.507Z
+      at: 2026-12-24T12:20:32.498Z
       shots:
-        running.1440: 58983cb681276a30fa24a817f521fc25e4c1bdf759da023d23b5b46c8a1a633b
-        running.390: 1d6cfb4ee8c6196d351d3ec0b65bb4625eb4d8a31970da2339d8340bf1de7334
-        never-run.1440: d55d2b13bbb0b3d0ffedf7d979f4d42a5015cfa66a8bd3aad44bfc9c3afdbef8
-        never-run.390: 78ceacc07cff91241429141a686755574e17747f171a039fb92b0a5e368373d5
-        bound.1440: 6d635a0582e1e848b472f055cbeab2c14edcafc037137f89043baef0a34acff1
-        bound.390: 9fe218cdeab79b6c99056e86c87d1306453d24e764071dc9aea572416a06162f
-        locked.1440: 4c6583d74db5a0fb54bf2fe1025dd4a8854a5a36614ea15c3c781a6151aff42e
-        locked.390: 7f39ab799a68ee440ea0b660bcb107dc259c06fd8c7f58a4e16250da6aab8112
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:23.477Z
-      shots:
-        running.1440: a08de648dcc441707ec9ba7fb6206a28f7f0902ea9fe457e8d09ecbd7cdc792e
-        running.390: 5308fb18f5851ceab3727d2a8ada0b7273dfc4ce8cc8a920571d4ac157ab57d3
-        never-run.1440: 748ba9678242062cb3147064ee81da4d28e5f60fc9a8682806479bd0be03da0b
-        never-run.390: 363abd6358f01bef72c3f6e92aefa77717446b6f5ab39aa9c91e46cc281f0c05
-        bound.1440: d5cea2b9332c0728a2726da86af15757eb6066a28101dbbb97afc9b1da2fb113
-        bound.390: 7c429c68911ca197526c4491b4092ab906425f942eb3daf498451e53f4a57cc3
-        locked.1440: 6e0b84bfb78b15155dec6c1ccfb31efaeec45f8edc83658216087b6f3ab39a1b
-        locked.390: 6d072388ca432d73a3801735d3f02691cbe32fa5ac04f5c98284a50d0348f24a
-      findings:
-        - shape: locked
-          law: contexts/ui/content.md
-          says: 'Hàng "Lần chạy e2e gần nhất" ghi "Chưa chạy" trong khi đầu trang cùng ảnh ghi "Chạy lúc 16:40
-            21 thg 12" và "e2e 3 / 7" (1440 và 390): hàng này nói theo chặng đang mở mà tên hàng
-            không nói thế.'
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-23T10:12:51.424Z
-      shots:
-        running.1440: 7c2027c08751f9103d738d3088fce6a9135d3e68087b83415f586057498ba9d4
-        running.390: 50c47a813981b08f7730795722a101ce5ba0b10f95b7a4b01530fa3d1da2190c
-        never-run.1440: 8f44feddc2983145d50892bbd92721fb3f6639343b9646d26f40e75b16be75ea
-        never-run.390: a439b818b7248babdbd961603d251dedb1cff963270e26fb09f7d7349e8c4523
-        bound.1440: a246dc7fa0c380fb1ca04c1209b77d05207808d2a420203df0d1b15b9e460280
-        bound.390: 103289d53617f029e5a980d289e58e0eb06dff8a79a18597c92f8f60656e26d9
-        locked.1440: d135132b70c51aec85e646e11804bc8818951d16f2bd3c3ae000f8df2e23476b
-        locked.390: 9b07e2edbe925e6381b302585a95dd9a8689edcf6cce2e75fea0de97489df580
-      findings: []
-    - n: 4
-      at: 2026-12-24T10:53:59.842Z
-      shots:
-        running.1440: 84143a5899ab78c066ebc62903ac2a0b3959f3a0594d11f0354a1af9b51fb469
-        running.390: f39f9ab439be7c2309b232439ddf8805c4edc808d56e251a77dfcbfcef0e721c
-        never-run.1440: f2ee7cb1b23a0fb80e99276a4814361c868fbe00a0f5f2d3dd3b7982fcfc84c4
-        never-run.390: b7e4e1e7c991fb85f36eca67aa9764b90fdd94e795d239abdb1a9348bf50b229
-        bound.1440: 48df0c34c11dfd1005365306d51411de3686a9a2fb1a2f3b3a60ce8403137297
-        bound.390: a49cc7f276db36c9545cebbe445e5fae84d69daad9eda3f21ce88a5d33f11cff
-        locked.1440: 540ba2c9e7e1583d5c8a8791596d2efed7d48570cd1aa9876e3b2c3cc211db6a
-        locked.390: 5d07f33a7034a4cd38352e935b6b3dc0f994795a120bf94fca0aace9c0f15042
-      findings:
-        - shape: never-run
-          law: "FIELD-2"
-          says: "Một lệnh có hai chú thích hai cỡ chữ, cùng nói về .env."
-          root: page
-          verdict: fixed
-        - shape: running
-          law: "same thing, same look"
-          says: "Cuối hàng chặng đổi thứ tự: \"2 / 2 · Đang luyện\" nhưng \"Chưa chạy · 0 / 2\", nên không so được số theo cột."
-          root: page
-          verdict: fixed
+        running.1440: fe278b2e90fbe124d607a80ce3d4a6554207c2cad8a662cfb6c14dc101cf6c1f
+        running.390: 55ee5ce8ad89b81e9a69a8980baa10493fada048ea55c300ee60ee2079fd3fb3
+        never-run.1440: 7186ab784b65fe3e6a6feaea73f1c90a7237e109b309bddf97bf63d1b7cb1acf
+        never-run.390: 429b22d3f5fcbdb12a5ec7f441827a7eb21f7fd7fb462dc75d52806a1d08a41a
+        bound.1440: 2f0883bdb665b5e087663a55258cae3350dad8e40cc714a9bcfac5f72e697ef8
+        bound.390: 00d61f9d080d14d14f2332dbc1204ca9a5685c6c3560d36985d06f5f5e6f06ec
+        locked.1440: 3c804b3624d2744c24bbd6279aba6ee6b29d401fdc310f787d42202cc5f80eef
+        locked.390: 6f46cb39beb2b793d3b92578afaa3b919e3f5d9f5e2ae693f114984b7c965c6b
+      findings: null

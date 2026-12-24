@@ -52,7 +52,13 @@ review:
         editor.390: 65a13fc0068f67b9e3ce746315c75b0d669ba7b8d8897059ce63f1cd1843f05b
       findings:
         - shape: editor
-          law: "PROJECT-GALLERY-12"
-          says: "Hộp sửa không có điểm AI dù hồ sơ của trang nói có (mẫu)."
+          law: PROJECT-GALLERY-12
+          says: Hộp sửa không có điểm AI dù hồ sơ của trang nói có (mẫu).
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T12:23:55.064Z
+      shots:
+        editor.1440: e715de7a17d2eadc0f50fc720562fe6091d2d334b7a906381197dae9c7021816
+        editor.390: ecde446eac5033aac4fcb6f3d3d02c228621635bb9defdaf2a18cba2b88c0a7c
+      findings: null

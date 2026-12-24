@@ -134,12 +134,28 @@ review:
         empty.390: 32290afaad060192351dde045526583695d7133dff76198b8b7e58b42f70d957
       findings:
         - shape: question
-          law: "contexts/ui/components/text-field.md"
-          says: "Lời hướng dẫn nằm trong ô nhập, gõ một chữ là mất."
+          law: contexts/ui/components/text-field.md
+          says: Lời hướng dẫn nằm trong ô nhập, gõ một chữ là mất.
           root: page
           verdict: fixed
         - shape: empty
-          law: "contexts/ui/components/empty-state.md"
-          says: "Nút \"Chọn bộ thẻ\" dẫn sang trang khác mà không có mũi tên cuối."
+          law: contexts/ui/components/empty-state.md
+          says: Nút "Chọn bộ thẻ" dẫn sang trang khác mà không có mũi tên cuối.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:22:51.685Z
+      shots:
+        question.1440: d864bf3d63c4ceed40290c64762612ed8288e4fdf4eb999f01f0a37741e45988
+        question.390: 1a190b44863ca394eabcd71adf2928fc6c4c408c1fa7ab323c4a743ed3ff0178
+        cloze.1440: ef0648f7c8550876e3ee8b816723cd443dba790ffa14d62654c3b210756b79d6
+        cloze.390: 25cb886c1a31f8eaf793da1f4866ea82cbe46a5c544ece4e2c2e39f70c3fd1b1
+        answer.1440: 812e5bb4347b18ce10982edef4c3e5f73eb4937bce20bd9ea741600efc041921
+        answer.390: 453e6a6a4b9348ccf3c8054dbf06b53deb63bf5850037fb873b8f0de1be9d001
+        summary.1440: d8621be3b30f6421978d6dca1fd9da886aaa63fa1f73f45c66ff8e52ac2f817c
+        summary.390: ff435faa910a0093c5a4c926483a975309cfced99967da5961b1b7531a23b4b7
+        conflict.1440: 46a5985b4516d38d94330dba25c5c02815b6382800cbe630dc321994a174e85e
+        conflict.390: ccce19acea7b4cc604a6259ce0f6a4bd290708e55a54ca134efec84b1a7ff846
+        empty.1440: 3cb63bb5189d3471f715c5e4df05514ac75621a6dbfa7d92627a89c4b219a3d4
+        empty.390: b7f708d7b1931f02cfd40f09b6fb9d6f5c3f198587255c81214c02a5bdb81a0d
+      findings: null

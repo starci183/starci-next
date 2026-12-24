@@ -50,3 +50,9 @@ review:
         broken.1440: 0da0759ec6b153f50a82b7e43e74df924d1e1fd6ab28781307ecd55d56b6bca9
         broken.390: bcf3363b640d347f42e4b69059c47782ee2a351cede569c1726cfbda08ae7937
       findings: []
+    - n: 3
+      at: 2026-12-24T12:25:00.286Z
+      shots:
+        broken.1440: cd6b41584f4f69662bada415ed2b4313bd1602ea3c1b177422b4c3a377dc9aad
+        broken.390: bcf3363b640d347f42e4b69059c47782ee2a351cede569c1726cfbda08ae7937
+      findings: null

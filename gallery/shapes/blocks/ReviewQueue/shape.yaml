@@ -175,17 +175,32 @@ review:
         forbidden.390: 54bc73d6fbb65f753708ef1c4cf91f2e4b3d43acfca6cc46744525f407458a51
       findings:
         - shape: queue
-          law: "chip.choose.repeat"
-          says: "Nhãn \"Chờ thầy duyệt\" trong mục đang mở nhắc lại điều bộ lọc đang chọn đã nói của mọi hàng."
+          law: chip.choose.repeat
+          says: Nhãn "Chờ thầy duyệt" trong mục đang mở nhắc lại điều bộ lọc đang chọn đã nói của mọi hàng.
           root: page
           verdict: fixed
         - shape: reviewers
-          law: "content.md"
-          says: "Hàng cuối mang tên \"Mã 0000AE\": mã nội bộ đặt tên cho người, không nói tài khoản không còn."
+          law: content.md
+          says: 'Hàng cuối mang tên "Mã 0000AE": mã nội bộ đặt tên cho người, không nói tài khoản không còn.'
           root: page
           verdict: fixed
         - shape: reviewers
-          law: "HIERARCHY-6"
-          says: "Năm nút đỏ \"Kết thúc chỉ định\" đứng dọc danh sách, to tiếng hơn tên người và hơn nút chính của trang."
+          law: HIERARCHY-6
+          says: Năm nút đỏ "Kết thúc chỉ định" đứng dọc danh sách, to tiếng hơn tên người và hơn nút chính của
+            trang.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:22:48.942Z
+      shots:
+        queue.1440: 0b038b15f1569acbb12aa355232d041e3e77f92dcfd7900b12806be03994771f
+        queue.390: fa20e19a17fab31c1e09c4f05fcec8cae9198b4d2ef2ff3e8d6e3497049c1c5a
+        nothing.1440: 7cd9fcc6d8dcc237c789134a80e09894ed69b73b904e8e1fd2523b0243139895
+        nothing.390: 6a99cf15f4808f718f090f47a55addfadb30d65e333c9a8a4017d38da246e3be
+        reviewers.1440: c8b12c896c11dabd12407116d3131d79b9206aa71d6df3759701794ab57bcf61
+        reviewers.390: 7c03646183eb8e99f795f85a287a57c97b1101d26b6442ea50a144a4fb559e42
+        no-reviewer.1440: 5a278c99b0af2598ad68e42e8b3461aeedc8f65ad6b84dde84d9055a7f2f0dd9
+        no-reviewer.390: d924905a9cb7e82856ba36919724b53e529d7b33ac085773da34332653c9945f
+        forbidden.1440: c5f0ed9a28b98b8fc919ecbab50eb7a6c0629d3b6b22ebb46b8289b76479c9a5
+        forbidden.390: 54bc73d6fbb65f753708ef1c4cf91f2e4b3d43acfca6cc46744525f407458a51
+      findings: null

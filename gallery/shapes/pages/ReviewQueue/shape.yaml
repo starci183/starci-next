@@ -109,17 +109,26 @@ review:
         rows.390: fab49cba24c9de97d76309d7af8a6c192c9f10b4f693e858d7b2dd26e4551879
       findings:
         - shape: work
-          law: "chip.choose.repeat"
-          says: "Nhãn \"Chờ thầy duyệt\" trong mục đang mở nhắc lại điều bộ lọc đang chọn đã nói của mọi hàng."
+          law: chip.choose.repeat
+          says: Nhãn "Chờ thầy duyệt" trong mục đang mở nhắc lại điều bộ lọc đang chọn đã nói của mọi hàng.
           root: page
           verdict: fixed
         - shape: rows
-          law: "content.md"
-          says: "Hàng cuối mang tên \"Mã 0000AE\": mã nội bộ đặt tên cho người, không nói tài khoản không còn."
+          law: content.md
+          says: 'Hàng cuối mang tên "Mã 0000AE": mã nội bộ đặt tên cho người, không nói tài khoản không còn.'
           root: page
           verdict: fixed
         - shape: rows
-          law: "HIERARCHY-6"
-          says: "Năm nút đỏ \"Kết thúc chỉ định\" đứng dọc danh sách, to tiếng hơn tên người và hơn nút chính của trang."
+          law: HIERARCHY-6
+          says: Năm nút đỏ "Kết thúc chỉ định" đứng dọc danh sách, to tiếng hơn tên người và hơn nút chính của
+            trang.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:23:32.325Z
+      shots:
+        work.1440: 04348399b7ffbee5173d5bbc15c64d8235c688696d9bc58facd846dd46103687
+        work.390: 351d5f6fafbe63a7692386db119425640bc93df12cee48d08a495271977373a3
+        rows.1440: d56209f50508356d808f277a7118bc6fba8bee99623bfa6fade2a6c2416dfd23
+        rows.390: ac00d7854b8182d87317fa32948f167b88755c5b57012e1f9635f2224ba8190d
+      findings: null

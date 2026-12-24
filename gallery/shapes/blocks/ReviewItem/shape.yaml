@@ -95,17 +95,30 @@ review:
         forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
       findings:
         - shape: missing
-          law: "contexts/ui/components/page-header.md"
-          says: "Tiêu đề ghi tên trang cha \"Duyệt kinh nghiệm\" trong khi bước cuối của đường dẫn là \"Mục kinh nghiệm\"."
+          law: contexts/ui/components/page-header.md
+          says: Tiêu đề ghi tên trang cha "Duyệt kinh nghiệm" trong khi bước cuối của đường dẫn là "Mục kinh
+            nghiệm".
           root: page
           verdict: fixed
         - shape: pending
-          law: "content.md"
-          says: "\"Đạt đủ 1/2 tiêu chí; chưa đủ: Có số đo\" tự trái nhau và đọc ngược được."
+          law: content.md
+          says: '"Đạt đủ 1/2 tiêu chí; chưa đủ: Có số đo" tự trái nhau và đọc ngược được.'
           root: page
           verdict: fixed
         - shape: verified
-          law: "content.md"
-          says: "Mục đã xác minh mà không có người ký và lịch sử chỉ có lần gửi (mẫu)."
+          law: content.md
+          says: Mục đã xác minh mà không có người ký và lịch sử chỉ có lần gửi (mẫu).
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:22:46.383Z
+      shots:
+        pending.1440: 87b2c695f28dcf35a3f095793b9232900b113e31ba161d70ada85cdae3d3edb7
+        pending.390: 52003af2933a0041eaf099fe190ae3f098c975f03ccc1ed05d0f86d47e209c54
+        verified.1440: ef70dafd43e6991246e81cdb534f8be0db4e068156fc8f9eccb5115c39807bf1
+        verified.390: 3f5ab020b889951427ea5d708958d08eefc9975617e40ee508085b160323085b
+        missing.1440: a61cafc259450b97800dd86c836b22c0109280ac22e85dfbec5ef21aba08f7ba
+        missing.390: a59f12bb1af92a83825fa1b69296865bc1eb7d21a0de4fea2df216707c1e5cfd
+        forbidden.1440: 8218e930412e3458f463e71c7bc79436936b46243003a4af8dd38a61a377e0b4
+        forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
+      findings: null

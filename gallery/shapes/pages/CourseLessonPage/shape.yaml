@@ -253,7 +253,16 @@ review:
         locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
       findings:
         - shape: split
-          law: "content.md"
-          says: "Mục tiêu \"Trả hàng về kho khi trừ tiền hỏng\" trái với bài: bài trừ tiền trước, giữ hàng sau, nên bước hoàn lại là hoàn tiền (mẫu)."
+          law: content.md
+          says: 'Mục tiêu "Trả hàng về kho khi trừ tiền hỏng" trái với bài: bài trừ tiền trước, giữ hàng sau,
+            nên bước hoàn lại là hoàn tiền (mẫu).'
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:25:14.100Z
+      shots:
+        split.1440: d57bfee4c345ca65e24c8bcc74b58308555b10e6853c16e621e6a79dc011840b
+        split.390: 145f5fc68cb48f6f43729494c8ee33637f87a173e583b8102f3e6c756edaaf2b
+        locked-out.1440: cc7c9637cc98552ff0242941b2a31978bb4ef78897f5469fcd1ba95289552f91
+        locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
+      findings: null

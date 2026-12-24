@@ -64,26 +64,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:58:33.718Z
+      at: 2026-12-24T12:25:11.341Z
       shots:
-        page.1440: 8603029cff6313292329dc17c7a273a0db9ad1b2bdb65ccddc87e456740aac50
-        page.390: 6f2281c8324359a300bd311f3eb3537e5597d1a5cab7ade50686f92a1e0a6c8a
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:29.420Z
-      shots:
-        page.1440: 09e2ca20e2d0e6b993f2281d96c834c86b944f8e93ebb00ab0e8f36524f4eee3
-        page.390: e5033b958a409116e8d4e3689172ffed2f5ffb81d28fd4ffff81c01246faa49a
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:50:12.049Z
-      shots:
-        page.1440: 66398c364f357f33923485f8183ac63db969f271d4e11233ab3224df1eb8095b
-        page.390: 489cb3da25a3d0aac32ac96627420caa2fc996fa23fe430dfbf6247e9dbb65ed
-      findings: []
-    - n: 4
-      at: 2026-12-24T11:00:30.828Z
-      shots:
-        page.1440: 8c05ec1744a0e96cd73ca46d0985b191b379c90702929c943ec94c19702b838d
+        page.1440: 9323e769d9b36a0368696278b91d423525a5c2ef474d351ab38fd1ce7e6aa459
         page.390: ab565867af15626e963a3e71c57af6998cc50a541b008e2b6578674fbb04ed09
-      findings: []
+      findings: null

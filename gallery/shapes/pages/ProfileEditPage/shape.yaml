@@ -84,52 +84,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:34.960Z
+      at: 2026-12-24T12:23:10.180Z
       shots:
-        edit.1440: b5b6d2011fa340496487b8c75a8d7a4fff0d6c7a811150037f0d2b94746e84fb
-        edit.390: 3bf15c7e46267ac3d2df3f572c310fd35021398d74daf6367e0870f1512b31fa
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:53.952Z
-      shots:
-        edit.1440: b91bb2d31c819b2ffa244987be0f42003863e351136b0c7e0c09ddf7fc1cd974
-        edit.390: 5cd6def27e61c7e6d1f616b06aa96c694905ee08172f1657a238958794d5598c
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:41:11.006Z
-      shots:
-        edit.1440: bfe7b28b8f3f7a05676490e018d45c4b8a69b6326d6cbde1dea5be83899a9a2c
-        edit.390: 17239578e10eb10dbe77ec2be85fa6b81bc937bf63f6e19a43610ebec01604e7
-      findings:
-        - shape: edit
-          law: CTA-4
-          says: Nút "Xoá ảnh" cạnh khung ảnh là nút xám như nút thường (1440 và 390), trong khi nút cùng tên
-            trong hộp hỏi lại màu đỏ. Lệnh xoá mang màu nguy hiểm ngay ở chỗ bắt đầu, không chỉ ở
-            bước hỏi lại.
-          root: page
-          verdict: fixed
-        - shape: edit
-          law: FIELD-3
-          says: Ô "Tên hiển thị" và ô "Lộ trình mục tiêu" chỉ cách nhau 8px (1440 và 390), gần bằng khoảng từ
-            nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu
-            cách nhau 24px.
-          root: page
-          verdict: fixed
-        - shape: edit
-          law: LAYOUT-7
-          says: Dòng dưới tên trang "Sửa ảnh, tên hiển thị và lộ trình mục tiêu" chỉ kể lại tên ba ô đang bày
-            ngay bên dưới (1440 và 390). Khi chưa có thay đổi thì không cần dòng này; nó chỉ có ích
-            khi nói "Thay đổi chưa lưu".
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T10:57:56.968Z
-      shots:
-        edit.1440: 689ad317837d1f22cb06774fb02a18584ec746ea41dd2af6f7bee0a331ab0b4c
-        edit.390: eac0f06bbf73fe676090a26e8c7df2dbcd9501fa3227343067643070db6e5534
-      findings:
-        - shape: edit
-          law: "contexts/ui/components/identity-mark.md"
-          says: "Người học đã tải ảnh lên mà thanh trên vẫn hiện chữ cái đầu của tên."
-          root: page
-          verdict: fixed
+        edit.1440: 5a5b0566ecec591f7ac72859eede7cb2501dfbe229a138344e7c9ed54dce31d6
+        edit.390: ac60d8618f67fcb14fab0c20c22b7729505f53777a6bf895ce5a2569f80b7b08
+      findings: null

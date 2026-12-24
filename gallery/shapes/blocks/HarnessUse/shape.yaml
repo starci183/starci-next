@@ -169,19 +169,35 @@ review:
         empty.390: 422ee9f0ada5fef90a55dd3bcda891bfb9356ff8d66fc0ab1aa41d4dc9363f54
       findings:
         - shape: attention
-          law: "contexts/ui/scale.md (scale.one-control-size)"
-          says: "Ô chọn \"Công cụ bạn dùng\" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông như một hàng tab thứ hai to hơn hàng chính."
+          law: contexts/ui/scale.md (scale.one-control-size)
+          says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại
+            trên bản đó."
         - shape: attention
-          law: "PROJECT-GALLERY-12"
-          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
+          law: PROJECT-GALLERY-12
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390)
+            chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
         - shape: attention
-          law: "contexts/ui/components/text.md"
-          says: "\"Bẫy thử agent\" đứng một mình cuối trang như một đầu mục không có gì bên dưới, không thấy là liên kết."
+          law: contexts/ui/components/text.md
+          says: '"Bẫy thử agent" đứng một mình cuối trang như một đầu mục không có gì bên dưới, không thấy là
+            liên kết.'
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:20:49.748Z
+      shots:
+        attention.1440: 457407e44d0ea3a78983cafb4dcfd24af39fb4e2a8a9a601b7e978c535db692a
+        attention.390: 76470deb388cfa808a8873f9e59912487083d4264c16313089c6160558022df3
+        several.1440: eb10f5aca5e3682caf51e39f977910842b29abcce668c8c9967c292d1afe8763
+        several.390: 4575e5e7b719b1331c8e75182d1c2dc9bf2ee118f3440bc9d8fb685d87cd167b
+        empty.1440: 1d5919baf1a77c0079f9f90b879099ac104e6d742140867165cd2b08c0a32b8f
+        empty.390: 422ee9f0ada5fef90a55dd3bcda891bfb9356ff8d66fc0ab1aa41d4dc9363f54
+      findings: null

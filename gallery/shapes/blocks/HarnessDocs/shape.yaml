@@ -96,7 +96,18 @@ review:
         empty.390: 5db51b44348ab2799fccb22e585bc682861ae16e5c00e6c726d5e510e1895203
       findings:
         - shape: empty
-          law: "contexts/ui/components/empty-state.md"
-          says: "Nút \"Về tổng quan Harness\" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi nút cùng loại ở Sự cố có."
+          law: contexts/ui/components/empty-state.md
+          says: Nút "Về tổng quan Harness" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong
+            khi nút cùng loại ở Sự cố có.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T12:20:38.320Z
+      shots:
+        list.1440: 7bde30fe0bb5a066ea192c51190323c250a705ef396de9d73f7c7b76b91e374a
+        list.390: c767d2fa6c2543f72c8fafdac3e0ca21073d714b1ee9ff068e74789b5ff8d506
+        no-match.1440: 67336b9ca103451503e03a1b8a4bfbf8ece2560f604cff255a70c7f707b25c89
+        no-match.390: e8611c86dc0f2aa8e8208d63dfaa22b1883960e22581d3973f6c4baf20d4c82f
+        empty.1440: 6e453cef9020bd1f78e1b11098834e509e9669be0c252ddfa002ebf1a6f20f24
+        empty.390: b925f45aec43a596a52857298c9ace6c4e7d12e872a5617fc8cf2800ff8640ac
+      findings: null

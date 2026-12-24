@@ -88,27 +88,41 @@ review:
         first.390: edf26df6811f9717fa4a989962f5f403d6f5d7a20bec7fe1a89dbf3e9f7feb70
       findings:
         - shape: due
-          law: "content.md"
-          says: "\"62% → 90%\" có mũi tên gõ tay và không nói hai con số là gì."
+          law: content.md
+          says: '"62% → 90%" có mũi tên gõ tay và không nói hai con số là gì.'
           root: page
           verdict: fixed
         - shape: due
-          law: "contexts/ui/components/page-header.md"
-          says: "Trang không có đường dẫn dù thực đơn sáng Học, và các trang con bắt đầu ở \"Ôn tập\" nên không về Học được."
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn dù thực đơn sáng Học, và các trang con bắt đầu ở "Ôn tập" nên không
+            về Học được.
           root: page
           verdict: fixed
         - shape: first
-          law: "FIELD-2"
-          says: "\"Bạn đổi lại được bất cứ lúc nào.\" là dòng chữ rời dưới ô chọn, không phải chú thích của ô."
+          law: FIELD-2
+          says: '"Bạn đổi lại được bất cứ lúc nào." là dòng chữ rời dưới ô chọn, không phải chú thích của ô.'
           root: page
           verdict: fixed
         - shape: nothing
-          law: "contexts/ui/components/empty-state.md"
-          says: "\"Đến Essentials\" dẫn sang trang khác mà không có mũi tên cuối; ở Sự cố cùng lối đó tên \"Đi tới Essentials\" và có mũi tên."
+          law: contexts/ui/components/empty-state.md
+          says: '"Đến Essentials" dẫn sang trang khác mà không có mũi tên cuối; ở Sự cố cùng lối đó tên "Đi
+            tới Essentials" và có mũi tên.'
           root: page
           verdict: fixed
         - shape: due
-          law: "contexts/ui/components/list-table.md"
-          says: "Con số \"3/10\" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ."
+          law: contexts/ui/components/list-table.md
+          says: Con số "3/10" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:22:54.340Z
+      shots:
+        due.1440: c9122b106f73fa88eedcf5859e830eb66445191fb5a4912dd5845ed24c116bc6
+        due.390: 95d0c8105f23863dc9331772c4f69f6135005f79fafa04e2dc80f88f7c85baa3
+        done.1440: d8a9c64462d795c9774a4aba69ffbd9c288898e6b659ca02d90b2a73dc46b1bf
+        done.390: 2b896346ce31e86b8c8ae4565ffd4aba7b030bf1288441111486558688525ad5
+        nothing.1440: 1f2650b4c57715b241ff0a2540340aee8ebb071ffc1ddde7fb33cd334e9d94d5
+        nothing.390: be65c5e089fb0a76d8b567b3f886c5e90b9d23143a0fcdf0b4f7294b94777fe2
+        first.1440: d594fb9c0998eb568a05d5e9be6dff118d90a09682217a08b0037193f075ff31
+        first.390: 70ba08d4b7e7836fdab2c5ed73b55c1e2e0448e058b15a0ae12a940e2f3c0a85
+      findings: null

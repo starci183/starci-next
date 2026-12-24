@@ -52,60 +52,19 @@ shapes:
       - doctor
     at: /harness/use/claude/hooks
     data: harness/harness-guide-all-pass
-considered: []
+considered:
+  - option: "Giữ nguyên dù soát ghi: Ở 390, ô \"Lệnh kiểm tra\" cắt giữa lệnh thành \"starci-relay harness doctor --t…l claude\", người đọc không thấy đủ lệnh mình sẽ chạy."
+    chosen: true
+    why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:36.344Z
+      at: 2026-12-24T12:20:41.457Z
       shots:
-        attention.1440: 236adbf66f8efdb5ebd8a05002a17e475864ae551231bbd9d42fb8fa95b724bf
-        attention.390: d141f0c4cb09ff2c39187fc616deeca94fc2082857041d967a16338b635b467e
-        all-pass.1440: b1da4b6d64d320a21aeae3723fbbeab362ad86a0a50d6b61072ec99e900f74a4
-        all-pass.390: d2f0784bac1e8ec7e90af2fa0594bb92e62d7e401837909dbcd2900e7f126214
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:56:27.209Z
-      shots:
-        attention.1440: 236adbf66f8efdb5ebd8a05002a17e475864ae551231bbd9d42fb8fa95b724bf
-        attention.390: d141f0c4cb09ff2c39187fc616deeca94fc2082857041d967a16338b635b467e
-        all-pass.1440: 75624550f392441dc03600d3bf14194caf8500cf364e2b8a70f4df7a189792b8
-        all-pass.390: d2f0784bac1e8ec7e90af2fa0594bb92e62d7e401837909dbcd2900e7f126214
-      findings:
-        - shape: attention
-          law: contexts/ui/content.md
-          says: Mục "Thêm hook" không có bước thêm hook nào mà đã bảo kiểm tra "hook vừa thêm"; đã sửa câu
-            trong dữ liệu mẫu và chụp lại.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-23T09:57:35.838Z
-      shots:
-        attention.1440: 278f0183460d0b0ca9db202f32a10f9889789fb574f91ee883c7380ce9abd899
-        attention.390: 48a39e236f1a9981af6404b119a0c7fb7f3ad396840bb97c7c6a563d4ee0d11b
-        all-pass.1440: 17ab9f0d47783cb33d5b14efc01f67707ff112970833ca287687a0db7e56b9eb
-        all-pass.390: 876f04164b557f123b5d00c956ab821fe8b2063cb400a64807094bc3270c854c
-      findings:
-        - shape: attention
-          law: contexts/ui/content.md
-          says: Ở 390, ô "Lệnh kiểm tra" cắt giữa lệnh thành "starci-relay harness doctor --t…l claude", người
-            đọc không thấy đủ lệnh mình sẽ chạy.
-          root: grammar
-          verdict: kept
-          why: CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh.
-        - shape: all-pass
-          law: contexts/ui/content.md
-          says: Ở 390, ô "Lệnh kiểm tra" cắt giữa lệnh thành "starci-relay harness doctor --t…l claude", người
-            đọc không thấy đủ lệnh mình sẽ chạy.
-          root: grammar
-          verdict: kept
-          why: CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh.
-    - n: 4
-      at: 2026-12-24T10:54:13.603Z
-      shots:
-        attention.1440: 36f8940224c11ad96f7a074aca5f7e94f351e3e43225ae0968267f526a615c01
-        attention.390: 454f0c2ae2c9f325175995ff1f917470836696da608e9cc929bf0052970594bf
-        all-pass.1440: ca4adacf76072d07457fa8cf33bc6eed57f3e19da8572af7b50d1a574eed5139
-        all-pass.390: 3baec99c8d1b3e887ac46653d6783cc89445d2cd3276162775f6971b7ba5e885
-      findings: []
+        attention.1440: fe20fc0bdf1dbdd3629ef2c05a75212b62c961474e4107687f44ab48caca2a1e
+        attention.390: c720899e77bdcd982a1caef01e77159a6804089bca9139269a44f99205bafda3
+        all-pass.1440: fa4db25e802c819a589ec135ccf9c1f04df5de94ed6dccfe5b22a2c2e75b832d
+        all-pass.390: d30290165f148504c27b57593716f486ee3ab3e692f592d78420dfdf4752743a
+      findings: null

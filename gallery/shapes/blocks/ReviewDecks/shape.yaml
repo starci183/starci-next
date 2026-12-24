@@ -126,13 +126,28 @@ review:
         empty.390: 1f149af712180cf69c037758cd5e2149a03118c7ff17e6df3e6563462ce8ccda
       findings:
         - shape: list
-          law: "contexts/ui/components/list-table.md"
-          says: "Ở 1440 ô \"Mọi lộ trình\" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ trong một Cluster riêng nên hàng lọc của Grammar không xếp được."
+          law: contexts/ui/components/list-table.md
+          says: Ở 1440 ô "Mọi lộ trình" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab
+            còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ
+            trong một Cluster riêng nên hàng lọc của Grammar không xếp được.
           root: page
           verdict: open
-          why: "Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
+            sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó.
         - shape: empty
-          law: "contexts/ui/components/empty-state.md"
-          says: "Trang rỗng chỉ có một tiêu đề, không có dòng nào giải thích."
+          law: contexts/ui/components/empty-state.md
+          says: Trang rỗng chỉ có một tiêu đề, không có dòng nào giải thích.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:22:43.798Z
+      shots:
+        list.1440: 857eab6b5c05d75b4410534309a73dc87d78a13576e5db44661504094c5bc739
+        list.390: 98882c6282684cb016a089e2bf7f909acbf7cf9c9c38c260f7fdccd120d18aaa
+        just-added.1440: b90c794619242f9c3b6b1e28890588814f82fafa2d6a75fc5b9eb91728bd04eb
+        just-added.390: 9a77a47eaa108f3e0dc35c1214721119143e862ff9c0e73e147b608b27f7e0ce
+        none-added.1440: be0c0ac9449f10ab27961ad0feb0ca9c4ea0db5adff2472c0af877f9f5199b3d
+        none-added.390: 1d5559e4384dc9613d8f33525f141dea508f78b57f005772568cf02f952fc7fc
+        empty.1440: 51e194d3704a204570ee7c28981500cbccd6de471eafffa2d88cc8d5a221d45d
+        empty.390: d01619078b894721f3bc1f381ae6da07bca1fd023eefa865f97418b211cb1717
+      findings: null

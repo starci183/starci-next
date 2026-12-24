@@ -103,43 +103,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:37.563Z
+      at: 2026-12-24T12:23:14.719Z
       shots:
-        profile.1440: 7f8d7766c202d768a03bc194dfecbb5887b546cb2858349f9193c3227acfb8a1
-        profile.390: dd0db604eb6644c68995d4a6778a8d8d91c805b2f5a988de7027cf269612de65
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:58:21.407Z
-      shots:
-        profile.1440: ce2225c6cf70e2de40d4871ad0d9f6a8f79f24117ab60173b2ae76921e36932b
-        profile.390: fc5ece6141d3108886ed6f55e41aac45322f6e392c730b1c2df6b64ac4e62be1
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:41:13.304Z
-      shots:
-        profile.1440: 7c22fc35841c54ac0824cc2a13e13fa5be5a86b2b13ab773ed757d2bf4ec658d
-        profile.390: c30aa1bb0cc7b2a2742a1a2a984548bec3fdbb2da4076d3493fb8351df009be6
-      findings:
-        - shape: profile
-          law: contexts/ui/content.md
-          says: 'Ảnh đại diện ghi "CH" ngay cạnh tên Trần Quốc Bảo (1440 và 390): chữ tắt lấy từ email, không
-            từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
-            viết tắt của bạn. Chữ tắt phải lấy từ tên hiển thị, email chỉ dùng khi chưa có tên.'
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T10:58:00.616Z
-      shots:
-        profile.1440: cd68ebf23e76c075477e08c2dfee124be9bc1ada56664e4d10f6a283f06e4f29
-        profile.390: 1dc48e1225cb8049b6033fa837b3ce9973afc0dde24e9797ca3a111b263e74f4
-      findings:
-        - shape: profile
-          law: "content.md"
-          says: "\"2 máy · Đang kết nối\" chỉ đọc máy đầu tiên, trong khi một trong hai máy đang ngoại tuyến."
-          root: page
-          verdict: fixed
-        - shape: profile
-          law: "PROJECT-GALLERY-11"
-          says: "Cùng một dòng CV đã ký mà khác trang Kinh nghiệm: chỗ và tên nút sao chép, câu ký, lời giúp của công tắc."
-          root: page
-          verdict: fixed
+        profile.1440: 1dd363be52641d43b26ca0487b911ad087650ac549697caf505900e90c135143
+        profile.390: b4441f2daaa857a115fa37acc971b92809028fba343b9e8298d25a3dafbf9136
+      findings: null

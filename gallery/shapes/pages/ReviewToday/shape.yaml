@@ -119,17 +119,26 @@ review:
         first.390: 6049348d055121e63dc703100da470ec2714a09de74106746592cab1f494975b
       findings:
         - shape: day
-          law: "content.md"
-          says: "\"62% → 90%\" có mũi tên gõ tay và không nói hai con số là gì."
+          law: content.md
+          says: '"62% → 90%" có mũi tên gõ tay và không nói hai con số là gì.'
           root: page
           verdict: fixed
         - shape: day
-          law: "contexts/ui/components/page-header.md"
-          says: "Trang không có đường dẫn dù thực đơn sáng Học, và các trang con bắt đầu ở \"Ôn tập\" nên không về Học được."
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn dù thực đơn sáng Học, và các trang con bắt đầu ở "Ôn tập" nên không
+            về Học được.
           root: page
           verdict: fixed
         - shape: day
-          law: "contexts/ui/components/list-table.md"
-          says: "Con số \"3/10\" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ."
+          law: contexts/ui/components/list-table.md
+          says: Con số "3/10" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:23:37.664Z
+      shots:
+        day.1440: 753e936ab2d8316ca295bc6c623e8e3051887794e86676c0f14492a88395965e
+        day.390: 7bba75903a37f80c53e4fbe7cb843c5a531bcc92ea0fce3b838de3e86c6afc2d
+        first.1440: 6d8b6e726ddd7bcd5ee63e2493ed36237e89da6b0ecd47c3d663b12d4c95e3c7
+        first.390: 7332a59152788bd0de111dcbf718e7e8f13dfc4f5e999b29a919c4f9e9d5cdba
+      findings: null

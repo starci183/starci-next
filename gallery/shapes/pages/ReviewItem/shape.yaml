@@ -52,12 +52,21 @@ review:
         missing.390: 619c1e8f6e8ac5db499967a8aa77d5adb601470a83fc04df6012859a15de889e
       findings:
         - shape: missing
-          law: "contexts/ui/components/page-header.md"
-          says: "Tiêu đề ghi tên trang cha \"Duyệt kinh nghiệm\" trong khi bước cuối của đường dẫn là \"Mục kinh nghiệm\"."
+          law: contexts/ui/components/page-header.md
+          says: Tiêu đề ghi tên trang cha "Duyệt kinh nghiệm" trong khi bước cuối của đường dẫn là "Mục kinh
+            nghiệm".
           root: page
           verdict: fixed
         - shape: item
-          law: "content.md"
-          says: "\"Đạt đủ 1/2 tiêu chí; chưa đủ: Có số đo\" tự trái nhau và đọc ngược được."
+          law: content.md
+          says: '"Đạt đủ 1/2 tiêu chí; chưa đủ: Có số đo" tự trái nhau và đọc ngược được.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:23:28.901Z
+      shots:
+        item.1440: 0ca649cb12f89aae77332698f5f9e60b3c69b136547e895d24d13b38071147f2
+        item.390: 625920ee40b247dd2d520b52439386580c548f9c0179ba893c4c24f0042f8e2e
+        missing.1440: b7a052835d5ccd866f0dfed8ad73375acfb1d3d70a577ce838c46b92cd493dbe
+        missing.390: bb942ae6baa02e98e55e1f2c5144ddf4deddb287710f845c6166d47e2dcc7625
+      findings: null

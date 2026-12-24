@@ -16,7 +16,7 @@ parts:
     actions:
       - Thu hồi
   revoke-running:
-    title: "Dòng của máy đang thu hồi nói Đang thu hồi…, mục Thu hồi trong menu tắt"
+    title: Dòng của máy đang thu hồi nói Đang thu hồi…, mục Thu hồi trong menu tắt
   device-limit:
     title: Câu mô tả nói vì sao chưa nối thêm máy được
   connect-more:
@@ -81,27 +81,37 @@ review:
         no-device.390: 816c24bded5a9cfbde7649bb16136c07d478c7b56f2e84c540501aa5d61837ce
       findings:
         - shape: no-device
-          law: "contexts/ui/components/identity-mark.md"
-          says: "Ba bước kết nối máy là tiêu đề có số gõ tay \"1.\", \"2.\", \"3.\", xếp bằng tay."
+          law: contexts/ui/components/identity-mark.md
+          says: Ba bước kết nối máy là tiêu đề có số gõ tay "1.", "2.", "3.", xếp bằng tay.
           root: page
           verdict: fixed
         - shape: devices
-          law: "contexts/ui/components/page-header.md"
-          says: "Trang không có đường dẫn dù thực đơn sáng Hồ sơ; các trang cạnh nó có \"Hồ sơ / ...\"."
+          law: contexts/ui/components/page-header.md
+          says: Trang không có đường dẫn dù thực đơn sáng Hồ sơ; các trang cạnh nó có "Hồ sơ / ...".
           root: page
           verdict: fixed
         - shape: devices
-          law: "contexts/ui/components/page-header.md"
-          says: "Câu nói vì sao nút Kết nối máy mờ nằm ở dòng meta 12, chiếm chỗ số máy và gói."
+          law: contexts/ui/components/page-header.md
+          says: Câu nói vì sao nút Kết nối máy mờ nằm ở dòng meta 12, chiếm chỗ số máy và gói.
           root: page
           verdict: fixed
         - shape: devices
-          law: "HIERARCHY-6"
-          says: "Hai nút đỏ \"Thu hồi\" đứng dọc danh sách, cạnh một nút chính đang mờ."
+          law: HIERARCHY-6
+          says: Hai nút đỏ "Thu hồi" đứng dọc danh sách, cạnh một nút chính đang mờ.
           root: page
           verdict: fixed
         - shape: no-device
-          law: "content.md"
-          says: "\"0 / 2 máy\" có khoảng trắng, các nơi khác viết \"0/2\"."
+          law: content.md
+          says: '"0 / 2 máy" có khoảng trắng, các nơi khác viết "0/2".'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:22:30.320Z
+      shots:
+        devices.1440: c521a4d01fda91f03413b98c990443d30773d9cf5acd52f05ee32b9ce8a41bc8
+        devices.390: 08c2dd7f00b0347fc4ec47fde34f814663ff04db10af3bb086dd301f615b5a71
+        revoking.1440: 6aefb1f8946a915007164bd7a7165cb210ae44411141c379ecd24ce0baa7baf8
+        revoking.390: 8beaac511857aacce5e01d065be935b8cf774579aa9fa6fe22a562bf1d5fd277
+        no-device.1440: 169db3f1843d68c9db7f88e354a543786ed1626a56eeb39c0070a6ddbd18743f
+        no-device.390: dbd51c3d0982e7abdd29cf2f84e5147dfbdd3dbaf195c64769c14569be0bd569
+      findings: null

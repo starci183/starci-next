@@ -61,33 +61,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:37.993Z
+      at: 2026-12-24T12:25:16.860Z
       shots:
-        plans.1440: 6911263bac4f1cb5af20a307bc21dbab408af3923e682a30ebcf456339b553fc
-        plans.390: ae029bf8dc130461e6c2d69f4f4092a9df89a060f27b831fc92a8317419ea3c1
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:40.716Z
-      shots:
-        plans.1440: a85186f70a865c2963770884b674367dea2a049ce198ee681d59c3f2bc9d334f
-        plans.390: 092c4edfbd1764ba7a9609e3712e08ee782899fc9688f0e3be763777dd8da7bd
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:51:22.813Z
-      shots:
-        plans.1440: b26ca459f5fafabaae1b9464d536cc067639075a04190486986facbb52e16154
-        plans.390: d9be50d26b9de9f944a6345e76aa8f26dd7aa48222d47ab566485cbafc04d480
-      findings:
-        - shape: plans
-          law: ACCENT-5
-          says: 'Nhãn "Tiết kiệm 2 tháng" trong ô gói năm là chip xanh lá, màu của một kết quả đã xong, trong
-            khi nó chỉ là lời giới thiệu giá (1440 và 390). Màu trạng thái không dùng để quảng cáo:
-            nhãn này phải là chip trung tính hoặc chữ thường.'
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T11:00:37.271Z
-      shots:
-        plans.1440: e7ddfd4d273ac91f20721eb1e1219b64628015d8ef5608132523b4a8fb2ebc17
+        plans.1440: 0436284a3f079b15fa3a6c179450e7c2d097df280c93ad266ef20bb6cf970eff
         plans.390: 36d34226be347496ec29e956568edc278a540e87aa88142ceced4a3a0b50f206
-      findings: []
+      findings: null

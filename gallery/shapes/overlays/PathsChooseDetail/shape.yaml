@@ -18,7 +18,8 @@ parts:
   checks:
     title: Cách tính là xong kèm các mục
   stages:
-    title: Các chặng; tên chặng là đầu mục của danh sách bước, mỗi bước là một hàng mở được, ghi phần nó dẫn tới
+    title: Các chặng; tên chặng là đầu mục của danh sách bước, mỗi bước là một hàng mở được, ghi phần nó
+      dẫn tới
   choose-button:
     title: nút Chọn lộ trình
   sign-in-choose-button:
@@ -78,73 +79,14 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:17.814Z
+      at: 2026-12-24T12:22:05.157Z
       shots:
-        choosable.1440: 7a6a22363c18aa1085c1553160cb1be60191231b575d708ab923c04f500240f5
-        choosable.390: bfc333c0ff8aa6b1f1599b2b55216c73836bc3d2ed29a26d847ff68fc390afd0
-        current.1440: e54b5da28affa09c026dd909d5f73945457fc8805bb2b89fc6d1ab1bda9aac92
-        current.390: 1cf64dac24bdff5b58e3826cc9382181c73c3eaa2b48a32d94cfdc2b623d0c8d
-        refused.1440: 50c5ad0fc56846d29516d60e8429a6208ad914e64db24907f31574cd64087914
-        refused.390: bcc0fdb5965fac62a35eea89b47626011484cf41500186bf9767ac04cdc9fc98
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:37.962Z
-      shots:
-        choosable.1440: f9c8cf63bf4de63f9cd4ec9ab87ce3fe327fa742ec10d298992b5a6c90b011fe
-        choosable.390: 8ece9636b988e2136f0fbb91beeeb499663b9cf05205b8e9fcdcdc1dc5147bf5
-        current.1440: 77e141438a566eefce2b0e9caaed3b5b62b969c1bfca007d57c50abe0bb0af77
-        current.390: 4af0b3450fcde65e2286ac61eca5e3abc4e96cde7937fd471bb846b0bdd7a984
-        refused.1440: aa256084a7de40d4872016762928ea546e208e29526a2a8d391e8584194834b1
-        refused.390: 0d2cc4e384194b161494729fcdb560d0411364b0629d069fc95875e3a9281a7b
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:34:28.407Z
-      shots:
-        choosable.1440: dbd38d0a66b5d2e5e35958ff988f02677785e338221287cc27be8aaef9580db3
-        choosable.390: 56b0ed2340539ff147d1b910ef55b5c23e184c599f961da4d32f1babf8619b2e
-        guest.1440: b61345ae6c3e72a0c430d17f48fd579147aa0d99a1f3ac5b77b6b3ceb46d5667
-        guest.390: bdac6362900a35775850c3daf7aa9c1516ab61120afe28c40031d492983a0abf
-        current.1440: 7b7d76633a5b4027c524d2e1b044383816ac4973466e88f7accbb4bba532f430
-        current.390: 7da8a3e91ff522018e7b67cef1062a8534ca1969c84a8e004daadf53ff4c96e3
-        refused.1440: 24ac0a1c724936a4eeeb3019a9b9a20eb0b3f044d0114341b0cbb503c0de82e0
-        refused.390: da82975b036557f33905a54f49a47d16cc4258038d62568cb22870af5ad83e51
-      findings:
-        - shape: choosable
-          law: RESPONSIVE-1
-          says: 'Ở 390, tên các bước bị cắt ngang ở mép phải, không xuống dòng: "Hiểu đăng nhập, thanh toán và
-            an toàn đủ để…", và ở shape current là "Hiểu backend, dữ liệu, cache, bảo mật và kiể…";
-            mũi tên cũng mất. Người dùng điện thoại không đọc được trọn bước nào dài. Bước dùng Link
-            variant="head", loại dành cho nhãn ngắn ở đầu mục và không bao giờ xuống dòng.'
-          root: page
-          verdict: fixed
-        - shape: choosable
-          law: contexts/ui/presentation.md
-          says: Ở 1440, nhãn phần ("Essentials", "Dự án") lúc đứng cùng dòng với bước, lúc đứng trên, tuỳ bước
-            dài hay ngắn, ngay trong một chặng. Các bước là hàng ngang nhau nên nhãn phải ở một chỗ
-            cố định.
-          root: page
-          verdict: fixed
-        - shape: current
-          law: contexts/ui/components/chip.md (chip.choose.repeat)
-          says: Chip "Đang theo" đứng một mình ở chân hộp, đúng chỗ nút "Chọn lộ trình" của các lộ trình khác
-            (1440 góc phải, 390 góc trái), nên đọc như một nút. Trên thẻ, chip này đứng cạnh tên lộ
-            trình; trong hộp cũng phải ở cạnh tiêu đề.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T10:56:20.126Z
-      shots:
-        choosable.1440: 8a31f2ab8087e4e9d0902b0007d282fc7e6fbfc3f5027c7a111f59e9a0dca8fa
-        choosable.390: beccba6f61dbd215a5d6957034d5e816fb51002fb09a9a5a2d1d78b118af7764
-        guest.1440: 3a9dafa0c9e1162084f69342ef0a45d9af83877f3b2c5c8a431d300fcbe65406
-        guest.390: 14a2e6f78e4bdaa410e20bb554a9ef4815e8b99802f3d3e64db22d02b063873c
-        current.1440: 4e02eda0d681740ed22989d6faff81d1ad7efbeaca4953496495d6e296fcc362
-        current.390: 53759b6d71a0b46896359e06933c38a16cf3bb6e4ec8b8456f33222d57c3ace6
-        refused.1440: 9d7e0326e8fd812ad7f66c4a59182eb751440163c5e3e2461b6430683fa5ec7b
-        refused.390: b50a7b2d554f31b8ad0772e0ceb091fda931d25ae221fe27746af11033123250
-      findings:
-        - shape: choosable
-          law: "HIERARCHY"
-          says: "Tên chặng và các bước dưới nó cùng cỡ, cùng độ đậm, cùng mép trái: chặng không đọc ra là đầu mục, và không thấy bước nào bấm được."
-          root: page
-          verdict: fixed
+        choosable.1440: 6d4a6c4354d4af622d39c2f9720a10c922a3981b7668929199b2c4f8a8b3107b
+        choosable.390: 9bc86e4f9ae4fec7a1345dda177c1ea3bcfcfc5009218e396a17ad9135568ec0
+        guest.1440: 7f8d24008f9b927a1fdb2ced3e2f8eb57dc351f7546a2dbfc2bd3e741ab015a4
+        guest.390: edf5704b6d6b737bf6d05cf5fdf4d7db3ba595fbc809630b667be2d505f4b926
+        current.1440: b628735e5f04e48237da9f564634f84e3fa06a1653856f66ce82f8634cb71ecb
+        current.390: 68e6a359467e5b091d3d75c603ba660d717e785062a369179ad40c612cfad258
+        refused.1440: 19dc5cd46c27fb55907f3f185d01224e2527c03a0507ae60b578543ebb8ce0e0
+        refused.390: a144824e0575d437c26f129470b4d2f6e86cd35fce987d368354e97616a3202c
+      findings: null

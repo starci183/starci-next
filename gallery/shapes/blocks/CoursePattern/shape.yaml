@@ -48,3 +48,9 @@ review:
         pattern.1440: 20e5d86612d4af49442bcdc110c1e17bdbb8878c0ad0c22c8d17b10acf340e89
         pattern.390: b78a862e88ca363bb6f45a75a9d7b47cfb16ec61e6607f45c211bf3f779697a9
       findings: []
+    - n: 2
+      at: 2026-12-24T12:24:46.846Z
+      shots:
+        pattern.1440: c022cc4201898b6642aba8b8e1edd86604eeff0c60b81755cb8fbfc5b357c96c
+        pattern.390: 42db658b7b1b0344d1cb537fcd6897597ae33f561cbf5740c086366323e9f2b0
+      findings: null

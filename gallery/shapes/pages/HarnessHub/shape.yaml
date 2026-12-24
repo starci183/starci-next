@@ -64,38 +64,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:19.510Z
+      at: 2026-12-24T12:21:29.283Z
       shots:
-        overview.1440: ba90249af7ca11e069cedbc2141b276589c6e17fb0461122a708c8eac99d6a21
-        overview.390: 0a0904cdf74e76ca493d7e71412485668c1648af41d5ae6443822c042311478c
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:40.114Z
-      shots:
-        overview.1440: 5d11bab8132b17a29fd059314e379acbb7cd4767d796f106a0ebccee1fb40b05
-        overview.390: f81feae9d3a0f0ccf64eda65e7a15f912a88dbbb44212b475f8eb288163a5f90
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:33:50.678Z
-      shots:
-        overview.1440: d0a3d5201a5fddc495a91ad205fec92180d7b5023925dcb2c19fda776d9ad713
-        overview.390: d98c8eb9a426fead816efd279dbba9092f946c9cb12ba2e1b14b72d56a4bb825
-      findings:
-        - shape: overview
-          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
-          says: Ở 1440, tab Tổng quan (và Build) rộng hết khung, bắt đầu ở x 288; tab Xài và Docs là cột đọc
-            bắt đầu ở x 562. Bấm qua lại, tiêu đề và chính dải tab vừa bấm nhảy ngang 274 px. Các
-            tab của một trang giữ một bề rộng.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T10:55:38.298Z
-      shots:
-        overview.1440: 6616e57a79e7ea8634966782332568ad34c45357d0c63fc5aff72addcd85904e
-        overview.390: 747a870ea198dccc2b1f90f3caf277d81a6f81a9868b66aeedb6e0691ba77504
-      findings:
-        - shape: overview
-          law: "contexts/ui/components/list-table.md"
-          says: "Con số \"1 / 3\" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ."
-          root: page
-          verdict: fixed
+        overview.1440: 549e0ba57816d1c2f8adb7d9242522f9b9e6fb10180bc242beee4dff93d4998e
+        overview.390: 08dbc82e6df580d28a833acee41ae881a14e926fad73d9f55ee9fac2f5425631
+      findings: null

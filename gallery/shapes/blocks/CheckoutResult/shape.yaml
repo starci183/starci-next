@@ -155,8 +155,26 @@ review:
         signed-out.390: 27011ebf2745fc464a9c7ac11a2483880453764fd27608068ec7c9e08e6ad853
       findings:
         - shape: closed
-          law: "CONTENT-1"
-          says: "Thẻ báo lỗi nói nếu đã chuyển tiền thì mã đơn bên dưới \"giúp chúng tôi tra lại\", nhưng cả hình không có chỗ nào để gửi mã hay hỏi (1440 và 390): việc duy nhất bấm được là Thử lại, tức quay về mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ này."
+          law: CONTENT-1
+          says: 'Thẻ báo lỗi nói nếu đã chuyển tiền thì mã đơn bên dưới "giúp chúng tôi tra lại", nhưng cả
+            hình không có chỗ nào để gửi mã hay hỏi (1440 và 390): việc duy nhất bấm được là Thử
+            lại, tức quay về mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ
+            này.'
           root: page
           verdict: open
-          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."
+          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có
+            NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."
+    - n: 3
+      at: 2026-12-24T12:24:29.598Z
+      shots:
+        verifying.1440: a3558df2955aad955963f81ce3220c96687938fb7813daa5d24e92a6be1061fa
+        verifying.390: d97ba845d7199c245930573d85f2bf0db9a83e3a82fe783f981dfd29933fcf8e
+        active.1440: 446dad8a969a1a9540cd0fa18175fb411c7a03daa43f815b5ee3aaf7342a923a
+        active.390: 785f466534e763940406bcd6473440d4363332eff95d4076922713186b770288
+        closed.1440: b29bda8c9ba397606e356fe498b487cecb2f4e2e4ca709d8787cd3d918e36e6d
+        closed.390: 26bd359d1aa49d75d84fb88d0505400bf4dbda6c37657f75d892868a0c047d4a
+        no-order.1440: 7959660689d4c36b0448de95ff95c0ddc2dc0288848f8c3132c80dfe2c72cba9
+        no-order.390: c1714a7bfd6ead87000d3f9661eb4c293bb77ea4bd21b5fa8a603efa6ac7d0d0
+        signed-out.1440: eb25675f847f39786cc501f1bdd39f98c00a721ac0b990839e62ce4fbb76ba90
+        signed-out.390: 27011ebf2745fc464a9c7ac11a2483880453764fd27608068ec7c9e08e6ad853
+      findings: null

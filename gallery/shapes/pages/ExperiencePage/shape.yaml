@@ -156,12 +156,22 @@ review:
         first-visit.390: 6fd6d1e1c5c02e0c66cd65ad3374afd14fe2bf1e8321c3262db3db3b772434bc
       findings:
         - shape: list
-          law: "contexts/ui/components/page-header.md"
-          says: "Ô chọn nguồn đứng một mình ở hàng thứ hai mở đầu thân trang; bộ lọc của trang nằm trong dải tiêu đề."
+          law: contexts/ui/components/page-header.md
+          says: Ô chọn nguồn đứng một mình ở hàng thứ hai mở đầu thân trang; bộ lọc của trang nằm trong dải
+            tiêu đề.
           root: page
           verdict: fixed
         - shape: list
-          law: "contexts/ui/components/page-header.md"
-          says: "\"Cần 3 mục đã xác minh để được giới thiệu việc làm\" là một câu có điều kiện mà vẽ thành dòng meta 12."
+          law: contexts/ui/components/page-header.md
+          says: '"Cần 3 mục đã xác minh để được giới thiệu việc làm" là một câu có điều kiện mà vẽ thành dòng
+            meta 12.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T12:23:06.664Z
+      shots:
+        list.1440: 9a20c856d6233fbcd2622b193ac1590d886889e3bdd41e2a8be340942887a9fa
+        list.390: 2d32c631169f7d8a434c04773b0a904aea804163fe9c2bb9b3d4985a82618a00
+        first-visit.1440: f4f88422c0a4cb3819bed787797b949efedd6ed44063a43474dd431fc917d80e
+        first-visit.390: 3ba7a62ec8dd020e6de8cf98cad0a764359895ae905575e1dbfb48f48a7f9665
+      findings: null

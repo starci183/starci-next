@@ -33,3 +33,9 @@ review:
         public.1440: b73127335b2b4d01dbe031bcf5b38bf9d52d7dd1feea6ba763cbea21784b14ef
         public.390: baaf784350ab0fb9318c711f08236f1d0886388b1f4b37b5f2c6518eaed44e77
       findings: []
+    - n: 2
+      at: 2026-12-24T12:25:27.810Z
+      shots:
+        public.1440: ada3e7ac2efb78d942ff08db6f6434e44f765df2ffef5ef9174c47ad44776521
+        public.390: 9ec21fc79c7bdf6e02932accbb69a265b06a4df19d4c49313cab14c40f963591
+      findings: null

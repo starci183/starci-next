@@ -71,84 +71,10 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:39.978Z
+      at: 2026-12-24T12:21:52.775Z
       shots:
-        form.1440: 63ff62198d8f360f8b55554f221aed1409726475d2751d4c1e9f95b54e8c9fe9
-        form.390: b48f99f65c423712e07159cb33131bc31405fa775eed36d5bd892a71256357fb
-        created.1440: be169eeeaba939cf9fc9d87c268f9ee212c39e83b165172e6504f22f4d915508
-        created.390: 031d85ce4227e9841f7dc5f5db073c1e99d779c9ea45db5778b5430232f093a0
-      findings:
-        - shape: created
-          law: contexts/ui/content.md
-          says: Bí mật CI mẫu là "sk_demo_9a1f", một giá trị người dùng thật không bao giờ thấy; mẫu nay đúng
-            dạng 64 ký tự.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-23T09:57:43.743Z
-      shots:
-        form.1440: fc4b661287eb8a853a2a36c800cdc1e8a0e8a7ce6712fd589d6fde09979c3749
-        form.390: 4016f3fb9da2d8064a66be95d1175ab640651e4d79dcbc349f07adb52e71b027
-        created.1440: 182c9d13ad41abbcba2b3f54417f45a18755c79201f45eab2f45756c38b36172
-        created.390: 72e1862c7d07a82fd9c2959f1138c44ab9de2e3bdcc3d1aacbc9fc84bc1b8f22
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:34:17.701Z
-      shots:
-        form.1440: 7f4d865e26f369e443d7271e4e8d664ec4ed810b20defb337b731e9459b6ac4d
-        form.390: e55479c05483ce1966bca9b21b661f39be6ceb52f3009bcd7b66c71e6ae84500
-        created.1440: 580952267e9279f256c3a56dc0750a3e3891f209ca9a45b9bcefb3cfac13b2b7
-        created.390: 6a845c57b547109de63a4220dfc70e3e0c1f9e9c654549e718de78451c56a6c4
-      findings:
-        - shape: form
-          law: CTA-5
-          says: 'Mới vào trang, nút chính "Tạo dự án" đã tắt và mờ vì ô tên còn trống (1440 và 390), lý do là
-            một dòng 12px xám dưới nút. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô tên
-            báo còn thiếu.'
-          root: page
-          verdict: fixed
-        - shape: created
-          law: contexts/ui/components/text-field.md (text-field.choose.role)
-          says: "Ô bí mật CI là một Input chỉ đọc có nút sao chép, chữ thường và biểu tượng đậm, đứng ngay
-            trên hai CopyField chữ đơn cách và biểu tượng nhạt: cùng một việc sao chép mà hai kiểu
-            trên một màn. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che."
-          root: page
-          verdict: fixed
-        - shape: form
-          law: contexts/ui/components/field.md (FIELD-3)
-          says: "Các ô của biểu mẫu cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần như
-            sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào."
-          root: page
-          verdict: fixed
-        - shape: form
-          law: contexts/ui/components/field.md
-          says: Chỉ ô "Địa chỉ deploy" ghi "tuỳ chọn", nên "Repo GitHub" đọc như bắt buộc; thực ra để trống
-            vẫn tạo được dự án (danh sách dự án có hàng "Chưa nối CI", trang dự án có "Chưa gắn
-            repo").
-          root: page
-          verdict: fixed
-        - shape: form
-          law: CTA-5
-          says: '"Tạo dự án" đứng trước "Huỷ" (1440 và 390), ngược với mọi hộp thoại của khu Dự án, nơi "Huỷ"
-            đứng trước và nút chính đứng cuối.'
-          root: page
-          verdict: fixed
-        - shape: form
-          law: PROJECT-GALLERY-12
-          says: Bản ghi khai câu trả lời của hàng đóng "Chạy trong repo" là "starci-relay init my-project",
-            ảnh ghi "starci-relay init". Bản ghi còn giữ lệnh cũ.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T10:56:05.327Z
-      shots:
-        form.1440: 1092507027c406ed6da2f36c1bcf35b3dc3eeab0ded78fe74e62548674f824bb
+        form.1440: c4917d7642405858199839da8f935dbe4ea86fd742b6a23be36e4864f24a1c98
         form.390: 1381c873480b318871b468320a60d401d3324a3d067f45402acd7d3879df4738
-        created.1440: d43a53291382e17918bb1153832adf1aaed73377b30cfa186a7bcd4603b22f70
-        created.390: a047e0a917b81fb0d16a86dc005f6bbe3fda951e70f12c85ede936c2350a52a9
-      findings:
-        - shape: created
-          law: "FIELD-3"
-          says: "Chú thích của lệnh thứ nhất cách nhãn của lệnh thứ hai 12 px; các ô cách nhau 24."
-          root: page
-          verdict: fixed
+        created.1440: 0cd4e889fbb7542033367bd9c293d4ffcaad407bbd641d5f3fa1dc06c901916d
+        created.390: c646618e398bce935b26312f2b7609d636d668fb1d10c3533f96b6fc00b6d302
+      findings: null

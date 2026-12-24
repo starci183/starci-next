@@ -183,13 +183,28 @@ review:
         just-rotated.390: 59b56809398fbc9253edf0cc3836070b5e8a0a015b2dd356411529b9b255c6df
       findings:
         - shape: just-rotated
-          law: "contexts/grammars/core/look.md"
-          says: "Hàng đang được rê chuột (\"3. Chịu tải\" ở 1440) tô nền xám gần trùng màu đường ray trống của thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất."
+          law: contexts/grammars/core/look.md
+          says: Hàng đang được rê chuột ("3. Chịu tải" ở 1440) tô nền xám gần trùng màu đường ray trống của
+            thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho
+            bản 1.0.30, chờ chụp lại trên bản đó."
         - shape: just-rotated
-          law: "CTA-4"
-          says: "Nút \"Đổi bí mật CI\" màu xám trong khi hộp xác nhận của nó màu đỏ; đổi là CI dừng ngay, nên lối vào cũng phải là nút nguy hiểm."
+          law: CTA-4
+          says: Nút "Đổi bí mật CI" màu xám trong khi hộp xác nhận của nó màu đỏ; đổi là CI dừng ngay, nên lối
+            vào cũng phải là nút nguy hiểm.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:21:04.816Z
+      shots:
+        connected.1440: d6247e1936e6ce0669b332479f8dae1a72ce1c54037b74fb0d43cce86874bc73
+        connected.390: 33c29d58842fda032b43413373f50e0874f10ca8a5cac5537bd36d8fcd76f008
+        broken.1440: 0c5f23ad7bcb8b694790a4bdc40348a2975458b6fb943d808493d3c195198885
+        broken.390: 770755f303edcb53d0e060fa2cb332982ad8bd06b67b24a88b24d61c91f84204
+        not-connected.1440: b62eec7f11f38511628783d8055697a94cdcbc62407709565c54b7f4918cd4c5
+        not-connected.390: efab03df687996fa85f4afb79b576693414fa41b6700a95de9905b31b3795a63
+        just-rotated.1440: 6a99e3389e6833b7ae03ab9a804ac604b865e410015c741e30f9f2bd5cd2fd58
+        just-rotated.390: 9120f92b6625b652c6ece4a3477aef1ac8447b5ec46b355c0a1a81e799ae94cf
+      findings: null

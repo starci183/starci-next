@@ -56,50 +56,10 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:42.259Z
+      at: 2026-12-24T12:24:54.832Z
       shots:
-        problems.1440: 8f772b096f510878e3b0ca29fe62cbc8440479a1d9b46eacb1b6d5d6748f1d3c
-        problems.390: 00d88c9ab6c51c2f2d87e8f437c15d1eac127c86af2e652c75f67ef9957a1986
-        empty.1440: e6f1457e22d9bd382a4f1b61a783573ef486576b53c207f66cb69a2ec6168938
-        empty.390: acdec0936afc12cbfb72dfa26d4f0f82c03e497335598d273aec57abb2edb979
-      findings:
-        - shape: empty
-          law: DISCIPLINE-1
-          says: Dòng "Chưa có bài" dưới tên và lời báo "Pattern này chưa có bài" nói một điều hai lần; đã bỏ
-            dòng dưới tên.
-          root: page
-          verdict: fixed
-        - shape: problems
-          law: contexts/ui/content.md
-          says: Mẫu dùng mã nhãn "hash-table" nên hiện "Hash-table"; dữ liệu thật là "hashTable", đã sửa mẫu.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-23T09:57:44.993Z
-      shots:
-        problems.1440: b59c932ad9457b7ca32700ba1fc1c86f0c42e7f316db0c4eec4b19aaa446ec60
-        problems.390: ed1e120064cc4802d8d2f4375b9b5da18cbbd348034e4f1cdcd346149fa95d0e
-        empty.1440: f478fc30318be346d51847609cc30139a3a0d7bc7d18ad43d2369b855f374dbb
-        empty.390: 4122a13d6456cdc7948e27550ecd9dd8d6363d21c96c67107cbe8f52135a460f
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:47:08.770Z
-      shots:
-        problems.1440: 1d6be107cba50e1ed9a19f6d8ccfc440f36640759a7efb16fc59cce027e22dcb
-        problems.390: 89d5386d9d97e58f89058f3f2565900e757475331c9d2b7edeee276652c8febd
-        empty.1440: f478fc30318be346d51847609cc30139a3a0d7bc7d18ad43d2369b855f374dbb
-        empty.390: 4122a13d6456cdc7948e27550ecd9dd8d6363d21c96c67107cbe8f52135a460f
-      findings: []
-    - n: 4
-      at: 2026-12-24T11:00:07.735Z
-      shots:
-        problems.1440: 12752ecbe0a76db396e0c408c8bd3061b81c7eb494be63133231be2c9becf423
-        problems.390: f62c734c5a4de347eb598f358b5487e66739dcfa49975c1e0d7fd946e8a55a37
+        problems.1440: 0fcd66bbc40ee584be25aaa94b692ca10180585f00dc02d266b1ba10798c96e4
+        problems.390: 88fe878a88a9058894d7fbf2aa94db12e5a0a9e823c904636aa5839776397c34
         empty.1440: ff052bd54708ad1976b870af9426d48077d211e2669f15cde77043359aa5daa4
         empty.390: 989c610714410d1de40064ab31eca04e5a77df3dda2a6cc5dc8b31b257bf7494
-      findings:
-        - shape: problems
-          law: "content.md"
-          says: "\"Hai con trỏ\" liệt kê ba bài mà không có \"Chứa nhiều nước nhất\", bài mà trang làm bài xếp vào pattern đó (mẫu)."
-          root: page
-          verdict: fixed
+      findings: null

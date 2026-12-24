@@ -43,55 +43,19 @@ shapes:
     covers:
       - chưa có bài học nào để liệt kê
     data: incidents/incidents-list-none
-considered: []
+considered:
+  - option: "Giữ nguyên dù soát ghi: Dòng đầu trang ghi \"sự cố sẵn sàng\" và mỗi hàng có nút \"Mở sự cố\", nhưng thông báo ngay giữa hai chỗ đó lại nói \"Chạy sự cố cần thiết bị đã kết nối — sắp có.\" Người đọc không biết mở ra thì làm được gì: thông báo không nói rõ phần nào dùng được bây giờ, phần nào chưa."
+    chosen: true
+    why: "Lời báo nói đúng tình trạng: đọc được sự cố, còn chạy trên thiết bị thì chưa có. Người điều phối quyết giữ ngày 2026-12-24."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:40.776Z
+      at: 2026-12-24T12:20:53.246Z
       shots:
-        written.1440: 83bbc79d6205ad191c7dca966cfe6e5f91dba624428633dc93e68f725f5f091d
-        written.390: 05181d37b1d173aa59ca04c1327f75aaec55627babdda8810495f39d4f05e420
-        none.1440: 928c3471451672216e451a2b888e30444985e4e19e46a4e99b95a4f298fc9b70
-        none.390: 332192ddb57b8ea1103d34f7699135075acd7f81cb47d5cca87ad5fa4d8fce96
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:41.739Z
-      shots:
-        written.1440: f68ec50e08f5a871013d49552c4e5dcdac548d8f8363edd98f3e258813f7db5a
-        written.390: 326ef9be959d80524ecad13306495758d099e0a9bde2143d67e3ed858222a3be
-        none.1440: 8a6c2a195f07bf3f58e3f92ab199d978e9054656f8a14bc23138e356d05506d0
-        none.390: cbb84fc6537b72f29fbe655ae7016877ed503fca3c438fee728757704d65266f
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:32:56.017Z
-      shots:
-        written.1440: 3a46ca849e7bbf7eb50013723ecce3f5e4b72422265f2021ca0ce91401a6489b
-        written.390: b40e4cc6a399268c0838bf51326ac3cf00f3fe120cd033065704e1c597fb629c
-        none.1440: 5a9cd1839ceedbbe76e3cb3c9a5815e5d81783ec6ebd37b64ac3ec309dbf2f4e
-        none.390: 5d274686dfebf346613f49392e345ded43dc7dbd76ff6600acd9b4c489d37932
-      findings:
-        - shape: written
-          law: contexts/ui/content.md
-          says: 'Dòng đầu trang ghi "sự cố sẵn sàng" và mỗi hàng có nút "Mở sự cố", nhưng thông báo ngay giữa
-            hai chỗ đó lại nói "Chạy sự cố cần thiết bị đã kết nối — sắp có." Người đọc không biết
-            mở ra thì làm được gì: thông báo không nói rõ phần nào dùng được bây giờ, phần nào
-            chưa.'
-          root: page
-          verdict: kept
-          why: "Lời báo nói đúng tình trạng: đọc được sự cố, còn chạy trên thiết bị thì chưa có. Người điều
-            phối quyết giữ ngày 2026-12-24."
-    - n: 4
-      at: 2026-12-24T10:54:26.836Z
-      shots:
-        written.1440: d530c8ff943d423f452f09f87b7e487df349102fb5484ddcf5b1027654168cf9
-        written.390: 3c0b20ec8fe087aa5ccbcad2d41c68d86a034492e1c4a5f098eaa11b07ca80cc
+        written.1440: 9ec81986de3b3dcf3739b27f316b891711b5d3e54a40f90a0b934574c6252ce6
+        written.390: 6947fcab45986515fe77e1006979e796494f11a170ab06e3fc71e6bc33b6f879
         none.1440: 99eea884b52cdb431ad33154b02fe441d9105f96e52be4e8bf734d7eb1518d45
         none.390: 96a47723cb961c7153b021d0127553d9c786b0d6be87e7554776788576e900a6
-      findings:
-        - shape: written
-          law: "contexts/ui/components/card.md"
-          says: "Mỗi hàng có nút \"Mở sự cố\" dẫn tới đúng địa chỉ của hàng; cả hàng phải tự mở và kết bằng mũi chevron, không có nút Mở."
-          root: page
-          verdict: fixed
+      findings: null

@@ -117,22 +117,33 @@ review:
         no-lines.390: 3647f635203770eac830136ceaf13dadbecaf635ffa6bee43156867ecd3e99fc
       findings:
         - shape: few-lines
-          law: "contexts/ui/components/page-header.md"
-          says: "Trang không có dải tiêu đề: tên là một hàng tự dựng cỡ 18, ảnh và \"Chia sẻ CV\" đứng giữa khối ba dòng, thân trang bắt đầu quá thấp."
+          law: contexts/ui/components/page-header.md
+          says: 'Trang không có dải tiêu đề: tên là một hàng tự dựng cỡ 18, ảnh và "Chia sẻ CV" đứng giữa khối
+            ba dòng, thân trang bắt đầu quá thấp.'
           root: page
           verdict: fixed
         - shape: few-lines
-          law: "contexts/ui/components/list-table.md"
-          says: "Nút xác minh đặt tay trong phần chi tiết của hàng, mỗi hàng thành bốn tầng với nửa phải trống."
+          law: contexts/ui/components/list-table.md
+          says: Nút xác minh đặt tay trong phần chi tiết của hàng, mỗi hàng thành bốn tầng với nửa phải trống.
           root: page
           verdict: fixed
         - shape: few-lines
-          law: "content.md"
-          says: "Ngày viết ba kiểu trong một sản phẩm: \"20/12/2026\", \"12 thg 12, 2026\", \"21/12/26\"."
+          law: content.md
+          says: 'Ngày viết ba kiểu trong một sản phẩm: "20/12/2026", "12 thg 12, 2026", "21/12/26".'
           root: page
           verdict: fixed
         - shape: no-lines
-          law: "content.md"
-          says: "Không có dòng nào mà trang vẫn nói mỗi dòng có mã xác minh và mời đọc vì sao tin được CV."
+          law: content.md
+          says: Không có dòng nào mà trang vẫn nói mỗi dòng có mã xác minh và mời đọc vì sao tin được CV.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T12:22:38.435Z
+      shots:
+        few-lines.1440: e42c9a8064b7417547a3bca8bff2ceebe9e78d619d8a6558e8abdbb8a192498f
+        few-lines.390: 9499e1005bbd1b49b60d017b00e8cdbc616504183ce127407f09c545b144bf5f
+        many-lines.1440: 50432fcce5349cb30308c26f74827570717ebba29493c47d96193e720528baca
+        many-lines.390: 50e8b212d3fe68607be3140a903a6ee4c0c7d5a5e74feac5d67cb0d2ef5caf6f
+        no-lines.1440: e821cd6805ace8e3f1d5016a26ef593521551e65a0bba64c236ccfed45c695a5
+        no-lines.390: 5ee234ed11abff8c5e2bcb9e30b390485195e621ef272df9bde81268ec4c3e23
+      findings: null

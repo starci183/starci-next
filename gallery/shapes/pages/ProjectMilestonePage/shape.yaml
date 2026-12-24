@@ -33,8 +33,8 @@ parts:
       - Mở một concept
   proof:
     title: Cách chứng minh và lần chạy
-    shows: bốn bước, CI có chữ ký và liên kết mở dự án; các lần chạy. Bốn bước mở sẵn khi chưa chạy
-      lần nào
+    shows: bốn bước, CI có chữ ký và liên kết mở dự án; các lần chạy. Bốn bước mở sẵn khi chưa chạy lần
+      nào
     why: hỗ trợ cho danh sách trên; dòng đóng nói số lần và lần mới nhất
     place: accordion
     answer: 4 bước, chạy trên máy chỉ tính là đang luyện · 4 lần, mới nhất 1 ngày trước
@@ -68,49 +68,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:57:29.458Z
+      at: 2026-12-24T12:21:49.923Z
       shots:
-        milestone.1440: f3b0393e7010eec2f783ee7ae364cddcc14fa925bb228758959418aad04fc46a
-        milestone.390: 8dfef76755d59158d4230a631f53e0395048f83061d0444a14be6e44e209976e
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:58:34.943Z
-      shots:
-        milestone.1440: 253bbd7d658d16655b7555737a972bbe554a9cc6ff79242d9530eabcd095976f
-        milestone.390: 72be8c6cb9ec4eae583de57167876ddc9279bb1d3adda439228ff41ee78eb55f
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:34:14.288Z
-      shots:
-        milestone.1440: adbd004fc24cbdc5229846efc881a60940f0d3b68bb74c92361ebfb15ea420c1
-        milestone.390: 951c6436e360a08611950ac2071c92091026b62c331a474ce680dcf27e6ed9eb
-      findings:
-        - shape: milestone
-          law: contexts/ui/components/chip.md (chip.choose.repeat)
-          says: 'Hai hàng "Gửi lại an toàn" và "Outbox": "Chưa bắt đầu" là chip xám. Chưa bắt đầu là chưa có
-            trạng thái nên chỉ là chữ mờ; chính tiêu đề milestone và danh sách milestone ở trang dự
-            án đã viết như vậy.'
-          root: page
-          verdict: fixed
-        - shape: milestone
-          law: PROJECT-GALLERY-12
-          says: Bản ghi khai câu trả lời của hàng "Cách chứng minh" là "4 bước, chỉ kết quả có chữ ký mới
-            tính", ảnh 1440 ghi "4 bước, chạy trên máy chỉ tính là đang luyện".
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T10:56:02.051Z
-      shots:
-        milestone.1440: 70614b458c784d17e449849cf5618fee4d7ddc7a610e6b43073b491155b8fd72
-        milestone.390: aa7d4b6bb94649d9ee6d94680b3d419814b7d90c880f508ea5f52bd980f120cc
-      findings:
-        - shape: milestone
-          law: "PROJECT-GALLERY-12"
-          says: "Hồ sơ còn ghi hành động \"Xem bí mật trong dự án\"; liên kết nay là \"Mở dự án để nối CI\"."
-          root: page
-          verdict: fixed
-        - shape: milestone
-          law: "content.md"
-          says: "Dải báo nối thẳng câu thầy hỏi vào lý do, không nói ai hỏi; trang concept viết \"Thầy hỏi: ...\" trước câu đó."
-          root: page
-          verdict: fixed
+        milestone.1440: a622564a81f0ecc23a3e41b59fa730be40362efcb77da1887b7ab5125188a54f
+        milestone.390: f992d9bceb7d710082128f0eb7086bedc36b3af0d1461ed52f1a5429a0c2efb6
+      findings: null

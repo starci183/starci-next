@@ -113,8 +113,8 @@ shapes:
 considered:
   - option: Hỏi trước khi dựng lại lab
     chosen: false
-    why: Dựng lại không ghi đè gì của người học; thư mục đã có kho git thì relay giữ nguyên, chỉ dựng lại các
-      service.
+    why: Dựng lại không ghi đè gì của người học; thư mục đã có kho git thì relay giữ nguyên, chỉ dựng
+      lại các service.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -132,7 +132,19 @@ review:
         submit-passed.390: d724cfd249258151e1fbe57b616b60833da535be36812d9eadbf46e14d9a1a02
       findings:
         - shape: submit
-          law: "FLOW-4"
-          says: "Ở 1440 bảng cắt tên bước thành \"Tạo reserv…\" và cột thứ tư chạy khỏi mép phải."
+          law: FLOW-4
+          says: Ở 1440 bảng cắt tên bước thành "Tạo reserv…" và cột thứ tư chạy khỏi mép phải.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:24:43.600Z
+      shots:
+        setup.1440: 47927269f139a5961283b30b9360111009b45d0043d211d50f0bb93db7b66097
+        setup.390: 0837accd2f9ec1ee2395cf75c49a6569eec0fd20a37cdf9fcf7ecfc57cddd884
+        setup-built.1440: 5146a63eff457ba137498ce169e3059cca41725e11a9ecf7cc844a51593799ff
+        setup-built.390: 843204692b31af73eaa5879f1b658eb5245ac1fea351188f06679191c4ee019f
+        submit.1440: 08f4fda716fad24ac2b0786c01fd8c115a500ff238500f43ba26ee8d0c8b94f4
+        submit.390: a1ce02e74d719efa322b48ff7cd8bb1ccd535390e7a6a38b767f3a07cea19a3a
+        submit-passed.1440: edc8ea79649ded01705b663ac5a8c0392d6988a4c48cfb5c13c7d1eb2f6cff09
+        submit-passed.390: 4c09063b39cfa638a9bd704cc211355d45a88833d58e1ff935c5cf125eb74f64
+      findings: null

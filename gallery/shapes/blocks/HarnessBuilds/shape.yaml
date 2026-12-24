@@ -81,12 +81,23 @@ review:
         empty.390: cdc10aacdc42970cf7efe30b066239d2ad429cbb8edf25a768a911733455e9ce
       findings:
         - shape: empty
-          law: "contexts/ui/components/empty-state.md"
-          says: "Nút \"Về tổng quan Harness\" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong khi nút cùng loại ở Sự cố có."
+          law: contexts/ui/components/empty-state.md
+          says: Nút "Về tổng quan Harness" của trang rỗng dẫn sang trang khác mà không có mũi tên cuối, trong
+            khi nút cùng loại ở Sự cố có.
           root: page
           verdict: fixed
         - shape: list
-          law: "content.md"
-          says: "Số viết \"0 / 3\" có khoảng trắng, còn Tiến độ và Dự án viết \"0/3\"."
+          law: content.md
+          says: Số viết "0 / 3" có khoảng trắng, còn Tiến độ và Dự án viết "0/3".
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T12:20:35.357Z
+      shots:
+        list.1440: ef4efe07ea2918dd1901371e7815a91189f1d934f35d637b6cc8a59433cb1c39
+        list.390: 59ee6ae03332070f9acd05dce8650503ada568562b4d7b22a306af0d765b00d0
+        no-match.1440: fac1d4a2f75848a082a91ff39877b3738a4c5b142246d7a2c9bc1fc45c13109a
+        no-match.390: bc3e79d50dc2c056a5b3a7cbf0065289e1ca3b2a9bb1ff749e523dc354829e37
+        empty.1440: 1fca421f1a84fb69071c64dc2d52c38c36249707363f3145fd366b45ccb4305e
+        empty.390: 387db53172b8319cd90baf3f9a002ccfd79904db90b077f0097b8ff070b5a93a
+      findings: null

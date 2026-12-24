@@ -60,31 +60,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:56:35.489Z
+      at: 2026-12-24T12:21:41.256Z
       shots:
-        cards.1440: 4e912e0bf7e8566fa347fd0d99b14f5c7e4148b7b4a675ba6d7df4273168acd6
-        cards.390: caff1c2eac03b61d1f361f7d8e5a6408b1bcf7ba2e3cef1bd33387510a634c51
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:57:36.580Z
-      shots:
-        cards.1440: a25ecae693ea7afe54aeaf5a05d5636a9e742840a9c295340f614fbc54053556
-        cards.390: 2f1786dce3e21be3c8afbe22afdbad963cb9a08b4b605583b0b4cd71897974db
-      findings: []
-    - n: 3
-      at: 2026-12-24T05:34:04.089Z
-      shots:
-        cards.1440: df51e955ffe89c483e8196c1e983bb006574cd8419d9cc65c0b37118ec6d3768
-        cards.390: e5530cdfc413d9ca44f82addb165138aca44321f9580829631572581dc622a13
-      findings: []
-    - n: 4
-      at: 2026-12-24T10:55:51.899Z
-      shots:
-        cards.1440: cb828ea717e130eaed0fd8924f91f2b2dec66e1771653c3fbb313abc6f8323f9
-        cards.390: 6a4c31a94f2399a3f5bfe112fa46382621ff53ccaabe88c62051731a96f82a48
-      findings:
-        - shape: cards
-          law: "contexts/ui/components/page-header.md"
-          says: "Trang không có đường dẫn, dù thực đơn sáng mục Học và Sự cố, cũng dưới Học, có \"Học / Sự cố\"."
-          root: page
-          verdict: fixed
+        cards.1440: 8a40efc5828c2210a6155e1dbe3f78120e2d8f531a1e3d26ba3d857a25e6fc81
+        cards.390: c66346b17dee2d25eda490f708999128cf8e34026e694e464cd74fe6201971c5
+      findings: null

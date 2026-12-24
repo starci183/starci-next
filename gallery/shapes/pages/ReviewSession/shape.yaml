@@ -121,12 +121,22 @@ review:
         empty.390: 90928f0a3faa80d65016fdba922ba6e3c44bb1cf969283ad5d1251cd48a4441f
       findings:
         - shape: card
-          law: "contexts/ui/components/text-field.md"
-          says: "Lời hướng dẫn nằm trong ô nhập, gõ một chữ là mất."
+          law: contexts/ui/components/text-field.md
+          says: Lời hướng dẫn nằm trong ô nhập, gõ một chữ là mất.
           root: page
           verdict: fixed
         - shape: empty
-          law: "contexts/ui/components/empty-state.md"
-          says: "Nút \"Chọn bộ thẻ\" dẫn sang trang khác mà không có mũi tên cuối."
+          law: contexts/ui/components/empty-state.md
+          says: Nút "Chọn bộ thẻ" dẫn sang trang khác mà không có mũi tên cuối.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T12:23:34.924Z
+      shots:
+        card.1440: 7a22ad41e1bc48c87b9c43452348833fced7b61cb1ebf70b246ebddadc2c35d3
+        card.390: 5419ba99e36c5ce17e28dfe721ccb5a824f1e665d4f253ea88d1bab8a5737009
+        summary.1440: c4bd470d92dd3071c10abde1c55032b38cfa4102604b458a62b08d23dec3583d
+        summary.390: 4f4546ce4c13345ddc7361ceca30dda345bcb53b017f35f2fc98034b629c690e
+        empty.1440: 7768b8d7748c11a642fae2af9186c759441234253f64375081d750e831cb4ed5
+        empty.390: bac69e67edacb73b71a3386d44032e0cf90d7d890945a1e062766fbac5f5dad9
+      findings: null
