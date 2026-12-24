@@ -89,7 +89,13 @@ const AccountControl = (props: AppHeaderBaseProps) => {
         <DropdownMenu
             placement="bottom end"
             trigger={
-                <Avatar name={p.accountName} size="md" onPress={() => undefined} isDisabled={shape === "unknown"} />
+                <Avatar
+                    name={p.accountName}
+                    size="md"
+                    {...(p.accountAvatarUrl === undefined ? {} : { src: p.accountAvatarUrl })}
+                    onPress={() => undefined}
+                    isDisabled={shape === "unknown"}
+                />
             }
             entries={[
                 { kind: "section", id: "account", label: p.accountLabel, items: accountItemsOf(props) },
