@@ -7,20 +7,6 @@ import { IdentityErrorCode } from "./errors/identity.error"
 const USER_BY_ID = 'SELECT * FROM "public"."be_auth_user_by_id"($1)'
 
 describe("AccountStandingService", () => {
-    it("falls back to token claims when no identity entity manager is bound", async () => {
-        const moduleRef = await Test.createTestingModule({
-            providers: [AccountStandingService],
-        }).compile()
-        const service = moduleRef.get(AccountStandingService)
-
-        await expect(service.standing("user-1", "ada@example.test")).resolves.toEqual({
-            subject: "user-1",
-            roles: [],
-            displayName: null,
-            email: "ada@example.test",
-        })
-    })
-
     it("returns the standing account from the identity database", async () => {
         const em = mockEntityManager({
             query: [

@@ -1,11 +1,11 @@
-import { Injectable, Optional, type CanActivate, type ExecutionContext } from "@nestjs/common"
+import { Injectable, type CanActivate, type ExecutionContext } from "@nestjs/common"
 import type { Reflector } from "@nestjs/core"
 import type { VerifyAccessToken } from "@modules/integrations/passport"
 import { InjectReflector } from "@modules/platform/composition"
 import type { Principal } from "@modules/platform/cqrs"
 import { requestOf } from "@modules/platform/http-security"
 import { unwrapOutcome } from "@modules/platform/primitives"
-import { AccountStandingService } from "./account-standing.service"
+import { InjectAccountStanding, type AccountStanding } from "./account-standing.port"
 import { admit } from "./admission.policy"
 import type { CredentialMetadata } from "./credential.contracts"
 import { IdentityError, IdentityErrorCode } from "./errors/identity.error"
@@ -33,7 +33,7 @@ export class AuthGuard implements CanActivate {
     constructor(
         @InjectReflector() private readonly reflector: Reflector,
         @InjectAccessTokenVerifier() private readonly verifyAccessToken: VerifyAccessToken,
-        @Optional() private readonly accounts?: AccountStandingService,
+        @InjectAccountStanding() private readonly accounts: AccountStanding,
     ) {}
 
     /** Verifies session tokens only for doors without public or credential metadata, then applies the admission policy. */
@@ -53,7 +53,7 @@ export class AuthGuard implements CanActivate {
                 if (token !== undefined) {
                     const verified = await this.verifyAccessToken(token)
                     if (verified.kind === "ok") {
-                        const identity = await this.standing(verified.value.id, verified.value.email)
+                        const identity = await this.accounts.standing(verified.value.id, verified.value.email)
                         principal = toPrincipalOf(identity)
                         request.principal = principal
                         request.identityPrincipal = identity
@@ -77,7 +77,7 @@ export class AuthGuard implements CanActivate {
         const verified = await this.verifyAccessToken(token)
         if (verified.kind !== "ok") return
         try {
-            const identity = await this.standing(verified.value.id, verified.value.email)
+            const identity = await this.accounts.standing(verified.value.id, verified.value.email)
             request.principal = toPrincipalOf(identity)
             request.identityPrincipal = identity
         } catch (error) {
@@ -88,17 +88,5 @@ export class AuthGuard implements CanActivate {
                 return
             throw error
         }
-    }
-
-    private standing(userId: string, tokenEmail: string | undefined): Promise<IdentityPrincipal> {
-        if (this.accounts === undefined) {
-            return Promise.resolve({
-                subject: userId,
-                roles: [],
-                displayName: null,
-                email: tokenEmail ?? null,
-            })
-        }
-        return this.accounts.standing(userId, tokenEmail)
     }
 }

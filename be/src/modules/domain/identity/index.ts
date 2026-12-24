@@ -1,3 +1,5 @@
+export { ACCOUNT_STANDING } from "./account-standing.port"
+export { TokenStandingService } from "./token-standing.service"
 export { AuthGuard } from "./auth.guard"
 export { CredentialGuard } from "./credential.guard"
 export { IDENTITY_ERROR_KINDS, IdentityError, IdentityErrorCode } from "./errors/identity.error"

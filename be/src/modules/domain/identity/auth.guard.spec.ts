@@ -7,6 +7,7 @@ import type { Principal } from "@modules/platform/cqrs"
 import { ok, refused } from "@modules/platform/primitives"
 import { PassportErrorCode } from "@modules/integrations/passport"
 import type { VerifyAccessToken } from "@modules/integrations/passport"
+import { ACCOUNT_STANDING } from "./account-standing.port"
 import { AccountStandingService } from "./account-standing.service"
 import { AuthGuard } from "./auth.guard"
 import type { CredentialMetadata, CredentialPrincipal } from "./credential.contracts"
@@ -49,6 +50,7 @@ const build = async (metadata: PublicMetadata | undefined, credential?: Credenti
         providers: [
             AuthGuard,
             AccountStandingService,
+            { provide: ACCOUNT_STANDING, useExisting: AccountStandingService },
             { provide: Reflector, useValue: reflector },
             { provide: ACCESS_TOKEN_VERIFIER, useFactory: () => verifier.verify },
             { provide: IDENTITY_ENTITY_MANAGER, useValue: manager },
