@@ -308,6 +308,8 @@ services:
       - "8222"
 # The cli image's scheduled jobs (queues-prune): the cli composes the object storage the content import stores tarballs in.
 cli:
+  # The one-time commands of the move to the split databases run in this pod.
+  deployment: true
   env:
     STORAGE_ENDPOINT: http://storage:9000
     STORAGE_PUBLIC_URL: https://minio.next.staging.starci.org

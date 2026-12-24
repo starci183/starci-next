@@ -118,6 +118,18 @@ export const learningApiOptionsOf = (w: AppWiring): LearningApiOptions =>
 export const careerApiOptionsOf = (w: AppWiring): CareerApiOptions =>
     readCareerApiEnv(environmentOf(w, { PORT: String(w.apps["career-api"].port), REALTIME_HUB: "memory" }))
 
+/** The environment any process of the back end can start with in the run: the real database, redis and storage, and the name of a NATS server. */
+export const processEnvironmentOf = (w: AppWiring): EnvSource =>
+    environmentOf(w, {
+        PORT: "3000",
+        REALTIME_HUB: "memory",
+        QUEUE_REDIS_HOST: w.redis.host,
+        QUEUE_REDIS_PORT: String(w.redis.port),
+        QUEUE_REDIS_DB: String(w.redis.db),
+        BUS_TRANSPORT: "nats",
+        BUS_NATS_SERVERS: "nats://nats.test:4222",
+    })
+
 /** The origin allowlist and rate limits of the run, read the way the api apps read them. */
 export const httpSecurityOf = (w: AppWiring): HttpSecurityOptions => parseHttpSecurityConfig(environmentOf(w))
 
