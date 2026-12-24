@@ -8,7 +8,7 @@
 {"name":"file:be/src/tests/tsconfig.json","sha256":"051c09d2e086e6b75e867e9ee0e7a7afb745527529adea21204701fea3305291"}
 {"name":"file:be/tsconfig.build.json","sha256":"ddf16744e2b943d21bd9198678466e0954b46d8f4f7951393137704ce19a058f"}
 {"name":"file:be/tsconfig.json","sha256":"8c5c1ef6864461d6669857fb111d121b8e75f9ff0525683132573c8352feb941"}
-{"name":"file:codecov.yml","sha256":"e9a162695d458b7f0233da27c2b3ed2cad7236f28e684bea86ffceb7605e71dd"}
+{"name":"file:codecov.yml","sha256":"59a1d831cbb9cdc221a2fa2345b4b84e486a33e3bf549b98fc6cc432c60470da"}
 {"name":"file:eslint.config.mjs","sha256":"f67f0a1223e6b71d428764bf770d24d1525ed3536fb0277c1d3688ca8dd2c1da"}
 {"name":"file:ext/manifest.json","sha256":"5998231fe1b8a37491ceab3a72a8ee0e5cee2dc53384a4b2062d4af5cc747c2f"}
 {"name":"file:fe/apps/app/tsconfig.json","sha256":"6c97e59edafbb1451ffdac941931ec9b319b3b184f1a7f252941dec3c9ae637c"}
