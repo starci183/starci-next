@@ -17,7 +17,7 @@ parts:
     title: "cột tiến độ lab: số ca, thanh tiến độ, ba ca đầu và trạng thái, số ca còn lại, ghi chú;
       không nút"
   bare-header:
-    title: đường dẫn Essentials, tiêu đề Essentials
+    title: tiêu đề Essentials, không có đường dẫn
   forbidden:
     title: "một thông báo cỡ trang: không được xem, nút Đăng nhập nằm trong thông báo"
 shapes:

@@ -6,9 +6,9 @@ source: fe/apps/app/src/app/[locale]/(pages)/(app)/premium/result/page.tsx
 at: /premium/result
 parts:
   header:
-    title: Đơn nào, gói gì, trạng thái
-    shows: Premium / Đơn <mã>, tên trang, gói · trạng thái. Không có đơn thì chỉ có Premium và tên trang.
-    why: Nói rõ đơn nào đang ở trạng thái nào.
+    title: Đơn nào
+    shows: Premium / Đơn <mã>, tên trang. Không có đơn thì chỉ có Premium và tên trang.
+    why: Nói rõ đang xem đơn nào; gói và trạng thái nằm ở thông báo và bảng thông tin đơn.
     place: frame
     actions:
       - Về Premium

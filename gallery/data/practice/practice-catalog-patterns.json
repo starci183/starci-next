@@ -31,12 +31,12 @@
       "data": {
         "practiceNext": {
           "next": {
-            "slug": "two-sum",
-            "title": "Hai số có tổng cho trước",
-            "patternId": "a",
-            "patternTitle": "Mảng",
-            "position": 1,
-            "patternProblemCount": 5
+            "slug": "three-sum",
+            "title": "Ba số có tổng bằng không",
+            "patternId": "b",
+            "patternTitle": "Hai con trỏ",
+            "position": 3,
+            "patternProblemCount": 3
           },
           "resume": null
         }

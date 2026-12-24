@@ -31,8 +31,8 @@
       "data": {
         "practiceNext": {
           "next": {
-            "slug": "two-sum",
-            "title": "Hai số có tổng cho trước",
+            "slug": "maximum-subarray",
+            "title": "Đoạn con có tổng lớn nhất",
             "patternId": "a",
             "patternTitle": "Mảng",
             "position": 1,

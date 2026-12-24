@@ -62,14 +62,14 @@ shapes:
       - editor
       - hints
     loading: true
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-workspace
   column:
     title: "Tab Bài nộp hoặc Lời giải: một cột"
     has:
       - header
       - tab-content
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-column
 considered:
   - option: Giữ bản vẽ cũ của ngày 17/11

@@ -284,9 +284,9 @@
       ["data.courseLesson.unhappy.2.situation.vi", "Món cuối cùng vừa được người khác mua."],
       ["data.courseLesson.unhappy.2.situation.en", "Someone else has just bought the last item."],
       ["data.courseLesson.architecture.flow.0.text.vi", "Trừ tiền của đơn ở service thanh toán"],
-      ["data.courseLesson.architecture.flow.0.text.en", "Charge the order in the payment service"],
+      ["data.courseLesson.architecture.flow.0.text.en", "Charge the order in Payment Service"],
       ["data.courseLesson.architecture.flow.1.text.vi", "Giữ hàng ở service kho"],
-      ["data.courseLesson.architecture.flow.1.text.en", "Reserve stock in the inventory service"],
+      ["data.courseLesson.architecture.flow.1.text.en", "Reserve the stock in Stock Service"],
       [
         "data.courseLesson.architecture.flow.2.text.vi",
         "Kho hết hàng thì hoàn tiền, còn hàng thì chốt đơn trong một transaction"
@@ -335,10 +335,10 @@
       ["data.courseLesson.architecture.files.0.role.en", "Takes the order and coordinates the steps"],
       ["data.courseLesson.architecture.files.1.path", "src/payment.ts"],
       ["data.courseLesson.architecture.files.1.role.vi", "Gọi service trừ tiền"],
-      ["data.courseLesson.architecture.files.1.role.en", "Call the charging service"],
+      ["data.courseLesson.architecture.files.1.role.en", "Calls Payment Service"],
       ["data.courseLesson.architecture.files.2.path", "src/stock.ts"],
       ["data.courseLesson.architecture.files.2.role.vi", "Gọi service giữ hàng"],
-      ["data.courseLesson.architecture.files.2.role.en", "Call the stock service"],
+      ["data.courseLesson.architecture.files.2.role.en", "Calls Stock Service"],
       ["data.courseLesson.chaos.0.label.vi", "Gửi trùng request"],
       ["data.courseLesson.chaos.0.label.en", "Duplicate request"],
       ["data.courseLesson.chaos.1.label.vi", "Cổng thanh toán trả lời chậm"],
@@ -362,11 +362,11 @@
       ["data.courseLesson.hook.promise.vi", "Học xong, bạn trả lời được và chỉ ra dòng code."],
       ["data.courseLesson.hook.promise.en", "After this lesson you can answer it and point to the line of code."],
       ["data.courseLesson.outcomes.0.can.vi", "Chặn trừ tiền hai lần bằng idempotency key"],
-      ["data.courseLesson.outcomes.0.can.en", "Prevented double charges with an idempotency key"],
+      ["data.courseLesson.outcomes.0.can.en", "Prevent double charges with an idempotency key"],
       ["data.courseLesson.outcomes.1.can.vi", "Hoàn tiền khi hàng đã hết"],
-      ["data.courseLesson.outcomes.1.can.en", "Refunding the charge when stock runs out"],
+      ["data.courseLesson.outcomes.1.can.en", "Refund the charge when stock runs out"],
       ["data.courseLesson.outcomes.2.can.vi", "Gửi lại thông báo mà không gửi trùng"],
-      ["data.courseLesson.outcomes.2.can.en", "Resending notifications without duplicates"],
+      ["data.courseLesson.outcomes.2.can.en", "Resend notifications without duplicates"],
       ["data.courseLesson.recall.title.vi", "Nhìn lại đường đi của một đơn"],
       ["data.courseLesson.recall.title.en", "Retracing the path of one order"],
       ["data.courseLesson.recall.paragraphs.0.vi", "Tối thứ Sáu, đợt giảm giá vừa mở."],
@@ -381,7 +381,7 @@
       ],
       [
         "data.courseLesson.closing.beyond.en",
-        "You refund automatically when stock runs out; the three repos above leave it to the seller by hand."
+        "You refund automatically when stock runs out; the three repos above leave refunds to the seller."
       ],
       [
         "data.courseLesson.closing.answer.vi",

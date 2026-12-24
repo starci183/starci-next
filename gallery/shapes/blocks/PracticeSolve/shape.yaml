@@ -63,7 +63,7 @@ shapes:
       - problem-pane
       - editor-pane
     loading: true
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-solving
   judged:
     title: Vừa chạy thử, đạt 1/2 ví dụ
@@ -81,7 +81,7 @@ shapes:
       - quá thời gian
       - lỗi khi chạy
       - đang chấm
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-judged
   will-not-compile:
     title: Lỗi biên dịch
@@ -94,7 +94,7 @@ shapes:
       - problem-pane
       - editor-pane
       - compile-output
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-will-not-compile
   accepted:
     title: Accepted
@@ -107,7 +107,7 @@ shapes:
       - problem-pane
       - editor-pane
       - passed-results
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-passed
   submissions:
     title: Tab Bài nộp, đã có lần nộp
@@ -118,7 +118,7 @@ shapes:
       - tabs
       - submissions-title
       - submission-rows
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-submissions
   submissions-empty:
     title: Tab Bài nộp, chưa nộp lần nào
@@ -128,7 +128,7 @@ shapes:
       - tabs
       - submissions-title
       - submissions-none
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-submissions-empty
   solution-locked:
     title: Tab Lời giải, chưa mở
@@ -140,7 +140,7 @@ shapes:
       - solution-title
       - solution-tradeoff
       - solution-button
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-solution-locked
   solution-open:
     title: Tab Lời giải, đã mở
@@ -155,7 +155,7 @@ shapes:
     covers:
       - "đã Accepted rồi mới xem: không có dòng xem lời giải, nút Bài tiếp theo thay Chạy thử và Nộp
         bài"
-    at: /practice/two-sum
+    at: /practice/container-with-most-water
     data: practice/practice-solve-solution-open
 considered:
   - option: Hình đã có kết quả là một lần chạy thử, không phải một bài nộp.

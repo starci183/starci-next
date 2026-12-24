@@ -7,7 +7,8 @@ at: /essentials/[course]/[lesson]?page=
 parts:
   header:
     title: Đầu trang và các tab
-    shows: dấu vết khu học và khóa, tên bài, dòng số liệu (service, số ca, số ca đã qua), tab gạch chân,
+    shows: dấu vết khu học và khóa, tên bài, dòng số liệu (service, số ca, số ca đã qua), bảy tab viên
+      thuốc trong một rãnh xám,
       nút đi tiếp; nút có viền khi trang đang nhắc việc còn thiếu, khi lab chưa dựng xong ở trang
       Cài đặt, hoặc còn ca chưa qua ở ca bình thường và ca sự cố
     why: Tên bài, tiến độ, tab trang và một lệnh đi tiếp. Lệnh đi tiếp chỉ tô đặc khi trang không còn
@@ -171,7 +172,7 @@ considered:
     chosen: true
     why: Học viên đọc bảng Lab song song khi làm việc, nên nó là phần hỗ trợ có vai trò rõ, không phải
       vùng độc lập.
-  - option: Sáu trang là sáu tab gạch chân thay cho một thanh bước.
+  - option: Bảy trang là bảy tab thay cho một thanh bước.
     chosen: true
     why: Trang đổi theo URL là tab trang; mọi trang vào được, trang đến sớm chỉ nói còn thiếu gì.
   - option: Ba tab nhỏ Đỏ, Hỏi trợ giảng, Đã xanh như bản vẽ.

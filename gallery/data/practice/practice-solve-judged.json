@@ -3,7 +3,7 @@
     "PracticeProblem": {
       "data": {
         "practiceProblem": {
-          "slug": "two-sum",
+          "slug": "container-with-most-water",
           "title": "Chứa nhiều nước nhất",
           "patternId": "two-pointers",
           "patternTitle": "Hai con trỏ",
@@ -40,7 +40,7 @@
               "markdown": "Bắt đầu với hai con trỏ ở hai đầu mảng."
             }
           ],
-          "status": "UNSOLVED",
+          "status": "ATTEMPTED",
           "nextSlug": "three-sum"
         }
       }
@@ -56,7 +56,7 @@
           "items": [
             {
               "id": "h1",
-              "slug": "two-sum",
+              "slug": "container-with-most-water",
               "problemTitle": "Chứa nhiều nước nhất",
               "language": "PYTHON",
               "verdict": "WRONG_ANSWER",
@@ -68,8 +68,8 @@
             },
             {
               "id": "h2",
-              "slug": "three-sum",
-              "problemTitle": "Ba số có tổng bằng không",
+              "slug": "two-sum",
+              "problemTitle": "Hai số có tổng cho trước",
               "language": "PYTHON",
               "verdict": "ACCEPTED",
               "passedCount": 12,
@@ -87,7 +87,7 @@
       "data": {
         "runPractice": {
           "id": "s1",
-          "slug": "two-sum",
+          "slug": "container-with-most-water",
           "language": "PYTHON",
           "kind": "RUN",
           "verdict": "WRONG_ANSWER",
@@ -131,7 +131,7 @@
       "data": {
         "practiceSubmission": {
           "id": "s1",
-          "slug": "two-sum",
+          "slug": "container-with-most-water",
           "language": "PYTHON",
           "kind": "RUN",
           "verdict": "WRONG_ANSWER",

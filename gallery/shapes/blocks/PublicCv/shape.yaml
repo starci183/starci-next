@@ -6,11 +6,9 @@ source: fe/apps/app/src/components/blocks/PublicCv
 at: /cv/{slug}
 parts:
   owner:
-    title: "Đầu trang: ảnh, tên chủ CV, số dòng, nút Chia sẻ CV"
+    title: "Đầu trang: ảnh, tên chủ CV, nút Chia sẻ CV"
     actions:
       - Chia sẻ CV
-  figures:
-    title: Số liệu theo nguồn, khi các dòng chỉ có một nguồn
   lines:
     title: Các dòng đã ký, mỗi dòng nút Xác minh kèm mã
     actions:
@@ -36,10 +34,12 @@ shapes:
     title: Ít dòng
     has:
       - owner
-      - figures
+      - source-tabs
       - lines
       - why
       - foot
+    covers:
+      - "mọi dòng cùng một nguồn: số liệu theo nguồn đứng thay cho tab lọc"
     loading: true
     at: /cv/an
     data: cv/public-cv-few-lines
@@ -59,7 +59,6 @@ shapes:
     has:
       - owner
       - no-lines
-      - why
       - foot
     at: /cv/an
     data: cv/public-cv-no-lines
