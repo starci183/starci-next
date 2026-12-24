@@ -62,6 +62,7 @@ const Queue = (props: PieceProps) => {
                         actionLabel={labels.nothingAction}
                         actionVariant="border"
                         actionHref={APP_ROUTES.essentials}
+                        actionEndArrow
                     />
                 )}
             </Section>
@@ -98,13 +99,13 @@ const First = (props: FirstProps) => {
                 <Stack gap="inline">
                     <Select
                         label={labels.goalOptionsLabel}
+                        description={labels.goalFirstNote}
                         options={goalOptions.filter((option) => option.id !== "other")}
                         value={goalChoice}
                         onValueChange={(goal) => {
                             if (goal !== null) props.screen.on.quickGoal(goal)
                         }}
                     />
-                    <Text role="caption">{labels.goalFirstNote}</Text>
                     {isGoalFailed ? <Badge tone="danger">{labels.saveFailed}</Badge> : null}
                 </Stack>
             </Section>
@@ -196,6 +197,7 @@ const GoalDialog = (props: ReviewTodayBaseProps) => {
         <Dialog
             title={labels.dialogTitle}
             description={labels.dialogBody}
+            closeLabel={labels.dialogClose}
             isOpen={isGoalOpen}
             onOpenChange={(isOpen) => {
                 if (!isOpen) props.on.closeGoal()
@@ -237,11 +239,17 @@ const GoalDialog = (props: ReviewTodayBaseProps) => {
 
 /** Draws Review today: header with the one command, the day's figures and cards, the goal and decks rows, then recall. */
 export const ReviewTodayBase = (props: ReviewTodayBaseProps) => {
-    const { header } = props.props
+    const { header, labels } = props.props
     const pageHeader: PageHeaderContent = {
         title: header.title,
         titleScale: "standard",
-        breadcrumbs: "root",
+        breadcrumbs: {
+            label: labels.breadcrumbs,
+            items: [
+                { id: "learn", label: labels.crumbLearn, href: APP_ROUTES.home },
+                { id: "review", label: header.title },
+            ],
+        },
         ...(header.meta === undefined ? {} : { meta: header.meta }),
         ...(header.primary === null ? {} : { actions: <HeaderAction primary={header.primary} /> }),
     }
@@ -270,6 +278,7 @@ export const ReviewTodayBase = (props: ReviewTodayBaseProps) => {
                                             id: figure.id,
                                             term: figure.term,
                                             value: figure.value,
+                                            ...(figure.unit === undefined ? {} : { unit: figure.unit }),
                                         }))}
                                     />
                                     <Queue {...piece} />

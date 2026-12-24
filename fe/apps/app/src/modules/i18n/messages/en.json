@@ -352,7 +352,7 @@
                 "reviewCount": "Review number {n}",
                 "reviewFirst": "First time",
                 "noteLabel": "What you remember (optional)",
-                "notePlaceholder": "Quickly type what you remember before you see the answer. Active recall helps you remember longer.",
+                "notePlaceholder": "Quickly type what you remember before you see the answer.",
                 "retrievalLabel": "Your answer",
                 "retrievalPlaceholder": "Write the answer in your own words before you see the sample answer.",
                 "flip": "Show answer",
@@ -396,7 +396,10 @@
                 "emptyText": "No card is due today. Add a deck to get review questions every day.",
                 "emptyDecks": "Pick a deck",
                 "loadFailedTitle": "The review session could not load",
-                "loadFailedText": "Your cards are safe. Check your connection and try again."
+                "loadFailedText": "Your cards are safe. Check your connection and try again.",
+                "breadcrumbs": "Breadcrumb",
+                "crumbLearn": "Learn",
+                "noteHint": "Active recall helps you remember longer."
             },
             "trackNames": {
                 "backend-fullstack": "Backend fullstack",
@@ -435,7 +438,9 @@
                     "added": "Added",
                     "new": "Not added"
                 },
-                "clearFilters": "Clear filters"
+                "clearFilters": "Clear filters",
+                "crumbLearn": "Learn",
+                "emptyText": "StarCi has not opened a deck yet. Review questions from Essentials lessons still arrive by themselves."
             },
             "hub": {
                 "pageTitle": "Review",
@@ -495,7 +500,10 @@
                 "retry": "Try again",
                 "recallNone": "Not enough reviews yet",
                 "recallOne": "{step}: {rate} remembered",
-                "recallSpan": "{firstRate} → {lastRate}"
+                "recallSpan": "{first}: {firstRate}, {last}: {lastRate} remembered",
+                "breadcrumbs": "Breadcrumb",
+                "crumbLearn": "Learn",
+                "dialogClose": "Close"
             },
             "deck": {
                 "pageTitle": "Deck",
@@ -504,7 +512,7 @@
                 "errorText": "Try again in a few seconds.",
                 "breadcrumbs": "Breadcrumb",
                 "root": "Review",
-                "decks": "Decks",
+                "decks": "Review decks",
                 "figureTotal": "Total cards",
                 "figureLearned": "Learned",
                 "figureGood": "Remembered well",
@@ -522,7 +530,8 @@
                 "failed": "Could not add or remove the deck. Try again in a few seconds.",
                 "queueTitle": "In your review queue",
                 "missingText": "The deck may have been renamed. Go back to the list and pick again.",
-                "errorTitle": "The deck could not load"
+                "errorTitle": "The deck could not load",
+                "crumbLearn": "Learn"
             },
             "difficulty": {
                 "easy": "Easy",

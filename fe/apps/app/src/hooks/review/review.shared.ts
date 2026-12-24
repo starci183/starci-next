@@ -100,11 +100,14 @@ export const sessionLabelsOf = (words: ReviewWords, progressText: string): Revie
     const t = words.t
     return {
         pageTitle: t("session.pageTitle"),
+        breadcrumbs: t("session.breadcrumbs"),
+        crumbLearn: t("session.crumbLearn"),
         root: t("session.root"),
         progressLabel: t("session.progressLabel"),
         progressText,
         noteLabel: t("session.noteLabel"),
         notePlaceholder: t("session.notePlaceholder"),
+        noteHint: t("session.noteHint"),
         retrievalLabel: t("session.retrievalLabel"),
         retrievalPlaceholder: t("session.retrievalPlaceholder"),
         flip: t("session.flip"),

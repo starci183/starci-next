@@ -352,7 +352,7 @@
                 "reviewCount": "Lần ôn thứ {n}",
                 "reviewFirst": "Lần đầu",
                 "noteLabel": "Điều bạn nhớ (không bắt buộc)",
-                "notePlaceholder": "Gõ nhanh điều bạn nhớ trước khi xem đáp án. Nhớ lại chủ động giúp nhớ lâu hơn.",
+                "notePlaceholder": "Gõ nhanh điều bạn nhớ trước khi xem đáp án.",
                 "retrievalLabel": "Câu trả lời của bạn",
                 "retrievalPlaceholder": "Viết câu trả lời bằng lời của bạn trước khi xem đáp án mẫu.",
                 "flip": "Hiện đáp án",
@@ -396,7 +396,10 @@
                 "emptyText": "Hôm nay không có thẻ đến hạn. Thêm một bộ thẻ để có câu hỏi ôn mỗi ngày.",
                 "emptyDecks": "Chọn bộ thẻ",
                 "loadFailedTitle": "Chưa tải được phiên ôn",
-                "loadFailedText": "Thẻ của bạn vẫn còn nguyên. Kiểm tra mạng rồi thử lại."
+                "loadFailedText": "Thẻ của bạn vẫn còn nguyên. Kiểm tra mạng rồi thử lại.",
+                "breadcrumbs": "Đường dẫn",
+                "crumbLearn": "Học",
+                "noteHint": "Nhớ lại chủ động giúp nhớ lâu hơn."
             },
             "trackNames": {
                 "backend-fullstack": "Backend",
@@ -435,7 +438,9 @@
                     "added": "Đã thêm",
                     "new": "Chưa thêm"
                 },
-                "clearFilters": "Xoá bộ lọc"
+                "clearFilters": "Xoá bộ lọc",
+                "crumbLearn": "Học",
+                "emptyText": "StarCi chưa mở bộ thẻ nào. Câu hỏi ôn từ bài Essentials vẫn tự đến."
             },
             "hub": {
                 "pageTitle": "Ôn tập",
@@ -463,7 +468,7 @@
                 "doneBody": "Bạn đã ôn đủ thẻ của hôm nay.",
                 "nothingTitle": "Hôm nay chưa có gì đến hạn",
                 "nothingBody": "Thêm một bộ thẻ, hoặc học một bài Essentials. Câu hỏi ôn sẽ tự đến sau 1, 7 và 21 ngày.",
-                "nothingAction": "Đến Essentials",
+                "nothingAction": "Đi tới Essentials",
                 "recallTitle": "Bạn nhớ được bao nhiêu",
                 "recallLabel": "Tỷ lệ nhớ theo lần ôn",
                 "recallNote": "Lần ôn càng sau, tỷ lệ nhớ càng cao là bình thường.",
@@ -495,7 +500,10 @@
                 "retry": "Thử lại",
                 "recallNone": "Chưa đủ lần ôn",
                 "recallOne": "{step} nhớ {rate}",
-                "recallSpan": "{firstRate} → {lastRate}"
+                "recallSpan": "{first} nhớ {firstRate}, {last} nhớ {lastRate}",
+                "breadcrumbs": "Đường dẫn",
+                "crumbLearn": "Học",
+                "dialogClose": "Đóng"
             },
             "deck": {
                 "pageTitle": "Bộ thẻ",
@@ -504,7 +512,7 @@
                 "errorText": "Thử lại sau vài giây.",
                 "breadcrumbs": "Đường dẫn",
                 "root": "Ôn tập",
-                "decks": "Bộ thẻ",
+                "decks": "Bộ thẻ ôn tập",
                 "figureTotal": "Tổng thẻ",
                 "figureLearned": "Đã học",
                 "figureGood": "Đang nhớ tốt",
@@ -522,7 +530,8 @@
                 "failed": "Chưa thêm hoặc bỏ được bộ thẻ. Thử lại sau ít giây.",
                 "queueTitle": "Trong hàng đợi ôn",
                 "missingText": "Bộ thẻ có thể đã đổi tên. Về danh sách để chọn lại.",
-                "errorTitle": "Chưa tải được bộ thẻ"
+                "errorTitle": "Chưa tải được bộ thẻ",
+                "crumbLearn": "Học"
             },
             "difficulty": {
                 "easy": "Dễ",

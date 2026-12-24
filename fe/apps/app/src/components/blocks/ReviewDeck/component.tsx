@@ -26,6 +26,7 @@ interface ReviewDeckView {
 type ReviewDeckLabels = Readonly<
     Record<
         | "breadcrumbs"
+        | "crumbLearn"
         | "root"
         | "decks"
         | "previewTitle"
@@ -65,6 +66,7 @@ interface ReviewDeckData {
     readonly slotLabels: SlotLabels
     readonly labels: ReviewDeckLabels
     readonly primary: ReviewDeckPrimary
+    readonly learnHref: string
     readonly rootHref: string
     readonly decksHref: string
     readonly isRemoving: boolean
@@ -150,13 +152,14 @@ const Removal = (props: ReviewDeckBaseProps) => (
     />
 )
 
-/** The trail of the page: Review, the decks and, once the deck is read, the deck itself. */
+/** The trail of the page: Learn, Review, the decks and, once the deck is read, the deck itself. */
 const trailOf = (
     props: ReviewDeckBaseProps,
     title: string | undefined,
 ): NonNullable<PageHeaderContent["breadcrumbs"]> => ({
     label: props.props.labels.breadcrumbs,
     items: [
+        { id: "learn", label: props.props.labels.crumbLearn, href: props.props.learnHref },
         { id: "review", label: props.props.labels.root, href: props.props.rootHref },
         { id: "decks", label: props.props.labels.decks, href: props.props.decksHref },
         ...(title === undefined || title === "" ? [] : [{ id: "deck", label: title }]),
@@ -189,35 +192,35 @@ export const ReviewDeckBase = (props: ReviewDeckBaseProps) => {
                     actionHref={props.props.decksHref}
                 />
             ) : (
-            <SlotView<ReviewDeckView>
-                slot={slot}
-                placeholder={placeholder}
-                labels={props.props.slotLabels}
-                errorDescription={labels.errorText}
-                emptyDescription={labels.missingText}
-                emptyAction={{ label: labels.backToDecks, href: props.props.decksHref }}
-                onRetry={props.on.retry}
-                render={(each, loading) => (
-                    <Stack gap="region">
-                        {props.props.hasWriteError ? <Alert tone="negative" title={labels.failed} /> : null}
-                        <Text as="p" isLoading={loading}>
-                            {each.description}
-                        </Text>
-                        <Section
-                            kind="figures"
-                            ariaLabel={each.title}
-                            isLoading={loading}
-                            items={each.figures.map((figure) => ({
-                                id: figure.id,
-                                term: figure.term,
-                                value: figure.value,
-                            }))}
-                        />
-                        <Preview labels={labels} view={each} isLoading={loading} />
-                        {each.isAdded ? <Removal {...props} /> : null}
-                    </Stack>
-                )}
-            />
+                <SlotView<ReviewDeckView>
+                    slot={slot}
+                    placeholder={placeholder}
+                    labels={props.props.slotLabels}
+                    errorDescription={labels.errorText}
+                    emptyDescription={labels.missingText}
+                    emptyAction={{ label: labels.backToDecks, href: props.props.decksHref }}
+                    onRetry={props.on.retry}
+                    render={(each, loading) => (
+                        <Stack gap="region">
+                            {props.props.hasWriteError ? <Alert tone="negative" title={labels.failed} /> : null}
+                            <Text as="p" isLoading={loading}>
+                                {each.description}
+                            </Text>
+                            <Section
+                                kind="figures"
+                                ariaLabel={each.title}
+                                isLoading={loading}
+                                items={each.figures.map((figure) => ({
+                                    id: figure.id,
+                                    term: figure.term,
+                                    value: figure.value,
+                                }))}
+                            />
+                            <Preview labels={labels} view={each} isLoading={loading} />
+                            {each.isAdded ? <Removal {...props} /> : null}
+                        </Stack>
+                    )}
+                />
             )}
         </Page>
     )
