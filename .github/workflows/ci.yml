@@ -178,7 +178,7 @@ jobs:
   lint:
     needs: plan
     if: ${{ needs.plan.outputs.checks == 'true' }}
-    timeout-minutes: 50
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
