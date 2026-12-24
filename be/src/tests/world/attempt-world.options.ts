@@ -14,6 +14,7 @@ import {
 } from "@modules/domain/attempt"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
 import { STORED_ATTEMPTS, persistPremium } from "./persistence.sql"
 
@@ -70,7 +71,7 @@ export class ScriptedCoachClient {
 /** The modules of the attempt worlds: the lesson content and entitlement the attempts read, then the attempts over the scripted coach. */
 export const attemptModules: ReadonlyArray<ModuleFactory> = [
     () => ({
-        ...AttemptModule.register({ coach: ScriptedCoachClient }),
+        ...AttemptModule.register({ coach: ScriptedCoachClient, relayRuns: RelayResultsProjection }),
         imports: [{ ...LessonModule.register({}), imports: [EntitlementModule.register({})] }],
     }),
 ]

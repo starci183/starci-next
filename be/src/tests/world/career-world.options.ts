@@ -12,6 +12,7 @@ import {
 } from "@modules/domain/career"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 
 /** The modules of a career world, with or without the development seed enabled. */
 const careerModulesOf = (devSeed: boolean): ReadonlyArray<ModuleFactory> => [
@@ -20,7 +21,7 @@ const careerModulesOf = (devSeed: boolean): ReadonlyArray<ModuleFactory> => [
         imports: [
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
-            AttemptModule.register({ isGlobal: true }),
+            AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
         ],
     }),
 ]

@@ -26,6 +26,7 @@ import { StreakModule, StreakService } from "@modules/domain/streak"
 import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { InboxModule } from "@modules/platform/inbox"
 import { PROBE_TRANSPORT, type ProbeReply, type ProbeTransport } from "@modules/integrations/probe"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 
 /** The concepts of the first milestone, which the world's lessons cover; every other concept is still being written. */
 export const WORLD_CONCEPTS: ReadonlyArray<string> = [
@@ -190,7 +191,7 @@ export const projectModules: ReadonlyArray<ModuleFactory> = [
         imports: [
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
-            AttemptModule.register({ isGlobal: true }),
+            AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
             CareerModule.register({ isGlobal: true }),
             StreakModule.register({ isGlobal: true }),
             NotificationModule.register({ isGlobal: true }),
