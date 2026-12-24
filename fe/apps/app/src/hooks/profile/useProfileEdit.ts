@@ -74,7 +74,7 @@ const DEFAULT_LIMITS = {
 
 type ProfileIdentityData = NonNullable<ReturnType<typeof useProfileIdentity>["read"]["data"]>
 
-const identityViewOf = (data: ProfileIdentityData, draft: string | undefined, email: string, nameMax: number) => {
+const identityViewOf = (data: ProfileIdentityData, draft: string | undefined, email: string, nameMax: number, goalTitle: string | null) => {
     const name = draft ?? data.displayName ?? ""
     return {
         shownName: data.displayName ?? "",
@@ -82,7 +82,7 @@ const identityViewOf = (data: ProfileIdentityData, draft: string | undefined, em
         email,
         avatarUrl: data.avatarUrl,
         avatarName: email,
-        goalTitle: data.goal?.title ?? null,
+        goalTitle,
         canSaveName: draft !== undefined && draft !== (data.displayName ?? ""),
         isNew: false,
         nameCount: `${name.length}/${nameMax}`,
@@ -104,9 +104,10 @@ export const useProfileEdit = (): ProfileEditState => {
     const [goalDraft, setGoalDraft] = useState<string | null | undefined>(undefined)
     const [isRemoveOpen, setIsRemoveOpen] = useState(false)
     const activeGoal = paths.data?.activePathId ?? null
+    const goalTitle = paths.data?.paths.find((path) => path.pathId === activeGoal)?.title ?? null
     const limits = identity.read.data?.limits ?? DEFAULT_LIMITS
     const email = session.session?.email ?? ""
-    const identitySlot = mapSlot(slotOfSwr(identity.read), (data) => identityViewOf(data, identity.draft, email, limits.nameMax))
+    const identitySlot = mapSlot(slotOfSwr(identity.read), (data) => identityViewOf(data, identity.draft, email, limits.nameMax, goalTitle))
     const isIdentityFailed = "isError" in identitySlot
     const back = (): void => router.push(APP_ROUTES.profile)
     const save = (): void => {

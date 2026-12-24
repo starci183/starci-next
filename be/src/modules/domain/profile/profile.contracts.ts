@@ -27,7 +27,7 @@ export interface ProfileView {
     readonly avatarUrl: string | null
     /** When the avatar was set, or null. */
     readonly avatarUpdatedAt: string | null
-    /** The goal path, or null when none is chosen. */
+    /** Always null: the goal path belongs to learning-api (`outcomePaths`), so null never means "none is chosen". */
     readonly goal: ProfileGoalView | null
     /** The limits an avatar upload is held to. */
     readonly limits: AvatarLimitsView

@@ -11,6 +11,7 @@ import {
     useQueryMyCvLinkSwr,
     useQueryMyExperienceSwr,
     useQueryMyProfileSwr,
+    useQueryOutcomePathsSwr,
 } from "@/hooks/swr"
 import { consumeProfileSaved } from "@/modules/profile-notice"
 import type { DataSlot, ProfileHubLabels, ProfileHubViews } from "@/modules/types"
@@ -45,6 +46,13 @@ type SlotSource<T> = { readonly data: T | undefined; readonly error: unknown; re
 /** The slot of one read, worded by `map` once it settles. */
 const slotOf = <T, U>(read: SlotSource<T>, map: (data: T) => U): DataSlot<U> => mapSlot(slotOfSwr(read), map)
 
+/** A read that stays loading until the read it is shown with settles, so a page never words a half of the answer. */
+const heldUntil = <T>(read: SlotSource<T>, isSettled: boolean): SlotSource<T> => ({
+    data: isSettled ? read.data : undefined,
+    error: read.error,
+    isLoading: read.isLoading || (read.data !== undefined && !isSettled),
+})
+
 /** Whether the editor just saved: read once from session storage, then cleared. */
 const useJustSaved = (): boolean => useMemo(() => consumeProfileSaved(), [])
 
@@ -75,6 +83,17 @@ const useLineSwitches = (experience: ExperienceRead) => {
     return { states, toggle }
 }
 
+/** The goal of the learner, which learning owns and the profile does not: a failed read shows `failedLabel` instead of "no goal chosen". */
+const useGoal = (locale: string, failedLabel: string) => {
+    const paths = useQueryOutcomePathsSwr(locale)
+    const activePath = paths.data?.paths.find((path) => path.pathId === paths.data?.activePathId)
+    return {
+        title: paths.data === undefined ? failedLabel : (activePath?.title ?? null),
+        isSettled: paths.data !== undefined || paths.error !== undefined,
+        mutate: paths.mutate,
+    }
+}
+
 /** The connected profile: identity, CV link, verified CV lines and the account panels, worded in the reader language. */
 export const useProfileHub = (): ProfileHubState => {
     const t = useTranslations("app.profile")
@@ -85,6 +104,8 @@ export const useProfileHub = (): ProfileHubState => {
     const isSignedIn = session.status === "signed-in"
     const origin = useOrigin()
     const profile = useQueryMyProfileSwr(locale)
+    const slotLabels = useSlotLabels()(t("cv.empty"))
+    const goal = useGoal(locale, slotLabels.error)
     const cvLink = useQueryMyCvLinkSwr()
     const visibility = useMutateSetCvVisibilitySwr()
     const experience = useQueryMyExperienceSwr(undefined)
@@ -106,27 +127,21 @@ export const useProfileHub = (): ProfileHubState => {
               ]
                   .filter((part) => part !== "")
                   .join(" · ")
-    // The ribbon waits for both reads it counts from, so the verified figure never shows a zero that has not been read.
-    const figuresRead: SlotSource<NonNullable<typeof progress.data>> = {
-        data: isExperienceSettled ? progress.data : undefined,
-        error: progress.error,
-        isLoading: progress.isLoading || (progress.data !== undefined && !isExperienceSettled),
-    }
     return {
         pageTitle: t("pageTitle"),
         labels: labelsOf(t, "", limits.maxBytes),
-        slotLabels: useSlotLabels()(t("cv.empty")),
+        slotLabels,
         metaLine,
         isSaved: useJustSaved(),
         isCvLinkBusy: visibility.isMutating,
         views: {
-            identity: slotOf(profile, (data) => ({
+            identity: slotOf(heldUntil(profile, goal.isSettled), (data) => ({
                 shownName: data.displayName ?? t("identity.unnamed"),
                 nameValue: data.displayName ?? "",
                 email: session.session?.email ?? "",
                 avatarUrl: data.avatarUrl,
                 avatarName: session.session?.email ?? "",
-                goalTitle: data.goal?.title ?? null,
+                goalTitle: goal.title,
                 canSaveName: false,
                 isNew: data.displayName === null && data.avatarUrl === null,
                 nameCount: `${(data.displayName ?? "").length}/${limits.nameMax}`,
@@ -135,7 +150,8 @@ export const useProfileHub = (): ProfileHubState => {
             cv: slotOf(experience, (data) => cvOf({ t, words, locale, origin, lineStates: lines.states, data })),
             devices: settledListSlot(slotOf(devices, (list) => devicesOf(t, format, list))),
             plan: slotOf(premium, (data) => planOf(t, words, data)),
-            figures: slotOf(figuresRead, (data) => figuresOf(t, data, experience.data)),
+            // The ribbon waits for both reads it counts from, so the verified figure never shows a zero that has not been read.
+            figures: slotOf(heldUntil(progress, isExperienceSettled), (data) => figuresOf(t, data, experience.data)),
         },
         on: {
             setPublic: (isPublic) => {
@@ -144,6 +160,7 @@ export const useProfileHub = (): ProfileHubState => {
             toggleLine: lines.toggle,
             retry: () => {
                 void profile.mutate()
+                void goal.mutate()
                 void cvLink.mutate()
                 void experience.mutate()
                 void progress.mutate()

@@ -1,7 +1,7 @@
 /**
  * The profile capability: what a learner shows about themselves.
  *
- * - `ProfileService.read(learnerId, locale)`: the display name, a short-lived address of the avatar, the goal path and the limits
+ * - `ProfileService.read(learnerId, locale)`: the display name, a short-lived address of the avatar and the limits
  *   an avatar is held to.
  * - `setDisplayName`: a name of 1 to `PROFILE_NAME_MAX` characters, or an empty one to clear it (PROFILE_NAME_INVALID).
  * - `requestAvatarUpload` then `confirmAvatar`: the browser uploads straight to the object store with a signed address that fixes the
@@ -12,7 +12,7 @@
  *   and `publicCv(slug, locale)`, the verified lines the learner shows publicly (PROFILE_CV_NOT_FOUND for a private or unknown CV).
  *
  * The object store is a port (`AvatarStorePort`) the app binds; without one an upload is PROFILE_AVATAR_UNAVAILABLE and the profile
- * shows no avatar. The goal path is read from the path capability, never copied.
+ * shows no avatar. The goal path is not here: learning-api owns it (`outcomePaths`), and the web reads it there.
  */
 export { PROFILE_ERROR_KINDS } from "./errors/profile.error"
 export { PROFILE_MESSAGES } from "./messages/profile.messages"

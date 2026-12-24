@@ -13,10 +13,6 @@ const mutation1: TypedDocumentNode<ConfirmAvatarUploadMutation, ConfirmAvatarUpl
             displayName
             avatarUrl
             avatarUpdatedAt
-            goal {
-                pathId
-                title
-            }
             limits {
                 maxBytes
                 contentTypes
