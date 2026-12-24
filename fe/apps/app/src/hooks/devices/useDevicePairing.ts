@@ -28,8 +28,15 @@ export type DevicePairing = {
     readonly devicesError: unknown
     readonly isDevicesLoading: boolean
     readonly retryDevices: () => void
-    readonly revoke: (id: string) => void
+    /** Asks before this machine is revoked; `confirmRevoke` sends it, `cancelRevoke` keeps the machine. */
+    readonly askRevoke: (id: string) => void
+    readonly cancelRevoke: () => void
+    readonly confirmRevoke: () => void
+    /** The machine the question on screen is about. */
+    readonly askedDevice: RelayDevices[number] | undefined
     readonly revokingId: string | undefined
+    /** The name of the machine the last revoke did not take, or undefined. */
+    readonly keptName: string | undefined
 }
 
 /** The pairing code entry, its preview, the confirm and the device list with revoke, for the signed-in learner. */
@@ -37,6 +44,8 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
     const [code, setCode] = useState("")
     const [issue, setIssue] = useState<PairingIssue>("none")
     const [confirmedName, setConfirmedName] = useState<string | undefined>(undefined)
+    const [askedDevice, setAskedDevice] = useState<RelayDevices[number] | undefined>(undefined)
+    const [keptName, setKeptName] = useState<string | undefined>(undefined)
     const [revokingId, setRevokingId] = useState<string | undefined>(undefined)
     const complete = isSignedIn ? completeCodeOf(code) : undefined
     const preview = useQueryRelayPairingSwr(complete)
@@ -55,12 +64,15 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
             })
             .catch((error: unknown) => setIssue(pairingIssueOf(error)))
     }
-    const revoke = (id: string): void => {
+    const confirmRevoke = (): void => {
+        if (askedDevice === undefined) return
+        const { id, name } = askedDevice
+        setAskedDevice(undefined)
         setRevokingId(id)
         revoker
             .trigger(id)
             .then(() => devices.mutate())
-            .catch((error: unknown) => setIssue(pairingIssueOf(error)))
+            .catch(() => setKeptName(name))
             .finally(() => setRevokingId(undefined))
     }
     return {
@@ -80,7 +92,14 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
         devicesError: devices.error,
         isDevicesLoading: devices.isLoading,
         retryDevices: () => void devices.mutate(),
-        revoke,
+        askRevoke: (id) => {
+            setKeptName(undefined)
+            setAskedDevice(devices.data?.find((device) => device.id === id))
+        },
+        cancelRevoke: () => setAskedDevice(undefined),
+        confirmRevoke,
+        askedDevice,
         revokingId,
+        keptName,
     }
 }

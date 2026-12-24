@@ -91,6 +91,9 @@ export const DevicesPair = () => {
                 devices: devicesSlot,
                 placeholder: PAIRED_DEVICES_PLACEHOLDER,
                 dialog: dialogOf(t, format, pairing, isConnectOpen),
+                revokingName: pairing.askedDevice?.name,
+                revokeIssue:
+                    pairing.keptName === undefined ? undefined : t("error.revokeFailed", { name: pairing.keptName }),
                 plansHref: allowance !== undefined && canUpgrade(allowance) ? APP_ROUTES.premium : undefined,
                 connectAiHref: APP_ROUTES.connect,
             }}
@@ -101,7 +104,9 @@ export const DevicesPair = () => {
                 },
                 changeCode: pairing.setCode,
                 confirm: pairing.confirm,
-                revoke: pairing.revoke,
+                askRevoke: pairing.askRevoke,
+                cancelRevoke: pairing.cancelRevoke,
+                confirmRevoke: pairing.confirmRevoke,
                 retry: pairing.retryDevices,
             }}
         />

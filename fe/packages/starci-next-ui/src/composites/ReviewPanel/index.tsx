@@ -150,6 +150,7 @@ const ReviewItemCard = (props: ReviewCardProps) => {
             <ReviewDecisionCard
                 isOpen={props.item.isOpen}
                 canRevoke={props.item.canRevoke}
+                who={props.item.who}
                 labels={props.labels}
                 decision={props.decision}
                 on={props.on}

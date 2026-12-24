@@ -176,7 +176,7 @@ export type {
 } from "./harnessUse"
 export type { PracticeCatalogBaseProps, PracticeCatalogHeaderAction, PracticePatternItemView } from "./practiceCatalog"
 export type { ProjectChoice, ProjectNewLabels, ProjectNewState, ProjectCreatedView } from "./projectNew"
-export type { ReviewQueueActions, ReviewQueueData } from "./reviewQueue"
+export type { EndReviewerQuestion, ReviewQueueActions, ReviewQueueData } from "./reviewQueue"
 export { PROJECT_DETAIL_PLACEHOLDER } from "./projectDetail"
 export { PROJECT_MILESTONE_PLACEHOLDER } from "./projectMilestone"
 export type { HubWords, HubScreen, HubLabelSet } from "./hub"

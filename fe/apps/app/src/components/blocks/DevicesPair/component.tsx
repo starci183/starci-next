@@ -1,5 +1,7 @@
 import {
     Accordion,
+    Alert,
+    AlertDialog,
     Button,
     DescriptionList,
     EmptyNotice,
@@ -24,7 +26,12 @@ const deviceRowOf = (device: DeviceRow, props: DevicesPairBaseProps): ListRowDat
     title: device.name,
     description: device.isOnline ? `${props.props.labels.online} · ${device.detail}` : device.detail,
     ...(device.isOnline ? {} : { badges: [{ label: props.props.labels.offline, tone: "warning" }] as const }),
-    action: { label: props.props.labels.revoke, press: () => props.on.revoke(device.id), isPending: device.isRevoking },
+    action: {
+        label: props.props.labels.revoke,
+        variant: "danger",
+        press: () => props.on.askRevoke(device.id),
+        isPending: device.isRevoking,
+    },
 })
 
 /** The paired machines: what stands connected, each with its revoke; none yet says so with the one way to add one. */
@@ -140,6 +147,26 @@ const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): Reado
     ]
 }
 
+/** Asked before a machine is revoked: which one, and what stops working on it. */
+const RevokeDialog = (props: DevicesPairBaseProps) => {
+    const { labels, revokingName } = props.props
+    return revokingName === undefined ? null : (
+        <AlertDialog
+            title={labels.revokeTitle(revokingName)}
+            description={labels.revokeText}
+            tone="negative"
+            confirmLabel={labels.revokeConfirm}
+            cancelLabel={labels.revokeKeep}
+            isOpen
+            onOpenChange={(isOpen) => {
+                if (!isOpen) props.on.cancelRevoke()
+            }}
+            onConfirm={props.on.confirmRevoke}
+            onCancel={props.on.cancelRevoke}
+        />
+    )
+}
+
 /** The header of the screen: its one command pairs a machine; an empty list holds that command itself, so the header leaves it out. */
 const bandOf = (devices: ReadonlyArray<DeviceRow> | undefined, props: DevicesPairBaseProps): PageHeaderContent => {
     const { labels } = props.props
@@ -178,6 +205,7 @@ export const DevicesPairBase = (props: DevicesPairBaseProps) => {
     return (
         <Page measure="reading" isLoading={isLoading} header={header}>
             <Stack gap="region">
+                {view.revokeIssue === undefined ? null : <Alert tone="negative" title={view.revokeIssue} />}
                 <SlotView<ReadonlyArray<DeviceRow>>
                     slot={view.devices}
                     placeholder={view.placeholder}
@@ -190,6 +218,7 @@ export const DevicesPairBase = (props: DevicesPairBaseProps) => {
                 <Accordion label={view.labels.guideLabel} items={devicesGuideOf(props, hasDevices)} />
             </Stack>
             <DevicesConnectDialog {...props} />
+            <RevokeDialog {...props} />
         </Page>
     )
 }

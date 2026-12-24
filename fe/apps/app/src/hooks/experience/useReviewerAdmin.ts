@@ -12,6 +12,7 @@ import { useReviewerAdminLabels } from "./useReviewerAdminLabels"
 import { useReviewerNames, type ReviewerNames } from "./useReviewerNames"
 import { useReviewerForm } from "./useReviewerForm"
 import { useReviewerWrite } from "./useReviewerWrite"
+import type { EndReviewerQuestion } from "@/modules/types"
 import { SIDEBAR_PARTS } from "./experience.shared"
 import { useExperienceReviewWords } from "./useExperienceReviewWords"
 
@@ -26,7 +27,9 @@ export interface ReviewerAdmin {
     readonly names: ReviewerNames
     readonly appointCard: AppointReviewerCardProps
     readonly assignCard: AssignItemCardProps
-    readonly end: (reviewerId: string) => void
+    /** Asks before the appointment of this reviewer ends; nothing is written until the question is confirmed. */
+    readonly askEnd: (reviewerId: string) => void
+    readonly ending: EndReviewerQuestion | undefined
 }
 
 /**
@@ -46,6 +49,7 @@ export const useReviewerAdmin = (
     const [form, setForm] = useState<AppointReviewerValue>({ reviewerId: "", parts: [], capacity: DEFAULT_CAPACITY })
     const [assignTo, setAssignTo] = useState(TEACHER_QUEUE)
     const write = useReviewerWrite(() => Promise.all([reviewers.mutate(), reload()]))
+    const [endingId, setEndingId] = useState<string>()
     const labels = useReviewerAdminLabels()
     const names = useReviewerNames(reviewers.data ?? [], form.reviewerId)
     const { openForm, open, close, send } = useReviewerForm(write)
@@ -108,10 +112,37 @@ export const useReviewerAdmin = (
         names,
         appointCard,
         assignCard,
-        end: (reviewerId) =>
-            void write.run(
-                () => setReviewer.trigger({ reviewerId, parts: [], capacity: null, conflicts: [], end: true }),
-                labels.ended,
-            ),
+        askEnd: (reviewerId) => {
+            write.clear()
+            setEndingId(reviewerId)
+        },
+        ending:
+            endingId === undefined
+                ? undefined
+                : {
+                      title: t("endTitle", { name: names.choiceOf(endingId) }),
+                      text: t("endText", {
+                          open: reviewers.data?.find((row) => row.reviewerId === endingId)?.openItems ?? 0,
+                      }),
+                      confirm: t("endReviewer"),
+                      keep: t("endKeep"),
+                      on: {
+                          confirm: () =>
+                              write
+                                  .run(
+                                      () =>
+                                          setReviewer.trigger({
+                                              reviewerId: endingId,
+                                              parts: [],
+                                              capacity: null,
+                                              conflicts: [],
+                                              end: true,
+                                          }),
+                                      labels.ended,
+                                  )
+                                  .then(() => setEndingId(undefined)),
+                          cancel: () => setEndingId(undefined),
+                      },
+                  },
     }
 }

@@ -1,5 +1,6 @@
 import {
     Alert,
+    AlertDialog,
     Button,
     EmptyNotice,
     Grid,
@@ -18,6 +19,7 @@ import {
 } from "@starci-next/ui"
 import {
     slotFrameOf,
+    type EndReviewerQuestion,
     type ReviewerRowView,
     type ReviewQueueLabels,
     type ReviewQueueActions,
@@ -120,7 +122,7 @@ const ReviewerList = (props: ReviewerListProps) => (
             title: row.title,
             description: row.meta,
             control: (
-                <Button variant="border" onPress={() => props.on.endReviewer(row.id)}>
+                <Button variant="danger" onPress={() => props.on.askEndReviewer(row.id)}>
                     {props.labels.endReviewer}
                 </Button>
             ),
@@ -178,6 +180,23 @@ const reviewerOutcomeOf = (appoint: AppointReviewerCardProps | undefined) =>
         <Alert tone={appoint.outcome.tone} title={appoint.outcome.text} />
     )
 
+/** Asked before an appointment ends: the reviewer by name, and what becomes of their right and their open items. */
+const EndReviewerDialog = (props: { readonly ending: EndReviewerQuestion }) => (
+    <AlertDialog
+        title={props.ending.title}
+        description={props.ending.text}
+        tone="negative"
+        confirmLabel={props.ending.confirm}
+        cancelLabel={props.ending.keep}
+        isOpen
+        onOpenChange={(isOpen) => {
+            if (!isOpen) props.ending.on.cancel()
+        }}
+        onConfirm={props.ending.on.confirm}
+        onCancel={props.ending.on.cancel}
+    />
+)
+
 const QueueBody = (props: QueueBodyProps) =>
     props.view.reviewers === undefined ? (
         <QueueGrid {...props} />
@@ -194,6 +213,7 @@ const QueueBody = (props: QueueBodyProps) =>
             {props.base.props.appoint === undefined ? null : (
                 <AppointReviewerCard {...props.base.props.appoint} hasTrigger={false} />
             )}
+            {props.base.props.ending === undefined ? null : <EndReviewerDialog ending={props.base.props.ending} />}
         </Stack>
     )
 

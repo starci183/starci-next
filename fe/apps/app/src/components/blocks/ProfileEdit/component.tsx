@@ -105,7 +105,7 @@ const AvatarSection = (props: ProfileEditBaseProps) => {
                         />
                         {identity.avatarUrl === null ? null : (
                             <Button
-                                variant="border"
+                                variant="danger"
                                 isPending={isRemoving}
                                 isDisabled={isUploading}
                                 onPress={props.on.askRemove}

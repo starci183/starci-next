@@ -699,7 +699,8 @@
                     "step": "Hint {step}",
                     "summary": "{opened}/{total} opened"
                 },
-                "limits": "{seconds} s · {memory} MB",                "position": "Problem {position}/{total}",
+                "limits": "{seconds} s · {memory} MB",
+                "position": "Problem {position}/{total}",
                 "submissionsTitle": "Your submissions in this pattern",
                 "submissionsEmpty": "You have not submitted anything in this pattern",
                 "submissionsMore": "Show more",
@@ -758,7 +759,8 @@
                 "freezeDay": "Rest day (used 1 freeze)",
                 "todayOpen": "Today",
                 "editGoal": "Change weekly goal",
-                "goalLabel": "Study days per week",                "goalSave": "Save goal",
+                "goalLabel": "Study days per week",
+                "goalSave": "Save goal",
                 "goalCancel": "Cancel",
                 "goalSaved": "Weekly goal saved.",
                 "goalInvalid": "The goal must be 2 to 7 days.",
@@ -1438,7 +1440,7 @@
                     "system": "StarCi"
                 },
                 "revokeLabel": "Reason for the revoke (required)",
-                "revoke": "Revoke",
+                "revoke": "Revoke the CV line",
                 "preview": "Preview",
                 "gradeTitle": "AI grade",
                 "defenseTitle": "Defense questions",
@@ -1448,7 +1450,7 @@
                 "reviewerChoice": "{name} · {handle}",
                 "appointName": "Appointing: {name}",
                 "appointUnknown": "No account has this code",
-                "endReviewer": "End",
+                "endReviewer": "End the appointment",
                 "appointTitle": "Appoint a reviewer",
                 "reviewerSubject": "Reviewer account id",
                 "reviewerSubjectHint": "The account id of an account that holds the Reviewer role.",
@@ -1481,7 +1483,14 @@
                 "itemMissing": "This item was not found",
                 "backToQueue": "Back to the queue",
                 "queueEmptyToPending": "See pending items",
-                "queueNoMatch": "No items under this filter"
+                "queueNoMatch": "No items under this filter",
+                "endTitle": "End the appointment of {name}?",
+                "endText": "They lose the right to review at once. {open, plural, =0 {No item is waiting for their decision.} one {# item waiting for them stays in their name until you reassign it; once overdue it returns to the teacher's queue.} other {# items waiting for them stay in their name until you reassign them; overdue ones return to the teacher's queue.}}",
+                "endKeep": "Keep the appointment",
+                "revokeTitle": "Revoke the CV line of {who}?",
+                "revokeText": "The line leaves the profile and the public CV of {who} at once, and its verification page says it was revoked. A revoked item cannot be restored.",
+                "revokeKeep": "Keep the CV line",
+                "revokeNoteRequired": "Write the reason before you revoke."
             },
             "verify": {
                 "pageTitle": "Experience verification",
@@ -1631,7 +1640,8 @@
             "error": {
                 "codeNotFound": "The code is wrong or has expired. Run starci-relay login again for a new one.",
                 "deviceLimit": "You have paired as many machines as your plan allows. Revoke one and try again.",
-                "other": "Could not confirm; try again."
+                "other": "Could not confirm; try again.",
+                "revokeFailed": "{name} could not be revoked; try again."
             },
             "connectNewTitle": "Connect a new machine",
             "previewName": "Machine name",
@@ -1720,7 +1730,11 @@
             "connectMoreSummary": "3 steps: install, sign in, enter the code here",
             "installSummary": "{count, plural, one {# step} other {# steps}}, needs Node.js 22 or later",
             "errorsSummary": "{count, plural, one {# error and its fix} other {# errors and their fixes}}",
-            "rulesSummary": "{allowed} allowed, {denied} not allowed"
+            "rulesSummary": "{allowed} allowed, {denied} not allowed",
+            "revokeTitle": "Revoke {name}?",
+            "revokeText": "StarCi Relay on this machine stops running lessons for you at once. To use it again you sign in on the machine and enter a new code.",
+            "revokeConfirm": "Revoke the machine",
+            "revokeKeep": "Keep the machine"
         },
         "connectAi": {
             "pageTitle": "Connect Claude / ChatGPT",

@@ -49,6 +49,10 @@ export type DevicesLabels = {
     readonly online: string
     readonly offline: string
     readonly revoke: string
+    readonly revokeTitle: (name: string) => string
+    readonly revokeText: string
+    readonly revokeConfirm: string
+    readonly revokeKeep: string
     readonly rulesTitle: string
     readonly installTitle: string
     readonly installErrorsTitle: string
@@ -98,7 +102,10 @@ type DevicesPairBasePropsOn = {
         readonly openConnect: (isOpen: boolean) => void
         readonly changeCode: (value: string) => void
         readonly confirm: () => void
-        readonly revoke: (id: string) => void
+        /** Asks before this machine is revoked. */
+        readonly askRevoke: (id: string) => void
+        readonly cancelRevoke: () => void
+        readonly confirmRevoke: () => void
         readonly retry: () => void
     }
 
@@ -120,6 +127,10 @@ type DevicesPairBasePropsProps = {
         readonly devices: DataSlot<ReadonlyArray<DeviceRow>>
         readonly placeholder: ReadonlyArray<DeviceRow>
         readonly dialog: ConnectDialogView
+        /** The name of the machine the learner is about to revoke, while the question is on screen. */
+        readonly revokingName: string | undefined
+        /** Which machine could not be revoked, in words. */
+        readonly revokeIssue: string | undefined
         /** The way to a larger plan; absent when the learner already holds the largest. */
         readonly plansHref: string | undefined
         readonly connectAiHref: string

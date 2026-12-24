@@ -61,6 +61,8 @@ export const ReviewItem = (props: ReviewItemProps) => {
                 editNote: decision.editNote,
                 approve: decision.approve,
                 giveBack: decision.giveBack,
+                askRevoke: decision.askRevoke,
+                cancelRevoke: decision.cancelRevoke,
                 revoke: decision.revoke,
             }}
         />

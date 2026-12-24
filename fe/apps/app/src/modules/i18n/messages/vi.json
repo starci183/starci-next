@@ -699,7 +699,8 @@
                     "step": "Gợi ý {step}",
                     "summary": "Đã mở {opened}/{total}"
                 },
-                "limits": "{seconds} giây · {memory} MB",                "position": "Bài {position}/{total}",
+                "limits": "{seconds} giây · {memory} MB",
+                "position": "Bài {position}/{total}",
                 "submissionsTitle": "Các lần nộp trong pattern này",
                 "submissionsEmpty": "Bạn chưa nộp bài nào trong pattern này",
                 "submissionsMore": "Xem thêm",
@@ -758,7 +759,8 @@
                 "freezeDay": "Ngày nghỉ (dùng 1 lần nghỉ)",
                 "todayOpen": "Hôm nay",
                 "editGoal": "Đổi mục tiêu tuần",
-                "goalLabel": "Số ngày học mỗi tuần",                "goalSave": "Lưu mục tiêu",
+                "goalLabel": "Số ngày học mỗi tuần",
+                "goalSave": "Lưu mục tiêu",
                 "goalCancel": "Huỷ",
                 "goalSaved": "Đã lưu mục tiêu tuần.",
                 "goalInvalid": "Mục tiêu phải từ 2 đến 7 ngày.",
@@ -1438,7 +1440,7 @@
                     "system": "StarCi"
                 },
                 "revokeLabel": "Lý do thu hồi (bắt buộc)",
-                "revoke": "Thu hồi",
+                "revoke": "Thu hồi dòng CV",
                 "preview": "Xem trước",
                 "gradeTitle": "AI chấm",
                 "defenseTitle": "Câu hỏi bảo vệ",
@@ -1448,7 +1450,7 @@
                 "reviewerChoice": "{name} · {handle}",
                 "appointName": "Người được chỉ định: {name}",
                 "appointUnknown": "Không tìm thấy tài khoản với mã này",
-                "endReviewer": "Kết thúc",
+                "endReviewer": "Kết thúc chỉ định",
                 "appointTitle": "Chỉ định người duyệt",
                 "reviewerSubject": "Mã tài khoản người duyệt",
                 "reviewerSubjectHint": "Mã tài khoản của người đã có vai trò Người duyệt.",
@@ -1481,7 +1483,14 @@
                 "itemMissing": "Không tìm thấy mục này",
                 "backToQueue": "Về hàng đợi",
                 "queueEmptyToPending": "Xem mục chờ duyệt",
-                "queueNoMatch": "Không có mục nào trong phần lọc này"
+                "queueNoMatch": "Không có mục nào trong phần lọc này",
+                "endTitle": "Kết thúc chỉ định của {name}?",
+                "endText": "Người này mất quyền duyệt ngay. {open, plural, =0 {Không có mục nào đang chờ họ quyết định.} other {# mục đang chờ họ vẫn đứng tên họ tới khi thầy giao lại; mục quá hạn tự về hàng đợi của thầy.}}",
+                "endKeep": "Giữ chỉ định",
+                "revokeTitle": "Thu hồi dòng CV của {who}?",
+                "revokeText": "Dòng này rời hồ sơ và CV công khai của {who} ngay, và trang xác minh của nó ghi là đã thu hồi. Không khôi phục được mục đã thu hồi.",
+                "revokeKeep": "Giữ dòng CV",
+                "revokeNoteRequired": "Ghi lý do trước khi thu hồi."
             },
             "verify": {
                 "pageTitle": "Xác minh kinh nghiệm",
@@ -1631,7 +1640,8 @@
             "error": {
                 "codeNotFound": "Mã không đúng hoặc đã hết hạn. Chạy lại starci-relay login để lấy mã mới.",
                 "deviceLimit": "Bạn đã nối đủ số máy cho phép. Hãy thu hồi một máy rồi thử lại.",
-                "other": "Chưa xác nhận được; hãy thử lại."
+                "other": "Chưa xác nhận được; hãy thử lại.",
+                "revokeFailed": "Chưa thu hồi được {name}; hãy thử lại."
             },
             "connectNewTitle": "Kết nối máy mới",
             "previewName": "Tên máy",
@@ -1720,7 +1730,11 @@
             "connectMoreSummary": "3 bước: cài, đăng nhập, nhập mã ở đây",
             "installSummary": "{count} bước, cần Node.js 22 trở lên",
             "errorsSummary": "{count} lỗi và cách sửa",
-            "rulesSummary": "{allowed} việc được, {denied} việc không"
+            "rulesSummary": "{allowed} việc được, {denied} việc không",
+            "revokeTitle": "Thu hồi {name}?",
+            "revokeText": "StarCi Relay trên máy này ngừng chạy bài cho bạn ngay. Muốn dùng lại, bạn phải đăng nhập trên máy và nhập mã mới.",
+            "revokeConfirm": "Thu hồi máy",
+            "revokeKeep": "Giữ máy"
         },
         "connectAi": {
             "pageTitle": "Kết nối Claude / ChatGPT",

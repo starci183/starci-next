@@ -77,6 +77,7 @@ export const ReviewQueue = () => {
                 isTeacher,
                 decision,
                 appoint: isTeacher ? admin.appointCard : undefined,
+                ending: admin.ending,
                 assign:
                     isTeacher && queue.data?.items.some((item) => item.itemId === currentId)
                         ? admin.assignCard
@@ -97,7 +98,9 @@ export const ReviewQueue = () => {
                 approve: decision.approve,
                 giveBack: decision.giveBack,
                 revoke: decision.revoke,
-                endReviewer: admin.end,
+                askEndReviewer: admin.askEnd,
+                askRevoke: decision.askRevoke,
+                cancelRevoke: decision.cancelRevoke,
             }}
         />
     )
