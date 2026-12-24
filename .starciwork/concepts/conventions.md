@@ -5,8 +5,8 @@ generic back-end and front-end rules of the harness to this app; when code and t
 edited in the same change.
 
 ## Terms
-- **Capability**: one folder of `be/src/modules/domain/<capability>/` (lesson, attempt, review, practice, project, career,
-  purchase, entitlement, streak, hub, relay, content…). It owns its tables, its error class and its ports.
+- **Capability**: one folder of `be/src/modules/domain/<capability>/` (course, lesson, attempt, review, practice, project, career,
+  purchase, entitlement, streak, hub, relay, harness…). It owns its tables, its error class and its ports.
 - **Door**: a GraphQL query or mutation under `be/src/features/api/<capability>/`. *Not to confuse with* a REST route, which exists only
   for a probe, an auth handshake, a signed webhook or a byte transfer.
 - **Learner**: any signed-in identity with no operator role; `learner_id` is the account id.
@@ -17,7 +17,7 @@ edited in the same change.
   `review_settings`.
 - Columns: `snake_case`; a key is `<noun>_id` (`item_id`, `decision_id`, `learner_id`); a reference whose role matters names the role
   (`assignee_id`, `signer_id`, `actor_id`); time is `<verb>_at timestamptz`, a calendar day `<noun>_on`.
-- Migrations: `persistence/migrations/<epoch ms>-<kebab-slug>.ts` inside the capability, stamps strictly increasing.
+- Migrations: `db/migrations/<database>/<YYYYMMDDHHMMSS>_<kebab-slug>.sql` (`core`, `identity`, `commerce`, `career`), stamps strictly increasing.
 - Error codes: `<CAPABILITY>_<REASON>` in upper snake case (`LESSON_PREMIUM_REQUIRED`, `ATTEMPT_COACH_LIMIT_REACHED`,
   `CAREER_REVIEW_NOTE_REQUIRED`); one enum, one kind map (not-found, conflict, invalid, forbidden) and one
   `<Capability>Error` class per capability, in `errors/`.

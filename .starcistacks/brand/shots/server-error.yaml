@@ -1,0 +1,13 @@
+# 500, the app and the landing. A picture exists (statics/illustrations/errors/server-error.png, v3); this is its next drawing.
+output: statics/illustrations/errors/server-error.png
+place: whole page, "something broke on our side"
+helper: true
+subject: the Next helper fixes a small open server box with a wrench
+composition: server box right of centre on the ground with its front panel swung open, helper left of it on the same ground; one group, centred
+camera: front view, slight three-quarter on the box
+pose: { helper: "one hand holds a light-grey wrench inside the open box" }
+expression: { helper: "calm, small smile" }
+accent: the helper only
+empty_space: even margin on all sides
+negative: [table, sparks, smoke, fire, warning sign, loose cable]
+ratio: "1:1"

@@ -4,13 +4,13 @@ The teacher's content lives in git outside the app and reaches it without a rele
 at bring-up. The app renders and grades that content; it never owns or rewrites it.
 
 ## Terms
-- **Seed standard**: the private `starci183/starci-next-seed-standard`. People author under `raw/` (Essentials lessons and topics,
-  the Projects check set); its `adapter/` converts them into `manifest.json`, `data/`, `blobs/` and `index/` (PROJECT-STACKS-13).
+- **Seed standard**: the private `starci183/starci-next-seed-standard`. People author under `raw/` (the Essentials courses, labs and
+  concept graph, the Projects check set, the harness); its `adapter/` converts them into `manifest.json`, `data/`, `blobs/` and `index/` (PROJECT-STACKS-13).
 - **Pin**: the commit `data.sets` of `.starcistacks/application-stacks.yaml` names (set `content`). The loader reads the standard at
   that commit only; a moved pin is reported `DATA_STANDARD_CHANGED` until the set declares `force: true`.
 - **Seed door**: `cli data database <verb>`, the `adapter.command` of the `database` store. It serves the store over
-  `starci/data-entries`; each set of the standard is written by the capability that owns its tables (lessons and topics by
-  `lesson`, the check set by `project`).
+  `starci/data-entries`; each set of the standard is written by the capability that owns its tables (the `essentials-*`
+  sets by `course`, the `project-*` sets by `project`, the `harness-*` sets by `harness`).
 - **Placeholder**: content we wrote while the teacher has not, marked status `draft` and author `ai-placeholder`.
 
 ## Rules
@@ -21,7 +21,7 @@ at bring-up. The app renders and grades that content; it never owns or rewrites 
    `.starcistacks/dev/app/seeds/data/`. Its seed step runs `scripts/integration/dev-seed.mts` with the app login and row
    security active. The review integration fixture reads the same deck and card data on its test connection.
 4. A lesson version is immutable: its label is the head of the content hash, and the same label with other bytes is refused. A changed
-   lesson is a new version that supersedes the live one; a moved placement (group, topic, order) only updates the row.
+   lesson is a new version that supersedes the live one.
 5. The app shows the teacher's text and rubrics as written. A missing piece shows as missing ("đang soạn", "Sắp có"), never invented.
 6. Lessons are written by topic, and a lesson's source code is TypeScript only (owner 2026-11-17).
 7. There is one way in: the bring-up's seed step. No command, variable or clone of the standard's repository exists in the app (R435).
@@ -35,7 +35,7 @@ The copy manifest uses `starci/data-manifest` with format `starci-next-seed-stan
 inside an entry keeps its own content schema. Regenerate the external manifest with the matching seed library
 and verify the record sets against the store description before promoting the pinned content commit.
 
-The core importer and the learner relay require the same exact YAML identifiers under `raw/harness/`.
+The harness importer and the learner relay require the same exact YAML identifiers under `raw/harness/`.
 Build `stages.yaml` uses `starci/harness-build`, doctor probes use `starci/harness-probe` and trial `trap.yaml` uses
 `starci/harness-trap`. Missing identifiers and version suffixes are rejected.
 An item of a stage's `e2e` list is an id, or `{ id, title: { vi, en } }`: `/harness` shows the title instead of the id. A title says
@@ -47,8 +47,8 @@ Verify the regenerated files with the new importer and relay, review the seed co
 with the switch to the new content. A client expecting a version suffix cannot consume the new probes.
 
 ## Example
-The first bring-up at the pin applies it: `lesson-topics` and `lessons` upsert by topic slug and lesson id, `essentials-courses`, `essentials-labs`, `essentials-lab-files` and `essentials-concept-graph` upsert as versions into the `course_*` tables, `project-catalog`,
-`project-probes` and `project-kit` upsert into `project_check_documents`, and a receipt `content@<commit>` is written. The second
+The first bring-up at the pin applies it: `essentials-courses`, `essentials-labs`, `essentials-lab-files` and `essentials-concept-graph` upsert as versions into the `course_*` tables, `project-catalog`,
+`project-probes` and `project-kit` upsert into `project_check_documents`, the `harness-*` sets are written by `harness`, and a receipt `content@<commit>` is written. The second
 bring-up at the same pin skips it. To publish new content: commit `raw/`, run the adapter, merge to the standard's main, then move
 `commit` in `application-stacks.yaml` (with `force: true` for that commit).
 
@@ -59,6 +59,7 @@ bring-up at the same pin skips it. To publish new content: commit `raw/`, run th
 
 ## Where
 `be/src/modules/integrations/seed/` (the store and the door), `be/src/features/cli/data/` (`cli data database`),
-`be/src/modules/domain/lesson/lesson-seed.set.ts`, `be/src/modules/domain/project/project-check-document.set.ts`
+the sets, registered in `be/apps/cli/src/compose/domain.ts`: `be/src/modules/domain/course/course-*-seed.service.ts`,
+`be/src/modules/domain/project/project-check-document.service.ts`, `be/src/modules/domain/harness/harness-seed.service.ts`
 
 Related: [essentials](essentials.md), [learning-program](learning-program.md)

@@ -3,14 +3,16 @@
 The rules for an agent that writes an Essentials lesson and the lab it runs on: the six learner pages, the REF rule that decides which
 words a page may use, and what each page holds. [lab.md](lab.md) holds the lab (manifest, cases, ladder, grader, MCP, production repos),
 [code.md](code.md) holds how the lab's TypeScript is written and commented.
+[lessons.md](lessons.md) holds the owner's dated rulings on the words, pictures and pages of a lesson, and
+[lessons-audit.md](lessons-audit.md) how a written lesson is audited.
 
 An Essentials lesson is one incident in one running system, learned by fixing a lab until its cases pass. This is the only generation of Essentials
 (owner, 2026-11-26: "đưa essential v2 thành v1, xóa v1 đi"): what was called Essentials v2 is now Essentials, and the five-part lessons and their rules
 (Mở đầu, Bản chất, Tìm sạn, Challenges, Pattern) are deleted.
 
-**Reference example: Saga.** Every rule below is shown in the Saga lesson, the only lesson for now:
+**Reference example: Saga.** Every rule below is shown in the Saga lesson, one of the ten courses of the content repository:
 
-- the lesson folder `<content repo>/raw/essentials/shop-giay/saga-compensation/` and the course `<content repo>/raw/essentials/shop-giay/course.yaml` in the content
+- the lesson folder `<content repo>/raw/essentials/saga/saga-compensation/` and the course `<content repo>/raw/essentials/saga/course.yaml` in the content
   repository (`starci-next-seed-standard`); it carries `<lesson folder>/starci-lab.yaml` (a fixture built from the Saga spec until the coordinator cuts the real lab; the old nine-beat script is gone);
 - the lab `starci-next-labs/shop-giay` (Express, `pg`, `ioredis`, Jest), the framework version `starci-next-labs/shop-giay-nest`;
 - the manifest schema `<content repo>/schemas/essentials-lab.schema.json` of the content repository, and the learner flow canvas
@@ -41,6 +43,9 @@ sourcing, CQRS and every other later concept. So a double click is an idempotent
 first result), never a lock, and the Nest version retries in a provider with no queue.
 
 ## The six pages
+
+The app shows seven pages: the static page "Kiến trúc" stands between "Cài đặt" and the happy cases (owner, 2026-11-28; [lessons.md](lessons.md) §7).
+The page numbers in this folder count the other six, without it.
 
 A lesson is six pages in this order. Each has one job; content of one page never moves into another. Pages 1 to 4 do not use the
 lesson's own terms (`terms` of `<course folder>/course.yaml`); page 5 names them. The tab labels are plain Vietnamese, as below.

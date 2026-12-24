@@ -1,0 +1,10 @@
+# A practice pattern with no problem in it.
+output: statics/illustrations/empty/practice-empty.png
+place: whole page, no exercise in this pattern yet
+subject: a clipboard with a blank sheet lying on a table, a violet pencil beside it
+composition: table top seen whole, clipboard in the middle, pencil parallel to its right side
+camera: slightly from above
+accent: the pencil only
+empty_space: even margin on all sides
+negative: [writing on the sheet, laptop, cup]
+ratio: "1:1"

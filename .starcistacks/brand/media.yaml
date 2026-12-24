@@ -1,4 +1,4 @@
-# The media bases (R437, bases.<name>: { version, text }) of this app; a prompt file names its base in basePrompt.name. explainer is the machine-readable half of the "Explainer" section of illustration.md: the base prompt of a lesson's explainer picture, the
+# The media bases (R437, bases.<name>: { version, text }) of this app; a prompt file names its base in basePrompt.name. explainer is the machine-readable half of "Explainer poster" in brand.md: the base prompt of a lesson's explainer picture, the
 # one picture a learner reads at a glance to see how a concept works (owner 2026-11-27: "sơ đồ là hình codex ấy", "chốt phông chữ,
 # title, description, màu sắc trong prompt"). Every explainer prompt is bases.explainer.text, then the canvas line, then the picture's own
 # title, description, actors, numbered steps and checklist. Change the text, raise the version, draw the explainers again.

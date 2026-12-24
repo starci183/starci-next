@@ -321,6 +321,13 @@ routes:
       - service: identity-api
         path: /graphql/identity
         type: Prefix
+      # The two CI doors live with their owners; the payment rails keep the rest of /webhooks.
+      - service: career-api
+        path: /webhooks/project-ci
+        type: Prefix
+      - service: learning-api
+        path: /webhooks/harness-ci
+        type: Prefix
       - service: commerce-api
         path: /webhooks
         type: Prefix
@@ -329,6 +336,9 @@ routes:
         type: Prefix
       - service: learning-api
         path: /mcp
+        type: Prefix
+      - service: learning-api
+        path: /api/lessons
         type: Prefix
       - service: learning-api
         path: /graphql/learning
@@ -359,6 +369,13 @@ routes:
       - service: identity-api
         path: /graphql/identity
         type: Prefix
+      # The two CI doors live with their owners; the payment rails keep the rest of /webhooks.
+      - service: career-api
+        path: /webhooks/project-ci
+        type: Prefix
+      - service: learning-api
+        path: /webhooks/harness-ci
+        type: Prefix
       - service: commerce-api
         path: /webhooks
         type: Prefix
@@ -367,6 +384,9 @@ routes:
         type: Prefix
       - service: learning-api
         path: /mcp
+        type: Prefix
+      - service: learning-api
+        path: /api/lessons
         type: Prefix
       - service: learning-api
         path: /graphql/learning
@@ -379,6 +399,10 @@ routes:
         type: Prefix
       - service: career-api
         path: /api/relay
+        type: Prefix
+      # A learner's app delivers its outbox event here while a server probe waits for it.
+      - service: career-api
+        path: /probe-sink
         type: Prefix
       - service: career-api
         path: /graphql/career
