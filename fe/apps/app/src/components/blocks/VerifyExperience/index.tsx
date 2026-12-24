@@ -45,21 +45,21 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                             : t("verifiedSub", { role: words.role(view.signerRole), date: words.date(view.signedAt) }),
                     line: plainLineOf(view.line[locale === "en" ? "en" : "vi"]),
                     facts: [
-                        { term: t("part"), value: words.part(view.part) },
+                        { term: t("part"), lines: [words.part(view.part)] },
                         {
                             term: t("evidence"),
-                            value: view.evidenceKinds
-                                .map((kind) => (PROOF_KINDS.has(kind) ? t(`proof.${kind}`) : words.evidence(kind)))
-                                .join("; "),
+                            lines: view.evidenceKinds.map((kind) =>
+                                PROOF_KINDS.has(kind) ? t(`proof.${kind}`) : words.evidence(kind),
+                            ),
                         },
                         // the verified notice already names the signer and the day; the revoked one names only its own day
                         ...(view.state === "revoked"
                             ? [
-                                  { term: t("signer"), value: words.role(view.signerRole) },
-                                  { term: t("signedOn"), value: words.date(view.signedAt) },
+                                  { term: t("signer"), lines: [words.role(view.signerRole)] },
+                                  { term: t("signedOn"), lines: [words.date(view.signedAt)] },
                               ]
                             : []),
-                        { term: t("code"), value: view.code },
+                        { term: t("code"), lines: [view.code] },
                     ],
                 })),
                 placeholder: VERIFICATION_PLACEHOLDER,

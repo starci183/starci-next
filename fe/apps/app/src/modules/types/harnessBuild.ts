@@ -103,6 +103,8 @@ export interface HarnessBuildLabels {
     readonly lockedText: string
     readonly keysLabel: string
     readonly repoTitle: string
+    /** The same row once a repository is connected: the thing, no longer the task. */
+    readonly repoBoundTitle: string
     readonly repoText: string
     readonly repoBound: string
     readonly repoUnbound: string

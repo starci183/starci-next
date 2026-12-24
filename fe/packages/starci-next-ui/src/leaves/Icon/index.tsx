@@ -44,6 +44,9 @@ type LockIconProps = { readonly label: string }
 export const LockIcon = (props: LockIconProps) => (
     <LockClosedIcon width={16} height={16} role="img" aria-label={props.label} />
 )
+type LockGlyphProps = IconSourceProps
+/** The outline lock of what is not open yet, drawn beside the word that says so. */
+export const LockGlyph = (props: LockGlyphProps): ReactElement => <LockClosedIcon {...props} />
 type InterviewerGlyphProps = IconSourceProps
 /** The interviewer's glyph, for the icon tile beside the question the interviewer asks. */
 export const InterviewerGlyph = (props: InterviewerGlyphProps): ReactElement => <UserCircleIcon {...props} />

@@ -1,4 +1,3 @@
-import { HIDDEN_SHARDS } from "@/hooks/hub"
 import type { LearnerProgress } from "@/hooks/swr"
 import { APP_ROUTES } from "@/modules/routes"
 import type { ProgressActivityEntry, ProgressBlockView, ProgressWaitingView } from "@/modules/types"
@@ -23,9 +22,7 @@ export const reviewOf = (t: ProgressTranslate, data: LearnerProgress["review"]):
               lists: [],
               figures: {
                   title: t("review.title"),
-                  ...(HIDDEN_SHARDS.has("review")
-                      ? {}
-                      : { link: { label: t("review.open"), href: APP_ROUTES.review } }),
+                  link: { label: t("review.open"), href: APP_ROUTES.review },
                   items: [
                       dueFigureOf(t, data),
                       { id: "done", term: t("review.doneToday"), value: data.doneToday, unit: `/${data.goalDaily}` },
@@ -40,9 +37,9 @@ export const reviewOf = (t: ProgressTranslate, data: LearnerProgress["review"]):
               },
           }
 
-/** The cards due now, or null when none is due, the review numbers could not be read or home hides Review. */
+/** The cards due now, or null when none is due or the review numbers could not be read. */
 export const waitingOf = (t: ProgressTranslate, data: LearnerProgress["review"]): ProgressWaitingView | null =>
-    data === null || data.due === 0 || HIDDEN_SHARDS.has("review")
+    data === null || data.due === 0
         ? null
         : {
               title: t("waiting.review", { count: data.due }),

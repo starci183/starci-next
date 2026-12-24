@@ -1,18 +1,21 @@
 "use client"
 
-import { useFormatter, useLocale, useTranslations } from "next-intl"
-import { otherToolOf, toolOf, toolOptionsOf, harnessHeaderOf, useHarnessCommonLabels, useHarnessTool } from "@/hooks/harness"
+import { useLocale, useTranslations } from "next-intl"
+import { useMoment } from "@/hooks/day"
+import {
+    otherToolOf,
+    toolOf,
+    toolOptionsOf,
+    harnessHeaderOf,
+    useHarnessCommonLabels,
+    useHarnessTool,
+} from "@/hooks/harness"
 import { loadingSlot, mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessDoctorSwr, useQueryHarnessGuidesSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { HARNESS_ROUTES } from "@/modules/routes"
 import type { HarnessGuideItemView, HarnessUseBaseProps } from "@/modules/types"
-import {
-    HARNESS_MACHINE_PLACEHOLDER,
-    guideItemsOf,
-    machineOf,
-    type HarnessMachineWords,
-} from "./harnessUse.shared"
+import { HARNESS_MACHINE_PLACEHOLDER, guideItemsOf, machineOf, type HarnessMachineWords } from "./harnessUse.shared"
 
 /** The same-shape guide list the skeleton draws while the first read runs. */
 const HARNESS_GUIDES_PLACEHOLDER: ReadonlyArray<HarnessGuideItemView> = [1, 2, 3].map((n) => ({
@@ -25,15 +28,14 @@ const HARNESS_GUIDES_PLACEHOLDER: ReadonlyArray<HarnessGuideItemView> = [1, 2, 3
 /** The words of the machine check, resolved from the catalog of the Use page. */
 const useMachineWords = (): HarnessMachineWords => {
     const t = useTranslations("app.harness.use")
-    const format = useFormatter()
+    const moment = useMoment()
     return {
         common: useHarnessCommonLabels(),
         passedCount: (count) => t("passedCount", { count }),
         notRunCount: (count) => t("notRunCount", { count }),
         conditionCount: (count) => t("conditionCount", { count }),
         fix: t("fix"),
-        when: (iso) =>
-            t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
+        when: (iso) => t("ranAt", { when: moment(iso) }),
         failing: (title) => t("failing", { title }),
         neverTitle: t("neverTitle"),
         allPassed: (total) => t("allPassed", { total }),

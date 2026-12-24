@@ -2,9 +2,18 @@
 
 import type { PageHeaderContent } from "@starci/grammar/common"
 import { navigation } from "@starci-next/i18n/navigation"
-import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
+import { useMoment } from "@/hooks/day"
 import { pageFailureOf } from "@/hooks/harnessPage"
-import { otherToolOf, toolOf, harnessHeaderOf, outlineOf, useHarnessCommonLabels, useHarnessTool, type HarnessCommonLabels } from "@/hooks/harness"
+import {
+    otherToolOf,
+    toolOf,
+    harnessHeaderOf,
+    outlineOf,
+    useHarnessCommonLabels,
+    useHarnessTool,
+    type HarnessCommonLabels,
+} from "@/hooks/harness"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryHarnessGuideSwr, useQueryHarnessGuidesSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
@@ -20,7 +29,7 @@ import {
     type HarnessPageFailure,
     type SlotLabels,
 } from "@/modules/types"
-import { HARNESS_DOCTOR_PLACEHOLDER, doctorPanelOf, type HarnessUseWords } from "./harnessUse.shared"
+import { HARNESS_GUIDE_PLACEHOLDER, doctorPanelOf, type HarnessUseWords } from "./harnessUse.shared"
 
 /** The words of the guide page. */
 export type HarnessGuideLabels = {
@@ -40,39 +49,28 @@ export type HarnessGuideLabels = {
 type HarnessGuideScreenPropsToolOptionsItem = { readonly id: string; readonly label: string }
 
 type HarnessGuideScreenOn = {
-        readonly retryGuide: () => void
-        readonly chooseTool: (value: string) => void
-    }
+    readonly retryGuide: () => void
+    readonly chooseTool: (value: string) => void
+}
 
 type HarnessGuideScreenProps = {
-        readonly header: PageHeaderContent
-        readonly guide: DataSlot<HarnessGuidePageView>
-        readonly guidePlaceholder: HarnessGuidePageView
-        readonly guides: ReadonlyArray<HarnessGuideNavItem>
-        readonly slotLabels: SlotLabels
-        readonly labels: HarnessGuideLabels
-        readonly common: HarnessCommonLabels
-        readonly toolOptions: ReadonlyArray<HarnessGuideScreenPropsToolOptionsItem>
-        /** Where the way back of a guide that could not be read leads. */
-        readonly backHref: string
-        readonly pageNotice: HarnessPageFailure | undefined
-    }
+    readonly header: PageHeaderContent
+    readonly guide: DataSlot<HarnessGuidePageView>
+    readonly guidePlaceholder: HarnessGuidePageView
+    readonly guides: ReadonlyArray<HarnessGuideNavItem>
+    readonly slotLabels: SlotLabels
+    readonly labels: HarnessGuideLabels
+    readonly common: HarnessCommonLabels
+    readonly toolOptions: ReadonlyArray<HarnessGuideScreenPropsToolOptionsItem>
+    /** Where the way back of a guide that could not be read leads. */
+    readonly backHref: string
+    readonly pageNotice: HarnessPageFailure | undefined
+}
 
 /** The guide page. */
 export type HarnessGuideScreen = {
     readonly props: HarnessGuideScreenProps
     readonly on: HarnessGuideScreenOn
-}
-
-/** The same-shape guide the skeleton draws while the first read runs. */
-const HARNESS_GUIDE_PLACEHOLDER: HarnessGuidePageView = {
-    title: "",
-    summary: "",
-    tool: "claude",
-    sections: [1, 2].map((n) => ({ id: `s${n}`, title: "", markdown: "" })),
-    outline: [1, 2, 3].map((n) => ({ id: `o${n}`, label: "", href: `#o${n}` })),
-    doctor: HARNESS_DOCTOR_PLACEHOLDER,
-    fixing: [],
 }
 
 /** What the route hands the guide page: the tool and the guide in the address. */
@@ -126,7 +124,7 @@ const guidePageOf = (
 export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => {
     const locale = useLocale()
     const t = useTranslations("app.harness.guide")
-    const format = useFormatter()
+    const moment = useMoment()
     const router = navigation.useRouter()
     const common = useHarnessCommonLabels()
     const slotLabels = useSlotLabels()
@@ -146,11 +144,14 @@ export const useHarnessGuideScreen = (route: GuideRoute): HarnessGuideScreen => 
         fix: t("fix"),
         failing: (title) => t("failing", { title }),
         never: t("never"),
-        when: (iso) => t("ranAt", { when: format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) }),
+        when: (iso) => t("ranAt", { when: moment(iso) }),
     }
     const view = mapSlot(slotOfSwr(guide), (each) => guidePageOf(each, route, tool, words))
     const labelsForSlot = slotLabels(t("missing"), { title: t("errorTitle"), text: t("errorText") })
-    const pageNotice = pageFailureOf(view, labelsForSlot, () => void guide.mutate(), { label: t("backToUse"), href: HARNESS_ROUTES.use })
+    const pageNotice = pageFailureOf(view, labelsForSlot, () => void guide.mutate(), {
+        label: t("backToUse"),
+        href: HARNESS_ROUTES.use,
+    })
     return {
         props: {
             header: harnessHeaderOf(common, {

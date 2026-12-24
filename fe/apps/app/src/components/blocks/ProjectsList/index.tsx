@@ -30,6 +30,7 @@ export const ProjectsList = () => {
         rows: projectRowsOf(projects, titles, {
             kind: { app: t("kind.app"), agent: t("kind.agent") },
             noMilestone: t("list.noMilestone"),
+            milestone: (title) => t("list.milestone", { title }),
             ci: Object.fromEntries(CI_STATES.map((state) => [state, t(`list.ci.${state}`)])),
             progress: (proved, count) => t("list.progress", { proved, count }),
         }),

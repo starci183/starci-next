@@ -170,7 +170,7 @@ const CreateForm = (props: FormProps) => {
 
 /** The commands to run in the learner's own repository, each with its copy action, and the line that says what StarCi does and does not touch. */
 const InitSteps = (props: InitPanelProps) => (
-    <Stack gap="inline">
+    <Stack gap="section">
         <CopyField
             label={props.labels.initCommandLabel}
             description={props.adds}
@@ -205,8 +205,9 @@ const Created = (props: CreatedProps) => (
     <Stack gap="region">
         <Section title={props.labels.createdTitle} headingLevel={2}>
             {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
-            <Alert tone="informative" title={props.labels.createdText} />
             <SecretCopy
+                title={props.labels.createdNoticeTitle}
+                text={props.labels.createdNoticeText}
                 label={props.labels.secretLabel}
                 secret={props.created.secret}
                 copyLabel={props.labels.copy}

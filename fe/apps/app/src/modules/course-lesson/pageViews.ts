@@ -231,7 +231,7 @@ export const patternLabViewOf = (
 }
 
 /**
- * The gift of the submit page once the learner's code passed (lessons.md §7, owner 2026-11-28): the StarCi standard the record pins, with
+ * The repos to compare with on the submit page once the learner's code passed (lessons.md §7, owner 2026-11-28): the StarCi standard the record pins, with
  * its essence, the day it was checked, the relay command that fetches it beside the lab and its folder; then a row per public repo the
  * record lists, each its essence in a few sentences, its language and the files it pins; then what the learner did that none of them
  * ships. No verdict table, no code and no diff: the code is in the repos. Undefined when the record pins neither a standard nor a repo.

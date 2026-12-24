@@ -1,27 +1,18 @@
 import { AccountDisabledAnnouncementService } from "@modules/domain/account-standing"
 import { learnersOf } from "../../fixtures/builders/learner.builder"
-import { appApiOf } from "../../world/app-api.client"
-import type { GraphqlBody } from "../../world/attempt-doors.client"
-import { disabledAccountWorld, type GuardedApi } from "../../world/disabled-account-world.options"
+import { disabledAccountWorld } from "../../world/disabled-account-world.options"
+import { GUARDED_APIS, refusalAt } from "../../world/guarded-api.client"
 import { identityDoors } from "../../world/identity-doors.client"
 import { disableIdentityAccount, enableIdentityAccount } from "../../world/persistence.sql"
 import { drainRunsOf } from "../../world/project-streak-world.options"
-import { ALLOWED_ORIGIN } from "../../world/test-apps.options"
 import { useTestWorld } from "../../world/use-test-world"
-
-/** One service and a question of its own that needs a session. */
-const SERVICES: ReadonlyArray<readonly [GuardedApi, string]> = [
-    ["commerce-api", "query { myPremium { isPremium } }"],
-    ["learning-api", "query { streak { current } }"],
-    ["career-api", "query { myExperience(input: {}) { hiringMinVerified } }"],
-]
 
 /**
  * A disabled account (integration): an operator disables it in the database, and what `cli account announce-disabled` runs tells it. The
  * news leaves through the identity outbox, reaches the service's own copy, and the real API refuses the token it admitted a moment before. The same
  * way back admits the account again.
  */
-describe.each(SERVICES)("a disabled account at %s (integration)", (api, query) => {
+describe.each(GUARDED_APIS)("a disabled account at %s (integration)", (api) => {
     const { transport, modules } = disabledAccountWorld(api)
     const world = useTestWorld({ modules, apps: ["identity-api", api] })
     const nextLearner = learnersOf("d5")
@@ -29,17 +20,7 @@ describe.each(SERVICES)("a disabled account at %s (integration)", (api, query) =
         await world.resolve(AccountDisabledAnnouncementService).announceAll()
         return drainRunsOf(world)
     }
-    /** The code the API refuses the token with, or null when it answers. */
-    const refusalOf = async (bearer: string): Promise<string | null> => {
-        const answer = await appApiOf(world.apps[api], api).post<GraphqlBody<object>>(
-            "/graphql",
-            { query },
-            { headers: { origin: ALLOWED_ORIGIN, authorization: bearer } },
-        )
-        const refused = answer.body.errors?.[0]?.extensions?.code
-        if (refused === undefined) expect(answer.body.data).toBeTruthy()
-        return refused ?? null
-    }
+    const refusalOf = (bearer: string): Promise<string | null> => refusalAt(world.apps[api], api, bearer)
 
     beforeEach(() => identityDoors(world).reset())
 

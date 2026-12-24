@@ -104,6 +104,7 @@ const ProblemList = (props: ProblemListProps) =>
             description={props.labels.emptyText}
             actionLabel={props.labels.emptyAction}
             actionHref={props.labels.catalogHref}
+            actionEndArrow
         />
     ) : (
         <Section

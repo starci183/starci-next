@@ -144,6 +144,7 @@ const ResultNotice = (props: ResultNoticeProps) => {
                     message={view.title}
                     description={view.body}
                     {...way}
+                    {...(view.commit === undefined ? {} : { actionEndArrow: true })}
                 />
             )
     }
@@ -154,7 +155,7 @@ const ResultBody = (props: ResultBodyProps) => (
         <ResultNotice shape={props.shape} view={props.view} isLoading={props.isLoading} />
         {props.view.neutral === undefined ? null : (
             <Cluster gap="inline" wrap>
-                <Button variant="border" href={props.view.neutral.href}>
+                <Button variant="border" href={props.view.neutral.href} endArrow>
                     {props.view.neutral.label}
                 </Button>
             </Cluster>

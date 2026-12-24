@@ -89,7 +89,7 @@ export type CoursePatternWords = {
     readonly narration: CourseNarrationWords
 }
 
-/** The words of the gift repos that depend on the record. */
+/** The words of the repos to compare with that depend on the record. */
 export type CourseProductionWords = {
     /** The muted line under a repository: its language and, when known, the day its files were checked. */
     readonly repoMeta: (lang: string, checked: string | undefined) => string

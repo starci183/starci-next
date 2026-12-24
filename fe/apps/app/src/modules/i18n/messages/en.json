@@ -59,7 +59,7 @@
         },
         "errors": {
             "page": {
-                "title": "Something went wrong",
+                "title": "This page did not load",
                 "retry": "Try again",
                 "description": "Something went wrong while loading this page. You can try again or go back to the home page.",
                 "home": "Return home"
@@ -221,7 +221,7 @@
             "payNoteExtend": "You will go to the payment gateway's page. Premium is extended when the gateway confirms it received the money.",
             "extendLabel": "Extend",
             "unavailable": "The Premium plans could not be loaded",
-            "metaFree": "Current plan: Free · Harness and part 1 of Essentials stay free",
+            "metaFree": "Current plan: Free · Harness and the free groups of Essentials are open",
             "compareTitle": "What Free and Premium include",
             "compareLabel": "Free and Premium compared",
             "areaColumn": "Area",
@@ -234,18 +234,9 @@
                     "title": "Harness",
                     "text": "Build, Use with Claude Code & Codex, Docs"
                 },
-                "essentials1": {
-                    "title": "Essentials, part 1",
-                    "text": "Five opener questions, then the full reading of the cluster"
-                },
-                "essentials2": {
-                    "title": "Essentials, parts 2 to 4",
-                    "text": "Source with a diagram, CLI scenarios, ask Claude through MCP, the apply ladder",
-                    "free": "Locked, except clusters open for free"
-                },
                 "projects": {
                     "title": "Projects",
-                    "text": "A project on your own repo, four languages, about 10 checks: CI OIDC, server probes, AI code read"
+                    "text": "A project on your own repo, four languages, about 10 checks: CI OIDC, server probes, AI code review"
                 },
                 "practice": {
                     "title": "Practice",
@@ -268,6 +259,14 @@
                     "text": "Machines paired at the same time",
                     "free": "1 machine",
                     "premium": "2 machines"
+                },
+                "essentialsFree": {
+                    "title": "Essentials, free groups",
+                    "text": "Every lesson in a group marked Free in the catalog: the reading, the lab on your machine, hints and solutions"
+                },
+                "essentialsPremium": {
+                    "title": "Essentials, Premium groups",
+                    "text": "Every lesson in a group marked Premium in the catalog"
                 }
             },
             "faqTitle": "Quick questions",
@@ -300,8 +299,8 @@
             "signInLabel": "Sign in",
             "verifyingTitle": "Confirming the payment",
             "verifyingBody": "The money has not arrived yet. This page updates by itself; you can close the tab and Premium still opens when it arrives.",
-            "activeTitle": "Premium is open",
-            "activeBody": "Projects, parts 2 to 4 of Essentials and the second machine are ready.",
+            "activeTitle": "Premium is active",
+            "activeBody": "Projects, the Premium groups of Essentials and the second machine are ready.",
             "failedTitle": "The payment did not go through",
             "failedBody": "The transaction was cancelled or failed, so Premium has not been activated.",
             "expiredTitle": "The payment order has expired",
@@ -402,7 +401,7 @@
                 "noteHint": "Active recall helps you remember longer."
             },
             "trackNames": {
-                "backend-fullstack": "Backend fullstack",
+                "backend-fullstack": "Backend / Fullstack",
                 "ai-engineer": "AI engineer",
                 "founder": "Founder",
                 "system-design-senior": "Senior system design",
@@ -425,7 +424,7 @@
                 "remove": "Remove from queue",
                 "undo": "Undo",
                 "emptyAdded": "You have not added a deck",
-                "emptyAddedText": "Pick a deck so review questions arrive every day. You can remove any deck, its review progress is kept.",
+                "emptyAddedText": "Pick a deck so review questions arrive every day. You can remove any deck; its review progress is kept.",
                 "emptyAddedAction": "See all decks",
                 "noMatch": "No deck matches",
                 "failed": "Could not add or remove the deck. Try again in a few seconds.",
@@ -454,7 +453,7 @@
                 "pickDeck": "Pick a deck",
                 "badgeDue": "Due today",
                 "badgeNew": "New card",
-                "badgeLate": "Overdue {days, plural, one {# day} other {# days}}",
+                "badgeLate": "{days, plural, one {# day} other {# days}} overdue",
                 "fromLesson": "Essentials lesson · {title}",
                 "fromDeck": "Deck · {title}",
                 "figuresLabel": "Cards today",
@@ -499,8 +498,8 @@
                 "unread": "Could not load",
                 "retry": "Try again",
                 "recallNone": "Not enough reviews yet",
-                "recallOne": "{step}: {rate} remembered",
-                "recallSpan": "{first}: {firstRate}, {last}: {lastRate} remembered",
+                "recallOne": "Remembered: {rate} at review {n}",
+                "recallSpan": "Remembered: {firstRate} at review {first}, {lastRate} at review {last}",
                 "breadcrumbs": "Breadcrumb",
                 "crumbLearn": "Learn",
                 "dialogClose": "Close"
@@ -556,7 +555,7 @@
                 "continue": "Do the next problem",
                 "continueNamed": "Solve: {title}",
                 "listTitle": "Patterns",
-                "listCaption": "In the order to learn them",
+                "listCaption": "In the suggested learning order",
                 "listLabel": "Patterns",
                 "searchLabel": "Find a pattern",
                 "searchPlaceholder": "Find a pattern, e.g. two pointers",
@@ -639,7 +638,7 @@
                 "actual": "Your program printed",
                 "tests": "Tests",
                 "testsEmpty": "The judge returned no test yet",
-                "example": "Example {position}",
+                "example": "Test {position} (example)",
                 "hidden": "Test {position} (hidden)",
                 "notRun": "Not run",
                 "runningTest": "Running",
@@ -699,8 +698,8 @@
                 "resetConfirm": "Delete my code",
                 "resetKeep": "Keep my code",
                 "examples": "Examples",
-                "input": "In",
-                "output": "Out",
+                "input": "Input",
+                "output": "Output",
                 "diagram": "Diagram",
                 "diagramError": "The diagram could not be drawn",
                 "hints": {
@@ -718,7 +717,7 @@
                 "submissionMeta": "{passed}/{total} tests · {time}",
                 "submissionMetaUnjudged": "{total} tests · {time}",
                 "solutionTitle": "Reference solution",
-                "solutionText": "The reference solution shows only when you ask. Viewing it before Accepted keeps the problem out of your Practice experience line.",
+                "solutionText": "The reference solution shows only when you ask. If you view it before your solution is Accepted, this problem will not count toward your Practice experience line.",
                 "solutionAction": "View solution",
                 "solutionSeenNote": "Marked “solution viewed”",
                 "solutionFailed": "Could not open the solution. Try again in a few seconds.",
@@ -748,7 +747,7 @@
                 "title": "Path",
                 "nextLabel": "Next step",
                 "continue": "Continue",
-                "emptyBody": "Pick a target and StarCi strings the parts into an ordered path.",
+                "emptyBody": "Pick a goal and StarCi strings the parts into an ordered path.",
                 "choose": "Choose a path",
                 "change": "Change",
                 "goalTitle": "Weekly goal",
@@ -808,9 +807,11 @@
             }
         },
         "paths": {
+            "crumbLearn": "Learn",
+            "trailLabel": "Page location",
             "pageTitle": "Goals",
             "title": "What do you want to be able to do?",
-            "description": "Pick a target. StarCi orders Essentials lessons, projects and your profile and CV; every part still works alone.",
+            "description": "Pick a goal. StarCi puts lessons, projects and your profile in order; you can still take each part on its own.",
             "empty": "There are no paths to choose yet",
             "kind": {
                 "build": "Build a product",
@@ -826,10 +827,9 @@
                 "switchTo": "Switch to this path"
             },
             "dialog": {
-                "checksTitle": "How done is counted",
+                "checksTitle": "What counts as done",
                 "checksNote": "Each item needs verified evidence (the AI grades, the teacher signs), except the ones you report yourself.",
                 "stagesTitle": "Stages",
-                "timeline": "The stages of this path",
                 "close": "Close"
             },
             "switchConfirm": {
@@ -848,7 +848,8 @@
             },
             "errorTitle": "Could not load the paths",
             "errorText": "Check your connection and try again.",
-            "emptyAction": "Back to Learn"
+            "emptyAction": "Back to Learn",
+            "emptyText": "The first path shows here once it is ready. Until then you can still take each part on its own."
         },
         "incidents": {
             "pageTitle": "Incidents",
@@ -856,13 +857,11 @@
             "description": "Each incident is a real bug in the teacher's repo, written as production symptoms. You find it, fix it until the flows are green, then submit with an explanation.",
             "runnerNote": "Running an incident needs a connected device — coming soon.",
             "empty": "There are no lessons to list incidents for yet",
-            "factLessons": "{count, plural, one {# lesson} other {# lessons}}",
             "factAuthored": "{count, plural, one {# incident} other {# incidents}} ready",
             "noneTitle": "No incident to practise yet",
             "noneBody": "Incidents tied to Essentials lessons open one by one. Learn a lesson first; its incident shows here once it is ready.",
             "noneAction": "Go to Essentials",
             "open": "Ready",
-            "cta": "Open incident",
             "meta": "{difficulty} · {minutes} min",
             "crumbLearn": "Learn",
             "trailLabel": "Page location",
@@ -894,7 +893,7 @@
                 "ribbonLabel": "Projects overview",
                 "figures": {
                     "proved": "Concepts proved",
-                    "practising": "Concepts practising",
+                    "practising": "Concepts you practise",
                     "milestones": "Milestones done",
                     "cv": "Verified CV lines"
                 },
@@ -903,7 +902,7 @@
                 "ci": {
                     "none": "CI not linked",
                     "passed": "CI passed",
-                    "failed": "CI failed"
+                    "failed": "CI not passed"
                 },
                 "addTitle": "Bring the next repo",
                 "addText": "One command adds the starci/ folder",
@@ -911,10 +910,11 @@
                 "copy": "Copy",
                 "copied": "Copied",
                 "copyFailed": "Could not copy",
-                "ciFailed": "CI failed on {names}",
-                "ciFailedMany": "CI failed on {count} projects",
+                "ciFailed": "CI did not pass on {names}",
+                "ciFailedMany": "CI did not pass on {count} projects",
                 "ciFailedOpen": "Open {name}",
-                "ciFailedText": "Results of a failed run do not count as Proved."
+                "ciFailedText": "Results of a run that did not pass do not count as Proved.",
+                "milestone": "Milestone: {title}"
             },
             "new": {
                 "title": "Create a project",
@@ -930,7 +930,6 @@
                 "submitting": "Creating...",
                 "submitNeedsName": "Name the project before you create it.",
                 "createdTitle": "Project created",
-                "createdText": "The CI secret is shown only once. Save it in GitHub Secrets as STARCI_PROJECT_SECRET.",
                 "secretLabel": "CI secret",
                 "openProject": "Open the project",
                 "breadcrumbs": "Breadcrumb",
@@ -961,13 +960,15 @@
                 "runNote": "Run it after you fill in starci/project.yaml and tag your test names with [concept]. The machine must be signed in with starci-relay login.",
                 "copyFailed": "Could not copy",
                 "kindAppText": "HTTP, runs in Docker, has probes",
-                "kindAgentText": "Calls tools, judged by e2e"
+                "kindAgentText": "Calls tools, judged by e2e",
+                "createdNoticeTitle": "Copy the CI secret now",
+                "createdNoticeText": "You cannot copy it again after you leave this page; if you need to, rotate it on the project page. Save it in GitHub Secrets as STARCI_PROJECT_SECRET."
             },
             "detail": {
                 "back": "All projects",
                 "notFound": "Project not found",
                 "notFoundText": "This project is not in your list.",
-                "milestones": "Milestone",
+                "milestones": "Milestones",
                 "milestoneState": {
                     "todo": "Not started",
                     "in-progress": "In progress",
@@ -979,7 +980,7 @@
                 "ciNone": "No CI run yet. Add the StarCi GitHub Action and push.",
                 "ciRun": "Latest run · commit {commit}",
                 "ciPassed": "Passed",
-                "ciFailed": "Failed",
+                "ciFailed": "Not passed",
                 "probeText": "HTTP apps that run with Docker. StarCi calls your public address with health and the generic probes of each concept.",
                 "deployedLabel": "Public address",
                 "saveDeployed": "Save address",
@@ -990,7 +991,7 @@
                 "rotate": "Rotate the CI secret",
                 "rotating": "Rotating...",
                 "rotateTitle": "Rotate the CI secret?",
-                "rotateText": "The old secret stops working at once, so CI fails until you save the new one in GitHub Secrets as STARCI_PROJECT_SECRET. The new secret is shown only once.",
+                "rotateText": "The old secret stops working at once, so CI fails until you save the new one in GitHub Secrets as STARCI_PROJECT_SECRET. You can copy the new secret only once.",
                 "rotateConfirm": "Rotate the secret",
                 "newSecret": "New CI secret",
                 "layoutTree": "starci/\n  project.yaml   start, health, test\n  e2e/\n    [concept].md",
@@ -1004,7 +1005,7 @@
                     "rateLimited": "The project was probed many times just now; try again in a few minutes."
                 },
                 "breadcrumbs": "Breadcrumb",
-                "noRepo": "No repo linked",
+                "noRepo": "No repo connected",
                 "milestoneRow": "{proved}/{count} concepts proved",
                 "runsTitle": "Latest runs",
                 "colKind": "Kind",
@@ -1016,7 +1017,7 @@
                 "runsEmpty": "No runs yet",
                 "expTitle": "Experience from this project",
                 "expProved": "Concepts proved",
-                "expPractising": "Concepts practising",
+                "expPractising": "Concepts you practise",
                 "expMilestones": "Milestones done",
                 "expLink": "View experience",
                 "probesTitle": "Probe results",
@@ -1024,11 +1025,10 @@
                 "asideRepo": "Repository",
                 "asideCi": "CI run",
                 "ciAttested": "Received, passed",
-                "ciAttestedFailed": "Received, failed",
+                "ciAttestedFailed": "Received, not passed",
                 "ciNotAttested": "No run yet",
-                "ciAttestNote": "GitHub OIDC confirms a run before it counts",
+                "ciAttestNote": "GitHub OIDC confirms a run before it counts.",
                 "deviceTitle": "Your machine",
-                "deviceBadge": "Practising",
                 "deviceNote": "Results from your machine are practice only, not yet proof.",
                 "deviceConnect": "Connect machine",
                 "secretAside": "CI secret",
@@ -1071,7 +1071,7 @@
                 "expSummary": "{proved} proved · {practising} practising",
                 "change": "Change",
                 "addAddress": "Add address",
-                "attachRepo": "Link repo",
+                "attachRepo": "Connect repo",
                 "changeRepo": "Change repo",
                 "repoText": "A GitHub repository link is needed. Only CI runs from this repo can prove anything.",
                 "saveRepo": "Save repo",
@@ -1085,18 +1085,24 @@
                 "proofTitle": "Run the proof",
                 "factsTitle": "Results received",
                 "openMilestone": "Open the current milestone",
-                "newSecretNotice": "The old secret no longer works. Save the new one in GitHub Secrets as STARCI_PROJECT_SECRET so CI runs again; it is shown only once.",
                 "flowTitle": "How proof travels from your repo",
                 "flowSummary": "git push, GitHub Actions, StarCi, CV line",
                 "layoutSummary": "project.yaml and e2e/",
-                "detailsLabel": "More about the project"
+                "detailsLabel": "More about the project",
+                "newSecretTitle": "The old secret no longer works",
+                "newSecretText": "Copy the new one now: you cannot copy it again after you leave this page, only rotate it once more. Save it in GitHub Secrets as STARCI_PROJECT_SECRET so CI runs again.",
+                "deviceOnline": "Online",
+                "deviceManage": "Manage machines",
+                "deviceNone": "No machine connected",
+                "deviceSeen": "{name}, last seen {when}",
+                "repoMenu": "More actions for the repo"
             },
             "milestone": {
                 "back": "Back to the project",
                 "notFound": "No such milestone",
                 "notFoundText": "This project does not list that milestone.",
                 "locked": "This milestone needs Premium",
-                "lockedText": "Projects are part of Premium. Subscribe to open the milestones and the AI code read.",
+                "lockedText": "Projects are part of Premium. Subscribe to open the milestones and the AI code review.",
                 "plans": "See Premium",
                 "conceptsLabel": "Milestone concepts",
                 "crumbRoot": "Projects",
@@ -1105,21 +1111,21 @@
                 "crumbTrail": "Breadcrumb",
                 "stateDone": "Done",
                 "stateOpen": "In progress",
-                "proofLine": "Proof: {kinds}",
+                "proofLine": "Evidence: {kinds}",
                 "proofKind": {
                     "test": "test",
                     "e2e": "e2e",
                     "probe": "probe",
-                    "code-read": "AI code read"
+                    "code-read": "AI code review"
                 },
                 "lessonLink": "Essentials lesson",
                 "editTitle": "Point at code for the concept",
-                "runsLabel": "Proof runs",
+                "runsLabel": "Evidence runs",
                 "runsEmpty": "No run yet",
                 "runsEmptyText": "Run your tests on your machine or push to GitHub and the results show here.",
                 "col": {
                     "concept": "Concept",
-                    "evidence": "Proof",
+                    "evidence": "Evidence",
                     "result": "Result",
                     "level": "Level",
                     "when": "When",
@@ -1128,7 +1134,7 @@
                 },
                 "result": {
                     "pass": "Passed",
-                    "fail": "Failed",
+                    "fail": "Not passed",
                     "pending": "None yet"
                 },
                 "levelProved": "Proved",
@@ -1138,10 +1144,10 @@
                     "Write a test, an e2e flow or point at an endpoint for each concept.",
                     "Run it with the CLI on your machine: the result shows as Practising.",
                     "Push to GitHub: CI sends the result to StarCi.",
-                    "GitHub-attested CI (OIDC), a server probe or a passing AI code read turns the concept into Proved."
+                    "GitHub-attested CI (OIDC), a server probe or a passed AI code review turns the concept into Proved."
                 ],
                 "ciTitle": "GitHub CI",
-                "ciText": "Signed with the project secret alone, tests and e2e are practice. They prove only when GitHub confirms the run (OIDC).",
+                "ciText": "Signed with the CI secret alone, tests and e2e are practice. They prove only when GitHub confirms the run (OIDC).",
                 "ciLink": "Open the project to connect CI",
                 "conceptState": {
                     "todo": "Not started",
@@ -1158,12 +1164,12 @@
                     "test": "Your tests",
                     "e2e": "e2e flow",
                     "probe": "StarCi probe",
-                    "code-read": "Teacher reads code"
+                    "code-read": "AI code review"
                 },
                 "slotState": {
                     "pass": "Passed",
-                    "fail": "Failed",
-                    "pending": "Pending"
+                    "fail": "Not passed",
+                    "pending": "None yet"
                 },
                 "proofMark": "proved",
                 "practiceMark": "practising",
@@ -1186,7 +1192,7 @@
                 "explain": "Send to the AI teacher",
                 "explaining": "The teacher is reading...",
                 "error": {
-                    "premiumRequired": "The AI code read needs Premium.",
+                    "premiumRequired": "The AI code review needs Premium.",
                     "excerptSecret": "The excerpt holds a secret-like value so it was not sent; rotate that key now.",
                     "limit": "You used every AI read for today; try again tomorrow.",
                     "notReady": "This concept's Essentials lesson is not finished, so it cannot be graded yet.",
@@ -1200,10 +1206,10 @@
                     "test": "Test",
                     "e2e": "E2E",
                     "probe": "Probe",
-                    "code-read": "AI code read"
+                    "code-read": "AI code review"
                 },
                 "noLesson": "No lesson yet",
-                "legend": "Practising: your machine, or CI GitHub has not confirmed. Proved: GitHub-confirmed CI (OIDC), a server probe, or the AI code read.",
+                "legend": "Practising: runs on your machine, or CI runs that GitHub has not confirmed. Proved: CI runs that GitHub has confirmed (OIDC), a server probe, or the AI code review.",
                 "conceptsEmpty": "This milestone has no concept yet",
                 "openEvidence": "Open the evidence",
                 "failingChip": "Not passed",
@@ -1212,7 +1218,8 @@
                 "runsSummary": "{count, plural, one {# run} other {# runs}}, latest {when}",
                 "failingOne": "{concept} did not pass",
                 "failingMany": "{count} concepts did not pass",
-                "fallbackTitle": "Milestone"
+                "fallbackTitle": "Milestone",
+                "uncounted": "{count, plural, one {# concept} other {# concepts}} not counted"
             },
             "reason": {
                 "ok": "Answered 200",
@@ -1227,7 +1234,7 @@
                 "second-differs": "The repeated call returned something else (status {first} then {second})",
                 "one-created": "Exactly one request created the item",
                 "none-created": "No request created the item",
-                "many-created": "{created} requests all created the last item",
+                "many-created": "{created, plural, =2 {Both requests} other {All # requests}} created the last item",
                 "stable": "Two reads returned the same result",
                 "unstable": "Two reads returned different results",
                 "refused": "A request without credentials was refused",
@@ -1268,10 +1275,10 @@
                         "text": "Each finished milestone makes one line. No self-reported numbers."
                     }
                 },
-                "includedTitle": "Premium opens",
+                "includedTitle": "What Premium unlocks",
                 "included": {
                     "many": {
-                        "title": "Many projects",
+                        "title": "Projects",
                         "text": "No limit on repos"
                     },
                     "probes": {
@@ -1279,7 +1286,7 @@
                         "text": "Calls your public address"
                     },
                     "aiRead": {
-                        "title": "AI reads code",
+                        "title": "AI code review",
                         "text": "Graded on a rubric"
                     },
                     "ci": {
@@ -1308,9 +1315,9 @@
                 "rubricTitle": "The AI rubric",
                 "rubricEmpty": "No rubric yet. Send a piece of code for the AI to read and score.",
                 "verdict": {
-                    "met": "Pass",
+                    "met": "Passed",
                     "partial": "Partial",
-                    "missing": "Not yet"
+                    "missing": "Not passed"
                 },
                 "cvTitle": "The CV line once the evidence is complete",
                 "cvEmpty": "The CV line shows once the concept has all its evidence.",
@@ -1328,13 +1335,14 @@
                 "close": "Close",
                 "cancel": "Cancel",
                 "probeNotRun": "Not run",
-                "probeSummary": "{passed} passed, {failed} failed",
+                "probeSummary": "{passed} passed, {failed} not passed",
                 "ciNone": "No run yet",
                 "rubricNotRead": "Code not read yet",
                 "rubricSummary": "{met}/{total} criteria met",
                 "cvNone": "Evidence incomplete",
                 "loadFailed": "The concept could not be loaded",
-                "loadFailedNote": "Your code and sent results are unchanged."
+                "loadFailedNote": "Your code and sent results are unchanged.",
+                "cvTitleVerified": "CV line"
             },
             "gate": {
                 "failed": "Could not check your plan",
@@ -1343,7 +1351,7 @@
         },
         "experience": {
             "pageTitle": "Experience",
-            "hiringGate": "{count, plural, one {# verified item is} other {# verified items are}} needed to be referred for jobs",
+            "hiringGate": "You need {count, plural, one {# verified item} other {# verified items}} to be referred for jobs",
             "tabsLabel": "State",
             "tabAll": "All",
             "empty": "No experience item yet. The first one comes when a proved Essentials lesson is attached to one of your projects.",
@@ -1384,7 +1392,7 @@
                 "lesson-proved": "Proved lesson",
                 "ci-run": "GitHub-confirmed CI",
                 "probe-run": "Server probe",
-                "code-read": "AI code read",
+                "code-read": "AI code review",
                 "practice-pattern": "Judge0 Accepted",
                 "other": "Checked by StarCi"
             },
@@ -1455,7 +1463,7 @@
                     "REVIEWER": "Reviewer",
                     "system": "StarCi"
                 },
-                "revokeLabel": "Reason for the revoke (required)",
+                "revokeLabel": "Reason for revoking (required)",
                 "revoke": "Revoke the CV line",
                 "preview": "Preview",
                 "gradeTitle": "AI grade",
@@ -1487,8 +1495,8 @@
                 "queueEmptyText": "New items show up here when a learner submits one.",
                 "queueErrorTitle": "The queue did not load",
                 "queueErrorText": "Items waiting for review are safe. Try again in a few seconds.",
-                "dueIn": "{days, plural, =0 {Due today} one {# day left} other {# days left}}",
-                "overdueBy": "{days, plural, one {# day overdue} other {# days overdue}}",
+                "dueIn": "{days, plural, =0 {Due today} one {# day left} other {# days left}}",
+                "overdueBy": "{days, plural, one {# day overdue} other {# days overdue}}",
                 "cancel": "Cancel",
                 "criteriaTitle": "AI grade by criterion",
                 "detailsLabel": "About this item",
@@ -1578,7 +1586,7 @@
                 "failed": "This experience could not be claimed."
             },
             "claimText": "{accepted, plural, one {# problem} other {# problems}} Accepted, experience not claimed yet",
-            "noteVerified": "Signed by {role} on {date}",
+            "noteVerified": "Signed by {role, select, TEACHER {the teacher} other {a reviewer}} on {date}",
             "noteSent": "Sent {date} · reply due {due}",
             "noteGraded": "Graded {date}",
             "noteReturned": "Returned {date}",
@@ -1586,13 +1594,12 @@
             "noteNone": "",
             "pendingNote": "Nothing to do yet.",
             "practisingNote": "Practising, needs proved evidence.",
-            "gradeChip": "AI grade: {result} {passed}/{total} criteria",
-            "gradePass": "Pass",
-            "gradeFail": "Not yet",
+            "gradeChip": "AI grade: {result}, {passed}/{total} criteria met",
+            "gradePass": "pass",
+            "gradeFail": "not passed",
             "defenseChip": "{count, plural, one {# defense question} other {# defense questions}}",
             "errorTitle": "Could not load your experience",
             "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",
-            "moment": "{date}, {time}",
             "clearFilters": "Clear filters",
             "waitingTitle": "Waiting for you",
             "itemsTitle": "Your experience",
@@ -1616,12 +1623,11 @@
             "allowed": "Allowed",
             "denied": "Never",
             "pageHeading": "Your machines",
-            "pageSub": "StarCi Relay runs lessons with code on your machine",
             "connect": "Connect a machine",
             "connectTitle": "Connect a machine",
             "pairedTitle": "Paired machines",
             "emptyTitle": "No machine is paired yet",
-            "emptyText": "Essentials scenarios run through Relay on your machine. Install it once, then follow the three steps below.",
+            "emptyText": "Essentials scenarios run through Relay on your machine. Follow the three steps below. You install it only once.",
             "platform": {
                 "windows": "Windows",
                 "macos": "macOS",
@@ -1629,11 +1635,11 @@
             },
             "step": {
                 "run": "Install StarCi Relay on the machine",
-                "runNote": "Needs Node.js 22 or newer; node --version shows yours. One install for the whole machine; afterwards you only type starci-relay.",
+                "runNote": "Needs Node.js 22 or newer; `node --version` shows yours. One install for the whole machine; afterwards you only type `starci-relay`.",
                 "login": "Sign in on the machine",
                 "loginNote": "Relay prints an 8-character code that is valid for a few minutes.",
                 "confirm": "Enter the code here",
-                "confirmNote": "Press Connect a machine, enter the code, check the machine name and confirm. On the machine, starci-relay status says whether it is connected."
+                "confirmNote": "Press Connect a machine, enter the code, check the machine name and confirm. On the machine, `starci-relay status` says whether it is connected."
             },
             "rule": {
                 "run": {
@@ -1672,12 +1678,12 @@
             "connectAiTitle": "Connect Claude, Codex, ChatGPT",
             "connectAiText": "The MCP address, the access tokens and the commands for each tool.",
             "connectAiAction": "Open the connect page",
-            "metaDevices": "{count} / {limit} machines · {plan} · {text}",
+            "metaDevices": "{count}/{limit} machines · {plan}",
             "planFree": "Free plan",
             "planPremium": "Premium",
             "captionFree": "The free plan pairs {limit, plural, one {# machine} other {# machines}}. Premium pairs up to {premium}.",
             "captionLeft": "{left, plural, one {# place} other {# places}} left. Premium pairs up to {limit} machines.",
-            "captionFull": "All {limit} machines are paired. Revoke one to pair another.",
+            "captionFull": "You have paired {limit} of {limit} machines. Revoke one to pair another.",
             "pairedAt": "{platform} · paired {paired}",
             "copy": "Copy",
             "copied": "Copied",
@@ -1689,23 +1695,23 @@
                 "errors": {
                     "notFound": {
                         "title": "starci-relay: command not found",
-                        "note": "The terminal does not see npm's global folder yet. Open a new terminal after installing. If it still fails, run npm config get prefix and add that folder (Windows) or its bin folder (macOS, Linux) to PATH."
+                        "note": "The terminal does not see npm's global folder yet. Open a new terminal after installing. If it still fails, run `npm config get prefix` and add that folder (Windows) or its `bin` folder (macOS, Linux) to PATH."
                     },
                     "node": {
                         "title": "Wrong Node version",
-                        "note": "Relay needs Node 22 or newer. Run node --version to see what you have."
+                        "note": "Relay needs Node 22 or newer. Run `node --version` to see what you have."
                     },
                     "permission": {
                         "title": "EACCES while installing on macOS or Linux",
-                        "note": "Do not use sudo. Point npm's prefix at a folder in your home (npm config set prefix ~/.npm-global) and add ~/.npm-global/bin to PATH."
+                        "note": "Do not use sudo. Point npm's prefix at a folder in your home (`npm config set prefix ~/.npm-global`) and add `~/.npm-global/bin` to PATH."
                     },
                     "code": {
                         "title": "The code is wrong or has expired",
-                        "note": "A code lives a few minutes. Run starci-relay login again for a new one."
+                        "note": "A code lives a few minutes. Run `starci-relay login` again for a new one."
                     },
                     "service": {
                         "title": "install-service says it could not start right away",
-                        "note": "The auto-start file is written anyway; log in again and Relay runs. Type starci-relay status to see whether it is on."
+                        "note": "The auto-start file is written anyway; log in again and Relay runs. Type `starci-relay status` to see whether it is on."
                     }
                 }
             },
@@ -1722,12 +1728,12 @@
                 "service": {
                     "title": "Start Relay at login (optional)",
                     "command": "starci-relay install-service",
-                    "note": "Only needed when you want your AI to run scenarios on this machine without a terminal open. It runs at user level, with no admin right. Relay runs StarCi-signed requests without asking each time, so turn it on only on your own machine. Turn it off with starci-relay uninstall-service."
+                    "note": "Only needed when you want your AI to run scenarios on this machine without a terminal open. It runs at user level, with no admin right. Relay runs StarCi-signed requests without asking each time, so turn it on only on your own machine. Turn it off with `starci-relay uninstall-service`."
                 },
                 "update": {
                     "title": "Update",
                     "command": "npm i -g @starci/next-relay@latest",
-                    "note": "Run the install command again with @latest, then type starci-relay --version to see the new version."
+                    "note": "Run the install command again with `@latest`, then type `starci-relay --version` to see the new version."
                 },
                 "remove": {
                     "title": "Remove",
@@ -1795,7 +1801,7 @@
                 "code": {
                     "title": "Or add it to Claude Code",
                     "command": "claude mcp add --transport http starci-next {endpoint} --header \"Authorization: Bearer YOUR_TOKEN\"",
-                    "note": "Replace YOUR_TOKEN with the token you just created. Then type /mcp to check, and ask it to use the fix_scenario prompt for your lesson."
+                    "note": "Replace `YOUR_TOKEN` with the token you just created. Then type `/mcp` to check, and ask it to use the `fix_scenario` prompt for your lesson."
                 }
             },
             "codex": {
@@ -1803,12 +1809,12 @@
                 "token": {
                     "title": "Keep the token in an environment variable",
                     "command": "export STARCI_TOKEN=YOUR_TOKEN",
-                    "note": "Replace YOUR_TOKEN with the token you just created. In Windows PowerShell use $env:STARCI_TOKEN=\"YOUR_TOKEN\"."
+                    "note": "Replace `YOUR_TOKEN` with the token you just created. In Windows PowerShell use `$env:STARCI_TOKEN=\"YOUR_TOKEN\"`."
                 },
                 "add": {
                     "title": "Add StarCi to Codex",
                     "command": "codex mcp add starci-next --url {endpoint} --bearer-token-env-var STARCI_TOKEN",
-                    "note": "Codex reads the token from STARCI_TOKEN, so open Codex in a terminal that has it."
+                    "note": "Codex reads the token from `STARCI_TOKEN`, so open Codex in a terminal that has it."
                 }
             },
             "chatgpt": {
@@ -1862,7 +1868,7 @@
             },
             "probes": {
                 "pass": "Passed",
-                "fail": "Failed",
+                "fail": "Not passed",
                 "skipped": "Not run"
             },
             "verdicts": {
@@ -1882,18 +1888,18 @@
                 "table": "Table"
             },
             "hub": {
-                "title": "Build an AI agent, use agents right, understand them to the bottom",
+                "title": "Build an AI agent, use agents right, understand them all the way down",
                 "description": "A separate area that goes from how Claude Code and Codex work to using the StarCi harness. Part 1 is hands-on with tests; parts 2 and 3 are guides and explainers.",
                 "figuresLabel": "Your progress in the Harness",
                 "partsTitle": "Three parts",
                 "partDone": "Done",
                 "toolTitle": "The tool you use",
-                "toolDescription": "The guides, the checks and the trial traps of the Use part follow this tool. Your pick is remembered for you.",
+                "toolDescription": "The guides, the checks and the agent traps of the Use part follow this tool. Your pick is remembered for you.",
                 "empty": "There is no Harness content yet",
                 "open": "Open",
                 "figures": {
                     "builds": "Builds done",
-                    "practising": "Builds in progress",
+                    "practising": "Builds you practise",
                     "checks": "Machine checks passed"
                 },
                 "parts": {
@@ -1901,7 +1907,7 @@
                         "topics": "AI agent · MCP server · Support chatbot"
                     },
                     "use": {
-                        "topics": "Claude Code · Codex · harness doctor · trial traps"
+                        "topics": "Claude Code · Codex · harness doctor · agent traps"
                     },
                     "docs": {
                         "topics": "How LLMs work · The agent loop · Context · Harness design",
@@ -1909,20 +1915,22 @@
                     }
                 },
                 "errorTitle": "Could not load your progress",
-                "errorText": "The server did not answer. Your data is safe. Try again in a few seconds."
+                "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",
+                "emptyText": "The teacher is still writing it. Build, Use and Docs show here once they are ready.",
+                "emptyAction": "Back to Learn"
             },
             "builds": {
                 "title": "Build",
                 "description": "Pull a rough starter, follow it stage by stage and watch the e2e turn green.",
                 "listTitle": "Builds",
                 "empty": "There are no builds yet",
-                "practising": "{n} / {total} stages run",
-                "proved": "{n} / {total} stages proved",
+                "practising": "{n}/{total} run",
+                "proved": "{n}/{total} stages proved",
                 "noMatch": "No build in this state",
                 "filterLabel": "Filter by state",
                 "filter": {
                     "all": "All",
-                    "practising": "In practice",
+                    "practising": "Practising",
                     "proved": "Proved",
                     "todo": "Not started"
                 },
@@ -1930,13 +1938,14 @@
                 "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",
                 "needsKey": "Needs your AI key",
                 "backToHub": "Back to the Harness overview",
-                "clearFilter": "Clear the filter"
+                "clearFilter": "Clear the filter",
+                "emptyText": "The teacher is still writing them. The first build shows here once it is ready."
             },
             "build": {
                 "title": "Build",
                 "missing": "This build was not found",
-                "e2e": "e2e {passed} / {total}",
-                "count": "{passed} / {total}",
+                "e2e": "e2e {passed}/{total}",
+                "count": "{passed}/{total}",
                 "position": "Stage {n} of {total}",
                 "stagesTitle": "Stages",
                 "pullLabel": "Pull the starter source",
@@ -1948,11 +1957,11 @@
                 "onlyOpenLabel": "Open cases only",
                 "onlyOpenDescription": "Hide the green cases so the work left stands out",
                 "casesEmpty": "This stage has no cases yet",
-                "ranAt": "Run {when}",
-                "logTitle": "Newest e2e run of the stage",
+                "ranAt": "Last run {when}",
+                "logTitle": "Latest e2e run of the stage",
                 "stepsTitle": "Step by step",
                 "lockedTitle": "This stage is locked",
-                "lockedText": "Turn the stage before it fully green and the guide of this one opens.",
+                "lockedText": "This guide opens when every case of the stage before it is green.",
                 "keysLabel": "Keys needed in .env",
                 "repoTitle": "Connect a repo to prove it",
                 "repoText": "A run on your machine only counts as practising. To be proved, the build must run in your GitHub repo's CI, confirmed by GitHub.",
@@ -1971,38 +1980,40 @@
                 "moreSteps": "and {n, plural, one {# more step} other {# more steps}}",
                 "repoCancel": "Cancel",
                 "closeLabel": "Close",
-                "stepPosition": "Step {n} of {total}"
+                "stepPosition": "Step {n} of {total}",
+                "repoBoundTitle": "The repo of this build",
+                "stageLocked": "Locked"
             },
             "use": {
                 "title": "Use",
                 "fix": "See how to fix it",
-                "ranAt": "Run {when}",
+                "ranAt": "Last run {when}",
                 "guidesTitle": "Guides",
                 "guidesEmpty": "There are no guides for this tool yet",
-                "doctorEmpty": "There are no conditions to show",
+                "doctorEmpty": "There are no checks to show",
                 "doctorOthersTitle": "Other checks",
                 "errorTitle": "Could not load the Use part",
                 "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",
                 "runDescription": "Run it in your repo. It reads the setup on your machine and the result comes back here over the relay.",
                 "neverTitle": "This machine has not been checked yet",
-                "failing": "Not met: {title}",
-                "allPassed": "This machine meets all {total} conditions",
-                "somePassed": "This machine meets {passed} / {total} conditions",
-                "alsoFailingTitle": "Other conditions not met",
+                "failing": "Not passed: {title}",
+                "allPassed": "This machine passes all {total} checks",
+                "somePassed": "This machine passes {passed}/{total} checks",
+                "alsoFailingTitle": "Other checks not passed",
                 "runLabel": "Run this to check your machine",
                 "runAgainLabel": "Run it again to check",
                 "fixesFault": "Fixes the problem you have now. {summary}",
                 "nothingTitle": "Nothing for {tool} yet",
-                "nothingText": "There are no guides and no machine conditions for this tool yet.",
+                "nothingText": "There are no guides and no machine checks for this tool yet.",
                 "seeOther": "See {tool}",
-                "trialsLink": "Agent trap trials",
-                "conditionsTitle": "Conditions",
+                "trialsLink": "Agent traps",
+                "conditionsTitle": "Checks",
                 "passedCount": "{count} passed",
                 "notRunCount": "{count} not run",
-                "conditionCount": "{count, plural, one {# condition} other {# conditions}}"
+                "conditionCount": "{count, plural, one {# check} other {# checks}}"
             },
             "trials": {
-                "title": "Agent trap trials",
+                "title": "Agent traps",
                 "empty": "There are no traps for this tool yet",
                 "trapColumn": "Trap",
                 "shortcutsColumn": "Shortcuts seen",
@@ -2023,10 +2034,10 @@
             "guide": {
                 "title": "Guide",
                 "missing": "This guide was not found",
-                "probesSummary": "{passed} / {total} passed",
+                "probesSummary": "{passed}/{total} passed",
                 "fix": "See how to fix it",
-                "failing": "Not met: {title}",
-                "ranAt": "Run {when}",
+                "failing": "Not passed: {title}",
+                "ranAt": "Last run {when}",
                 "never": "Not run",
                 "outlineTitle": "In this guide",
                 "outlineEmpty": "This guide has no sections yet",
@@ -2034,7 +2045,7 @@
                 "doctorTitle": "harness doctor result",
                 "doctorCommandLabel": "Check command",
                 "doctorCommandDescription": "Run it in your repo and the result comes back here.",
-                "doctorEmpty": "There are no conditions to show",
+                "doctorEmpty": "There are no checks to show",
                 "navTitle": "Guides",
                 "navEmpty": "No guides yet",
                 "errorTitle": "Could not load this guide",
@@ -2043,7 +2054,7 @@
                 "backToUse": "Back to Use",
                 "passedCount": "{count} passed",
                 "notRunCount": "{count} not run",
-                "conditionCount": "{count, plural, one {# condition} other {# conditions}}"
+                "conditionCount": "{count, plural, one {# check} other {# checks}}"
             },
             "docs": {
                 "title": "Docs",
@@ -2056,7 +2067,8 @@
                 "clearLabel": "Clear filter",
                 "errorTitle": "Could not load the Docs list",
                 "errorText": "The server did not answer. Your data is safe. Try again in a few seconds.",
-                "backToHub": "Back to the Harness overview"
+                "backToHub": "Back to the Harness overview",
+                "emptyText": "The teacher is still writing them. The first article shows here once it is ready."
             },
             "doc": {
                 "title": "Article",
@@ -2110,7 +2122,7 @@
             },
             "cv": {
                 "title": "Verified CV",
-                "signed": "Signed by {role} on {date}",
+                "signed": "Signed by {role, select, TEACHER {the teacher} other {a reviewer}} on {date}",
                 "empty": "Finish an Essentials lesson, a Harness build, a project or a Practice pattern to get the first one. A CV line only exists once the teacher signs it.",
                 "part": {
                     "essentials": "Essentials",
@@ -2127,10 +2139,10 @@
                 "verified": "Verified",
                 "emptyTitle": "No CV line yet",
                 "emptyAction": "See what you can do",
-                "caption": "{min} verified experience items are needed to be referred for jobs.",
+                "caption": "You need {min, plural, one {# verified item} other {# verified items}} to be referred for jobs.",
                 "lineCopy": "Copy link",
                 "lineCopied": "Copied",
-                "captionNoLines": "{min} verified experience items are needed to be referred for jobs. The CV link appears here once you have the first line."
+                "captionNoLines": "You need {min, plural, one {# verified item} other {# verified items}} to be referred for jobs. The CV link appears here once you have the first line."
             },
             "account": {
                 "devices": {
@@ -2151,7 +2163,7 @@
                 "plan": {
                     "title": "Your plan",
                     "until": "Premium until {date}",
-                    "freeScope": "Essentials part 1 and Harness",
+                    "freeScope": "Harness and the free groups of Essentials",
                     "manage": "See Premium",
                     "premiumNote": "Every part open"
                 },
@@ -2212,7 +2224,7 @@
                 "accepted": "Accepted problems",
                 "streak": "Day streak",
                 "verified": "Verified experience",
-                "verifiedUnit": "/ {min}",
+                "verifiedUnit": "/{min}",
                 "progressLink": "See progress",
                 "experienceLink": "Open Experience"
             }
@@ -2220,7 +2232,7 @@
         "progress": {
             "pageTitle": "Progress",
             "title": "Your progress",
-            "description": "Read from Essentials, Harness, Projects, Practice and Review",
+            "description": "Read from the parts you study on StarCi Next",
             "unavailable": "This part could not be loaded",
             "pageError": "Progress could not be loaded",
             "pageErrorText": "The server did not answer. Your progress is safe. Try again in a few seconds.",
@@ -2254,12 +2266,12 @@
                 "title": "Projects",
                 "open": "Open Projects",
                 "proved": "Concepts proved",
-                "practising": "Concepts practising",
+                "practising": "Concepts you practise",
                 "milestones": "Milestones done",
                 "project": "{proved}/{total} concepts, {done}/{milestones} milestones",
                 "empty": "No project yet.",
                 "pitchTitle": "Projects come with Premium",
-                "pitchBody": "Projects grade your real work: GitHub-confirmed CI, server probes, AI code read.",
+                "pitchBody": "Projects grade your real work: GitHub-confirmed CI, server probes, AI code review.",
                 "pitchCta": "See Premium",
                 "pitchSummary": "Needs Premium",
                 "summary": "{proved}/{total} concepts proved"
@@ -2284,7 +2296,7 @@
                 "concept": "Proved the concept {title}",
                 "verified": "Verified: {title}",
                 "harness": "Harness stage: {title}",
-                "summary": "{count, plural, one {# milestone} other {# milestones}} · {when}"
+                "summary": "{count, plural, one {# event} other {# events}} · {when}"
             },
             "descriptionFree": "Free plan",
             "descriptionFirst": "Start today",
@@ -2304,7 +2316,7 @@
             "firstVisit": {
                 "title": "Nothing to measure yet, and that is normal",
                 "start": "Start",
-                "text": "Every number here is work you really did. Study a lesson, solve a problem or review a card and the first one appears.",
+                "text": "Every number here is work you really did. Study a lesson and the first one appears.",
                 "practice": {
                     "title": "Practice",
                     "text": "Solve your first problem"
@@ -2361,8 +2373,8 @@
                 "practice-accepted": "{count, plural, one {# problem} other {# problems}} Accepted",
                 "other": "StarCi evidence"
             },
-            "signedTeacher": "Signed by the teacher {date}",
-            "signedReviewer": "Signed by a reviewer the teacher appointed {date}",
+            "signedTeacher": "Signed by the teacher on {date}",
+            "signedReviewer": "Signed by a reviewer on {date}",
             "signedStepText": "The teacher, or a reviewer the teacher appointed, reads the evidence and signs each line. Only a signed line shows on the CV.",
             "linesNote": "Only signed lines show, newest first.",
             "cvLoadFailedTitle": "Could not load this CV",
@@ -2454,8 +2466,8 @@
                 "notPaired": "no machine paired"
             },
             "boot": {
-                "title": "Once you press it, the relay does five things on {machine}",
-                "titleNoMachine": "Once you press it, the relay does five things",
+                "title": "The relay does five things on {machine}",
+                "titleNoMachine": "The relay does five things",
                 "doneTitle": "The relay did five things on {machine}",
                 "doneTitleNoMachine": "The relay did five things",
                 "firstTime": "The first run takes 1 to 2 minutes while Docker pulls the images. Later runs take a few seconds.",
@@ -2519,15 +2531,15 @@
                 }
             },
             "submit": {
-                "title": "Graded by cases you have not seen",
+                "title": "Hidden tests",
                 "note": "Graded right on your machine, and the code never leaves it. Each cell causes one kind of failure at one step. A cell passes when the order ends cleanly: either confirmed (charged, reserved, one email) or cancelled (money and stock given back, no email).",
                 "checksTitle": "Before grading, two things must hold",
                 "checkGreen": "Every case passes on its latest run",
                 "checkMachine": "Your machine is connected and the relay is running",
                 "checkMet": "Met",
                 "checkUnmet": "Not yet",
-                "matrix": "Step × failure",
-                "step": "Step",
+                "matrix": "Failure × step",
+                "fault": "Failure",
                 "submit": "Grade on my machine",
                 "resubmit": "Grade again",
                 "reasonNoRun": "Run the cases before you submit.",
@@ -2597,7 +2609,7 @@
                 "kindLabel": "Kind",
                 "kindMicro": "Microservices, one database per service",
                 "kindSingle": "One service, one database",
-                "talkLabel": "How parts talk",
+                "talkLabel": "How services call each other",
                 "talkHttp": "Synchronous HTTP requests, one step at a time",
                 "languageLabel": "Language",
                 "hostLabel": "Runs on",
@@ -2617,7 +2629,7 @@
             "diagramTitle": "The architecture on your machine",
             "diagramLabel": "The lab's architecture: its services, databases and the HTTP requests between them",
             "diagramError": "The architecture diagram could not be drawn",
-            "diagramCaption": "A solid arrow with a number is a real HTTP request your code sends, numbered in the order it runs. Each database lists the tables it holds; only its own service reads and writes them.",
+            "diagramCaption": "Only its own service reads and writes a database.",
             "diagramCalls": "HTTP request, numbered in the order it runs",
             "diagramData": "A service's own database, with its tables",
             "diagramEdit": "The service with the file you edit",
@@ -2628,12 +2640,13 @@
             "codeLeadOne": "The file `{path}` in `{service}` sends {requests} requests to the other services in turn. It is the only file you edit in this lesson.",
             "codeLeadMany": "You edit {count} files in {services}:",
             "mark": "Line {line} sends request {request}",
-            "situationsTitle": "The situations the cases check",
+            "situationsTitle": "What the cases check",
             "situationsNote": "Each case turns one situation on in your system: the normal cases first, then the failure cases.",
             "situationsHappy": "Normal cases",
             "situationsUnhappy": "Failure cases",
             "noChaos": "No chaos switch on: the system runs as usual",
-            "empty": "This lesson has no architecture page yet"
+            "empty": "This lesson has no architecture page yet",
+            "diagramMessages": "Message through a queue"
         },
         "courseLesson": {
             "narration": {
@@ -2663,8 +2676,8 @@
             },
             "next": {
                 "intro": "Start the setup",
-                "architecture": "On to the normal cases",
-                "happy": "On to the failure cases"
+                "architecture": "Go to normal cases",
+                "happy": "Go to failure cases"
             },
             "intro": {
                 "entry": "Frontend",
@@ -2673,7 +2686,7 @@
                 "outcomeCase": "Case: {title}",
                 "explainerAlt": "Diagram explaining {title}",
                 "labTitle": "The lab on your machine",
-                "labFigure": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}}",
+                "labFigure": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}}",
                 "labMeta": "{services} services · {happy} normal cases · {unhappy} failure cases",
                 "labMore": "+ {count, plural, one {# case} other {# cases}}",
                 "labStart": "Start the setup",
@@ -2718,9 +2731,9 @@
                 "resetNote": "Bring this case's solution to your machine.",
                 "resetWarning": "Your file is not lost: the relay keeps it on the branch cua-toi-luu-{caseId} before it changes anything.",
                 "happyIntro": "The starting code is wrong in a few small places, the normal cases included. Run each case, see which check is still red, make a small fix in your file and run again until every case passes.",
-                "unhappyIntro": "Each case is a follow-up an interviewer would throw at you. Run it, see what is not right yet, edit your file and run it again until it passes. The next case opens when the one before it passes.",
-                "happyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the first failure case",
-                "unhappyProgress": "{green} / {total} cases pass{assisted, plural, =0 {} other { · # with help}} · the recap tells each case you pass",
+                "unhappyIntro": "Each case is a follow-up question from the StarCi mentor. Run it, see what is not right yet, edit your file and run it again until it passes. The next case opens when the one before it passes.",
+                "happyProgress": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}} · pass all {total} to open the first failure case",
+                "unhappyProgress": "{green}/{total} cases pass{assisted, plural, =0 {} other { · # with help}} · the recap tells each case you pass",
                 "timeline": {
                     "title": "What just happened",
                     "kind": {
@@ -2757,7 +2770,7 @@
                 "red": "Not passed",
                 "error": "Run failed",
                 "open": "Not run",
-                "locked": "Not open"
+                "locked": "Locked"
             },
             "copy": {
                 "copy": "Copy",
@@ -2769,7 +2782,7 @@
                 "conceptTitle": "What you built has a name",
                 "conceptNote": "The lesson held this name back until now, so you understood the mechanism before the term.",
                 "stepsTitle": "Each follow-up question, and what you did",
-                "stepsNote": "Each row is a follow-up question from the interviewer, the fix that answers it and what the user gains.",
+                "stepsNote": "Each row is a follow-up question from the StarCi mentor, the fix that answers it and what the user gains.",
                 "englishNote": "The small last line of each row is the English name, to search the docs with.",
                 "stepsEmpty": "This lesson has no case to look back on yet.",
                 "answerTitle": "Now you can answer the interview question",
@@ -2785,14 +2798,14 @@
                 "labCaption": "Submit once all {total} cases pass on their latest run"
             },
             "production": {
-                "title": "Your gift repos",
-                "lead": "Your code passed. Here is the StarCi standard of this lesson and the open-source repos that run the same idea for real users. Each repo gets its essence and a few sentences on how it is like or unlike your code; the code is in the repo.",
+                "title": "Repos to compare with",
+                "lead": "Your code passed. Here is the StarCi standard of this lesson and the open-source repos that run the same idea for real users. For each repo: the core idea and how it differs from your code.",
                 "standardTitle": "StarCi standard",
                 "soon": "coming soon",
                 "variantsLabel": "Languages and frameworks",
                 "stackLabel": "Tech stack",
                 "libsLabel": "Main packages",
-                "commandLabel": "Get the standard next to your lab",
+                "commandLabel": "Clone the standard beside your lab",
                 "reposTitle": "Real repos with the same idea",
                 "reposNote": "Each note is read from the files listed under it.",
                 "reposEmpty": "This lesson pins no repo yet.",
@@ -2813,7 +2826,7 @@
                 "unhappyAction": "Back to the failure cases",
                 "submitTitle": "{count, plural, one {# case has not passed yet} other {# cases have not passed yet}}",
                 "submitText": "The submission grades the normal cases and the failure cases alike. You can still read this page.",
-                "submitAction": "Back to the cases that have not passed"
+                "submitAction": "Back to the cases"
             },
             "hintFailure": {
                 "premiumTitle": "Hints need Premium",
@@ -2937,7 +2950,7 @@
             "seeMap": "See them on the map",
             "mapCluster": "Group",
             "mapStep": "Step {step}",
-            "mapCount": "{ready} / {total} ready",
+            "mapCount": "{ready}/{total} ready",
             "mapUnlocks": "Unlocks",
             "mapNone": "None",
             "mapOpen": "Open lesson",

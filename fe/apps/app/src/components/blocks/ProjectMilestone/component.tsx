@@ -76,7 +76,7 @@ const conceptBadgeOf = (concept: ConceptCardView, failingChip: string) => {
 const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAllSoon: boolean): ListRowData => {
     const { labels, table } = data
     const href = data.conceptHrefs[concept.id] ?? ""
-    const soonNote = !isAllSoon && concept.comingSoon ? labels.comingSoon.replace(/\.$/, "") : ""
+    const soonNote = !isAllSoon && concept.comingSoon ? labels.comingSoon : ""
     const badge = conceptBadgeOf(concept, table.failingChip)
     const about = [
         concept.kindLabel,
@@ -86,7 +86,6 @@ const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAl
         .join(" · ")
     const evidence = [
         badge === undefined ? concept.stateLabel : "",
-        soonNote,
         ...concept.chips.map(
             (chip) => `${chip.label}: ${(chip.mark === "" ? chip.state : chip.mark).toLocaleLowerCase("vi")}`,
         ),
@@ -98,7 +97,16 @@ const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAl
         title: concept.label,
         description: about,
         ...(badge === undefined ? {} : { badges: [badge] }),
-        ...(evidence === "" ? {} : { detail: <Text tone="muted">{evidence}</Text> }),
+        ...(evidence === "" && soonNote === ""
+            ? {}
+            : {
+                  detail: (
+                      <Stack gap="identity">
+                          {evidence === "" ? null : <Text tone="muted">{evidence}</Text>}
+                          {soonNote === "" ? null : <Text tone="muted">{soonNote}</Text>}
+                      </Stack>
+                  ),
+              }),
         ...(href === "" ? {} : { href }),
     }
 }
@@ -208,10 +216,15 @@ export const ProjectMilestoneBase = (props: ProjectMilestoneBaseProps) => {
         label: labels.crumbTrail,
         items: [{ id: "projects", label: labels.crumbRoot, href: labels.crumbRootHref }],
     }
+    const { fallbackTitle } = props.props.table
+    // A milestone without a name yet: the trail still ends at this page, by the kind of thing it is.
+    const fallbackHeader: PageHeaderContent = {
+        breadcrumbs: { ...trail, items: [...trail.items, { id: "milestone", label: fallbackTitle }] },
+        title: fallbackTitle,
+    }
     if (props.props.isNotFound || props.props.isLocked) {
         return (
-            // the title names what was asked for, so it does not repeat the one step of the trail
-            <Page measure="reading" header={{ breadcrumbs: trail, title: props.props.table.fallbackTitle }}>
+            <Page measure="reading" header={fallbackHeader}>
                 <EmptyNotice
                     scope="page"
                     isError
@@ -223,7 +236,7 @@ export const ProjectMilestoneBase = (props: ProjectMilestoneBaseProps) => {
     }
     if ("isError" in slot) {
         return (
-            <Page measure="reading" header={{ breadcrumbs: trail, title: labels.crumbRoot }}>
+            <Page measure="reading" header={fallbackHeader}>
                 <EmptyNotice
                     scope="page"
                     isError
@@ -256,7 +269,7 @@ export const ProjectMilestoneBase = (props: ProjectMilestoneBaseProps) => {
             meta: view.intro,
             status: <StateMark state={view.runState} label={view.stateLabel} />,
         }),
-        headerFallback: { breadcrumbs: trail, title: labels.crumbRoot },
+        headerFallback: fallbackHeader,
     })
     return (
         <Page measure="reading" isLoading={isLoading} header={header}>

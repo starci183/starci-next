@@ -33,16 +33,16 @@ export type HarnessDocsLabels = {
 type HarnessDocsScreenOn = { readonly retry: () => void; readonly search: (query: string) => void }
 
 type HarnessDocsScreenProps = {
-        readonly header: PageHeaderContent
-        readonly slot: DataSlot<ReadonlyArray<HarnessDocItemView>>
-        readonly placeholder: ReadonlyArray<HarnessDocItemView>
-        readonly slotLabels: SlotLabels
-        readonly labels: HarnessDocsLabels
-        readonly query: string
-        readonly backHref: string
-        readonly pageNotice: HarnessPageFailure | undefined
-        readonly pageEmpty: HarnessPageEmpty | undefined
-    }
+    readonly header: PageHeaderContent
+    readonly slot: DataSlot<ReadonlyArray<HarnessDocItemView>>
+    readonly placeholder: ReadonlyArray<HarnessDocItemView>
+    readonly slotLabels: SlotLabels
+    readonly labels: HarnessDocsLabels
+    readonly query: string
+    readonly backHref: string
+    readonly pageNotice: HarnessPageFailure | undefined
+    readonly pageEmpty: HarnessPageEmpty | undefined
+}
 
 /** The list of articles of part 3. */
 export type HarnessDocsScreen = {
@@ -68,19 +68,21 @@ export const useHarnessDocsScreen = (): HarnessDocsScreen => {
     const [query, setQuery] = useState("")
     const needle = query.trim().toLowerCase()
     useDocumentTitle(t("title"))
-    const slot = settledListSlot(mapSlot(slotOfSwr(read), (docs) =>
-        docs
-            .filter((doc) => needle === "" || `${doc.title} ${doc.summary}`.toLowerCase().includes(needle))
-            .map((doc): HarnessDocItemView => ({
-                slug: doc.slug,
-                title: doc.title.replaceAll("`", ""),
-                summary: doc.summary.replaceAll("`", ""),
-                href: harnessDocPath(doc.slug),
-            })),
-    ))
+    const slot = settledListSlot(
+        mapSlot(slotOfSwr(read), (docs) =>
+            docs
+                .filter((doc) => needle === "" || `${doc.title} ${doc.summary}`.toLowerCase().includes(needle))
+                .map((doc): HarnessDocItemView => ({
+                    slug: doc.slug,
+                    title: doc.title.replaceAll("`", ""),
+                    summary: doc.summary.replaceAll("`", ""),
+                    href: harnessDocPath(doc.slug),
+                })),
+        ),
+    )
     const labelsForSlot = slotLabels(t("empty"), { title: t("errorTitle"), text: t("errorText") })
     const back = { label: t("backToHub"), href: HARNESS_ROUTES.hub }
-    const notices = pageNoticesOf(slot, labelsForSlot, () => void read.mutate(), back, needle !== "")
+    const notices = pageNoticesOf(slot, labelsForSlot, t("emptyText"), () => void read.mutate(), back, needle !== "")
     return {
         props: {
             header: harnessHeaderOf(common, {

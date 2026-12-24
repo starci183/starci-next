@@ -12,10 +12,20 @@ type MilestonesCardProps = {
 /** One milestone as a row: its place in the order and name, the proved count, its state and a bar; the whole row a link. */
 const milestoneRowOf = (row: MilestoneRowView, index: number, label: string, isLoading: boolean): ListRowData => ({
     id: row.id,
-    title: `${index + 1}. ${row.title}`,
+    title: row.title,
+    leading: { position: index + 1 },
     description: row.chip.state === undefined ? `${row.meta} · ${row.chip.label}` : row.meta,
     ...(row.chip.state === undefined ? {} : { badges: [{ label: row.chip.label, state: row.chip.state }] }),
-    detail: <Meter label={label} isLabelHidden value={row.percent} maxValue={100} tone="informative" isLoading={isLoading} />,
+    detail: (
+        <Meter
+            label={label}
+            isLabelHidden
+            value={row.percent}
+            maxValue={100}
+            tone="informative"
+            isLoading={isLoading}
+        />
+    ),
     ...(row.href === "" ? {} : { href: row.href }),
 })
 

@@ -98,6 +98,11 @@ jobs:
     component: cli
     command: [node, be/dist/apps/cli/src/main.js, queues, prune]
     purpose: Nightly cleanup of completed and expired queue jobs across all databases.
+  accounts-announce-disabled:
+    schedule: "*/3 * * * *"
+    component: cli
+    command: [node, be/dist/apps/cli/src/main.js, account, announce-disabled]
+    purpose: Tells commerce, learning and career which accounts an operator disabled or let stand again, within five minutes; writes nothing when nothing changed.
 k3ses:
   next-app:
     vps: sv-hk-1

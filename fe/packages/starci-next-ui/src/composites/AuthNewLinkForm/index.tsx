@@ -1,4 +1,4 @@
-import { Alert, Button, Form, Input, Stack, type FormProps } from "@starci/grammar/common"
+import { Alert, Button, Form, Input, type FormProps } from "@starci/grammar/common"
 
 /** What a request for a new link came to: sent, or why it did not go. */
 export type AuthNewLinkNotice = {
@@ -41,22 +41,20 @@ export const AuthNewLinkForm = (props: AuthNewLinkFormProps) => {
     const { form } = props
     return (
         <Form label={form.submitLabel} validationBehavior="aria" isPending={form.isPending} onSubmit={props.onSubmit}>
-            <Stack gap="row">
-                <NewLinkNotice notice={form.notice} />
-                <Input
-                    id="auth-new-link-email"
-                    name="email"
-                    label={form.emailLabel}
-                    placeholder={form.emailPlaceholder}
-                    kind="email"
-                    isRequired
-                    isInvalid={form.emailError !== undefined}
-                    errorMessage={form.emailError}
-                />
-                <Button type="submit" variant="primary" width="fill" isPending={form.isPending}>
-                    {form.submitLabel}
-                </Button>
-            </Stack>
+            <NewLinkNotice notice={form.notice} />
+            <Input
+                id="auth-new-link-email"
+                name="email"
+                label={form.emailLabel}
+                placeholder={form.emailPlaceholder}
+                kind="email"
+                isRequired
+                isInvalid={form.emailError !== undefined}
+                errorMessage={form.emailError}
+            />
+            <Button type="submit" variant="primary" width="fill" isPending={form.isPending}>
+                {form.submitLabel}
+            </Button>
         </Form>
     )
 }

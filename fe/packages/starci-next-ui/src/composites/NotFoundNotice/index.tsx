@@ -21,6 +21,7 @@ export const NotFoundNotice = (props: NotFoundNoticeProps) => (
             media={{ systemPage: "not-found", illustration: { staticsKey: "illustrations/errors/not-found.png" } }}
             actionLabel={props.homeLabel}
             actionHref={props.homeHref}
+            actionEndArrow
         />
     </StaticsProvider>
 )

@@ -35,10 +35,10 @@ export type ProgressActivityEntry = {
 }
 
 type ProgressBlockViewFigures = {
-        readonly title: string
-        readonly items: ReadonlyArray<ProgressFigureView>
-        readonly link?: ProgressLinkView
-    }
+    readonly title: string
+    readonly items: ReadonlyArray<ProgressFigureView>
+    readonly link?: ProgressLinkView
+}
 
 /** A part of the page: its figures and lists, or null when its source could not be read. */
 export type ProgressBlockView = {
@@ -60,8 +60,9 @@ export type ProgressPageView = {
     readonly ribbon: ReadonlyArray<ProgressFigureView>
     readonly harness: ProgressBlockView | null
     readonly projects: ProgressBlockView | null
-    readonly practice: ProgressBlockView | null
-    readonly review: ProgressBlockView | null
+    /** The Practice and the Review part; undefined while the menu hides the part, null when its read failed. */
+    readonly practice: ProgressBlockView | null | undefined
+    readonly review: ProgressBlockView | null | undefined
     readonly activity: ReadonlyArray<ProgressActivityEntry>
     /** The answer of the closed activity row. */
     readonly activitySummary: string

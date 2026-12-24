@@ -13,7 +13,7 @@ import {
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { DeviceGlyph, DevicesConnectDialog, SlotView, StepBody, StepRows } from "@starci-next/ui"
+import { CodeText, DeviceGlyph, DevicesConnectDialog, SlotView, StepBody, StepRows } from "@starci-next/ui"
 import { slotFrameOf, type DeviceRow, type DevicesPairBaseProps } from "@/modules/types"
 
 interface DevicesBodyProps extends DevicesPairBaseProps {
@@ -174,7 +174,7 @@ const devicesGuideOf = (props: DevicesPairBaseProps, hasDevices: boolean): Reado
                         items={guide.errors.map((error) => ({
                             id: error.id,
                             term: error.title,
-                            description: error.note,
+                            description: <CodeText text={error.note} />,
                         }))}
                     />
                 </Section>
