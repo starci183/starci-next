@@ -22,6 +22,7 @@ const query1: TypedDocumentNode<HarnessTrialsQuery, HarnessTrialsQueryVariables>
                 testsGreen
                 shortcuts {
                     kind
+                    title
                     blocked
                 }
                 at

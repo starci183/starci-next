@@ -1,3 +1,4 @@
+import { accountStandingEntities } from "@modules/domain/account-standing"
 import { courseEntities } from "@modules/domain/course"
 import { careerEntities } from "@modules/domain/career"
 import { attemptEntities } from "@modules/domain/attempt"
@@ -20,6 +21,7 @@ import { httpSecurityEntities } from "@modules/platform/http-security"
 import { inboxEntities } from "@modules/platform/inbox"
 import { careerContentEntities } from "@modules/projections/career-content"
 import { careerEntitlementsEntities } from "@modules/projections/career-entitlements"
+import { disabledAccountsEntities } from "@modules/projections/disabled-accounts"
 import { learnerEntitlementsEntities } from "@modules/projections/learner-entitlements"
 import { lessonCatalogEntities } from "@modules/projections/lesson-catalog"
 import { practiceSummaryEntities } from "@modules/projections/practice-summary"
@@ -37,6 +39,7 @@ import type { EntityClass } from "./database.options"
 export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...identityEntities,
+    ...accountStandingEntities,
     ...profileEntities,
 ]
 
@@ -44,6 +47,7 @@ export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
 export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
+    ...disabledAccountsEntities,
     ...purchaseEntities,
     ...entitlementEntities,
 ]
@@ -52,6 +56,7 @@ export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
 export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
+    ...disabledAccountsEntities,
     ...learnerEntitlementsEntities,
     ...relayResultsEntities,
     ...pathEntities,
@@ -71,6 +76,7 @@ export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
 export const CAREER_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
+    ...disabledAccountsEntities,
     ...careerEntitlementsEntities,
     ...careerContentEntities,
     ...lessonCatalogEntities,

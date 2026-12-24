@@ -11,8 +11,8 @@ import {
 } from "@starci/seed"
 import { eachInOrder } from "@modules/platform/primitives"
 import { SeedError, SeedErrorCode } from "./errors/seed.error"
-import { SeedRefusal, type SeedSet, type StoreIdentity } from "./seed.contracts"
-import { InjectDatabaseSeedSets } from "./seed.decorators"
+import { SeedRefusal, type SeedFollowUp, type SeedSet, type StoreIdentity } from "./seed.contracts"
+import { InjectDatabaseSeedFollowUps, InjectDatabaseSeedSets } from "./seed.decorators"
 
 /** An export of no entry: its iterator is done at once. */
 const NO_ENTRIES: AsyncIterable<DataEntry> = {
@@ -60,7 +60,10 @@ export class DatabaseStore implements StoreAdapter {
     readonly kind = "database"
     readonly level = "logical"
 
-    constructor(@InjectDatabaseSeedSets() private readonly sets: ReadonlyArray<SeedSet>) {}
+    constructor(
+        @InjectDatabaseSeedSets() private readonly sets: ReadonlyArray<SeedSet>,
+        @InjectDatabaseSeedFollowUps() private readonly followUps: ReadonlyArray<SeedFollowUp>,
+    ) {}
 
     /** Lists the sets the store holds and what it does not do. */
     describe(): Promise<StoreDescription> {
@@ -93,7 +96,7 @@ export class DatabaseStore implements StoreAdapter {
 
     /**
      * Merges the entries into the sets, by natural key. A dry run only plans (nothing is written); mode `mirror` is allowed in a dry
-     * run alone, where it counts the keys the entries do not name as `removed`.
+     * run alone, where it counts the keys the entries do not name as `removed`. After the entries are written the follow-ups run once.
      */
     async import(entries: AsyncIterable<DataEntry>, options: ImportOptions): Promise<ImportReport> {
         if (options.mode === "mirror" && !options.dryRun) {
@@ -108,6 +111,7 @@ export class DatabaseStore implements StoreAdapter {
             tally.seen.add(entry.key)
             await this.take(entry, tally, options.dryRun)
         })
+        if (!options.dryRun) await eachInOrder(this.followUps, (followUp) => followUp.afterImport())
         const sets: Array<SetImport> = []
         const ordered = [...tallies].toSorted(([left], [right]) => byName(left, right))
         await eachInOrder(ordered, async ([name, tally]) => {

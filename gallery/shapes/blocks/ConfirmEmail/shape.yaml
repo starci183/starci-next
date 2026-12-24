@@ -1,0 +1,66 @@
+schema: 2
+kind: block
+title: Xác nhận email
+area: auth
+source: fe/apps/app/src/components/blocks/ConfirmEmail
+at: /sign-in/confirm
+parts:
+  ket-qua:
+    title: tiêu đề và câu kết quả
+  nut-dang-nhap:
+    title: nút Đăng nhập
+  xin-lien-ket-moi:
+    title: ô Email và nút Gửi liên kết mới
+shapes:
+  result:
+    title: Kết quả liên kết
+    has:
+      - ket-qua
+      - nut-dang-nhap
+    covers:
+      - đã xác nhận
+      - chưa xác nhận được lúc này
+      - đang xác nhận (vòng quay thay nút)
+    loading: false
+    data: auth/confirm-email-result
+  invalid:
+    title: Liên kết không còn hiệu lực
+    has:
+      - ket-qua
+      - xin-lien-ket-moi
+      - nut-dang-nhap
+    covers:
+      - liên kết đã dùng, hết hạn hoặc thiếu token
+    loading: false
+    data: auth/confirm-email-invalid
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:09.044Z
+      shots:
+        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
+        result.390: fb2364e306ffccd86f957afb6f3df3ab1fe7523cfbe419d67c1f00c6b5d7903e
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:34:31.157Z
+      shots:
+        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
+        result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:01.070Z
+      shots:
+        result.1440: 1942c8c5ba2b86c671e8d87ef2ce3ddc4317d5420833c1f52c7d060d1ca9ef2c
+        result.390: 10c38393e3a48a62a40a98479c4ddf9942cf34fa4cc2846556fcefba3697493a
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:59:51.206Z
+      shots:
+        result.1440: f1a76d9864e9f83c45adefc6d829167d824f3aef01a457dd3a33e5fea7b840cc
+        result.390: 25ac2e8feedac0466e623666289e4b00baa9a8711f7611a45339f775fa30973e
+        invalid.1440: 146f62a566f20118b505ba4b9d5142e5213ee00d3f248be0a83fc36ec15f2ba3
+        invalid.390: 21f6851306a567480977cffa243a2fb66b3a014b580602a6f02a1cf26228aafa
+      findings: []

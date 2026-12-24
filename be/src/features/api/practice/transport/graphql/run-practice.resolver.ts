@@ -9,7 +9,7 @@ import { toRunPracticeParams } from "./run-practice.mapper"
 import { toPracticeSubmissionType } from "./practice-view.mapper"
 
 @Resolver()
-/** GraphQL door of running a solution against the example; it needs a session, and Premium beyond the free problems of a pattern. */
+/** GraphQL door of running a solution against the example; it needs a session and no Premium. */
 export class RunPracticeResolver {
     constructor(@InjectCommandBus() private readonly commandBus: CommandBus) {}
 

@@ -23,7 +23,7 @@ export const CAREER_MESSAGES: MessageBundle = {
             "Bạn đã xem lời giải mẫu trước khi đạt Accepted ở một bài của nhóm này nên chưa nhận được kinh nghiệm.",
         "errors.CAREER_DEV_SEED_DISABLED": "Dữ liệu mẫu kinh nghiệm chỉ chạy được trong môi trường phát triển.",
         "lines.essentials.concept-proved":
-            "Áp dụng **<concept>** trong dự án <project> bằng **<language>**: tự viết test bắt được lỗi được gieo sẵn ở bài <lesson> (StarCi Bản chất).",
+            "Áp dụng **<concept>** trong dự án <project> bằng **<language>**: tự viết test bắt được lỗi được gieo sẵn ở bài <lesson> (StarCi Essentials).",
         "lines.projects.milestone":
             "Xây <project> bằng **<stack>**, áp dụng **<concepts>**; mỗi khái niệm có test hoặc luồng e2e chạy trong CI <ci>.",
         "lines.projects.deployed":

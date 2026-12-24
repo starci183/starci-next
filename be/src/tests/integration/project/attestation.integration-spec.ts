@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto"
 import { fakeIds } from "@starci/jest-preset"
-import { persistPremium, readCiRunAttestations, readServerNowMs } from "../../world/persistence.sql"
+import { persistPremium } from "../../fixtures/builders/commerce-ledger.builder"
+import { readCiRunAttestations, readServerNowMs } from "../../world/persistence.sql"
 import { projectModules, useProjectWorld, worldOidcTokenOf } from "../../world/project-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
@@ -46,7 +47,7 @@ describe("project CI attestation (integration)", () => {
     it("attests only a run whose token names the bound repository, its commit and its run, and keeps the rest practice", async () => {
         const learnerId = ids.next()
         await persistPremium(w.db(), learnerId)
-        const { project, ciSecret } = await w.projects().create({ learnerId, ...CREATE })
+        const { project, ciSecret } = await w.projects().create({ learnerId, ...CREATE, repoUrl: null })
 
         await deliver(ciSecret, project.id, "gh-1", worldOidcTokenOf("learner/clinic", "abc1234", "gh-1"))
         const bound = await w.repositories().set({ learnerId, projectId: project.id, repository: "learner/clinic" })
@@ -69,6 +70,7 @@ describe("project CI attestation (integration)", () => {
 
     it("binds only the learner's own project and refuses a repository that is not owner/name", async () => {
         const owner = ids.next()
+        await persistPremium(w.db(), owner)
         const { project } = await w.projects().create({ learnerId: owner, ...CREATE })
 
         await expect(

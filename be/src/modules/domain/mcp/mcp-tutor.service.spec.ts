@@ -2,10 +2,10 @@ import { Test } from "@nestjs/testing"
 import { mock } from "@starci/jest-preset"
 import { AttemptOpenerService } from "@modules/domain/attempt"
 import { LessonReadService, type LessonView } from "@modules/domain/lesson"
-import { McpErrorCode } from "./errors/mcp.error"
-import type { McpCatalog } from "./mcp.contracts"
+import { McpError, McpErrorCode } from "./errors/mcp.error"
+import type { McpCatalog, McpLesson } from "./mcp.contracts"
 import { MCP_OPTIONS } from "./mcp.decorators"
-import type { McpOptions } from "./mcp.options"
+import type { McpConfig } from "./mcp-config.mapper"
 import { McpHarnessService } from "./mcp-harness.service"
 import {
     MCP_RELAY_DEVICES,
@@ -14,8 +14,10 @@ import {
     type McpRelayFeed,
     type McpRelayRunEvent,
 } from "./mcp-relay.port"
+import type { McpLab } from "./mcp-lab.contracts"
+import { McpLabService } from "./mcp-lab.service"
 import { McpSourceService } from "./mcp-source.service"
-import { McpTutorService } from "./mcp-tutor.service"
+import { McpTutorService, type McpLessonAnswer } from "./mcp-tutor.service"
 import { McpVectorService } from "./mcp-vector.service"
 
 describe("McpTutorService", () => {
@@ -41,6 +43,7 @@ describe("McpTutorService", () => {
         const moduleRef = await Test.createTestingModule({
             providers: [
                 McpTutorService,
+                McpLabService,
                 { provide: LessonReadService, useValue: lessons },
                 { provide: McpSourceService, useValue: source },
                 { provide: McpVectorService, useValue: vectors },
@@ -173,7 +176,16 @@ const viewOf = (partial: Partial<LessonView> = {}): LessonView => ({
 
 const CATALOG: McpCatalog = {
     commit: "abc1234",
-    scenarios: [{ id: "dup", title: "Duplicate", fault: "send twice", invariant: "one-effect", guards: ["key"], command: "npm test" }],
+    scenarios: [
+        {
+            id: "dup",
+            title: "Duplicate",
+            fault: "send twice",
+            invariant: "one-effect",
+            guards: ["key"],
+            command: "npm test",
+        },
+    ],
     invariants: [
         { id: "open", name: "Open", statement: "Always open", where: "src/claim.ts:9", revealedBy: null },
         { id: "one-effect", name: "Once", statement: "One effect", where: "/etc/passwd:1", revealedBy: "dup" },
@@ -198,7 +210,8 @@ interface TutorSetup {
     readonly events?: ReadonlyArray<McpRelayRunEvent>
     readonly vectors?: Partial<McpVectorService>
     readonly devices?: Awaited<ReturnType<McpRelayDevices["devices"]>>
-    readonly options?: Partial<McpOptions>
+    readonly options?: Partial<McpConfig>
+    readonly labs?: Partial<McpLabService>
 }
 
 const buildTutor = async (setup: TutorSetup = {}) => {
@@ -214,6 +227,7 @@ const buildTutor = async (setup: TutorSetup = {}) => {
         keywordSearch: jest.fn().mockResolvedValue([]),
     })
     const vectors = mock<McpVectorService>({ isConfigured: false, ...setup.vectors })
+    const labs = mock<McpLabService>({ has: jest.fn().mockResolvedValue(false), ...setup.labs })
     const harness = mock<McpHarnessService>({
         search: jest.fn().mockResolvedValue({ mode: "keyword", fellBack: false, hits: [] }),
     })
@@ -225,10 +239,11 @@ const buildTutor = async (setup: TutorSetup = {}) => {
             body: { manifestId: "m-1", checks: [{ command: "starci-relay run signed" }] },
         }),
     })
-    const options: McpOptions = { tokenLimit: 5, publicUrl: null, embed: null, qdrant: null, ...setup.options }
+    const options: McpConfig = { tokenLimit: 5, publicUrl: null, embed: null, qdrant: null, ...setup.options }
     const moduleRef = await Test.createTestingModule({
         providers: [
             McpTutorService,
+            { provide: McpLabService, useValue: labs },
             { provide: LessonReadService, useValue: lessons },
             { provide: McpSourceService, useValue: source },
             { provide: McpVectorService, useValue: vectors },
@@ -240,6 +255,12 @@ const buildTutor = async (setup: TutorSetup = {}) => {
         ],
     }).compile()
     return { service: moduleRef.get(McpTutorService), lessons, source, vectors, harness, openers, devices, feed }
+}
+
+/** The answer as a lesson of the older store; a lab fails the test. */
+const lessonOnly = (answer: McpLessonAnswer): McpLesson => {
+    if (!("scenarios" in answer)) throw new McpError({ code: McpErrorCode.ScenarioUnknown })
+    return answer
 }
 
 const PREMIUM_REQUIRED = { code: McpErrorCode.PremiumRequired }
@@ -275,12 +296,18 @@ describe("McpTutorService connect info and lesson text", () => {
                 isPassed: false,
                 questions: [
                     { activityId: "opener.q1", firstCorrect: false, latestCorrect: true, isSolved: true, attempts: 2 },
-                    { activityId: "opener.q2", firstCorrect: false, latestCorrect: false, isSolved: false, attempts: 1 },
+                    {
+                        activityId: "opener.q2",
+                        firstCorrect: false,
+                        latestCorrect: false,
+                        isSolved: false,
+                        attempts: 1,
+                    },
                 ],
             },
         ])
 
-        const lesson = await service.lesson("learner-1", "outbox", "en", null)
+        const lesson = lessonOnly(await service.lesson("learner-1", "outbox", "en", null))
 
         expect(openers.scores).toHaveBeenCalledWith({ learnerId: "learner-1", lessonIds: ["outbox"] })
         expect(lessons.openerAnswers).toHaveBeenCalledWith({ id: "outbox", locale: "en", activityIds: ["opener.q1"] })
@@ -291,7 +318,7 @@ describe("McpTutorService connect info and lesson text", () => {
     it("reads neither scores nor runs for the apply part alone", async () => {
         const { service, openers, feed } = await buildTutor()
 
-        const lesson = await service.lesson("learner-1", "outbox", "en", "4-apply")
+        const lesson = lessonOnly(await service.lesson("learner-1", "outbox", "en", "4-apply"))
 
         expect(openers.scores).not.toHaveBeenCalled()
         expect(feed.runEvents).not.toHaveBeenCalled()
@@ -299,11 +326,16 @@ describe("McpTutorService connect info and lesson text", () => {
     })
 
     it("hides the hint of a scenario whose first relayed result is green", async () => {
-        const { service } = await buildTutor({ events: [eventOf({ kind: "check.result", checkId: "dup", passed: true })] })
+        const { service } = await buildTutor({
+            events: [eventOf({ kind: "check.result", checkId: "dup", passed: true })],
+        })
 
-        expect((await service.lesson("learner-1", "outbox", "en", "3-scenarios")).scenarios[0]?.hint).toBeNull()
+        const lesson = lessonOnly(await service.lesson("learner-1", "outbox", "en", "3-scenarios"))
+        expect(lesson.scenarios[0]?.hint).toBeNull()
     })
+})
 
+describe("McpTutorService sections", () => {
     it("answers a readable section by number and refuses a locked or missing one", async () => {
         const { service } = await buildTutor()
 
@@ -333,7 +365,9 @@ describe("McpTutorService source and search", () => {
         const essential = { ...essentialFixture(), lockedParts: [] }
         const { service, source } = await buildTutor({ view: viewOf({ essential }) })
 
-        await expect(service.readFile("learner-1", "outbox", "src/claim.ts", 1, 5)).resolves.toEqual({ path: "src/claim.ts" })
+        await expect(service.readFile("learner-1", "outbox", "src/claim.ts", 1, 5)).resolves.toEqual({
+            path: "src/claim.ts",
+        })
         await expect(service.listFiles("learner-1", "outbox")).resolves.toEqual({ files: [] })
         expect(source.read).toHaveBeenCalledWith("outbox", "src/claim.ts", 1, 5)
     })
@@ -345,7 +379,6 @@ describe("McpTutorService source and search", () => {
         const premium = await buildTutor({ view: viewOf({ essential: null, isPremium: true }) })
         await expect(premium.service.listFiles("learner-1", "outbox")).resolves.toEqual({ files: [] })
     })
-
 })
 
 describe("McpTutorService search", () => {
@@ -367,7 +400,10 @@ describe("McpTutorService search", () => {
             "claim",
         )
 
-        const down = await buildTutor({ view: open, vectors: { isConfigured: true, search: jest.fn().mockResolvedValue(null) } })
+        const down = await buildTutor({
+            view: open,
+            vectors: { isConfigured: true, search: jest.fn().mockResolvedValue(null) },
+        })
         await expect(down.service.searchCode("learner-1", "outbox", "claim", true)).resolves.toMatchObject({
             mode: "keyword",
             fellBack: true,
@@ -407,7 +443,9 @@ describe("McpTutorService search", () => {
 
 describe("McpTutorService scenarios and runs", () => {
     it("lists the public scenarios and only the invariants this learner revealed, hiding an unreadable place", async () => {
-        const { service } = await buildTutor({ events: [eventOf({ kind: "check.result", checkId: "dup", passed: false })] })
+        const { service } = await buildTutor({
+            events: [eventOf({ kind: "check.result", checkId: "dup", passed: false })],
+        })
 
         await expect(service.scenarios("learner-1", "outbox")).resolves.toEqual(CATALOG.scenarios)
         await expect(service.invariants("learner-1", "outbox")).resolves.toEqual([
@@ -420,8 +458,15 @@ describe("McpTutorService scenarios and runs", () => {
         const moduleRef = await Test.createTestingModule({
             providers: [
                 McpTutorService,
-                { provide: LessonReadService, useValue: mock<LessonReadService>({ find: jest.fn().mockResolvedValue(viewOf()) }) },
-                { provide: McpSourceService, useValue: mock<McpSourceService>({ catalog: jest.fn().mockResolvedValue(CATALOG) }) },
+                McpLabService,
+                {
+                    provide: LessonReadService,
+                    useValue: mock<LessonReadService>({ find: jest.fn().mockResolvedValue(viewOf()) }),
+                },
+                {
+                    provide: McpSourceService,
+                    useValue: mock<McpSourceService>({ catalog: jest.fn().mockResolvedValue(CATALOG) }),
+                },
                 { provide: McpVectorService, useValue: mock<McpVectorService>() },
                 { provide: McpHarnessService, useValue: mock<McpHarnessService>() },
                 { provide: AttemptOpenerService, useValue: mock<AttemptOpenerService>() },
@@ -447,10 +492,17 @@ describe("McpTutorService scenarios and runs", () => {
 
         await expect(service.myRuns("learner-1", "outbox")).resolves.toEqual([
             { runId: "run-2", scenario: "dup", passed: true, exitCode: 0, commit: "c2", at: "t2", log: null },
-            { runId: "run-1", scenario: "dup", passed: false, exitCode: 1, commit: "c1", at: "t1b", log: "first\nsecond" },
+            {
+                runId: "run-1",
+                scenario: "dup",
+                passed: false,
+                exitCode: 1,
+                commit: "c1",
+                at: "t1b",
+                log: "first\nsecond",
+            },
         ])
     })
-
 })
 
 describe("McpTutorService run requests", () => {
@@ -495,5 +547,87 @@ describe("McpTutorService run requests", () => {
             { learnerId: "learner-1", deviceId: "d2" },
             { lessonId: "outbox", scenarioId: "dup", guardsOff: [] },
         )
+    })
+})
+
+const LAB: McpLab = {
+    id: "saga",
+    version: "v1",
+    locale: "en",
+    title: "A lost refund",
+    description: "Where did the money go?",
+    outcomes: ["Give the money back"],
+    learnerFile: "checkout.ts",
+    services: [],
+    invariants: [],
+    currentCaseId: "u1",
+    cases: [],
+    sections: [{ n: 1, id: "opening", title: "A lost refund", body: "# A lost refund\n\nThe wallet is short." }],
+}
+const withLab = () =>
+    buildTutor({
+        labs: {
+            has: jest.fn().mockResolvedValue(true),
+            lab: jest.fn().mockResolvedValue(LAB),
+            scenarios: jest.fn().mockResolvedValue([
+                {
+                    id: "u1",
+                    title: "Refund",
+                    fault: "",
+                    invariant: null,
+                    guards: [],
+                    command: "starci-relay case run u1",
+                },
+            ]),
+        },
+    })
+
+describe("McpTutorService for a lesson with a live lab", () => {
+    it("reads the lab and never the older lesson store", async () => {
+        const { service, lessons } = await withLab()
+
+        await expect(service.lesson("learner-1", "saga", "en", null)).resolves.toBe(LAB)
+        await expect(service.outline("learner-1", "saga", "en")).resolves.toMatchObject({
+            title: "A lost refund",
+            sections: [{ n: 1, id: "opening", locked: false }],
+            isPremium: null,
+        })
+        await expect(service.section("learner-1", "saga", 1, "en")).resolves.toMatchObject({
+            body: LAB.sections[0]?.body,
+        })
+        expect(lessons.find).not.toHaveBeenCalled()
+    })
+
+    it("finds a page by keywords and says it fell back when semantic was asked", async () => {
+        const { service } = await withLab()
+
+        await expect(service.searchLesson("learner-1", "saga", "en", "wallet", true)).resolves.toMatchObject({
+            mode: "keyword",
+            fellBack: true,
+            hits: [{ path: "section/1", line: 3 }],
+        })
+    })
+
+    it("answers a run request with the command of the case, and refuses a case the lab does not have", async () => {
+        const { service, feed } = await withLab()
+
+        await expect(service.requestRun("learner-1", "saga", "u1", [])).resolves.toEqual({
+            delivered: false,
+            device: null,
+            command: "starci-relay case run u1",
+            manifestId: null,
+        })
+        await expect(service.requestRun("learner-1", "saga", "u9", [])).rejects.toMatchObject({
+            code: McpErrorCode.ScenarioUnknown,
+        })
+        expect(feed.scenarioManifest).not.toHaveBeenCalled()
+    })
+
+    it("refuses a page the lab does not have", async () => {
+        const { service } = await withLab()
+
+        await expect(service.section("learner-1", "saga", 9, "en")).rejects.toMatchObject({
+            code: McpErrorCode.SectionUnknown,
+        })
     })
 })

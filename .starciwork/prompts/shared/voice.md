@@ -2,7 +2,7 @@
 
 How every Vietnamese sentence of StarCi Next reads (and NIVO's, which links here): openings, address, which terms stay English,
 sentence shape, structure, tone. It narrows [vietnamese.md](vietnamese.md) and runs before its four skill passes. Structure and numbers
-stay with each part's `rules.md` and [numbers.md](numbers.md); this file never overrides them.
+stay with [essentials/README.md](../essentials/README.md) and [numbers.md](numbers.md); this file never overrides them.
 
 Two rules are the owner's own words and carry no mark:
 
@@ -110,7 +110,7 @@ là câu sáo; nó chỉ sống khi câu sau cụ thể.
 - Bài phí IPv4 (#39): hai câu cực ngắn, câu hai là "Con số nhỏ đến mức không ai để ý", rồi phép nhân ra hơn nghìn đô.
 - Bài Step Functions (#37): từ $250 xuống $3 "chỉ bằng cách đổi một chữ".
 
-Cách viết: con số trước, giải thích sau. Số phải đến từ dữ liệu thật của bài (với StarCi Next là `scenarios.yaml`).
+Cách viết: con số trước, giải thích sau. Số phải đến từ dữ liệu thật của bài (với StarCi Next là các lần chạy ca trong `starci-lab.yaml`).
 
 **c. Câu nói quen trong team.** Trích một câu ai cũng từng nghe ở công ty, rồi cho thấy cái giá của nó.
 
@@ -506,7 +506,7 @@ Khuôn:
 3. Một câu đếm: "Tổng cộng 25 lần so sánh cho 8 phần tử."
 4. Một câu phóng lên quy mô thật: "Với 1 triệu phần tử thì gần 500 tỷ."
 
-Với StarCi Next, bước 4 lấy từ `scenarios.yaml`, không tự nhân ra.
+Với StarCi Next, bước 4 lấy từ các lần chạy ca trong `starci-lab.yaml`, không tự nhân ra.
 
 ### 5.3 Bảng
 

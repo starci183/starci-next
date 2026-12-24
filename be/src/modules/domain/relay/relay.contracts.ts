@@ -60,3 +60,11 @@ export interface DevicePrincipal {
     /** The device id. */
     readonly deviceId: string
 }
+
+/** How many devices a learner may pair at once, as the pairing enforces it. */
+export interface RelayDeviceAllowance {
+    /** The devices the plan of the learner holds. */
+    readonly deviceLimit: number
+    /** The devices Premium holds. */
+    readonly premiumDeviceLimit: number
+}

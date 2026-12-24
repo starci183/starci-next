@@ -34,6 +34,14 @@
         "paramsJson": "string"
       },
       "version": 1
+    },
+    "project.run-accepted": {
+      "payload": {
+        "acceptedAt": "string",
+        "learnerId": "string",
+        "runRef": "string"
+      },
+      "version": 1
     }
   },
   "schema": "starci/event-contract",

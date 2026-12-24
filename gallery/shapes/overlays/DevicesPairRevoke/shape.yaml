@@ -1,0 +1,23 @@
+schema: 2
+kind: overlay
+title: Hỏi thu hồi máy
+area: devices
+source: fe/apps/app/src/components/blocks/DevicesPair
+at: /devices
+parts:
+  question:
+    title: câu hỏi và hậu quả
+  revoke:
+    title: nút Thu hồi máy
+  keep:
+    title: nút Giữ máy
+shapes:
+  confirm:
+    title: Hỏi trước khi thu hồi một máy
+    has:
+      - question
+      - revoke
+      - keep
+    data: devices/devices-pair-revoke-confirm
+considered: []
+review: null

@@ -5,6 +5,7 @@ import { PAYOS_ERROR_KINDS, PAYOS_MESSAGES, PayosModule } from "@modules/integra
 import { SEPAY_ERROR_KINDS, SEPAY_MESSAGES, SepayModule } from "@modules/integrations/sepay"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
+import { DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
 import type { CommerceWorkerOptions } from "../commerce-worker.options"
 
 /** The commerce area of commerce-worker: Premium entitlements, purchases and the two payment rails. */
@@ -12,6 +13,7 @@ export const commerceModules = (options: CommerceWorkerOptions): Array<DynamicMo
     PayosModule.register({ isGlobal: true, channel: options.payos }),
     SepayModule.register({ isGlobal: true, channel: options.sepay }),
     PurchaseModule.register({ isGlobal: true, ...options.purchase }),
+    DisabledAccountsProjectionModule.register({ isGlobal: true, database: "commerce" }),
     EntitlementModule.register({ isGlobal: true, ...options.entitlement }),
 ]
 

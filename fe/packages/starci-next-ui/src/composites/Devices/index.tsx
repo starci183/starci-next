@@ -12,12 +12,11 @@ import type { DevicesPairBaseProps } from "./types"
 
 export type {
     DeviceRow,
-    DevicesInstallGuide,
     DevicesLabels,
     DevicesPairBaseProps,
+    DevicesRelayGuide,
     DevicesRule,
-    DevicesTab,
-    TokenRow,
+    DevicesSummaries,
 } from "./types"
 
 interface DevicesConnectDialogProps {
@@ -25,15 +24,24 @@ interface DevicesConnectDialogProps {
     readonly on: DevicesPairBaseProps["on"]
 }
 
-interface DevicesCreateDialogProps {
-    readonly props: DevicesPairBaseProps["props"]
-    readonly on: DevicesPairBaseProps["on"]
+interface PlansActionProps {
+    readonly href: string | undefined
+    readonly label: string
 }
+
+/** The way to a plan with more machines; nothing when the reader has the largest one already. */
+const PlansAction = (props: PlansActionProps) =>
+    props.href === undefined ? null : (
+        <Button variant="primary" href={props.href}>
+            {props.label}
+        </Button>
+    )
 
 /** The connect dialog: the code from the terminal, then the machine it names and the confirm. */
 export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
     const { labels, dialog } = props.props
     const alertDescription = dialog.isLimit ? labels.limitText : undefined
+    const { plansHref } = props.props
     return (
         <Dialog
             isOpen={dialog.isOpen}
@@ -41,6 +49,24 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
             title={labels.dialogTitle}
             closeLabel={labels.closeLabel}
             size="sm"
+            footer={
+                <>
+                    <Button variant="border" onPress={() => props.on.openConnect(false)}>
+                        {labels.cancel}
+                    </Button>
+                    {dialog.isLimit ? (
+                        <PlansAction href={plansHref} label={labels.plansLabel} />
+                    ) : (
+                        <Button
+                            variant="primary"
+                            onPress={props.on.confirm}
+                            isPending={dialog.isReading || dialog.isConfirming}
+                        >
+                            {dialog.isConfirming ? labels.confirming : labels.confirm}
+                        </Button>
+                    )}
+                </>
+            }
         >
             <Stack gap="section">
                 <Input
@@ -50,12 +76,13 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                     placeholder={labels.codePlaceholder}
                     value={dialog.code}
                     onValueChange={props.on.changeCode}
-                    isInvalid={dialog.isCodeUnknown}
-                    errorMessage={dialog.isCodeUnknown ? labels.codeUnknown : undefined}
+                    isInvalid={dialog.codeProblem !== undefined}
+                    errorMessage={dialog.codeProblem}
                 />
                 {dialog.preview === undefined ? null : (
-                    <Section title={labels.previewName} headingLevel={3}>
+                    <Section ariaLabel={labels.dialogTitle}>
                         <Stack gap="inline">
+                            {dialog.isLimit ? null : <Text as="p">{labels.previewHint}</Text>}
                             <DescriptionList
                                 isDivided
                                 items={[
@@ -64,7 +91,6 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                                     { id: "expires", term: labels.previewExpires, description: dialog.preview.expires },
                                 ]}
                             />
-                            <Text tone="muted">{labels.previewHint}</Text>
                         </Stack>
                     </Section>
                 )}
@@ -75,62 +101,6 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                         description={alertDescription}
                     />
                 )}
-                {dialog.isLimit ? (
-                    <Button variant="primary" width="fill" href={props.props.plansHref}>
-                        {labels.plansLabel}
-                    </Button>
-                ) : (
-                    <Button
-                        variant="primary"
-                        width="fill"
-                        onPress={props.on.confirm}
-                        isDisabled={!dialog.canConfirm}
-                        isPending={dialog.isConfirming}
-                    >
-                        {dialog.isConfirming ? labels.confirming : labels.confirm}
-                    </Button>
-                )}
-                <Button variant="border" width="fill" onPress={() => props.on.openConnect(false)}>
-                    {labels.cancel}
-                </Button>
-            </Stack>
-        </Dialog>
-    )
-}
-
-/** The dialog that names a new MCP token. */
-export const DevicesCreateDialog = (props: DevicesCreateDialogProps) => {
-    const { labels, mcp } = props.props
-    return (
-        <Dialog
-            isOpen={mcp.isCreateOpen}
-            onOpenChange={props.on.openCreate}
-            title={labels.mcpCreateTitle}
-            closeLabel={labels.closeLabel}
-            size="sm"
-        >
-            <Stack gap="row">
-                <Input
-                    id="mcp-token-name"
-                    name="name"
-                    label={labels.mcpNameLabel}
-                    description={labels.mcpCreateHint}
-                    placeholder={labels.mcpNamePlaceholder}
-                    value={mcp.name}
-                    onValueChange={props.on.changeName}
-                />
-                <Button
-                    variant="primary"
-                    width="fill"
-                    onPress={props.on.createToken}
-                    isDisabled={mcp.name.trim() === ""}
-                    isPending={mcp.isCreating}
-                >
-                    {mcp.isCreating ? labels.mcpCreating : labels.mcpCreate}
-                </Button>
-                <Button variant="border" width="fill" onPress={() => props.on.openCreate(false)}>
-                    {labels.cancel}
-                </Button>
             </Stack>
         </Dialog>
     )

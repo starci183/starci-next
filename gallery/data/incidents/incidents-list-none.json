@@ -1,0 +1,30 @@
+{
+  "patch": {
+    "Incidents": [
+      [
+        "data.incidents.0.title",
+        "Khách bị trừ tiền hai lần"
+      ],
+      [
+        "data.incidents.0.topicTitle",
+        "Thanh toán"
+      ],
+      [
+        "data.incidents.1.title",
+        "Đơn treo mãi ở trạng thái chờ"
+      ],
+      [
+        "data.incidents.1.topicTitle",
+        "Đặt hàng"
+      ],
+      [
+        "data.incidents.2.title",
+        "Email xác nhận gửi ba lần"
+      ],
+      [
+        "data.incidents.2.topicTitle",
+        "Thông báo"
+      ]
+    ]
+  }
+}

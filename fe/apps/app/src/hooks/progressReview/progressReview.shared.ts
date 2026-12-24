@@ -1,6 +1,7 @@
+import { HIDDEN_SHARDS } from "@/hooks/hub"
 import type { LearnerProgress } from "@/hooks/swr"
 import { APP_ROUTES } from "@/modules/routes"
-import type { ProgressActivityEntry, ProgressBlockView } from "@/modules/types"
+import type { ProgressActivityEntry, ProgressBlockView, ProgressWaitingView } from "@/modules/types"
 import type { ProgressFormatter, ProgressTranslate } from "@/hooks/progressWords"
 
 type Review = NonNullable<LearnerProgress["review"]>
@@ -18,10 +19,13 @@ export const reviewOf = (t: ProgressTranslate, data: LearnerProgress["review"]):
     data === null
         ? null
         : {
+              summary: t("review.summary", { due: data.due }),
               lists: [],
               figures: {
                   title: t("review.title"),
-                  link: { label: t("review.open"), href: APP_ROUTES.review },
+                  ...(HIDDEN_SHARDS.has("review")
+                      ? {}
+                      : { link: { label: t("review.open"), href: APP_ROUTES.review } }),
                   items: [
                       dueFigureOf(t, data),
                       { id: "done", term: t("review.doneToday"), value: data.doneToday, unit: `/${data.goalDaily}` },
@@ -34,6 +38,16 @@ export const reviewOf = (t: ProgressTranslate, data: LearnerProgress["review"]):
                       { id: "longest", term: t("review.longest"), value: data.longestStreak },
                   ],
               },
+          }
+
+/** The cards due now, or null when none is due, the review numbers could not be read or home hides Review. */
+export const waitingOf = (t: ProgressTranslate, data: LearnerProgress["review"]): ProgressWaitingView | null =>
+    data === null || data.due === 0 || HIDDEN_SHARDS.has("review")
+        ? null
+        : {
+              title: t("waiting.review", { count: data.due }),
+              ...(data.overdue > 0 ? { description: t("waiting.overdue", { count: data.overdue }) } : {}),
+              href: APP_ROUTES.review,
           }
 
 /** The recent activity in words, newest first. */

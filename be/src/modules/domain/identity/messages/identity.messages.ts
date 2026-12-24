@@ -12,6 +12,7 @@ export const IDENTITY_MESSAGES: MessageBundle = {
         "errors.IDENTITY_EMAIL_NOT_CONFIRMED": "Hãy xác nhận email trước khi đăng nhập.",
         "errors.IDENTITY_PASSWORD_INVALID": "Mật khẩu cần ít nhất 8 ký tự và tối đa 72 byte.",
         "errors.IDENTITY_RESET_TOKEN_INVALID": "Liên kết không hợp lệ hoặc đã hết hạn.",
+        "errors.IDENTITY_ROLES_UNAVAILABLE": "Chưa kiểm tra được quyền của tài khoản. Hãy thử lại sau ít phút.",
     },
     en: {
         "errors.IDENTITY_UNAUTHENTICATED": "You need to sign in to do this.",
@@ -23,5 +24,6 @@ export const IDENTITY_MESSAGES: MessageBundle = {
         "errors.IDENTITY_EMAIL_NOT_CONFIRMED": "Confirm your email before signing in.",
         "errors.IDENTITY_PASSWORD_INVALID": "The password needs at least 8 characters and at most 72 bytes.",
         "errors.IDENTITY_RESET_TOKEN_INVALID": "The link is invalid or has expired.",
+        "errors.IDENTITY_ROLES_UNAVAILABLE": "Your account's role could not be checked. Try again in a few minutes.",
     },
 }

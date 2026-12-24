@@ -1,6 +1,5 @@
 import {
     Alert,
-    Badge,
     Button,
     Cluster,
     DataTable,
@@ -60,7 +59,9 @@ const Matrix = (props: MatrixProps) => {
                 renderCell={(row: LabMatrixRowView, column): ReactElement => {
                     if (column === "step") return <Text>{row.label}</Text>
                     const cell = row.cells.find((each) => each.id === `${row.id}-${column}`)
-                    return cell === undefined ? <Text>{""}</Text> : <InlineStatus state={cell.state} label={cell.stateLabel} />
+                    if (cell === undefined) return <Text>{""}</Text>
+                    if (cell.state === undefined) return <Text tone="muted">{cell.stateLabel}</Text>
+                    return <InlineStatus state={cell.state} label={cell.stateLabel} />
                 }}
             />
         </Section>
@@ -73,8 +74,8 @@ type SubmissionProps = { readonly submission: LabSubmissionView; readonly labels
 const Submission = (props: SubmissionProps) => {
     const { submission, labels } = props
     return (
-        <Stack gap="identity">
-            <Badge tone="muted">{labels.graded}</Badge>
+        <Stack gap="inline">
+            <Text tone="muted">{labels.graded}</Text>
             <Alert
                 tone={toneOf(submission.outcome)}
                 title={submission.title}
@@ -134,11 +135,12 @@ export const LabSubmit = (props: LabSubmitProps) => {
             <Confetti when={isPassed} />
             {/* The page's section head, drawn like every other section of a lesson (title.section 16 / 500, lessons.md "Type scale"). */}
             <Section title={labels.title} headingLevel={2}>
-                <Stack gap="inline">
-                    <Text tone="muted">{labels.note}</Text>
-                    {props.matrix === undefined ? null : <Matrix matrix={props.matrix} labels={labels} />}
+                <Text tone="muted">{labels.note}</Text>
+            </Section>
+            {props.matrix === undefined ? null : <Matrix matrix={props.matrix} labels={labels} />}
+            <Stack gap="row">
                     {submit.checks.length === 0 ? null : <Checks checks={submit.checks} labels={labels} />}
-                    <Cluster gap="identity" wrap align="center">
+                    <Cluster gap="inline" wrap align="center">
                             <Button
                                 variant={isPassed ? "border" : "primary"}
                                 isDisabled={submit.isDisabled}
@@ -153,9 +155,8 @@ export const LabSubmit = (props: LabSubmitProps) => {
                                 </Text>
                             )}
                         </Cluster>
-                        {props.submission === undefined ? null : <Submission submission={props.submission} labels={labels} />}
-                </Stack>
-            </Section>
+            </Stack>
+            {props.submission === undefined ? null : <Submission submission={props.submission} labels={labels} />}
         </Stack>
     )
 }

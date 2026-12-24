@@ -10,9 +10,11 @@ import {
     filesHashOf,
     groupedBy,
     harnessDocumentOf,
+    hiddenPathsOf,
     isSkippedPath,
     keyNeedsOf,
     localizedOf,
+    refuseHiddenTitles,
     stringsOf,
     textFileOf,
     textOf,
@@ -144,6 +146,8 @@ const buildOf = (
         return null
     }
     const live = entries.filter((entry) => !isSkippedPath(entry.path))
+    const hiddenPaths = hiddenPathsOf(live)
+    refuseHiddenTitles(base, stages, hiddenPaths, findings)
     const order = raw["order"]
     return {
         id,
@@ -162,10 +166,7 @@ const buildOf = (
             .filter((entry) => entry.path.startsWith("source/") || entry.path.startsWith("e2e/"))
             .map((entry) => ({ path: entry.path, text: entry.text }))
             .sort((a, b) => a.path.localeCompare(b.path)),
-        hiddenPaths: live
-            .filter((entry) => entry.path.startsWith("hidden/"))
-            .map((entry) => entry.path)
-            .sort((a, b) => a.localeCompare(b)),
+        hiddenPaths,
         contentHash: filesHashOf(live),
     }
 }

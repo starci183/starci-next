@@ -20,22 +20,20 @@ type ClozeProps = {
 /** The cloze checks: pick the hidden term among the choices; the check answers at once and calls no AI. */
 const Cloze = (props: ClozeProps) =>
     props.item.cloze.length === 0 ? null : (
-        <Stack gap="row">
+        <Stack gap="section">
             {props.item.cloze.map((each) => (
                 <Stack key={each.n} gap="inline">
                     <Select
                         label={each.label}
+                        placeholder={props.labels.clozeChoose}
                         options={each.choices.map((choice) => ({ id: choice, label: choice }))}
                         value={each.picked ?? null}
                         onValueChange={(choice) => {
                             if (choice !== null) props.onPick(each.n, choice)
                         }}
                     />
-                    {each.result === undefined ? null : (
-                        <Badge tone={each.result === "correct" ? "success" : "warning"} isDot>
-                            {each.result === "correct" ? props.labels.clozeCorrect : props.labels.clozeWrong}
-                        </Badge>
-                    )}
+                    {each.result === "correct" ? <Badge state="done">{props.labels.clozeCorrect}</Badge> : null}
+                    {each.result === "wrong" ? <Badge tone="warning">{props.labels.clozeWrong}</Badge> : null}
                 </Stack>
             ))}
         </Stack>
@@ -87,13 +85,13 @@ const Recall = (props: RecallProps) => {
                     <Button
                         variant="primary"
                         isPending={props.item.isFlipping}
-                        isDisabled={props.isLoading || (isRetrieval && props.item.note.trim() === "")}
+                        isDisabled={props.isLoading}
                         onPress={isRetrieval ? props.on.submitAnswer : props.on.flip}
                     >
                         {isRetrieval ? props.labels.revealRetrieval : props.labels.flip}
                     </Button>
                 )}
-                {isRetrieval ? null : <Text role="caption">{props.labels.spaceHint}</Text>}
+                {isRetrieval || props.labels.spaceHint === "" ? null : <Text role="caption">{props.labels.spaceHint}</Text>}
             </Cluster>
         </Stack>
     )
@@ -113,7 +111,7 @@ const ReviewItemBody = (props: ReviewItemCardProps) => {
     }
     if (props.item.back === undefined) {
         return (
-            <Stack gap="inline">
+            <Stack gap="section">
                 <Cloze item={props.item} labels={props.labels} onPick={props.on.pick} />
                 <Recall item={props.item} labels={props.labels} on={props.on} isLoading={props.isLoading} />
             </Stack>
@@ -126,12 +124,9 @@ const ReviewItemBody = (props: ReviewItemCardProps) => {
 export const ReviewItemCard = (props: ReviewItemCardProps) => (
     <SurfaceCard ariaLabel={props.item.question.replaceAll("`", "")} isLoading={props.isLoading}>
         <Stack gap="row">
-            <Cluster gap="inline" wrap align="center">
-                <Badge tone="muted">{props.item.sourceLine}</Badge>
-                <Text role="caption" isLoading={props.isLoading}>
-                    {props.item.kindLine}
-                </Text>
-            </Cluster>
+            <Text role="caption" isLoading={props.isLoading}>
+                {[props.item.sourceLine, props.item.kindLine].filter(Boolean).join(" · ")}
+            </Text>
             <Text as="p" role="label.item" isLoading={props.isLoading}>
                 {withInlineCode(props.item.question)}
             </Text>

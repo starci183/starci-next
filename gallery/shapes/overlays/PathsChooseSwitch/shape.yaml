@@ -1,0 +1,64 @@
+schema: 2
+kind: overlay
+title: Xác nhận đổi lộ trình
+area: paths
+source: fe/apps/app/src/components/blocks/PathsChoose
+at: /paths/choose
+parts:
+  question:
+    title: câu hỏi đổi sang lộ trình nêu tên
+  kept-note:
+    title: câu điều được giữ
+  switch-button:
+    title: nút Đổi lộ trình
+  keep-button:
+    title: nút Giữ lộ trình hiện tại
+  refusal:
+    title: cảnh báo lưu không thành
+shapes:
+  confirm:
+    title: Hỏi trước khi đổi
+    has:
+      - question
+      - kept-note
+      - switch-button
+      - keep-button
+    data: paths/paths-choose-switch-confirm
+  refused:
+    title: Đổi không thành
+    has:
+      - question
+      - kept-note
+      - refusal
+      - switch-button
+      - keep-button
+    data: paths/paths-choose-switch-refused
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:19.084Z
+      shots:
+        confirm.1440: 049ec4a6d861e62a1d1d6277f41cec71ca0c5762a63c3c6a458d54952701c0e7
+        confirm.390: ab14ed6cbcd8915a48670eda7b3a3b7a85ea646e47b376782afec53aa06459d5
+        refused.1440: fca6ee5b1033651197ce001e22d2465392c8ab08c06c41e504a8df68bf2bd3f8
+        refused.390: f27967ef9c2be64c9085f83348183db0e46aec408179f59e79c15294f3a3f6c0
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:56:36.751Z
+      shots:
+        confirm.1440: 049ec4a6d861e62a1d1d6277f41cec71ca0c5762a63c3c6a458d54952701c0e7
+        confirm.390: ab14ed6cbcd8915a48670eda7b3a3b7a85ea646e47b376782afec53aa06459d5
+        refused.1440: af4e6108417b89020cdfa1d9b3dc690f6b170f4e505e30aec20498aa8325281b
+        refused.390: f27967ef9c2be64c9085f83348183db0e46aec408179f59e79c15294f3a3f6c0
+      findings: []
+    - n: 3
+      at: 2026-12-23T09:57:39.384Z
+      shots:
+        confirm.1440: 3df8f5c987a3fccc6c07e94a9f8940946451058301017fe881088ea3f111aae0
+        confirm.390: a36ceb7c288534a1aa748d2039a5a4baaddded205edac7d7fed505c588991a60
+        refused.1440: e7facacef86d0f31c4a472fb2640a930dca8ca4b36465c50c7dbfe4f9b2b81fe
+        refused.390: 2a0590b935f425a7ce0acffa2d0c9a4907ecf04d4126f0ed4650eff52e63d9e4
+      findings: []

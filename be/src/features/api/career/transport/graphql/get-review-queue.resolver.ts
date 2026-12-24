@@ -1,6 +1,6 @@
 import { Args, Query, Resolver } from "@nestjs/graphql"
 import type { QueryBus } from "@nestjs/cqrs"
-import { CurrentPrincipal, type IdentityPrincipal } from "@modules/domain/identity"
+import { CurrentPrincipal, ReadsAccountRoles, type IdentityPrincipal } from "@modules/domain/identity"
 import { InjectQueryBus } from "@modules/platform/cqrs"
 import { GetReviewQueueQuery } from "../../application/get-review-queue.query"
 import { ReviewQueueInput } from "./dto/review-queue.input"
@@ -13,6 +13,7 @@ export class GetReviewQueueResolver {
     constructor(@InjectQueryBus() private readonly queryBus: QueryBus) {}
 
     /** Reads the pending items of the signer, oldest due first, with the count of each tab. */
+    @ReadsAccountRoles()
     @Query(() => ReviewQueueType, { name: "reviewQueue" })
     async reviewQueue(
         @CurrentPrincipal() identity: IdentityPrincipal,

@@ -1,0 +1,170 @@
+schema: 2
+kind: block
+title: Luyện code, danh mục pattern
+area: practice
+source: fe/apps/app/src/components/blocks/PracticeCatalog
+at: /practice
+parts:
+  title-counts:
+    title: tên trang và dòng số pattern, số bài
+  next-button:
+    title: nút Làm bài tiếp theo
+  patterns-title:
+    title: tiêu đề Các pattern
+  search:
+    title: ô tìm pattern
+  filters:
+    title: bộ lọc Tất cả, Đang làm, Chưa bắt đầu, Đã xong
+  pattern-rows:
+    title: hàng pattern mở được kèm nhãn Đang làm, Đã xong và thanh tiến độ (lần đầu chưa có thanh)
+  order-caption:
+    title: chú thích thứ tự nên học
+  readiness:
+    title: mục gập Sẵn sàng đi làm
+  grading:
+    title: mục gập Chấm bài thế nào
+  resume-row:
+    title: bài đang làm dở
+  resume-button:
+    title: nút Làm tiếp
+  start-button:
+    title: nút Bắt đầu với Mảng
+  first-visit-intro:
+    title: lời chào lần đầu
+  search-clear:
+    title: ô tìm kèm nút xoá chữ
+  no-match-text:
+    title: lời không khớp
+  clear-filters:
+    title: nút Xoá bộ lọc
+  title-free:
+    title: tên trang và dòng Miễn phí
+  empty-icon:
+    title: biểu tượng Luyện code
+  empty-line:
+    title: dòng Chưa có bài luyện nào
+  essentials-button:
+    title: nút Đi tới Essentials
+shapes:
+  patterns:
+    title: Danh sách pattern, không có bài dở
+    has:
+      - title-counts
+      - next-button
+      - patterns-title
+      - search
+      - filters
+      - pattern-rows
+      - order-caption
+      - readiness
+      - grading
+    loading: true
+    data: practice/practice-catalog-patterns
+  resume:
+    title: Có bài đang làm dở
+    has:
+      - title-counts
+      - resume-row
+      - resume-button
+      - patterns-title
+      - search
+      - filters
+      - pattern-rows
+      - order-caption
+      - readiness
+      - grading
+    data: practice/practice-catalog-resume
+  first-visit:
+    title: Lần đầu vào
+    has:
+      - title-counts
+      - start-button
+      - first-visit-intro
+      - patterns-title
+      - search
+      - pattern-rows
+      - order-caption
+      - readiness
+      - grading
+    data: practice/practice-catalog-first-visit
+  no-match:
+    title: Lọc không ra pattern nào
+    has:
+      - title-counts
+      - resume-row
+      - resume-button
+      - patterns-title
+      - search-clear
+      - filters
+      - no-match-text
+      - clear-filters
+      - readiness
+      - grading
+    data: practice/practice-catalog-no-match
+  none:
+    title: Chưa có pattern nào
+    has:
+      - title-free
+      - empty-icon
+      - empty-line
+      - essentials-button
+    data: practice/practice-catalog-none
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:45.066Z
+      shots:
+        patterns.1440: b0ddd76b21da520bd0532b7fb932ab7a2b92f6e33500fcff5da2130d091d0d9e
+        patterns.390: af4e30bc64dc2d3a56202d6d2756766842f629b4ebb132b587272c1a8b1b2160
+        resume.1440: 664e01806f204baa44b0ed73ecd9a9264073144c0967acf995bb0ed964da6d88
+        resume.390: a56ba1be71c23cf8f55b4046f8dc5ff4539be39cc0eb4d92193058b823f95b9f
+        first-visit.1440: 7b7576eb0283eae734c73ca55468c7de576feec0bd2f192bbca2778b92f93489
+        first-visit.390: 2e622dfa59fb7383d9f2a4813e24a56b171219a1471100e22af9fc767a765ae8
+        no-match.1440: b933dc8446d9153787d93d78c413308460360e76ddd9d893826daf289fa5cf50
+        no-match.390: 4324d81657d9f045ca6391e79bd3891ef42d93aa36043a1457b30af8c6806a58
+        none.1440: fd98aca82f44fb96c9181f01d0cbafe6ba4977458904bf28029659b9fbf7df85
+        none.390: a9d88b880961044ab6755b220fc03e924f612e822f9a45cf7b4d3d7c3aa05689
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:56:39.359Z
+      shots:
+        patterns.1440: 23b38ea02618b8acbfb56e0633c23450528fa778d2f59fe824dafb71ad8f64c8
+        patterns.390: 50fb670a1f3a36d391b03462205a2e075c9463f1891324ba64acfe4df57020cd
+        resume.1440: e70cbf38a373876818772e1c9bdea7083a0cce819e4bdc7e8d3eaec20b8ab026
+        resume.390: cba64f284717e75ccfb1706d8ce245112820f0ef769d614e0f8b0f5b30c60f5a
+        first-visit.1440: 81d1050ae6187c50b0643b8b9391ee10e8e1729817f43978dec318ba106910f7
+        first-visit.390: 1ac4b7f8ec0d16cd4637c5a2af762ce1d10c1e7acb9787718b438139bfece1c9
+        no-match.1440: 6e5a9441535c4742a08bf670e040d4aa4f3380bdff19892a16d942eb539cb5d2
+        no-match.390: c305be10a5ec7b4e376a42965454988803b8caa8ed8dd17fb94febb26e8c6d98
+        none.1440: fd98aca82f44fb96c9181f01d0cbafe6ba4977458904bf28029659b9fbf7df85
+        none.390: a9d88b880961044ab6755b220fc03e924f612e822f9a45cf7b4d3d7c3aa05689
+      findings:
+        - shape: no-match
+          law: contexts/ui/components/empty-state.md
+          says: Không khớp vẽ hai dòng chữ trong khi luật là một dòng trơn và các trang khác chỉ một dòng; đã
+            bỏ dòng gợi ý (nút giãn hết ngang điện thoại là của Grammar).
+          root: page
+          verdict: fixed
+        - shape: patterns
+          law: LAYOUT-7
+          says: Số bài Accepted đã ở đầu trang lại hiện lần nữa trên hàng Sẵn sàng đi làm; hàng gập nay nói
+            cách tính thay cho con số.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T09:57:42.343Z
+      shots:
+        patterns.1440: 1cb1eda6ab0cf4f82f0f01e159ae0cb235cd1843476aab709670f9d9e5df773a
+        patterns.390: 2fcc972fffe41213501af54b40bd2b2d0e5146abc1de90b6f76b5304aca610ca
+        resume.1440: f5876d98b0da4706da123fc051be43f4c2df58c522a9b25fda1a7831d738f464
+        resume.390: 3af3ea59f599992762147ab554f728341e28cf0b34ec4c15be1012e983cf14c6
+        first-visit.1440: 95addc1d5f27326fc971a5493823d40be19e05b094362e78eef1e7cd88ec3f20
+        first-visit.390: 9f9ea696d1c57e7332b4c80b605c8b4c9b66ab8681fef81f6840ce1054c0a339
+        no-match.1440: df614e026ee78c313270db18590fb3084b74b890d6663fe7dbe9f9b0400d7c76
+        no-match.390: 6022842887a9e90473bd32575c3945ff8e929bb2c61e6b1eaba07e4825703d14
+        none.1440: 5fac6cd199a5573a75af11f06655845a5bf04024430e599fee82b3c7ce1f7080
+        none.390: 7bd4ab7e0da84c7a002b04a73b84bf4e92c91a741eea954a01036486b4c464ef
+      findings: []

@@ -21,6 +21,8 @@ export interface ComparisonRow extends DataTableRow {
     readonly title: string
     readonly text: string
     readonly free: string
+    /** What a locked area still keeps open, said in place of the plain "locked". */
+    readonly freeText?: string
     readonly premium: string
 }
 
@@ -34,7 +36,8 @@ export interface FaqRow {
 /** The words the screen shows, resolved by the connected half. */
 export interface PremiumPlansLabels {
     readonly title: string
-    readonly meta: string
+    /** The plan the reader is on, or undefined while it is not known. */
+    readonly meta: string | undefined
     readonly compareTitle: string
     readonly compareLabel: string
     readonly areaColumn: string
@@ -56,6 +59,9 @@ export interface PremiumPlansLabels {
     readonly startingLabel: string
     readonly startUnavailable: string
     readonly signInLabel: string
+    readonly currentPlanTitle: string
+    readonly currentPlanFailed: string
+    readonly retry: string
 }
 
 /** Notice shown to a reader who already holds Premium. */
@@ -75,6 +81,8 @@ export interface PremiumPlansData {
     readonly isStartAvailable: boolean
     readonly failureText: string | undefined
     readonly notice: PremiumPlansNotice | undefined
+    /** Whether the read of the reader's own plan failed. */
+    readonly isEntitlementFailed: boolean
     readonly labels: PremiumPlansLabels
 }
 
@@ -82,6 +90,7 @@ export interface PremiumPlansData {
 export interface PremiumPlansHandlers {
     readonly selectPlan: (id: string) => void
     readonly retry: () => void
+    readonly retryEntitlement: () => void
     readonly start: () => void
     readonly signIn: () => void
 }

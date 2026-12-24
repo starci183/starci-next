@@ -21,7 +21,10 @@ export interface SetCourseLabChaosRequest extends CourseLabRequest {
 }
 
 /** A lab submission: the lab and what the learner supplies. */
-export interface SubmitCourseLabRequest extends CourseLabRequest, CourseLabSubmission {}
+export interface SubmitCourseLabRequest extends CourseLabRequest, CourseLabSubmission {
+    /** The learner's own access token, with which learning-api is asked for their cases. */
+    readonly accessToken: string
+}
 
 /** The pairing code a CLI claims: the six digits and the device it reports. */
 export interface ClaimRelayPairCodeRequest {

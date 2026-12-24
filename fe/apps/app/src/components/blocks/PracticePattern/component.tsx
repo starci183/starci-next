@@ -1,18 +1,15 @@
 import {
-    Badge,
     Button,
-    Cluster,
     EmptyNotice,
-    Grid,
     Page,
-    Progress,
     Section,
     Stack,
     Text,
     type ListRowData,
     type PageHeaderContent,
+    type InlineStatusState,
 } from "@starci/grammar/common"
-import { SlotView } from "@starci-next/ui"
+import { PracticeGlyph, SlotView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 interface PracticeProblemItem {
@@ -20,10 +17,9 @@ interface PracticeProblemItem {
     readonly position: number
     readonly title: string
     readonly difficulty: string
-    readonly difficultyTone: "success" | "warning" | "danger" | "neutral"
     readonly tags: ReadonlyArray<string>
     readonly status: string
-    readonly statusTone: "success" | "warning" | "muted"
+    readonly statusState: InlineStatusState | undefined
     readonly href: string
 }
 
@@ -40,8 +36,6 @@ interface PracticePatternLabels {
     readonly introTitle: string
     readonly listTitle: string
     readonly listLabel: string
-    readonly progressTitle: string
-    readonly progressLabel: string
     readonly nextTitle: string
     readonly emptyTitle: string
     readonly emptyText: string
@@ -61,11 +55,6 @@ interface PracticePatternHeader {
     readonly crumb: string
 }
 
-interface PracticePatternProgress {
-    readonly percent: number
-    readonly text: string
-}
-
 interface PracticePatternData {
     readonly header: PracticePatternHeader
     readonly slot: DataSlot<ReadonlyArray<PracticeProblemItem>>
@@ -74,7 +63,6 @@ interface PracticePatternData {
     readonly errorDescription: string
     readonly labels: PracticePatternLabels
     readonly intro: string
-    readonly progress: PracticePatternProgress
     readonly nextPattern: PracticeNextPatternView | null
 }
 
@@ -94,7 +82,7 @@ interface ProblemListProps {
     readonly isLoading: boolean
 }
 
-interface RailProps {
+interface NextPatternProps {
     readonly screen: PracticePatternData
     readonly isLoading: boolean
 }
@@ -104,82 +92,92 @@ const rowOf = (item: PracticeProblemItem): ListRowData => ({
     title: item.title,
     leading: { position: item.position },
     href: item.href,
-    badges: [{ label: item.status, tone: item.statusTone, isDot: true }],
-    description: (
-        <Cluster gap="inline" wrap align="center">
-            <Badge isDot tone={item.difficultyTone}>
-                {item.difficulty}
-            </Badge>
-            {item.tags.map((tag) => (
-                <Text key={tag} role="caption">
-                    {tag}
-                </Text>
-            ))}
-        </Cluster>
-    ),
+    ...(item.statusState === undefined ? {} : { badges: [{ label: item.status, state: item.statusState }] }),
+    description: [item.difficulty, ...item.tags].join(" · "),
 })
 
-const ProblemList = (props: ProblemListProps) => (
-    <Section
-        kind="list"
-        title={props.labels.listTitle}
-        headingLevel={2}
-        count={props.rows.length}
-        isLoading={props.isLoading}
-        items={props.rows.map((item) => rowOf(item))}
-        empty={
-            <EmptyNotice
-                message={props.labels.emptyTitle}
-                description={props.labels.emptyText}
-                actionLabel={props.labels.emptyAction}
-                actionHref={props.labels.catalogHref}
-                frame="frameless"
-            />
-        }
-    />
-)
+const ProblemList = (props: ProblemListProps) =>
+    props.rows.length === 0 ? (
+        <EmptyNotice
+            media={{ icon: PracticeGlyph }}
+            message={props.labels.emptyTitle}
+            description={props.labels.emptyText}
+            actionLabel={props.labels.emptyAction}
+            actionHref={props.labels.catalogHref}
+        />
+    ) : (
+        <Section
+            kind="list"
+            title={props.labels.listTitle}
+            headingLevel={2}
+            isLoading={props.isLoading}
+            items={props.rows.map((item) => rowOf(item))}
+            empty={null}
+        />
+    )
 
-const Rail = (props: RailProps) => {
-    const { labels, progress, nextPattern } = props.screen
+const NextPattern = (props: NextPatternProps) => {
+    const { labels, nextPattern } = props.screen
+    if (nextPattern === null) return null
     return (
-        <Stack gap="region">
-            <Section title={labels.progressTitle} headingLevel={2} isLoading={props.isLoading}>
-                <Stack gap="inline">
-                    <Progress label={labels.progressLabel} value={progress.percent} valueText={progress.text} />
-                    <Text tone="muted" isLoading={props.isLoading}>
-                        {progress.text}
-                    </Text>
-                </Stack>
-            </Section>
-            {nextPattern === null ? null : (
-                <Section
-                    kind="list"
-                    title={labels.nextTitle}
-                    headingLevel={2}
-                    isLoading={props.isLoading}
-                    items={[
-                        {
-                            id: "next-pattern",
-                            title: nextPattern.title,
-                            description: nextPattern.description,
-                            leading: { position: nextPattern.position },
-                            href: nextPattern.href,
-                        },
-                    ]}
-                    empty={nextPattern.title}
-                />
-            )}
-        </Stack>
+        <Section
+            kind="list"
+            title={labels.nextTitle}
+            headingLevel={2}
+            isLoading={props.isLoading}
+            items={[
+                {
+                    id: "next-pattern",
+                    title: nextPattern.title,
+                    description: nextPattern.description,
+                    leading: { position: nextPattern.position },
+                    href: nextPattern.href,
+                },
+            ]}
+            empty={null}
+        />
     )
 }
 
-/** Draws one pattern: header with accepted count, intro, problem list, and progress rail. */
+/** The read failed: the whole page says it once, with the way back to the list beside the retry. */
+const Unread = (props: PracticePatternBaseProps) => {
+    const { slot, slotLabels, labels, errorDescription } = props.props
+    const reason = "isError" in slot ? slot.reason : undefined
+    const back = { label: labels.emptyAction, href: labels.catalogHref }
+    if (reason === "missing") {
+        return (
+            <EmptyNotice
+                scope="page"
+                isError
+                reason={reason}
+                message={slotLabels.error}
+                description={errorDescription}
+                secondary={back}
+            />
+        )
+    }
+    return (
+        <EmptyNotice
+            scope="page"
+            isError
+            {...(reason === undefined ? {} : { reason })}
+            message={slotLabels.error}
+            description={errorDescription}
+            actionLabel={slotLabels.retry}
+            actionVariant="border"
+            onAction={props.on.retry}
+            secondary={back}
+        />
+    )
+}
+
+/** Draws one pattern in one reading column: header with the accepted count, intro, problem list, then the pattern that follows. */
 export const PracticePatternBase = (props: PracticePatternBaseProps) => {
-    const { header, labels, intro } = props.props
+    const { header, labels, intro, slot, slotLabels } = props.props
     const pageHeader: PageHeaderContent = {
         title: header.title,
         titleScale: "standard",
-        meta: header.meta,
+        meta: header.meta === "" ? undefined : header.meta,
         breadcrumbs: {
             label: labels.breadcrumbs,
             items: [
@@ -210,30 +208,27 @@ export const PracticePatternBase = (props: PracticePatternBaseProps) => {
         headerFallback: fallback,
     })
     return (
-        <Page header={resolvedHeader} isLoading={isLoading}>
-            <SlotView<ReadonlyArray<PracticeProblemItem>>
-                slot={props.props.slot}
-                placeholder={props.props.placeholder}
-                labels={props.props.slotLabels}
-                errorDescription={props.props.errorDescription}
-                onRetry={props.on.retry}
-                render={(rows, loading) => (
-                    <Grid
-                        kind="main-rail"
-                        primary={
-                            <Stack gap="region">
-                                {intro === "" ? null : (
-                                    <Section title={labels.introTitle} headingLevel={2} isLoading={loading}>
-                                        <Text as="p">{intro}</Text>
-                                    </Section>
-                                )}
-                                <ProblemList rows={rows} labels={labels} isLoading={loading} />
-                            </Stack>
-                        }
-                        rail={<Rail screen={props.props} isLoading={loading} />}
-                    />
-                )}
-            />
+        <Page measure="reading" header={resolvedHeader} isLoading={isLoading}>
+            {"isError" in slot ? (
+                <Unread props={props.props} on={props.on} />
+            ) : (
+                <SlotView<ReadonlyArray<PracticeProblemItem>>
+                    slot={slot}
+                    placeholder={props.props.placeholder}
+                    labels={slotLabels}
+                    render={(rows, loading) => (
+                        <Stack gap="region">
+                            {intro === "" ? null : (
+                                <Section title={labels.introTitle} headingLevel={2} isLoading={loading}>
+                                    <Text as="p">{intro}</Text>
+                                </Section>
+                            )}
+                            <ProblemList rows={rows} labels={labels} isLoading={loading} />
+                            <NextPattern screen={props.props} isLoading={loading} />
+                        </Stack>
+                    )}
+                />
+            )}
         </Page>
     )
 }

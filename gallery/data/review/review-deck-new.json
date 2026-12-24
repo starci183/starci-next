@@ -1,0 +1,46 @@
+{
+  "mock": {
+    "ReviewDeck": {
+      "data": {
+        "reviewDeck": {
+          "deck": {
+            "deckId": "abc",
+            "course": "1-fullstack-mastery",
+            "title": "Idempotency trong thanh toán",
+            "description": "Hai yêu cầu trùng nhau đến cùng lúc, máy chủ chỉ được trừ tiền một lần.",
+            "difficulty": "easy",
+            "cardCount": 3,
+            "added": false,
+            "track": [
+              "backend-fullstack"
+            ]
+          },
+          "sampleCards": [
+            {
+              "cardId": "c1",
+              "kind": "direct",
+              "question": "Hai request giống nhau đến cùng lúc thì bảng của bạn chặn bằng gì?"
+            },
+            {
+              "cardId": "c2",
+              "kind": "direct",
+              "question": "Vì sao một khoá idempotency phải được lưu trước khi trừ tiền?"
+            },
+            {
+              "cardId": "c3",
+              "kind": "cloze",
+              "question": "Khoá idempotency được giữ bằng một ràng buộc ___ trong cơ sở dữ liệu."
+            }
+          ],
+          "progress": {
+            "total": 3,
+            "learned": 0,
+            "remembering": 0,
+            "needsReview": 0
+          },
+          "estimatedNewPerDay": 3
+        }
+      }
+    }
+  }
+}

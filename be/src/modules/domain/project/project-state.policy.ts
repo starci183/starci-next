@@ -52,6 +52,8 @@ export interface ConceptStanding {
     readonly definition: ConceptDefinition
     /** Todo, practising or proved. */
     readonly state: ConceptState
+    /** Whether its lesson is still being written: it cannot be proved yet, so a milestone does not count it. */
+    readonly comingSoon: boolean
     /** The slots the concept can show, in order. */
     readonly slots: ReadonlyArray<SlotStanding>
 }
@@ -131,7 +133,7 @@ export const conceptStandingOf = (
         slots.find((candidate) => candidate.slot === slot)
     const proved = definition.requires.every((group) => groupMet(group.map((slot) => standingOf(slot))))
     const started = slots.some((standing) => standing.practice !== null || standing.proof !== null)
-    return { definition, state: conceptStateOf({ comingSoon, proved, started }), slots }
+    return { definition, state: conceptStateOf({ comingSoon, proved, started }), comingSoon, slots }
 }
 
 /** Where a milestone stands: done when every concept with a lesson is proved, in progress once any concept has results. */

@@ -1,0 +1,111 @@
+schema: 2
+kind: page
+title: Harness, bài hướng dẫn
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/use/[tool]/[guide]/page.tsx
+at: /harness/use/[tool]/[guide]
+workspace: "Bài đọc ba cột: danh sách bài, nội dung, mục lục và kết quả kiểm tra máy"
+parts:
+  head:
+    title: Đường dẫn, tiêu đề, bốn tab
+    why: Biết đang đọc bài nào
+    place: frame
+    was:
+      - s1
+  nav:
+    title: Danh sách hướng dẫn
+    why: Cột chọn của bài đang đọc
+    place: open
+    was:
+      - s2
+    actions:
+      - Mở bài khác
+  body:
+    title: Nội dung bài
+    why: Việc chính của trang
+    place: open
+    was:
+      - s3
+    actions:
+      - Sao chép lệnh
+  doctor:
+    title: Kết quả harness doctor
+    why: Điều kiện chưa đạt mở kèm cách sửa, rồi lệnh chạy lại
+    place: open
+    urgent: true
+    was:
+      - s5
+    actions:
+      - Sao chép lệnh
+      - Xem cách sửa
+  doctor-others:
+    title: Điều kiện còn lại
+    why: Đạt rồi thì chỉ cần biết số; thay cho công tắc Chỉ điều kiện chưa đạt
+    place: accordion
+    answer: 2 đã đạt, 1 chưa chạy
+  outline:
+    title: Trong bài này
+    why: Nhảy tới mục
+    place: open
+    was:
+      - s4
+    actions:
+      - Nhảy tới mục
+  tool:
+    title: Công cụ bạn dùng
+    why: Đổi để sang bài tương ứng
+    place: setting
+    answer: Claude Code
+    actions:
+      - Chọn công cụ
+shapes:
+  guide:
+    title: Bài hướng dẫn
+    has:
+      - head
+      - nav
+      - body
+      - doctor
+      - doctor-others
+      - outline
+      - tool
+    loading: true
+    at: /harness/use/claude/hooks
+    data: harness/harness-guide-guide
+considered:
+  - option: "Ba ngăn đọc một lần: danh sách hướng dẫn của công cụ, thân bài, mục lục kèm kết quả doctor;
+      lỗi chỉ hiện một thông báo."
+    chosen: false
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select (dropdown, chủ sản phẩm chốt ngày 24/11)."
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: giữ ba cột đọc, gấp điều kiện đã đạt"
+    chosen: true
+    why: Cột phụ ngắn lại và điều chưa đạt nổi lên
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:28.570Z
+      shots:
+        guide.1440: bdc335aa4d35c4893f138358972c207f4ec9af905b520ec87ddf781975f324d5
+        guide.390: 954126bc23eebab08328be7acc71399501279de56ac4fa0bbf8090edb9245596
+      findings:
+        - shape: guide
+          law: contexts/ui/content.md
+          says: Mục "Thêm hook" không có bước thêm hook nào mà đã bảo kiểm tra "hook vừa thêm"; đã sửa câu
+            trong dữ liệu mẫu và chụp lại.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-23T09:57:37.230Z
+      shots:
+        guide.1440: e0c18ab00ca5d45cab9517352540164fa0a04faa1acd900a50199e906e752a31
+        guide.390: 0e34ee882e89ff94c3a31938e83a939d5b6cd64992907403089a2d46c4208546
+      findings:
+        - shape: guide
+          law: contexts/ui/content.md
+          says: "Ở 390, ô \"Lệnh kiểm tra\" cắt giữa lệnh thành \"starci-relay harness doctor --t…l claude\", người đọc không thấy đủ lệnh mình sẽ chạy."
+          root: grammar
+          verdict: kept
+          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."

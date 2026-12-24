@@ -64,9 +64,12 @@ export const CourseCaseLoop = (props: CourseCaseLoopProps) => {
                 the count is one caption meta line and the accordion keeps the full name as its accessible label. A view shows at most four
                 type levels: page title, case title (title.section 16/500), part (label.item 14/500), body (14/400). */}
             <Stack gap="inline">
-                <Text as="p" role="caption" tone="muted" isLoading={props.isLoading === true}>
-                    {labels.countLine}
-                </Text>
+                {/* The line under the list says the count with what it unlocks; the count stands here only without it. */}
+                {view.progress === "" ? (
+                    <Text as="p" role="caption" tone="muted" isLoading={props.isLoading === true}>
+                        {labels.countLine}
+                    </Text>
+                ) : null}
                 {view.cases.length === 0 ? (
                     <Text as="p" tone="muted">
                         {labels.empty}
@@ -83,16 +86,14 @@ export const CourseCaseLoop = (props: CourseCaseLoopProps) => {
                         items={view.cases.map((row, index) => ({
                             id: row.id,
                             title: (
-                                // The number and the title at the start, the state at the end, just before HeroUI's caret.
-                                <Cluster gap="row" align="center" justify="between" wrap={false}>
-                                    <Cluster gap="inline" align="center" wrap={false}>
-                                        {/* A number is always the round 20, drawn as Grammar's step tile so its numeral matches the parts' numbers; the plate's tone is the case's state. */}
-                                        <IconTile step={index + 1} tone={TONE_OF[row.status]} {...ITEM_TILE} />
-                                        <Text role="title.section">{row.title}</Text>
-                                    </Cluster>
-                                    {statusOf(row)}
+                                <Cluster gap="inline" align="center" wrap={false}>
+                                    {/* A number is always the round 20, drawn as Grammar's step tile so its numeral matches the parts' numbers; the plate's tone is the case's state. */}
+                                    <IconTile step={index + 1} tone={TONE_OF[row.status]} {...ITEM_TILE} />
+                                    <Text role="title.section">{row.title}</Text>
                                 </Cluster>
                             ),
+                            // The state stands at the row's end, and under the title when both do not fit.
+                            summary: statusOf(row),
                             content:
                                 row.isSelected && view.selected !== undefined ? (
                                     <CaseDetail detail={view.selected} labels={labels} onHint={props.onHint} onSolution={props.onSolution} onPredict={props.onPredict} />

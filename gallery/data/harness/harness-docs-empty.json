@@ -1,0 +1,36 @@
+{
+  "mock": {
+    "HarnessDocs": {
+      "data": {
+        "harnessDocs": [
+          {
+            "slug": "ban-chat-llm",
+            "order": 1,
+            "title": "Bản chất của LLM",
+            "summary": "Mô hình đoán token tiếp theo, không nhớ gì giữa các lượt."
+          },
+          {
+            "slug": "vong-lap-agent",
+            "order": 2,
+            "title": "Vòng lặp của một agent",
+            "summary": "Gọi mô hình, chạy công cụ, đưa kết quả lại."
+          },
+          {
+            "slug": "context",
+            "order": 3,
+            "title": "Context là tài nguyên",
+            "summary": "Cái gì vào context quyết định agent làm đúng hay sai."
+          }
+        ]
+      }
+    }
+  },
+  "patch": {
+    "HarnessDocs": [
+      [
+        "data.harnessDocs",
+        []
+      ]
+    ]
+  }
+}

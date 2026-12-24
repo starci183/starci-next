@@ -252,7 +252,7 @@ environments:
         qdrant: 3297
       dirs: [relay-dev]
       # The dev tunnel (PROJECT-STACKS-15): the product is opened on public hosts of the machine's `nivo-dev` tunnel (the hosts nivo-lite routes there stay untouched).
-      # `app` and `api` both enter through the dev ingress (Caddyfile), which routes `/auth/*`, `/graphql/*`, `/webhooks/*`, `/mcp`, `/socket.io/*` and `/api/relay/*`
+      # `app` and `api` both enter through the dev ingress (Caddyfile), which routes `/auth/*`, `/graphql/*`, `/webhooks/*`, `/api/lessons/*`, `/probe-sink/*`, `/mcp`, `/socket.io/*` and `/api/relay/*`
       # to the owning API service and everything else to the Next app.
       # `stack up --execute` adds the ingress rules to ~/.cloudflared/nivo-dev.yml and the DNS records.
       tunnel:
@@ -317,6 +317,7 @@ environments:
             HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
             MCP_PUBLIC_URL: "https://starci-next-api-dev.starci.org/mcp"
             AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
+            AUTH_JWKS_URL: "http://localhost:${port.identity-api}/auth/jwks"
             AUTH_JWT_AUDIENCE: starci-next
             STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
             STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
@@ -382,6 +383,7 @@ environments:
             COMMERCE_DB_ACQUIRE_TIMEOUT: 10s
             HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
             AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
+            AUTH_JWKS_URL: "http://localhost:${port.identity-api}/auth/jwks"
             AUTH_JWT_AUDIENCE: starci-next
             PAYOS_CLIENT_ID: sandbox-placeholder-payos-client-id
             SEPAY_MERCHANT_ID: sandbox-placeholder-sepay-merchant-id
@@ -415,7 +417,7 @@ environments:
           argv: [node, dist/apps/learning-worker/src/main.js]
           cwd: be
           serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/learning-worker/src/main.js]}
-          files: [OPENROUTER_API_KEY, AI_API_KEY]
+          files: [AI_API_KEY]
           env:
             NODE_ENV: development
             CORE_DB_SCHEMA: public
@@ -425,7 +427,6 @@ environments:
             BUS_NATS_SERVERS: "nats://127.0.0.1:${port.nats}"
             QUEUE_REDIS_HOST: 127.0.0.1
             QUEUE_REDIS_PORT: "${port.redis}"
-            AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
             QDRANT_URL: "http://127.0.0.1:${port.qdrant}"
             QDRANT_VECTOR_SIZE: "1024"
             MCP_EMBED_URL: "https://embed.starci.org/v1"
@@ -435,7 +436,7 @@ environments:
           cwd: be
           serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/career-api/src/main.js]}
           port: career-api
-          files: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
+          files: [OPENROUTER_API_KEY, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
           env:
             NODE_ENV: development
             PORT: "${port.career-api}"
@@ -444,11 +445,13 @@ environments:
             CAREER_DB_ACQUIRE_TIMEOUT: 10s
             HTTP_SECURITY_ALLOWED_ORIGINS: "https://starci-next-app-dev.starci.org,https://starci-next-dev.starci.org,http://localhost:${port.app},http://localhost:${port.landing},http://localhost:${port.ingress}"
             AUTH_JWT_ISSUER: "https://starci-next-api-dev.starci.org"
+            AUTH_JWKS_URI: "http://localhost:${port.identity-api}/auth/jwks"
             AUTH_JWT_AUDIENCE: starci-next
             STORAGE_ENDPOINT: "http://127.0.0.1:${port.storage}"
             STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
             STORAGE_REGION: us-east-1
             STORAGE_BUCKET: starci-next-dev
+            AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
             REALTIME_HUB: memory
             RELAY_MANIFEST_SIGNING_KEY_FILE: "${data}/relay-dev/manifest-signing.pem"
             HTTP_SECURITY_RATE_DEFAULT_LIMIT: "20000"
@@ -459,7 +462,7 @@ environments:
           argv: [node, dist/apps/career-worker/src/main.js]
           cwd: be
           serve: {build: {argv: [npm, run, build:be], cwd: .}, argv: [node, dist/apps/career-worker/src/main.js]}
-          files: [STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
+          files: [OPENROUTER_API_KEY, STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY]
           env:
             NODE_ENV: development
             CAREER_DB_SCHEMA: career
@@ -473,6 +476,7 @@ environments:
             STORAGE_PUBLIC_URL: "https://starci-next-minio-dev.starci.org"
             STORAGE_REGION: us-east-1
             STORAGE_BUCKET: starci-next-dev
+            AI_GATEWAY_MODEL: deepseek/deepseek-v4.1-flash
         - name: app
           # Run straight in the app folder (turbo strips undeclared env such as PORT from its tasks). The browser calls the API origin directly (NEXT_PUBLIC_API_URL, or the local ingress on localhost),
           # so this server proxies nothing to the back end. The stack serves the built app (`next build`, then `next start`); `next dev` runs only under `stack up --watch`.

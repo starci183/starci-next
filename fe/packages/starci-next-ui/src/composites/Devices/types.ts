@@ -1,25 +1,12 @@
 import type { DataSlot, SlotLabels } from "../SlotView"
 import type { DevicesPairStep } from "../StepRows"
 
-/** The two views of the page: the paired machines, and the MCP access of Claude Code and Codex. */
-export const DEVICES_TABS = ["devices", "mcp"] as const
-/** One view per member of {@link DEVICES_TABS}. */
-export type DevicesTab = (typeof DEVICES_TABS)[number]
-
 /** One paired device, already in words. */
 export type DeviceRow = {
     readonly id: string
     readonly name: string
     readonly detail: string
     readonly isOnline: boolean
-    readonly isRevoking: boolean
-}
-
-/** One MCP token, already in words. */
-export type TokenRow = {
-    readonly id: string
-    readonly name: string
-    readonly detail: string
     readonly isRevoking: boolean
 }
 
@@ -34,24 +21,26 @@ export type DevicesRule = {
 /** One common error of the install, with what to do. */
 export type DevicesInstallError = { readonly id: string; readonly title: string; readonly note: string }
 
-/** The guide "Cai StarCi Relay": the steps with their commands, then the common errors. */
-export type DevicesInstallGuide = {
-    readonly steps: ReadonlyArray<DevicesPairStep>
+/** What follows the three pairing steps: the tasks of a machine that has StarCi Relay, then the common errors of the install. */
+export type DevicesRelayGuide = {
+    readonly tasks: ReadonlyArray<DevicesPairStep>
     readonly errors: ReadonlyArray<DevicesInstallError>
 }
-
-/** One command the learner pastes into a tool, with the tool's name. */
-export type McpCommand = { readonly id: string; readonly label: string; readonly command: string }
 
 /** The pending pairing the learner is about to confirm, in words. */
 export type DevicePreview = { readonly name: string; readonly system: string; readonly expires: string }
 
+/** What each closed row of the screen answers, in words. */
+export type DevicesSummaries = {
+    readonly connectMore: string
+    readonly tasks: string
+    readonly errors: string
+    readonly rules: string
+}
+
 /** The fixed words of the screen. */
 export type DevicesLabels = {
     readonly pageTitle: string
-    readonly devicesTab: string
-    readonly mcpTab: string
-    readonly tabsLabel: string
     readonly connect: string
     readonly connectNewTitle: string
     readonly pairedTitle: string
@@ -60,16 +49,21 @@ export type DevicesLabels = {
     readonly online: string
     readonly offline: string
     readonly revoke: string
+    readonly revokeTitle: (name: string) => string
+    readonly revokeText: string
+    readonly revokeConfirm: string
+    readonly revokeKeep: string
     readonly rulesTitle: string
-    readonly installTitle: string
+    readonly tasksTitle: string
     readonly installErrorsTitle: string
+    readonly guideLabel: string
+    readonly connectMoreTitle: string
     readonly allowed: string
     readonly denied: string
     readonly closeLabel: string
     readonly dialogTitle: string
     readonly codeLabel: string
     readonly codePlaceholder: string
-    readonly codeUnknown: string
     readonly previewName: string
     readonly previewSystem: string
     readonly previewExpires: string
@@ -78,21 +72,13 @@ export type DevicesLabels = {
     readonly confirming: string
     readonly cancel: string
     readonly limitTitle: string
-    readonly limitText: string
+    /** What to do about a full plan; absent while the server has not said the limits. */
+    readonly limitText: string | undefined
     readonly plansLabel: string
-    readonly mcpAskTitle: string
-    readonly mcpAskText: string
-    readonly mcpTokensTitle: string
-    readonly mcpTokensEmpty: string
-    readonly mcpCreate: string
-    readonly mcpCreateTitle: string
-    readonly mcpCreateHint: string
-    readonly mcpNameLabel: string
-    readonly mcpNamePlaceholder: string
-    readonly mcpCreating: string
-    readonly mcpCreatedTitle: string
-    readonly mcpCreatedHint: string
-    readonly mcpDismiss: string
+    /** The row that leads to the page holding the MCP address, the access tokens and the commands. */
+    readonly connectAiTitle: string
+    readonly connectAiText: string
+    readonly connectAiAction: string
     readonly copy: string
     readonly copied: string
     readonly copyFailed: string
@@ -103,42 +89,25 @@ export type ConnectDialogView = {
     readonly isOpen: boolean
     readonly code: string
     readonly preview: DevicePreview | undefined
-    readonly isCodeUnknown: boolean
-    readonly canConfirm: boolean
+    /** What is wrong with the code, said on its field: not whole yet, or no pairing has it. */
+    readonly codeProblem: string | undefined
+    /** The machine behind the code is being read. */
+    readonly isReading: boolean
     readonly isConfirming: boolean
     /** The words of a refused confirm, or empty. */
     readonly notice: string
     readonly isLimit: boolean
 }
 
-/** What the MCP tab holds. */
-export type McpView = {
-    readonly commands: ReadonlyArray<McpCommand>
-    readonly tokens: DataSlot<ReadonlyArray<TokenRow>>
-    readonly placeholder: ReadonlyArray<TokenRow>
-    readonly caption: string
-    readonly isCreateOpen: boolean
-    readonly name: string
-    readonly isCreating: boolean
-    /** The secret of the token just created, or undefined. */
-    readonly createdSecret: string | undefined
-    /** The words of a refused step, or empty. */
-    readonly notice: string
-}
-
 type DevicesPairBasePropsOn = {
-        readonly selectTab: (tab: DevicesTab) => void
         readonly openConnect: (isOpen: boolean) => void
         readonly changeCode: (value: string) => void
         readonly confirm: () => void
-        readonly revoke: (id: string) => void
+        /** Asks before this machine is revoked. */
+        readonly askRevoke: (id: string) => void
+        readonly cancelRevoke: () => void
+        readonly confirmRevoke: () => void
         readonly retry: () => void
-        readonly openCreate: (isOpen: boolean) => void
-        readonly changeName: (value: string) => void
-        readonly createToken: () => void
-        readonly revokeToken: (id: string) => void
-        readonly dismissCreated: () => void
-        readonly retryTokens: () => void
     }
 
 type DevicesPairBasePropsProps = {
@@ -146,21 +115,26 @@ type DevicesPairBasePropsProps = {
         readonly slotLabels: SlotLabels
         /** The sentence under the failure notice of the machines read. */
         readonly errorText: string
-        readonly tab: DevicesTab
-        /** The tab counts: paired machines (from the read) and MCP tokens (undefined until read). */
-        readonly mcpCount: number | undefined
-        /** The line under the title: the machines used, the plan and what the CLI does. */
+        /** The line under the title: the machines used, the plan and what the CLI does; with no place left, why and what to do. */
         readonly meta: (deviceCount: number | undefined) => string
-        /** The words under the machine list: how many places are left, and what Premium adds. */
-        readonly caption: (deviceCount: number) => string
+        /** The words under the machine list: how many places are left, and what Premium adds; none until the server said the limits, and none when no place is left. */
+        readonly caption: (deviceCount: number) => string | undefined
+        /** Why the connect command is off: the plan holds no further machine and the server refuses one more. Undefined while a place is left. */
+        readonly fullReason: (deviceCount: number) => string | undefined
         readonly steps: ReadonlyArray<DevicesPairStep>
-        readonly install: DevicesInstallGuide
+        readonly guide: DevicesRelayGuide
         readonly rules: ReadonlyArray<DevicesRule>
+        readonly summaries: DevicesSummaries
         readonly devices: DataSlot<ReadonlyArray<DeviceRow>>
         readonly placeholder: ReadonlyArray<DeviceRow>
         readonly dialog: ConnectDialogView
-        readonly plansHref: string
-        readonly mcp: McpView
+        /** The name of the machine the learner is about to revoke, while the question is on screen. */
+        readonly revokingName: string | undefined
+        /** Which machine could not be revoked, in words. */
+        readonly revokeIssue: string | undefined
+        /** The way to a larger plan; absent when the learner already holds the largest. */
+        readonly plansHref: string | undefined
+        readonly connectAiHref: string
     }
 
 /** Props for {@link DevicesPairBase}. */

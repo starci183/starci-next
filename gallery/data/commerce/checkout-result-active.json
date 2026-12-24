@@ -1,0 +1,17 @@
+{
+  "mock": {
+    "PremiumOrder": {
+      "data": {
+        "premiumOrder": {
+          "orderId": "00000000-0000-4000-8000-000000000001",
+          "orderCode": "STARCI 8F2K41",
+          "plan": "yearly",
+          "amountVnd": 1990000,
+          "rail": "sepay",
+          "status": "active",
+          "premiumUntil": "2027-12-20T00:00:00Z"
+        }
+      }
+    }
+  }
+}

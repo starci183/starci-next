@@ -15,6 +15,10 @@ export class CareerEntitlementsProjectionEntity {
     @Column({ name: "source_event_id", type: "uuid" })
     sourceEventId!: string
 
+    /** Commerce's instant of the change this row holds; an older change never overwrites it. Null for a row no ordered event wrote. */
+    @Column({ name: "source_changed_at", type: "timestamptz", nullable: true })
+    sourceChangedAt!: Date | null
+
     /** When this row was last written, taken from the clock. */
     @Column({ name: "updated_at", type: "timestamptz" })
     updatedAt!: Date

@@ -20,6 +20,8 @@ export enum IdentityErrorCode {
     PasswordInvalid = "IDENTITY_PASSWORD_INVALID",
     /** The confirmation or reset link is unknown, expired or already spent. */
     ResetTokenInvalid = "IDENTITY_RESET_TOKEN_INVALID",
+    /** The door decides by the account's roles and the service that holds the accounts could not be asked. */
+    RolesUnavailable = "IDENTITY_ROLES_UNAVAILABLE",
 }
 
 /** How each identity code travels. */
@@ -33,6 +35,7 @@ export const IDENTITY_ERROR_KINDS: Record<IdentityErrorCode, ErrorKind> = {
     [IdentityErrorCode.EmailNotConfirmed]: "forbidden",
     [IdentityErrorCode.PasswordInvalid]: "invalid",
     [IdentityErrorCode.ResetTokenInvalid]: "invalid",
+    [IdentityErrorCode.RolesUnavailable]: "unavailable",
 }
 
 /** The one error class of the identity capability. */

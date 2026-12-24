@@ -1,0 +1,50 @@
+schema: 2
+kind: overlay
+title: Giao lại mục
+area: career
+source: fe/apps/app/src/components/blocks/ReviewQueue
+at: /review-queue
+parts:
+  title:
+    title: tiêu đề
+  reviewer-select:
+    title: ô chọn người duyệt
+  hint:
+    title: lời nhắc
+  cancel:
+    title: nút Huỷ
+  assign:
+    title: nút Giao
+shapes:
+  form:
+    title: Chọn người nhận
+    has:
+      - title
+      - reviewer-select
+      - hint
+      - cancel
+      - assign
+    data: career/review-queue-assign-form
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:35.805Z
+      shots:
+        form.1440: 8c91319834a762d2283b22d15f48b12d3643bbe45dffd66d8f7a7f6ba7190ba3
+        form.390: 29c0f7d17ac89ad2ea4fefcf9679ae090e6b63111afdf63ed7bdd46b0dee8824
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:35.042Z
+      shots:
+        form.1440: d199ead6fa1f0414285d54e71a7042243b9595702637d22c2993e2ab364f1084
+        form.390: c4b0141079ff7bd47e283c56b2408a092e329f73d3408874dab42385e8556afc
+      findings: []
+    - n: 3
+      at: 2026-12-23T10:12:59.899Z
+      shots:
+        form.1440: a4af47606fbf48e29bbae46f153633f95735a0a0f0fa76d71cb70636bf1bd95a
+        form.390: 4be4a2eaf6717472287947143f73de08290238197d8c51eaf17406209cc0378b
+      findings: []

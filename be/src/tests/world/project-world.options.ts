@@ -3,10 +3,11 @@ import type { ModuleFactory } from "@starci/test-world"
 import type { EntityManager } from "typeorm"
 import { AttemptModule } from "@modules/domain/attempt"
 import { CareerModule, ExperienceReadService } from "@modules/domain/career"
-import { EntitlementModule, EntitlementService } from "@modules/domain/entitlement"
+import { EntitlementModule, InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
 import { NotificationInboxService, NotificationModule } from "@modules/domain/notification"
 import {
+    BusStreakClient,
     type CiAttestation,
     type CiAttestationRequest,
     type CiAttestationVerifier,
@@ -23,10 +24,19 @@ import {
     type RelayResultsRequest,
 } from "@modules/domain/project"
 import { StreakModule, StreakService } from "@modules/domain/streak"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { CareerNotificationsMessageModule } from "@features/reactors/career-notifications"
+import { ProjectStreakMessageModule } from "@features/reactors/project-streak"
+import { CqrsModule } from "@modules/platform/cqrs"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { InboxModule } from "@modules/platform/inbox"
+import { AppBusModule } from "@modules/integrations/bus"
 import { PROBE_TRANSPORT, type ProbeReply, type ProbeTransport } from "@modules/integrations/probe"
 import { RelayResultsProjection } from "@modules/projections/relay-results"
+import { FIXTURE_CHECK_FILES } from "../fixtures/builders/check-set.builder"
+import { passOnRecordedEvents } from "./premium-world.options"
+
+/** One request the probe runner sends to a deployed address. */
+type ProbeSendRequest = Parameters<ProbeTransport["send"]>[0]
 
 /** The concepts of the first milestone, which the world's lessons cover; every other concept is still being written. */
 export const WORLD_CONCEPTS: ReadonlyArray<string> = [
@@ -119,9 +129,18 @@ export class WorldProjectRelay {
 }
 
 @Injectable()
+/** The check set of the world: the catalog and probes the tests carry, since no seed door ran over its database. */
+export class WorldProjectChecks {
+    /** The fixture catalog and its probes. */
+    read(): Promise<typeof FIXTURE_CHECK_FILES> {
+        return Promise.resolve(FIXTURE_CHECK_FILES)
+    }
+}
+
+@Injectable()
 /** The Premium of the world: the real entitlement capability of the run's database answers the project's question. */
 export class WorldProjectEntitlement {
-    constructor(private readonly entitlements: EntitlementService) {}
+    constructor(@InjectEntitlementService() private readonly entitlements: EntitlementService) {}
 
     /** Whether the learner holds Premium in the entitlement capability. */
     getHasActiveEntitlement(learnerId: string): Promise<boolean> {
@@ -155,14 +174,14 @@ export class WorldCiAttestation implements CiAttestationVerifier {
 @Injectable()
 /** The probe transport of the world: no network. A host name the spec marks as inside is not public, and a request is answered with the reply the spec set. */
 export class WorldProbeTransport implements ProbeTransport {
-    /** What every request is answered with: a refused target until a spec says otherwise. */
-    reply: ProbeReply = { ok: false, error: "target-refused" }
+    /** What answers a request: a refused target until a spec says otherwise. */
+    answer: (request: ProbeSendRequest) => ProbeReply = () => ({ ok: false, error: "target-refused" })
     /** The host names that resolve to a non-public address. */
     readonly inside: Set<string> = new Set<string>(["127.0.0.1.nip.io"])
 
-    /** Answers the reply of the spec. */
-    send(): Promise<ProbeReply> {
-        return Promise.resolve(this.reply)
+    /** Answers what the spec's target answers. */
+    send(request: ProbeSendRequest): Promise<ProbeReply> {
+        return Promise.resolve(this.answer(request))
     }
 
     /** True unless the spec marked the name as inside. */
@@ -171,6 +190,37 @@ export class WorldProbeTransport implements ProbeTransport {
     }
 }
 
+/** The paths the learner's app serves; every other one is not found. */
+const SERVED_PATHS: ReadonlySet<string> = new Set(["/health", "/ready", "/bookings"])
+
+/** The status the app answers a request with. */
+const statusOf = (method: string, path: string): number => {
+    if (method !== "GET") return 400
+    return SERVED_PATHS.has(path) ? 200 : 404
+}
+
+/**
+ * A deployed app of a learner that does what the first milestone asks: it answers the reads it serves with 200, a path it does not know
+ * with 404 and a body that is not JSON with 400, both errors in one shape, and carries the request id it was given, or one of its own
+ * per request.
+ */
+export const soundAppOf = (): WorldProbeTransport["answer"] => {
+    let served = 0
+    return ({ method, url, headers }) => {
+        served += 1
+        const status = statusOf(method, new URL(url).pathname)
+        return {
+            ok: true,
+            status,
+            headers: { "content-type": "application/json", "x-request-id": headers["x-request-id"] ?? `req-${served}` },
+            body: status === 200 ? '{"status":"ok"}' : '{"error":"refused"}',
+        }
+    }
+}
+
+/** The relay sleeps in the world: a spec passes the recorded events on itself. */
+const NEVER_BY_ITSELF_MS = 3_600_000
+
 @Module({
     providers: [WorldProbeTransport, { provide: PROBE_TRANSPORT, useExisting: WorldProbeTransport }],
     exports: [PROBE_TRANSPORT, WorldProbeTransport],
@@ -178,7 +228,10 @@ export class WorldProbeTransport implements ProbeTransport {
 /** The probe module of the world: the transport above, so no spec opens a connection. */
 export class WorldProbeModule {}
 
-/** The modules of the project worlds: the capability over the real entitlement, career, streak and notification capabilities. */
+/**
+ * The modules of the project worlds: the capability over the real entitlement and career capabilities, and the outbox, the relay and the
+ * two consumers of learning-worker that bring what a project proves to the real streak and the real notification inbox.
+ */
 export const projectModules: ReadonlyArray<ModuleFactory> = [
     () => ({
         ...ProjectModule.register({
@@ -186,16 +239,27 @@ export const projectModules: ReadonlyArray<ModuleFactory> = [
             coach: WorldProjectCoach,
             lessons: WorldProjectLessons,
             attestation: WorldCiAttestation,
+            checkSource: WorldProjectChecks,
             entitlement: WorldProjectEntitlement,
+            streak: BusStreakClient,
         }),
         imports: [
+            CqrsModule.register({ isGlobal: true }),
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
             AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
-            CareerModule.register({ isGlobal: true }),
+            CareerModule.register({ isGlobal: true, entitlement: WorldProjectEntitlement }),
             StreakModule.register({ isGlobal: true }),
             NotificationModule.register({ isGlobal: true }),
-            InboxModule.register({ isGlobal: true, connection: CORE_ENTITY_MANAGER }),
+            InboxModule.register({ isGlobal: true, connection: CAREER_ENTITY_MANAGER }),
+            AppBusModule.register({
+                isGlobal: true,
+                schema: "career",
+                connection: CAREER_ENTITY_MANAGER,
+                pollIntervalMs: NEVER_BY_ITSELF_MS,
+            }),
+            CareerNotificationsMessageModule.register({}),
+            { module: ProjectStreakMessageModule },
             WorldProbeModule,
         ],
     }),
@@ -243,6 +307,8 @@ export interface ProjectWorld {
     notifications(): NotificationInboxService
     /** The streak. */
     streak(): StreakService
+    /** Passes what the project recorded on to its consumers, as the relay's next round would. */
+    passOn(): Promise<unknown>
     /** The primary database. */
     db(): EntityManager | undefined
 }
@@ -262,5 +328,6 @@ export const useProjectWorld = (world: ProjectWorldHandle): ProjectWorld => ({
     experiences: () => world.resolve(ExperienceReadService),
     notifications: () => world.resolve(NotificationInboxService),
     streak: () => world.resolve(StreakService),
+    passOn: () => passOnRecordedEvents(world),
     db: () => world.db.primary,
 })

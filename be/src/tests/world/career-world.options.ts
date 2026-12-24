@@ -1,4 +1,4 @@
-import type { Type } from "@nestjs/common"
+import { Injectable, type Type } from "@nestjs/common"
 import type { ModuleFactory } from "@starci/test-world"
 import type { EntityManager } from "typeorm"
 import { AttemptModule } from "@modules/domain/attempt"
@@ -10,18 +10,37 @@ import {
     ExperienceSeedService,
     ReviewerService,
 } from "@modules/domain/career"
-import { EntitlementModule } from "@modules/domain/entitlement"
+import { EntitlementModule, InjectEntitlementService, type EntitlementService } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
+import { AppBusModule } from "@modules/integrations/bus"
+import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { RelayResultsProjection } from "@modules/projections/relay-results"
+
+@Injectable()
+/** The entitlement source of the world: the real entitlement capability, asked through the career port. */
+export class WorldCareerEntitlement {
+    constructor(@InjectEntitlementService() private readonly entitlements: EntitlementService) {}
+
+    /** Whether the learner holds Premium in the entitlement capability. */
+    getHasActiveEntitlement(learnerId: string): Promise<boolean> {
+        return this.entitlements.isPremium(learnerId)
+    }
+}
 
 /** The modules of a career world, with or without the development seed enabled. */
 const careerModulesOf = (devSeed: boolean): ReadonlyArray<ModuleFactory> => [
     () => ({
-        ...CareerModule.register({ devSeed }),
+        ...CareerModule.register({ devSeed, entitlement: WorldCareerEntitlement }),
         imports: [
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
             AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
+            AppBusModule.register({
+                isGlobal: true,
+                outboxOnly: true,
+                schema: "career",
+                connection: CAREER_ENTITY_MANAGER,
+            }),
         ],
     }),
 ]

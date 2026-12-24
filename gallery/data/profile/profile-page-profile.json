@@ -1,0 +1,89 @@
+{
+  "mock": {
+    "MyExperience": {
+      "data": {
+        "myExperience": {
+          "hiringMinVerified": 3,
+          "items": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000001",
+              "state": "verified",
+              "part": "essentials",
+              "subject": "Idempotency trong thanh toán",
+              "line": {
+                "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
+                "en": "Prevented double charges with an idempotency key"
+              },
+              "draftLine": {
+                "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
+                "en": "Prevented double charges with an idempotency key"
+              },
+              "shownPublicly": true,
+              "signature": {
+                "role": "TEACHER",
+                "signedAt": "2026-12-12T09:00:00Z"
+              },
+              "returnNote": null,
+              "grade": null,
+              "defenseQuestions": [],
+              "evidence": [
+                {
+                  "kind": "ci-run"
+                }
+              ],
+              "verificationCode": "AB12-CD34-EF51",
+              "dueAt": null,
+              "revokedAt": null,
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "subjectLabel": null
+            },
+            {
+              "itemId": "00000000-0000-4000-8000-000000000002",
+              "state": "verified",
+              "part": "essentials",
+              "subject": "Idempotency trong thanh toán",
+              "line": {
+                "vi": "Khoá phân tán với Redis",
+                "en": "Distributed locks with Redis"
+              },
+              "draftLine": {
+                "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
+                "en": "Prevented double charges with an idempotency key"
+              },
+              "shownPublicly": false,
+              "signature": {
+                "role": "REVIEWER",
+                "signedAt": "2026-12-10T09:00:00Z"
+              },
+              "returnNote": null,
+              "grade": null,
+              "defenseQuestions": [],
+              "evidence": [
+                {
+                  "kind": "ci-run"
+                }
+              ],
+              "verificationCode": "AB12-CD34-EF52",
+              "dueAt": null,
+              "revokedAt": null,
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "subjectLabel": null
+            }
+          ]
+        }
+      }
+    },
+    "MyCvLink": {
+      "data": {
+        "myCvLink": {
+          "isPublic": true,
+          "path": "/cv/an",
+          "verifiedCount": 2
+        }
+      }
+    }
+  },
+  "patch": {
+    "MyProfile": [["data.myProfile.goal.title", "Backend / Fullstack"]]
+  }
+}

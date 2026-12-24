@@ -24,6 +24,9 @@ export const APP_ROUTES = {
     signInCallback: "/sign-in/callback",
 } as const
 
+/** The query of the goal screen that opens it on one path. */
+export const openPathSearch = (pathId: string): string => `?path=${encodeURIComponent(pathId)}`
+
 /** The longest return path the identity doors accept. */
 const RETURN_TO_MAX_LENGTH = 512
 
@@ -96,14 +99,16 @@ type HarnessRoutes = {
     readonly hub: "/harness"
     readonly build: "/harness/build"
     readonly use: "/harness/use"
+    readonly trials: "/harness/trials"
     readonly docs: "/harness/docs"
 }
 
-/** The harness area: its hub and the three parts. */
+/** The harness area: its hub, the three parts and the traps that test an agent, which part 2 links to. */
 export const HARNESS_ROUTES: HarnessRoutes = {
     hub: "/harness",
     build: "/harness/build",
     use: "/harness/use",
+    trials: "/harness/trials",
     docs: "/harness/docs",
 }
 

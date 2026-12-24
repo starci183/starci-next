@@ -1,0 +1,126 @@
+schema: 2
+kind: page
+title: Concept của dự án
+area: projects
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/projects/[projectId]/[milestoneId]/[conceptId]/page.tsx
+at: /projects/[projectId]/[milestoneId]/[conceptId]
+parts:
+  header:
+    title: Tên concept và trạng thái
+    why: "đường dẫn, tên, loại bằng chứng cần, trạng thái: đang nói về cái gì"
+    place: frame
+  waiting:
+    title: Cái đang trượt và câu thầy hỏi
+    why: "sai ngay lúc này và đang đợi người học: trên cùng, kèm một nút sửa"
+    place: open
+    urgent: true
+    was:
+      - s1
+      - s2
+      - s3
+    actions:
+      - Chạy probe
+      - Gửi đoạn code
+      - Học lại bài
+  evidence:
+    title: Bằng chứng
+    why: "một hàng mỗi loại bằng chứng: trạng thái, điều thấy được, lệnh của đúng hàng đó (lệnh mà dải
+      trên đã mang thì không lặp); thêm chỗ để code và bài học"
+    place: open
+    actions:
+      - Chạy probe
+      - Gửi đoạn code
+      - Đổi chỗ để code
+      - Mở bài
+  pointer:
+    title: Chỉ code và endpoint
+    why: "ba ô, đổi ít khi: hàng Code nằm ở mở hộp thoại"
+    place: dialog
+    actions:
+      - Lưu chỗ để code
+  explain:
+    title: Nhờ thầy AI đọc code
+    why: hai ô chỉ cần lúc gửi, không đứng mở trên trang đọc bằng chứng
+    place: dialog
+    actions:
+      - Gửi thầy AI đọc
+  rubric:
+    title: Thang chấm của AI
+    why: đủ thì chỉ cần con số; còn tiêu chí chưa đạt thì thang đứng mở trên các hàng gập
+    place: accordion
+    answer: 2/3 tiêu chí đạt
+  probe-log:
+    title: Nhật ký probe
+    why: chi tiết kỹ thuật, câu trượt đã nằm ở hàng Probe
+    place: accordion
+    answer: 1 đạt, 1 chưa đạt
+  ci:
+    title: CI GitHub
+    why: chi tiết của lượt chạy, tra khi cần
+    place: accordion
+    answer: Đạt · 2 giờ trước
+  cv:
+    title: Dòng CV
+    why: thứ nhận được sau khi đủ bằng chứng, không phải việc đang làm
+    place: accordion
+    answer: Bản xem trước
+    actions:
+      - Hỏi Claude qua MCP
+shapes:
+  column:
+    title: Một cột đọc
+    has:
+      - header
+      - waiting
+      - evidence
+      - pointer
+      - explain
+      - rubric
+      - probe-log
+      - ci
+      - cv
+    loading: true
+    at: /projects/p1/m1/c1
+    data: projects/project-concept-column
+considered:
+  - option: Giữ bản vẽ cũ của ngày 17/11
+    chosen: false
+    why: Bản vẽ cũ lệch luật mới (nút nhỏ, chữ 600, danh sách có viền) và, ở Dự án, lệch mô hình của mã
+  - option: Vẽ lại theo mã đang chạy với luật Grammar 0.50
+    chosen: true
+    why: Chủ duyệt "Duyệt hết" và "projects theo code" ngày 20/11
+  - option: "Một cột đọc: cái đang trượt, một hàng mỗi bằng chứng, phần đỡ gập, hai biểu mẫu trong hộp
+      thoại"
+    chosen: true
+    why: "LAYOUT-7: trước đây ba ô thẻ, năm ô nhập đứng mở và câu trượt nằm giữa trang"
+  - option: Giữ ba ô thẻ bằng chứng và hai cột
+    chosen: false
+    why: thẻ chỉ để đọc chiếm chỗ, lệnh của một bằng chứng nằm xa trạng thái của nó
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:27.989Z
+      shots:
+        column.1440: a8e096b151faf1cecbaa6c79e9e5da976afd67d40cee0bf2e265648a2e496059
+        column.390: 2681ca2bc72d7c84b6e571f8f9c6a84bf5aeeb44d7a8ce5bffb46eeff65ffbd1
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:22.668Z
+      shots:
+        column.1440: 984dae6630f8b7afc1373787b3d090b6aa96e86c8239b94db6146ead8a812cbe
+        column.390: 2681ca2bc72d7c84b6e571f8f9c6a84bf5aeeb44d7a8ce5bffb46eeff65ffbd1
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:56:40.261Z
+      shots:
+        column.1440: bdea035f7b8a7a0ecca1a906986be218648de0c5f53f0fc342946c006e3bbf52
+        column.390: 2681ca2bc72d7c84b6e571f8f9c6a84bf5aeeb44d7a8ce5bffb46eeff65ffbd1
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:58:26.382Z
+      shots:
+        column.1440: 472c179fd689e96d45ed2e4a4bc27b92dc0f89d4bbaa440668a3b283a13fdd50
+        column.390: 07e9fd77afa44eb3239ee86d18244082a36ee2df66ac6f251a959e51c50c48e3
+      findings: []

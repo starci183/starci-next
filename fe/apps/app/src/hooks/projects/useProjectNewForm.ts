@@ -1,5 +1,6 @@
 "use client"
 
+import { isGithubRepository } from "@starci-next/ui"
 import { useLocale } from "next-intl"
 import { useState } from "react"
 import { useMutateCreateProjectSwr, useMutateUpdateProjectSwr, type CreateProjectResult } from "@/hooks/swr"
@@ -29,6 +30,8 @@ export type ProjectNewForm = {
     readonly submit: () => void
     readonly isPending: boolean
     readonly issue: ProjectIssue
+    /** Whether the last submit was held back because the repo field is not the address of a GitHub repository. */
+    readonly isRepoRefused: boolean
     /** The project just created with its CI secret, or undefined before the create. */
     readonly created: CreateProjectResult | undefined
 }
@@ -40,9 +43,14 @@ export const useProjectNewForm = (): ProjectNewForm => {
     const update = useMutateUpdateProjectSwr()
     const [values, setValues] = useState<ProjectNewValues>(EMPTY)
     const [issue, setIssue] = useState<ProjectIssue>("none")
+    const [isRepoRefused, setIsRepoRefused] = useState(false)
     const [created, setCreated] = useState<CreateProjectResult | undefined>(undefined)
     const submit = (): void => {
         setIssue("none")
+        const repoUrl = values.repoUrl.trim()
+        const isRefused = repoUrl !== "" && !isGithubRepository(repoUrl)
+        setIsRepoRefused(isRefused)
+        if (isRefused) return
         create
             .trigger({
                 name: values.name,
@@ -52,7 +60,7 @@ export const useProjectNewForm = (): ProjectNewForm => {
                 language: "",
                 stack: "",
                 track: values.track === NO_TRACK ? null : values.track,
-                repoUrl: values.repoUrl.trim() === "" ? null : values.repoUrl,
+                repoUrl: repoUrl === "" ? null : repoUrl,
                 locale,
             })
             .then(async (result) => {
@@ -78,10 +86,14 @@ export const useProjectNewForm = (): ProjectNewForm => {
     }
     return {
         values,
-        set: (key, value) => setValues((current) => ({ ...current, [key]: value })),
+        set: (key, value) => {
+            if (key === "repoUrl") setIsRepoRefused(false)
+            setValues((current) => ({ ...current, [key]: value }))
+        },
         submit,
         isPending: create.isMutating || update.isMutating,
         issue,
+        isRepoRefused,
         created,
     }
 }

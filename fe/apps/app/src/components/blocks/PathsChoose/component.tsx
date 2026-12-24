@@ -1,5 +1,6 @@
-import { AlertDialog, Button, Cluster, Grid, Page, Stack, Text } from "@starci/grammar/common"
+import { Alert, AlertDialog, Grid, Page, Stack } from "@starci/grammar/common"
 import {
+    LearnGlyph,
     OutcomePathCard,
     OutcomePathDialog,
     SlotView,
@@ -22,7 +23,6 @@ export const PATHS_PLACEHOLDER: PathsScreenView = {
         id: `placeholder-${index}`,
         kind: "",
         title: "",
-        pitch: "",
         done: "",
         parts: ["", "", ""],
         meta: "",
@@ -45,23 +45,15 @@ export interface PathsSwitchConfirmLabels {
     readonly cancel: string
 }
 
-/** Signed-out notice copy for {@link PathsChooseBase}. */
-export interface PathsSignedOutLabels {
-    readonly title: string
-    readonly body: string
-    readonly action: string
-}
-
 /** The fixed words of the page. */
 export type PathsLabels = {
     readonly empty: string
+    /** The one way on from a catalog with no path. */
+    readonly emptyAction: string
     readonly intro: PathsIntroLabels
-    readonly stages: ReadonlyArray<string>
-    readonly note: string
     readonly card: OutcomePathCardLabels
     readonly dialog: OutcomePathDialogLabels
     readonly switchConfirm: PathsSwitchConfirmLabels
-    readonly signedOut: PathsSignedOutLabels
 }
 
 /** Resolved view data for {@link PathsChooseBase}. */
@@ -70,6 +62,8 @@ export interface PathsChooseData {
     readonly placeholder: PathsScreenView
     readonly slotLabels: SlotLabels
     readonly errorText: string
+    /** Where the empty catalog leads. */
+    readonly homeHref: string
     readonly labels: PathsLabels
     readonly openId: string | undefined
     readonly confirmId: string | undefined
@@ -84,9 +78,9 @@ export interface PathsChooseHandlers {
     readonly view: (id: string) => void
     readonly viewClose: () => void
     readonly choose: (id: string) => void
-    readonly confirm: () => void
+    /** Saves the switch; rejects when it is refused, so the confirmation stays open with the reason. */
+    readonly confirm: () => Promise<void>
     readonly cancel: () => void
-    readonly signIn: () => void
 }
 
 /** Props for {@link PathsChooseBase}. */
@@ -95,62 +89,48 @@ export type PathsChooseBaseProps = {
     readonly on: PathsChooseHandlers
 }
 
-/** Props for {@link SignInAction}. */
-interface SignInActionProps {
-    readonly labels: PathsLabels
-    readonly signIn: () => void
-}
+/** True when every card strings the same parts together: the line would not help the learner tell two paths apart. */
+const sharesParts = (cards: ReadonlyArray<OutcomePathView>): boolean =>
+    cards.length > 1 && cards.every((card) => card.parts.join() === cards[0]?.parts.join())
 
-/** The sign-in command shown to a reader who is not signed in. */
-const SignInAction = (props: SignInActionProps) => (
-    <Cluster gap="inline" justify="center">
-        <Button variant="primary" onPress={props.signIn}>
-            {props.labels.signedOut.action}
-        </Button>
-    </Cluster>
-)
+/** The cards as the grid draws them: the parts line stays only where it differs between paths. */
+const cardsOf = (view: PathsScreenView): ReadonlyArray<OutcomePathView> =>
+    sharesParts(view.cards) ? view.cards.map((card) => ({ ...card, parts: [] })) : view.cards
 
 /**
- * Draws the goal screen: the intro with the stages every path strings together, the outcome paths as peer cards,
- * each with the dialog that opens its done outcome, checks and stages, and the confirmation before a switch.
+ * Draws the goal screen: a short intro, the outcome paths as peer cards, each with the dialog that opens its checks
+ * and stages and follows it, and the confirmation before a switch. A refused choice says so where it was pressed.
  */
 export const PathsChooseBase = (props: PathsChooseBaseProps) => {
     const { slot, placeholder, slotLabels, labels, openId, confirmId, hasActive, isPending, status } = props.props
     const { isLoading } = slotFrameOf(slot, placeholder)
+    const refusal = status === "" ? null : <Alert tone="negative" title={status} />
     return (
         <Page
             header={{ title: labels.intro.title, description: labels.intro.description, breadcrumbs: "root" }}
             isLoading={isLoading}
         >
             <SlotView
+                scope="page"
                 slot={slot}
                 placeholder={placeholder}
-                labels={{ ...slotLabels, forbidden: labels.signedOut.title }}
+                labels={slotLabels}
                 errorDescription={props.props.errorText}
-                forbiddenDescription={labels.signedOut.body}
-                forbiddenAction={<SignInAction labels={labels} signIn={props.on.signIn} />}
+                emptyIconSource={LearnGlyph}
+                emptyScope="page"
+                emptyAction={{ label: labels.emptyAction, href: props.props.homeHref }}
                 onRetry={props.on.retry}
                 render={(view, loading) => (
                     <Stack gap="region">
-                        <Text tone="muted" isLoading={loading}>
-                            {[labels.stages.join(" · "), labels.note].join(" — ")}
-                        </Text>
-                        {status === "" ? null : (
-                            <Text as="p" live="polite">
-                                {status}
-                            </Text>
-                        )}
                         <Grid kind="cards">
-                            {view.cards.map((path) => (
+                            {cardsOf(view).map((path) => (
                                 <OutcomePathCard
                                     key={path.id}
                                     path={path}
-                                    hasActive={hasActive}
+                                    pitch={view.details.find((detail) => detail.id === path.id)?.pitch ?? ""}
                                     labels={labels.card}
-                                    isPending={isPending}
                                     isLoading={loading}
                                     onView={props.on.view}
-                                    onChoose={props.on.choose}
                                 />
                             ))}
                         </Grid>
@@ -159,6 +139,7 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                             hasActive={hasActive}
                             labels={labels.dialog}
                             isPending={isPending}
+                            notice={refusal}
                             onOpenChange={(isOpen) => {
                                 if (!isOpen) props.on.viewClose()
                             }}
@@ -176,7 +157,9 @@ export const PathsChooseBase = (props: PathsChooseBaseProps) => {
                             cancelLabel={labels.switchConfirm.cancel}
                             isConfirmPending={isPending}
                             onConfirm={props.on.confirm}
-                        />
+                        >
+                            {refusal}
+                        </AlertDialog>
                     </Stack>
                 )}
             />

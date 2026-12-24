@@ -1,0 +1,84 @@
+schema: 2
+kind: page
+title: Harness, Xài
+area: harness
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/use/page.tsx
+at: /harness/use
+questions:
+  - Máy mình dùng được chưa?
+  - Thiếu gì và sửa sao?
+  - Nên đọc bài nào?
+parts:
+  head:
+    title: Đường dẫn, tiêu đề, bốn tab
+    why: Biết mình đang ở phần nào của Harness
+    place: frame
+    was:
+      - s1
+  tool:
+    title: Công cụ bạn dùng
+    why: Hai tên ngắn, nhận ra bằng logo; để nhỏ, không khung
+    place: open
+    actions:
+      - Chọn công cụ
+  doctor:
+    title: Máy đã sẵn sàng chưa
+    why: Họ mở trang vì câu này; kết quả và lệnh chạy lại là một phần
+    place: open
+    urgent: true
+    was:
+      - s3
+    actions:
+      - Xem cách sửa
+      - Sao chép lệnh
+  doctor-others:
+    title: Điều kiện còn lại
+    why: Không hỏng thì chỉ cần con số
+    place: accordion
+    answer: 2 đã đạt, 1 chưa chạy
+  guides:
+    title: Hướng dẫn
+    why: Bài sửa đúng lỗi đang có thì đứng đầu
+    place: open
+    was:
+      - s2
+    actions:
+      - Mở bài
+  nothing:
+    title: Chưa có nội dung cho công cụ này
+    why: Các phần cùng trống vì một lý do thì nói một lần
+    place: open
+    actions:
+      - Xem công cụ kia
+  trials:
+    title: Bẫy thử agent
+    why: Trả lời câu khác, lâu lâu mới xem, mỗi lần thử tốn tiền
+    place: page
+    to: /harness/trials
+    was:
+      - s4
+    actions:
+      - Mở trang Bẫy thử agent
+shapes:
+  use:
+    title: Máy còn thiếu
+    has: [head, tool, doctor, doctor-others, guides, trials]
+    covers:
+      - chưa kiểm máy lần nào
+    loading: true
+    data: harness/harness-use-use
+  empty:
+    title: Công cụ chưa có nội dung
+    has: [head, tool, nothing, trials]
+    data: harness/harness-use-empty
+considered:
+  - option: Mỗi phần một khung trắng, xếp theo thứ tự đề bài
+    chosen: false
+    why: Năm khung nặng như nhau nên không gì dẫn
+  - option: Kết quả kiểm tra dẫn, công cụ thu nhỏ ở trên
+    chosen: true
+    why: Họ tới vì một câu, máy dùng được chưa; chủ sản phẩm duyệt ngày 23/12
+  - option: Công cụ là Select hoặc Tabs
+    chosen: false
+    why: Select giấu một trong hai tên sau một lần bấm; Tabs trông như đổi trang
+review: null

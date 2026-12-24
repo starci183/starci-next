@@ -1,1 +1,1 @@
-export { activityOf, reviewOf } from "./progressReview.shared"
+export { activityOf, reviewOf, waitingOf } from "./progressReview.shared"

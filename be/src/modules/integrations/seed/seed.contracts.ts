@@ -21,6 +21,12 @@ export interface SeedSet {
     identityOf(key: string): Promise<StoreIdentity>
 }
 
+/** Work a capability does once after an import wrote its entries, such as telling other services what is live now. */
+export interface SeedFollowUp {
+    /** Runs after every import that was not a dry run; it must do nothing when the import changed nothing. A failure fails the import. */
+    afterImport(): Promise<void>
+}
+
 /** A refusal of one entry by a set: the code travels to the loader, never the value. */
 export class SeedRefusal {
     /** Error name preserved for callers inspecting thrown refusals. */

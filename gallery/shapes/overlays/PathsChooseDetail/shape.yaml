@@ -1,0 +1,101 @@
+schema: 2
+kind: overlay
+title: Chi tiết lộ trình
+area: paths
+source: fe/apps/app/src/components/blocks/PathsChoose
+at: /paths/choose
+parts:
+  title:
+    title: tên lộ trình
+  close:
+    title: nút đóng ×
+  pitch:
+    title: lời hứa
+  done-outcome:
+    title: Đích của lộ trình
+    why: Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ
+    place: omitted
+  checks:
+    title: Cách tính là xong kèm các mục
+  stages:
+    title: Các chặng với liên kết từng bước (có mũi tên) và nhãn phần
+  choose-button:
+    title: nút Chọn lộ trình
+  sign-in-choose-button:
+    title: nút Đăng nhập để chọn, mở hộp đăng nhập rồi trở lại đúng lộ trình này
+  current-badge:
+    title: nhãn Đang theo
+  refusal:
+    title: cảnh báo lưu không thành
+shapes:
+  choosable:
+    title: Lộ trình chọn được
+    has:
+      - title
+      - close
+      - pitch
+      - checks
+      - stages
+      - choose-button
+    data: paths/paths-choose-detail-choosable
+  guest:
+    title: Khách xem chi tiết
+    has:
+      - title
+      - close
+      - pitch
+      - checks
+      - stages
+      - sign-in-choose-button
+    data: paths/paths-choose-detail-guest
+  current:
+    title: Lộ trình đang theo
+    has:
+      - title
+      - close
+      - pitch
+      - checks
+      - stages
+      - current-badge
+    data: paths/paths-choose-detail-current
+  refused:
+    title: Lưu lựa chọn không thành
+    has:
+      - title
+      - close
+      - pitch
+      - checks
+      - stages
+      - refusal
+      - choose-button
+    data: paths/paths-choose-detail-refused
+considered:
+  - {
+      option: Nhắc lại đích của lộ trình trong hộp thoại,
+      chosen: false,
+      why: "Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ",
+    }
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:17.814Z
+      shots:
+        choosable.1440: 7a6a22363c18aa1085c1553160cb1be60191231b575d708ab923c04f500240f5
+        choosable.390: bfc333c0ff8aa6b1f1599b2b55216c73836bc3d2ed29a26d847ff68fc390afd0
+        current.1440: e54b5da28affa09c026dd909d5f73945457fc8805bb2b89fc6d1ab1bda9aac92
+        current.390: 1cf64dac24bdff5b58e3826cc9382181c73c3eaa2b48a32d94cfdc2b623d0c8d
+        refused.1440: 50c5ad0fc56846d29516d60e8429a6208ad914e64db24907f31574cd64087914
+        refused.390: bcc0fdb5965fac62a35eea89b47626011484cf41500186bf9767ac04cdc9fc98
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:37.962Z
+      shots:
+        choosable.1440: f9c8cf63bf4de63f9cd4ec9ab87ce3fe327fa742ec10d298992b5a6c90b011fe
+        choosable.390: 8ece9636b988e2136f0fbb91beeeb499663b9cf05205b8e9fcdcdc1dc5147bf5
+        current.1440: 77e141438a566eefce2b0e9caaed3b5b62b969c1bfca007d57c50abe0bb0af77
+        current.390: 4af0b3450fcde65e2286ac61eca5e3abc4e96cde7937fd471bb846b0bdd7a984
+        refused.1440: aa256084a7de40d4872016762928ea546e208e29526a2a8d391e8584194834b1
+        refused.390: 0d2cc4e384194b161494729fcdb560d0411364b0629d069fc95875e3a9281a7b
+      findings: []

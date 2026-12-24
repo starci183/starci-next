@@ -9,7 +9,8 @@ name: ci
 #                 and no run of this workflow executes a pull request's code with a token that can write
 #   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the release push sends main and its tag together; the tag run is the release run)
 #   candidate     release/candidate-<version>: the run of a release the tag run then reuses
-#   tag v*        the release run: plan, checks and images in parallel (the images are tagged v<version> and the Helm charts of images.charts are published at that version), the verdict
+#   tag v*        the release run: plan, checks and images in parallel (the images are tagged v<version> and the Helm charts of images.charts are published at that version), the verdict; a unit that declares a pending cutover is not contacted (no preflight, no
+#                 deploy) and the run names it; an expired or unsound declaration fails the plan (contexts/project/stacks.md PROJECT-STACKS-20)
 on:
   push:
     branches:
@@ -63,6 +64,7 @@ jobs:
       codecov: ${{ steps.plan.outputs.codecov }}
       release: ${{ steps.plan.outputs.release }}
       ci_run: ${{ steps.plan.outputs.ci_run }}
+      cutover: ${{ steps.cutover.outputs.cutover || '{}' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -115,6 +117,18 @@ jobs:
           echo "gate audit: off (declared: owner 2026-11-23: same as NIVO, code first, proof by e2e; hfs, secrets and db kept)" >> "$GITHUB_STEP_SUMMARY"
           echo "gate wiring: off (declared: owner 2026-11-23: same as NIVO, code first, proof by e2e; hfs, secrets and db kept)" >> "$GITHUB_STEP_SUMMARY"
           echo "gate deps: off (declared: owner 2026-11-23: same as NIVO, code first, proof by e2e; hfs, secrets and db kept)" >> "$GITHUB_STEP_SUMMARY"
+      # A unit that declares a pending cutover is not contacted by a release (PROJECT-STACKS-20); an expired or unsound declaration fails here, before any unit is.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        with:
+          node-version: 22
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
+      - run: npm ci --ignore-scripts
+        if: ${{ steps.plan.outputs.release == 'true' }}
+      - name: units pending their cutover
+        id: cutover
+        if: ${{ steps.plan.outputs.release == 'true' }}
+        run: npx --no-install starci app stack cutover
 
   fast:
     needs: plan
@@ -379,7 +393,7 @@ jobs:
 
   preflight-staging-app:
     needs: plan
-    if: ${{ needs.plan.outputs.release == 'true' }}
+    if: ${{ needs.plan.outputs.release == 'true' && !contains(needs.plan.outputs.cutover, '"staging/app":') }}
     permissions:
       contents: read
     uses: ./.github/workflows/k3s-deploy.yml
@@ -391,7 +405,7 @@ jobs:
 
   preflight-prod-app:
     needs: plan
-    if: ${{ needs.plan.outputs.release == 'true' }}
+    if: ${{ needs.plan.outputs.release == 'true' && !contains(needs.plan.outputs.cutover, '"prod/app":') }}
     permissions:
       contents: read
     uses: ./.github/workflows/k3s-deploy.yml
@@ -430,6 +444,7 @@ jobs:
           FULL: ${{ needs.plan.outputs.full }}
           SONAR: ${{ needs.plan.outputs.sonar }}
           RELEASE: ${{ needs.plan.outputs.release }}
+          CUTOVER: ${{ needs.plan.outputs.cutover }}
         run: |
           set -euo pipefail
           fail=0
@@ -441,12 +456,15 @@ jobs:
             esac
           }
           expect plan success
+          today=$(date -u +%F)
+          waits() { jq -e --arg unit "$1" --arg today "$today" '.[$unit] != null and .[$unit].until >= $today' <<<"$CUTOVER" >/dev/null; }
+          while IFS= read -r line; do [[ -z "$line" ]] || { echo "::error::HFS_CUTOVER_EXPIRED: $line"; fail=1; }; done < <(jq -r --arg today "$today" 'to_entries[] | select(.value.until < $today) | "\(.key) was pending its cutover until \(.value.until), which has passed"' <<<"$CUTOVER")
           if [[ "$CHECKS" == true ]]; then want=success; else want=idle; fi
           for job in fast lint build; do expect "$job" "$want"; done
           expect test idle
           expect coverage idle
           if [[ "$IMAGES" == true ]]; then expect images success; else expect images idle; fi
-          for job in preflight-staging-app preflight-prod-app; do if [[ "$RELEASE" == true ]]; then expect "$job" success; else expect "$job" idle; fi; done
+          for unit in staging/app prod/app; do if [[ "$RELEASE" == true ]] && ! waits "$unit"; then expect "preflight-${unit/\//-}" success; else expect "preflight-${unit/\//-}" idle; fi; done
           # No environment declares deploy.auto, so no run of this workflow deploys; the summary says so, so a missing deploy is never mistaken for a skipped one.
           echo "deploy: none, no environment declares deploy.auto (it is rolled by starci app stack deploy)" >> "$GITHUB_STEP_SUMMARY"
           exit "$fail"

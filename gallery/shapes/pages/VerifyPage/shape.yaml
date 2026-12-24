@@ -1,0 +1,61 @@
+schema: 2
+kind: page
+title: Trang xác minh
+area: career
+source: fe/apps/app/src/app/[locale]/(pages)/(public)/verify/[code]/page.tsx
+at: /verify/[code]
+parts:
+  header:
+    title: Thanh trên công khai
+    shows: Logo, đổi ngôn ngữ, Đăng nhập.
+    why: Khung công khai.
+    place: frame
+    actions:
+      - Đổi ngôn ngữ
+      - Đăng nhập
+      - Về trang chủ
+  status:
+    title: Còn hiệu lực hay đã thu hồi
+    shows: Đã xác minh bởi StarCi hoặc Mục này đã bị thu hồi, kèm ngày.
+    why: Câu hỏi duy nhất của người vào trang.
+    place: open
+    was:
+      - s1
+  facts:
+    title: Dòng CV và thông tin công khai
+    shows: Dòng đã ký, phần học, bằng chứng, người ký, ngày ký, mã, ghi chú.
+    why: Thứ được xác minh; chỉ đọc nên đứng trên nền.
+    place: open
+shapes:
+  result:
+    title: Kết quả xác minh
+    has:
+      - header
+      - status
+      - facts
+    loading: true
+    at: /verify/AB12-CD34-EF56
+    data: career/verify-page-result
+considered:
+  - option: Cột đọc; kết quả đứng trên, sự kiện là chữ trên nền
+    chosen: true
+    why: "Trang cho nhà tuyển dụng chỉ để đọc một kết quả: thu hẹp bề rộng để nhãn và giá trị đọc trong
+      một lượt nhìn."
+  - option: Mục thông tin công khai là Section chứa DescriptionList; trạng thái tải truyền xuống từng phần.
+    chosen: true
+    why: "Chủ sản phẩm duyệt cả bảng vẽ ngày 20/11 và luật mới: một kiểu cho mỗi phần tử, bộ lọc là Tabs
+      filter, chọn giá trị là Select."
+  - option: Hiện Chủ CV trên trang xác minh
+    chosen: false
+    why: "Cần API: lõi chưa trả tên chủ CV ở trang xác minh công khai (ghi trong FOLLOWUPS); không tự
+      dựng."
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:48.677Z
+      shots:
+        result.1440: d12fe87fa8d16d1fcd5a6a175dfc745013270745df80d7367801da4099358501
+        result.390: ed06bccaa04dbeedebf0e1151f929bf006bb1cc309cb7ecac65b375c3d14b036
+      findings: []

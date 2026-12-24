@@ -1,0 +1,74 @@
+schema: 2
+kind: page
+title: Trang Premium
+area: commerce
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/premium/page.tsx
+at: /premium
+parts:
+  header:
+    title: Tên trang và gói hiện tại
+    shows: Premium, dòng gói hiện tại.
+    why: Biết mình đang ở gói nào. Chưa đọc xong thì không nói gì, không đoán là Miễn phí.
+    place: frame
+  plan:
+    title: Chọn gói và trả tiền
+    shows: "Hai gói với giá, thanh toán qua cổng nào, có tự gia hạn không, tổng, nút trả kèm số tiền.
+      Đang có Premium: thông báo kỳ hiện tại. Đọc gói hiện tại lỗi: một hàng có Thử lại."
+    why: Quyết định của trang, đúng một nút chính.
+    place: open
+    actions:
+      - Chọn gói
+      - Thanh toán
+      - Gia hạn
+      - Đăng nhập để tiếp tục
+      - Thử lại
+  compare:
+    title: Premium mở khóa gì
+    shows: Bảng Miễn phí và Premium theo phần học.
+    why: Các hàng người đọc so sánh.
+    place: open
+  faq:
+    title: Hỏi nhanh
+    shows: Ba câu hỏi đóng.
+    why: Ba câu hỏi phụ; câu trả lời đọc khi cần. Việc không tự gia hạn đã đứng mở ở phần trả tiền.
+    place: accordion
+    answer: Tiêu đề mỗi hàng là câu hỏi
+shapes:
+  plans:
+    title: Chọn gói
+    has:
+      - header
+      - plan
+      - compare
+      - faq
+    loading: true
+    data: commerce/plans-page-plans
+considered:
+  - option: "Một cột: chọn gói và trả tiền trước, bảng so sánh sau, câu hỏi đóng ở cuối"
+    chosen: true
+    why: "Trang đứng trên một khung trắng lớn hai cột như bàn làm việc, trong khi chỉ có một việc: chọn
+      gói. Tiền, kỳ và việc không tự gia hạn đứng mở cạnh nút."
+  - option: "Giữ bản cũ: thẻ có viền, ngăn kéo, trang riêng cho kết nối AI"
+    chosen: false
+    why: "Trái luật Grammar mới: thẻ trong khung, ngăn kéo thay hộp thoại, hai nơi cho cùng việc nối
+      công cụ"
+  - option: Dựng đúng bản vẽ đã duyệt bằng thành phần Grammar
+    chosen: true
+    why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
+      cần Grammar
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:37.993Z
+      shots:
+        plans.1440: 6911263bac4f1cb5af20a307bc21dbab408af3923e682a30ebcf456339b553fc
+        plans.390: ae029bf8dc130461e6c2d69f4f4092a9df89a060f27b831fc92a8317419ea3c1
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:40.716Z
+      shots:
+        plans.1440: a85186f70a865c2963770884b674367dea2a049ce198ee681d59c3f2bc9d334f
+        plans.390: 092c4edfbd1764ba7a9609e3712e08ee782899fc9688f0e3be763777dd8da7bd
+      findings: []

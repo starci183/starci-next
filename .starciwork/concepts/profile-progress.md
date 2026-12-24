@@ -47,7 +47,7 @@ the browser checks it, the server signs a 300 KB `image/png` upload, the bytes g
 ## Where
 `be/src/modules/domain/profile/`, `be/src/modules/domain/progress/`, `be/src/features/api/profile/`, `be/src/features/api/progress/`,
 `fe/apps/app/src/components/blocks/ProfileHub/`, `fe/apps/app/src/components/blocks/ProgressOverview/`, `fe/apps/app/src/hooks/profile/`,
-`gallery/pages/profile/`, `gallery/pages/progress/`
+`gallery/shapes/blocks/ProfileHub/`, `gallery/shapes/blocks/ProgressOverview/`
 
 Related: [verified-experience](verified-experience.md), [premium](premium.md), [streak](streak.md), [essentials](essentials.md),
 [projects](projects.md), [learner-cli-relay](learner-cli-relay.md), [mcp](mcp.md)

@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
 import type { ReactNode, ReactElement } from "react"
-import { WorkspaceShell } from "@starci/grammar/common"
-import { MoreGlyph } from "@starci-next/ui"
+import { Toaster, WorkspaceShell } from "@starci/grammar/common"
 import { AppHeader } from "@/components/blocks/AppHeader"
 import { AppSidebar } from "@/components/blocks/AppSidebar"
 import { SignInModal } from "@/features/overlays/SignInModal"
@@ -38,6 +37,7 @@ export const AppLayout = async (props: AppLayoutProps): Promise<ReactElement> =>
                     premiumHref={premiumHref}
                     profileHref={hrefOf(APP_ROUTES.profile)}
                     signInHref={hrefOf(APP_ROUTES.signIn)}
+                    menuContent={sidebar("drawer")}
                 />
             }
             headerLandmark="slot"
@@ -45,19 +45,11 @@ export const AppLayout = async (props: AppLayoutProps): Promise<ReactElement> =>
             navigationLabel={t("sidebarLabel")}
             navigationTrack="intrinsic"
             navigationVisibility="wide"
-            navigationDrawer={{
-                title: t("menuTitle"),
-                openLabel: t("menuOpen"),
-                closeLabel: t("menuClose"),
-                source: MoreGlyph,
-                defaultOpen: false,
-                content: sidebar("drawer"),
-                rowTitle: t("menuOpen"),
-            }}
             primary={
                 <>
                     {props.content}
                     <SignInModal />
+                    <Toaster label={t("toasts")} dismissLabel={t("toastDismiss")} />
                 </>
             }
         />

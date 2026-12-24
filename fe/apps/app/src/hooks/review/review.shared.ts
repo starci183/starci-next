@@ -113,6 +113,7 @@ export const sessionLabelsOf = (words: ReviewWords, progressText: string): Revie
         retrievalSoonNote: t("session.retrievalSoonNote"),
         skip: t("session.skip"),
         clozeTitle: t("session.clozeTitle"),
+        clozeChoose: t("session.clozeChoose"),
         clozeCorrect: t("session.clozeCorrect"),
         clozeWrong: t("session.clozeWrong"),
         rateQuestion: t("session.rateQuestion"),
@@ -137,6 +138,5 @@ export const sessionLabelsOf = (words: ReviewWords, progressText: string): Revie
         summaryBack: t("session.summaryBack"),
         summaryMore: t("session.summaryMore"),
         moreHref: APP_ROUTES.reviewSession,
-        emptyBack: t("session.emptyBack"),
     }
 }

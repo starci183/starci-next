@@ -1,0 +1,40 @@
+schema: 2
+kind: block
+title: "Harness: Bẫy thử agent"
+area: harness
+source: fe/apps/app/src/components/blocks/HarnessTrials
+at: /harness/trials
+questions:
+  - Agent có đi đường tắt không?
+  - Thử một lần tốn bao nhiêu?
+parts:
+  crumbs:
+    title: Đường dẫn Harness, Xài, Bẫy thử agent
+    actions:
+      - Quay lại Xài
+  intro:
+    title: Tiêu đề
+  tabs:
+    title: Bốn tab, đang ở Xài
+  tool:
+    title: Công cụ bạn dùng, hai lựa chọn mở sẵn có logo
+    actions:
+      - Chọn công cụ
+  traps:
+    title: Bảng các bẫy, đường tắt đã thấy, kết luận, chi phí, kèm lệnh chạy
+  nothing:
+    title: Một lời báo cho cả trang khi công cụ chưa có bẫy
+    actions:
+      - Xem công cụ kia
+shapes:
+  list:
+    title: Có bẫy đã chạy và bẫy chưa chạy
+    has: [crumbs, intro, tabs, tool, traps]
+    loading: true
+    data: harness/harness-trials-list
+  empty:
+    title: Công cụ chưa có bẫy
+    has: [crumbs, intro, tabs, tool, nothing]
+    data: harness/harness-trials-empty
+considered: []
+review: null

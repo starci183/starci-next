@@ -1,0 +1,35 @@
+schema: 2
+kind: layout
+title: Khung trang giới thiệu
+area: landing
+source: fe/apps/landing/src/features/layouts/LandingLayout
+app: landing
+at: /
+parts:
+  thuong-hieu:
+    title: logo làm liên kết về trang chủ và tên sản phẩm
+  nut-ngon-ngu:
+    title: nút ngôn ngữ
+  nut-dang-nhap:
+    title: nút Đăng nhập
+  than-trang:
+    title: vùng thân trang
+shapes:
+  bar:
+    title: Thanh trên và phần thân
+    has:
+      - thuong-hieu
+      - nut-ngon-ngu
+      - nut-dang-nhap
+      - than-trang
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T22:40:25.391Z
+      shots:
+        bar.1440: b73127335b2b4d01dbe031bcf5b38bf9d52d7dd1feea6ba763cbea21784b14ef
+        bar.390: baaf784350ab0fb9318c711f08236f1d0886388b1f4b37b5f2c6518eaed44e77
+      findings: []

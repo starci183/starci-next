@@ -1,14 +1,4 @@
-import {
-    Alert,
-    Button,
-    Grid,
-    Page,
-    Pane,
-    PaneGrid,
-    PaneSection,
-    Stack,
-    type PageHeaderContent,
-} from "@starci/grammar/common"
+import { Alert, Button, Grid, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
 import {
     CourseArchitecture,
     CourseArchitectureRail,
@@ -20,10 +10,18 @@ import {
     CourseLessonLab,
     CoursePattern,
     CourseProduction,
+    MissingNotice,
     SlotView,
 } from "@starci-next/ui"
 import type { ReactNode } from "react"
-import { slotFrameOf, type CourseLessonBaseProps, type CourseLessonNoticeView, type CourseLessonScreenView } from "@/modules/types"
+import {
+    nextVariantOf,
+    noticeActionOf,
+    slotFrameOf,
+    type CourseLessonBaseProps,
+    type CourseLessonNoticeView,
+    type CourseLessonScreenView,
+} from "@/modules/types"
 
 interface NoticeProps {
     readonly notice: CourseLessonNoticeView
@@ -35,23 +33,12 @@ interface NoticesProps {
     readonly view: CourseLessonScreenView
 }
 
-const noticeActionOf = (props: NoticeProps) => {
-    const { notice, base } = props
-    const { action } = notice
-    if (action !== undefined && notice.isPlans) return { label: action.label, href: base.props.plansHref }
-    const { page } = action ?? { page: undefined }
-    if (action !== undefined && page !== undefined) {
-        return { label: action.label, onAction: () => base.on.openPage(page, action.caseId) }
-    }
-    return { label: base.props.labels.dismiss, onAction: base.on.dismissHint }
-}
-
 const Notice = (props: NoticeProps) => (
     <Alert
         tone="cautionary"
         title={props.notice.title}
         description={props.notice.text}
-        action={noticeActionOf(props)}
+        action={noticeActionOf(props.notice, props.base)}
     />
 )
 
@@ -88,11 +75,22 @@ const splitLabBodyOf = (
         railWidth="wide"
         align="start"
         primary={withNotices(props, view, primary)}
-        rail={<CourseIntroLab view={labView} isLoading={isLoading} onStart={() => props.on.openPage(targetPage)} />}
+        rail={
+            <CourseIntroLab
+                view={labView}
+                isLoading={isLoading}
+                startVariant={view.missing === undefined ? "primary" : "border"}
+                onStart={() => props.on.openPage(targetPage)}
+            />
+        }
     />
 )
 
-const architectureBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScreenView, isLoading: boolean): ReactNode => (
+const architectureBodyOf = (
+    props: CourseLessonBaseProps,
+    view: CourseLessonScreenView,
+    isLoading: boolean,
+): ReactNode => (
     <Grid
         kind="main-rail"
         railWidth="wide"
@@ -100,15 +98,13 @@ const architectureBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScre
         primary={withNotices(
             props,
             view,
-            <CourseArchitecture view={view.architecture} labels={props.props.labels.architecture} isLoading={isLoading} />,
-        )}
-        rail={
-            <CourseArchitectureRail
-                view={view.architectureRail}
+            <CourseArchitecture
+                view={view.architecture}
+                labels={props.props.labels.architecture}
                 isLoading={isLoading}
-                onNext={() => props.on.openPage(view.next?.page ?? "happy")}
-            />
-        }
+            />,
+        )}
+        rail={<CourseArchitectureRail view={view.architectureRail} isLoading={isLoading} />}
     />
 )
 
@@ -120,7 +116,7 @@ const submitBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScreenView
         primary={withNotices(
             props,
             view,
-            <Stack gap="row" measure="reading">
+            <Stack gap="region" measure="reading">
                 <CourseLessonLab data={props.props.lab} on={props.on.lab} part="all" />
                 {view.production === undefined ? null : (
                     <CourseProduction view={view.production} labels={props.props.labels.production} />
@@ -128,14 +124,12 @@ const submitBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScreenView
             </Stack>,
         )}
         rail={
+            // The notice above already holds the one way back to the case still red, and the submission lists what it needs:
+            // the rail only says how far the learner is.
             <CourseIntroLab
-                view={{
-                    ...view.patternLab,
-                    start: view.missing?.action?.label ?? "",
-                    caption: view.missing?.text ?? view.patternLab.caption,
-                }}
+                view={{ ...view.patternLab, start: "", caption: "" }}
                 isLoading={isLoading}
-                onStart={() => props.on.openPage(view.missing?.action?.page ?? "unhappy", view.missing?.action?.caseId)}
+                onStart={() => props.on.openPage("submit")}
             />
         }
     />
@@ -178,7 +172,12 @@ const loopBodyOf = (props: CourseLessonBaseProps, view: CourseLessonScreenView, 
                 />
             </Stack>,
         )}
-        rail={<CourseLessonLab data={props.props.lab} on={props.on.lab} part="panel" />}
+        // The notice above already says the lab is not built yet: the rail would only repeat it.
+        rail={
+            view.missing === undefined ? (
+                <CourseLessonLab data={props.props.lab} on={props.on.lab} part="panel" />
+            ) : null
+        }
     />
 )
 
@@ -196,7 +195,8 @@ const pageContentOf = (props: CourseLessonBaseProps, view: CourseLessonScreenVie
                 props,
                 view,
                 <CourseIntro view={view.intro} labels={props.props.labels.intro} isLoading={isLoading} />,
-                view.introLab,
+                // The header already holds this command; a second copy of the command beside it would be a second primary.
+                { ...view.introLab, start: "" },
                 "setup",
                 isLoading,
             )
@@ -252,7 +252,10 @@ const headerOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): P
         ? {}
         : {
               actions: (
-                  <Button variant="primary" onPress={() => props.on.openPage(view.next?.page ?? "intro")}>
+                  <Button
+                      variant={nextVariantOf(view, props)}
+                      onPress={() => props.on.openPage(view.next?.page ?? "intro")}
+                  >
                       {view.next.label}
                   </Button>
               ),
@@ -261,36 +264,32 @@ const headerOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): P
 
 /** One lab lesson in seven pages: intro, setup, architecture, happy/unhappy loops, recap, submit, and dev audit. */
 export const CourseLessonBase = (props: CourseLessonBaseProps) => {
-    const { slot, placeholder, slotLabels, labels } = props.props
+    const { slot, placeholder, slotLabels, labels, isGuest, signInHref, plansHref } = props.props
     const { isLoading, header } = slotFrameOf(slot, placeholder, {
         header: (view) => headerOf(view, props),
-        headerFallback: {
-            title: labels.essentials,
-            breadcrumbs: { label: labels.breadcrumbs, items: [{ id: "essentials", label: labels.essentials }] },
-        },
+        headerFallback: { title: labels.essentials, breadcrumbs: "root" },
     })
     return (
-        <Page chrome="panes" layout="workspace" isLoading={isLoading} header={header}>
-            <PaneGrid label={labels.essentials} areas={{ base: ["main"] }} columns={{ base: ["fill"] }} rows={{ base: ["fill"] }}>
-                <Pane area="main">
-                    <PaneSection gap="section">
-                        <SlotView<CourseLessonScreenView>
-                            slot={slot}
-                            placeholder={placeholder}
-                            labels={slotLabels}
-                            errorDescription={props.props.errorText}
-                            forbiddenDescription={labels.forbidden}
-                            forbiddenAction={
-                                <Button variant="primary" href={props.props.isGuest ? props.props.signInHref : props.props.plansHref}>
-                                    {props.props.isGuest ? labels.signIn : labels.upgrade}
-                                </Button>
-                            }
-                            onRetry={props.on.retry}
-                            render={(view, loading) => pageContentOf(props, view, loading)}
-                        />
-                    </PaneSection>
-                </Pane>
-            </PaneGrid>
+        <Page isLoading={isLoading} header={header}>
+            {"isForbidden" in slot ? (
+                <MissingNotice
+                    reason="forbidden"
+                    message={isGuest ? labels.forbidden : slotLabels.forbidden}
+                    description={isGuest ? undefined : labels.forbidden}
+                    backLabel={isGuest ? labels.signIn : labels.upgrade}
+                    backHref={isGuest ? signInHref : plansHref}
+                />
+            ) : (
+                <SlotView<CourseLessonScreenView>
+                    slot={slot}
+                    placeholder={placeholder}
+                    labels={slotLabels}
+                    scope="page"
+                    errorDescription={props.props.errorText}
+                    onRetry={props.on.retry}
+                    render={(view, loading) => pageContentOf(props, view, loading)}
+                />
+            )}
         </Page>
     )
 }

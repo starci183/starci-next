@@ -6,8 +6,8 @@ import { isProjectMissing, useProjectActions, type ProjectIssue } from "@/hooks/
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryProjectSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { staticsBase } from "@/modules/config"
-import { PROJECT_DETAIL_PLACEHOLDER, ProjectDetailBase } from "./component"
+import { PROJECT_DETAIL_PLACEHOLDER } from "@/modules/types"
+import { ProjectDetailBase } from "./component"
 
 type Translate = ReturnType<typeof useTranslations>
 
@@ -22,8 +22,9 @@ const issueWordsOf = (t: Translate, issue: ProjectIssue): string => {
             return t("detail.error.deployedMissing")
         case "rateLimited":
             return t("detail.error.rateLimited")
-        case "premiumRequired":
         case "invalid":
+            return t("new.error.invalid")
+        case "premiumRequired":
         case "excerptCredential":
         case "limit":
         case "notReady":
@@ -54,15 +55,17 @@ export const ProjectDetail = (props: ProjectDetailProps) => {
                 placeholder: PROJECT_DETAIL_PLACEHOLDER,
                 slotLabels: useSlotLabels()(t("empty")),
                 isNotFound: isProjectMissing(read.error),
-                staticsBaseUrl: staticsBase(),
                 fields: {
                     deployed: actions.deployedDraft ?? read.data?.deployedUrl ?? "",
+                    repo: actions.repoDraft ?? read.data?.repoUrl ?? "",
+                    isRepoRefused: actions.isRepoRefused,
                     secret: actions.secret,
                     issueWords: issueWordsOf(t, actions.issue),
                     locale,
                 },
                 busy: {
                     isSaving: actions.isSaving,
+                    isAttaching: actions.isAttaching,
                     isProbing: actions.isProbing,
                     isSyncing: actions.isSyncing,
                     isRotating: actions.isRotating,
@@ -73,6 +76,9 @@ export const ProjectDetail = (props: ProjectDetailProps) => {
                 retry: () => void read.mutate(),
                 deployed: actions.setDeployedDraft,
                 saveDeployed: actions.saveDeployed,
+                repo: actions.setRepoDraft,
+                saveRepo: actions.saveRepo,
+                removeRepo: actions.removeRepo,
                 runProbes: actions.runProbes,
                 sync: actions.sync,
                 rotate: actions.rotate,

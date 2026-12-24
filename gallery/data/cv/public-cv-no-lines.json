@@ -1,0 +1,13 @@
+{
+  "mock": {
+    "PublicCv": {
+      "data": {
+        "publicCv": {
+          "displayName": "Nguyễn Minh An",
+          "avatarUrl": null,
+          "lines": []
+        }
+      }
+    }
+  }
+}

@@ -48,7 +48,7 @@ One Premium subscription, monthly or yearly, unlocks the paid parts and the AI. 
     purchase.
 
 ## Example
-A free learner studies a lesson's challenge phase; the other phases show a lock and "Xem Premium". They pay 229.000 ₫ by SePay; the
+A free learner opens a lab whose cluster is not marked free; the page shows a lock and "Xem Premium". They pay 229.000 ₫ by SePay; the
 IPN arrives twice; Premium is granted once for one month and the same lesson and the AI coach open with no extra step.
 
 ## Don't / Instead

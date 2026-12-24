@@ -1,11 +1,11 @@
-{"data":{},"findings":[],"hash":"7dd3993e61bc7905b05a09c87214f382f1f46aa0b27f18021101d54a5cde0659","path":".starcistacks/dev/app/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"d017b3ed646519a14d29d94b775810cd7e79a0f585a179bc6e6481606c109e02","path":".starcistacks/dev/app/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7a9148efe46951760f53a21306147274d2bd5efc756ae9d223301a2294c430c3","path":".starcistacks/dev/app/environment.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"0a77d201754b9d31a5bd91a82c2800f6317e77016e6298e7b2294f11612a14ff","path":".starcistacks/dev/app/infra/compose/Caddyfile","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c5a13c02e778226c595a5e6ef08ddb9a2aaf87e62388d0da7a57b8481434e8a6","path":".starcistacks/dev/app/infra/compose/Caddyfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e602afaa75f378a953473ffcd29fab36c9a0e8c3ef08656074c3ce2bb138e68c","path":".starcistacks/dev/app/infra/compose/compose.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6b802737dfd183d161257410e4670a1e31f2404889848e420f12bb31273934a0","path":".starcistacks/dev/app/infra/compose/seed-schemas/primary-lessons.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ecc8ccb9501d868f72816c2f6bdb6a122d30d6f18b67428d83ebc8078ac4630e","path":".starcistacks/dev/app/infra/compose/seed-schemas/primary-notes.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2472a452980ee3d7f270fae98453fd6fa4606dd5ade0d66b807018ffe279cdaa","path":".starcistacks/dev/app/infra/compose/seed-schemas/primary-review.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"6747a528bb4a22e10f18f39fba52d473209ee6ac201f3e153882a647d15b14f7","path":".starcistacks/dev/app/runtime/env/KEYS.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"ba1d35e5f4bedf6f59fec56246aecd81c3db76a3ff668151e98a090814857259","path":".starcistacks/dev/app/runtime/env/KEYS.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0d43bdd3125bc6c4be0ff6bbf998ea66bcee1fa548bb00391c6aac5cb5c5c394","path":".starcistacks/dev/app/secrets/ai.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7aaf514f1b15e5b3a787b2bbfcba83ed8beb96ad4152ff2d54a11294a6811980","path":".starcistacks/dev/app/secrets/auth.enc.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d714ee17f320022bf311b5fc5e43893a397cdb54ff8d5bf9ec60a7fb323973d4","path":".starcistacks/dev/app/secrets/db.enc.yaml","step":"file-rules"}

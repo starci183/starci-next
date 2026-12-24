@@ -1,16 +1,12 @@
 import type { EntityManager } from "typeorm"
 import { sql } from "@modules/platform/database"
-import { pendingPurchaseOf, type PendingPurchase } from "../fixtures/builders/commerce.builder"
+import { persistPendingPurchase } from "../fixtures/builders/commerce-ledger.builder"
 
-const INSERT_PENDING_FIXED = sql`INSERT INTO purchases (learner_id, plan, amount_vnd, currency, rail, order_code, status, created_at, updated_at, expires_at)
-VALUES ($1::uuid, 'monthly', 229000, 'VND', $2, $3, 'pending', now(), now(), now() + interval '1 hour')`
-const INSERT_PENDING = sql`INSERT INTO purchases (learner_id, plan, amount_vnd, currency, rail, order_code, status, created_at, updated_at, expires_at)
-VALUES ($1::uuid, $2, $3, 'VND', $4, $5, 'pending', now(), now(), now() + interval '1 hour')`
-const CONFIRMED_AT_OF = sql`SELECT confirmed_at FROM purchases WHERE rail = $1 AND order_code = $2`
-const PREMIUM_OF = sql`SELECT premium_until FROM entitlements WHERE learner_id = $1::uuid`
-const PURCHASE_BY_ORDER = sql`SELECT status, provider_ref FROM purchases WHERE rail = $1 AND order_code = $2`
-const EVENTS_OF_ORDER = sql`SELECT e.kind FROM purchase_events e JOIN purchases p ON p.purchase_id = e.purchase_id WHERE p.rail = $1 AND p.order_code = $2 ORDER BY e.created_at`
-const REFUSALS_OF_ORDER = sql`SELECT kind, reason, purchase_id IS NULL AS orphan, amount_vnd, currency FROM purchase_events WHERE rail = $1 AND order_code = $2 ORDER BY created_at`
+const CONFIRMED_AT_OF = sql`SELECT confirmed_at FROM commerce.purchases WHERE rail = $1 AND order_code = $2`
+const PREMIUM_OF = sql`SELECT premium_until FROM commerce.entitlements WHERE learner_id = $1::uuid`
+const PURCHASE_BY_ORDER = sql`SELECT status, provider_ref FROM commerce.purchases WHERE rail = $1 AND order_code = $2`
+const EVENTS_OF_ORDER = sql`SELECT e.kind FROM commerce.purchase_events e JOIN commerce.purchases p ON p.purchase_id = e.purchase_id WHERE p.rail = $1 AND p.order_code = $2 ORDER BY e.created_at`
+const REFUSALS_OF_ORDER = sql`SELECT kind, reason, purchase_id IS NULL AS orphan, amount_vnd, currency FROM commerce.purchase_events WHERE rail = $1 AND order_code = $2 ORDER BY created_at`
 
 interface EventKindRow {
     readonly kind: string
@@ -58,22 +54,6 @@ export interface CommerceLedger {
     readonly confirmedAtOf: (rail: string, orderCode: string) => Promise<Date | null>
 }
 
-/** Persists one pending purchase row through the manager and answers the facts it was written with. */
-export const persistPendingPurchase = async (
-    manager: EntityManager | undefined,
-    overrides?: Partial<PendingPurchase>,
-): Promise<PendingPurchase> => {
-    const purchase = pendingPurchaseOf(overrides)
-    await manager?.query(INSERT_PENDING, [
-        purchase.learnerId,
-        purchase.plan,
-        purchase.amountVnd,
-        purchase.rail,
-        purchase.orderCode,
-    ])
-    return purchase
-}
-
 /**
  * The ledger over `primary`; each `pendingOn` places a pending purchase under a learner and order code made from
  * `seed` and a running count, so cases never share an order.
@@ -99,13 +79,13 @@ export const commerceLedgerOf = (primary: () => EntityManager | undefined, seed:
             sequence += 1
             const learnerId = `${seed}0000000-0000-4000-8000-${String(sequence).padStart(12, "0")}`
             const orderCode = String(seed * 1_000 + sequence)
-            await primary()?.query(INSERT_PENDING_FIXED, [learnerId, rail, orderCode])
+            await persistPendingPurchase(primary(), { learnerId, rail, orderCode })
             return { learnerId, orderCode }
         },
         pendingFor: async (rail, learnerId) => {
             sequence += 1
             const orderCode = String(seed * 1_000 + sequence)
-            await primary()?.query(INSERT_PENDING_FIXED, [learnerId, rail, orderCode])
+            await persistPendingPurchase(primary(), { learnerId, rail, orderCode })
             return { learnerId, orderCode }
         },
         confirmedAtOf: async (rail, orderCode) => {

@@ -1,0 +1,124 @@
+schema: 2
+kind: block
+title: CV công khai
+area: cv
+source: fe/apps/app/src/components/blocks/PublicCv
+at: /cv/{slug}
+parts:
+  topbar:
+    title: "Thanh trên: logo StarCi Next, nút đổi ngôn ngữ, nút Đăng nhập"
+    actions:
+      - Đổi ngôn ngữ
+      - Đăng nhập
+  owner:
+    title: "Chủ CV: ảnh, tên, số dòng, nút Chia sẻ CV"
+    actions:
+      - Chia sẻ CV
+  figures:
+    title: Số liệu theo nguồn
+  lines:
+    title: Các dòng đã ký, mỗi dòng nút Xác minh kèm mã
+    actions:
+      - Xác minh
+  source-tabs:
+    title: Tab lọc nguồn
+    actions:
+      - Lọc theo nguồn
+  show-more:
+    title: Nút Xem thêm số dòng còn lại
+    actions:
+      - Xem thêm
+  no-lines:
+    title: Đầu mục dòng CV và câu chưa có dòng nào để hiện
+  why:
+    title: Hàng Vì sao tin được CV này (đóng)
+  foot:
+    title: "Chân trang: lời giải mã xác minh, liên kết tạo CV"
+    actions:
+      - Tạo CV của bạn
+shapes:
+  few-lines:
+    title: Ít dòng
+    has:
+      - topbar
+      - owner
+      - figures
+      - lines
+      - why
+      - foot
+    loading: true
+    at: /cv/an
+    data: cv/public-cv-few-lines
+  many-lines:
+    title: Nhiều dòng
+    has:
+      - topbar
+      - owner
+      - source-tabs
+      - lines
+      - show-more
+      - why
+      - foot
+    at: /cv/an
+    data: cv/public-cv-many-lines
+  no-lines:
+    title: Chưa có dòng
+    has:
+      - topbar
+      - owner
+      - no-lines
+      - why
+      - foot
+    at: /cv/an
+    data: cv/public-cv-no-lines
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:52.306Z
+      shots:
+        few-lines.1440: a01fb823179470061687545a55c4b581917220520cb8112c36ebc4c852bf1cb9
+        few-lines.390: 2e58e5b163671b5251822d5758ed5aefebb3b3df9604554465356c0b14437579
+        many-lines.1440: 4a08cd5cd78e4fb5fb70654e899da06bce867eaf90ddd27d4141604bdcc882d0
+        many-lines.390: f9b5515e135ef942400f180ca2d4520907b826e7267582df5738c2a68cfebe08
+        no-lines.1440: 8fed5652a8305541b30660df8c451de4ef2e315c22007f0d2dad0faaad2be522
+        no-lines.390: 646ee3f7e089af3199d98f343d8853b9bd91cbb29102ead4a4f3c5d5e3f77141
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:56:46.922Z
+      shots:
+        few-lines.1440: a01fb823179470061687545a55c4b581917220520cb8112c36ebc4c852bf1cb9
+        few-lines.390: 2e58e5b163671b5251822d5758ed5aefebb3b3df9604554465356c0b14437579
+        many-lines.1440: 4a08cd5cd78e4fb5fb70654e899da06bce867eaf90ddd27d4141604bdcc882d0
+        many-lines.390: 82b243026d9ccda69115fb8827b8ecb965f1a52bd346f32ff9538f3a084b95d8
+        no-lines.1440: 8fed5652a8305541b30660df8c451de4ef2e315c22007f0d2dad0faaad2be522
+        no-lines.390: 646ee3f7e089af3199d98f343d8853b9bd91cbb29102ead4a4f3c5d5e3f77141
+      findings:
+        - shape: many-lines
+          law: LAYOUT-7
+          says: Số dòng theo nguồn được nói hai lần, ở dải số liệu và ở tab lọc ngay dưới; nay CV có tab thì
+            không vẽ dải số liệu.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T05:44:03.157Z
+      shots:
+        few-lines.1440: a01fb823179470061687545a55c4b581917220520cb8112c36ebc4c852bf1cb9
+        few-lines.390: 2e58e5b163671b5251822d5758ed5aefebb3b3df9604554465356c0b14437579
+        many-lines.1440: 1f98f55608dfc85c34ad9704037e359a66c57fd3c1078b3f431949e8a52e4ce2
+        many-lines.390: 3c589e42768f179074deefd8c77173771e8fe13d841d21a45018d301a4afd3e4
+        no-lines.1440: 8fed5652a8305541b30660df8c451de4ef2e315c22007f0d2dad0faaad2be522
+        no-lines.390: 646ee3f7e089af3199d98f343d8853b9bd91cbb29102ead4a4f3c5d5e3f77141
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:50.297Z
+      shots:
+        few-lines.1440: 81b8e39ce9d4befc6597a47bfc92599dd9faf071459bfad40d1fe435da29444c
+        few-lines.390: 7ae3c963a75f4bd24481aa2f02e36560b92e8ec5c11f1c96be027fbbbc6acdc1
+        many-lines.1440: db6dd47a3dba2aea1e76c748f863ff90d9b14f82bf76f452df7bb4ce46e5307b
+        many-lines.390: f0c83677933e99024e76cb1ec1ee8446a5f968b53e38916cbe7197fba25de2ad
+        no-lines.1440: 82b91ca9b6be4e45d9e27bf47e07a436bead04a53d39b624a8ea12b90efce617
+        no-lines.390: f29f2754ec3191f00f8858304971be8db0b3b6ce06ea97c90550167af3e8bfb9
+      findings: []

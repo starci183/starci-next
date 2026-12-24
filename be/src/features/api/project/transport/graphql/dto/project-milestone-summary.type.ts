@@ -11,7 +11,7 @@ export class ProjectMilestoneSummaryType {
     @Field(() => String)
     title!: string
 
-    /** How many concepts it lists. */
+    /** How many of its concepts can be proved; one whose lesson is still being written is left out. */
     @Field(() => Int)
     conceptCount!: number
 

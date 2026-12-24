@@ -1,0 +1,66 @@
+schema: 2
+kind: block
+title: Danh sách sự cố
+area: incidents
+source: fe/apps/app/src/components/blocks/IncidentsList
+at: /incidents
+parts:
+  crumbs:
+    title: Đường dẫn
+  intro:
+    title: Tiêu đề và mô tả
+  runner-note:
+    title: Thông báo chạy sự cố cần thiết bị đã kết nối
+  topics:
+    title: Tiêu đề từng chủ đề kèm số
+  rows:
+    title: Hàng sự cố mở được
+  empty-icon:
+    title: Biểu tượng sự cố
+  empty-line:
+    title: Lời Chưa có sự cố nào để luyện
+  to-essentials:
+    title: Nút Đi tới Essentials
+shapes:
+  written:
+    title: Có sự cố đã viết
+    has:
+      - crumbs
+      - intro
+      - runner-note
+      - topics
+      - rows
+    loading: true
+    data: incidents/incidents-list-written
+  none:
+    title: Chưa có sự cố nào
+    has:
+      - crumbs
+      - intro
+      - empty-icon
+      - empty-line
+      - to-essentials
+    covers:
+      - chưa có bài học nào để liệt kê
+    data: incidents/incidents-list-none
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:40.776Z
+      shots:
+        written.1440: 83bbc79d6205ad191c7dca966cfe6e5f91dba624428633dc93e68f725f5f091d
+        written.390: 05181d37b1d173aa59ca04c1327f75aaec55627babdda8810495f39d4f05e420
+        none.1440: 928c3471451672216e451a2b888e30444985e4e19e46a4e99b95a4f298fc9b70
+        none.390: 332192ddb57b8ea1103d34f7699135075acd7f81cb47d5cca87ad5fa4d8fce96
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:41.739Z
+      shots:
+        written.1440: f68ec50e08f5a871013d49552c4e5dcdac548d8f8363edd98f3e258813f7db5a
+        written.390: 326ef9be959d80524ecad13306495758d099e0a9bde2143d67e3ed858222a3be
+        none.1440: 8a6c2a195f07bf3f58e3f92ab199d978e9054656f8a14bc23138e356d05506d0
+        none.390: cbb84fc6537b72f29fbe655ae7016877ed503fca3c438fee728757704d65266f
+      findings: []

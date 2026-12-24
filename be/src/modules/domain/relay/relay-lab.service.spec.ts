@@ -14,6 +14,7 @@ import { RelayDeviceService } from "./relay-device.service"
 import { RELAY_ENTITLEMENT, type RelayEntitlementPort } from "./relay-entitlement.port"
 import type { SignedManifest } from "./relay-feed.contracts"
 import { RelayFeedService } from "./relay-feed.service"
+import { RELAY_LAB_CASES, type RelayLabCasesPort } from "./relay-lab-cases.port"
 import { RELAY_LAB_CONTRACT, type RelayLabContractPort } from "./relay-lab-contract.port"
 import type { ManifestLab, RelayLabContract } from "./relay-lab.contracts"
 import { RelayLabService } from "./relay-lab.service"
@@ -23,6 +24,7 @@ const NOW = "2026-11-17T00:00:00.000Z"
 const HASH_SQL = 'SELECT * FROM "pg_catalog"."hashtextextended"($1, $2)'
 const LOCK_SQL = 'SELECT * FROM "pg_catalog"."pg_advisory_xact_lock"($1)'
 const DEVICE = { learnerId: "learner-1", deviceId: "dev-1" }
+const SUBMITTER = { learnerId: "learner-1", accessToken: "signed-token" }
 const TASK = "course:c1/l1"
 const SUBMISSION_ID = "22222222-2222-4222-8222-222222222222"
 const HIDDEN_TEXT = "test('h1', () => {})\n"
@@ -116,12 +118,11 @@ const build = async (rows: Rows = {}) => {
         labManifest: jest.fn((_device: unknown, lab: ManifestLab) => Promise.resolve(signedOf(lab))),
     })
     const contracts = mock<RelayLabContractPort>({
-        contractOf: jest.fn().mockResolvedValue(CONTRACT),
-        labFilesOf: jest.fn().mockResolvedValue([{ path: "src/app.ts", text: "export {}\n" }]),
-        freeLessonOf: jest.fn().mockResolvedValue(false),
-        casesGreenOf: jest.fn().mockResolvedValue(true),
-        hiddenTestIdsOf: jest.fn().mockResolvedValue(["h1"]),
-        hiddenOf: jest.fn().mockResolvedValue([
+        getContract: jest.fn().mockResolvedValue(CONTRACT),
+        getLabFiles: jest.fn().mockResolvedValue([{ path: "src/app.ts", text: "export {}\n" }]),
+        getIsFreeLesson: jest.fn().mockResolvedValue(false),
+        getHiddenTestIds: jest.fn().mockResolvedValue(["h1"]),
+        getHiddenFiles: jest.fn().mockResolvedValue([
             {
                 path: "tests/hidden/h1.spec.ts",
                 text: HIDDEN_TEXT,
@@ -129,6 +130,7 @@ const build = async (rows: Rows = {}) => {
             },
         ]),
     })
+    const cases = mock<RelayLabCasesPort>({ allGreen: jest.fn().mockResolvedValue(true) })
     const moduleRef = await Test.createTestingModule({
         providers: [
             RelayLabService,
@@ -139,9 +141,10 @@ const build = async (rows: Rows = {}) => {
             { provide: RelayDeviceService, useValue: devices },
             { provide: RelayFeedService, useValue: feed },
             { provide: RELAY_LAB_CONTRACT, useValue: contracts },
+            { provide: RELAY_LAB_CASES, useValue: cases },
         ],
     }).compile()
-    return { service: moduleRef.get(RelayLabService), em, tx, hub, entitlement, devices, feed, contracts }
+    return { service: moduleRef.get(RelayLabService), em, tx, hub, entitlement, devices, feed, contracts, cases }
 }
 
 describe("RelayLabService view", () => {
@@ -208,11 +211,11 @@ describe("RelayLabService view", () => {
         await expect(service.view("learner-1", "c1", "l1")).rejects.toMatchObject({
             code: RelayErrorCode.LabPremiumRequired,
         })
-        contracts.freeLessonOf.mockResolvedValue(true)
+        contracts.getIsFreeLesson.mockResolvedValue(true)
         await expect(service.view("learner-1", "c1", "l1")).resolves.toEqual(
             expect.objectContaining({ lessonId: "l1" }),
         )
-        contracts.contractOf.mockResolvedValue(null)
+        contracts.getContract.mockResolvedValue(null)
         await expect(service.view("learner-1", "c1", "l1")).rejects.toMatchObject({ code: RelayErrorCode.LabNotFound })
     })
 })
@@ -261,7 +264,7 @@ describe("RelayLabService actions", () => {
         await expect(service.setChaos("learner-1", "c1", "l1", ["nope"])).rejects.toMatchObject({
             code: RelayErrorCode.PayloadInvalid,
         })
-        contracts.labFilesOf.mockResolvedValue([])
+        contracts.getLabFiles.mockResolvedValue([])
         await expect(service.runTests("learner-1", "c1", "l1")).rejects.toMatchObject({
             code: RelayErrorCode.LabNotFound,
         })
@@ -280,7 +283,7 @@ describe("RelayLabService archive", () => {
 
         expect(archive.content.length).toBeGreaterThan(0)
         expect(archive.sha256).toBe(createHash("sha256").update(archive.content).digest("hex"))
-        expect(contracts.labFilesOf).toHaveBeenCalledWith("c1", "l1", "bugs")
+        expect(contracts.getLabFiles).toHaveBeenCalledWith("c1", "l1", "bugs")
     })
 
     it("locks the solution until a submission passed, and is not found when the cut has no files", async () => {
@@ -289,7 +292,7 @@ describe("RelayLabService archive", () => {
             code: RelayErrorCode.LabSolutionLocked,
         })
         const solved = await build({ solved: 1 })
-        solved.contracts.labFilesOf.mockResolvedValue([])
+        solved.contracts.getLabFiles.mockResolvedValue([])
         await expect(solved.service.archive(DEVICE, "c1", "l1", "solution")).rejects.toMatchObject({
             code: RelayErrorCode.LabNotFound,
         })
@@ -303,7 +306,7 @@ describe("RelayLabService submit", () => {
         const { service, em, tx, feed } = await build({ state: stateRow(), device: DEVICE_ROW })
         const [, insert] = queueQueryBuilders(em, [{ getMany: [] }, { execute: { raw: [{ id: SUBMISSION_ID }] } }])
 
-        await expect(service.submit("learner-1", "c1", "l1", SUBMISSION)).resolves.toEqual({
+        await expect(service.submit(SUBMITTER, "c1", "l1", SUBMISSION)).resolves.toEqual({
             submissionId: SUBMISSION_ID,
             device: "Laptop",
             action: "grade",
@@ -338,17 +341,58 @@ describe("RelayLabService submit", () => {
             { execute: { raw: [{ id: SUBMISSION_ID }] } },
         ])
 
-        await expect(service.submit("learner-1", "c1", "l1", SUBMISSION)).rejects.toMatchObject({
+        await expect(service.submit(SUBMITTER, "c1", "l1", SUBMISSION)).rejects.toMatchObject({
             code: RelayErrorCode.LabSubmissionRunning,
         })
-        await expect(service.submit("learner-1", "c1", "l1", SUBMISSION)).resolves.toEqual(
+        await expect(service.submit(SUBMITTER, "c1", "l1", SUBMISSION)).resolves.toEqual(
             expect.objectContaining({ submissionId: SUBMISSION_ID }),
         )
-        expect(em.update).toHaveBeenCalledWith(
-            RelayLabSubmissionEntity,
-            expect.anything(),
-            { status: "rejected", rejectReason: "timed-out", gradedAt: new Date(NOW) },
+        expect(em.update).toHaveBeenCalledWith(RelayLabSubmissionEntity, expect.anything(), {
+            status: "rejected",
+            rejectReason: "timed-out",
+            gradedAt: new Date(NOW),
+        })
+    })
+})
+
+describe("RelayLabService hidden files", () => {
+    const HIDDEN_BASE64 = Buffer.from(HIDDEN_TEXT, "utf8").toString("base64")
+    const carriesHidden = (value: unknown): boolean => {
+        const text = JSON.stringify(value)
+        return text.includes(HIDDEN_BASE64) || text.includes(JSON.stringify(HIDDEN_TEXT).slice(1, -1))
+    }
+
+    it("go into the grading manifest of a submission whose cases are green, and nowhere else", async () => {
+        const { service, em, feed, contracts, cases } = await build({
+            state: stateRow(),
+            device: DEVICE_ROW,
+            solved: 1,
+        })
+        queueQueryBuilders(em, [{ getMany: [] }, { getMany: [] }, { execute: { raw: [{ id: SUBMISSION_ID }] } }])
+
+        const view = await service.view("learner-1", "c1", "l1")
+        const archives = await Promise.all(
+            (["bugs", "solution", "framework:nestjs"] as const).map((cut) => service.archive(DEVICE, "c1", "l1", cut)),
         )
+        await service.start("learner-1", "c1", "l1")
+        await service.runTests("learner-1", "c1", "l1")
+        await service.setChaos("learner-1", "c1", "l1", ["drop"])
+
+        expect(archives).toHaveLength(3)
+        expect(carriesHidden([view, ...feed.labManifest.mock.calls])).toBe(false)
+        expect(contracts.getHiddenFiles).not.toHaveBeenCalled()
+
+        cases.allGreen.mockResolvedValueOnce(false)
+        await expect(service.submit(SUBMITTER, "c1", "l1", SUBMISSION)).rejects.toMatchObject({
+            code: RelayErrorCode.LabCasesNotGreen,
+        })
+        expect(contracts.getHiddenFiles).not.toHaveBeenCalled()
+
+        const answer = await service.submit(SUBMITTER, "c1", "l1", SUBMISSION)
+
+        expect(cases.allGreen).toHaveBeenLastCalledWith("signed-token", "l1")
+        expect(carriesHidden(answer)).toBe(false)
+        expect(carriesHidden(feed.labManifest.mock.calls.at(-1))).toBe(true)
     })
 })
 
@@ -359,7 +403,7 @@ describe("RelayLabService submit failures", () => {
         const down = new Error("hub down")
         feed.labManifest.mockRejectedValue(down)
 
-        await expect(service.submit("learner-1", "c1", "l1", SUBMISSION)).rejects.toBe(down)
+        await expect(service.submit(SUBMITTER, "c1", "l1", SUBMISSION)).rejects.toBe(down)
         expect(em.update).toHaveBeenCalledWith(
             RelayLabSubmissionEntity,
             { id: SUBMISSION_ID, status: "running" },
@@ -371,27 +415,25 @@ describe("RelayLabService submit failures", () => {
         const { service, em, tx } = await build({ device: DEVICE_ROW })
         queueQueryBuilders(em, [{ getMany: [] }, { execute: { raw: [] } }])
 
-        await expect(service.submit("learner-1", "c1", "l1", SUBMISSION)).rejects.toMatchObject({
+        await expect(service.submit(SUBMITTER, "c1", "l1", SUBMISSION)).rejects.toMatchObject({
             code: RelayErrorCode.Unavailable,
         })
         expect(tx.rollbacks).toBe(1)
     })
 
     it("refuses a bad submission, red cases, no hidden tests, unsound hidden files and a device without a key", async () => {
-        const { service, contracts } = await build()
-        const submit = () => service.submit("learner-1", "c1", "l1", SUBMISSION)
+        const { service, contracts, cases } = await build()
+        const submit = () => service.submit(SUBMITTER, "c1", "l1", SUBMISSION)
 
-        await expect(
-            service.submit("learner-1", "c1", "l1", { hintsOpened: -1, timeSpentMs: 0 }),
-        ).rejects.toMatchObject({
+        await expect(service.submit(SUBMITTER, "c1", "l1", { hintsOpened: -1, timeSpentMs: 0 })).rejects.toMatchObject({
             code: RelayErrorCode.PayloadInvalid,
         })
         await expect(submit()).rejects.toMatchObject({ code: RelayErrorCode.DeviceKeyMissing })
-        contracts.hiddenOf.mockResolvedValueOnce([{ path: "../escape.ts", text: "x", sha256: "0".repeat(64) }])
+        contracts.getHiddenFiles.mockResolvedValueOnce([{ path: "../escape.ts", text: "x", sha256: "0".repeat(64) }])
         await expect(submit()).rejects.toMatchObject({ code: RelayErrorCode.Unavailable })
-        contracts.hiddenTestIdsOf.mockResolvedValueOnce([])
+        contracts.getHiddenTestIds.mockResolvedValueOnce([])
         await expect(submit()).rejects.toMatchObject({ code: RelayErrorCode.LabNotFound })
-        contracts.casesGreenOf.mockResolvedValueOnce(false)
+        cases.allGreen.mockResolvedValueOnce(false)
         await expect(submit()).rejects.toMatchObject({ code: RelayErrorCode.LabCasesNotGreen })
     })
 })

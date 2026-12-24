@@ -3,13 +3,13 @@ import {
     EmptyNotice,
     Page,
     Section,
+    Select,
     Stack,
     Tabs,
-    Text,
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { SlotView } from "@starci-next/ui"
+import { ReviewGlyph, SlotView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
 interface ReviewDeckRow {
@@ -23,11 +23,6 @@ interface ReviewDeckRow {
     readonly href: string
 }
 
-interface ReviewDecksNote {
-    readonly text: string
-    readonly title: string
-    readonly tone: "negative" | "affirmative"
-}
 
 type ReviewDecksLabels = Readonly<
     Record<
@@ -39,14 +34,13 @@ type ReviewDecksLabels = Readonly<
         | "scrollPrevious"
         | "scrollNext"
         | "add"
-        | "added"
         | "remove"
-        | "undo"
         | "emptyAdded"
         | "emptyAddedText"
         | "emptyAddedAction"
         | "errorText"
-        | "noMatch",
+        | "noMatch"
+        | "clearFilters",
         string
     >
 >
@@ -75,10 +69,13 @@ interface ReviewDecksData {
     readonly slotLabels: SlotLabels
     readonly labels: ReviewDecksLabels
     readonly filter: "all" | "added" | "new"
+    /** Why the list is empty: none added yet, or nothing matches the filters. */
+    readonly emptyKind: "added" | "noMatch"
     readonly filterOptions: ReadonlyArray<ReviewDecksFilterOption>
     readonly track: string
     readonly trackOptions: ReadonlyArray<ReviewDecksTrackOption>
-    readonly note: ReviewDecksNote | null
+    /** Why the last add or removal did not go through, in words. */
+    readonly changeIssue: string | undefined
     readonly decksHref: string
 }
 
@@ -87,7 +84,6 @@ interface ReviewDecksHandlers {
     readonly setFilter: (value: string) => void
     readonly setTrack: (value: string) => void
     readonly toggle: (id: string) => void
-    readonly undo: () => void
     readonly showAll: () => void
 }
 
@@ -102,24 +98,11 @@ interface DeckListProps extends ReviewDecksBaseProps {
     readonly isLoading: boolean
 }
 
-const rowOf = (deck: ReviewDeckRow, props: ReviewDecksBaseProps, isLoading: boolean): ListRowData => ({
+const rowOf = (deck: ReviewDeckRow, props: ReviewDecksBaseProps): ListRowData => ({
     id: deck.id,
     title: deck.title,
-    description: deck.facts,
+    description: [deck.facts, ...deck.tracks].join(" · "),
     href: deck.href,
-    detail: (
-        <Stack gap="identity">
-            {deck.tracks.length === 0 ? null : (
-                <Text role="caption" isLoading={isLoading}>
-                    {deck.tracks.join(", ")}
-                </Text>
-            )}
-            <Text tone="muted" isLoading={isLoading}>
-                {deck.description}
-            </Text>
-        </Stack>
-    ),
-    ...(deck.isAdded ? { badges: [{ label: props.props.labels.added, tone: "success" as const }] } : {}),
     action: {
         label: deck.isAdded ? props.props.labels.remove : props.props.labels.add,
         variant: "border",
@@ -129,17 +112,28 @@ const rowOf = (deck: ReviewDeckRow, props: ReviewDecksBaseProps, isLoading: bool
     actionPlacement: "end",
 })
 
-const Note = (props: ReviewDecksBaseProps) => {
-    const { note, labels } = props.props
-    if (note === null) return null
-    return note.tone === "negative" ? (
-        <Alert tone="negative" title={note.title} />
-    ) : (
-        <Alert
-            tone="affirmative"
-            title={note.title}
-            description={note.text}
-            action={{ label: labels.undo, onAction: props.on.undo }}
+
+/** What stands where the decks would: each cause has its own words and its one way on. */
+const emptyOf = (props: ReviewDecksBaseProps) => {
+    const { labels, emptyKind } = props.props
+    if (emptyKind === "noMatch") {
+        return (
+            <EmptyNotice
+                mark="none"
+                message={labels.noMatch}
+                actionLabel={labels.clearFilters}
+                actionVariant="border"
+                onAction={props.on.showAll}
+            />
+        )
+    }
+    return (
+        <EmptyNotice
+            media={{ icon: ReviewGlyph }}
+            message={labels.emptyAdded}
+            description={labels.emptyAddedText}
+            actionLabel={labels.emptyAddedAction}
+            onAction={props.on.showAll}
         />
     )
 }
@@ -149,9 +143,7 @@ const DeckList = (props: DeckListProps) => {
     return (
         <Section
             kind="list"
-            title={labels.listTitle}
-            headingLevel={2}
-            count={props.rows.length}
+            ariaLabel={labels.listTitle}
             isLoading={props.isLoading}
             filter={
                 <>
@@ -164,38 +156,29 @@ const DeckList = (props: DeckListProps) => {
                         scrollPreviousLabel={labels.scrollPrevious}
                         scrollNextLabel={labels.scrollNext}
                     />
-                    <Tabs
-                        kind="filter"
+                    <Select
                         label={labels.trackLabel}
-                        items={trackOptions}
-                        selectedKey={track}
-                        onSelect={props.on.setTrack}
-                        scrollPreviousLabel={labels.scrollPrevious}
-                        scrollNextLabel={labels.scrollNext}
+                        isLabelHidden
+                        appearance="compact"
+                        options={trackOptions}
+                        value={track}
+                        onValueChange={(next) => props.on.setTrack(next ?? "all")}
                     />
                 </>
             }
-            items={props.rows.map((row) => rowOf(row, props, props.isLoading))}
-            empty={
-                <EmptyNotice
-                    message={labels.emptyAdded}
-                    description={labels.emptyAddedText}
-                    actionLabel={labels.emptyAddedAction}
-                    onAction={props.on.showAll}
-                    frame="frameless"
-                />
-            }
+            items={props.rows.map((row) => rowOf(row, props))}
+            empty={emptyOf(props)}
         />
     )
 }
 
-/** Draws the decks list with filter chips, track chips, and per-row add/remove controls. */
+/** Draws the decks list with its filter row (the state tabs, then the track) and the add or remove of each row; what an add did is a toast. */
 export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
     const { header, labels } = props.props
     const pageHeader: PageHeaderContent = {
         title: header.title,
         titleScale: "standard",
-        meta: header.meta,
+        ...(header.meta === "" ? {} : { meta: header.meta }),
         breadcrumbs: {
             label: labels.breadcrumbs,
             items: [
@@ -206,16 +189,20 @@ export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
     }
     const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
     return (
-        <Page header={pageHeader} isLoading={isLoading}>
+        <Page header={pageHeader} measure="reading" isLoading={isLoading}>
             <SlotView
                 slot={props.props.slot}
                 placeholder={props.props.placeholder}
                 labels={props.props.slotLabels}
                 errorDescription={labels.errorText}
+                emptyIconSource={ReviewGlyph}
+                emptyScope="page"
                 onRetry={props.on.retry}
                 render={(rows, loading) => (
                     <Stack gap="section">
-                        <Note {...props} />
+                        {props.props.changeIssue === undefined ? null : (
+                            <Alert tone="negative" title={props.props.changeIssue} />
+                        )}
                         <DeckList {...props} rows={rows} isLoading={loading} />
                     </Stack>
                 )}

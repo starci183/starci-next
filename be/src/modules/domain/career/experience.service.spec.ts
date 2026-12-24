@@ -88,38 +88,23 @@ const reviewerEntity = builder<CareerReviewerEntity>({
 
 const BUSY_REVIEWER = "10000000-0000-4000-8000-0000000000d3"
 
-/** Builds the service over a given double; `premium` undefined leaves the optional Premium port unwired. */
-const buildWith = async (em: MockEntityManager, premium: boolean | undefined = true) => {
+/** Builds the service over a given double, for a learner with or without Premium. */
+const buildWith = async (em: MockEntityManager, premium = true) => {
     fakeTransaction(em)
     const audit = mock<ExperienceAuditService>()
     const entitlement = mock<CareerPremiumSource>()
-    entitlement.isPremium.mockResolvedValue(premium ?? true)
-    const clock = new FakeClock(CAREER_NOW)
-    const ids = fakeIds("abcd1234")
-    const options = {}
-    const moduleRef =
-        premium === undefined
-            ? await Test.createTestingModule({
-                  providers: [
-                      ExperienceService,
-                      { provide: CAREER_ENTITY_MANAGER, useValue: em },
-                      { provide: CLOCK, useValue: clock },
-                      { provide: IDS, useValue: ids },
-                      { provide: CAREER_OPTIONS, useValue: options },
-                      { provide: ExperienceAuditService, useValue: audit },
-                  ],
-              }).compile()
-            : await Test.createTestingModule({
-                  providers: [
-                      ExperienceService,
-                      { provide: CAREER_ENTITY_MANAGER, useValue: em },
-                      { provide: CLOCK, useValue: clock },
-                      { provide: IDS, useValue: ids },
-                      { provide: CAREER_OPTIONS, useValue: options },
-                      { provide: ExperienceAuditService, useValue: audit },
-                      { provide: CAREER_PREMIUM, useValue: entitlement },
-                  ],
-              }).compile()
+    entitlement.getHasActiveEntitlement.mockResolvedValue(premium)
+    const moduleRef = await Test.createTestingModule({
+        providers: [
+            ExperienceService,
+            { provide: CAREER_ENTITY_MANAGER, useValue: em },
+            { provide: CLOCK, useValue: new FakeClock(CAREER_NOW) },
+            { provide: IDS, useValue: fakeIds("abcd1234") },
+            { provide: CAREER_OPTIONS, useValue: {} },
+            { provide: ExperienceAuditService, useValue: audit },
+            { provide: CAREER_PREMIUM, useValue: entitlement },
+        ],
+    }).compile()
     return { service: moduleRef.get(ExperienceService), em, audit, entitlement }
 }
 
@@ -177,7 +162,11 @@ describe("ExperienceService produce", () => {
     })
 
     it("regrades a practising item, bumping both revisions and auditing the state it left", async () => {
-        const existing = itemEntity({ state: "practising", grade: { ...PASSING_GRADE, result: "fail" }, draftLine: null })
+        const existing = itemEntity({
+            state: "practising",
+            grade: { ...PASSING_GRADE, result: "fail" },
+            draftLine: null,
+        })
         const { service, em, audit } = await build(existing)
 
         const view = await service.produce(produceParamsOf())
@@ -203,9 +192,11 @@ describe("ExperienceService produce", () => {
 
 describe("ExperienceService submit refusals", () => {
     it("refuses submit when the learner lacks Premium", async () => {
-        const { service } = await build(itemEntity(), false)
+        const { service, em, entitlement } = await build(itemEntity(), false)
 
         await expect(service.submit(SUBMIT)).rejects.toMatchObject({ code: CareerErrorCode.PremiumRequired })
+        expect(entitlement.getHasActiveEntitlement).toHaveBeenCalledWith(CAREER_LEARNER)
+        expect(em.update).not.toHaveBeenCalled()
     })
 
     it("refuses another learner's item as not found", async () => {
@@ -269,7 +260,6 @@ describe("ExperienceService submit assignment", () => {
                 ],
                 update: [CareerExperienceItemEntity, { affected: 1 }],
             }),
-            undefined,
         )
 
         const view = await service.submit(SUBMIT)
@@ -287,7 +277,12 @@ describe("ExperienceService submit assignment", () => {
             }),
         )
         expect(audit.append).toHaveBeenCalledWith(
-            expect.objectContaining({ action: "submit", actorId: CAREER_LEARNER, actorRole: "learner", fromState: "ai-graded" }),
+            expect.objectContaining({
+                action: "submit",
+                actorId: CAREER_LEARNER,
+                actorRole: "learner",
+                fromState: "ai-graded",
+            }),
         )
     })
 
@@ -333,7 +328,9 @@ describe("ExperienceService submit to the teacher", () => {
             expect.anything(),
             expect.objectContaining({ assigneeId: null, teacherOnly: true }),
         )
-        expect(audit.append).toHaveBeenCalledWith(expect.objectContaining({ action: "resubmit", fromState: "returned" }))
+        expect(audit.append).toHaveBeenCalledWith(
+            expect.objectContaining({ action: "resubmit", fromState: "returned" }),
+        )
     })
 })
 

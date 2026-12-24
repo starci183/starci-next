@@ -78,7 +78,11 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
     }, [flipper, isRetrieval, itemId, locale, update, work.flipped])
 
     const submitAnswer = useCallback(() => {
-        if (itemId === undefined || data === undefined || retrieval.isMutating || work.note.trim() === "") return
+        if (itemId === undefined || data === undefined || retrieval.isMutating) return
+        if (work.note.trim() === "") {
+            update((before) => ({ ...before, issue: "invalid" }))
+            return
+        }
         update((before) => ({ ...before, issue: "none" }))
         void retrieval
             .trigger({ itemId, locale, revision: data.revision, text: work.note })
@@ -103,7 +107,8 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
         isLocked: item.error !== undefined && isReviewLocked(item.error),
         work,
         isFlipping: flipper.isMutating || retrieval.isMutating,
-        setNote: (note) => update((before) => ({ ...before, note })),
+        setNote: (note) =>
+            update((before) => ({ ...before, note, issue: before.issue === "invalid" ? "none" : before.issue })),
         pick,
         flip,
         submitAnswer,
