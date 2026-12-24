@@ -74,6 +74,7 @@
 {"data":{},"findings":[],"hash":"9ba5032347a64de68312610eb73e3b272a0c0897faa82254138271506ea71cd3","path":"gallery/shapes/overlays/ProjectConceptPointer/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2224cdaadbe542186e7184ef339e39756c3d1fd0742fad093d88df12b7272372","path":"gallery/shapes/overlays/ProjectDetailDeploy/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"33894e1d6052b617abde76706c5a216b9a0d406545ca4867d4052329d1311875","path":"gallery/shapes/overlays/ProjectDetailRepo/shape.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"6d3a3c1f7f57dba6def9cbcbd3871d7b5d67133062d6ab46bf6c55cde4fd6a10","path":"gallery/shapes/overlays/ProjectDetailSecret/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8cfe78ee2179bb3a5f9f7e51708ab60e5fc2b0f0e39604802f0f0007154df707","path":"gallery/shapes/overlays/PublicCvShare/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6c525c87b4ca26d95ad834db4dba8f246e384839c4e18020d2e63ded91e3ac3d","path":"gallery/shapes/overlays/ReviewQueueAppoint/shape.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"751324fd868c312abf92fc5e2551a2e91933ea8cace3e5f2e2af750df144699d","path":"gallery/shapes/overlays/ReviewQueueAssign/shape.yaml","step":"file-rules"}

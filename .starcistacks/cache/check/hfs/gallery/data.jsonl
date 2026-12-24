@@ -202,6 +202,7 @@
 {"data":{},"findings":[],"hash":"f000adcebe5fcde209b12774905f36498df5b95979ec9d1c9a627fd494c4f74c","path":"gallery/data/projects/project-detail-repo-editor.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b5564f684afd4c022785b5bc60c1baf600437e95c1c4f6401ac5792e2df17ee2","path":"gallery/data/projects/project-detail-repo-refused.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c2783d4496e2deaac1e95a1ada332fd79e72b66a8df5a2b3d9b69390c3982ff2","path":"gallery/data/projects/project-detail-repo-remove.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"78dfabb8f97ee60337941383603fe1754eb4e35b1ca6246bbe83029b3416ab85","path":"gallery/data/projects/project-detail-secret-rotate.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"fd0e4d6450c97f219e87cf60e87c31bcff575504e4a8a8da693abf74c5cdb47a","path":"gallery/data/projects/project-milestone-concept-red.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7f9fc58cb5c7f15594f239f17b6022be880c6e4d36bd87f4b21be6380f0eacc2","path":"gallery/data/projects/project-milestone-in-progress.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c7d991d75d314fd1e79a9d49aaf46c437ced7de3f833ed3962fbbdfd1d229c7e","path":"gallery/data/projects/project-milestone-locked.json","step":"file-rules"}
