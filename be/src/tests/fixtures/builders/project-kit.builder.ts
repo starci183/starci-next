@@ -1,21 +1,13 @@
 import { createHash } from "node:crypto"
 import type { EntityManager } from "typeorm"
 import { projectEntities } from "@modules/domain/project"
-import { careerEntitlementsEntities } from "@modules/projections/career-entitlements"
 import { FIXTURE_CHECK_FILES } from "./check-set.builder"
 import { entityOf, SECRET } from "./lesson.builder"
 
 const ProjectCheckDocumentEntity = entityOf(projectEntities, "ProjectCheckDocumentEntity")
-const CareerEntitlementsProjectionEntity = entityOf(careerEntitlementsEntities, "CareerEntitlementsProjectionEntity")
 
-/** When the world's documents were imported and its Premium written: a fixed instant, so a spec reads the same rows each run. */
+/** When the world's documents were imported: a fixed instant, so a spec reads the same rows each run. */
 const WORLD_IMPORTED_AT = new Date("2026-01-01T00:00:00.000Z")
-
-/** The Premium end the world gives: far enough that no spec outlives it. */
-const WORLD_PREMIUM_UNTIL = new Date("2099-01-01T00:00:00.000Z")
-
-/** The commerce event the world's Premium row names as its writer. */
-const WORLD_PREMIUM_EVENT_ID = "00000000-0000-4000-8000-00000000c0de"
 
 /** One file of a kit as the content standard records it. */
 export interface KitFileRecord {
@@ -67,20 +59,5 @@ export const persistProjectKit = async (manager: EntityManager): Promise<void> =
         .into(ProjectCheckDocumentEntity)
         .values(documents)
         .orUpdate(["body"], ["document_set", "document_key"])
-        .execute()
-}
-
-/** Gives a learner Premium as career-api knows it: the row its projection keeps. */
-export const persistCareerPremium = async (manager: EntityManager, learnerId: string): Promise<void> => {
-    await manager
-        .createQueryBuilder(CareerEntitlementsProjectionEntity, "career_entitlement_projections")
-        .insert()
-        .into(CareerEntitlementsProjectionEntity)
-        .values({
-            learnerId,
-            premiumUntil: WORLD_PREMIUM_UNTIL,
-            sourceEventId: WORLD_PREMIUM_EVENT_ID,
-            updatedAt: WORLD_IMPORTED_AT,
-        })
         .execute()
 }

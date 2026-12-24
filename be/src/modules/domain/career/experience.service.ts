@@ -1,4 +1,4 @@
-import { Injectable, Optional } from "@nestjs/common"
+import { Injectable } from "@nestjs/common"
 import { In, IsNull, Not, type EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf, LIST_ROWS_MAX } from "@modules/platform/database"
@@ -57,7 +57,7 @@ export class ExperienceService implements ExperienceProducer {
         @InjectIds() private readonly ids: Ids,
         @InjectCareerOptions() options: CareerOptions,
         private readonly audit: ExperienceAuditService,
-        @Optional() @InjectCareerPremium() private readonly entitlement?: CareerPremiumSource,
+        @InjectCareerPremium() private readonly entitlement: CareerPremiumSource,
     ) {
         this.settings = careerSettingsOf(options)
     }
@@ -163,8 +163,7 @@ export class ExperienceService implements ExperienceProducer {
 
     /** Sends an ai-graded or returned item to pending review with the learner's line. */
     async submit(params: SubmitExperienceParams): Promise<ExperienceItemView> {
-        const isPremium = this.entitlement === undefined ? true : await this.entitlement.isPremium(params.learnerId)
-        if (!isPremium) {
+        if (!(await this.entitlement.getHasActiveEntitlement(params.learnerId))) {
             throw new CareerError({ code: CareerErrorCode.PremiumRequired })
         }
         const now = this.clock.now()
@@ -250,9 +249,7 @@ export class ExperienceService implements ExperienceProducer {
         })
         const eligible = candidates.filter(
             (r) =>
-                r.reviewerId !== row.learner_id &&
-                r.parts.includes(row.part) &&
-                !r.conflicts.includes(row.learner_id),
+                r.reviewerId !== row.learner_id && r.parts.includes(row.part) && !r.conflicts.includes(row.learner_id),
         )
         if (eligible.length === 0) return null
         const openItems = await manager.find(CareerExperienceItemEntity, {

@@ -6,6 +6,10 @@
 {"findings":[],"hash":"de1510791e6cafa2ebec4f4a194aa12ee956d9820dd2c76535717c88afb8f90f","path":"db/migrations/career/20261220130000_career-content.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"9093f263349525e72d7759f9864e0c7d69859e4b2cdc042718d94c44b8116aed","path":"db/migrations/career/20261223090000_queue-outbox-jobs.sql","step":"file-rules"}
 {"findings":[],"hash":"d8e61bbd511dd1378e398d634e85070b2a651d1f2bd8491afce0a8f0cd9072bc","path":"db/migrations/career/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"43d44b50afd16620cf125e522f5b3b581eeb38d63b8f9becf027dd11c052a5c7","path":"db/migrations/career/20261223101500_entitlement-change-order.sql","step":"file-rules"}
+{"findings":[],"hash":"0f58749635e2cb47da5abc8da9199a8e45be02999cf5455737b6f494ccaf492a","path":"db/migrations/career/20261223101500_entitlement-change-order.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"15a0a3c29c314ca8d1c75ef96091dfc9de6b54c41bf378cc96653fb305088f83","path":"db/migrations/career/20261223113000_job-held-until.sql","step":"file-rules"}
+{"findings":[],"hash":"6fc3cff92c1fb60b7095ed567c9246e157fa8813dd10c6221e521ac7f1689c71","path":"db/migrations/career/20261223113000_job-held-until.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"19740729efd2e765084fd7903d62791347eac3b8b76d0a521350ebd838ec535c","path":"db/migrations/career/20261224020000_career-course-labs.sql","step":"file-rules"}
 {"findings":[],"hash":"7e5dd8c4992e91ee6b54de5bfd3dd587a1931063cdcd3f463aded8c272fe5343","path":"db/migrations/career/20261224020000_career-course-labs.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"c37df7c0bee9ec411eceeb2a7299086f86faeb9493f5efa50b9cdad7f008ea7e","path":"db/migrations/career/20261224021000_disabled-accounts.sql","step":"file-rules"}
@@ -14,6 +18,8 @@
 {"findings":[],"hash":"46e3bf5d2229de76a800f4fa7aa21d17a4e44e93b25fc978e8840760daa4eebf","path":"db/migrations/commerce/20261216100000_commerce-baseline.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"b0723b8cb0dbd38963608973476eb071b1dc6ba239f0d4de957b60c6091ff694","path":"db/migrations/commerce/20261223090000_queue-outbox-jobs.sql","step":"file-rules"}
 {"findings":[],"hash":"c9d5d75ed7db6aeed9873cafc5fe29608e998b54e7e4afb53897a5de5535d089","path":"db/migrations/commerce/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"c6f73fedf2edc8bb81d29ce2e2710db7defd1f0a2968364e3d70547410388f58","path":"db/migrations/commerce/20261223113000_job-held-until.sql","step":"file-rules"}
+{"findings":[],"hash":"d20c1453b8a805a4a4ec1462e45c4d2977d845429ce3a09de7148de1f0e47a04","path":"db/migrations/commerce/20261223113000_job-held-until.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"210b4eae91817f5a5d86d6fa6fabeba6eedc11666eafea6349e64145f16006d5","path":"db/migrations/commerce/20261224021000_disabled-accounts.sql","step":"file-rules"}
 {"findings":[],"hash":"9589a22655646a1c83052b95ca2fce3080f3deac1d6551534db3596f8a21dc9c","path":"db/migrations/commerce/20261224021000_disabled-accounts.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"f8c139acd348dedb7ae43d0717f89d9f3eda3e4155e834636caa3e95b8009e2e","path":"db/migrations/core/20261120150000_baseline.sql","step":"file-rules"}
@@ -55,6 +61,10 @@
 {"findings":[],"hash":"2d3260ec5a436f6a1167cf6088b58995bd2ee2e2bb756e3b3635d5496dc22921","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"287ee24b3c789c42fa6893048a156b51604d7c79d3e408427d8a8b4ef994ac5a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"file-rules"}
 {"findings":[],"hash":"5d8fe950c24930694b3c78d07d667ae5d65eea89f0bddc913993c1559dff0f11","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"aef4620a189e9d9b5e0d197fa126902fa77bce9b35cf6d39d017d96ed8fd4cae","path":"db/migrations/core/20261223101500_entitlement-change-order.sql","step":"file-rules"}
+{"findings":[],"hash":"4f8e7b6607923b8799679f79de99894f3acbaaa3baded4c7c5016f068244480d","path":"db/migrations/core/20261223101500_entitlement-change-order.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"59b87c78b81cb0eeddcdc6b6a1a238c293c98ac79df940c2c1db8d9a470b9a98","path":"db/migrations/core/20261223113000_job-held-until.sql","step":"file-rules"}
+{"findings":[],"hash":"6994d91097d82eac1c23663e455ad32c3d11c360813aebcc93daec2f028b9e8a","path":"db/migrations/core/20261223113000_job-held-until.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"c81b5f9f9a3303ad18d95812dd7ad66453a9d1083bdba78b014ab9d23b34b7ae","path":"db/migrations/core/20261224020000_course-lab-announcements.sql","step":"file-rules"}
 {"findings":[],"hash":"f9f01d41f5d79b6eae8e941fd1773f50db66d0f5d0ade83f944b6f90cfd4bcef","path":"db/migrations/core/20261224020000_course-lab-announcements.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"985f5ef5131bdd9b159ae31bb157c2df8702e37a6c309beb3256f569f2954cbf","path":"db/migrations/core/20261224021000_disabled-accounts.sql","step":"file-rules"}

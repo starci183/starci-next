@@ -7,14 +7,33 @@ import { CareerEntitlementsProjectionEntity } from "./career-entitlements.projec
 /** The end of a lifetime grant (`endsAt: null`): Premium that never lapses. */
 const LIFETIME_PREMIUM_UNTIL = "9999-12-31T23:59:59.000Z"
 
-/** One change of a learner's Premium window, as a `commerce.entitlement-*` event states it. */
-export interface RecomputeCareerEntitlementParams {
+/** An arriving change overwrites the held one only when commerce made it later: events may arrive twice and in any order. */
+const NEWER_CHANGE = '"held"."source_changed_at" IS NULL OR "held"."source_changed_at" < EXCLUDED."source_changed_at"'
+
+/** What every `commerce.entitlement-*` event says of the learner's change. */
+interface RecomputeCareerEntitlementParams {
     /** Id of the learner whose Premium window changes. */
     readonly learnerId: string
-    /** The new end of the window as an ISO-8601 string: the grant's `endsAt` (null for lifetime) or the revocation instant. */
-    readonly until: string | null
+    /** Commerce's instant of the change, as an ISO-8601 string; null or absent when the event carries none. */
+    readonly changedAt?: string | null
     /** Id of the event that carries the change. */
     readonly sourceEventId: string
+}
+
+/** A granted entitlement, as its event states it. */
+export interface RecomputeCareerEntitlementGrantParams extends RecomputeCareerEntitlementParams {
+    /** When the entitlement ends as an ISO-8601 string, or null for a lifetime grant that never expires. */
+    readonly endsAt: string | null
+    /** When the grant starts, as an ISO-8601 string; it orders a grant that carries no `changedAt`. */
+    readonly startsAt: string
+}
+
+/** A revoked entitlement, as its event states it. */
+export interface RecomputeCareerEntitlementRevokeParams extends RecomputeCareerEntitlementParams {
+    /** When the entitlement was revoked, as an ISO-8601 string; the end of Premium when the event names no standing one. */
+    readonly revokedAt: string
+    /** The end of the Premium that still stands, as an ISO-8601 string; null or absent when the event carries none. */
+    readonly endsAt?: string | null
 }
 
 @Injectable()
@@ -29,20 +48,37 @@ export class CareerEntitlementsProjection {
         @InjectClock() private readonly clock: Clock,
     ) {}
 
-    /** Writes the learner's new Premium end; replaying the same event writes the same row. */
-    async recomputeWindow(params: RecomputeCareerEntitlementParams): Promise<void> {
-        const row: CareerEntitlementsProjectionEntity = {
-            learnerId: params.learnerId,
-            premiumUntil: new Date(params.until ?? LIFETIME_PREMIUM_UNTIL),
-            sourceEventId: params.sourceEventId,
-            updatedAt: this.clock.now(),
-        }
-        await this.entityManager.upsert(CareerEntitlementsProjectionEntity, row, ["learnerId"])
+    /** Records the Premium end of a grant, unless the row already holds a later change. */
+    recomputeGrant(params: RecomputeCareerEntitlementGrantParams): Promise<void> {
+        return this.record(params, params.endsAt ?? LIFETIME_PREMIUM_UNTIL, params.startsAt)
+    }
+
+    /** Records the Premium end that still stands after a revocation, unless the row already holds a later change. */
+    recomputeRevoke(params: RecomputeCareerEntitlementRevokeParams): Promise<void> {
+        return this.record(params, params.endsAt ?? params.revokedAt, params.revokedAt)
     }
 
     /** True while the learner's Premium window is open now. */
     async getHasActiveEntitlement(learnerId: string): Promise<boolean> {
         const row = await this.entityManager.findOne(CareerEntitlementsProjectionEntity, { where: { learnerId } })
         return row !== null && row.premiumUntil.getTime() > this.clock.now().getTime()
+    }
+
+    /** Writes the row in one statement that leaves a later change in place. */
+    private async record(change: RecomputeCareerEntitlementParams, until: string, orderedBy: string): Promise<void> {
+        await this.entityManager
+            .createQueryBuilder(CareerEntitlementsProjectionEntity, "held")
+            .insert()
+            .values({
+                learnerId: change.learnerId,
+                premiumUntil: new Date(until),
+                sourceEventId: change.sourceEventId,
+                sourceChangedAt: new Date(change.changedAt ?? orderedBy),
+                updatedAt: this.clock.now(),
+            })
+            .orUpdate(["premium_until", "source_event_id", "source_changed_at", "updated_at"], ["learner_id"], {
+                overwriteCondition: { where: NEWER_CHANGE },
+            })
+            .execute()
     }
 }

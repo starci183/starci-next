@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto"
 import { builder } from "@starci/jest-preset"
-import { persistPendingPurchase } from "../../world/commerce-ledger.sql"
+import { persistPendingPurchase } from "../../fixtures/builders/commerce-ledger.builder"
 import {
     countEntitlements,
     countPurchaseEvents,
@@ -41,9 +41,9 @@ const sepayIpnOf = builder<Record<string, unknown>>({
     customer: {},
 })
 
-/** The production core app's provider webhook doors: a forged delivery changes nothing that is persisted. */
+/** The commerce-api app's provider webhook doors: a forged delivery changes nothing that is persisted. */
 describe("payment rails webhook doors (e2e)", () => {
-    const world = useTestWorld({ apps: ["core"] })
+    const world = useTestWorld({ apps: ["commerce-api"] })
 
     const purchaseOf = (rail: string, orderCode: string): Promise<ReadonlyArray<PurchaseDetailRow>> =>
         readPurchaseByOrder(world.db.primary, rail, orderCode)
@@ -51,7 +51,7 @@ describe("payment rails webhook doors (e2e)", () => {
     it("refuses a SePay IPN that carries a wrong secret key and leaves the pending purchase untouched", async () => {
         await persistPendingPurchase(world.db.primary, { rail: "sepay", orderCode: "SEPAY-1001" })
 
-        const response = await world.apps.core?.api.post("/webhooks/sepay", sepayIpnOf(), {
+        const response = await world.apps["commerce-api"]?.api.post("/webhooks/sepay", sepayIpnOf(), {
             headers: { "x-secret-key": "not-the-ipn-secret" },
         })
         const rows = await purchaseOf("sepay", "SEPAY-1001")
@@ -68,7 +68,7 @@ describe("payment rails webhook doors (e2e)", () => {
     it("refuses a SePay IPN that carries no secret key at all", async () => {
         await persistPendingPurchase(world.db.primary, { rail: "sepay", orderCode: "SEPAY-1002" })
 
-        const response = await world.apps.core?.api.post("/webhooks/sepay", sepayIpnOf())
+        const response = await world.apps["commerce-api"]?.api.post("/webhooks/sepay", sepayIpnOf())
         const rows = await purchaseOf("sepay", "SEPAY-1002")
 
         expect(response?.status).toBeGreaterThanOrEqual(400)
@@ -82,7 +82,7 @@ describe("payment rails webhook doors (e2e)", () => {
     it("refuses a payOS webhook signed under a key the deployment never held and leaves the purchase pending", async () => {
         await persistPendingPurchase(world.db.primary, { rail: "payos", orderCode: "1001" })
 
-        const response = await world.apps.core?.api.post("/webhooks/payos", forgedPayosBody(payosDataOf()))
+        const response = await world.apps["commerce-api"]?.api.post("/webhooks/payos", forgedPayosBody(payosDataOf()))
         const rows = await purchaseOf("payos", "1001")
 
         expect(response?.status).toBeGreaterThanOrEqual(400)
@@ -95,7 +95,7 @@ describe("payment rails webhook doors (e2e)", () => {
     })
 
     it("refuses a payOS delivery that is not a webhook envelope", async () => {
-        const response = await world.apps.core?.api.post("/webhooks/payos", { hello: "world" })
+        const response = await world.apps["commerce-api"]?.api.post("/webhooks/payos", { hello: "world" })
 
         expect(response?.status).toBeGreaterThanOrEqual(400)
         expect(response?.status).toBeLessThan(500)

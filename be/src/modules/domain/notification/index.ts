@@ -14,6 +14,7 @@
  * - `link`: an in-app path starting with a single `/` (no `//`, no backslash, no whitespace, no scheme), or absent.
  * - It never rejects: a refusal or a failed write is logged (`notification.notify_failed`) and the caller goes on. It is not
  *   idempotent, so call it once per event, after the caller's transaction committed.
+ * - `notifyOnce(eventId, ...)` is the same for a bus consumer: a redelivered event stores no second notification.
  *
  * Readers: `NotificationInboxService.page(learnerId, { after?, limit? })` and `markRead(learnerId, { ids? | all? })`.
  */

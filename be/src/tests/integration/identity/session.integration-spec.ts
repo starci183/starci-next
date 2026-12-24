@@ -9,12 +9,12 @@ interface JwksBody {
 }
 
 /**
- * identity session (integration): the cookie session of the real core app. The session door answers a fresh access token for
+ * identity session (integration): the cookie session of the real identity-api app. The session door answers a fresh access token for
  * the refresh cookie without rotating it, refresh rotates it, no or an unknown cookie is 401, and logout ends the device
  * session and answers 204 even without one.
  */
 describe("identity session (integration)", () => {
-    const world = useTestWorld({ modules: identityModules, apps: ["core"] })
+    const world = useTestWorld({ modules: identityModules, apps: ["identity-api"] })
     const doors = () => identityDoors(world)
     const nextLearner = learnersOf("a6")
 
