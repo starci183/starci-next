@@ -1,4 +1,14 @@
-import { DescriptionList, Section, Stack, type ListRowData, Badge, Cluster, Text } from "@starci/grammar/common"
+import {
+    AlertDialog,
+    Badge,
+    Button,
+    Cluster,
+    DescriptionList,
+    Section,
+    Stack,
+    Text,
+    type ListRowData,
+} from "@starci/grammar/common"
 import { DeployCard } from "../DeployCard"
 import type {
     CardProps,
@@ -17,6 +27,22 @@ type ProjectStatusProps = CardProps & {
     readonly busy: ProjectDetailBusy
     readonly on: ProjectStatusPropsOn
 }
+
+/** The command that rotates the CI secret: it asks first, since the old secret stops working and CI fails until the new one is saved. */
+const SecretRotate = ({ labels, busy, on }: Pick<ProjectStatusProps, "labels" | "busy" | "on">) => (
+    <AlertDialog
+        title={labels.rotateTitle}
+        description={labels.rotateText}
+        confirmLabel={labels.rotateConfirm}
+        cancelLabel={labels.cancel}
+        trigger={
+            <Button variant="border" isPending={busy.isRotating}>
+                {busy.isRotating ? labels.rotating : labels.rotate}
+            </Button>
+        }
+        onConfirm={on.rotate}
+    />
+)
 
 /** The rows of the things the learner runs or changes: the repository, the deployed address, the server probes, the machine and the CI secret. */
 const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
@@ -63,11 +89,7 @@ const proofRowsOf = (props: ProjectStatusProps): ReadonlyArray<ListRowData> => {
             id: "secret",
             title: labels.secretTitle,
             description: labels.secretText,
-            action: {
-                label: busy.isRotating ? labels.rotating : labels.rotate,
-                isPending: busy.isRotating,
-                press: props.on.rotate,
-            },
+            control: <SecretRotate {...props} />,
         },
     ]
 }

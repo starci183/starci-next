@@ -19,7 +19,7 @@ const RepoRemove = ({ labels, busy, on }: Pick<RepoCardProps, "labels" | "busy" 
         confirmLabel={labels.removeRepo}
         cancelLabel={labels.cancel}
         trigger={
-            <Button variant="border" isPending={busy.isAttaching}>
+            <Button variant="danger" isPending={busy.isAttaching}>
                 {labels.removeRepo}
             </Button>
         }

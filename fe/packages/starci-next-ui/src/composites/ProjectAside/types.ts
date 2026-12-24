@@ -107,6 +107,10 @@ export type ProjectDetailLabels = {
     readonly secretText: string
     readonly rotate: string
     readonly rotating: string
+    /** The question asked before the secret is rotated: what follows for the old secret and for CI. */
+    readonly rotateTitle: string
+    readonly rotateText: string
+    readonly rotateConfirm: string
     readonly newSecret: string
     readonly copy: string
     readonly copied: string
