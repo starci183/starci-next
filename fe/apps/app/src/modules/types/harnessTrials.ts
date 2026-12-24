@@ -23,7 +23,13 @@ export interface HarnessTrialsLabels {
     readonly shortcutsColumn: string
     readonly verdictColumn: string
     readonly costColumn: string
-    readonly trialCommand: string
+    /** Above the table: how a trap is run, and that the CLI asks before it spends. */
+    readonly trialNote: string
+    /** The accessible name of one trap's command. */
+    readonly commandLabel: (title: string) => string
+    readonly copy: string
+    readonly copied: string
+    readonly copyError: string
     /** The button of the empty page: opens the other tool. */
     readonly seeOther: string
 }

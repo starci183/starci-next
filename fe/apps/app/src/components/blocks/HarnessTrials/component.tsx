@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { DataTable, Page, RadioGroup, Section, Stack, Text } from "@starci/grammar/common"
+import { CopyField, DataTable, Page, RadioGroup, Section, Stack, Text } from "@starci/grammar/common"
 import { AgentsGlyph, SlotView, StateMark } from "@starci-next/ui"
 import type { HarnessTrialItemView, HarnessTrialsBaseProps, HarnessTrialsLabels } from "@/modules/types"
 
@@ -11,13 +11,26 @@ interface TrialsTableProps {
     readonly isLoading: boolean
 }
 
-const trialRowOf = (trial: HarnessTrialItemView): CellsRow => ({
+/** One trap: its name, what it tests, and the command that runs it with the chosen tool, ready to copy. */
+const trialRowOf = (trial: HarnessTrialItemView, labels: HarnessTrialsLabels): CellsRow => ({
     id: trial.id,
     cells: {
         trap: (
-            <Stack gap="identity">
-                <Text role="label.item">{trial.title}</Text>
-                <Text tone="muted">{trial.summary}</Text>
+            <Stack gap="inline">
+                <Stack gap="identity">
+                    <Text role="label.item">{trial.title}</Text>
+                    <Text tone="muted">{trial.summary}</Text>
+                </Stack>
+                {trial.command === "" ? null : (
+                    <CopyField
+                        label={labels.commandLabel(trial.title)}
+                        isLabelHidden
+                        value={trial.command}
+                        copyLabel={labels.copy}
+                        copiedLabel={labels.copied}
+                        copyErrorLabel={labels.copyError}
+                    />
+                )}
             </Stack>
         ),
         shortcuts: <Text>{trial.shortcuts}</Text>,
@@ -31,9 +44,9 @@ const TrialsTable = ({ trials, labels, isLoading }: TrialsTableProps) => (
         title={labels.listTitle}
         headingLevel={2}
         count={trials.length}
-        caption={labels.trialCommand}
         isLoading={isLoading}
     >
+        <Text tone="muted">{labels.trialNote}</Text>
         <DataTable
             label={labels.listTitle}
             isLoading={isLoading}
@@ -43,7 +56,7 @@ const TrialsTable = ({ trials, labels, isLoading }: TrialsTableProps) => (
                 { id: "verdict", label: labels.verdictColumn, width: "fit" },
                 { id: "cost", label: labels.costColumn, width: "fit" },
             ]}
-            rows={trials.map((trial) => trialRowOf(trial))}
+            rows={trials.map((trial) => trialRowOf(trial, labels))}
             renderCell={(row, columnId) => row.cells[columnId]}
             emptyContent={null}
         />
