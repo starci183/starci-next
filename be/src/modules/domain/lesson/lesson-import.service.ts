@@ -1,11 +1,6 @@
 import { Injectable, Optional } from "@nestjs/common"
 import type { EntityManager } from "typeorm"
-import {
-    LessonCatalogUpdatedEvent,
-    LessonRunnablePublishedEvent,
-    type LessonRunnablePublishedPayload,
-} from "@modules/events/learning"
-import { InjectObjectStorageContent, type ObjectStorageContent } from "@modules/integrations/object-storage"
+import { LessonCatalogUpdatedEvent, type LessonRunnablePublishedPayload } from "@modules/events/learning"
 import type { MessageBus } from "@modules/integrations/bus"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
@@ -14,7 +9,7 @@ import { eachInOrder } from "@modules/platform/primitives"
 import { LessonError, LessonErrorCode } from "./errors/lesson.error"
 import { contentHashOf, buildLessonDraft, lessonIdOf } from "./lesson-draft.policy"
 import { lessonCatalogFactOf } from "./lesson-catalog-fact.policy"
-import { lessonRunnableUploadOf, type LessonRunnableSource } from "./lesson-runnable.policy"
+import { LessonRunnableService, type RunnableLesson } from "./lesson-runnable.service"
 import { convertRawLesson, isRawLesson } from "./lesson-raw.policy"
 import { InjectLessonSource, type LessonSourceReader } from "./lesson-source.port"
 import { InjectLessonBus, InjectLessonTopicCatalog } from "./lesson.decorators"
@@ -46,18 +41,11 @@ const byLocaleMap = (draft: LessonDraft, pick: "title" | "description"): Record<
 
 const matchesFolder = (folder: string, name: string): boolean => folder === name || folder.endsWith(`/${name}`)
 
-/** The content type of a stored lesson tarball. */
-const ARCHIVE_CONTENT_TYPE = "application/gzip"
-
-/** The content type of a stored Essentials definition. */
-const ESSENTIAL_CONTENT_TYPE = "application/json"
-
-const runnableSourceOf = (draft: LessonDraft, version: string): LessonRunnableSource => ({
+const runnableOf = (draft: LessonDraft, version: string): RunnableLesson => ({
     lessonId: draft.id,
     version,
-    essential: draft.content.locales.vi.essential,
-    sourceCode: draft.content.sourceCode,
-    bugsCode: draft.content.bugsCode,
+    contentHash: draft.contentHash,
+    content: draft.content,
 })
 
 @Injectable()
@@ -73,8 +61,8 @@ export class LessonImportService {
         @InjectLessonSource() private readonly source: LessonSourceReader,
         @InjectLessonTopicCatalog() private readonly catalog: LessonTopicCatalog,
         @InjectLogger() private readonly logger: Logger,
+        private readonly runnables: LessonRunnableService,
         @Optional() @InjectLessonBus() private readonly bus?: MessageBus,
-        @Optional() @InjectObjectStorageContent() private readonly contentStore?: ObjectStorageContent,
     ) {}
 
     /**
@@ -160,7 +148,7 @@ export class LessonImportService {
             where: { lessonId: draft.id, version: params.ref },
         })
         if (held?.contentHash === draft.contentHash) {
-            if (held.status === "published") await this.announceUnchanged(draft, params.ref)
+            if (held.status === "published") await this.runnables.announceStored(runnableOf(draft, params.ref))
             if (held.sourceKey === draft.sourceKey) return { ...base, ...counts, status: "unchanged", issues: [] }
             await this.entityManager.update(
                 LessonVersionEntity,
@@ -183,7 +171,7 @@ export class LessonImportService {
             details: draft.topicSource.details ?? null,
             path: joinPaths(paths),
         }
-        await this.store(draft, record, params.ref, await this.claimCheckOf(draft, params.ref))
+        await this.store(draft, record, params.ref, await this.runnables.claimCheckOf(runnableOf(draft, params.ref)))
         return { ...base, ...counts, status: "created", issues: [] }
     }
 
@@ -259,48 +247,7 @@ export class LessonImportService {
                 )
                 await this.bus.publish(event, manager, `lesson-import:${draft.id}:${version}`)
             }
-            await this.announceRunnable(manager, draft, runnable)
+            await this.runnables.announce(manager, runnableOf(draft, version), runnable)
         })
-    }
-
-    /** Announces again the runnable lesson an import found unchanged and live, in a transaction of its own; one that is not runnable opens none. */
-    private async announceUnchanged(draft: LessonDraft, version: string): Promise<void> {
-        const runnable = await this.claimCheckOf(draft, version)
-        if (runnable === null) return
-        await this.entityManager.transaction((manager) => this.announceRunnable(manager, draft, runnable))
-    }
-
-    /**
-     * Stores the Essentials definition and the tarballs of a runnable lesson in the app's object storage under their SHA-256 and
-     * answers the announcement that names them (the claim check, never the bytes); an app with no bus, or a lesson that is not
-     * runnable, announces nothing (null). An app with a bus and no object storage is LESSON_CONTENT_STORE_MISSING.
-     */
-    private async claimCheckOf(draft: LessonDraft, version: string): Promise<LessonRunnablePublishedPayload | null> {
-        const upload = lessonRunnableUploadOf(runnableSourceOf(draft, version))
-        if (this.bus === undefined || upload === null) return null
-        if (this.contentStore === undefined) throw new LessonError({ code: LessonErrorCode.ContentStoreMissing })
-        const store = this.contentStore
-        const archive = (bytes: Uint8Array | null) =>
-            bytes === null ? Promise.resolve(null) : store.putContent(bytes, ARCHIVE_CONTENT_TYPE)
-        const [essential, source, bugs] = await Promise.all([
-            store.putContent(upload.essential, ESSENTIAL_CONTENT_TYPE),
-            archive(upload.source),
-            archive(upload.bugs),
-        ])
-        return { lessonId: upload.lessonId, version: upload.version, essential, source, bugs }
-    }
-
-    /**
-     * Publishes `learning.lesson-runnable-published` in the transaction given, so the career database's copy that the relay runs is
-     * filled once per content hash (the consumers dedupe on it); no announcement publishes nothing.
-     */
-    private async announceRunnable(
-        manager: EntityManager,
-        draft: LessonDraft,
-        runnable: LessonRunnablePublishedPayload | null,
-    ): Promise<void> {
-        if (this.bus === undefined || runnable === null) return
-        const dedupeKey = `lesson-runnable:${draft.id}:${draft.contentHash}`
-        await this.bus.publish(LessonRunnablePublishedEvent.create(runnable, dedupeKey), manager, dedupeKey)
     }
 }

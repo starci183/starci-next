@@ -378,13 +378,34 @@ export interface StoredLesson {
     readonly version: string
 }
 
-/** Stores the demo lesson as the live version of an id, the way an import leaves it, and answers what it stored. */
+/** The Essentials definition of `runnableDemoContentOf`: the smallest one, with nothing in its lists. */
+export const DEMO_ESSENTIAL: NonNullable<LessonLocaleDocument["essential"]> = {
+    opener: [],
+    source: null,
+    invariants: [],
+    architecture: null,
+    codeWalk: [],
+    scenarios: [],
+    challenges: [],
+}
+
+/** The demo content of a lesson a learner's machine can run: an Essentials definition and one source file, no bug pack. */
+export const runnableDemoContentOf = (): LessonContent => {
+    const demo = demoContentOf()
+    return {
+        ...demo,
+        locales: { ...demo.locales, vi: { ...demo.locales.vi, essential: DEMO_ESSENTIAL } },
+        sourceCode: [{ path: "src/main.ts", content: "export {}\n" }],
+    }
+}
+
+/** Stores a lesson, the demo one unless other content is given, as the live version of an id, the way an import leaves it. */
 export const persistDemoLesson = async (
     manager: EntityManager | undefined,
     overrides: Partial<StoredLesson> = {},
+    content: LessonContent = demoContentOf(),
 ): Promise<StoredLesson> => {
     const stored = { id: "demo-lesson", version: "v1", ...overrides }
-    const content = demoContentOf()
     await manager
         ?.createQueryBuilder(LessonVersionEntity, "lesson_versions")
         .insert()
