@@ -77,4 +77,9 @@ review:
       shots:
         result.1440: 73a2da2753b7726fab108d97fdc45711a2d2b0760b8dfbecfe50e8f211b1c152
         result.390: 93f4903450afca39893988282f31b587f152b610028bea8a081d524279fbf759
-      findings: null
+      findings:
+        - shape: result
+          law: "contexts/ui/components/page-header.md"
+          says: "Tiêu đề trang là một Heading cỡ 18 trong thân, không phải tiêu đề của trang, với khoảng trống lớn dưới thanh trên."
+          root: page
+          verdict: fixed

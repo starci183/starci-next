@@ -100,4 +100,9 @@ review:
         added.390: 741e4c375b3e990d009e9d415cf11f1f2f1346d572446f7ccd743aba901e4d75
         missing.1440: 714b7d18a429d5097811703592c6dd3d2608bebd240f5bb51c828129f6533317
         missing.390: 5928be60df6bfe405c2228a621fb5e65c4755dc57952e34393641907fc880a42
-      findings: null
+      findings:
+        - shape: deck
+          law: "content.md"
+          says: "Đường dẫn gọi danh sách là \"Bộ thẻ\", danh sách tự gọi là \"Bộ thẻ ôn tập\"."
+          root: page
+          verdict: fixed

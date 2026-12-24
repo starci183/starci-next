@@ -50,4 +50,14 @@ review:
         item.390: 7bad8ea5607bccedfe0828d2e8ffa16d8c1fb404d845f4c40dc77230334f0539
         missing.1440: 3ed7756247d4868890009c4b362b47083938c888fe8f711902468800c8d407b7
         missing.390: 619c1e8f6e8ac5db499967a8aa77d5adb601470a83fc04df6012859a15de889e
-      findings: null
+      findings:
+        - shape: missing
+          law: "contexts/ui/components/page-header.md"
+          says: "Tiêu đề ghi tên trang cha \"Duyệt kinh nghiệm\" trong khi bước cuối của đường dẫn là \"Mục kinh nghiệm\"."
+          root: page
+          verdict: fixed
+        - shape: item
+          law: "content.md"
+          says: "\"Đạt đủ 1/2 tiêu chí; chưa đủ: Có số đo\" tự trái nhau và đọc ngược được."
+          root: page
+          verdict: fixed

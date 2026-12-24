@@ -6,10 +6,10 @@ source: fe/apps/app/src/components/blocks/ReviewDeck
 at: /review/decks/{id}
 parts:
   duong-dan:
-    title: Đường dẫn về Ôn tập và Bộ thẻ
+    title: Đường dẫn Học, Ôn tập, Bộ thẻ ôn tập
     actions:
       - Ôn tập
-      - Bộ thẻ
+      - Bộ thẻ ôn tập
   nut-them:
     title: Đầu trang có nút Thêm bộ thẻ này
     actions:
@@ -100,4 +100,9 @@ review:
         added.390: 5c21b98cc19d3a0a5013e7fe1a118ce041d32536cee6d064a1c892ed5bede731
         missing.1440: 2d880c8a2ffbf6b150fe7066b9f49bf0d5b1b08a2db528200719ed8f4f624b63
         missing.390: bc5f09f2edb93a0ecb18402dfd49b1c7b613125bde5d48826f064a12d7d0d2c0
-      findings: null
+      findings:
+        - shape: new
+          law: "content.md"
+          says: "Đường dẫn gọi danh sách là \"Bộ thẻ\", danh sách tự gọi là \"Bộ thẻ ôn tập\"."
+          root: page
+          verdict: fixed

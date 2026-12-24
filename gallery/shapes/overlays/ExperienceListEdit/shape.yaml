@@ -14,7 +14,7 @@ parts:
   send-hint:
     title: câu báo gửi xong không sửa được
   cancel:
-    title: nút Chưa gửi
+    title: nút Huỷ
   send:
     title: nút Gửi thầy duyệt
 shapes:
@@ -50,4 +50,9 @@ review:
       shots:
         editor.1440: 5a87170b9113ad6d5a058c3619eaeec35b9e85fa2ae3cfdad4c8b4569b681ac3
         editor.390: 65a13fc0068f67b9e3ce746315c75b0d669ba7b8d8897059ce63f1cd1843f05b
-      findings: null
+      findings:
+        - shape: editor
+          law: "PROJECT-GALLERY-12"
+          says: "Hộp sửa không có điểm AI dù hồ sơ của trang nói có (mẫu)."
+          root: page
+          verdict: fixed

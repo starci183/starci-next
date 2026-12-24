@@ -6,11 +6,11 @@ source: fe/apps/app/src/components/blocks/ExperienceList
 at: /experience
 parts:
   dau-trang:
-    title: đường dẫn Hồ sơ, tên trang, câu số mục đã xác minh
+    title: đường dẫn Hồ sơ, tên trang, câu số mục cần để được giới thiệu việc làm
   tab-trang-thai:
     title: tab trạng thái
   loc-nguon:
-    title: ô chọn nguồn
+    title: ô chọn nguồn, trong đầu trang cạnh tab trạng thái
   viec-cho-ban:
     title: "mục Chờ bạn: mục bị trả (nút Sửa dòng CV và gửi lại, lời thầy), mục AI đã chấm (nút Gửi thầy
       duyệt), ba nhóm bài (nút Nhận kinh nghiệm)"
@@ -155,4 +155,19 @@ review:
         first-visit.390: 219e432dc9dc3d5922f4452f751240beffc8f8b02f99b5e9143f2c6d07fcaaff
         claim-refused.1440: 79cafcee5195185be3fc92e92e026719597272c5efcd447da95526233648e9f5
         claim-refused.390: 6a95ff324b62854780ee0cc239113b09885f08e2865e3e3121694ffe6e36b375
-      findings: null
+      findings:
+        - shape: waiting
+          law: "contexts/ui/components/page-header.md"
+          says: "Ô chọn nguồn đứng một mình ở hàng thứ hai mở đầu thân trang; bộ lọc của trang nằm trong dải tiêu đề."
+          root: page
+          verdict: fixed
+        - shape: waiting
+          law: "contexts/ui/components/page-header.md"
+          says: "\"Cần 3 mục đã xác minh để được giới thiệu việc làm\" là một câu có điều kiện mà vẽ thành dòng meta 12."
+          root: page
+          verdict: fixed
+        - shape: waiting
+          law: "content.md"
+          says: "Hàng ghi \"AI đã chấm\" mà không có điểm (mẫu)."
+          root: page
+          verdict: fixed

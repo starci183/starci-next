@@ -2212,7 +2212,7 @@
                 "accepted": "Bài Accepted",
                 "streak": "Chuỗi ngày",
                 "verified": "Kinh nghiệm xác minh",
-                "verifiedUnit": "/ {min}",
+                "verifiedUnit": "/{min}",
                 "progressLink": "Xem tiến độ",
                 "experienceLink": "Mở Kinh nghiệm"
             }

@@ -54,4 +54,4 @@ review:
       shots:
         share.1440: be526255d08878cc0e18db03d8f8d2bc7c05e427bd482035e9b06eb664573b35
         share.390: 022db1fee5daf95c74921aa0318b1685603124ac31279e7131a986e0b8ee5f86
-      findings: null
+      findings: []

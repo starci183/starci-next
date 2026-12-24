@@ -37,7 +37,7 @@ parts:
     actions:
       - Xem tất cả bộ thẻ
   rong:
-    title: Chưa có bộ thẻ nào
+    title: Chưa có bộ thẻ nào, kèm một dòng giải thích, không có nút vì người học không tự thêm được
 shapes:
   list:
     title: Có bộ thẻ
@@ -68,7 +68,7 @@ shapes:
       - rong-loc
     data: review/review-decks-none-added
   empty:
-    title: Chưa có bộ thẻ nào
+    title: Chưa có bộ thẻ nào, kèm một dòng giải thích, không có nút vì người học không tự thêm được
     has:
       - dau-trang
       - rong
@@ -124,4 +124,15 @@ review:
         none-added.390: da4b28b6227106419e6be5e1263e224fc477b6c4f9917c65f59bc3b02b91c0b2
         empty.1440: 9eee0c02b1d0b0661880791f309362bf96cf8753479d831c77ef989813de61ac
         empty.390: 1f149af712180cf69c037758cd5e2149a03118c7ff17e6df3e6563462ce8ccda
-      findings: null
+      findings:
+        - shape: list
+          law: "contexts/ui/components/list-table.md"
+          says: "Ở 1440 ô \"Mọi lộ trình\" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ trong một Cluster riêng nên hàng lọc của Grammar không xếp được."
+          root: page
+          verdict: open
+          why: "Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó."
+        - shape: empty
+          law: "contexts/ui/components/empty-state.md"
+          says: "Trang rỗng chỉ có một tiêu đề, không có dòng nào giải thích."
+          root: page
+          verdict: fixed

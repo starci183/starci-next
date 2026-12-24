@@ -6,17 +6,19 @@ source: fe/apps/app/src/components/blocks/DevicesPair
 at: /devices
 parts:
   title-devices:
-    title: Tiêu đề, số máy trên giới hạn và gói
+    title: Đường dẫn Hồ sơ, tiêu đề, số máy trên giới hạn và gói
   connect-button:
     title: Nút Kết nối máy ở đầu trang
     actions:
       - Kết nối máy
   device-list:
-    title: "Danh sách máy: tên, hệ điều hành, trạng thái, nút Thu hồi"
+    title: "Danh sách máy: tên, hệ điều hành, trạng thái, menu của hàng có Thu hồi"
     actions:
       - Thu hồi
+  revoke-running:
+    title: "Dòng của máy đang thu hồi nói Đang thu hồi…, mục Thu hồi trong menu tắt"
   device-limit:
-    title: Dòng giới hạn số máy
+    title: Câu mô tả nói vì sao chưa nối thêm máy được
   connect-more:
     title: Hàng gấp Kết nối thêm máy
   install-rows:
@@ -26,7 +28,7 @@ parts:
     actions:
       - Kết nối máy
   steps:
-    title: Ba bước kết nối mở sẵn kèm lệnh
+    title: Ba bước kết nối là danh sách đánh số, mở sẵn kèm lệnh
   connect-ai:
     title: Hàng dẫn sang trang kết nối Claude, Codex, ChatGPT
     actions:
@@ -44,6 +46,18 @@ shapes:
       - install-rows
     loading: true
     data: devices/devices-pair-devices
+  revoking:
+    title: Một máy đang được thu hồi
+    has:
+      - title-devices
+      - connect-button
+      - device-list
+      - revoke-running
+      - device-limit
+      - connect-ai
+      - connect-more
+      - install-rows
+    data: devices/devices-pair-revoking
   no-device:
     title: Chưa có máy
     has:
@@ -65,4 +79,29 @@ review:
         devices.390: 8da4e79b36ce00118954f9061a051b4810d5025eebcdcdf4232693bb02406518
         no-device.1440: 803f05313cea607d310263b94aa461ecf9db6d8b6249a4df712764775ae0cd59
         no-device.390: 816c24bded5a9cfbde7649bb16136c07d478c7b56f2e84c540501aa5d61837ce
-      findings: null
+      findings:
+        - shape: no-device
+          law: "contexts/ui/components/identity-mark.md"
+          says: "Ba bước kết nối máy là tiêu đề có số gõ tay \"1.\", \"2.\", \"3.\", xếp bằng tay."
+          root: page
+          verdict: fixed
+        - shape: devices
+          law: "contexts/ui/components/page-header.md"
+          says: "Trang không có đường dẫn dù thực đơn sáng Hồ sơ; các trang cạnh nó có \"Hồ sơ / ...\"."
+          root: page
+          verdict: fixed
+        - shape: devices
+          law: "contexts/ui/components/page-header.md"
+          says: "Câu nói vì sao nút Kết nối máy mờ nằm ở dòng meta 12, chiếm chỗ số máy và gói."
+          root: page
+          verdict: fixed
+        - shape: devices
+          law: "HIERARCHY-6"
+          says: "Hai nút đỏ \"Thu hồi\" đứng dọc danh sách, cạnh một nút chính đang mờ."
+          root: page
+          verdict: fixed
+        - shape: no-device
+          law: "content.md"
+          says: "\"0 / 2 máy\" có khoảng trắng, các nơi khác viết \"0/2\"."
+          root: page
+          verdict: fixed

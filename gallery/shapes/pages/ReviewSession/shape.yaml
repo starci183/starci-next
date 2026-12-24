@@ -119,4 +119,14 @@ review:
         summary.390: 3f8f25671336a1b5f0b4fb317d34e29962e277910cfd7de186dfd764ceb5f4d7
         empty.1440: d80e804a1355fde3e20e6bdc0becd399c78b9039fc15cc241896679fad47a203
         empty.390: 90928f0a3faa80d65016fdba922ba6e3c44bb1cf969283ad5d1251cd48a4441f
-      findings: null
+      findings:
+        - shape: card
+          law: "contexts/ui/components/text-field.md"
+          says: "Lời hướng dẫn nằm trong ô nhập, gõ một chữ là mất."
+          root: page
+          verdict: fixed
+        - shape: empty
+          law: "contexts/ui/components/empty-state.md"
+          says: "Nút \"Chọn bộ thẻ\" dẫn sang trang khác mà không có mũi tên cuối."
+          root: page
+          verdict: fixed

@@ -58,4 +58,4 @@ review:
       shots:
         signed-in.1440: e066fef6cedb9defb74a6c9e09e43197540f18b69dc3d47ed2451d6d1e11fa43
         signed-in.390: 248c0a353e28082ce2aeb87f7299a2aba80dad717bba1dd2d75184068fcf45e4
-      findings: null
+      findings: []

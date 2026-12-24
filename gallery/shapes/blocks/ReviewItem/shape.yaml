@@ -93,4 +93,19 @@ review:
         missing.390: 1b1b82ac864a8d2c7a5f289e8858707de0f2611298dec50b7b013562bcd89ef4
         forbidden.1440: 31c4e066c81c72a78e7910f7e70d65751e67c31cd3422d8e269ddf7db9c73f22
         forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
-      findings: null
+      findings:
+        - shape: missing
+          law: "contexts/ui/components/page-header.md"
+          says: "Tiêu đề ghi tên trang cha \"Duyệt kinh nghiệm\" trong khi bước cuối của đường dẫn là \"Mục kinh nghiệm\"."
+          root: page
+          verdict: fixed
+        - shape: pending
+          law: "content.md"
+          says: "\"Đạt đủ 1/2 tiêu chí; chưa đủ: Có số đo\" tự trái nhau và đọc ngược được."
+          root: page
+          verdict: fixed
+        - shape: verified
+          law: "content.md"
+          says: "Mục đã xác minh mà không có người ký và lịch sử chỉ có lần gửi (mẫu)."
+          root: page
+          verdict: fixed

@@ -26,7 +26,7 @@ parts:
       - Chia sẻ CV
   lines:
     title: Dòng CV đã ký
-    shows: Danh sách dòng, lọc theo nguồn khi từ 8 dòng, Xem thêm.
+    shows: Danh sách dòng, lọc theo nguồn khi các dòng đến từ hai nguồn trở lên, Xem thêm.
     why: Nội dung chính; mỗi dòng mở được trang xác minh.
     place: open
     was:
@@ -124,4 +124,19 @@ review:
       shots:
         cv.1440: 0c08edbfdf8198f99393f460f8109b5e9139cca00d7bdd331cc74ad506abf24e
         cv.390: 20deff0af0a5b8f9568d91dc2c93bba56441010422f9a50511b57b293c352023
-      findings: null
+      findings:
+        - shape: cv
+          law: "contexts/ui/components/page-header.md"
+          says: "Trang không có dải tiêu đề: tên là một hàng tự dựng cỡ 18, ảnh và \"Chia sẻ CV\" đứng giữa khối ba dòng, thân trang bắt đầu quá thấp."
+          root: page
+          verdict: fixed
+        - shape: cv
+          law: "PROJECT-GALLERY-12"
+          says: "Hồ sơ tự trái nhau: lựa chọn đã chốt hiện bộ lọc khi dòng đến từ hai nguồn, phần và mã lại đòi từ 8 dòng."
+          root: page
+          verdict: fixed
+        - shape: cv
+          law: "contexts/ui/components/list-table.md"
+          says: "Nút xác minh đặt tay trong phần chi tiết của hàng, mỗi hàng thành bốn tầng với nửa phải trống."
+          root: page
+          verdict: fixed

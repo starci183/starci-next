@@ -6,17 +6,17 @@ source: fe/apps/app/src/components/blocks/PublicCv
 at: /cv/{slug}
 parts:
   owner:
-    title: "Chủ CV: ảnh, tên, số dòng, nút Chia sẻ CV"
+    title: "Đầu trang: ảnh, tên chủ CV, số dòng, nút Chia sẻ CV"
     actions:
       - Chia sẻ CV
   figures:
-    title: Số liệu theo nguồn
+    title: Số liệu theo nguồn, khi các dòng chỉ có một nguồn
   lines:
     title: Các dòng đã ký, mỗi dòng nút Xác minh kèm mã
     actions:
       - Xác minh
   source-tabs:
-    title: Tab lọc nguồn
+    title: Tab lọc nguồn, khi các dòng đến từ hai nguồn trở lên
     actions:
       - Lọc theo nguồn
   show-more:
@@ -115,4 +115,24 @@ review:
         many-lines.390: 3f8bc58c8f7640e5420b13753e5e8c48b10a4851e19249cc9a08f7c3aeaf1d83
         no-lines.1440: 059014aaff79900ac107296f71d51c89a5e1e7ad6b3eb367438c44a543f97b04
         no-lines.390: 3647f635203770eac830136ceaf13dadbecaf635ffa6bee43156867ecd3e99fc
-      findings: null
+      findings:
+        - shape: few-lines
+          law: "contexts/ui/components/page-header.md"
+          says: "Trang không có dải tiêu đề: tên là một hàng tự dựng cỡ 18, ảnh và \"Chia sẻ CV\" đứng giữa khối ba dòng, thân trang bắt đầu quá thấp."
+          root: page
+          verdict: fixed
+        - shape: few-lines
+          law: "contexts/ui/components/list-table.md"
+          says: "Nút xác minh đặt tay trong phần chi tiết của hàng, mỗi hàng thành bốn tầng với nửa phải trống."
+          root: page
+          verdict: fixed
+        - shape: few-lines
+          law: "content.md"
+          says: "Ngày viết ba kiểu trong một sản phẩm: \"20/12/2026\", \"12 thg 12, 2026\", \"21/12/26\"."
+          root: page
+          verdict: fixed
+        - shape: no-lines
+          law: "content.md"
+          says: "Không có dòng nào mà trang vẫn nói mỗi dòng có mã xác minh và mời đọc vì sao tin được CV."
+          root: page
+          verdict: fixed

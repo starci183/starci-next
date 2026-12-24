@@ -117,4 +117,19 @@ review:
         day.390: b3253eadb579ccbf1d9d08a1987433e2303e9092ea4fafe532d6db1f6594f8d1
         first.1440: 1d3b779e626b1c7fa77a48f2eaa652c3e066e6d665013dd0a58f0bed4be3d006
         first.390: 6049348d055121e63dc703100da470ec2714a09de74106746592cab1f494975b
-      findings: null
+      findings:
+        - shape: day
+          law: "content.md"
+          says: "\"62% → 90%\" có mũi tên gõ tay và không nói hai con số là gì."
+          root: page
+          verdict: fixed
+        - shape: day
+          law: "contexts/ui/components/page-header.md"
+          says: "Trang không có đường dẫn dù thực đơn sáng Học, và các trang con bắt đầu ở \"Ôn tập\" nên không về Học được."
+          root: page
+          verdict: fixed
+        - shape: day
+          law: "contexts/ui/components/list-table.md"
+          says: "Con số \"3/10\" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ."
+          root: page
+          verdict: fixed

@@ -39,7 +39,7 @@ parts:
       - Sao chép liên kết CV
       - Bật hoặc tắt liên kết CV
       - Bật hoặc tắt từng dòng
-      - Sao chép liên kết xác minh
+      - Sao chép liên kết
       - Xem việc có thể làm
   account:
     title: Mục tiêu, máy và gói
@@ -132,4 +132,14 @@ review:
       shots:
         profile.1440: cd68ebf23e76c075477e08c2dfee124be9bc1ada56664e4d10f6a283f06e4f29
         profile.390: 1dc48e1225cb8049b6033fa837b3ce9973afc0dde24e9797ca3a111b263e74f4
-      findings: null
+      findings:
+        - shape: profile
+          law: "content.md"
+          says: "\"2 máy · Đang kết nối\" chỉ đọc máy đầu tiên, trong khi một trong hai máy đang ngoại tuyến."
+          root: page
+          verdict: fixed
+        - shape: profile
+          law: "PROJECT-GALLERY-11"
+          says: "Cùng một dòng CV đã ký mà khác trang Kinh nghiệm: chỗ và tên nút sao chép, câu ký, lời giúp của công tắc."
+          root: page
+          verdict: fixed

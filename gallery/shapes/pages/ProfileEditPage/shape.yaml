@@ -127,4 +127,9 @@ review:
       shots:
         edit.1440: 689ad317837d1f22cb06774fb02a18584ec746ea41dd2af6f7bee0a331ab0b4c
         edit.390: eac0f06bbf73fe676090a26e8c7df2dbcd9501fa3227343067643070db6e5534
-      findings: null
+      findings:
+        - shape: edit
+          law: "contexts/ui/components/identity-mark.md"
+          says: "Người học đã tải ảnh lên mà thanh trên vẫn hiện chữ cái đầu của tên."
+          root: page
+          verdict: fixed

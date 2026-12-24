@@ -36,7 +36,7 @@ parts:
   reviewer-list:
     title: danh sách người duyệt
   end-reviewer:
-    title: nút Kết thúc chỉ định, hỏi lại trước khi làm
+    title: Kết thúc chỉ định trong menu của hàng, hỏi lại trước khi làm
   no-reviewer-notice:
     title: trạng thái rỗng có nút Chỉ định người duyệt
   header-plain:
@@ -173,4 +173,19 @@ review:
         no-reviewer.390: d924905a9cb7e82856ba36919724b53e529d7b33ac085773da34332653c9945f
         forbidden.1440: ff9fdee2f96723fe13df4a9b1a2ebe6f972c9441629ce78045cad47e393d0102
         forbidden.390: 54bc73d6fbb65f753708ef1c4cf91f2e4b3d43acfca6cc46744525f407458a51
-      findings: null
+      findings:
+        - shape: queue
+          law: "chip.choose.repeat"
+          says: "Nhãn \"Chờ thầy duyệt\" trong mục đang mở nhắc lại điều bộ lọc đang chọn đã nói của mọi hàng."
+          root: page
+          verdict: fixed
+        - shape: reviewers
+          law: "content.md"
+          says: "Hàng cuối mang tên \"Mã 0000AE\": mã nội bộ đặt tên cho người, không nói tài khoản không còn."
+          root: page
+          verdict: fixed
+        - shape: reviewers
+          law: "HIERARCHY-6"
+          says: "Năm nút đỏ \"Kết thúc chỉ định\" đứng dọc danh sách, to tiếng hơn tên người và hơn nút chính của trang."
+          root: page
+          verdict: fixed

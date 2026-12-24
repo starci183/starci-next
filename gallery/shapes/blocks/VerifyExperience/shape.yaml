@@ -8,7 +8,7 @@ parts:
   verified-alert:
     title: báo Đã xác minh bởi StarCi, vai trò người ký và ngày
   cv-line:
-    title: dòng CV, là tên trang
+    title: dòng CV, là tiêu đề của trang
   public-facts:
     title: "bảng thông tin công khai: phần học, bằng chứng, mã; thêm người ký, ngày ký khi đã thu hồi"
   recruiter-note:
@@ -88,4 +88,9 @@ review:
         revoked.390: 0bea0797be1cbd5bbb5aba5404b15ae92f912f3d88fc6f728af4660cc781c6b5
         unknown-code.1440: 8e5e56127b43abd52b95571334d5287261244f2b93e07719e26c2895605d3349
         unknown-code.390: 31b994d1c56f63ea4ea1f3c5a8e7802db91cbfa8c1c1c24038423d3537b72150
-      findings: null
+      findings:
+        - shape: verified
+          law: "contexts/ui/components/page-header.md"
+          says: "Tiêu đề trang là một Heading cỡ 18 trong thân, không phải tiêu đề của trang, với khoảng trống lớn dưới thanh trên."
+          root: page
+          verdict: fixed

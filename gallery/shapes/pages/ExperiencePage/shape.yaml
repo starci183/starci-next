@@ -66,7 +66,7 @@ parts:
     actions:
       - Sửa dòng CV
       - Gửi thầy duyệt
-      - Chưa gửi
+      - Huỷ
 shapes:
   list:
     title: Danh sách
@@ -154,4 +154,14 @@ review:
         list.390: dc25870422f67e431ac3ebd3f83857aa5e5e7c9ace9eb9516fc4bf5088859c91
         first-visit.1440: 8b6b75bfb109a2bd9990f506409309c24cb9c34742360fc96b0d44b77e904764
         first-visit.390: 6fd6d1e1c5c02e0c66cd65ad3374afd14fe2bf1e8321c3262db3db3b772434bc
-      findings: null
+      findings:
+        - shape: list
+          law: "contexts/ui/components/page-header.md"
+          says: "Ô chọn nguồn đứng một mình ở hàng thứ hai mở đầu thân trang; bộ lọc của trang nằm trong dải tiêu đề."
+          root: page
+          verdict: fixed
+        - shape: list
+          law: "contexts/ui/components/page-header.md"
+          says: "\"Cần 3 mục đã xác minh để được giới thiệu việc làm\" là một câu có điều kiện mà vẽ thành dòng meta 12."
+          root: page
+          verdict: fixed

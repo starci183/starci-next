@@ -2212,7 +2212,7 @@
                 "accepted": "Accepted problems",
                 "streak": "Day streak",
                 "verified": "Verified experience",
-                "verifiedUnit": "/ {min}",
+                "verifiedUnit": "/{min}",
                 "progressLink": "See progress",
                 "experienceLink": "Open Experience"
             }

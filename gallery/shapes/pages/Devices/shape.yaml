@@ -6,14 +6,14 @@ source: fe/apps/app/src/app/[locale]/(pages)/(app)/devices/page.tsx
 at: /devices
 parts:
   header:
-    title: Tên trang, số máy và gói
+    title: Đường dẫn, tên trang, số máy và gói
     why: Số máy trên giới hạn máy chủ cho phép, và gói
     place: frame
     actions:
       - Kết nối máy
   body:
     title: Máy đã nối
-    why: "Việc hay làm: xem máy nào đang nối và thu hồi"
+    why: "Việc hay làm: xem máy nào đang nối; thu hồi nằm trong menu của hàng vì ít dùng"
     place: open
     actions:
       - Thu hồi
@@ -85,4 +85,19 @@ review:
       shots:
         devices.1440: f1f81315571bfcbeffcbba61bdc60f06f11e148c96f6348ee68ee741021ad230
         devices.390: 767717da10d27508cfbf81afabc1bf01b200f769bc1a4a93593c2647266ebecd
-      findings: null
+      findings:
+        - shape: devices
+          law: "contexts/ui/components/page-header.md"
+          says: "Trang không có đường dẫn dù thực đơn sáng Hồ sơ; các trang cạnh nó có \"Hồ sơ / ...\"."
+          root: page
+          verdict: fixed
+        - shape: devices
+          law: "contexts/ui/components/page-header.md"
+          says: "Câu nói vì sao nút Kết nối máy mờ nằm ở dòng meta 12, chiếm chỗ số máy và gói."
+          root: page
+          verdict: fixed
+        - shape: devices
+          law: "HIERARCHY-6"
+          says: "Hai nút đỏ \"Thu hồi\" đứng dọc danh sách, cạnh một nút chính đang mờ."
+          root: page
+          verdict: fixed

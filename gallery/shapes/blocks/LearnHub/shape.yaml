@@ -103,4 +103,4 @@ review:
         all-done.390: ce9dba2992b6662652231811fd7d9434146b21de119729a1748e5caf9fd3a5eb
         signed-out.1440: 2d470c0a942a0f77046c6d96a30ec8bbcbd8269b6334c471a3542505ed427ced
         signed-out.390: c5b35b5dd8d2bf75379d7ca00f12dc3efe6804cf7788b3e3c7ba9b22a2a0cdf1
-      findings: null
+      findings: []

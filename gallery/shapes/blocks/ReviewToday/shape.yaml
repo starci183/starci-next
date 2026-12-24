@@ -24,7 +24,7 @@ parts:
   dau-trang-chon-bo:
     title: đầu trang có nút Chọn bộ thẻ
   trong-khong-den-han:
-    title: trạng thái rỗng có nút Đến Essentials
+    title: trạng thái rỗng có nút Đi tới Essentials
   dau-trang-bo-dau:
     title: đầu trang có nút Chọn bộ thẻ đầu tiên
   doan-giai-thich:
@@ -86,4 +86,29 @@ review:
         nothing.390: c26857cadfba42b2f3bc7a25b65a7377b65781cea2b59a4d511e2e394b4ddcdb
         first.1440: 0e31aaa3bfe171711d186234126945de4b92ccc546c753a729703a308a22ccf3
         first.390: edf26df6811f9717fa4a989962f5f403d6f5d7a20bec7fe1a89dbf3e9f7feb70
-      findings: null
+      findings:
+        - shape: due
+          law: "content.md"
+          says: "\"62% → 90%\" có mũi tên gõ tay và không nói hai con số là gì."
+          root: page
+          verdict: fixed
+        - shape: due
+          law: "contexts/ui/components/page-header.md"
+          says: "Trang không có đường dẫn dù thực đơn sáng Học, và các trang con bắt đầu ở \"Ôn tập\" nên không về Học được."
+          root: page
+          verdict: fixed
+        - shape: first
+          law: "FIELD-2"
+          says: "\"Bạn đổi lại được bất cứ lúc nào.\" là dòng chữ rời dưới ô chọn, không phải chú thích của ô."
+          root: page
+          verdict: fixed
+        - shape: nothing
+          law: "contexts/ui/components/empty-state.md"
+          says: "\"Đến Essentials\" dẫn sang trang khác mà không có mũi tên cuối; ở Sự cố cùng lối đó tên \"Đi tới Essentials\" và có mũi tên."
+          root: page
+          verdict: fixed
+        - shape: due
+          law: "contexts/ui/components/list-table.md"
+          says: "Con số \"3/10\" viết cả cụm cỡ lớn; trang Dự án viết số lớn và tổng nhỏ, mờ."
+          root: page
+          verdict: fixed

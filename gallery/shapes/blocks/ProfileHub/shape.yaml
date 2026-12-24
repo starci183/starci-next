@@ -17,9 +17,9 @@ parts:
     title: liên kết CV có nút sao chép, công tắc cho người khác xem, câu về ngưỡng giới thiệu
   cv-lines:
     title: "mỗi dòng: phần học, người ký, bằng chứng, công tắc có nhãn Hiện trên CV công khai, nút Sao
-      chép liên kết xác minh"
+      chép liên kết"
   account-rows:
-    title: "ba hàng tài khoản: lộ trình (nút Đổi lộ trình), máy đã nối (nút Quản lý), gói (nút Xem
+    title: "ba hàng tài khoản: lộ trình (nút Đổi lộ trình), máy đã nối và bao nhiêu máy đang kết nối (nút Quản lý), gói (nút Xem
       Premium)"
   cv-none:
     title: "CV đã xác minh bằng 0: biểu tượng, lời giải thích, liên kết Xem việc có thể làm"
@@ -81,4 +81,14 @@ review:
         lines.390: fcd4698e3b59c45904b753e85891038877c691c5155e5b5be934535b73311b32
         no-lines.1440: 70260004936279364d2ba2840c9af46186cac4de7aba708ebf0b2645fdf84359
         no-lines.390: 2e4813f0d552c5799fae223f28a2406fd584a9038aacae99bbdd1e1710a1a2cd
-      findings: null
+      findings:
+        - shape: lines
+          law: "content.md"
+          says: "\"2 máy · Đang kết nối\" chỉ đọc máy đầu tiên, trong khi một trong hai máy đang ngoại tuyến."
+          root: page
+          verdict: fixed
+        - shape: lines
+          law: "PROJECT-GALLERY-11"
+          says: "Cùng một dòng CV đã ký mà khác trang Kinh nghiệm: chỗ và tên nút sao chép, câu ký, lời giúp của công tắc."
+          root: page
+          verdict: fixed

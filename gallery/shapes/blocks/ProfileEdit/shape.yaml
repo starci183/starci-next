@@ -100,4 +100,4 @@ review:
         with-avatar.390: fc0775d772ce92b40f9e3f544ffad4acc32aa06a1b20572e2da2c7c1fdb88d02
         no-avatar.1440: c82d3c0c9c5e4081ba8256f6547c9af5dd302290fa7250d830fc264bf3513d39
         no-avatar.390: ec75293a1bba0f2a624f78a5f333c2dd9cf901c91ff31293804bb69975241b47
-      findings: null
+      findings: []
