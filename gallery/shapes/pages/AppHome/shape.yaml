@@ -85,8 +85,8 @@ considered:
     why: "Mã theo canvas đã duyệt; luật Grammar 0.50: một nút chính, nút cao 40, không minh họa trong
       thẻ, chỉ SlotView rẽ nhánh tải"
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:12.257Z
@@ -106,3 +106,22 @@ review:
         column.1440: c67d76d7e804ed178bfbba783634d0e340d5ab0220d7465a0cc313113e2a9226
         column.390: 17b06862369cb779f89b328b26a5b3f353704c08dae5303388f1c36511e426e6
       findings: []
+    - n: 4
+      at: 2026-12-24T05:41:03.198Z
+      shots:
+        column.1440: 39ff1912111df330a5d42d33d90f293c614e66bd7d17406df6237a7a0dbf45a5
+        column.390: 44712cabd0e0d2fd6713bd1b0c05cae3a6dea284e4ec0ee9baf2cd60317b1d99
+      findings:
+        - shape: column
+          law: contexts/ui/components/list-table.md
+          says: Câu "Trả lời một câu được chấm ở Essentials để giữ chuỗi" là việc phải làm hôm nay, nhưng
+            chỉ là dòng chữ 12 mờ nằm dưới danh sách Hôm nay (1440 và 390). Lời chỉ dẫn phải đọc được
+            trước thứ nó giải thích, không làm chú thích cuối danh sách.
+          root: page
+          verdict: open
+        - shape: column
+          law: LAYOUT-7
+          says: Dòng dưới tên trang "3 phần học, một chuỗi ngày" chỉ đếm lại thứ đang bày ngay bên dưới,
+            không cho biết điều gì mới (1440 và 390). Bỏ dòng này, hoặc để nó nói điều trang chưa nói.
+          root: page
+          verdict: open

@@ -34,12 +34,18 @@ shapes:
     data: cv/public-cv-share-share
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T06:36:28.723Z
       shots:
         share.1440: c3c92fda896a2d2698a5e21083e6b3582d13e70bd82bb0e9c74fcc6cf9d30b0d
         share.390: b6c7b8bd9b4f3643d2de8669ee2fb7c55672909984b003c0066180c17c56500f
+      findings: []
+    - n: 2
+      at: 2026-12-24T05:44:24.710Z
+      shots:
+        share.1440: d8e3c134df802af4f2c7619c07027bc1c835fd30713cce4a9b380e49f900cffc
+        share.390: ef429e81b25cbdabf0fe3a713c39b3f9f6fbe5472076f2c0443e26082027f1b1
       findings: []

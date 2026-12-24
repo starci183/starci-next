@@ -79,8 +79,8 @@ shapes:
     data: career/review-item-forbidden
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:57:49.853Z
@@ -124,3 +124,49 @@ review:
         forbidden.1440: dc3aea01f6e18ea0414f192c13c38e4cd67ad4746ca91cea00d5df5a993c3b1f
         forbidden.390: 9ad9da723bfdf4cabeba11747a82c51d8264c6eee6c1c978346383d0d8358214
       findings: []
+    - n: 4
+      at: 2026-12-24T05:40:50.162Z
+      shots:
+        pending.1440: e80ce1750135a1c0ede315b35a2959327f1320c3291e6a2d8e8c8d0a53f7b333
+        pending.390: 8bfae0a93ebd04185b8b57128b8acdc6f08d64b956977f8b7104f61d8103ee65
+        verified.1440: b749b837986623b157ab8cd447d64424b8962b69a2da52fdd4bc8aa63b1d91fb
+        verified.390: 7313f01f7031e36a9e5d17421493b58bd8e799919b37345130ad91ae9deb6367
+        missing.1440: 07b4e85234c712e9371b1843c0e5e083e3dcbb985f4407350d5146ba3d22ae60
+        missing.390: 14c61dcd867db2d7fea68c502c82243c83ca4fe074e076a67bffcc6c58116a47
+        forbidden.1440: dc3aea01f6e18ea0414f192c13c38e4cd67ad4746ca91cea00d5df5a993c3b1f
+        forbidden.390: 9ad9da723bfdf4cabeba11747a82c51d8264c6eee6c1c978346383d0d8358214
+      findings:
+        - shape: verified
+          law: CTA-4
+          says: Bấm "Thu hồi" là rút xác minh của học viên ngay, không có hộp hỏi lại (1440 và 390), dù
+            trang xác minh công khai sẽ đổi thành đã bị thu hồi. Việc phá bỏ dữ liệu đã lưu phải qua một
+            hộp hỏi lại nói mục nào của ai bị thu hồi.
+          root: page
+          verdict: open
+        - shape: pending
+          law: CTA-5
+          says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi
+            hộp thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
+            bề rộng.'
+          root: page
+          verdict: open
+        - shape: verified
+          law: contexts/ui/content.md
+          says: Đường dẫn vẫn ghi "Một mục cần duyệt" trong khi nhãn trên thẻ ghi "Đã xác minh" (1440
+            và 390). Tên trên đường dẫn phải đúng với mọi trạng thái, tốt nhất là tên của mục.
+          root: page
+          verdict: open
+        - shape: pending
+          law: contexts/ui/components/action-group.md
+          says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú
+            và hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
+            thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
+          root: page
+          verdict: open
+        - shape: pending
+          law: contexts/grammars/core/look.md
+          says: 'Mục hiện tại "Một mục cần duyệt" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440
+            và 390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn
+            ở nút chính.'
+          root: page
+          verdict: open

@@ -50,8 +50,8 @@ considered:
     why: "Cần API: lõi chưa trả tên chủ CV ở trang xác minh công khai (ghi trong FOLLOWUPS); không tự
       dựng."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:48.677Z
@@ -59,3 +59,16 @@ review:
         result.1440: d12fe87fa8d16d1fcd5a6a175dfc745013270745df80d7367801da4099358501
         result.390: ed06bccaa04dbeedebf0e1151f929bf006bb1cc309cb7ecac65b375c3d14b036
       findings: []
+    - n: 2
+      at: 2026-12-24T05:41:37.436Z
+      shots:
+        result.1440: 74782d982bee5689ea35beb1bcc94c977f782b60c994939e931a74889a79f114
+        result.390: 376830118984873573456078840cd99bbc4ba6aee0f3e8d8354f3026adece800
+      findings:
+        - shape: result
+          law: contexts/grammars/core/look.md
+          says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
+            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
+            thanh công khai đang được ghép tay thay vì dùng TopBar.
+          root: page
+          verdict: open

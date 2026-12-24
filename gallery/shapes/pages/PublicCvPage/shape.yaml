@@ -83,8 +83,8 @@ considered:
       chỉ cho ra đúng danh sách cũ. Khung 4 dòng của canvas và CV 3 dòng của seed (Dự án và
       Essentials) đều có bộ lọc vì lý do đó."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:51.504Z
@@ -92,3 +92,29 @@ review:
         cv.1440: 00b13096e2bc8f992f8e7a865c8c0bb65bbbc17d4a13fb1d179864faab4f6b7d
         cv.390: fe6d29d5982f0a3f81384457268deb88a8db9179d2ca0a071e4116d880a742aa
       findings: []
+    - n: 2
+      at: 2026-12-24T05:41:15.784Z
+      shots:
+        cv.1440: 1a5d9515f5a8e0f38c823b9b5058b64a9ac2c8c9123711bad42c9654fdddffa5
+        cv.390: e988e83f5765f8ac5e58529ff8bce586d7f9631015ed85b29813da04b13e11ba
+      findings:
+        - shape: cv
+          law: LAYOUT-8
+          says: Ở 1440 trang trải rộng 1216px trong khi mỗi dòng CV chỉ dài chừng một phần ba; nửa phải
+            của khung trắng để trống, nút Chia sẻ CV rơi xuống dưới tên. Trang chỉ gồm hàng và sự kiện
+            để đọc thì dùng bề rộng đọc, như trang xác minh mà từng dòng dẫn tới.
+          root: page
+          verdict: open
+        - shape: cv
+          law: FONT-7a
+          says: Trong mỗi hàng, dòng "Thầy ký 20/12/2026" đậm hơn cả tên dòng CV phía trên (1440 và 390),
+            nên mắt đọc ngày ký trước nội dung. Tên hàng là chữ chính; ngày ký là chữ phụ, cỡ 14 màu nhạt.
+          root: page
+          verdict: open
+        - shape: cv
+          law: contexts/grammars/core/look.md
+          says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
+            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
+            thanh công khai đang được ghép tay thay vì dùng TopBar.
+          root: page
+          verdict: open

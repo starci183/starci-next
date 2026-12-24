@@ -30,43 +30,32 @@ shapes:
     data: career/review-queue-appoint-form
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:25.400Z
+      at: 2026-12-24T05:44:50.794Z
       shots:
-        form.1440: 0df793ebdb4020dea9b191cdbace6624c169f1ba37d9952f385ecfaf14f137f6
-        form.390: 045b18ad08816044d0f3817a884e7442ece5c66d09c8d0c393eee68c2177311d
+        form.1440: f5f5cd38bd6af90a76f2bc3b97753ae8ce5e5f0d56ee21bc7628975915fb9faa
+        form.390: 7379fdfe164cb0e9150431052e75af7ce5dd9f217861296a2079c7c16ca20790
       findings:
         - shape: form
-          law: contexts/ui/composition.md
-          says: Ở 390 nhóm ô chọn xuống dòng để lại khoảng hở lớn giữa hai hàng.
-          root: grammar
-          verdict: kept
-          why: Grammar đã bỏ khoảng cách giữa hai dòng ở bề rộng điện thoại; phần còn lại là vùng bấm cao 40
-            của mỗi ô chọn, dành cho ngón tay, không thu nhỏ.
+          law: FIELD-3
+          says: Ba ô "Mã tài khoản người duyệt", "Phần được duyệt", "Số mục tối đa cùng lúc" chỉ cách
+            nhau 12px (1440 và 390), gần bằng khoảng từ nhãn xuống ô của nó, nên khó thấy nhãn nào thuộc
+            ô nào. Hai ô liền nhau trong một biểu mẫu cách nhau 24px.
+          root: page
+          verdict: open
         - shape: form
           law: contexts/ui/content.md
-          says: Người duyệt phải gõ tay mã tài khoản.
+          says: Ô "Mã tài khoản" đòi mã dài 36 ký tự, còn danh sách người duyệt ngay phía sau gọi "Mã
+            0000AB" là mã sáu ký tự (1440 và 390); ở 390 mã dài còn bị cắt mất phần đầu. Hai thứ khác
+            nhau không được cùng tên "Mã".
           root: page
-          verdict: kept
-          why: Cần API trả tên thành viên; lõi chưa có.
-    - n: 2
-      at: 2026-12-22T22:40:36.132Z
-      shots:
-        form.1440: 0df793ebdb4020dea9b191cdbace6624c169f1ba37d9952f385ecfaf14f137f6
-        form.390: f230c29eeda075ab42cd6d568e5bf745dafdd52b2a0499403fd00ca61dc12b81
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:56:34.417Z
-      shots:
-        form.1440: 428d0f33c02eeddac1fdaa32f6d00a51cc23115acc542ed4ca0a7fe06d37edd8
-        form.390: 045b18ad08816044d0f3817a884e7442ece5c66d09c8d0c393eee68c2177311d
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:57:33.728Z
-      shots:
-        form.1440: 597521bca622e5cd9fbc16326d2d94cd1144e16da9739879dbc1206e25de0b5d
-        form.390: d2102fa3434f985c3c1a475f1e982d25e0c21fceae3d3317a2921d5022403622
-      findings: []
+          verdict: open
+        - shape: form
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Chỉ định" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
+            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open

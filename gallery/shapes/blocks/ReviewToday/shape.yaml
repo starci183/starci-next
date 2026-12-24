@@ -72,8 +72,8 @@ shapes:
     data: review/review-today-first
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:11.047Z
@@ -108,6 +108,18 @@ review:
         done.390: 4e1ea716248531110b84a17e88a826d23165db6e40a16b899908f5b2f6c8683e
         nothing.1440: 68ade134bf1f59f90c526ad7948c25603eb82120efe980bd8ad0f4943e58db54
         nothing.390: 78643371c2221809b78193936c129f392b6475d29a6cef9cd605cdc0deeb4762
+        first.1440: be218d05b12e289c069a2f9f332a5ec9040f7ce14bd4b39b48a33bdd6e03de85
+        first.390: edf26df6811f9717fa4a989962f5f403d6f5d7a20bec7fe1a89dbf3e9f7feb70
+      findings: []
+    - n: 4
+      at: 2026-12-24T05:40:57.630Z
+      shots:
+        due.1440: 5a0363f084ce606acfa3edbc0bb03ec87f9f61cb0a22ab03e3552ca9b0cac6a5
+        due.390: c597d82934aca69174c5f2f55892ea815005653036bda2e4b89ea0597f2fab87
+        done.1440: 8811887e53d189a4a567b3ef2112ff33a20230ff8a84b394e5b4fa12867b1b38
+        done.390: d7bea22b08b1958b0aa315293fbdf2301c3102994c3fd5028b5af68cd2615f82
+        nothing.1440: 0f75c3c9c6c411df86c9cf7ff4873f4356b6fc4c238b8f06fa412f3051af5bb0
+        nothing.390: c26857cadfba42b2f3bc7a25b65a7377b65781cea2b59a4d511e2e394b4ddcdb
         first.1440: be218d05b12e289c069a2f9f332a5ec9040f7ce14bd4b39b48a33bdd6e03de85
         first.390: edf26df6811f9717fa4a989962f5f403d6f5d7a20bec7fe1a89dbf3e9f7feb70
       findings: []

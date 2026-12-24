@@ -80,8 +80,8 @@ considered:
     chosen: true
     why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:37.602Z
@@ -93,3 +93,20 @@ review:
         empty.1440: 9abc53b0c25a96ffb096eb07533065d39ebd17bb7ec1b50bd7ff696670c01f73
         empty.390: c4675c9d6d188eb9121ed30ad2eeabedf85b13a4d3073ad2b7ea06ab917a5707
       findings: []
+    - n: 2
+      at: 2026-12-24T05:41:30.238Z
+      shots:
+        card.1440: 0a50cba634df4ce9fc997ac7ccff9dcf1b0713afca12c8cde50513915c1637cc
+        card.390: b38c7e715fcbf46c5685a3e5fc2fad7c7e88aafaee04e75621e337ee795a9faf
+        summary.1440: bbb2f60c6520e8fcd50b004a4ae709baa1e12611fd9d754bfdcf1421c78f55fd
+        summary.390: b97c06e319ba8958f74f6b6b838ff18c4bb288e39fc4ec1a1e4dcd2e9d87d6f8
+        empty.1440: 8929e37a527c087353ae4c603689d0af56add40858a7d48df5cf0bef52ec0270
+        empty.390: dcc7abfa124cba648a66aded6379564179e53cc4d6efe3d190cd09eb524b61db
+      findings:
+        - shape: summary
+          law: contexts/ui/content.md
+          says: Câu tổng kết ghi "Mục tiêu 1/10 xong" khi mới ôn 1 trên 10 thẻ (1440 và 390), nên đọc
+            như mục tiêu đã đạt mà con số lại nói chưa. Chữ "xong" chỉ dùng khi đủ; ở đây nói đã ôn 1
+            trên 10 thẻ của mục tiêu và hết thẻ đến hạn.
+          root: page
+          verdict: open

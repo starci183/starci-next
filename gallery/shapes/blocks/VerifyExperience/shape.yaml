@@ -54,8 +54,8 @@ shapes:
     select: main
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T09:57:47.487Z
@@ -67,3 +67,20 @@ review:
         unknown-code.1440: 1c0c416603a0d6b82155572c2a9cd300cde988d103e9bbf3a59672d139399201
         unknown-code.390: 31eda8d48185a7c6a7e1aea883d177d757ad82c0f735ad2b1209ea49a6601bce
       findings: []
+    - n: 2
+      at: 2026-12-24T05:41:00.466Z
+      shots:
+        verified.1440: aee5c9776c4be7ee3b3fb0564309a7593e78c3cc20981eb862728b94e28514b1
+        verified.390: 2d11053905ba46fda38a42a92a81f2ff95d845bcea54d4ca544f5191ccc4868d
+        revoked.1440: c0f61dc3889d2772ab05c5797939a8b30e7ea5c19778119023f11568a54e93a5
+        revoked.390: e88b0793e9df8e705ed37d5ca8178c482fa78e127b6aa806901af0611ec740fd
+        unknown-code.1440: aeea5aca7f5bbf51c6cc937e0e900316dd4dc4d0d756cfa68ddd5541f0f1f806
+        unknown-code.390: 08b763c50e61eb20a56a3efe268724c180cbd8fe22cd129ce2d7e385d305b24e
+      findings:
+        - shape: verified
+          law: contexts/grammars/core/look.md
+          says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
+            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
+            thanh công khai đang được ghép tay thay vì dùng TopBar.
+          root: page
+          verdict: open

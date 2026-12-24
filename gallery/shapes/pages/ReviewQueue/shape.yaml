@@ -7,7 +7,8 @@ at: /review-queue
 parts:
   header:
     title: Dải đầu trang
-    why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt. Câu phụ chỉ hiện khi có mục quá hạn.
+    why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt. Câu phụ chỉ hiện
+      khi có mục quá hạn.
     place: frame
   filter:
     title: Lọc hàng chờ
@@ -53,50 +54,48 @@ considered:
     why: Canvas đã duyệt hiện tên người học cho người duyệt; nếu ẩn danh là luật mới thì cần ghi vào
       screen.yaml.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:32.129Z
+      at: 2026-12-24T05:41:27.900Z
       shots:
-        work.1440: 1be800dbe34dd91ad72eea82d36805f7c75ec2178cf8cc31a165a0fdc8e0ca39
-        work.390: d21ec2596d04be439c8027d4319d38258657a15ff909e93d88103c6d17f567dc
-        rows.1440: 644e9347bfe57539246dd6014e1e78e545561f97a27a2bb8855e52d4d4ffb840
-        rows.390: d2448db22b718abf4f7bdabc4578f0182efe88e98506e75657b7d79cb272496c
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:57:56.118Z
-      shots:
-        work.1440: faf331c30d348b7789091f2a428f3b45790d3d57fd6b31b2bd191cedcf03f189
-        work.390: d5e33f63a17799d3b4f4ad2b1e8058ac81dcc431d23504c642d95ea079e679c5
-        rows.1440: 594528e2500b8dc4fb681f265a4386847727dd7f77e72e8b566b9d3e248ba51c
-        rows.390: d2448db22b718abf4f7bdabc4578f0182efe88e98506e75657b7d79cb272496c
+        work.1440: 8e778b72393c23447a1c16827c8ea95b0d20b3ac553f6113f592ab5e3334a0e3
+        work.390: d0196acb913787d6ee953149d7ac42945492fff4a63cdc3b684952beffdf8264
+        rows.1440: 4a99aa0ae81cab44374cf3abe664d7ee2bed38ab9a977362feb534dfc35a9064
+        rows.390: 98b7fd0bc307e1ef53b94bf0851385f47d5abb56686066af277fd9b29d19b5e2
       findings:
-        - shape: work
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tab Hàng đợi đang chọn rồi ngay dưới lại có tiêu đề Hàng đợi duyệt.
-          root: page
-          verdict: fixed
-          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
         - shape: rows
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tab Người duyệt đang chọn rồi ngay dưới lại có tiêu đề Người duyệt.
+          law: CTA-4
+          says: 'Nút "Kết thúc" ở cuối mỗi hàng người duyệt là nút xám và bấm là chấm dứt quyền duyệt
+            ngay, không hỏi lại, dù người đó còn mục đang mở (1440 và 390). Đây là việc phá bỏ: nút mang
+            màu nguy hiểm, nói rõ kết thúc gì, và mở hộp hỏi lại.'
           root: page
-          verdict: fixed
-          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
-    - n: 3
-      at: 2026-12-23T09:57:32.516Z
-      shots:
-        work.1440: c2b98b649602fde3488aaaa08812f70285a30025c4a4d5c5f461c0c907e76b9d
-        work.390: 75d7922bad7bbc502f9d60d73907f6cd652e2e04c2916a88eefa04a3bbec4e66
-        rows.1440: 2638dd6ae0f38e26b853d29e2ebd48b52817f04e485101b0ecb92a8d8c7e803f
-        rows.390: 2abb9afdfd41042b9295eaeb740832344ecc109d89a96518516a4077362a0a8f
-      findings: []
-    - n: 4
-      at: 2026-12-23T10:12:56.161Z
-      shots:
-        work.1440: d21ac1728b5be188feb0157899990144342d76429fe79fdc842131eb4738aab0
-        work.390: dccd3d1f570852ae7648a8b7e013b7ff218ae66137b6ffa8a91e72a184d967ea
-        rows.1440: 2638dd6ae0f38e26b853d29e2ebd48b52817f04e485101b0ecb92a8d8c7e803f
-        rows.390: 2abb9afdfd41042b9295eaeb740832344ecc109d89a96518516a4077362a0a8f
-      findings: []
+          verdict: open
+        - shape: work
+          law: CTA-5
+          says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi
+            hộp thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
+            bề rộng.'
+          root: page
+          verdict: open
+        - shape: work
+          law: LAYOUT-8
+          says: Ở 1440 cột hàng đợi bên trái nằm trong một khung trắng cạnh các khung trắng của phần chi
+            tiết, nên hai bên nặng như nhau. Cột danh sách đứng cạnh nội dung nó mở thì để trần trên nền;
+            khung thuộc về nội dung.
+          root: page
+          verdict: open
+        - shape: work
+          law: contexts/grammars/core/look.md
+          says: Hàng đang chọn được đánh dấu bằng một vạch tím bên trái (1440 và 390), là dấu dành cho
+            hàng đang chờ xử lý. Hàng đang mở mang nền xám nhạt (isCurrent), không vạch và không màu nhấn.
+          root: page
+          verdict: open
+        - shape: work
+          law: contexts/ui/components/action-group.md
+          says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú
+            và hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
+            thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
+          root: page
+          verdict: open

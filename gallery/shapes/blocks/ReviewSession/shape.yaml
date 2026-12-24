@@ -114,8 +114,8 @@ shapes:
     data: review/review-session-empty
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:09.771Z
@@ -165,3 +165,47 @@ review:
         empty.1440: 24142067295b55932ee35fc5faa58552c131a9708cbbda7191e9acdfde63d652
         empty.390: 7f9cf8b303ba07d0da0cfda44ceb480ec9fb7a716aa79c2e04ae57450c174b3e
       findings: []
+    - n: 4
+      at: 2026-12-24T05:40:55.126Z
+      shots:
+        question.1440: e431e38853bcb087223d3801c2af662deef8e945847d694ed3888711264cb19f
+        question.390: f0cb15a738a9bbacdb0cd0fe3ab781e5843791c6a24195d081bbecab1d9acabb
+        cloze.1440: d1eb2f0b9a24b71de932ed5d6c891e88cc22d992ab2ad1d0f2a6b53cd16ff39b
+        cloze.390: bbd95262272aa39bdf635c5fb631711b4e68e6c8ef9bd64584b7ee3a19eebff3
+        answer.1440: 76081364540b295e82b8ff2501716b6b61a4b88824f1a82dbcc1f4f522995747
+        answer.390: 26def210a54d3967e7dd75cb90d5c8a11e233e2e5607959f6720e05322272393
+        summary.1440: 97f82f84159f153bd6251b837ef931f196704d58b8b6d0e2bb2892a4ba23f4c6
+        summary.390: 6ccbbd4b4af04639ed0e8a5b907f2bd79d764fb0ee2aafacdd777663ee2166fe
+        conflict.1440: 8ecdb41cc60b4784bbd2694ca8779089b4bfde98e0ed29ee79596b675a523e70
+        conflict.390: caf5ab5aa6b1a90820508e9e12492f9ff849bdf2f64b906ea549efe24bce74e1
+        empty.1440: e0ec9508e44e660dd40c5159a8c77f95dde295beb01a1db054343ce47249c6cd
+        empty.390: 8470530821bb19ea62f760cf91e4c42e9d853ad79b310ab7b14cb3cb9d5f6bc3
+      findings:
+        - shape: summary
+          law: contexts/ui/content.md
+          says: Câu tổng kết ghi "Mục tiêu 1/10 xong" khi mới ôn 1 trên 10 thẻ (1440 và 390), nên đọc
+            như mục tiêu đã đạt mà con số lại nói chưa. Chữ "xong" chỉ dùng khi đủ; ở đây nói đã ôn 1
+            trên 10 thẻ của mục tiêu và hết thẻ đến hạn.
+          root: page
+          verdict: open
+        - shape: cloze
+          law: FIELD-3
+          says: Ô "Chỗ trống 1" và ô "Điều bạn nhớ" chỉ cách nhau 8px (1440 và 390), bằng khoảng từ nhãn
+            xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu cách nhau
+            24px.
+          root: page
+          verdict: open
+        - shape: answer
+          law: FONT-7a
+          says: '"Bạn nhớ mức nào?" là câu hỏi mà bốn nút bên dưới trả lời, nhưng là dòng chữ 12 mờ, nhỏ
+            hơn cả đáp án phía trên (1440 và 390). Việc duy nhất còn lại trên màn hình phải đọc được trước:
+            nhãn của nhóm nút là chữ chính, không phải chú thích.'
+          root: page
+          verdict: open
+        - shape: question
+          law: contexts/grammars/core/look.md
+          says: 'Mục hiện tại "Phiên ôn tập" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390.
+            Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở nút
+            chính.'
+          root: page
+          verdict: open

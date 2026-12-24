@@ -55,8 +55,8 @@ shapes:
     data: devices/devices-pair-no-device
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:30.655Z
@@ -108,3 +108,33 @@ review:
         no-device.1440: 86fc8ba03dc4b57f3552a067a9fb9d78be0f087e374159ace0b2a6df599ecc46
         no-device.390: c9dc2e06026d759db40be1967ccd4cacdd07c2663a4205dd56f818cc96fadb51
       findings: []
+    - n: 4
+      at: 2026-12-24T05:39:52.405Z
+      shots:
+        devices.1440: bf39b3eff1170309a1a9faf0a3c380cb5c7957617db4a23a3e98d4a318e505df
+        devices.390: d9c2de3ed37ab3eace6b51738257237bde48083cc98629bdebe1463f0dea6e6c
+        no-device.1440: 932e3153756cfed7bc79711d469edfb49c5fdf5e33ca37c71edee4bf9171fea1
+        no-device.390: 176b81f140d612a2bd0d44cf82e614ebc7ab87b3cf24b9d301dab918ceb753ef
+      findings:
+        - shape: devices
+          law: CTA-4
+          says: 'Nút "Thu hồi" ở cuối hàng máy là nút xám như mọi nút thường, và bấm là ngắt máy ngay,
+            không hỏi lại (1440 và 390). Thu hồi là việc phá bỏ: nút phải mang màu nguy hiểm và mở một
+            hộp hỏi lại nói máy nào bị ngắt.'
+          root: page
+          verdict: open
+        - shape: no-device
+          law: contexts/ui/content.md
+          says: Trang nói "Cài một lần rồi làm theo ba bước ở dưới", nhưng hàng gập ngay dưới ghi "6 bước"
+            và kể lại cả bước đăng nhập, thêm Cập nhật và Gỡ (1440 và 390). Người mới không biết phải
+            làm ba hay sáu bước. Một việc cài chỉ có một danh sách bước và một con số; cập nhật và gỡ
+            không phải bước cài.
+          root: page
+          verdict: open
+        - shape: devices
+          law: contexts/ui/components/list-table.md
+          says: Khi đủ 2 máy, nút chính bị mờ mà lý do và cách gỡ "Đã nối đủ 2 máy. Thu hồi một máy để
+            nối máy khác." chỉ là dòng chữ 12 mờ dưới danh sách, cách xa nút (1440 và 390). Lời chỉ dẫn
+            không làm chú thích cuối danh sách; nó đứng cạnh nút mà nó giải thích.
+          root: page
+          verdict: open

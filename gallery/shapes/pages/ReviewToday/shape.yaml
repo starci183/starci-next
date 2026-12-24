@@ -8,7 +8,8 @@ parts:
   dau-trang:
     title: Đầu trang
     shows: Đầu trang
-    why: Tên trang, lệnh duy nhất của hôm nay và, khi có thẻ để ôn, số thẻ quá hạn (số đến hạn đã có ở dải số).
+    why: Tên trang, lệnh duy nhất của hôm nay và, khi có thẻ để ôn, số thẻ quá hạn (số đến hạn đã có ở
+      dải số).
     place: frame
     actions:
       - Bắt đầu ôn N thẻ
@@ -106,8 +107,8 @@ considered:
       trong lịch sử git của file này. Mở chu kỳ mới theo đường harness đã duyệt (audit: null, audit
       run)."
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:33.565Z
@@ -132,4 +133,12 @@ review:
         day.390: 2ab2b32a4feb28f95284fc6d64ac68c7acdaf1e64d6d1a362889e569f5b0f35e
         first.1440: d9d1f95265326977fa3a965683e3bd903c47a8b37a238605b0dcf13e35603465
         first.390: 078b95b36f5b9b81dea3a904079715f86b493041f6667277829ff41ae007794d
+      findings: []
+    - n: 4
+      at: 2026-12-24T05:41:32.725Z
+      shots:
+        day.1440: bfc11aed9b62302ea527d3be1cba79d896182d62f140645619a8531a6313703f
+        day.390: 82f006b063978243d5e5b79d4aac9080c078982f2933b152158b548ade694ab4
+        first.1440: 315369404bf21d4c1baaba8cc209eae018d0206fad92ad3f13d7e05db4359e91
+        first.390: 79e3a1ea196c5a67a39becf2a6d099bd787c8d8d9d410ae9c2784e4140a8bf8c
       findings: []

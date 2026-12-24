@@ -39,8 +39,8 @@ shapes:
     data: profile/profile-edit-no-avatar
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:33.662Z
@@ -58,3 +58,38 @@ review:
         no-avatar.1440: d1df46fa15567ed33369c0696bbe9c833da1c0a109aea314c5f2fb641d29c9fd
         no-avatar.390: 13cd258a2878df1b136d44775f02b867f7bdb88ae68556113d33d8e35ecdd658
       findings: []
+    - n: 3
+      at: 2026-12-24T05:39:59.753Z
+      shots:
+        with-avatar.1440: 884e9d01c32b675b86573d39c13c9dfa41d253db8fc6014c841bd98895bf1ac4
+        with-avatar.390: f4bc5b915da22ee6510d156f068ef50e62e650ee31724ed9e7f74794a7a75fcf
+        no-avatar.1440: 81faf4f5bce46dbdd35229282a57486e8f9db1b31255f03f95fc90a41d2d0448
+        no-avatar.390: 6d1625095591f87d38250ebb6e4de99b578bfa6b0f6b100765a27cfe669fc131
+      findings:
+        - shape: with-avatar
+          law: CTA-4
+          says: Nút "Xoá ảnh" cạnh khung ảnh là nút xám như nút thường (1440 và 390), trong khi nút cùng
+            tên trong hộp hỏi lại màu đỏ. Lệnh xoá mang màu nguy hiểm ngay ở chỗ bắt đầu, không chỉ ở
+            bước hỏi lại.
+          root: page
+          verdict: open
+        - shape: with-avatar
+          law: FIELD-3
+          says: Ô "Tên hiển thị" và ô "Lộ trình mục tiêu" chỉ cách nhau 8px (1440 và 390), gần bằng khoảng
+            từ nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu cách
+            nhau 24px.
+          root: page
+          verdict: open
+        - shape: with-avatar
+          law: LAYOUT-7
+          says: Dòng dưới tên trang "Sửa ảnh, tên hiển thị và lộ trình mục tiêu" chỉ kể lại tên ba ô đang
+            bày ngay bên dưới (1440 và 390). Khi chưa có thay đổi thì không cần dòng này; nó chỉ có ích
+            khi nói "Thay đổi chưa lưu".
+          root: page
+          verdict: open
+        - shape: with-avatar
+          law: contexts/grammars/core/look.md
+          says: 'Mục hiện tại "Sửa" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390. Điều
+            hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở nút chính.'
+          root: page
+          verdict: open

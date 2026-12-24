@@ -22,8 +22,8 @@ shapes:
     data: learn/learn-hub-guide-text
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:16.561Z
@@ -37,3 +37,16 @@ review:
         text.1440: 386ee5a0413153d148f35e0dcc648f72a7bfa03e2353dac15f43787cbe6e2c44
         text.390: 2e8c54f5f1c11a3b502e29620cd8757215c7150f44ab9493dcd7e21363ab3151
       findings: []
+    - n: 3
+      at: 2026-12-24T05:44:18.007Z
+      shots:
+        text.1440: 66aa73962842a8a78092d9fc34045c32fa6b6f6fb7fc9361b17c00858beec870
+        text.390: 52f5dbade693bacc806764dcd4fcf70356d4a5751aaec74dccf6ec5781f886f8
+      findings:
+        - shape: text
+          law: DISCIPLINE-1
+          says: 'Hộp thoại Hướng dẫn chỉ có hai câu: câu đầu chép lại dòng đang có dưới danh sách Hôm
+            nay, câu sau kể tên các phần người đọc đã thấy trên trang (1440 và 390). Nút "Xem hướng dẫn"
+            mở ra mà không có gì mới; bỏ hộp này hoặc viết điều trang chưa nói.'
+          root: page
+          verdict: open

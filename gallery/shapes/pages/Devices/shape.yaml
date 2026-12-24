@@ -74,8 +74,8 @@ considered:
     chosen: true
     why: Màn đầu nói máy nào đang nối; sáu bước cài và lỗi hay gặp không chiếm chỗ nữa
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:15.830Z
@@ -109,3 +109,16 @@ review:
         devices.1440: c8a6a3e5ca38b3c4e871742bc82dbdf1afd58c7db344be7b02ead00bdfae8088
         devices.390: 53feecac023a6fd166765f719bcf11bff712a0828ad00fc28c78c70410a7caf3
       findings: []
+    - n: 4
+      at: 2026-12-24T05:41:05.890Z
+      shots:
+        devices.1440: 7d97e507a4aa38d8cee1d7f65be4ecafdc5fe9a958b1f8b7abb1c3b814444f02
+        devices.390: bc0b057101946731860c9072fad33a41ba460540ebe3cf96335937cc962de363
+      findings:
+        - shape: devices
+          law: CTA-4
+          says: 'Nút "Thu hồi" ở cuối hàng máy là nút xám như mọi nút thường, và bấm là ngắt máy ngay,
+            không hỏi lại (1440 và 390). Thu hồi là việc phá bỏ: nút phải mang màu nguy hiểm và mở một
+            hộp hỏi lại nói máy nào bị ngắt.'
+          root: page
+          verdict: open

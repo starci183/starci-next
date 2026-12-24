@@ -56,8 +56,8 @@ shapes:
     data: learn/app-header-guest
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:17.655Z
@@ -89,3 +89,18 @@ review:
         guest.1440: 2875533b13ba2ea87b5da6c159523990ce1e475e5885f574c9f1f528d6c06181
         guest.390: 2cb2aea99d7028851c95522e456dd1ebb4dcde6d6ee8990a0f5c9f242050f25f
       findings: []
+    - n: 4
+      at: 2026-12-24T05:39:47.448Z
+      shots:
+        wide.1440: 7c0010bb060a6e86c6b659a55d3cdb22887374198b4763f08b1ccf1a645eedc7
+        phone.390: 98f2528915546eaeabae7c390ae9ae99c0d5bb3f1d1e1bdc0cd511e2e8185662
+        guest.1440: 2875533b13ba2ea87b5da6c159523990ce1e475e5885f574c9f1f528d6c06181
+        guest.390: bc375de44c19da5cd28d628d1baaa33071ebc14f475e7254f6317668737a79ea
+      findings:
+        - shape: phone
+          law: contexts/grammars/core/look.md
+          says: Ở 390 nút Mở menu bên trái thanh trên có một vòng viền xám, còn nút ngôn ngữ cùng thanh
+            thì không. Nút chỉ có biểu tượng trong thanh không mang viền; hai nút cùng loại phải trông
+            như nhau.
+          root: grammar
+          verdict: open

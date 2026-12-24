@@ -27,8 +27,8 @@ shapes:
     data: career/review-queue-assign-form
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:35.805Z
@@ -48,3 +48,15 @@ review:
         form.1440: a4af47606fbf48e29bbae46f153633f95735a0a0f0fa76d71cb70636bf1bd95a
         form.390: 4be4a2eaf6717472287947143f73de08290238197d8c51eaf17406209cc0378b
       findings: []
+    - n: 4
+      at: 2026-12-24T05:44:58.913Z
+      shots:
+        form.1440: d199ead6fa1f0414285d54e71a7042243b9595702637d22c2993e2ab364f1084
+        form.390: 4be4a2eaf6717472287947143f73de08290238197d8c51eaf17406209cc0378b
+      findings:
+        - shape: form
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Giao" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
+            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open

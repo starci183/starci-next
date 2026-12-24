@@ -21,30 +21,18 @@ shapes:
     data: career/experience-list-send-confirm-confirm
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:12.869Z
+      at: 2026-12-24T05:43:56.969Z
       shots:
-        confirm.1440: b63da62b50008733ce9b5591960ce58ee6562a1f890fd62185d538c288cf9c94
-        confirm.390: 0aa0fc8adbdffdc761a95979672cf0f191c243a80c93a084bf04aab4055a88e1
-      findings: []
-    - n: 2
-      at: 2026-12-22T22:40:29.006Z
-      shots:
-        confirm.1440: b63da62b50008733ce9b5591960ce58ee6562a1f890fd62185d538c288cf9c94
-        confirm.390: 31effd58c80409e6a8fc659bf3dc9b54199ecae3742fdfbcf2bef2477d9e3850
-      findings: []
-    - n: 3
-      at: 2026-12-23T04:57:36.548Z
-      shots:
-        confirm.1440: 7d177b37c633c29ee3d6d13a6fc38c1aa5a977d7c13252a78e1c4ef8a26ef01e
-        confirm.390: 31effd58c80409e6a8fc659bf3dc9b54199ecae3742fdfbcf2bef2477d9e3850
-      findings: []
-    - n: 4
-      at: 2026-12-23T09:57:20.918Z
-      shots:
-        confirm.1440: b98ac694c6535399041e430315e04db85541a3d8779c278f704ef937a7fea4fa
+        confirm.1440: 3ba03cd7e8aa6d59827fcb4e81b0bc14353547540dc63d26d230bc80ce18699f
         confirm.390: a94dc39a48cbbe885a67c49be4c2c0c852140ad1b79f8102f00c0f262cbd3c94
-      findings: []
+      findings:
+        - shape: confirm
+          law: CTA-5
+          says: Ở 390 hai nút xếp chồng thì "Gửi thầy duyệt" nằm trên, "Chưa gửi" nằm cuối, ngược với
+            thứ tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          root: grammar
+          verdict: open

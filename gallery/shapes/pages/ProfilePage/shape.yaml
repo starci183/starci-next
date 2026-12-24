@@ -99,8 +99,8 @@ considered:
     why: Grammar cho phép compact, nhưng công tắc liên kết CV cũng là hàng cài đặt có nhãn và mô tả; hai
       kiểu trên một trang trái luật một kiểu cho mỗi phần tử và trái chính summary.
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-23T04:56:37.563Z
@@ -114,3 +114,16 @@ review:
         profile.1440: ce2225c6cf70e2de40d4871ad0d9f6a8f79f24117ab60173b2ae76921e36932b
         profile.390: fc5ece6141d3108886ed6f55e41aac45322f6e392c730b1c2df6b64ac4e62be1
       findings: []
+    - n: 3
+      at: 2026-12-24T05:41:13.304Z
+      shots:
+        profile.1440: 7c22fc35841c54ac0824cc2a13e13fa5be5a86b2b13ab773ed757d2bf4ec658d
+        profile.390: c30aa1bb0cc7b2a2742a1a2a984548bec3fdbb2da4076d3493fb8351df009be6
+      findings:
+        - shape: profile
+          law: contexts/ui/content.md
+          says: 'Ảnh đại diện ghi "CH" ngay cạnh tên Trần Quốc Bảo (1440 và 390): chữ tắt lấy từ email,
+            không từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
+            viết tắt của bạn. Chữ tắt phải lấy từ tên hiển thị, email chỉ dùng khi chưa có tên.'
+          root: page
+          verdict: open

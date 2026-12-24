@@ -95,92 +95,67 @@ shapes:
     data: career/review-queue-forbidden
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:08.564Z
+      at: 2026-12-24T05:40:52.698Z
       shots:
-        queue.1440: 5eb43e6070963f90d9010b0a2c55816650538217f887c734c027aecb531cff71
-        queue.390: 8fd8d9497b7d1342f0965fabb2cf968d15f70f3bd3b68ad823889fe25dfffb46
-        nothing.1440: fd77022308d52c241b2e670b0e72c4b61fee004ed3cd6dc254cdfd8797388513
-        nothing.390: 8b7e133f20aca7f20cf4142a729f7690093bf4eeb3293cf92a05b6f897d96149
-        reviewers.1440: 33f4cb57b671a96d7084d8559de46709c8b44efa073d28fb04ef3aaa540d223b
-        reviewers.390: c6aa32b412813ef04ce60224a82e9d87fa9ce7c364be90d2fa30207dddf892af
-        no-reviewer.1440: 5fc1d3cbf42f5539f0837ababe9977c09e786b845042a09be71ed21b0d1fdb0c
-        no-reviewer.390: 442385e0580fd3a807f558bcf566837b04417929725c8a18d0e8a29b8acea2e8
-        forbidden.1440: 035176695d798c3a7aebd34ee346021070bef4abeb2e507aa1daaa814b499a9c
-        forbidden.390: 319c1195c3fe40ead7f7c7adb0d2a11932c653967186f35dfe4ed938263391ab
+        queue.1440: b6e1b5761ca03124e5795aa4e0d1d76ce38025249e8eedf04ede472c82d7c925
+        queue.390: 0516044d316563035edee0fc83dc23f3ad0ea38ee6282f6f4a370bef50d5a274
+        nothing.1440: 2f0c76d06559d7e3ebeb3db013c5f67b862fbb2421c0c3af686bd14ef22e7265
+        nothing.390: 4a48a5cf09487cf8d78eb67878a14d9947a901f0b7ddb5c1808c04350e23d331
+        reviewers.1440: 94499a6daed13eb3312c7eed27b465e58bb35136bcf1fad4ba35674c6dff98b5
+        reviewers.390: acac7071dcd6c8bdf6180bf8595b59c1da38ebef900b41b750bc174513145e66
+        no-reviewer.1440: e31e7b4443db81f92a66b5502cb538f3948860e56622073eb7fec23617684396
+        no-reviewer.390: 8691dd0ea458267c7495d9965c7a8b3be96c2224f95ef420f524857b9cd10c08
+        forbidden.1440: 378cec63f1d9153d55784ef856cda5711af9ac1d18079ec3294b03a5ea15b5c4
+        forbidden.390: 8c7c2fd1249b6c00c5a1308ba8b9fc6b00eabb33d3780f82744fe7f58abe8913
       findings:
         - shape: reviewers
-          law: contexts/ui/content.md
-          says: Người duyệt hiện bằng mã tài khoản (0000AA) chứ không phải tên.
+          law: CTA-4
+          says: 'Nút "Kết thúc" ở cuối mỗi hàng người duyệt là nút xám và bấm là chấm dứt quyền duyệt
+            ngay, không hỏi lại, dù người đó còn mục đang mở (1440 và 390). Đây là việc phá bỏ: nút mang
+            màu nguy hiểm, nói rõ kết thúc gì, và mở hộp hỏi lại.'
           root: page
-          verdict: fixed
-          why: Hiện tên người duyệt, đọc một lần cho cả danh sách; không tên hoặc trùng tên thì kèm mã
-    - n: 2
-      at: 2026-12-23T04:57:54.927Z
-      shots:
-        queue.1440: 4aa6a174836c784d10c5fa9f47aa85b0e230a5af7ed5860ff8eb29b5b6bda121
-        queue.390: 8e1b86cbdb7a5a01bdc1b973fcda58ccc529841ca8787bf331077bcabcc655cb
-        nothing.1440: fd77022308d52c241b2e670b0e72c4b61fee004ed3cd6dc254cdfd8797388513
-        nothing.390: 8b7e133f20aca7f20cf4142a729f7690093bf4eeb3293cf92a05b6f897d96149
-        reviewers.1440: 33f4cb57b671a96d7084d8559de46709c8b44efa073d28fb04ef3aaa540d223b
-        reviewers.390: c6aa32b412813ef04ce60224a82e9d87fa9ce7c364be90d2fa30207dddf892af
-        no-reviewer.1440: 5fc1d3cbf42f5539f0837ababe9977c09e786b845042a09be71ed21b0d1fdb0c
-        no-reviewer.390: 442385e0580fd3a807f558bcf566837b04417929725c8a18d0e8a29b8acea2e8
-        forbidden.1440: c690940886884960d3131c5e6c88ee9e68c9aea1859a322d5ab201ce2eac6cbb
-        forbidden.390: 319c1195c3fe40ead7f7c7adb0d2a11932c653967186f35dfe4ed938263391ab
-      findings:
+          verdict: open
         - shape: queue
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tab Hàng đợi đang chọn rồi ngay dưới lại có tiêu đề Hàng đợi duyệt.
+          law: CTA-5
+          says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi
+            hộp thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
+            bề rộng.'
           root: page
-          verdict: fixed
-          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
-        - shape: nothing
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tab Hàng đợi đang chọn rồi ngay dưới lại có tiêu đề Hàng đợi duyệt.
+          verdict: open
+        - shape: queue
+          law: LAYOUT-8
+          says: Ở 1440 cột hàng đợi bên trái nằm trong một khung trắng cạnh các khung trắng của phần chi
+            tiết, nên hai bên nặng như nhau. Cột danh sách đứng cạnh nội dung nó mở thì để trần trên nền;
+            khung thuộc về nội dung.
           root: page
-          verdict: fixed
-          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
-        - shape: reviewers
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tab Người duyệt đang chọn rồi ngay dưới lại có tiêu đề Người duyệt.
+          verdict: open
+        - shape: queue
+          law: contexts/grammars/core/look.md
+          says: Hàng đang chọn được đánh dấu bằng một vạch tím bên trái (1440 và 390), là dấu dành cho
+            hàng đang chờ xử lý. Hàng đang mở mang nền xám nhạt (isCurrent), không vạch và không màu nhấn.
           root: page
-          verdict: fixed
-          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
+          verdict: open
         - shape: no-reviewer
-          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
-          says: Tab Người duyệt đang chọn rồi ngay dưới lại có tiêu đề Người duyệt.
+          law: empty-state.choose.mark
+          says: Tab Người duyệt khi trống dùng biểu tượng khay thư mặc định (1440 và 390), không liên
+            quan tới người duyệt. Trạng thái rỗng mang biểu tượng của chính thứ còn thiếu, ở đây là người.
           root: page
-          verdict: fixed
-          why: Danh sách không còn tiêu đề khi tab đã gọi tên; lệnh chỉ định người duyệt lên đầu trang
-    - n: 3
-      at: 2026-12-23T09:57:31.256Z
-      shots:
-        queue.1440: e29abe252f2fe26fa9742dca1b53fac35c866f69bd303d1943bbb2833b869730
-        queue.390: 174a83fb2f10d8fc8a498a73af065f9bb29010123bcabb6d334d247b5c4ab043
-        nothing.1440: 91d7a10f0e081ee985c00dba35ad44266659041e746dc73616b808dde95dd798
-        nothing.390: 5c0d05bd6455452610317d0aaae3e695a4d0429101b8d281968119045eb14607
-        reviewers.1440: 49c9dc42950dd1f1172b1e2224dbdddef3e671674c09dea31f4e60b8a4b8fc94
-        reviewers.390: fb0216d7a3e33c1e58deab82cf4649e577eb92d8b3f1a23d794ad93e70ab7940
-        no-reviewer.1440: e3fb7dc73d03022e75b05b8ddff74f7f25d314073734557fbfa400f30e0d5ace
-        no-reviewer.390: f5fe1bc3fbd0ee7401c50d21f55332fe8300bbeaf49c1de47bbd2068a2223dbb
-        forbidden.1440: 378cec63f1d9153d55784ef856cda5711af9ac1d18079ec3294b03a5ea15b5c4
-        forbidden.390: 8c7c2fd1249b6c00c5a1308ba8b9fc6b00eabb33d3780f82744fe7f58abe8913
-      findings: []
-    - n: 4
-      at: 2026-12-23T10:12:50.406Z
-      shots:
-        queue.1440: 48a2d5aa754a3c8aa2ebaf163ec912ba6927692bb81d14ae7e5ea6296d658f33
-        queue.390: 2fb6e8f7e21f169ca4d8cb416478fcbafe19ea71a3f53b10bb2e12175b114da4
-        nothing.1440: 91d7a10f0e081ee985c00dba35ad44266659041e746dc73616b808dde95dd798
-        nothing.390: 5c0d05bd6455452610317d0aaae3e695a4d0429101b8d281968119045eb14607
-        reviewers.1440: 49c9dc42950dd1f1172b1e2224dbdddef3e671674c09dea31f4e60b8a4b8fc94
-        reviewers.390: fb0216d7a3e33c1e58deab82cf4649e577eb92d8b3f1a23d794ad93e70ab7940
-        no-reviewer.1440: e3fb7dc73d03022e75b05b8ddff74f7f25d314073734557fbfa400f30e0d5ace
-        no-reviewer.390: f5fe1bc3fbd0ee7401c50d21f55332fe8300bbeaf49c1de47bbd2068a2223dbb
-        forbidden.1440: 378cec63f1d9153d55784ef856cda5711af9ac1d18079ec3294b03a5ea15b5c4
-        forbidden.390: 8c7c2fd1249b6c00c5a1308ba8b9fc6b00eabb33d3780f82744fe7f58abe8913
-      findings: []
+          verdict: open
+        - shape: queue
+          law: contexts/ui/components/action-group.md
+          says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú
+            và hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
+            thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
+          root: page
+          verdict: open
+        - shape: queue
+          law: contexts/grammars/core/look.md
+          says: 'Mục hiện tại "Duyệt kinh nghiệm" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440
+            và 390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn
+            ở nút chính.'
+          root: page
+          verdict: open
