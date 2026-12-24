@@ -62,6 +62,7 @@ export { HubTodayCard } from "./composites/HubTodayCard"
 export type { HubNextLabels, HubNextView, HubTodayRow } from "./composites/HubTodayCard"
 export { HubShardGrid } from "./composites/HubShardGrid"
 export type { HubPartView, HubPartsLabels } from "./composites/HubShardGrid"
+export { ReviewerList } from "./composites/ReviewerList"
 export { ReviewPanel } from "./composites/ReviewPanel"
 export type { ReviewPanelLabels, ReviewPreviewView } from "./composites/ReviewPanel"
 export type { ReviewOutcomeView, ReviewPanelActions, ReviewPanelDecision } from "./composites/ReviewDecisionCard"
@@ -83,7 +84,7 @@ export { ProjectStatus } from "./composites/ProjectStatus"
 export { ReviewItemCard } from "./composites/ReviewItemCard"
 export { ReviewSummaryCard } from "./composites/ReviewSummaryCard"
 export { RunsCard } from "./composites/RunsCard"
-export { StepRows } from "./composites/StepRows"
+export { StepBody, StepRows } from "./composites/StepRows"
 export type {
     ConceptCardView,
     ConceptDraftView,
@@ -183,7 +184,7 @@ export type { CourseLessonLabData, CourseLessonLabHandlers } from "./composites/
 export { DevicesConnectDialog } from "./composites/Devices"
 export type {
     DeviceRow,
-    DevicesInstallGuide,
+    DevicesRelayGuide,
     DevicesLabels,
     DevicesPairBaseProps,
     DevicesRule,

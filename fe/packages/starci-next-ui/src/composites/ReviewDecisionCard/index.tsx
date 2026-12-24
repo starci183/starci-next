@@ -1,6 +1,6 @@
 import { AlertDialog, Button, Cluster, Stack, Text, Textarea } from "@starci/grammar/common"
 
-/** The words of the decision cards. */
+/** The words of the decision. */
 export type ReviewDecisionLabels = {
     readonly noteLabel: string
     readonly notePlaceholder: string
@@ -46,7 +46,7 @@ type ReviewActionProps = {
     readonly on: ReviewPanelActions
 }
 
-/** Verify and Return with a note, for an item that waits for a decision. */
+/** Return with a note or Verify, for an item that waits for a decision. */
 const DecideAction = (props: ReviewActionProps) => (
     <Stack gap="row">
         <Textarea
@@ -58,19 +58,24 @@ const DecideAction = (props: ReviewActionProps) => (
             onValueChange={props.on.editNote}
         />
         <Cluster gap="inline" wrap align="center">
-            <Button variant="primary" isPending={props.decision.isWorking} onPress={props.on.approve}>
-                {props.labels.approve}
-            </Button>
             <Button variant="border" isPending={props.decision.isWorking} onPress={props.on.giveBack}>
                 {props.labels.giveBack}
+            </Button>
+            <Button variant="primary" isPending={props.decision.isWorking} onPress={props.on.approve}>
+                {props.labels.approve}
             </Button>
         </Cluster>
         <Text role="caption">{props.labels.rules}</Text>
     </Stack>
 )
 
+/** What the revoke draws: the decision, and the learner whose line it is. */
+interface RevokeActionProps extends ReviewActionProps {
+    readonly who: string
+}
+
 /** Revoke with its reason, for the teacher on a verified item: the command asks first, since the line leaves the learner's CV at once. */
-const RevokeAction = (props: ReviewActionProps & { readonly who: string }) => (
+const RevokeAction = (props: RevokeActionProps) => (
     <Stack gap="row">
         <Textarea
             label={props.labels.revokeLabel}
@@ -100,7 +105,7 @@ const RevokeAction = (props: ReviewActionProps & { readonly who: string }) => (
 
 /** Props for {@link ReviewDecisionCard}. */
 type ReviewDecisionCardProps = ReviewActionProps & {
-    /** The item waits for a decision: Verify and Return with a note. */
+    /** The item waits for a decision: Return with a note, or Verify. */
     readonly isOpen: boolean
     /** The teacher may revoke the verified item. */
     readonly canRevoke: boolean
@@ -108,7 +113,7 @@ type ReviewDecisionCardProps = ReviewActionProps & {
     readonly who: string
 }
 
-/** The decision cards of one item under review: Verify and Return with a note while it waits, Revoke for the teacher once verified. */
+/** The decision of one item under review, drawn in the card of the item: Return with a note or Verify while it waits, Revoke for the teacher once verified. */
 export const ReviewDecisionCard = (props: ReviewDecisionCardProps) => (
     <Stack gap="section">
         {props.isOpen ? <DecideAction labels={props.labels} decision={props.decision} on={props.on} /> : null}

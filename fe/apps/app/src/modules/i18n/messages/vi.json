@@ -1375,7 +1375,7 @@
             "queue": {
                 "pageTitle": "Duyệt kinh nghiệm",
                 "title": "Duyệt kinh nghiệm",
-                "itemTitle": "Một mục cần duyệt",
+                "itemTitle": "Mục kinh nghiệm",
                 "backToProfile": "Về hồ sơ",
                 "forbiddenTitle": "Chỉ thầy và người duyệt được mở trang này",
                 "listLabel": "Hàng đợi duyệt",
@@ -1417,7 +1417,7 @@
                     "CAREER_REVIEW_CONFLICT": "Mục này vừa được người khác quyết định; danh sách đã tải lại.",
                     "CAREER_NOT_VERIFIED": "Chỉ thu hồi được mục đã xác minh.",
                     "other": "Không lưu được quyết định; hãy thử lại.",
-                    "CAREER_REVIEWER_NOT_FOUND": "Không tìm thấy người duyệt đang hoạt động với mã này.",
+                    "CAREER_REVIEWER_NOT_FOUND": "Không tìm thấy người duyệt đang hoạt động với ID này.",
                     "CAREER_STATE_CONFLICT": "Mục này vừa đổi trạng thái; hãy tải lại.",
                     "CAREER_SELF_REVIEW": "Không ai được tự duyệt mục của chính mình."
                 },
@@ -1449,11 +1449,11 @@
                 "reviewerCode": "Mã {handle}",
                 "reviewerChoice": "{name} · {handle}",
                 "appointName": "Người được chỉ định: {name}",
-                "appointUnknown": "Không tìm thấy tài khoản với mã này",
+                "appointUnknown": "Không tìm thấy tài khoản với ID này",
                 "endReviewer": "Kết thúc chỉ định",
                 "appointTitle": "Chỉ định người duyệt",
-                "reviewerSubject": "Mã tài khoản người duyệt",
-                "reviewerSubjectHint": "Mã tài khoản của người đã có vai trò Người duyệt.",
+                "reviewerSubject": "ID tài khoản người duyệt",
+                "reviewerSubjectHint": "ID đầy đủ 36 ký tự của tài khoản đã có vai trò Người duyệt.",
                 "partsLabel": "Phần được duyệt",
                 "capacityLabel": "Số mục tối đa cùng lúc",
                 "appoint": "Chỉ định",
@@ -1490,7 +1490,8 @@
                 "revokeTitle": "Thu hồi dòng CV của {who}?",
                 "revokeText": "Dòng này rời hồ sơ và CV công khai của {who} ngay, và trang xác minh của nó ghi là đã thu hồi. Không khôi phục được mục đã thu hồi.",
                 "revokeKeep": "Giữ dòng CV",
-                "revokeNoteRequired": "Ghi lý do trước khi thu hồi."
+                "revokeNoteRequired": "Ghi lý do trước khi thu hồi.",
+                "reviewerSubjectMissing": "Nhập đủ ID tài khoản 36 ký tự."
             },
             "verify": {
                 "pageTitle": "Xác minh kinh nghiệm",

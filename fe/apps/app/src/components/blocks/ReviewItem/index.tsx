@@ -46,7 +46,7 @@ export const ReviewItem = (props: ReviewItemProps) => {
                 exitHref: APP_ROUTES.profile,
                 panelLabels: useReviewPanelLabels(),
                 title: isMissing ? t("title") : (header?.title ?? t("itemTitle")),
-                crumb: t("itemTitle"),
+                crumb: header?.crumb ?? t("itemTitle"),
                 crumbLabel: crumb("label"),
                 profileLabel: crumb("profile"),
                 profileHref: APP_ROUTES.profile,

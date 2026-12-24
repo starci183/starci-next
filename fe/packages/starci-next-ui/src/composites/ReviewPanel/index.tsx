@@ -1,8 +1,6 @@
 import {
     Accordion,
     Alert,
-    Cluster,
-    DescriptionList,
     EmptyNotice,
     Section,
     Stack,
@@ -10,8 +8,8 @@ import {
     Text,
     type AccordionItem,
 } from "@starci/grammar/common"
-import { StateMark } from "../StateMark"
 import { ReviewDecisionCard, type ReviewPanelActions, type ReviewPanelDecision } from "../ReviewDecisionCard"
+import { ReviewFacts } from "./facts"
 import type { ReviewPanelLabels, ReviewPreviewView } from "./types"
 
 export type {
@@ -107,54 +105,40 @@ const detailsOf = (props: ReviewPartProps): ReadonlyArray<AccordionItem> => [
           ]),
 ]
 
-/** The item a signer decides: part, learner, state and the line in both locales, the facts, the decision, then the folded support. */
+/** The item with the decision it waits for in one card; an item that is only read stands on the ground, with no card. */
+const ReviewItemFace = (props: ReviewCardProps) => {
+    const isLoading = props.isLoading === true
+    const facts = <ReviewFacts item={props.item} labels={props.labels} isLoading={isLoading} />
+    if (!props.item.isOpen && !props.item.canRevoke) {
+        return (
+            <Section ariaLabel={props.item.part} isLoading={isLoading}>
+                {facts}
+            </Section>
+        )
+    }
+    return (
+        <SurfaceCard ariaLabel={props.item.part} isLoading={isLoading}>
+            <Stack gap="section">
+                {facts}
+                <ReviewDecisionCard
+                    isOpen={props.item.isOpen}
+                    canRevoke={props.item.canRevoke}
+                    who={props.item.who}
+                    labels={props.labels}
+                    decision={props.decision}
+                    on={props.on}
+                />
+            </Stack>
+        </SurfaceCard>
+    )
+}
+
+/** The item a signer decides: its card, what the last decision did, then the folded support. */
 const ReviewItemCard = (props: ReviewCardProps) => {
     const details = detailsOf({ item: props.item, labels: props.labels })
     return (
         <Stack gap="section">
-            <SurfaceCard ariaLabel={props.item.part} isLoading={props.isLoading === true}>
-                <Stack gap="row">
-                    <Cluster gap="inline" wrap justify="between" align="center">
-                        <Text role="caption" isLoading={props.isLoading === true}>
-                            {`${props.item.part} · ${props.item.who}`}
-                        </Text>
-                        <StateMark state={props.item.runState} label={props.item.state} />
-                    </Cluster>
-                    <Text role="caption">{props.labels.aiLine}</Text>
-                    <Text as="p" isLoading={props.isLoading === true}>
-                        {props.item.line}
-                    </Text>
-                    <Text as="p" tone="muted" isLoading={props.isLoading === true}>
-                        {props.item.lineEn}
-                    </Text>
-                    {props.item.due === undefined ? null : <Text tone="muted">{props.item.due}</Text>}
-                    <DescriptionList
-                        isLoading={props.isLoading === true}
-                        items={[
-                            ...(props.item.evidence.length === 0
-                                ? []
-                                : [
-                                      {
-                                          id: "evidence",
-                                          term: props.labels.evidenceTitle,
-                                          description: props.item.evidenceLine,
-                                      },
-                                  ]),
-                            ...(props.item.criteria.length === 0
-                                ? []
-                                : [{ id: "grade", term: props.labels.gradeTitle, description: props.item.gradeLine }]),
-                        ]}
-                    />
-                </Stack>
-            </SurfaceCard>
-            <ReviewDecisionCard
-                isOpen={props.item.isOpen}
-                canRevoke={props.item.canRevoke}
-                who={props.item.who}
-                labels={props.labels}
-                decision={props.decision}
-                on={props.on}
-            />
+            <ReviewItemFace {...props} />
             {props.decision.outcome === undefined ? null : (
                 <Alert tone={props.decision.outcome.tone} title={props.decision.outcome.text} />
             )}
@@ -165,7 +149,7 @@ const ReviewItemCard = (props: ReviewCardProps) => {
 
 /**
  * The review panel of one experience item (the queue's detail side and /review-queue/{itemId}): the line the AI drafted, the
- * evidence and the grade in one glance, then Verify and Return with a note, or Revoke for the teacher on a verified item; the
+ * evidence and the grade in one glance with Return with a note and Verify, or Revoke for the teacher on a verified item; the
  * criteria, the defense questions and the history stay folded below. With no item it says how to pick one.
  */
 export const ReviewPanel = (props: ReviewPanelProps) =>

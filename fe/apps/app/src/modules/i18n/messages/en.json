@@ -1375,7 +1375,7 @@
             "queue": {
                 "pageTitle": "Experience review",
                 "title": "Experience review",
-                "itemTitle": "One item to review",
+                "itemTitle": "Experience item",
                 "backToProfile": "Back to profile",
                 "forbiddenTitle": "Only the teacher and reviewers can open this page",
                 "listLabel": "Review queue",
@@ -1449,11 +1449,11 @@
                 "reviewerCode": "Code {handle}",
                 "reviewerChoice": "{name} · {handle}",
                 "appointName": "Appointing: {name}",
-                "appointUnknown": "No account has this code",
+                "appointUnknown": "No account has this id",
                 "endReviewer": "End the appointment",
                 "appointTitle": "Appoint a reviewer",
                 "reviewerSubject": "Reviewer account id",
-                "reviewerSubjectHint": "The account id of an account that holds the Reviewer role.",
+                "reviewerSubjectHint": "The full 36-character id of an account that holds the Reviewer role.",
                 "partsLabel": "Parts they review",
                 "capacityLabel": "Most items at once",
                 "appoint": "Appoint",
@@ -1490,7 +1490,8 @@
                 "revokeTitle": "Revoke the CV line of {who}?",
                 "revokeText": "The line leaves the profile and the public CV of {who} at once, and its verification page says it was revoked. A revoked item cannot be restored.",
                 "revokeKeep": "Keep the CV line",
-                "revokeNoteRequired": "Write the reason before you revoke."
+                "revokeNoteRequired": "Write the reason before you revoke.",
+                "reviewerSubjectMissing": "Enter the whole 36-character account id."
             },
             "verify": {
                 "pageTitle": "Experience verification",

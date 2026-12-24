@@ -15,8 +15,31 @@ import { REVIEW_QUEUE_PLACEHOLDER } from "@/hooks/reviewQueue"
 import { loadingSlot, mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryReviewQueueSwr } from "@/hooks/swr"
 import { APP_ROUTES } from "@/modules/routes"
-import type { DataSlot, ReviewQueueScreenView } from "@/modules/types"
+import type { DataSlot, ReviewQueueLabels, ReviewQueueScreenView } from "@/modules/types"
 import { FIRST_FILTER, QUEUE_VIEW, REVIEWERS_VIEW, ReviewQueueBase } from "./component"
+
+/** The fixed words of the queue page. */
+const labelsOf = (
+    t: ReturnType<typeof useTranslations<"app.experience.queue">>,
+    crumb: ReturnType<typeof useTranslations<"app.experience.crumb">>,
+): ReviewQueueLabels => ({
+    title: t("title"),
+    crumbLabel: crumb("label"),
+    crumbProfile: crumb("profile"),
+    listLabel: t("listLabel"),
+    tabsLabel: t("tabsLabel"),
+    viewsLabel: t("reviewViewsLabel"),
+    queueView: t("queueViewTab"),
+    reviewersLabel: t("tabReviewers"),
+    empty: t("queueNoMatch"),
+    emptyTitle: t("queueEmptyTitle"),
+    emptyText: t("queueEmptyText"),
+    toPending: t("queueEmptyToPending"),
+    reviewersEmpty: t("reviewersEmpty"),
+    preview: t("preview"),
+    open: t("open"),
+    endReviewer: t("endReviewer"),
+})
 
 /**
  * Experience review for the teacher and appointed reviewers. The role comes from the verified session and only chooses what to
@@ -54,24 +77,7 @@ export const ReviewQueue = () => {
                 exitLabel: t("backToProfile"),
                 exitHref: APP_ROUTES.profile,
                 meta: role === undefined || queue.data === undefined ? undefined : views.pageMeta(queue.data),
-                labels: {
-                    title: t("title"),
-                    crumbLabel: crumb("label"),
-                    crumbProfile: crumb("profile"),
-                    listLabel: t("listLabel"),
-                    tabsLabel: t("tabsLabel"),
-                    viewsLabel: t("reviewViewsLabel"),
-                    queueView: t("queueViewTab"),
-                    reviewersLabel: t("tabReviewers"),
-                    empty: t("queueNoMatch"),
-                    emptyTitle: t("queueEmptyTitle"),
-                    emptyText: t("queueEmptyText"),
-                    toPending: t("queueEmptyToPending"),
-                    reviewersEmpty: t("reviewersEmpty"),
-                    preview: t("preview"),
-                    open: t("open"),
-                    endReviewer: t("endReviewer"),
-                },
+                labels: labelsOf(t, crumb),
                 panelLabels: useReviewPanelLabels(),
                 tab,
                 isTeacher,

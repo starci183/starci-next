@@ -17,17 +17,20 @@ export type ReviewQueueActions = ReviewPanelActions & {
     readonly askEndReviewer: (reviewerId: string) => void
 }
 
+/** The two ways on from the question before an appointment ends. */
+type EndReviewerActions = {
+    /** Ends the appointment; settles when the write did. */
+    readonly confirm: () => Promise<unknown>
+    readonly cancel: () => void
+}
+
 /** The question before an appointment ends: who it is about, what follows for them, and the two ways on. */
 export type EndReviewerQuestion = {
     readonly title: string
     readonly text: string
     readonly confirm: string
     readonly keep: string
-    readonly on: {
-        /** Ends the appointment; settles when the write did. */
-        readonly confirm: () => Promise<unknown>
-        readonly cancel: () => void
-    }
+    readonly on: EndReviewerActions
 }
 
 /** What the queue page draws. */
