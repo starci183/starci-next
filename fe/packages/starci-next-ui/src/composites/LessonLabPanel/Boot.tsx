@@ -1,4 +1,4 @@
-import { Cluster, IconTile, Section, Stack, Text, type MarkState } from "@starci/grammar/common"
+import { Cluster, IconTile, Stack, Text, type MarkState } from "@starci/grammar/common"
 import { ITEM_TILE } from "../../leaves/Icon"
 import type { LabBootLabels, LabBootView } from "./types"
 
@@ -51,23 +51,26 @@ type LabBootProps = {
  */
 export const LabBoot = (props: LabBootProps) => {
     const { boot, labels } = props
+    const isDone = boot.stages.length > 0 && boot.stages.every((stage) => stage.state === "done")
     return (
-        <Section title={labels.title(boot.machine)} headingLevel={2} isLoading={props.isLoading}>
-            <Stack gap="inline">
-                {boot.stages.map((stage, index) => (
-                    <Stack key={stage.id} gap="identity">
-                        <StageRow index={index} state={stage.state} label={stage.label} duration={stage.duration} />
-                        {stage.state === "error" && stage.detail !== "" ? (
-                            <Text role="body" tone="muted">
-                                {stage.detail}
-                            </Text>
-                        ) : null}
-                    </Stack>
-                ))}
-                <Text role="caption" tone="muted">
-                    {labels.firstTime}
-                </Text>
-            </Stack>
-        </Section>
+        // The machine card's head is the one title and names the machine: this is the lead line of the stages, as before they start.
+        <Stack gap="inline">
+            <Text role="label.item" isLoading={props.isLoading}>
+                {isDone ? labels.doneTitle("") : labels.title("")}
+            </Text>
+            {boot.stages.map((stage, index) => (
+                <Stack key={stage.id} gap="identity">
+                    <StageRow index={index} state={stage.state} label={stage.label} duration={stage.duration} />
+                    {stage.state === "error" && stage.detail !== "" ? (
+                        <Text role="body" tone="muted">
+                            {stage.detail}
+                        </Text>
+                    ) : null}
+                </Stack>
+            ))}
+            <Text role="caption" tone="muted">
+                {labels.firstTime}
+            </Text>
+        </Stack>
     )
 }

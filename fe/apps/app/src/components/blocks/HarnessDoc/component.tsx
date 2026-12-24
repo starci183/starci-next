@@ -1,15 +1,11 @@
 import {
+    EmptyNotice,
     Page,
-    Pane,
-    PaneGrid,
-    PaneSection,
-    Section,
-    Stack,
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { RichMarkdown, SlotView } from "@starci-next/ui"
-import { slotFrameOf, type DataSlot, type HarnessSectionView, type SlotLabels } from "@/modules/types"
+import { DocReader, DocSections, SlotView } from "@starci-next/ui"
+import { slotFrameOf, type DataSlot, type HarnessSectionView, type SlotLabels, HarnessPageFailure } from "@/modules/types"
 
 interface HarnessDocOutlineEntry {
     readonly id: string
@@ -36,6 +32,7 @@ interface HarnessDocLabels {
     readonly navEmpty: string
     readonly outlineTitle: string
     readonly outlineEmpty: string
+    readonly backLabel: string
 }
 
 interface HarnessDocMarkdownLabels {
@@ -59,6 +56,8 @@ interface HarnessDocData {
     readonly labels: HarnessDocLabels
     readonly docs: ReadonlyArray<HarnessDocNavItem>
     readonly common: HarnessDocCommonLabels
+    readonly backHref: string
+    readonly pageNotice: HarnessPageFailure | undefined
 }
 
 interface HarnessDocHandlers {
@@ -73,86 +72,44 @@ export interface HarnessDocBaseProps {
 
 const docNavItemOf = (doc: HarnessDocNavItem): ListRowData =>
     doc.isCurrent
-        ? { id: doc.id, title: doc.title, href: doc.href, state: "informative" }
+        ? { id: doc.id, title: doc.title, href: doc.href, isCurrent: true }
         : { id: doc.id, title: doc.title, href: doc.href }
 
-interface DocBodyProps {
-    readonly sections: ReadonlyArray<HarnessSectionView>
-    readonly labels: HarnessDocMarkdownLabels
-    readonly isLoading: boolean
-}
-
-const DocBody = (props: DocBodyProps) => (
-    <Stack gap="region">
-        {props.sections.map((section) => (
-            <Section key={section.id} id={section.id} title={section.title} headingLevel={2} isLoading={props.isLoading}>
-                <RichMarkdown source={section.markdown} labels={props.labels} isLoading={props.isLoading} />
-            </Section>
-        ))}
-    </Stack>
-)
-
-const outlineItemsOf = (outline: ReadonlyArray<HarnessDocOutlineEntry>): ReadonlyArray<ListRowData> =>
-    outline.map((entry, index) => ({
-        id: entry.id,
-        title: entry.label,
-        leading: { position: index + 1 },
-        href: entry.href,
-    }))
-
-/** Draws one article of part 3 as three panes: articles list, anchored markdown sections, and outline. */
+/** Draws one article of part 3 as a document: articles list, anchored markdown sections, and outline. */
 export const HarnessDocBase = (props: HarnessDocBaseProps) => {
-    const { labels, common, docs, header, slot, placeholder, slotLabels } = props.props
+    const { labels, common, docs, header, slot, placeholder, slotLabels, pageNotice } = props.props
     const { isLoading, aside } = slotFrameOf(slot, placeholder, {
-        aside: (view, loading) => (
-            <Section
-                kind="list"
-                title={labels.outlineTitle}
-                headingLevel={2}
-                isLoading={loading}
-                items={outlineItemsOf(view.outline)}
-                empty={labels.outlineEmpty}
-            />
-        ),
-        asideFallback: null,
+        aside: (view) => view.outline,
+        asideFallback: [],
     })
+    // An article that could not be read is the whole page: the title stays, one notice says it once and holds the ways out.
+    if (pageNotice !== undefined) {
+        return (
+            <Page header={header}>
+                <EmptyNotice scope="page" isError {...pageNotice} />
+            </Page>
+        )
+    }
     return (
-        <Page chrome="panes" layout="workspace" header={header} isLoading={isLoading}>
-            <PaneGrid
-                label={labels.outlineTitle}
-                areas={{ base: ["main", "aside", "nav"], wide: ["nav main aside"] }}
-                columns={{ base: ["fill"], wide: ["standard", "fill", "standard"] }}
-                rows={{ base: ["auto", "fill", "auto"], wide: ["fill"] }}
+        <Page header={header} isLoading={isLoading}>
+            <DocReader
+                navTitle={labels.navTitle}
+                navEmpty={labels.navEmpty}
+                nav={docs.map((doc) => docNavItemOf(doc))}
+                outlineTitle={labels.outlineTitle}
+                outline={aside}
+                isLoading={isLoading}
             >
-                <Pane area="nav" scroll label={labels.navTitle}>
-                    <PaneSection gap="section">
-                        <Section
-                            kind="list"
-                            title={labels.navTitle}
-                            headingLevel={2}
-                            isLoading={isLoading}
-                            items={docs.map((doc) => docNavItemOf(doc))}
-                            empty={labels.navEmpty}
-                        />
-                    </PaneSection>
-                </Pane>
-                <Pane area="main" scroll label={labels.outlineTitle}>
-                    <PaneSection gap="section">
-                        <SlotView
-                            onRetry={props.on.retry}
-                            labels={slotLabels}
-                            placeholder={placeholder}
-                            slot={slot}
-                            render={(view, loading) => (
-                                <DocBody sections={view.sections} labels={common.markdown} isLoading={loading} />
-                            )}
-                        />
-                    </PaneSection>
-                </Pane>
-                <Pane area="aside" scroll label={labels.outlineTitle}>
-                    <PaneSection gap="section">{aside}</PaneSection>
-                </Pane>
-            </PaneGrid>
+                <SlotView
+                    onRetry={props.on.retry}
+                    labels={slotLabels}
+                    placeholder={placeholder}
+                    slot={slot}
+                    render={(view, loading) => (
+                        <DocSections sections={view.sections} labels={common.markdown} isLoading={loading} />
+                    )}
+                />
+            </DocReader>
         </Page>
     )
 }

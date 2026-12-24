@@ -1,0 +1,255 @@
+schema: 2
+kind: block
+title: Giải bài luyện code
+area: practice
+source: fe/apps/app/src/components/blocks/PracticeSolve
+at: /practice/[slug]
+parts:
+  breadcrumb:
+    title: "đường dẫn: Luyện code, dạng bài (bấm được), tên bài"
+  title-limits:
+    title: tên bài và dòng độ khó, giới hạn, số gợi ý đã mở
+  run-submit:
+    title: nút Chạy thử và nút Nộp bài
+  tabs:
+    title: ba tab Đề bài, Bài nộp, Lời giải
+  problem-pane:
+    title: "ô đề: đề bài; Ví dụ gồm khối đầu vào và đầu ra, mỗi khối có nút Copy; hàng Gợi ý gập kèm số
+      đã mở"
+  editor-pane:
+    title: "ô làm bài: tiêu đề Bài làm của bạn, nút Về mã khởi đầu, ô chọn ngôn ngữ, câu về máy chấm, ô
+      mã"
+  verdict-band:
+    title: dải kết quả chấm trên cùng
+  test-results:
+    title: "Kết quả dưới ô mã: từng test kèm thời gian và bộ nhớ; test ví dụ trượt mở đầu vào, đáp án,
+      đầu ra, mỗi khối có nút Copy"
+  compile-band:
+    title: dải Lỗi biên dịch trên cùng
+  compile-output:
+    title: "Kết quả dưới ô mã: đầu ra của trình biên dịch có nút Copy"
+  next-instead-of-run:
+    title: nút Bài tiếp theo (thay cho Chạy thử và Nộp bài)
+  accepted-band:
+    title: dải đạt kèm nút Xem lời giải
+  passed-results:
+    title: "Kết quả dưới ô mã: từng test kèm thời gian và bộ nhớ"
+  submissions-title:
+    title: tiêu đề danh sách lần nộp
+  submission-rows:
+    title: "mỗi lần nộp: tên bài, số test và giờ nộp, nhãn kết quả"
+  submissions-none:
+    title: dấu trống, một câu, nút viền Viết bài nộp đầu tiên
+  solution-title:
+    title: tiêu đề Lời giải mẫu
+  solution-tradeoff:
+    title: một đoạn nói điều phải đánh đổi
+  solution-button:
+    title: nút Xem lời giải
+  next-button:
+    title: nút Bài tiếp theo
+  solution-seen:
+    title: nhãn bài được ghi xem lời giải
+  solution-body:
+    title: "bài giải: tiêu đề, giải thích, khối mã có nút Copy"
+shapes:
+  solving:
+    title: Đang làm bài, chưa nộp
+    has:
+      - breadcrumb
+      - title-limits
+      - run-submit
+      - tabs
+      - problem-pane
+      - editor-pane
+    loading: true
+    at: /practice/two-sum
+    data: practice/practice-solve-solving
+  judged:
+    title: Đã có kết quả chấm, chưa đạt
+    has:
+      - breadcrumb
+      - title-limits
+      - run-submit
+      - tabs
+      - verdict-band
+      - problem-pane
+      - editor-pane
+      - test-results
+    covers:
+      - chạy thử
+      - sai đáp án
+      - quá thời gian
+      - lỗi khi chạy
+      - đang chấm
+    at: /practice/two-sum
+    data: practice/practice-solve-judged
+  will-not-compile:
+    title: Lỗi biên dịch
+    has:
+      - breadcrumb
+      - title-limits
+      - run-submit
+      - tabs
+      - compile-band
+      - problem-pane
+      - editor-pane
+      - compile-output
+    at: /practice/two-sum
+    data: practice/practice-solve-will-not-compile
+  accepted:
+    title: Accepted
+    has:
+      - breadcrumb
+      - title-limits
+      - next-instead-of-run
+      - tabs
+      - accepted-band
+      - problem-pane
+      - editor-pane
+      - passed-results
+    at: /practice/two-sum
+    data: practice/practice-solve-passed
+  submissions:
+    title: Tab Bài nộp, đã có lần nộp
+    has:
+      - breadcrumb
+      - title-limits
+      - run-submit
+      - tabs
+      - submissions-title
+      - submission-rows
+    at: /practice/two-sum
+    data: practice/practice-solve-submissions
+  submissions-empty:
+    title: Tab Bài nộp, chưa nộp lần nào
+    has:
+      - breadcrumb
+      - title-limits
+      - run-submit
+      - tabs
+      - submissions-title
+      - submissions-none
+    at: /practice/two-sum
+    data: practice/practice-solve-submissions-empty
+  solution-locked:
+    title: Tab Lời giải, chưa mở
+    has:
+      - breadcrumb
+      - title-limits
+      - run-submit
+      - tabs
+      - solution-title
+      - solution-tradeoff
+      - solution-button
+    at: /practice/two-sum
+    data: practice/practice-solve-solution-locked
+  solution-open:
+    title: Tab Lời giải, đã mở
+    has:
+      - breadcrumb
+      - title-limits
+      - next-button
+      - tabs
+      - solution-title
+      - solution-seen
+      - solution-body
+    at: /practice/two-sum
+    data: practice/practice-solve-solution-open
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:46.471Z
+      shots:
+        solving.1440: 7af08f4326d0bcd383d4b1189e4202b9c9b653636c6f13366ff736af0dd047f6
+        solving.390: db6d939659227cfa81b3b6a663dccf4cd3d78b18535e480d32cc6b3854f6e8e5
+        judged.1440: f07622c993897269e0409496bc46ebea756472708a22059e0d8774a353cd338a
+        judged.390: 6ac5d6b70fa1fd0bffcdcec405c3e01853f02945b6ced099d8bf8ee7c37dc77b
+        will-not-compile.1440: 470bf950c571b3bafaf6e6f695ffabcdbf494ad2165e9093db4cbdafaadd2126
+        will-not-compile.390: 83f00eb3deaeb5f011184e9573b89a68eeea3bd2fbe3768eec4d57c957a189ac
+        accepted.1440: a520c032b19c4e993d5795658019afd64b8e52e893326c9f38d79ec1dbd929b8
+        accepted.390: 8ee830b5dfb512e1638f05c09c484cee168cacb0bcfabbe1172d23a74c7758e7
+        submissions.1440: 6d28eed107a2ef3bf8faad2603d2daae806766298fc29054d49288a3c66c655e
+        submissions.390: 08818ec3033b440499e6c15202cfbeeca81223ed0e81df76f0dfe84590c2f34a
+        submissions-empty.1440: 3a6b99a659911644d58d33057f5dd2157ac07e7208661b412c607414aa2daedd
+        submissions-empty.390: b70d1d236081a90f40dd89e34d56eaf8b91b07d791833b59a317a62afac1aba3
+        solution-locked.1440: 2d331760c0b72041dcd4854b9ed01fd121c5ea1eb4d17d567bd5e2a7917205b3
+        solution-locked.390: 26648be71dd27f807a9d59ed88920fddd220a4728c736ceed53195336ffebb3e
+        solution-open.1440: c9f787ae0de0598f312d8dbced5f99c3a955c2dd0cf7b35351e63972de4e30ea
+        solution-open.390: 7d59f9c144da02708d412cf63b15832477ba7436e53433f504bcedb0e8e70c38
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:05.649Z
+      shots:
+        solving.1440: 7af08f4326d0bcd383d4b1189e4202b9c9b653636c6f13366ff736af0dd047f6
+        solving.390: db6d939659227cfa81b3b6a663dccf4cd3d78b18535e480d32cc6b3854f6e8e5
+        judged.1440: f07622c993897269e0409496bc46ebea756472708a22059e0d8774a353cd338a
+        judged.390: 6ac5d6b70fa1fd0bffcdcec405c3e01853f02945b6ced099d8bf8ee7c37dc77b
+        will-not-compile.1440: 470bf950c571b3bafaf6e6f695ffabcdbf494ad2165e9093db4cbdafaadd2126
+        will-not-compile.390: 83f00eb3deaeb5f011184e9573b89a68eeea3bd2fbe3768eec4d57c957a189ac
+        accepted.1440: a520c032b19c4e993d5795658019afd64b8e52e893326c9f38d79ec1dbd929b8
+        accepted.390: fc0e9cfd1acca0de598aa2f327efa671dc61d9df48fb86afc169d9605da37f09
+        submissions.1440: 6d28eed107a2ef3bf8faad2603d2daae806766298fc29054d49288a3c66c655e
+        submissions.390: 08818ec3033b440499e6c15202cfbeeca81223ed0e81df76f0dfe84590c2f34a
+        submissions-empty.1440: 3a6b99a659911644d58d33057f5dd2157ac07e7208661b412c607414aa2daedd
+        submissions-empty.390: b70d1d236081a90f40dd89e34d56eaf8b91b07d791833b59a317a62afac1aba3
+        solution-locked.1440: 2d331760c0b72041dcd4854b9ed01fd121c5ea1eb4d17d567bd5e2a7917205b3
+        solution-locked.390: 26648be71dd27f807a9d59ed88920fddd220a4728c736ceed53195336ffebb3e
+        solution-open.1440: c9f787ae0de0598f312d8dbced5f99c3a955c2dd0cf7b35351e63972de4e30ea
+        solution-open.390: 7d59f9c144da02708d412cf63b15832477ba7436e53433f504bcedb0e8e70c38
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:56:31.353Z
+      shots:
+        solving.1440: 99be1e04ebe9e8d8926da7c7c2d69c9fc10210aae4530543e7c12104437fced9
+        solving.390: db6d939659227cfa81b3b6a663dccf4cd3d78b18535e480d32cc6b3854f6e8e5
+        judged.1440: ddd6f8ede25f1a2134b2f344bf938302571e166d82943e300510a5035c12c87a
+        judged.390: 6ac5d6b70fa1fd0bffcdcec405c3e01853f02945b6ced099d8bf8ee7c37dc77b
+        will-not-compile.1440: a1d9e9a2b9fdafa235a72680b6c018d5df97aa96a2d1f48faac72765a5d432b4
+        will-not-compile.390: 83f00eb3deaeb5f011184e9573b89a68eeea3bd2fbe3768eec4d57c957a189ac
+        accepted.1440: 1b7192c6f307bf8272a744678e0607e653ba591a118c10f4faa58936c6c878a0
+        accepted.390: a2a6245f732939452d5fb6c9838955a2b64410e51d4a37fef2da113f9c68562a
+        submissions.1440: f06f6bd109df062bff80ea8bf181ef647d7b2078a84576b9716ee949b9a032e0
+        submissions.390: 08818ec3033b440499e6c15202cfbeeca81223ed0e81df76f0dfe84590c2f34a
+        submissions-empty.1440: 50c04909e46a5dcd42e149b873177f06f355511fa9a9999d7b012cb60b410c3a
+        submissions-empty.390: b70d1d236081a90f40dd89e34d56eaf8b91b07d791833b59a317a62afac1aba3
+        solution-locked.1440: 9cd27ea5b9301b5a10022d360e30df299fba3c79e200983ac9a5baf174316fe3
+        solution-locked.390: 26648be71dd27f807a9d59ed88920fddd220a4728c736ceed53195336ffebb3e
+        solution-open.1440: 4abdd2c05e94219930777cb31f7018742d8c6bddccdfc553a7cf1454f6992183
+        solution-open.390: 033580fa8fd3321d851b440691302a94bfb971e2827adb056bd068bebcb55e64
+      findings:
+        - shape: submissions
+          law: CONTENT-1
+          says: Bài nộp đang "Chờ chấm" lại ghi "0/4 test", đọc như đã trượt cả bốn test; nay chỉ ghi số test
+            và giờ nộp.
+          root: page
+          verdict: fixed
+        - shape: accepted
+          law: PageHeader
+          says: Ở 390, nút "Bài tiếp theo" chen giữa tên bài và dòng độ khó, giới hạn (cả khi mở lời giải),
+            trong khi lúc có hai nút thì nút đứng dưới dòng đó.
+          root: grammar
+          verdict: fixed
+    - n: 4
+      at: 2026-12-23T09:57:47.676Z
+      shots:
+        solving.1440: bc33d2808c6e4c3a3d49592eda6d2e3cd437284e985807eee2e1e50d3c7da9d3
+        solving.390: d757035ac7b3cb2377c023d785215d4766a8d63f398cf605714e03ba36c23142
+        judged.1440: 3df530a61ab83cb467304d9711d0392603764cb0badea6f1b03543d1845cb8ac
+        judged.390: 90d9ee6c3ce79e6558294c0d670c3475595ac201a074bbad1b61c2a1946d69a5
+        will-not-compile.1440: 4de46e0d3e1c862f7da687c81356cbc6bf729ac05ce6bf9849ba319b553e3d6c
+        will-not-compile.390: 96346c55706aa570fcb80e67c904a4c19dbf4060ef883810d23fe26c721dc48f
+        accepted.1440: 8505373df02735b76d3ae22e75d1c3abbd2beabb56487be69164038e97862364
+        accepted.390: 9c3fd3271cecbc65b18489df95453939d68d5ca5b014c4d89a2aa8b90930ca97
+        submissions.1440: 02eb96ae3d8ad967a9d4d35cb86cb279f0315e41538d34a332d97f999e1ff012
+        submissions.390: 92ec973185ebe6607913fa238a3ec740a22ab23195712ff433b1644d676b05df
+        submissions-empty.1440: ba1891ff198cba7d0be045cf43416a7d24c9115a26ceae5a1b93d4b1f2ec99e3
+        submissions-empty.390: 6908a037e8ceccc644b3c1c2c84ca5d0b5df1fb9d420ce19135ec0ff65aca654
+        solution-locked.1440: fefbc2fc867797e4e6659761b6047f8e883a836da82b3091d1b6cc04c1997557
+        solution-locked.390: 51b50ac923e0d1cc866a79898ceee3809aaed637ebb8d1959d843e5d4beb3a22
+        solution-open.1440: 7ee97c73aa8c868a24dd387d1614ae490993685e7e6853450f50be2cfa5f7f51
+        solution-open.390: a2b6cd91dae8764afe03bad1df9217936b6bc36041649862554d2574a37c850c
+      findings: []

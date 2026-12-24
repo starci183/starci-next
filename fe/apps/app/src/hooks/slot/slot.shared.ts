@@ -1,4 +1,5 @@
 import { isForbidden } from "@/modules/failure"
+import { readFailureOf } from "@starci/next-data"
 import type { DataSlot, SlotRead } from "@/modules/types"
 
 /** A slot whose data has not arrived: the same tree draws as a skeleton. */
@@ -26,7 +27,11 @@ export const settledListSlot = <T>(slot: DataSlot<ReadonlyArray<T>>): DataSlot<R
         : slot
 
 /** A failed read: forbidden when the stable code or kind says the reader may not see it (Premium required), an error otherwise. */
-const failedSlot = <T>(error: unknown): DataSlot<T> => (isForbidden(error) ? { isForbidden: true } : { isError: true })
+const failedSlot = <T>(error: unknown): DataSlot<T> => {
+    if (isForbidden(error)) return { isForbidden: true }
+    const reason = readFailureOf(error)
+    return reason === "forbidden" ? { isForbidden: true } : { isError: true, reason }
+}
 
 /**
  * Folds the state of one SWR read into a slot: the items once they arrived, a failure when the read failed, loading only while a

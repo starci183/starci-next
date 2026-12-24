@@ -7,6 +7,7 @@ import { useLocalizedPathname } from "@/hooks/locale"
 import { useOrigin } from "@/hooks/profile"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryPublicCvSwr } from "@/hooks/swr"
+import { publicCvNameOf, publicCvTitleOf } from "@/modules/public-cv-head"
 import { verifyPath } from "@/modules/routes"
 import type { DataSlot, PublicCvFigureView, PublicCvLabels, PublicCvLineView, PublicCvScreenView, PublicCvShareLabels, SlotLabels } from "@/modules/types"
 import {
@@ -74,7 +75,8 @@ const shapeOf = (isNotFound: boolean, slot: DataSlot<PublicCvScreenView>): Publi
     return "read"
 }
 
-const publicName = (name: string, neutral: string): string => (name.includes("@") ? neutral : name)
+/** The host a pasted link names under its preview; empty until the address of the page is known. */
+const hostOf = (url: string): string => (URL.canParse(url) ? new URL(url).host : "")
 
 const useSignDate = () => {
     const format = useFormatter()
@@ -137,13 +139,15 @@ export const usePublicCvView = (input: PublicCvViewInput): PublicCvViewState => 
     const slotLabels = useSlotLabels()(labels.notFoundTitle, { title: t("cvLoadFailedTitle"), text: t("cvLoadFailedText") })
     const limit = (isPhone ? PUBLIC_CV_LIMIT.phone : PUBLIC_CV_LIMIT.wide) + shown
     const isNotFound = read.error !== undefined && PUBLIC_CV_MISSING_CODES.has(failureCodeOf(read.error))
-    const name = publicName(read.data?.displayName ?? "", t("neutralName"))
+    const name = publicCvNameOf(read.data?.displayName ?? "", t("neutralName"))
     const shareLabels: PublicCvShareLabels = {
         title: t("shareTitle", { name }),
         closeLabel: t("shareClose"),
         linkLabel: t("shareLink"),
-        previewTitle: t("sharePreview"),
+        previewHost: hostOf(url),
+        previewTitle: publicCvTitleOf(t, name),
         previewAlt: t("sharePreviewAlt", { name }),
+        previewFailed: t("sharePreviewFailed"),
         other: t("shareOther"),
         targets: shareTargetsOf(url),
     }
@@ -154,10 +158,8 @@ export const usePublicCvView = (input: PublicCvViewInput): PublicCvViewState => 
         return {
             name,
             avatarUrl: cv.avatarUrl ?? null,
-            facts: [
-                t("factsCount", { count: cv.lines.length }),
-                ...(newest === undefined ? [] : [t("factsUpdated", { date: signDate(newest) })]),
-            ].join(" · "),
+            // The number of lines stands once, in the figures.
+            facts: newest === undefined ? "" : t("factsUpdated", { date: signDate(newest) }),
             total: cv.lines.length,
             figures: figuresOf(cv.lines, t),
             sources: cv.lines.length < PUBLIC_CV_CHIPS_FROM ? [] : sourcesOf(cv.lines, words.part),

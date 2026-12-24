@@ -1,0 +1,72 @@
+schema: 2
+kind: page
+title: Chọn mục tiêu
+area: paths
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/paths/choose/page.tsx
+at: /paths/choose
+parts:
+  path-cards:
+    title: Thẻ lộ trình
+    why: "Năm vật ngang hàng để so và chọn một: mỗi thẻ có đích, các phần, quy mô."
+    place: open
+    actions:
+      - Xem lộ trình
+  path-dialog:
+    title: Hộp chi tiết lộ trình
+    why: Lời hứa, đích, cách tính xong và các chặng chỉ cần khi cân nhắc một lộ trình.
+    place: dialog
+    actions:
+      - Đóng
+      - Chọn lộ trình
+      - Đăng nhập để chọn
+      - Đổi sang lộ trình này
+      - Mở một bước
+  switch-confirm:
+    title: Hộp xác nhận đổi
+    why: Đổi lộ trình cần một lần xác nhận.
+    place: dialog
+    actions:
+      - Đổi lộ trình
+      - Giữ lộ trình hiện tại
+  save-refused:
+    title: Lưu không thành
+    why: Chỉ hiện khi lưu lựa chọn thất bại, ngay trong hộp người học vừa bấm (chi tiết hoặc xác nhận
+      đổi).
+    place: dialog
+shapes:
+  cards:
+    title: Lưới thẻ
+    has:
+      - path-cards
+      - path-dialog
+      - switch-confirm
+      - save-refused
+    loading: true
+considered:
+  - option: Khách xem mọi lộ trình và chi tiết, chỉ lúc chọn mới đăng nhập (chủ dự án duyệt 2026-12-23)
+    chosen: true
+    why: Người chưa có tài khoản đến để xem học xong làm được gì; đăng nhập xong họ trở lại đúng lộ trình vừa xem
+  - option: Đặt lại theo LAYOUT-7 và LAYOUT-8 (2026-12-22)
+    chosen: true
+    why: "Giữ thẻ vì là vật để chọn; thẻ gọn lại: lời hứa vào hộp chi tiết, các phần thành một dòng; lỗi
+      lưu thành Alert."
+  - option: Bản vẽ đã duyệt 2026-11-20 (Duyệt hết)
+    chosen: false
+    why: "Mã theo canvas đã duyệt; luật Grammar 0.50: một nút chính, nút cao 40, không minh họa trong
+      thẻ, chỉ SlotView rẽ nhánh tải"
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:35.489Z
+      shots:
+        cards.1440: 4e912e0bf7e8566fa347fd0d99b14f5c7e4148b7b4a675ba6d7df4273168acd6
+        cards.390: caff1c2eac03b61d1f361f7d8e5a6408b1bcf7ba2e3cef1bd33387510a634c51
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:36.580Z
+      shots:
+        cards.1440: a25ecae693ea7afe54aeaf5a05d5636a9e742840a9c295340f614fbc54053556
+        cards.390: 2f1786dce3e21be3c8afbe22afdbad963cb9a08b4b605583b0b4cd71897974db
+      findings: []

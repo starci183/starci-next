@@ -9,5 +9,11 @@ export const pathsChooseMetadata = async (): Promise<Metadata> => {
     return { title: t("pageTitle") }
 }
 
-/** The goal page: a server owner that mounts the block that reads the outcome paths and saves the choice. */
-export const PathsChoosePage = (): ReactElement => <PathsChoose />
+/** The query value the route hands the goal page. */
+type PathsChoosePageProps = {
+    readonly path: string | ReadonlyArray<string> | undefined
+}
+
+/** The goal page: a server owner that mounts the block that reads the outcome paths, open on the path the address names. */
+export const PathsChoosePage = (props: PathsChoosePageProps): ReactElement =>
+    typeof props.path === "string" ? <PathsChoose openPathId={props.path} /> : <PathsChoose />

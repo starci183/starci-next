@@ -96,3 +96,6 @@ fe/apps/*/AGENTS.md
 *.plan
 !/.starcistacks/images/migrate/Dockerfile
 !/.starcistacks/images/migrate/Dockerfile.dockerignore
+
+# The pictures of the shapes: local evidence, never source (contexts/project/gallery.md).
+gallery/shapes/**/*.png

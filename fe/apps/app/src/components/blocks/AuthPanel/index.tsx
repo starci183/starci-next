@@ -118,7 +118,7 @@ const socialLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["pr
     }),
 })
 
-/** The card of the sign-in screen: its state machine over the auth doors, drawn by its pure twin. */
+/** The sign-in panel of the sign-in screen and modal: its state machine over the auth doors, drawn by its pure twin. */
 export const AuthPanel = (props: AuthPanelProps) => {
     const t = useTranslations("app.auth")
     const setSignInOpen = useSignInModalStore((state) => state.setOpen)
@@ -171,7 +171,8 @@ export const AuthPanel = (props: AuthPanelProps) => {
                     resend: t("sent.resend"),
                     resendWait: waitLeft > 0 ? t("sent.resendIn", { time: clockOf(waitLeft) }) : undefined,
                     stepsLabel: t("sent.steps.label"),
-                    steps: { sent: t("sent.steps.sent"), open: t("sent.steps.open"), confirm: t("sent.steps.confirm") },
+                    steps: { sent: t("sent.steps.sent"), open: t("sent.steps.open"),
+                        confirm: t(state.mode === "forgot" ? "sent.steps.newPassword" : "sent.steps.confirm") },
                     anotherEmail: t("sent.anotherEmail"),
                 },
                 isPending: panel.pending,

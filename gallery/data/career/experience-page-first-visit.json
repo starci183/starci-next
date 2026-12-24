@@ -1,0 +1,12 @@
+{
+  "mock": {
+    "MyExperience": {
+      "data": {
+        "myExperience": {
+          "hiringMinVerified": 3,
+          "items": []
+        }
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ import { AppModule as CareerApiApp } from "../../../apps/career-api/src/app.modu
 import { AppModule as CommerceApiApp } from "../../../apps/commerce-api/src/app.module"
 import { AppModule as IdentityApiApp } from "../../../apps/identity-api/src/app.module"
 import { AppModule as LearningApiApp } from "../../../apps/learning-api/src/app.module"
+import { CAREER_ENTITIES, COMMERCE_ENTITIES, CORE_ENTITIES, IDENTITY_ENTITIES } from "@modules/platform/database/entities"
 import { WORLD_BUCKET } from "./object-storage-world.options"
 import {
     careerApiOptionsOf,
@@ -24,7 +25,12 @@ import { bootstrap } from "./migrate.client"
 const world: TestWorldApi = defineTestWorld({
     stack: ".starcistacks/dev/app",
     stacks: {
-        postgresql: { connections: [{ name: "primary" }] },
+        // The one database of every context, each in its schema: a builder arranges rows through the entities of any of them.
+        postgresql: {
+            connections: [
+                { name: "primary", entities: [...IDENTITY_ENTITIES, ...COMMERCE_ENTITIES, ...CORE_ENTITIES, ...CAREER_ENTITIES] },
+            ],
+        },
         mail: {},
         minio: { buckets: [WORLD_BUCKET] },
         qdrant: {},

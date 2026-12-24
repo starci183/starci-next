@@ -1,0 +1,101 @@
+schema: 2
+kind: page
+title: Kết nối Claude / ChatGPT
+area: connect
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/connect/page.tsx
+at: /connect
+parts:
+  header:
+    title: Tên trang và một dòng
+    why: Nói trang để làm gì
+    place: frame
+  address:
+    title: Địa chỉ MCP
+    why: Thứ phải dán vào công cụ
+    place: open
+    actions:
+      - Sao chép
+  tokens:
+    title: Mã truy cập
+    why: Mã đang dùng và nút Thu hồi; chưa có thì câu nói chưa có mã và nút Tạo mã
+    place: open
+    actions:
+      - Tạo mã
+      - Thu hồi
+  create-dialog:
+    title: Hộp thoại đặt tên mã
+    why: Một ô tên, ít dùng nên không mở sẵn trên trang
+    place: dialog
+    actions:
+      - Tạo mã
+      - Huỷ
+  guide:
+    title: Cách thêm connector
+    why: Làm một lần cho mỗi công cụ
+    place: accordion
+    answer: "Claude: 3 bước; Codex: 2 bước; ChatGPT: 3 bước"
+    actions:
+      - Sao chép
+  aside:
+    title: AI đọc và làm được gì
+    why: Ranh giới quyền, đọc đủ trong một hàng
+    place: accordion
+    answer: Đọc bài và kết quả chạy của bạn, không thấy đáp án
+shapes:
+  connect:
+    title: Trang kết nối
+    has:
+      - header
+      - address
+      - tokens
+      - create-dialog
+      - guide
+      - aside
+    loading: true
+    data: connect/connect-connect
+considered:
+  - option: "Giữ bản cũ: thẻ có viền, ngăn kéo, trang riêng cho kết nối AI"
+    chosen: false
+    why: "Trái luật Grammar mới: thẻ trong khung, ngăn kéo thay hộp thoại, hai nơi cho cùng việc nối
+      công cụ"
+  - option: Dựng đúng bản vẽ đã duyệt bằng thành phần Grammar
+    chosen: false
+    why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi
+      cần Grammar
+  - option: "Xếp lại theo LAYOUT-7 và LAYOUT-8: một cột, tạo mã vào hộp thoại, hướng dẫn và quyền của AI
+      gấp lại"
+    chosen: true
+    why: Màn đầu nói có địa chỉ nào, mã nào và tạo mã ở đâu
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:13.458Z
+      shots:
+        connect.1440: 83797b59838ada8b4cdd597340ec537bd687c7d6b81db9a016231c356cc178ad
+        connect.390: 9ed550dfe009f539e5c13c45a3debc547c0cbba9b9e9fa4d9ad341b5f786ff62
+      findings:
+        - shape: connect
+          law: LAYOUT-7
+          says: Trang Kết nối và tab MCP của trang Máy cùng quản một danh sách mã, hai nơi cho một việc.
+          root: page
+          verdict: kept
+          why: Gộp hai nơi là đổi đường dẫn và việc trang làm; chờ chủ sản phẩm quyết.
+    - n: 2
+      at: 2026-12-23T04:58:58.035Z
+      shots:
+        connect.1440: 4d537bb522afe7d467858e33dd327c0be89a7226636f871496f0e88761ed8d55
+        connect.390: f199a826d1c04f795cf99a2d8c7451570d221b17777f7ae1179334ba2a1a6a33
+      findings:
+        - shape: connect
+          law: CONTENT-1
+          says: Câu dưới Địa chỉ MCP bảo tạo mã "bên dưới" trong khi nút Tạo mã nằm ở đầu trang.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T09:59:52.383Z
+      shots:
+        connect.1440: 9da51c7d93983c15724bf116add048d040ec1c79a85a52ef955ceb0dff37d21b
+        connect.390: 919905aa11a59f3c5ebdce07ee08b2dd9d35964c638b3e23df6aa77d7b6d8652
+      findings: []

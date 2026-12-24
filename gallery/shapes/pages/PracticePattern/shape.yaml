@@ -1,0 +1,74 @@
+schema: 2
+kind: page
+title: Một pattern
+area: practice
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/patterns/[patternId]/page.tsx
+at: /practice/patterns/[patternId]
+parts:
+  header:
+    title: "Đầu trang: tên pattern"
+    shows: "Đầu trang: tên pattern"
+    why: Đường dẫn, số bài Accepted và một nút chính.
+    place: frame
+    actions:
+      - Làm bài tiếp theo
+      - Làm bài đầu tiên
+  khi-nao-dung:
+    title: Khi nào dùng
+    shows: Khi nào dùng
+    why: "Chỉ đọc, ngắn, nói trang này về gì: đứng trên nền."
+    place: open
+  cac-bai-trong-pattern:
+    title: Các bài trong pattern
+    shows: Các bài trong pattern
+    why: Chọn bài là việc của trang.
+    place: open
+    actions:
+      - Mở một bài
+  tien-do-pattern:
+    title: Tiến độ pattern
+    shows: Tiến độ pattern
+    why: Cùng một số đã ở đầu trang (x/y bài Accepted).
+    place: omitted
+  pattern-ke-tiep:
+    title: Pattern kế tiếp
+    shows: Pattern kế tiếp
+    why: Một hàng dẫn đi tiếp, ở cuối cột.
+    place: open
+    actions:
+      - Mở pattern kế tiếp
+shapes:
+  page:
+    title: Cả trang
+    has:
+      - header
+      - khi-nao-dung
+      - cac-bai-trong-pattern
+      - pattern-ke-tiep
+    loading: true
+    data: practice/practice-pattern-page
+considered:
+  - option: "Một cột đọc: khi nào dùng, danh sách bài, pattern kế tiếp; bỏ cột tiến độ"
+    chosen: true
+    why: Tiến độ đã có ở dòng đầu trang, thanh tiến độ nói lại cùng một điều hai lần.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:44.097Z
+      shots:
+        page.1440: b65b63bfc84792c1d7cf4df6a16455e6ebfaf2c13bc7f66a28e9ce26b165229d
+        page.390: c9588f593a0971d5729a2d85ec7e917054fc36abf5a1c14631549b44d74a5745
+      findings:
+        - shape: page
+          law: contexts/ui/content.md
+          says: Mẫu dùng mã nhãn "hash-table" nên hiện "Hash-table"; dữ liệu thật là "hashTable", đã sửa mẫu.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-23T09:57:46.331Z
+      shots:
+        page.1440: 1af8d57f4c22775550280fcda57ac9372cc640335ef0ab436184a37f9613589f
+        page.390: 8305325e52069ee02bf7af2328ac92b835c61b51bd661ba5d4d72d96cb9154b1
+      findings: []

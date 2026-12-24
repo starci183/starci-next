@@ -89,12 +89,27 @@ type Query {
   myCvLink: CvLinkType!
   myProfile(input: ProfileInput!): ProfileType!
   publicCv(input: PublicCvInput!): PublicCvType!
+  resetLinkUsable(input: ResetLinkInput!): Boolean!
+  reviewerNames(input: ReviewerNamesInput!): [ReviewerNameType!]!
   viewerRoles: [String!]!
 }
 
 input RequestAvatarUploadInput {
   contentType: String! @inputBounds(maxLength: 100)
   size: Int! @inputBounds(min: 1, max: 2147483647)
+}
+
+input ResetLinkInput {
+  token: String! @inputBounds(maxLength: 256)
+}
+
+type ReviewerNameType {
+  accountId: String!
+  displayName: String
+}
+
+input ReviewerNamesInput {
+  accountIds: [String!]! @inputBounds(maxItems: 500)
 }
 
 input SetCvVisibilityInput {

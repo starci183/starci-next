@@ -1,26 +1,19 @@
 import {
     Alert,
-    AlertDialog,
-    Badge,
-    Button,
-    Cluster,
     EmptyNotice,
-    Heading,
     Page,
+    PageToolbar,
     Section,
+    Select,
     Stack,
-    SurfaceCard,
     Switch,
-    Tabs,
-    Text,
-    Textarea,
     type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { SlotView } from "@starci-next/ui"
+import { ExperienceGlyph, ExperienceLineDialogs, SlotView, type ExperienceLineDraft } from "@starci-next/ui"
 import {
     slotFrameOf,
-    type ExperienceCardPartProps,
+    type ExperienceCardView,
     type ExperienceListActions,
     type ExperienceListBaseProps,
     type ExperienceListLabels,
@@ -29,187 +22,50 @@ import {
 
 export type { ExperienceListActions, ExperienceListBaseProps, ExperienceListLabels } from "@/modules/types"
 
-/** The list SlotView hands the render while the first read loads. */
-export const EXPERIENCE_PLACEHOLDER: ExperienceListView = {
-    meta: "", tabs: [], sources: [], cards: [], ways: undefined, claims: [], confirmLine: undefined,
+interface ReadyProps {
+    readonly view: ExperienceListView
+    readonly labels: ExperienceListLabels
+    readonly on: ExperienceListActions
+    readonly source: string
+    readonly isLoading: boolean
+}
+interface FirstVisitProps {
+    readonly view: ExperienceListView
+    readonly labels: ExperienceListLabels
+    readonly on: ExperienceListActions
+    readonly isLoading: boolean
 }
 
-interface ExperienceCardProps extends ExperienceCardPartProps { readonly isLoading: boolean }
-interface ReadyProps { readonly view: ExperienceListView; readonly labels: ExperienceListLabels; readonly on: ExperienceListActions; readonly source: string; readonly isLoading: boolean }
-interface FirstVisitProps { readonly view: ExperienceListView; readonly labels: ExperienceListLabels; readonly isLoading: boolean }
-interface EmptyTabProps { readonly labels: ExperienceListLabels; readonly on: ExperienceListActions }
-interface ClaimsProps { readonly view: ExperienceListView; readonly labels: ExperienceListLabels; readonly on: ExperienceListActions; readonly isLoading: boolean }
+/** Whether an item waits on the learner: it was returned, or its drafted line is ready to be sent. */
+const isWaiting = (card: ExperienceCardView): boolean => card.isReturned || card.edit !== undefined
 
-const CardEdit = (props: ExperienceCardPartProps) => {
-    const { card, labels, on } = props
-    if (card.edit === undefined) return null
-    return (
-        <Stack gap="row">
-            <Textarea
-                label={labels.editVi}
-                value={card.edit.vi}
-                rows={4}
-                onValueChange={(text) => on.editLine(card.itemId, "vi", text)}
-            />
-            <Textarea
-                label={labels.editEn}
-                value={card.edit.en}
-                rows={4}
-                onValueChange={(text) => on.editLine(card.itemId, "en", text)}
-            />
-            <Cluster gap="inline" wrap>
-                {card.edit.chips.map((chip) => (
-                    <Badge key={chip.id} tone="neutral">
-                        {chip.label}
-                    </Badge>
-                ))}
-            </Cluster>
-            <Cluster gap="inline" wrap align="center">
-                <Button variant="border" isPending={card.isBusy} onPress={() => on.askSend(card.itemId)}>
-                    {card.edit.sendLabel}
-                </Button>
-                <Text tone="muted">{labels.sendHint}</Text>
-            </Cluster>
-        </Stack>
-    )
+/** The words of one line under a title, the empty ones left out. */
+const joinedWords = (parts: ReadonlyArray<string | undefined>): string =>
+    parts.filter((part) => part !== undefined && part.trim() !== "").join(" · ")
+
+/** The line under an item that waits: where it comes from, when, and what the grade said. */
+const waitingSummaryOf = (card: ExperienceCardView): string =>
+    joinedWords([card.source, card.subtitle, card.dateText, ...(card.edit?.chips.map((chip) => chip.label) ?? [])])
+
+/** Whether a verified item is public, in words; an item with no switch says nothing. */
+const shownWordOf = (card: ExperienceCardView, labels: ExperienceListLabels): string | undefined => {
+    if (card.verified === undefined) return undefined
+    return card.verified.isShown ? labels.shown : labels.hidden
 }
 
-const CardVerified = (props: ExperienceCardPartProps) => {
-    const { card, labels, on } = props
-    if (card.verified === undefined) return null
-    const verified = card.verified
-    return (
-        <Cluster gap="inline" wrap align="center">
-            <Switch
-                label={verified.isShown ? labels.shown : labels.hidden}
-                isLabelHidden
-                isSelected={verified.isShown}
-                isDisabled={card.isBusy}
-                onSelectedChange={() => on.toggleShown(card.itemId)}
-            />
-            <Text tone="muted">{verified.isShown ? labels.shown : labels.hidden}</Text>
-            <Button variant="border" onPress={() => on.copyLink(card.itemId, verified.url)}>
-                {verified.isCopied ? labels.copiedLink : labels.copyLink}
-            </Button>
-        </Cluster>
-    )
-}
+/** The line under an item that asks nothing now: source, whether a verified one is public (its switch draws no words), date, proofs, what comes next. */
+const settledSummaryOf = (card: ExperienceCardView, labels: ExperienceListLabels): string =>
+    joinedWords([
+        card.source,
+        shownWordOf(card, labels),
+        card.subtitle,
+        card.dateText,
+        ...card.tags.map((tag) => tag.label),
+        card.note,
+    ])
 
-const ExperienceCard = (props: ExperienceCardProps) => {
-    const { card, labels, on } = props
-    return (
-        <SurfaceCard ariaLabel={card.title || labels.title} height="fill" isLoading={props.isLoading}>
-            <Stack gap="row">
-                <Cluster gap="inline" wrap justify="between" align="center">
-                    <Cluster gap="identity" wrap align="center">
-                        <Badge tone="neutral">{card.source}</Badge>
-                        <Badge tone={card.stateTone}>{card.state}</Badge>
-                    </Cluster>
-                    <Text tone="muted" isLoading={props.isLoading}>
-                        {card.dateText}
-                    </Text>
-                </Cluster>
-                <Heading level={3} isLoading={props.isLoading}>
-                    {card.title}
-                </Heading>
-                {card.subtitle === undefined ? null : (
-                    <Text tone="muted" isLoading={props.isLoading}>
-                        {card.subtitle}
-                    </Text>
-                )}
-                {card.returnNote === undefined ? null : (
-                    <Alert tone="cautionary" title={labels.returnedNote} description={card.returnNote} />
-                )}
-                {card.tags.length === 0 ? null : (
-                    <Cluster gap="inline" wrap>
-                        {card.tags.map((chip) => (
-                            <Badge key={chip.id} tone="neutral">
-                                {chip.label}
-                            </Badge>
-                        ))}
-                    </Cluster>
-                )}
-                {card.note === undefined ? null : <Text tone="muted" isLoading={props.isLoading}>{card.note}</Text>}
-                <CardEdit card={card} labels={labels} on={on} />
-                {card.isReturned && !card.isEditing ? (
-                    <div>
-                        <Button variant="border" onPress={() => on.startEdit(card.itemId)}>
-                            {labels.reopen}
-                        </Button>
-                    </div>
-                ) : null}
-                <CardVerified card={card} labels={labels} on={on} />
-                {card.notice === undefined ? null : <Alert tone="negative" title={card.notice} />}
-            </Stack>
-        </SurfaceCard>
-    )
-}
-
-const FirstVisit = (props: FirstVisitProps) => (
-    <Stack gap="region">
-        <Alert tone="informative" title={props.labels.firstTitle} description={props.labels.firstText} />
-        <Section
-            kind="list"
-            ariaLabel={props.labels.waysLabel}
-            isLoading={props.isLoading}
-            items={(props.view.ways ?? []).map((way): ListRowData => ({ ...way }))}
-            empty={null}
-        />
-    </Stack>
-)
-
-const EmptyTab = (props: EmptyTabProps) => (
-    <EmptyNotice
-        message={props.labels.emptyTabTitle}
-        description={props.labels.emptyTabText}
-        actionLabel={props.labels.showAll}
-        onAction={() => props.on.selectTab("all")}
-        frame="frameless"
-    />
-)
-
-const Claims = (props: ClaimsProps) => (
-    <Section
-        kind="list"
-        title={props.labels.claimsTitle}
-        headingLevel={2}
-        count={props.view.claims.length}
-        isLoading={props.isLoading}
-        items={props.view.claims.map((claim): ListRowData => ({
-            id: claim.patternId,
-            title: claim.title,
-            description: claim.description,
-            action: { label: props.labels.claimAction, press: () => props.on.claim(claim.patternId) },
-        }))}
-        empty={null}
-    />
-)
-
-const Items = (props: ReadyProps) => (
-    <Stack gap="region">
-        <Tabs
-            kind="filter"
-            label={props.labels.sourcesLabel}
-            items={props.view.sources.map((source) => ({ id: source.id, label: source.label, count: source.count }))}
-            selectedKey={props.source}
-            onSelect={props.on.selectSource}
-        />
-        {props.view.cards.length === 0 ? (
-            <EmptyTab labels={props.labels} on={props.on} />
-        ) : (
-            <Stack gap="row">
-                {props.view.cards.map((card) => (
-                    <ExperienceCard key={card.itemId} card={card} labels={props.labels} on={props.on} isLoading={props.isLoading} />
-                ))}
-            </Stack>
-        )}
-        {props.view.claims.length === 0 ? null : (
-            <Claims view={props.view} labels={props.labels} on={props.on} isLoading={props.isLoading} />
-        )}
-    </Stack>
-)
-
-const pageHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent => {
+/** The page header: the trail through Profile, the event line and the state tabs. */
+const experienceHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent => {
     const { labels, meta, tabs, tab } = props.props
     return {
         breadcrumbs: {
@@ -236,38 +92,202 @@ const pageHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent => {
     }
 }
 
-/** Draws Experience: trail Profile / Experience, state tabs, source chips, item cards, and confirmation dialog. */
-export const ExperienceListBase = (props: ExperienceListBaseProps) => {
-    const { labels, confirmLine, source } = props.props
-    const header = pageHeaderOf(props)
-    const { isLoading } = slotFrameOf(props.props.slot, props.props.placeholder)
+/** The words under a row: what a failed write said, and the note the reviewer returned the item with. */
+const detailOf = (card: ExperienceCardView, labels: ExperienceListLabels): Pick<ListRowData, "detail"> =>
+    card.returnNote === undefined && card.notice === undefined
+        ? {}
+        : {
+              detail: (
+                  <Stack gap="row">
+                      {card.returnNote === undefined ? null : (
+                          <Alert tone="cautionary" title={labels.returnedNote} description={card.returnNote} />
+                      )}
+                      {card.notice === undefined ? null : <Alert tone="negative" title={card.notice} />}
+                  </Stack>
+              ),
+          }
+
+/** The row of an item that waits on the learner, with the one press that opens its line. */
+const waitingRowOf = (card: ExperienceCardView, isFirst: boolean, props: ReadyProps): ListRowData => ({
+    id: card.itemId,
+    title: card.title,
+    description: card.runState === undefined ? `${card.state} · ${waitingSummaryOf(card)}` : waitingSummaryOf(card),
+    ...(card.runState === undefined ? {} : { badges: [{ label: card.state, state: card.runState }] }),
+    ...detailOf(card, props.labels),
+    action: {
+        label: card.isReturned ? props.labels.reopen : (card.edit?.sendLabel ?? props.labels.reopen),
+        variant: isFirst ? "primary" : "border",
+        isPending: card.isBusy,
+        press: () => props.on.startEdit(card.itemId),
+    },
+})
+
+/** The row of an item that asks nothing of the learner now; a verified one carries its public switch and its link. */
+const itemRowOf = (card: ExperienceCardView, props: ReadyProps): ListRowData => {
+    const { labels, on } = props
+    const verified = card.verified
+    return {
+        id: card.itemId,
+        title: card.title,
+        description: card.runState === undefined ? `${card.state} · ${settledSummaryOf(card, labels)}` : settledSummaryOf(card, labels),
+        ...(card.runState === undefined ? {} : { badges: [{ label: card.state, state: card.runState }] }),
+        ...detailOf(card, labels),
+        ...(verified === undefined
+            ? {}
+            : {
+                  control: (
+                      <Switch
+                          label={verified.isShown ? labels.shown : labels.hidden}
+                          isLabelHidden
+                          isSelected={verified.isShown}
+                          isDisabled={card.isBusy}
+                          onSelectedChange={() => on.toggleShown(card.itemId)}
+                      />
+                  ),
+                  action: {
+                      label: verified.isCopied ? labels.copiedLink : labels.copyLink,
+                      variant: "border",
+                      press: () => on.copyLink(card.itemId, verified.url),
+                  },
+              }),
+    }
+}
+
+/** What waits on the learner: returned and sendable items, then the finished patterns not yet claimed. */
+const Waiting = (props: ReadyProps) => {
+    const cards = props.view.cards.filter((card) => isWaiting(card)).sort((a, b) => Number(b.isReturned) - Number(a.isReturned))
+    const rows = [
+        ...cards.map((card, index) => waitingRowOf(card, index === 0, props)),
+        ...props.view.claims.map(
+            (claim, index): ListRowData => ({
+                id: claim.patternId,
+                title: claim.title,
+                description: claim.description,
+                ...(claim.notice === undefined ? {} : { detail: <Alert tone="negative" title={claim.notice} /> }),
+                action: {
+                    label: claim.notice === undefined ? props.labels.claimAction : props.labels.claimRetry,
+                    variant: cards.length === 0 && index === 0 ? "primary" : "border",
+                    isPending: claim.isBusy,
+                    press: () => props.on.claim(claim.patternId),
+                },
+            }),
+        ),
+    ]
+    if (rows.length === 0) return null
+    const { waitingTitle } = props.labels
+    return <Section kind="list" title={waitingTitle} headingLevel={2} isLoading={props.isLoading} items={rows} empty={null} />
+}
+
+const Items = (props: ReadyProps) => {
+    const settled = props.view.cards.filter((card) => !isWaiting(card))
     return (
-        <Page isLoading={isLoading} header={header}>
+        <Stack gap="region">
+            <PageToolbar
+                label={props.labels.sourcesLabel}
+                isLoading={props.isLoading}
+                filters={
+                    <Select
+                        label={props.labels.sourcesLabel}
+                        isLabelHidden
+                        appearance="compact"
+                        prefix={`${props.labels.sourcesLabel}:`}
+                        isLoading={props.isLoading}
+                        value={props.source}
+                        onValueChange={(next) => props.on.selectSource(next ?? "all")}
+                        options={props.view.sources.map((source) => ({
+                            id: source.id,
+                            label: `${source.label} (${source.count})`,
+                        }))}
+                    />
+                }
+            />
+            <Waiting {...props} />
+            {props.view.cards.length === 0 ? (
+                <EmptyNotice
+                    mark="none"
+                    message={props.labels.emptyTabTitle}
+                    actionLabel={props.labels.clearFilters}
+                    actionVariant="border"
+                    onAction={props.on.clearFilters}
+                />
+            ) : null}
+            {settled.length === 0 ? null : (
+                <Section
+                    kind="list"
+                    title={props.labels.itemsTitle}
+                    headingLevel={2}
+                    isLoading={props.isLoading}
+                    items={settled.map((card) => itemRowOf(card, props))}
+                    empty={null}
+                />
+            )}
+        </Stack>
+    )
+}
+
+const FirstVisit = (props: FirstVisitProps) => (
+    <Stack gap="region">
+        <EmptyNotice
+            media={{ icon: ExperienceGlyph }}
+            message={props.labels.firstTitle}
+            description={props.labels.firstText}
+        />
+        <Waiting view={props.view} labels={props.labels} on={props.on} source="all" isLoading={props.isLoading} />
+        <Section
+            kind="list"
+            title={props.labels.waysLabel}
+            headingLevel={2}
+            isLoading={props.isLoading}
+            items={(props.view.ways ?? []).map((way): ListRowData => ({ ...way }))}
+            empty={null}
+        />
+    </Stack>
+)
+
+/** The line the editor holds, or nothing when the item has none to send. */
+const draftOf = (card: ExperienceCardView | undefined): ExperienceLineDraft | undefined =>
+    card?.edit === undefined
+        ? undefined
+        : {
+              itemId: card.itemId,
+              summary: joinedWords([card.source, card.title, ...card.edit.chips.map((chip) => chip.label)]),
+              returnNote: card.returnNote,
+              vi: card.edit.vi,
+              en: card.edit.en,
+              sendLabel: card.edit.sendLabel,
+              isBusy: card.isBusy,
+          }
+
+/** Draws Experience: trail Profile / Experience, state tabs, what waits, the other items, and the edit and confirm dialogs. */
+export const ExperienceListBase = (props: ExperienceListBaseProps) => {
+    const { labels, confirmLine, source, editorId, slot } = props.props
+    const header = experienceHeaderOf(props)
+    const { isLoading } = slotFrameOf(slot, props.props.placeholder)
+    const editing = "items" in slot ? slot.items.cards.find((card) => card.itemId === editorId) : undefined
+    return (
+        <Page measure="reading" isLoading={isLoading} header={header}>
             <SlotView
+                scope="page"
                 onRetry={props.on.retry}
                 labels={props.props.slotLabels}
                 placeholder={props.props.placeholder}
-                slot={props.props.slot}
+                slot={slot}
+                emptyIconSource={ExperienceGlyph}
+                emptyScope="page"
                 render={(view, loading) =>
                     view.ways === undefined ? (
                         <Items view={view} labels={labels} on={props.on} source={source} isLoading={loading} />
                     ) : (
-                        <FirstVisit view={view} labels={labels} isLoading={loading} />
+                        <FirstVisit view={view} labels={labels} on={props.on} isLoading={loading} />
                     )
                 }
             />
-            <AlertDialog
-                title={labels.confirmTitle}
-                description={`${labels.confirmText} "${confirmLine ?? ""}"`}
-                tone="cautionary"
-                confirmLabel={labels.confirmAction}
-                cancelLabel={labels.confirmCancel}
-                isOpen={props.props.isConfirmOpen}
-                onOpenChange={(isOpen) => {
-                    if (!isOpen) props.on.cancelSend()
-                }}
-                onConfirm={props.on.confirmSend}
-                onCancel={props.on.cancelSend}
+            <ExperienceLineDialogs
+                draft={draftOf(editing)}
+                labels={labels}
+                on={props.on}
+                confirmLine={confirmLine}
+                isConfirmOpen={props.props.isConfirmOpen}
             />
         </Page>
     )

@@ -1,0 +1,95 @@
+schema: 2
+kind: block
+title: Kinh nghiệm
+area: career
+source: fe/apps/app/src/components/blocks/ExperienceList
+at: /experience
+parts:
+  dau-trang:
+    title: đường dẫn Hồ sơ, tên trang, câu số mục đã xác minh
+  tab-trang-thai:
+    title: tab trạng thái
+  loc-nguon:
+    title: ô chọn nguồn
+  viec-cho-ban:
+    title: "mục Chờ bạn: mục bị trả (nút Sửa dòng CV và gửi lại, lời thầy), mục AI đã chấm (nút Gửi thầy
+      duyệt), ba nhóm bài (nút Nhận kinh nghiệm)"
+  kinh-nghiem-cua-ban:
+    title: "mục Kinh nghiệm của bạn: hàng đã xác minh (công tắc hiện CV, nút Sao chép liên kết), hàng
+      chờ thầy duyệt"
+  loc-khong-ra:
+    title: câu không có mục ở trạng thái này
+  nut-xoa-loc:
+    title: nút Xoá bộ lọc
+  loi-gioi-thieu:
+    title: biểu tượng và lời giải thích
+  nhom-bai-nhan-duoc:
+    title: "mục Chờ bạn: ba nhóm bài đã Accepted, mỗi hàng nút Nhận kinh nghiệm"
+  noi-tao-kinh-nghiem:
+    title: "bốn hàng nơi tạo kinh nghiệm: Essentials, Dự án, Harness, Luyện code"
+  nhom-bai-bi-tu-choi:
+    title: mục Chờ bạn có hàng nhóm bài kèm cảnh báo không nhận được và nút Thử lại
+shapes:
+  waiting:
+    title: Có việc chờ bạn
+    has:
+      - dau-trang
+      - tab-trang-thai
+      - loc-nguon
+      - viec-cho-ban
+      - kinh-nghiem-cua-ban
+    loading: true
+    data: career/experience-list-waiting
+  settled:
+    title: Không việc gì chờ
+    has:
+      - dau-trang
+      - tab-trang-thai
+      - loc-nguon
+      - kinh-nghiem-cua-ban
+    data: career/experience-list-settled
+  no-match:
+    title: Lọc không ra gì
+    has:
+      - dau-trang
+      - tab-trang-thai
+      - loc-nguon
+      - loc-khong-ra
+      - nut-xoa-loc
+    data: career/experience-list-no-match
+  first-visit:
+    title: Chưa có mục nào
+    has:
+      - dau-trang
+      - loi-gioi-thieu
+      - nhom-bai-nhan-duoc
+      - noi-tao-kinh-nghiem
+    data: career/experience-list-first-visit
+  claim-refused:
+    title: Nhận kinh nghiệm không thành
+    has:
+      - dau-trang
+      - tab-trang-thai
+      - loc-nguon
+      - nhom-bai-bi-tu-choi
+      - kinh-nghiem-cua-ban
+    data: career/experience-list-claim-refused
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T10:14:35.861Z
+      shots:
+        waiting.1440: 4e92f73936c81ce9e8f13b0c1bcf776e7a19b9cb1bcc989db66fa2e5ed63d1d8
+        waiting.390: 90681eb437373d8bb37cf751f83bd7d225701e6dc0c11daaed6220b166c1ed15
+        settled.1440: 7b3ad7a32c5100545ee640610c7e1264ab35d8bd3a46b9f81c8ea232c1c481fe
+        settled.390: a06e7df9f7ba050a2a250988a0ebea8a78821433329fb26e9de94ed32036b128
+        no-match.1440: 6602284ece8eb762db9698480c7964876982c5db1b98db6a04ab5e0f2421fedd
+        no-match.390: 80f4c8f580f8298a2b66191cfbc3cae035048ac248e3f8a5932b62461480a533
+        first-visit.1440: c0f66bcd55101641bdee242dc3254155b5a99c8fa92a695aa2d0059b5591c59c
+        first-visit.390: e036a8810851de5ac5b3c7f49606dff1efe11b120d17365bea6cfac951c6a28f
+        claim-refused.1440: 51f6f6ad86edd19e3efb9c4063b72a7037d82c0819f0aea677e9cd0419c41243
+        claim-refused.390: da54d05517b5adae67800bd9617bf19b9d189ab124520e1cacfd85a11d8965d0
+      findings: []

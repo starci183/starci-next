@@ -1,0 +1,185 @@
+{
+  "mock": {
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true,
+          "premiumUntil": "2027-06-01T00:00:00Z",
+          "lastRail": null
+        }
+      }
+    },
+    "ProjectMilestone": {
+      "data": {
+        "projectMilestone": {
+          "project": {
+            "id": "p1",
+            "name": "booking-api",
+            "kind": "app",
+            "topic": "",
+            "language": "Go",
+            "stack": "Postgres",
+            "track": null,
+            "repoUrl": "https://github.com/minhan/booking-api",
+            "deployedUrl": "https://api.booking.minhan.dev",
+            "provedConceptCount": 5,
+            "conceptCount": 12,
+            "currentMilestoneId": "m2",
+            "doneMilestoneCount": 1,
+            "milestoneCount": 3,
+            "createdAt": "2026-11-02T10:00:00Z"
+          },
+          "milestone": {
+            "id": "m2",
+            "title": "Không trừ tiền hai lần",
+            "conceptCount": 4,
+            "provedCount": 0,
+            "state": "todo",
+            "locked": false
+          },
+          "concepts": [
+            {
+              "id": "idem",
+              "label": "Idempotency key",
+              "kind": "behaviour",
+              "state": "todo",
+              "comingSoon": false,
+              "lesson": {
+                "id": "lidem",
+                "topicId": "t",
+                "title": "Idempotency"
+              },
+              "location": null,
+              "endpoint": null,
+              "sampleBody": null,
+              "slots": [
+                {
+                  "slot": "test",
+                  "required": true,
+                  "state": "pending",
+                  "proof": false,
+                  "source": null,
+                  "ref": null,
+                  "at": null
+                },
+                {
+                  "slot": "probe",
+                  "required": true,
+                  "state": "pending",
+                  "proof": false,
+                  "source": null,
+                  "ref": null,
+                  "at": null
+                }
+              ],
+              "failing": null,
+              "aiQuestion": null
+            },
+            {
+              "id": "tx",
+              "label": "Transaction một lần ghi",
+              "kind": "structure",
+              "state": "todo",
+              "comingSoon": false,
+              "lesson": {
+                "id": "ltx",
+                "topicId": "t",
+                "title": "Transaction"
+              },
+              "location": null,
+              "endpoint": null,
+              "sampleBody": null,
+              "slots": [
+                {
+                  "slot": "test",
+                  "required": true,
+                  "state": "pending",
+                  "proof": false,
+                  "source": null,
+                  "ref": null,
+                  "at": null
+                },
+                {
+                  "slot": "code-read",
+                  "required": true,
+                  "state": "pending",
+                  "proof": false,
+                  "source": null,
+                  "ref": null,
+                  "at": null
+                }
+              ],
+              "failing": null,
+              "aiQuestion": null
+            },
+            {
+              "id": "retry",
+              "label": "Gửi lại an toàn",
+              "kind": "behaviour",
+              "state": "todo",
+              "comingSoon": false,
+              "lesson": {
+                "id": "lretry",
+                "topicId": "t",
+                "title": "Retry"
+              },
+              "location": null,
+              "endpoint": null,
+              "sampleBody": null,
+              "slots": [
+                {
+                  "slot": "test",
+                  "required": true,
+                  "state": "pending",
+                  "proof": false,
+                  "source": null,
+                  "ref": null,
+                  "at": null
+                },
+                {
+                  "slot": "e2e",
+                  "required": true,
+                  "state": "pending",
+                  "proof": false,
+                  "source": null,
+                  "ref": null,
+                  "at": null
+                }
+              ],
+              "failing": null,
+              "aiQuestion": null
+            },
+            {
+              "id": "outbox",
+              "label": "Outbox",
+              "kind": "structure",
+              "state": "todo",
+              "comingSoon": true,
+              "lesson": {
+                "id": "loutbox",
+                "topicId": "t",
+                "title": "Outbox"
+              },
+              "location": null,
+              "endpoint": null,
+              "sampleBody": null,
+              "slots": [
+                {
+                  "slot": "test",
+                  "required": true,
+                  "state": "pending",
+                  "proof": false,
+                  "source": null,
+                  "ref": null,
+                  "at": null
+                }
+              ],
+              "failing": null,
+              "aiQuestion": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import type { TopBarCustomButton } from "@starci/grammar/common"
+import type { ReactNode } from "react"
 
 /** One language the header's switch offers: its code, short mark and spoken name. */
 export interface AppHeaderLanguageOption {
@@ -39,6 +40,7 @@ type AppHeaderBasePropsOn = {
         readonly goHome: () => void
         readonly signOut: () => void
         readonly signIn: () => void
+        readonly menuOpenChange: (isOpen: boolean) => void
     }
 
 type AppHeaderBasePropsProps = {
@@ -59,7 +61,18 @@ type AppHeaderBasePropsProps = {
         readonly signOutLabel: string
         readonly signInLabel: string
         readonly signOutPending: boolean
+        /** The navigation below the wide rail: the bar's menu button and the drawer it opens. */
+        readonly menu: AppHeaderMenu
     }
+
+/** The compact navigation menu: the words of its button and drawer, whether it is open and what the drawer holds. */
+export interface AppHeaderMenu {
+    readonly title: string
+    readonly openLabel: string
+    readonly closeLabel: string
+    readonly isOpen: boolean
+    readonly content: ReactNode
+}
 
 /** Copy, state and actions supplied by the connected header block. */
 export interface AppHeaderBaseProps {

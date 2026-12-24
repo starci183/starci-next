@@ -90,15 +90,25 @@ export type PublicCvLabels = {
     readonly copyError: string
 }
 
-type PublicCvShareLabelsTargetsItem = { readonly id: string; readonly label: string; readonly href: string }
+type PublicCvShareLabelsTargetsItem = {
+    readonly id: string
+    readonly label: string
+    readonly href: string
+    /** The target's own mark, drawn above its name. */
+    readonly markSrc: string
+}
 
 /** The words and the targets of the share sheet. */
 export type PublicCvShareLabels = {
     readonly title: string
     readonly closeLabel: string
     readonly linkLabel: string
+    /** The host shown under the preview, as the receiver of the link reads it. */
+    readonly previewHost: string
+    /** The page's own title, shown under the preview as the receiver reads it. */
     readonly previewTitle: string
     readonly previewAlt: string
+    readonly previewFailed: string
     readonly other: string
     readonly targets: ReadonlyArray<PublicCvShareLabelsTargetsItem>
 }

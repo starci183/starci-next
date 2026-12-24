@@ -119,6 +119,8 @@ export type CourseAuditLabels = {
     readonly topTitle: string
     readonly allTitle: string
     readonly findingsEmpty: string
+    /** The answer of a closed page of findings: how many it holds. */
+    readonly findingsCount: (count: number) => string
     readonly whyLabel: string
     readonly fixLabel: string
 }

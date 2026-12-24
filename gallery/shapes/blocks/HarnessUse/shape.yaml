@@ -1,0 +1,116 @@
+schema: 2
+kind: block
+title: "Harness: phần Xài"
+area: harness
+source: fe/apps/app/src/components/blocks/HarnessUse
+at: /harness/use
+parts:
+  crumbs:
+    title: Đường dẫn
+  intro:
+    title: Tiêu đề và mô tả
+  tabs:
+    title: Bốn tab Tổng quan, Build, Xài, Docs
+  tool:
+    title: Hàng chọn công cụ
+  doctor-head:
+    title: Đầu mục kết quả harness doctor
+  command:
+    title: Lệnh kiểm tra có nút sao chép
+  unmet:
+    title: Điều kiện chưa đạt kèm cách sửa
+  rest:
+    title: Hàng gấp Điều kiện còn lại
+  guides:
+    title: Danh sách hướng dẫn
+  trials:
+    title: Bảng bẫy thử agent
+  no-condition:
+    title: Dòng chưa có điều kiện
+  no-guide:
+    title: Biểu tượng và câu chưa có hướng dẫn
+shapes:
+  attention:
+    title: Máy còn điều kiện chưa đạt
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - tool
+      - doctor-head
+      - command
+      - unmet
+      - rest
+      - guides
+      - trials
+    loading: true
+    data: harness/harness-use-attention
+  all-pass:
+    title: Mọi điều kiện đã đạt
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - tool
+      - doctor-head
+      - command
+      - rest
+      - guides
+      - trials
+    data: harness/harness-use-all-pass
+  empty:
+    title: Công cụ chưa có nội dung
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - tool
+      - doctor-head
+      - command
+      - no-condition
+      - no-guide
+      - trials
+    data: harness/harness-use-empty
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:39.223Z
+      shots:
+        attention.1440: b4491ce131b66ae0973414c31836053d547b86b7525058ab3060afa0bbb8a49a
+        attention.390: 246ade8de4f8088867b36172d7d918d80c9aa5e8477bf59635e4e5fb1facf2ee
+        all-pass.1440: 2d6f7be4e3ae4f32e2b1f73da631023888917e0a9366629dc1bb59c37fc2e668
+        all-pass.390: d6133eeb635dc3f3bbe0b250d7012183c0562dc2670280d6b74076490c9ff902
+        empty.1440: 7d851dba5b72e3a916074220269fc145c6e8a21f9d6bc877a569bb25cda96d98
+        empty.390: 86f68c8063550ba7a503bf3676b3b3a466d2b55834c89c87a0f7b4efe278aa1b
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:39.190Z
+      shots:
+        attention.1440: d257c86c165daa128d5059cd1fce13c31f795a6736ab215187bf3007a19246f8
+        attention.390: 1f2d9564a090200c2ccbe12476b12f6b7119860f371df6fa9aed3546e3b0db83
+        all-pass.1440: 0e08c127b49bc88c12abd57e152cb77504721134347ba606693897e9ca1047b2
+        all-pass.390: 75ad696c19d530cf9cfec38c7dad4bf4267c57ac7663588aeab58b7e7a8c14dc
+        empty.1440: 9d34f63627e70960a10bb9dc190e20f039ceff54debff151c89531b918455379
+        empty.390: a08f2c394397e16114d982b2249aa74cb24136d25e0a345b983aa4d9cb34579a
+      findings:
+        - shape: attention
+          law: DISCIPLINE-1
+          says: "Ở 390 lệnh trong ô sao chép bị cắt giữa (\"doctor --t…l claude\"), người đọc không thấy được cả lệnh."
+          root: grammar
+          verdict: kept
+          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."
+        - shape: all-pass
+          law: DISCIPLINE-1
+          says: "Ở 390 lệnh trong ô sao chép bị cắt giữa (\"doctor --t…l claude\"), người đọc không thấy được cả lệnh."
+          root: grammar
+          verdict: kept
+          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."
+        - shape: empty
+          law: DISCIPLINE-1
+          says: "Ở 390 lệnh trong ô sao chép bị cắt giữa (\"doctor --t…l claude\"), người đọc không thấy được cả lệnh."
+          root: grammar
+          verdict: kept
+          why: "CopyField giữ một dòng và rút gọn ở giữa theo thiết kế; chép và trình đọc màn hình lấy đủ lệnh."

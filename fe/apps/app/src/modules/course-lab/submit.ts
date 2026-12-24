@@ -20,7 +20,7 @@ const cellKindOf = (
     return isGradingNow ? "running" : "waiting"
 }
 
-const MARK_OF_CELL = { passed: "done", failed: "error", running: "running", waiting: "waiting" } as const
+const MARK_OF_CELL = { passed: "done", failed: "error", running: "running", waiting: undefined } as const
 
 /** Builds the hidden grader matrix view for a lab submission. */
 export const matrixOf = (lab: CourseLabRead, words: CourseLabWords, isGradingNow: boolean): LabMatrixView | undefined => {

@@ -1,0 +1,182 @@
+{
+  "mock": {
+    "PublicCv": {
+      "data": {
+        "publicCv": {
+          "displayName": "Nguyễn Minh An",
+          "avatarUrl": null,
+          "lines": [
+            {
+              "verificationCode": "AB12-CD34-EF00",
+              "line": "Chặn trừ tiền hai lần bằng khoá idempotency",
+              "source": "essentials",
+              "subject": "Idempotency",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-20T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF01",
+              "line": "Giữ một lượt chạy cho mỗi kho hàng bằng khoá phân tán",
+              "source": "projects",
+              "subject": "Khoá phân tán",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-19T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF02",
+              "line": "Gửi lại tin nhắn lỗi qua hàng đợi chờ",
+              "source": "practice",
+              "subject": "Hàng đợi",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-18T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF03",
+              "line": "Thêm chỉ mục cho truy vấn đơn hàng chậm",
+              "source": "essentials",
+              "subject": "Chỉ mục",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-17T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF04",
+              "line": "Giới hạn tốc độ cho API đăng nhập",
+              "source": "projects",
+              "subject": "Giới hạn tốc độ",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-16T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF05",
+              "line": "Đệm trang sản phẩm mà không trả dữ liệu cũ",
+              "source": "practice",
+              "subject": "Bộ đệm",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-15T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF06",
+              "line": "Chặn trừ tiền hai lần bằng khoá idempotency (dịch vụ thanh toán)",
+              "source": "essentials",
+              "subject": "Idempotency",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-14T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF07",
+              "line": "Giữ một lượt chạy cho mỗi kho hàng bằng khoá phân tán (dịch vụ thanh toán)",
+              "source": "projects",
+              "subject": "Khoá phân tán",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-13T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF08",
+              "line": "Gửi lại tin nhắn lỗi qua hàng đợi chờ (dịch vụ thanh toán)",
+              "source": "practice",
+              "subject": "Hàng đợi",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-12T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF09",
+              "line": "Thêm chỉ mục cho truy vấn đơn hàng chậm (dịch vụ thanh toán)",
+              "source": "essentials",
+              "subject": "Chỉ mục",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-11T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF10",
+              "line": "Giới hạn tốc độ cho API đăng nhập (dịch vụ thanh toán)",
+              "source": "projects",
+              "subject": "Giới hạn tốc độ",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-10T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "verificationCode": "AB12-CD34-EF11",
+              "line": "Đệm trang sản phẩm mà không trả dữ liệu cũ (dịch vụ thanh toán)",
+              "source": "practice",
+              "subject": "Bộ đệm",
+              "signerRole": "TEACHER",
+              "signedAt": "2026-12-09T09:00:00Z",
+              "evidence": [
+                {
+                  "kind": "signed-ci",
+                  "count": 1
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

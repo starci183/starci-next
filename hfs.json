@@ -38,6 +38,7 @@
   "project": "starci-next",
   "sides": {
     "be": {
+      "dbFunctions": [{ "name": "public.be_auth_live_accounts", "reason": "an account lives in schema auth, which the application role reads only through a SECURITY DEFINER door" }],
       "connections": [
         { "name": "identity", "envPrefix": "IDENTITY_DB", "owner": "identity-api", "isolation": "schema", "provider": "postgres" },
         { "name": "commerce", "envPrefix": "COMMERCE_DB", "owner": "commerce-api", "isolation": "schema", "provider": "postgres" },

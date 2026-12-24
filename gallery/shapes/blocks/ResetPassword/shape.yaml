@@ -1,0 +1,67 @@
+schema: 2
+kind: block
+title: Đặt lại mật khẩu
+area: auth
+source: fe/apps/app/src/components/blocks/ResetPassword
+at: /sign-in/reset
+parts:
+  tieu-de:
+    title: tiêu đề và câu phụ
+  o-mat-khau-moi:
+    title: ô mật khẩu mới
+  thuoc-mat-khau:
+    title: thước độ dài mật khẩu
+  o-nhap-lai:
+    title: ô nhập lại mật khẩu
+  nut-hien-hai-o:
+    title: hai nút hiện mật khẩu
+  nut-dat-mat-khau:
+    title: nút Đặt mật khẩu
+  loi-giai-het-han:
+    title: tiêu đề và câu giải thích
+  xin-lien-ket-moi:
+    title: ô Email và nút Gửi liên kết mới
+  nut-dang-nhap:
+    title: nút Đăng nhập
+shapes:
+  form:
+    title: Đặt mật khẩu mới
+    has:
+      - tieu-de
+      - o-mat-khau-moi
+      - thuoc-mat-khau
+      - o-nhap-lai
+      - nut-hien-hai-o
+      - nut-dat-mat-khau
+    covers:
+      - lỗi từng ô
+      - chưa thực hiện được lúc này
+      - đang kiểm tra liên kết (vòng quay thay biểu mẫu)
+    loading: false
+    at: /sign-in/reset?token=sample
+    data: auth/reset-password-form
+  expired:
+    title: Liên kết hết hiệu lực
+    has:
+      - loi-giai-het-han
+      - xin-lien-ket-moi
+      - nut-dang-nhap
+    covers:
+      - liên kết đã dùng
+      - hết hạn
+      - thiếu token
+    at: /sign-in/reset?token=sample
+    data: auth/reset-password-expired
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:53.989Z
+      shots:
+        form.1440: 4263c47177a465ce9b2eecf23dbe318a34e60b077a5622d77de1a7a67307cc59
+        form.390: 3c68477c172eeb1ddf0c4a40822730b267009bd016b98c7bb86b034691d1d7b6
+        expired.1440: 146f62a566f20118b505ba4b9d5142e5213ee00d3f248be0a83fc36ec15f2ba3
+        expired.390: 21f6851306a567480977cffa243a2fb66b3a014b580602a6f02a1cf26228aafa
+      findings: []

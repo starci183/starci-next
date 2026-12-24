@@ -1,0 +1,173 @@
+{
+  "actions": [
+    {
+      "click": "button:has-text('Đổi')"
+    }
+  ],
+  "mock": {
+    "LearnerHub": {
+      "data": {
+        "learnerHub": {
+          "activePath": null,
+          "today": [
+            {
+              "shard": "essentials",
+              "kind": "lesson",
+              "title": "Idempotency trong thanh toán",
+              "link": "/essentials",
+              "dueAt": null
+            },
+            {
+              "shard": "projects",
+              "kind": "milestone",
+              "title": "Triển khai dịch vụ đặt chỗ",
+              "link": "/projects",
+              "dueAt": null
+            },
+            {
+              "shard": "harness",
+              "kind": "build",
+              "title": "Chạy bộ kiểm thử cho agent hỗ trợ",
+              "link": "/harness",
+              "dueAt": null
+            }
+          ],
+          "streak": {
+            "current": 3,
+            "longest": 9,
+            "todayCounted": false,
+            "week": {
+              "activeDays": 3,
+              "goal": 4
+            },
+            "freezes": {
+              "held": 2
+            },
+            "days": [
+              {
+                "day": "2026-12-16",
+                "counted": false,
+                "freezeUsed": false,
+                "shards": []
+              },
+              {
+                "day": "2026-12-17",
+                "counted": false,
+                "freezeUsed": false,
+                "shards": []
+              },
+              {
+                "day": "2026-12-18",
+                "counted": false,
+                "freezeUsed": false,
+                "shards": []
+              },
+              {
+                "day": "2026-12-19",
+                "counted": true,
+                "freezeUsed": false,
+                "shards": [
+                  "essentials"
+                ]
+              },
+              {
+                "day": "2026-12-20",
+                "counted": true,
+                "freezeUsed": false,
+                "shards": [
+                  "essentials"
+                ]
+              },
+              {
+                "day": "2026-12-21",
+                "counted": true,
+                "freezeUsed": false,
+                "shards": [
+                  "essentials"
+                ]
+              },
+              {
+                "day": "2026-12-22",
+                "counted": false,
+                "freezeUsed": false,
+                "shards": []
+              }
+            ]
+          },
+          "shards": [
+            {
+              "shard": "essentials",
+              "order": 1,
+              "label": "Essentials",
+              "route": "/essentials",
+              "status": "live",
+              "progress": {
+                "label": "8/20 bài đã xong",
+                "value": 8,
+                "total": 20
+              },
+              "counter": {
+                "current": 3,
+                "longest": 9
+              },
+              "activeDaysLast30": 11,
+              "todayCounted": false,
+              "experience": {
+                "verified": 4,
+                "pending": 1
+              },
+              "unavailable": false
+            },
+            {
+              "shard": "projects",
+              "order": 2,
+              "label": "Dự án",
+              "route": "/projects",
+              "status": "live",
+              "progress": {
+                "label": "2/6 chặng đã xong",
+                "value": 2,
+                "total": 6
+              },
+              "counter": {
+                "current": 3,
+                "longest": 9
+              },
+              "activeDaysLast30": 11,
+              "todayCounted": false,
+              "experience": {
+                "verified": 2,
+                "pending": 1
+              },
+              "unavailable": false
+            },
+            {
+              "shard": "harness",
+              "order": 3,
+              "label": "Harness",
+              "route": "/harness",
+              "status": "live",
+              "progress": {
+                "label": "1/4 bản dựng đã chứng minh",
+                "value": 1,
+                "total": 4
+              },
+              "counter": {
+                "current": 3,
+                "longest": 9
+              },
+              "activeDaysLast30": 11,
+              "todayCounted": false,
+              "experience": {
+                "verified": 1,
+                "pending": 0
+              },
+              "unavailable": false
+            }
+          ],
+          "layers": []
+        }
+      }
+    }
+  }
+}

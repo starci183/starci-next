@@ -107,7 +107,7 @@ const Failure = (props: FailureProps) => {
                 </Section>
             )}
             {details.length === 0 ? null : (
-                <Section sublabel={labels.expected}>
+                <Section sublabel={labels.compare}>
                     <DescriptionList isDivided items={details} />
                 </Section>
             )}
@@ -124,13 +124,15 @@ const CaseResult = (props: CaseResultProps) => {
     return (
         <Section title={result.title === "" ? labels.title : result.title} headingLevel={3}>
             <Stack gap="inline">
-                <InlineStatus state={MARK_OF[result.state]} label={result.stateLabel} />
-                {result.state === "failed" ? <Failure result={result} labels={labels} /> : null}
+                {/* A case not run yet says so once: the sentence, with no status line saying it again above. */}
                 {result.state === "notRun" ? (
                     <Text role="body" tone="muted">
                         {labels.notRun}
                     </Text>
-                ) : null}
+                ) : (
+                    <InlineStatus state={MARK_OF[result.state]} label={result.stateLabel} />
+                )}
+                {result.state === "failed" ? <Failure result={result} labels={labels} /> : null}
             </Stack>
         </Section>
     )
@@ -178,7 +180,7 @@ const Bench = (props: LabWorkSubProps) => {
 
 /** The relay's state as the badge at the end of the file card's head (the canvas puts it there): running in success, stopped in warning. */
 const RelayBadge = (props: Pick<LabWorkProps, "work" | "labels">) => (
-    <Badge isDot tone={props.work.isOnline ? "success" : "warning"}>
+    <Badge state={props.work.isOnline ? "done" : "waiting"}>
         {props.work.isOnline ? props.labels.relayOn : props.labels.relayOff}
     </Badge>
 )

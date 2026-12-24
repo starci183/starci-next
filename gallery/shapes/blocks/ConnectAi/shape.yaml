@@ -1,0 +1,110 @@
+schema: 2
+kind: block
+title: Kết nối Claude / ChatGPT
+area: connect
+source: fe/apps/app/src/components/blocks/ConnectAi
+at: /connect
+parts:
+  title:
+    title: Tiêu đề và mô tả
+  address:
+    title: Địa chỉ MCP kèm lời dặn và nút sao chép
+    actions:
+      - Sao chép
+  create-button:
+    title: Nút Tạo mã ở đầu trang
+    actions:
+      - Tạo mã
+  token-list:
+    title: Danh sách mã kèm nút Thu hồi
+    actions:
+      - Thu hồi
+  limit-line:
+    title: Dòng giới hạn mã
+  guides:
+    title: Hàng gấp Claude, Codex, ChatGPT, AI đọc và làm được gì
+  no-token:
+    title: Đầu mục mã, câu chưa có mã và nút Tạo mã
+    actions:
+      - Tạo mã
+  new-token:
+    title: "Mã hiện một lần: cảnh báo, nút sao chép và nút Tôi đã lưu mã"
+    actions:
+      - Sao chép
+      - Tôi đã lưu mã
+shapes:
+  listed:
+    title: Đã có mã
+    has:
+      - title
+      - address
+      - create-button
+      - token-list
+      - limit-line
+      - guides
+    loading: true
+    data: connect/connect-ai-tokens
+  none-yet:
+    title: Chưa có mã
+    has:
+      - title
+      - address
+      - no-token
+      - guides
+    data: connect/connect-ai-no-token
+  just-created:
+    title: Mã vừa tạo
+    has:
+      - title
+      - address
+      - create-button
+      - new-token
+      - token-list
+      - limit-line
+      - guides
+    data: connect/connect-ai-token-created
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:21.561Z
+      shots:
+        listed.1440: 3259cbd02d2479574636a80f86ba5b0145c26cc8212d7cab601ca5f4dd3a7d07
+        listed.390: 6982c5b518df6c5cbcf5e27f0b07cf738074e34c3e30478f8b98663d540a23b1
+        none-yet.1440: 39706e1d2c8ece3786409f46b880889e4562b7f036bf3bc934d3d31e53fc31b7
+        none-yet.390: 31d95e0534b2b2ded5cbebb10dead35c38bbf11b4b6c237eda6bf630c7252190
+        just-created.1440: 7e34d773469e3090f873e616297b3d51d39c794c2f95f0d11652c6694819dbd5
+        just-created.390: b14c188792f7b59cc5e52d5b570989d8ae7e422a1d3579fa75503c46ca6e25e2
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:58:59.289Z
+      shots:
+        listed.1440: 627d70dd899a4ef774b200a57fdc0e1bbbc7fc9caa22d57c7590775b74fd1913
+        listed.390: d37cbc27a59d3fa70ece58291ad43c331bab6ffae24deefc4f3dd1c24e4577f1
+        none-yet.1440: 8f7d46d3b1136d17c4bc634d16c70195c7fb0cd44111ad5542c36a0a582f75fc
+        none-yet.390: a609e786fd40091fbecffc44152b32f1cb8726a13d097a52daf8dbec488c1c88
+        just-created.1440: 6855f9dfe1bf7437989f084c7e1fe1b553d83a1af9f0f388163ddd94141ef2c7
+        just-created.390: 4e038c026886c08f0655e8a9cfcd60c12658d12e326c8efcb1469f98ed48d11c
+      findings:
+        - shape: listed
+          law: CONTENT-1
+          says: Câu dưới Địa chỉ MCP bảo tạo mã "bên dưới" trong khi nút Tạo mã nằm ở đầu trang.
+          root: page
+          verdict: fixed
+        - shape: just-created
+          law: CONTENT-1
+          says: Câu dưới Địa chỉ MCP bảo tạo mã "bên dưới" trong khi nút Tạo mã nằm ở đầu trang.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T09:59:53.505Z
+      shots:
+        listed.1440: 780a7e8cf2882343b8794882fe898c3aa7e47ff152d63477e80492d6088d5b9e
+        listed.390: 3f94ffe8c0dbe779f998820e22a70e002697ff96aca55f5bbf489c5763ba227c
+        none-yet.1440: 56f31667b94386611aa28c53385b3d1d8e9507139cb5b25b660668290a1ee696
+        none-yet.390: 493d9dd8066e41bc9140d9a42bdfa798dcdda3af6acae665051f5c244a7a412d
+        just-created.1440: 2327435ee0f066c2379b6c53840a3ae2e79eb978ce94acb58de40a7b3b9b850e
+        just-created.390: 0ba15d8dec461df47c9d76b5bc1fb28b7d7abe145f41f9a8080d550ea32688fa
+      findings: []

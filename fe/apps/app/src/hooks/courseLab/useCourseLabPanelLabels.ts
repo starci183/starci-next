@@ -28,6 +28,7 @@ const setupLabelsOf = (t: LabTranslator): LessonLabLabels["setup"] => ({
     dirStep: t("setup.dirStep"),
     mcpTitle: t("setup.mcpTitle"),
     mcpNote: t("setup.mcpNote"),
+    mcpSummary: t("setup.mcpSummary"),
     mcpCommand: "starci-relay mcp",
     dirLabel: t("setup.dirLabel"),
     dirNote: t("setup.dirNote"),
@@ -63,6 +64,7 @@ const workLabelsOf = (t: LabTranslator): LessonLabLabels["work"] => ({
         none: t("work.case.none"),
         notRun: t("work.case.notRun"),
         invariant: t("work.case.invariant"),
+        compare: t("work.case.compare"),
         expected: t("work.case.expected"),
         actual: t("work.case.actual"),
     },
@@ -75,6 +77,8 @@ export const useCourseLabPanelLabels = (): LessonLabLabels => {
         setup: setupLabelsOf(t),
         boot: {
             title: (machine) => (machine === "" ? t("boot.titleNoMachine") : t("boot.title", { machine })),
+            doneTitle: (machine) =>
+                machine === "" ? t("boot.doneTitleNoMachine") : t("boot.doneTitle", { machine }),
             firstTime: t("boot.firstTime"),
             plan: [
                 t("boot.stage.machine"),

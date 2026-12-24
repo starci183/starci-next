@@ -12,6 +12,7 @@ import type {
     DeviceToken,
     PairingPreview,
     RelayDevice,
+    RelayDeviceAllowance,
     StartPairingInput,
 } from "./relay.contracts"
 import {
@@ -94,15 +95,28 @@ export class RelayDeviceService {
         }
     }
 
+    /** How many devices the learner may pair, and how many Premium holds: the limits the pairing itself enforces. */
+    async allowance(learnerId: string): Promise<RelayDeviceAllowance> {
+        return {
+            deviceLimit: await this.limitOf(learnerId),
+            premiumDeviceLimit: this.options.premiumDeviceLimit,
+        }
+    }
+
+    /** The device limit of the learner's plan. */
+    private async limitOf(learnerId: string): Promise<number> {
+        return (await this.entitlement.getHasActiveEntitlement(learnerId))
+            ? this.options.premiumDeviceLimit
+            : this.options.freeDeviceLimit
+    }
+
     /**
      * Confirms a live pending pairing for the signed-in learner, within the plan's device limit; an unknown or lapsed code
      * is not found whatever the count, and concurrent confirmations of one learner are serialized, so the limit holds.
      */
     async confirm(learnerId: string, userCode: string): Promise<RelayDevice> {
         const code = this.userCodeOrRefuse(userCode)
-        const limit = (await this.entitlement.getHasActiveEntitlement(learnerId))
-            ? this.options.premiumDeviceLimit
-            : this.options.freeDeviceLimit
+        const limit = await this.limitOf(learnerId)
         const now = this.clock.now()
         const confirmed = await this.entityManager.transaction(async (manager): Promise<RelayDeviceEntity | null> => {
             await advisoryXactLock(manager, `relay:${learnerId}`)
@@ -285,9 +299,7 @@ export class RelayDeviceService {
                 .limit(1)
                 .getOne()
             if (row === null) throw new RelayError({ code: RelayErrorCode.PairCodeNotFound })
-            const limit = (await this.entitlement.getHasActiveEntitlement(row.learnerId))
-                ? this.options.premiumDeviceLimit
-                : this.options.freeDeviceLimit
+            const limit = await this.limitOf(row.learnerId)
             await advisoryXactLock(manager, `relay:${row.learnerId}`)
             const paired = await manager.count(RelayDeviceEntity, {
                 where: { learnerId: row.learnerId, status: In([...PAIRED_STATUSES]) },

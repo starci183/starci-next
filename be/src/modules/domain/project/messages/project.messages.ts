@@ -6,7 +6,7 @@ export const PROJECT_MESSAGES: MessageBundle = {
         "errors.PROJECT_NOT_FOUND": "Không tìm thấy dự án này trong danh sách của bạn.",
         "errors.PROJECT_MILESTONE_NOT_FOUND": "Không có milestone này trong danh mục.",
         "errors.PROJECT_CONCEPT_NOT_FOUND": "Không có concept này trong danh mục milestone.",
-        "errors.PROJECT_CONCEPT_NOT_READY": "Concept này thầy đang soạn bài Bản chất, chưa thể chấm.",
+        "errors.PROJECT_CONCEPT_NOT_READY": "Concept này thầy đang soạn bài Essentials, chưa thể chấm.",
         "errors.PROJECT_PREMIUM_REQUIRED":
             "Dự án cần Premium: tạo dự án, chạy kiểm tra, nộp bằng chứng và nhờ thầy AI đọc code đều cần gói đang hiệu lực. Dự án cũ vẫn xem được, chỉ không chạy thêm.",
         "errors.PROJECT_INPUT_INVALID": "Thông tin dự án chưa hợp lệ.",

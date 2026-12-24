@@ -14,6 +14,7 @@ import {
 } from "./harness-markdown.policy"
 import {
     HARNESS_LOCALES,
+    type HarnessE2eTitle,
     type HarnessIssue,
     type HarnessKeyNeed,
     type HarnessLocale,
@@ -125,6 +126,13 @@ export const filesHashOf = (files: ReadonlyArray<RawEntry>): string => {
     }
     return hash.digest("hex")
 }
+
+/** The paths of the server-only files of a build, sorted: they are listed, never read out. */
+export const hiddenPathsOf = (live: ReadonlyArray<RawEntry>): Array<string> =>
+    live
+        .filter((entry) => entry.path.startsWith("hidden/"))
+        .map((entry) => entry.path)
+        .sort((a, b) => a.localeCompare(b))
 
 /** Whether a path passes through a skipped directory. */
 export const isSkippedPath = (path: string): boolean => path.split("/").some((part) => SKIPPED.has(part))
@@ -257,6 +265,48 @@ export const chaptersOf = (text: string): ReadonlyArray<BuildChapter> =>
         steps: sectionsOf(chapter.body, 3),
     }))
 
+/** The e2e tests a stage declares: every id in order, and the title of each that has one. */
+interface StageE2e {
+    readonly ids: ReadonlyArray<string>
+    readonly titles: ReadonlyArray<HarnessE2eTitle>
+}
+
+/** Reads the e2e list of a stage, each item an id or `{ id, title: { vi, en } }`; null when an item is neither. */
+const stageE2eOf = (value: unknown): StageE2e | null => {
+    if (!Array.isArray(value)) return null
+    const ids: Array<string> = []
+    const titles: Array<HarnessE2eTitle> = []
+    for (const item of value) {
+        if (typeof item === "string") {
+            ids.push(item)
+            continue
+        }
+        const id = isRecord(item) ? textOf(item["id"]) : null
+        const title = isRecord(item) ? localizedOf(item["title"]) : null
+        if (id === null || title === null) return null
+        ids.push(id)
+        titles.push({ id, title })
+    }
+    return { ids, titles }
+}
+
+/** The name of a test file without its folder and its extensions. */
+const testNameOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1).split(".")[0] ?? ""
+
+/** Refuses a title on a test kept under `hidden/`: learners read titles, and a hidden test says nothing of itself. */
+export const refuseHiddenTitles = (
+    base: string,
+    stages: ReadonlyArray<HarnessStageRecord>,
+    hiddenPaths: ReadonlyArray<string>,
+    findings: HarnessFindingsPolicy,
+): void => {
+    const hidden = new Set(hiddenPaths.map((path) => testNameOf(path)))
+    const told = stages.flatMap((stage) => stage.e2eTitles ?? []).filter((each) => hidden.has(each.id))
+    if (told.length === 0) return
+    const ids = told.map((each) => each.id).join(", ")
+    findings.add(`${base}/stages.yaml`, "HARNESS_BUILD_INVALID", `a hidden test must have no title: ${ids}`)
+}
+
 /** Parses validated build stages from raw YAML stages and paired chapters. */
 export const buildStagesOf = (
     base: string,
@@ -284,21 +334,21 @@ const parseBuildStage = (
     findings: HarnessFindingsPolicy,
 ): HarnessStageRecord | null => {
     const stageId = isRecord(stage) ? textOf(stage["id"]) : null
-    const e2e = isRecord(stage) ? stringsOf(stage["e2e"]) : null
+    const declared = isRecord(stage) ? stageE2eOf(stage["e2e"]) : null
     const stageTitle = isRecord(stage) ? localizedOf(stage["title"]) : null
     const stageSummary = isRecord(stage) ? localizedOf(stage["summary"]) : null
     if (
         stageId === null ||
         !HARNESS_ID.test(stageId) ||
-        e2e === null ||
-        e2e.length === 0 ||
+        declared === null ||
+        declared.ids.length === 0 ||
         stageTitle === null ||
         stageSummary === null
     ) {
         findings.add(
             `${base}/stages.yaml`,
             "HARNESS_BUILD_INVALID",
-            `stage ${String(position + 1)} needs an id, a title, a summary and e2e ids`,
+            `stage ${String(position + 1)} needs an id, a title, a summary and e2e ids (a title of one needs vi and en)`,
         )
         return null
     }
@@ -308,6 +358,7 @@ const parseBuildStage = (
         findings.add(`${base}/vi.md`, "HARNESS_STAGE_UNGUIDED", `stage ${stageId} has no chapter in the guide`)
         return null
     }
+    const { ids: e2e, titles } = declared
     const badE2e = e2e.filter((each) => !HARNESS_ID.test(each) || seenE2e.has(each))
     if (badE2e.length > 0) {
         findings.add(`${base}/stages.yaml`, "HARNESS_BUILD_INVALID", `e2e ids must be unique slugs: ${badE2e.join(", ")}`)
@@ -323,5 +374,13 @@ const parseBuildStage = (
             run: runBlocksOf(step.body),
         }
     })
-    return { id: stageId, order: position + 1, title: stageTitle, summary: stageSummary, e2e, steps }
+    return {
+        id: stageId,
+        order: position + 1,
+        title: stageTitle,
+        summary: stageSummary,
+        e2e,
+        ...(titles.length === 0 ? {} : { e2eTitles: titles }),
+        steps,
+    }
 }

@@ -1,8 +1,9 @@
-/** The tone of a state chip. */
-export type ChipTone = "success" | "accent" | "warning" | "neutral" | "muted"
+import type { InlineStatusState } from "@starci/grammar/common"
 
-/** One state chip: its words and its tone. */
-export type ChipView = { readonly label: string; readonly tone: ChipTone }
+/** The tone of a state chip. */
+
+/** One state chip: its words and its run state; without a state the words are not a chip. */
+export type ChipView = { readonly label: string; readonly state: InlineStatusState | undefined }
 
 /** One probe of the last run, already in words. */
 export type ProbeLineView = { readonly id: string; readonly text: string; readonly chip: ChipView }
@@ -46,7 +47,21 @@ export type ProjectDetailView = {
     readonly ci: ChipView
     readonly ciLine: string
     readonly deployedUrl: string
+    /** What is failing right now, in words; absent when nothing is. */
+    readonly broken?: BrokenView
+    /** The answer each closed row says. */
+    readonly summaries: SummariesView
 }
+
+/** The notice of a red CI run or a failed probe: what broke and what it costs, and whether the way out is to probe again. */
+export type BrokenView = {
+    readonly title: string
+    readonly description: string
+    readonly canProbeAgain: boolean
+}
+
+/** The closed rows of the page, each with its answer. */
+export type SummariesView = { readonly probes: string; readonly runs: string; readonly experience: string }
 
 type ProjectDetailLabelsConnectFlowItem = { readonly title: string; readonly note: string }
 
@@ -106,12 +121,43 @@ export type ProjectDetailLabels = {
     readonly connectNote: string
     readonly connectFlow: ReadonlyArray<ProjectDetailLabelsConnectFlowItem>
     readonly connectSteps: ReadonlyArray<string>
+    readonly change: string
+    /** The command that saves the first deployed address, while none is saved. */
+    readonly addAddress: string
+    /** The command that attaches the first repository, while the project has none. */
+    readonly attachRepo: string
+    /** The title of the editor and its save command, once a repository is attached. */
+    readonly changeRepo: string
+    readonly repoText: string
+    readonly repoField: string
+    readonly repoPlaceholder: string
+    readonly saveRepo: string
+    readonly saveRepoNeedsUrl: string
+    readonly repoNotGithub: string
+    /** The command that removes the attached repository, and the question asked before it. */
+    readonly removeRepo: string
+    readonly removeRepoTitle: string
+    readonly removeRepoText: string
+    readonly cancel: string
+    readonly notSaved: string
+    readonly probeRowTitle: string
+    readonly proofTitle: string
+    readonly openMilestone: string
+    readonly newSecretNotice: string
+    readonly flowTitle: string
+    readonly flowSummary: string
+    readonly layoutSummary: string
+    readonly detailsLabel: string
 }
 
 /** What the learner typed or was handed on the page, apart from the read. */
 export type ProjectDetailFields = {
     /** The deployed address in the field. */
     readonly deployed: string
+    /** The repository address in the field. */
+    readonly repo: string
+    /** The address last sent is not a GitHub repository; typing clears it. */
+    readonly isRepoRefused: boolean
     readonly secret: string | undefined
     readonly issueWords: string
     /** The active language, for the times of the runs. */
@@ -121,6 +167,7 @@ export type ProjectDetailFields = {
 /** Which commands of the page are running; each flag is the pending prop of its own button. */
 export type ProjectDetailBusy = {
     readonly isSaving: boolean
+    readonly isAttaching: boolean
     readonly isProbing: boolean
     readonly isSyncing: boolean
     readonly isRotating: boolean
@@ -146,3 +193,14 @@ export type DeployCardProps = CardProps & {
     readonly busy: ProjectDetailBusy
     readonly on: DeployCommands
 }
+
+/** The commands of the repository editor. */
+export type RepoCommands = {
+    readonly repo: (value: string) => void
+    /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
+    readonly saveRepo: () => boolean
+    readonly removeRepo: () => void
+}
+
+/** What the repository editor needs: the project, the words, the field, the busy flags and the commands. */
+export type RepoCardProps = Pick<DeployCardProps, "view" | "labels" | "fields" | "busy"> & { readonly on: RepoCommands }

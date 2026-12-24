@@ -1,0 +1,178 @@
+{
+  "mock": {
+    "MyPremium": {
+      "data": {
+        "myPremium": {
+          "isPremium": true,
+          "premiumUntil": "2027-06-01T00:00:00Z",
+          "lastRail": null
+        }
+      }
+    },
+    "CreateProject": {
+      "data": {
+        "createProject": {
+          "ciSecret": "mau-bi-mat-ci-chi-de-xem",
+          "project": {
+            "id": "p1",
+            "name": "booking-api",
+            "kind": "app",
+            "topic": "",
+            "language": "Go",
+            "stack": "Postgres",
+            "track": null,
+            "repoUrl": "https://github.com/minhan/booking-api",
+            "deployedUrl": "https://api.booking.minhan.dev",
+            "provedConceptCount": 5,
+            "conceptCount": 12,
+            "practisingConceptCount": 3,
+            "currentMilestoneId": "m2",
+            "doneMilestoneCount": 1,
+            "milestoneCount": 3,
+            "createdAt": "2026-11-02T10:00:00Z",
+            "milestones": [
+              {
+                "id": "m1",
+                "title": "Request và response",
+                "conceptCount": 4,
+                "provedCount": 4,
+                "state": "done",
+                "locked": false
+              },
+              {
+                "id": "m2",
+                "title": "Không trừ tiền hai lần",
+                "conceptCount": 4,
+                "provedCount": 1,
+                "state": "in-progress",
+                "locked": false
+              },
+              {
+                "id": "m3",
+                "title": "Chịu tải",
+                "conceptCount": 4,
+                "provedCount": 0,
+                "state": "todo",
+                "locked": false
+              }
+            ],
+            "lastCiRun": {
+              "runId": "r1",
+              "commit": "9f2c1ab",
+              "passed": false,
+              "at": "2026-12-22T02:40:00Z"
+            },
+            "lastProbeRun": {
+              "runId": "pr1",
+              "url": "https://api.booking.minhan.dev",
+              "passed": false,
+              "at": "2026-12-21T09:00:00Z",
+              "results": [
+                {
+                  "probeId": "health",
+                  "conceptId": "health-probe",
+                  "passed": true,
+                  "reason": "ok",
+                  "facts": []
+                },
+                {
+                  "probeId": "replay",
+                  "conceptId": "idempotency",
+                  "passed": false,
+                  "reason": "many-created",
+                  "facts": [
+                    {
+                      "key": "created",
+                      "value": "2"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "UpdateProject": {
+      "data": {
+        "updateProject": {
+          "id": "p1",
+          "name": "booking-api",
+          "kind": "app",
+          "topic": "",
+          "language": "Go",
+          "stack": "Postgres",
+          "track": null,
+          "repoUrl": "https://github.com/minhan/booking-api",
+          "deployedUrl": "https://api.booking.minhan.dev",
+          "provedConceptCount": 5,
+          "conceptCount": 12,
+          "practisingConceptCount": 3,
+          "currentMilestoneId": "m2",
+          "doneMilestoneCount": 1,
+          "milestoneCount": 3,
+          "createdAt": "2026-11-02T10:00:00Z",
+          "milestones": [
+            {
+              "id": "m1",
+              "title": "Request và response",
+              "conceptCount": 4,
+              "provedCount": 4,
+              "state": "done",
+              "locked": false
+            },
+            {
+              "id": "m2",
+              "title": "Không trừ tiền hai lần",
+              "conceptCount": 4,
+              "provedCount": 1,
+              "state": "in-progress",
+              "locked": false
+            },
+            {
+              "id": "m3",
+              "title": "Chịu tải",
+              "conceptCount": 4,
+              "provedCount": 0,
+              "state": "todo",
+              "locked": false
+            }
+          ],
+          "lastCiRun": {
+            "runId": "r1",
+            "commit": "9f2c1ab",
+            "passed": false,
+            "at": "2026-12-22T02:40:00Z"
+          },
+          "lastProbeRun": {
+            "runId": "pr1",
+            "url": "https://api.booking.minhan.dev",
+            "passed": false,
+            "at": "2026-12-21T09:00:00Z",
+            "results": [
+              {
+                "probeId": "health",
+                "conceptId": "health-probe",
+                "passed": true,
+                "reason": "ok",
+                "facts": []
+              },
+              {
+                "probeId": "replay",
+                "conceptId": "idempotency",
+                "passed": false,
+                "reason": "many-created",
+                "facts": [
+                  {
+                    "key": "created",
+                    "value": "2"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

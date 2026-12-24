@@ -1,6 +1,6 @@
 "use client"
 
-import { useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import type { CourseAuditLabels, CourseIntroLabels, CoursePatternLabels, CourseProductionLabels } from "@starci-next/ui"
 import { useCourseArchitectureLabels, type CourseArchitecturePageLabels } from "./useCourseArchitectureLabels"
 import { useCourseNarrationWords } from "./useCourseNarrationWords"
@@ -25,9 +25,10 @@ export type CoursePageLabels = {
 }
 
 type LessonTranslator = ReturnType<typeof useTranslations<"app.courseLesson">>
+type DayWords = (iso: string) => string
 type NarrationWords = ReturnType<typeof useCourseNarrationWords>
 
-const auditSectionOf = (t: LessonTranslator): CoursePageLabelsAudit => ({
+const auditSectionOf = (t: LessonTranslator, day: DayWords): CoursePageLabelsAudit => ({
     labels: {
         emptyTitle: t("audit.emptyTitle"),
         emptyText: t("audit.emptyText"),
@@ -56,6 +57,7 @@ const auditSectionOf = (t: LessonTranslator): CoursePageLabelsAudit => ({
         topTitle: t("audit.topTitle"),
         allTitle: t("audit.allTitle"),
         findingsEmpty: t("audit.findingsEmpty"),
+        findingsCount: (count) => t("audit.findingsCount", { count }),
         whyLabel: t("audit.whyLabel"),
         fixLabel: t("audit.fixLabel"),
     },
@@ -82,6 +84,7 @@ const auditSectionOf = (t: LessonTranslator): CoursePageLabelsAudit => ({
             casesLow: t("audit.rail.casesLow"),
             mechanical: t("audit.rail.mechanical"),
             checked: t("audit.rail.checked"),
+            day,
             readerTitle: t("audit.rail.readerTitle"),
             prerequisitesTitle: t("audit.rail.prerequisitesTitle"),
         },
@@ -129,6 +132,7 @@ const patternSectionOf = (t: LessonTranslator, narration: NarrationWords): Cours
         englishNote: t("pattern.englishNote"),
         stepsEmpty: t("pattern.stepsEmpty"),
         answerTitle: t("pattern.answerTitle"),
+        answerOpenTitle: t("pattern.answerOpenTitle"),
         didLabel: t("pattern.didLabel"),
         gainLabel: t("pattern.gainLabel"),
         lockedNote: t("pattern.lockedNote"),
@@ -144,12 +148,13 @@ const patternSectionOf = (t: LessonTranslator, narration: NarrationWords): Cours
     },
 })
 
-const productionSectionOf = (t: LessonTranslator): CoursePageLabelsProduction => ({
+const productionSectionOf = (t: LessonTranslator, day: DayWords): CoursePageLabelsProduction => ({
     labels: {
         title: t("production.title"),
         lead: t("production.lead"),
         standardTitle: t("production.standardTitle"),
         soon: t("production.soon"),
+        variantsLabel: t("production.variantsLabel"),
         stackLabel: t("production.stackLabel"),
         libsLabel: t("production.libsLabel"),
         commandLabel: t("production.commandLabel"),
@@ -163,21 +168,27 @@ const productionSectionOf = (t: LessonTranslator): CoursePageLabelsProduction =>
         copyFailed: t("copy.failed"),
     },
     words: {
-        repoMeta: (lang, checked) => t("production.repoMeta", { lang, checked: checked ?? "none" }),
-        referenceMeta: (checked) => t("production.referenceMeta", { checked }),
+        repoMeta: (lang, checked) => t("production.repoMeta", { lang, checked: checked === undefined ? "none" : day(checked) }),
+        referenceMeta: (checked) => t("production.referenceMeta", { checked: day(checked) }),
     },
 })
 
 /** Resolves every word of the intro page, of the recap page (page 6), of the gift repos of the submit page and of the Audit tab once. */
 export const useCoursePageLabels = (): CoursePageLabels => {
     const t = useTranslations("app.courseLesson")
+    const format = useFormatter()
+    // A record's day has no hour, so it is read in UTC: the reader's own zone would move it to the day before.
+    const day: DayWords = (iso) => {
+        const date = new Date(iso)
+        return Number.isNaN(date.getTime()) ? iso : format.dateTime(date, { dateStyle: "medium", timeZone: "UTC" })
+    }
     const architecture = useCourseArchitectureLabels()
     const narration = useCourseNarrationWords()
     return {
         architecture,
-        audit: auditSectionOf(t),
+        audit: auditSectionOf(t, day),
         intro: introSectionOf(t, narration),
         pattern: patternSectionOf(t, narration),
-        production: productionSectionOf(t),
+        production: productionSectionOf(t, day),
     }
 }

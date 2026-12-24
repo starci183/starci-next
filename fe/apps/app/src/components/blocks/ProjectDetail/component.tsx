@@ -1,25 +1,28 @@
-import { Badge, Button, Grid, Page, Stack, type PageHeaderContent } from "@starci/grammar/common"
 import {
-    ConnectPanel,
-    DeployCard,
-    ExperienceCard,
-    MilestonesCard,
-    MissingNotice,
-    ProbesCard,
-    ProjectAside,
-    ProjectStatus,
-    RunsCard,
-    SlotView,
-} from "@starci-next/ui"
+    Accordion,
+    Alert,
+    Button,
+    DescriptionList,
+    EmptyNotice,
+    Input,
+    Link,
+    Page,
+    Section,
+    Stack,
+    Stepper,
+    type AccordionItem,
+    type PageHeaderContent,
+    type StepperStepState,
+} from "@starci/grammar/common"
+import { MilestonesCard, ProjectAside, ProjectStatus, ProjectsGlyph, RunsCard, SlotView, StateMark } from "@starci-next/ui"
 import {
     slotFrameOf,
-    type DataSlot,
-    type ProjectDetailBusy,
-    type ProjectDetailFields,
-    type ProjectDetailLabels,
     type ProjectDetailView,
-    type SlotLabels,
+    type ProjectDetailBaseProps,
+    type ProjectDetailPartProps,
 } from "@/modules/types"
+
+export type { ProjectDetailBaseProps } from "@/modules/types"
 
 /** Blank text of the width the skeleton needs: non-breaking spaces carry no readable word into the page or the accessibility tree. */
 const blank = (width: number): string => " ".repeat(width)
@@ -28,104 +31,200 @@ const blank = (width: number): string => " ".repeat(width)
 export const PROJECT_DETAIL_PLACEHOLDER: ProjectDetailView = {
     title: blank(10),
     meta: `${blank(8)} · ${blank(8)}`,
-    state: { label: blank(6), tone: "muted" },
-    repo: "",
-    repoLabel: "",
+    state: { label: blank(6), state: undefined },
+    repo: blank(24),
+    repoLabel: blank(16),
     milestones: [1, 2, 3].map((index) => ({
         id: `placeholder-${index}`,
         title: blank(10),
         meta: blank(8),
         percent: 0,
-        chip: { label: blank(6), tone: "muted" as const },
+        chip: { label: blank(6), state: undefined },
         href: "",
     })),
     runs: [1, 2].map((index) => ({
         id: `placeholder-${index}`,
         kind: blank(8),
         detail: blank(12),
-        verdict: { label: blank(6), tone: "muted" as const },
+        verdict: { label: blank(6), state: undefined },
         at: "",
     })),
     experience: [1, 2, 3].map((index) => ({ id: `placeholder-${index}`, title: blank(10), count: 0 })),
     probes: [],
-    ci: { label: blank(6), tone: "muted" },
+    ci: { label: blank(6), state: undefined },
     ciLine: blank(12),
-    deployedUrl: "",
+    deployedUrl: blank(20),
+    summaries: { probes: blank(8), runs: blank(12), experience: blank(10) },
 }
 
-/** The commands of the page. */
-export type ProjectDetailCommands = {
-    readonly retry: () => void
-    readonly deployed: (value: string) => void
-    readonly saveDeployed: () => void
-    readonly runProbes: () => void
-    readonly sync: () => void
-    readonly rotate: () => void
-}
+/** The milestone to work on: the first one with a way in that is not finished. */
+const currentMilestoneOf = (view: ProjectDetailView) =>
+    view.milestones.find((row) => row.href !== "" && row.chip.state !== "done")
 
-interface ProjectDetailData {
-    readonly slot: DataSlot<ProjectDetailView>
-    readonly placeholder: ProjectDetailView
-    readonly slotLabels: SlotLabels
-    readonly labels: ProjectDetailLabels
-    readonly fields: ProjectDetailFields
-    readonly busy: ProjectDetailBusy
-    readonly isNotFound: boolean
-    readonly staticsBaseUrl: string
-}
-
-/** Props for {@link ProjectDetailBase}. */
-export type ProjectDetailBaseProps = {
-    readonly props: ProjectDetailData
-    readonly on: ProjectDetailCommands
-}
-
-/** What the cards of the well need: the project, the words, the fields, the busy flags and the commands. */
-type WellCardsProps = {
-    readonly view: ProjectDetailView
-    readonly isLoading: boolean
-    readonly props: ProjectDetailBaseProps["props"]
-    readonly on: ProjectDetailCommands
-}
-
-/** The cards of the well, drawn once for the settled project or its placeholder. */
-const WellCards = (props: WellCardsProps) => {
-    const card = { view: props.view, labels: props.props.labels, isLoading: props.isLoading }
+/** What is wrong now, on top: a refused command, the secret handed once, and the red run or probe with its one way out. */
+const Attention = (props: ProjectDetailPartProps) => {
+    const { labels, fields, busy } = props.props
+    const { broken } = props.view
+    const current = currentMilestoneOf(props.view)
+    if (broken === undefined && fields.issueWords === "" && fields.secret === undefined) return null
+    const probeAgain = {
+        label: busy.isProbing ? labels.runningProbes : labels.runProbes,
+        onAction: props.on.runProbes,
+    }
+    const openCurrent = current === undefined ? undefined : { label: labels.openMilestone, href: current.href }
+    const action = broken?.canProbeAgain === true ? probeAgain : openCurrent
+    const way = action === undefined ? {} : { action }
     return (
-        <>
-            <ProbesCard
-                rows={props.view.probes}
-                label={card.labels.probesTitle}
-                emptyLabel={card.labels.runsEmpty}
-                isLoading={props.isLoading}
-            />
-            <RunsCard {...card} locale={props.props.fields.locale} />
-            <ExperienceCard rows={props.view.experience} labels={card.labels} isLoading={props.isLoading} />
-            <DeployCard {...card} fields={props.props.fields} busy={props.props.busy} on={props.on} />
-        </>
+        <Stack gap="row">
+            {fields.issueWords === "" ? null : <Alert tone="negative" title={fields.issueWords} />}
+            {fields.secret === undefined ? null : (
+                <Stack gap="inline">
+                    <Alert tone="informative" title={labels.newSecretNotice} />
+                    <Input
+                        id="project-new-secret"
+                        name="secret"
+                        label={labels.newSecret}
+                        kind="text"
+                        value={fields.secret}
+                        isReadOnly
+                        isCopyable
+                        copyLabel={labels.copy}
+                        copiedLabel={labels.copied}
+                    />
+                </Stack>
+            )}
+            {broken === undefined ? null : (
+                <Alert
+                    tone="negative"
+                    title={broken.title}
+                    description={broken.description}
+                    {...way}
+                />
+            )}
+        </Stack>
     )
 }
 
-/** The top of the page: the milestone track, the four status tiles and, until a signed run exists, the connect flow. */
-const Top = (props: WellCardsProps) => {
-    const card = { view: props.view, labels: props.props.labels, isLoading: props.isLoading }
+/** The step a step of the connect checklist takes: the repo is the first, the first signed run the last; the first not done is the current one. */
+const stepStateOf = (index: number, done: number): StepperStepState => {
+    if (index < done) return "complete"
+    return index === done ? "current" : "upcoming"
+}
+
+/** A project with no signed run yet: the four steps to the first one, the one the learner is on marked. The secret is in the rows below. */
+const Connect = (props: ProjectDetailPartProps) => {
+    const { labels } = props.props
+    const done = props.view.repo === "" ? 0 : 2
+    return (
+        <Section title={labels.connectTitle} headingLevel={2} caption={labels.connectNote}>
+            <Stepper
+                label={labels.connectTitle}
+                currentStepId={`step-${done}`}
+                steps={labels.connectSteps.map((label, index) => ({
+                    id: `step-${index}`,
+                    label,
+                    state: stepStateOf(index, done),
+                }))}
+            />
+        </Section>
+    )
+}
+
+/** What only supports the project, each row closed and saying its answer. */
+const Details = (props: ProjectDetailPartProps) => {
+    const { labels, fields } = props.props
+    const { view } = props
+    const answer = view.summaries
+    const items: ReadonlyArray<AccordionItem> = [
+        {
+            id: "probes",
+            title: labels.probesTitle,
+            summary: answer.probes,
+            content: (
+                <Section ariaLabel={labels.probesTitle}>
+                    <DescriptionList
+                        layout="stacked"
+                        items={view.probes.map((probe) => ({ id: probe.id, term: <StateMark state={probe.chip.state} label={probe.chip.label} />, description: probe.text }))}
+                    />
+                </Section>
+            ),
+        },
+        {
+            id: "runs",
+            title: labels.runsTitle,
+            summary: answer.runs,
+            content: <RunsCard view={view} labels={labels} locale={fields.locale} />,
+        },
+        {
+            id: "experience",
+            title: labels.expTitle,
+            summary: answer.experience,
+            content: (
+                <Section ariaLabel={labels.expTitle}>
+                    <DescriptionList
+                        items={view.experience.map((row) => ({ id: row.id, term: row.title, description: row.count }))}
+                    />
+                    <Link variant="head" href={labels.experienceHref}>
+                        {labels.expLink}
+                    </Link>
+                </Section>
+            ),
+        },
+        {
+            id: "flow",
+            title: labels.flowTitle,
+            summary: labels.flowSummary,
+            content: (
+                <Section ariaLabel={labels.flowTitle}>
+                    <DescriptionList
+                        layout="stacked"
+                        items={labels.connectFlow.map((box) => ({ id: box.title, term: box.title, description: box.note }))}
+                    />
+                </Section>
+            ),
+        },
+        {
+            id: "layout",
+            title: labels.layoutTitle,
+            summary: labels.layoutSummary,
+            content: <ProjectAside labels={labels} />,
+        },
+    ]
+    return <Accordion label={labels.detailsLabel} items={view.probes.length === 0 ? items.slice(1) : items} />
+}
+
+/** The body also draws the skeleton of the parts that have one. */
+type BodyProps = ProjectDetailPartProps & { readonly isLoading: boolean }
+
+/** The page body for a settled project or its placeholder: what is wrong, the milestones, the proof and the closed rows. */
+const Body = (props: BodyProps) => {
+    const { labels } = props.props
+    const isUnconnected = !props.isLoading && props.view.ci.state === undefined
     return (
         <Stack gap="region">
+            <Attention {...props} />
+            {isUnconnected ? <Connect {...props} /> : null}
             <MilestonesCard
                 rows={props.view.milestones}
-                label={card.labels.milestones}
-                emptyLabel={card.labels.emptyMilestones}
+                label={labels.milestones}
+                emptyLabel={labels.emptyMilestones}
                 isLoading={props.isLoading}
-                staticsBaseUrl={props.props.staticsBaseUrl}
             />
-            <ProjectStatus {...card} fields={props.props.fields} busy={props.props.busy} on={props.on} />
-            {props.view.ci.tone === "muted" ? <ConnectPanel {...card} /> : null}
+            <ProjectStatus
+                view={props.view}
+                labels={labels}
+                isLoading={props.isLoading}
+                fields={props.props.fields}
+                busy={props.props.busy}
+                on={props.on}
+            />
+            <Details {...props} />
         </Stack>
     )
 }
 
 /** The band of the page: the trail, and for a settled project its state chip, repo line and the one command. */
-const headerOf = (props: ProjectDetailBaseProps, view: ProjectDetailView | undefined): PageHeaderContent => {
+const headerOf = (props: ProjectDetailBaseProps, view?: ProjectDetailView, loading = false): PageHeaderContent => {
     const { labels, busy } = props.props
     const trail = [{ id: "projects", label: labels.pageTitle, href: labels.pageHref }]
     if (view === undefined) {
@@ -133,13 +232,12 @@ const headerOf = (props: ProjectDetailBaseProps, view: ProjectDetailView | undef
     }
     return {
         title: view.title,
-        breadcrumbs: { label: labels.breadcrumbs, items: [...trail, { id: "project", label: view.title }] },
+        breadcrumbs: {
+            label: labels.breadcrumbs,
+            items: [...trail, { id: "project", ...(loading ? { label: "", isLoading: true as const } : { label: view.title }) }],
+        },
         meta: view.meta,
-        status: (
-            <Badge isDot tone={view.state.tone}>
-                {view.state.label}
-            </Badge>
-        ),
+        status: <StateMark state={view.state.state} label={view.state.label} />,
         actions: (
             <Button variant="border" isPending={busy.isSyncing} onPress={props.on.sync}>
                 {busy.isSyncing ? labels.syncing : labels.sync}
@@ -148,49 +246,53 @@ const headerOf = (props: ProjectDetailBaseProps, view: ProjectDetailView | undef
     }
 }
 
-/** Draws one project: the band with the trail, state and commands, then the well of cards beside the aside pane. */
+/**
+ * Draws one project in one column of reading width: the header with the trail, state and sync command, what is wrong, the milestones,
+ * the proof and the closed rows of support. A project that is not there keeps a title and says so with the way back.
+ */
 export const ProjectDetailBase = (props: ProjectDetailBaseProps) => {
-    const { labels, slot } = props.props
+    const { labels, slot, placeholder, slotLabels } = props.props
     if (props.props.isNotFound) {
         return (
-            <Page>
-                <MissingNotice
+            <Page measure="reading" header={headerOf(props)}>
+                <EmptyNotice
+                    scope="page"
+                    isError
+                    reason="missing"
+                    media={{ icon: ProjectsGlyph }}
                     message={labels.notFound}
                     description={labels.notFoundText}
-                    backLabel={labels.back}
-                    backHref={labels.pageHref}
+                    secondary={{ label: labels.back, href: labels.pageHref }}
                 />
             </Page>
         )
     }
-    const { placeholder, slotLabels } = props.props
     const { isLoading, header } = slotFrameOf(slot, placeholder, {
-        header: (settled) => headerOf(props, settled),
-        headerFallback: headerOf(props, undefined),
+        header: (settled, loading) => headerOf(props, settled, loading),
+        headerFallback: headerOf(props),
     })
-    const renderDetail = (settled: ProjectDetailView, loading: boolean) => (
-        <Stack gap="region">
-            <Top view={settled} isLoading={loading} props={props.props} on={props.on} />
-            <Grid
-                kind="main-rail"
-                primary={
-                    <Stack gap="region">
-                        <WellCards view={settled} isLoading={loading} props={props.props} on={props.on} />
-                    </Stack>
-                }
-                rail={<ProjectAside view={settled} labels={labels} isLoading={loading} />}
-            />
-        </Stack>
-    )
     return (
-        <Page header={header} isLoading={isLoading}>
-            <SlotView<ProjectDetailView>
-                labels={slotLabels}
-                placeholder={placeholder}
-                slot={slot}
-                onRetry={props.on.retry}
-                render={renderDetail}
-            />
+        <Page measure="reading" header={header} isLoading={isLoading}>
+            {"isError" in slot ? (
+                <EmptyNotice
+                    scope="page"
+                    isError
+                    reason={slot.reason ?? "failed"}
+                    message={slotLabels.error}
+                    actionLabel={slotLabels.retry}
+                    onAction={props.on.retry}
+                />
+            ) : (
+                <SlotView<ProjectDetailView>
+                    labels={slotLabels}
+                    placeholder={placeholder}
+                    slot={slot}
+                    onRetry={props.on.retry}
+                    render={(settled, loading) => (
+                        <Body view={settled} isLoading={loading} props={props.props} on={props.on} />
+                    )}
+                />
+            )}
         </Page>
     )
 }

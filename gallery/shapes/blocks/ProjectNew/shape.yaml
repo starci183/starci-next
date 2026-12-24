@@ -1,0 +1,115 @@
+schema: 2
+kind: block
+title: Tạo dự án
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectNew
+at: /projects/new
+parts:
+  header:
+    title: đường dẫn Dự án, tiêu đề, mô tả
+  name-field:
+    title: ô tên dự án
+  kind-choice:
+    title: "chọn loại: Ứng dụng hoặc Agent"
+  repo-field:
+    title: ô repo GitHub
+  repo-error:
+    title: câu báo cần repo GitHub ngay dưới ô repo
+  deploy-field:
+    title: ô địa chỉ deploy kèm gợi ý
+  submit:
+    title: nút Tạo dự án (khoá khi chưa có tên, kèm lý do)
+  cancel:
+    title: nút Huỷ
+  commands:
+    title: hàng đóng lệnh chạy trong repo (mở ra có terminal)
+  agent-tool:
+    title: chọn công cụ agent
+  secret-note:
+    title: lời bí mật chỉ hiện một lần
+  secret-field:
+    title: ô bí mật CI có nút sao chép
+  open-project:
+    title: nút chính Mở dự án
+  terminal:
+    title: terminal lệnh và câu StarCi không áp kiến trúc
+  header-created:
+    title: đường dẫn Dự án và tiêu đề, không còn lời dặn điền biểu mẫu
+shapes:
+  form:
+    title: Biểu mẫu ứng dụng
+    has:
+      - header
+      - name-field
+      - kind-choice
+      - repo-field
+      - deploy-field
+      - submit
+      - cancel
+      - commands
+    loading: false
+    data: projects/project-new-form
+  form-agent:
+    title: Biểu mẫu agent
+    has:
+      - header
+      - name-field
+      - kind-choice
+      - repo-field
+      - deploy-field
+      - submit
+      - cancel
+      - commands
+      - agent-tool
+    data: projects/project-new-form-agent
+  repo-refused:
+    title: Không phải repo GitHub, báo ngay dưới ô
+    has:
+      - header
+      - name-field
+      - kind-choice
+      - repo-field
+      - repo-error
+      - deploy-field
+      - submit
+      - cancel
+      - commands
+    data: projects/project-new-form-repo-refused
+  created:
+    title: Vừa tạo xong
+    has:
+      - header-created
+      - secret-note
+      - secret-field
+      - open-project
+      - terminal
+    data: projects/project-new-created
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:57:30.759Z
+      shots:
+        form.1440: 8695f8340714c68e4145e264026c843ec94712c6567d085d0322e530715ce378
+        form.390: 0df17bd0757bcb8b28563286aa6d63b26ca436a83b25294c74580b5bc32a0734
+        form-agent.1440: 86eadfebe6f05f7cd9cd80892c92141842b9a63122896e07baba6365830c7930
+        form-agent.390: 8f9c46d5fbabdcfc033fdcf1a4ede6210c3281f2f0603d71817251861808ff50
+        repo-refused.1440: 8f95befee09473e537f2be438ba5023728d48d311410e1b305842d1ac98fbba1
+        repo-refused.390: d81401efc8d472643cfc8e14946b9747672ad82cfa489ace95b9587fb117a84d
+        created.1440: 6828fd1ebf25b98cb6757cd0784cc201f5b14667244d443103135b8b2036a6e2
+        created.390: 93753b98e08a3d94ec8cbacfc022d2ff9173b0632868c5f7dafa9d10ec3ba0ab
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:42.453Z
+      shots:
+        form.1440: ff8de6379ceab631585474042c272e137775d09a6611831db5cb96756a12677f
+        form.390: d556401690933894c604c2b803620acc8aee6f88f58420dd42789d612c62f721
+        form-agent.1440: 8f317afe2cb65e2b0c8311c45c1cb7d58a6ca4eca3623d24935952db51cc78be
+        form-agent.390: d9265407ba039e556c82682bc297e782463783dc08a68740d87c6663f686b10f
+        repo-refused.1440: 0ebc62dccb897ee1c34a9a98383a92e86b30c6fc53d4df95f20576b61dd5094c
+        repo-refused.390: 1d0e2890524d7529bfabceb05d4402f6be80809710e10259124cd3a9638f054d
+        created.1440: 7491ec04cf834e7d5f951f6f9e2cdeca949b742b88178854aeec80d72cbff3ef
+        created.390: 8c38cc8da38fc3095e493bf6e578c1ebd70beb8b881bd094fd8a79a5754469ea
+      findings: []

@@ -117,8 +117,6 @@ type CourseArchitectureWordsRail = {
         readonly serviceLine: (params: ParamsInput3) => string
         /** ` · dung Redis`, appended when the service uses a dependency. */
         readonly uses: (names: string) => string
-        /** `Chay 2 ca happy path voi code nay`. */
-        readonly caption: (happy: number) => string
     }
 
 /** The words of the Architecture page that depend on the record (lessons.md §7, §8: Vietnamese sentences, English engineering terms). */
@@ -171,6 +169,8 @@ type CourseAuditWordsRail = {
         readonly casesLow: string
         readonly mechanical: string
         readonly checked: string
+        /** A record's day in the learner's language. */
+        readonly day: (iso: string) => string
         readonly readerTitle: string
         readonly prerequisitesTitle: string
     }

@@ -1,0 +1,172 @@
+{
+  "actions": [
+    {
+      "click": "button:has-text('Nhận kinh nghiệm') >> nth=0"
+    }
+  ],
+  "mock": {
+    "ClaimPracticeExperience": {
+      "errors": [
+        {
+          "message": "x",
+          "extensions": {
+            "code": "FAILED"
+          }
+        }
+      ],
+      "data": null
+    },
+    "MyExperience": {
+      "data": {
+        "myExperience": {
+          "hiringMinVerified": 3,
+          "items": [
+            {
+              "itemId": "00000000-0000-4000-8000-000000000001",
+              "state": "verified",
+              "part": "essentials",
+              "subject": "Idempotency trong thanh toán",
+              "line": {
+                "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
+                "en": "Prevented double charges with an idempotency key"
+              },
+              "draftLine": {
+                "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
+                "en": "Prevented double charges with an idempotency key"
+              },
+              "shownPublicly": true,
+              "signature": {
+                "role": "TEACHER",
+                "signedAt": "2026-12-12T09:00:00Z"
+              },
+              "returnNote": null,
+              "grade": null,
+              "defenseQuestions": [],
+              "evidence": [
+                {
+                  "kind": "signed-ci"
+                }
+              ],
+              "verificationCode": "AB12-CD34-EF51",
+              "dueAt": null,
+              "revokedAt": null,
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "subjectLabel": null
+            },
+            {
+              "itemId": "00000000-0000-4000-8000-000000000002",
+              "state": "returned",
+              "part": "essentials",
+              "subject": "Idempotency trong thanh toán",
+              "line": {
+                "vi": "Hàng đợi gửi lại chịu tải cao",
+                "en": "Built a retry queue that holds up under high load"
+              },
+              "draftLine": {
+                "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
+                "en": "Prevented double charges with an idempotency key"
+              },
+              "shownPublicly": false,
+              "signature": null,
+              "returnNote": "Dòng CV nói chịu tải cao nhưng probe chỉ thử 50 request.",
+              "grade": null,
+              "defenseQuestions": [],
+              "evidence": [
+                {
+                  "kind": "signed-ci"
+                }
+              ],
+              "verificationCode": "AB12-CD34-EF52",
+              "dueAt": null,
+              "revokedAt": null,
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "subjectLabel": null
+            },
+            {
+              "itemId": "00000000-0000-4000-8000-000000000003",
+              "state": "ai-graded",
+              "part": "essentials",
+              "subject": "Idempotency trong thanh toán",
+              "line": null,
+              "draftLine": {
+                "vi": "Khoá phân tán với Redis cho đơn hàng",
+                "en": "Used a Redis distributed lock to serialise order processing"
+              },
+              "shownPublicly": false,
+              "signature": null,
+              "returnNote": null,
+              "grade": null,
+              "defenseQuestions": [],
+              "evidence": [
+                {
+                  "kind": "signed-ci"
+                }
+              ],
+              "verificationCode": "AB12-CD34-EF53",
+              "dueAt": null,
+              "revokedAt": null,
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "subjectLabel": null
+            },
+            {
+              "itemId": "00000000-0000-4000-8000-000000000004",
+              "state": "pending-review",
+              "part": "essentials",
+              "subject": "Idempotency trong thanh toán",
+              "line": {
+                "vi": "Giới hạn tốc độ theo khách hàng",
+                "en": "Rate limited requests per customer"
+              },
+              "draftLine": {
+                "vi": "Chặn trừ tiền hai lần bằng khoá idempotency",
+                "en": "Prevented double charges with an idempotency key"
+              },
+              "shownPublicly": false,
+              "signature": null,
+              "returnNote": null,
+              "grade": null,
+              "defenseQuestions": [],
+              "evidence": [
+                {
+                  "kind": "signed-ci"
+                }
+              ],
+              "verificationCode": "AB12-CD34-EF54",
+              "dueAt": "2026-12-24T09:00:00Z",
+              "revokedAt": null,
+              "updatedAt": "2026-12-18T09:00:00Z",
+              "subjectLabel": null
+            }
+          ]
+        }
+      }
+    }
+  },
+  "patch": {
+    "LearnerProgress": [
+      [
+        "data.learnerProgress.practice.patterns",
+        [
+          {
+            "patternId": "00000000-0000-4000-8000-0000000000a1",
+            "title": "Idempotency trong thanh toán",
+            "acceptedCount": 3,
+            "problemCount": 3
+          },
+          {
+            "patternId": "00000000-0000-4000-8000-0000000000a2",
+            "title": "Khoá phân tán với Redis",
+            "acceptedCount": 5,
+            "problemCount": 5
+          },
+          {
+            "patternId": "00000000-0000-4000-8000-0000000000a3",
+            "title": "Hàng đợi và gửi lại",
+            "acceptedCount": 7,
+            "problemCount": 7
+          }
+        ]
+      ]
+    ]
+  }
+}

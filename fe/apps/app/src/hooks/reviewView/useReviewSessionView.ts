@@ -1,7 +1,7 @@
 "use client"
 
 import { useDocumentTitle } from "@/hooks/title"
-import { useSlotLabels } from "@/hooks/slot"
+import { slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import type { DataSlot, ReviewGradeButton, ReviewSessionLabels, ReviewSessionScreen, SlotLabels } from "@/modules/types"
 import { itemScreenOf, summaryOf } from "./reviewView.shared"
 import {
@@ -30,6 +30,10 @@ export type ReviewSessionViewState = {
     readonly reload: () => void
 }
 
+/** A read that failed, with why (offline, gone, forbidden or failed). */
+const failedSlotOf = (error: unknown): DataSlot<ReviewSessionScreen> =>
+    slotOfSwr<ReviewSessionScreen>({ data: undefined, error, isLoading: false })
+
 /** What the body of the session shows: the read states first, then the item, the locked notice or the summary. */
 const slotOf = (
     session: ReviewSessionState,
@@ -37,10 +41,10 @@ const slotOf = (
     words: ReviewWords,
     reviewCount: number,
 ): DataSlot<ReviewSessionScreen> => {
-    if (session.today.error !== undefined) return { isError: true }
+    if (session.today.error !== undefined) return failedSlotOf(session.today.error)
     if (session.data === undefined) return { isLoading: true }
     if (session.isDone) return session.total === 0 ? { isEmpty: true } : { items: summaryOf(session.tally, words) }
-    if (card.item.error !== undefined) return { isError: true }
+    if (card.item.error !== undefined) return failedSlotOf(card.item.error)
     return card.item.data === undefined
         ? { isLoading: true }
         : { items: itemScreenOf(card.item.data, card, reviewCount, words) }
@@ -59,7 +63,10 @@ export const useReviewSessionView = (): ReviewSessionViewState => {
     const words = useReviewWords()
     const session = useReviewSession()
     const card = useReviewCard({ itemId: session.itemId, step: session.step, onGraded: session.onGraded })
-    const slotLabels = useSlotLabels()(words.t("session.emptyTitle"))
+    const slotLabels = useSlotLabels()(words.t("session.emptyTitle"), {
+        title: words.t("session.loadFailedTitle"),
+        text: words.t("session.loadFailedText"),
+    })
     useDocumentTitle(words.t("session.pageTitle"))
     const progressText = progressTextOf(session, words)
     const reviewCount = session.data?.items.find((each) => each.itemId === session.itemId)?.reviewCount ?? 0

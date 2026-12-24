@@ -26,7 +26,7 @@ export type HarnessPartRowView = {
     readonly description: string
     /** The chips of what the part holds, joined into one line. */
     readonly topics: string
-    /** Where the learner stands in the part, in words. */
+    /** How much the part holds, in words; empty when the ribbon of figures already says where the learner stands. */
     readonly progress: string
     readonly isDone: boolean
     readonly href: string
@@ -49,6 +49,7 @@ export type HarnessHubView = {
 export type HarnessHubLabels = {
     readonly figuresLabel: string
     readonly partsTitle: string
+    readonly partDone: string
     readonly toolTitle: string
     readonly toolDescription: string
     readonly empty: string
@@ -81,7 +82,7 @@ export type HarnessHubScreen = {
 
 /** The same-shape hub the skeleton draws while the first read runs. */
 const HARNESS_HUB_PLACEHOLDER: HarnessHubView = {
-    figures: [1, 2, 3, 4].map((n) => ({ id: `f${n}`, term: "", value: "" })),
+    figures: [1, 2, 3].map((n) => ({ id: `f${n}`, term: "", value: "" })),
     parts: HARNESS_PARTS.map((id, index) => ({
         id,
         title: "",
@@ -123,7 +124,6 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
             figures: [
                 { id: "builds", term: t("figures.builds"), value: `${build?.done ?? 0} / ${build?.total ?? 0}` },
                 { id: "practising", term: t("figures.practising"), value: String(build?.practising ?? 0) },
-                { id: "proved", term: t("figures.proved"), value: String(build?.proved ?? 0) },
                 { id: "checks", term: t("figures.checks"), value: `${use?.done ?? 0} / ${use?.total ?? 0}` },
             ],
             parts: hub.map((each) =>
@@ -131,7 +131,7 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
                     each,
                     each.key === "docs"
                         ? t("parts.docs.progress", { count: each.total })
-                        : t(`parts.${each.key}.progress`, { done: each.done, total: each.total }),
+                        : "",
                     t(`parts.${each.key}.topics`),
                 ),
             ),
@@ -143,7 +143,7 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
             slot,
             placeholder: {
                 ...HARNESS_HUB_PLACEHOLDER,
-                figures: (["builds", "practising", "proved", "checks"] as const).map((id) => ({
+                figures: (["builds", "practising", "checks"] as const).map((id) => ({
                     id,
                     term: t(`figures.${id}`),
                     value: "",
@@ -153,6 +153,7 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
             labels: {
                 figuresLabel: t("figuresLabel"),
                 partsTitle: t("partsTitle"),
+                partDone: t("partDone"),
                 toolTitle: t("toolTitle"),
                 toolDescription: t("toolDescription"),
                 empty: t("empty"),

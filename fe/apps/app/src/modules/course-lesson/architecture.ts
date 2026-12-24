@@ -250,7 +250,6 @@ export const architectureRailOf = (
     lesson: CourseLessonRecord,
     words: CourseArchitectureWords,
     locale: string,
-    next: string,
 ): CourseArchitectureRailView => {
     const { stack } = lesson
     const rail = words.rail
@@ -282,7 +281,5 @@ export const architectureRailOf = (
             title: techNameOf(dep.icon) || dep.id,
             description: [dep.image ?? "", localized(dep.role, locale)].filter((each) => each !== "").join(" · "),
         })),
-        next,
-        caption: next === "" ? "" : rail.caption(lesson.happy.length),
     }
 }

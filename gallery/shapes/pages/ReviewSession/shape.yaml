@@ -1,0 +1,96 @@
+schema: 2
+kind: page
+title: Phiên ôn tập
+area: review
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/review/session/page.tsx
+at: /review/session
+form: "Thẻ ôn là một bài trả lời: các ô điền chỗ trống và ô ghi điều nhớ chính là việc của trang."
+parts:
+  dau-trang:
+    title: Đầu trang
+    shows: đường dẫn về Ôn tập, tên trang và số thẻ đã ôn
+    why: đường dẫn thay cho nút quay lại cuối trang
+    place: frame
+    actions:
+      - Ôn tập
+  tien-do:
+    title: Tiến độ phiên
+    shows: thanh tiến độ mảnh
+    why: đọc trong một cái liếc
+    place: open
+  the-on:
+    title: Thẻ đang ôn
+    shows: câu hỏi và chỗ ghi điều nhớ; lật xong thì đáp án và bốn mức chấm hiện trong cùng thẻ
+    why: việc duy nhất của trang, một mặt trắng là chỗ làm bài
+    place: open
+    actions:
+      - Hiện đáp án
+      - Lại
+      - Khó
+      - Tốt
+      - Dễ
+  tong-ket:
+    title: Tổng kết phiên
+    shows: câu tổng kết, bốn con số theo mức và nút về Ôn tập
+    why: hết thẻ thì nói đã làm được gì
+    place: open
+    actions:
+      - Về Ôn tập
+  khong-co-the:
+    title: Không có thẻ để ôn
+    shows: trạng thái rỗng cả trang có nút chọn bộ thẻ
+    why: không có việc thì chỉ đường tới bộ thẻ
+    place: open
+    actions:
+      - Chọn bộ thẻ
+shapes:
+  card:
+    title: Đang ôn
+    has:
+      - dau-trang
+      - tien-do
+      - the-on
+    covers:
+      - đã lật đáp án
+    loading: true
+    data: review/review-session-card
+  summary:
+    title: Tổng kết phiên
+    has:
+      - dau-trang
+      - tien-do
+      - tong-ket
+    data: review/review-session-summary
+  empty:
+    title: Không có thẻ để ôn
+    has:
+      - dau-trang
+      - khong-co-the
+    data: review/review-session-empty-shape
+considered:
+  - option: Sắp lại theo LAYOUT-7 và LAYOUT-8 (một cột đọc, hàng cài đặt, phần nhìn lại gập lại)
+    chosen: true
+    why: Câu đầu tiên của trang trả lời đang ở đâu và làm gì; thứ hỗ trợ cách một lần bấm
+  - option: Giữ hai cột với cột phải (mục tiêu, bộ thẻ, biểu đồ đều mở)
+    chosen: false
+    why: Quá bốn vùng mở và mặt trắng rải rác; thứ phải làm bị chia mắt nhìn
+  - option: Giữ bản vẽ cũ
+    chosen: false
+    why: Bản vẽ cũ còn nút nhỏ, chữ cỡ tay và hàng không thụt, trái luật Grammar mới
+  - option: Theo bản vẽ đã duyệt ngày 2026-11-20 với Grammar 0.50
+    chosen: true
+    why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:37.602Z
+      shots:
+        card.1440: d0326b39575f867ce1850651853f9645d56602697b040ea74a61449b52305f75
+        card.390: 181f52ac0f37c1c400222f13e1b70e77785f57b888d88593de2425bb2684e8bd
+        summary.1440: 4f2283c922a8c026ef395497e9d05e0a82a7889eb8b7ec123b8f34d1aca4c1f7
+        summary.390: f332a2175f8da57f28355aa5d97d9f0faf2b0b3654d1df586d734abcd2fb4399
+        empty.1440: 9abc53b0c25a96ffb096eb07533065d39ebd17bb7ec1b50bd7ff696670c01f73
+        empty.390: c4675c9d6d188eb9121ed30ad2eeabedf85b13a4d3073ad2b7ea06ab917a5707
+      findings: []

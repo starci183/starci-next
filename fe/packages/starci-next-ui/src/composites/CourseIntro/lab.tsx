@@ -1,4 +1,4 @@
-import { Badge, Button, Cluster, InlineStatus, Progress, Stack, SurfaceCard, Text } from "@starci/grammar/common"
+import { Button, Cluster, InlineStatus, Progress, Section, Stack, Text } from "@starci/grammar/common"
 import type { CourseCaseStatus } from "../CourseCaseLoop/types"
 
 /** One case as the intro's lab card lists it: its title and where the learner stands in it. */
@@ -32,49 +32,42 @@ export type CourseIntroLabView = {
 }
 
 /** The glyph state of a case, the same mapping as the loop pages. */
-const STATE = { green: "done", red: "error", error: "error", open: "notRun", locked: "waiting" } as const
+const STATE = { green: "done", red: "error", error: "error", open: "notRun", locked: "skipped" } as const
 
 /** What the lab card needs. */
 type CourseIntroLabProps = {
     readonly view: CourseIntroLabView
     readonly onStart: () => void
+    /** "border" while a notice on the page already holds the primary command. */
+    readonly startVariant?: "primary" | "border"
     readonly isLoading?: boolean
 }
 
-/** The lab card of the intro's rail: title and figure, the progress bar, the shape line, the first cases, the start command. */
+/**
+ * The lab summary of a page's rail, only read and so on the page ground: title and figure, the progress bar, the first cases and, where
+ * the page has no other place for it, the start command. The shape of the lab is the header's meta line and is not said again here.
+ */
 export const CourseIntroLab = (props: CourseIntroLabProps) => {
     const { view } = props
     const isLoading = props.isLoading === true
     return (
-        <SurfaceCard
-            label={view.title}
-            headingLevel={2}
-            isLoading={isLoading}
-            labelEnd={<Badge tone="neutral">{view.figure}</Badge>}
-        >
-            <Stack gap="section">
-                <Stack gap="inline">
-                    <Progress label={view.figure} value={view.percent} isLoading={isLoading} />
-                    <Text role="caption" tone="muted" isLoading={isLoading}>
-                        {view.meta}
+        <Section title={view.title} headingLevel={2} isLoading={isLoading} fact={view.figure}>
+            <Stack gap="inline">
+                <Progress label={view.figure} value={view.percent} isLoading={isLoading} />
+                {view.rows.map((row) => (
+                    <Cluster key={row.id} gap="identity" justify="between" align="center">
+                        <Text isLoading={isLoading}>{row.title}</Text>
+                        <InlineStatus state={STATE[row.status]} label={row.statusLabel} />
+                    </Cluster>
+                ))}
+                {view.more === "" ? null : (
+                    <Text role="caption" tone="muted">
+                        {view.more}
                     </Text>
-                </Stack>
-                <Stack gap="inline">
-                    {view.rows.map((row) => (
-                        <Cluster key={row.id} gap="identity" justify="between" align="center">
-                            <Text isLoading={isLoading}>{row.title}</Text>
-                            <InlineStatus state={STATE[row.status]} label={row.statusLabel} />
-                        </Cluster>
-                    ))}
-                    {view.more === "" ? null : (
-                        <Text role="caption" tone="muted">
-                            {view.more}
-                        </Text>
-                    )}
-                </Stack>
-                <Stack gap="inline">
+                )}
+                <Stack gap="identity" align="start">
                     {view.start === "" ? null : (
-                        <Button variant="primary" onPress={props.onStart}>
+                        <Button variant={props.startVariant ?? "primary"} onPress={props.onStart}>
                             {view.start}
                         </Button>
                     )}
@@ -83,6 +76,6 @@ export const CourseIntroLab = (props: CourseIntroLabProps) => {
                     </Text>
                 </Stack>
             </Stack>
-        </SurfaceCard>
+        </Section>
     )
 }

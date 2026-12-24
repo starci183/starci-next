@@ -59,7 +59,14 @@ const PROBE: HarnessProbeResultView = {
 
 const KEY: HarnessKeyNeedView = { id: "llm", anyOf: ["STARCI_LLM_KEY", "STARCI_ALT_KEY"], note: null }
 
-const E2E: HarnessE2eView = { id: "a", state: "practising", passed: false, commit: "c1", at: "2026-11-08T10:00:00.000Z" }
+const E2E: HarnessE2eView = {
+    id: "a",
+    title: "Answers one question",
+    state: "practising",
+    passed: false,
+    commit: "c1",
+    at: "2026-11-08T10:00:00.000Z",
+}
 
 const STAGE: HarnessStageView = {
     id: "s1",

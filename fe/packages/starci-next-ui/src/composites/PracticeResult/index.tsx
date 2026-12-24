@@ -1,4 +1,5 @@
 import { Alert, CodeBlock, Section, Stack, type ListRowData } from "@starci/grammar/common"
+import type { CodeCopyWords } from "../PracticeProblemPanel"
 
 /** The state a verdict is drawn in. */
 export type PracticeVerdictTone = "informative" | "affirmative" | "negative" | "cautionary"
@@ -26,6 +27,8 @@ export type PracticeTestRow = {
 
 /** The words of the result, resolved by its block. */
 export type PracticeResultLabels = {
+    /** The words of the Copy command on every code block. */
+    readonly code: CodeCopyWords
     readonly title: string
     readonly compileOutput: string
     readonly input: string
@@ -33,8 +36,6 @@ export type PracticeResultLabels = {
     readonly actual: string
     readonly tests: string
     readonly testsEmpty: string
-    readonly solutionTitle: string
-    readonly solutionText: string
     readonly solutionAction: string
 }
 
@@ -60,6 +61,8 @@ export type PracticeResultState =
 
 /** The result of the last run or submission. */
 type PracticeResultProps = {
+    /** `verdict`: the one line that says where the last run stands, for the top of the page. `tests`: what it saw, under the editor. */
+    readonly part: "verdict" | "tests"
     readonly state: PracticeResultState
     readonly labels: PracticeResultLabels
     /** Opens the reference solution; offered under an accepted submission. */
@@ -71,9 +74,24 @@ type ExampleDetailProps = { readonly example: PracticeExampleRun; readonly label
 /** The detail of an example test: what went in, what was expected and what came out. */
 const ExampleDetail = (props: ExampleDetailProps) => (
     <Stack gap="inline">
-        <CodeBlock label={props.labels.input} code={props.example.input} lineNumbers={false} />
-        <CodeBlock label={props.labels.expected} code={props.example.expected} lineNumbers={false} />
-        <CodeBlock label={props.labels.actual} code={props.example.actual} lineNumbers={false} />
+        <CodeBlock
+            title={props.labels.input}
+            code={props.example.input}
+            lineNumbers={false}
+            labels={props.labels.code}
+        />
+        <CodeBlock
+            title={props.labels.expected}
+            code={props.example.expected}
+            lineNumbers={false}
+            labels={props.labels.code}
+        />
+        <CodeBlock
+            title={props.labels.actual}
+            code={props.example.actual}
+            lineNumbers={false}
+            labels={props.labels.code}
+        />
     </Stack>
 )
 
@@ -100,27 +118,44 @@ const Tests = (props: TestsProps) => (
     />
 )
 
-/** The result of the last run or submission: the verdict line with its sentence, the compiler output, the test rows, and the reference solution after an accepted one. */
-export const PracticeResult = (props: PracticeResultProps) => {
+/** The verdict line with its sentence; an accepted submission also offers the reference solution there. */
+const Verdict = (props: Omit<PracticeResultProps, "part">) => {
     const { state, labels } = props
     if (state.kind === "idle") return null
-    const tone = state.kind === "pending" ? "affirmative" : state.tone
+    return (
+        <Alert
+            tone={state.kind === "pending" ? "informative" : state.tone}
+            title={state.title}
+            description={state.description}
+            {...(state.kind === "settled" && state.isAccepted
+                ? { action: { label: labels.solutionAction, onAction: props.onSolution } }
+                : {})}
+        />
+    )
+}
+
+/**
+ * The result of the last run or submission, in the part asked for: the verdict line, or what stands under the editor (the
+ * compiler output and the test rows). Nothing is drawn while there is nothing to say.
+ */
+export const PracticeResult = (props: PracticeResultProps) => {
+    const { state, labels } = props
+    if (props.part === "verdict") return <Verdict {...props} />
+    if (state.kind === "idle") return null
+    const compileOutput = state.kind === "settled" ? state.compileOutput : ""
+    if (compileOutput === "" && state.rows.length === 0) return null
     return (
         <Section title={labels.title} headingLevel={2}>
             <Stack gap="inline">
-                <Alert tone={tone} title={state.title} description={state.description} />
-                {state.kind === "settled" && state.compileOutput !== "" ? (
-                    <CodeBlock label={labels.compileOutput} code={state.compileOutput} lineNumbers={false} />
-                ) : null}
-                {state.rows.length === 0 ? null : <Tests rows={state.rows} labels={labels} />}
-                {state.kind === "settled" && state.isAccepted ? (
-                    <Alert
-                        tone="neutral"
-                        title={labels.solutionTitle}
-                        description={labels.solutionText}
-                        action={{ label: labels.solutionAction, onAction: props.onSolution }}
+                {compileOutput === "" ? null : (
+                    <CodeBlock
+                        title={labels.compileOutput}
+                        code={compileOutput}
+                        lineNumbers={false}
+                        labels={labels.code}
                     />
-                ) : null}
+                )}
+                {state.rows.length === 0 ? null : <Tests rows={state.rows} labels={labels} />}
             </Stack>
         </Section>
     )

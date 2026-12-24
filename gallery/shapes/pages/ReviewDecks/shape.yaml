@@ -1,0 +1,96 @@
+schema: 2
+kind: page
+title: Bộ thẻ ôn tập
+area: review
+source: fe/apps/app/src/app/[locale]/(pages)/(app)/review/decks/page.tsx
+at: /review/decks
+parts:
+  dau-trang:
+    title: Đầu trang
+    shows: đường dẫn, tên trang và một dòng số bộ, số đã thêm
+    why: nói đang ở đâu
+    place: frame
+    actions:
+      - Ôn tập
+  danh-sach:
+    title: Bộ thẻ
+    shows: tab lọc, ô chọn lộ trình và mỗi bộ một hàng
+    why: việc của trang là chọn bộ; mô tả dài nằm ở trang của bộ
+    place: open
+    actions:
+      - Thêm bộ thẻ
+      - Bỏ khỏi hàng đợi
+      - Mở bộ thẻ
+      - Lọc đã thêm
+      - Chọn lộ trình
+  chua-co-bo:
+    title: Chưa có bộ thẻ
+    shows: lời chưa có bộ thẻ nào, thay cho các hàng
+    why: thư viện rỗng phải nói rõ là rỗng
+    place: open
+  mo-ta-bo:
+    title: Mô tả bộ thẻ
+    why: đoạn mô tả đọc ở trang của từng bộ
+    place: page
+    to: /review/decks/{id}
+shapes:
+  list:
+    title: Danh sách
+    has:
+      - dau-trang
+      - danh-sach
+    loading: true
+    data: review/review-decks-list-shape
+  empty:
+    title: Chưa có bộ thẻ
+    has:
+      - dau-trang
+      - chua-co-bo
+    data: review/review-decks-empty-shape
+considered:
+  - option: Sắp lại theo LAYOUT-7 và LAYOUT-8 (một cột đọc, hàng cài đặt, phần nhìn lại gập lại)
+    chosen: true
+    why: Câu đầu tiên của trang trả lời đang ở đâu và làm gì; thứ hỗ trợ cách một lần bấm
+  - option: Giữ hai cột với cột phải (mục tiêu, bộ thẻ, biểu đồ đều mở)
+    chosen: false
+    why: Quá bốn vùng mở và mặt trắng rải rác; thứ phải làm bị chia mắt nhìn
+  - option: Giữ bản vẽ cũ
+    chosen: false
+    why: Bản vẽ cũ còn nút nhỏ, chữ cỡ tay và hàng không thụt, trái luật Grammar mới
+  - option: Theo bản vẽ đã duyệt ngày 2026-11-20 với Grammar 0.50
+    chosen: true
+    why: Chủ dự án đã duyệt cả bảng; mã đi đúng bản vẽ
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:30.673Z
+      shots:
+        list.1440: 8ccc47a2f66f4bb444bb1abbf1550570dfb576e6eb3a6b07e6cf614059ff9192
+        list.390: 41e3b7f7ed08b5ec30d498d6a15ba2cb7bd07eee68b203004890c18a1a543a31
+        empty.1440: b2cf3be8df8c1629bbc2950d136511c95a248d7c4354119f171b1bc7f7296ae8
+        empty.390: 85f2d9fb55010661bd53f707bdbb63c38b30d267f7d29ea9102bbb2d0850d59f
+      findings: []
+    - n: 2
+      at: 2026-12-23T04:57:53.688Z
+      shots:
+        list.1440: ea6ed7a06ad700d0c68d7969fbe5633540c6e55c444557b5304d4b9f1a91f869
+        list.390: 36b95e862f74d7c95442058ebcca6575f9574c481928c7d5443b4effb4e3b20b
+        empty.1440: b2cf3be8df8c1629bbc2950d136511c95a248d7c4354119f171b1bc7f7296ae8
+        empty.390: 85f2d9fb55010661bd53f707bdbb63c38b30d267f7d29ea9102bbb2d0850d59f
+      findings:
+        - shape: list
+          law: contexts/ui/composition.md (một thứ một tên, tên không lặp lại)
+          says: Tiêu đề Bộ thẻ đứng ngay dưới tên trang Bộ thẻ ôn tập nên cùng một danh sách có hai tên.
+          root: page
+          verdict: fixed
+          why: Bỏ tiêu đề danh sách, tên trang đã gọi tên nó
+    - n: 3
+      at: 2026-12-23T09:57:58.718Z
+      shots:
+        list.1440: e34fe8a20422189910972f48aa8cc68364c74479fff319bac04725f682fc0de0
+        list.390: b36bd66e063f32c19887327732c24eed14919cabf4c61aba8d5046984bddabda
+        empty.1440: 02ed15c64f834efef74a497c1026d20f30142f60dfa97185aaf8ab1d120e4407
+        empty.390: 32462a73f14f1070793652056a9b64f9926d453cd9d6cd550bf28025a1c87323
+      findings: []

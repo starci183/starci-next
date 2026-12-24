@@ -144,6 +144,9 @@ describe("ProjectProbeService run", () => {
             true,
         )
         expect(run.passed).toBe(true)
+        expect(evidence.settle).toHaveBeenCalledWith(expect.objectContaining({ project_id: PROJECT_ID }), [
+            `probe:${RUN_ID}`,
+        ])
     })
 
     it("fails a concept whose app answers wrong, with the probe's reason and text", async () => {
@@ -181,6 +184,16 @@ describe("ProjectProbeService run", () => {
         })
         expect(appended(evidence)).toEqual([])
         expect(run.passed).toBe(false)
+    })
+})
+
+describe("ProjectProbeService streak and rate", () => {
+    it("counts no streak action for a run in which the address answered no probe", async () => {
+        const { service, evidence } = await build({ reply: () => ({ ok: false, error: "timeout" }) })
+
+        await service.run(PROJECT_LEARNER, PROJECT_ID)
+
+        expect(evidence.settle).toHaveBeenCalledWith(expect.objectContaining({ project_id: PROJECT_ID }), [])
     })
 
     it("refuses a project probed too often", async () => {

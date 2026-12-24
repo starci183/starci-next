@@ -71,6 +71,8 @@ const environmentOf = (w: AppWiring, extra: Readonly<Record<string, string>> = {
         MAIL_FROM: "no-reply@starci.test",
         MAIL_FROM_NAME: "StarCi",
         AUTH_JWT_ISSUER: ALLOWED_ORIGIN,
+        // The deployment names the key address twice, as the apps read it: AUTH_JWKS_URL for commerce-api and learning-api, AUTH_JWKS_URI for career-api.
+        AUTH_JWKS_URL: `${identityOriginOf(w)}/auth/jwks`,
         AUTH_JWKS_URI: `${identityOriginOf(w)}/auth/jwks`,
         AUTH_WEB_ORIGIN: ALLOWED_ORIGIN,
         AUTH_JWT_AUDIENCE: "starci-next",

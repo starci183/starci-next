@@ -1,8 +1,8 @@
 {"data":{},"findings":[],"hash":"bd486a7c4875f4b14cd1d62d336213d93f4641d7b4d671d1fdc7fbb1bd23a36b","path":"gallery/README.md","step":"file-rules"}
-{"data":{},"findings":[],"hash":"dbf03a6c77d8adfdcdf9d1e9fcb6e89e52194d34444f1b3805bedf0d71cc8ddc","path":"gallery/flows.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"9fcce6bba88f8da200c002a3f58b6328fddbd24624253f0293006ab0d9d681fe","path":"gallery/flows.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"2b70b649c4632fbea617e95fd42729ad60be02caa9d7fe371387eeca08d6393a","path":"gallery/index.html","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d3ebd0a0f1d5545bea22ca599c5cac27723edafb0b9c218f6d25e955ba615c4b","path":"gallery/look.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"2cfafacba1d37773878a5346bf608ab4e47a893871eef0fe3317c67b3e07babc","path":"gallery/package-lock.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ef9158847b37ff2e425e3a492baa7cbb347c7797bda289b7e8231e2fdd3c3346","path":"gallery/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"c23c721a8693c6635654e9fa18c6e49ef3439b06a20fedef5481db50549fcda8","path":"gallery/package-lock.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"7835d4be7dbf18875b58bee7910cba264eedc65282eb43f8d051bda4051dd733","path":"gallery/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1d0eaa475fc659f6f866ae021269be644603e4182df7a65ba9dabb4938bf7b86","path":"gallery/shoot.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"d4634a7c98648d99346573273c2175e7642ccdce990517271c2bf407d9fc28d8","path":"gallery/vite.config.js","step":"file-rules"}

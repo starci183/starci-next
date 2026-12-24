@@ -22,8 +22,8 @@
           "description": "Kiến thức xoay quanh bài toán thật, có kịch bản chạy ngay trên máy bạn."
         },
         "projects": {
-          "title": "Projects",
-          "description": "Dự án trên repo của bạn, được kiểm bằng CI và đọc mã."
+          "title": "Dự án",
+          "description": "Làm trên repo của bạn, được kiểm bằng CI và đọc mã."
         },
         "harness": {
           "title": "Harness",

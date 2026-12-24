@@ -650,6 +650,7 @@ type HarnessE2eType {
   id: String!
   passed: Boolean
   state: String!
+  title: String
 }
 
 input HarnessGuideInput {

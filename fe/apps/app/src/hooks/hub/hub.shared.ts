@@ -10,8 +10,11 @@ export type HubWords = {
     /** The page subtitle, from the real number of learning parts ("5 learning parts, one streak"). */
     readonly pageSubtitle: (count: number) => string
     readonly streakUnit: (count: number) => string
-    readonly streakLine: (longest: number, freezes: number) => string
+    readonly streakLine: (week: string, longest: number, freezes: number) => string
     readonly weekValue: (done: number, goal: number) => string
+    readonly goalValue: (days: number) => string
+    readonly daysSummary: (studied: number) => string
+    readonly pendingLine: (count: number) => string
     readonly dayCounted: string
     readonly dayMissed: string
     readonly dayFreeze: string
@@ -20,7 +23,7 @@ export type HubWords = {
     readonly todayLeft: (count: number) => string
 }
 
-type HubScreenExperience = { readonly verified: number; readonly pending: number }
+type HubScreenExperience = { readonly verified: number; readonly pendingLine: string }
 
 /** The hub as it is drawn, every word resolved. */
 export type HubScreen = {
@@ -36,12 +39,11 @@ export type HubScreen = {
     readonly parts: ReadonlyArray<HubPartView>
     readonly path: HubPathView | undefined
     readonly streak: HubStreakView
-    /** The verified and pending experience counts, summed over the learning parts, without the words. */
+    /** The verified count and the waiting line, summed over the learning parts. */
     readonly experience: HubScreenExperience
 }
 
 type HubLabelSetSignedOut = { readonly title: string; readonly body: string; readonly action: string }
-
 type HubLabelSetGuide = { readonly trigger: string; readonly title: string; readonly description: string; readonly close: string }
 
 /** The fixed words of the hub screen. */
@@ -50,11 +52,10 @@ export type HubLabelSet = {
     readonly path: HubPathLabels
     readonly next: HubNextLabels
     readonly todayLabel: string
-    readonly todayEmpty: string
     readonly parts: HubPartsLabels
     readonly streak: HubStreakLabels
     readonly goal: HubGoalEditorLabels
-    readonly experience: Omit<HubExperienceView, "verified" | "pending">
+    readonly experience: Omit<HubExperienceView, "verified" | "pendingLine">
     readonly guide: HubLabelSetGuide
     readonly signedOut: HubLabelSetSignedOut
 }
@@ -89,26 +90,28 @@ const daysOf = (hub: LearnerHub, words: HubWords): ReadonlyArray<HubDayView> => 
     })
 }
 
-/** The streak: the current run as a figure with its unit, the best run with the freezes left, the stored week against its goal and the strip. */
+/** The stored week against its goal, in words. */
+const weekOf = (hub: LearnerHub, words: HubWords): string => words.weekValue(hub.streak.week.activeDays, hub.streak.week.goal)
+
+/** The streak: the run as a figure with its unit, one line (week, best run, freezes), the week against its goal and the strip. */
 const streakOf = (hub: LearnerHub, words: HubWords): HubStreakView => ({
     currentFigure: String(hub.streak.current),
     currentUnit: words.streakUnit(hub.streak.current),
-    line: words.streakLine(hub.streak.longest, hub.streak.freezes.held),
+    line: words.streakLine(weekOf(hub, words), hub.streak.longest, hub.streak.freezes.held),
     weekDone: hub.streak.week.activeDays,
     weekGoal: hub.streak.week.goal,
-    weekLabel: words.weekValue(hub.streak.week.activeDays, hub.streak.week.goal),
+    weekLabel: weekOf(hub, words),
+    goalLine: words.goalValue(hub.streak.week.goal),
+    daysLine: words.daysSummary(hub.streak.days.filter((day) => day.counted).length),
     days: daysOf(hub, words),
 })
 
 /** The experience counts of the learner, summed over the learning parts whose experience read answered. */
-const experienceOf = (hub: LearnerHub): HubScreen["experience"] =>
-    hub.shards.reduce(
-        (sum, shard) => ({
-            verified: sum.verified + (shard.experience?.verified ?? 0),
-            pending: sum.pending + (shard.experience?.pending ?? 0),
-        }),
-        { verified: 0, pending: 0 },
-    )
+const experienceOf = (hub: LearnerHub, words: HubWords): HubScreen["experience"] => {
+    const total = (pick: "verified" | "pending"): number =>
+        hub.shards.reduce((sum, shard) => sum + (shard.experience?.[pick] ?? 0), 0)
+    return { verified: total("verified"), pendingLine: words.pendingLine(total("pending")) }
+}
 
 /** The active path, or undefined when the learner follows none. */
 const pathOf = (hub: LearnerHub): HubPathView | undefined =>
@@ -118,8 +121,7 @@ const pathOf = (hub: LearnerHub): HubPathView | undefined =>
 const shardsInOrder = (hub: LearnerHub): ReadonlyArray<HubShard> => [...hub.shards].sort((a, b) => a.order - b.order)
 
 /** The part a today entry belongs to, when the read carries it. */
-const shardOf = (hub: LearnerHub, entry: HubTodayEntry): HubShard | undefined =>
-    hub.shards.find((shard) => shard.shard === entry.shard)
+const shardOf = (hub: LearnerHub, entry: HubTodayEntry): HubShard | undefined => hub.shards.find((shard) => shard.shard === entry.shard)
 
 /** The stored count behind a part's line, only when the part has a total to measure against; never invented. */
 const meterOf = (shard: HubShard): HubPartView["meter"] => {
@@ -142,7 +144,7 @@ const partOf = (shard: HubShard): HubPartView => {
     }
 }
 
-/** The first thing left today, drawn prominently: its part's progress line rides as the caption when the part's numbers were read. */
+/** The first thing left today, drawn prominently: its part's name rides as the caption, as on the rows under it. */
 const nextOf = (hub: LearnerHub): HubNextView | undefined => {
     const [first] = hub.today
     if (first === undefined) return undefined
@@ -151,7 +153,7 @@ const nextOf = (hub: LearnerHub): HubNextView | undefined => {
         title: first.title,
         shard: first.shard,
         href: first.link,
-        ...(shard === undefined || shard.unavailable ? {} : { caption: shard.progress.label }),
+        ...(shard === undefined ? {} : { caption: shard.label }),
     }
 }
 
@@ -165,7 +167,7 @@ const todayRowOf = (hub: LearnerHub, entry: HubTodayEntry, index: number): HubTo
 })
 
 /** The learning parts hidden for now, with their today items: Practice and Review. */
-const HIDDEN_SHARDS: ReadonlySet<string> = new Set(["practice", "review"])
+export const HIDDEN_SHARDS: ReadonlySet<string> = new Set(["practice", "review"])
 
 /** The hub without the hidden parts: their shards and their today items are left out, so the subtitle, the next item and the counts follow. */
 const visibleOf = (hub: LearnerHub): LearnerHub => ({
@@ -186,7 +188,7 @@ const screenOf = (hub: LearnerHub, words: HubWords): HubScreen => ({
     parts: shardsInOrder(hub).map((shard) => partOf(shard)),
     path: pathOf(hub),
     streak: streakOf(hub, words),
-    experience: experienceOf(hub),
+    experience: experienceOf(hub, words),
 })
 
 /** The stable code the goal door answers for a number of days outside 2 to 7. */

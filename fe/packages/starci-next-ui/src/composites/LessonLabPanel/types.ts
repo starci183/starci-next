@@ -120,9 +120,9 @@ export type LabWorkView = {
 /** One cell of the hidden grader matrix: one fault at one step. */
 export type LabMatrixCellView = {
     readonly id: string
-    /** `done`, `error`, `running` or `waiting`. */
-    readonly state: MarkState
-    /** The words of the cell: passed, failed, grading or waiting, in the learner's language. */
+    /** `done`, `error` or `running`; undefined for a cell nobody has graded. */
+    readonly state: MarkState | undefined
+    /** The words of the cell: passed, failed, grading or not graded, in the learner's language. */
     readonly stateLabel: string
 }
 
@@ -221,6 +221,8 @@ export type LabSetupLabels = {
     /** The AI tutor's block under the steps (owner 2026-11-28: it belongs on the setup page): its title, what it does, and the command. */
     readonly mcpTitle: string
     readonly mcpNote: string
+    /** The answer of the closed row: the tutor is optional. */
+    readonly mcpSummary: string
     readonly mcpCommand: string
     /** The card in the rail of the setup page: the machine, its relay and what the relay does (owner 2026-11-27, split setup page). */
     readonly machineTitle: string
@@ -255,6 +257,8 @@ export type LabSetupLabels = {
 /** The words of the boot. */
 export type LabBootLabels = {
     readonly title: (machine: string) => string
+    /** The title once every stage is done. */
+    readonly doneTitle: (machine: string) => string
     readonly firstTime: string
     /** The stages in the order the machine runs them, listed in the machine card before the learner starts the lab. */
     readonly plan: ReadonlyArray<string>
@@ -277,6 +281,7 @@ export type LabCaseLabels = {
     /** Shown for a case that has not run. */
     readonly notRun: string
     readonly invariant: string
+    readonly compare: string
     readonly expected: string
     readonly actual: string
 }

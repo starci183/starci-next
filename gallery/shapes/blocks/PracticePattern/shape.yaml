@@ -1,0 +1,84 @@
+schema: 2
+kind: block
+title: Một pattern
+area: practice
+source: fe/apps/app/src/components/blocks/PracticePattern
+at: /practice/patterns/[patternId]
+parts:
+  breadcrumb:
+    title: đường dẫn về Luyện code
+  title-count:
+    title: tên pattern và dòng số bài Accepted
+  solve-button:
+    title: nút làm bài
+  when-to-use:
+    title: đoạn Khi nào dùng
+  problem-rows:
+    title: hàng bài mở được kèm trạng thái, độ khó, nhãn kỹ thuật
+  next-pattern:
+    title: hàng Pattern kế tiếp mở được
+  title-empty:
+    title: tên pattern
+  empty-mark:
+    title: biểu tượng Luyện code
+  empty-notice:
+    title: lời báo chưa có bài
+  back-button:
+    title: nút Về danh sách pattern
+shapes:
+  problems:
+    title: Pattern có bài
+    has:
+      - breadcrumb
+      - title-count
+      - solve-button
+      - when-to-use
+      - problem-rows
+      - next-pattern
+    covers:
+      - pattern cuối không có dòng kế tiếp
+    loading: true
+    data: practice/practice-pattern-problems
+  empty:
+    title: Pattern chưa có bài
+    has:
+      - breadcrumb
+      - title-empty
+      - when-to-use
+      - empty-mark
+      - empty-notice
+      - back-button
+      - next-pattern
+    data: practice/practice-pattern-empty
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:42.259Z
+      shots:
+        problems.1440: 8f772b096f510878e3b0ca29fe62cbc8440479a1d9b46eacb1b6d5d6748f1d3c
+        problems.390: 00d88c9ab6c51c2f2d87e8f437c15d1eac127c86af2e652c75f67ef9957a1986
+        empty.1440: e6f1457e22d9bd382a4f1b61a783573ef486576b53c207f66cb69a2ec6168938
+        empty.390: acdec0936afc12cbfb72dfa26d4f0f82c03e497335598d273aec57abb2edb979
+      findings:
+        - shape: empty
+          law: DISCIPLINE-1
+          says: Dòng "Chưa có bài" dưới tên và lời báo "Pattern này chưa có bài" nói một điều hai lần; đã bỏ
+            dòng dưới tên.
+          root: page
+          verdict: fixed
+        - shape: problems
+          law: contexts/ui/content.md
+          says: Mẫu dùng mã nhãn "hash-table" nên hiện "Hash-table"; dữ liệu thật là "hashTable", đã sửa mẫu.
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-23T09:57:44.993Z
+      shots:
+        problems.1440: b59c932ad9457b7ca32700ba1fc1c86f0c42e7f316db0c4eec4b19aaa446ec60
+        problems.390: ed1e120064cc4802d8d2f4375b9b5da18cbbd348034e4f1cdcd346149fa95d0e
+        empty.1440: f478fc30318be346d51847609cc30139a3a0d7bc7d18ad43d2369b855f374dbb
+        empty.390: 4122a13d6456cdc7948e27550ecd9dd8d6363d21c96c67107cbe8f52135a460f
+      findings: []

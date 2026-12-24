@@ -198,8 +198,6 @@ export const PLACEHOLDER_VIEW: CourseLessonView = {
         services: [1, 2, 3].map((n) => ({ id: `service-${n}`, title: "", description: "" })),
         depsTitle: "",
         deps: [],
-        next: "",
-        caption: "",
     },
     production: undefined,
     audit: EMPTY_AUDIT,

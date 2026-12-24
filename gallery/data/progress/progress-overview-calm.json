@@ -1,0 +1,8 @@
+{
+  "patch": {
+    "LearnerProgress": [
+      ["data.learnerProgress.ribbon.buildsDone", 0],
+      ["data.learnerProgress.projectsLocked", true]
+    ]
+  }
+}

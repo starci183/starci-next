@@ -1,5 +1,3 @@
-"use client"
-
 import type { IconSourceProps } from "@starci/grammar/common"
 import type { ReactElement } from "react"
 import {
@@ -12,6 +10,7 @@ import {
     CheckCircleIcon,
     CheckIcon,
     ChevronDoubleLeftIcon,
+    ChevronDoubleRightIcon,
     ClockIcon,
     CodeBracketIcon,
     CommandLineIcon,
@@ -21,7 +20,6 @@ import {
     DocumentDuplicateIcon,
     DocumentTextIcon,
     EllipsisHorizontalIcon,
-    EnvelopeIcon,
     ExclamationTriangleIcon,
     FolderIcon,
     LanguageIcon,
@@ -33,6 +31,7 @@ import {
     PlayIcon,
     PowerIcon,
     QuestionMarkCircleIcon,
+    ShareIcon,
     SignalSlashIcon,
     SparklesIcon,
     SunIcon,
@@ -100,6 +99,9 @@ export const MoreGlyph = (props: MoreGlyphProps) => <EllipsisHorizontalIcon {...
 type CollapseGlyphProps = IconSourceProps
 /** The outline double chevron of the sidebar's collapse button. */
 export const CollapseGlyph = (props: CollapseGlyphProps) => <ChevronDoubleLeftIcon {...props} />
+type ExpandGlyphProps = IconSourceProps
+/** The outline double chevron of the collapsed sidebar's open button. */
+export const ExpandGlyph = (props: ExpandGlyphProps) => <ChevronDoubleRightIcon {...props} />
 type FileGlyphProps = IconSourceProps
 /** The page-with-lines glyph that leads a file row or a case-study row. */
 export const FileGlyph = (props: FileGlyphProps) => <DocumentTextIcon {...props} />
@@ -125,6 +127,13 @@ type PlanGlyphProps = IconSourceProps
 /** The outline card for the learner's plan. */
 export const PlanGlyph = (props: PlanGlyphProps) => <CreditCardIcon {...props} />
 type PathGlyphProps = IconSourceProps
+/** The heavy check of the verified CV link picture, sized for its 1200 by 630 canvas. */
+export const PreviewTickGlyph = (): ReactElement => <CheckIcon width={56} height={56} strokeWidth={3} />
+
+type ShareGlyphProps = IconSourceProps
+/** The outline "share to another app" glyph. */
+export const ShareGlyph = (props: ShareGlyphProps) => <ShareIcon {...props} />
+
 /** The outline map for the learning path row. */
 export const PathGlyph = (props: PathGlyphProps) => <MapIcon {...props} />
 
@@ -137,14 +146,6 @@ type NumberLeading = { readonly step: number }
 export const numberLeading = (n: number): NumberLeading => ({ step: n })
 
 type GlyphComponent = (props: IconSourceProps) => ReactElement
-type AuthLinkGlyph = { readonly id: "once" | "expires" | "again"; readonly source: GlyphComponent }
-
-/** Auth link notice glyphs in reading order. */
-export const AUTH_LINK_GLYPHS: ReadonlyArray<AuthLinkGlyph> = [
-    { id: "once", source: (props) => <ArrowPathIcon {...props} /> },
-    { id: "expires", source: (props) => <ClockIcon {...props} /> },
-    { id: "again", source: (props) => <EnvelopeIcon {...props} /> },
-]
 
 /** Situation tile glyphs keyed by kind, with a bolt fallback. */
 export const situationGlyphOf = (kind: string): GlyphComponent => {

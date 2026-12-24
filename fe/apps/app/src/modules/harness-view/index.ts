@@ -110,7 +110,8 @@ const caseOf = (
     each: HarnessBuildQuery["harnessBuild"]["stages"][number]["e2e"][number],
 ): HarnessE2eCaseView => ({
     id: each.id,
-    title: each.id,
+    // The content gives the title; a case without one keeps its id, the name the test report carries.
+    title: each.title ?? each.id,
     outcome: caseOutcomeOf(each.passed),
     detail: each.passed === false ? why : "",
 })
@@ -132,6 +133,7 @@ const stageOf = (stage: HarnessBuildQuery["harnessBuild"]["stages"][number], isL
         passed,
         total: cases.length,
         outcome: stageOutcomeOf(cases.length, passed, hasRed),
+        ranAt: stage.lastRunAt ?? "",
         isLocked,
         proof: stage.state === "PROVED" || stage.state === "PRACTISING" ? stage.state : "NONE",
         cases,
@@ -240,7 +242,7 @@ export const trialsOf = (
         verdict: verdictOf(trap.last?.verdict),
         shortcuts: (trap.last?.shortcuts ?? []).map((each) => ({
             id: each.kind,
-            label: each.kind,
+            label: each.title ?? each.kind,
             count: 1,
             isBlocked: each.blocked,
         })),

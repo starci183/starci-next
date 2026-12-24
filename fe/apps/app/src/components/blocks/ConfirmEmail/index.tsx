@@ -1,8 +1,7 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { useConfirmEmail } from "@/hooks/auth"
-import { staticsBase } from "@/modules/config"
+import { useConfirmEmail, useNewLinkForm } from "@/hooks/auth"
 import { ConfirmEmailBase } from "./component"
 
 /** What the confirm page tells the card: the token the emailed link carried (when it did) and where the sign-in screen is. */
@@ -11,26 +10,22 @@ type ConfirmEmailProps = {
     readonly signInHref: string
 }
 
-/** The confirm card: spends the emailed link once when the page opens, then says in words whether the account is active. */
+/** The confirm panel: spends the emailed link once when the page opens, says in words whether the account is active, and mails a new link when this one is no good. */
 export const ConfirmEmail = (props: ConfirmEmailProps) => {
-    const t = useTranslations("app.auth.confirm")
+    const t = useTranslations("app.auth")
     const verdict = useConfirmEmail(props.token)
+    const newLink = useNewLinkForm("resend")
     return (
         <ConfirmEmailBase
             props={{
-                title: t(`${verdict}.title`),
-                text: t(`${verdict}.text`),
-                artKind: verdict === "done" ? "milestone" : "auth",
-                staticsBase: staticsBase(),
-                expiredFacts:
-                    verdict === "invalid"
-                        ? { once: t("facts.once"), expires: t("facts.expires"), again: t("facts.again") }
-                        : undefined,
+                title: t(`confirm.${verdict}.title`),
+                text: t(`confirm.${verdict}.text`),
                 isWorking: verdict === "working",
-                failureTitle: verdict === "unavailable" ? t("unavailable.title") : undefined,
-                signInLabel: t("signIn"),
+                signInLabel: t("confirm.signIn"),
                 signInHref: props.signInHref,
+                resend: verdict === "invalid" ? newLink.form : undefined,
             }}
+            on={{ resend: newLink.submit }}
         />
     )
 }

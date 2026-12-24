@@ -1,0 +1,57 @@
+schema: 2
+kind: block
+title: Giới thiệu Dự án (chưa có Premium)
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectsPitch
+at: /projects
+parts:
+  dau-trang:
+    title: Tiêu đề, mô tả và dòng gói Premium
+  dang-ky:
+    title: Nút chính Đăng ký Premium
+    actions:
+      - Đăng ký Premium
+  ba-buoc:
+    title: Ba bước đánh số từ repo đến dòng CV
+  premium-mo:
+    title: Bốn điều Premium mở
+shapes:
+  pitch:
+    title: Lời mời đăng ký
+    has:
+      - dau-trang
+      - dang-ky
+      - ba-buoc
+      - premium-mo
+    loading: false
+    at: /projects
+    data: projects/projects-pitch-pitch
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:56:45.788Z
+      shots:
+        pitch.1440: b0ec7df12ef2c83b0a4d6994eec2498a6c51990ecbb0b18564f9446ecf895500
+        pitch.390: 163a72e6e9a4ce754e9f2f1a2b4a6f35bb91a81ec74f7c2a23c0172c32d93a18
+      findings:
+        - shape: pitch
+          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
+          says: Ba bước chỉ để đọc đứng trong ba thẻ trắng riêng như thể bấm được; nay là các dòng đánh số
+            trần trên nền.
+          root: page
+          verdict: fixed
+        - shape: pitch
+          law: contexts/ui/composition.md
+          says: Ở 390, số bước đứng giữa hàng hai dòng chữ thay vì ngang dòng tên, và khoảng trên dưới mỗi
+            hàng không đều.
+          root: grammar
+          verdict: fixed
+    - n: 2
+      at: 2026-12-23T09:57:49.031Z
+      shots:
+        pitch.1440: 262fc8818960562d0342cc40193b947ad07b7708ee68ee006aa810308d8b076f
+        pitch.390: 9d30180351b6e86ea7ca36363081b122d153793d4f18aa40fa560e65ff6bae56
+      findings: []

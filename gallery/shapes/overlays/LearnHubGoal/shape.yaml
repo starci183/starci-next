@@ -1,0 +1,77 @@
+schema: 2
+kind: overlay
+title: Đổi mục tiêu tuần
+area: learn
+source: fe/apps/app/src/components/blocks/LearnHub
+app: app
+at: /
+parts:
+  title:
+    title: tiêu đề
+  close:
+    title: nút đóng ×
+  days-select:
+    title: ô chọn số ngày
+  cancel:
+    title: nút Huỷ
+  save:
+    title: nút Lưu mục tiêu
+  refusal:
+    title: Cảnh báo chưa lưu được mục tiêu
+shapes:
+  choose:
+    title: Chọn số ngày
+    has:
+      - title
+      - close
+      - days-select
+      - cancel
+      - save
+    data: learn/learn-hub-goal-choose
+  refused:
+    title: Lưu không thành
+    has:
+      - title
+      - close
+      - refusal
+      - days-select
+      - cancel
+      - save
+    data: learn/learn-hub-goal-refused
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:15.344Z
+      shots:
+        choose.1440: 585104700b714bff58cc0cb104f8d68ca363684ad4c5039bd0670613ef7ce0f5
+        choose.390: 8802959d30d42c875c847693aefc5f1d42d5f2a515138799f5dc509ea266a126
+        refused.1440: f3a1838bb7fd162076bfa032a7518a92d7afeca3ee0bec3b2d2cdf5a6b8b38ae
+        refused.390: 6b9abb42cc6e8f94d8b7801543e741cfdd080214e3276b7e0c61838fce9884d1
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:30.174Z
+      shots:
+        choose.1440: 585104700b714bff58cc0cb104f8d68ca363684ad4c5039bd0670613ef7ce0f5
+        choose.390: df6d782019f9a109a6f8a635ab65de149766db5ab3a54f2dde3f74e559c7801d
+        refused.1440: f3a1838bb7fd162076bfa032a7518a92d7afeca3ee0bec3b2d2cdf5a6b8b38ae
+        refused.390: 651d872566a35e9d7250939f61926d4913ca31e347ffd19126c0d6aa4646a6be
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:56:31.327Z
+      shots:
+        choose.1440: 585104700b714bff58cc0cb104f8d68ca363684ad4c5039bd0670613ef7ce0f5
+        choose.390: 8802959d30d42c875c847693aefc5f1d42d5f2a515138799f5dc509ea266a126
+        refused.1440: f3a1838bb7fd162076bfa032a7518a92d7afeca3ee0bec3b2d2cdf5a6b8b38ae
+        refused.390: 6b9abb42cc6e8f94d8b7801543e741cfdd080214e3276b7e0c61838fce9884d1
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:51.484Z
+      shots:
+        choose.1440: baff3b360280b9f27875fa059db26920ff16d407b09fee3a873ab70e53e18f0c
+        choose.390: f3e414c8231e69b0b8e02c15acc02c3b754521c2693e388f5175844e71b8824a
+        refused.1440: f3a1838bb7fd162076bfa032a7518a92d7afeca3ee0bec3b2d2cdf5a6b8b38ae
+        refused.390: a7513af97271048019da4851f1205f11c1460785f3a1768c11aa8f5e70b66ae1
+      findings: []

@@ -1,0 +1,97 @@
+schema: 2
+kind: page
+title: Trang đặt lại mật khẩu
+area: auth
+source: fe/apps/app/src/app/[locale]/(pages)/(auth)/sign-in/reset/page.tsx
+at: /sign-in/reset
+parts:
+  khung-vao-app:
+    title: Khung vào app
+    why: Trang vào app không có khung ứng dụng, chỉ logo, tên và đổi ngôn ngữ.
+    place: frame
+    actions:
+      - Về trang chủ
+      - Đổi ngôn ngữ
+  phan-gioi-thieu:
+    title: Phần giới thiệu
+    why: Trang vào app chỉ còn đúng việc đang làm ở giữa; phần giới thiệu đã bỏ từ trước.
+    place: omitted
+  the-mat-khau-moi:
+    title: Mật khẩu mới
+    why: "Việc duy nhất của trang: hai ô bắt buộc và một nút, mở sẵn trên nền; không hình trên biểu
+      mẫu."
+    place: open
+    actions:
+      - Đặt mật khẩu
+shapes:
+  form:
+    title: Đặt mật khẩu mới
+    has:
+      - khung-vao-app
+      - the-mat-khau-moi
+    covers:
+      - lỗi từng ô
+      - chưa thực hiện được lúc này
+      - "liên kết đã dùng, hết hạn hoặc thiếu token (báo ngay khi mở trang: lời giải thích, ô Email
+        xin liên kết mới và nút Đăng nhập thay hai ô)"
+    loading: false
+    at: /sign-in/reset?token=sample
+    data: auth/sign-in-reset-page-form
+considered:
+  - option: Chữ và ô đứng thẳng trên nền, không thẻ trắng, không tranh
+    chosen: true
+    why: "Một trang một việc: thẻ không phân biệt được gì (LAYOUT-8), tranh trên lỗi và biểu mẫu đẩy
+      việc xuống dưới (DISCIPLINE-3)."
+  - option: "Để lens layout open chỉ vì khoảng trống Grammar đã ghi (GRAMMAR-GAPS #11) rồi chuyển chủ
+      sản phẩm sau vòng 4"
+    chosen: false
+    why: Builder không sửa được trong app; giữ open chỉ làm cổng đỏ vì việc của hàng Grammar, còn chủ
+      sản phẩm đã thấy khoảng trống trong GRAMMAR-GAPS.
+  - option: Pass lens khi mục còn lại chỉ là khoảng trống Grammar, ghi tên khoảng trống trong notes
+    chosen: true
+    why: 'Đúng luật lane "chỉ dùng Grammar, thiếu thì ghi cần Grammar": app đã làm hết phần của mình,
+      phần thiếu có hàng chờ ở Grammar và được nêu tên.'
+  - option: Đòi gạch chân lúc nghỉ cho Quên mật khẩu?, Đăng ký, Đăng nhập, Dùng email khác
+    chosen: false
+    why: Đây là TextAction đổi chế độ thẻ tại chỗ, không phải Link tới trang khác; Grammar chỉ gạch chân
+      Link lúc nghỉ (COLOR-3).
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:03:15.328Z
+      shots:
+        form.1440: 54e1d82f901735e1d9d2f5f968a7493576cc25570ffab616f4ce83f5815e73d0
+        form.390: 1625e101d8d820bbb98d507a6c8c5f718d802faecad2f4e39732adf4253b69fb
+      findings:
+        - shape: form
+          law: contexts/ui/content.md
+          says: Logo đầu trang hiện thành ảnh hỏng trên tranh chụp.
+          root: page
+          verdict: kept
+          why: Tệp public/brand/logo.png có thật; công cụ chụp không phục vụ thư mục public (đã ghi
+            SHARED.md).
+    - n: 2
+      at: 2026-12-22T18:34:39.668Z
+      shots:
+        form.1440: 8011abc0d7dc49edede547c688fd880cf40524c6b61cc23aa41bea6d8d965936
+        form.390: f589e1eccdcae12dfe1a51f8e8f8d720f1d75a2315df6947786cad6435ee6c2c
+      findings:
+        - shape: form
+          law: contexts/ui/content.md
+          says: Logo đầu trang đã hiện đúng trên tranh chụp mới.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-22T19:02:46.375Z
+      shots:
+        form.1440: 8011abc0d7dc49edede547c688fd880cf40524c6b61cc23aa41bea6d8d965936
+        form.390: f589e1eccdcae12dfe1a51f8e8f8d720f1d75a2315df6947786cad6435ee6c2c
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:46.229Z
+      shots:
+        form.1440: c63448512e7a349cba14c874c9f402a2dfc2a654271c460386c5e855c3157f92
+        form.390: a94ab873e534d84c855bd19539efe39c3c5e3255ef31899c10d8adcb88f7f2b7
+      findings: []

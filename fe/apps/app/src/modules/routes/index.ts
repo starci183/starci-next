@@ -24,6 +24,9 @@ export const APP_ROUTES = {
     signInCallback: "/sign-in/callback",
 } as const
 
+/** The query of the goal screen that opens it on one path. */
+export const openPathSearch = (pathId: string): string => `?path=${encodeURIComponent(pathId)}`
+
 /** The longest return path the identity doors accept. */
 const RETURN_TO_MAX_LENGTH = 512
 

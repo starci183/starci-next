@@ -9,6 +9,7 @@ import { SetProfileNameResolver } from "./set-profile-name.resolver"
 import { GetMyCvLinkResolver } from "./get-my-cv-link.resolver"
 import { SetCvVisibilityResolver } from "./set-cv-visibility.resolver"
 import { GetPublicCvResolver } from "./get-public-cv.resolver"
+import { GetReviewerNamesResolver } from "./get-reviewer-names.resolver"
 
 @Module({
     imports: [ProfileApiModule.register({})],
@@ -21,6 +22,7 @@ import { GetPublicCvResolver } from "./get-public-cv.resolver"
         GetMyCvLinkResolver,
         SetCvVisibilityResolver,
         GetPublicCvResolver,
+        GetReviewerNamesResolver,
     ],
 })
 /** The GraphQL transport of the profile feature. */

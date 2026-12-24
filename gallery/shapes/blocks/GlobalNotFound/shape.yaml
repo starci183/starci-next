@@ -1,0 +1,34 @@
+schema: 2
+kind: block
+title: Thông báo địa chỉ ngoài mọi ngôn ngữ
+area: app
+source: fe/apps/app/src/components/blocks/GlobalNotFound
+with:
+  - fe/apps/landing/src/components/blocks/GlobalNotFound
+at: /sys-globalnotfound
+parts:
+  thong-bao:
+    title: Hình 404, tiêu đề, câu giải thích và lối ra
+    place: open
+    why: Địa chỉ nằm ngoài mọi ngôn ngữ, chỉ còn thông báo và lối về.
+    actions:
+      - Về trang chủ
+shapes:
+  outside:
+    title: Ngoài mọi ngôn ngữ
+    has:
+      - thong-bao
+    loading: false
+    at: /sys-globalnotfound
+    data: app/app-global-not-found-page-outside
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:55.189Z
+      shots:
+        outside.1440: b8497b9ac2f454cd61588ff40ba466f1df6b357f135afb7614d45fb93d6093cb
+        outside.390: 5bbd7f5c28fc1058472fce4df34fa9705b4802be3397866fdd84774225e316e8
+      findings: []

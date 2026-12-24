@@ -1,0 +1,267 @@
+schema: 2
+kind: page
+title: Trang bài lab
+area: essentials
+source: fe/apps/app/src/features/pages/CourseLessonPage/index.tsx
+at: /essentials/[course]/[lesson]?page=
+parts:
+  header:
+    title: Đầu trang và các tab
+    shows: dấu vết khu học và khóa, tên bài, dòng số liệu (service, số ca, số ca đã qua), tab gạch chân,
+      nút đi tiếp; nút có viền khi trang đang nhắc việc còn thiếu, khi lab chưa dựng xong ở trang
+      Cài đặt, hoặc còn ca chưa qua ở Happy path và Unhappy path
+    why: Tên bài, tiến độ, tab trang và một lệnh đi tiếp. Lệnh đi tiếp chỉ tô đặc khi trang không còn
+      việc nào đứng trước nó.
+    place: frame
+    actions:
+      - Chuyển trang bằng tab (?page=)
+      - Đi tiếp bằng nút ở đầu trang
+  missing:
+    title: Trang đến sớm hoặc lab gặp sự cố
+    shows: thông báo vàng nói còn thiếu gì, thông báo của lab (mất kết nối, lệnh bị từ chối), thông báo
+      gợi ý chưa mở được
+    why: "Đang sai hoặc đang chờ học viên: đứng mở trên đầu cột đọc, kèm đúng một đường ra."
+    place: open
+    urgent: true
+    actions:
+      - Về trang hoặc ca còn thiếu
+      - Kết nối lại, lấy mã mới, xem Premium
+      - Đóng thông báo gợi ý
+  forbidden:
+    title: Thông báo không được xem
+    shows: một thông báo cỡ trang nói vì sao không xem được, kèm đúng một lối ra
+    why: Không đọc được bài thì đây là cả trang; không còn vùng nào khác để xem.
+    place: open
+    urgent: true
+    actions:
+      - Đăng nhập, hoặc Xem Premium
+  intro:
+    title: Giới thiệu
+    shows: câu chuyện phỏng vấn do thầy kể, câu hỏi trích nguyên văn, rồi danh sách việc học viên làm
+      được, mỗi dòng kèm ca dạy nó
+    why: Bài đọc là việc chính của trang mở đầu, đứng trên nền ở độ rộng đọc.
+    place: open
+  lab-summary:
+    title: Tiến độ bài lab bên cạnh
+    shows: tên khối, số ca đã qua, thanh tiến độ, ở Giới thiệu thêm ba ca đầu; ở Tổng kết thêm nút Sang
+      Nộp bài (có viền khi còn thiếu ca); ở Nộp bài chỉ còn tiến độ
+    why: Chỉ để đọc nên đứng trên nền, không thẻ. Ở Giới thiệu nút bắt đầu đã ở đầu trang nên cột này
+      không lặp lại; dòng hình dạng lab đã ở đầu trang.
+    place: open
+    actions:
+      - Sang Nộp bài (trang Tổng kết)
+  setup:
+    title: Cài đặt
+    shows: relay làm gì, chọn hệ điều hành, ba bước cài, ghép, dựng lab; thẻ máy của bạn với năm chặng
+      và file cần mở
+    why: Một việc khác, có tab riêng. Ba bước là cách duy nhất làm việc này nên đứng mở; máy của bạn
+      đứng cạnh vì đổi theo từng bước.
+    place: page
+    to: /essentials/[course]/[lesson]?page=setup
+    actions:
+      - Chép lệnh
+      - Lấy mã mới
+      - Tải code và dựng lab
+  setup-tutor:
+    title: Trợ giảng AI trong editor
+    shows: cách nối AI trong editor vào bài và lệnh starci-relay mcp
+    why: "Không bắt buộc, cài một lần: hỗ trợ cho ba bước nên đóng lại, hàng đóng nói rõ là không bắt
+      buộc."
+    place: accordion
+    answer: Không bắt buộc, cài một lần
+    actions:
+      - Chép lệnh starci-relay mcp
+  architecture:
+    title: Kiến trúc
+    shows: luồng nghiệp vụ, sơ đồ, vì sao cách thường hỏng, code và request, các tình huống; cạnh đó là
+      vài dữ kiện của hệ thống trên nền
+    why: "Một trang đọc riêng: luồng, sơ đồ, lý do, code và tình huống là nội dung bài nên không gập."
+    place: page
+    to: /essentials/[course]/[lesson]?page=architecture
+    actions:
+      - Phóng to, thu nhỏ sơ đồ
+      - Sang Happy path (nút ở đầu trang)
+  architecture-parts:
+    title: Service và hạ tầng
+    shows: hai hàng Service và Hạ tầng, mỗi phần một dòng cổng, công nghệ, database
+    why: "Sơ đồ bên cạnh đã vẽ từng service: danh sách chi tiết là tra cứu, hàng đóng nêu sẵn tên."
+    place: accordion
+    answer: Tên các service và hạ tầng
+    actions:
+      - Mở Service hoặc Hạ tầng
+  loop:
+    title: Happy path và Unhappy path
+    shows: "câu dẫn, số ca đã qua, danh sách ca; trong ca mở: tình huống, điều kiện, lệnh chạy, chuyện
+      vừa xảy ra và gợi ý đã mở đứng sẵn, lời giải đóng lại; bên phải file của học viên, kết quả ca,
+      nhật ký service"
+    why: "Trang làm việc: các ca theo thứ tự, ca đang chọn mở sẵn, trạng thái là câu trả lời của hàng
+      đóng; bảng lab đứng cạnh."
+    place: page
+    to: /essentials/[course]/[lesson]?page=happy
+    actions:
+      - Chọn một ca
+      - Mở gợi ý kế tiếp
+      - Trả lời hoặc bỏ qua dự đoán
+      - Chép lệnh
+      - Xem lời giải
+      - Chọn file
+      - Đổi giữa Kết quả và Nhật ký
+  pattern:
+    title: Tổng kết
+    shows: câu hỏi đầu bài, lời kể lại, tên khái niệm, từng câu hỏi đào sâu kèm điều đã làm, câu trả lời
+      trọn vẹn
+    why: "Bài đọc khép lại: gọi tên khái niệm và nhìn lại từng ca."
+    place: page
+    to: /essentials/[course]/[lesson]?page=pattern
+    actions:
+      - Sang Nộp bài
+  submit:
+    title: Nộp bài
+    shows: bảng chấm ẩn, hai điều kiện, nút chấm, kết quả; sau khi qua thêm bản chuẩn StarCi và các repo
+      thật
+    why: "Một việc khác: chấm và xem kết quả; điều kiện đứng mở ngay trên nút."
+    place: page
+    to: /essentials/[course]/[lesson]?page=submit
+    actions:
+      - Chấm trên máy tôi, chấm lại
+      - Mở repo, chép lệnh lấy bản chuẩn
+  audit:
+    title: Audit (chỉ có ở bản dev)
+    shows: bảng path, đánh giá trang, cảnh báo, năm chỗ sửa trước, hai nhóm hàng đóng, dữ kiện audit
+      trên nền
+    why: "Công cụ của người biên tập, không thuộc đường học: bảng path, đánh giá từng trang, cảnh báo
+      của ca và năm chỗ cần sửa đứng mở; từng ca đầy đủ và mọi chỗ vấp theo trang gập lại với câu
+      trả lời trên hàng."
+    place: page
+    to: /essentials/[course]/[lesson]?page=audit
+    actions:
+      - Mở một ca
+      - Mở chỗ vấp của một trang
+shapes:
+  split:
+    title: Đầu trang, tab, cột đọc và cột phụ
+    has:
+      - header
+      - intro
+      - lab-summary
+      - missing
+      - setup-tutor
+      - architecture-parts
+    covers:
+      - cả bảy tab
+      - trang đến sớm thêm thông báo còn thiếu gì ở đầu cột đọc
+    loading: true
+    at: /essentials/c1/l1?page=intro
+    data: essentials/course-lesson-page-split
+  locked-out:
+    title: Bị chặn
+    has:
+      - header
+      - forbidden
+    covers:
+      - "đã đăng nhập nhưng chưa Premium: nút Xem Premium"
+    at: /essentials/c1/l1
+    data: essentials/course-lesson-page-locked-out
+considered:
+  - option: Chi tiết ca đang chọn nằm dưới dòng của nó trong danh sách.
+    chosen: true
+    why: Hàng danh sách của Grammar chưa có trạng thái được chọn, và ở 390 chi tiết nằm ngay dưới ca nó
+      thuộc về; một danh sách, không thẻ trong thẻ.
+  - option: Bảng Lab là rail bên phải của main-rail, sau danh sách ở màn hẹp.
+    chosen: true
+    why: Học viên đọc bảng Lab song song khi làm việc, nên nó là phần hỗ trợ có vai trò rõ, không phải
+      vùng độc lập.
+  - option: Sáu trang là sáu tab gạch chân thay cho một thanh bước.
+    chosen: true
+    why: Trang đổi theo URL là tab trang; mọi trang vào được, trang đến sớm chỉ nói còn thiếu gì.
+  - option: Ba tab nhỏ Đỏ, Hỏi trợ giảng, Đã xanh như bản vẽ.
+    chosen: false
+    why: "Trạng thái là dữ liệu của ca, không phải lựa chọn của học viên: trang tự đổi khi relay báo kết
+      quả; trợ giảng là AI riêng của học viên qua `starci-relay mcp`, nên không có khung chat trong
+      trang."
+  - option: Trang Giới thiệu nêu tên khái niệm của bài.
+    chosen: false
+    why: "Luật REF của Essentials: khái niệm chỉ được gọi tên ở trang Gọi tên, sau khi học viên đã tự
+      dựng nó."
+  - option: Mô tả service và hạ tầng là detail xuống dòng.
+    chosen: true
+    why: "Ở 390 description một dòng cắt mất 'Database riêng: ...', là điều hàng đó để đọc; audit
+      next-audit-010."
+  - option: Vá khung mở đầu của MermaidDiagram riêng trong app (chiều cao khung, mức phóng).
+    chosen: false
+    why: "Luật owner: lỗi ui gom về ui, sửa một lần trong Grammar; lens layout giữ open tới khi Grammar
+      sửa; audit next-audit-r3 vòng 3."
+  - option: Giới thiệu mở bằng câu phỏng vấn thật của người phỏng vấn (từ `hook`), không bằng mô tả hệ
+      thống.
+    chosen: true
+    why: 'Owner 2026-11-26: "giới thiệu = câu phỏng vấn cho chạm"; bài bắt đầu từ câu học viên sẽ rớt và
+      kết thúc bằng việc trả lời nó.'
+  - option: Trang Nộp bài kết thúc bằng thưởng tải bản NestJS.
+    chosen: false
+    why: 'Owner 2026-11-26: "bước cuối k phải thưởng mà là MUỐN hiểu cách implement chuẩn trong
+      production"; bảng so với repo thật thay cho phần thưởng.'
+  - option: Dịch vụ của học viên tô màu nhấn trong sơ đồ.
+    chosen: false
+    why: 'Owner 2026-11-26: "bỏ mấy cái màu tím này đi"; màu nhấn chỉ dành cho nút chính và tab đang
+      chọn, nút dịch vụ ghi tên file trong chữ.'
+  - option: Rút ngắn mục cuối của Breadcrumbs hoặc vá mờ dần riêng trong app khi tên bài dài bị cắt ở 390.
+    chosen: false
+    why: "Luật owner: lỗi ui gom về ui. Mép mờ của vùng cuộn ngang là việc của Grammar
+      (animation-timeline phải là scroll(self inline)); tên đầy đủ đứng ngay dưới ở tiêu đề nên lens
+      layout không giữ open vì nó; audit next-audit-r5 vòng 4."
+  - option: Lens layout đóng khi MermaidDiagram mở trọn sơ đồ ở 390 dù chữ nhỏ hơn mức phóng đọc được.
+    chosen: true
+    why: "Luật khung mở đầu của Grammar 0.59.3: hình luôn trọn trong khung, hình cần phóng dưới 0.85 thì
+      mở nhỏ và người đọc phóng; không còn nút nào bị cắt; audit next-audit-r5 vòng 4."
+  - option: Trang bài lab là một trang báo cáo thường, cột đọc và cột phụ, thay cho khung pane một ô.
+    chosen: true
+    why: "LAYOUT-8: một vùng thì không phải lưới pane; chữ đọc đứng trên nền, cả bảy tab cùng một độ
+      rộng."
+  - option: Giữ nút Bắt đầu cài đặt, Sang Happy path ở cả đầu trang và cột phụ.
+    chosen: false
+    why: "Một màn một nút tô đặc và một lệnh chỉ cần một chỗ: giữ ở đầu trang."
+  - option: Gập nội dung trang Kiến trúc (code, tình huống) vào accordion.
+    chosen: false
+    why: Đó là chính bài học; chỉ service và hạ tầng gập vì sơ đồ đã nói.
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:14.641Z
+      shots:
+        split.1440: 1fb3b346c186e917b9dca1cc3bb969a1698532ad8b51aeb9ba697276e7561bdd
+        split.390: 6250e00899b6e8d4d473bc28a9942bdd7fab00e6ee77edca00b2faa8b2ad64e4
+        locked-out.1440: 5501b4dcca3b75e8a5a85f686142c6b6c086f156480b4c0389af793f5cd9bf2e
+        locked-out.390: 7e3674892edab76e03e3e2ad4d5b454940026e89f20365b3b4d5d44cc18cdcaf
+      findings:
+        - shape: split
+          law: LAYOUT-7
+          says: Ở 1440 mép trái của cột đọc lệch vào so với tiêu đề và hàng tab.
+          root: page
+          verdict: kept
+          why: Chủ dự án đã chốt cột đọc đứng giữa phần chính ngày 2026-11-28.
+    - n: 2
+      at: 2026-12-22T22:40:15.611Z
+      shots:
+        split.1440: 1fb3b346c186e917b9dca1cc3bb969a1698532ad8b51aeb9ba697276e7561bdd
+        split.390: 6250e00899b6e8d4d473bc28a9942bdd7fab00e6ee77edca00b2faa8b2ad64e4
+        locked-out.1440: 5501b4dcca3b75e8a5a85f686142c6b6c086f156480b4c0389af793f5cd9bf2e
+        locked-out.390: 12f33c45918d9a6c7edf1aec62e35a49e940a2a851eeea8e5c2e50a8d2398ef6
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:58:37.506Z
+      shots:
+        split.1440: dc00c7b066da06a6863abe6acea089f8a5c43dc628c89ed2695ef9d29c9d1ae1
+        split.390: 4c9d88d81173eb2ff7486ffce89c6b0a40b0d30a22d17be097bf599bab4041e9
+        locked-out.1440: 5501b4dcca3b75e8a5a85f686142c6b6c086f156480b4c0389af793f5cd9bf2e
+        locked-out.390: 12f33c45918d9a6c7edf1aec62e35a49e940a2a851eeea8e5c2e50a8d2398ef6
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:57:33.502Z
+      shots:
+        split.1440: a41432dc7c3dc6ea00ed3885ae36ca36c8c50823b1277510a5636cb0143c7dfd
+        split.390: 78a205f27d1acaeb901ff3546dc9ea923125e6642073034258d3f07e349b961c
+        locked-out.1440: 46ac0c831152a571d65d2261731e7e612d79e577048b5e1972a8bec04b4705c3
+        locked-out.390: c394e6fe4d1ca5e694d4066c3509e2deedc933f69ea5c4791bddb3cef2fcb778
+      findings: []

@@ -1,6 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { isOtherConceptFlow } from "./project-kit.policy"
+import { isOtherConceptFlow, type KitFile } from "./project-kit.policy"
 
 /** The files a kit copy wrote and the ones it left alone because they already exist. */
 export interface KitCopy {
@@ -46,30 +46,32 @@ export const namesIn = (cwd: string): ReadonlyArray<string> => (existsSync(cwd) 
 /** The text of a file outside the project folder (the kit's catalog), or null when it is missing. */
 export const readFileOrNull = (path: string): string | null => (existsSync(path) ? readFileSync(path, "utf8") : null)
 
-/** Copies one file of the kit into the project folder; an existing file stays unless `force` says to replace it. */
-const copyOne = (from: string, cwd: string, path: string, force: boolean): "written" | "kept" => {
-    const target = join(cwd, path)
-    if (existsSync(target) && !force) return "kept"
-    mkdirSync(dirname(target), { recursive: true })
-    copyFileSync(from, target)
+/** Every file of a kit folder on this machine. */
+export const readKitFolder = (kitDir: string): ReadonlyArray<KitFile> =>
+    filesUnder(kitDir).map((path) => ({ path, text: readFileSync(join(kitDir, path), "utf8") }))
+
+/** Writes one file of the kit into the project folder; an existing file stays unless `force` says to replace it. */
+const writeOne = (cwd: string, path: string, text: string, force: boolean): "written" | "kept" => {
+    if (existsSync(join(cwd, path)) && !force) return "kept"
+    writeProjectFile(cwd, path, text)
     return "written"
 }
 
-/** Copies the kit's `starci/` folder and one CI template into the project folder. */
+/** Writes the kit's `starci/` files and one CI template into the project folder. */
 export const copyKit = (
-    kitDir: string,
+    files: ReadonlyArray<KitFile>,
     cwd: string,
     ciFile: string,
     force: boolean,
     concepts: ReadonlySet<string> | null = null,
 ): KitCopy => {
-    const starci = filesUnder(join(kitDir, "starci"))
-        .map((file) => ({ from: join(kitDir, "starci", file), path: `starci/${file}` }))
-        .filter((file) => !isOtherConceptFlow(file.path, concepts))
-    const workflow = { from: join(kitDir, "ci", ciFile), path: ".github/workflows/starci.yml" }
-    const copied = [...starci, workflow].map((file) => ({
+    const starci = files.filter((file) => file.path.startsWith("starci/") && !isOtherConceptFlow(file.path, concepts))
+    const workflow = files
+        .filter((file) => file.path === `ci/${ciFile}`)
+        .map((file) => ({ path: ".github/workflows/starci.yml", text: file.text }))
+    const copied = [...starci, ...workflow].map((file) => ({
         path: file.path,
-        result: copyOne(file.from, cwd, file.path, force),
+        result: writeOne(cwd, file.path, file.text, force),
     }))
     return {
         written: copied.filter((file) => file.result === "written").map((file) => file.path),

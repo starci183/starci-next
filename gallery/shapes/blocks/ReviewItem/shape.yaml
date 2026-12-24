@@ -1,0 +1,126 @@
+schema: 2
+kind: block
+title: Một mục cần duyệt
+area: career
+source: fe/apps/app/src/components/blocks/ReviewItem
+at: /review-queue/[itemId]
+parts:
+  header:
+    title: đường dẫn và đầu trang
+  cv-card:
+    title: thẻ dòng CV
+  evidence-grade:
+    title: bằng chứng và điểm AI
+  note:
+    title: ô ghi chú
+  verify:
+    title: nút Xác minh
+  return:
+    title: nút Trả lại kèm ghi chú
+  due-line:
+    title: lời nhắc hạn duyệt
+  details:
+    title: "ba hàng gập: tiêu chí, câu hỏi bảo vệ, lịch sử"
+  revoke-reason:
+    title: ô lý do thu hồi
+  revoke:
+    title: nút Thu hồi
+  header-plain:
+    title: đường dẫn và tên trang
+  missing-notice:
+    title: trạng thái không tìm thấy
+  back-to-queue:
+    title: nút Về hàng đợi
+  forbidden-notice:
+    title: trạng thái không được xem
+  back-to-profile:
+    title: nút Về hồ sơ
+shapes:
+  pending:
+    title: Chờ quyết định
+    has:
+      - header
+      - cv-card
+      - evidence-grade
+      - note
+      - verify
+      - return
+      - due-line
+      - details
+    loading: true
+    at: /review-queue/abc
+    data: career/review-item-pending
+  verified:
+    title: Đã xác minh
+    has:
+      - header
+      - cv-card
+      - evidence-grade
+      - revoke-reason
+      - revoke
+      - details
+    at: /review-queue/abc
+    data: career/review-item-verified
+  missing:
+    title: Không còn mục này
+    has:
+      - header-plain
+      - missing-notice
+      - back-to-queue
+    at: /review-queue/abc
+    data: career/review-item-missing
+  forbidden:
+    title: Không có quyền
+    has:
+      - header-plain
+      - forbidden-notice
+      - back-to-profile
+    at: /review-queue/abc
+    data: career/review-item-forbidden
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T04:57:49.853Z
+      shots:
+        pending.1440: 09839fab6fe4020d4e45fa16c64d2eaf8e7b32286d58c5355546bd33514bfaae
+        pending.390: d7b12a0f343bdc685bd11b3506c44871bdf76c6d4800a17f615031f99f406c65
+        verified.1440: ba1fb9bf5d5896f11337a6d92c4cc01a7cd986f892a026ab0ad0e60ba963d51d
+        verified.390: 161ca3fa71220c408e71d83c8ef20644be08b3fcad69dc171881f0339ecfcb3c
+        missing.1440: 6908efe55e6f507ae1d23414a8fbb4a422e2356196ee6d501b11ee7a2736e390
+        missing.390: 43aea9c86fa202b8d78c593212d3a82f1c3609637e820425a9c3c87a69a488da
+        forbidden.1440: b2479ffd57b0014b6c983b91d048aeb7b61fae0761014cac749e427e275e928f
+        forbidden.390: e2928142cca7e0cb9c095bd27684d3ff800c8815f36dd4974b88211427712144
+      findings: []
+    - n: 2
+      at: 2026-12-23T09:57:59.849Z
+      shots:
+        pending.1440: 3560cb65376a0f8642c51c8027cecfcd527b6527a485d3c120519fd3d689a86a
+        pending.390: d34191a7d45c95a877a1ead6ce8bf4bb80919b4cae4f6731787a8ceaa283287f
+        verified.1440: 5f6276980e9fdefedcab135a4bd33d352ff06391181bc939a07254f8a3922641
+        verified.390: d24fb67834aed9fca9f15d64bb436b97a36399d84e15b7f33824ea876344c52f
+        missing.1440: 27a0a45aa39399d78d12c43658cad1a63cfcd0fdc539979e586d685eec83485a
+        missing.390: 57093859392b84c59608fac286e52173a3d418681e15a0e00adb6337d5cf1fac
+        forbidden.1440: dc3aea01f6e18ea0414f192c13c38e4cd67ad4746ca91cea00d5df5a993c3b1f
+        forbidden.390: 9ad9da723bfdf4cabeba11747a82c51d8264c6eee6c1c978346383d0d8358214
+      findings:
+        - shape: pending
+          law: contexts/ui/content.md
+          says: "Thẻ ghi Hạn duyệt 24 thg 12, 2026 · Đến hạn hôm nay trong khi ảnh chụp ngày 23/12: còn dưới
+            24 giờ bị tính là hôm nay, nên ngày và lời nói trái nhau (1440 và 390)."
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-23T10:12:49.587Z
+      shots:
+        pending.1440: c82e7bb58664c38c1276759d07362c5b3f3c840c5503cb366e12f79502b3b5e8
+        pending.390: 2ec7baf0e9c53b792ee863707bd7364003db16823c17785fb0a9448a9102d52b
+        verified.1440: 5f6276980e9fdefedcab135a4bd33d352ff06391181bc939a07254f8a3922641
+        verified.390: d24fb67834aed9fca9f15d64bb436b97a36399d84e15b7f33824ea876344c52f
+        missing.1440: 27a0a45aa39399d78d12c43658cad1a63cfcd0fdc539979e586d685eec83485a
+        missing.390: 57093859392b84c59608fac286e52173a3d418681e15a0e00adb6337d5cf1fac
+        forbidden.1440: dc3aea01f6e18ea0414f192c13c38e4cd67ad4746ca91cea00d5df5a993c3b1f
+        forbidden.390: 9ad9da723bfdf4cabeba11747a82c51d8264c6eee6c1c978346383d0d8358214
+      findings: []

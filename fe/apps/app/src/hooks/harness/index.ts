@@ -1,4 +1,4 @@
-export { harnessHeaderOf, outlineOf, OUTCOME_TONES, PROBE_TONES, VERDICT_TONES } from "./harness.shared"
+export { harnessHeaderOf, outlineOf, OUTCOME_STATES, PROBE_STATES, VERDICT_STATES } from "./harness.shared"
 export type { HarnessCommonLabels } from "./harness.shared"
 export { useHarnessCommonLabels } from "./useHarnessCommonLabels"
 export { useHarnessHubScreen } from "./useHarnessHubScreen"

@@ -1,4 +1,4 @@
-import { Button, Section, Stack, Text } from "@starci/grammar/common"
+import { Accordion, DescriptionList, Section, Stack, type AccordionItem } from "@starci/grammar/common"
 
 /** One fact of the architecture: its name and its value (`Kieu` · `Microservices, moi service mot database rieng`). */
 export type CourseArchitectureFactView = {
@@ -16,8 +16,7 @@ export type CourseArchitecturePartView = {
 
 /**
  * What the rail of the Architecture page shows: the system itself,
- * never the lab card again (the intro already has it): its kind and how its parts talk, the services and what runs under them, and the
- * one command that leads on.
+ * never the lab card again (the intro already has it): its kind and how its parts talk, then the services and what runs under them.
  */
 export type CourseArchitectureRailView = {
     readonly title: string
@@ -26,66 +25,59 @@ export type CourseArchitectureRailView = {
     readonly services: ReadonlyArray<CourseArchitecturePartView>
     readonly depsTitle: string
     readonly deps: ReadonlyArray<CourseArchitecturePartView>
-    /** The command to the page after this one (`Sang Happy path`); empty draws no button. */
-    readonly next: string
-    /** The line under the command; empty draws none. */
-    readonly caption: string
 }
 
-/** What the rail needs: its view, the loading flag and what the command does. */
+type CourseFactsProps = {
+    readonly title: string
+    readonly facts: ReadonlyArray<CourseArchitectureFactView>
+    readonly isLoading: boolean
+}
+
+/** The facts of a page's rail, only read: a titled list of names and values on the page ground. */
+export const CourseFacts = (props: CourseFactsProps) => (
+    <Section title={props.title} headingLevel={2} isLoading={props.isLoading}>
+        <DescriptionList isDivided items={props.facts.map((fact) => ({ id: fact.id, term: fact.label, description: fact.value }))} />
+    </Section>
+)
+
+/** What the rail needs: its view and the loading flag. */
 type CourseArchitectureRailProps = {
     readonly view: CourseArchitectureRailView
     readonly isLoading?: boolean
-    readonly onNext: () => void
 }
 
+/** One closed row of the rail: what it holds, their names as the answer, then each with its line. */
+const partsItemOf = (id: string, title: string, parts: ReadonlyArray<CourseArchitecturePartView>): AccordionItem => ({
+    id,
+    title,
+    summary: parts.map((part) => part.title).join(", "),
+    content: (
+        <Section ariaLabel={title}>
+            <DescriptionList isDivided items={parts.map((part) => ({ id: part.id, term: part.title, description: part.description }))} />
+        </Section>
+    ),
+})
+
 /**
- * COMPOSITE - the rail of the Architecture page: one card named for the system, its facts as key and value rows (kind, how the parts talk,
- * language and where it runs), then the services and the infrastructure under them as rows, then the command to the normal cases.
+ * COMPOSITE - the rail of the Architecture page: the facts of the system on the ground (kind, how the parts talk, language and where it
+ * runs), then the services and the infrastructure, each folded behind its names because the diagram beside them already draws them.
  */
 export const CourseArchitectureRail = (props: CourseArchitectureRailProps) => {
     const { view } = props
     const isLoading = props.isLoading === true
     return (
         <Stack gap="section">
-            <Section
-                kind="list"
-                layout="keyValue"
-                title={view.title}
-                headingLevel={2}
-                isLoading={isLoading}
-                empty=""
-                items={view.facts.map((fact) => ({ id: fact.id, title: fact.label, value: fact.value }))}
-            />
-            <Section
-                kind="list"
-                title={view.servicesTitle}
-                headingLevel={3}
-                isLoading={isLoading}
-                empty=""
-                items={view.services.map((part) => ({ id: part.id, title: part.title, description: part.description }))}
-            />
-            {view.deps.length === 0 ? null : (
-                <Section
-                    kind="list"
-                    title={view.depsTitle}
+            <CourseFacts title={view.title} facts={view.facts} isLoading={isLoading} />
+            {isLoading ? null : (
+                <Accordion
+                    label={view.title}
                     headingLevel={3}
-                    isLoading={isLoading}
-                    empty=""
-                    items={view.deps.map((part) => ({ id: part.id, title: part.title, description: part.description }))}
+                    allowsMultipleExpanded
+                    items={[
+                        partsItemOf("services", view.servicesTitle, view.services),
+                        ...(view.deps.length === 0 ? [] : [partsItemOf("deps", view.depsTitle, view.deps)]),
+                    ]}
                 />
-            )}
-            {view.next === "" ? null : (
-                <Stack gap="identity" align="start">
-                    <Button variant="primary" onPress={props.onNext}>
-                        {view.next}
-                    </Button>
-                    {view.caption === "" ? null : (
-                        <Text role="caption" tone="muted">
-                            {view.caption}
-                        </Text>
-                    )}
-                </Stack>
             )}
         </Stack>
     )

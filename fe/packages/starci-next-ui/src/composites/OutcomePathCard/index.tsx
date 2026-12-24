@@ -6,7 +6,6 @@ export type OutcomePathView = {
     /** The small line over the title: the kind of path (build a product, build an agent, get a job). */
     readonly kind: string
     readonly title: string
-    readonly pitch: string
     /** The done outcome in one statement. */
     readonly done: string
     /** The parts the path strings together, in words. */
@@ -25,43 +24,19 @@ export type OutcomePathCardLabels = {
     readonly doneLabel: string
     /** The command that opens the stages and checks. */
     readonly view: string
-    /** The command that follows the path. */
-    readonly choose: string
-    /** The command that moves the learner from another path to this one. */
-    readonly switchTo: string
 }
 
 /** A path card. */
 type OutcomePathCardProps = {
     readonly path: OutcomePathView
-    /** Whether the learner follows another path, so choosing this one is a switch. */
-    readonly hasActive: boolean
     readonly labels: OutcomePathCardLabels
-    /** The choice is being saved. */
-    readonly isPending: boolean
     readonly isLoading?: boolean
     readonly onView: (id: string) => void
-    readonly onChoose: (id: string) => void
 }
 
-/** The command that follows the path; the path already followed offers none. */
-const ChooseAction = (
-    props: Pick<OutcomePathCardProps, "path" | "hasActive" | "labels" | "isPending" | "isLoading" | "onChoose">,
-) =>
-    props.path.isCurrent ? null : (
-        <Button
-            variant="border"
-            isPending={props.isPending}
-            isDisabled={props.isLoading === true}
-            onPress={() => props.onChoose(props.path.id)}
-        >
-            {props.hasActive ? props.labels.switchTo : props.labels.choose}
-        </Button>
-    )
-
 /**
- * One outcome path as a card: its kind, name, promise, the done outcome that ends it, the parts it strings together and its size,
- * with the commands to read its stages and to follow it.
+ * One outcome path as a card: its kind, name, the done outcome that ends it, the parts it strings together (one line) and its size,
+ * with the one command that opens its promise and stages, where it is followed.
  */
 export const OutcomePathCard = (props: OutcomePathCardProps) => (
     <SurfaceCard
@@ -77,36 +52,30 @@ export const OutcomePathCard = (props: OutcomePathCardProps) => (
                 >
                     {props.labels.view}
                 </Button>
-                <ChooseAction {...props} />
             </Cluster>
         }
     >
         <Stack gap="row">
-            <Stack gap="identity">
+            <Stack gap="inline">
                 <Text role="caption" isLoading={props.isLoading === true}>
                     {props.path.kind}
                 </Text>
-                <Heading level={2} isLoading={props.isLoading === true}>
-                    {props.path.title}
-                </Heading>
+                <Cluster gap="identity" wrap align="center">
+                    <Heading level={2} isLoading={props.isLoading === true}>
+                        {props.path.title}
+                    </Heading>
+                    {props.path.isCurrent ? <Badge state="inProgress">{props.labels.current}</Badge> : null}
+                </Cluster>
             </Stack>
-            {props.path.isCurrent ? <Badge tone="accent">{props.labels.current}</Badge> : null}
-            <Text as="p" isLoading={props.isLoading === true}>
-                {props.path.pitch}
-            </Text>
             <Text as="p" isLoading={props.isLoading === true}>
                 <Text as="span" role="label.item">
                     {`${props.labels.doneLabel}: `}
                 </Text>
                 {props.path.done}
             </Text>
-            <Cluster gap="inline" wrap>
-                {props.path.parts.map((part) => (
-                    <Badge key={part} tone="neutral" isLoading={props.isLoading === true}>
-                        {part}
-                    </Badge>
-                ))}
-            </Cluster>
+            <Text role="caption" isLoading={props.isLoading === true}>
+                {props.path.parts.join(" · ")}
+            </Text>
             <Text tone="muted" isLoading={props.isLoading === true}>
                 {props.path.meta}
             </Text>

@@ -1,0 +1,10 @@
+{
+  "mock": {
+    "ResetLinkUsable": {
+      "data": {
+        "resetLinkUsable": true
+      }
+    }
+  },
+  "guest": true
+}

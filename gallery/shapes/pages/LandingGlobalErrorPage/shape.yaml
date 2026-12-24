@@ -1,0 +1,78 @@
+schema: 2
+kind: page
+title: Trang giới thiệu, hỏng toàn bộ
+area: app
+source: fe/apps/landing/src/features/pages/LandingGlobalErrorPage
+at: /
+parts:
+  hinh-500:
+    title: Hình 500
+    shows: Hình 500
+    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ.
+    place: open
+  thong-bao:
+    title: Tiêu đề và câu giải thích
+    shows: Tiêu đề lớn và một câu dưới nó
+    why: Nói chuyện gì đã xảy ra và làm gì tiếp.
+    place: open
+  nut-ve-trang-chu:
+    title: Nút Về trang chủ
+    shows: Nút Về trang chủ
+    why: Lối ra chắc chắn, là nút chính duy nhất.
+    place: open
+    actions:
+      - Về trang chủ
+  nut-thu-lai:
+    title: Nút Thử lại
+    shows: Nút Thử lại
+    why: Vẽ lại ngay khi lỗi chỉ là tạm thời.
+    place: open
+    actions:
+      - Thử lại
+shapes:
+  dead:
+    title: Không tiếp tục được
+    has:
+      - hinh-500
+      - thong-bao
+      - nut-ve-trang-chu
+      - nut-thu-lai
+    loading: false
+    at: /sys-globalerror
+    data: app/landing-global-error-page-dead
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T17:05:19.134Z
+      shots:
+        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
+        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
+      findings: []
+    - n: 2
+      at: 2026-12-22T18:36:12.654Z
+      shots:
+        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
+        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
+      findings: []
+    - n: 3
+      at: 2026-12-22T19:02:36.970Z
+      shots:
+        dead.1440: b60d67783b7ddeb448614797d5c322c5fb59b07c385124f4c641a007650b8b56
+        dead.390: 8c0a4fe78e5ac932f5f362d4618ed3b913b0c6d72c35634df097afd9a4229b5d
+      findings:
+        - shape: dead
+          law: contexts/ui/components/illustration.md
+          says: Hình minh hoạ có nền trắng ngà đục nên hiện một ô vuông mờ trên nền trang; hình phải có nền
+            trong suốt.
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-23T09:57:45.417Z
+      shots:
+        dead.1440: 5cff2a877bed8936a288922126504c6d61832b8070c2681c5911ff334451c3e8
+        dead.390: f7e826e7e7829b6c661545629f53806e494194166d07c8adeecb1e4015a23759
+      findings: []
+app: landing

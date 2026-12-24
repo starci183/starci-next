@@ -1,8 +1,8 @@
-import { Alert, Button, Cluster, SocialSignIn, Stack, SurfaceCard, Text, TextAction } from "@starci/grammar/common"
+import { Alert, Button, Cluster, SocialSignIn, Stack, Text, TextAction } from "@starci/grammar/common"
 import type { AuthNoticeView } from "@/modules/types"
 import { AuthCardHeading, AuthDetailsForm, AuthSentSteps, type AuthDetailsLabels } from "@starci-next/ui"
 
-/** The drawings of the card: the three detail forms and the note that the emailed link was sent. */
+/** The drawings of the panel: the three detail forms and the note that the emailed link was sent. */
 export const AUTH_PANEL_SHAPES = ["signIn", "signUp", "forgot", "sent"] as const
 
 /** One drawing of the sign-in card. */
@@ -11,7 +11,7 @@ export type AuthPanelShape = (typeof AUTH_PANEL_SHAPES)[number]
 /** Social sign-in provider identifier. */
 export type AuthSocialProvider = "google" | "github"
 
-/** One segment of the card subtitle (plain or emphasized). */
+/** One segment of the subtitle (plain or emphasized). */
 export interface AuthSubtitleSegment {
     readonly id: string
     readonly text: string
@@ -167,14 +167,27 @@ const Body = (props: AuthPanelBaseProps) => {
     }
 }
 
-/** The card's content: the title, the support line, the one notice, the social buttons, the form of its shape and, on a details form, the line that switches mode (the sent note has none, as on the board). */
-const Content = (props: AuthPanelBaseProps) => (
-    <Stack gap="section">
+/**
+ * The head of the panel. In the sign-in modal the details form of the sign-in mode draws none: the dialog's title already says
+ * "sign in to continue" and the submit says the rest.
+ */
+const Head = (props: Pick<AuthPanelBaseProps, "shape" | "props">) =>
+    props.props.isEmbedded && props.shape === "signIn" ? null : (
         <AuthCardHeading
             title={props.props.title}
             subtitle={renderSubtitle(props.props.subtitle)}
             level={props.props.isEmbedded ? 2 : 1}
         />
+    )
+
+/**
+ * The sign-in panel of ui.identity.sign-in, on the ground with no card round it (the entry frame and the dialog own its measure):
+ * the title, the support line, the one notice, the social buttons, the form of its shape and, on a details form, the line that
+ * switches mode (the sent note has none, as on the board).
+ */
+export const AuthPanelBase = (props: AuthPanelBaseProps) => (
+    <Stack gap="section">
+        <Head shape={props.shape} props={props.props} />
         {props.props.notice === undefined ? null : (
             <Alert
                 tone={props.props.notice.tone}
@@ -193,16 +206,3 @@ const Content = (props: AuthPanelBaseProps) => (
         <ModePrompt {...props} />
     </Stack>
 )
-
-/**
- * The sign-in card of ui.identity.sign-in: one `SurfaceCard measure="formCompact"` around its content on the sign-in page, the
- * content alone inside the sign-in modal (the dialog is its surface).
- */
-export const AuthPanelBase = (props: AuthPanelBaseProps) =>
-    props.props.isEmbedded ? (
-        <Content {...props} />
-    ) : (
-        <SurfaceCard ariaLabel={props.props.title} measure="formCompact">
-            <Content {...props} />
-        </SurfaceCard>
-    )

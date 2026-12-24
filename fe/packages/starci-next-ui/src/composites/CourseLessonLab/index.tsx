@@ -1,4 +1,3 @@
-import { Button } from "@starci/grammar/common"
 import { LessonLabPanel } from "../LessonLabPanel"
 import { SlotView } from "../SlotView"
 import type {
@@ -43,11 +42,7 @@ export const CourseLessonLab = (props: CourseLessonLabProps) => {
             placeholder={placeholder}
             labels={labels.slot}
             forbidden="notice"
-            forbiddenAction={
-                <Button variant="primary" href={labels.plansHref}>
-                    {labels.upgrade}
-                </Button>
-            }
+            forbiddenAction={{ label: labels.upgrade, href: labels.plansHref }}
             onRetry={props.on.retry}
             render={(view, isLoading) => (
                 <LessonLabPanel

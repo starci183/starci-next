@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl"
 import { useDocumentTitle } from "@/hooks/title"
-import { staticsBase } from "@/modules/config"
 import { APP_ROUTES } from "@/modules/routes"
 import { ProjectsPitchBase } from "./component"
 
@@ -18,7 +17,6 @@ export const ProjectsPitch = () => {
     return (
         <ProjectsPitchBase
             props={{
-                staticsBaseUrl: staticsBase(),
                 labels: {
                     title: t("title"),
                     description: t("description"),

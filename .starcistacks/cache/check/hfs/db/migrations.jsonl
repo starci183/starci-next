@@ -47,5 +47,7 @@
 {"findings":[],"hash":"8c1492931fa0408adf852d1a6840345b57ac5fa09c195159bb76a3e333b32992","path":"db/migrations/core/20261216100000_learning-bus-and-projections.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"efb024f43a11e6d07a7e57503c0ed267d043f91698966ada915ee0570492ad49","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"file-rules"}
 {"findings":[],"hash":"2d3260ec5a436f6a1167cf6088b58995bd2ee2e2bb756e3b3635d5496dc22921","path":"db/migrations/core/20261223090000_queue-outbox-jobs.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"287ee24b3c789c42fa6893048a156b51604d7c79d3e408427d8a8b4ef994ac5a","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"file-rules"}
+{"findings":[],"hash":"5d8fe950c24930694b3c78d07d667ae5d65eea89f0bddc913993c1559dff0f11","path":"db/migrations/core/20261223100000_auth-live-accounts.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"903398df2f3581e413cbd06cc393284eed6c2bd89c23114b9742c1b32c734f9f","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"file-rules"}
 {"findings":[],"hash":"e261279b59481b88fe3bb199ed6f6d9a26263b4c8731173e4d9232a36b3a8ca5","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"unit:recurring-observations"}

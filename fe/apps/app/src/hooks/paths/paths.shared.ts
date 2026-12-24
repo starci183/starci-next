@@ -4,6 +4,7 @@ import type {
     OutcomePathDialogLabels,
     OutcomePathView,
 } from "@starci-next/ui"
+import { HIDDEN_SHARDS } from "@/hooks/hub"
 import type { OutcomePaths } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
 
@@ -23,8 +24,6 @@ export type PathsScreen = {
 
 type PathsLabelSetIntro = { readonly title: string; readonly description: string }
 
-type PathsLabelSetSignedOut = { readonly title: string; readonly body: string; readonly action: string }
-
 type PathsLabelSetSwitchConfirm = {
         readonly title: string
         readonly body: string
@@ -35,17 +34,31 @@ type PathsLabelSetSwitchConfirm = {
 /** The fixed words of the goal screen, resolved from the `app.paths` catalog. */
 export type PathsLabelSet = {
     readonly intro: PathsLabelSetIntro
-    /** The stage names in the order the paths string them. */
-    readonly stages: ReadonlyArray<string>
-    readonly note: string
     readonly empty: string
+    readonly emptyAction: string
     readonly errorTitle: string
     readonly errorText: string
     readonly card: OutcomePathCardLabels
     readonly dialog: OutcomePathDialogLabels
     readonly switchConfirm: PathsLabelSetSwitchConfirm
-    readonly signedOut: PathsLabelSetSignedOut
+    /** The choose command as a guest reads it: signing in comes first. */
+    readonly guestChoose: string
 }
+
+type OutcomePath = OutcomePaths["paths"][number]
+
+/** The parts of a path the app shows; Practice and Review stay out while the menu hides them. */
+const shownPartsOf = (path: OutcomePath) => path.parts.filter((part) => !HIDDEN_SHARDS.has(part.part))
+
+/** The stages of a path with the steps the app shows; a stage left with none is dropped. */
+const shownStagesOf = (path: OutcomePath) =>
+    path.stages
+        .map((stage) => ({ ...stage, steps: stage.steps.filter((step) => !HIDDEN_SHARDS.has(step.part)) }))
+        .filter((stage) => stage.steps.length > 0)
+
+/** How many steps of a path the app shows. */
+const shownStepCountOf = (path: OutcomePath): number =>
+    shownStagesOf(path).reduce((count, stage) => count + stage.steps.length, 0)
 
 /** The paths with their cards and their full views; the back end already worded them in the asked locale. */
 export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen => ({
@@ -53,10 +66,9 @@ export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen
         id: path.pathId,
         kind: words.kind[path.kind] ?? path.kind,
         title: path.title,
-        pitch: path.pitch,
         done: path.done,
-        parts: path.parts.map((part) => part.label),
-        meta: words.meta(path.stepCount, path.weeks),
+        parts: shownPartsOf(path).map((part) => part.label),
+        meta: words.meta(shownStepCountOf(path), path.weeks),
         isCurrent: path.pathId === data.activePathId,
     })),
     details: data.paths.map((path) => {
@@ -64,9 +76,10 @@ export const pathsScreenOf = (data: OutcomePaths, words: PathWords): PathsScreen
         return {
             id: path.pathId,
             title: path.title,
+            pitch: path.pitch,
             done: path.done,
-            checks: path.checks.map((check) => ({ text: check.text, isSelfReported: check.selfReported })),
-            stages: path.stages.map((stage) => ({
+            checks: path.checks.map((check) => ({ text: check.text })),
+            stages: shownStagesOf(path).map((stage) => ({
                 id: stage.stageId,
                 title: stage.title,
                 steps: stage.steps.map((step) => ({

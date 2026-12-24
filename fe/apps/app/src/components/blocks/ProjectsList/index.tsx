@@ -5,7 +5,6 @@ import { projectRowsOf, projectsFiguresOf } from "@/hooks/projects"
 import { loadingSlot, mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { type ProjectsRead, useQueryProjectCatalogSwr, useQueryProjectsSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
-import { staticsBase } from "@/modules/config"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot } from "@/modules/types"
 import { PROJECTS_LIST_PLACEHOLDER, ProjectsListBase, type ProjectsListView } from "./component"
@@ -48,8 +47,24 @@ export const ProjectsList = () => {
             progress: (proved, count) => t("list.progress", { proved, count }),
         }),
     }))
+    const withAlert = mapSlot(mapped, (view): ProjectsListView => {
+        const failed = view.rows.filter((row) => row.ciState === "error")
+        const first = failed[0]
+        if (first === undefined) return view
+        return {
+            ...view,
+            ciAlert: {
+                title:
+                    failed.length > 3
+                        ? t("list.ciFailedMany", { count: failed.length })
+                        : t("list.ciFailed", { names: failed.map((row) => row.name).join(", ") }),
+                action: t("list.ciFailedOpen", { name: first.name }),
+                href: first.href,
+            },
+        }
+    })
     const slot: DataSlot<ProjectsListView> =
-        "isEmpty" in mapped ? { items: { figures: PROJECTS_LIST_PLACEHOLDER.figures, rows: [] } } : mapped
+        "isEmpty" in withAlert ? { items: { figures: PROJECTS_LIST_PLACEHOLDER.figures, rows: [] } } : withAlert
     return (
         <ProjectsListBase
             props={{
@@ -78,9 +93,9 @@ export const ProjectsList = () => {
                     copy: t("list.copy"),
                     copied: t("list.copied"),
                     copyFailed: t("list.copyFailed"),
+                    ciFailedText: t("list.ciFailedText"),
                 },
                 addCommand: addCommandOf(t.raw("new.initLog")),
-                staticsBaseUrl: staticsBase(),
             }}
             on={{ retry: () => void read.mutate() }}
         />

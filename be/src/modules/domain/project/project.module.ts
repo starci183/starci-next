@@ -24,6 +24,8 @@ import { NoStreakClient, PROJECT_STREAK } from "./project-streak.port"
 import { ConfigurableModuleClass, OPTIONS_TYPE } from "./project.module-definition"
 import { ProjectService } from "./project.service"
 import { ProjectRepositoryService } from "./project-repository.service"
+import { ProjectStreakOutboxService } from "./project-streak-outbox.service"
+import { ProjectStarterKitService } from "./project-starter-kit.service"
 import { UnattestedCiClient } from "./unattested-ci.client"
 import { UnconfiguredProjectCoach } from "./unconfigured-project-coach.client"
 
@@ -60,6 +62,7 @@ export class ProjectModule extends ConfigurableModuleClass {
                 checkSourceClass,
                 entitlementClass,
                 streakClass,
+                ProjectStreakOutboxService,
                 ProjectCheckDocumentService,
                 ProjectCheckSetDiskAdapter,
                 ...bindings,
@@ -75,6 +78,7 @@ export class ProjectModule extends ConfigurableModuleClass {
                 ProjectCodeReadService,
                 ProjectPracticeService,
                 ProjectRepositoryService,
+                ProjectStarterKitService,
             ],
             exports: [
                 PROJECT_CI_ATTESTATION,
@@ -88,6 +92,7 @@ export class ProjectModule extends ConfigurableModuleClass {
                 ProjectCodeReadService,
                 ProjectPracticeService,
                 ProjectRepositoryService,
+                ProjectStarterKitService,
                 ProjectCheckSetService,
                 ProjectProbeSinkService,
             ],

@@ -1,0 +1,86 @@
+schema: 2
+kind: block
+title: Hồ sơ
+area: profile
+source: fe/apps/app/src/components/blocks/ProfileHub
+at: /profile
+parts:
+  identity-header:
+    title: "đầu trang: ảnh, tên, email, gói, nút Sửa hồ sơ"
+  figures:
+    title: bốn số liệu tiến độ
+  progress-link:
+    title: liên kết Xem tiến độ
+  cv-heading:
+    title: "CV đã xác minh: số dòng, liên kết Xem CV công khai"
+  cv-link:
+    title: liên kết CV có nút sao chép, công tắc cho người khác xem, câu về ngưỡng giới thiệu
+  cv-lines:
+    title: "mỗi dòng: trạng thái Đã xác minh, công tắc hiện trên CV, nút Sao chép liên kết xác minh"
+  account-rows:
+    title: "ba hàng tài khoản: lộ trình (nút Đổi lộ trình), máy đã nối (nút Quản lý), gói (nút Xem
+      Premium)"
+  cv-none:
+    title: "CV đã xác minh bằng 0: biểu tượng, lời giải thích, liên kết Xem việc có thể làm"
+  hiring-threshold:
+    title: câu về ngưỡng giới thiệu
+shapes:
+  lines:
+    title: Có dòng CV đã xác minh
+    has:
+      - identity-header
+      - figures
+      - progress-link
+      - cv-heading
+      - cv-link
+      - cv-lines
+      - account-rows
+    loading: true
+    data: profile/profile-hub-lines
+  no-lines:
+    title: Chưa có dòng nào
+    has:
+      - identity-header
+      - figures
+      - progress-link
+      - cv-none
+      - hiring-threshold
+      - account-rows
+    data: profile/profile-hub-no-lines
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T21:58:47.895Z
+      shots:
+        lines.1440: 60996064ce77e2685261a9e93a7d530c984e9b3046971dc0ce6b4192660779ce
+        lines.390: d9be2b7a6581218a42c1f3519e5ea76d55ee49322702cb5ae2e33b0e2fcd9ba5
+        no-lines.1440: 09e49688a05460c5bf7ab2f33dba325f990895252e7d1966bb439f991720df07
+        no-lines.390: 765080a1f36bcd2e49e5f77abe475451d70601eec6c81989f5ac360b7592a166
+      findings: []
+    - n: 2
+      at: 2026-12-22T22:40:07.084Z
+      shots:
+        lines.1440: 60996064ce77e2685261a9e93a7d530c984e9b3046971dc0ce6b4192660779ce
+        lines.390: 19fdf48d8947e0779bf0a9a0bf7e82c9eb157e915e39650f5a33abbfa02fed3e
+        no-lines.1440: 09e49688a05460c5bf7ab2f33dba325f990895252e7d1966bb439f991720df07
+        no-lines.390: 98cf463e8d287a5095a9832c60b780edd10f1e9704b3247f3e1b7da1ed2b7ffd
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:56:36.304Z
+      shots:
+        lines.1440: 8400faa2e9207df61bb97fe1325621eb40709e5e65e3972cb416c1f02a364ce9
+        lines.390: 3611002cbb77f9d42de2ab91f627af6f94f0a1c9a3b34ef59612ad581ca085ab
+        no-lines.1440: 24dad37aeb4c408a52b1529255ccbdb2c431a1e12a56caa84ac2c079ca3eb7c5
+        no-lines.390: a20f63b253316434a7dac17fc2fea231d2ff0cb74c099a9c512aa11c4ff925a0
+      findings: []
+    - n: 4
+      at: 2026-12-23T09:58:20.146Z
+      shots:
+        lines.1440: dbd6f13d1f8abade9f79e43523a21f56be64b5ed268667cc87ae6bd415a0f5e9
+        lines.390: bf037c964c0bb3a362149175482a3e8500ce091f5557c8322a24a013dc3362b3
+        no-lines.1440: c402fa974f833ae163f3f63f8cbda0334d42e5794c677b7312e5407b770c6ba0
+        no-lines.390: a7a7a662e08e612aa86b24f7e45633887e3d5076061cf0f2178d0f4810742e26
+      findings: []

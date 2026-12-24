@@ -510,6 +510,7 @@ type Query {
   projectRepository(input: ProjectRepositoryInput!): ProjectRepositoryType!
   projects(input: ProjectsInput!): [ProjectSummaryType!]!
   provedProjectConcepts: [ProjectProvedConceptType!]!
+  relayDeviceAllowance: RelayDeviceAllowanceType!
   relayDevices: [RelayDeviceType!]!
   relayManifest(input: RelayManifestInput!): RelayManifestType!
   relayPairing(input: RelayUserCodeInput!): RelayPairingType!
@@ -552,6 +553,11 @@ input RelayCheckStartedInput {
   eventId: String! @inputBounds(maxLength: 36)
   runId: String! @inputBounds(maxLength: 100)
   taskId: String! @inputBounds(maxLength: 100)
+}
+
+type RelayDeviceAllowanceType {
+  deviceLimit: Int!
+  premiumDeviceLimit: Int!
 }
 
 type RelayDeviceKeyType {

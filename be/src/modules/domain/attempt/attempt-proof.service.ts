@@ -1,8 +1,11 @@
-import { Injectable } from "@nestjs/common"
+import { Injectable, Optional } from "@nestjs/common"
 import { LessThan, type EntityManager } from "typeorm"
+import { StreakService } from "@modules/domain/streak"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { InjectEntityManagerOf } from "@modules/platform/database"
+import { InjectLogger, type Logger } from "@modules/platform/logging"
 import type { RecordMutationScoreParams } from "./attempt.contracts"
+import { AttemptLogEvent } from "./attempt.log-events"
 import { AttemptError, AttemptErrorCode } from "./errors/attempt.error"
 import { provedLevelOf } from "./outcome-level.policy"
 import { LessonIncidentScoreEntity } from "./persistence/entities/lesson-incident-score.entity"
@@ -17,19 +20,22 @@ export class AttemptProofService {
     constructor(
         @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
+        @InjectLogger() private readonly logger: Logger,
+        @Optional() private readonly streak?: StreakService,
     ) {}
 
     /**
      * Records the mutation score (percent, a whole number from 0 to 100) the tests of a learner reached in the incident of a
      * lesson, keeping the best, and proves the outcomes the learner fully understood once the best score meets the threshold.
-     * Answers the proved level the lesson now gives (2 or 0). A score outside 0 to 100 is refused with ATTEMPT_ANSWER_INVALID.
+     * Answers the proved level the lesson now gives (2 or 0). A score that itself meets the threshold is an incident handled, which
+     * counts once per incident for the streak. A score outside 0 to 100 is refused with ATTEMPT_ANSWER_INVALID.
      */
     async recordMutationScore(params: RecordMutationScoreParams): Promise<number> {
         if (!Number.isInteger(params.mutationScore) || params.mutationScore < 0 || params.mutationScore > 100) {
             throw new AttemptError({ code: AttemptErrorCode.AnswerInvalid })
         }
         const now = this.clock.now()
-        return await this.entityManager.transaction(async (manager) => {
+        const level = await this.entityManager.transaction(async (manager) => {
             const existing = await manager.findOne(LessonIncidentScoreEntity, {
                 where: { learnerId: params.learnerId, lessonId: params.lessonId },
                 lock: { mode: "pessimistic_write" },
@@ -64,5 +70,19 @@ export class AttemptProofService {
             }
             return proved
         })
+        if (provedLevelOf(params.mutationScore) > 0) await this.countHandled(params)
+        return level
+    }
+
+    /** Tells the streak that the incident was handled; a failure is logged and never undoes the stored score. */
+    private async countHandled(params: RecordMutationScoreParams): Promise<void> {
+        try {
+            await this.streak?.recordStreakAction(params.learnerId, "incidents", "graded-attempt", {
+                actionId: `incident:${params.lessonId}`,
+                sourceRef: params.lessonId,
+            })
+        } catch (cause) {
+            this.logger.error(AttemptLogEvent.AfterIncidentFailed, cause, { lessonId: params.lessonId })
+        }
     }
 }

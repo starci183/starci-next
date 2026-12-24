@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import { useSession } from "@/hooks/auth"
 import { useExperienceWords } from "@/hooks/experience"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
+import type { CopiedLine } from "@starci-next/ui"
 import {
     useMutateSetCvVisibilitySwr,
     useMutateShowExperienceSwr,
@@ -22,6 +23,7 @@ import { useProfileAccountReads } from "./useProfileAccountReads"
 type ProfileHubStateOn = {
         readonly setPublic: (isPublic: boolean) => void
         readonly toggleLine: (itemId: string) => void
+        readonly copyLink: (itemId: string, url: string) => void
         readonly retry: () => void
     }
 
@@ -36,6 +38,8 @@ export type ProfileHubState = {
     readonly isSaved: boolean
     readonly slotLabels: ReturnType<ReturnType<typeof useSlotLabels>>
     readonly isCvLinkBusy: boolean
+    /** The line whose verification link was last copied, and whether the clipboard took it. */
+    readonly copied: CopiedLine | undefined
     readonly on: ProfileHubStateOn
 }
 
@@ -75,6 +79,17 @@ const useLineSwitches = (experience: ExperienceRead) => {
     return { states, toggle }
 }
 
+/** Copies the verification link of one line and remembers whether the clipboard took it. */
+const useLineCopy = () => {
+    const [copied, setCopied] = useState<CopiedLine>()
+    const copyLink = (itemId: string, url: string): void =>
+        void navigator.clipboard.writeText(url).then(
+            () => setCopied({ itemId, isDone: true }),
+            () => setCopied({ itemId, isDone: false }),
+        )
+    return { copied, copyLink }
+}
+
 /** The connected profile: identity, CV link, verified CV lines and the account panels, worded in the reader language. */
 export const useProfileHub = (): ProfileHubState => {
     const t = useTranslations("app.profile")
@@ -89,6 +104,7 @@ export const useProfileHub = (): ProfileHubState => {
     const visibility = useMutateSetCvVisibilitySwr()
     const experience = useQueryMyExperienceSwr(undefined)
     const lines = useLineSwitches(experience)
+    const { copied, copyLink } = useLineCopy()
     const { progress, devices, premium } = useProfileAccountReads(locale, isSignedIn)
     const limits = profile.data?.limits ?? { maxBytes: 2 * 1024 * 1024, nameMax: 60 }
     const hasVerified = experience.data?.items.some((item) => item.state === "verified")
@@ -119,13 +135,14 @@ export const useProfileHub = (): ProfileHubState => {
         metaLine,
         isSaved: useJustSaved(),
         isCvLinkBusy: visibility.isMutating,
+        copied,
         views: {
             identity: slotOf(profile, (data) => ({
                 shownName: data.displayName ?? t("identity.unnamed"),
                 nameValue: data.displayName ?? "",
                 email: session.session?.email ?? "",
                 avatarUrl: data.avatarUrl,
-                avatarName: session.session?.email ?? "",
+                avatarName: data.displayName ?? session.session?.email ?? "",
                 goalTitle: data.goal?.title ?? null,
                 canSaveName: false,
                 isNew: data.displayName === null && data.avatarUrl === null,
@@ -142,6 +159,7 @@ export const useProfileHub = (): ProfileHubState => {
                 void visibility.trigger({ isPublic }).then((next) => cvLink.mutate(next, { revalidate: false }))
             },
             toggleLine: lines.toggle,
+            copyLink,
             retry: () => {
                 void profile.mutate()
                 void cvLink.mutate()

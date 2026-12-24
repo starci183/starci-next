@@ -1,5 +1,6 @@
 export { useAuthPanel } from "./useAuthPanel"
 export { useConfirmEmail } from "./useConfirmEmail"
+export { useNewLinkForm } from "./useNewLinkForm"
 export { useResetPassword } from "./useResetPassword"
 export { useSignedInGuard } from "./useSignedInGuard"
 export { useSession } from "./useSession"

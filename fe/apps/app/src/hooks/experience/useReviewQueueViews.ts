@@ -1,17 +1,38 @@
 "use client"
 
-import { useTranslations } from "next-intl"
-import type { ExperienceReviewersView, ReviewItemView, ReviewQueueView } from "@/hooks/swr"
+import { useFormatter, useLocale, useTranslations } from "next-intl"
+import type { ReviewItemView, ReviewQueueView } from "@/hooks/swr"
 import { reviewItemPath } from "@/modules/routes"
 import type { ReviewPreviewView, ReviewQueueScreenView } from "@/modules/types"
-import { crumbOf, daysUntil, itemNameOf, itemShortNameOf, plainLineOf, slaToneOf, stateToneOf } from "./experience.shared"
+import {
+    crumbOf,
+    itemNameOf,
+    itemShortNameOf,
+    plainLineOf,
+    slaToneOf,
+    runStateOf,
+} from "./experience.shared"
+import {
+    daysUntil,
+    reviewerRowsOf,
+    type AppointedReviewers,
+    reviewAnswersOf,
+    type ReviewQueueContext as ReviewAnswerContext,
+} from "@/hooks/reviewQueue"
 import { useExperienceReviewWords, type ExperienceReviewWords } from "./useExperienceReviewWords"
-
-/** The translator of the queue's namespace. */
-type QueueTranslator = ReturnType<typeof useTranslations<"app.experience.queue">>
 
 /** One queue row of the read. */
 type QueueItem = ReviewQueueView["items"][number]
+
+/** What the mapping of the read needs. */
+type ReviewQueueContext = ReviewAnswerContext & {
+    readonly words: ExperienceReviewWords
+    readonly isTeacher: boolean
+    /** The reader's language: an item is named by its line in it. */
+    readonly locale: string
+    /** The formatter the dates are written with; it counts the days to a deadline too. */
+    readonly format: ReturnType<typeof useFormatter>
+}
 
 /** The heading of one item's page. */
 export type ReviewItemHeaderView = {
@@ -19,13 +40,6 @@ export type ReviewItemHeaderView = {
     /** The last crumb of the trail: the short name, cut with an ellipsis so it fits a phone. */
     readonly crumb: string
     readonly meta: string
-}
-
-/** What the mapping of the read needs. */
-type ReviewQueueContext = {
-    readonly t: QueueTranslator
-    readonly words: ExperienceReviewWords
-    readonly isTeacher: boolean
 }
 
 /** The preview of one item, with its history when the item page read it. */
@@ -41,7 +55,7 @@ const previewOf = (
         part: words.part(item.part),
         who: item.learnerHandle,
         state: words.state(item.state),
-        stateTone: stateToneOf(item.state),
+        runState: runStateOf(item.state),
         line: line ? plainLineOf(line.vi) : "",
         lineEn: line ? plainLineOf(line.en) : "",
         due: dueOf(item, context),
@@ -58,6 +72,7 @@ const previewOf = (
         defense: item.defenseQuestions,
         isOpen: item.state === "pending-review",
         canRevoke: context.isTeacher && item.state === "verified",
+        ...reviewAnswersOf(item, history, context),
         history: history.map((row, index) => ({
             id: `${row.at}-${index}`,
             text: t("historyRow", {
@@ -73,7 +88,7 @@ const previewOf = (
 /** The days left or overdue of an item waiting for a decision with a deadline, else undefined. */
 const daysLeftOf = (item: QueueItem, context: ReviewQueueContext): string | undefined => {
     if (!item.dueAt || item.state !== "pending-review") return undefined
-    const days = daysUntil(item.dueAt, Date.now())
+    const days = daysUntil(item.dueAt, Date.now(), context.format)
     return days < 0 ? context.t("overdueBy", { days: -days }) : context.t("dueIn", { days })
 }
 
@@ -81,18 +96,17 @@ const daysLeftOf = (item: QueueItem, context: ReviewQueueContext): string | unde
 const slaLabelOf = (item: QueueItem, context: ReviewQueueContext): string =>
     daysLeftOf(item, context) ?? context.t(`sla.${item.sla}`)
 
-/** The deadline line of the item card: the date, with the days left or overdue while the item waits, as the queue's badge says. */
+/** The deadline line of the item card while the item waits: the date with the days left or overdue. A decided item has no deadline any more. */
 const dueOf = (item: QueueItem, context: ReviewQueueContext): string | undefined => {
     if (!item.dueAt) return undefined
-    const date = context.words.date(item.dueAt)
     const left = daysLeftOf(item, context)
-    return left === undefined ? context.t("dueAt", { date }) : context.t("dueAtWithDaysLeft", { date, left })
+    return left === undefined ? undefined : context.t("dueAtWithDaysLeft", { date: context.words.date(item.dueAt), left })
 }
 
 /** The heading of one item's page: its short name, the crumb cut from it, and the part, learner and state under it. */
 const itemHeaderOf = (item: QueueItem, context: ReviewQueueContext): ReviewItemHeaderView => ({
-    title: itemShortNameOf(item),
-    crumb: crumbOf(itemShortNameOf(item)),
+    title: itemShortNameOf(item, context.locale),
+    crumb: crumbOf(itemShortNameOf(item, context.locale)),
     meta: context.t("itemMeta", {
         part: context.words.part(item.part),
         who: item.learnerHandle,
@@ -127,13 +141,13 @@ const queueViewOf = (
         tabs,
         rows: read.items.map((item) => ({
             itemId: item.itemId,
-            title: itemNameOf(item),
+            title: itemNameOf(item, context.locale),
             meta: [
                 item.learnerHandle,
                 words.part(item.part),
                 item.grade?.result === "pass" ? t("aiPass") : t("aiFail"),
                 ...(item.teacherOnly ? [t("teacherOnly")] : []),
-            ].join(", "),
+            ].join(" · "),
             sla: slaLabelOf(item, context),
             slaTone: slaToneOf(item.sla),
             href: reviewItemPath(item.itemId),
@@ -143,27 +157,6 @@ const queueViewOf = (
         reviewers: undefined,
     }
 }
-
-/** The Reviewers tab: each appointment with its parts and load. */
-const reviewersViewOf = (
-    rows: ExperienceReviewersView,
-    context: ReviewQueueContext,
-    tabs: ReviewQueueScreenView["tabs"],
-): ReviewQueueScreenView => ({
-    count: "",
-    tabs,
-    rows: [],
-    preview: undefined,
-    reviewers: rows.map((row) => ({
-        id: row.reviewerId,
-        title: context.t("reviewerTitle", { handle: row.reviewerId.slice(-6).toUpperCase() }),
-        meta: context.t("reviewerLine", {
-            parts: row.parts.map((part) => context.words.part(part)).join(", "),
-            open: row.openItems,
-            capacity: row.capacity,
-        }),
-    })),
-})
 
 /** The mappings of the review reads to what the queue and the item page draw, bound to the reader's words and role. */
 export interface ReviewQueueViews {
@@ -176,14 +169,16 @@ export interface ReviewQueueViews {
     /** The summary line under the queue heading: how many wait and how many are overdue, or that none waits. */
     readonly pageMeta: (read: ReviewQueueView) => string
     /** The reviewer appointments of the Reviewers view. */
-    readonly reviewers: (rows: ExperienceReviewersView, tabs: ReviewQueueScreenView["tabs"]) => ReviewQueueScreenView
+    readonly reviewers: (appointed: AppointedReviewers, tabs: ReviewQueueScreenView["tabs"]) => ReviewQueueScreenView
 }
 
 /** Binds the review mappings to the queue words and to whether the reader is the teacher. */
 export const useReviewQueueViews = (isTeacher: boolean): ReviewQueueViews => {
     const t = useTranslations("app.experience.queue")
     const words = useExperienceReviewWords()
-    const context: ReviewQueueContext = { t, words, isTeacher }
+    const locale = useLocale()
+    const format = useFormatter()
+    const context: ReviewQueueContext = { t, words, isTeacher, locale, format }
     return {
         preview: (item, history) => previewOf(item, history, context),
         queue: (read, selected) => queueViewOf(read, selected, context),
@@ -192,6 +187,12 @@ export const useReviewQueueViews = (isTeacher: boolean): ReviewQueueViews => {
             read.counts.pending === 0 && read.counts.overdue === 0
                 ? t("queueEmptyMeta")
                 : t("pageMeta", { pending: read.counts.pending, overdue: read.counts.overdue }),
-        reviewers: (rows, tabs) => reviewersViewOf(rows, context, tabs),
+        reviewers: (appointed, tabs) => ({
+            count: "",
+            tabs,
+            rows: [],
+            preview: undefined,
+            reviewers: reviewerRowsOf(appointed, t, words),
+        }),
     }
 }

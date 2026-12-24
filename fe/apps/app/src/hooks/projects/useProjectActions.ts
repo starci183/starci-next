@@ -1,5 +1,6 @@
 "use client"
 
+import { isGithubRepository } from "@starci-next/ui"
 import { useLocale } from "next-intl"
 import { useState } from "react"
 import {
@@ -17,10 +18,20 @@ export type ProjectActions = {
     readonly deployedDraft: string | undefined
     readonly setDeployedDraft: (value: string) => void
     readonly saveDeployed: () => void
+    /** The repository address the learner typed, or undefined while they have not typed. */
+    readonly repoDraft: string | undefined
+    readonly setRepoDraft: (value: string) => void
+    /** True when the address last sent was refused as not a GitHub repository; typing clears it. */
+    readonly isRepoRefused: boolean
+    /** Sends the address; false when it is not a GitHub repository, so nothing was sent. */
+    readonly saveRepo: () => boolean
+    /** Removes the repository; the server removes its CI link with it. */
+    readonly removeRepo: () => void
     readonly runProbes: () => void
     readonly sync: () => void
     readonly rotate: () => void
     readonly isSaving: boolean
+    readonly isAttaching: boolean
     readonly isProbing: boolean
     readonly isSyncing: boolean
     readonly isRotating: boolean
@@ -31,14 +42,21 @@ export type ProjectActions = {
     readonly secret: string | undefined
 }
 
+/** The addresses a save writes; null keeps the one that stands. */
+type AddressChange = { readonly repoUrl: string | null; readonly deployedUrl: string | null }
+
 /** The commands of one project page, each reading the project again when it settles. */
 export const useProjectActions = (projectId: string, onChanged: () => void): ProjectActions => {
     const locale = useLocale()
     const update = useMutateUpdateProjectSwr()
+    // Its own instance, so attaching the repository never marks the save of the deployed address as running.
+    const attach = useMutateUpdateProjectSwr()
     const probes = useMutateRunProjectProbesSwr()
     const sync = useMutateSyncProjectPracticeSwr()
     const rotate = useMutateRotateProjectCiSecretSwr()
     const [deployedDraft, setDeployedDraft] = useState<string | undefined>(undefined)
+    const [repoDraft, setRepoDraft] = useState<string | undefined>(undefined)
+    const [isRepoRefused, setIsRepoRefused] = useState(false)
     const [issue, setIssue] = useState<ProjectIssue>("none")
     const [probeRun, setProbeRun] = useState<RunProjectProbesResult | undefined>(undefined)
     const [secret, setSecret] = useState<string | undefined>(undefined)
@@ -46,24 +64,33 @@ export const useProjectActions = (projectId: string, onChanged: () => void): Pro
         setIssue(projectIssueOf(error))
         onChanged()
     }
+    const save = (write: typeof update, change: AddressChange): void => {
+        setIssue("none")
+        write
+            .trigger({ projectId, name: null, topic: null, language: null, stack: null, ...change, locale })
+            .then(onChanged)
+            .catch(settle)
+    }
     return {
         deployedDraft,
         setDeployedDraft,
-        saveDeployed: () => {
-            setIssue("none")
-            update
-                .trigger({
-                    projectId,
-                    name: null,
-                    topic: null,
-                    language: null,
-                    stack: null,
-                    repoUrl: null,
-                    deployedUrl: deployedDraft ?? null,
-                    locale,
-                })
-                .then(onChanged)
-                .catch(settle)
+        saveDeployed: () => save(update, { repoUrl: null, deployedUrl: deployedDraft ?? null }),
+        repoDraft,
+        setRepoDraft: (value) => {
+            setIsRepoRefused(false)
+            setRepoDraft(value)
+        },
+        isRepoRefused,
+        saveRepo: () => {
+            const repoUrl = repoDraft?.trim() ?? ""
+            const isTaken = isGithubRepository(repoUrl)
+            setIsRepoRefused(!isTaken)
+            if (isTaken) save(attach, { repoUrl, deployedUrl: null })
+            return isTaken
+        },
+        removeRepo: () => {
+            setRepoDraft(undefined)
+            save(attach, { repoUrl: "", deployedUrl: null })
         },
         runProbes: () => {
             setIssue("none")
@@ -87,6 +114,7 @@ export const useProjectActions = (projectId: string, onChanged: () => void): Pro
                 .catch(settle)
         },
         isSaving: update.isMutating,
+        isAttaching: attach.isMutating,
         isProbing: probes.isMutating,
         isSyncing: sync.isMutating,
         isRotating: rotate.isMutating,

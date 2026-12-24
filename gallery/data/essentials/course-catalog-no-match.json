@@ -1,0 +1,538 @@
+{
+  "actions": [
+    {
+      "type": "zzzz",
+      "into": "input[type=search]"
+    }
+  ],
+  "patch": {
+    "Courses": [
+      [
+        "data.courses.0.title.vi",
+        "Backend căn bản"
+      ],
+      [
+        "data.courses.0.title.en",
+        "Backend basics"
+      ],
+      [
+        "data.courses.0.summary.vi",
+        "Đơn hàng, thanh toán và những lỗi hay gặp khi mạng chập chờn."
+      ],
+      [
+        "data.courses.0.summary.en",
+        "Orders, payments and the faults that show up when the network is flaky."
+      ],
+      [
+        "data.courses.0.description.vi",
+        "Đơn hàng, thanh toán và những lỗi hay gặp khi mạng chập chờn."
+      ],
+      [
+        "data.courses.0.description.en",
+        "Orders, payments and the faults that show up when the network is flaky."
+      ],
+      [
+        "data.courses.0.lessons.0.conceptTerm",
+        "Idempotency trong thanh toán"
+      ],
+      [
+        "data.courses.0.lessons.0.title.vi",
+        "Idempotency trong thanh toán"
+      ],
+      [
+        "data.courses.0.lessons.0.title.en",
+        "Idempotency in payments"
+      ],
+      [
+        "data.courses.0.lessons.1.conceptTerm",
+        "Transaction khi đặt hàng"
+      ],
+      [
+        "data.courses.0.lessons.1.title.vi",
+        "Transaction khi đặt hàng"
+      ],
+      [
+        "data.courses.0.lessons.1.title.en",
+        "Transactions when placing an order"
+      ],
+      [
+        "data.courses.0.lessons.2.conceptTerm",
+        "Gửi lại an toàn"
+      ],
+      [
+        "data.courses.0.lessons.2.title.vi",
+        "Gửi lại an toàn"
+      ],
+      [
+        "data.courses.0.lessons.2.title.en",
+        "Safe retries"
+      ],
+      [
+        "data.courses.1.title.vi",
+        "Cơ sở dữ liệu"
+      ],
+      [
+        "data.courses.1.title.en",
+        "Databases"
+      ],
+      [
+        "data.courses.1.summary.vi",
+        "Làm cho truy vấn nhanh mà vẫn đúng khi dữ liệu lớn."
+      ],
+      [
+        "data.courses.1.summary.en",
+        "Keep queries fast and still correct when the data is large."
+      ],
+      [
+        "data.courses.1.description.vi",
+        "Làm cho truy vấn nhanh mà vẫn đúng khi dữ liệu lớn."
+      ],
+      [
+        "data.courses.1.description.en",
+        "Keep queries fast and still correct when the data is large."
+      ],
+      [
+        "data.courses.1.lessons.0.conceptTerm",
+        "Chỉ mục cho truy vấn chậm"
+      ],
+      [
+        "data.courses.1.lessons.0.title.vi",
+        "Chỉ mục cho truy vấn chậm"
+      ],
+      [
+        "data.courses.1.lessons.0.title.en",
+        "Indexes for slow queries"
+      ],
+      [
+        "data.courses.1.lessons.1.conceptTerm",
+        "Đọc kế hoạch truy vấn"
+      ],
+      [
+        "data.courses.1.lessons.1.title.vi",
+        "Đọc kế hoạch truy vấn"
+      ],
+      [
+        "data.courses.1.lessons.1.title.en",
+        "Reading query plans"
+      ],
+      [
+        "data.courses.1.lessons.2.conceptTerm",
+        "Phân trang không trôi"
+      ],
+      [
+        "data.courses.1.lessons.2.title.vi",
+        "Phân trang không trôi"
+      ],
+      [
+        "data.courses.1.lessons.2.title.en",
+        "Pagination that does not drift"
+      ],
+      [
+        "data.courses.2.title.vi",
+        "Hệ phân tán"
+      ],
+      [
+        "data.courses.2.title.en",
+        "Distributed systems"
+      ],
+      [
+        "data.courses.2.summary.vi",
+        "Nhiều máy cùng làm một việc mà không giẫm lên nhau."
+      ],
+      [
+        "data.courses.2.summary.en",
+        "Many machines doing one job without treading on each other."
+      ],
+      [
+        "data.courses.2.description.vi",
+        "Nhiều máy cùng làm một việc mà không giẫm lên nhau."
+      ],
+      [
+        "data.courses.2.description.en",
+        "Many machines doing one job without treading on each other."
+      ],
+      [
+        "data.courses.2.lessons.0.conceptTerm",
+        "Khoá phân tán với Redis"
+      ],
+      [
+        "data.courses.2.lessons.0.title.vi",
+        "Khoá phân tán với Redis"
+      ],
+      [
+        "data.courses.2.lessons.0.title.en",
+        "Distributed locks with Redis"
+      ],
+      [
+        "data.courses.2.lessons.1.conceptTerm",
+        "Hàng đợi và xử lý trễ"
+      ],
+      [
+        "data.courses.2.lessons.1.title.vi",
+        "Hàng đợi và xử lý trễ"
+      ],
+      [
+        "data.courses.2.lessons.1.title.en",
+        "Queues and delayed work"
+      ],
+      [
+        "data.courses.2.lessons.2.conceptTerm",
+        "Giới hạn tốc độ cho API"
+      ],
+      [
+        "data.courses.2.lessons.2.title.vi",
+        "Giới hạn tốc độ cho API"
+      ],
+      [
+        "data.courses.2.lessons.2.title.en",
+        "Rate limiting for APIs"
+      ],
+      [
+        "data.courses.0.courseId",
+        "c1"
+      ],
+      [
+        "data.courses.0.order",
+        1
+      ],
+      [
+        "data.courses.0.lessons.0.lessonId",
+        "l1"
+      ],
+      [
+        "data.courses.0.lessons.0.concept",
+        "n1"
+      ],
+      [
+        "data.courses.0.lessons.0.available",
+        true
+      ],
+      [
+        "data.courses.0.lessons.0.progress",
+        {
+          "state": "IN_PROGRESS",
+          "passed": 1,
+          "total": 6
+        }
+      ],
+      [
+        "data.courses.0.lessons.1.lessonId",
+        "l2"
+      ],
+      [
+        "data.courses.0.lessons.1.concept",
+        "n2"
+      ],
+      [
+        "data.courses.0.lessons.1.available",
+        false
+      ],
+      [
+        "data.courses.0.lessons.1.progress",
+        null
+      ],
+      [
+        "data.courses.0.lessons.2.lessonId",
+        "l3"
+      ],
+      [
+        "data.courses.0.lessons.2.concept",
+        "n3"
+      ],
+      [
+        "data.courses.0.lessons.2.available",
+        false
+      ],
+      [
+        "data.courses.0.lessons.2.progress",
+        null
+      ],
+      [
+        "data.courses.1.courseId",
+        "c2"
+      ],
+      [
+        "data.courses.1.order",
+        2
+      ],
+      [
+        "data.courses.1.lessons.0.lessonId",
+        "l4"
+      ],
+      [
+        "data.courses.1.lessons.0.concept",
+        "n4"
+      ],
+      [
+        "data.courses.1.lessons.0.available",
+        true
+      ],
+      [
+        "data.courses.1.lessons.0.progress",
+        {
+          "state": "NOT_STARTED",
+          "passed": 0,
+          "total": 6
+        }
+      ],
+      [
+        "data.courses.1.lessons.1.lessonId",
+        "l5"
+      ],
+      [
+        "data.courses.1.lessons.1.concept",
+        "n5"
+      ],
+      [
+        "data.courses.1.lessons.1.available",
+        false
+      ],
+      [
+        "data.courses.1.lessons.1.progress",
+        null
+      ],
+      [
+        "data.courses.1.lessons.2.lessonId",
+        "l6"
+      ],
+      [
+        "data.courses.1.lessons.2.concept",
+        "n6"
+      ],
+      [
+        "data.courses.1.lessons.2.available",
+        false
+      ],
+      [
+        "data.courses.1.lessons.2.progress",
+        null
+      ],
+      [
+        "data.courses.2.courseId",
+        "c3"
+      ],
+      [
+        "data.courses.2.order",
+        3
+      ],
+      [
+        "data.courses.2.lessons.0.lessonId",
+        "l7"
+      ],
+      [
+        "data.courses.2.lessons.0.concept",
+        "n7"
+      ],
+      [
+        "data.courses.2.lessons.0.available",
+        false
+      ],
+      [
+        "data.courses.2.lessons.0.progress",
+        null
+      ],
+      [
+        "data.courses.2.lessons.1.lessonId",
+        "l8"
+      ],
+      [
+        "data.courses.2.lessons.1.concept",
+        "n8"
+      ],
+      [
+        "data.courses.2.lessons.1.available",
+        false
+      ],
+      [
+        "data.courses.2.lessons.1.progress",
+        null
+      ],
+      [
+        "data.courses.2.lessons.2.lessonId",
+        "l9"
+      ],
+      [
+        "data.courses.2.lessons.2.concept",
+        "n9"
+      ],
+      [
+        "data.courses.2.lessons.2.available",
+        false
+      ],
+      [
+        "data.courses.2.lessons.2.progress",
+        null
+      ]
+    ],
+    "CourseConceptGraph": [
+      [
+        "data.courseConceptGraph.clusters.0.name.vi",
+        "Backend căn bản"
+      ],
+      [
+        "data.courseConceptGraph.clusters.0.name.en",
+        "Backend basics"
+      ],
+      [
+        "data.courseConceptGraph.clusters.1.name.vi",
+        "Cơ sở dữ liệu"
+      ],
+      [
+        "data.courseConceptGraph.clusters.1.name.en",
+        "Databases"
+      ],
+      [
+        "data.courseConceptGraph.clusters.2.name.vi",
+        "Hệ phân tán"
+      ],
+      [
+        "data.courseConceptGraph.clusters.2.name.en",
+        "Distributed systems"
+      ],
+      [
+        "data.courseConceptGraph.clusters.0.id",
+        "k1"
+      ],
+      [
+        "data.courseConceptGraph.clusters.0.free",
+        true
+      ],
+      [
+        "data.courseConceptGraph.clusters.1.id",
+        "k2"
+      ],
+      [
+        "data.courseConceptGraph.clusters.1.free",
+        false
+      ],
+      [
+        "data.courseConceptGraph.clusters.2.id",
+        "k3"
+      ],
+      [
+        "data.courseConceptGraph.clusters.2.free",
+        false
+      ],
+      [
+        "data.courseConceptGraph.nodes",
+        [
+          {
+            "id": "n1",
+            "clusterId": "k1",
+            "term": "Idempotency trong thanh toán",
+            "kind": "concept",
+            "requires": [],
+            "summary": null,
+            "available": true,
+            "lessonId": "l1",
+            "courseId": "c1"
+          },
+          {
+            "id": "n2",
+            "clusterId": "k1",
+            "term": "Transaction khi đặt hàng",
+            "kind": "concept",
+            "requires": [
+              "n1"
+            ],
+            "summary": null,
+            "available": false,
+            "lessonId": null,
+            "courseId": null
+          },
+          {
+            "id": "n3",
+            "clusterId": "k1",
+            "term": "Gửi lại an toàn",
+            "kind": "concept",
+            "requires": [
+              "n2"
+            ],
+            "summary": null,
+            "available": false,
+            "lessonId": null,
+            "courseId": null
+          },
+          {
+            "id": "n4",
+            "clusterId": "k2",
+            "term": "Chỉ mục cho truy vấn chậm",
+            "kind": "concept",
+            "requires": [
+              "n1"
+            ],
+            "summary": null,
+            "available": true,
+            "lessonId": "l4",
+            "courseId": "c2"
+          },
+          {
+            "id": "n5",
+            "clusterId": "k2",
+            "term": "Đọc kế hoạch truy vấn",
+            "kind": "concept",
+            "requires": [
+              "n4"
+            ],
+            "summary": null,
+            "available": false,
+            "lessonId": null,
+            "courseId": null
+          },
+          {
+            "id": "n6",
+            "clusterId": "k2",
+            "term": "Phân trang không trôi",
+            "kind": "concept",
+            "requires": [
+              "n5"
+            ],
+            "summary": null,
+            "available": false,
+            "lessonId": null,
+            "courseId": null
+          },
+          {
+            "id": "n7",
+            "clusterId": "k3",
+            "term": "Khoá phân tán với Redis",
+            "kind": "concept",
+            "requires": [
+              "n4"
+            ],
+            "summary": null,
+            "available": false,
+            "lessonId": null,
+            "courseId": null
+          },
+          {
+            "id": "n8",
+            "clusterId": "k3",
+            "term": "Hàng đợi và xử lý trễ",
+            "kind": "concept",
+            "requires": [
+              "n7"
+            ],
+            "summary": null,
+            "available": false,
+            "lessonId": null,
+            "courseId": null
+          },
+          {
+            "id": "n9",
+            "clusterId": "k3",
+            "term": "Giới hạn tốc độ cho API",
+            "kind": "concept",
+            "requires": [
+              "n7"
+            ],
+            "summary": null,
+            "available": false,
+            "lessonId": null,
+            "courseId": null
+          }
+        ]
+      ]
+    ]
+  }
+}

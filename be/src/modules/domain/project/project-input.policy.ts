@@ -1,5 +1,6 @@
 import { AGENT_TRACKS, PROJECT_KINDS, type AgentTrack, type ProjectKind } from "./project.contracts"
 import { ProjectError, ProjectErrorCode } from "./errors/project.error"
+import { githubRepositoryOf } from "./project-repository.policy"
 
 /** The longest name, topic, language and stack line a project carries. */
 export const NAME_MAX = 80
@@ -98,7 +99,7 @@ export const trackOf = (raw: string | null, kind: ProjectKind): AgentTrack | nul
     return track
 }
 
-/** A repository address: https, no credentials, at most 300 characters; null for none. */
+/** A repository address: the https address of a repository on github.com, no credentials, at most 300 characters; null for none. */
 export const repoUrlOf = (raw: string | null): string | null => {
     if (raw === null || raw.trim() === "") return null
     const text = textOf(raw, "repoUrl", URL_MAX)
@@ -109,7 +110,9 @@ export const repoUrlOf = (raw: string | null): string | null => {
         throw new ProjectError({ code: ProjectErrorCode.InputInvalid, params: { field: "repoUrl" }, cause })
     }
     if (url.protocol !== "https:" || url.username !== "" || url.password !== "") throw invalid("repoUrl")
-    return url.toString()
+    const address = url.toString()
+    if (githubRepositoryOf(address) === null) throw invalid("repoUrl")
+    return address
 }
 
 /**

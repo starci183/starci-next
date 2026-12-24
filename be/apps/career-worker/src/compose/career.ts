@@ -2,6 +2,7 @@ import type { DynamicModule } from "@nestjs/common"
 import { BusNotifierClient, CAREER_ERROR_KINDS, CAREER_MESSAGES, CareerModule } from "@modules/domain/career"
 import {
     AiProjectCoachClient,
+    BusStreakClient,
     GithubOidcClient,
     PROJECT_ERROR_KINDS,
     PROJECT_MESSAGES,
@@ -48,6 +49,7 @@ export const careerModules = (options: CareerWorkerOptions): Array<DynamicModule
         attestation: GithubOidcClient,
         checkSource: ProjectCheckSetStoreAdapter,
         entitlement: CareerEntitlementsProjection,
+        streak: BusStreakClient,
     }),
     ProbeModule.register({ isGlobal: true, ...options.probe }),
 ]

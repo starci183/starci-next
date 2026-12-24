@@ -4,6 +4,21 @@ import { useTranslations } from "next-intl"
 import { APP_ROUTES } from "@/modules/routes"
 import type { ProjectDetailLabels } from "@/modules/types"
 
+/** The words of the dialog that attaches or changes a repository. */
+const repoLabels = (t: ReturnType<typeof useTranslations<"app.projects">>) => ({
+    attachRepo: t("detail.attachRepo"),
+    changeRepo: t("detail.changeRepo"),
+    repoText: t("detail.repoText"),
+    repoField: t("new.repo"),
+    repoPlaceholder: t("new.repoPlaceholder"),
+    saveRepo: t("detail.saveRepo"),
+    saveRepoNeedsUrl: t("detail.saveRepoNeedsUrl"),
+    repoNotGithub: t("detail.repoNotGithub"),
+    removeRepo: t("detail.removeRepo"),
+    removeRepoTitle: t("detail.removeRepoTitle"),
+    removeRepoText: t("detail.removeRepoText"),
+})
+
 /** The fixed words of the project page, from the catalogue of the active language. */
 export const useProjectDetailLabels = (): ProjectDetailLabels => {
     const t = useTranslations("app.projects")
@@ -65,5 +80,18 @@ export const useProjectDetailLabels = (): ProjectDetailLabels => {
             note: t(`detail.connectFlow.${key}.note`),
         })),
         connectSteps: ["repo", "audience", "secret", "run"].map((key) => t(`detail.connectSteps.${key}`)),
+        change: t("detail.change"),
+        addAddress: t("detail.addAddress"),
+        ...repoLabels(t),
+        cancel: t("new.cancel"),
+        notSaved: t("detail.notSaved"),
+        probeRowTitle: t("detail.probeRowTitle"),
+        proofTitle: t("detail.proofTitle"),
+        openMilestone: t("detail.openMilestone"),
+        newSecretNotice: t("detail.newSecretNotice"),
+        flowTitle: t("detail.flowTitle"),
+        flowSummary: t("detail.flowSummary"),
+        layoutSummary: t("detail.layoutSummary"),
+        detailsLabel: t("detail.detailsLabel"),
     }
 }

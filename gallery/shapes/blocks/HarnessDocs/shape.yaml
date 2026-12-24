@@ -1,0 +1,77 @@
+schema: 2
+kind: block
+title: "Harness: danh sách bài Docs"
+area: harness
+source: fe/apps/app/src/components/blocks/HarnessDocs
+at: /harness/docs
+parts:
+  crumbs:
+    title: Đường dẫn
+  intro:
+    title: Tiêu đề và mô tả
+  tabs:
+    title: Bốn tab Tổng quan, Build, Xài, Docs
+  heading:
+    title: Đầu mục Các bài kèm số bài
+  filter:
+    title: Ô lọc theo tên bài
+  list:
+    title: Danh sách bài
+  no-match:
+    title: Một dòng không khớp
+  clear:
+    title: Nút Xoá bộ lọc
+  empty-icon:
+    title: Biểu tượng Harness
+  empty-line:
+    title: Câu chưa có bài
+  back:
+    title: Nút Về tổng quan Harness
+shapes:
+  list:
+    title: Có bài
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - heading
+      - filter
+      - list
+    loading: true
+    data: harness/harness-docs-list
+  no-match:
+    title: Lọc không khớp
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - heading
+      - filter
+      - no-match
+      - clear
+    data: harness/harness-docs-no-match
+  empty:
+    title: Chưa có bài nào
+    has:
+      - crumbs
+      - intro
+      - tabs
+      - empty-icon
+      - empty-line
+      - back
+    data: harness/harness-docs-empty
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T09:57:33.049Z
+      shots:
+        list.1440: 63ee5a82b19fdbbb6dff1f85d645b4b8d07e84f4038ff7304f2aaf9f0bddb51a
+        list.390: ac03ad580fdf78faffbff1e9356eaf3c29be50306f4f3dd7fce29b3d2560029b
+        no-match.1440: 5960df81f9c6805cd5c924242bc95179526e7d058428abd2ff7a1b2de5d19251
+        no-match.390: 4b3914efdba320540eff0aa13384c43350cdfe145412965be1f8fd2bb8b91480
+        empty.1440: 3ae6c8d7f154ccf4d491f409c429e2432fce53d8558f9af8b0e6adbe3c6f9f11
+        empty.390: cafd3c736b42026a2bd8c8822c6d4bb7cab2dd179c8770414ad0cc5dd1ec2659
+      findings: []

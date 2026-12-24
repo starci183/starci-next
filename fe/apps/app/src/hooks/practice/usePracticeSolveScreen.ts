@@ -1,5 +1,6 @@
 "use client"
 
+import type { InlineStatusState } from "@starci/grammar/common"
 import type { PracticeHintItem, PracticeResultState } from "@starci-next/ui"
 import { useLocale } from "next-intl"
 import { useState } from "react"
@@ -27,7 +28,7 @@ export type PracticeSubmissionRow = {
     readonly title: string
     readonly meta: string
     readonly verdict: string
-    readonly isAccepted: boolean
+    readonly state: InlineStatusState
 }
 
 type PracticeSolveStateLanguagesItem = { readonly id: string; readonly label: string }
@@ -48,6 +49,7 @@ export type PracticeSolveState = {
     readonly submissionsTotal: number
     readonly hasMoreSubmissions: boolean
     readonly isLoadingMoreSubmissions: boolean
+    readonly submissionsStatus: "loading" | "failed" | "ready"
     readonly solution: string | null
     readonly isSolutionPending: boolean
     readonly isSolutionFailed: boolean
@@ -77,6 +79,7 @@ type PracticeSolveScreenOn = {
         readonly confirmSolution: () => void
         readonly cancelSolution: () => void
         readonly moreSubmissions: () => void
+        readonly retrySubmissions: () => void
     }
 
 /** The solve screen: the resolved problem with its status, the learner work and the commands. */
@@ -93,7 +96,7 @@ const PRACTICE_SOLVE_PLACEHOLDER: PracticeSolveView = {
     meta: "xxxxxxxx · xxxxxxxx · xxxxxxxx",
     markdown:
         "xxxxxxxx xxxxxxx xxxxxxxxx xxxxxx xxxxxxxx xxxxxxx xxxxxxxxx xxxxxx xxxxxxxx xxxxxxx xxxxxxxxx xxxxxxx xxxxxx xxxxxxxxx xxxxxxxx xxxxxxx",
-    examples: [],
+    examples: [{ input: "xxxxxxxxxxxxxx", output: "xx" }],
     hintsTotal: 3,
     nextHref: null,
     isAccepted: false,
@@ -121,6 +124,7 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
     const pages = listOf(submissionsRead.data)
     const history = pages.flatMap((page) => page.items)
     const usedHints = work.hints.hints.length
+    const historyStatus = submissionsRead.error === undefined ? "loading" : "failed"
     const position = problem === undefined ? -1 : siblings.findIndex((each) => each.slug === problem.slug)
     const isAccepted = problem?.status === "ACCEPTED" || history.some((each) => each.slug === slug && each.verdict === "ACCEPTED")
     const reveal = async (): Promise<void> => {
@@ -141,7 +145,7 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
             slot: mapSlot(slotOfSwr(read), (each) => viewOf(each, usedHints, position, siblings.length, work.submission)),
             placeholder: PRACTICE_SOLVE_PLACEHOLDER,
             slotLabels: { ...slotLabels, error: t("loadFailedTitle") },
-            labels,
+            labels: { ...labels, hintsSummary: t("hints.summary", { opened: usedHints, total: problem?.hintsTotal ?? 3 }) },
             state: {
                 languages: languageOptions(), language: work.draft.language, code: work.draft.code, issue: work.issue,
                 result: resultStateOf(work.submission, work.isStarting, usedHints, words),
@@ -150,6 +154,7 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
                 submissions: history.map((each) => submissionRowOf(each)), submissionsTotal: history.length,
                 hasMoreSubmissions: pages.length > 0 && pages.at(-1)?.nextCursor !== null,
                 isLoadingMoreSubmissions: submissionsRead.isValidating,
+                submissionsStatus: submissionsRead.data === undefined ? historyStatus : "ready",
                 solution, isSolutionPending, isSolutionFailed, isConfirmOpen,
                 confirmText: t(usedHints >= (problem?.hintsTotal ?? 3) ? "confirmAllHints" : "confirmSomeHints", { used: usedHints, total: problem?.hintsTotal ?? 3 }),
             },
@@ -162,6 +167,7 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
             write: work.draft.write, reset: work.draft.reset, run: work.run, submit: work.submit, reveal: work.hints.reveal,
             openSolution, confirmSolution: () => void reveal(), cancelSolution: () => setIsConfirmOpen(false),
             moreSubmissions: () => void submissionsRead.setSize(submissionsRead.size + 1),
+            retrySubmissions: () => void submissionsRead.mutate(),
         },
     }
 }

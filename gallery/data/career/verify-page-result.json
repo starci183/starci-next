@@ -1,0 +1,25 @@
+{
+  "patch": {
+    "VerifyExperience": [
+      [
+        "data.verifyExperience.state",
+        "verified"
+      ],
+      [
+        "data.verifyExperience.revokedAt",
+        null
+      ],
+      [
+        "data.verifyExperience.evidenceKinds",
+        [
+          "signed-ci",
+          "server-probe"
+        ]
+      ],
+      [
+        "data.verifyExperience.code",
+        "AB12-CD34-EF56"
+      ]
+    ]
+  }
+}

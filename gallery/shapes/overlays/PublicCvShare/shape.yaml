@@ -1,0 +1,45 @@
+schema: 2
+kind: overlay
+title: Chia sẻ CV
+area: cv
+source: fe/apps/app/src/components/blocks/PublicCv
+at: /cv/{slug}
+parts:
+  title-close:
+    title: Tiêu đề; trên điện thoại có nút đóng
+    actions:
+      - Đóng
+  link:
+    title: Liên kết và nút sao chép
+    actions:
+      - Sao chép
+  targets:
+    title: Nút LinkedIn, Facebook, Zalo, Ứng dụng khác
+    actions:
+      - LinkedIn
+      - Facebook
+      - Zalo
+      - Ứng dụng khác
+  preview:
+    title: Khung ảnh xem trước
+shapes:
+  share:
+    title: Bảng chia sẻ
+    has:
+      - title-close
+      - link
+      - targets
+      - preview
+    at: /cv/an
+    data: cv/public-cv-share-share
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-23T06:36:28.723Z
+      shots:
+        share.1440: c3c92fda896a2d2698a5e21083e6b3582d13e70bd82bb0e9c74fcc6cf9d30b0d
+        share.390: b6c7b8bd9b4f3643d2de8669ee2fb7c55672909984b003c0066180c17c56500f
+      findings: []

@@ -1,3 +1,4 @@
+import { HIDDEN_SHARDS } from "@/hooks/hub"
 import type { LearnerProgress } from "@/hooks/swr"
 import { APP_ROUTES, practicePatternPath } from "@/modules/routes"
 import type { ProgressBlockView, ProgressRowView } from "@/modules/types"
@@ -21,9 +22,10 @@ const patternRowOf = (t: ProgressTranslate, pattern: Practice["patterns"][number
 export const practiceOf = (t: ProgressTranslate, data: LearnerProgress["practice"]): ProgressBlockView | null => {
     if (data === null) return null
     return {
+        summary: t("practice.summary", { done: data.acceptedCount, total: data.problemCount }),
         figures: {
             title: t("practice.title"),
-            link: { label: t("practice.open"), href: APP_ROUTES.practice },
+            ...(HIDDEN_SHARDS.has("practice") ? {} : { link: { label: t("practice.open"), href: APP_ROUTES.practice } }),
             items: [
                 {
                     id: "accepted",

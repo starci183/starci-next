@@ -1,0 +1,180 @@
+schema: 2
+kind: block
+title: Một dự án
+area: projects
+source: fe/apps/app/src/components/blocks/ProjectDetail
+at: /projects/[projectId]
+parts:
+  header:
+    title: đường dẫn Dự án, tên dự án, nhãn trạng thái, công nghệ
+  sync-button:
+    title: nút Cập nhật kết quả từ máy
+  milestones:
+    title: "danh sách milestone, mỗi hàng bấm mở: tiến độ và trạng thái"
+  ci-attestation:
+    title: chứng thực CI
+  repo-row:
+    title: "hàng repo: nút Gắn repo khi chưa gắn, nút Đổi và nút Gỡ repo khi đã gắn"
+  deploy-row:
+    title: hàng địa chỉ đã triển khai, nút Đổi
+  probe-row:
+    title: hàng kiểm tra từ server, nút Chạy kiểm tra
+  machine-row:
+    title: hàng máy của bạn, nút Kết nối máy
+  secret-row:
+    title: hàng bí mật CI, nút Đổi bí mật CI
+  folds:
+    title: "hàng đóng: probe (khi đã chạy), lần chạy, kinh nghiệm, đường đi bằng chứng, thư mục starci/"
+  proof-alert:
+    title: "cảnh báo bằng chứng chưa đạt, một nút: Chạy kiểm tra (probe đỏ) hoặc Mở milestone đang làm"
+  probe-row-no-button:
+    title: "hàng kiểm tra từ server: số probe đạt, không nút khi cảnh báo đã có nút Chạy kiểm tra"
+  connect-steps:
+    title: bốn bước nối repo và câu về token OIDC
+  new-secret:
+    title: lời bí mật mới chỉ hiện một lần, ô bí mật có nút sao chép
+shapes:
+  connected:
+    title: Đang chứng minh
+    has:
+      - header
+      - sync-button
+      - milestones
+      - ci-attestation
+      - repo-row
+      - deploy-row
+      - probe-row
+      - machine-row
+      - secret-row
+      - folds
+    loading: true
+    at: /projects/p1
+    data: projects/project-detail-connected
+  broken:
+    title: Có bằng chứng chưa đạt
+    has:
+      - proof-alert
+      - header
+      - sync-button
+      - milestones
+      - ci-attestation
+      - repo-row
+      - deploy-row
+      - probe-row-no-button
+      - machine-row
+      - secret-row
+      - folds
+    covers:
+      - CI đỏ
+      - probe chưa đạt
+      - cả hai
+    at: /projects/p1
+    data: projects/project-detail-broken
+  not-connected:
+    title: Chưa có CI có chữ ký
+    has:
+      - connect-steps
+      - header
+      - sync-button
+      - milestones
+      - ci-attestation
+      - repo-row
+      - deploy-row
+      - probe-row
+      - machine-row
+      - secret-row
+      - folds
+    at: /projects/p1
+    data: projects/project-detail-not-connected
+  just-rotated:
+    title: Vừa đổi bí mật CI
+    has:
+      - new-secret
+      - header
+      - sync-button
+      - milestones
+      - ci-attestation
+      - repo-row
+      - deploy-row
+      - probe-row
+      - machine-row
+      - secret-row
+      - folds
+    at: /projects/p1
+    data: projects/project-detail-new-secret
+considered: []
+review:
+  builder: claude-sonnet-5-6
+  reviewer: claude-sonnet-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-22T22:00:04.330Z
+      shots:
+        connected.1440: 0d0292f43c7a41a976e1d7d32731ea47075f3da823a874e09aac9613db085594
+        connected.390: 99dedb73a515c0b37f3c6cb64214fa8adafa67a457570e0c0ad6ce4a1c336380
+        broken.1440: 81e57fe3aee082c8d47641615abaf74ab447971e6eb2fae65c5a58ae69b23d54
+        broken.390: 0cdd1194ec34405252f21bbf0eece57ebb5653c7b76185e0ac833a650caca548
+        not-connected.1440: 284b3c585e7659f3da3f8bf58460c4d10bd8f1e2cfc879f6b26b8a86c7392555
+        not-connected.390: 7ffb618ce28a46c35b31ea4e4e289db4d3891042e1ab90d111fdade7f2c02584
+        just-rotated.1440: 631437de53c05cd52695b78158db808cbfdad828d680606d782089b7254c56ee
+        just-rotated.390: eafbbe9a9b87bf241eeb99f80d723c4a06f7eb22e2c44d1a42479236c7205ec6
+      findings:
+        - shape: not-connected
+          law: CTA-1
+          says: Trang ghi "Chưa gắn repo" mà không có chỗ gắn; nay hàng Repo có nút Gắn repo ở cả hai khổ.
+          root: page
+          verdict: fixed
+        - shape: broken
+          law: LAYOUT-7
+          says: '"1/2 probe đạt" có ở hàng Kiểm tra từ server và ở hàng gập Kết quả từng probe.'
+          root: page
+          verdict: kept
+          why: Hàng gập phải nói câu trả lời khi đóng, còn hàng trên cần số để người học biết có nên chạy lại.
+    - n: 2
+      at: 2026-12-22T22:40:09.950Z
+      shots:
+        connected.1440: 0d0292f43c7a41a976e1d7d32731ea47075f3da823a874e09aac9613db085594
+        connected.390: ad2da0ccecc01d0f0c8c2a68d0c1ef1d93b5c5ffdeb23668b03c689a1afacbf3
+        broken.1440: 81e57fe3aee082c8d47641615abaf74ab447971e6eb2fae65c5a58ae69b23d54
+        broken.390: ab2ff1dbb81de4f1b04e50896ffd8c263fd75a3dda8adaff1351ab6c232b75a3
+        not-connected.1440: 284b3c585e7659f3da3f8bf58460c4d10bd8f1e2cfc879f6b26b8a86c7392555
+        not-connected.390: 81af2c5765dfd7317318919936f092698cf61b1ab43449ad70a532745c216c2c
+        just-rotated.1440: 631437de53c05cd52695b78158db808cbfdad828d680606d782089b7254c56ee
+        just-rotated.390: 44d987c31a2ce6638b8231d260a589b3ee3845a20465c8df0353796e89dd1314
+      findings: []
+    - n: 3
+      at: 2026-12-23T04:57:24.747Z
+      shots:
+        connected.1440: 1c22da038eb5bcb8dc7031daaf2f5f808a940322150d365003abb40cd187c768
+        connected.390: 3f3934b2cc480239a4d8a3b8d83bd95752721b8e2828f37d5bc34e905aadf49b
+        broken.1440: f1d83381c72f27fd03f9ec0b38c8274c4eace310bc861c7d55f8f40c6822f3fd
+        broken.390: 4fdef4b008c4fbfe01b28f9cb9e4f858b32cb56e1c1e211ab84daa86c66d51ae
+        not-connected.1440: 49d66142312051ee9c6b1a198612094dceffe411247f685a5e71ba2b5e83d8cc
+        not-connected.390: 7ffb618ce28a46c35b31ea4e4e289db4d3891042e1ab90d111fdade7f2c02584
+        just-rotated.1440: dca1a258c2ee605e28d01944c1c7679676e52e46dbf9730b29817a86726883ae
+        just-rotated.390: 15a97a2cf144b980201c65bd4c83707366735e54938fe076d91264d870215524
+      findings:
+        - shape: connected
+          law: STATE-8
+          says: Khung đang tải ở 390 đặt nút của hàng Repo và Địa chỉ deploy xuống dưới chữ, nút đầu trang thì
+            cạnh tên dự án, còn trang đã tải thì ngược lại nên nút nhảy chỗ (connected.loading.390).
+          root: grammar
+          verdict: open
+    - n: 4
+      at: 2026-12-23T09:58:29.958Z
+      shots:
+        connected.1440: 4957c68ac49159cda3a1468d314adf5d2a7b6393c4d3abae50494930c4d975f5
+        connected.390: 8dc43ec0d0328f63bc38cb59bd035ece388732271e79adb0b79928f6007fb46d
+        broken.1440: b35dca6dbd5fe8d24aa7af7731ede5df6670990b8f2309284891f40463d0c052
+        broken.390: c08ba4176c7c7e616b6f817a9cb691f8657304db34fe78f57f1cfceffcdd34d0
+        not-connected.1440: a8b1784471705995fee9c200374629d87b225c4472140542d9d8eada385960fb
+        not-connected.390: 7194f88e019db767bbfc613556bba9fed5e2e14c476edf6ec997b2aa602ddd2f
+        just-rotated.1440: 2e283cd836061284b07f75168828ff753bf0b26253773b5b9032a3ed26e9d283
+        just-rotated.390: 82ed53b7a4551a26a5dfc52c1cb058fdc0932ce3b490c800fdcdfd99983700c1
+      findings:
+        - shape: connected
+          law: STATE-8
+          says: 'Khung đang tải ở 390 đặt nút của hàng Địa chỉ deploy xuống dưới chữ và nút đầu trang cạnh tên dự án, trang đã tải thì ngược lại nên nút nhảy chỗ (connected.loading.390).'
+          root: grammar
+          verdict: open
+  escalate: 'Khung đang tải ở 390 xếp nút khác trang thật: sửa trong Grammar, hay chấp nhận vì khung tải không phải một shape?'

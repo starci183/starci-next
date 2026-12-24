@@ -1,0 +1,13 @@
+{
+  "schema": "starci/project-ext",
+  "api": 1,
+  "rules": [],
+  "checks": [
+    {
+      "id": "account-door-grants",
+      "run": "ext/rules/project/account-door-grants.mts",
+      "why": "identity-api logs in as identity_app and reaches accounts only through the be_auth_* functions of the core migrations. A function without its line in db/grants is refused at the first call; a line whose function no migration makes stops the grants step of a deploy.",
+      "reads": ["db/migrations/core", "db/grants"]
+    }
+  ]
+}
