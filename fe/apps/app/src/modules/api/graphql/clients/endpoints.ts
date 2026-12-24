@@ -1,6 +1,6 @@
 import { createPublicEnv } from "@starci/next-data"
 import { apiUrl } from "@/modules/config"
-import { operationServices, type OperationName } from "../operation-services"
+import { operationServices, type OperationName } from "./operation-services"
 
 /** The four StarCi Next backend API services that serve GraphQL, REST, auth, and realtime doors. */
 export type ApiService = "identity" | "commerce" | "learning" | "career"
