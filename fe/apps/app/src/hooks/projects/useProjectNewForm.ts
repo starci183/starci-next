@@ -32,6 +32,8 @@ export type ProjectNewForm = {
     readonly issue: ProjectIssue
     /** Whether the last submit was held back because the repo field is not the address of a GitHub repository. */
     readonly isRepoRefused: boolean
+    /** Whether the last submit was held back because the project has no name yet. */
+    readonly isNameMissing: boolean
     /** The project just created with its CI secret, or undefined before the create. */
     readonly created: CreateProjectResult | undefined
 }
@@ -44,13 +46,16 @@ export const useProjectNewForm = (): ProjectNewForm => {
     const [values, setValues] = useState<ProjectNewValues>(EMPTY)
     const [issue, setIssue] = useState<ProjectIssue>("none")
     const [isRepoRefused, setIsRepoRefused] = useState(false)
+    const [isNameMissing, setIsNameMissing] = useState(false)
     const [created, setCreated] = useState<CreateProjectResult | undefined>(undefined)
     const submit = (): void => {
         setIssue("none")
         const repoUrl = values.repoUrl.trim()
         const isRefused = repoUrl !== "" && !isGithubRepository(repoUrl)
+        const isUnnamed = values.name.trim() === ""
         setIsRepoRefused(isRefused)
-        if (isRefused) return
+        setIsNameMissing(isUnnamed)
+        if (isRefused || isUnnamed) return
         create
             .trigger({
                 name: values.name,
@@ -88,12 +93,14 @@ export const useProjectNewForm = (): ProjectNewForm => {
         values,
         set: (key, value) => {
             if (key === "repoUrl") setIsRepoRefused(false)
+            if (key === "name") setIsNameMissing(false)
             setValues((current) => ({ ...current, [key]: value }))
         },
         submit,
         isPending: create.isMutating || update.isMutating,
         issue,
         isRepoRefused,
+        isNameMissing,
         created,
     }
 }

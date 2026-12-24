@@ -4,6 +4,7 @@ import {
     Button,
     Cluster,
     CopyField,
+    Form,
     Input,
     Page,
     RadioGroup,
@@ -12,6 +13,7 @@ import {
     Stack,
     Text,
 } from "@starci/grammar/common"
+import { SecretCopy } from "@starci-next/ui"
 import type { ProjectChoice, ProjectNewLabels, ProjectNewState, ProjectCreatedView } from "@/modules/types"
 
 interface ProjectNewData {
@@ -24,6 +26,8 @@ interface ProjectNewData {
     readonly issueWords: string
     /** What is wrong with the repo address, said under its field; undefined when nothing is. */
     readonly repoProblem: string | undefined
+    /** That the project still needs a name, said under its field once create is pressed; undefined when nothing is. */
+    readonly nameProblem: string | undefined
     readonly created: ProjectCreatedView | undefined
 }
 
@@ -45,6 +49,8 @@ type FieldProps = {
     readonly description?: string
     readonly placeholder?: string
     readonly problem?: string | undefined
+    /** The one field the project cannot be created without: marked as asked for, the others stay unmarked. */
+    readonly isRequired?: boolean
     readonly props: ProjectNewBaseProps["props"]
     readonly on: ProjectNewBaseProps["on"]
 }
@@ -61,6 +67,7 @@ const TextField = (props: FieldProps) => (
         onValueChange={(value) => props.on.set(props.id, value)}
         isInvalid={props.problem !== undefined}
         errorMessage={props.problem}
+        {...(props.isRequired === true ? { isRequired: true } : {})}
         {...(props.description === undefined ? {} : { description: props.description })}
         {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
     />
@@ -115,12 +122,27 @@ type InitPanelProps = {
     readonly runCommand?: string | undefined
 }
 
-/** The form: name, kind (and the agent tool of an agent), the repo, the deploy address, and the create action. */
-const Form = (props: FormProps) => {
+/**
+ * The form: name, kind (and the agent tool of an agent), the repo, the deploy address, and the create action. The Grammar form
+ * spaces the fields (FIELD-3); only the name is asked for, so only it carries the mark; the way out comes first, the create last.
+ */
+const CreateForm = (props: FormProps) => {
     const { labels, state } = props.props
     return (
-        <Section ariaLabel={labels.infoLabel}>
-            <TextField id="name" label={labels.name} placeholder={labels.namePlaceholder} {...props} />
+        <Form
+            label={labels.infoLabel}
+            validationBehavior="aria"
+            isPending={props.props.isCreating}
+            onSubmit={() => props.on.submit()}
+        >
+            <TextField
+                id="name"
+                label={labels.name}
+                placeholder={labels.namePlaceholder}
+                problem={props.props.nameProblem}
+                isRequired
+                {...props}
+            />
             <Kind {...props} />
             {state.kind === "agent" ? (
                 <Choice id="track" label={labels.trackLabel} options={props.props.tracks} {...props} />
@@ -135,24 +157,14 @@ const Form = (props: FormProps) => {
             <TextField id="deployedUrl" label={labels.deployed} description={labels.deployedHint} {...props} />
             {props.props.issueWords === "" ? null : <Alert tone="negative" title={props.props.issueWords} />}
             <Cluster gap="inline" wrap>
-                <Button
-                    variant="primary"
-                    startGlyph="plus"
-                    isPending={props.props.isCreating}
-                    isDisabled={state.name.trim() === "" || props.props.isCreating}
-                    disabledReason={props.props.isCreating ? labels.submitting : labels.submitNeedsName}
-                    onPress={props.on.submit}
-                >
-                    {props.props.isCreating ? labels.submitting : labels.submit}
-                </Button>
                 <Button variant="border" href={props.props.projectsHref}>
                     {labels.cancel}
                 </Button>
+                <Button variant="primary" type="submit" startGlyph="plus" isPending={props.props.isCreating}>
+                    {props.props.isCreating ? labels.submitting : labels.submit}
+                </Button>
             </Cluster>
-            {state.name.trim() === "" && !props.props.isCreating ? (
-                <Text role="caption">{labels.submitNeedsName}</Text>
-            ) : null}
-        </Section>
+        </Form>
     )
 }
 
@@ -194,16 +206,12 @@ const Created = (props: CreatedProps) => (
         <Section title={props.labels.createdTitle} headingLevel={2}>
             {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
             <Alert tone="informative" title={props.labels.createdText} />
-            <Input
-                id="project-secret"
-                name="secret"
+            <SecretCopy
                 label={props.labels.secretLabel}
-                kind="text"
-                value={props.created.secret}
-                isReadOnly
-                isCopyable
+                secret={props.created.secret}
                 copyLabel={props.labels.copy}
                 copiedLabel={props.labels.copied}
+                copyErrorLabel={props.labels.copyFailed}
             />
             <Cluster gap="identity" wrap>
                 <Button variant="primary" href={props.created.href}>
@@ -246,7 +254,7 @@ export const ProjectNewBase = (props: ProjectNewBaseProps) => {
         >
             {created === undefined ? (
                 <Stack gap="region">
-                    <Form props={props.props} on={props.on} />
+                    <CreateForm props={props.props} on={props.on} />
                     <Accordion
                         label={labels.initTitle}
                         items={[

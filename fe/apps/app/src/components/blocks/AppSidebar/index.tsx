@@ -63,6 +63,7 @@ const PROFILE_PAGES: ReadonlyArray<string> = [
 /** The pages reached from Learn that have no line of their own in the menu: they keep Learn marked. */
 const LEARN_PAGES: ReadonlyArray<string> = [
     APP_ROUTES.pathsChoose,
+    APP_ROUTES.incidents,
     ...(DRILLS_HIDDEN ? [APP_ROUTES.practice, APP_ROUTES.review] : []),
 ]
 

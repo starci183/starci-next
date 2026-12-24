@@ -1,4 +1,4 @@
-import type * as generated from "./__generated__/graphql"
+import type * as generated from "../__generated__/graphql"
 
 /** The name of every operation codegen generated a document for. */
 export type OperationName = {

@@ -61,6 +61,6 @@ export const useProjectMilestoneLabels = (projectId: string): ProjectMilestoneLa
         },
         how: howOf(t),
         ciHref: projectPath(projectId),
-        sampleBody: t("milestone.sampleBody", { placeholder: "{{message}}" }),
+        sampleBody: t("milestone.sampleBody"),
     }
 }

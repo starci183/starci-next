@@ -14,6 +14,7 @@ export const DeployCard = (props: DeployCardProps) => {
             cancelLabel={labels.cancel}
             saveLabel={labels.saveDeployed}
             fieldLabel={labels.deployedLabel}
+            fieldDescription={labels.deployedHint}
             value={props.fields.deployed}
             isSaving={props.busy.isSaving}
             onValueChange={props.on.deployed}

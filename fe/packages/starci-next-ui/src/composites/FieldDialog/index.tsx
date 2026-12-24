@@ -12,11 +12,11 @@ type FieldDialogProps = {
     readonly cancelLabel: string
     readonly saveLabel: string
     readonly fieldLabel: string
+    /** How to fill the field, said under it: never inside the label. */
+    readonly fieldDescription?: string
     readonly placeholder?: string
     readonly value: string
     readonly isSaving: boolean
-    /** Why the text cannot be saved yet; absent when it can. */
-    readonly blockedReason?: string
     /** What is wrong with the text that was sent, said under the field. */
     readonly problem?: string
     readonly onValueChange: (value: string) => void
@@ -55,9 +55,6 @@ export const FieldDialog = (props: FieldDialogProps) => (
                 <Button
                     variant="primary"
                     isPending={props.isSaving}
-                    {...(props.blockedReason === undefined
-                        ? {}
-                        : { isDisabled: true, disabledReason: props.blockedReason })}
                     onPress={() => {
                         if (props.onSave()) close()
                     }}
@@ -77,6 +74,7 @@ export const FieldDialog = (props: FieldDialogProps) => (
             onValueChange={props.onValueChange}
             isInvalid={props.problem !== undefined}
             errorMessage={props.problem}
+            {...(props.fieldDescription === undefined ? {} : { description: props.fieldDescription })}
             {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
         />
     </Dialog>

@@ -224,7 +224,7 @@
     },
     {
       "type": "0000000a-0000-4000-8000-0000000000aa",
-      "into": "[role=dialog] input[name=\"reviewerId\"]"
+      "into": "[role=dialog] textarea[name=\"reviewerId\"]"
     }
   ]
 }

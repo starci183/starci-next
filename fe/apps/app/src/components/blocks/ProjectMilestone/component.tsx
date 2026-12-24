@@ -62,13 +62,14 @@ const ProofFlow = (props: PartProps) => {
     )
 }
 
-/** The one chip of a concept: its failed result before anything else, then where it stands, grey while nothing ran. */
+/**
+ * The one chip of a concept: its failed result before anything else, then where it stands. Nothing ran yet is no state, so it
+ * has no chip: the row says it in its muted line.
+ */
 const conceptBadgeOf = (concept: ConceptCardView, failingChip: string) => {
     if (concept.rejection !== undefined && concept.runState !== "done")
         return { label: failingChip, state: "error" as const }
-    return concept.runState === undefined
-        ? { label: concept.stateLabel, tone: "neutral" as const }
-        : { label: concept.stateLabel, state: concept.runState }
+    return concept.runState === undefined ? undefined : { label: concept.stateLabel, state: concept.runState }
 }
 
 /** One concept as a row: its kind and lesson, the state of each evidence slot and the whole row into its proof. */
@@ -84,6 +85,7 @@ const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAl
         .filter((part) => part !== "")
         .join(" · ")
     const evidence = [
+        badge === undefined ? concept.stateLabel : "",
         soonNote,
         ...concept.chips.map(
             (chip) => `${chip.label}: ${(chip.mark === "" ? chip.state : chip.mark).toLocaleLowerCase("vi")}`,
@@ -95,7 +97,7 @@ const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAl
         id: concept.id,
         title: concept.label,
         description: about,
-        badges: [badge],
+        ...(badge === undefined ? {} : { badges: [badge] }),
         ...(evidence === "" ? {} : { detail: <Text tone="muted">{evidence}</Text> }),
         ...(href === "" ? {} : { href }),
     }

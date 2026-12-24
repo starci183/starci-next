@@ -90,6 +90,7 @@ export type ProjectDetailLabels = {
     readonly deployTitle: string
     readonly deployText: string
     readonly deployedLabel: string
+    readonly deployedHint: string
     readonly saveDeployed: string
     readonly runProbes: string
     readonly runProbesNeedsUrl: string
@@ -107,9 +108,14 @@ export type ProjectDetailLabels = {
     readonly secretText: string
     readonly rotate: string
     readonly rotating: string
+    /** The question asked before the secret is rotated: what follows for the old secret and for CI. */
+    readonly rotateTitle: string
+    readonly rotateText: string
+    readonly rotateConfirm: string
     readonly newSecret: string
     readonly copy: string
     readonly copied: string
+    readonly copyFailed: string
     readonly layoutTitle: string
     readonly layoutTree: string
     readonly layoutTests: string
@@ -142,6 +148,7 @@ export type ProjectDetailLabels = {
     readonly notSaved: string
     readonly probeRowTitle: string
     readonly proofTitle: string
+    readonly factsTitle: string
     readonly openMilestone: string
     readonly newSecretNotice: string
     readonly flowTitle: string
