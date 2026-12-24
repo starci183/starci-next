@@ -11,9 +11,9 @@ import { RelayFeedService } from "./relay-feed.service"
 import { RelayCredentialAdapter } from "./relay-credential.adapter"
 import { RelayProjectService } from "./relay-project.service"
 import { RelayLessonService } from "./relay-lesson.service"
-import { RelayHarnessService } from "./relay-harness.service"
 import { RelayLabCasesService } from "./relay-lab-cases.service"
 import { RelayLabService } from "./relay-lab.service"
+import { RelayRunAnnouncementService } from "./relay-run-announcement.service"
 import { RelayUploadService } from "./relay-upload.service"
 
 @Module({})
@@ -49,8 +49,8 @@ export class RelayModule extends ConfigurableModuleClass {
                 RelayProjectService,
                 RelayFeedService,
                 RelayLessonService,
-                RelayHarnessService,
                 RelayUploadService,
+                RelayRunAnnouncementService,
             ],
             exports: [
                 RelayLabService,
@@ -59,7 +59,6 @@ export class RelayModule extends ConfigurableModuleClass {
                 RelayProjectService,
                 RelayFeedService,
                 RelayLessonService,
-                RelayHarnessService,
                 RelayUploadService,
             ],
         }

@@ -21,10 +21,13 @@ import { httpSecurityEntities } from "@modules/platform/http-security"
 import { inboxEntities } from "@modules/platform/inbox"
 import { careerContentEntities } from "@modules/projections/career-content"
 import { careerEntitlementsEntities } from "@modules/projections/career-entitlements"
-import { disabledAccountsEntities } from "@modules/projections/disabled-accounts"
+import { careerDisabledAccountsEntities } from "@modules/projections/career-disabled-accounts"
+import { commerceDisabledAccountsEntities } from "@modules/projections/commerce-disabled-accounts"
+import { coreDisabledAccountsEntities } from "@modules/projections/core-disabled-accounts"
 import { learnerEntitlementsEntities } from "@modules/projections/learner-entitlements"
 import { lessonCatalogEntities } from "@modules/projections/lesson-catalog"
 import { practiceSummaryEntities } from "@modules/projections/practice-summary"
+import { relayResultsEntities } from "@modules/projections/relay-results"
 import type { EntityClass } from "./database.options"
 
 /**
@@ -46,7 +49,7 @@ export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
 export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
-    ...disabledAccountsEntities,
+    ...commerceDisabledAccountsEntities,
     ...purchaseEntities,
     ...entitlementEntities,
 ]
@@ -55,8 +58,9 @@ export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
 export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
-    ...disabledAccountsEntities,
+    ...coreDisabledAccountsEntities,
     ...learnerEntitlementsEntities,
+    ...relayResultsEntities,
     ...pathEntities,
     ...notificationEntities,
     ...streakEntities,
@@ -74,7 +78,7 @@ export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
 export const CAREER_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
-    ...disabledAccountsEntities,
+    ...careerDisabledAccountsEntities,
     ...careerEntitlementsEntities,
     ...careerContentEntities,
     ...lessonCatalogEntities,

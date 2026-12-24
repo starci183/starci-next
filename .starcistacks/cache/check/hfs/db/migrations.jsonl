@@ -69,6 +69,8 @@
 {"findings":[],"hash":"f9f01d41f5d79b6eae8e941fd1773f50db66d0f5d0ade83f944b6f90cfd4bcef","path":"db/migrations/core/20261224020000_course-lab-announcements.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"985f5ef5131bdd9b159ae31bb157c2df8702e37a6c309beb3256f569f2954cbf","path":"db/migrations/core/20261224021000_disabled-accounts.sql","step":"file-rules"}
 {"findings":[],"hash":"bfe1b3d4cb2a3094c6cda02f6ea2eb794523bf5d3602137a9df0c1b6887efa05","path":"db/migrations/core/20261224021000_disabled-accounts.sql","step":"unit:recurring-observations"}
+{"data":{},"findings":[],"hash":"cdf4b34af6c95fc19336dd2b4f363a5dcef9610382a270b1fdb0f284b5a02938","path":"db/migrations/core/20261224025000_relay-results.sql","step":"file-rules"}
+{"findings":[],"hash":"41fc892845ad4f703527e7508f009f9e0448da908521700e23e8787af579d409","path":"db/migrations/core/20261224025000_relay-results.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"903398df2f3581e413cbd06cc393284eed6c2bd89c23114b9742c1b32c734f9f","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"file-rules"}
 {"findings":[],"hash":"e261279b59481b88fe3bb199ed6f6d9a26263b4c8731173e4d9232a36b3a8ca5","path":"db/migrations/identity/20261216100000_identity-baseline.sql","step":"unit:recurring-observations"}
 {"data":{},"findings":[],"hash":"9daa0f8f9245d82cde86cb520fa4a4b7b3811f329777a50464f742b9cb3bf45f","path":"db/migrations/identity/20261224021000_account-disabled-announcements.sql","step":"file-rules"}

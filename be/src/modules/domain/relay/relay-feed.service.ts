@@ -24,6 +24,7 @@ import {
 import { InjectRelayOptions } from "./relay.decorators"
 import type { RelayOptions } from "./relay.options"
 import type { DevicePrincipal } from "./relay.contracts"
+import { RelayRunAnnouncementService } from "./relay-run-announcement.service"
 import { RelayLessonService, isBugRun, type LessonScenarioRunView } from "./relay-lesson.service"
 import { isHarnessTask } from "./relay-harness.policy"
 import {
@@ -94,6 +95,7 @@ export class RelayFeedService {
         private readonly lessons: RelayLessonService,
         @InjectRelayLessonContent() private readonly content: RelayLessonContentPort,
         @InjectRelayHarnessReader() private readonly harness: RelayHarnessReaderPort,
+        private readonly announcements: RelayRunAnnouncementService,
     ) {
         this.key = signingKeyOf(options.manifestSigningKey?.reveal() ?? null)
     }
@@ -372,7 +374,8 @@ export class RelayFeedService {
 
     /**
      * Stores one upload of the device once per client event id and acknowledges it on the device's topic; a resend stores
-     * nothing and is acknowledged again, so a CLI that lost the ack clears its queue.
+     * nothing and is acknowledged again, so a CLI that lost the ack clears its queue. A /harness result and a lesson result are told
+     * to learning in the transaction that stores them.
      */
     async upload(device: DevicePrincipal, upload: RelayUpload): Promise<UploadReceipt> {
         // The four lab kinds change the lab state, not the event log: they are stored and applied by the lab service.
@@ -405,9 +408,13 @@ export class RelayFeedService {
                 createdAt: this.clock.now(),
                 detail: resultDetail === null ? null : { ...resultDetail },
             })
-            await this.entityManager.save(RelayEventEntity, event).catch((cause: unknown) => {
-                throw new RelayError({ code: RelayErrorCode.Unavailable, cause })
-            })
+            await this.entityManager
+                .transaction(async (manager) => {
+                    await this.announcements.announce(manager, await manager.save(RelayEventEntity, event))
+                })
+                .catch((cause: unknown) => {
+                    throw new RelayError({ code: RelayErrorCode.Unavailable, cause })
+                })
         }
         await this.hub.publish(relayDeviceTopic(device.learnerId, device.deviceId), {
             id: `ack:${upload.eventId}`,
@@ -424,7 +431,8 @@ export class RelayFeedService {
 
     /** Refuses a part of an Essentials lesson the learner may not read with RELAY_LESSON_PREMIUM_REQUIRED. */
     private async requirePart(learnerId: string, part: RelayEssentialPart): Promise<void> {
-        if (!(await this.mayReadPart(learnerId, part))) throw new RelayError({ code: RelayErrorCode.LessonPremiumRequired })
+        if (!(await this.mayReadPart(learnerId, part)))
+            throw new RelayError({ code: RelayErrorCode.LessonPremiumRequired })
     }
 
     /**

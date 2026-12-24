@@ -10,4 +10,6 @@ export enum HarnessLogEvent {
     CiRefused = "harness.ci-refused",
     /** A build was bound to a project. */
     Bound = "harness.bound",
+    /** The proof already stored was told to career again: a run of `cli harness announce-proved` ended. */
+    ProvedAnnounced = "harness.proved-announced",
 }

@@ -5,6 +5,7 @@ import {
     AuthGuard,
     CREDENTIAL_AUTHENTICATOR,
     CredentialGuard,
+    DISABLED_ACCOUNTS,
     IdentityError,
     IdentityErrorCode,
 } from "@modules/domain/identity"
@@ -20,7 +21,7 @@ const failClosedCredentialProvider: Provider = {
 @Module({})
 /** Stateless auth verification for downstream service apps (offline JWKS and optional credential doors, zero DB entities). */
 export class AuthVerificationModule extends ConfigurableModuleClass {
-    /** Registers offline token verification and default-deny guards without composing identity persistence. */
+    /** Registers offline token verification, the app's disabled-accounts copy and default-deny guards without composing identity persistence. */
     static register(options: typeof OPTIONS_TYPE): DynamicModule {
         const base = super.register(options)
         const credentialProvider: Provider =
@@ -38,6 +39,7 @@ export class AuthVerificationModule extends ConfigurableModuleClass {
                 { provide: ACCESS_TOKEN_VERIFIER, useValue: options.verifyAccessToken },
                 credentialProvider,
                 ...rolesProviders,
+                { provide: DISABLED_ACCOUNTS, useExisting: options.disabledAccounts },
                 CredentialGuard,
                 AuthGuard,
             ],
@@ -46,6 +48,7 @@ export class AuthVerificationModule extends ConfigurableModuleClass {
                 CREDENTIAL_AUTHENTICATOR,
                 AuthGuard,
                 ACCESS_TOKEN_VERIFIER,
+                DISABLED_ACCOUNTS,
                 ...(rolesProviders.length === 0 ? [] : [ACCOUNT_ROLES_READER]),
             ],
         }

@@ -5,6 +5,7 @@ export {
     requirePayloadBoolean,
     requirePayloadContentRef,
     requirePayloadCount,
+    requirePayloadInstant,
     requirePayloadRecord,
     requirePayloadString,
     type EventPayloadRecord,

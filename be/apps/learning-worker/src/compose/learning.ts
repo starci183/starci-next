@@ -2,14 +2,16 @@ import type { DynamicModule } from "@nestjs/common"
 import { NOTIFICATION_ERROR_KINDS, NOTIFICATION_MESSAGES, NotificationModule } from "@modules/domain/notification"
 import { STREAK_ERROR_KINDS, STREAK_MESSAGES, StreakModule } from "@modules/domain/streak"
 import { LearnerEntitlementsProjectionModule } from "@modules/projections/learner-entitlements"
+import { RelayResultsProjectionModule } from "@modules/projections/relay-results"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
-import { DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
+import { CoreDisabledAccountsProjectionModule } from "@modules/projections/core-disabled-accounts"
 
 /** The learning domain capabilities required by learning-worker's reactors and background jobs. */
 export const learningModules = (): Array<DynamicModule> => [
-    DisabledAccountsProjectionModule.register({ isGlobal: true, database: "core" }),
+    CoreDisabledAccountsProjectionModule.register({ isGlobal: true }),
     LearnerEntitlementsProjectionModule.register({ isGlobal: true }),
+    RelayResultsProjectionModule.register({ isGlobal: true }),
     NotificationModule.register({ isGlobal: true }),
     StreakModule.register({ isGlobal: true }),
 ]

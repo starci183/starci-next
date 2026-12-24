@@ -24,7 +24,7 @@ import {
 } from "@modules/projections/career-entitlements"
 import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
 import { PracticeSummaryProjection, PracticeSummaryProjectionModule } from "@modules/projections/practice-summary"
-import { DisabledAccountsProjection, DisabledAccountsProjectionModule } from "@modules/projections/disabled-accounts"
+import { CareerDisabledAccountsProjection, CareerDisabledAccountsProjectionModule } from "@modules/projections/career-disabled-accounts"
 import type { CareerApiOptions } from "../career-api.options"
 
 /**
@@ -33,7 +33,6 @@ import type { CareerApiOptions } from "../career-api.options"
  * the harness and lesson content the relay hands to paired devices, with `CareerCourseLabProjection` for the labs) in DB `career`, device relay, verified experience (publishing notifications via the bus), projects, and guarded probes.
  */
 export const careerModules = (options: CareerApiOptions): Array<DynamicModule> => [
-    DisabledAccountsProjectionModule.register({ isGlobal: true, database: "career" }),
     PracticeSummaryProjectionModule.register({ isGlobal: true }),
     LessonCatalogProjectionModule.register({ isGlobal: true }),
     CareerEntitlementsProjectionModule.register({ isGlobal: true }),
@@ -42,7 +41,7 @@ export const careerModules = (options: CareerApiOptions): Array<DynamicModule> =
         isGlobal: true,
         ...options.relay,
         entitlement: CareerEntitlementsProjection,
-        disabledAccounts: DisabledAccountsProjection,
+        disabledAccounts: CareerDisabledAccountsProjection,
         harness: CareerContentProjection,
         lessons: CareerContentProjection,
         labs: CareerCourseLabProjection,
@@ -66,6 +65,7 @@ export const careerModules = (options: CareerApiOptions): Array<DynamicModule> =
         streak: BusStreakClient,
     }),
     ProbeModule.register({ isGlobal: true, ...options.probe }),
+    CareerDisabledAccountsProjectionModule.register({ isGlobal: true }),
 ]
 
 /** The error kind tables of the career area. */

@@ -12,6 +12,7 @@ import { OBJECT_STORAGE_ERROR_KINDS, ObjectStorageModule } from "@modules/integr
 import { PASSPORT_ERROR_KINDS, type VerifyAccessToken } from "@modules/integrations/passport"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
+import { CoreDisabledAccountsProjection } from "@modules/projections/core-disabled-accounts"
 import type { LearningApiOptions } from "../learning-api.options"
 
 /** The shared integrations of learning-api: offline JWKS verification, paired devices proved by career-api, liveness, AI coach pool, and object storage. */
@@ -24,6 +25,7 @@ export const integrationsModules = (
         isGlobal: true,
         verifyAccessToken,
         credentialAuthenticator: DeviceCredentialService,
+        disabledAccounts: CoreDisabledAccountsProjection,
     }),
     LivenessModule.register({ isGlobal: true }),
     AiGatewayModule.register({ isGlobal: true, gateway: options.aiGateway }),

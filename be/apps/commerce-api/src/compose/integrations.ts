@@ -4,10 +4,11 @@ import { LivenessModule } from "@modules/domain/liveness"
 import { PASSPORT_ERROR_KINDS, type VerifyAccessToken } from "@modules/integrations/passport"
 import type { ErrorKind } from "@modules/platform/errors"
 import type { MessageBundle } from "@modules/platform/i18n"
+import { CommerceDisabledAccountsProjection } from "@modules/projections/commerce-disabled-accounts"
 
 /** The identity verification and liveness integrations of commerce-api (offline JWKS, no identity DB). */
 export const integrationsModules = (verifyAccessToken: VerifyAccessToken): Array<DynamicModule> => [
-    AuthVerificationModule.register({ isGlobal: true, verifyAccessToken }),
+    AuthVerificationModule.register({ isGlobal: true, verifyAccessToken, disabledAccounts: CommerceDisabledAccountsProjection }),
     LivenessModule.register({ isGlobal: true }),
 ]
 
