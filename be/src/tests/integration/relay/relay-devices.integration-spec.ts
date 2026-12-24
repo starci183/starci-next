@@ -60,19 +60,18 @@ const deviceDoorsOf = (world: RelayWorld) => {
         appApiOf(world.apps["career-api"], "career-api").post<T>(path, body, {
             headers: { origin: ALLOWED_ORIGIN, ...headers },
         })
-    const askAs = async <T>(bearer: string, query: string, variables?: unknown): Promise<GraphqlReply<T>> =>
-        (
-            await career<GraphqlReply<T>>(
-                "/graphql",
-                { query, variables },
-                bearer === "" ? {} : { authorization: bearer },
-            )
-        ).body
     return {
         career,
-        ask: (bearer: string, query: string, variables?: unknown): Promise<GraphqlReply> =>
-            askAs(bearer, query, variables),
-        devicesOf: (bearer: string): Promise<GraphqlReply<DevicesData>> => askAs<DevicesData>(bearer, DEVICES),
+        ask: async (bearer: string, query: string, variables?: unknown): Promise<GraphqlReply> =>
+            (
+                await career<GraphqlReply>(
+                    "/graphql",
+                    { query, variables },
+                    bearer === "" ? {} : { authorization: bearer },
+                )
+            ).body,
+        devicesOf: async (bearer: string): Promise<GraphqlReply<DevicesData>> =>
+            (await career<GraphqlReply<DevicesData>>("/graphql", { query: DEVICES }, { authorization: bearer })).body,
         start: async (deviceName = "Minh laptop"): Promise<Pairing> =>
             (await career<Pairing>("/api/relay/devices/start", { deviceName, platform: "linux" })).body,
         token: (deviceCode: string) => career<DeviceTokenReply>("/api/relay/devices/token", { deviceCode }),
