@@ -52,15 +52,24 @@ review:
       findings:
         - shape: choose
           law: CTA-5
-          says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự
-            ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
+            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
         - shape: custom
           law: FIELD-3
           says: Ô "Số thẻ mỗi ngày" và ô "Số thẻ bạn tự nhập" chỉ cách nhau 12px (1440 và 390), gần bằng
-            khoảng từ nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu
-            mẫu cách nhau 24px.
+            khoảng từ nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một
+            biểu mẫu cách nhau 24px.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:59:21.060Z
+      shots:
+        choose.1440: fb123b7b5f4df042b125d31e633abd71f9ce993286bd8f72405b0394743903b8
+        choose.390: 0806931727ab36d257b6180913298bd14e0ff19ece42453078733a773aa6b2cd
+        custom.1440: 349b058acd14d07bd2867a24d9cadd2820cffb78423c2a8a26411d65a2b9bc1c
+        custom.390: 7c6cd48508afd4d91f52d39e2afcc73120bfd9211cdd644a6e3dccf26ef88074
+      findings: null

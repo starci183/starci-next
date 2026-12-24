@@ -118,94 +118,18 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:09.771Z
+      at: 2026-12-24T10:57:34.042Z
       shots:
-        question.1440: 0dc6dfb5942b60077c94042c2869aff072d6b3cc59e8d8f98659dbe097fcafb7
-        question.390: 698085e5015ac8470e4c10572e4da842f7d8bee73685334f7f7c01f33c53931a
-        cloze.1440: b9b60cc332eb0e3b80aa19f3c18db32f922f44e3f3319ca23fee4df56a3eeb4c
-        cloze.390: 10f96a0d1cfd99e3c28e00ee51d1ae608fe5401531cb11c6c4e5fc4640742b18
-        answer.1440: 8a610ef94b4468525aea8d4b287f9af2ced35b88c4eb54488f95dd36aa6c85f6
-        answer.390: 9199529e883b7c8988df0239d1ece09de9b6f176c402011dd9f395dff5a4f050
-        summary.1440: bddea381218daba250f14800293e21833e3b62faa8d4043be605ab44ccd561f3
-        summary.390: 417ae193bbd0b4284059f6fffbc02ffd46524af1b667c2eac2a3293986c0311d
-        conflict.1440: 9cc65f6c4372aad63338e8877391af2a5936e3fd4a567dffef5827b9bc0fcd5b
-        conflict.390: ccab70f58dedf65e4c9a9b6b91dc020818f0a193b7b045c1a76b5ab0ed097e74
-        empty.1440: 8e3fb348c555e4ce70b79221471b89a197b470164c3d0fbbca8c257b2262d81a
-        empty.390: fab0806c06e5629cb053d2cd2bcf36eca587e4a0a0028415b5d0ad8601b6ea42
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:56:37.042Z
-      shots:
-        question.1440: cabbcc054710623498ad20fbfe402fbb82325e44728e9114fb0387ceca06f083
-        question.390: 698085e5015ac8470e4c10572e4da842f7d8bee73685334f7f7c01f33c53931a
-        cloze.1440: b9b60cc332eb0e3b80aa19f3c18db32f922f44e3f3319ca23fee4df56a3eeb4c
-        cloze.390: 10f96a0d1cfd99e3c28e00ee51d1ae608fe5401531cb11c6c4e5fc4640742b18
-        answer.1440: 8a610ef94b4468525aea8d4b287f9af2ced35b88c4eb54488f95dd36aa6c85f6
-        answer.390: 9199529e883b7c8988df0239d1ece09de9b6f176c402011dd9f395dff5a4f050
-        summary.1440: bddea381218daba250f14800293e21833e3b62faa8d4043be605ab44ccd561f3
-        summary.390: 417ae193bbd0b4284059f6fffbc02ffd46524af1b667c2eac2a3293986c0311d
-        conflict.1440: 50300a14be7189d79bbae9a10d99d4b257f12ac24c9c7f90b3575dbd157f6739
-        conflict.390: ccab70f58dedf65e4c9a9b6b91dc020818f0a193b7b045c1a76b5ab0ed097e74
-        empty.1440: 00d86f38c11a4527900f11d34b1a6a7c2c60e2729374da8df1657fe9fb5ded3f
-        empty.390: fab0806c06e5629cb053d2cd2bcf36eca587e4a0a0028415b5d0ad8601b6ea42
-      findings: []
-    - n: 3
-      at: 2026-12-23T09:57:36.288Z
-      shots:
-        question.1440: aa937d29bf106af023d573499f0407c33741d1a6c5974117f3ffb47b20ff8ec8
-        question.390: f0cb15a738a9bbacdb0cd0fe3ab781e5843791c6a24195d081bbecab1d9acabb
-        cloze.1440: 592d25cc14fb709c1a60e857fb57f5c96fc6192ec37b423f9b7d2d342780cd0c
-        cloze.390: bbd95262272aa39bdf635c5fb631711b4e68e6c8ef9bd64584b7ee3a19eebff3
-        answer.1440: ad55418b9b01cf9442e1025948a78d9cdeb1c5a49661a7db11ae5ece64907531
-        answer.390: 26def210a54d3967e7dd75cb90d5c8a11e233e2e5607959f6720e05322272393
-        summary.1440: 57f21e64ce350fa8d1f717776e4b8453b7b9884b1c01e8441df18d551c45ab61
-        summary.390: 45d99b37646f499a38fb9be01a3501f80bb341901420719b4642dcfc2724c90d
-        conflict.1440: e950f55a9259827fe06a91e4665b514e464797408406f358e07447c69c009a1a
-        conflict.390: 96afe4577cdee227ca17a40410fd5cf96deca6e0698c7d057de5c12826a3ac67
-        empty.1440: 24142067295b55932ee35fc5faa58552c131a9708cbbda7191e9acdfde63d652
-        empty.390: 7f9cf8b303ba07d0da0cfda44ceb480ec9fb7a716aa79c2e04ae57450c174b3e
-      findings: []
-    - n: 4
-      at: 2026-12-24T05:40:55.126Z
-      shots:
-        question.1440: e431e38853bcb087223d3801c2af662deef8e945847d694ed3888711264cb19f
-        question.390: f0cb15a738a9bbacdb0cd0fe3ab781e5843791c6a24195d081bbecab1d9acabb
-        cloze.1440: d1eb2f0b9a24b71de932ed5d6c891e88cc22d992ab2ad1d0f2a6b53cd16ff39b
-        cloze.390: bbd95262272aa39bdf635c5fb631711b4e68e6c8ef9bd64584b7ee3a19eebff3
-        answer.1440: 76081364540b295e82b8ff2501716b6b61a4b88824f1a82dbcc1f4f522995747
-        answer.390: 26def210a54d3967e7dd75cb90d5c8a11e233e2e5607959f6720e05322272393
-        summary.1440: 97f82f84159f153bd6251b837ef931f196704d58b8b6d0e2bb2892a4ba23f4c6
-        summary.390: 6ccbbd4b4af04639ed0e8a5b907f2bd79d764fb0ee2aafacdd777663ee2166fe
-        conflict.1440: 8ecdb41cc60b4784bbd2694ca8779089b4bfde98e0ed29ee79596b675a523e70
-        conflict.390: caf5ab5aa6b1a90820508e9e12492f9ff849bdf2f64b906ea549efe24bce74e1
-        empty.1440: e0ec9508e44e660dd40c5159a8c77f95dde295beb01a1db054343ce47249c6cd
-        empty.390: 8470530821bb19ea62f760cf91e4c42e9d853ad79b310ab7b14cb3cb9d5f6bc3
-      findings:
-        - shape: summary
-          law: contexts/ui/content.md
-          says: Câu tổng kết ghi "Mục tiêu 1/10 xong" khi mới ôn 1 trên 10 thẻ (1440 và 390), nên đọc
-            như mục tiêu đã đạt mà con số lại nói chưa. Chữ "xong" chỉ dùng khi đủ; ở đây nói đã ôn 1
-            trên 10 thẻ của mục tiêu và hết thẻ đến hạn.
-          root: page
-          verdict: fixed
-        - shape: cloze
-          law: FIELD-3
-          says: Ô "Chỗ trống 1" và ô "Điều bạn nhớ" chỉ cách nhau 8px (1440 và 390), bằng khoảng từ nhãn
-            xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu cách nhau
-            24px.
-          root: page
-          verdict: fixed
-        - shape: answer
-          law: FONT-7a
-          says: '"Bạn nhớ mức nào?" là câu hỏi mà bốn nút bên dưới trả lời, nhưng là dòng chữ 12 mờ, nhỏ
-            hơn cả đáp án phía trên (1440 và 390). Việc duy nhất còn lại trên màn hình phải đọc được trước:
-            nhãn của nhóm nút là chữ chính, không phải chú thích.'
-          root: page
-          verdict: fixed
-        - shape: question
-          law: contexts/grammars/core/look.md
-          says: 'Mục hiện tại "Phiên ôn tập" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390.
-            Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở nút
-            chính.'
-          root: page
-          verdict: fixed
+        question.1440: d62a5cd955d9f2912f6dbc9b641dccdd87ec1913be660fc0b6a78d178aa92d60
+        question.390: 63eab64b1ac4021a36e1245f34700df0ad6076acc740b500d477e82a48c1565f
+        cloze.1440: 4865d38efe42537e6541a053eed668c307e57332a1d715d7b029a48e335598e7
+        cloze.390: e80e487e3e0c65f645a1f7a50c4670f7989a50a6c4226c75104a28bd75ffb8e2
+        answer.1440: 3096fbaaebf4584e034c1166e33fa808782d6cd139e10ea9ad03eb62a85ca1c7
+        answer.390: 08303bf1c5a12868feae77468e7a82c9c4423cfc5dab0dbbdb29044f527e00f3
+        summary.1440: d731c0ce37efcdcda941c04a0dbd5bcd96e888ae5928c183b60343e1df733a58
+        summary.390: 15578293689fd6965df2cd5b27022e087d5d0418eab4faab0541e72e72c04991
+        conflict.1440: d2993735c5e27b67390618a4181df40e8a76d7998781dfd67a165b51be569802
+        conflict.390: 78e574d0941eff0b7d6a8e79e689a191c861725decde360021b665dc33cdc162
+        empty.1440: f627eba3df0bc61743d4453d6dc92291cbd6f97ffcb8aeee2c5221aaa58baef4
+        empty.390: 32290afaad060192351dde045526583695d7133dff76198b8b7e58b42f70d957
+      findings: null

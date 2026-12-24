@@ -108,15 +108,21 @@ review:
       findings:
         - shape: column
           law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
-          says: 'Khung "Bằng chứng" xếp hàng chỉ đọc "test" và "probe" (chỉ có nhãn kết quả) chung với
-            các hàng có nút Gửi đoạn code, Đổi, Mở bài. Hàng không nút lẫn hàng có nút thì tách: kết quả
+          says: 'Khung "Bằng chứng" xếp hàng chỉ đọc "test" và "probe" (chỉ có nhãn kết quả) chung với các
+            hàng có nút Gửi đoạn code, Đổi, Mở bài. Hàng không nút lẫn hàng có nút thì tách: kết quả
             chỉ đọc đứng trên nền, phần đổi được vào một khung.'
           root: page
           verdict: fixed
         - shape: column
           law: contexts/ui/content.md
-          says: Tên hàng "test" và "probe" viết thường, các hàng cùng khung viết hoa đầu câu ("AI đọc
-            code", "Code nằm ở", "Học ở"), hàng gập dưới lại ghi "Probe trên địa chỉ deploy". Đọc như
-            mã lọt ra màn hình.
+          says: Tên hàng "test" và "probe" viết thường, các hàng cùng khung viết hoa đầu câu ("AI đọc code",
+            "Code nằm ở", "Học ở"), hàng gập dưới lại ghi "Probe trên địa chỉ deploy". Đọc như mã
+            lọt ra màn hình.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:55:58.753Z
+      shots:
+        column.1440: 65d0b3fcbcd0ab81a799dba430933c9bfcbc062710f69fdb8e9f42e2551034d9
+        column.390: 2b33aeae5b765a0f10728294a8157b338cbf06b59b2963806d1c10ef08203d33
+      findings: null

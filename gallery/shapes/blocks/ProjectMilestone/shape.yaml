@@ -66,9 +66,11 @@ shapes:
     at: /projects/p1/m2
     data: projects/project-milestone-locked
 considered:
-  - option: "Kéo thông báo khoá lên sát dưới tiêu đề Milestone."
+  - option: Kéo thông báo khoá lên sát dưới tiêu đề Milestone.
     chosen: false
-    why: "Thông báo của một trang trống đứng giữa khoảng dưới tên trang (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có."
+    why: Thông báo của một trang trống đứng giữa khoảng dưới tên trang
+      (contexts/ui/components/empty-state.md); ảnh block bị cắt sát dưới nên khoảng trên trông như
+      lỗ, trang thật không có.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -87,15 +89,27 @@ review:
       findings:
         - shape: nothing-run
           law: contexts/ui/components/chip.md (chip.choose.repeat)
-          says: 'Cả bốn hàng concept đều mang chip xám, và cùng một chữ mà ở đầu trang là chữ mờ, dưới
-            hàng là chip: "Chưa bắt đầu" là chip xám. Chưa bắt đầu là chưa có trạng thái nên chỉ là chữ
-            mờ; chính tiêu đề milestone và danh sách milestone ở trang dự án đã viết như vậy.'
+          says: 'Cả bốn hàng concept đều mang chip xám, và cùng một chữ mà ở đầu trang là chữ mờ, dưới hàng là
+            chip: "Chưa bắt đầu" là chip xám. Chưa bắt đầu là chưa có trạng thái nên chỉ là chữ mờ;
+            chính tiêu đề milestone và danh sách milestone ở trang dự án đã viết như vậy.'
           root: page
           verdict: fixed
         - shape: nothing-run
           law: contexts/ui/content.md
-          says: Liên kết "Xem bí mật trong dự án" hứa cho xem bí mật, nhưng trang dự án không hiện lại
-            bí mật được, chỉ có nút "Đổi bí mật CI" (bí mật chỉ hiện một lần lúc tạo). Người học bấm sang
+          says: Liên kết "Xem bí mật trong dự án" hứa cho xem bí mật, nhưng trang dự án không hiện lại bí mật
+            được, chỉ có nút "Đổi bí mật CI" (bí mật chỉ hiện một lần lúc tạo). Người học bấm sang
             sẽ không thấy thứ được hứa.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:55:01.665Z
+      shots:
+        in-progress.1440: bfb95186be6cc43ae00dae3806f2ae9dad66bcd2d3f1125d204b7e1eca1bdd9d
+        in-progress.390: b9827ee12e1720d6034b8412416478ccebca117af61cff9377feb08a1a3a71eb
+        concept-red.1440: c64b448330ac0837ab87427419d33cd41666b78cfcd79b1d9df4b677453b9c20
+        concept-red.390: f589232ca1d30595417afc31760311684a0ec08d5ef7b24cdf2a40c1aaf1db58
+        nothing-run.1440: b68e53dba4b17a3bbd3745400439f8011a8876adb4255c3dd2e9c3dc5399bc13
+        nothing-run.390: 429da8e412fe509de56fc8bb4d86460512015be13167e653445763c106f47037
+        locked.1440: 458a4352b97719aab8a40454254378c9bf2de65921229b042c6aad3e22ccd467
+        locked.390: b501c1b41890e8b593cb7ec777663eef1e9b1a7e94c3d31724782a39b90c26b8
+      findings: null

@@ -26,9 +26,11 @@ shapes:
     at: /essentials/c1/l1?page=audit
     data: essentials/course-audit-audit
 considered:
-  - option: "Thêm ký hiệu vào vòng tròn của trang đọc 'Vấp'."
+  - option: Thêm ký hiệu vào vòng tròn của trang đọc 'Vấp'.
     chosen: false
-    why: "Luật dấu trạng thái của Grammar (owner chốt, contexts/ui/components/identity-mark.md): chỉ ba ký hiệu là trạng thái, đang chờ là vòng tròn trơn trên nền hổ phách; chữ Vấp bên cạnh nói trạng thái. Owner giao 2026-12-24: không thêm ký hiệu, component hay CSS."
+    why: "Luật dấu trạng thái của Grammar (owner chốt, contexts/ui/components/identity-mark.md): chỉ ba
+      ký hiệu là trạng thái, đang chờ là vòng tròn trơn trên nền hổ phách; chữ Vấp bên cạnh nói
+      trạng thái. Owner giao 2026-12-24: không thêm ký hiệu, component hay CSS."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -39,3 +41,9 @@ review:
         audit.1440: db4c848ef0c3b9595b3ab18c557314e0fc2a660f2f29fc0d70f714905889a404
         audit.390: 1477ce255305a7b6e81a1dbffeae03245189fb7e44c4bbae9dac03acd4b35f93
       findings: []
+    - n: 2
+      at: 2026-12-24T10:59:44.534Z
+      shots:
+        audit.1440: dc72881f46bf48642ba7774a16973deec5a186a2ba11964ae822ae4079e42e0f
+        audit.390: 38ea918d61f3ed730de78bde554cc135c37cfb07515caccc2b43a0513d377490
+      findings: null

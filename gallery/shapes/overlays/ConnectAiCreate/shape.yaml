@@ -49,14 +49,22 @@ review:
       findings:
         - shape: form
           law: CTA-5
-          says: 'Hộp vừa mở thì nút Tạo mã đã mờ và khoá vì ô Tên mã còn trống (1440 và 390), không chữ nào
-            trên hình nói vì sao. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô Tên mã báo còn thiếu.'
+          says: "Hộp vừa mở thì nút Tạo mã đã mờ và khoá vì ô Tên mã còn trống (1440 và 390), không chữ nào
+            trên hình nói vì sao. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô Tên mã báo
+            còn thiếu."
           root: page
           verdict: fixed
         - shape: form
           law: CTA-5
-          says: 'Ở 390 chân hộp xếp Tạo mã trên, Huỷ dưới, ngược với 1440 và ngược luật: khi nút xếp chồng,
-            thứ tự giữ nguyên và nút chính đứng cuối, gần ngón cái nhất.'
+          says: "Ở 390 chân hộp xếp Tạo mã trên, Huỷ dưới, ngược với 1440 và ngược luật: khi nút xếp chồng,
+            thứ tự giữ nguyên và nút chính đứng cuối, gần ngón cái nhất."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
+    - n: 4
+      at: 2026-12-24T11:01:10.285Z
+      shots:
+        form.1440: a5337a0766fc99b6d576069710ed46bbcaae79beb2d49636b303c45fdf7298eb
+        form.390: 347eed2802dfbdeb5d025d1d65aa5f9572da31773414088d7e5adabb21c60833
+      findings: null

@@ -122,8 +122,14 @@ review:
       findings:
         - shape: profile
           law: contexts/ui/content.md
-          says: 'Ảnh đại diện ghi "CH" ngay cạnh tên Trần Quốc Bảo (1440 và 390): chữ tắt lấy từ email,
-            không từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
+          says: 'Ảnh đại diện ghi "CH" ngay cạnh tên Trần Quốc Bảo (1440 và 390): chữ tắt lấy từ email, không
+            từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
             viết tắt của bạn. Chữ tắt phải lấy từ tên hiển thị, email chỉ dùng khi chưa có tên.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:58:00.616Z
+      shots:
+        profile.1440: cd68ebf23e76c075477e08c2dfee124be9bc1ada56664e4d10f6a283f06e4f29
+        profile.390: 1dc48e1225cb8049b6033fa837b3ce9973afc0dde24e9797ca3a111b263e74f4
+      findings: null

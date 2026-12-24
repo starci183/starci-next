@@ -134,15 +134,23 @@ review:
       findings:
         - shape: build
           law: contexts/ui/content.md
-          says: 'Bảng ca của chặng: "Báo lại khi công cụ lỗi" ghi lý do "Agent gọi công cụ quá 10 vòng
-            mà không dừng.", giống hệt hàng "Dừng khi đã đủ thông tin" ở trên và không ăn nhập với ca.
-            Máy chủ chỉ trả một lý do cho cả chặng, code chép nó vào mọi ca đỏ, nên cột Lý do nói sai.'
+          says: 'Bảng ca của chặng: "Báo lại khi công cụ lỗi" ghi lý do "Agent gọi công cụ quá 10 vòng mà
+            không dừng.", giống hệt hàng "Dừng khi đã đủ thông tin" ở trên và không ăn nhập với ca.
+            Máy chủ chỉ trả một lý do cho cả chặng, code chép nó vào mọi ca đỏ, nên cột Lý do nói
+            sai.'
           root: page
           verdict: fixed
         - shape: build
           law: contexts/ui/components/field.md (SWITCH-LABEL-DESCRIPTION)
-          says: Nhãn công tắc "Chỉ ca chưa xanh" vẽ 16/500, bằng đúng tiêu đề mục "Vòng lặp gọi công cụ"
-            ngay trên nó, nên đọc như hai tiêu đề liền nhau của cùng một bảng. Nhãn công tắc là 14.
+          says: Nhãn công tắc "Chỉ ca chưa xanh" vẽ 16/500, bằng đúng tiêu đề mục "Vòng lặp gọi công cụ" ngay
+            trên nó, nên đọc như hai tiêu đề liền nhau của cùng một bảng. Nhãn công tắc là 14.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: nhãn Switch 16/500. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: nhãn Switch 16/500. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản
+            đó."
+    - n: 4
+      at: 2026-12-24T10:55:15.321Z
+      shots:
+        build.1440: d32e62c1c4a64b12d5f2deeba5af39b786a9067ea88d457fb7567b4ffc0c6c76
+        build.390: 00565357a11c15582de3c2f47acda5bb311ace8dbc18c3827e004d4ce1ee9fbe
+      findings: null

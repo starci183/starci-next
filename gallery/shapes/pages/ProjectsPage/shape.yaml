@@ -125,7 +125,17 @@ review:
       findings:
         - shape: projects
           law: PROJECT-GALLERY-12
-          says: Bản ghi khai câu trả lời của hàng đóng "Mang repo tiếp theo" là "starci-relay init my-project",
-            ảnh ghi "starci-relay init". Bản ghi còn giữ lệnh cũ.
+          says: Bản ghi khai câu trả lời của hàng đóng "Mang repo tiếp theo" là "starci-relay init
+            my-project", ảnh ghi "starci-relay init". Bản ghi còn giữ lệnh cũ.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:56:11.788Z
+      shots:
+        projects.1440: 3128c675085bba2d639f9a6232bc1e688f7e843893984c32625f9ff244bbc57b
+        projects.390: 78b2a1ea90d0294ae5190dd7b4bfc82d2fcd8850eda54596d785adb60c77ed90
+        empty.1440: 1e7b21eff3039afac8571a4457ff237fb59b783acfbd7e196a55d029509283a8
+        empty.390: c663014fa756b733399d3b101489d7fceee91576d07ae4349baebdafa363082c
+        locked.1440: 15986cf61e42e9a05de38e00d022d278f369b77203bfab42eb77a59a1deb0bad
+        locked.390: a17b679cebc4af4e85f3eef797c3676c281beea19750ffbd46126db2315ed95d
+      findings: null

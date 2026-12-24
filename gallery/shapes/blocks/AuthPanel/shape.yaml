@@ -110,12 +110,13 @@ shapes:
       - vừa gửi lại
     data: auth/auth-panel-sent
 considered:
-  - option: "Thêm dấu bắt buộc vào hai ô của màn đăng nhập."
+  - option: Thêm dấu bắt buộc vào hai ô của màn đăng nhập.
     chosen: false
-    why: "Đăng nhập thì ô nào cũng phải điền, và nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên không vẽ được dấu."
-  - option: "Tự đặt trang hay liên kết cho Điều khoản sử dụng và Chính sách quyền riêng tư."
+    why: Đăng nhập thì ô nào cũng phải điền, và nhãn Mật khẩu đứng cùng liên kết Quên mật khẩu nên không
+      vẽ được dấu.
+  - option: Tự đặt trang hay liên kết cho Điều khoản sử dụng và Chính sách quyền riêng tư.
     chosen: false
-    why: "App chưa có hai trang đó; văn bản pháp lý và liên kết do chủ dự án quyết, đã hỏi 2026-12-24."
+    why: App chưa có hai trang đó; văn bản pháp lý và liên kết do chủ dự án quyết, đã hỏi 2026-12-24.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -135,13 +136,26 @@ review:
         - shape: sign-up
           law: CTA-5
           says: Nút Đăng ký ở cuối thẻ mờ và khoá khi ô điều khoản chưa tích, ở cả 390 và 1440, và trên hình
-            không có chữ nào nói còn thiếu gì; luật là nút vẫn đứng rõ, bấm vào thì báo ở ô còn thiếu.
+            không có chữ nào nói còn thiếu gì; luật là nút vẫn đứng rõ, bấm vào thì báo ở ô còn
+            thiếu.
           root: page
           verdict: fixed
         - shape: sign-up
           law: CTA-2
-          says: 'Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
-            nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được.'
+          says: "Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
+            nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được."
           root: page
           verdict: open
           why: "Chờ chủ dự án: chưa có trang điều khoản và trang quyền riêng tư để dẫn tới."
+    - n: 2
+      at: 2026-12-24T10:59:29.755Z
+      shots:
+        sign-in.1440: 2020a000a7731cdf59d2fabb4231e4ed13f45f208a681ceddb989655151b868a
+        sign-in.390: 5effbfdd4816fb637c117b6e85f45dfa364b2fe775e62f6ccaff2cc5855bc04e
+        sign-up.1440: 6545be0ca21e3de9e406c6871116fe88e4d55af0b64b6b35fde56ecdccb82c6c
+        sign-up.390: 2226def7c4224044c466ed15fff3268dce02776cad04b2dc0cd0cb4bc4fb5111
+        forgot.1440: 87a5b1a388b58e4ba728d5a6ea26fabcd77c95f68e5d9dfd2a5dc35ea3718835
+        forgot.390: 489ea84a5e34164dc181813dae26015beb2a429d43e3cd52df8939425da6dde0
+        sent.1440: 670f6fab1330bf3bc2e2ec4b168ccf0026f1d1fdc62f584e008244ecd0097452
+        sent.390: 30cdea0f34ee3dc1eaa69e9f047b207d280981ea2e07d6b4c9e5b856ff4d1a68
+      findings: null

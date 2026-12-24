@@ -110,8 +110,8 @@ shapes:
     data: harness/harness-build-locked
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:33.507Z
@@ -156,3 +156,15 @@ review:
         locked.1440: d135132b70c51aec85e646e11804bc8818951d16f2bd3c3ae000f8df2e23476b
         locked.390: 9b07e2edbe925e6381b302585a95dd9a8689edcf6cce2e75fea0de97489df580
       findings: []
+    - n: 4
+      at: 2026-12-24T10:53:59.842Z
+      shots:
+        running.1440: 84143a5899ab78c066ebc62903ac2a0b3959f3a0594d11f0354a1af9b51fb469
+        running.390: f39f9ab439be7c2309b232439ddf8805c4edc808d56e251a77dfcbfcef0e721c
+        never-run.1440: f2ee7cb1b23a0fb80e99276a4814361c868fbe00a0f5f2d3dd3b7982fcfc84c4
+        never-run.390: b7e4e1e7c991fb85f36eca67aa9764b90fdd94e795d239abdb1a9348bf50b229
+        bound.1440: 48df0c34c11dfd1005365306d51411de3686a9a2fb1a2f3b3a60ce8403137297
+        bound.390: a49cc7f276db36c9545cebbe445e5fae84d69daad9eda3f21ce88a5d33f11cff
+        locked.1440: 540ba2c9e7e1583d5c8a8791596d2efed7d48570cd1aa9876e3b2c3cc211db6a
+        locked.390: 5d07f33a7034a4cd38352e935b6b3dc0f994795a120bf94fca0aace9c0f15042
+      findings: null

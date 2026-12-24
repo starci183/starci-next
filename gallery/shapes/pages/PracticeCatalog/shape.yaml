@@ -71,32 +71,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:26.804Z
+      at: 2026-12-24T11:00:43.063Z
       shots:
-        page.1440: cecf5aaa6d3f1bb3c9a3d186f7a47f165603aa8bdc63fc0eff412501d6b87843
-        page.390: ce296840bba7390be60368ba8bd0e31e6b278b92bdc44b5eee0908ded64cb33e
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:56:40.775Z
-      shots:
-        page.1440: 04b238decbada5e6b7b7f4ce0b77fc2f9b69accb69054c38178f2857c569c5cb
-        page.390: 88e66d0946f572bfb5e971f801ed56d54660e7a9aebc0c5a9808a4cfe15c5cec
-      findings:
-        - shape: page
-          law: LAYOUT-7
-          says: Số bài Accepted đã ở đầu trang lại hiện lần nữa trên hàng Sẵn sàng đi làm; hàng gập nay nói
-            cách tính thay cho con số.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-23T09:57:43.666Z
-      shots:
-        page.1440: eb7ed8d34ef6d2135306d0fc8f177a32417a18ad3967fd81d2f88e6a49121d74
-        page.390: da23ddc3b7b67a9600c3a730ca93fe5672d94709b6eb896b9860b5c8b0e12886
-      findings: []
-    - n: 4
-      at: 2026-12-24T05:52:27.195Z
-      shots:
-        page.1440: 9f8d1cde3ed1383757fcf59a20027e8387ca1b35832c88a4a0dd4fdb63092f31
-        page.390: 145474aa899fe6eaeffd2427aa71addbb586a2861e91f48a985a98e768ec08bd
-      findings: []
+        page.1440: 8510a02aca3670639384cd2e7104f18aec80987735ef19ef2931ac324b6c03ed
+        page.390: 29c1e3089e63844f5b4bc4aa6a073343063f9521ac3f5eae25a2d869dbbd00bc
+      findings: null

@@ -40,14 +40,21 @@ review:
       findings:
         - shape: form
           law: CTA-5
-          says: Ở 390 hai nút xếp chồng thì "Gửi thầy AI đọc" nằm trên, "Huỷ" nằm cuối, ngược với thứ
-            tự ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          says: Ở 390 hai nút xếp chồng thì "Gửi thầy AI đọc" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở
+            1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
         - shape: form
           law: contexts/ui/components/field.md (FIELD-3)
-          says: 'Lời dặn, ô "Đoạn code" và ô "Giải thích" cách nhau 12 px thay vì 24, nên nhãn của ô sau
-            đứng sát ô trước gần như sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào.'
+          says: 'Lời dặn, ô "Đoạn code" và ô "Giải thích" cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng
+            sát ô trước gần như sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:56:37.443Z
+      shots:
+        form.1440: 49dc2060e95492e747fc0f824452dad9b71b578e46e4951f955db24ebfec931a
+        form.390: 6abd717d49abe0054e2ec54345fb968a83f57aebac2cd7efb8f7eda89bb6aa93
+      findings: null

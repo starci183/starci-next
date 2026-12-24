@@ -81,7 +81,13 @@ review:
         - shape: plans
           law: ACCENT-5
           says: 'Nhãn "Tiết kiệm 2 tháng" trong ô gói năm là chip xanh lá, màu của một kết quả đã xong, trong
-            khi nó chỉ là lời giới thiệu giá (1440 và 390). Màu trạng thái không dùng để quảng cáo: nhãn này
-            phải là chip trung tính hoặc chữ thường.'
+            khi nó chỉ là lời giới thiệu giá (1440 và 390). Màu trạng thái không dùng để quảng cáo:
+            nhãn này phải là chip trung tính hoặc chữ thường.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T11:00:37.271Z
+      shots:
+        plans.1440: e7ddfd4d273ac91f20721eb1e1219b64628015d8ef5608132523b4a8fb2ebc17
+        plans.390: 36d34226be347496ec29e956568edc278a540e87aa88142ceced4a3a0b50f206
+      findings: null

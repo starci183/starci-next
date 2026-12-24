@@ -23,4 +23,13 @@ shapes:
       - vung-noi-dung
     data: cv/public-cv-few-lines
 considered: []
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T11:01:04.622Z
+      shots:
+        public.1440: b73127335b2b4d01dbe031bcf5b38bf9d52d7dd1feea6ba763cbea21784b14ef
+        public.390: baaf784350ab0fb9318c711f08236f1d0886388b1f4b37b5f2c6518eaed44e77
+      findings: null

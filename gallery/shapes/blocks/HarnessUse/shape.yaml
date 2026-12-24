@@ -121,37 +121,50 @@ review:
       findings:
         - shape: attention
           law: contexts/ui/content.md
-          says: 'Tiêu đề thông báo là "Hook chặn sửa test đang bật: chưa đạt": nửa đầu nói hook đang bật,
-            nửa sau nói chưa. Tên điều kiện ghép với chữ kết quả thành câu tự cãi nhau ở đúng chỗ người
-            đọc nhìn đầu tiên; trang bài hướng dẫn lại viết ngược thứ tự ("Chưa đạt: Hook chặn sửa test
-            đang bật").'
+          says: 'Tiêu đề thông báo là "Hook chặn sửa test đang bật: chưa đạt": nửa đầu nói hook đang bật, nửa
+            sau nói chưa. Tên điều kiện ghép với chữ kết quả thành câu tự cãi nhau ở đúng chỗ người
+            đọc nhìn đầu tiên; trang bài hướng dẫn lại viết ngược thứ tự ("Chưa đạt: Hook chặn sửa
+            test đang bật").'
           root: page
           verdict: fixed
         - shape: several
           law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
-          says: 'Trong khung "Điều kiện khác chưa đạt", hàng "Node.js 22 trở lên" không bấm được và không
-            nói cách sửa, hàng "Có file CLAUDE.md ở gốc repo" ngay dưới thì bấm được. Một khung trắng
-            lẫn hàng chỉ đọc với hàng bấm được: tách hai loại, hoặc cho mọi điều kiện hỏng một lối sửa.'
+          says: 'Trong khung "Điều kiện khác chưa đạt", hàng "Node.js 22 trở lên" không bấm được và không nói
+            cách sửa, hàng "Có file CLAUDE.md ở gốc repo" ngay dưới thì bấm được. Một khung trắng
+            lẫn hàng chỉ đọc với hàng bấm được: tách hai loại, hoặc cho mọi điều kiện hỏng một lối
+            sửa.'
           root: page
           verdict: fixed
         - shape: empty
           law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
-          says: Biểu tượng của lời báo "Chưa có nội dung cho Claude Code" là hộp thư (inbox); Harness
-            có biểu tượng riêng ở menu, và shape trống của Build, Docs dùng biểu tượng đó.
+          says: Biểu tượng của lời báo "Chưa có nội dung cho Claude Code" là hộp thư (inbox); Harness có biểu
+            tượng riêng ở menu, và shape trống của Build, Docs dùng biểu tượng đó.
           root: page
           verdict: fixed
         - shape: attention
           law: contexts/ui/scale.md (scale.one-control-size)
           says: Ô chọn "Công cụ bạn dùng" cao 52 px trong khi mọi control khác cao 40, kể cả dải tab trang
-            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn trông
-            như một hàng tab thứ hai to hơn hàng chính.
+            ngay trên nó. Hai thanh cùng nền xám, cùng viên trắng, xếp chồng mà lệch cỡ, nên ô chọn
+            trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại
+            trên bản đó."
         - shape: attention
           law: PROJECT-GALLERY-12
-          says: 'Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và
-            390) chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo.'
+          says: "Bản ghi khai hai lựa chọn công cụ có logo và code cũng truyền logo, nhưng ảnh (1440 và 390)
+            chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T10:54:23.492Z
+      shots:
+        attention.1440: 598bd049356e7071315e691d2add67c3d6f800919bae47bfd14e13340ceb04b6
+        attention.390: 0efb7542b52bb2ec65a36c81330a8fde9cfb77fe0c4525866837ecd0e45ed9ef
+        several.1440: abef3db1f2dc4b21e17e5e86e6d18891308e44b579172dc3ae637bf127d5a33f
+        several.390: 2e031d339a5b7eb78518502fe9dfdf0503ac505cee845f3ea142cf2267e0372c
+        empty.1440: 1d5919baf1a77c0079f9f90b879099ac104e6d742140867165cd2b08c0a32b8f
+        empty.390: 422ee9f0ada5fef90a55dd3bcda891bfb9356ff8d66fc0ab1aa41d4dc9363f54
+      findings: null

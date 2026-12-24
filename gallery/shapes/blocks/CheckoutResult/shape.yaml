@@ -90,12 +90,15 @@ shapes:
     at: /premium/result?order=x
     data: commerce/checkout-result-signed-out
 considered:
-  - option: "Thông báo của trạng thái chưa đăng nhập đứng giữa khoảng dưới tên trang."
+  - option: Thông báo của trạng thái chưa đăng nhập đứng giữa khoảng dưới tên trang.
     chosen: true
-    why: "Đây là chỗ trống thật nên theo contexts/ui/components/empty-state.md; ảnh block bị cắt sát dưới nên khoảng trên trông như lỗ, trang thật không có."
-  - option: "Báo Premium đã mở bằng thông báo trống ở giữa trang."
+    why: Đây là chỗ trống thật nên theo contexts/ui/components/empty-state.md; ảnh block bị cắt sát dưới
+      nên khoảng trên trông như lỗ, trang thật không có.
+  - option: Báo Premium đã mở bằng thông báo trống ở giữa trang.
     chosen: false
-    why: "Trả tiền xong là một kết quả, không phải chỗ trống: contexts/ui/components/empty-state.md chỉ nói về chỗ trống. Kết quả trong trang là Alert báo thành công kèm nút Mở Dự án (contexts/ui/situations.md); điều phối chốt 2026-12-24."
+    why: "Trả tiền xong là một kết quả, không phải chỗ trống: contexts/ui/components/empty-state.md chỉ
+      nói về chỗ trống. Kết quả trong trang là Alert báo thành công kèm nút Mở Dự án
+      (contexts/ui/situations.md); điều phối chốt 2026-12-24."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -116,12 +119,14 @@ review:
       findings:
         - shape: closed
           law: CONTENT-1
-          says: 'Thẻ báo lỗi nói nếu đã chuyển tiền thì mã đơn bên dưới "giúp chúng tôi tra lại", nhưng cả hình
-            không có chỗ nào để gửi mã hay hỏi (1440 và 390): việc duy nhất bấm được là Thử lại, tức quay về
-            mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ này.'
+          says: 'Thẻ báo lỗi nói nếu đã chuyển tiền thì mã đơn bên dưới "giúp chúng tôi tra lại", nhưng cả
+            hình không có chỗ nào để gửi mã hay hỏi (1440 và 390): việc duy nhất bấm được là Thử
+            lại, tức quay về mua thêm lần nữa. Người đã mất tiền cần đường liên hệ ngay trong thẻ
+            này.'
           root: page
           verdict: open
-          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."
+          why: "Sửa một phần: thẻ không còn hứa tra đơn. Lối liên hệ chỉ hiện khi có
+            NEXT_PUBLIC_SUPPORT_CONTACT, đang chờ chủ dự án cho địa chỉ."
         - shape: closed
           law: CTA-1
           says: Nút Thử lại đứng rời dưới thẻ báo lỗi, giữa thẻ và bảng đơn, như một lệnh của trang; lối ra
@@ -131,7 +136,21 @@ review:
         - shape: active
           law: contexts/ui/situations.md
           says: Tin trả tiền xong, Premium đã mở, vẽ bằng thông báo trống (biểu tượng xám, chữ giữa trang) là
-            hình của chỗ chưa có gì, trong khi đang chờ và không thành của cùng trang đứng sát lề trái. Một
-            kết quả trong trang là Alert báo thành công, kèm nút Mở Dự án.
+            hình của chỗ chưa có gì, trong khi đang chờ và không thành của cùng trang đứng sát lề
+            trái. Một kết quả trong trang là Alert báo thành công, kèm nút Mở Dự án.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:59:33.465Z
+      shots:
+        verifying.1440: 3a4f21622e1ed7248402e3c2d051e0af615d59c18025ea20a424101b26aac38a
+        verifying.390: 275355cb1c262f96501b457f48135ef4c2ff5a7cd5e89f8ede43fe603234f6dc
+        active.1440: 446dad8a969a1a9540cd0fa18175fb411c7a03daa43f815b5ee3aaf7342a923a
+        active.390: 785f466534e763940406bcd6473440d4363332eff95d4076922713186b770288
+        closed.1440: b29bda8c9ba397606e356fe498b487cecb2f4e2e4ca709d8787cd3d918e36e6d
+        closed.390: 26bd359d1aa49d75d84fb88d0505400bf4dbda6c37657f75d892868a0c047d4a
+        no-order.1440: 7959660689d4c36b0448de95ff95c0ddc2dc0288848f8c3132c80dfe2c72cba9
+        no-order.390: c1714a7bfd6ead87000d3f9661eb4c293bb77ea4bd21b5fa8a603efa6ac7d0d0
+        signed-out.1440: eb25675f847f39786cc501f1bdd39f98c00a721ac0b990839e62ce4fbb76ba90
+        signed-out.390: 27011ebf2745fc464a9c7ac11a2483880453764fd27608068ec7c9e08e6ad853
+      findings: null

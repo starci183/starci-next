@@ -67,9 +67,9 @@ review:
       findings:
         - shape: no-part
           law: contexts/ui/components/empty-state.md (empty-state.choose.mark)
-          says: Biểu tượng của lời báo "Chưa có nội dung Harness" là hộp thư (inbox), trong khi Harness
-            có biểu tượng riêng ở menu và shape trống của Build, Docs đang dùng đúng biểu tượng đó. Cùng
-            một khu, hai kiểu trống.
+          says: Biểu tượng của lời báo "Chưa có nội dung Harness" là hộp thư (inbox), trong khi Harness có
+            biểu tượng riêng ở menu và shape trống của Build, Docs đang dùng đúng biểu tượng đó.
+            Cùng một khu, hai kiểu trống.
           root: page
           verdict: fixed
         - shape: progress
@@ -78,3 +78,11 @@ review:
             đang luyện, Kiểm tra máy đạt.'
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:54:16.975Z
+      shots:
+        progress.1440: bbc21415460067ad76f730b3ab1a2fa0f04e08235eb9fa928e1492610c22ba68
+        progress.390: e994f287ff555ab1fb04fab310412168c1640e62ae8fde783418246139767dd9
+        no-part.1440: 48a179c4031e191bc37f0d7321f5e14efb4ea466f03d4d7a7dda6fc46e96345c
+        no-part.390: 99953d438150943b281fe9163a16596907039a7d0ffb8a2e4723f153e21f9213
+      findings: null

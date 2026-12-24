@@ -44,54 +44,10 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-23T04:57:51.197Z
+      at: 2026-12-24T10:58:14.386Z
       shots:
-        item.1440: 82499a6d14e3a2163995bd2567b1f4af3d6ce62c218722b32e5ab186e8c9dcab
-        item.390: 4ad5405529d12b229978772f532597c1422296e850151fcc2ba4ad01f329bd48
-        missing.1440: 0f3e8ea07fcb0b52a4f264eef863b1f0b5d162020cc6fa36f303f8aefa1e4d22
-        missing.390: e08e15de194c5d459b8ac23eabac17334c77bd31d60b4f27f5d29fbac0090844
-      findings: []
-    - n: 2
-      at: 2026-12-23T09:58:01.123Z
-      shots:
-        item.1440: 506775ba8e7f09b449cdd62eb5b80549522bbb245e451c56b806e851f95ac93c
-        item.390: 28007168099924037920c13fc6a859b5e16590b3dc3fe459efb3a58ff2bc3751
-        missing.1440: 1742b5e9b9335025eb3ec45e8e3abd26e5a7982ab5660aa1727c7b8976d1a78f
-        missing.390: 16336f14f7acdc6bdcd092cdca40c9152b8f88f0cd53c746502f5cc11654712f
-      findings:
-        - shape: item
-          law: contexts/ui/content.md
-          says: "Thẻ ghi Hạn duyệt 24 thg 12, 2026 · Đến hạn hôm nay trong khi ảnh chụp ngày 23/12: còn dưới
-            24 giờ bị tính là hôm nay, nên ngày và lời nói trái nhau (1440 và 390)."
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-23T10:12:55.282Z
-      shots:
-        item.1440: 977f188464fd3a28f6165ab38f9c73c06540765c7b849ad8acb2b6a057c9e160
-        item.390: 8b4760e57f62565c4ed89d3d386c7b28cb099389425b8b4af002c7c44a2f495f
-        missing.1440: 1742b5e9b9335025eb3ec45e8e3abd26e5a7982ab5660aa1727c7b8976d1a78f
-        missing.390: 16336f14f7acdc6bdcd092cdca40c9152b8f88f0cd53c746502f5cc11654712f
-      findings: []
-    - n: 4
-      at: 2026-12-24T05:41:25.522Z
-      shots:
-        item.1440: 643e1560db615be6836a667af738864b01cd39d2f31b2a11b8b61d81c8f360d4
-        item.390: 9542c47688766498e32674741c6d6ed410392bce109cb2dbc28b1b18171508ed
-        missing.1440: a6f15eb3909a9d9d43fb214d34e6779e661891bc9d787791e8d8f9a1fb8346dc
-        missing.390: 454cf7d3d937bac156e1975b2e6774a9a60bf6193faf0d717cbdc2bb2778b83e
-      findings:
-        - shape: item
-          law: CTA-5
-          says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi
-            hộp thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
-            bề rộng.'
-          root: page
-          verdict: fixed
-        - shape: item
-          law: contexts/ui/components/action-group.md
-          says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú
-            và hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
-            thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
-          root: page
-          verdict: fixed
+        item.1440: 77c131b06aac48b49dd71a5f75818043ed2f652c642809141d27c16e97c48940
+        item.390: 7bad8ea5607bccedfe0828d2e8ffa16d8c1fb404d845f4c40dc77230334f0539
+        missing.1440: 3ed7756247d4868890009c4b362b47083938c888fe8f711902468800c8d407b7
+        missing.390: 619c1e8f6e8ac5db499967a8aa77d5adb601470a83fc04df6012859a15de889e
+      findings: null

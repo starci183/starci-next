@@ -75,7 +75,17 @@ review:
         - shape: verified
           law: contexts/grammars/core/look.md
           says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
-            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
-            thanh công khai đang được ghép tay thay vì dùng TopBar.
+            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay
+            viền; thanh công khai đang được ghép tay thay vì dùng TopBar.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T10:57:40.972Z
+      shots:
+        verified.1440: 1df30fe5462e8aafe7a5cff1c369d9d6fb5c9f066e878561dd85b96b6d243e49
+        verified.390: ada1f73c51927c745b4a150d5ebc3c3224cc5a6c4fd345af45222a2f0ce7e9de
+        revoked.1440: f8da76a89e94cac9c6dd80d5575b060845eec4a7041cc30f1c10ee48c5eed694
+        revoked.390: 0bea0797be1cbd5bbb5aba5404b15ae92f912f3d88fc6f728af4660cc781c6b5
+        unknown-code.1440: 8e5e56127b43abd52b95571334d5287261244f2b93e07719e26c2895605d3349
+        unknown-code.390: 31b994d1c56f63ea4ea1f3c5a8e7802db91cbfa8c1c1c24038423d3537b72150
+      findings: null

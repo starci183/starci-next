@@ -92,23 +92,36 @@ review:
       findings:
         - shape: list
           law: contexts/ui/components/list-table.md
-          says: Ở 1440 ô "Mọi lộ trình" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy
-            tab còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ trong
-            một Cluster riêng nên hàng lọc của Grammar không xếp được.
+          says: Ở 1440 ô "Mọi lộ trình" rớt xuống một hàng riêng bên trái, dưới dãy tab, dù bên phải dãy tab
+            còn trống 190px. Tab và ô chọn của một danh sách là một hàng; trang đang bọc hai thứ
+            trong một Cluster riêng nên hàng lọc của Grammar không xếp được.
           root: page
           verdict: open
-          why: "Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
+            sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó.
         - shape: just-added
           law: contexts/ui/components/toast-alert.md
-          says: Vừa thêm một bộ thì một khung thông báo lớn chen vào trên dãy tab, đẩy cả danh sách xuống
-            hơn 110px ngay dưới tay người đang bấm (1440 và 390). Lời báo một việc vừa xong có nút Hoàn
+          says: Vừa thêm một bộ thì một khung thông báo lớn chen vào trên dãy tab, đẩy cả danh sách xuống hơn
+            110px ngay dưới tay người đang bấm (1440 và 390). Lời báo một việc vừa xong có nút Hoàn
             tác là toast; khung trên trang dành cho điều cần người đọc xử lý.
           root: page
           verdict: fixed
         - shape: list
           law: contexts/grammars/core/look.md
-          says: 'Mục hiện tại "Bộ thẻ ôn tập" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và
-            390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở
+          says: 'Mục hiện tại "Bộ thẻ ôn tập" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390.
+            Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở
             nút chính.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:57:23.789Z
+      shots:
+        list.1440: 4f7a96916222d9a5b1ccf7c27277c7d928715711c47eb182a5d70a2990eadb15
+        list.390: bf464a591a66f6e8853c7da182c1cfb1c8535dc0be11e1f3e7b2610db04f9092
+        just-added.1440: 4e85ff0c95ba3ce43631d9e2d7eb3a322e864ee3d6b75c8a6b234e0751ce1d17
+        just-added.390: f86ae875159b9aa85d3d985612175458c85c9ce54ee1501520dcab07c74be318
+        none-added.1440: 239152bd5b407ef69b15f53ad0e74e0a7b155da8008015c0511e8ec306c679c1
+        none-added.390: da4b28b6227106419e6be5e1263e224fc477b6c4f9917c65f59bc3b02b91c0b2
+        empty.1440: 9eee0c02b1d0b0661880791f309362bf96cf8753479d831c77ef989813de61ac
+        empty.390: 1f149af712180cf69c037758cd5e2149a03118c7ff17e6df3e6563462ce8ccda
+      findings: null

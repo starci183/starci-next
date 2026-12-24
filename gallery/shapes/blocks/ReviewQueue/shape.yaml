@@ -114,48 +114,63 @@ review:
       findings:
         - shape: reviewers
           law: CTA-4
-          says: 'Nút "Kết thúc" ở cuối mỗi hàng người duyệt là nút xám và bấm là chấm dứt quyền duyệt
-            ngay, không hỏi lại, dù người đó còn mục đang mở (1440 và 390). Đây là việc phá bỏ: nút mang
+          says: 'Nút "Kết thúc" ở cuối mỗi hàng người duyệt là nút xám và bấm là chấm dứt quyền duyệt ngay,
+            không hỏi lại, dù người đó còn mục đang mở (1440 và 390). Đây là việc phá bỏ: nút mang
             màu nguy hiểm, nói rõ kết thúc gì, và mở hộp hỏi lại.'
           root: page
           verdict: fixed
         - shape: queue
           law: CTA-5
-          says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi
-            hộp thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
+          says: '"Xác minh" (nút tím) đứng trước "Trả lại kèm ghi chú" ở cả 1440 và 390, ngược với mọi hộp
+            thoại của ứng dụng. Nhóm quyết định xếp lựa chọn khác trước, nút chính đứng cuối, ở mọi
             bề rộng.'
           root: page
           verdict: fixed
         - shape: queue
           law: LAYOUT-8
-          says: Ở 1440 cột hàng đợi bên trái nằm trong một khung trắng cạnh các khung trắng của phần chi
-            tiết, nên hai bên nặng như nhau. Cột danh sách đứng cạnh nội dung nó mở thì để trần trên nền;
+          says: Ở 1440 cột hàng đợi bên trái nằm trong một khung trắng cạnh các khung trắng của phần chi tiết,
+            nên hai bên nặng như nhau. Cột danh sách đứng cạnh nội dung nó mở thì để trần trên nền;
             khung thuộc về nội dung.
           root: page
           verdict: fixed
         - shape: queue
           law: contexts/grammars/core/look.md
-          says: Hàng đang chọn được đánh dấu bằng một vạch tím bên trái (1440 và 390), là dấu dành cho
-            hàng đang chờ xử lý. Hàng đang mở mang nền xám nhạt (isCurrent), không vạch và không màu nhấn.
+          says: Hàng đang chọn được đánh dấu bằng một vạch tím bên trái (1440 và 390), là dấu dành cho hàng
+            đang chờ xử lý. Hàng đang mở mang nền xám nhạt (isCurrent), không vạch và không màu
+            nhấn.
           root: page
           verdict: fixed
         - shape: no-reviewer
           law: empty-state.choose.mark
-          says: Tab Người duyệt khi trống dùng biểu tượng khay thư mặc định (1440 và 390), không liên
-            quan tới người duyệt. Trạng thái rỗng mang biểu tượng của chính thứ còn thiếu, ở đây là người.
+          says: Tab Người duyệt khi trống dùng biểu tượng khay thư mặc định (1440 và 390), không liên quan tới
+            người duyệt. Trạng thái rỗng mang biểu tượng của chính thứ còn thiếu, ở đây là người.
           root: page
           verdict: fixed
         - shape: queue
           law: contexts/ui/components/action-group.md
-          says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú
-            và hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
+          says: Khung trắng chỉ chứa thông tin để đọc (dòng CV, hạn, bằng chứng, điểm AI), còn ô ghi chú và
+            hai nút quyết định nằm ngoài, trên nền (1440 và 390). Việc chờ một người gật đầu là một
             thẻ gồm cả thông tin và nhóm nút; nếu chỉ để đọc thì không có khung.
           root: page
           verdict: fixed
         - shape: queue
           law: contexts/grammars/core/look.md
-          says: 'Mục hiện tại "Duyệt kinh nghiệm" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440
-            và 390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn
-            ở nút chính.'
+          says: 'Mục hiện tại "Duyệt kinh nghiệm" trên đường dẫn đầu trang mang màu tím nhấn ở cả 1440 và 390.
+            Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím chỉ còn ở
+            nút chính.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:57:30.551Z
+      shots:
+        queue.1440: 6e72a63d0aa5e7e06e9f27a57b7e886fc1d2448b2a39abf568f4ef7a9e86bf40
+        queue.390: fa0f8bdc9122a85d63416007b75ddf3375f88d04ea2d24a1c0d655df8344ddf5
+        nothing.1440: 4666ac0c065e5a6e0b9d89fe5a6ab1ee14a2701362b09c244feb57ff9cd94aa5
+        nothing.390: 6a99cf15f4808f718f090f47a55addfadb30d65e333c9a8a4017d38da246e3be
+        reviewers.1440: 9d096f520974cb5ea9008613869a2b47b5a1133580f1783baba6ca9a4d8520fc
+        reviewers.390: c643cdc13c564da9b828598289868fbe20a55705252a95ff87431f06cb72ae28
+        no-reviewer.1440: c41f8df795a28adb2c9f93a41fcd47445a3114bb9131df5cbd7ae1b509256fb4
+        no-reviewer.390: d924905a9cb7e82856ba36919724b53e529d7b33ac085773da34332653c9945f
+        forbidden.1440: ff9fdee2f96723fe13df4a9b1a2ebe6f972c9441629ce78045cad47e393d0102
+        forbidden.390: 54bc73d6fbb65f753708ef1c4cf91f2e4b3d43acfca6cc46744525f407458a51
+      findings: null

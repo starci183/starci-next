@@ -43,3 +43,9 @@ review:
         missing-address.1440: f5171bda633f0f68c2511c841c0c222d5f8bb64e209c7c3f69ae03a9c84d4ca1
         missing-address.390: bb2380ab025cb37dfeab15072ef7e7e58c9049bbe67dd36fd1c662f0eb174d1f
       findings: []
+    - n: 2
+      at: 2026-12-24T11:00:20.985Z
+      shots:
+        missing-address.1440: 1b8950da3c47e850f810c06d063b97dd09e2dd7fc426e0c07279620430748eea
+        missing-address.390: 3531f32e828f6905fb4df89fb382f59919594ce2cc6c010ebb0e4364e3592aed
+      findings: null

@@ -128,8 +128,14 @@ review:
       findings:
         - shape: project
           law: CTA-4
-          says: Nút "Gỡ repo" ở hàng Repo là nút viền xám, giống hệt nút "Đổi" ngay bên cạnh (thấy ở cuối
-            màn đầu 1440), trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang variant="danger"
-            ngay từ lối vào, không chỉ ở hộp xác nhận.
+          says: Nút "Gỡ repo" ở hàng Repo là nút viền xám, giống hệt nút "Đổi" ngay bên cạnh (thấy ở cuối màn
+            đầu 1440), trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang
+            variant="danger" ngay từ lối vào, không chỉ ở hộp xác nhận.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:56:08.567Z
+      shots:
+        project.1440: f52b0ee6dd4e1548af6e4b61e2c92072d80e8849c4fe8528127bce3a214a7a31
+        project.390: 8a797c9bd564fe614e61b4c6540726022cc6b00cdbd4c076b10e0098495eb40c
+      findings: null

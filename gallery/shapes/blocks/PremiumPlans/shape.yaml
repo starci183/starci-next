@@ -114,7 +114,21 @@ review:
         - shape: free
           law: ACCENT-5
           says: 'Nhãn "Tiết kiệm 2 tháng" trên gói năm là chip xanh lá, màu của một kết quả đã xong, trong khi
-            nó chỉ là lời giới thiệu giá (1440 và 390, cả bốn hình có gói). Màu trạng thái không dùng để quảng
-            cáo: nhãn này phải là chip trung tính hoặc chữ thường.'
+            nó chỉ là lời giới thiệu giá (1440 và 390, cả bốn hình có gói). Màu trạng thái không
+            dùng để quảng cáo: nhãn này phải là chip trung tính hoặc chữ thường.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T11:00:14.301Z
+      shots:
+        free.1440: 53ca98f629111aea9161d64ae698e088782aa8c4508994cbc4e740e18c8fae8b
+        free.390: 87dae1e0706ecbc132c12a9ff4ec75d5d1fab304d7c17b3f1ed4ee376f812e96
+        premium.1440: b0385e749821f45a8998118d49a86b8588816c07431d58c57085bcc9db47b0d5
+        premium.390: 74616af91ada9e5310f4007b6d92ff082e8b9e2cf8649d56812853a949c93990
+        signed-out.1440: 6e2ef84608200bc5dcaa50b3582409977fd7614210eff712d8287a8fc05ffc35
+        signed-out.390: d695101df14324ae4390b54ce5501ea33af0ddcd438c6b06e901c0f4ba144f90
+        no-plans.1440: 353d8dee1237bbb920811541736c01d8c16506c9771fe23dc477a6ddcc9775bf
+        no-plans.390: d283c78f14d75c7a1ad027d3b7bb72e771b1cfe7445a27559098b881bd5c77f1
+        refused.1440: d0b05d71c61cec21dba338cdad1be1cd6c9e78dccf425387400c0ffc40c83176
+        refused.390: 8beaae53c7060055bc654d5913823a0818e5ef6f16c4900d4b9c5962f310097c
+      findings: null

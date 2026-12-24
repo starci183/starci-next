@@ -32,8 +32,15 @@ review:
       findings:
         - shape: confirm
           law: CTA-5
-          says: Ở 390 hai nút xếp chồng thì "Xoá ảnh" nằm trên, "Giữ ảnh" nằm cuối, ngược với thứ tự ở
-            1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          says: Ở 390 hai nút xếp chồng thì "Xoá ảnh" nằm trên, "Giữ ảnh" nằm cuối, ngược với thứ tự ở 1440.
+            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T10:58:57.655Z
+      shots:
+        confirm.1440: a165c36d06e696e7029c05874d0116c6441360e21179265a0841927572388c01
+        confirm.390: 2836708c017fdf6fd0f264dd92387d54776fc0d96d41010423552f393e29990d
+      findings: null

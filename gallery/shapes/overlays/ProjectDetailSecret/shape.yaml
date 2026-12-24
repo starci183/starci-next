@@ -6,9 +6,10 @@ source: fe/apps/app/src/components/blocks/ProjectDetail
 at: /projects/[projectId]
 parts:
   question:
-    title: "câu hỏi Đổi bí mật CI?"
+    title: câu hỏi Đổi bí mật CI?
   cost:
-    title: "điều sẽ xảy ra: bí mật cũ hết dùng được ngay, CI báo lỗi cho đến khi lưu bí mật mới vào GitHub Secrets với tên STARCI_PROJECT_SECRET, bí mật mới chỉ hiện một lần"
+    title: "điều sẽ xảy ra: bí mật cũ hết dùng được ngay, CI báo lỗi cho đến khi lưu bí mật mới vào
+      GitHub Secrets với tên STARCI_PROJECT_SECRET, bí mật mới chỉ hiện một lần"
   cancel:
     title: nút Huỷ
   confirm:
@@ -24,4 +25,13 @@ shapes:
     at: /projects/p1
     data: projects/project-detail-secret-rotate
 considered: []
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T10:56:50.093Z
+      shots:
+        confirm.1440: aa88d384630c3ea638c8d158dc9e5689b0ad880941efb56e1cea96ff6f64ee81
+        confirm.390: c6940247755e11169c0bbbc729823258cb3571c776cd937e1a803f86d31d4525
+      findings: null

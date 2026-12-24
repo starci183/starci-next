@@ -71,56 +71,12 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:34.896Z
+      at: 2026-12-24T10:54:03.190Z
       shots:
-        list.1440: e8ee54fb31de0db8e95e93a745b5db9e71d0ec65724f6075e5f93f54c7acc1b0
-        list.390: bf12117c9aca5e03c1a2b5898c899d862c2922e6416ff8dd314a41bbc6f73d43
-        no-match.1440: c1bca5d62ba14315b7b9e1b36d6b9e5df1d562ff34cfb7d3777daded2c4ecfb3
-        no-match.390: 47b4ceae951522dc1490bb9e09de49f9f2efbc264c90c9f6a71aa9e9a2230f8f
-        empty.1440: 7c5ce0494524ab1f5088ece88a1ef524561987270c7a52198c0b3809852120ac
-        empty.390: 45402e72202418231ccde2c1c463df3f3e0dc238866d292dfadb44fdbca32d1e
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:56:23.121Z
-      shots:
-        list.1440: e8ee54fb31de0db8e95e93a745b5db9e71d0ec65724f6075e5f93f54c7acc1b0
-        list.390: 8bd0c6da89a0dad5a0fb53875fffaccb730fcc19c420714173300ff19d5f7bee
-        no-match.1440: c1bca5d62ba14315b7b9e1b36d6b9e5df1d562ff34cfb7d3777daded2c4ecfb3
-        no-match.390: b441d9330b03d5bfb0a742ef68f6f15f5b454c9d2a92a643f2fe313fecf5dd18
-        empty.1440: 7c5ce0494524ab1f5088ece88a1ef524561987270c7a52198c0b3809852120ac
-        empty.390: 45402e72202418231ccde2c1c463df3f3e0dc238866d292dfadb44fdbca32d1e
-      findings:
-        - shape: no-match
-          law: PROJECT-GALLERY-12
-          says: Ảnh 390 của shape "Lọc không có build" vẫn đang chọn Tất cả và hiện đủ 3 build (mẫu bấm tab ẩn
-            theo innerText nên không bấm được); đã sửa mẫu và chụp lại.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-23T09:57:27.649Z
-      shots:
-        list.1440: 1d6916f92977af57122cb7e2a35c675c71476ea00b42573ffd122b69ea2187b8
-        list.390: 2e56800fe9a14c3abeea586c94c8eac91831467e883e22ff34e5b69ae695a229
-        no-match.1440: ca57fc26e8496b71bf595d3b20d753baeb1c2631266fd4f5ca92ea9ec8fbaf0a
-        no-match.390: fc1589eecc3ddb6ff8df8812f11097b96012d7deae902b33f1b346d23c6671b4
-        empty.1440: 7ffd21c3e42018a237404327a7e01e2d3885f931dbdc9bcb4326b8aa8027b89d
-        empty.390: 51e6def4f96a8d94fb543088eacc474ccb36e5224be74c652a7eeff73b83140b
-      findings: []
-    - n: 4
-      at: 2026-12-24T05:32:07.827Z
-      shots:
-        list.1440: cd54168a958f6c808bdc0de53d85c512f942a74ad5c1918654e3fa1ecc5384be
-        list.390: 2e56800fe9a14c3abeea586c94c8eac91831467e883e22ff34e5b69ae695a229
-        no-match.1440: ca57fc26e8496b71bf595d3b20d753baeb1c2631266fd4f5ca92ea9ec8fbaf0a
-        no-match.390: fc1589eecc3ddb6ff8df8812f11097b96012d7deae902b33f1b346d23c6671b4
-        empty.1440: 7ffd21c3e42018a237404327a7e01e2d3885f931dbdc9bcb4326b8aa8027b89d
-        empty.390: 51e6def4f96a8d94fb543088eacc474ccb36e5224be74c652a7eeff73b83140b
-      findings:
-        - shape: list
-          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
-          says: 'Ở 1440, trang chỉ có hàng mà rộng hết khung (1120 px): tên build ở mép trái, chip và
-            mũi tên ở mép phải, cách nhau hơn 700 px. Tab Xài và Docs của cùng dải tab lại là cột đọc
-            572 px, nên đổi tab thì tiêu đề và dải tab nhảy từ x 288 sang x 562. Trang nhiều hàng lấy
-            measure="reading", và một dải tab giữ một bề rộng.'
-          root: page
-          verdict: fixed
+        list.1440: 9c3bd28ae61152d11f0a931d8f7dbd799711b1ebb487b40469585b506414fd1f
+        list.390: bff0835ff2fa5d7d18540a94bfba33ce93366c7c9f964819820f18e497650dc8
+        no-match.1440: fac1d4a2f75848a082a91ff39877b3738a4c5b142246d7a2c9bc1fc45c13109a
+        no-match.390: bc3e79d50dc2c056a5b3a7cbf0065289e1ca3b2a9bb1ff749e523dc354829e37
+        empty.1440: f2de4cd3826948da322563c55476bb0ffa83782baab3200a227c67644216351b
+        empty.390: cdc10aacdc42970cf7efe30b066239d2ad429cbb8edf25a768a911733455e9ce
+      findings: null

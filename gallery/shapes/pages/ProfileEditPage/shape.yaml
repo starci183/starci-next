@@ -103,22 +103,28 @@ review:
       findings:
         - shape: edit
           law: CTA-4
-          says: Nút "Xoá ảnh" cạnh khung ảnh là nút xám như nút thường (1440 và 390), trong khi nút cùng
-            tên trong hộp hỏi lại màu đỏ. Lệnh xoá mang màu nguy hiểm ngay ở chỗ bắt đầu, không chỉ ở
+          says: Nút "Xoá ảnh" cạnh khung ảnh là nút xám như nút thường (1440 và 390), trong khi nút cùng tên
+            trong hộp hỏi lại màu đỏ. Lệnh xoá mang màu nguy hiểm ngay ở chỗ bắt đầu, không chỉ ở
             bước hỏi lại.
           root: page
           verdict: fixed
         - shape: edit
           law: FIELD-3
-          says: Ô "Tên hiển thị" và ô "Lộ trình mục tiêu" chỉ cách nhau 8px (1440 và 390), gần bằng khoảng
-            từ nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu cách
-            nhau 24px.
+          says: Ô "Tên hiển thị" và ô "Lộ trình mục tiêu" chỉ cách nhau 8px (1440 và 390), gần bằng khoảng từ
+            nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một biểu mẫu
+            cách nhau 24px.
           root: page
           verdict: fixed
         - shape: edit
           law: LAYOUT-7
-          says: Dòng dưới tên trang "Sửa ảnh, tên hiển thị và lộ trình mục tiêu" chỉ kể lại tên ba ô đang
-            bày ngay bên dưới (1440 và 390). Khi chưa có thay đổi thì không cần dòng này; nó chỉ có ích
+          says: Dòng dưới tên trang "Sửa ảnh, tên hiển thị và lộ trình mục tiêu" chỉ kể lại tên ba ô đang bày
+            ngay bên dưới (1440 và 390). Khi chưa có thay đổi thì không cần dòng này; nó chỉ có ích
             khi nói "Thay đổi chưa lưu".
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:57:56.968Z
+      shots:
+        edit.1440: 689ad317837d1f22cb06774fb02a18584ec746ea41dd2af6f7bee0a331ab0b4c
+        edit.390: eac0f06bbf73fe676090a26e8c7df2dbcd9501fa3227343067643070db6e5534
+      findings: null

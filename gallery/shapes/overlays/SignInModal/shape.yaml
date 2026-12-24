@@ -117,12 +117,13 @@ shapes:
     at: /premium
     data: app/sign-in-modal-sent
 considered:
-  - option: "Hai tiêu đề trong hộp, Đăng nhập để tiếp tục rồi tên của màn."
+  - option: Hai tiêu đề trong hộp, Đăng nhập để tiếp tục rồi tên của màn.
     chosen: true
-    why: "Tiêu đề hộp thoại nói vì sao nó mở, tiêu đề trong nói đang làm gì; đổi tiêu đề theo màn là đổi hành vi của hộp."
-  - option: "Tự đặt trang hay liên kết cho Điều khoản sử dụng và Chính sách quyền riêng tư."
+    why: Tiêu đề hộp thoại nói vì sao nó mở, tiêu đề trong nói đang làm gì; đổi tiêu đề theo màn là đổi
+      hành vi của hộp.
+  - option: Tự đặt trang hay liên kết cho Điều khoản sử dụng và Chính sách quyền riêng tư.
     chosen: false
-    why: "App chưa có hai trang đó; văn bản pháp lý và liên kết do chủ dự án quyết, đã hỏi 2026-12-24."
+    why: App chưa có hai trang đó; văn bản pháp lý và liên kết do chủ dự án quyết, đã hỏi 2026-12-24.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -142,13 +143,26 @@ review:
         - shape: sign-up
           law: CTA-5
           says: Nút Đăng ký ở cuối thẻ mờ và khoá khi ô điều khoản chưa tích, ở cả 390 và 1440, và trên hình
-            không có chữ nào nói còn thiếu gì; luật là nút vẫn đứng rõ, bấm vào thì báo ở ô còn thiếu.
+            không có chữ nào nói còn thiếu gì; luật là nút vẫn đứng rõ, bấm vào thì báo ở ô còn
+            thiếu.
           root: page
           verdict: fixed
         - shape: sign-up
           law: CTA-2
-          says: 'Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
-            nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được.'
+          says: "Ô đồng ý nêu Điều khoản sử dụng và Chính sách quyền riêng tư bằng chữ trơn, không có liên kết
+            nào để mở: người đăng ký phải đồng ý với văn bản họ không đọc được."
           root: page
           verdict: open
           why: "Chờ chủ dự án: chưa có trang điều khoản và trang quyền riêng tư để dẫn tới."
+    - n: 2
+      at: 2026-12-24T11:01:28.331Z
+      shots:
+        sign-in.1440: e899858c052b48243b25976a81721efff0d065e6c6ffa7ed0708c4628ba71ae0
+        sign-in.390: b28be2adf2a28a1ad1ffe3ac8b592e771d8a5d90cc702179263be781882fb668
+        sign-up.1440: ce95a1c52e3449d0cf6e8da262abf7fcda13d344093ca1f904d1de4b45a51b90
+        sign-up.390: 32ca1b2a7d861bcb0d6ab6c31887276fa8dff1002f054718bc6d97c2b6766d43
+        forgot.1440: 025a9ab4e3a72ad07578effe5bbc51aef49cbbfa6c020bde17574f7e40630100
+        forgot.390: 35e4e49e9f16fc29ec5c3b50cb0bdaabbd99bdfa1e99c97ce2af753a3c2c8eb6
+        sent.1440: d52e17a21bb659ecc9fcff5f86d95aa77a9bc89eac24ea5d24536907835b58c4
+        sent.390: dadbb529540486c3e93bdb98b778c10339c206cd6012c9f71ba0afbe5e1378c4
+      findings: null

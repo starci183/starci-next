@@ -35,19 +35,10 @@ shapes:
       - close
       - cancel
       - save
+    covers:
+      - đổi repo đã gắn, ô có sẵn địa chỉ đang dùng, nút chính là Đổi repo
     at: /projects/p1
     data: projects/project-detail-repo-editor
-  change:
-    title: Đổi repo đã gắn, ô có sẵn địa chỉ đang dùng
-    has:
-      - title
-      - note
-      - url-field
-      - close
-      - cancel
-      - save
-    at: /projects/p1
-    data: projects/project-detail-repo-change
   refused:
     title: Không phải repo GitHub, báo ngay dưới ô
     has:
@@ -92,21 +83,33 @@ review:
       findings:
         - shape: editor
           law: CTA-5
-          says: Nút "Lưu repo" tắt và mờ khi ô còn trống (1440 và 390), không nói thiếu gì. Nút vẫn phải
-            bấm được và khi bấm thì ô báo còn thiếu.
+          says: Nút "Lưu repo" tắt và mờ khi ô còn trống (1440 và 390), không nói thiếu gì. Nút vẫn phải bấm
+            được và khi bấm thì ô báo còn thiếu.
           root: page
           verdict: fixed
-        - shape: change
+        - shape: editor
           law: CTA-5
-          says: Ở 390 hai nút xếp chồng thì "Đổi repo" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
-            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          says: Ở 390 hai nút xếp chồng thì "Đổi repo" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440. Khi
+            xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
         - shape: remove
           law: CTA-4
           says: Ở 390 nút đỏ "Gỡ repo" nằm trên, "Huỷ" nằm dưới. Hộp hỏi trước khi phá huỷ đặt lối thoát
             trước, nút đỏ sau cùng, ở mọi bề rộng.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T10:57:15.323Z
+      shots:
+        editor.1440: 2260ca12ddb6c6f8b3fb554f6237ac5bd7f5f210f483b6b907d23b0ca2953c02
+        editor.390: 4c540ed0a5827501ec4231c54627824d4d5a274a0927aef69f35e9326ecc0a5d
+        refused.1440: 0c2fd7783cd91c3422ad687bb679d4835bd6a3d2d3a74c78d360494abd30fa14
+        refused.390: 702d21326819b197e2c63076c4aba606d7b9e843df76ef36456bbb837583aecf
+        remove.1440: 3f972dec3f932e056d10a59b3632815e40443184f74ce8963278a44a3176460b
+        remove.390: 268ba2e8b1d660521b4781b86d070dfca5762a654aaaadfe70303cf5405aaaf6
+      findings: null

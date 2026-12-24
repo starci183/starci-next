@@ -30,8 +30,8 @@ shapes:
     data: career/experience-list-edit-editor
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T22:40:27.835Z
@@ -45,3 +45,9 @@ review:
         editor.1440: 74007d467cbebf36287dd689e4d4ed5882819af612e0ca61b03a23a4c79d4f81
         editor.390: 6a46043b9322bd946e0c20c46a22d177026975d484b6174552db53f473a0d411
       findings: []
+    - n: 3
+      at: 2026-12-24T10:58:47.835Z
+      shots:
+        editor.1440: 5a87170b9113ad6d5a058c3619eaeec35b9e85fa2ae3cfdad4c8b4569b681ac3
+        editor.390: 65a13fc0068f67b9e3ce746315c75b0d669ba7b8d8897059ce63f1cd1843f05b
+      findings: null

@@ -123,8 +123,8 @@ review:
       findings:
         - shape: workspace
           law: CTA-4
-          says: 'Nút Về mã khởi đầu ở đầu ô làm bài xoá hết mã đang viết ngay khi bấm, không hỏi lại và không
-            có đường lấy lại (1440 và 390). Bấm nhầm là mất bài: phải hỏi lại trước khi thay mã.'
+          says: "Nút Về mã khởi đầu ở đầu ô làm bài xoá hết mã đang viết ngay khi bấm, không hỏi lại và không
+            có đường lấy lại (1440 và 390). Bấm nhầm là mất bài: phải hỏi lại trước khi thay mã."
           root: page
           verdict: fixed
         - shape: workspace
@@ -133,4 +133,13 @@ review:
             ứng dụng. Một nhóm hàng bấm được phải đứng trong một mặt trắng ở cả hai khổ.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên hàng Gợi ý đứng trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."
+          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên hàng Gợi ý đứng trần, ở 390 lại
+            thành thẻ. Lane Grammar kế tiếp sửa."
+    - n: 4
+      at: 2026-12-24T11:00:58.782Z
+      shots:
+        workspace.1440: 58a07d745752b81ece5d17cd660aa6a1ab3ad0da234b532efc8541d905154e7f
+        workspace.390: 6924eebbf83862a0f1f241b86f3cd3cce0bc3d91a0a97b83eafd0ab3b907ecaf
+        column.1440: 5e501194a09e80ac83e99a2404f3b2dfcca0aab9e8b1fb1df0c22ea01ad52653
+        column.390: 5ca8349a8ca43f7094ec13cf6dff7647285632fa8b8f568c47b7cb2c3e3bc0bd
+      findings: null

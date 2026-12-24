@@ -105,8 +105,18 @@ review:
       findings:
         - shape: summary
           law: contexts/ui/content.md
-          says: Câu tổng kết ghi "Mục tiêu 1/10 xong" khi mới ôn 1 trên 10 thẻ (1440 và 390), nên đọc
-            như mục tiêu đã đạt mà con số lại nói chưa. Chữ "xong" chỉ dùng khi đủ; ở đây nói đã ôn 1
-            trên 10 thẻ của mục tiêu và hết thẻ đến hạn.
+          says: Câu tổng kết ghi "Mục tiêu 1/10 xong" khi mới ôn 1 trên 10 thẻ (1440 và 390), nên đọc như mục
+            tiêu đã đạt mà con số lại nói chưa. Chữ "xong" chỉ dùng khi đủ; ở đây nói đã ôn 1 trên
+            10 thẻ của mục tiêu và hết thẻ đến hạn.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T10:58:21.230Z
+      shots:
+        card.1440: 0f50e4fb3965af19b7331c072e584ca3b7d16472082e50de1fd3b08297fa0150
+        card.390: 3c6f60305bf72e75b4654fb2a220d566574d8d09248edea590b931de7d7b4164
+        summary.1440: db56e969cc7be7a015d558f37372007388b797e410109a6fc4985f34a02e9c59
+        summary.390: 3f8f25671336a1b5f0b4fb317d34e29962e277910cfd7de186dfd764ceb5f4d7
+        empty.1440: d80e804a1355fde3e20e6bdc0becd399c78b9039fc15cc241896679fad47a203
+        empty.390: 90928f0a3faa80d65016fdba922ba6e3c44bb1cf969283ad5d1251cd48a4441f
+      findings: null

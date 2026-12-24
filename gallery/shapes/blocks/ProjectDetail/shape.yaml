@@ -28,7 +28,7 @@ parts:
   proof-alert:
     title: "cảnh báo bằng chứng chưa đạt, một nút: Chạy kiểm tra (probe đỏ) hoặc Mở milestone đang làm"
   connect-steps:
-    title: "bốn bước nối repo xếp dọc, bước Repo mang nút Gắn repo, và câu về token OIDC"
+    title: bốn bước nối repo xếp dọc, bước Repo mang nút Gắn repo, và câu về token OIDC
   new-secret:
     title: lời bí mật mới chỉ hiện một lần, ô bí mật che chữ có nút sao chép
 shapes:
@@ -98,12 +98,13 @@ shapes:
     at: /projects/p1
     data: projects/project-detail-new-secret
 considered:
-  - option: "Số probe đạt đứng cả ở hàng Kiểm tra từ server và ở hàng gập Kết quả từng probe."
+  - option: Số probe đạt đứng cả ở hàng Kiểm tra từ server và ở hàng gập Kết quả từng probe.
     chosen: true
-    why: "Hàng gập phải nói câu trả lời khi đóng, còn hàng trên cần số để người học biết có nên chạy lại."
-  - option: "Sửa riêng trong trang chỗ nút xuống dòng khi đang tải ở 390."
+    why: Hàng gập phải nói câu trả lời khi đóng, còn hàng trên cần số để người học biết có nên chạy lại.
+  - option: Sửa riêng trong trang chỗ nút xuống dòng khi đang tải ở 390.
     chosen: false
-    why: "STATE-8: trang đã đưa đúng các nút của trang thật vào cùng chỗ; chỗ nút xuống dòng là Grammar đặt theo độ dài chữ trống. Owner giao 2026-12-24: không thêm component, CSS hay lời mới."
+    why: "STATE-8: trang đã đưa đúng các nút của trang thật vào cùng chỗ; chỗ nút xuống dòng là Grammar
+      đặt theo độ dài chữ trống. Owner giao 2026-12-24: không thêm component, CSS hay lời mới."
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -122,48 +123,62 @@ review:
       findings:
         - shape: not-connected
           law: LAYOUT-7
-          says: Việc phải làm trước là gắn repo, mục "Kết nối repo" đứng đầu trang đánh dấu bước 1 "Repo"
-            là bước hiện tại nhưng không có nút. Nút chính "Gắn repo" nằm ở khối thứ tư, dưới Milestone
-            và Chạy CI (y 799 ở 1440, y 861 ở 390, ra ngoài màn đầu). Bước đang mở phải mang nút của nó.
+          says: Việc phải làm trước là gắn repo, mục "Kết nối repo" đứng đầu trang đánh dấu bước 1 "Repo" là
+            bước hiện tại nhưng không có nút. Nút chính "Gắn repo" nằm ở khối thứ tư, dưới Milestone
+            và Chạy CI (y 799 ở 1440, y 861 ở 390, ra ngoài màn đầu). Bước đang mở phải mang nút của
+            nó.
           root: page
           verdict: fixed
         - shape: connected
           law: CTA-4
-          says: Nút "Gỡ repo" ở hàng Repo là nút viền xám, giống hệt nút "Đổi" ngay bên cạnh (1440 và
-            390), trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang variant="danger" ngay
-            từ lối vào, không chỉ ở hộp xác nhận.
+          says: Nút "Gỡ repo" ở hàng Repo là nút viền xám, giống hệt nút "Đổi" ngay bên cạnh (1440 và 390),
+            trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang variant="danger" ngay từ
+            lối vào, không chỉ ở hộp xác nhận.
           root: page
           verdict: fixed
         - shape: just-rotated
           law: CTA-4
-          says: '"Đổi bí mật CI" bấm là đổi ngay, không hỏi. Thông báo sau đó chỉ nói "Bí mật CI mới chỉ
-            hiện một lần. Lưu vào GitHub Secrets ngay.": không nói bí mật cũ hết dùng được, cũng không
+          says: '"Đổi bí mật CI" bấm là đổi ngay, không hỏi. Thông báo sau đó chỉ nói "Bí mật CI mới chỉ hiện
+            một lần. Lưu vào GitHub Secrets ngay.": không nói bí mật cũ hết dùng được, cũng không
             nói lưu dưới tên nào, trong khi trang tạo dự án có ghi STARCI_PROJECT_SECRET.'
           root: page
           verdict: fixed
         - shape: just-rotated
           law: contexts/ui/components/text-field.md (text-field.choose.role)
-          says: Ô bí mật CI là một Input chỉ đọc có nút sao chép, khác với ô sao chép lệnh ở trang tạo
-            dự án. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.
+          says: Ô bí mật CI là một Input chỉ đọc có nút sao chép, khác với ô sao chép lệnh ở trang tạo dự án.
+            Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.
           root: page
           verdict: fixed
         - shape: broken
           law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
-          says: 'Trong khung "Chạy bằng chứng", hàng "Kiểm tra từ server" không có nút, đứng giữa bốn
-            hàng có nút. Hàng chỉ đọc lẫn giữa hàng bấm được là dấu của nhóm phải tách: số probe đạt đứng
+          says: 'Trong khung "Chạy bằng chứng", hàng "Kiểm tra từ server" không có nút, đứng giữa bốn hàng có
+            nút. Hàng chỉ đọc lẫn giữa hàng bấm được là dấu của nhóm phải tách: số probe đạt đứng
             cùng "Chạy CI" ở phần chỉ đọc phía trên.'
           root: page
           verdict: fixed
         - shape: not-connected
           law: contexts/ui/content.md
-          says: 'Bước 3 ghi "Bí mật ký kết quả", hàng bên dưới ghi "Bí mật CI": cùng một thứ, hai tên
-            trên một màn, nên người học đi tìm một mục không có.'
+          says: 'Bước 3 ghi "Bí mật ký kết quả", hàng bên dưới ghi "Bí mật CI": cùng một thứ, hai tên trên một
+            màn, nên người học đi tìm một mục không có.'
           root: page
           verdict: fixed
         - shape: just-rotated
           law: contexts/grammars/core/look.md
-          says: Hàng đang được rê chuột ("3. Chịu tải" ở 1440) tô nền xám gần trùng màu đường ray trống
-            của thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất.
+          says: Hàng đang được rê chuột ("3. Chịu tải" ở 1440) tô nền xám gần trùng màu đường ray trống của
+            thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho
+            bản 1.0.30, chờ chụp lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T10:54:54.171Z
+      shots:
+        connected.1440: 2814f92e4b4dff06a05ca24906ce0a561d570ab9e62f19c5f9dcd6c4880ed4c5
+        connected.390: bb77b09b4b48a730183edb030e1c5de3b54185c0dee4df1a74b8e095df85f71a
+        broken.1440: 442926eafb0b5580a6cb36ce5b3c89319849d498143cd014f47e0f5b5c7f7748
+        broken.390: bc30c0423daa4c4b35cd05540d9dcda9ae7881a93ed439121cb4b4ab1fafd997
+        not-connected.1440: bb7e116648c4c3bfb25a0d881e578021f0e22e42b26674eeadb4271f64e06cf9
+        not-connected.390: fa7e7c8b602cbf3c0f9446c8abaf46005c1cbbbb449bc7a007a8856aa00256ca
+        just-rotated.1440: d6b45cb939b703fef03fccf745cc17be8dab45eb31e4f402cb4554f6ffacac41
+        just-rotated.390: 59b56809398fbc9253edf0cc3836070b5e8a0a015b2dd356411529b9b255c6df
+      findings: null

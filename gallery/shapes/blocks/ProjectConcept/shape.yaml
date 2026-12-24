@@ -22,9 +22,9 @@ parts:
   folds-without-rubric:
     title: "ba hàng gập: probe, CI GitHub, dòng CV"
   evidence:
-    title: "Bằng chứng: Test là chữ trên nền kèm nhãn; rồi một danh sách: Probe và nút Chạy probe, AI đọc
-      code, số tiêu chí đạt và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi) và nút Đổi, Học
-      ở và nút Mở bài"
+    title: "Bằng chứng: Test là chữ trên nền kèm nhãn; rồi một danh sách: Probe và nút Chạy probe, AI
+      đọc code, số tiêu chí đạt và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi) và nút
+      Đổi, Học ở và nút Mở bài"
   folds:
     title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
   not-counted-note:
@@ -127,22 +127,36 @@ review:
       findings:
         - shape: failing
           law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
-          says: 'Khung "Bằng chứng" xếp hàng chỉ đọc "test" và "probe" (chỉ có nhãn kết quả) chung với
-            các hàng có nút Gửi đoạn code, Đổi, Mở bài. Hàng không nút lẫn hàng có nút thì tách: kết quả
+          says: 'Khung "Bằng chứng" xếp hàng chỉ đọc "test" và "probe" (chỉ có nhãn kết quả) chung với các
+            hàng có nút Gửi đoạn code, Đổi, Mở bài. Hàng không nút lẫn hàng có nút thì tách: kết quả
             chỉ đọc đứng trên nền, phần đổi được vào một khung.'
           root: page
           verdict: fixed
         - shape: not-listed
           law: contexts/ui/components/empty-state.md
           says: Khi milestone không có concept này, trang mất luôn đường dẫn và tiêu đề, chỉ còn lời báo.
-            Trang milestone bị khoá thì giữ cả hai. Tiêu đề trang phải ở lại để người đọc biết mình đang
-            ở đâu.
+            Trang milestone bị khoá thì giữ cả hai. Tiêu đề trang phải ở lại để người đọc biết mình
+            đang ở đâu.
           root: page
           verdict: fixed
         - shape: failing
           law: contexts/ui/content.md
-          says: Tên hàng "test" và "probe" viết thường, các hàng cùng khung viết hoa đầu câu ("AI đọc
-            code", "Code nằm ở", "Học ở"), hàng gập dưới lại ghi "Probe trên địa chỉ deploy". Đọc như
-            mã lọt ra màn hình.
+          says: Tên hàng "test" và "probe" viết thường, các hàng cùng khung viết hoa đầu câu ("AI đọc code",
+            "Code nằm ở", "Học ở"), hàng gập dưới lại ghi "Probe trên địa chỉ deploy". Đọc như mã
+            lọt ra màn hình.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T10:54:37.827Z
+      shots:
+        failing.1440: 4169ec4d5beca74812118507ce6c4b9cdfaa40140fff62f0f7c57ca132c98b2a
+        failing.390: 2b549a05db95bd1d278bf4d5d7b5b6631713e0e49fa86d6e78cbea9f22cf15a8
+        gaps.1440: 7b62539bf315314f5f8550466d41cf832833ba00dbc7b307a76de03aa1527338
+        gaps.390: 7d4fd93ff602d5fe47a16e912cd1dacb267ac659300aac2fd53f5914b4dffd4b
+        steady.1440: 8ba9028fee4ef0995d721e1b4b90483f4621282514e392fe54ae7585c5a1c858
+        steady.390: 208587cd8161b143f4d889d34bf928b6450da800833c4105708cdf8e30a24605
+        coming-soon.1440: 03d6f678812fb538c2b691385658941cd1a7eb80d65e33eb5ad47ac6327ad681
+        coming-soon.390: 3476c615a0ff42247b82ab1ba8ee000e6040d09140fd91d5c527d2f6ce25b3b1
+        not-listed.1440: 7328103b8d0a4700065ecc86bb65db27c6da515773d1a6610c2c4962f29727ae
+        not-listed.390: 3676748ecd103da85e2cf42dd6a12598ebe70290680125dd5112ebe6b796291d
+      findings: null

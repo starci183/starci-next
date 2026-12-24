@@ -21,4 +21,13 @@ shapes:
     data: career/review-item-revoke-confirm
     at: /review-queue/abc
 considered: []
-review: null
+review:
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
+  rounds:
+    - n: 1
+      at: 2026-12-24T10:59:05.224Z
+      shots:
+        confirm.1440: b6c99c07a09b8eab9b4325f592eb35c4dce753a3d530286101f47e9baa4ab983
+        confirm.390: fdbd4ca3bb64d6e8b22cd569669b027bc0c3b4f84e176ecbce82dc39a4b3019a
+      findings: null

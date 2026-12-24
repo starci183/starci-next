@@ -128,22 +128,30 @@ review:
       findings:
         - shape: first-visit
           law: CTA-1
-          says: 'Ba hàng cùng một việc "Nhận kinh nghiệm" nhưng chỉ nút của hàng đầu tô tím, hai nút dưới
-            màu xám, chỉ vì nó đứng đầu (1440 và 390). Các việc ngang nhau thì không nút nào được tô:
-            cả ba là nút thường.'
+          says: 'Ba hàng cùng một việc "Nhận kinh nghiệm" nhưng chỉ nút của hàng đầu tô tím, hai nút dưới màu
+            xám, chỉ vì nó đứng đầu (1440 và 390). Các việc ngang nhau thì không nút nào được tô: cả
+            ba là nút thường.'
           root: page
           verdict: fixed
         - shape: list
           law: contexts/ui/content.md
-          says: Tab "Tất cả" và ô "Mọi nguồn" cùng ghi 4 trong khi trang đang bày 7 mục, vì các mục gợi
-            ý ở phần Chờ bạn không được đếm (1440 và 390). Số trên tab phải bằng số mục người dùng thấy,
+          says: Tab "Tất cả" và ô "Mọi nguồn" cùng ghi 4 trong khi trang đang bày 7 mục, vì các mục gợi ý ở
+            phần Chờ bạn không được đếm (1440 và 390). Số trên tab phải bằng số mục người dùng thấy,
             hoặc tab phải nói rõ nó đếm gì.
           root: page
           verdict: fixed
         - shape: list
           law: LAYOUT-7
-          says: 'Dòng dưới tên trang mở đầu bằng "1 đã xác minh · 1 đang chờ thầy", lặp lại đúng hai con
-            số trên tab "Đã xác minh" và "Chờ thầy duyệt" ngay bên dưới (thấy rõ ở 1440). Một con số nói
-            một lần: dòng này chỉ cần giữ điều kiện 3 mục để được giới thiệu việc làm.'
+          says: 'Dòng dưới tên trang mở đầu bằng "1 đã xác minh · 1 đang chờ thầy", lặp lại đúng hai con số
+            trên tab "Đã xác minh" và "Chờ thầy duyệt" ngay bên dưới (thấy rõ ở 1440). Một con số
+            nói một lần: dòng này chỉ cần giữ điều kiện 3 mục để được giới thiệu việc làm.'
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T10:57:53.268Z
+      shots:
+        list.1440: 6686a5314050b61774cebe4357ec846493e3d39b5543bcf09903a289f6f494b5
+        list.390: dc25870422f67e431ac3ebd3f83857aa5e5e7c9ace9eb9516fc4bf5088859c91
+        first-visit.1440: 8b6b75bfb109a2bd9990f506409309c24cb9c34742360fc96b0d44b77e904764
+        first-visit.390: 6fd6d1e1c5c02e0c66cd65ad3374afd14fe2bf1e8321c3262db3db3b772434bc
+      findings: null

@@ -29,12 +29,13 @@ shapes:
       - appoint
     data: career/review-queue-appoint-form
 considered:
-  - option: "Thu nhỏ khoảng giữa hai hàng ô chọn ở 390."
+  - option: Thu nhỏ khoảng giữa hai hàng ô chọn ở 390.
     chosen: false
-    why: "Grammar đã bỏ khoảng cách giữa hai dòng ở bề rộng điện thoại; phần còn lại là vùng bấm cao 40 của mỗi ô chọn, dành cho ngón tay."
-  - option: "Người duyệt được chọn bằng cách gõ mã tài khoản."
+    why: Grammar đã bỏ khoảng cách giữa hai dòng ở bề rộng điện thoại; phần còn lại là vùng bấm cao 40
+      của mỗi ô chọn, dành cho ngón tay.
+  - option: Người duyệt được chọn bằng cách gõ mã tài khoản.
     chosen: true
-    why: "Chọn theo tên cần API trả tên thành viên; lõi chưa có."
+    why: Chọn theo tên cần API trả tên thành viên; lõi chưa có.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -47,22 +48,29 @@ review:
       findings:
         - shape: form
           law: FIELD-3
-          says: Ba ô "Mã tài khoản người duyệt", "Phần được duyệt", "Số mục tối đa cùng lúc" chỉ cách
-            nhau 12px (1440 và 390), gần bằng khoảng từ nhãn xuống ô của nó, nên khó thấy nhãn nào thuộc
+          says: Ba ô "Mã tài khoản người duyệt", "Phần được duyệt", "Số mục tối đa cùng lúc" chỉ cách nhau
+            12px (1440 và 390), gần bằng khoảng từ nhãn xuống ô của nó, nên khó thấy nhãn nào thuộc
             ô nào. Hai ô liền nhau trong một biểu mẫu cách nhau 24px.
           root: page
           verdict: fixed
         - shape: form
           law: contexts/ui/content.md
-          says: Ô "Mã tài khoản" đòi mã dài 36 ký tự, còn danh sách người duyệt ngay phía sau gọi "Mã
-            0000AB" là mã sáu ký tự (1440 và 390); ở 390 mã dài còn bị cắt mất phần đầu. Hai thứ khác
-            nhau không được cùng tên "Mã".
+          says: Ô "Mã tài khoản" đòi mã dài 36 ký tự, còn danh sách người duyệt ngay phía sau gọi "Mã 0000AB"
+            là mã sáu ký tự (1440 và 390); ở 390 mã dài còn bị cắt mất phần đầu. Hai thứ khác nhau
+            không được cùng tên "Mã".
           root: page
           verdict: fixed
         - shape: form
           law: CTA-5
-          says: Ở 390 hai nút xếp chồng thì "Chỉ định" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
-            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
+          says: Ở 390 hai nút xếp chồng thì "Chỉ định" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440. Khi
+            xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+            lại trên bản đó."
+    - n: 2
+      at: 2026-12-24T10:59:09.116Z
+      shots:
+        form.1440: 68f459fcff70e5a3bd7553cac2cc38a8e4f7560b879020cc1f7f85f397af6b56
+        form.390: 08c25f55d5a73e6b03e58b6d24a8b85b82ac6fccd9d1a8ce51905bda30be31c4
+      findings: null

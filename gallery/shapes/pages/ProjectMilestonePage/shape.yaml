@@ -87,14 +87,20 @@ review:
       findings:
         - shape: milestone
           law: contexts/ui/components/chip.md (chip.choose.repeat)
-          says: 'Hai hàng "Gửi lại an toàn" và "Outbox": "Chưa bắt đầu" là chip xám. Chưa bắt đầu là chưa
-            có trạng thái nên chỉ là chữ mờ; chính tiêu đề milestone và danh sách milestone ở trang dự
+          says: 'Hai hàng "Gửi lại an toàn" và "Outbox": "Chưa bắt đầu" là chip xám. Chưa bắt đầu là chưa có
+            trạng thái nên chỉ là chữ mờ; chính tiêu đề milestone và danh sách milestone ở trang dự
             án đã viết như vậy.'
           root: page
           verdict: fixed
         - shape: milestone
           law: PROJECT-GALLERY-12
-          says: Bản ghi khai câu trả lời của hàng "Cách chứng minh" là "4 bước, chỉ kết quả có chữ ký
-            mới tính", ảnh 1440 ghi "4 bước, chạy trên máy chỉ tính là đang luyện".
+          says: Bản ghi khai câu trả lời của hàng "Cách chứng minh" là "4 bước, chỉ kết quả có chữ ký mới
+            tính", ảnh 1440 ghi "4 bước, chạy trên máy chỉ tính là đang luyện".
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:56:02.051Z
+      shots:
+        milestone.1440: 70614b458c784d17e449849cf5618fee4d7ddc7a610e6b43073b491155b8fd72
+        milestone.390: aa7d4b6bb94649d9ee6d94680b3d419814b7d90c880f508ea5f52bd980f120cc
+      findings: null

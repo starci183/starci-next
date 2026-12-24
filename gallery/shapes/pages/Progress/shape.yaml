@@ -72,7 +72,13 @@ review:
         - shape: column
           law: contexts/ui/content.md
           says: Trang này gọi là "bản dựng đã chứng minh" và "khái niệm đã chứng minh"; bấm sang thì tab
-            Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi trang
-            một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
+            Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi
+            trang một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:55:55.358Z
+      shots:
+        column.1440: 745a7e2527f3464afce0b2f7cc76541b8adcef997344cde579826311d5366821
+        column.390: 09d1b8528ee3f8176afff0c25e69553ae53698231a71d16de53fe491fe59fab0
+      findings: null

@@ -73,55 +73,16 @@ considered:
       lại"
     chosen: true
     why: Màn đầu nói máy nào đang nối; sáu bước cài và lỗi hay gặp không chiếm chỗ nữa
-  - option: "Coi máy đang kết nối mà thấy 2 ngày trước là lỗi của trang."
+  - option: Coi máy đang kết nối mà thấy 2 ngày trước là lỗi của trang.
     chosen: false
-    why: "Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật nên khoảng cách lớn dần."
+    why: Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật nên khoảng cách lớn dần.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:15.830Z
+      at: 2026-12-24T10:57:49.658Z
       shots:
-        devices.1440: 1b6d3acc414dc8de6390655b6fb58e5859ab25fbcd4d5bf708008fb6458d5e8f
-        devices.390: 6aa1b48f29bf88baca6bd785d6eaf2c1bf325e871b84d11cfff0662a706fe3e3
-      findings:
-        - shape: devices
-          law: contexts/ui/content.md
-          says: Máy ghi đang kết nối mà thấy 2 ngày trước.
-          root: page
-          verdict: kept
-          why: Mẫu ghi ngày cố định, công cụ chụp lấy giờ thật nên khoảng cách lớn dần; không phải lỗi của
-            trang.
-    - n: 2
-      at: 2026-12-23T04:57:30.125Z
-      shots:
-        devices.1440: b5a8936bfc67bee0649eadfb883651142781bf839c3d48164a329cbdb47603eb
-        devices.390: 6aa1b48f29bf88baca6bd785d6eaf2c1bf325e871b84d11cfff0662a706fe3e3
-      findings:
-        - shape: devices
-          law: contexts/ui/composition.md
-          says: Tiêu đề "Máy đã nối" đứng ngay dưới tab đang chọn cũng ghi "Máy đã nối", một tên nói hai lần ở
-            cả 1440 và 390.
-          root: page
-          verdict: fixed
-          why: Danh sách bỏ tiêu đề hiện ra, giữ tên cho trình đọc màn hình; tab nói tên phần.
-    - n: 3
-      at: 2026-12-23T09:57:36.260Z
-      shots:
-        devices.1440: c8a6a3e5ca38b3c4e871742bc82dbdf1afd58c7db344be7b02ead00bdfae8088
-        devices.390: 53feecac023a6fd166765f719bcf11bff712a0828ad00fc28c78c70410a7caf3
-      findings: []
-    - n: 4
-      at: 2026-12-24T05:41:05.890Z
-      shots:
-        devices.1440: 7d97e507a4aa38d8cee1d7f65be4ecafdc5fe9a958b1f8b7abb1c3b814444f02
-        devices.390: bc0b057101946731860c9072fad33a41ba460540ebe3cf96335937cc962de363
-      findings:
-        - shape: devices
-          law: CTA-4
-          says: 'Nút "Thu hồi" ở cuối hàng máy là nút xám như mọi nút thường, và bấm là ngắt máy ngay,
-            không hỏi lại (1440 và 390). Thu hồi là việc phá bỏ: nút phải mang màu nguy hiểm và mở một
-            hộp hỏi lại nói máy nào bị ngắt.'
-          root: page
-          verdict: fixed
+        devices.1440: f1f81315571bfcbeffcbba61bdc60f06f11e148c96f6348ee68ee741021ad230
+        devices.390: 767717da10d27508cfbf81afabc1bf01b200f769bc1a4a93593c2647266ebecd
+      findings: null

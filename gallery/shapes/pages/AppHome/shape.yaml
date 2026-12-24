@@ -87,39 +87,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-22T21:58:12.257Z
+      at: 2026-12-24T10:57:46.204Z
       shots:
-        column.1440: aad62b1c7bde453095d73bdcbc9b63e6af4bd0f66cc564f6042ee4ac8149dd07
-        column.390: 5ab6fc43b33f7e30c4a738590e6ac8bf045f2b005148f62e4b1bf7ed6d0764b6
-      findings: []
-    - n: 2
-      at: 2026-12-23T04:58:52.906Z
-      shots:
-        column.1440: 5c92cef8f0f62fe782bac33e5e3f04f1817abf1d2a1eb5c4bc5498991f7f1110
-        column.390: fdbd4b0e68dac0feb9d13ef2e103eae19ba456260d514ffcd62c421ded663bac
-      findings: []
-    - n: 3
-      at: 2026-12-23T09:59:41.553Z
-      shots:
-        column.1440: c67d76d7e804ed178bfbba783634d0e340d5ab0220d7465a0cc313113e2a9226
-        column.390: 17b06862369cb779f89b328b26a5b3f353704c08dae5303388f1c36511e426e6
-      findings: []
-    - n: 4
-      at: 2026-12-24T05:41:03.198Z
-      shots:
-        column.1440: 39ff1912111df330a5d42d33d90f293c614e66bd7d17406df6237a7a0dbf45a5
-        column.390: 44712cabd0e0d2fd6713bd1b0c05cae3a6dea284e4ec0ee9baf2cd60317b1d99
-      findings:
-        - shape: column
-          law: contexts/ui/components/list-table.md
-          says: Câu "Trả lời một câu được chấm ở Essentials để giữ chuỗi" là việc phải làm hôm nay, nhưng
-            chỉ là dòng chữ 12 mờ nằm dưới danh sách Hôm nay (1440 và 390). Lời chỉ dẫn phải đọc được
-            trước thứ nó giải thích, không làm chú thích cuối danh sách.
-          root: page
-          verdict: fixed
-        - shape: column
-          law: LAYOUT-7
-          says: Dòng dưới tên trang "3 phần học, một chuỗi ngày" chỉ đếm lại thứ đang bày ngay bên dưới,
-            không cho biết điều gì mới (1440 và 390). Bỏ dòng này, hoặc để nó nói điều trang chưa nói.
-          root: page
-          verdict: fixed
+        column.1440: a634642aa8ead4611146f3e36ed675371d24c05bb149da3358e75267d5d7d095
+        column.390: 57dd88b70842c0f191021ed6b879edb306afdc20e9b8f5d8f46bb5b794a4fc15
+      findings: null

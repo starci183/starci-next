@@ -63,14 +63,22 @@ review:
       findings:
         - shape: lines
           law: contexts/ui/content.md
-          says: 'Ảnh đại diện ghi "CH" ngay cạnh tên Trần Quốc Bảo (1440 và 390): chữ tắt lấy từ email,
-            không từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
+          says: 'Ảnh đại diện ghi "CH" ngay cạnh tên Trần Quốc Bảo (1440 và 390): chữ tắt lấy từ email, không
+            từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
             viết tắt của bạn. Chữ tắt phải lấy từ tên hiển thị, email chỉ dùng khi chưa có tên.'
           root: page
           verdict: fixed
         - shape: lines
           law: contexts/grammars/core/look.md
-          says: 'Liên kết "Xem tiến độ" và "Xem CV công khai" mang màu tím nhấn ở cả 1440 và 390. Điều
-            hướng không dùng màu nhấn: liên kết là chữ màu thường kèm mũi tên.'
+          says: 'Liên kết "Xem tiến độ" và "Xem CV công khai" mang màu tím nhấn ở cả 1440 và 390. Điều hướng
+            không dùng màu nhấn: liên kết là chữ màu thường kèm mũi tên.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:57:13.073Z
+      shots:
+        lines.1440: ac908d5b9810a4ffd843c5e66bdf3e24a3bf9c4d1bd05ae44fa93f34b226e19c
+        lines.390: fcd4698e3b59c45904b753e85891038877c691c5155e5b5be934535b73311b32
+        no-lines.1440: 70260004936279364d2ba2840c9af46186cac4de7aba708ebf0b2645fdf84359
+        no-lines.390: 2e4813f0d552c5799fae223f28a2406fd584a9038aacae99bbdd1e1710a1a2cd
+      findings: null

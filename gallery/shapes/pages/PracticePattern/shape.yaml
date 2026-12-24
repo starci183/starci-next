@@ -78,3 +78,9 @@ review:
         page.1440: 610afad45b61161bc2a974a17c7b660c9a050cd204826224b4a0e3adf404aca7
         page.390: 9ee4fce435d044f80fb05f9bab41a6884f79b416f25e408ee3d537aeaf47d23b
       findings: []
+    - n: 4
+      at: 2026-12-24T11:00:51.996Z
+      shots:
+        page.1440: 9a88514cd8cdae1d447bcba0645bada737366f69da87fcace96a4ef936b20726
+        page.390: 94edfe8a8dd2f0c3b1aa09ace17332180950f32b894a8d1e4026b9fd14a0eca3
+      findings: null

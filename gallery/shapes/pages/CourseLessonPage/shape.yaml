@@ -223,9 +223,9 @@ considered:
   - option: Gập nội dung trang Kiến trúc (code, tình huống) vào accordion.
     chosen: false
     why: Đó là chính bài học; chỉ service và hạ tầng gập vì sơ đồ đã nói.
-  - option: "Cột đọc đứng giữa phần chính, mép trái lệch vào so với tiêu đề và hàng tab ở 1440."
+  - option: Cột đọc đứng giữa phần chính, mép trái lệch vào so với tiêu đề và hàng tab ở 1440.
     chosen: true
-    why: "Chủ dự án chốt ngày 2026-11-28."
+    why: Chủ dự án chốt ngày 2026-11-28.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -244,3 +244,11 @@ review:
             chính bài này nói Bạn sửa 3 file. Số file viết cứng trong câu, không lấy theo bài.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T11:00:34.045Z
+      shots:
+        split.1440: 96bc09d2b9153f9a6950520517e6a10faf2d0efb530728e4969511efd13496e1
+        split.390: da1d159dc3975339b114b940a740a5c87d0264a4f95c7dbc3f42eae8a2620c12
+        locked-out.1440: 7ae8e23b023710fc50009359cb8cfe78724600b707aabe07a2fff64d813bc517
+        locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
+      findings: null

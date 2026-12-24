@@ -81,3 +81,9 @@ review:
         page.1440: 66398c364f357f33923485f8183ac63db969f271d4e11233ab3224df1eb8095b
         page.390: 489cb3da25a3d0aac32ac96627420caa2fc996fa23fe430dfbf6247e9dbb65ed
       findings: []
+    - n: 4
+      at: 2026-12-24T11:00:30.828Z
+      shots:
+        page.1440: 8c05ec1744a0e96cd73ca46d0985b191b379c90702929c943ec94c19702b838d
+        page.390: ab565867af15626e963a3e71c57af6998cc50a541b008e2b6578674fbb04ed09
+      findings: null

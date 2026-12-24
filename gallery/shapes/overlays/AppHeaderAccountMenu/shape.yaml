@@ -28,8 +28,8 @@ shapes:
     data: learn/app-header-account-menu-signed-in
 considered: []
 review:
-  builder: claude-sonnet-5-6
-  reviewer: claude-sonnet-5-6
+  builder: claude-opus-5-6
+  reviewer: claude-opus-5-6
   rounds:
     - n: 1
       at: 2026-12-22T21:58:37.695Z
@@ -53,3 +53,9 @@ review:
         signed-in.1440: 3231993dd6b7a6381613d1e7b196a0d83797e5140d2786a8f50043dcff30e5a8
         signed-in.390: 117315c08a50d26ee9845a98d7bb70417dc23020877e93a2df23b1c5b82085e9
       findings: []
+    - n: 4
+      at: 2026-12-24T10:58:34.963Z
+      shots:
+        signed-in.1440: e066fef6cedb9defb74a6c9e09e43197540f18b69dc3d47ed2451d6d1e11fa43
+        signed-in.390: 248c0a353e28082ce2aeb87f7299a2aba80dad717bba1dd2d75184068fcf45e4
+      findings: null

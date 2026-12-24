@@ -54,15 +54,23 @@ review:
       findings:
         - shape: first-visit
           law: contexts/ui/components/empty-state.md (empty-state.choose.place)
-          says: 'Cả trang chưa có gì ngoài lời báo này, nhưng nó đứng sát dưới tiêu đề và mang cỡ của
-            một vùng (tiêu đề 16) ở cả 1440 và 390. Trang trống của Sự cố và Chọn mục tiêu dùng cỡ trang:
+          says: 'Cả trang chưa có gì ngoài lời báo này, nhưng nó đứng sát dưới tiêu đề và mang cỡ của một vùng
+            (tiêu đề 16) ở cả 1440 và 390. Trang trống của Sự cố và Chọn mục tiêu dùng cỡ trang:
             tiêu đề lớn, nằm giữa thân trang. Thiếu scope="page".'
           root: page
           verdict: fixed
         - shape: calm
           law: contexts/ui/content.md
           says: Trang này gọi là "bản dựng đã chứng minh" và "khái niệm đã chứng minh"; bấm sang thì tab
-            Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi trang
-            một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
+            Harness ghi "Build", trang Dự án ghi "Concept đã chứng minh". Cùng một con số mà mỗi
+            trang một tên, người học không chắc hai số có là một. Một khái niệm giữ một tên.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:54:33.462Z
+      shots:
+        calm.1440: 1fc1439d1e968d284daf90933978b47323da2b2975f779cedc22f6ede54b694e
+        calm.390: 6b9eada5c3833579f313c7df6973196e7580aba4b128010998fa9f609b3878f4
+        first-visit.1440: 4f3464ed93214bc5df97a41ed0fb335acfd8019663bf5cf13ba2c4ef0f8297bd
+        first-visit.390: cffa51c506fbac302b4c7dd71ba9f9f679b5cfd054d75db1dca1e88b1e5edb5a
+      findings: null

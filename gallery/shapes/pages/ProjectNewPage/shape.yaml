@@ -102,35 +102,35 @@ review:
       findings:
         - shape: form
           law: CTA-5
-          says: 'Mới vào trang, nút chính "Tạo dự án" đã tắt và mờ vì ô tên còn trống (1440 và 390), lý
-            do là một dòng 12px xám dưới nút. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô tên
+          says: 'Mới vào trang, nút chính "Tạo dự án" đã tắt và mờ vì ô tên còn trống (1440 và 390), lý do là
+            một dòng 12px xám dưới nút. Ô trống không làm nút mờ: nút vẫn bấm được, bấm thì ô tên
             báo còn thiếu.'
           root: page
           verdict: fixed
         - shape: created
           law: contexts/ui/components/text-field.md (text-field.choose.role)
-          says: 'Ô bí mật CI là một Input chỉ đọc có nút sao chép, chữ thường và biểu tượng đậm, đứng
-            ngay trên hai CopyField chữ đơn cách và biểu tượng nhạt: cùng một việc sao chép mà hai kiểu
-            trên một màn. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.'
+          says: "Ô bí mật CI là một Input chỉ đọc có nút sao chép, chữ thường và biểu tượng đậm, đứng ngay
+            trên hai CopyField chữ đơn cách và biểu tượng nhạt: cùng một việc sao chép mà hai kiểu
+            trên một màn. Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che."
           root: page
           verdict: fixed
         - shape: form
           law: contexts/ui/components/field.md (FIELD-3)
-          says: 'Các ô của biểu mẫu cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần
-            như sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào.'
+          says: "Các ô của biểu mẫu cách nhau 12 px thay vì 24, nên nhãn của ô sau đứng sát ô trước gần như
+            sát ô của chính nó (8 px): khó thấy nhãn thuộc ô nào."
           root: page
           verdict: fixed
         - shape: form
           law: contexts/ui/components/field.md
-          says: Chỉ ô "Địa chỉ deploy" ghi "tuỳ chọn", nên "Repo GitHub" đọc như bắt buộc; thực ra để
-            trống vẫn tạo được dự án (danh sách dự án có hàng "Chưa nối CI", trang dự án có "Chưa gắn
+          says: Chỉ ô "Địa chỉ deploy" ghi "tuỳ chọn", nên "Repo GitHub" đọc như bắt buộc; thực ra để trống
+            vẫn tạo được dự án (danh sách dự án có hàng "Chưa nối CI", trang dự án có "Chưa gắn
             repo").
           root: page
           verdict: fixed
         - shape: form
           law: CTA-5
-          says: '"Tạo dự án" đứng trước "Huỷ" (1440 và 390), ngược với mọi hộp thoại của khu Dự án, nơi
-            "Huỷ" đứng trước và nút chính đứng cuối.'
+          says: '"Tạo dự án" đứng trước "Huỷ" (1440 và 390), ngược với mọi hộp thoại của khu Dự án, nơi "Huỷ"
+            đứng trước và nút chính đứng cuối.'
           root: page
           verdict: fixed
         - shape: form
@@ -139,3 +139,11 @@ review:
             ảnh ghi "starci-relay init". Bản ghi còn giữ lệnh cũ.
           root: page
           verdict: fixed
+    - n: 4
+      at: 2026-12-24T10:56:05.327Z
+      shots:
+        form.1440: 1092507027c406ed6da2f36c1bcf35b3dc3eeab0ded78fe74e62548674f824bb
+        form.390: 1381c873480b318871b468320a60d401d3324a3d067f45402acd7d3879df4738
+        created.1440: d43a53291382e17918bb1153832adf1aaed73377b30cfa186a7bcd4603b22f70
+        created.390: a047e0a917b81fb0d16a86dc005f6bbe3fda951e70f12c85ede936c2350a52a9
+      findings: null

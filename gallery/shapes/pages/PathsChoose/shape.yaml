@@ -77,3 +77,9 @@ review:
         cards.1440: df51e955ffe89c483e8196c1e983bb006574cd8419d9cc65c0b37118ec6d3768
         cards.390: e5530cdfc413d9ca44f82addb165138aca44321f9580829631572581dc622a13
       findings: []
+    - n: 4
+      at: 2026-12-24T10:55:51.899Z
+      shots:
+        cards.1440: cb828ea717e130eaed0fd8924f91f2b2dec66e1771653c3fbb313abc6f8323f9
+        cards.390: 6a4c31a94f2399a3f5bfe112fa46382621ff53ccaabe88c62051731a96f82a48
+      findings: null

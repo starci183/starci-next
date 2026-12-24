@@ -80,28 +80,39 @@ review:
       findings:
         - shape: few-lines
           law: LAYOUT-8
-          says: Ở 1440 trang trải rộng 1216px trong khi mỗi dòng CV chỉ dài chừng một phần ba; nửa phải
-            của khung trắng để trống, nút Chia sẻ CV rơi xuống dưới tên. Trang chỉ gồm hàng và sự kiện
+          says: Ở 1440 trang trải rộng 1216px trong khi mỗi dòng CV chỉ dài chừng một phần ba; nửa phải của
+            khung trắng để trống, nút Chia sẻ CV rơi xuống dưới tên. Trang chỉ gồm hàng và sự kiện
             để đọc thì dùng bề rộng đọc, như trang xác minh mà từng dòng dẫn tới.
           root: page
           verdict: fixed
         - shape: few-lines
           law: FONT-7a
-          says: Trong mỗi hàng, dòng "Thầy ký 20/12/2026" đậm hơn cả tên dòng CV phía trên (1440 và 390),
-            nên mắt đọc ngày ký trước nội dung. Tên hàng là chữ chính; ngày ký là chữ phụ, cỡ 14 màu nhạt.
+          says: Trong mỗi hàng, dòng "Thầy ký 20/12/2026" đậm hơn cả tên dòng CV phía trên (1440 và 390), nên
+            mắt đọc ngày ký trước nội dung. Tên hàng là chữ chính; ngày ký là chữ phụ, cỡ 14 màu
+            nhạt.
           root: page
           verdict: fixed
         - shape: few-lines
           law: contexts/ui/content.md
-          says: Chú thích dưới danh sách gọi bằng chứng là "CI đã chứng thực", còn trang Hồ sơ, Kinh nghiệm
-            và trang xác minh gọi là "CI được GitHub xác nhận" (1440 và 390). Một bằng chứng chỉ có một
+          says: Chú thích dưới danh sách gọi bằng chứng là "CI đã chứng thực", còn trang Hồ sơ, Kinh nghiệm và
+            trang xác minh gọi là "CI được GitHub xác nhận" (1440 và 390). Một bằng chứng chỉ có một
             tên, và nhà tuyển dụng cần tên dễ hiểu hơn.
           root: page
           verdict: fixed
         - shape: few-lines
           law: contexts/grammars/core/look.md
           says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
-            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
-            thanh công khai đang được ghép tay thay vì dùng TopBar.
+            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay
+            viền; thanh công khai đang được ghép tay thay vì dùng TopBar.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:57:16.972Z
+      shots:
+        few-lines.1440: 2e27d95e299988a2f72d85b9268a4f2a08559b1007b810078433edff0b60efaa
+        few-lines.390: 050d82ec3ad888bb6463a79322dadb45d50d097406f24a22858977adb7352ff5
+        many-lines.1440: d452dc8cb2bd5cf2b21a5c8d632812bfe80ef4f16438239d474fc76ecfbf5391
+        many-lines.390: 3f8bc58c8f7640e5420b13753e5e8c48b10a4851e19249cc9a08f7c3aeaf1d83
+        no-lines.1440: 059014aaff79900ac107296f71d51c89a5e1e7ad6b3eb367438c44a543f97b04
+        no-lines.390: 3647f635203770eac830136ceaf13dadbecaf635ffa6bee43156867ecd3e99fc
+      findings: null

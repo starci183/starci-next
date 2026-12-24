@@ -83,14 +83,24 @@ review:
       findings:
         - shape: today
           law: contexts/ui/components/list-table.md
-          says: Câu "Trả lời một câu được chấm ở Essentials để giữ chuỗi" là việc phải làm hôm nay, nhưng
-            chỉ là dòng chữ 12 mờ nằm dưới danh sách Hôm nay (1440 và 390). Lời chỉ dẫn phải đọc được
+          says: Câu "Trả lời một câu được chấm ở Essentials để giữ chuỗi" là việc phải làm hôm nay, nhưng chỉ
+            là dòng chữ 12 mờ nằm dưới danh sách Hôm nay (1440 và 390). Lời chỉ dẫn phải đọc được
             trước thứ nó giải thích, không làm chú thích cuối danh sách.
           root: page
           verdict: fixed
         - shape: today
           law: LAYOUT-7
-          says: Dòng dưới tên trang "3 phần học, một chuỗi ngày" chỉ đếm lại thứ đang bày ngay bên dưới,
-            không cho biết điều gì mới (1440 và 390). Bỏ dòng này, hoặc để nó nói điều trang chưa nói.
+          says: Dòng dưới tên trang "3 phần học, một chuỗi ngày" chỉ đếm lại thứ đang bày ngay bên dưới, không
+            cho biết điều gì mới (1440 và 390). Bỏ dòng này, hoặc để nó nói điều trang chưa nói.
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:57:06.206Z
+      shots:
+        today.1440: 2f7ac6a3d6d32221eb017549f65347757c087c7a3a2365fa1f14ff02d90b3914
+        today.390: f8c3abd847cbc13fd631faa4d27477688ea60573c69bdfcf634d7afdc6ef8afc
+        all-done.1440: ff68cd9450c3a1f412404d2334abbe10c740883c953a180a6863313f82a27d62
+        all-done.390: ce9dba2992b6662652231811fd7d9434146b21de119729a1748e5caf9fd3a5eb
+        signed-out.1440: 2d470c0a942a0f77046c6d96a30ec8bbcbd8269b6334c471a3542505ed427ced
+        signed-out.390: c5b35b5dd8d2bf75379d7ca00f12dc3efe6804cf7788b3e3c7ba9b22a2a0cdf1
+      findings: null

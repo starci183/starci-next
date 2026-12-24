@@ -53,9 +53,10 @@ considered:
   - option: Thêm một dòng mời đăng nhập phía trên các thẻ
     chosen: false
     why: Xem không cần tài khoản; việc cần đăng nhập nói ngay trên nút chọn trong hộp chi tiết là đủ
-  - option: "Đổi tên phần Essentials trên thẻ (Bản chất) cho trùng menu bên và trang Học."
+  - option: Đổi tên phần Essentials trên thẻ (Bản chất) cho trùng menu bên và trang Học.
     chosen: false
-    why: "Tên phần do máy chủ gửi về và app cũng gọi là bài Bản chất ở nhiều nơi; chọn một tên là quyết định sản phẩm."
+    why: Tên phần do máy chủ gửi về và app cũng gọi là bài Bản chất ở nhiều nơi; chọn một tên là quyết
+      định sản phẩm.
 review:
   builder: claude-opus-5-6
   reviewer: claude-opus-5-6
@@ -70,3 +71,13 @@ review:
         guest.1440: c4d88b66980609b6d06e7487c6d4af1320438914a96ef85f569ec8dcf25bc00a
         guest.390: 6495ee904e969d2bf9a7713089ebb7cabea9f81491bd9f337a55414d389434b0
       findings: []
+    - n: 2
+      at: 2026-12-24T10:54:30.187Z
+      shots:
+        cards.1440: dca35d622e41c5e6e8454332b1a674683dff2f89d1d4c35a6c82b3e6146baf35
+        cards.390: d10f07ed3ce0b0a99750bf75c053f9136a196be45670997ce3f129ae9a65a353
+        none.1440: 7ff09ce8e8da46e9ff1d697d43f44c0e8afe2423ecac44401fde493d9f105ab2
+        none.390: b95ea227ab5fbfae319a44d6fc63fb52348fb851529897022f1d9ec99c5b45c5
+        guest.1440: 8306fca2bf86d7e80e4a8e46bfffec2c07b5d61bf32393e5df6e739a8a83081f
+        guest.390: 6495ee904e969d2bf9a7713089ebb7cabea9f81491bd9f337a55414d389434b0
+      findings: null

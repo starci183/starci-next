@@ -100,21 +100,28 @@ review:
       findings:
         - shape: cv
           law: LAYOUT-8
-          says: Ở 1440 trang trải rộng 1216px trong khi mỗi dòng CV chỉ dài chừng một phần ba; nửa phải
-            của khung trắng để trống, nút Chia sẻ CV rơi xuống dưới tên. Trang chỉ gồm hàng và sự kiện
+          says: Ở 1440 trang trải rộng 1216px trong khi mỗi dòng CV chỉ dài chừng một phần ba; nửa phải của
+            khung trắng để trống, nút Chia sẻ CV rơi xuống dưới tên. Trang chỉ gồm hàng và sự kiện
             để đọc thì dùng bề rộng đọc, như trang xác minh mà từng dòng dẫn tới.
           root: page
           verdict: fixed
         - shape: cv
           law: FONT-7a
-          says: Trong mỗi hàng, dòng "Thầy ký 20/12/2026" đậm hơn cả tên dòng CV phía trên (1440 và 390),
-            nên mắt đọc ngày ký trước nội dung. Tên hàng là chữ chính; ngày ký là chữ phụ, cỡ 14 màu nhạt.
+          says: Trong mỗi hàng, dòng "Thầy ký 20/12/2026" đậm hơn cả tên dòng CV phía trên (1440 và 390), nên
+            mắt đọc ngày ký trước nội dung. Tên hàng là chữ chính; ngày ký là chữ phụ, cỡ 14 màu
+            nhạt.
           root: page
           verdict: fixed
         - shape: cv
           law: contexts/grammars/core/look.md
           says: Nút đổi ngôn ngữ trên thanh trên có nền xám tròn (1440 và 390), còn cùng nút đó trên thanh
-            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay viền;
-            thanh công khai đang được ghép tay thay vì dùng TopBar.
+            trên của ứng dụng thì không nền. Nút chỉ có biểu tượng trong thanh không mang nền hay
+            viền; thanh công khai đang được ghép tay thay vì dùng TopBar.
           root: page
           verdict: fixed
+    - n: 3
+      at: 2026-12-24T10:58:04.240Z
+      shots:
+        cv.1440: 0c08edbfdf8198f99393f460f8109b5e9139cca00d7bdd331cc74ad506abf24e
+        cv.390: 20deff0af0a5b8f9568d91dc2c93bba56441010422f9a50511b57b293c352023
+      findings: null

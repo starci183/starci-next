@@ -86,8 +86,18 @@ review:
       findings:
         - shape: new
           law: contexts/grammars/core/look.md
-          says: 'Mục hiện tại "Idempotency trong thanh toán" trên đường dẫn đầu trang mang màu tím nhấn
-            ở cả 1440 và 390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu
-            tím chỉ còn ở nút chính.'
+          says: 'Mục hiện tại "Idempotency trong thanh toán" trên đường dẫn đầu trang mang màu tím nhấn ở cả
+            1440 và 390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím
+            chỉ còn ở nút chính.'
           root: page
           verdict: fixed
+    - n: 2
+      at: 2026-12-24T10:57:20.324Z
+      shots:
+        new.1440: 77ec4301cea857366aeb3caa99a9d90de5e89197461df32f8d922979562ececd
+        new.390: ca85037aa9898d9d3322333e7a024616a2e22d19c77ed682da927a3aac4b91bd
+        added.1440: a8d9db39e01ac00f75611bbd03b629a755b59a396038004e8fa8c198db9bf865
+        added.390: 5c21b98cc19d3a0a5013e7fe1a118ce041d32536cee6d064a1c892ed5bede731
+        missing.1440: 2d880c8a2ffbf6b150fe7066b9f49bf0d5b1b08a2db528200719ed8f4f624b63
+        missing.390: bc5f09f2edb93a0ecb18402dfd49b1c7b613125bde5d48826f064a12d7d0d2c0
+      findings: null
