@@ -1,7 +1,12 @@
 import type { DynamicModule, Type } from "@nestjs/common"
 import { AttemptModule } from "@modules/domain/attempt"
 import { CareerModule } from "@modules/domain/career"
-import { CourseConceptGraphSeedSet, CourseLabFilesSeedSet, CourseLabSeedSet, CourseSeedSet } from "@modules/domain/course"
+import {
+    CourseConceptGraphSeedSet,
+    CourseLabFilesSeedSet,
+    CourseLabSeedSet,
+    CourseSeedSet,
+} from "@modules/domain/course"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import {
     HarnessBuildsSeedSet,
@@ -21,7 +26,12 @@ import { ProbeModule } from "@modules/integrations/probe"
 import { DataSeedModule } from "@modules/integrations/seed"
 import { ReviewModule } from "@modules/domain/review"
 import { StreakModule } from "@modules/domain/streak"
-import { CareerEntitlementsProjection, CareerEntitlementsProjectionModule } from "@modules/projections/career-entitlements"
+import {
+    CareerEntitlementsProjection,
+    CareerEntitlementsProjectionModule,
+} from "@modules/projections/career-entitlements"
+import { LessonCatalogProjection, LessonCatalogProjectionModule } from "@modules/projections/lesson-catalog"
+import { LessonProgressProjection, LessonProgressProjectionModule } from "@modules/projections/lesson-progress"
 import type { CliAppOptions } from "../cli.options"
 
 /** The domain capabilities the command line drives: the lesson and deck imports, the seed sets of the data standard and the entitlement and streak they depend on. */
@@ -33,6 +43,8 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
     // The harness CI service verifies a run through the project capability's attestation port (defaults: no attestation, no relay);
     // its Premium questions are answered by the career database's own entitlement projection, as in career-api.
     CareerEntitlementsProjectionModule.register({ isGlobal: true }),
+    LessonCatalogProjectionModule.register({ isGlobal: true }),
+    LessonProgressProjectionModule.register({ isGlobal: true }),
     ProjectModule.register({ isGlobal: true, entitlement: CareerEntitlementsProjection }),
     ProbeModule.register({ isGlobal: true }),
     // The mcp capability for `cli mcp reindex`: its semantic index (the embedder and the vector store the environment names) and the batch reindex.
@@ -41,9 +53,15 @@ export const domainModules = (options: CliAppOptions): Array<Type<unknown> | Dyn
     StreakModule.register({ isGlobal: true }),
     NotificationModule.register({ isGlobal: true }),
     ReviewModule.register({ isGlobal: true }),
-    // The experience engine for `cli career`: its essentials producer reads the attempts, and the development seed is enabled only by CAREER_DEV_SEED.
+    // The experience engine for `cli career`: its essentials producer reads the lessons and the proofs of the career database, and the development seed is enabled only by CAREER_DEV_SEED.
     AttemptModule.register({ isGlobal: true }),
-    CareerModule.register({ isGlobal: true, devSeed: options.career.devSeed }),
+    CareerModule.register({
+        isGlobal: true,
+        devSeed: options.career.devSeed,
+        entitlement: CareerEntitlementsProjection,
+        lessons: LessonCatalogProjection,
+        progress: LessonProgressProjection,
+    }),
     // The seed door of the `database` store (`cli data database`): the sets a pinned seed standard fills, each written by its own capability.
     DataSeedModule.register({
         isGlobal: true,

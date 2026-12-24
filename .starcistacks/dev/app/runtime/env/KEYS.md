@@ -108,5 +108,6 @@ The core connection reads CORE_DB_POOL_MAX and CORE_DB_ACQUIRE_TIMEOUT for pool 
 | --- | --- |
 | `BUS_TRANSPORT` | Domain APIs and workers event bus transport selector (`nats` or `memory`) |
 | `BUS_NATS_SERVERS` | Domain APIs and workers NATS JetStream server list |
+| `CAREER_API_URL` | Learning API: the origin of career-api, asked for the projects and the verified experience of the progress page |
 | `QUEUE_REDIS_HOST` | Background workers BullMQ Redis host |
 | `QUEUE_REDIS_PASSWORD` | Background workers BullMQ Redis password (optional in dev; reads `QUEUE_REDIS_PASSWORD_FILE`) |

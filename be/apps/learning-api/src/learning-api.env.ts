@@ -7,6 +7,7 @@ import { parseIncidentConfig } from "@modules/domain/incident"
 import { parseMcpConfig } from "@modules/domain/mcp"
 import { parsePracticeConfig } from "@modules/domain/practice"
 import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
+import { parseCareerReadsConfig } from "@modules/integrations/career-reads"
 import { parseJudge0Config } from "@modules/integrations/judge0"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 
@@ -40,6 +41,8 @@ export interface LearningApiEnv {
     readonly database: ReturnType<typeof parseDatabaseConfig>
     /** Offline JWKS verifier settings pointing at identity-api. */
     readonly jwks: JwksVerifierConfig
+    /** Where career-api answers: the projects and the verified experience of the progress page. */
+    readonly careerReads: ReturnType<typeof parseCareerReadsConfig>
     /** S3-compatible object storage: the endpoint, the public origin links are built on, the bucket and the keys. */
     readonly objectStorage: ReturnType<typeof parseObjectStorageConfig>
     /** The AI pool of the coach, or null when the environment declares no OpenRouter key. */
@@ -75,6 +78,7 @@ export const readLearningApiEnv = (env: EnvSource): LearningApiEnv => {
             ...(audience === undefined ? {} : { audience }),
             jwksUrl,
         },
+        careerReads: parseCareerReadsConfig(env),
         objectStorage: parseObjectStorageConfig(env),
         aiGateway: parseAiGatewayConfig(env),
         attempt: parseAttemptConfig(env),

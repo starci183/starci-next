@@ -13,7 +13,7 @@ One StarCi app: its back end in `be/`, its front end in `fe/`, one install at th
 
 ## Overview
 
-The app runs four domain APIs (`be/apps/identity-api`, `be/apps/commerce-api`, `be/apps/learning-api`, `be/apps/career-api`), three background workers (`be/apps/commerce-worker`, `be/apps/learning-worker`, `be/apps/career-worker`), and the unified CLI (`be/apps/cli`), alongside two Next apps (`fe/apps/landing`, the public front door, and `fe/apps/app`, the product) over the shared packages `fe/packages/starci-next-ui` and `fe/packages/starci-next-i18n`.
+The app runs four domain APIs (`be/apps/identity-api`, `be/apps/commerce-api`, `be/apps/learning-api`, `be/apps/career-api`), four background workers (`be/apps/identity-worker`, `be/apps/commerce-worker`, `be/apps/learning-worker`, `be/apps/career-worker`), and the unified CLI (`be/apps/cli`), alongside two Next apps (`fe/apps/landing`, the public front door, and `fe/apps/app`, the product) over the shared packages `fe/packages/starci-next-ui` and `fe/packages/starci-next-i18n`.
 
 ## Stack
 
