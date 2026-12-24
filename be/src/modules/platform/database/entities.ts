@@ -23,6 +23,7 @@ import { careerEntitlementsEntities } from "@modules/projections/career-entitlem
 import { learnerEntitlementsEntities } from "@modules/projections/learner-entitlements"
 import { lessonCatalogEntities } from "@modules/projections/lesson-catalog"
 import { practiceSummaryEntities } from "@modules/projections/practice-summary"
+import { relayResultsEntities } from "@modules/projections/relay-results"
 import type { EntityClass } from "./database.options"
 
 /**
@@ -33,7 +34,11 @@ import type { EntityClass } from "./database.options"
  */
 
 /** Entities owned by the `identity` database (`schema: identity`): HTTP rate windows, identity and profile. */
-export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [...httpSecurityEntities, ...identityEntities, ...profileEntities]
+export const IDENTITY_ENTITIES: ReadonlyArray<EntityClass> = [
+    ...httpSecurityEntities,
+    ...identityEntities,
+    ...profileEntities,
+]
 
 /** Entities owned by the `commerce` database (`schema: commerce`): HTTP rate windows, inbox, purchase and entitlement persistence. */
 export const COMMERCE_ENTITIES: ReadonlyArray<EntityClass> = [
@@ -48,6 +53,7 @@ export const CORE_ENTITIES: ReadonlyArray<EntityClass> = [
     ...httpSecurityEntities,
     ...inboxEntities,
     ...learnerEntitlementsEntities,
+    ...relayResultsEntities,
     ...pathEntities,
     ...notificationEntities,
     ...streakEntities,

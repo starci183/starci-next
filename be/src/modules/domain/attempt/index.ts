@@ -22,6 +22,7 @@ export { AttemptOpenerService } from "./attempt-opener.service"
 export type { OpenerScoreView } from "./attempt-opener.service"
 export { AttemptService } from "./attempt.service"
 export { AttemptSimulationService } from "./attempt-simulation.service"
+export type { AttemptRelayRun, AttemptRelayRuns } from "./attempt-relay.port"
 export { attemptEntities } from "./persistence/entities"
 export type {
     AttemptAnswer,

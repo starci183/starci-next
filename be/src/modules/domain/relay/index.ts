@@ -2,8 +2,8 @@ export type { DevicePairing, DevicePrincipal, DeviceToken, PairingPreview, Relay
 export type { RelayFrame, RelayUpload, SignedManifest, UploadReceipt } from "./relay-feed.contracts"
 export { relayDeviceTopic } from "./relay-feed.policy"
 export { RelayProjectService } from "./relay-project.service"
-export { RelayHarnessService } from "./relay-harness.service"
 export { RelayFeedService } from "./relay-feed.service"
+export { RelayRunAnnouncementService } from "./relay-run-announcement.service"
 export { RelayUploadService } from "./relay-upload.service"
 export {
     toHarnessPackStreamOptions,

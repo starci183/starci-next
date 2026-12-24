@@ -1,5 +1,5 @@
 import { Test } from "@nestjs/testing"
-import { FakeClock, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
+import { FakeClock, fakeTransaction, mock, mockEntityManager, queueQueryBuilders } from "@starci/jest-preset"
 import { fixtureCheckSet } from "@tests/fixtures/builders/check-set.builder"
 import { LAB_MANIFEST_FIXTURE } from "@tests/fixtures/builders/relay-lab.builder"
 import { ProjectCheckSetService } from "@modules/domain/project"
@@ -19,6 +19,7 @@ import {
 } from "./relay-lesson.port"
 import type { RelayUpload } from "./relay-feed.contracts"
 import { RelayFeedService } from "./relay-feed.service"
+import { RelayRunAnnouncementService } from "./relay-run-announcement.service"
 import { RelayLessonService, type LessonScenarioRunView } from "./relay-lesson.service"
 
 const NOW = "2026-11-17T00:00:00.000Z"
@@ -80,19 +81,19 @@ const build = async () => {
     const lessons = mock<RelayLessonService>({ allGreen: jest.fn().mockResolvedValue(true) })
     const content = mock<RelayLessonContentPort>({ getRunnable: jest.fn().mockResolvedValue(STORED) })
     const harness = mock<RelayHarnessReaderPort>({
-        getStoredBuilds: jest
-            .fn()
-            .mockResolvedValue([
-                {
-                    id: "shop",
-                    runtime: { dir: ".", install: "npm ci", e2e: "npm run e2e", report: "j.xml" },
-                    keys: [],
-                    stages: [],
-                },
-            ]),
+        getStoredBuilds: jest.fn().mockResolvedValue([
+            {
+                id: "shop",
+                runtime: { dir: ".", install: "npm ci", e2e: "npm run e2e", report: "j.xml" },
+                keys: [],
+                stages: [],
+            },
+        ]),
         getPackHead: jest.fn().mockResolvedValue({ sha256: "a".repeat(64), commit: "v1", size: 3 }),
         getPack: jest.fn().mockResolvedValue({ sha256: "a".repeat(64), commit: "v1", content: Buffer.from("tgz") }),
     })
+    const transaction = fakeTransaction(em)
+    const announcements = mock<RelayRunAnnouncementService>({ announce: jest.fn().mockResolvedValue(true) })
     const moduleRef = await Test.createTestingModule({
         providers: [
             RelayFeedService,
@@ -105,9 +106,20 @@ const build = async () => {
             { provide: RelayLessonService, useValue: lessons },
             { provide: RELAY_LESSON_CONTENT, useValue: content },
             { provide: RELAY_HARNESS_READER, useValue: harness },
+            { provide: RelayRunAnnouncementService, useValue: announcements },
         ],
     }).compile()
-    return { service: moduleRef.get(RelayFeedService), em, hub, entitlement, lessons, content, harness }
+    return {
+        service: moduleRef.get(RelayFeedService),
+        em,
+        transaction,
+        announcements,
+        hub,
+        entitlement,
+        lessons,
+        content,
+        harness,
+    }
 }
 
 /** The feed for a learner without Premium. */
@@ -457,11 +469,12 @@ describe("RelayFeedService upload", () => {
     })
 
     it("acknowledges a resend again without storing it twice", async () => {
-        const { service, em, hub } = await build()
+        const { service, em, hub, announcements } = await build()
         em.findOne.mockResolvedValue(new RelayEventEntity())
 
         await expect(service.upload(DEVICE, RESULT)).resolves.toEqual({ eventId: EVENT_ID, accepted: true })
         expect(em.save).not.toHaveBeenCalled()
+        expect(announcements.announce).not.toHaveBeenCalled()
         expect(hub.publish).toHaveBeenCalledTimes(1)
     })
 
@@ -488,5 +501,22 @@ describe("RelayFeedService upload", () => {
 
         await expect(service.upload(DEVICE, RESULT)).rejects.toMatchObject({ code: RelayErrorCode.Unavailable })
         await expect(service.upload(DEVICE, RESULT)).rejects.toMatchObject({ code: RelayErrorCode.Unavailable })
+    })
+})
+
+describe("RelayFeedService upload announcements", () => {
+    it("tells learning of the stored event in the transaction that stores it, and stores nothing when it cannot", async () => {
+        const { service, em, transaction, announcements, hub } = await build()
+        const stored = new RelayEventEntity()
+        em.findOne.mockResolvedValue(null)
+        em.save.mockResolvedValue(stored)
+
+        await service.upload(DEVICE, RESULT)
+        expect(announcements.announce).toHaveBeenCalledWith(expect.anything(), stored)
+
+        announcements.announce.mockRejectedValueOnce(new Error("down"))
+        await expect(service.upload(DEVICE, RESULT)).rejects.toMatchObject({ code: RelayErrorCode.Unavailable })
+        expect(transaction.outcomes).toEqual(["commit", "rollback"])
+        expect(hub.publish).toHaveBeenCalledTimes(1)
     })
 })
