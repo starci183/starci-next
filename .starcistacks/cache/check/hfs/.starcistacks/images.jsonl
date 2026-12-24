@@ -1,2 +1,3 @@
+{"data":{},"findings":[],"hash":"13f3882f8f0dba0aa395e7cba062e1b206fe1d7c973b989b56fff888ae7e7b92","path":".starcistacks/images/dump-copy/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8177d7b6fe652f971bb371b39bb465c328eb5a3f7fbbb8edd4ba9f4203c74ec4","path":".starcistacks/images/static-assets/Dockerfile","step":"file-rules"}
 {"data":{},"findings":[],"hash":"50202f2688d71e6bd938e0ff48f092158494f7f15601c63530e0495c13ba9f79","path":".starcistacks/images/static-assets/Dockerfile.dockerignore","step":"file-rules"}
