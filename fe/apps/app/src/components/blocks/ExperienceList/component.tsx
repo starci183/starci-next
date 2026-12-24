@@ -203,7 +203,7 @@ const Items = (props: ReadyProps) => {
                 }
             />
             <Waiting {...props} />
-            {props.view.cards.length === 0 ? (
+            {props.view.cards.length + props.view.claims.length === 0 ? (
                 <EmptyNotice
                     mark="none"
                     message={props.labels.emptyTabTitle}

@@ -129,7 +129,14 @@ const cardOf = (item: ItemRead, context: ExperienceCardContext): ExperienceCardV
 
 type ExperienceListViewOfChoice = { readonly tab: string; readonly source: string }
 
-/** The list as it is drawn: the event line, the tabs with their counts, the source chips and the cards of the chosen tab and source. */
+/** The source a pattern to claim belongs to, whichever state tab is open. */
+const CLAIM_SOURCE = "practice"
+
+/**
+ * The list as it is drawn: the event line, the tabs with their counts, the source choice and the rows of the chosen tab and source.
+ * A pattern the learner may claim is a row of the list with no state yet: it is counted and shown under "all" and under its own
+ * source, and under no state tab, so every number is the number of rows it opens.
+ */
 const experienceListViewOf = (
     read: MyExperienceView,
     choice: ExperienceListViewOfChoice,
@@ -139,10 +146,15 @@ const experienceListViewOf = (
     const { copy, words } = context
     const inSource = (item: ItemRead): boolean => choice.source === "all" || sourceOfPart(item.part) === choice.source
     const inTab = (item: ItemRead): boolean => choice.tab === "all" || item.state === choice.tab
+    const claims = experienceClaimsOf(read, patterns, copy.claimText, context.claimBusy)
+    const claimsIn = (tab: string, source: string): typeof claims =>
+        tab === "all" && (source === "all" || source === CLAIM_SOURCE) ? claims : []
     const countOf = (id: string): number =>
-        read.items.filter((item) => inSource(item) && (id === "all" || item.state === id)).length
+        read.items.filter((item) => inSource(item) && (id === "all" || item.state === id)).length +
+        claimsIn(id, choice.source).length
     const sourceCountOf = (id: string): number =>
-        read.items.filter((item) => id === "all" || sourceOfPart(item.part) === id).length
+        read.items.filter((item) => inTab(item) && (id === "all" || sourceOfPart(item.part) === id)).length +
+        claimsIn(choice.tab, id).length
     return {
         meta: experienceEventLineOf(read, countOf("verified"), copy),
         tabs: EXPERIENCE_TABS.map((id) => ({
@@ -157,7 +169,7 @@ const experienceListViewOf = (
         })),
         cards: read.items.filter((item) => inSource(item) && inTab(item)).map((item) => cardOf(item, context)),
         ways: read.items.length === 0 ? experienceWaysOf(copy.ways) : undefined,
-        claims: experienceClaimsOf(read, patterns, copy.claimText, context.claimBusy).map((claim) => {
+        claims: claimsIn(choice.tab, choice.source).map((claim) => {
             const notice = context.failures[claim.patternId]
             return notice === undefined ? claim : { ...claim, notice }
         }),
