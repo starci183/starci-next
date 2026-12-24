@@ -1,4 +1,4 @@
-{"data":{},"findings":[],"hash":"614e3693ed5e69d11ac49bf929153c9e53b6f9721063dd251cf04140c3bc4d65","path":".starcistacks/staging/app/README.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"697e9e34e69dd73d8aff84cdd645bc1cf86282b9215e1a133773e306fb3ba15f","path":".starcistacks/staging/app/README.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"30b234e7f0e519d4751e36265e6ba66246e44675fe61e3d0aadb3e51d4a7921d","path":".starcistacks/staging/app/infra/k3s/edge-gateway.stack.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"68a6336ecec2745cd93b33b62f52fa20f46a48a0402f000c0ecdad946a92153e","path":".starcistacks/staging/app/infra/k3s/values.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"caf827f613afac99e2cfd6e07d96e57c58bda09e99e5e0486babcd454b15c5a0","path":".starcistacks/staging/app/runtime/env/KEYS.md","step":"file-rules"}
