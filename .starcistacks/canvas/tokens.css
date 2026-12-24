@@ -1,4 +1,4 @@
-/* generated from fe/apps/app/src/modules/brand/brand.css (sha256 82897684342a760fe38e24dd3668bbaca99db56ee3f9b4d3da27b540f50ec611): do not edit; after a brand change run `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` */
+/* generated from fe/apps/app/src/modules/brand/brand.css (sha256 00cb0b69d57cb8e873275b815bb2dea56533332561a5de5817c3c796887a770c): do not edit; after a brand change run `node node_modules/@starci/hfs/runtime/scripts/hfs/canvas-tokens.mjs` */
 /*
  * StarCi Next brand: the one place the app writes colour. The ground, the surfaces, the hairlines, the shadows, the fields, the corners and the muted ink
  * are the Grammar Core theme's own (HeroUI's look: white surfaces raised on a soft neutral ground), so this file writes none of them; it writes what is
@@ -31,10 +31,9 @@
     --warning-foreground: oklch(21.03% 0 0);
 
 
-    /* The text-safe accent: the violet that reads on white (inline links, a soft accent pair). */
+    /* The text-safe accent: the violet that reads on white (a soft accent pair); a link is ink, Grammar's own `--link`. */
     --accent-soft: oklch(95.5% 0.03 287);
     --accent-soft-foreground: #6a3cf2;
-    --link: var(--accent-soft-foreground);
 
     --terminal-background: oklch(20% 0 0);
     --terminal-foreground: oklch(92% 0 0);
@@ -68,7 +67,6 @@
 
     --accent-soft: oklch(30% 0.07 287);
     --accent-soft-foreground: #a48bff;
-    --link: var(--accent-soft-foreground);
 
     --terminal-background: oklch(20% 0 0);
     --terminal-foreground: oklch(92% 0 0);

@@ -1,0 +1,23 @@
+schema: 2
+kind: overlay
+title: Hỏi kết thúc chỉ định
+area: career
+source: fe/apps/app/src/components/blocks/ReviewQueue
+at: /review-queue
+parts:
+  question:
+    title: câu hỏi và hậu quả
+  end:
+    title: nút Kết thúc chỉ định
+  keep:
+    title: nút Giữ chỉ định
+shapes:
+  confirm:
+    title: Hỏi trước khi kết thúc chỉ định
+    has:
+      - question
+      - end
+      - keep
+    data: career/review-queue-end-reviewer-confirm
+considered: []
+review: null

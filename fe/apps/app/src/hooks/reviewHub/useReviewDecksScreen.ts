@@ -2,10 +2,10 @@
 
 import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
-import { useReviewDeckActions } from "@/hooks/review"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryReviewDecksSwr, useQueryReviewTodaySwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
+import { useDeckChange } from "./useDeckChange"
 import { useTrackTitle } from "./useTrackTitle"
 import { reviewDecksLabelsOf } from "./reviewHub.shared"
 import {
@@ -14,14 +14,10 @@ import {
     type ReviewDeckRow,
     type ReviewDecksEmpty,
     type ReviewDecksFilter,
-    decksNoteOf,
     filterCountOf,
-    type ReviewDecksNote,
 } from "@/hooks/reviewDecks"
 import { APP_ROUTES, reviewDeckPath } from "@/modules/routes"
 import type { DataSlot, ReviewDeckSummaryView, SlotLabels } from "@/modules/types"
-
-export type { ReviewDecksNote } from "@/hooks/reviewDecks"
 
 /** The words of the decks screen. */
 export type ReviewDecksLabels = Readonly<
@@ -35,7 +31,6 @@ export type ReviewDecksLabels = Readonly<
         | "scrollNext"
         | "add"
         | "remove"
-        | "undo"
         | "emptyAdded"
         | "emptyAddedText"
         | "emptyAddedAction"
@@ -57,7 +52,6 @@ type ReviewDecksScreenOn = {
     readonly setFilter: (value: string) => void
     readonly setTrack: (value: string) => void
     readonly toggle: (id: string) => void
-    readonly undo: () => void
     readonly showAll: () => void
 }
 
@@ -72,11 +66,12 @@ type ReviewDecksScreenProps = {
     readonly filterOptions: ReadonlyArray<ReviewDecksScreenPropsFilterOptionsItem>
     readonly track: string
     readonly trackOptions: ReadonlyArray<ReviewDecksScreenPropsTrackOptionsItem>
-    readonly note: ReviewDecksNote | null
+    /** Why the last add or removal did not go through, in words. */
+    readonly changeIssue: string | undefined
     readonly decksHref: string
 }
 
-/** The decks screen: header, chips, the list and the note of the last change. */
+/** The decks screen: header, chips, the list and why the last change failed. */
 export type ReviewDecksScreen = {
     readonly props: ReviewDecksScreenProps
     readonly on: ReviewDecksScreenOn
@@ -111,7 +106,7 @@ const deckRowOf = (deck: ReviewDeckSummaryView, ctx: DeckRowContext): ReviewDeck
 
 const listOf = <T>(items: ReadonlyArray<T> | undefined): ReadonlyArray<T> => items ?? []
 
-/** The connected decks screen: reads the decks, filters in the browser and adds or removes a deck with an undo. */
+/** The connected decks screen: reads the decks, filters in the browser and adds or removes a deck; an add answers with a toast that can undo it. */
 export const useReviewDecksScreen = (): ReviewDecksScreen => {
     const locale = useLocale()
     const t = useTranslations("app.review.decks")
@@ -120,10 +115,9 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
     const slotLabels = useSlotLabels()(t("emptyTitle"))
     const read = useQueryReviewDecksSwr(locale)
     const today = useQueryReviewTodaySwr(locale)
-    const actions = useReviewDeckActions()
     const [filter, setFilter] = useState<ReviewDecksFilter>("all")
     const [track, setTrack] = useState("all")
-    const [last, setLast] = useState<ReviewDeckSummaryView | undefined>(undefined)
+    const { change, isFailed, pendingId } = useDeckChange()
     useDocumentTitle(t("pageTitle"))
     const library = slotOfSwr(read)
     const decks = listOf(read.data)
@@ -139,8 +133,7 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
             (filter === "all" || (filter === "added") === deck.added) &&
             (track === "all" || deck.track.includes(track)),
     )
-    const ctx: DeckRowContext = { t, difficulties, trackTitle, pendingId: actions.pendingId }
-    const note = decksNoteOf(t, actions.result, last)
+    const ctx: DeckRowContext = { t, difficulties, trackTitle, pendingId }
     return {
         props: {
             header: {
@@ -168,7 +161,7 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
                 { id: "all", label: t("allTracks") },
                 ...tracks.map((each) => ({ id: each, label: trackTitle(each) })),
             ],
-            note,
+            changeIssue: isFailed ? t("failed") : undefined,
             decksHref: APP_ROUTES.reviewDecks,
         },
         on: {
@@ -177,12 +170,7 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
             setTrack,
             toggle: (id) => {
                 const deck = decks.find((each) => each.deckId === id)
-                if (deck === undefined) return
-                setLast(deck)
-                actions.toggle(deck)
-            },
-            undo: () => {
-                if (last !== undefined) actions.toggle({ ...last, added: true })
+                if (deck !== undefined) void change(deck)
             },
             showAll: () => {
                 setFilter("all")

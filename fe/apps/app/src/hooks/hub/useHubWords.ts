@@ -7,7 +7,6 @@ import type { HubWords } from "./hub.shared"
 export const useHubWords = (): HubWords => {
     const t = useTranslations("app.hub")
     return {
-        pageSubtitle: (count) => t("pageSubtitle", { count }),
         streakUnit: (count) => t("streak.current", { count }),
         streakLine: (week, longest, freezes) =>
             t("streak.line", { week, longest, freezes: t("streak.freezes", { count: freezes }) }),

@@ -1,0 +1,24 @@
+schema: 2
+kind: overlay
+title: Hỏi thu hồi dòng CV
+area: career
+source: fe/apps/app/src/components/blocks/ReviewItem
+at: /review-queue/[itemId]
+parts:
+  question:
+    title: câu hỏi và hậu quả
+  revoke:
+    title: nút Thu hồi dòng CV
+  keep:
+    title: nút Giữ dòng CV
+shapes:
+  confirm:
+    title: Hỏi trước khi thu hồi dòng CV
+    has:
+      - question
+      - revoke
+      - keep
+    data: career/review-item-revoke-confirm
+    at: /review-queue/abc
+considered: []
+review: null

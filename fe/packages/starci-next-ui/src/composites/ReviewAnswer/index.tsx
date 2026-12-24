@@ -30,7 +30,9 @@ export const ReviewAnswer = (props: ReviewAnswerProps) => {
                     </Stack>
                 ))}
             </Stack>
-            <Sublabel>{props.labels.rateQuestion}</Sublabel>
+            <Text as="p" role="label.item">
+                {props.labels.rateQuestion}
+            </Text>
             <Cluster gap="inline" wrap label={props.labels.rateGroup}>
                 {props.back.grades.map((each) => (
                     <Stack key={each.grade} gap="identity" align="center">

@@ -19,8 +19,6 @@ export type ExperienceListCopy = {
     readonly practisingNote: string
     readonly gradeChip: (result: string, passed: number, total: number) => string
     readonly defenseChip: (count: number) => string
-    readonly verifiedCount: (count: number) => string
-    readonly pendingCount: (count: number) => string
     readonly hiringGate: (count: number) => string
     readonly ways: ReadonlyArray<ListCopyWaysItem>
     readonly claimText: (accepted: number) => string
@@ -44,8 +42,6 @@ export const useExperienceListCopy = (): ExperienceListCopy => {
         gradeChip: (result, passed, total) =>
             t("gradeChip", { result: result === "pass" ? t("gradePass") : t("gradeFail"), passed, total }),
         defenseChip: (count) => t("defenseChip", { count }),
-        verifiedCount: (count) => t("verifiedCount", { count }),
-        pendingCount: (count) => t("pendingCount", { count }),
         hiringGate: (count) => t("hiringGate", { count }),
         ways: [
             { id: "essentials", title: t("ways.essentials.title"), text: t("ways.essentials.text") },

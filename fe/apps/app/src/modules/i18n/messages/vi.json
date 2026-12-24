@@ -39,7 +39,9 @@
             "areasGroup": "Phần học",
             "drillsGroup": "Luyện",
             "mineGroup": "Của bạn",
-            "premiumLocked": "Cần Premium"
+            "premiumLocked": "Cần Premium",
+            "toasts": "Thông báo",
+            "toastDismiss": "Đóng thông báo"
         },
         "signOut": {
             "submit": "Đăng xuất",
@@ -68,12 +70,6 @@
                 "description": "Ứng dụng không thể tiếp tục. Hãy thử lại, hoặc quay về trang chủ.",
                 "home": "Về trang chủ"
             }
-        },
-        "guide": {
-            "open": "Xem hướng dẫn",
-            "title": "Hướng dẫn",
-            "description": "Trả lời một câu được chấm ở Essentials để giữ chuỗi ngày học. Bên dưới là các phần học, lộ trình và mục tiêu tuần của bạn.",
-            "close": "Đóng"
         },
         "auth": {
             "title": "Đăng nhập StarCi Next",
@@ -392,8 +388,8 @@
                 "diagramError": "Không vẽ được sơ đồ",
                 "summaryTitle": "Xong {count} thẻ hôm nay",
                 "summaryRemaining": "Bạn chưa chấm thẻ nào trong phiên này.",
-                "summaryAllDone": "Mục tiêu {done}/{daily} xong. Hôm nay bạn ôn xong mọi thẻ đến hạn.",
-                "summaryLeft": "Mục tiêu {done}/{daily}. Còn {count} thẻ hôm nay.",
+                "summaryAllDone": "Đã ôn {done}/{daily} thẻ của mục tiêu. Hôm nay không còn thẻ đến hạn.",
+                "summaryLeft": "Đã ôn {done}/{daily} thẻ của mục tiêu. Còn {count} thẻ hôm nay.",
                 "summaryBack": "Về Ôn tập",
                 "summaryMore": "Ôn thêm thẻ mới",
                 "emptyTitle": "Không có thẻ nào để ôn",
@@ -431,7 +427,7 @@
                 "noMatch": "Không có bộ thẻ nào khớp",
                 "failed": "Chưa thêm hoặc bỏ được bộ thẻ. Thử lại sau ít giây.",
                 "addedTitle": "Đã thêm “{title}”",
-                "addedText": "{count} thẻ mới sẽ đến dần, tối đa theo mục tiêu mỗi ngày của bạn.",
+                "addedText": "{count} thẻ mới",
                 "meta": "Mục tiêu của bạn: {goal} thẻ mỗi ngày",
                 "cards": "{count} thẻ",
                 "filters": {
@@ -705,7 +701,8 @@
                     "step": "Gợi ý {step}",
                     "summary": "Đã mở {opened}/{total}"
                 },
-                "limits": "{seconds} giây · {memory} MB",                "position": "Bài {position}/{total}",
+                "limits": "{seconds} giây · {memory} MB",
+                "position": "Bài {position}/{total}",
                 "submissionsTitle": "Các lần nộp trong pattern này",
                 "submissionsEmpty": "Bạn chưa nộp bài nào trong pattern này",
                 "submissionsMore": "Xem thêm",
@@ -764,7 +761,8 @@
                 "freezeDay": "Ngày nghỉ (dùng 1 lần nghỉ)",
                 "todayOpen": "Hôm nay",
                 "editGoal": "Đổi mục tiêu tuần",
-                "goalLabel": "Số ngày học mỗi tuần",                "goalSave": "Lưu mục tiêu",
+                "goalLabel": "Số ngày học mỗi tuần",
+                "goalSave": "Lưu mục tiêu",
                 "goalCancel": "Huỷ",
                 "goalSaved": "Đã lưu mục tiêu tuần.",
                 "goalInvalid": "Mục tiêu phải từ 2 đến 7 ngày.",
@@ -786,7 +784,6 @@
                 "daysTitle": "7 ngày gần đây",
                 "figuresLabel": "Chuỗi ngày và kinh nghiệm"
             },
-            "pageSubtitle": "{count, plural, other {# phần học}}, một chuỗi ngày",
             "experience": {
                 "verified": "Kinh nghiệm đã xác minh",
                 "pendingLine": "{count} mục chờ thầy duyệt"
@@ -1337,8 +1334,6 @@
         },
         "experience": {
             "pageTitle": "Kinh nghiệm",
-            "verifiedCount": "{count} đã xác minh",
-            "pendingCount": "{count} đang chờ thầy",
             "hiringGate": "Cần {count} mục đã xác minh để được giới thiệu việc làm",
             "tabsLabel": "Trạng thái",
             "tabAll": "Tất cả",
@@ -1387,7 +1382,7 @@
             "queue": {
                 "pageTitle": "Duyệt kinh nghiệm",
                 "title": "Duyệt kinh nghiệm",
-                "itemTitle": "Một mục cần duyệt",
+                "itemTitle": "Mục kinh nghiệm",
                 "backToProfile": "Về hồ sơ",
                 "forbiddenTitle": "Chỉ thầy và người duyệt được mở trang này",
                 "listLabel": "Hàng đợi duyệt",
@@ -1429,7 +1424,7 @@
                     "CAREER_REVIEW_CONFLICT": "Mục này vừa được người khác quyết định; danh sách đã tải lại.",
                     "CAREER_NOT_VERIFIED": "Chỉ thu hồi được mục đã xác minh.",
                     "other": "Không lưu được quyết định; hãy thử lại.",
-                    "CAREER_REVIEWER_NOT_FOUND": "Không tìm thấy người duyệt đang hoạt động với mã này.",
+                    "CAREER_REVIEWER_NOT_FOUND": "Không tìm thấy người duyệt đang hoạt động với ID này.",
                     "CAREER_STATE_CONFLICT": "Mục này vừa đổi trạng thái; hãy tải lại.",
                     "CAREER_SELF_REVIEW": "Không ai được tự duyệt mục của chính mình."
                 },
@@ -1452,7 +1447,7 @@
                     "system": "StarCi"
                 },
                 "revokeLabel": "Lý do thu hồi (bắt buộc)",
-                "revoke": "Thu hồi",
+                "revoke": "Thu hồi dòng CV",
                 "preview": "Xem trước",
                 "gradeTitle": "AI chấm",
                 "defenseTitle": "Câu hỏi bảo vệ",
@@ -1461,11 +1456,11 @@
                 "reviewerCode": "Mã {handle}",
                 "reviewerChoice": "{name} · {handle}",
                 "appointName": "Người được chỉ định: {name}",
-                "appointUnknown": "Không tìm thấy tài khoản với mã này",
-                "endReviewer": "Kết thúc",
+                "appointUnknown": "Không tìm thấy tài khoản với ID này",
+                "endReviewer": "Kết thúc chỉ định",
                 "appointTitle": "Chỉ định người duyệt",
-                "reviewerSubject": "Mã tài khoản người duyệt",
-                "reviewerSubjectHint": "Mã tài khoản của người đã có vai trò Người duyệt.",
+                "reviewerSubject": "ID tài khoản người duyệt",
+                "reviewerSubjectHint": "ID đầy đủ 36 ký tự của tài khoản đã có vai trò Người duyệt.",
                 "partsLabel": "Phần được duyệt",
                 "capacityLabel": "Số mục tối đa cùng lúc",
                 "appoint": "Chỉ định",
@@ -1495,7 +1490,15 @@
                 "itemMissing": "Không tìm thấy mục này",
                 "backToQueue": "Về hàng đợi",
                 "queueEmptyToPending": "Xem mục chờ duyệt",
-                "queueNoMatch": "Không có mục nào trong phần lọc này"
+                "queueNoMatch": "Không có mục nào trong phần lọc này",
+                "endTitle": "Kết thúc chỉ định của {name}?",
+                "endText": "Người này mất quyền duyệt ngay. {open, plural, =0 {Không có mục nào đang chờ họ quyết định.} other {# mục đang chờ họ vẫn đứng tên họ tới khi thầy giao lại; mục quá hạn tự về hàng đợi của thầy.}}",
+                "endKeep": "Giữ chỉ định",
+                "revokeTitle": "Thu hồi dòng CV của {who}?",
+                "revokeText": "Dòng này rời hồ sơ và CV công khai của {who} ngay, và trang xác minh của nó ghi là đã thu hồi. Không khôi phục được mục đã thu hồi.",
+                "revokeKeep": "Giữ dòng CV",
+                "revokeNoteRequired": "Ghi lý do trước khi thu hồi.",
+                "reviewerSubjectMissing": "Nhập đủ ID tài khoản 36 ký tự."
             },
             "verify": {
                 "pageTitle": "Xác minh kinh nghiệm",
@@ -1553,8 +1556,8 @@
                 }
             },
             "emptyTabTitle": "Không có mục nào ở trạng thái này",
-            "shown": "Công khai",
-            "shownHint": "Hiện trên hồ sơ",
+            "shown": "Hiện trên CV công khai",
+            "shownHint": "Tắt thì CV công khai không có dòng này.",
             "copyLink": "Sao chép liên kết",
             "copiedLink": "Đã sao chép",
             "confirm": {
@@ -1618,11 +1621,11 @@
             },
             "step": {
                 "run": "Cài StarCi Relay trên máy",
-                "runNote": "Cần Node.js 22 trở lên. Lệnh này cài một lần cho cả máy, các lần sau chỉ gõ starci-relay.",
+                "runNote": "Cần Node.js 22 trở lên, xem bằng node --version. Lệnh này cài một lần cho cả máy, các lần sau chỉ gõ starci-relay.",
                 "login": "Đăng nhập trên máy",
                 "loginNote": "Relay in ra mã 8 ký tự, mã chỉ có hiệu lực ít phút.",
                 "confirm": "Nhập mã ở đây",
-                "confirmNote": "Bấm Kết nối máy, nhập mã, kiểm tra tên máy rồi xác nhận."
+                "confirmNote": "Bấm Kết nối máy, nhập mã, kiểm tra tên máy rồi xác nhận. Trên máy, starci-relay status cho biết đã nối chưa."
             },
             "rule": {
                 "run": {
@@ -1645,7 +1648,9 @@
             "error": {
                 "codeNotFound": "Mã không đúng hoặc đã hết hạn. Chạy lại starci-relay login để lấy mã mới.",
                 "deviceLimit": "Bạn đã nối đủ số máy cho phép. Hãy thu hồi một máy rồi thử lại.",
-                "other": "Chưa xác nhận được; hãy thử lại."
+                "other": "Chưa xác nhận được; hãy thử lại.",
+                "revokeFailed": "Chưa thu hồi được {name}; hãy thử lại.",
+                "codeIncomplete": "Nhập đủ mã 8 ký tự đang hiện trên máy."
             },
             "connectNewTitle": "Kết nối máy mới",
             "previewName": "Tên máy",
@@ -1672,40 +1677,7 @@
             "devicesError": "Chưa tải được danh sách máy",
             "devicesErrorHint": "Kiểm tra mạng rồi thử lại.",
             "install": {
-                "title": "Cài StarCi Relay",
                 "errorsTitle": "Lỗi hay gặp",
-                "steps": {
-                    "prereq": {
-                        "title": "Kiểm tra Node.js",
-                        "command": "node --version",
-                        "note": "Cần v22 trở lên. Thấy bản thấp hơn thì cài bản mới ở nodejs.org rồi mở lại terminal."
-                    },
-                    "install": {
-                        "title": "Cài Relay một lần cho cả máy",
-                        "command": "npm i -g @starci/next-relay",
-                        "note": "Cài xong gõ starci-relay --version. Thấy số phiên bản là xong, các lần sau chỉ cần gõ starci-relay."
-                    },
-                    "login": {
-                        "title": "Nối máy với tài khoản",
-                        "command": "starci-relay login",
-                        "note": "Relay in mã 8 ký tự. Bấm Kết nối máy, nhập mã, xem đúng tên máy rồi xác nhận. Kiểm tra lại bằng starci-relay status."
-                    },
-                    "service": {
-                        "title": "Cho Relay tự chạy khi đăng nhập (không bắt buộc)",
-                        "command": "starci-relay install-service",
-                        "note": "Chỉ cần khi bạn muốn AI của mình nhờ máy chạy kịch bản mà không phải mở terminal. Lệnh chạy ở mức người dùng, không cần quyền admin. Relay chạy yêu cầu đã ký của StarCi mà không hỏi lại từng lần, nên chỉ bật trên máy của chính bạn. Tắt bằng starci-relay uninstall-service."
-                    },
-                    "update": {
-                        "title": "Cập nhật",
-                        "command": "npm i -g @starci/next-relay@latest",
-                        "note": "Chạy lại lệnh cài với @latest, rồi gõ starci-relay --version để xem bản mới."
-                    },
-                    "remove": {
-                        "title": "Gỡ",
-                        "command": "starci-relay uninstall-service\nnpm rm -g @starci/next-relay",
-                        "note": "Gỡ tự chạy trước, rồi gỡ gói. Muốn máy này biến khỏi tài khoản thì thu hồi nó ở danh sách Máy đã nối."
-                    }
-                },
                 "errors": {
                     "notFound": {
                         "title": "starci-relay: command not found",
@@ -1732,9 +1704,31 @@
             "guideLabel": "Hướng dẫn và giới hạn của StarCi Relay",
             "connectMoreTitle": "Kết nối thêm máy",
             "connectMoreSummary": "3 bước: cài, đăng nhập, nhập mã ở đây",
-            "installSummary": "{count} bước, cần Node.js 22 trở lên",
             "errorsSummary": "{count} lỗi và cách sửa",
-            "rulesSummary": "{allowed} việc được, {denied} việc không"
+            "rulesSummary": "{allowed} việc được, {denied} việc không",
+            "revokeTitle": "Thu hồi {name}?",
+            "revokeText": "StarCi Relay trên máy này ngừng chạy bài cho bạn ngay. Muốn dùng lại, bạn phải đăng nhập trên máy và nhập mã mới.",
+            "revokeConfirm": "Thu hồi máy",
+            "revokeKeep": "Giữ máy",
+            "tasks": {
+                "service": {
+                    "title": "Cho Relay tự chạy khi đăng nhập (không bắt buộc)",
+                    "command": "starci-relay install-service",
+                    "note": "Chỉ cần khi bạn muốn AI của mình nhờ máy chạy kịch bản mà không phải mở terminal. Lệnh chạy ở mức người dùng, không cần quyền admin. Relay chạy yêu cầu đã ký của StarCi mà không hỏi lại từng lần, nên chỉ bật trên máy của chính bạn. Tắt bằng starci-relay uninstall-service."
+                },
+                "update": {
+                    "title": "Cập nhật",
+                    "command": "npm i -g @starci/next-relay@latest",
+                    "note": "Chạy lại lệnh cài với @latest, rồi gõ starci-relay --version để xem bản mới."
+                },
+                "remove": {
+                    "title": "Gỡ",
+                    "command": "starci-relay uninstall-service\nnpm rm -g @starci/next-relay",
+                    "note": "Gỡ tự chạy trước, rồi gỡ gói. Muốn máy này biến khỏi tài khoản thì thu hồi nó ở danh sách Máy đã nối."
+                },
+                "title": "Quản lý StarCi Relay trên máy",
+                "summary": "Tự chạy khi đăng nhập, cập nhật, gỡ"
+            }
         },
         "connectAi": {
             "pageTitle": "Kết nối Claude / ChatGPT",
@@ -2160,7 +2154,6 @@
             },
             "edit": {
                 "title": "Sửa hồ sơ",
-                "meta": "Thay đổi chưa lưu",
                 "open": "Sửa hồ sơ",
                 "cancel": "Huỷ",
                 "save": "Lưu thay đổi",
@@ -2171,8 +2164,7 @@
                     "placeholder": "Chọn lộ trình"
                 },
                 "errorTitle": "Không tải được hồ sơ",
-                "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây.",
-                "clean": "Sửa ảnh, tên hiển thị và lộ trình mục tiêu"
+                "errorText": "Máy chủ chưa trả lời. Dữ liệu của bạn vẫn còn nguyên. Thử lại sau vài giây."
             },
             "crumb": {
                 "label": "Đường dẫn",
@@ -2350,7 +2342,7 @@
             "publicProfile": "Hồ sơ trên StarCi",
             "proof": "Luyện xong: {kinds}",
             "evidence": {
-                "ci-attested": "CI đã chứng thực",
+                "ci-attested": "CI được GitHub xác nhận",
                 "cli-scenario": "Kịch bản chạy qua CLI",
                 "server-probe": "Thăm dò máy chủ",
                 "proved-lesson": "Bài chứng minh khái niệm",

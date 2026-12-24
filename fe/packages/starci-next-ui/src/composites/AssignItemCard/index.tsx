@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Select, Stack, Text } from "@starci/grammar/common"
+import { Alert, Button, Dialog, Form, Select, Stack } from "@starci/grammar/common"
 import type { ReviewerAdminOutcome, ReviewerChoice } from "../AppointReviewerCard"
 
 /** The words of the reassign form. */
@@ -31,6 +31,9 @@ export type AssignItemCardProps = {
     readonly on: AssignItemCardPropsOn
 }
 
+/** The form the dialog's primary submits. */
+const FORM_ID = "assign-item-form"
+
 /** The teacher's reassign command under a pending item: a button that opens the choice of the teacher's queue or one active reviewer. */
 export const AssignItemCard = (props: AssignItemCardProps) => (
     <Stack gap="inline" align="start">
@@ -51,23 +54,23 @@ export const AssignItemCard = (props: AssignItemCardProps) => (
                     <Button variant="border" onPress={props.on.close}>
                         {props.labels.cancel}
                     </Button>
-                    <Button variant="primary" isPending={props.isWorking} onPress={props.on.submit}>
+                    <Button type="submit" form={FORM_ID} variant="primary" isPending={props.isWorking}>
                         {props.labels.submit}
                     </Button>
                 </>
             }
         >
-            <Stack gap="row">
+            <Form id={FORM_ID} label={props.labels.title} isPending={props.isWorking} onSubmit={props.on.submit}>
                 <Select
                     label={props.labels.reviewerLabel}
+                    description={props.labels.hint}
                     options={props.choices}
                     value={props.selected}
                     isLoading={props.isLoading}
                     onValueChange={(id) => props.on.select(id ?? "")}
                 />
-                <Text role="caption">{props.labels.hint}</Text>
                 {props.outcome === undefined ? null : <Alert tone={props.outcome.tone} title={props.outcome.text} />}
-            </Stack>
+            </Form>
         </Dialog>
     </Stack>
 )

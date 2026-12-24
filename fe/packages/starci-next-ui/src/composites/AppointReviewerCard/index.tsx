@@ -1,4 +1,4 @@
-import { Alert, Button, CheckboxGroup, Dialog, Input, NumberField, Stack } from "@starci/grammar/common"
+import { Alert, Button, CheckboxGroup, Dialog, Form, Input, NumberField } from "@starci/grammar/common"
 
 /** One choice of a reviewer form: an id and its words. */
 export type ReviewerChoice = { readonly id: string; readonly label: string }
@@ -38,12 +38,10 @@ export type AppointReviewerCardProps = {
     readonly labels: AppointReviewerLabels
     readonly parts: ReadonlyArray<ReviewerChoice>
     readonly value: AppointReviewerValue
-    /** Who the typed code stands for, said under the field before the appointment can be saved. */
+    /** Who the typed id stands for, said under the field before the appointment can be saved. */
     readonly preview: string | undefined
-    /** Why the typed code cannot be appointed, said on the field. */
+    /** Why the typed id cannot be appointed, said on the field: not whole when the teacher saves, or no account has it. */
     readonly problem: string | undefined
-    /** False until the field holds a whole code and its account is found. */
-    readonly canSubmit: boolean
     readonly isWorking: boolean
     readonly isOpen: boolean
     /** False where the empty notice of the list owns the command: only the dialog is drawn. */
@@ -51,6 +49,9 @@ export type AppointReviewerCardProps = {
     readonly outcome: ReviewerAdminOutcome | undefined
     readonly on: AppointReviewerCardPropsOn
 }
+
+/** The form the dialog's primary submits. */
+const FORM_ID = "appoint-reviewer-form"
 
 /** The appointment form, whose one primary saves it. */
 const AppointDialog = (props: Omit<AppointReviewerCardProps, "hasTrigger">) => (
@@ -66,17 +67,17 @@ const AppointDialog = (props: Omit<AppointReviewerCardProps, "hasTrigger">) => (
                     {props.labels.cancel}
                 </Button>
                 <Button
+                    type="submit"
+                    form={FORM_ID}
                     variant="primary"
                     isPending={props.isWorking}
-                    isDisabled={!props.canSubmit}
-                    onPress={props.on.submit}
                 >
                     {props.labels.submit}
                 </Button>
             </>
         }
     >
-        <Stack gap="row">
+        <Form id={FORM_ID} label={props.labels.title} isPending={props.isWorking} onSubmit={props.on.submit}>
             <Input
                 id="appoint-reviewer"
                 name="reviewerId"
@@ -101,7 +102,7 @@ const AppointDialog = (props: Omit<AppointReviewerCardProps, "hasTrigger">) => (
                 onValueChange={props.on.changeCapacity}
             />
             {props.outcome === undefined ? null : <Alert tone={props.outcome.tone} title={props.outcome.text} />}
-        </Stack>
+        </Form>
     </Dialog>
 )
 

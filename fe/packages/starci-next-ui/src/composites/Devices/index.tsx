@@ -6,14 +6,15 @@ import {
     Input,
     Section,
     Stack,
+    Text,
 } from "@starci/grammar/common"
 import type { DevicesPairBaseProps } from "./types"
 
 export type {
     DeviceRow,
-    DevicesInstallGuide,
     DevicesLabels,
     DevicesPairBaseProps,
+    DevicesRelayGuide,
     DevicesRule,
     DevicesSummaries,
 } from "./types"
@@ -41,7 +42,6 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
     const { labels, dialog } = props.props
     const alertDescription = dialog.isLimit ? labels.limitText : undefined
     const { plansHref } = props.props
-    const previewCaption = dialog.isLimit ? {} : { caption: labels.previewHint }
     return (
         <Dialog
             isOpen={dialog.isOpen}
@@ -60,8 +60,7 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                         <Button
                             variant="primary"
                             onPress={props.on.confirm}
-                            isDisabled={!dialog.canConfirm}
-                            isPending={dialog.isConfirming}
+                            isPending={dialog.isReading || dialog.isConfirming}
                         >
                             {dialog.isConfirming ? labels.confirming : labels.confirm}
                         </Button>
@@ -77,19 +76,22 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                     placeholder={labels.codePlaceholder}
                     value={dialog.code}
                     onValueChange={props.on.changeCode}
-                    isInvalid={dialog.isCodeUnknown}
-                    errorMessage={dialog.isCodeUnknown ? labels.codeUnknown : undefined}
+                    isInvalid={dialog.codeProblem !== undefined}
+                    errorMessage={dialog.codeProblem}
                 />
                 {dialog.preview === undefined ? null : (
-                    <Section ariaLabel={labels.dialogTitle} {...previewCaption}>
-                        <DescriptionList
-                            isDivided
-                            items={[
-                                { id: "name", term: labels.previewName, description: dialog.preview.name },
-                                { id: "system", term: labels.previewSystem, description: dialog.preview.system },
-                                { id: "expires", term: labels.previewExpires, description: dialog.preview.expires },
-                            ]}
-                        />
+                    <Section ariaLabel={labels.dialogTitle}>
+                        <Stack gap="inline">
+                            {dialog.isLimit ? null : <Text as="p">{labels.previewHint}</Text>}
+                            <DescriptionList
+                                isDivided
+                                items={[
+                                    { id: "name", term: labels.previewName, description: dialog.preview.name },
+                                    { id: "system", term: labels.previewSystem, description: dialog.preview.system },
+                                    { id: "expires", term: labels.previewExpires, description: dialog.preview.expires },
+                                ]}
+                            />
+                        </Stack>
                     </Section>
                 )}
                 {dialog.notice === "" ? null : (

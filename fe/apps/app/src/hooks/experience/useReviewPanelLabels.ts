@@ -22,5 +22,8 @@ export const useReviewPanelLabels = (): ReviewPanelLabels => {
         detailsLabel: t("detailsLabel"),
         revokeLabel: t("revokeLabel"),
         revoke: t("revoke"),
+        revokeTitle: (who) => t("revokeTitle", { who }),
+        revokeText: (who) => t("revokeText", { who }),
+        revokeKeep: t("revokeKeep"),
     }
 }

@@ -5,6 +5,7 @@ import {
     Cluster,
     CopyField,
     FileDropzone,
+    Form,
     Input,
     Page,
     Section,
@@ -105,7 +106,7 @@ const AvatarSection = (props: ProfileEditBaseProps) => {
                         />
                         {identity.avatarUrl === null ? null : (
                             <Button
-                                variant="border"
+                                variant="danger"
                                 isPending={isRemoving}
                                 isDisabled={isUploading}
                                 onPress={props.on.askRemove}
@@ -120,6 +121,54 @@ const AvatarSection = (props: ProfileEditBaseProps) => {
     )
 }
 
+/** What the form of the learner's name and target path needs beyond the page. */
+type IdentityFormProps = ProfileEditBaseProps & {
+    readonly identity: typeof IDENTITY_PLACEHOLDER
+    readonly isLoading: boolean
+}
+
+/** The learner's name and target path; Enter in the name saves like the page's own command. */
+const IdentityForm = (props: IdentityFormProps) => {
+    const { labels, slotLabels } = props.props
+    return (
+        <Form
+            label={labels.identityTitle}
+            isPending={props.props.isSaving}
+            onSubmit={() => {
+                if (props.props.canSave) props.on.save()
+            }}
+        >
+            <Input
+                id="profile-display-name"
+                name="displayName"
+                label={labels.nameLabel}
+                placeholder={labels.namePlaceholder}
+                description={`${props.identity.nameCount} · ${labels.nameHint}`}
+                value={props.identity.nameValue}
+                onValueChange={props.on.changeName}
+            />
+            <SlotView
+                forbidden="hide"
+                slot={props.props.goal.options}
+                placeholder={GOAL_PLACEHOLDER}
+                labels={slotLabels}
+                onRetry={props.on.retry}
+                render={(options, isGoalLoading) => (
+                    <Select
+                        label={props.props.goal.label}
+                        description={props.props.goal.hint}
+                        placeholder={props.props.goal.placeholder}
+                        options={options}
+                        value={props.props.goal.value}
+                        onValueChange={props.on.changeGoal}
+                        isLoading={props.isLoading || isGoalLoading}
+                    />
+                )}
+            />
+        </Form>
+    )
+}
+
 const NameSection = (props: ProfileEditBaseProps) => {
     const { labels, slotLabels } = props.props
     return (
@@ -131,35 +180,7 @@ const NameSection = (props: ProfileEditBaseProps) => {
             onRetry={props.on.retry}
             render={(identity, isLoading) => (
                 <Section title={labels.identityTitle} headingLevel={2} isLoading={isLoading}>
-                    <Stack gap="inline">
-                        <Input
-                            id="profile-display-name"
-                            name="displayName"
-                            label={labels.nameLabel}
-                            placeholder={labels.namePlaceholder}
-                            description={`${identity.nameCount} · ${labels.nameHint}`}
-                            value={identity.nameValue}
-                            onValueChange={props.on.changeName}
-                        />
-                        <SlotView
-                            forbidden="hide"
-                            slot={props.props.goal.options}
-                            placeholder={GOAL_PLACEHOLDER}
-                            labels={slotLabels}
-                            onRetry={props.on.retry}
-                            render={(options, isGoalLoading) => (
-                                <Select
-                                    label={props.props.goal.label}
-                                    description={props.props.goal.hint}
-                                    placeholder={props.props.goal.placeholder}
-                                    options={options}
-                                    value={props.props.goal.value}
-                                    onValueChange={props.on.changeGoal}
-                                    isLoading={isLoading || isGoalLoading}
-                                />
-                            )}
-                        />
-                    </Stack>
+                    <IdentityForm {...props} identity={identity} isLoading={isLoading} />
                 </Section>
             )}
         />
@@ -231,7 +252,7 @@ export const ProfileEditBase = (props: ProfileEditBaseProps) => {
             header={{
                 title: labels.editTitle,
                 titleScale: "standard",
-                meta: labels.editMeta,
+                ...(labels.editMeta === undefined ? {} : { meta: labels.editMeta }),
                 breadcrumbs: {
                     label: labels.crumbLabel,
                     items: [

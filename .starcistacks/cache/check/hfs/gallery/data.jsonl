@@ -39,9 +39,11 @@
 {"data":{},"findings":[],"hash":"7a32feba7049b5b3fba7897c334b3d4e587f841107a770f2a0a9eee4be72eca5","path":"gallery/data/career/review-item-missing-shape.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"7a32feba7049b5b3fba7897c334b3d4e587f841107a770f2a0a9eee4be72eca5","path":"gallery/data/career/review-item-missing.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"6bbedda48492dab4b272a22a1e2eb2f8ca1e5bceb54f8c7361e5749843fddee7","path":"gallery/data/career/review-item-pending.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b6014a6df725957b4883af8f443d50f7a897251fbfb6a6e95cfdfbf0956523a4","path":"gallery/data/career/review-item-revoke-confirm.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0c4ebc7a0741deb93b410151d7bd19e06e7166f3c9fea8573f61c22c2fd02c54","path":"gallery/data/career/review-item-verified.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"600d5f042ec49bf0b0d5487985f1effc31e59ea0ce088a4dec95f3d8a6ae509d","path":"gallery/data/career/review-queue-appoint-form.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5adce57d4fda62ed294b02ef0da218f481bccdec61090a3e2155891a6a03a0e8","path":"gallery/data/career/review-queue-assign-form.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"04a5140e5b57b67793351fbbfd974bc0e106a87deab80c84eef7db3bab861df8","path":"gallery/data/career/review-queue-end-reviewer-confirm.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"8f1a31766170123ccdfefe651fcfe0281e3746663c970018518ac57a32cee02a","path":"gallery/data/career/review-queue-forbidden.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"cd134749f595d69817f527778313fac050929e574858f12c683d648a4a4c3ffe","path":"gallery/data/career/review-queue-no-reviewer.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c9f949ee143da86305adfdecc407dc40e708048c3ced33f4a22b1bcc7574f9e1","path":"gallery/data/career/review-queue-nothing.json","step":"file-rules"}
@@ -82,6 +84,7 @@
 {"data":{},"findings":[],"hash":"9fe4dd056516d6b3a740c99c3f8254a7498a69078d0786d2dfbb5d5963b4caa2","path":"gallery/data/devices/devices-pair-connect-preview.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"14a39929a2dd89f8741dff40f701cbf0a2d2fe73e3940bfd46f52e54e2f58198","path":"gallery/data/devices/devices-pair-devices.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5b478a941d1e15c819f1acbf740b67e7b6bab3f91d4e43a95a2458c002c86047","path":"gallery/data/devices/devices-pair-no-device.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"d564285a09f3747e83852664eeb513d1e12e8a3bcdd2ca87d5fde8b9fb5af41d","path":"gallery/data/devices/devices-pair-revoke-confirm.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"cf85872dd32998768f1648b44ce68bd845d51012b4c0ce63396546779345e2be","path":"gallery/data/essentials/course-architecture-architecture.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"db960dc8c898808456b3ce09ef6c5a4e1b123a23755a837d724c27dad9a3d9a1","path":"gallery/data/essentials/course-audit-audit.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1bf803266751d1ce04a056023677400493af2f67d9131d70699efab78fc7f004","path":"gallery/data/essentials/course-case-loop-loop-failing.json","step":"file-rules"}
