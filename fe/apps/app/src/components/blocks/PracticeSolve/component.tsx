@@ -57,6 +57,10 @@ const HeaderActions = (props: HeaderActionsProps) => {
     )
 }
 
+/** The submissions tab with nothing in it: its notice holds the one command, writing the first submission, so the header offers none. */
+const isWithoutSubmission = (state: PracticeSolveBaseProps["props"]["state"]): boolean =>
+    state.tab === "submissions" && state.submissionsStatus === "ready" && state.submissions.length === 0
+
 const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageHeaderContent => {
     const { labels, state, catalogHref } = props.props
     return {
@@ -71,7 +75,7 @@ const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageH
                 { id: "problem", label: view.title },
             ],
         },
-        actions: <HeaderActions screen={props} view={view} />,
+        ...(isWithoutSubmission(state) ? {} : { actions: <HeaderActions screen={props} view={view} /> }),
         tabs: {
             label: labels.tabsLabel,
             selectedKey: state.tab,

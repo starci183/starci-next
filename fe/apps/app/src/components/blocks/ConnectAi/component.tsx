@@ -3,6 +3,7 @@ import {
     Alert,
     AlertDialog,
     Button,
+    Cluster,
     CopyField,
     DescriptionList,
     Dialog,
@@ -40,16 +41,15 @@ const tokenRowOf = (token: ConnectAiToken, props: ConnectAiBaseProps): ListRowDa
     },
 })
 
-/** The token just created, shown once: it stays until the learner says it is saved. */
+/** The token just created, shown once: it stays until the learner says it is saved, which is the page's main command meanwhile. */
 const CreatedToken = (props: ConnectAiBaseProps) => {
     const view = props.props
     return view.createdSecret === undefined ? null : (
-        <Alert
-            tone="cautionary"
-            title={view.labels.createdTitle}
-            description={view.labels.createdHint}
-            action={{ label: view.labels.dismiss, onAction: props.on.dismissCreated }}
-            form={
+        <Section title={view.labels.createdTitle} headingLevel={2}>
+            <Stack gap="inline">
+                <Text role="body" tone="muted">
+                    {view.labels.createdHint}
+                </Text>
                 <CopyField
                     label={view.labels.createdTitle}
                     isLabelHidden
@@ -58,8 +58,13 @@ const CreatedToken = (props: ConnectAiBaseProps) => {
                     copiedLabel={view.labels.copied}
                     copyErrorLabel={view.labels.copyFailed}
                 />
-            }
-        />
+                <Cluster gap="identity">
+                    <Button variant="primary" onPress={props.on.dismissCreated}>
+                        {view.labels.dismiss}
+                    </Button>
+                </Cluster>
+            </Stack>
+        </Section>
     )
 }
 
@@ -226,6 +231,21 @@ const Support = (props: ConnectAiBaseProps) => {
     )
 }
 
+/** The page command: the main one, but second while a new token waits to be saved. */
+const CreateButton = (props: ConnectAiBaseProps) => {
+    const { createdSecret, labels } = props.props
+    const open = (): void => props.on.openCreate(true)
+    return createdSecret === undefined ? (
+        <Button variant="primary" startGlyph="plus" onPress={open}>
+            {labels.create}
+        </Button>
+    ) : (
+        <Button variant="border" onPress={open}>
+            {labels.create}
+        </Button>
+    )
+}
+
 /**
  * The connect screen, one column: a new token first while it shows, the address, the tokens, then the setup steps and the
  * limits of the AI folded. Making a token is the page command; an empty list holds it itself.
@@ -240,15 +260,7 @@ export const ConnectAiBase = (props: ConnectAiBaseProps) => {
                 breadcrumbs: "root",
                 title: view.labels.pageHeading,
                 meta: view.labels.pageSub,
-                ...(hasNoToken
-                    ? {}
-                    : {
-                          actions: (
-                              <Button variant="primary" startGlyph="plus" onPress={() => props.on.openCreate(true)}>
-                                  {view.labels.create}
-                              </Button>
-                          ),
-                      }),
+                ...(hasNoToken ? {} : { actions: <CreateButton {...props} /> }),
             }}
         >
             <Stack gap="region">
