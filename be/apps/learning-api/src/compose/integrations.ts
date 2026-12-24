@@ -19,7 +19,7 @@ export const integrationsModules = (
     options: LearningApiOptions,
     verifyAccessToken: VerifyAccessToken,
 ): Array<DynamicModule> => [
-    CareerApiGatewayModule.register({ isGlobal: true, graphqlUrl: options.careerGraphqlUrl }),
+    CareerApiGatewayModule.register({ ...options.careerApi, isGlobal: true }),
     AuthVerificationModule.register({
         isGlobal: true,
         verifyAccessToken,

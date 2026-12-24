@@ -8,6 +8,8 @@ import { parseProjectConfig } from "@modules/domain/project"
 import { parseRelayConfig } from "@modules/domain/relay"
 import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
+import { parseIdentityApiConfig } from "@modules/integrations/identity-api"
+import { parseLearningApiConfig } from "@modules/integrations/learning-api"
 import { parseProbeConfig } from "@modules/integrations/probe"
 
 /** Offline JWT verification settings against the identity service's JWKS endpoint. */
@@ -18,8 +20,6 @@ export interface CareerApiJwksConfig {
     readonly audience: string
     /** Identity service JWKS document URL. */
     readonly jwksUri: string
-    /** The GraphQL address of the same identity service, where the signer doors read the caller's roles. */
-    readonly identityGraphqlUrl: string
     /** Admits `http:` JWKS addresses for cluster-internal or local development services. */
     readonly allowInsecureHttp: boolean
 }
@@ -52,8 +52,10 @@ export interface CareerApiEnv {
     readonly realtime: ReturnType<typeof parseRealtimeConfig>
     /** The object storage the relay reads the harness and lesson tarballs from, by their SHA-256. */
     readonly objectStorage: ReturnType<typeof parseObjectStorageConfig>
-    /** The GraphQL address of learning-api, which answers whether a learner finished the cases of a lab. */
-    readonly learningGraphqlUrl: string
+    /** The address of identity-api, where the signer doors read the caller's roles. */
+    readonly identityApi: ReturnType<typeof parseIdentityApiConfig>
+    /** The address of learning-api, which answers whether a learner finished the cases of a lab. */
+    readonly learningApi: ReturnType<typeof parseLearningApiConfig>
 }
 
 /** Reads the career-api environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
@@ -71,8 +73,6 @@ export const readCareerApiEnv = (env: EnvSource): CareerApiEnv => {
             issuer,
             audience: env.optional("AUTH_JWT_AUDIENCE") ?? issuer,
             jwksUri,
-            // The service that serves the keys is identity-api itself; this path reaches it directly and through the ingress.
-            identityGraphqlUrl: new URL("/graphql/identity", jwksUri).href,
             allowInsecureHttp: jwksUri.startsWith("http://"),
         },
         aiGateway: parseAiGatewayConfig(env),
@@ -82,7 +82,7 @@ export const readCareerApiEnv = (env: EnvSource): CareerApiEnv => {
         relay: parseRelayConfig(env, httpSecurity.allowedOrigins[0] ?? ""),
         realtime: parseRealtimeConfig(env),
         objectStorage: parseObjectStorageConfig(env),
-        // The issuer is the public origin whose ingress routes every service; a deployment may name the origin inside the cluster.
-        learningGraphqlUrl: new URL("/graphql/learning", env.optional("LEARNING_API_URL") ?? issuer).href,
+        identityApi: parseIdentityApiConfig(env),
+        learningApi: parseLearningApiConfig(env),
     }
 }

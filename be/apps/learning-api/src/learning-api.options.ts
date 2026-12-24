@@ -34,6 +34,6 @@ export interface LearningApiOptions {
     readonly incident: LearningApiEnv["incident"]
     /** Optional GitHub OIDC audience override for harness CI bindings. */
     readonly harness: LearningApiEnv["harness"]
-    /** The GraphQL address of career-api. */
-    readonly careerGraphqlUrl: LearningApiEnv["careerGraphqlUrl"]
+    /** The address of career-api. */
+    readonly careerApi: LearningApiEnv["careerApi"]
 }

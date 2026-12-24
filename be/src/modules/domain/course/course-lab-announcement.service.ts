@@ -120,15 +120,10 @@ export class CourseLabAnnouncementService implements SeedFollowUp {
         hash: string | null,
     ): Promise<void> {
         const { courseId, lessonId, revision, isFree, lab } = payload
-        await manager.save(
+        await manager.upsert(
             CourseLabAnnouncementEntity,
-            Object.assign(new CourseLabAnnouncementEntity(), {
-                courseId,
-                lessonId,
-                revision,
-                contentHash: hash,
-                announcedAt: this.clock.now(),
-            }),
+            { courseId, lessonId, revision, contentHash: hash, announcedAt: this.clock.now() },
+            ["courseId", "lessonId"],
         )
         const dedupeKey = `course-lab:${courseId}:${lessonId}:${revision}`
         const event = CourseLabPublishedEvent.create({ courseId, lessonId, revision, isFree, lab }, dedupeKey)

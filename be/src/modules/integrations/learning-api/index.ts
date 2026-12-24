@@ -1,3 +1,4 @@
+export { parseLearningApiConfig } from "./learning-api.config"
 export { LearningApiGatewayModule } from "./learning-api.module"
 export { LEARNING_API_GATEWAY, InjectLearningApiGateway } from "./learning-api.decorators"
 export type { LearningApiGateway } from "./learning-api.port"

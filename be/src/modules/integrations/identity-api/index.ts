@@ -1,3 +1,4 @@
+export { parseIdentityApiConfig } from "./identity-api.config"
 export { IdentityApiGatewayModule } from "./identity-api.module"
 export { IDENTITY_API_GATEWAY, InjectIdentityApiGateway } from "./identity-api.decorators"
 export type { IdentityApiGateway } from "./identity-api.port"

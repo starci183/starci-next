@@ -1,3 +1,4 @@
+export { parseCareerApiConfig } from "./career-api.config"
 export { CareerApiGatewayModule } from "./career-api.module"
 export { CAREER_API_GATEWAY, InjectCareerApiGateway } from "./career-api.decorators"
 export type { CareerApiGateway } from "./career-api.port"

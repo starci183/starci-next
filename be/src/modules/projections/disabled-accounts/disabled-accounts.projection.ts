@@ -32,16 +32,17 @@ export abstract class DisabledAccountsProjection implements DisabledAccountsPort
             await advisoryXactLock(manager, `disabled-account:${accountId}`)
             const held = await manager.findOne(DisabledAccountsProjectionEntity, { where: { accountId } })
             if (held !== null && held.revision >= revision) return
-            await manager.save(
+            await manager.upsert(
                 DisabledAccountsProjectionEntity,
-                Object.assign(new DisabledAccountsProjectionEntity(), {
+                {
                     accountId,
                     revision,
                     disabled,
                     disabledUntil: disabledUntil === null ? null : new Date(disabledUntil),
                     sourceEventId: params.sourceEventId,
                     updatedAt: this.clock.now(),
-                }),
+                },
+                ["accountId"],
             )
         })
     }

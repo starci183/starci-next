@@ -31,8 +31,8 @@ import type { CareerApiOptions } from "../career-api.options"
  * storage the relay reads the harness and lesson tarballs from.
  */
 export const integrationsModules = (options: CareerApiOptions): Array<DynamicModule> => [
-    IdentityApiGatewayModule.register({ isGlobal: true, graphqlUrl: options.jwks.identityGraphqlUrl }),
-    LearningApiGatewayModule.register({ isGlobal: true, graphqlUrl: options.learningGraphqlUrl }),
+    IdentityApiGatewayModule.register({ ...options.identityApi, isGlobal: true }),
+    LearningApiGatewayModule.register({ ...options.learningApi, isGlobal: true }),
     AuthVerificationModule.register({
         isGlobal: true,
         verifyAccessToken: createJwksVerifier(options.jwks, PassportErrorCode.AccessTokenInvalid),

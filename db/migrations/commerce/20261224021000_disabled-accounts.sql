@@ -1,13 +1,14 @@
 -- This database's own copy of the accounts identity announced as disabled (`identity.account-disabled`): the guard and the token lookups read
 -- it on every request. A row is kept when the account stands again, so an older announcement that arrives late cannot disable it.
 create table commerce.disabled_account_projections (
+    id uuid primary key default gen_random_uuid(),
     account_id uuid not null,
     revision integer not null,
     disabled boolean not null,
     disabled_until timestamptz,
     source_event_id uuid not null,
     updated_at timestamptz not null,
-    constraint disabled_account_projections_pkey primary key (account_id),
+    constraint disabled_account_projections_natural_key unique (account_id),
     constraint ck_disabled_account_projections_revision check (revision > 0)
 );
 

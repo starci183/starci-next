@@ -7,6 +7,7 @@ import { parseIncidentConfig } from "@modules/domain/incident"
 import { parseMcpConfig } from "@modules/domain/mcp"
 import { parsePracticeConfig } from "@modules/domain/practice"
 import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
+import { parseCareerApiConfig } from "@modules/integrations/career-api"
 import { parseJudge0Config } from "@modules/integrations/judge0"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 
@@ -56,8 +57,8 @@ export interface LearningApiEnv {
     readonly incident: ReturnType<typeof parseIncidentConfig>
     /** Optional GitHub OIDC audience override for harness CI bindings. */
     readonly harness: LearningApiHarnessConfig
-    /** The GraphQL address of career-api, which answers whose device token a relay door was given. */
-    readonly careerGraphqlUrl: string
+    /** The address of career-api, which answers whose device token a relay door was given. */
+    readonly careerApi: ReturnType<typeof parseCareerApiConfig>
 }
 
 /** Reads the learning-api environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
@@ -84,8 +85,7 @@ export const readLearningApiEnv = (env: EnvSource): LearningApiEnv => {
         practice: parsePracticeConfig(env),
         mcp: parseMcpConfig(env),
         incident: parseIncidentConfig(env),
-        // The issuer is the public origin whose ingress routes every service; a deployment may name the origin inside the cluster.
-        careerGraphqlUrl: new URL("/graphql/career", env.optional("CAREER_API_URL") ?? issuer).href,
+        careerApi: parseCareerApiConfig(env),
         harness: ciOidcAudience === undefined ? {} : { ciOidcAudience },
     }
 }

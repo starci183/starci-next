@@ -50,9 +50,9 @@ const build = async ({ binding, providers }: Binding) => {
     fakeTransaction(em)
     const rows: Array<DisabledAccountsProjectionEntity> = []
     em.findOne.mockImplementation(() => Promise.resolve(rows.at(-1) ?? null))
-    em.save.mockImplementation((_entity: unknown, row: unknown) => {
-        if (row instanceof DisabledAccountsProjectionEntity) rows.push(row)
-        return Promise.resolve(row)
+    em.upsert.mockImplementation((entity: unknown, row: unknown) => {
+        if (entity === DisabledAccountsProjectionEntity) rows.push(Object.assign(new DisabledAccountsProjectionEntity(), row))
+        return Promise.resolve({ identifiers: [], generatedMaps: [], raw: [] })
     })
     const clock = new FakeClock(NOW)
     const moduleRef = await Test.createTestingModule({

@@ -51,9 +51,12 @@ const build = async () => {
     em.findOne.mockImplementation(() =>
         Promise.resolve(Object.assign(new CourseConceptGraphEntity(), { record: live.graph })),
     )
-    em.save.mockImplementation((_entity: unknown, row: unknown) => {
-        if (row instanceof CourseLabAnnouncementEntity) announcements.set(row.lessonId, row)
-        return Promise.resolve(row)
+    em.upsert.mockImplementation((entity: unknown, row: unknown) => {
+        if (entity === CourseLabAnnouncementEntity) {
+            const announcement = Object.assign(new CourseLabAnnouncementEntity(), row)
+            announcements.set(announcement.lessonId, announcement)
+        }
+        return Promise.resolve({ identifiers: [], generatedMaps: [], raw: [] })
     })
     const bus = mock<MessageBus>()
     bus.publish.mockResolvedValue(undefined)
