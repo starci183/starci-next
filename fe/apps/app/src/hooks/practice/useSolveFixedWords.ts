@@ -23,6 +23,10 @@ export type PracticeSolveLabels = CodeCopyWords & {
     readonly code: string
     readonly judgeNote: string
     readonly reset: string
+    readonly resetTitle: string
+    readonly resetText: string
+    readonly resetConfirm: string
+    readonly resetKeep: string
     readonly examples: string
     readonly input: string
     readonly output: string
@@ -84,6 +88,10 @@ const solveLabelsOf = (
     code: t("code"),
     judgeNote: t("judgeNote"),
     reset: t("reset"),
+    resetTitle: t("resetTitle"),
+    resetText: t("resetText"),
+    resetConfirm: t("resetConfirm"),
+    resetKeep: t("resetKeep"),
     examples: t("examples"),
     input: t("input"),
     output: t("output"),

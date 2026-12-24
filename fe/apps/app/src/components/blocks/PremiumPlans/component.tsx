@@ -127,7 +127,7 @@ const Choices = (props: ChoicesProps) => {
                         label: (
                             <Stack gap="identity">
                                 <Text role="label.item">{`${plan.name} · ${plan.priceText}`}</Text>
-                                {plan.tag === undefined ? null : <Badge tone="success">{plan.tag}</Badge>}
+                                {plan.tag === undefined ? null : <Badge>{plan.tag}</Badge>}
                             </Stack>
                         ),
                         description: plan.note,

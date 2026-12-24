@@ -1,3 +1,4 @@
+import type { SyntheticEvent } from "react"
 import { Alert, Button, Cluster, SocialSignIn, Stack, Text, TextAction } from "@starci/grammar/common"
 import type { AuthNoticeView } from "@/modules/types"
 import { AuthCardHeading, AuthDetailsForm, AuthSentSteps, type AuthDetailsLabels } from "@starci-next/ui"
@@ -65,13 +66,14 @@ export interface AuthPanelData {
     readonly emailError: string | undefined
     readonly passwordError: string | undefined
     readonly confirmError: string | undefined
+    readonly termsError: string | undefined
     readonly promptQuestion: string
     readonly promptAction: string
 }
 
 /** Actions handled by {@link AuthPanelBase}. */
 export interface AuthPanelHandlers {
-    readonly submitDetails: (input: FormData) => void
+    readonly submitDetails: (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
     readonly resend: () => void
     readonly anotherEmail: () => void
     readonly forgot: () => void
@@ -157,6 +159,7 @@ const Body = (props: AuthPanelBaseProps) => {
                     emailError={props.props.emailError}
                     passwordError={props.props.passwordError}
                     confirmError={props.props.confirmError}
+                    termsError={props.props.termsError}
                     onSubmit={props.on.submitDetails}
                     passwordCount={props.props.passwordCount}
                     onPasswordChange={props.on.password}

@@ -100,7 +100,6 @@ const detailsLabelsOf = (state: AuthState, t: Translator): AuthPanelBaseProps["p
         hide: t("field.hide"),
         terms: t("field.terms"),
         forgotLink: t("forgotLink"),
-        termsRequired: t("field.termsRequired"),
         submit: copy.submit,
     }
 }
@@ -158,7 +157,7 @@ export const AuthPanel = (props: AuthPanelProps) => {
             props={{
                 ...heading,
                 isEmbedded: props.presentation === "modal",
-                ...fieldErrorsOf(state, t),
+                ...fieldErrorsOf(state, isTermsAccepted, t),
                 notice: noticeOf(state, t),
                 hasSocial: socialProvidersOf().length > 0 && state.step === "details" && state.mode !== "forgot",
                 social: socialLabelsOf(state, t),
