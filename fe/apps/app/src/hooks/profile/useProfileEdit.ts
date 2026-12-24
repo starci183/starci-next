@@ -81,7 +81,7 @@ const identityViewOf = (data: ProfileIdentityData, draft: string | undefined, em
         nameValue: name,
         email,
         avatarUrl: data.avatarUrl,
-        avatarName: email,
+        avatarName: data.displayName ?? email,
         goalTitle,
         canSaveName: draft !== undefined && draft !== (data.displayName ?? ""),
         isNew: false,
@@ -129,7 +129,7 @@ export const useProfileEdit = (): ProfileEditState => {
         pageTitle: t("edit.title"),
         labels: {
             ...labelsOf(t, profileIssueWordsOf(t, identity.issue, limits), limits.maxBytes),
-            editMeta: identity.draft !== undefined || goalDraft !== undefined ? t("edit.unsaved") : t("edit.clean"),
+            editMeta: identity.draft !== undefined || goalDraft !== undefined ? t("edit.unsaved") : undefined,
         },
         accept: limits.contentTypes.join(","),
         slotLabels: useSlotLabels()(t("cv.emptyWays"), { title: t("edit.errorTitle"), text: t("edit.errorText") }),

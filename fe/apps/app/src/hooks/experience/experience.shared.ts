@@ -175,18 +175,15 @@ export const experienceClaimsOf = (
             isBusy: claimBusy === pattern.patternId,
         }))
 
-/** The event line: the facts no tab says. The verified count stays beside the hiring gate it is short of; past the gate it shows only when no tab number says it. */
-export const experienceEventLineOf = (
-    read: MyExperienceView,
-    onTab: number,
-    copy: ExperienceListCopy,
-): string | undefined => {
-    const verified = read.items.filter((item) => item.state === "verified").length
-    const pending = read.items.filter((item) => item.state === "pending-review").length
-    const facts = [
-        verified >= read.hiringMinVerified && onTab === verified ? "" : copy.verifiedCount(verified),
-        pending > 0 ? copy.pendingCount(pending) : "",
-        verified < read.hiringMinVerified ? copy.hiringGate(read.hiringMinVerified) : "",
-    ]
-    return facts.filter((fact) => fact !== "").join(" · ") || undefined
-}
+/** The line under the page title: the hiring gate while the learner is short of it. How many items stand in each state is on the tabs. */
+export const experienceEventLineOf = (read: MyExperienceView, copy: ExperienceListCopy): string | undefined =>
+    read.items.filter((item) => item.state === "verified").length < read.hiringMinVerified
+        ? copy.hiringGate(read.hiringMinVerified)
+        : undefined
+
+/** The source a pattern to claim belongs to, whichever state tab is open. */
+const CLAIM_SOURCE: ExperienceSource = "practice"
+
+/** The claims a tab and a source show: a pattern to claim is a row with no state yet, so it stands under "all" and its own source, and under no state tab. */
+export const claimsIn = <T>(claims: ReadonlyArray<T>, tab: string, source: string): ReadonlyArray<T> =>
+    tab === "all" && (source === "all" || source === CLAIM_SOURCE) ? claims : []

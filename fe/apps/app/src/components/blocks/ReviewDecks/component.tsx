@@ -1,6 +1,5 @@
 import {
     Alert,
-    Cluster,
     EmptyNotice,
     Page,
     Section,
@@ -24,11 +23,6 @@ interface ReviewDeckRow {
     readonly href: string
 }
 
-interface ReviewDecksNote {
-    readonly text: string
-    readonly title: string
-    readonly tone: "negative" | "affirmative"
-}
 
 type ReviewDecksLabels = Readonly<
     Record<
@@ -41,7 +35,6 @@ type ReviewDecksLabels = Readonly<
         | "scrollNext"
         | "add"
         | "remove"
-        | "undo"
         | "emptyAdded"
         | "emptyAddedText"
         | "emptyAddedAction"
@@ -81,7 +74,8 @@ interface ReviewDecksData {
     readonly filterOptions: ReadonlyArray<ReviewDecksFilterOption>
     readonly track: string
     readonly trackOptions: ReadonlyArray<ReviewDecksTrackOption>
-    readonly note: ReviewDecksNote | null
+    /** Why the last add or removal did not go through, in words. */
+    readonly changeIssue: string | undefined
     readonly decksHref: string
 }
 
@@ -90,7 +84,6 @@ interface ReviewDecksHandlers {
     readonly setFilter: (value: string) => void
     readonly setTrack: (value: string) => void
     readonly toggle: (id: string) => void
-    readonly undo: () => void
     readonly showAll: () => void
 }
 
@@ -119,20 +112,6 @@ const rowOf = (deck: ReviewDeckRow, props: ReviewDecksBaseProps): ListRowData =>
     actionPlacement: "end",
 })
 
-const Note = (props: ReviewDecksBaseProps) => {
-    const { note, labels } = props.props
-    if (note === null) return null
-    return note.tone === "negative" ? (
-        <Alert tone="negative" title={note.title} />
-    ) : (
-        <Alert
-            tone="affirmative"
-            title={note.title}
-            description={note.text}
-            action={{ label: labels.undo, onAction: props.on.undo }}
-        />
-    )
-}
 
 /** What stands where the decks would: each cause has its own words and its one way on. */
 const emptyOf = (props: ReviewDecksBaseProps) => {
@@ -167,7 +146,7 @@ const DeckList = (props: DeckListProps) => {
             ariaLabel={labels.listTitle}
             isLoading={props.isLoading}
             filter={
-                <Cluster gap="inline" wrap justify="between" align="center">
+                <>
                     <Tabs
                         kind="filter"
                         label={labels.filterLabel}
@@ -185,7 +164,7 @@ const DeckList = (props: DeckListProps) => {
                         value={track}
                         onValueChange={(next) => props.on.setTrack(next ?? "all")}
                     />
-                </Cluster>
+                </>
             }
             items={props.rows.map((row) => rowOf(row, props))}
             empty={emptyOf(props)}
@@ -193,7 +172,7 @@ const DeckList = (props: DeckListProps) => {
     )
 }
 
-/** Draws the decks list with filter chips, track chips, and per-row add/remove controls. */
+/** Draws the decks list with its filter row (the state tabs, then the track) and the add or remove of each row; what an add did is a toast. */
 export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
     const { header, labels } = props.props
     const pageHeader: PageHeaderContent = {
@@ -221,7 +200,9 @@ export const ReviewDecksBase = (props: ReviewDecksBaseProps) => {
                 onRetry={props.on.retry}
                 render={(rows, loading) => (
                     <Stack gap="section">
-                        <Note {...props} />
+                        {props.props.changeIssue === undefined ? null : (
+                            <Alert tone="negative" title={props.props.changeIssue} />
+                        )}
                         <DeckList {...props} rows={rows} isLoading={loading} />
                     </Stack>
                 )}

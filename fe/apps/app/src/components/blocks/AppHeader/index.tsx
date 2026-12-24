@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react"
 import { useViewerPlan } from "@/hooks/plan"
 import { useSession, useSignOut } from "@/hooks/auth"
 import { useLocaleSwitch } from "@/hooks/locale"
+import { useViewerName } from "@/hooks/profile"
 import { useThemeSwitch } from "@/hooks/theme"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { APP_ROUTES, signInSearch } from "@/modules/routes"
@@ -50,6 +51,7 @@ export const AppHeader = (props: AppHeaderProps) => {
     const theme = useThemeSwitch()
     const router = navigation.useRouter()
     const plan = useViewerPlan()
+    const viewerName = useViewerName()
     const t = useTranslations("app.shell")
     const out = useTranslations("app.signOut")
     const { pending, signOut } = useSignOut()
@@ -70,7 +72,7 @@ export const AppHeader = (props: AppHeaderProps) => {
                     options: language.options,
                 },
                 theme: { label: theme.label, isDark: theme.isDark },
-                accountName: session.session?.email ?? t("account"),
+                accountName: viewerName ?? t("account"),
                 accountLabel: t("account"),
                 identity: {
                     title: session.session?.email ?? t("account"),

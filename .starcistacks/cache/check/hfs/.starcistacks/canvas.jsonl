@@ -103,5 +103,5 @@
 {"data":{},"findings":[],"hash":"1aa006eed5daa468a3bb1d4c7563c024fd4836b85a96de89ef0435955b9910aa","path":".starcistacks/canvas/pages/54-guest-harness.html","step":"file-rules"}
 {"data":{},"findings":[],"hash":"c8e256ff0d79fee46b5dfa0a3ba746a2e963e79e96df506d8d659b58c246f4d1","path":".starcistacks/canvas/pages/55-guest-header-menu.html","step":"file-rules"}
 {"data":{},"findings":[],"hash":"1d7f73495be6083eca18193c701f1238763b9459724069bdd6cf47c877406579","path":".starcistacks/canvas/pages/56-guest-gate.html","step":"file-rules"}
-{"data":{},"findings":[],"hash":"95a4b5bfda11bdc7627a0e2061e26e78eb74f07ca375c4235961f7af8eecd20a","path":".starcistacks/canvas/starci-next-design.html","step":"file-rules"}
-{"data":{},"findings":[],"hash":"ab57659be814fce26ad85ecd5d3eb1ea3974e470cb423017cf3c5270932f8c1e","path":".starcistacks/canvas/tokens.css","step":"file-rules"}
+{"data":{},"findings":[],"hash":"7296431b9b924980d84611550017dd8a24dfa93ffab2bf8299e65a6b1b7c84be","path":".starcistacks/canvas/starci-next-design.html","step":"file-rules"}
+{"data":{},"findings":[],"hash":"8936f34140325fc2838925e5d1dc77a4fd33b5c4d7370a0e3f5fa906272e10b2","path":".starcistacks/canvas/tokens.css","step":"file-rules"}

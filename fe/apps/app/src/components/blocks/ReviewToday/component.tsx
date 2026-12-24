@@ -4,6 +4,7 @@ import {
     Button,
     Dialog,
     EmptyNotice,
+    Form,
     NumberField,
     Page,
     Section,
@@ -186,6 +187,9 @@ const Recall = (props: PieceProps) => {
     )
 }
 
+/** The form the goal dialog's primary submits. */
+const GOAL_FORM_ID = "review-goal-form"
+
 const GoalDialog = (props: ReviewTodayBaseProps) => {
     const { labels, goalOptions, goalChoice, goalCustom, isGoalOpen, isGoalSaving, isGoalFailed } = props.props
     return (
@@ -201,13 +205,13 @@ const GoalDialog = (props: ReviewTodayBaseProps) => {
                     <Button variant="border" onPress={props.on.closeGoal}>
                         {labels.dialogCancel}
                     </Button>
-                    <Button variant="primary" isPending={isGoalSaving} onPress={props.on.saveGoal}>
+                    <Button type="submit" form={GOAL_FORM_ID} variant="primary" isPending={isGoalSaving}>
                         {labels.dialogSave}
                     </Button>
                 </>
             }
         >
-            <Stack gap="row">
+            <Form id={GOAL_FORM_ID} label={labels.dialogTitle} isPending={isGoalSaving} onSubmit={props.on.saveGoal}>
                 <Select
                     label={labels.goalOptionsLabel}
                     options={goalOptions}
@@ -226,7 +230,7 @@ const GoalDialog = (props: ReviewTodayBaseProps) => {
                     />
                 ) : null}
                 {isGoalFailed ? <Badge tone="danger">{labels.saveFailed}</Badge> : null}
-            </Stack>
+            </Form>
         </Dialog>
     )
 }

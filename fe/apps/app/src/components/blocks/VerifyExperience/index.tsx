@@ -1,13 +1,11 @@
 "use client"
 
 import { useLocale, useTranslations } from "next-intl"
-import { useLocaleSwitch } from "@/hooks/locale"
 import { usePublicCvLabels } from "@/hooks/publicCv"
 import { failureCodeOf, plainLineOf, useExperienceWords } from "@/hooks/experience"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { staticsBase } from "@/modules/config"
 import { useQueryVerifyExperienceSwr } from "@/hooks/swr"
-import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { VERIFICATION_PLACEHOLDER, VerifyExperienceBase } from "./component"
 
 /** What the route hands the block: the public code of the address. */
@@ -31,8 +29,6 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
     const words = useExperienceWords()
     const locale = useLocale()
     const publicLabels = usePublicCvLabels()
-    const language = useLocaleSwitch()
-    const setSignInOpen = useSignInModalStore((state) => state.setOpen)
     const code = decodeURIComponent(props.code)
     const read = useQueryVerifyExperienceSwr(code)
     const isNotFound = read.error !== undefined && NOT_FOUND_CODES.has(failureCodeOf(read.error))
@@ -72,26 +68,12 @@ export const VerifyExperience = (props: VerifyExperienceProps) => {
                 factsTitle: t("factsTitle"),
                 notFoundTitle: t("notFoundTitle"),
                 notFoundDescription: t("notFoundDescription"),
-                topBar: {
-                    brand: publicLabels.brand,
-                    logoSrc: publicLabels.logoSrc,
-                    homeHref: publicLabels.homeHref,
-                    signIn: publicLabels.signIn,
-                    language: {
-                        label: language.label,
-                        locale: language.locale,
-                        isPending: language.isPending,
-                        options: language.options,
-                    },
-                },
                 homeLabel: publicLabels.notFoundHome,
                 homeHref: publicLabels.homeHref,
                 staticsBaseUrl: staticsBase(),
             }}
             on={{
                 retry: () => void read.mutate(),
-                chooseLanguage: language.choose,
-                openSignIn: () => setSignInOpen(true),
             }}
         />
     )

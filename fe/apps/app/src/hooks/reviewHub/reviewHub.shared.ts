@@ -187,7 +187,6 @@ export const reviewDecksLabelsOf = (t: DecksTranslator): ReviewDecksLabels => ({
     scrollNext: t("scrollNext"),
     add: t("add"),
     remove: t("remove"),
-    undo: t("undo"),
     emptyAdded: t("emptyAdded"),
     emptyAddedText: t("emptyAddedText"),
     emptyAddedAction: t("emptyAddedAction"),
