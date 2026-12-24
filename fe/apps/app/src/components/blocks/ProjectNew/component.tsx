@@ -215,7 +215,7 @@ const Created = (props: CreatedProps) => (
                 copyErrorLabel={props.labels.copyFailed}
             />
             <Cluster gap="identity" wrap>
-                <Button variant="primary" href={props.created.href}>
+                <Button variant="primary" href={props.created.href} endArrow>
                     {props.labels.openProject}
                 </Button>
             </Cluster>

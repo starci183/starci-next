@@ -29,4 +29,16 @@ review:
       shots:
         outside.1440: 27d3199822ef40cfe1e5d915c4cfbfdc269706b4dd63a58b0557ce742073dc0b
         outside.390: a2c49b5dbc47298cf9268352264b745338c58d72b93c190effbcbe02332fd42e
+      findings:
+        - shape: outside
+          law: contexts/ui/proof.md
+          says: 'Nền tối: ô trống nét đứt dưới kính lúp gần như biến mất, hình không còn nói "tìm mà không
+            thấy".'
+          root: page
+          verdict: fixed
+    - n: 2
+      at: 2026-12-24T21:51:50.465Z
+      shots:
+        outside.1440: f5783df88653c78ca4d41c54cbad276b58a5bd317e2ba96db25b07ef078e66db
+        outside.390: bb13fcdb32d9d7290485b51ae448f244cc947134a8ffcf3981c1b02338fe1bb9
       findings: null

@@ -80,4 +80,22 @@ review:
         problems.390: 752ead582b785cec138d3042cc759b1729626f1ba2ba4009326dadb80adc1793
         empty.1440: bb809b8b90945175a402b7bcdee27bb4cde6ed5ecace11a1523fcb1940b2221e
         empty.390: 0f83a1d4bc4d770288efc9db6cf4e45ddaea42216c4589f77bcc5b8315524b04
+      findings:
+        - shape: problems
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.
+          root: page
+          verdict: fixed
+        - shape: problems
+          law: PROJECT-GALLERY-12
+          says: "Bản tiếng Anh: tên pattern, đề bài và lời giải trong mẫu vẫn là tiếng Việt."
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T21:51:17.982Z
+      shots:
+        problems.1440: 5cb63c6a92c275c7cbe2a6e6e5583b4cc50d7e95ed2e593bc45b7226b9976b4e
+        problems.390: 89c6f1cf38803478b6cc927213d7fde9818eb2e0882de36a5243e36d8d7ba913
+        empty.1440: bb809b8b90945175a402b7bcdee27bb4cde6ed5ecace11a1523fcb1940b2221e
+        empty.390: 0f83a1d4bc4d770288efc9db6cf4e45ddaea42216c4589f77bcc5b8315524b04
       findings: null

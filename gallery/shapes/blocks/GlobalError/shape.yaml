@@ -38,4 +38,4 @@ review:
       shots:
         dead.1440: b9c4c56ddedd381009e4e08daebb863f1d3a90f8a272d40a852db42ad998ecdd
         dead.390: 0b7df4ad125521184b464990a0dcd00a6542a3cf369ce3d55dfa53fe532e6d7e
-      findings: null
+      findings: []

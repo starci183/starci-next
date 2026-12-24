@@ -54,73 +54,10 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-24T05:40:16.745Z
+      at: 2026-12-24T21:51:21.539Z
       shots:
-        lines.1440: f4ff7418c669518d874830450cde549ce4ff14d4ec00ffbf851d9507be83c825
-        lines.390: fdd3052d7413a9523804b5ab1ff62b6b44f9c0f6d562f4d6aa400fd382efc11d
-        no-lines.1440: 5854038f59536f7004671337c0edbc467b57c56c6d7ba3c2f0a70e39de10f4cc
-        no-lines.390: 6bc60fb459e22b94c6cb0654993f9aa20f87af795491378cab33ce9323e716b0
-      findings:
-        - shape: lines
-          law: contexts/ui/content.md
-          says: 'Ảnh đại diện ghi "CH" ngay cạnh tên Trần Quốc Bảo (1440 và 390): chữ tắt lấy từ email, không
-            từ tên đang hiện. Người đọc tưởng đó là người khác, và hộp Xoá ảnh lại hứa sẽ hiện tên
-            viết tắt của bạn. Chữ tắt phải lấy từ tên hiển thị, email chỉ dùng khi chưa có tên.'
-          root: page
-          verdict: fixed
-        - shape: lines
-          law: contexts/grammars/core/look.md
-          says: 'Liên kết "Xem tiến độ" và "Xem CV công khai" mang màu tím nhấn ở cả 1440 và 390. Điều hướng
-            không dùng màu nhấn: liên kết là chữ màu thường kèm mũi tên.'
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-24T10:57:13.073Z
-      shots:
-        lines.1440: ac908d5b9810a4ffd843c5e66bdf3e24a3bf9c4d1bd05ae44fa93f34b226e19c
-        lines.390: fcd4698e3b59c45904b753e85891038877c691c5155e5b5be934535b73311b32
-        no-lines.1440: 70260004936279364d2ba2840c9af46186cac4de7aba708ebf0b2645fdf84359
-        no-lines.390: 2e4813f0d552c5799fae223f28a2406fd584a9038aacae99bbdd1e1710a1a2cd
-      findings:
-        - shape: lines
-          law: content.md
-          says: '"2 máy · Đang kết nối" chỉ đọc máy đầu tiên, trong khi một trong hai máy đang ngoại tuyến.'
-          root: page
-          verdict: fixed
-        - shape: lines
-          law: PROJECT-GALLERY-11
-          says: "Cùng một dòng CV đã ký mà khác trang Kinh nghiệm: chỗ và tên nút sao chép, câu ký, lời giúp
-            của công tắc."
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T12:22:35.757Z
-      shots:
-        lines.1440: 15cc84a402c4dce88eb3c6d52ce967d30b3982127116024cebf864595e85ca12
-        lines.390: 9bed65ad862bc4abad793fb0e7f98068875c3aae0dff42747c22eeee4cf579e1
-        no-lines.1440: bf06861758627bad48e67f735b6dab38c3002d9dd382a9628e536d77502c5969
-        no-lines.390: c3aeda788454b0d5fb4f3ef5bbef1099deabefa375e3c406038469cb6236290b
-      findings:
-        - shape: lines
-          law: FLOW-2
-          says: 'Ngày và số gãy ở giữa: "10 thg 12," rồi "2026" xuống dòng.'
-          root: page
-          verdict: fixed
-        - shape: lines
-          law: content.md
-          says: 'Bản tiếng Anh: chữ ký của thầy viết hai kiểu, một kiểu bỏ lửng chữ "Teacher".'
-          root: page
-          verdict: fixed
-        - shape: lines
-          law: content.md
-          says: "Bản tiếng Anh: câu về giới thiệu việc và điểm AI đọc sai nghĩa."
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T20:26:50.737Z
-      shots:
-        lines.1440: 0894205d28fb3bdb9eccc8d37708efc22c9432cb35aaa7b98d2ed78b2553d25e
-        lines.390: 5d0c1b8290017d328926a53b70d32902ab5be6596d128a9bfdb59b5f3195ab22
-        no-lines.1440: f3ecbe317d32844cd22718e04ba69f9c93a01dc88f8b5b604cb6c230cd4a1603
-        no-lines.390: c3aeda788454b0d5fb4f3ef5bbef1099deabefa375e3c406038469cb6236290b
+        lines.1440: 50c6b2308c1d17a0e8af5bc075c2fa17a4bad22908097400f119a759f6731f80
+        lines.390: d73a322f1853fea6e8d80afd0970139417d13459164f533451041a53f1acbb2f
+        no-lines.1440: a067ec1db1ffcd449653319e4c391023368a157fc4d938219c0b959307208847
+        no-lines.390: 96e02c2982597189db2c347c2f6670270514bc1683f10efcbea0d4ed2aba6738
       findings: null

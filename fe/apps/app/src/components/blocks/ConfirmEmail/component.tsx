@@ -41,6 +41,7 @@ export const ConfirmEmailBase = (props: ConfirmEmailBaseProps) => {
                     variant={resend === undefined ? "primary" : "border"}
                     width="fill"
                     href={props.props.signInHref}
+                    endArrow
                 >
                     {props.props.signInLabel}
                 </Button>

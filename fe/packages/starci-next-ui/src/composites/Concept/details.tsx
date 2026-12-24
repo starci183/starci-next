@@ -84,7 +84,7 @@ const cvContentOf = (view: ProjectConceptView, labels: ProjectConceptLabels) => 
         )}
         <Text tone="muted">{labels.cvNote}</Text>
         <Cluster gap="identity" wrap>
-            <Button variant="border" href={labels.askClaudeHref}>
+            <Button variant="border" href={labels.askClaudeHref} endArrow>
                 {labels.askClaude}
             </Button>
         </Cluster>

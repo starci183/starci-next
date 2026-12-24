@@ -148,4 +148,4 @@ review:
         missing.390: a59f12bb1af92a83825fa1b69296865bc1eb7d21a0de4fea2df216707c1e5cfd
         forbidden.1440: 8218e930412e3458f463e71c7bc79436936b46243003a4af8dd38a61a377e0b4
         forbidden.390: 8c6b4519f3a3e53069f2f10526d22d97405af300bdddad602232373cc84e8250
-      findings: null
+      findings: []

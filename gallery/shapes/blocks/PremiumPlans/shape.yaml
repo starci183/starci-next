@@ -145,4 +145,4 @@ review:
         no-plans.390: 3aeb0ca16bb1b8a1534d76f9ca7765e993369ca5961e9a35e77d1e2e37390d20
         refused.1440: 2c51c754ae3c8fe1e306b9d54c6d60a6af909faa428f81c76f6cda1ec612eefd
         refused.390: 669aaeb9038110c8aa000f1677b43e45ef1fd79ba6e9b4dcd5578e8805d25146
-      findings: null
+      findings: []

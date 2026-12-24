@@ -194,4 +194,4 @@ review:
         forgot.390: a5bb75c1c3359812814fe5e82018b2a5810e2b965c777a2d779d392119ac327b
         sent.1440: ad04963b9e5708c85de4b002fcdd67670b6f1f0c8fc3fd619245c906be121879
         sent.390: dadbb529540486c3e93bdb98b778c10339c206cd6012c9f71ba0afbe5e1378c4
-      findings: null
+      findings: []

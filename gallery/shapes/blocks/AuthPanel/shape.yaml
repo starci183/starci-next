@@ -213,4 +213,4 @@ review:
         forgot.390: a222aa31314dbfc7a254aa6ba8db9e9445837cb0062183056a33cd9e29df79ae
         sent.1440: fec9c139cd16d0e21ce3b3c29c0e83312c8c6d49c15d6a9f779f96a871c8d75c
         sent.390: 30cdea0f34ee3dc1eaa69e9f047b207d280981ea2e07d6b4c9e5b856ff4d1a68
-      findings: null
+      findings: []

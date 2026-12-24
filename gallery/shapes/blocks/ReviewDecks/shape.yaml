@@ -98,7 +98,7 @@ review:
           root: page
           verdict: open
           why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
-            sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó.
+            sửa ở 8e49fc29a cho bản 1.0.31, chờ chụp lại trên bản đó.
         - shape: just-added
           law: contexts/ui/components/toast-alert.md
           says: Vừa thêm một bộ thì một khung thông báo lớn chen vào trên dãy tab, đẩy cả danh sách xuống hơn
@@ -133,7 +133,7 @@ review:
           root: page
           verdict: open
           why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
-            sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó.
+            sửa ở 8e49fc29a cho bản 1.0.31, chờ chụp lại trên bản đó.
         - shape: empty
           law: contexts/ui/components/empty-state.md
           says: Trang rỗng chỉ có một tiêu đề, không có dòng nào giải thích.
@@ -159,7 +159,7 @@ review:
           root: page
           verdict: open
           why: Trang đã dùng hàng lọc của Grammar; phần còn lại gốc ở Grammar, ô chọn vẫn rớt dòng ở 1440. Đã
-            sửa ở 8e49fc29a cho bản 1.0.30, chờ chụp lại trên bản đó.
+            sửa ở 8e49fc29a cho bản 1.0.31, chờ chụp lại trên bản đó.
         - shape: list
           law: content.md
           says: 'Bản tiếng Anh: "Overdue 2 days", "Reason for the revoke" sai cách nói.'
@@ -181,4 +181,4 @@ review:
         none-added.390: 1d5559e4384dc9613d8f33525f141dea508f78b57f005772568cf02f952fc7fc
         empty.1440: 51e194d3704a204570ee7c28981500cbccd6de471eafffa2d88cc8d5a221d45d
         empty.390: d01619078b894721f3bc1f381ae6da07bca1fd023eefa865f97418b211cb1717
-      findings: null
+      findings: []

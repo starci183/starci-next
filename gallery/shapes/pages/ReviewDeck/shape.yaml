@@ -82,57 +82,12 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-24T05:41:20.558Z
-      shots:
-        deck.1440: bce5edd2e18eb41f295f153ba629059fb120a298358cb6f664a07215b03ac77a
-        deck.390: e796908625b995151170859fd9de3dd0e03dc7c0f568f126d7def2d7da75196b
-        added.1440: 0133abe36b18c105935a6e0138bde518108f03a38d8b27e9df25c441d492f337
-        added.390: 6c95c7a094cd93e292a559cbf4216ea657f49e6a6e9fcd43870f68e58aea853a
-        missing.1440: a0d226e474f3b0190accb152e6196faefe38a64202531f5568adeb3a54f2ebe3
-        missing.390: 8364e9fe5c3836bf3bb50a9d11faecb9cc8f629ab025d5028fe285756a067ad7
-      findings: []
-    - n: 2
-      at: 2026-12-24T10:58:07.723Z
-      shots:
-        deck.1440: d74baf7b0e627fb1171c30a5c564d0ea50f439d828ac3634651680e71cbed464
-        deck.390: dd4f37a5f645116f1b0da79f71b37a66e6d87071a0a3c2230b403bec6409f9c5
-        added.1440: db95e7c71a000e53d77722a3a745808bdaf9ebdaf5f6f1666c9ae606bf1d29da
-        added.390: 741e4c375b3e990d009e9d415cf11f1f2f1346d572446f7ccd743aba901e4d75
-        missing.1440: 714b7d18a429d5097811703592c6dd3d2608bebd240f5bb51c828129f6533317
-        missing.390: 5928be60df6bfe405c2228a621fb5e65c4755dc57952e34393641907fc880a42
-      findings:
-        - shape: deck
-          law: content.md
-          says: Đường dẫn gọi danh sách là "Bộ thẻ", danh sách tự gọi là "Bộ thẻ ôn tập".
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T12:23:22.490Z
-      shots:
-        deck.1440: fe8ae33719f6bad66b1866ad3e3c3618b7340f917099d17f710f38bda68a06b3
-        deck.390: ec60b75f333bcbab1ac313c8e3129112126b25abe24641269c8363d98b62af1d
-        added.1440: 23ef36714b350868578f4f6d353e3725d4df2c467b3e2086176c0a68744270a2
-        added.390: cc1456d90b385f64b044228807743e7f394aaab44f0412ac8349e5320addc368
-        missing.1440: 70b39fb10cacee669b2c086de6c62663930c69bf0c4dd791439e17b0b807a458
-        missing.390: 768eea293493be60aca491297066285404b37058040e84ab019b9c32a4a988d2
-      findings:
-        - shape: missing
-          law: contexts/ui/components/page-header.md
-          says: Bộ thẻ không tồn tại lại mang tên trang danh sách, cả ở tiêu đề lẫn bước cuối đường dẫn.
-          root: page
-          verdict: fixed
-        - shape: deck
-          law: content.md
-          says: "Một lộ trình có ba tên: Backend, Backend fullstack, Backend / Fullstack."
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T20:30:00.873Z
+      at: 2026-12-24T21:52:17.053Z
       shots:
         deck.1440: 471c12a66c6b1c74b7e10bbbefd260e0484888470b5f205bb78206568de8355d
         deck.390: 05c70bf9901b73c3ce48343eb3727ef66e4c60780ec272f33442ca5234bfe52d
-        added.1440: 93cb893ba5dcd3bbbbf2d4e65ddab550ce42f118cf80fd785a828a07feaad607
-        added.390: f8f0d6a7b42bfdd8b2e7635a0c84d8e66ef42e1b3e0bdd7292552760e5d2f714
+        added.1440: 041d7db9b898cb91ea14e2c30f78a817b0adc598c3346af12b43f6411804af7b
+        added.390: b90f7dcc534fbcd053be8432b8d758a3b9b78ee086fe586f066b55ed2b900784
         missing.1440: 5eb913539d2ea60ad6a66cb8da4c0ee2ba79a8ad995df55bc2fd718a6b0aada1
         missing.390: 1778b52d50bf384edb0c030201d6805e35f7388917a0aad29485bad2ff6e24dd
       findings: null

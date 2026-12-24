@@ -128,4 +128,10 @@ review:
       shots:
         profile.1440: 80e63186ca64d0b58ca7d7cc77d4d6ecb81b3613d259d1c761e701b0284bccd2
         profile.390: 3b05bffcfa4e8f1ec7f6d3874894850c6fdcca3df63a3ad4d063efba4c882794
+      findings: []
+    - n: 3
+      at: 2026-12-24T21:52:07.545Z
+      shots:
+        profile.1440: 199e9cd9c4b4b2a235ae5354c23a2bb5095f293affcb5fae161003d5edd825f4
+        profile.390: 436704721abd80a367a8ee3094fd9b67b468e711190fbdbe66ecc023c333c0e2
       findings: null

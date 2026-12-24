@@ -158,7 +158,7 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
                       id: "lesson",
                       title: labels.lesson,
                       description: concept.lessonTitle,
-                      action: { label: labels.openLesson, variant: "border", href: concept.lessonHref },
+                      action: { label: labels.openLesson, variant: "border", href: concept.lessonHref, endArrow: true },
                       actionPlacement: "end",
                   },
               ]

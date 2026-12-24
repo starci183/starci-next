@@ -74,4 +74,4 @@ review:
         no-match.390: e8611c86dc0f2aa8e8208d63dfaa22b1883960e22581d3973f6c4baf20d4c82f
         empty.1440: 04bd352e9fac691ae86835f2769df1b9738b73a069102efd20b2697b650190cf
         empty.390: 8e3d6ec46ed7e3ff736f2a219d3974301f051c84a4860a7a73536af4a0b9622d
-      findings: null
+      findings: []

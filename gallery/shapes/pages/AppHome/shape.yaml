@@ -108,4 +108,10 @@ review:
       shots:
         column.1440: a5ac97ac92b4b62aa8c7635e81c9bf44e01101b6349d2c6a7dafc99955c6f090
         column.390: 57dd88b70842c0f191021ed6b879edb306afdc20e9b8f5d8f46bb5b794a4fc15
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:51:52.044Z
+      shots:
+        column.1440: 30e5d9b05dff85c6c97bce1e7e221e1730b5df1d8e76f1107a7d461fd2286445
+        column.390: 1cafaf3e5040ad1ad869f4f107af51726bdc46afb15d3e19433626454fc9cd7b
       findings: null

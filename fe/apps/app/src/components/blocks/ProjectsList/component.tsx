@@ -206,7 +206,7 @@ export const ProjectsListBase = (props: ProjectsListBaseProps) => {
     const view = "items" in slot ? slot.items : undefined
     const hasNoProject = view?.rows.length === 0
     const create = hasNoProject ? undefined : (
-        <Button variant={view?.ciAlert === undefined ? "primary" : "border"} href={labels.createHref}>
+        <Button variant={view?.ciAlert === undefined ? "primary" : "border"} href={labels.createHref} endArrow>
             {labels.create}
         </Button>
     )

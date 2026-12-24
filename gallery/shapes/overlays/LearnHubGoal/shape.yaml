@@ -64,7 +64,7 @@ review:
             Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
     - n: 2
       at: 2026-12-24T10:58:54.478Z
@@ -80,7 +80,7 @@ review:
             Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
     - n: 3
       at: 2026-12-24T20:27:37.570Z
@@ -89,4 +89,12 @@ review:
         choose.390: 4dc9bd308f3ecda2876ba03f0b39b79a29d1f2435102979853baf42f14e064ac
         refused.1440: 7a62ffd66963e0c0b27c7b9214444597110b866734cf96353de13e5d27ac1424
         refused.390: a6b478c02adebb158623c66f804176d1cb507078f1e0ac4a76d6f002eadc0674
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:51:42.481Z
+      shots:
+        choose.1440: 0f157b720c0da51b1a57a0981452a8e4ad0ee4a4cdc508af8f35af6936bac9c2
+        choose.390: b0cb8f9c95625502022cc7e8ab5ffc783383f6368b46018e12fe08f50a1c262b
+        refused.1440: 8abf25f7a91c01db6dfd5c2b9a08dd2d8f2bf963837937d609a6d2e91c0ebe6c
+        refused.390: 3da493247dafc67dc6b3ee9491018c5814dc62d4a13da529869091eb8085e981
       findings: null

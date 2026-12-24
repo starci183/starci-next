@@ -50,5 +50,5 @@ review:
       shots:
         dead.1440: 0bb3e1c8a6713ad83389fb6291500804b9d57fd3b1d617b222fb514249b5d438
         dead.390: 6171dbaa9e23715b99fdd7d18c8b85388b2ac53f9b2da840e371ce8b4af777d0
-      findings: null
+      findings: []
 app: landing

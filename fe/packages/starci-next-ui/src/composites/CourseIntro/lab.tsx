@@ -66,7 +66,7 @@ export const CourseIntroLab = (props: CourseIntroLabProps) => {
                 {view.start === "" && view.caption === "" ? null : (
                     <Stack gap="identity" align="start">
                         {view.start === "" ? null : (
-                            <Button variant={props.startVariant ?? "primary"} onPress={props.onStart}>
+                            <Button variant={props.startVariant ?? "primary"} onPress={props.onStart} endArrow>
                                 {view.start}
                             </Button>
                         )}

@@ -142,4 +142,21 @@ review:
         nothing.390: 90280a6bfd2ca6d4b159d95a3ea52a50f297e1d10ec0b0c798a5ec7a9f515812
         first.1440: d594fb9c0998eb568a05d5e9be6dff118d90a09682217a08b0037193f075ff31
         first.390: 70ba08d4b7e7836fdab2c5ed73b55c1e2e0448e058b15a0ae12a940e2f3c0a85
+      findings:
+        - shape: due
+          law: FLOW-2
+          says: 'Bản tiếng Anh, 390: số 4 của "review 4" rơi một mình xuống dòng hai.'
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T21:51:36.196Z
+      shots:
+        due.1440: 30cec568812e09c1c2f47e23d4887dd685fbea71e04029dc831edd20f9bbbc89
+        due.390: 0296fd982ebed56da00146bc4b578cbeaeabf58cb74baee81fa758e172d41a41
+        done.1440: b4be5b3e63c4cabf17fc673c84f2b013ea70ef67236ba94877979b4566e6de34
+        done.390: 91082f24b6b12b83b3b79e8f2726e12ae49705e35f1404f6c9bc6a0f4f69118f
+        nothing.1440: 56364b357ff8b0e8c1f49f3a9553cd690dbba4584690d115ab9e6ce4ed21fe1b
+        nothing.390: 4a467c44c04cc3e01d0868aa98afb388488afd61a1ca1fb05b33c9f1d32516c7
+        first.1440: 9f78fb0f6114cc7172a922570b83b104eabce2b1f38fe70ad5a9320de5313c76
+        first.390: b5b94a429ecf6b514fd7df63aeaa4bb502aa0a6ae6fd0e34fc6c7c31c0ee3255
       findings: null

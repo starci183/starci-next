@@ -38,7 +38,7 @@ export const ProjectsPitchBase = (props: ProjectsPitchBaseProps) => {
                 title: labels.title,
                 meta: labels.premiumNote,
                 actions: (
-                    <Button variant="primary" href={labels.subscribeHref}>
+                    <Button variant="primary" href={labels.subscribeHref} endArrow>
                         {labels.subscribe}
                     </Button>
                 ),

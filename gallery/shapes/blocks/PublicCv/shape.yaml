@@ -179,4 +179,4 @@ review:
         many-lines.390: 2e8f818f9b07dd2feb809eeae2b5f002d57de3503ff02f0b6bbe09e5acd720aa
         no-lines.1440: fb181fc14cf15a3e529c5497bd6718fb5a24124a64bcd6262c97218f10645318
         no-lines.390: d561210a98fc37951bb25b48486415f1b27d49b705f0691927ea74330d88c922
-      findings: null
+      findings: []

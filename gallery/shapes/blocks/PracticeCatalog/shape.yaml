@@ -42,7 +42,7 @@ parts:
   empty-icon:
     title: biểu tượng Luyện code
   empty-line:
-    title: dòng Chưa có bài luyện nào
+    title: dòng Chưa có bài luyện nào và câu nói vì sao trống, trong lúc chờ làm gì
   essentials-button:
     title: nút Đi tới Essentials
 shapes:
@@ -155,4 +155,33 @@ review:
         no-match.390: 04f5113969c527c940103acf8f1315a4e41130d1eb8a7bfcd3cdb2526aba1279
         none.1440: 59358e994ea0dbd31ca47f089d8ee59eb6c45cb2bf4edf6ce21fde243588b50f
         none.390: db840b9957ff596d7e432c232ac3ee6092a043236f5930816a32ec08808159ad
+      findings:
+        - shape: patterns
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.
+          root: page
+          verdict: fixed
+        - shape: patterns
+          law: PROJECT-GALLERY-12
+          says: "Bản tiếng Anh: tên pattern, đề bài và lời giải trong mẫu vẫn là tiếng Việt."
+          root: page
+          verdict: fixed
+        - shape: none
+          law: contexts/ui/components/empty-state.md
+          says: Trang trống chỉ có tiêu đề và nút, không nói vì sao trống.
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T21:51:16.395Z
+      shots:
+        patterns.1440: 1e6290b8c6d0d1f2d9e40845607d73b3bdb198a50ed2c6822143f470b76fd05a
+        patterns.390: 7d132da21f750e70830c0e2955271e7d5c69ca6801497b0949c391f0025af775
+        resume.1440: af12f126ac862f9da5cecb9b0bae4de9598ccb45d2ed83a7c954b67f09b5cb38
+        resume.390: 698be637cb04d7c9d6140962c15bee88ce09ee218bbc4080ce899e9a541db38e
+        first-visit.1440: 3c8958c2263b2a994061116a9da257b8817ff8a32f2450ef0ae7678b1dfc6e46
+        first-visit.390: f09f1adbefae5fe2df66dfc4744d47069ccf1b62a0e59954febb5db9bbd87df9
+        no-match.1440: 9c13be5624f3a37a9c40aa9aa03594d30e5964a4854cced8be1a65e406764db5
+        no-match.390: a11ea08e8e598831f00dd05cc8cbc815c71e6ba8aceb025028469514731c1e0b
+        none.1440: d13df5aff6ed4414003231f42abbaf2c2dc65f4e19821fe2ab43d4db43a25acd
+        none.390: 9756f146a10434f980d48b0cfc6be07b330355716a14a547b72772745661a9dc
       findings: null

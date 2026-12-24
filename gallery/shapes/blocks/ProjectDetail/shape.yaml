@@ -20,8 +20,8 @@ parts:
   probe-row:
     title: hàng kiểm tra từ server, nút Chạy kiểm tra
   machine-row:
-    title: "hàng máy của bạn: đang nối, hoặc lần nối gần nhất, nút Quản lý máy; chưa có máy thì nút là
-      Kết nối máy"
+    title: "hàng máy của bạn: đang nối, hoặc lần nối gần nhất kèm lệnh cần chạy, nút Quản lý máy; chưa
+      có máy thì nút là Kết nối máy"
   secret-row:
     title: hàng bí mật CI, nút Đổi bí mật CI có hỏi lại
   folds:
@@ -99,6 +99,10 @@ shapes:
     at: /projects/p1
     data: projects/project-detail-new-secret
 considered:
+  - option: Bỏ nút Cập nhật kết quả từ máy khi máy đang tắt.
+    chosen: false
+    why: Nút không gọi tới máy, nó đọc các kết quả máy đã gửi lên server nên máy tắt vẫn bấm được và có
+      thể có kết quả mới. Việc máy tắt và lệnh cần chạy để gửi thêm nằm ở hàng máy.
   - option: Số probe đạt đứng cả ở hàng Kiểm tra từ server và ở hàng gập Kết quả từng probe.
     chosen: true
     why: Hàng gập phải nói câu trả lời khi đóng, còn hàng trên cần số để người học biết có nên chạy lại.
@@ -111,168 +115,14 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-24T05:33:12.384Z
+      at: 2026-12-24T21:51:24.898Z
       shots:
-        connected.1440: b7b1d1dde109dc7d637e797d532afda77c389428ef8c6c02c98cad760c97e65f
-        connected.390: 50027916d17ac4e6f34a9b70f4725d4317ff21906ddcb6c093b7f2c316a8594c
-        broken.1440: deb8595efd361950f794e9407702a22db3034c3000b7edec53e6f30ee4588df7
-        broken.390: a12080625fdc8942151b07662af143252d61572ee2840a2e68893eb893645914
-        not-connected.1440: b45dfd14d5202426ddc87ea3fba38b16a2b5af8a870c88e7f0e8f20efa94d484
-        not-connected.390: 9573c15811b8d7bc8106c5a7ef979091b0f52b02ec7d1e7aa46c2b344c8597fb
-        just-rotated.1440: 3a3b33af5de92db9327e0782f59b361602c384a5d80a4f66a43587f125974983
-        just-rotated.390: 058a010ecd17022de5d7137c2db1718a7aeada5c9bf0c311f39ee8e139786ea0
-      findings:
-        - shape: not-connected
-          law: LAYOUT-7
-          says: Việc phải làm trước là gắn repo, mục "Kết nối repo" đứng đầu trang đánh dấu bước 1 "Repo" là
-            bước hiện tại nhưng không có nút. Nút chính "Gắn repo" nằm ở khối thứ tư, dưới Milestone
-            và Chạy CI (y 799 ở 1440, y 861 ở 390, ra ngoài màn đầu). Bước đang mở phải mang nút của
-            nó.
-          root: page
-          verdict: fixed
-        - shape: connected
-          law: CTA-4
-          says: Nút "Gỡ repo" ở hàng Repo là nút viền xám, giống hệt nút "Đổi" ngay bên cạnh (1440 và 390),
-            trong khi gỡ là mất liên kết CI và bí mật CI. Lệnh phá huỷ mang variant="danger" ngay từ
-            lối vào, không chỉ ở hộp xác nhận.
-          root: page
-          verdict: fixed
-        - shape: just-rotated
-          law: CTA-4
-          says: '"Đổi bí mật CI" bấm là đổi ngay, không hỏi. Thông báo sau đó chỉ nói "Bí mật CI mới chỉ hiện
-            một lần. Lưu vào GitHub Secrets ngay.": không nói bí mật cũ hết dùng được, cũng không
-            nói lưu dưới tên nào, trong khi trang tạo dự án có ghi STARCI_PROJECT_SECRET.'
-          root: page
-          verdict: fixed
-        - shape: just-rotated
-          law: contexts/ui/components/text-field.md (text-field.choose.role)
-          says: Ô bí mật CI là một Input chỉ đọc có nút sao chép, khác với ô sao chép lệnh ở trang tạo dự án.
-            Giá trị chỉ để sao chép dùng CopyField, bí mật thì có dạng che.
-          root: page
-          verdict: fixed
-        - shape: broken
-          law: contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason
-          says: 'Trong khung "Chạy bằng chứng", hàng "Kiểm tra từ server" không có nút, đứng giữa bốn hàng có
-            nút. Hàng chỉ đọc lẫn giữa hàng bấm được là dấu của nhóm phải tách: số probe đạt đứng
-            cùng "Chạy CI" ở phần chỉ đọc phía trên.'
-          root: page
-          verdict: fixed
-        - shape: not-connected
-          law: contexts/ui/content.md
-          says: 'Bước 3 ghi "Bí mật ký kết quả", hàng bên dưới ghi "Bí mật CI": cùng một thứ, hai tên trên một
-            màn, nên người học đi tìm một mục không có.'
-          root: page
-          verdict: fixed
-        - shape: just-rotated
-          law: contexts/grammars/core/look.md
-          says: Hàng đang được rê chuột ("3. Chịu tải" ở 1440) tô nền xám gần trùng màu đường ray trống của
-            thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho
-            bản 1.0.30, chờ chụp lại trên bản đó."
-    - n: 2
-      at: 2026-12-24T10:54:54.171Z
-      shots:
-        connected.1440: 2814f92e4b4dff06a05ca24906ce0a561d570ab9e62f19c5f9dcd6c4880ed4c5
-        connected.390: bb77b09b4b48a730183edb030e1c5de3b54185c0dee4df1a74b8e095df85f71a
-        broken.1440: 442926eafb0b5580a6cb36ce5b3c89319849d498143cd014f47e0f5b5c7f7748
-        broken.390: bc30c0423daa4c4b35cd05540d9dcda9ae7881a93ed439121cb4b4ab1fafd997
-        not-connected.1440: bb7e116648c4c3bfb25a0d881e578021f0e22e42b26674eeadb4271f64e06cf9
-        not-connected.390: fa7e7c8b602cbf3c0f9446c8abaf46005c1cbbbb449bc7a007a8856aa00256ca
-        just-rotated.1440: d6b45cb939b703fef03fccf745cc17be8dab45eb31e4f402cb4554f6ffacac41
-        just-rotated.390: 59b56809398fbc9253edf0cc3836070b5e8a0a015b2dd356411529b9b255c6df
-      findings:
-        - shape: just-rotated
-          law: contexts/grammars/core/look.md
-          says: Hàng đang được rê chuột ("3. Chịu tải" ở 1440) tô nền xám gần trùng màu đường ray trống của
-            thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho
-            bản 1.0.30, chờ chụp lại trên bản đó."
-        - shape: just-rotated
-          law: CTA-4
-          says: Nút "Đổi bí mật CI" màu xám trong khi hộp xác nhận của nó màu đỏ; đổi là CI dừng ngay, nên lối
-            vào cũng phải là nút nguy hiểm.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T12:21:04.816Z
-      shots:
-        connected.1440: d6247e1936e6ce0669b332479f8dae1a72ce1c54037b74fb0d43cce86874bc73
-        connected.390: 33c29d58842fda032b43413373f50e0874f10ca8a5cac5537bd36d8fcd76f008
-        broken.1440: 0c5f23ad7bcb8b694790a4bdc40348a2975458b6fb943d808493d3c195198885
-        broken.390: 770755f303edcb53d0e060fa2cb332982ad8bd06b67b24a88b24d61c91f84204
-        not-connected.1440: b62eec7f11f38511628783d8055697a94cdcbc62407709565c54b7f4918cd4c5
-        not-connected.390: efab03df687996fa85f4afb79b576693414fa41b6700a95de9905b31b3795a63
-        just-rotated.1440: 6a99e3389e6833b7ae03ab9a804ac604b865e410015c741e30f9f2bd5cd2fd58
-        just-rotated.390: 9120f92b6625b652c6ece4a3477aef1ac8447b5ec46b355c0a1a81e799ae94cf
-      findings:
-        - shape: just-rotated
-          law: contexts/grammars/core/look.md
-          says: Hàng đang được rê chuột ("3. Chịu tải" ở 1440) tô nền xám gần trùng màu đường ray trống của
-            thanh tiến độ (239 với 235), nên thanh của chính hàng đó biến mất.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: đường ray của thanh tiến độ chìm vào hàng đang rê chuột. Đã sửa ở 018423700 cho
-            bản 1.0.30, chờ chụp lại trên bản đó."
-        - shape: just-rotated
-          law: content.md
-          says: Nói bí mật CI "chỉ hiện một lần" trong khi nó luôn bị che và chỉ chép được.
-          root: page
-          verdict: fixed
-        - shape: connected
-          law: content.md
-          says: "Trang không nói máy đã nối hay chưa: đầu trang mời cập nhật kết quả từ máy, hàng máy lại mời
-            kết nối."
-          root: page
-          verdict: fixed
-        - shape: connected
-          law: contexts/ui/components/menu.md
-          says: '"Gỡ repo" là nút đỏ to thứ hai trong hàng, nổi hơn nút chính của trang.'
-          root: page
-          verdict: fixed
-        - shape: connected
-          law: contexts/ui/components/identity-mark.md
-          says: Số thứ tự milestone gõ tay vào tiêu đề hàng.
-          root: page
-          verdict: fixed
-        - shape: just-rotated
-          law: contexts/ui/components/alert.md
-          says: Thông báo là một tiêu đề ba câu, bốn dòng ở 390, không có phần mô tả.
-          root: page
-          verdict: fixed
-        - shape: not-connected
-          law: content.md
-          says: "Một việc có ba động từ: kết nối, gắn, gỡ repo; câu này có dấu chấm, câu dưới không."
-          root: page
-          verdict: fixed
-        - shape: connected
-          law: content.md
-          says: 'Bản tiếng Anh: "Milestone 3" trên ba hàng đọc thành milestone thứ ba.'
-          root: page
-          verdict: fixed
-        - shape: connected
-          law: RESPONSIVE-1
-          says: "Bản tiếng Anh ở 390: nút lúc nằm cạnh lúc rơi xuống dưới tuỳ độ dài chữ."
-          root: grammar
-          verdict: open
-          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.
-        - shape: broken
-          law: content.md
-          says: 'Bản tiếng Anh: "2 requests all created" sai ngữ pháp.'
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T20:26:57.042Z
-      shots:
-        connected.1440: fdcceea6b6fc75d0d77e21cf32cb680369ac5694576c30d8ef1819fb7e3baab8
-        connected.390: 8da11ca6ed11139c1ce18d9304a389f8b73c91bdc4ad991b2e2edf403e8ea0dc
-        broken.1440: 185ad371dc3ac22d8aaff729c8419dfafbba6e2edeebaac7652cf6dcb7ee44a6
-        broken.390: 4cb6eb450d7f2740b6be3d34618e15fd2dc8b543b451218a74d49a54e2447b27
-        not-connected.1440: a4bcb764c5575b8f5a24b38ce72471d38b846fc43a8ce28b488043f07a130597
-        not-connected.390: 7f2b2a575ccf793ff695068dcff14d0cbf7f547fa02aa52df8751010e2ee1a36
-        just-rotated.1440: bc23da284ac18bc2fb60384ae54ef8c729f5cdb7edff23e4a6a9b200016bbcfc
-        just-rotated.390: ada2018edeee0717bfa144f591758d26d94f3eac54374841ea0c38c074697be0
+        connected.1440: be073690c554cab022f9812fedc1e27107fa30f7055d5d6e21bf85fee6f64da5
+        connected.390: fc2aaec703cc4362cd609a32fd275205a4a0f3466d6447e593b879b3ad4768c9
+        broken.1440: 0cf02604773e22c2f34707e54309f52b92490f753d352bf6e71ce986d509569c
+        broken.390: 81af555d269601c4a5ad78da117ddf32321ba76d7020f1e3245a68277fad0902
+        not-connected.1440: 450e2d9e9e63e388588dc1f6b4dd8f9e6201daa3f44a77952f6e257eb616b321
+        not-connected.390: deb7e69dfdf1a758d3ce0ef7441e89d7bc6c24da1ae71c51636b8631b5f1ec9f
+        just-rotated.1440: b33345245d589c23084f4520728073af0fcfbb0fe49f1dfd3b26131e570b5856
+        just-rotated.390: 81eab5c06b08bcf620bd1f909ae735e53b564d7dd075e2ed5c1b92d8357c3b37
       findings: null

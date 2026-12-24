@@ -93,7 +93,7 @@ review:
             xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
         - shape: remove
           law: CTA-4
@@ -101,7 +101,7 @@ review:
             trước, nút đỏ sau cùng, ở mọi bề rộng.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
     - n: 2
       at: 2026-12-24T10:57:15.323Z
@@ -119,7 +119,7 @@ review:
             xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
         - shape: remove
           law: CTA-4
@@ -127,7 +127,7 @@ review:
             trước, nút đỏ sau cùng, ở mọi bề rộng.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
     - n: 3
       at: 2026-12-24T20:27:45.316Z
@@ -138,4 +138,4 @@ review:
         refused.390: 1a9230baf0dc21bb59c0f1bd4d1cd3646e0c2f7f0c049bb6d4db2e062c04add6
         remove.1440: ff1642d57025e39b8b65fb555875ef25b78db9d2be7cc2830b4331c0e4573c03
         remove.390: 78e7257f256226d1bddf577a9ad26b4d7f6c132b52c2e89341c29fbace563b74
-      findings: null
+      findings: []

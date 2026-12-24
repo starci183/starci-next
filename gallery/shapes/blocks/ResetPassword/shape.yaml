@@ -80,4 +80,22 @@ review:
         form.390: 0959321edd4ab1ad20ebcf8dd3e817b557442a0ff1c90b3dd108da03cbaa986f
         expired.1440: 5df57512de95581b9b8393ee75222bc3c25b2fc7178c4881924aef5369c0961d
         expired.390: 95b42fc912c43768069ff60b7355fbfde47c6636ecca5a4ccd4dfbc60f97da7a
+      findings:
+        - shape: form
+          law: FIELD-3
+          says: Nút gửi đứng 12 px dưới ô cuối, các biểu mẫu đăng nhập khác cách 24.
+          root: page
+          verdict: fixed
+        - shape: expired
+          law: contexts/ui/components/button.md
+          says: Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.
+          root: page
+          verdict: fixed
+    - n: 4
+      at: 2026-12-24T21:51:31.306Z
+      shots:
+        form.1440: 363db0dd08b7f220ca13ec2602037183231016132d258405088830bfa4fcf43c
+        form.390: 9809f6c06046a6e8e775e4f04094a337f82ebb14921aa45949d66995c8cd6564
+        expired.1440: cf4ba0a824914d860b13ac1add82b64b85c8f2ee450c98db7af01c98103f9163
+        expired.390: 0fb18fcd3167d6b2ba77f4fae1ce7d2b324e860efe5c39738db09427d8ae390d
       findings: null

@@ -216,4 +216,10 @@ review:
         no-order.390: c1714a7bfd6ead87000d3f9661eb4c293bb77ea4bd21b5fa8a603efa6ac7d0d0
         signed-out.1440: eb25675f847f39786cc501f1bdd39f98c00a721ac0b990839e62ce4fbb76ba90
         signed-out.390: 27011ebf2745fc464a9c7ac11a2483880453764fd27608068ec7c9e08e6ad853
-      findings: null
+      findings:
+        - shape: active
+          law: contexts/ui/components/button.md
+          says: 'Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.'
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.

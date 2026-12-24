@@ -95,4 +95,4 @@ review:
       shots:
         milestone.1440: 3f7a2ed54802c83c00aa0a783d43c3b634b7b18f438abde49b813460543f07dc
         milestone.390: 2c980aa6940953cd7ccf0a45bc09928850d66e93be9cf86c9eab0453000a0730
-      findings: null
+      findings: []

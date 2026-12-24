@@ -91,4 +91,4 @@ review:
       shots:
         cv.1440: 93d8b9ae0f3d8fe86a6cc02af8877287d4dfb9fe1ad7aafa65b9869e7903519d
         cv.390: 5767d6d85ef2692be57f16091ffafdb94b281430b91ef880f5421c85f6b05995
-      findings: null
+      findings: []

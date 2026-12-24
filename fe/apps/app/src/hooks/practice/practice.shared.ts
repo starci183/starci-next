@@ -25,6 +25,8 @@ export type PracticeCatalogLabels = {
     readonly firstTitle: string
     readonly firstText: string
     readonly errorTitle: string
+    /** Under the empty notice: why the list is empty and what the learner can do meanwhile. */
+    readonly emptyText: string
     readonly emptyAction: string
     readonly emptyHref: string
 }
@@ -125,6 +127,7 @@ export const practiceCatalogLabelsOf = (t: CatalogTranslator): PracticeCatalogLa
     firstTitle: t("firstTitle"),
     firstText: t("firstText"),
     errorTitle: t("errorTitle"),
+    emptyText: t("emptyText"),
     emptyAction: t("emptyAction"),
     emptyHref: APP_ROUTES.essentials,
 })

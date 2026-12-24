@@ -75,4 +75,4 @@ review:
         written.390: b8649a9495a5eb723670b8372e5bfe4aa66d87efb365d9a8eea90a92273ffcfb
         none.1440: 49412edafcde24aceeb9d842fa4e1571fe80467cdc486781a59a77127e4b00e6
         none.390: 11ad403e561266ee525bf272125c9f2dc6e31577104116c4a8e4ee8653da789d
-      findings: null
+      findings: []

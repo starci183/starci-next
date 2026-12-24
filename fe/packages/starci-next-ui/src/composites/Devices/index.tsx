@@ -32,7 +32,7 @@ interface PlansActionProps {
 /** The way to a plan with more machines; nothing when the reader has the largest one already. */
 const PlansAction = (props: PlansActionProps) =>
     props.href === undefined ? null : (
-        <Button variant="primary" href={props.href}>
+        <Button variant="primary" href={props.href} endArrow>
             {props.label}
         </Button>
     )

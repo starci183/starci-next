@@ -77,5 +77,5 @@ review:
       shots:
         broken.1440: e42b4ea10bfa04e596839e0a580715fd6d3e2dd78ec447b10bf5693222480209
         broken.390: 0e9faec6e4bfce1d436302d0cd255fc6365ed2d7dae88400c70f3423ca360466
-      findings: null
+      findings: []
 app: landing

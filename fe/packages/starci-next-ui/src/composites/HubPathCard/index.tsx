@@ -64,7 +64,7 @@ export const HubPathCard = (props: HubPathCardProps) => (
                 description: pathLineOf(props.view, props.labels),
                 action:
                     props.view === undefined
-                        ? { label: props.labels.choose, href: props.chooseHref }
+                        ? { label: props.labels.choose, href: props.chooseHref, endArrow: true }
                         : { label: props.labels.continue, href: props.continueHref, endArrow: true },
             },
             {

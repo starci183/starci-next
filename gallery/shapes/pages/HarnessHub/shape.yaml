@@ -85,4 +85,16 @@ review:
       shots:
         overview.1440: 549e0ba57816d1c2f8adb7d9242522f9b9e6fb10180bc242beee4dff93d4998e
         overview.390: 08dbc82e6df580d28a833acee41ae881a14e926fad73d9f55ee9fac2f5425631
+      findings:
+        - shape: overview
+          law: judge/taste/type
+          says: Cột sự kiện của hàng "Xài" xuống dòng ngay trước dấu chấm cuối, dòng thứ hai mở đầu bằng dấu
+            chấm.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T21:54:12.843Z
+      shots:
+        overview.1440: ca2c0f0e17cc134aa4b3f0e8d36277bcf2cbfb7419c6b7886f675f9ea29d9b60
+        overview.390: 08dbc82e6df580d28a833acee41ae881a14e926fad73d9f55ee9fac2f5425631
       findings: null

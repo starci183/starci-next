@@ -227,4 +227,4 @@ review:
         no-reviewer.390: d924905a9cb7e82856ba36919724b53e529d7b33ac085773da34332653c9945f
         forbidden.1440: c5f0ed9a28b98b8fc919ecbab50eb7a6c0629d3b6b22ebb46b8289b76479c9a5
         forbidden.390: 54bc73d6fbb65f753708ef1c4cf91f2e4b3d43acfca6cc46744525f407458a51
-      findings: null
+      findings: []

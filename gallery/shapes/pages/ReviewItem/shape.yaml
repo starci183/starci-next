@@ -87,4 +87,4 @@ review:
         item.390: 625920ee40b247dd2d520b52439386580c548f9c0179ba893c4c24f0042f8e2e
         missing.1440: b7a052835d5ccd866f0dfed8ad73375acfb1d3d70a577ce838c46b92cd493dbe
         missing.390: bb942ae6baa02e98e55e1f2c5144ddf4deddb287710f845c6166d47e2dcc7625
-      findings: null
+      findings: []

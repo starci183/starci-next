@@ -166,140 +166,7 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-24T05:47:28.710Z
-      shots:
-        solving.1440: 38c3eea2dc4df122d252526e7ba4c58f49d7bd6a43ee484b1c4269b1309d9c5f
-        solving.390: f643bfad92b85734db7cf82241195aa92e0ee8a0ca1e1c25a9a120992a49df42
-        judged.1440: 6b4629b5bf09f80c6bf9f01d27305acb60048286f1fa9315e75b7482ca9ba66f
-        judged.390: 119d578c372620c3bf327adbb9542beca309746e7c08aec892e7c564aabf0c1d
-        will-not-compile.1440: 1f450642af71432cb10ce741a24c7308835ba919377d6dfedc2eec36631c0305
-        will-not-compile.390: 422428d5a732beb9cc89c1641144ce98e20e07b79ee557a484df6bd3ddbf0586
-        accepted.1440: 7a1308978e994f7900404d06bb071ffa40b37aa8f6e7bf17f1362e1f10118f6a
-        accepted.390: ce948fe31f6f0290c81f264b544af7907a2f0036f10114381731bce37783992a
-        submissions.1440: 04bafb1899fa4f46c1687e135bfe7c8f70b12bcf2c32f65087c6097e01f671bb
-        submissions.390: 820435202350b21620ab5314165d9b88cd60a881a144430f76cad8a5291f17fb
-        submissions-empty.1440: 812ea654baccd3a2911f558e620aef127f195e69236d29115cc3f41545e4211e
-        submissions-empty.390: 03673007852c1406ab0a8ab882834da02b2b9bdcca2e93e6f5521e59181a28c2
-        solution-locked.1440: 6c2a1803613495e22411461922712d12ad7452e314f846ed21950d6d20782f63
-        solution-locked.390: 6a8d14b2c449f0f1538c649f208a7293566c3ea8f32eeddb7e4331592f4eac1b
-        solution-open.1440: 234b7f359f4c152c9e4877582741553b188d69ee06394864172eba5ab0dfe9f3
-        solution-open.390: 751d86379360ba6d5833efb6339617fed2e2f0832c30152f55b72dce613fb9df
-      findings:
-        - shape: solving
-          law: CTA-4
-          says: "Nút Về mã khởi đầu ở đầu ô làm bài xoá hết mã đang viết ngay khi bấm, không hỏi lại và không
-            có đường lấy lại, lại là nút xám đứng sát ô chọn ngôn ngữ (1440 và 390). Bấm nhầm là mất
-            bài: phải hỏi lại trước khi thay mã."
-          root: page
-          verdict: fixed
-        - shape: judged
-          law: contexts/ui/content.md
-          says: Mã trong ô là return 0 nhưng kết quả ghi chương trình in ra 4, và Ví dụ 1 cần ra 49 vẫn Đạt.
-            Cùng mã đó ở hình Accepted qua 4/4 test, ở hình lỗi biên dịch lại báo SyntaxError. Dữ
-            liệu mẫu phải có mã khớp với kết quả.
-          root: page
-          verdict: fixed
-        - shape: judged
-          law: LAYOUT-8
-          says: Danh sách Kết quả ở 390 nằm trong thẻ trắng, các khối mã có viền lồng bên trong, còn ở 1440 và
-            ở hình Accepted 390 thì trần trên nền; hàng Gợi ý cũng trần trên nền xám ở 1440 mà thành
-            thẻ trắng ở 390. Một thứ phải giữ một hình ở mọi khổ.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên danh sách và hàng Gợi ý đứng
-            trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."
-        - shape: submissions-empty
-          law: CTA-1
-          says: Chưa nộp bài nào mà nút tím vẫn là Nộp bài ở đầu trang, bấm là gửi mã đang không hiện trên
-            màn, còn việc nên làm, Viết bài nộp đầu tiên, là nút xám. Khi danh sách trống, nút chính
-            thuộc về thông báo trống.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-24T11:00:11.031Z
-      shots:
-        solving.1440: 2ad860abb716f3f5bca998f4f48dd1b083e29c6723e215e3cffb3c591ad9f67c
-        solving.390: 5f85e77df04b839992dad465187211c3c021096ffb846c75e63bf691f5baaa12
-        judged.1440: 0b13ba016171e33302d3622853ab346586202aafb553136426f82bedd094b54c
-        judged.390: f111bffd055bf26aceee4c322b63abad20c2eb55c22b6c13432c7a769ac7e5a2
-        will-not-compile.1440: c8ee78a9a44378df755d2e1d0539bf756c1c8bec69865b36c72eb6a6c4ffff84
-        will-not-compile.390: f46f917f624fad9aeb9dbc40b8d978115df51b04efc7a2b5d08118cc1b719791
-        accepted.1440: b9d3b5523a70ab77fe859fb74a807d1033489baf05d02eb6b252ec38be92af5d
-        accepted.390: 5f62d2da7aa622b25b051626ad43959a0e8b1c29a13012a5b700e5313cd89930
-        submissions.1440: 516c0ca78b80569434703a6a91abfb0573b3c15bacd2e37c7ad435272454b603
-        submissions.390: f2820fc2fd2888949a42462d65f588b6f72d368de4cd65f612526f65be6004b7
-        submissions-empty.1440: 13caafbd78e6acb809c73dabb09ac7763e13a667b4725149716e8126cff67381
-        submissions-empty.390: f0aad658ad61a19b09ea24b3de20451d6406ef99df3dfac14974e43d9d3f3a1c
-        solution-locked.1440: 857931bfa30dafb2c72d6d55bd62989d2ff7fe9e157d110b3943361674803d95
-        solution-locked.390: 95aaaa57969032380b2062cbb7a6081604106986fcb73539aa6fe4b81b7a789f
-        solution-open.1440: a2a9d2f40f6187570a2b5812b351df379fb529ba2062ae741dd92b9f85424004
-        solution-open.390: 1c210c3100f4e78ca214c0f9f2f78a5f0afbe6a932e0cc03de2514f32bffe455
-      findings:
-        - shape: judged
-          law: LAYOUT-8
-          says: Danh sách Kết quả ở 390 nằm trong thẻ trắng, các khối mã có viền lồng bên trong, còn ở 1440 và
-            ở hình Accepted 390 thì trần trên nền; hàng Gợi ý cũng trần trên nền xám ở 1440 mà thành
-            thẻ trắng ở 390. Một thứ phải giữ một hình ở mọi khổ.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên danh sách và hàng Gợi ý đứng
-            trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."
-        - shape: will-not-compile
-          law: ACCENT-5
-          says: '"Lỗi biên dịch" màu vàng ở dải kết quả, màu đỏ ở danh sách bài nộp.'
-          root: page
-          verdict: fixed
-        - shape: accepted
-          law: content.md
-          says: Dải nói 30 ms, cả bốn test bên dưới nói 25 ms (số của mẫu).
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T12:24:57.555Z
-      shots:
-        solving.1440: 2ad860abb716f3f5bca998f4f48dd1b083e29c6723e215e3cffb3c591ad9f67c
-        solving.390: 5f85e77df04b839992dad465187211c3c021096ffb846c75e63bf691f5baaa12
-        judged.1440: 0b13ba016171e33302d3622853ab346586202aafb553136426f82bedd094b54c
-        judged.390: f111bffd055bf26aceee4c322b63abad20c2eb55c22b6c13432c7a769ac7e5a2
-        will-not-compile.1440: 7043019e3bcd32f3aca13a365e88841e4ff035ff3be637e382d57f7ceb600f4c
-        will-not-compile.390: 7282a02b52dbe49d64d3250179c162dce7f7011a0b10a7e1ec4f8b84cd556cfc
-        accepted.1440: 9c1b62156ccdff388dfdda85711407bd4e22252c5d564cbf1d48f150e70f3658
-        accepted.390: 2965aaabeb5dab839e0e70727dd8e859984fa71f85aa3fe58361aaf49b9d27a8
-        submissions.1440: 516c0ca78b80569434703a6a91abfb0573b3c15bacd2e37c7ad435272454b603
-        submissions.390: f2820fc2fd2888949a42462d65f588b6f72d368de4cd65f612526f65be6004b7
-        submissions-empty.1440: 13caafbd78e6acb809c73dabb09ac7763e13a667b4725149716e8126cff67381
-        submissions-empty.390: f0aad658ad61a19b09ea24b3de20451d6406ef99df3dfac14974e43d9d3f3a1c
-        solution-locked.1440: 857931bfa30dafb2c72d6d55bd62989d2ff7fe9e157d110b3943361674803d95
-        solution-locked.390: 95aaaa57969032380b2062cbb7a6081604106986fcb73539aa6fe4b81b7a789f
-        solution-open.1440: a2a9d2f40f6187570a2b5812b351df379fb529ba2062ae741dd92b9f85424004
-        solution-open.390: 1c210c3100f4e78ca214c0f9f2f78a5f0afbe6a932e0cc03de2514f32bffe455
-      findings:
-        - shape: judged
-          law: LAYOUT-8
-          says: Danh sách Kết quả ở 390 nằm trong thẻ trắng, các khối mã có viền lồng bên trong, còn ở 1440 và
-            ở hình Accepted 390 thì trần trên nền; hàng Gợi ý cũng trần trên nền xám ở 1440 mà thành
-            thẻ trắng ở 390. Một thứ phải giữ một hình ở mọi khổ.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: ngăn của PaneGrid ở 1440 không có mặt riêng nên danh sách và hàng Gợi ý đứng
-            trần, ở 390 lại thành thẻ. Lane Grammar kế tiếp sửa."
-        - shape: solving
-          law: PROJECT-GALLERY-12
-          says: "Cùng một bài mà ba trang kể ba chuyện: trạng thái, số test và bài tiếp theo không khớp."
-          root: page
-          verdict: fixed
-        - shape: submissions
-          law: content.md
-          says: Bản tiếng Anh ghi ngày kiểu ngắn, khác mọi trang.
-          root: page
-          verdict: fixed
-        - shape: judged
-          law: content.md
-          says: 'Một test có hai tên: "test 2" và "Ví dụ 2".'
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T20:30:44.449Z
+      at: 2026-12-24T21:51:19.802Z
       shots:
         solving.1440: 2ad860abb716f3f5bca998f4f48dd1b083e29c6723e215e3cffb3c591ad9f67c
         solving.390: 5f85e77df04b839992dad465187211c3c021096ffb846c75e63bf691f5baaa12
@@ -307,8 +174,8 @@ review:
         judged.390: c148d249e2b532d40fa0dae0ba882e88630cae0a76ccbeb7530e466bcdd1f806
         will-not-compile.1440: 7043019e3bcd32f3aca13a365e88841e4ff035ff3be637e382d57f7ceb600f4c
         will-not-compile.390: 7282a02b52dbe49d64d3250179c162dce7f7011a0b10a7e1ec4f8b84cd556cfc
-        accepted.1440: 9c1b62156ccdff388dfdda85711407bd4e22252c5d564cbf1d48f150e70f3658
-        accepted.390: 2965aaabeb5dab839e0e70727dd8e859984fa71f85aa3fe58361aaf49b9d27a8
+        accepted.1440: c6833f7b1319d7b530a46a13afc9f388b9538d6dff231d6d75bb28568d4515b4
+        accepted.390: 7aef46cbf28b294d234a1b280c5b70b0fd2731eba5052524ee4e8f97e474fac8
         submissions.1440: 14b3e68b8b0da4b50c6fbe7d92f0c990c7ea6bf16e2626bcd5df3efa7926e4b2
         submissions.390: 7e39c9d1a0dade66bc17f96ed934b2014595d7fb3f9c0304de21c884465cdfdd
         submissions-empty.1440: 13caafbd78e6acb809c73dabb09ac7763e13a667b4725149716e8126cff67381

@@ -78,4 +78,18 @@ review:
         progress.390: 4d25a6ba6c3528ca3c3159885363fe50695b8c7f6900b465225aea4eedfa13d0
         no-part.1440: b7714c7f4808cccd78fb563fb312ad0532c1b8e77a5ef444175884f5c9534c15
         no-part.390: b08a672e6801290514751e4f18990f9aaf067d4b04bfb391b6893a34eea3ee7b
+      findings:
+        - shape: progress
+          law: judge/taste/type
+          says: Cột sự kiện của hàng "Xài" xuống dòng ngay trước dấu chấm cuối, dòng thứ hai mở đầu bằng dấu
+            chấm.
+          root: page
+          verdict: fixed
+    - n: 3
+      at: 2026-12-24T21:51:13.135Z
+      shots:
+        progress.1440: a0d32447c455be6ddc64eafece4f92309e9b82a8d229e8defd98521a7c282452
+        progress.390: 4d25a6ba6c3528ca3c3159885363fe50695b8c7f6900b465225aea4eedfa13d0
+        no-part.1440: b7714c7f4808cccd78fb563fb312ad0532c1b8e77a5ef444175884f5c9534c15
+        no-part.390: b08a672e6801290514751e4f18990f9aaf067d4b04bfb391b6893a34eea3ee7b
       findings: null

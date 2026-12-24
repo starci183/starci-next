@@ -43,70 +43,10 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-24T05:45:02.197Z
+      at: 2026-12-24T21:51:48.822Z
       shots:
-        choose.1440: fb123b7b5f4df042b125d31e633abd71f9ce993286bd8f72405b0394743903b8
-        choose.390: b4fe9812d93ce4cb9153cb8ea7aee59a47a1551b82a9a1065779abff950a95d7
-        custom.1440: 43301d782896d05bed504b0d0d01946a3d9475ef65001a5de796ed1b78f1958b
-        custom.390: af169a31eb1d2b83ab5be5e11f4a74f4ca37624ea6ed592e3f91e87590b62d80
-      findings:
-        - shape: choose
-          law: CTA-5
-          says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
-            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
-            lại trên bản đó."
-        - shape: custom
-          law: FIELD-3
-          says: Ô "Số thẻ mỗi ngày" và ô "Số thẻ bạn tự nhập" chỉ cách nhau 12px (1440 và 390), gần bằng
-            khoảng từ nhãn xuống ô của nó, nên hai ô trông như một khối. Hai ô liền nhau trong một
-            biểu mẫu cách nhau 24px.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-24T10:59:21.060Z
-      shots:
-        choose.1440: fb123b7b5f4df042b125d31e633abd71f9ce993286bd8f72405b0394743903b8
-        choose.390: 0806931727ab36d257b6180913298bd14e0ff19ece42453078733a773aa6b2cd
-        custom.1440: 349b058acd14d07bd2867a24d9cadd2820cffb78423c2a8a26411d65a2b9bc1c
-        custom.390: 7c6cd48508afd4d91f52d39e2afcc73120bfd9211cdd644a6e3dccf26ef88074
-      findings:
-        - shape: choose
-          law: CTA-5
-          says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
-            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
-            lại trên bản đó."
-        - shape: choose
-          law: PROJECT-GALLERY-11
-          says: Hộp thoại không có nút × để đóng, các hộp thoại khác đều có.
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T12:24:21.428Z
-      shots:
-        choose.1440: ec155ad94be14137f9f96e195b1f07ac21c2cd31a10e9036ba807ef80b124c84
-        choose.390: f27ea674a7da66e4e166cb391009c95acaa9ca304c8407f207b20c49d3278235
-        custom.1440: 53e806d5c54cabfcb1ea3e664851fd53d48992e836c5212685f48efb462c0c09
-        custom.390: 770f42a20ad4285444266a4167c5851b7317a11d201fdfcdd85224c2fee12b43
-      findings:
-        - shape: choose
-          law: CTA-5
-          says: Ở 390 hai nút xếp chồng thì "Lưu mục tiêu" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự ở 1440.
-            Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
-          root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.30, chờ chụp
-            lại trên bản đó."
-    - n: 4
-      at: 2026-12-24T20:28:02.243Z
-      shots:
-        choose.1440: ec155ad94be14137f9f96e195b1f07ac21c2cd31a10e9036ba807ef80b124c84
-        choose.390: a59f4d326570ac98227128b4558fa42640998b610689be2727d3ff6bb030963a
-        custom.1440: 53e806d5c54cabfcb1ea3e664851fd53d48992e836c5212685f48efb462c0c09
-        custom.390: 770f42a20ad4285444266a4167c5851b7317a11d201fdfcdd85224c2fee12b43
+        choose.1440: c0204bbd2004dde68a0425eaa5454cc69a5c1656883f968bb423536b85a7d463
+        choose.390: c693300dee3fbc959acf50a6bef9ab7c3bbbb4cc8ae393d374122bafad62a9e4
+        custom.1440: 78928c12edd4c748d916797a371beb2248044840ccae8658fbf75ca1c2e81e2d
+        custom.390: 8dae22e65cfdad1c50551c868b897253e3b00d31e963f14adb2d84f55e022c3c
       findings: null

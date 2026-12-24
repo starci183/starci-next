@@ -61,3 +61,9 @@ review:
         pitch.1440: 3c9687d3e2162e53f63dfc10172dfdc078b2a4a99f3dfcf04b031d9b70301500
         pitch.390: 7eeee6fd0a633413b4dd98abc95202ca38f48eb85f56678efce5cefbcedcbf80
       findings: []
+    - n: 4
+      at: 2026-12-24T21:51:29.677Z
+      shots:
+        pitch.1440: 5202fc46760d8c1a774dfa3286950adf0dabbbcd9d7d45b16d57ba786ee3135f
+        pitch.390: 53140afab39e1f843c84fcf8a3942319ea47971e8eaf7379d5ecc715cf981580
+      findings: null

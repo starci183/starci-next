@@ -113,4 +113,10 @@ review:
       shots:
         result.1440: 286673f17196b2ec4974c94baa50b7e4407a0daf662bb674f1d21a506d8e44df
         result.390: 1bfe4d4d56bb3cc8651c6a17489ffa4afe7be31c1aa0ca1f25d4ee01b0e5a4a4
-      findings: null
+      findings:
+        - shape: result
+          law: contexts/ui/components/button.md
+          says: 'Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.'
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.

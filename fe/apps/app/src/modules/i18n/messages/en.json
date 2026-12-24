@@ -499,7 +499,7 @@
                 "retry": "Try again",
                 "recallNone": "Not enough reviews yet",
                 "recallOne": "Remembered: {rate} at review {n}",
-                "recallSpan": "Remembered: {firstRate} at review {first}, {lastRate} at review {last}",
+                "recallSpan": "Remembered: {firstRate} at review {first}, {lastRate} at review {last}",
                 "breadcrumbs": "Breadcrumb",
                 "crumbLearn": "Learn",
                 "dialogClose": "Close"
@@ -583,6 +583,7 @@
                     "new": "Not started",
                     "done": "Done"
                 },
+                "emptyText": "The first problem will show here once it is published. Until then, you can learn the concepts in Essentials.",
                 "emptyAction": "Go to Essentials",
                 "gradingSummary": "Hidden tests",
                 "readinessSummary": "Counted by Accepted problems",
@@ -1094,7 +1095,7 @@
                 "deviceOnline": "Online",
                 "deviceManage": "Manage machines",
                 "deviceNone": "No machine connected",
-                "deviceSeen": "{name}, last seen {when}",
+                "deviceSeen": "{name}, last seen {when}. Run starci-relay listen on it to send new results",
                 "repoMenu": "More actions for the repo"
             },
             "milestone": {
@@ -1904,13 +1905,13 @@
                 },
                 "parts": {
                     "build": {
-                        "topics": "AI agent · MCP server · Support chatbot"
+                        "topics": "AI agent · MCP server · Support chatbot"
                     },
                     "use": {
-                        "topics": "Claude Code · Codex · harness doctor · agent traps"
+                        "topics": "Claude Code · Codex · harness doctor · agent traps"
                     },
                     "docs": {
-                        "topics": "How LLMs work · The agent loop · Context · Harness design",
+                        "topics": "How LLMs work · The agent loop · Context · Harness design",
                         "progress": "{count, plural, one {# article} other {# articles}}"
                     }
                 },
@@ -2929,6 +2930,7 @@
             "pageHeading": "Essentials",
             "pageSub": "Learn one concept at a time with a lab that runs on your machine: the normal cases must pass, the failure cases you fix until they pass.",
             "empty": "No course yet",
+            "emptyText": "The first course will show here once it is published. Until then, the Learn page tells you what to do today.",
             "lessonsEmpty": "No lessons yet",
             "listLabel": "Essentials lessons",
             "soon": "Coming soon",

@@ -75,64 +75,12 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-24T05:40:42.847Z
-      shots:
-        new.1440: 08d2b0a1f615f9893ee036e310f347e6901c5ba73efa79518c3baddb663446e3
-        new.390: 344ad812b62b4fc676adcd4604b69cbba19b4bba30e80eaf6a4996a14e70c112
-        added.1440: fb51b3341430a80cbff931707e2c21bf7a8221431cdd662f8c783ad865d8d50d
-        added.390: 89f28f34e00d7c7ece554dbf4c64ce97ce1c950564a068f03a1cd6855faf4b8a
-        missing.1440: 0a9f4bede276ede152529f2fe38749324e5b4a420e88335904f9551f8d81ff77
-        missing.390: 900a6b96fd3c5f999d4959c288f8d0ffc901bfe5854c273ab687dd054c0ab804
-      findings:
-        - shape: new
-          law: contexts/grammars/core/look.md
-          says: 'Mục hiện tại "Idempotency trong thanh toán" trên đường dẫn đầu trang mang màu tím nhấn ở cả
-            1440 và 390. Điều hướng không dùng màu nhấn: mục đang đứng là chữ màu thường, để màu tím
-            chỉ còn ở nút chính.'
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-24T10:57:20.324Z
-      shots:
-        new.1440: 77ec4301cea857366aeb3caa99a9d90de5e89197461df32f8d922979562ececd
-        new.390: ca85037aa9898d9d3322333e7a024616a2e22d19c77ed682da927a3aac4b91bd
-        added.1440: a8d9db39e01ac00f75611bbd03b629a755b59a396038004e8fa8c198db9bf865
-        added.390: 5c21b98cc19d3a0a5013e7fe1a118ce041d32536cee6d064a1c892ed5bede731
-        missing.1440: 2d880c8a2ffbf6b150fe7066b9f49bf0d5b1b08a2db528200719ed8f4f624b63
-        missing.390: bc5f09f2edb93a0ecb18402dfd49b1c7b613125bde5d48826f064a12d7d0d2c0
-      findings:
-        - shape: new
-          law: content.md
-          says: Đường dẫn gọi danh sách là "Bộ thẻ", danh sách tự gọi là "Bộ thẻ ôn tập".
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T12:22:41.241Z
-      shots:
-        new.1440: eb818376ca8cf8beda9017d471fcf74c7e5105357d493650685e326af72c141e
-        new.390: 319f22e5a2460a5053ba827854e453e96efc1224ff8dfc2425b5add4edeefbd1
-        added.1440: 0fabef194b4f69691b61d4730c10164662f017e3d6879b85399cbd3c737282b1
-        added.390: d4c3a6862ef8c47811cf0c0fd27a1146d7c6d1562e85d64ea6ae8c91e39a465d
-        missing.1440: fc36d22d19cd1f45a77abb99fcf789faed475851193db95b325928cd8ad3fbfd
-        missing.390: 6c464b118d206533ae13193e2b33d5d4dfb71f6ee3a9fc76bd60e93524054516
-      findings:
-        - shape: missing
-          law: contexts/ui/components/page-header.md
-          says: Bộ thẻ không tồn tại lại mang tên trang danh sách, cả ở tiêu đề lẫn bước cuối đường dẫn.
-          root: page
-          verdict: fixed
-        - shape: new
-          law: content.md
-          says: "Một lộ trình có ba tên: Backend, Backend fullstack, Backend / Fullstack."
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T20:27:10.734Z
+      at: 2026-12-24T21:51:32.957Z
       shots:
         new.1440: 57024c9d85724a7e977f72005eb4ee21aa6ca5dfd3619f93593df2627a3ee94c
         new.390: 137021ba414a093ee656955995d099b27ae94dfd8be21d8e6fb40452d09f7c14
-        added.1440: 09f115d1343e6f46a80478798831a5655b10a6adca77fd015fc7f276b666e046
-        added.390: 96082de9eed8be6be9caac97e13577420df4de967a0a6af4ce221210b20a1d48
+        added.1440: 8336445b27e7d152cc5f1bf58c57bd5b43c56148643c7336b5259a918f6b2862
+        added.390: 3513b0799f3606e5746f7617e7af31e7b9ba635b914562078a2af74b864dd37c
         missing.1440: 45943a3f82716501a80e5aa6a389fc517f8bcdedcb1fa751711b4b1b9ca397a2
         missing.390: 5d158cd0a227bc20c7d48a1421cb570a913494375a2dcacb7fdccd731ffa7632
       findings: null

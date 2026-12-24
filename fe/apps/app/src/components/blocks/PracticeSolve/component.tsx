@@ -34,7 +34,7 @@ const HeaderActions = (props: HeaderActionsProps) => {
     const { on } = props.screen
     if (props.view.isAccepted && props.view.nextHref !== null && !state.isBusy) {
         return (
-            <Button variant="primary" href={props.view.nextHref}>
+            <Button variant="primary" href={props.view.nextHref} endArrow>
                 {labels.next}
             </Button>
         )

@@ -124,7 +124,7 @@ review:
             trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp lại
             trên bản đó."
         - shape: use
           law: PROJECT-GALLERY-12
@@ -132,7 +132,7 @@ review:
             chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
     - n: 2
       at: 2026-12-24T10:55:45.239Z
@@ -149,7 +149,7 @@ review:
             trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp lại
             trên bản đó."
         - shape: use
           law: PROJECT-GALLERY-12
@@ -157,7 +157,7 @@ review:
             chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
     - n: 3
       at: 2026-12-24T12:21:35.224Z
@@ -174,7 +174,7 @@ review:
             trông như một hàng tab thứ hai to hơn hàng chính.
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp lại
+          why: "Gốc ở Grammar: RadioGroup dạng đoạn cao 52. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp lại
             trên bản đó."
         - shape: use
           law: PROJECT-GALLERY-12
@@ -182,7 +182,7 @@ review:
             chỉ có chữ: RadioGroup của Grammar không có chỗ cho logo nên bỏ qua mà không báo."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.30, chờ chụp
+          why: "Gốc ở Grammar: RadioGroup không có chỗ cho logo. Đã sửa ở 018423700 cho bản 1.0.31, chờ chụp
             lại trên bản đó."
         - shape: empty
           law: contexts/ui/components/empty-state.md
@@ -201,4 +201,4 @@ review:
         use.390: a5154621989338ccab8fc61b621d919605d6c042c649028a4f7f3503bc7bad1d
         empty.1440: e1a662a801e2425dcb794bc5aee74997b9b27ef231b53b2e2c1863334ed1f3c8
         empty.390: 7577da433d9bd1a7ce939b832a7e42a6cafbb527480db992afc2c266871b01f2
-      findings: null
+      findings: []

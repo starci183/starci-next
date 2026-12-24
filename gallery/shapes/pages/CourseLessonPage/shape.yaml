@@ -231,66 +231,10 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-24T05:50:55.873Z
+      at: 2026-12-24T21:51:55.246Z
       shots:
-        split.1440: 5afa876b7c9a32bbf146f415e816c03ba0399d39cddc929bc2a266d120471992
-        split.390: c732795c312902ed8f3c387253f68d24482934e287e80caacc55a54f6b5a5015
-        locked-out.1440: 7ae8e23b023710fc50009359cb8cfe78724600b707aabe07a2fff64d813bc517
-        locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
-      findings:
-        - shape: split
-          law: CONTENT-1
-          says: Dòng cuối cột Bài lab ghi Sửa một file tới khi cả 6 ca đều qua, trong khi tab Kiến trúc của
-            chính bài này nói Bạn sửa 3 file. Số file viết cứng trong câu, không lấy theo bài.
-          root: page
-          verdict: fixed
-    - n: 2
-      at: 2026-12-24T11:00:34.045Z
-      shots:
-        split.1440: 96bc09d2b9153f9a6950520517e6a10faf2d0efb530728e4969511efd13496e1
-        split.390: da1d159dc3975339b114b940a740a5c87d0264a4f95c7dbc3f42eae8a2620c12
-        locked-out.1440: 7ae8e23b023710fc50009359cb8cfe78724600b707aabe07a2fff64d813bc517
-        locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
-      findings:
-        - shape: split
-          law: content.md
-          says: 'Mục tiêu "Trả hàng về kho khi trừ tiền hỏng" trái với bài: bài trừ tiền trước, giữ hàng sau,
-            nên bước hoàn lại là hoàn tiền (mẫu).'
-          root: page
-          verdict: fixed
-    - n: 3
-      at: 2026-12-24T12:25:14.100Z
-      shots:
-        split.1440: d57bfee4c345ca65e24c8bcc74b58308555b10e6853c16e621e6a79dc011840b
-        split.390: 145f5fc68cb48f6f43729494c8ee33637f87a173e583b8102f3e6c756edaaf2b
-        locked-out.1440: cc7c9637cc98552ff0242941b2a31978bb4ef78897f5469fcd1ba95289552f91
-        locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
-      findings:
-        - shape: split
-          law: PROJECT-GALLERY-12
-          says: 'Bản tiếng Anh: sau "you can" là động từ quá khứ.'
-          root: page
-          verdict: fixed
-        - shape: split
-          law: ACCENT-5
-          says: '"Chưa chạy" và "Đã khoá" cùng một dấu.'
-          root: page
-          verdict: fixed
-        - shape: locked-out
-          law: contexts/ui/components/button.md
-          says: Nút mở trang khác không có mũi tên cuối.
-          root: page
-          verdict: fixed
-        - shape: split
-          law: PROJECT-GALLERY-12
-          says: Chữ của phần trong hồ sơ tả thứ ảnh không có.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T20:31:04.358Z
-      shots:
-        split.1440: ad30541b23515ba76ce1daa70f3eba25f97b10bd541ca17a063c1de45f84972d
-        split.390: 16ac0831ca894b9309f1c5a78ce4a7f6bfab71576cfb952e6f50453e9d60752f
+        split.1440: a8a20cfea7a73ff67eaefbefcc74e4a0f06251e66000942df418b86998d64b95
+        split.390: 00a490e2a5de7c59421361b9b216ad146b9c231f262ef5091b7f1df5f0f49819
         locked-out.1440: cc7c9637cc98552ff0242941b2a31978bb4ef78897f5469fcd1ba95289552f91
         locked-out.390: 16854b2c2f39f098616cc04d90459255d991d2a6af94a4216c234ea4913f1064
       findings: null

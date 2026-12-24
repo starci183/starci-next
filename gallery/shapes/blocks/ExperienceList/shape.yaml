@@ -92,4 +92,4 @@ review:
         first-visit.390: 2b707ee2a34cc32e1ea030c5604d8cbf7d9ed92344e339083b93d17dddf817c5
         claim-refused.1440: 88079563b127cebf2c52a591365bd6fd84a178539e6d682dbb11cb69cf416f52
         claim-refused.390: 258e1e3169892d67e1418b17a43f837d8034dcc8b9cda13d2da42d5f8e9342a5
-      findings: null
+      findings: []

@@ -65,4 +65,4 @@ review:
       shots:
         sign-in.1440: 5522a552b5a49d7671e6c5e80dcd56322863521f7b77ac4e9a1c07a38eee96c6
         sign-in.390: 5f4508920eababd37be37f04ff8d2c5d962ba3746dddeccd728f70159a1d5582
-      findings: null
+      findings: []

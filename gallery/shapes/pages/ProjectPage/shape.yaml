@@ -132,4 +132,10 @@ review:
       shots:
         project.1440: 76d011d54582c1bd7e210a0d18f53864704484f4bc8cfa1a74dd2999c83487b8
         project.390: d1204500ee082f3de144aefa6fc21c3ce70123b6ce34e8244fce34302fefcd7d
+      findings: []
+    - n: 3
+      at: 2026-12-24T21:52:13.959Z
+      shots:
+        project.1440: 46d0173379bb2cd146e3945ab87201286e00d778ca8d609697c24ce8d02d902b
+        project.390: d1204500ee082f3de144aefa6fc21c3ce70123b6ce34e8244fce34302fefcd7d
       findings: null

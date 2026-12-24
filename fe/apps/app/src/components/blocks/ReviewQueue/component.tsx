@@ -268,6 +268,7 @@ export const ReviewQueueBase = (props: ReviewQueueBaseProps) => {
                     message={props.props.slotLabels.forbidden}
                     actionLabel={props.props.exitLabel}
                     actionHref={props.props.exitHref}
+                    actionEndArrow
                 />
             ) : (
                 <SlotView

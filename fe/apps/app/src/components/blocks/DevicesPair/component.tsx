@@ -116,7 +116,7 @@ const ConnectAiRow = (props: Pick<DevicesPairBaseProps, "props">) => {
                     id: "connect-ai",
                     title: labels.connectAiTitle,
                     description: labels.connectAiText,
-                    action: { label: labels.connectAiAction, href: connectAiHref },
+                    action: { label: labels.connectAiAction, href: connectAiHref, endArrow: true },
                 },
             ]}
             empty={null}

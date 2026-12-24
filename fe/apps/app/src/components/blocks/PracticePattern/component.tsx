@@ -190,7 +190,7 @@ export const PracticePatternBase = (props: PracticePatternBaseProps) => {
             ? {}
             : {
                   actions: (
-                      <Button variant="primary" href={header.action.href}>
+                      <Button variant="primary" href={header.action.href} endArrow>
                           {header.action.label}
                       </Button>
                   ),

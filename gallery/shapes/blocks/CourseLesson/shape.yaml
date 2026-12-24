@@ -100,4 +100,12 @@ review:
         intro.390: cf557958b1ad05bebc0a5f6d52150fe5e0bd183cc4f864e5a2393db36184a04e
         locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
         locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:51:04.685Z
+      shots:
+        intro.1440: dfe3c75e04a4567fd2f84e228e0772b8e0b3cfd9f6f5568236edad688abadcbd
+        intro.390: 9c5a95c35dd1776d584b6c607900d2dc533361d772b708d7fa38b3dddbd6b208
+        locked-out.1440: caf0e223bea245414fe0d0f62a79c82e4a69515e3b1c27122702569977d2b383
+        locked-out.390: 03012cdc8fa08b96331d7c6de1fa993dcbbf5b36a2c28ccd840011bab7be00bb
       findings: null

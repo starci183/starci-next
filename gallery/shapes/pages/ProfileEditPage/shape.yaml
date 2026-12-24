@@ -100,4 +100,4 @@ review:
       shots:
         edit.1440: 5a5b0566ecec591f7ac72859eede7cb2501dfbe229a138344e7c9ed54dce31d6
         edit.390: ac60d8618f67fcb14fab0c20c22b7729505f53777a6bf895ce5a2569f80b7b08
-      findings: null
+      findings: []

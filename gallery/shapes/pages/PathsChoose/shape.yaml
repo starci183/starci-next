@@ -87,4 +87,4 @@ review:
       shots:
         cards.1440: ee4be24116c19c2219413e140323edc5e85f01745cede2017923ce501c522a55
         cards.390: 010c8ad0329944a2ebd5af2e8211405897e6aa36621084531ad7b2bd80168595
-      findings: null
+      findings: []

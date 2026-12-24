@@ -255,6 +255,7 @@ const headerOf = (view: CourseLessonScreenView, props: CourseLessonBaseProps): P
                   <Button
                       variant={nextVariantOf(view, props)}
                       onPress={() => props.on.openPage(view.next?.page ?? "intro")}
+                      endArrow
                   >
                       {view.next.label}
                   </Button>

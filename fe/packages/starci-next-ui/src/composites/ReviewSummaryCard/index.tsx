@@ -16,11 +16,11 @@ export const ReviewSummaryCard = (props: ReviewSummaryCardProps) => (
         </Section>
         <Section kind="figures" ariaLabel={props.summary.title} items={props.summary.levels} />
         <Cluster gap="inline" wrap>
-            <Button variant="primary" href={props.todayHref}>
+            <Button variant="primary" href={props.todayHref} endArrow>
                 {props.labels.summaryBack}
             </Button>
             {props.summary.isAllDone ? null : (
-                <Button variant="border" href={props.labels.moreHref}>
+                <Button variant="border" href={props.labels.moreHref} endArrow>
                     {props.labels.summaryMore}
                 </Button>
             )}

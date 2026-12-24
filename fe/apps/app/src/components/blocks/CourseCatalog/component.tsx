@@ -42,6 +42,8 @@ export interface CourseCatalogData {
     readonly forbidden: string
     readonly upgrade: string
     readonly signIn: string
+    /** Under the empty notice: why the page is empty and what the learner can do meanwhile. */
+    readonly emptyText: string
     readonly emptyAction: string
     readonly homeHref: string
     readonly isGuest: boolean
@@ -103,6 +105,7 @@ const Unread = (props: CourseCatalogBaseProps) => {
                 message={view.forbidden}
                 actionLabel={view.isGuest ? view.signIn : view.upgrade}
                 actionHref={view.isGuest ? view.signInHref : view.plansHref}
+                actionEndArrow
             />
         )
     }
@@ -145,6 +148,7 @@ export const CourseCatalogBase = (props: CourseCatalogBaseProps) => {
             labels={view.slotLabels}
             emptyIconSource={EssentialsGlyph}
             emptyScope="page"
+            emptyDescription={view.emptyText}
             emptyAction={{ label: view.emptyAction, href: view.homeHref }}
             render={(catalog, loading) => (
                 <CourseCatalog

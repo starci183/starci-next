@@ -117,4 +117,10 @@ review:
       shots:
         devices.1440: 5aadbe3fe15041e40ac072dc352ea7ef313b00b826c72957d7d662ec741d82ba
         devices.390: c802cb1f8a38214974b23d9df1396089ce7ea106ef6e9896946e3c07717268ae
+      findings: []
+    - n: 4
+      at: 2026-12-24T21:51:56.827Z
+      shots:
+        devices.1440: 524aef30ec63df5b5748e9a2b5854536e3e84259cdcc3f34a1334770db22c0d3
+        devices.390: 0e10daa4112d6303ad236d65adc58ad59f7bbffea47f89d71e70e7e10a7c8181
       findings: null

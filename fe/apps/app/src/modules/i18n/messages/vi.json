@@ -583,6 +583,7 @@
                     "new": "Chưa bắt đầu",
                     "done": "Đã xong"
                 },
+                "emptyText": "Bài đầu tiên sẽ hiện ở đây khi được đăng. Trong lúc chờ, bạn học các khái niệm ở Essentials.",
                 "emptyAction": "Đi tới Essentials",
                 "gradingSummary": "Có test ẩn",
                 "readinessSummary": "Tính theo bài Accepted",
@@ -1094,7 +1095,7 @@
                 "deviceOnline": "Đang kết nối",
                 "deviceManage": "Quản lý máy",
                 "deviceNone": "Chưa kết nối máy nào",
-                "deviceSeen": "{name}, thấy lần cuối {when}",
+                "deviceSeen": "{name}, thấy lần cuối {when}. Chạy starci-relay listen trên máy đó để gửi kết quả mới",
                 "repoMenu": "Thao tác khác với repo"
             },
             "milestone": {
@@ -1904,13 +1905,13 @@
                 },
                 "parts": {
                     "build": {
-                        "topics": "AI agent · MCP server · Chatbot CSKH"
+                        "topics": "AI agent · MCP server · Chatbot CSKH"
                     },
                     "use": {
-                        "topics": "Claude Code · Codex · harness doctor · bẫy thử"
+                        "topics": "Claude Code · Codex · harness doctor · bẫy thử"
                     },
                     "docs": {
-                        "topics": "Bản chất LLM · Vòng lặp agent · Context · Thiết kế harness",
+                        "topics": "Bản chất LLM · Vòng lặp agent · Context · Thiết kế harness",
                         "progress": "{count} bài"
                     }
                 },
@@ -2929,6 +2930,7 @@
             "pageHeading": "Essentials",
             "pageSub": "Học từng khái niệm bằng một bài lab chạy trên máy bạn: các ca bình thường phải qua, các ca sự cố bạn sửa code tới khi qua.",
             "empty": "Chưa có khoá nào",
+            "emptyText": "Khoá đầu tiên sẽ hiện ở đây khi được đăng. Trong lúc chờ, trang Học cho bạn biết hôm nay làm gì.",
             "lessonsEmpty": "Chưa có bài nào",
             "listLabel": "Các bài Essentials",
             "soon": "Sắp có",

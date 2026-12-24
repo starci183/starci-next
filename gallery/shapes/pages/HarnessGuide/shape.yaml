@@ -137,7 +137,7 @@ review:
             nó thì để trần; DocsFrame không báo cho danh sách biết nó là cột bên.'
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.30,
+          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.31,
             chờ chụp lại trên bản đó."
         - shape: guide
           law: RESPONSIVE-1
@@ -145,7 +145,7 @@ review:
             lại nút hay thanh nào để nhảy tới mục.'
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại
+          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.31, chờ chụp lại
             trên bản đó."
     - n: 4
       at: 2026-12-24T10:55:34.274Z
@@ -158,10 +158,10 @@ review:
           says: "Ở 1440, danh sách \"Hướng dẫn\" là cột bên cạnh bài mà nó mở nhưng lại đứng trong khung trắng, còn bài đứng trần trên nền: thứ phụ nổi hơn thứ chính. Cột danh sách cạnh nội dung của nó thì để trần; DocsFrame không báo cho danh sách biết nó là cột bên."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: danh sách của DocsFrame đứng trong khung. Đã sửa ở ac8d1bfed cho bản 1.0.31, chờ chụp lại trên bản đó."
         - shape: guide
           law: "RESPONSIVE-1"
           says: "Ở 390 mất hẳn phần \"Trong bài này\" mà bản ghi khai: DocsFrame ẩn mục lục khi hẹp và không để lại nút hay thanh nào để nhảy tới mục."
           root: grammar
           verdict: open
-          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.30, chờ chụp lại trên bản đó."
+          why: "Gốc ở Grammar: DocsFrame bỏ mục lục khi hẹp. Đã sửa ở ac8d1bfed cho bản 1.0.31, chờ chụp lại trên bản đó."

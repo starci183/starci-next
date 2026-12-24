@@ -35,7 +35,7 @@ parts:
   empty-glyph:
     title: biểu tượng Essentials
   empty-line:
-    title: dòng Chưa có khóa nào
+    title: dòng Chưa có khóa nào và câu nói vì sao trống, trong lúc chờ làm gì
   back-home:
     title: nút Về trang Học
   lock-glyph:
@@ -167,4 +167,20 @@ review:
         none.390: abe0ea5088326d92ba28460b3d3137b0f30791705144c5c00021affb040f1089
         guest.1440: 020deb2da8f3690a4b593c644a2f75f3b0d05fe66d85af5ff6b43363fa9c7708
         guest.390: 6686644c8e3572834705d50f53cd411463dbbf207024977b5ac84bf08c9507b7
-      findings: null
+      findings:
+        - shape: guest
+          law: contexts/ui/components/button.md
+          says: 'Nút mở trang khác không có mũi tên cuối, trong khi nút cạnh nó hoặc ở hình khác có.'
+          root: page
+          verdict: fixed
+        - shape: none
+          law: contexts/ui/components/empty-state.md
+          says: 'Trang trống chỉ có tiêu đề và nút, không nói vì sao trống.'
+          root: page
+          verdict: fixed
+        - shape: map
+          law: LAYOUT-7
+          says: 'Ở 390 khung bản đồ dính sát dưới thanh tab, không có khoảng cách; ở 1440 có.'
+          root: grammar
+          verdict: open
+          why: Dòng ghi cho Grammar ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau.

@@ -38,31 +38,8 @@ review:
   reviewer: claude-opus-5-6
   rounds:
     - n: 1
-      at: 2026-12-24T05:49:45.691Z
+      at: 2026-12-24T21:51:53.618Z
       shots:
-        missing-address.1440: f5171bda633f0f68c2511c841c0c222d5f8bb64e209c7c3f69ae03a9c84d4ca1
-        missing-address.390: bb2380ab025cb37dfeab15072ef7e7e58c9049bbe67dd36fd1c662f0eb174d1f
-      findings: []
-    - n: 2
-      at: 2026-12-24T11:00:20.985Z
-      shots:
-        missing-address.1440: 1b8950da3c47e850f810c06d063b97dd09e2dd7fc426e0c07279620430748eea
-        missing-address.390: 3531f32e828f6905fb4df89fb382f59919594ce2cc6c010ebb0e4364e3592aed
-      findings: []
-    - n: 3
-      at: 2026-12-24T12:25:03.112Z
-      shots:
-        missing-address.1440: 1b072e0d32915d8cac61efc2884eb42bcf8006234ee8d8279b2efae9e81c27d1
-        missing-address.390: 3531f32e828f6905fb4df89fb382f59919594ce2cc6c010ebb0e4364e3592aed
-      findings:
-        - shape: missing-address
-          law: contexts/ui/components/button.md
-          says: Nút mở trang khác không có mũi tên cuối.
-          root: page
-          verdict: fixed
-    - n: 4
-      at: 2026-12-24T20:28:43.162Z
-      shots:
-        missing-address.1440: 02305e5820e9981dc66286490ec8d0c9c043f52aaf91a3e0b7be5c2f1a38b281
-        missing-address.390: 65f61ab1174037807b922b860379448ef3e5450c253d53e59b8f9ef1fb80c746
+        missing-address.1440: 92b2350809567883bb8b8bc0088437ff2e9367f286cffbb1f157ad3fa54e7b85
+        missing-address.390: 461852c47ba35cf9543532fd9618f341d9bef52482aba1d22dea91a1c6394c5f
       findings: null

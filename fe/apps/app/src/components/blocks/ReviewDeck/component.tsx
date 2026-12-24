@@ -96,7 +96,7 @@ const Primary = (props: ReviewDeckBaseProps) => {
     const { primary } = props.props
     if ("href" in primary) {
         return (
-            <Button variant="primary" href={primary.href}>
+            <Button variant="primary" href={primary.href} endArrow>
                 {primary.label}
             </Button>
         )
@@ -188,6 +188,7 @@ export const ReviewDeckBase = (props: ReviewDeckBaseProps) => {
                     description={labels.missingText}
                     actionLabel={labels.backToDecks}
                     actionHref={props.props.decksHref}
+                    actionEndArrow
                 />
             ) : (
                 <SlotView<ReviewDeckView>
