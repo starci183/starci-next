@@ -114,7 +114,6 @@
                 "reveal": "Show password",
                 "hide": "Hide password",
                 "terms": "I agree to the Terms of Use and the Privacy Policy",
-                "termsRequired": "Accept the terms to sign up",
                 "passwordLength": "{min}–{max} characters",
                 "passwordReading": "{count}/{max}"
             },
@@ -142,7 +141,9 @@
             "error": {
                 "email": "Enter a valid email address.",
                 "password": "The password needs {min} to {max} characters.",
-                "mismatch": "The passwords do not match."
+                "passwordMissing": "Enter your password.",
+                "mismatch": "The passwords do not match.",
+                "terms": "Accept the terms to sign up."
             },
             "sent": {
                 "title": "Check your email",

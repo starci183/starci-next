@@ -35,16 +35,20 @@ export const noticeOf = (state: AuthState, t: Translator): AuthNoticeView | unde
     }
 }
 
-/** The message under each field, from the problem of the last refusal. */
-export const fieldErrorsOf = (state: AuthState, t: Translator): FieldErrors => {
+const passwordErrorOf = (state: AuthState, t: Translator): string =>
+    state.mode === "signIn"
+        ? t("error.passwordMissing")
+        : t("error.password", { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })
+
+/** The message under each field, from the problem of the last refusal; the one of the terms goes as soon as they are accepted. */
+export const fieldErrorsOf = (state: AuthState, isTermsAccepted: boolean, t: Translator): FieldErrors => {
     const problem = state.problem
     const fields = problem?.kind === "fields" ? problem : undefined
     return {
-        emailError: problem?.kind === "email" || fields?.email === true ? t("error.email") : undefined,
+        emailError: fields?.email === true ? t("error.email") : undefined,
         passwordError:
-            problem?.kind === "password" || fields?.password === true
-                ? t("error.password", { min: PASSWORD_MIN_LENGTH, max: PASSWORD_MAX_LENGTH })
-                : undefined,
+            problem?.kind === "password" || fields?.password === true ? passwordErrorOf(state, t) : undefined,
         confirmError: fields?.mismatch === true ? t("error.mismatch") : undefined,
+        termsError: fields?.terms === true && !isTermsAccepted ? t("error.terms") : undefined,
     }
 }

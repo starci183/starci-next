@@ -63,6 +63,7 @@ export const ConnectAi = () => {
     const session = useSession()
     const connect = useMcpConnect(session.status === "signed-in")
     const [isCreateOpen, setIsCreateOpen] = useState(false)
+    const [isNameMissing, setIsNameMissing] = useState(false)
     const question = useRevokeQuestion(connect.revoke)
     useDocumentTitle(t("pageTitle"))
     const read = { data: connect.connection, error: connect.connectionError, isLoading: connect.isConnectionLoading }
@@ -98,6 +99,7 @@ export const ConnectAi = () => {
                 tokens: settledListSlot(mapSlot(slotOfSwr(read), tokensOf)),
                 placeholder: CONNECT_AI_PLACEHOLDER,
                 name: connect.name,
+                isNameMissing,
                 isCreating: connect.isCreating,
                 createdSecret: connect.created?.secret,
                 notice: noticeOf(t, connect.issue),
@@ -106,12 +108,22 @@ export const ConnectAi = () => {
                 isRevokeOpen: question.isOpen,
             }}
             on={{
-                changeName: connect.setName,
+                changeName: (value) => {
+                    connect.setName(value)
+                    setIsNameMissing(false)
+                },
                 create: () => {
+                    if (connect.name.trim() === "") {
+                        setIsNameMissing(true)
+                        return
+                    }
                     connect.create()
                     setIsCreateOpen(false)
                 },
-                openCreate: setIsCreateOpen,
+                openCreate: (isOpen) => {
+                    setIsNameMissing(false)
+                    setIsCreateOpen(isOpen)
+                },
                 askRevoke: (id) => question.ask(tokensOf().find((token) => token.id === id)),
                 confirmRevoke: question.confirm,
                 closeRevoke: question.close,

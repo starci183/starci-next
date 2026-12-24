@@ -65,6 +65,8 @@ export interface ConnectAiData {
     readonly tokens: DataSlot<ReadonlyArray<ConnectAiToken>>
     readonly placeholder: ReadonlyArray<ConnectAiToken>
     readonly name: string
+    /** The dialog was submitted with no name: the field says so. */
+    readonly isNameMissing: boolean
     readonly isCreating: boolean
     readonly createdSecret: string | undefined
     readonly notice: string

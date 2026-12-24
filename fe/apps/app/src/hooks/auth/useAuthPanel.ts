@@ -1,16 +1,16 @@
 "use client"
 
-import { EMAIL_PATTERN } from "@starci/auth/client"
 import { useLocale } from "next-intl"
 import { useState } from "react"
 import { usePostAuthDoorSwr, usePostAuthSignInSwr } from "@/hooks/swr"
 import { clearSignInMark } from "@/modules/auth-session"
 import { apiUrl } from "@/modules/config"
 import {
+    emailOf,
     failurePatch,
     fieldOf,
-    passwordFits,
     startState,
+    wrongFieldsOf,
     type AuthMode,
     type AuthNotice,
     type AuthState,
@@ -71,19 +71,12 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
         )
     }
     const submitDetails = (form: FormData): void => {
-        const email = fieldOf(form, "email").trim().toLowerCase()
+        const email = emailOf(form)
         const password = fieldOf(form, "password")
-        patch({ problem: undefined, notice: undefined })
-        if (state.mode === "signUp") {
-            // Every wrong field is marked at once, so one submit shows all that needs fixing.
-            const wrong = {
-                email: !EMAIL_PATTERN.test(email),
-                password: !passwordFits(password),
-                mismatch: password !== fieldOf(form, "confirm"),
-            }
-            if (wrong.email || wrong.password || wrong.mismatch) patch({ problem: { kind: "fields", ...wrong } })
-            else void send("signup", { email, password, language }, email)
-        } else if (!EMAIL_PATTERN.test(email)) patch({ problem: { kind: "email" } })
+        const wrong = wrongFieldsOf(state.mode, form)
+        patch({ problem: wrong === undefined ? undefined : { kind: "fields", ...wrong }, notice: undefined })
+        if (wrong !== undefined) return
+        if (state.mode === "signUp") void send("signup", { email, password, language }, email)
         else if (state.mode === "forgot") void send("forgot", { email, language }, email)
         else void signIn(email, password)
     }

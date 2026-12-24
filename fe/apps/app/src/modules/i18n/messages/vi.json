@@ -114,7 +114,6 @@
                 "reveal": "Hiện mật khẩu",
                 "hide": "Ẩn mật khẩu",
                 "terms": "Tôi đồng ý với Điều khoản sử dụng và Chính sách quyền riêng tư",
-                "termsRequired": "Đồng ý điều khoản để đăng ký",
                 "passwordLength": "{min}–{max} ký tự",
                 "passwordReading": "{count}/{max}"
             },
@@ -142,7 +141,9 @@
             "error": {
                 "email": "Hãy nhập địa chỉ email hợp lệ.",
                 "password": "Mật khẩu cần từ {min} đến {max} ký tự.",
-                "mismatch": "Mật khẩu nhập lại chưa khớp."
+                "passwordMissing": "Hãy nhập mật khẩu.",
+                "mismatch": "Mật khẩu nhập lại chưa khớp.",
+                "terms": "Hãy đồng ý điều khoản để đăng ký."
             },
             "sent": {
                 "title": "Kiểm tra email của bạn",

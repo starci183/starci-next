@@ -136,13 +136,7 @@ const CreateDialog = (props: ConnectAiBaseProps) => {
                     <Button variant="border" onPress={() => props.on.openCreate(false)}>
                         {view.labels.cancel}
                     </Button>
-                    <Button
-                        variant="primary"
-                        onPress={props.on.create}
-                        isDisabled={view.name.trim() === ""}
-                        disabledReason={view.labels.createNeedsName}
-                        isPending={view.isCreating}
-                    >
+                    <Button variant="primary" onPress={props.on.create} isPending={view.isCreating}>
                         {view.isCreating ? view.labels.creating : view.labels.create}
                     </Button>
                 </>
@@ -155,6 +149,7 @@ const CreateDialog = (props: ConnectAiBaseProps) => {
                 placeholder={view.labels.namePlaceholder}
                 value={view.name}
                 onValueChange={props.on.changeName}
+                {...(view.isNameMissing ? { errorMessage: view.labels.createNeedsName } : {})}
             />
         </Dialog>
     )

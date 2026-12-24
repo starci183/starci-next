@@ -65,6 +65,7 @@ export interface AuthPanelData {
     readonly emailError: string | undefined
     readonly passwordError: string | undefined
     readonly confirmError: string | undefined
+    readonly termsError: string | undefined
     readonly promptQuestion: string
     readonly promptAction: string
 }
@@ -157,6 +158,7 @@ const Body = (props: AuthPanelBaseProps) => {
                     emailError={props.props.emailError}
                     passwordError={props.props.passwordError}
                     confirmError={props.props.confirmError}
+                    termsError={props.props.termsError}
                     onSubmit={props.on.submitDetails}
                     passwordCount={props.props.passwordCount}
                     onPasswordChange={props.on.password}
