@@ -1,5 +1,13 @@
 export { LessonCatalogUpdatedEvent } from "./lesson-catalog-updated.event"
-export type { LessonCatalogStatus, LessonCatalogUpdatedPayload } from "./lesson-catalog-updated.event"
+export type {
+    LessonCatalogGrading,
+    LessonCatalogOutcome,
+    LessonCatalogStatus,
+    LessonCatalogUpdatedPayload,
+    OptionalLessonCatalogGrading,
+} from "./lesson-catalog-updated.event"
+export { LessonProgressChangedEvent } from "./lesson-progress-changed.event"
+export type { LessonProgressChangedPayload, LessonProgressOutcome } from "./lesson-progress-changed.event"
 export { PracticeUpdatedEvent } from "./practice-updated.event"
 export type { PracticePatternSummary, PracticeUpdatedPayload } from "./practice-updated.event"
 export { HarnessPackPublishedEvent } from "./learning-harness-pack-published.event"

@@ -10,6 +10,14 @@
       },
       "version": 1
     },
+    "learning.lesson-progress-changed": {
+      "payload": {
+        "learnerId": "string",
+        "lessonId": "string",
+        "outcomesJson": "string"
+      },
+      "version": 1
+    },
     "learning.lesson-runnable-published": {
       "payload": {
         "bugsJson": "string?",
@@ -24,6 +32,7 @@
       "payload": {
         "category": "string",
         "difficulty": "string",
+        "gradingJson": "string?",
         "lessonId": "string",
         "status": "string",
         "titlesJson": "string",
