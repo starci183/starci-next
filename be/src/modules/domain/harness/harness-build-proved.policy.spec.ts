@@ -1,11 +1,11 @@
 import { Test } from "@nestjs/testing"
 import type { HarnessProofRow } from "./harness.contracts"
-import { buildExperienceOf, isBuildProved } from "./harness-experience.policy"
+import { buildProvedOf, isBuildProved } from "./harness-build-proved.policy"
 import type { StoredBuild } from "./harness-progress.policy"
 
-const POLICY = Symbol("harness-experience-policy")
+const POLICY = Symbol("harness-build-proved-policy")
 
-const policies = { buildExperienceOf, isBuildProved }
+const policies = { buildProvedOf, isBuildProved }
 
 const build = async (): Promise<typeof policies> => {
     const moduleRef = await Test.createTestingModule({
@@ -38,41 +38,35 @@ const proof = (stage: string, e2e: string, passed: boolean, runId: string, at: s
     at,
 })
 
-describe("buildExperienceOf", () => {
+describe("buildProvedOf", () => {
     it("makes nothing for a build with an e2e that has no attested passed result", async () => {
-        const { buildExperienceOf: produce, isBuildProved: proved } = await build()
+        const { buildProvedOf: tell, isBuildProved: proved } = await build()
         const rows = [
             proof("s1", "a", true, "r1", "2026-11-17T01:00:00.000Z"),
             proof("s2", "b", false, "r1", "2026-11-17T01:00:00.000Z"),
         ]
 
         expect(proved(BUILD, rows)).toBe(false)
-        expect(produce("learner", BUILD, rows)).toBeNull()
-        expect(produce("learner", BUILD, [])).toBeNull()
+        expect(tell("learner", BUILD, rows)).toBeNull()
+        expect(tell("learner", BUILD, [])).toBeNull()
     })
 
-    it("grades a proved build as a pass with one signed-ci evidence per run and slots read from the proof only", async () => {
-        const { buildExperienceOf: produce } = await build()
+    it("tells a proved build with one entry per attested run and words read from the proof only", async () => {
+        const { buildProvedOf: tell } = await build()
         const rows = [
             proof("s1", "a", true, "run-1", "2026-11-17T01:00:00.000Z"),
             proof("s2", "b", true, "run-2", "2026-11-17T02:00:00.000Z"),
         ]
 
-        const params = produce("learner", BUILD, rows)
+        const payload = tell("learner", BUILD, rows)
 
-        expect(params).toMatchObject({
-            learnerId: "learner",
-            itemType: "harness.build-proved",
-            subject: "agent-cli",
-            projectId: null,
-            grade: { result: "pass" },
-        })
-        expect(params?.evidence.map((item) => [item.ref, item.proofForm])).toEqual([
-            ["run-1", "signed-ci"],
-            ["run-2", "signed-ci"],
+        expect(payload).toMatchObject({ learnerId: "learner", buildId: "agent-cli" })
+        expect(payload?.runs).toEqual([
+            { ref: "run-2", at: "2026-11-17T02:00:00.000Z" },
+            { ref: "run-1", at: "2026-11-17T01:00:00.000Z" },
         ])
-        expect(params?.slotValues.vi).toEqual({ build: "Agent dong lenh", stages: "2", ci: "#run-2 (0123456)" })
-        expect(params?.slotValues.en["build"]).toBe("Agent CLI")
-        expect(params?.grade.criteria.map((criterion) => criterion.level)).toEqual([2, 2])
+        expect(payload?.slotValues.vi).toEqual({ build: "Agent dong lenh", stages: "2", ci: "#run-2 (0123456)" })
+        expect(payload?.slotValues.en["build"]).toBe("Agent CLI")
+        expect(payload?.stages.map((stage) => stage.level)).toEqual([2, 2])
     })
 })

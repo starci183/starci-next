@@ -1,6 +1,6 @@
 import { createPublicKey, verify, type JsonWebKey } from "node:crypto"
 import { isRecord } from "@modules/platform/primitives"
-import type { CiAttestation, CiAttestationRefusal, CiAttestationRequest } from "./project-params.contracts"
+import type { GithubRunClaim, GithubRunRefusal, GithubRunVerdict } from "./github-oidc.contracts"
 
 /** The issuer of GitHub Actions OIDC tokens. */
 export const GITHUB_OIDC_ISSUER = "https://token.actions.githubusercontent.com"
@@ -44,10 +44,7 @@ const base64urlJson = (part: string | undefined): ParseOutcome => {
     }
 }
 
-const signed = (reason: CiAttestationRefusal): CiAttestation => ({
-    kind: "signed-only",
-    reason,
-})
+const refused = (reason: GithubRunRefusal): GithubRunVerdict => ({ kind: "refused", reason })
 
 const claimText = (value: unknown): string =>
     typeof value === "string" || typeof value === "number" ? String(value) : ""
@@ -85,39 +82,46 @@ const verifiedClaimsOf = (token: string, keys: ReadonlyArray<JsonWebKey>): Verif
 const audienceHolds = (aud: unknown, audience: string): boolean =>
     aud === audience || (Array.isArray(aud) && aud.includes(audience))
 
+/** Whether a token names a signing key that is not among these: GitHub may have rotated its keys since they were read. */
+export const namesUnknownKey = (token: string, keys: ReadonlyArray<JsonWebKey>): boolean => {
+    const header = base64urlJson(token.split(".")[0])
+    if (!header.ok || !isRecord(header.value)) return false
+    const kid = header.value["kid"]
+    return typeof kid === "string" && !keys.some((key) => key["kid"] === kid)
+}
+
 /**
  * Whether GitHub vouches for a CI run: the OIDC token's RS256 signature verifies against GitHub's published keys, it was issued by
- * GitHub Actions for the app's audience and is within its lifetime, and it names the project's bound repository (and its id, once
- * known), the commit and the run (`<run_id>-<run_attempt>`) of the signed document. Anything else leaves the run signed-only.
+ * GitHub Actions for the app's audience and is within its lifetime (a token that names no end is refused), and it names the bound
+ * repository (and its id, once known), the commit and the run (`<run_id>-<run_attempt>`) of the document. Anything else is refused.
  */
 export const attestationOf = (
-    request: CiAttestationRequest,
+    claim: GithubRunClaim,
     keys: ReadonlyArray<JsonWebKey>,
-    audience: string,
     nowS: number,
-): CiAttestation => {
-    const verified = verifiedClaimsOf(request.token, keys)
-    if (!verified.ok) return signed("token")
+): GithubRunVerdict => {
+    const verified = verifiedClaimsOf(claim.token, keys)
+    if (!verified.ok) return refused("token")
     const { claims } = verified
-    const exp = Number(claims["exp"])
-    const nbf = Number(claims["nbf"] ?? claims["iat"] ?? 0)
+    const exp = claims["exp"]
+    const nbf = claims["nbf"] ?? claims["iat"]
     if (
         claims["iss"] !== GITHUB_OIDC_ISSUER ||
-        !audienceHolds(claims["aud"], audience) ||
+        !audienceHolds(claims["aud"], claim.audience) ||
+        typeof exp !== "number" ||
+        typeof nbf !== "number" ||
         exp + SKEW_S <= nowS ||
         nbf - SKEW_S > nowS
     ) {
-        return signed("token")
+        return refused("token")
     }
     const repository = claimText(claims["repository"])
     const repositoryId = claimText(claims["repository_id"])
-    if (repository.toLowerCase() !== request.repository.toLowerCase() || repositoryId === "") {
-        return signed("repository")
+    if (repository.toLowerCase() !== claim.repository.toLowerCase() || repositoryId === "") {
+        return refused("repository")
     }
-    if (request.repositoryId !== null && repositoryId !== request.repositoryId) return signed("repository")
-    if (claimText(claims["sha"]).toLowerCase() !== request.commit.toLowerCase()) return signed("commit")
-    if (`${claimText(claims["run_id"])}-${claimText(claims["run_attempt"])}` !== request.runId) {
-        return signed("run")
-    }
+    if (claim.repositoryId !== null && repositoryId !== claim.repositoryId) return refused("repository")
+    if (claimText(claims["sha"]).toLowerCase() !== claim.commit.toLowerCase()) return refused("commit")
+    if (`${claimText(claims["run_id"])}-${claimText(claims["run_attempt"])}` !== claim.runId) return refused("run")
     return { kind: "attested", repositoryId }
 }

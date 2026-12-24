@@ -31,6 +31,7 @@ import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
 import { InboxModule } from "@modules/platform/inbox"
 import { AppBusModule } from "@modules/integrations/bus"
 import { PROBE_TRANSPORT, type ProbeReply, type ProbeTransport } from "@modules/integrations/probe"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 import { FIXTURE_CHECK_FILES } from "../fixtures/builders/check-set.builder"
 import { passOnRecordedEvents } from "./premium-world.options"
 
@@ -246,7 +247,7 @@ export const projectModules: ReadonlyArray<ModuleFactory> = [
             CqrsModule.register({ isGlobal: true }),
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
-            AttemptModule.register({ isGlobal: true }),
+            AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
             CareerModule.register({ isGlobal: true, entitlement: WorldProjectEntitlement }),
             StreakModule.register({ isGlobal: true }),
             NotificationModule.register({ isGlobal: true }),

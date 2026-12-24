@@ -9,6 +9,8 @@ export const HARNESS_MESSAGES: MessageBundle = {
         "errors.HARNESS_CI_PAYLOAD_INVALID": "Báo cáo CI không đúng định dạng.",
         "errors.HARNESS_CI_NOT_ATTESTED":
             "GitHub chưa xác nhận lần chạy này: hãy bật permissions id-token: write và chạy từ đúng repo đã liên kết.",
+        "errors.HARNESS_CI_ATTESTATION_UNAVAILABLE":
+            "Hiện chưa hỏi được GitHub về lần chạy này nên chưa ghi gì; hãy chạy lại workflow sau ít phút.",
         "errors.HARNESS_CONTENT_INVALID": "Nội dung harness có lỗi nên chưa được nhập.",
         "errors.HARNESS_VERSION_CONFLICT": "Phiên bản này đã có với nội dung khác.",
         "errors.HARNESS_IMPORT_REJECTED": "Không nhập được nội dung harness từ thư mục này.",
@@ -27,6 +29,8 @@ export const HARNESS_MESSAGES: MessageBundle = {
         "errors.HARNESS_CI_PAYLOAD_INVALID": "The CI report is not in the expected format.",
         "errors.HARNESS_CI_NOT_ATTESTED":
             "GitHub did not vouch for this run: enable permissions id-token: write and run it from the bound repository.",
+        "errors.HARNESS_CI_ATTESTATION_UNAVAILABLE":
+            "GitHub could not be asked about this run, so nothing was recorded; run the workflow again in a few minutes.",
         "errors.HARNESS_CONTENT_INVALID": "The harness content has findings, so it was not imported.",
         "errors.HARNESS_VERSION_CONFLICT": "This version already exists with other content.",
         "errors.HARNESS_IMPORT_REJECTED": "The harness content could not be imported from this folder.",

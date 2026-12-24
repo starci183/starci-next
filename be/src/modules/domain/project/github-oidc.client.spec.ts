@@ -3,7 +3,7 @@ import { Test } from "@nestjs/testing"
 import { FakeClock, mock } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { HTTP_CLIENT, type HttpClient } from "@modules/platform/http"
-import { GITHUB_OIDC_ISSUER } from "./github-oidc.policy"
+import { GITHUB_OIDC_ISSUER } from "@modules/integrations/github-oidc"
 import { GithubOidcClient } from "./github-oidc.client"
 import { PROJECT_OPTIONS } from "./project.decorators"
 

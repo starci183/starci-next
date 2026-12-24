@@ -278,9 +278,12 @@ export class HarnessReadService {
         return { content: row.pack, sha256: row.packSha256, commit: row.version }
     }
 
-    /** The attested results of a learner, newest per e2e. */
-    async proofs(learnerId: string): Promise<ReadonlyArray<HarnessProofRow>> {
-        const rows = await this.entityManager
+    /** The attested results of a learner, newest per e2e; a caller inside a transaction passes its manager to read what it just wrote. */
+    async proofs(
+        learnerId: string,
+        manager: EntityManager = this.entityManager,
+    ): Promise<ReadonlyArray<HarnessProofRow>> {
+        const rows = await manager
             .createQueryBuilder(HarnessStageProofEntity, "proof")
             .distinctOn(["proof.buildId", "proof.stageId", "proof.e2eId"])
             .where("proof.learnerId = :learnerId", { learnerId })

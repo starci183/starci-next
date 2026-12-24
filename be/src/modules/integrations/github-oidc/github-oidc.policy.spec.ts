@@ -1,9 +1,9 @@
 import { generateKeyPairSync, sign, type JsonWebKey } from "node:crypto"
 import { Test } from "@nestjs/testing"
-import { attestationOf, GITHUB_OIDC_ISSUER } from "./github-oidc.policy"
+import { attestationOf, GITHUB_OIDC_ISSUER, namesUnknownKey } from "./github-oidc.policy"
 
 const POLICY = Symbol("github-oidc-policy")
-const policy = { attestationOf }
+const policy = { attestationOf, namesUnknownKey }
 const build = async (): Promise<typeof policy> => {
     const moduleRef = await Test.createTestingModule({
         providers: [{ provide: POLICY, useFactory: () => policy }],
@@ -34,8 +34,9 @@ const tokenOf = (claims: Record<string, unknown>, kid = "k1"): string => {
     return `${head}.${body}.${sign("RSA-SHA256", Buffer.from(`${head}.${body}`), privateKey).toString("base64url")}`
 }
 
-const request = (token: string, repositoryId: string | null = null) => ({
+const claimOf = (token: string, repositoryId: string | null = null) => ({
     token,
+    audience: "starci-next",
     repository: "hocvien/dat-lich",
     repositoryId,
     commit: "ABC1234ABC1234ABC1234ABC1234ABC1234ABC12",
@@ -45,7 +46,7 @@ const request = (token: string, repositoryId: string | null = null) => ({
 describe("attestationOf", () => {
     it("attests a run whose GitHub token names the bound repository, the commit and the run", async () => {
         const { attestationOf: verifyToken } = await build()
-        expect(verifyToken(request(tokenOf({})), KEYS, "starci-next", NOW)).toEqual({
+        expect(verifyToken(claimOf(tokenOf({})), KEYS, NOW)).toEqual({
             kind: "attested",
             repositoryId: "42",
         })
@@ -57,18 +58,31 @@ describe("attestationOf", () => {
         ["another issuer", tokenOf({ iss: "https://evil.example" }), "token"],
         ["another audience", tokenOf({ aud: "someone-else" }), "token"],
         ["an expired token", tokenOf({ exp: NOW - 600 }), "token"],
+        ["a token that names no end", tokenOf({ exp: undefined }), "token"],
+        ["a token whose end is not a number", tokenOf({ exp: "never" }), "token"],
+        ["a token that is not valid yet", tokenOf({ nbf: NOW + 600 }), "token"],
         ["another repository", tokenOf({ repository: "other/repo" }), "repository"],
         ["another commit", tokenOf({ sha: "0".repeat(40) }), "commit"],
         ["another run", tokenOf({ run_id: "101" }), "run"],
         ["not a token", "abc", "token"],
-    ])("leaves %s signed-only", (_name, token, reason) => {
-        expect(attestationOf(request(token), KEYS, "starci-next", NOW)).toEqual({ kind: "signed-only", reason })
+    ])("refuses %s", (_name, token, reason) => {
+        expect(attestationOf(claimOf(token), KEYS, NOW)).toEqual({ kind: "refused", reason })
     })
 
     it("refuses a token naming another repository id once the binding knows its id", () => {
-        expect(attestationOf(request(tokenOf({}), "43"), KEYS, "starci-next", NOW)).toEqual({
-            kind: "signed-only",
+        expect(attestationOf(claimOf(tokenOf({}), "43"), KEYS, NOW)).toEqual({
+            kind: "refused",
             reason: "repository",
         })
+    })
+})
+
+describe("namesUnknownKey", () => {
+    it("is true only for a readable token whose key id is not among the keys", async () => {
+        const { namesUnknownKey: unknown } = await build()
+
+        expect(unknown(tokenOf({}, "k2"), KEYS)).toBe(true)
+        expect(unknown(tokenOf({}), KEYS)).toBe(false)
+        expect(unknown("abc", KEYS)).toBe(false)
     })
 })

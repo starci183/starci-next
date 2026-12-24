@@ -99,3 +99,11 @@ export const requirePayloadContentRef = (record: EventPayloadRecord, key: string
     if (ref === null) throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
     return ref
 }
+
+/** Reads a required instant from an event payload record and answers it as an ISO 8601 string in UTC. */
+export const requirePayloadInstant = (record: EventPayloadRecord, key: string): string => {
+    const value = record[key]
+    const at = typeof value === "string" ? Date.parse(value) : Number.NaN
+    if (Number.isNaN(at)) throw new BusError(BUS_ERROR_CODES.PayloadInvalid, { params: { field: key } })
+    return new Date(at).toISOString()
+}

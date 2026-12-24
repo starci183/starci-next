@@ -78,6 +78,7 @@ component_management:
         - "be/src/modules/domain/streak/**"
         - "be/src/modules/integrations/ai-gateway/**"
         - "be/src/modules/integrations/bus/**"
+        - "be/src/modules/integrations/github-oidc/**"
         - "be/src/modules/integrations/keycloak/**"
         - "be/src/modules/integrations/object-storage/**"
         - "be/src/modules/integrations/passport/**"
@@ -95,6 +96,7 @@ component_management:
         - "be/src/modules/projections/learner-entitlements/**"
         - "be/src/modules/projections/lesson-catalog/**"
         - "be/src/modules/projections/practice-summary/**"
+        - "be/src/modules/projections/relay-results/**"
     - component_id: tier-b
       name: tier-b
       paths:
@@ -125,6 +127,7 @@ component_management:
         - "be/src/modules/integrations/ai-gateway/**"
         - "be/src/modules/integrations/bus/**"
         - "be/src/modules/integrations/career-api/**"
+        - "be/src/modules/integrations/github-oidc/**"
         - "be/src/modules/integrations/identity-api/**"
         - "be/src/modules/integrations/judge0/**"
         - "be/src/modules/integrations/keycloak/**"
@@ -169,6 +172,7 @@ component_management:
         - "be/src/modules/projections/learner-entitlements/**"
         - "be/src/modules/projections/lesson-catalog/**"
         - "be/src/modules/projections/practice-summary/**"
+        - "be/src/modules/projections/relay-results/**"
       statuses:
         - type: project
           target: 75%

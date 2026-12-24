@@ -12,6 +12,8 @@ export enum HarnessErrorCode {
     CiPayloadInvalid = "HARNESS_CI_PAYLOAD_INVALID",
     /** GitHub did not vouch for the run: only an attested run is proof, so it is refused rather than recorded as practice. */
     CiNotAttested = "HARNESS_CI_NOT_ATTESTED",
+    /** The check with GitHub could not be made now: nothing was recorded and the same run may be sent again. */
+    CiAttestationUnavailable = "HARNESS_CI_ATTESTATION_UNAVAILABLE",
     /** The raw harness tree has findings that block its import; they are logged with their paths. */
     ContentInvalid = "HARNESS_CONTENT_INVALID",
     /** The version exists with other bytes; a stored version never changes. */
@@ -29,6 +31,7 @@ export const HARNESS_ERROR_KINDS: Record<HarnessErrorCode, ErrorKind> = {
     [HarnessErrorCode.CiBindingUnknown]: "unauthenticated",
     [HarnessErrorCode.CiPayloadInvalid]: "invalid",
     [HarnessErrorCode.CiNotAttested]: "forbidden",
+    [HarnessErrorCode.CiAttestationUnavailable]: "unavailable",
     [HarnessErrorCode.ContentInvalid]: "invalid",
     [HarnessErrorCode.VersionConflict]: "conflict",
     [HarnessErrorCode.ImportRejected]: "invalid",

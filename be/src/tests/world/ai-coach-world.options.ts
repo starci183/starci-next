@@ -6,6 +6,7 @@ import { AiCoachClient, AttemptModule, AttemptService } from "@modules/domain/at
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { LessonModule } from "@modules/domain/lesson"
 import { AiGatewayModule } from "@modules/integrations/ai-gateway"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 import { aiGatewayOptionsOf } from "./ai-gateway-world.options"
 import { persistDemoLesson } from "../fixtures/builders/lesson.builder"
 import type { OpenrouterFakeClient } from "./fakes/openrouter/openrouter.client"
@@ -21,7 +22,11 @@ export const AI_COACH_WORLD_DAILY_LIMIT = 2
 export const aiCoachModules: ReadonlyArray<ModuleFactory> = [
     (w) => AiGatewayModule.register(aiGatewayOptionsOf(w)),
     () => ({
-        ...AttemptModule.register({ coach: AiCoachClient, dailyGradingLimit: AI_COACH_WORLD_DAILY_LIMIT }),
+        ...AttemptModule.register({
+            coach: AiCoachClient,
+            dailyGradingLimit: AI_COACH_WORLD_DAILY_LIMIT,
+            relayRuns: RelayResultsProjection,
+        }),
         imports: [{ ...LessonModule.register({}), imports: [EntitlementModule.register({})] }],
     }),
 ]

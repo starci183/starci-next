@@ -10,6 +10,16 @@
       },
       "version": 1
     },
+    "learning.harness-build-proved": {
+      "payload": {
+        "buildId": "string",
+        "learnerId": "string",
+        "runsJson": "string",
+        "slotValuesJson": "string",
+        "stagesJson": "string"
+      },
+      "version": 1
+    },
     "learning.harness-pack-published": {
       "payload": {
         "buildJson": "string?",

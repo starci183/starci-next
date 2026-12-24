@@ -12,7 +12,8 @@ appoints, signs each item (owner: "AI chấm, thầy ký từng mục"). Only ve
 
 ## Rules
 1. A part grants only catalog items. The AI may grade an item only when its proof exists in proof form (attested CI, server probes, a
-   graded session, a proved lesson); relay-only evidence keeps it đang luyện.
+   graded session, a proved lesson); relay-only evidence keeps it đang luyện. A harness build proved by attested CI is told to career as
+   `learning.harness-build-proved`, once per newer run; `cli harness announce-proved` tells the stored proof again.
 2. The AI fills the template only from evidence; a number the learner typed is never used, and no CV line says more than the evidence
    backs. The learner may reword within the template; the reviewer sees exactly the line and evidence that will be exported.
 3. The AI alone never makes an item verified. A reviewer never reviews their own item or a learner they mentor privately.

@@ -14,6 +14,7 @@ import { EntitlementModule, InjectEntitlementService, type EntitlementService } 
 import { LessonModule } from "@modules/domain/lesson"
 import { AppBusModule } from "@modules/integrations/bus"
 import { CAREER_ENTITY_MANAGER } from "@modules/platform/database"
+import { RelayResultsProjection } from "@modules/projections/relay-results"
 
 @Injectable()
 /** The entitlement source of the world: the real entitlement capability, asked through the career port. */
@@ -33,7 +34,7 @@ const careerModulesOf = (devSeed: boolean): ReadonlyArray<ModuleFactory> => [
         imports: [
             EntitlementModule.register({ isGlobal: true }),
             LessonModule.register({ isGlobal: true }),
-            AttemptModule.register({ isGlobal: true }),
+            AttemptModule.register({ isGlobal: true, relayRuns: RelayResultsProjection }),
             AppBusModule.register({
                 isGlobal: true,
                 outboxOnly: true,

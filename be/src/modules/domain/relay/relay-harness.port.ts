@@ -3,26 +3,6 @@ import { injector, type TypedParameterDecorator } from "@modules/platform/compos
 /** Token of the harness reader port consumed by the relay feed service. */
 export const RELAY_HARNESS_READER: unique symbol = Symbol("domain.relay.harness-reader")
 
-/** One relayed harness run row returned by `RelayHarnessService`. */
-export interface RelayHarnessRunRow {
-    /** Id of the harness task the run belongs to, such as `harness:build:<id>`. */
-    readonly taskId: string
-    /** Id of the check the run recorded. */
-    readonly checkId: string
-    /** Optional reference the recording client attached to the run, or null when it attached none. */
-    readonly ref: string | null
-    /** Verdict of the check: true when it passed, false when it failed. */
-    readonly passed: boolean
-    /** Commit the run was made against, or null when it is unknown. */
-    readonly commit: string | null
-    /** Short reason recorded with the verdict, or null when none was recorded. */
-    readonly why: string | null
-    /** Structured extra facts of the run, such as the list of shortcuts seen; null when none were recorded. */
-    readonly detail: Record<string, unknown> | null
-    /** Moment the run was recorded, as an ISO-8601 timestamp. */
-    readonly at: string
-}
-
 /** Runtime metadata of a harness build. */
 export interface RelayHarnessBuildRuntime {
     /** Folder the build runs in, relative to the repository. */
