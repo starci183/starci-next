@@ -17,8 +17,11 @@ export class ProfileType {
     @Field(() => String, { nullable: true })
     avatarUpdatedAt!: string | null
 
-    /** The goal path, or null when none is chosen. */
-    @Field(() => ProfileGoalType, { nullable: true })
+    /** Always null: the goal path belongs to learning-api (`outcomePaths.activePathId`). Kept for pages opened before the web stopped asking. */
+    @Field(() => ProfileGoalType, {
+        nullable: true,
+        deprecationReason: "Always null: read outcomePaths.activePathId from learning-api",
+    })
     goal!: ProfileGoalType | null
 
     /** The limits an avatar upload is held to. */

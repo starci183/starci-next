@@ -13,10 +13,6 @@ const mutation1: TypedDocumentNode<SetProfileNameMutation, SetProfileNameMutatio
             displayName
             avatarUrl
             avatarUpdatedAt
-            goal {
-                pathId
-                title
-            }
             limits {
                 maxBytes
                 contentTypes

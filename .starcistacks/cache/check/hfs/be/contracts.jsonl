@@ -2,7 +2,7 @@
 {"data":{},"findings":[],"hash":"8da7ae0e6410dcc3de116c501f2ac8b45e0c34de87c05970eaebbda4015b49df","path":"be/contracts/career/events.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b9892007bb80efcf96d36307ad0b142b65f815be178595dbdd1ac5a1704b9006","path":"be/contracts/commerce-api/schema.graphql","step":"file-rules"}
 {"data":{},"findings":[],"hash":"9afb92078f9bd8ce8efa0482a8f5ca3d83aea728034351a29cc2e7ebc6823449","path":"be/contracts/commerce/events.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"66d3018dfb258f58a662b23d16427347e3fab1d7ece2b79d5334da2086ead729","path":"be/contracts/identity-api/schema.graphql","step":"file-rules"}
+{"data":{},"findings":[],"hash":"f736c0d1e03748df8c30f938e9e9039e11679e54099e1dad3ebc75bb377b26e1","path":"be/contracts/identity-api/schema.graphql","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b5d6559713108b0207a27f02e6bc9137b7ea74d3d16d733ec1f7a3ef0615ac55","path":"be/contracts/identity/events.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b692776f79236755072b062b482f108c229275ece40178124274b57835d0ade7","path":"be/contracts/learning-api/schema.graphql","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ee4deb40f7542665c2b56a46b216af1bce7b2f5c5383d9632fa3c8c462895f20","path":"be/contracts/learning-api/starci-next@1.tools.json","step":"file-rules"}
