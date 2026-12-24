@@ -10,6 +10,8 @@ export enum ProjectErrorCode {
     ConceptNotFound = "PROJECT_CONCEPT_NOT_FOUND",
     /** The concept has no Essentials lesson yet (being written by the teacher), so it cannot be graded or proved. */
     ConceptNotReady = "PROJECT_CONCEPT_NOT_READY",
+    /** The lesson exists but its rubric has not reached this service, so nothing can be graded against it for now. */
+    LessonUnavailable = "PROJECT_LESSON_UNAVAILABLE",
     /** A second project, a milestone past the free ones or an AI code read needs Premium. */
     PremiumRequired = "PROJECT_PREMIUM_REQUIRED",
     /** A field of the project is missing, too long or not one of the allowed values. */
@@ -54,6 +56,7 @@ export const PROJECT_ERROR_KINDS: Record<ProjectErrorCode, ErrorKind> = {
     [ProjectErrorCode.MilestoneNotFound]: "not-found",
     [ProjectErrorCode.ConceptNotFound]: "not-found",
     [ProjectErrorCode.ConceptNotReady]: "conflict",
+    [ProjectErrorCode.LessonUnavailable]: "unavailable",
     [ProjectErrorCode.PremiumRequired]: "forbidden",
     [ProjectErrorCode.InputInvalid]: "invalid",
     [ProjectErrorCode.LocationInvalid]: "invalid",
