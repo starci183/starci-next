@@ -425,7 +425,7 @@
                 "noMatch": "No deck matches",
                 "failed": "Could not add or remove the deck. Try again in a few seconds.",
                 "addedTitle": "Added “{title}”",
-                "addedText": "{count, plural, one {# new card comes} other {# new cards come}} in day by day.",
+                "addedText": "{count, plural, one {# new card} other {# new cards}}",
                 "meta": "Your goal: {goal, plural, one {# card} other {# cards}} a day",
                 "cards": "{count, plural, one {# card} other {# cards}}",
                 "filters": {

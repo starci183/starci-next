@@ -425,7 +425,7 @@
                 "noMatch": "Không có bộ thẻ nào khớp",
                 "failed": "Chưa thêm hoặc bỏ được bộ thẻ. Thử lại sau ít giây.",
                 "addedTitle": "Đã thêm “{title}”",
-                "addedText": "{count} thẻ mới sẽ đến dần mỗi ngày.",
+                "addedText": "{count} thẻ mới",
                 "meta": "Mục tiêu của bạn: {goal} thẻ mỗi ngày",
                 "cards": "{count} thẻ",
                 "filters": {
