@@ -12,6 +12,8 @@ parts:
     title: nút đóng ×
   days-choice:
     title: hàng số ngày 2 đến 7, số đang chọn được đánh dấu
+    was:
+      - days-select
   cancel:
     title: nút Huỷ
   save:

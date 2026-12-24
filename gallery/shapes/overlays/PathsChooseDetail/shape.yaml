@@ -11,6 +11,10 @@ parts:
     title: nút đóng ×
   pitch:
     title: lời hứa
+  done-outcome:
+    title: Đích của lộ trình
+    why: Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ
+    place: omitted
   checks:
     title: Cách tính là xong kèm các mục
   stages:
@@ -40,7 +44,6 @@ shapes:
       - title
       - close
       - pitch
-      - done-outcome
       - checks
       - stages
       - sign-in-choose-button

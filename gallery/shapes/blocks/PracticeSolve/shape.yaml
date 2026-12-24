@@ -10,7 +10,9 @@ parts:
   title-limits:
     title: tên bài và dòng độ khó, giới hạn
   run-submit:
-    title: nút Chạy thử và nút Nộp bài
+    title: nút Chạy thử và nút Nộp bài; bài đã Accepted thì là nút Bài tiếp theo
+    was:
+      - next-button
   tabs:
     title: ba tab Đề bài, Bài nộp, Lời giải
   problem-pane:
