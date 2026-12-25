@@ -4,6 +4,7 @@ title: Một pattern
 area: practice
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/patterns/[patternId]/page.tsx
 at: /practice/patterns/[patternId]
+purpose: "Người học muốn biết khi nào dùng một pattern rồi mở bài tiếp theo để luyện."
 parts:
   header:
     title: "Đầu trang: tên pattern"
@@ -13,11 +14,15 @@ parts:
     actions:
       - Làm bài tiếp theo
       - Làm bài đầu tiên
+    component: Page
+    pick: "page-header.choose.head:page"
   khi-nao-dung:
     title: Khi nào dùng
     shows: Khi nào dùng
     why: "Chỉ đọc, ngắn, nói trang này về gì: đứng trên nền."
     place: open
+    component: Text
+    pick: "section.choose.body:prose"
   cac-bai-trong-pattern:
     title: Các bài trong pattern
     shows: Các bài trong pattern
@@ -25,6 +30,8 @@ parts:
     place: open
     actions:
       - Mở một bài
+    component: Section
+    pick: "list-table.choose.role:list"
   tien-do-pattern:
     title: Tiến độ pattern
     shows: Tiến độ pattern
@@ -33,10 +40,12 @@ parts:
   pattern-ke-tiep:
     title: Pattern kế tiếp
     shows: Pattern kế tiếp
-    why: Một hàng dẫn đi tiếp, ở cuối cột.
+    why: "Một hàng dẫn đi tiếp, ở cuối cột. Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
     place: open
     actions:
       - Mở pattern kế tiếp
+    component: Section
+    pick: "none"
 shapes:
   page:
     title: Cả trang

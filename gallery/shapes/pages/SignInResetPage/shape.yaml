@@ -4,14 +4,17 @@ title: Trang đặt lại mật khẩu
 area: auth
 source: fe/apps/app/src/app/[locale]/(pages)/(auth)/sign-in/reset/page.tsx
 at: /sign-in/reset
+purpose: "Người quên mật khẩu muốn đặt mật khẩu mới từ liên kết trong email rồi đăng nhập lại."
 parts:
   khung-vao-app:
     title: Khung vào app
-    why: Trang vào app không có khung ứng dụng, chỉ logo, tên và đổi ngôn ngữ.
+    why: Trang vào app không có khung ứng dụng, chỉ logo, tên và đổi ngôn ngữ. EntryFrame vẽ thanh, BrandLockup đặt logo là Link, LocaleSwitch đặt menu ngôn ngữ.
     place: frame
     actions:
       - Về trang chủ
       - Đổi ngôn ngữ
+    component: EntryFrame
+    pick: ["entry-frame.choose.role:entry", "button.choose.role:media-destination", "menu.choose.placement:account"]
   phan-gioi-thieu:
     title: Phần giới thiệu
     why: Trang vào app chỉ còn đúng việc đang làm ở giữa; phần giới thiệu đã bỏ từ trước.
@@ -19,10 +22,12 @@ parts:
   the-mat-khau-moi:
     title: Mật khẩu mới
     why: "Việc duy nhất của trang: hai ô bắt buộc và một nút, mở sẵn trên nền; không hình trên biểu
-      mẫu."
+      mẫu. Mã vẽ khác, form của một màn không có trang bao quanh đứng trong SurfaceCard, mã để form trên nền."
     place: open
     actions:
       - Đặt mật khẩu
+    component: Form
+    pick: ["card.choose.role:sign-in", "text-field.choose.role:line"]
 shapes:
   form:
     title: Đặt mật khẩu mới

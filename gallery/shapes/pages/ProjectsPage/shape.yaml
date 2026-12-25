@@ -4,6 +4,7 @@ title: Dự án
 area: projects
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/projects/page.tsx
 at: /projects
+purpose: "Người học muốn biết các dự án của mình đang đến đâu, mở một dự án, sửa CI đang đỏ hoặc thêm dự án mới."
 parts:
   dau-trang:
     title: Dải tiêu đề
@@ -13,6 +14,8 @@ parts:
     place: frame
     actions:
       - Tạo dự án
+    component: Page
+    pick: "page-header.choose.head:page"
   canh-bao-ci:
     title: CI đang đỏ
     shows: tên dự án có lần chạy CI đỏ, hậu quả, nút Mở dự án
@@ -21,20 +24,26 @@ parts:
     urgent: true
     actions:
       - Mở dự án đang đỏ
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   du-an:
     title: Dự án
     shows: "một hàng cho mỗi dự án: tên, repo, milestone, loại, CI, tiến độ; cả hàng là liên kết. Chưa
       có dự án: lời chưa có dự án không khung, có liên kết Tạo dự án"
-    why: tìm và mở một dự án là việc của trang
+    why: tìm và mở một dự án là việc của trang. Mã vẽ khác ở vạch tiến độ, vài concept đếm được là Progress chia khúc, mã vẽ Meter chia khúc.
     place: open
     actions:
       - Mở một dự án
       - Tạo dự án
+    component: Section
+    pick: ["list-table.choose.role:list", "state.choose.progress:count", "empty-state.choose.cause:several"]
   tong-quan:
     title: Tổng quan
     shows: bốn số của người học
     why: đọc ở mỗi lần vào, đứng sau danh sách
     place: open
+    component: Section
+    pick: "data-views.choose.view:figures"
   them-repo:
     title: Mang repo tiếp theo
     shows: lệnh thêm thư mục starci/ để sao chép
@@ -43,13 +52,17 @@ parts:
     answer: starci-relay init
     actions:
       - Sao chép lệnh
+    component: Accordion
+    pick: "section.choose.body:support"
   gioi-thieu:
     title: Giới thiệu Dự án
     shows: ba bước và bốn điều Premium mở, thay cho danh sách khi chưa có Premium
-    why: người chưa có Premium cần biết mình mua gì
+    why: người chưa có Premium cần biết mình mua gì. Mã vẽ khác ở ba bước, bước chỉ đọc là StepSequence, mã vẽ Section kiểu danh sách có số; chú thích trong mã nói StepSequence đóng mỗi bước vào một thẻ.
     place: open
     actions:
       - Đăng ký Premium
+    component: Section
+    pick: ["state.choose.progress:step-sequence", "section.choose.body:facts"]
 shapes:
   projects:
     title: Có dự án

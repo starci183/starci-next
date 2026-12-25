@@ -4,6 +4,7 @@ title: Danh mục Essentials
 area: essentials
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/essentials/page.tsx
 at: /essentials
+purpose: "Người học muốn tìm và mở một bài Essentials, hoặc xem các khái niệm nối với nhau trên bản đồ."
 parts:
   header:
     title: Đầu trang và hai tab
@@ -12,6 +13,8 @@ parts:
     place: frame
     actions:
       - Đổi tab Bài học, Bản đồ
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   roadmap:
     title: Lộ trình (tab Bản đồ)
     shows: Lộ trình (tab Bản đồ)
@@ -23,14 +26,15 @@ parts:
   groups:
     title: Các bài theo cụm
     shows: Các bài theo cụm
-    why: "Việc của trang là chọn một bài: ô tìm và danh sách theo cụm mở trên nền, một cột đọc, không
-      bọc pane."
+    why: "Việc của trang là chọn một bài: ô tìm và danh sách theo cụm mở trên nền, một cột đọc, không bọc pane. Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
     place: open
     actions:
       - Tìm khái niệm hoặc bài học
       - Mở một bài
       - Xem trên bản đồ
       - Xóa tìm kiếm khi không khớp
+    component: Section
+    pick: ["list-table.choose.role:catalog", "command-palette.choose.search:page"]
 shapes:
   page:
     title: Cả trang

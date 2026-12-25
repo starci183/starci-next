@@ -4,6 +4,7 @@ title: Luyện code, danh mục pattern
 area: practice
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/practice/page.tsx
 at: /practice
+purpose: "Người học muốn chọn một pattern để luyện code hoặc làm tiếp bài đang dở."
 parts:
   page-header:
     title: "Đầu trang: Luyện code"
@@ -15,36 +16,46 @@ parts:
       - Làm bài tiếp theo
       - "Làm bài: <tên bài> (khi có bài dở)"
       - Bắt đầu với pattern đầu tiên
+    component: Page
+    pick: "page-header.choose.head:page"
   resume:
     title: Đang làm dở
     shows: Đang làm dở
-    why: "Bài chờ người học: mở, ở đầu, một nút chính."
+    why: "Bài chờ người học: mở, ở đầu, một nút chính. Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
     place: open
     urgent: true
     actions:
       - Làm tiếp
+    component: Section
+    pick: "none"
   patterns:
     title: Các pattern
     shows: Các pattern
-    why: Chọn pattern là việc của trang; hàng để so sánh không bao giờ gập.
+    why: Chọn pattern là việc của trang; hàng để so sánh không bao giờ gập. Mã vẽ khác ở vạch tiến độ của từng hàng, phần đã làm được là Progress, mã vẽ Meter.
     place: open
     actions:
       - Tìm pattern
       - Lọc theo tiến độ
       - Mở một pattern
       - Xoá bộ lọc
+    component: Section
+    pick: ["list-table.choose.role:list", "command-palette.choose.search:page", "tabs.choose.role:filter", "state.choose.progress:share"]
   readiness:
     title: Sẵn sàng đi làm
     shows: Sẵn sàng đi làm
     why: Số Accepted đã có ở đầu trang; lời giải thích là phần tra cứu.
     place: accordion
     answer: Tính theo bài Accepted
+    component: Accordion
+    pick: "section.choose.body:support"
   grading:
     title: Chấm bài thế nào
     shows: Chấm bài thế nào
     why: Chỉ đọc khi muốn biết cách chấm.
     place: accordion
     answer: Có test ẩn
+    component: Accordion
+    pick: "section.choose.body:support"
   shot-note:
     title: Ghi chú chưa chụp (không phải một vùng)
     shows: Ghi chú chưa chụp (không phải một vùng)

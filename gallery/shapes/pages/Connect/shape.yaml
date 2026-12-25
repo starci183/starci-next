@@ -4,17 +4,22 @@ title: Kết nối Claude / ChatGPT
 area: connect
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/connect/page.tsx
 at: /connect
+purpose: "Người học muốn nối Claude, Codex hoặc ChatGPT vào tài khoản bằng địa chỉ MCP và mã truy cập, và thu hồi mã không dùng nữa."
 parts:
   header:
     title: Tên trang và một dòng
     why: Nói trang để làm gì
     place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
   address:
     title: Địa chỉ MCP
     why: Thứ phải dán vào công cụ
     place: open
     actions:
       - Sao chép
+    component: CopyField
+    pick: "text-field.choose.role:copy"
   tokens:
     title: Mã truy cập
     why: Mã đang dùng và nút Thu hồi; chưa có thì câu nói chưa có mã và nút Tạo mã
@@ -22,6 +27,8 @@ parts:
     actions:
       - Tạo mã
       - Thu hồi
+    component: Section
+    pick: "list-table.choose.role:list"
   create-dialog:
     title: Hộp thoại đặt tên mã
     why: Một ô tên, ít dùng nên không mở sẵn trên trang
@@ -29,6 +36,8 @@ parts:
     actions:
       - Tạo mã
       - Huỷ
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   guide:
     title: Cách thêm connector
     why: Làm một lần cho mỗi công cụ
@@ -36,11 +45,15 @@ parts:
     answer: "Claude: 3 bước; Codex: 2 bước; ChatGPT: 3 bước"
     actions:
       - Sao chép
+    component: Accordion
+    pick: "section.choose.body:support"
   aside:
     title: AI đọc và làm được gì
     why: Ranh giới quyền, đọc đủ trong một hàng
     place: accordion
     answer: Đọc bài và kết quả chạy của bạn, không thấy đáp án
+    component: Accordion
+    pick: "section.choose.body:support"
 shapes:
   connect:
     title: Trang kết nối

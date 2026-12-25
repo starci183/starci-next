@@ -4,6 +4,7 @@ title: Phiên ôn tập
 area: review
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/review/session/page.tsx
 at: /review/session
+purpose: "Người học muốn ôn lần lượt các thẻ đến hạn, tự nhớ, xem đáp án rồi tự chấm."
 form: "Thẻ ôn là một bài trả lời: các ô điền chỗ trống và ô ghi điều nhớ chính là việc của trang."
 parts:
   dau-trang:
@@ -13,15 +14,19 @@ parts:
     place: frame
     actions:
       - Ôn tập
+    component: Page
+    pick: "page-header.choose.head:page"
   tien-do:
     title: Tiến độ phiên
     shows: thanh tiến độ mảnh
     why: đọc trong một cái liếc
     place: open
+    component: Progress
+    pick: "state.choose.progress:share"
   the-on:
     title: Thẻ đang ôn
     shows: câu hỏi và chỗ ghi điều nhớ; lật xong thì đáp án và bốn mức chấm hiện trong cùng thẻ
-    why: việc duy nhất của trang, một mặt trắng là chỗ làm bài
+    why: việc duy nhất của trang, một mặt trắng là chỗ làm bài. Mã vẽ khác ở chỗ trống, vài lựa chọn ngắn thấy được cùng lúc thì là RadioGroup, mã vẽ Select.
     place: open
     actions:
       - Hiện đáp án
@@ -29,6 +34,8 @@ parts:
       - Khó
       - Tốt
       - Dễ
+    component: SurfaceCard
+    pick: ["card.choose.role:object", "select.choose.role:words", "text-field.choose.role:prose", "action-group.choose.kind:peers"]
   tong-ket:
     title: Tổng kết phiên
     shows: câu tổng kết, bốn con số theo mức và nút về Ôn tập
@@ -36,13 +43,17 @@ parts:
     place: open
     actions:
       - Về Ôn tập
+    component: Section
+    pick: ["data-views.choose.view:figures", "button.choose.role:text"]
   khong-co-the:
     title: Không có thẻ để ôn
     shows: trạng thái rỗng cả trang có nút chọn bộ thẻ
-    why: không có việc thì chỉ đường tới bộ thẻ
+    why: không có việc thì chỉ đường tới bộ thẻ. Mã vẽ khác, hết thẻ đến hạn là tin tốt và hàng all-clear không có nút; mã vẽ một lời trống có nút Chọn bộ thẻ cho cả trường hợp chưa có bộ nào.
     place: open
     actions:
       - Chọn bộ thẻ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:all-clear"
 shapes:
   card:
     title: Đang ôn

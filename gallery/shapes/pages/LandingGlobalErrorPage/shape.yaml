@@ -4,31 +4,40 @@ title: Trang giới thiệu, hỏng toàn bộ
 area: app
 source: fe/apps/landing/src/features/pages/LandingGlobalErrorPage
 at: /
+purpose: "Khách gặp lúc trang giới thiệu không dựng được muốn thử lại hoặc quay về trang chủ."
 parts:
   hinh-500:
     title: Hình 500
     shows: Hình 500
-    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ.
+    why: "Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ. EmptyNotice vẽ hình từ `media` của nó."
     place: open
+    component: EmptyNotice
+    pick: "illustration.choose.place:page-state"
   thong-bao:
     title: Tiêu đề và câu giải thích
     shows: Tiêu đề lớn và một câu dưới nó
     why: Nói chuyện gì đã xảy ra và làm gì tiếp.
     place: open
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
   nut-ve-trang-chu:
     title: Nút Về trang chủ
     shows: Nút Về trang chủ
-    why: Lối ra chắc chắn, là nút chính duy nhất.
+    why: "Lối ra chắc chắn, là nút chính duy nhất. EmptyNotice vẽ nút này từ props của nó, nên lấy hàng của thông báo."
     place: open
     actions:
       - Về trang chủ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
   nut-thu-lai:
     title: Nút Thử lại
     shows: Nút Thử lại
-    why: Vẽ lại ngay khi lỗi chỉ là tạm thời.
+    why: "Vẽ lại ngay khi lỗi chỉ là tạm thời. EmptyNotice vẽ nút này từ props của nó, nên lấy hàng của thông báo."
     place: open
     actions:
       - Thử lại
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
 shapes:
   dead:
     title: Không tiếp tục được

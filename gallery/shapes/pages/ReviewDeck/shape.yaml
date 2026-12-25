@@ -4,6 +4,7 @@ title: Bộ thẻ
 area: review
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/review/decks/[deckId]/page.tsx
 at: /review/decks/{id}
+purpose: "Người học muốn xem một bộ thẻ có gì rồi thêm vào hàng ôn, ôn nó hoặc bỏ nó ra."
 parts:
   dau-trang:
     title: Đầu trang
@@ -13,24 +14,32 @@ parts:
     actions:
       - Thêm bộ thẻ này
       - Ôn bộ này
+    component: Page
+    pick: "page-header.choose.head:page"
   so-lieu:
     title: Số liệu của bộ
     shows: mô tả và các con số
     why: đủ để quyết định có thêm bộ hay không
     place: open
+    component: Section
+    pick: ["section.choose.body:prose", "data-views.choose.view:figures"]
   the-mau:
     title: Xem trước vài thẻ
     shows: vài câu hỏi mẫu
     why: chỉ đọc
     place: open
+    component: Section
+    pick: "list-table.choose.role:list"
   hang-doi:
     title: Trong hàng đợi ôn
     shows: hàng nói bộ đang trong hàng đợi và lệnh bỏ ra
-    why: lệnh hiếm dùng, đứng cuối
+    why: lệnh hiếm dùng, đứng cuối. Mã vẽ khác, lệnh bỏ ra hiếm dùng là mục trong menu của trang (DropdownMenu), mã vẽ nút trên một hàng.
     place: setting
     answer: Đang trong hàng đợi ôn
     actions:
       - Bỏ khỏi hàng đợi
+    component: Section
+    pick: "menu.choose.placement:overflow"
   khong-tim-thay:
     title: Không còn bộ này
     shows: lời báo không tìm thấy bộ và nút về danh sách
@@ -38,6 +47,8 @@ parts:
     place: open
     actions:
       - Về danh sách bộ thẻ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
 shapes:
   deck:
     title: Một bộ thẻ chưa thêm

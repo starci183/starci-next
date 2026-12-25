@@ -26,7 +26,7 @@ parts:
       - Đăng nhập để tiếp tục
       - Thử lại
     component: RadioGroup
-    pick: "select.choose.role:radio"
+    pick: ["select.choose.role:radio", "section.choose.body:facts", "button.choose.role:text"]
   compare:
     title: Premium mở khóa gì
     shows: Bảng Miễn phí và Premium theo phần học.

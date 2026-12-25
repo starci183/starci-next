@@ -5,6 +5,7 @@ area: auth
 source: fe/apps/app/src/app/[locale]/(pages)/(auth)/sign-in/page.tsx
 at: /sign-in
 form: "Đăng nhập là trang để điền: hai ô bắt buộc và các lối vào khác."
+purpose: "Người muốn đăng nhập vào ứng dụng bằng email hoặc Google, GitHub, hay đi lấy lại mật khẩu, tạo tài khoản mới."
 parts:
   khung-vao-app:
     title: Khung vào app
@@ -13,13 +14,15 @@ parts:
     actions:
       - Về trang chủ
       - Đổi ngôn ngữ
+    component: EntryFrame
+    pick: ["entry-frame.choose.role:entry", "button.choose.role:media-destination", "menu.choose.placement:account"]
   phan-gioi-thieu:
     title: Phần giới thiệu
     why: Trang vào app chỉ còn đúng việc đang làm ở giữa; phần giới thiệu đã bỏ từ trước.
     place: omitted
   the-bieu-mau:
     title: Biểu mẫu đăng nhập
-    why: "Việc duy nhất của trang: biểu mẫu mở sẵn trên nền, không thẻ bao."
+    why: "Việc duy nhất của trang: biểu mẫu mở sẵn trên nền, không thẻ bao. Mã vẽ khác hàng `sign-in`: biểu mẫu đứng trên nền, không có SurfaceCard."
     place: open
     actions:
       - Đăng nhập bằng email và mật khẩu
@@ -27,6 +30,8 @@ parts:
       - Tiếp tục với GitHub
       - Quên mật khẩu?
       - Đăng ký
+    component: Form
+    pick: ["card.choose.role:sign-in", "entry-frame.choose.role:ordinary", "text-field.choose.role:line", "button.choose.role:provider", "button.choose.role:text-action"]
 shapes:
   sign-in:
     title: Đăng nhập

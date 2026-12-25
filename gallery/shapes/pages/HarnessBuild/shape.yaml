@@ -4,6 +4,7 @@ title: Harness, một build
 area: harness
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/harness/build/[build]/page.tsx
 at: /harness/build/[build]
+purpose: "Người học muốn biết build của mình đang ở chặng nào, ca e2e nào chưa xanh và làm gì tiếp để nó xanh."
 parts:
   head:
     title: Đường dẫn, tên build, mô tả, e2e
@@ -11,12 +12,16 @@ parts:
     place: frame
     was:
       - s1
+    component: Page
+    pick: "page-header.choose.head:page"
   pull-first:
     title: Lệnh tải source mẫu khi chưa chạy lần nào
     why: Lúc đó đây là việc đầu tiên; chạy rồi thì xuống hàng gấp
     place: open
     actions:
       - Sao chép lệnh
+    component: CopyField
+    pick: "text-field.choose.role:copy"
   stages:
     title: Các chặng
     why: Đang ở chặng nào; hàng bấm để mở chặng
@@ -25,23 +30,29 @@ parts:
       - s2
     actions:
       - Chọn chặng
+    component: Section
+    pick: "list-table.choose.role:list"
   cases:
     title: Chặng đang mở và ca e2e
-    why: Lý do chặng chưa đạt đứng một lần trên bảng; bảng để so các ca, không gấp
+    why: "Lý do chặng chưa đạt đứng một lần trên bảng; bảng để so các ca, không gấp. Mã vẽ khác: lọc ca chưa xanh là Switch; thu hẹp danh sách thì hàng đúng là Tabs filter."
     place: open
     was:
       - s5
     actions:
       - Chỉ ca chưa xanh
+    component: DataTable
+    pick: ["list-table.choose.role:table", "toast-alert.choose.owner:wrong", "tabs.choose.role:filter"]
   steps:
     title: Hướng dẫn từng bước
-    why: Cách làm chặng này; ba bước đầu mở, bước sau gấp kèm số thứ tự
+    why: "Cách làm chặng này; ba bước đầu mở, bước sau gấp kèm số thứ tự. Mã vẽ khác: các bước là Heading có số gõ tay (\"1. \") và Accordion, không dùng StepSequence."
     place: open
     was:
       - s7
     actions:
       - Mở bước
       - Sao chép lệnh
+    component: Section
+    pick: ["state.choose.progress:step-sequence", "section.choose.body:support"]
   repo:
     title: Kết nối repo để chứng minh
     why: "Đặt một lần: một hàng nói đã nối hay chưa, ô nhập nằm trong hộp thoại"
@@ -51,6 +62,8 @@ parts:
       - s3
     actions:
       - Kết nối repo
+    component: Section
+    pick: "card.choose.role:collection"
   repo-dialog:
     title: Hộp thoại kết nối repo
     why: Một ô owner/repo và nút của nó
@@ -58,6 +71,8 @@ parts:
     actions:
       - Kết nối repo
       - Huỷ
+    component: Dialog
+    pick: ["dialog-drawer.choose.role:short", "text-field.choose.role:line", "action-group.choose.kind:decision"]
   pull:
     title: Tải source mẫu
     why: Dùng một lần, sau đó chỉ tra lại
@@ -67,6 +82,8 @@ parts:
       - s4
     actions:
       - Sao chép lệnh
+    component: Accordion
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
   log:
     title: Lần chạy e2e gần nhất của chặng
     why: Bảng ca đã nói kết quả và lý do; log để đối chiếu với máy
@@ -74,6 +91,8 @@ parts:
     answer: 2 / 3, kèm giờ chạy
     was:
       - s6
+    component: Accordion
+    pick: "section.choose.body:support"
   audience:
     title: Audience của workflow
     why: Chỉ cần khi viết workflow, hiện sau khi nối repo
@@ -81,6 +100,8 @@ parts:
     answer: starci-next:<build>
     actions:
       - Sao chép
+    component: Accordion
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
 shapes:
   build:
     title: Trang một build

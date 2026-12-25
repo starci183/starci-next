@@ -5,6 +5,7 @@ area: profile
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/profile/edit/page.tsx
 at: /profile/edit
 form: Việc của trang này là đổi ảnh, tên hiển thị và lộ trình rồi lưu.
+purpose: "Người học muốn đổi ảnh, tên hiển thị và lộ trình mục tiêu của mình, và quyết định người khác có xem được CV của mình không."
 parts:
   header:
     title: Đường dẫn, Huỷ và Lưu
@@ -16,6 +17,8 @@ parts:
     actions:
       - Huỷ
       - Lưu thay đổi
+    component: Button
+    pick: ["page-header.choose.head:page", "action-group.choose.kind:decision"]
   avatar:
     title: Ảnh đại diện
     shows: Ảnh, chọn ảnh (tự lưu), xoá ảnh có hỏi xác nhận.
@@ -26,6 +29,8 @@ parts:
     actions:
       - Chọn ảnh
       - Xoá ảnh
+    component: FileDropzone
+    pick: ["upload.choose.role:image", "button.choose.role:text", "dialog-drawer.choose.role:confirm"]
   identity:
     title: Tên và lộ trình
     shows: Tên hiển thị và lộ trình mục tiêu.
@@ -36,6 +41,8 @@ parts:
     actions:
       - Đổi tên
       - Chọn lộ trình
+    component: Form
+    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "select.choose.role:select"]
   cv-link:
     title: Liên kết CV
     shows: Ô sao chép liên kết và công tắc công khai.
@@ -45,6 +52,8 @@ parts:
     actions:
       - Sao chép liên kết CV
       - Bật hoặc tắt liên kết CV
+    component: Accordion
+    pick: ["section.choose.body:support", "text-field.choose.role:copy", "select.choose.role:switch"]
 shapes:
   edit:
     title: Biểu mẫu sửa hồ sơ

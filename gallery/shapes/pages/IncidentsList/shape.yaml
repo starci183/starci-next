@@ -4,12 +4,15 @@ title: Danh sách sự cố
 area: incidents
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/incidents/page.tsx
 at: /incidents
+purpose: "Người học muốn chọn một sự cố theo chủ đề để mở ra xử lý."
 parts:
   dai-dau-trang:
     title: Dải đầu trang
     shows: Dải đầu trang
     why: Tên trang, mô tả và số bài, số sự cố (số 0 không ghi).
     place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
   cac-nhom-theo-chu-de:
     title: Các nhóm theo chủ đề
     shows: Các nhóm theo chủ đề
@@ -18,6 +21,8 @@ parts:
     place: open
     actions:
       - Mở sự cố
+    component: Section
+    pick: ["list-table.choose.role:list", "toast-alert.choose.owner:wrong"]
 shapes:
   page:
     title: Cả trang

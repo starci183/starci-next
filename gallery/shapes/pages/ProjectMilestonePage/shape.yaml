@@ -4,6 +4,7 @@ title: Milestone
 area: projects
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/projects/[projectId]/[milestoneId]/page.tsx
 at: /projects/[projectId]/[milestoneId]
+purpose: "Học viên muốn biết trong milestone này concept nào đã chứng minh, concept nào đang sai và chứng minh bằng cách nào."
 parts:
   header:
     title: Dải tiêu đề
@@ -12,6 +13,8 @@ parts:
     place: frame
     was:
       - s1
+    component: Page
+    pick: "page-header.choose.head:page"
   concept-alert:
     title: Concept chưa đạt
     shows: concept có kết quả lỗi, vì sao, câu thầy hỏi, nút Mở bằng chứng
@@ -22,26 +25,32 @@ parts:
       - s1
     actions:
       - Mở bằng chứng
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   concepts:
     title: Concept của milestone
     shows: "một hàng cho mỗi concept: loại, bài học, từng ô bằng chứng, trạng thái; cả hàng là liên kết"
-    why: các hàng người học so sánh
+    why: "các hàng người học so sánh. Mã vẽ khác: các ô bằng chứng nối thành một dòng chữ trong danh sách, không xếp cột để so."
     place: open
     was:
       - s1
     actions:
       - Mở một concept
+    component: Section
+    pick: "list-table.choose.role:table"
   proof:
     title: Cách chứng minh và lần chạy
     shows: bốn bước, CI có chữ ký và liên kết mở dự án; các lần chạy. Bốn bước mở sẵn khi chưa chạy lần
       nào
-    why: hỗ trợ cho danh sách trên; dòng đóng nói số lần và lần mới nhất
+    why: "hỗ trợ cho danh sách trên; dòng đóng nói số lần và lần mới nhất. Stepper đứng trong phần gập này có chặng hiện tại, tính từ các concept đã chứng minh."
     place: accordion
     answer: 4 bước, chạy trên máy chỉ tính là đang luyện · 4 lần, mới nhất 1 ngày trước
     was:
       - s2
     actions:
       - Mở dự án để nối CI
+    component: Accordion
+    pick: ["section.choose.body:support", "state.choose.progress:process"]
 shapes:
   milestone:
     title: Một milestone

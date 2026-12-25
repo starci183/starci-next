@@ -18,12 +18,12 @@ parts:
       - Chuyển trang bằng tab (?page=)
       - Đi tiếp bằng nút ở đầu trang
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels", "button.choose.role:text"]
   missing:
     title: Trang đến sớm hoặc lab gặp sự cố
     shows: thông báo vàng nói còn thiếu gì, thông báo của lab (mất kết nối, lệnh bị từ chối), thông báo
       gợi ý chưa mở được
-    why: "Đang sai hoặc đang chờ học viên: đứng mở trên đầu cột đọc, kèm đúng một đường ra."
+    why: "Đang sai hoặc đang chờ học viên: đứng mở trên đầu cột đọc, kèm đúng một đường ra. Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast. Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast."
     place: open
     urgent: true
     actions:
@@ -31,7 +31,7 @@ parts:
       - Kết nối lại, lấy mã mới, xem Premium
       - Đóng thông báo gợi ý
     component: Alert
-    pick: "toast-alert.choose.owner:wrong"
+    pick: ["toast-alert.choose.owner:wrong", "toast-alert.choose.owner:toast"]
   forbidden:
     title: Thông báo không được xem
     shows: một thông báo cỡ trang nói vì sao không xem được, kèm đúng một lối ra
@@ -46,21 +46,21 @@ parts:
     title: Giới thiệu
     shows: câu chuyện phỏng vấn do thầy kể, câu hỏi trích nguyên văn, rồi danh sách việc học viên làm
       được, mỗi dòng kèm ca dạy nó
-    why: Bài đọc là việc chính của trang mở đầu, đứng trên nền ở độ rộng đọc.
+    why: Bài đọc là việc chính của trang mở đầu, đứng trên nền ở độ rộng đọc. Mã vẽ khác ở danh sách việc làm được, từng dòng đánh số bằng IconTile, không phải CheckList.
     place: open
     component: Text
-    pick: "section.choose.body:prose"
+    pick: ["section.choose.body:prose", "quote.choose.words:source", "list-table.choose.role:checklist", "identity-mark.choose.role:person", "image.choose.element:content"]
   lab-summary:
     title: Tiến độ bài lab bên cạnh
     shows: tên khối, số ca đã qua, thanh tiến độ, ở Giới thiệu thêm ba ca đầu; ở Tổng kết thêm nút Sang
       Nộp bài (có viền khi còn thiếu ca); ở Nộp bài chỉ còn tiến độ
     why: Chỉ để đọc nên đứng trên nền, không thẻ. Ở Giới thiệu nút bắt đầu đã ở đầu trang nên cột này
-      không lặp lại; dòng hình dạng lab đã ở đầu trang. Số ca đếm được từng ca một, mà mã vẽ khác hàng này, đưa phần trăm (`value`), không đưa `steps`.
+      không lặp lại; dòng hình dạng lab đã ở đầu trang. Số ca đếm được từng ca một, mà mã vẽ khác hàng này, đưa phần trăm (`value`), không đưa `steps`. Trạng thái từng ca cũng khác, mã vẽ InlineStatus chứ không phải Badge.
     place: open
     actions:
       - Sang Nộp bài (trang Tổng kết)
     component: Progress
-    pick: "state.choose.progress:count"
+    pick: ["state.choose.progress:count", "chip.choose.repeat:progress", "button.choose.role:text"]
   setup:
     title: Cài đặt
     shows: relay làm gì, chọn hệ điều hành, ba bước cài, ghép, dựng lab; thẻ máy của bạn với năm chặng
@@ -83,7 +83,7 @@ parts:
     actions:
       - Chép lệnh starci-relay mcp
     component: Accordion
-    pick: "section.choose.body:support"
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
   architecture:
     title: Kiến trúc
     shows: luồng nghiệp vụ, sơ đồ, vì sao cách thường hỏng, code và request, các tình huống; cạnh đó là
@@ -103,7 +103,7 @@ parts:
     actions:
       - Mở Service hoặc Hạ tầng
     component: Accordion
-    pick: "section.choose.body:support"
+    pick: ["section.choose.body:support", "section.choose.body:facts"]
   loop:
     title: Ca bình thường và Ca sự cố
     shows: "câu dẫn, số ca đã qua, danh sách ca; trong ca mở: tình huống, điều kiện, lệnh chạy, chuyện

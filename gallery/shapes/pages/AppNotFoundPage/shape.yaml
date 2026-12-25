@@ -4,11 +4,12 @@ title: Ứng dụng, không tìm thấy trang
 area: app
 source: fe/apps/app/src/features/pages/AppNotFoundPage
 at: /sys-notfound
+purpose: "Người dùng mở một địa chỉ không có muốn biết vậy và quay về chỗ dùng được."
 parts:
   khung-ung-dung:
     title: Thanh đầu trang của ứng dụng
     place: frame
-    why: Khung chung của ứng dụng vẫn đứng để người đọc đi tiếp nơi khác.
+    why: Khung chung của ứng dụng vẫn đứng để người đọc đi tiếp nơi khác. Phần này gồm TopBar (tên, ngôn ngữ, sáng tối, tài khoản) và Sidebar (các nơi của ứng dụng); Sidebar là phần quyết định.
     actions:
       - Học
       - Essentials
@@ -17,12 +18,16 @@ parts:
       - Hồ sơ
       - Đổi ngôn ngữ
       - Đổi sáng tối
+    component: Sidebar
+    pick: ["sidebar.choose.places:sidebar", "menu.choose.placement:account", "select.choose.role:switch"]
   thong-bao:
     title: Hình 404, tiêu đề, câu giải thích và lối ra
     place: open
-    why: Địa chỉ không có thì việc duy nhất là biết vậy và quay về.
+    why: Địa chỉ không có thì việc duy nhất là biết vậy và quay về. EmptyNotice tự vẽ tiêu đề, câu giải thích và lối ra từ props.
     actions:
       - Về trang chủ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
 shapes:
   missing-address:
     title: Địa chỉ không có

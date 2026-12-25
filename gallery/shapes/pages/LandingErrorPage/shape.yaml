@@ -4,39 +4,50 @@ title: Trang giới thiệu, trang bị hỏng
 area: app
 source: fe/apps/landing/src/features/pages/LandingErrorPage
 at: /
+purpose: "Khách gặp trang giới thiệu bị hỏng muốn biết chuyện gì xảy ra rồi thử lại hoặc về trang chủ."
 parts:
   thanh-tren:
     title: Thanh trên
     shows: Thanh trên
-    why: "Khung chung của trang giới thiệu: thương hiệu, đổi ngôn ngữ và đường vào ứng dụng."
+    why: "Khung chung của trang giới thiệu: thương hiệu, đổi ngôn ngữ và đường vào ứng dụng. Ba mảnh, mỗi mảnh một hàng chọn. Chính thanh và tên sản phẩm không có hàng nào (thanh không có mục liên kết nên sidebar.choose.places:site-links không đúng)."
     place: frame
     actions:
       - Đổi ngôn ngữ
       - Đăng nhập
+    component: TopBar
+    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text"]
   hinh-500:
     title: Hình 500
     shows: Hình 500
-    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ.
+    why: Hình nói ngay đây là trạng thái lỗi trước khi đọc chữ. EmptyNotice tự vẽ hình từ props media.
     place: open
+    component: EmptyNotice
+    pick: "illustration.choose.place:page-state"
   thong-bao:
     title: Tiêu đề và câu giải thích
     shows: Tiêu đề lớn và một câu dưới nó
-    why: Nói chuyện gì đã xảy ra và làm gì tiếp.
+    why: Nói chuyện gì đã xảy ra và làm gì tiếp. EmptyNotice tự vẽ tiêu đề, câu giải thích và lối ra từ props.
     place: open
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
   nut-ve-trang-chu:
     title: Nút Về trang chủ
     shows: Nút Về trang chủ
-    why: Lối ra chắc chắn, là nút chính duy nhất.
+    why: Lối ra chắc chắn, là nút chính duy nhất. Nút do EmptyNotice vẽ từ actionLabel và actionHref.
     place: open
     actions:
       - Về trang chủ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
   nut-thu-lai:
     title: Nút Thử lại
     shows: Nút Thử lại
-    why: Vẽ lại ngay khi lỗi chỉ là tạm thời.
+    why: Vẽ lại ngay khi lỗi chỉ là tạm thời. Nút do EmptyNotice vẽ từ secondary.
     place: open
     actions:
       - Thử lại
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
 shapes:
   broken:
     title: Vẽ trang bị hỏng

@@ -4,6 +4,7 @@ title: Trang CV công khai
 area: cv
 source: fe/apps/app/src/app/[locale]/(pages)/(public)/cv/[slug]/page.tsx
 at: /cv/{slug}
+purpose: "Nhà tuyển dụng muốn xem người này có những dòng CV nào đã được ký và kiểm từng dòng, còn chủ CV muốn chia sẻ trang."
 parts:
   topbar:
     title: Thanh trên công khai
@@ -15,19 +16,23 @@ parts:
     actions:
       - Đổi ngôn ngữ
       - Đăng nhập
+    component: TopBar
+    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text"]
   owner:
     title: Chủ CV và con số
     shows: Ảnh, tên, số dòng và ngày cập nhật, nút chính Chia sẻ CV, dải số.
-    why: CV của ai, có bao nhiêu dòng đã ký.
+    why: "CV của ai, có bao nhiêu dòng đã ký. Mã vẽ dải số chỉ khi các dòng không chia nguồn; khi có tab lọc thì số đếm nằm trên tab."
     place: open
     was:
       - s2
     actions:
       - Chia sẻ CV
+    component: Page
+    pick: ["page-header.choose.head:page", "identity-mark.choose.role:person", "button.choose.role:share", "data-views.choose.view:figures"]
   lines:
     title: Dòng CV đã ký
     shows: Danh sách dòng, lọc theo nguồn khi các dòng đến từ hai nguồn trở lên, Xem thêm.
-    why: Nội dung chính; mỗi dòng mở được trang xác minh.
+    why: "Nội dung chính; mỗi dòng mở được trang xác minh. Mã vẽ khác hàng `list`: mỗi hàng có nút Xác minh riêng, hàng không mở khi bấm."
     place: open
     was:
       - s3
@@ -36,6 +41,8 @@ parts:
       - Lọc theo nguồn
       - Xác minh
       - Xem thêm
+    component: Section
+    pick: ["list-table.choose.role:list", "tabs.choose.role:filter", "button.choose.role:text"]
   why:
     title: Vì sao tin được CV này
     shows: Ba bước và một câu về việc ký.
@@ -44,6 +51,8 @@ parts:
     answer: Luyện xong · AI chấm · Thầy ký
     was:
       - s4
+    component: Accordion
+    pick: "section.choose.body:support"
   foot:
     title: Chân trang xác minh
     shows: Câu về mã xác minh và liên kết tạo CV của bạn.
@@ -53,6 +62,8 @@ parts:
       - s5
     actions:
       - Tạo CV của bạn
+    component: Link
+    pick: ["section.choose.body:prose", "button.choose.role:link"]
 shapes:
   cv:
     title: CV của một người

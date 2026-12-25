@@ -4,30 +4,40 @@ title: Duyệt kinh nghiệm
 area: career
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/review-queue/page.tsx
 at: /review-queue
+purpose: "Người duyệt muốn chọn một mục đang chờ, xem bằng chứng rồi xác minh hoặc trả lại; thầy còn giao mục và quản lý người duyệt."
 parts:
   header:
     title: Dải đầu trang
     why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt. Câu phụ chỉ hiện
       khi có mục quá hạn.
     place: frame
+    component: Page
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   filter:
     title: Lọc hàng chờ
-    why: Chờ duyệt, Quá hạn, Chưa giao là giá trị của một ô chọn có số đếm, đặt ngay trên danh sách nó
-      lọc. Khi không bộ lọc nào còn mục thì không vẽ.
+    why: "Chờ duyệt, Quá hạn, Chưa giao là giá trị của một ô chọn có số đếm, đặt ngay trên danh sách nó lọc. Khi không bộ lọc nào còn mục thì không vẽ. Mã vẽ khác: ô chọn gọn trong `filter` của Section, không phải Tabs filter."
     place: frame
+    component: Select
+    pick: "tabs.choose.role:filter"
   queue:
     title: Hàng chờ
-    why: "Người duyệt đến để chọn mục: mỗi mục một hàng với hạn duyệt, bấm để xem bảng duyệt bên cạnh."
+    why: "Người duyệt đến để chọn mục: mỗi mục một hàng với hạn duyệt, bấm để xem bảng duyệt bên cạnh. Mã vẽ khác: Section danh sách có `isCurrent`, không phải ListBox."
     place: open
+    component: Section
+    pick: "list-table.choose.role:pick"
   panel:
     title: Bảng duyệt
     why: Mục đang chọn cần quyết định ngay cạnh danh sách; phần bổ trợ gập sẵn.
     place: open
+    component: SurfaceCard
+    pick: ["action-group.choose.kind:approval", "section.choose.body:support", "dialog-drawer.choose.role:confirm"]
   reviewers:
     title: Người duyệt (thầy)
     why: "Việc riêng của thầy nên nằm ở tab khác: danh sách người duyệt, Kết thúc chỉ định nằm trong
       menu của hàng và hỏi lại, lệnh chỉ định mở hộp thoại."
     place: open
+    component: Section
+    pick: ["list-table.choose.role:list", "menu.choose.placement:overflow", "dialog-drawer.choose.role:confirm", "dialog-drawer.choose.role:short"]
 shapes:
   work:
     title: Danh sách cạnh chi tiết

@@ -5,24 +5,29 @@ area: landing
 source: fe/apps/landing/src/features/pages/LandingPage
 app: landing
 at: /
+purpose: "Khách chưa dùng StarCi Next muốn hiểu sản phẩm là gì rồi vào ứng dụng hoặc đúng khu mình quan tâm."
 parts:
   thanh-tren:
     title: Thanh trên
     shows: Logo và tên StarCi Next, nút đổi ngôn ngữ và nút phụ "Đăng nhập" dẫn sang ứng dụng.
     why: Thương hiệu, đổi ngôn ngữ và đường vào ứng dụng là khung của trang; một thương hiệu cho cả hai
-      ứng dụng.
+      ứng dụng. Ba mảnh, mỗi mảnh một hàng chọn. Chính thanh và tên sản phẩm không có hàng nào (thanh không có mục liên kết nên sidebar.choose.places:site-links không đúng).
     place: frame
     actions:
       - Đăng nhập
       - Đổi ngôn ngữ
+    component: TopBar
+    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text"]
   mo-dau:
     title: Phần mở đầu
     shows: Tiêu đề lớn, một câu dẫn và nút chính "Mở ứng dụng".
     why: Người lạ đọc trong một lần thấy sản phẩm là gì và có đúng một việc để làm; chỉ đọc nên đứng
-      trên nền.
+      trên nền. Mã vẽ khác, đây là dải mở đầu của trang giới thiệu nên là Hero, mã tự xếp Heading, Text và Button.
     place: open
     actions:
       - Mở ứng dụng
+    component: Heading
+    pick: "page-header.choose.head:hero"
   ba-khu-vuc:
     title: Ba khu vực
     shows: Danh sách phẳng Essentials, Dự án, Harness, mỗi hàng một dòng mô tả và một mũi tên; bấm hàng
@@ -33,6 +38,8 @@ parts:
       - Mở Essentials
       - Mở Dự án
       - Mở Harness
+    component: Section
+    pick: "list-table.choose.role:list"
 shapes:
   front:
     title: Cửa vào

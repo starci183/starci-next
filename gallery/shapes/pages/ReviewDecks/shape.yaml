@@ -4,6 +4,7 @@ title: Bộ thẻ ôn tập
 area: review
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/review/decks/page.tsx
 at: /review/decks
+purpose: "Người học muốn chọn bộ thẻ để đưa vào hàng ôn của mình, bỏ bộ không muốn ôn nữa hoặc mở một bộ ra xem."
 parts:
   dau-trang:
     title: Đầu trang
@@ -12,10 +13,12 @@ parts:
     place: frame
     actions:
       - Ôn tập
+    component: Page
+    pick: "page-header.choose.head:page"
   danh-sach:
     title: Bộ thẻ
     shows: tab lọc, ô chọn lộ trình và mỗi bộ một hàng
-    why: việc của trang là chọn bộ; mô tả dài nằm ở trang của bộ
+    why: "việc của trang là chọn bộ; mô tả dài nằm ở trang của bộ. Mã vẽ khác: bỏ khỏi hàng đợi là nút hiện ngay trên hàng (`action` của Section), không nằm trong menu của hàng."
     place: open
     actions:
       - Thêm bộ thẻ
@@ -23,11 +26,15 @@ parts:
       - Mở bộ thẻ
       - Lọc đã thêm
       - Chọn lộ trình
+    component: Section
+    pick: ["list-table.choose.role:list", "tabs.choose.role:filter", "select.choose.role:view", "menu.choose.placement:visible", "menu.choose.placement:overflow"]
   chua-co-bo:
     title: Chưa có bộ thẻ
     shows: lời chưa có bộ thẻ nào, thay cho các hàng
     why: thư viện rỗng phải nói rõ là rỗng
     place: open
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
   mo-ta-bo:
     title: Mô tả bộ thẻ
     why: đoạn mô tả đọc ở trang của từng bộ
