@@ -17,7 +17,6 @@ export const platformModules = (options: IdentityWorkerOptions): Array<DynamicMo
     ClockModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
     RetryModule.register({ isGlobal: true }),
-    LoggingModule.register({ isGlobal: true }),
     I18nModule.register({ isGlobal: true, bundles: [ERRORS_MESSAGES] }),
     ErrorsModule.register({ isGlobal: true, kinds: [CONFIG_ERROR_KINDS, DATABASE_ERROR_KINDS] }),
     CqrsModule.register({ isGlobal: true }),
@@ -29,4 +28,5 @@ export const platformModules = (options: IdentityWorkerOptions): Array<DynamicMo
         connection: entityManagerToken("identity"),
         ...options.bus,
     }),
+    LoggingModule.register({ isGlobal: true, ...options.logging }),
 ]

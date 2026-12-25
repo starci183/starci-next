@@ -8,6 +8,7 @@ import {
     type MessageSubscription,
 } from "@starci/bus"
 import type { EventClass, EventConsumer } from "@modules/platform/event-bus"
+import { CORRELATION_RUNNER, type CorrelationRunner } from "@modules/platform/logging"
 import { BusDeliveryService } from "./bus-delivery.service"
 
 interface SamplePayload {
@@ -40,11 +41,14 @@ describe("BusDeliveryService", () => {
             registered.push(consumer)
             return Promise.resolve(mock<MessageSubscription>())
         })
+        const correlation = mock<CorrelationRunner>()
+        correlation.run.mockImplementation((_id, work) => work())
         const moduleRef = await Test.createTestingModule({
             providers: [
                 BusDeliveryService,
                 { provide: InboxDeduplicator, useValue: inbox },
                 { provide: BusConsumerRegistry, useValue: registry },
+                { provide: CORRELATION_RUNNER, useValue: correlation },
             ],
         }).compile()
 
@@ -75,6 +79,7 @@ describe("BusDeliveryService", () => {
         await registered[0]?.handle(delivery)
 
         expect(handled).toEqual(["evt-1"])
+        expect(correlation.run).toHaveBeenCalledWith("corr-1", expect.any(Function))
         expect(delivery.ack).toHaveBeenCalledTimes(1)
         expect(delivery.nack).not.toHaveBeenCalled()
     })

@@ -3,9 +3,12 @@ import type { DatabaseConnectionOptions } from "@modules/platform/database"
 import type { HttpOptions } from "@modules/platform/http"
 import type { HttpSecurityOptions } from "@modules/platform/http-security"
 import type { IdentityApiEnv } from "./identity-api.env"
+import type { LoggingOptions } from "@modules/platform/logging"
 
 /** Everything the identity-api app needs from its environment, parsed by `identity-api.env.ts` and handed to `AppModule.register`. */
 export interface IdentityApiOptions {
+    /** Where the lines of the log go. */
+    readonly logging: LoggingOptions
     /** The HTTP listener. */
     readonly server: ServerOptions
     /** The origin allowlist and rate limits. */

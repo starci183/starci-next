@@ -26,7 +26,6 @@ export const platformModules = (options: CareerWorkerOptions): Array<DynamicModu
     ClockModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
     RetryModule.register({ isGlobal: true }),
-    LoggingModule.register({ isGlobal: true }),
     I18nModule.register({
         isGlobal: true,
         bundles: [HTTP_MESSAGES, ERRORS_MESSAGES, INBOX_MESSAGES, IDEMPOTENCY_MESSAGES, ...careerAreaMessages],
@@ -72,4 +71,5 @@ export const platformModules = (options: CareerWorkerOptions): Array<DynamicModu
         connection: CAREER_ENTITY_MANAGER,
         ...options.bus,
     }),
+    LoggingModule.register({ isGlobal: true, ...options.logging }),
 ]

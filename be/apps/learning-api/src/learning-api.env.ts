@@ -10,6 +10,7 @@ import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integra
 import { parseCareerApiConfig } from "@modules/integrations/career-api"
 import { parseJudge0Config } from "@modules/integrations/judge0"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
+import { parseLoggingConfig } from "@modules/platform/logging"
 
 /** Settings for offline EdDSA JWT verification against identity-api's JWKS endpoint. */
 export interface JwksVerifierConfig {
@@ -29,6 +30,8 @@ export interface LearningApiHarnessConfig {
 
 /** The learning-api environment values required before composition. */
 export interface LearningApiEnv {
+    /** Where the lines of the log go: stdout and stderr, and Loki when the environment declares LOKI_URL. */
+    readonly logging: ReturnType<typeof parseLoggingConfig>
     /** The names, never the values, of the outside keys that still hold a stand-in. */
     readonly keysToFill: ReadonlyArray<string>
     /** The HTTP listener (default port 3203). */
@@ -68,6 +71,7 @@ export const readLearningApiEnv = (env: EnvSource): LearningApiEnv => {
     const jwksUrl = env.optional("AUTH_JWKS_URL") ?? `${issuer.replace(/\/$/u, "")}/.well-known/jwks.json`
     const ciOidcAudience = env.optional("PROJECT_CI_OIDC_AUDIENCE")
     return {
+        logging: parseLoggingConfig(env, "learning-api"),
         keysToFill: [...placeholderKeys(env), ...aiGatewayPlaceholderKeys(env)],
         server: parseServerConfig(env),
         httpSecurity: parseHttpSecurityConfig(env),

@@ -27,7 +27,6 @@ export const platformModules = (options: LearningApiOptions): Array<DynamicModul
     ClockModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
     RetryModule.register({ isGlobal: true }),
-    LoggingModule.register({ isGlobal: true }),
     I18nModule.register({
         isGlobal: true,
         bundles: [
@@ -71,4 +70,5 @@ export const platformModules = (options: LearningApiOptions): Array<DynamicModul
         schema: "public",
         connection: CORE_ENTITY_MANAGER,
     }),
+    LoggingModule.register({ isGlobal: true, ...options.logging }),
 ]

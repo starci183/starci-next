@@ -28,7 +28,6 @@ export const platformModules = (options: CareerApiOptions): Array<DynamicModule>
     ClockModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
     RetryModule.register({ isGlobal: true }),
-    LoggingModule.register({ isGlobal: true }),
     I18nModule.register({
         isGlobal: true,
         bundles: [
@@ -75,4 +74,5 @@ export const platformModules = (options: CareerApiOptions): Array<DynamicModule>
         schema: "career",
         connection: entityManagerToken("career"),
     }),
+    LoggingModule.register({ isGlobal: true, ...options.logging }),
 ]

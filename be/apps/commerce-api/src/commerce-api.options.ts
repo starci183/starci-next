@@ -5,9 +5,12 @@ import type { HttpSecurityOptions } from "@modules/platform/http-security"
 import type { PayosOptions } from "@modules/integrations/payos"
 import type { SepayOptions } from "@modules/integrations/sepay"
 import type { CommerceApiEnv, JwksVerifierConfig } from "./commerce-api.env"
+import type { LoggingOptions } from "@modules/platform/logging"
 
 /** Everything the commerce-api app needs from its environment, parsed by `commerce-api.env.ts` and handed to `AppModule.register`. */
 export interface CommerceApiOptions {
+    /** Where the lines of the log go. */
+    readonly logging: LoggingOptions
     /** The HTTP listener. */
     readonly server: ServerOptions
     /** The origin allowlist and rate limits. */

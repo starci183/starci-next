@@ -6,6 +6,7 @@ import { parseEntitlementConfig } from "@modules/domain/entitlement"
 import type { PurchaseOptions } from "@modules/domain/purchase"
 import { parsePayosConfig } from "@modules/integrations/payos"
 import { parseSepayConfig } from "@modules/integrations/sepay"
+import { parseLoggingConfig } from "@modules/platform/logging"
 
 /** Settings for offline EdDSA JWT verification against identity-api's JWKS endpoint. */
 export interface JwksVerifierConfig {
@@ -19,6 +20,8 @@ export interface JwksVerifierConfig {
 
 /** The commerce-api environment values required before composition. */
 export interface CommerceApiEnv {
+    /** Where the lines of the log go: stdout and stderr, and Loki when the environment declares LOKI_URL. */
+    readonly logging: ReturnType<typeof parseLoggingConfig>
     /** The names, never the values, of the outside keys that still hold a stand-in. */
     readonly keysToFill: ReadonlyArray<string>
     /** The HTTP listener (default port 3202). */
@@ -48,6 +51,7 @@ export const readCommerceApiEnv = (env: EnvSource): CommerceApiEnv => {
     const audience = env.optional("AUTH_JWT_AUDIENCE")
     const jwksUrl = env.optional("AUTH_JWKS_URL") ?? `${issuer.replace(/\/$/, "")}/.well-known/jwks.json`
     return {
+        logging: parseLoggingConfig(env, "commerce-api"),
         keysToFill: placeholderKeys(env),
         server: parseServerConfig(env),
         httpSecurity,

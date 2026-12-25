@@ -9,9 +9,12 @@ import { parseProjectConfig } from "@modules/domain/project"
 import { aiGatewayPlaceholderKeys, parseAiGatewayConfig } from "@modules/integrations/ai-gateway"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 import { parseProbeConfig } from "@modules/integrations/probe"
+import { parseLoggingConfig } from "@modules/platform/logging"
 
 /** The career-worker environment values required before composition. */
 export interface CareerWorkerEnv {
+    /** Where the lines of the log go: stdout and stderr, and Loki when the environment declares LOKI_URL. */
+    readonly logging: ReturnType<typeof parseLoggingConfig>
     /** The names, never the values, of the outside keys that still hold a stand-in. */
     readonly keysToFill: ReadonlyArray<string>
     /** What the outbound HTTP client trusts beyond Node's bundled certificate authorities. */
@@ -38,6 +41,7 @@ export interface CareerWorkerEnv {
 
 /** Reads the career-worker environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
 export const readCareerWorkerEnv = (env: EnvSource): CareerWorkerEnv => ({
+    logging: parseLoggingConfig(env, "career-worker"),
     keysToFill: [...placeholderKeys(env), ...aiGatewayPlaceholderKeys(env)],
     career: parseCareerConfig(env),
     project: parseProjectConfig(env),

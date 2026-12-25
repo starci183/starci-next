@@ -3,9 +3,12 @@ import type { HttpOptions } from "@modules/platform/http"
 import type { PayosOptions } from "@modules/integrations/payos"
 import type { SepayOptions } from "@modules/integrations/sepay"
 import type { CommerceWorkerEnv } from "./commerce-worker.env"
+import type { LoggingOptions } from "@modules/platform/logging"
 
 /** Everything commerce-worker needs from its environment, parsed by `commerce-worker.env.ts` and handed to `AppModule.register`. */
 export interface CommerceWorkerOptions {
+    /** Where the lines of the log go. */
+    readonly logging: LoggingOptions
     /** What the outbound HTTP client trusts beyond Node's bundled certificate authorities. */
     readonly http: HttpOptions
     /** The commerce database connection. */
