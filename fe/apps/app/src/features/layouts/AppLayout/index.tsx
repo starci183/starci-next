@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { getLocale, getTranslations } from "next-intl/server"
 import type { ReactNode, ReactElement } from "react"
 import { Toaster, WorkspaceShell } from "@starci/grammar/common"
+import { AppBottomNav } from "@/components/blocks/AppBottomNav"
 import { AppHeader } from "@/components/blocks/AppHeader"
 import { AppSidebar } from "@/components/blocks/AppSidebar"
 import { SignInModal } from "@/features/overlays/SignInModal"
@@ -18,13 +19,12 @@ export const appLayoutMetadata = async (locale: string): Promise<Metadata> => {
     return { title: t("title"), metadataBase: new URL(siteUrl()) }
 }
 
-/** The product app's chrome, resolved on the server: the shell with the white sidebar and top bar around the routed body. */
+/** The product app's chrome, resolved on the server: the shell with the top bar, the white sidebar on a wide screen and the bottom bar on a phone. */
 export const AppLayout = async (props: AppLayoutProps): Promise<ReactElement> => {
     const t = await getTranslations("app.shell")
     const locale = await getLocale()
     const hrefOf = (href: string): string => appI18n.navigation.getPathname({ href, locale })
     const premiumHref = hrefOf(APP_ROUTES.premium)
-    const sidebar = (presentation: "rail" | "drawer"): ReactElement => <AppSidebar presentation={presentation} />
     return (
         <WorkspaceShell
             viewport="fixed"
@@ -37,14 +37,15 @@ export const AppLayout = async (props: AppLayoutProps): Promise<ReactElement> =>
                     premiumHref={premiumHref}
                     profileHref={hrefOf(APP_ROUTES.profile)}
                     signInHref={hrefOf(APP_ROUTES.signIn)}
-                    menuContent={sidebar("drawer")}
                 />
             }
             headerLandmark="slot"
-            navigation={sidebar("rail")}
+            navigation={<AppSidebar />}
             navigationLabel={t("sidebarLabel")}
             navigationTrack="intrinsic"
             navigationVisibility="wide"
+            compactNavigation={<AppBottomNav />}
+            compactNavigationLabel={t("sidebarLabel")}
             primary={
                 <>
                     {props.content}

@@ -61,7 +61,7 @@ export type {
     ReviewSessionLabels,
     ReviewSummaryScreen,
 } from "@starci-next/ui"
-export type { AppSidebarEntry, AppSidebarBaseProps } from "./appSidebar"
+export type { AppSidebarEntry, AppSidebarGroupShape, AppSidebarBaseProps } from "./appSidebar"
 export { HARNESS_PARTS, HARNESS_TOOLS } from "./harness"
 export type {
     HarnessBuildRowView,

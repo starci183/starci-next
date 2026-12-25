@@ -1,7 +1,0 @@
-{
-  "actions": [
-    {
-      "click": "button[aria-label='Mở menu']"
-    }
-  ]
-}

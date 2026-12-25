@@ -12,7 +12,6 @@ export { RichMarkdown } from "./composites/RichMarkdown"
 export { NotFoundNotice } from "./composites/NotFoundNotice"
 export { SlotView } from "./composites/SlotView"
 export type { DataSlot, SlotLabels, SlotRead } from "./composites/SlotView"
-export { BarWide } from "./frames/BarWide"
 export { DocReader } from "./frames/DocReader"
 export { SiteShell } from "./frames/SiteShell"
 export {
@@ -25,7 +24,6 @@ export {
     LanguageGlyph,
     LearnGlyph,
     LockIcon,
-    MenuGlyph,
     MoonGlyph,
     PathGlyph,
     PlanGlyph,

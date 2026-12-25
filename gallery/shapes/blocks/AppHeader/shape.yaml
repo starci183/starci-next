@@ -35,10 +35,8 @@ parts:
     actions: ["Mở menu tài khoản"]
   menu-button:
     title: Nút Mở menu
-    component: TopBar
-    pick: "bottom-nav.choose.compact:drawer"
-    why: "TopBar vẽ nút này từ `menu` và mở `Drawer` chứa các nơi của ứng dụng."
-    actions: ["Mở menu"]
+    place: omitted
+    why: "Điện thoại không còn ngăn kéo: năm nơi của app đứng trong thanh dưới (bottom-nav.choose.compact:few)."
   sign-in:
     title: Nút Đăng nhập
     component: Button
@@ -46,28 +44,16 @@ parts:
     actions: ["Đăng nhập"]
 shapes:
   wide:
-    title: Màn rộng
+    title: Đã đăng nhập
     has: [logo, name, locale, theme, avatar]
     covers:
       - đã đăng nhập
       - chưa biết phiên (avatar tắt)
+      - điện thoại cùng các phần, nơi của app đứng ở thanh dưới
     loading: false
-    widths:
-      - 1440
-  phone:
-    title: Điện thoại
-    has: [menu-button, logo, name, avatar]
-    widths:
-      - 390
   guest:
     title: Khách
     has: [logo, name, locale, theme, sign-in]
-    data: learn/app-header-guest
-    widths: [1440]
-  guest-phone:
-    title: Khách trên điện thoại
-    has: [menu-button, logo, name, sign-in]
-    widths: [390]
     data: learn/app-header-guest
 considered: []
 review:
@@ -111,12 +97,4 @@ review:
         phone.390: 98f2528915546eaeabae7c390ae9ae99c0d5bb3f1d1e1bdc0cd511e2e8185662
         guest.1440: 2875533b13ba2ea87b5da6c159523990ce1e475e5885f574c9f1f528d6c06181
         guest.390: bc375de44c19da5cd28d628d1baaa33071ebc14f475e7254f6317668737a79ea
-      findings:
-        - shape: phone
-          law: contexts/grammars/core/look.md
-          says: Ở 390 nút Mở menu bên trái thanh trên có một vòng viền xám, còn nút ngôn ngữ cùng thanh
-            thì không. Nút chỉ có biểu tượng trong thanh không mang viền; hai nút cùng loại phải trông
-            như nhau.
-          root: grammar
-          verdict: fixed
-          why: "Gốc ở Grammar: nút menu của TopBar. Đã sửa ở 018423700 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."
+      findings: []

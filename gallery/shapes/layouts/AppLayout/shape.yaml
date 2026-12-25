@@ -53,12 +53,14 @@ parts:
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
     actions: ["Mở một nơi"]
-  menu-button:
-    title: Nút Mở menu
-    component: TopBar
-    pick: "bottom-nav.choose.compact:drawer"
-    why: "Mã vẽ ngăn kéo; năm nơi của một app học hằng ngày có thể hợp thanh dưới hơn, chờ chủ dự án chọn."
-    actions: ["Mở menu"]
+  bottom-bar:
+    title: "thanh dưới trên điện thoại: Học, Essentials, Dự án, Harness, Hồ sơ"
+    was:
+      - menu-button
+    component: BottomNav
+    pick: "bottom-nav.choose.compact:few"
+    why: "Người học mở Học mỗi ngày và app có đúng năm nơi, nên cả năm đứng trong thanh."
+    actions: ["Mở một nơi"]
 shapes:
   menu-open:
     title: Menu mở
@@ -91,11 +93,13 @@ shapes:
   phone:
     title: Điện thoại
     has:
-      - menu-button
       - logo
       - name
+      - locale
+      - theme
       - avatar
       - body
+      - bottom-bar
     widths:
       - 390
 considered: []
