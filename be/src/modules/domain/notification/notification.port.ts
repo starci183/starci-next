@@ -16,7 +16,8 @@ export interface NotificationProducerPort {
 
     /**
      * Like `notify`, for a bus event that may be delivered again: the notification takes the event's id as its own, so the same
-     * event stores one notification however often it arrives.
+     * event stores one notification however often it arrives. Unlike `notify` it rejects when the write fails, so the bus
+     * delivers the event again; a refused kind, params or link is only logged, since no redelivery would pass it.
      */
     notifyOnce(
         eventId: string,

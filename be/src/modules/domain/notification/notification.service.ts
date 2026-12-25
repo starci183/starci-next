@@ -46,23 +46,25 @@ export class NotificationService implements NotificationProducerPort {
         params: NotificationParams,
         link?: string,
     ): Promise<void> {
+        let prepared: ReturnType<typeof preparedNotification>
         try {
-            const prepared = preparedNotification(kind, params, link)
-            await this.entityManager
-                .createQueryBuilder(NotificationEntity, "notifications")
-                .insert()
-                .values({
-                    id: eventId,
-                    learnerId,
-                    kind,
-                    params: prepared.params,
-                    link: prepared.link,
-                    createdAt: this.clock.now(),
-                })
-                .orIgnore()
-                .execute()
+            prepared = preparedNotification(kind, params, link)
         } catch (cause) {
             this.logger.error(NotificationLogEvent.NotifyFailed, cause, { learnerId, kind })
+            return
         }
+        await this.entityManager
+            .createQueryBuilder(NotificationEntity, "notifications")
+            .insert()
+            .values({
+                id: eventId,
+                learnerId,
+                kind,
+                params: prepared.params,
+                link: prepared.link,
+                createdAt: this.clock.now(),
+            })
+            .orIgnore()
+            .execute()
     }
 }
