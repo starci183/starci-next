@@ -7,7 +7,7 @@ import { ConfigurableModuleClass, OPTIONS_TYPE } from "./seed.module-definition"
 @Module({})
 /**
  * Composes the store adapters of `@starci/seed` that read only through platform, one per such store `data.stores` of
- * `application-stacks.yaml` declares (PROJECT-STACKS-14): the stack declaration names the adapter file, and this module composes it.
+ * `application-stacks.yaml` declares (contexts/project/data/store-module.yaml): the stack declaration names the adapter file, and this module composes it.
  * The sets of the database store are classes the composition root names (`options.sets`): each belongs to the domain capability whose
  * tables it writes, so this integration never imports the domain.
  */

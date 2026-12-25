@@ -6,7 +6,7 @@ export type SeedOutcome = "created" | "updated" | "unchanged"
 
 /**
  * One set of the database store, written by the domain capability that owns its tables. The store hands it the decoded record of
- * an entry; the set judges and upserts it by natural key and keeps the identity of the row it updates (PROJECT-STACKS-14).
+ * an entry; the set judges and upserts it by natural key and keeps the identity of the row it updates (contexts/project/data/seed-natural-key.yaml).
  */
 export interface SeedSet {
     /** The set name the standard carries (kebab-case). */

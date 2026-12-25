@@ -49,8 +49,8 @@ const emptyTally = (): Tally => ({ created: 0, updated: 0, unchanged: 0, refused
 
 @Injectable()
 /**
- * The relational database as a store of the data standard (PROJECT-STACKS-14): the seed door of `seed-standard` sets
- * (PROJECT-STACKS-13, "The loader"). It holds the sets the domain capabilities compose into it, each an upsert by natural key
+ * The relational database as a store of the data standard (contexts/project/data/store-adapters.yaml): the seed door of `seed-standard` sets
+ * (contexts/project/data/seed-door.yaml). It holds the sets the domain capabilities compose into it, each an upsert by natural key
  * through that capability's own tables; it never removes (a mirror only counts what the standard no longer names) and never
  * overwrites what the standard does not carry. A set the standard carries and no capability holds is a refused key
  * (`SEED_SET_NOT_HELD`), so a new kind of content cannot arrive silently unread.

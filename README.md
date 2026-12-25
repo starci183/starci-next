@@ -1,13 +1,13 @@
 # starci-next
 
-<!-- >>> starci app sync (managed block; do not edit) >>> -->
+<!-- >>> starci managed block >>> -->
 
 [![CI](https://github.com/starci183/starci-next/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/starci183/starci-next/actions/workflows/ci.yml)
 [![Codecov](https://codecov.io/gh/starci183/starci-next/branch/main/graph/badge.svg)](https://codecov.io/gh/starci183/starci-next)
 [![Quality Gate](https://sonar.starci.org/api/project_badges/measure?project=starci-next&metric=alert_status)](https://sonar.starci.org/dashboard?id=starci-next)
 [![Dependabot](https://github.com/starci183/starci-next/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/starci183/starci-next/actions/workflows/dependabot/dependabot-updates)
 
-<!-- <<< starci app sync <<< -->
+<!-- <<< starci managed block <<< -->
 
 One StarCi app: its back end in `be/`, its front end in `fe/`, one install at the root.
 
@@ -52,4 +52,6 @@ deployment until the unit has its own credentials and a verified data restore. K
 
 ## Work
 
-The product's Work records live in `.starciwork`.
+The product's Work lives beside the stacks: `.starcistacks/concepts/` (what the owner ruled and why, catalogued in its README),
+`.starcistacks/writing/` (how its agents write lesson content) and `.starcistacks/brand/` (how the app looks and sounds).
+`hfs.json` names the project and its sides.

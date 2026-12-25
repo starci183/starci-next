@@ -7,7 +7,7 @@ import { ExperienceReviewService } from "@modules/domain/career"
 })
 /**
  * `cli career escalate`: delegates one batch of the SLA escalation. It is the operator's runner of the sweep until a jobs tick
- * runs it every minute (BE-JOBS-6), which this app cannot compose yet.
+ * runs it every minute, which this app cannot compose yet.
  */
 export class EscalateExperienceCli extends CommandRunner {
     constructor(private readonly reviews: ExperienceReviewService) {

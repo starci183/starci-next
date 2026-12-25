@@ -3,7 +3,7 @@
 import { isLinkInvalid } from "@starci/auth/client"
 import { useState } from "react"
 import { usePostAuthDoorSwr, useQueryResetLinkUsableSwr } from "@/hooks/swr"
-import { fieldOf, focusFirstWrong, wrongNewPasswordOf, type FormSubmit, type WrongNewPassword } from "./auth.shared"
+import { fieldOf, wrongNewPasswordOf, type FormSubmit, type WrongNewPassword } from "./auth.shared"
 
 /** Why the reset does not go: a dead link, a call that failed, or the fields that are wrong. */
 export type ResetProblem =
@@ -26,10 +26,10 @@ export const useResetPassword = (token: string | undefined, doneHref: string): R
     const usable = useQueryResetLinkUsableSwr(link)
     const [problem, setProblem] = useState<ResetProblem | undefined>(undefined)
     const { trigger, pending } = usePostAuthDoorSwr()
-    const submit: FormSubmit = (form, event) => {
+    const submit: FormSubmit = (form) => {
         const wrong = wrongNewPasswordOf(form)
         setProblem(wrong === undefined ? undefined : { kind: "fields", ...wrong })
-        if (wrong !== undefined) return focusFirstWrong(event.currentTarget, wrong)
+        if (wrong !== undefined) return
         void trigger({ door: "reset", body: { token, password: fieldOf(form, "password") } }).then((failure) => {
             if (failure === undefined) window.location.assign(doneHref)
             else setProblem({ kind: isLinkInvalid(failure.code) ? "invalid" : "unavailable" })

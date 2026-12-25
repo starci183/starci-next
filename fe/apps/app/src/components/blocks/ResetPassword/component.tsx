@@ -1,4 +1,4 @@
-import { useState, type SyntheticEvent } from "react"
+import { useState } from "react"
 import { Alert, Button, Form, Input, Spinner, Stack } from "@starci/grammar/common"
 import { AuthCardHeading, AuthNewLinkForm, AuthPasswordLength, type AuthNewLinkFormView } from "@starci-next/ui"
 
@@ -41,8 +41,8 @@ export interface ResetPasswordData {
 
 /** Actions handled by {@link ResetPasswordBase}. */
 export interface ResetPasswordHandlers {
-    readonly submit: (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
-    readonly requestLink: (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
+    readonly submit: (input: FormData) => void
+    readonly requestLink: (input: FormData) => void
     readonly passwordReading: (count: number) => string
 }
 

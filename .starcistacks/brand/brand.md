@@ -1,7 +1,7 @@
 # StarCi Next brand
 
 How StarCi Next looks and sounds. Read this page before a screen is designed or a picture is prompted. There is one brand and it is this folder.
-How a lesson is written is not brand: that is the writing prompts, `.starciwork/prompts/` (`essentials/lessons.md`, `essentials/lessons-audit.md`).
+How a lesson is written is not brand: that is the writing prompts, `.starcistacks/writing/` (`essentials/lessons.md`, `essentials/lessons-audit.md`).
 
 | file | holds |
 | --- | --- |

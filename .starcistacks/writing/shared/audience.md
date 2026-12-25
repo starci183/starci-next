@@ -2,7 +2,7 @@
 
 The reader is a developer, the language is Vietnamese with English terms, and the lesson teaches one concept.
 
-StarCi Next declares `audience: technical` (harness `contexts/ui/content.md` CONTENT-2): technical terms are allowed, and each finding
+StarCi Next declares `audience: technical` (harness `contexts/ui/words`): technical terms are allowed, and each finding
 is led by the human sentence, the code after it. Right: "Deploy chờ database rồi bỏ cuộc sau 60 giây", then the exit code and the log
 line. Wrong: the log line alone.
 

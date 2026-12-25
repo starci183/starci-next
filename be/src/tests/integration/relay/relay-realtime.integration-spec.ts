@@ -23,7 +23,7 @@ const pushedFor = async ({ relay }: RelayContext, deviceToken: string): Promise<
 const frameOf = (stream: DeviceStream, id: string): Promise<Frame> => stream.frame((frame) => frame.id === id)
 
 /**
- * The realtime delivery of the relay channel with real device sockets (BE-REALTIME-4): a subscriber receives what the committing
+ * The realtime delivery of the relay channel with real device sockets (contexts/code/be/realtime/publish.yaml): a subscriber receives what the committing
  * service publishes on its topic, a push to one learner's device never reaches another learner's, a closed socket releases its
  * subscription, every open connection of a topic gets the one push, and a reconnect resumes after the last frame it took. The hub
  * is the memory hub of the one api replica; a shared hub is refused until it is built, so the cross-replica case is the fan-out

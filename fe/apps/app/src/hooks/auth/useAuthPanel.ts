@@ -9,7 +9,6 @@ import {
     emailOf,
     failurePatch,
     fieldOf,
-    focusFirstWrong,
     startState,
     wrongFieldsOf,
     type AuthMode,
@@ -72,12 +71,12 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
                 : failurePatch(failure.code),
         )
     }
-    const submitDetails: FormSubmit = (form, event) => {
+    const submitDetails: FormSubmit = (form) => {
         const email = emailOf(form)
         const password = fieldOf(form, "password")
         const wrong = wrongFieldsOf(state.mode, form)
         patch({ problem: wrong === undefined ? undefined : { kind: "fields", ...wrong }, notice: undefined })
-        if (wrong !== undefined) return focusFirstWrong(event.currentTarget, wrong)
+        if (wrong !== undefined) return
         if (state.mode === "signUp") void send("signup", { email, password, language }, email)
         else if (state.mode === "forgot") void send("forgot", { email, language }, email)
         else void signIn(email, password)

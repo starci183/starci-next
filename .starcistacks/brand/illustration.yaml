@@ -1,4 +1,4 @@
-# The machine-readable half of brand.md (contexts/project/brand.md PROJECT-BRAND-2). Every image prompt is basePrompt.text followed by the image's own subject;
+# The machine-readable half of brand.md (contexts/media/brand/base-fields.yaml). Every image prompt is basePrompt.text followed by the image's own subject;
 # its prompt file records this version. Change the text, raise the version, make the images again.
 # v3 (2026-11-24, owner: "nhiều hình không cần linh vật nhé, update brand"): the Next helper is OPTIONAL, a plain scene by default; it appears only when the subject asks for it.
 # v2 (2026-11-24, owner: "kiểu này nhìn ok hơn"): the flat style of the Studio picture with the Next helper (a violet chip with a face); v1 was 3D clay.

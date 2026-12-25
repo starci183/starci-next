@@ -1,5 +1,4 @@
 import { authErrorKey, EMAIL_PATTERN, PASSWORD_MIN_LENGTH } from "@starci/auth/client"
-import type { SyntheticEvent } from "react"
 
 /** The three ways the sign-in screen takes a learner in: password sign-in, sign-up, and a password reset by emailed link. */
 export type AuthMode = "signIn" | "signUp" | "forgot"
@@ -13,8 +12,8 @@ export type SocialProvider = "google" | "github"
 /** One-off notices above the form. */
 export type AuthNotice = "signedOut" | "passwordReset" | "linkResent" | "notConfirmed" | "socialFailed" | "unavailable"
 
-/** The submit of a form as Grammar hands it over: the values, and the event that knows the form. */
-export type FormSubmit = (input: FormData, event: SyntheticEvent<HTMLFormElement>) => void
+/** The submit of a form as Grammar hands it over: the values. Grammar's `Form` moves the focus to the first wrong field itself. */
+export type FormSubmit = (input: FormData) => void
 
 /** What is wrong with a new password and its confirmation, each under the name of its field. */
 export type WrongNewPassword = {
@@ -116,16 +115,6 @@ export const wrongFieldsOf = (mode: AuthMode, form: FormData): WrongFields | und
         acceptTerms: isSignUp && !form.has("acceptTerms"),
     }
     return wrongNamesOf(wrong).length > 0 ? wrong : undefined
-}
-
-/**
- * Puts the reader in the first wrong field of a refused submit. Grammar's `Form` does this only when the browser judges the fields
- * (`validationBehavior="native"`), which words them in the browser's language; these forms judge and word their fields themselves.
- */
-export const focusFirstWrong = (form: HTMLFormElement, wrong: Partial<WrongFields>): void => {
-    const names = wrongNamesOf(wrong)
-    const first = Array.from(form.elements).find((field) => names.includes(field.getAttribute("name") ?? ""))
-    if (first instanceof HTMLElement) first.focus()
 }
 
 /** The seconds the learner waits before the emailed link can be sent again. */
