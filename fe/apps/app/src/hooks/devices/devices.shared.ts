@@ -114,20 +114,8 @@ export const captionOf = (
     return count >= limit ? undefined : t("captionLeft", { left: limit - count, limit })
 }
 
-/** The notice of a pairing the plan has no room for, in the limits the server states. */
-const limitLabelsOf = (
-    t: DevicesTranslate,
-    allowance: RelayDeviceAllowance | undefined,
-): Pick<DevicesLabels, "limitTitle" | "limitText"> => {
-    if (allowance === undefined) return { limitTitle: t("error.deviceLimit"), limitText: undefined }
-    const { deviceLimit: limit, premiumDeviceLimit: premium } = allowance
-    return canUpgrade(allowance)
-        ? { limitTitle: t("limitTitle", { limit }), limitText: t("limitText", { premium }) }
-        : { limitTitle: t("captionFull", { limit }), limitText: undefined }
-}
-
 /** Builds the fixed label bundle for {@link DevicesPairBase}. */
-export const devicesLabelsOf = (t: DevicesTranslate, allowance: RelayDeviceAllowance | undefined): DevicesLabels => ({
+export const devicesLabelsOf = (t: DevicesTranslate): DevicesLabels => ({
     pageTitle: t("pageHeading"),
     crumbLabel: t("crumb.label"),
     crumbProfile: t("crumb.profile"),
@@ -164,7 +152,6 @@ export const devicesLabelsOf = (t: DevicesTranslate, allowance: RelayDeviceAllow
     confirm: t("confirm"),
     confirming: t("confirming"),
     cancel: t("cancel"),
-    ...limitLabelsOf(t, allowance),
     plansLabel: t("plansLabel"),
     connectAiTitle: t("connectAiTitle"),
     connectAiText: t("connectAiText"),

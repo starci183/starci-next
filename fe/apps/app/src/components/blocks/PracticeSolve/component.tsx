@@ -18,11 +18,7 @@ import {
     PracticeWorkSide,
     SlotView,
 } from "@starci-next/ui"
-import {
-    slotFrameOf,
-    type PracticeSolveBaseProps,
-    type PracticeSolveView,
-} from "@/modules/types"
+import { slotFrameOf, type PracticeSolveBaseProps, type PracticeSolveView } from "@/modules/types"
 
 interface HeaderActionsProps {
     readonly screen: PracticeSolveBaseProps
@@ -94,8 +90,7 @@ const headerOf = (props: PracticeSolveBaseProps, view: PracticeSolveView): PageH
 }
 
 /** True while the last run or submission has something to say: it then stands on top of whichever tab is open. */
-const hasNotice = (props: PracticeSolveBaseProps): boolean =>
-    props.props.state.issue !== "none" || props.props.state.result.kind !== "idle"
+const hasNotice = (props: PracticeSolveBaseProps): boolean => props.props.state.result.kind !== "idle"
 
 /** The pane arrangement of the working surface, with and without the verdict band across the top. */
 const PLAIN_PANES = {
@@ -138,7 +133,10 @@ const fallbackHeaderOf = (props: PracticeSolveBaseProps): PageHeaderContent => {
     return {
         title: labels.loadFailedCrumb,
         titleScale: "standard",
-        breadcrumbs: { label: labels.breadcrumbs, items: [{ id: "practice", label: labels.catalog, href: catalogHref }] },
+        breadcrumbs: {
+            label: labels.breadcrumbs,
+            items: [{ id: "practice", label: labels.catalog, href: catalogHref }],
+        },
     }
 }
 

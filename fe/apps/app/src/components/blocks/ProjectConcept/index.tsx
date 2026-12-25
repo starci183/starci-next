@@ -4,7 +4,6 @@ import type { ConceptEditor } from "@starci-next/ui"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { projectConceptViewOf, useConceptEvidenceExtras, useProjectConceptLabels } from "@/hooks/projectConcept"
-import { issueWordsOf } from "@/hooks/projectMilestone"
 import { isProjectMissing, useConceptForms, useProjectActions, type StoredPointer } from "@/hooks/projects"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryProjectMilestoneSwr, useQueryProjectSwr } from "@/hooks/swr"
@@ -50,7 +49,6 @@ export const ProjectConcept = (props: ProjectConceptProps) => {
             : projectConceptViewOf(t, format, milestone.data, project.data, props.conceptId, extras)
     useDocumentTitle(view === undefined ? undefined : `${view.concept.label} · ${t("pageTitle")}`)
     const settled = mapSlot(slotOfSwr(milestone), () => view ?? PROJECT_CONCEPT_PLACEHOLDER)
-    const issueWords = issueWordsOf(t, forms.issue)
     return (
         <ProjectConceptBase
             props={{
@@ -69,7 +67,6 @@ export const ProjectConcept = (props: ProjectConceptProps) => {
                 draft: forms.draftOf(props.conceptId),
                 isBusy: forms.pendingId === props.conceptId,
                 isProbing: actions.isProbing,
-                issueWords,
                 problem: forms.problemOf(props.conceptId),
                 editor,
             }}

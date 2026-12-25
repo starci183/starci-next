@@ -1,7 +1,7 @@
 "use client"
 
 import { useFormatter, useLocale, useTranslations } from "next-intl"
-import { useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { useSession } from "@/hooks/auth"
 import { useExperienceWords } from "@/hooks/experience"
 import { mapSlot, settledListSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
@@ -20,7 +20,7 @@ import { cvLinkOf, cvOf, devicesOf, figuresOf, planOf } from "@/hooks/profileVie
 import { labelsOf } from "@/hooks/profileWords"
 import { useOrigin } from "./useOrigin"
 import { useProfileAccountReads } from "./useProfileAccountReads"
-import { useRefusalToast } from "@/modules/toast"
+import { useGoodNewsToast, useRefusalToast } from "@/modules/toast"
 
 type ProfileHubStateOn = {
     readonly setPublic: (isPublic: boolean) => void
@@ -36,8 +36,6 @@ export type ProfileHubState = {
     readonly views: ProfileHubViews
     /** The line under the learner's name once the reads settle: the email, the kind of learner and the plan. */
     readonly metaLine: string | undefined
-    /** Whether the last edit just saved. */
-    readonly isSaved: boolean
     readonly slotLabels: ReturnType<ReturnType<typeof useSlotLabels>>
     readonly isCvLinkBusy: boolean
     /** The line whose verification link was last copied, and whether the clipboard took it. */
@@ -58,8 +56,13 @@ const heldUntil = <T>(read: SlotSource<T>, isSettled: boolean): SlotSource<T> =>
     isLoading: read.isLoading || (read.data !== undefined && !isSettled),
 })
 
-/** Whether the editor just saved: read once from session storage, then cleared. */
-const useJustSaved = (): boolean => useMemo(() => consumeProfileSaved(), [])
+/** Tells once that the editor just saved: the mark is read from session storage and cleared. */
+const useSavedNews = (title: string, description: string): void => {
+    const tell = useGoodNewsToast()
+    useEffect(() => {
+        if (consumeProfileSaved()) tell({ title, description })
+    }, [tell, title, description])
+}
 
 /** The read of the learner's experience, as the line switches need it. */
 type ExperienceRead = Pick<ReturnType<typeof useQueryMyExperienceSwr>, "data" | "mutate">
@@ -130,6 +133,7 @@ export const useProfileHub = (): ProfileHubState => {
     const visibility = useMutateSetCvVisibilitySwr()
     const experience = useQueryMyExperienceSwr(undefined)
     const lines = useLineSwitches(experience, t("cv.lineFailed"))
+    useSavedNews(t("saved.title"), t("saved.text"))
     const { copied, copyLink } = useLineCopy()
     const { progress, devices, premium } = useProfileAccountReads(locale, isSignedIn)
     const limits = profile.data?.limits ?? { maxBytes: 2 * 1024 * 1024, nameMax: 60 }
@@ -153,7 +157,6 @@ export const useProfileHub = (): ProfileHubState => {
         labels: labelsOf(t, "", limits.maxBytes),
         slotLabels,
         metaLine,
-        isSaved: useJustSaved(),
         isCvLinkBusy: visibility.isMutating,
         copied,
         views: {

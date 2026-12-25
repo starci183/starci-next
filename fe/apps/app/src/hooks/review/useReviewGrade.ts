@@ -12,8 +12,9 @@ import { isReviewRevisionConflict } from "./review.shared"
 type ReviewGradeParams = {
     readonly itemId: string | undefined
     readonly work: ReviewCardWork
-    readonly update: (change: (work: ReviewCardWork) => ReviewCardWork) => void
     readonly onGraded: (grade: ReviewGrade, result: ReviewGradeResultView) => void
+    /** Reads the card again, the way on when another device graded it first. */
+    readonly reload: () => void
 }
 
 /** The grade of the item on screen. */
@@ -24,7 +25,7 @@ export type ReviewGradeAction = {
 
 /** Stores the self-grade of the revealed item; a failed save says so in a toast and keeps the item on screen, so a grade can be pressed again. */
 export const useReviewGrade = (params: ReviewGradeParams): ReviewGradeAction => {
-    const { itemId, work, update, onGraded } = params
+    const { itemId, work, onGraded, reload } = params
     const grader = useMutateGradeReviewCardSwr()
     const t = useTranslations("app.review")
     const refuse = useRefusalToast()
@@ -41,16 +42,19 @@ export const useReviewGrade = (params: ReviewGradeParams): ReviewGradeAction => 
                 })
                 .then((result) => onGraded(each, result))
                 .catch((error: unknown) => {
-                    const isConflict = isReviewRevisionConflict(error)
-                    update((before) => ({ ...before, isConflict }))
-                    if (isConflict) return
-                    refuse({
-                        title: t("session.saveFailedTitle"),
-                        description: t("session.saveFailedBody"),
-                    })
+                    refuse(
+                        isReviewRevisionConflict(error)
+                            ? {
+                                  title: t("session.conflictTitle"),
+                                  description: t("session.conflictBody"),
+                                  tone: "cautionary",
+                                  action: { label: t("session.reload"), onAction: reload },
+                              }
+                            : { title: t("session.saveFailedTitle"), description: t("session.saveFailedBody") },
+                    )
                 })
         },
-        [grader, itemId, onGraded, update, work.clozeResults, work.flipped, refuse, t],
+        [grader, itemId, onGraded, reload, work.clozeResults, work.flipped, refuse, t],
     )
     return { isGrading: grader.isMutating, grade }
 }

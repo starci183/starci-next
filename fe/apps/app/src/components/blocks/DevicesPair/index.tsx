@@ -77,7 +77,7 @@ export const DevicesPair = () => {
     return (
         <DevicesPairBase
             props={{
-                labels: devicesLabelsOf(t, allowance),
+                labels: devicesLabelsOf(t),
                 slotLabels: { ...useSlotLabels()(t("devicesEmpty")), error: t("devicesError") },
                 errorText: t("devicesErrorHint"),
                 meta: (count) => metaOf(t, count, allowance),

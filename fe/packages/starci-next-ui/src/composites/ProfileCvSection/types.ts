@@ -148,8 +148,6 @@ export type ProfileHubLabels = {
     readonly progressHref: string
     readonly experienceLink: string
     readonly experienceHref: string
-    readonly savedTitle: string
-    readonly savedText: string
     readonly removeTitle: string
     readonly removeText: string
     readonly removeKeep: string

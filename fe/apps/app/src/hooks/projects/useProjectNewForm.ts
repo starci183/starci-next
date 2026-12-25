@@ -30,8 +30,6 @@ export type ProjectNewForm = {
     readonly set: (key: keyof ProjectNewValues, value: string) => void
     readonly submit: () => void
     readonly isPending: boolean
-    /** Whether the project was created but its deploy address was not saved. */
-    readonly isDeployedMissing: boolean
     /** Whether the last submit was held back because the repo field is not the address of a GitHub repository. */
     readonly isRepoRefused: boolean
     /** Whether the last submit was held back because the project has no name yet. */
@@ -69,14 +67,12 @@ export const useProjectNewForm = (): ProjectNewForm => {
     const create = useMutateCreateProjectSwr()
     const update = useMutateUpdateProjectSwr()
     const [values, setValues] = useState<ProjectNewValues>(EMPTY)
-    const [isDeployedMissing, setIsDeployedMissing] = useState(false)
     const t = useTranslations("app.projects")
     const refuse = useRefusalToast()
     const [isRepoRefused, setIsRepoRefused] = useState(false)
     const [isNameMissing, setIsNameMissing] = useState(false)
     const [created, setCreated] = useState<CreateProjectResult | undefined>(undefined)
     const submit = (): void => {
-        setIsDeployedMissing(false)
         const repoUrl = values.repoUrl.trim()
         const isRefused = repoUrl !== "" && !isGithubRepository(repoUrl)
         const isUnnamed = values.name.trim() === ""
@@ -110,7 +106,7 @@ export const useProjectNewForm = (): ProjectNewForm => {
                             deployedUrl: values.deployedUrl.trim(),
                             locale,
                         })
-                        .catch(() => setIsDeployedMissing(true))
+                        .catch(() => refuse({ title: t("new.error.deployed") }))
                 }
                 setCreated(result)
             })
@@ -131,7 +127,6 @@ export const useProjectNewForm = (): ProjectNewForm => {
         },
         submit,
         isPending: create.isMutating || update.isMutating,
-        isDeployedMissing,
         isRepoRefused,
         isNameMissing,
         created,

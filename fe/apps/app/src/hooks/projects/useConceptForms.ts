@@ -39,10 +39,9 @@ type RefusedConceptField = ConceptProblem & { readonly conceptId: string }
 /** What a refused command of a concept is told to. */
 type ConceptRefusalSinks = {
     readonly field: (refused: RefusedConceptField) => void
-    readonly lasting: (issue: ProjectIssue) => void
 }
 
-/** Sorts a refused command of a concept: onto its field, as the lasting refusal of the day, or into a toast. */
+/** Sorts a refused command of a concept: onto its field or into a toast. */
 const useConceptRefusal = (sinks: ConceptRefusalSinks) => {
     const t = useTranslations("app.projects")
     const refuse = useRefusalToast()
@@ -50,24 +49,21 @@ const useConceptRefusal = (sinks: ConceptRefusalSinks) => {
         const next = projectIssueOf(error)
         const field = fields[next]
         if (field !== undefined) sinks.field({ conceptId, field, words: issueWordsOf(t, next) })
-        else if (next === "limit") sinks.lasting(next)
         else refuse({ title: issueWordsOf(t, next) })
     }
 }
 
-/** Runs one command of a concept at a time and keeps what its refusal left on screen. */
+/** Runs one command of a concept at a time and keeps the field its refusal named. */
 const useConceptRun = (onChanged: () => void) => {
     const [refused, setRefused] = useState<RefusedConceptField | undefined>(undefined)
-    const [issue, setIssue] = useState<ProjectIssue>("none")
     const [pendingId, setPendingId] = useState<string | undefined>(undefined)
-    const sortRefusal = useConceptRefusal({ field: setRefused, lasting: setIssue })
+    const sortRefusal = useConceptRefusal({ field: setRefused })
     const run = (
         conceptId: string,
         fields: typeof POINTER_FIELDS,
         command: () => Promise<unknown>,
         onDone?: () => void,
     ): void => {
-        setIssue("none")
         setRefused(undefined)
         setPendingId(conceptId)
         command()
@@ -80,7 +76,6 @@ const useConceptRun = (onChanged: () => void) => {
     }
     return {
         run,
-        issue,
         pendingId,
         problemOf: (conceptId: string): ConceptProblem | undefined =>
             refused?.conceptId === conceptId ? refused : undefined,
@@ -99,8 +94,6 @@ export type ConceptForms = {
     readonly explain: (conceptId: string, onDone?: () => void) => void
     /** The concept whose command is running, or undefined. */
     readonly pendingId: string | undefined
-    /** The lasting refusal of the last send, which stays on screen: the day's reads are used up. */
-    readonly issue: ProjectIssue
     /** The field of a concept's editor the server refused in the last send, or undefined. */
     readonly problemOf: (conceptId: string) => ConceptProblem | undefined
 }
@@ -112,7 +105,7 @@ const orNull = (text: string): string | null => (text.trim() === "" ? null : tex
 
 /**
  * The forms of the concepts of one milestone: the pointer to code, opened with what is stored, and the explanation for the AI
- * teacher. A refusal about one field stands on that field, the day's limit stays on screen, any other answers with a toast.
+ * teacher. A refusal about one field stands on that field, any other answers with a toast.
  */
 export const useConceptForms = (
     projectId: string,
@@ -123,7 +116,7 @@ export const useConceptForms = (
     const setConcept = useMutateSetProjectConceptSwr()
     const explainConcept = useMutateExplainProjectConceptSwr()
     const [drafts, setDrafts] = useState<Readonly<Record<string, Partial<ConceptDraft>>>>({})
-    const { run, issue, pendingId, problemOf, clearProblem } = useConceptRun(onChanged)
+    const { run, pendingId, problemOf, clearProblem } = useConceptRun(onChanged)
     const draftOf = (conceptId: string): ConceptDraft => ({
         ...EMPTY_DRAFT,
         ...storedOf(conceptId),
@@ -187,7 +180,6 @@ export const useConceptForms = (
             )
         },
         pendingId,
-        issue,
         problemOf,
     }
 }

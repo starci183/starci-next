@@ -93,16 +93,6 @@ const Recall = (props: RecallProps) => {
 
 /** One item: where it comes from and what kind it is, the question, the cloze checks, the answer box, then the revealed answer and the grades. */
 const ReviewItemBody = (props: ReviewItemCardProps) => {
-    if (props.item.isConflict) {
-        return (
-            <Alert
-                tone="cautionary"
-                title={props.labels.conflictTitle}
-                description={props.labels.conflictBody}
-                action={{ label: props.labels.reload, onAction: props.on.reload }}
-            />
-        )
-    }
     if (props.item.back === undefined) {
         return (
             <Stack gap="section">

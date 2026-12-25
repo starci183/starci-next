@@ -71,9 +71,9 @@ parts:
     why: "Section vẽ câu này từ `caption`."
   da-luu:
     title: "thông báo đã lưu hồ sơ, sau khi sửa xong"
-    component: Alert
-    pick: ["toast-alert.choose.owner:toast"]
-    why: "Mã vẽ khác, việc vừa xong thì thông báo nổi nói, mã vẽ Alert đầu trang."
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Việc vừa gửi xong thì thông báo nổi nói, không dùng Alert."
   loi-luu-dong:
     title: "lời chưa lưu được công tắc của một dòng CV"
     component: Toast

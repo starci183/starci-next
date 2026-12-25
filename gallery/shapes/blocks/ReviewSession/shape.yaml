@@ -70,11 +70,12 @@ parts:
     component: Button
     pick: "button.choose.role:text"
   the-doi:
-    title: Cảnh báo thẻ đã đổi, có nút tải lại
+    title: "thông báo thẻ đã đổi, có nút tải lại"
     actions:
       - Tải lại thẻ
-    component: Alert
-    pick: "toast-alert.choose.owner:wrong"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
   dau-trang-rong:
     title: Đường dẫn và tên trang
     actions:

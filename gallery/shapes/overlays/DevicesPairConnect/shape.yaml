@@ -44,10 +44,10 @@ parts:
     pick: "action-group.choose.kind:decision"
     actions: ["Xác nhận kết nối"]
   limit-alert:
-    title: cảnh báo hết chỗ
-    component: Alert
-    pick: "toast-alert.choose.owner:wrong"
-    why: "Hết chỗ là tình trạng còn đó, kèm lối đi xem Premium, nên báo đứng trong hộp thoại."
+    title: "thông báo hết chỗ"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
   premium:
     title: nút Xem Premium
     component: Button

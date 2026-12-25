@@ -1,4 +1,4 @@
-import { Alert, Stack } from "@starci/grammar/common"
+import { Stack } from "@starci/grammar/common"
 import { PracticeEditor } from "../PracticeEditor"
 import { PracticeHints } from "../PracticeHints"
 import { PracticeProblemPanel } from "../PracticeProblemPanel"
@@ -35,12 +35,11 @@ const resultLabelsOf = (screen: PracticeSolveBaseProps) => {
     }
 }
 
-/** What is waiting: the run limit that was reached, and the verdict of the last run that went through. */
+/** What is waiting: the verdict of the last run that went through. */
 export const PracticeNotice = (props: PracticeNoticeProps) => {
-    const { labels, state } = props.screen.props
+    const { state } = props.screen.props
     return (
         <Stack gap="inline">
-            {state.issue === "rateLimited" ? <Alert tone="cautionary" title={labels.rateLimited} /> : null}
             <PracticeResult
                 part="verdict"
                 state={state.result}

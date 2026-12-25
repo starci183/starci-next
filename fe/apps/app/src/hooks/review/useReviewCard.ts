@@ -61,10 +61,10 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
     const sayFailed = useSaveFailed()
     const isRetrieval = data?.source === "retrieval"
     const reloadCard = useCallback(() => {
-        update((before) => ({ ...before, flipped: undefined, isConflict: false }))
+        update((before) => ({ ...before, flipped: undefined }))
         void item.mutate()
     }, [item, update])
-    const gradeAction = useReviewGrade({ itemId, work, update, onGraded: params.onGraded })
+    const gradeAction = useReviewGrade({ itemId, work, onGraded: params.onGraded, reload: reloadCard })
 
     const pick = useCallback(
         (n: number, choice: string) => {

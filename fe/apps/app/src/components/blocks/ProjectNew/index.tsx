@@ -61,7 +61,6 @@ export const ProjectNew = () => {
                 ],
                 state: form.values,
                 isCreating: form.isPending,
-                deployedProblem: form.isDeployedMissing ? t("new.error.deployed") : undefined,
                 repoProblem: form.isRepoRefused ? t("detail.repoNotGithub") : undefined,
                 nameProblem: form.isNameMissing ? t("new.submitNeedsName") : undefined,
                 created:

@@ -15,8 +15,6 @@ export type ReviewDecisionLabels = {
     readonly revokeKeep: string
 }
 
-/** What the last accepted decision did, with its tone. */
-export type ReviewOutcomeView = { readonly text: string; readonly tone: "affirmative" | "cautionary" }
 /** What the signer does in the panel. */
 export type ReviewPanelActions = {
     readonly editNote: (text: string) => void
@@ -29,7 +27,7 @@ export type ReviewPanelActions = {
     readonly revoke: () => Promise<void>
 }
 
-/** The decision state of the panel: the note, whether a write runs and what the last one did. */
+/** The decision state of the panel: the note, and whether a write runs. */
 export type ReviewPanelDecision = {
     readonly note: string
     /** Why the note cannot be sent as it is, said on its field. */
@@ -37,7 +35,6 @@ export type ReviewPanelDecision = {
     /** The question before a revoke is on screen. */
     readonly isRevokeAsked: boolean
     readonly isWorking: boolean
-    readonly outcome: ReviewOutcomeView | undefined
 }
 
 /** What a decision part draws: the words, the decision state and the commands. */

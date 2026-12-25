@@ -14,8 +14,6 @@ export type ReviewCardWork = {
     readonly clozeResults: Readonly<Record<number, boolean>>
     readonly flipped: ReviewFlipView | undefined
     readonly issue: ReviewCardIssue
-    /** True when the item was graded on another device meanwhile. */
-    readonly isConflict: boolean
 }
 
 /** The work of a step nobody touched yet. */
@@ -26,7 +24,6 @@ const freshWork = (step: number): ReviewCardWork => ({
     clozeResults: {},
     flipped: undefined,
     issue: "none",
-    isConflict: false,
 })
 
 /** The work on the item of this step and the way to change it; a new step starts clean, so a returning item is never stale. */

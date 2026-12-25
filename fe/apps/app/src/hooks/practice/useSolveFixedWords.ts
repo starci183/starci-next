@@ -58,7 +58,6 @@ export type PracticeSolveLabels = CodeCopyWords & {
     readonly confirmTitle: string
     readonly confirmCancel: string
     readonly confirmAction: string
-    readonly rateLimited: string
     readonly loadFailedCrumb: string
     readonly loadFailedNote: string
 }
@@ -121,7 +120,6 @@ const solveLabelsOf = (
     confirmTitle: t("confirmTitle"),
     confirmCancel: t("confirmCancel"),
     confirmAction: t("solutionAction"),
-    rateLimited: t("rateLimited"),
     loadFailedCrumb: t("loadFailedCrumb"),
     loadFailedNote: t("loadFailedNote"),
 })

@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Form, Input, Textarea } from "@starci/grammar/common"
+import { Button, Dialog, Form, Input, Textarea } from "@starci/grammar/common"
 import type { ConceptDraftView } from "../ConceptDrawer/types"
 
 /** The fixed words of the two editors of a concept page. */
@@ -43,8 +43,6 @@ type ConceptCodeReadProps = {
     readonly labels: ConceptCodeReadLabels
     readonly draft: ConceptDraftView
     readonly isBusy: boolean
-    /** The words of a lasting refusal of a command; empty for none. */
-    readonly issueWords: string
     /** The field the server refused in the last send, and why; undefined for none. */
     readonly problem: ConceptFieldProblem | undefined
     readonly on: ConceptCodeReadPropsOn
@@ -122,7 +120,6 @@ const EditorFooter = (props: EditorFooterProps) => (
 /** The two editors of a concept: where the code lives, and the excerpt the AI teacher reads. */
 export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
     const { labels } = props
-    const issue = props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />
     const onOpenChange = (isOpen: boolean): void => {
         if (!isOpen) props.on.close()
     }
@@ -153,7 +150,6 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                         isCode
                         props={props}
                     />
-                    {issue}
                 </Form>
             </Dialog>
             <Dialog
@@ -174,7 +170,6 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                 <Form label={labels.explainTitle} onSubmit={() => props.on.explain()} isPending={props.isBusy}>
                     <Field field="excerpt" label={labels.excerpt} rows={8} isCode props={props} />
                     <Field field="explanation" label={labels.explanation} rows={3} props={props} />
-                    {issue}
                 </Form>
             </Dialog>
         </>

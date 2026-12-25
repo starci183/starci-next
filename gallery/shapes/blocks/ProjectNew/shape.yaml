@@ -89,9 +89,10 @@ parts:
     pick: "toast-alert.choose.owner:toast"
     why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
   deployed-missing:
-    title: cảnh báo đã tạo dự án nhưng chưa lưu được địa chỉ deploy
-    component: Alert
-    pick: "toast-alert.choose.owner:wrong"
+    title: "thông báo đã tạo dự án nhưng chưa lưu được địa chỉ deploy"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   form:
     title: Biểu mẫu ứng dụng

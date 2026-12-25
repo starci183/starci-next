@@ -147,6 +147,9 @@ export const refusalOf = (change: Partial<AuthState>, t: Translator): Refusal | 
     if (change.problem?.kind === "credentials")
         return { tone: "negative", title: t("notice.credentials"), description: t("notice.credentialsDetail") }
     if (change.problem?.kind === "rateLimited") return { tone: "cautionary", title: t("notice.rateLimited") }
+    if (change.notice === "notConfirmed")
+        return { tone: "cautionary", title: t("notice.notConfirmed"), description: t("notice.notConfirmedDetail") }
+    if (change.notice === "socialFailed") return { tone: "negative", title: t("notice.socialFailed") }
     if (change.notice !== "unavailable") return undefined
     return { tone: "negative", title: t("notice.unavailable") }
 }

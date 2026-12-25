@@ -39,7 +39,6 @@ export const useEndReviewer = (input: EndReviewerInput): EndReviewer => {
     }
     return {
         ask: (id) => {
-            write.clear()
             setReviewerId(id)
         },
         question:

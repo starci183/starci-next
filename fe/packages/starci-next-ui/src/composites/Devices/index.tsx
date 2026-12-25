@@ -1,4 +1,4 @@
-import { Alert, Button, DescriptionList, Dialog, Input, Section, Stack, Text } from "@starci/grammar/common"
+import { Button, DescriptionList, Dialog, Input, Section, Stack, Text } from "@starci/grammar/common"
 import type { DevicesPairBaseProps } from "./types"
 
 export type {
@@ -85,9 +85,6 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                         </Stack>
                     </Section>
                 )}
-                {dialog.isLimit ? (
-                    <Alert tone="cautionary" title={labels.limitTitle} description={labels.limitText} />
-                ) : null}
             </Stack>
         </Dialog>
     )

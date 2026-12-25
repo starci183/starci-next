@@ -16,7 +16,7 @@ import {
     type PracticeSolveView,
     type SlotLabels,
 } from "@/modules/types"
-import { languageOf, languageOptions, type PracticeIssue } from "./practice.shared"
+import { languageOf, languageOptions } from "./practice.shared"
 import { usePracticeSolve } from "./usePracticeSolve"
 import type { PracticeSolveLabels, PracticeSolveTab } from "./useSolveFixedWords"
 import { usePracticeSolveLabels, type PracticeSolveLabelBundle } from "./usePracticeSolveLabels"
@@ -43,7 +43,6 @@ export type PracticeSolveState = {
     readonly languages: ReadonlyArray<PracticeSolveStateLanguagesItem>
     readonly language: string
     readonly code: string
-    readonly issue: Exclude<PracticeIssue, "other">
     readonly result: PracticeResultState
     readonly hints: ReadonlyArray<PracticeHintItem>
     readonly isBusy: boolean
@@ -152,7 +151,6 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
                 languages: languageOptions(),
                 language: work.draft.language,
                 code: work.draft.code,
-                issue: work.issue,
                 result: resultStateOf(work.submission, work.isStarting, usedHints, words),
                 hints: hintsOf(work.hints.hints),
                 isBusy: work.isBusy,

@@ -116,8 +116,6 @@ export const labelsOf = (t: ProfileTranslate, issue: string, maxBytes: number): 
     progressHref: APP_ROUTES.progress,
     experienceLink: t("figures.experienceLink"),
     experienceHref: APP_ROUTES.experience,
-    savedTitle: t("saved.title"),
-    savedText: t("saved.text"),
     removeTitle: t("remove.title"),
     removeText: t("remove.text"),
     removeKeep: t("remove.keep"),

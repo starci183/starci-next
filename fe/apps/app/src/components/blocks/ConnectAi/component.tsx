@@ -1,6 +1,5 @@
 import {
     Accordion,
-    Alert,
     AlertDialog,
     Button,
     Cluster,
@@ -277,7 +276,6 @@ export const ConnectAiBase = (props: ConnectAiBaseProps) => {
                 <Endpoint {...props} />
                 <Stack gap="inline">
                     <Tokens {...props} />
-                    {view.notice === "" ? null : <Alert tone="negative" title={view.notice} />}
                 </Stack>
                 <Support {...props} />
             </Stack>

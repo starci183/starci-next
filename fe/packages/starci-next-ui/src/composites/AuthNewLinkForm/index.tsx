@@ -1,11 +1,4 @@
-import { Alert, Button, Form, Input, type FormProps } from "@starci/grammar/common"
-
-/** What a request for a new link came to: sent, or why it did not go. */
-export type AuthNewLinkNotice = {
-    readonly tone: "affirmative" | "negative"
-    readonly title: string
-    readonly text?: string
-}
+import { Button, Form, Input, type FormProps } from "@starci/grammar/common"
 
 /** The form that mails a new link, in words. */
 export type AuthNewLinkFormView = {
@@ -14,23 +7,12 @@ export type AuthNewLinkFormView = {
     readonly emailError: string | undefined
     readonly submitLabel: string
     readonly isPending: boolean
-    readonly notice: AuthNewLinkNotice | undefined
 }
 
 /** Props for {@link AuthNewLinkForm}. */
 type AuthNewLinkFormProps = {
     readonly form: AuthNewLinkFormView
     readonly onSubmit: NonNullable<FormProps["onSubmit"]>
-}
-
-/** Props for the notice over the field. */
-type NewLinkNoticeProps = { readonly notice: AuthNewLinkNotice | undefined }
-
-/** What the last request came to, over the field; nothing before one was sent. */
-const NewLinkNotice = (props: NewLinkNoticeProps) => {
-    if (props.notice === undefined) return null
-    const { tone, title, text } = props.notice
-    return <Alert tone={tone} title={title} {...(text === undefined ? {} : { description: text })} />
 }
 
 /**
@@ -41,7 +23,6 @@ export const AuthNewLinkForm = (props: AuthNewLinkFormProps) => {
     const { form } = props
     return (
         <Form label={form.submitLabel} validationBehavior="aria" isPending={form.isPending} onSubmit={props.onSubmit}>
-            <NewLinkNotice notice={form.notice} />
             <Input
                 id="auth-new-link-email"
                 name="email"

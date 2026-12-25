@@ -29,7 +29,6 @@ export const ReviewSession = () => {
                 grade: view.grade,
                 skip: view.skip,
                 retry: view.retry,
-                reload: view.reload,
             }}
         />
     )

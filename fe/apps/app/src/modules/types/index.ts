@@ -1,11 +1,4 @@
-export type {
-    ReviewOutcomeView,
-    ReviewPanelLabels,
-    ReviewPreviewView,
-    DataSlot,
-    SlotLabels,
-    SlotRead,
-} from "@starci-next/ui"
+export type { ReviewPanelLabels, ReviewPreviewView, DataSlot, SlotLabels, SlotRead } from "@starci-next/ui"
 export { DEFAULT_PRACTICE_LANGUAGE, PRACTICE_LANGUAGES, PRACTICE_SOLVE_PLACEHOLDER } from "./practice"
 export type {
     PracticeHintView,
@@ -40,7 +33,7 @@ export type {
     ReviewQueueScreenView,
 } from "./experience"
 export type { AppHeaderLanguage, AppHeaderTheme, AppHeaderAccountShape, AppHeaderBaseProps } from "./appHeader"
-export type { AuthNoticeTone, AuthNoticeView, FieldErrors } from "./authNotice"
+export type { FieldErrors } from "./authNotice"
 export type {
     ChipView,
     ConceptCardView,

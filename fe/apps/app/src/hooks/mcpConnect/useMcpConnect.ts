@@ -72,9 +72,9 @@ export const useMcpConnect = (isSignedIn: boolean): McpConnect => {
             })
             .catch((error: unknown) => {
                 const refused = issueOf(error)
-                // a name is said on its field, the full plan stands on the page, anything else is a toast
-                if (refused === "other") refuse({ title: t("error.other") })
-                else setIssue(refused)
+                // a name is said on its field, anything else is a toast, a full plan too
+                if (refused === "name") setIssue(refused)
+                else refuse({ title: t(`error.${refused}`) })
                 if (refused === "limit") onDone()
             })
     }

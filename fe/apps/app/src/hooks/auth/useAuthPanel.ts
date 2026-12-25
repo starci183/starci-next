@@ -58,14 +58,17 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
     const t = useTranslations("app.auth")
     const toastRefusal = useRefusalToast()
     const toastGoodNews = useGoodNewsToast()
-    // The page arrives by a full load: the good news the route brought is told once.
+    // The page arrives by a full load: what the route brought, good news or a failed social sign-in, is told once.
     const hasToldArrival = useRef(false)
     useEffect(() => {
+        if (hasToldArrival.current) return
         const news = goodNewsOf(input.notice, t)
-        if (news === undefined || hasToldArrival.current) return
+        const refusal = input.notice === "socialFailed" ? refusalOf({ notice: input.notice }, t) : undefined
+        if (news === undefined && refusal === undefined) return
         hasToldArrival.current = true
-        toastGoodNews(news)
-    }, [input.notice, t, toastGoodNews])
+        if (news !== undefined) toastGoodNews(news)
+        if (refusal !== undefined) toastRefusal(refusal)
+    }, [input.notice, t, toastGoodNews, toastRefusal])
     const patch = (change: Partial<AuthState>): void => setState((current) => ({ ...current, ...change }))
     const refuse = (change: Partial<AuthState>): void => {
         patch(change)

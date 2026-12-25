@@ -1,5 +1,5 @@
-import { Alert, Button, CheckboxGroup, Dialog, Form, NumberField, Textarea } from "@starci/grammar/common"
-import { ReviewerFormActions, type ReviewerAdminOutcome, type ReviewerFormLabels } from "../ReviewerFormActions"
+import { Button, CheckboxGroup, Dialog, Form, NumberField, Textarea } from "@starci/grammar/common"
+import { ReviewerFormActions, type ReviewerFormLabels } from "../ReviewerFormActions"
 
 /** One choice of a reviewer form: an id and its words. */
 export type ReviewerChoice = { readonly id: string; readonly label: string }
@@ -41,7 +41,6 @@ export type AppointReviewerCardProps = {
     readonly isOpen: boolean
     /** False where the empty notice of the list owns the command: only the dialog is drawn. */
     readonly hasTrigger?: boolean
-    readonly outcome: ReviewerAdminOutcome | undefined
     readonly on: AppointReviewerCardPropsOn
 }
 
@@ -93,7 +92,6 @@ const AppointDialog = (props: Omit<AppointReviewerCardProps, "hasTrigger">) => (
                 maxValue={500}
                 onValueChange={props.on.changeCapacity}
             />
-            {props.outcome === undefined ? null : <Alert tone={props.outcome.tone} title={props.outcome.text} />}
         </Form>
     </Dialog>
 )

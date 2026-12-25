@@ -31,9 +31,9 @@ parts:
     why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
   da-gui:
     title: "thông báo đã gửi yêu cầu"
-    component: "Alert"
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác: tin tốt sau việc vừa xong mà mã vẽ Alert trong form."
+    why: "Việc vừa gửi xong thì thông báo nổi nói, không dùng Alert."
 shapes:
   result:
     title: Kết quả liên kết

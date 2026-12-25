@@ -1,1 +1,1 @@
-export { confirmErrorOf, fieldErrorsOf, noticeOf } from "./authNotices.shared"
+export { confirmErrorOf, fieldErrorsOf } from "./authNotices.shared"

@@ -5,23 +5,7 @@ import {
     type Translator,
     type WrongNewPassword,
 } from "@/hooks/auth"
-import type { AuthNoticeTone, AuthNoticeView, FieldErrors } from "@/modules/types"
-
-/** The tone of each notice that stands above the form. Good news is a toast, and so is a send that did not go. */
-const NOTICE_TONES = {
-    notConfirmed: "cautionary",
-    socialFailed: "negative",
-} as const satisfies Partial<Record<NonNullable<AuthState["notice"]>, AuthNoticeTone>>
-
-/** The notice above the form: the standing fact the route or the step brought. A refused send is a toast, never this. */
-export const noticeOf = (state: AuthState, t: Translator): AuthNoticeView | undefined => {
-    if (state.notice !== "notConfirmed" && state.notice !== "socialFailed") return undefined
-    return {
-        tone: NOTICE_TONES[state.notice],
-        title: t(`notice.${state.notice}`),
-        description: state.notice === "notConfirmed" ? t("notice.notConfirmedDetail") : undefined,
-    }
-}
+import type { FieldErrors } from "@/modules/types"
 
 const passwordErrorOf = (state: AuthState, t: Translator): string =>
     state.mode === "signIn"

@@ -120,8 +120,9 @@ parts:
     actions: ["Dùng email khác"]
   thong-bao:
     title: "thông báo đứng đầu khung: đăng nhập mạng xã hội không xong, email chưa xác nhận"
-    component: Alert
-    pick: "toast-alert.choose.owner:wrong"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
   loi-tu-choi:
     title: "lời từ chối gửi: sai email hoặc mật khẩu, thử quá nhiều lần, chưa gửi được"
     component: Toast

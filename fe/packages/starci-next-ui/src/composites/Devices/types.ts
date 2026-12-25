@@ -78,9 +78,6 @@ export type DevicesLabels = {
     readonly confirm: string
     readonly confirming: string
     readonly cancel: string
-    readonly limitTitle: string
-    /** What to do about a full plan; absent while the server has not said the limits. */
-    readonly limitText: string | undefined
     readonly plansLabel: string
     /** The row that leads to the page holding the MCP address, the access tokens and the commands. */
     readonly connectAiTitle: string

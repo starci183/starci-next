@@ -73,9 +73,12 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
             })
             .catch((error: unknown) => {
                 const refused = pairingIssueOf(error)
-                // a code the server does not know is said on its field, a full plan stays in the dialog with its way out
+                // a code the server does not know is said on its field; a full plan is told by a toast, its way out stays in the dialog
                 if (refused === "other") refuse({ title: t("error.other") })
-                else setIssue(refused)
+                else {
+                    setIssue(refused)
+                    if (refused === "deviceLimit") refuse({ title: t("error.deviceLimit"), tone: "cautionary" })
+                }
             })
     }
     const confirmRevoke = async (): Promise<void> => {

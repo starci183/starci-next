@@ -1,6 +1,5 @@
 import {
     Accordion,
-    Alert,
     Button,
     Cluster,
     CopyField,
@@ -23,7 +22,6 @@ interface ProjectNewData {
     readonly state: ProjectNewState
     readonly isCreating: boolean
     /** That the created project lacks its deploy address; undefined when it does not. */
-    readonly deployedProblem: string | undefined
     /** What is wrong with the repo address, said under its field; undefined when nothing is. */
     readonly repoProblem: string | undefined
     /** That the project still needs a name, said under its field once create is pressed; undefined when nothing is. */
@@ -195,14 +193,12 @@ const InitSteps = (props: InitPanelProps) => (
 type CreatedProps = {
     readonly labels: ProjectNewLabels
     readonly created: ProjectCreatedView
-    readonly problem: string | undefined
 }
 
 /** What stands after the create: the secret once, the way into the project and the commands to run next. */
 const Created = (props: CreatedProps) => (
     <Stack gap="region">
         <Section title={props.labels.createdTitle} headingLevel={2}>
-            {props.problem === undefined ? null : <Alert tone="negative" title={props.problem} />}
             <SecretCopy
                 title={props.labels.createdNoticeTitle}
                 text={props.labels.createdNoticeText}
@@ -269,7 +265,7 @@ export const ProjectNewBase = (props: ProjectNewBaseProps) => {
                     />
                 </Stack>
             ) : (
-                <Created labels={labels} created={created} problem={props.props.deployedProblem} />
+                <Created labels={labels} created={created} />
             )}
         </Page>
     )

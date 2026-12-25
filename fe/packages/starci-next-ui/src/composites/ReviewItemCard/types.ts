@@ -52,8 +52,6 @@ export type ReviewItemScreen = {
     /** The revealed answer and the buttons; undefined before the flip. */
     readonly back: ReviewBackView | undefined
     readonly isGrading: boolean
-    /** The card was graded on another device meanwhile. */
-    readonly isConflict: boolean
 }
 
 type ReviewSummaryScreenLevelsItem = { readonly id: string; readonly term: string; readonly value: string }
@@ -95,9 +93,6 @@ export type ReviewSessionLabels = {
     readonly spaceHint: string
     readonly recalled: string
     readonly answerTitle: string
-    readonly conflictTitle: string
-    readonly conflictBody: string
-    readonly reload: string
     readonly emptyTitle: string
     readonly emptyText: string
     readonly emptyDecks: string
@@ -119,5 +114,4 @@ export type ReviewItemCommands = {
     readonly grade: (grade: ReviewBackView["grades"][number]["grade"]) => void
     readonly skip: () => void
     readonly retry: () => void
-    readonly reload: () => void
 }

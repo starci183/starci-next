@@ -1,4 +1,4 @@
-import { Alert, DescriptionList, Section, Stack, Text, type AlertProps, type ListRowData } from "@starci/grammar/common"
+import { Alert, DescriptionList, Section, Text, type AlertProps, type ListRowData } from "@starci/grammar/common"
 import type { ConceptCardView, EvidenceChipView } from "../ConceptDrawer/types"
 import { evidenceFactsOf, evidenceOf, evidenceRowsOf } from "./evidence"
 import { noteOf } from "./note"
@@ -17,10 +17,7 @@ interface ConceptPartProps {
     readonly on: ConceptCommands
 }
 
-interface ConceptNoticeProps extends ConceptPartProps {
-    /** The words of the last refused command; empty for none. */
-    readonly issueWords: string
-}
+interface ConceptNoticeProps extends ConceptPartProps {}
 
 interface ConceptEvidenceListProps extends ConceptPartProps {
     readonly isLoading: boolean
@@ -65,16 +62,10 @@ const waitingOf = (props: ConceptPartProps): AlertProps | undefined => {
     return { tone: "negative", title: rejection.text, ...description, ...action }
 }
 
-/** What is wrong or waiting on the learner: a refused command, the failing evidence and the question of the AI teacher. */
+/** What is wrong or waiting on the learner: the failing evidence and the question of the AI teacher. */
 export const ConceptNotice = (props: ConceptNoticeProps) => {
     const waiting = waitingOf(props)
-    if (waiting === undefined && props.issueWords === "") return null
-    return (
-        <Stack gap="inline">
-            {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
-            {waiting === undefined ? null : <Alert {...waiting} />}
-        </Stack>
-    )
+    return waiting === undefined ? null : <Alert {...waiting} />
 }
 
 /** The command of one evidence row; test and e2e results only arrive from a run of the learner, so they have none. */
@@ -117,7 +108,8 @@ const leadOf = (view: ProjectConceptView): string | undefined =>
           )?.id
 
 /** A code address that wraps after a "/" or before the "#" of its symbol, never inside a name or between the "#" and the symbol. */
-const breakableAddress = (address: string): string => address.replaceAll("/", "/\u200B").replaceAll("#", "\u200B#\u2060")
+const breakableAddress = (address: string): string =>
+    address.replaceAll("/", "/\u200B").replaceAll("#", "\u200B#\u2060")
 
 /**
  * One line per evidence the concept needs, then where its code lives and the lesson that teaches it. An evidence that is only
@@ -129,7 +121,9 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
     const { labels } = props
     const lead = leadOf(props.view)
     const offered = waitingOf(props)?.action?.label
-    const all = concept.chips.map((chip) => evidenceOf(chip, noteOf(props, chip), commandOf(props, chip, chip.id === lead ? "primary" : "border"), offered))
+    const all = concept.chips.map((chip) =>
+        evidenceOf(chip, noteOf(props, chip), commandOf(props, chip, chip.id === lead ? "primary" : "border"), offered),
+    )
     const facts = [
         ...evidenceFactsOf(all),
         // a lesson still being written is named, but has nothing to open
@@ -165,9 +159,7 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
     const rows = [...evidence, ...where, ...lesson]
     // under the facts the list continues the same heading; alone it carries it
     const head =
-        facts.length === 0
-            ? { title: labels.slotsTitle, headingLevel: 2 as const }
-            : { ariaLabel: labels.slotsTitle }
+        facts.length === 0 ? { title: labels.slotsTitle, headingLevel: 2 as const } : { ariaLabel: labels.slotsTitle }
     return (
         <>
             {concept.comingSoon ? <Text tone="muted">{labels.comingSoon}</Text> : null}
@@ -177,13 +169,7 @@ export const ConceptEvidenceList = (props: ConceptEvidenceListProps) => {
                 </Section>
             )}
             {rows.length === 0 ? null : (
-                <Section
-                    kind="list"
-                    {...head}
-                    isLoading={props.isLoading}
-                    items={rows}
-                    empty={null}
-                />
+                <Section kind="list" {...head} isLoading={props.isLoading} items={rows} empty={null} />
             )}
         </>
     )

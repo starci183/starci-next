@@ -1,5 +1,4 @@
-import { Alert, Button, Cluster, SocialSignIn, Stack, Text, TextAction } from "@starci/grammar/common"
-import type { AuthNoticeView } from "@/modules/types"
+import { Button, Cluster, SocialSignIn, Stack, Text, TextAction } from "@starci/grammar/common"
 import { AuthCardHeading, AuthDetailsForm, AuthSentSteps, type AuthDetailsLabels } from "@starci-next/ui"
 
 /** The drawings of the panel: the three detail forms and the note that the emailed link was sent. */
@@ -52,7 +51,6 @@ export interface AuthSentData {
 export interface AuthPanelData {
     readonly title: string
     readonly subtitle: ReadonlyArray<AuthSubtitleSegment>
-    readonly notice: AuthNoticeView | undefined
     readonly hasSocial: boolean
     readonly social: AuthSocialData
     readonly details: AuthDetailsLabels
@@ -188,19 +186,12 @@ const Head = (props: Pick<AuthPanelBaseProps, "shape" | "props">) => {
 
 /**
  * The sign-in panel of ui.identity.sign-in, on the ground with no card round it (the entry frame and the dialog own its measure):
- * the title, the support line, the one notice, the social buttons, the form of its shape and, on a details form, the line that
+ * the title, the support line, the social buttons, the form of its shape and, on a details form, the line that
  * switches mode (the sent note has none, as on the board).
  */
 export const AuthPanelBase = (props: AuthPanelBaseProps) => (
     <Stack gap="section">
         <Head shape={props.shape} props={props.props} />
-        {props.props.notice === undefined ? null : (
-            <Alert
-                tone={props.props.notice.tone}
-                title={props.props.notice.title}
-                description={props.props.notice.description}
-            />
-        )}
         {props.props.hasSocial ? (
             <SocialSignIn
                 {...props.props.social}

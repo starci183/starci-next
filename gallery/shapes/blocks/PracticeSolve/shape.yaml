@@ -152,9 +152,10 @@ parts:
     component: Button
     pick: "button.choose.role:text"
   run-limit:
-    title: cảnh báo đã hết lượt chạy, chờ rồi thử lại
-    component: Alert
-    pick: "toast-alert.choose.owner:wrong"
+    title: "thông báo đã hết lượt chạy, chờ rồi thử lại"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
   refused-alerts:
     title: "thông báo chưa chạy hoặc nộp được, chưa mở được gợi ý"
     component: Toast

@@ -1,5 +1,4 @@
 import {
-    Alert,
     AlertDialog,
     Button,
     EmptyNotice,
@@ -119,12 +118,6 @@ const queueListOf = (props: QueueBodyProps) => (
 const appointCommandOf = (appoint: AppointReviewerCardProps | undefined) =>
     appoint && { label: appoint.labels.title, open: appoint.on.open }
 
-/** The last reviewer write, said above the list once its form is closed (ending an appointment has no form). */
-const reviewerOutcomeOf = (appoint: AppointReviewerCardProps | undefined) =>
-    appoint?.outcome === undefined || appoint.isOpen ? null : (
-        <Alert tone={appoint.outcome.tone} title={appoint.outcome.text} />
-    )
-
 /** What the question before an appointment ends needs. */
 interface EndReviewerDialogProps {
     readonly ending: EndReviewerQuestion
@@ -152,7 +145,6 @@ const QueueBody = (props: QueueBodyProps) =>
         queueListOf(props)
     ) : (
         <Stack gap="section">
-            {reviewerOutcomeOf(props.base.props.appoint)}
             <ReviewerList
                 rows={props.view.reviewers}
                 labels={props.base.props.labels}

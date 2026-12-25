@@ -1,5 +1,4 @@
 import {
-    Alert,
     Avatar,
     Button,
     Cluster,
@@ -40,7 +39,6 @@ interface ProfileHubData {
     readonly slotLabels: SlotLabels
     readonly views: ProfileHubViews
     readonly metaLine: string | undefined
-    readonly isSaved: boolean
     readonly isCvLinkBusy: boolean
     readonly copied: CopiedLine | undefined
 }
@@ -234,9 +232,6 @@ export const ProfileHubBase = (props: ProfileHubBaseProps) => {
                 onRetry={props.on.retry}
                 render={() => (
                     <Stack gap="region">
-                        {props.props.isSaved ? (
-                            <Alert tone="affirmative" title={labels.savedTitle} description={labels.savedText} />
-                        ) : null}
                         <FiguresPart {...part} views={views} />
                         <ProfileCvSection
                             labels={labels}

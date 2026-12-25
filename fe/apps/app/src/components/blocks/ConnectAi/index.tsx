@@ -55,9 +55,6 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     boundarySummary: t("boundarySummary"),
 })
 
-/** The words of the lasting refusal that stands on the page: the plan holds no more tokens. */
-const noticeOf = (t: Translate, issue: McpConnectIssue): string => (issue === "limit" ? t("error.limit") : "")
-
 /** What is wrong with the typed name, said on its field: there is none yet, or the server did not take it. */
 const nameProblemOf = (t: Translate, isMissing: boolean, issue: McpConnectIssue): string | undefined => {
     if (isMissing) return t("createNeedsName")
@@ -113,7 +110,6 @@ export const ConnectAi = () => {
                 nameProblem: nameProblemOf(t, isNameMissing, connect.issue),
                 isCreating: connect.isCreating,
                 createdSecret: connect.created?.secret,
-                notice: noticeOf(t, connect.issue),
                 isCreateOpen,
                 revokeTitle: t("revokeTitle", { name: question.name }),
                 isRevokeOpen: question.isOpen,

@@ -72,7 +72,6 @@ export interface ConnectAiData {
     readonly nameProblem: string | undefined
     readonly isCreating: boolean
     readonly createdSecret: string | undefined
-    readonly notice: string
     readonly isCreateOpen: boolean
     /** The question before a token is revoked, naming the token it is about. */
     readonly revokeTitle: string

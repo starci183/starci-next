@@ -23,7 +23,6 @@ export const useReviewerForm = (write: ReviewerWrite): ReviewerForm => {
         openForm,
         close,
         open: (form) => {
-            write.clear()
             setOpenForm(form)
         },
         send: (work, done) =>

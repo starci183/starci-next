@@ -4,9 +4,6 @@ import type { PracticeExample } from "../PracticeProblemPanel"
 import type { PracticeResultState } from "../PracticeResult"
 import type { DataSlot, SlotLabels } from "../SlotView"
 
-/** Whether the last run or submission was held back by the run limit, which lasts. */
-export type PracticeSolveIssue = "none" | "rateLimited"
-
 /** Active tab on the practice solve screen. */
 export type PracticeSolveTab = "problem" | "submissions" | "solution"
 
@@ -85,7 +82,6 @@ interface PracticeSolveLabels {
     readonly confirmTitle: string
     readonly confirmCancel: string
     readonly confirmAction: string
-    readonly rateLimited: string
     readonly loadFailedCrumb: string
     readonly loadFailedNote: string
     readonly copy: string
@@ -97,7 +93,6 @@ interface PracticeSolveState {
     readonly languages: ReadonlyArray<PracticeSolveLanguageOption>
     readonly language: string
     readonly code: string
-    readonly issue: PracticeSolveIssue
     readonly result: PracticeResultState
     readonly hints: ReadonlyArray<PracticeHintItem>
     readonly isBusy: boolean
