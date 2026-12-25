@@ -947,6 +947,7 @@ heavyMemoryMiB:
         79624c9733ce: 371
         a89a99b9f4e2: 353
         "49857e841804": 404
+        c8591c713527: 922
   gate:
     root:
       no-cache: 153
@@ -1001,16 +1002,17 @@ heavyMemoryMiB:
         ab4c06b06e79: 1521
   check:
     root:
-      no-cache: 550
+      no-cache: 893
   test:
     be:
       no-cache:
         w1.79272f4b1d5f: 609
   eslint:
     be:
-      no-cache: 3145
+      no-cache: 2882
     fe:
-      no-cache: 3990
+      no-cache: 3592
+      cache: 3598
   stylelint:
     fe:
       no-cache: 1229

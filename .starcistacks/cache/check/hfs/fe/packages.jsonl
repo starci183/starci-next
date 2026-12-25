@@ -1,4 +1,4 @@
-{"data":{},"findings":[],"hash":"97e114b24f8e8a9210667a693fb36f900c4cd56ebaca240a28624bc0fa48caea","path":"fe/packages/starci-next-i18n/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"d9f4fa2de1ec617dac595fe0ad85f0bb34b7192bddd745f29cab32ef5417fdb6","path":"fe/packages/starci-next-i18n/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"905f6a35cfb47f9992ddac9a06c7d84844ca2903337f53381193aae9ce28bcb4","path":"fe/packages/starci-next-i18n/src/health.ts","step":"file-rules"}
 {"findings":[],"hash":"4573bbb579d18b10f37abfe29894d17d89a453edaf90b8dee6ad1b8268513d28","path":"fe/packages/starci-next-i18n/src/health.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"289932e0aad59147e46fce32a21ff34a5a0af76df86e6b3bd7331fc62881ed11","path":"fe/packages/starci-next-i18n/src/index.ts","step":"file-rules"}
@@ -7,11 +7,11 @@
 {"data":["@starci/next-i18n/navigation","./routing"],"findings":[],"hash":"74fc42c4a1552bc3a30df8d8ff6113f819607528952ab679677227c28b43b459","path":"fe/packages/starci-next-i18n/src/navigation.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"ab72eb672efd5763fb91dac35bc5774ed86b0087991d7284a156884833ba2779","path":"fe/packages/starci-next-i18n/src/proxy.ts","step":"file-rules"}
 {"data":["@starci/next-i18n/proxy","./routing"],"findings":[],"hash":"606dcd435edd8949e0fcbfb09377d7e4994d462a7fb1cce840654ca74f99422a","path":"fe/packages/starci-next-i18n/src/proxy.ts","step":"unit:image-inputs-imports"}
-{"data":{},"findings":[],"hash":"77b068ff54c92fc32fee9ee63c9f169a447c7d8e2e51908265553db1d457af2a","path":"fe/packages/starci-next-i18n/src/routing.ts","step":"file-rules"}
-{"data":["@starci/next-i18n"],"findings":[],"hash":"e829669b374ed38f08ab7e59f00da83943149e19164bce21fd2d9d3d5761f978","path":"fe/packages/starci-next-i18n/src/routing.ts","step":"unit:image-inputs-imports"}
+{"data":{},"findings":[],"hash":"8176a4062677ebe2f9ffe7787e227147245a7437f9c7eef74710d46fd5ca509a","path":"fe/packages/starci-next-i18n/src/routing.ts","step":"file-rules"}
+{"data":["@starci/next-i18n"],"findings":[],"hash":"e96ec0a9b9e6325cef02b4956d8324175bddb5e8b011a9c9448104a6d6fc2649","path":"fe/packages/starci-next-i18n/src/routing.ts","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"08964de3707b2511d1fe3c4c0f088acdb1a12c619214f509357d2c96f723f61d","path":"fe/packages/starci-next-i18n/tsconfig.build.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"bedc99a2055f44824473970c71a0270476f624143cd100d51925928d5df00d43","path":"fe/packages/starci-next-i18n/tsconfig.json","step":"file-rules"}
-{"data":{},"findings":[],"hash":"be589033683f77d2b4f28e0670c6d36878cd69f6b93a2c5ad479c5c198528f0c","path":"fe/packages/starci-next-ui/package.json","step":"file-rules"}
+{"data":{},"findings":[],"hash":"b74aee0c592947490ee11973c37971721e9c305139e3d21a1fcd874636f572a2","path":"fe/packages/starci-next-ui/package.json","step":"file-rules"}
 {"data":{},"findings":[],"hash":"44536d7b2e43cca19551469c0f91ea236e25cbe8b40db1665618f2a361fa9c0d","path":"fe/packages/starci-next-ui/scripts/copy-fragment-css.mjs","step":"file-rules"}
 {"data":["node:fs","node:path","node:url"],"findings":[],"hash":"e8f95d64c15b863bbe339abb20f4af4d6057e273fbbd9dc84bba094091869e2a","path":"fe/packages/starci-next-ui/scripts/copy-fragment-css.mjs","step":"unit:image-inputs-imports"}
 {"data":{},"findings":[],"hash":"a7de6ac83809bc89f0e1c46498366a87450bf703eb04d2f7fbd5bdf19d599f4f","path":"fe/packages/starci-next-ui/src/branches/Confetti/classNames.ts","step":"file-rules"}

@@ -1,10 +1,10 @@
-{"data":{},"findings":[],"hash":"267624ec431a35a3a2f7253df6db520c70a85dbc1bf224a6d5dc85579320207a","path":".starcistacks/brand/brand.md","step":"file-rules"}
+{"data":{},"findings":[],"hash":"fd6f322f19cc133fb0dbdebad9d38c22a71b4a157031896d7fbba3b8272e7118","path":".starcistacks/brand/brand.md","step":"file-rules"}
 {"data":{},"findings":[],"hash":"5e60b6133260434435bf0e377c22ec55a4b8d8b7f53b35674dbd53551ec559e8","path":".starcistacks/brand/explainers/idempotency-key.generation-prompt.txt","step":"file-rules"}
 {"data":{},"findings":[],"hash":"095cdc6ebf72f69aa49aed5a7af23f1058199d3a2447a20d3b00ca98fbe30028","path":".starcistacks/brand/explainers/idempotency-key.used-prompt.txt","step":"file-rules"}
 {"data":{},"findings":[],"hash":"65ef77c48177bbcc490409edd5770fb93f8b45b885a50485cca08cbe61624f73","path":".starcistacks/brand/explainers/subjects.mts","step":"file-rules"}
 {"data":{},"findings":[],"hash":"e9590b56d0ceb0d495ea1963ae14921e0c2c0e5ae4e5c2a9739b5f3f410d3627","path":".starcistacks/brand/explainers/transaction-acid.generation-prompt.txt","step":"file-rules"}
 {"data":{},"findings":[],"hash":"a48f11d6aa34153f84c92d3499db4ec318617f20d97315b36ae5833a1a1c578e","path":".starcistacks/brand/icon.svg","step":"file-rules"}
-{"data":{},"findings":[],"hash":"d1e0d489b915c5f4bab21a5c071eafa27c48f85f9c0bb20b526e299c1a3b1383","path":".starcistacks/brand/illustration.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"42045ea4d071d9e3edafe5c8e58d6b78128886039cd6871571bddee1dd9105d6","path":".starcistacks/brand/illustration.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"076fadabef55d8b175371ff6017ae94f574fa62274dffe6100336b209834a540","path":".starcistacks/brand/media.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"46db69704ac89296171cd5a404d2ceded2fa14037bebf5f7ba697492770f8782","path":".starcistacks/brand/references/helper-chip.png","step":"file-rules"}
 {"data":{},"findings":[],"hash":"0f720c87e4f4dcec8e194176463ed959be5e0fdd40e12389619b81490a34caf5","path":".starcistacks/brand/references/scene-figure.webp","step":"file-rules"}
