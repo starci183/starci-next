@@ -68,9 +68,9 @@ describe("the notification producer (integration)", () => {
 
     it("stores a notice that arrives over the bus under the event's id, so a delivery that comes again stores one", async () => {
         const learnerId = ids.next()
-        const key = `career.notify:${learnerId}:review.due:/review`
+        const key = `career.notify:${learnerId}:experience.returned:/experience`
         const event = CareerNotificationRequestedEvent.create(
-            { learnerId, kind: "review.due", params: { count: 3 }, link: "/review" },
+            { learnerId, kind: "experience.returned", params: { item: "a" }, link: "/experience" },
             key,
         )
         await world.resolve<MessageBus>(BUS).publish(event, world.resolve<EntityManager>(CORE_ENTITY_MANAGER), key)
