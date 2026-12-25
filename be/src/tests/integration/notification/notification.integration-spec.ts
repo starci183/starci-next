@@ -3,7 +3,7 @@ import { NotificationInboxService, NotificationService } from "@modules/domain/n
 import type { EntityManager } from "typeorm"
 import { CareerNotificationRequestedEvent } from "@modules/events/career"
 import { BUS, type MessageBus } from "@modules/integrations/bus"
-import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
+import { COMMERCE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PurchaseService } from "@modules/domain/purchase"
 import { WEBHOOK_SEPAY_SECRET, sepayIpnOf } from "../../fixtures/builders/webhook.builder"
 import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
@@ -73,14 +73,17 @@ describe("the notification producer (integration)", () => {
             { learnerId, kind: "experience.returned", params: { item: "a" }, link: "/experience" },
             key,
         )
-        await world.resolve<MessageBus>(BUS).publish(event, world.resolve<EntityManager>(CORE_ENTITY_MANAGER), key)
+        // the commerce connection, whose schema holds the outbox this world's relay reads
+        await world
+            .resolve<EntityManager>(COMMERCE_ENTITY_MANAGER)
+            .transaction((tx) => world.resolve<MessageBus>(BUS).publish(event, tx, key))
 
         const { envelopes, redeliver } = await passOnAndKeep(world)
         await redeliver()
 
-        expect((await inbox().page(learnerId, {})).items.map((item) => item.id)).toEqual(
-            envelopes.map((envelope) => envelope.id),
-        )
+        const stored = (await inbox().page(learnerId, {})).items.map((item) => item.id)
+        expect(envelopes).toHaveLength(1)
+        expect(stored).toEqual(envelopes.map((envelope) => envelope.id))
     })
 
     it("stores nothing and does not reject for a link outside the app", async () => {
