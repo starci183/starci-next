@@ -35,7 +35,7 @@ export const useReviewerWrite = (reload: () => Promise<unknown>): ReviewerWrite 
             return true
         } catch (error: unknown) {
             const code = failureCodeOf(error)
-            refuse({ title: t(`refusal.${ADMIN_REFUSALS.has(code) ? code : "other"}`) })
+            refuse({ title: t(`refusal.${ADMIN_REFUSALS.has(code) ? code : "adminOther"}`) })
             return false
         } finally {
             setIsWorking(false)

@@ -119,12 +119,12 @@
                 "redirecting": "Đang chuyển sang {provider}…"
             },
             "notice": {
-                "rateLimited": "Bạn thao tác quá nhanh, hãy thử lại sau.",
+                "rateLimited": "Chưa gửi được vì bạn thao tác quá nhanh. Bạn đợi một chút rồi thử lại.",
                 "credentials": "Email hoặc mật khẩu chưa đúng",
                 "signedOut": "Bạn đã đăng xuất.",
                 "passwordReset": "Đã đặt lại mật khẩu",
-                "socialFailed": "Chưa đăng nhập được bằng Google. Hãy thử lại.",
-                "unavailable": "Chưa thể thực hiện lúc này. Hãy thử lại sau.",
+                "socialFailed": "Chưa đăng nhập được bằng tài khoản mạng xã hội. Bạn thử lại nhé.",
+                "unavailable": "Chưa gửi được yêu cầu của bạn. Bạn thử lại sau ít phút.",
                 "linkResent": "Đã gửi lại email.",
                 "notConfirmed": "Email này chưa được xác nhận",
                 "credentialsDetail": "Kiểm tra lại, hoặc đặt lại mật khẩu.",
@@ -835,7 +835,7 @@
             },
             "status": {
                 "failed": "Chưa lưu được lộ trình. Hãy thử lại.",
-                "notFound": "Lộ trình này không còn trong danh sách"
+                "notFound": "Chưa lưu được: lộ trình này không còn trong danh sách. Bạn chọn lộ trình khác."
             },
             "signedOut": {
                 "choose": "Đăng nhập để chọn"
@@ -993,9 +993,9 @@
                 "layoutTestsText": "Để đúng chỗ của ngôn ngữ (Go: _test.go cạnh code, Java: src/test, Jest/pytest). Gắn concept vào tên test, ví dụ [idempotency] đặt lịch 2 lần cùng key.",
                 "layoutFlow": "Luyện: chạy trên máy qua CLI. Chứng minh: test, e2e trên CI được GitHub xác nhận, hoặc server gọi địa chỉ của bạn.",
                 "error": {
-                    "other": "Chưa thực hiện được; thử lại sau.",
-                    "targetRefused": "Chỉ nhận địa chỉ http hoặc https công khai, không nhận địa chỉ nội bộ.",
-                    "deployedMissing": "Hãy lưu địa chỉ deploy trước.",
+                    "other": "Chưa cập nhật được dự án. Bạn thử lại sau ít phút.",
+                    "targetRefused": "Chỉ nhận địa chỉ http hoặc https công khai, không nhận địa chỉ nội bộ. Bạn sửa địa chỉ rồi thử lại.",
+                    "deployedMissing": "Chưa chạy được probe. Bạn lưu địa chỉ deploy trước.",
                     "rateLimited": "Dự án vừa được kiểm tra nhiều lần; thử lại sau ít phút."
                 },
                 "breadcrumbs": "Đường dẫn",
@@ -1186,15 +1186,15 @@
                 "explain": "Gửi thầy AI đọc",
                 "explaining": "Thầy đang đọc...",
                 "error": {
-                    "premiumRequired": "Thầy AI đọc code cần Premium.",
+                    "premiumRequired": "Chưa gửi được: thầy AI đọc code cần Premium. Bạn nâng cấp rồi gửi lại.",
                     "excerptSecret": "Đoạn code có giá trị giống bí mật nên không gửi đi; hãy đổi khoá đó ngay.",
                     "limit": "Bạn đã dùng hết lượt thầy AI đọc hôm nay; thử lại ngày mai.",
-                    "notReady": "Bài Essentials của concept này chưa soạn xong nên chưa chấm được.",
+                    "notReady": "Chưa chấm được vì bài Essentials của concept này chưa soạn xong. Bạn làm concept khác trước.",
                     "invalidLocation": "Vị trí code phải là đường dẫn tương đối trong repo, không phải file bí mật.",
                     "invalidExplanation": "Hãy giải thích trong 2 đến 3 câu, không quá 600 ký tự.",
                     "invalidEndpoint": "Endpoint phải có dạng METHOD /đường-dẫn và body mẫu phải là JSON nhỏ.",
                     "coach": "Thầy AI chưa trả lời được; thử lại sau ít phút.",
-                    "other": "Chưa thực hiện được; thử lại sau."
+                    "other": "Chưa lưu hay gửi được phần này của concept. Bạn thử lại sau ít phút."
                 },
                 "slotShort": {
                     "test": "Test",
@@ -1356,12 +1356,12 @@
             "editVi": "Dòng CV (tiếng Việt)",
             "editEn": "Dòng CV (tiếng Anh)",
             "failure": {
-                "CAREER_PREMIUM_REQUIRED": "Gửi thầy duyệt cần gói Premium.",
-                "CAREER_LINE_SLOT_CHANGED": "Bạn sửa được câu chữ nhưng không sửa được số liệu và giá trị lấy từ bằng chứng.",
-                "CAREER_RESUBMIT_UNCHANGED": "Hãy sửa dòng CV hoặc bổ sung bằng chứng trước khi gửi lại.",
-                "CAREER_STATE_CONFLICT": "Mục này vừa đổi trạng thái; hãy tải lại.",
-                "CAREER_NOT_VERIFIED": "Chỉ mục Đã xác minh mới hiện được trên hồ sơ.",
-                "other": "Không gửi được; hãy thử lại."
+                "CAREER_PREMIUM_REQUIRED": "Chưa gửi được: gửi thầy duyệt cần gói Premium. Bạn nâng cấp rồi gửi lại.",
+                "CAREER_LINE_SLOT_CHANGED": "Chưa lưu được: bạn chỉ sửa được câu chữ. Bạn giữ nguyên số liệu và giá trị lấy từ bằng chứng.",
+                "CAREER_RESUBMIT_UNCHANGED": "Chưa gửi lại được vì chưa có gì đổi. Bạn sửa dòng CV hoặc bổ sung bằng chứng trước.",
+                "CAREER_STATE_CONFLICT": "Chưa lưu được: mục này vừa đổi trạng thái. Bạn tải lại trang rồi làm lại.",
+                "CAREER_NOT_VERIFIED": "Chưa đổi được: chỉ mục Đã xác minh mới hiện được trên hồ sơ. Bạn gửi mục này đi duyệt trước.",
+                "other": "Chưa lưu được thay đổi của bạn. Bạn thử lại sau ít phút."
             },
             "state": {
                 "practising": "Đang luyện",
@@ -1431,13 +1431,14 @@
                 "revoked": "Đã thu hồi mục này.",
                 "refusal": {
                     "CAREER_REVIEW_NOTE_REQUIRED": "Trả lại cần kèm ghi chú.",
-                    "CAREER_REVIEW_FORBIDDEN": "Bạn không có quyền duyệt mục này.",
-                    "CAREER_REVIEW_CONFLICT": "Mục này vừa được người khác quyết định; danh sách đã tải lại.",
-                    "CAREER_NOT_VERIFIED": "Chỉ thu hồi được mục đã xác minh.",
-                    "other": "Không lưu được quyết định; hãy thử lại.",
-                    "CAREER_REVIEWER_NOT_FOUND": "Không tìm thấy người duyệt đang hoạt động với ID này.",
-                    "CAREER_STATE_CONFLICT": "Mục này vừa đổi trạng thái; hãy tải lại.",
-                    "CAREER_SELF_REVIEW": "Không ai được tự duyệt mục của chính mình."
+                    "CAREER_REVIEW_FORBIDDEN": "Chưa lưu được: bạn không có quyền duyệt mục này. Bạn chọn mục khác trong hàng đợi.",
+                    "CAREER_REVIEW_CONFLICT": "Chưa lưu được: người khác vừa quyết định mục này. Danh sách đã tải lại, bạn chọn mục khác.",
+                    "CAREER_NOT_VERIFIED": "Chưa thu hồi được: chỉ thu hồi được mục đã xác minh. Bạn tải lại trang để xem trạng thái mới.",
+                    "adminOther": "Chưa lưu được thay đổi về người duyệt. Bạn thử lại sau ít phút.",
+                    "other": "Chưa lưu được quyết định của bạn. Bạn thử lại sau ít phút.",
+                    "CAREER_REVIEWER_NOT_FOUND": "Chưa lưu được: không có người duyệt đang hoạt động với ID này. Bạn kiểm tra lại ID.",
+                    "CAREER_STATE_CONFLICT": "Chưa lưu được: mục này vừa đổi trạng thái. Bạn tải lại trang rồi làm lại.",
+                    "CAREER_SELF_REVIEW": "Chưa lưu được: không ai được tự duyệt mục của chính mình. Bạn chọn người duyệt khác."
                 },
                 "historyTitle": "Lịch sử",
                 "historyRow": "{action} · {role} · {date}",
@@ -1576,7 +1577,7 @@
             "copiedLink": "Đã sao chép",
             "claims": {
                 "action": "Nhận kinh nghiệm",
-                "failed": "Chưa nhận được kinh nghiệm này."
+                "failed": "Chưa nhận được kinh nghiệm này. Bạn thử lại sau ít phút."
             },
             "claimText": "{accepted} bài Accepted, chưa nhận kinh nghiệm",
             "noteVerified": "{role, select, TEACHER {Thầy} other {Người duyệt do thầy chỉ định}} ký {date}",
@@ -1655,7 +1656,7 @@
             "error": {
                 "codeNotFound": "Mã không đúng hoặc đã hết hạn. Chạy lại starci-relay login để lấy mã mới.",
                 "deviceLimit": "Bạn đã nối đủ số máy cho phép. Hãy thu hồi một máy rồi thử lại.",
-                "other": "Chưa xác nhận được; hãy thử lại.",
+                "other": "Chưa nối được máy. Bạn bấm xác nhận lại sau ít giây.",
                 "revokeFailed": "Chưa thu hồi được {name}; hãy thử lại.",
                 "codeIncomplete": "Nhập đủ mã 8 ký tự đang hiện trên máy."
             },
@@ -1780,7 +1781,7 @@
             "error": {
                 "limit": "Bạn đã tạo đủ 5 mã. Thu hồi một mã rồi tạo lại.",
                 "name": "Tên mã không hợp lệ (1 đến 60 ký tự).",
-                "other": "Chưa xử lý được. Hãy thử lại sau."
+                "other": "Chưa tạo hoặc thu hồi được mã. Bạn thử lại sau ít phút."
             },
             "claude": {
                 "title": "Claude (connector tuỳ chỉnh)",
