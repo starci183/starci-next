@@ -23,12 +23,16 @@ parts:
     why: "Page vẽ các tab từ `header.tabs`."
   list-head:
     title: đầu mục Các build kèm số
+    was:
+      - list-head-zero
     component: Section
     pick: "list-table.choose.role:list"
     why: "Section vẽ đầu mục từ `title` và `count`."
   filters:
     title: tab lọc Tất cả, Đang luyện, Đã chứng minh, Chưa bắt đầu (màn hẹp cuộn ngang, có nút mũi tên
       trái phải)
+    was:
+      - filters-proved
     component: Tabs
     pick: "tabs.choose.role:filter"
     actions: ["Lọc theo trạng thái"]
