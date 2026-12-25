@@ -29,7 +29,7 @@ export type CvInput = {
     readonly locale: string
     readonly origin: string
     /** The public switches whose last change is still saving or failed, by item. */
-    readonly lineStates: Readonly<Record<string, "saving" | "failed">>
+    readonly lineStates: Readonly<Record<string, "saving">>
     readonly data: MyExperienceView
 }
 

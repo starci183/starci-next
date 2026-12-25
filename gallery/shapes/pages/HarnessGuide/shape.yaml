@@ -48,11 +48,12 @@ parts:
     pick: "toast-alert.choose.owner:wrong"
   doctor-others:
     title: Kết quả harness doctor
-    why: Trang Xài đã nói đủ kết quả; ở bài chỉ cần con số và lệnh chạy lại
+    why: "Lệnh chạy lại và tình trạng từng điều kiện còn lại; điều kiện khác chưa đạt đứng ngoài hàng gấp."
     place: accordion
     answer: 2 / 4 đạt, kèm giờ chạy
     component: Accordion
     pick: ["section.choose.body:support", "text-field.choose.role:copy"]
+    actions: ["Mở hàng", "Sao chép lệnh"]
   outline:
     title: Trong bài này
     why: Nhảy tới mục

@@ -17,7 +17,7 @@ parts:
   the-sap-on:
     title: danh sách thẻ sắp ôn kèm lời nhắc thứ tự
     component: Section
-    pick: "list-table.choose.role:list"
+    pick: ["list-table.choose.role:list", "chip.choose.repeat:exception"]
   hang-muc-tieu:
     title: hàng mục tiêu có nút Đổi
     component: Section

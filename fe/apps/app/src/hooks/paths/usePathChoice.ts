@@ -8,6 +8,7 @@ import { useLocalizedPathname } from "@/hooks/locale"
 import { useMutateChooseOutcomePathSwr, useQueryOutcomePathsSwr } from "@/hooks/swr"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { APP_ROUTES, openPathSearch } from "@/modules/routes"
+import { useRefusalToast } from "@/modules/toast"
 import { isPathNotFound } from "./paths.shared"
 
 /** What the goal screen holds and does while the learner looks at paths and chooses one. */
@@ -19,8 +20,6 @@ export type PathChoiceModel = {
     /** The learner follows a path already, so choosing another one is a switch. */
     readonly hasActive: boolean
     readonly isPending: boolean
-    /** Why the last choice was refused, in words; empty when nothing was. */
-    readonly status: string
     readonly view: (id: string) => void
     readonly viewClose: () => void
     readonly choose: (id: string) => void
@@ -31,7 +30,7 @@ export type PathChoiceModel = {
 
 /**
  * The work of the goal screen: which path is open, the confirmation before a switch and the save. A saved choice leaves for the
- * hub, where the followed path shows with its next steps; a refused one becomes a sentence in the dialog that asked for it.
+ * hub, where the followed path shows with its next steps; a refused one is told by a toast, over the dialog that asked for it.
  * A guest looks at everything, and choosing asks for sign-in: the open path stands in the address, so the same dialog is there
  * again whether the sign-in ends in place, leaves for Google and comes back, or is closed.
  */
@@ -40,6 +39,7 @@ export const usePathChoice = (
     initialOpenId: string | undefined,
 ): PathChoiceModel => {
     const t = useTranslations("app.paths")
+    const refuse = useRefusalToast()
     const router = navigation.useRouter()
     const write = useMutateChooseOutcomePathSwr()
     const pathname = useLocalizedPathname()
@@ -48,10 +48,8 @@ export const usePathChoice = (
     const openSignInFor = useSignInModalStore((state) => state.openFor)
     const [openId, setOpenId] = useState<string | undefined>(initialOpenId)
     const [confirmId, setConfirmId] = useState<string | undefined>(undefined)
-    const [status, setStatus] = useState("")
     const activeId = read.data?.activePathId ?? undefined
     const save = async (pathId: string): Promise<boolean> => {
-        setStatus("")
         try {
             await write.trigger({ pathId })
             await read.mutate()
@@ -60,7 +58,7 @@ export const usePathChoice = (
             router.push(APP_ROUTES.home)
             return true
         } catch (error) {
-            setStatus(isPathNotFound(error) ? t("status.notFound") : t("status.failed"))
+            refuse({ title: isPathNotFound(error) ? t("status.notFound") : t("status.failed") })
             return false
         }
     }
@@ -74,13 +72,8 @@ export const usePathChoice = (
         confirmId,
         hasActive: activeId !== undefined,
         isPending: write.isMutating,
-        status,
-        view: (pathId) => {
-            setStatus("")
-            setOpenId(pathId)
-        },
+        view: setOpenId,
         viewClose: () => {
-            setStatus("")
             setOpenId(undefined)
             if (initialOpenId !== undefined) router.replace(APP_ROUTES.pathsChoose, { scroll: false })
         },
@@ -99,9 +92,6 @@ export const usePathChoice = (
         confirm: async () => {
             if (confirmId !== undefined && !(await save(confirmId))) throw new Error("path switch refused")
         },
-        cancel: () => {
-            setStatus("")
-            setConfirmId(undefined)
-        },
+        cancel: () => setConfirmId(undefined),
     }
 }

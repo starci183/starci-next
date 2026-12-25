@@ -18,19 +18,23 @@ parts:
     why: "Mã vẽ khác, đổi lộ trình làm được ngay và đổi lại được, không mất gì đã lưu, nên hàng này không cần hộp hỏi, mã vẽ AlertDialog."
   switch-button:
     title: nút Đổi lộ trình
+    actions:
+      - Đổi lộ trình
     component: AlertDialog
     pick: "dialog-drawer.choose.role:none"
     why: "Mã vẽ khác, đổi lộ trình làm được ngay và đổi lại được, không mất gì đã lưu, nên hàng này không cần hộp hỏi, mã vẽ AlertDialog."
   keep-button:
     title: nút Giữ lộ trình hiện tại
+    actions:
+      - Giữ lộ trình hiện tại
     component: AlertDialog
     pick: "dialog-drawer.choose.role:none"
     why: "Mã vẽ khác, đổi lộ trình làm được ngay và đổi lại được, không mất gì đã lưu, nên hàng này không cần hộp hỏi, mã vẽ AlertDialog."
   refusal:
-    title: cảnh báo lưu không thành
-    component: Alert
+    title: "thông báo lưu không thành"
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác, lời từ chối đứng thành Alert trong hộp hỏi, không phải Toast."
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
 shapes:
   confirm:
     title: Hỏi trước khi đổi

@@ -25,8 +25,8 @@ type FieldDialogProps = {
     readonly problem?: string
     readonly onValueChange: (value: string) => void
     readonly onCancel: () => void
-    /** Sends the text; false keeps the dialog open, because the text was not taken. */
-    readonly onSave: () => boolean
+    /** Sends the text; the dialog closes once it answers true. False keeps it open, because the text was not taken. */
+    readonly onSave: () => boolean | Promise<boolean>
 }
 
 /** The editor of one saved text of a settings row: the row's command opens one field whose button saves it. */
@@ -60,7 +60,9 @@ export const FieldDialog = (props: FieldDialogProps) => (
                     variant="primary"
                     isPending={props.isSaving}
                     onPress={() => {
-                        if (props.onSave()) close()
+                        void Promise.resolve(props.onSave()).then((isTaken) => {
+                            if (isTaken) close()
+                        })
                     }}
                 >
                     {props.saveLabel}

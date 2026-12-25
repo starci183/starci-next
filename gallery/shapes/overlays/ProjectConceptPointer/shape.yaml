@@ -13,11 +13,16 @@ parts:
   fields:
     title: "ba ô nhập: vị trí code, endpoint cho probe, body JSON mẫu"
     component: Form
-    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "text-field.choose.role:prose"]
+    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "text-field.choose.role:prose", "toast-alert.choose.owner:field"]
   footer:
     title: nút Huỷ và nút Lưu chỗ để code
     component: Button
     pick: "action-group.choose.kind:decision"
+  refused:
+    title: "lời chưa lưu được chỗ để code"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   form:
     title: "Ba ô: vị trí, endpoint, body mẫu"
@@ -25,6 +30,7 @@ shapes:
       - title-close
       - fields
       - footer
+      - refused
     loading: false
     at: /projects/p1/m1/c1
     data: projects/project-concept-pointer-form

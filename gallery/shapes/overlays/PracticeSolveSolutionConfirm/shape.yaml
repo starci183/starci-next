@@ -18,11 +18,15 @@ parts:
     why: "Mã vẽ khác ở màu, hộp để `tone` cautionary, hàng này nói negative."
   keep-trying:
     title: nút Chưa, để tôi thử
+    actions:
+      - Chưa, để tôi thử
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
     why: "Mã vẽ khác ở màu, hộp để `tone` cautionary, hàng này nói negative."
   open-solution:
     title: nút Xem lời giải
+    actions:
+      - Xem lời giải
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
     why: "Mã vẽ khác ở màu, hộp để `tone` cautionary, hàng này nói negative."
@@ -34,6 +38,9 @@ shapes:
       - what-is-lost
       - keep-trying
       - open-solution
+    covers:
+      - đã mở hết gợi ý
+      - mới mở một phần gợi ý
     loading: false
     at: /practice/container-with-most-water
     data: practice/practice-solve-solution-confirm-confirm

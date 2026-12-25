@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Form, RadioGroup } from "@starci/grammar/common"
+import { Button, Dialog, Form, RadioGroup } from "@starci/grammar/common"
 
 /** One choice of the weekly goal. */
 export type HubGoalOption = { readonly id: string; readonly label: string }
@@ -18,8 +18,8 @@ export type HubGoalEditorLabels = {
     readonly options: ReadonlyArray<HubGoalOption>
     readonly save: string
     readonly cancel: string
-    /** Why the last save was refused, or empty. */
-    readonly status: string
+    /** Why the chosen number of days was refused, or empty. */
+    readonly problem: string
 }
 
 /** The dialog that edits the weekly goal. */
@@ -34,7 +34,7 @@ type HubGoalEditorProps = {
 /** The form the dialog's primary submits. */
 const FORM_ID = "hub-goal-form"
 
-/** The choice of 2 to 7 days, all in view, with save and close; a refused save says why above it. */
+/** The choice of 2 to 7 days, all in view, with save and close; a refused number says why on the choice. */
 export const HubGoalEditor = (props: HubGoalEditorProps) => (
     <Dialog
         isOpen={props.state.isOpen}
@@ -53,12 +53,12 @@ export const HubGoalEditor = (props: HubGoalEditorProps) => (
         }
     >
         <Form id={FORM_ID} label={props.labels.title} isPending={props.state.isPending} onSubmit={props.onSave}>
-            {props.labels.status === "" ? null : <Alert tone="negative" title={props.labels.status} />}
             <RadioGroup
                 label={props.labels.groupLabel}
                 orientation="horizontal"
                 options={props.labels.options.map((option) => ({ value: option.id, label: option.label }))}
                 value={props.state.value}
+                {...(props.labels.problem === "" ? {} : { isInvalid: true, errorMessage: props.labels.problem })}
                 onValueChange={props.onChoose}
             />
         </Form>

@@ -12,6 +12,8 @@ parts:
     pick: "page-header.choose.head:page"
   next-button:
     title: nút Làm bài tiếp theo
+    actions:
+      - Làm bài tiếp theo
     component: Button
     pick: "button.choose.role:text"
   patterns-title:
@@ -21,14 +23,20 @@ parts:
     why: "Section vẽ tiêu đề từ `title`."
   search:
     title: ô tìm pattern
+    actions:
+      - Tìm pattern
     component: SearchField
     pick: "text-field.choose.role:search"
   filters:
     title: bộ lọc Tất cả, Đang làm, Chưa bắt đầu, Đã xong
+    actions:
+      - Lọc theo tiến độ
     component: Tabs
     pick: "tabs.choose.role:filter"
   pattern-rows:
     title: hàng pattern mở được kèm nhãn Đang làm, Đã xong và thanh tiến độ (lần đầu chưa có thanh)
+    actions:
+      - Mở một pattern
     component: Section
     pick:
       - "list-table.choose.role:list"
@@ -41,24 +49,31 @@ parts:
     why: "Section vẽ chú thích từ `caption`."
   readiness:
     title: mục gập Sẵn sàng đi làm
+    actions:
+      - Mở mục
     component: Accordion
     pick: "section.choose.body:support"
   grading:
     title: mục gập Chấm bài thế nào
+    actions:
+      - Mở mục
     component: Accordion
     pick: "section.choose.body:support"
   resume-row:
     title: bài đang làm dở
     component: Section
-    pick: "none"
-    why: "Chưa có hàng cho một dòng đơn lẻ có một lối đi."
+    pick: "card.choose.role:line"
   resume-button:
     title: nút Làm tiếp
+    actions:
+      - Làm tiếp
     component: Button
     pick: "button.choose.role:text"
     why: "Section vẽ nút này từ `action` của hàng."
   start-button:
     title: nút Bắt đầu với Mảng
+    actions:
+      - Bắt đầu với Mảng
     component: Button
     pick: "button.choose.role:text"
   first-visit-intro:
@@ -67,6 +82,8 @@ parts:
     pick: "section.choose.body:prose"
   search-clear:
     title: ô tìm kèm nút xoá chữ
+    actions:
+      - Xoá chữ
     component: SearchField
     pick: "text-field.choose.role:search"
     why: "SearchField vẽ nút xoá chữ từ `onClear`."
@@ -76,6 +93,8 @@ parts:
     pick: "empty-state.choose.cause:filtered"
   clear-filters:
     title: nút Xoá bộ lọc
+    actions:
+      - Xoá bộ lọc
     component: EmptyNotice
     pick: "empty-state.choose.cause:filtered"
     why: "EmptyNotice vẽ nút này từ `actionLabel`."
@@ -94,6 +113,8 @@ parts:
     pick: "empty-state.choose.cause:not-mine"
   essentials-button:
     title: nút Đi tới Essentials
+    actions:
+      - Đi tới Essentials
     component: EmptyNotice
     pick: "empty-state.choose.cause:not-mine"
     why: "Mã vẽ khác hàng này: thông báo có nút sang Essentials, còn hàng `not-mine` không cho hành động."
@@ -116,6 +137,7 @@ shapes:
     title: Có bài đang làm dở
     has:
       - title-counts
+      - next-button
       - resume-row
       - resume-button
       - patterns-title
@@ -125,6 +147,8 @@ shapes:
       - order-caption
       - readiness
       - grading
+    covers:
+      - bài dở trùng bài tiếp theo thì đầu trang không có nút
     data: practice/practice-catalog-resume
   first-visit:
     title: Lần đầu vào
@@ -143,6 +167,7 @@ shapes:
     title: Lọc không ra pattern nào
     has:
       - title-counts
+      - next-button
       - resume-row
       - resume-button
       - patterns-title

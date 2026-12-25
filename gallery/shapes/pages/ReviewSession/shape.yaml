@@ -35,14 +35,13 @@ parts:
       - Tốt
       - Dễ
     component: SurfaceCard
-    pick: ["card.choose.role:object", "select.choose.role:words", "text-field.choose.role:prose", "action-group.choose.kind:peers"]
+    pick: ["card.choose.role:object", "select.choose.role:words", "text-field.choose.role:prose", "action-group.choose.kind:peers", "markdown.choose.renderer:note", "button.choose.role:text"]
   tong-ket:
     title: Tổng kết phiên
-    shows: câu tổng kết, bốn con số theo mức và nút về Ôn tập
+    shows: câu tổng kết, bốn con số theo mức, nút Ôn thêm thẻ mới khi còn thẻ và nút Về Ôn tập
     why: hết thẻ thì nói đã làm được gì
     place: open
-    actions:
-      - Về Ôn tập
+    actions: [Ôn thêm thẻ mới, Về Ôn tập]
     component: Section
     pick: ["data-views.choose.view:figures", "button.choose.role:text"]
   khong-co-the:

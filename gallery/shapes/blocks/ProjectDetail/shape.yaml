@@ -8,21 +8,24 @@ purpose: "Người học muốn biết dự án của mình đã chứng minh đ
 parts:
   header:
     title: đường dẫn Dự án, tên dự án, nhãn trạng thái, công nghệ
+    actions:
+      - Dự án
     component: Page
     pick:
       - "page-header.choose.head:page"
       - "chip.choose.repeat:progress"
   sync-button:
     title: nút Cập nhật kết quả từ máy, chỉ có khi đã nối máy
+    actions:
+      - Cập nhật kết quả từ máy
     component: Button
     pick: "button.choose.role:text"
   milestones:
     title: "danh sách milestone, mỗi hàng bấm mở: tiến độ và trạng thái"
+    actions:
+      - Mở một milestone
     component: Section
-    pick:
-      - "list-table.choose.role:list"
-      - "chip.choose.repeat:progress"
-      - "state.choose.progress:share"
+    pick: ["list-table.choose.role:list", "chip.choose.repeat:progress", "state.choose.progress:count"]
   ci-attestation:
     title: "Kết quả đã nhận: lần chạy CI; thêm Kiểm tra từ server khi hàng đó không có lệnh để bấm ở dưới"
     was:
@@ -31,20 +34,24 @@ parts:
     pick: "section.choose.body:facts"
   repo-row:
     title: "hàng repo đã kết nối: nút Đổi, menu của hàng có Gỡ repo và hỏi lại"
+    actions:
+      - Kết nối repo
+      - Đổi repo
+      - Gỡ repo
     component: Section
-    pick:
-      - "list-table.choose.role:list"
-      - "menu.choose.placement:visible"
-      - "menu.choose.placement:overflow"
-      - "dialog-drawer.choose.role:confirm"
+    pick: ["list-table.choose.role:list", "menu.choose.placement:visible", "menu.choose.placement:overflow", "dialog-drawer.choose.role:confirm", "dialog-drawer.choose.role:short"]
   deploy-row:
     title: hàng địa chỉ đã triển khai, nút Đổi
+    actions:
+      - Đổi địa chỉ
     component: Section
     pick:
       - "list-table.choose.role:list"
       - "dialog-drawer.choose.role:short"
   probe-row:
     title: hàng kiểm tra từ server, nút Chạy kiểm tra
+    actions:
+      - Chạy kiểm tra
     component: Section
     pick:
       - "list-table.choose.role:list"
@@ -52,12 +59,17 @@ parts:
   machine-row:
     title: "hàng máy của bạn: đang nối, hoặc lần nối gần nhất kèm lệnh cần chạy, nút Quản lý máy; chưa
       có máy thì nút là Kết nối máy"
+    actions:
+      - Kết nối máy
+      - Quản lý máy
     component: Section
     pick:
       - "list-table.choose.role:list"
       - "menu.choose.placement:visible"
   secret-row:
     title: hàng bí mật CI, nút Đổi bí mật CI có hỏi lại
+    actions:
+      - Đổi bí mật CI
     component: Section
     pick:
       - "list-table.choose.role:list"
@@ -65,29 +77,37 @@ parts:
       - "dialog-drawer.choose.role:confirm"
   folds:
     title: "hàng đóng: probe (khi đã chạy), lần chạy, kinh nghiệm, đường đi bằng chứng, thư mục starci/"
+    actions:
+      - Xem kinh nghiệm
     component: Accordion
     pick: "section.choose.body:support"
   proof-alert:
     title: "cảnh báo bằng chứng chưa đạt, một nút: Chạy kiểm tra (probe đỏ) hoặc Mở milestone đang làm"
+    actions:
+      - Chạy kiểm tra
+      - Mở milestone đang làm
     component: Alert
     pick: "toast-alert.choose.owner:wrong"
   connect-steps:
     title: bốn bước nối repo xếp dọc, bước Repo mang nút Kết nối repo, và câu về token OIDC
+    actions:
+      - Kết nối repo
     component: Stepper
     pick: "state.choose.progress:process"
   new-secret:
     title: tiêu đề Bí mật cũ đã hết dùng được, lời dặn chép ngay và nơi lưu, ô bí mật che chữ có nút sao
       chép
+    actions:
+      - Sao chép bí mật
     component: CopyField
     pick:
       - "text-field.choose.role:secret"
       - "toast-alert.choose.owner:wrong"
-    why: "Hàng `wrong` dùng tone `cautionary` hoặc `negative`; Alert ở đây là `informative`."
   refused-command:
-    title: cảnh báo lệnh vừa bấm không được nhận
-    component: Alert
+    title: "thông báo lệnh vừa bấm không được nhận"
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác: lời từ chối đứng thành Alert, không phải Toast."
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
 shapes:
   connected:
     title: Đang chứng minh
@@ -118,6 +138,7 @@ shapes:
       - ci-attestation
       - repo-row
       - deploy-row
+      - probe-row
       - machine-row
       - secret-row
       - folds

@@ -1,7 +1,6 @@
 "use client"
 
 import { useLocale, useTranslations } from "next-intl"
-import { useState } from "react"
 import { mapSlot, slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import {
     useMutateAddReviewDeckSwr,
@@ -10,6 +9,7 @@ import {
     useQueryReviewTodaySwr,
 } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
+import { useRefusalToast } from "@/modules/toast"
 import { useTrackTitle } from "./useTrackTitle"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot, SlotLabels } from "@/modules/types"
@@ -45,8 +45,7 @@ export type ReviewDeckLabels = Readonly<
         | "backToDecks"
         | "removeText"
         | "remove"
-        | "errorText"
-        | "failed",
+        | "errorText",
         string
     >
 >
@@ -69,10 +68,9 @@ type ReviewDeckScreenProps = {
     readonly rootHref: string
     readonly decksHref: string
     readonly isRemoving: boolean
-    readonly isFailed: boolean
 }
 
-/** The deck screen: the deck, its commands and where a change stands. */
+/** The deck screen: the deck and its commands. */
 export type ReviewDeckScreen = {
     readonly props: ReviewDeckScreenProps
     readonly on: ReviewDeckScreenOn
@@ -138,7 +136,7 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
     const today = useQueryReviewTodaySwr(locale)
     const adder = useMutateAddReviewDeckSwr()
     const remover = useMutateRemoveReviewDeckSwr()
-    const [isFailed, setIsFailed] = useState(false)
+    const refuse = useRefusalToast()
     useDocumentTitle(read.data?.deck.title)
     const difficulties: Readonly<Record<string, string>> = {
         easy: word("easy"),
@@ -147,8 +145,7 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
     }
     const isAdded = read.data?.deck.added === true
     const settle = (work: Promise<unknown>): void => {
-        setIsFailed(false)
-        void work.then(() => Promise.all([read.mutate(), today.mutate()])).catch(() => setIsFailed(true))
+        void work.then(() => Promise.all([read.mutate(), today.mutate()])).catch(() => refuse({ title: t("failed") }))
     }
     let primary: ReviewDeckScreen["props"]["primary"] = { label: t("add"), add: true }
     if (adder.isMutating) primary = { label: t("adding"), isPending: true }
@@ -173,14 +170,12 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
                 removeText: t("removeText"),
                 remove: t("remove"),
                 errorText: t("errorText"),
-                failed: t("failed"),
             },
             primary,
             learnHref: APP_ROUTES.home,
             rootHref: APP_ROUTES.review,
             decksHref: APP_ROUTES.reviewDecks,
             isRemoving: remover.isMutating,
-            isFailed,
         },
         on: {
             retry: () => void read.mutate(),

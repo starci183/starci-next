@@ -17,7 +17,7 @@ parts:
     component: Button
     pick: "button.choose.role:text"
   device-list:
-    title: "Danh sách máy: tên, hệ điều hành, trạng thái, menu của hàng có Thu hồi"
+    title: "Danh sách máy: tên, hệ điều hành, trạng thái, menu của hàng có Thu hồi, câu chú thích số chỗ"
     actions:
       - Thu hồi
     component: Section
@@ -55,29 +55,34 @@ parts:
     actions:
       - Mở trang kết nối
     component: Section
-    pick: "none"
-    why: "Chưa có hàng cho một dòng đơn lẻ có một lối đi."
+    pick: "card.choose.role:line"
+  refused:
+    title: "lời chưa thu hồi được máy"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   devices:
     title: Có máy đã nối
     has:
       - title-devices
+      - device-limit
       - connect-button
       - device-list
-      - device-limit
       - connect-ai
       - connect-more
       - install-rows
+      - refused
     loading: true
     data: devices/devices-pair-devices
   revoking:
     title: Một máy đang được thu hồi
     has:
       - title-devices
+      - device-limit
       - connect-button
       - device-list
       - revoke-running
-      - device-limit
       - connect-ai
       - connect-more
       - install-rows

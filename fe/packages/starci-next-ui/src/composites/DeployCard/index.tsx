@@ -17,12 +17,10 @@ export const DeployCard = (props: DeployCardProps) => {
             fieldDescription={labels.deployedHint}
             value={props.fields.deployed}
             isSaving={props.busy.isSaving}
+            {...(props.fields.deployedProblem === undefined ? {} : { problem: props.fields.deployedProblem })}
             onValueChange={props.on.deployed}
             onCancel={() => props.on.deployed(view.deployedUrl)}
-            onSave={() => {
-                props.on.saveDeployed()
-                return true
-            }}
+            onSave={props.on.saveDeployed}
         />
     )
 }

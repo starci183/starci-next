@@ -3,12 +3,7 @@ import { KnowledgeLanes } from "@starci/grammar/core/ext/graph"
 import { ArtImage } from "../../leaves/Art"
 import { itemOf } from "./items"
 import { Unlisted } from "./Unlisted"
-import type {
-    CourseCatalogGroupView,
-    CourseCatalogLabels,
-    CourseCatalogRoadmapView,
-    CourseCatalogTab,
-} from "./types"
+import type { CourseCatalogGroupView, CourseCatalogLabels, CourseCatalogRoadmapView, CourseCatalogTab } from "./types"
 
 export type {
     CourseCatalogGroupArt,
@@ -105,6 +100,7 @@ const LessonGroups = (props: LessonGroupsProps) => {
             {isLoading || coming === 0 || searching ? null : (
                 <Section
                     kind="list"
+                    layout="settings"
                     ariaLabel={labels.moreOnMap(coming)}
                     empty={labels.lessonsEmpty}
                     items={[
@@ -112,7 +108,6 @@ const LessonGroups = (props: LessonGroupsProps) => {
                             id: "more-on-map",
                             title: labels.moreOnMap(coming),
                             action: { label: labels.seeMap, press: props.onShowMap, endArrow: true },
-                            actionPlacement: "end",
                         },
                     ]}
                 />

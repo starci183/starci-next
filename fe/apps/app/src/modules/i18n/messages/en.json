@@ -377,7 +377,6 @@
                 "lessonLine": "From lesson {lesson}",
                 "saveFailedTitle": "Could not save the grade",
                 "saveFailedBody": "The card is still here and has not moved on. Try again.",
-                "retry": "Try again",
                 "conflictTitle": "You graded this card on another device",
                 "conflictBody": "Reload the card to grade it on the latest schedule.",
                 "reload": "Reload card",
@@ -771,7 +770,6 @@
                 "goalLabel": "Study days per week",
                 "goalSave": "Save goal",
                 "goalCancel": "Cancel",
-                "goalSaved": "Weekly goal saved.",
                 "goalInvalid": "The goal must be 2 to 7 days.",
                 "goalFailed": "The goal was not saved, try again.",
                 "weekdays": {
@@ -1581,7 +1579,6 @@
             "copiedLink": "Copied",
             "claims": {
                 "action": "Claim experience",
-                "retry": "Try again",
                 "failed": "This experience could not be claimed."
             },
             "claimText": "{accepted, plural, one {# problem} other {# problems}} Accepted, experience not claimed yet",
@@ -1959,6 +1956,8 @@
                 "filterAll": "All",
                 "filterOpen": "Not green",
                 "casesEmpty": "This stage has no cases yet",
+                "casesAllGreen": "No case is left that is not green",
+                "showAllCases": "Show all cases",
                 "ranAt": "Last run {when}",
                 "logTitle": "Latest e2e run of the stage",
                 "stepsTitle": "Step by step",
@@ -1972,6 +1971,7 @@
                 "repoField": "GitHub repo",
                 "repoPlaceholder": "owner/repo-name",
                 "repoBind": "Connect repo",
+                "repoRefused": "The repository could not be connected. Try again later.",
                 "repoFailed": "Could not connect this repo. Check the name looks like owner/repo.",
                 "repoMissing": "Enter the GitHub repo as owner/repo before you connect it.",
                 "repoAudienceLabel": "Workflow audience",
@@ -2837,8 +2837,7 @@
                 "premiumText": "The hints are part of the lab and open with Premium.",
                 "premiumAction": "See Premium",
                 "otherTitle": "The hint could not be opened",
-                "otherText": "Try again in a few minutes.",
-                "dismiss": "Close"
+                "otherText": "Try again in a few minutes."
             },
             "error": {
                 "text": "The lab could not be loaded. Try again."

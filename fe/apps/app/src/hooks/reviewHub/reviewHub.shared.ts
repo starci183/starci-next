@@ -169,7 +169,6 @@ export const reviewHubLabelsOf = (t: HubTranslator): ReviewTodayLabels => ({
     dialogOtherLabel: t("dialogOtherLabel"),
     goalOptionsLabel: t("goalOptionsLabel"),
     errorText: t("errorText"),
-    saveFailed: t("saveFailed"),
     recallError: t("recallError"),
 })
 

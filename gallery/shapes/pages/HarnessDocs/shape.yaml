@@ -11,7 +11,7 @@ parts:
     why: Biết đang ở phần nào
     place: frame
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   list:
     title: Các bài và ô lọc
     why: Tìm và mở một bài; lọc không khớp thì danh sách vẫn giữ ô lọc

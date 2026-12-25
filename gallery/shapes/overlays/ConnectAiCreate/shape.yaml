@@ -23,6 +23,11 @@ parts:
       - Tạo mã
     component: Button
     pick: "action-group.choose.kind:decision"
+  refused:
+    title: "lời chưa tạo được mã"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   form:
     title: Đặt tên mã
@@ -30,6 +35,7 @@ shapes:
       - title-close
       - name-field
       - footer
+      - refused
     data: connect/connect-ai-create-form
 considered: []
 review:

@@ -3,6 +3,7 @@
 import type { ReviewerAdminOutcome } from "@starci-next/ui"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { useRefusalToast } from "@/modules/toast"
 import { failureCodeOf } from "./experience.shared"
 
 /** The refusal codes the reviewer forms word; any other refusal reads as a failed save. */
@@ -13,7 +14,7 @@ const ADMIN_REFUSALS: ReadonlySet<string> = new Set([
     "CAREER_STATE_CONFLICT",
 ])
 
-/** One reviewer write in flight: whether it runs, what the last one did, and the runner. */
+/** One reviewer write in flight: whether it runs, what the last accepted one did, and the runner. */
 export interface ReviewerWrite {
     readonly isWorking: boolean
     readonly outcome: ReviewerAdminOutcome | undefined
@@ -23,10 +24,11 @@ export interface ReviewerWrite {
     readonly clear: () => void
 }
 
-/** Runs one reviewer write at a time, reloads the reads after it, and words a refusal from its stable code. */
+/** Runs one reviewer write at a time, reloads the reads after it, and tells a refusal, worded from its stable code, in a toast. */
 export const useReviewerWrite = (reload: () => Promise<unknown>): ReviewerWrite => {
     const t = useTranslations("app.experience.queue")
     const [isWorking, setIsWorking] = useState(false)
+    const refuse = useRefusalToast()
     const [outcome, setOutcome] = useState<ReviewerAdminOutcome>()
     const run = async (write: () => Promise<unknown>, done: string): Promise<boolean> => {
         setIsWorking(true)
@@ -37,7 +39,8 @@ export const useReviewerWrite = (reload: () => Promise<unknown>): ReviewerWrite 
             return true
         } catch (error: unknown) {
             const code = failureCodeOf(error)
-            setOutcome({ text: t(`refusal.${ADMIN_REFUSALS.has(code) ? code : "other"}`), tone: "negative" })
+            setOutcome(undefined)
+            refuse({ title: t(`refusal.${ADMIN_REFUSALS.has(code) ? code : "other"}`) })
             return false
         } finally {
             setIsWorking(false)

@@ -17,10 +17,14 @@ parts:
     pick: "dialog-drawer.choose.role:confirm"
   cancel:
     title: nút Huỷ
+    actions:
+      - Huỷ
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
   confirm:
     title: nút Đổi bí mật
+    actions:
+      - Đổi bí mật
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
 shapes:

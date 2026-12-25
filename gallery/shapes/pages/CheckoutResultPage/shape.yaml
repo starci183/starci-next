@@ -21,7 +21,7 @@ parts:
     why: "Câu trả lời của máy chủ. Đơn hỏng hay hết hạn là Alert, không tìm thấy hoặc đã đăng xuất là EmptyNotice."
     place: open
     component: Alert
-    pick: ["toast-alert.choose.owner:wrong", "toast-alert.choose.owner:finished", "state.choose.progress:unknown"]
+    pick: ["toast-alert.choose.owner:wrong", "toast-alert.choose.owner:finished", "state.choose.progress:unknown", "empty-state.choose.cause:failed"]
   action:
     title: Nút đi tiếp
     shows: Mở Dự án, Thử lại, Tạo đơn mới hoặc Về trang Học; đơn đã xong hay không thành thì nút nằm
@@ -60,10 +60,6 @@ considered:
     chosen: true
     why: Đơn thất bại hay hết hạn là tin xấu trong dữ liệu đã đọc, không phải lỗi tải; nút đi tiếp đứng
       ngay dưới câu trạng thái.
-  - option: "Giữ bản cũ: thẻ có viền, ngăn kéo, trang riêng cho kết nối AI"
-    chosen: false
-    why: "Trái luật Grammar mới: thẻ trong khung, ngăn kéo thay hộp thoại, hai nơi cho cùng việc nối
-      công cụ"
   - option: Dựng đúng bản vẽ đã duyệt bằng thành phần Grammar
     chosen: true
     why: Không có thành phần riêng của ứng dụng lặp lại thứ Grammar đã có; chỗ Grammar chưa có được ghi

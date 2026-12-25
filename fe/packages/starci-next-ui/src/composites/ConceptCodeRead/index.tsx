@@ -29,6 +29,12 @@ type ConceptCodeReadPropsOn = {
     readonly close: () => void
 }
 
+/** The field of the editor the server refused, and why in words. */
+export type ConceptFieldProblem = {
+    readonly field: keyof ConceptDraftView
+    readonly words: string
+}
+
 /** What the editors need: the concept they belong to, which one is open, the draft and the commands. */
 type ConceptCodeReadProps = {
     readonly conceptId: string
@@ -37,8 +43,10 @@ type ConceptCodeReadProps = {
     readonly labels: ConceptCodeReadLabels
     readonly draft: ConceptDraftView
     readonly isBusy: boolean
-    /** The words of the last refusal of a command; empty for none. */
+    /** The words of a lasting refusal of a command; empty for none. */
     readonly issueWords: string
+    /** The field the server refused in the last send, and why; undefined for none. */
+    readonly problem: ConceptFieldProblem | undefined
     readonly on: ConceptCodeReadPropsOn
 }
 
@@ -57,6 +65,8 @@ type FieldProps = {
 /** One field of the concept's forms: a line, or a text area when it has rows. */
 const Field = (props: FieldProps) => {
     const help = props.description === undefined ? {} : { description: props.description }
+    const { problem } = props.props
+    const refused = problem?.field === props.field ? { isInvalid: true, errorMessage: problem.words } : {}
     return props.rows === undefined ? (
         <Input
             id={`${props.props.conceptId}-${props.field}`}
@@ -67,6 +77,7 @@ const Field = (props: FieldProps) => {
             isDisabled={props.props.isBusy}
             onValueChange={(value) => props.props.on.write(props.field, value)}
             {...help}
+            {...refused}
         />
     ) : (
         <Textarea
@@ -79,6 +90,7 @@ const Field = (props: FieldProps) => {
             isCode={props.isCode === true}
             onValueChange={(value) => props.props.on.write(props.field, value)}
             {...help}
+            {...refused}
         />
     )
 }
@@ -160,7 +172,7 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                 }
             >
                 <Form label={labels.explainTitle} onSubmit={() => props.on.explain()} isPending={props.isBusy}>
-                    <Field field="excerpt" label={labels.excerpt} rows={8} props={props} />
+                    <Field field="excerpt" label={labels.excerpt} rows={8} isCode props={props} />
                     <Field field="explanation" label={labels.explanation} rows={3} props={props} />
                     {issue}
                 </Form>

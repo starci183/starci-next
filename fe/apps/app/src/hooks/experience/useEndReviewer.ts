@@ -29,10 +29,12 @@ export const useEndReviewer = (input: EndReviewerInput): EndReviewer => {
     const [reviewerId, setReviewerId] = useState<string>()
     const close = (): void => setReviewerId(undefined)
     const end = async (id: string): Promise<void> => {
-        await write.run(
+        const isDone = await write.run(
             () => setReviewer.trigger({ reviewerId: id, parts: [], capacity: null, conflicts: [], end: true }),
             done,
         )
+        // A refused end keeps the question on screen.
+        if (!isDone) throw new Error("appointment end refused")
         close()
     }
     return {

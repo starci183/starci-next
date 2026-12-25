@@ -7,27 +7,44 @@ at: /profile/edit
 purpose: "Người học muốn đổi ảnh, tên hiển thị và lộ trình mục tiêu của mình, và quyết định người khác có xem được CV của mình không."
 parts:
   breadcrumb-title:
-    title: đường dẫn Hồ sơ, tên trang
+    title: "đường dẫn Hồ sơ, tên trang, dòng Thay đổi chưa lưu"
+    actions:
+      - "Hồ sơ"
     component: Page
     pick: "page-header.choose.head:page"
   cancel-save:
     title: nút Huỷ và nút Lưu thay đổi
+    actions:
+      - "Huỷ"
+      - "Lưu thay đổi"
     component: Button
     pick: "action-group.choose.kind:decision"
   avatar-image:
-    title: khung ảnh (bấm hoặc thả ảnh khác), lời dặn định dạng và ảnh được lưu ngay, nút Xoá ảnh
+    title: "tiêu đề Ảnh đại diện, khung ảnh (bấm hoặc thả ảnh khác), lời dặn định dạng và ảnh được lưu ngay, nút Xoá ảnh"
+    actions:
+      - "Chọn ảnh"
+      - "Xoá ảnh"
     component: FileDropzone
     pick: ["upload.choose.role:image", "button.choose.role:text"]
   name-goal:
-    title: tên hiển thị và lộ trình mục tiêu
+    title: "tiêu đề Danh tính, tên hiển thị và lộ trình mục tiêu"
+    actions:
+      - "Đổi tên"
+      - "Chọn lộ trình"
     component: Form
     pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "select.choose.role:select"]
   cv-link-row:
     title: hàng Liên kết CV đóng, ghi rõ công khai hay riêng tư
+    actions:
+      - "Mở Liên kết CV"
+      - "Sao chép"
+      - "Bật hoặc tắt"
     component: Accordion
     pick: ["section.choose.body:support", "text-field.choose.role:copy", "select.choose.role:switch"]
   avatar-empty:
-    title: khung ảnh trống (bấm hoặc thả ảnh), lời dặn định dạng và ảnh được lưu ngay
+    title: "tiêu đề Ảnh đại diện, khung ảnh trống (bấm hoặc thả ảnh), lời dặn định dạng và ảnh được lưu ngay"
+    actions:
+      - "Chọn ảnh"
     component: FileDropzone
     pick: "upload.choose.role:image"
 shapes:

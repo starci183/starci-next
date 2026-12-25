@@ -10,8 +10,14 @@ parts:
     title: tiêu đề
     component: Dialog
     pick: "dialog-drawer.choose.role:short"
+  close:
+    title: nút đóng ở góc
+    actions: [Đóng]
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   reviewer-select:
     title: ô chọn người duyệt
+    actions: [Chọn người duyệt]
     component: Select
     pick: "select.choose.role:select"
   hint:
@@ -20,10 +26,12 @@ parts:
     pick: "select.choose.role:select"
   cancel:
     title: nút Huỷ
+    actions: [Huỷ]
     component: Button
     pick: "action-group.choose.kind:decision"
   assign:
     title: nút Giao
+    actions: [Giao]
     component: Button
     pick: "action-group.choose.kind:decision"
 shapes:
@@ -31,6 +39,7 @@ shapes:
     title: Chọn người nhận
     has:
       - title
+      - close
       - reviewer-select
       - hint
       - cancel

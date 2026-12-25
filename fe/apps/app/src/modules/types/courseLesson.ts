@@ -27,7 +27,7 @@ export type CourseLessonTab = "intro" | "setup" | "architecture" | "happy" | "un
 /** Optional action button on a lesson notice banner. */
 export interface CourseNoticeAction {
     readonly label: string
-    readonly page: CourseLessonTab | undefined
+    readonly page: CourseLessonTab
     readonly caseId: string | undefined
 }
 
@@ -35,8 +35,7 @@ export interface CourseNoticeAction {
 export interface CourseLessonNoticeView {
     readonly title: string
     readonly text: string
-    readonly action: CourseNoticeAction | undefined
-    readonly isPlans: boolean
+    readonly action: CourseNoticeAction
 }
 
 /** Next-page navigation descriptor in the lesson header. */
@@ -64,7 +63,6 @@ export interface CourseLessonScreenView {
     /** The submit page of a lesson that passed: what comes next is another lesson. */
     readonly isDone: boolean
     readonly missing: CourseLessonNoticeView | undefined
-    readonly hintNotice: CourseLessonNoticeView | undefined
     readonly intro: CourseIntroView
     readonly introLab: CourseIntroLabView
     readonly loop: CourseCaseLoopView
@@ -86,7 +84,6 @@ export interface CourseLessonLabels {
     readonly pages: Readonly<Record<CourseLessonTab, string>>
     readonly pageTabs: ReadonlyArray<CourseLessonTabTab>
     readonly upgrade: string
-    readonly dismiss: string
     readonly nextLesson: string
     readonly intro: CourseIntroLabels
     readonly pattern: CoursePatternLabels
@@ -106,6 +103,8 @@ export interface CourseLessonData {
     readonly errorText: string
     readonly labels: CourseLessonLabels
     readonly catalogHref: string
+    /** The address of another page of this lesson. */
+    readonly pageHref: (page: CourseLessonTab) => string
     readonly plansHref: string
     readonly isGuest: boolean
     readonly signInHref: string
@@ -120,7 +119,6 @@ export interface CourseLessonHandlers {
     readonly openHint: (caseId: string, level: number) => void
     readonly openSolution: (caseId: string) => void
     readonly predict: (caseId: string, optionId: string | null) => void
-    readonly dismissHint: () => void
     readonly openPlans: () => void
     readonly lab: CourseLessonLabHandlers
 }
@@ -131,15 +129,10 @@ export interface CourseLessonBaseProps {
     readonly on: CourseLessonHandlers
 }
 
-/** The one way out a page notice offers: the plans, the page it names, or else putting the notice away. */
+/** The one way out a page notice offers: the page it names. */
 export const noticeActionOf = (notice: CourseLessonNoticeView, base: CourseLessonBaseProps): AlertAction => {
-    const { action } = notice
-    if (action !== undefined && notice.isPlans) return { label: action.label, href: base.props.plansHref }
-    const { page } = action ?? { page: undefined }
-    if (action !== undefined && page !== undefined) {
-        return { label: action.label, onAction: () => base.on.openPage(page, action.caseId) }
-    }
-    return { label: base.props.labels.dismiss, onAction: base.on.dismissHint }
+    const { label, page, caseId } = notice.action
+    return { label, onAction: () => base.on.openPage(page, caseId) }
 }
 
 /**

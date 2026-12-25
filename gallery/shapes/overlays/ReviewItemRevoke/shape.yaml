@@ -12,10 +12,12 @@ parts:
     pick: "dialog-drawer.choose.role:confirm"
   revoke:
     title: nút Thu hồi dòng CV
+    actions: [Thu hồi dòng CV]
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
   keep:
     title: nút Giữ dòng CV
+    actions: [Giữ dòng CV]
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
 shapes:
@@ -23,8 +25,8 @@ shapes:
     title: Hỏi trước khi thu hồi dòng CV
     has:
       - question
-      - revoke
       - keep
+      - revoke
     data: career/review-item-revoke-confirm
     at: /review-queue/abc
 considered: []

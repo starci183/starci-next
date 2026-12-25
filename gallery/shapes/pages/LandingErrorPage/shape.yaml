@@ -9,13 +9,13 @@ parts:
   thanh-tren:
     title: Thanh trên
     shows: Thanh trên
-    why: "Khung chung của trang giới thiệu: thương hiệu, đổi ngôn ngữ và đường vào ứng dụng. Ba mảnh, mỗi mảnh một hàng chọn. Chính thanh và tên sản phẩm không có hàng nào (thanh không có mục liên kết nên sidebar.choose.places:site-links không đúng)."
+    why: "Khung chung của trang giới thiệu: thương hiệu, đổi ngôn ngữ và đường vào ứng dụng."
     place: frame
     actions:
       - Đổi ngôn ngữ
       - Đăng nhập
     component: TopBar
-    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text"]
+    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text", "pane-grid.choose.frame:shell", "identity-mark.choose.role:brand"]
   hinh-500:
     title: Hình 500
     shows: Hình 500

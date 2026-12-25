@@ -29,17 +29,17 @@ parts:
     component: ShareTargets
     pick: "button.choose.role:share"
   preview:
-    title: Khung ảnh xem trước
+    title: "Khung ảnh xem trước, tên miền và tiêu đề của liên kết"
     component: Image
-    pick: "image.choose.element:content"
+    pick: ["image.choose.element:content", "text.choose.role:copy"]
 shapes:
   share:
     title: Bảng chia sẻ
     has:
       - title-close
-      - link
-      - targets
       - preview
+      - targets
+      - link
     at: /cv/an
     data: cv/public-cv-share-share
 considered: []

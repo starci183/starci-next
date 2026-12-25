@@ -48,6 +48,11 @@ parts:
     title: nút Đăng nhập
     component: Button
     pick: "button.choose.role:text"
+  loi-tu-choi:
+    title: "lời chưa đặt được mật khẩu hoặc chưa gửi được liên kết mới"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   form:
     title: Đặt mật khẩu mới
@@ -58,6 +63,7 @@ shapes:
       - o-nhap-lai
       - nut-hien-hai-o
       - nut-dat-mat-khau
+      - loi-tu-choi
     covers:
       - lỗi từng ô
       - chưa thực hiện được lúc này
@@ -71,6 +77,7 @@ shapes:
       - loi-giai-het-han
       - xin-lien-ket-moi
       - nut-dang-nhap
+      - loi-tu-choi
     covers:
       - liên kết đã dùng
       - hết hạn

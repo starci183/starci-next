@@ -16,10 +16,12 @@ parts:
     component: Page
     pick: "tabs.choose.role:panels"
     why: "Hai tab do Page vẽ từ `header.tabs`."
+    actions: ["Bài học", "Bản đồ"]
   search:
     title: ô tìm khái niệm hoặc bài học
     component: SearchField
     pick: "command-palette.choose.search:page"
+    actions: ["Tìm khái niệm hoặc bài học"]
   group-heads:
     title: mỗi cụm một tiêu đề kèm số bài, chữ Miễn phí hoặc Premium
     component: Section
@@ -29,6 +31,7 @@ parts:
     title: hàng bài mở được (số thứ tự, trạng thái học, số ca)
     component: Section
     pick: "list-table.choose.role:list"
+    actions: ["Mở một bài"]
   coming-rows:
     title: hàng bài chưa viết mang số thứ tự và nhãn Sắp có
     component: Section
@@ -37,7 +40,8 @@ parts:
   coming-count:
     title: dòng số khái niệm sắp có kèm nút Xem trên bản đồ
     component: Section
-    pick: ["list-table.choose.role:list", "menu.choose.placement:visible"]
+    pick: "card.choose.role:line"
+    actions: ["Xem trên bản đồ"]
   search-clearable:
     title: ô tìm kèm nút xoá chữ
     component: SearchField
@@ -52,15 +56,18 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:filtered"
     why: "Nút do EmptyNotice vẽ từ `actionLabel`."
+    actions: ["Xóa tìm kiếm"]
   only-ready:
     title: công tắc Tất cả, Chỉ bài có sẵn
     component: KnowledgeLanes
     pick: "graph.choose.map:lanes"
     why: "Công tắc là hai tab dạng pill do KnowledgeLanes tự vẽ từ `words`."
+    actions: ["Chỉ bài có sẵn"]
   map:
     title: "bản đồ: mỗi cụm một hàng, số bài có sẵn, khái niệm chạm được"
     component: KnowledgeLanes
     pick: "graph.choose.map:lanes"
+    actions: ["Vào bài"]
   map-hint:
     title: dòng hướng dẫn chạm một khái niệm
     component: KnowledgeLanes
@@ -80,6 +87,7 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:not-mine"
     why: "Mã vẽ khác hàng này: khoá do người khác đăng thì không có nút, mã đặt nút Về trang Học trong EmptyNotice."
+    actions: ["Về trang Học"]
   lock-glyph:
     title: biểu tượng khoá
     component: EmptyNotice
@@ -94,6 +102,7 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
     why: "Nút do EmptyNotice vẽ từ `actionLabel`."
+    actions: ["Đăng nhập"]
   tranh-cum:
     title: "tranh đứng cạnh mỗi cụm bài"
     component: ArtImage

@@ -18,10 +18,12 @@ parts:
     title: nút Giữ mã
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
+    actions: ["Giữ mã"]
   revoke-token:
     title: nút đỏ Thu hồi mã
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
+    actions: ["Thu hồi mã"]
 shapes:
   confirm:
     title: Hỏi trước khi thu hồi

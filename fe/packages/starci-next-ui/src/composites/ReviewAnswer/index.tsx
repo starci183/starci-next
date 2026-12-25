@@ -1,4 +1,4 @@
-import { Alert, Button, Cluster, Stack, Sublabel, Text } from "@starci/grammar/common"
+import { Button, Cluster, Stack, Sublabel, Text } from "@starci/grammar/common"
 import { RichMarkdown } from "../RichMarkdown"
 import type { ReviewBackView, ReviewItemCommands, ReviewItemScreen, ReviewSessionLabels } from "../ReviewItemCard/types"
 
@@ -7,7 +7,7 @@ type ReviewAnswerProps = {
     readonly item: ReviewItemScreen
     readonly back: ReviewBackView
     readonly labels: ReviewSessionLabels
-    readonly on: Pick<ReviewItemCommands, "grade" | "retry">
+    readonly on: Pick<ReviewItemCommands, "grade">
 }
 
 /** The revealed answer: what the learner remembered next to it, then the four grades, each with its next interval right under it. */
@@ -47,14 +47,6 @@ export const ReviewAnswer = (props: ReviewAnswerProps) => {
                     </Stack>
                 ))}
             </Cluster>
-            {props.item.isGradeFailed ? (
-                <Alert
-                    tone="negative"
-                    title={props.labels.saveFailedTitle}
-                    description={props.labels.saveFailedBody}
-                    action={{ label: props.labels.retry, onAction: props.on.retry }}
-                />
-            ) : null}
             {props.labels.shortcuts === "" ? null : <Text role="caption">{props.labels.shortcuts}</Text>}
         </Stack>
     )

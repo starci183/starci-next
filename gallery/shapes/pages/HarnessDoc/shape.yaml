@@ -15,6 +15,7 @@ parts:
       - s1
     component: Page
     pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
+    actions: ["Chuyển tab"]
   nav:
     title: Danh sách bài
     why: "Cột chọn. Mã vẽ khác: cột chọn là Section danh sách có `isCurrent` trong DocsFrame, không phải ListBox."

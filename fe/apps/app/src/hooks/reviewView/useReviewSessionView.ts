@@ -85,7 +85,6 @@ export const useReviewSessionView = (): ReviewSessionViewState => {
         retry: () => {
             if (card.item.error !== undefined) void card.item.mutate()
             else if (session.today.error !== undefined) void session.today.mutate()
-            else card.gradeAction.retry()
         },
     }
 }

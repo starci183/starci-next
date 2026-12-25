@@ -162,7 +162,7 @@ const CreateDialog = (props: ConnectAiBaseProps) => {
                 placeholder={view.labels.namePlaceholder}
                 value={view.name}
                 onValueChange={props.on.changeName}
-                {...(view.isNameMissing ? { errorMessage: view.labels.createNeedsName } : {})}
+                {...(view.nameProblem === undefined ? {} : { errorMessage: view.nameProblem })}
             />
         </Dialog>
     )
@@ -175,6 +175,7 @@ const RevokeDialog = (props: ConnectAiBaseProps) => {
         <AlertDialog
             title={view.revokeTitle}
             description={view.labels.revokeText}
+            tone="negative"
             confirmLabel={view.labels.revokeConfirm}
             cancelLabel={view.labels.revokeKeep}
             isOpen={view.isRevokeOpen}

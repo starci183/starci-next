@@ -1,6 +1,5 @@
 import {
     Accordion,
-    Badge,
     Button,
     Dialog,
     EmptyNotice,
@@ -89,26 +88,23 @@ const Queue = (props: PieceProps) => {
 
 /** The first visit: how review works, and the one choice that is worth making before the first deck. */
 const First = (props: FirstProps) => {
-    const { labels, goalOptions, goalChoice, isGoalFailed } = props.screen.props
+    const { labels, goalOptions, goalChoice } = props.screen.props
     return (
         <Stack gap="region">
             <Section title={labels.howTitle} headingLevel={2} isLoading={props.isLoading}>
                 <Text as="p">{labels.howBody}</Text>
             </Section>
             <Section title={labels.goalFirstTitle} headingLevel={2} isLoading={props.isLoading}>
-                <Stack gap="inline">
-                    <RadioGroup
-                        label={labels.goalOptionsLabel}
-                        description={labels.goalFirstNote}
-                        orientation="horizontal"
-                        options={goalOptions
-                            .filter((option) => option.id !== "other")
-                            .map((option) => ({ value: option.id, label: option.label }))}
-                        value={goalChoice}
-                        onValueChange={props.screen.on.quickGoal}
-                    />
-                    {isGoalFailed ? <Badge tone="danger">{labels.saveFailed}</Badge> : null}
-                </Stack>
+                <RadioGroup
+                    label={labels.goalOptionsLabel}
+                    description={labels.goalFirstNote}
+                    orientation="horizontal"
+                    options={goalOptions
+                        .filter((option) => option.id !== "other")
+                        .map((option) => ({ value: option.id, label: option.label }))}
+                    value={goalChoice}
+                    onValueChange={props.screen.on.quickGoal}
+                />
             </Section>
         </Stack>
     )
@@ -193,7 +189,7 @@ const Recall = (props: PieceProps) => {
 const GOAL_FORM_ID = "review-goal-form"
 
 const GoalDialog = (props: ReviewTodayBaseProps) => {
-    const { labels, goalOptions, goalChoice, goalCustom, isGoalOpen, isGoalSaving, isGoalFailed } = props.props
+    const { labels, goalOptions, goalChoice, goalCustom, isGoalOpen, isGoalSaving } = props.props
     return (
         <Dialog
             title={labels.dialogTitle}
@@ -231,7 +227,6 @@ const GoalDialog = (props: ReviewTodayBaseProps) => {
                         onValueChange={props.on.setCustom}
                     />
                 ) : null}
-                {isGoalFailed ? <Badge tone="danger">{labels.saveFailed}</Badge> : null}
             </Form>
         </Dialog>
     )

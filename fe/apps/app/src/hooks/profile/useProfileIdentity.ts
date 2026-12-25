@@ -20,11 +20,13 @@ export type ProfileIdentity = {
     /** The name being typed, or undefined while the learner has not touched the field (the saved name shows). */
     readonly draft: string | undefined
     readonly setDraft: (value: string) => void
-    readonly saveName: () => Promise<boolean>
+    /** Answers "none" once saved (or with nothing to save), else why the server refused. */
+    readonly saveName: () => Promise<ProfileIssue>
     readonly isSaving: boolean
     readonly isSaved: boolean
     readonly uploadAvatar: (file: File) => void
-    readonly removeAvatar: () => void
+    /** Rejects when the removal is refused; the caller tells why. */
+    readonly removeAvatar: () => Promise<void>
     readonly isUploading: boolean
     readonly isRemoving: boolean
     readonly issue: ProfileIssue
@@ -49,18 +51,20 @@ export const useProfileIdentity = (locale: string): ProfileIdentity => {
     const keep = async (profile: MyProfile): Promise<void> => {
         await read.mutate(profile, { revalidate: false })
     }
-    const saveName = async (): Promise<boolean> => {
-        if (draft === undefined) return true
+    const saveName = async (): Promise<ProfileIssue> => {
+        if (draft === undefined) return "none"
         setIssue("none")
         setIsSaved(false)
         try {
             await keep(await namer.trigger({ displayName: draft.trim() === "" ? null : draft, locale }))
             setDraft(undefined)
             setIsSaved(true)
-            return true
+            return "none"
         } catch (error) {
-            setIssue(profileIssueOf(error))
-            return false
+            // Only a refused name is about a field and stays on the page; any other refusal is the caller's to tell.
+            const refused = profileIssueOf(error)
+            if (refused === "name") setIssue(refused)
+            return refused
         }
     }
     const sendAvatar = async (file: File): Promise<void> => {
@@ -88,24 +92,21 @@ export const useProfileIdentity = (locale: string): ProfileIdentity => {
     }
     const removeAvatar = async (): Promise<void> => {
         setIssue("none")
-        try {
-            await keep(await remover.trigger({ locale }))
-        } catch (error) {
-            setIssue(profileIssueOf(error))
-        }
+        await keep(await remover.trigger({ locale }))
     }
     return {
         read,
         draft,
         setDraft: (value) => {
             setIsSaved(false)
+            setIssue((before) => (before === "name" ? "none" : before))
             setDraft(value)
         },
         saveName,
         isSaving: namer.isMutating,
         isSaved,
         uploadAvatar: (file) => void uploadAvatar(file),
-        removeAvatar: () => void removeAvatar(),
+        removeAvatar,
         isUploading,
         isRemoving: remover.isMutating,
         issue,

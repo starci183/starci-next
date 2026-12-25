@@ -72,7 +72,7 @@ parts:
     pick: "list-table.choose.role:list"
   editor:
     title: Sửa dòng CV
-    shows: Hai ô dòng CV (Việt, Anh), điểm AI, lời thầy; Gửi thầy duyệt đóng hộp thoại rồi hỏi xác nhận.
+    shows: Hai ô dòng CV (Việt, Anh), nguồn, tên mục và điểm AI, lời thầy khi bị trả; Gửi thầy duyệt gửi ngay, hộp thoại đóng khi đã gửi được, bị từ chối thì còn nguyên chữ đã gõ.
     why: Mở khi chọn một việc; hai ô chữ không đứng sẵn trên trang.
     place: dialog
     actions:

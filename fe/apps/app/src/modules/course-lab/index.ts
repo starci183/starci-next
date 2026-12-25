@@ -8,12 +8,6 @@ export {
     placeholderBodyOf,
     stateOf,
 } from "./lab"
-export type {
-    CourseLabCaseResult,
-    CourseLabFaulty,
-    CourseLabRead,
-    CourseLabStage,
-    CourseLabState,
-} from "./lab"
-export { labNoticeOf } from "./notice"
+export type { CourseLabCaseResult, CourseLabFaulty, CourseLabRead, CourseLabStage, CourseLabState } from "./lab"
+export { labNoticeOf, noticeOfFailure } from "./notice"
 export type { CourseLabNotices, CourseLabWords } from "./words"

@@ -16,10 +16,10 @@ parts:
     pick: "page-header.choose.head:page"
     why: "Câu do Page vẽ từ `header.meta`."
   refused-alert:
-    title: Cảnh báo chưa bắt đầu được thanh toán
-    component: Alert
+    title: "thông báo chưa bắt đầu được thanh toán"
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác: lời từ chối ngay sau lần bấm của người học theo hàng toast, mã vẽ Alert ở đầu thân trang."
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
   term-alert:
     title: Thông báo đang là Premium, mua thêm cộng tiếp
     component: Alert
@@ -30,7 +30,7 @@ parts:
     actions:
       - Chọn gói
     component: RadioGroup
-    pick: "select.choose.role:radio"
+    pick: ["select.choose.role:radio", "chip.choose.repeat:offer"]
   payment-terms:
     title: Cổng thanh toán, không tự gia hạn, tổng tiền, lời dặn
     component: DescriptionList
@@ -63,6 +63,8 @@ parts:
     pick: "list-table.choose.role:table"
   faq:
     title: Ba câu hỏi nhanh đóng
+    actions:
+      - Mở câu hỏi
     component: Accordion
     pick: "section.choose.body:support"
 shapes:

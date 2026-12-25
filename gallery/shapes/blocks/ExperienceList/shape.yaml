@@ -12,15 +12,18 @@ parts:
     pick: "page-header.choose.head:page"
   tab-trang-thai:
     title: tab trạng thái
+    actions: [Chọn trạng thái]
     component: Tabs
     pick: "tabs.choose.role:filter"
   loc-nguon:
     title: ô chọn nguồn, trong hàng lọc của danh sách cạnh tab trạng thái
+    actions: [Chọn nguồn]
     component: Select
     pick: "select.choose.role:select"
   viec-cho-ban:
     title: "mục Chờ bạn: mục bị trả (nút Sửa dòng CV và gửi lại, lời thầy), mục AI đã chấm (nút Gửi thầy
       duyệt), ba nhóm bài (nút Nhận kinh nghiệm)"
+    actions: [Sửa dòng CV và gửi lại, Gửi thầy duyệt, Nhận kinh nghiệm]
     component: Section
     pick:
       - "list-table.choose.role:list"
@@ -28,6 +31,7 @@ parts:
   kinh-nghiem-cua-ban:
     title: "mục Kinh nghiệm của bạn: hàng đã xác minh (người ký và ngày ký, mã xác minh trên dòng riêng,
       công tắc Hiện trên CV công khai, nút Sao chép liên kết), hàng chờ thầy duyệt"
+    actions: [Bật hoặc tắt công khai, Sao chép liên kết]
     component: Section
     pick:
       - "list-table.choose.role:list"
@@ -38,16 +42,17 @@ parts:
     pick: "empty-state.choose.cause:filtered"
   nut-xoa-loc:
     title: nút Xoá bộ lọc
+    actions: [Xoá bộ lọc]
     component: EmptyNotice
     pick: "empty-state.choose.cause:filtered"
     why: "EmptyNotice vẽ nút này từ `actionLabel`."
   loi-gioi-thieu:
     title: biểu tượng và lời giải thích
     component: EmptyNotice
-    pick: "empty-state.choose.cause:first-run"
-    why: "Mã vẽ khác hàng này: thông báo không có `scope=\"page\"` và không có nút; lối bắt đầu là các mục đứng dưới."
+    pick: "empty-state.choose.cause:several"
   nhom-bai-nhan-duoc:
     title: "mục Chờ bạn: ba nhóm bài đã Accepted, mỗi hàng nút Nhận kinh nghiệm"
+    actions: [Nhận kinh nghiệm]
     component: Section
     pick:
       - "list-table.choose.role:list"
@@ -57,13 +62,9 @@ parts:
     component: Section
     pick: "list-table.choose.role:list"
   nhom-bai-bi-tu-choi:
-    title: mục Chờ bạn có hàng nhóm bài kèm cảnh báo không nhận được và nút Thử lại
-    component: Section
-    pick:
-      - "list-table.choose.role:list"
-      - "menu.choose.placement:visible"
-      - "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác: lời từ chối là `Alert` nằm trong hàng, không phải toast."
+    title: thông báo nổi không nhận được kinh nghiệm
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
   loi-thay:
     title: lời thầy trả lại, đứng trong hàng của mục bị trả
     component: Alert
@@ -111,8 +112,10 @@ shapes:
       - dau-trang
       - tab-trang-thai
       - loc-nguon
+      - nhom-bai-nhan-duoc
       - nhom-bai-bi-tu-choi
       - kinh-nghiem-cua-ban
+    select: body
     data: career/experience-list-claim-refused
 considered: []
 review:

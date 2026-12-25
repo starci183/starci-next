@@ -14,6 +14,7 @@ parts:
     title: nút đóng X
     component: Dialog
     pick: "dialog-drawer.choose.role:short"
+    actions: ["Đóng"]
   code-field:
     title: ô mã 8 ký tự
     component: Input
@@ -22,6 +23,7 @@ parts:
     title: nút Huỷ
     component: Button
     pick: "action-group.choose.kind:decision"
+    actions: ["Huỷ"]
   code-filled:
     title: ô mã đã nhập
     component: Input
@@ -40,6 +42,7 @@ parts:
       - confirm-disabled
     component: Button
     pick: "action-group.choose.kind:decision"
+    actions: ["Xác nhận kết nối"]
   limit-alert:
     title: cảnh báo hết chỗ
     component: Alert
@@ -49,6 +52,12 @@ parts:
     title: nút Xem Premium
     component: Button
     pick: "action-group.choose.kind:decision"
+    actions: ["Xem Premium"]
+  refused:
+    title: "lời chưa nối được máy"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   enter-code:
     title: Nhập mã
@@ -67,10 +76,11 @@ shapes:
       - title
       - close
       - code-filled
-      - machine
       - check-note
+      - machine
       - cancel
       - confirm
+      - refused
     data: devices/devices-pair-connect-preview
   limit:
     title: Đủ số máy
@@ -79,8 +89,8 @@ shapes:
       - close
       - code-filled
       - machine
-      - cancel
       - limit-alert
+      - cancel
       - premium
     data: devices/devices-pair-connect-limit
 considered: []

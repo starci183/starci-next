@@ -14,6 +14,7 @@ parts:
     actions:
       - Chạy thử
       - Nộp bài
+      - Bài tiếp theo
       - Tab Đề bài
       - Tab Bài nộp
       - Tab Lời giải
@@ -31,6 +32,8 @@ parts:
       - s5
       - s6
       - s7
+    actions:
+      - Sao chép
     component: Markdown
     pick: ["markdown.choose.renderer:article", "lesson.choose.code:titled"]
   editor:
@@ -54,6 +57,40 @@ parts:
       - Mở gợi ý
     component: Accordion
     pick: "section.choose.body:support"
+  result:
+    title: "Kết quả chấm"
+    shows: "dải trên cùng: kết quả chạy thử hoặc bài nộp"
+    why: "kết quả phải đứng trên cùng"
+    place: open
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+  tests:
+    title: "Kết quả từng test"
+    shows: "dưới ô mã: từng test kèm thời gian và bộ nhớ"
+    why: "biết test nào trượt"
+    place: open
+    actions:
+      - Sao chép
+    component: Section
+    pick: "list-table.choose.role:list"
+  compile:
+    title: "Đầu ra trình biên dịch"
+    shows: "dưới ô mã: đầu ra của trình biên dịch"
+    why: "sửa lỗi biên dịch theo đúng lời của nó"
+    place: open
+    actions:
+      - Sao chép
+    component: CodeBlock
+    pick: "lesson.choose.code:titled"
+  accepted:
+    title: "Dải đạt"
+    shows: "dải đạt kèm nút Xem lời giải"
+    why: "Mã vẽ khác: một Alert trên đầu trang, không phải Badge trên chính bài."
+    place: open
+    actions:
+      - Xem lời giải
+    component: Alert
+    pick: "toast-alert.choose.owner:durable"
   tab-content:
     title: Nội dung tab Bài nộp hoặc Lời giải
     why: "chỉ hiện khi chọn một trong hai tab: danh sách lần nộp, hoặc lời giải mẫu; thay cả hai ô làm
@@ -62,6 +99,8 @@ parts:
     actions:
       - Viết bài nộp đầu tiên
       - Xem lời giải
+      - Xem thêm
+      - Sao chép
     component: Section
     pick: ["list-table.choose.role:timeline", "markdown.choose.renderer:article"]
   run-limit:
@@ -73,10 +112,10 @@ parts:
     pick: "toast-alert.choose.owner:wrong"
   refused:
     title: Gửi không được
-    shows: cảnh báo chưa chạy, nộp, mở gợi ý hoặc mở lời giải được
-    why: "Mã vẽ khác: lời từ chối đứng thành Alert, không phải Toast."
+    shows: "thông báo chưa chạy, nộp hoặc mở gợi ý được"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
     place: open
-    component: Alert
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
 shapes:
   workspace:
@@ -94,6 +133,36 @@ shapes:
     loading: true
     at: /practice/container-with-most-water
     data: practice/practice-solve-workspace
+  judged:
+    title: "Đã chấm"
+    has:
+      - header
+      - problem
+      - editor
+      - hints
+      - result
+      - tests
+    covers:
+      - đang chấm
+      - chạy thử hoặc bài nộp chưa đạt
+  will-not-compile:
+    title: "Lỗi biên dịch"
+    has:
+      - header
+      - problem
+      - editor
+      - hints
+      - result
+      - compile
+  accepted:
+    title: "Accepted"
+    has:
+      - header
+      - problem
+      - editor
+      - hints
+      - accepted
+      - tests
   column:
     title: "Tab Bài nộp hoặc Lời giải: một cột"
     has:

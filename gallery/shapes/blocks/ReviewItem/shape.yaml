@@ -24,10 +24,12 @@ parts:
     pick: "text-field.choose.role:prose"
   return:
     title: nút Trả lại kèm ghi chú, trong thẻ của mục
+    actions: [Trả lại kèm ghi chú]
     component: Button
     pick: "action-group.choose.kind:approval"
   verify:
     title: nút Xác minh, nút chính đứng sau cùng
+    actions: [Xác minh]
     component: Button
     pick: "action-group.choose.kind:approval"
   due-line:
@@ -36,6 +38,7 @@ parts:
     pick: "text.choose.role:copy"
   details:
     title: "ba hàng gập: tiêu chí, câu hỏi bảo vệ, lịch sử"
+    actions: [Mở hàng]
     component: Accordion
     pick: "section.choose.body:support"
   revoke-reason:
@@ -44,6 +47,7 @@ parts:
     pick: "text-field.choose.role:prose"
   revoke:
     title: nút Thu hồi dòng CV, hỏi lại trước khi làm
+    actions: [Thu hồi dòng CV]
     component: Button
     pick:
       - "button.choose.role:text"
@@ -58,6 +62,7 @@ parts:
     pick: "empty-state.choose.cause:failed"
   back-to-queue:
     title: nút Về hàng đợi
+    actions: [Về hàng đợi]
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
     why: "EmptyNotice vẽ nút này từ `actionLabel`."
@@ -67,6 +72,7 @@ parts:
     pick: "empty-state.choose.cause:failed"
   back-to-profile:
     title: nút Về hồ sơ
+    actions: [Về hồ sơ]
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
     why: "EmptyNotice vẽ nút này từ `actionLabel`."
@@ -80,12 +86,12 @@ shapes:
     has:
       - header
       - cv-card
+      - due-line
       - evidence-grade
       - note
       - return
       - verify
       - rules
-      - due-line
       - details
     loading: true
     at: /review-queue/abc

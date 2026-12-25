@@ -15,8 +15,8 @@ export type ReviewDecisionLabels = {
     readonly revokeKeep: string
 }
 
-/** What the last decision did, or why it was refused, with its tone. */
-export type ReviewOutcomeView = { readonly text: string; readonly tone: "affirmative" | "cautionary" | "negative" }
+/** What the last accepted decision did, with its tone. */
+export type ReviewOutcomeView = { readonly text: string; readonly tone: "affirmative" | "cautionary" }
 /** What the signer does in the panel. */
 export type ReviewPanelActions = {
     readonly editNote: (text: string) => void
@@ -25,7 +25,8 @@ export type ReviewPanelActions = {
     /** Asks before the revoke, once a reason is written; without one the reason field says so. */
     readonly askRevoke: () => void
     readonly cancelRevoke: () => void
-    readonly revoke: () => void
+    /** Rejects when the revoke is refused, so the question stays. */
+    readonly revoke: () => Promise<void>
 }
 
 /** The decision state of the panel: the note, whether a write runs and what the last one did. */
@@ -117,6 +118,8 @@ type ReviewDecisionCardProps = ReviewActionProps & {
 export const ReviewDecisionCard = (props: ReviewDecisionCardProps) => (
     <Stack gap="section">
         {props.isOpen ? <DecideAction labels={props.labels} decision={props.decision} on={props.on} /> : null}
-        {props.canRevoke ? <RevokeAction labels={props.labels} decision={props.decision} on={props.on} who={props.who} /> : null}
+        {props.canRevoke ? (
+            <RevokeAction labels={props.labels} decision={props.decision} on={props.on} who={props.who} />
+        ) : null}
     </Stack>
 )

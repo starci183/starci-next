@@ -31,7 +31,7 @@ parts:
     pick: "data-views.choose.view:figures"
   cv:
     title: CV đã xác minh
-    shows: "Liên kết CV công khai với công tắc; mỗi dòng một hàng (người ký, ngày, bằng chứng, đang hiện
+    shows: "Câu về ngưỡng giới thiệu, liên kết CV công khai với công tắc; mỗi dòng một hàng (người ký, ngày, bằng chứng, đang hiện
       hay không) kèm công tắc và nút sao chép liên kết xác minh. Chưa có dòng: chữ trên nền với biểu
       tượng Kinh nghiệm và một nút."
     why: "Thứ người khác sẽ thấy: liên kết CV và từng dòng đã ký, đổi được ngay tại chỗ."
@@ -47,7 +47,7 @@ parts:
       - Sao chép liên kết
       - Xem việc có thể làm
     component: Section
-    pick: ["list-table.choose.role:list", "text-field.choose.role:copy", "select.choose.role:switch", "empty-state.choose.cause:empty"]
+    pick: ["list-table.choose.role:list", "text-field.choose.role:copy", "select.choose.role:switch", "empty-state.choose.cause:empty", "page-header.choose.head:region"]
   account:
     title: Mục tiêu, máy và gói
     shows: "Ba hàng: lộ trình mục tiêu, máy đã nối, gói của bạn."
@@ -69,6 +69,13 @@ parts:
     to: profile/edit
     was:
       - s5
+  da-luu:
+    title: "Vừa lưu hồ sơ"
+    shows: "thông báo đã lưu hồ sơ ở đầu trang, sau khi sửa xong"
+    why: "Mã vẽ khác: việc vừa xong thì thông báo nổi nói, mã vẽ Alert đầu trang."
+    place: "open"
+    component: "Alert"
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   profile:
     title: Hồ sơ
@@ -77,6 +84,7 @@ shapes:
       - figures
       - cv
       - account
+      - da-luu
     loading: true
     data: profile/profile-page-profile
 considered:

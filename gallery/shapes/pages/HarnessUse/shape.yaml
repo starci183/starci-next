@@ -17,7 +17,7 @@ parts:
     was:
       - s1
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   tool:
     title: Công cụ bạn dùng
     why: Hai tên ngắn, nhận ra bằng logo; để nhỏ, không khung
@@ -25,7 +25,7 @@ parts:
     actions:
       - Chọn công cụ
     component: RadioGroup
-    pick: "select.choose.role:words"
+    pick: ["select.choose.role:words", "identity-mark.choose.logo:option"]
   doctor:
     title: Máy đã sẵn sàng chưa
     why: Họ mở trang vì câu này; kết quả và lệnh chạy lại là một phần. Hàng wrong chỉ nói về việc hỏng; khi máy đã sẵn sàng cùng Alert này báo tin tốt, chưa có hàng nào cho lời đó.
@@ -72,6 +72,14 @@ parts:
       - s4
     actions:
       - Mở trang Bẫy thử agent
+  also-failing:
+    title: Điều kiện khác chưa đạt
+    why: Mỗi điều kiện một dòng lý do và đường sang bài sửa, nếu có
+    place: open
+    actions:
+      - Xem cách sửa
+    component: DescriptionList
+    pick: "list-table.choose.role:list"
 shapes:
   use:
     title: Máy còn thiếu
@@ -82,6 +90,7 @@ shapes:
       - doctor-others
       - guides
       - trials
+      - also-failing
     covers:
       - chưa kiểm máy lần nào
     loading: true

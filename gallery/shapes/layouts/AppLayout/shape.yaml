@@ -10,48 +10,55 @@ parts:
   logo:
     title: Logo
     component: IdentityLockup
-    pick: "button.choose.role:media-destination"
-    why: "Thanh cần tên và dòng vai trò đứng cạnh logo, Link ảnh của Grammar chỉ mang một ảnh, nên giữ IdentityLockup bấm về trang chủ."
+    pick: "identity-mark.choose.role:brand"
+    why: "Mã vẽ khác: IdentityLockup không mang địa chỉ, về trang chủ bằng `onPress`; hàng này đòi Link mang logo và tên bằng Text."
+    actions: ["Về trang chủ"]
   name:
     title: Tên và dòng phụ
     component: IdentityLockup
-    pick: "none"
-    why: "Chưa có hàng cho tên của chính sản phẩm trên thanh của nó."
+    pick: "identity-mark.choose.role:brand"
+    why: "Mã vẽ khác: IdentityLockup không mang địa chỉ, về trang chủ bằng `onPress`; hàng này đòi Link mang logo và tên bằng Text."
   locale:
     title: Nút ngôn ngữ
     component: DropdownMenu
     pick: "menu.choose.placement:account"
+    actions: ["Chọn ngôn ngữ"]
   theme:
     title: Công tắc sáng tối
     component: Switch
     pick: "select.choose.role:switch"
+    actions: ["Đổi sáng tối"]
   avatar:
     title: Avatar mở menu tài khoản
     component: DropdownMenu
     pick: "menu.choose.placement:account"
+    actions: ["Mở menu tài khoản"]
   rail-toggle:
     title: Nút thu gọn hoặc mở rộng menu
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
     why: "Nút thu gọn là của chính Sidebar."
+    actions: ["Thu gọn hoặc mở rộng menu"]
   menu:
     title: Menu có chữ
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
+    actions: ["Mở một nơi"]
   body:
     title: Vùng thân trang
     component: WorkspaceShell
-    pick: "none"
-    why: "Chưa có hàng cho khung của ứng dụng hay trang."
+    pick: "pane-grid.choose.frame:shell"
   menu-rail:
     title: Menu chỉ có biểu tượng
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
+    actions: ["Mở một nơi"]
   menu-button:
     title: Nút Mở menu
     component: TopBar
-    pick: "none"
-    why: "Chưa có hàng cho menu ngăn kéo khi các nơi vừa một thanh."
+    pick: "bottom-nav.choose.compact:drawer"
+    why: "Mã vẽ ngăn kéo; năm nơi của một app học hằng ngày có thể hợp thanh dưới hơn, chờ chủ dự án chọn."
+    actions: ["Mở menu"]
 shapes:
   menu-open:
     title: Menu mở

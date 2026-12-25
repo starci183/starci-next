@@ -21,8 +21,7 @@ parts:
   vung-noi-dung:
     title: vùng nội dung của trang
     component: WorkspaceShell
-    pick: "none"
-    why: "Chưa có hàng cho khung của ứng dụng hay trang."
+    pick: "pane-grid.choose.frame:shell"
 shapes:
   public:
     title: Thanh trên và vùng nội dung

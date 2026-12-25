@@ -11,9 +11,10 @@ import {
     useSignedInGuard,
     type AuthMode,
     type AuthState,
+    type Translator,
     type SocialProvider,
 } from "@/hooks/auth"
-import { fieldErrorsOf, noticeOf, type Translator } from "@/hooks/authNotices"
+import { fieldErrorsOf, noticeOf } from "@/hooks/authNotices"
 import { githubSignInEnabled, googleSignInEnabled } from "@/modules/config"
 import { useSignInModalStore } from "@/hooks/zustand/signInModal"
 import { AuthPanelBase, type AuthPanelBaseProps, type AuthPanelShape, type AuthSubtitleSegment } from "./component"

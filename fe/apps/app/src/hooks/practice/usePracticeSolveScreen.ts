@@ -43,10 +43,9 @@ export type PracticeSolveState = {
     readonly languages: ReadonlyArray<PracticeSolveStateLanguagesItem>
     readonly language: string
     readonly code: string
-    readonly issue: PracticeIssue
+    readonly issue: Exclude<PracticeIssue, "other">
     readonly result: PracticeResultState
     readonly hints: ReadonlyArray<PracticeHintItem>
-    readonly hintIssue: PracticeIssue
     readonly isBusy: boolean
     readonly isRevealingHint: boolean
     readonly tab: PracticeSolveTab
@@ -101,7 +100,10 @@ const submissionsStateOf = (
 /** The sample solution as the page shows it: the text, whether it counted, and its confirm step. */
 const solutionStateOf = (
     answer: SolutionReveal,
-): Pick<PracticeSolveState, "solution" | "isSolutionCounted" | "isSolutionPending" | "isSolutionFailed" | "isConfirmOpen"> => ({
+): Pick<
+    PracticeSolveState,
+    "solution" | "isSolutionCounted" | "isSolutionPending" | "isSolutionFailed" | "isConfirmOpen"
+> => ({
     solution: answer.solution,
     isSolutionCounted: answer.isCounted,
     isSolutionPending: answer.isPending,
@@ -153,7 +155,6 @@ export const usePracticeSolveScreen = (slug: string): PracticeSolveScreen => {
                 issue: work.issue,
                 result: resultStateOf(work.submission, work.isStarting, usedHints, words),
                 hints: hintsOf(work.hints.hints),
-                hintIssue: work.hints.issue,
                 isBusy: work.isBusy,
                 isRevealingHint: work.hints.isRevealing,
                 tab,

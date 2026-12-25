@@ -10,6 +10,11 @@ parts:
     title: tiêu đề
     component: Dialog
     pick: "dialog-drawer.choose.role:short"
+  close:
+    title: nút đóng ở góc
+    actions: [Đóng]
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   account-id:
     title: ô mã tài khoản kèm lời nhắc
     component: Textarea
@@ -25,10 +30,12 @@ parts:
     pick: "text-field.choose.role:number"
   cancel:
     title: nút Huỷ
+    actions: [Huỷ]
     component: Button
     pick: "action-group.choose.kind:decision"
   appoint:
     title: nút Chỉ định
+    actions: [Chỉ định]
     component: Button
     pick: "action-group.choose.kind:decision"
 shapes:
@@ -36,6 +43,7 @@ shapes:
     title: Biểu mẫu chỉ định
     has:
       - title
+      - close
       - account-id
       - parts
       - capacity

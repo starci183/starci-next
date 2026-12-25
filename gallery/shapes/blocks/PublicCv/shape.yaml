@@ -13,6 +13,10 @@ parts:
     component: Page
     pick: ["page-header.choose.head:page", "identity-mark.choose.role:person", "button.choose.role:text"]
     why: "Ảnh và tên do Page vẽ từ `header.mark` và `title`."
+  owner-plain:
+    title: "Đầu trang: ảnh, tên chủ CV"
+    component: Page
+    pick: ["page-header.choose.head:page", "identity-mark.choose.role:person"]
   lines:
     title: "Các dòng đã ký, mỗi hàng bấm mở trang xác minh, mã đứng cuối hàng"
     actions:
@@ -42,7 +46,7 @@ parts:
     component: Accordion
     pick: "section.choose.body:support"
   foot:
-    title: "Chân trang: lời giải mã xác minh, liên kết tạo CV"
+    title: "Chân trang: lời giải mã xác minh (khi có dòng), liên kết tạo CV"
     actions:
       - Tạo CV của bạn
     component: Link
@@ -66,15 +70,25 @@ shapes:
       - owner
       - source-tabs
       - lines
+      - grow-note
       - why
       - foot
-      - figures
-      - grow-note
     covers:
-      - dải số liệu chỉ khi các dòng đến từ một nguồn
+      - dòng đến từ hai nguồn trở lên
     loading: true
     at: /cv/an
     data: cv/public-cv-few-lines
+  one-source:
+    title: "Ít dòng, từ một nguồn"
+    has:
+      - owner
+      - figures
+      - lines
+      - grow-note
+      - why
+      - foot
+    covers:
+      - dải số liệu chỉ khi các dòng đến từ một nguồn
   many-lines:
     title: Nhiều dòng
     has:
@@ -89,7 +103,7 @@ shapes:
   no-lines:
     title: Chưa có dòng
     has:
-      - owner
+      - owner-plain
       - no-lines
       - foot
     at: /cv/an

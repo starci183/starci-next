@@ -50,10 +50,7 @@ const experienceListViewOf = (
         })),
         cards: read.items.filter((item) => inSource(item) && inTab(item)).map((item) => cardOf(item)),
         ways: read.items.length === 0 ? experienceWaysOf(copy.ways) : undefined,
-        claims: claimsIn(claims, choice.tab, choice.source).map((claim) => {
-            const notice = context.failures[claim.patternId]
-            return notice === undefined ? claim : { ...claim, notice }
-        }),
+        claims: claimsIn(claims, choice.tab, choice.source),
     }
 }
 

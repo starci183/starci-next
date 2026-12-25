@@ -9,6 +9,8 @@ purpose: "Khách của trang giới thiệu muốn đọc trang bằng ngôn ng�
 parts:
   nut-qua-cau:
     title: nút quả cầu mở danh sách ngôn ngữ
+    actions:
+      - "Đổi ngôn ngữ"
     component: DropdownMenu
     pick: "menu.choose.placement:account"
 shapes:

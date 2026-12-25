@@ -12,10 +12,12 @@ parts:
     pick: "dialog-drawer.choose.role:confirm"
   end:
     title: nút Kết thúc chỉ định
+    actions: [Kết thúc chỉ định]
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
   keep:
     title: nút Giữ chỉ định
+    actions: [Giữ chỉ định]
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
 shapes:
@@ -23,8 +25,8 @@ shapes:
     title: Hỏi trước khi kết thúc chỉ định
     has:
       - question
-      - end
       - keep
+      - end
     data: career/review-queue-end-reviewer-confirm
 considered: []
 review:

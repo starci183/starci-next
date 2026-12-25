@@ -16,6 +16,7 @@ export const ProfileEdit = () => {
                 identity: edit.identity,
                 cvLink: edit.cvLink,
                 nameIdentity: edit.nameIdentity,
+                nameError: edit.nameError,
                 goal: edit.goal,
                 accept: edit.accept,
                 ...edit.state,

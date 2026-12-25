@@ -26,13 +26,23 @@ parts:
     actions:
       - Đăng nhập
     component: Heading
-    pick: "card.choose.role:sign-in"
+    pick: ["page-header.choose.head:auth", "card.choose.role:sign-in", "button.choose.role:text"]
+  gui-lai-lien-ket:
+    title: "Gửi liên kết mới"
+    shows: "ô Email và nút Gửi liên kết mới khi liên kết hỏng"
+    why: "Liên kết hỏng thì xin liên kết khác."
+    place: "open"
+    actions:
+      - "Gửi liên kết mới"
+    component: "Form"
+    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "button.choose.role:text"]
 shapes:
   result:
     title: Kết quả liên kết
     has:
       - khung-vao-app
       - ket-qua-xac-nhan
+      - gui-lai-lien-ket
     covers:
       - đã xác nhận
       - liên kết đã dùng, hết hạn hoặc thiếu token

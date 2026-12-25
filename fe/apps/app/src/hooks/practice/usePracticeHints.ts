@@ -1,16 +1,15 @@
 "use client"
 
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useCallback, useState } from "react"
 import { useMutatePracticeHintSwr } from "@/hooks/swr"
+import { useRefusalToast } from "@/modules/toast"
 import type { PracticeHintView, PracticeProblemView } from "@/modules/types"
-import { issueOf, type PracticeIssue } from "./practice.shared"
 
 /** The hint ladder of one problem: the hints this learner opened and the command that opens the next. */
 export type PracticeHintLadder = {
     readonly hints: ReadonlyArray<PracticeHintView>
     readonly isRevealing: boolean
-    readonly issue: PracticeIssue
     readonly reveal: () => void
 }
 
@@ -29,17 +28,17 @@ export const usePracticeHints = (slug: string, problem: PracticeProblemView | un
     const locale = useLocale()
     const { trigger, isMutating } = useMutatePracticeHintSwr()
     const [added, setAdded] = useState<ReadonlyArray<PracticeHintView>>([])
-    const [issue, setIssue] = useState<PracticeIssue>("none")
+    const t = useTranslations("app.practice.solve")
+    const refuse = useRefusalToast()
     const hints = mergedHints(problem?.hintsRevealed ?? [], added)
     const next = hints.length + 1
     const reveal = useCallback(async (): Promise<void> => {
-        setIssue("none")
         try {
             const opened = await trigger({ slug, step: next, locale })
             setAdded((current) => [...current, opened])
-        } catch (error: unknown) {
-            setIssue(issueOf(error))
+        } catch {
+            refuse({ title: t("hintFailed") })
         }
-    }, [trigger, slug, next, locale])
-    return { hints, isRevealing: isMutating, issue, reveal: () => void reveal() }
+    }, [trigger, slug, next, locale, refuse, t])
+    return { hints, isRevealing: isMutating, reveal: () => void reveal() }
 }

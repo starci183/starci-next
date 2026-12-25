@@ -20,6 +20,7 @@ import { cvLinkOf, cvOf, devicesOf, figuresOf, planOf } from "@/hooks/profileVie
 import { labelsOf } from "@/hooks/profileWords"
 import { useOrigin } from "./useOrigin"
 import { useProfileAccountReads } from "./useProfileAccountReads"
+import { useRefusalToast } from "@/modules/toast"
 
 type ProfileHubStateOn = {
     readonly setPublic: (isPublic: boolean) => void
@@ -63,11 +64,12 @@ const useJustSaved = (): boolean => useMemo(() => consumeProfileSaved(), [])
 /** The read of the learner's experience, as the line switches need it. */
 type ExperienceRead = Pick<ReturnType<typeof useQueryMyExperienceSwr>, "data" | "mutate">
 
-/** The public switch of every CV line: it flips one line, and remembers per line whether that change is still saving or failed. */
-const useLineSwitches = (experience: ExperienceRead) => {
+/** The public switch of every CV line: it flips one line, and remembers per line whether that change is still saving; a change that was not saved is told by a toast. */
+const useLineSwitches = (experience: ExperienceRead, failedWords: string) => {
     const show = useMutateShowExperienceSwr()
-    const [states, setStates] = useState<Readonly<Record<string, "saving" | "failed">>>({})
-    const settle = (itemId: string, state: "idle" | "saving" | "failed"): void =>
+    const refuse = useRefusalToast()
+    const [states, setStates] = useState<Readonly<Record<string, "saving">>>({})
+    const settle = (itemId: string, state: "idle" | "saving"): void =>
         setStates((current) => {
             const { [itemId]: _settled, ...rest } = current
             return state === "idle" ? rest : { ...rest, [itemId]: state }
@@ -81,7 +83,10 @@ const useLineSwitches = (experience: ExperienceRead) => {
             .then(() => experience.mutate())
             .then(
                 () => settle(itemId, "idle"),
-                () => settle(itemId, "failed"),
+                () => {
+                    settle(itemId, "idle")
+                    refuse({ title: failedWords })
+                },
             )
     }
     return { states, toggle }
@@ -124,7 +129,7 @@ export const useProfileHub = (): ProfileHubState => {
     const cvLink = useQueryMyCvLinkSwr()
     const visibility = useMutateSetCvVisibilitySwr()
     const experience = useQueryMyExperienceSwr(undefined)
-    const lines = useLineSwitches(experience)
+    const lines = useLineSwitches(experience, t("cv.lineFailed"))
     const { copied, copyLink } = useLineCopy()
     const { progress, devices, premium } = useProfileAccountReads(locale, isSignedIn)
     const limits = profile.data?.limits ?? { maxBytes: 2 * 1024 * 1024, nameMax: 60 }

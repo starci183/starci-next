@@ -8,6 +8,7 @@ purpose: "Người học muốn sửa câu chữ tiếng Việt và tiếng Anh 
 parts:
   title:
     title: tiêu đề, nguồn và tên mục, nút đóng
+    actions: [Đóng]
     component: Dialog
     pick: "dialog-drawer.choose.role:short"
   line-vi:
@@ -24,10 +25,12 @@ parts:
     pick: "text.choose.role:copy"
   cancel:
     title: nút Huỷ
+    actions: [Huỷ]
     component: Button
     pick: "action-group.choose.kind:decision"
   send:
     title: nút Gửi thầy duyệt
+    actions: [Gửi thầy duyệt]
     component: Button
     pick: "action-group.choose.kind:decision"
   return-note:
@@ -39,13 +42,23 @@ shapes:
     title: Hộp sửa dòng CV
     has:
       - title
-      - return-note
       - line-vi
       - line-en
       - send-hint
       - cancel
       - send
     data: career/experience-list-edit-editor
+  returned:
+    title: Sửa dòng bị trả
+    has:
+      - title
+      - return-note
+      - line-vi
+      - line-en
+      - send-hint
+      - cancel
+      - send
+    data: career/experience-list-edit-returned
 considered: []
 review:
   builder: claude-opus-5-6

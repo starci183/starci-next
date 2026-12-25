@@ -247,7 +247,9 @@ const BootPlan = (props: Pick<LabSetupProps, "bootLabels">) => (
 const RelayBadge = (props: Pick<LabSetupProps, "setup" | "labels">) => {
     const { setup, labels } = props
     return (
-        <Badge state={setup.isOnline ? "done" : "waiting"}>{setup.isOnline ? labels.relayOn : labels.relayOff}</Badge>
+        <Badge tone={setup.isOnline ? "success" : "warning"} isDot isLive>
+            {setup.isOnline ? labels.relayOn : labels.relayOff}
+        </Badge>
     )
 }
 

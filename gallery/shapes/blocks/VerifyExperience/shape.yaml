@@ -9,8 +9,8 @@ parts:
   verified-alert:
     title: báo Đã xác minh bởi StarCi, vai trò người ký và ngày
     component: Alert
-    pick: none
-    why: "Đã tìm ở toast-alert.choose.owner, chip.choose.repeat và section.choose.body: không hàng nào nói câu kết luận tốt của cả trang, gồm người ký và ngày."
+    pick: "toast-alert.choose.owner:durable"
+    why: "Mã vẽ khác: là Alert affirmative, không phải Badge trên dòng được xác minh."
   cv-line:
     title: dòng CV, là tiêu đề của trang
     component: Page
@@ -45,8 +45,8 @@ shapes:
   verified:
     title: Còn hiệu lực
     has:
-      - verified-alert
       - cv-line
+      - verified-alert
       - public-facts
       - recruiter-note
     loading: true
@@ -55,8 +55,8 @@ shapes:
   revoked:
     title: Đã thu hồi
     has:
-      - revoked-alert
       - cv-line
+      - revoked-alert
       - public-facts
       - recruiter-note
     at: /verify/AB12-CD34-EF56

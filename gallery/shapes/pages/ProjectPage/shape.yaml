@@ -16,12 +16,12 @@ parts:
     actions:
       - Cập nhật kết quả từ máy
     component: Page
-    pick: ["page-header.choose.head:page", "button.choose.role:text"]
+    pick: ["page-header.choose.head:page", "button.choose.role:text", "chip.choose.repeat:progress"]
   urgent:
     title: Đang sai hoặc chờ
-    shows: lỗi của lệnh vừa bấm, bí mật CI mới cần chép ngay, CI đỏ hoặc probe chưa đạt kèm hậu quả và
+    shows: bí mật CI mới cần chép ngay, CI đỏ hoặc probe chưa đạt kèm hậu quả và
       một lối ra
-    why: "sai hoặc sẽ mất nếu không lưu ngay. Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast."
+    why: "sai hoặc sẽ mất nếu không lưu ngay."
     place: open
     urgent: true
     was:
@@ -32,7 +32,7 @@ parts:
       - Mở milestone đang làm
       - Sao chép bí mật
     component: Alert
-    pick: ["toast-alert.choose.owner:wrong", "text-field.choose.role:secret", "toast-alert.choose.owner:toast"]
+    pick: ["toast-alert.choose.owner:wrong", "text-field.choose.role:secret"]
   milestones:
     title: Milestone và nối repo
     shows: "khi chưa có CI có chữ ký: bốn bước nối repo; rồi mỗi milestone một hàng có tiến độ"
@@ -41,9 +41,10 @@ parts:
     was:
       - s2
     actions:
+      - Kết nối repo
       - Mở một milestone
     component: Section
-    pick: ["list-table.choose.role:list", "state.choose.progress:process"]
+    pick: ["list-table.choose.role:list", "state.choose.progress:process", "state.choose.progress:count", "chip.choose.repeat:progress"]
   attestation:
     title: Kết quả đã nhận
     shows: CI có chữ ký, thêm kiểm tra từ server khi chưa có lệnh để bấm; chữ trên nền
@@ -85,6 +86,13 @@ parts:
       - Xem kinh nghiệm
     component: Accordion
     pick: "section.choose.body:support"
+  refused:
+    title: Lệnh không được nhận
+    shows: thông báo lệnh vừa bấm không được nhận
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
+    place: open
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   project:
     title: Một dự án
@@ -95,6 +103,7 @@ shapes:
       - attestation
       - proof-runs
       - support
+      - refused
     loading: true
     at: /projects/p1
     data: projects/project-page-project

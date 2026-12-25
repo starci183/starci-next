@@ -24,12 +24,12 @@ parts:
     pick: "list-table.choose.role:list"
   connect-ai:
     title: Kết nối Claude, Codex, ChatGPT
-    why: Mã truy cập và lệnh chỉ ở trang kết nối; đây là lối sang. Chưa có hàng cho một dòng đơn lẻ có một lối đi.
+    why: "Mã truy cập và lệnh chỉ ở trang kết nối; đây là lối sang."
     place: open
     actions:
       - Mở trang kết nối
     component: Section
-    pick: "none"
+    pick: "card.choose.role:line"
   connect-more:
     title: Kết nối thêm máy
     why: Đã có máy thì ba bước chỉ để tra lại. Mã vẽ khác ở các bước, hàng có số của Section, không phải StepSequence.
@@ -62,6 +62,18 @@ parts:
     answer: 3 việc được, 2 việc không
     component: Accordion
     pick: ["section.choose.body:support", "section.choose.body:facts"]
+  connect-dialog:
+    title: Hộp thoại kết nối máy
+    why: Nhập mã, kiểm đúng máy rồi nối
+    place: dialog
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
+  revoke-dialog:
+    title: Câu hỏi trước khi thu hồi máy
+    why: Không ngắt nhầm máy đang dùng
+    place: dialog
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
 shapes:
   devices:
     title: Trang máy
@@ -73,6 +85,8 @@ shapes:
       - install
       - install-errors
       - aside
+      - connect-dialog
+      - revoke-dialog
     loading: true
     data: devices/devices-devices
 considered:

@@ -1,10 +1,10 @@
-import { Badge, Stack, Text } from "@starci/grammar/common"
+import { Badge, Stack, Text, type InlineStatusState } from "@starci/grammar/common"
 
 /** One evidence slot in words. */
 type EvidenceLine = { readonly id: string; readonly text: string }
 
 /** The chip of a concept that has a state. */
-type ConceptBadge = { readonly label: string; readonly state: "done" | "inProgress" | "error" | "waiting" }
+type ConceptBadge = { readonly label: string; readonly state: InlineStatusState }
 
 /** One concept of a milestone as the columns of its table read it, already in words. */
 type MilestoneConceptCellData = {

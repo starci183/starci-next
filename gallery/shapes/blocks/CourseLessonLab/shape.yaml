@@ -16,6 +16,7 @@ parts:
     title: nút Xem kiến trúc có viền
     component: Button
     pick: "button.choose.role:text"
+    actions: ["Xem kiến trúc"]
   giai-thich-relay:
     title: đoạn giải thích relay
     component: Text
@@ -24,20 +25,24 @@ parts:
     title: ba tab Windows, macOS, Linux
     component: Tabs
     pick: "tabs.choose.role:switch"
+    actions: ["Chọn hệ điều hành"]
   buoc-cai-relay:
     title: "bước 1: lệnh cài relay kèm nút chép"
     component: CopyField
     pick: ["text-field.choose.role:copy", "state.choose.progress:step"]
+    actions: ["Sao chép"]
   buoc-ghep-may:
     title: "bước 2: nút Lấy mã mới (quay khi đang lấy), lệnh ghép máy kèm nút chép khi mã đã về, dòng
       đang chờ"
     component: CopyField
     pick: ["text-field.choose.role:secret", "button.choose.role:text"]
+    actions: ["Lấy mã mới", "Sao chép"]
   buoc-thu-muc:
     title: "bước 3: ô thư mục kèm lời nhắc commit, lời nhắc cổng, nút Tải code và dựng lab bị khóa kèm
       lý do"
     component: Input
     pick: ["text-field.choose.role:line", "button.choose.role:text"]
+    actions: ["Tải code và dựng lab"]
   hang-tro-giang-ai:
     title: hàng Trợ giảng AI đóng
     component: Accordion
@@ -51,6 +56,7 @@ parts:
     title: nút Xem kiến trúc tô đặc
     component: Button
     pick: "button.choose.role:text"
+    actions: ["Xem kiến trúc"]
   giai-thich-va-tab:
     title: đoạn giải thích relay, ba tab hệ điều hành
     component: Tabs
@@ -64,7 +70,7 @@ parts:
       cần mở"
     component: SurfaceCard
     pick: ["card.choose.role:object", "chip.choose.repeat:live-status"]
-    why: "Mã vẽ khác ở nhãn relay: kết nối đang sống là Badge `isDot`, mã vẽ Badge theo `state` của một việc có kết thúc. Báo lab sẵn sàng là Alert, chưa hàng nào viết cho tin tốt đứng trong trang."
+    why: "Báo lab sẵn sàng là Alert, chưa hàng nào viết cho tin tốt đứng trong trang."
   bao-con-ca-chua-qua:
     title: thông báo còn ca chưa qua kèm nút Về ca chưa qua
     component: Alert
@@ -77,12 +83,13 @@ parts:
     title: hai điều kiện, nút Chấm trên máy tôi bị khóa, dòng điều kiện chưa đủ là lý do
     component: Button
     pick: ["identity-mark.choose.status:progress", "button.choose.role:text"]
+    actions: ["Chấm trên máy tôi"]
   cot-san-sang:
     title: cột Bài lab trên máy bạn (đủ ca qua thì ghi Sẵn sàng nộp bài), chỉ số ca đã qua
     component: Progress
     pick: "state.choose.progress:count"
   bang-cham-du-dieu-kien:
-    title: bảng chấm, hai điều kiện đã đủ, nút Chấm lại có viền
+    title: "bảng chấm, nút Chấm lại có viền, dòng nơi chấm"
     component: DataTable
     pick: ["list-table.choose.role:table", "button.choose.role:text"]
   bao-qua-bai:
@@ -110,23 +117,22 @@ parts:
     title: nút Chọn bài tiếp theo
     component: Button
     pick: "button.choose.role:text"
+  bao-lab:
+    title: "thông báo sự cố lab"
+    component: "Alert"
+    pick: "toast-alert.choose.owner:wrong"
+  ket-qua-cham:
+    title: "dòng nơi chấm và thông báo kết quả đang chấm hoặc không đạt"
+    component: "Alert"
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   setup:
     title: Cài đặt, chưa dựng lab
-    has:
-      - dau-bai-lab
-      - nut-xem-kien-truc-vien
-      - giai-thich-relay
-      - tab-he-dieu-hanh
-      - buoc-cai-relay
-      - buoc-ghep-may
-      - buoc-thu-muc
-      - hang-tro-giang-ai
-      - may-chua-ket-noi
+    has: [dau-bai-lab, bao-lab, nut-xem-kien-truc-vien, tab-he-dieu-hanh, giai-thich-relay, buoc-cai-relay, buoc-ghep-may, buoc-thu-muc, hang-tro-giang-ai, may-chua-ket-noi]
     covers:
       - máy đã ghép nhưng relay tắt
       - đang dựng
-    loading: false
+    loading: true
     at: /essentials/c1/l1?page=setup
     data: essentials/course-lesson-lab-setup
   setup-built:
@@ -142,12 +148,7 @@ shapes:
     data: essentials/course-lesson-lab-setup-built
   submit:
     title: Nộp bài, còn thiếu ca
-    has:
-      - dau-bai-lab
-      - bao-con-ca-chua-qua
-      - bang-test-an
-      - dieu-kien-va-nut-cham
-      - cot-san-sang
+    has: [dau-bai-lab, bao-con-ca-chua-qua, bang-test-an, dieu-kien-va-nut-cham, cot-san-sang, ket-qua-cham]
     covers:
       - đang chấm
       - chấm không đạt

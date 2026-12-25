@@ -30,8 +30,9 @@ parts:
       - Tiếp tục với GitHub
       - Quên mật khẩu?
       - Đăng ký
+      - Hiện mật khẩu
     component: Form
-    pick: ["card.choose.role:sign-in", "entry-frame.choose.role:ordinary", "text-field.choose.role:line", "button.choose.role:provider", "button.choose.role:text-action"]
+    pick: ["page-header.choose.head:auth", "card.choose.role:sign-in", "entry-frame.choose.role:ordinary", "text-field.choose.role:line", "button.choose.role:provider", "button.choose.role:text", "button.choose.role:text-action", "text.choose.role:copy"]
 shapes:
   sign-in:
     title: Đăng nhập
@@ -43,6 +44,7 @@ shapes:
       - vừa đặt lại mật khẩu
       - sai mật khẩu
       - thao tác quá nhanh
+      - đăng nhập Google, GitHub không xong
     loading: false
     data: auth/sign-in-page-sign-in
 considered:

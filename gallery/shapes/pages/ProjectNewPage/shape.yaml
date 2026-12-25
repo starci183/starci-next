@@ -25,7 +25,7 @@ parts:
       - Huỷ
       - Tạo dự án
     component: Form
-    pick: ["entry-frame.choose.role:ordinary", "select.choose.role:radio", "select.choose.role:words"]
+    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "select.choose.role:radio", "select.choose.role:words", "action-group.choose.kind:decision"]
   commands:
     title: Chạy trong repo của bạn
     shows: terminal lệnh khởi tạo và câu StarCi không áp kiến trúc
@@ -34,6 +34,8 @@ parts:
     answer: starci-relay init
     was:
       - s2
+    actions:
+      - Sao chép lệnh
     component: Accordion
     pick: ["section.choose.body:support", "text-field.choose.role:copy"]
   after-create:
@@ -47,8 +49,9 @@ parts:
     actions:
       - Sao chép bí mật
       - Mở dự án
+      - Sao chép lệnh
     component: CopyField
-    pick: ["text-field.choose.role:secret", "text-field.choose.role:copy"]
+    pick: ["toast-alert.choose.owner:wrong", "text-field.choose.role:secret", "button.choose.role:text", "text-field.choose.role:copy"]
 shapes:
   form:
     title: Biểu mẫu

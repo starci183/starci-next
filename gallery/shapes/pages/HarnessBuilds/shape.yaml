@@ -13,7 +13,8 @@ parts:
     was:
       - s1
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
+    actions: ["Chuyển tab"]
   list:
     title: Các build và tab lọc
     why: Chọn build để làm; lọc không có build nào thì tab vẫn còn

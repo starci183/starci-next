@@ -18,7 +18,7 @@ parts:
     pick: "page-header.choose.head:page"
     why: "Đầu trang do Page vẽ từ `header`."
   waiting:
-    title: Vòng quay, câu đang xác nhận và lời dặn
+    title: "Thanh tiến trình không xác định, câu đang xác nhận và lời dặn"
     component: Progress
     pick: "state.choose.progress:unknown"
   home-button:
@@ -50,6 +50,7 @@ parts:
     title: Nút Thử lại nằm trong cảnh báo
     actions:
       - Thử lại
+      - Tạo đơn mới
     component: Alert
     pick: "toast-alert.choose.owner:wrong"
     why: "Nút do Alert vẽ từ `action`."

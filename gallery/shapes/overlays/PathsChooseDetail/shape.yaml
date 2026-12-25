@@ -10,12 +10,14 @@ parts:
     title: tên lộ trình
     component: Dialog
     pick: "dialog-drawer.choose.role:page"
-    why: "Mã vẽ khác, chi tiết có các phần mang đầu mục và mở thêm một lớp hỏi lại nên hàng này đòi một trang riêng, mã vẽ Dialog cỡ lớn."
+    why: "Mã vẽ khác, chi tiết có các phần mang đầu mục nên hàng này đòi một trang riêng, mã vẽ Dialog cỡ lớn."
   close:
     title: nút đóng ×
+    actions:
+      - Đóng
     component: Dialog
     pick: "dialog-drawer.choose.role:page"
-    why: "Mã vẽ khác, chi tiết có các phần mang đầu mục và mở thêm một lớp hỏi lại nên hàng này đòi một trang riêng, mã vẽ Dialog cỡ lớn."
+    why: "Mã vẽ khác, chi tiết có các phần mang đầu mục nên hàng này đòi một trang riêng, mã vẽ Dialog cỡ lớn."
   pitch:
     title: lời hứa
     component: Text
@@ -25,20 +27,27 @@ parts:
     why: Người học vừa đọc đích trên thẻ, và các mục tính là xong đã gồm đủ
     place: omitted
   checks:
-    title: Cách tính là xong kèm các mục
+    title: "Cách tính là xong: tiêu đề, câu chú mờ và các mục"
     component: CheckList
     pick: "list-table.choose.role:checklist"
   stages:
     title: Các chặng; tên chặng là đầu mục của danh sách bước, mỗi bước là một hàng mở được, ghi phần nó
       dẫn tới
+    actions:
+      - Mở một bước
     component: Section
     pick: "list-table.choose.role:list"
   choose-button:
-    title: nút Chọn lộ trình
+    title: "nút Chọn lộ trình, hoặc Đổi sang lộ trình này khi đang theo lộ trình khác"
+    actions:
+      - Chọn lộ trình
+      - Đổi sang lộ trình này
     component: Button
     pick: "button.choose.role:text"
   sign-in-choose-button:
     title: nút Đăng nhập để chọn, mở hộp đăng nhập rồi trở lại đúng lộ trình này
+    actions:
+      - Đăng nhập để chọn
     component: Button
     pick: "button.choose.role:text"
   current-badge:
@@ -46,10 +55,10 @@ parts:
     component: Badge
     pick: "chip.choose.repeat:progress"
   refusal:
-    title: cảnh báo lưu không thành
-    component: Alert
+    title: "thông báo lưu không thành"
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác, lời từ chối đứng thành Alert trong hộp thoại, không phải Toast."
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
 shapes:
   choosable:
     title: Lộ trình chọn được
@@ -60,6 +69,8 @@ shapes:
       - checks
       - stages
       - choose-button
+    covers:
+      - "đang theo lộ trình khác: nút Đổi sang lộ trình này"
     data: paths/paths-choose-detail-choosable
   guest:
     title: Khách xem chi tiết

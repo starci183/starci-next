@@ -11,31 +11,36 @@ parts:
     why: Tên trang, đường dẫn về hồ sơ và, với thầy, hai tab Hàng đợi và Người duyệt. Câu phụ chỉ hiện
       khi có mục quá hạn.
     place: frame
+    actions: [Hồ sơ, Hàng đợi, Người duyệt]
     component: Page
     pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   filter:
     title: Lọc hàng chờ
     why: "Chờ duyệt, Quá hạn, Chưa giao thu hẹp danh sách nên là tab lọc ngay trên nó; với thầy là hàng hai dưới tab trang. Khi không bộ lọc nào còn mục thì không vẽ."
     place: frame
+    actions: [Lọc theo trạng thái]
     component: Tabs
     pick: "tabs.choose.role:filter"
   queue:
     title: Hàng chờ
     why: "Người duyệt đến để chọn mục: mỗi mục một hàng với hạn duyệt, bấm để xem bảng duyệt bên cạnh."
     place: open
+    actions: [Chọn một mục]
     component: ListBox
     pick: "list-table.choose.role:pick"
   panel:
     title: Bảng duyệt
     why: Mục đang chọn cần quyết định ngay cạnh danh sách; phần bổ trợ gập sẵn.
     place: open
+    actions: [Trả lại kèm ghi chú, Xác minh, Giao lại mục này, Thu hồi dòng CV]
     component: SurfaceCard
-    pick: ["action-group.choose.kind:approval", "section.choose.body:support", "dialog-drawer.choose.role:confirm"]
+    pick: ["action-group.choose.kind:approval", "section.choose.body:support", "dialog-drawer.choose.role:confirm", "button.choose.role:text", "dialog-drawer.choose.role:short"]
   reviewers:
     title: Người duyệt (thầy)
     why: "Việc riêng của thầy nên nằm ở tab khác: danh sách người duyệt, Kết thúc chỉ định nằm trong
       menu của hàng và hỏi lại, lệnh chỉ định mở hộp thoại."
     place: open
+    actions: [Chỉ định người duyệt, Kết thúc chỉ định]
     component: Section
     pick: ["list-table.choose.role:list", "menu.choose.placement:overflow", "dialog-drawer.choose.role:confirm", "dialog-drawer.choose.role:short"]
 shapes:

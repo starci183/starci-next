@@ -1,13 +1,16 @@
 "use client"
 
-import { useLocale } from "next-intl"
-import { useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import { useEffect, useRef, useState } from "react"
 import { usePostAuthDoorSwr, usePostAuthSignInSwr } from "@/hooks/swr"
 import { clearSignInMark } from "@/modules/auth-session"
 import { apiUrl } from "@/modules/config"
+import { useGoodNewsToast, useRefusalToast } from "@/modules/toast"
 import {
     emailOf,
     failurePatch,
+    goodNewsOf,
+    refusalOf,
     fieldOf,
     startState,
     wrongFieldsOf,
@@ -52,7 +55,23 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
     const [state, setState] = useState<AuthState>(() => startState(input.mode, input.notice))
     const door = usePostAuthDoorSwr()
     const login = usePostAuthSignInSwr()
+    const t = useTranslations("app.auth")
+    const toastRefusal = useRefusalToast()
+    const toastGoodNews = useGoodNewsToast()
+    // The page arrives by a full load: the good news the route brought is told once.
+    const hasToldArrival = useRef(false)
+    useEffect(() => {
+        const news = goodNewsOf(input.notice, t)
+        if (news === undefined || hasToldArrival.current) return
+        hasToldArrival.current = true
+        toastGoodNews(news)
+    }, [input.notice, t, toastGoodNews])
     const patch = (change: Partial<AuthState>): void => setState((current) => ({ ...current, ...change }))
+    const refuse = (change: Partial<AuthState>): void => {
+        patch(change)
+        const refusal = refusalOf(change, t)
+        if (refusal !== undefined) toastRefusal(refusal)
+    }
     const signIn = async (email: string, password: string): Promise<void> => {
         const failure = await login.trigger({ email, password })
         if (failure === undefined) {
@@ -61,15 +80,12 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
             return
         }
         const change = failurePatch(failure.code)
-        patch(change.notice === "notConfirmed" ? { ...change, step: "sent", sentTo: email } : change)
+        refuse(change.notice === "notConfirmed" ? { ...change, step: "sent", sentTo: email } : change)
     }
     const send = async (name: "signup" | "forgot", body: Record<string, string>, email: string): Promise<void> => {
         const failure = await door.trigger({ door: name, body })
-        patch(
-            failure === undefined
-                ? { step: "sent", sentTo: email, problem: undefined, notice: undefined }
-                : failurePatch(failure.code),
-        )
+        if (failure !== undefined) return refuse(failurePatch(failure.code))
+        patch({ step: "sent", sentTo: email, problem: undefined, notice: undefined })
     }
     const submitDetails: FormSubmit = (form) => {
         const email = emailOf(form)
@@ -86,11 +102,11 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
         if (email === undefined) return
         void door
             .trigger({ door: state.mode === "forgot" ? "forgot" : "resend", body: { email, language } })
-            .then((failure) =>
-                patch(
-                    failure === undefined ? { notice: "linkResent", problem: undefined } : failurePatch(failure.code),
-                ),
-            )
+            .then((failure) => {
+                if (failure !== undefined) return refuse(failurePatch(failure.code))
+                patch({ notice: undefined, problem: undefined })
+                toastGoodNews({ title: t("notice.linkResent") })
+            })
     }
     // The browser leaves for the provider's door with the same `returnTo`; the door's callback lands back on the web origin.
     const startProvider = (provider: SocialProvider): void => {

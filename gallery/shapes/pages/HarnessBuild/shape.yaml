@@ -14,6 +14,7 @@ parts:
       - s1
     component: Page
     pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
+    actions: ["Chuyển tab"]
   pull-first:
     title: Lệnh tải source mẫu khi chưa chạy lần nào
     why: Lúc đó đây là việc đầu tiên; chạy rồi thì xuống hàng gấp
@@ -38,8 +39,7 @@ parts:
     place: open
     was:
       - s5
-    actions:
-      - Lọc ca chưa xanh
+    actions: ["Lọc ca chưa xanh", "Xem tất cả ca"]
     component: DataTable
     pick: ["list-table.choose.role:table", "toast-alert.choose.owner:wrong", "tabs.choose.role:filter"]
   steps:
@@ -63,7 +63,7 @@ parts:
     actions:
       - Kết nối repo
     component: Section
-    pick: "card.choose.role:collection"
+    pick: "card.choose.role:line"
   repo-dialog:
     title: Hộp thoại kết nối repo
     why: Một ô owner/repo và nút của nó
@@ -107,15 +107,15 @@ shapes:
     title: Trang một build
     has:
       - head
+      - pull-first
       - stages
       - cases
       - steps
       - repo
       - pull
       - log
-      - pull-first
-      - repo-dialog
       - audience
+      - repo-dialog
     covers:
       - "chưa chạy lần nào: lệnh tải source mở sẵn ở đầu; đã kết nối repo: thêm Audience; hộp thoại kết
         nối repo"

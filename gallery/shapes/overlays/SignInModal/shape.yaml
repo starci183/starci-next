@@ -113,8 +113,6 @@ shapes:
       - nut-dang-nhap
       - moi-dang-ky
     covers:
-      - đã đăng xuất
-      - vừa đặt lại mật khẩu
       - sai mật khẩu
       - thao tác quá nhanh
     at: /premium

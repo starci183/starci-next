@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import {
     useMutateConfirmRelayDeviceSwr,
@@ -9,6 +10,7 @@ import {
     type RelayDevices,
     type RelayPairing,
 } from "@/hooks/swr"
+import { useRefusalToast } from "@/modules/toast"
 import { completeCodeOf, pairingIssueOf, type PairingIssue } from "./devices.shared"
 
 /** What the pairing screen holds and does. */
@@ -33,21 +35,21 @@ export type DevicePairing = {
     /** Asks before this machine is revoked; `confirmRevoke` sends it, `cancelRevoke` keeps the machine. */
     readonly askRevoke: (id: string) => void
     readonly cancelRevoke: () => void
-    readonly confirmRevoke: () => void
+    /** Rejects when the revoke is refused, so the question stays. */
+    readonly confirmRevoke: () => Promise<void>
     /** The machine the question on screen is about. */
     readonly askedDevice: RelayDevices[number] | undefined
     readonly revokingId: string | undefined
-    /** The name of the machine the last revoke did not take, or undefined. */
-    readonly keptName: string | undefined
 }
 
 /** The pairing code entry, its preview, the confirm and the device list with revoke, for the signed-in learner. */
 export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
+    const t = useTranslations("app.devices")
+    const refuse = useRefusalToast()
     const [code, setCode] = useState("")
     const [issue, setIssue] = useState<PairingIssue>("none")
     const [confirmedName, setConfirmedName] = useState<string | undefined>(undefined)
     const [askedDevice, setAskedDevice] = useState<RelayDevices[number] | undefined>(undefined)
-    const [keptName, setKeptName] = useState<string | undefined>(undefined)
     const [revokingId, setRevokingId] = useState<string | undefined>(undefined)
     const complete = isSignedIn ? completeCodeOf(code) : undefined
     const preview = useQueryRelayPairingSwr(complete)
@@ -69,18 +71,27 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
                 setCode("")
                 return devices.mutate()
             })
-            .catch((error: unknown) => setIssue(pairingIssueOf(error)))
+            .catch((error: unknown) => {
+                const refused = pairingIssueOf(error)
+                // a code the server does not know is said on its field, a full plan stays in the dialog with its way out
+                if (refused === "other") refuse({ title: t("error.other") })
+                else setIssue(refused)
+            })
     }
-    const confirmRevoke = (): void => {
+    const confirmRevoke = async (): Promise<void> => {
         if (askedDevice === undefined) return
         const { id, name } = askedDevice
-        setAskedDevice(undefined)
         setRevokingId(id)
-        revoker
-            .trigger(id)
-            .then(() => devices.mutate())
-            .catch(() => setKeptName(name))
-            .finally(() => setRevokingId(undefined))
+        try {
+            await revoker.trigger(id)
+            setAskedDevice(undefined)
+            await devices.mutate()
+        } catch (error: unknown) {
+            refuse({ title: t("error.revokeFailed", { name }) })
+            throw error
+        } finally {
+            setRevokingId(undefined)
+        }
     }
     return {
         code,
@@ -100,14 +111,10 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
         devicesError: devices.error,
         isDevicesLoading: devices.isLoading,
         retryDevices: () => void devices.mutate(),
-        askRevoke: (id) => {
-            setKeptName(undefined)
-            setAskedDevice(devices.data?.find((device) => device.id === id))
-        },
+        askRevoke: (id) => setAskedDevice(devices.data?.find((device) => device.id === id)),
         cancelRevoke: () => setAskedDevice(undefined),
         confirmRevoke,
         askedDevice,
         revokingId,
-        keptName,
     }
 }

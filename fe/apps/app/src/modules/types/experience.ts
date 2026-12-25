@@ -41,8 +41,6 @@ export type ExperienceCardView = {
     readonly edit: ExperienceEdit | undefined
     /** The verification link and profile switch of a verified item, or undefined. */
     readonly verified: ExperienceVerifiedLink | undefined
-    /** Why the last write of this item was refused, in words. */
-    readonly notice: string | undefined
     readonly isBusy: boolean
     /** A returned item opens its editor on a press; this is whether it is open. */
     readonly isEditing: boolean
@@ -69,8 +67,6 @@ export type ExperienceClaimView = {
     readonly title: string
     readonly description: string
     readonly isBusy: boolean
-    /** Why the claim failed, in words; absent when it did not. */
-    readonly notice?: string
 }
 
 /** The learner's list as it is drawn. */

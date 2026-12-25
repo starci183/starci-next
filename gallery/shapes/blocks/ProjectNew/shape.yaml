@@ -8,6 +8,8 @@ purpose: "Người học muốn tạo một dự án của mình, lấy bí mậ
 parts:
   header:
     title: đường dẫn Dự án, tiêu đề, mô tả
+    actions:
+      - Dự án
     component: Page
     pick: "page-header.choose.head:page"
   name-field:
@@ -33,14 +35,20 @@ parts:
     pick: "text-field.choose.role:line"
   submit:
     title: nút Tạo dự án, đứng cuối, luôn bấm được; thiếu tên thì báo ngay ở ô tên
+    actions:
+      - Tạo dự án
     component: Button
     pick: "action-group.choose.kind:decision"
   cancel:
     title: nút Huỷ
+    actions:
+      - Huỷ
     component: Button
     pick: "action-group.choose.kind:decision"
   commands:
     title: hàng đóng lệnh chạy trong repo (mở ra có ô sao chép lệnh)
+    actions:
+      - Sao chép lệnh
     component: Accordion
     pick:
       - "section.choose.body:support"
@@ -53,17 +61,22 @@ parts:
     title: tiêu đề Chép bí mật CI ngay, lời dặn rời trang là không chép lại được và nơi lưu
     component: Alert
     pick: "toast-alert.choose.owner:wrong"
-    why: "Hàng `wrong` dùng tone `cautionary` hoặc `negative`; Alert ở đây là `informative`."
   secret-field:
     title: ô bí mật CI che chữ có nút sao chép
+    actions:
+      - Sao chép bí mật
     component: CopyField
     pick: "text-field.choose.role:secret"
   open-project:
     title: nút chính Mở dự án
+    actions:
+      - Mở dự án
     component: Button
     pick: "button.choose.role:text"
   terminal:
     title: ô sao chép lệnh init và run kèm mã dự án, câu StarCi không áp kiến trúc
+    actions:
+      - Sao chép lệnh
     component: CopyField
     pick: "text-field.choose.role:copy"
   header-created:
@@ -71,10 +84,14 @@ parts:
     component: Page
     pick: "page-header.choose.head:page"
   refused-create:
-    title: cảnh báo chưa tạo được dự án, hoặc đã tạo nhưng chưa lưu được địa chỉ deploy
-    component: Alert
+    title: "thông báo chưa tạo được dự án"
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác: lời từ chối đứng thành Alert, không phải Toast."
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
+  deployed-missing:
+    title: cảnh báo đã tạo dự án nhưng chưa lưu được địa chỉ deploy
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   form:
     title: Biểu mẫu ứng dụng
@@ -98,12 +115,12 @@ shapes:
       - header
       - name-field
       - kind-choice
+      - agent-tool
       - repo-field
       - deploy-field
       - cancel
       - submit
       - commands
-      - agent-tool
     data: projects/project-new-form-agent
   repo-refused:
     title: Không phải repo GitHub, báo ngay dưới ô
@@ -126,6 +143,9 @@ shapes:
       - secret-field
       - open-project
       - terminal
+      - deployed-missing
+    covers:
+      - chưa lưu được địa chỉ deploy
     data: projects/project-new-created
 considered: []
 review:

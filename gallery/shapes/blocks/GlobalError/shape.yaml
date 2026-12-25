@@ -16,7 +16,7 @@ parts:
       - Về trang chủ
       - Thử lại
     component: EmptyNotice
-    pick: "empty-state.choose.cause:system-page"
+    pick: ["empty-state.choose.cause:system-page", "illustration.choose.place:page-state"]
 shapes:
   dead:
     title: Không tiếp tục được

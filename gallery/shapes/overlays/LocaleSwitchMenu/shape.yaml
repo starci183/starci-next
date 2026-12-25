@@ -12,10 +12,14 @@ parts:
     pick: "menu.choose.placement:account"
   muc-tieng-viet:
     title: mục Tiếng Việt
+    actions:
+      - "Chọn Tiếng Việt"
     component: DropdownMenu
     pick: "menu.choose.placement:account"
   muc-english:
     title: mục English
+    actions:
+      - "Chọn English"
     component: DropdownMenu
     pick: "menu.choose.placement:account"
   dau-chon:

@@ -21,13 +21,13 @@ parts:
   resume:
     title: Đang làm dở
     shows: Đang làm dở
-    why: "Bài chờ người học: mở, ở đầu, một nút chính. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
+    why: "Bài chờ người học: mở, ở đầu, một nút chính."
     place: open
     urgent: true
     actions:
       - Làm tiếp
     component: Section
-    pick: "none"
+    pick: "card.choose.role:line"
   patterns:
     title: Các pattern
     shows: Các pattern
@@ -56,11 +56,6 @@ parts:
     answer: Có test ẩn
     component: Accordion
     pick: "section.choose.body:support"
-  shot-note:
-    title: Ghi chú chưa chụp (không phải một vùng)
-    shows: Ghi chú chưa chụp (không phải một vùng)
-    why: Đây là ghi chú về ảnh, không phải vùng của trang.
-    place: omitted
   first-visit:
     title: Lần đầu vào
     shows: lời chào và nút bắt đầu pattern đầu tiên
@@ -73,11 +68,11 @@ shapes:
     title: Cả trang
     has:
       - page-header
+      - first-visit
       - resume
       - patterns
       - readiness
       - grading
-      - first-visit
     covers:
       - lời chào chỉ ở lần đầu vào
     loading: true

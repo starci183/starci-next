@@ -15,9 +15,10 @@ parts:
     was:
       - s1
     actions:
-      - Huỷ
-      - Lưu thay đổi
-    component: Button
+      - "Hồ sơ"
+      - "Huỷ"
+      - "Lưu thay đổi"
+    component: "Page"
     pick: ["page-header.choose.head:page", "action-group.choose.kind:decision"]
   avatar:
     title: Ảnh đại diện

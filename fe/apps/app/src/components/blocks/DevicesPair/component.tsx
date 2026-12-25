@@ -1,6 +1,5 @@
 import {
     Accordion,
-    Alert,
     AlertDialog,
     Button,
     DescriptionList,
@@ -251,7 +250,6 @@ export const DevicesPairBase = (props: DevicesPairBaseProps) => {
     return (
         <Page measure="reading" isLoading={isLoading} header={header}>
             <Stack gap="region">
-                {view.revokeIssue === undefined ? null : <Alert tone="negative" title={view.revokeIssue} />}
                 <SlotView<ReadonlyArray<DeviceRow>>
                     slot={view.devices}
                     placeholder={view.placeholder}

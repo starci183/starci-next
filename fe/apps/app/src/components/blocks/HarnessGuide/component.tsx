@@ -1,6 +1,7 @@
 import {
     Accordion,
     Alert,
+    CopyField,
     DescriptionList,
     EmptyNotice,
     Page,
@@ -9,7 +10,7 @@ import {
     Tabs,
     type ListRowData,
 } from "@starci/grammar/common"
-import { DocReader, DocSections, DoctorCheck, SlotView, StateMark } from "@starci-next/ui"
+import { DocReader, DocSections, SlotView, StateMark } from "@starci-next/ui"
 import {
     slotFrameOf,
     type HarnessGuideBaseProps,
@@ -85,8 +86,8 @@ const FixingNotice = (props: FixingNoticeProps) => (
 )
 
 /**
- * The rest of the doctor result of the guide's tool, after the guide and folded in one row: the other failing conditions with
- * their fixes, the command that checks again and how the other conditions stand.
+ * The rest of the doctor result of the guide's tool, after the guide: the other failing conditions with their fixes, in sight,
+ * then folded in one row the command that checks again and how the other conditions stand.
  */
 const DoctorPanel = (props: DoctorPanelProps) => {
     const { labels, common } = props.guide.props
@@ -97,41 +98,46 @@ const DoctorPanel = (props: DoctorPanelProps) => {
         .filter((part) => part !== "")
         .join(" · ")
     return (
-        <Accordion
-            label={labels.doctorTitle}
-            items={[
-                {
-                    id: "doctor",
-                    title: labels.doctorTitle,
-                    summary,
-                    content: (
-                        <Stack gap="section">
-                            {props.view.probes.length === 0 ? (
-                                <EmptyNotice mark="none" message={labels.doctorEmpty} />
-                            ) : null}
-                            <DoctorCheck
-                                failing={failing}
-                                command={props.view.command}
-                                labels={labels}
-                                copy={common.copy}
-                                isLoading={props.isLoading}
-                            />
-                            {others.length === 0 ? null : (
-                                <DescriptionList
-                                    layout="stacked"
-                                    isDivided
-                                    items={others.map((probe) => ({
-                                        id: probe.id,
-                                        term: probe.title,
-                                        description: <StateMark state={probe.state} label={probe.outcome} />,
-                                    }))}
+        <Stack gap="row">
+            {failing.length === 0 ? null : <FixingNotice probes={failing} isLoading={props.isLoading} />}
+            <Accordion
+                label={labels.doctorTitle}
+                items={[
+                    {
+                        id: "doctor",
+                        title: labels.doctorTitle,
+                        summary,
+                        content: (
+                            <Stack gap="section">
+                                {props.view.probes.length === 0 ? (
+                                    <EmptyNotice mark="none" message={labels.doctorEmpty} />
+                                ) : null}
+                                <CopyField
+                                    label={labels.doctorCommandLabel}
+                                    description={labels.doctorCommandDescription}
+                                    value={props.view.command}
+                                    copyLabel={common.copy.copy}
+                                    copiedLabel={common.copy.copied}
+                                    copyErrorLabel={common.copy.copyError}
+                                    isLoading={props.isLoading}
                                 />
-                            )}
-                        </Stack>
-                    ),
-                },
-            ]}
-        />
+                                {others.length === 0 ? null : (
+                                    <DescriptionList
+                                        layout="stacked"
+                                        isDivided
+                                        items={others.map((probe) => ({
+                                            id: probe.id,
+                                            term: probe.title,
+                                            description: <StateMark state={probe.state} label={probe.outcome} />,
+                                        }))}
+                                    />
+                                )}
+                            </Stack>
+                        ),
+                    },
+                ]}
+            />
+        </Stack>
     )
 }
 

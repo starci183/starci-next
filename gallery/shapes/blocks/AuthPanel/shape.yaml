@@ -16,11 +16,13 @@ parts:
     component: SocialSignIn
     pick: "button.choose.role:provider"
     why: "SocialSignIn vẽ nút này từ `providers`."
+    actions: ["Tiếp tục với Google"]
   nut-github:
     title: nút Tiếp tục với GitHub
     component: SocialSignIn
     pick: "button.choose.role:provider"
     why: "SocialSignIn vẽ nút này từ `providers`."
+    actions: ["Tiếp tục với GitHub"]
   vach-hoac:
     title: vạch chữ hoặc
     component: SocialSignIn
@@ -38,21 +40,25 @@ parts:
     title: liên kết Quên mật khẩu?
     component: TextAction
     pick: "button.choose.role:text-action"
+    actions: ["Quên mật khẩu?"]
   nut-hien-mat-khau:
     title: nút hiện mật khẩu
     component: Input
     pick: "text-field.choose.role:line"
     why: "Input vẽ nút này từ `revealLabel`."
+    actions: ["Hiện mật khẩu"]
   nut-dang-nhap:
     title: nút Đăng nhập
     component: Button
     pick: "button.choose.role:text"
+    actions: ["Đăng nhập"]
   moi-dang-ky:
     title: câu hỏi và nút Đăng ký
     component: TextAction
     pick:
       - "text.choose.role:copy"
       - "button.choose.role:text-action"
+    actions: ["Đăng ký"]
   o-mat-khau-moi:
     title: ô mật khẩu mới
     component: Input
@@ -70,24 +76,29 @@ parts:
     component: Input
     pick: "text-field.choose.role:line"
     why: "Mỗi Input vẽ nút của ô mình từ `revealLabel`."
+    actions: ["Hiện mật khẩu"]
   o-dieu-khoan:
     title: ô đồng ý điều khoản (chưa tích mà bấm Đăng ký thì ô báo còn thiếu)
     component: Checkbox
     pick: "select.choose.role:agree"
+    actions: ["Đồng ý điều khoản"]
   nut-dang-ky:
     title: nút Đăng ký
     component: Button
     pick: "button.choose.role:text"
+    actions: ["Đăng ký"]
   moi-dang-nhap:
     title: câu hỏi và nút Đăng nhập
     component: TextAction
     pick:
       - "text.choose.role:copy"
       - "button.choose.role:text-action"
+    actions: ["Đăng nhập"]
   nut-gui-lien-ket:
     title: nút Gửi liên kết
     component: Button
     pick: "button.choose.role:text"
+    actions: ["Gửi liên kết"]
   tieu-de-dia-chi:
     title: tiêu đề và địa chỉ nhận
     component: Heading
@@ -101,29 +112,29 @@ parts:
     title: nút Gửi lại email đang đếm ngược
     component: Button
     pick: "button.choose.role:text"
+    actions: ["Gửi lại email"]
   nut-email-khac:
     title: nút Dùng email khác
     component: TextAction
     pick: "button.choose.role:text-action"
+    actions: ["Dùng email khác"]
   thong-bao:
-    title: "thông báo đứng đầu khung: đã đăng xuất, đã đổi mật khẩu, đăng nhập mạng xã hội không xong, email chưa xác nhận, đã gửi lại liên kết"
+    title: "thông báo đứng đầu khung: đăng nhập mạng xã hội không xong, email chưa xác nhận"
     component: Alert
-    pick: ["toast-alert.choose.owner:wrong", "toast-alert.choose.owner:toast"]
-    why: "Mã vẽ khác, tin tốt sau một việc vừa xong cũng là Alert."
+    pick: "toast-alert.choose.owner:wrong"
+  loi-tu-choi:
+    title: "lời từ chối gửi: sai email hoặc mật khẩu, thử quá nhiều lần, chưa gửi được"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
+  tin-vui:
+    title: "tin tốt sau việc vừa xong: đã đăng xuất, đã đổi mật khẩu, đã gửi lại liên kết"
+    component: "Toast"
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   sign-in:
     title: Đăng nhập
-    has:
-      - tieu-de
-      - nut-google
-      - nut-github
-      - vach-hoac
-      - o-email
-      - o-mat-khau
-      - quen-mat-khau
-      - nut-hien-mat-khau
-      - nut-dang-nhap
-      - moi-dang-ky
+    has: [thong-bao, tieu-de, nut-google, nut-github, vach-hoac, o-email, o-mat-khau, quen-mat-khau, nut-hien-mat-khau, nut-dang-nhap, moi-dang-ky, loi-tu-choi, tin-vui]
     covers:
       - đã đăng xuất
       - vừa đặt lại mật khẩu
@@ -146,6 +157,7 @@ shapes:
       - o-dieu-khoan
       - nut-dang-ky
       - moi-dang-nhap
+      - loi-tu-choi
     covers:
       - lỗi từng ô
     data: auth/auth-panel-sign-up
@@ -156,14 +168,11 @@ shapes:
       - o-email
       - nut-gui-lien-ket
       - moi-dang-nhap
+      - loi-tu-choi
     data: auth/auth-panel-forgot
   sent:
     title: Đã gửi liên kết
-    has:
-      - tieu-de-dia-chi
-      - thanh-ba-buoc
-      - nut-gui-lai
-      - nut-email-khac
+    has: [thong-bao, tieu-de-dia-chi, thanh-ba-buoc, nut-gui-lai, nut-email-khac, loi-tu-choi, tin-vui]
     covers:
       - đăng ký
       - quên mật khẩu

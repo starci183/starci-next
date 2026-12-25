@@ -11,7 +11,7 @@ parts:
     why: "đường dẫn, tên, loại bằng chứng cần, trạng thái: đang nói về cái gì"
     place: frame
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "chip.choose.repeat:progress"]
   waiting:
     title: Cái đang trượt và câu thầy hỏi
     why: "sai ngay lúc này và đang đợi người học: trên cùng, kèm một nút sửa"
@@ -38,10 +38,10 @@ parts:
       - Đổi chỗ để code
       - Mở bài
     component: Section
-    pick: "list-table.choose.role:list"
+    pick: ["section.choose.body:facts", "list-table.choose.role:list", "chip.choose.repeat:progress"]
   pointer:
     title: Chỉ code và endpoint
-    why: "ba ô, đổi ít khi: hàng Code nằm ở mở hộp thoại"
+    why: "ba ô, đổi ít khi: nút Đổi ở hàng Code mở hộp thoại"
     place: dialog
     actions:
       - Lưu chỗ để code
@@ -59,7 +59,7 @@ parts:
     title: Thang chấm của AI
     why: đủ thì chỉ cần con số; còn tiêu chí chưa đạt thì thang đứng mở trên các hàng gập
     place: accordion
-    answer: 2/3 tiêu chí đạt
+    answer: 3/3 tiêu chí đạt
     component: Accordion
     pick: "section.choose.body:support"
   probe-log:
@@ -85,6 +85,12 @@ parts:
       - Hỏi Claude qua MCP
     component: Accordion
     pick: "section.choose.body:support"
+  refused:
+    title: Lời chưa lưu được chỗ để code hoặc chưa gửi được đoạn code
+    why: Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói
+    place: open
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   column:
     title: Một cột đọc
@@ -98,6 +104,7 @@ shapes:
       - probe-log
       - ci
       - cv
+      - refused
     loading: true
     at: /projects/p1/m1/c1
     data: projects/project-concept-column

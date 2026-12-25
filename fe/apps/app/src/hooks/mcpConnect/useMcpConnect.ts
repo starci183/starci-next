@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useState } from "react"
 import { useOrigin } from "@/hooks/profile"
 import {
@@ -9,6 +10,7 @@ import {
     type CreatedMcpToken,
 } from "@/hooks/swr"
 import { ApiFailure } from "@/modules/failure"
+import { useRefusalToast } from "@/modules/toast"
 
 /** Why a token step did not go through, as the screen words it; each comes from a stable error code, never a status. */
 export type McpConnectIssue = "none" | "limit" | "name" | "other"
@@ -33,18 +35,22 @@ export type McpConnect = {
     readonly endpoint: string
     readonly name: string
     readonly setName: (value: string) => void
-    readonly create: () => void
+    /** `onDone` runs once the dialog has nothing left to hold: the token was made, or the plan takes no more. */
+    readonly create: (onDone: () => void) => void
     readonly isCreating: boolean
     /** The token just created, with its secret, until the learner leaves or creates another. */
     readonly created: CreatedMcpToken | undefined
     readonly dismissCreated: () => void
-    readonly revoke: (id: string) => void
+    /** Rejects when the revoke is refused. */
+    readonly revoke: (id: string) => Promise<void>
     readonly revokingId: string | undefined
     readonly issue: McpConnectIssue
 }
 
 /** The endpoint address, the learner access tokens, create and revoke, for the signed-in learner. */
 export const useMcpConnect = (isSignedIn: boolean): McpConnect => {
+    const t = useTranslations("app.connectAi")
+    const refuse = useRefusalToast()
     const [name, setName] = useState("")
     const [issue, setIssue] = useState<McpConnectIssue>("none")
     const [created, setCreated] = useState<CreatedMcpToken | undefined>(undefined)
@@ -54,24 +60,35 @@ export const useMcpConnect = (isSignedIn: boolean): McpConnect => {
     const creator = useMutateCreateMcpTokenSwr()
     const revoker = useMutateRevokeMcpTokenSwr()
     const declared = connection.data?.mcpConnectInfo.endpoint ?? "/mcp"
-    const create = (): void => {
+    const create = (onDone: () => void): void => {
         setIssue("none")
         creator
             .trigger(name)
             .then((token) => {
                 setCreated(token)
                 setName("")
+                onDone()
                 return connection.mutate()
             })
-            .catch((error: unknown) => setIssue(issueOf(error)))
+            .catch((error: unknown) => {
+                const refused = issueOf(error)
+                // a name is said on its field, the full plan stands on the page, anything else is a toast
+                if (refused === "other") refuse({ title: t("error.other") })
+                else setIssue(refused)
+                if (refused === "limit") onDone()
+            })
     }
-    const revoke = (id: string): void => {
+    const revoke = async (id: string): Promise<void> => {
         setRevokingId(id)
-        revoker
-            .trigger(id)
-            .then(() => connection.mutate())
-            .catch((error: unknown) => setIssue(issueOf(error)))
-            .finally(() => setRevokingId(undefined))
+        try {
+            await revoker.trigger(id)
+            await connection.mutate()
+        } catch (error: unknown) {
+            refuse({ title: t(`error.${issueOf(error)}`) })
+            throw error
+        } finally {
+            setRevokingId(undefined)
+        }
     }
     return {
         connection: connection.data,

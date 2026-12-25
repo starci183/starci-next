@@ -72,8 +72,6 @@ type ReviewDecksScreenProps = {
     readonly filterOptions: ReadonlyArray<ReviewDecksScreenPropsFilterOptionsItem>
     readonly track: string
     readonly trackOptions: ReadonlyArray<ReviewDecksScreenPropsTrackOptionsItem>
-    /** Why the last add or removal did not go through, in words. */
-    readonly changeIssue: string | undefined
     readonly decksHref: string
 }
 
@@ -123,7 +121,7 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
     const today = useQueryReviewTodaySwr(locale)
     const [filter, setFilter] = useState<ReviewDecksFilter>("all")
     const [track, setTrack] = useState("all")
-    const { change, isFailed, pendingId } = useDeckChange()
+    const { change, pendingId } = useDeckChange()
     useDocumentTitle(t("pageTitle"))
     const library = slotOfSwr(read)
     const decks = listOf(read.data)
@@ -168,7 +166,6 @@ export const useReviewDecksScreen = (): ReviewDecksScreen => {
                 { id: "all", label: t("allTracks") },
                 ...tracks.map((each) => ({ id: each, label: trackTitle(each) })),
             ],
-            changeIssue: isFailed ? t("failed") : undefined,
             decksHref: APP_ROUTES.reviewDecks,
         },
         on: {

@@ -38,17 +38,9 @@ const NOW = (): Date => new Date()
 export const platformWords = (t: DevicesTranslate, platform: string): string =>
     t(`platform.${platform === "windows" || platform === "macos" ? platform : "linux"}`)
 
-/** Maps a pairing issue to user-facing copy. */
-export const devicesNoticeOf = (t: DevicesTranslate, pairing: DevicePairing): string => {
-    if (pairing.issue === "codeNotFound") return t("error.codeNotFound")
-    if (pairing.issue === "deviceLimit") return t("error.deviceLimit")
-    if (pairing.issue === "other") return t("error.other")
-    return ""
-}
-
 /** What is wrong with the typed code, said on its field: no pairing has it, or it is not whole when the learner confirms. */
 export const codeProblemOf = (t: DevicesTranslate, pairing: DevicePairing): string | undefined => {
-    if (pairing.isCodeUnknown) return t("error.codeNotFound")
+    if (pairing.isCodeUnknown || pairing.issue === "codeNotFound") return t("error.codeNotFound")
     return pairing.issue === "codeIncomplete" ? t("error.codeIncomplete") : undefined
 }
 

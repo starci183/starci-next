@@ -8,6 +8,7 @@ import {
     SlotView,
     type ConceptEditor,
     StateMark,
+    type ConceptFieldProblem,
 } from "@starci-next/ui"
 import {
     slotFrameOf,
@@ -37,6 +38,7 @@ interface ProjectConceptData {
     readonly isBusy: boolean
     readonly isProbing: boolean
     readonly issueWords: string
+    readonly problem: ConceptFieldProblem | undefined
     readonly editor: ConceptEditor | null
 }
 
@@ -174,7 +176,7 @@ export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
             </Page>
         )
     }
-    const { placeholder, slotLabels, isProbing, draft, isBusy, issueWords, editor } = props.props
+    const { placeholder, slotLabels, isProbing, draft, isBusy, issueWords, problem, editor } = props.props
     const { isLoading, header } = slotFrameOf(slot, placeholder, {
         header: (view) => conceptHeaderOf(labels, view),
         headerFallback: unnamedHeaderOf(labels, props.props.missingTrail),
@@ -193,6 +195,7 @@ export const ProjectConceptBase = (props: ProjectConceptBaseProps) => {
                     draft={draft}
                     isBusy={isBusy}
                     issueWords={issueWords}
+                    problem={problem}
                     on={{
                         write: props.on.write,
                         savePointer: props.on.savePointer,

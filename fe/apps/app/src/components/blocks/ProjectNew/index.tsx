@@ -1,37 +1,10 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { NO_TRACK, useProjectNewForm, type ProjectIssue } from "@/hooks/projects"
+import { NO_TRACK, useProjectNewForm } from "@/hooks/projects"
 import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES, projectPath } from "@/modules/routes"
 import { ProjectNewBase } from "./component"
-
-type Translate = ReturnType<typeof useTranslations>
-
-/** The words of the refusal of the last create; empty for none. */
-const issueWordsOf = (t: Translate, issue: ProjectIssue): string => {
-    switch (issue) {
-        case "none":
-            return ""
-        case "premiumRequired":
-            return t("new.error.premiumRequired")
-        case "invalid":
-        case "targetRefused":
-            return t("new.error.invalid")
-        case "deployedMissing":
-            return t("new.error.deployed")
-        case "rateLimited":
-        case "excerptCredential":
-        case "limit":
-        case "notReady":
-        case "invalidLocation":
-        case "invalidExplanation":
-        case "invalidEndpoint":
-        case "coach":
-        case "other":
-            return t("new.error.other")
-    }
-}
 
 /** The connected new-project screen: the form, the create command and the secret with its copy. */
 export const ProjectNew = () => {
@@ -88,7 +61,7 @@ export const ProjectNew = () => {
                 ],
                 state: form.values,
                 isCreating: form.isPending,
-                issueWords: issueWordsOf(t, form.issue),
+                deployedProblem: form.isDeployedMissing ? t("new.error.deployed") : undefined,
                 repoProblem: form.isRepoRefused ? t("detail.repoNotGithub") : undefined,
                 nameProblem: form.isNameMissing ? t("new.submitNeedsName") : undefined,
                 created:

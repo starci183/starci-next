@@ -16,6 +16,15 @@ parts:
       - Tạo dự án
     component: Page
     pick: "page-header.choose.head:page"
+  dau-trang-premium:
+    title: "Dải tiêu đề khi chưa có Premium"
+    shows: "tên trang, dòng gói Premium, nút chính Đăng ký Premium"
+    why: "một lệnh duy nhất của người chưa mua"
+    place: frame
+    actions:
+      - Đăng ký Premium
+    component: Page
+    pick: ["page-header.choose.head:page", "button.choose.role:text"]
   canh-bao-ci:
     title: CI đang đỏ
     shows: tên dự án có lần chạy CI đỏ, hậu quả, nút Mở dự án
@@ -46,21 +55,19 @@ parts:
     pick: "data-views.choose.view:figures"
   them-repo:
     title: Mang repo tiếp theo
-    shows: lệnh thêm thư mục starci/ để sao chép
+    shows: "lệnh thêm thư mục starci/ để sao chép; khi chưa có dự án dòng tên là Lệnh thêm thư mục starci/"
     why: hỗ trợ, dùng khi thêm repo; dòng đóng nói chính lệnh
     place: accordion
     answer: starci-relay init
     actions:
       - Sao chép lệnh
     component: Accordion
-    pick: "section.choose.body:support"
+    pick: ["section.choose.body:support", "text-field.choose.role:copy"]
   gioi-thieu:
     title: Giới thiệu Dự án
     shows: ba bước và bốn điều Premium mở, thay cho danh sách khi chưa có Premium
     why: người chưa có Premium cần biết mình mua gì. Mã vẽ khác ở ba bước, bước chỉ đọc là StepSequence, mã vẽ Section kiểu danh sách có số; chú thích trong mã nói StepSequence đóng mỗi bước vào một thẻ.
     place: open
-    actions:
-      - Đăng ký Premium
     component: Section
     pick: ["state.choose.progress:step-sequence", "list-table.choose.role:checklist"]
 shapes:
@@ -84,7 +91,7 @@ shapes:
   locked:
     title: Chưa có Premium
     has:
-      - dau-trang
+      - dau-trang-premium
       - gioi-thieu
     data: projects/projects-page-locked
 considered:

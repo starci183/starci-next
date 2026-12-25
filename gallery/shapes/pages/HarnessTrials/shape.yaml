@@ -22,7 +22,7 @@ parts:
     actions:
       - Chọn công cụ
     component: RadioGroup
-    pick: "select.choose.role:words"
+    pick: ["select.choose.role:words", "identity-mark.choose.logo:option"]
   traps:
     title: Các bẫy
     why: Bảng để so các bẫy với nhau; không gấp hàng đang so

@@ -6,6 +6,13 @@ source: fe/apps/app/src/app/[locale]/(pages)/(app)/paths/choose/page.tsx
 at: /paths/choose
 purpose: "Người muốn so các lộ trình theo đích đến rồi chọn, hoặc đổi, lộ trình mình học theo."
 parts:
+  head:
+    title: "Đầu trang"
+    shows: "đường dẫn Học, tiêu đề và lời dẫn"
+    why: "nói trang này để làm gì và đường quay lại"
+    place: frame
+    component: Page
+    pick: "page-header.choose.head:page"
   path-cards:
     title: Thẻ lộ trình
     why: "Năm vật ngang hàng để so và chọn một: mỗi thẻ có đích, các phần, quy mô."
@@ -16,7 +23,7 @@ parts:
     pick: "card.choose.role:plan"
   path-dialog:
     title: Hộp chi tiết lộ trình
-    why: "Lời hứa, đích, cách tính xong và các chặng chỉ cần khi cân nhắc một lộ trình. Mã vẽ khác: chi tiết có nhiều mục có tiêu đề vẫn nằm trong Dialog cỡ lg, không phải trang riêng."
+    why: "Lời hứa, cách tính xong và các chặng chỉ cần khi cân nhắc một lộ trình. Mã vẽ khác: chi tiết có nhiều mục có tiêu đề vẫn nằm trong Dialog cỡ lg, không phải trang riêng."
     place: dialog
     actions:
       - Đóng
@@ -37,14 +44,15 @@ parts:
     pick: "dialog-drawer.choose.role:none"
   save-refused:
     title: Lưu không thành
-    why: "Chỉ hiện khi lưu lựa chọn thất bại, ngay trong hộp người học vừa bấm (chi tiết hoặc xác nhận đổi). Mã vẽ khác: Alert trong hộp đang mở, không phải thông báo nổi."
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
     place: dialog
-    component: Alert
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
 shapes:
   cards:
     title: Lưới thẻ
     has:
+      - head
       - path-cards
       - path-dialog
       - switch-confirm

@@ -11,6 +11,7 @@ import {
     useQueryStreakSwr,
 } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
+import { useRefusalToast } from "@/modules/toast"
 import { APP_ROUTES } from "@/modules/routes"
 import type { DataSlot, ReviewTodayLabels, SlotLabels } from "@/modules/types"
 import { REVIEW_HUB_PLACEHOLDER } from "@/hooks/reviewDay"
@@ -96,7 +97,6 @@ type ReviewHubScreenProps = {
     readonly goalCustom: number
     readonly isGoalOpen: boolean
     readonly isGoalSaving: boolean
-    readonly isGoalFailed: boolean
     readonly sessionHref: string
     readonly decksHref: string
 }
@@ -120,10 +120,10 @@ export const useReviewHubScreen = (): ReviewHubScreen => {
     const decks = useQueryReviewDecksSwr(locale)
     const streak = useQueryStreakSwr()
     const writer = useMutateSetReviewGoalSwr()
+    const refuse = useRefusalToast()
     const [isGoalOpen, setIsGoalOpen] = useState(false)
     const [choice, setChoice] = useState("10")
     const [custom, setCustom] = useState(10)
-    const [isFailed, setIsFailed] = useState(false)
     useDocumentTitle(t("pageTitle"))
     const today = read.data
     const mine = decks.data === undefined ? [] : decks.data.filter((deck) => deck.added)
@@ -143,14 +143,13 @@ export const useReviewHubScreen = (): ReviewHubScreen => {
     const view = "items" in slot ? slot.items : undefined
     const header = reviewHubHeaderOf(view, today, t)
     const save = (value: number): void => {
-        setIsFailed(false)
         void writer
             .trigger({ daily: value })
             .then(() => {
                 setIsGoalOpen(false)
                 return read.mutate()
             })
-            .catch(() => setIsFailed(true))
+            .catch(() => refuse({ title: t("saveFailed") }))
     }
     return {
         props: {
@@ -167,7 +166,6 @@ export const useReviewHubScreen = (): ReviewHubScreen => {
             goalCustom: custom,
             isGoalOpen,
             isGoalSaving: writer.isMutating,
-            isGoalFailed: isFailed,
             sessionHref: APP_ROUTES.reviewSession,
             decksHref: APP_ROUTES.reviewDecks,
         },
@@ -176,7 +174,6 @@ export const useReviewHubScreen = (): ReviewHubScreen => {
             openGoal: () => {
                 setChoice(GOALS.includes(today?.goal.daily ?? 10) ? `${today?.goal.daily ?? 10}` : "other")
                 setCustom(today?.goal.daily ?? 10)
-                setIsFailed(false)
                 setIsGoalOpen(true)
             },
             closeGoal: () => setIsGoalOpen(false),

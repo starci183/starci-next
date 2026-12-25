@@ -131,6 +131,7 @@ export {
     PLAN_PLACEHOLDER,
 } from "@starci-next/ui"
 export { slotFrameOf } from "./slot"
+export { stageRowOf } from "./harnessBuild"
 export type {
     CourseLessonBaseProps,
     CourseLessonNoticeView,

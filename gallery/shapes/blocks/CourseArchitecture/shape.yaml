@@ -10,12 +10,12 @@ parts:
   dau-bai-lab:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   nut-sang-happy-path:
     title: nút Sang ca bình thường tô đặc
     component: Button
     pick: "button.choose.role:text"
-    why: "Nút chuyển sang trang có địa chỉ riêng nhưng mã dùng `onPress`, không phải `href`."
+    actions: ["Sang ca bình thường"]
   luong-order:
     title: luồng order qua ba service
     component: IconTile
@@ -26,6 +26,7 @@ parts:
     component: MermaidDiagram
     pick: "diagram.choose.renderer:authored"
     why: "Bốn nút phóng to, thu nhỏ, vừa khung, đặt lại do MermaidDiagram vẽ."
+    actions: ["Phóng to", "Thu nhỏ", "Vừa khung", "Đặt lại"]
   ly-do-khong-transaction:
     title: lý do không dùng một transaction
     component: Text
@@ -34,6 +35,7 @@ parts:
     title: "code bạn sửa: danh sách file, ba khối code kèm nút Copy"
     component: CodeBlock
     pick: "lesson.choose.code:excerpt"
+    actions: ["Sao chép"]
   cac-tinh-huong:
     title: các ca bình thường và ca sự cố
     component: CheckList
@@ -46,6 +48,7 @@ parts:
     title: hàng Service và hàng Hạ tầng đóng
     component: Accordion
     pick: "section.choose.body:support"
+    actions: ["Mở Service hoặc Hạ tầng"]
 shapes:
   architecture:
     title: Kiến trúc

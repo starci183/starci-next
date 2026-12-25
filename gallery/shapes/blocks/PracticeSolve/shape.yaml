@@ -8,20 +8,29 @@ purpose: "Người học muốn đọc đề, viết code, chạy thử rồi n�
 parts:
   breadcrumb:
     title: "đường dẫn: Luyện code, dạng bài (bấm được), tên bài"
+    actions:
+      - Luyện code
+      - Dạng bài
     component: Page
     pick: "page-header.choose.head:page"
   title-limits:
-    title: tên bài và dòng độ khó, giới hạn
+    title: "tên bài và dòng độ khó, giới hạn, vị trí Bài x/y"
     component: Page
     pick: "page-header.choose.head:page"
   run-submit:
     title: nút Chạy thử và nút Nộp bài; bài đã Accepted thì là nút Bài tiếp theo
     was:
       - next-button
+    actions:
+      - Chạy thử
+      - Nộp bài
+      - Bài tiếp theo
     component: Button
     pick: "action-group.choose.kind:decision"
   tabs:
     title: ba tab Đề bài, Bài nộp, Lời giải
+    actions:
+      - Đổi tab
     component: Page
     pick:
       - "page-header.choose.head:page"
@@ -30,6 +39,9 @@ parts:
   problem-pane:
     title: "ô đề: đề bài; Ví dụ gồm khối đầu vào và đầu ra, mỗi khối có nút Copy; hàng Gợi ý gập kèm số
       đã mở"
+    actions:
+      - Sao chép
+      - Mở gợi ý
     component: Markdown
     pick:
       - "pane-grid.choose.frame:grid"
@@ -39,6 +51,10 @@ parts:
   editor-pane:
     title: "ô làm bài: tiêu đề Bài làm của bạn, ô chọn ngôn ngữ, câu về máy chấm, ô mã, nút đỏ Về mã
       khởi đầu dưới ô mã"
+    actions:
+      - Chọn ngôn ngữ
+      - Viết mã
+      - Về mã khởi đầu
     component: Textarea
     pick:
       - "pane-grid.choose.frame:grid"
@@ -52,6 +68,8 @@ parts:
   test-results:
     title: "Kết quả dưới ô mã: từng test kèm thời gian và bộ nhớ; test ví dụ trượt mở đầu vào, đáp án,
       đầu ra, mỗi khối có nút Copy"
+    actions:
+      - Sao chép
     component: Section
     pick:
       - "list-table.choose.role:list"
@@ -62,14 +80,20 @@ parts:
     pick: "toast-alert.choose.owner:wrong"
   compile-output:
     title: "Kết quả dưới ô mã: đầu ra của trình biên dịch có nút Copy"
+    actions:
+      - Sao chép
     component: CodeBlock
     pick: "lesson.choose.code:titled"
   next-instead-of-run:
     title: nút Bài tiếp theo (thay cho Chạy thử và Nộp bài)
+    actions:
+      - Bài tiếp theo
     component: Button
     pick: "button.choose.role:text"
   accepted-band:
     title: dải đạt kèm nút Xem lời giải
+    actions:
+      - Xem lời giải
     component: Alert
     pick: "toast-alert.choose.owner:durable"
     why: "Mã vẽ khác: một `Alert` trên đầu trang mang nút Xem lời giải, không phải `Badge` trên chính bài."
@@ -85,11 +109,12 @@ parts:
   submission-rows:
     title: "mỗi lần nộp: tên bài, số test và giờ nộp, nhãn kết quả"
     component: Section
-    pick:
-      - "list-table.choose.role:list"
-      - "chip.choose.repeat:progress"
+    pick: ["list-table.choose.role:timeline", "chip.choose.repeat:progress"]
+    why: "Mã vẽ khác: các lần nộp là sự việc theo thứ tự thời gian kèm kết quả nên là Timeline, mã vẽ Section kiểu danh sách."
   submissions-none:
     title: dấu trống, một câu, nút chính Viết bài nộp đầu tiên
+    actions:
+      - Viết bài nộp đầu tiên
     component: EmptyNotice
     pick: "empty-state.choose.cause:empty"
   solution-title:
@@ -102,6 +127,8 @@ parts:
     pick: "section.choose.body:prose"
   solution-button:
     title: nút Xem lời giải
+    actions:
+      - Xem lời giải
     component: Button
     pick:
       - "button.choose.role:text"
@@ -112,12 +139,16 @@ parts:
     pick: "chip.choose.repeat:trait"
   solution-body:
     title: "bài giải: tiêu đề, giải thích, khối mã có nút Copy"
+    actions:
+      - Sao chép
     component: Markdown
     pick:
       - "markdown.choose.renderer:article"
       - "lesson.choose.code:article"
   submissions-more:
     title: nút tải thêm lần nộp cũ hơn
+    actions:
+      - Xem thêm
     component: Button
     pick: "button.choose.role:text"
   run-limit:
@@ -125,10 +156,14 @@ parts:
     component: Alert
     pick: "toast-alert.choose.owner:wrong"
   refused-alerts:
-    title: cảnh báo chưa chạy hoặc nộp được, chưa mở được gợi ý hay lời giải
-    component: Alert
+    title: "thông báo chưa chạy hoặc nộp được, chưa mở được gợi ý"
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác: lời từ chối đứng thành Alert, không phải Toast."
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói."
+  solution-failed:
+    title: cảnh báo chưa đọc được lời giải
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   solving:
     title: Đang làm bài, chưa nộp
@@ -225,6 +260,10 @@ shapes:
       - solution-title
       - solution-tradeoff
       - solution-button
+      - solution-failed
+    covers:
+      - chưa đọc được lời giải
+      - "lời giải đã tính là đã xem mà trang chưa giữ: bấm Xem lời giải thì đọc ngay, không hỏi lại"
     at: /practice/container-with-most-water
     data: practice/practice-solve-solution-locked
   solution-open:

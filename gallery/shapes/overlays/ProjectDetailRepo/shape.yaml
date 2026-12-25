@@ -20,16 +20,23 @@ parts:
     pick: "text-field.choose.role:line"
   close:
     title: nút đóng ở góc
+    actions:
+      - Đóng
     component: Dialog
     pick: "dialog-drawer.choose.role:short"
   cancel:
     title: nút Huỷ
+    actions:
+      - Huỷ
     component: Button
     pick: "action-group.choose.kind:decision"
   save:
     title: "nút chính: Lưu repo, hoặc Đổi repo khi đã kết nối; luôn bấm được, ô trống thì báo ngay dưới ô"
     was:
       - save-disabled
+    actions:
+      - Lưu repo
+      - Đổi repo
     component: Button
     pick: "action-group.choose.kind:decision"
   field-error:
@@ -44,8 +51,16 @@ parts:
     title: "điều sẽ mất: liên kết CI và bí mật CI hiện tại"
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
+  remove-cancel:
+    title: "nút Huỷ"
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
+    actions:
+      - Huỷ
   remove:
     title: nút Gỡ repo
+    actions:
+      - Gỡ repo
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
 shapes:
@@ -76,6 +91,7 @@ shapes:
       - địa chỉ ở trang khác
       - địa chỉ GitHub không phải repo
       - không phải địa chỉ web
+      - ô còn trống khi bấm lưu
     at: /projects/p1
     data: projects/project-detail-repo-refused
   remove:
@@ -83,7 +99,7 @@ shapes:
     has:
       - remove-question
       - remove-cost
-      - cancel
+      - remove-cancel
       - remove
     at: /projects/p1
     data: projects/project-detail-repo-remove

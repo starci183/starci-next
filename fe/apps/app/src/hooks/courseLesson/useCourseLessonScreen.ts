@@ -7,7 +7,16 @@ import { slotOfSwr, useSlotLabels } from "@/hooks/slot"
 import { useQueryCourseCaseTraceSwr } from "@/hooks/swr"
 import { useDocumentTitle } from "@/hooks/title"
 import { lessonAuditEnabled } from "@/modules/config"
-import { assistedCountOf, casesOf, coursePagesOf, greenCountOf, loopOf, pageOf, selectedCaseOf } from "@/modules/course-lesson"
+import {
+    assistedCountOf,
+    casesOf,
+    coursePagesOf,
+    greenCountOf,
+    loopOf,
+    pageOf,
+    selectedCaseOf,
+    type CoursePage,
+} from "@/modules/course-lesson"
 import { APP_ROUTES, courseLessonPath, signInRedirectHref } from "@/modules/routes"
 import { PLACEHOLDER_VIEW, viewOf, type CourseLessonRoute, type CourseLessonScreen } from "./courseLesson.shared"
 import { useCourseHints } from "./useCourseHints"
@@ -39,7 +48,6 @@ const lessonScreenLabelsOf = (input: LessonLabelsInput): CourseLessonScreen["pro
         upgrade: shell.upgrade,
         signIn: shell.signIn,
         forbidden: isGuest ? shell.forbiddenGuest : shell.forbiddenPremium,
-        dismiss: shell.hintFailure.dismiss,
         nextLesson: shell.nextLesson,
         intro: pages.intro.labels,
         pattern: pages.pattern.labels,
@@ -47,6 +55,37 @@ const lessonScreenLabelsOf = (input: LessonLabelsInput): CourseLessonScreen["pro
         production: pages.production.labels,
         audit: pages.audit.labels,
         loop: loops.labelsOf(kind, greenCountOf(cases, kind), loopOf(cases, kind).length, assistedCountOf(cases, kind)),
+    }
+}
+
+/** The fixed ways out of a lesson page: the catalogue, another page of the lesson, the plans. */
+const lessonHrefsOf = (route: CourseLessonRoute) => ({
+    catalogHref: APP_ROUTES.essentials,
+    pageHref: (target: CoursePage) => courseLessonPath(route.courseId, route.lessonId, target),
+    plansHref: APP_ROUTES.premium,
+})
+
+/** What the handlers of a lesson page call. */
+type LessonHandlersInput = {
+    readonly route: CourseLessonRoute
+    readonly page: CoursePage
+    readonly router: ReturnType<typeof navigation.useRouter>
+    readonly reads: ReturnType<typeof useCourseLessonReads>
+    readonly hints: ReturnType<typeof useCourseHints>
+    readonly predict: ReturnType<typeof useCoursePredict>
+}
+
+/** The actions of the lesson page: reading again, moving inside the lesson and to the plans, the hints and the prediction. */
+const lessonHandlersOf = (input: LessonHandlersInput): CourseLessonScreen["on"] => {
+    const { route, page, router, reads, hints, predict } = input
+    return {
+        retry: reads.refresh,
+        openPage: (target, caseId) => router.push(courseLessonPath(route.courseId, route.lessonId, target, caseId)),
+        selectCase: (caseId) => router.replace(courseLessonPath(route.courseId, route.lessonId, page, caseId)),
+        openHint: hints.open,
+        openSolution: hints.openSolution,
+        predict: predict.choose,
+        openPlans: () => router.push(APP_ROUTES.premium),
     }
 }
 
@@ -62,7 +101,13 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
     const withAudit = lessonAuditEnabled()
     const page = pageOf(route.page, withAudit)
     const kind = page === "happy" ? "happy" : "unhappy"
-    const reads = useCourseLessonReads(route.courseId, route.lessonId, locale, page === "happy" || page === "unhappy", page === "audit")
+    const reads = useCourseLessonReads(
+        route.courseId,
+        route.lessonId,
+        locale,
+        page === "happy" || page === "unhappy",
+        page === "audit",
+    )
     const hints = useCourseHints({ lessonId: route.lessonId, locale, onOpened: reads.refresh })
     const predict = useCoursePredict({ lessonId: route.lessonId, onStored: reads.refreshPredictions })
     const spentMs = useCourseSpent(route.lessonId)
@@ -74,7 +119,8 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
     const cases = lesson === undefined ? [] : casesOf(lesson, reads.marks)
     const selected = selectedCaseOf(loopOf(cases, kind), route.caseId, reads.marks?.currentCaseId)
     const lastRun = selected?.mark?.lastRun
-    const isRedOnLoop = (page === "happy" || page === "unhappy") && (selected?.state === "red" || selected?.state === "error")
+    const isRedOnLoop =
+        (page === "happy" || page === "unhappy") && (selected?.state === "red" || selected?.state === "error")
     const trace = useQueryCourseCaseTraceSwr(
         route.lessonId,
         selected?.id ?? "",
@@ -105,7 +151,12 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
     const isGuest = session.status === "signed-out"
     const slot = isGuest
         ? { isForbidden: true as const }
-        : slotOfSwr({ data: view, error: reads.error, isLoading: reads.isLoading || session.status === "unknown", isValidating: reads.isValidating })
+        : slotOfSwr({
+              data: view,
+              error: reads.error,
+              isLoading: reads.isLoading || session.status === "unknown",
+              isValidating: reads.isValidating,
+          })
     return {
         props: {
             slot,
@@ -113,20 +164,13 @@ export const useCourseLessonScreen = (route: CourseLessonRoute): CourseLessonScr
             slotLabels: slotLabelsOf(pages.intro.labels.empty),
             errorText: shell.errorText,
             labels: lessonScreenLabelsOf({ shell, pages, loops, cases, kind, withAudit, isGuest }),
-            catalogHref: APP_ROUTES.essentials,
-            plansHref: APP_ROUTES.premium,
+            ...lessonHrefsOf(route),
             isGuest,
-            signInHref: signInRedirectHref(APP_ROUTES.signIn, courseLessonPath(route.courseId, route.lessonId, page, selected?.id)),
+            signInHref: signInRedirectHref(
+                APP_ROUTES.signIn,
+                courseLessonPath(route.courseId, route.lessonId, page, selected?.id),
+            ),
         },
-        on: {
-            retry: reads.refresh,
-            openPage: (target, caseId) => router.push(courseLessonPath(route.courseId, route.lessonId, target, caseId)),
-            selectCase: (caseId) => router.replace(courseLessonPath(route.courseId, route.lessonId, page, caseId)),
-            openHint: hints.open,
-            openSolution: hints.openSolution,
-            predict: predict.choose,
-            dismissHint: hints.dismiss,
-            openPlans: () => router.push(APP_ROUTES.premium),
-        },
+        on: lessonHandlersOf({ route, page, router, reads, hints, predict }),
     }
 }

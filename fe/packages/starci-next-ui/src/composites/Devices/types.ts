@@ -101,8 +101,6 @@ export type ConnectDialogView = {
     /** The machine behind the code is being read. */
     readonly isReading: boolean
     readonly isConfirming: boolean
-    /** The words of a refused confirm, or empty. */
-    readonly notice: string
     readonly isLimit: boolean
 }
 
@@ -113,7 +111,7 @@ type DevicesPairBasePropsOn = {
     /** Asks before this machine is revoked. */
     readonly askRevoke: (id: string) => void
     readonly cancelRevoke: () => void
-    readonly confirmRevoke: () => void
+    readonly confirmRevoke: () => Promise<void>
     readonly retry: () => void
 }
 
@@ -137,8 +135,6 @@ type DevicesPairBasePropsProps = {
     readonly dialog: ConnectDialogView
     /** The name of the machine the learner is about to revoke, while the question is on screen. */
     readonly revokingName: string | undefined
-    /** Which machine could not be revoked, in words. */
-    readonly revokeIssue: string | undefined
     /** The way to a larger plan; absent when the learner already holds the largest. */
     readonly plansHref: string | undefined
     readonly connectAiHref: string

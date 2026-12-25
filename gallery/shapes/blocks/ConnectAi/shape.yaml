@@ -4,7 +4,7 @@ title: Kết nối Claude / ChatGPT
 area: connect
 source: fe/apps/app/src/components/blocks/ConnectAi
 at: /connect
-purpose: "Người học muốn nối Claude hoặc ChatGPT của mình với StarCi: lấy địa chỉ, tạo mã truy cập và thu hồi mã không dùng nữa."
+purpose: "Người học muốn nối Claude, Codex hoặc ChatGPT của mình với StarCi: lấy địa chỉ, tạo mã truy cập và thu hồi mã không dùng nữa."
 parts:
   title:
     title: Tiêu đề và mô tả
@@ -51,16 +51,22 @@ parts:
       - Tôi đã lưu mã
     component: CopyField
     pick: ["text-field.choose.role:secret", "button.choose.role:text"]
+  refused:
+    title: "lời chưa tạo được mã hoặc chưa thu hồi được mã"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   listed:
     title: Đã có mã
     has:
       - title
-      - address
       - create-button
+      - address
       - token-list
       - limit-line
       - guides
+      - refused
     loading: true
     data: connect/connect-ai-tokens
   none-yet:
@@ -75,9 +81,9 @@ shapes:
     title: Mã vừa tạo
     has:
       - title
-      - address
       - create-button
       - new-token
+      - address
       - token-list
       - limit-line
       - guides

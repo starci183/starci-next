@@ -16,10 +16,14 @@ parts:
     pick: "dialog-drawer.choose.role:confirm"
   keep-code:
     title: nút Giữ code của tôi
+    actions:
+      - Giữ code của tôi
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
   delete-code:
     title: nút đỏ Xoá code của tôi
+    actions:
+      - Xoá code của tôi
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
 shapes:

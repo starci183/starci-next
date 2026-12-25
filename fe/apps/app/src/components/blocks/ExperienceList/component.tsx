@@ -68,11 +68,11 @@ const experienceHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent =
 
 /**
  * What stands under a row: a verified item's code on its own line (it is read out and copied whole) and the switch that shows it on
- * the public CV, what a failed write said, and the note the reviewer returned the item with.
+ * the public CV, and the note the reviewer returned the item with.
  */
 const detailOf = (card: ExperienceCardView, { labels, on }: ReadyProps): Pick<ListRowData, "detail"> => {
-    const { verified, returnNote, notice } = card
-    if (verified === undefined && returnNote === undefined && notice === undefined) return {}
+    const { verified, returnNote } = card
+    if (verified === undefined && returnNote === undefined) return {}
     return {
         detail: (
             <Stack gap="row">
@@ -92,7 +92,6 @@ const detailOf = (card: ExperienceCardView, { labels, on }: ReadyProps): Pick<Li
                 {returnNote === undefined ? null : (
                     <Alert tone="cautionary" title={labels.returnedNote} description={returnNote} />
                 )}
-                {notice === undefined ? null : <Alert tone="negative" title={notice} />}
             </Stack>
         ),
     }
@@ -147,9 +146,8 @@ const Waiting = (props: ReadyProps) => {
             id: claim.patternId,
             title: claim.title,
             description: claim.description,
-            ...(claim.notice === undefined ? {} : { detail: <Alert tone="negative" title={claim.notice} /> }),
             action: {
-                label: claim.notice === undefined ? props.labels.claimAction : props.labels.claimRetry,
+                label: props.labels.claimAction,
                 variant: "border",
                 isPending: claim.isBusy,
                 press: () => props.on.claim(claim.patternId),

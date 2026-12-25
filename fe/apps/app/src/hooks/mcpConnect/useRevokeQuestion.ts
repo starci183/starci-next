@@ -9,12 +9,13 @@ export type RevokeQuestion = {
     readonly name: string
     readonly isOpen: boolean
     readonly ask: (token: ConnectAiToken | undefined) => void
-    readonly confirm: () => void
+    /** Sends the revoke; the question closes once it is taken and stays when it is refused. */
+    readonly confirm: () => Promise<void>
     readonly close: () => void
 }
 
 /** Asks before a token is revoked: revoking stops the tool that uses it and cannot be taken back. */
-export const useRevokeQuestion = (revoke: (id: string) => void): RevokeQuestion => {
+export const useRevokeQuestion = (revoke: (id: string) => Promise<void>): RevokeQuestion => {
     const [token, setToken] = useState<ConnectAiToken | undefined>(undefined)
     const [isOpen, setIsOpen] = useState(false)
     return {
@@ -24,9 +25,9 @@ export const useRevokeQuestion = (revoke: (id: string) => void): RevokeQuestion 
             setToken(next)
             setIsOpen(next !== undefined)
         },
-        confirm: () => {
+        confirm: async () => {
+            if (token !== undefined) await revoke(token.id)
             setIsOpen(false)
-            if (token !== undefined) revoke(token.id)
         },
         close: () => setIsOpen(false),
     }

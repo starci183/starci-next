@@ -38,17 +38,11 @@ const Cloze = (props: ClozeProps) =>
 
 type NoticesProps = { readonly issue: ReviewItemScreen["issue"]; readonly labels: ReviewSessionLabels }
 
-/** The notices under the answer box: written grading is not available yet, or the call failed. */
-const Notices = (props: NoticesProps) => (
-    <>
-        {props.issue === "soon" ? (
-            <Alert tone="informative" title={props.labels.retrievalSoon} description={props.labels.retrievalSoonNote} />
-        ) : null}
-        {props.issue === "failed" ? (
-            <Alert tone="negative" title={props.labels.saveFailedTitle} description={props.labels.saveFailedBody} />
-        ) : null}
-    </>
-)
+/** The notice under the answer box: written grading is not available yet. */
+const Notices = (props: NoticesProps) =>
+    props.issue === "soon" ? (
+        <Alert tone="informative" title={props.labels.retrievalSoon} description={props.labels.retrievalSoonNote} />
+    ) : null
 
 type RecallProps = {
     readonly item: ReviewItemScreen

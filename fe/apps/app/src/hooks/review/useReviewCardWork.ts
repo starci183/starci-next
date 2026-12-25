@@ -1,10 +1,10 @@
 "use client"
 
 import { useCallback, useState } from "react"
-import type { ReviewFlipView, ReviewGrade } from "@/modules/types"
+import type { ReviewFlipView } from "@/modules/types"
 
 /** Why the written answer could not be handled. */
-export type ReviewCardIssue = "none" | "soon" | "invalid" | "failed"
+export type ReviewCardIssue = "none" | "soon" | "invalid"
 
 /** What the learner holds for one step of the session. */
 export type ReviewCardWork = {
@@ -14,10 +14,8 @@ export type ReviewCardWork = {
     readonly clozeResults: Readonly<Record<number, boolean>>
     readonly flipped: ReviewFlipView | undefined
     readonly issue: ReviewCardIssue
-    readonly isGradeFailed: boolean
     /** True when the item was graded on another device meanwhile. */
     readonly isConflict: boolean
-    readonly lastGrade: ReviewGrade | undefined
 }
 
 /** The work of a step nobody touched yet. */
@@ -28,9 +26,7 @@ const freshWork = (step: number): ReviewCardWork => ({
     clozeResults: {},
     flipped: undefined,
     issue: "none",
-    isGradeFailed: false,
     isConflict: false,
-    lastGrade: undefined,
 })
 
 /** The work on the item of this step and the way to change it; a new step starts clean, so a returning item is never stale. */

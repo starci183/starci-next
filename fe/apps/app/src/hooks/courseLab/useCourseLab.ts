@@ -22,6 +22,7 @@ import type { CourseLabParams, CourseLabPanelView, CourseLabScreen } from "./cou
 import { useCourseLabCommands } from "./useCourseLabCommands"
 import { useCourseLabLabels } from "./useCourseLabLabels"
 import { useCourseLabPairing } from "./useCourseLabPairing"
+import { useCourseLabRefusal } from "./useCourseLabRefusal"
 
 /** The placeholder of the first read of a stage, drawn once. */
 const PLACEHOLDERS: Readonly<Record<CourseLabStage, CourseLabPanelView>> = {
@@ -56,6 +57,7 @@ export const useCourseLab = (params: CourseLabParams): CourseLabScreen => {
         hasLab: lab !== undefined,
         syncedAt,
         mutate: read.mutate,
+        onRefused: useCourseLabRefusal({ notices: labels.words.notices, newCode: () => pairing.issue() }),
     })
     if (commands.isBusy !== isPolling) setIsPolling(commands.isBusy)
     const isUnpaired = stage === "setup" && lab !== undefined && deviceOf(lab) === "none"
@@ -83,12 +85,9 @@ export const useCourseLab = (params: CourseLabParams): CourseLabScreen => {
                 isIssuing: pairing.isIssuing,
             },
         ),
-        notice: labNoticeOf({ failure: commands.failure, lab: each, notices: labels.words.notices }),
+        notice: labNoticeOf({ lab: each, notices: labels.words.notices }),
     })
-    const slot = mapSlot(
-        slotOfSwr<CourseLabRead>({ data: lab, error: read.error, isLoading: read.isLoading, isValidating: read.isValidating }),
-        view,
-    )
+    const slot = mapSlot(slotOfSwr<CourseLabRead>(read), view)
     return {
         props: { lab: slot, placeholder: PLACEHOLDERS[stage], labels },
         on: {

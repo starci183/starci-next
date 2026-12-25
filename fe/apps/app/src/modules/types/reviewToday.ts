@@ -94,7 +94,6 @@ export type ReviewTodayLabels = Readonly<
         | "dialogOtherLabel"
         | "goalOptionsLabel"
         | "errorText"
-        | "saveFailed"
         | "recallError",
         string
     >
@@ -116,7 +115,6 @@ interface ReviewTodayData {
     readonly goalCustom: number
     readonly isGoalOpen: boolean
     readonly isGoalSaving: boolean
-    readonly isGoalFailed: boolean
     readonly sessionHref: string
     readonly decksHref: string
 }

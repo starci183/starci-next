@@ -25,15 +25,27 @@ parts:
       mẫu. Mã vẽ khác, form của một màn không có trang bao quanh đứng trong SurfaceCard, mã để form trên nền."
     place: open
     actions:
-      - Đặt mật khẩu
+      - "Hiện mật khẩu"
+      - "Đặt mật khẩu"
     component: Form
-    pick: ["card.choose.role:sign-in", "text-field.choose.role:line"]
+    pick: ["page-header.choose.head:auth", "card.choose.role:sign-in", "entry-frame.choose.role:ordinary", "text-field.choose.role:line", "state.choose.progress:goal", "button.choose.role:text"]
+  xin-lien-ket-moi:
+    title: "Xin liên kết mới"
+    shows: "lời giải thích, ô Email, nút Gửi liên kết mới và nút Đăng nhập, khi liên kết hỏng"
+    why: "Liên kết hỏng thì xin liên kết khác."
+    place: "open"
+    actions:
+      - "Gửi liên kết mới"
+      - "Đăng nhập"
+    component: "Form"
+    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "button.choose.role:text"]
 shapes:
   form:
     title: Đặt mật khẩu mới
     has:
       - khung-vao-app
       - the-mat-khau-moi
+      - xin-lien-ket-moi
     covers:
       - lỗi từng ô
       - chưa thực hiện được lúc này

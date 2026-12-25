@@ -22,7 +22,8 @@ interface ProjectNewData {
     readonly tracks: ReadonlyArray<ProjectChoice>
     readonly state: ProjectNewState
     readonly isCreating: boolean
-    readonly issueWords: string
+    /** That the created project lacks its deploy address; undefined when it does not. */
+    readonly deployedProblem: string | undefined
     /** What is wrong with the repo address, said under its field; undefined when nothing is. */
     readonly repoProblem: string | undefined
     /** That the project still needs a name, said under its field once create is pressed; undefined when nothing is. */
@@ -153,7 +154,6 @@ const CreateForm = (props: FormProps) => {
                 {...props}
             />
             <TextField id="deployedUrl" label={labels.deployed} description={labels.deployedHint} {...props} />
-            {props.props.issueWords === "" ? null : <Alert tone="negative" title={props.props.issueWords} />}
             <Cluster gap="inline" wrap>
                 <Button variant="border" href={props.props.projectsHref}>
                     {labels.cancel}
@@ -191,18 +191,18 @@ const InitSteps = (props: InitPanelProps) => (
     </Stack>
 )
 
-/** What the created section needs: the words, the project just created and the refusal of the address, if any. */
+/** What the created section needs: the words, the project just created and the address that was not saved, if any. */
 type CreatedProps = {
     readonly labels: ProjectNewLabels
     readonly created: ProjectCreatedView
-    readonly issueWords: string
+    readonly problem: string | undefined
 }
 
 /** What stands after the create: the secret once, the way into the project and the commands to run next. */
 const Created = (props: CreatedProps) => (
     <Stack gap="region">
         <Section title={props.labels.createdTitle} headingLevel={2}>
-            {props.issueWords === "" ? null : <Alert tone="negative" title={props.issueWords} />}
+            {props.problem === undefined ? null : <Alert tone="negative" title={props.problem} />}
             <SecretCopy
                 title={props.labels.createdNoticeTitle}
                 text={props.labels.createdNoticeText}
@@ -269,7 +269,7 @@ export const ProjectNewBase = (props: ProjectNewBaseProps) => {
                     />
                 </Stack>
             ) : (
-                <Created labels={labels} created={created} issueWords={props.props.issueWords} />
+                <Created labels={labels} created={created} problem={props.props.deployedProblem} />
             )}
         </Page>
     )

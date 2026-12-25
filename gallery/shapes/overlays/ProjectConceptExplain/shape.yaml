@@ -17,15 +17,20 @@ parts:
   code-field:
     title: ô Đoạn code
     component: Textarea
-    pick: "text-field.choose.role:prose"
+    pick: ["text-field.choose.role:prose", "toast-alert.choose.owner:field"]
   explanation-field:
     title: ô Giải thích
     component: Textarea
-    pick: "text-field.choose.role:prose"
+    pick: ["text-field.choose.role:prose", "toast-alert.choose.owner:field"]
   footer:
     title: nút Huỷ và nút Gửi thầy AI đọc
     component: Button
     pick: "action-group.choose.kind:decision"
+  refused:
+    title: "lời chưa gửi được đoạn code"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   form:
     title: Đoạn code và lời giải thích
@@ -35,6 +40,7 @@ shapes:
       - code-field
       - explanation-field
       - footer
+      - refused
     loading: false
     at: /projects/p1/m1/c1
     data: projects/project-concept-explain-form

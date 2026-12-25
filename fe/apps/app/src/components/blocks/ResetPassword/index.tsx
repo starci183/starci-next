@@ -25,7 +25,6 @@ export const ResetPassword = (props: ResetPasswordProps) => {
             props={{
                 title: t("reset.title"),
                 subtitle: t("reset.subtitle"),
-                notice: reset.problem?.kind === "unavailable" ? t("notice.unavailable") : undefined,
                 checking: reset.isChecking ? t("reset.checking") : undefined,
                 invalid:
                     reset.problem?.kind === "invalid"

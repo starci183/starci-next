@@ -40,12 +40,12 @@ parts:
   pattern-ke-tiep:
     title: Pattern kế tiếp
     shows: Pattern kế tiếp
-    why: "Một hàng dẫn đi tiếp, ở cuối cột. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
+    why: "Một hàng dẫn đi tiếp, ở cuối cột."
     place: open
     actions:
       - Mở pattern kế tiếp
     component: Section
-    pick: "none"
+    pick: "card.choose.role:line"
   chua-co-bai:
     title: Pattern chưa có bài
     shows: lời báo chưa có bài và nút về danh sách pattern
@@ -60,8 +60,8 @@ shapes:
       - header
       - khi-nao-dung
       - cac-bai-trong-pattern
-      - pattern-ke-tiep
       - chua-co-bai
+      - pattern-ke-tiep
     covers:
       - pattern chưa có bài
     loading: true

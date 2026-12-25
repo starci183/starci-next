@@ -19,14 +19,17 @@ parts:
     title: Mục gói Premium
     component: DropdownMenu
     pick: "menu.choose.placement:account"
+    actions: ["Mở gói Premium"]
   profile:
     title: Mục Hồ sơ
     component: DropdownMenu
     pick: "menu.choose.placement:account"
+    actions: ["Mở Hồ sơ"]
   sign-out:
     title: Mục Đăng xuất
     component: DropdownMenu
     pick: "menu.choose.placement:account"
+    actions: ["Đăng xuất"]
 shapes:
   signed-in:
     title: Đã đăng nhập

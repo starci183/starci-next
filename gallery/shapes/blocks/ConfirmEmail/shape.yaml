@@ -15,6 +15,7 @@ parts:
     title: nút Đăng nhập
     component: Button
     pick: "button.choose.role:text"
+    actions: ["Đăng nhập"]
   xin-lien-ket-moi:
     title: ô Email và nút Gửi liên kết mới
     component: Form
@@ -22,6 +23,17 @@ parts:
       - "entry-frame.choose.role:ordinary"
       - "text-field.choose.role:line"
       - "button.choose.role:text"
+    actions: ["Gửi liên kết mới"]
+  loi-tu-choi:
+    title: "lời chưa gửi được liên kết mới"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
+  da-gui:
+    title: "thông báo đã gửi yêu cầu"
+    component: "Alert"
+    pick: "toast-alert.choose.owner:toast"
+    why: "Mã vẽ khác: tin tốt sau việc vừa xong mà mã vẽ Alert trong form."
 shapes:
   result:
     title: Kết quả liên kết
@@ -40,9 +52,14 @@ shapes:
       - ket-qua
       - xin-lien-ket-moi
       - nut-dang-nhap
+      - loi-tu-choi
     covers:
       - liên kết đã dùng, hết hạn hoặc thiếu token
     loading: false
+    data: auth/confirm-email-invalid
+  resent:
+    title: Đã gửi yêu cầu liên kết mới
+    has: [ket-qua, da-gui, xin-lien-ket-moi, nut-dang-nhap]
     data: auth/confirm-email-invalid
 considered: []
 review:

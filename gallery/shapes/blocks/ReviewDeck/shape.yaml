@@ -46,9 +46,8 @@ parts:
     title: Hàng trong hàng đợi, có nút bỏ ra
     actions:
       - Bỏ khỏi hàng đợi
-    component: Button
-    pick: ["card.choose.role:collection", "menu.choose.placement:overflow"]
-    why: "Mã vẽ khác: bỏ khỏi hàng đợi là việc hiếm nên nằm trong menu; mã vẽ nút hiện trên một hàng cài đặt (`action` của Section)."
+    component: Section
+    pick: "card.choose.role:line"
   dau-trang-chung:
     title: Đường dẫn Học, Ôn tập, Bộ thẻ ôn tập, Bộ thẻ; tên trang là Bộ thẻ
     component: Page

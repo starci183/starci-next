@@ -15,9 +15,9 @@ parts:
     title: nút Sang ca sự cố có viền
     component: Button
     pick: "button.choose.role:text"
-    why: "Nút chuyển sang trang có địa chỉ riêng nhưng mã dùng `onPress`, không phải `href`."
+    actions: ["Sang ca sự cố"]
   cau-dan:
-    title: câu dẫn, số ca đã qua
+    title: câu dẫn
     component: Text
     pick: "section.choose.body:prose"
   ca-mo-chua-chay:
@@ -79,6 +79,7 @@ parts:
     title: thông báo lab chưa dựng kèm nút Về Cài đặt
     component: Alert
     pick: "toast-alert.choose.owner:wrong"
+    actions: ["Về Cài đặt"]
   ca-mo-cho-lab:
     title: ca 1 mở kèm nút chép lệnh và hàng Kẹt quá, hai ca đóng
     component: Accordion
@@ -91,6 +92,7 @@ parts:
     title: "câu hỏi dự đoán trước lần chạy đầu, các lựa chọn theo hàng và nút Bỏ qua"
     component: RadioGroup
     pick: "select.choose.role:radio"
+    actions: ["Chọn câu trả lời", "Bỏ qua"]
   dieu-kien-cua-ca:
     title: "danh sách điều kiện ca kiểm, mỗi dòng kèm dấu trạng thái"
     component: IconTile
@@ -104,28 +106,11 @@ parts:
     title: "các gợi ý đã mở và nút mở gợi ý kế tiếp"
     component: Button
     pick: "button.choose.role:text"
-  lenh-xem-diff:
-    title: "lệnh xem phần code đã đổi kèm nút chép"
-    component: CopyField
-    pick: "text-field.choose.role:copy"
-  lenh-tro-giang:
-    title: "lệnh nối công cụ AI của bài lab kèm nút chép"
-    component: CopyField
-    pick: "text-field.choose.role:copy"
+    actions: ["Xem gợi ý"]
 shapes:
   loop:
     title: Vòng ca, ca đang mở chưa chạy
-    has:
-      - dau-bai-lab
-      - nut-sang-ca-su-co
-      - cau-dan
-      - ca-mo-chua-chay
-      - ca-dong-khoa
-      - dong-tien-do
-      - bang-file-ban-sua
-      - dieu-kien-cua-ca
-      - du-doan
-      - lenh-tro-giang
+    has: [dau-bai-lab, nut-sang-ca-su-co, cau-dan, ca-mo-chua-chay, ca-dong-khoa, dong-tien-do, bang-file-ban-sua, dieu-kien-cua-ca, du-doan]
     covers:
       - ca đã đạt
     loading: false
@@ -133,41 +118,18 @@ shapes:
     data: essentials/course-case-loop-loop
   loop-failing:
     title: Vòng ca, ca không đạt
-    has:
-      - dau-bai-lab
-      - cau-dan
-      - ca-mo-khong-dat
-      - ca-dong
-      - dong-tien-do
-      - bang-file-khong-dat
-      - dieu-kien-cua-ca
-      - chuyen-vua-xay-ra
-      - goi-y
-      - lenh-xem-diff
-    covers:
-      - ca lỗi khi chạy
+    has: [dau-bai-lab, cau-dan, ca-mo-khong-dat, ca-dong, dong-tien-do, bang-file-khong-dat, dieu-kien-cua-ca, chuyen-vua-xay-ra, goi-y]
+    covers: ["ca lỗi khi chạy", "ca đã có diff: thêm lệnh xem phần code đã đổi kèm nút chép"]
     at: /essentials/c1/l1?page=unhappy
     data: essentials/course-case-loop-loop-failing
   loop-solved:
     title: Vòng ca sự cố, đã mở lời giải
-    has:
-      - dau-bai-lab
-      - cau-dan
-      - ca-mo-loi-giai
-      - ca-dong
-      - dong-tien-do
-      - bang-file-khong-dat
+    has: [dau-bai-lab, cau-dan, ca-mo-loi-giai, ca-dong, dong-tien-do, bang-file-khong-dat, dieu-kien-cua-ca]
     at: /essentials/c1/l1?page=unhappy
     data: essentials/course-case-loop-loop-solved
   loop-waiting:
     title: Vòng ca, lab chưa dựng
-    has:
-      - dau-bai-lab
-      - nut-sang-ca-su-co
-      - bao-lab-chua-dung
-      - cau-dan
-      - ca-mo-cho-lab
-      - dong-tien-do
+    has: [dau-bai-lab, nut-sang-ca-su-co, bao-lab-chua-dung, cau-dan, ca-mo-cho-lab, dong-tien-do, dieu-kien-cua-ca]
     at: /essentials/c1/l1?page=happy
     data: essentials/course-case-loop-loop-waiting
 considered: []

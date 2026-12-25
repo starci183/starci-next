@@ -1,9 +1,10 @@
 "use client"
 
 import { isGithubRepository } from "@starci-next/ui"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useState } from "react"
 import { useMutateCreateProjectSwr, useMutateUpdateProjectSwr, type CreateProjectResult } from "@/hooks/swr"
+import { useRefusalToast } from "@/modules/toast"
 import { NO_TRACK, projectIssueOf, type ProjectIssue } from "./projects.shared"
 
 /** The fields of the new-project form, as the learner typed them. */
@@ -29,7 +30,8 @@ export type ProjectNewForm = {
     readonly set: (key: keyof ProjectNewValues, value: string) => void
     readonly submit: () => void
     readonly isPending: boolean
-    readonly issue: ProjectIssue
+    /** Whether the project was created but its deploy address was not saved. */
+    readonly isDeployedMissing: boolean
     /** Whether the last submit was held back because the repo field is not the address of a GitHub repository. */
     readonly isRepoRefused: boolean
     /** Whether the last submit was held back because the project has no name yet. */
@@ -38,18 +40,43 @@ export type ProjectNewForm = {
     readonly created: CreateProjectResult | undefined
 }
 
-/** The state and the create command of the new-project form. */
+/** The words of a refused create. */
+const createRefusalKeyOf = (issue: ProjectIssue) => {
+    switch (issue) {
+        case "premiumRequired":
+            return "new.error.premiumRequired"
+        case "invalid":
+        case "targetRefused":
+            return "new.error.invalid"
+        case "none":
+        case "deployedMissing":
+        case "rateLimited":
+        case "excerptCredential":
+        case "limit":
+        case "notReady":
+        case "invalidLocation":
+        case "invalidExplanation":
+        case "invalidEndpoint":
+        case "coach":
+        case "other":
+            return "new.error.other"
+    }
+}
+
+/** The state and the create command of the new-project form; a refused create is told by a toast. */
 export const useProjectNewForm = (): ProjectNewForm => {
     const locale = useLocale()
     const create = useMutateCreateProjectSwr()
     const update = useMutateUpdateProjectSwr()
     const [values, setValues] = useState<ProjectNewValues>(EMPTY)
-    const [issue, setIssue] = useState<ProjectIssue>("none")
+    const [isDeployedMissing, setIsDeployedMissing] = useState(false)
+    const t = useTranslations("app.projects")
+    const refuse = useRefusalToast()
     const [isRepoRefused, setIsRepoRefused] = useState(false)
     const [isNameMissing, setIsNameMissing] = useState(false)
     const [created, setCreated] = useState<CreateProjectResult | undefined>(undefined)
     const submit = (): void => {
-        setIssue("none")
+        setIsDeployedMissing(false)
         const repoUrl = values.repoUrl.trim()
         const isRefused = repoUrl !== "" && !isGithubRepository(repoUrl)
         const isUnnamed = values.name.trim() === ""
@@ -83,11 +110,17 @@ export const useProjectNewForm = (): ProjectNewForm => {
                             deployedUrl: values.deployedUrl.trim(),
                             locale,
                         })
-                        .catch(() => setIssue("deployedMissing"))
+                        .catch(() => setIsDeployedMissing(true))
                 }
                 setCreated(result)
             })
-            .catch((error: unknown) => setIssue(projectIssueOf(error)))
+            .catch((error: unknown) => {
+                const issue = projectIssueOf(error)
+                refuse({
+                    title: t(createRefusalKeyOf(issue)),
+                    ...(issue === "rateLimited" ? { tone: "cautionary" as const } : {}),
+                })
+            })
     }
     return {
         values,
@@ -98,7 +131,7 @@ export const useProjectNewForm = (): ProjectNewForm => {
         },
         submit,
         isPending: create.isMutating || update.isMutating,
-        issue,
+        isDeployedMissing,
         isRepoRefused,
         isNameMissing,
         created,

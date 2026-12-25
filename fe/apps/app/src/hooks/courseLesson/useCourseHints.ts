@@ -1,18 +1,18 @@
 "use client"
 
+import { useTranslations } from "next-intl"
 import { useCallback, useRef, useState } from "react"
+import { navigation } from "@starci-next/i18n/navigation"
 import { useMutateOpenCourseHintSwr, useMutateOpenCourseSolutionSwr } from "@/hooks/swr"
 import { isForbidden } from "@/modules/failure"
+import { useRefusalToast } from "@/modules/toast"
 import { hintKeyOf, type OpenedHints, type OpeningHint } from "@/modules/course-lesson"
+import { APP_ROUTES } from "@/modules/routes"
 
-/** Why a hint did not open: the plan lacks it (the way to the plans follows) or anything else. */
-export type CourseHintFailure = "premium" | "other"
-
-/** The hints of the unhappy cases: the texts opened on this page, the level being opened and why the last one failed. */
+/** The hints of the unhappy cases: the texts opened on this page and the level being opened. A refused open answers with a toast. */
 export type CourseHints = {
     readonly opened: OpenedHints
     readonly opening: OpeningHint
-    readonly failure: CourseHintFailure | undefined
     /** Opens one level of a case's ladder; the back end opens one level at a time and keeps the count. */
     readonly open: (caseId: string, level: number) => void
     /**
@@ -20,7 +20,6 @@ export type CourseHints = {
      * the page then reads the cases again, and the new mark reads the before-and-after block again. Once per case per page.
      */
     readonly openSolution: (caseId: string) => void
-    readonly dismiss: () => void
 }
 
 /** What the hints need from the page: the lesson, the learner's language and what to read again once a hint opened. */
@@ -40,20 +39,36 @@ export const useCourseHints = (params: CourseHintsParams): CourseHints => {
     const { trigger } = opener
     const [opened, setOpened] = useState<OpenedHints>({})
     const [opening, setOpening] = useState<OpeningHint>(undefined)
-    const [failure, setFailure] = useState<CourseHintFailure | undefined>(undefined)
+    const t = useTranslations("app.courseLesson.hintFailure")
+    const router = navigation.useRouter()
+    const toastRefusal = useRefusalToast()
+    // A refused open is about no field: it is said once, as a toast; a plan that lacks hints carries the way to the plans.
+    const refuse = useCallback(
+        (error: unknown): void => {
+            if (!isForbidden(error)) {
+                toastRefusal({ title: t("otherTitle"), description: t("otherText") })
+                return
+            }
+            toastRefusal({
+                title: t("premiumTitle"),
+                description: t("premiumText"),
+                action: { label: t("premiumAction"), onAction: () => router.push(APP_ROUTES.premium) },
+            })
+        },
+        [t, router, toastRefusal],
+    )
     const open = useCallback(
         (caseId: string, level: number): void => {
-            setFailure(undefined)
             setOpening({ caseId, level })
             trigger({ lessonId, caseId, level, locale })
                 .then((hint) => {
                     setOpened((before) => ({ ...before, [hintKeyOf(hint.caseId, hint.level)]: hint.text }))
                     onOpened()
                 })
-                .catch((error: unknown) => setFailure(isForbidden(error) ? "premium" : "other"))
+                .catch(refuse)
                 .finally(() => setOpening(undefined))
         },
-        [trigger, lessonId, locale, onOpened],
+        [trigger, lessonId, locale, onOpened, refuse],
     )
     const { trigger: triggerSolution } = useMutateOpenCourseSolutionSwr()
     // The cases asked on this page: a second expand of the same disclosure sends nothing (the back end is idempotent anyway).
@@ -66,11 +81,10 @@ export const useCourseHints = (params: CourseHintsParams): CourseHints => {
                 .then(() => onOpened())
                 .catch((error: unknown) => {
                     solutionsAsked.current.delete(caseId)
-                    setFailure(isForbidden(error) ? "premium" : "other")
+                    refuse(error)
                 })
         },
-        [triggerSolution, lessonId, onOpened],
+        [triggerSolution, lessonId, onOpened, refuse],
     )
-    const dismiss = useCallback((): void => setFailure(undefined), [])
-    return { opened, opening, failure, open, openSolution, dismiss }
+    return { opened, opening, open, openSolution }
 }

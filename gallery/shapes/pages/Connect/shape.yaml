@@ -30,7 +30,7 @@ parts:
       - Tạo mã
       - Thu hồi
     component: Section
-    pick: ["list-table.choose.role:list", "menu.choose.placement:overflow"]
+    pick: ["list-table.choose.role:list", "menu.choose.placement:overflow", "empty-state.choose.cause:empty"]
   create-dialog:
     title: Hộp thoại đặt tên mã
     why: Một ô tên, ít dùng nên không mở sẵn trên trang
@@ -75,18 +75,25 @@ parts:
       - Giữ mã
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
+  refused:
+    title: Lời chưa tạo được mã hoặc chưa thu hồi được mã
+    why: Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói
+    place: open
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   connect:
     title: Trang kết nối
     has:
       - header
+      - new-token
       - address
       - tokens
-      - create-dialog
       - guide
       - aside
-      - new-token
+      - create-dialog
       - revoke-dialog
+      - refused
     loading: true
     data: connect/connect-connect
 considered:

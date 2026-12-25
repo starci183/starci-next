@@ -14,7 +14,7 @@ parts:
     was:
       - s1
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "chip.choose.repeat:progress"]
   concept-alert:
     title: Concept chưa đạt
     shows: concept có kết quả lỗi, vì sao, câu thầy hỏi, nút Mở bằng chứng

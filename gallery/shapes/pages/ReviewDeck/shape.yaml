@@ -33,13 +33,13 @@ parts:
   hang-doi:
     title: Trong hàng đợi ôn
     shows: hàng nói bộ đang trong hàng đợi và lệnh bỏ ra
-    why: lệnh hiếm dùng, đứng cuối. Mã vẽ khác, lệnh bỏ ra hiếm dùng là mục trong menu của trang (DropdownMenu), mã vẽ nút trên một hàng.
+    why: lệnh hiếm dùng, đứng cuối.
     place: setting
     answer: Đang trong hàng đợi ôn
     actions:
       - Bỏ khỏi hàng đợi
     component: Section
-    pick: "menu.choose.placement:overflow"
+    pick: "card.choose.role:line"
   khong-tim-thay:
     title: Không còn bộ này
     shows: lời báo không tìm thấy bộ và nút về danh sách

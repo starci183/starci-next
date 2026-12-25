@@ -14,6 +14,7 @@ parts:
     title: Đường dẫn
     component: Page
     pick: "page-header.choose.head:page"
+    actions: ["Harness"]
   intro:
     title: Tiêu đề, không có mô tả
     component: Page
@@ -25,6 +26,7 @@ parts:
       - "page-header.choose.head:page"
       - "tabs.choose.role:panels"
     why: "Page vẽ các tab từ `header.tabs`."
+    actions: ["Đổi tab"]
   tool:
     title: Công cụ bạn dùng, hai lựa chọn mở sẵn có logo
     actions:

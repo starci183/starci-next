@@ -85,7 +85,7 @@ export const tagLabelOf = (tag: string): string => {
 export const starterOf = (problem: PracticeProblemView, language: PracticeLanguageId): string =>
     problem.starterCodes.find((each) => each.language === language)?.content ?? ""
 
-/** Why the last run, submission or hint did not go through; `none` when it did. */
+/** Why the last run or submission did not go through; `none` when it did. Only the run limit stays on the page. */
 export type PracticeIssue = "none" | "rateLimited" | "other"
 
 /** The issue a failed call is shown as; the stable code decides, never the status. */

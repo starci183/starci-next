@@ -8,6 +8,8 @@ purpose: "Người dùng muốn đổi ngôn ngữ của ứng dụng sang tiế
 parts:
   nut-ngon-ngu:
     title: nút quả cầu mở danh sách ngôn ngữ
+    actions:
+      - "Đổi ngôn ngữ"
     component: DropdownMenu
     pick: "menu.choose.placement:account"
 shapes:

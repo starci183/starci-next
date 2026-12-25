@@ -11,43 +11,50 @@ parts:
     component: Page
     pick: "page-header.choose.head:page"
     why: "Đầu trang do Page vẽ từ `header`."
+    actions: ["Dự án", "tên dự án", "milestone"]
   title-status:
     title: tên concept, nhãn trạng thái, dòng loại bằng chứng
     component: Page
     pick: ["page-header.choose.head:page", "chip.choose.repeat:progress"]
     why: "Tên, nhãn trạng thái và dòng phụ do Page vẽ từ `header`."
   failure-alert:
-    title: dải nói cái gì trượt và câu thầy hỏi, kèm nút Chạy probe
+    title: "dải nói cái gì trượt và câu thầy hỏi (hoặc chỉ câu hỏi), kèm một lối ra: Chạy probe, Gửi đoạn code hoặc Học lại"
     component: Alert
     pick: "toast-alert.choose.owner:wrong"
+    actions: ["Chạy probe", "Gửi đoạn code", "Học lại"]
   evidence-failing:
     title: "Bằng chứng: Test và Probe là chữ trên nền kèm nhãn (lệnh và câu lỗi đã nói ở dải thì không
       lặp); rồi một danh sách: AI đọc code và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi)
       và nút Đổi, Học ở và nút Mở bài"
     component: Section
     pick: ["section.choose.body:facts", "list-table.choose.role:list", "menu.choose.placement:visible"]
+    actions: ["Chạy probe", "Gửi đoạn code", "Đổi", "Mở bài"]
   folds-all:
-    title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV"
+    title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV; trong hàng CV có nút Hỏi Claude"
     component: Accordion
     pick: "section.choose.body:support"
+    actions: ["Mở hàng", "Hỏi Claude"]
   rubric-open:
     title: "Thang chấm của AI mở: từng tiêu chí và nhãn"
     component: Section
     pick: "list-table.choose.role:list"
   folds-without-rubric:
-    title: "ba hàng gập: probe, CI GitHub, dòng CV"
+    title: "ba hàng gập: probe, CI GitHub, dòng CV; trong hàng CV có nút Hỏi Claude"
     component: Accordion
     pick: "section.choose.body:support"
+    actions: ["Mở hàng", "Hỏi Claude"]
   evidence:
     title: "Bằng chứng: Test là chữ trên nền kèm nhãn; rồi một danh sách: Probe và nút Chạy probe, AI
       đọc code, số tiêu chí đạt và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi) và nút
       Đổi, Học ở và nút Mở bài"
     component: Section
     pick: ["section.choose.body:facts", "list-table.choose.role:list", "menu.choose.placement:visible"]
+    actions: ["Chạy probe", "Gửi đoạn code", "Đổi", "Mở bài"]
   folds:
-    title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
+    title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV; trong hàng CV có nút Hỏi Claude"
     component: Accordion
     pick: "section.choose.body:support"
+    actions: ["Mở hàng", "Hỏi Claude"]
   not-counted-note:
     title: một dòng nói concept chưa tính vào milestone
     component: Text
@@ -60,6 +67,7 @@ parts:
     title: "đường dẫn: Dự án, tên dự án, milestone, Concept; tiêu đề Concept"
     component: Page
     pick: "page-header.choose.head:page"
+    actions: ["Dự án", "tên dự án", "milestone"]
   not-listed-notice:
     title: dấu không tìm thấy, tiêu đề và một câu
     component: EmptyNotice
@@ -69,10 +77,17 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
     why: "Đường về do EmptyNotice vẽ từ `secondary`."
+    actions: ["Về milestone"]
   folds-no-probe:
-    title: "ba hàng gập: CI GitHub, thang chấm, dòng CV (concept không cần probe)"
+    title: "ba hàng gập: CI GitHub, thang chấm, dòng CV (concept không cần probe); trong hàng CV có nút Hỏi Claude"
     component: Accordion
     pick: "section.choose.body:support"
+    actions: ["Mở hàng", "Hỏi Claude"]
+  refused:
+    title: "lời chưa lưu được chỗ để code hoặc chưa gửi được đoạn code"
+    component: Toast
+    pick: "toast-alert.choose.owner:toast"
+    why: "Gửi bị từ chối mà không sai ô nào thì thông báo nổi nói, theo lời chủ."
 shapes:
   failing:
     title: Có bằng chứng đang trượt
@@ -82,6 +97,7 @@ shapes:
       - failure-alert
       - evidence-failing
       - folds-all
+      - refused
     at: /projects/p1/m1/c1
     data: projects/project-concept-failing
   gaps:

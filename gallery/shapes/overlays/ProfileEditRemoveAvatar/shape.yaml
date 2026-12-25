@@ -12,10 +12,14 @@ parts:
     pick: "dialog-drawer.choose.role:confirm"
   remove:
     title: nút Xoá ảnh
+    actions:
+      - "Xoá ảnh"
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
   keep:
     title: nút Giữ ảnh
+    actions:
+      - "Giữ ảnh"
     component: AlertDialog
     pick: "dialog-drawer.choose.role:confirm"
 shapes:

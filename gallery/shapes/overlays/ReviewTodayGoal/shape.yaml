@@ -10,6 +10,11 @@ parts:
     title: tiêu đề
     component: Dialog
     pick: "dialog-drawer.choose.role:short"
+  close:
+    title: nút đóng ở góc
+    actions: [Đóng]
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   loi-giai-thich:
     title: lời giải thích
     component: Dialog
@@ -20,10 +25,12 @@ parts:
     pick: "select.choose.role:words"
   nut-huy:
     title: nút Huỷ
+    actions: [Huỷ]
     component: Button
     pick: "action-group.choose.kind:decision"
   nut-luu-muc-tieu:
     title: nút Lưu mục tiêu
+    actions: [Lưu mục tiêu]
     component: Button
     pick: "action-group.choose.kind:decision"
   o-nhap-so:
@@ -35,6 +42,7 @@ shapes:
     title: Chọn số thẻ
     has:
       - tieu-de
+      - close
       - loi-giai-thich
       - o-chon-so-the
       - nut-huy
@@ -44,6 +52,7 @@ shapes:
     title: Tự nhập số thẻ
     has:
       - tieu-de
+      - close
       - loi-giai-thich
       - o-chon-so-the
       - o-nhap-so

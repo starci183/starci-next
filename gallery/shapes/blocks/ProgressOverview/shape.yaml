@@ -8,10 +8,11 @@ purpose: "Người học muốn biết mình đã học được đến đâu �
 parts:
   breadcrumb:
     title: đường dẫn Hồ sơ / Tiến độ (Hồ sơ bấm được)
+    actions: [Hồ sơ]
     component: Page
     pick: "page-header.choose.head:page"
   title-plan:
-    title: tiêu đề và dòng gói
+    title: tiêu đề và dòng mô tả (gói miễn phí thì ghi Gói miễn phí)
     component: Page
     pick: "page-header.choose.head:page"
   figures:
@@ -21,16 +22,18 @@ parts:
   domain-rows:
     title: hàng gấp Harness, Dự án, Hoạt động gần đây (Ôn tập và Luyện code đang ẩn như ở trang Học),
       mỗi hàng có câu trả lời và bấm mở được
+    actions: [Mở hàng, Mở Harness, Mở Dự án, Mở một dự án, Xem Premium]
     component: Accordion
-    pick: "section.choose.body:support"
+    pick: ["section.choose.body:support", "list-table.choose.role:timeline"]
   first-visit-notice:
     title: biểu tượng, lời mời và lời giải thích
     component: EmptyNotice
-    pick: "empty-state.choose.cause:several"
+    pick: "empty-state.choose.cause:first-run"
   first-lesson-link:
     title: liên kết Học bài đầu tiên
+    actions: [Học bài đầu tiên]
     component: EmptyNotice
-    pick: "empty-state.choose.cause:several"
+    pick: "empty-state.choose.cause:first-run"
     why: "Liên kết là `actionHref` của chính thông báo, một bước tiếp theo đi cùng lý do."
 shapes:
   calm:

@@ -9,20 +9,20 @@ parts:
   dai-dau-trang:
     title: Dải đầu trang
     shows: Dải đầu trang
-    why: Tên trang, mô tả và số bài, số sự cố (số 0 không ghi).
+    why: "Tên trang, mô tả và số sự cố sẵn sàng (số 0 không ghi)."
     place: frame
     component: Page
     pick: "page-header.choose.head:page"
+    actions: ["Học"]
   cac-nhom-theo-chu-de:
     title: Các nhóm theo chủ đề
     shows: Các nhóm theo chủ đề
-    why: Chọn một sự cố là việc của trang; hàng mở sẵn, điều kiện chạy sự cố đứng thành thông báo ngay
-      trên danh sách.
+    why: "Chọn một sự cố là việc của trang; hàng mở sẵn, điều kiện chạy sự cố là một câu ngay trên danh sách."
     place: open
     actions:
       - Mở sự cố
     component: Section
-    pick: ["list-table.choose.role:list", "toast-alert.choose.owner:wrong"]
+    pick: ["list-table.choose.role:list", "section.choose.body:prose"]
 shapes:
   page:
     title: Cả trang

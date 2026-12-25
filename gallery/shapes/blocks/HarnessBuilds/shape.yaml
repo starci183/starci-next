@@ -31,19 +31,12 @@ parts:
       trái phải)
     component: Tabs
     pick: "tabs.choose.role:filter"
+    actions: ["Lọc theo trạng thái"]
   build-rows:
     title: danh sách build với số chặng đã chứng minh, đã chạy, nhắc cần key; mỗi hàng bấm để mở
     component: Section
     pick: "list-table.choose.role:list"
-  list-head-zero:
-    title: đầu mục Các build kèm số 0
-    component: Section
-    pick: "list-table.choose.role:list"
-    why: "Section vẽ đầu mục từ `title` và `count`."
-  filters-proved:
-    title: tab lọc đang ở Đã chứng minh (màn hẹp có nút mũi tên trái phải)
-    component: Tabs
-    pick: "tabs.choose.role:filter"
+    actions: ["Mở build"]
   no-match-line:
     title: một dòng không có build
     component: EmptyNotice
@@ -53,6 +46,7 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:filtered"
     why: "EmptyNotice vẽ nút này từ `actionLabel`."
+    actions: ["Xoá bộ lọc"]
   empty-glyph:
     title: icon Harness
     component: EmptyNotice
@@ -67,6 +61,7 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:not-mine"
     why: "Mã vẽ khác hàng này: thông báo có thêm nút quay về, còn hàng `not-mine` không cho hành động."
+    actions: ["Về tổng quan Harness"]
 shapes:
   list:
     title: Có build
@@ -85,8 +80,8 @@ shapes:
       - breadcrumbs
       - title
       - tabs
-      - list-head-zero
-      - filters-proved
+      - list-head
+      - filters
       - no-match-line
       - clear-filter
     data: harness/harness-builds-no-match

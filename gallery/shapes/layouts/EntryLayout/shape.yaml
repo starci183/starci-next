@@ -10,12 +10,14 @@ parts:
   logo-ten-san-pham:
     title: logo làm liên kết về trang chủ và tên sản phẩm
     component: Link
-    pick: "button.choose.role:media-destination"
+    pick: "identity-mark.choose.role:brand"
     why: "BrandLockup vẽ Link mang logo, tên đứng cạnh bằng Text."
+    actions: ["Về trang chủ"]
   nut-ngon-ngu:
     title: nút ngôn ngữ
     component: DropdownMenu
     pick: "menu.choose.placement:account"
+    actions: ["Chọn ngôn ngữ"]
   vung-than:
     title: vùng thân giữa trang
     component: EntryFrame

@@ -52,10 +52,7 @@ parts:
     answer: Tên lộ trình kèm bước tiếp theo; số ngày học mỗi tuần
     was:
       - s1
-    actions:
-      - Chọn mục tiêu
-      - Làm tiếp lộ trình
-      - Đổi mục tiêu tuần
+    actions: [Chọn lộ trình, Làm tiếp, Đổi mục tiêu tuần]
     component: Section
     pick: "list-table.choose.role:list"
   goal:
@@ -85,8 +82,8 @@ shapes:
       - glance
       - parts
       - yours
-      - goal
       - days
+      - goal
     loading: true
     data: learn/learn-hub-today
 considered:

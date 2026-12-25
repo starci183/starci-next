@@ -11,10 +11,12 @@ parts:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
     component: Page
     pick: "page-header.choose.head:page"
+    actions: ["Chuyển trang bằng tab"]
   bao-con-ca-chua-qua:
     title: thông báo còn ca chưa qua kèm nút Về ca sự cố
     component: Alert
     pick: "toast-alert.choose.owner:wrong"
+    actions: ["Về ca sự cố"]
   loi-ke-nguoi-day:
     title: người dạy, lời kể, câu hỏi trích
     component: Text
@@ -43,6 +45,7 @@ parts:
     pick:
       - "state.choose.progress:count"
       - "button.choose.role:text"
+    actions: ["Sang Nộp bài"]
 shapes:
   pattern:
     title: Tổng kết
@@ -56,7 +59,7 @@ shapes:
       - cot-san-sang
     covers:
       - "mọi ca đã qua: không có thông báo, nút tô đặc"
-    loading: false
+    loading: true
     at: /essentials/c1/l1?page=pattern
     data: essentials/course-pattern-pattern
 considered: []

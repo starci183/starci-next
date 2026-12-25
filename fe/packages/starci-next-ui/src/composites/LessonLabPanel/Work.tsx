@@ -191,7 +191,7 @@ const Bench = (props: LabWorkSubProps) => {
 
 /** The relay's state as the badge at the end of the file card's head (the canvas puts it there): running in success, stopped in warning. */
 const RelayBadge = (props: Pick<LabWorkProps, "work" | "labels">) => (
-    <Badge state={props.work.isOnline ? "done" : "waiting"}>
+    <Badge tone={props.work.isOnline ? "success" : "warning"} isDot isLive>
         {props.work.isOnline ? props.labels.relayOn : props.labels.relayOff}
     </Badge>
 )

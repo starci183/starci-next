@@ -9,7 +9,6 @@ import {
     captionOf,
     codeProblemOf,
     devicesLabelsOf,
-    devicesNoticeOf,
     fullReasonOf,
     metaOf,
     pairedDevicesOf,
@@ -54,7 +53,6 @@ const dialogOf = (
     codeProblem: codeProblemOf(t, pairing),
     isReading: pairing.isReading,
     isConfirming: pairing.isConfirming,
-    notice: pairing.isCodeUnknown ? "" : devicesNoticeOf(t, pairing),
     isLimit: pairing.issue === "deviceLimit",
 })
 
@@ -97,8 +95,6 @@ export const DevicesPair = () => {
                 placeholder: PAIRED_DEVICES_PLACEHOLDER,
                 dialog: dialogOf(t, format, pairing, isConnectOpen),
                 revokingName: pairing.askedDevice?.name,
-                revokeIssue:
-                    pairing.keptName === undefined ? undefined : t("error.revokeFailed", { name: pairing.keptName }),
                 plansHref: allowance !== undefined && canUpgrade(allowance) ? APP_ROUTES.premium : undefined,
                 connectAiHref: APP_ROUTES.connect,
             }}

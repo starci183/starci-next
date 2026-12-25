@@ -12,15 +12,18 @@ parts:
     pick: "page-header.choose.head:page"
   view-tabs:
     title: tab Hàng đợi và Người duyệt
+    actions: [Hàng đợi, Người duyệt]
     component: Page
     pick: "tabs.choose.role:panels"
     why: "Hai tab do Page vẽ từ `header.tabs`."
   filter:
     title: tab lọc trạng thái
+    actions: [Lọc theo trạng thái]
     component: Tabs
     pick: "tabs.choose.role:filter"
   queue-list:
     title: danh sách mục bấm chọn được
+    actions: [Chọn một mục]
     component: ListBox
     pick: "list-table.choose.role:pick"
   cv-card:
@@ -37,22 +40,26 @@ parts:
     pick: "text-field.choose.role:prose"
   return:
     title: nút Trả lại kèm ghi chú, trong thẻ của mục
+    actions: [Trả lại kèm ghi chú]
     component: Button
-    pick: "action-group.choose.kind:decision"
+    pick: "action-group.choose.kind:approval"
   verify:
     title: nút Xác minh, nút chính đứng sau cùng
+    actions: [Xác minh]
     component: Button
-    pick: "action-group.choose.kind:decision"
+    pick: "action-group.choose.kind:approval"
   due-line:
     title: lời nhắc hạn duyệt
     component: Text
     pick: "chip.choose.repeat:trait"
   details:
     title: "hai hoặc ba hàng gập: tiêu chí, câu hỏi bảo vệ, lịch sử"
+    actions: [Mở hàng]
     component: Accordion
     pick: "section.choose.body:support"
   reassign:
     title: nút Giao lại mục này
+    actions: [Giao lại mục này]
     component: Button
     pick: "button.choose.role:text"
   all-clear:
@@ -61,6 +68,7 @@ parts:
     pick: "empty-state.choose.cause:all-clear"
   appoint:
     title: nút Chỉ định người duyệt
+    actions: [Chỉ định người duyệt]
     component: Button
     pick: "button.choose.role:text"
   reviewer-list:
@@ -69,6 +77,7 @@ parts:
     pick: "list-table.choose.role:list"
   end-reviewer:
     title: Kết thúc chỉ định trong menu của hàng, hỏi lại trước khi làm
+    actions: [Kết thúc chỉ định]
     component: DropdownMenu
     pick: ["menu.choose.placement:overflow", "dialog-drawer.choose.role:confirm"]
     why: "Mục menu do Section vẽ từ `menu` của hàng, câu hỏi lại là AlertDialog."
@@ -86,6 +95,7 @@ parts:
     pick: "empty-state.choose.cause:failed"
   back-to-profile:
     title: nút Về hồ sơ
+    actions: [Về hồ sơ]
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
     why: "Nút do EmptyNotice vẽ từ `actionLabel`."
@@ -102,12 +112,12 @@ shapes:
       - filter
       - queue-list
       - cv-card
+      - due-line
       - evidence-grade
       - note
       - return
       - verify
       - rules
-      - due-line
       - details
       - reassign
     loading: true

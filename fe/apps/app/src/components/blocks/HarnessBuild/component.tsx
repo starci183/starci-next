@@ -11,14 +11,13 @@ import {
     Tabs,
     Terminal,
     Text,
-    type ListRowData,
 } from "@starci/grammar/common"
 import { HarnessRepositoryDialog, HarnessRepositorySetting, RichMarkdown, SlotView, StateMark } from "@starci-next/ui"
 import {
     slotFrameOf,
+    stageRowOf,
     type HarnessBuildBaseProps,
     type HarnessBuildScreenView,
-    type HarnessStageItemView,
 } from "@/modules/types"
 
 interface RegionProps {
@@ -30,16 +29,6 @@ interface RegionProps {
 type CellsRow = { readonly id: string; readonly cells: Readonly<Record<string, ReactNode>> }
 
 const STEPS_IN_FULL = 3
-
-const stageRowOf = (stage: HarnessStageItemView): ListRowData => ({
-    id: stage.id,
-    title: stage.title,
-    description: stage.summary,
-    ...(stage.state === undefined ? {} : { badges: [{ label: stage.outcome, state: stage.state }] }),
-    meta: { text: stage.state === undefined ? `${stage.count} · ${stage.outcome}` : stage.count },
-    href: stage.href,
-    ...(stage.isSelected ? { isCurrent: true } : {}),
-})
 
 const CasesRegion = (props: RegionProps) => {
     const { labels, isOnlyOpen } = props.screen.props
@@ -66,7 +55,19 @@ const CasesRegion = (props: RegionProps) => {
                 ]}
                 rows={rows}
                 renderCell={(row, columnId) => row.cells[columnId]}
-                emptyContent={<EmptyNotice mark="none" message={labels.casesEmpty} />}
+                emptyContent={
+                    isOnlyOpen && props.view.selected.cases.length > 0 ? (
+                        <EmptyNotice
+                            mark="none"
+                            message={labels.casesAllGreen}
+                            actionLabel={labels.showAllCases}
+                            actionVariant="border"
+                            onAction={() => props.screen.on.setOnlyOpen(false)}
+                        />
+                    ) : (
+                        <EmptyNotice mark="none" message={labels.casesEmpty} />
+                    )
+                }
             />
         </Stack>
     )
@@ -103,7 +104,7 @@ const GuideRegion = (props: RegionProps) => {
                     count={selected.steps.length}
                     isLoading={props.isLoading}
                 >
-                    <Alert tone="informative" title={labels.lockedTitle} description={labels.lockedText} />
+                    <EmptyNotice mark="none" message={labels.lockedTitle} description={labels.lockedText} />
                 </Section>
             ) : (
                 <Section

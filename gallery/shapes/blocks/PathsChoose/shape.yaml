@@ -21,6 +21,8 @@ parts:
     pick: "chip.choose.repeat:progress"
   view-button:
     title: một nút Xem lộ trình
+    actions:
+      - Xem lộ trình
     component: Button
     pick: "menu.choose.placement:visible"
   empty-notice:
@@ -28,7 +30,9 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:not-mine"
   home-link:
-    title: liên kết Về trang Học
+    title: "nút Về trang Học"
+    actions:
+      - Về trang Học
     component: EmptyNotice
     pick: "empty-state.choose.cause:not-mine"
     why: "Mã vẽ khác hàng này: lộ trình do người khác đăng thì không có nút; mã vẽ nút (không phải liên kết chữ) Về trang Học do EmptyNotice vẽ từ `actionLabel`."

@@ -1,4 +1,4 @@
-import type { PageHeaderContent, InlineStatusState } from "@starci/grammar/common"
+import type { PageHeaderContent, InlineStatusState, ListRowData } from "@starci/grammar/common"
 import type { DataSlot, SlotLabels } from "@starci-next/ui"
 import type { HarnessPageFailure, HarnessStepView } from "./harness"
 
@@ -13,6 +13,17 @@ export interface HarnessStageItemView {
     readonly isSelected: boolean
     readonly href: string
 }
+
+/** The list row of one stage of a build. */
+export const stageRowOf = (stage: HarnessStageItemView): ListRowData => ({
+    id: stage.id,
+    title: stage.title,
+    description: stage.summary,
+    ...(stage.state === undefined ? {} : { badges: [{ label: stage.outcome, state: stage.state }] }),
+    meta: { text: stage.state === undefined ? `${stage.count} · ${stage.outcome}` : stage.count },
+    href: stage.href,
+    ...(stage.isSelected ? { isCurrent: true } : {}),
+})
 
 /** One e2e test case row in the selected stage. */
 export interface HarnessCaseItemView {
@@ -98,6 +109,8 @@ export interface HarnessBuildLabels {
     readonly filterAll: string
     readonly filterOpen: string
     readonly casesEmpty: string
+    readonly casesAllGreen: string
+    readonly showAllCases: string
     readonly logTitle: string
     readonly stepsTitle: string
     readonly lockedTitle: string

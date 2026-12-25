@@ -11,29 +11,23 @@ export type CourseNoticeWords = {
     readonly action: string
 }
 
-type CourseShellLabelsHintFailure = {
-        readonly premium: CourseNoticeWords
-        readonly other: CourseNoticeWords
-        readonly dismiss: string
-    }
-
 type CountsInput = {
-        readonly services: number
-        readonly happy: number
-        readonly unhappy: number
-        readonly green: number
-        readonly assisted: number
-        readonly total: number
-    }
+    readonly services: number
+    readonly happy: number
+    readonly unhappy: number
+    readonly green: number
+    readonly assisted: number
+    readonly total: number
+}
 
 type CourseShellLabelsMissing = {
-        readonly setup: CourseNoticeWords
-        readonly happy: (count: number) => CourseNoticeWords
-        readonly unhappy: (count: number) => CourseNoticeWords
-        readonly submit: (count: number) => CourseNoticeWords
-    }
+    readonly setup: CourseNoticeWords
+    readonly happy: (count: number) => CourseNoticeWords
+    readonly unhappy: (count: number) => CourseNoticeWords
+    readonly submit: (count: number) => CourseNoticeWords
+}
 
-/** The words around the pages: the header band, the page tabs, the leads of the lab pages, the notices of a page reached early and of a hint that failed. */
+/** The words around the pages: the header band, the page tabs, the leads of the lab pages, the notices of a page reached early. */
 export type CourseShellLabels = {
     readonly title: (lab: string) => string
     readonly meta: (counts: CountsInput) => string
@@ -52,7 +46,6 @@ export type CourseShellLabels = {
     readonly errorText: string
     /** What a page reached before the one it needs says; `count` is how many cases are not green yet. */
     readonly missing: CourseShellLabelsMissing
-    readonly hintFailure: CourseShellLabelsHintFailure
 }
 
 /** Resolves the words around the pages once. */
@@ -105,15 +98,6 @@ export const useCourseShellLabels = (): CourseShellLabels => {
                 text: t("missing.submitText"),
                 action: t("missing.submitAction"),
             }),
-        },
-        hintFailure: {
-            premium: {
-                title: t("hintFailure.premiumTitle"),
-                text: t("hintFailure.premiumText"),
-                action: t("hintFailure.premiumAction"),
-            },
-            other: { title: t("hintFailure.otherTitle"), text: t("hintFailure.otherText"), action: "" },
-            dismiss: t("hintFailure.dismiss"),
         },
     }
 }

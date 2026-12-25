@@ -12,10 +12,12 @@ parts:
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
     why: "Nút thu gọn là của chính Sidebar."
+    actions: ["Thu gọn menu"]
   learn-item:
     title: mục Học
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
+    actions: ["Mở một nơi"]
   area-group:
     title: "Nhóm Phần học: Essentials, Dự án (có khoá khi chưa có Premium), Harness"
     was:
@@ -23,30 +25,36 @@ parts:
       - harness
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
+    actions: ["Mở một nơi"]
   your-group:
     title: nhóm Của bạn (Hồ sơ)
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
+    actions: ["Mở một nơi"]
   expand-button:
     title: nút mở rộng menu
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
     why: "Nút mở rộng là của chính Sidebar."
+    actions: ["Mở rộng menu"]
   learn-icon:
     title: Biểu tượng Học
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
     why: "Sidebar thu gọn tự vẽ biểu tượng từ mục của menu."
+    actions: ["Mở một nơi"]
   area-icons:
     title: ba icon khu vực học
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
     why: "Sidebar thu gọn tự vẽ biểu tượng từ mục của menu."
+    actions: ["Mở một nơi"]
   profile-icon:
     title: Biểu tượng Hồ sơ
     component: Sidebar
     pick: "sidebar.choose.places:sidebar"
     why: "Sidebar thu gọn tự vẽ biểu tượng từ mục của menu."
+    actions: ["Mở một nơi"]
 shapes:
   rail:
     title: Mở rộng

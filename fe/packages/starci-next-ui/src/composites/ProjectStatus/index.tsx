@@ -10,7 +10,7 @@ import type {
 } from "../ProjectAside/types"
 import { StateMark } from "../StateMark"
 
-type ProjectStatusPropsOn = DeployCommands & RepoCommands & { readonly rotate: () => void }
+type ProjectStatusPropsOn = DeployCommands & RepoCommands & { readonly rotate: () => Promise<void> }
 
 /** What the proof part needs: the project, the words, the typed fields, the busy flags and the commands. */
 type ProjectStatusProps = CardProps & {

@@ -31,7 +31,6 @@ const PlansAction = (props: PlansActionProps) =>
 /** The connect dialog: the code from the terminal, then the machine it names and the confirm. */
 export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
     const { labels, dialog } = props.props
-    const alertDescription = dialog.isLimit ? labels.limitText : undefined
     const { plansHref } = props.props
     return (
         <Dialog
@@ -86,13 +85,9 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                         </Stack>
                     </Section>
                 )}
-                {dialog.notice === "" ? null : (
-                    <Alert
-                        tone="cautionary"
-                        title={dialog.isLimit ? labels.limitTitle : dialog.notice}
-                        description={alertDescription}
-                    />
-                )}
+                {dialog.isLimit ? (
+                    <Alert tone="cautionary" title={labels.limitTitle} description={labels.limitText} />
+                ) : null}
             </Stack>
         </Dialog>
     )

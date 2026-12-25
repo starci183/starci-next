@@ -32,16 +32,15 @@ export type CourseLessonRoute = {
 
 type CourseNoticeViewAction = {
     readonly label: string
-    readonly page: CoursePage | undefined
+    readonly page: CoursePage
     readonly caseId: string | undefined
 }
 
-/** A notice above the page body: what is the case and the one way out of it, to a page of the lesson or to the plans. */
+/** A notice above the page body: what is still missing and the one way out of it, to a page of the lesson. */
 export type CourseNoticeView = {
     readonly title: string
     readonly text: string
-    readonly action: CourseNoticeViewAction | undefined
-    readonly isPlans: boolean
+    readonly action: CourseNoticeViewAction
 }
 
 type CourseLessonViewNext = { readonly label: string; readonly page: CoursePage }
@@ -60,7 +59,6 @@ export type CourseLessonView = {
     /** The submit page of a lesson that passed: what comes next is another lesson. */
     readonly isDone: boolean
     readonly missing: CourseNoticeView | undefined
-    readonly hintNotice: CourseNoticeView | undefined
     readonly intro: CourseIntroView
     readonly introLab: CourseIntroLabView
     readonly loop: CourseCaseLoopView
@@ -86,7 +84,6 @@ export type CourseLessonActions = {
     readonly openHint: (caseId: string, level: number) => void
     readonly openSolution: (caseId: string) => void
     readonly predict: (caseId: string, optionId: string | null) => void
-    readonly dismissHint: () => void
     readonly openPlans: () => void
 }
 
@@ -100,7 +97,6 @@ export type CourseLessonBlockLabels = {
     readonly pages: Readonly<Record<CoursePage, string>>
     readonly pageTabs: ReadonlyArray<CourseLessonBlockLabelsPageTabsItem>
     readonly upgrade: string
-    readonly dismiss: string
     readonly nextLesson: string
     readonly intro: CourseIntroLabels
     readonly pattern: CoursePatternLabels
@@ -119,6 +115,8 @@ type CourseLessonScreenProps = {
     readonly errorText: string
     readonly labels: CourseLessonBlockLabels
     readonly catalogHref: string
+    /** The address of another page of this lesson. */
+    readonly pageHref: (page: CoursePage) => string
     readonly plansHref: string
     readonly isGuest: boolean
     readonly signInHref: string
@@ -143,7 +141,6 @@ export const PLACEHOLDER_VIEW: CourseLessonView = {
     meta: "",
     next: undefined,
     missing: undefined,
-    hintNotice: undefined,
     intro: {
         explainer: undefined,
         hook: undefined,

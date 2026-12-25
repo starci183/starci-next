@@ -46,7 +46,6 @@ const labelsOf = (t: ReturnType<typeof useTranslations>): ExperienceListLabels =
     copyLink: t("copyLink"),
     copiedLink: t("copiedLink"),
     claimAction: t("claims.action"),
-    claimRetry: t("claims.retry"),
 })
 
 const hiringGateOf = (settled: string | undefined, isLoading: boolean, loadingLabel: string): string | undefined => {
@@ -57,7 +56,6 @@ const hiringGateOf = (settled: string | undefined, isLoading: boolean, loadingLa
 const viewStateOf = (ui: ExperienceUiState, origin: string) => ({
     drafts: ui.drafts,
     busy: ui.busy,
-    failures: Object.fromEntries(Object.entries(ui.failures).filter(([, text]) => text !== "")),
     editing: ui.editing,
     copiedId: ui.copiedId,
     origin,

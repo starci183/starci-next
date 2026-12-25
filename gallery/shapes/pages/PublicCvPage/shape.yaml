@@ -20,7 +20,7 @@ parts:
     pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text"]
   owner:
     title: Chủ CV và con số
-    shows: Ảnh, tên, số dòng và ngày cập nhật, nút chính Chia sẻ CV, dải số.
+    shows: "Ảnh, tên, ngày cập nhật, nút chính Chia sẻ CV; dải số khi các dòng đến từ một nguồn."
     why: "CV của ai, có bao nhiêu dòng đã ký. Mã vẽ dải số chỉ khi các dòng không chia nguồn; khi có tab lọc thì số đếm nằm trên tab."
     place: open
     was:
@@ -28,7 +28,7 @@ parts:
     actions:
       - Chia sẻ CV
     component: Page
-    pick: ["page-header.choose.head:page", "identity-mark.choose.role:person", "button.choose.role:share", "data-views.choose.view:figures"]
+    pick: ["page-header.choose.head:page", "identity-mark.choose.role:person", "button.choose.role:text", "data-views.choose.view:figures"]
   lines:
     title: Dòng CV đã ký
     shows: Danh sách dòng, lọc theo nguồn khi các dòng đến từ hai nguồn trở lên, Xem thêm.

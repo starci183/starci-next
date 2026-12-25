@@ -47,6 +47,7 @@ interface ProfileEditData {
     readonly identity: DataSlot<ProfileIdentityView>
     readonly cvLink: DataSlot<ProfileCvLinkView>
     readonly nameIdentity: DataSlot<ProfileIdentityView>
+    readonly nameError: string
     readonly goal: ProfileEditGoal
     readonly accept: string
     readonly isSaving: boolean
@@ -64,7 +65,7 @@ interface ProfileEditHandlers {
     readonly uploadAvatar: (file: File) => void
     readonly askRemove: () => void
     readonly cancelRemove: () => void
-    readonly confirmRemove: () => void
+    readonly confirmRemove: () => Promise<void>
     readonly setPublic: (isPublic: boolean) => void
     readonly retry: () => void
 }
@@ -146,6 +147,7 @@ const IdentityForm = (props: IdentityFormProps) => {
                 description={`${props.identity.nameCount} · ${labels.nameHint}`}
                 value={props.identity.nameValue}
                 onValueChange={props.on.changeName}
+                {...(props.props.nameError === "" ? {} : { isInvalid: true, errorMessage: props.props.nameError })}
             />
             <SlotView
                 forbidden="hide"
@@ -265,12 +267,7 @@ export const ProfileEditBase = (props: ProfileEditBaseProps) => {
                         <Button variant="border" onPress={props.on.cancel}>
                             {labels.cancel}
                         </Button>
-                        <Button
-                            variant="primary"
-                            isDisabled={!canSave}
-                            isPending={isSaving}
-                            onPress={props.on.save}
-                        >
+                        <Button variant="primary" isDisabled={!canSave} isPending={isSaving} onPress={props.on.save}>
                             {labels.saveChanges}
                         </Button>
                     </Cluster>

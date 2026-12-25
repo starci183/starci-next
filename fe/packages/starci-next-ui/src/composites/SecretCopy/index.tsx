@@ -15,7 +15,7 @@ type SecretCopyProps = {
 /** A secret the server answers once, to be copied into another tool: the notice to copy it now, then the secret masked, its last four characters visible, copied in full. */
 export const SecretCopy = (props: SecretCopyProps) => (
     <Stack gap="section">
-        <Alert tone="informative" title={props.title} description={props.text} />
+        <Alert tone="cautionary" title={props.title} description={props.text} />
         <CopyField
             label={props.label}
             masked

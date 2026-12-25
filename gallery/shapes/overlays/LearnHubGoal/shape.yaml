@@ -13,25 +13,28 @@ parts:
     pick: "dialog-drawer.choose.role:short"
   close:
     title: nút đóng ×
+    actions: [Đóng]
     component: Dialog
     pick: "dialog-drawer.choose.role:short"
   days-choice:
     title: ô chọn số ngày học mỗi tuần, từ 2 đến 7
+    actions: [Chọn số ngày]
     component: RadioGroup
     pick: "select.choose.role:words"
   cancel:
     title: nút Huỷ
+    actions: [Huỷ]
     component: Button
     pick: "action-group.choose.kind:decision"
   save:
     title: nút Lưu mục tiêu
+    actions: [Lưu mục tiêu]
     component: Button
     pick: "action-group.choose.kind:decision"
   refusal:
-    title: Cảnh báo chưa lưu được mục tiêu
-    component: Alert
+    title: thông báo nổi chưa lưu được mục tiêu
+    component: Toast
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác: lời từ chối đứng thành Alert trong hộp thoại, trên ô chọn, không phải Toast."
 shapes:
   choose:
     title: Chọn số ngày
@@ -51,6 +54,7 @@ shapes:
       - days-choice
       - cancel
       - save
+    select: body
     data: learn/learn-hub-goal-refused
 considered: []
 review:

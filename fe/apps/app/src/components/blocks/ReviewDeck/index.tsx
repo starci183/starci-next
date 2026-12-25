@@ -9,6 +9,5 @@ type ReviewDeckProps = { readonly deckId: string }
 /** The connected deck screen: reads one deck and hands the resolved screen to the presentational block. */
 export const ReviewDeck = (props: ReviewDeckProps) => {
     const screen = useReviewDeckScreen(props.deckId)
-    const { isFailed, ...rest } = screen.props
-    return <ReviewDeckBase props={{ ...rest, hasWriteError: isFailed }} on={screen.on} />
+    return <ReviewDeckBase props={screen.props} on={screen.on} />
 }

@@ -377,7 +377,6 @@
                 "lessonLine": "Từ bài {lesson}",
                 "saveFailedTitle": "Chưa lưu được lần chấm",
                 "saveFailedBody": "Thẻ vẫn ở đây, chưa chuyển sang thẻ kế. Thử lại nhé.",
-                "retry": "Thử lại",
                 "conflictTitle": "Bạn đã chấm thẻ này trên thiết bị khác",
                 "conflictBody": "Tải lại thẻ để chấm theo lịch mới nhất.",
                 "reload": "Tải lại thẻ",
@@ -771,7 +770,6 @@
                 "goalLabel": "Số ngày học mỗi tuần",
                 "goalSave": "Lưu mục tiêu",
                 "goalCancel": "Huỷ",
-                "goalSaved": "Đã lưu mục tiêu tuần.",
                 "goalInvalid": "Mục tiêu phải từ 2 đến 7 ngày.",
                 "goalFailed": "Chưa lưu được mục tiêu, hãy thử lại.",
                 "weekdays": {
@@ -1581,7 +1579,6 @@
             "copiedLink": "Đã sao chép",
             "claims": {
                 "action": "Nhận kinh nghiệm",
-                "retry": "Thử lại",
                 "failed": "Chưa nhận được kinh nghiệm này."
             },
             "claimText": "{accepted} bài Accepted, chưa nhận kinh nghiệm",
@@ -1959,6 +1956,8 @@
                 "filterAll": "Tất cả",
                 "filterOpen": "Chưa xanh",
                 "casesEmpty": "Chặng này chưa có ca nào",
+                "casesAllGreen": "Không còn ca nào chưa xanh",
+                "showAllCases": "Xem tất cả ca",
                 "ranAt": "Chạy lúc {when}",
                 "logTitle": "Lần chạy e2e gần nhất của chặng",
                 "stepsTitle": "Hướng dẫn từng bước",
@@ -1972,6 +1971,7 @@
                 "repoField": "Repo GitHub",
                 "repoPlaceholder": "owner/ten-repo",
                 "repoBind": "Kết nối repo",
+                "repoRefused": "Chưa kết nối được repo. Bạn thử lại sau.",
                 "repoFailed": "Không kết nối được repo này. Kiểm tra tên có dạng owner/repo.",
                 "repoMissing": "Nhập repo GitHub dạng owner/ten-repo trước khi kết nối.",
                 "repoAudienceLabel": "Audience của workflow",
@@ -2837,8 +2837,7 @@
                 "premiumText": "Các gợi ý là một phần của bài lab, mở bằng Premium.",
                 "premiumAction": "Xem Premium",
                 "otherTitle": "Chưa mở được gợi ý",
-                "otherText": "Mở lại sau ít phút.",
-                "dismiss": "Đóng"
+                "otherText": "Mở lại sau ít phút."
             },
             "error": {
                 "text": "Chưa tải được bài lab. Hãy tải lại."

@@ -1,4 +1,4 @@
-import { Alert, Button, EmptyNotice, Page, Section, Stack, Text, type PageHeaderContent } from "@starci/grammar/common"
+import { Button, EmptyNotice, Page, Section, Stack, Text, type PageHeaderContent } from "@starci/grammar/common"
 import { SlotView } from "@starci-next/ui"
 import { slotFrameOf, type DataSlot, type SlotLabels } from "@/modules/types"
 
@@ -38,8 +38,7 @@ type ReviewDeckLabels = Readonly<
         | "backToDecks"
         | "removeText"
         | "remove"
-        | "errorText"
-        | "failed",
+        | "errorText",
         string
     >
 >
@@ -71,7 +70,6 @@ interface ReviewDeckData {
     readonly rootHref: string
     readonly decksHref: string
     readonly isRemoving: boolean
-    readonly hasWriteError: boolean
 }
 
 interface ReviewDeckHandlers {
@@ -201,7 +199,6 @@ export const ReviewDeckBase = (props: ReviewDeckBaseProps) => {
                     onRetry={props.on.retry}
                     render={(each, loading) => (
                         <Stack gap="region">
-                            {props.props.hasWriteError ? <Alert tone="negative" title={labels.failed} /> : null}
                             <Text as="p" isLoading={loading}>
                                 {each.description}
                             </Text>

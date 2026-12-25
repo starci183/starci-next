@@ -10,6 +10,7 @@ import {
     type useQueryLearnerProgressSwr,
     type useQueryMyExperienceSwr,
 } from "@/hooks/swr"
+import { useRefusalToast } from "@/modules/toast"
 import type { ExperienceListActions } from "@/modules/types"
 import type { ExperienceUiState } from "./experienceList.shared"
 
@@ -43,21 +44,19 @@ export const useExperienceListActions = (input: ExperienceActionsInput): Experie
     const submit = useMutateSubmitExperienceSwr()
     const show = useMutateShowExperienceSwr()
     const claimer = useMutateClaimPracticeExperienceSwr()
+    const refuse = useRefusalToast()
     const patch = (next: Partial<ExperienceUiState>): void => setUi((prev) => ({ ...prev, ...next }))
-    const failed = (itemId: string, error: unknown, otherKey = "failure.other"): void => {
+    const failed = (error: unknown, otherKey = "failure.other"): void => {
         const code = failureCodeOf(error)
-        setUi((prev) => ({
-            ...prev,
-            failures: { ...prev.failures, [itemId]: t(LEARNER_REFUSALS.has(code) ? `failure.${code}` : otherKey) },
-        }))
+        refuse({ title: t(LEARNER_REFUSALS.has(code) ? `failure.${code}` : otherKey) })
     }
     const run = async (itemId: string, write: () => Promise<unknown>): Promise<void> => {
-        setUi((prev) => ({ ...prev, busy: itemId, failures: { ...prev.failures, [itemId]: "" } }))
+        patch({ busy: itemId })
         try {
             await write()
             await read.mutate()
         } catch (error: unknown) {
-            failed(itemId, error)
+            failed(error)
         } finally {
             patch({ busy: undefined })
         }
@@ -79,10 +78,16 @@ export const useExperienceListActions = (input: ExperienceActionsInput): Experie
             setUi((prev) => ({ ...prev, editing: new Set([...prev.editing, itemId]), editorId: itemId })),
         ...viewActionsOf(setUi),
         send: (itemId) => {
-            patch({ editorId: undefined })
             const line = lineOf(itemId)
-            if (line === undefined || line === null) return
-            void run(itemId, () => submit.trigger({ itemId, line: { vi: line.vi, en: line.en } }))
+            if (line === undefined || line === null) {
+                patch({ editorId: undefined })
+                return
+            }
+            // The editor closes only once the line is taken, so a refused send keeps what was typed.
+            void run(itemId, async () => {
+                await submit.trigger({ itemId, line: { vi: line.vi, en: line.en } })
+                setUi((prev) => (prev.editorId === itemId ? { ...prev, editorId: undefined } : prev))
+            })
         },
         toggleShown: (itemId) => {
             const item = itemOf(itemId)
@@ -90,15 +95,11 @@ export const useExperienceListActions = (input: ExperienceActionsInput): Experie
         },
         copyLink: (itemId, url) => void navigator.clipboard.writeText(url).then(() => patch({ copiedId: itemId })),
         claim: (patternId) => {
-            setUi((prev) => ({
-                ...prev,
-                claimBusy: patternId,
-                failures: { ...prev.failures, [patternId]: "" },
-            }))
+            patch({ claimBusy: patternId })
             void claimer
                 .trigger({ patternId })
                 .then(() => Promise.all([read.mutate(), progress.mutate()]))
-                .catch((error: unknown) => failed(patternId, error, "claims.failed"))
+                .catch((error: unknown) => failed(error, "claims.failed"))
                 .finally(() => patch({ claimBusy: undefined }))
         },
     }

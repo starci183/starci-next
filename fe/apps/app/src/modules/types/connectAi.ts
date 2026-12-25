@@ -29,7 +29,6 @@ export type ConnectAiLabels = {
     readonly namePlaceholder: string
     readonly create: string
     readonly creating: string
-    readonly createNeedsName: string
     readonly revoke: string
     /** The word on a token whose revoke is under way. */
     readonly revoking: string
@@ -69,8 +68,8 @@ export interface ConnectAiData {
     readonly tokens: DataSlot<ReadonlyArray<ConnectAiToken>>
     readonly placeholder: ReadonlyArray<ConnectAiToken>
     readonly name: string
-    /** The dialog was submitted with no name: the field says so. */
-    readonly isNameMissing: boolean
+    /** What is wrong with the typed name, said on its field. */
+    readonly nameProblem: string | undefined
     readonly isCreating: boolean
     readonly createdSecret: string | undefined
     readonly notice: string
@@ -85,7 +84,7 @@ export interface ConnectAiHandlers {
     readonly changeName: (value: string) => void
     readonly create: () => void
     readonly askRevoke: (id: string) => void
-    readonly confirmRevoke: () => void
+    readonly confirmRevoke: () => Promise<void>
     readonly closeRevoke: () => void
     readonly dismissCreated: () => void
     readonly retry: () => void

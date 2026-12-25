@@ -18,7 +18,7 @@ parts:
       - Xài
       - Docs
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   figures:
     title: Số liệu tiến độ
     why: Nói ngay học viên đang ở đâu; số liệu chính nên đứng trong mặt phẳng của chính nó (LAYOUT-8)

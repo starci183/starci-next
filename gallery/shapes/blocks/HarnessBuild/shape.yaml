@@ -20,6 +20,7 @@ parts:
     component: Page
     pick: "tabs.choose.role:panels"
     why: "Bốn tab do Page vẽ từ `header.tabs`."
+    actions: ["Mở chặng"]
   stages-head:
     title: đầu mục Các chặng kèm số và giờ chạy
     component: Section
@@ -29,6 +30,7 @@ parts:
     title: ba chặng kèm số ca và kết quả, mỗi hàng bấm để mở
     component: Section
     pick: "list-table.choose.role:list"
+    actions: ["Mở chặng"]
   open-stage:
     title: đầu mục chặng đang mở kèm thứ tự
     component: Section
@@ -38,6 +40,7 @@ parts:
     title: tab lọc Tất cả, Chưa xanh trên bảng ca
     component: Tabs
     pick: "tabs.choose.role:filter"
+    actions: ["Lọc ca"]
   stage-reason:
     title: thông báo Lý do chặng chưa đạt, nói một lần trên bảng ca
     component: Alert
@@ -45,16 +48,19 @@ parts:
   cases:
     title: bảng ca e2e, không có cột lý do
     component: DataTable
-    pick: "list-table.choose.role:table"
+    pick: ["list-table.choose.role:table", "empty-state.choose.cause:filtered"]
+    actions: ["Xem tất cả ca"]
   steps:
     title: "hướng dẫn từng bước: ba bước đầu là hàng có số, khối lệnh có nút Sao chép, bước sau là hàng gấp"
     component: Section
     pick: ["state.choose.progress:step-sequence", "section.choose.body:support"]
     why: "Mỗi bước có khối lệnh kèm nút Sao chép mà StepSequence chỉ nhận chữ, nên các bước là Section `kind=\"list\"` có số bước."
+    actions: ["Mở bước", "Sao chép lệnh"]
   repo-unbound:
     title: hàng kết nối repo chưa kết nối kèm nút Kết nối repo
     component: Section
-    pick: ["card.choose.role:collection", "menu.choose.placement:visible"]
+    pick: "card.choose.role:line"
+    actions: ["Kết nối repo"]
   support-folded:
     title: hàng gấp Tải source mẫu và Lần chạy e2e gần nhất của chặng
     component: Accordion
@@ -63,6 +69,7 @@ parts:
     title: lệnh tải source mẫu mở sẵn ở đầu, có nút sao chép, chú thích và key cần có
     component: CopyField
     pick: "text-field.choose.role:copy"
+    actions: ["Sao chép lệnh"]
   log-folded:
     title: hàng gấp Lần chạy e2e gần nhất của chặng
     component: Accordion
@@ -70,16 +77,15 @@ parts:
   repo-bound:
     title: hàng repo đã kết nối kèm tên repo
     component: Section
-    pick: "card.choose.role:collection"
+    pick: "card.choose.role:line"
   support-bound:
     title: hàng gấp Tải source mẫu, Lần chạy e2e gần nhất của chặng, Audience của workflow
     component: Accordion
     pick: "section.choose.body:support"
   locked-alert:
-    title: thông báo chặng đang khóa
-    component: Alert
+    title: "câu chặng đang khóa và cách mở"
+    component: EmptyNotice
     pick: "empty-state.choose.cause:not-ready"
-    why: "Mã vẽ khác: chặng khoá là chỗ chưa có gì để hiện cho tới khi chặng trước xanh, đúng hàng EmptyNotice; mã vẽ Alert thông tin."
 shapes:
   running:
     title: Đã chạy, chưa kết nối repo
@@ -105,12 +111,12 @@ shapes:
       - breadcrumbs
       - title
       - tabs
+      - pull-command
       - stages-head
       - stage-rows
       - open-stage
       - only-open
       - cases
-      - pull-command
       - steps
       - repo-unbound
       - log-folded

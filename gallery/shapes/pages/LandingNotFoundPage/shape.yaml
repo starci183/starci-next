@@ -15,7 +15,7 @@ parts:
       - Đổi ngôn ngữ
       - Đăng nhập
     component: TopBar
-    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text"]
+    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text", "pane-grid.choose.frame:shell", "identity-mark.choose.role:brand"]
   hinh-404:
     title: Hình 404
     shows: Hình 404

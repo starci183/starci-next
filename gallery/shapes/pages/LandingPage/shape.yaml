@@ -11,13 +11,13 @@ parts:
     title: Thanh trên
     shows: Logo và tên StarCi Next, nút đổi ngôn ngữ và nút phụ "Đăng nhập" dẫn sang ứng dụng.
     why: Thương hiệu, đổi ngôn ngữ và đường vào ứng dụng là khung của trang; một thương hiệu cho cả hai
-      ứng dụng. Ba mảnh, mỗi mảnh một hàng chọn. Chính thanh và tên sản phẩm không có hàng nào (thanh không có mục liên kết nên sidebar.choose.places:site-links không đúng).
+      ứng dụng.
     place: frame
     actions:
       - Đăng nhập
       - Đổi ngôn ngữ
     component: TopBar
-    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text"]
+    pick: ["button.choose.role:media-destination", "menu.choose.placement:account", "button.choose.role:text", "pane-grid.choose.frame:shell", "identity-mark.choose.role:brand"]
   mo-dau:
     title: Phần mở đầu
     shows: Tiêu đề lớn, một câu dẫn và nút chính "Mở ứng dụng".

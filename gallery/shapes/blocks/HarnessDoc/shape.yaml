@@ -20,19 +20,23 @@ parts:
     component: Page
     pick: "tabs.choose.role:panels"
     why: "Bốn tab do Page vẽ từ `header.tabs`."
+    actions: ["Chuyển tab"]
   nav:
     title: Cột danh sách bài
     component: Section
     pick: ["pane-grid.choose.frame:docs", "list-table.choose.role:pick"]
     why: "Mã vẽ khác: chọn một bài và nội dung mở bên cạnh là ListBox; mã vẽ Section `kind=\"list\"` đặt vào `navigation` của DocsFrame."
+    actions: ["Mở bài khác"]
   body:
     title: Nội dung bài theo mục
     component: Markdown
     pick: "markdown.choose.renderer:article"
+    actions: ["Sao chép lệnh"]
   toc:
     title: Mục lục bài
     component: TableOfContents
     pick: "lesson.choose.outline:long"
+    actions: ["Nhảy tới mục"]
 shapes:
   article:
     title: Bài giải thích

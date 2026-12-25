@@ -123,6 +123,7 @@ const NextPattern = (props: NextPatternProps) => {
     return (
         <Section
             kind="list"
+            layout="settings"
             title={labels.nextTitle}
             headingLevel={2}
             isLoading={props.isLoading}

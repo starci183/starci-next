@@ -21,6 +21,7 @@ parts:
       - "page-header.choose.head:page"
       - "tabs.choose.role:panels"
     why: "Page vẽ các tab từ `header.tabs`."
+    actions: ["Chuyển tab"]
   heading:
     title: Đầu mục Các bài kèm số bài
     component: Section
@@ -30,10 +31,12 @@ parts:
     title: Ô lọc theo tên bài
     component: SearchField
     pick: "text-field.choose.role:search"
+    actions: ["Lọc theo tên bài"]
   list:
     title: Danh sách bài
     component: Section
     pick: "list-table.choose.role:list"
+    actions: ["Mở bài"]
   no-match:
     title: Một dòng không khớp
     component: EmptyNotice
@@ -43,6 +46,7 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:filtered"
     why: "EmptyNotice vẽ nút này từ `actionLabel`."
+    actions: ["Xoá bộ lọc"]
   empty-icon:
     title: Biểu tượng Harness
     component: EmptyNotice
@@ -57,6 +61,7 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:not-mine"
     why: "Mã vẽ khác hàng này: thông báo có thêm nút quay về, còn hàng `not-mine` không cho hành động."
+    actions: ["Về tổng quan Harness"]
 shapes:
   list:
     title: Có bài

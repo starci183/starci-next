@@ -27,6 +27,8 @@ export type HarnessBuildLabels = {
     readonly filterAll: string
     readonly filterOpen: string
     readonly casesEmpty: string
+    readonly casesAllGreen: string
+    readonly showAllCases: string
     readonly logTitle: string
     readonly stepsTitle: string
     readonly moreStepsLabel: (n: number) => string
@@ -97,6 +99,8 @@ const buildLabelsOf = (t: ReturnType<typeof useTranslations<"app.harness.build">
     filterAll: t("filterAll"),
     filterOpen: t("filterOpen"),
     casesEmpty: t("casesEmpty"),
+    casesAllGreen: t("casesAllGreen"),
+    showAllCases: t("showAllCases"),
     logTitle: t("logTitle"),
     stepsTitle: t("stepsTitle"),
     moreStepsLabel: (n) => t("moreSteps", { n }),
