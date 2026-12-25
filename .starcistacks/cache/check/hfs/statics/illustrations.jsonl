@@ -4,8 +4,8 @@
 {"data":{},"findings":[],"hash":"4570df44531468fe24a605c1a93b41f88b176a6db46b62d0d02806b07f4ed844","path":"statics/illustrations/empty/hoc-first-visit.prompt.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"483a1fedd9ded10c296a488ecd273e18b3ff241c7b3a017f9602974e903546b5","path":"statics/illustrations/empty/kich-ban-no-machine.png","step":"file-rules"}
 {"data":{},"findings":[],"hash":"fce6cd143262d8e77859df4f2f61f348838e81c120169187b9cf682b8eb9e0c1","path":"statics/illustrations/empty/kich-ban-no-machine.prompt.yaml","step":"file-rules"}
-{"data":{},"findings":[],"hash":"231547a497f1aaa80f635b27502c82345f449dd00360aee267df41a80bff78a8","path":"statics/illustrations/errors/not-found.png","step":"file-rules"}
-{"data":{},"findings":[],"hash":"a96abb535f2493fa45d4df291fd6a3c3182778a9384d57b3bd0f14d993c5a098","path":"statics/illustrations/errors/not-found.prompt.yaml","step":"file-rules"}
+{"data":{},"findings":[],"hash":"3dc5ae0983dda08d7334631c5de977f6c2e19fea23ea58c72020a6cc880def1b","path":"statics/illustrations/errors/not-found.png","step":"file-rules"}
+{"data":{},"findings":[],"hash":"11f676af400d93f083650e16aeb7a7ac0e7db336260e82be81c3b54baf43cfec","path":"statics/illustrations/errors/not-found.prompt.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"b8238aebae13e8eee7c24e2fc490ac6e7a8fe2345a9d0873514bb411f1194d49","path":"statics/illustrations/errors/server-error.png","step":"file-rules"}
 {"data":{},"findings":[],"hash":"ee0be70397868761b80320b61f9a13099ea400a8ab1aa0a2a27add7643f12fc9","path":"statics/illustrations/errors/server-error.prompt.yaml","step":"file-rules"}
 {"data":{},"findings":[],"hash":"f6175ee45e0ea203c2dcba19a46d5b6a416fcbd94cbfd083483b9d3d108c6f04","path":"statics/illustrations/states/premium-activated.png","step":"file-rules"}
