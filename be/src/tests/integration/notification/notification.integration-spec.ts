@@ -2,11 +2,13 @@ import { fakeIds } from "@starci/jest-preset"
 import { NotificationInboxService, NotificationService } from "@modules/domain/notification"
 import type { EntityManager } from "typeorm"
 import { CareerNotificationRequestedEvent } from "@modules/events/career"
-import { BUS, type MessageBus } from "@modules/integrations/bus"
+import { BUS, BUS_TRANSPORT, type MessageBus, type MessageTransportAdapter } from "@modules/integrations/bus"
 import { COMMERCE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PurchaseService } from "@modules/domain/purchase"
 import { WEBHOOK_SEPAY_SECRET, sepayIpnOf } from "../../fixtures/builders/webhook.builder"
 import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
+import { pause } from "../../world/fenced-jobs.client"
+import { failNotificationWriteOf } from "../../world/notification.sql"
 import {
     passOnAndKeep,
     passOnRecordedEvents,
@@ -28,6 +30,21 @@ const isNewestFirst = (items: InboxPage["items"]): boolean =>
             (before.createdAt === item.createdAt && before.id > item.id)
         )
     })
+
+/** Rounds of the relay, half a second apart: longer than the 30 seconds the outbox holds a row whose round failed. */
+const ROUNDS = 90
+
+/** Runs the relay's rounds until what is awaited is there, or the rounds are spent. */
+const relayUntil = async (
+    world: Parameters<typeof passOnRecordedEvents>[0],
+    arrived: () => Promise<boolean>,
+    left = ROUNDS,
+): Promise<void> => {
+    if (left === 0 || (await arrived())) return
+    await pause(500)
+    await Promise.allSettled([passOnRecordedEvents(world)])
+    return relayUntil(world, arrived, left - 1)
+}
 
 /**
  * The producer of the notification capability (integration): the real services over the real primary database. It proves
@@ -95,6 +112,39 @@ describe("the notification producer (integration)", () => {
 
         expect(await inbox().page(learner, {})).toEqual({ items: [], unreadCount: 0, next: null })
     })
+})
+
+/** A notice whose write fails while the bus delivers it. */
+describe("the notification producer when a write fails (integration)", () => {
+    const world = useTestWorld({ modules: [premiumLearningWorldModule] })
+    const inbox = (): NotificationInboxService => world.resolve(NotificationInboxService)
+    const ids = fakeIds("a07f0003")
+
+    it("stores a notice whose first write the database failed once the bus delivers it again, once, under the event's id", async () => {
+        const learnerId = ids.next()
+        const key = `career.notify:${learnerId}:experience.verified:/experience`
+        const event = CareerNotificationRequestedEvent.create(
+            { learnerId, kind: "experience.verified", params: { item: "a" }, link: "/experience" },
+            key,
+        )
+        await world
+            .resolve<EntityManager>(COMMERCE_ENTITY_MANAGER)
+            .transaction((tx) => world.resolve<MessageBus>(BUS).publish(event, tx, key))
+        const stored = async (): Promise<Array<string>> =>
+            (await inbox().page(learnerId, {})).items.map((item) => item.id)
+        const carried = jest.spyOn(world.resolve<MessageTransportAdapter>(BUS_TRANSPORT), "publishBatch")
+
+        const failed = await failNotificationWriteOf(world.db.primary, () => passOnRecordedEvents(world))
+        const afterFailure = await stored()
+        await relayUntil(world, async () => (await stored()).length > 0)
+        const delivered = carried.mock.calls.flatMap(([batch]) => batch.map((envelope) => envelope.id))
+
+        expect(failed).toBe(1)
+        expect(afterFailure).toEqual([])
+        expect(delivered).toHaveLength(2)
+        expect(new Set(delivered).size).toBe(1)
+        expect(await stored()).toEqual([delivered[0]])
+    }, 90_000)
 })
 
 /**
