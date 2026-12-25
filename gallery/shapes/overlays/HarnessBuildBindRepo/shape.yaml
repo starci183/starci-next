@@ -17,6 +17,8 @@ parts:
     title: nút Huỷ
   bind:
     title: "nút Kết nối repo, luôn bấm được; ô trống thì báo ngay dưới ô"
+    was:
+      - bind-disabled
 shapes:
   form:
     title: Nhập repo

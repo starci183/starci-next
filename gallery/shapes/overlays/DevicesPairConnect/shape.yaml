@@ -21,6 +21,8 @@ parts:
     title: câu nhắc kiểm tra
   confirm:
     title: nút Xác nhận kết nối
+    was:
+      - confirm-disabled
   limit-alert:
     title: cảnh báo hết chỗ
   premium:

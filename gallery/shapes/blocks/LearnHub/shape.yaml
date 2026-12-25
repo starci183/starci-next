@@ -30,6 +30,10 @@ parts:
     title: câu cần đăng nhập và lời giải thích
   sign-in-button:
     title: nút Đăng nhập
+  guide-button:
+    title: "Nút Xem hướng dẫn"
+    why: "Hộp thoại nó mở chỉ nhắc lại điều trang đã nói, nên cả nút lẫn hộp thoại đã bỏ"
+    place: omitted
 shapes:
   today:
     title: Còn việc hôm nay

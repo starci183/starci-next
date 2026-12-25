@@ -17,6 +17,8 @@ parts:
     title: Tab lọc nguồn, khi các dòng đến từ hai nguồn trở lên
     actions:
       - Lọc theo nguồn
+    was:
+      - figures
   show-more:
     title: Nút Xem thêm số dòng còn lại
     actions:
@@ -29,6 +31,10 @@ parts:
     title: "Chân trang: lời giải mã xác minh, liên kết tạo CV"
     actions:
       - Tạo CV của bạn
+  topbar:
+    title: "Thanh trên"
+    why: "Thanh này do PublicLayout vẽ, không phải khối này; nút đổi ngôn ngữ và Đăng nhập nằm trong bản ghi của PublicLayout"
+    place: omitted
 shapes:
   few-lines:
     title: Ít dòng

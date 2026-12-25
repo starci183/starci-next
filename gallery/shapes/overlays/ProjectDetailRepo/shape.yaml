@@ -17,6 +17,8 @@ parts:
     title: nút Huỷ
   save:
     title: "nút chính: Lưu repo, hoặc Đổi repo khi đã kết nối; luôn bấm được, ô trống thì báo ngay dưới ô"
+    was:
+      - save-disabled
   field-error:
     title: câu báo lỗi ngay dưới ô
   remove-question:

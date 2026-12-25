@@ -13,6 +13,8 @@ parts:
     title: "danh sách milestone, mỗi hàng bấm mở: tiến độ và trạng thái"
   ci-attestation:
     title: "Kết quả đã nhận: lần chạy CI; thêm Kiểm tra từ server khi hàng đó không có lệnh để bấm ở dưới"
+    was:
+      - probe-row-no-button
   repo-row:
     title: "hàng repo đã kết nối: nút Đổi, menu của hàng có Gỡ repo và hỏi lại"
   deploy-row:

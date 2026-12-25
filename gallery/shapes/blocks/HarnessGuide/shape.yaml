@@ -19,6 +19,9 @@ parts:
     title: Báo điều kiện chưa đạt mà bài này sửa, nút Xem cách sửa nhảy tới đúng mục của bài
   doctor:
     title: "Hàng gấp Kết quả harness doctor: số đã đạt và giờ chạy"
+    was:
+      - doctor-head
+      - rest
   toc:
     title: Mục lục bài
   tool:

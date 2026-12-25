@@ -50,6 +50,7 @@ Until a payment pair is real, buying is closed. After filling, deploy the unit a
 | `STATICS_BUCKET` | MinIO bucket for this environment's assets |
 | `STATICS_PREFIX` | Path the static-assets job mirrors into that bucket |
 | `STATICS_PUBLIC` | Anonymous access policy for that prefix |
+| `MINIO_IDLE_TIMEOUT` | How long the storage process keeps an idle connection open: longer than the 90 seconds of the ingress |
 
 ## Database settings
 

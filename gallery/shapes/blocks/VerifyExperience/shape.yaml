@@ -19,6 +19,10 @@ parts:
     title: báo không tìm thấy mã xác minh
   back-home:
     title: nút Về trang chủ
+  top-bar:
+    title: "Thanh trên"
+    why: "Thanh này do PublicLayout vẽ, không phải khối này; nút đổi ngôn ngữ và Đăng nhập nằm trong bản ghi của PublicLayout"
+    place: omitted
 shapes:
   verified:
     title: Còn hiệu lực
