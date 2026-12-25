@@ -4,6 +4,7 @@ import { builder, mock } from "@starci/jest-preset"
 import { EntitlementModule } from "@modules/domain/entitlement"
 import { NotificationModule } from "@modules/domain/notification"
 import { PurchaseModule } from "@modules/domain/purchase"
+import { CareerNotificationsMessageModule } from "@features/reactors/career-notifications"
 import { LearnerEntitlementsMessageModule } from "@features/reactors/learner-entitlements"
 import {
     AppBusModule,
@@ -81,6 +82,7 @@ export const premiumLearningWorldModule = (): DynamicModule => {
             NotificationModule.register({ isGlobal: true }),
             LearnerEntitlementsProjectionModule.register({ isGlobal: true }),
             LearnerEntitlementsMessageModule.register({}),
+            CareerNotificationsMessageModule.register({}),
         ],
     }
 }
@@ -104,9 +106,7 @@ export interface PassedOnEvents {
  * Passes the recorded events on and answers the envelopes the transport carried, with the transport, so a spec can hand the same
  * envelopes over again as a redelivery does.
  */
-export const passOnAndKeep = async (
-    world: ResolvesProviders,
-): Promise<PassedOnEvents> => {
+export const passOnAndKeep = async (world: ResolvesProviders): Promise<PassedOnEvents> => {
     const transport = world.resolve<MessageTransportAdapter>(BUS_TRANSPORT)
     const passedOn = jest.spyOn(transport, "publishBatch")
     await passOnRecordedEvents(world)

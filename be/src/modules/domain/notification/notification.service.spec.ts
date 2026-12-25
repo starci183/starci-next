@@ -114,4 +114,19 @@ describe("NotificationService notifyOnce", () => {
 
         expect(logger.error).toHaveBeenCalledTimes(1)
     })
+
+    it("rejects when the write fails, so the bus delivers the event again", async () => {
+        const { service, em } = await build()
+        queueQueryBuilders(em, [
+            {
+                execute: () => {
+                    throw new NotificationError({ code: NotificationErrorCode.CursorInvalid })
+                },
+            },
+        ])
+
+        await expect(service.notifyOnce(EVENT_ID, LEARNER, "premium.revoked", {}, "/premium")).rejects.toBeInstanceOf(
+            NotificationError,
+        )
+    })
 })

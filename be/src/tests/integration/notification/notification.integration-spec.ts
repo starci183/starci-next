@@ -1,9 +1,18 @@
 import { fakeIds } from "@starci/jest-preset"
 import { NotificationInboxService, NotificationService } from "@modules/domain/notification"
+import type { EntityManager } from "typeorm"
+import { CareerNotificationRequestedEvent } from "@modules/events/career"
+import { BUS, type MessageBus } from "@modules/integrations/bus"
+import { CORE_ENTITY_MANAGER } from "@modules/platform/database"
 import { PurchaseService } from "@modules/domain/purchase"
 import { WEBHOOK_SEPAY_SECRET, sepayIpnOf } from "../../fixtures/builders/webhook.builder"
 import { commerceLedgerOf } from "../../world/commerce-ledger.sql"
-import { passOnRecordedEvents, premiumLearningWorldModule, premiumWorldModule } from "../../world/premium-world.options"
+import {
+    passOnAndKeep,
+    passOnRecordedEvents,
+    premiumLearningWorldModule,
+    premiumWorldModule,
+} from "../../world/premium-world.options"
 import { useTestWorld } from "../../world/use-test-world"
 
 /** One page of the inbox and one item of it, as the inbox service answers them. */
@@ -55,6 +64,23 @@ describe("the notification producer (integration)", () => {
             isRead: false,
         })
         expect(page).toMatchObject({ unreadCount: 1, next: null })
+    })
+
+    it("stores a notice that arrives over the bus under the event's id, so a delivery that comes again stores one", async () => {
+        const learnerId = ids.next()
+        const key = `career.notify:${learnerId}:review.due:/review`
+        const event = CareerNotificationRequestedEvent.create(
+            { learnerId, kind: "review.due", params: { count: 3 }, link: "/review" },
+            key,
+        )
+        await world.resolve<MessageBus>(BUS).publish(event, world.resolve<EntityManager>(CORE_ENTITY_MANAGER), key)
+
+        const { envelopes, redeliver } = await passOnAndKeep(world)
+        await redeliver()
+
+        expect((await inbox().page(learnerId, {})).items.map((item) => item.id)).toEqual(
+            envelopes.map((envelope) => envelope.id),
+        )
     })
 
     it("stores nothing and does not reject for a link outside the app", async () => {
