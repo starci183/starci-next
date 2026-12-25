@@ -23,7 +23,7 @@ parts:
     title: Trang đến sớm hoặc lab gặp sự cố
     shows: thông báo vàng nói còn thiếu gì, thông báo của lab (mất kết nối, lệnh bị từ chối), thông báo
       gợi ý chưa mở được
-    why: "Đang sai hoặc đang chờ học viên: đứng mở trên đầu cột đọc, kèm đúng một đường ra. Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast. Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast."
+    why: "Đang sai hoặc đang chờ học viên: đứng mở trên đầu cột đọc, kèm đúng một đường ra. Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast."
     place: open
     urgent: true
     actions:

@@ -21,7 +21,7 @@ parts:
   resume:
     title: Đang làm dở
     shows: Đang làm dở
-    why: "Bài chờ người học: mở, ở đầu, một nút chính. Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
+    why: "Bài chờ người học: mở, ở đầu, một nút chính. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
     place: open
     urgent: true
     actions:

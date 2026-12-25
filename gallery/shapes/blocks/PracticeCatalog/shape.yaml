@@ -52,7 +52,7 @@ parts:
     title: bài đang làm dở
     component: Section
     pick: "none"
-    why: "Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
+    why: "Chưa có hàng cho một dòng đơn lẻ có một lối đi."
   resume-button:
     title: nút Làm tiếp
     component: Button

@@ -40,7 +40,7 @@ parts:
   pattern-ke-tiep:
     title: Pattern kế tiếp
     shows: Pattern kế tiếp
-    why: "Một hàng dẫn đi tiếp, ở cuối cột. Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
+    why: "Một hàng dẫn đi tiếp, ở cuối cột. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
     place: open
     actions:
       - Mở pattern kế tiếp

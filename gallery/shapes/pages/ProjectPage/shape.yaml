@@ -21,7 +21,7 @@ parts:
     title: Đang sai hoặc chờ
     shows: lỗi của lệnh vừa bấm, bí mật CI mới cần chép ngay, CI đỏ hoặc probe chưa đạt kèm hậu quả và
       một lối ra
-    why: "sai hoặc sẽ mất nếu không lưu ngay Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast. Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast."
+    why: "sai hoặc sẽ mất nếu không lưu ngay Mã vẽ khác, lời từ chối lệnh vừa bấm đứng thành Alert, không phải Toast."
     place: open
     urgent: true
     was:

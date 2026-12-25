@@ -46,7 +46,7 @@ parts:
     title: cảnh báo hết chỗ
     component: Alert
     pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác, máy chủ từ chối nối vì hết chỗ, không ô nào sai, mã vẽ Alert trong hộp thoại. Mã vẽ khác, máy chủ từ chối nối vì hết chỗ, không ô nào sai, mã vẽ Alert trong hộp thoại."
+    why: "Mã vẽ khác, máy chủ từ chối nối vì hết chỗ, không ô nào sai, mã vẽ Alert trong hộp thoại."
   premium:
     title: nút Xem Premium
     component: Button

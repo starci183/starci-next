@@ -57,7 +57,7 @@ parts:
       - Mở trang kết nối
     component: Section
     pick: "none"
-    why: "Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
+    why: "Chưa có hàng cho một dòng đơn lẻ có một lối đi."
 shapes:
   devices:
     title: Có máy đã nối
