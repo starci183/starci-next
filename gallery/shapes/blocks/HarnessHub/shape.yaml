@@ -27,9 +27,8 @@ parts:
     pick: "list-table.choose.role:list"
   tool:
     title: Hàng chọn công cụ
-    component: Select
+    component: Tabs
     pick: "tabs.choose.role:switch"
-    why: "Mã vẽ khác, hai tên ngắn trong một hàng cài đặt là Tabs, mã vẽ Select; trang Xài vẽ cùng lựa chọn này bằng RadioGroup."
   empty:
     title: Biểu tượng, câu chưa có nội dung, một dòng giải thích và nút Về trang Học
     component: EmptyNotice

@@ -76,13 +76,14 @@ const Figures = (props: FiguresProps) => (
     />
 )
 
-const rowOf = (line: PublicCvLineView, labels: PublicCvLabels, isLoading: boolean): ListRowData => ({
+const rowOf = (line: PublicCvLineView, isLoading: boolean): ListRowData => ({
     id: line.id,
     title: line.title,
     description: [line.sourceLabel, line.subject].filter(Boolean).join(" · "),
     leading: { icon: ExperienceGlyph },
-    action: { label: `${labels.verify} ${line.code}`, variant: "border", href: line.verifyHref, endArrow: true },
-    actionPlacement: "end",
+    // The code stands at the end of the row; the whole row leads to the page that verifies it.
+    meta: { text: line.code },
+    href: line.verifyHref,
     detail: (
         <Stack gap="identity">
             <Text tone="muted" isLoading={isLoading}>
@@ -121,7 +122,7 @@ const LinesSection = (props: LinesSectionProps) => (
                 : { caption: [props.labels.note, props.view.proofNote].filter(Boolean).join(" ") })}
             isLoading={props.isLoading}
             {...(props.view.sources.length === 0 ? {} : { filter: <SourceChips {...props} /> })}
-            items={props.view.lines.map((line) => rowOf(line, props.labels, props.isLoading))}
+            items={props.view.lines.map((line) => rowOf(line, props.isLoading))}
             empty={<EmptyNotice media={{ icon: ExperienceGlyph }} message={props.labels.empty} />}
         />
         {props.view.hidden > 0 ? (

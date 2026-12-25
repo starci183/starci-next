@@ -7,18 +7,17 @@ at: /experience
 purpose: "Người học muốn biết dòng kinh nghiệm nào đã được xác minh, việc nào đang chờ mình và chọn dòng nào cho người khác thấy."
 parts:
   header:
-    title: Đường dẫn, số liệu và tab trạng thái
-    shows: Hồ sơ / Kinh nghiệm, dòng sự kiện, tab trạng thái có đếm.
-    why: Nói đang có gì đã xác minh, chờ gì. Mã vẽ khác ở tab trạng thái, chúng thu hẹp cùng một danh sách nên là tab lọc, mã vẽ header.tabs kind views.
+    title: Đường dẫn và số liệu
+    shows: Hồ sơ / Kinh nghiệm, dòng sự kiện.
+    why: Nói đang có gì đã xác minh, chờ gì.
     place: frame
     was:
       - s1
       - s2
     actions:
-      - Chọn trạng thái
       - Về Hồ sơ
     component: Page
-    pick: ["page-header.choose.head:page", "tabs.choose.role:filter"]
+    pick: "page-header.choose.head:page"
   source:
     title: Lọc theo nguồn
     shows: Ô chọn Nguồn có đếm.
@@ -82,11 +81,21 @@ parts:
       - Huỷ
     component: Dialog
     pick: "dialog-drawer.choose.role:short"
+  status:
+    title: Lọc theo trạng thái
+    shows: Tab lọc trạng thái có đếm.
+    why: Thu hẹp cùng một danh sách nên là tab lọc, ở hàng lọc của danh sách.
+    place: frame
+    actions:
+      - Chọn trạng thái
+    component: Tabs
+    pick: "tabs.choose.role:filter"
 shapes:
   list:
     title: Danh sách
     has:
       - header
+      - status
       - source
       - waiting
       - items

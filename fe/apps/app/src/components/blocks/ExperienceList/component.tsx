@@ -5,6 +5,7 @@ import {
     Section,
     Stack,
     Switch,
+    Tabs,
     Text,
     type ListRowData,
     type PageHeaderContent,
@@ -48,13 +49,9 @@ const waitingSummaryOf = (card: ExperienceCardView): string =>
 const settledSummaryOf = (card: ExperienceCardView): string =>
     joinedWords([card.source, card.subtitle, card.dateText, ...card.tags.map((tag) => tag.label), card.note])
 
-/** The page header: the trail through Profile, what the learner still needs for a referral, the state tabs and the source filter. */
-const experienceHeaderOf = (
-    props: ExperienceListBaseProps,
-    sources: ExperienceListView["sources"],
-    isLoading: boolean,
-): PageHeaderContent => {
-    const { labels, hiringGate, tabs, tab, source } = props.props
+/** The page header: the trail through Profile and what the learner still needs for a referral. */
+const experienceHeaderOf = (props: ExperienceListBaseProps): PageHeaderContent => {
+    const { labels, hiringGate } = props.props
     return {
         breadcrumbs: {
             label: labels.crumbLabel,
@@ -66,26 +63,6 @@ const experienceHeaderOf = (
         title: labels.title,
         titleScale: "standard",
         ...(hiringGate === undefined ? {} : { description: hiringGate }),
-        ...(tabs === undefined
-            ? {}
-            : {
-                  tabs: {
-                      label: labels.tabsLabel,
-                      kind: "views" as const,
-                      items: tabs,
-                      selectedKey: tab,
-                      onSelect: props.on.selectTab,
-                  },
-                  toolbar: (
-                      <ExperienceSourceFilter
-                          label={labels.sourcesLabel}
-                          sources={sources}
-                          source={source}
-                          isLoading={isLoading}
-                          onSelect={props.on.selectSource}
-                      />
-                  ),
-              }),
     }
 }
 
@@ -193,9 +170,12 @@ const Waiting = (props: ReadyProps) => {
     )
 }
 
-const Items = (props: ReadyProps) => {
+/** The state tabs and the source filter, the one row that narrows both lists under it. */
+type FilterProps = ReadyProps & Pick<ExperienceListBaseProps["props"], "tabs" | "tab" | "source">
+
+const Items = (props: FilterProps) => {
     const settled = props.view.cards.filter((card) => !isWaiting(card))
-    return (
+    const list = (
         <Stack gap="region">
             <Waiting {...props} />
             {props.view.cards.length + props.view.claims.length === 0 ? (
@@ -218,6 +198,33 @@ const Items = (props: ReadyProps) => {
                 />
             )}
         </Stack>
+    )
+    if (props.tabs === undefined) return list
+    return (
+        <Section
+            ariaLabel={props.labels.title}
+            isLoading={props.isLoading}
+            filter={
+                <>
+                    <Tabs
+                        kind="filter"
+                        label={props.labels.tabsLabel}
+                        items={props.tabs}
+                        selectedKey={props.tab}
+                        onSelect={props.on.selectTab}
+                    />
+                    <ExperienceSourceFilter
+                        label={props.labels.sourcesLabel}
+                        sources={props.view.sources}
+                        source={props.source}
+                        isLoading={props.isLoading}
+                        onSelect={props.on.selectSource}
+                    />
+                </>
+            }
+        >
+            {list}
+        </Section>
     )
 }
 
@@ -254,13 +261,11 @@ const draftOf = (card: ExperienceCardView | undefined): ExperienceLineDraft | un
               isBusy: card.isBusy,
           }
 
-/** Draws Experience: trail Profile / Experience, state tabs and source filter, what waits, the other items, and the editor of a line. */
+/** Draws Experience: trail Profile / Experience, the filter row (state tabs, source), what waits, the other items, and the editor of a line. */
 export const ExperienceListBase = (props: ExperienceListBaseProps) => {
     const { labels, editorId, slot, placeholder } = props.props
-    const { isLoading, header } = slotFrameOf(slot, placeholder, {
-        header: (view, loading) => experienceHeaderOf(props, view.sources, loading),
-        headerFallback: experienceHeaderOf(props, [], false),
-    })
+    const { isLoading } = slotFrameOf(slot, placeholder)
+    const header = experienceHeaderOf(props)
     const editing = "items" in slot ? slot.items.cards.find((card) => card.itemId === editorId) : undefined
     return (
         <Page measure="reading" isLoading={isLoading} header={header}>
@@ -274,7 +279,15 @@ export const ExperienceListBase = (props: ExperienceListBaseProps) => {
                 emptyScope="page"
                 render={(view, loading) =>
                     view.ways === undefined ? (
-                        <Items view={view} labels={labels} on={props.on} isLoading={loading} />
+                        <Items
+                            view={view}
+                            labels={labels}
+                            on={props.on}
+                            isLoading={loading}
+                            tabs={props.props.tabs}
+                            tab={props.props.tab}
+                            source={props.props.source}
+                        />
                     ) : (
                         <FirstVisit view={view} labels={labels} on={props.on} isLoading={loading} />
                     )

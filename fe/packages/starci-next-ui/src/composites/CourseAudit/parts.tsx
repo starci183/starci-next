@@ -12,6 +12,7 @@ import {
     Sublabel,
     Text,
     type DataTableColumn,
+    type SectionRow,
 } from "@starci/grammar/common"
 import { useCodeTokens } from "@starci/grammar/core/ext/markdown/react"
 import type { ReactElement } from "react"
@@ -151,29 +152,23 @@ export const CaseBlock = (props: CaseBlockProps) => {
     )
 }
 
-type FindingRowProps = {
-    readonly finding: CourseAuditFindingView
-    readonly labels: CourseAuditLabels
-    readonly withPage: boolean
-}
-
-/** One audit finding with quote, rationale, fix, and status badges. */
-export const FindingRow = (props: FindingRowProps) => {
-    const { finding, labels } = props
-    return (
-        <Stack gap="row">
-            <InterviewerQuote quote={finding.quote} />
+/** One audit finding as a list row: the quoted words, where it stands and its status, then the rationale and the fix. */
+export const findingRowOf = (
+    finding: CourseAuditFindingView,
+    labels: CourseAuditLabels,
+    withPage: boolean,
+): SectionRow => ({
+    id: finding.id,
+    title: finding.quote,
+    description: withPage ? `${finding.pageLabel} · ${finding.kindLabel}` : finding.kindLabel,
+    badges: [{ state: STATUS_STATE[finding.status], label: finding.statusLabel }],
+    detail: (
+        <Stack gap="identity">
             <Labelled label={labels.whyLabel} text={finding.why} />
             <Labelled label={labels.fixLabel} text={finding.fix} />
-            <Cluster gap="inline">
-                <Text tone="muted">
-                    {props.withPage ? `${finding.pageLabel} · ${finding.kindLabel}` : finding.kindLabel}
-                </Text>
-                <Badge state={STATUS_STATE[finding.status]}>{finding.statusLabel}</Badge>
-            </Cluster>
         </Stack>
-    )
-}
+    ),
+})
 
 type PathsTableProps = {
     readonly paths: ReadonlyArray<CourseAuditPathView>
@@ -290,11 +285,16 @@ export const AllFindings = (props: AllFindingsProps) => (
                     title: group.title,
                     summary: props.labels.findingsCount(group.findings.length),
                     content: (
-                        <Stack gap="section">
-                            {group.findings.map((finding) => (
-                                <FindingRow key={finding.id} finding={finding} labels={props.labels} withPage={false} />
-                            ))}
-                        </Stack>
+                        <Section
+                            kind="list"
+                            ariaLabel={group.title}
+                            empty={
+                                <Text as="p" tone="muted">
+                                    {props.labels.findingsEmpty}
+                                </Text>
+                            }
+                            items={group.findings.map((finding) => findingRowOf(finding, props.labels, false))}
+                        />
                     ),
                 }))}
             />

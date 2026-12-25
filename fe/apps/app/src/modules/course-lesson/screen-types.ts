@@ -157,7 +157,8 @@ export const PLACEHOLDER_VIEW: CourseLessonView = {
     introLab: {
         title: "",
         figure: "",
-        percent: 0,
+        total: 0,
+        passed: 0,
         meta: "",
         rows: [1, 2, 3].map((n) => ({ id: `case-${n}`, title: "", status: "open" as const, statusLabel: "" })),
         more: "",
@@ -167,7 +168,13 @@ export const PLACEHOLDER_VIEW: CourseLessonView = {
     loop: {
         intro: "",
         progress: "",
-        cases: [1, 2, 3].map((n) => ({ id: `case-${n}`, title: "", status: "open" as const, statusLabel: "", isSelected: false })),
+        cases: [1, 2, 3].map((n) => ({
+            id: `case-${n}`,
+            title: "",
+            status: "open" as const,
+            statusLabel: "",
+            isSelected: false,
+        })),
         selected: undefined,
         mcp: undefined,
     },
@@ -192,7 +199,7 @@ export const PLACEHOLDER_VIEW: CourseLessonView = {
         terms: [],
         narrator: { avatar: undefined, label: "", title: "" },
     },
-    patternLab: { title: "", figure: "", percent: 0, meta: "", rows: [], more: "", start: "", caption: "" },
+    patternLab: { title: "", figure: "", total: 0, passed: 0, meta: "", rows: [], more: "", start: "", caption: "" },
     architecture: PLACEHOLDER_ARCHITECTURE,
     architectureRail: {
         title: "",

@@ -16,15 +16,13 @@ parts:
     pick: "tabs.choose.role:panels"
     why: "Hai tab do Page vẽ từ `header.tabs`."
   filter:
-    title: ô chọn bộ lọc
-    component: Select
+    title: tab lọc trạng thái
+    component: Tabs
     pick: "tabs.choose.role:filter"
-    why: "Mã vẽ khác: ba trạng thái ngắn thu hẹp danh sách là tab lọc ở hàng hai dưới tab trang, mã vẽ Select."
   queue-list:
     title: danh sách mục bấm chọn được
-    component: Section
+    component: ListBox
     pick: "list-table.choose.role:pick"
-    why: "Mã vẽ khác: chọn một mục và nội dung mở bên cạnh là ListBox, mã vẽ Section `kind=\"list\"` với `onPress` và `isCurrent`."
   cv-card:
     title: thẻ dòng CV
     component: SurfaceCard
@@ -50,7 +48,7 @@ parts:
     component: Text
     pick: "chip.choose.repeat:trait"
   details:
-    title: "hai hàng gập: tiêu chí, câu hỏi bảo vệ"
+    title: "hai hoặc ba hàng gập: tiêu chí, câu hỏi bảo vệ, lịch sử"
     component: Accordion
     pick: "section.choose.body:support"
   reassign:
@@ -91,6 +89,10 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
     why: "Nút do EmptyNotice vẽ từ `actionLabel`."
+  rules:
+    title: câu quy tắc duyệt dưới hai nút
+    component: Text
+    pick: "text.choose.role:copy"
 shapes:
   queue:
     title: Có mục chờ duyệt
@@ -104,6 +106,7 @@ shapes:
       - note
       - return
       - verify
+      - rules
       - due-line
       - details
       - reassign

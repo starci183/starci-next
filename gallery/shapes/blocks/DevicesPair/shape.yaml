@@ -23,10 +23,9 @@ parts:
     component: Section
     pick: ["list-table.choose.role:list", "menu.choose.placement:overflow"]
   revoke-running:
-    title: Dòng của máy đang thu hồi nói Đang thu hồi…, mục Thu hồi trong menu tắt
+    title: "Máy đang thu hồi mang nhãn Đang thu hồi…, mục Thu hồi trong menu tắt"
     component: Section
     pick: "chip.choose.repeat:progress"
-    why: "Mã vẽ khác: việc đang chạy của một hàng là Badge theo trạng thái; mã viết chữ vào dòng mô tả của hàng."
   device-limit:
     title: Câu mô tả nói vì sao chưa nối thêm máy được
     component: Page

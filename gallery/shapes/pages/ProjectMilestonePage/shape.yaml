@@ -30,13 +30,13 @@ parts:
   concepts:
     title: Concept của milestone
     shows: "một hàng cho mỗi concept: loại, bài học, từng ô bằng chứng, trạng thái; cả hàng là liên kết"
-    why: "các hàng người học so sánh. Mã vẽ khác: các ô bằng chứng nối thành một dòng chữ trong danh sách, không xếp cột để so."
+    why: "các hàng người học so sánh"
     place: open
     was:
       - s1
     actions:
       - Mở một concept
-    component: Section
+    component: DataTable
     pick: "list-table.choose.role:table"
   proof:
     title: Cách chứng minh và lần chạy

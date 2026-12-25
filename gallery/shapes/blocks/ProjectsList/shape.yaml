@@ -19,7 +19,6 @@ parts:
       CI, số concept, thanh tiến độ"
     component: Section
     pick: ["list-table.choose.role:list", "state.choose.progress:count"]
-    why: "Mã vẽ khác ở thanh tiến độ: vài concept đã xong trên tổng là Progress `steps`, mã vẽ Meter chia đoạn."
   figures:
     title: bốn số liệu
     component: Section

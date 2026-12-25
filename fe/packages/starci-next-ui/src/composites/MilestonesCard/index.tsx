@@ -1,4 +1,4 @@
-import { Meter, Section, Text, type ListRowData } from "@starci/grammar/common"
+import { Progress, Section, Text, type ListRowData } from "@starci/grammar/common"
 import type { MilestoneRowView } from "../ProjectAside/types"
 
 /** What the milestones list needs: its rows, its label and the line of its empty state. */
@@ -16,16 +16,7 @@ const milestoneRowOf = (row: MilestoneRowView, index: number, label: string, isL
     leading: { position: index + 1 },
     description: row.chip.state === undefined ? `${row.meta} · ${row.chip.label}` : row.meta,
     ...(row.chip.state === undefined ? {} : { badges: [{ label: row.chip.label, state: row.chip.state }] }),
-    detail: (
-        <Meter
-            label={label}
-            isLabelHidden
-            value={row.percent}
-            maxValue={100}
-            tone="informative"
-            isLoading={isLoading}
-        />
-    ),
+    detail: <Progress label={label} value={row.percent} tone="info" isLoading={isLoading} />,
     ...(row.href === "" ? {} : { href: row.href }),
 })
 

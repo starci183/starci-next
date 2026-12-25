@@ -31,6 +31,10 @@ export type ConnectAiLabels = {
     readonly creating: string
     readonly createNeedsName: string
     readonly revoke: string
+    /** The word on a token whose revoke is under way. */
+    readonly revoking: string
+    /** Names the menu of one token's row. */
+    readonly rowMenu: (name: string) => string
     readonly revokeText: string
     readonly revokeConfirm: string
     readonly revokeKeep: string

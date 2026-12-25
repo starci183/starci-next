@@ -5,8 +5,8 @@ import {
     EmptyNotice,
     Page,
     Section,
-    Select,
     Stack,
+    Tabs,
     type ListRowData,
 } from "@starci/grammar/common"
 import { DocReader, DocSections, DoctorCheck, SlotView, StateMark } from "@starci-next/ui"
@@ -47,15 +47,12 @@ const ToolRow = (props: ToolRowProps) => {
                     title: labels.toolTitle,
                     description: labels.toolDescription,
                     control: (
-                        <Select
+                        <Tabs
+                            appearance="primary"
                             label={common.toolLabel}
-                            isLabelHidden
-                            appearance="compact"
-                            options={toolOptions}
-                            value={props.view.tool}
-                            onValueChange={(tool) => {
-                                if (tool !== null) props.guide.on.chooseTool(tool)
-                            }}
+                            items={toolOptions}
+                            selectedKey={props.view.tool}
+                            onSelect={props.guide.on.chooseTool}
                         />
                     ),
                 },
@@ -182,10 +179,19 @@ export const HarnessGuideBase = (props: HarnessGuideBaseProps) => {
                             sections={view.sections}
                             labels={common.markdown}
                             isLoading={loading}
-                            lead={view.fixing.length === 0 ? null : <FixingNotice probes={view.fixing} isLoading={loading} />}
+                            lead={
+                                view.fixing.length === 0 ? null : (
+                                    <FixingNotice probes={view.fixing} isLoading={loading} />
+                                )
+                            }
                             after={
                                 <>
-                                    <DoctorPanel view={view.doctor} fixing={view.fixing} guide={props} isLoading={loading} />
+                                    <DoctorPanel
+                                        view={view.doctor}
+                                        fixing={view.fixing}
+                                        guide={props}
+                                        isLoading={loading}
+                                    />
                                     <ToolRow view={view} guide={props} isLoading={loading} />
                                 </>
                             }

@@ -16,9 +16,8 @@ parts:
     pick: "dialog-drawer.choose.role:short"
   o-chon-so-the:
     title: ô chọn số thẻ
-    component: Select
+    component: RadioGroup
     pick: "select.choose.role:words"
-    why: "Mã vẽ khác, vài lựa chọn ngắn thấy được cùng lúc thì là RadioGroup, mã vẽ Select."
   nut-huy:
     title: nút Huỷ
     component: Button

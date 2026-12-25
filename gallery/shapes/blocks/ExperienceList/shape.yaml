@@ -12,13 +12,10 @@ parts:
     pick: "page-header.choose.head:page"
   tab-trang-thai:
     title: tab trạng thái
-    component: Page
-    pick:
-      - "page-header.choose.head:page"
-      - "tabs.choose.role:filter"
-    why: "Page vẽ các tab từ `header.tabs`, với `kind=\"views\"`, không phải `kind=\"filter\"`."
+    component: Tabs
+    pick: "tabs.choose.role:filter"
   loc-nguon:
-    title: ô chọn nguồn, trong đầu trang cạnh tab trạng thái
+    title: ô chọn nguồn, trong hàng lọc của danh sách cạnh tab trạng thái
     component: Select
     pick: "select.choose.role:select"
   viec-cho-ban:
@@ -67,6 +64,10 @@ parts:
       - "menu.choose.placement:visible"
       - "toast-alert.choose.owner:toast"
     why: "Mã vẽ khác: lời từ chối là `Alert` nằm trong hàng, không phải toast."
+  loi-thay:
+    title: lời thầy trả lại, đứng trong hàng của mục bị trả
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   waiting:
     title: Có việc chờ bạn
@@ -75,6 +76,7 @@ shapes:
       - tab-trang-thai
       - loc-nguon
       - viec-cho-ban
+      - loi-thay
       - kinh-nghiem-cua-ban
     loading: true
     data: career/experience-list-waiting

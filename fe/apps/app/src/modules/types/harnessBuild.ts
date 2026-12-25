@@ -94,8 +94,9 @@ export interface HarnessBuildLabels {
     readonly caseColumn: string
     readonly outcomeColumn: string
     readonly whyTitle: string
-    readonly onlyOpenLabel: string
-    readonly onlyOpenDescription: string
+    readonly filterLabel: string
+    readonly filterAll: string
+    readonly filterOpen: string
     readonly casesEmpty: string
     readonly logTitle: string
     readonly stepsTitle: string

@@ -1,13 +1,4 @@
-import {
-    Alert,
-    Button,
-    DescriptionList,
-    Dialog,
-    Input,
-    Section,
-    Stack,
-    Text,
-} from "@starci/grammar/common"
+import { Alert, Button, DescriptionList, Dialog, Input, Section, Stack, Text } from "@starci/grammar/common"
 import type { DevicesPairBaseProps } from "./types"
 
 export type {
@@ -78,6 +69,7 @@ export const DevicesConnectDialog = (props: DevicesConnectDialogProps) => {
                     onValueChange={props.on.changeCode}
                     isInvalid={dialog.codeProblem !== undefined}
                     errorMessage={dialog.codeProblem}
+                    kind="code"
                 />
                 {dialog.preview === undefined ? null : (
                     <Section ariaLabel={labels.dialogTitle}>

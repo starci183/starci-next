@@ -116,6 +116,19 @@ parts:
     pick:
       - "markdown.choose.renderer:article"
       - "lesson.choose.code:article"
+  submissions-more:
+    title: nút tải thêm lần nộp cũ hơn
+    component: Button
+    pick: "button.choose.role:text"
+  run-limit:
+    title: cảnh báo đã hết lượt chạy, chờ rồi thử lại
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+  refused-alerts:
+    title: cảnh báo chưa chạy hoặc nộp được, chưa mở được gợi ý hay lời giải
+    component: Alert
+    pick: "toast-alert.choose.owner:toast"
+    why: "Mã vẽ khác: lời từ chối đứng thành Alert, không phải Toast."
 shapes:
   solving:
     title: Đang làm bài, chưa nộp
@@ -126,6 +139,11 @@ shapes:
       - tabs
       - problem-pane
       - editor-pane
+      - run-limit
+      - refused-alerts
+    covers:
+      - hết lượt chạy
+      - chạy, nộp, mở gợi ý hoặc lời giải không được
     loading: true
     at: /practice/container-with-most-water
     data: practice/practice-solve-solving
@@ -182,6 +200,9 @@ shapes:
       - tabs
       - submissions-title
       - submission-rows
+      - submissions-more
+    covers:
+      - còn lần nộp cũ hơn thì có nút tải thêm
     at: /practice/container-with-most-water
     data: practice/practice-solve-submissions
   submissions-empty:

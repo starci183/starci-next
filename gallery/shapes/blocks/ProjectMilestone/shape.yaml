@@ -12,9 +12,9 @@ parts:
     pick: ["page-header.choose.head:page", "chip.choose.repeat:progress"]
     why: "Đường dẫn, tên, nhãn trạng thái và số liệu do Page vẽ từ `header`."
   concepts:
-    title: "danh sách concept, mỗi hàng bấm mở: loại, bài học, từng ô bằng chứng, nhãn trạng thái"
-    component: Section
-    pick: "list-table.choose.role:list"
+    title: "bảng concept, mỗi hàng bấm mở: concept và loại, bài học, từng ô bằng chứng, trạng thái"
+    component: DataTable
+    pick: "list-table.choose.role:table"
   legend:
     title: câu chú giải Đang luyện và Đã chứng minh (ẩn khi chưa chạy lần nào, vì bốn bước mở sẵn đã nói)
     component: Section

@@ -26,9 +26,8 @@ parts:
     place: omitted
   checks:
     title: Cách tính là xong kèm các mục
-    component: Text
+    component: CheckList
     pick: "list-table.choose.role:checklist"
-    why: "Mã vẽ khác, mỗi mục là một dòng Text, không phải CheckList."
   stages:
     title: Các chặng; tên chặng là đầu mục của danh sách bước, mỗi bước là một hàng mở được, ghi phần nó
       dẫn tới

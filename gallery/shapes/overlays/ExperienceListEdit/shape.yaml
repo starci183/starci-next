@@ -30,11 +30,16 @@ parts:
     title: nút Gửi thầy duyệt
     component: Button
     pick: "action-group.choose.kind:decision"
+  return-note:
+    title: lời thầy của mục bị trả
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
 shapes:
   editor:
     title: Hộp sửa dòng CV
     has:
       - title
+      - return-note
       - line-vi
       - line-en
       - send-hint

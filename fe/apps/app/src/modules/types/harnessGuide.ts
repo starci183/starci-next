@@ -108,7 +108,8 @@ export interface HarnessGuideData {
     readonly slotLabels: SlotLabels
     readonly labels: HarnessGuideLabels
     readonly common: HarnessGuideCommonLabels
-    readonly toolOptions: ReadonlyArray<HarnessGuideToolOption>
+    /** The two tools, as the switch shows them. */
+    readonly toolOptions: readonly [HarnessGuideToolOption, HarnessGuideToolOption]
     readonly backHref: string
     readonly pageNotice: HarnessPageFailure | undefined
 }

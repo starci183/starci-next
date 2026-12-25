@@ -46,6 +46,13 @@ parts:
       - Mở pattern kế tiếp
     component: Section
     pick: "none"
+  chua-co-bai:
+    title: Pattern chưa có bài
+    shows: lời báo chưa có bài và nút về danh sách pattern
+    why: không để trang trống im lặng
+    place: open
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
 shapes:
   page:
     title: Cả trang
@@ -54,6 +61,9 @@ shapes:
       - khi-nao-dung
       - cac-bai-trong-pattern
       - pattern-ke-tiep
+      - chua-co-bai
+    covers:
+      - pattern chưa có bài
     loading: true
     data: practice/practice-pattern-page
 considered:

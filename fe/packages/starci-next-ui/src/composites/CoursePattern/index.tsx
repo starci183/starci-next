@@ -66,7 +66,12 @@ const StepRow = (props: StepRowProps & StepRow2) => {
     return (
         <Cluster gap="inline" align="start" wrap={false}>
             {/* A line of the list's content: the round 24 (owner 2026-11-28), the tick once passed, the empty circle before. */}
-            <IconTile state={step.isGreen ? "done" : "notRun"} ariaLabel={step.stateLabel} isLoading={isLoading} {...ITEM_TILE} />
+            <IconTile
+                state={step.isGreen ? "done" : "notRun"}
+                ariaLabel={step.stateLabel}
+                isLoading={isLoading}
+                {...ITEM_TILE}
+            />
             <Stack gap="identity">
                 <Text as="p" isStrong isLoading={isLoading}>
                     {step.question}
@@ -131,18 +136,26 @@ export const CoursePattern = (props: CoursePatternProps) => {
                 isLoading={isLoading}
             >
                 {view.steps.length === 0 ? (
-                    <Text as="p" tone="muted">{labels.stepsEmpty}</Text>
+                    <Text as="p" tone="muted">
+                        {labels.stepsEmpty}
+                    </Text>
                 ) : (
                     <Stack gap="inline">
                         {view.steps.map((step) => (
-                            <StepRow key={step.id} step={step} terms={view.terms} isLoading={isLoading} labels={labels} />
+                            <StepRow
+                                key={step.id}
+                                step={step}
+                                terms={view.terms}
+                                isLoading={isLoading}
+                                labels={labels}
+                            />
                         ))}
                     </Stack>
                 )}
             </Section>
             {view.answer === "" ? null : (
                 <Section title={isAnswered ? labels.answerTitle : labels.answerOpenTitle} headingLevel={2}>
-                    <InterviewerQuote quote={view.answer} />
+                    <Text as="p">{view.answer}</Text>
                 </Section>
             )}
         </Stack>

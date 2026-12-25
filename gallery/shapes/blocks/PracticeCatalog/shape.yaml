@@ -34,7 +34,6 @@ parts:
       - "list-table.choose.role:list"
       - "chip.choose.repeat:progress"
       - "state.choose.progress:count"
-    why: "Mã vẽ khác: thanh tiến độ của hàng là `Meter`, không phải `Progress`."
   order-caption:
     title: chú thích thứ tự nên học
     component: Section

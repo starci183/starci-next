@@ -46,9 +46,8 @@ parts:
     pick: "lesson.choose.outline:long"
   tool:
     title: Hàng chọn công cụ
-    component: Select
+    component: Tabs
     pick: "tabs.choose.role:switch"
-    why: "Mã vẽ khác: hai tên ngắn trong một hàng cài đặt là pill đổi chỗ, mã vẽ Select `compact`."
 shapes:
   attention:
     title: Có điều kiện chưa đạt

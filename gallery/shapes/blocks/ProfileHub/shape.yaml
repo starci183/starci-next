@@ -56,6 +56,11 @@ parts:
     component: Section
     pick: "text.choose.role:copy"
     why: "Section vẽ câu này từ `caption`."
+  da-luu:
+    title: "thông báo đã lưu hồ sơ, sau khi sửa xong"
+    component: Alert
+    pick: ["toast-alert.choose.owner:toast"]
+    why: "Mã vẽ khác, việc vừa xong thì thông báo nổi nói, mã vẽ Alert đầu trang."
 shapes:
   lines:
     title: Có dòng CV đã xác minh

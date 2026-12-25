@@ -65,12 +65,12 @@ parts:
     pick: "lesson.choose.outline:long"
   tool:
     title: Công cụ bạn dùng
-    why: "Đổi để sang bài tương ứng. Mã vẽ khác: hàng cài đặt giữ Select gọn cho hai công cụ, không phải viên chọn trong hàng."
+    why: "Đổi để sang bài tương ứng."
     place: setting
     answer: Claude Code
     actions:
       - Chọn công cụ
-    component: Select
+    component: Tabs
     pick: "tabs.choose.role:switch"
 shapes:
   guide:

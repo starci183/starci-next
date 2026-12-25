@@ -9,7 +9,6 @@ import {
     Page,
     RadioGroup,
     Section,
-    Select,
     Stack,
     Text,
 } from "@starci/grammar/common"
@@ -82,15 +81,14 @@ type ChoiceProps = {
     readonly on: ProjectNewBaseProps["on"]
 }
 
-/** One choice of the form as a dropdown: one is always chosen. */
+/** One choice of the form among a few short names, all in sight: one is always chosen. */
 const Choice = (props: ChoiceProps) => (
-    <Select
+    <RadioGroup
         label={props.label}
-        options={props.options.map((each) => ({ id: each.id, label: each.label }))}
+        name={`project-${props.id}`}
+        options={props.options.map((each) => ({ value: each.id, label: each.label }))}
         value={props.props.state[props.id]}
-        onValueChange={(next) => {
-            if (next !== null) props.on.set(props.id, next)
-        }}
+        onValueChange={(next) => props.on.set(props.id, next)}
         isDisabled={props.props.isCreating}
     />
 )

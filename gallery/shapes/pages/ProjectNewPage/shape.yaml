@@ -17,7 +17,7 @@ parts:
   form-fields:
     title: Biểu mẫu
     shows: tên, loại (RadioGroup), công cụ agent khi là agent, repo, địa chỉ deploy, Huỷ rồi Tạo dự án
-    why: việc của trang. Mã vẽ khác ở công cụ agent, bốn tên ngắn thấy được cùng lúc thì là RadioGroup, mã vẽ Select.
+    why: "việc của trang"
     place: open
     was:
       - s1

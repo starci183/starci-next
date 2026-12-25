@@ -18,7 +18,6 @@ parts:
     title: ô mã 8 ký tự
     component: Input
     pick: ["text-field.choose.role:otp", "toast-alert.choose.owner:field"]
-    why: "Mã vẽ khác ở kiểu ô, Input không đặt `kind=\"code\"` cho mã ngắn không đủ sáu số."
   cancel:
     title: nút Huỷ
     component: Button
@@ -27,7 +26,6 @@ parts:
     title: ô mã đã nhập
     component: Input
     pick: "text-field.choose.role:otp"
-    why: "Mã vẽ khác ở kiểu ô, Input không đặt `kind=\"code\"` cho mã ngắn không đủ sáu số."
   machine:
     title: tên máy, hệ điều hành, hạn mã
     component: DescriptionList
@@ -45,8 +43,8 @@ parts:
   limit-alert:
     title: cảnh báo hết chỗ
     component: Alert
-    pick: "toast-alert.choose.owner:toast"
-    why: "Mã vẽ khác, máy chủ từ chối nối vì hết chỗ, không ô nào sai, mã vẽ Alert trong hộp thoại."
+    pick: "toast-alert.choose.owner:wrong"
+    why: "Hết chỗ là tình trạng còn đó, kèm lối đi xem Premium, nên báo đứng trong hộp thoại."
   premium:
     title: nút Xem Premium
     component: Button

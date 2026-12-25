@@ -7,8 +7,8 @@ import {
     Form,
     NumberField,
     Page,
+    RadioGroup,
     Section,
-    Select,
     Stack,
     Text,
     type ListRowData,
@@ -97,14 +97,15 @@ const First = (props: FirstProps) => {
             </Section>
             <Section title={labels.goalFirstTitle} headingLevel={2} isLoading={props.isLoading}>
                 <Stack gap="inline">
-                    <Select
+                    <RadioGroup
                         label={labels.goalOptionsLabel}
                         description={labels.goalFirstNote}
-                        options={goalOptions.filter((option) => option.id !== "other")}
+                        orientation="horizontal"
+                        options={goalOptions
+                            .filter((option) => option.id !== "other")
+                            .map((option) => ({ value: option.id, label: option.label }))}
                         value={goalChoice}
-                        onValueChange={(goal) => {
-                            if (goal !== null) props.screen.on.quickGoal(goal)
-                        }}
+                        onValueChange={props.screen.on.quickGoal}
                     />
                     {isGoalFailed ? <Badge tone="danger">{labels.saveFailed}</Badge> : null}
                 </Stack>
@@ -214,13 +215,12 @@ const GoalDialog = (props: ReviewTodayBaseProps) => {
             }
         >
             <Form id={GOAL_FORM_ID} label={labels.dialogTitle} isPending={isGoalSaving} onSubmit={props.on.saveGoal}>
-                <Select
+                <RadioGroup
                     label={labels.goalOptionsLabel}
-                    options={goalOptions}
+                    orientation="horizontal"
+                    options={goalOptions.map((option) => ({ value: option.id, label: option.label }))}
                     value={goalChoice}
-                    onValueChange={(goal) => {
-                        if (goal !== null) props.on.chooseGoal(goal)
-                    }}
+                    onValueChange={props.on.chooseGoal}
                 />
                 {goalChoice === "other" ? (
                     <NumberField

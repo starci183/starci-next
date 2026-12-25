@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { Badge, Button, Dialog, Heading, Section, Stack, Text } from "@starci/grammar/common"
+import { Badge, Button, CheckList, Dialog, Heading, Section, Stack, Text } from "@starci/grammar/common"
 
 /** One check of the done outcome, in words. */
 export type OutcomeCheckView = {
@@ -90,11 +90,7 @@ const PathBody = (props: PathBodyProps) => (
             <Text as="p" tone="muted">
                 {props.labels.checksNote}
             </Text>
-            {props.path.checks.map((check) => (
-                <Text key={check.text} as="p">
-                    {check.text}
-                </Text>
-            ))}
+            <CheckList items={props.path.checks.map((check) => ({ id: check.text, label: check.text }))} />
         </Stack>
         <Section title={props.labels.stagesTitle} headingLevel={3}>
             {props.path.stages.map((stage) => (
@@ -125,7 +121,9 @@ export const OutcomePathDialog = (props: OutcomePathDialogProps) => {
             title={path?.title ?? ""}
             closeLabel={props.labels.close}
             size="lg"
-            description={path?.isCurrent === true ? <Badge state="inProgress">{props.labels.current}</Badge> : undefined}
+            description={
+                path?.isCurrent === true ? <Badge state="inProgress">{props.labels.current}</Badge> : undefined
+            }
             footer={path === undefined || path.isCurrent ? undefined : <PathFooter {...props} path={path} />}
         >
             {path === undefined ? null : (

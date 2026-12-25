@@ -47,9 +47,8 @@ parts:
       - "text-field.choose.role:copy"
   agent-tool:
     title: chọn công cụ agent
-    component: Select
+    component: RadioGroup
     pick: "select.choose.role:words"
-    why: "Mã vẽ khác: bốn tên ngắn nằm sau `Select`, không phải `RadioGroup`."
   secret-note:
     title: tiêu đề Chép bí mật CI ngay, lời dặn rời trang là không chép lại được và nơi lưu
     component: Alert
@@ -71,6 +70,11 @@ parts:
     title: đường dẫn Dự án và tiêu đề, không còn lời dặn điền biểu mẫu
     component: Page
     pick: "page-header.choose.head:page"
+  refused-create:
+    title: cảnh báo chưa tạo được dự án, hoặc đã tạo nhưng chưa lưu được địa chỉ deploy
+    component: Alert
+    pick: "toast-alert.choose.owner:toast"
+    why: "Mã vẽ khác: lời từ chối đứng thành Alert, không phải Toast."
 shapes:
   form:
     title: Biểu mẫu ứng dụng
@@ -83,6 +87,9 @@ shapes:
       - cancel
       - submit
       - commands
+      - refused-create
+    covers:
+      - chưa tạo được dự án
     loading: false
     data: projects/project-new-form
   form-agent:

@@ -87,6 +87,31 @@ parts:
       - "text-field.choose.role:copy"
       - "section.choose.body:support"
     why: "Mã vẽ khác: các ca là `Accordion` mở tại chỗ, không phải `Section kind=\"list\"`. Chưa hàng nào nói một danh sách việc chính mà bấm vào thì mở ngay dưới hàng."
+  du-doan:
+    title: "câu hỏi dự đoán trước lần chạy đầu, các lựa chọn theo hàng và nút Bỏ qua"
+    component: RadioGroup
+    pick: "select.choose.role:radio"
+  dieu-kien-cua-ca:
+    title: "danh sách điều kiện ca kiểm, mỗi dòng kèm dấu trạng thái"
+    component: IconTile
+    pick: "identity-mark.choose.status:progress"
+  chuyen-vua-xay-ra:
+    title: "dòng thời gian của lần chạy không đạt"
+    component: IconTile
+    pick: "list-table.choose.role:timeline"
+    why: "Mã vẽ khác: các dòng IconTile đánh số tự ghép, không phải `Timeline`."
+  goi-y:
+    title: "các gợi ý đã mở và nút mở gợi ý kế tiếp"
+    component: Button
+    pick: "button.choose.role:text"
+  lenh-xem-diff:
+    title: "lệnh xem phần code đã đổi kèm nút chép"
+    component: CopyField
+    pick: "text-field.choose.role:copy"
+  lenh-tro-giang:
+    title: "lệnh nối công cụ AI của bài lab kèm nút chép"
+    component: CopyField
+    pick: "text-field.choose.role:copy"
 shapes:
   loop:
     title: Vòng ca, ca đang mở chưa chạy
@@ -98,6 +123,9 @@ shapes:
       - ca-dong-khoa
       - dong-tien-do
       - bang-file-ban-sua
+      - dieu-kien-cua-ca
+      - du-doan
+      - lenh-tro-giang
     covers:
       - ca đã đạt
     loading: false
@@ -112,6 +140,10 @@ shapes:
       - ca-dong
       - dong-tien-do
       - bang-file-khong-dat
+      - dieu-kien-cua-ca
+      - chuyen-vua-xay-ra
+      - goi-y
+      - lenh-xem-diff
     covers:
       - ca lỗi khi chạy
     at: /essentials/c1/l1?page=unhappy

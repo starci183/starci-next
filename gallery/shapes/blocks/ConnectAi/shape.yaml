@@ -23,12 +23,11 @@ parts:
     component: Button
     pick: "button.choose.role:text"
   token-list:
-    title: Danh sách mã kèm nút Thu hồi
+    title: "Danh sách mã, menu của hàng có Thu hồi"
     actions:
       - Thu hồi
     component: Section
     pick: ["list-table.choose.role:list", "menu.choose.placement:overflow"]
-    why: "Mã vẽ khác: thu hồi là việc hiếm và phá huỷ nên nằm trong menu của hàng; mã vẽ nút `danger` hiện trên mỗi hàng."
   limit-line:
     title: Dòng giới hạn mã
     component: Section

@@ -1,4 +1,4 @@
-import { Meter, Section, type ListRowData } from "@starci/grammar/common"
+import { Progress, Section, type ListRowData } from "@starci/grammar/common"
 import { hubShardGlyph } from "../HubShardGlyph"
 
 type HubPartViewMeter = { readonly value: number; readonly total: number }
@@ -11,11 +11,11 @@ export type HubPartView = {
     readonly label: string
     /** The part's progress line, or its unavailable words when its source could not be read. */
     readonly progressLabel: string
-    /** The stored count behind the line, drawn as a meter only when the part has a total. */
+    /** The stored count behind the line, drawn as a progress bar only when the part has a total. */
     readonly meter?: HubPartViewMeter
     /** The part already counted toward the streak today. */
     readonly isCountedToday: boolean
-    /** The part's numbers could not be read: no meter is drawn and the row offers to read again. */
+    /** The part's numbers could not be read: no bar is drawn and the row offers to read again. */
     readonly isUnavailable: boolean
     /** Where the part lives; absent for a part that is not open yet. */
     readonly href?: string
@@ -41,7 +41,7 @@ type HubShardGridProps = {
     readonly isLoading?: boolean
 }
 
-/** One part as a row: its icon and name, its progress line and, when the part has a total, a thin meter of value over total. */
+/** One part as a row: its icon and name, its progress line and, when the part has a total, the share of it that is done. */
 const rowOf = (part: HubPartView, props: HubShardGridProps): ListRowData => ({
     id: part.id,
     title: part.label,
@@ -54,13 +54,10 @@ const rowOf = (part: HubPartView, props: HubShardGridProps): ListRowData => ({
         ? {}
         : {
               detail: (
-                  <Meter
+                  <Progress
                       label={`${part.label}: ${part.progressLabel}`}
-                      isLabelHidden
-                      size="sm"
-                      value={part.meter.value}
-                      maxValue={part.meter.total}
-                      valueLabel={part.progressLabel}
+                      value={part.meter.total === 0 ? 0 : Math.round((part.meter.value / part.meter.total) * 100)}
+                      valueText={part.progressLabel}
                       {...(props.isLoading === true ? { isLoading: true } : {})}
                   />
               ),

@@ -32,7 +32,6 @@ parts:
     title: danh sách Các phần học bấm được kèm thanh tiến độ
     component: Section
     pick: ["list-table.choose.role:list", "state.choose.progress:share"]
-    why: "Mã vẽ khác ở thanh tiến độ: phần đã học của một chặng có điểm kết thúc là Progress, mã vẽ Meter."
   path-row:
     title: Hàng Lộ trình có nút Chọn lộ trình
     component: Section

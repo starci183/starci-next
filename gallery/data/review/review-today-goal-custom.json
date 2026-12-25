@@ -7,10 +7,7 @@
       "click": "text=Đổi"
     },
     {
-      "click": "[role=dialog] button[aria-haspopup=listbox]"
-    },
-    {
-      "click": "role=option[name=\"Khác…\"]"
+      "click": "[role=dialog] >> text=Khác…"
     }
   ],
   "mock": {

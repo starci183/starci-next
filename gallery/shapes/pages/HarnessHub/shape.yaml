@@ -41,14 +41,14 @@ parts:
     pick: "list-table.choose.role:list"
   tool:
     title: Công cụ bạn dùng
-    why: "Đọc thường, ít đổi: một hàng cài đặt với ô chọn ngay trên hàng. Mã vẽ khác, hai tên công cụ trên một hàng cài đặt là Tabs kiểu chuyển, mã vẽ Select nên một trong hai tên bị giấu."
+    why: "Đọc thường, ít đổi: một hàng cài đặt với viên chọn ngay trên hàng."
     place: setting
     answer: Claude Code
     was:
       - s4
     actions:
       - Chọn Claude Code hoặc Codex
-    component: Select
+    component: Tabs
     pick: "tabs.choose.role:switch"
 shapes:
   overview:

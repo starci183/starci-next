@@ -55,7 +55,7 @@ parts:
     shows: tên khối, số ca đã qua, thanh tiến độ, ở Giới thiệu thêm ba ca đầu; ở Tổng kết thêm nút Sang
       Nộp bài (có viền khi còn thiếu ca); ở Nộp bài chỉ còn tiến độ
     why: Chỉ để đọc nên đứng trên nền, không thẻ. Ở Giới thiệu nút bắt đầu đã ở đầu trang nên cột này
-      không lặp lại; dòng hình dạng lab đã ở đầu trang. Số ca đếm được từng ca một, mà mã vẽ khác hàng này, đưa phần trăm (`value`), không đưa `steps`. Trạng thái từng ca cũng khác, mã vẽ InlineStatus chứ không phải Badge.
+      không lặp lại; dòng hình dạng lab đã ở đầu trang.
     place: open
     actions:
       - Sang Nộp bài (trang Tổng kết)

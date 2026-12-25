@@ -29,6 +29,8 @@ const labelsOf = (t: Translate): ConnectAiLabels => ({
     creating: t("creating"),
     createNeedsName: t("createNeedsName"),
     revoke: t("revoke"),
+    revoking: t("revoking"),
+    rowMenu: (name) => t("rowMenu", { name }),
     revokeText: t("revokeText"),
     revokeConfirm: t("revokeConfirm"),
     revokeKeep: t("revokeKeep"),
@@ -77,7 +79,10 @@ export const ConnectAi = () => {
                     : t("lastUsed", { hint: token.hint, when: format.relativeTime(new Date(token.lastUsedAt), NOW()) }),
             isRevoking: connect.revokingId === token.id,
         }))
-    const stepsOf = (guide: "claude" | "codex" | "chatgpt", keys: ReadonlyArray<string>): ReadonlyArray<DevicesPairStep> =>
+    const stepsOf = (
+        guide: "claude" | "codex" | "chatgpt",
+        keys: ReadonlyArray<string>,
+    ): ReadonlyArray<DevicesPairStep> =>
         keys.map((key) => ({
             title: t(`${guide}.${key}.title`),
             command: t.has(`${guide}.${key}.command`)

@@ -70,6 +70,10 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
     why: "EmptyNotice vẽ nút này từ `actionLabel`."
+  rules:
+    title: câu quy tắc duyệt dưới hai nút
+    component: Text
+    pick: "text.choose.role:copy"
 shapes:
   pending:
     title: Chờ quyết định
@@ -80,6 +84,7 @@ shapes:
       - note
       - return
       - verify
+      - rules
       - due-line
       - details
     loading: true

@@ -13,7 +13,7 @@ parts:
     was:
       - s1
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   pull-first:
     title: Lệnh tải source mẫu khi chưa chạy lần nào
     why: Lúc đó đây là việc đầu tiên; chạy rồi thì xuống hàng gấp
@@ -34,17 +34,17 @@ parts:
     pick: "list-table.choose.role:list"
   cases:
     title: Chặng đang mở và ca e2e
-    why: "Lý do chặng chưa đạt đứng một lần trên bảng; bảng để so các ca, không gấp. Mã vẽ khác: lọc ca chưa xanh là Switch; thu hẹp danh sách thì hàng đúng là Tabs filter."
+    why: "Lý do chặng chưa đạt đứng một lần trên bảng; bảng để so các ca, không gấp."
     place: open
     was:
       - s5
     actions:
-      - Chỉ ca chưa xanh
+      - Lọc ca chưa xanh
     component: DataTable
     pick: ["list-table.choose.role:table", "toast-alert.choose.owner:wrong", "tabs.choose.role:filter"]
   steps:
     title: Hướng dẫn từng bước
-    why: "Cách làm chặng này; ba bước đầu mở, bước sau gấp kèm số thứ tự. Mã vẽ khác: các bước là Heading có số gõ tay (\"1. \") và Accordion, không dùng StepSequence."
+    why: "Cách làm chặng này; ba bước đầu mở là hàng có số, bước sau gấp kèm số thứ tự. Mỗi bước có khối lệnh mà StepSequence chỉ nhận chữ."
     place: open
     was:
       - s7

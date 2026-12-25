@@ -88,7 +88,6 @@ export type ReviewSessionLabels = {
     readonly retrievalSoonNote: string
     readonly skip: string
     readonly clozeTitle: string
-    readonly clozeChoose: string
     readonly clozeCorrect: string
     readonly clozeWrong: string
     readonly rateQuestion: string

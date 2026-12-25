@@ -10,8 +10,10 @@ parts:
     title: Tên trang và một dòng
     why: Nói trang để làm gì
     place: frame
+    actions:
+      - Tạo mã
     component: Page
-    pick: "page-header.choose.head:page"
+    pick: ["page-header.choose.head:page", "button.choose.role:text"]
   address:
     title: Địa chỉ MCP
     why: Thứ phải dán vào công cụ
@@ -22,13 +24,13 @@ parts:
     pick: "text-field.choose.role:copy"
   tokens:
     title: Mã truy cập
-    why: Mã đang dùng và nút Thu hồi; chưa có thì câu nói chưa có mã và nút Tạo mã
+    why: "Mã đang dùng, Thu hồi trong menu của hàng; chưa có thì câu nói chưa có mã và nút Tạo mã"
     place: open
     actions:
       - Tạo mã
       - Thu hồi
     component: Section
-    pick: "list-table.choose.role:list"
+    pick: ["list-table.choose.role:list", "menu.choose.placement:overflow"]
   create-dialog:
     title: Hộp thoại đặt tên mã
     why: Một ô tên, ít dùng nên không mở sẵn trên trang
@@ -54,6 +56,25 @@ parts:
     answer: Đọc bài và kết quả chạy của bạn, không thấy đáp án
     component: Accordion
     pick: "section.choose.body:support"
+  new-token:
+    title: Mã vừa tạo
+    why: Chỉ hiện một lần, ở lại tới khi người học nói đã lưu
+    place: open
+    urgent: true
+    actions:
+      - Sao chép
+      - Tôi đã lưu mã
+    component: CopyField
+    pick: ["text-field.choose.role:secret", "button.choose.role:text"]
+  revoke-dialog:
+    title: Câu hỏi trước khi thu hồi mã
+    why: Thu hồi là cắt hẳn công cụ đang dùng mã, không lấy lại được
+    place: dialog
+    actions:
+      - Thu hồi
+      - Giữ mã
+    component: AlertDialog
+    pick: "dialog-drawer.choose.role:confirm"
 shapes:
   connect:
     title: Trang kết nối
@@ -64,6 +85,8 @@ shapes:
       - create-dialog
       - guide
       - aside
+      - new-token
+      - revoke-dialog
     loading: true
     data: connect/connect-connect
 considered:

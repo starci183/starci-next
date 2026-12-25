@@ -26,7 +26,7 @@ parts:
   the-on:
     title: Thẻ đang ôn
     shows: câu hỏi và chỗ ghi điều nhớ; lật xong thì đáp án và bốn mức chấm hiện trong cùng thẻ
-    why: việc duy nhất của trang, một mặt trắng là chỗ làm bài. Mã vẽ khác ở chỗ trống, vài lựa chọn ngắn thấy được cùng lúc thì là RadioGroup, mã vẽ Select.
+    why: việc duy nhất của trang, một mặt trắng là chỗ làm bài
     place: open
     actions:
       - Hiện đáp án

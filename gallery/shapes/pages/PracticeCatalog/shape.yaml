@@ -31,7 +31,7 @@ parts:
   patterns:
     title: Các pattern
     shows: Các pattern
-    why: Chọn pattern là việc của trang; hàng để so sánh không bao giờ gập. Mã vẽ khác ở vạch tiến độ của từng hàng, phần đã làm được là Progress, mã vẽ Meter.
+    why: "Chọn pattern là việc của trang; hàng để so sánh không bao giờ gập."
     place: open
     actions:
       - Tìm pattern
@@ -39,7 +39,7 @@ parts:
       - Mở một pattern
       - Xoá bộ lọc
     component: Section
-    pick: ["list-table.choose.role:list", "command-palette.choose.search:page", "tabs.choose.role:filter", "state.choose.progress:share"]
+    pick: ["list-table.choose.role:list", "command-palette.choose.search:page", "tabs.choose.role:filter", "state.choose.progress:count"]
   readiness:
     title: Sẵn sàng đi làm
     shows: Sẵn sàng đi làm
@@ -61,6 +61,13 @@ parts:
     shows: Ghi chú chưa chụp (không phải một vùng)
     why: Đây là ghi chú về ảnh, không phải vùng của trang.
     place: omitted
+  first-visit:
+    title: Lần đầu vào
+    shows: lời chào và nút bắt đầu pattern đầu tiên
+    why: người chưa làm bài nào cần biết bắt đầu từ đâu
+    place: open
+    component: Section
+    pick: "section.choose.body:prose"
 shapes:
   page:
     title: Cả trang
@@ -70,6 +77,9 @@ shapes:
       - patterns
       - readiness
       - grading
+      - first-visit
+    covers:
+      - lời chào chỉ ở lần đầu vào
     loading: true
     data: practice/practice-catalog-page
 considered:

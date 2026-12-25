@@ -48,12 +48,11 @@ parts:
     component: Toast
     pick: "toast-alert.choose.owner:toast"
   rong-loc:
-    title: Chưa thêm bộ nào, có nút xem tất cả
+    title: "Chưa thêm bộ nào: một dòng và nút xem tất cả"
     actions:
       - Xem tất cả bộ thẻ
     component: EmptyNotice
     pick: "empty-state.choose.cause:filtered"
-    why: "Mã vẽ khác hàng này: có biểu tượng và lời giải thích, không phải một dòng mờ `mark=\"none\"`."
   rong:
     title: Chưa có bộ thẻ nào, kèm một dòng giải thích, không có nút vì người học không tự thêm được
     component: EmptyNotice

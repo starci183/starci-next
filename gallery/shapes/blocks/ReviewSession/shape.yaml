@@ -15,8 +15,7 @@ parts:
   tien-do:
     title: Thanh tiến độ
     component: Progress
-    pick: "state.choose.progress:count"
-    why: "Mã vẽ khác: `value` theo phần trăm, không phải `steps`."
+    pick: "state.choose.progress:share"
   cau-hoi:
     title: Thẻ câu hỏi
     component: SurfaceCard
@@ -37,9 +36,8 @@ parts:
     pick: "text.choose.role:copy"
   cho-trong:
     title: Ô chọn cho chỗ trống
-    component: Select
+    component: RadioGroup
     pick: "select.choose.role:words"
-    why: "Mã vẽ khác: vài lựa chọn ngắn của mỗi chỗ trống nằm sau `Select`, không phải `RadioGroup`."
   dap-an:
     title: Đáp án
     component: Markdown
@@ -95,6 +93,12 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:all-clear"
     why: "EmptyNotice vẽ nút này từ `actionLabel`, còn hàng `all-clear` không cho hành động."
+  on-them-the-moi:
+    title: Nút Ôn thêm thẻ mới ở cuối phiên
+    actions:
+      - Ôn thêm thẻ mới
+    component: Button
+    pick: "button.choose.role:text"
 shapes:
   question:
     title: Câu hỏi
@@ -134,6 +138,7 @@ shapes:
       - dau-trang
       - tong-ket
       - so-theo-muc
+      - on-them-the-moi
       - ve-on-tap
     data: review/review-session-summary
   conflict:

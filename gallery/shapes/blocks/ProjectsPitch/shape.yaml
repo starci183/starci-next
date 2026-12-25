@@ -23,9 +23,8 @@ parts:
     why: "Mã vẽ khác: `Section kind=\"list\"` có số bước, không phải `StepSequence`; mã nói lý do: StepSequence đặt mỗi bước vào một thẻ riêng."
   premium-mo:
     title: Bốn điều Premium mở
-    component: DescriptionList
+    component: CheckList
     pick: "list-table.choose.role:checklist"
-    why: "Mã vẽ khác: `DescriptionList` tên và câu, không phải `CheckList`."
 shapes:
   pitch:
     title: Lời mời đăng ký

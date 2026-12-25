@@ -57,9 +57,8 @@ parts:
     pick: "section.choose.body:prose"
   o-chon-muc-tieu:
     title: ô chọn mục tiêu kèm lời nhắc
-    component: Select
+    component: RadioGroup
     pick: "select.choose.role:words"
-    why: "Mã vẽ khác: bốn con số ngắn thấy được cùng lúc là RadioGroup, mã vẽ Select."
 shapes:
   due:
     title: Có thẻ đến hạn

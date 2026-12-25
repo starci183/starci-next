@@ -24,7 +24,6 @@ parts:
     title: ba tab Windows, macOS, Linux
     component: Tabs
     pick: "tabs.choose.role:switch"
-    why: "Mã vẽ khác: chọn hệ điều hành chỉ đổi một dòng ghi chú, là công tắc pill; mã vẽ Tabs gạch chân."
   buoc-cai-relay:
     title: "bước 1: lệnh cài relay kèm nút chép"
     component: CopyField
@@ -56,7 +55,6 @@ parts:
     title: đoạn giải thích relay, ba tab hệ điều hành
     component: Tabs
     pick: ["section.choose.body:prose", "tabs.choose.role:switch"]
-    why: "Mã vẽ khác ở ba tab: công tắc pill, mã vẽ Tabs gạch chân."
   ba-buoc-da-xong:
     title: ba bước đã xong, lệnh cài kèm nút chép, ô thư mục, lời nhắc cổng, nút Dựng lại lab có viền
     component: CopyField
@@ -83,7 +81,6 @@ parts:
     title: cột Bài lab trên máy bạn (đủ ca qua thì ghi Sẵn sàng nộp bài), chỉ số ca đã qua
     component: Progress
     pick: "state.choose.progress:count"
-    why: "Mã đưa `value` phần trăm, không phải `steps`."
   bang-cham-du-dieu-kien:
     title: bảng chấm, hai điều kiện đã đủ, nút Chấm lại có viền
     component: DataTable
@@ -99,9 +96,8 @@ parts:
     pick: ["card.choose.role:object", "text-field.choose.role:copy"]
   repo-that:
     title: các repo thật kèm liên kết file
-    component: Cluster
+    component: Section
     pick: "list-table.choose.role:list"
-    why: "Mã vẽ khác: các repo chỉ đọc được xếp bằng composite ItemLines (Stack, Cluster), không phải Section `kind=\"list\"`."
   phan-repo-chua-co:
     title: những gì bạn làm mà repo chưa có
     component: Text
@@ -110,7 +106,6 @@ parts:
     title: cột Đã qua bài
     component: Progress
     pick: "state.choose.progress:count"
-    why: "Mã đưa `value` phần trăm, không phải `steps`."
   nut-bai-tiep-theo:
     title: nút Chọn bài tiếp theo
     component: Button

@@ -23,7 +23,6 @@ parts:
       - "list-table.choose.role:list"
       - "chip.choose.repeat:progress"
       - "state.choose.progress:share"
-    why: "Mã vẽ khác: thanh tiến độ của hàng là `Meter`, không phải `Progress`."
   ci-attestation:
     title: "Kết quả đã nhận: lần chạy CI; thêm Kiểm tra từ server khi hàng đó không có lệnh để bấm ở dưới"
     was:
@@ -84,6 +83,11 @@ parts:
       - "text-field.choose.role:secret"
       - "toast-alert.choose.owner:wrong"
     why: "Hàng `wrong` dùng tone `cautionary` hoặc `negative`; Alert ở đây là `informative`."
+  refused-command:
+    title: cảnh báo lệnh vừa bấm không được nhận
+    component: Alert
+    pick: "toast-alert.choose.owner:toast"
+    why: "Mã vẽ khác: lời từ chối đứng thành Alert, không phải Toast."
 shapes:
   connected:
     title: Đang chứng minh
@@ -98,6 +102,9 @@ shapes:
       - machine-row
       - secret-row
       - folds
+      - refused-command
+    covers:
+      - lệnh vừa bấm không được nhận
     loading: true
     at: /projects/p1
     data: projects/project-detail-connected

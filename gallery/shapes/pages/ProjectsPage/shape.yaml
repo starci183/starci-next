@@ -30,7 +30,7 @@ parts:
     title: Dự án
     shows: "một hàng cho mỗi dự án: tên, repo, milestone, loại, CI, tiến độ; cả hàng là liên kết. Chưa
       có dự án: lời chưa có dự án không khung, có liên kết Tạo dự án"
-    why: tìm và mở một dự án là việc của trang. Mã vẽ khác ở vạch tiến độ, vài concept đếm được là Progress chia khúc, mã vẽ Meter chia khúc.
+    why: "tìm và mở một dự án là việc của trang"
     place: open
     actions:
       - Mở một dự án
@@ -62,7 +62,7 @@ parts:
     actions:
       - Đăng ký Premium
     component: Section
-    pick: ["state.choose.progress:step-sequence", "section.choose.body:facts"]
+    pick: ["state.choose.progress:step-sequence", "list-table.choose.role:checklist"]
 shapes:
   projects:
     title: Có dự án

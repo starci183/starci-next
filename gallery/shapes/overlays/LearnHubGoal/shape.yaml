@@ -17,9 +17,8 @@ parts:
     pick: "dialog-drawer.choose.role:short"
   days-choice:
     title: ô chọn số ngày học mỗi tuần, từ 2 đến 7
-    component: Select
+    component: RadioGroup
     pick: "select.choose.role:words"
-    why: "Mã vẽ khác: sáu con số ngắn thấy được cùng lúc thì là RadioGroup, mã vẽ Select."
   cancel:
     title: nút Huỷ
     component: Button

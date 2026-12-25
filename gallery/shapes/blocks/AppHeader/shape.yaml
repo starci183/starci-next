@@ -11,7 +11,7 @@ parts:
     title: Logo
     component: IdentityLockup
     pick: "button.choose.role:media-destination"
-    why: "Mã vẽ khác: `onPress` trên IdentityLockup chứ không phải `Link`, nên không có địa chỉ để mở ở tab mới."
+    why: "Thanh cần tên và dòng vai trò đứng cạnh logo, Link ảnh của Grammar chỉ mang một ảnh, nên giữ IdentityLockup bấm về trang chủ."
   name:
     title: Tên và dòng phụ
     component: IdentityLockup
@@ -38,6 +38,11 @@ parts:
     title: Nút Đăng nhập
     component: Button
     pick: "button.choose.role:text"
+  chuong:
+    title: "nút chuông mở trang thông báo, khi ứng dụng có trang đó"
+    component: TopBar
+    pick: "button.choose.role:icon"
+    why: "TopBar vẽ nút này từ `customButtons`."
 shapes:
   wide:
     title: Màn rộng

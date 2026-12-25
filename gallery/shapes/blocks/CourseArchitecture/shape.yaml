@@ -36,9 +36,8 @@ parts:
     pick: "lesson.choose.code:excerpt"
   cac-tinh-huong:
     title: các ca bình thường và ca sự cố
-    component: IconTile
+    component: CheckList
     pick: "list-table.choose.role:icon-bullets"
-    why: "Mã vẽ khác: các dòng IconTile tự ghép (`ItemLines`), không phải `CheckList` có `icon`."
   du-kien-kien-truc:
     title: dữ kiện kiến trúc trên nền
     component: DescriptionList

@@ -1,4 +1,4 @@
-import { Alert, Button, Dialog, Form, Select } from "@starci/grammar/common"
+import { Alert, Button, Dialog, Form, RadioGroup } from "@starci/grammar/common"
 
 /** One choice of the weekly goal. */
 export type HubGoalOption = { readonly id: string; readonly label: string }
@@ -34,7 +34,7 @@ type HubGoalEditorProps = {
 /** The form the dialog's primary submits. */
 const FORM_ID = "hub-goal-form"
 
-/** The choice of 2 to 7 days, with save and close; a refused save says why above it. */
+/** The choice of 2 to 7 days, all in view, with save and close; a refused save says why above it. */
 export const HubGoalEditor = (props: HubGoalEditorProps) => (
     <Dialog
         isOpen={props.state.isOpen}
@@ -54,13 +54,12 @@ export const HubGoalEditor = (props: HubGoalEditorProps) => (
     >
         <Form id={FORM_ID} label={props.labels.title} isPending={props.state.isPending} onSubmit={props.onSave}>
             {props.labels.status === "" ? null : <Alert tone="negative" title={props.labels.status} />}
-            <Select
+            <RadioGroup
                 label={props.labels.groupLabel}
-                options={props.labels.options}
+                orientation="horizontal"
+                options={props.labels.options.map((option) => ({ value: option.id, label: option.label }))}
                 value={props.state.value}
-                onValueChange={(next) => {
-                    if (next !== null) props.onChoose(next)
-                }}
+                onValueChange={props.onChoose}
             />
         </Form>
     </Dialog>

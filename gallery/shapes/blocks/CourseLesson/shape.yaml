@@ -33,7 +33,6 @@ parts:
       không nút"
     component: Progress
     pick: "state.choose.progress:count"
-    why: "Mã vẽ khác: `value` theo phần trăm, không phải `steps`."
   bare-header:
     title: tiêu đề Essentials, không có đường dẫn
     component: Page
@@ -42,6 +41,14 @@ parts:
     title: "một thông báo cỡ trang: không được xem, nút Đăng nhập nằm trong thông báo"
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
+  anh-giai-thich:
+    title: "tranh giải thích hệ thống đầu bài đọc"
+    component: ArtImage
+    pick: "image.choose.element:content"
+  cau-hoi-phan-bien:
+    title: "câu người phỏng vấn hỏi vặn lại, trích sau câu hỏi đầu"
+    component: Quote
+    pick: "quote.choose.words:source"
 shapes:
   intro:
     title: Giới thiệu
@@ -51,6 +58,8 @@ shapes:
       - story
       - outcomes
       - lab-progress
+      - anh-giai-thich
+      - cau-hoi-phan-bien
     loading: true
     at: /essentials/c1/l1?page=intro
     data: essentials/course-lesson-intro

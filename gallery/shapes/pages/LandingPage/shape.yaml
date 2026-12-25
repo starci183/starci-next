@@ -21,12 +21,11 @@ parts:
   mo-dau:
     title: Phần mở đầu
     shows: Tiêu đề lớn, một câu dẫn và nút chính "Mở ứng dụng".
-    why: Người lạ đọc trong một lần thấy sản phẩm là gì và có đúng một việc để làm; chỉ đọc nên đứng
-      trên nền. Mã vẽ khác, đây là dải mở đầu của trang giới thiệu nên là Hero, mã tự xếp Heading, Text và Button.
+    why: "Người lạ đọc trong một lần thấy sản phẩm là gì và có đúng một việc để làm; chỉ đọc nên đứng trên nền."
     place: open
     actions:
       - Mở ứng dụng
-    component: Heading
+    component: "Hero"
     pick: "page-header.choose.head:hero"
   ba-khu-vuc:
     title: Ba khu vực

@@ -8,7 +8,6 @@ import { useDocumentTitle } from "@/hooks/title"
 import { APP_ROUTES, HARNESS_ROUTES } from "@/modules/routes"
 import {
     HARNESS_PARTS,
-    HARNESS_TOOLS,
     type DataSlot,
     type HarnessHubPartView,
     type HarnessPart,
@@ -76,7 +75,7 @@ type HarnessHubScreenProps = {
     readonly labels: HarnessHubLabels
     readonly common: HarnessCommonLabels
     readonly tool: HarnessTool
-    readonly toolOptions: ReadonlyArray<HarnessHubScreenPropsToolOptionsItem>
+    readonly toolOptions: readonly [HarnessHubScreenPropsToolOptionsItem, HarnessHubScreenPropsToolOptionsItem]
 }
 
 /** The hub of the harness area. */
@@ -169,7 +168,10 @@ export const useHarnessHubScreen = (): HarnessHubScreen => {
             },
             common,
             tool,
-            toolOptions: HARNESS_TOOLS.map((each) => ({ id: each, label: common.tools[each] })),
+            toolOptions: [
+                { id: "claude", label: common.tools.claude },
+                { id: "codex", label: common.tools.codex },
+            ],
         },
         on: {
             retry: () => void read.mutate(),

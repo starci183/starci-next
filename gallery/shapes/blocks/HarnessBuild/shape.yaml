@@ -35,10 +35,9 @@ parts:
     pick: "text.choose.role:group-title"
     why: "Đầu mục do Section vẽ từ `title`, `meta`."
   only-open:
-    title: công tắc Chỉ ca chưa xanh
-    component: Switch
+    title: tab lọc Tất cả, Chưa xanh trên bảng ca
+    component: Tabs
     pick: "tabs.choose.role:filter"
-    why: "Mã vẽ khác: lựa chọn này thu hẹp bảng ca nên là tab lọc (Tất cả, Chưa xanh), mã vẽ Switch."
   stage-reason:
     title: thông báo Lý do chặng chưa đạt, nói một lần trên bảng ca
     component: Alert
@@ -48,10 +47,10 @@ parts:
     component: DataTable
     pick: "list-table.choose.role:table"
   steps:
-    title: "hướng dẫn từng bước: ba bước đầu mở, khối lệnh có nút Sao chép, bước sau là hàng gấp"
-    component: Heading
+    title: "hướng dẫn từng bước: ba bước đầu là hàng có số, khối lệnh có nút Sao chép, bước sau là hàng gấp"
+    component: Section
     pick: ["state.choose.progress:step-sequence", "section.choose.body:support"]
-    why: "Mã vẽ khác: các bước có số chỉ đọc theo thứ tự là StepSequence; mã tự gõ số vào Heading rồi vẽ markdown, chỉ các bước sau gập trong Accordion."
+    why: "Mỗi bước có khối lệnh kèm nút Sao chép mà StepSequence chỉ nhận chữ, nên các bước là Section `kind=\"list\"` có số bước."
   repo-unbound:
     title: hàng kết nối repo chưa kết nối kèm nút Kết nối repo
     component: Section

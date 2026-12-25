@@ -57,7 +57,7 @@ parts:
   doi-muc-tieu:
     title: Hộp thoại đổi mục tiêu
     shows: Hộp thoại đổi mục tiêu
-    why: "Một giá trị, một nút lưu ghi rõ lưu gì. Mã vẽ khác: số thẻ là Select, hàng `words` là RadioGroup."
+    why: Một giá trị, một nút lưu ghi rõ lưu gì.
     place: dialog
     actions:
       - Huỷ
@@ -74,11 +74,11 @@ parts:
   muc-tieu-dau:
     title: Mục tiêu mỗi ngày
     shows: Một ô chọn số thẻ, lưu ngay khi chọn
-    why: "Lựa chọn duy nhất nên làm trước bộ thẻ đầu tiên. Mã vẽ khác: bốn mức là Select, hàng `words` là RadioGroup."
+    why: Lựa chọn duy nhất nên làm trước bộ thẻ đầu tiên.
     place: open
     actions:
       - Chọn số thẻ mỗi ngày
-    component: Select
+    component: RadioGroup
     pick: "select.choose.role:words"
 shapes:
   day:

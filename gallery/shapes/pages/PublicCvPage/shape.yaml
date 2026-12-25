@@ -32,7 +32,7 @@ parts:
   lines:
     title: Dòng CV đã ký
     shows: Danh sách dòng, lọc theo nguồn khi các dòng đến từ hai nguồn trở lên, Xem thêm.
-    why: "Nội dung chính; mỗi dòng mở được trang xác minh. Mã vẽ khác hàng `list`: mỗi hàng có nút Xác minh riêng, hàng không mở khi bấm."
+    why: "Nội dung chính; mỗi dòng bấm mở trang xác minh."
     place: open
     was:
       - s3

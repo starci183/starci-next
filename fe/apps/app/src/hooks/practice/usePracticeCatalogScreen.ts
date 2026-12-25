@@ -65,7 +65,8 @@ const PRACTICE_CATALOG_PLACEHOLDER: ReadonlyArray<PracticePatternItemView> = [1,
     position: n,
     description: "xxxxxxxxxxxxxxxx",
     progress: undefined,
-    percent: 0,
+    acceptedCount: 0,
+    problemCount: 0,
     href: `/${n}`,
 }))
 
@@ -136,14 +137,12 @@ export const usePracticeCatalogScreen = (): PracticeCatalogScreen => {
         position: index + 1,
         description: t("row", { accepted: pattern.acceptedCount, total: pattern.problemCount }),
         progress: progressOf(stateById.get(pattern.patternId)),
-        percent: pattern.problemCount === 0 ? 0 : Math.round((pattern.acceptedCount / pattern.problemCount) * 100),
+        acceptedCount: pattern.acceptedCount,
+        problemCount: pattern.problemCount,
         href: practicePatternPath(pattern.patternId),
     }))
-    const wanted = foldOf(query.trim())
     const shown = items.filter(
-        (item) =>
-            (filter === "all" || stateById.get(item.id) === filter) &&
-            (wanted === "" || foldOf(item.title).includes(wanted)),
+        (item) => (filter === "all" || stateById.get(item.id) === filter) && matchesSearch(item.title),
     )
     const total = patterns.reduce((sum, pattern) => sum + pattern.problemCount, 0)
     const accepted = patterns.reduce((sum, pattern) => sum + pattern.acceptedCount, 0)

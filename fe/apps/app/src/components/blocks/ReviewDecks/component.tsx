@@ -36,7 +36,6 @@ type ReviewDecksLabels = Readonly<
         | "add"
         | "remove"
         | "emptyAdded"
-        | "emptyAddedText"
         | "emptyAddedAction"
         | "errorText"
         | "noMatch"
@@ -130,10 +129,10 @@ const emptyOf = (props: ReviewDecksBaseProps) => {
     }
     return (
         <EmptyNotice
-            media={{ icon: ReviewGlyph }}
+            mark="none"
             message={labels.emptyAdded}
-            description={labels.emptyAddedText}
             actionLabel={labels.emptyAddedAction}
+            actionVariant="border"
             onAction={props.on.showAll}
         />
     )

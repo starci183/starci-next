@@ -34,9 +34,8 @@ parts:
     why: "Mã vẽ khác: các dòng IconTile và Text tự ghép, không phải `Section kind=\"list\"`."
   cau-tra-loi:
     title: câu trả lời phỏng vấn
-    component: Quote
+    component: Text
     pick: "quote.choose.words:plain"
-    why: "Mã vẽ khác: `Quote` không có `source`, trong khi đây là câu trả lời mẫu của chính trang, không trích của ai."
   cot-san-sang:
     title: "cột Bài lab trên máy bạn (đủ ca qua thì ghi Sẵn sàng nộp bài): thanh tiến độ, nút Sang Nộp
       bài có viền, ghi chú"
@@ -44,7 +43,6 @@ parts:
     pick:
       - "state.choose.progress:count"
       - "button.choose.role:text"
-    why: "Mã vẽ khác: `value` theo phần trăm, không phải `steps`."
 shapes:
   pattern:
     title: Tổng kết

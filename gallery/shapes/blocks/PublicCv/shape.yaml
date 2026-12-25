@@ -14,11 +14,11 @@ parts:
     pick: ["page-header.choose.head:page", "identity-mark.choose.role:person", "button.choose.role:text"]
     why: "Ảnh và tên do Page vẽ từ `header.mark` và `title`."
   lines:
-    title: Các dòng đã ký, mỗi dòng nút Xác minh kèm mã
+    title: "Các dòng đã ký, mỗi hàng bấm mở trang xác minh, mã đứng cuối hàng"
     actions:
       - Xác minh
     component: Section
-    pick: ["list-table.choose.role:list", "menu.choose.placement:visible"]
+    pick: "list-table.choose.role:list"
   source-tabs:
     title: Tab lọc nguồn, khi các dòng đến từ hai nguồn trở lên
     actions:
@@ -51,6 +51,14 @@ parts:
     title: "Thanh trên"
     why: "Thanh này do PublicLayout vẽ, không phải khối này; nút đổi ngôn ngữ và Đăng nhập nằm trong bản ghi của PublicLayout"
     place: omitted
+  figures:
+    title: dải số liệu, khi các dòng đến từ một nguồn
+    component: Section
+    pick: "data-views.choose.view:figures"
+  grow-note:
+    title: câu khi CV còn ít dòng
+    component: Text
+    pick: "text.choose.role:copy"
 shapes:
   few-lines:
     title: Ít dòng
@@ -60,6 +68,10 @@ shapes:
       - lines
       - why
       - foot
+      - figures
+      - grow-note
+    covers:
+      - dải số liệu chỉ khi các dòng đến từ một nguồn
     loading: true
     at: /cv/an
     data: cv/public-cv-few-lines

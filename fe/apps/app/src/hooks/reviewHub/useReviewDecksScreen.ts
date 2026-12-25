@@ -33,7 +33,6 @@ export type ReviewDecksLabels = Readonly<
         | "add"
         | "remove"
         | "emptyAdded"
-        | "emptyAddedText"
         | "emptyAddedAction"
         | "errorText"
         | "noMatch"

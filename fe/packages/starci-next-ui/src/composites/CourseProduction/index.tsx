@@ -1,6 +1,4 @@
-import { CopyField, IconTile, Section, Stack, SurfaceCard, Text } from "@starci/grammar/common"
-import { ITEM_TILE, ProjectsGlyph } from "../../leaves/Icon"
-import { ItemLines } from "../ItemLines"
+import { CopyField, Section, Stack, SurfaceCard, Text } from "@starci/grammar/common"
 import { NarrationText, narrationTermsOf } from "../Narration"
 import { Links, techNameOf, Variants } from "./parts"
 import type { CourseProductionLabels, CourseProductionStandardView, CourseProductionView } from "./types"
@@ -99,35 +97,30 @@ export const CourseProduction = (props: CourseProductionProps) => {
                 </Text>
             </Section>
             {view.standard === undefined ? null : <Standard standard={view.standard} labels={labels} />}
-            <Section title={labels.reposTitle} headingLevel={3}>
-                <Text as="p" role="caption" tone="muted">
-                    {labels.reposNote}
-                </Text>
-                {view.repos.length === 0 ? (
+            <Section
+                kind="list"
+                title={labels.reposTitle}
+                headingLevel={3}
+                caption={labels.reposNote}
+                empty={
                     <Text as="p" tone="muted">
                         {labels.reposEmpty}
                     </Text>
-                ) : (
-                    <ItemLines
-                        lines={view.repos.map((repo) => ({
-                            id: repo.id,
-                            mark: <IconTile source={ProjectsGlyph} tone="neutral" {...ITEM_TILE} />,
-                            title: repo.name,
-                            detail: (
-                                <Stack gap="identity">
-                                    <Text as="p" tone="muted">
-                                        {repo.note}
-                                    </Text>
-                                    <Text as="p" role="caption" tone="muted">
-                                        {repo.meta}
-                                    </Text>
-                                    <Links links={repo.links} externalHint={labels.externalHint} />
-                                </Stack>
-                            ),
-                        }))}
-                    />
-                )}
-            </Section>
+                }
+                items={view.repos.map((repo) => ({
+                    id: repo.id,
+                    title: repo.name,
+                    description: repo.note,
+                    detail: (
+                        <Stack gap="identity">
+                            <Text as="p" role="caption" tone="muted">
+                                {repo.meta}
+                            </Text>
+                            <Links links={repo.links} externalHint={labels.externalHint} />
+                        </Stack>
+                    ),
+                }))}
+            />
             {view.beyond === "" ? null : (
                 <Section title={labels.beyondTitle} headingLevel={3}>
                     <Text as="p">

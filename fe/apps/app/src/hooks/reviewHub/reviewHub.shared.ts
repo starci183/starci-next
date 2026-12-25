@@ -186,7 +186,6 @@ export const reviewDecksLabelsOf = (t: DecksTranslator): ReviewDecksLabels => ({
     add: t("add"),
     remove: t("remove"),
     emptyAdded: t("emptyAdded"),
-    emptyAddedText: t("emptyAddedText"),
     emptyAddedAction: t("emptyAddedAction"),
     errorText: t("errorText"),
     noMatch: t("noMatch"),

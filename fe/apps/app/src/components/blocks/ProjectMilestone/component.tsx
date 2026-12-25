@@ -1,6 +1,7 @@
 import {
     Accordion,
     Alert,
+    DataTable,
     DescriptionList,
     EmptyNotice,
     Link,
@@ -9,10 +10,9 @@ import {
     Stack,
     Stepper,
     Text,
-    type ListRowData,
     type PageHeaderContent,
 } from "@starci/grammar/common"
-import { ProjectsGlyph, SlotView, StateMark } from "@starci-next/ui"
+import { MilestoneConceptCell, ProjectsGlyph, SlotView, StateMark } from "@starci-next/ui"
 import {
     slotFrameOf,
     type ConceptCardView,
@@ -72,63 +72,59 @@ const conceptBadgeOf = (concept: ConceptCardView, failingChip: string) => {
     return concept.runState === undefined ? undefined : { label: concept.stateLabel, state: concept.runState }
 }
 
-/** One concept as a row: its kind and lesson, the state of each evidence slot and the whole row into its proof. */
-const conceptRowOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAllSoon: boolean): ListRowData => {
-    const { labels, table } = data
-    const href = data.conceptHrefs[concept.id] ?? ""
-    const soonNote = !isAllSoon && concept.comingSoon ? labels.comingSoon : ""
-    const badge = conceptBadgeOf(concept, table.failingChip)
-    const about = [
-        concept.kindLabel,
-        concept.lessonHref === "" ? "" : `${table.columns.lesson}: ${concept.lessonTitle}`,
-    ]
-        .filter((part) => part !== "")
-        .join(" · ")
-    const evidence = [
-        badge === undefined ? concept.stateLabel : "",
-        ...concept.chips.map(
-            (chip) => `${chip.label}: ${(chip.mark === "" ? chip.state : chip.mark).toLocaleLowerCase("vi")}`,
-        ),
-    ]
-        .filter((part) => part !== "")
-        .join(" · ")
-    return {
-        id: concept.id,
-        title: concept.label,
-        description: about,
-        ...(badge === undefined ? {} : { badges: [badge] }),
-        ...(evidence === "" && soonNote === ""
-            ? {}
-            : {
-                  detail: (
-                      <Stack gap="identity">
-                          {evidence === "" ? null : <Text tone="muted">{evidence}</Text>}
-                          {soonNote === "" ? null : <Text tone="muted">{soonNote}</Text>}
-                      </Stack>
-                  ),
-              }),
-        ...(href === "" ? {} : { href }),
-    }
-}
+/** One concept in the words of the table's columns. */
+const conceptCellOf = (concept: ConceptCardView, data: ProjectMilestoneData, isAllSoon: boolean) => ({
+    label: concept.label,
+    kindLabel: concept.kindLabel,
+    lesson: concept.lessonHref === "" ? data.table.noLesson : concept.lessonTitle,
+    evidence: concept.chips.map((chip) => ({
+        id: chip.label,
+        text: `${chip.label}: ${(chip.mark === "" ? chip.state : chip.mark).toLocaleLowerCase("vi")}`,
+    })),
+    stateLabel: concept.stateLabel,
+    badge: conceptBadgeOf(concept, data.table.failingChip),
+    soonNote: !isAllSoon && concept.comingSoon ? data.labels.comingSoon : "",
+})
 
-/** The concepts of the milestone, one row each. */
+/** The concepts of the milestone, one row each; the whole row leads into its proof. */
 const Concepts = (props: BodyProps) => {
-    const { labels, table } = props.props
+    const { labels, table, conceptHrefs } = props.props
     const isAllSoon = props.view.concepts.length > 0 && props.view.concepts.every((concept) => concept.comingSoon)
     // With nothing run the how-to stands open below and tells both states, so the legend is not said twice.
     const legend = props.view.runs.length === 0 ? "" : table.legend
     const caption = [legend, isAllSoon ? labels.comingSoon : ""].filter((part) => part !== "").join(" ")
+    const rows = props.view.concepts.map((concept) => {
+        const href = conceptHrefs[concept.id] ?? ""
+        return { id: concept.id, concept, ...(href === "" ? {} : { href }) }
+    })
     return (
         <Section
-            kind="list"
             title={labels.conceptsLabel}
             headingLevel={2}
             count={props.view.concepts.length}
             isLoading={props.isLoading}
             {...(caption === "" ? {} : { caption })}
-            items={props.view.concepts.map((concept) => conceptRowOf(concept, props.props, isAllSoon))}
-            empty={<EmptyNotice message={table.conceptsEmpty} mark="none" frame="frameless" />}
-        />
+        >
+            <DataTable<(typeof rows)[number]>
+                label={labels.conceptsLabel}
+                phone="list"
+                isLoading={props.isLoading}
+                rows={rows}
+                emptyContent={<EmptyNotice message={table.conceptsEmpty} mark="none" frame="frameless" />}
+                columns={[
+                    { id: "concept", label: labels.columns.concept, isRowHeader: true },
+                    { id: "lesson", label: table.columns.lesson },
+                    { id: "evidence", label: labels.columns.evidence },
+                    { id: "state", label: table.columns.state, width: "fit" },
+                ]}
+                renderCell={(row, columnId) => (
+                    <MilestoneConceptCell
+                        concept={conceptCellOf(row.concept, props.props, isAllSoon)}
+                        columnId={columnId}
+                    />
+                )}
+            />
+        </Section>
     )
 }
 

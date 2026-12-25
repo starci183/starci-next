@@ -94,6 +94,11 @@ parts:
     component: EmptyNotice
     pick: "empty-state.choose.cause:failed"
     why: "Nút do EmptyNotice vẽ từ `actionLabel`."
+  tranh-cum:
+    title: "tranh đứng cạnh mỗi cụm bài"
+    component: ArtImage
+    pick: "illustration.choose.place:else"
+    why: "Mã vẽ khác: hàng này không đặt tranh trong trang làm việc, mã đặt ArtImage bên mỗi cụm."
 shapes:
   lessons:
     title: Danh sách bài theo cụm
@@ -105,6 +110,7 @@ shapes:
       - lesson-rows
       - coming-rows
       - coming-count
+      - tranh-cum
     loading: true
     data: essentials/course-catalog-lessons
   no-match:

@@ -4,19 +4,14 @@ import {
     Button,
     CopyField,
     EmptyNotice,
-    Meter,
     Page,
+    Progress,
     Section,
     Stack,
     type ListRowData,
 } from "@starci/grammar/common"
 import { ProjectsGlyph, SlotView } from "@starci-next/ui"
-import type {
-    ProjectRowView,
-    ProjectsListBaseProps,
-    ProjectsListData,
-    ProjectsListView,
-} from "@/modules/types"
+import type { ProjectRowView, ProjectsListBaseProps, ProjectsListData, ProjectsListView } from "@/modules/types"
 
 export type { ProjectsListBaseProps, ProjectsListView } from "@/modules/types"
 
@@ -25,7 +20,7 @@ const blank = (width: number): string => " ".repeat(width)
 
 /**
  * The fake list with the geometry of a settled one: the four figures and three rows, each with its folder mark, its two lines and its
- * meter. It is drawn by the ready tree with `isLoading` while the first read runs, so the skeleton is the page it becomes.
+ * progress bar. It is drawn by the ready tree with `isLoading` while the first read runs, so the skeleton is the page it becomes.
  */
 export const PROJECTS_LIST_PLACEHOLDER: ProjectsListView = {
     figures: { proved: 0, practising: 0, milestonesDone: 0, milestonesTotal: 0, cvLines: 0 },
@@ -51,28 +46,23 @@ interface BodyProps {
     readonly isLoading: boolean
 }
 
-const METER_SEGMENTS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const
-
-const segmentsOf = (count: number) => METER_SEGMENTS[Math.min(10, Math.max(0, count - 2))] ?? 2
-
-/** One project as a list row with folder mark, repo, milestone, CI badge, and segmented meter. */
+/** One project as a list row with folder mark, repo, milestone, CI badge, and one step of progress per concept. */
 const rowOf = (row: ProjectRowView, progressLabel: string, isLoading: boolean): ListRowData => {
     return {
         id: row.id,
         title: row.name,
-        description: [row.kindLabel, row.repo, row.milestone, row.ciState === undefined ? row.ci : ""].filter((part) => part.trim() !== "").join(" · "),
+        description: [row.kindLabel, row.repo, row.milestone, row.ciState === undefined ? row.ci : ""]
+            .filter((part) => part.trim() !== "")
+            .join(" · "),
         leading: { icon: ProjectsGlyph },
         ...(row.ciState === undefined ? {} : { badges: [{ label: row.ci, state: row.ciState }] }),
         // In the trail, not `value`: a row with no badge keeps a value at its end, so the count would change place from row to row.
         meta: { text: row.progress },
         detail: (
-            <Meter
+            <Progress
                 label={progressLabel}
-                isLabelHidden
-                value={row.proved}
-                maxValue={Math.max(1, row.count)}
-                segments={segmentsOf(row.count)}
-                tone={row.isProved ? "affirmative" : "informative"}
+                steps={{ total: row.count, completed: row.proved }}
+                tone={row.isProved ? "success" : "info"}
                 isLoading={isLoading}
             />
         ),

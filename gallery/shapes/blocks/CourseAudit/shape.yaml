@@ -16,7 +16,6 @@ parts:
     title: các chỗ cần sửa trước, bảng path, đánh giá trang
     component: Section
     pick: ["list-table.choose.role:list", "list-table.choose.role:table"]
-    why: "Mã vẽ khác ở các chỗ cần sửa: một dãy bạn cùng loại đọc từng cái thì là Section `kind=\"list\"`, mã tự xếp Stack gồm trích lời, lý do, cách sửa và Badge."
   hang-tung-ca-tung-trang:
     title: hàng đóng từng ca kèm cảnh báo; từng trang khi còn chỗ chưa xếp hạng
     component: Accordion

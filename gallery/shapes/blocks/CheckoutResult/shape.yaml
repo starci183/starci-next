@@ -19,9 +19,8 @@ parts:
     why: "Đầu trang do Page vẽ từ `header`."
   waiting:
     title: Vòng quay, câu đang xác nhận và lời dặn
-    component: Spinner
+    component: Progress
     pick: "state.choose.progress:unknown"
-    why: "Mã vẽ khác: chờ tiền về không biết bao lâu thì là Progress `isIndeterminate`, mã vẽ Spinner cạnh chữ."
   home-button:
     title: Nút Về trang Học
     actions:

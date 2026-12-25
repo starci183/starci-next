@@ -49,6 +49,8 @@ type FieldProps = {
     /** How to fill the field, said under it: never inside the label. */
     readonly description?: string
     readonly rows?: number
+    /** The text is source code or data. */
+    readonly isCode?: boolean
     readonly props: ConceptCodeReadProps
 }
 
@@ -74,7 +76,9 @@ const Field = (props: FieldProps) => {
             rows={props.rows}
             value={props.props.draft[props.field]}
             isDisabled={props.props.isBusy}
+            isCode={props.isCode === true}
             onValueChange={(value) => props.props.on.write(props.field, value)}
+            {...help}
         />
     )
 }
@@ -92,7 +96,12 @@ const EditorFooter = (props: EditorFooterProps) => (
         <Button variant="border" onPress={props.props.on.close}>
             {props.props.labels.cancel}
         </Button>
-        <Button variant="primary" isPending={props.props.isBusy} isDisabled={props.props.isBusy} onPress={props.onPress}>
+        <Button
+            variant="primary"
+            isPending={props.props.isBusy}
+            isDisabled={props.props.isBusy}
+            onPress={props.onPress}
+        >
             {props.props.isBusy ? props.pending : props.command}
         </Button>
     </>
@@ -128,6 +137,8 @@ export const ConceptCodeRead = (props: ConceptCodeReadProps) => {
                         field="sampleBody"
                         label={labels.sampleBody}
                         description={labels.sampleBodyHint}
+                        rows={4}
+                        isCode
                         props={props}
                     />
                     {issue}

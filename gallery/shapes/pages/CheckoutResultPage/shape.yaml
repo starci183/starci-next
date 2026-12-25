@@ -17,8 +17,8 @@ parts:
     pick: "page-header.choose.head:page"
   notice:
     title: Trạng thái đơn
-    shows: Đang xác nhận, Premium đã mở, hoặc tin xấu kèm lý do.
-    why: "Câu trả lời của máy chủ. Mã vẽ khác ở trạng thái đang xác nhận: Spinner cạnh chữ, không phải Progress không xác định. Đơn hỏng hay hết hạn là Alert, không tìm thấy hoặc đã đăng xuất là EmptyNotice."
+    shows: "Đang xác nhận (Progress không xác định cùng chữ), Premium đã mở, tin xấu kèm lý do, hoặc không thấy đơn hay cần đăng nhập (EmptyNotice kèm nút đi tiếp)."
+    why: "Câu trả lời của máy chủ. Đơn hỏng hay hết hạn là Alert, không tìm thấy hoặc đã đăng xuất là EmptyNotice."
     place: open
     component: Alert
     pick: ["toast-alert.choose.owner:wrong", "toast-alert.choose.owner:finished", "state.choose.progress:unknown"]

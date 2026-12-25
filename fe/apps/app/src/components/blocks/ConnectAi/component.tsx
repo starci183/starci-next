@@ -33,12 +33,20 @@ const tokenRowOf = (token: ConnectAiToken, props: ConnectAiBaseProps): ListRowDa
     id: token.id,
     title: token.name,
     description: token.detail,
-    action: {
-        label: props.props.labels.revoke,
-        variant: "danger",
-        press: () => props.on.askRevoke(token.id),
-        isPending: token.isRevoking,
+    ...(token.isRevoking ? { badges: [{ label: props.props.labels.revoking, state: "running" }] as const } : {}),
+    menu: {
+        label: props.props.labels.rowMenu(token.name),
+        entries: [
+            {
+                id: "revoke",
+                label: props.props.labels.revoke,
+                tone: "danger",
+                isDisabled: token.isRevoking,
+                onAction: () => props.on.askRevoke(token.id),
+            },
+        ],
     },
+    actionPlacement: "end",
 })
 
 /** The token just created, shown once: it stays until the learner says it is saved, which is the page's main command meanwhile. */

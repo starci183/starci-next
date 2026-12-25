@@ -64,6 +64,20 @@ parts:
       - Xem lời giải
     component: Section
     pick: ["list-table.choose.role:timeline", "markdown.choose.renderer:article"]
+  run-limit:
+    title: Hết lượt chạy
+    shows: cảnh báo chờ rồi thử lại
+    why: "giới hạn còn đó tới khi qua hết lượt chờ, nên đứng tại chỗ"
+    place: open
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+  refused:
+    title: Gửi không được
+    shows: cảnh báo chưa chạy, nộp, mở gợi ý hoặc mở lời giải được
+    why: "Mã vẽ khác: lời từ chối đứng thành Alert, không phải Toast."
+    place: open
+    component: Alert
+    pick: "toast-alert.choose.owner:toast"
 shapes:
   workspace:
     title: "Tab Đề bài: hai ô làm việc"
@@ -72,6 +86,11 @@ shapes:
       - problem
       - editor
       - hints
+      - run-limit
+      - refused
+    covers:
+      - hết lượt chạy
+      - gửi không được
     loading: true
     at: /practice/container-with-most-water
     data: practice/practice-solve-workspace

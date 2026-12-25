@@ -38,7 +38,7 @@ parts:
     pick: "data-views.choose.view:figures"
   parts:
     title: Các phần học
-    why: "Hàng để vào phần học, so sánh tiến độ giữa các phần. Mã vẽ khác: tiến độ mỗi phần là Meter trong hàng, hàng `share` là Progress."
+    why: Hàng để vào phần học, so sánh tiến độ giữa các phần.
     place: open
     actions:
       - Mở phần học
@@ -60,7 +60,7 @@ parts:
     pick: "list-table.choose.role:list"
   goal:
     title: Hộp đổi mục tiêu tuần
-    why: "Một trường, một nút lưu. Mã vẽ khác: số ngày là Select, hàng `words` là RadioGroup."
+    why: Một trường, một nút lưu.
     place: dialog
     actions:
       - Lưu mục tiêu

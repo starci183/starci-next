@@ -105,6 +105,11 @@ parts:
     title: nút Dùng email khác
     component: TextAction
     pick: "button.choose.role:text-action"
+  thong-bao:
+    title: "thông báo đứng đầu khung: đã đăng xuất, đã đổi mật khẩu, đăng nhập mạng xã hội không xong, email chưa xác nhận, đã gửi lại liên kết"
+    component: Alert
+    pick: ["toast-alert.choose.owner:wrong", "toast-alert.choose.owner:toast"]
+    why: "Mã vẽ khác, tin tốt sau một việc vừa xong cũng là Alert."
 shapes:
   sign-in:
     title: Đăng nhập

@@ -15,15 +15,15 @@ parts:
     pick: ["page-header.choose.head:page", "tabs.choose.role:panels"]
   filter:
     title: Lọc hàng chờ
-    why: "Chờ duyệt, Quá hạn, Chưa giao là giá trị của một ô chọn có số đếm, đặt ngay trên danh sách nó lọc. Khi không bộ lọc nào còn mục thì không vẽ. Mã vẽ khác: ô chọn gọn trong `filter` của Section, không phải Tabs filter."
+    why: "Chờ duyệt, Quá hạn, Chưa giao thu hẹp danh sách nên là tab lọc ngay trên nó; với thầy là hàng hai dưới tab trang. Khi không bộ lọc nào còn mục thì không vẽ."
     place: frame
-    component: Select
+    component: Tabs
     pick: "tabs.choose.role:filter"
   queue:
     title: Hàng chờ
-    why: "Người duyệt đến để chọn mục: mỗi mục một hàng với hạn duyệt, bấm để xem bảng duyệt bên cạnh. Mã vẽ khác: Section danh sách có `isCurrent`, không phải ListBox."
+    why: "Người duyệt đến để chọn mục: mỗi mục một hàng với hạn duyệt, bấm để xem bảng duyệt bên cạnh."
     place: open
-    component: Section
+    component: ListBox
     pick: "list-table.choose.role:pick"
   panel:
     title: Bảng duyệt
