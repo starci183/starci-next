@@ -10,7 +10,7 @@ parts:
   dau-trang:
     title: Đầu trang
     shows: đường dẫn về Ôn tập, tên trang; khi đang ôn thêm số thẻ đã ôn
-    why: đường dẫn thay cho nút quay lại cuối trang
+    why: đường dẫn thay cho nút quay lại cuối trang; trên điện thoại phiên ôn không có thanh dưới, như màn giải bài, nên đường dẫn là lối ra
     place: frame
     actions:
       - Ôn tập

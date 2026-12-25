@@ -71,6 +71,7 @@ export const selectedPlaceOf = (pathname: string): Destination["id"] | undefined
     return [...START, ...AREAS, ...DRILLS, ...MINE].find((d) => isOnRoute(pathname, d.route, d.id === "learn"))?.id
 }
 
-/** True on the page of one exercise: its editor and run button take the screen, so the phone's bar leaves it. */
-export const isSolvingExercise = (pathname: string): boolean =>
-    /^(\/(vi|en))?\/practice\/(?!patterns(\/|$))[^/]+/u.test(pathname)
+/** True where the reader is answering, on the page of one exercise or in a review session: the phone's bar leaves it, and the page's breadcrumbs are the way out. */
+export const isAnswering = (pathname: string): boolean =>
+    /^(\/(vi|en))?\/practice\/(?!patterns(\/|$))[^/]+/u.test(pathname) ||
+    isOnRoute(pathname, APP_ROUTES.reviewSession, true)

@@ -61,11 +61,23 @@ const refusalKeyOf = (issue: ProjectIssue) => {
     }
 }
 
+/** Tells a refused command by a toast and reads the project again. */
+const useSettleRefusal = (onChanged: () => void) => {
+    const t = useTranslations("app.projects")
+    const { refuse, closeLast } = useRefusalToast()
+    const settle = (error: unknown): void => {
+        const issue = projectIssueOf(error)
+        refuse({ title: t(refusalKeyOf(issue)), ...(issue === "rateLimited" ? { tone: "cautionary" as const } : {}) })
+        onChanged()
+    }
+    return { settle, closeLast }
+}
+
 /** The commands of one project page, each reading the project again when it settles; a refused one is told by a toast, a refused deployed address at its field. */
 export const useProjectActions = (projectId: string, onChanged: () => void): ProjectActions => {
     const locale = useLocale()
     const t = useTranslations("app.projects")
-    const refuse = useRefusalToast()
+    const { settle, closeLast } = useSettleRefusal(onChanged)
     const update = useMutateUpdateProjectSwr()
     const probes = useMutateRunProjectProbesSwr()
     const sync = useMutateSyncProjectPracticeSwr()
@@ -74,12 +86,7 @@ export const useProjectActions = (projectId: string, onChanged: () => void): Pro
     const [deployedProblem, setDeployedProblem] = useState<string | undefined>(undefined)
     const [probeRun, setProbeRun] = useState<RunProjectProbesResult | undefined>(undefined)
     const [secret, setSecret] = useState<string | undefined>(undefined)
-    const settle = (error: unknown): void => {
-        const issue = projectIssueOf(error)
-        refuse({ title: t(refusalKeyOf(issue)), ...(issue === "rateLimited" ? { tone: "cautionary" as const } : {}) })
-        onChanged()
-    }
-    const repo = useProjectRepo(projectId, { done: onChanged, refuse: settle })
+    const repo = useProjectRepo(projectId, { begin: closeLast, done: onChanged, refuse: settle })
     return {
         deployedDraft,
         setDeployedDraft: (value) => {
@@ -89,6 +96,7 @@ export const useProjectActions = (projectId: string, onChanged: () => void): Pro
         deployedProblem,
         saveDeployed: async () => {
             setDeployedProblem(undefined)
+            closeLast()
             try {
                 await update.trigger({
                     projectId,
@@ -112,6 +120,7 @@ export const useProjectActions = (projectId: string, onChanged: () => void): Pro
         },
         ...repo,
         runProbes: () => {
+            closeLast()
             probes
                 .trigger({ projectId })
                 .then((run) => {
@@ -121,9 +130,11 @@ export const useProjectActions = (projectId: string, onChanged: () => void): Pro
                 .catch(settle)
         },
         sync: () => {
+            closeLast()
             sync.trigger({ projectId, locale }).then(onChanged).catch(settle)
         },
         rotate: async () => {
+            closeLast()
             try {
                 setSecret((await rotate.trigger({ projectId, locale })).ciSecret)
             } catch (error: unknown) {

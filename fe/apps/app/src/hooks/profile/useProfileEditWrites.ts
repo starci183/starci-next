@@ -36,13 +36,14 @@ type ProfileEditWrites = {
 export const useProfileEditWrites = (input: ProfileEditWritesInput): ProfileEditWrites => {
     const t = useTranslations("app.profile")
     const router = navigation.useRouter()
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const chooseGoal = useMutateChooseOutcomePathSwr()
     const { identity, limits, goal } = input
     const say = (issue: Parameters<typeof profileIssueWordsOf>[1]): void =>
         refuse({ title: profileIssueWordsOf(t, issue, limits) })
     const back = (): void => router.push(APP_ROUTES.profile)
     const save = (): void => {
+        closeLast()
         void identity.saveName().then(async (issue) => {
             if (issue !== "none") {
                 if (issue !== "name") say(issue)
@@ -62,6 +63,7 @@ export const useProfileEditWrites = (input: ProfileEditWritesInput): ProfileEdit
         })
     }
     const confirmRemove = async (): Promise<void> => {
+        closeLast()
         try {
             await identity.removeAvatar()
         } catch (error: unknown) {

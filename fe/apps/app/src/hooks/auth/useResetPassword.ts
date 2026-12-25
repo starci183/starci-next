@@ -24,7 +24,7 @@ type ResetPasswordHook = {
  */
 export const useResetPassword = (token: string | undefined, doneHref: string): ResetPasswordHook => {
     const t = useTranslations("app.auth")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const link = token === "" ? undefined : token
     const usable = useQueryResetLinkUsableSwr(link)
     const [problem, setProblem] = useState<ResetProblem | undefined>(undefined)
@@ -33,6 +33,7 @@ export const useResetPassword = (token: string | undefined, doneHref: string): R
         const wrong = wrongNewPasswordOf(form)
         setProblem(wrong === undefined ? undefined : { kind: "fields", ...wrong })
         if (wrong !== undefined) return
+        closeLast()
         void trigger({ door: "reset", body: { token, password: fieldOf(form, "password") } }).then((failure) => {
             if (failure === undefined) window.location.assign(doneHref)
             else if (isLinkInvalid(failure.code)) setProblem({ kind: "invalid" })

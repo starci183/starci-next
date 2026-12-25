@@ -51,13 +51,15 @@ export const useCourseLab = (params: CourseLabParams): CourseLabScreen => {
     const lab = read.data
     const syncedAt = lab?.lastSyncedAt ?? ""
     const dir = typedDir ?? defaultDirOf(courseId, lessonId)
+    const refusal = useCourseLabRefusal({ notices: labels.words.notices, newCode: () => pairing.issue() })
     const commands = useCourseLabCommands({
         courseId,
         lessonId,
         hasLab: lab !== undefined,
         syncedAt,
         mutate: read.mutate,
-        onRefused: useCourseLabRefusal({ notices: labels.words.notices, newCode: () => pairing.issue() }),
+        onSend: refusal.closeLast,
+        onRefused: refusal.say,
     })
     if (commands.isBusy !== isPolling) setIsPolling(commands.isBusy)
     const isUnpaired = stage === "setup" && lab !== undefined && deviceOf(lab) === "none"

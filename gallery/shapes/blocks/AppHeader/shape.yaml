@@ -49,11 +49,26 @@ shapes:
     covers:
       - đã đăng nhập
       - chưa biết phiên (avatar tắt)
-      - điện thoại cùng các phần, nơi của app đứng ở thanh dưới
+    widths: [1440]
+    loading: false
+  phone:
+    title: Đã đăng nhập, điện thoại
+    has: [logo, name, avatar]
+    covers:
+      - ngôn ngữ và sáng tối nằm trong menu tài khoản
+    widths: [390]
     loading: false
   guest:
     title: Khách
     has: [logo, name, locale, theme, sign-in]
+    widths: [1440]
+    data: learn/app-header-guest
+  guest-phone:
+    title: Khách, điện thoại
+    has: [logo, name, locale, sign-in]
+    covers:
+      - khách không có menu tài khoản nên nút ngôn ngữ ở lại thanh
+    widths: [390]
     data: learn/app-header-guest
 considered: []
 review:

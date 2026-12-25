@@ -39,7 +39,7 @@ export const usePathChoice = (
     initialOpenId: string | undefined,
 ): PathChoiceModel => {
     const t = useTranslations("app.paths")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const router = navigation.useRouter()
     const write = useMutateChooseOutcomePathSwr()
     const pathname = useLocalizedPathname()
@@ -50,6 +50,7 @@ export const usePathChoice = (
     const [confirmId, setConfirmId] = useState<string | undefined>(undefined)
     const activeId = read.data?.activePathId ?? undefined
     const save = async (pathId: string): Promise<boolean> => {
+        closeLast()
         try {
             await write.trigger({ pathId })
             await read.mutate()

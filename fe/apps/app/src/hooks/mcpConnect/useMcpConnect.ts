@@ -50,7 +50,7 @@ export type McpConnect = {
 /** The endpoint address, the learner access tokens, create and revoke, for the signed-in learner. */
 export const useMcpConnect = (isSignedIn: boolean): McpConnect => {
     const t = useTranslations("app.connectAi")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const [name, setName] = useState("")
     const [issue, setIssue] = useState<McpConnectIssue>("none")
     const [created, setCreated] = useState<CreatedMcpToken | undefined>(undefined)
@@ -62,6 +62,7 @@ export const useMcpConnect = (isSignedIn: boolean): McpConnect => {
     const declared = connection.data?.mcpConnectInfo.endpoint ?? "/mcp"
     const create = (onDone: () => void): void => {
         setIssue("none")
+        closeLast()
         creator
             .trigger(name)
             .then((token) => {
@@ -79,6 +80,7 @@ export const useMcpConnect = (isSignedIn: boolean): McpConnect => {
             })
     }
     const revoke = async (id: string): Promise<void> => {
+        closeLast()
         setRevokingId(id)
         try {
             await revoker.trigger(id)

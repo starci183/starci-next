@@ -36,9 +36,10 @@ export const usePracticeSolve = (slug: string, problem: PracticeProblemView | un
     const [submissionId, setSubmissionId] = useState<string | undefined>(undefined)
     const polled = useQueryPracticeSubmissionSwr(submissionId)
     const t = useTranslations("app.practice.solve")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const send = useCallback(
         async (kind: "run" | "submit"): Promise<void> => {
+            closeLast()
             try {
                 const trigger = kind === "run" ? triggerRun : triggerSubmit
                 const queued = await trigger({ slug, language: draft.language, source: draft.code })
@@ -52,7 +53,7 @@ export const usePracticeSolve = (slug: string, problem: PracticeProblemView | un
                 )
             }
         },
-        [triggerRun, triggerSubmit, slug, draft.language, draft.code, refuse, t],
+        [triggerRun, triggerSubmit, slug, draft.language, draft.code, refuse, closeLast, t],
     )
     const isStarting = isRunning || isSubmitting
     return {

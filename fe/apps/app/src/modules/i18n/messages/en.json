@@ -36,9 +36,12 @@
             "areasGroup": "Learning parts",
             "drillsGroup": "Drills",
             "mineGroup": "Yours",
-            "premiumLocked": "Premium required",
-            "toasts": "Notifications",
-            "toastDismiss": "Close the notification"
+            "premiumLocked": "Premium required"
+        },
+        "toast": {
+            "region": "Notifications",
+            "dismiss": "Close the notification",
+            "more": "{count, plural, one {+# more notification} other {+# more notifications}}"
         },
         "signOut": {
             "submit": "Sign out",

@@ -27,7 +27,7 @@ export interface ReviewDecision {
 /** Runs one review write: whether it runs, and a toast for what became of it. */
 const useReviewWrite = (reload: () => Promise<unknown>, onDone: () => void) => {
     const t = useTranslations("app.experience.queue")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const tell = useGoodNewsToast()
     const [isWorking, setIsWorking] = useState(false)
     /** Says a refused write by its code. */
@@ -36,6 +36,7 @@ const useReviewWrite = (reload: () => Promise<unknown>, onDone: () => void) => {
     }
     /** True when the write was accepted. */
     const run = async (write: () => Promise<string | null>, done: string): Promise<boolean> => {
+        closeLast()
         setIsWorking(true)
         let isDone = false
         try {

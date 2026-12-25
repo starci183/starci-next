@@ -41,7 +41,7 @@ export const useCourseHints = (params: CourseHintsParams): CourseHints => {
     const [opening, setOpening] = useState<OpeningHint>(undefined)
     const t = useTranslations("app.courseLesson.hintFailure")
     const router = navigation.useRouter()
-    const toastRefusal = useRefusalToast()
+    const { refuse: toastRefusal, closeLast } = useRefusalToast()
     // A refused open is about no field: it is said once, as a toast; a plan that lacks hints carries the way to the plans.
     const refuse = useCallback(
         (error: unknown): void => {
@@ -59,6 +59,7 @@ export const useCourseHints = (params: CourseHintsParams): CourseHints => {
     )
     const open = useCallback(
         (caseId: string, level: number): void => {
+            closeLast()
             setOpening({ caseId, level })
             trigger({ lessonId, caseId, level, locale })
                 .then((hint) => {
@@ -68,7 +69,7 @@ export const useCourseHints = (params: CourseHintsParams): CourseHints => {
                 .catch(refuse)
                 .finally(() => setOpening(undefined))
         },
-        [trigger, lessonId, locale, onOpened, refuse],
+        [trigger, lessonId, locale, onOpened, refuse, closeLast],
     )
     const { trigger: triggerSolution } = useMutateOpenCourseSolutionSwr()
     // The cases asked on this page: a second expand of the same disclosure sends nothing (the back end is idempotent anyway).
@@ -77,6 +78,7 @@ export const useCourseHints = (params: CourseHintsParams): CourseHints => {
         (caseId: string): void => {
             if (solutionsAsked.current.has(caseId)) return
             solutionsAsked.current.add(caseId)
+            closeLast()
             triggerSolution({ lessonId, caseId })
                 .then(() => onOpened())
                 .catch((error: unknown) => {
@@ -84,7 +86,7 @@ export const useCourseHints = (params: CourseHintsParams): CourseHints => {
                     refuse(error)
                 })
         },
-        [triggerSolution, lessonId, onOpened, refuse],
+        [triggerSolution, lessonId, onOpened, refuse, closeLast],
     )
     return { opened, opening, open, openSolution }
 }

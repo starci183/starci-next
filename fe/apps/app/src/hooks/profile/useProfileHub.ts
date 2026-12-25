@@ -70,7 +70,7 @@ type ExperienceRead = Pick<ReturnType<typeof useQueryMyExperienceSwr>, "data" | 
 /** The public switch of every CV line: it flips one line, and remembers per line whether that change is still saving; a change that was not saved is told by a toast. */
 const useLineSwitches = (experience: ExperienceRead, failedWords: string) => {
     const show = useMutateShowExperienceSwr()
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const [states, setStates] = useState<Readonly<Record<string, "saving">>>({})
     const settle = (itemId: string, state: "idle" | "saving"): void =>
         setStates((current) => {
@@ -80,6 +80,7 @@ const useLineSwitches = (experience: ExperienceRead, failedWords: string) => {
     const toggle = (itemId: string): void => {
         const item = experience.data?.items.find((each) => each.itemId === itemId)
         if (item === undefined || states[itemId] === "saving") return
+        closeLast()
         settle(itemId, "saving")
         void show
             .trigger({ itemId, shownPublicly: !item.shownPublicly })

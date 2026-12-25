@@ -16,8 +16,9 @@ type DeckChange = {
 export const useDeckChange = (): DeckChange => {
     const t = useTranslations("app.review.decks")
     const actions = useReviewDeckActions()
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const change = async (deck: ReviewDeckSummaryView): Promise<void> => {
+        closeLast()
         const done = await actions.toggle(deck)
         if (done.kind === "failed") refuse({ title: t("failed") })
         if (done.kind !== "added") return

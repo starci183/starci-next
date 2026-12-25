@@ -95,8 +95,6 @@ shapes:
     has:
       - logo
       - name
-      - locale
-      - theme
       - avatar
       - body
       - bottom-bar

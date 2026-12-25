@@ -1,2 +1,2 @@
 export { useAppPlaces } from "./useAppPlaces"
-export { isOnRoute, isSolvingExercise } from "./places.shared"
+export { isOnRoute, isAnswering } from "./places.shared"

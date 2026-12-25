@@ -38,14 +38,21 @@ type ReviewCardParams = {
     readonly onGraded: (grade: ReviewGrade, result: ReviewGradeResultView) => void
 }
 
+/** What the save refusal of a card offers: say it, and close what it said before a new try. */
+type SaveFailed = {
+    readonly say: () => void
+    readonly closeLast: () => void
+}
+
 /** Says that the work on a card was not saved. */
-const useSaveFailed = (): (() => void) => {
+const useSaveFailed = (): SaveFailed => {
     const t = useTranslations("app.review")
-    const refuse = useRefusalToast()
-    return useCallback(
+    const { refuse, closeLast } = useRefusalToast()
+    const say = useCallback(
         () => refuse({ title: t("session.saveFailedTitle"), description: t("session.saveFailedBody") }),
         [refuse, t],
     )
+    return { say, closeLast }
 }
 
 /** The hook of the item on screen. A new step starts clean, so a returning item starts clean too. */
@@ -58,7 +65,7 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
     const flipper = useMutateFlipReviewCardSwr()
     const retrieval = useMutateSubmitReviewRetrievalSwr()
     const data = item.data
-    const sayFailed = useSaveFailed()
+    const { say: sayFailed, closeLast } = useSaveFailed()
     const isRetrieval = data?.source === "retrieval"
     const reloadCard = useCallback(() => {
         update((before) => ({ ...before, flipped: undefined }))
@@ -83,11 +90,12 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
     const flip = useCallback(() => {
         if (itemId === undefined || work.flipped !== undefined || isRetrieval || flipper.isMutating) return
         update((before) => ({ ...before, issue: "none" }))
+        closeLast()
         void flipper
             .trigger({ itemId, locale })
             .then((flipped) => update((before) => ({ ...before, flipped })))
             .catch(sayFailed)
-    }, [sayFailed, flipper, isRetrieval, itemId, locale, update, work.flipped])
+    }, [sayFailed, closeLast, flipper, isRetrieval, itemId, locale, update, work.flipped])
 
     const submitAnswer = useCallback(() => {
         if (itemId === undefined || data === undefined || retrieval.isMutating) return
@@ -96,6 +104,7 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
             return
         }
         update((before) => ({ ...before, issue: "none" }))
+        closeLast()
         void retrieval
             .trigger({ itemId, locale, revision: data.revision, text: work.note })
             .then((flipped) => update((before) => ({ ...before, flipped })))
@@ -104,7 +113,7 @@ export const useReviewCard = (params: ReviewCardParams): ReviewCard => {
                 else if (isReviewAnswerInvalid(error)) update((before) => ({ ...before, issue: "invalid" }))
                 else sayFailed()
             })
-    }, [data, itemId, locale, retrieval, sayFailed, update, work.note])
+    }, [data, itemId, locale, retrieval, sayFailed, closeLast, update, work.note])
 
     useReviewShortcuts({
         canFlip: data !== undefined && !isRetrieval && work.flipped === undefined,

@@ -120,7 +120,7 @@ export const useReviewHubScreen = (): ReviewHubScreen => {
     const decks = useQueryReviewDecksSwr(locale)
     const streak = useQueryStreakSwr()
     const writer = useMutateSetReviewGoalSwr()
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const [isGoalOpen, setIsGoalOpen] = useState(false)
     const [choice, setChoice] = useState("10")
     const [custom, setCustom] = useState(10)
@@ -143,6 +143,7 @@ export const useReviewHubScreen = (): ReviewHubScreen => {
     const view = "items" in slot ? slot.items : undefined
     const header = reviewHubHeaderOf(view, today, t)
     const save = (value: number): void => {
+        closeLast()
         void writer
             .trigger({ daily: value })
             .then(() => {

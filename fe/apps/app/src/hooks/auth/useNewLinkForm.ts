@@ -13,7 +13,7 @@ type NewLinkFormHook = { readonly form: AuthNewLinkFormView; readonly submit: Fo
 /** The form that mails a new link in place of a dead one: `resend` confirms a mailbox, `forgot` resets a password. */
 export const useNewLinkForm = (door: "resend" | "forgot"): NewLinkFormHook => {
     const t = useTranslations("app.auth")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const tell = useGoodNewsToast()
     const { outcome, pending, submit } = useNewLink(door, (refusal) => refuse({ title: t(`notice.${refusal}`) }))
     const sentText = door === "forgot" ? t("newLink.sentReset") : t("newLink.sentConfirm")
@@ -28,6 +28,9 @@ export const useNewLinkForm = (door: "resend" | "forgot"): NewLinkFormHook => {
             submitLabel: t("newLink.submit"),
             isPending: pending,
         },
-        submit,
+        submit: (form) => {
+            closeLast()
+            submit(form)
+        },
     }
 }

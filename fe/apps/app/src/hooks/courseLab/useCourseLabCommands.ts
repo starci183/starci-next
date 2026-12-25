@@ -22,6 +22,8 @@ export type CourseLabCommandsInput = {
     readonly hasLab: boolean
     readonly syncedAt: string
     readonly mutate: () => Promise<unknown>
+    /** Called as a command is sent, before its answer. */
+    readonly onSend: () => void
     /** Says a command the relay refused; `again` sends a plain relay command for the way out that reconnects. */
     readonly onRefused: (failure: unknown, again: () => void) => void
 }
@@ -42,6 +44,7 @@ type Dispatch = {
     readonly syncedAt: string
     readonly setRequested: (requested: Requested | undefined) => void
     readonly mutate: () => Promise<unknown>
+    readonly onSend: CourseLabCommandsInput["onSend"]
     readonly onRefused: CourseLabCommandsInput["onRefused"]
     /** The plain command the way out of a refusal sends. */
     readonly again: () => Promise<unknown>
@@ -49,6 +52,7 @@ type Dispatch = {
 
 /** Sends one command and marks it in flight; a refused one is said with the way to send the plain command again. */
 const dispatch = (kind: Requested["kind"], run: () => Promise<unknown>, ways: Dispatch): void => {
+    ways.onSend()
     ways.setRequested({ kind, syncedAt: ways.syncedAt })
     run()
         .then(() => ways.mutate())
@@ -60,7 +64,7 @@ const dispatch = (kind: Requested["kind"], run: () => Promise<unknown>, ways: Di
 
 /** Sends lab commands to the learner's machine through the relay and tracks the in-flight state. */
 export const useCourseLabCommands = (input: CourseLabCommandsInput): CourseLabCommands => {
-    const { courseId, lessonId, hasLab, syncedAt, mutate, onRefused } = input
+    const { courseId, lessonId, hasLab, syncedAt, mutate, onSend, onRefused } = input
     const [requested, setRequested] = useState<Requested | undefined>(undefined)
     const starter = useMutateStartCourseLabSwr()
     const tester = useMutateRunCourseLabTestsSwr()
@@ -80,9 +84,9 @@ export const useCourseLabCommands = (input: CourseLabCommandsInput): CourseLabCo
     const send = useCallback(
         (kind: Requested["kind"], run: () => Promise<unknown>): void => {
             const again = () => triggerStart({ courseId, lessonId, dir: null })
-            dispatch(kind, run, { syncedAt, setRequested, mutate, onRefused, again })
+            dispatch(kind, run, { syncedAt, setRequested, mutate, onSend, onRefused, again })
         },
-        [mutate, syncedAt, onRefused, triggerStart, courseId, lessonId],
+        [mutate, syncedAt, onSend, onRefused, triggerStart, courseId, lessonId],
     )
 
     const start = useCallback(

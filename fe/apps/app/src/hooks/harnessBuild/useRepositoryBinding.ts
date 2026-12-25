@@ -21,7 +21,7 @@ export type RepositoryBinding = {
 /** The bind dialog of a build: it closes once the repository is bound; a refused address stands on the field, any other refusal is a toast. */
 export const useRepositoryBinding = (buildId: string, onBound: () => Promise<unknown>): RepositoryBinding => {
     const t = useTranslations("app.harness.build")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const [repository, setRepository] = useState("")
     const [bindProblem, setBindProblem] = useState<BindProblem>(undefined)
     const [isRepositoryOpen, setIsRepositoryOpen] = useState(false)
@@ -46,6 +46,7 @@ export const useRepositoryBinding = (buildId: string, onBound: () => Promise<unk
                 return
             }
             setBindProblem(undefined)
+            closeLast()
             binder
                 .trigger({ buildId, repository: repository.trim() })
                 .then(() => {

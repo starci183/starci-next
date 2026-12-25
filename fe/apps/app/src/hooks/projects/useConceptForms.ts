@@ -44,20 +44,21 @@ type ConceptRefusalSinks = {
 /** Sorts a refused command of a concept: onto its field or into a toast. */
 const useConceptRefusal = (sinks: ConceptRefusalSinks) => {
     const t = useTranslations("app.projects")
-    const refuse = useRefusalToast()
-    return (conceptId: string, fields: typeof POINTER_FIELDS, error: unknown): void => {
+    const { refuse, closeLast } = useRefusalToast()
+    const sort = (conceptId: string, fields: typeof POINTER_FIELDS, error: unknown): void => {
         const next = projectIssueOf(error)
         const field = fields[next]
         if (field !== undefined) sinks.field({ conceptId, field, words: issueWordsOf(t, next) })
         else refuse({ title: issueWordsOf(t, next) })
     }
+    return { sort, closeLast }
 }
 
 /** Runs one command of a concept at a time and keeps the field its refusal named. */
 const useConceptRun = (onChanged: () => void) => {
     const [refused, setRefused] = useState<RefusedConceptField | undefined>(undefined)
     const [pendingId, setPendingId] = useState<string | undefined>(undefined)
-    const sortRefusal = useConceptRefusal({ field: setRefused })
+    const refusal = useConceptRefusal({ field: setRefused })
     const run = (
         conceptId: string,
         fields: typeof POINTER_FIELDS,
@@ -65,13 +66,14 @@ const useConceptRun = (onChanged: () => void) => {
         onDone?: () => void,
     ): void => {
         setRefused(undefined)
+        refusal.closeLast()
         setPendingId(conceptId)
         command()
             .then(() => {
                 onChanged()
                 onDone?.()
             })
-            .catch((error: unknown) => sortRefusal(conceptId, fields, error))
+            .catch((error: unknown) => refusal.sort(conceptId, fields, error))
             .finally(() => setPendingId(undefined))
     }
     return {

@@ -45,6 +45,24 @@ type AuthPanelHook = {
     readonly startGitHub: () => void
 }
 
+/** Tells once what the route brought: good news or a failed social sign-in. */
+const useArrivalToast = (notice: AuthNotice | undefined): void => {
+    const t = useTranslations("app.auth")
+    const { refuse } = useRefusalToast()
+    const toastGoodNews = useGoodNewsToast()
+    // The page arrives by a full load, so this is told once.
+    const hasToldArrival = useRef(false)
+    useEffect(() => {
+        if (hasToldArrival.current) return
+        const news = goodNewsOf(notice, t)
+        const refusal = notice === "socialFailed" ? refusalOf({ notice }, t) : undefined
+        if (news === undefined && refusal === undefined) return
+        hasToldArrival.current = true
+        if (news !== undefined) toastGoodNews(news)
+        if (refusal !== undefined) refuse(refusal)
+    }, [notice, t, toastGoodNews, refuse])
+}
+
 /**
  * The state machine of the sign-in screen over the auth doors of the back end: password sign-in keeps the session in place,
  * sign-up and password reset send an emailed link (the `sent` step), the link opens the confirm or reset page, and Google or
@@ -56,19 +74,9 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
     const door = usePostAuthDoorSwr()
     const login = usePostAuthSignInSwr()
     const t = useTranslations("app.auth")
-    const toastRefusal = useRefusalToast()
+    const { refuse: toastRefusal, closeLast } = useRefusalToast()
     const toastGoodNews = useGoodNewsToast()
-    // The page arrives by a full load: what the route brought, good news or a failed social sign-in, is told once.
-    const hasToldArrival = useRef(false)
-    useEffect(() => {
-        if (hasToldArrival.current) return
-        const news = goodNewsOf(input.notice, t)
-        const refusal = input.notice === "socialFailed" ? refusalOf({ notice: input.notice }, t) : undefined
-        if (news === undefined && refusal === undefined) return
-        hasToldArrival.current = true
-        if (news !== undefined) toastGoodNews(news)
-        if (refusal !== undefined) toastRefusal(refusal)
-    }, [input.notice, t, toastGoodNews, toastRefusal])
+    useArrivalToast(input.notice)
     const patch = (change: Partial<AuthState>): void => setState((current) => ({ ...current, ...change }))
     const refuse = (change: Partial<AuthState>): void => {
         patch(change)
@@ -76,6 +84,7 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
         if (refusal !== undefined) toastRefusal(refusal)
     }
     const signIn = async (email: string, password: string): Promise<void> => {
+        closeLast()
         const failure = await login.trigger({ email, password })
         if (failure === undefined) {
             clearSignInMark()
@@ -86,6 +95,7 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
         refuse(change.notice === "notConfirmed" ? { ...change, step: "sent", sentTo: email } : change)
     }
     const send = async (name: "signup" | "forgot", body: Record<string, string>, email: string): Promise<void> => {
+        closeLast()
         const failure = await door.trigger({ door: name, body })
         if (failure !== undefined) return refuse(failurePatch(failure.code))
         patch({ step: "sent", sentTo: email, problem: undefined, notice: undefined })
@@ -103,6 +113,7 @@ export const useAuthPanel = (input: AuthPanelInput): AuthPanelHook => {
     const resend = (): void => {
         const email = state.sentTo
         if (email === undefined) return
+        closeLast()
         void door
             .trigger({ door: state.mode === "forgot" ? "forgot" : "resend", body: { email, language } })
             .then((failure) => {

@@ -22,8 +22,9 @@ export type ProjectRepo = {
     readonly isAttaching: boolean
 }
 
-/** What a write of the repository tells the page: that it is written, and why it was refused. */
+/** What a write of the repository tells the page: that it begins, that it is written, and why it was refused. */
 type ProjectRepoOn = {
+    readonly begin: () => void
     readonly done: () => void
     readonly refuse: (error: unknown) => void
 }
@@ -36,8 +37,9 @@ export const useProjectRepo = (projectId: string, on: ProjectRepoOn): ProjectRep
     const [isRepoRefused, setIsRepoRefused] = useState(false)
     const [repoDialog, setRepoDialog] = useState<RepoDialog>(undefined)
     /** True once the server took the write; a refused address is said at its field, any other refusal is told by the page. */
-    const write = (repoUrl: string): Promise<boolean> =>
-        attach
+    const write = (repoUrl: string): Promise<boolean> => {
+        on.begin()
+        return attach
             .trigger({
                 projectId,
                 name: null,
@@ -59,6 +61,7 @@ export const useProjectRepo = (projectId: string, on: ProjectRepoOn): ProjectRep
                     return false
                 },
             )
+    }
     return {
         repoDraft,
         setRepoDraft: (value) => {

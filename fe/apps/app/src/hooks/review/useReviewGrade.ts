@@ -28,11 +28,12 @@ export const useReviewGrade = (params: ReviewGradeParams): ReviewGradeAction => 
     const { itemId, work, onGraded, reload } = params
     const grader = useMutateGradeReviewCardSwr()
     const t = useTranslations("app.review")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const grade = useCallback(
         (each: ReviewGrade) => {
             if (work.flipped === undefined || itemId === undefined || grader.isMutating) return
             const checked = Object.values(work.clozeResults)
+            closeLast()
             void grader
                 .trigger({
                     itemId,
@@ -54,7 +55,7 @@ export const useReviewGrade = (params: ReviewGradeParams): ReviewGradeAction => 
                     )
                 })
         },
-        [grader, itemId, onGraded, reload, work.clozeResults, work.flipped, refuse, t],
+        [grader, itemId, onGraded, reload, work.clozeResults, work.flipped, refuse, closeLast, t],
     )
     return { isGrading: grader.isMutating, grade }
 }

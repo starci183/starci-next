@@ -32,7 +32,7 @@ export type SolutionReveal = {
 /** Opens the sample solution of a problem, asking first while it is not Accepted. */
 export const useSolutionReveal = (input: SolutionRevealInput): SolutionReveal => {
     const t = useTranslations("app.practice.solve")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const { trigger, isMutating: isPending } = useMutatePracticeSolutionSwr()
     const [solution, setSolution] = useState<string | null>(null)
     const [isCounted, setIsCounted] = useState(true)
@@ -40,6 +40,7 @@ export const useSolutionReveal = (input: SolutionRevealInput): SolutionReveal =>
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
     const reveal = async (): Promise<void> => {
         setIsFailed(false)
+        closeLast()
         const revealed = await trigger({ slug: input.slug, locale: input.locale })
         setSolution(revealed.solution)
         setIsCounted(revealed.countedForExperience)

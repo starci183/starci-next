@@ -136,7 +136,7 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
     const today = useQueryReviewTodaySwr(locale)
     const adder = useMutateAddReviewDeckSwr()
     const remover = useMutateRemoveReviewDeckSwr()
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     useDocumentTitle(read.data?.deck.title)
     const difficulties: Readonly<Record<string, string>> = {
         easy: word("easy"),
@@ -145,6 +145,7 @@ export const useReviewDeckScreen = (deckId: string): ReviewDeckScreen => {
     }
     const isAdded = read.data?.deck.added === true
     const settle = (work: Promise<unknown>): void => {
+        closeLast()
         void work.then(() => Promise.all([read.mutate(), today.mutate()])).catch(() => refuse({ title: t("failed") }))
     }
     let primary: ReviewDeckScreen["props"]["primary"] = { label: t("add"), add: true }

@@ -21,14 +21,15 @@ const FAILURE_WORDS = { session: "failureSession", refused: "failureRefused", ot
 /** The write of the plans screen: start a checkout, then leave for the gateway the server chose; a start that fails is told by a toast. */
 export const useCheckoutCommands = (): CheckoutCommands => {
     const t = useTranslations("app.plans")
-    const refusal = useRefusalToast()
+    const { refuse: tellRefusal, closeLast } = useRefusalToast()
     const mutation = useMutateStartPremiumCheckoutSwr()
     const { trigger } = mutation
     const start = useCallback(
         (plan: string, rail: string | undefined): void => {
             const refuse = (failure: CheckoutFailure): void => {
-                refusal({ title: t("failureTitle"), description: t(FAILURE_WORDS[failure]) })
+                tellRefusal({ title: t("failureTitle"), description: t(FAILURE_WORDS[failure]) })
             }
+            closeLast()
             trigger({ plan, rail }).then(
                 (checkout) => {
                     if (!leaveForCheckout(checkout.redirect)) refuse("other")
@@ -36,7 +37,7 @@ export const useCheckoutCommands = (): CheckoutCommands => {
                 (error: unknown) => refuse(checkoutFailureOf(error)),
             )
         },
-        [refusal, t, trigger],
+        [tellRefusal, closeLast, t, trigger],
     )
     return { isStarting: mutation.isMutating, start }
 }

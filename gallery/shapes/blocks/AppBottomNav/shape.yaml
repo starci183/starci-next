@@ -19,7 +19,7 @@ shapes:
     has:
       - places
     covers:
-      - màn giải bài Luyện code không có thanh này
+      - màn giải bài Luyện code và phiên ôn tập không có thanh này, vì người học đang trả lời; lối ra là đường dẫn đầu trang
     loading: false
     widths:
       - 390

@@ -68,7 +68,7 @@ export const useProjectNewForm = (): ProjectNewForm => {
     const update = useMutateUpdateProjectSwr()
     const [values, setValues] = useState<ProjectNewValues>(EMPTY)
     const t = useTranslations("app.projects")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const [isRepoRefused, setIsRepoRefused] = useState(false)
     const [isNameMissing, setIsNameMissing] = useState(false)
     const [created, setCreated] = useState<CreateProjectResult | undefined>(undefined)
@@ -79,6 +79,7 @@ export const useProjectNewForm = (): ProjectNewForm => {
         setIsRepoRefused(isRefused)
         setIsNameMissing(isUnnamed)
         if (isRefused || isUnnamed) return
+        closeLast()
         create
             .trigger({
                 name: values.name,

@@ -5,7 +5,7 @@ area: learn
 source: fe/apps/app/src/components/blocks/AppHeader
 app: app
 at: /
-purpose: "Người học đã đăng nhập muốn xem mình đang dùng tài khoản và gói nào, mở hồ sơ hoặc trang Premium, hay đăng xuất."
+purpose: "Người học đã đăng nhập muốn xem mình đang dùng tài khoản và gói nào, mở hồ sơ hoặc trang Premium, đăng xuất, và trên điện thoại đổi ngôn ngữ, sáng tối."
 parts:
   title:
     title: Tiêu đề Tài khoản
@@ -25,6 +25,16 @@ parts:
     component: DropdownMenu
     pick: "menu.choose.placement:account"
     actions: ["Mở Hồ sơ"]
+  locale:
+    title: Hai mục ngôn ngữ, ngôn ngữ đang dùng có dấu chọn
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
+    actions: ["Chọn ngôn ngữ"]
+  theme:
+    title: Mục Giao diện tối, bật hoặc tắt
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
+    actions: ["Đổi sáng tối"]
   sign-out:
     title: Mục Đăng xuất
     component: DropdownMenu
@@ -39,6 +49,21 @@ shapes:
       - premium
       - profile
       - sign-out
+    widths:
+      - 1440
+    data: learn/app-header-account-menu-signed-in
+  phone:
+    title: Đã đăng nhập, điện thoại
+    has:
+      - title
+      - identity
+      - premium
+      - profile
+      - locale
+      - theme
+      - sign-out
+    widths:
+      - 390
     data: learn/app-header-account-menu-signed-in
 considered: []
 review:

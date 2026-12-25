@@ -29,16 +29,17 @@ export const usePracticeHints = (slug: string, problem: PracticeProblemView | un
     const { trigger, isMutating } = useMutatePracticeHintSwr()
     const [added, setAdded] = useState<ReadonlyArray<PracticeHintView>>([])
     const t = useTranslations("app.practice.solve")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const hints = mergedHints(problem?.hintsRevealed ?? [], added)
     const next = hints.length + 1
     const reveal = useCallback(async (): Promise<void> => {
+        closeLast()
         try {
             const opened = await trigger({ slug, step: next, locale })
             setAdded((current) => [...current, opened])
         } catch {
             refuse({ title: t("hintFailed") })
         }
-    }, [trigger, slug, next, locale, refuse, t])
+    }, [trigger, slug, next, locale, refuse, closeLast, t])
     return { hints, isRevealing: isMutating, reveal: () => void reveal() }
 }

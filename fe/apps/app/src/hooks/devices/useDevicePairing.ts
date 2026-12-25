@@ -45,7 +45,7 @@ export type DevicePairing = {
 /** The pairing code entry, its preview, the confirm and the device list with revoke, for the signed-in learner. */
 export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
     const t = useTranslations("app.devices")
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const [code, setCode] = useState("")
     const [issue, setIssue] = useState<PairingIssue>("none")
     const [confirmedName, setConfirmedName] = useState<string | undefined>(undefined)
@@ -64,6 +64,7 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
         // A code no pairing has is said on its field already.
         if (preview.data === undefined) return
         setIssue("none")
+        closeLast()
         confirmer
             .trigger(complete)
             .then((device) => {
@@ -84,6 +85,7 @@ export const useDevicePairing = (isSignedIn: boolean): DevicePairing => {
     const confirmRevoke = async (): Promise<void> => {
         if (askedDevice === undefined) return
         const { id, name } = askedDevice
+        closeLast()
         setRevokingId(id)
         try {
             await revoker.trigger(id)

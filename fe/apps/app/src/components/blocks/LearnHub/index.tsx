@@ -31,16 +31,17 @@ export const LearnHub = () => {
     const [choice, setChoice] = useState<string | undefined>(undefined)
     const [problem, setProblem] = useState("")
     const labels = useHubLabels(problem)
-    const sayGoalFailed = useGoalRefusal()
+    const goalRefusal = useGoalRefusal()
     const chosen = choice ?? String(read.data?.streak.week.goal ?? DEFAULT_GOAL)
     const save = async (): Promise<void> => {
+        goalRefusal.closeLast()
         try {
             await write.trigger({ activeDays: Number(chosen), reminder: streak.data?.reminder ?? null })
             setIsGoalOpen(false)
             await Promise.all([read.mutate(), streak.mutate()])
         } catch (error) {
             if (isGoalInvalid(error)) setProblem(t("streak.goalInvalid"))
-            else sayGoalFailed()
+            else goalRefusal.say()
         }
     }
     return (

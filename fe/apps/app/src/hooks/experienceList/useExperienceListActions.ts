@@ -44,13 +44,14 @@ export const useExperienceListActions = (input: ExperienceActionsInput): Experie
     const submit = useMutateSubmitExperienceSwr()
     const show = useMutateShowExperienceSwr()
     const claimer = useMutateClaimPracticeExperienceSwr()
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const patch = (next: Partial<ExperienceUiState>): void => setUi((prev) => ({ ...prev, ...next }))
     const failed = (error: unknown, otherKey = "failure.other"): void => {
         const code = failureCodeOf(error)
         refuse({ title: t(LEARNER_REFUSALS.has(code) ? `failure.${code}` : otherKey) })
     }
     const run = async (itemId: string, write: () => Promise<unknown>): Promise<void> => {
+        closeLast()
         patch({ busy: itemId })
         try {
             await write()
@@ -95,6 +96,7 @@ export const useExperienceListActions = (input: ExperienceActionsInput): Experie
         },
         copyLink: (itemId, url) => void navigator.clipboard.writeText(url).then(() => patch({ copiedId: itemId })),
         claim: (patternId) => {
+            closeLast()
             patch({ claimBusy: patternId })
             void claimer
                 .trigger({ patternId })

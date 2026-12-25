@@ -36,9 +36,12 @@
             "areasGroup": "Phần học",
             "drillsGroup": "Luyện",
             "mineGroup": "Của bạn",
-            "premiumLocked": "Cần Premium",
-            "toasts": "Thông báo",
-            "toastDismiss": "Đóng thông báo"
+            "premiumLocked": "Cần Premium"
+        },
+        "toast": {
+            "region": "Thông báo",
+            "dismiss": "Đóng thông báo",
+            "more": "+{count} thông báo"
         },
         "signOut": {
             "submit": "Đăng xuất",

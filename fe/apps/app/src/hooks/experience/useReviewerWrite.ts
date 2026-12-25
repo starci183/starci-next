@@ -24,9 +24,10 @@ export interface ReviewerWrite {
 export const useReviewerWrite = (reload: () => Promise<unknown>): ReviewerWrite => {
     const t = useTranslations("app.experience.queue")
     const [isWorking, setIsWorking] = useState(false)
-    const refuse = useRefusalToast()
+    const { refuse, closeLast } = useRefusalToast()
     const tell = useGoodNewsToast()
     const run = async (write: () => Promise<unknown>, done: string): Promise<boolean> => {
+        closeLast()
         setIsWorking(true)
         try {
             await write()
