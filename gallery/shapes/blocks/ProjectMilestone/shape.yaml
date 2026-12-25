@@ -4,27 +4,51 @@ title: Một milestone
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectMilestone
 at: /projects/[projectId]/[milestoneId]
+purpose: "Học viên muốn biết trong milestone này concept nào đã chứng minh, concept nào còn thiếu và mở nó ra làm."
 parts:
   header:
     title: đường dẫn Dự án và tên dự án, tên milestone, nhãn trạng thái, số concept đã chứng minh
+    component: Page
+    pick: ["page-header.choose.head:page", "chip.choose.repeat:progress"]
+    why: "Đường dẫn, tên, nhãn trạng thái và số liệu do Page vẽ từ `header`."
   concepts:
     title: "danh sách concept, mỗi hàng bấm mở: loại, bài học, từng ô bằng chứng, nhãn trạng thái"
+    component: Section
+    pick: "list-table.choose.role:list"
   legend:
     title: câu chú giải Đang luyện và Đã chứng minh (ẩn khi chưa chạy lần nào, vì bốn bước mở sẵn đã nói)
+    component: Section
+    pick: "text.choose.role:copy"
+    why: "Câu do Section vẽ từ `caption`."
   how-to-prove:
     title: hàng đóng Cách chứng minh (bốn bước, câu CI có chữ ký, liên kết Mở dự án để nối CI)
+    component: Accordion
+    pick: "section.choose.body:support"
   runs:
     title: hàng đóng Lần chạy bằng chứng
+    component: Accordion
+    pick: "section.choose.body:support"
   concept-alert:
     title: cảnh báo concept chưa đạt, lý do và câu thầy hỏi, nút Mở bằng chứng
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   how-to-prove-open:
     title: bốn bước chứng minh mở sẵn, câu CI có chữ ký, liên kết Mở dự án để nối CI
+    component: Stepper
+    pick: ["state.choose.progress:process", "section.choose.body:support"]
   locked-header:
     title: đường dẫn Dự án rồi Milestone, tiêu đề Milestone
+    component: Page
+    pick: "page-header.choose.head:page"
   locked-notice:
     title: "một thông báo cỡ trang dấu khoá: milestone cần Premium"
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   locked-actions:
     title: nút Xem Premium và nút Về dự án, nằm trong thông báo
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "Hai nút do EmptyNotice vẽ từ `actionLabel` và `secondary`."
 shapes:
   in-progress:
     title: Đang làm, không có lỗi

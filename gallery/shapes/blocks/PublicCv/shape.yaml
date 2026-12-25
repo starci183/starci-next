@@ -4,33 +4,49 @@ title: CV công khai
 area: cv
 source: fe/apps/app/src/components/blocks/PublicCv
 at: /cv/{slug}
+purpose: "Nhà tuyển dụng muốn xem và xác minh các dòng CV đã ký của một người; chủ CV muốn chia sẻ nó."
 parts:
   owner:
     title: "Đầu trang: ảnh, tên chủ CV, nút Chia sẻ CV"
     actions:
       - Chia sẻ CV
+    component: Page
+    pick: ["page-header.choose.head:page", "identity-mark.choose.role:person", "button.choose.role:text"]
+    why: "Ảnh và tên do Page vẽ từ `header.mark` và `title`."
   lines:
     title: Các dòng đã ký, mỗi dòng nút Xác minh kèm mã
     actions:
       - Xác minh
+    component: Section
+    pick: ["list-table.choose.role:list", "menu.choose.placement:visible"]
   source-tabs:
     title: Tab lọc nguồn, khi các dòng đến từ hai nguồn trở lên
     actions:
       - Lọc theo nguồn
     was:
       - figures
+    component: Tabs
+    pick: "tabs.choose.role:filter"
   show-more:
     title: Nút Xem thêm số dòng còn lại
     actions:
       - Xem thêm
+    component: Button
+    pick: "button.choose.role:text"
   no-lines:
     title: Đầu mục dòng CV và câu chưa có dòng nào để hiện
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   why:
     title: Hàng Vì sao tin được CV này (đóng)
+    component: Accordion
+    pick: "section.choose.body:support"
   foot:
     title: "Chân trang: lời giải mã xác minh, liên kết tạo CV"
     actions:
       - Tạo CV của bạn
+    component: Link
+    pick: "button.choose.role:link"
   topbar:
     title: "Thanh trên"
     why: "Thanh này do PublicLayout vẽ, không phải khối này; nút đổi ngôn ngữ và Đăng nhập nằm trong bản ghi của PublicLayout"

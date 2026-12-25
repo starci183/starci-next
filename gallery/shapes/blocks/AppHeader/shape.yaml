@@ -5,21 +5,39 @@ area: learn
 source: fe/apps/app/src/components/blocks/AppHeader
 app: app
 at: /
+purpose: "Người dùng muốn biết mình đang ở ứng dụng nào và, từ bất kỳ trang nào, đổi ngôn ngữ, sáng tối, vào tài khoản hoặc đăng nhập."
 parts:
   logo:
     title: Logo
+    component: IdentityLockup
+    pick: "button.choose.role:media-destination"
+    why: "Mã vẽ khác: `onPress` trên IdentityLockup chứ không phải `Link`, nên không có địa chỉ để mở ở tab mới."
   name:
     title: Tên và dòng phụ
+    component: IdentityLockup
+    pick: none
+    why: "Đã tìm ở identity-mark.choose.role, identity-mark.choose.logo và text.choose.role: không hàng nào nói tên của chính sản phẩm ở đầu thanh."
   locale:
     title: Nút ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   theme:
     title: Công tắc sáng tối
+    component: Switch
+    pick: "select.choose.role:switch"
   avatar:
     title: Avatar mở menu tài khoản
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   menu-button:
     title: Nút Mở menu
+    component: TopBar
+    pick: none
+    why: "TopBar vẽ nút này từ `menu` và mở `Drawer` chứa các nơi của ứng dụng. Đã tìm ở bottom-nav.choose.compact, sidebar.choose.places và button.choose.role: không hàng nào chọn riêng nút mở menu."
   sign-in:
     title: Nút Đăng nhập
+    component: Button
+    pick: "button.choose.role:text"
 shapes:
   wide:
     title: Màn rộng

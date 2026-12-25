@@ -4,33 +4,62 @@ title: Ôn tập hôm nay
 area: review
 source: fe/apps/app/src/components/blocks/ReviewToday
 at: /review
+purpose: "Người học muốn biết hôm nay có thẻ nào cần ôn và bắt đầu ôn, hoặc đặt mục tiêu mỗi ngày."
 parts:
   dau-trang-bat-dau:
     title: đầu trang có nút Bắt đầu ôn
+    component: Button
+    pick: ["page-header.choose.head:page", "button.choose.role:text"]
   ba-con-so:
     title: ba con số
+    component: Section
+    pick: "data-views.choose.view:figures"
   the-sap-on:
     title: danh sách thẻ sắp ôn kèm lời nhắc thứ tự
+    component: Section
+    pick: "list-table.choose.role:list"
   hang-muc-tieu:
     title: hàng mục tiêu có nút Đổi
+    component: Section
+    pick: ["card.choose.role:collection", "menu.choose.placement:visible"]
   hang-bo-the:
     title: hàng bộ thẻ có nút Quản lý
+    component: Section
+    pick: ["card.choose.role:collection", "menu.choose.placement:visible"]
   ty-le-nho:
     title: hàng gập tỷ lệ nhớ
+    component: Accordion
+    pick: ["section.choose.body:support", "data-views.choose.view:bars"]
   dau-trang-on-them:
     title: đầu trang có nút Ôn thêm thẻ mới
+    component: Button
+    pick: ["page-header.choose.head:page", "button.choose.role:text"]
   dau-da-xong:
     title: dấu đã xong
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:all-clear"
   dau-trang-chon-bo:
     title: đầu trang có nút Chọn bộ thẻ
+    component: Button
+    pick: ["page-header.choose.head:page", "button.choose.role:text"]
   trong-khong-den-han:
     title: trạng thái rỗng có nút Đi tới Essentials
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:all-clear"
+    why: "Mã vẽ khác hàng này: không có gì chờ thì không có nút, mã đặt nút Đi tới Essentials."
   dau-trang-bo-dau:
     title: đầu trang có nút Chọn bộ thẻ đầu tiên
+    component: Button
+    pick: ["page-header.choose.head:page", "button.choose.role:text"]
   doan-giai-thich:
     title: đoạn giải thích
+    component: Text
+    pick: "section.choose.body:prose"
   o-chon-muc-tieu:
     title: ô chọn mục tiêu kèm lời nhắc
+    component: Select
+    pick: "select.choose.role:words"
+    why: "Mã vẽ khác: bốn con số ngắn thấy được cùng lúc là RadioGroup, mã vẽ Select."
 shapes:
   due:
     title: Có thẻ đến hạn

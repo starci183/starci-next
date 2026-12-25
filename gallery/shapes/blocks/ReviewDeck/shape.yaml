@@ -4,40 +4,66 @@ title: Một bộ thẻ
 area: review
 source: fe/apps/app/src/components/blocks/ReviewDeck
 at: /review/decks/{id}
+purpose: "Người học muốn xem một bộ thẻ hỏi gì rồi thêm vào hàng ôn, ôn ngay hoặc bỏ ra."
 parts:
   duong-dan:
     title: Đường dẫn Học, Ôn tập, Bộ thẻ ôn tập
     actions:
       - Ôn tập
       - Bộ thẻ ôn tập
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   nut-them:
     title: Đầu trang có nút Thêm bộ thẻ này
     actions:
       - Thêm bộ thẻ này
+    component: Button
+    pick: "button.choose.role:text"
   mo-ta:
     title: Mô tả của bộ
+    component: Text
+    pick: "section.choose.body:prose"
   so-bo:
     title: Ba con số của bộ chưa thêm
+    component: Section
+    pick: "data-views.choose.view:figures"
   the-mau:
     title: Câu hỏi mẫu kèm lời nhắc
+    component: Section
+    pick: "list-table.choose.role:list"
   nut-on:
     title: Đầu trang có nút Ôn bộ này
     actions:
       - Ôn bộ này
+    component: Button
+    pick: "button.choose.role:text"
   so-da-them:
     title: Bốn con số của bộ đã thêm
+    component: Section
+    pick: "data-views.choose.view:figures"
   hang-doi:
     title: Hàng trong hàng đợi, có nút bỏ ra
     actions:
       - Bỏ khỏi hàng đợi
+    component: Button
+    pick: ["card.choose.role:collection", "menu.choose.placement:overflow"]
+    why: "Mã vẽ khác: bỏ khỏi hàng đợi là việc hiếm nên nằm trong menu; mã vẽ nút hiện trên một hàng cài đặt (`action` của Section)."
   dau-trang-chung:
     title: Đường dẫn Học, Ôn tập, Bộ thẻ ôn tập, Bộ thẻ; tên trang là Bộ thẻ
+    component: Page
+    pick: "page-header.choose.head:page"
   khong-tim-thay:
     title: Trạng thái không tìm thấy
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   ve-danh-sach:
     title: Nút Về danh sách bộ thẻ
     actions:
       - Về danh sách bộ thẻ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "Nút do EmptyNotice vẽ từ `actionLabel`."
 shapes:
   new:
     title: Chưa thêm

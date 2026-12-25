@@ -4,47 +4,100 @@ title: Luyện code, danh mục pattern
 area: practice
 source: fe/apps/app/src/components/blocks/PracticeCatalog
 at: /practice
+purpose: "Người học muốn chọn một pattern hoặc làm tiếp bài đang dở để luyện code."
 parts:
   title-counts:
     title: tên trang và dòng số pattern, số bài
+    component: Page
+    pick: "page-header.choose.head:page"
   next-button:
     title: nút Làm bài tiếp theo
+    component: Button
+    pick: "button.choose.role:text"
   patterns-title:
     title: tiêu đề Các pattern
+    component: Section
+    pick: "list-table.choose.role:list"
+    why: "Section vẽ tiêu đề từ `title`."
   search:
     title: ô tìm pattern
+    component: SearchField
+    pick: "text-field.choose.role:search"
   filters:
     title: bộ lọc Tất cả, Đang làm, Chưa bắt đầu, Đã xong
+    component: Tabs
+    pick: "tabs.choose.role:filter"
   pattern-rows:
     title: hàng pattern mở được kèm nhãn Đang làm, Đã xong và thanh tiến độ (lần đầu chưa có thanh)
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "chip.choose.repeat:progress"
+      - "state.choose.progress:count"
+    why: "Mã vẽ khác: thanh tiến độ của hàng là `Meter`, không phải `Progress`."
   order-caption:
     title: chú thích thứ tự nên học
+    component: Section
+    pick: "list-table.choose.role:list"
+    why: "Section vẽ chú thích từ `caption`."
   readiness:
     title: mục gập Sẵn sàng đi làm
+    component: Accordion
+    pick: "section.choose.body:support"
   grading:
     title: mục gập Chấm bài thế nào
+    component: Accordion
+    pick: "section.choose.body:support"
   resume-row:
     title: bài đang làm dở
+    component: Section
+    pick: "none"
+    why: "Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
   resume-button:
     title: nút Làm tiếp
+    component: Button
+    pick: "button.choose.role:text"
+    why: "Section vẽ nút này từ `action` của hàng."
   start-button:
     title: nút Bắt đầu với Mảng
+    component: Button
+    pick: "button.choose.role:text"
   first-visit-intro:
     title: lời chào lần đầu
+    component: Text
+    pick: "section.choose.body:prose"
   search-clear:
     title: ô tìm kèm nút xoá chữ
+    component: SearchField
+    pick: "text-field.choose.role:search"
+    why: "SearchField vẽ nút xoá chữ từ `onClear`."
   no-match-text:
     title: lời không khớp
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
   clear-filters:
     title: nút Xoá bộ lọc
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
+    why: "EmptyNotice vẽ nút này từ `actionLabel`."
   title-free:
     title: tên trang
+    component: Page
+    pick: "page-header.choose.head:page"
   empty-icon:
     title: biểu tượng Luyện code
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "EmptyNotice vẽ biểu tượng từ `media`."
   empty-line:
     title: dòng Chưa có bài luyện nào và câu nói vì sao trống, trong lúc chờ làm gì
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
   essentials-button:
     title: nút Đi tới Essentials
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Mã vẽ khác hàng này: thông báo có nút sang Essentials, còn hàng `not-mine` không cho hành động."
 shapes:
   patterns:
     title: Danh sách pattern, không có bài dở

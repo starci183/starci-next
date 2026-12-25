@@ -4,54 +4,118 @@ title: Giải bài luyện code
 area: practice
 source: fe/apps/app/src/components/blocks/PracticeSolve
 at: /practice/[slug]
+purpose: "Người học muốn đọc đề, viết code, chạy thử rồi nộp để được chấm, xem lại lần nộp hoặc mở lời giải."
 parts:
   breadcrumb:
     title: "đường dẫn: Luyện code, dạng bài (bấm được), tên bài"
+    component: Page
+    pick: "page-header.choose.head:page"
   title-limits:
     title: tên bài và dòng độ khó, giới hạn
+    component: Page
+    pick: "page-header.choose.head:page"
   run-submit:
     title: nút Chạy thử và nút Nộp bài; bài đã Accepted thì là nút Bài tiếp theo
     was:
       - next-button
+    component: Button
+    pick: "action-group.choose.kind:decision"
   tabs:
     title: ba tab Đề bài, Bài nộp, Lời giải
+    component: Page
+    pick:
+      - "page-header.choose.head:page"
+      - "tabs.choose.role:panels"
+    why: "Page vẽ các tab từ `header.tabs`."
   problem-pane:
     title: "ô đề: đề bài; Ví dụ gồm khối đầu vào và đầu ra, mỗi khối có nút Copy; hàng Gợi ý gập kèm số
       đã mở"
+    component: Markdown
+    pick:
+      - "pane-grid.choose.frame:grid"
+      - "markdown.choose.renderer:article"
+      - "lesson.choose.code:titled"
+      - "section.choose.body:support"
   editor-pane:
     title: "ô làm bài: tiêu đề Bài làm của bạn, ô chọn ngôn ngữ, câu về máy chấm, ô mã, nút đỏ Về mã
       khởi đầu dưới ô mã"
+    component: Textarea
+    pick:
+      - "pane-grid.choose.frame:grid"
+      - "select.choose.role:select"
+      - "text-field.choose.role:prose"
+      - "dialog-drawer.choose.role:confirm"
   verdict-band:
     title: dải kết quả chấm trên cùng
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   test-results:
     title: "Kết quả dưới ô mã: từng test kèm thời gian và bộ nhớ; test ví dụ trượt mở đầu vào, đáp án,
       đầu ra, mỗi khối có nút Copy"
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "lesson.choose.code:titled"
   compile-band:
     title: dải Lỗi biên dịch trên cùng
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   compile-output:
     title: "Kết quả dưới ô mã: đầu ra của trình biên dịch có nút Copy"
+    component: CodeBlock
+    pick: "lesson.choose.code:titled"
   next-instead-of-run:
     title: nút Bài tiếp theo (thay cho Chạy thử và Nộp bài)
+    component: Button
+    pick: "button.choose.role:text"
   accepted-band:
     title: dải đạt kèm nút Xem lời giải
+    component: Alert
+    pick: "toast-alert.choose.owner:durable"
+    why: "Mã vẽ khác: một `Alert` trên đầu trang mang nút Xem lời giải, không phải `Badge` trên chính bài."
   passed-results:
     title: "Kết quả dưới ô mã: từng test kèm thời gian và bộ nhớ"
+    component: Section
+    pick: "list-table.choose.role:list"
   submissions-title:
     title: tiêu đề danh sách lần nộp
+    component: Section
+    pick: "list-table.choose.role:list"
+    why: "Section vẽ tiêu đề từ `title`."
   submission-rows:
     title: "mỗi lần nộp: tên bài, số test và giờ nộp, nhãn kết quả"
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "chip.choose.repeat:progress"
   submissions-none:
     title: dấu trống, một câu, nút chính Viết bài nộp đầu tiên
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   solution-title:
     title: tiêu đề Lời giải mẫu
+    component: Section
+    pick: "page-header.choose.head:region"
   solution-tradeoff:
     title: một đoạn nói điều phải đánh đổi
+    component: Text
+    pick: "section.choose.body:prose"
   solution-button:
     title: nút Xem lời giải
+    component: Button
+    pick:
+      - "button.choose.role:text"
+      - "dialog-drawer.choose.role:confirm"
   solution-seen:
     title: nhãn bài được ghi xem lời giải, chỉ khi mở trước lần Accepted đầu tiên
+    component: Text
+    pick: "chip.choose.repeat:trait"
   solution-body:
     title: "bài giải: tiêu đề, giải thích, khối mã có nút Copy"
+    component: Markdown
+    pick:
+      - "markdown.choose.renderer:article"
+      - "lesson.choose.code:article"
 shapes:
   solving:
     title: Đang làm bài, chưa nộp

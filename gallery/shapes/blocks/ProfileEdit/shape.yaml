@@ -17,15 +17,15 @@ parts:
   avatar-image:
     title: khung ảnh (bấm hoặc thả ảnh khác), lời dặn định dạng và ảnh được lưu ngay, nút Xoá ảnh
     component: FileDropzone
-    pick: "upload.choose.role:image"
+    pick: ["upload.choose.role:image", "button.choose.role:text"]
   name-goal:
     title: tên hiển thị và lộ trình mục tiêu
     component: Form
-    pick: "entry-frame.choose.role:ordinary"
+    pick: ["entry-frame.choose.role:ordinary", "text-field.choose.role:line", "select.choose.role:select"]
   cv-link-row:
     title: hàng Liên kết CV đóng, ghi rõ công khai hay riêng tư
     component: Accordion
-    pick: "section.choose.body:support"
+    pick: ["section.choose.body:support", "text-field.choose.role:copy", "select.choose.role:switch"]
   avatar-empty:
     title: khung ảnh trống (bấm hoặc thả ảnh), lời dặn định dạng và ảnh được lưu ngay
     component: FileDropzone

@@ -5,9 +5,12 @@ area: landing
 source: fe/apps/landing/src/components/blocks/LandingLocaleSwitch
 app: landing
 at: /
+purpose: "Khách của trang giới thiệu muốn đọc trang bằng ngôn ngữ của mình."
 parts:
   nut-qua-cau:
     title: nút quả cầu mở danh sách ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
 shapes:
   globe:
     title: Nút quả cầu

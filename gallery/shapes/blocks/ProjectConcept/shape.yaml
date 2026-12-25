@@ -4,41 +4,75 @@ title: Bằng chứng của một concept
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectConcept
 at: /projects/[projectId]/[milestoneId]/[conceptId]
+purpose: "Học viên muốn biết một concept đã được chứng minh chưa, còn trượt ở đâu và bổ sung bằng chứng."
 parts:
   breadcrumbs:
     title: "đường dẫn: Dự án, tên dự án, milestone, concept"
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   title-status:
     title: tên concept, nhãn trạng thái, dòng loại bằng chứng
+    component: Page
+    pick: ["page-header.choose.head:page", "chip.choose.repeat:progress"]
+    why: "Tên, nhãn trạng thái và dòng phụ do Page vẽ từ `header`."
   failure-alert:
     title: dải nói cái gì trượt và câu thầy hỏi, kèm nút Chạy probe
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   evidence-failing:
     title: "Bằng chứng: Test và Probe là chữ trên nền kèm nhãn (lệnh và câu lỗi đã nói ở dải thì không
       lặp); rồi một danh sách: AI đọc code và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi)
       và nút Đổi, Học ở và nút Mở bài"
+    component: Section
+    pick: ["section.choose.body:facts", "list-table.choose.role:list", "menu.choose.placement:visible"]
   folds-all:
     title: "bốn hàng gập kèm câu trả lời: probe trên địa chỉ deploy, CI GitHub, thang chấm, dòng CV"
+    component: Accordion
+    pick: "section.choose.body:support"
   rubric-open:
     title: "Thang chấm của AI mở: từng tiêu chí và nhãn"
+    component: Section
+    pick: "list-table.choose.role:list"
   folds-without-rubric:
     title: "ba hàng gập: probe, CI GitHub, dòng CV"
+    component: Accordion
+    pick: "section.choose.body:support"
   evidence:
     title: "Bằng chứng: Test là chữ trên nền kèm nhãn; rồi một danh sách: Probe và nút Chạy probe, AI
       đọc code, số tiêu chí đạt và nút Gửi đoạn code, Code nằm ở (kèm endpoint probe gọi) và nút
       Đổi, Học ở và nút Mở bài"
+    component: Section
+    pick: ["section.choose.body:facts", "list-table.choose.role:list", "menu.choose.placement:visible"]
   folds:
     title: "bốn hàng gập: probe, CI GitHub, thang chấm, dòng CV"
+    component: Accordion
+    pick: "section.choose.body:support"
   not-counted-note:
     title: một dòng nói concept chưa tính vào milestone
+    component: Text
+    pick: "section.choose.body:prose"
   evidence-without-probe:
     title: "Bằng chứng: Test, AI đọc code và Học ở là chữ trên nền, không nút"
+    component: DescriptionList
+    pick: "section.choose.body:facts"
   header-not-listed:
     title: "đường dẫn: Dự án, tên dự án, milestone, Concept; tiêu đề Concept"
+    component: Page
+    pick: "page-header.choose.head:page"
   not-listed-notice:
     title: dấu không tìm thấy, tiêu đề và một câu
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   milestone-link:
     title: liên kết Về milestone
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "Đường về do EmptyNotice vẽ từ `secondary`."
   folds-no-probe:
     title: "ba hàng gập: CI GitHub, thang chấm, dòng CV (concept không cần probe)"
+    component: Accordion
+    pick: "section.choose.body:support"
 shapes:
   failing:
     title: Có bằng chứng đang trượt

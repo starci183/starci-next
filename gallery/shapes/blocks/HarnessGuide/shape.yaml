@@ -4,28 +4,51 @@ title: "Harness: một bài hướng dẫn"
 area: harness
 source: fe/apps/app/src/components/blocks/HarnessGuide
 at: /harness/use/[tool]/[guide]
+purpose: "Học viên muốn làm theo một bài hướng dẫn cho công cụ mình dùng và sửa những điều kiện máy chưa đạt."
 parts:
   crumbs:
     title: Đường dẫn
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   intro:
     title: Tiêu đề và mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: Bốn tab Tổng quan, Build, Xài, Docs
+    component: Page
+    pick: "tabs.choose.role:panels"
+    why: "Bốn tab do Page vẽ từ `header.tabs`."
   nav:
     title: Cột danh sách bài
+    component: Section
+    pick: ["pane-grid.choose.frame:docs", "list-table.choose.role:pick"]
+    why: "Mã vẽ khác: chọn một bài và nội dung mở bên cạnh là ListBox; mã vẽ Section `kind=\"list\"` đặt vào `navigation` của DocsFrame."
   body:
     title: Nội dung bài theo mục
+    component: Markdown
+    pick: "markdown.choose.renderer:article"
   unmet:
     title: Báo điều kiện chưa đạt mà bài này sửa, nút Xem cách sửa nhảy tới đúng mục của bài
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   doctor:
     title: "Hàng gấp Kết quả harness doctor: số đã đạt và giờ chạy"
     was:
       - doctor-head
       - rest
+    component: Accordion
+    pick: "section.choose.body:support"
   toc:
     title: Mục lục bài
+    component: TableOfContents
+    pick: "lesson.choose.outline:long"
   tool:
     title: Hàng chọn công cụ
+    component: Select
+    pick: "tabs.choose.role:switch"
+    why: "Mã vẽ khác: hai tên ngắn trong một hàng cài đặt là pill đổi chỗ, mã vẽ Select `compact`."
 shapes:
   attention:
     title: Có điều kiện chưa đạt

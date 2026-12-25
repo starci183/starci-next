@@ -18,8 +18,7 @@ parts:
       - Lọc đã thêm
       - Chọn lộ trình
     component: Tabs
-    pick: "tabs.choose.role:filter"
-    why: "Ô chọn lộ trình đứng cạnh là Select, theo select.choose.role:view."
+    pick: ["tabs.choose.role:filter", "select.choose.role:view"]
   danh-sach:
     title: Danh sách bộ thẻ bấm mở được
     actions:

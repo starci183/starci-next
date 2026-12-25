@@ -4,17 +4,28 @@ title: Giới thiệu Dự án (chưa có Premium)
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectsPitch
 at: /projects
+purpose: "Người học chưa có Premium muốn biết phần Dự án cho mình được gì rồi quyết định đăng ký."
 parts:
   dau-trang:
     title: Tiêu đề và dòng gói Premium
+    component: Page
+    pick: "page-header.choose.head:page"
   dang-ky:
     title: Nút chính Đăng ký Premium
     actions:
       - Đăng ký Premium
+    component: Button
+    pick: "button.choose.role:text"
   ba-buoc:
     title: Ba bước đánh số từ repo đến dòng CV
+    component: Section
+    pick: "state.choose.progress:step-sequence"
+    why: "Mã vẽ khác: `Section kind=\"list\"` có số bước, không phải `StepSequence`; mã nói lý do: StepSequence đặt mỗi bước vào một thẻ riêng."
   premium-mo:
     title: Bốn điều Premium mở
+    component: DescriptionList
+    pick: "list-table.choose.role:checklist"
+    why: "Mã vẽ khác: `DescriptionList` tên và câu, không phải `CheckList`."
 shapes:
   pitch:
     title: Lời mời đăng ký

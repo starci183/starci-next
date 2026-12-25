@@ -4,27 +4,58 @@ title: Hồ sơ
 area: profile
 source: fe/apps/app/src/components/blocks/ProfileHub
 at: /profile
+purpose: "Người học muốn xem mình đã đạt được gì, đưa CV đã xác minh cho người khác xem và đến nơi đổi lộ trình, máy nối hay gói."
 parts:
   identity-header:
     title: "đầu trang: ảnh, tên, email, gói, nút Sửa hồ sơ"
+    component: Page
+    pick:
+      - "page-header.choose.head:page"
+      - "identity-mark.choose.role:person"
   figures:
     title: bốn số liệu tiến độ
+    component: Section
+    pick: "data-views.choose.view:figures"
   progress-link:
     title: liên kết Xem tiến độ
+    component: Link
+    pick: "button.choose.role:link"
   cv-heading:
     title: "CV đã xác minh: liên kết Xem CV công khai"
+    component: Link
+    pick:
+      - "page-header.choose.head:region"
+      - "button.choose.role:link"
   cv-link:
     title: liên kết CV có nút sao chép, công tắc cho người khác xem, câu về ngưỡng giới thiệu
+    component: CopyField
+    pick:
+      - "text-field.choose.role:copy"
+      - "select.choose.role:switch"
   cv-lines:
     title: "mỗi dòng: phần học, người ký, bằng chứng, công tắc có nhãn Hiện trên CV công khai, nút Sao
       chép liên kết"
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "select.choose.role:switch"
+      - "menu.choose.placement:visible"
   account-rows:
     title: "ba hàng tài khoản: lộ trình (nút Đổi lộ trình), máy đã nối và bao nhiêu máy đang kết nối
       (nút Quản lý), gói (nút Xem Premium)"
+    component: Section
+    pick:
+      - "list-table.choose.role:list"
+      - "menu.choose.placement:visible"
   cv-none:
     title: "CV đã xác minh bằng 0: biểu tượng, lời giải thích, liên kết Xem việc có thể làm"
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   hiring-threshold:
     title: câu về ngưỡng giới thiệu
+    component: Section
+    pick: "text.choose.role:copy"
+    why: "Section vẽ câu này từ `caption`."
 shapes:
   lines:
     title: Có dòng CV đã xác minh

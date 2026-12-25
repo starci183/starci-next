@@ -5,25 +5,48 @@ area: essentials
 source: fe/packages/starci-next-ui/src/composites/CourseArchitecture
 component: CourseLesson
 at: /essentials/[course]/[lesson]?page=
+purpose: "Học viên muốn hiểu hệ thống của bài lab nối với nhau ra sao và phần code nào mình sẽ sửa, trước khi chạy các ca."
 parts:
   dau-bai-lab:
     title: đường dẫn Essentials và khóa học, tiêu đề, dòng số liệu, bảy tab
+    component: Page
+    pick: "page-header.choose.head:page"
   nut-sang-happy-path:
     title: nút Sang ca bình thường tô đặc
+    component: Button
+    pick: "button.choose.role:text"
+    why: "Nút chuyển sang trang có địa chỉ riêng nhưng mã dùng `onPress`, không phải `href`."
   luong-order:
     title: luồng order qua ba service
+    component: IconTile
+    pick: "state.choose.progress:step-sequence"
+    why: "Mã vẽ khác: các dòng IconTile đánh số tự ghép (`ItemLines`), không phải `StepSequence`."
   so-do-kien-truc:
     title: sơ đồ kèm bốn nút phóng to, thu nhỏ, vừa khung, đặt lại, chú giải
+    component: MermaidDiagram
+    pick: "diagram.choose.renderer:authored"
+    why: "Bốn nút phóng to, thu nhỏ, vừa khung, đặt lại do MermaidDiagram vẽ."
   ly-do-khong-transaction:
     title: lý do không dùng một transaction
+    component: Text
+    pick: "section.choose.body:prose"
   code-ban-sua:
     title: "code bạn sửa: danh sách file, ba khối code kèm nút Copy"
+    component: CodeBlock
+    pick: "lesson.choose.code:excerpt"
   cac-tinh-huong:
     title: các ca bình thường và ca sự cố
+    component: IconTile
+    pick: "list-table.choose.role:icon-bullets"
+    why: "Mã vẽ khác: các dòng IconTile tự ghép (`ItemLines`), không phải `CheckList` có `icon`."
   du-kien-kien-truc:
     title: dữ kiện kiến trúc trên nền
+    component: DescriptionList
+    pick: "section.choose.body:facts"
   hang-service-ha-tang:
     title: hàng Service và hàng Hạ tầng đóng
+    component: Accordion
+    pick: "section.choose.body:support"
 shapes:
   architecture:
     title: Kiến trúc

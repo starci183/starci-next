@@ -4,23 +4,45 @@ title: Danh sách sự cố
 area: incidents
 source: fe/apps/app/src/components/blocks/IncidentsList
 at: /incidents
+purpose: "Học viên muốn chọn một sự cố thật để luyện xử lý."
 parts:
   crumbs:
     title: Đường dẫn
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   intro:
     title: Tiêu đề và mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   runner-note:
     title: Thông báo chạy sự cố cần thiết bị đã kết nối
+    component: Alert
+    pick: "section.choose.body:prose"
+    why: "Mã vẽ khác: đây là câu thông tin đứng sẵn, không có gì hỏng hay vừa xảy ra, là chữ trên nền; mã vẽ Alert callout."
   topics:
     title: Tiêu đề từng chủ đề kèm số
+    component: Section
+    pick: "text.choose.role:group-title"
+    why: "Đầu mục do Section vẽ từ `title`, `count`."
   rows:
     title: Hàng sự cố, cả hàng mở và kết bằng mũi chevron
+    component: Section
+    pick: "list-table.choose.role:list"
   empty-icon:
     title: Biểu tượng sự cố
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Biểu tượng do EmptyNotice vẽ."
   empty-line:
     title: Lời Chưa có sự cố nào để luyện
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
   to-essentials:
     title: Nút Đi tới Essentials
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Mã vẽ khác hàng này: bài do người khác viết thì không có nút, mã đặt nút Đi tới Essentials trong EmptyNotice."
 shapes:
   written:
     title: Có sự cố đã viết

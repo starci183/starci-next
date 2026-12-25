@@ -4,37 +4,73 @@ title: Tạo dự án
 area: projects
 source: fe/apps/app/src/components/blocks/ProjectNew
 at: /projects/new
+purpose: "Người học muốn tạo một dự án của mình, lấy bí mật CI và lệnh để nối repo."
 parts:
   header:
     title: đường dẫn Dự án, tiêu đề, mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   name-field:
     title: ô tên dự án, ô duy nhất bắt buộc
+    component: Input
+    pick: "text-field.choose.role:line"
   kind-choice:
     title: "chọn loại: Ứng dụng hoặc Agent"
+    component: RadioGroup
+    pick: "select.choose.role:radio"
   repo-field:
     title: ô repo GitHub
+    component: Input
+    pick: "text-field.choose.role:line"
   repo-error:
     title: câu báo cần repo GitHub ngay dưới ô repo
+    component: Input
+    pick: "toast-alert.choose.owner:field"
+    why: "Input vẽ câu này từ `errorMessage`."
   deploy-field:
     title: ô địa chỉ deploy kèm gợi ý
+    component: Input
+    pick: "text-field.choose.role:line"
   submit:
     title: nút Tạo dự án, đứng cuối, luôn bấm được; thiếu tên thì báo ngay ở ô tên
+    component: Button
+    pick: "action-group.choose.kind:decision"
   cancel:
     title: nút Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
   commands:
     title: hàng đóng lệnh chạy trong repo (mở ra có ô sao chép lệnh)
+    component: Accordion
+    pick:
+      - "section.choose.body:support"
+      - "text-field.choose.role:copy"
   agent-tool:
     title: chọn công cụ agent
+    component: Select
+    pick: "select.choose.role:words"
+    why: "Mã vẽ khác: bốn tên ngắn nằm sau `Select`, không phải `RadioGroup`."
   secret-note:
     title: tiêu đề Chép bí mật CI ngay, lời dặn rời trang là không chép lại được và nơi lưu
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
+    why: "Hàng `wrong` dùng tone `cautionary` hoặc `negative`; Alert ở đây là `informative`."
   secret-field:
     title: ô bí mật CI che chữ có nút sao chép
+    component: CopyField
+    pick: "text-field.choose.role:secret"
   open-project:
     title: nút chính Mở dự án
+    component: Button
+    pick: "button.choose.role:text"
   terminal:
     title: ô sao chép lệnh init và run kèm mã dự án, câu StarCi không áp kiến trúc
+    component: CopyField
+    pick: "text-field.choose.role:copy"
   header-created:
     title: đường dẫn Dự án và tiêu đề, không còn lời dặn điền biểu mẫu
+    component: Page
+    pick: "page-header.choose.head:page"
 shapes:
   form:
     title: Biểu mẫu ứng dụng

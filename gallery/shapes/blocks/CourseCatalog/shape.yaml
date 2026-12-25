@@ -5,45 +5,95 @@ area: essentials
 source: fe/apps/app/src/components/blocks/CourseCatalog
 component: CourseCatalogBlock
 at: /essentials
+purpose: "Người học muốn tìm một bài Essentials để học tiếp, hoặc xem các khái niệm nối với nhau ra sao."
 parts:
   header:
     title: tên trang và dòng giải thích
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: hai tab Bài học, Bản đồ
+    component: Page
+    pick: "tabs.choose.role:panels"
+    why: "Hai tab do Page vẽ từ `header.tabs`."
   search:
     title: ô tìm khái niệm hoặc bài học
+    component: SearchField
+    pick: "command-palette.choose.search:page"
   group-heads:
     title: mỗi cụm một tiêu đề kèm số bài, chữ Miễn phí hoặc Premium
+    component: Section
+    pick: "text.choose.role:group-title"
+    why: "Đầu mục do Section vẽ từ `title`, `count`, `meta`."
   lesson-rows:
     title: hàng bài mở được (số thứ tự, trạng thái học, số ca)
+    component: Section
+    pick: "list-table.choose.role:list"
   coming-rows:
     title: hàng bài chưa viết mang số thứ tự và nhãn Sắp có
+    component: Section
+    pick: ["list-table.choose.role:list", "chip.choose.repeat:not-started"]
+    why: "Chữ Sắp có do hàng vẽ từ `meta`, là chữ thường."
   coming-count:
     title: dòng số khái niệm sắp có kèm nút Xem trên bản đồ
+    component: Section
+    pick: ["list-table.choose.role:list", "menu.choose.placement:visible"]
   search-clearable:
     title: ô tìm kèm nút xoá chữ
+    component: SearchField
+    pick: "command-palette.choose.search:page"
+    why: "Nút xoá chữ là của SearchField."
   no-match-line:
     title: dòng Không có bài nào khớp
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
   clear-search:
     title: nút Xóa tìm kiếm
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:filtered"
+    why: "Nút do EmptyNotice vẽ từ `actionLabel`."
   only-ready:
     title: công tắc Tất cả, Chỉ bài có sẵn
+    component: KnowledgeLanes
+    pick: "graph.choose.map:lanes"
+    why: "Công tắc là hai tab dạng pill do KnowledgeLanes tự vẽ từ `words`."
   map:
     title: "bản đồ: mỗi cụm một hàng, số bài có sẵn, khái niệm chạm được"
+    component: KnowledgeLanes
+    pick: "graph.choose.map:lanes"
   map-hint:
     title: dòng hướng dẫn chạm một khái niệm
+    component: KnowledgeLanes
+    pick: "graph.choose.map:lanes"
+    why: "Dòng hướng dẫn do KnowledgeLanes vẽ từ `words.hint`."
   empty-glyph:
     title: biểu tượng Essentials
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Biểu tượng do EmptyNotice vẽ."
   empty-line:
     title: dòng Chưa có khóa nào và câu nói vì sao trống, trong lúc chờ làm gì
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
   back-home:
     title: nút Về trang Học
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Mã vẽ khác hàng này: khoá do người khác đăng thì không có nút, mã đặt nút Về trang Học trong EmptyNotice."
   lock-glyph:
     title: biểu tượng khoá
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "Biểu tượng do EmptyNotice vẽ từ `reason`."
   sign-in-invite:
     title: lời mời đăng nhập
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   sign-in:
     title: nút Đăng nhập
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "Nút do EmptyNotice vẽ từ `actionLabel`."
 shapes:
   lessons:
     title: Danh sách bài theo cụm

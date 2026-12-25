@@ -6,6 +6,7 @@ source: fe/apps/app/src/components/blocks/GlobalError
 with:
   - fe/apps/landing/src/components/blocks/GlobalError
 at: /sys-globalerror
+purpose: "Người dùng gặp lúc cả ứng dụng không dựng được muốn biết chuyện gì xảy ra, rồi thử lại hoặc về trang chủ."
 parts:
   thong-bao:
     title: Hình 500, tiêu đề, câu giải thích và lối ra
@@ -14,6 +15,8 @@ parts:
     actions:
       - Về trang chủ
       - Thử lại
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:system-page"
 shapes:
   dead:
     title: Không tiếp tục được

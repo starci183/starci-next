@@ -4,20 +4,34 @@ title: Chọn mục tiêu
 area: paths
 source: fe/apps/app/src/components/blocks/PathsChoose
 at: /paths/choose
+purpose: "Người học muốn so các lộ trình và chọn một đích để theo."
 parts:
   intro:
     title: đường dẫn Học, tiêu đề và lời dẫn
+    component: Page
+    pick: "page-header.choose.head:page"
   path-card:
     title: "thẻ lộ trình: loại, tên, câu nói học xong làm được gì, đích, quy mô (các phần chỉ hiện khi
       các lộ trình khác nhau)"
+    component: SurfaceCard
+    pick: "card.choose.role:plan"
   current-badge:
     title: thẻ đang theo có nhãn Đang theo
+    component: Badge
+    pick: "chip.choose.repeat:progress"
   view-button:
     title: một nút Xem lộ trình
+    component: Button
+    pick: "menu.choose.placement:visible"
   empty-notice:
     title: biểu tượng, câu chưa có lộ trình và một dòng nói trong lúc chờ học gì
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
   home-link:
     title: liên kết Về trang Học
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Mã vẽ khác hàng này: lộ trình do người khác đăng thì không có nút; mã vẽ nút (không phải liên kết chữ) Về trang Học do EmptyNotice vẽ từ `actionLabel`."
 shapes:
   cards:
     title: Các lộ trình để chọn

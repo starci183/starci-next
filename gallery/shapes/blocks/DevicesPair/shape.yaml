@@ -4,35 +4,60 @@ title: Máy của bạn
 area: devices
 source: fe/apps/app/src/components/blocks/DevicesPair
 at: /devices
+purpose: "Người học muốn biết máy nào đang nối với tài khoản, nối thêm máy mới hoặc thu hồi máy không dùng nữa."
 parts:
   title-devices:
     title: Đường dẫn Hồ sơ, tiêu đề, số máy trên giới hạn và gói
+    component: Page
+    pick: "page-header.choose.head:page"
   connect-button:
     title: Nút Kết nối máy ở đầu trang
     actions:
       - Kết nối máy
+    component: Button
+    pick: "button.choose.role:text"
   device-list:
     title: "Danh sách máy: tên, hệ điều hành, trạng thái, menu của hàng có Thu hồi"
     actions:
       - Thu hồi
+    component: Section
+    pick: ["list-table.choose.role:list", "menu.choose.placement:overflow"]
   revoke-running:
     title: Dòng của máy đang thu hồi nói Đang thu hồi…, mục Thu hồi trong menu tắt
+    component: Section
+    pick: "chip.choose.repeat:progress"
+    why: "Mã vẽ khác: việc đang chạy của một hàng là Badge theo trạng thái; mã viết chữ vào dòng mô tả của hàng."
   device-limit:
     title: Câu mô tả nói vì sao chưa nối thêm máy được
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Câu do Page vẽ từ `header.description`."
   connect-more:
     title: Hàng gấp Kết nối thêm máy
+    component: Accordion
+    pick: "section.choose.body:support"
   install-rows:
     title: Hàng gấp Quản lý StarCi Relay trên máy, Lỗi hay gặp, StarCi Relay làm được gì
+    component: Accordion
+    pick: "section.choose.body:support"
   no-device:
     title: Câu chưa có máy và nút Kết nối máy
     actions:
       - Kết nối máy
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   steps:
     title: Ba bước kết nối là danh sách đánh số, mở sẵn kèm lệnh
+    component: Section
+    pick: "state.choose.progress:step-sequence"
+    why: "Mã vẽ khác: ba bước chỉ đọc theo thứ tự là StepSequence; mã vẽ Section `kind=\"list\"` có số bước, mỗi hàng kèm lệnh."
   connect-ai:
     title: Hàng dẫn sang trang kết nối Claude, Codex, ChatGPT
     actions:
       - Mở trang kết nối
+    component: Section
+    pick: "none"
+    why: "Chưa có hàng cho một dòng đơn lẻ có một lối đi. Chưa có hàng cho một dòng đơn lẻ có một lối đi."
 shapes:
   devices:
     title: Có máy đã nối

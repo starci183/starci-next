@@ -4,19 +4,35 @@ title: "Harness: một bài giải thích"
 area: harness
 source: fe/apps/app/src/components/blocks/HarnessDoc
 at: /harness/docs/[doc]
+purpose: "Học viên muốn đọc một bài giải thích về Harness và nhảy tới đúng mục hoặc bài khác."
 parts:
   crumbs:
     title: Đường dẫn
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   intro:
     title: Tiêu đề và mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: Bốn tab Tổng quan, Build, Xài, Docs
+    component: Page
+    pick: "tabs.choose.role:panels"
+    why: "Bốn tab do Page vẽ từ `header.tabs`."
   nav:
     title: Cột danh sách bài
+    component: Section
+    pick: ["pane-grid.choose.frame:docs", "list-table.choose.role:pick"]
+    why: "Mã vẽ khác: chọn một bài và nội dung mở bên cạnh là ListBox; mã vẽ Section `kind=\"list\"` đặt vào `navigation` của DocsFrame."
   body:
     title: Nội dung bài theo mục
+    component: Markdown
+    pick: "markdown.choose.renderer:article"
   toc:
     title: Mục lục bài
+    component: TableOfContents
+    pick: "lesson.choose.outline:long"
 shapes:
   article:
     title: Bài giải thích

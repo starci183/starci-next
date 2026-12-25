@@ -4,51 +4,107 @@ title: Thẻ đăng nhập
 area: auth
 source: fe/apps/app/src/components/blocks/AuthPanel
 at: /sign-in
+purpose: "Người chưa đăng nhập muốn vào tài khoản của mình, tạo tài khoản mới hoặc lấy lại mật khẩu qua email."
 parts:
   tieu-de:
     title: tiêu đề và câu phụ
+    component: Heading
+    pick: "page-header.choose.head:auth"
+    why: "Khung EntryFrame do layout vẽ; khối này chỉ viết tiêu đề và câu phụ."
   nut-google:
     title: nút Tiếp tục với Google
+    component: SocialSignIn
+    pick: "button.choose.role:provider"
+    why: "SocialSignIn vẽ nút này từ `providers`."
   nut-github:
     title: nút Tiếp tục với GitHub
+    component: SocialSignIn
+    pick: "button.choose.role:provider"
+    why: "SocialSignIn vẽ nút này từ `providers`."
   vach-hoac:
     title: vạch chữ hoặc
+    component: SocialSignIn
+    pick: "button.choose.role:provider"
+    why: "SocialSignIn vẽ vạch này từ `dividerLabel`."
   o-email:
     title: ô email
+    component: Input
+    pick: "text-field.choose.role:line"
   o-mat-khau:
     title: ô mật khẩu
+    component: Input
+    pick: "text-field.choose.role:line"
   quen-mat-khau:
     title: liên kết Quên mật khẩu?
+    component: TextAction
+    pick: "button.choose.role:text-action"
   nut-hien-mat-khau:
     title: nút hiện mật khẩu
+    component: Input
+    pick: "text-field.choose.role:line"
+    why: "Input vẽ nút này từ `revealLabel`."
   nut-dang-nhap:
     title: nút Đăng nhập
+    component: Button
+    pick: "button.choose.role:text"
   moi-dang-ky:
     title: câu hỏi và nút Đăng ký
+    component: TextAction
+    pick:
+      - "text.choose.role:copy"
+      - "button.choose.role:text-action"
   o-mat-khau-moi:
     title: ô mật khẩu mới
+    component: Input
+    pick: "text-field.choose.role:line"
   thuoc-mat-khau:
     title: thước độ dài mật khẩu
+    component: Meter
+    pick: "state.choose.progress:goal"
   o-nhap-lai:
     title: ô nhập lại mật khẩu
+    component: Input
+    pick: "text-field.choose.role:line"
   nut-hien-hai-o:
     title: hai nút hiện mật khẩu
+    component: Input
+    pick: "text-field.choose.role:line"
+    why: "Mỗi Input vẽ nút của ô mình từ `revealLabel`."
   o-dieu-khoan:
     title: ô đồng ý điều khoản (chưa tích mà bấm Đăng ký thì ô báo còn thiếu)
+    component: Checkbox
+    pick: "select.choose.role:agree"
   nut-dang-ky:
     title: nút Đăng ký
+    component: Button
+    pick: "button.choose.role:text"
   moi-dang-nhap:
     title: câu hỏi và nút Đăng nhập
+    component: TextAction
+    pick:
+      - "text.choose.role:copy"
+      - "button.choose.role:text-action"
   nut-gui-lien-ket:
     title: nút Gửi liên kết
+    component: Button
+    pick: "button.choose.role:text"
   tieu-de-dia-chi:
     title: tiêu đề và địa chỉ nhận
+    component: Heading
+    pick: "page-header.choose.head:auth"
+    why: "Khung EntryFrame do layout vẽ; khối này chỉ viết tiêu đề và địa chỉ nhận."
   thanh-ba-buoc:
     title: thanh ba bước Đã gửi, Mở thư, rồi Xác nhận hoặc Đặt lại
+    component: Stepper
+    pick: "state.choose.progress:process"
   nut-gui-lai:
     title: nút Gửi lại email đang đếm ngược
+    component: Button
+    pick: "button.choose.role:text"
   nut-email-khac:
     title: nút Dùng email khác
+    component: TextAction
+    pick: "button.choose.role:text-action"
 shapes:
   sign-in:
     title: Đăng nhập

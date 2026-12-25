@@ -7,28 +7,44 @@ at: /harness/trials
 questions:
   - Agent có đi đường tắt không?
   - Thử một lần tốn bao nhiêu?
+purpose: "Học viên muốn biết công cụ mình dùng có đi đường tắt ở bẫy nào và chạy lại một bẫy bằng lệnh của nó."
 parts:
   crumbs:
     title: Đường dẫn Harness, Xài, Bẫy thử agent
     actions:
       - Quay lại Xài
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   intro:
     title: Tiêu đề
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: Bốn tab, đang ở Xài
+    component: Page
+    pick: "tabs.choose.role:panels"
+    why: "Bốn tab do Page vẽ từ `header.tabs`."
   tool:
     title: Công cụ bạn dùng, hai lựa chọn mở sẵn có logo
     actions:
       - Chọn công cụ
+    component: RadioGroup
+    pick: "select.choose.role:words"
   traps:
     title: "Một dòng hướng dẫn, rồi bảng các bẫy: lệnh chạy có nút sao chép, tên bẫy, đường tắt đã thấy,
       kết luận, chi phí"
     actions:
       - Sao chép lệnh
+    component: DataTable
+    pick: ["list-table.choose.role:table", "text-field.choose.role:copy"]
   nothing:
     title: Một lời báo cho cả trang khi công cụ chưa có bẫy
     actions:
       - Xem công cụ kia
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Mã vẽ khác hàng này: bẫy do StarCi chạy thì không có nút, mã đặt nút xem công cụ kia."
 shapes:
   list:
     title: Có bẫy đã chạy và bẫy chưa chạy

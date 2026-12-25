@@ -4,41 +4,83 @@ title: "Harness: một build"
 area: harness
 source: fe/apps/app/src/components/blocks/HarnessBuild
 at: /harness/build/[build]
+purpose: "Học viên muốn biết build của mình đã xanh tới chặng nào, ca nào còn đỏ và làm gì tiếp để qua."
 parts:
   breadcrumbs:
     title: đường dẫn (bấm được)
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   title:
     title: tên build, mô tả, số e2e
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: bốn tab Tổng quan, Build, Xài, Docs
+    component: Page
+    pick: "tabs.choose.role:panels"
+    why: "Bốn tab do Page vẽ từ `header.tabs`."
   stages-head:
     title: đầu mục Các chặng kèm số và giờ chạy
+    component: Section
+    pick: "text.choose.role:group-title"
+    why: "Đầu mục do Section vẽ từ `title`, `count`, `meta`."
   stage-rows:
     title: ba chặng kèm số ca và kết quả, mỗi hàng bấm để mở
+    component: Section
+    pick: "list-table.choose.role:list"
   open-stage:
     title: đầu mục chặng đang mở kèm thứ tự
+    component: Section
+    pick: "text.choose.role:group-title"
+    why: "Đầu mục do Section vẽ từ `title`, `meta`."
   only-open:
     title: công tắc Chỉ ca chưa xanh
+    component: Switch
+    pick: "tabs.choose.role:filter"
+    why: "Mã vẽ khác: lựa chọn này thu hẹp bảng ca nên là tab lọc (Tất cả, Chưa xanh), mã vẽ Switch."
   stage-reason:
     title: thông báo Lý do chặng chưa đạt, nói một lần trên bảng ca
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   cases:
     title: bảng ca e2e, không có cột lý do
+    component: DataTable
+    pick: "list-table.choose.role:table"
   steps:
     title: "hướng dẫn từng bước: ba bước đầu mở, khối lệnh có nút Sao chép, bước sau là hàng gấp"
+    component: Heading
+    pick: ["state.choose.progress:step-sequence", "section.choose.body:support"]
+    why: "Mã vẽ khác: các bước có số chỉ đọc theo thứ tự là StepSequence; mã tự gõ số vào Heading rồi vẽ markdown, chỉ các bước sau gập trong Accordion."
   repo-unbound:
     title: hàng kết nối repo chưa kết nối kèm nút Kết nối repo
+    component: Section
+    pick: ["card.choose.role:collection", "menu.choose.placement:visible"]
   support-folded:
     title: hàng gấp Tải source mẫu và Lần chạy e2e gần nhất của chặng
+    component: Accordion
+    pick: "section.choose.body:support"
   pull-command:
     title: lệnh tải source mẫu mở sẵn ở đầu, có nút sao chép, chú thích và key cần có
+    component: CopyField
+    pick: "text-field.choose.role:copy"
   log-folded:
     title: hàng gấp Lần chạy e2e gần nhất của chặng
+    component: Accordion
+    pick: "section.choose.body:support"
   repo-bound:
     title: hàng repo đã kết nối kèm tên repo
+    component: Section
+    pick: "card.choose.role:collection"
   support-bound:
     title: hàng gấp Tải source mẫu, Lần chạy e2e gần nhất của chặng, Audience của workflow
+    component: Accordion
+    pick: "section.choose.body:support"
   locked-alert:
     title: thông báo chặng đang khóa
+    component: Alert
+    pick: "empty-state.choose.cause:not-ready"
+    why: "Mã vẽ khác: chặng khoá là chỗ chưa có gì để hiện cho tới khi chặng trước xanh, đúng hàng EmptyNotice; mã vẽ Alert thông tin."
 shapes:
   running:
     title: Đã chạy, chưa kết nối repo

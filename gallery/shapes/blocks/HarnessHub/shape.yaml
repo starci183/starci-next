@@ -4,19 +4,37 @@ title: "Harness: tiến độ và ba phần"
 area: harness
 source: fe/apps/app/src/components/blocks/HarnessHub
 at: /harness
+purpose: "Người học muốn biết mình đã đi đến đâu trong Harness, vào một trong ba phần và chọn công cụ agent mình dùng."
 parts:
   intro:
     title: Tiêu đề và mô tả
+    component: Page
+    pick: "page-header.choose.head:page"
   tabs:
     title: Bốn tab Tổng quan, Build, Xài, Docs
+    component: Page
+    pick:
+      - "page-header.choose.head:page"
+      - "tabs.choose.role:panels"
+    why: "Page vẽ các tab từ `header.tabs`."
   figures:
     title: Ba ô số liệu
+    component: Section
+    pick: "data-views.choose.view:figures"
   sections:
     title: Danh sách ba phần
+    component: Section
+    pick: "list-table.choose.role:list"
   tool:
     title: Hàng chọn công cụ
+    component: Select
+    pick: "tabs.choose.role:switch"
+    why: "Mã vẽ khác, hai tên ngắn trong một hàng cài đặt là Tabs, mã vẽ Select; trang Xài vẽ cùng lựa chọn này bằng RadioGroup."
   empty:
     title: Biểu tượng, câu chưa có nội dung, một dòng giải thích và nút Về trang Học
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:not-mine"
+    why: "Mã vẽ khác hàng này: thông báo có nút Về trang Học và chỉ ở cỡ một vùng, còn hàng `not-mine` là cả trang và không cho hành động."
 shapes:
   progress:
     title: Có tiến độ

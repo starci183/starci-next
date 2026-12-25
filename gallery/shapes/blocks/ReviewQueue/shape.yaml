@@ -4,47 +4,93 @@ title: Hàng đợi duyệt
 area: career
 source: fe/apps/app/src/components/blocks/ReviewQueue
 at: /review-queue
+purpose: "Giảng viên và người được chỉ định duyệt muốn xét từng dòng CV rồi xác minh hoặc trả lại; giảng viên còn quản người duyệt."
 parts:
   header:
     title: đường dẫn và đầu trang
+    component: Page
+    pick: "page-header.choose.head:page"
   view-tabs:
     title: tab Hàng đợi và Người duyệt
+    component: Page
+    pick: "tabs.choose.role:panels"
+    why: "Hai tab do Page vẽ từ `header.tabs`."
   filter:
     title: ô chọn bộ lọc
+    component: Select
+    pick: "tabs.choose.role:filter"
+    why: "Mã vẽ khác: ba trạng thái ngắn thu hẹp danh sách là tab lọc ở hàng hai dưới tab trang, mã vẽ Select."
   queue-list:
     title: danh sách mục bấm chọn được
+    component: Section
+    pick: "list-table.choose.role:pick"
+    why: "Mã vẽ khác: chọn một mục và nội dung mở bên cạnh là ListBox, mã vẽ Section `kind=\"list\"` với `onPress` và `isCurrent`."
   cv-card:
     title: thẻ dòng CV
+    component: SurfaceCard
+    pick: "card.choose.role:object"
   evidence-grade:
     title: bằng chứng và điểm AI
+    component: DescriptionList
+    pick: "section.choose.body:object"
   note:
     title: ô ghi chú
+    component: Textarea
+    pick: "text-field.choose.role:prose"
   return:
     title: nút Trả lại kèm ghi chú, trong thẻ của mục
+    component: Button
+    pick: "action-group.choose.kind:decision"
   verify:
     title: nút Xác minh, nút chính đứng sau cùng
+    component: Button
+    pick: "action-group.choose.kind:decision"
   due-line:
     title: lời nhắc hạn duyệt
+    component: Text
+    pick: "chip.choose.repeat:trait"
   details:
     title: "hai hàng gập: tiêu chí, câu hỏi bảo vệ"
+    component: Accordion
+    pick: "section.choose.body:support"
   reassign:
     title: nút Giao lại mục này
+    component: Button
+    pick: "button.choose.role:text"
   all-clear:
     title: dấu đã xong
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:all-clear"
   appoint:
     title: nút Chỉ định người duyệt
+    component: Button
+    pick: "button.choose.role:text"
   reviewer-list:
     title: danh sách người duyệt
+    component: Section
+    pick: "list-table.choose.role:list"
   end-reviewer:
     title: Kết thúc chỉ định trong menu của hàng, hỏi lại trước khi làm
+    component: DropdownMenu
+    pick: ["menu.choose.placement:overflow", "dialog-drawer.choose.role:confirm"]
+    why: "Mục menu do Section vẽ từ `menu` của hàng, câu hỏi lại là AlertDialog."
   no-reviewer-notice:
     title: trạng thái rỗng có nút Chỉ định người duyệt
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   header-plain:
     title: đường dẫn và tên trang
+    component: Page
+    pick: "page-header.choose.head:page"
   forbidden-notice:
     title: trạng thái không được xem
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   back-to-profile:
     title: nút Về hồ sơ
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
+    why: "Nút do EmptyNotice vẽ từ `actionLabel`."
 shapes:
   queue:
     title: Có mục chờ duyệt

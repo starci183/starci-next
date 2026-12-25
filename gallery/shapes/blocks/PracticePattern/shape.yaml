@@ -4,27 +4,51 @@ title: Một pattern
 area: practice
 source: fe/apps/app/src/components/blocks/PracticePattern
 at: /practice/patterns/[patternId]
+purpose: "Người học muốn hiểu một pattern dùng khi nào và chọn bài để luyện nó."
 parts:
   breadcrumb:
     title: đường dẫn về Luyện code
+    component: Page
+    pick: "page-header.choose.head:page"
+    why: "Đầu trang do Page vẽ từ `header`."
   title-count:
     title: tên pattern và dòng số bài Accepted
+    component: Page
+    pick: "page-header.choose.head:page"
   solve-button:
     title: nút làm bài
+    component: Button
+    pick: "button.choose.role:text"
   when-to-use:
     title: đoạn Khi nào dùng
+    component: Text
+    pick: "section.choose.body:prose"
   problem-rows:
     title: hàng bài mở được kèm trạng thái, độ khó, nhãn kỹ thuật
+    component: Section
+    pick: "list-table.choose.role:list"
   next-pattern:
     title: hàng Pattern kế tiếp mở được
+    component: Section
+    pick: "list-table.choose.role:list"
   title-empty:
     title: tên pattern
+    component: Page
+    pick: "page-header.choose.head:page"
   empty-mark:
     title: biểu tượng Luyện code
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
+    why: "Biểu tượng do EmptyNotice vẽ."
   empty-notice:
     title: lời báo chưa có bài
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
   back-button:
     title: nút Về danh sách pattern
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:empty"
+    why: "Nút do EmptyNotice vẽ từ `actionLabel`; nút quay về danh sách, không thêm được bài."
 shapes:
   problems:
     title: Pattern có bài
