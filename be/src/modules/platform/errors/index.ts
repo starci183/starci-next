@@ -1,6 +1,6 @@
 export type { ErrorKind, ErrorParams } from "./errors.contracts"
 export type { ErrorsService } from "./errors.service"
-export { DomainError } from "./domain.error"
+export { DomainError, isDomainError } from "./domain.error"
 export { ERRORS_SERVICE } from "./errors.decorators"
 export { ErrorsFilter } from "./errors.filter"
 export { ErrorsModule } from "./errors.module"

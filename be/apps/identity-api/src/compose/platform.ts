@@ -25,7 +25,6 @@ export const platformModules = (options: IdentityApiOptions): Array<DynamicModul
     ClockModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
     RetryModule.register({ isGlobal: true }),
-    LoggingModule.register({ isGlobal: true }),
     I18nModule.register({
         isGlobal: true,
         bundles: [
@@ -67,4 +66,5 @@ export const platformModules = (options: IdentityApiOptions): Array<DynamicModul
         schema: "identity",
         connection: entityManagerToken("identity"),
     }),
+    LoggingModule.register({ isGlobal: true, ...options.logging }),
 ]

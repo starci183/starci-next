@@ -2,9 +2,12 @@ import type { DatabaseConnectionOptions } from "@modules/platform/database"
 import type { HttpOptions } from "@modules/platform/http"
 import type { AiGatewayOptions } from "@modules/integrations/ai-gateway"
 import type { CareerWorkerEnv } from "./career-worker.env"
+import type { LoggingOptions } from "@modules/platform/logging"
 
 /** Everything the career-worker app needs from its environment, parsed by `career-worker.env.ts` and handed to `AppModule.register`. */
 export interface CareerWorkerOptions {
+    /** Where the lines of the log go. */
+    readonly logging: LoggingOptions
     /** What the outbound HTTP client trusts beyond Node's bundled certificate authorities. */
     readonly http: HttpOptions
     /** The career database connection. */

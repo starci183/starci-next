@@ -1,9 +1,10 @@
+import { isDomainError } from "@modules/platform/errors"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
 import { CqrsLogEvent } from "./cqrs.log-events"
 
 /**
  * The template every command and query handler extends. `execute` is what `@nestjs/cqrs` calls: it delegates to the
- * handler `process` and, when that throws, logs `OperationFailed` with the operation name and rethrows. A handler
+ * handler `process` and, when that throws anything but a DomainError, logs `OperationFailed` with the operation name and rethrows. A handler
  * implements `process` and never overrides `execute`. It does not `implements ICommandHandler`: since `@nestjs/cqrs` 11
  * that type is conditional on the message result type, which a class cannot implement; `@CommandHandler` and
  * `@QueryHandler` check the shape where they are applied.
@@ -16,7 +17,9 @@ export abstract class ICQRSHandler<TMessage, TResult> {
         try {
             return await this.process(message)
         } catch (error) {
-            this.logger.error(CqrsLogEvent.OperationFailed, error, { operation: this.constructor.name })
+            // A DomainError is an answer the caller gets, not a fault of the service (contexts/code/be/error/log.yaml).
+            if (!isDomainError(error))
+                this.logger.error(CqrsLogEvent.OperationFailed, error, { operation: this.constructor.name })
             throw error
         }
     }

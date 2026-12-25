@@ -11,6 +11,7 @@ import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 import { parseIdentityApiConfig } from "@modules/integrations/identity-api"
 import { parseLearningApiConfig } from "@modules/integrations/learning-api"
 import { parseProbeConfig } from "@modules/integrations/probe"
+import { parseLoggingConfig } from "@modules/platform/logging"
 
 /** Offline JWT verification settings against the identity service's JWKS endpoint. */
 export interface CareerApiJwksConfig {
@@ -26,6 +27,8 @@ export interface CareerApiJwksConfig {
 
 /** The career-api environment values required before composition. */
 export interface CareerApiEnv {
+    /** Where the lines of the log go: stdout and stderr, and Loki when the environment declares LOKI_URL. */
+    readonly logging: ReturnType<typeof parseLoggingConfig>
     /** The names, never the values, of the outside keys that still hold a stand-in. */
     readonly keysToFill: ReadonlyArray<string>
     /** The HTTP listener (default port 3204). */
@@ -64,6 +67,7 @@ export const readCareerApiEnv = (env: EnvSource): CareerApiEnv => {
     const issuer = env.string("AUTH_JWT_ISSUER")
     const jwksUri = env.optional("AUTH_JWKS_URI") ?? `${issuer.replace(/\/$/, "")}/.well-known/jwks.json`
     return {
+        logging: parseLoggingConfig(env, "career-api"),
         keysToFill: [...placeholderKeys(env), ...aiGatewayPlaceholderKeys(env)],
         server: parseServerConfig(env),
         httpSecurity,

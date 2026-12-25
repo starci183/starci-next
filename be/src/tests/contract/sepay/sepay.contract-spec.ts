@@ -10,6 +10,7 @@ import {
 } from "@modules/integrations/sepay"
 import { ClockModule } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
+import { IdsModule } from "@modules/platform/ids"
 import { LoggingModule } from "@modules/platform/logging"
 import { useSandbox } from "../../world/use-test-world"
 
@@ -46,7 +47,7 @@ const signatureOver = (secret: string, fields: Readonly<Record<string, string>>)
         .digest("base64")
 
 /** The logger the rail takes needs the clock, so the sandbox module imports both without making either global. */
-const loggingOf = () => ({ ...LoggingModule.register({}), imports: [ClockModule.register({})] })
+const loggingOf = () => ({ ...LoggingModule.register({}), imports: [ClockModule.register({}), IdsModule.register({})] })
 
 /**
  * The real SePay client over the sandbox channel named in custody. Nothing here pays: the checkout form is built and signed

@@ -6,9 +6,12 @@ import { parseProfileConfig } from "@modules/domain/profile"
 import { parseMailConfig } from "@modules/integrations/mail"
 import { parseObjectStorageConfig } from "@modules/integrations/object-storage"
 import { parsePassportConfig } from "@modules/integrations/passport"
+import { parseLoggingConfig } from "@modules/platform/logging"
 
 /** The identity-api environment values required before composition. */
 export interface IdentityApiEnv {
+    /** Where the lines of the log go: stdout and stderr, and Loki when the environment declares LOKI_URL. */
+    readonly logging: ReturnType<typeof parseLoggingConfig>
     /** The names, never the values, of the outside keys that still hold a stand-in. */
     readonly keysToFill: ReadonlyArray<string>
     /** The HTTP listener (default port 3201). */
@@ -31,6 +34,7 @@ export interface IdentityApiEnv {
 
 /** Reads the identity-api environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
 export const readIdentityApiEnv = (env: EnvSource): IdentityApiEnv => ({
+    logging: parseLoggingConfig(env, "identity-api"),
     keysToFill: placeholderKeys(env),
     server: parseServerConfig(env),
     httpSecurity: parseHttpSecurityConfig(env),

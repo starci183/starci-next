@@ -1,7 +1,8 @@
 import { NestFactory } from "@nestjs/core"
 import { SystemClockService } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
-import { createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
+import { SystemIdsService } from "@modules/platform/ids"
+import { createJsonLogger, createNestLogger, LoggingLogEvent, type Logger } from "@modules/platform/logging"
 import { AppModule } from "./app.module"
 import { readIdentityWorkerEnv } from "./identity-worker.env"
 
@@ -11,7 +12,7 @@ import { readIdentityWorkerEnv } from "./identity-worker.env"
  * cannot.
  */
 const bootstrap = async (): Promise<void> => {
-    const logger = createJsonLogger(new SystemClockService())
+    const logger = createJsonLogger(new SystemClockService(), new SystemIdsService())
     const options = readIdentityWorkerEnv(EnvSource.fromProcess())
     const app = await NestFactory.createApplicationContext(AppModule.register(options), {
         logger: createNestLogger(logger, true),
@@ -22,7 +23,8 @@ const bootstrap = async (): Promise<void> => {
 }
 
 bootstrap().catch((error: unknown) => {
-    createJsonLogger(new SystemClockService()).error(LoggingLogEvent.StartupFailed, error, {
+    const startupLog: Logger = createJsonLogger(new SystemClockService(), new SystemIdsService())
+    startupLog.error(LoggingLogEvent.StartupFailed, error, {
         service: "identity-worker",
     })
     // Loops that already started would keep a worker alive that never came up; it has no port a probe could ask.

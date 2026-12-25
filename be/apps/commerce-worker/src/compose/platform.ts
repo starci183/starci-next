@@ -26,7 +26,6 @@ export const platformModules = (options: CommerceWorkerOptions): Array<DynamicMo
     ClockModule.register({ isGlobal: true }),
     IdsModule.register({ isGlobal: true }),
     RetryModule.register({ isGlobal: true }),
-    LoggingModule.register({ isGlobal: true }),
     I18nModule.register({
         isGlobal: true,
         bundles: [
@@ -82,4 +81,5 @@ export const platformModules = (options: CommerceWorkerOptions): Array<DynamicMo
         connection: entityManagerToken("commerce"),
         ...options.bus,
     }),
+    LoggingModule.register({ isGlobal: true, ...options.logging }),
 ]

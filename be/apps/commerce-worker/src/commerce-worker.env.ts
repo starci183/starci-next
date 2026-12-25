@@ -8,9 +8,12 @@ import { parseEntitlementConfig } from "@modules/domain/entitlement"
 import type { PurchaseOptions } from "@modules/domain/purchase"
 import { parsePayosConfig } from "@modules/integrations/payos"
 import { parseSepayConfig } from "@modules/integrations/sepay"
+import { parseLoggingConfig } from "@modules/platform/logging"
 
 /** The commerce-worker environment values required before composition. */
 export interface CommerceWorkerEnv {
+    /** Where the lines of the log go: stdout and stderr, and Loki when the environment declares LOKI_URL. */
+    readonly logging: ReturnType<typeof parseLoggingConfig>
     /** The names, never the values, of the outside keys that still hold a stand-in. */
     readonly keysToFill: ReadonlyArray<string>
     /** What the outbound HTTP client trusts beyond Node's bundled certificate authorities. */
@@ -35,6 +38,7 @@ export interface CommerceWorkerEnv {
 
 /** Reads the commerce-worker environment; missing or invalid values fail boot, and secrets use `_FILE` first. */
 export const readCommerceWorkerEnv = (env: EnvSource): CommerceWorkerEnv => ({
+    logging: parseLoggingConfig(env, "commerce-worker"),
     keysToFill: placeholderKeys(env),
     http: parseHttpConfig(env),
     database: parseDatabaseConfig(env, "commerce"),

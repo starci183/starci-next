@@ -6,6 +6,8 @@ export enum LoggingLogEvent {
     StartupFailed = "server.startup_failed",
     /** A command of the command line failed; the process exits non-zero. */
     CommandFailed = "cli.command_failed",
+    /** A push to Loki failed; its lines stay on stdout and stderr, and the line counts those the full buffer dropped. */
+    LokiUnreachable = "platform.logging.loki.unreachable",
     /** An ordinary Nest framework lifecycle message. */
     FrameworkLog = "platform.logging.framework.log",
     /** A Nest framework warning. */
