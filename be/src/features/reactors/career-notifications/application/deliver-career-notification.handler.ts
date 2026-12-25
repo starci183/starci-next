@@ -15,7 +15,8 @@ export class DeliverCareerNotificationHandler extends ICQRSHandler<DeliverCareer
     }
 
     protected override process(command: DeliverCareerNotificationCommand): Promise<void> {
-        return this.notifications.notify(
+        return this.notifications.notifyOnce(
+            command.params.request.eventId,
             command.params.request.payload.learnerId,
             command.params.request.payload.kind,
             command.params.request.payload.params,

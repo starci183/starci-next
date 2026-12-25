@@ -12,9 +12,10 @@
  * - `params`: at most 8 flat keys (letters and digits, starting lower-case) with a string (200 chars at most) or a finite number;
  *   they are stored as text and the front end fills its i18n text with them.
  * - `link`: an in-app path starting with a single `/` (no `//`, no backslash, no whitespace, no scheme), or absent.
- * - It never rejects: a refusal or a failed write is logged (`notification.notify_failed`) and the caller goes on. It is not
+ * - `notify` never rejects: a refusal or a failed write is logged (`notification.notify_failed`) and the caller goes on. It is not
  *   idempotent, so call it once per event, after the caller's transaction committed.
- * - `notifyOnce(eventId, ...)` is the same for a bus consumer: a redelivered event stores no second notification.
+ * - `notifyOnce(eventId, ...)` is for a bus consumer: a redelivered event stores no second notification, and a failed write
+ *   rejects, so the bus delivers the event again (a refusal is still only logged).
  *
  * Readers: `NotificationInboxService.page(learnerId, { after?, limit? })` and `markRead(learnerId, { ids? | all? })`.
  */
