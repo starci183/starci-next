@@ -1,24 +1,25 @@
 // lesson-type-probe.mts - DEV ONLY: measures the typography of every page (tab) of one lesson on the dev web and checks the three type laws of
-// .starcistacks/brand/lessons.md "Cỡ chữ" (DNA-COMMON-TYPE-NESTED-NOT-LARGER, DNA-COMMON-TYPE-SIBLINGS-SAME, DNA-COMMON-TYPE-LEAD-PAGE-ONLY in
-// the harness's contexts/grammars/contract.yaml). Every lesson audit runs it (lessons-audit.md "Cỡ chữ").
+// .starcistacks/writing/essentials/lessons.md "Cỡ chữ" (DNA-COMMON-TYPE-NESTED-NOT-LARGER, DNA-COMMON-TYPE-SIBLINGS-SAME, DNA-COMMON-TYPE-LEAD-PAGE-ONLY in
+// the harness's contexts/grammar/law). Every lesson audit runs it (lessons-audit.md "Cỡ chữ").
 // usage (repo root): node scripts/integration/lesson-type-probe.mts [lesson path] [out.md]
 //   lesson path: default /essentials/saga/saga-compensation; out.md: default .cache/lesson-type-probe.md (a .json lands beside it).
-// Env: STARCI_CLI (the harness cli dist, default D:/starci-lanes/_cli-current/cli/dist), LOOK_ROOT (the checkout whose gallery/look.json and dev
+// Env: LOOK_ROOT (the checkout whose gallery/look.json and dev
 // seed custody sign the probe in, default D:/starci-lanes/_next/devstack), PAGES (comma list, default every lesson tab).
-// Signs in the way `starci app look` does: the password is opened from custody and never printed. Exit 1 when a law has a violation.
+// Signs in the way `starci test look` does: the password is opened from custody and never printed. Exit 1 when a law has a violation.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
 import { pathToFileURL } from "node:url"
 
-const CLI = process.env.STARCI_CLI ?? "D:/starci-lanes/_cli-current/cli/dist"
 const ROOT = process.env.LOOK_ROOT ?? "D:/starci-lanes/_next/devstack"
 const LESSON = process.argv[2] ?? "/essentials/saga/saga-compensation"
 const OUT_MD = process.argv[3] ?? ".cache/lesson-type-probe.md"
 const OUT_JSON = OUT_MD.replace(/\.md$/u, ".json")
 const PAGES = (process.env.PAGES ?? "intro,setup,architecture,happy,unhappy,pattern,submit,audit").split(",")
 
-const { appStore } = await import(pathToFileURL(join(CLI, "core/app/alerts.js")).href)
+// The harness the app pins, as installed here: the custody and the cookies are the ones its own look uses.
+const CLI = join(import.meta.dirname, "../../node_modules/starci-harness/dist")
+const { appStore } = await import(pathToFileURL(join(CLI, "core/app/hfs.js")).href)
 const { sessionCookies } = await import(pathToFileURL(join(CLI, "core/gallery/look.js")).href)
 const pw = await import(pathToFileURL(join(homedir(), ".starci-gallery-tools/node_modules/playwright-core/index.js")).href)
 const chromium = pw.chromium ?? pw.default.chromium

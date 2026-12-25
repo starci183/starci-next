@@ -1,4 +1,4 @@
-# >>> starci app sync (managed block; do not edit) >>>
+# >>> starci managed block >>>
 # Build output and tool output the tools need in place.
 node_modules/
 dist/
@@ -31,7 +31,7 @@ nul
 .worktrees/
 # StarCi runtime state of the repository (ledger), never tracked.
 .starci/
-# The screenshot gallery's shots and local dev sessions are local evidence/state, never source (contexts/project/gallery.md PROJECT-GALLERY-1).
+# The screenshot gallery's shots and local dev sessions are local evidence/state, never source (contexts/media/gallery/pictures-untracked.yaml).
 gallery/pages/**/*.png
 gallery/shapes/**/*.png
 gallery/.session/
@@ -50,9 +50,13 @@ fe/apps/*/AGENTS.md
 !.starcistacks/**/KEYS.md
 !.starcistacks/**/.gitkeep
 !.starcistacks/application-stacks.yaml
+!.starcistacks/master-plan.yaml
 !.starcistacks/brand/**
 !.starcistacks/cache/**
 !.starcistacks/canvas/**
+!.starcistacks/concepts/**/*.md
+!.starcistacks/concepts/**/index.yaml
+!.starcistacks/writing/**/*.md
 !.starcistacks/security/audit-exceptions.yaml
 !.starcistacks/images/*/Dockerfile
 !.starcistacks/images/*/Dockerfile.dockerignore
@@ -81,7 +85,7 @@ fe/apps/*/AGENTS.md
 
 # Host-local agent credentials and app age identity never enter Git.
 .claude/
-# <<< starci app sync <<<
+# <<< starci managed block <<<
 
 # fe: the agent notes `next dev` writes at each Next app root, never tracked (slot fe.dev-server-generated).
 fe/apps/*/AGENTS.md

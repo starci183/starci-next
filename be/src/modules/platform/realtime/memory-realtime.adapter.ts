@@ -25,7 +25,7 @@ const isFrameOf = <Frame extends RealtimeFrame>(frame: RealtimeFrame | undefined
 
 @Injectable()
 /**
- * The in-process hub of one replica (BE-REALTIME-7): a bounded replay of the last frames per topic and live fan-out to the
+ * The in-process hub of one replica (contexts/code/be/realtime/hub.yaml): a bounded replay of the last frames per topic and live fan-out to the
  * subscriptions of this process. A subscription with `after` gets the retained frames after that id first (all of them when
  * the id is no longer retained), then the live ones.
  */

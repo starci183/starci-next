@@ -2,7 +2,7 @@ import "reflect-metadata"
 import { CommandFactory } from "nest-commander"
 import { SystemClockService } from "@modules/platform/clock"
 import { EnvSource } from "@modules/platform/config"
-import { createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
+import { createCommandFailureHandler, createJsonLogger, createNestLogger, LoggingLogEvent } from "@modules/platform/logging"
 import { AppModule } from "./app.module"
 import { createRelayCliAppOptions } from "./relay-cli.options"
 import { readRelayCliEnv } from "./relay-cli.env"
@@ -18,6 +18,7 @@ const bootstrap = async (): Promise<void> => {
             logger.error(LoggingLogEvent.StartupFailed, error, { service: "relay-cli" })
             process.exit(1)
         },
+        serviceErrorHandler: createCommandFailureHandler(logger),
     })
 }
 

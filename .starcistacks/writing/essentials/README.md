@@ -71,7 +71,7 @@ reward hand-over: nothing is unlocked as a prize. No page ends with a teaser tha
 ## Page look
 
 Owner, 2026-11-26: "bỏ mấy cái màu tím này đi", "đọc kĩ grammars thiết kế lại chuẩn ux/ui". The pages follow Grammar (in the harness,
-`contexts/ui` and `contexts/grammars`); a look bug is fixed once in Grammar, never per page.
+`contexts/ui` and `contexts/grammar`); a look bug is fixed once in Grammar, never per page.
 
 - No ALL CAPS eyebrows; sentence case everywhere.
 - Font weights 400 and 500 only.

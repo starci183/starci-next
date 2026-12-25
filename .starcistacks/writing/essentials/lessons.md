@@ -197,7 +197,7 @@ Ví dụ lời dẫn đúng: "Bạn vừa kể xong cách **order service** gử
 ## 10. Cỡ chữ: một vai một cỡ (2026-11-28)
 
 Thầy chốt ngày 2026-11-28: "phông chữ label lúc nhỏ lúc to, audit lại font chữ toàn bộ sao cho đồng nhất". Mọi trang của mọi bài
-dùng đúng một cỡ và một độ đậm cho mỗi vai, lấy từ type role của Grammar (`contexts/ui/presentation.md` "The type roles" của
+dùng đúng một cỡ và một độ đậm cho mỗi vai, lấy từ type role của Grammar (`contexts/grammar/rule/type` của
 harness), không tự đặt cỡ:
 
 | Vai | Cỡ / dòng / đậm | Vẽ bằng |
@@ -214,7 +214,7 @@ harness), không tự đặt cỡ:
 | Code | theo dòng chứa nó | `Code` trong câu (0,875 cỡ dòng), khối code 13 |
 | Nút, link | 14 / 500 | `Button`, `Link` |
 
-Bốn luật đi kèm (ba luật đầu là của harness `contexts/grammars/contract.yaml`: `DNA-COMMON-TYPE-NESTED-NOT-LARGER`, `DNA-COMMON-TYPE-SIBLINGS-SAME`,
+Bốn luật đi kèm (ba luật đầu là của harness `contexts/grammar/law`: `DNA-COMMON-TYPE-NESTED-NOT-LARGER`, `DNA-COMMON-TYPE-SIBLINGS-SAME`,
 `DNA-COMMON-TYPE-LEAD-PAGE-ONLY`):
 
 1. **Lồng vào thì nhỏ đi hoặc bằng.** Chữ trong một khối (section, card, ca, phần gập) không bao giờ to hơn tiêu đề của chính khối

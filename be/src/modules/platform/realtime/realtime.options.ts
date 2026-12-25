@@ -1,4 +1,4 @@
-/** The hub an app runs; only the in-process memory hub is built, for one replica (BE-REALTIME-7). */
+/** The hub an app runs; only the in-process memory hub is built, for one replica (contexts/code/be/realtime/hub.yaml). */
 export interface RealtimeConfig {
     /** The hub kind. */
     readonly hub: "memory"
