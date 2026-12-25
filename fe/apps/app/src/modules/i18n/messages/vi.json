@@ -2716,6 +2716,7 @@
                 "situationTitle": "Tình huống",
                 "checkTitle": "Kiểm tra",
                 "stuckTitle": "Kẹt quá? Xem lời giải",
+                "solutionFileTitle": "Lấy file lời giải về máy",
                 "invariantsTitle": "Điều kiện",
                 "noInvariants": "Ca này chỉ cần chạy được.",
                 "chaosTitle": "Sự cố giả lập",

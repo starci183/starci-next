@@ -154,5 +154,5 @@ review:
           says: Ô lệnh starci-relay case run nằm trong thẻ trắng mà nền cũng trắng, chỉ còn một viền rất mờ
             (cả ba hình, 1440 và 390); ô trong mặt trắng phải nền xám như ô gh repo clone ở trang Nộp bài.
           root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: CopyField trong thẻ trắng. Đã sửa ở 96af2a736 cho bản 1.0.32, chờ chụp lại trên bản đó."
+          verdict: fixed
+          why: "Gốc ở Grammar: CopyField trong thẻ trắng. Đã sửa ở 96af2a736 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

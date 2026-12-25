@@ -71,5 +71,5 @@ review:
           says: Ở 390 hai nút xếp chồng thì "Kết nối repo" nằm trên, "Huỷ" nằm cuối, ngược với thứ tự
             ở 1440. Khi xếp chồng, nút chính đứng cuối, gần ngón cái nhất.
           root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32, chờ chụp lại trên bản đó."
+          verdict: fixed
+          why: "Gốc ở Grammar: chân hộp thoại xếp ngược khi hẹp. Đã sửa ở b71f6d316 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

@@ -366,7 +366,7 @@ const CaseCheckBody = (props: CaseCheckBodyProps) => {
                 <Disclosure
                     kind="quiet"
                     headingLevel={4}
-                    title={labels.stuckTitle}
+                    title={detail.beforeAfter?.after === undefined ? labels.stuckTitle : labels.solutionFileTitle}
                     onExpandedChange={(isExpanded) => {
                         if (isExpanded) props.onSolution?.(detail.id)
                     }}

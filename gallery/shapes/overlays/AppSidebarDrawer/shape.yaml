@@ -70,4 +70,4 @@ review:
             ngăn kéo; tên và các hàng phải chung một mép.
           root: page
           verdict: open
-          why: "Lề cộng đôi đã bỏ; phần còn lại gốc ở Grammar, Sidebar trong ngăn kéo lệch với tên. Đã sửa ở c20d0e98a cho bản 1.0.32, chờ chụp lại trên bản đó."
+          why: "Lề cộng đôi đã bỏ; phần còn lại gốc ở Grammar, Sidebar trong ngăn kéo lệch với tên. Đã sửa ở c20d0e98a cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12 vẫn lệch: nút ngôn ngữ 12, nền hàng 16, tên và biểu tượng 24. Dòng 4 ở GRAMMAR-FINDINGS-NEXT.md, chờ bản sau."

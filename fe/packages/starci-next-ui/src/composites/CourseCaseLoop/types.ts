@@ -189,6 +189,8 @@ export type CourseCaseLoopLabels = {
     readonly checkTitle: string
     /** The one quiet line that opens the way back to the reference step. */
     readonly stuckTitle: string
+    /** The same fold once the case is revealed: the fix is told above it, what is left to get is the file. */
+    readonly solutionFileTitle: string
     readonly invariantsTitle: string
     readonly noInvariants: string
     readonly chaosTitle: string

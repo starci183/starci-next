@@ -2716,6 +2716,7 @@
                 "situationTitle": "Situation",
                 "checkTitle": "Check",
                 "stuckTitle": "Stuck? See the solution",
+                "solutionFileTitle": "Get the solution file",
                 "invariantsTitle": "Conditions",
                 "noInvariants": "This case only has to run.",
                 "chaosTitle": "Fault switched on",

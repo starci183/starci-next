@@ -103,5 +103,5 @@ review:
             thì không. Nút chỉ có biểu tượng trong thanh không mang viền; hai nút cùng loại phải trông
             như nhau.
           root: grammar
-          verdict: open
-          why: "Gốc ở Grammar: nút menu của TopBar. Đã sửa ở 018423700 cho bản 1.0.32, chờ chụp lại trên bản đó."
+          verdict: fixed
+          why: "Gốc ở Grammar: nút menu của TopBar. Đã sửa ở 018423700 cho bản 1.0.32; chụp lại trên Grammar 0.64.127 ngày 25/12, người đọc độc lập thấy đã hết."

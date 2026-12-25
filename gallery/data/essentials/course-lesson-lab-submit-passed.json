@@ -689,7 +689,7 @@
         [
           {
             "key": "duplicate",
-            "value": "2 lần"
+            "value": "2"
           }
         ]
       ],
@@ -698,7 +698,7 @@
         [
           {
             "key": "slow",
-            "value": "30 giây"
+            "value": "30s"
           }
         ]
       ],
