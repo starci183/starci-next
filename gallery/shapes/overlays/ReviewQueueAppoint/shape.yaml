@@ -4,19 +4,33 @@ title: Chỉ định người duyệt
 area: career
 source: fe/apps/app/src/components/blocks/ReviewQueue
 at: /review-queue
+purpose: "Giảng viên muốn cho một tài khoản quyền duyệt, chọn những phần người đó được duyệt và số mục giữ cùng lúc."
 parts:
   title:
     title: tiêu đề
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   account-id:
     title: ô mã tài khoản kèm lời nhắc
+    component: Textarea
+    pick: "text-field.choose.role:line"
+    why: "Mã vẽ khác: một mã là một dòng (Input), mã vẽ Textarea hai dòng để mã 36 ký tự hiện trọn ở điện thoại."
   parts:
     title: các phần được duyệt
+    component: CheckboxGroup
+    pick: "select.choose.role:multi-visible"
   capacity:
     title: số mục tối đa
+    component: NumberField
+    pick: "text-field.choose.role:number"
   cancel:
     title: nút Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
   appoint:
     title: nút Chỉ định
+    component: Button
+    pick: "action-group.choose.kind:decision"
 shapes:
   form:
     title: Biểu mẫu chỉ định

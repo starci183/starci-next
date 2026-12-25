@@ -4,6 +4,7 @@ title: Máy của bạn
 area: devices
 source: fe/apps/app/src/app/[locale]/(pages)/(app)/devices/page.tsx
 at: /devices
+purpose: "Người học muốn biết máy nào đang nối với tài khoản, nối thêm máy mới hoặc thu hồi máy không dùng nữa."
 parts:
   header:
     title: Đường dẫn, tên trang, số máy và gói
@@ -11,18 +12,24 @@ parts:
     place: frame
     actions:
       - Kết nối máy
+    component: Page
+    pick: "page-header.choose.head:page"
   body:
     title: Máy đã nối
     why: "Việc hay làm: xem máy nào đang nối; thu hồi nằm trong menu của hàng vì ít dùng"
     place: open
     actions:
       - Thu hồi
+    component: Section
+    pick: "list-table.choose.role:list"
   connect-ai:
     title: Kết nối Claude, Codex, ChatGPT
     why: Mã truy cập và lệnh chỉ ở trang kết nối; đây là lối sang
     place: open
     actions:
       - Mở trang kết nối
+    component: Section
+    pick: "card.choose.role:collection"
   connect-more:
     title: Kết nối thêm máy
     why: Đã có máy thì ba bước chỉ để tra lại
@@ -30,6 +37,8 @@ parts:
     answer: "3 bước: cài, đăng nhập, nhập mã ở đây"
     actions:
       - Sao chép lệnh
+    component: Accordion
+    pick: "section.choose.body:support"
   install:
     title: Quản lý StarCi Relay trên máy
     why: Chỉ cần khi muốn tự chạy, cập nhật hay gỡ
@@ -37,16 +46,22 @@ parts:
     answer: Tự chạy khi đăng nhập, cập nhật, gỡ
     actions:
       - Sao chép lệnh
+    component: Accordion
+    pick: "section.choose.body:support"
   install-errors:
     title: Lỗi hay gặp
     why: Chỉ đọc khi cài hỏng
     place: accordion
     answer: 5 lỗi và cách sửa
+    component: Accordion
+    pick: "section.choose.body:support"
   aside:
     title: StarCi Relay làm được gì
     why: Đọc một lần trước khi cho StarCi Relay chạy; hàng đóng đã nói số việc được và không
     place: accordion
     answer: 3 việc được, 2 việc không
+    component: Accordion
+    pick: "section.choose.body:support"
 shapes:
   devices:
     title: Trang máy

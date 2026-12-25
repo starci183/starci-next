@@ -5,19 +5,34 @@ area: learn
 source: fe/apps/app/src/components/blocks/LearnHub
 app: app
 at: /
+purpose: "Người học muốn đổi số ngày mình định học trong một tuần."
 parts:
   title:
     title: tiêu đề
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   close:
     title: nút đóng ×
+    component: Dialog
+    pick: "dialog-drawer.choose.role:short"
   days-choice:
     title: ô chọn số ngày học mỗi tuần, từ 2 đến 7
+    component: Select
+    pick: "select.choose.role:words"
+    why: "Mã vẽ khác: sáu con số ngắn thấy được cùng lúc thì là RadioGroup, mã vẽ Select."
   cancel:
     title: nút Huỷ
+    component: Button
+    pick: "action-group.choose.kind:decision"
   save:
     title: nút Lưu mục tiêu
+    component: Button
+    pick: "action-group.choose.kind:decision"
   refusal:
     title: Cảnh báo chưa lưu được mục tiêu
+    component: Alert
+    pick: "toast-alert.choose.owner:toast"
+    why: "Mã vẽ khác: lời từ chối đứng thành Alert trong hộp thoại, trên ô chọn, không phải Toast."
 shapes:
   choose:
     title: Chọn số ngày

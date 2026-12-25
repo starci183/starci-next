@@ -4,19 +4,32 @@ title: Sửa hồ sơ
 area: profile
 source: fe/apps/app/src/components/blocks/ProfileEdit
 at: /profile/edit
+purpose: "Người học muốn đổi ảnh, tên hiển thị và lộ trình mục tiêu của mình, và quyết định người khác có xem được CV của mình không."
 parts:
   breadcrumb-title:
     title: đường dẫn Hồ sơ, tên trang
+    component: Page
+    pick: "page-header.choose.head:page"
   cancel-save:
     title: nút Huỷ và nút Lưu thay đổi
+    component: Button
+    pick: "action-group.choose.kind:decision"
   avatar-image:
     title: khung ảnh (bấm hoặc thả ảnh khác), lời dặn định dạng và ảnh được lưu ngay, nút Xoá ảnh
+    component: FileDropzone
+    pick: "upload.choose.role:image"
   name-goal:
     title: tên hiển thị và lộ trình mục tiêu
+    component: Form
+    pick: "entry-frame.choose.role:ordinary"
   cv-link-row:
     title: hàng Liên kết CV đóng, ghi rõ công khai hay riêng tư
+    component: Accordion
+    pick: "section.choose.body:support"
   avatar-empty:
     title: khung ảnh trống (bấm hoặc thả ảnh), lời dặn định dạng và ảnh được lưu ngay
+    component: FileDropzone
+    pick: "upload.choose.role:image"
 shapes:
   with-avatar:
     title: Đã có ảnh

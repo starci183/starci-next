@@ -4,20 +4,34 @@ title: Tiến độ
 area: progress
 source: fe/apps/app/src/components/blocks/ProgressOverview
 at: /progress
+purpose: "Người học muốn biết mình đã học được đến đâu ở từng phần và gần đây đã làm gì, hoặc nên bắt đầu từ đâu khi chưa có gì."
 parts:
   breadcrumb:
     title: đường dẫn Hồ sơ / Tiến độ (Hồ sơ bấm được)
+    component: Page
+    pick: "page-header.choose.head:page"
   title-plan:
     title: tiêu đề và dòng gói
+    component: Page
+    pick: "page-header.choose.head:page"
   figures:
     title: "dải con số: concept, chuỗi ngày, build đã chứng minh"
+    component: Section
+    pick: "data-views.choose.view:figures"
   domain-rows:
     title: hàng gấp Harness, Dự án, Hoạt động gần đây (Ôn tập và Luyện code đang ẩn như ở trang Học),
       mỗi hàng có câu trả lời và bấm mở được
+    component: Accordion
+    pick: "section.choose.body:support"
   first-visit-notice:
     title: biểu tượng, lời mời và lời giải thích
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:several"
   first-lesson-link:
     title: liên kết Học bài đầu tiên
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:several"
+    why: "Liên kết là `actionHref` của chính thông báo, một bước tiếp theo đi cùng lý do."
 shapes:
   calm:
     title: Đã có số liệu

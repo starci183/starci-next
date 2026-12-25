@@ -5,13 +5,21 @@ area: auth
 source: fe/apps/app/src/features/layouts/EntryLayout
 select: "[data-grammar-entry-form]"
 at: /sign-in
+purpose: "Người chưa vào ứng dụng muốn đăng nhập, xác nhận email hoặc đặt lại mật khẩu mà không bị menu của ứng dụng chen vào."
 parts:
   logo-ten-san-pham:
     title: logo làm liên kết về trang chủ và tên sản phẩm
+    component: Link
+    pick: "button.choose.role:media-destination"
+    why: "BrandLockup vẽ Link mang logo, tên đứng cạnh bằng Text."
   nut-ngon-ngu:
     title: nút ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   vung-than:
     title: vùng thân giữa trang
+    component: EntryFrame
+    pick: "entry-frame.choose.role:entry"
 shapes:
   centred:
     title: Thẻ giữa trang

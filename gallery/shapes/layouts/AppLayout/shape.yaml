@@ -5,27 +5,53 @@ area: learn
 source: fe/apps/app/src/features/layouts/AppLayout
 app: app
 at: /
+purpose: "Người dùng muốn đi giữa các khu của ứng dụng, đổi ngôn ngữ, sáng tối và vào tài khoản của mình từ bất kỳ trang nào."
 parts:
   logo:
     title: Logo
+    component: IdentityLockup
+    pick: "button.choose.role:media-destination"
+    why: "Mã vẽ khác: logo nằm trong IdentityLockup, về trang chủ bằng `onPress` chứ không phải một Link có địa chỉ."
   name:
     title: Tên và dòng phụ
+    component: IdentityLockup
+    pick: "none"
+    why: "Đã tìm tên của chính sản phẩm ở đầu thanh trong identity-mark.choose.role (hàng workspace chỉ nói tên shop, workspace, nhóm), identity-mark.choose.logo và text.choose.role; không hàng nào khớp."
   locale:
     title: Nút ngôn ngữ
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   theme:
     title: Công tắc sáng tối
+    component: Switch
+    pick: "select.choose.role:switch"
   avatar:
     title: Avatar mở menu tài khoản
+    component: DropdownMenu
+    pick: "menu.choose.placement:account"
   rail-toggle:
     title: Nút thu gọn hoặc mở rộng menu
+    component: Sidebar
+    pick: "sidebar.choose.places:sidebar"
+    why: "Nút thu gọn là của chính Sidebar."
   menu:
     title: Menu có chữ
+    component: Sidebar
+    pick: "sidebar.choose.places:sidebar"
   body:
     title: Vùng thân trang
+    component: WorkspaceShell
+    pick: "none"
+    why: "Đã tìm khung của cả ứng dụng trong entry-frame.choose.role, pane-grid.choose.frame và page-header.choose.head; không hàng nào chọn khung này cho vùng thân."
   menu-rail:
     title: Menu chỉ có biểu tượng
+    component: Sidebar
+    pick: "sidebar.choose.places:sidebar"
   menu-button:
     title: Nút Mở menu
+    component: TopBar
+    pick: "none"
+    why: "bottom-nav.choose.compact không có hàng cho trường hợp năm nơi vừa một thanh nhưng không phải nơi nào cũng mở hằng ngày. Mã mở một Drawer chứa Sidebar."
 shapes:
   menu-open:
     title: Menu mở

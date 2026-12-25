@@ -4,6 +4,7 @@ title: Trang bài lab
 area: essentials
 source: fe/apps/app/src/features/pages/CourseLessonPage/index.tsx
 at: /essentials/[course]/[lesson]?page=
+purpose: "Học viên muốn đọc đề bài, cài máy, tự sửa code qua từng ca chạy thật rồi nộp bài để được chấm."
 parts:
   header:
     title: Đầu trang và các tab
@@ -16,6 +17,8 @@ parts:
     actions:
       - Chuyển trang bằng tab (?page=)
       - Đi tiếp bằng nút ở đầu trang
+    component: Page
+    pick: "page-header.choose.head:page"
   missing:
     title: Trang đến sớm hoặc lab gặp sự cố
     shows: thông báo vàng nói còn thiếu gì, thông báo của lab (mất kết nối, lệnh bị từ chối), thông báo
@@ -27,6 +30,8 @@ parts:
       - Về trang hoặc ca còn thiếu
       - Kết nối lại, lấy mã mới, xem Premium
       - Đóng thông báo gợi ý
+    component: Alert
+    pick: "toast-alert.choose.owner:wrong"
   forbidden:
     title: Thông báo không được xem
     shows: một thông báo cỡ trang nói vì sao không xem được, kèm đúng một lối ra
@@ -35,21 +40,27 @@ parts:
     urgent: true
     actions:
       - Đăng nhập, hoặc Xem Premium
+    component: EmptyNotice
+    pick: "empty-state.choose.cause:failed"
   intro:
     title: Giới thiệu
     shows: câu chuyện phỏng vấn do thầy kể, câu hỏi trích nguyên văn, rồi danh sách việc học viên làm
       được, mỗi dòng kèm ca dạy nó
     why: Bài đọc là việc chính của trang mở đầu, đứng trên nền ở độ rộng đọc.
     place: open
+    component: Text
+    pick: "section.choose.body:prose"
   lab-summary:
     title: Tiến độ bài lab bên cạnh
     shows: tên khối, số ca đã qua, thanh tiến độ, ở Giới thiệu thêm ba ca đầu; ở Tổng kết thêm nút Sang
       Nộp bài (có viền khi còn thiếu ca); ở Nộp bài chỉ còn tiến độ
     why: Chỉ để đọc nên đứng trên nền, không thẻ. Ở Giới thiệu nút bắt đầu đã ở đầu trang nên cột này
-      không lặp lại; dòng hình dạng lab đã ở đầu trang.
+      không lặp lại; dòng hình dạng lab đã ở đầu trang. Số ca đếm được từng ca một, mà mã vẽ khác hàng này, đưa phần trăm (`value`), không đưa `steps`.
     place: open
     actions:
       - Sang Nộp bài (trang Tổng kết)
+    component: Progress
+    pick: "state.choose.progress:count"
   setup:
     title: Cài đặt
     shows: relay làm gì, chọn hệ điều hành, ba bước cài, ghép, dựng lab; thẻ máy của bạn với năm chặng
@@ -71,6 +82,8 @@ parts:
     answer: Không bắt buộc, cài một lần
     actions:
       - Chép lệnh starci-relay mcp
+    component: Accordion
+    pick: "section.choose.body:support"
   architecture:
     title: Kiến trúc
     shows: luồng nghiệp vụ, sơ đồ, vì sao cách thường hỏng, code và request, các tình huống; cạnh đó là
@@ -89,6 +102,8 @@ parts:
     answer: Tên các service và hạ tầng
     actions:
       - Mở Service hoặc Hạ tầng
+    component: Accordion
+    pick: "section.choose.body:support"
   loop:
     title: Ca bình thường và Ca sự cố
     shows: "câu dẫn, số ca đã qua, danh sách ca; trong ca mở: tình huống, điều kiện, lệnh chạy, chuyện
